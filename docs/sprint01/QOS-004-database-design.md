@@ -2,7 +2,7 @@
 
 **المشروع:** أكاديمية تحفيظ قرآن (وِرد — اسم مقترح بانتظار اعتماد المالك) · **السبرنت:** Sprint 01 Architecture & Foundation · **التاريخ:** 2026-12-10
 **المدخلات:** `QOS-003-domain-architecture.md` المعدلة · `gee-owner-decisions-prd-2026-12-10.md` · `gee-gate-verdict-2026-12-10.md` (**Approve with Conditions**).
-**حالة النسخة:** معدّلة بشروط جي 2026-12-10 بانتظار اعتماد النسخة المعدلة؛ انظر §11.
+**حالة النسخة:** معدّلة بشروط جي ثم بالتعديلات الخمسة لحكمه النهائي 2026-12-10 (§12) بانتظار اعتماده النهائي بإعادة عرض المتأثر فقط؛ تطبيق السكيما وRLS محجوب لحد الاعتماد.
 **مخرجا البوابة:** ERD (§3–§5) + RLS Matrix (§7).
 **حدود صريحة:** هذا **تصميم للاعتماد فقط** — لا تُطبق أي سكيما على أي قاعدة، ولا تُنقل مهاجرات مستر الـ139، ولا شاشات. التطبيق (OS-171) لا يبدأ قبل اعتماد ERD وRLS Matrix عند بوابة Sprint 01.
 
@@ -30,6 +30,7 @@
 - المال `amount_minor bigint` + عملة؛ مقدار قرآني أعمدة مضمنة: رواية، من/إلى سورة وآية، `amount_value` + `amount_unit` (ayah/page/juz/hizb) ومحسوب صفحة/جزء عند الكتابة.
 - لا حذف فعلي تشغيلي؛ أرشفة/إلغاء موثق قبل اعتماد وتعويض بعد اعتماد/إرسال.
 - فهارس `(tenant_id, created_at desc)` ومفاتيح بحث رئيسية؛ تفاصيل §5.
+- **Composite FK صريحة (تعديل جي 1):** كل جدول تشغيلي أم يحمل `UNIQUE(tenant_id,id)`، وكل FK تشغيلية من ابن تكون مركبة `(tenant_id, <parent>_id) → parent(tenant_id,id)` لا FK مفردة على `id` وحده — بما فيها branch/halaqa/session/student_profile/teacher_profile/plan/assessment/subscription/invoice. لا استثناء إلا مرجع قرآن العالمي وهوية Person والعلاقات العالمية المعلنة في §6.
 
 ## 3. ERD
 
@@ -84,7 +85,7 @@ erDiagram
 | `persons` | `id`, `display_name`, `birth_date null`, `status` مضبوط | هوية عالمية؛ بلا tenant |
 | `user_accounts` | `id`, `person_id fk unique`, `auth_user_id unique`, `status` | دخول لا يمنح وصولًا وحده |
 | `tenants` | `id`, `tenant_type` ENUM (`academy`,`independent_teacher_workspace`), `name`, `slug unique`, `status`, `timezone`, `is_pilot` | حد عزل؛ لا أكاديمية وهمية للمستقل |
-| `tenant_memberships` | `tenant_id`, `person_id fk`, `role` ENUM/lookup (owner/admin/teacher/assistant/student/guardian), `branch_scope_id null`, `status`, `permissions jsonb` للمساعد | فريد `(tenant_id,person_id,role)`؛ عضويات كثيرة لشخص عبر Tenants |
+| `tenant_memberships` | `tenant_id`, `person_id fk`, `role` ENUM/lookup (owner/admin/teacher/assistant/student/guardian), `branch_scope_id null`, `status`, `permissions jsonb` للمساعد | فريد `(tenant_id,person_id,role)` و`UNIQUE(tenant_id,id)` و`UNIQUE(tenant_id,id,role)`؛ `branch_scope_id` إما null = Tenant كامل (owner/admin فقط افتراضيًا) أو فرع من نفس Tenant بـFK مركبة `(tenant_id,branch_scope_id)→branches(tenant_id,id)`؛ عضويات كثيرة لشخص عبر Tenants |
 | `platform_plans` | `code unique`, `price_minor`, `max_active_students null`, `features jsonb` | مجاني حتى 15 نشطًا فرضية |
 | `platform_subscriptions` | `tenant_id fk`, `plan_id fk`, `status`, `starts_at`, `ends_at`, snapshot سعر | نشط واحد لكل Tenant؛ منفصل عن مالية طلاب |
 | `support_access_grants` | `tenant_id`, `support_user_id`, `granted_by_membership_id`, `purpose`, `scope`, `starts_at`, `expires_at`, `revoked_at` | وصول دعم مؤقت موثق فقط؛ كل قراءة Audit |
@@ -94,10 +95,10 @@ erDiagram
 | الجدول | أعمدة جوهرية | قيود |
 |---|---|---|
 | `branches` | `tenant_id`, `name`, `is_default`, `status` | افتراضي واحد لكل Tenant |
-| `teacher_profiles` | `tenant_id`, `membership_id fk unique`, `display_name`, `specialization`, `ijazah_riwayah_id null`, `status` | ملف لكل عضوية؛ نفس Person بملفات مراكز مستقلة |
-| `student_profiles` | `tenant_id`, `membership_id fk unique`, `status`, `goal`, `riwayah_id`, `joined_at`, `archived_at` | ملف لكل عضوية؛ سجلات مركز لا تُدمج بآخر |
-| `guardian_relationships` | `guardian_person_id fk`, `student_person_id fk`, `relation` lookup, `status` | هوية عابرة؛ لا وصول تشغيلي وحدها |
-| `guardian_access_grants` | `tenant_id`, `relationship_id fk`, `student_profile_id fk`, `branch_id null`, `is_primary`, `status`, `granted_by_membership_id` | تصريح لكل عضوية طالب؛ أساس تجميع أبناء عبر مراكز |
+| `teacher_profiles` | `tenant_id`, `membership_id`, `role='teacher'` ثابت، `display_name`, `specialization`, `ijazah_riwayah_id null`, `status` | FK مركبة `(tenant_id,membership_id,role)→tenant_memberships(tenant_id,id,role)` تفرض عضوية بنفس Tenant وبدور teacher؛ فريد `(tenant_id,membership_id)` و`UNIQUE(tenant_id,id)` |
+| `student_profiles` | `tenant_id`, `membership_id`, `role='student'` ثابت، `person_id` من العضوية، `status`, `goal`, `riwayah_id`, `joined_at`, `archived_at` | FK مركبة `(tenant_id,membership_id,role)→tenant_memberships(tenant_id,id,role)` تفرض نفس Tenant ودور student؛ `UNIQUE(tenant_id,id)` و`UNIQUE(tenant_id,id,person_id)` لترابط ولي الأمر (§6)؛ سجلات مركز لا تُدمج بآخر |
+| `guardian_relationships` | `guardian_person_id fk`, `student_person_id fk`, `relation` lookup, `status` | `UNIQUE(id,student_person_id)` لفرض ترابط التصريح؛ هوية عابرة لا وصول تشغيلي وحدها |
+| `guardian_access_grants` | `tenant_id`, `relationship_id`, `student_profile_id`, `student_person_id`, `branch_id null`, `is_primary`, `status`, `granted_by_membership_id` | ترابط مفروض قاعديًا (§6): FK `(relationship_id,student_person_id)→guardian_relationships(id,student_person_id)` وFK مركبة `(tenant_id,student_profile_id,student_person_id)→student_profiles(tenant_id,id,person_id)` وفرع اختياري من نفس Tenant؛ تصريح لكل عضوية طالب |
 | `halaqat` | `tenant_id`, `branch_id`, `responsible_teacher_profile_id`, `name`, `type`, `mode` onsite/online/hybrid, فئة/سعة/رواية/حالة | حالات مضبوطة |
 | `halaqa_schedule_slots` | `tenant_id`, `halaqa_id`, `weekday`, `starts_at`, `duration_minutes`, `flexibility` lookup | ثابت/مرن |
 | `halaqa_teacher_assignments` | `tenant_id`, `halaqa_id`, `teacher_profile_id`, `kind`, فترة | نطاق بديل سارٍ فقط |
@@ -135,7 +136,7 @@ erDiagram
 | `message_templates` | `tenant_id`, `code`, `channel` (whatsapp/push/portal), `body_ar`, `is_active` | فريد `(tenant_id, code, channel)` |
 | `notifications` | `tenant_id`, `recipient_kind` (guardian/student/teacher/member), `recipient_id uuid`, `channel`, `template_code`, `payload jsonb`, `source_event`, `source_id uuid`, `status` (scheduled/sent/failed), `sent_at`, `failure_reason` | لا يعبر Tenant؛ مصدر موثق |
 | `announcements` | `tenant_id`, `title`, `body_ar`, `audience` (all_guardians/halaqa/students), `halaqa_id fk null`, `published_at`, `created_by` | جمهور داخل Tenant فقط |
-| `portal_sessions` | `tenant_id null` عند تجميع ولي أمر، `person_id`, `subject_kind`, `access_token_hash`, `expires_at` (**15 دقيقة**), `refresh_token_hash null`, `revoked_at`, `last_used_at` | لا خام؛ RPC يتحقق علاقة/عضوية كل طلب |
+| `portal_sessions` | `person_id`, `subject_kind`, `scope` (tenant/student_profile/guardian_aggregate)، `tenant_id null`، `student_profile_id null`، `access_token_hash`, `access_expires_at` (**15 دقيقة**)، `refresh_token_hash`, `refresh_family_id`, `refresh_generation`, `refresh_expires_at`, `revoked_at`, `revoke_reason`, `failed_attempts`, `last_used_at` | لا خام؛ نطاق صريح لكل توكن، تدوير Refresh يبطل السابق، إلغاء فوري، حدود محاولات (§8)؛ `tenant_id=null` لا صلاحية عالمية |
 | `audit_log` | `tenant_id null` (أفعال منصة), `actor_user_id`, `actor_membership_id null`, `action`, `entity_table`, `entity_id uuid`, `before jsonb`, `after jsonb`, `reason`, `created_at` | append-only؛ لا update/delete لأي دور تطبيقي |
 | `sync_operations` | `tenant_id`, `client_operation_id uuid`, `device_id text`, `operation_kind`, `entity_table`, `entity_id uuid null`, `status` (received/applied/rejected/conflict), `received_at`, `applied_at`, `error` | فريد `(tenant_id, client_operation_id)`؛ سجل Idempotency |
 | `domain_events` (outbox) | `tenant_id`, `event_type`, `aggregate_table`, `aggregate_id uuid`, `payload jsonb`, `occurred_at`, `processed_at null` | يُكتب بنفس معاملة الحدث؛ مستهلكون إشعارات/تقارير |
@@ -151,13 +152,18 @@ erDiagram
 
 ## 6. منع العلاقات التشغيلية العابرة للـTenants
 
-مفاتيح فريدة مركبة `(tenant_id,id)` على الجداول الأم وFKs مركبة من الأبناء، فيستحيل ربط طالب Tenant بحلقة Tenant آخر حتى لو أخطأ كود. الاستثناءات المصممة: `persons/user_accounts` و`guardian_relationships` عالمية، و`guardian_access_grants` يربط علاقة عالمية بملف طالب داخل Tenant واحد ويحمل `tenant_id` ذلك الملف. تجميع ولي أمر عبر مراكز قراءة مجمعة من تصاريح منفصلة، لا علاقة تشغيلية عابرة ولا دمج صفوف.
+مفاتيح فريدة مركبة `(tenant_id,id)` على كل جدول تشغيلي أم، و**كل** FK تشغيلية مركبة `(tenant_id,parent_id)→parent(tenant_id,id)` بلا استثناء داخل التشغيل: فروع وحلقات ومواعيد وتعيينات وتسجيل وحصص وحضور وخطط وسجلات تعلم واشتراكات وفواتير ودفعات وإشعارات ومزامنة وتدقيق. يستحيل ربط طالب Tenant بحلقة Tenant آخر حتى لو أخطأ كود التطبيق، وRLS طبقة ثانية لا بديل عن القيد.
+- ملفا المحفّظ والطالب مربوطان بعضوية بنفس Tenant وبالدور الصحيح عبر `UNIQUE(tenant_id,id,role)` في العضويات وFK ثلاثية بدور ثابت (§4.2).
+- فرع أي صف تشغيلي من نفس Tenant بـFK مركبة، و`branch_scope_id` في العضوية كذلك.
+- **ترابط ولي الأمر مفروض في القاعدة:** `guardian_access_grants` يحمل `student_person_id` ويقيّد بـFK إلى `guardian_relationships(id,student_person_id)` وبـFK مركبة إلى `student_profiles(tenant_id,id,person_id)`، فلا يمكن تصريح علاقة لشخص على ملف طالب شخص آخر ولا على ملف Tenant آخر. تجميع عبر مراكز قراءة من تصاريح منفصلة، لا دمج صفوف.
+الاستثناءات العالمية المعلنة فقط: `persons/user_accounts` و`guardian_relationships` ومرجع القرآن؛ وهي لا تحمل بيانات تشغيلية.
 
 ## 7. RLS Matrix
 
 ### 7.1 دوال مساعدة وحدود عضوية
 
 - `auth_person_id()` من حساب الدخول. `is_tenant_member(tenant_id)`: عضوية نشطة للشخص في Tenant. `membership_role(tenant_id)` و`membership_branch_scope(tenant_id)`.
+- **نطاق الفرع (تعديل جي 2):** `branch_scope_id=null` يعني Tenant كاملًا ولا يُمنح افتراضيًا إلا owner/admin؛ قيمة غير فارغة تحصر العضوية بذلك الفرع وحده في القراءة والكتابة معًا. المحفّظ أضيق: حلقاته وطلابها فقط ولو كان فرعه أوسع. المساعد لا يتجاوز نطاق عضويته ولا صلاحياته المسماة، وكتابة خارج الفرع مرفوضة بـWITH CHECK حتى لو الصف الأصلي داخل النطاق. نقل عضوية لفرع آخر فعل مدير موثق لا يغيّر ملكية سجلات سابقة.
 - `my_teacher_profile_id(tenant_id)`, `teacher_halaqa_ids(tenant_id)`, `teacher_student_profile_ids(tenant_id)`: داخل Tenant الحالي فقط؛ عضوية مركز آخر لا تدخل الحساب.
 - `guardian_can_access_student_profile(student_profile_id)`: تصريح نشط يربط Person ولي الأمر بملف الطالب وTenantه؛ تجميع عبر مراكز يعيد كل ملف بحدوده.
 - `is_platform_admin()` لا يمنح بيانات تعليمية؛ `has_support_grant(tenant_id, scope)` منحة دعم سارية موثقة فقط وتُسجل كل قراءة في Audit.
@@ -175,14 +181,10 @@ erDiagram
 | `guardian_relationships/access_grants` | CRUD تصاريح A | قراءة أولياء طلابه S | قراءة A | قراءة علاقاته وتصاريحه RPC | قراءة علاقاته RPC | — |
 | `support_access_grants` | إنشاء/إلغاء A | — | — | — | — | قراءة بمنحة سارية فقط |
 | `platform_plans` | قراءة | قراءة | قراءة | — | — | CRUD |
-| `tenants` | قراءة/تعديل A (لا حذف) | قراءة A | قراءة A | — | — | CRUD بلا بيانات تعليمية |
 | `platform_subscriptions` | قراءة A | — | — | — | — | CRUD |
-| `tenant_memberships` | CRUD A | قراءة نفسه/فريق A | قراءة A | — | — | — |
 | `branches` | CRUD A | قراءة A | قراءة A (+كتابة P) | — | — | — |
 | `teacher_profiles` | CRUD A | قراءة A، تعديل ملفه | قراءة A | — | — | — |
 | `student_profiles` | CRUD A | قراءة S، تعديل ملاحظة تعليمية S | قراءة A (+إنشاء/تعديل P) | RPC قراءة G | RPC قراءة Self | — |
-| `guardian_relationships` | CRUD A | قراءة أولياء S | قراءة A (+كتابة P) | RPC قراءة/تعديل بياناته | — | — |
-| `guardian_access_grants` | CRUD A | قراءة S | قراءة A (+كتابة P) | RPC قراءة G | — | — |
 | `halaqat` | CRUD A | قراءة H، تعديل تشغيلي H | قراءة A (+كتابة P) | RPC قراءة حلقة ابنه | RPC قراءة حلقته | — |
 | `halaqa_schedule_slots` | CRUD A | قراءة H | قراءة A (+كتابة P) | RPC قراءة | RPC قراءة | — |
 | `halaqa_teacher_assignments` | CRUD A | قراءة تعييناته | قراءة A | — | — | — |
@@ -210,11 +212,18 @@ erDiagram
 
 \* رؤية المحفّظ لحالة اشتراك طالب قرار اعتماد (§10) — الافتراضي حالة استمرارية بلا مبالغ.
 
+**شكل السياسات (تعديل جي 4):** صف مصفوفة واحد لكل جدول بلا تكرار، وكل سياسة تُكتب بعمليات صريحة منفصلة (`select`/`insert`/`update`/`delete`) لا سياسة شاملة غامضة: `USING` يحدد الصفوف المرئية/القابلة للتعديل و`WITH CHECK` يفرض أن الصف بعد الكتابة داخل Tenant العضوية ونطاق فرعها وحلقتها وصلاحيتها. `delete` تشغيلي ممنوع لكل الأدوار التطبيقية ما لم يُذكر صراحة. مسؤول المنصة يدير Tenants وخططًا واشتراكات منصة فقط ولا يقرأ تعليمًا/مالية طلاب؛ مدير Tenant يدير داخل Tenantه ونطاقه فقط ولا يمنح نفسه عضوية Tenant آخر ولا يوسع نطاقه. الدعم بمنحة مؤقتة فقط. أي جدول جديد بلا صف مصفوفة وسياسات عمليات صريحة واختبارات عزل = مرفوض في المراجعة.
+
 قواعد مصفوفة عامة: `delete` ممنوع تشغيليًا؛ لا حذف فعلي بعد إرسال، إلغاء موثق قبل اعتماد وتعويض بعده؛ `update` على `progress_events/audit_log` ممنوع؛ أي كتابة تشترط عضوية Tenant الصف ونطاق فرع/حلقة الفاعل (with check). نفس Person في أكاديميتين يُقيّم بعضوية كل Tenant منفصلة، وولي أمر يجمع فقط ملفات أبنائه المصرح بها.
 
 ## 8. RPCs بوابة التوكن والخدمات
 
 - `portal_guardian_home(token)`, `portal_student_progress(token, student_profile_id)`, `portal_submit_payment_proof(token, invoice_id, storage_path)`, `portal_student_home(token)`, `portal_submit_achievement(token, kind, range)` — كلها تتحقق: hash توكن وصول عمره 15 دقيقة، انتهاء/إلغاء/تدوير، Person صاحب الجلسة، GuardianAccessGrant أو عضوية الطالب لكل Tenant، وأن المعروض معتمد فقط.
+- **نطاق التوكن (تعديل جي 5):** كل جلسة بنطاق صريح (Tenant محدد، أو ملف طالب محدد، أو تجميع ولي أمر بتصاريحه)؛ طلب خارج النطاق يُرفض ولو التوكن سارٍ. `tenant_id=null` في جلسة تجميع لا يعني صلاحية عالمية أبدًا — الوصول يُشتق كل طلب من تصاريح نشطة فقط.
+- **Refresh والتدوير:** Refresh Token مجزّأ بعائلة وجيل؛ كل استخدام يدوّر ويبطل السابق فورًا، وإعادة تقديم Refresh مبطل تُبطل العائلة كلها وتُسجل حدث أمان. لا إعادة Refresh بعد تدوير أو إلغاء.
+- **إلغاء فوري:** `revoked_at` يوقف Access وRefresh معًا في الطلب التالي، وإلغاء عند تغيير كلمة سر/إنهاء عضوية/سحب تصريح ولي أمر.
+- **منع ملف طالب آخر:** كل RPC بمعرف ملف يتحقق أن الملف داخل نطاق الجلسة وتصريحها؛ معرف صحيح لطالب آخر يرجع رفضًا لا بيانات ولا تأكيد وجود.
+- **حدود محاولات:** عدّاد فشل لكل جلسة/شخص/IP مع تأخير متصاعد وقفل مؤقت بعد عتبة معلنة في التنفيذ، وتسجيل Audit للمحاولات المرفوضة دون تسريب سبب دقيق للعميل.
 - توليد حصص من slots، اعتماد تسميع (ينشئ سجلًا + ProgressEvent + حدث نطاق بمعاملة واحدة)، مزامنة مسودات (تتحقق `client_operation_id` ونطاق حلقة المحفّظ قبل القبول)، إغلاق فاتورة عند تأكيد دفع — عمليات معاملية (transactional) لا كتابات متفرقة من العميل.
 - مفاتيح خدمة خلفية (service role) لا تصل العميل أبدًا؛ استخدامها للإشعارات وoutbox ومهام مجدولة فقط.
 
@@ -243,3 +252,15 @@ erDiagram
 - حُوّلت ملفات المحفّظ/الطالب لملفات عضوية، وأُضيفت علاقات ولي أمر وتصاريح وصول عبر Tenants وفروع دون دمج سجلات.
 - حُدث ERD والجداول وRLS Matrix لحدود عضوية، وتوكن RPC صار 15 دقيقة، والدعم منحة مؤقتة موثقة، والحالات ENUM/Lookup، ولا حذف بعد إرسال.
 - لا تطبيق سكيما قبل اعتماد جي للنسخة المعدلة وفتح Sprint 02.
+
+## 12. إغلاق تعديلات جي الخمسة (حكم نهائي 2026-12-10)
+
+| # | التعديل | موضع إغلاقه في هذه الوثيقة |
+|---|---|---|
+| 1 | Composite FK صريحة لكل علاقة تشغيلية + `UNIQUE(tenant_id,id)` + ملفا محفّظ/طالب بعضوية نفس Tenant وبالدور الصحيح | §2 قاعدة FK المركبة، §4.2 قيود العضوية والملفين، §6 |
+| 2 | ضبط `branch_scope_id`: Tenant كامل × محصورة بفرع، محفّظ حلقاته فقط، مساعد لا يتجاوز نطاقه، فرع من نفس Tenant | §4.1 `tenant_memberships`، §4.2، §7.1 نطاق الفرع |
+| 3 | فرض ترابط GuardianRelationship × GuardianAccessGrant × StudentProfile في قاعدة البيانات | §4.2 قيود العلاقة والتصريح، §6 ترابط ولي الأمر |
+| 4 | RLS صف واحد لكل جدول بعمليات صريحة USING/WITH CHECK ونطاق فرع وحدود مسؤول منصة ومدير Tenant بلا تكرار | §7.2 مصفوفة بلا صفوف مكررة + شكل السياسات |
+| 5 | Portal/RPC: نطاق توكن، منع إعادة Refresh بعد تدوير، إلغاء فوري، منع RPC بملف طالب آخر، حدود محاولات، `tenant_id=null` لا صلاحية عالمية | §4.5 `portal_sessions`، §8 |
+
+الحالة: التعديلات الخمسة منفذة تصميميًا في مواضعها بانتظار اعتماد جي النهائي بإعادة عرض المتأثر فقط. تطبيق السكيما وRLS محجوب لحد الاعتماد، واختبار العزل الحاسم شرط قبل الانتقال من Core Platform.
