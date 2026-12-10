@@ -35,7 +35,7 @@ function Frame({ s, platform }: { s: ScreenSpec; platform: 'ويب' | 'موبا�
 
 export default function Gallery() {
   return (
-    <main style={{ background: '#EDE8DA', fontFamily: 'Cairo, system-ui, sans-serif', padding: 32, color: tokens.color.primary }}>
+    <main style={{ background: tokens.color.canvas, fontFamily: tokens.font.ui, padding: 32, color: tokens.color.primary }}>
       <h1 style={{ textAlign: 'center' }}>وِرد — شاشات فيز ١ ({PHASE1_SCREENS.length} شاشة) ويب وموبايل</h1>
       <p style={{ textAlign: 'center', color: tokens.color.interactive }}>جاهزة لالتقاط فيجما طبقات قابلة للتعديل · نظام تصميم جي · مرتبة بأولوية الاستخدام</p>
       {PHASE1_SCREENS.map((s) => (

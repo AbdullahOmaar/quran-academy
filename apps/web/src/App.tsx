@@ -33,7 +33,7 @@ export default function App() {
   const filtered = useMemo(() => students.filter((s) => s.name.includes(query) || s.halaqa.includes(query)), [query]);
 
   return (
-    <main style={{ minHeight: '100dvh', background: tokens.color.ivory, color: tokens.color.primary, fontFamily: 'Cairo, system-ui, sans-serif' }}>
+    <main style={{ minHeight: '100dvh', background: tokens.color.canvas, color: tokens.color.primary, fontFamily: tokens.font.ui }}>
       <header style={{ background: tokens.color.primary, color: tokens.color.ivory, padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <span style={{ fontSize: 30, fontWeight: 800 }}>وِرد</span>

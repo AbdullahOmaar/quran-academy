@@ -6,8 +6,8 @@ import { ADMIN_KPIS, ADMIN_SECTIONS, type AdminSectionId } from './data';
 // ivory ground, white cards, thin gold hairlines, calm green accents,
 // big quiet numbers, one visual progress bar. No heavy dark hero.
 const C = tokens.color;
-const hairline = '1px solid #eee5cf';
-const card: React.CSSProperties = { background: '#fff', border: hairline, borderRadius: 20, padding: 20, boxShadow: '0 6px 24px rgba(16,47,42,.05)' };
+const hairline = '1px solid #E4EAE5';
+const card: React.CSSProperties = { background: '#fff', border: hairline, borderRadius: 16, padding: 20, boxShadow: '0 6px 24px rgba(16,47,42,.05)' };
 const muted: React.CSSProperties = { color: C.interactive, fontSize: 14 };
 const toneStyle: Record<string, React.CSSProperties> = {
   ok: { background: '#e7f2ec', color: C.interactive },
@@ -33,7 +33,7 @@ export default function Admin() {
   const go = (id: AdminSectionId) => { setSection(id); setQuery(''); setDraft(''); setNotice(''); };
 
   return (
-    <main dir="rtl" style={{ minHeight: '100dvh', background: C.ivory, color: C.primary, fontFamily: 'Cairo, system-ui, sans-serif' }}>
+    <main dir="rtl" style={{ minHeight: '100dvh', background: C.canvas, color: C.primary, fontFamily: tokens.font.ui }}>
       <header style={{ background: '#fff', borderBottom: hairline, padding: '14px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, position: 'sticky', top: 0, zIndex: 5 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
           <span style={{ fontSize: 30, fontWeight: 800 }}>وِرد</span>
@@ -42,7 +42,7 @@ export default function Admin() {
         <label style={{ fontSize: 14, color: C.interactive }}>
           الأكاديمية{' '}
           <select value={academy} onChange={(e) => setAcademy(e.target.value)} aria-label="مبدّل الأكاديميات"
-            style={{ padding: '8px 12px', borderRadius: 10, border: hairline, fontSize: 15, background: C.ivory, color: C.primary }}>
+            style={{ padding: '8px 12px', borderRadius: 10, border: hairline, fontSize: 15, background: C.canvas, color: C.primary }}>
             <option>أكاديمية أ</option><option>أكاديمية ب</option><option>كل الأكاديميات</option>
           </select>
         </label>
@@ -127,7 +127,7 @@ export default function Admin() {
               </div>
 
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`ابحث في ${current.label}`} aria-label={`بحث ${current.label}`}
-                style={{ width: '100%', padding: 12, marginTop: 16, borderRadius: 12, border: '1px solid #ddd2b8', fontSize: 16, boxSizing: 'border-box', background: C.ivory }} />
+                style={{ width: '100%', padding: 12, marginTop: 16, borderRadius: 12, border: '1px solid #ddd2b8', fontSize: 16, boxSizing: 'border-box', background: C.canvas }} />
 
               <div style={{ marginTop: 8 }}>
                 {rows.map((r) => (
