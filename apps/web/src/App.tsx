@@ -4,7 +4,7 @@ import { halaqat, kpis, students, teachers } from './data/demo';
 import Gallery from './screens/Gallery';
 import Admin from './admin/Admin';
 
-type Screen = 'dashboard' | 'today' | 'students' | 'teachers' | 'recitation' | 'progress' | 'guardian';
+type Screen = 'dashboard' | 'today' | 'students' | 'teachers' | 'recitation' | 'progress' | 'guardian' | 'finance';
 const NAV: { id: Screen; label: string }[] = [
   { id: 'dashboard', label: 'لوحة التحكم' },
   { id: 'today', label: 'حلقات اليوم' },
@@ -13,6 +13,7 @@ const NAV: { id: Screen; label: string }[] = [
   { id: 'recitation', label: 'التسميع' },
   { id: 'progress', label: 'التقدم' },
   { id: 'guardian', label: 'بوابة ولي الأمر' },
+  { id: 'finance', label: 'الاشتراكات' },
 ];
 
 const card: React.CSSProperties = { background: '#fff', borderRadius: tokens.radius.card, padding: tokens.spacing.md, marginTop: tokens.spacing.md, boxShadow: '0 4px 20px rgba(16,47,42,.08)' };
@@ -211,6 +212,25 @@ export default function App() {
               <button style={{ padding: '12px 20px', borderRadius: tokens.radius.button, background: '#fff', color: tokens.color.primary, border: `1px solid ${tokens.color.interactive}`, fontSize: 15, cursor: 'pointer' }}>إرسال ملاحظة للمحفّظ</button>
             </div>
             <p style={muted}>أبنائي: يوسف (أكاديمية أ) · مريم (أكاديمية ب) — كل ابن بسجله المستقل.</p>
+          </section>
+        )}
+
+        {screen === 'finance' && (
+          <section style={card}>
+            <h2 style={{ marginTop: 0 }}>الاشتراكات والفواتير — ديسمبر</h2>
+            <p style={muted}>٦١ فاتورة مدفوعة · ٥ بانتظار الدفع · إجمالي ١٨٬٣٠٠ ج.م</p>
+            {students.map((st, i) => (
+              <div key={st.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid #f0ead8' }}>
+                <div><strong>{st.name}</strong><div style={muted}>{st.halaqa} · اشتراك شهري</div></div>
+                <div style={{ textAlign: 'left' }}>
+                  <strong>٣٠٠ ج.م</strong>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: i % 3 === 2 ? '#b3261e' : tokens.color.interactive }}>
+                    {i % 3 === 2 ? 'متأخرة — تذكير واتساب' : 'مدفوعة'}
+                  </div>
+                </div>
+              </div>
+            ))}
+            <button style={{ marginTop: 16, padding: '12px 22px', border: 0, borderRadius: tokens.radius.button, background: tokens.color.interactive, color: '#fff', fontSize: 15, cursor: 'pointer' }}>إصدار فواتير الشهر</button>
           </section>
         )}
 
