@@ -24,6 +24,7 @@ export default function App() {
   const [recStudent, setRecStudent] = useState(students[0].id);
   const [grade, setGrade] = useState('ممتاز');
   const [saved, setSaved] = useState<string[]>([]);
+  const [present, setPresent] = useState<Set<string>>(new Set());
   const filtered = useMemo(() => students.filter((s) => s.name.includes(query) || s.halaqa.includes(query)), [query]);
 
   return (
@@ -88,6 +89,18 @@ export default function App() {
                   <div style={{ width: `${(h.attendanceDone / h.students) * 100}%`, height: '100%', background: tokens.color.interactive, borderRadius: 999 }} />
                 </div>
                 <small style={muted}>حضور مسجل {h.attendanceDone} من {h.students}</small>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+                  {students.filter((st) => st.halaqa === h.name).map((st) => (
+                    <button key={st.id} aria-pressed={present.has(st.id)}
+                      onClick={() => setPresent((prev) => { const n = new Set(prev); if (n.has(st.id)) n.delete(st.id); else n.add(st.id); return n; })}
+                      style={{ padding: '8px 14px', borderRadius: 999, cursor: 'pointer', fontSize: 14,
+                        border: `1px solid ${tokens.color.interactive}`,
+                        background: present.has(st.id) ? tokens.color.interactive : '#fff',
+                        color: present.has(st.id) ? '#fff' : tokens.color.primary }}>
+                      {present.has(st.id) ? '✓ ' : ''}{st.name}
+                    </button>
+                  ))}
+                </div>
               </article>
             ))}
           </section>

@@ -54,6 +54,19 @@ class _State extends State<QuranAcademyApp> {
           Card(child: ListTile(title: Text(name), subtitle: Text(detail), trailing: Text(time, style: const TextStyle(color: Tokens.gold, fontWeight: FontWeight.bold)))),
       ]),
       ListView(padding: const EdgeInsets.all(16), children: [
+        const Text('المحفّظون', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary)),
+        for (final (name, detail) in [('الشيخ محمود حسن', 'حلقة الفجر · ٨ طلاب · اليوم ٤:٣٠'), ('الأستاذة سارة إبراهيم', 'حلقة النور · ١٢ طالبًا · اليوم ٦:٠٠'), ('الشيخ كريم عادل', 'حلقة الضحى · ١٠ طلاب · اليوم ٧:٣٠')])
+          Card(child: ListTile(title: Text(name), subtitle: Text(detail))),
+      ]),
+      ListView(padding: const EdgeInsets.all(16), children: [
+        const Text('تسجيل تسميع', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary)),
+        const SizedBox(height: 12),
+        const Card(child: ListTile(title: Text('يوسف أحمد — الملك ١-١٥'), subtitle: Text('التقدير: ممتاز'))),
+        Wrap(spacing: 8, children: [for (final g in ['ممتاز','جيد جدًا','جيد','يحتاج إعادة']) ChoiceChip(label: Text(g), selected: g == 'ممتاز', onSelected: (_) {})]),
+        const SizedBox(height: 16),
+        FilledButton(onPressed: () {}, child: const Text('اعتماد التسميع')),
+      ]),
+      ListView(padding: const EdgeInsets.all(16), children: [
         const Text('الطلاب', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary)),
         for (final (name, detail) in students)
           Card(child: ListTile(title: Text(name), subtitle: Text(detail))),
@@ -96,6 +109,8 @@ class _State extends State<QuranAcademyApp> {
             destinations: const [
               NavigationDestination(icon: Icon(Icons.dashboard), label: 'لوحة التحكم'),
               NavigationDestination(icon: Icon(Icons.groups), label: 'حلقات اليوم'),
+              NavigationDestination(icon: Icon(Icons.person), label: 'المحفّظون'),
+              NavigationDestination(icon: Icon(Icons.record_voice_over), label: 'التسميع'),
               NavigationDestination(icon: Icon(Icons.school), label: 'الطلاب'),
             ],
           ),
