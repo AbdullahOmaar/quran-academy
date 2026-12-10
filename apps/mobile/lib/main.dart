@@ -5,7 +5,8 @@ const appVersion = '0.1.0';
 
 void main() => runApp(const QuranAcademyApp());
 
-// Flutter parity with web: dashboard, today halaqat, students (OS-173).
+// Werd admin — Flutter parity with web admin (owner order 2026-12-10 20:01).
+// Light Hafiz style: ivory, white cards, gold hairlines, calm green.
 class QuranAcademyApp extends StatefulWidget {
   const QuranAcademyApp({super.key});
   @override
@@ -13,89 +14,176 @@ class QuranAcademyApp extends StatefulWidget {
 }
 
 class _State extends State<QuranAcademyApp> {
-  int screen = 0;
-  String tenant = 'أكاديمية أ';
+  int section = 0;
+  String academy = 'أكاديمية أ';
+  String query = '';
+  final added = <int, List<String>>{};
 
-  static const halaqat = [
-    ('حلقة الفجر', 'الشيخ محمود حسن · سورة الملك · ٨ طلاب', '٤:٣٠ م'),
-    ('حلقة النور', 'الأستاذة سارة إبراهيم · جزء عمّ · ١٢ طالبًا', '٦:٠٠ م'),
-    ('حلقة الضحى', 'الشيخ كريم عادل · سورة يس · ١٠ طلاب', '٧:٣٠ م'),
+  static const sections = <(String, IconData, String, List<(String, String, String)>)>[
+    ('نظرة عامة', Icons.dashboard_outlined, 'اليوم في لمحة', []),
+    ('الأكاديميات', Icons.apartment_outlined, 'المستأجرون وخططهم', [
+      ('أكاديمية أ', 'خطة النمو · ٦٦ طالبًا · فرعان', 'نشطة'),
+      ('أكاديمية ب', 'خطة البداية · ٢٤ طالبًا · فرع واحد', 'نشطة'),
+      ('محفّظ مستقل — الشيخ كريم', 'مساحة محفّظ · ١٨ طالبًا', 'تجريبي'),
+    ]),
+    ('الفروع', Icons.home_work_outlined, 'المواقع والقاعات', [
+      ('الفرع الرئيسي', 'قاعتان · ٢ حلقة اليوم', 'يعمل'),
+      ('فرع أونلاين', 'حصص حية · حلقة الضحى ٧:٣٠ م', 'يعمل'),
+      ('فرع التجمع', 'يفتح يناير', 'قريبًا'),
+    ]),
+    ('العضويات والصلاحيات', Icons.key_outlined, 'الأدوار ونطاق كل عضو', [
+      ('بودي', 'مالك · كل الفروع', 'نشط'),
+      ('الشيخ محمود حسن', 'محفّظ · حلقاته فقط', 'نشط'),
+      ('مساعد إداري', 'مساعد · قراءة داخل فرعه', 'نشط'),
+      ('ولي أمر — يوسف ومريم', 'أبناؤه عبر أكاديميتين', 'نشط'),
+    ]),
+    ('الحلقات', Icons.groups_outlined, 'الجدول والسعة', [
+      ('حلقة الفجر', 'الشيخ محمود · ٤:٣٠ م · قاعة ١ · ٨/١٢', 'اليوم'),
+      ('حلقة النور', 'الأستاذة سارة · ٦:٠٠ م · قاعة ٢ · ١٢/١٢', 'مكتملة العدد'),
+      ('حلقة الضحى', 'الشيخ كريم · ٧:٣٠ م · أونلاين · ١٠/١٥', 'اليوم'),
+    ]),
+    ('الطلاب', Icons.school_outlined, 'الملفات والخطط', [
+      ('يوسف أحمد', 'حلقة الفجر · الملك ١-١٥ · حضور ٩٤٪', 'نشط'),
+      ('مريم خالد', 'حلقة النور · النبأ ١-٢٠ · حضور ٨٨٪', 'نشطة'),
+      ('عمر سامي', 'حلقة الفجر · الكهف ١-٢٥ · حضور ٧١٪', 'يحتاج متابعة'),
+      ('فاطمة علي', 'حلقة الضحى · يس ١-٣٠ · حضور ٩٦٪', 'نشطة'),
+    ]),
+    ('المحفّظون', Icons.person_outline, 'الفريق والأحمال', [
+      ('الشيخ محمود حسن', '٣ حلقات · ٢٦ طالبًا', 'متاح'),
+      ('الأستاذة سارة إبراهيم', 'حلقتان · ٢٢ طالبًا', 'متاحة'),
+      ('الشيخ كريم عادل', 'حلقتان · ١٨ طالبًا', 'أونلاين'),
+    ]),
+    ('التسميع', Icons.record_voice_over_outlined, 'اعتماد ومسودات', [
+      ('يوسف أحمد', 'الملك ١-١٥ · ممتاز', 'معتمد'),
+      ('مريم خالد', 'النبأ ١-٢٠ · بانتظار دورها', 'في الانتظار'),
+      ('عمر سامي', 'الكهف ١-٢٥ · مسودة', 'مسودة'),
+    ]),
+    ('الحضور', Icons.fact_check_outlined, 'حضور وغياب اليوم', [
+      ('حلقة الفجر', 'حضر ٨ من ٨', 'مكتمل'),
+      ('حلقة النور', 'حضر ٩ من ١٢', 'جارٍ'),
+      ('حلقة الضحى', 'لم تبدأ بعد · ٧:٣٠ م', 'لاحقًا'),
+    ]),
+    ('الماليات', Icons.payments_outlined, 'اشتراكات وفواتير', [
+      ('اشتراكات ديسمبر', '٦١ مدفوعة من ٦٦ · ١٨٬٣٠٠ ج.م', '٩٢٪ محصّل'),
+      ('متأخرات', '٥ أسر · متأخرة ٧ أيام', 'تذكير واتساب'),
+      ('إثباتات دفع بانتظار التأكيد', '٣ إثباتات · ٩٠٠ ج.م', 'مراجعة'),
+    ]),
+    ('التقارير', Icons.bar_chart_outlined, 'حضور وتقدم ونمو', [
+      ('الحضور الشهري', '٨٩٪ · +٣٪ عن نوفمبر', 'جاهز'),
+      ('التسميعات المعتمدة', '٢٤ هذا الأسبوع', 'جاهز'),
+      ('نمو الطلاب', '+٤ طلاب هذا الأسبوع', 'جاهز'),
+    ]),
+    ('إشراف الحصص الحية', Icons.live_tv_outlined, 'حضور حي بتدقيق', [
+      ('حلقة الضحى — أونلاين', 'الشيخ كريم · تبدأ ٧:٣٠ م', 'مجدولة'),
+      ('حصة تجريبية — طالب جديد', 'الأستاذة سارة · غدًا ٥:٠٠ م', 'مجدولة'),
+      ('سجل إشراف الأمس', 'دخول مشرف موثق بالتدقيق', 'موثق'),
+    ]),
+    ('الإعدادات', Icons.settings_outlined, 'الهوية والتنبيهات', [
+      ('هوية الأكاديمية', 'وِرد · عاجي وذهبي وأخضر هادئ', 'مفعلة'),
+      ('تنبيهات واتساب', 'تقرير اليوم + تذكير اشتراك', 'مفعلة'),
+      ('وضع عدم الاتصال', 'مسودات تسميع تُزامن لاحقًا', 'مفعل'),
+    ]),
   ];
-  static const students = [
-    ('يوسف أحمد', 'حلقة الفجر · الملك ١-١٥ · حضور ٩٤٪'),
-    ('مريم خالد', 'حلقة النور · النبأ ١-٢٠ · حضور ٨٨٪'),
-    ('عمر سامي', 'حلقة الفجر · الكهف ١-٢٥ · حضور ٧١٪'),
-    ('فاطمة علي', 'حلقة الضحى · يس ١-٣٠ · حضور ٩٦٪'),
-  ];
+
+  Widget _card(Widget child) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: const Color(0xFFEEE5CF)),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: child,
+      );
+
+  Widget _row(String name, String detail, String status) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Tokens.primary)),
+              Text(detail, style: const TextStyle(color: Tokens.interactive, fontSize: 14)),
+            ]),
+          ),
+          Chip(label: Text(status), backgroundColor: const Color(0xFFE7F2EC), side: BorderSide.none),
+        ]),
+      );
+
+  Widget _overview() => ListView(padding: const EdgeInsets.all(16), children: [
+        _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('الخميس · $academy · الفرع الرئيسي',
+              style: const TextStyle(color: Tokens.gold, fontWeight: FontWeight.bold, fontSize: 14)),
+          const SizedBox(height: 8),
+          const Text('أهلًا بودي — حلقات اليوم ٤:٣٠ م',
+              style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: Tokens.primary)),
+          const Text('٣ حلقات · ٣٠ طالبًا · مسودة تسميع بانتظار المزامنة · ٥ متأخرات',
+              style: TextStyle(color: Tokens.interactive, fontSize: 15)),
+          const SizedBox(height: 16),
+          const LinearProgressIndicator(value: 0.25, minHeight: 10, color: Tokens.interactive, backgroundColor: Color(0xFFF0EAD8)),
+          const SizedBox(height: 6),
+          const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Text('تقدم حلقة الفجر', style: TextStyle(color: Tokens.interactive)),
+            Text('٢٥٪ · سمّع ٢ من ٨', style: TextStyle(fontWeight: FontWeight.bold, color: Tokens.primary)),
+          ]),
+          const SizedBox(height: 14),
+          Wrap(spacing: 8, children: [
+            FilledButton(onPressed: () => setState(() => section = 4), child: const Text('حلقات اليوم')),
+            OutlinedButton(onPressed: () => setState(() => section = 11), child: const Text('إشراف الحصة الحية')),
+            OutlinedButton(onPressed: () => setState(() => section = 9), child: const Text('المتأخرات (٥)')),
+          ]),
+        ])),
+        const SizedBox(height: 12),
+        Wrap(spacing: 12, runSpacing: 12, children: [
+          for (final (label, value, hint) in [
+            ('طلاب نشطون', '٦٦', 'زاد ٤ هذا الأسبوع'),
+            ('حلقات اليوم', '٣', 'واحدة أونلاين'),
+            ('حضور اليوم', '٨٩٪', '١٧ من ٢٠ حتى الآن'),
+            ('محصّل ديسمبر', '٩٢٪', '٥ متأخرات فقط'),
+          ])
+            SizedBox(
+              width: 160,
+              child: _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(label, style: const TextStyle(color: Tokens.interactive)),
+                Text(value, style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold, color: Tokens.primary)),
+                Text(hint, style: const TextStyle(color: Color(0xFF8A6D2F), fontSize: 13, fontWeight: FontWeight.bold)),
+              ])),
+            ),
+        ]),
+        const SizedBox(height: 12),
+        _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('يحتاج انتباهك اليوم', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Tokens.primary)),
+          _row('عمر سامي — حضور ٧١٪', 'حلقة الفجر · متابعة مع ولي الأمر', 'يحتاج متابعة'),
+          _row('٥ أسر متأخرة في الاشتراك', 'آخر تذكير واتساب أمس', 'تذكير'),
+          _row('٣ إثباتات دفع بانتظار التأكيد', '٩٠٠ ج.م', 'مراجعة'),
+        ])),
+      ]);
+
+  Widget _sectionPage() {
+    final (label, _, hint, rows) = sections[section];
+    final extra = (added[section] ?? []).map((n) => (n, 'أُضيف الآن — بانتظار الحفظ', 'جديد'));
+    final visible = [...extra, ...rows].where((r) => r.$1.contains(query) || r.$2.contains(query)).toList();
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Tokens.primary)),
+        Text('$hint · $academy', style: const TextStyle(color: Tokens.interactive)),
+        const SizedBox(height: 14),
+        TextField(
+          onChanged: (v) => setState(() => query = v),
+          decoration: InputDecoration(hintText: 'ابحث في $label', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+        ),
+        for (final r in visible) _row(r.$1, r.$2, r.$3),
+        if (visible.isEmpty) const Padding(padding: EdgeInsets.all(12), child: Text('لا نتائج مطابقة — جرّب كلمة أخرى.')),
+        const SizedBox(height: 12),
+        FilledButton(
+          onPressed: () => setState(() => added[section] = ['بند جديد في $label', ...(added[section] ?? [])]),
+          child: Text('إضافة في $label'),
+        ),
+      ])),
+    ]);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final pages = [
-      ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('لوحة التحكم', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary)),
-        const SizedBox(height: 12),
-        Wrap(spacing: 12, runSpacing: 12, children: [
-          for (final (label, value) in [('طلاب نشطون', '٦٦'), ('حلقات اليوم', '٣'), ('حضور اليوم', '٨٩٪'), ('تسميعات معتمدة', '٢٤')])
-            Container(
-              width: 150, padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Tokens.radiusCard)),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(label, style: const TextStyle(color: Tokens.interactive)),
-                Text(value, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Tokens.primary)),
-              ]),
-            ),
-        ]),
-        const SizedBox(height: 16),
-        const Text('يحتاج متابعة اليوم: عمر سامي — حضور ٧١٪', style: TextStyle(fontSize: 16, color: Tokens.primary)),
-      ]),
-      ListView(padding: const EdgeInsets.all(16), children: [
-        Text('حلقات اليوم — $tenant', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary)),
-        for (final (name, detail, time) in halaqat)
-          Card(child: ListTile(title: Text(name), subtitle: Text(detail), trailing: Text(time, style: const TextStyle(color: Tokens.gold, fontWeight: FontWeight.bold)))),
-      ]),
-      ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('المحفّظون', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary)),
-        for (final (name, detail) in [('الشيخ محمود حسن', 'حلقة الفجر · ٨ طلاب · اليوم ٤:٣٠'), ('الأستاذة سارة إبراهيم', 'حلقة النور · ١٢ طالبًا · اليوم ٦:٠٠'), ('الشيخ كريم عادل', 'حلقة الضحى · ١٠ طلاب · اليوم ٧:٣٠')])
-          Card(child: ListTile(title: Text(name), subtitle: Text(detail))),
-      ]),
-      ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('تسجيل تسميع', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary)),
-        const SizedBox(height: 12),
-        const Card(child: ListTile(title: Text('يوسف أحمد — الملك ١-١٥'), subtitle: Text('التقدير: ممتاز'))),
-        Wrap(spacing: 8, children: [for (final g in ['ممتاز','جيد جدًا','جيد','يحتاج إعادة']) ChoiceChip(label: Text(g), selected: g == 'ممتاز', onSelected: (_) {})]),
-        const SizedBox(height: 16),
-        FilledButton(onPressed: () {}, child: const Text('اعتماد التسميع')),
-      ]),
-      ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('خريطة تقدم الحفظ', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary)),
-        const SizedBox(height: 12),
-        Wrap(spacing: 5, runSpacing: 5, children: [
-          for (var i = 1; i <= 30; i++)
-            Container(width: 30, height: 30, alignment: Alignment.center,
-              decoration: BoxDecoration(color: i <= 9 ? Tokens.interactive : i <= 12 ? Tokens.gold : const Color(0xFFE9E2CF), borderRadius: BorderRadius.circular(6)),
-              child: Text('$i', style: const TextStyle(color: Colors.white, fontSize: 11))),
-        ]),
-        const SizedBox(height: 12),
-        const Text('٩ أجزاء متقنة · ٣ جارية · الباقي لم يبدأ', style: TextStyle(color: Tokens.interactive)),
-        for (final (name, detail) in students)
-          Card(child: ListTile(title: Text(name), subtitle: Text(detail))),
-      ]),
-      ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('أهلًا بك — متابعة يوسف أحمد', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary)),
-        const Card(child: ListTile(title: Text('تقرير اليوم'), subtitle: Text('حضر حلقة الفجر وسمّع الملك ١-١٥ بتقدير ممتاز'))),
-        const Card(child: ListTile(title: Text('ورد الغد'), subtitle: Text('حفظ جديد الملك ١٦-٢٠ · مراجعة الملك ١-١٥'))),
-        const Card(child: ListTile(title: Text('تقدم الحفظ'), subtitle: Text('أتم ٩ أجزاء من ٣٠ — على المسار'))),
-        const Card(child: ListTile(title: Text('اشتراك ديسمبر'), subtitle: Text('٣٠٠ ج.م مستحق ١٥ ديسمبر — بانتظار الدفع'))),
-        FilledButton(onPressed: () {}, child: const Text('رفع إثبات دفع')),
-        OutlinedButton(onPressed: () {}, child: const Text('إرسال ملاحظة للمحفّظ')),
-      ]),
-      ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('الطلاب', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary)),
-        for (final (name, detail) in students)
-          Card(child: ListTile(title: Text(name), subtitle: Text(detail))),
-      ]),
-    ];
-
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Directionality(
@@ -103,42 +191,56 @@ class _State extends State<QuranAcademyApp> {
         child: Scaffold(
           backgroundColor: Tokens.ivory,
           appBar: AppBar(
-            backgroundColor: Tokens.primary,
-            title: const Text('وِرد — أكاديمية تحفيظ قرآن', style: TextStyle(color: Tokens.ivory)),
+            backgroundColor: Colors.white,
+            foregroundColor: Tokens.primary,
+            title: const Text('وِرد — لوحة الأدمن', style: TextStyle(fontWeight: FontWeight.bold)),
             actions: [
               DropdownButton<String>(
-                value: tenant,
-                dropdownColor: Tokens.primary,
-                style: const TextStyle(color: Tokens.ivory),
+                value: academy,
                 underline: const SizedBox(),
                 items: const [
                   DropdownMenuItem(value: 'أكاديمية أ', child: Text('أكاديمية أ')),
                   DropdownMenuItem(value: 'أكاديمية ب', child: Text('أكاديمية ب')),
+                  DropdownMenuItem(value: 'كل الأكاديميات', child: Text('كل الأكاديميات')),
                 ],
-                onChanged: (v) => setState(() => tenant = v ?? tenant),
+                onChanged: (v) => setState(() => academy = v ?? academy),
               ),
             ],
           ),
+          drawer: Drawer(
+            child: ListView(children: [
+              const DrawerHeader(child: Text('وِرد\nلوحة الأدمن', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary))),
+              for (var i = 0; i < sections.length; i++)
+                ListTile(
+                  leading: Icon(sections[i].$2, color: Tokens.gold),
+                  title: Text(sections[i].$1),
+                  selected: section == i,
+                  onTap: () => setState(() { section = i; query = ''; }),
+                ),
+            ]),
+          ),
           body: Column(children: [
-            Expanded(child: pages[screen]),
+            SizedBox(
+              height: 52,
+              child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), children: [
+                for (var i = 0; i < sections.length; i++)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: ChoiceChip(
+                      label: Text(sections[i].$1),
+                      selected: section == i,
+                      onSelected: (_) => setState(() { section = i; query = ''; }),
+                    ),
+                  ),
+              ]),
+            ),
+            Expanded(child: section == 0 ? _overview() : _sectionPage()),
             const Padding(
               padding: EdgeInsets.all(8),
-              child: Text('الإصدار $appVersion · بيانات تجريبية', style: TextStyle(fontSize: 12, color: Tokens.interactive)),
+              child: Text('الإصدار $appVersion · بيانات تجريبية لحين ربط كل قسم بجدوله',
+                  style: TextStyle(fontSize: 12, color: Tokens.interactive)),
             ),
           ]),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: screen,
-            onDestinationSelected: (i) => setState(() => screen = i),
-            destinations: const [
-              NavigationDestination(icon: Icon(Icons.dashboard), label: 'لوحة التحكم'),
-              NavigationDestination(icon: Icon(Icons.groups), label: 'حلقات اليوم'),
-              NavigationDestination(icon: Icon(Icons.person), label: 'المحفّظون'),
-              NavigationDestination(icon: Icon(Icons.record_voice_over), label: 'التسميع'),
-              NavigationDestination(icon: Icon(Icons.map), label: 'التقدم'),
-              NavigationDestination(icon: Icon(Icons.family_restroom), label: 'ولي الأمر'),
-              NavigationDestination(icon: Icon(Icons.school), label: 'الطلاب'),
-            ],
-          ),
         ),
       ),
     );

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { tokens } from './tokens';
 import { halaqat, kpis, students, teachers } from './data/demo';
 import Gallery from './screens/Gallery';
+import Admin from './admin/Admin';
 
 type Screen = 'dashboard' | 'today' | 'students' | 'teachers' | 'recitation' | 'progress' | 'guardian';
 const NAV: { id: Screen; label: string }[] = [
@@ -18,7 +19,9 @@ const card: React.CSSProperties = { background: '#fff', borderRadius: tokens.rad
 const muted: React.CSSProperties = { color: tokens.color.interactive, fontSize: 14 };
 
 export default function App() {
-  if (new URLSearchParams(location.search).has('figma')) return <Gallery />;
+  const params = new URLSearchParams(location.search);
+  if (params.has('figma')) return <Gallery />;
+  if (!params.has('app')) return <Admin />;
   const [screen, setScreen] = useState<Screen>('dashboard');
   const [tenant, setTenant] = useState('أكاديمية أ');
   const [query, setQuery] = useState('');
