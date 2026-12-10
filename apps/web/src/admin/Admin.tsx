@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { tokens } from '../tokens';
 import { ADMIN_KPIS, ADMIN_SECTIONS, type AdminSectionId } from './data';
+import { fetchAdminSection, type AdminRow } from './service';
 
 // Werd admin — Gee design literally (owner order 2026-12-10 21:26:
 // source is Gee, all his designs approved, change nothing, Gee completes
@@ -24,7 +25,7 @@ const badge = (tone: string): React.CSSProperties => ({ ...toneStyle[tone], bord
 const BOTTOM: AdminSectionId[] = ['overview', 'halaqat', 'students', 'finance'];
 
 export default function Admin() {
-  const [section, setSection] = useState<AdminSectionId>('overview');
+  const [section, setSection] = useState<AdminSectionId>(() => { const q = new URLSearchParams(location.search).get('section'); return ADMIN_SECTIONS.some((x) => x.id === q) ? (q as AdminSectionId) : 'overview'; });
   const [academy, setAcademy] = useState('أكاديمية أ');
   const [query, setQuery] = useState('');
   const [added, setAdded] = useState<Record<string, string[]>>({});
@@ -32,11 +33,22 @@ export default function Admin() {
   const [notice, setNotice] = useState('');
   const [collapsed, setCollapsed] = useState(false);
   const [sheet, setSheet] = useState(false);
+  const [liveRows, setLiveRows] = useState<AdminRow[] | null>(null);
+  const [conn, setConn] = useState('بيانات تجريبية');
+  useEffect(() => {
+    let alive = true;
+    fetchAdminSection(section, localStorage.getItem('werd_access_token')).then((r) => {
+      if (!alive) return;
+      if (r.state === 'live') { setLiveRows(r.rows); setConn('متصل بقاعدة البيانات'); }
+      else { setLiveRows(null); setConn(r.reason); }
+    });
+    return () => { alive = false; };
+  }, [section]);
   const current = ADMIN_SECTIONS.find((s) => s.id === section)!;
   const rows = useMemo(() => {
     const extra = (added[section] ?? []).map((name) => ({ name, detail: 'أُضيف الآن — بانتظار الحفظ في قاعدة البيانات', status: 'جديد', tone: 'info' as const }));
-    return [...extra, ...current.rows].filter((r) => r.name.includes(query) || r.detail.includes(query));
-  }, [added, section, current, query]);
+    return [...extra, ...(liveRows ?? current.rows)].filter((r) => r.name.includes(query) || r.detail.includes(query));
+  }, [added, section, current, query, liveRows]);
   const go = (id: AdminSectionId) => { setSection(id); setQuery(''); setDraft(''); setNotice(''); setSheet(false); };
 
   return (
@@ -180,7 +192,7 @@ export default function Admin() {
           )}
 
           <footer style={{ textAlign: 'center', fontSize: 12, color: C.muted }}>
-            وِرد · لوحة الأدمن على تصميم جي · الإصدار {__APP_VERSION__} · بُني {__BUILD_TIME__} · بيانات تجريبية لحين ربط كل قسم بجدوله
+            وِرد · لوحة الأدمن على تصميم جي · الإصدار {__APP_VERSION__} · بُني {__BUILD_TIME__} · {conn}
           </footer>
         </div>
       </div>
