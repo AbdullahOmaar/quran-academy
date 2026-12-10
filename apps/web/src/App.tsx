@@ -4,6 +4,7 @@ import { halaqat, kpis, students, teachers } from './data/demo';
 import Gallery from './screens/Gallery';
 import Admin from './admin/Admin';
 import Login from './screens/Login';
+import Profiles from './screens/Profiles';
 
 type Screen = 'dashboard' | 'today' | 'students' | 'teachers' | 'recitation' | 'progress' | 'guardian' | 'finance';
 const NAV: { id: Screen; label: string }[] = [
@@ -24,6 +25,7 @@ export default function App() {
   const params = new URLSearchParams(location.search);
   if (params.has('figma')) return <Gallery />;
   if (params.has('login')) return <Login />;
+  if (params.has('profiles')) return <Profiles />;
   if (!params.has('app')) return <Admin />;
   const [screen, setScreen] = useState<Screen>('dashboard');
   const [tenant, setTenant] = useState('أكاديمية أ');
