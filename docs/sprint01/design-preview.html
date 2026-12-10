@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وِرد (اسم مقترح) — معاينة تصميم ويب وفلاتر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary-900:#102F2A; --primary-700:#19483E; --gold-500:#D1AD69; --ivory-50:#F4F1E8;
+  --surface:#FFFFFF; --ink-900:#1C2420; --ink-600:#5A665F; --line:#E3DED0;
+  --success:#1E7A4C; --warning:#B7791F; --danger:#B3402E; --info:#2C5F7C;
+  --map-none:#E8E4D8; --map-new:#BFE3D2; --map-mem:#3E8E6E; --map-review:#E4C87F;
+  --map-mastered:#19483E; --map-reinforce:#D98E73;
+  --shadow-card:0 1px 2px rgba(16,47,42,.06),0 4px 16px rgba(16,47,42,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;background:#E9E4D6;color:var(--ink-900);padding:32px 16px 64px}
+.page-head{max-width:900px;margin:0 auto 8px;text-align:center}
+.page-head h1{font-family:"Amiri",serif;font-size:40px;color:var(--primary-900)}
+.page-head .proposed{display:inline-block;background:var(--gold-500);color:var(--primary-900);font-weight:700;font-size:13px;border-radius:999px;padding:3px 14px;margin:6px 0}
+.page-head p{color:var(--ink-600);font-size:15px;line-height:1.8}
+.pair{max-width:900px;margin:40px auto 0}
+.pair>h2{font-size:20px;color:var(--primary-900);margin-bottom:4px}
+.pair>p{color:var(--ink-600);font-size:14px;margin-bottom:16px}
+.phones{display:flex;gap:28px;justify-content:center;flex-wrap:wrap}
+.phone-wrap{text-align:center}
+.platform-label{font-weight:800;color:var(--primary-700);margin-bottom:8px;font-size:14px}
+.phone{width:375px;max-width:94vw;height:760px;background:var(--ivory-50);border-radius:36px;border:10px solid #22261F;overflow:hidden;display:flex;flex-direction:column;text-align:right;box-shadow:0 18px 44px rgba(16,47,42,.22)}
+.statusbar{background:var(--primary-900);color:#fff;font-size:12px;padding:8px 18px;display:flex;justify-content:space-between}
+.appbar{background:var(--primary-900);color:#fff;padding:6px 18px 16px;position:relative}
+.appbar:after{content:"";position:absolute;inset-inline:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold-500),transparent)}
+.appbar .brand{font-family:"Amiri",serif;font-size:22px}
+.appbar .sub{font-size:13px;opacity:.85}
+.screen{flex:1;overflow-y:auto;padding:16px}
+.screen::-webkit-scrollbar{width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow-card);margin-bottom:12px}
+.card h3{font-size:16px;margin-bottom:6px}
+.muted{color:var(--ink-600);font-size:13px;line-height:1.7}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--primary-700);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:none}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px}
+.b-present{background:#E2F2E8;color:var(--success)} .b-absent{background:#F9E7E2;color:var(--danger)}
+.b-pending{background:#F6ECD4;color:var(--warning)} .b-draft{background:#E4EEF4;color:var(--info)}
+.btn{display:block;width:100%;border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:15px;border-radius:14px;padding:14px;background:var(--primary-700);color:#fff;min-height:52px}
+.btn:active{background:var(--primary-900)}
+.btn.ghost{background:transparent;color:var(--primary-700);border:1.5px solid var(--primary-700)}
+.btn.small{width:auto;padding:9px 16px;min-height:44px;font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;min-height:44px;color:var(--ink-900)}
+.chip.sel{background:var(--primary-700);border-color:var(--primary-700);color:#fff}
+.counter{display:flex;align-items:center;gap:10px}
+.counter button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:20px;font-weight:800;cursor:pointer;color:var(--primary-700)}
+.counter b{min-width:22px;text-align:center;font-size:16px}
+.progress{height:10px;background:var(--map-none);border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--primary-700);border-radius:999px}
+.map{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.juz{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:var(--ink-900);border:1px solid rgba(16,47,42,.08)}
+.juz small{font-size:9px;font-weight:600;opacity:.85}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--ink-600)}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:14px;height:14px;border-radius:5px;display:inline-block}
+.bottomnav{background:#fff;border-top:1px solid var(--line);display:flex;padding:8px 6px 14px}
+.bottomnav div{flex:1;text-align:center;font-size:11px;font-weight:700;color:var(--ink-600)}
+.bottomnav div.on{color:var(--primary-700)}
+.bottomnav .ic{display:block;font-size:19px;line-height:1.3}
+.sync{background:#E4EEF4;color:var(--info);font-size:12.5px;font-weight:700;border-radius:12px;padding:9px 12px;margin-bottom:12px}
+.quran{font-family:"Amiri",serif;font-size:21px;line-height:2;text-align:center;color:var(--primary-900)}
+.goldline{height:2px;background:linear-gradient(90deg,transparent,var(--gold-500),transparent);margin:10px 0}
+.toast{position:sticky;bottom:10px;background:var(--primary-900);color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;font-size:14px;display:none;text-align:center}
+.toast.show{display:block}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--ink-600);margin:12px 0 6px}
+input.f{width:100%;font-family:inherit;font-size:15px;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;min-height:52px}
+.note{max-width:900px;margin:44px auto 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;line-height:1.9;font-size:14.5px}
+</style>
+</head>
+<body>
+<header class="page-head">
+  <h1>وِرد</h1>
+  <span class="proposed">اسم مقترح — بانتظار اعتماد المالك</span>
+  <p>معاينة تصميم QOS-007: أربع شاشات نموذجية بعرض موبايل 375px واتجاه RTL، كل شاشة بنسخة ويب ونسخة فلاتر متطابقتين بصريًا وسلوكيًا لإثبات الـParity. جرّب الضغط على الحضور والتقدير والعدّادات — السلوك واحد في النسختين.</p>
+</header>
+<main id="pairs"></main>
+<div class="note"><b>ملاحظة اعتماد:</b> هذه معاينة دليل لبوابة Sprint 01، لا منتج منفذ. الهوية والألوان (#102F2A / #19483E / ذهبي #D1AD69 لمسات / عاجي #F4F1E8) وخطا Amiri وCairo من نظام التصميم في <b>QOS-007-design-system.md</b>، والاسم «وِرد» مقترح بانتظار اعتماد المالك.</div>
+
+<script>
+const students=[
+ {n:"يوسف أحمد",a:"ي",s:"present",t:"حاضر · سمّع ممتاز"},
+ {n:"مريم خالد",a:"م",s:"pending",t:"حاضرة · بانتظار التسميع"},
+ {n:"عمر سامي",a:"ع",s:"draft",t:"مسودة تسميع على الجهاز"},
+ {n:"فاطمة علي",a:"ف",s:"absent",t:"غائبة اليوم"}];
+const badge={present:'<span class="badge b-present">حاضر</span>',absent:'<span class="badge b-absent">غائب</span>',pending:'<span class="badge b-pending">بانتظار التسميع</span>',draft:'<span class="badge b-draft">مسودة</span>'};
+const juzStates=[["mastered","متقن"],["mastered","متقن"],["mem","محفوظ"],["mem","محفوظ"],["review","مراجعة"],["new","جديد"],["reinforce","تثبيت"]];
+function mapCells(){let h="";for(let i=1;i<=30;i++){const st=i<=2?0:i<=5?2:i===6?4:i===7?5:i===8?6:i===9?3:6;const c=juzStates[Math.min(st,6)];const bg=i>9?"var(--map-none)":`var(--map-${c[0]==="mem"?"mem":c[0]})`;const label=i>9?"لم يبدأ":c[1];h+=`<div class="juz" style="background:${bg};${i<=5?'color:#fff':''}">${i}<small>${label}</small></div>`}return h}
+function nav(active){const items=[["⌂","الرئيسية"],["▦","الحلقات"],["✎","التسميع"],["◎","حسابي"]];return `<nav class="bottomnav">${items.map((x,i)=>`<div class="${i===active?'on':''}"><span class="ic">${x[0]}</span>${x[1]}</div>`).join("")}</nav>`}
+function shell(title,sub,body,active){return `<div class="statusbar"><span>٩:٤١</span><span>وِرد · مقترح</span></div>
+<div class="appbar"><div class="brand">${title}</div><div class="sub">${sub}</div></div>
+<div class="screen">${body}<div class="toast" role="status"></div></div>${nav(active)}`}
+const screens=[
+ {id:"TCH-01",title:"حلقتي اليوم",desc:"حضور وحالة تسميع كل طالب، ومسودة أوفلاين ظاهرة بمؤشر مزامنة.",
+  html:()=>shell("حلقتي اليوم","حلقة الفجر · ٤ طلاب · السبت ٧:٠٠ ص",`
+   <div class="sync">مسودة واحدة محفوظة على الجهاز — ستُزامَن عند عودة الاتصال</div>
+   <div class="card"><div class="row"><div class="grow"><h3>تقدم الحلقة</h3><p class="muted">سمّع طالب من ٤ حتى الآن</p></div><b>٢٥٪</b></div><div class="progress" style="margin-top:10px"><i style="width:25%"></i></div></div>
+   ${students.map(s=>`<div class="card"><div class="row"><div class="avatar">${s.a}</div><div class="grow"><h3>${s.n}</h3><p class="muted">${s.t}</p></div>${badge[s.s]}</div>
+   <div class="row" style="margin-top:12px"><button class="btn small grow" data-act="attend">تسجيل حضور</button><button class="btn small ghost grow" data-act="recite">تسميع</button></div></div>`).join("")}`,0)},
+ {id:"TCH-03",title:"تسميع سريع — ٣ إلى ٥ ضغطات",desc:"مقدار مقترح جاهز، تقدير بلمسة، عدّادات أخطاء، وحفظ مسودة فوري أوفلاين.",
+  html:()=>shell("تسميع سريع","مريم خالد · حلقة الفجر",`
+   <div class="card"><p class="muted">المقدار المقترح من الخطة</p><div class="quran">الكهف ١–١٠</div><div class="goldline"></div>
+   <p class="muted">حفظ جديد: وجه ٢٩٣ · مراجعة قريبة: الكهف ١–٥ · مراجعة بعيدة: الجزء ٢٩</p></div>
+   <div class="card"><h3>التقدير</h3><div class="chips" data-group="grade">
+     <button class="chip">ممتاز</button><button class="chip sel">جيد جدًا</button><button class="chip">جيد</button><button class="chip">يحتاج إعادة</button></div>
+   <label class="f">أخطاء حفظ</label><div class="counter"><button data-dec>−</button><b>١</b><button data-inc>+</button></div>
+   <label class="f">أخطاء تجويد</label><div class="counter"><button data-dec>−</button><b>٢</b><button data-inc>+</button></div>
+   <label class="f">ملاحظة للمحفّظ (اختياري)</label><input class="f" placeholder="مثال: تردد عند الآية ٧"></div>
+   <button class="btn" data-act="save">حفظ التسميع</button>
+   <p class="muted" style="text-align:center;margin-top:10px">يُحفظ مسودة على الجهاز ويُعتمد بعد المزامنة</p>`,2)},
+ {id:"STU-02 / PAR-02",title:"خريطة الحفظ",desc:"٣٠ جزءًا بحالات ست ثابتة اللون والتسمية في كل الأسطح والمنصتين.",
+  html:()=>shell("خريطة الحفظ","يوسف أحمد · أتم ٩ أجزاء",`
+   <div class="card"><div class="row"><div class="grow"><h3>نحو الختمة</h3><p class="muted">٩ من ٣٠ جزءًا</p></div><b>٣٠٪</b></div>
+   <div class="progress" style="margin-top:10px"><i style="width:30%"></i></div></div>
+   <div class="card"><div class="map">${mapCells()}</div>
+   <div class="goldline"></div><div class="legend">
+   <span><i class="dot" style="background:var(--map-none)"></i>لم يبدأ</span>
+   <span><i class="dot" style="background:var(--map-new)"></i>جديد</span>
+   <span><i class="dot" style="background:var(--map-mem)"></i>محفوظ</span>
+   <span><i class="dot" style="background:var(--map-review)"></i>يحتاج مراجعة</span>
+   <span><i class="dot" style="background:var(--map-mastered)"></i>متقن</span>
+   <span><i class="dot" style="background:var(--map-reinforce)"></i>إعادة تثبيت</span></div></div>
+   <div class="card"><h3>ورد الغد</h3><p class="muted">حفظ جديد: الكهف ١١–٢٠ · مراجعة: الجزء ٦</p></div>`,1)},
+ {id:"PAR-01",title:"بوابة ولي الأمر",desc:"تقرير اليوم والتقدم والاشتراك بلغة بسيطة، بلا تعقيد حساب.",
+  html:()=>shell("أهلًا بك","متابعة يوسف أحمد · حلقة الفجر",`
+   <div class="card"><h3>تقرير اليوم</h3><p class="muted">حضر يوسف حلقة اليوم وسمّع <b>الكهف ١–١٠</b> بتقدير <b>ممتاز</b>.</p>
+   <div class="goldline"></div><p class="muted">ورد الغد: الكهف ١١–٢٠ · مراجعة الجزء ٦</p></div>
+   <div class="card"><div class="row"><div class="grow"><h3>تقدم الحفظ</h3><p class="muted">أتم ٩ أجزاء من ٣٠</p></div><span class="badge b-present">على المسار</span></div>
+   <div class="progress" style="margin-top:10px"><i style="width:30%"></i></div></div>
+   <div class="card"><div class="row"><div class="grow"><h3>اشتراك ديسمبر</h3><p class="muted">مستحق ٣٠٠ ج.م · حتى ١٥ ديسمبر</p></div><span class="badge b-pending">بانتظار الدفع</span></div>
+   <button class="btn" style="margin-top:12px" data-act="pay">رفع إثبات دفع</button></div>
+   <button class="btn ghost" data-act="note">إرسال ملاحظة للمحفّظ</button>`,0)}
+];
+document.getElementById("pairs").innerHTML=screens.map(s=>`
+<section class="pair"><h2>${s.id} — ${s.title}</h2><p>${s.desc}</p>
+<div class="phones">
+ <div class="phone-wrap"><div class="platform-label">ويب</div><div class="phone">${s.html()}</div></div>
+ <div class="phone-wrap"><div class="platform-label">فلاتر</div><div class="phone">${s.html()}</div></div>
+</div></section>`).join("");
+const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+document.addEventListener("click",e=>{
+ const phone=e.target.closest(".phone"); if(!phone)return;
+ const toast=phone.querySelector(".toast");
+ const show=m=>{toast.textContent=m;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2600)};
+ if(e.target.matches("[data-group] .chip")){e.target.parentElement.querySelectorAll(".chip").forEach(c=>c.classList.remove("sel"));e.target.classList.add("sel")}
+ if(e.target.hasAttribute("data-inc")||e.target.hasAttribute("data-dec")){
+   const b=e.target.parentElement.querySelector("b");let v="٠١٢٣٤٥٦٧٨٩".indexOf(b.textContent);
+   v=Math.max(0,v+(e.target.hasAttribute("data-inc")?1:-1));b.textContent=ar(v)}
+ const act=e.target.dataset&&e.target.dataset.act;
+ if(act==="attend")show("سُجّل الحضور — سيُزامَن تلقائيًا");
+ if(act==="recite")show("افتح شاشة التسميع السريع TCH-03");
+ if(act==="save")show("حُفظت مسودة التسميع على الجهاز");
+ if(act==="pay")show("اختر صورة إثبات الدفع");
+ if(act==="note")show("اكتب ملاحظتك للمحفّظ");
+});
+</script>
+</body>
+</html>
