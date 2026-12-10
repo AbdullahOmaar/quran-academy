@@ -14,7 +14,8 @@ void main() {
     expect(find.textContaining('وِرد'), findsWidgets);
     expect(find.textContaining('لوحة الأدمن'), findsWidgets);
     expect(find.text('نظرة عامة'), findsWidgets);
-    expect(find.text('الأكاديميات'), findsWidgets);
+    expect(find.text('الحلقات'), findsWidgets);
+    expect(find.text('المزيد'), findsWidgets);
     expect(find.textContaining(appVersion), findsOneWidget);
   });
 }

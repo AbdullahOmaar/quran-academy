@@ -6,7 +6,8 @@ const appVersion = '0.1.0';
 void main() => runApp(const QuranAcademyApp());
 
 // Werd admin — Flutter parity with web admin (owner order 2026-12-10 20:01).
-// Light Hafiz style: ivory, white cards, gold hairlines, calm green.
+// Gee literally: canvas #F7F8F6, brand950 sidebar/drawer, cards 16, buttons 10,
+// gold achievement only, mobile header 56 + bottom nav 68 + bottom sheet.
 class QuranAcademyApp extends StatefulWidget {
   const QuranAcademyApp({super.key});
   @override
@@ -90,7 +91,7 @@ class _State extends State<QuranAcademyApp> {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Colors.white,
-          border: Border.all(color: const Color(0xFFEEE5CF)),
+          border: Border.all(color: Tokens.border),
           borderRadius: BorderRadius.circular(20),
         ),
         child: child,
@@ -101,29 +102,29 @@ class _State extends State<QuranAcademyApp> {
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Tokens.primary)),
-              Text(detail, style: const TextStyle(color: Tokens.interactive, fontSize: 14)),
+              Text(name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Tokens.text)),
+              Text(detail, style: const TextStyle(color: Tokens.muted, fontSize: 13)),
             ]),
           ),
-          Chip(label: Text(status), backgroundColor: const Color(0xFFE7F2EC), side: BorderSide.none),
+          Chip(label: Text(status), backgroundColor: const Color(0xFFE9F4EE), side: BorderSide.none),
         ]),
       );
 
   Widget _overview() => ListView(padding: const EdgeInsets.all(16), children: [
         _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('الخميس · $academy · الفرع الرئيسي',
-              style: const TextStyle(color: Tokens.gold, fontWeight: FontWeight.bold, fontSize: 14)),
+              style: const TextStyle(color: Tokens.muted, fontSize: 13)),
           const SizedBox(height: 8),
           const Text('أهلًا بودي — حلقات اليوم ٤:٣٠ م',
-              style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: Tokens.primary)),
+              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600, color: Tokens.text)),
           const Text('٣ حلقات · ٣٠ طالبًا · مسودة تسميع بانتظار المزامنة · ٥ متأخرات',
-              style: TextStyle(color: Tokens.interactive, fontSize: 15)),
+              style: TextStyle(color: Tokens.muted, fontSize: 15)),
           const SizedBox(height: 16),
-          const LinearProgressIndicator(value: 0.25, minHeight: 10, color: Tokens.interactive, backgroundColor: Color(0xFFF0EAD8)),
+          const LinearProgressIndicator(value: 0.25, minHeight: 10, color: Tokens.interactive, backgroundColor: Color(0xFFE9EDEA)),
           const SizedBox(height: 6),
           const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Text('تقدم حلقة الفجر', style: TextStyle(color: Tokens.interactive)),
-            Text('٢٥٪ · سمّع ٢ من ٨', style: TextStyle(fontWeight: FontWeight.bold, color: Tokens.primary)),
+            Text('٢٥٪ · سمّع ٢ من ٨', style: TextStyle(fontWeight: FontWeight.bold, color: Tokens.text)),
           ]),
           const SizedBox(height: 14),
           Wrap(spacing: 8, children: [
@@ -143,15 +144,15 @@ class _State extends State<QuranAcademyApp> {
             SizedBox(
               width: 160,
               child: _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(label, style: const TextStyle(color: Tokens.interactive)),
-                Text(value, style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold, color: Tokens.primary)),
-                Text(hint, style: const TextStyle(color: Color(0xFF8A6D2F), fontSize: 13, fontWeight: FontWeight.bold)),
+                Text(label, style: const TextStyle(color: Tokens.muted)),
+                Text(value, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w600, color: Tokens.text)),
+                Text(hint, style: const TextStyle(color: Tokens.muted, fontSize: 13)),
               ])),
             ),
         ]),
         const SizedBox(height: 12),
         _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('يحتاج انتباهك اليوم', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Tokens.primary)),
+          const Text('يحتاج انتباهك اليوم', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600, color: Tokens.text)),
           _row('عمر سامي — حضور ٧١٪', 'حلقة الفجر · متابعة مع ولي الأمر', 'يحتاج متابعة'),
           _row('٥ أسر متأخرة في الاشتراك', 'آخر تذكير واتساب أمس', 'تذكير'),
           _row('٣ إثباتات دفع بانتظار التأكيد', '٩٠٠ ج.م', 'مراجعة'),
@@ -164,8 +165,8 @@ class _State extends State<QuranAcademyApp> {
     final visible = [...extra, ...rows].where((r) => r.$1.contains(query) || r.$2.contains(query)).toList();
     return ListView(padding: const EdgeInsets.all(16), children: [
       _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Tokens.primary)),
-        Text('$hint · $academy', style: const TextStyle(color: Tokens.interactive)),
+        Text(label, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, color: Tokens.text)),
+        Text('$hint · $academy', style: const TextStyle(color: Tokens.muted)),
         const SizedBox(height: 14),
         TextField(
           onChanged: (v) => setState(() => query = v),
@@ -189,11 +190,14 @@ class _State extends State<QuranAcademyApp> {
       home: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          backgroundColor: Tokens.ivory,
+          backgroundColor: Tokens.canvas,
           appBar: AppBar(
             backgroundColor: Colors.white,
-            foregroundColor: Tokens.primary,
-            title: const Text('وِرد — لوحة الأدمن', style: TextStyle(fontWeight: FontWeight.bold)),
+            foregroundColor: Tokens.text,
+            toolbarHeight: 56,
+            elevation: 0,
+            shape: const Border(bottom: BorderSide(color: Tokens.border)),
+            title: const Text('وِرد — لوحة الأدمن', style: TextStyle(fontWeight: FontWeight.w600)),
             actions: [
               DropdownButton<String>(
                 value: academy,
@@ -208,11 +212,15 @@ class _State extends State<QuranAcademyApp> {
             ],
           ),
           drawer: Drawer(
+            backgroundColor: Tokens.primary,
             child: ListView(children: [
-              const DrawerHeader(child: Text('وِرد\nلوحة الأدمن', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary))),
+              const DrawerHeader(child: Text('وِرد\nلوحة الأدمن', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: Colors.white))),
               for (var i = 0; i < sections.length; i++)
                 ListTile(
-                  leading: Icon(sections[i].$2, color: Tokens.gold),
+                  leading: Icon(sections[i].$2, color: const Color(0xFFCFE0D8)),
+                  textColor: const Color(0xFFCFE0D8),
+                  selectedTileColor: Tokens.interactive,
+                  selectedColor: Colors.white,
                   title: Text(sections[i].$1),
                   selected: section == i,
                   onTap: () => setState(() { section = i; query = ''; }),
@@ -220,27 +228,47 @@ class _State extends State<QuranAcademyApp> {
             ]),
           ),
           body: Column(children: [
-            SizedBox(
-              height: 52,
-              child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), children: [
-                for (var i = 0; i < sections.length; i++)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: ChoiceChip(
-                      label: Text(sections[i].$1),
-                      selected: section == i,
-                      onSelected: (_) => setState(() { section = i; query = ''; }),
-                    ),
-                  ),
-              ]),
-            ),
             Expanded(child: section == 0 ? _overview() : _sectionPage()),
             const Padding(
               padding: EdgeInsets.all(8),
               child: Text('الإصدار $appVersion · بيانات تجريبية لحين ربط كل قسم بجدوله',
-                  style: TextStyle(fontSize: 12, color: Tokens.interactive)),
+                  style: TextStyle(fontSize: 12, color: Tokens.muted)),
             ),
           ]),
+          bottomNavigationBar: NavigationBar(
+            height: 68,
+            backgroundColor: Colors.white,
+            indicatorColor: const Color(0xFFE9F4EE),
+            selectedIndex: const [0, 4, 5, 9].contains(section) ? const [0, 4, 5, 9].indexOf(section) : 4,
+            onDestinationSelected: (i) {
+              if (i < 4) {
+                setState(() { section = const [0, 4, 5, 9][i]; query = ''; });
+              } else {
+                showModalBottomSheet<void>(
+                  context: context,
+                  builder: (ctx) => SafeArea(
+                    child: ListView(shrinkWrap: true, children: [
+                      const Padding(padding: EdgeInsets.all(16), child: Text('كل الأقسام', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600, color: Tokens.text))),
+                      for (var j = 0; j < sections.length; j++)
+                        ListTile(
+                          leading: Icon(sections[j].$2, color: Tokens.interactive),
+                          title: Text(sections[j].$1),
+                          selected: section == j,
+                          onTap: () { Navigator.pop(ctx); setState(() { section = j; query = ''; }); },
+                        ),
+                    ]),
+                  ),
+                );
+              }
+            },
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'نظرة عامة'),
+              NavigationDestination(icon: Icon(Icons.groups_outlined), label: 'الحلقات'),
+              NavigationDestination(icon: Icon(Icons.school_outlined), label: 'الطلاب'),
+              NavigationDestination(icon: Icon(Icons.payments_outlined), label: 'الماليات'),
+              NavigationDestination(icon: Icon(Icons.menu), label: 'المزيد'),
+            ],
+          ),
         ),
       ),
     );
