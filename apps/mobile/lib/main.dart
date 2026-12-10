@@ -67,6 +67,29 @@ class _State extends State<QuranAcademyApp> {
         FilledButton(onPressed: () {}, child: const Text('اعتماد التسميع')),
       ]),
       ListView(padding: const EdgeInsets.all(16), children: [
+        const Text('خريطة تقدم الحفظ', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary)),
+        const SizedBox(height: 12),
+        Wrap(spacing: 5, runSpacing: 5, children: [
+          for (var i = 1; i <= 30; i++)
+            Container(width: 30, height: 30, alignment: Alignment.center,
+              decoration: BoxDecoration(color: i <= 9 ? Tokens.interactive : i <= 12 ? Tokens.gold : const Color(0xFFE9E2CF), borderRadius: BorderRadius.circular(6)),
+              child: Text('$i', style: const TextStyle(color: Colors.white, fontSize: 11))),
+        ]),
+        const SizedBox(height: 12),
+        const Text('٩ أجزاء متقنة · ٣ جارية · الباقي لم يبدأ', style: TextStyle(color: Tokens.interactive)),
+        for (final (name, detail) in students)
+          Card(child: ListTile(title: Text(name), subtitle: Text(detail))),
+      ]),
+      ListView(padding: const EdgeInsets.all(16), children: [
+        const Text('أهلًا بك — متابعة يوسف أحمد', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary)),
+        const Card(child: ListTile(title: Text('تقرير اليوم'), subtitle: Text('حضر حلقة الفجر وسمّع الملك ١-١٥ بتقدير ممتاز'))),
+        const Card(child: ListTile(title: Text('ورد الغد'), subtitle: Text('حفظ جديد الملك ١٦-٢٠ · مراجعة الملك ١-١٥'))),
+        const Card(child: ListTile(title: Text('تقدم الحفظ'), subtitle: Text('أتم ٩ أجزاء من ٣٠ — على المسار'))),
+        const Card(child: ListTile(title: Text('اشتراك ديسمبر'), subtitle: Text('٣٠٠ ج.م مستحق ١٥ ديسمبر — بانتظار الدفع'))),
+        FilledButton(onPressed: () {}, child: const Text('رفع إثبات دفع')),
+        OutlinedButton(onPressed: () {}, child: const Text('إرسال ملاحظة للمحفّظ')),
+      ]),
+      ListView(padding: const EdgeInsets.all(16), children: [
         const Text('الطلاب', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary)),
         for (final (name, detail) in students)
           Card(child: ListTile(title: Text(name), subtitle: Text(detail))),
@@ -111,6 +134,8 @@ class _State extends State<QuranAcademyApp> {
               NavigationDestination(icon: Icon(Icons.groups), label: 'حلقات اليوم'),
               NavigationDestination(icon: Icon(Icons.person), label: 'المحفّظون'),
               NavigationDestination(icon: Icon(Icons.record_voice_over), label: 'التسميع'),
+              NavigationDestination(icon: Icon(Icons.map), label: 'التقدم'),
+              NavigationDestination(icon: Icon(Icons.family_restroom), label: 'ولي الأمر'),
               NavigationDestination(icon: Icon(Icons.school), label: 'الطلاب'),
             ],
           ),

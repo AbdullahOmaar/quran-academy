@@ -3,7 +3,7 @@ import { tokens } from './tokens';
 import { halaqat, kpis, students, teachers } from './data/demo';
 import Gallery from './screens/Gallery';
 
-type Screen = 'dashboard' | 'today' | 'students' | 'teachers' | 'recitation' | 'progress';
+type Screen = 'dashboard' | 'today' | 'students' | 'teachers' | 'recitation' | 'progress' | 'guardian';
 const NAV: { id: Screen; label: string }[] = [
   { id: 'dashboard', label: 'لوحة التحكم' },
   { id: 'today', label: 'حلقات اليوم' },
@@ -11,6 +11,7 @@ const NAV: { id: Screen; label: string }[] = [
   { id: 'teachers', label: 'المحفّظون' },
   { id: 'recitation', label: 'التسميع' },
   { id: 'progress', label: 'التقدم' },
+  { id: 'guardian', label: 'بوابة ولي الأمر' },
 ];
 
 const card: React.CSSProperties = { background: '#fff', borderRadius: tokens.radius.card, padding: tokens.spacing.md, marginTop: tokens.spacing.md, boxShadow: '0 4px 20px rgba(16,47,42,.08)' };
@@ -168,7 +169,30 @@ export default function App() {
               ))}
             </div>
             <p style={muted}>٩ أجزاء متقنة · ٣ جارية · الباقي لم يبدأ — متوسط الأكاديمية</p>
-            {students.slice(0, 3).map((s) => <p key={s.id} style={{ margin: '6px 0' }}><strong>{s.name}</strong> — تقدم {s.progress}٪</p>)}
+            {students.map((s) => (
+              <div key={s.id} style={{ margin: '10px 0' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}><strong>{s.name}</strong><span>{s.progress}٪ · حضور {s.attendance}٪</span></div>
+                <div style={{ height: 8, background: '#e9e2cf', borderRadius: 999, marginTop: 4 }}>
+                  <div style={{ width: `${s.progress}%`, height: '100%', background: tokens.color.gold, borderRadius: 999 }} />
+                </div>
+                <small style={muted}>الخطة {s.plan}</small>
+              </div>
+            ))}
+          </section>
+        )}
+
+        {screen === 'guardian' && (
+          <section style={card}>
+            <h2 style={{ marginTop: 0 }}>أهلًا بك — متابعة يوسف أحمد</h2>
+            <p><strong>تقرير اليوم:</strong> حضر حلقة الفجر وسمّع الملك ١-١٥ بتقدير ممتاز.</p>
+            <p><strong>ورد الغد:</strong> حفظ جديد الملك ١٦-٢٠ · مراجعة قريبة الملك ١-١٥.</p>
+            <p><strong>تقدم الحفظ:</strong> أتم ٩ أجزاء من ٣٠ — على المسار.</p>
+            <p><strong>اشتراك ديسمبر:</strong> ٣٠٠ ج.م مستحق ١٥ ديسمبر — بانتظار الدفع.</p>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button style={{ padding: '12px 20px', border: 0, borderRadius: tokens.radius.button, background: tokens.color.interactive, color: '#fff', fontSize: 15, cursor: 'pointer' }}>رفع إثبات دفع</button>
+              <button style={{ padding: '12px 20px', borderRadius: tokens.radius.button, background: '#fff', color: tokens.color.primary, border: `1px solid ${tokens.color.interactive}`, fontSize: 15, cursor: 'pointer' }}>إرسال ملاحظة للمحفّظ</button>
+            </div>
+            <p style={muted}>أبنائي: يوسف (أكاديمية أ) · مريم (أكاديمية ب) — كل ابن بسجله المستقل.</p>
           </section>
         )}
 
