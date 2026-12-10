@@ -11,9 +11,9 @@ void main() {
 
   testWidgets('shows academy title and version', (tester) async {
     await tester.pumpWidget(const QuranAcademyApp());
-    expect(find.text('عضوياتي'), findsOneWidget);
-    expect(find.textContaining('أكاديمية أ'), findsOneWidget);
-    expect(find.textContaining('أكاديمية ب'), findsOneWidget);
+    expect(find.textContaining('وِرد'), findsWidgets);
+    expect(find.text('لوحة التحكم'), findsWidgets);
+    expect(find.text('حلقات اليوم'), findsWidgets);
     expect(find.textContaining(appVersion), findsOneWidget);
   });
 }

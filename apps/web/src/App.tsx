@@ -1,80 +1,165 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { tokens } from './tokens';
+import { halaqat, kpis, students, teachers } from './data/demo';
 
-// Owner preview — وِرد identity, membership switcher, design preview,
-// designed «قريبًا» states for unlaunched features (no raw errors).
-const memberships = [
-  { id: 'm-a', tenant: 'أكاديمية أ', role: 'محفّظ', branch: 'فرع أ1' },
-  { id: 'm-b', tenant: 'أكاديمية ب', role: 'محفّظ', branch: 'كل الفروع' },
+type Screen = 'dashboard' | 'today' | 'students' | 'teachers' | 'recitation' | 'progress';
+const NAV: { id: Screen; label: string }[] = [
+  { id: 'dashboard', label: 'لوحة التحكم' },
+  { id: 'today', label: 'حلقات اليوم' },
+  { id: 'students', label: 'الطلاب' },
+  { id: 'teachers', label: 'المحفّظون' },
+  { id: 'recitation', label: 'التسميع' },
+  { id: 'progress', label: 'التقدم' },
 ];
 
-const card: React.CSSProperties = {
-  background: '#fff', borderRadius: tokens.radius.card, padding: tokens.spacing.md,
-  marginTop: tokens.spacing.md, boxShadow: '0 4px 20px rgba(16,47,42,.08)',
-};
+const card: React.CSSProperties = { background: '#fff', borderRadius: tokens.radius.card, padding: tokens.spacing.md, marginTop: tokens.spacing.md, boxShadow: '0 4px 20px rgba(16,47,42,.08)' };
+const muted: React.CSSProperties = { color: tokens.color.interactive, fontSize: 14 };
 
 export default function App() {
-  const [active, setActive] = useState(memberships[0].id);
-  const current = memberships.find((m) => m.id === active)!;
+  const [screen, setScreen] = useState<Screen>('dashboard');
+  const [tenant, setTenant] = useState('أكاديمية أ');
+  const [query, setQuery] = useState('');
+  const [recStudent, setRecStudent] = useState(students[0].id);
+  const [grade, setGrade] = useState('ممتاز');
+  const [saved, setSaved] = useState<string[]>([]);
+  const filtered = useMemo(() => students.filter((s) => s.name.includes(query) || s.halaqa.includes(query)), [query]);
+
   return (
-    <main style={{ minHeight: '100dvh', background: tokens.color.ivory, color: tokens.color.primary, fontFamily: 'Cairo, system-ui, sans-serif', padding: tokens.spacing.md }}>
-      <div style={{ maxWidth: 430, margin: '0 auto' }}>
-        <header style={{ background: tokens.color.primary, color: tokens.color.ivory, borderRadius: tokens.radius.card, padding: tokens.spacing.lg, textAlign: 'center' }}>
-          <div style={{ fontSize: 40, fontWeight: 800 }}>وِرد</div>
-          <div style={{ color: tokens.color.gold, fontSize: 14 }}>أكاديمية تحفيظ قرآن — معاينة تصميم</div>
-          <div style={{ fontSize: 12, marginTop: 8, opacity: 0.85 }}>الإصدار {__APP_VERSION__} · بُني {__BUILD_TIME__}</div>
-        </header>
+    <main style={{ minHeight: '100dvh', background: tokens.color.ivory, color: tokens.color.primary, fontFamily: 'Cairo, system-ui, sans-serif' }}>
+      <header style={{ background: tokens.color.primary, color: tokens.color.ivory, padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+        <div>
+          <span style={{ fontSize: 30, fontWeight: 800 }}>وِرد</span>
+          <span style={{ color: tokens.color.gold, marginInlineStart: 10, fontSize: 14 }}>أكاديمية تحفيظ قرآن</span>
+        </div>
+        <label style={{ fontSize: 14 }}>
+          العضوية{' '}
+          <select value={tenant} onChange={(e) => setTenant(e.target.value)} aria-label="مبدّل العضويات"
+            style={{ padding: '8px 12px', borderRadius: 10, border: 0, fontSize: 15 }}>
+            <option>أكاديمية أ</option>
+            <option>أكاديمية ب</option>
+          </select>
+        </label>
+      </header>
 
-        <section style={card}>
-          <h2 style={{ margin: '0 0 4px', fontSize: 20 }}>عضوياتي</h2>
-          <p style={{ color: tokens.color.interactive, fontSize: 14, margin: 0 }}>كل عضوية معزولة داخل مركزها</p>
-          {memberships.map((m) => (
-            <button key={m.id} onClick={() => setActive(m.id)} aria-pressed={active === m.id}
-              style={{ display: 'block', width: '100%', marginTop: tokens.spacing.sm, padding: tokens.spacing.md, borderRadius: tokens.radius.button, border: `2px solid ${active === m.id ? tokens.color.gold : '#e5e0d0'}`, background: active === m.id ? tokens.color.primary : '#fff', color: active === m.id ? tokens.color.ivory : tokens.color.primary, fontSize: 16, textAlign: 'right', cursor: 'pointer' }}>
-              {m.tenant} — {m.role} · {m.branch}
-            </button>
-          ))}
-        </section>
-
-        <section style={card}>
-          <h2 style={{ margin: '0 0 8px', fontSize: 20 }}>حلقات النهاردة — {current.tenant}</h2>
-          {[
-            ['حلقة الفجر', 'سورة الملك · ٨ طلاب', '٤:٣٠ م'],
-            ['حلقة النور', 'جزء عمّ · ١٢ طالبًا', '٦:٠٠ م'],
-          ].map(([name, detail, time]) => (
-            <div key={name} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid #f0ead8' }}>
-              <span><strong>{name}</strong><br /><small style={{ color: tokens.color.interactive }}>{detail}</small></span>
-              <span style={{ color: tokens.color.gold, fontWeight: 700 }}>{time}</span>
-            </div>
-          ))}
-          <button style={{ width: '100%', marginTop: tokens.spacing.md, padding: 14, border: 0, borderRadius: tokens.radius.button, background: tokens.color.interactive, color: '#fff', fontSize: 16, cursor: 'pointer' }}>
-            تسجيل تسميع سريع
+      <nav aria-label="شاشات الأكاديمية" style={{ display: 'flex', gap: 8, overflowX: 'auto', padding: '12px 16px 0', maxWidth: 980, margin: '0 auto' }}>
+        {NAV.map((n) => (
+          <button key={n.id} onClick={() => setScreen(n.id)} aria-pressed={screen === n.id}
+            style={{ whiteSpace: 'nowrap', padding: '10px 16px', borderRadius: 999, border: 0, cursor: 'pointer', fontSize: 15, background: screen === n.id ? tokens.color.interactive : '#fff', color: screen === n.id ? '#fff' : tokens.color.primary }}>
+            {n.label}
           </button>
-        </section>
+        ))}
+      </nav>
 
-        <section style={card}>
-          <h2 style={{ margin: '0 0 8px', fontSize: 20 }}>خريطة تقدم الحفظ</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(10,1fr)', gap: 4 }} aria-label="خريطة أجزاء القرآن">
-            {Array.from({ length: 30 }, (_, i) => (
-              <span key={i} style={{ aspectRatio: '1', borderRadius: 4, background: i < 9 ? tokens.color.interactive : i < 12 ? tokens.color.gold : '#e9e2cf' }} />
+      <div style={{ maxWidth: 980, margin: '0 auto', padding: '0 16px 24px' }}>
+        {screen === 'dashboard' && (
+          <>
+            <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12 }}>
+              {kpis.map((k) => (
+                <div key={k.label} style={card}>
+                  <div style={muted}>{k.label}</div>
+                  <div style={{ fontSize: 34, fontWeight: 800 }}>{k.value}</div>
+                  <div style={{ color: tokens.color.gold, fontSize: 13 }}>{k.hint}</div>
+                </div>
+              ))}
+            </section>
+            <section style={card}>
+              <h2 style={{ marginTop: 0 }}>يحتاج متابعة اليوم</h2>
+              {students.filter((s) => s.status === 'متابعة' || s.attendance < 85).map((s) => (
+                <p key={s.id} style={{ margin: '8px 0' }}><strong>{s.name}</strong> — {s.halaqa} · حضور {s.attendance}٪ · خطة {s.plan}</p>
+              ))}
+              <button onClick={() => setScreen('today')} style={{ padding: '12px 20px', border: 0, borderRadius: tokens.radius.button, background: tokens.color.interactive, color: '#fff', fontSize: 16, cursor: 'pointer' }}>افتح حلقات اليوم</button>
+            </section>
+          </>
+        )}
+
+        {screen === 'today' && (
+          <section style={card}>
+            <h2 style={{ marginTop: 0 }}>حلقات اليوم — {tenant}</h2>
+            {halaqat.map((h) => (
+              <article key={h.id} style={{ borderBottom: '1px solid #f0ead8', padding: '14px 0' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+                  <strong style={{ fontSize: 18 }}>{h.name}</strong>
+                  <span style={{ color: tokens.color.gold, fontWeight: 700 }}>{h.time} · {h.room}</span>
+                </div>
+                <div style={muted}>{h.teacher} · {h.surah} · {h.students} طالبًا</div>
+                <div style={{ marginTop: 8, height: 10, background: '#e9e2cf', borderRadius: 999 }}>
+                  <div style={{ width: `${(h.attendanceDone / h.students) * 100}%`, height: '100%', background: tokens.color.interactive, borderRadius: 999 }} />
+                </div>
+                <small style={muted}>حضور مسجل {h.attendanceDone} من {h.students}</small>
+              </article>
             ))}
-          </div>
-          <p style={{ fontSize: 13, color: tokens.color.interactive }}>٩ أجزاء متقنة · ٣ جارية · الباقي لم يبدأ</p>
-        </section>
+          </section>
+        )}
 
-        <section style={card}>
-          <h2 style={{ margin: '0 0 8px', fontSize: 20 }}>قريبًا</h2>
-          {['الحصص الحية أونلاين', 'تقرير ولي الأمر على واتساب', 'شهادات وإنجازات'].map((f) => (
-            <div key={f} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0' }}>
-              <span>{f}</span>
-              <span style={{ background: tokens.color.ivory, color: tokens.color.interactive, borderRadius: 999, padding: '2px 10px', fontSize: 12 }}>قريبًا</span>
+        {screen === 'students' && (
+          <section style={card}>
+            <h2 style={{ marginTop: 0 }}>الطلاب</h2>
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ابحث بالاسم أو الحلقة" aria-label="بحث الطلاب"
+              style={{ width: '100%', padding: 12, borderRadius: 10, border: '1px solid #ddd2b8', fontSize: 16, boxSizing: 'border-box' }} />
+            {filtered.map((s) => (
+              <article key={s.id} style={{ borderBottom: '1px solid #f0ead8', padding: '12px 0' }}>
+                <strong>{s.name}</strong> <span style={{ color: s.status === 'نشط' ? tokens.color.interactive : '#b3261e', fontSize: 13 }}>{s.status}</span>
+                <div style={muted}>{s.halaqa} · خطة {s.plan} · حضور {s.attendance}٪</div>
+                <div style={{ marginTop: 6, height: 8, background: '#e9e2cf', borderRadius: 999 }}>
+                  <div style={{ width: `${s.progress}%`, height: '100%', background: tokens.color.gold, borderRadius: 999 }} />
+                </div>
+              </article>
+            ))}
+            {filtered.length === 0 && <p style={muted}>لا نتائج مطابقة — جرّب اسمًا آخر.</p>}
+          </section>
+        )}
+
+        {screen === 'teachers' && (
+          <section style={card}>
+            <h2 style={{ marginTop: 0 }}>المحفّظون</h2>
+            {teachers.map((t) => (
+              <article key={t.id} style={{ borderBottom: '1px solid #f0ead8', padding: '12px 0' }}>
+                <strong style={{ fontSize: 17 }}>{t.name}</strong>
+                <div style={muted}>{t.halaqat} حلقات · {t.students} طالبًا · {t.todaySessions} حصة اليوم</div>
+              </article>
+            ))}
+          </section>
+        )}
+
+        {screen === 'recitation' && (
+          <section style={card}>
+            <h2 style={{ marginTop: 0 }}>تسجيل تسميع</h2>
+            <label style={muted}>الطالب</label>
+            <select value={recStudent} onChange={(e) => setRecStudent(e.target.value)} aria-label="طالب التسميع"
+              style={{ display: 'block', width: '100%', padding: 12, margin: '6px 0 14px', borderRadius: 10, fontSize: 16 }}>
+              {students.map((s) => <option key={s.id} value={s.id}>{s.name} — {s.plan}</option>)}
+            </select>
+            <label style={muted}>التقييم</label>
+            <div style={{ display: 'flex', gap: 8, margin: '6px 0 14px', flexWrap: 'wrap' }}>
+              {['ممتاز', 'جيد جدًا', 'جيد', 'يحتاج إعادة'].map((g) => (
+                <button key={g} onClick={() => setGrade(g)} aria-pressed={grade === g}
+                  style={{ padding: '10px 16px', borderRadius: 999, border: 0, cursor: 'pointer', fontSize: 15, background: grade === g ? tokens.color.gold : '#f0ead8', color: tokens.color.primary }}>{g}</button>
+              ))}
             </div>
-          ))}
-        </section>
+            <button onClick={() => setSaved([`${students.find((s) => s.id === recStudent)?.name}: ${grade}`, ...saved])}
+              style={{ width: '100%', padding: 14, border: 0, borderRadius: tokens.radius.button, background: tokens.color.interactive, color: '#fff', fontSize: 17, cursor: 'pointer' }}>
+              اعتماد التسميع
+            </button>
+            {saved.map((r, i) => <p key={i} style={{ margin: '10px 0 0' }}>✓ {r}</p>)}
+          </section>
+        )}
 
-        <p style={{ textAlign: 'center', fontSize: 12, color: tokens.color.interactive }}>
-          معاينة هيكل وهوية — البيانات وهمية، واسم «وِرد» بانتظار اعتماد المالك
-        </p>
+        {screen === 'progress' && (
+          <section style={card}>
+            <h2 style={{ marginTop: 0 }}>خريطة تقدم الحفظ</h2>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(10,1fr)', gap: 5 }} aria-label="خريطة أجزاء القرآن">
+              {Array.from({ length: 30 }, (_, i) => (
+                <span key={i} title={`الجزء ${i + 1}`} style={{ aspectRatio: '1', borderRadius: 6, background: i < 9 ? tokens.color.interactive : i < 12 ? tokens.color.gold : '#e9e2cf', display: 'grid', placeItems: 'center', color: '#fff', fontSize: 11 }}>{i + 1}</span>
+              ))}
+            </div>
+            <p style={muted}>٩ أجزاء متقنة · ٣ جارية · الباقي لم يبدأ — متوسط الأكاديمية</p>
+            {students.slice(0, 3).map((s) => <p key={s.id} style={{ margin: '6px 0' }}><strong>{s.name}</strong> — تقدم {s.progress}٪</p>)}
+          </section>
+        )}
+
+        <footer style={{ textAlign: 'center', fontSize: 12, color: tokens.color.interactive, marginTop: 20 }}>
+          وِرد · الإصدار {__APP_VERSION__} · بُني {__BUILD_TIME__} · بيانات تجريبية لحين اعتماد السكيما
+        </footer>
       </div>
     </main>
   );

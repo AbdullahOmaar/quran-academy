@@ -5,6 +5,7 @@ const appVersion = '0.1.0';
 
 void main() => runApp(const QuranAcademyApp());
 
+// Flutter parity with web: dashboard, today halaqat, students (OS-173).
 class QuranAcademyApp extends StatefulWidget {
   const QuranAcademyApp({super.key});
   @override
@@ -12,74 +13,92 @@ class QuranAcademyApp extends StatefulWidget {
 }
 
 class _State extends State<QuranAcademyApp> {
-  // Membership switcher screen — mirrored pixel-for-pixel from web (OS-173).
-  static const memberships = [
-    ('m-a', 'أكاديمية أ — محفّظ · فرع أ1'),
-    ('m-b', 'أكاديمية ب — محفّظ · كل الفروع'),
+  int screen = 0;
+  String tenant = 'أكاديمية أ';
+
+  static const halaqat = [
+    ('حلقة الفجر', 'الشيخ محمود حسن · سورة الملك · ٨ طلاب', '٤:٣٠ م'),
+    ('حلقة النور', 'الأستاذة سارة إبراهيم · جزء عمّ · ١٢ طالبًا', '٦:٠٠ م'),
+    ('حلقة الضحى', 'الشيخ كريم عادل · سورة يس · ١٠ طلاب', '٧:٣٠ م'),
   ];
-  String active = 'm-a';
+  static const students = [
+    ('يوسف أحمد', 'حلقة الفجر · الملك ١-١٥ · حضور ٩٤٪'),
+    ('مريم خالد', 'حلقة النور · النبأ ١-٢٠ · حضور ٨٨٪'),
+    ('عمر سامي', 'حلقة الفجر · الكهف ١-٢٥ · حضور ٧١٪'),
+    ('فاطمة علي', 'حلقة الضحى · يس ١-٣٠ · حضور ٩٦٪'),
+  ];
 
   @override
   Widget build(BuildContext context) {
+    final pages = [
+      ListView(padding: const EdgeInsets.all(16), children: [
+        const Text('لوحة التحكم', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary)),
+        const SizedBox(height: 12),
+        Wrap(spacing: 12, runSpacing: 12, children: [
+          for (final (label, value) in [('طلاب نشطون', '٦٦'), ('حلقات اليوم', '٣'), ('حضور اليوم', '٨٩٪'), ('تسميعات معتمدة', '٢٤')])
+            Container(
+              width: 150, padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Tokens.radiusCard)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(label, style: const TextStyle(color: Tokens.interactive)),
+                Text(value, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Tokens.primary)),
+              ]),
+            ),
+        ]),
+        const SizedBox(height: 16),
+        const Text('يحتاج متابعة اليوم: عمر سامي — حضور ٧١٪', style: TextStyle(fontSize: 16, color: Tokens.primary)),
+      ]),
+      ListView(padding: const EdgeInsets.all(16), children: [
+        Text('حلقات اليوم — $tenant', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary)),
+        for (final (name, detail, time) in halaqat)
+          Card(child: ListTile(title: Text(name), subtitle: Text(detail), trailing: Text(time, style: const TextStyle(color: Tokens.gold, fontWeight: FontWeight.bold)))),
+      ]),
+      ListView(padding: const EdgeInsets.all(16), children: [
+        const Text('الطلاب', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary)),
+        for (final (name, detail) in students)
+          Card(child: ListTile(title: Text(name), subtitle: Text(detail))),
+      ]),
+    ];
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
           backgroundColor: Tokens.ivory,
-          body: SingleChildScrollView(child: Center(
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 375),
-              margin: const EdgeInsets.all(24),
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(Tokens.radiusCard),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text('عضوياتي',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary)),
-                  const Text('كل عضوية معزولة داخل مركزها',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 14, color: Tokens.interactive)),
-                  for (final (id, label) in memberships)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: OutlinedButton(
-                        onPressed: () => setState(() => active = id),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.all(16),
-                          backgroundColor: active == id ? Tokens.primary : Colors.white,
-                          foregroundColor: active == id ? Tokens.ivory : Tokens.primary,
-                          side: BorderSide(
-                              color: active == id ? Tokens.gold : const Color(0xFFE5E0D0), width: 2),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(Tokens.radiusButton)),
-                        ),
-                        child: Align(alignment: Alignment.centerRight, child: Text(label, style: const TextStyle(fontSize: 16))),
-                      ),
-                    ),
-                  const SizedBox(height: 16),
-                  const Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(child: Text('الحصص الحية أونلاين', style: TextStyle(fontSize: 16, color: Tokens.primary))),
-                      Chip(label: Text('قريبًا', style: TextStyle(fontSize: 12, color: Tokens.interactive)),
-                          backgroundColor: Tokens.ivory, side: BorderSide.none),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  const Text('الإصدار $appVersion',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: Tokens.gold)),
+          appBar: AppBar(
+            backgroundColor: Tokens.primary,
+            title: const Text('وِرد — أكاديمية تحفيظ قرآن', style: TextStyle(color: Tokens.ivory)),
+            actions: [
+              DropdownButton<String>(
+                value: tenant,
+                dropdownColor: Tokens.primary,
+                style: const TextStyle(color: Tokens.ivory),
+                underline: const SizedBox(),
+                items: const [
+                  DropdownMenuItem(value: 'أكاديمية أ', child: Text('أكاديمية أ')),
+                  DropdownMenuItem(value: 'أكاديمية ب', child: Text('أكاديمية ب')),
                 ],
+                onChanged: (v) => setState(() => tenant = v ?? tenant),
               ),
+            ],
+          ),
+          body: Column(children: [
+            Expanded(child: pages[screen]),
+            const Padding(
+              padding: EdgeInsets.all(8),
+              child: Text('الإصدار $appVersion · بيانات تجريبية', style: TextStyle(fontSize: 12, color: Tokens.interactive)),
             ),
-          )),
+          ]),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: screen,
+            onDestinationSelected: (i) => setState(() => screen = i),
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.dashboard), label: 'لوحة التحكم'),
+              NavigationDestination(icon: Icon(Icons.groups), label: 'حلقات اليوم'),
+              NavigationDestination(icon: Icon(Icons.school), label: 'الطلاب'),
+            ],
+          ),
         ),
       ),
     );
