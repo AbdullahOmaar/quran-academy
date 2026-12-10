@@ -57,19 +57,24 @@ export default function App() {
       <div style={{ maxWidth: 980, margin: '0 auto', padding: '0 16px 24px' }}>
         {screen === 'dashboard' && (
           <>
-            <section style={{ marginTop: 16, borderRadius: 24, padding: '28px 24px', color: tokens.color.ivory,
-              background: `linear-gradient(135deg, ${tokens.color.primary} 0%, ${tokens.color.interactive} 70%, #2a6b57 100%)`,
-              boxShadow: '0 16px 40px rgba(16,47,42,.25)' }}>
-              <div style={{ color: tokens.color.gold, fontSize: 14, letterSpacing: 1 }}>السبت · أكاديمية أ · فرع رئيسي</div>
-              <h1 style={{ margin: '8px 0 4px', fontSize: 34, lineHeight: 1.3 }}>حلقات اليوم تبدأ ٤:٣٠ م</h1>
-              <p style={{ margin: 0, opacity: .9, fontSize: 16 }}>٣ حلقات · ٣٠ طالبًا · مسودة تسميع واحدة بانتظار المزامنة</p>
-              <button onClick={() => setScreen('today')} style={{ marginTop: 18, padding: '13px 26px', border: 0, borderRadius: 999, background: tokens.color.gold, color: tokens.color.primary, fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>افتح حلقات اليوم</button>
+            <section style={{ marginTop: 16, borderRadius: 24, padding: '28px 24px', color: tokens.color.primary,
+              background: '#fff', border: '1px solid #eee5cf', boxShadow: '0 8px 30px rgba(16,47,42,.06)' }}>
+              <div style={{ color: tokens.color.gold, fontSize: 14, fontWeight: 700 }}>السبت · أكاديمية أ · فرع رئيسي</div>
+              <h1 style={{ margin: '8px 0 4px', fontSize: 40, lineHeight: 1.25, fontWeight: 800 }}>حلقات اليوم ٤:٣٠ م</h1>
+              <p style={{ margin: 0, color: tokens.color.interactive, fontSize: 16 }}>٣ حلقات · ٣٠ طالبًا · مسودة تسميع واحدة بانتظار المزامنة</p>
+              <div aria-label="تقدم حلقات اليوم" style={{ marginTop: 20, height: 10, background: '#f0ead8', borderRadius: 999 }}>
+                <div style={{ width: '25%', height: '100%', background: tokens.color.interactive, borderRadius: 999 }} />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: 14, color: tokens.color.interactive }}>
+                <span>تقدم الحلقة</span><strong>٢٥٪ · سمّع ٢ من ٨</strong>
+              </div>
+              <button onClick={() => setScreen('today')} style={{ marginTop: 18, padding: '13px 26px', border: 0, borderRadius: 999, background: tokens.color.interactive, color: '#fff', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>افتح حلقات اليوم</button>
             </section>
             <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12 }}>
               {kpis.map((k) => (
                 <div key={k.label} style={{ ...card, borderTop: `4px solid ${tokens.color.gold}` }}>
                   <div style={muted}>{k.label}</div>
-                  <div style={{ fontSize: 38, fontWeight: 800, lineHeight: 1.2 }}>{k.value}</div>
+                  <div style={{ fontSize: 46, fontWeight: 800, lineHeight: 1.2 }}>{k.value}</div>
                   <div style={{ color: tokens.color.gold, fontSize: 13, fontWeight: 700 }}>{k.hint}</div>
                 </div>
               ))}
