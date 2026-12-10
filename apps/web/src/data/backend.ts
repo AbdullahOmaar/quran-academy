@@ -34,3 +34,21 @@ export async function submitRecitation(accessToken: string, body: {
   if (!res.ok) throw new Error(`backend ${res.status}`);
   return res.json();
 }
+
+export async function fetchMemberships(accessToken: string) {
+  if (!url || !anon) throw new Error('backend not configured');
+  const res = await fetch(`${url}/rest/v1/tenant_memberships?select=id,tenant_id,role,branch_scope_id`, {
+    headers: { apikey: anon, Authorization: `Bearer ${accessToken}`, 'Accept-Profile': 'quran_academy' },
+  });
+  if (!res.ok) throw new Error(`backend ${res.status}`);
+  return res.json() as Promise<{ id: string; tenant_id: string; role: string; branch_scope_id: string | null }[]>;
+}
+
+export async function fetchStudents(accessToken: string, tenantId: string) {
+  if (!url || !anon) throw new Error('backend not configured');
+  const res = await fetch(`${url}/rest/v1/student_profiles?select=id,person_id,tenant_id&tenant_id=eq.${tenantId}`, {
+    headers: { apikey: anon, Authorization: `Bearer ${accessToken}`, 'Accept-Profile': 'quran_academy' },
+  });
+  if (!res.ok) throw new Error(`backend ${res.status}`);
+  return res.json() as Promise<{ id: string; person_id: string; tenant_id: string }[]>;
+}
