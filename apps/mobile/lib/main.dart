@@ -27,7 +27,7 @@ class _State extends State<QuranAcademyApp> {
         textDirection: TextDirection.rtl,
         child: Scaffold(
           backgroundColor: Tokens.ivory,
-          body: Center(
+          body: SingleChildScrollView(child: Center(
             child: Container(
               constraints: const BoxConstraints(maxWidth: 375),
               margin: const EdgeInsets.all(24),
@@ -67,7 +67,7 @@ class _State extends State<QuranAcademyApp> {
                   const Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('الحصص الحية أونلاين', style: TextStyle(fontSize: 16, color: Tokens.primary)),
+                      Expanded(child: Text('الحصص الحية أونلاين', style: TextStyle(fontSize: 16, color: Tokens.primary))),
                       Chip(label: Text('قريبًا', style: TextStyle(fontSize: 12, color: Tokens.interactive)),
                           backgroundColor: Tokens.ivory, side: BorderSide.none),
                     ],
@@ -79,7 +79,7 @@ class _State extends State<QuranAcademyApp> {
                 ],
               ),
             ),
-          ),
+          )),
         ),
       ),
     );
