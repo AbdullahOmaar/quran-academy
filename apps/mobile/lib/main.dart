@@ -5,8 +5,19 @@ const appVersion = '0.1.0';
 
 void main() => runApp(const QuranAcademyApp());
 
-class QuranAcademyApp extends StatelessWidget {
+class QuranAcademyApp extends StatefulWidget {
   const QuranAcademyApp({super.key});
+  @override
+  State<QuranAcademyApp> createState() => _State();
+}
+
+class _State extends State<QuranAcademyApp> {
+  // Membership switcher screen — mirrored pixel-for-pixel from web (OS-173).
+  static const memberships = [
+    ('m-a', 'أكاديمية أ — محفّظ · فرع أ1'),
+    ('m-b', 'أكاديمية ب — محفّظ · كل الفروع'),
+  ];
+  String active = 'm-a';
 
   @override
   Widget build(BuildContext context) {
@@ -25,19 +36,36 @@ class QuranAcademyApp extends StatelessWidget {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(Tokens.radiusCard),
               ),
-              child: const Column(
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('أكاديمية تحفيظ قرآن',
-                      style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: Tokens.primary)),
-                  SizedBox(height: 8),
-                  Text('قريبًا — هيكل Sprint 02 التحضيري',
-                      style: TextStyle(color: Tokens.interactive)),
-                  SizedBox(height: 8),
-                  Text('الإصدار $appVersion',
+                  const Text('عضوياتي',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Tokens.primary)),
+                  const Text('كل عضوية معزولة داخل مركزها',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 14, color: Tokens.interactive)),
+                  for (final (id, label) in memberships)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: OutlinedButton(
+                        onPressed: () => setState(() => active = id),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.all(16),
+                          backgroundColor: active == id ? Tokens.primary : Colors.white,
+                          foregroundColor: active == id ? Tokens.ivory : Tokens.primary,
+                          side: BorderSide(
+                              color: active == id ? Tokens.gold : const Color(0xFFE5E0D0), width: 2),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(Tokens.radiusButton)),
+                        ),
+                        child: Align(alignment: Alignment.centerRight, child: Text(label, style: const TextStyle(fontSize: 16))),
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                  const Text('الإصدار $appVersion',
+                      textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 13, color: Tokens.gold)),
                 ],
               ),
