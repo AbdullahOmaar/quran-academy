@@ -57,21 +57,31 @@ export default function App() {
       <div style={{ maxWidth: 980, margin: '0 auto', padding: '0 16px 24px' }}>
         {screen === 'dashboard' && (
           <>
+            <section style={{ marginTop: 16, borderRadius: 24, padding: '28px 24px', color: tokens.color.ivory,
+              background: `linear-gradient(135deg, ${tokens.color.primary} 0%, ${tokens.color.interactive} 70%, #2a6b57 100%)`,
+              boxShadow: '0 16px 40px rgba(16,47,42,.25)' }}>
+              <div style={{ color: tokens.color.gold, fontSize: 14, letterSpacing: 1 }}>السبت · أكاديمية أ · فرع رئيسي</div>
+              <h1 style={{ margin: '8px 0 4px', fontSize: 34, lineHeight: 1.3 }}>حلقات اليوم تبدأ ٤:٣٠ م</h1>
+              <p style={{ margin: 0, opacity: .9, fontSize: 16 }}>٣ حلقات · ٣٠ طالبًا · مسودة تسميع واحدة بانتظار المزامنة</p>
+              <button onClick={() => setScreen('today')} style={{ marginTop: 18, padding: '13px 26px', border: 0, borderRadius: 999, background: tokens.color.gold, color: tokens.color.primary, fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>افتح حلقات اليوم</button>
+            </section>
             <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12 }}>
               {kpis.map((k) => (
-                <div key={k.label} style={card}>
+                <div key={k.label} style={{ ...card, borderTop: `4px solid ${tokens.color.gold}` }}>
                   <div style={muted}>{k.label}</div>
-                  <div style={{ fontSize: 34, fontWeight: 800 }}>{k.value}</div>
-                  <div style={{ color: tokens.color.gold, fontSize: 13 }}>{k.hint}</div>
+                  <div style={{ fontSize: 38, fontWeight: 800, lineHeight: 1.2 }}>{k.value}</div>
+                  <div style={{ color: tokens.color.gold, fontSize: 13, fontWeight: 700 }}>{k.hint}</div>
                 </div>
               ))}
             </section>
             <section style={card}>
-              <h2 style={{ marginTop: 0 }}>يحتاج متابعة اليوم</h2>
-              {students.filter((s) => s.status === 'متابعة' || s.attendance < 85).map((s) => (
-                <p key={s.id} style={{ margin: '8px 0' }}><strong>{s.name}</strong> — {s.halaqa} · حضور {s.attendance}٪ · خطة {s.plan}</p>
+              <h2 style={{ marginTop: 0, fontSize: 22 }}>يحتاج متابعة اليوم</h2>
+              {students.filter((st) => st.status === 'متابعة' || st.attendance < 85).map((st) => (
+                <div key={st.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid #f0ead8' }}>
+                  <div><strong style={{ fontSize: 17 }}>{st.name}</strong><div style={muted}>{st.halaqa} · خطة {st.plan}</div></div>
+                  <span style={{ background: '#fdecea', color: '#b3261e', borderRadius: 999, padding: '5px 12px', fontSize: 13, fontWeight: 700 }}>حضور {st.attendance}٪</span>
+                </div>
               ))}
-              <button onClick={() => setScreen('today')} style={{ padding: '12px 20px', border: 0, borderRadius: tokens.radius.button, background: tokens.color.interactive, color: '#fff', fontSize: 16, cursor: 'pointer' }}>افتح حلقات اليوم</button>
             </section>
           </>
         )}
