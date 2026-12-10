@@ -63,6 +63,15 @@ class _State extends State<QuranAcademyApp> {
                         child: Align(alignment: Alignment.centerRight, child: Text(label, style: const TextStyle(fontSize: 16))),
                       ),
                     ),
+                  const SizedBox(height: 16),
+                  const Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('الحصص الحية أونلاين', style: TextStyle(fontSize: 16, color: Tokens.primary)),
+                      Chip(label: Text('قريبًا', style: TextStyle(fontSize: 12, color: Tokens.interactive)),
+                          backgroundColor: Tokens.ivory, side: BorderSide.none),
+                    ],
+                  ),
                   const SizedBox(height: 8),
                   const Text('الإصدار $appVersion',
                       textAlign: TextAlign.center,
