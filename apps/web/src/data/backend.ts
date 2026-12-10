@@ -52,3 +52,14 @@ export async function fetchStudents(accessToken: string, tenantId: string) {
   if (!res.ok) throw new Error(`backend ${res.status}`);
   return res.json() as Promise<{ id: string; person_id: string; tenant_id: string }[]>;
 }
+
+export async function signIn(email: string, password: string) {
+  if (!url || !anon) throw new Error('backend not configured');
+  const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: { apikey: anon, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!res.ok) throw new Error('بيانات الدخول غير صحيحة');
+  return res.json() as Promise<{ access_token: string; user: { id: string; email: string } }>;
+}
