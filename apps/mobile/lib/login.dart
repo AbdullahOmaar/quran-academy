@@ -63,7 +63,7 @@ class _LoginState extends State<LoginScreen> {
               else ...[
                 const SizedBox(height: 18),
                 TextField(controller: email, keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'البريد الإلكتروني', border: OutlineInputBorder())),
+                  decoration: const InputDecoration(labelText: 'رقم التليفون أو البريد الإلكتروني', border: OutlineInputBorder())),
                 const SizedBox(height: 14),
                 TextField(controller: password, obscureText: true,
                   decoration: const InputDecoration(labelText: 'كلمة السر', border: OutlineInputBorder())),
