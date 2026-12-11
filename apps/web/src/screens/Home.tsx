@@ -1,4 +1,5 @@
-import { motion, useScroll, useTransform } from 'motion/react';
+import { useEffect, useRef } from 'react';
+import { animate } from 'motion/mini';
 import { tokens } from '../tokens';
 
 const services = ['تحفيظ القرآن', 'تعليم أحكام التجويد', 'المخارج والصفات', 'التطبيق العملي', 'نور البيان', 'العربية للأعاجم'];
@@ -9,17 +10,27 @@ const teachers = [
 ];
 
 export default function Home() {
-  const { scrollY } = useScroll();
-  const coverH = useTransform(scrollY, [0, 260], [340, 40]);
-  const coverW = useTransform(scrollY, [0, 260], ['100%', '8%']);
-  const logoO = useTransform(scrollY, [160, 260], [0, 1]);
-  const logoS = useTransform(scrollY, [160, 260], [0.6, 1]);
+  const coverRef = useRef<HTMLImageElement>(null);
+  const logoRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (!coverRef.current || !logoRef.current) return;
+    const a1 = animate(coverRef.current, { height: ['340px', '40px'], width: ['100%', '8%'] }, { duration: 1, ease: 'linear' });
+    const a2 = animate(logoRef.current, { opacity: [0, 1], scale: [0.6, 1] }, { duration: 1, ease: 'linear' });
+    a1.pause(); a2.pause();
+    const onScroll = () => {
+      a1.time = Math.min(1, window.scrollY / 260);
+      a2.time = Math.max(0, Math.min(1, (window.scrollY - 160) / 100));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   const card: React.CSSProperties = { background: '#fff', border: `1px solid ${tokens.color.border}`, borderRadius: tokens.radius.card, padding: 24 };
   return (
     <main dir="rtl" style={{ minHeight: '100dvh', background: tokens.color.canvas, fontFamily: tokens.font.ui, color: tokens.color.text }}>
       <header style={{ position: 'sticky', top: 0, zIndex: 10, background: '#fff', borderBottom: `1px solid ${tokens.color.border}`, padding: '10px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <motion.img src="/profile.jpg" alt="وِرد أكاديمي" style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover', opacity: logoO, scale: logoS }} />
+          <img ref={logoRef} src="/profile.jpg" alt="وِرد أكاديمي" style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover', opacity: 0 }} />
           <strong style={{ fontSize: 20 }}>وِرد أكاديمي</strong>
         </span>
         <nav style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
@@ -30,8 +41,8 @@ export default function Home() {
       </header>
 
       <section style={{ maxWidth: 1100, margin: '0 auto', padding: '20px 24px 0' }}>
-        <motion.img src="/cover.jpg" alt="وِرد أكاديمي لتحفيظ القرآن أونلاين"
-          style={{ height: coverH, width: coverW, objectFit: 'cover', borderRadius: 20, display: 'block', marginInlineStart: 'auto' }} />
+        <img ref={coverRef} src="/cover.jpg" alt="وِرد أكاديمي لتحفيظ القرآن أونلاين"
+          style={{ height: 340, width: '100%', objectFit: 'cover', borderRadius: 20, display: 'block', marginInlineStart: 'auto' }} />
         <div style={{ textAlign: 'center', padding: '28px 12px 8px' }}>
           <h1 style={{ fontSize: 38, margin: 0 }}>وِرد أكاديمي</h1>
           <p style={{ color: tokens.color.muted, fontSize: 18, maxWidth: 720, margin: '12px auto' }}>
