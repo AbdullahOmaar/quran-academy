@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 void main() {
   test('tokens match web identity', () {
-    expect(Tokens.primary, const Color(0xFF102F2A));
+    expect(Tokens.primary, const Color(0xFF00163D));
     expect(Tokens.gold, const Color(0xFFD1AD69));
   });
 

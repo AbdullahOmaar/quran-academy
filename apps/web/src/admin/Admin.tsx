@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { tokens } from '../tokens';
 import { ADMIN_KPIS, ADMIN_SECTIONS, type AdminSectionId } from './data';
 import { fetchAdminSection, type AdminRow } from './service';
+import MediaReview from './MediaReview';
 
 // Werd admin — Gee design literally (owner order 2026-12-10 21:26:
 // source is Gee, all his designs approved, change nothing, Gee completes
@@ -152,6 +153,8 @@ export default function Admin() {
               </section>
             </>
           ) : (
+            <>
+            {section === 'teachers' && <MediaReview />}
             <section style={card}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
                 <div>
@@ -189,6 +192,7 @@ export default function Admin() {
               </form>
               {notice && <p role="status" style={{ margin: '12px 0 0', color: C.success, fontWeight: 600 }}>✓ {notice}</p>}
             </section>
+            </>
           )}
 
           <footer style={{ textAlign: 'center', fontSize: 12, color: C.muted }}>

@@ -19,6 +19,13 @@ class _State extends State<QuranAcademyApp> {
   String academy = 'أكاديمية أ';
   String query = '';
   final added = <int, List<String>>{};
+  // Teacher media review parity: publish only when all required approved.
+  final media = <(String, String, bool)>[
+    ('الشيخ محمود حسن — فيديو تعريفي', 'فيديو تعريفي', false),
+    ('الشيخ محمود حسن — تلاوة الملك ١-١٥', 'عينة تلاوة وأحكام', false),
+    ('الأستاذة سارة علي — إجازة شعبة', 'إجازة', false),
+    ('الشيخ كريم سامي — كل الميديا', 'إجازة وفيديو وتلاوة وطريقة شرح', true),
+  ];
 
   static const sections = <(String, IconData, String, List<(String, String, String)>)>[
     ('نظرة عامة', Icons.dashboard_outlined, 'اليوم في لمحة', []),
@@ -164,6 +171,26 @@ class _State extends State<QuranAcademyApp> {
     final extra = (added[section] ?? []).map((n) => (n, 'أُضيف الآن — بانتظار الحفظ', 'جديد'));
     final visible = [...extra, ...rows].where((r) => r.$1.contains(query) || r.$2.contains(query)).toList();
     return ListView(padding: const EdgeInsets.all(16), children: [
+      if (section == 6) ...[
+        _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('مراجعة ميديا المحفّظين والموافقة', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Tokens.text)),
+          const Text('الصفحة لا تُنشر للطالب قبل اعتماد الإجازة والفيديو التعريفي وعينة التلاوة وطريقة الشرح.', style: TextStyle(color: Tokens.muted)),
+          for (var i = 0; i < media.length; i++)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.play_circle_outline, color: Tokens.interactive),
+              title: Text(media[i].$1),
+              subtitle: Text('${media[i].$2} · ${media[i].$3 ? 'معتمد — منشور' : 'بانتظار المراجعة'}'),
+              trailing: media[i].$3
+                  ? const Chip(label: Text('معتمد'))
+                  : FilledButton(
+                      onPressed: () => setState(() => media[i] = (media[i].$1, media[i].$2, true)),
+                      child: const Text('اعتماد'),
+                    ),
+            ),
+        ])),
+        const SizedBox(height: 16),
+      ],
       _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, color: Tokens.text)),
         Text('$hint · $academy', style: const TextStyle(color: Tokens.muted)),
