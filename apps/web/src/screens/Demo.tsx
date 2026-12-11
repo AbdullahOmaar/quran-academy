@@ -19,10 +19,10 @@ export default function Demo() {
       <Shell />
       <h1 style={{ fontSize: 28, color: tokens.color.primary, margin: 0 }}>ابحث عن محفّظك</h1>
       <p style={{ color: tokens.color.muted }}>محفّظون معتمدون من إدارة الأكاديمية فقط</p><input placeholder="ابحث عن محفّظ" style={{ width: '100%', maxWidth: 640, height: 52, borderRadius: 12, border: `1px solid ${tokens.color.border}`, padding: '0 16px', boxSizing: 'border-box' }} />
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '18px 0' }}>
+      <div role="tablist" aria-label="فلاتر الخدمات" style={{ display: 'flex', gap: 4, flexWrap: 'nowrap', overflowX: 'auto', margin: '18px 0', background: '#F0F2F5', borderRadius: 999, padding: 4, maxWidth: '100%', boxSizing: 'border-box' }}>
         {['الكل', ...services].map((s) => (
           <button key={s} onClick={() => setFilter(s)} aria-pressed={filter === s}
-            style={{ padding: '10px 16px', borderRadius: 999, border: `1px solid ${tokens.color.border}`, cursor: 'pointer',
+            style={{ padding: '10px 16px', borderRadius: 999, border: '0', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all .25s cubic-bezier(.22,1,.36,1)', boxShadow: filter === s ? '0 2px 10px rgba(0,119,216,.35)' : 'none',
               background: filter === s ? tokens.color.interactive : '#fff', color: filter === s ? '#fff' : tokens.color.text }}>{s}</button>
         ))}
         <button onClick={() => setSheet(true)} style={{ padding: '10px 16px', borderRadius: 999, border: `1px solid ${tokens.color.interactive}`, background: '#fff', color: tokens.color.interactive, fontWeight: 700, cursor: 'pointer' }}>كل الفلاتر</button>
