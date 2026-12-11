@@ -19,13 +19,13 @@ class _BookingScreenState extends State<BookingScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: WirdTokens.canvas,
+        backgroundColor: Tokens.canvas,
         appBar: AppBar(title: const Text('احجز مع الشيخ محمود حسن')),
         body: Padding(
           padding: const EdgeInsets.all(24),
           child: Card(
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(WirdTokens.cardRadius)),
+                borderRadius: BorderRadius.circular(Tokens.radiusCard)),
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -51,7 +51,7 @@ class _BookingScreenState extends State<BookingScreen> {
                 const SizedBox(height: 20),
                 if (done)
                   const Text('تم إرسال طلب الحجز وبانتظار قبول المحفّظ',
-                      style: TextStyle(color: WirdTokens.success))
+                      style: TextStyle(color: Tokens.success))
                 else
                   SizedBox(
                     width: double.infinity,
