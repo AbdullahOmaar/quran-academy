@@ -174,6 +174,23 @@ class _State extends State<QuranAcademyApp> {
     final extra = (added[section] ?? []).map((n) => (n, 'أُضيف الآن — بانتظار الحفظ', 'جديد'));
     final visible = [...extra, ...rows].where((r) => r.$1.contains(query) || r.$2.contains(query)).toList();
     return ListView(padding: const EdgeInsets.all(16), children: [
+      if (section == 9 || section == 10 || section == 11) ...[
+        _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(
+            section == 9 ? 'باقات ودفع ومستحقات محفّظين' : section == 10 ? 'تقارير تقدم وحضور وماليات' : 'حماية القاصرين وإشراف الجودة',
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Tokens.text),
+          ),
+          Text(
+            section == 9
+                ? 'باقة ٨ فردي ١٬٢٠٠ ج.م · ١٢ جماعي ٧٥٠ ج.م · إنستاباي ومحفظة بإثبات يراجعه الأدمن · مستحقات مستحقة ٦٬٨٤٠ ج.م باعتماد صرف موثق'
+                : section == 10
+                    ? 'حضور ٨٩٪ · تسميعات معتمدة ٢٤ · تحصيل ٩٢٪ · تصدير CSV من الويب'
+                    : 'موافقة ولي الأمر قبل أول حصة · لا تواصل خاص خارج المنصة · دخول المشرف موثق بالتدقيق · بلاغات للأدمن فورًا',
+            style: const TextStyle(color: Tokens.muted),
+          ),
+        ])),
+        const SizedBox(height: 16),
+      ],
       if (section == 6) ...[
         _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('مراجعة ميديا المحفّظين والموافقة', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Tokens.text)),
