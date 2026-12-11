@@ -1,7 +1,7 @@
 import { tokens } from '../tokens';
 // Gee navigation: top bar logo/home/teachers/record/notifications/account; bottom bar 4 items.
 export const SURAHS = ['الفاتحة', 'البقرة', 'الكهف', 'يس', 'الملك'];
-const ITEMS = [['⌂','الرئيسية','./'],['◉','المحفّظون','?demo'],['▤','سجل الورد','?wird-record'],['◎','حسابي','?login']];
+const ITEMS = [['⌂','الرئيسية','./'],['◉','المحفّظون','?demo'],['▤','سجل الورد','?wird-record'],['◎','حسابي','?account']];
 export default function Shell() {
   return (
     <div className="wird-shell" dir="rtl" style={{ fontFamily: tokens.font.ui }}>
@@ -14,7 +14,7 @@ export default function Shell() {
         <nav style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
           {ITEMS.slice(0,3).map(([,l,h])=><a key={l} href={h} className="wird-top-links" style={{ color: tokens.color.muted, textDecoration: 'none', fontWeight: 600 }}>{l}</a>)}
           <a href="?login" aria-label="الإشعارات" style={{ textDecoration: 'none' }}>🔔</a>
-          <a href="?login" style={{ color: tokens.color.interactive, textDecoration: 'none', fontWeight: 700 }}>حسابي</a>
+          <a href="?account" style={{ color: tokens.color.interactive, textDecoration: 'none', fontWeight: 700 }}>حسابي</a>
         </nav>
       </header>
       <nav aria-label="التنقل السفلي" style={{ position: 'fixed', bottom: 0, insetInline: 0, background: '#fff', borderTop: `1px solid ${tokens.color.border}`, display: 'flex', justifyContent: 'space-around', padding: '12px 8px calc(12px + env(safe-area-inset-bottom))', zIndex: 20 }}>
