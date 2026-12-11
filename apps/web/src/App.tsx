@@ -14,6 +14,7 @@ import SessionRoom from './screens/SessionRoom';
 import Home from './screens/Home';
 import Account from './screens/Account';
 import Secondary from './screens/Secondary';
+import Tasks, { TASK_PAGES } from './screens/Tasks';
 
 type Screen = 'dashboard' | 'today' | 'students' | 'teachers' | 'recitation' | 'progress' | 'guardian' | 'finance';
 const NAV: { id: Screen; label: string }[] = [
@@ -38,6 +39,8 @@ export default function App() {
   if (params.has('demo')) return <Demo />;
   if (params.has('admin-teachers')) return <AdminTeachers />;
   if (params.has('shell')) return <Shell />;
+  const taskPage = Object.keys(TASK_PAGES).find((k) => params.has(k));
+  if (taskPage) return <Tasks page={taskPage} />;
   if (params.has('account')) return <Account />;
   if (params.has('notifications')) return <Secondary page="notifications" />;
   if (params.has('settings')) return <Secondary page="settings" />;
