@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'admin_teachers.dart';
 import 'demo.dart';
+import 'item10.dart';
 import 'shell.dart';
 import 'tokens.dart';
 
@@ -261,6 +262,24 @@ class _State extends State<QuranAcademyApp> {
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => const AdminTeachersScreen())),
               ),
+              for (final e in const [
+                (Icons.menu_book_outlined, 'سجل وِردي', WirdLogScreen()),
+                (Icons.event_available_outlined, 'حجز تجربة وتحديد مستوى',
+                    TrialBookingScreen()),
+                (Icons.account_balance_wallet_outlined, 'رصيدي وحجوزاتي',
+                    BalanceScreen()),
+                (Icons.notifications_outlined, 'إشعارات ولي الأمر',
+                    GuardianNotificationsScreen()),
+                (Icons.workspace_premium_outlined, 'تقاريري وشهاداتي',
+                    ReportsCertificatesScreen()),
+              ])
+                ListTile(
+                  leading: Icon(e.$1, color: const Color(0xFFCFE0D8)),
+                  textColor: const Color(0xFFCFE0D8),
+                  title: Text(e.$2),
+                  onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => e.$3)),
+                ),
               for (var i = 0; i < sections.length; i++)
                 ListTile(
                   leading: Icon(sections[i].$2, color: const Color(0xFFCFE0D8)),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_academy/admin_teachers.dart';
 import 'package:quran_academy/demo.dart';
+import 'package:quran_academy/item10.dart';
 import 'package:quran_academy/main.dart';
 import 'package:quran_academy/shell.dart';
 import 'package:quran_academy/tokens.dart';
@@ -133,5 +134,50 @@ void main() {
     expect(find.byIcon(Icons.pause), findsOneWidget);
     await expectLater(
         find.byType(WirdShell), matchesGoldenFile('goldens/shell_375.png'));
+  });
+
+  testWidgets('item10: wird log, trial, balance, notifications, reports',
+      (tester) async {
+    phone(tester);
+    await tester.pumpWidget(app(const WirdLogScreen()));
+    expect(find.text('سجل وِردي'), findsOneWidget);
+    expect(find.text('وردي اليوم'), findsOneWidget);
+    await expectLater(
+        find.byType(WirdLogScreen), matchesGoldenFile('goldens/wird_log_375.png'));
+
+    await tester.pumpWidget(app(const TrialBookingScreen()));
+    expect(find.text('احجز جلسة تجريبية'), findsOneWidget);
+    await tester.tap(find.text('اليوم 16:00'));
+    await tester.tap(find.text('مبتدئ'));
+    await tester.pump();
+    await tester.tap(find.text('تأكيد طلب التجربة'));
+    await tester.pump();
+    expect(find.textContaining('تم إرسال طلب الجلسة التجريبية'),
+        findsOneWidget);
+    await expectLater(find.byType(TrialBookingScreen),
+        matchesGoldenFile('goldens/trial_booking_375.png'));
+
+    await tester.pumpWidget(app(const BalanceScreen()));
+    expect(find.text('رصيدي وحجوزاتي'), findsOneWidget);
+    await tester.tap(find.text('إلغاء الحجز'));
+    await tester.pump();
+    expect(find.textContaining('تم إلغاء الحجز'), findsOneWidget);
+    await expectLater(
+        find.byType(BalanceScreen), matchesGoldenFile('goldens/balance_375.png'));
+
+    await tester.pumpWidget(app(const GuardianNotificationsScreen()));
+    expect(find.text('إشعارات ولي الأمر'), findsOneWidget);
+    expect(find.text('جديد'), findsNWidgets(3));
+    await tester.tap(find.text('تعليم كمقروء').first);
+    await tester.pump();
+    expect(find.text('جديد'), findsNWidgets(2));
+    await expectLater(find.byType(GuardianNotificationsScreen),
+        matchesGoldenFile('goldens/guardian_notifications_375.png'));
+
+    await tester.pumpWidget(app(const ReportsCertificatesScreen()));
+    expect(find.text('تقاريري وشهاداتي'), findsOneWidget);
+    expect(find.text('شهادة إتمام جزء عمّ'), findsOneWidget);
+    await expectLater(find.byType(ReportsCertificatesScreen),
+        matchesGoldenFile('goldens/reports_certificates_375.png'));
   });
 }
