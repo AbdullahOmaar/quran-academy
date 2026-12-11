@@ -12,6 +12,7 @@ import Booking from './screens/Booking';
 import WirdRecord from './screens/WirdRecord';
 import SessionRoom from './screens/SessionRoom';
 import Home from './screens/Home';
+import Landing from './screens/Landing';
 import Account from './screens/Account';
 import Secondary from './screens/Secondary';
 import Tasks, { TASK_PAGES } from './screens/Tasks';
@@ -49,7 +50,8 @@ export default function App() {
   if (params.has('wird-record')) return <WirdRecord />;
   if (params.has('session')) return <SessionRoom />;
   if (params.has('admin')) return <Admin />;
-  if (!params.has('app')) return <Home />;
+  if (params.has('student-home')) return <Home />;
+  if (!params.has('app')) return <Landing />;
   const [screen, setScreen] = useState<Screen>('dashboard');
   const [tenant, setTenant] = useState('أكاديمية أ');
   const [query, setQuery] = useState('');
