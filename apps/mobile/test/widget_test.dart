@@ -45,14 +45,14 @@ void main() {
     expect(Tokens.canvas, const Color(0xFFF5F5F6));
   });
 
-  testWidgets('shows academy title, version and fixed player',
+  testWidgets('shows academy title and version, no fixed player',
       (tester) async {
     phone(tester);
     await tester.pumpWidget(const QuranAcademyApp());
     expect(find.textContaining('وِرد'), findsWidgets);
     expect(find.textContaining('لوحة الأدمن'), findsWidgets);
     expect(find.text('نظرة عامة'), findsWidgets);
-    expect(find.text('مشغل القرآن'), findsOneWidget);
+    expect(find.text('مشغل القرآن'), findsNothing);
     expect(find.textContaining(appVersion), findsOneWidget);
     await expectLater(find.byType(QuranAcademyApp),
         matchesGoldenFile('goldens/home_375.png'));
@@ -117,7 +117,7 @@ void main() {
     expect(find.text('مستند · مرفوض'), findsOneWidget);
   });
 
-  testWidgets('shell: flat top nav tabs and fixed player toggle',
+  testWidgets('shell: Gee bottom nav tabs, no fixed player',
       (tester) async {
     phone(tester);
     await tester.pumpWidget(app(const WirdShell(
@@ -125,13 +125,9 @@ void main() {
     )));
     expect(find.text('وِرد أكاديمي'), findsOneWidget);
     for (final t in WirdShell.tabsFor('طالب')) {
-      expect(find.text(t), findsOneWidget, reason: t);
+      expect(find.text(t), findsWidgets, reason: t);
     }
-    expect(find.text('مشغل القرآن'), findsOneWidget);
-    expect(find.text('سورة البقرة · اختر القارئ'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.play_arrow));
-    await tester.pump();
-    expect(find.byIcon(Icons.pause), findsOneWidget);
+    expect(find.text('مشغل القرآن'), findsNothing);
     await expectLater(
         find.byType(WirdShell), matchesGoldenFile('goldens/shell_375.png'));
   });
