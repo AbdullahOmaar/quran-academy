@@ -74,6 +74,17 @@ export default function Home() {
       </section>
 
       <section style={{ maxWidth: 1100, margin: '0 auto', padding: 24 }}>
+        <h2 style={{ fontSize: 24 }}>رحلة الطالب في وِرد</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 16 }}>
+          {[['١ سجل الورد','?wird-record'],['٢ حلقة أونلاين برابط ثابت','?session'],['٣ احجز تجربة وحدد مستواك','?booking'],['٤ باقات ودفع','?admin'],['٥ رصيد حصص وإلغاء وغياب','?admin'],['٦ مستحقات المحفّظين','?admin'],['٧ حماية القاصرين والجودة','?admin'],['٨ إشعارات ولي الأمر','?profiles'],['٩ تقارير وشهادات','?admin'],['١٠ تطبيق الجوال','?demo']].map(([label, href]) => (
+            <a key={label} href={href} style={{ ...card, color: tokens.color.text, textDecoration: 'none', textAlign: 'center' }}>
+              <strong style={{ fontSize: 16 }}>{label}</strong>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section style={{ maxWidth: 1100, margin: '0 auto', padding: 24 }}>
         <h2 style={{ fontSize: 24 }}>دخول حسب الدور</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 16 }}>
           {[['طالب', '?demo'], ['ولي أمر', '?profiles'], ['محفّظ', '?session'], ['إدارة الأكاديمية', '?admin-teachers']].map(([role, href]) => (
