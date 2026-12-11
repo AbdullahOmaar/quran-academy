@@ -1,0 +1,26 @@
+name: Update Goldens
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  goldens:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter test --update-goldens
+      - name: Commit goldens
+        working-directory: .
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add apps/mobile/test/goldens
+          git diff --cached --quiet || git commit -m "test: update Flutter goldens 375"
+          git push
