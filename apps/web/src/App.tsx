@@ -14,6 +14,7 @@ import SessionRoom from './screens/SessionRoom';
 import Home from './screens/Home';
 import Landing from './screens/Landing';
 import Guardian from './screens/Guardian';
+import Wallet from './screens/Wallet';
 import Account from './screens/Account';
 import Secondary from './screens/Secondary';
 import Tasks, { TASK_PAGES } from './screens/Tasks';
@@ -51,6 +52,7 @@ export default function App() {
   if (params.has('wird-record')) return <WirdRecord />;
   if (params.has('session')) return <SessionRoom />;
   if (params.has('admin')) return localStorage.getItem('wird-role') === 'أدمن' ? <Admin /> : <Login />;
+  if (params.has('wallet')) return <Wallet />;
   if (params.has('guardian')) return <Guardian />;
   if (params.has('student-home')) return <Home />;
   if (!params.has('app')) return <Landing />;
