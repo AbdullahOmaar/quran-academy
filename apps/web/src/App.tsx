@@ -7,6 +7,7 @@ import Login from './screens/Login';
 import Profiles from './screens/Profiles';
 import Demo from './screens/Demo';
 import AdminTeachers from './screens/AdminTeachers';
+import Shell from './screens/Shell';
 
 type Screen = 'dashboard' | 'today' | 'students' | 'teachers' | 'recitation' | 'progress' | 'guardian' | 'finance';
 const NAV: { id: Screen; label: string }[] = [
@@ -30,6 +31,7 @@ export default function App() {
   if (params.has('profiles')) return <Profiles />;
   if (params.has('demo')) return <Demo />;
   if (params.has('admin-teachers')) return <AdminTeachers />;
+  if (params.has('shell')) return <Shell />;
   if (!params.has('app')) return <Admin />;
   const [screen, setScreen] = useState<Screen>('dashboard');
   const [tenant, setTenant] = useState('أكاديمية أ');
