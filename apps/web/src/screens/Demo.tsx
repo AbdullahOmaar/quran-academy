@@ -15,7 +15,7 @@ export default function Demo() {
   const [sheet, setSheet] = useState(false);
   const shown = teachers.filter((t) => filter === 'الكل' || t.services.includes(filter));
   return (
-    <main dir="rtl" style={{ minHeight: '100dvh', background: tokens.color.canvas, fontFamily: tokens.font.ui, padding: '88px 24px 88px' }}>
+    <main dir="rtl" style={{ minHeight: '100dvh', background: tokens.color.canvas, fontFamily: tokens.font.ui, padding: '88px 16px 88px', boxSizing: 'border-box', overflowX: 'hidden', maxWidth: '100vw' }}>
       <Shell />
       <h1 style={{ fontSize: 28, color: tokens.color.primary, margin: 0 }}>ابحث عن محفّظك</h1>
       <p style={{ color: tokens.color.muted }}>محفّظون معتمدون من إدارة الأكاديمية فقط</p><input placeholder="ابحث عن محفّظ" style={{ width: '100%', maxWidth: 640, height: 52, borderRadius: 12, border: `1px solid ${tokens.color.border}`, padding: '0 16px', boxSizing: 'border-box' }} />
