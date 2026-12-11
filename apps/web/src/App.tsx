@@ -49,7 +49,7 @@ export default function App() {
   if (params.has('booking')) return <Booking />;
   if (params.has('wird-record')) return <WirdRecord />;
   if (params.has('session')) return <SessionRoom />;
-  if (params.has('admin')) return <Admin />;
+  if (params.has('admin')) return localStorage.getItem('wird-role') === 'أدمن' ? <Admin /> : <Login />;
   if (params.has('student-home')) return <Home />;
   if (!params.has('app')) return <Landing />;
   const [screen, setScreen] = useState<Screen>('dashboard');
