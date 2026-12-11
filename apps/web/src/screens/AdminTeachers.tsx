@@ -9,9 +9,8 @@ const initial: Item[] = [
 ];
 
 export default function AdminTeachers() {
-  const [items, setItems] = useState(initial);
-  const decide = (i: number, status: Item['status']) =>
-    setItems(items.map((x, j) => (j === i ? { ...x, status } : x)));
+  const [items, setItems] = useState<Item[]>(() => JSON.parse(localStorage.getItem('wird-admin-teachers') || JSON.stringify(initial)));
+  const decide = (i: number, status: Item['status']) => { const next = items.map((x, j) => (j === i ? { ...x, status } : x)); setItems(next); localStorage.setItem('wird-admin-teachers', JSON.stringify(next)); };
   return (
     <main dir="rtl" style={{ minHeight: '100dvh', background: tokens.color.canvas, fontFamily: tokens.font.ui, padding: 24 }}>
       <h1 style={{ fontSize: 28, color: tokens.color.primary, margin: 0 }}>إدارة المحفّظين</h1>
@@ -32,6 +31,11 @@ export default function AdminTeachers() {
             )}
           </div>
         ))}
+      </section>
+      <section style={{ background: '#fff', border: `1px solid ${tokens.color.border}`, borderRadius: tokens.radius.card, padding: 24, maxWidth: 720, marginTop: 16 }}>
+        <h2 style={{ fontSize: 20, marginTop: 0 }}>الطلاب والحجوزات</h2>
+        <p>عبدالرحمن أحمد مرتبط بولي أمره · الحجوزات: {(JSON.parse(localStorage.getItem('wird-booked') || '[]')).join('، ') || 'لا حجوزات بعد'}</p>
+        <p><a href="?guardian">تقرير ولي الأمر</a> · <a href="?wird-record">سجل الورد</a> · <a href="?demo">دليل المحفّظين المعتمدين</a></p>
       </section>
     </main>
   );
