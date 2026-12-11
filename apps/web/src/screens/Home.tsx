@@ -1,36 +1,77 @@
+import { useEffect, useState } from 'react';
 import { tokens } from '../tokens';
 
-const links = [
-  ['اكتشف المحفّظين', '?demo'], ['سجل الورد', '?wird-record'], ['احجز حلقة', '?booking'],
-  ['غرفة الحلقة', '?session'], ['إدارة المحفّظين', '?admin-teachers'], ['تسجيل الدخول', '?login'],
-] as const;
-const services = ['تحفيظ', 'تعليم أحكام', 'مخارج', 'تطبيق عملي', 'نور البيان', 'عربية للأعاجم'];
+const services = ['تحفيظ القرآن', 'تعليم أحكام التجويد', 'المخارج والصفات', 'التطبيق العملي', 'نور البيان', 'العربية للأعاجم'];
+const teachers = [
+  ['الشيخ محمود حسن', 'إجازة حفص عن عاصم', 'تحفيظ · تطبيق عملي'],
+  ['الأستاذة سارة علي', 'إجازة شعبة', 'نور البيان · أحكام ومخارج'],
+  ['الشيخ كريم سامي', 'إجازة ورش', 'عربية للأعاجم · تحفيظ'],
+];
 
 export default function Home() {
+  const [shrink, setShrink] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShrink(window.scrollY > 120);
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  const card: React.CSSProperties = { background: '#fff', border: `1px solid ${tokens.color.border}`, borderRadius: tokens.radius.card, padding: 24 };
   return (
     <main dir="rtl" style={{ minHeight: '100dvh', background: tokens.color.canvas, fontFamily: tokens.font.ui, color: tokens.color.text }}>
-      <header style={{ position: 'sticky', top: 0, background: '#fff', borderBottom: `1px solid ${tokens.color.border}`, padding: '14px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-        <span style={{ display: "flex", alignItems: "center", gap: 10 }}><img src="/profile.jpg" alt="وِرد أكاديمي" style={{ width: 40, height: 40, borderRadius: "50%", objectFit: "cover" }} /><strong style={{ fontSize: 22 }}>وِرد أكاديمي</strong></span>
+      <header style={{ position: 'sticky', top: 0, zIndex: 10, background: '#fff', borderBottom: `1px solid ${tokens.color.border}`, padding: '10px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <img src="/profile.jpg" alt="وِرد أكاديمي" style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover' }} />
+          <strong style={{ fontSize: 20 }}>وِرد أكاديمي</strong>
+        </span>
         <nav style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-          {links.map(([label, href]) => <a key={href} href={href} style={{ color: tokens.color.interactive, textDecoration: 'none', fontWeight: 600 }}>{label}</a>)}
+          <a href="?demo" style={{ color: tokens.color.interactive, textDecoration: 'none', fontWeight: 600 }}>المحفّظون</a>
+          <a href="?booking" style={{ color: tokens.color.interactive, textDecoration: 'none', fontWeight: 600 }}>احجز تجربة</a>
+          <a href="?login" style={{ color: tokens.color.interactive, textDecoration: 'none', fontWeight: 600 }}>تسجيل الدخول</a>
         </nav>
       </header>
-      <section style={{ maxWidth: 1100, margin: '0 auto', padding: '40px 24px 8px' }}><img src="/cover.jpg" alt="أهلا بك في وِرد أكاديمي" style={{ width: '100%', maxHeight: 380, objectFit: 'cover', borderRadius: 20, display: 'block' }} /></section>
-      <section style={{ maxWidth: 980, margin: '0 auto', padding: '32px 24px 24px', textAlign: 'center' }}>
-        <h1 style={{ fontSize: 40, margin: 0 }}>تعلّم القرآن مع محفّظ معتمد</h1>
-        <p style={{ color: tokens.color.muted, fontSize: 18 }}>اختر شيخك، شاهد طريقته قبل الحجز، وتابع سجل وردك جلسة بعد جلسة</p>
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap', marginTop: 20 }}>
-          {services.map((s) => <span key={s} style={{ background: '#fff', border: `1px solid ${tokens.color.border}`, borderRadius: 999, padding: '8px 16px' }}>{s}</span>)}
+
+      <section style={{ maxWidth: 1100, margin: '0 auto', padding: '20px 24px 0' }}>
+        <img src="/cover.jpg" alt="وِرد أكاديمي لتحفيظ القرآن أونلاين"
+          style={{ width: '100%', height: shrink ? 140 : 340, objectFit: 'cover', borderRadius: 20, display: 'block', transition: 'height .35s ease' }} />
+        <div style={{ textAlign: 'center', padding: '28px 12px 8px' }}>
+          <h1 style={{ fontSize: 38, margin: 0 }}>وِرد أكاديمي</h1>
+          <p style={{ color: tokens.color.muted, fontSize: 18, maxWidth: 720, margin: '12px auto' }}>
+            أكاديمية أونلاين لتحفيظ القرآن وتعليم أحكامه. اختر محفّظًا معتمدًا من الإدارة، شاهد طريقته، احجز حصة تجريبية، وتابع تقدمك في سجل الورد.
+          </p>
+          <a href="?booking" style={{ display: 'inline-block', background: tokens.color.interactive, color: '#fff', padding: '14px 32px', borderRadius: tokens.radius.button, textDecoration: 'none', fontWeight: 700 }}>احجز حصة تجريبية</a>
         </div>
-        <a href="?demo" style={{ display: 'inline-block', marginTop: 28, background: tokens.color.interactive, color: '#fff', padding: '14px 32px', borderRadius: tokens.radius.button, textDecoration: 'none', fontWeight: 700 }}>ابحث عن محفّظك</a>
       </section>
-      <section style={{ maxWidth: 980, margin: '0 auto', padding: 24, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 24 }}>
-        {links.slice(0, 4).map(([label, href]) => (
-          <a key={href} href={href} style={{ background: '#fff', border: `1px solid ${tokens.color.border}`, borderRadius: tokens.radius.card, padding: 24, color: tokens.color.text, textDecoration: 'none' }}>
-            <strong style={{ fontSize: 20 }}>{label}</strong>
-            <p style={{ color: tokens.color.muted }}>افتح الشاشة الجديدة مباشرة</p>
-          </a>
-        ))}
+
+      <section style={{ maxWidth: 1100, margin: '0 auto', padding: 24 }}>
+        <h2 style={{ fontSize: 24 }}>خدماتنا</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 16 }}>
+          {services.map((s) => <div key={s} style={card}><strong>{s}</strong><p style={{ color: tokens.color.muted }}>حلقات فردية وجماعية أونلاين مع متابعة وتقييم.</p></div>)}
+        </div>
+      </section>
+
+      <section style={{ maxWidth: 1100, margin: '0 auto', padding: 24 }}>
+        <h2 style={{ fontSize: 24 }}>محفّظون معتمدون</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 16 }}>
+          {teachers.map(([name, ijaza, svc]) => (
+            <div key={name} style={card}>
+              <strong style={{ fontSize: 18 }}>{name}</strong>
+              <p style={{ color: tokens.color.gold, fontWeight: 600 }}>{ijaza} · معتمد من الإدارة</p>
+              <p style={{ color: tokens.color.muted }}>{svc}</p>
+              <a href="?demo" style={{ color: tokens.color.interactive, fontWeight: 700, textDecoration: 'none' }}>شاهد بروفايله واحجز</a>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section style={{ maxWidth: 1100, margin: '0 auto', padding: 24 }}>
+        <h2 style={{ fontSize: 24 }}>دخول حسب الدور</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 16 }}>
+          {[['طالب', '?demo'], ['ولي أمر', '?profiles'], ['محفّظ', '?session'], ['إدارة الأكاديمية', '?admin-teachers']].map(([role, href]) => (
+            <a key={role} href={href} style={{ ...card, color: tokens.color.text, textDecoration: 'none', textAlign: 'center' }}>
+              <strong style={{ fontSize: 18 }}>دخول {role}</strong>
+            </a>
+          ))}
+        </div>
       </section>
     </main>
   );
