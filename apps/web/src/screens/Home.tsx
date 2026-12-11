@@ -9,9 +9,9 @@ const teachers = [
 ];
 
 export default function Home() {
-  const [shrink, setShrink] = useState(false);
+  const [t, setT] = useState(0);
   useEffect(() => {
-    const onScroll = () => setShrink(window.scrollY > 120);
+    const onScroll = () => setT(Math.min(1, window.scrollY / 260));
     window.addEventListener('scroll', onScroll);
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -20,7 +20,7 @@ export default function Home() {
     <main dir="rtl" style={{ minHeight: '100dvh', background: tokens.color.canvas, fontFamily: tokens.font.ui, color: tokens.color.text }}>
       <header style={{ position: 'sticky', top: 0, zIndex: 10, background: '#fff', borderBottom: `1px solid ${tokens.color.border}`, padding: '10px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <img src="/profile.jpg" alt="وِرد أكاديمي" style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover' }} />
+          <img src="/profile.jpg" alt="وِرد أكاديمي" style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover', opacity: t, transform: `scale(${0.6 + 0.4 * t})`, transition: 'opacity .2s' }} />
           <strong style={{ fontSize: 20 }}>وِرد أكاديمي</strong>
         </span>
         <nav style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
@@ -32,7 +32,7 @@ export default function Home() {
 
       <section style={{ maxWidth: 1100, margin: '0 auto', padding: '20px 24px 0' }}>
         <img src="/cover.jpg" alt="وِرد أكاديمي لتحفيظ القرآن أونلاين"
-          style={{ width: '100%', height: shrink ? 140 : 340, objectFit: 'cover', borderRadius: 20, display: 'block', transition: 'height .35s ease' }} />
+          style={{ height: 340 - 300 * t, width: `${100 - 92 * t}%`, objectFit: 'cover', borderRadius: 20, display: 'block', marginInlineStart: 'auto', opacity: 1 - 0.15 * t }} />
         <div style={{ textAlign: 'center', padding: '28px 12px 8px' }}>
           <h1 style={{ fontSize: 38, margin: 0 }}>وِرد أكاديمي</h1>
           <p style={{ color: tokens.color.muted, fontSize: 18, maxWidth: 720, margin: '12px auto' }}>
