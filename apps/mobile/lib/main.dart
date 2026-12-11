@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'admin_teachers.dart';
 import 'demo.dart';
 import 'item10.dart';
-import 'shell.dart';
 import 'tokens.dart';
 
 const appVersion = '0.1.0';
