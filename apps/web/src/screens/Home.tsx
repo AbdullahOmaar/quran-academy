@@ -14,7 +14,7 @@ export default function Home() {
   const logoRef = useRef<HTMLImageElement>(null);
   useEffect(() => {
     if (!coverRef.current || !logoRef.current) return;
-    const a1 = animate(coverRef.current, { height: ['340px', '40px'], width: ['100%', '8%'] }, { duration: 1, ease: 'linear' });
+    const a1 = animate(coverRef.current, { height: ['420px', '0px'], x: ['0%', '-100%'], opacity: [1, 0.2] }, { duration: 1, ease: 'linear' });
     const a2 = animate(logoRef.current, { opacity: [0, 1], scale: [0.6, 1] }, { duration: 1, ease: 'linear' });
     a1.pause(); a2.pause();
     const onScroll = () => {
@@ -42,11 +42,11 @@ export default function Home() {
 
       <section style={{ maxWidth: 1100, margin: '0 auto', padding: '20px 24px 0' }}>
         <img ref={coverRef} src="/cover.jpg" alt="وِرد أكاديمي لتحفيظ القرآن أونلاين"
-          style={{ height: 340, width: '100%', objectFit: 'cover', borderRadius: 20, display: 'block', marginInlineStart: 'auto' }} />
+          style={{ height: 420, width: '100vw', maxWidth: 'none', objectFit: 'cover', display: 'block', marginInline: 'calc(50% - 50vw)' }} />
         <div style={{ textAlign: 'center', padding: '28px 12px 8px' }}>
-          <h1 style={{ fontSize: 38, margin: 0 }}>وِرد أكاديمي</h1>
+          <h1 style={{ fontSize: 38, margin: 0 }}>رحلتك مع القرآن تبدأ بمُعلّم مناسب ليك</h1>
           <p style={{ color: tokens.color.muted, fontSize: 18, maxWidth: 720, margin: '12px auto' }}>
-            أكاديمية أونلاين لتحفيظ القرآن وتعليم أحكامه. اختر محفّظًا معتمدًا من الإدارة، شاهد طريقته، احجز حصة تجريبية، وتابع تقدمك في سجل الورد.
+            اختار محفظك، واتعلم على منهج واضح، وتابع حفظك ومراجعتك خطوة بخطوة.
           </p>
           <a href="?booking" style={{ display: 'inline-block', background: tokens.color.interactive, color: '#fff', padding: '14px 32px', borderRadius: tokens.radius.button, textDecoration: 'none', fontWeight: 700 }}>احجز حصة تجريبية</a>
         </div>
@@ -71,6 +71,20 @@ export default function Home() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section style={{ maxWidth: 1200, margin: '0 auto', padding: 24 }}>
+        <h2 style={{ fontSize: 24 }}>اختار المحفظ المناسب ليك</h2>
+        <input placeholder="ابحث باسم المحفظ أو الخدمة" style={{ width: '100%', height: 56, borderRadius: 12, border: `1px solid ${tokens.color.border}`, padding: '0 16px', fontSize: 16, boxSizing: 'border-box' }} />
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
+          {services.map((x) => <a key={x} href="?demo" style={{ background: '#fff', border: `1px solid ${tokens.color.border}`, borderRadius: 999, padding: '8px 16px', color: tokens.color.text, textDecoration: 'none' }}>{x}</a>)}
+        </div>
+        <h2 style={{ fontSize: 24, marginTop: 40 }}>كيف تعمل وِرد؟</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 16 }}>
+          {['١ اختار المحفظ والخدمة','٢ احجز حلقة فردية أو جماعية','٣ تابع حفظك من سجل الورد'].map((x)=><div key={x} style={card}><strong>{x}</strong></div>)}
+        </div>
+        <h2 style={{ fontSize: 24, marginTop: 40 }}>أسئلة شائعة</h2>
+        {['كيف يتم اعتماد المحفظين؟','هل توجد حلقات فردية وجماعية؟','كيف يتابع ولي الأمر الطالب؟','كيف تتم الحصة الأونلاين؟'].map((q)=><details key={q} style={{ ...card, marginBottom: 8 }}><summary style={{ fontWeight: 700, cursor: 'pointer' }}>{q}</summary><p style={{ color: tokens.color.muted }}>الإدارة تراجع الإجازات والميديا قبل ظهور المحفظ، والحلقات فردية أو جماعية أونلاين، وولي الأمر يتابع من سجل الورد وتقارير الحصص.</p></details>)}
       </section>
 
       <section style={{ maxWidth: 1100, margin: '0 auto', padding: 24 }}>
