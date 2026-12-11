@@ -4,14 +4,15 @@ export const SURAHS = ['الفاتحة', 'البقرة', 'الكهف', 'يس', '
 const ITEMS = [['الرئيسية','./'],['المحفّظون','?demo'],['سجل الورد','?wird-record'],['حسابي','?login']];
 export default function Shell() {
   return (
-    <div dir="rtl" style={{ fontFamily: tokens.font.ui }}>
+    <div className="wird-shell" dir="rtl" style={{ fontFamily: tokens.font.ui }}>
       <header style={{ position: 'fixed', top: 0, insetInline: 0, height: 64, background: '#fff', borderBottom: `1px solid ${tokens.color.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', zIndex: 20, boxSizing: 'border-box' }}>
         <a href="./" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: tokens.color.text }}>
           <img src="/profile.jpg" alt="وِرد" style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover' }} />
           <strong>وِرد أكاديمي</strong>
         </a>
+        <style>{`@media (max-width:640px){.wird-top-links{display:none!important}}`}</style>
         <nav style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
-          {ITEMS.slice(0,3).map(([l,h])=><a key={l} href={h} style={{ color: tokens.color.muted, textDecoration: 'none', fontWeight: 600 }}>{l}</a>)}
+          {ITEMS.slice(0,3).map(([l,h])=><a key={l} href={h} className="wird-top-links" style={{ color: tokens.color.muted, textDecoration: 'none', fontWeight: 600 }}>{l}</a>)}
           <a href="?login" aria-label="الإشعارات" style={{ textDecoration: 'none' }}>🔔</a>
           <a href="?login" style={{ color: tokens.color.interactive, textDecoration: 'none', fontWeight: 700 }}>حسابي</a>
         </nav>
