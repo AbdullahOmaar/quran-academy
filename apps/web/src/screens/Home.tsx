@@ -15,7 +15,8 @@ export default function Home() {
           {links.map(([label, href]) => <a key={href} href={href} style={{ color: tokens.color.interactive, textDecoration: 'none', fontWeight: 600 }}>{label}</a>)}
         </nav>
       </header>
-      <section style={{ maxWidth: 980, margin: '0 auto', padding: '56px 24px 24px', textAlign: 'center' }}>
+      <section style={{ maxWidth: 1100, margin: '0 auto', padding: '40px 24px 8px' }}><img src="/welcome.jpg" alt="أهلا بك في وِرد أكاديمي" style={{ width: '100%', maxHeight: 380, objectFit: 'cover', borderRadius: 20, display: 'block' }} /></section>
+      <section style={{ maxWidth: 980, margin: '0 auto', padding: '32px 24px 24px', textAlign: 'center' }}>
         <h1 style={{ fontSize: 40, margin: 0 }}>تعلّم القرآن مع محفّظ معتمد</h1>
         <p style={{ color: tokens.color.muted, fontSize: 18 }}>اختر شيخك، شاهد طريقته قبل الحجز، وتابع سجل وردك جلسة بعد جلسة</p>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap', marginTop: 20 }}>
