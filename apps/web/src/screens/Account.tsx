@@ -6,9 +6,9 @@ const ITEMS = [
   ['الملف الشخصي', '?profiles'],
   ['حلقاتي ومواعيدي', '?booking'],
   ['سجل الورد', '?wird-record'],
-  ['الإشعارات', '?account'],
-  ['إعدادات الحساب', '?login'],
-  ['المساعدة والدعم', '?account'],
+  ['الإشعارات', '?notifications'],
+  ['إعدادات الحساب', '?settings'],
+  ['المساعدة والدعم', '?help'],
 ] as const;
 
 export default function Account() {

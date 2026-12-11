@@ -13,7 +13,7 @@ export default function Shell() {
         <style>{`@media (max-width:640px){.wird-top-links{display:none!important}}`}</style>
         <nav style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
           {ITEMS.slice(0,3).map(([,l,h])=><a key={l} href={h} className="wird-top-links" style={{ color: tokens.color.muted, textDecoration: 'none', fontWeight: 600 }}>{l}</a>)}
-          <a href="?login" aria-label="الإشعارات" style={{ textDecoration: 'none' }}>🔔</a>
+          <a href="?notifications" aria-label="الإشعارات" style={{ textDecoration: 'none' }}>🔔</a>
           <a href="?account" style={{ color: tokens.color.interactive, textDecoration: 'none', fontWeight: 700 }}>حسابي</a>
         </nav>
       </header>

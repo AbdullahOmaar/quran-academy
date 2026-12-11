@@ -13,6 +13,7 @@ import WirdRecord from './screens/WirdRecord';
 import SessionRoom from './screens/SessionRoom';
 import Home from './screens/Home';
 import Account from './screens/Account';
+import Secondary from './screens/Secondary';
 
 type Screen = 'dashboard' | 'today' | 'students' | 'teachers' | 'recitation' | 'progress' | 'guardian' | 'finance';
 const NAV: { id: Screen; label: string }[] = [
@@ -38,6 +39,9 @@ export default function App() {
   if (params.has('admin-teachers')) return <AdminTeachers />;
   if (params.has('shell')) return <Shell />;
   if (params.has('account')) return <Account />;
+  if (params.has('notifications')) return <Secondary page="notifications" />;
+  if (params.has('settings')) return <Secondary page="settings" />;
+  if (params.has('help')) return <Secondary page="help" />;
   if (params.has('booking')) return <Booking />;
   if (params.has('wird-record')) return <WirdRecord />;
   if (params.has('session')) return <SessionRoom />;
