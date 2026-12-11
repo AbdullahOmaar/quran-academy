@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_academy/admin_teachers.dart';
 import 'package:quran_academy/demo.dart';
+import 'package:quran_academy/home.dart';
 import 'package:quran_academy/item10.dart';
 import 'package:quran_academy/main.dart';
 import 'package:quran_academy/shell.dart';
@@ -45,14 +46,14 @@ void main() {
     expect(Tokens.canvas, const Color(0xFFF5F5F6));
   });
 
-  testWidgets('shows academy title, version and fixed player',
+  testWidgets('shows academy title and version (player removed on main)',
       (tester) async {
     phone(tester);
     await tester.pumpWidget(const QuranAcademyApp());
     expect(find.textContaining('وِرد'), findsWidgets);
     expect(find.textContaining('لوحة الأدمن'), findsWidgets);
     expect(find.text('نظرة عامة'), findsWidgets);
-    expect(find.text('مشغل القرآن'), findsOneWidget);
+    expect(find.text('مشغل القرآن'), findsNothing);
     expect(find.textContaining(appVersion), findsOneWidget);
     await expectLater(find.byType(QuranAcademyApp),
         matchesGoldenFile('goldens/home_375.png'));
@@ -117,7 +118,7 @@ void main() {
     expect(find.text('مستند · مرفوض'), findsOneWidget);
   });
 
-  testWidgets('shell: flat top nav tabs and fixed player toggle',
+  testWidgets('shell: flat top nav tabs, no fixed player',
       (tester) async {
     phone(tester);
     await tester.pumpWidget(app(const WirdShell(
@@ -127,11 +128,7 @@ void main() {
     for (final t in WirdShell.tabsFor('طالب')) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
-    expect(find.text('مشغل القرآن'), findsOneWidget);
-    expect(find.text('سورة البقرة · اختر القارئ'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.play_arrow));
-    await tester.pump();
-    expect(find.byIcon(Icons.pause), findsOneWidget);
+    expect(find.text('مشغل القرآن'), findsNothing);
     await expectLater(
         find.byType(WirdShell), matchesGoldenFile('goldens/shell_375.png'));
   });
@@ -179,5 +176,56 @@ void main() {
     expect(find.text('شهادة إتمام جزء عمّ'), findsOneWidget);
     await expectLater(find.byType(ReportsCertificatesScreen),
         matchesGoldenFile('goldens/reports_certificates_375.png'));
+  });
+
+  // Owner 2026-12-11 05:16: big cover on top; on scroll it shrinks and
+  // the profile image rises into the app bar at the logo place (web
+  // Home.tsx formulas: t = min(1, scrollY/260)).
+  testWidgets('home cover shrinks into appbar logo on scroll',
+      (tester) async {
+    phone(tester);
+    final controller = ScrollController();
+    await tester.pumpWidget(app(HomeScreen(scrollController: controller)));
+    await tester.runAsync(() async {
+      await precacheImage(
+          const AssetImage('assets/images/cover.jpg'), tester.element(find.byType(HomeScreen)));
+      await precacheImage(
+          const AssetImage('assets/images/profile.jpg'), tester.element(find.byType(HomeScreen)));
+    });
+    await tester.pump();
+
+    double logoOpacity() => tester
+        .widget<Opacity>(find
+            .ancestor(
+                of: find.byWidgetPredicate((w) =>
+                    w is Image &&
+                    (w.image as AssetImage).assetName.contains('profile')),
+                matching: find.byType(Opacity))
+            .first)
+        .opacity;
+    double coverHeight() => tester
+        .getSize(find.byWidgetPredicate((w) =>
+            w is Image &&
+            (w.image as AssetImage).assetName.contains('cover')))
+        .height;
+
+    expect(logoOpacity(), 0);
+    expect(coverHeight(), 340);
+    await expectLater(
+        find.byType(HomeScreen), matchesGoldenFile('goldens/home_cover_375.png'));
+
+    // Mid-scroll (t=0.5): cover half-shrunk, logo half-risen.
+    controller.jumpTo(130);
+    await tester.pump();
+    expect(logoOpacity(), 0.5);
+    expect(coverHeight(), 190);
+    await expectLater(find.byType(HomeScreen),
+        matchesGoldenFile('goldens/home_cover_shrunk_375.png'));
+
+    // Full scroll (t=1): logo fully in the app bar; the 40px cover has
+    // scrolled away, exactly as on web.
+    controller.jumpTo(260);
+    await tester.pump();
+    expect(logoOpacity(), 1);
   });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'admin_teachers.dart';
 import 'demo.dart';
+import 'home.dart';
 import 'item10.dart';
 import 'shell.dart';
 import 'tokens.dart';
@@ -264,6 +265,13 @@ class _State extends State<QuranAcademyApp> {
             backgroundColor: Tokens.primary,
             child: ListView(children: [
               const DrawerHeader(child: Text('وِرد\nلوحة الأدمن', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: Colors.white))),
+              ListTile(
+                leading: const Icon(Icons.home_outlined, color: Color(0xFFCFE0D8)),
+                textColor: const Color(0xFFCFE0D8),
+                title: const Text('الصفحة الرئيسية'),
+                onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const HomeScreen())),
+              ),
               ListTile(
                 leading: const Icon(Icons.search, color: Color(0xFFCFE0D8)),
                 textColor: const Color(0xFFCFE0D8),
