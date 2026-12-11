@@ -1,18 +1,21 @@
 import { useState } from 'react';
 import { tokens } from '../tokens';
+import Shell from './Shell';
 
-const services = ['تحفيظ', 'تعليم أحكام ومخارج', 'تطبيق عملي', 'نور البيان', 'لغة عربية للأعاجم'];
+export const SERVICES = ['تحفيظ', 'أحكام', 'مخارج', 'تطبيق عملي', 'نور البيان', 'عربية للأعاجم'];
+const services = SERVICES;
 const teachers = [
   { name: 'الشيخ محمود حسن', services: ['تحفيظ', 'تطبيق عملي'], ijaza: 'إجازة حفص عن عاصم', mode: 'فردي وجماعي' },
-  { name: 'الأستاذة سارة علي', services: ['نور البيان', 'تعليم أحكام ومخارج'], ijaza: 'إجازة شعبة', mode: 'فردي' },
-  { name: 'الشيخ كريم سامي', services: ['لغة عربية للأعاجم', 'تحفيظ'], ijaza: 'إجازة ورش', mode: 'جماعي' },
+  { name: 'الأستاذة سارة علي', services: ['نور البيان', 'أحكام', 'مخارج'], ijaza: 'إجازة شعبة', mode: 'فردي' },
+  { name: 'الشيخ كريم سامي', services: ['عربية للأعاجم', 'تحفيظ'], ijaza: 'إجازة ورش', mode: 'جماعي' },
 ];
 
 export default function Demo() {
   const [filter, setFilter] = useState('الكل');
   const shown = teachers.filter((t) => filter === 'الكل' || t.services.includes(filter));
   return (
-    <main dir="rtl" style={{ minHeight: '100dvh', background: tokens.color.canvas, fontFamily: tokens.font.ui, padding: 24 }}>
+    <main dir="rtl" style={{ minHeight: '100dvh', background: tokens.color.canvas, fontFamily: tokens.font.ui, padding: '88px 24px 88px' }}>
+      <Shell />
       <h1 style={{ fontSize: 28, color: tokens.color.primary, margin: 0 }}>ابحث عن محفّظك</h1>
       <p style={{ color: tokens.color.muted }}>محفّظون معتمدون من إدارة الأكاديمية فقط</p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '18px 0' }}>

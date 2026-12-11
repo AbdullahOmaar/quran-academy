@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { tokens } from '../tokens';
+import Shell from './Shell';
 
 export default function Booking() {
   const [mode, setMode] = useState<'فردي' | 'جماعي'>('فردي');
@@ -7,7 +8,8 @@ export default function Booking() {
   const [done, setDone] = useState(false);
   const slots = mode === 'فردي' ? ['اليوم 16:00', 'اليوم 18:30', 'غدًا 10:00'] : ['السبت 12:00 · 3/6', 'الاثنين 17:00 · 5/6'];
   return (
-    <main dir="rtl" style={{ minHeight: '100dvh', background: tokens.color.canvas, fontFamily: tokens.font.ui, padding: 24 }}>
+    <main dir="rtl" style={{ minHeight: '100dvh', background: tokens.color.canvas, fontFamily: tokens.font.ui, padding: '88px 24px 88px' }}>
+      <Shell />
       <h1 style={{ fontSize: 28, color: tokens.color.text, margin: 0 }}>احجز مع الشيخ محمود حسن</h1>
       <p style={{ color: tokens.color.muted }}>تحفيظ · الحجز بانتظار قبول المحفّظ</p>
       <section style={{ background: '#fff', border: `1px solid ${tokens.color.border}`, borderRadius: tokens.radius.card, padding: 24, maxWidth: 640 }}>
