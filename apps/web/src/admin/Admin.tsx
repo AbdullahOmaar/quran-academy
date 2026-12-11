@@ -3,7 +3,7 @@ import { tokens } from '../tokens';
 import { ADMIN_KPIS, ADMIN_SECTIONS, type AdminSectionId } from './data';
 import { fetchAdminSection, type AdminRow } from './service';
 import MediaReview from './MediaReview';
-import { PackagesPayment, TeacherDues, Safeguarding, ReportsPanel } from './OpsPanels';
+import { PackagesPayment, TeacherDues, Safeguarding, ReportsPanel, BalancePanel, CertificatesPanel, SupervisionPanel } from './OpsPanels';
 
 // Werd admin — Gee design literally (owner order 2026-12-10 21:26:
 // source is Gee, all his designs approved, change nothing, Gee completes
@@ -156,9 +156,9 @@ export default function Admin() {
           ) : (
             <>
             {section === 'teachers' && <MediaReview />}
-            {section === 'finance' && <><PackagesPayment /><TeacherDues /></>}
-            {section === 'live' && <Safeguarding />}
-            {section === 'reports' && <ReportsPanel />}
+            {section === 'finance' && <><PackagesPayment /><BalancePanel /><TeacherDues /></>}
+            {section === 'live' && <><SupervisionPanel /><Safeguarding /></>}
+            {section === 'reports' && <><ReportsPanel /><CertificatesPanel /></>}
             <section style={card}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
                 <div>

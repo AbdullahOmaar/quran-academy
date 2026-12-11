@@ -121,3 +121,87 @@ export function ReportsPanel() {
     </section>
   );
 }
+
+import {
+  ONLINE_HALAQAT, absenceMovement, balanceOf, cancelMovement, certificateText,
+  initialCertificates, initialMovements, type Certificate, type Movement,
+} from './balance';
+
+export function BalancePanel() {
+  const [moves, setMoves] = useState<Movement[]>(initialMovements);
+  const add = (m: Movement) => setMoves([m, ...moves]);
+  const nextId = moves.length + 100;
+  return (
+    <section aria-label="رصيد الحصص والإلغاء والغياب" style={card}>
+      <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>رصيد الحصص والإلغاء والغياب</h2>
+      <p style={{ margin: '4px 0 8px', color: C.muted, fontSize: 14 }}>
+        الرصيد سجل حركات لا يُعدل مباشرة. إلغاء قبل ١٢ ساعة يسترد، والمتأخر والغياب بلا عذر يخصمان، والغياب بعذر له تعويض.
+      </p>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+        <span style={chip('#eef2ef', C.text)}>يوسف أحمد: {balanceOf(moves, 'يوسف أحمد')} حصة متبقية</span>
+        <span style={chip('#eef2ef', C.text)}>مريم خالد: {balanceOf(moves, 'مريم خالد')} حصة متبقية</span>
+      </div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button onClick={() => add(cancelMovement('يوسف أحمد', 24, nextId))} style={{ ...btn, border: hairline, background: C.surface }}>محاكاة إلغاء مبكر</button>
+        <button onClick={() => add(cancelMovement('يوسف أحمد', 3, nextId))} style={{ ...btn, border: hairline, background: C.surface }}>محاكاة إلغاء متأخر</button>
+        <button onClick={() => add(absenceMovement('مريم خالد', true, nextId))} style={{ ...btn, border: hairline, background: C.surface }}>غياب بعذر</button>
+        <button onClick={() => add(absenceMovement('مريم خالد', false, nextId))} style={{ ...btn, border: hairline, background: C.surface }}>غياب بلا عذر</button>
+      </div>
+      {moves.slice(0, 8).map((m) => (
+        <div key={m.id} style={row}>
+          <span><strong>{m.student} — {m.kind}</strong><span style={{ display: 'block', color: C.muted, fontSize: 13 }}>{m.note}</span></span>
+          <strong style={{ color: m.delta < 0 ? C.danger : C.success }}>{m.delta > 0 ? `+${m.delta}` : m.delta}</strong>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+export function CertificatesPanel() {
+  const [certs, setCerts] = useState<Certificate[]>(initialCertificates);
+  const issue = (i: number) => {
+    const c = { ...certs[i], issued: true };
+    setCerts(certs.map((x, j) => (j === i ? c : x)));
+    const url = URL.createObjectURL(new Blob([certificateText(c)], { type: 'text/plain;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = `certificate-${c.student}.txt`; a.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <section aria-label="شهادات واختبارات أجزاء" style={card}>
+      <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>اختبارات أجزاء وشهادات</h2>
+      {certs.map((c, i) => (
+        <div key={c.student + c.scope} style={row}>
+          <span><strong>{c.student}</strong><span style={{ display: 'block', color: C.muted, fontSize: 13 }}>{c.scope} · {c.grade}</span></span>
+          {c.issued
+            ? <span style={chip('#f7ecd2', '#8a6d2f')}>شهادة صادرة ✓</span>
+            : <button onClick={() => issue(i)} style={{ ...btn, border: 0, background: C.interactive, color: '#fff' }}>إصدار الشهادة</button>}
+        </div>
+      ))}
+    </section>
+  );
+}
+
+export function SupervisionPanel() {
+  const [audit, setAudit] = useState<string[]>(['أمس: دخول مشرف لحلقة الضحى — موثق']);
+  return (
+    <section aria-label="إشراف الحلقات الأونلاين" style={card}>
+      <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>إشراف الحلقات الأونلاين</h2>
+      <p style={{ margin: '4px 0 8px', color: C.muted, fontSize: 14 }}>
+        رابط المحفّظ الثابت بوابة دخول لا إذن دخول — الدخول بتوكن Daily مؤقت بعد التحقق من الحساب والدور، ودخول المشرف موثق في سجل التدقيق.
+      </p>
+      {ONLINE_HALAQAT.map((h) => (
+        <div key={h.name} style={row}>
+          <span><strong>{h.name}</strong><span style={{ display: 'block', color: C.muted, fontSize: 13 }}>{h.teacher} · {h.time} · {h.present}</span></span>
+          <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <span style={chip(h.state === 'حية الآن' ? '#e9f4ee' : '#eef2ef', h.state === 'حية الآن' ? C.success : C.muted)}>{h.state}</span>
+            <button onClick={() => setAudit([`الآن: دخول مشرف إلى ${h.name} بتوكن مؤقت — موثق`, ...audit])}
+              style={{ ...btn, border: 0, background: C.interactive, color: '#fff' }}>دخول مشرف</button>
+          </span>
+        </div>
+      ))}
+      <h3 style={{ fontSize: 17, margin: '18px 0 0' }}>سجل تدقيق الإشراف</h3>
+      {audit.map((a) => <div key={a} style={row}><span>{a}</span></div>)}
+    </section>
+  );
+}
