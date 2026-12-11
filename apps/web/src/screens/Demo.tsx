@@ -53,18 +53,6 @@ export default function Demo() {
             <a href="?profiles" style={{ display: 'block', textAlign: 'center', padding: 12, borderRadius: tokens.radius.button, background: tokens.color.interactive, color: '#fff', fontWeight: 600, textDecoration: 'none' }}>عرض الملف</a>
           </section>
         ))}
-        <button onClick={() => setSheet(true)} style={{ padding: '10px 16px', borderRadius: 999, border: `1px solid ${tokens.color.interactive}`, background: '#fff', color: tokens.color.interactive, fontWeight: 700, cursor: 'pointer' }}>كل الفلاتر</button>
-      </div>
-      {sheet && (
-        <div role="dialog" aria-label="كل الفلاتر" style={{ position: 'fixed', insetInline: 0, bottom: 0, background: '#fff', borderTop: `3px solid ${tokens.color.interactive}`, borderRadius: '20px 20px 0 0', padding: 24, zIndex: 30, boxShadow: '0 -8px 30px rgba(0,0,0,.15)' }}>
-          <strong>كل الفلاتر</strong>
-          <p style={{ color: tokens.color.muted }}>الخدمة · نوع الحلقة · اللغة · المستوى · إجازة معتمدة</p>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {services.map((x)=><button key={x} onClick={()=>setFilter(x)} style={{ padding: '8px 14px', borderRadius: 999, border: `1px solid ${tokens.color.border}`, background: filter===x?tokens.color.interactive:'#fff', color: filter===x?'#fff':tokens.color.text, cursor: 'pointer' }}>{x}</button>)}
-          </div>
-          <button onClick={()=>setSheet(false)} style={{ width: '100%', height: 48, marginTop: 16, border: 0, borderRadius: 10, background: tokens.color.interactive, color: '#fff', fontWeight: 700, cursor: 'pointer' }}>عرض النتائج ({shown.length})</button>
-          <button onClick={()=>{setFilter('الكل');}} style={{ width: '100%', height: 44, marginTop: 8, border: 0, background: 'none', color: tokens.color.muted, cursor: 'pointer' }}>إعادة تعيين</button>
-        </div>
       )}
     </main>
   );
