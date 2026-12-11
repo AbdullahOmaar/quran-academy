@@ -53,7 +53,7 @@ export default function Demo() {
             <a href="?profiles" style={{ display: 'block', textAlign: 'center', padding: 12, borderRadius: tokens.radius.button, background: tokens.color.interactive, color: '#fff', fontWeight: 600, textDecoration: 'none' }}>عرض الملف</a>
           </section>
         ))}
-      )}
+      </div>
     </main>
   );
 }
