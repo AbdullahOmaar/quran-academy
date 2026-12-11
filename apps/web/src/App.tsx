@@ -5,6 +5,7 @@ import Gallery from './screens/Gallery';
 import Admin from './admin/Admin';
 import Login from './screens/Login';
 import Profiles from './screens/Profiles';
+import Demo from './screens/Demo';
 
 type Screen = 'dashboard' | 'today' | 'students' | 'teachers' | 'recitation' | 'progress' | 'guardian' | 'finance';
 const NAV: { id: Screen; label: string }[] = [
@@ -26,6 +27,7 @@ export default function App() {
   if (params.has('figma')) return <Gallery />;
   if (params.has('login')) return <Login />;
   if (params.has('profiles')) return <Profiles />;
+  if (params.has('demo')) return <Demo />;
   if (!params.has('app')) return <Admin />;
   const [screen, setScreen] = useState<Screen>('dashboard');
   const [tenant, setTenant] = useState('أكاديمية أ');
