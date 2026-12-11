@@ -17,7 +17,7 @@ export default function Demo() {
     <main dir="rtl" style={{ minHeight: '100dvh', background: tokens.color.canvas, fontFamily: tokens.font.ui, padding: '88px 24px 88px' }}>
       <Shell />
       <h1 style={{ fontSize: 28, color: tokens.color.primary, margin: 0 }}>ابحث عن محفّظك</h1>
-      <p style={{ color: tokens.color.muted }}>محفّظون معتمدون من إدارة الأكاديمية فقط</p>
+      <p style={{ color: tokens.color.muted }}>محفّظون معتمدون من إدارة الأكاديمية فقط</p><input placeholder="ابحث عن محفّظ" style={{ width: '100%', maxWidth: 640, height: 52, borderRadius: 12, border: `1px solid ${tokens.color.border}`, padding: '0 16px', boxSizing: 'border-box' }} />
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '18px 0' }}>
         {['الكل', ...services].map((s) => (
           <button key={s} onClick={() => setFilter(s)} aria-pressed={filter === s}
@@ -28,12 +28,12 @@ export default function Demo() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 24 }}>
         {shown.map((t) => (
           <section key={t.name} style={{ background: '#fff', border: `1px solid ${tokens.color.border}`, borderRadius: tokens.radius.card, padding: 24 }}>
-            <div style={{ height: 150, borderRadius: 12, background: tokens.color.primary, color: tokens.color.gold, display: 'grid', placeItems: 'center', fontSize: 18 }}>▶ فيديو تعريفي</div>
+            <img src="/profile.jpg" alt="" style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover' }} />
             <h2 style={{ fontSize: 20, color: tokens.color.text }}>{t.name}</h2>
             <div style={{ color: tokens.color.gold, fontWeight: 600, fontSize: 13 }}>{t.ijaza} · محفّظ معتمد</div>
             <p style={{ color: tokens.color.muted, fontSize: 14 }}>{t.services.join(' · ')} · حلقات {t.mode}</p>
-            <p style={{ color: tokens.color.muted, fontSize: 14 }}>مقطع صوتي يوضح القراءة والأحكام وطريقة الشرح</p>
-            <button style={{ width: '100%', height: 44, border: 0, borderRadius: tokens.radius.button, background: tokens.color.interactive, color: '#fff', fontWeight: 600 }}>احجز جلسة</button>
+            
+            <a href="?profiles" style={{ display: 'block', textAlign: 'center', padding: 12, borderRadius: tokens.radius.button, background: tokens.color.interactive, color: '#fff', fontWeight: 600, textDecoration: 'none' }}>عرض الملف</a>
           </section>
         ))}
       </div>
