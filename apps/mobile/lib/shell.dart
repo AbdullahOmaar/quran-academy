@@ -93,61 +93,9 @@ class _WirdShellState extends State<WirdShell> {
             ]),
           ),
           Expanded(child: widget.child),
-          const WirdPlayerBar(),
         ]),
       ),
     );
   }
 }
 
-
-// Fixed Quran player bar (web Shell footer), reusable above bottom nav.
-class WirdPlayerBar extends StatefulWidget {
-  const WirdPlayerBar({super.key});
-  @override
-  State<WirdPlayerBar> createState() => _WirdPlayerBarState();
-}
-
-class _WirdPlayerBarState extends State<WirdPlayerBar> {
-  bool playing = false;
-  @override
-  Widget build(BuildContext context) => Container(
-        height: 64,
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: Tokens.border)),
-        ),
-        child: Row(children: [
-          Semantics(
-            button: true,
-            label: 'تشغيل',
-            child: InkWell(
-              onTap: () => setState(() => playing = !playing),
-              customBorder: const CircleBorder(),
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: const BoxDecoration(
-                    color: Tokens.interactive, shape: BoxShape.circle),
-                alignment: Alignment.center,
-                child: Icon(playing ? Icons.pause : Icons.play_arrow,
-                    color: Colors.white, size: 22),
-              ),
-            ),
-          ),
-          const SizedBox(width: 16),
-          const Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('مشغل القرآن',
-                  style: TextStyle(
-                      fontWeight: FontWeight.w600, color: Tokens.text)),
-              Text('سورة البقرة · اختر القارئ',
-                  style: TextStyle(color: Tokens.muted, fontSize: 13)),
-            ],
-          ),
-        ]),
-      );
-}

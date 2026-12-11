@@ -29,20 +29,6 @@ export default function Shell({ role = 'طالب' }: { role?: string }) {
           ))}
         </nav>
       </header>
-      <footer aria-label="مشغل القرآن الثابت" style={{ position: 'fixed', bottom: 0, insetInline: 0, minHeight: 64, background: '#fff', borderTop: `1px solid ${tokens.color.border}`, display: 'flex', alignItems: 'center', gap: 16, padding: '8px 24px', zIndex: 10, boxSizing: 'border-box' }}>
-        <button aria-label={playing ? 'إيقاف مؤقت' : 'تشغيل'} aria-pressed={playing} onClick={() => setPlaying(!playing)}
-          style={{ width: 44, height: 44, flexShrink: 0, borderRadius: '50%', border: 0, background: tokens.color.interactive, color: '#fff', cursor: 'pointer', fontSize: 16 }}>
-          {playing ? '❚❚' : '▶'}
-        </button>
-        <div style={{ minWidth: 0 }}>
-          <div style={{ fontWeight: 600, color: tokens.color.text }}>مشغل القرآن {playing ? '· يعمل الآن' : ''}</div>
-          <div style={{ color: tokens.color.muted, fontSize: 13 }}>سورة {surah} · اختر القارئ</div>
-        </div>
-        <select value={surah} onChange={(e) => setSurah(e.target.value)} aria-label="اختر السورة"
-          style={{ marginInlineStart: 'auto', height: 44, borderRadius: 10, border: `1px solid ${tokens.color.border}`, fontFamily: 'inherit', fontSize: 15 }}>
-          {SURAHS.map((s) => <option key={s}>{s}</option>)}
-        </select>
-      </footer>
     </div>
   );
 }

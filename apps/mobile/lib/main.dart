@@ -318,7 +318,6 @@ class _State extends State<QuranAcademyApp> {
             ),
           ]),
           bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
-            const WirdPlayerBar(),
             NavigationBar(
             height: 68,
             backgroundColor: Colors.white,

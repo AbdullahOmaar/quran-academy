@@ -32,9 +32,6 @@ export default function Home() {
           </a>
         ))}
       </section>
-      <footer style={{ position: 'sticky', bottom: 0, background: '#fff', borderTop: `1px solid ${tokens.color.border}`, padding: '12px 24px' }}>
-        ▶ مشغل القرآن · سورة البقرة
-      </footer>
     </main>
   );
 }
