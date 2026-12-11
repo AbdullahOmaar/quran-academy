@@ -19,7 +19,7 @@ class WirdShell extends StatefulWidget {
   static List<String> tabsFor(String role) => switch (role) {
         'أدمن' => ['الرئيسية', 'المحفظون', 'الطلاب', 'الحلقات', 'المزيد'],
         'محفظ' => ['الرئيسية', 'طلابي', 'حلقاتي', 'الجدول', 'المزيد'],
-        _ => ['الرئيسية', 'اكتشف المحفظين', 'حلقاتي', 'رحلتي التعليمية', 'المزيد'],
+        _ => ['الرئيسية', 'المحفّظون', 'سجل الورد', 'حسابي'],
       };
 
   @override
@@ -94,6 +94,21 @@ class _WirdShellState extends State<WirdShell> {
           ),
           Expanded(child: widget.child),
         ]),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: active.clamp(0, tabs.length - 1),
+          onDestinationSelected: (i) {
+            setState(() => active = i);
+            widget.onTab?.call(i);
+          },
+          destinations: [
+            for (final tab in tabs)
+              NavigationDestination(
+                icon: const Icon(Icons.circle_outlined),
+                selectedIcon: const Icon(Icons.circle),
+                label: tab,
+              ),
+          ],
+        ),
       ),
     );
   }
