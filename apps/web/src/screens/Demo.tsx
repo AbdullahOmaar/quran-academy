@@ -13,7 +13,8 @@ const teachers = [
 export default function Demo() {
   const [filter, setFilter] = useState('الكل');
   const [sheet, setSheet] = useState(false);
-  const shown = teachers.filter((t) => filter === 'الكل' || t.services.includes(filter));
+  const [query, setQuery] = useState('');
+  const shown = teachers.filter((t) => (filter === 'الكل' || t.services.includes(filter)) && (t.name.includes(query) || t.ijaza.includes(query) || t.services.join(' ').includes(query)));
   return (
     <main dir="rtl" style={{ minHeight: '100dvh', background: tokens.color.canvas, fontFamily: tokens.font.ui, padding: '88px 16px 88px', boxSizing: 'border-box', overflowX: 'hidden', maxWidth: '100vw' }}>
       <Shell />
@@ -22,7 +23,7 @@ export default function Demo() {
         <p style={{ color: tokens.color.muted, margin: '6px 0 0' }}>بناءً على خدمة {filter} ومستواك، أنسب محفّظ معتمد: {shown[0]?.name ?? 'لا توجد نتيجة مطابقة'} · {shown[0]?.ijaza ?? ''}</p>
       </section>
       <h1 style={{ fontSize: 28, color: tokens.color.primary, margin: 0 }}>ابحث عن محفّظك</h1>
-      <p style={{ color: tokens.color.muted }}>محفّظون معتمدون من إدارة الأكاديمية فقط</p><input placeholder="ابحث عن محفّظ" style={{ width: '100%', maxWidth: 640, height: 52, borderRadius: 12, border: `1px solid ${tokens.color.border}`, padding: '0 16px', boxSizing: 'border-box' }} />
+      <p style={{ color: tokens.color.muted }}>محفّظون معتمدون من إدارة الأكاديمية فقط</p><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ابحث بالاسم أو الإجازة أو الخدمة" style={{ width: '100%', maxWidth: 640, height: 52, borderRadius: 12, border: `1px solid ${tokens.color.border}`, padding: '0 16px', boxSizing: 'border-box' }} />
       <div role="tablist" aria-label="فلاتر الخدمات" style={{ display: 'flex', gap: 4, flexWrap: 'nowrap', overflowX: 'auto', margin: '18px 0', background: '#F0F2F5', borderRadius: 999, padding: 4, maxWidth: '100%', boxSizing: 'border-box' }}>
         {['الكل', ...services].map((s) => (
           <button key={s} onClick={() => setFilter(s)} aria-pressed={filter === s}
@@ -43,6 +44,7 @@ export default function Demo() {
         </div>
       )}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 24 }}>
+        {shown.length === 0 && <p role="status" style={{ background: '#fff', border: `1px solid ${tokens.color.border}`, borderRadius: 16, padding: 20 }}>لا يوجد محفّظ معتمد مطابق لبحثك، جرّب كلمة أخرى أو امسح الفلاتر.</p>}
         {shown.map((t) => (
           <section key={t.name} style={{ background: '#fff', border: `1px solid ${tokens.color.border}`, borderRadius: tokens.radius.card, padding: 24 }}>
             <img src="/profile.jpg" alt="" style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover' }} />
