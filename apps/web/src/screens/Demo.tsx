@@ -17,6 +17,10 @@ export default function Demo() {
   return (
     <main dir="rtl" style={{ minHeight: '100dvh', background: tokens.color.canvas, fontFamily: tokens.font.ui, padding: '88px 16px 88px', boxSizing: 'border-box', overflowX: 'hidden', maxWidth: '100vw' }}>
       <Shell />
+      <section aria-label="ترشيح ذكي" style={{ background: '#fff', border: `1px solid ${tokens.color.border}`, borderRadius: 16, padding: 16, marginBottom: 16 }}>
+        <strong>ترشيح ذكي لك</strong>
+        <p style={{ color: tokens.color.muted, margin: '6px 0 0' }}>بناءً على خدمة {filter} ومستواك، أنسب محفّظ معتمد: {shown[0]?.name ?? 'لا توجد نتيجة مطابقة'} · {shown[0]?.ijaza ?? ''}</p>
+      </section>
       <h1 style={{ fontSize: 28, color: tokens.color.primary, margin: 0 }}>ابحث عن محفّظك</h1>
       <p style={{ color: tokens.color.muted }}>محفّظون معتمدون من إدارة الأكاديمية فقط</p><input placeholder="ابحث عن محفّظ" style={{ width: '100%', maxWidth: 640, height: 52, borderRadius: 12, border: `1px solid ${tokens.color.border}`, padding: '0 16px', boxSizing: 'border-box' }} />
       <div role="tablist" aria-label="فلاتر الخدمات" style={{ display: 'flex', gap: 4, flexWrap: 'nowrap', overflowX: 'auto', margin: '18px 0', background: '#F0F2F5', borderRadius: 999, padding: 4, maxWidth: '100%', boxSizing: 'border-box' }}>
