@@ -11,6 +11,7 @@ import Shell from './screens/Shell';
 import Booking from './screens/Booking';
 import WirdRecord from './screens/WirdRecord';
 import SessionRoom from './screens/SessionRoom';
+import Home from './screens/Home';
 
 type Screen = 'dashboard' | 'today' | 'students' | 'teachers' | 'recitation' | 'progress' | 'guardian' | 'finance';
 const NAV: { id: Screen; label: string }[] = [
@@ -38,7 +39,8 @@ export default function App() {
   if (params.has('booking')) return <Booking />;
   if (params.has('wird-record')) return <WirdRecord />;
   if (params.has('session')) return <SessionRoom />;
-  if (!params.has('app')) return <Admin />;
+  if (params.has('admin')) return <Admin />;
+  if (!params.has('app')) return <Home />;
   const [screen, setScreen] = useState<Screen>('dashboard');
   const [tenant, setTenant] = useState('أكاديمية أ');
   const [query, setQuery] = useState('');
