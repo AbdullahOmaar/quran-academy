@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { tokens } from '../tokens';
+import Shell from './Shell';
 
 const entries = [
   { date: 'اليوم', range: 'البقرة 1–5', type: 'حفظ جديد', grade: 'جيد جدًا', note: 'مراجعة المدود وضبط الغنة', homework: 'مراجعة الآيات 1–5' },
@@ -6,8 +8,11 @@ const entries = [
 ];
 
 export default function WirdRecord() {
+  const [tab, setTab] = useState('الكل');
+  const shown = tab === 'الكل' ? entries : entries.filter((e) => e.type === tab);
   return (
-    <main dir="rtl" style={{ minHeight: '100dvh', background: tokens.color.canvas, fontFamily: tokens.font.ui, padding: 24 }}>
+    <main dir="rtl" style={{ minHeight: '100dvh', background: tokens.color.canvas, fontFamily: tokens.font.ui, padding: '88px 16px 110px', boxSizing: 'border-box', overflowX: 'hidden' }}>
+      <Shell />
       <h1 style={{ fontSize: 28, color: tokens.color.text, margin: 0 }}>سجل الورد</h1>
       <p style={{ color: tokens.color.muted }}>رحلة عبدالرحمن أحمد التعليمية</p>
       <section style={{ background: '#fff', border: `1px solid ${tokens.color.border}`, borderRadius: tokens.radius.card, padding: 24, maxWidth: 720, marginBottom: 24 }}>
@@ -17,7 +22,10 @@ export default function WirdRecord() {
           <div style={{ width: '65%', height: 8, background: tokens.color.interactive, borderRadius: 999 }} />
         </div>
       </section>
-      {entries.map((e) => (
+      <div role="tablist" style={{ display: 'flex', gap: 4, background: '#F0F2F5', borderRadius: 999, padding: 4, maxWidth: 720, marginBottom: 16, overflowX: 'auto' }}>
+        {['الكل', 'حفظ جديد', 'تصحيح تلاوة'].map((t) => <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} style={{ flex: 1, height: 44, borderRadius: 999, border: 0, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all .25s', background: tab === t ? tokens.color.interactive : 'transparent', color: tab === t ? '#fff' : tokens.color.text, fontWeight: 600 }}>{t}</button>)}
+      </div>
+      {shown.map((e) => (
         <section key={e.range} style={{ background: '#fff', border: `1px solid ${tokens.color.border}`, borderRadius: tokens.radius.card, padding: 24, maxWidth: 720, marginBottom: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <strong>{e.range} · {e.type}</strong><span style={{ color: tokens.color.gold, fontWeight: 700 }}>{e.grade}</span>
