@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'admin_teachers.dart';
+import 'demo.dart';
+import 'shell.dart';
 import 'tokens.dart';
 
 const appVersion = '0.1.0';
@@ -214,6 +217,7 @@ class _State extends State<QuranAcademyApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      theme: ThemeData(fontFamily: Tokens.fontUi, useMaterial3: true),
       home: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
@@ -242,6 +246,21 @@ class _State extends State<QuranAcademyApp> {
             backgroundColor: Tokens.primary,
             child: ListView(children: [
               const DrawerHeader(child: Text('وِرد\nلوحة الأدمن', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: Colors.white))),
+              ListTile(
+                leading: const Icon(Icons.search, color: Color(0xFFCFE0D8)),
+                textColor: const Color(0xFFCFE0D8),
+                title: const Text('اكتشف المحفظين'),
+                onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const DemoScreen())),
+              ),
+              ListTile(
+                leading: const Icon(Icons.fact_check_outlined,
+                    color: Color(0xFFCFE0D8)),
+                textColor: const Color(0xFFCFE0D8),
+                title: const Text('إدارة المحفّظين ومراجعة المحتوى'),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => const AdminTeachersScreen())),
+              ),
               for (var i = 0; i < sections.length; i++)
                 ListTile(
                   leading: Icon(sections[i].$2, color: const Color(0xFFCFE0D8)),
@@ -262,7 +281,9 @@ class _State extends State<QuranAcademyApp> {
                   style: TextStyle(fontSize: 12, color: Tokens.muted)),
             ),
           ]),
-          bottomNavigationBar: NavigationBar(
+          bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
+            const WirdPlayerBar(),
+            NavigationBar(
             height: 68,
             backgroundColor: Colors.white,
             indicatorColor: const Color(0xFFE9F4EE),
@@ -295,7 +316,8 @@ class _State extends State<QuranAcademyApp> {
               NavigationDestination(icon: Icon(Icons.payments_outlined), label: 'الماليات'),
               NavigationDestination(icon: Icon(Icons.menu), label: 'المزيد'),
             ],
-          ),
+            ),
+          ]),
         ),
       ),
     );
