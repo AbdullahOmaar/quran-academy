@@ -120,7 +120,7 @@ class _TrialBookingState extends State<TrialBookingScreen> {
 
   @override
   Widget build(BuildContext context) =>
-      _page('احجز جلسة تجريبية', 'جلسة تعارف وتحديد مستوى مع محفّظ معتمد', [
+      _page('تحديد مستوى', 'جلسة تعارف وتحديد مستوى مع محفّظ معتمد', [
         _card([
           const Text('المواعيد المتاحة',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
@@ -148,7 +148,7 @@ class _TrialBookingState extends State<TrialBookingScreen> {
           const SizedBox(height: 20),
           if (done)
             const Text(
-                'تم إرسال طلب الجلسة التجريبية وبانتظار قبول المحفّظ — تحديد المستوى يتم في الجلسة',
+                'تم إرسال طلب تحديد المستوى وبانتظار قبول المحفّظ — تحديد المستوى يتم في الجلسة',
                 style: TextStyle(
                     color: Tokens.success, fontWeight: FontWeight.w600))
           else

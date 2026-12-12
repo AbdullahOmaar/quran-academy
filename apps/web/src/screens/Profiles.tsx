@@ -16,7 +16,7 @@ export default function Profiles() {
           <h1 style={{ fontSize: 30, margin: '12px 0 4px' }}>الشيخ محمود حسن</h1>
           <p style={{ color: tokens.color.muted, margin: 0 }}>محفّظ معتمد من إدارة وِرد أكاديمي · إجازة حفص عن عاصم</p>
           <p style={{ color: tokens.color.muted }}>حلقات فردية وجماعية أونلاين · عربي · كل المستويات</p>
-          <a href="?booking" style={{ display: 'inline-block', background: tokens.color.interactive, color: '#fff', padding: '14px 36px', borderRadius: tokens.radius.button, textDecoration: 'none', fontWeight: 700 }}>احجز حصة تجريبية</a>
+          <a href="?booking" style={{ display: 'inline-block', background: tokens.color.interactive, color: '#fff', padding: '14px 36px', borderRadius: tokens.radius.button, textDecoration: 'none', fontWeight: 700 }}>تحديد مستوى</a>
         </div>
         <div role="tablist" style={{ display: 'flex', gap: 4, background: '#F0F2F5', borderRadius: 999, padding: 4, marginTop: 16, overflowX: 'auto' }}>
           {['نبذة', 'الإجازات والخدمات', 'المواعيد'].map((t) => <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} style={{ flex: 1, height: 44, borderRadius: 999, border: 0, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all .25s', background: tab === t ? tokens.color.interactive : 'transparent', color: tab === t ? '#fff' : tokens.color.text, fontWeight: 600 }}>{t}</button>)}
