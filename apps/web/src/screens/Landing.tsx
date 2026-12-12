@@ -1,41 +1,21 @@
-import { useEffect, useState } from 'react';
 import { tokens } from '../tokens';
-import Shell from './Shell';
 
-// Public landing: full-width cover shrinks on scroll into app bar logo area.
+// Design 3 reference: simple app bar, mushaf image, large white space, login only.
 export default function Landing() {
-  const [shrunk, setShrunk] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setShrunk(window.scrollY > 120);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-  const card: React.CSSProperties = { background: '#fff', border: `1px solid ${tokens.color.border}`, borderRadius: 16, padding: 20 };
   return (
-    <main dir="rtl" style={{ minHeight: '100dvh', background: tokens.color.canvas, fontFamily: tokens.font.ui, color: tokens.color.text, paddingBottom: 110, boxSizing: 'border-box', overflowX: 'hidden' }}>
-      <Shell />
-      <section style={{ position: 'relative', marginTop: 64 }}>
-        <img src="/cover.jpg" alt="وِرد أكاديمي" style={{ width: '100%', height: shrunk ? 120 : 340, objectFit: 'cover', display: 'block', transition: 'height .45s cubic-bezier(.22,1,.36,1)' }} />
-        <img src="/profile.jpg" alt="لوجو وِرد" style={{ position: 'absolute', bottom: shrunk ? 8 : -36, insetInlineStart: shrunk ? 16 : 24, width: shrunk ? 40 : 88, height: shrunk ? 40 : 88, borderRadius: '50%', objectFit: 'cover', border: '4px solid #fff', transition: 'all .45s cubic-bezier(.22,1,.36,1)' }} />
-      </section>
-      <section style={{ maxWidth: 1120, margin: '0 auto', padding: '56px 16px 0', display: 'grid', gap: 16 }}>
+    <main dir="rtl" style={{ minHeight: '100dvh', background: '#fff', fontFamily: tokens.font.ui, color: '#173F3A', boxSizing: 'border-box', overflowX: 'hidden' }}>
+      <header style={{ height: 72, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid #EEF2F1' }}>
+        <strong style={{ fontSize: 24, color: '#17665E' }}>وِرد أكاديمي</strong>
+        <a href="?login" style={{ background: '#17665E', color: '#fff', padding: '12px 28px', borderRadius: 8, textDecoration: 'none', fontWeight: 700 }}>تسجيل الدخول</a>
+      </header>
+      <section style={{ maxWidth: 1180, margin: '0 auto', padding: '48px 24px 80px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 48, alignItems: 'center' }}>
         <div>
-          <h1 style={{ fontSize: 34, margin: 0, lineHeight: 1.3 }}>وِرد أكاديمي</h1>
-          <p style={{ color: tokens.color.muted, margin: '6px 0 0', fontSize: 17 }}>أكاديمية تحفيظ قرآن أونلاين مع محفّظين معتمدين بالإجازة: تحفيظ وتسميع وتصحيح تلاوة وأحكام ومخارج ونور البيان وعربي لغير الناطقين.</p>
+          <p style={{ color: '#17665E', fontWeight: 700, margin: 0 }}>منصة تعليم القرآن الكريم</p>
+          <h1 style={{ fontSize: 44, lineHeight: 1.35, margin: '12px 0' }}>تعلّم القرآن، فهو نور لا ينطفئ</h1>
+          <p style={{ color: '#5B6B68', fontSize: 18, lineHeight: 1.9 }}>تحفيظ وتسميع وتصحيح تلاوة وأحكام ومخارج ونور البيان وعربي لغير الناطقين، مع تحديد مستوى وحصص فردية وجماعية ومتابعة واضحة.</p>
+          <a href="?login" style={{ display: 'inline-block', marginTop: 20, background: '#17665E', color: '#fff', padding: '16px 40px', borderRadius: 8, textDecoration: 'none', fontWeight: 700 }}>ابدأ الآن</a>
         </div>
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <a href="?login" style={{ background: tokens.color.interactive, color: '#fff', padding: '14px 32px', borderRadius: 10, textDecoration: 'none', fontWeight: 700 }}>دخول الطلاب والمعلمين</a>
-          <a href="?login" style={{ background: '#fff', border: `1px solid ${tokens.color.border}`, color: tokens.color.text, padding: '14px 32px', borderRadius: 10, textDecoration: 'none', fontWeight: 700 }}>تسجيل الدخول</a>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 12 }}>
-          <div style={{ ...card, color: tokens.color.text, textDecoration: 'none', padding: 0, overflow: 'hidden' }}>
-            <img src="/welcome.jpg" alt="" style={{ width: '100%', height: 140, objectFit: 'cover', display: 'block' }} />
-            <div style={{ padding: 20 }}><strong>تحديد مستوى قبل البدء</strong><p style={{ color: tokens.color.muted, margin: '6px 0 0' }}>تحديد مستوى للطالب، والأدمن يرتب الحصص مع المعلم المناسب.</p></div>
-          </div>
-          <div style={card}><strong>خدماتنا</strong><p style={{ color: tokens.color.muted, margin: '6px 0 0' }}>تحفيظ · أحكام تجويد · مخارج وصفات · تطبيق عملي · نور البيان · عربي للأعاجم.</p></div>
-          <div style={card}><strong>حلقات فردية وجماعية</strong><p style={{ color: tokens.color.muted, margin: '6px 0 0' }}>حصة ساعة، كاليندر أسبوعي وشهري وقائمة، ولينك زوم وميت قبل الحصة بـ١٥ دقيقة.</p></div>
-          <div style={card}><strong>الأسعار والباقات</strong><p style={{ color: tokens.color.muted, margin: '6px 0 0' }}>باقة ٨ حصص · باقة ١٢ حصة · باقة شهرية — الأسعار النهائية تعلن عند الإطلاق، والدفع بعد الديمو.</p></div>
-        </div>
+        <img src="/cover.jpg" alt="مصحف وسبحة" style={{ width: '100%', height: 480, objectFit: 'cover', borderRadius: 24 }} />
       </section>
     </main>
   );
