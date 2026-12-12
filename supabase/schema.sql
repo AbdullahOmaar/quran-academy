@@ -337,36 +337,46 @@ create index on public.postponement_requests(academy_id,status,created_at desc);
 
 -- Membership is the tenant boundary: a signed-in user only sees rows in academies
 -- where they have an active membership. No user-editable metadata is used for auth.
-create or replace function public.is_academy_member(target_academy uuid)
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to authenticated;
+
+-- SECURITY DEFINER is limited to these two identity predicates to avoid recursive
+-- membership-table RLS evaluation. The caller must have a real auth.uid().
+create or replace function private.is_academy_member(target_academy uuid)
 returns boolean
 language sql
 stable
-security invoker
+security definer
 set search_path = ''
-as $$
- select exists (
+as $
+ select (select auth.uid()) is not null and exists (
    select 1 from public.academy_memberships m
    where m.academy_id = target_academy
      and m.user_id = (select auth.uid())
      and m.is_active = true
  );
-$$;
+$;
 
-create or replace function public.is_academy_admin(target_academy uuid)
+create or replace function private.is_academy_admin(target_academy uuid)
 returns boolean
 language sql
 stable
-security invoker
+security definer
 set search_path = ''
-as $$
- select exists (
+as $
+ select (select auth.uid()) is not null and exists (
    select 1 from public.academy_memberships m
    where m.academy_id = target_academy
      and m.user_id = (select auth.uid())
      and m.is_active = true
      and m.role in ('owner','admin')
  );
-$$;
+$;
+revoke all on function private.is_academy_member(uuid) from public, anon;
+revoke all on function private.is_academy_admin(uuid) from public, anon;
+grant execute on function private.is_academy_member(uuid) to authenticated;
+grant execute on function private.is_academy_admin(uuid) to authenticated;
 
 alter table public.academies enable row level security;
 alter table public.branches enable row level security;
@@ -392,67 +402,67 @@ alter table public.pending_approvals enable row level security;
 alter table public.audit_logs enable row level security;
 alter table public.offline_operations enable row level security;
 
-create policy "members read academy" on public.academies for select to authenticated using (public.is_academy_member(id));
-create policy "admins update academy" on public.academies for update to authenticated using (public.is_academy_admin(id)) with check (public.is_academy_admin(id));
+create policy "members read academy" on public.academies for select to authenticated using (private.is_academy_member(id));
+create policy "admins update academy" on public.academies for update to authenticated using (private.is_academy_admin(id)) with check (private.is_academy_admin(id));
 
-create policy "members read branches" on public.branches for select to authenticated using (public.is_academy_member(academy_id));
-create policy "admins manage branches" on public.branches for all to authenticated using (public.is_academy_admin(academy_id)) with check (public.is_academy_admin(academy_id));
+create policy "members read branches" on public.branches for select to authenticated using (private.is_academy_member(academy_id));
+create policy "admins manage branches" on public.branches for all to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
 
 create policy "users read own profile" on public.profiles for select to authenticated using (id=(select auth.uid()));
 create policy "users update own profile" on public.profiles for update to authenticated using (id=(select auth.uid())) with check (id=(select auth.uid()));
 
 create policy "users read own memberships" on public.academy_memberships for select to authenticated using (user_id=(select auth.uid()));
-create policy "admins manage memberships" on public.academy_memberships for all to authenticated using (public.is_academy_admin(academy_id)) with check (public.is_academy_admin(academy_id));
+create policy "admins manage memberships" on public.academy_memberships for all to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
 
-create policy "members read teachers" on public.teachers for select to authenticated using (public.is_academy_member(academy_id));
-create policy "admins manage teachers" on public.teachers for all to authenticated using (public.is_academy_admin(academy_id)) with check (public.is_academy_admin(academy_id));
-create policy "members read students" on public.students for select to authenticated using (public.is_academy_member(academy_id));
-create policy "admins manage students" on public.students for all to authenticated using (public.is_academy_admin(academy_id)) with check (public.is_academy_admin(academy_id));
-create policy "members read guardians" on public.guardians for select to authenticated using (public.is_academy_member(academy_id));
-create policy "admins manage guardians" on public.guardians for all to authenticated using (public.is_academy_admin(academy_id)) with check (public.is_academy_admin(academy_id));
-create policy "members read student guardians" on public.student_guardians for select to authenticated using (public.is_academy_member(academy_id));
-create policy "admins manage student guardians" on public.student_guardians for all to authenticated using (public.is_academy_admin(academy_id)) with check (public.is_academy_admin(academy_id));
+create policy "members read teachers" on public.teachers for select to authenticated using (private.is_academy_member(academy_id));
+create policy "admins manage teachers" on public.teachers for all to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
+create policy "members read students" on public.students for select to authenticated using (private.is_academy_member(academy_id));
+create policy "admins manage students" on public.students for all to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
+create policy "members read guardians" on public.guardians for select to authenticated using (private.is_academy_member(academy_id));
+create policy "admins manage guardians" on public.guardians for all to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
+create policy "members read student guardians" on public.student_guardians for select to authenticated using (private.is_academy_member(academy_id));
+create policy "admins manage student guardians" on public.student_guardians for all to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
 
-create policy "members read halaqat" on public.halaqat for select to authenticated using (public.is_academy_member(academy_id));
-create policy "admins manage halaqat" on public.halaqat for all to authenticated using (public.is_academy_admin(academy_id)) with check (public.is_academy_admin(academy_id));
-create policy "members read enrollments" on public.enrollments for select to authenticated using (public.is_academy_member(academy_id));
-create policy "admins manage enrollments" on public.enrollments for all to authenticated using (public.is_academy_admin(academy_id)) with check (public.is_academy_admin(academy_id));
+create policy "members read halaqat" on public.halaqat for select to authenticated using (private.is_academy_member(academy_id));
+create policy "admins manage halaqat" on public.halaqat for all to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
+create policy "members read enrollments" on public.enrollments for select to authenticated using (private.is_academy_member(academy_id));
+create policy "admins manage enrollments" on public.enrollments for all to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
 
 create policy "authenticated read riwayat" on public.riwayat for select to authenticated using (true);
 create policy "authenticated read surahs" on public.quran_surahs for select to authenticated using (true);
 create policy "authenticated read ayahs" on public.quran_ayahs for select to authenticated using (true);
 
-create policy "members read learning records" on public.learning_records for select to authenticated using (public.is_academy_member(academy_id));
-create policy "members submit learning records" on public.learning_records for insert to authenticated with check (public.is_academy_member(academy_id) and recorded_by=(select auth.uid()));
-create policy "admins review learning records" on public.learning_records for update to authenticated using (public.is_academy_admin(academy_id)) with check (public.is_academy_admin(academy_id));
+create policy "members read learning records" on public.learning_records for select to authenticated using (private.is_academy_member(academy_id));
+create policy "members submit learning records" on public.learning_records for insert to authenticated with check (private.is_academy_member(academy_id) and recorded_by=(select auth.uid()));
+create policy "admins review learning records" on public.learning_records for update to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
 
-create policy "members read assessments" on public.recitation_assessments for select to authenticated using (public.is_academy_member(academy_id));
-create policy "teachers create assessments" on public.recitation_assessments for insert to authenticated with check (public.is_academy_member(academy_id));
-create policy "admins manage assessments" on public.recitation_assessments for update to authenticated using (public.is_academy_admin(academy_id)) with check (public.is_academy_admin(academy_id));
-create policy "members read assessment errors" on public.assessment_errors for select to authenticated using (public.is_academy_member(academy_id));
-create policy "members create assessment errors" on public.assessment_errors for insert to authenticated with check (public.is_academy_member(academy_id));
+create policy "members read assessments" on public.recitation_assessments for select to authenticated using (private.is_academy_member(academy_id));
+create policy "teachers create assessments" on public.recitation_assessments for insert to authenticated with check (private.is_academy_member(academy_id));
+create policy "admins manage assessments" on public.recitation_assessments for update to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
+create policy "members read assessment errors" on public.assessment_errors for select to authenticated using (private.is_academy_member(academy_id));
+create policy "members create assessment errors" on public.assessment_errors for insert to authenticated with check (private.is_academy_member(academy_id));
 
-create policy "members read sessions" on public.sessions for select to authenticated using (public.is_academy_member(academy_id));
-create policy "admins manage sessions" on public.sessions for all to authenticated using (public.is_academy_admin(academy_id)) with check (public.is_academy_admin(academy_id));
-create policy "members read attendance" on public.attendance for select to authenticated using (public.is_academy_member(academy_id));
-create policy "members record attendance" on public.attendance for insert to authenticated with check (public.is_academy_member(academy_id) and marked_by=(select auth.uid()));
-create policy "members update attendance" on public.attendance for update to authenticated using (public.is_academy_member(academy_id)) with check (public.is_academy_member(academy_id));
+create policy "members read sessions" on public.sessions for select to authenticated using (private.is_academy_member(academy_id));
+create policy "admins manage sessions" on public.sessions for all to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
+create policy "members read attendance" on public.attendance for select to authenticated using (private.is_academy_member(academy_id));
+create policy "members record attendance" on public.attendance for insert to authenticated with check (private.is_academy_member(academy_id) and marked_by=(select auth.uid()));
+create policy "admins or marking user update attendance" on public.attendance for update to authenticated using (private.is_academy_admin(academy_id) or (private.is_academy_member(academy_id) and marked_by=(select auth.uid()))) with check (private.is_academy_admin(academy_id) or (private.is_academy_member(academy_id) and marked_by=(select auth.uid())));
 
-create policy "members read postponements" on public.postponement_requests for select to authenticated using (public.is_academy_member(academy_id));
-create policy "members request postponements" on public.postponement_requests for insert to authenticated with check (public.is_academy_member(academy_id) and requested_by=(select auth.uid()));
-create policy "admins decide postponements" on public.postponement_requests for update to authenticated using (public.is_academy_admin(academy_id)) with check (public.is_academy_admin(academy_id));
+create policy "members read postponements" on public.postponement_requests for select to authenticated using (private.is_academy_member(academy_id));
+create policy "members request postponements" on public.postponement_requests for insert to authenticated with check (private.is_academy_member(academy_id) and requested_by=(select auth.uid()));
+create policy "admins decide postponements" on public.postponement_requests for update to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
 
-create policy "members read teacher reviews" on public.teacher_reviews for select to authenticated using (public.is_academy_member(academy_id));
-create policy "students submit teacher reviews" on public.teacher_reviews for insert to authenticated with check (public.is_academy_member(academy_id) and student_id in (select s.id from public.students s join public.academy_memberships m on m.id=s.membership_id where m.user_id=(select auth.uid()) and m.academy_id=teacher_reviews.academy_id));
-create policy "admins moderate teacher reviews" on public.teacher_reviews for update to authenticated using (public.is_academy_admin(academy_id)) with check (public.is_academy_admin(academy_id));
+create policy "members read teacher reviews" on public.teacher_reviews for select to authenticated using (private.is_academy_member(academy_id));
+create policy "students submit teacher reviews" on public.teacher_reviews for insert to authenticated with check (private.is_academy_member(academy_id) and student_id in (select s.id from public.students s join public.academy_memberships m on m.id=s.membership_id where m.user_id=(select auth.uid()) and m.academy_id=teacher_reviews.academy_id));
+create policy "admins moderate teacher reviews" on public.teacher_reviews for update to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
 
-create policy "members read approvals" on public.pending_approvals for select to authenticated using (public.is_academy_member(academy_id));
-create policy "members submit approvals" on public.pending_approvals for insert to authenticated with check (public.is_academy_member(academy_id) and submitted_by=(select auth.uid()));
-create policy "admins review approvals" on public.pending_approvals for update to authenticated using (public.is_academy_admin(academy_id)) with check (public.is_academy_admin(academy_id));
+create policy "members read approvals" on public.pending_approvals for select to authenticated using (private.is_academy_member(academy_id));
+create policy "members submit approvals" on public.pending_approvals for insert to authenticated with check (private.is_academy_member(academy_id) and submitted_by=(select auth.uid()));
+create policy "admins review approvals" on public.pending_approvals for update to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
 
-create policy "admins read audit logs" on public.audit_logs for select to authenticated using (public.is_academy_admin(academy_id));
-create policy "members append audit logs" on public.audit_logs for insert to authenticated with check (public.is_academy_member(academy_id) and actor_id=(select auth.uid()));
-create policy "members manage own offline queue" on public.offline_operations for all to authenticated using (public.is_academy_member(academy_id) and created_by=(select auth.uid())) with check (public.is_academy_member(academy_id) and created_by=(select auth.uid()));
+create policy "admins read audit logs" on public.audit_logs for select to authenticated using (private.is_academy_admin(academy_id));
+create policy "members append audit logs" on public.audit_logs for insert to authenticated with check (private.is_academy_member(academy_id) and actor_id=(select auth.uid()));
+create policy "members manage own offline queue" on public.offline_operations for all to authenticated using (private.is_academy_member(academy_id) and created_by=(select auth.uid())) with check (private.is_academy_member(academy_id) and created_by=(select auth.uid()));
 
 grant usage on schema public to authenticated;
 grant select, insert, update on public.profiles to authenticated;
