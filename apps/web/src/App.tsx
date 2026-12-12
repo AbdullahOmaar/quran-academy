@@ -4,7 +4,7 @@ import {
   BookOpen, ArrowLeft, ArrowUpLeft, CalendarDays, Check, CheckCircle2,
   Clock3, GraduationCap, LogOut, Menu, MessageCircle, Plus, ShieldCheck,
   Star, Users, X, Bell, BookMarked, ClipboardList, UserRound, Send, CircleAlert, ClipboardCheck,
-  CalendarClock, LayoutDashboard, UserPlus, Eye, MoreHorizontal
+  CalendarClock, LayoutDashboard, UserPlus, Eye, MoreHorizontal, Camera
 } from 'lucide-react'
 
 type Role = 'student' | 'teacher' | 'admin'
@@ -75,7 +75,7 @@ function Stat({icon:Icon,label,value,sub,tone='teal'}:{icon:any;label:string;val
 function Panel({title,extra,children}:{title:string;extra?:ReactNode;children:ReactNode}){return <section className="panel"><div className="panel-head"><h3>{title}</h3>{extra}</div>{children}</section>}
 function Empty({title,desc}:{title:string;desc:string}){return <div className="empty"><BookOpen size={27}/><b>{title}</b><span>{desc}</span></div>}
 
-function FacebookProfile({user,role,initialName}:{user:User;role:'student'|'teacher';initialName:string}) {
+function FacebookProfile({role,initialName}:{role:'student'|'teacher';initialName:string}) {
  const [name,setName]=useState(initialName);
  const [bio,setBio]=useState(role==='student'?'رحلتي مع القرآن الكريم — حفظٌ ومراجعةٌ وخطوةٌ كل يوم.':'معلّم القرآن الكريم وأحكام التجويد؛ أرافق الطلاب في رحلة الحفظ والإتقان.');
  const [editing,setEditing]=useState(false),[active,setActive]=useState('الكل'),[saved,setSaved]=useState(false);
@@ -94,7 +94,7 @@ function FacebookProfile({user,role,initialName}:{user:User;role:'student'|'teac
 function StudentPage({user,onLogout}:{user:User;onLogout:()=>void}) {
  const [tab,setTab]=useState(new URLSearchParams(location.search).get('tab')||'home')
  const [message,setMessage]=useState(''),[sent,setSent]=useState<string[]>(['السلام عليكم، هل يمكن توضيح واجب المراجعة؟','وعليكم السلام يا يوسف، راجع الآيات ١ إلى ٥ مع التركيز على أحكام المد.'])
- const [profileName,setProfileName]=useState(user.name)
+ const [profileName]=useState(user.name)
  const nav=[['home','نظرة عامة'],['profile','ملفي الشخصي'],['calendar','الكاليندر'],['classes','حصصي'],['journal','سجل الورد'],['evaluations','التقييمات'],['chat','الشات']]
  return <AppShell user={user} onLogout={onLogout} active={nav.find(x=>x[0]===tab)?.[1]||'نظرة عامة'}>
  {tab==='home'&&<><PageTitle eyebrow="مساحة الطالب" title="رحلتك مستمرة يا يوسف" desc="هنا تتابع حصصك ووردك اليومي وكل خطوة في طريق الحفظ." action={<span className="date-chip"><CalendarDays size={15}/> الأسبوع الحالي</span>}/>
@@ -103,7 +103,7 @@ function StudentPage({user,onLogout}:{user:User;onLogout:()=>void}) {
  <Panel title="وِرد اليوم" extra={<button className="plain-link" onClick={()=>setTab('journal')}>سجل الورد</button>}><div className="today-wird"><span className="wird-icon"><BookOpen/></span><div><b>سورة البقرة</b><small>الآيات 1 – 5 · مراجعة وتثبيت</small><div className="progress"><i style={{width:'70%'}}/></div></div><strong>70%</strong></div></Panel>
  <Panel title="آخر ملاحظة من المعلم"><div className="teacher-note"><span>“</span><p>أداؤك يتحسن باستمرار. حافظ على المراجعة اليومية، واهتم بضبط أواخر الآيات.</p><small>الشيخ أحمد · آخر حصة</small></div></Panel>
  <Panel title="رسائل الأكاديمية"><div className="notice"><Bell size={17}/><span><b>تذكير بالموعد القادم</b><small>تأكد من الاستعداد للحصة قبل موعدها.</small></span></div></Panel></div></>}
- {tab==='profile'&&<><PageTitle eyebrow="ملف الطالب" title="الملف الشخصي" desc="صفحتك التعريفية وإنجازك في رحلة الحفظ."/><FacebookProfile user={user} role="student" initialName={profileName}/></>}
+ {tab==='profile'&&<><PageTitle eyebrow="ملف الطالب" title="الملف الشخصي" desc="صفحتك التعريفية وإنجازك في رحلة الحفظ."/><FacebookProfile role="student" initialName={profileName}/></>}
  {tab==='calendar'&&<><PageTitle eyebrow="مواعيدك" title="الكاليندر" desc="جدول الحصص المسجلة لك لدى الأكاديمية."/><CalendarView/></>}
  {tab==='classes'&&<><PageTitle eyebrow="التعلم والمتابعة" title="حصصي" desc="الحصص القادمة والسابقة المسجلة على حسابك."/><Panel title="الحصص القادمة"><ClassRow day="الأحد · 14 ديسمبر" title="حفظ ومراجعة سورة البقرة" time="7:00 مساءً" status="مؤكدة"/></Panel><Panel title="الحصص السابقة"><ClassRow day="الأربعاء · 10 ديسمبر" title="تسميع سورة البقرة" time="7:00 مساءً" status="مكتملة"/><ClassRow day="الإثنين · 8 ديسمبر" title="مراجعة سورة الفاتحة" time="6:00 مساءً" status="مكتملة"/></Panel></>}
  {tab==='journal'&&<><PageTitle eyebrow="رحلة الحفظ" title="سجل الورد" desc="أضف وردك اليومي وتابع التسميع والملاحظات والواجبات."/><Journal/></>}
@@ -124,7 +124,7 @@ function TeacherPage({user,onLogout}:{user:User;onLogout:()=>void}) {
  const nav=[['home','نظرة عامة'],['profile','ملفي الشخصي'],['calendar','الكاليندر'],['students','طلابي'],['student-evaluations','تقييم الطلاب'],['reviews','تقييم المعلم'],['chat','الشات']]
  return <AppShell user={user} onLogout={onLogout} active={nav.find(x=>x[0]===tab)?.[1]||'نظرة عامة'}>
  {tab==='home'&&<><PageTitle eyebrow="مساحة المعلم" title="أهلًا شيخ أحمد" desc="إدارة حصصك ومتابعة طلابك وتواصلهم من لوحة واحدة." action={<span className="date-chip"><CalendarDays size={15}/> ديسمبر 2026</span>}/><div className="stats-grid"><Stat icon={Users} label="الطلاب النشطون" value="18" sub="طلاب مسجلون"/><Stat icon={CalendarDays} label="حصص هذا الأسبوع" value="12" sub="3 حصص اليوم"/><Stat icon={Star} label="متوسط التقييم" value="4.9" sub="من 5 تقييمات" tone="gold"/><Stat icon={MessageCircle} label="رسائل غير مقروءة" value="3" sub="من الطلاب"/></div><div className="dash-grid"><Panel title="جدول اليوم" extra={<button className="plain-link" onClick={()=>setTab('calendar')}>الكاليندر</button>}><ClassRow day="اليوم · 5:00 مساءً" title="يوسف محمد — حفظ البقرة" time="45 دقيقة" status="قادمة"/><ClassRow day="اليوم · 6:00 مساءً" title="مريم علي — مراجعة جزء عمّ" time="30 دقيقة" status="قادمة"/><ClassRow day="اليوم · 7:00 مساءً" title="عمر خالد — تصحيح تلاوة" time="45 دقيقة" status="قادمة"/></Panel><Panel title="طلبات تحتاج متابعة"><div className="notice warning"><CalendarClock size={18}/><span><b>طلب تأجيل حصة</b><small>يوسف محمد — الأحد 14 ديسمبر</small></span><span className="status pending">بانتظار الإدارة</span></div></Panel><Panel title="آخر تقييم"><div className="review-quote"><div className="stars">★★★★★</div><p>شرح واضح ومتابعة ممتازة، جزاكم الله خيرًا.</p><small>تقييم من أحد الطلاب</small></div></Panel><Panel title="تذكير"><div className="notice"><Bell size={17}/><span><b>حدّث سجل الورد بعد كل حصة</b><small>التقييم والواجب يساعدان الطالب على الاستمرار.</small></span></div></Panel></div></>}
- {tab==='profile'&&<><PageTitle eyebrow="ملف المعلم" title="الملف الشخصي" desc="صفحتك المهنية وتعريف الطلاب بخبرتك التعليمية."/><FacebookProfile user={user} role="teacher" initialName={user.name}/></>}
+ {tab==='profile'&&<><PageTitle eyebrow="ملف المعلم" title="الملف الشخصي" desc="صفحتك المهنية وتعريف الطلاب بخبرتك التعليمية."/><FacebookProfile role="teacher" initialName={user.name}/></>}
  {tab==='calendar'&&<><PageTitle eyebrow="تنظيم المواعيد" title="الكاليندر" desc="حصصك المجدولة مع الطلاب."/><CalendarView/></>}
  {tab==='students'&&<><PageTitle eyebrow="قائمة الطلاب" title="طلابي" desc="الطلاب المسندون إليك من إدارة الأكاديمية."/><Panel title="الطلاب النشطون"><StudentRow name="يوسف محمد" level="المستوى الأول" progress="42%"/><StudentRow name="مريم علي" level="جزء عمّ" progress="68%"/><StudentRow name="عمر خالد" level="تصحيح التلاوة" progress="35%"/></Panel></>}
  {tab==='student-evaluations'&&<><PageTitle eyebrow="متابعة الأداء" title="تقييم الطلاب" desc="سجّل تقييم كل طالب وملاحظات الحفظ والتجويد والواجب القادم."/><div className="admin-two"><form className="panel admin-form" onSubmit={e=>{e.preventDefault();setEvalRows([{student:evalStudent,score:evalScore,note:evalNote.trim(),date:new Date().toLocaleDateString('ar-EG')},...evalRows]);setEvalNote('')}}><h3><ClipboardCheck size={18}/> تقييم طالب بعد الحصة</h3><label>الطالب<select value={evalStudent} onChange={e=>setEvalStudent(e.target.value)}><option>يوسف محمد</option><option>مريم علي</option><option>عمر خالد</option></select></label><label>مستوى الأداء<select value={evalScore} onChange={e=>setEvalScore(e.target.value)}><option>ممتاز</option><option>جيد جدًا</option><option>جيد</option><option>يحتاج متابعة</option></select></label><label>ملاحظات المعلم<textarea required value={evalNote} onChange={e=>setEvalNote(e.target.value)} placeholder="الحفظ، التجويد، التركيز، نقاط التحسن..."/></label><Button type="submit">حفظ التقييم <Check size={16}/></Button></form><Panel title="سجل تقييمات الطلاب">{evalRows.map((r,i)=><div className="review-item" key={`${r.student}-${i}`}><span className="status done">{r.score}</span><b>{r.student}</b><p>{r.note}</p><small>{r.date}</small></div>)}</Panel></div></>}
