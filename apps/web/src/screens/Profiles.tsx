@@ -40,6 +40,7 @@ export default function Profiles(){
    const c=await getAppContext();
    if(c.role!=='student'&&c.role!=='teacher'){window.location.replace('?account');return;}
    const isTeacher=c.role==='teacher';
+   if((isTeacher&&!c.teacherProfileId)||(!isTeacher&&!c.studentProfileId))throw new Error('حسابك غير مرتبط بملف '+(isTeacher?'معلم':'طالب')+' داخل الأكاديمية. تواصل مع الإدارة.');
    const [sessionsData,wirdData,evaluationData,conversationData,profileData,studentData,mediaData,postData]=await Promise.all([
     listSessions(c),listWird(c),listEvaluations(c),listConversations(c),
     rows<ProfileRecord>(isTeacher?'teacher_profiles':'student_profiles','select=*&id=eq.'+(isTeacher?c.teacherProfileId:c.studentProfileId)+'&tenant_id=eq.'+c.tenantId+'&limit=1'),
