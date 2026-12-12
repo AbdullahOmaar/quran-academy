@@ -190,14 +190,14 @@ create policy qa_recitations_update on quran_academy.recitations for update to a
   with check (qa_is_admin(tenant_id) or (teacher_profile_id is not null and qa_teacher_owns(tenant_id, teacher_profile_id)));
 
 create policy qa_halaqa_students_read on quran_academy.halaqa_students for select to authenticated
-  using (qa_is_admin(tenant_id) or qa_student_owns(tenant_id,student_profile_id)
-    or exists(select 1 from quran_academy.halaqat h join quran_academy.teacher_profiles tp on tp.tenant_id=h.tenant_id and tp.id=h.teacher_profile_id join quran_academy.tenant_memberships m on m.tenant_id=tp.tenant_id and m.id=tp.membership_id where h.tenant_id=tenant_id and h.id=halaqa_id and m.person_id=quran_academy.current_person_id()));
+  using (qa_is_admin(halaqa_students.tenant_id) or qa_student_owns(halaqa_students.tenant_id,halaqa_students.student_profile_id)
+    or exists(select 1 from quran_academy.halaqat h join quran_academy.teacher_profiles tp on tp.tenant_id=h.tenant_id and tp.id=h.teacher_profile_id join quran_academy.tenant_memberships m on m.tenant_id=tp.tenant_id and m.id=tp.membership_id where h.tenant_id=halaqa_students.tenant_id and h.id=halaqa_students.halaqa_id and m.person_id=quran_academy.current_person_id()));
 create policy qa_halaqa_students_admin on quran_academy.halaqa_students for all to authenticated
   using (qa_is_admin(tenant_id)) with check (qa_is_admin(tenant_id));
 
 create policy qa_sessions_read on quran_academy.academy_sessions for select to authenticated
-  using (qa_is_admin(tenant_id) or qa_teacher_owns(tenant_id,teacher_profile_id)
-    or exists(select 1 from quran_academy.session_participants sp where sp.tenant_id=tenant_id and sp.session_id=id and qa_student_owns(sp.tenant_id,sp.student_profile_id)));
+  using (qa_is_admin(academy_sessions.tenant_id) or qa_teacher_owns(academy_sessions.tenant_id,academy_sessions.teacher_profile_id)
+    or exists(select 1 from quran_academy.session_participants sp where sp.tenant_id=academy_sessions.tenant_id and sp.session_id=academy_sessions.id and qa_student_owns(sp.tenant_id,sp.student_profile_id)));
 create policy qa_sessions_insert on quran_academy.academy_sessions for insert to authenticated
   with check (qa_is_admin(tenant_id));
 create policy qa_sessions_update on quran_academy.academy_sessions for update to authenticated
@@ -205,8 +205,8 @@ create policy qa_sessions_update on quran_academy.academy_sessions for update to
 create policy qa_sessions_delete on quran_academy.academy_sessions for delete to authenticated using (qa_is_admin(tenant_id));
 
 create policy qa_participants_read on quran_academy.session_participants for select to authenticated
-  using (qa_is_admin(tenant_id) or qa_student_owns(tenant_id,student_profile_id)
-    or exists(select 1 from quran_academy.academy_sessions s where s.tenant_id=tenant_id and s.id=session_id and qa_teacher_owns(s.tenant_id,s.teacher_profile_id)));
+  using (qa_is_admin(session_participants.tenant_id) or qa_student_owns(session_participants.tenant_id,session_participants.student_profile_id)
+    or exists(select 1 from quran_academy.academy_sessions s where s.tenant_id=session_participants.tenant_id and s.id=session_participants.session_id and qa_teacher_owns(s.tenant_id,s.teacher_profile_id)));
 create policy qa_participants_admin on quran_academy.session_participants for all to authenticated
   using (qa_is_admin(tenant_id)) with check (qa_is_admin(tenant_id));
 
