@@ -31,7 +31,7 @@ export default function Shell() {
         </a>
         <style>{'@media (max-width:820px){.wird-top-links{display:none!important}}'}</style>
         <nav aria-label="التنقل الرئيسي" style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-          {TOP_LINKS.map(([label,href])=><a key={label} href={href} className="wird-top-links" style={{color:tokens.color.muted,textDecoration:'none',fontWeight:600}}>{label}</a>)}
+          {TOP_LINKS.filter(([label])=>!((context?.role==='student'||context?.role==='teacher')&&label==='التقويم')).map(([label,href])=><a key={label} href={href} className="wird-top-links" style={{color:tokens.color.muted,textDecoration:'none',fontWeight:600}}>{label}</a>)}
           {ITEMS.slice(0,3).map(([,label,href])=><a key={label} href={href} className="wird-top-links" style={{color:tokens.color.muted,textDecoration:'none',fontWeight:600}}>{label}</a>)}
           <a href="?notifications" aria-label="الإشعارات" style={{ textDecoration: 'none',display:'grid',placeItems:'center',minWidth:44,minHeight:44 }}>🔔</a>
           <button type="button" onClick={openProfile} disabled={identityState==='loading'} aria-label={profileLabel} title={profileLabel}
