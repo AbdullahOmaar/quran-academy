@@ -16,7 +16,7 @@ const field: React.CSSProperties = { width: '100%', minWidth: 0, height: 44, bor
 const primary: React.CSSProperties = { minHeight: 42, border: 0, borderRadius: 10, padding: '0 16px', background: C.interactive, color: '#fff', font: 'inherit', fontWeight: 600, cursor: 'pointer' };
 const quiet: React.CSSProperties = { ...primary, background: C.surface, color: C.text, border: '1px solid ' + C.border };
 function Page({ title, children }: { title: string; children: React.ReactNode }) {
-  return <main dir="rtl" style={{ minHeight: '100dvh', background: C.canvas, color: C.text, fontFamily: tokens.font.ui, padding: '88px 16px 110px', boxSizing: 'border-box', overflowX: 'hidden' }}><Shell /><h1 style={{ fontSize: 28, margin: '0 0 6px' }}>{title}</h1>{children}</main>;
+  return <main dir="rtl" style={{ minHeight: '100dvh', background: C.canvas, color: C.text, fontFamily: tokens.font.ui, padding: '88px 16px 110px', boxSizing: 'border-box', overflowX: 'hidden' }}><Shell />{title === 'إدارة المستخدمين والحصص' && <a href="?admin" style={{display:'inline-block',color:C.interactive,fontWeight:600,marginBottom:10}}>العودة إلى لوحة الإدارة ←</a>}<h1 style={{ fontSize: 28, margin: '0 0 6px' }}>{title}</h1>{children}</main>;
 }
 function Feedback({ error, success }: { error?: string; success?: string }) {
   if (!error && !success) return null;
