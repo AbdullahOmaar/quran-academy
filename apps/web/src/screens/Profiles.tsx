@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { tokens } from '../tokens';
 import Shell from './Shell';
 import { getAppContext,listSessions,listWird,listEvaluations,listConversations,type AppContext,type AcademySession,type WirdEntry,type Evaluation,type Conversation } from '../data/learning';
-import { listAssignedStudents,type AssignedStudent } from '../data/learning-lookups';
+import { listAssignedStudents,type AssignedStudent } from '../data/learning-lookups';\nimport { authenticatedProfileRole } from '../domain/profile-routing';
 
 type Role='student'|'teacher';
 type ProfileRecord={bio:string|null;age_years:number|null;country:string|null;languages:string[];learning_goal?:string|null;level?:string|null;experience_years?:number|null;ijazat?:string[];services?:string[]};
@@ -38,8 +38,9 @@ export default function Profiles(){
   if(!token){window.location.replace('?login');return()=>{alive=false;};}
   (async()=>{
    const c=await getAppContext();
-   if(c.role!=='student'&&c.role!=='teacher'){window.location.replace('?account');return;}
-   const isTeacher=c.role==='teacher';
+   const resolvedRole=authenticatedProfileRole(c.role);
+   if(!resolvedRole){window.location.replace('?account');return;}
+   const isTeacher=resolvedRole==='teacher';
    if((isTeacher&&!c.teacherProfileId)||(!isTeacher&&!c.studentProfileId))throw new Error('حسابك غير مرتبط بملف '+(isTeacher?'معلم':'طالب')+' داخل الأكاديمية. تواصل مع الإدارة.');
    const [sessionsData,wirdData,evaluationData,conversationData,profileData,studentData,mediaData,postData]=await Promise.all([
     listSessions(c),listWird(c),listEvaluations(c),listConversations(c),
@@ -49,7 +50,7 @@ export default function Profiles(){
     isTeacher?rows<TeacherPost>('teacher_profile_posts','select=id,body,created_at,status&tenant_id=eq.'+c.tenantId+'&teacher_profile_id=eq.'+c.teacherProfileId+'&status=eq.approved&order=created_at.desc'):Promise.resolve([])
    ]);
    if(!alive)return;
-   setContext(c);setRole(c.role);setProfile(profileData[0]||null);setSessions(sessionsData);setWird(wirdData);setEvaluations(evaluationData);setConversations(conversationData);setStudents(studentData);setMedia(mediaData);setPosts(postData);
+   setContext(c);setRole(resolvedRole);setProfile(profileData[0]||null);setSessions(sessionsData);setWird(wirdData);setEvaluations(evaluationData);setConversations(conversationData);setStudents(studentData);setMedia(mediaData);setPosts(postData);
    setTab(isTeacher?'التعريفية':'التعريفية');
   })().catch(e=>{if(alive)setError((e as Error).message||'تعذر تحميل الملف الشخصي.');}).finally(()=>{if(alive)setLoading(false);});
   return()=>{alive=false;};
