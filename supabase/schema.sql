@@ -327,6 +327,112 @@ create table public.offline_operations (
  unique (academy_id,client_operation_id)
 );
 
+
+create table public.quran_ayah_texts (
+ riwayah_code text not null references public.riwayat(code),
+ surah_id smallint not null,
+ ayah_number smallint not null,
+ text_ar text not null,
+ source_name text,
+ source_version text,
+ primary key (riwayah_code,surah_id,ayah_number),
+ foreign key (surah_id,ayah_number) references public.quran_ayahs(surah_id,ayah_number)
+);
+
+create table public.conversations (
+ id uuid primary key default gen_random_uuid(),
+ academy_id uuid not null references public.academies(id) on delete cascade,
+ student_id uuid not null,
+ teacher_id uuid not null,
+ created_at timestamptz not null default now(),
+ unique (academy_id,id),
+ unique (academy_id,student_id,teacher_id),
+ foreign key (academy_id,student_id) references public.students(academy_id,id),
+ foreign key (academy_id,teacher_id) references public.teachers(academy_id,id)
+);
+
+create table public.messages (
+ id uuid primary key default gen_random_uuid(),
+ academy_id uuid not null references public.academies(id) on delete cascade,
+ conversation_id uuid not null,
+ sender_id uuid not null references public.profiles(id),
+ body text not null check (length(trim(body)) between 1 and 5000),
+ created_at timestamptz not null default now(),
+ read_at timestamptz,
+ unique (academy_id,id),
+ foreign key (academy_id,conversation_id) references public.conversations(academy_id,id)
+);
+
+create table public.plans (
+ id uuid primary key default gen_random_uuid(),
+ academy_id uuid not null references public.academies(id) on delete cascade,
+ name text not null,
+ billing_mode text not null check (billing_mode in ('monthly','per_session')),
+ price numeric(12,2) not null check (price >= 0),
+ currency char(3) not null default 'EGP',
+ sessions_included integer check (sessions_included is null or sessions_included > 0),
+ is_active boolean not null default true,
+ created_at timestamptz not null default now(),
+ unique (academy_id,id)
+);
+
+create table public.subscriptions (
+ id uuid primary key default gen_random_uuid(),
+ academy_id uuid not null references public.academies(id) on delete cascade,
+ student_id uuid not null,
+ plan_id uuid not null,
+ starts_on date not null,
+ ends_on date,
+ status text not null default 'active' check (status in ('active','paused','expired','cancelled')),
+ created_at timestamptz not null default now(),
+ unique (academy_id,id),
+ foreign key (academy_id,student_id) references public.students(academy_id,id),
+ foreign key (academy_id,plan_id) references public.plans(academy_id,id),
+ check (ends_on is null or ends_on >= starts_on)
+);
+
+create table public.invoices (
+ id uuid primary key default gen_random_uuid(),
+ academy_id uuid not null references public.academies(id) on delete cascade,
+ student_id uuid not null,
+ subscription_id uuid,
+ amount numeric(12,2) not null check (amount >= 0),
+ currency char(3) not null default 'EGP',
+ due_on date,
+ status text not null default 'issued' check (status in ('draft','issued','partially_paid','paid','void')),
+ created_at timestamptz not null default now(),
+ unique (academy_id,id),
+ foreign key (academy_id,student_id) references public.students(academy_id,id),
+ foreign key (academy_id,subscription_id) references public.subscriptions(academy_id,id)
+);
+
+create table public.payments (
+ id uuid primary key default gen_random_uuid(),
+ academy_id uuid not null references public.academies(id) on delete cascade,
+ invoice_id uuid not null,
+ amount numeric(12,2) not null check (amount > 0),
+ currency char(3) not null default 'EGP',
+ method text,
+ reference text,
+ received_at timestamptz not null default now(),
+ recorded_by uuid not null references public.profiles(id),
+ foreign key (academy_id,invoice_id) references public.invoices(academy_id,id)
+);
+
+create table public.session_credits (
+ id uuid primary key default gen_random_uuid(),
+ academy_id uuid not null references public.academies(id) on delete cascade,
+ student_id uuid not null,
+ session_id uuid,
+ credit_delta integer not null check (credit_delta <> 0),
+ reason text not null,
+ created_by uuid not null references public.profiles(id),
+ created_at timestamptz not null default now(),
+ unique (academy_id,id),
+ foreign key (academy_id,student_id) references public.students(academy_id,id),
+ foreign key (academy_id,session_id) references public.sessions(academy_id,id)
+);
+
 create index on public.academy_memberships(user_id,academy_id) where is_active;
 create index on public.sessions(academy_id,starts_at);
 create index on public.sessions(academy_id,teacher_id,starts_at);
@@ -334,6 +440,8 @@ create index on public.sessions(academy_id,student_id,starts_at);
 create index on public.learning_records(academy_id,student_id,created_at desc);
 create index on public.recitation_assessments(academy_id,student_id,created_at desc);
 create index on public.postponement_requests(academy_id,status,created_at desc);
+create index on public.messages(academy_id,conversation_id,created_at);
+create index on public.invoices(academy_id,student_id,due_on);
 
 -- Membership is the tenant boundary: a signed-in user only sees rows in academies
 -- where they have an active membership. No user-editable metadata is used for auth.
@@ -391,6 +499,7 @@ alter table public.enrollments enable row level security;
 alter table public.riwayat enable row level security;
 alter table public.quran_surahs enable row level security;
 alter table public.quran_ayahs enable row level security;
+alter table public.quran_ayah_texts enable row level security;
 alter table public.learning_records enable row level security;
 alter table public.recitation_assessments enable row level security;
 alter table public.assessment_errors enable row level security;
@@ -401,6 +510,13 @@ alter table public.teacher_reviews enable row level security;
 alter table public.pending_approvals enable row level security;
 alter table public.audit_logs enable row level security;
 alter table public.offline_operations enable row level security;
+alter table public.conversations enable row level security;
+alter table public.messages enable row level security;
+alter table public.plans enable row level security;
+alter table public.subscriptions enable row level security;
+alter table public.invoices enable row level security;
+alter table public.payments enable row level security;
+alter table public.session_credits enable row level security;
 
 create policy "members read academy" on public.academies for select to authenticated using (private.is_academy_member(id));
 create policy "admins update academy" on public.academies for update to authenticated using (private.is_academy_admin(id)) with check (private.is_academy_admin(id));
@@ -431,6 +547,7 @@ create policy "admins manage enrollments" on public.enrollments for all to authe
 create policy "authenticated read riwayat" on public.riwayat for select to authenticated using (true);
 create policy "authenticated read surahs" on public.quran_surahs for select to authenticated using (true);
 create policy "authenticated read ayahs" on public.quran_ayahs for select to authenticated using (true);
+create policy "authenticated read ayah text" on public.quran_ayah_texts for select to authenticated using (true);
 
 create policy "members read learning records" on public.learning_records for select to authenticated using (private.is_academy_member(academy_id));
 create policy "members submit learning records" on public.learning_records for insert to authenticated with check (private.is_academy_member(academy_id) and recorded_by=(select auth.uid()));
@@ -456,6 +573,23 @@ create policy "members read teacher reviews" on public.teacher_reviews for selec
 create policy "students submit teacher reviews" on public.teacher_reviews for insert to authenticated with check (private.is_academy_member(academy_id) and student_id in (select s.id from public.students s join public.academy_memberships m on m.id=s.membership_id where m.user_id=(select auth.uid()) and m.academy_id=teacher_reviews.academy_id));
 create policy "admins moderate teacher reviews" on public.teacher_reviews for update to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
 
+
+create policy "members read conversations" on public.conversations for select to authenticated using (private.is_academy_member(academy_id));
+create policy "members create conversations" on public.conversations for insert to authenticated with check (private.is_academy_member(academy_id));
+create policy "members read messages" on public.messages for select to authenticated using (private.is_academy_member(academy_id));
+create policy "members send messages as self" on public.messages for insert to authenticated with check (private.is_academy_member(academy_id) and sender_id=(select auth.uid()));
+
+create policy "members read plans" on public.plans for select to authenticated using (private.is_academy_member(academy_id));
+create policy "admins manage plans" on public.plans for all to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
+create policy "members read subscriptions" on public.subscriptions for select to authenticated using (private.is_academy_member(academy_id));
+create policy "admins manage subscriptions" on public.subscriptions for all to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
+create policy "members read invoices" on public.invoices for select to authenticated using (private.is_academy_member(academy_id));
+create policy "admins manage invoices" on public.invoices for all to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
+create policy "members read payments" on public.payments for select to authenticated using (private.is_academy_member(academy_id));
+create policy "admins manage payments" on public.payments for all to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
+create policy "members read session credits" on public.session_credits for select to authenticated using (private.is_academy_member(academy_id));
+create policy "admins manage session credits" on public.session_credits for all to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
+
 create policy "members read approvals" on public.pending_approvals for select to authenticated using (private.is_academy_member(academy_id));
 create policy "members submit approvals" on public.pending_approvals for insert to authenticated with check (private.is_academy_member(academy_id) and submitted_by=(select auth.uid()));
 create policy "admins review approvals" on public.pending_approvals for update to authenticated using (private.is_academy_admin(academy_id)) with check (private.is_academy_admin(academy_id));
@@ -463,6 +597,8 @@ create policy "admins review approvals" on public.pending_approvals for update t
 create policy "admins read audit logs" on public.audit_logs for select to authenticated using (private.is_academy_admin(academy_id));
 create policy "members append audit logs" on public.audit_logs for insert to authenticated with check (private.is_academy_member(academy_id) and actor_id=(select auth.uid()));
 create policy "members manage own offline queue" on public.offline_operations for all to authenticated using (private.is_academy_member(academy_id) and created_by=(select auth.uid())) with check (private.is_academy_member(academy_id) and created_by=(select auth.uid()));
+
+alter table public.teacher_reviews add constraint teacher_reviews_one_per_session unique (academy_id,session_id,student_id);
 
 grant usage on schema public to authenticated;
 grant select, insert, update on public.profiles to authenticated;
