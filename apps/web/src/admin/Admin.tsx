@@ -87,6 +87,7 @@ export default function Admin() {
               <option>أكاديمية أ</option><option>أكاديمية ب</option><option>كل الأكاديميات</option>
             </select>
           </label>
+          <a href="?admin-operations" style={{height:44,display:'inline-flex',alignItems:'center',padding:'0 14px',borderRadius:10,background:C.interactive,color:'#fff',textDecoration:'none',fontWeight:600,whiteSpace:'nowrap'}}>إضافة مستخدم / حصة</a>
         </header>
 
         <div className="admin-content" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 1240, width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
