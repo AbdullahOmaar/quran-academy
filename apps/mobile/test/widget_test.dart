@@ -39,8 +39,8 @@ void main() {
   setUpAll(loadFonts);
 
   test('tokens match web identity', () {
-    expect(Tokens.primary, const Color(0xFF00163D));
-    expect(Tokens.interactive, const Color(0xFF0077D8));
+    expect(Tokens.primary, const Color(0xFF173F3A));
+    expect(Tokens.interactive, const Color(0xFF17665E));
     expect(Tokens.gold, const Color(0xFFD1AD69));
     expect(Tokens.canvas, const Color(0xFFF5F5F6));
   });
