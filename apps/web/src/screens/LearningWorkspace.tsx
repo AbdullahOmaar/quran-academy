@@ -32,6 +32,7 @@ function useContextState() {
 
 export function LearningCalendar() {
   const { context, loading: contextLoading, error: contextError } = useContextState();
+  useEffect(() => { if (context?.role === 'student' || context?.role === 'teacher') window.location.replace('?profile&tab=calendar'); }, [context]);
   const [sessions, setSessions] = useState<AcademySession[]>([]);
   const [loading, setLoading] = useState(false), [error, setError] = useState('');
   const [period, setPeriod] = useState<'weekly'|'monthly'>('weekly');
