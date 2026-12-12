@@ -12,7 +12,8 @@ import Admin from './admin/Admin';
 import Secondary from './screens/Secondary';
 import Tasks from './screens/Tasks';
 import Gallery from './screens/Gallery';
-import { LearningCalendar, WirdWorkspace, EvaluationWorkspace, ChatWorkspace, AdminOperations } from './screens/LearningWorkspace';
+import WirdRecordLive from './screens/WirdRecordLive';
+import { LearningCalendar, EvaluationWorkspace, ChatWorkspace, AdminOperations } from './screens/LearningWorkspace';
 
 export default function App() {
   const query = new URLSearchParams(window.location.search);
@@ -37,7 +38,6 @@ export default function App() {
     : query.has('gallery') ? 'gallery'
     : query.has('task') ? 'task'
     : 'landing';
-
   switch (page) {
     case 'login': return <Login />;
     case 'admin': return <Admin />;
@@ -48,7 +48,7 @@ export default function App() {
     case 'chat': return <ChatWorkspace />;
     case 'demo': return <Demo />;
     case 'booking': return <Booking />;
-    case 'wird-record': return <WirdWorkspace />;
+    case 'wird-record': return <WirdRecordLive />;
     case 'account': return <Account />;
     case 'admin-teachers': return <AdminTeachers />;
     case 'session': return <SessionRoom />;
