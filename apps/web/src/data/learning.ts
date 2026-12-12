@@ -11,6 +11,8 @@ export type AppContext = {
   role: 'owner' | 'admin' | 'teacher' | 'assistant' | 'student' | 'guardian';
   studentProfileId?: string;
   teacherProfileId?: string;
+  displayName: string;
+  avatarUrl?: string;
 };
 
 export type AcademySession = {
@@ -69,7 +71,7 @@ export async function getAppContext(): Promise<AppContext> {
   const c = config();
   const authResponse = await fetch(`${c.url}/auth/v1/user`, { headers: { apikey: c.anon, Authorization: `Bearer ${c.access}` } });
   if (!authResponse.ok) throw new Error('انتهت جلسة الدخول. سجّل الدخول مرة أخرى.');
-  const authUser = await authResponse.json() as { id: string };
+  const authUser = await authResponse.json() as { id: string; user_metadata?: { avatar_url?: string; full_name?: string; name?: string } };
   const accounts = await rest<{ person_id: string }[]>('user_accounts', `select=person_id&auth_user_id=eq.${authUser.id}&limit=1`);
   const personId = accounts[0]?.person_id;
   if (!personId) throw new Error('الحساب غير مرتبط بملف مستخدم داخل الأكاديمية.');
@@ -78,7 +80,7 @@ export async function getAppContext(): Promise<AppContext> {
   );
   const membership = memberships[0];
   if (!membership) throw new Error('لا توجد عضوية نشطة لهذا الحساب.');
-  const context: AppContext = { personId, tenantId: membership.tenant_id, membershipId: membership.id, role: membership.role };
+  const person = await rest<{ display_name: string }[]>('persons', `select=display_name&id=eq.${personId}&limit=1`);\n  const context: AppContext = { personId, tenantId: membership.tenant_id, membershipId: membership.id, role: membership.role, displayName: person[0]?.display_name || authUser.user_metadata?.full_name || authUser.user_metadata?.name || 'مستخدم وِرد', avatarUrl: authUser.user_metadata?.avatar_url };
   if (membership.role === 'student') {
     const rows = await rest<{ id: string }[]>('student_profiles', `select=id&tenant_id=eq.${context.tenantId}&membership_id=eq.${membership.id}&limit=1`);
     context.studentProfileId = rows[0]?.id;
