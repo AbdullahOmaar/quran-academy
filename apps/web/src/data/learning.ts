@@ -80,7 +80,8 @@ export async function getAppContext(): Promise<AppContext> {
   );
   const membership = memberships[0];
   if (!membership) throw new Error('لا توجد عضوية نشطة لهذا الحساب.');
-  const person = await rest<{ display_name: string }[]>('persons', `select=display_name&id=eq.${personId}&limit=1`);\n  const context: AppContext = { personId, tenantId: membership.tenant_id, membershipId: membership.id, role: membership.role, displayName: person[0]?.display_name || authUser.user_metadata?.full_name || authUser.user_metadata?.name || 'مستخدم وِرد', avatarUrl: authUser.user_metadata?.avatar_url };
+  const person = await rest<{ display_name: string }[]>('persons', `select=display_name&id=eq.${personId}&limit=1`);
+  const context: AppContext = { personId, tenantId: membership.tenant_id, membershipId: membership.id, role: membership.role, displayName: person[0]?.display_name || authUser.user_metadata?.full_name || authUser.user_metadata?.name || 'مستخدم وِرد', avatarUrl: authUser.user_metadata?.avatar_url };
   if (membership.role === 'student') {
     const rows = await rest<{ id: string }[]>('student_profiles', `select=id&tenant_id=eq.${context.tenantId}&membership_id=eq.${membership.id}&limit=1`);
     context.studentProfileId = rows[0]?.id;
