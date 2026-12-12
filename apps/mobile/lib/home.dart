@@ -31,9 +31,9 @@ class HomeScreen extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.all(24),
                 child: Column(children: [
-                  Text('وِرد أكاديمي', style: TextStyle(fontSize: 32, fontWeight: FontWeight.w700)),
+                  Text('تعلّم القرآن، فهو نور لا ينطفئ', style: TextStyle(fontSize: 32, fontWeight: FontWeight.w700, color: Color(0xFF17665E))),
                   SizedBox(height: 12),
-                  Text('أكاديمية أونلاين لتحفيظ القرآن وتعليم أحكامه. اختر محفّظًا معتمدًا، احجز حصة تجريبية، وتابع تقدمك في سجل الورد.',
+                  Text('منصة تعليم القرآن الكريم: تحفيظ وتسميع وتصحيح تلاوة وأحكام ومخارج ونور البيان، وتحديد مستوى وحصص فردية وجماعية.',
                       textAlign: TextAlign.center),
                 ]),
               ),
