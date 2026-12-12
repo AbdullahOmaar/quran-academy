@@ -1,9 +1,9 @@
 import { useState, type ReactNode, type FormEvent } from 'react'
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import {
-  BookOpen, ArrowLeft, ArrowUpLeft, CalendarDays, Check, CheckCircle2, ChevronLeft,
+  BookOpen, ArrowLeft, ArrowUpLeft, CalendarDays, Check, CheckCircle2,
   Clock3, GraduationCap, LogOut, Menu, MessageCircle, Plus, ShieldCheck,
-  Star, Users, X, Bell, BookMarked, ClipboardList, UserRound, Send, CircleAlert, Phone, ClipboardCheck,
+  Star, Users, X, Bell, BookMarked, ClipboardList, UserRound, Send, CircleAlert, ClipboardCheck,
   CalendarClock, LayoutDashboard, UserPlus, Eye, MoreHorizontal
 } from 'lucide-react'
 
