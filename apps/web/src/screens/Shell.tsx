@@ -36,7 +36,7 @@ export default function Shell() {
           {ITEMS.slice(0,3).map(([,label,href])=><a key={label} href={href} className="wird-top-links" style={{color:tokens.color.muted,textDecoration:'none',fontWeight:600}}>{label}</a>)}
           <a href="?notifications" aria-label="الإشعارات" style={{ textDecoration: 'none',display:'grid',placeItems:'center',minWidth:44,minHeight:44 }}>🔔</a>
           <button type="button" onClick={openProfile} disabled={identityState==='loading'} aria-label={profileLabel} title={profileLabel}
-            style={{display:'inline-flex',alignItems:'center',gap:8,minHeight:44,minWidth:44,padding:'3px 8px',borderRadius:999,border:'1px solid '+tokens.color.border,background:'#fff',color:tokens.color.interactive,fontFamily:'inherit',fontWeight:700,cursor:identityState==='loading'?'wait':'pointer',opacity:identityState==='loading'?.65:1}}>
+            style={{display:'inline-flex',alignItems:'center',gap:8,minHeight:44,minWidth:44,padding:'3px 8px',borderRadius:999,border:'1px solid '+tokens.color.border,background:'#fff',color:tokens.color.interactive,fontFamily:'inherit',fontWeight:700,cursor:identityState==='loading'?'wait':'pointer',opacity:identityState==='loading' ? 0.65 : 1}}>
             {context?.avatarUrl?<img src={context.avatarUrl} alt="" style={{width:36,height:36,borderRadius:'50%',objectFit:'cover'}}/>:<span aria-hidden="true" style={{width:36,height:36,borderRadius:'50%',display:'grid',placeItems:'center',background:tokens.color.ivory,color:tokens.color.primary,fontSize:13}}>{identityState==='loading'?'…':initials}</span>}
             <span className="wird-avatar-label" style={{fontSize:13}}>{identityState==='loading'?'الحساب':'حسابي'}</span>
           </button>
