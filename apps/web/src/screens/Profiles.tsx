@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { tokens } from '../tokens';
 import Shell from './Shell';
 import { getAppContext,listSessions,listWird,listEvaluations,listConversations,type AppContext,type AcademySession,type WirdEntry,type Evaluation,type Conversation } from '../data/learning';
-import { listAssignedStudents,type AssignedStudent } from '../data/learning-lookups';\nimport { authenticatedProfileRole } from '../domain/profile-routing';
+import { listAssignedStudents,type AssignedStudent } from '../data/learning-lookups';
+import { authenticatedProfileRole } from '../domain/profile-routing';
 
 type Role='student'|'teacher';
 type ProfileRecord={bio:string|null;age_years:number|null;country:string|null;languages:string[];learning_goal?:string|null;level?:string|null;experience_years?:number|null;ijazat?:string[];services?:string[]};
