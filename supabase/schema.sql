@@ -457,14 +457,14 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
  select (select auth.uid()) is not null and exists (
    select 1 from public.academy_memberships m
    where m.academy_id = target_academy
      and m.user_id = (select auth.uid())
      and m.is_active = true
  );
-$;
+$$;
 
 create or replace function private.is_academy_admin(target_academy uuid)
 returns boolean
@@ -472,7 +472,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
  select (select auth.uid()) is not null and exists (
    select 1 from public.academy_memberships m
    where m.academy_id = target_academy
@@ -480,7 +480,7 @@ as $
      and m.is_active = true
      and m.role in ('owner','admin')
  );
-$;
+$$;
 revoke all on function private.is_academy_member(uuid) from public, anon;
 revoke all on function private.is_academy_admin(uuid) from public, anon;
 grant execute on function private.is_academy_member(uuid) to authenticated;
