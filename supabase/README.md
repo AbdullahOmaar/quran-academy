@@ -1,19 +1,31 @@
 # Wird Academy database foundation
 
-This is a clean schema for the Wird Academy product, not a fork of Mister's historical database.
+This is a clean schema for Wird Academy. It selectively models product requirements and is not a fork of Mister's historical database.
 
 ## Apply target
-Apply `schema.sql` only to a dedicated Supabase project created for Wird Academy. The currently connected Supabase organizations do not expose an active Wird Academy project, so this repository commit does not apply SQL to any other app or database.
+Apply `schema.sql` only to a dedicated Supabase project created for Wird Academy. No active Wird Academy Supabase project is currently connected to this workspace, so the schema has not been applied to any database. Do not reuse the unrelated inactive projects visible in the connected account.
 
-## Design decisions
+## Domains
+- Identity and tenancy: academies, branches, profiles, academy memberships, students, teachers, guardians, halaqat and enrollments.
+- Quran engine: riwayat catalogue, canonical surah/ayah identifiers and riwayah-specific text slots. Hafs is the Phase 1 default; verified Quran text is seeded separately.
+- Learning: append-oriented learning records, recitation assessments, assessment errors and explicit approval metadata.
+- Operations: sessions, attendance, postponement requests, conversations/messages and idempotent offline operation records.
+- Reviews: teacher assessment of student performance and student reviews of completed teaching sessions.
+- Finance: plans, subscriptions, invoices, payments and session-credit ledger.
+- Governance: tenant-scoped RLS, pending approvals and audit logs.
+
+## Security and behavior
 - Tenant key: `academy_id` on every academy-owned row.
-- Identity: Supabase Auth user IDs are referenced by `profiles.id`; role grants live in `academy_memberships`, never user-editable metadata.
-- Tenant isolation: RLS enabled on every public table. Membership checks use active membership rows.
-- Quran: canonical surah/ayah keys and a `riwayat` catalogue; Hafs is the Phase 1 default while the schema supports multiple riwayat.
-- Learning history: learning records and recitation assessments are append-oriented records with explicit approval fields and audit events.
-- Sessions: planned/active/completed/cancelled; attendance present/absent/late/excused.
-- Operations: postponement requests, teacher reviews, approval queue, audit log, and idempotent offline operation IDs.
-- No public teacher discovery, student self-booking, self-sign-up, or public profile surface.
+- Role grants live in `academy_memberships`, never user-editable JWT metadata.
+- RLS is enabled on every table in the public schema. Membership predicates are isolated in a non-exposed private schema and require `auth.uid()`.
+- No anonymous access. Service-role credentials must remain server-side.
+- Sessions use planned/active/completed/cancelled; attendance uses present/absent/late/excused.
+- Attendance is never auto-marked present. Teachers record each student's status.
+- Student/guardian learning submissions remain pending until approval.
+- Offline writes use `client_operation_id` for idempotency and conflict review.
+- No public teacher discovery, student self-booking, or self-sign-up.
 
-## Important
-Seed Quran surah/ayah source data separately from this structural schema. Do not insert placeholder ayah text. Restrict administrative provisioning to a trusted server-side workflow; browser clients must never receive a service-role key. Review role-level row visibility before production rollout.
+## Current integration status
+The web UI currently persists sessions, assessments, reviews and postponement requests in browser local storage as a demo workflow. It is not yet writing to Supabase. Connect a dedicated Wird Supabase project and apply the schema before treating those operations as server-persisted production data.
+
+The database schema CI job applies this SQL to a clean PostgreSQL 17 instance and checks that all public tables have RLS enabled.
