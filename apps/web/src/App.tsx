@@ -24,7 +24,7 @@ export default function App() {
     : query.has('evaluations') ? 'evaluations'
     : query.has('chat') ? 'chat'
     : query.has('admin') ? 'admin'
-    : query.has('profiles') || query.has('student') || query.has('teacher') || query.has('student-home') ? 'profiles'
+    : query.has('profile') ? 'profiles'\n    : query.has('profiles') || query.has('student') || query.has('teacher') || query.has('student-home') ? 'profiles'
     : query.has('demo') ? 'demo'
     : query.has('booking') ? 'booking'
     : query.has('wird-record') ? 'wird-record'
