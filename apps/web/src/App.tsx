@@ -106,7 +106,7 @@ function FacebookProfile({role,initialName}:{role:'student'|'teacher';initialNam
  <section className="fb-right-column"><div className="fb-card fb-create-post"><div className="fb-post-top"><div className="fb-post-avatar">{student?'ي':'أ'}</div><button onClick={()=>setActive('المنشورات')}>بماذا تفكر يا {name.split(' ')[0]}؟</button></div><div className="fb-post-tools"><button onClick={()=>setActive('الصور')}><Camera size={17}/> صورة</button><button onClick={()=>setActive('الفيديوهات')}><BookOpen size={17}/> إنجاز قرآني</button><button onClick={()=>setActive('المنشورات')}><MessageCircle size={17}/> مشاركة</button></div></div>
  {active==='الكل'||active==='المنشورات'?<article className="fb-card fb-post"><div className="fb-post-author"><div className="fb-post-avatar">{student?'ي':'أ'}</div><div><b>{name}</b><small>{student?'طالب · سجل الإنجاز':'معلّم · نشاط الأكاديمية'} · منذ يومين</small></div><MoreHorizontal size={18}/></div><p>{student?'بفضل الله أتممت مراجعة ورد اليوم، وأسأل الله الثبات والقبول. كل خطوة صغيرة تقرّبنا من الهدف.':'من أجمل لحظات التعليم أن ترى أثر المراجعة في تلاوة الطالب وثقته. اللهم اجعل القرآن ربيع قلوبنا.'}</p><div className="fb-post-visual"><span>وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</span><small>وِرد أكاديمي · رحلة تعلم وإتقان</small></div><div className="fb-post-reactions"><span>♡ ١٢ تفاعلًا</span><span>٣ تعليقات</span></div><div className="fb-post-actions"><button><Star size={16}/> إعجاب</button><button><MessageCircle size={16}/> تعليق</button><button><Send size={16}/> مشاركة</button></div></article>:<div className="fb-card fb-empty"><BookOpen size={25}/><b>{active==='الصور'?'لا توجد صور منشورة بعد':active==='الفيديوهات'?'لا توجد فيديوهات بعد':'محتوى '+active}</b><span>سيظهر المحتوى هنا عند إضافته إلى الملف الشخصي.</span></div>}</section></div></div>
 }
-function StudentPage({user,onLogout,sessions,setSessions}:{user:User;onLogout:()=>void;sessions:SessionRecord[];setSessions:Dispatch<SetStateAction<SessionRecord[]>>}) {
+function StudentPage({user,onLogout,sessions}:{user:User;onLogout:()=>void;sessions:SessionRecord[]}) {
  const [tab,setTab]=useState(new URLSearchParams(location.search).get('tab')||'home')
  const [message,setMessage]=useState(''),[sent,setSent]=useState<string[]>(['السلام عليكم، هل يمكن توضيح واجب المراجعة؟','وعليكم السلام يا يوسف، راجع الآيات ١ إلى ٥ مع التركيز على أحكام المد.'])
  const [profileName]=useState(user.name)
@@ -201,7 +201,7 @@ export default function App(){
  function login(u:User){setUser(u);sessionStorage.setItem('ward-user',JSON.stringify(u))}
  function logout(){setUser(null);sessionStorage.removeItem('ward-user')}
  return <Routes><Route path="/" element={<HomePage/>}/><Route path="/login" element={<LoginPage onLogin={login}/>}/>
- <Route path="/student/*" element={<Protected user={user} role="student"><StudentPage user={user!} onLogout={logout} sessions={sessions} setSessions={setSessions}/></Protected>}/>
+ <Route path="/student/*" element={<Protected user={user} role="student"><StudentPage user={user!} onLogout={logout} sessions={sessions}/></Protected>}/>
  <Route path="/teacher/*" element={<Protected user={user} role="teacher"><TeacherPage user={user!} onLogout={logout} sessions={sessions} setSessions={setSessions}/></Protected>}/>
  <Route path="/admin/*" element={<Protected user={user} role="admin"><AdminPage user={user!} onLogout={logout} sessions={sessions} setSessions={setSessions}/></Protected>}/>
  <Route path="*" element={<Navigate to="/" replace/>}/></Routes>
