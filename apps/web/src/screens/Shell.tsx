@@ -21,7 +21,8 @@ export default function Shell({profileTheme}:{profileTheme?:'light'|'dark'}={}) 
   const shellText=profileTheme?(dark?'#E4E6EB':'#050505'):tokens.color.text;
   const shellMuted=profileTheme?(dark?'#B0B3B8':'#65676B'):tokens.color.muted;
   const shellBorder=profileTheme?(dark?'#3E4042':'#CED0D4'):tokens.color.border;
-  const shellBlue=profileTheme?(dark?'#2D88FF':'#1877F2'):tokens.color.interactive;
+  const shellBlue=profileTheme?(dark?'#7CB7FF':'#0866FF'):tokens.color.interactive;
+  const shellPrimary=profileTheme?'#0866FF':tokens.color.interactive;
   const shellSubtle=profileTheme?(dark?'#3A3B3C':'#E4E6EB'):tokens.color.ivory;
   const initials=(context?.displayName||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('')||'و';
   const openProfile=()=>{
@@ -50,7 +51,7 @@ export default function Shell({profileTheme}:{profileTheme?:'light'|'dark'}={}) 
         </nav>
       </header>
       <nav aria-label="التنقل السفلي" style={{ position: 'fixed', bottom: 0, insetInline: 0, background: shellSurface, borderTop: '1px solid '+shellBorder, display: 'flex', justifyContent: 'space-around', padding: '12px 8px calc(12px + env(safe-area-inset-bottom))', zIndex: 20 }}>
-        {ITEMS.map(([icon,label,href],i)=><a key={label} href={href} style={{ color: i===0?'#fff':shellMuted, background: i===0?shellBlue:'transparent', borderRadius: 999, padding: '6px 14px', textDecoration: 'none', fontWeight: i===0?700:500, display: 'flex', flexDirection: 'column', alignItems: 'center', fontSize: 12, transition: 'all .25s' }}><span style={{ fontSize: 18 }}>{icon}</span>{label}</a>)}
+        {ITEMS.map(([icon,label,href],i)=><a key={label} href={href} style={{ color: i===0?'#fff':shellMuted, background: i===0?shellPrimary:'transparent', borderRadius: 999, padding: '6px 14px', textDecoration: 'none', fontWeight: i===0?700:500, display: 'flex', flexDirection: 'column', alignItems: 'center', fontSize: 12, transition: 'all .25s' }}><span style={{ fontSize: 18 }}>{icon}</span>{label}</a>)}
       </nav>
     </div>
   );
