@@ -2,15 +2,15 @@
 // Mirrored in Flutter (apps/mobile/lib/tokens.dart).
 export const tokens = {
   color: {
-    primary: '#00163D',
-    interactive: '#0077D8',
+    primary: '#173F3A',
+    interactive: '#17665E',
     gold: '#D1AD69',
     ivory: '#F4F1E8',
     canvas: '#F5F5F6',
     surface: '#FFFFFF',
     border: '#E4EAE5',
-    text: '#00163D',
-    muted: '#666666',
+    text: '#173F3A',
+    muted: '#44554F',
     success: '#287A54',
     warning: '#A96D20',
     danger: '#C34C4C',
