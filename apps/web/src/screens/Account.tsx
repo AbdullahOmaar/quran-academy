@@ -1,9 +1,8 @@
 import { tokens } from '../tokens';
 import Shell from './Shell';
 
-// Gee My Account hub: profile, sessions, notifications, settings, help, sign out.
 const ITEMS = [
-  ['الملف الشخصي', '?profiles'],
+  ['الملف الشخصي', '?profiles&role=student'],
   ['حلقاتي ومواعيدي', '?booking'],
   ['سجل الورد', '?wird-record'],
   ['الإشعارات', '?notifications'],

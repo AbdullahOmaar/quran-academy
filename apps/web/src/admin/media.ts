@@ -1,6 +1,6 @@
 // Teacher media review (owner demo model 2026-12-11): teachers are created
 // by admin only; ijaza, intro video, recitation sample and teaching method
-// are reviewed by admin, and the public page publishes only when every
+// are reviewed by admin, and the profile is published only when every
 // required item is approved. Students see approved teachers only.
 export type MediaKind = 'إجازة' | 'فيديو تعريفي' | 'عينة تلاوة وأحكام' | 'طريقة الشرح';
 export type MediaStatus = 'بانتظار المراجعة' | 'معتمد' | 'مرفوض' | 'يحتاج تعديل';
@@ -28,10 +28,27 @@ export function decide(items: MediaItem[], id: string, status: MediaStatus, note
 }
 
 export function teacherPublished(items: MediaItem[], teacher: string): boolean {
-  return REQUIRED_KINDS.every((k) =>
-    items.some((x) => x.teacher === teacher && x.kind === k && x.status === 'معتمد'));
+  return REQUIRED_KINDS.every((kind) => items.some((x) => x.teacher === teacher && x.kind === kind && x.status === 'معتمد'));
 }
 
 export function pendingCount(items: MediaItem[]): number {
   return items.filter((x) => x.status === 'بانتظار المراجعة').length;
+}
+
+export const TEACHER_MEDIA_KEY = 'wird-teacher-media';
+
+export function loadMediaItems(): MediaItem[] {
+  if (typeof window === 'undefined') return initialMedia;
+  try {
+    const saved = window.localStorage.getItem(TEACHER_MEDIA_KEY);
+    if (!saved) return initialMedia;
+    const parsed = JSON.parse(saved) as MediaItem[];
+    return Array.isArray(parsed) ? parsed : initialMedia;
+  } catch {
+    return initialMedia;
+  }
+}
+
+export function saveMediaItems(items: MediaItem[]): void {
+  if (typeof window !== 'undefined') window.localStorage.setItem(TEACHER_MEDIA_KEY, JSON.stringify(items));
 }
