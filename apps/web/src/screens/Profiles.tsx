@@ -64,12 +64,12 @@ export default function Profiles(){
   return()=>{alive=false;};
  },[]);
  const tabs=useMemo(()=>role==='teacher'?['التعريفية','لوحة المعلم','التقويم','الطلاب والحصص','التقييمات','المحادثات']:['التعريفية','لوحة الطالب','التقويم','التقدم والورد','التقييمات','المحادثات'],[role]);
- if(loading)return <main dir="rtl" style={{minHeight:'100dvh',background:C.canvas,padding:'100px 18px',fontFamily:tokens.font.ui}}><Shell/><p role="status" style={{textAlign:'center',color:C.muted}}>جارٍ التحقق من حسابك وتحميل ملفك الشخصي…</p></main>;
- if(!role||!context)return <main dir="rtl" style={{minHeight:'100dvh',background:C.canvas,padding:'100px 18px',fontFamily:tokens.font.ui}}><Shell/><section style={{...card,maxWidth:600,margin:'0 auto'}}><h1>تعذر فتح الملف الشخصي</h1><p role="alert" style={{color:C.danger}}>{error||'تعذر تحديد دور الحساب.'}</p><a href="?account" style={button}>العودة إلى حسابي</a></section></main>;
  useEffect(()=>{try{localStorage.setItem('wird-profile-theme',theme);}catch{}},[theme]);
  const dark=theme==='dark';
  const C={canvas:dark?'#18191A':'#F0F2F5',surface:dark?'#242526':'#FFFFFF',border:dark?'#3E4042':'#CED0D4',muted:dark?'#B0B3B8':'#65676B',danger:dark?'#FF6B6B':'#D93025',interactive:dark?'#2D88FF':'#1877F2',text:dark?'#E4E6EB':'#050505',primary:dark?'#2D88FF':'#1877F2',ivory:dark?'#3A3B3C':'#E4E6EB'};
  const themeVars={'--profile-page':C.canvas,'--profile-surface':C.surface,'--profile-divider':C.border,'--profile-secondary':C.muted,'--profile-text':C.text,'--profile-blue':C.interactive,'--profile-button':dark?'#3A3B3C':'#E4E6EB','--profile-subtle':dark?'#3A3B3C':'#E4E6EB'} as React.CSSProperties;
+ if(loading)return <main dir="rtl" style={{minHeight:'100dvh',background:C.canvas,padding:'100px 18px',fontFamily:tokens.font.ui}}><Shell/><p role="status" style={{textAlign:'center',color:C.muted}}>جارٍ التحقق من حسابك وتحميل ملفك الشخصي…</p></main>;
+ if(!role||!context)return <main dir="rtl" style={{minHeight:'100dvh',background:C.canvas,padding:'100px 18px',fontFamily:tokens.font.ui}}><Shell/><section style={{...card,maxWidth:600,margin:'0 auto'}}><h1>تعذر فتح الملف الشخصي</h1><p role="alert" style={{color:C.danger}}>{error||'تعذر تحديد دور الحساب.'}</p><a href="?account" style={button}>العودة إلى حسابي</a></section></main>;
  const teacher=role==='teacher';
  const name=context.displayName;
  const title=teacher?'معلّم في وِرد أكاديمي':'طالب في وِرد أكاديمي';
