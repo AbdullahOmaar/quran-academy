@@ -16,7 +16,7 @@ export default function Shell() {
       .catch(()=>{if(active)setIdentityState('unavailable');});
     return()=>{active=false;};
   },[]);
-  const initials=(context?.displayName||'').trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join('')||'و';
+  const initials=(context?.displayName||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('')||'و';
   const openProfile=()=>{
     const destination=profileEntryRoute(identityState,context?.role);
     if(destination)window.location.href=destination;
