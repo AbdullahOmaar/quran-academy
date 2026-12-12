@@ -142,7 +142,7 @@ void main() {
         find.byType(WirdLogScreen), matchesGoldenFile('goldens/wird_log_375.png'));
 
     await tester.pumpWidget(app(const TrialBookingScreen()));
-    expect(find.text('احجز جلسة تجريبية'), findsOneWidget);
+    expect(find.text('تحديد مستوى'), findsOneWidget);
     await tester.tap(find.text('اليوم 16:00'));
     await tester.tap(find.text('مبتدئ'));
     await tester.pump();
