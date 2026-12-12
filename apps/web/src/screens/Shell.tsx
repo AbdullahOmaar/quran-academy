@@ -43,9 +43,8 @@ export default function Shell({profileTheme}:{profileTheme?:'light'|'dark'}={}) 
           {ITEMS.slice(0,3).map(([,label,href])=><a key={label} href={href} className="wird-top-links" style={{color:shellMuted,textDecoration:'none',fontWeight:600}}>{label}</a>)}
           <a href="?notifications" aria-label="الإشعارات" style={{ textDecoration: 'none',display:'grid',placeItems:'center',minWidth:44,minHeight:44,color:shellText }}>🔔</a>
           <button type="button" onClick={openProfile} disabled={identityState==='loading'} aria-label={profileLabel} title={profileLabel}
-            style={{display:'inline-flex',alignItems:'center',gap:8,minHeight:44,minWidth:44,padding:'3px 8px',borderRadius:999,border:'1px solid '+shellBorder,background:shellSurface,color:shellBlue,fontFamily:'inherit',fontWeight:700,cursor:identityState==='loading'?'wait':'pointer',opacity:identityState==='loading' ? 0.65 : 1}}>
+            style={{display:'inline-flex',alignItems:'center',justifyContent:'center',minHeight:48,minWidth:48,width:48,height:48,padding:2,borderRadius:'50%',border:'2px solid '+shellBlue,background:shellSurface,color:shellBlue,fontFamily:'inherit',fontWeight:700,cursor:identityState==='loading'?'wait':'pointer',opacity:identityState==='loading' ? 0.65 : 1}}>
             {context?.avatarUrl?<img src={context.avatarUrl} alt="" style={{width:36,height:36,borderRadius:'50%',objectFit:'cover'}}/>:<span aria-hidden="true" style={{width:36,height:36,borderRadius:'50%',display:'grid',placeItems:'center',background:shellSubtle,color:shellBlue,fontSize:13}}>{identityState==='loading'?'…':initials}</span>}
-            <span className="wird-avatar-label" style={{fontSize:13}}>{identityState==='loading'?'الحساب':'حسابي'}</span>
           </button>
           <style>{'@media(max-width:480px){.wird-avatar-label{display:none!important}}'}</style>
         </nav>
