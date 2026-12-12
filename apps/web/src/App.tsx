@@ -13,7 +13,8 @@ import Secondary from './screens/Secondary';
 import Tasks from './screens/Tasks';
 import Gallery from './screens/Gallery';
 import WirdRecordLive from './screens/WirdRecordLive';
-import { LearningCalendar, EvaluationWorkspace, ChatWorkspace, AdminOperations } from './screens/LearningWorkspace';
+import EvaluationRecord from './screens/EvaluationRecord';
+import { LearningCalendar, ChatWorkspace, AdminOperations } from './screens/LearningWorkspace';
 
 export default function App() {
   const query = new URLSearchParams(window.location.search);
@@ -44,7 +45,7 @@ export default function App() {
     case 'admin-operations': return <AdminOperations />;
     case 'profiles': return <Profiles />;
     case 'calendar': return <LearningCalendar />;
-    case 'evaluations': return <EvaluationWorkspace />;
+    case 'evaluations': return <EvaluationRecord />;
     case 'chat': return <ChatWorkspace />;
     case 'demo': return <Demo />;
     case 'booking': return <Booking />;
