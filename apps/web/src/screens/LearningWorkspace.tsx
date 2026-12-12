@@ -9,6 +9,7 @@ import {
 } from '../data/learning';
 import { listChatContacts, listAssignedStudents, type ChatContact, type AssignedStudent } from '../data/learning-lookups';
 import { listAdminSessionOptions, type AdminOption } from '../data/learning-admin-lookups';
+import CalendarPanel from './CalendarPanel';
 
 const C = tokens.color;
 const card: React.CSSProperties = { background: C.surface, border: '1px solid ' + C.border, borderRadius: tokens.radius.card, padding: 20, maxWidth: 920 };
@@ -31,25 +32,14 @@ function useContextState() {
 }
 
 export function LearningCalendar() {
-  const { context, loading: contextLoading, error: contextError } = useContextState();
-  useEffect(() => { if (context?.role === 'student' || context?.role === 'teacher') window.location.replace('?profile&tab=calendar'); }, [context]);
-  const [sessions, setSessions] = useState<AcademySession[]>([]);
-  const [loading, setLoading] = useState(false), [error, setError] = useState('');
-  const [period, setPeriod] = useState<'weekly'|'monthly'>('weekly');
-  const [anchor, setAnchor] = useState(new Date()), [selected, setSelected] = useState(new Date());
-  const [active, setActive] = useState<AcademySession | null>(null);
-  useEffect(() => { if (!context) return; let alive = true; setLoading(true); listSessions(context).then(rows => { if (alive) setSessions(rows); }).catch(e => { if (alive) setError(e.message); }).finally(() => { if (alive) setLoading(false); }); return () => { alive = false; }; }, [context]);
-  const start = useMemo(() => { const d = new Date(anchor); d.setHours(0,0,0,0); if (period === 'weekly') d.setDate(d.getDate() - ((d.getDay()+6)%7)); else d.setDate(1); return d; }, [anchor, period]);
-  const days = useMemo(() => { const first = new Date(start); if (period === 'monthly') first.setDate(first.getDate() - ((first.getDay()+6)%7)); return Array.from({length: period === 'weekly' ? 7 : 42}, (_,i) => { const d = new Date(first); d.setDate(d.getDate()+i); return d; }); }, [start, period]);
-  const key = (d: Date) => [d.getFullYear(),d.getMonth(),d.getDate()].join('-');
-  const onDay = (d: Date) => sessions.filter(s => key(new Date(s.starts_at)) === key(d)).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
-  const move = (n: number) => { const d = new Date(anchor); if (period === 'weekly') d.setDate(d.getDate()+7*n); else d.setMonth(d.getMonth()+n); setAnchor(d); setSelected(d); };
-  const selectedSessions = onDay(selected);
-  return <Page title="التقويم والحصص"><p style={{color:C.muted,marginTop:0}}>مواعيد حصصك المسجلة في الأكاديمية</p><section style={card}>
-    <div style={{display:'flex',gap:8,justifyContent:'space-between',alignItems:'center',flexWrap:'wrap'}}><strong>{new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(anchor)}</strong><div style={{display:'flex',gap:6}}><button style={quiet} onClick={()=>move(-1)}>السابق</button><button style={quiet} onClick={()=>{const d=new Date();setAnchor(d);setSelected(d);}}>اليوم</button><button style={quiet} onClick={()=>move(1)}>التالي</button></div></div>
-    <div style={{display:'flex',gap:6,margin:'16px 0'}}>{(['weekly','monthly'] as const).map(p=><button key={p} style={period===p?primary:quiet} aria-pressed={period===p} onClick={()=>setPeriod(p)}>{p==='weekly'?'أسبوعي':'شهري'}</button>)}</div>
-    {contextLoading||loading?<p role="status">جارٍ تحميل الحصص…</p>:contextError||error?<Feedback error={contextError||error}/>:<><div style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:5,overflowX:'auto'}}>{['إث','ثل','أر','خم','جم','سب','أح'].map(x=><strong key={x} style={{textAlign:'center',fontSize:12,color:C.muted}}>{x}</strong>)}{days.map(d=>{const count=onDay(d).length;const chosen=key(d)===key(selected);return <button key={key(d)} onClick={()=>setSelected(d)} aria-pressed={chosen} style={{minWidth:0,minHeight:period==='weekly'?94:58,border:'1px solid '+(chosen?C.interactive:C.border),borderRadius:9,background:chosen?'#edf5f2':C.surface,color:d.getMonth()===anchor.getMonth()?C.text:C.muted,fontFamily:'inherit',cursor:'pointer',padding:4}}><span>{d.getDate()}</span>{count>0&&<small style={{display:'block',color:C.interactive}}>{count} حصة</small>}</button>;})}</div><h3 style={{fontSize:17,margin:'18px 0 10px'}}>حصص {new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long'}).format(selected)}</h3>{selectedSessions.length===0?<p style={{color:C.muted}}>لا توجد حصص في هذا اليوم.</p>:selectedSessions.map(s=><button key={s.id} onClick={()=>setActive(s)} style={{...quiet,width:'100%',height:'auto',minHeight:64,textAlign:'right',marginBottom:8,padding:12}}><strong>{s.title}</strong><span style={{display:'block',fontSize:13,color:C.muted,marginTop:5}}>{new Date(s.starts_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})} – {new Date(s.ends_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})} · {s.status}</span></button>)}</>}
-  </section>{active&&<div role="dialog" aria-modal="true" aria-label="تفاصيل الحصة" onClick={()=>setActive(null)} style={{position:'fixed',inset:0,zIndex:40,background:'#102f2a66',display:'grid',placeItems:'center',padding:16}}><section onClick={e=>e.stopPropagation()} style={{...card,width:'100%',maxWidth:440}}><div style={{display:'flex',justifyContent:'space-between'}}><h2 style={{marginTop:0}}>تفاصيل الحصة</h2><button style={quiet} onClick={()=>setActive(null)}>إغلاق</button></div><strong>{active.title}</strong><p style={{color:C.muted}}>{new Date(active.starts_at).toLocaleString('ar-EG')} – {new Date(active.ends_at).toLocaleTimeString('ar-EG')}</p><p>الحالة: {active.status}</p>{active.join_url&&(Date.now()>=new Date(active.starts_at).getTime()-15*60*1000?<a href={active.join_url} target="_blank" rel="noreferrer" style={{color:C.interactive}}>فتح رابط الاجتماع</a>:<p style={{color:C.muted}}>رابط الاجتماع هيظهر قبل الموعد بـ15 دقيقة.</p>)}</section></div>}</Page>;
+ const {context,loading:contextLoading,error:contextError}=useContextState();
+ useEffect(()=>{if(context?.role==='student'||context?.role==='teacher')window.location.replace('?profile&tab=calendar');},[context]);
+ const[sessions,setSessions]=useState<AcademySession[]>([]);
+ const[loading,setLoading]=useState(false),[error,setError]=useState('');
+ useEffect(()=>{if(!context||context.role==='student'||context.role==='teacher')return;let alive=true;setLoading(true);listSessions(context).then(rows=>{if(alive)setSessions(rows);}).catch(e=>{if(alive)setError((e as Error).message);}).finally(()=>{if(alive)setLoading(false);});return()=>{alive=false;};},[context]);
+ if(contextLoading||loading)return <Page title="التقويم والحصص"><p role="status">جارٍ تحميل الحصص…</p></Page>;
+ if(contextError||error)return <Page title="التقويم والحصص"><Feedback error={contextError||error}/></Page>;
+ return <Page title="التقويم والحصص"><CalendarPanel sessions={sessions} colors={{surface:C.surface,border:C.border,muted:C.muted,text:C.text,accent:C.interactive,primary:C.interactive,page:C.canvas}}/></Page>;
 }
 
 export function WirdWorkspace() {

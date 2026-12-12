@@ -11,7 +11,7 @@ export default function Landing() {
       <section style={{ maxWidth: 1180, margin: '0 auto', padding: '48px 24px 80px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 48, alignItems: 'center' }}>
         <div>
           <p style={{ color: '#17665E', fontWeight: 700, margin: 0 }}>منصة تعليم القرآن الكريم</p>
-          <h1 style={{ fontSize: 44, lineHeight: 1.35, margin: '12px 0' }}>تعلّم القرآن، فهو نور لا ينطفئ</h1>
+          <h1 style={{ fontSize: 44, lineHeight: 1.35, margin: '12px 0' }}>رحلتك مع القرآن تبدأ بوِرد</h1>
           <p style={{ color: '#5B6B68', fontSize: 18, lineHeight: 1.9 }}>تحفيظ وتسميع وتصحيح تلاوة وأحكام ومخارج ونور البيان وعربي لغير الناطقين، مع تحديد مستوى وحصص فردية وجماعية ومتابعة واضحة.</p>
           <a href="?login" style={{ display: 'inline-block', marginTop: 20, background: '#17665E', color: '#fff', padding: '16px 40px', borderRadius: 8, textDecoration: 'none', fontWeight: 700 }}>ابدأ الآن</a>
         </div>
