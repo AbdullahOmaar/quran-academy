@@ -62,7 +62,7 @@ export default function Profiles(){
  const teacher=role==='teacher';
  const name=context.displayName;
  const title=teacher?'معلّم في وِرد أكاديمي':'طالب في وِرد أكاديمي';
- const visibleEvaluations=evaluations.filter(e=>teacher?e.evaluation_type==='student':e.evaluation_type==='teacher');
+ const visibleEvaluations=evaluations.filter(e=>teacher?e.evaluation_type==='teacher':e.evaluation_type==='student');
  const upcoming=sessions.filter(s=>new Date(s.ends_at)>=new Date()).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
  const approvedMedia=media.filter(x=>x.status==='معتمد');
  const isTeacherPublished=teacherPublished(media,name);
