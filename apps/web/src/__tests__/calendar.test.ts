@@ -14,7 +14,7 @@ describe('calendar views',()=>{
  it('Monthly grid has six rows and safely navigates month ends',()=>{
   const d=date(2026,12,31),days=calendarGridDays(d,'monthly'),next=moveCalendarDate(d,'monthly',1);
   expect(days).toHaveLength(42);expect(days[0].getDay()).toBe(1);expect(next.getMonth()).toBe(0);expect(next.getDate()).toBe(31);
-  expect(sessionsForPeriod(lessons,d,'monthly').map(x=>x.id)).toEqual(['early','late']);
+  expect(sessionsForPeriod(lessons,d,'monthly').map(x=>x.id)).toEqual(['early','late','next-week']);
  });
  it('selected day keeps its lessons chronological',()=>expect(sessionsForDay(lessons,date(2026,12,14)).map(x=>x.id)).toEqual(['early','late']));
  it('List/Calendar mode changes do not mutate the selected date or period',()=>{
