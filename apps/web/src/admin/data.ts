@@ -1,7 +1,7 @@
 // Admin dashboard (owner order 2026-12-10 20:01) — 12 sections, demo data
 // layer over schema quran_academy until each section wires to its table/RPC.
 export type AdminSectionId =
-  | 'overview' | 'academies' | 'branches' | 'memberships' | 'halaqat'
+  | 'overview' | 'academies' | 'branches' | 'memberships' | 'users' | 'halaqat'
   | 'students' | 'teachers' | 'recitation' | 'attendance' | 'finance'
   | 'reports' | 'live' | 'settings';
 
@@ -30,6 +30,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     { name: 'مساعد إداري', detail: 'مساعد · قراءة داخل فرعه فقط', status: 'نشط', tone: 'info' },
     { name: 'ولي أمر — يوسف ومريم', detail: 'ولي أمر · أبناؤه عبر أكاديميتين', status: 'نشط', tone: 'ok' },
   ]},
+  { id: 'users', label: 'قائمة المستخدمين', icon: '♙', hint: 'كل أعضاء الأكاديمية وأرقام التواصل وأدوارهم', action: 'إضافة مستخدم', columns: ['المستخدم', 'الدور ورقم الهاتف', 'الحالة'], rows: [] },
   { id: 'halaqat', label: 'الحلقات', icon: '◎', hint: 'الجدول والسعة', action: 'إضافة حلقة', columns: ['الحلقة', 'المحفّظ والموعد', 'الحالة'], rows: [
     { name: 'حلقة الفجر', detail: 'الشيخ محمود · ٤:٣٠ م · قاعة ١ · ٨/١٢', status: 'اليوم', tone: 'ok' },
     { name: 'حلقة النور', detail: 'الأستاذة سارة · ٦:٠٠ م · قاعة ٢ · ١٢/١٢', status: 'مكتملة العدد', tone: 'warn' },
