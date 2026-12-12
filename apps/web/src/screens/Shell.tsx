@@ -1,24 +1,25 @@
 import { tokens } from '../tokens';
-// Gee navigation: top bar logo/home/teachers/record/notifications/account; bottom bar 4 items.
 export const SURAHS = ['الفاتحة', 'البقرة', 'الكهف', 'يس', 'الملك'];
 const ITEMS = [['⌂','الرئيسية','./'],['◉','المحفّظون','?demo'],['▤','سجل الورد','?wird-record'],['◎','حسابي','?account']];
+const TOP_LINKS = [['التقويم','?calendar'],['التقييمات','?evaluations'],['المحادثات','?chat']];
 export default function Shell() {
   return (
     <div className="wird-shell" dir="rtl" style={{ fontFamily: tokens.font.ui }}>
-      <header style={{ position: 'fixed', top: 0, insetInline: 0, height: 64, background: '#fff', borderBottom: `1px solid ${tokens.color.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', zIndex: 20, boxSizing: 'border-box' }}>
-        <a href="./" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: tokens.color.text }}>
+      <header style={{ position: 'fixed', top: 0, insetInline: 0, minHeight: 64, background: '#fff', borderBottom: '1px solid '+tokens.color.border, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', zIndex: 20, boxSizing: 'border-box', gap: 12 }}>
+        <a href="./" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: tokens.color.text, flexShrink: 0 }}>
           <img src="/profile.jpg" alt="وِرد" style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover' }} />
           <strong>وِرد أكاديمي</strong>
         </a>
-        <style>{`@media (max-width:640px){.wird-top-links{display:none!important}}`}</style>
-        <nav style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
-          {ITEMS.slice(0,3).map(([,l,h])=><a key={l} href={h} className="wird-top-links" style={{ color: tokens.color.muted, textDecoration: 'none', fontWeight: 600 }}>{l}</a>)}
+        <style>{'@media (max-width:820px){.wird-top-links{display:none!important}}'}</style>
+        <nav style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          {TOP_LINKS.map(([label,href])=><a key={label} href={href} className="wird-top-links" style={{color:tokens.color.muted,textDecoration:'none',fontWeight:600}}>{label}</a>)}
+          {ITEMS.slice(0,3).map(([,label,href])=><a key={label} href={href} className="wird-top-links" style={{color:tokens.color.muted,textDecoration:'none',fontWeight:600}}>{label}</a>)}
           <a href="?notifications" aria-label="الإشعارات" style={{ textDecoration: 'none' }}>🔔</a>
           <a href="?account" style={{ color: tokens.color.interactive, textDecoration: 'none', fontWeight: 700 }}>حسابي</a>
         </nav>
       </header>
-      <nav aria-label="التنقل السفلي" style={{ position: 'fixed', bottom: 0, insetInline: 0, background: '#fff', borderTop: `1px solid ${tokens.color.border}`, display: 'flex', justifyContent: 'space-around', padding: '12px 8px calc(12px + env(safe-area-inset-bottom))', zIndex: 20 }}>
-        {ITEMS.map(([icon,l,h],i)=><a key={l} href={h} style={{ color: i===0?'#fff':tokens.color.muted, background: i===0?tokens.color.interactive:'transparent', borderRadius: 999, padding: '6px 14px', textDecoration: 'none', fontWeight: i===0?700:500, display: 'flex', flexDirection: 'column', alignItems: 'center', fontSize: 12, transition: 'all .25s' }}><span style={{ fontSize: 18 }}>{icon}</span>{l}</a>)}
+      <nav aria-label="التنقل السفلي" style={{ position: 'fixed', bottom: 0, insetInline: 0, background: '#fff', borderTop: '1px solid '+tokens.color.border, display: 'flex', justifyContent: 'space-around', padding: '12px 8px calc(12px + env(safe-area-inset-bottom))', zIndex: 20 }}>
+        {ITEMS.map(([icon,label,href],i)=><a key={label} href={href} style={{ color: i===0?'#fff':tokens.color.muted, background: i===0?tokens.color.interactive:'transparent', borderRadius: 999, padding: '6px 14px', textDecoration: 'none', fontWeight: i===0?700:500, display: 'flex', flexDirection: 'column', alignItems: 'center', fontSize: 12, transition: 'all .25s' }}><span style={{ fontSize: 18 }}>{icon}</span>{label}</a>)}
       </nav>
     </div>
   );
