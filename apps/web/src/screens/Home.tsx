@@ -28,8 +28,8 @@ export default function Home() {
             <strong>محفّظون معتمدون</strong>
             <p style={{ color: tokens.color.muted, margin: '6px 0 0' }}>ابحث وفلتر حسب الخدمة والإجازة واعرض البروفايل قبل الحجز.</p>
           </a>
-          <a href="?booking" style={{ ...card, color: tokens.color.text, textDecoration: 'none' }}>
-            <strong>احجز حصة تجريبية</strong>
+          <a href="?session" style={{ ...card, color: tokens.color.text, textDecoration: 'none' }}>
+            <strong>حصتي القادمة</strong>
             <p style={{ color: tokens.color.muted, margin: '6px 0 0' }}>اختر فردي أو جماعي وموعدًا متاحًا، والحجز بانتظار قبول المحفّظ.</p>
           </a>
           <a href="?wird-record" style={{ ...card, color: tokens.color.text, textDecoration: 'none' }}>
