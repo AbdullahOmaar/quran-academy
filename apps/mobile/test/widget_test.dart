@@ -148,7 +148,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('تأكيد طلب التجربة'));
     await tester.pump();
-    expect(find.textContaining('تم إرسال طلب الجلسة التجريبية'),
+    expect(find.textContaining('تم إرسال طلب تحديد المستوى'),
         findsOneWidget);
     await expectLater(find.byType(TrialBookingScreen),
         matchesGoldenFile('goldens/trial_booking_375.png'));
