@@ -57,3 +57,9 @@
 .quick-fields select,.quick-recitation>input{min-width:0;width:100%;border:1px solid #e0e9e0;border-radius:7px;padding:8px;background:white;color:#456257;font:inherit;font-size:9px}
 .quick-records small{font-size:9px;color:#75867b}
 @media(max-width:640px){.quick-fields{grid-template-columns:1fr}.quick-attendance-row{align-items:flex-start;flex-direction:column}.quick-attendance-row>div{justify-content:flex-start}}
+
+.session-admin-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #edf0eb}
+.session-admin-row>div{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.session-admin-row b{font-size:10px;color:#36584d}.session-admin-row small{font-size:8px;color:#87968d;line-height:1.7}
+.session-admin-row .plain-link{border:0;background:transparent;color:#8a655c;font-size:9px;cursor:pointer}.session-admin-row .plain-link:disabled{opacity:.35;cursor:not-allowed}
+.session-join-link{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border-radius:8px;background:#0c7775;color:white;text-decoration:none;font-size:9px;white-space:nowrap}
