@@ -29,3 +29,9 @@ Apply `schema.sql` only to a dedicated Supabase project created for Wird Academy
 The web UI currently persists sessions, assessments, reviews and postponement requests in browser local storage as a demo workflow. It is not yet writing to Supabase. Connect a dedicated Wird Supabase project and apply the schema before treating those operations as server-persisted production data.
 
 The database schema CI job applies this SQL to a clean PostgreSQL 17 instance and checks that all public tables have RLS enabled.
+
+
+## Browser sync outbox (Phase 1)
+The web client now records changed local domains in an idempotent browser outbox and, when configured, uploads snapshots to `offline_operations` using the authenticated user's session and the publishable key. It never embeds a service-role key. Configure `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_DB_SCHEMA`, and `VITE_ACADEMY_ID` in the Pages build environment.
+
+**Important boundary:** this is a durable sync inbox, not yet a domain-table replay worker. A trusted server-side worker must validate each `ui_state_snapshot` operation and apply it to the normalized academy tables. Until real Supabase Auth accounts, the target schema, RLS membership, and that worker are deployed and verified, the demo login remains local-only and must not be treated as production persistence. The SQL draft currently qualifies tables under `public`; set the schema variable only to the schema that has actually been migrated and exposed in Supabase.

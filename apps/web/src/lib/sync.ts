@@ -1,0 +1,152 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+
+type SyncState = 'not_configured' | 'waiting_for_auth' | 'pending' | 'synced' | 'error'
+type PendingSnapshot = {
+  id: string
+  storageKey: string
+  payload: unknown
+  createdAt: string
+}
+type SyncConfig = {
+  url: string
+  publishableKey: string
+  schema: string
+  academyId: string
+}
+
+const OUTBOX_KEY = 'ward-sync-outbox-v1'
+let client: SupabaseClient | null = null
+let activeFlush: Promise<{ state: SyncState; message: string }> | null = null
+
+function readConfig(): SyncConfig | null {
+  const env = import.meta.env
+  const url = env.VITE_SUPABASE_URL?.trim()
+  const publishableKey = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
+  const schema = env.VITE_SUPABASE_DB_SCHEMA?.trim()
+  const academyId = env.VITE_ACADEMY_ID?.trim()
+  if (!url || !publishableKey || !schema || !academyId) return null
+  return { url, publishableKey, schema, academyId }
+}
+
+function getClient(config: SyncConfig): SupabaseClient {
+  if (!client) {
+    client = createClient(config.url, config.publishableKey, {
+      db: { schema: config.schema },
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    })
+  }
+  return client
+}
+
+function readOutbox(): PendingSnapshot[] {
+  try {
+    const raw = localStorage.getItem(OUTBOX_KEY)
+    const parsed: unknown = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed as PendingSnapshot[] : []
+  } catch {
+    return []
+  }
+}
+
+function writeOutbox(items: PendingSnapshot[]): void {
+  try {
+    localStorage.setItem(OUTBOX_KEY, JSON.stringify(items))
+  } catch (error) {
+    console.error('[Wird sync] Could not persist local outbox', error)
+  }
+}
+
+/** Store the latest snapshot per local domain; repeated edits coalesce before upload. */
+export function enqueueLocalSnapshot(storageKey: string, payload: unknown): void {
+  if (typeof window === 'undefined') return
+  const items = readOutbox()
+  const existingIndex = items.findIndex(item => item.storageKey === storageKey)
+  const next: PendingSnapshot = {
+    id: existingIndex >= 0 ? items[existingIndex].id : crypto.randomUUID(),
+    storageKey,
+    payload,
+    createdAt: new Date().toISOString(),
+  }
+  if (existingIndex >= 0) items[existingIndex] = next
+  else items.push(next)
+  writeOutbox(items)
+}
+
+export function getLocalSyncStatus(): { state: SyncState; pending: number; message: string } {
+  const pending = readOutbox().length
+  if (!readConfig()) {
+    return { state: 'not_configured', pending, message: 'المزامنة السحابية غير مهيأة؛ البيانات محفوظة على هذا الجهاز.' }
+  }
+  return pending
+    ? { state: 'pending', pending, message: `في انتظار المزامنة: ${pending} عنصر` }
+    : { state: 'waiting_for_auth', pending: 0, message: 'جاهز للمزامنة بعد تسجيل الدخول بحساب أكاديمي حقيقي.' }
+}
+
+/**
+ * Uploads idempotent snapshots to the protected offline_operations inbox.
+ * A server-side worker must validate and apply these operations to domain tables;
+ * this browser client never receives or uses a service-role key.
+ */
+export function flushLocalOutbox(): Promise<{ state: SyncState; message: string }> {
+  if (activeFlush) return activeFlush
+  activeFlush = (async () => {
+    const config = readConfig()
+    if (!config) {
+      return { state: 'not_configured' as const, message: 'أضف إعدادات Supabase المطلوبة لتفعيل المزامنة.' }
+    }
+
+    const supabase = getClient(config)
+    const { data: { user }, error: authError } = await supabase.auth.getUser()
+    if (authError) return { state: 'error' as const, message: authError.message }
+    if (!user) return { state: 'waiting_for_auth' as const, message: 'سجّل الدخول بحساب أكاديمي حقيقي لبدء المزامنة.' }
+
+    let pending = readOutbox()
+    if (!pending.length) return { state: 'synced' as const, message: 'كل التغييرات المحلية أُرسلت.' }
+
+    for (const item of pending) {
+      const { error } = await supabase.from('offline_operations').upsert({
+        academy_id: config.academyId,
+        client_operation_id: item.id,
+        operation_type: 'ui_state_snapshot',
+        payload: {
+          storage_key: item.storageKey,
+          snapshot: item.payload,
+          captured_at: item.createdAt,
+        },
+        status: 'queued',
+        created_by: user.id,
+      }, { onConflict: 'academy_id,client_operation_id' })
+
+      if (error) return { state: 'error' as const, message: error.message }
+      pending = pending.filter(current => current.id !== item.id)
+      writeOutbox(pending)
+    }
+    return { state: 'synced' as const, message: 'تم إرسال التغييرات إلى صندوق المزامنة.' }
+  })().finally(() => { activeFlush = null })
+  return activeFlush
+}
+
+export function SyncIndicator() {
+  const [status, setStatus] = useState(getLocalSyncStatus)
+  useEffect(() => {
+    let alive = true
+    const refresh = async () => {
+      const result = await flushLocalOutbox()
+      if (alive) setStatus({ ...getLocalSyncStatus(), state: result.state, message: result.message })
+    }
+    void refresh()
+    const timer = window.setInterval(() => { void refresh() }, 15000)
+    const onOnline = () => { void refresh() }
+    window.addEventListener('online', onOnline)
+    return () => {
+      alive = false
+      window.clearInterval(timer)
+      window.removeEventListener('online', onOnline)
+    }
+  }, [])
+  const tone = status.state === 'synced' ? 'sync-ok' : status.state === 'error' ? 'sync-error' : 'sync-pending'
+  return <span className={`sync-indicator ${tone}`} title={status.message} aria-live="polite">
+    <span className="sync-dot" />
+    {status.state === 'synced' ? 'متزامن' : status.state === 'not_configured' ? 'محلي' : status.state === 'error' ? 'تعذّرت المزامنة' : status.pending ? `معلّق ${status.pending}` : 'بانتظار الدخول'}
+  </span>
+}

@@ -81,3 +81,10 @@
 .request-actions{display:flex;gap:8px;flex-wrap:wrap}
 .request-actions .btn{font-size:9px}
 @media(max-width:620px){.assessment-grid{grid-template-columns:1fr}.student-request-history>div{align-items:flex-start;flex-direction:column}}
+
+
+/* Local/cloud sync status */
+.sync-indicator{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line,#e7e9e8);border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;color:var(--muted,#68736f);background:var(--surface,#fff)}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.sync-ok{color:#16845d}.sync-error{color:#b42318}.sync-pending{color:#92702a}
+@media(max-width:640px){.sync-indicator{font-size:10px;padding:6px 8px}}

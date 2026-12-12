@@ -1,4 +1,5 @@
-import { useState, useEffect, type ReactNode, type FormEvent, type Dispatch, type SetStateAction } from 'react'
+import { useState, useEffect, useRef, type ReactNode, type FormEvent, type Dispatch, type SetStateAction } from 'react'
+import { enqueueLocalSnapshot, flushLocalOutbox, getLocalSyncStatus } from './lib/sync'
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import {
   BookOpen, ArrowLeft, ArrowUpLeft, CalendarDays, Check, CheckCircle2,
@@ -23,7 +24,13 @@ type TeacherReview = {id:string;student:string;teacher:string;sessionId:string;s
 type PostponementRequest = {id:string;sessionId:string;student:string;sessionTitle:string;originalDate:string;originalTime:string;proposedDate:string;proposedTime:string;reason:string;status:'pending'|'approved'|'rejected';reviewNote:string;createdAt:string};
 function useStoredState<T>(key:string,initial:T):[T,Dispatch<SetStateAction<T>>]{
  const [value,setValue]=useState<T>(()=>{try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw) as T:initial}catch{return initial}});
- useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}},[key,value]);
+ const firstWrite=useRef(true);
+ useEffect(()=>{
+  try{localStorage.setItem(key,JSON.stringify(value))}catch{}
+  if(firstWrite.current){firstWrite.current=false;return}
+  enqueueLocalSnapshot(key,value);
+  void flushLocalOutbox();
+ },[key,value]);
  return [value,setValue];
 }
 const initialSessions:SessionRecord[]=[
@@ -84,7 +91,7 @@ function AppShell({user,onLogout,children,active}:{user:User;onLogout:()=>void;c
  ? [['/teacher','نظرة عامة',LayoutDashboard],['/teacher?tab=profile','ملفي الشخصي',UserRound],['/teacher?tab=calendar','الكاليندر',CalendarDays],['/teacher?tab=students','طلابي',Users],['/teacher?tab=reviews','التقييم',Star],['/teacher?tab=chat','الشات',MessageCircle]] as const
  : [['/admin','لوحة التحكم',LayoutDashboard],['/admin?tab=people','المستخدمون',Users],['/admin?tab=sessions','الحصص',CalendarDays],['/admin?tab=postponements','طلبات التأجيل',CalendarClock],['/admin?tab=chats','الشات',MessageCircle]] as const
  return <div className="app-shell"><aside className={mobile?'sidebar open':'sidebar'}><div className="side-brand"><Brand/><button className="close-side" onClick={()=>setMobile(false)}><X/></button></div><div className="side-user"><div className="user-avatar">{user.name.slice(0,1)}</div><div><b>{user.name}</b><small>{roleNames[user.role]}</small></div></div><nav className="side-nav">{nav.map(([to,label,Icon])=><a key={label} href={to} onClick={()=>setMobile(false)} className={(active===label?'selected':'')}><Icon size={18}/>{label}</a>)}</nav><div className="side-bottom"><div className="support-mini"><ShieldCheck size={18}/><span>مساحة آمنة ومنظمة<br/><small>بإدارة وِرد أكاديمي</small></span></div><button onClick={onLogout}><LogOut size={17}/> تسجيل الخروج</button></div></aside>
- <div className="app-main"><header className="app-topbar"><button className="mobile-toggle" onClick={()=>setMobile(!mobile)}><Menu/></button><div><span className="top-date">السبت، 12 ديسمبر 2026</span><b>مرحبًا، {user.name.split(' ')[0]} 👋</b></div><div className="top-actions"><button className="top-icon"><Bell size={18}/><i/></button><div className="top-avatar">{user.name.slice(0,1)}</div></div></header><main className="dashboard-content">{children}</main></div>
+ <div className="app-main"><header className="app-topbar"><button className="mobile-toggle" onClick={()=>setMobile(!mobile)}><Menu/></button><div><span className="top-date">السبت، 12 ديسمبر 2026</span><b>مرحبًا، {user.name.split(' ')[0]} 👋</b></div><div className="top-actions"><SyncIndicator/><button className="top-icon"><Bell size={18}/><i/></button><div className="top-avatar">{user.name.slice(0,1)}</div></div></header><main className="dashboard-content">{children}</main></div>
  {mobile&&<button className="sidebar-scrim" onClick={()=>setMobile(false)} aria-label="إغلاق القائمة"/>}</div>
 }
 
