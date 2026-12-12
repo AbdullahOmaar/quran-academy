@@ -10,7 +10,7 @@ assert.ok(!app.includes('عرض الملف الشخصي'),'Public teacher profil
 assert.ok(!app.includes('إنشاء حساب'),'Self signup must not be present')
 console.log('PASS: corrected five-role-page scope and prohibited flows are checked.')
 
-const sync=readFileSync('src/lib/sync.ts','utf8')
+const sync=readFileSync('src/lib/sync.tsx','utf8')
 assert.ok(sync.includes("offline_operations"),'Sync must use the protected offline operations inbox')
 assert.ok(sync.includes("client_operation_id"),'Sync must be idempotent')
 assert.ok(sync.includes("getUser()"),'Sync must require a verified Supabase user')
