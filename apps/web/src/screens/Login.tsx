@@ -33,7 +33,7 @@ export default function Login() {
       sessionStorage.setItem('wird-token',session.access_token);
       localStorage.setItem('werd_access_token',session.access_token);
       const context=await getAppContext();
-      window.location.href=context.role==='owner'||context.role==='admin'?'?admin-operations':context.role==='teacher'?'?profiles&role=teacher':context.role==='student'?'?student-home':context.role==='guardian'?'?guardian':'?account';
+      window.location.href=authenticatedLandingRoute(context.role);
     } catch(e) { setError((e as Error).message); }
     finally { setBusy(false); }
   }
