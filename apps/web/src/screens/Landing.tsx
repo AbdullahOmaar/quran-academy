@@ -4,7 +4,7 @@ import { tokens } from '../tokens';
 export default function Landing() {
   return (
     <main dir="rtl" style={{ minHeight: '100dvh', background: '#fff', fontFamily: tokens.font.ui, color: '#173F3A', boxSizing: 'border-box', overflowX: 'hidden' }}>
-      <header style={{ height: 72, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid #EEF2F1' }}>
+      <header style={{ height: 72, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', background: 'transparent' }}>
         <strong style={{ fontSize: 24, color: '#17665E' }}>وِرد أكاديمي</strong>
         <a href="?login" style={{ background: '#17665E', color: '#fff', padding: '12px 28px', borderRadius: 8, textDecoration: 'none', fontWeight: 700 }}>تسجيل الدخول</a>
       </header>
