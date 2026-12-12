@@ -63,3 +63,6 @@
 .session-admin-row b{font-size:10px;color:#36584d}.session-admin-row small{font-size:8px;color:#87968d;line-height:1.7}
 .session-admin-row .plain-link{border:0;background:transparent;color:#8a655c;font-size:9px;cursor:pointer}.session-admin-row .plain-link:disabled{opacity:.35;cursor:not-allowed}
 .session-join-link{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border-radius:8px;background:#0c7775;color:white;text-decoration:none;font-size:9px;white-space:nowrap}
+
+.session-control-btn{border:0;border-radius:8px;background:#0b7774;color:white;padding:7px 10px;font-size:9px;white-space:nowrap;cursor:pointer}
+.session-control-btn.finish{background:#edf3ee;color:#3f6c5c}
