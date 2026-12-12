@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { authenticatedLandingRoute, profileEntryRoute } from './profile-routing';
+import { authenticatedLandingRoute, authenticatedProfileRole, profileEntryRoute } from './profile-routing';
 
 describe('authenticated profile entry',()=>{
-  it('routes a signed-in student to the student-owned profile route',()=>{
+  it('resolves the student profile only from a student membership',()=>{\n    expect(authenticatedProfileRole('student')).toBe('student');\n    expect(authenticatedProfileRole('teacher')).toBe('teacher');\n    expect(authenticatedProfileRole('admin')).toBeNull();\n  });\n  it('routes a signed-in student to the student-owned profile route',()=>{
     expect(profileEntryRoute('ready','student')).toBe('?profile');
     expect(authenticatedLandingRoute('student')).toBe('?profile');
   });
