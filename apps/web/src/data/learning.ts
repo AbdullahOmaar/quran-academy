@@ -34,6 +34,7 @@ export type Evaluation = {
 
 export type Conversation = { id: string; subject: string | null; updated_at: string; unread_count: number };
 export type ChatMessage = { id: string; conversation_id: string; sender_person_id: string; body: string; created_at: string; read_at: string | null };
+export type AppNotification = { id: string; title: string; body: string; href: string; created_at: string; read_at: string | null };
 
 function token() {
   const value = sessionStorage.getItem('wird-token') || localStorage.getItem('werd_access_token');
@@ -103,6 +104,12 @@ export async function listSessions(context: AppContext): Promise<AcademySession[
   if (context.teacherProfileId) return rest('academy_sessions', `select=*&tenant_id=eq.${context.tenantId}&teacher_profile_id=eq.${context.teacherProfileId}&order=starts_at.asc`);
   if (context.role === 'owner' || context.role === 'admin') return rest('academy_sessions', `select=*&tenant_id=eq.${context.tenantId}&order=starts_at.asc`);
   return [];
+}
+
+export async function listSessionStudentIds(context: AppContext, sessionId: string): Promise<string[]> {
+  if (!context.teacherProfileId && !['owner','admin'].includes(context.role)) return [];
+  const rows = await rest<{ student_profile_id: string }[]>('session_participants', `select=student_profile_id&tenant_id=eq.${context.tenantId}&session_id=eq.${sessionId}`);
+  return rows.map(row => row.student_profile_id);
 }
 
 export async function listWird(context: AppContext): Promise<WirdEntry[]> {
@@ -185,6 +192,18 @@ export async function markConversationRead(context: AppContext, conversationId: 
 }
 export async function startConversation(context: AppContext, otherMembershipId: string, subject?: string): Promise<string> {
   return rpc('qa_create_conversation', { p_tenant: context.tenantId, p_other_membership: otherMembershipId, p_subject: subject ?? null });
+}
+
+export async function listNotifications(context: AppContext): Promise<AppNotification[]> {
+  return rest('notifications', `select=id,title,body,href,created_at,read_at&tenant_id=eq.${context.tenantId}&recipient_person_id=eq.${context.personId}&order=created_at.desc&limit=50`);
+}
+
+export async function markNotificationRead(context: AppContext, notificationId: string): Promise<void> {
+  await rest('notifications', `id=eq.${notificationId}&tenant_id=eq.${context.tenantId}&recipient_person_id=eq.${context.personId}`, { method: 'PATCH', body: JSON.stringify({ read_at: new Date().toISOString() }) });
+}
+
+export async function markAllNotificationsRead(context: AppContext): Promise<void> {
+  await rest('notifications', `tenant_id=eq.${context.tenantId}&recipient_person_id=eq.${context.personId}&read_at=is.null`, { method: 'PATCH', body: JSON.stringify({ read_at: new Date().toISOString() }) });
 }
 
 export async function adminCreateUser(context: AppContext, input: { display_name: string; phone: string; role: 'student' | 'teacher' | 'assistant'; branch_scope_id?: string | null }) {

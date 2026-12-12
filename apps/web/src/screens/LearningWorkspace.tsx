@@ -9,6 +9,8 @@ import {
 } from '../data/learning';
 import { listChatContacts, listAssignedStudents, type ChatContact, type AssignedStudent } from '../data/learning-lookups';
 import { listAdminSessionOptions, type AdminOption } from '../data/learning-admin-lookups';
+import { shiftCalendarAnchor } from '../domain/calendar';
+import { isE164Phone } from '../domain/phone';
 
 const C = tokens.color;
 const card: React.CSSProperties = { background: C.surface, border: '1px solid ' + C.border, borderRadius: tokens.radius.card, padding: 20, maxWidth: 920 };
@@ -32,7 +34,6 @@ function useContextState() {
 
 export function LearningCalendar() {
   const { context, loading: contextLoading, error: contextError } = useContextState();
-  useEffect(() => { if (context?.role === 'student' || context?.role === 'teacher') window.location.replace('?profile&tab=calendar'); }, [context]);
   const [sessions, setSessions] = useState<AcademySession[]>([]);
   const [loading, setLoading] = useState(false), [error, setError] = useState('');
   const [period, setPeriod] = useState<'weekly'|'monthly'>('weekly');
@@ -43,7 +44,7 @@ export function LearningCalendar() {
   const days = useMemo(() => { const first = new Date(start); if (period === 'monthly') first.setDate(first.getDate() - ((first.getDay()+6)%7)); return Array.from({length: period === 'weekly' ? 7 : 42}, (_,i) => { const d = new Date(first); d.setDate(d.getDate()+i); return d; }); }, [start, period]);
   const key = (d: Date) => [d.getFullYear(),d.getMonth(),d.getDate()].join('-');
   const onDay = (d: Date) => sessions.filter(s => key(new Date(s.starts_at)) === key(d)).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
-  const move = (n: number) => { const d = new Date(anchor); if (period === 'weekly') d.setDate(d.getDate()+7*n); else d.setMonth(d.getMonth()+n); setAnchor(d); setSelected(d); };
+  const move = (n: number) => { const d = shiftCalendarAnchor(anchor,n,period); setAnchor(d); setSelected(d); };
   const selectedSessions = onDay(selected);
   return <Page title="التقويم والحصص"><p style={{color:C.muted,marginTop:0}}>مواعيد حصصك المسجلة في الأكاديمية</p><section style={card}>
     <div style={{display:'flex',gap:8,justifyContent:'space-between',alignItems:'center',flexWrap:'wrap'}}><strong>{new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(anchor)}</strong><div style={{display:'flex',gap:6}}><button style={quiet} onClick={()=>move(-1)}>السابق</button><button style={quiet} onClick={()=>{const d=new Date();setAnchor(d);setSelected(d);}}>اليوم</button><button style={quiet} onClick={()=>move(1)}>التالي</button></div></div>
@@ -82,7 +83,7 @@ export function EvaluationWorkspace() {
   const reload=async(c:AppContext)=>{setLoading(true);try{const [s,e,st]=await Promise.all([listSessions(c),listEvaluations(c),listAssignedStudents(c)]);setSessions(s);setEntries(e);setStudents(st);}catch(e: any){setError((e as Error).message);}finally{setLoading(false);}};
   useEffect(()=>{if(context)void reload(context);},[context]);
   const submit=async(e:React.FormEvent)=>{e.preventDefault();if(!context)return;const session=sessions.find(s=>s.id===sessionId);if(!session){setError('اختر الحصة المرتبطة بالتقييم.');return;}setSaving(true);setError('');setSuccess('');
-    try{if(context.studentProfileId)await createEvaluation(context,{evaluation_type:'teacher',session_id:session.id,teacher_profile_id:session.teacher_profile_id,score,comment});else if(context.teacherProfileId){if(!studentId)throw new Error('اختر الطالب الذي ستقيّمه.');await createEvaluation(context,{evaluation_type:'student',session_id:session.id,student_profile_id:studentId,score,comment});}else throw new Error('هذا الدور لا يملك صلاحية إنشاء تقييم.');setSuccess('تم إرسال التقييم.');setComment('');await reload(context);}catch(e: any){setError((e as Error).message.includes('23505')?'سبق تسجيل تقييم لهذه الحصة.':(e as Error).message);}finally{setSaving(false);}
+    try{if(context.studentProfileId)await createEvaluation(context,{evaluation_type:'teacher',session_id:session.id,teacher_profile_id:session.teacher_profile_id,score,comment});else if(context.teacherProfileId){if(!studentId)throw new Error('اختر الطالب الذي ستقيّمه.');await createEvaluation(context,{evaluation_type:'student',session_id:session.id,student_profile_id:studentId,score,comment});}else throw new Error('هذا الدور لا يملك صلاحية إنشاء تقييم.');setSuccess('تم إرسال التقييم.');setComment('');await reload(context);}catch(e: any){setError((e as Error).message.includes('23505')?'سبق تسجيل تقييم لهذا الطالب في الحصة.':(e as Error).message);}finally{setSaving(false);}
   };
   const canEvaluate=!!context&&(!!context.studentProfileId||!!context.teacherProfileId);
   return <Page title="التقييمات"><p style={{color:C.muted,marginTop:0}}>نتائج وتقييمات الحصص السابقة</p><section style={card}>{contextLoading||loading?<p role="status">جارٍ تحميل التقييمات…</p>:contextError?<Feedback error={contextError}/>:<><h2 style={{fontSize:19,marginTop:0}}>سجل التقييمات</h2>{entries.length?entries.map(e=><article key={e.id} style={{borderTop:'1px solid '+C.border,padding:'12px 0'}}><strong>{e.evaluation_type==='teacher'?'تقييم المعلم':'تقييم الطالب'} · {'★'.repeat(e.score)}</strong><small style={{display:'block',color:C.muted}}>{new Date(e.created_at).toLocaleDateString('ar-EG')} · {e.status}</small>{e.comment&&<p>{e.comment}</p>}</article>):<p style={{color:C.muted}}>لا توجد تقييمات حتى الآن.</p>}</>}
@@ -97,6 +98,8 @@ export function ChatWorkspace() {
   const [loading,setLoading]=useState(false),[sending,setSending]=useState(false),[error,setError]=useState('');
   const reload=async(c:AppContext)=>{setLoading(true);try{const [cs,people]=await Promise.all([listConversations(c),listChatContacts(c)]);setConversations(cs);setContacts(people);}catch(e: any){setError((e as Error).message);}finally{setLoading(false);}};
   useEffect(()=>{if(context)void reload(context);},[context]);
+  useEffect(()=>{if(!context||!selected)return;let alive=true;const refresh=async()=>{try{const next=await listMessages(context,selected);if(alive)setMessages(next);await markConversationRead(context,selected);}catch(e:any){if(alive)setError((e as Error).message);}};const timer=window.setInterval(()=>void refresh(),5000);return()=>{alive=false;window.clearInterval(timer);};},[context,selected]);
+  useEffect(()=>{if(!context)return;let alive=true;const refresh=async()=>{try{const next=await listConversations(context);if(alive)setConversations(next);}catch{}};const timer=window.setInterval(()=>void refresh(),15000);return()=>{alive=false;window.clearInterval(timer);};},[context]);
   const open=async(id:string)=>{if(!context)return;setSelected(id);setError('');try{setMessages(await listMessages(context,id));await markConversationRead(context,id);setConversations(old=>old.map(c=>c.id===id?{...c,unread_count:0}:c));}catch(e: any){setError((e as Error).message);}};
   const start=async()=>{if(!context||!contact)return;try{const id=await startConversation(context,contact,subject);setSubject('');setContact('');await reload(context);await open(id);}catch(e: any){setError((e as Error).message);}};
   const send=async(e:React.FormEvent)=>{e.preventDefault();if(!context||!selected||!body.trim())return;setSending(true);setError('');try{const m=await sendMessage(context,selected,body);setMessages(old=>[...old,m]);setBody('');}catch(e: any){setError((e as Error).message);}finally{setSending(false);}};
@@ -111,7 +114,7 @@ export function AdminOperations() {
   const [session,setSession]=useState({halaqa_id:'',teacher_profile_id:'',title:'حصة تحفيظ',starts_at:'',ends_at:'',student_ids:[] as string[],provider:'zoom',join_url:''});
   useEffect(()=>{if(context&&['owner','admin'].includes(context.role)){setLoading(true);listAdminSessionOptions(context).then(setOptions).catch(e=>setError(e.message)).finally(()=>setLoading(false));}},[context]);
   const teachers=options.filter(o=>o.kind==='teacher'),students=options.filter(o=>o.kind==='student'),halaqat=options.filter(o=>o.kind==='halaqa');
-  const createPerson=async(e:React.FormEvent)=>{e.preventDefault();if(!context)return;setError('');setSuccess('');if(!/^\\+[1-9]\\d{7,14}$/.test(person.phone.trim())){setError('اكتب رقم الهاتف بالصيغة الدولية، مثال +201xxxxxxxxx.');return;}setBusy(true);try{await adminCreateUser(context,{...person,phone:person.phone.trim()});setSuccess('تم إنشاء الحساب وربطه بالدور. يتطلب الدخول إعداد مزود SMS في Supabase.');setPerson({display_name:'',phone:'',role:'student'});}catch(e: any){setError(e.message);}finally{setBusy(false);}};
+  const createPerson=async(e:React.FormEvent)=>{e.preventDefault();if(!context)return;setError('');setSuccess('');if(!isE164Phone(person.phone)){setError('اكتب رقم الهاتف بالصيغة الدولية، مثال +201xxxxxxxxx.');return;}setBusy(true);try{await adminCreateUser(context,{...person,phone:person.phone.trim()});setSuccess('تم إنشاء الحساب وربطه بالدور. يتطلب الدخول إعداد مزود SMS في Supabase.');setPerson({display_name:'',phone:'',role:'student'});}catch(e: any){setError(e.message);}finally{setBusy(false);}};
   const createSession=async(e:React.FormEvent)=>{e.preventDefault();if(!context)return;setError('');setSuccess('');if(!session.halaqa_id||!session.teacher_profile_id||!session.starts_at||!session.ends_at||session.student_ids.length===0){setError('أكمل الحلقة والمعلم ووقت البداية والنهاية واختر طالبًا واحدًا على الأقل.');return;}setBusy(true);try{await adminCreateSession(context,session);setSuccess('تم إنشاء الحصة وإسناد الطلاب. ستظهر في تقويم كل مشارك.');setSession(s=>({...s,title:'حصة تحفيظ',starts_at:'',ends_at:'',student_ids:[],join_url:''}));}catch(e: any){setError(e.message.includes('teacher_conflict')?'يوجد تعارض في جدول المعلم.':e.message.includes('student_conflict')?'يوجد تعارض في جدول أحد الطلاب.':e.message);}finally{setBusy(false);}};
   if(contextLoading||loading)return <Page title="إدارة المستخدمين والحصص"><p role="status">جارٍ تحميل البيانات…</p></Page>;
   if(contextError||!context)return <Page title="إدارة المستخدمين والحصص"><Feedback error={contextError||'يلزم تسجيل الدخول.'}/></Page>;

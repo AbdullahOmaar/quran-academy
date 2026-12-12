@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { tokens } from '../tokens';
 import { ADMIN_KPIS, ADMIN_SECTIONS, type AdminSectionId } from './data';
 import { fetchAdminSection, type AdminRow } from './service';
+import { getAppContext, type AppContext } from '../data/learning';
 import MediaReview from './MediaReview';
 import { PackagesPayment, TeacherDues, Safeguarding, ReportsPanel, BalancePanel, CertificatesPanel, SupervisionPanel } from './OpsPanels';
 
@@ -37,22 +38,32 @@ export default function Admin() {
   const [sheet, setSheet] = useState(false);
   const [liveRows, setLiveRows] = useState<AdminRow[] | null>(null);
   const [conn, setConn] = useState('بيانات تجريبية');
+  const [context,setContext] = useState<AppContext|null>(null);
+  const [authLoading,setAuthLoading] = useState(true);
+  const [authError,setAuthError] = useState('');
+  useEffect(() => { let alive=true; getAppContext().then(value=>{if(alive)setContext(value);}).catch(e=>{if(alive)setAuthError((e as Error).message);}).finally(()=>{if(alive)setAuthLoading(false);}); return()=>{alive=false;}; },[]);
   useEffect(() => {
+    if (!context) return;
     let alive = true;
-    fetchAdminSection(section, localStorage.getItem('werd_access_token')).then((r) => {
+    setLiveRows(null); setConn('جارٍ تحميل البيانات…');
+    const access = sessionStorage.getItem('wird-token') || localStorage.getItem('werd_access_token');
+    fetchAdminSection(section, access, fetch, context.tenantId).then((r) => {
       if (!alive) return;
       if (r.state === 'live') { setLiveRows(r.rows); setConn('متصل بقاعدة البيانات'); }
       else { setLiveRows(null); setConn(r.reason); }
     });
     return () => { alive = false; };
-  }, [section]);
+  }, [section, context?.tenantId]);
   const current = ADMIN_SECTIONS.find((s) => s.id === section)!;
   const rows = useMemo(() => {
     const extra = (added[section] ?? []).map((name) => ({ name, detail: 'أُضيف الآن — بانتظار الحفظ في قاعدة البيانات', status: 'جديد', tone: 'info' as const }));
     return [...extra, ...(liveRows ?? current.rows)].filter((r) => r.name.includes(query) || r.detail.includes(query));
   }, [added, section, current, query, liveRows]);
-  const go = (id: AdminSectionId) => { setSection(id); setQuery(''); setDraft(''); setNotice(''); setSheet(false); };
+  const go = (id: AdminSectionId) => { setSection(id); setQuery(''); setDraft(''); setNotice(''); setSheet(false); const params=new URLSearchParams(window.location.search);params.set('admin','');params.set('section',id);window.history.replaceState({},'',`${window.location.pathname}?${params.toString()}`); };
 
+  if(authLoading)return <main dir="rtl" style={{minHeight:'100dvh',background:C.canvas,padding:32,fontFamily:tokens.font.ui}}><p role="status">جارٍ التحقق من صلاحيات الإدارة…</p></main>;
+  if(authError||!context)return <main dir="rtl" style={{minHeight:'100dvh',background:C.canvas,padding:32,fontFamily:tokens.font.ui}}><section style={{...card,maxWidth:560,margin:'40px auto'}}><h1>تعذر فتح لوحة الإدارة</h1><p role="alert" style={{color:C.danger}}>{authError||'يلزم تسجيل الدخول.'}</p><a href="?login" style={{color:C.interactive}}>تسجيل الدخول</a></section></main>;
+  if(!['owner','admin'].includes(context.role))return <main dir="rtl" style={{minHeight:'100dvh',background:C.canvas,padding:32,fontFamily:tokens.font.ui}}><section style={{...card,maxWidth:560,margin:'40px auto'}}><h1>غير مصرح</h1><p>لوحة الإدارة متاحة للمالك والأدمن فقط.</p><a href="?account" style={{color:C.interactive}}>العودة إلى الحساب</a></section></main>;
   return (
     <main dir="rtl" style={{ minHeight: '100dvh', background: C.canvas, color: C.text, fontFamily: tokens.font.ui, display: 'flex' }}>
       <aside className="admin-sidebar" aria-label="أقسام لوحة الأدمن"
@@ -87,8 +98,9 @@ export default function Admin() {
               <option>أكاديمية أ</option><option>أكاديمية ب</option><option>كل الأكاديميات</option>
             </select>
           </label>
+          <a href="?admin&section=users" style={{height:44,display:'inline-flex',alignItems:'center',padding:'0 14px',borderRadius:10,border:hairline,background:C.surface,color:C.text,textDecoration:'none',fontWeight:600,whiteSpace:'nowrap'}}>قائمة المستخدمين</a>
           <a href="?admin-operations" style={{height:44,display:'inline-flex',alignItems:'center',padding:'0 14px',borderRadius:10,background:C.interactive,color:'#fff',textDecoration:'none',fontWeight:600,whiteSpace:'nowrap'}}>إضافة مستخدم / حصة</a>
-        </header>
+</header>
 
         <div className="admin-content" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 1240, width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
           {section === 'overview' ? (
@@ -185,16 +197,16 @@ export default function Admin() {
                     ))}
                   </tbody>
                 </table>
-                {rows.length === 0 && <p style={muted}>لا نتائج مطابقة — جرّب كلمة أخرى، أو أضف بندًا جديدًا من الأسفل.</p>}
+                {rows.length === 0 && <p style={muted}>{section === 'users' ? (liveRows === null ? conn : 'لا يوجد مستخدمون مطابقون للبحث.') : 'لا نتائج مطابقة — جرّب كلمة أخرى، أو أضف بندًا جديدًا من الأسفل.'}</p>}
               </div>
-              <form onSubmit={(e) => { e.preventDefault(); if (!draft.trim()) return;
+              {section === 'users' ? <div style={{marginTop:18,display:'flex',justifyContent:'flex-start'}}><a href="?admin-operations" style={{...btn,display:'inline-flex',alignItems:'center',background:C.interactive,color:'#fff',textDecoration:'none'}}>إضافة مستخدم برقم الهاتف</a></div> : <form onSubmit={(e) => { e.preventDefault(); if (!draft.trim()) return;
                   setAdded((p) => ({ ...p, [section]: [draft.trim(), ...(p[section] ?? [])] }));
                   setNotice(`اتضاف «${draft.trim()}» في ${current.label} — هيتحفظ في قاعدة البيانات عند ربط القسم.`); setDraft(''); }}
                 style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 18 }}>
                 <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`اسم جديد في ${current.label}`} aria-label={`إضافة في ${current.label}`}
                   style={{ flex: 1, minWidth: 200, height: 44, padding: '0 14px', borderRadius: 10, border: hairline, fontSize: 15, boxSizing: 'border-box', fontFamily: 'inherit' }} />
                 <button type="submit" style={{ ...btn, border: 0, background: C.interactive, color: '#fff' }}>{current.action}</button>
-              </form>
+              </form>}
               {notice && <p role="status" style={{ margin: '12px 0 0', color: C.success, fontWeight: 600 }}>✓ {notice}</p>}
             </section>
             </>
