@@ -4,11 +4,11 @@ import Shell from './Shell';
 import { getAppContext,listSessions,listWird,listEvaluations,listConversations,type AppContext,type AcademySession,type WirdEntry,type Evaluation,type Conversation } from '../data/learning';
 import { listAssignedStudents,type AssignedStudent } from '../data/learning-lookups';
 import { authenticatedProfileRole } from '../domain/profile-routing';
+import { loadMediaItems, teacherPublished } from '../admin/media';
+import { approvedProfilePosts, loadProfilePosts } from '../admin/profile-posts';
 
 type Role='student'|'teacher';
 type ProfileRecord={bio:string|null;age_years:number|null;country:string|null;languages:string[];learning_goal?:string|null;level?:string|null;experience_years?:number|null;ijazat?:string[];services?:string[]};
-type TeacherMedia={id:string;kind:string;title:string;media_url:string|null;status:string};
-type TeacherPost={id:string;body:string;created_at:string;status:string};
 const C=tokens.color;
 const card:React.CSSProperties={background:C.surface,border:'1px solid '+C.border,borderRadius:16,padding:20};
 const muted:React.CSSProperties={color:C.muted};
@@ -28,8 +28,8 @@ export default function Profiles(){
  const [evaluations,setEvaluations]=useState<Evaluation[]>([]);
  const [conversations,setConversations]=useState<Conversation[]>([]);
  const [students,setStudents]=useState<AssignedStudent[]>([]);
- const [media,setMedia]=useState<TeacherMedia[]>([]);
- const [posts,setPosts]=useState<TeacherPost[]>([]);
+ const [media,setMedia]=useState<ReturnType<typeof loadMediaItems>>([]);
+ const [posts,setPosts]=useState<ReturnType<typeof loadProfilePosts>>([]);
  const [tab,setTab]=useState('');
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState('');
@@ -47,8 +47,8 @@ export default function Profiles(){
     listSessions(c),listWird(c),listEvaluations(c),listConversations(c),
     rows<ProfileRecord>(isTeacher?'teacher_profiles':'student_profiles','select=*&id=eq.'+(isTeacher?c.teacherProfileId:c.studentProfileId)+'&tenant_id=eq.'+c.tenantId+'&limit=1'),
     isTeacher?listAssignedStudents(c):Promise.resolve([]),
-    isTeacher?rows<TeacherMedia>('teacher_media','select=id,kind,title,media_url,status&tenant_id=eq.'+c.tenantId+'&teacher_profile_id=eq.'+c.teacherProfileId+'&status=eq.approved&order=created_at.desc'):Promise.resolve([]),
-    isTeacher?rows<TeacherPost>('teacher_profile_posts','select=id,body,created_at,status&tenant_id=eq.'+c.tenantId+'&teacher_profile_id=eq.'+c.teacherProfileId+'&status=eq.approved&order=created_at.desc'):Promise.resolve([])
+    Promise.resolve(isTeacher?loadMediaItems().filter(x=>x.teacher===c.displayName):[]),
+    Promise.resolve(isTeacher?approvedProfilePosts(loadProfilePosts(),c.displayName):[])
    ]);
    if(!alive)return;
    setContext(c);setRole(resolvedRole);setProfile(profileData[0]||null);setSessions(sessionsData);setWird(wirdData);setEvaluations(evaluationData);setConversations(conversationData);setStudents(studentData);setMedia(mediaData);setPosts(postData);
@@ -64,8 +64,9 @@ export default function Profiles(){
  const title=teacher?'معلّم في وِرد أكاديمي':'طالب في وِرد أكاديمي';
  const visibleEvaluations=evaluations.filter(e=>teacher?e.evaluation_type==='student':e.evaluation_type==='teacher');
  const upcoming=sessions.filter(s=>new Date(s.ends_at)>=new Date()).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
- const approvedMedia=media.filter(x=>x.status==='approved');
- const video=approvedMedia.find(x=>x.kind==='intro_video'&&x.media_url);
+ const approvedMedia=media.filter(x=>x.status==='معتمد');
+ const isTeacherPublished=teacherPublished(media,name);
+ const video=approvedMedia.find(x=>x.kind==='فيديو تعريفي');
  const about=profile?.bio||'لم تُضف نبذة تعريفية لهذا الحساب بعد.';
  const panel=()=>{
   if(tab==='التعريفية')return <div style={{display:'grid',gap:14}}>
@@ -74,9 +75,9 @@ export default function Profiles(){
     {teacher?<Metric label="سنوات الخبرة" value={profile?.experience_years??'غير محددة'}/>:<Metric label="المستوى" value={profile?.level||'غير محدد'}/>}
    </div>{!teacher&&profile?.learning_goal&&<p><strong>الهدف التعليمي: </strong>{profile.learning_goal}</p>}</section>
    {teacher&&<><section style={card}><h2 style={{marginTop:0}}>الإجازات والمؤهلات</h2>{profile?.ijazat?.length?profile.ijazat.map(x=><p key={x}>✓ {x}</p>):<Empty>لا توجد إجازات مسجلة على الملف بعد.</Empty>}<h3>الخدمات</h3>{profile?.services?.length?<div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{profile.services.map(x=><span key={x} style={{background:'#edf4f0',color:C.interactive,borderRadius:999,padding:'7px 12px'}}>{x}</span>)}</div>:<Empty>لم تُحدد الخدمات بعد.</Empty>}</section>
-   <section style={card}><h2 style={{marginTop:0}}>الفيديو التعريفي</h2>{video?<video controls preload="metadata" src={video.media_url||undefined} style={{width:'100%',maxHeight:360,borderRadius:12}}/>:<Empty>لا يوجد فيديو تعريفي معتمد ومتاح للعرض حاليًا.</Empty>}</section>
-   <section style={card}><h2 style={{marginTop:0}}>منشورات المعلم</h2>{posts.length?posts.map(p=><article key={p.id} style={{borderTop:'1px solid '+C.border,padding:'12px 0'}}><small style={muted}>{new Date(p.created_at).toLocaleDateString('ar-EG')}</small><p style={{lineHeight:1.8}}>{p.body}</p></article>):<Empty>لا توجد منشورات معتمدة ومسموح بعرضها حاليًا.</Empty>}</section>
-   <section style={card}><h2 style={{marginTop:0}}>عينات ومواد معتمدة</h2>{approvedMedia.filter(x=>x.kind!=='intro_video').length?approvedMedia.filter(x=>x.kind!=='intro_video').map(x=><p key={x.id}>✓ {x.title}</p>):<Empty>لا توجد مواد إضافية معتمدة.</Empty>}</section></>}
+   <section style={card}><h2 style={{marginTop:0}}>الفيديو التعريفي</h2>{video&&isTeacherPublished?<div style={{background:C.canvas,borderRadius:12,padding:16}}><strong>{video.title}</strong><p style={muted}>الفيديو معتمد من الإدارة، لكن رابط ملف الفيديو غير متاح في بيانات المحتوى الحالية.</p></div>:<Empty>لا يوجد فيديو تعريفي معتمد ومتاح للعرض حاليًا.</Empty>}</section>
+   <section style={card}><h2 style={{marginTop:0}}>منشورات المعلم</h2>{posts.length?posts.map(p=><article key={p.id} style={{borderTop:'1px solid '+C.border,padding:'12px 0'}}><small style={muted}>{p.createdAt}</small><p style={{lineHeight:1.8}}>{p.body}</p></article>):<Empty>لا توجد منشورات معتمدة ومسموح بعرضها حاليًا.</Empty>}</section>
+   <section style={card}><h2 style={{marginTop:0}}>عينات ومواد معتمدة</h2>{approvedMedia.filter(x=>x.kind!=='فيديو تعريفي').length?approvedMedia.filter(x=>x.kind!=='intro_video').map(x=><p key={x.id}>✓ {x.title}</p>):<Empty>لا توجد مواد إضافية معتمدة.</Empty>}</section></>}
    </div>;
   if(tab==='لوحة الطالب'||tab==='لوحة المعلم')return <div style={{display:'grid',gap:14}}><section style={card}><h2 style={{marginTop:0}}>ملخص {teacher?'المعلم':'الطالب'}</h2><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(135px,1fr))',gap:10}}><Metric label={teacher?'الطلاب المعيّنون':'الحصص القادمة'} value={teacher?students.length:upcoming.length}/><Metric label="الحصص المسجلة" value={sessions.length}/><Metric label={teacher?'تقييمات الطلاب':'تقييمات المعلم'} value={visibleEvaluations.length}/><Metric label={teacher?'المحادثات':'سجل الورد'} value={teacher?conversations.length:wird.length}/></div></section><section style={card}><h2 style={{marginTop:0}}>أقرب الحصص</h2>{upcoming.slice(0,4).length?upcoming.slice(0,4).map(s=><p key={s.id} style={{borderTop:'1px solid '+C.border,paddingTop:10}}><strong>{s.title}</strong><br/><small style={muted}>{fmt(s.starts_at)}</small></p>):<Empty>لا توجد حصص قادمة.</Empty>}<a href="?calendar" style={{color:C.interactive,fontWeight:700}}>فتح التقويم ←</a></section></div>;
   if(tab==='التقويم')return <section style={card}><h2 style={{marginTop:0}}>التقويم والحصص</h2>{upcoming.length?upcoming.map(s=><article key={s.id} style={{borderTop:'1px solid '+C.border,padding:'12px 0'}}><strong>{s.title}</strong><p style={{...muted,margin:'5px 0'}}>{fmt(s.starts_at)} – {new Date(s.ends_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</p>{s.join_url&&(Date.now()>=new Date(s.starts_at).getTime()-15*60*1000?<a href={s.join_url} target="_blank" rel="noreferrer" style={{color:C.interactive}}>فتح الاجتماع</a>:<small style={muted}>رابط الاجتماع سيظهر قبل الموعد بـ15 دقيقة.</small>)}</article>):<Empty>لا توجد حصص قادمة في جدولك.</Empty>}<a href="?calendar" style={{...button,marginTop:12}}>فتح التقويم الكامل</a></section>;
