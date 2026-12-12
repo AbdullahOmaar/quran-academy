@@ -24,7 +24,7 @@ export default function Landing() {
           <p style={{ color: tokens.color.muted, margin: '6px 0 0', fontSize: 17 }}>أكاديمية تحفيظ قرآن أونلاين مع محفّظين معتمدين بالإجازة: تحفيظ وتسميع وتصحيح تلاوة وأحكام ومخارج ونور البيان وعربي لغير الناطقين.</p>
         </div>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <a href="?booking" style={{ background: tokens.color.interactive, color: '#fff', padding: '14px 32px', borderRadius: 10, textDecoration: 'none', fontWeight: 700 }}>احجز حصة تجريبية</a>
+          <a href="?login" style={{ background: tokens.color.interactive, color: '#fff', padding: '14px 32px', borderRadius: 10, textDecoration: 'none', fontWeight: 700 }}>دخول الطلاب والمعلمين</a>
           <a href="?login" style={{ background: '#fff', border: `1px solid ${tokens.color.border}`, color: tokens.color.text, padding: '14px 32px', borderRadius: 10, textDecoration: 'none', fontWeight: 700 }}>تسجيل الدخول</a>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 12 }}>
@@ -33,7 +33,8 @@ export default function Landing() {
             <div style={{ padding: 20 }}><strong>محفّظون معتمدون</strong><p style={{ color: tokens.color.muted, margin: '6px 0 0' }}>ابحث وفلتر حسب الخدمة والإجازة واعرض البروفايل قبل الحجز.</p></div>
           </a>
           <div style={card}><strong>خدماتنا</strong><p style={{ color: tokens.color.muted, margin: '6px 0 0' }}>تحفيظ · أحكام تجويد · مخارج وصفات · تطبيق عملي · نور البيان · عربي للأعاجم.</p></div>
-          <div style={card}><strong>حلقات فردية وجماعية</strong><p style={{ color: tokens.color.muted, margin: '6px 0 0' }}>الأساس واحد لواحد، ومتابعة ولي الأمر وسجل ورد بعد كل حصة.</p></div>
+          <div style={card}><strong>حلقات فردية وجماعية</strong><p style={{ color: tokens.color.muted, margin: '6px 0 0' }}>حصة ساعة، كاليندر أسبوعي وشهري وقائمة، ولينك زوم وميت قبل الحصة بـ١٥ دقيقة.</p></div>
+          <div style={card}><strong>الأسعار والباقات</strong><p style={{ color: tokens.color.muted, margin: '6px 0 0' }}>باقة ٨ حصص · باقة ١٢ حصة · باقة شهرية — الأسعار النهائية تعلن عند الإطلاق، والدفع بعد الديمو.</p></div>
         </div>
       </section>
     </main>
