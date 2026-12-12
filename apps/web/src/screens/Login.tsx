@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { tokens } from '../tokens';
 import { signIn, sendPhoneOtp, verifyPhoneOtp } from '../data/auth';
 import { getAppContext } from '../data/learning';
+import { authenticatedLandingRoute } from '../domain/profile-routing';
 
 export default function Login() {
   const [identifier,setIdentifier]=useState('');
@@ -20,7 +21,7 @@ export default function Login() {
         sessionStorage.setItem('wird-token',session.access_token);
         localStorage.setItem('werd_access_token',session.access_token);
         const context=await getAppContext();
-        window.location.href=context.role==='owner'||context.role==='admin'?'?admin-operations':context.role==='teacher'?'?profile':context.role==='student'?'?profile':context.role==='guardian'?'?guardian':'?account';
+        window.location.href=authenticatedLandingRoute(context.role);
         return;
       }
       if(!identifier.trim())throw new Error('اكتب رقم الهاتف أو البريد الإلكتروني.');
