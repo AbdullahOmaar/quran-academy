@@ -15,3 +15,8 @@ export function authenticatedLandingRoute(role:AuthenticatedRole):string {
   if(role==='guardian')return '?guardian';
   return '?account';
 }
+
+/** Resolve the profile view from the active membership role, never from URL state. */
+export function authenticatedProfileRole(role:AuthenticatedRole|null|undefined):'student'|'teacher'|null {
+  return role==='student'||role==='teacher'?role:null;
+}
