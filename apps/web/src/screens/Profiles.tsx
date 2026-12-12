@@ -58,7 +58,7 @@ export default function Profiles(){
    ]);
    if(!alive)return;
    setContext(c);setRole(resolvedRole);setProfile(profileData[0]||null);setSessions(sessionsData);setWird(wirdData);setEvaluations(evaluationData);setConversations(conversationData);setStudents(studentData);setMedia(mediaData);setPosts(postData);
-   setTab(isTeacher?'التعريفية':'التعريفية');
+   setTab(new URLSearchParams(window.location.search).get('tab')==='calendar'?'التقويم':'التعريفية');
   })().catch(e=>{if(alive)setError((e as Error).message||'تعذر تحميل الملف الشخصي.');}).finally(()=>{if(alive)setLoading(false);});
   return()=>{alive=false;};
  },[]);
