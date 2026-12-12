@@ -34,5 +34,5 @@ export default function Secondary({ page }: { page: 'notifications' | keyof type
     </div>
   </main>;
   const p=PAGES[page];
-  return <main dir="rtl" style={{ minHeight: '100dvh', background: C.canvas, fontFamily: tokens.font.ui, color: C.text, padding: '88px 16px 110px', boxSizing: 'border-box', overflowX: 'hidden' }}><Shell /><a href="?account" style={{ color: C.interactive, textDecoration: 'none', fontWeight: 700 }}>→ حسابي</a><h1 style={{ fontSize: 28, margin: '12px 0 16px' }}>{p.title}</h1><div style={{ maxWidth: 640, display: 'grid', gap: 8 }}>{p.items.map(item=><section key={item} style={{ background: '#fff', border: `1px solid ${C.border}`, borderRadius: 14, padding: '16px 20px' }}>{item}</section>)}</div></main>;
+  return <main dir="rtl" style={{ minHeight: '100dvh', background: C.canvas, fontFamily: tokens.font.ui, color: C.text, padding: '88px 16px 110px', boxSizing: 'border-box', overflowX: 'hidden' }}><Shell /><a href="?account" style={{ color: C.interactive, textDecoration: 'none', fontWeight: 700 }}>→ حسابي</a><h1 style={{ fontSize: 28, margin: '12px 0 16px' }}>{p.title}</h1><div style={{ maxWidth: 640, display: 'grid', gap: 8 }}>{p.items.map(item=><section key={item} style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: '16px 20px', color: C.text }}>{item}</section>)}</div></main>;
 }
