@@ -20,7 +20,7 @@ export default function Login() {
         sessionStorage.setItem('wird-token',session.access_token);
         localStorage.setItem('werd_access_token',session.access_token);
         const context=await getAppContext();
-        window.location.href=context.role==='owner'||context.role==='admin'?'?admin':context.role==='teacher'?'?profiles&role=teacher':context.role==='student'?'?student-home':context.role==='guardian'?'?guardian':'?account';
+        window.location.href=context.role==='owner'||context.role==='admin'?'?admin-operations':context.role==='teacher'?'?profiles&role=teacher':context.role==='student'?'?student-home':context.role==='guardian'?'?guardian':'?account';
         return;
       }
       if(!identifier.trim())throw new Error('اكتب رقم الهاتف أو البريد الإلكتروني.');
@@ -32,7 +32,7 @@ export default function Login() {
       sessionStorage.setItem('wird-token',session.access_token);
       localStorage.setItem('werd_access_token',session.access_token);
       const context=await getAppContext();
-      window.location.href=context.role==='owner'||context.role==='admin'?'?admin':context.role==='teacher'?'?profiles&role=teacher':context.role==='student'?'?student-home':context.role==='guardian'?'?guardian':'?account';
+      window.location.href=context.role==='owner'||context.role==='admin'?'?admin-operations':context.role==='teacher'?'?profiles&role=teacher':context.role==='student'?'?student-home':context.role==='guardian'?'?guardian':'?account';
     } catch(e) { setError((e as Error).message); }
     finally { setBusy(false); }
   }
