@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { tokens } from '../tokens';
 import { getAppContext, type AppContext } from '../data/learning';
+import { profileEntryRoute } from '../domain/profile-routing';
 export const SURAHS = ['الفاتحة', 'البقرة', 'الكهف', 'يس', 'الملك'];
 const ITEMS = [['⌂','الرئيسية','./'],['◉','المحفّظون','?demo'],['▤','سجل الورد','?wird-record'],['◎','حسابي','?account']];
 const TOP_LINKS = [['التقويم','?calendar'],['التقييمات','?evaluations'],['المحادثات','?chat']];
@@ -17,10 +18,8 @@ export default function Shell() {
   },[]);
   const initials=(context?.displayName||'').trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join('')||'و';
   const openProfile=()=>{
-    if(identityState==='loading')return;
-    if(identityState==='signed-out'||identityState==='unavailable'){window.location.href='?login';return;}
-    if(context?.role==='student'||context?.role==='teacher'){window.location.href='?profile';return;}
-    window.location.href='?account';
+    const destination=profileEntryRoute(identityState,context?.role);
+    if(destination)window.location.href=destination;
   };
   const profileLabel=identityState==='loading'?'جارٍ تحميل الحساب':identityState==='signed-out'||identityState==='unavailable'?'تسجيل الدخول':context?.role==='student'?'الملف الشخصي للطالب':context?.role==='teacher'?'الملف الشخصي للمعلم':'حسابي';
   return (
