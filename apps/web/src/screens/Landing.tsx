@@ -28,10 +28,10 @@ export default function Landing() {
           <a href="?login" style={{ background: '#fff', border: `1px solid ${tokens.color.border}`, color: tokens.color.text, padding: '14px 32px', borderRadius: 10, textDecoration: 'none', fontWeight: 700 }}>تسجيل الدخول</a>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 12 }}>
-          <a href="?demo" style={{ ...card, color: tokens.color.text, textDecoration: 'none', padding: 0, overflow: 'hidden' }}>
+          <div style={{ ...card, color: tokens.color.text, textDecoration: 'none', padding: 0, overflow: 'hidden' }}>
             <img src="/welcome.jpg" alt="" style={{ width: '100%', height: 140, objectFit: 'cover', display: 'block' }} />
-            <div style={{ padding: 20 }}><strong>محفّظون معتمدون</strong><p style={{ color: tokens.color.muted, margin: '6px 0 0' }}>ابحث وفلتر حسب الخدمة والإجازة واعرض البروفايل قبل الحجز.</p></div>
-          </a>
+            <div style={{ padding: 20 }}><strong>تحديد مستوى قبل البدء</strong><p style={{ color: tokens.color.muted, margin: '6px 0 0' }}>تحديد مستوى للطالب، والأدمن يرتب الحصص مع المعلم المناسب.</p></div>
+          </div>
           <div style={card}><strong>خدماتنا</strong><p style={{ color: tokens.color.muted, margin: '6px 0 0' }}>تحفيظ · أحكام تجويد · مخارج وصفات · تطبيق عملي · نور البيان · عربي للأعاجم.</p></div>
           <div style={card}><strong>حلقات فردية وجماعية</strong><p style={{ color: tokens.color.muted, margin: '6px 0 0' }}>حصة ساعة، كاليندر أسبوعي وشهري وقائمة، ولينك زوم وميت قبل الحصة بـ١٥ دقيقة.</p></div>
           <div style={card}><strong>الأسعار والباقات</strong><p style={{ color: tokens.color.muted, margin: '6px 0 0' }}>باقة ٨ حصص · باقة ١٢ حصة · باقة شهرية — الأسعار النهائية تعلن عند الإطلاق، والدفع بعد الديمو.</p></div>
