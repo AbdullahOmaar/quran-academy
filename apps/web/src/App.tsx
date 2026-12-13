@@ -9,8 +9,8 @@ import {
   CalendarClock, LayoutDashboard, UserPlus, Eye, MoreHorizontal, Menu, Camera, Play, Save, Video, CreditCard, Award, Printer, FileDown, BellRing, Languages, Moon, Sun
 } from 'lucide-react'
 
-type Role = 'student' | 'teacher' | 'admin' | 'guardian'
-type User = { id:string; authUserId?:string; name:string; role:Role; email:string; title:string; guardianStudents?:Array<{id:string;name:string;level:string}> }
+type Role = 'student' | 'teacher' | 'admin'
+type User = { id:string; authUserId?:string; name:string; role:Role; email:string; title:string }
 const demoUsers: User[] = [
   {id:'s1',name:'يوسف محمد',role:'student',email:'youssef@ward.demo',title:'طالب — المستوى الأول'},
   {id:'t1',name:'الشيخ أحمد عبد الرحمن',role:'teacher',email:'ahmed@ward.demo',title:'معلّم القرآن الكريم'},
@@ -19,8 +19,8 @@ const demoUsers: User[] = [
 
 const defaultAvatars:Record<string,string>={'youssef@ward.demo':'/avatars/youssef.jpg','يوسف محمد':'/avatars/youssef.jpg','ahmed@ward.demo':'/avatars/ahmed.jpg','الشيخ أحمد عبد الرحمن':'/avatars/ahmed.jpg','admin@ward.demo':'/avatars/admin.jpg','مدير الأكاديمية':'/avatars/admin.jpg','maryam@ward.demo':'/avatars/maryam.jpg','مريم علي':'/avatars/maryam.jpg','omar@ward.demo':'/avatars/omar.jpg','عمر خالد':'/avatars/omar.jpg','sara@ward.demo':'/avatars/sara.jpg','سارة محمود':'/avatars/sara.jpg','khaled@ward.demo':'/avatars/khaled.jpg','خالد سمير':'/avatars/khaled.jpg','mariam.teacher@ward.demo':'/avatars/mariam-teacher.jpg','الأستاذة مريم خالد':'/avatars/mariam-teacher.jpg','hassan@ward.demo':'/avatars/hassan.jpg','الشيخ حسن علي':'/avatars/hassan.jpg'}
 function defaultAvatarFor(key:string){if(defaultAvatars[key])return defaultAvatars[key];let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))%90;return ['/avatars/youssef.jpg','/avatars/maryam.jpg','/avatars/omar.jpg','/avatars/sara.jpg','/avatars/khaled.jpg'][h%5]}
-const roleNames:Record<Role,string> = {student:'الطالب',teacher:'المعلم',admin:'الأدمن',guardian:'ولي الأمر'}
-const roleHomes:Record<Role,string> = {student:'/student',teacher:'/teacher',admin:'/admin',guardian:'/guardian'}
+const roleNames:Record<Role,string> = {student:'الطالب',teacher:'المعلم',admin:'الأدمن'}
+const roleHomes:Record<Role,string> = {student:'/student',teacher:'/teacher',admin:'/admin'}
 
 type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;duration:number;mode:'online'|'in_person'|'hybrid';meetingUrl:string;status:'planned'|'active'|'completed'|'cancelled'};
 type AcademyGroup = {id:string;name:string;teacher:string;teacherId?:string;students:string[];studentIds?:string[];capacity?:number;mode:'online'|'in_person'|'hybrid';days:string[];time:string;duration:number;meetingUrl:string;status:'active'|'paused'};
@@ -471,7 +471,7 @@ function AdminPage({user,onLogout,sessions,setSessions,groups,setGroups,postpone
  useEffect(()=>{let active=true;void loadAccountMedia('avatar').then(url=>{if(active)setAdminProfilePhoto(url||defaultAvatarFor(user.email))}).catch(()=>{});return()=>{active=false}},[user.authUserId,user.id]);
  const tab=searchParams.get('tab')||'home'
  const setTab=(next:string)=>setSearchParams(next==='home'?{}:{tab:next})
- const [name,setName]=useState(''),[email,setEmail]=useState(''),[phone,setPhone]=useState(''),[role,setRole]=useState('طالب'),[guardianStudentId,setGuardianStudentId]=useState(''),[personError,setPersonError]=useState(''),[personSuccess,setPersonSuccess]=useState(''),[copiedEmail,setCopiedEmail]=useState('')
+ const [name,setName]=useState(''),[email,setEmail]=useState(''),[phone,setPhone]=useState(''),[role,setRole]=useState('طالب'),[personError,setPersonError]=useState(''),[personSuccess,setPersonSuccess]=useState(''),[copiedEmail,setCopiedEmail]=useState('')
  const [sessionTitle,setSessionTitle]=useState(''),[sessionStudentId,setSessionStudentId]=useState(''),[sessionTeacherId,setSessionTeacherId]=useState(''),[sessionDate,setSessionDate]=useState('2026-12-14'),[sessionTime,setSessionTime]=useState('19:00'),[sessionDuration,setSessionDuration]=useState('45'),[sessionMode,setSessionMode]=useState<'online'|'in_person'|'hybrid'>('online'),[meetingUrl,setMeetingUrl]=useState(''),[selectedGroupId,setSelectedGroupId]=useState(isAcademyAuthConfigured()?'':'group-noor'),[sessionError,setSessionError]=useState('');
  const [postponementError,setPostponementError]=useState('');
  const [groupName,setGroupName]=useState(''),[groupCapacity,setGroupCapacity]=useState('10'),[groupTeacherId,setGroupTeacherId]=useState(''),[groupStudentIds,setGroupStudentIds]=useState<string[]>([]),[groupMode,setGroupMode]=useState<'online'|'in_person'|'hybrid'>('online'),[groupDays,setGroupDays]=useState<string[]>(['الأحد','الثلاثاء']),[groupTime,setGroupTime]=useState('19:00'),[groupDuration,setGroupDuration]=useState('45'),[groupZoom,setGroupZoom]=useState(''),[groupError,setGroupError]=useState('')
@@ -495,16 +495,15 @@ function AdminPage({user,onLogout,sessions,setSessions,groups,setGroups,postpone
    e.preventDefault();setPersonError('');setPersonSuccess('');
    const cleanName=name.trim(),cleanEmail=email.trim().toLowerCase(),normalizedPhone=phone.replace(/\D/g,'');
    if(!cleanName||!cleanEmail){setPersonError('اكتب الاسم والبريد الإلكتروني.');return}
-   if(role==='ولي أمر'&&(!isAcademyAuthConfigured()||!guardianStudentId.trim())){setPersonError('حساب ولي الأمر يحتاج مشروع Supabase حقيقيًا ومعرّف الطالب المرتبط.');return}
    if(!/^01[0125][0-9]{8}$/.test(normalizedPhone)){setPersonError('رقم الهاتف لازم يكون رقمًا مصريًا صحيحًا من 11 رقمًا.');return}
    if(people.some(p=>p.email.toLowerCase()===cleanEmail)||(!isAcademyAuthConfigured()&&demoUsers.some(u=>u.email.toLowerCase()===cleanEmail))){setPersonError('البريد الإلكتروني مستخدم بالفعل. استخدم بريدًا مختلفًا.');return}
    if(people.some(p=>p.phone&&p.phone.replace(/\D/g,'')===normalizedPhone)){setPersonError('رقم الهاتف مستخدم بالفعل في حساب آخر.');return}
    if(isAcademyAuthConfigured()){
     try{
-     const created=await createAcademyMember({name:cleanName,email:cleanEmail,phone:normalizedPhone,role:role==='طالب'?'student':role==='معلم'?'teacher':'guardian',studentId:role==='ولي أمر'?guardianStudentId.trim():undefined});
-     if(role!=='ولي أمر')setPeople(rows=>[...rows,{id:created.personId,name:cleanName,email:cleanEmail,phone:normalizedPhone,role:role as AcademyPerson['role'],active:true}]);
-     setName('');setEmail('');setPhone('');setGuardianStudentId('');
-     setPersonSuccess(role==='ولي أمر'?'تم إنشاء حساب ولي الأمر وربطه بالطالب وإرسال دعوة التفعيل.':'تم إنشاء الحساب وإرسال دعوة تفعيل إلى البريد الإلكتروني.');
+     const created=await createAcademyMember({name:cleanName,email:cleanEmail,phone:normalizedPhone,role:role==='طالب'?'student':'teacher'});
+     setPeople(rows=>[...rows,{id:created.personId,name:cleanName,email:cleanEmail,phone:normalizedPhone,role:role as AcademyPerson['role'],active:true}]);
+     setName('');setEmail('');setPhone('');
+     setPersonSuccess('تم إنشاء الحساب وإرسال دعوة تفعيل إلى البريد الإلكتروني.');
     }catch(error){setPersonError(error instanceof Error?error.message:'تعذر إنشاء الحساب الحقيقي.')}
     return
    }
@@ -615,19 +614,6 @@ function AdminReports({people,sessions,attendance,assessments,invoices}:{people:
  <p className="form-hint">{cloud?'المصدر: الجداول الموحدة في قاعدة بيانات الأكاديمية.':cloudMode?'تعذر التحقق من المصدر السحابي؛ الأرقام المحلية غير معتمدة.':'المصدر: بيانات العرض المحلية على هذا الجهاز، وليست تقريرًا سحابيًا موحدًا.'}</p></>
 }
 
-function GuardianPage({user,onLogout}:{user:User;onLogout:()=>void}){
- return <main className="app-main" dir="rtl">
-  <header className="app-topbar"><div className="top-actions"><span className="top-avatar-button" aria-hidden="true"><UserRound size={18}/></span><button type="button" className="plain-link" onClick={onLogout}><LogOut size={16}/> تسجيل الخروج</button></div></header>
-  <div className="dashboard-content"><section className="overview-compact">
-   <header className="compact-heading"><div><span className="eyebrow">بوابة ولي الأمر</span><h1>أهلًا {user.name}</h1><p>متابعة الأبناء المرتبطين بحسابك.</p></div></header>
-   <div className="compact-card"><div className="compact-card-head"><h2>الأبناء المرتبطون</h2><span className="status done">{formatDigits(user.guardianStudents?.length||0)}</span></div>
-    {user.guardianStudents?.length?user.guardianStudents.map(child=><article className="compact-row" key={child.id}><div><b>{child.name}</b><small>{child.level||'طالب مسجل'}</small></div><span className="role-tag">قراءة فقط</span></article>):<Empty title="لا يوجد أبناء مرتبطون" desc="تواصل مع إدارة الأكاديمية لربط حسابك بطالب."/>}
-   </div>
-   <p className="form-hint">الحساب مرتبط بسجلات الأبناء المصرح بها فقط. بيانات الحصص والتقارير المالية ستظهر بعد تفعيل مزامنة السجلات ضمن OS-207.</p>
-  </section></div>
- </main>
-}
-
 function RoleRoute({user,role,render}:{user:User|null;role:Role;render:(authenticatedUser:User)=>ReactNode}){if(!user?.id)return <Navigate to="/login" replace/>;if(user.role!==role)return <Navigate to={roleHomes[user.role]} replace/>;return <>{render(user)}</>}
 
 function AcademyLoader({visible}:{visible:boolean}){
@@ -678,7 +664,6 @@ export default function App(){
  function login(u:User){setUser(u);if(demoMode)sessionStorage.setItem('ward-user',JSON.stringify(u))}
  function logout(){setUser(null);sessionStorage.removeItem('ward-user');if(authConfigured)void signOutAcademy()}
  return <><Routes><Route path="/" element={<HomePage onDemoLogin={login} allowDemo={demoMode}/>}/><Route path="/login" element={<LoginPage onLogin={login} people={people} authConfigured={authConfigured} demoMode={demoMode}/>}/>
- <Route path="/guardian/*" element={<RoleRoute user={user} role="guardian" render={authenticatedUser=><GuardianPage user={authenticatedUser} onLogout={logout}/>} />} />
  <Route path="/student/*" element={<RoleRoute user={user} role="student" render={authenticatedUser=><StudentPage user={authenticatedUser} onLogout={logout} sessions={sessions} people={people} assessments={assessments} invoices={invoices} setInvoices={setInvoices} certificates={certificates} postponements={postponements} setPostponements={setPostponements} chatMessages={Array.isArray(chatThreads[authenticatedUser.id])?chatThreads[authenticatedUser.id]:[]} setChatMessages={update=>{const userId=authenticatedUser.id;setChatThreads(rows=>({...rows,[userId]:typeof update==='function'?update(Array.isArray(rows[userId])?rows[userId]:[]):update}))}} wirdEntries={wirdEntries} setWirdEntries={setWirdEntries} attendance={attendance}/>}/>} />
 <Route path="/teacher/*" element={<RoleRoute user={user} role="teacher" render={authenticatedUser=><TeacherPage user={authenticatedUser} onLogout={logout} sessions={sessions} setSessions={setSessions} assessments={assessments} teacherReviews={teacherReviews} setAssessments={setAssessments} postponements={postponements} chatThreads={chatThreads} setChatThreads={setChatThreads} wirdEntries={wirdEntries} setWirdEntries={setWirdEntries} attendance={attendance} setAttendance={setAttendance} people={people}/>} />}/>
 <Route path="/admin/*" element={<RoleRoute user={user} role="admin" render={authenticatedUser=><AdminPage user={authenticatedUser} onLogout={logout} sessions={sessions} setSessions={setSessions} groups={groups} setGroups={setGroups} postponements={postponements} setPostponements={setPostponements} people={people} setPeople={setPeople} attendance={attendance} wirdEntries={wirdEntries} assessments={assessments} teacherReviews={teacherReviews} chatThreads={chatThreads} invoices={invoices} setInvoices={setInvoices} certificates={certificates} setCertificates={setCertificates}/>} />}/>

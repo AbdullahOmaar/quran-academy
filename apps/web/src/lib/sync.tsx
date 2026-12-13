@@ -39,8 +39,7 @@ export type AcademyAuthIdentity = {
   id: string
   authUserId: string
   name: string
-  role: 'student' | 'teacher' | 'admin' | 'guardian'
-  guardianStudents?: Array<{id:string;name:string;level:string}>
+  role: 'student' | 'teacher' | 'admin'
   email: string
   title: string
 }
@@ -218,17 +217,11 @@ async function resolveAcademyIdentity(supabase: any, authUser: { id: string; ema
   if (membershipError || !membership?.id || !membership.is_active) throw new Error('هذا الحساب غير مرتبط بعضوية نشطة في الأكاديمية.')
 
   const role = membership.role === 'owner' || membership.role === 'admin' ? 'admin' : membership.role
-  if (role !== 'student' && role !== 'teacher' && role !== 'admin' && role !== 'guardian') {
+  if (role !== 'student' && role !== 'teacher' && role !== 'admin') {
     throw new Error('نوع الحساب غير مدعوم في واجهة الأكاديمية الحالية.')
   }
 
   let personId = authUser.id
-  let guardianStudents: Array<{id:string;name:string;level:string}> = []
-  if (role === 'guardian') {
-    const { data: linked, error: linkedError } = await supabase.rpc('guardian_student_roster')
-    if (linkedError || !Array.isArray(linked) || !linked.length) throw new Error('لا يوجد طالب مرتبط بحساب ولي الأمر حتى الآن؛ تواصل مع إدارة الأكاديمية.')
-    guardianStudents = linked.map((row:any)=>({id:String(row.student_id),name:String(row.student_name),level:String(row.current_level||'طالب مسجل')}))
-  }
   if (role === 'student' || role === 'teacher') {
     const table = role === 'student' ? 'students' : 'teachers'
     const { data: person, error: personError } = await supabase
@@ -246,9 +239,8 @@ async function resolveAcademyIdentity(supabase: any, authUser: { id: string; ema
     authUserId: authUser.id,
     name: profile.full_name,
     role,
-    ...(role === 'guardian' ? { guardianStudents } : {}),
     email: authUser.email || '',
-    title: role === 'admin' ? 'إدارة الأكاديمية' : role === 'teacher' ? 'معلّم القرآن الكريم' : role === 'guardian' ? 'ولي أمر' : 'طالب',
+    title: role === 'admin' ? 'إدارة الأكاديمية' : role === 'teacher' ? 'معلّم القرآن الكريم' : 'طالب',
   }
 }
 
@@ -462,7 +454,7 @@ export type AcademyMemberInvite = {
   name: string
   email: string
   phone: string
-  role: 'student' | 'teacher' | 'guardian'
+  role: 'student' | 'teacher'
   studentId?: string
   branchId?: string
 }
@@ -473,7 +465,7 @@ export async function createAcademyMember(input: AcademyMemberInvite): Promise<{
   name: string
   email: string
   phone: string
-  role: 'student' | 'teacher' | 'guardian'
+  role: 'student' | 'teacher'
   invitationSent: boolean
 }> {
   const config = readConfig()
