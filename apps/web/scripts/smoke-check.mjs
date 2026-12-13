@@ -65,7 +65,7 @@ assert.ok(app.includes("r.status==='approved'?'تمت الموافقة'") && app
 console.log('PASS: postponement outcomes are visible to the assigned teacher.')
 
 assert.ok(app.includes("password!=='ward123'"),'All demo users must use the displayed demo password')
-assert.ok(app.includes("!demoUsers.some(u=>u.email.toLowerCase()===email.trim().toLowerCase())"),'Admin cannot create an account that shadows a built-in demo identity')
+assert.ok(app.includes("demoUsers.some(u=>u.email.toLowerCase()===cleanEmail)"),'Admin cannot create an account that shadows a built-in demo identity')
 assert.ok(app.includes('Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())'),'Calendar month navigation must clamp selected dates when switching to shorter months')
 console.log('PASS: demo credentials, identity uniqueness and calendar month boundaries are checked.')
 
