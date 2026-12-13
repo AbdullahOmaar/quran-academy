@@ -400,15 +400,8 @@ function RoleRoute({user,role,render}:{user:User|null;role:Role;render:(authenti
 function AcademyLoader({visible}:{visible:boolean}){
  return <div className={visible?'academy-loader visible':'academy-loader'} aria-hidden={!visible} role="status" aria-label="جارٍ تحميل وِرد أكاديمي">
   <div className="loader-signature" aria-hidden="true">
-   <span className="loader-orbit loader-orbit-one"/>
-   <span className="loader-orbit loader-orbit-two"/>
-   <div className="loader-emblem"><BookOpen size={31} strokeWidth={1.55}/><i>۞</i></div>
-   <span className="loader-spark loader-spark-one">✦</span><span className="loader-spark loader-spark-two">✧</span>
+   <div className="loader-emblem"><BookOpen size={34} strokeWidth={1.6}/></div>
   </div>
-  <div className="loader-wordmark"><b>وِرد</b><span>أكاديمي</span></div>
-  <p className="loader-verse">وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</p>
-  <div className="loader-progress" aria-hidden="true"><i/></div>
-  <span className="loader-caption">لحظات ونبدأ رحلتنا</span>
  </div>
 }
 
