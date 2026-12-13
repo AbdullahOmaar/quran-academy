@@ -131,6 +131,7 @@ function HomePage({onDemoLogin}:{onDemoLogin:(u:User)=>void}){return <div classN
 </main><Footer/></div>}
 
 function LoginPage({onLogin,people}:{onLogin:(u:User)=>void;people:AcademyPerson[]}) {
+ const navigate=useNavigate()
  const [email,setEmail]=useState('youssef@ward.demo'),[password,setPassword]=useState('ward123'),[error,setError]=useState('')
  function submit(e:FormEvent){e.preventDefault();const demo=demoUsers.find(u=>u.email===email.trim());const person=people.find(p=>p.email===email.trim());const found:User|undefined=demo||(person?{id:person.id,name:person.name,role:person.role==='طالب'?'student':'teacher',email:person.email,title:person.role}:undefined);if(!found||password!=='ward123'){setError('بيانات الدخول غير صحيحة. استخدم كلمة المرور التجريبية: ward123.');return}onLogin(found);navigate(roleHomes[found.role])}
  return <div className="login-page"><PublicHeader/><div className="login-shell">
