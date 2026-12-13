@@ -37,6 +37,9 @@ jobs:
       - name: Capture responsive profile screenshots and assert shell geometry
         run: node scripts/visual-layout.mjs
         working-directory: apps/web
+      - name: Run full student-teacher-admin journey
+        run: node scripts/scenario-flow.mjs
+        working-directory: apps/web
       - uses: actions/upload-artifact@v4
         if: always()
         with:

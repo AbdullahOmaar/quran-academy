@@ -274,7 +274,18 @@ function AdminPage({user,onLogout,sessions,setSessions,groups,setGroups,postpone
 }
 
 function Protected({user,role,children}:{user:User|null;role:Role;children:ReactNode}){if(!user)return <Navigate to="/login" replace/>;if(user.role!==role)return <Navigate to={roleHomes[user.role]} replace/>;return <>{children}</>}
+
+function AcademyLoader({visible}:{visible:boolean}){
+ return <div className={visible?'academy-loader visible':'academy-loader'} aria-hidden={!visible} role="status" aria-label="جارٍ تحميل وِرد أكاديمي">
+  <div className="loader-halo"><div className="loader-book"><BookOpen size={34} strokeWidth={1.6}/><span>۞</span></div></div>
+  <div className="loader-brand"><b>وِرد</b><span>أكاديمي</span></div>
+  <p>وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</p><div className="loader-track"><i/></div>
+ </div>
+}
+
 export default function App(){
+ const [booting,setBooting]=useState(true);
+ useEffect(()=>{const id=window.setTimeout(()=>setBooting(false),850);return ()=>window.clearTimeout(id)},[]);
  const [user,setUser]=useState<User|null>(()=>{try{return JSON.parse(sessionStorage.getItem('ward-user')||'null')}catch{return null}})
  const [people,setPeople]=useStoredState<AcademyPerson[]>('ward-people-v1',initialPeople)
  useEffect(()=>{setPeople(current=>{const known=new Set(current.map(person=>person.email.toLowerCase()));const missing=initialPeople.filter(person=>!known.has(person.email.toLowerCase()));const normalized=current.map(person=>person.id?person:{...person,id:crypto.randomUUID()});return missing.length||normalized.some((person,index)=>person.id!==current[index]?.id)?[...normalized,...missing]:current})},[setPeople])
@@ -292,9 +303,9 @@ export default function App(){
  ])
  function login(u:User){setUser(u);sessionStorage.setItem('ward-user',JSON.stringify(u));void signInAcademy(u.email,'ward123')}
  function logout(){setUser(null);sessionStorage.removeItem('ward-user');void signOutAcademy()}
- return <Routes><Route path="/" element={<HomePage onDemoLogin={login}/>}/><Route path="/login" element={<LoginPage onLogin={login} people={people}/>}/>
+ return <><Routes><Route path="/" element={<HomePage onDemoLogin={login}/>}/><Route path="/login" element={<LoginPage onLogin={login} people={people}/>}/>
  <Route path="/student/*" element={<Protected user={user} role="student"><StudentPage user={user!} onLogout={logout} sessions={sessions} assessments={assessments} teacherReviews={teacherReviews} setTeacherReviews={setTeacherReviews} postponements={postponements} setPostponements={setPostponements} chatMessages={chatMessages} setChatMessages={setChatMessages} wirdEntries={wirdEntries} setWirdEntries={setWirdEntries} attendance={attendance}/></Protected>}/>
  <Route path="/teacher/*" element={<Protected user={user} role="teacher"><TeacherPage user={user!} onLogout={logout} sessions={sessions} setSessions={setSessions} assessments={assessments} teacherReviews={teacherReviews} setAssessments={setAssessments} postponements={postponements} chatMessages={chatMessages} setChatMessages={setChatMessages} wirdEntries={wirdEntries} setWirdEntries={setWirdEntries} attendance={attendance} setAttendance={setAttendance} people={people}/></Protected>}/>
  <Route path="/admin/*" element={<Protected user={user} role="admin"><AdminPage user={user!} onLogout={logout} sessions={sessions} setSessions={setSessions} groups={groups} setGroups={setGroups} postponements={postponements} setPostponements={setPostponements} people={people} setPeople={setPeople} attendance={attendance} wirdEntries={wirdEntries} assessments={assessments} teacherReviews={teacherReviews} chatMessages={chatMessages}/></Protected>}/>
- <Route path="*" element={<Navigate to="/" replace/>}/></Routes>
+ <Route path="*" element={<Navigate to="/" replace/>}/></Routes><AcademyLoader visible={booting}/></>
 }

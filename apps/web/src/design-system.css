@@ -380,3 +380,19 @@ body{font-size:14px;line-height:1.8}
 @media(max-width:390px){
   .app-main>.dashboard-content{padding-inline:10px}
 }
+
+/* Signature opening loader — restrained motion, accessible reduced-motion fallback. */
+.academy-loader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 42%,#164b4b 0%,#0b292b 48%,#071c20 100%);color:#f5f1e6;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility .32s ease}
+.academy-loader.visible{opacity:1;visibility:visible;pointer-events:auto}
+.loader-halo{width:92px;height:92px;display:grid;place-items:center;border:1px solid rgba(226,196,126,.42);border-radius:28px;position:relative;animation:loader-float 2.4s ease-in-out infinite}
+.loader-halo:before,.loader-halo:after{content:"";position:absolute;inset:-9px;border:1px solid rgba(226,196,126,.17);border-radius:34px;transform:rotate(12deg)}
+.loader-halo:after{inset:-17px;border-radius:40px;transform:rotate(-12deg);border-color:rgba(255,255,255,.08)}
+.loader-book{position:relative;width:64px;height:64px;display:grid;place-items:center;border-radius:20px;background:linear-gradient(145deg,#f0d9a5,#c99f58);color:#123b3c;box-shadow:0 12px 38px rgba(0,0,0,.22)}
+.loader-book span{position:absolute;font-size:14px;right:5px;top:3px;color:#8b652c}
+.loader-brand{display:flex;align-items:baseline;gap:7px;letter-spacing:.02em}.loader-brand b{font-size:31px;font-weight:800}.loader-brand span{font-size:15px;color:#d8c18e}
+.academy-loader p{margin:0;color:rgba(245,241,230,.72);font-size:13px;letter-spacing:.08em}
+.loader-track{width:116px;height:3px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:8px}
+.loader-track i{display:block;width:38%;height:100%;border-radius:9px;background:#dfbd79;animation:loader-progress 1.05s ease-in-out infinite}
+@keyframes loader-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes loader-progress{0%{transform:translateX(-120%)}100%{transform:translateX(330%)}}
+@media(prefers-reduced-motion:reduce){.loader-halo,.loader-track i{animation:none}.loader-track i{width:100%}.academy-loader{transition:none}}
