@@ -381,3 +381,9 @@ const financeSchema=readFileSync('../../supabase/schema.sql','utf8');
 assert.ok(financeSync.includes('loadAcademyFinance')&&financeSync.includes('createAcademyInvoice')&&financeSync.includes('submitAcademyPaymentProof')&&financeSync.includes('reviewAcademyPaymentProof'),'Finance UI must use authenticated invoice and proof persistence services.');
 assert.ok(financeSchema.includes('create table if not exists quran_academy.payment_submissions')&&financeSchema.includes('review_payment_submission')&&financeSchema.includes('private.is_student_self')&&financeSchema.includes('private.is_academy_admin'),'Payment proofs must have tenant and student/admin authorization plus atomic review.');
 assert.ok(app.includes('submitAcademyPaymentProof(id,reference)')&&app.includes('reviewAcademyPaymentProof(i.id,true)')&&app.includes('createAcademyInvoice({studentId,amount:value,dueDate})'),'Student proof submission, admin review and invoice creation must be wired to server persistence.');
+
+
+// Owner UX directive: every screen form is a closed-by-default disclosure.
+assert.ok((app.match(/<details className="form-disclosure"><summary>إظهار النموذج<\/summary><form/g)||[]).length>=13&&styles.includes('.form-disclosure>summary')&&styles.includes('.form-disclosure[open]>summary'),'All application forms must be hidden by default and opened explicitly from an accessible summary.');
+assert.ok((app.match(/overview-dashboard-grid/g)||[]).length>=3&&styles.includes('.overview-dashboard-card'),'Student, teacher and admin overview pages must render real, spaced dashboard metric cards.');
+assert.ok(app.includes('person-profile-card')&&app.includes('student-profile-card')&&styles.includes('.person-profile-summary')&&styles.includes('.student-profile-card>summary'),'User cards must show general identity only and reveal profile details when expanded.');
