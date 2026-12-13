@@ -23,6 +23,11 @@ jobs:
         working-directory: apps/web
       - run: npm run check
         working-directory: apps/web
+      - name: Build explicit demo fixture bundle for browser journeys
+        run: npm run build
+        working-directory: apps/web
+        env:
+          VITE_ACADEMY_DEMO_MODE: 'true'
       - name: Install Playwright
         run: npm install --no-save playwright
         working-directory: apps/web

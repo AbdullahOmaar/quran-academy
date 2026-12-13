@@ -33,12 +33,12 @@ assert.ok(sync.includes("offline_operations"),'Sync must use the protected offli
 assert.ok(sync.includes("client_operation_id"),'Sync must be idempotent')
 assert.ok(sync.includes("getUser()"),'Sync must require a verified Supabase user')
 assert.ok(!sync.includes('service_role'),'Browser sync must not use service-role credentials')
-assert.ok(app.includes('enqueueLocalSnapshot'),'Local state changes must enter the sync outbox')
-console.log('PASS: local outbox, authenticated upload and idempotency checks are present.')
+assert.ok(app.includes('try{localStorage.setItem(key,JSON.stringify(value))}')&&app.includes('device cache only')&&!app.includes('enqueueLocalSnapshot(key,value)'),'Local state must remain a device cache and must not be queued as a whole-state domain sync')
+console.log('PASS: authenticated typed operations remain separate from device-local cache state.')
 
 assert.ok(app.includes('جرّب وِرد أكاديمي'),'Homepage must show demo account shortcuts')
 assert.ok(app.includes('onClick={()=>onDemoLogin(u)}'),'Demo account cards must perform one-click login')
-assert.ok(app.includes('<HomePage onDemoLogin={login} allowDemo={!authConfigured}/>'),'Homepage demo shortcuts must use the app login handler')
+assert.ok(app.includes('<HomePage onDemoLogin={login} allowDemo={demoMode}/>'),'Homepage demo shortcuts must use the explicit demo-mode gate')
 assert.ok(app.includes("role:'student'") && app.includes("role:'teacher'") && app.includes("role:'admin'"),'All three demo roles must be present')
 console.log('PASS: homepage exposes one-click student, teacher and admin demo accounts.')
 
@@ -184,8 +184,8 @@ assert.ok(sync.includes("supabase.auth.signInWithPassword")&&sync.includes("supa
 assert.ok(sync.includes(".from('profiles')")&&sync.includes(".from('academy_memberships')")&&sync.includes(".eq('user_id', authUser.id)")&&sync.includes(".eq('is_active', true)"),'Authenticated accounts must resolve their own profile and active academy membership.');
 assert.ok(sync.includes("membership.role === 'owner' || membership.role === 'admin'")&&sync.includes(".from(table)")&&sync.includes(".eq('membership_id', membership.id)"),'Role and stable person ID must come from trusted membership/domain rows, not client metadata.');
 assert.ok(sync.includes("if (!config) throw new Error")&&sync.includes("await supabase.auth.signOut()")&&!sync.includes('SUPABASE_SERVICE_ROLE_KEY'),'Auth configuration failures must be explicit; invalid memberships must be signed out and no service-role key may enter the browser.');
-assert.ok(app.includes("if(authConfigured)return null")&&app.includes("allowDemo={!authConfigured}")&&app.includes('<div className="demo-access">'),'Demo shortcuts remain visible, but configured deployments must disable local demo authentication and never fall back from Supabase Auth.');
-assert.ok(app.includes('const authScope=authConfigured?(user?.authUserId||user?.id||\'anonymous\'):\'demo\'')&&app.includes('keyRef.current!==key')&&app.includes('readStoredState(key,initialRef.current)'),'Persisted state must reload safely when the active Auth identity changes.');
+assert.ok(app.includes('authConfigured||!demoMode')&&app.includes('allowDemo={demoMode}')&&app.includes('{demoMode&&<div className="demo-access"'),'Demo shortcuts and local authentication require explicit demo mode and never fall back from Supabase Auth.');
+assert.ok(app.includes('const authScope=authConfigured?(user?.authUserId||user?.id||\'anonymous\'):demoMode?\'demo\':\'unconfigured\'')&&app.includes('keyRef.current!==key')&&app.includes('readStoredState(key,initialRef.current)'),'Persisted state must reload safely when the active Auth identity changes and isolate demo state.');
 assert.ok(app.includes('ward-profile-v1-${role}-${userId}')&&app.includes('userId={user.id}')&&app.includes('ward-notifications-auth-${user.authUserId||user.id}')&&app.includes('ward-people-auth-${authScope}'),'Profile, notifications and app records must be partitioned by stable account identity.');
 assert.ok(sync.includes('readOutbox().filter(item => item.storageKey.includes(`-auth-${activeAuthUserId}`))')&&sync.includes('البيانات القديمة محفوظة محليًا')&&!sync.includes("operation_type: 'ui_state_snapshot'"),'Legacy snapshots remain local to the active account; only typed domain operations are uploaded.');
 console.log('PASS: Supabase Auth identity, active membership, role mapping and demo isolation contracts.');
@@ -411,3 +411,12 @@ assert.ok(os207Sync.includes('claim_offline_operations')||os207Sync.includes('of
 assert.ok(styles.includes('#academy-drawer.sidebar{')&&styles.includes('right:0!important;left:auto!important')&&styles.includes('transform:translate3d(110%,0,0)!important'),'RTL drawer is anchored within the viewport.');
 assert.ok(styles.includes('.app-topbar>.top-actions{direction:ltr!important;flex-direction:row!important}')&&app.includes('className="top-avatar top-avatar-button"')&&app.includes('className="notification-wrap"')&&app.includes('className="top-translate-toggle"'),'Top actions are profile, notifications, language.');
 console.log('PASS: owner drawer containment and left-to-right appbar action order.');
+
+ // Demo fixtures must be opt-in for unconfigured CI builds and must never appear in configured production builds.
+ assert.ok(sync.includes('export function isAcademyDemoMode()')&&sync.includes("!readConfig() && import.meta.env.VITE_ACADEMY_DEMO_MODE?.trim() === 'true'"),'Demo mode must require an explicit build-time opt-in and be disabled whenever academy auth is configured.');
+ assert.ok(app.includes('const demoMode=isAcademyDemoMode()')&&app.includes('allowDemo={demoMode}')&&app.includes('demoMode={demoMode}')&&app.includes('{demoMode&&<div className="demo-access"'),'Public and login demo entry points must be gated behind explicit demo mode.');
+ assert.ok(app.includes("if(!demoMode){setError('تسجيل الدخول الأكاديمي غير مهيأ في هذه البيئة.');return}")&&app.includes('authConfigured||!demoMode'),'An unconfigured production build must not accept local/demo credentials or restore a demo session.');
+ assert.ok(app.includes('demoMode?initialPeople:[]')&&app.includes('demoMode?initialSessions:[]')&&app.includes('demoMode?initialGroups:[]')&&app.includes("demoMode?[{id:'att-001'")&&app.includes("demoMode?[\n  {id:'wird-demo-1'"),'Production/authenticated users must not be seeded with demo people, sessions, groups, attendance or journal entries.');
+ assert.ok(!app.includes('enqueueLocalSnapshot(key,value)'),'Whole-state local snapshots must not be queued as domain synchronization.');
+
+ assert.ok(app.includes('useEffect(()=>{if(!demoMode)return;setPeople(current=>{const known=new Set(current.map(person=>person.email.toLowerCase()))')&&app.includes('useEffect(()=>{if(!demoMode)return;setPeople(rows=>{const known=new Set(rows.map(r=>r.email.toLowerCase()))'),'No demo people may be auto-injected when explicit demo mode is off.');
