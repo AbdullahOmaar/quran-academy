@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 const app=readFileSync('src/App.tsx','utf8')
 const sync=readFileSync('src/lib/sync.tsx','utf8')
 const inviteFunction=readFileSync('../../supabase/functions/admin-create-member/index.ts','utf8')
+const rlsMigration=readFileSync('../../supabase/migrations/202612130001_os206_role_scoped_rls.sql','utf8')
+const rlsContract=readFileSync('../../supabase/tests/os206_rls_contract.sql','utf8')
 const styles=readFileSync('src/styles.css','utf8')
 const design=readFileSync('src/design-system.css','utf8')
 const entry=readFileSync('src/main.tsx','utf8')
@@ -350,3 +352,9 @@ assert.ok(app.includes("pending-zero" )&&app.includes("count===0?'pending-zero':
 assert.ok(styles.includes('font-family:Alexandria,sans-serif!important')&&styles.includes('.compact-stats .pending-count.pending-zero::after')&&styles.includes('border-radius:50%'),'The zero ring and numeric score glyphs must use the bundled Alexandria font and an explicit circular zero shape.');
 
 assert.ok(app.includes('function formatScoreDigits(value:number|string)')&&app.includes('function ScoreValue({value}:{value:number|string})')&&app.includes('formatScoreDigits(value)}/5')&&app.includes('data-digit-locale="western" className="score-value"')&&styles.includes('.score-value')&&styles.includes('font-family:"DejaVu Sans",Arial,sans-serif!important'),'Assessment score fractions must use visually distinct 1–5/5 glyphs, not Arabic ٥ that resembles a hollow zero.');
+
+// OS-206 role-level authorization: tenant membership alone must never authorize access to another student's objects.
+for (const token of ['private.is_student_self','private.is_guardian_linked','private.is_teacher_assigned','private.can_read_student','scoped read invoices','scoped read payments','scoped read messages','assigned teachers record attendance','students and guardians request postponements','prevent_sensitive_row_reassignment']) assert.ok(rlsMigration.includes(token),`Missing RLS security control: ${token}`)
+for (const token of ['pg_policies','scoped read students','scoped read sessions','scoped read attendance','Missing guardian relationship predicate']) assert.ok(rlsContract.includes(token),`Missing RLS regression assertion: ${token}`)
+assert.ok(styles.includes('.compact-stats .pending-count.pending-zero{font-size:32px!important;}') && styles.includes('.compact-stats .pending-count.pending-zero::after{content:none!important;display:none!important;}'),'Zero postponement count must render the actual numeral, not a decorative O-shaped ring.')
+console.log('PASS: OS-206 role-scoped RLS migration contract and real zero numeral rendering.');
