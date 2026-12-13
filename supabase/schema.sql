@@ -326,7 +326,7 @@ create table quran_academy.offline_operations (
  id uuid primary key default gen_random_uuid(),
  academy_id uuid not null references quran_academy.academies(id) on delete cascade,
  client_operation_id uuid not null,
- operation_type text not null,
+ operation_type text not null check (operation_type in ('ui_state_snapshot','session.schedule','attendance.mark','recitation.submit')),
  payload jsonb not null,
  status text not null default 'queued' check (status in ('queued','processing','retrying','applied','synced','conflict','failed')),
  error_message text,
@@ -926,7 +926,11 @@ create policy "admins review approvals" on quran_academy.pending_approvals for u
 create policy "admins read audit logs" on quran_academy.audit_logs for select to authenticated using (private.is_academy_admin(academy_id));
 create policy "members append audit logs" on quran_academy.audit_logs for insert to authenticated with check (private.is_academy_member(academy_id) and actor_id=(select auth.uid()));
 create policy "members read own offline queue" on quran_academy.offline_operations for select to authenticated using (private.is_academy_member(academy_id) and created_by=(select auth.uid()));
-create policy "members enqueue own offline operations" on quran_academy.offline_operations for insert to authenticated with check (private.is_academy_member(academy_id) and created_by=(select auth.uid()));
+create policy "members enqueue own offline operations" on quran_academy.offline_operations for insert to authenticated with check (
+  private.is_academy_member(academy_id) and created_by=(select auth.uid())
+  and status='queued' and attempt_count=0 and claimed_by is null
+  and lease_expires_at is null and applied_at is null and failed_at is null
+);
 
 alter table quran_academy.teacher_reviews add constraint teacher_reviews_one_per_session unique (academy_id,session_id,student_id);
 
