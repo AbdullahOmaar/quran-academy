@@ -86,3 +86,6 @@ Supabase becomes the canonical shared source of truth for domain records. Browse
 ## 6. UI/UX rule
 
 Any sync, conflict, retry, pending, or failure interface added in this group must use the Nusuk app as the primary interaction reference (clear hierarchy, restrained outline icons, spacing, and dark-mode behavior) while retaining Wird's colors and identity. Do not add noisy status badges or invent a new visual language.
+
+
+Main reconciliation: merged main d48585f as a second parent in 587ef41, preserving all OS-207 commits without force-push. PR now targets main. Exact-head CI and GitGuardian must be checked on the updated head; the historical placeholder occurrence remains documented and was not rewritten.
