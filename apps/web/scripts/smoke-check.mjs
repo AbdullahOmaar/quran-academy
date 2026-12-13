@@ -1,6 +1,7 @@
 import { readFileSync, existsSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const app=readFileSync('src/App.tsx','utf8')
+const styles=readFileSync('src/styles.css','utf8')
 for(const route of ['path="/"','path="/login"','path="/student/*"','path="/teacher/*"','path="/admin/*"']) assert.ok(app.includes(route),`Missing ${route}`)
 for(const phrase of ['ملفي الشخصي','الكاليندر','حصصي','سجل الورد','طلابي','التقييم','طلبات التأجيل','الشات','إضافة معلم أو طالب','إنشاء حصة جديدة']) assert.ok(app.includes(phrase),`Missing feature ${phrase}`)
 for(const file of ['index.html','src/main.tsx','src/styles.css','README.md','docs/scope.md']) assert.ok(existsSync(file),`Missing file ${file}`)
@@ -68,3 +69,6 @@ assert.ok(app.includes("url.pathname.startsWith('/j/')") && app.includes('functi
 assert.ok(app.includes('const generated:SessionRecord[]=[]') && app.includes('for(let offset=0;offset<28;offset++)'),'Creating a group must seed its next four weeks of scheduled sessions')
 assert.ok(app.includes('Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())'),'Month navigation must clamp dates such as the 31st instead of skipping a month')
 console.log('PASS: Zoom URL validation/edit propagation, recurring group sessions and month-end navigation are covered.')
+
+assert.ok(styles.includes('Mobile overflow guard: calendar and session surfaces') && styles.includes('grid-template-columns:repeat(7,minmax(0,1fr))') && styles.includes('.calendar-event-info{flex:1 1 calc(100% - 42px);overflow-wrap:anywhere}') && styles.includes('.session-admin-row{align-items:flex-start;flex-wrap:wrap}'),'Calendar and session screens must stay within mobile viewport without horizontal overflow')
+console.log('PASS: mobile calendar and session overflow safeguards are present.')
