@@ -925,7 +925,6 @@ create policy "admins review approvals" on quran_academy.pending_approvals for u
 
 create policy "admins read audit logs" on quran_academy.audit_logs for select to authenticated using (private.is_academy_admin(academy_id));
 create policy "members append audit logs" on quran_academy.audit_logs for insert to authenticated with check (private.is_academy_member(academy_id) and actor_id=(select auth.uid()));
-drop policy "members manage own offline queue" on quran_academy.offline_operations;
 create policy "members read own offline queue" on quran_academy.offline_operations for select to authenticated using (private.is_academy_member(academy_id) and created_by=(select auth.uid()));
 create policy "members enqueue own offline operations" on quran_academy.offline_operations for insert to authenticated with check (private.is_academy_member(academy_id) and created_by=(select auth.uid()));
 
