@@ -26,13 +26,23 @@ try{
 
  await loginDemo('المعلم');
  await check('Teacher demo login and dashboard',async()=>{await page.getByText('حصصك وطلابك في مكان واحد.').waitFor()});
+ await page.screenshot({path:path.join(out,'02-teacher-overview-desktop.png'),fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ await page.screenshot({path:path.join(out,'03-teacher-overview-mobile.png'),fullPage:true});
+ await page.locator('.app-topbar .top-avatar-button').click();
+ await page.locator('#academy-drawer.sidebar.open').waitFor();
+ await page.screenshot({path:path.join(out,'04-teacher-drawer-mobile.png'),fullPage:false});
+ await page.locator('#academy-drawer .close-side').click();
+ await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
+ await page.setViewportSize({width:1440,height:1000});
  await check('App bar has only language, notifications and profile photo; avatar opens left drawer',async()=>{
   await page.locator('.app-topbar .language-toggle').waitFor();
   await page.locator('.app-topbar [aria-label="الإشعارات"]').waitFor();
+  if(await page.locator('.app-topbar .top-actions').locator(':scope > *').count()!==3)throw new Error('App bar must contain exactly three controls: language, notifications, profile photo');
   await page.locator('.app-topbar .top-avatar-button').click();
   await page.locator('#academy-drawer.sidebar.open').waitFor();
   await page.locator('#academy-drawer .close-side').click();
-  await page.locator('#academy-drawer.sidebar.open').waitFor({state:'detached'}).catch(async()=>{await page.locator('#academy-drawer').evaluate(el=>{if(!el.classList.contains('open'))return;throw new Error('Drawer did not close')})});
+  await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
  });
  await check('Teacher starts scheduled session',async()=>{await page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'}).click();await page.getByText('الحصة جارية الآن').waitFor()});
  await check('Teacher records attendance',async()=>{await page.locator('.quick-attendance select').selectOption('present');await page.locator('.quick-attendance .quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: حاضر').waitFor()});
