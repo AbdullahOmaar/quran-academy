@@ -346,7 +346,7 @@ function TeacherPage({user,onLogout,sessions,setSessions,assessments,teacherRevi
  function saveAssessment(e:FormEvent){e.preventDefault();setAssessments(rows=>[{id:crypto.randomUUID(),student:evalStudent,teacher:user.name,sessionTitle:'تقييم متابعة',score:evalScore,memorization:Number(memorization),tajweed:Number(tajweed),fluency:Number(fluency),focus:Number(focus),note:evalNote.trim(),homework:evalHomework.trim(),date:new Date().toLocaleDateString('ar-EG')},...rows]);setEvalNote('');setEvalHomework('')}
  return <AppShell user={user} onLogout={onLogout} sessions={sessions}>
  {tab==='home'&&<section className="overview-compact teacher-overview">
- <header className="compact-heading"><div><span className="eyebrow">مساحة المعلم</span><h1>أهلًا {user.name.replace(/^الشيخ\\s*/,'').split(' ')[0]}</h1><p>حصصك وطلابك في مكان واحد.</p></div><span className="compact-date">لوحة المعلم</span></header>
+ <header className="compact-heading"><div><span className="eyebrow">مساحة المعلم</span><h1>أهلًا {user.name.replace(/^الشيخ\s*/,'').split(' ')[0]}</h1><p>حصصك وطلابك في مكان واحد.</p></div><span className="compact-date">لوحة المعلم</span></header>
  <div className="compact-stats">
   <article><small>الطلاب</small><b>{formatDigits(myStudents.length)}</b></article>
   <article><small>الحصص القادمة</small><b>{formatDigits(mySessions.filter(s=>s.status==='planned'||s.status==='active').length)}</b></article>
