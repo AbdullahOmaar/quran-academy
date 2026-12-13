@@ -48,11 +48,12 @@ export function validateOperation(input) {
       requireUuid(data.studentId, 'studentId');
       if (!LEARNING_TYPES.has(data.recordType)) throw new Error('recordType is invalid');
       requireText(data.riwayahCode, 'riwayahCode', 32);
-      for (const key of ['surahFrom', 'ayahFrom', 'surahTo', 'ayahTo']) {
-        if (!Number.isInteger(data[key]) || data[key] < 1) throw new Error(key + ' must be a positive integer');
-      }
-      if (data.surahTo < data.surahFrom || (data.surahTo === data.surahFrom && data.ayahTo < data.ayahFrom)) {
-        throw new Error('recitation range is reversed');
+      requireText(data.surahName, 'surahName', 100);
+      requireText(data.verseRange, 'verseRange', 80);
+      if (data.assessment !== undefined) {
+        for (const key of ['overallScore', 'memorizationScore', 'tajweedScore', 'fluencyScore', 'focusScore']) {
+          if (!Number.isInteger(data.assessment[key]) || data.assessment[key] < 1 || data.assessment[key] > 5) throw new Error(key + ' must be between 1 and 5');
+        }
       }
       break;
     default:
