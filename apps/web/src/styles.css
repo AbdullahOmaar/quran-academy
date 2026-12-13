@@ -254,7 +254,7 @@ table{max-width:100%;border-collapse:collapse}
 .certificate-card small{color:#758078}
 .report-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px 18px}
 @media(max-width:640px){.finance-row{align-items:flex-start;flex-direction:column}.proof-form{width:100%;min-width:0;flex-direction:column;align-items:stretch}.notification-popover{position:fixed;top:76px;inset-inline:12px;width:auto;max-height:70vh}}
-@media print{body *{visibility:hidden!important}.certificate-card,.certificate-card *{visibility:visible!important}.certificate-card{position:absolute;inset:0;width:100%;min-height:90vh;justify-content:center;box-shadow:none}}
+@media print{@page{size:A4;margin:18mm}body *{visibility:hidden!important}.certificate-card,.certificate-card *{visibility:visible!important}.certificate-card{position:fixed!important;inset:18mm!important;width:calc(100% - 36mm)!important;min-height:180mm!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:12px!important;border:2px solid #c6a56b!important;border-radius:12px!important;background:#fff!important;color:#193d3b!important;box-shadow:none!important;break-inside:avoid}.certificate-card button{display:none!important}}.certificate-card,.certificate-card *{visibility:visible!important}.certificate-card{position:absolute;inset:0;width:100%;min-height:90vh;justify-content:center;box-shadow:none}}
 
 
 /* Nusuk-inspired night palette: deep botanical greens, muted teal and restrained brass. */
