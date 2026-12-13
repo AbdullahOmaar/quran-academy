@@ -707,7 +707,10 @@ begin
       ) values (
         v_op.academy_id, v_session.id, v_session.student_id,
         (v_data->>'status')::quran_academy.attendance_status, v_op.created_by, v_op.client_operation_id
-      ) on conflict (academy_id, client_operation_id) do nothing;
+      ) on conflict (academy_id, session_id, student_id) do update
+        set status=excluded.status, marked_by=excluded.marked_by,
+            marked_at=now(), notes=excluded.notes,
+            client_operation_id=excluded.client_operation_id;
 
     elsif v_op.operation_type = 'recitation.submit' then
       select * into v_session
