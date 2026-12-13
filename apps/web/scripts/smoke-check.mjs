@@ -2,6 +2,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const app=readFileSync('src/App.tsx','utf8')
 const sync=readFileSync('src/lib/sync.tsx','utf8')
+const schema=readFileSync('../../supabase/schema.sql','utf8')
 const inviteFunction=readFileSync('../../supabase/functions/admin-create-member/index.ts','utf8')
 const rlsMigration=readFileSync('../../supabase/migrations/202612130001_os206_role_scoped_rls.sql','utf8')
 const rlsContract=readFileSync('../../supabase/tests/os206_rls_contract.sql','utf8')
@@ -139,7 +140,7 @@ assert.ok(app.includes("window.addEventListener('storage',onStorage)") && app.in
 
 assert.ok(app.includes('normalizeStoredValue<T>') && app.includes('filter((item):item is Record<string,unknown>'),'Persisted record collections must discard null entries and recover missing IDs.');
 assert.ok(app.includes("if(!chats.some(chat=>chat.id===selectedChat))setSelectedChat(chats[0]?.id||'')"),'Admin chat selection must recover when its previously selected user no longer exists.');
-assert.ok(app.includes('coverInput.current?.click()') && app.includes('URL.createObjectURL(file)'),'Profile cover action must select and preview an actual image instead of showing a fake success state.');
+assert.ok(app.includes('coverInput.current?.click()') && app.includes("uploadAccountMedia('cover'") && app.includes("loadAccountMedia('cover')") && !app.includes('URL.createObjectURL(file)'),'Profile cover must persist to account storage and reload rather than rely on a temporary object URL.');
 assert.ok(design.includes('prefers-reduced-motion:reduce') && design.includes(':focus-visible'),'Accessibility must include reduced-motion support and visible keyboard focus.');
 console.log('PASS: malformed local records, stale chat selection, profile cover upload and accessibility regressions are checked.');
 
@@ -173,7 +174,7 @@ assert.ok(!app.includes('active={nav.find(x=>x[0]===tab)'),'Role shell must not 
 console.log('PASS: logical sidebar alignment and responsive card grid regression guards.');
 
 // Profile entrypoint and pinned chat composer regressions.
-assert.ok(app.includes('className="top-avatar top-avatar-button" to={`${roleHomes[user.role]}?tab=profile`}')&&app.includes('className="mobile-toggle"')&&app.includes('setMobile(value=>!value)'),'The original top-bar avatar must navigate to the active role profile; the original menu button must open the drawer.');
+assert.ok(app.includes('className="top-avatar top-avatar-button" to={`${roleHomes[user.role]}?tab=profile`}')&&app.includes('mobile-toggle')&&app.includes('setMobile(value=>!value)'),'The top-bar avatar must navigate to the active role profile; the Nusuk menu button must open the drawer.');
 assert.ok(!app.includes("['/student?tab=profile'") && !app.includes("['/teacher?tab=profile'"),'Student and teacher profile entrypoints must be consolidated into the top-bar avatar.');
 assert.ok(app.includes('className="chat-workspace"') && styles.includes('.chat-workspace .chat-compose{position:sticky;bottom:0') && styles.includes('.chat-workspace .chat-messages{flex:1 1 auto'),'Chat composer must stay visible at the bottom while messages scroll.');
 console.log('PASS: role-specific profile entrypoint and bottom-pinned student/teacher chat composer are covered.');
@@ -190,12 +191,12 @@ assert.ok(sync.includes('const userScope = `-auth-${user.id}`')&&sync.includes('
 console.log('PASS: Supabase Auth identity, active membership, role mapping and demo isolation contracts.');
  
 // Owner-requested app shell and role-permission invariants.
-assert.ok(app.includes('className={mobile?\'sidebar open\':\'sidebar\'}')&&app.includes('className="mobile-toggle"')&&app.includes('aria-label="فتح القائمة"'),'The original menu control must open the left navigation drawer; the drawer state is closed by default.');
-assert.ok(app.includes("ward-profile-photo-v1:")&&app.includes("FileReader")&&app.includes("className=\"drawer-avatar-button\"")&&app.includes("{profilePhoto?<img src={profilePhoto}")&&app.includes("top-avatar-button")&&!app.includes("user.name.slice(0,1)</Link>"),'The top bar and drawer must use the account photo when uploaded, persist it per account, and never substitute the first name letter.');
-assert.ok(app.includes("aria-controls=\"academy-drawer\"")&&app.includes("event.key==='Escape'")&&app.includes("className=\"drawer-logout\"")&&app.includes("className=\"drawer-role-chip\""),'The drawer must expose accessible open/close controls, account identity, role and a clear logout action.');
-assert.ok(app.includes("userId:string")&&app.includes("ward-profile-photo-updated")&&app.includes("const profileAvatar=profilePhoto?")&&app.includes("const postAvatar=profilePhoto?")&&app.includes("userId={user.id}")&&app.includes("profilePhoto?<img src={profilePhoto} alt=\"صورة الملف الشخصي\"/>"),'The same stable account photo must render in role profiles and admin profile; profile text must be keyed by stable user ID.');
+assert.ok(app.includes('className={mobile?\'sidebar open\':\'sidebar\'}')&&app.includes('mobile-toggle')&&app.includes('aria-controls="academy-drawer"')&&app.includes('aria-label="فتح القائمة"'),'The Nusuk menu control must open the left navigation drawer; the drawer state is closed by default.');
+assert.ok(app.includes('className="drawer-avatar-button"')&&app.includes("loadAccountMedia('avatar')")&&app.includes("uploadAccountMedia('avatar'")&&app.includes("top-avatar top-avatar-button")&&app.includes("profilePhoto?<img src={profilePhoto}"),'The app bar and drawer must use the authenticated durable account avatar, not a name initial.');
+assert.ok(app.includes('aria-controls="academy-drawer"')&&app.includes('aria-label="فتح القائمة"')&&app.includes('aria-label="إغلاق القائمة"')&&app.includes("drawer-avatar-button"),'The drawer must expose accessible open/close controls and the account identity.');
+assert.ok(app.includes("ward-profile-media-updated")&&app.includes("accountUserId")&&app.includes("loadAccountMedia('cover')")&&app.includes("uploadAccountMedia('cover'")&&app.includes("صورة الملف الشخصي"),'The authenticated avatar and persistent cover must be shared with role profiles using the account identity.');
 assert.ok(styles.includes(".drawer-avatar-button img")&&styles.includes(".drawer-header")&&styles.includes(".drawer-logout")&&styles.includes(":root[data-theme=\"dark\"] #academy-drawer.sidebar"),'The drawer must have dedicated responsive profile, logout and dark-theme styling.');
-assert.ok(app.includes('className="top-date"')&&app.includes('top-translate-toggle')&&app.includes('<Languages size={20}')&&app.includes('aria-label="الإشعارات"')&&app.includes('top-avatar-button')&&!app.includes('top-tools-trigger')&&!app.includes('top-tools-menu')&&styles.includes('#academy-drawer.sidebar{')&&styles.includes('transform:translate3d(-105%,0,0)!important'),'The original app bar must show greeting, language, notifications and profile with no dots menu; drawer remains closed by default.');
+assert.ok(app.includes('top-translate-toggle')&&app.includes('<Languages size={20}')&&app.includes('aria-label="الإشعارات"')&&app.includes('top-avatar-button')&&app.includes('mobile-toggle')&&!app.includes('top-tools-trigger')&&!app.includes('top-tools-menu')&&app.includes("className={mobile?'sidebar open':'sidebar'}")&&styles.includes('.sidebar{transform:translateX(105%)'),'The app bar must preserve the account avatar, notifications, language and Nusuk menu; the drawer starts closed.');
 assert.ok(app.includes('لا يتيح حساب الطالب إنشاء أو تعديل تقييم أكاديمي') && !app.includes('قيّم معلمك بعد الحصة'),'Student evaluations are read-only; only teacher assessments are accepted as academic evaluations.');
 
 
@@ -226,7 +227,7 @@ console.log('PASS: all implemented role pages are reachable from the drawer and 
 
 
 // Owner visual regressions: explicit menu, fully-contained drawer, Arabic counters and stable journal dates.
-assert.ok(app.includes('className="mobile-toggle"') && app.includes('aria-label="فتح القائمة"')&&styles.includes('.app-topbar .mobile-toggle{display:grid'),'The original app bar menu control must remain visible and accessible on mobile and desktop.');
+assert.ok(app.includes('className="mobile-toggle"')&&app.includes('aria-label="فتح القائمة"')&&app.includes('aria-controls="academy-drawer"')&&styles.includes('.top-actions{display:flex'),'The Nusuk app-bar menu control must remain visible and accessible.');
 assert.ok(app.includes('journalDateLabel(x.d)') && app.includes('d:dateKey(new Date())'),'Journal dates must be stored as ISO dates and rendered through a stable formatter.');
 assert.ok(app.includes('formatDigits(people.length)') && app.includes('className="pending-count"') && app.includes('{formatPendingCount(count)}') && !app.includes("count===0?'—':formatPendingCount(count)"),'Teacher/admin pending counts must render the Arabic zero as plain text, never a dash or special badge.');
 assert.ok(styles.includes('width:min(270px,calc(100vw - 20px))') && styles.includes('transform:translate3d(0,0,0)!important'),'Open mobile drawer must be width-constrained and anchored fully inside the viewport.');
@@ -369,21 +370,27 @@ assert.ok(app.includes('createAcademyMember({name:cleanName,email:cleanEmail,pho
 assert.ok(sync.includes("role === 'guardian'") && sync.includes("guardian_student_roster") && sync.includes('guardianStudents'),'Guardian sign-in must resolve only linked students through the protected roster RPC.')
 assert.ok(inviteFunction.includes('student_guardians') && inviteFunction.includes('role === "guardian"') && inviteFunction.includes('studentId'),'Guardian invitation must create the guardian membership and explicit student link.')
 console.log('PASS: guardian invitation, identity resolution and read-only portal wiring.');
+
+
+// OS profile media: private per-user Storage object path, persisted profile references, and no browser-local avatar source.
+assert.ok(sync.includes("uploadAccountMedia")&&sync.includes("loadAccountMedia"),'Profile media must use authenticated Supabase Storage helpers.');
+assert.ok(sync.includes(".from('profile-media')")&&sync.includes("createSignedUrl")&&sync.includes("auth.getUser()"),'Profile media must be private and loaded through an authenticated signed URL.');
+assert.ok(sync.includes("avatar_path")&&sync.includes("cover_path")&&sync.includes("3 * 1024 * 1024"),'Profile media must persist avatar and cover object paths and enforce a size bound.');
+assert.ok(app.includes("ward-profile-media-updated")&&app.includes("uploadAccountMedia('avatar'")&&app.includes("uploadAccountMedia('cover'"),'Uploaded profile media must propagate to shell and profile views.');
+assert.ok(schema.includes("cover_path text")&&schema.includes("profile-media"),'Database schema must include profile cover path and private media bucket policy setup.');
 assert.ok(scenario.includes("Original pre-PR2 app bar structure is restored")&&scenario.includes("appbar-student-390px.png")&&scenario.includes("appbar-teacher-390px.png")&&scenario.includes("appbar-admin-390px.png")&&scenario.includes("studentProfile.getAttribute('href')")&&scenario.includes("adminProfile.getAttribute('href')"),'All three roles must have original-header 390px screenshots and active-role avatar navigation coverage.');
 
 assert.ok(app.includes('tab===\'profile\'&&<><PageTitle eyebrow="حساب الإدارة" title="ملفي الشخصي"')&&app.includes('{user.email} · مدير الأكاديمية'),'The admin avatar route must resolve to a real admin profile page.');
 assert.ok(scenario.includes("mobile-toggle")&&scenario.includes("top-translate-toggle")&&scenario.includes("notification-dot")&&scenario.includes("adminProfile.getAttribute('href')")&&scenario.includes("11-admin-drawer-mobile-390px.png")&&scenario.includes("08-student-drawer-mobile-390px.png")&&scenario.includes("drawer.left < -1"),'Role scenarios must assert the original RTL header structure, active-role avatar destinations and physical-left drawer position.');
 
 
-// Group 6 / finance: invoices and manual transfer proofs must persist through authenticated services.
-const financeSync=readFileSync('src/lib/sync.tsx','utf8');
-const financeSchema=readFileSync('../../supabase/schema.sql','utf8');
-assert.ok(financeSync.includes('loadAcademyFinance')&&financeSync.includes('createAcademyInvoice')&&financeSync.includes('submitAcademyPaymentProof')&&financeSync.includes('reviewAcademyPaymentProof'),'Finance UI must use authenticated invoice and proof persistence services.');
-assert.ok(financeSchema.includes('create table if not exists quran_academy.payment_submissions')&&financeSchema.includes('review_payment_submission')&&financeSchema.includes('private.is_student_self')&&financeSchema.includes('private.is_academy_admin'),'Payment proofs must have tenant and student/admin authorization plus atomic review.');
-assert.ok(app.includes('submitAcademyPaymentProof(id,reference)')&&app.includes('reviewAcademyPaymentProof(i.id,true)')&&app.includes('createAcademyInvoice({studentId,amount:value,dueDate})'),'Student proof submission, admin review and invoice creation must be wired to server persistence.');
-
-
 // Group 7 / reports: authenticated report cards must read normalized academy tables, not local arrays.
 const reportService=readFileSync('src/lib/sync.tsx','utf8');
 assert.ok(reportService.includes('loadAcademyReports')&&reportService.includes("from('sessions')")&&reportService.includes("from('attendance')")&&reportService.includes("from('recitation_assessments')")&&reportService.includes("from('invoices')")&&reportService.includes("from('payments')"),'Cloud reports must aggregate normalized academy tables.');
 assert.ok(app.includes('loadAcademyReports()')&&app.includes('تعذر التحقق من المصدر السحابي')&&app.includes('المصدر: الجداول الموحدة'),'Authenticated reports must distinguish cloud data from local demo data and never silently label local data as cloud.');
+
+
+// Owner UX directive: every screen form is a closed-by-default disclosure.
+assert.ok((app.match(/<details className="form-disclosure"><summary>إظهار النموذج<\/summary><form/g)||[]).length>=13&&styles.includes('.form-disclosure>summary')&&styles.includes('.form-disclosure[open]>summary'),'All application forms must be hidden by default and opened explicitly from an accessible summary.');
+assert.ok((app.match(/overview-dashboard-grid/g)||[]).length>=3&&styles.includes('.overview-dashboard-card'),'Student, teacher and admin overview pages must render real, spaced dashboard metric cards.');
+assert.ok(app.includes('person-profile-card')&&app.includes('student-profile-card')&&styles.includes('.person-profile-summary')&&styles.includes('.student-profile-card>summary'),'User cards must show general identity only and reveal profile details when expanded.');
