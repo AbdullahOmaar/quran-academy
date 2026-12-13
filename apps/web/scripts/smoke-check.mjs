@@ -86,7 +86,7 @@ console.log('PASS: Zoom URL validation/edit propagation, recurring group session
 assert.ok(styles.includes('Mobile overflow guard: calendar and session surfaces') && styles.includes('grid-template-columns:repeat(7,minmax(0,1fr))') && styles.includes('.calendar-event-info{flex:1 1 calc(100% - 42px);overflow-wrap:anywhere}') && styles.includes('.session-admin-row{align-items:flex-start;flex-wrap:wrap}'),'Calendar and session screens must stay within mobile viewport without horizontal overflow')
 console.log('PASS: mobile calendar and session overflow safeguards are present.')
 assert.ok(app.includes('overview-compact') && app.includes('compact-stats') && app.includes('compact-admin-actions'),'Student, teacher and admin overviews must use the rewritten compact dashboard structure')
-assert.ok(app.includes("title=\"الحصص والجلسات\"") && app.includes('<TeacherQuickActions teacherName={user.name} sessions={mySessions}'),'Teacher attendance/recitation controls must be rendered on the dedicated session page')
+assert.ok(app.includes("title=\"الحصص والجلسات\"") && app.includes('<TeacherQuickActions teacherName={user.name} teacherId={user.id} people={people} sessions={mySessions}'),'Teacher attendance/recitation controls must be rendered on the dedicated session page')
 const teacherOverview=app.slice(app.indexOf("function TeacherPage"),app.indexOf("function AdminPage"))
 const teacherHome=teacherOverview.slice(teacherOverview.indexOf("{tab==='home'"),teacherOverview.indexOf("{tab==='profile'"))
 assert.ok(!teacherHome.includes('TeacherQuickActions') && !teacherHome.includes('quick-attendance') && !teacherHome.includes('quick-recitation'),'Teacher overview must not contain attendance or recitation forms')
@@ -184,7 +184,7 @@ assert.ok(app.includes('لا يتيح حساب الطالب إنشاء أو تع
 // Teacher permissions: journal review must be assigned-student scoped, and assessments must be session-linked.
 assert.ok(app.includes("const myPendingWirdEntries=wirdEntries.filter(entry=>myStudents.some(student=>personReferenceMatches(entry.student,entry.studentId,student.id,'طالب',people))&&entry.v==='بانتظار تقييم المعلم')"),'Teacher journal review queue must contain only pending entries from assigned students.');
 assert.ok(app.includes("sessionId:evalSession.id,sessionTitle:evalSession.title") && app.includes("evalSession.status!=='completed'") && app.includes("a.status==='present'||a.status==='late'"),'Teacher assessments must be linked to a completed session and a student marked present or late.');
-assert.ok(app.includes("const evalParticipants=evalSession?(evalSession.students?.length?evalSession.students:[evalSession.student]):[]"),'Evaluation roster must include every student in the selected group session.');
+assert.ok(app.includes("const evalParticipants=evalSession?sessionStudentPeople(evalSession,people):[]"),'Evaluation roster must include every student in the selected group session.');
 console.log('PASS: assigned-student journal isolation, complete group evaluation roster, attendance gate and session-linked assessments are checked.');
 
 
@@ -277,7 +277,7 @@ assert.ok(app.includes('الاسم مستخدم بالفعل في حساب آخ�
 assert.ok(app.includes("function canJoinSession(session")&&app.includes('15*60*1000'),'Zoom links must be gated by the 15-minute pre-session window.');
 console.log('PASS: duplicate-name prevention and Zoom time window guards.');
 
-assert.ok(app.includes("dueDate<dateKey(new Date())")&&app.includes("i.student===student&&i.status!=='paid'&&i.amount===value&&i.dueDate===dueDate"),'Invoice creation must reject past due dates and duplicate unpaid invoices.');
+assert.ok(app.includes("dueDate<dateKey(new Date())")&&app.includes("(i.studentId?i.studentId===studentId:i.student===student)&&i.status!=='paid'&&i.amount===value&&i.dueDate===dueDate"),'Invoice creation must reject past due dates and duplicate unpaid invoices.');
 console.log('PASS: invoice due-date and duplicate checks.');
 
 assert.ok(!app.includes("['الإجازة','رواية حفص عن عاصم']")&&!app.includes("['الانضمام','ديسمبر 2026']")&&app.includes("['الطلاب المسندون'"),'Profiles must not fabricate unverified qualifications, enrollment dates or levels.');
@@ -321,3 +321,9 @@ assert.ok(app.includes("function NumericValue")&&app.includes("function DateValu
 assert.ok(scenario.includes("numeralAudit.pendingWidth<28")&&scenario.includes("pendingFont.includes('DejaVu Sans')"),'390px scenarios must reject dot-sized pending zero glyphs.');
 assert.ok(scenario.includes("assessment-scores .numeric-ltr")&&scenario.includes("date-value"),'390px scenarios must inspect score fractions and date ordering.');
 console.log('PASS: finance/certificate stable IDs, isolated numeric values and consistent card date visual guards.');
+
+assert.ok(app.includes("student:attendee.name,studentId:attendee.id,status:attendanceStatus")&&app.includes("student:attendee.name,studentId:attendee.id,sessionId:session.id"),'Teacher attendance and recitation must persist the selected participant ID.');
+assert.ok(app.includes("const selectedStudent=evalParticipants.find(person=>person.id===evalStudentId)")&&app.includes("studentId:selectedStudent.id"),'Teacher assessment must bind the chosen roster person by stable ID.');
+assert.ok(app.includes("personReferenceMatches(item.student,item.studentId,student.id,'طالب',people)"),'Teacher approve/reject actions must not fall back to ambiguous display-name matching.');
+assert.ok(app.includes("function sessionStudentPeople(session:SessionRecord,people:AcademyPerson[])"),'Group participant resolution must preserve IDs and refuse ambiguous legacy names.');
+console.log('PASS: teacher attendance, recitation, assessment and journal moderation use stable student IDs.');
