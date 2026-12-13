@@ -338,3 +338,50 @@ body[data-theme="dark"] .top-tool.active{background:#315d4a;border-color:#6aa58a
 .top-avatar-button:focus-visible{outline:3px solid #087477;outline-offset:3px}
 @media(max-width:720px){.chat-workspace{min-height:calc(100dvh - 125px)}.chat-workspace .chat-panel{max-height:calc(100dvh - 170px);min-height:300px}.chat-workspace .chat-messages{min-height:130px}.chat-workspace .chat-compose{padding:10px}}
 @media(prefers-reduced-motion:reduce){.top-avatar-button{transition:none}}
+
+
+/* Compact, mobile-first role overviews — replaces the former multi-panel dashboard layout. */
+.overview-compact{display:grid;gap:14px;min-width:0;width:100%;max-width:100%}
+.compact-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}
+.compact-heading h1{font-size:clamp(21px,3vw,28px);line-height:1.25;margin:4px 0}
+.compact-heading p{font-size:13px;color:var(--muted,#748078);margin:4px 0 0}
+.compact-date{flex:0 0 auto;font-size:12px;color:var(--muted,#748078);padding:7px 9px;border:1px solid var(--line,#e5e9e5);border-radius:9px}
+.compact-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.compact-stats article{min-width:0;padding:12px;border:1px solid var(--line,#e5e9e5);border-radius:13px;background:var(--surface,#fff);display:grid;gap:5px}
+.compact-stats small{font-size:12px;color:var(--muted,#748078)}
+.compact-stats b{font-size:23px;line-height:1.15}
+.compact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.compact-card{min-width:0;padding:14px;border:1px solid var(--line,#e5e9e5);border-radius:14px;background:var(--surface,#fff);overflow:hidden}
+.compact-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.compact-card-head h2{font-size:15px;margin:0}
+.compact-card p{font-size:13px;line-height:1.6;color:var(--muted,#748078);margin:6px 0}
+.compact-card>small{font-size:12px;color:var(--muted,#748078)}
+.compact-join{display:inline-flex;margin-top:10px}
+.compact-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line,#e5e9e5);min-width:0}
+.compact-row>div{display:grid;gap:3px;min-width:0}
+.compact-row b,.compact-row small{overflow-wrap:anywhere}
+.compact-row b{font-size:13px}
+.compact-row small{font-size:11px;color:var(--muted,#748078)}
+.compact-row .status{flex:0 0 auto}
+.compact-links{display:flex;gap:8px;flex-wrap:wrap}
+.compact-links button,.compact-admin-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;border:1px solid var(--line,#e5e9e5);border-radius:10px;background:var(--surface,#fff);color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.compact-links svg,.compact-admin-actions svg{width:16px;height:16px}
+.compact-admin-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.compact-admin-actions button{justify-content:flex-start;min-width:0}
+body[data-theme="dark"] .compact-stats article,body[data-theme="dark"] .compact-card,body[data-theme="dark"] .compact-links button,body[data-theme="dark"] .compact-admin-actions button{background:#1a302a;border-color:#344b42;color:#e5eee8}
+body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
+@media(max-width:720px){
+ .overview-compact{gap:11px}
+ .compact-heading{align-items:center}
+ .compact-heading p{font-size:12px}
+ .compact-stats{gap:7px}
+ .compact-stats article{padding:10px 9px;border-radius:11px}
+ .compact-stats small{font-size:10px;line-height:1.35}
+ .compact-stats b{font-size:20px}
+ .compact-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+ .compact-card{padding:12px;border-radius:12px}
+ .compact-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .compact-links button{padding:9px 5px;font-size:11px;flex-direction:column;gap:4px}
+ .compact-admin-actions button{font-size:12px;padding:9px}
+}
+@media(max-width:360px){.compact-date{font-size:10px;padding:6px}.compact-stats article{padding:9px 7px}.compact-stats b{font-size:18px}}
