@@ -190,7 +190,7 @@ function LoginPage({onLogin,people,authConfigured}:{onLogin:(u:User)=>void;peopl
     {error&&<div className="error-box"><CircleAlert size={16}/>{error}</div>}
     <Button type="submit">دخول <ArrowLeft size={17}/></Button>
     <div className="login-rule"><ShieldCheck size={15}/> التسجيل الذاتي غير متاح. الحسابات ينشئها الأدمن فقط.</div>
-    {!authConfigured&&<div className="demo-access"><b>حسابات العرض التجريبية</b>{demoUsers.map(u=><button type="button" key={u.id} onClick={()=>{setEmail(u.email);setPassword('ward123');setError('')}}><span>{roleNames[u.role]}</span><small>{u.email}</small><ArrowUpLeft size={14}/></button>)}<small className="demo-password">كلمة المرور للحسابات التجريبية: ward123</small></div>}
+    <div className="demo-access"><b>حسابات العرض التجريبية</b>{demoUsers.map(u=><button type="button" key={u.id} onClick={()=>{setEmail(u.email);setPassword('ward123');setError('')}}><span>{roleNames[u.role]}</span><small>{u.email}</small><ArrowUpLeft size={14}/></button>)}<small className="demo-password">كلمة المرور للحسابات التجريبية: ward123</small></div>
    </form>
  </div><Footer/></div>
 }
