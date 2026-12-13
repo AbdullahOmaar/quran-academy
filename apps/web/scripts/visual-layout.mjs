@@ -85,6 +85,14 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
       if (viewport.width <= 720 && Math.abs(metrics.main.left) > tolerance) failures.push(role + '/' + viewport.name + ': mobile main has horizontal offset ' + metrics.main.left);
       if (viewport.width > 1050 && Math.abs(metrics.main.right - (viewport.width - 255)) > tolerance) failures.push(role + '/' + viewport.name + ': desktop sidebar reservation is incorrect');
       await page.screenshot({ path:path.join(out, role + '-' + viewport.name + '.png'), fullPage:true });
+      if(viewport.width===390){
+        await page.locator('.top-translate-toggle').click();
+        await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
+        const english=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.side-nav')?.innerText||''}));
+        if(english.lang!=='en'||english.dir!=='ltr'||english.bodyDir!=='ltr') failures.push(role+'/english-390: document language and direction did not switch');
+        if(!english.nav.includes('Overview')||english.nav.includes('نظرة عامة')) failures.push(role+'/english-390: shared navigation was not translated');
+        await page.screenshot({path:path.join(out,role+'-english-390.png'),fullPage:true});
+      }
       results.push({role,viewport:viewport.name,...metrics});
     } catch (error) {
       failures.push(role + '/' + viewport.name + ': ' + error.message);
@@ -111,6 +119,17 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
     if(order.some(x=>!x)||!(order[0].x<order[1].x&&order[1].x<order[2].x)) failures.push('admin/390: top actions must read profile, notifications, language from left to right '+JSON.stringify(order));
     await page.screenshot({path:path.join(out,'admin-dashboard-390.png'),fullPage:true});
 
+    await page.locator('.top-translate-toggle').click();
+    await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
+    const englishDrawer=page.locator('#academy-drawer.sidebar');
+    const hiddenEnglishDrawer=await englishDrawer.boundingBox();
+    if(!hiddenEnglishDrawer||hiddenEnglishDrawer.x>=0) failures.push('admin/english/390: closed drawer should be positioned off the left edge');
+    const englishShell=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.side-nav')?.innerText||'',greeting:document.querySelector('.app-topbar b')?.innerText||''}));
+    if(englishShell.lang!=='en'||englishShell.dir!=='ltr'||englishShell.bodyDir!=='ltr') failures.push('admin/english/390: root/body language direction mismatch');
+    if(!englishShell.nav.includes('Overview')||englishShell.nav.includes('نظرة عامة')) failures.push('admin/english/390: navigation did not translate');
+    if(!englishShell.greeting.includes('Welcome')) failures.push('admin/english/390: greeting did not translate');
+    await page.screenshot({path:path.join(out,'admin-dashboard-english-390.png'),fullPage:true});
+
     await page.locator('.mobile-toggle').click();
     const drawer=page.locator('#academy-drawer.sidebar.open');
     await drawer.waitFor({state:'visible'});
@@ -121,17 +140,19 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
       return rect.width>0&&rect.left>=-1&&rect.right<=innerWidth+1;
     },null,{timeout:2500});
     const drawerBox=await drawer.boundingBox();
-    if(!drawerBox||drawerBox.x < -1||drawerBox.x+drawerBox.width>391) failures.push('admin/390: drawer escapes viewport '+JSON.stringify(drawerBox));
-    await page.screenshot({path:path.join(out,'admin-drawer-390.png'),fullPage:false});
+    if(!drawerBox||drawerBox.x < -1||drawerBox.x+drawerBox.width>391) failures.push('admin/english/390: drawer escapes viewport '+JSON.stringify(drawerBox));
+    await page.screenshot({path:path.join(out,'admin-drawer-english-390.png'),fullPage:false});
     await page.locator('.close-side').click();
     await page.locator('.mobile-toggle').click();
     const theme=page.locator('.theme-mode-control');
     await theme.click();
     const dark=await page.evaluate(()=>({root:document.documentElement.dataset.theme,body:document.body.dataset.theme,checked:document.querySelector('.theme-mode-control')?.getAttribute('aria-checked')}));
-    if(dark.root!=='dark'||dark.body!=='dark'||dark.checked!=='true') failures.push('admin/390: dark mode switch did not activate both theme roots');
-    await page.screenshot({path:path.join(out,'admin-dashboard-dark-390.png'),fullPage:true});
+    if(dark.root!=='dark'||dark.body!=='dark'||dark.checked!=='true') failures.push('admin/english/390: dark mode switch did not activate both theme roots');
+    await page.screenshot({path:path.join(out,'admin-dashboard-english-dark-390.png'),fullPage:true});
     await theme.click();
     if(await page.evaluate(()=>document.body.dataset.theme)!=='light') failures.push('admin/390: dark mode switch did not return to light');
+    await page.locator('.top-translate-toggle').click();
+    await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl'&&document.body.dir==='rtl');
 
     await page.goto(origin+'/admin?tab=notifications',{waitUntil:'domcontentloaded'});
     const notificationDisclosure=page.locator('details.form-disclosure').filter({has:page.locator('form.admin-form')}).first();
