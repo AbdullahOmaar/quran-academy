@@ -16,3 +16,5 @@ jobs:
         working-directory: apps/web
       - run: npm run build
         working-directory: apps/web
+      - run: npm run check
+        working-directory: apps/web
