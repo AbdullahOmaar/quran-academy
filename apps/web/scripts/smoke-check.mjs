@@ -259,3 +259,12 @@ console.log('PASS: profile text persistence.');
 assert.ok(app.includes('eligibleSessions.length>=1&&eligibleAssessments.length>=1')&&app.includes('لا يمكن إصدار الشهادة قبل إكمال حصة واحدة على الأقل'),'Certificate issuance must require a completed session and linked teacher assessment.');
 assert.ok(styles.includes('@media print')&&styles.includes('.certificate-card,.certificate-card *,.print-only,.print-only *{visibility:visible!important}'),'Print stylesheet must isolate certificate content from the rest of the app.');
 console.log('PASS: certificate criteria and isolated print layout.');
+
+// Group capacity is explicit and enforced before generating any recurring sessions.
+assert.ok(app.includes('capacity?:number')&&app.includes('groupStudents.length>Number(groupCapacity)')&&app.includes('سعة الحلقة المحددة'),'Group creation must enforce its declared capacity.');
+// Chat messages carry their actual sender and direction is based on role, not message index.
+assert.ok(app.includes('function encodeChatMessage(role:')&&app.includes('function decodeChatMessage(raw:string)')&&app.includes('data-sender-role={item.role}'),'Chat messages must persist sender identity and role metadata.');
+assert.ok(app.includes('item.role===senderRole?\'mine\':\'\'' )&&!app.includes("i%2===0?'bubble mine':'bubble'"),'Chat bubble direction must follow sender role, not alternating order.');
+// Profile changes survive component unmount/remount.
+assert.ok(app.includes('ward-profile-v1-${role}-${initialName}'),'Profile text is persisted in local storage per account/role.');
+console.log('PASS: group capacity, chat sender identity and profile persistence.');
