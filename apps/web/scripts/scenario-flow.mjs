@@ -249,7 +249,16 @@ try{
  await assert390Layout('Admin overview');
  await page.screenshot({path:path.join(out,'appbar-admin-390px.png'),clip:{x:0,y:0,width:390,height:320}});
  await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:path.join(out,'appbar-admin-desktop.png'),clip:{x:0,y:0,width:1440,height:190}});await page.setViewportSize({width:390,height:844});
- const adminProfile=page.locator('.app-topbar .top-avatar-button');if(await adminProfile.getAttribute('href')!=='/admin?tab=profile')throw new Error('Admin avatar must link to admin profile');await adminProfile.click();await page.getByRole('heading',{name:'ملفي الشخصي'}).waitFor();if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Admin avatar must not open the drawer');await page.goto(origin+'/admin',{waitUntil:'domcontentloaded'});
+ const adminProfile=page.locator('.app-topbar .top-avatar-button');if(await adminProfile.getAttribute('href')!=='/admin?tab=profile')throw new Error('Admin avatar must link to admin profile');await adminProfile.click();await page.getByRole('heading',{name:'ملفي الشخصي'}).waitFor();if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Admin avatar must not open the drawer');
+ await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();
+ const adminTestPhoto='<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#9c7b4d"/><circle cx="32" cy="24" r="11" fill="#f4ead8"/><path d="M10 61c2-14 10-22 22-22s20 8 22 22" fill="#f4ead8"/></svg>';
+ await page.locator('#academy-drawer input[type="file"]').setInputFiles({name:'admin-profile-test.svg',mimeType:'image/svg+xml',buffer:Buffer.from(adminTestPhoto)});
+ await page.locator('#academy-drawer .close-side').click();
+ await page.locator('.profile-large .user-avatar img').waitFor();
+ if(await page.locator('.profile-large .user-avatar img').count()!==1)throw new Error('Uploaded account photo must appear on the admin profile page');
+ await page.evaluate(()=>localStorage.removeItem('ward-profile-photo-v1:a1'));
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.goto(origin+'/admin',{waitUntil:'domcontentloaded'});
  await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();
  if(await page.locator('#academy-drawer .drawer-tools .theme-mode-control').count()!==1||await page.locator('#academy-drawer .drawer-tools button').count()<2)throw new Error('Admin drawer must contain display and reminder controls');
  if((await page.locator('#academy-drawer .side-user-details>b').textContent())?.trim()!=='مدير الأكاديمية'||(await page.locator('#academy-drawer .drawer-role-chip').textContent())?.trim()!=='الأدمن'||await page.locator('#academy-drawer .drawer-logout').count()!==1)throw new Error('Admin drawer identity, role and logout must be clear');
