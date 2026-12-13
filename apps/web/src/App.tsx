@@ -459,6 +459,11 @@ export default function App(){
  const [postponements,setPostponements]=useStoredState<PostponementRequest[]>('ward-postponements-v1',[])
  const [chatThreads,setChatThreads]=useStoredState<Record<string,string[]>>('ward-chat-threads-v1',loadInitialChatThreads())
  const [attendance,setAttendance]=useStoredState<AttendanceRecord[]>('ward-attendance-v1',[])
+ const [wirdEntries,setWirdEntries]=useStoredState<WirdEntry[]>('ward-journal-v1',[
+  {id:'wird-demo-1',student:'يوسف محمد',d:'12 ديسمبر 2026',s:'سورة البقرة',r:'الآيات 1 – 5',v:'ممتاز',n:'أداء ثابت مع مراجعة المدود في الآية الرابعة.',h:'مراجعة الآيات 1 – 5.'},
+  {id:'wird-demo-2',student:'يوسف محمد',d:'10 ديسمبر 2026',s:'سورة البقرة',r:'الآيات 6 – 10',v:'جيد جدًا',n:'تحسن ملحوظ في ضبط أواخر الآيات.',h:'تثبيت الآيات بالتكرار.'},
+  {id:'wird-demo-3',student:'يوسف محمد',d:'8 ديسمبر 2026',s:'سورة الفاتحة',r:'السورة كاملة',v:'ممتاز',n:'تم تحسين مخارج الحروف والوقف.',h:'الاستمرار على المراجعة اليومية.'}
+ ])
  useEffect(()=>{
   const migrate=<T extends {student:string;studentId?:string}>(rows:T[])=>rows.map(row=>row.studentId?row:{...row,studentId:uniquePersonId(row.student,'طالب',people)});
   setSessions(rows=>{const next=rows.map(row=>{const names=row.students?.length?row.students:[row.student];const ids=names.map(name=>uniquePersonId(name,'طالب',people));return {...row,teacherId:row.teacherId||uniquePersonId(row.teacher,'معلم',people),studentId:row.studentId||uniquePersonId(row.student,'طالب',people),studentIds:row.studentIds||(ids.every((id):id is string=>Boolean(id))?ids as string[]:undefined)}});return next.some((row,i)=>row.teacherId!==rows[i].teacherId||row.studentId!==rows[i].studentId||row.studentIds!==rows[i].studentIds)?next:rows});
@@ -468,11 +473,6 @@ export default function App(){
   setAttendance(rows=>{const next=migrate(rows);return next.some((row,i)=>row.studentId!==rows[i].studentId)?next:rows});
   setWirdEntries(rows=>{const next=migrate(rows);return next.some((row,i)=>row.studentId!==rows[i].studentId)?next:rows});
  },[people,sessions,groups,assessments,postponements,attendance,wirdEntries,setSessions,setGroups,setAssessments,setPostponements,setAttendance,setWirdEntries]);
- const [wirdEntries,setWirdEntries]=useStoredState<WirdEntry[]>('ward-journal-v1',[
-  {id:'wird-demo-1',student:'يوسف محمد',d:'12 ديسمبر 2026',s:'سورة البقرة',r:'الآيات 1 – 5',v:'ممتاز',n:'أداء ثابت مع مراجعة المدود في الآية الرابعة.',h:'مراجعة الآيات 1 – 5.'},
-  {id:'wird-demo-2',student:'يوسف محمد',d:'10 ديسمبر 2026',s:'سورة البقرة',r:'الآيات 6 – 10',v:'جيد جدًا',n:'تحسن ملحوظ في ضبط أواخر الآيات.',h:'تثبيت الآيات بالتكرار.'},
-  {id:'wird-demo-3',student:'يوسف محمد',d:'8 ديسمبر 2026',s:'سورة الفاتحة',r:'السورة كاملة',v:'ممتاز',n:'تم تحسين مخارج الحروف والوقف.',h:'الاستمرار على المراجعة اليومية.'}
- ])
  function login(u:User){setUser(u);sessionStorage.setItem('ward-user',JSON.stringify(u));void signInAcademy(u.email,'ward123')}
  function logout(){setUser(null);sessionStorage.removeItem('ward-user');void signOutAcademy()}
  return <><Routes><Route path="/" element={<HomePage onDemoLogin={login}/>}/><Route path="/login" element={<LoginPage onLogin={login} people={people}/>}/>
