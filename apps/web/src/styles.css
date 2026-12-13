@@ -549,3 +549,13 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
 :root[data-theme="dark"] .drawer-avatar-button{background:var(--card-bg-raised)!important}
 @media(max-width:720px){#academy-drawer.sidebar{width:min(318px,calc(100vw - 24px));max-height:100dvh}.side-nav a{min-height:45px}.drawer-tools>button{min-height:47px}}
 @media(prefers-reduced-motion:reduce){.side-nav a{transition:none}}
+
+
+/* The account photo is shared by the shell and every role profile surface. */
+.fb-avatar{overflow:hidden}
+.fb-avatar img,.fb-post-avatar img,.user-avatar.big img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.fb-avatar>svg{color:#fff;stroke-width:1.55}
+.fb-post-avatar{overflow:hidden}
+.fb-post-avatar>svg{color:#285c50;stroke-width:1.7}
+.user-avatar.big{overflow:hidden;display:grid;place-items:center}
+.user-avatar.big>svg{color:var(--teal,#326b56);stroke-width:1.6}
