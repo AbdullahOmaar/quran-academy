@@ -119,7 +119,7 @@ assert.ok(sync.includes('lastAuthError') && sync.includes('getLocalSyncStatus') 
 console.log('PASS: desktop navigation, SPA refresh, active controls, per-student chat, truthful metrics and retryable sync status are covered.');
 
 assert.ok(app.includes('myWirdEntries[0].s') && !app.includes("width:'70%'"),'Student Quran dashboard must render saved journal data, not placeholder progress');
-assert.ok(app.includes('myAssessments[0]?.note') && app.includes('myReviews[0].comment'),'Student and teacher dashboard notes must come from recorded assessments and reviews');
+assert.ok(app.includes('myAssessments[0].note') && app.includes('myReviews[0].comment'),'Student and teacher dashboard notes must come from recorded assessments and reviews');
 console.log('PASS: Quran progress and dashboard review content are sourced from stored records.');
 
 assert.ok(app.includes("window.addEventListener('storage',onStorage)") && app.includes('skipPersist.current=true'),'Local academy state must synchronize across browser tabs without creating echo writes');
