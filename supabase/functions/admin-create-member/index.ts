@@ -44,11 +44,11 @@ Deno.serve(async (request: Request) => {
   if (authError || !authData.user) return json({ error: "Invalid or expired session." }, 401)
   const callerId = authData.user.id
 
-  let payload: { name?: unknown; email?: unknown; phone?: unknown; role?: unknown; branchId?: unknown; studentId?: unknown }
+  let payload: { name?: unknown; email?: unknown; phone?: unknown; role?: unknown; branchId?: unknown }
   try {
     const parsed: unknown = await request.json()
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return json({ error: "Invalid JSON body." }, 400)
-    payload = parsed as { name?: unknown; email?: unknown; phone?: unknown; role?: unknown; branchId?: unknown; studentId?: unknown }
+    payload = parsed as { name?: unknown; email?: unknown; phone?: unknown; role?: unknown; branchId?: unknown }
   } catch {
     return json({ error: "Invalid JSON body." }, 400)
   }
@@ -57,14 +57,13 @@ Deno.serve(async (request: Request) => {
   const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : ""
   const phone = typeof payload.phone === "string" ? payload.phone.replace(/\D/g, "") : ""
   const role = payload.role
-  const studentId = typeof payload.studentId === 'string' ? payload.studentId.trim() : ''
   const branchId = typeof payload.branchId === "string" && payload.branchId.trim() ? payload.branchId.trim() : null
 
   if (!name || name.length > 160) return json({ error: "A valid full name is required." }, 400)
   if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) return json({ error: "A valid email address is required." }, 400)
   if (!/^01[0125][0-9]{8}$/.test(phone)) return json({ error: "A valid Egyptian mobile number is required." }, 400)
-  if (role !== "student" && role !== "teacher" && role !== "guardian") return json({ error: "Unsupported account role." }, 400)
-  if (role === "guardian" && !studentId) return json({ error: "A linked student is required for a guardian account." }, 400)
+  // Guardian accounts are retired from the product. Reject them at the server boundary too.
+  if (role !== "student" && role !== "teacher") return json({ error: "Unsupported account role." }, 400)
 
   // The caller's own membership is readable under the user-scoped RLS policy.
   const { data: callerMembership, error: membershipError } = await userClient
@@ -85,12 +84,6 @@ Deno.serve(async (request: Request) => {
     .maybeSingle()
   if (phoneError) return json({ error: "Could not validate the phone number." }, 500)
   if (duplicatePhone) return json({ error: "This phone number is already used by another account." }, 409)
-
-  if (role === 'guardian') {
-    const { data: linkedStudent, error: studentError } = await adminClient.from('students')
-      .select('id').eq('academy_id', academyId).eq('id', studentId).eq('is_active', true).maybeSingle()
-    if (studentError || !linkedStudent) return json({ error: 'The selected student is not active in this academy.' }, 400)
-  }
 
   if (branchId) {
     const { data: branch, error: branchError } = await adminClient
@@ -113,7 +106,7 @@ Deno.serve(async (request: Request) => {
   const authUserId = invite.user.id
   let membershipId: string | null = null
   let personId: string | null = null
-  const table = role === "student" ? "students" : role === "teacher" ? "teachers" : "guardians"
+  const table = role === "student" ? "students" : "teachers"
   try {
     const { error: profileError } = await adminClient.from("profiles").insert({
       id: authUserId,
@@ -145,13 +138,6 @@ Deno.serve(async (request: Request) => {
     if (personError || !person?.id) throw personError || new Error("Role profile was not created.")
     personId = person.id
 
-    if (role === "guardian") {
-      const { error: linkError } = await adminClient.from("student_guardians").insert({
-        academy_id: academyId, student_id: studentId, guardian_id: person.id,
-        relationship: "guardian", can_view_reports: true,
-      })
-      if (linkError) throw linkError
-    }
 
     return json({
       personId: person.id,
@@ -160,12 +146,10 @@ Deno.serve(async (request: Request) => {
       email,
       phone,
       role,
-      ...(role === "guardian" ? { studentId } : {}),
       invitationSent: true,
     }, 201)
   } catch (error) {
     // Remove dependent domain rows first; the role-profile FK is intentionally restrictive.
-    if (personId && role === "guardian") await adminClient.from("student_guardians").delete().eq("guardian_id", personId).eq("academy_id", academyId)
     if (personId) await adminClient.from(table).delete().eq("id", personId).eq("academy_id", academyId)
     if (membershipId) await adminClient.from("academy_memberships").delete().eq("id", membershipId).eq("academy_id", academyId)
     await adminClient.from("profiles").delete().eq("id", authUserId)
