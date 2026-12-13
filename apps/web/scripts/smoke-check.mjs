@@ -117,3 +117,7 @@ assert.ok(app.includes('aria-expanded={notificationsOpen}') && app.includes('not
 assert.ok(!app.includes('42% من الخطة') && !app.includes('18 طالبًا نشطًا') && !app.includes("p.name==='يوسف محمد'?'42%':p.name==='مريم علي'?'68%':'35%'") ,'Profile and student metrics must not present invented progress values');
 assert.ok(sync.includes('lastAuthError') && sync.includes("addEventListener('storage'") && sync.includes('onClick={()=>void refresh()}'),'Sync must expose auth failures, cross-tab queue changes and manual retry');
 console.log('PASS: desktop navigation, SPA refresh, active controls, per-student chat, truthful metrics and retryable sync status are covered.');
+
+assert.ok(app.includes('myWirdEntries[0].s') && !app.includes("width:'70%'"),'Student Quran dashboard must render saved journal data, not placeholder progress');
+assert.ok(app.includes('myAssessments[0]?.note') && app.includes('myReviews[0].comment'),'Student and teacher dashboard notes must come from recorded assessments and reviews');
+console.log('PASS: Quran progress and dashboard review content are sourced from stored records.');
