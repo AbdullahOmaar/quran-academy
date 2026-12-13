@@ -187,7 +187,7 @@ assert.ok(sync.includes("if (!config) throw new Error")&&sync.includes("await su
 assert.ok(app.includes("if(authConfigured)return null")&&app.includes("allowDemo={!authConfigured}")&&app.includes('<div className="demo-access">'),'Demo shortcuts remain visible, but configured deployments must disable local demo authentication and never fall back from Supabase Auth.');
 assert.ok(app.includes('const authScope=authConfigured?(user?.authUserId||user?.id||\'anonymous\'):\'demo\'')&&app.includes('keyRef.current!==key')&&app.includes('readStoredState(key,initialRef.current)'),'Persisted state must reload safely when the active Auth identity changes.');
 assert.ok(app.includes('ward-profile-v1-${role}-${userId}')&&app.includes('userId={user.id}')&&app.includes('ward-notifications-auth-${user.authUserId||user.id}')&&app.includes('ward-people-auth-${authScope}'),'Profile, notifications and app records must be partitioned by stable account identity.');
-assert.ok(sync.includes('const userScope = `-auth-${user.id}`')&&sync.includes('readOutbox().filter(item => item.storageKey.includes(userScope))'),'A logged-in account may only flush its own scoped local snapshots.');
+assert.ok(sync.includes('readOutbox().filter(item => item.storageKey.includes(`-auth-${activeAuthUserId}`))')&&sync.includes('البيانات القديمة محفوظة محليًا')&&!sync.includes("operation_type: 'ui_state_snapshot'"),'Legacy snapshots remain local to the active account; only typed domain operations are uploaded.');
 console.log('PASS: Supabase Auth identity, active membership, role mapping and demo isolation contracts.');
  
 // Owner-requested app shell and role-permission invariants.
@@ -400,3 +400,10 @@ const notificationService=readFileSync('src/lib/sync.tsx','utf8');
 assert.ok(notificationService.includes('loadAcademyNotifications')&&notificationService.includes('sendAcademyNotification')&&notificationService.includes('markAcademyNotificationRead'),'Notification persistence must expose authenticated load, send and read receipt services.');
 assert.ok(app.includes('loadAcademyNotifications(user.id)')&&app.includes('sendAcademyNotification({recipientEmail:')&&app.includes('markAcademyNotificationRead(id)')&&app.includes('ward-notifications-updated'),'The app shell, admin composer and inbox must use durable notification services for authenticated accounts.');
 assert.ok(app.includes('n.recipientId.toLowerCase()===user.email.toLowerCase()'),'Direct notification delivery must resolve recipients by authenticated account email.');
+
+// OS-207 typed outbox contract; existing finance and owner UI assertions remain intact.
+const os207Sync=readFileSync('src/lib/sync.tsx','utf8');
+const os207Ops=readFileSync('src/lib/operations.js','utf8');
+assert.ok(os207Sync.includes('enqueueAcademyOperation')&&os207Sync.includes('status')&&os207Sync.includes('applied'),'OS-207 typed outbox must enqueue and wait for server-applied status.');
+assert.ok(os207Ops.includes('session.schedule')&&os207Ops.includes('attendance.mark')&&os207Ops.includes('recitation.submit'),'OS-207 must expose the three typed Quran Academy operation types.');
+assert.ok(os207Sync.includes('claim_offline_operations')||os207Sync.includes('offline_operations'),'OS-207 must target the protected server queue.');

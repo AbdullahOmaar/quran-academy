@@ -19,7 +19,7 @@ jobs:
         image: postgres:17
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: postgres
         ports:
           - 5432:5432
@@ -33,12 +33,11 @@ jobs:
       - name: Install PostgreSQL client
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Prepare Supabase auth roles for schema test
-        env:
-          PGPASSWORD: postgres
         run: |
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
           CREATE ROLE anon NOLOGIN;
           CREATE ROLE authenticated NOLOGIN;
+          CREATE ROLE service_role NOLOGIN BYPASSRLS;
           CREATE SCHEMA auth;
           CREATE TABLE auth.users (id uuid PRIMARY KEY);
           CREATE FUNCTION auth.uid() RETURNS uuid
@@ -49,12 +48,8 @@ jobs:
           AS $fn$ SELECT COALESCE(NULLIF(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $fn$;
           SQL
       - name: Apply Wird schema to clean PostgreSQL
-        env:
-          PGPASSWORD: postgres
         run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/schema.sql
       - name: Verify tenant RLS coverage
-        env:
-          PGPASSWORD: postgres
         run: |
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atc "
           SELECT count(*) FROM pg_class c
@@ -68,3 +63,18 @@ jobs:
           " | grep -qx '34'
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/os19_notifications_contract.sql
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/os20_finance_contract.sql
+
+      - name: Verify OS-207 queue permissions, retry and concurrent claims
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/os207_queue_claim_seed.sql
+          (psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atc "BEGIN; SET ROLE service_role; SELECT id FROM quran_academy.claim_offline_operations('worker-a',10,60); SELECT pg_sleep(1); COMMIT;" | grep -E '^[0-9a-f-]{36}' > /tmp/os207-worker-a.txt) &
+          worker_a_pid=$!
+          sleep 0.1
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atc "SET ROLE service_role; SELECT id FROM quran_academy.claim_offline_operations('worker-b',10,60);" | grep -E '^[0-9a-f-]{36}' > /tmp/os207-worker-b.txt
+          wait "$worker_a_pid"
+          test "$(wc -l < /tmp/os207-worker-a.txt)" -eq 10
+          test "$(wc -l < /tmp/os207-worker-b.txt)" -eq 10
+          test -z "$(sort /tmp/os207-worker-a.txt /tmp/os207-worker-b.txt | uniq -d)"
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atc "UPDATE quran_academy.offline_operations SET lease_expires_at=now()-interval '1 second' WHERE id=(SELECT id FROM quran_academy.offline_operations WHERE status='processing' LIMIT 1);"
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atc "SET ROLE service_role; SELECT id FROM quran_academy.claim_offline_operations('worker-c',1,60);" | grep -E -q '^[0-9a-f-]{36}'
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/os207_operation_authorization.sql
