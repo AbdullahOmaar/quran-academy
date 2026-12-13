@@ -418,7 +418,7 @@ console.log('PASS: owner drawer containment and left-to-right appbar action orde
  // Demo fixtures must be opt-in for unconfigured CI builds and must never appear in configured production builds.
  assert.ok(sync.includes('export function isAcademyDemoMode()')&&sync.includes("!readConfig() && import.meta.env.VITE_ACADEMY_DEMO_MODE?.trim() === 'true'"),'Demo mode must require an explicit build-time opt-in and be disabled whenever academy auth is configured.');
  assert.ok(app.includes('const demoMode=isAcademyDemoMode()')&&app.includes('allowDemo={demoMode}')&&app.includes('demoMode={demoMode}')&&app.includes('<div className="demo-access">'),'Homepage demo fixtures remain gated; login shortcuts stay visible without bypassing configured authentication.');
- assert.ok(app.includes("if(!demoMode){setError('تسجيل الدخول الأكاديمي غير مهيأ في هذه البيئة.');return}")&&app.includes('authConfigured||!demoMode'),'An unconfigured production build must not accept local/demo credentials or restore a demo session.');
+ assert.ok(app.includes("if(!demoMode){setError(t('login.errorSetup'));return}")&&app.includes('authConfigured||!demoMode'),'An unconfigured production build must not accept local/demo credentials or restore a demo session.');
  assert.ok(app.includes('demoMode?initialPeople:[]')&&app.includes('demoMode?initialSessions:[]')&&app.includes('demoMode?initialGroups:[]')&&app.includes("demoMode?[{id:'att-001'")&&app.includes("demoMode?[\n  {id:'wird-demo-1'"),'Production/authenticated users must not be seeded with demo people, sessions, groups, attendance or journal entries.');
  assert.ok(!app.includes('enqueueLocalSnapshot(key,value)'),'Whole-state local snapshots must not be queued as domain synchronization.');
 
