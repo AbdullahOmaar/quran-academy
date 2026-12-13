@@ -348,7 +348,8 @@ console.log('PASS: teacher attendance, recitation, assessment and journal modera
 
 assert.ok(app.includes("const months:Record<string,number>={'يناير':1,'فبراير':2,'مارس':3")&&app.includes("else if(arabic&&months[arabic[2]])"),'Legacy Arabic month-name dates must normalize to the same dd/mm/yyyy format as ISO and numeric dates.');
 
-assert.ok(app.includes("pending-zero" )&&app.includes("count===0?'pending-zero':''"),'Zero postponement counts must use the explicit zero-ring visual treatment while retaining accessible Arabic text.');
+assert.ok(app.includes("pending-zero")&&app.includes("count===0?'pending-zero':''")&&app.includes("count===0?'—':formatPendingCount(count)"),'Zero postponement counts must render a dash instead of an O-shaped ring while retaining accessible Arabic zero text.');
+assert.ok(styles.includes('.compact-stats .pending-count.pending-zero{font-size:22px!important;}')&&styles.includes('.compact-stats .pending-count.pending-zero::after{content:none!important;display:none!important;}'),'Zero postponement state must not draw a circular pseudo-element.');
 assert.ok(styles.includes('font-family:Alexandria,sans-serif!important')&&styles.includes('.compact-stats .pending-count.pending-zero::after')&&styles.includes('border-radius:50%'),'The zero ring and numeric score glyphs must use the bundled Alexandria font and an explicit circular zero shape.');
 
 assert.ok(app.includes('function formatScoreDigits(value:number|string)')&&app.includes('function ScoreValue({value}:{value:number|string})')&&app.includes('formatScoreDigits(value)}/5')&&app.includes('data-digit-locale="western" className="score-value"')&&styles.includes('.score-value')&&styles.includes('font-family:"DejaVu Sans",Arial,sans-serif!important'),'Assessment score fractions must use visually distinct 1–5/5 glyphs, not Arabic ٥ that resembles a hollow zero.');
