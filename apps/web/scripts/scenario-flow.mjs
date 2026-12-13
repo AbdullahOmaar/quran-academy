@@ -90,13 +90,25 @@ try{
  await check('Teacher records attendance',async()=>{await page.locator('.quick-attendance select').selectOption('present');await page.locator('.quick-attendance .quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: حاضر').waitFor()});
  await check('Teacher records recitation assessment and Quran journal entry',async()=>{await page.locator('.quick-recitation .quick-save-btn').click();await page.getByText('حفظ نتيجة التسميع').waitFor()});
  await check('Teacher finishes session',async()=>{await page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'إنهاء الحصة'}).click();await page.getByText('الحصة مكتملة').waitFor()});
+ await page.evaluate(()=>{
+  const rows=JSON.parse(localStorage.getItem('ward-journal-v1')||'[]');
+  rows.push({id:'unassigned-review-test',student:'طالب غير مسند',d:'13 ديسمبر 2026',s:'سورة الاختبار',r:'آية 1',v:'بانتظار تقييم المعلم',n:'سجل عزل اختباري',h:''});
+  localStorage.setItem('ward-journal-v1',JSON.stringify(rows));
+ });
  await page.goto(origin+'/teacher?tab=student-evaluations',{waitUntil:'domcontentloaded'});
- await check('Teacher can access assigned student evaluation workflow',async()=>{
+ await check('Teacher journal reviews are limited to assigned students and assessments are linked to attended completed sessions',async()=>{
   await page.getByRole('heading',{name:'تقييم طالب بعد الحصة'}).waitFor();
+  if(await page.getByText('طالب غير مسند').count())throw new Error('Teacher can see a pending journal entry from a student outside their assigned roster');
   const form=page.locator('form.admin-form');
+  const sessionSelect=form.getByLabel('الحصة المكتملة');
+  await sessionSelect.waitFor();
+  const studentOptions=await form.getByLabel('الطالب').locator('option').allTextContents();
+  if(!studentOptions.includes('عمر خالد'))throw new Error('Group student is missing from the evaluation roster: '+studentOptions.join(', '));
   await form.locator('textarea').first().fill('إتقان جيد مع متابعة مخارج الحروف.');
   await form.getByRole('button',{name:/حفظ التقييم/}).click();
   await page.getByText('إتقان جيد مع متابعة مخارج الحروف.').waitFor();
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-assessments-v1')||'[]').find(x=>x.note==='إتقان جيد مع متابعة مخارج الحروف.'));
+  if(!saved?.sessionId||!saved?.sessionTitle)throw new Error('Teacher assessment is missing its completed session linkage');
  });
  await page.goto(origin+'/teacher?tab=chat',{waitUntil:'domcontentloaded'});
  await check('Teacher sends a message in the selected student thread',async()=>{await page.locator('.chat-compose input').fill('رسالة متابعة من المعلم');await page.locator('.chat-compose button').click();await page.getByText('رسالة متابعة من المعلم').waitFor()});
