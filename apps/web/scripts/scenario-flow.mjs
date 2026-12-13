@@ -7,9 +7,22 @@ const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:1440,height:1000}});
 const page=await context.newPage();const evidence=[];
 const check=async(name,fn)=>{await fn();evidence.push(name);console.log('PASS',name)};
-const assert390Layout=async(label)=>{const geometry=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,overflowingFields:[...document.querySelectorAll('.dashboard-content input,.dashboard-content select,.dashboard-content textarea')].filter(el=>{const r=el.getBoundingClientRect();return r.left < -1 || r.right > innerWidth+1 || r.width > (el.parentElement?.getBoundingClientRect().width||innerWidth)+1}).length}));if(geometry.viewport!==390||geometry.document>390||geometry.body>390||geometry.overflowingFields)throw new Error(label+' 390px RTL layout overflow: '+JSON.stringify(geometry));evidence.push('PASS '+label+' 390px layout '+JSON.stringify(geometry));};
+const assert390Layout=async(label)=>{
+ await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ const geometry=await page.evaluate(()=>{
+  const topbar=document.querySelector('.app-topbar'),actions=topbar?.querySelector('.top-actions'),heading=document.querySelector('.compact-heading');
+  const controls=['.language-toggle','.notification-wrap button[aria-label="الإشعارات"]','.top-avatar-button'].map(selector=>topbar?.querySelector(selector));
+  const rects=controls.map(el=>el?.getBoundingClientRect());
+  const overflowingFields=[...document.querySelectorAll('.dashboard-content input,.dashboard-content select,.dashboard-content textarea')].filter(el=>{const r=el.getBoundingClientRect();return r.left < -1 || r.right > innerWidth+1 || r.width > (el.parentElement?.getBoundingClientRect().width||innerWidth)+1}).length;
+  return {viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,overflowingFields,flexDirection:actions?getComputedStyle(actions).flexDirection:'missing',visibleControls:controls.filter(el=>el&&el.getBoundingClientRect().width>0&&getComputedStyle(el).visibility!=='hidden').length,topbarBottom:topbar?.getBoundingClientRect().bottom,headingTop:heading?.getBoundingClientRect().top,controlsOverlap:rects.some((a,i)=>a&&rects.some((b,j)=>i<j&&b&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top))};
+ });
+ if(geometry.viewport!==390||geometry.document>390||geometry.body>390||geometry.overflowingFields||geometry.flexDirection!=='row'||geometry.visibleControls!==3||geometry.controlsOverlap||geometry.topbarBottom>geometry.headingTop)throw new Error(label+' 390px layout/app bar failure: '+JSON.stringify(geometry));
+ const focus=await page.locator('.compact-focus').innerText().catch(()=>'');
+ if(/[0-9]/.test(focus))throw new Error(label+' overview displays Latin digits/time: '+focus);
+ evidence.push('PASS '+label+' 390px layout and app bar '+JSON.stringify(geometry));
+};
 
-const loginDemo=async(role)=>{await page.goto(origin,{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:new RegExp('جرّب كـ '+role)}).click();await page.goto(origin+'/'+(role==='المعلم'?'teacher':role==='الطالب'?'student':'admin'),{waitUntil:'domcontentloaded'});};
+const loginDemo=async(role)=>{await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});await page.getByRole('button',{name:new RegExp('جرّب كـ '+role)}).click();await page.goto(origin+'/'+(role==='المعلم'?'teacher':role==='الطالب'?'student':'admin'),{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});};
 const logout=async()=>{await page.locator('.app-topbar .top-avatar-button').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
 try{
  const loggedOutPageErrors=[];
@@ -120,6 +133,8 @@ try{
  await loginDemo('الأدمن');
  await check('Admin demo login and dashboard with stats-shortcuts-next order',async()=>{
   await page.locator('.compact-heading h1').filter({hasText:'نظرة عامة'}).waitFor();
+  const pendingValue=await page.locator('.admin-overview .compact-stats article:nth-child(3) b').textContent();
+  if(pendingValue?.trim()!=='٠')throw new Error('Pending postponements zero must render as Arabic zero ٠, received: '+pendingValue);
   const order=await page.locator('.admin-overview').evaluate(root=>['.compact-stats','.compact-admin-actions','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
   if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Admin overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
  });
