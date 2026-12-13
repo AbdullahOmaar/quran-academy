@@ -325,3 +325,16 @@ body[data-theme="dark"] .top-tool.active{background:#315d4a;border-color:#6aa58a
  .dashboard-content{padding-inline:9px}
  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 }
+
+
+/* Chat workspace: keep the composer visible while the conversation scrolls. */
+.chat-workspace{display:flex;flex-direction:column;min-width:0;min-height:calc(100dvh - 142px)}
+.chat-workspace .chat-panel{display:flex;flex:1 1 auto;flex-direction:column;width:100%;max-width:none;min-height:320px;max-height:calc(100dvh - 190px)}
+.chat-workspace .chat-head{flex:0 0 auto}
+.chat-workspace .chat-messages{flex:1 1 auto;height:auto;min-height:150px;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+.chat-workspace .chat-compose{position:sticky;bottom:0;z-index:6;flex:0 0 auto;background:#fff;box-shadow:0 -5px 16px rgba(25,55,43,.035)}
+.top-avatar-button{padding:0;border:0;font:inherit;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
+.top-avatar-button:hover{transform:translateY(-1px);box-shadow:0 0 0 3px rgba(8,116,119,.12)}
+.top-avatar-button:focus-visible{outline:3px solid #087477;outline-offset:3px}
+@media(max-width:720px){.chat-workspace{min-height:calc(100dvh - 125px)}.chat-workspace .chat-panel{max-height:calc(100dvh - 170px);min-height:300px}.chat-workspace .chat-messages{min-height:130px}.chat-workspace .chat-compose{padding:10px}}
+@media(prefers-reduced-motion:reduce){.top-avatar-button{transition:none}}
