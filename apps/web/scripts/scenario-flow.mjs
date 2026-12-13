@@ -53,7 +53,7 @@ try{
  await page.goto(origin+'/student?tab=evaluations',{waitUntil:'domcontentloaded'});
  await check('Student sees teacher assessment and submits teacher review',async()=>{
   await page.getByRole('heading',{name:'تقييمات المعلم'}).waitFor();
-  await page.getByText('ممتاز').first().waitFor();
+  await page.getByText('جيد جدًا').first().waitFor();
   const form=page.locator('form.admin-form');
   await form.locator('textarea').fill('شرح واضح ومتابعة ممتازة.');
   await form.getByRole('button',{name:/إرسال التقييم/}).click();
