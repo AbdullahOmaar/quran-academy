@@ -19,7 +19,7 @@ jobs:
         image: postgres:17
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: postgres
         ports:
           - 5432:5432
@@ -33,8 +33,6 @@ jobs:
       - name: Install PostgreSQL client
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Prepare Supabase auth roles for schema test
-        env:
-          PGPASSWORD: postgres
         run: |
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
           CREATE ROLE anon NOLOGIN;
@@ -47,12 +45,8 @@ jobs:
           AS $$ SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
           SQL
       - name: Apply Wird schema to clean PostgreSQL
-        env:
-          PGPASSWORD: postgres
         run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/schema.sql
       - name: Verify tenant RLS coverage
-        env:
-          PGPASSWORD: postgres
         run: |
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atc "
           SELECT count(*) FROM pg_class c
@@ -66,8 +60,6 @@ jobs:
           " | grep -qx '31'
 
       - name: Verify OS-207 queue permissions, retry and concurrent claims
-        env:
-          PGPASSWORD: postgres
         run: |
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/os207_queue_claim_seed.sql
           (psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atc "BEGIN; SET ROLE service_role; SELECT id FROM quran_academy.claim_offline_operations('worker-a',10,60); SELECT pg_sleep(1); COMMIT;" | grep -E '^[0-9a-f-]{36}' > /tmp/os207-worker-a.txt) &
