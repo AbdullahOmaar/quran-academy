@@ -204,3 +204,11 @@ console.log('PASS: teacher student progress and journal review empty state remai
 for(const route of ["/student?tab=payments","/student?tab=certificates","/teacher?tab=student-evaluations","/teacher?tab=postponements","/admin?tab=groups","/admin?tab=calendar","/admin?tab=notifications","/admin?tab=reports","/admin?tab=payments","/admin?tab=certificates"]) assert.ok(app.includes(route),'Missing role navigation entry: '+route);
 assert.ok(app.includes("function toggleReminders(){if(remindersEnabled){setRemindersEnabled(false);try{localStorage.setItem('ward-reminders-v1','disabled')}catch{};return}void enableReminders()}") && app.includes('onClick={toggleReminders}'),'Reminder toggle must persist the disabled state and stop the interval.');
 console.log('PASS: all implemented role pages are reachable from the drawer and reminder stop is functional.');
+
+
+// Owner visual regressions: explicit menu, fully-contained drawer, Arabic counters and stable journal dates.
+assert.ok(app.includes('className="top-icon menu-toggle"') && app.includes('aria-label="فتح القائمة"'),'The app bar must expose a visible, accessible menu trigger.');
+assert.ok(app.includes('journalDateLabel(x.d)') && app.includes('d:dateKey(new Date())'),'Journal dates must be stored as ISO dates and rendered through a stable formatter.');
+assert.ok(app.includes('formatDigits(people.length)') && app.includes('className="pending-count"'),'Admin counters must use Arabic-Indic digits, including zero.');
+assert.ok(styles.includes('width:min(270px,calc(100vw - 20px))') && styles.includes('transform:translate3d(0,0,0)!important'),'Open mobile drawer must be width-constrained and anchored fully inside the viewport.');
+console.log('PASS: explicit menu trigger, contained drawer, Arabic zero and stable journal date guards.');
