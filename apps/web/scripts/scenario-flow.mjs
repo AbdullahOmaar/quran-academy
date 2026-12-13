@@ -25,7 +25,7 @@ try{
  await page.screenshot({path:path.join(out,'01-home-after-loader.png'),fullPage:true});
 
  await loginDemo('المعلم');
- await check('Teacher demo login and dashboard',async()=>{await page.getByText('حصصك وطلابك في مكان واحد.').waitFor()});
+ await check('Teacher demo login and dashboard',async()=>{await page.getByText('ملخص الحصص ومتابعة الطلاب.').waitFor()});
  await page.screenshot({path:path.join(out,'02-teacher-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:path.join(out,'03-teacher-overview-mobile.png'),fullPage:true});
@@ -48,10 +48,9 @@ try{
  await check('Teacher records attendance',async()=>{await page.locator('.quick-attendance select').selectOption('present');await page.locator('.quick-attendance .quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: حاضر').waitFor()});
  await check('Teacher records recitation assessment and Quran journal entry',async()=>{await page.locator('.quick-recitation .quick-save-btn').click();await page.getByText('حفظ نتيجة التسميع').waitFor()});
  await check('Teacher finishes session',async()=>{await page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'إنهاء الحصة'}).click();await page.getByText('الحصة مكتملة').waitFor()});
- await page.goto(origin+'/teacher?tab=students',{waitUntil:'domcontentloaded'});
+ await page.goto(origin+'/teacher?tab=student-evaluations',{waitUntil:'domcontentloaded'});
  await check('Teacher can access assigned student evaluation workflow',async()=>{
-  await page.getByText('يوسف محمد').first().click();
-  await page.getByText('تقييم طالب بعد الحصة').waitFor();
+  await page.getByRole('heading',{name:'تقييم طالب بعد الحصة'}).waitFor();
   const form=page.locator('form.admin-form');
   await form.locator('textarea').first().fill('إتقان جيد مع متابعة مخارج الحروف.');
   await form.getByRole('button',{name:/حفظ التقييم/}).click();
