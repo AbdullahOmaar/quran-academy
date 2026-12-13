@@ -373,3 +373,11 @@ assert.ok(scenario.includes("Original pre-PR2 app bar structure is restored")&&s
 
 assert.ok(app.includes('tab===\'profile\'&&<><PageTitle eyebrow="حساب الإدارة" title="ملفي الشخصي"')&&app.includes('{user.email} · مدير الأكاديمية'),'The admin avatar route must resolve to a real admin profile page.');
 assert.ok(scenario.includes("mobile-toggle")&&scenario.includes("top-translate-toggle")&&scenario.includes("notification-dot")&&scenario.includes("adminProfile.getAttribute('href')")&&scenario.includes("11-admin-drawer-mobile-390px.png")&&scenario.includes("08-student-drawer-mobile-390px.png")&&scenario.includes("drawer.left < -1"),'Role scenarios must assert the original RTL header structure, active-role avatar destinations and physical-left drawer position.');
+
+
+// Group 6 / finance: invoices and manual transfer proofs must persist through authenticated services.
+const financeSync=readFileSync('src/lib/sync.tsx','utf8');
+const financeSchema=readFileSync('../../supabase/schema.sql','utf8');
+assert.ok(financeSync.includes('loadAcademyFinance')&&financeSync.includes('createAcademyInvoice')&&financeSync.includes('submitAcademyPaymentProof')&&financeSync.includes('reviewAcademyPaymentProof'),'Finance UI must use authenticated invoice and proof persistence services.');
+assert.ok(financeSchema.includes('create table if not exists quran_academy.payment_submissions')&&financeSchema.includes('review_payment_submission')&&financeSchema.includes('private.is_student_self')&&financeSchema.includes('private.is_academy_admin'),'Payment proofs must have tenant and student/admin authorization plus atomic review.');
+assert.ok(app.includes('submitAcademyPaymentProof(id,reference)')&&app.includes('reviewAcademyPaymentProof(i.id,true)')&&app.includes('createAcademyInvoice({studentId,amount:value,dueDate})'),'Student proof submission, admin review and invoice creation must be wired to server persistence.');
