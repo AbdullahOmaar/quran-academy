@@ -85,7 +85,7 @@ console.log('PASS: Zoom URL validation/edit propagation, recurring group session
 assert.ok(styles.includes('Mobile overflow guard: calendar and session surfaces') && styles.includes('grid-template-columns:repeat(7,minmax(0,1fr))') && styles.includes('.calendar-event-info{flex:1 1 calc(100% - 42px);overflow-wrap:anywhere}') && styles.includes('.session-admin-row{align-items:flex-start;flex-wrap:wrap}'),'Calendar and session screens must stay within mobile viewport without horizontal overflow')
 console.log('PASS: mobile calendar and session overflow safeguards are present.')
 assert.ok(app.includes('overview-compact') && app.includes('compact-stats') && app.includes('compact-admin-actions'),'Student, teacher and admin overviews must use the rewritten compact dashboard structure')
-assert.ok(styles.includes('.overview-compact') && styles.includes('@media(max-width:720px)') && styles.includes('.compact-grid{grid-template-columns:minmax(0,1fr)}'),'Compact overview must collapse into a single mobile column')
+assert.ok(styles.includes('.overview-compact') && styles.includes('@media(max-width:720px)') && styles.includes('.compact-grid{grid-template-columns:minmax(0,1fr);'),'Compact overview must collapse into a single mobile column')
 
 assert.ok(app.includes('function formatDigits') && app.includes('{formatDigits(value)}'),'Dashboard metrics must use consistent Arabic-Indic numerals')
 assert.ok(app.includes("أهلًا {user.name.split(' ')[0]}"),'Student greeting must use the signed-in student name')
