@@ -4,6 +4,7 @@ const app=readFileSync('src/App.tsx','utf8')
 const styles=readFileSync('src/styles.css','utf8')
 const design=readFileSync('src/design-system.css','utf8')
 const entry=readFileSync('src/main.tsx','utf8')
+const scenario=readFileSync('scripts/scenario-flow.mjs','utf8')
 assert.ok(entry.includes("import './design-system.css'"),'Unified design system must be loaded after the base stylesheet')
 for(const token of ['Alexandria,sans-serif','--ui-border:#e6e8df','--ui-focus:#087477']) assert.ok(design.includes(token),`Missing design token ${token}`)
 for(const selector of ['.fb-edit-panel input','.admin-form input','.login-card input','.panel,.stat-card,.journal-card']) assert.ok(design.includes(selector),`Missing visual refresh for ${selector}`)
@@ -308,3 +309,6 @@ for(const field of ['studentId?:string','studentIds?:string[]','teacherId?:strin
 assert.ok(app.includes('setSessions(rows=>{const next=rows.map(row=>{const names=row.students?.length?row.students:[row.student]')&&app.includes('setGroups(rows=>{const next=rows.map(row=>{const ids=row.students.map(name=>uniquePersonId(name,\'طالب\',people))')&&app.includes('setAssessments(rows=>{const next=migrate(rows)'),'Sessions, groups and assessments must migrate legacy display-name relations to IDs.');
 assert.ok(app.includes("personReferenceMatches(s.student,s.studentId,user.id,'طالب',people)")&&app.includes("personReferenceMatches(s.teacher,s.teacherId,user.id,'معلم',people)")&&app.includes("personReferenceMatches(entry.student,entry.studentId,user.id,'طالب',people)"),'Student and teacher record visibility must compare stable person IDs.');
 console.log('PASS: stable person IDs, safe unique-name migration and ID-scoped student/teacher records.');
+
+assert.ok(scenario.includes("const shouldCheckPendingZero=['المعلم','الأدمن','Teacher overview','Admin overview'].includes(label)")&&scenario.includes("if(shouldCheckPendingZero&&numeralAudit.pending!=='٠')")&&scenario.includes("if(shouldCheckPendingZero&&!numeralAudit.pendingFont.includes('Amiri'))"),'The actual teacher/admin 390px overview screenshot labels must assert the Arabic-Indic zero glyph and font.');
+console.log('PASS: teacher/admin overview zero glyph visual assertions are active for the real scenario labels.');
