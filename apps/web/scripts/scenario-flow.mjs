@@ -52,7 +52,7 @@ try{
  await check('Student sees completed assigned session',async()=>{await page.getByText('الحصص السابقة').waitFor();await page.getByText('حفظ ومراجعة سورة البقرة').first().waitFor()});
  await page.goto(origin+'/student?tab=evaluations',{waitUntil:'domcontentloaded'});
  await check('Student sees teacher assessment and submits teacher review',async()=>{
-  await page.getByText('تقييمات المعلم').waitFor();
+  await page.getByRole('heading',{name:'تقييمات المعلم'}).waitFor();
   await page.getByText('ممتاز').first().waitFor();
   const form=page.locator('form.admin-form');
   await form.locator('textarea').fill('شرح واضح ومتابعة ممتازة.');
