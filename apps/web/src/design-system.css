@@ -647,3 +647,172 @@ body[data-theme="dark"] .top-menu-item>span,body[data-theme="dark"] .top-menu-it
  .app-topbar{gap:6px;padding-inline:9px}
  .top-actions{gap:5px}
 }
+
+
+/* Permanent card system + refreshed dark theme (Dec 2026).
+   One token source controls every shared card in light and dark modes. */
+:root,body[data-theme="light"]{
+  color-scheme:light;
+  --card-bg:#fffefa;
+  --card-bg-raised:#ffffff;
+  --card-border:#e5e9e2;
+  --card-text:#203b35;
+  --card-muted:#718078;
+  --card-soft:#f5f7f3;
+  --card-hover:#f8faf7;
+  --card-shadow:0 5px 18px rgba(26,52,43,.045);
+  --card-shadow-hover:0 12px 28px rgba(26,52,43,.085);
+  --ui-ink:var(--card-text);
+  --ui-muted:var(--card-muted);
+  --ui-border:var(--card-border);
+  --ui-surface:var(--card-bg);
+  --ui-soft:var(--card-soft);
+  --ui-shadow:var(--card-shadow);
+}
+body[data-theme="dark"],:root[data-theme="dark"]{
+  color-scheme:dark;
+  --card-bg:#182230;
+  --card-bg-raised:#1d2a3a;
+  --card-border:#304052;
+  --card-text:#edf2f7;
+  --card-muted:#a7b4c3;
+  --card-soft:#202e3e;
+  --card-hover:#253447;
+  --card-shadow:0 8px 24px rgba(0,0,0,.18);
+  --card-shadow-hover:0 14px 32px rgba(0,0,0,.28);
+  --ui-ink:var(--card-text);
+  --ui-muted:var(--card-muted);
+  --ui-border:var(--card-border);
+  --ui-surface:var(--card-bg);
+  --ui-soft:var(--card-soft);
+  --ui-shadow:var(--card-shadow);
+  --teal:#79cbb8;
+  --gold:#d6b779;
+  --muted:#a7b4c3;
+  --line:var(--card-border);
+  --paper:var(--card-bg);
+  background:#111a26;
+  color:var(--card-text);
+}
+body[data-theme="dark"],body[data-theme="dark"] .app-shell,
+body[data-theme="dark"] .app-main,body[data-theme="dark"] .dashboard-content,
+body[data-theme="dark"] .public-page,body[data-theme="dark"] .login-page{
+  background:#111a26!important;color:var(--card-text)!important;
+}
+:where(.panel,.stat-card,.journal-card,.rating-summary,.chat-panel,.admin-chat-list,
+.login-card,.fb-hero,.fb-card,.fb-edit-panel,.class-row,.student-row,.person-row,
+.review-item,.request-row,.request-card,.admin-chat-row,.admin-chat-preview,
+.demo-home-card,.group-card,.quick-attendance,.quick-recitation,.quick-records,
+.calendar-event,.notification-popover,.finance-row){
+  background:var(--card-bg)!important;
+  color:var(--card-text);
+  border:1px solid var(--card-border);
+  border-radius:15px;
+  box-shadow:var(--card-shadow);
+  min-width:0;
+}
+:where(.panel,.fb-card,.fb-edit-panel,.login-card,.review-item,.request-card,
+.demo-home-card,.stat-card,.journal-card,.rating-summary,.chat-panel){
+  transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+:where(.stat-card,.journal-card,.demo-home-card,.request-card,.review-item):hover{
+  box-shadow:var(--card-shadow-hover);
+  border-color:color-mix(in srgb,var(--card-border) 65%,#72b9a4);
+}
+:where(.panel h1,.panel h2,.panel h3,.panel h4,.panel b,.stat-card b,
+.fb-card h3,.fb-card h2,.fb-name-line h2,.review-item>b,.request-main h3,
+.class-info b,.student-row b,.person-row b,.demo-home-info>b,.session-admin-row b){
+  color:var(--card-text);
+}
+:where(.panel p,.panel small,.stat-card small,.stat-card>div>span,
+.fb-subtitle,.fb-followers,.review-item p,.review-item small,
+.request-main p,.request-main small,.class-info small,.student-row small,
+.person-row small,.session-admin-row small,.empty,.empty span,.top-date){
+  color:var(--card-muted);
+}
+:where(.panel-head,.panel-head h3,.fb-panel-title,.finance-row,.session-admin-row,
+.calendar-event,.review-item,.request-card,.class-row,.student-row,.person-row){
+  border-color:var(--card-border)!important;
+}
+:where(.chat-head,.chat-compose,.notification-popover,.top-tools-popover){
+  background:var(--card-bg-raised);
+  color:var(--card-text);
+  border-color:var(--card-border);
+}
+:where(.calendar-week-strip button,.calendar-view-tabs button,.calendar-grid button,
+.calendar-controls button,.quick-attendance-row button,.admin-chat-row,
+.group-days-field,.group-days-field label,.chat-contact-picker select){
+  background:var(--card-bg-raised);
+  color:var(--card-text);
+  border-color:var(--card-border);
+}
+:where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=submit]):not([type=button]):not([type=reset]):not([type=color]):not([type=file]),select,textarea){
+  background:var(--card-bg-raised)!important;
+  color:var(--card-text)!important;
+  border-color:var(--card-border)!important;
+}
+:where(input,select,textarea)::placeholder{color:var(--card-muted)!important;opacity:.8}
+:where(input,select,textarea):focus,:where(input,select,textarea):focus-visible{
+  border-color:#65b9a5!important;box-shadow:0 0 0 3px rgba(101,185,165,.16)!important;
+}
+:where(.btn.outline,.btn.light,.quick-secondary-btn,.calendar-view-tabs button){
+  background:var(--card-soft);color:var(--card-text);border-color:var(--card-border);
+}
+:where(.status,.role-tag){
+  background:#eaf3ed;color:#35634d;border:1px solid #d7e6db;
+  border-radius:999px;padding:5px 10px;font-weight:700;
+}
+:where(.status.pending){background:#fbf3df;color:#85631e;border-color:#eee0b9}
+:where(.status.done){background:#e8f4ed;color:#286b4a;border-color:#d0e7d9}
+:where(.status:not(.pending):not(.done)){background:var(--card-soft);color:var(--card-muted);border-color:var(--card-border)}
+body[data-theme="dark"] :where(.panel,.stat-card,.journal-card,.rating-summary,.chat-panel,.admin-chat-list,
+.login-card,.fb-hero,.fb-card,.fb-edit-panel,.class-row,.student-row,.person-row,.review-item,
+.request-row,.request-card,.admin-chat-row,.admin-chat-preview,.demo-home-card,.group-card,
+.quick-attendance,.quick-recitation,.quick-records,.calendar-event,.notification-popover,.finance-row){
+  background:var(--card-bg)!important;color:var(--card-text)!important;border-color:var(--card-border)!important;
+  box-shadow:var(--card-shadow);
+}
+body[data-theme="dark"] :where(.panel h1,.panel h2,.panel h3,.panel h4,.panel b,.stat-card b,
+.fb-card h3,.fb-card h2,.fb-name-line h2,.review-item>b,.request-main h3,.class-info b,
+.student-row b,.person-row b,.demo-home-info>b,.session-admin-row b,.notification-popover b){
+  color:var(--card-text)!important;
+}
+body[data-theme="dark"] :where(.panel p,.panel small,.stat-card small,.stat-card>div>span,
+.fb-subtitle,.fb-followers,.review-item p,.review-item small,.request-main p,.request-main small,
+.class-info small,.student-row small,.person-row small,.session-admin-row small,.empty,.empty span){
+  color:var(--card-muted)!important;
+}
+body[data-theme="dark"] :where(.panel-head,.panel-head h3,.fb-panel-title,.finance-row,.session-admin-row,
+.calendar-event,.review-item,.request-card,.class-row,.student-row,.person-row){border-color:var(--card-border)!important}
+body[data-theme="dark"] :where(.chat-head,.chat-compose,.notification-popover,.top-tools-popover,
+.calendar-week-strip button,.calendar-view-tabs button,.calendar-controls button,.quick-attendance-row button,
+.admin-chat-row,.group-days-field,.group-days-field label,.chat-contact-picker select){
+  background:var(--card-bg-raised)!important;color:var(--card-text)!important;border-color:var(--card-border)!important;
+}
+body[data-theme="dark"] :where(input,select,textarea){
+  background:#131e2b!important;color:var(--card-text)!important;border-color:var(--card-border)!important;
+}
+body[data-theme="dark"] :where(.btn.outline,.btn.light,.quick-secondary-btn){
+  background:var(--card-soft)!important;color:var(--card-text)!important;border-color:var(--card-border)!important;
+}
+body[data-theme="dark"] :where(.status,.role-tag){background:#263b3b!important;color:#a8dfca!important;border-color:#365653!important}
+body[data-theme="dark"] :where(.status.pending){background:#403722!important;color:#f0d18b!important;border-color:#665431!important}
+body[data-theme="dark"] :where(.status.done){background:#203b35!important;color:#9cdec0!important;border-color:#315b4b!important}
+body[data-theme="dark"] .notification-item{border-color:var(--card-border)!important}
+body[data-theme="dark"] .unread-notification{background:#233447!important}
+body[data-theme="dark"] .empty b{color:var(--card-text)!important}
+body[data-theme="dark"] .top-tools-popover{background:var(--card-bg-raised)!important;color:var(--card-text)!important;border-color:var(--card-border)!important}
+body[data-theme="dark"] .top-menu-item:hover,body[data-theme="dark"] .top-menu-item:focus-visible{background:var(--card-hover)!important}
+body[data-theme="dark"] .landing-hero{background:linear-gradient(115deg,#172434,#1c3040 58%,#182636)!important}
+body[data-theme="dark"] .demo-home-section,body[data-theme="dark"] .landing-bottom{background:#151f2d!important;border-color:var(--card-border)!important}
+body[data-theme="dark"] .footer{background:#0c131d!important}
+@media(max-width:720px){
+  :where(.panel,.stat-card,.journal-card,.rating-summary,.chat-panel,.fb-card,.fb-edit-panel,
+  .class-row,.student-row,.person-row,.review-item,.request-card,.demo-home-card){max-width:100%;min-width:0}
+  :where(.panel,.fb-card,.fb-edit-panel,.review-item,.request-card){padding:13px}
+  :where(.panel-head,.request-card,.class-row,.student-row,.person-row){flex-wrap:wrap}
+  :where(.panel-head>*,.request-card>*,.class-row>*,.student-row>*,.person-row>*){min-width:0;max-width:100%;overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){
+  :where(.panel,.stat-card,.journal-card,.fb-card,.fb-edit-panel,.review-item,.request-card,.demo-home-card){transition:none!important}
+}
