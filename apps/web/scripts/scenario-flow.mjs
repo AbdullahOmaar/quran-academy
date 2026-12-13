@@ -8,7 +8,7 @@ const context=await browser.newContext({viewport:{width:1440,height:1000}});
 const page=await context.newPage();const evidence=[];
 const check=async(name,fn)=>{await fn();evidence.push(name);console.log('PASS',name)};
 const loginDemo=async(role)=>{await page.goto(origin,{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:new RegExp('جرّب كـ '+role)}).click();await page.goto(origin+'/'+(role==='المعلم'?'teacher':role==='الطالب'?'student':'admin'),{waitUntil:'domcontentloaded'});};
-const logout=async()=>{await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/')};
+const logout=async()=>{await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
 try{
  await page.goto(origin,{waitUntil:'domcontentloaded'});
  await page.locator('.academy-loader').waitFor({state:'visible'});
@@ -36,6 +36,7 @@ try{
   await page.locator('.chat-compose input').fill('تم استلام الرسالة، جزاكم الله خيرًا');
   await page.locator('.chat-compose button').click();
   await page.getByText('تم استلام الرسالة، جزاكم الله خيرًا').waitFor();
+  await page.waitForFunction(()=>localStorage.getItem('ward-chat-threads-v1')?.includes('تم استلام الرسالة، جزاكم الله خيرًا'));
   await page.reload({waitUntil:'domcontentloaded'});
   await page.getByText('تم استلام الرسالة، جزاكم الله خيرًا').waitFor();
  });
