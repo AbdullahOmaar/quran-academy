@@ -179,6 +179,7 @@ console.log('PASS: role-specific profile entrypoint and bottom-pinned student/te
 assert.ok(app.includes('className={mobile?\'sidebar open\':\'sidebar\'}')&&app.includes('className="mobile-toggle"')&&app.includes('aria-label="فتح القائمة"'),'The original menu control must open the left navigation drawer; the drawer state is closed by default.');
 assert.ok(app.includes("ward-profile-photo-v1:")&&app.includes("FileReader")&&app.includes("className=\"drawer-avatar-button\"")&&app.includes("{profilePhoto?<img src={profilePhoto}")&&app.includes("top-avatar-button")&&!app.includes("user.name.slice(0,1)</Link>"),'The top bar and drawer must use the account photo when uploaded, persist it per account, and never substitute the first name letter.');
 assert.ok(app.includes("aria-controls=\"academy-drawer\"")&&app.includes("event.key==='Escape'")&&app.includes("className=\"drawer-logout\"")&&app.includes("className=\"drawer-role-chip\""),'The drawer must expose accessible open/close controls, account identity, role and a clear logout action.');
+assert.ok(app.includes("userId:string")&&app.includes("ward-profile-photo-updated")&&app.includes("const profileAvatar=profilePhoto?")&&app.includes("const postAvatar=profilePhoto?")&&app.includes("userId={user.id}")&&app.includes("profilePhoto?<img src={profilePhoto} alt=\"صورة الملف الشخصي\"/>"),'The same stable account photo must render in role profiles and admin profile; profile text must be keyed by stable user ID.');
 assert.ok(styles.includes(".drawer-avatar-button img")&&styles.includes(".drawer-header")&&styles.includes(".drawer-logout")&&styles.includes(":root[data-theme=\"dark\"] #academy-drawer.sidebar"),'The drawer must have dedicated responsive profile, logout and dark-theme styling.');
 assert.ok(app.includes('className="top-date"')&&app.includes('top-translate-toggle')&&app.includes('<Languages size={20}')&&app.includes('aria-label="الإشعارات"')&&app.includes('top-avatar-button')&&!app.includes('top-tools-trigger')&&!app.includes('top-tools-menu')&&styles.includes('#academy-drawer.sidebar{')&&styles.includes('transform:translate3d(-105%,0,0)!important'),'The original app bar must show greeting, language, notifications and profile with no dots menu; drawer remains closed by default.');
 assert.ok(app.includes('لا يتيح حساب الطالب إنشاء أو تعديل تقييم أكاديمي') && !app.includes('قيّم معلمك بعد الحصة'),'Student evaluations are read-only; only teacher assessments are accepted as academic evaluations.');
@@ -257,7 +258,7 @@ assert.ok(app.includes("status==='completed'&&!canFinishSession(session)")&&app.
 assert.ok(app.includes('disabled={!canStartSession(session)}')&&app.includes('disabled={!attendanceStatus||!canMarkAttendance(session)}'),'Time-gated controls must be disabled outside their allowed window.');
 console.log('PASS: session lifecycle time-window enforcement.');
 // Profile edits survive navigation and reload in this browser; cover uploads remain temporary.
-assert.ok(app.includes('ward-profile-v1-${role}-${initialName}')&&app.includes('setProfile(current=>({...current,name:value}))')&&app.includes('setProfile(current=>({...current,bio:value}))'),'Profile name and bio must persist in per-role local profile storage.');
+assert.ok(app.includes('ward-profile-v1-${role}-${userId}')&&app.includes('setProfile(current=>({...current,name:value}))')&&app.includes('setProfile(current=>({...current,bio:value}))'),'Profile name and bio must persist in per-role local profile storage.');
 console.log('PASS: profile text persistence.');
 // Certificates require evidence and print only the certificate artifact.
 assert.ok(app.includes('eligibleSessions.length>=1&&eligibleAssessments.length>=1')&&app.includes('لا يمكن إصدار الشهادة قبل إكمال حصة واحدة على الأقل'),'Certificate issuance must require a completed session and linked teacher assessment.');
@@ -270,7 +271,7 @@ assert.ok(app.includes('capacity?:number')&&app.includes('groupStudents.length>N
 assert.ok(app.includes('function encodeChatMessage(role:')&&app.includes('function decodeChatMessage(raw:string)')&&app.includes('data-sender-role={item.role}'),'Chat messages must persist sender identity and role metadata.');
 assert.ok(app.includes('item.role===senderRole?\'mine\':\'\'' )&&!app.includes("i%2===0?'bubble mine':'bubble'"),'Chat bubble direction must follow sender role, not alternating order.');
 // Profile changes survive component unmount/remount.
-assert.ok(app.includes('ward-profile-v1-${role}-${initialName}'),'Profile text is persisted in local storage per account/role.');
+assert.ok(app.includes('ward-profile-v1-${role}-${userId}'),'Profile text is persisted in local storage per account/role.');
 console.log('PASS: group capacity, chat sender identity and profile persistence.');
 
 assert.ok(app.includes("people.find(p=>p.email===email.trim()&&p.active!==false)")&&app.includes("item.id===p.id?{...item,active:item.active===false}:item"),'Disabled local accounts must be blocked from login and admin must be able to re-enable them.');
