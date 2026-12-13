@@ -570,3 +570,11 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
 #academy-drawer .side-bottom>.drawer-logout{min-height:44px}
 #academy-drawer .drawer-header .close-side{position:static!important;inset:auto!important;transform:none!important;margin:0!important;display:grid!important;place-items:center;flex:0 0 36px}
 :root[data-theme="dark"] #academy-drawer .side-bottom{background:var(--card-bg)!important;border-color:var(--card-border)!important}
+
+
+/* Drawer must fully cover floating page controls; nav labels stay on one aligned RTL row. */
+#academy-drawer.sidebar{z-index:1000!important;background:var(--card-bg,#fffefa)!important;isolation:isolate}
+#academy-drawer .side-nav{position:relative;z-index:1;background:var(--card-bg,#fffefa)}
+#academy-drawer .side-nav a{direction:rtl;white-space:nowrap;justify-content:flex-start;position:relative}
+#academy-drawer .side-nav a>svg{flex:0 0 18px}
+#academy-drawer .side-user{position:relative;z-index:1;background:var(--card-bg,#fffefa)}
