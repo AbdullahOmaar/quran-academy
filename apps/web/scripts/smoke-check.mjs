@@ -244,7 +244,7 @@ console.log('PASS: postponement approval blocks stale, past and conflicting targ
 // Recurring group creation must not silently omit conflicts, duplicate names or create past occurrences.
 assert.ok(app.includes('اسم الحلقة مستخدم بالفعل؛ اختر اسمًا مختلفًا.') && app.includes('لم يتم إنشاء الحلقة أو أي حصة منها.'),'Group creation must reject duplicate names and report conflicts instead of silently skipping dates.');
 assert.ok(app.includes("new Date(date+'T'+group.time+':00').getTime()<=Date.now()") && app.includes('!generated.length'),'Group recurrence must skip past occurrences and refuse empty schedules.');
-assert.ok(app.includes("groupStudents.some(name=>!people.some(p=>p.name===name&&p.role==='طالب'))"),'Group creation must validate student roster membership.');
+assert.ok(app.includes("groupStudentIds.map(id=>people.find(person=>person.id===id&&person.role==='طالب'))")&&app.includes("teacherId:teacher.id")&&app.includes("studentIds:students.map(person=>person.id)"),'Group creation must resolve the selected teacher and students by stable IDs.');
 console.log('PASS: group recurrence validates roster, duplicate names, future dates and all-or-nothing conflicts.');
 
 
@@ -272,7 +272,9 @@ assert.ok(styles.includes('@media print')&&styles.includes('.certificate-card,.c
 console.log('PASS: certificate criteria and isolated print layout.');
 
 // Group capacity is explicit and enforced before generating any recurring sessions.
-assert.ok(app.includes('capacity?:number')&&app.includes('groupStudents.length>Number(groupCapacity)')&&app.includes('سعة الحلقة المحددة'),'Group creation must enforce its declared capacity.');
+assert.ok(app.includes('capacity?:number')&&app.includes('students.length>Number(groupCapacity)')&&app.includes('سعة الحلقة المحددة'),'Group creation must enforce its declared capacity after ID-based roster resolution.');
+assert.ok(app.includes('value={groupTeacherId}')&&app.includes('value={groupStudentIds}')&&app.includes('value={sessionStudentId}')&&app.includes('value={sessionTeacherId}'),'Admin roster selectors must submit stable IDs, not display names.');
+assert.ok(app.includes('sameTeacher=candidate.teacherId&&existing.teacherId?candidate.teacherId===existing.teacherId')&&app.includes('candidate.studentIds.some(id=>assignedIds.includes(id))'),'Schedule conflict checks must compare stable teacher/student IDs when available.');
 // Chat messages carry their actual sender and direction is based on role, not message index.
 assert.ok(app.includes('function encodeChatMessage(role:')&&app.includes('function decodeChatMessage(raw:string)')&&app.includes('data-sender-role={item.role}'),'Chat messages must persist sender identity and role metadata.');
 assert.ok(app.includes('item.role===senderRole?\'mine\':\'\'' )&&!app.includes("i%2===0?'bubble mine':'bubble'"),'Chat bubble direction must follow sender role, not alternating order.');
