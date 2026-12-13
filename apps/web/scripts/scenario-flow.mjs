@@ -5,7 +5,7 @@ const origin=process.env.VISUAL_BASE_URL||'http://127.0.0.1:4173';
 const out=path.resolve('artifacts/academy-scenario');fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:1440,height:1000}});
-const page=await context.newPage();page.setDefaultTimeout(8000);page.setDefaultNavigationTimeout(12000);const evidence=[];
+const page=await context.newPage();const runtimeErrors=[];page.on('pageerror',error=>runtimeErrors.push(error.message));page.setDefaultTimeout(8000);page.setDefaultNavigationTimeout(12000);const evidence=[];
 console.log('SCENARIO START',{origin,timeoutMs:8000,navigationTimeoutMs:12000});
 const check=async(name,fn)=>{console.log('CHECK START',name);await fn();evidence.push(name);console.log('PASS',name)};
 const assert390Layout=async(label)=>{
@@ -133,6 +133,7 @@ try{
  await logout();
 
  await loginDemo('الطالب');
+ await page.evaluate(()=>{const journal=JSON.parse(localStorage.getItem('ward-journal-v1')||'[]');journal.push({id:'private-mary-journal',student:'مريم علي',d:'2026-12-13',s:'سورة الخصوصية',r:'آية 9',v:'ممتاز',n:'سجل خاص',h:''});localStorage.setItem('ward-journal-v1',JSON.stringify(journal));const chats=JSON.parse(localStorage.getItem('ward-chat-threads-v1')||'{}');chats.s2=['رسالة خاصة بمريم لا يجب أن يراها يوسف'];localStorage.setItem('ward-chat-threads-v1',JSON.stringify(chats))});
  await check('Student demo login and dashboard with stats-shortcuts-next order',async()=>{
   await page.getByText('أهلًا يوسف').waitFor();
   const order=await page.locator('.student-overview').evaluate(root=>['.compact-stats','.compact-links','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
@@ -158,6 +159,8 @@ try{
   await page.reload({waitUntil:'domcontentloaded'});
   await page.getByText('تم استلام الرسالة، جزاكم الله خيرًا').waitFor();
  });
+ await page.goto(origin+'/student?tab=journal',{waitUntil:'domcontentloaded'});await page.locator('.journal-card').first().waitFor();if(await page.getByText('سورة الخصوصية').count())throw new Error('Student can see another student private journal record');
+ await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});if(await page.getByText('رسالة خاصة بمريم لا يجب أن يراها يوسف').count())throw new Error('Student can see another student private chat thread');
  await page.goto(origin+'/student?tab=classes',{waitUntil:'domcontentloaded'});
  await check('Student sees completed assigned session',async()=>{await page.getByText('الحصص السابقة').waitFor();await page.getByText('حفظ ومراجعة سورة البقرة').first().waitFor()});
  await page.goto(origin+'/student?tab=evaluations',{waitUntil:'domcontentloaded'});
@@ -232,5 +235,6 @@ try{
   ['Admin certificates','/admin?tab=certificates','34-admin-certificates-390px.png'],
   ['Admin chats','/admin?tab=chats','35-admin-chats-390px.png']
  ]) await capture390Route(label,route,file);
+ if(runtimeErrors.length)throw new Error('Runtime errors during role journey: '+runtimeErrors.join(' | '));
 }catch(error){evidence.push('FAILED: '+error.message);console.error('SCENARIO FAILED',error.stack||error);await page.screenshot({path:path.join(out,'failure.png'),fullPage:true,timeout:5000}).catch(()=>{});throw error}
 finally{fs.writeFileSync(path.join(out,'scenario-results.json'),JSON.stringify({evidence},null,2));await browser.close()}
