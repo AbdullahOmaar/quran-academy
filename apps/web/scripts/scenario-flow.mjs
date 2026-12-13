@@ -100,7 +100,7 @@ try{
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
  await page.locator('.app-topbar .mobile-toggle').waitFor({state:'visible'});
- await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await waitForDrawerOpen('Teacher');
+ await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.locator('#academy-drawer .drawer-tools .theme-mode-control').waitFor({state:'visible'});
  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
  if(await page.locator('html').getAttribute('data-theme')!=='dark')throw new Error('Drawer dark-mode control must switch the app theme');
  await page.screenshot({path:path.join(out,'04-teacher-drawer-dark-mobile-390px.png'),fullPage:false});
