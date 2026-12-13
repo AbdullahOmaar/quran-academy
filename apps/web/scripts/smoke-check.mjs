@@ -240,3 +240,9 @@ console.log('PASS: group recurrence validates roster, duplicate names, future da
 // Identity creation rejects duplicate normalized Egyptian phone numbers as well as emails.
 assert.ok(app.includes("p.phone&&p.phone.replace(/\\D/g,'')===normalizedPhone") && app.includes('رقم الهاتف مستخدم بالفعل في حساب آخر.'),'Admin account creation must prevent duplicate phone identities.');
 console.log('PASS: duplicate phone identity guard.');
+
+
+// Student postponement requests reject duplicates, past targets and known schedule conflicts.
+assert.ok(app.includes("r.sessionId===session.id&&r.status==='pending'") && app.includes('اختر موعدًا بديلًا في المستقبل.') && app.includes('الموعد البديل يتعارض مع حصة أخرى لك أو للمعلم.'),'Student postponement submission must reject duplicate pending requests, past dates and conflicting replacement slots.');
+assert.ok(app.includes('requestError&&<small className="form-hint" role="alert">{requestError}</small>'),'Student must receive an actionable reason when a postponement request is blocked.');
+console.log('PASS: student postponement request validation.');
