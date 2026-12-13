@@ -438,3 +438,48 @@ export function SyncIndicator() {
   }, [])
   return null
 }
+
+
+export type SyncedAcademyInvoice = {
+ id:string; student:string; studentId:string; amount:number; dueDate:string;
+ status:'unpaid'|'pending'|'paid'; method:string; reference:string; createdAt:string;
+}
+function getFinanceContext():{client:any;academyId:string}{
+ const config=readConfig();if(!config)throw new Error('المزامنة المالية غير مهيأة في هذه البيئة.')
+ return {client:getClient(config),academyId:config.academyId}
+}
+export async function loadAcademyFinance(people:Array<{id:string;name:string}>):Promise<SyncedAcademyInvoice[]>{
+ const {client,academyId}=getFinanceContext()
+ const {data:{user},error:authError}=await client.auth.getUser()
+ if(authError||!user)throw new Error('سجّل الدخول لعرض الفواتير.')
+ const [{data:invoices,error},{data:proofs,error:proofError}]=await Promise.all([
+  client.from('invoices').select('id,student_id,amount,due_on,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(500),
+  client.from('payment_submissions').select('id,invoice_id,amount,method,reference,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(1000)
+ ])
+ if(error)throw new Error(error.message||'تعذر تحميل الفواتير.')
+ if(proofError)throw new Error(proofError.message||'تعذر تحميل إثباتات الدفع.')
+ const latest=new Map<string,any>();for(const proof of proofs||[])if(!latest.has(proof.invoice_id))latest.set(proof.invoice_id,proof)
+ return (invoices||[]).map((row:any)=>{const proof=latest.get(row.id);return {id:row.id,studentId:row.student_id,student:people.find(p=>p.id===row.student_id)?.name||'طالب',amount:Number(row.amount),dueDate:row.due_on||'',status:row.status==='paid'?'paid':proof?.status==='pending'?'pending':'unpaid',method:proof?.method||'',reference:proof?.reference||'',createdAt:row.created_at}})
+}
+export async function createAcademyInvoice(input:{studentId:string;amount:number;dueDate:string}):Promise<void>{
+ const {client,academyId}=getFinanceContext();const {data:{user},error:authError}=await client.auth.getUser()
+ if(authError||!user)throw new Error('سجّل الدخول بحساب الإدارة لإصدار فاتورة.')
+ const {error}=await client.from('invoices').insert({academy_id:academyId,student_id:input.studentId,amount:input.amount,currency:'EGP',due_on:input.dueDate||null,status:'issued'})
+ if(error)throw new Error(error.message||'تعذر إصدار الفاتورة.')
+}
+export async function submitAcademyPaymentProof(invoiceId:string,reference:string):Promise<void>{
+ const {client,academyId}=getFinanceContext();const {data:{user},error:authError}=await client.auth.getUser()
+ if(authError||!user)throw new Error('سجّل الدخول لإرسال إثبات الدفع.')
+ const {data:invoice,error}=await client.from('invoices').select('id,student_id,amount,status').eq('academy_id',academyId).eq('id',invoiceId).single()
+ if(error||!invoice)throw new Error(error?.message||'الفاتورة غير موجودة.')
+ const {error:insertError}=await client.from('payment_submissions').insert({academy_id:academyId,invoice_id:invoice.id,student_id:invoice.student_id,amount:invoice.amount,method:'manual_transfer',reference:reference.trim(),status:'pending',submitted_by:user.id})
+ if(insertError)throw new Error(insertError.message||'تعذر إرسال إثبات الدفع.')
+}
+export async function reviewAcademyPaymentProof(invoiceId:string,approve:boolean):Promise<void>{
+ const {client,academyId}=getFinanceContext();const {data:{user},error:authError}=await client.auth.getUser()
+ if(authError||!user)throw new Error('سجّل الدخول بحساب الإدارة لمراجعة الإثبات.')
+ const {data:proof,error}=await client.from('payment_submissions').select('id').eq('academy_id',academyId).eq('invoice_id',invoiceId).eq('status','pending').order('created_at',{ascending:false}).limit(1).maybeSingle()
+ if(error||!proof)throw new Error(error?.message||'لا يوجد إثبات دفع معلق لهذه الفاتورة.')
+ const {error:reviewError}=await client.rpc('review_payment_submission',{target_submission:proof.id,approve})
+ if(reviewError)throw new Error(reviewError.message||'تعذرت مراجعة إثبات الدفع.')
+}
