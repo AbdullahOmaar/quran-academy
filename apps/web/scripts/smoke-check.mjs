@@ -358,3 +358,9 @@ for (const token of ['private.is_student_self','private.is_guardian_linked','pri
 for (const token of ['pg_policies','scoped read students','scoped read sessions','scoped read attendance','Missing guardian relationship predicate']) assert.ok(rlsContract.includes(token),`Missing RLS regression assertion: ${token}`)
 assert.ok(styles.includes('.compact-stats .pending-count.pending-zero{font-size:32px!important;}') && styles.includes('.compact-stats .pending-count.pending-zero::after{content:none!important;display:none!important;}'),'Zero postponement count must render the actual numeral, not a decorative O-shaped ring.')
 console.log('PASS: OS-206 role-scoped RLS migration contract and real zero numeral rendering.');
+
+assert.ok(app.includes("type Role = 'student' | 'teacher' | 'admin' | 'guardian'") && app.includes('path="/guardian/*"') && app.includes('function GuardianPage'),'Guardian Auth identity must land on a dedicated read-only guardian portal.')
+assert.ok(app.includes('createAcademyMember({name:cleanName,email:cleanEmail,phone:normalizedPhone,role:role===\'طالب\'?\'student\':role===\'معلم\'?\'teacher\':\'guardian\'') && app.includes('guardianStudentId.trim()'),'Admin guardian onboarding must require and submit an explicit linked student ID.')
+assert.ok(sync.includes("role === 'guardian'") && sync.includes("guardian_student_roster") && sync.includes('guardianStudents'),'Guardian sign-in must resolve only linked students through the protected roster RPC.')
+assert.ok(inviteFunction.includes('student_guardians') && inviteFunction.includes('role === "guardian"') && inviteFunction.includes('studentId'),'Guardian invitation must create the guardian membership and explicit student link.')
+console.log('PASS: guardian invitation, identity resolution and read-only portal wiring.');
