@@ -28,3 +28,8 @@ assert.ok(app.includes("ward-chat-v1") && app.includes('setChatMessages'),'Stude
 assert.ok(app.includes("ward-journal-v1") && app.includes('setWirdEntries'),'Student journal must persist across reloads and roles')
 assert.ok(app.includes('studentName={user.name}'),'Journal submissions must retain their student identity')
 console.log('PASS: chat and Quran journal are shared across roles and persisted in local storage.')
+
+assert.ok(app.includes('طلبات مراجعة الورد') && app.includes('اعتماد الورد') && app.includes('مطلوب تعديل'),'Teacher must review, approve or request changes to student journal entries')
+assert.ok(app.includes("ward-people-v1"),'Admin-created demo people must persist across reloads')
+assert.ok(app.includes('new Date().getDate()') && app.includes('now.getMonth()+monthOffset'),'Calendar must open on the current date and month')
+console.log('PASS: teacher journal review, persisted admin people and current-date calendar are checked.')
