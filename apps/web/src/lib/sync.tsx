@@ -46,7 +46,6 @@ export function isAcademyAuthConfigured(): boolean {
 }
 
 type ProfileMediaKind = 'avatar' | 'cover'
-type ProfileMediaConfig = { url: string; publishableKey: string; schema: string }
 let mediaClient: any = null
 
 function getProfileMediaClient(): any {
