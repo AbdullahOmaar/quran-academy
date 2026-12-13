@@ -336,3 +336,6 @@ assert.ok(styles.includes('font-family:Alexandria,sans-serif!important')&&styles
 assert.ok(app.includes('function formatScoreDigits(value:number|string)')&&app.includes('function ScoreValue({value}:{value:number|string})')&&app.includes('formatScoreDigits(value)}/5')&&styles.includes('.score-value')&&styles.includes('font-family:"DejaVu Sans",Arial,sans-serif!important'),'Assessment score fractions must use visually distinct 1–5/5 glyphs, not Arabic ٥ that resembles a hollow zero.');
 
 assert.ok(scenario.includes("App bar profile link opens the active role profile")&&scenario.includes("appbar-student-390px.png")&&scenario.includes("appbar-teacher-390px.png")&&scenario.includes("appbar-admin-390px.png"),'All three role app bars must have 390px screenshots and avatar navigation coverage.');
+
+assert.ok(app.includes('tab===\'profile\'&&<><PageTitle eyebrow="حساب الإدارة" title="ملفي الشخصي"')&&app.includes('{user.email} · مدير الأكاديمية'),'The admin avatar route must resolve to a real admin profile page.');
+assert.ok(scenario.includes('rtlOrder')&&scenario.includes('directions!==\'rtl\'')&&scenario.includes('adminProfile.getAttribute(\'href\')'),'390px role scenarios must assert the physical RTL order and active-role avatar destinations.');
