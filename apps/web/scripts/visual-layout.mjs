@@ -10,7 +10,7 @@ const failures = [];
 const results = [];
 
 async function login(page, role) {
-  const email = role === 'student' ? 'youssef@ward.demo' : 'ahmed@ward.demo';
+  const email = role === 'student' ? 'youssef@ward.demo' : role === 'admin' ? 'admin@ward.demo' : 'ahmed@ward.demo';
   await page.goto(origin + '/login', { waitUntil: 'domcontentloaded', timeout: 15000 });
   const emailInput=page.locator('input[type="email"]');
   if(!(await emailInput.isVisible())){const disclosure=page.locator('details.form-disclosure').first();if(await disclosure.count()){await disclosure.locator('summary').click();}else{const show=page.getByText('إظهار النموذج',{exact:true}).first();if(await show.count())await show.click();}}
@@ -18,9 +18,9 @@ async function login(page, role) {
   await emailInput.fill(email);
   await page.locator('input[type="password"]').fill('ward123');
   await page.locator('button[type="submit"]').click();
-  await page.waitForURL(role === 'student' ? '**/student' : '**/teacher', { timeout: 8000 });
-  await page.goto(origin + '/' + role + '?tab=profile', { waitUntil: 'domcontentloaded', timeout: 15000 });
-  await page.locator('.fb-cover').waitFor({ state: 'visible', timeout: 8000 });
+  await page.waitForURL(role === 'student' ? '**/student' : role === 'admin' ? '**/admin' : '**/teacher', { timeout: 8000 });
+  if(role==='admin') await page.goto(origin + '/admin', { waitUntil:'domcontentloaded', timeout:15000 });
+  else { await page.goto(origin + '/' + role + '?tab=profile', { waitUntil: 'domcontentloaded', timeout: 15000 }); await page.locator('.fb-cover').waitFor({ state: 'visible', timeout: 8000 }); }
 }
 
 for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-1440',width:1440,height:1000}]) {
@@ -57,6 +57,63 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
     } finally { await page.close(); }
   }
 }
+
+// Owner regression gates: login/chat remain open, named disclosures, drawer stays on-screen,
+// profile -> notifications -> language order, and the persisted dark-mode switch.
+{
+  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+  page.setDefaultTimeout(10000);
+  try {
+    await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
+    if(!(await page.locator('.login-card').isVisible())) failures.push('login/390: login form must be visible without disclosure');
+    if(await page.locator('.login-page details.form-disclosure').count()) failures.push('login/390: login must not be wrapped in a disclosure');
+
+    await login(page,'admin');
+    const photo=page.locator('.top-avatar-button');
+    const bell=page.locator('.notification-wrap');
+    const language=page.locator('.top-translate-toggle');
+    if(!(await photo.isVisible())) failures.push('admin/390: profile photo action is missing');
+    const order=await Promise.all([photo,bell,language].map(x=>x.boundingBox()));
+    if(order.some(x=>!x)||!(order[0].x<order[1].x&&order[1].x<order[2].x)) failures.push('admin/390: top actions must read profile, notifications, language from left to right');
+    await page.screenshot({path:path.join(out,'admin-dashboard-390.png'),fullPage:true});
+
+    await page.locator('.mobile-toggle').click();
+    const drawer=page.locator('#academy-drawer.sidebar.open');
+    await drawer.waitFor({state:'visible'});
+    const drawerBox=await drawer.boundingBox();
+    if(!drawerBox||drawerBox.x < -1||drawerBox.x+drawerBox.width>391) failures.push('admin/390: drawer escapes viewport');
+    await page.screenshot({path:path.join(out,'admin-drawer-390.png'),fullPage:false});
+    await page.locator('.close-side').click();
+
+    const theme=page.locator('.theme-mode-control');
+    await theme.click();
+    const dark=await page.evaluate(()=>({root:document.documentElement.dataset.theme,body:document.body.dataset.theme,checked:document.querySelector('.theme-mode-control')?.getAttribute('aria-checked')}));
+    if(dark.root!=='dark'||dark.body!=='dark'||dark.checked!=='true') failures.push('admin/390: dark mode switch did not activate both theme roots');
+    await page.screenshot({path:path.join(out,'admin-dashboard-dark-390.png'),fullPage:true});
+    await theme.click();
+    if(await page.evaluate(()=>document.body.dataset.theme)!=='light') failures.push('admin/390: dark mode switch did not return to light');
+
+    await page.goto(origin+'/admin?tab=notifications',{waitUntil:'domcontentloaded'});
+    const notificationDisclosure=page.locator('details.form-disclosure').filter({has:page.locator('form.admin-form')}).first();
+    const summary=notificationDisclosure.locator('summary');
+    if((await summary.innerText()).trim()!=='إرسال إشعار') failures.push('admin/390: notification form toggle must use its form name');
+    if(await notificationDisclosure.evaluate(el=>el.open)) failures.push('admin/390: notification form must start closed');
+  } catch(error) { failures.push('owner-regressions/390: '+error.message); }
+  finally { await page.close(); }
+}
+{
+  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+  try {
+    await login(page,'student');
+    await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
+    const compose=page.locator('form.chat-compose');
+    if(!(await compose.isVisible())) failures.push('student-chat/390: chat compose must remain visible');
+    if(await page.locator('details.form-disclosure form.chat-compose').count()) failures.push('student-chat/390: chat compose must not be inside a disclosure');
+    await page.screenshot({path:path.join(out,'student-chat-390.png'),fullPage:true});
+  } catch(error) { failures.push('student-chat/390: '+error.message); }
+  finally { await page.close(); }
+}
+
 await browser.close();
 fs.writeFileSync(path.join(out,'layout-metrics.json'), JSON.stringify({results,failures}, null, 2));
 console.log(JSON.stringify({results,failures}, null, 2));

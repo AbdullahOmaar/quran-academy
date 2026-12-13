@@ -660,3 +660,31 @@ body[data-theme="dark"] .person-profile-details,body[data-theme="dark"] .student
 .person-profile-details>.person-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin-inline-start:auto}
 .person-profile-details>.person-actions>.plain-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 12px;border:1px solid var(--card-border,#dce7df);border-radius:9px;background:var(--card-bg,#fff);color:var(--accent,#4d8d77);white-space:nowrap;line-height:1.2;margin:0}
 .person-profile-details>.person-actions>.more-btn{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border:1px solid var(--card-border,#dce7df);border-radius:9px;background:var(--card-bg,#fff);color:var(--accent,#4d8d77)}
+
+
+/* Owner regression fix: RTL drawer is anchored to the right edge, never translated off the left. */
+#academy-drawer.sidebar{
+  position:fixed!important;top:0!important;bottom:0!important;right:0!important;left:auto!important;
+  inset-inline-start:auto!important;inset-inline-end:0!important;
+  width:min(318px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;
+  box-sizing:border-box!important;transform:translate3d(110%,0,0)!important;
+  visibility:hidden!important;pointer-events:none!important;overflow-x:hidden!important;
+  border-left:1px solid var(--card-border,#e9e8df)!important;border-right:0!important;
+}
+#academy-drawer.sidebar.open{
+  right:0!important;left:auto!important;inset-inline-end:0!important;
+  transform:translate3d(0,0,0)!important;visibility:visible!important;pointer-events:auto!important;
+}
+#academy-drawer .drawer-header{direction:rtl}
+.app-topbar .top-actions{direction:ltr;flex-direction:row;align-items:center;gap:12px;flex:0 0 auto}
+.app-topbar .top-avatar-button{display:grid!important;place-items:center;flex:0 0 35px;width:35px;height:35px;overflow:hidden;border-radius:50%;background:var(--card-bg-raised,#e6efe7)}
+.app-topbar .top-avatar-button img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.app-topbar .notification-wrap,.app-topbar .top-translate-toggle{flex:0 0 auto}
+.theme-mode-control{width:100%;border:1px solid var(--card-border,#e4e9e2)!important;border-radius:11px!important;padding:10px 12px!important;background:var(--card-bg-raised,#f4f6f1)!important;color:var(--card-text,#29463a)!important;cursor:pointer!important;touch-action:manipulation}
+.theme-mode-control:focus-visible{outline:3px solid var(--teal,#087b73)!important;outline-offset:2px!important}
+:root[data-theme="dark"] #academy-drawer .theme-mode-control,
+body[data-theme="dark"] #academy-drawer .theme-mode-control{background:var(--card-bg-raised,#1c302a)!important;color:var(--card-text,#e5eee8)!important;border-color:var(--card-border,#30483e)!important}
+@media(max-width:720px){
+  #academy-drawer.sidebar{width:min(318px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important}
+  .app-topbar .top-actions{gap:9px}
+}
