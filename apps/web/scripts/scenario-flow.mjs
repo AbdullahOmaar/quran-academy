@@ -175,6 +175,8 @@ try{
  await page.reload({waitUntil:'domcontentloaded'});
  await page.goto(origin+'/teacher?tab=student-evaluations',{waitUntil:'domcontentloaded'});
  await check('Teacher journal reviews are limited to assigned students and assessments are linked to attended completed sessions',async()=>{
+  const evaluationDisclosure=page.locator('details.form-disclosure').first();
+  if(await evaluationDisclosure.getAttribute('open')===null)await evaluationDisclosure.locator('summary').click();
   await page.getByRole('heading',{name:'تقييم طالب بعد الحصة'}).waitFor();
   if(await page.getByText('طالب غير مسند').count())throw new Error('Teacher can see a pending journal entry from a student outside their assigned roster');
   const form=page.locator('form.admin-form');
