@@ -89,7 +89,7 @@ assert.ok(app.includes('function formatDigits') && app.includes('{formatDigits(v
 assert.ok(app.includes("title={'رحلتك مستمرة يا '+user.name.split("),'Student greeting must use the signed-in student name')
 assert.ok(app.includes('calendar-today-btn') && app.includes('formatDigits(day)'),'Calendar Today control and day numbers must have consistent sizing and numeral style')
 assert.ok(app.includes('محادثة تجريبية') && !app.includes('7:2{i}'),'Chat must not display fabricated message timestamps')
-assert.ok(sync.includes("'تمت المزامنة'") && sync.includes("'محلي فقط'") && sync.includes("'فشل الإرسال'"),'Sync badge must distinguish sync states')
+assert.ok(sync.includes("'تم الإرسال'") && sync.includes("'محلي فقط'") && sync.includes("'فشل الإرسال'"),'Sync badge must distinguish sync states')
 for(const selector of ['.calendar-today-btn','.chat-messages','.bubble','.empty','.review-item','.sync-indicator']) assert.ok(design.includes(selector),'Missing quality-pass style: '+selector)
 
 
@@ -123,3 +123,9 @@ assert.ok(app.includes('myAssessments[0]?.note') && app.includes('myReviews[0].c
 console.log('PASS: Quran progress and dashboard review content are sourced from stored records.');
 
 assert.ok(app.includes("window.addEventListener('storage',onStorage)") && app.includes('skipPersist.current=true'),'Local academy state must synchronize across browser tabs without creating echo writes');
+
+assert.ok(app.includes('normalizeStoredValue<T>') && app.includes('filter((item):item is Record<string,unknown>'),'Persisted record collections must discard null entries and recover missing IDs.');
+assert.ok(app.includes("if(!chats.some(chat=>chat.id===selectedChat))setSelectedChat(chats[0]?.id||'')"),'Admin chat selection must recover when its previously selected user no longer exists.');
+assert.ok(app.includes('coverInput.current?.click()') && app.includes('URL.createObjectURL(file)'),'Profile cover action must select and preview an actual image instead of showing a fake success state.');
+assert.ok(design.includes('prefers-reduced-motion:reduce') && design.includes(':focus-visible'),'Accessibility must include reduced-motion support and visible keyboard focus.');
+console.log('PASS: malformed local records, stale chat selection, profile cover upload and accessibility regressions are checked.');
