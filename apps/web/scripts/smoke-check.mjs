@@ -216,3 +216,9 @@ assert.ok(app.includes("status:'unpaid',method:'',reference:''") && app.includes
 assert.ok(app.includes("const completedSessions=sessions.filter(s=>s.status==='completed')") && app.includes('completedAttendance=attendance.filter(a=>completedSessionIds.has(a.sessionId))'),'Operational reports must count only completed-session attendance, not future/cancelled sessions.');
 assert.ok(app.includes("i.status==='unpaid'||i.status==='pending'"),'Outstanding report totals must include only unpaid or pending invoices.');
 console.log('PASS: explicit menu, contained drawer, Arabic zero, journal dates, historical Zoom, payment rejection and report accuracy.');
+
+
+// Session scheduling rejects past times and duration overlaps for either teacher or student.
+assert.ok(app.includes('function hasScheduleConflict(sessions:SessionRecord[]') && app.includes('start<existingEnd&&existingStart<end'),'Session scheduling must detect overlapping time ranges, not only identical start times.');
+assert.ok(app.includes('لا يمكن إنشاء حصة في موعد سابق أو بدأ بالفعل.') && app.includes('أحد الطلاب المختارين'),'Session creation must reject past times and student as well as teacher conflicts.');
+console.log('PASS: past-session and overlapping teacher/student schedule validation.');
