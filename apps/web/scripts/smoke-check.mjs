@@ -33,12 +33,12 @@ assert.ok(sync.includes("offline_operations"),'Sync must use the protected offli
 assert.ok(sync.includes("client_operation_id"),'Sync must be idempotent')
 assert.ok(sync.includes("getUser()"),'Sync must require a verified Supabase user')
 assert.ok(!sync.includes('service_role'),'Browser sync must not use service-role credentials')
-assert.ok(app.includes('enqueueLocalSnapshot'),'Local state changes must enter the sync outbox')
-console.log('PASS: local outbox, authenticated upload and idempotency checks are present.')
+assert.ok(app.includes('try{localStorage.setItem(key,JSON.stringify(value))}')&&app.includes('device cache only')&&!app.includes('enqueueLocalSnapshot(key,value)'),'Local state must remain a device cache and must not be queued as a whole-state domain sync')
+console.log('PASS: authenticated typed operations remain separate from device-local cache state.')
 
 assert.ok(app.includes('جرّب وِرد أكاديمي'),'Homepage must show demo account shortcuts')
 assert.ok(app.includes('onClick={()=>onDemoLogin(u)}'),'Demo account cards must perform one-click login')
-assert.ok(app.includes('<HomePage onDemoLogin={login} allowDemo={!authConfigured}/>'),'Homepage demo shortcuts must use the app login handler')
+assert.ok(app.includes('<HomePage onDemoLogin={login} allowDemo={demoMode}/>'),'Homepage demo shortcuts must use the explicit demo-mode gate')
 assert.ok(app.includes("role:'student'") && app.includes("role:'teacher'") && app.includes("role:'admin'"),'All three demo roles must be present')
 console.log('PASS: homepage exposes one-click student, teacher and admin demo accounts.')
 
@@ -184,8 +184,8 @@ assert.ok(sync.includes("supabase.auth.signInWithPassword")&&sync.includes("supa
 assert.ok(sync.includes(".from('profiles')")&&sync.includes(".from('academy_memberships')")&&sync.includes(".eq('user_id', authUser.id)")&&sync.includes(".eq('is_active', true)"),'Authenticated accounts must resolve their own profile and active academy membership.');
 assert.ok(sync.includes("membership.role === 'owner' || membership.role === 'admin'")&&sync.includes(".from(table)")&&sync.includes(".eq('membership_id', membership.id)"),'Role and stable person ID must come from trusted membership/domain rows, not client metadata.');
 assert.ok(sync.includes("if (!config) throw new Error")&&sync.includes("await supabase.auth.signOut()")&&!sync.includes('SUPABASE_SERVICE_ROLE_KEY'),'Auth configuration failures must be explicit; invalid memberships must be signed out and no service-role key may enter the browser.');
-assert.ok(app.includes("if(authConfigured)return null")&&app.includes("allowDemo={!authConfigured}")&&app.includes('<div className="demo-access">'),'Demo shortcuts remain visible, but configured deployments must disable local demo authentication and never fall back from Supabase Auth.');
-assert.ok(app.includes('const authScope=authConfigured?(user?.authUserId||user?.id||\'anonymous\'):\'demo\'')&&app.includes('keyRef.current!==key')&&app.includes('readStoredState(key,initialRef.current)'),'Persisted state must reload safely when the active Auth identity changes.');
+assert.ok(app.includes('authConfigured||!demoMode')&&app.includes('allowDemo={demoMode}')&&app.includes('{demoMode&&<div className="demo-access"'),'Demo shortcuts and local authentication require explicit demo mode and never fall back from Supabase Auth.');
+assert.ok(app.includes('const authScope=authConfigured?(user?.authUserId||user?.id||\'anonymous\'):demoMode?\'demo\':\'unconfigured\'')&&app.includes('keyRef.current!==key')&&app.includes('readStoredState(key,initialRef.current)'),'Persisted state must reload safely when the active Auth identity changes and isolate demo state.');
 assert.ok(app.includes('ward-profile-v1-${role}-${userId}')&&app.includes('userId={user.id}')&&app.includes('ward-notifications-auth-${user.authUserId||user.id}')&&app.includes('ward-people-auth-${authScope}'),'Profile, notifications and app records must be partitioned by stable account identity.');
 assert.ok(sync.includes('readOutbox().filter(item => item.storageKey.includes(`-auth-${activeAuthUserId}`))')&&sync.includes('البيانات القديمة محفوظة محليًا')&&!sync.includes("operation_type: 'ui_state_snapshot'"),'Legacy snapshots remain local to the active account; only typed domain operations are uploaded.');
 console.log('PASS: Supabase Auth identity, active membership, role mapping and demo isolation contracts.');
