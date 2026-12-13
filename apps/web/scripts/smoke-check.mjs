@@ -89,6 +89,8 @@ assert.ok(app.includes("title=\"الحصص والجلسات\"") && app.includes(
 const teacherOverview=app.slice(app.indexOf("function TeacherPage"),app.indexOf("function AdminPage"))
 const teacherHome=teacherOverview.slice(teacherOverview.indexOf("{tab==='home'"),teacherOverview.indexOf("{tab==='profile'"))
 assert.ok(!teacherHome.includes('TeacherQuickActions') && !teacherHome.includes('quick-attendance') && !teacherHome.includes('quick-recitation'),'Teacher overview must not contain attendance or recitation forms')
+const statsPosition=teacherHome.indexOf('compact-stats'),shortcutsPosition=teacherHome.indexOf('compact-links'),nextItemPosition=teacherHome.indexOf('compact-focus')
+assert.ok(statsPosition>=0 && shortcutsPosition>statsPosition && nextItemPosition>shortcutsPosition,'Teacher overview order must be stats, shortcuts, then next item')
 assert.ok(styles.includes('#academy-drawer.sidebar{') && styles.includes('visibility:hidden!important') && styles.includes('#academy-drawer.sidebar.open{'),'Drawer must be hidden by default and only visible in the explicit open state')
 assert.ok(styles.includes('.overview-compact') && styles.includes('@media(max-width:720px)') && styles.includes('.compact-grid{grid-template-columns:minmax(0,1fr);'),'Compact overview must collapse into a single mobile column')
 
