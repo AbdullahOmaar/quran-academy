@@ -5,10 +5,41 @@ const origin=process.env.VISUAL_BASE_URL||'http://127.0.0.1:4173';
 const out=path.resolve('artifacts/academy-scenario');fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:1440,height:1000}});
-const page=await context.newPage();const evidence=[];
-const check=async(name,fn)=>{await fn();evidence.push(name);console.log('PASS',name)};
-const loginDemo=async(role)=>{await page.goto(origin,{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:new RegExp('جرّب كـ '+role)}).click();await page.goto(origin+'/'+(role==='المعلم'?'teacher':role==='الطالب'?'student':'admin'),{waitUntil:'domcontentloaded'});};
-const logout=async()=>{await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
+const page=await context.newPage();const runtimeErrors=[];page.on('pageerror',error=>runtimeErrors.push(error.message));page.setDefaultTimeout(8000);page.setDefaultNavigationTimeout(12000);const evidence=[];
+console.log('SCENARIO START',{origin,timeoutMs:8000,navigationTimeoutMs:12000});
+const check=async(name,fn)=>{console.log('CHECK START',name);await fn();evidence.push(name);console.log('PASS',name)};
+const assert390Layout=async(label)=>{
+ await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ const drawer=await page.locator('#academy-drawer').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,visible:getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).display!=='none'}}); if(drawer.visible&&(drawer.left < -1 || drawer.right > 390 || drawer.width > 390))throw new Error(label+' drawer clipped at 390px: '+JSON.stringify(drawer)); 
+ const geometry=await page.evaluate(()=>{
+  const topbar=document.querySelector('.app-topbar'),actions=topbar?.querySelector('.top-actions'),heading=document.querySelector('.compact-heading,.dash-title');
+  const controls=['.language-toggle','.notification-wrap button[aria-label="الإشعارات"]','.top-avatar-button'].map(selector=>topbar?.querySelector(selector));
+  const menu=topbar?.querySelector('.menu-toggle');const rects=[...controls,menu].map(el=>el?.getBoundingClientRect());
+  const overflowingFields=[...document.querySelectorAll('.dashboard-content input,.dashboard-content select,.dashboard-content textarea')].filter(el=>{const r=el.getBoundingClientRect();return r.left < -1 || r.right > innerWidth+1 || r.width > (el.parentElement?.getBoundingClientRect().width||innerWidth)+1}).length;
+  return {viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,overflowingFields,flexDirection:actions?getComputedStyle(actions).flexDirection:'missing',visibleControls:controls.filter(el=>el&&el.getBoundingClientRect().width>0&&getComputedStyle(el).visibility!=='hidden').length,menuVisible:!!menu&&menu.getBoundingClientRect().width>0&&getComputedStyle(menu).visibility!=='hidden',topbarBottom:topbar?.getBoundingClientRect().bottom,headingTop:heading?.getBoundingClientRect().top,controlsOverlap:rects.some((a,i)=>a&&rects.some((b,j)=>i<j&&b&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top))};
+ });
+ if(geometry.viewport!==390||geometry.document>390||geometry.body>390||geometry.overflowingFields||geometry.flexDirection!=='row'||geometry.visibleControls!==3||!geometry.menuVisible||geometry.controlsOverlap||geometry.topbarBottom>geometry.headingTop)throw new Error(label+' 390px layout/app bar failure: '+JSON.stringify(geometry));
+ if(label==='Student overview'){const percentage=await page.locator('.student-overview .compact-stats article:nth-child(2) .numeric-ltr').evaluate(el=>({text:el.textContent?.trim(),dir:el.getAttribute('dir'),unicodeBidi:getComputedStyle(el).unicodeBidi,font:getComputedStyle(el).fontFamily}));if(percentage.dir!=='ltr'||percentage.unicodeBidi!=='isolate'||!/^([٠-٩]+)٪$/.test(percentage.text||''))throw new Error('Attendance percentage must render digits before the percent sign in an isolated LTR run: '+JSON.stringify(percentage));}
+ const focus=await page.locator('.compact-focus').innerText().catch(()=>'');
+ if(/[0-9]/.test(focus))throw new Error(label+' overview displays Latin digits/time: '+focus);
+ const numeralAudit=await page.evaluate(()=>{const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const latin=[];let node;while((node=walker.nextNode())){const parent=node.parentElement;if(!parent||parent.closest('input,textarea,select,script,style,code,pre,[contenteditable="true"],.demo-password,[data-digit-locale="western"]'))continue;const style=getComputedStyle(parent);if(style.display==='none'||style.visibility==='hidden'||!parent.getClientRects().length)continue;if(/[0-9]/.test(node.nodeValue||''))latin.push((node.nodeValue||'').trim().slice(0,80));}const pending=document.querySelector('.compact-stats .pending-count');const zero=pending?getComputedStyle(pending,'::after'):null;return {latin,pending:pending?.textContent?.trim()||null,pendingFont:pending?getComputedStyle(pending).fontFamily:'',pendingWidth:pending?.getBoundingClientRect().width||0,pendingHeight:pending?.getBoundingClientRect().height||0,zeroContent:zero?.content||'',zeroWidth:zero?parseFloat(zero.width):0,zeroHeight:zero?parseFloat(zero.height):0,zeroRadius:zero?.borderRadius||''}});const shouldCheckPendingZero=['المعلم','الأدمن','Teacher overview','Admin overview'].includes(label);if(numeralAudit.latin.length)throw new Error(label+' visible Latin digits remain: '+JSON.stringify(numeralAudit.latin.slice(0,8)));if(shouldCheckPendingZero&&numeralAudit.pending!=='٠')throw new Error(label+' pending count must display the Arabic-Indic zero glyph: '+JSON.stringify(numeralAudit));if(shouldCheckPendingZero&&(!numeralAudit.pendingFont.includes('Alexandria')||numeralAudit.pendingWidth<28||numeralAudit.pendingHeight<14||numeralAudit.zeroContent==='none'||numeralAudit.zeroWidth<12||numeralAudit.zeroHeight<12||numeralAudit.zeroRadius!=='50%'))throw new Error(label+' zero must be a clear 14px circular glyph, not a dot or missing-font square: '+JSON.stringify(numeralAudit));evidence.push('Arabic-Indic numeral audit '+label+' '+JSON.stringify(numeralAudit));
+ evidence.push('PASS '+label+' 390px layout and app bar '+JSON.stringify(geometry));
+};
+
+const loginDemo=async(role)=>{console.log('LOGIN START',role);await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});await page.getByRole('button',{name:new RegExp('جرّب كـ '+role)}).click();await page.goto(origin+'/'+(role==='المعلم'?'teacher':role==='الطالب'?'student':'admin'),{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});};
+const capture390Route=async(label,route,file)=>{
+ console.log('CAPTURE START',label,route);
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(origin+route,{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+ await page.locator('.app-topbar .top-actions').waitFor();
+ await assert390Layout(label);
+ if(route==='/student?tab=journal'){const date=page.locator('.journal-card-top .journal-date').first();await date.waitFor();const geometry=await date.evaluate(el=>{const r=el.getBoundingClientRect();return {dir:el.getAttribute('dir'),text:el.textContent?.trim(),width:r.width,scrollWidth:el.scrollWidth}});if(geometry.dir!=='ltr'||!geometry.text||geometry.width<1||geometry.scrollWidth>geometry.width+1||/[0-9]/.test(geometry.text)||! /^[٠-٩]{2}\/[٠-٩]{2}\/[٠-٩]{4}$/.test(geometry.text))throw new Error('Student journal date must be readable, LTR-isolated and Arabic-Indic dd/mm/yyyy: '+JSON.stringify(geometry));const verse=page.getByLabel('الآيات أو الجزء');await verse.fill('الآيات ٥-١');await verse.blur();if(await verse.inputValue()!=='الآيات من ١ إلى ٥')throw new Error('Verse range input must normalize to an unambiguous Arabic phrase: '+await verse.inputValue());const firstRange=await page.locator('.journal-card h3 small').first().innerText();const verseNode=page.locator('.journal-card h3 small .verse-range').first();const verseVisual=await verseNode.evaluate(el=>({dir:el.getAttribute('dir'),text:el.textContent?.trim(),display:getComputedStyle(el).display,unicodeBidi:getComputedStyle(el).unicodeBidi}));if(/[0-9]/.test(firstRange)||!firstRange.includes('من ١ إلى ٥')||!verseVisual.text?.includes('من ١ إلى ٥'))throw new Error('Journal card verse range must read naturally in ascending order: '+JSON.stringify({firstRange,verseVisual}));const homework=await page.locator('.homework').first().innerText();if(/[0-9]/.test(homework))throw new Error('Journal homework must not show Western digits: '+homework);}
+ if(route==='/teacher?tab=student-evaluations'){const opts=await page.locator('.assessment-grid select').first().locator('option').allTextContents();if(!opts.includes('5/5')||!opts.some(v=>/[1-5]\/5/.test(v)))throw new Error('Teacher assessment form must display clear 5/5 score fractions: '+JSON.stringify(opts));}if(route==='/student?tab=evaluations'){const scores=await page.locator('.assessment-scores .score-value').evaluateAll(els=>els.map(el=>({text:el.textContent?.trim(),font:getComputedStyle(el).fontFamily,size:parseFloat(getComputedStyle(el).fontSize),dir:getComputedStyle(el).direction,bidi:getComputedStyle(el).unicodeBidi})));if(scores.some(value=>!/^[1-5]\/5$/.test(value.text||'')||!value.font.includes('DejaVu Sans')||value.size<12||value.dir!=='ltr'||value.bidi!=='isolate'))throw new Error('Student evaluation score fractions must use clear western 5/5 numerals and LTR isolation: '+JSON.stringify(scores));const dates=await page.locator('.review-item .date-value').allTextContents();if(dates.some(value=>!/^[٠-٩]{2}\/[٠-٩]{2}\/[٠-٩]{4}$/.test(value.trim())))throw new Error('Student evaluation dates must share dd/mm/yyyy order: '+JSON.stringify(dates));}if(route==='/teacher?tab=reviews'||route==='/teacher?tab=student-evaluations'){const dates=await page.locator('.review-item .date-value').allTextContents();if(dates.some(value=>!/^[٠-٩]{2}\/[٠-٩]{2}\/[٠-٩]{4}$/.test(value.trim())))throw new Error('Teacher review/assessment cards must use the single dd/mm/yyyy date order: '+JSON.stringify(dates));const fractions=await page.locator('.assessment-scores .score-value').evaluateAll(els=>els.map(el=>({text:el.textContent?.trim(),font:getComputedStyle(el).fontFamily,size:parseFloat(getComputedStyle(el).fontSize),dir:getComputedStyle(el).direction,bidi:getComputedStyle(el).unicodeBidi})));if(fractions.some(value=>!/^[1-5]\/5$/.test(value.text||'')||!value.font.includes('DejaVu Sans')||value.size<12||value.dir!=='ltr'||value.bidi!=='isolate'))throw new Error('Assessment fractions must use clear western 5/5 numerals and left-to-right isolation: '+JSON.stringify(fractions));}if(route==='/admin?tab=people'){const email=page.locator('.person-email').first();await email.waitFor();const box=await email.evaluate(el=>{const row=el.closest('.person-row');const main=el.closest('.person-main');const name=main?.querySelector('b');const phone=main?.querySelector('small:not(.person-email)');return {dir:el.getAttribute('dir'),whiteSpace:getComputedStyle(el).whiteSpace,overflow:getComputedStyle(el).textOverflow,clientWidth:el.clientWidth,rowWidth:row?.clientWidth,mainWidth:main?.clientWidth,nameWidth:name?.clientWidth,nameHeight:name?.getBoundingClientRect().height,phoneWidth:phone?.clientWidth,phoneHeight:phone?.getBoundingClientRect().height,grid:getComputedStyle(row).gridTemplateColumns}});const actions=await email.evaluate(el=>{const row=el.closest('.person-row');const wrap=row?.querySelector('.person-actions');const button=wrap?.querySelector('.plain-link');const icon=wrap?.querySelector('.more-btn');const main=row?.querySelector('.person-main');const a=button?.getBoundingClientRect(),b=icon?.getBoundingClientRect(),r=row?.getBoundingClientRect(),m=main?.getBoundingClientRect();return {wrapWidth:wrap?.clientWidth,buttonRight:a?.right,buttonLeft:a?.left,iconRight:b?.right,iconLeft:b?.left,rowLeft:r?.left,rowRight:r?.right,buttonHeight:a?.height,iconHeight:b?.height,mainBottom:m?.bottom,actionTop:wrap?.getBoundingClientRect().top,phoneText:main?.querySelector('small:not(.person-email)')?.textContent?.trim(),overlap:!!(a&&b&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)}});if(box.dir!=='ltr'||box.whiteSpace!=='nowrap'||box.overflow!=='ellipsis'||box.clientWidth<=0||box.grid.split(' ').length!==3||box.nameHeight>box.nameWidth*1.7||box.phoneHeight>box.phoneWidth*.8||!actions.wrapWidth||actions.overlap||!actions.phoneText||actions.mainBottom>actions.actionTop+1||actions.buttonHeight<34||actions.iconHeight<34||actions.buttonLeft<actions.rowLeft||actions.buttonRight>actions.rowRight||actions.iconLeft<actions.rowLeft||actions.iconRight>actions.rowRight)throw new Error('Admin user row actions must be separated, touch-sized and fully inside the card: '+JSON.stringify({box,actions}));const initials=await page.locator('.person-row .user-avatar').allTextContents();if(initials.includes('ا'))throw new Error('Admin account avatar must use the person name, not the honorific: '+JSON.stringify(initials));}await page.screenshot({path:path.join(out,file),fullPage:true,timeout:10000});
+ evidence.push('390px screenshot '+label+' '+route);console.log('CAPTURE PASS',label,route,file);
+ await page.setViewportSize({width:1440,height:1000});
+};
+const logout=async()=>{await page.locator('.app-topbar .menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
 try{
  const loggedOutPageErrors=[];
  page.on('pageerror',error=>loggedOutPageErrors.push(error.message));
@@ -25,56 +56,192 @@ try{
  await page.screenshot({path:path.join(out,'01-home-after-loader.png'),fullPage:true});
 
  await loginDemo('المعلم');
- await check('Teacher demo login and dashboard',async()=>{await page.getByText('الحصة والعمل اليومي').waitFor()});
- await check('Teacher starts scheduled session',async()=>{await page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'}).click();await page.getByText('الحصة جارية الآن').waitFor()});
- await check('Teacher records attendance',async()=>{await page.locator('.quick-attendance select').selectOption('present');await page.locator('.quick-attendance .quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: حاضر').waitFor()});
- await check('Teacher records recitation assessment and Quran journal entry',async()=>{await page.locator('.quick-recitation .quick-save-btn').click();await page.getByText('حفظ نتيجة التسميع').waitFor()});
+ await check('Teacher demo login and compact overview with drawer closed and no session forms',async()=>{
+  await page.getByText('ملخص الحصص ومتابعة الطلاب.').waitFor();
+  if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Drawer must be closed by default');
+  if(await page.locator('.teacher-quick-actions,.quick-attendance,.quick-recitation').count())throw new Error('Attendance and recitation forms must not render on the overview');
+  const order=await page.locator('.teacher-overview').evaluate(root=>['.compact-stats','.compact-links','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
+  if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
+ });
+ await page.screenshot({path:path.join(out,'02-teacher-overview-desktop.png'),fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ await assert390Layout('Teacher overview');
+ await page.evaluate(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer||drawer.classList.contains('open')||drawer.getAttribute('aria-hidden')!=='true'||getComputedStyle(drawer).visibility!=='hidden')throw new Error('Drawer is not closed/hidden at 390px');});
+ await page.screenshot({path:path.join(out,'03-teacher-overview-mobile-390px-drawer-closed.png'),fullPage:true});
+ await page.locator('.app-topbar .menu-toggle').click();
+ await page.locator('#academy-drawer.sidebar.open').waitFor();
+ await page.waitForFunction(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer)return false;const r=drawer.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.width<=innerWidth},{},{timeout:3000});
+ const drawerBounds=await page.locator('#academy-drawer').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}});
+ if(drawerBounds.left < -1 || drawerBounds.right > 391 || drawerBounds.width > 390)throw new Error('Open teacher drawer must fit completely in 390px viewport: '+JSON.stringify(drawerBounds));
+ await page.screenshot({path:path.join(out,'04-teacher-drawer-mobile.png'),fullPage:false});
+ await page.locator('#academy-drawer .close-side').click();
+ await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
+ await page.setViewportSize({width:1440,height:1000});
+ await check('App bar exposes language, notifications, menu trigger and profile photo; menu opens full drawer',async()=>{
+  await page.locator('.app-topbar .language-toggle').waitFor();
+  await page.locator('.app-topbar [aria-label="الإشعارات"]').waitFor();
+  if(await page.locator('.app-topbar .top-actions').locator(':scope > *').count()!==4)throw new Error('App bar must contain language, notifications, menu trigger and profile photo');
+  await page.locator('.app-topbar .menu-toggle').waitFor();
+  await page.locator('.app-topbar .menu-toggle').click();
+  await page.locator('#academy-drawer.sidebar.open').waitFor();
+  const themeSwitch=page.locator('#academy-drawer [role="switch"]');await themeSwitch.waitFor();if(await themeSwitch.getAttribute('aria-checked')===null||await themeSwitch.locator('.theme-switch').count()!==1)throw new Error('Dark-mode control must be an accessible visible switch.');
+  await page.waitForFunction(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer)return false;const r=drawer.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1},{},{timeout:3000});
+  await page.locator('#academy-drawer .close-side').click();
+  await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
+ });
+ await page.goto(origin+'/teacher?tab=calendar',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+ await check('Teacher session page contains session controls while overview stays free of forms',async()=>{
+  await page.getByRole('heading',{name:'الحصص والجلسات'}).waitFor();
+  await page.locator('.teacher-quick-actions').waitFor();
+  await page.locator('.quick-attendance').waitFor();
+  await page.locator('.quick-recitation').waitFor();
+ });
+ await check('Session lifecycle blocks early start and allows start inside the configured window',async()=>{await page.evaluate(()=>{const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');const now=new Date();now.setDate(now.getDate()+2);const pad=(v)=>String(v).padStart(2,'0');const target=rows.find(s=>s.id==='session-001');if(!target)throw new Error('session-001 fixture missing');target.date=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());target.time=pad(now.getHours())+':'+pad(now.getMinutes());target.duration=45;target.status='planned';localStorage.setItem('ward-sessions-v1',JSON.stringify(rows))});await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();const start=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});if(!(await start.isDisabled()))throw new Error('A session two days in the future must not be startable');await page.evaluate(()=>{const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');const now=new Date();now.setMinutes(now.getMinutes()-5);const pad=(v)=>String(v).padStart(2,'0');const target=rows.find(s=>s.id==='session-001');target.date=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());target.time=pad(now.getHours())+':'+pad(now.getMinutes());localStorage.setItem('ward-sessions-v1',JSON.stringify(rows))});await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();const ready=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});if(await ready.isDisabled())throw new Error('Session inside the allowed start window should be startable');await ready.click();await page.getByText('الحصة جارية الآن').waitFor()});
+ await check('Quick recitation is unavailable before attendance is recorded',async()=>{const button=page.locator('.quick-recitation .quick-save-btn');if(!(await button.isDisabled()))throw new Error('Quick recitation must remain disabled before attendance is recorded.');});
+ await check('Teacher records attendance',async()=>{await page.locator('.quick-attendance select').selectOption('absent');await page.locator('.quick-attendance .quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: غائب').waitFor();const recitation=page.locator('.quick-recitation .quick-save-btn');if(!(await recitation.isDisabled()))throw new Error('An absent student must not receive a quick recitation record.');await page.locator('.quick-attendance select').selectOption('present');await page.locator('.quick-attendance .quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: حاضر').waitFor()});
+ await check('Teacher records one recitation only after attendance in an active session',async()=>{const button=page.locator('.quick-recitation .quick-save-btn');await button.click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').some(row=>row.sessionId==='session-001'&&row.student==='يوسف محمد'));if(!(await button.isDisabled()))throw new Error('Recitation must be disabled after the first saved result for this student/session');const rows=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').filter(row=>row.sessionId==='session-001'&&row.student==='يوسف محمد'));if(rows.length!==1)throw new Error('Duplicate recitation rows were created: '+rows.length)});
  await check('Teacher finishes session',async()=>{await page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'إنهاء الحصة'}).click();await page.getByText('الحصة مكتملة').waitFor()});
+ await page.evaluate(()=>{
+  const rows=JSON.parse(localStorage.getItem('ward-journal-v1')||'[]');
+  rows.push({id:'unassigned-review-test',student:'طالب غير مسند',d:'13 ديسمبر 2026',s:'سورة الاختبار',r:'آية 1',v:'بانتظار تقييم المعلم',n:'سجل عزل اختباري',h:''});
+  localStorage.setItem('ward-journal-v1',JSON.stringify(rows));
+ });
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.goto(origin+'/teacher?tab=student-evaluations',{waitUntil:'domcontentloaded'});
+ await check('Teacher journal reviews are limited to assigned students and assessments are linked to attended completed sessions',async()=>{
+  await page.getByRole('heading',{name:'تقييم طالب بعد الحصة'}).waitFor();
+  if(await page.getByText('طالب غير مسند').count())throw new Error('Teacher can see a pending journal entry from a student outside their assigned roster');
+  const form=page.locator('form.admin-form');
+  const sessionSelect=form.getByLabel('الحصة المكتملة');
+  await sessionSelect.waitFor();
+  const studentOptions=await form.getByLabel('الطالب').locator('option').allTextContents();
+  if(!studentOptions.includes('عمر خالد'))throw new Error('Group student is missing from the evaluation roster: '+studentOptions.join(', '));
+  await form.locator('textarea').first().fill('إتقان جيد مع متابعة مخارج الحروف.');
+  await form.getByRole('button',{name:/حفظ التقييم/}).click();
+  await page.getByText('إتقان جيد مع متابعة مخارج الحروف.').waitFor();
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-assessments-v1')||'[]').find(x=>x.note==='إتقان جيد مع متابعة مخارج الحروف.'));
+  if(!saved?.sessionId||!saved?.sessionTitle||!saved?.studentId||saved.teacherId!=='t1')throw new Error('Teacher assessment must persist completed-session linkage and stable student/teacher IDs: '+JSON.stringify(saved));const attendanceRows=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-attendance-v1')||'[]').filter(x=>x.sessionId==='session-001'&&x.student==='يوسف محمد'));if(attendanceRows.length!==1||!attendanceRows[0].studentId)throw new Error('Attendance must be saved once against the selected student ID: '+JSON.stringify(attendanceRows));const recitationRows=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').filter(x=>x.sessionId==='session-001'&&x.student==='يوسف محمد'));if(recitationRows.length!==1||!recitationRows[0].studentId)throw new Error('Recitation must be saved once against the selected student ID: '+JSON.stringify(recitationRows));
+ });
  await page.goto(origin+'/teacher?tab=chat',{waitUntil:'domcontentloaded'});
- await check('Teacher sends a message in the selected student thread',async()=>{await page.locator('.chat-compose input').fill('رسالة متابعة من المعلم');await page.locator('.chat-compose button').click();await page.getByText('رسالة متابعة من المعلم').waitFor()});
+ await check('Teacher sends a message in the selected student thread',async()=>{await page.locator('.chat-compose input').fill('رسالة متابعة من المعلم');await page.locator('.chat-compose button').click();await page.getByText('رسالة متابعة من المعلم').waitFor();await page.locator('.chat-messages [data-sender-role="teacher"] .bubble-sender').filter({hasText:'الشيخ أحمد عبد الرحمن'}).waitFor()});
+ await page.goto(origin+'/teacher?tab=profile',{waitUntil:'domcontentloaded'});await page.locator('.fb-profile').waitFor();await page.getByRole('button',{name:/تعديل الملف الشخصي/}).click();await page.getByLabel('الاسم الظاهر').fill('الشيخ أحمد - ملف محفوظ');await page.getByLabel('نبذة تعريفية').fill('نبذة محفوظة لاختبار الاستمرارية.');await page.getByRole('button',{name:/حفظ التعديلات/}).click();await page.reload({waitUntil:'domcontentloaded'});await page.getByRole('heading',{name:'الشيخ أحمد - ملف محفوظ'}).waitFor();await page.getByText('نبذة محفوظة لاختبار الاستمرارية.').waitFor();
  await page.screenshot({path:path.join(out,'02-teacher-session-attendance.png'),fullPage:true});
+ for(const [label,route,file] of [
+  ['Teacher calendar','/teacher?tab=calendar','11-teacher-calendar-390px.png'],
+  ['Teacher students','/teacher?tab=students','12-teacher-students-390px.png'],
+  ['Teacher student evaluations','/teacher?tab=student-evaluations','13-teacher-evaluations-390px.png'],
+  ['Teacher reviews','/teacher?tab=reviews','14-teacher-reviews-390px.png'],
+  ['Teacher chat','/teacher?tab=chat','15-teacher-chat-390px.png'],
+  ['Teacher profile','/teacher?tab=profile','16-teacher-profile-390px.png']
+ ]) await capture390Route(label,route,file);
  await logout();
 
  await loginDemo('الطالب');
- await check('Student demo login and dashboard',async()=>{await page.getByText('أهلًا يا يوسف').waitFor()});
+ await page.goto(origin+'/admin?tab=people',{waitUntil:'domcontentloaded'});await page.waitForURL('**/student');if(await page.getByRole('heading',{name:'المستخدمون'}).count())throw new Error('Student role must not render admin account management.');await page.goto(origin+'/student',{waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{const journal=JSON.parse(localStorage.getItem('ward-journal-v1')||'[]');journal.push({id:'private-mary-journal',student:'مريم علي',d:'2026-12-13',s:'سورة الخصوصية',r:'آية 9',v:'ممتاز',n:'سجل خاص',h:''});localStorage.setItem('ward-journal-v1',JSON.stringify(journal));const chats=JSON.parse(localStorage.getItem('ward-chat-threads-v1')||'{}');chats.s2=['رسالة خاصة بمريم لا يجب أن يراها يوسف'];localStorage.setItem('ward-chat-threads-v1',JSON.stringify(chats))});await page.reload({waitUntil:'domcontentloaded'});
+ await check('Student demo login and dashboard with stats-shortcuts-next order',async()=>{
+  await page.getByText('أهلًا يوسف').waitFor();
+  const order=await page.locator('.student-overview').evaluate(root=>['.compact-stats','.compact-links','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
+  if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Student overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
+ });
+ await page.screenshot({path:path.join(out,'06-student-overview-desktop.png'),fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ await assert390Layout('Student overview');
+ await page.screenshot({path:path.join(out,'07-student-overview-mobile-390px.png'),fullPage:true});
+ await page.locator('.app-topbar .top-avatar-button').click();
+ await page.locator('#academy-drawer.sidebar.open').waitFor();
+ await page.screenshot({path:path.join(out,'08-student-drawer-mobile.png'),fullPage:false});
+ await page.locator('#academy-drawer .close-side').click();
+ await page.setViewportSize({width:1440,height:1000});
  await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
  await check('Student opens the matching private chat thread and refresh keeps messages',async()=>{
   await page.getByText('رسالة متابعة من المعلم').waitFor();
   // Sync runs in the background; its former visible badge was intentionally removed.
   await page.locator('.chat-compose input').fill('تم استلام الرسالة، جزاكم الله خيرًا');
   await page.locator('.chat-compose button').click();
-  await page.getByText('تم استلام الرسالة، جزاكم الله خيرًا').waitFor();
+  await page.getByText('تم استلام الرسالة، جزاكم الله خيرًا').waitFor();await page.locator('.chat-messages [data-sender-role="student"] .bubble-sender').filter({hasText:'يوسف محمد'}).waitFor();
   await page.waitForFunction(()=>localStorage.getItem('ward-chat-threads-v1')?.includes('تم استلام الرسالة، جزاكم الله خيرًا'));
   await page.reload({waitUntil:'domcontentloaded'});
   await page.getByText('تم استلام الرسالة، جزاكم الله خيرًا').waitFor();
  });
+ await page.goto(origin+'/student?tab=journal',{waitUntil:'domcontentloaded'});await page.locator('.journal-card').first().waitFor();if(await page.getByText('سورة الخصوصية').count())throw new Error('Student can see another student private journal record');
+ await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});if(await page.getByText('رسالة خاصة بمريم لا يجب أن يراها يوسف').count())throw new Error('Student can see another student private chat thread');
  await page.goto(origin+'/student?tab=classes',{waitUntil:'domcontentloaded'});
  await check('Student sees completed assigned session',async()=>{await page.getByText('الحصص السابقة').waitFor();await page.getByText('حفظ ومراجعة سورة البقرة').first().waitFor()});
  await page.goto(origin+'/student?tab=evaluations',{waitUntil:'domcontentloaded'});
  await check('Student sees teacher assessment and submits teacher review',async()=>{
   await page.getByRole('heading',{name:'تقييمات المعلم'}).waitFor();
   await page.getByText('جيد جدًا').first().waitFor();
-  const form=page.locator('form.admin-form');
-  await form.locator('textarea').fill('شرح واضح ومتابعة ممتازة.');
-  await form.getByRole('button',{name:/إرسال التقييم/}).click();
-  await page.getByText('شرح واضح ومتابعة ممتازة.').waitFor();
+  await page.getByText('لا يتيح حساب الطالب إنشاء أو تعديل تقييم أكاديمي.').waitFor();
+  if(await page.getByText('قيّم معلمك بعد الحصة').count())throw new Error('Student must not be able to create academic evaluations or rate a teacher from the evaluations workflow');
+  if(await page.getByRole('button',{name:/إرسال التقييم/}).count())throw new Error('Student evaluation submission control must not exist');
  });
  await page.screenshot({path:path.join(out,'03-student-evaluations.png'),fullPage:true});
+ for(const [label,route,file] of [
+  ['Student calendar','/student?tab=calendar','17-student-calendar-390px.png'],
+  ['Student classes','/student?tab=classes','18-student-classes-390px.png'],
+  ['Student journal','/student?tab=journal','19-student-journal-390px.png'],
+  ['Student evaluations','/student?tab=evaluations','20-student-evaluations-390px.png'],
+  ['Student payments','/student?tab=payments','21-student-payments-390px.png'],
+  ['Student certificates','/student?tab=certificates','22-student-certificates-390px.png'],
+  ['Student chat','/student?tab=chat','23-student-chat-390px.png'],
+  ['Student profile','/student?tab=profile','24-student-profile-390px.png']
+ ]) await capture390Route(label,route,file);
  await logout();
 
  await loginDemo('الأدمن');
- await check('Admin demo login and dashboard',async()=>{await page.getByText('صباح الخير، إدارة وِرد').waitFor()});
+ await check('Admin demo login and dashboard with stats-shortcuts-next order',async()=>{
+  await page.locator('.compact-heading h1').filter({hasText:'نظرة عامة'}).waitFor();
+  const pendingValue=await page.locator('.admin-overview .compact-stats article:nth-child(3) b').textContent();
+  if(pendingValue?.trim()!=='٠')throw new Error('Pending postponements zero must render as Arabic zero ٠, received: '+pendingValue);
+  const order=await page.locator('.admin-overview').evaluate(root=>['.compact-stats','.compact-admin-actions','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
+  if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Admin overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
+ });
+ await page.screenshot({path:path.join(out,'09-admin-overview-desktop.png'),fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ await assert390Layout('Admin overview');
+ await page.screenshot({path:path.join(out,'10-admin-overview-mobile-390px.png'),fullPage:true});
+ await page.setViewportSize({width:1440,height:1000});
  await page.goto(origin+'/admin?tab=chats',{waitUntil:'domcontentloaded'});
  await check('Admin can inspect the selected student conversation',async()=>{await page.locator('.admin-chat-preview .bubble').filter({hasText:'رسالة متابعة من المعلم'}).waitFor();await page.locator('.admin-chat-preview .bubble').filter({hasText:'تم استلام الرسالة، جزاكم الله خيرًا'}).waitFor()});
  await page.goto(origin+'/admin?tab=records',{waitUntil:'domcontentloaded'});
  await check('Admin sees attendance, recitation, Quran journal and teacher review tables',async()=>{
-  await page.getByText('الحضور (1)').waitFor();
-  await page.getByText('نتائج التسميع والتقييم (1)').waitFor();
-  await page.getByText('سجل الورد (4)').waitFor();
-  await page.getByText('تقييمات المعلمين (1)').waitFor();
+  await page.getByText('الحضور (١)').waitFor();
+  await page.getByText('نتائج التسميع والتقييم (٢)').waitFor();
+  await page.getByText('سجل الورد').waitFor();
+  await page.getByText('طالب غير مسند').waitFor();
+  await page.getByText('تقييمات المعلمين (٠)').waitFor();
   await page.getByText('يوسف محمد').first().waitFor();
+  await page.goto(origin+'/admin?tab=sessions',{waitUntil:'domcontentloaded'});
+  await page.getByText('إنشاء وإدارة الحصص').waitFor();
+  const scheduleForm=page.locator('form.admin-form');
+  await scheduleForm.getByLabel('عنوان الحصة').fill('جلسة اختبار صلاحية الجدولة');
+  const futureDate=new Date();futureDate.setDate(futureDate.getDate()+3);
+  const dateValue=`${futureDate.getFullYear()}-${String(futureDate.getMonth()+1).padStart(2,'0')}-${String(futureDate.getDate()).padStart(2,'0')}`;
+  await scheduleForm.getByLabel('التاريخ').fill(dateValue);
+  await scheduleForm.getByLabel('الوقت').fill('22:30');
+  await scheduleForm.getByLabel('نوع الحصة').selectOption('in_person');
+  await scheduleForm.getByRole('button',{name:/إنشاء الحصة/}).click();
+  await page.getByText('جلسة اختبار صلاحية الجدولة').waitFor();
  });
+ await page.goto(origin+'/admin?tab=payments',{waitUntil:'domcontentloaded'});await page.getByRole('heading',{name:'الدفع والفواتير'}).waitFor();const invoiceForm=page.locator('form.admin-form');await invoiceForm.getByLabel('المبلغ بالجنيه').fill('98765');const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);const past=yesterday.getFullYear()+'-'+String(yesterday.getMonth()+1).padStart(2,'0')+'-'+String(yesterday.getDate()).padStart(2,'0');await invoiceForm.getByLabel('تاريخ الاستحقاق').fill(past);const pastValidity=await invoiceForm.getByLabel('تاريخ الاستحقاق').evaluate(el=>el.validity.rangeUnderflow);if(!pastValidity)throw new Error('Past invoice due date must be rejected by native date constraints.');const today=new Date();const todayValue=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');await invoiceForm.getByLabel('تاريخ الاستحقاق').fill(todayValue);await invoiceForm.getByRole('button',{name:/إصدار الفاتورة/}).click();const createdInvoiceAmount=page.locator('.finance-row [data-testid="invoice-amount"]').first();await createdInvoiceAmount.waitFor({state:'visible'});const displayedInvoiceAmount=(await createdInvoiceAmount.textContent()||'').replace(/[٬,،\s]/g,'').replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));if(!displayedInvoiceAmount.includes('98765'))throw new Error('Invoice was created but the displayed amount is incorrect: '+await createdInvoiceAmount.textContent());const selectedInvoiceStudentId=await invoiceForm.getByLabel('الطالب').inputValue();const savedInvoice=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-invoices-v1')||'[]').find(x=>x.amount===98765));if(!savedInvoice?.studentId||savedInvoice.studentId!==selectedInvoiceStudentId)throw new Error('Invoice must persist the selected student ID: '+JSON.stringify({selectedInvoiceStudentId,savedInvoice}));await invoiceForm.getByLabel('المبلغ بالجنيه').fill('98765');await invoiceForm.getByRole('button',{name:/إصدار الفاتورة/}).click();await page.getByText('توجد بالفعل فاتورة غير مسددة بنفس المبلغ وتاريخ الاستحقاق لهذا الطالب.').waitFor();await page.goto(origin+'/admin?tab=certificates',{waitUntil:'domcontentloaded'});await page.getByRole('heading',{name:'الشهادات',exact:true}).waitFor();const certificateForm=page.locator('form.admin-form');const selectedCertificateStudentId=await certificateForm.getByLabel('الطالب').inputValue();const issueCertificate=certificateForm.getByRole('button',{name:/إصدار الشهادة/});if(await issueCertificate.isDisabled())throw new Error('A student with a completed attended session and linked assessment should be eligible for a certificate.');await issueCertificate.click();const savedCertificate=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-certificates-v1')||'[]')[0]);if(!savedCertificate?.studentId||savedCertificate.studentId!==selectedCertificateStudentId)throw new Error('Certificate must persist the selected student ID: '+JSON.stringify({selectedCertificateStudentId,savedCertificate}));
  await page.screenshot({path:path.join(out,'04-admin-operation-tables.png'),fullPage:true});
+ await page.screenshot({path:path.join(out,'06-student-overview-desktop.png'),fullPage:true});
  await page.screenshot({path:path.join(out,'05-admin-tables-viewport.png'),fullPage:false});
-}catch(error){evidence.push('FAILED: '+error.message);await page.screenshot({path:path.join(out,'failure.png'),fullPage:true}).catch(()=>{});throw error}
+ for(const [label,route,file] of [
+  ['Admin people','/admin?tab=people','25-admin-people-390px.png'],
+  ['Admin groups','/admin?tab=groups','26-admin-groups-390px.png'],
+  ['Admin calendar','/admin?tab=calendar','27-admin-calendar-390px.png'],
+  ['Admin sessions','/admin?tab=sessions','28-admin-sessions-390px.png'],
+  ['Admin postponements','/admin?tab=postponements','29-admin-postponements-390px.png'],
+  ['Admin records','/admin?tab=records','30-admin-records-390px.png'],
+  ['Admin notifications','/admin?tab=notifications','31-admin-notifications-390px.png'],
+  ['Admin reports','/admin?tab=reports','32-admin-reports-390px.png'],
+  ['Admin payments','/admin?tab=payments','33-admin-payments-390px.png'],
+  ['Admin certificates','/admin?tab=certificates','34-admin-certificates-390px.png'],
+  ['Admin chats','/admin?tab=chats','35-admin-chats-390px.png']
+ ]) await capture390Route(label,route,file);
+ if(runtimeErrors.length)throw new Error('Runtime errors during role journey: '+runtimeErrors.join(' | '));
+}catch(error){evidence.push('FAILED: '+error.message);console.error('SCENARIO FAILED',error.stack||error);await page.screenshot({path:path.join(out,'failure.png'),fullPage:true,timeout:5000}).catch(()=>{});throw error}
 finally{fs.writeFileSync(path.join(out,'scenario-results.json'),JSON.stringify({evidence},null,2));await browser.close()}

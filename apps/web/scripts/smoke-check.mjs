@@ -4,6 +4,7 @@ const app=readFileSync('src/App.tsx','utf8')
 const styles=readFileSync('src/styles.css','utf8')
 const design=readFileSync('src/design-system.css','utf8')
 const entry=readFileSync('src/main.tsx','utf8')
+const scenario=readFileSync('scripts/scenario-flow.mjs','utf8')
 assert.ok(entry.includes("import './design-system.css'"),'Unified design system must be loaded after the base stylesheet')
 for(const token of ['Alexandria,sans-serif','--ui-border:#e6e8df','--ui-focus:#087477']) assert.ok(design.includes(token),`Missing design token ${token}`)
 for(const selector of ['.fb-edit-panel input','.admin-form input','.login-card input','.panel,.stat-card,.journal-card']) assert.ok(design.includes(selector),`Missing visual refresh for ${selector}`)
@@ -54,8 +55,8 @@ console.log('PASS: session start/finish, manual attendance and quick recitation 
 
 assert.ok(app.includes("ward-people-v1") && app.includes('people={people}'),'Admin-created users must be shared with login, teachers and session scheduling')
 assert.ok(app.includes("tab==='records'") && app.includes('الحضور (') && app.includes('نتائج التسميع والتقييم'),'Admin must inspect shared attendance and assessment records')
-assert.ok(app.includes('selectedChatMessages.map((message,index)'),'Admin chat preview must render the selected student conversation')
-assert.ok(app.includes("people.find(p=>p.email===email.trim())"),'Accounts created by admin must be eligible for demo login')
+assert.ok(app.includes('selectedChatMessages.map((raw,index)') && app.includes('decodeChatMessage(raw)'),'Admin chat preview must render the selected student conversation')
+assert.ok(app.includes("people.find(p=>p.email===email.trim()&&p.active!==false)"),'Accounts created by admin must be eligible for demo login')
 console.log('PASS: shared user roster, admin operation records, login and live chat preview are checked.')
 
 assert.ok(app.includes("setWirdEntries(rows=>[{id,student:attendee") && app.includes('الآيات<input value={range}'),'Teacher recitation must also update the student Quran journal with surah and ayah range')
@@ -70,14 +71,14 @@ assert.ok(app.includes('Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).
 console.log('PASS: demo credentials, identity uniqueness and calendar month boundaries are checked.')
 
 assert.ok(app.includes('type AcademyGroup =') && app.includes("ward-groups-v1") && app.includes("tab==='groups'"),'Admin must create and manage Quran groups with teacher, roster, mode and weekdays')
-assert.ok(app.includes("s.students?.includes(user.name)") && app.includes('participants.length>1'),'Group sessions must be visible to all enrolled students and teachers must select participants for attendance')
+assert.ok(app.includes("personReferenceMatches(name,s.studentIds?.[index],user.id,'طالب',people)") && app.includes('participants.length>1'),'Group sessions must be visible to all enrolled students and teachers must select participants for attendance')
 assert.ok(app.includes('function isValidZoomUrl') && app.includes('isValidZoomUrl(meetingUrl)') && app.includes('الانضمام إلى Zoom'),'Online and hybrid sessions require valid Zoom URLs and expose a join action')
 assert.ok(app.includes("(['day','week','month'] as const)") && app.includes("layout==='list'"),'Calendar must support daily, weekly, monthly and list/calendar layouts')
 assert.ok(app.includes('weekStart.setDate(selected.getDate()-selected.getDay())') && app.includes('setSelectedDate(dateKey(d))'),'Calendar week navigation must cross month boundaries while preserving selected date')
-assert.ok(app.includes('التاريخ المختار لا يطابق أيام الحلقة') && app.includes('يوجد تعارض: المعلم لديه حصة أخرى'),'Session scheduling must validate group weekdays and prevent teacher time collisions')
+assert.ok(app.includes('التاريخ المختار لا يطابق أيام الحلقة') && app.includes('يوجد تعارض زمني مع حصة أخرى للمعلم أو أحد الطلاب المختارين.'),'Session scheduling must validate group weekdays and prevent teacher time collisions')
 console.log('PASS: Zoom links, Quran groups, multi-student sessions and full calendar modes are covered.')
 
-assert.ok(app.includes("url.pathname.startsWith('/j/')") && app.includes('function updateGroupZoom') && app.includes('setSessions(rows=>rows.map(s=>s.groupId===groupId?{...s,meetingUrl:url}:s))'),'Updating a group Zoom URL must update all its scheduled sessions')
+assert.ok(app.includes("url.pathname.startsWith('/j/')") && app.includes('function updateGroupZoom') && app.includes("s.groupId===groupId&&s.status!=='completed'&&s.status!=='cancelled'?{...s,meetingUrl:url}:s"),'Updating a group Zoom URL must update only non-historical sessions and preserve completed/cancelled records')
 assert.ok(app.includes('const generated:SessionRecord[]=[]') && app.includes('for(let offset=0;offset<28;offset++)'),'Creating a group must seed its next four weeks of scheduled sessions')
 assert.ok(app.includes('Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())'),'Month navigation must clamp dates such as the 31st instead of skipping a month')
 console.log('PASS: Zoom URL validation/edit propagation, recurring group sessions and month-end navigation are covered.')
@@ -85,6 +86,13 @@ console.log('PASS: Zoom URL validation/edit propagation, recurring group session
 assert.ok(styles.includes('Mobile overflow guard: calendar and session surfaces') && styles.includes('grid-template-columns:repeat(7,minmax(0,1fr))') && styles.includes('.calendar-event-info{flex:1 1 calc(100% - 42px);overflow-wrap:anywhere}') && styles.includes('.session-admin-row{align-items:flex-start;flex-wrap:wrap}'),'Calendar and session screens must stay within mobile viewport without horizontal overflow')
 console.log('PASS: mobile calendar and session overflow safeguards are present.')
 assert.ok(app.includes('overview-compact') && app.includes('compact-stats') && app.includes('compact-admin-actions'),'Student, teacher and admin overviews must use the rewritten compact dashboard structure')
+assert.ok(app.includes("title=\"الحصص والجلسات\"") && app.includes('<TeacherQuickActions teacherName={user.name} teacherId={user.id} people={people} sessions={mySessions}'),'Teacher attendance/recitation controls must be rendered on the dedicated session page')
+const teacherOverview=app.slice(app.indexOf("function TeacherPage"),app.indexOf("function AdminPage"))
+const teacherHome=teacherOverview.slice(teacherOverview.indexOf("{tab==='home'"),teacherOverview.indexOf("{tab==='profile'"))
+assert.ok(!teacherHome.includes('TeacherQuickActions') && !teacherHome.includes('quick-attendance') && !teacherHome.includes('quick-recitation'),'Teacher overview must not contain attendance or recitation forms')
+const statsPosition=teacherHome.indexOf('compact-stats'),shortcutsPosition=teacherHome.indexOf('compact-links'),nextItemPosition=teacherHome.indexOf('compact-focus')
+assert.ok(statsPosition>=0 && shortcutsPosition>statsPosition && nextItemPosition>shortcutsPosition,'Teacher overview order must be stats, shortcuts, then next item')
+assert.ok(styles.includes('#academy-drawer.sidebar{') && styles.includes('visibility:hidden!important') && styles.includes('#academy-drawer.sidebar.open{'),'Drawer must be hidden by default and only visible in the explicit open state')
 assert.ok(styles.includes('.overview-compact') && styles.includes('@media(max-width:720px)') && styles.includes('.compact-grid{grid-template-columns:minmax(0,1fr);'),'Compact overview must collapse into a single mobile column')
 
 assert.ok(app.includes('function formatDigits') && app.includes('{formatDigits(value)}'),'Dashboard metrics must use consistent Arabic-Indic numerals')
@@ -120,8 +128,8 @@ assert.ok(!app.includes('42% من الخطة') && !app.includes('18 طالبًا
 assert.ok(sync.includes('lastAuthError') && sync.includes('getLocalSyncStatus') && sync.includes('enqueueLocalSnapshot') && sync.includes("window.setInterval(() => { void sync() }, 15000)"),'Sync must track auth failures, queue local snapshots and retry in the background');
 console.log('PASS: desktop navigation, SPA refresh, active controls, per-student chat, truthful metrics and retryable sync status are covered.');
 
-assert.ok(app.includes('myWirdEntries[0].s') && !app.includes("width:'70%'"),'Student Quran dashboard must render saved journal data, not placeholder progress');
-assert.ok(app.includes('myAssessments[0].note') && app.includes('myReviews[0].comment'),'Student and teacher dashboard notes must come from recorded assessments and reviews');
+assert.ok(app.includes('myWirdEntries.length') && app.includes('<small>الأوراد</small>') && !app.includes("width:'70%'"),'Student Quran overview must show the count from saved journal entries, not hard-coded progress');
+assert.ok(app.includes('myAssessments[0].note') && app.includes("myAssessments=assessments.filter(a=>personReferenceMatches(a.student,a.studentId,user.id,'طالب',people))"),'Student latest assessment and teacher assessment records must be scoped to persisted records');
 console.log('PASS: Quran progress and dashboard review content are sourced from stored records.');
 
 assert.ok(app.includes("window.addEventListener('storage',onStorage)") && app.includes('skipPersist.current=true'),'Local academy state must synchronize across browser tabs without creating echo writes');
@@ -162,7 +170,167 @@ assert.ok(!app.includes('active={nav.find(x=>x[0]===tab)'),'Role shell must not 
 console.log('PASS: logical sidebar alignment and responsive card grid regression guards.');
 
 // Profile entrypoint and pinned chat composer regressions.
-assert.ok(app.includes('top-avatar-button') && app.includes('navigate(`${roleHomes[user.role]}?tab=profile`)'),'Student and teacher profiles must open from the top-bar avatar.');
+assert.ok(app.includes('top-avatar-button') && app.includes('to={`${roleHomes[user.role]}?tab=profile`}'),'The profile entrypoint must live inside the left drawer opened by the top-bar avatar.');
 assert.ok(!app.includes("['/student?tab=profile'") && !app.includes("['/teacher?tab=profile'"),'Student and teacher profile entrypoints must be consolidated into the top-bar avatar.');
 assert.ok(app.includes('className="chat-workspace"') && styles.includes('.chat-workspace .chat-compose{position:sticky;bottom:0') && styles.includes('.chat-workspace .chat-messages{flex:1 1 auto'),'Chat composer must stay visible at the bottom while messages scroll.');
 console.log('PASS: role-specific profile entrypoint and bottom-pinned student/teacher chat composer are covered.');
+
+// Owner-requested app shell and role-permission invariants.
+assert.ok(app.includes('aria-controls="academy-drawer"') && app.includes('className={mobile?\'sidebar open\':\'sidebar\'}'),'Profile photo must open the left navigation drawer; no persistent sidebar is allowed.');
+assert.ok(app.includes('language-toggle') && app.includes('aria-label="الإشعارات"') && app.includes('top-avatar-button'),'App bar must be limited to language, notifications and profile photo.');
+assert.ok(app.includes('لا يتيح حساب الطالب إنشاء أو تعديل تقييم أكاديمي') && !app.includes('قيّم معلمك بعد الحصة'),'Student evaluations are read-only; only teacher assessments are accepted as academic evaluations.');
+
+
+// Teacher permissions: journal review must be assigned-student scoped, and assessments must be session-linked.
+assert.ok(app.includes("const myPendingWirdEntries=wirdEntries.filter(entry=>myStudents.some(student=>personReferenceMatches(entry.student,entry.studentId,student.id,'طالب',people))&&entry.v==='بانتظار تقييم المعلم')"),'Teacher journal review queue must contain only pending entries from assigned students.');
+assert.ok(app.includes("sessionId:evalSession.id,sessionTitle:evalSession.title") && app.includes("evalSession.status!=='completed'") && app.includes("a.status==='present'||a.status==='late'"),'Teacher assessments must be linked to a completed session and a student marked present or late.');
+assert.ok(app.includes("const evalParticipants=evalSession?sessionStudentPeople(evalSession,people):[]"),'Evaluation roster must include every student in the selected group session.');
+console.log('PASS: assigned-student journal isolation, complete group evaluation roster, attendance gate and session-linked assessments are checked.');
+
+
+// Quick recitation must be attendance-gated, active-session-only, session-linked and idempotent.
+assert.ok(app.includes("session?.status==='active'&&savedAttendance&&(savedAttendance.status==='present'||savedAttendance.status==='late')&&!hasRecitation"),'Quick recitation must require an active session, present/late attendance and no existing recitation for the same student/session.');
+assert.ok(app.includes("sessionId:session.id,d:today,s:surah.trim()") && app.includes("sessionId:session.id,sessionTitle:session.title+' — '+type"),'Quick recitation journal and assessment records must link back to the session.');
+assert.ok(app.includes('disabled={!canSaveRecitation}') && app.includes('تم تسجيل تسميع هذا الطالب في الحصة بالفعل.'),'Quick recitation UI must disable repeat submissions and explain why.');
+console.log('PASS: active-session attendance gate and one-recitation-per-student/session regression guards.');
+
+
+// No cross-teacher assessment leakage in assigned-student summaries or empty review queue.
+assert.ok(app.includes("personReferenceMatches(a.student,a.studentId,p.id,'طالب',people)&&personReferenceMatches(a.teacher,a.teacherId,user.id,'معلم',people)"),'Teacher student summaries must use only assessments authored by the current teacher.');
+assert.ok(app.includes("!myPendingWirdEntries.length&&<Empty title=\"لا توجد أوراد معلقة\""),'Teacher empty review state must be based on the assigned-student review queue.');
+console.log('PASS: teacher student progress and journal review empty state remain teacher-scoped.');
+
+
+// Role navigation must expose all implemented role pages, and reminders must be stoppable.
+for(const route of ["/student?tab=payments","/student?tab=certificates","/teacher?tab=student-evaluations","/teacher?tab=postponements","/admin?tab=groups","/admin?tab=calendar","/admin?tab=notifications","/admin?tab=reports","/admin?tab=payments","/admin?tab=certificates"]) assert.ok(app.includes(route),'Missing role navigation entry: '+route);
+assert.ok(app.includes("function toggleReminders(){if(remindersEnabled){setRemindersEnabled(false);try{localStorage.setItem('ward-reminders-v1','disabled')}catch{};return}void enableReminders()}") && app.includes('onClick={toggleReminders}'),'Reminder toggle must persist the disabled state and stop the interval.');
+console.log('PASS: all implemented role pages are reachable from the drawer and reminder stop is functional.');
+
+
+// Owner visual regressions: explicit menu, fully-contained drawer, Arabic counters and stable journal dates.
+assert.ok(app.includes('className="top-icon menu-toggle"') && app.includes('aria-label="فتح القائمة"'),'The app bar must expose a visible, accessible menu trigger.');
+assert.ok(app.includes('journalDateLabel(x.d)') && app.includes('d:dateKey(new Date())'),'Journal dates must be stored as ISO dates and rendered through a stable formatter.');
+assert.ok(app.includes('formatDigits(people.length)') && app.includes('pending-count') && app.includes("count===0?'pending-zero':'"),'Admin counters must use Arabic-Indic digits, including zero.');
+assert.ok(styles.includes('width:min(270px,calc(100vw - 20px))') && styles.includes('transform:translate3d(0,0,0)!important'),'Open mobile drawer must be width-constrained and anchored fully inside the viewport.');
+assert.ok(app.includes("s.groupId===groupId&&s.status!=='completed'&&s.status!=='cancelled'?{...s,meetingUrl:url}:s"),'Group Zoom updates must preserve completed and cancelled session history.');
+assert.ok(app.includes("status:'unpaid',method:'',reference:''") && app.includes('رفض الإثبات وإعادة الإرسال'),'Admins must be able to reject a payment proof and return the invoice to unpaid for correction.');
+assert.ok(app.includes("const completedSessions=sessions.filter(s=>s.status==='completed')") && app.includes('completedAttendance=attendance.filter(a=>completedSessionIds.has(a.sessionId))'),'Operational reports must count only completed-session attendance, not future/cancelled sessions.');
+assert.ok(app.includes("i.status==='unpaid'||i.status==='pending'"),'Outstanding report totals must include only unpaid or pending invoices.');
+console.log('PASS: explicit menu, contained drawer, Arabic zero, journal dates, historical Zoom, payment rejection and report accuracy.');
+
+
+// Session scheduling rejects past times and duration overlaps for either teacher or student.
+assert.ok(app.includes('function hasScheduleConflict(sessions:SessionRecord[]') && app.includes('start<existingEnd&&existingStart<end'),'Session scheduling must detect overlapping time ranges, not only identical start times.');
+assert.ok(app.includes('لا يمكن إنشاء حصة في موعد سابق أو بدأ بالفعل.') && app.includes('أحد الطلاب المختارين'),'Session creation must reject past times and student as well as teacher conflicts.');
+console.log('PASS: past-session and overlapping teacher/student schedule validation.');
+
+
+// Admin approval must reject stale, past or overlapping postponement targets.
+assert.ok(app.includes("session.status!=='planned'") && app.includes('الموعد البديل يجب أن يكون في المستقبل.') && app.includes('hasScheduleConflict(sessions,{teacher:session.teacher,students,date:request.proposedDate,time:request.proposedTime,duration:session.duration},session.id)'),'Postponement approval must validate the target session, future time and teacher/student schedule conflicts.');
+assert.ok(app.includes('postponementError&&<small className="form-hint" role="alert">{postponementError}</small>'),'Admin must see why a postponement could not be approved.');
+console.log('PASS: postponement approval blocks stale, past and conflicting target times.');
+
+
+// Recurring group creation must not silently omit conflicts, duplicate names or create past occurrences.
+assert.ok(app.includes('اسم الحلقة مستخدم بالفعل؛ اختر اسمًا مختلفًا.') && app.includes('لم يتم إنشاء الحلقة أو أي حصة منها.'),'Group creation must reject duplicate names and report conflicts instead of silently skipping dates.');
+assert.ok(app.includes("new Date(date+'T'+group.time+':00').getTime()<=Date.now()") && app.includes('!generated.length'),'Group recurrence must skip past occurrences and refuse empty schedules.');
+assert.ok(app.includes("groupStudents.some(name=>!people.some(p=>p.name===name&&p.role==='طالب'))"),'Group creation must validate student roster membership.');
+console.log('PASS: group recurrence validates roster, duplicate names, future dates and all-or-nothing conflicts.');
+
+
+// Identity creation rejects duplicate normalized Egyptian phone numbers as well as emails.
+assert.ok(app.includes("p.phone&&p.phone.replace(/\\D/g,'')===normalizedPhone") && app.includes('رقم الهاتف مستخدم بالفعل في حساب آخر.'),'Admin account creation must prevent duplicate phone identities.');
+console.log('PASS: duplicate phone identity guard.');
+
+
+// Student postponement requests reject duplicates, past targets and known schedule conflicts.
+assert.ok(app.includes("r.sessionId===session.id&&r.status==='pending'") && app.includes('اختر موعدًا بديلًا في المستقبل.') && app.includes('الموعد البديل يتعارض مع حصة أخرى لك أو للمعلم.'),'Student postponement submission must reject duplicate pending requests, past dates and conflicting replacement slots.');
+assert.ok(app.includes('requestError&&<small className="form-hint" role="alert">{requestError}</small>'),'Student must receive an actionable reason when a postponement request is blocked.');
+console.log('PASS: student postponement request validation.');
+
+// Session lifecycle handlers and controls enforce real schedule windows.
+assert.ok(app.includes('function canStartSession(session')&&app.includes('function canFinishSession(session')&&app.includes('function canMarkAttendance(session'),'Session start, finish and attendance require time-window helpers.');
+assert.ok(app.includes("status==='completed'&&!canFinishSession(session)")&&app.includes('!canMarkAttendance(session)'),'Lifecycle handlers must reject out-of-window transitions.');
+assert.ok(app.includes('disabled={!canStartSession(session)}')&&app.includes('disabled={!attendanceStatus||!canMarkAttendance(session)}'),'Time-gated controls must be disabled outside their allowed window.');
+console.log('PASS: session lifecycle time-window enforcement.');
+// Profile edits survive navigation and reload in this browser; cover uploads remain temporary.
+assert.ok(app.includes('ward-profile-v1-${role}-${initialName}')&&app.includes('setProfile(current=>({...current,name:value}))')&&app.includes('setProfile(current=>({...current,bio:value}))'),'Profile name and bio must persist in per-role local profile storage.');
+console.log('PASS: profile text persistence.');
+// Certificates require evidence and print only the certificate artifact.
+assert.ok(app.includes('eligibleSessions.length>=1&&eligibleAssessments.length>=1')&&app.includes('لا يمكن إصدار الشهادة قبل إكمال حصة واحدة على الأقل'),'Certificate issuance must require a completed session and linked teacher assessment.');
+assert.ok(styles.includes('@media print')&&styles.includes('.certificate-card,.certificate-card *{visibility:visible!important}'),'Print stylesheet must isolate certificate content from the rest of the app.');
+console.log('PASS: certificate criteria and isolated print layout.');
+
+// Group capacity is explicit and enforced before generating any recurring sessions.
+assert.ok(app.includes('capacity?:number')&&app.includes('groupStudents.length>Number(groupCapacity)')&&app.includes('سعة الحلقة المحددة'),'Group creation must enforce its declared capacity.');
+// Chat messages carry their actual sender and direction is based on role, not message index.
+assert.ok(app.includes('function encodeChatMessage(role:')&&app.includes('function decodeChatMessage(raw:string)')&&app.includes('data-sender-role={item.role}'),'Chat messages must persist sender identity and role metadata.');
+assert.ok(app.includes('item.role===senderRole?\'mine\':\'\'' )&&!app.includes("i%2===0?'bubble mine':'bubble'"),'Chat bubble direction must follow sender role, not alternating order.');
+// Profile changes survive component unmount/remount.
+assert.ok(app.includes('ward-profile-v1-${role}-${initialName}'),'Profile text is persisted in local storage per account/role.');
+console.log('PASS: group capacity, chat sender identity and profile persistence.');
+
+assert.ok(app.includes("people.find(p=>p.email===email.trim()&&p.active!==false)")&&app.includes("item.id===p.id?{...item,active:item.active===false}:item"),'Disabled local accounts must be blocked from login and admin must be able to re-enable them.');
+console.log('PASS: local account disable/enable guard.');
+
+assert.ok(app.includes('الاسم مستخدم بالفعل في حساب آخر؛ اختر اسمًا مميزًا لتجنب خلط السجلات.'),'Account creation must prevent same-role duplicate display names because current relations still contain legacy name keys.');
+assert.ok(app.includes("function canJoinSession(session")&&app.includes('15*60*1000'),'Zoom links must be gated by the 15-minute pre-session window.');
+console.log('PASS: duplicate-name prevention and Zoom time window guards.');
+
+assert.ok(app.includes("dueDate<dateKey(new Date())")&&app.includes("(i.studentId?i.studentId===studentId:i.student===student)&&i.status!=='paid'&&i.amount===value&&i.dueDate===dueDate"),'Invoice creation must reject past due dates and duplicate unpaid invoices.');
+console.log('PASS: invoice due-date and duplicate checks.');
+
+assert.ok(!app.includes("['الإجازة','رواية حفص عن عاصم']")&&!app.includes("['الانضمام','ديسمبر 2026']")&&app.includes("['الطلاب المسندون'"),'Profiles must not fabricate unverified qualifications, enrollment dates or levels.');
+console.log('PASS: profile facts are limited to verified live metrics.');
+
+assert.ok(app.includes("new CustomEvent('ward-local-state',{detail:{key,value}})")&&app.includes("window.addEventListener('ward-local-state',onLocalState)"),'Shared local domains must synchronize across components in the same tab, including notifications and profile state.');
+console.log('PASS: same-tab shared state synchronization.');
+
+
+// Visual regressions requested for the current PR review.
+assert.ok(app.includes('function normalizeVerseRange(value:string)')&&app.includes('onChange={e=>setRange(normalizeVerseRange(e.target.value))}')&&app.includes('{normalizeVerseRange(x.r)}')&&app.includes('normalizeJournalText(x.h)||'),'Student journal input, cards and homework normalize reversed ranges and Arabic-Indic digits.');
+assert.ok(app.includes('<time className="journal-date" dir="ltr"><bdi dir="ltr">{journalDateLabel(x.d)}</bdi></time>')&&styles.includes('.journal-date bdi,.verse-range{direction:ltr;unicode-bidi:isolate'),'Journal date uses RTL isolation and Arabic-localized digits.');
+assert.ok(app.includes('<ScoreValue value={n}/>'),'Teacher assessment form options display clear 5/5 score fractions.');
+assert.ok(app.includes('className="person-email" dir="ltr"')&&styles.includes('text-overflow:ellipsis'),'Admin account emails remain LTR, single-line and safely truncated.');
+assert.ok(app.includes('role="switch" aria-checked={darkMode}')&&app.includes('className={`theme-switch ${darkMode?\'is-on\':\'\'}`}')&&styles.includes('.theme-switch.is-on'),'Dark mode uses a clear accessible switch.');
+console.log('PASS: journal range/date, clear 5/5 assessment scores, admin identity rows and dark-mode switch.');
+
+
+// Root-cause regressions: zero must use the inherited Arabic UI font; RTL verse/date content is explicitly bidi-isolated; admin user rows use a narrow-screen grid.
+assert.ok(app.includes("function formatPendingCount(value:number){return value===0?'٠':formatDigits(value)}")&&styles.includes('.compact-stats .pending-count{font-family:Amiri,serif!important'),'Pending zero must render as a text numeral in the inherited Arabic UI font.');
+assert.ok(app.includes('<bdi dir="ltr">{journalDateLabel(x.d)}</bdi>')&&app.includes('return `${formatDigits(String(day).padStart(2,\'0\'))}/${formatDigits(String(month).padStart(2,\'0\'))}/${formatDigits(String(year))}`')&&styles.includes('.journal-date bdi,.verse-range{direction:ltr;unicode-bidi:isolate')&&styles.includes('.journal-date bdi,.verse-range{direction:ltr;unicode-bidi:isolate'),'Journal date must be fixed-width Arabic-Indic dd/mm/yyyy and bidi-isolated.');
+assert.ok(app.includes('<bdi className="verse-range" dir="ltr">{normalizeVerseRange(x.r)}</bdi>')&&app.includes('من ${formatDigits(Math.min(first,last))} إلى ${formatDigits(Math.max(first,last))}')&&styles.includes('.journal-card h3 small .verse-range{direction:ltr;unicode-bidi:isolate'),'Verse ranges must be sorted and isolated from RTL text.');
+assert.ok(styles.includes('grid-template-columns:36px minmax(0,1fr) auto')&&styles.includes('.person-row .person-main b')&&styles.includes('.person-row .person-main .person-email')&&styles.includes('.person-row>.person-actions')&&app.includes('function personInitial(name:string)')&&app.includes('{personInitial(p.name)}')&&styles.includes('overflow-wrap:break-word'),'Admin mobile account rows must use a stable grid and prevent vertical character wrapping.');
+
+// Stable identity relationships: legacy names resolve only when unique; all migrated records carry person IDs.
+assert.ok(app.includes("function uniquePersonId(name:string,role:AcademyPerson['role'],people:AcademyPerson[]){const matches=people.filter(person=>person.name===name&&person.role===role);return matches.length===1?matches[0].id:undefined}"),'Legacy name migration must refuse ambiguous duplicate names rather than guessing an account ID.');
+assert.ok(app.includes('function personReferenceMatches(name:string,id:string|undefined,targetId:string,role:AcademyPerson[\'role\'],people:AcademyPerson[])')&&app.includes('if(id)return id===targetId;return uniquePersonId(name,role,people)===targetId'),'Identity checks must prefer stable IDs and use only unambiguous legacy fallback.');
+for(const field of ['studentId?:string','studentIds?:string[]','teacherId?:string']) assert.ok(app.includes(field),'Missing stable relationship field '+field);
+assert.ok(app.includes('setSessions(rows=>{const next=rows.map(row=>{const names=row.students?.length?row.students:[row.student]')&&app.includes('setGroups(rows=>{const next=rows.map(row=>{const ids=row.students.map(name=>uniquePersonId(name,\'طالب\',people))')&&app.includes('setAssessments(rows=>{const next=migrate(rows)'),'Sessions, groups and assessments must migrate legacy display-name relations to IDs.');
+assert.ok(app.includes("personReferenceMatches(s.student,s.studentId,user.id,'طالب',people)")&&app.includes("personReferenceMatches(s.teacher,s.teacherId,user.id,'معلم',people)")&&app.includes("personReferenceMatches(entry.student,entry.studentId,user.id,'طالب',people)"),'Student and teacher record visibility must compare stable person IDs.');
+console.log('PASS: stable person IDs, safe unique-name migration and ID-scoped student/teacher records.');
+
+assert.ok(scenario.includes("const shouldCheckPendingZero=['المعلم','الأدمن','Teacher overview','Admin overview'].includes(label)")&&scenario.includes("if(shouldCheckPendingZero&&numeralAudit.pending!=='٠')")&&scenario.includes("if(shouldCheckPendingZero&&(!numeralAudit.pendingFont.includes('Alexandria')||numeralAudit.pendingWidth<28||numeralAudit.pendingHeight<14||numeralAudit.zeroContent==='none'||numeralAudit.zeroWidth<12||numeralAudit.zeroHeight<12||numeralAudit.zeroRadius!=='50%'))"),'The actual teacher/admin 390px overview screenshot labels must assert the Arabic-Indic zero glyph and font.');
+console.log('PASS: teacher/admin overview zero glyph visual assertions are active for the real scenario labels.');
+
+assert.ok(app.includes("type AcademyInvoice = {id:string;student:string;studentId?:string;")&&app.includes("type AcademyCertificate = {id:string;student:string;studentId?:string;"),'Invoices and certificates must carry stable student IDs.');
+assert.ok(app.includes("const mine=invoices.filter(i=>i.studentId?i.studentId===studentId:uniquePersonId(i.student,'طالب',people)===studentId)")&&app.includes("const mine=certificates.filter(c=>c.studentId?c.studentId===studentId:uniquePersonId(c.student,'طالب',people)===studentId"),'Student finance and certificates must be scoped by ID, with only unambiguous legacy-name fallback.');
+assert.ok(app.includes("studentId,amount:value,dueDate,status:'unpaid'")&&app.includes("studentId,issuedAt:dateKey(new Date())"),'New invoices and certificates must persist the selected student ID.');
+assert.ok(app.includes("const eligibleAssessments=assessments.filter(a=>personReferenceMatches(a.student,a.studentId,studentId,'طالب',people)")&&app.includes("const eligibleSessions=sessions.filter(s=>s.status==='completed'&&personReferenceMatches(s.student,s.studentId,studentId,'طالب',people)"),'Certificate eligibility must match the same student ID and completed-session IDs.');
+assert.ok(app.includes("function NumericValue")&&app.includes("function DateValue")&&app.includes("numeric-ltr ${className}"),'Numeric and date values must use isolated reusable components.');
+assert.ok(scenario.includes("numeralAudit.zeroWidth<12")&&scenario.includes("pendingFont.includes('Alexandria')")&&scenario.includes("numeralAudit.zeroRadius!=='50%'"),'390px scenarios must reject dot-sized pending zero glyphs.');
+assert.ok(scenario.includes("assessment-scores .score-value")&&scenario.includes("date-value"),'390px scenarios must inspect score fractions and date ordering.');
+console.log('PASS: finance/certificate stable IDs, isolated numeric values and consistent card date visual guards.');
+
+assert.ok(app.includes("student:attendee.name,studentId:attendee.id,status:attendanceStatus")&&app.includes("student:attendee.name,studentId:attendee.id,sessionId:session.id"),'Teacher attendance and recitation must persist the selected participant ID.');
+assert.ok(app.includes("const selectedStudent=evalParticipants.find(person=>person.id===evalStudentId)")&&app.includes("studentId:selectedStudent.id"),'Teacher assessment must bind the chosen roster person by stable ID.');
+assert.ok(app.includes("personReferenceMatches(item.student,item.studentId,student.id,'طالب',people)"),'Teacher approve/reject actions must not fall back to ambiguous display-name matching.');
+assert.ok(app.includes("function sessionStudentPeople(session:SessionRecord,people:AcademyPerson[])"),'Group participant resolution must preserve IDs and refuse ambiguous legacy names.');
+console.log('PASS: teacher attendance, recitation, assessment and journal moderation use stable student IDs.');
+
+assert.ok(app.includes("const months:Record<string,number>={'يناير':1,'فبراير':2,'مارس':3")&&app.includes("else if(arabic&&months[arabic[2]])"),'Legacy Arabic month-name dates must normalize to the same dd/mm/yyyy format as ISO and numeric dates.');
+
+assert.ok(app.includes("pending-zero" )&&app.includes("count===0?'pending-zero':''"),'Zero postponement counts must use the explicit zero-ring visual treatment while retaining accessible Arabic text.');
+assert.ok(styles.includes('font-family:Alexandria,sans-serif!important')&&styles.includes('.compact-stats .pending-count.pending-zero::after')&&styles.includes('border-radius:50%'),'The zero ring and numeric score glyphs must use the bundled Alexandria font and an explicit circular zero shape.');
+
+assert.ok(app.includes('function formatScoreDigits(value:number|string)')&&app.includes('function ScoreValue({value}:{value:number|string})')&&app.includes('formatScoreDigits(value)}/5')&&styles.includes('.score-value')&&styles.includes('font-family:"DejaVu Sans",Arial,sans-serif!important'),'Assessment score fractions must use visually distinct 1–5/5 glyphs, not Arabic ٥ that resembles a hollow zero.');
