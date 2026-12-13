@@ -26,7 +26,7 @@ for(const file of ['index.html','src/main.tsx','src/styles.css','src/design-syst
 assert.ok(!app.includes('تجربة مجانية'),'Free trial must not be present')
 assert.ok(!app.includes('احجز حصة'),'Self-booking must not be present')
 assert.ok(!app.includes('عرض الملف الشخصي'),'Public teacher profile must not be present')
-assert.ok(app.includes('التسجيل الذاتي غير متاح') && !app.includes('إنشاء حساب ذاتي'),'Self signup must remain unavailable')
+assert.ok(app.includes("t('login.noSelfSignup')") && !app.includes('إنشاء حساب ذاتي'),'Self signup must remain unavailable and localized')
 console.log('PASS: unified design system, form focus, responsive cards and corrected five-role-page scope are checked.')
 
 assert.ok(sync.includes("offline_operations"),'Sync must use the protected offline operations inbox')
