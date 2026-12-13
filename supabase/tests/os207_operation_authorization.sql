@@ -81,7 +81,7 @@ BEGIN
   v_result := pg_temp.os207_apply_test(
     '66000000-0000-4000-8000-000000000006','54000000-0000-4000-8000-000000000004',
     'session.schedule','64000000-0000-4000-8000-000000000004',
-    jsonb_build_object('studentId','59000000-0000-4000-8000-000000000009','teacherId','56000000-0000-4000-8000-000000000006','title','Typed teacher session','startsAt',now()+interval '3 days','endsAt',now()+interval '3 days 30 minutes','mode','online')
+    jsonb_build_object('studentId','59000000-0000-4000-8000-000000000009','teacherId','56000000-0000-4000-8000-000000000006','title','Typed teacher session','startsAt',now()+interval '3 days','endsAt',now()+interval '3 days 30 minutes','mode','hybrid')
   );
   IF v_result <> 'applied' THEN RAISE EXCEPTION 'assigned teacher schedule should apply, got %',v_result; END IF;
 
