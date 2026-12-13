@@ -402,6 +402,11 @@ assert.ok(app.includes('n.recipientId.toLowerCase()===user.email.toLowerCase()')
 // OS-207 typed outbox contract; existing finance and owner UI assertions remain intact.
 const os207Sync=readFileSync('src/lib/sync.tsx','utf8');
 const os207Ops=readFileSync('src/lib/operations.js','utf8');
+// Sync truth: an empty local queue is idle, never proof that domain data is globally synchronized.
+assert.ok(os207Sync.includes("state: 'idle'")&&os207Sync.includes('لا توجد عمليات معلقة')&&os207Sync.includes('هذا لا يؤكد أن كل بيانات الأكاديمية متزامنة'),'An empty outbox must report idle without claiming whole-academy synchronization.');
+assert.ok(os207Sync.includes('const hadOwnedOperations = owned.length > 0')&&os207Sync.includes("hadOwnedOperations\n      ? { state: 'synced'"),'The synced state is only available after at least one owned operation was confirmed applied.');
+assert.ok(os207Sync.includes('التخزين المحلي يظل نسخة على هذا الجهاز وليس دليلًا على اكتمال المزامنة'),'Legacy local snapshots must be described as device-local cache, not cloud sync.');
+
 assert.ok(os207Sync.includes('enqueueAcademyOperation')&&os207Sync.includes('status')&&os207Sync.includes('applied'),'OS-207 typed outbox must enqueue and wait for server-applied status.');
 assert.ok(os207Ops.includes('session.schedule')&&os207Ops.includes('attendance.mark')&&os207Ops.includes('recitation.submit'),'OS-207 must expose the three typed Quran Academy operation types.');
 assert.ok(os207Sync.includes('claim_offline_operations')||os207Sync.includes('offline_operations'),'OS-207 must target the protected server queue.');
