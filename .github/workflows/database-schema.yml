@@ -77,6 +77,6 @@ jobs:
           wait "$worker_a_pid"
           test "$(wc -l < /tmp/os207-worker-a.txt)" -eq 10
           test "$(wc -l < /tmp/os207-worker-b.txt)" -eq 10
-          sort /tmp/os207-worker-a.txt /tmp/os207-worker-b.txt | uniq -d | grep -q . && exit 1 || true
+          test -z "$(sort /tmp/os207-worker-a.txt /tmp/os207-worker-b.txt | uniq -d)"
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atc "UPDATE quran_academy.offline_operations SET lease_expires_at=now()-interval '1 second' WHERE id=(SELECT id FROM quran_academy.offline_operations WHERE status='processing' LIMIT 1);"
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atc "SET ROLE service_role; SELECT id FROM quran_academy.claim_offline_operations('worker-c',1,60);" | grep -E -q '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
