@@ -391,7 +391,7 @@ assert.ok(app.includes('loadAcademyReports()')&&app.includes('تعذر التح�
 
 
 // Owner UX directive: every screen form is a closed-by-default disclosure.
-assert.ok((app.match(/<details className="form-disclosure"><summary>إظهار النموذج<\/summary><form/g)||[]).length>=13&&styles.includes('.form-disclosure>summary')&&styles.includes('.form-disclosure[open]>summary'),'All application forms must be hidden by default and opened explicitly from an accessible summary.');
+assert.ok((app.match(/<details className="form-disclosure"><summary>[^<]+<\/summary><form/g)||[]).length>=11&&!app.includes('إظهار النموذج')&&app.includes('<form className="login-card" onSubmit={submit}>')&&app.includes('<form className="chat-compose"')&&styles.includes('.form-disclosure>summary')&&styles.includes('.form-disclosure[open]>summary'),'Named forms are closed by default while login and chat remain open.');
 assert.ok((app.match(/overview-dashboard-grid/g)||[]).length>=3&&styles.includes('.overview-dashboard-card'),'Student, teacher and admin overview pages must render real, spaced dashboard metric cards.');
 assert.ok(app.includes('person-profile-card')&&app.includes('student-profile-card')&&styles.includes('.person-profile-summary')&&styles.includes('.student-profile-card>summary'),'User cards must show general identity only and reveal profile details when expanded.');
 
@@ -407,3 +407,7 @@ const os207Ops=readFileSync('src/lib/operations.js','utf8');
 assert.ok(os207Sync.includes('enqueueAcademyOperation')&&os207Sync.includes('status')&&os207Sync.includes('applied'),'OS-207 typed outbox must enqueue and wait for server-applied status.');
 assert.ok(os207Ops.includes('session.schedule')&&os207Ops.includes('attendance.mark')&&os207Ops.includes('recitation.submit'),'OS-207 must expose the three typed Quran Academy operation types.');
 assert.ok(os207Sync.includes('claim_offline_operations')||os207Sync.includes('offline_operations'),'OS-207 must target the protected server queue.');
+
+assert.ok(styles.includes('#academy-drawer.sidebar{')&&styles.includes('right:0!important;left:auto!important')&&styles.includes('transform:translate3d(110%,0,0)!important'),'RTL drawer is anchored within the viewport.');
+assert.ok(styles.includes('.app-topbar>.top-actions{direction:ltr!important;flex-direction:row!important}')&&app.includes('className="top-avatar top-avatar-button"')&&app.includes('className="notification-wrap"')&&app.includes('className="top-translate-toggle"'),'Top actions are profile, notifications, language.');
+console.log('PASS: owner drawer containment and left-to-right appbar action order.');
