@@ -120,7 +120,7 @@ assert.ok(!app.includes('42% من الخطة') && !app.includes('18 طالبًا
 assert.ok(sync.includes('lastAuthError') && sync.includes('getLocalSyncStatus') && sync.includes('enqueueLocalSnapshot') && sync.includes("window.setInterval(() => { void sync() }, 15000)"),'Sync must track auth failures, queue local snapshots and retry in the background');
 console.log('PASS: desktop navigation, SPA refresh, active controls, per-student chat, truthful metrics and retryable sync status are covered.');
 
-assert.ok(app.includes('myWirdEntries.length') && app.includes('الأوراد المسجلة') && !app.includes("width:'70%'"),'Student Quran overview must show the count from saved journal entries, not hard-coded progress');
+assert.ok(app.includes('myWirdEntries.length') && app.includes('<small>الأوراد</small>') && !app.includes("width:'70%'"),'Student Quran overview must show the count from saved journal entries, not hard-coded progress');
 assert.ok(app.includes('myAssessments[0].note') && app.includes('myAssessments=assessments.filter(a=>a.teacher===user.name)'),'Student latest assessment and teacher assessment records must be scoped to persisted records');
 console.log('PASS: Quran progress and dashboard review content are sourced from stored records.');
 
