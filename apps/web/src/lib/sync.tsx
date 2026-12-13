@@ -240,7 +240,7 @@ async function resolveAcademyIdentity(supabase: any, authUser: { id: string; ema
     name: profile.full_name,
     role,
     email: authUser.email || '',
-    title: role === 'admin' ? 'إدارة الأكاديمية' : role === 'teacher' ? 'معلّم القرآن الكريم' : role === 'guardian' ? 'ولي أمر' : 'طالب',
+    title: role === 'admin' ? 'إدارة الأكاديمية' : role === 'teacher' ? 'معلّم القرآن الكريم' : 'طالب',
   }
 }
 
