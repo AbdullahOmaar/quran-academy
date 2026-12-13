@@ -711,11 +711,11 @@ html[dir="ltr"] .app-shell .notification-popover-head {
   direction:ltr !important;
 }
 html[dir="ltr"] .app-shell .sidebar {
-  left:auto !important;
-  right:0 !important;
-  border-left:0 !important;
-  border-right:1px solid var(--line) !important;
-  transform:translate3d(105%,0,0);
+  left:0 !important;
+  right:auto !important;
+  border-right:0 !important;
+  border-left:1px solid var(--line) !important;
+  transform:translate3d(-105%,0,0);
 }
 html[dir="ltr"] .app-shell .sidebar.open { transform:translate3d(0,0,0); }
 html[dir="ltr"] .app-shell .app-main {
@@ -742,9 +742,9 @@ html[dir="ltr"] .app-shell [dir="ltr"] { direction:ltr !important; }
 @media(max-width:720px) {
   html[dir="ltr"] .app-shell .app-main { margin:0 !important; }
   html[dir="ltr"] .app-shell .sidebar {
-    left:auto !important;
-    right:0 !important;
-    transform:translate3d(105%,0,0);
+    left:0 !important;
+    right:auto !important;
+    transform:translate3d(-105%,0,0);
   }
   html[dir="ltr"] .app-shell .sidebar.open { transform:translate3d(0,0,0); }
 }
