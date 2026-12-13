@@ -1,0 +1,101 @@
+/* Wird Academy — unified form, typography and card system */
+:root{
+  --ui-ink:#193d3b;
+  --ui-muted:#71827a;
+  --ui-border:#e6e8df;
+  --ui-surface:#fffefa;
+  --ui-soft:#f4f6f0;
+  --ui-focus:#087477;
+  --ui-shadow:0 8px 24px rgba(29,61,51,.055);
+}
+html{font-family:Alexandria,sans-serif;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+body{color:var(--ui-ink)}
+button,input,select,textarea{font-family:Alexandria,sans-serif}
+input,select,textarea{accent-color:var(--teal)}
+/* Consistent field labels and comfortable input sizing */
+.login-card label,.admin-form label,.form-panel label,.fb-edit-panel label,.assessment-grid label,.quick-fields label{
+  gap:9px;margin-bottom:16px;color:#526b60;font-size:11px;font-weight:600;line-height:1.7
+}
+.login-card input,.admin-form input,.admin-form select,.form-panel input,.form-panel textarea,
+.fb-edit-panel input,.fb-edit-panel textarea,.assessment-grid select,.quick-fields select,
+.quick-recitation>input,.chat-compose input{
+  width:100%;min-width:0;min-height:44px;padding:11px 14px;
+  border:1px solid #e2e7de;border-radius:11px;background:#fffefa;
+  color:#294b42;font-size:12px;font-weight:400;line-height:1.7;
+  outline:none;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease
+}
+.login-card input::placeholder,.admin-form input::placeholder,.form-panel input::placeholder,
+.fb-edit-panel input::placeholder,.fb-edit-panel textarea::placeholder{color:#a2aca4}
+.login-card input:hover,.admin-form input:hover,.admin-form select:hover,
+.form-panel input:hover,.form-panel textarea:hover,.fb-edit-panel input:hover,
+.fb-edit-panel textarea:hover,.assessment-grid select:hover,.quick-fields select:hover{
+  border-color:#cbd8cc;background:#fff
+}
+.login-card input:focus,.admin-form input:focus,.admin-form select:focus,
+.form-panel input:focus,.form-panel textarea:focus,.fb-edit-panel input:focus,
+.fb-edit-panel textarea:focus,.assessment-grid select:focus,.quick-fields select:focus,
+.quick-recitation>input:focus,.chat-compose input:focus{
+  border-color:#73a99a;background:#fff;box-shadow:0 0 0 3px rgba(8,116,119,.11)
+}
+.login-card input:disabled,.admin-form input:disabled,.admin-form select:disabled,
+.form-panel input:disabled,.fb-edit-panel input:disabled{background:#f2f3ef;color:#98a49b;cursor:not-allowed}
+.login-card textarea,.admin-form textarea,.form-panel textarea,.fb-edit-panel textarea{min-height:104px;resize:vertical}
+.admin-form select[multiple]{min-height:112px;padding:9px}
+input[type="checkbox"],input[type="radio"]{width:16px;height:16px;min-height:16px;padding:0;accent-color:#087477}
+.group-days-field{border:1px solid #e8ebe3;border-radius:12px;background:#fbfcf8;padding:13px;margin:3px 0 16px}
+.group-days-field>b{display:block;color:#526b60;font-size:11px;margin-bottom:10px}
+.group-days-field>div{display:flex;flex-wrap:wrap;gap:8px}
+.group-days-field label{display:flex;flex-direction:row;align-items:center;gap:7px;margin:0;padding:7px 10px;border:1px solid #e5eae2;border-radius:9px;background:#fff;font-size:10px}
+.form-hint{font-size:9px;line-height:1.9}
+.form-error{border-radius:10px;padding:10px 12px;background:#fff1ed;color:#a44f44;font-size:10px;line-height:1.8}
+/* More readable hierarchy while retaining Alexandria and the approved green/gold palette */
+.dash-title h1{font-size:26px;line-height:1.55;font-weight:700;color:#193d3b}
+.dash-title p,.login-card>p{font-size:11px;line-height:1.9}
+.panel h3,.panel-head h3,.admin-form h3{font-size:13px;line-height:1.7;font-weight:700;color:#25483f}
+.stat-card small,.upcoming-info span,.upcoming-info small,.today-wird small,
+.class-info small,.student-row small,.person-row small,.review-item small{font-size:9px;line-height:1.8}
+.stat-card b{font-size:21px;font-weight:700}
+.side-nav a{font-size:11px}
+.app-topbar b{font-size:13px}
+.btn{font-size:11px;min-height:40px}
+.btn.small{min-height:36px}
+/* Unified cards: quiet borders, warm white surfaces and restrained elevation */
+.panel,.stat-card,.journal-card,.rating-summary,.chat-panel,.admin-chat-list,
+.login-card,.fb-hero,.fb-card,.fb-edit-panel{
+  border-color:var(--ui-border);box-shadow:var(--ui-shadow)
+}
+.panel,.journal-card,.rating-summary,.chat-panel,.admin-chat-list,.fb-card,.fb-edit-panel{
+  border-radius:16px
+}
+.panel{padding:21px;background:#fffefa}
+.stat-card{border-radius:15px;background:#fffefa;transition:transform .18s ease,box-shadow .18s ease}
+.stat-card:hover,.journal-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(29,61,51,.08)}
+.journal-card{padding:19px;border-radius:15px;background:#fffefa;transition:transform .18s ease,box-shadow .18s ease}
+.fb-hero,.fb-card,.fb-edit-panel{border-radius:17px;border-color:#e7e9e1;box-shadow:0 5px 22px rgba(29,61,51,.06)}
+.fb-card{padding:20px}
+.fb-card h3{font-size:14px;line-height:1.7;font-weight:700;color:#203f37}
+.fb-bio{font-size:12px;line-height:2.1}
+.fb-fact small{font-size:10px}
+.fb-fact b{font-size:11px}
+.fb-post>p{font-size:12px;line-height:2.05}
+.fb-panel-title b{font-size:13px}
+.fb-edit-panel{padding:20px;background:#fffefa}
+.fb-edit-panel label{font-size:11px}
+.fb-edit-panel input,.fb-edit-panel textarea{font-size:12px}
+.fb-profile .btn,.fb-profile button{font-family:Alexandria,sans-serif}
+.request-card{gap:16px}
+.request-main h3{font-size:13px;line-height:1.8}
+.request-main p,.request-main small{font-size:10px;line-height:1.9}
+.session-admin-row small{font-size:9px;line-height:1.9}
+@media(max-width:720px){
+  .dash-title h1{font-size:21px}
+  .panel{padding:17px;border-radius:14px}
+  .fb-card,.fb-edit-panel{padding:15px;border-radius:14px}
+  .login-card{border-radius:18px}
+  .login-card label,.admin-form label,.form-panel label,.fb-edit-panel label{font-size:10px}
+  .login-card input,.admin-form input,.admin-form select,.form-panel input,.form-panel textarea,
+  .fb-edit-panel input,.fb-edit-panel textarea{min-height:43px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
