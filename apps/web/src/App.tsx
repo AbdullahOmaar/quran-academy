@@ -541,10 +541,10 @@ function AcademyLoader({visible}:{visible:boolean}){
 
 export default function App(){
  const authConfigured=isAcademyAuthConfigured();
- const [booting,setBooting]=useState(authConfigured);
+ const [booting,setBooting]=useState(true);
  const [user,setUser]=useState<User|null>(()=>{if(authConfigured)return null;try{return JSON.parse(sessionStorage.getItem('ward-user')||'null')}catch{return null}});
  const authScope=authConfigured?(user?.authUserId||user?.id||'anonymous'):'demo';
- useEffect(()=>{if(!authConfigured){setBooting(false);return}let active=true;void restoreAcademySession().then(identity=>{if(active&&identity)setUser({...identity})}).finally(()=>{if(active)setBooting(false)});return ()=>{active=false}},[authConfigured])
+ useEffect(()=>{if(!authConfigured){const timer=window.setTimeout(()=>setBooting(false),420);return ()=>window.clearTimeout(timer)}let active=true;void restoreAcademySession().then(identity=>{if(active&&identity)setUser({...identity})}).finally(()=>{if(active)setBooting(false)});return ()=>{active=false}},[authConfigured])
  const [people,setPeople]=useStoredState<AcademyPerson[]>(authConfigured?`ward-people-auth-${authScope}`:'ward-people-v1',authConfigured?[]:initialPeople)
  useEffect(()=>{if(!authConfigured||!user||user.role==='admin')return;setPeople(rows=>rows.some(person=>person.id===user.id)?rows:[...rows,{id:user.id,name:user.name,role:user.role==='student'?'طالب':'معلم',email:user.email,active:true}])},[authConfigured,user,setPeople])
  useEffect(()=>{if(authConfigured)return;setPeople(current=>{const known=new Set(current.map(person=>person.email.toLowerCase()));const missing=initialPeople.filter(person=>!known.has(person.email.toLowerCase()));const normalized=current.map(person=>person.id?person:{...person,id:crypto.randomUUID()});return missing.length||normalized.some((person,index)=>person.id!==current[index]?.id)?[...normalized,...missing]:current})},[authConfigured,setPeople])
