@@ -103,6 +103,7 @@ try{
   rows.push({id:'unassigned-review-test',student:'طالب غير مسند',d:'13 ديسمبر 2026',s:'سورة الاختبار',r:'آية 1',v:'بانتظار تقييم المعلم',n:'سجل عزل اختباري',h:''});
   localStorage.setItem('ward-journal-v1',JSON.stringify(rows));
  });
+ await page.reload({waitUntil:'domcontentloaded'});
  await page.goto(origin+'/teacher?tab=student-evaluations',{waitUntil:'domcontentloaded'});
  await check('Teacher journal reviews are limited to assigned students and assessments are linked to attended completed sessions',async()=>{
   await page.getByRole('heading',{name:'تقييم طالب بعد الحصة'}).waitFor();
@@ -133,7 +134,7 @@ try{
  await logout();
 
  await loginDemo('الطالب');
- await page.evaluate(()=>{const journal=JSON.parse(localStorage.getItem('ward-journal-v1')||'[]');journal.push({id:'private-mary-journal',student:'مريم علي',d:'2026-12-13',s:'سورة الخصوصية',r:'آية 9',v:'ممتاز',n:'سجل خاص',h:''});localStorage.setItem('ward-journal-v1',JSON.stringify(journal));const chats=JSON.parse(localStorage.getItem('ward-chat-threads-v1')||'{}');chats.s2=['رسالة خاصة بمريم لا يجب أن يراها يوسف'];localStorage.setItem('ward-chat-threads-v1',JSON.stringify(chats))});
+ await page.evaluate(()=>{const journal=JSON.parse(localStorage.getItem('ward-journal-v1')||'[]');journal.push({id:'private-mary-journal',student:'مريم علي',d:'2026-12-13',s:'سورة الخصوصية',r:'آية 9',v:'ممتاز',n:'سجل خاص',h:''});localStorage.setItem('ward-journal-v1',JSON.stringify(journal));const chats=JSON.parse(localStorage.getItem('ward-chat-threads-v1')||'{}');chats.s2=['رسالة خاصة بمريم لا يجب أن يراها يوسف'];localStorage.setItem('ward-chat-threads-v1',JSON.stringify(chats))});await page.reload({waitUntil:'domcontentloaded'});
  await check('Student demo login and dashboard with stats-shortcuts-next order',async()=>{
   await page.getByText('أهلًا يوسف').waitFor();
   const order=await page.locator('.student-overview').evaluate(root=>['.compact-stats','.compact-links','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
