@@ -559,7 +559,7 @@ returns text
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_row quran_academy.offline_operations%rowtype;
   v_status text;
@@ -612,7 +612,7 @@ returns text
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_op quran_academy.offline_operations%rowtype;
   v_membership quran_academy.academy_memberships%rowtype;
