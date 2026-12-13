@@ -204,11 +204,11 @@ try{
  await check('Admin can inspect the selected student conversation',async()=>{await page.locator('.admin-chat-preview .bubble').filter({hasText:'رسالة متابعة من المعلم'}).waitFor();await page.locator('.admin-chat-preview .bubble').filter({hasText:'تم استلام الرسالة، جزاكم الله خيرًا'}).waitFor()});
  await page.goto(origin+'/admin?tab=records',{waitUntil:'domcontentloaded'});
  await check('Admin sees attendance, recitation, Quran journal and teacher review tables',async()=>{
-  await page.getByText('الحضور (1)').waitFor();
-  await page.getByText('نتائج التسميع والتقييم (2)').waitFor();
+  await page.getByText('الحضور (١)').waitFor();
+  await page.getByText('نتائج التسميع والتقييم (٢)').waitFor();
   await page.getByText('سجل الورد').waitFor();
   await page.getByText('طالب غير مسند').waitFor();
-  await page.getByText('تقييمات المعلمين (0)').waitFor();
+  await page.getByText('تقييمات المعلمين (٠)').waitFor();
   await page.getByText('يوسف محمد').first().waitFor();
   await page.goto(origin+'/admin?tab=sessions',{waitUntil:'domcontentloaded'});
   await page.getByText('إنشاء وإدارة الحصص').waitFor();
