@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef, type ReactNode, type FormEvent, type Dispatch, type SetStateAction } from 'react'
 import { enqueueLocalSnapshot, flushLocalOutbox, signInAcademy, signOutAcademy, SyncIndicator } from './lib/sync'
-import { Link, Navigate, Route, Routes, useNavigate, useSearchParams, useLocation } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useSearchParams, useLocation } from 'react-router-dom'
 import { readLanguage, translate, type Language } from './i18n'
 import {
   BookOpen, ArrowLeft, ArrowUpLeft, CalendarDays, Check, CheckCircle2,
-  Clock3, GraduationCap, LogOut, Menu, MessageCircle, Plus, ShieldCheck,
+  Clock3, GraduationCap, LogOut, MessageCircle, Plus, ShieldCheck,
   Star, Users, X, Bell, BookMarked, ClipboardList, UserRound, Send, CircleAlert, ClipboardCheck,
   CalendarClock, LayoutDashboard, UserPlus, Eye, MoreHorizontal, Camera, Play, Save, Video, CreditCard, Award, Printer, FileDown, BellRing
 } from 'lucide-react'
@@ -132,7 +132,6 @@ function HomePage({onDemoLogin}:{onDemoLogin:(u:User)=>void}){return <div classN
 
 function LoginPage({onLogin,people}:{onLogin:(u:User)=>void;people:AcademyPerson[]}) {
  const [email,setEmail]=useState('youssef@ward.demo'),[password,setPassword]=useState('ward123'),[error,setError]=useState('')
- const navigate=useNavigate()
  function submit(e:FormEvent){e.preventDefault();const demo=demoUsers.find(u=>u.email===email.trim());const person=people.find(p=>p.email===email.trim());const found:User|undefined=demo||(person?{id:person.id,name:person.name,role:person.role==='طالب'?'student':'teacher',email:person.email,title:person.role}:undefined);if(!found||password!=='ward123'){setError('بيانات الدخول غير صحيحة. استخدم كلمة المرور التجريبية: ward123.');return}onLogin(found);navigate(roleHomes[found.role])}
  return <div className="login-page"><PublicHeader/><div className="login-shell">
    <div className="login-decoration"><span className="eyebrow">مرحبًا بعودتك</span><h1>أهلًا بك في<br/><em>وِرد أكاديمي</em></h1><p>تابع رحلتك التعليمية من مكان واحد، وارجع إلى حصصك وسجل وردك وتواصلك.</p><div className="login-motif"><BookOpen size={76}/><span>۞</span></div></div>
@@ -152,7 +151,6 @@ function AppShell({user,onLogout,children,sessions}:{user:User;onLogout:()=>void
  const navigate=useNavigate()
  const [mobile,setMobile]=useState(false)
  const [notificationsOpen,setNotificationsOpen]=useState(false)
- const [toolsOpen,setToolsOpen]=useState(false)
  const [notifications,setNotifications]=useStoredState<AcademyNotification[]>('ward-notifications-v1',[])
  const [language,setLanguage]=useState<Language>(readLanguage)
  const [darkMode,setDarkMode]=useState(()=>{try{return localStorage.getItem('ward-theme-v1')==='dark'}catch{return false}})
@@ -241,9 +239,6 @@ function StudentPage({user,onLogout,sessions,assessments,postponements,setPostpo
  const attendanceRate=myAttendance.length?Math.round(myAttendance.filter(a=>a.status==='present'||a.status==='late').length/myAttendance.length*100):0
  const myPostponements=postponements.filter(r=>r.student===user.name)
  const [requestSessionId,setRequestSessionId]=useState(''),[proposedDate,setProposedDate]=useState(''),[proposedTime,setProposedTime]=useState(''),[requestReason,setRequestReason]=useState('')
- const completedSessions=mySessions.filter(s=>s.status==='completed')
- const [reviewSessionId,setReviewSessionId]=useState('')
- const [teacherRating,setTeacherRating]=useState('5'),[teacherComment,setTeacherComment]=useState('')
  return <AppShell user={user} onLogout={onLogout} sessions={sessions}>
  {tab==='home'&&<section className="overview-compact student-overview">
  <header className="compact-heading"><div><span className="eyebrow">مساحة الطالب</span><h1>أهلًا {user.name.split(' ')[0]}</h1><p>وردك القادم وخلاصة متابعتك.</p></div><span className="compact-date">{new Date().toLocaleDateString('ar-EG',{weekday:'short',day:'numeric',month:'short'})}</span></header>
@@ -460,7 +455,7 @@ export default function App(){
  const [sessions,setSessions]=useStoredState<SessionRecord[]>('ward-sessions-v1',initialSessions)
  const [groups,setGroups]=useStoredState<AcademyGroup[]>('ward-groups-v1',initialGroups)
  const [assessments,setAssessments]=useStoredState<TeacherAssessment[]>('ward-assessments-v1',[])
- const [teacherReviews,setTeacherReviews]=useStoredState<TeacherReview[]>('ward-teacher-reviews-v1',[])
+ const [teacherReviews]=useStoredState<TeacherReview[]>('ward-teacher-reviews-v1',[])
  const [postponements,setPostponements]=useStoredState<PostponementRequest[]>('ward-postponements-v1',[])
  const [chatThreads,setChatThreads]=useStoredState<Record<string,string[]>>('ward-chat-threads-v1',loadInitialChatThreads())
  const [attendance,setAttendance]=useStoredState<AttendanceRecord[]>('ward-attendance-v1',[])
