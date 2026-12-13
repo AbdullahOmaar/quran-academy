@@ -1058,3 +1058,5 @@ html[dir="ltr"] .app-main{margin-right:0;margin-left:0}
 @media(min-width:1051px){html[dir="ltr"] .app-main{margin-left:255px}}
 html[dir="ltr"] .dashboard-content,html[dir="ltr"] .dash-title,html[dir="ltr"] .panel{text-align:left}
 html[dir="ltr"] .side-nav a,html[dir="ltr"] .quick-actions button{text-align:left}
+.dashboard-content input,.dashboard-content select,.dashboard-content textarea{box-sizing:border-box;max-width:100%;min-width:0}
+.dashboard-content label{min-width:0}
