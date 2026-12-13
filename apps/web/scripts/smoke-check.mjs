@@ -26,7 +26,7 @@ for(const file of ['index.html','src/main.tsx','src/styles.css','src/design-syst
 assert.ok(!app.includes('تجربة مجانية'),'Free trial must not be present')
 assert.ok(!app.includes('احجز حصة'),'Self-booking must not be present')
 assert.ok(!app.includes('عرض الملف الشخصي'),'Public teacher profile must not be present')
-assert.ok(app.includes('التسجيل الذاتي غير متاح') && !app.includes('إنشاء حساب ذاتي'),'Self signup must remain unavailable')
+assert.ok(app.includes("t('login.noSelfSignup')") && !app.includes('إنشاء حساب ذاتي'),'Self signup must remain unavailable and localized')
 console.log('PASS: unified design system, form focus, responsive cards and corrected five-role-page scope are checked.')
 
 assert.ok(sync.includes("offline_operations"),'Sync must use the protected offline operations inbox')
@@ -191,9 +191,9 @@ assert.ok(sync.includes('readOutbox().filter(item => item.storageKey.includes(`-
 console.log('PASS: Supabase Auth identity, active membership, role mapping and demo isolation contracts.');
  
 // Owner-requested app shell and role-permission invariants.
-assert.ok(app.includes('className={mobile?\'sidebar open\':\'sidebar\'}')&&app.includes('mobile-toggle')&&app.includes('aria-controls="academy-drawer"')&&app.includes('aria-label="فتح القائمة"'),'The Nusuk menu control must open the left navigation drawer; the drawer state is closed by default.');
+assert.ok(app.includes('className={mobile?\'sidebar open\':\'sidebar\'}')&&app.includes('mobile-toggle')&&app.includes('aria-controls="academy-drawer"')&&app.includes("aria-label={t('common.openMenu')}"),'The Nusuk menu control must open the left navigation drawer; the drawer state is closed by default.');
 assert.ok(app.includes('className="drawer-avatar-button"')&&app.includes("loadAccountMedia('avatar')")&&app.includes("uploadAccountMedia('avatar'")&&app.includes("top-avatar top-avatar-button")&&app.includes("profilePhoto?<img src={profilePhoto}"),'The app bar and drawer must use the authenticated durable account avatar, not a name initial.');
-assert.ok(app.includes('aria-controls="academy-drawer"')&&app.includes('aria-label="فتح القائمة"')&&app.includes('aria-label="إغلاق القائمة"')&&app.includes("drawer-avatar-button"),'The drawer must expose accessible open/close controls and the account identity.');
+assert.ok(app.includes('aria-controls="academy-drawer"')&&app.includes("aria-label={t('common.openMenu')}")&&app.includes("aria-label={t('common.closeMenu')}")&&app.includes("drawer-avatar-button"),'The drawer must expose accessible open/close controls and the account identity.');
 assert.ok(app.includes("ward-profile-media-updated")&&app.includes("accountUserId")&&app.includes("loadAccountMedia('cover')")&&app.includes("uploadAccountMedia('cover'")&&app.includes("صورة الملف الشخصي"),'The authenticated avatar and persistent cover must be shared with role profiles using the account identity.');
 assert.ok(styles.includes(".drawer-avatar-button img")&&styles.includes(".drawer-header")&&styles.includes(".drawer-logout")&&styles.includes(":root[data-theme=\"dark\"] #academy-drawer.sidebar"),'The drawer must have dedicated responsive profile, logout and dark-theme styling.');
 assert.ok(app.includes('top-translate-toggle')&&app.includes('<Languages size={20}')&&app.includes('aria-label="الإشعارات"')&&app.includes('top-avatar-button')&&app.includes('mobile-toggle')&&!app.includes('top-tools-trigger')&&!app.includes('top-tools-menu')&&app.includes("className={mobile?'sidebar open':'sidebar'}")&&styles.includes('.sidebar{transform:translateX(105%)'),'The app bar must preserve the account avatar, notifications, language and Nusuk menu; the drawer starts closed.');
@@ -227,7 +227,7 @@ console.log('PASS: all implemented role pages are reachable from the drawer and 
 
 
 // Owner visual regressions: explicit menu, fully-contained drawer, Arabic counters and stable journal dates.
-assert.ok(app.includes('className="mobile-toggle"')&&app.includes('aria-label="فتح القائمة"')&&app.includes('aria-controls="academy-drawer"')&&styles.includes('.top-actions{display:flex'),'The Nusuk app-bar menu control must remain visible and accessible.');
+assert.ok(app.includes('className="mobile-toggle"')&&app.includes("aria-label={t('common.openMenu')}")&&app.includes('aria-controls="academy-drawer"')&&styles.includes('.top-actions{display:flex'),'The Nusuk app-bar menu control must remain visible and accessible.');
 assert.ok(app.includes('journalDateLabel(x.d)') && app.includes('d:dateKey(new Date())'),'Journal dates must be stored as ISO dates and rendered through a stable formatter.');
 assert.ok(app.includes('formatDigits(people.length)') && app.includes('className="pending-count"') && app.includes('{formatPendingCount(count)}') && !app.includes("count===0?'—':formatPendingCount(count)"),'Teacher/admin pending counts must render the Arabic zero as plain text, never a dash or special badge.');
 assert.ok(styles.includes('width:min(270px,calc(100vw - 20px))') && styles.includes('transform:translate3d(0,0,0)!important'),'Open mobile drawer must be width-constrained and anchored fully inside the viewport.');
@@ -418,7 +418,7 @@ console.log('PASS: owner drawer containment and left-to-right appbar action orde
  // Demo fixtures must be opt-in for unconfigured CI builds and must never appear in configured production builds.
  assert.ok(sync.includes('export function isAcademyDemoMode()')&&sync.includes("!readConfig() && import.meta.env.VITE_ACADEMY_DEMO_MODE?.trim() === 'true'"),'Demo mode must require an explicit build-time opt-in and be disabled whenever academy auth is configured.');
  assert.ok(app.includes('const demoMode=isAcademyDemoMode()')&&app.includes('allowDemo={demoMode}')&&app.includes('demoMode={demoMode}')&&app.includes('<div className="demo-access">'),'Homepage demo fixtures remain gated; login shortcuts stay visible without bypassing configured authentication.');
- assert.ok(app.includes("if(!demoMode){setError('تسجيل الدخول الأكاديمي غير مهيأ في هذه البيئة.');return}")&&app.includes('authConfigured||!demoMode'),'An unconfigured production build must not accept local/demo credentials or restore a demo session.');
+ assert.ok(app.includes("if(!demoMode){setError(t('login.errorSetup'));return}")&&app.includes('authConfigured||!demoMode'),'An unconfigured production build must not accept local/demo credentials or restore a demo session.');
  assert.ok(app.includes('demoMode?initialPeople:[]')&&app.includes('demoMode?initialSessions:[]')&&app.includes('demoMode?initialGroups:[]')&&app.includes("demoMode?[{id:'att-001'")&&app.includes("demoMode?[\n  {id:'wird-demo-1'"),'Production/authenticated users must not be seeded with demo people, sessions, groups, attendance or journal entries.');
  assert.ok(!app.includes('enqueueLocalSnapshot(key,value)'),'Whole-state local snapshots must not be queued as domain synchronization.');
 

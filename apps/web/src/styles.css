@@ -675,3 +675,104 @@ body[data-theme="dark"] .person-profile-details,body[data-theme="dark"] .student
 @media(max-width:720px){#academy-drawer.sidebar{width:min(318px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important}.app-topbar .top-actions{gap:9px}}
 /* Override legacy mobile RTL rule: DOM order must render left-to-right. */
 @media(max-width:720px){.app-topbar>.top-actions{direction:ltr!important;flex-direction:row!important}}
+
+
+/* G1e: document-level LTR layout for the full authenticated shell. */
+:root[dir="ltr"] body,
+:root[dir="ltr"] #root,
+:root[dir="ltr"] .app-shell { direction:ltr; }
+:root[dir="ltr"] #academy-drawer.sidebar {
+  inset-inline-start:0!important; inset-inline-end:auto!important;
+  right:auto!important; left:0!important;
+  border-inline-start:1px solid var(--card-border,#e9e8df)!important;
+  border-inline-end:0!important;
+  transform:translate3d(-110%,0,0)!important;
+  direction:ltr!important;
+}
+:root[dir="ltr"] #academy-drawer.sidebar.open {
+  inset-inline-start:0!important; inset-inline-end:auto!important;
+  right:auto!important; left:0!important;
+  transform:translate3d(0,0,0)!important;
+}
+:root[dir="ltr"] #academy-drawer .drawer-header,
+:root[dir="ltr"] #academy-drawer .side-user,
+:root[dir="ltr"] #academy-drawer .side-nav,
+:root[dir="ltr"] #academy-drawer .side-nav a,
+:root[dir="ltr"] #academy-drawer .drawer-tools,
+:root[dir="ltr"] #academy-drawer .side-bottom { direction:ltr!important; }
+:root[dir="ltr"] #academy-drawer .side-nav a { text-align:left!important; }
+:root[dir="ltr"] .app-main { margin-right:0!important; margin-left:255px!important; }
+:root[dir="ltr"] .app-topbar,
+:root[dir="ltr"] .app-topbar>.top-actions { direction:ltr!important; }
+:root[dir="ltr"] .app-topbar .top-actions { flex-direction:row!important; }
+:root[dir="ltr"] .app-topbar .top-icon i { right:auto; left:7px; }
+:root[dir="ltr"] .teacher-note { padding-right:0; padding-left:26px; }
+:root[dir="ltr"] .teacher-note>span { right:auto; left:0; }
+:root[dir="ltr"] .calendar-grid button i { right:auto; left:calc(50% - 2px); }
+:root[dir="ltr"] .demo-access button { text-align:left; }
+:root[dir="ltr"] .quick-actions button { text-align:left; align-items:flex-start; }
+:root[dir="ltr"] .admin-chat-row { text-align:left; }
+:root[dir="ltr"] .review-item b { margin-right:0; margin-left:10px; }
+:root[dir="ltr"] .person-profile-details>.person-actions { margin-inline-start:auto; }
+:root[dir="ltr"] .form-disclosure[open]>summary { border-bottom-left-radius:0; border-bottom-right-radius:0; }
+:root[dir="ltr"] input, :root[dir="ltr"] textarea, :root[dir="ltr"] select { text-align:start; }
+:root[dir="ltr"] .numeric-ltr, :root[dir="ltr"] [dir="ltr"] { unicode-bidi:isolate; }
+@media(max-width:720px) {
+  :root[dir="ltr"] .app-topbar { direction:ltr!important; }
+  :root[dir="ltr"] .app-main { margin-left:0!important; margin-right:0!important; }
+  :root[dir="ltr"] #academy-drawer.sidebar { width:min(318px,calc(100vw - 24px))!important; }
+  :root[dir="ltr"] .app-topbar>.top-actions { flex-direction:row!important; }
+}
+
+
+/* G1e: mirror the complete shell for English without changing the Nusuk action order. */
+:root[dir="ltr"] .app-shell{direction:ltr!important}
+:root[dir="ltr"] .sidebar{left:0!important;right:auto!important;border-left:1px solid var(--card-border,#e9e8df)!important;border-right:0!important}
+:root[dir="ltr"] .app-main{margin-right:0!important;margin-left:255px!important;direction:ltr!important}
+:root[dir="ltr"] .app-topbar{direction:ltr!important}
+:root[dir="ltr"] .app-topbar>div:first-of-type{text-align:left!important;align-items:flex-start!important}
+:root[dir="ltr"] .app-topbar>.top-actions{direction:ltr!important;flex-direction:row!important}
+:root[dir="ltr"] .dashboard-content{direction:ltr!important;text-align:left}
+:root[dir="ltr"] .side-nav a{direction:ltr!important;justify-content:flex-start!important;text-align:left!important}
+:root[dir="ltr"] #academy-drawer.sidebar{left:0!important;right:auto!important;inset-inline-start:auto!important;inset-inline-end:auto!important;transform:translate3d(-110%,0,0)!important;border-left:1px solid var(--card-border,#e9e8df)!important;border-right:0!important}
+:root[dir="ltr"] #academy-drawer.sidebar.open{left:0!important;right:auto!important;transform:translate3d(0,0,0)!important}
+:root[dir="ltr"] #academy-drawer .drawer-header{direction:ltr!important}
+@media(max-width:720px){
+ :root[dir="ltr"] .app-main{margin-left:0!important;margin-right:0!important}
+ :root[dir="ltr"] #academy-drawer.sidebar{width:min(318px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important}
+ :root[dir="ltr"] .app-topbar>.top-actions{direction:ltr!important;flex-direction:row!important;gap:9px!important}
+}
+
+
+.public-header-actions{display:flex;align-items:center;gap:10px}
+.public-language-toggle{min-width:40px;height:36px;padding:0 10px;border:1px solid var(--card-border,#dfe7df);border-radius:10px;background:var(--card-bg,#fffefa);color:var(--card-text,#315d43);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.public-language-toggle:focus-visible{outline:2px solid #477e70;outline-offset:3px}
+:root[dir="ltr"] .public-header-actions{direction:ltr}
+:root[dir="ltr"] .landing-copy,:root[dir="ltr"] .login-decoration,:root[dir="ltr"] .login-card{text-align:left}
+:root[dir="ltr"] .landing-points,:root[dir="ltr"] .demo-home-grid{direction:ltr}
+
+
+/* G1e correction: shell drawer anchors to the active reading direction; the topbar language control stays above page overlays. */
+:root[dir="rtl"] #academy-drawer.sidebar{left:auto!important;right:0!important;inset-inline-start:auto!important;inset-inline-end:0!important;transform:translate3d(110%,0,0)!important;border-left:0!important;border-right:1px solid var(--card-border,#e9e8df)!important}
+:root[dir="rtl"] #academy-drawer.sidebar.open{left:auto!important;right:0!important;transform:translate3d(0,0,0)!important}
+:root[dir="ltr"] #academy-drawer.sidebar{left:0!important;right:auto!important;inset-inline-start:0!important;inset-inline-end:auto!important;transform:translate3d(-110%,0,0)!important;border-left:1px solid var(--card-border,#e9e8df)!important;border-right:0!important}
+:root[dir="ltr"] #academy-drawer.sidebar.open{left:0!important;right:auto!important;transform:translate3d(0,0,0)!important}
+.app-topbar{position:relative;z-index:1002}
+.app-topbar .top-actions{position:relative;z-index:1003}
+.app-topbar .top-translate-toggle{position:relative;z-index:1004;pointer-events:auto}
+.sidebar-scrim{z-index:999!important}
+
+
+/* G1e CI correction: keep the LTR drawer fully off-canvas while closed and above the topbar when open. */
+:root[dir="ltr"] #academy-drawer.sidebar:not(.open){left:0!important;right:auto!important;inset-inline-start:0!important;inset-inline-end:auto!important;transform:translate3d(-110%,0,0)!important;visibility:hidden!important;pointer-events:none!important;z-index:1005!important}
+:root[dir="ltr"] #academy-drawer.sidebar.open{left:0!important;right:auto!important;inset-inline-start:0!important;inset-inline-end:auto!important;transform:translate3d(0,0,0)!important;visibility:visible!important;pointer-events:auto!important;z-index:1005!important}
+.sidebar-scrim{z-index:1001!important}
+
+
+/* G1e root fix: the global scrim sits above the RTL drawer unless the open drawer joins its top layer too. */
+.sidebar.open{z-index:1005!important;visibility:visible!important;pointer-events:auto!important}
+
+
+/* G1e root cause: the ID-qualified drawer rule outranks .sidebar.open, leaving the RTL drawer below its scrim. */
+#academy-drawer.sidebar.open{z-index:1006!important;visibility:visible!important;pointer-events:auto!important}
+.sidebar-scrim{z-index:1001!important}
