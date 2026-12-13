@@ -420,3 +420,5 @@ console.log('PASS: owner drawer containment and left-to-right appbar action orde
  assert.ok(!app.includes('enqueueLocalSnapshot(key,value)'),'Whole-state local snapshots must not be queued as domain synchronization.');
 
  assert.ok(app.includes('useEffect(()=>{if(!demoMode)return;setPeople(current=>{const known=new Set(current.map(person=>person.email.toLowerCase()))')&&app.includes('useEffect(()=>{if(!demoMode)return;setPeople(rows=>{const known=new Set(rows.map(r=>r.email.toLowerCase()))'),'No demo people may be auto-injected when explicit demo mode is off.');
+assert.ok(!app.includes("path=\"/guardian/*\"")&&!app.includes("بوابة ولي الأمر")&&!app.includes("role:'guardian'")&&!app.includes("guardianStudentId"),'Retired guardian role must not expose an app route, role selector, or account-creation flow.');
+assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes("guardian_student_roster")&&!sync.includes("role === 'guardian'"),'Authenticated app identity must reject the retired guardian role.');
