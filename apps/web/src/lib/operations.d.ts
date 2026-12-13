@@ -9,8 +9,9 @@ export type ScheduleSessionData = {
 export type MarkAttendanceData = { sessionId: string; studentId: string; status: AttendanceStatus };
 export type SubmitRecitationData = {
   sessionId: string; studentId: string; recordType: LearningRecordType; riwayahCode: string;
-  surahFrom: number; ayahFrom: number; surahTo: number; ayahTo: number;
+  surahName: string; verseRange: string;
   notes?: string; homework?: string;
+  assessment?: { overallScore: number; memorizationScore: number; tajweedScore: number; fluencyScore: number; focusScore: number; strengths?: string; improvementNotes?: string; homework?: string };
 };
 export type AcademyOperationType = 'session.schedule' | 'attendance.mark' | 'recitation.submit';
 export type AcademyOperation<T = ScheduleSessionData | MarkAttendanceData | SubmitRecitationData> = {
