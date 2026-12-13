@@ -505,3 +505,30 @@ body{font-size:14px;line-height:1.8}
 @media(prefers-reduced-motion:reduce){
   .loader-halo,.loader-track i{animation:none}
 }
+
+
+/* Wird signature loader — transparent page-through treatment */
+.academy-loader{position:fixed!important;inset:0!important;z-index:9999!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;padding:24px;box-sizing:border-box;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#174b45;opacity:0;visibility:hidden;pointer-events:none!important;transition:opacity .24s ease,visibility .24s ease}
+.academy-loader.visible{opacity:1;visibility:visible}
+.loader-signature{position:relative;width:104px;height:104px;display:grid;place-items:center;margin-bottom:15px}
+.loader-emblem{position:relative;z-index:2;width:62px;height:62px;display:grid;place-items:center;color:#087477;background:rgba(255,254,250,.58);border:1px solid rgba(8,116,119,.16);border-radius:21px;box-shadow:0 8px 24px rgba(24,66,55,.08);animation:ward-emblem-breathe 2.2s ease-in-out infinite}
+.loader-emblem i{position:absolute;top:5px;right:7px;color:#b89558;font-size:11px;font-style:normal}
+.loader-orbit{position:absolute;inset:5px;border:1px solid rgba(8,116,119,.2);border-radius:50%;transform:rotate(-24deg)}
+.loader-orbit-one{border-left-color:transparent;border-bottom-color:rgba(184,149,88,.58);animation:ward-orbit 5s linear infinite}
+.loader-orbit-two{inset:13px;border-style:dashed;border-color:rgba(184,149,88,.28);animation:ward-orbit-reverse 13s linear infinite}
+.loader-spark{position:absolute;z-index:3;color:#b89558;line-height:1}
+.loader-spark-one{top:8px;right:10px;font-size:13px;animation:ward-twinkle 1.8s ease-in-out infinite}
+.loader-spark-two{bottom:10px;left:9px;font-size:17px;animation:ward-twinkle 2.2s ease-in-out infinite reverse}
+.loader-wordmark{display:flex;align-items:baseline;gap:7px;color:#174b45;text-shadow:0 1px 9px rgba(255,255,255,.75)}
+.loader-wordmark b{font-size:29px;line-height:1.35;font-weight:800;letter-spacing:-.7px}
+.loader-wordmark span{font-size:13px;font-weight:600;color:#9a7945}
+.academy-loader .loader-verse{margin:8px 0 0;color:#47675c;font-size:11px;letter-spacing:.04em;text-shadow:0 1px 8px rgba(255,255,255,.9)}
+.loader-progress{width:92px;height:2px;margin-top:17px;border-radius:9px;background:rgba(23,75,69,.13);overflow:hidden}
+.loader-progress i{display:block;width:34%;height:100%;border-radius:9px;background:linear-gradient(90deg,#087477,#c6a56b);animation:ward-progress 1.15s cubic-bezier(.45,0,.55,1) infinite}
+.loader-caption{margin-top:9px;color:#71857a;font-size:9px;letter-spacing:.02em;text-shadow:0 1px 7px rgba(255,255,255,.9)}
+@keyframes ward-orbit{to{transform:rotate(336deg)}}@keyframes ward-orbit-reverse{to{transform:rotate(-360deg)}}
+@keyframes ward-emblem-breathe{0%,100%{transform:translateY(0);box-shadow:0 8px 24px rgba(24,66,55,.08)}50%{transform:translateY(-3px);box-shadow:0 12px 28px rgba(24,66,55,.13)}}
+@keyframes ward-twinkle{0%,100%{opacity:.45;transform:scale(.86)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes ward-progress{0%{transform:translateX(-120%)}100%{transform:translateX(360%)}}
+@media(max-width:480px){.loader-signature{width:94px;height:94px}.loader-emblem{width:57px;height:57px}.loader-wordmark b{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.loader-orbit,.loader-emblem,.loader-spark,.loader-progress i{animation:none!important}.loader-progress i{width:100%}.academy-loader{transition:none!important}}
