@@ -84,12 +84,18 @@ try{
  if((await page.locator('.app-topbar .top-avatar-button').innerText()).trim()!=='')throw new Error('Profile avatar must not display the first letter of the name');
  const testPhoto='<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#9c7b4d"/><circle cx="32" cy="24" r="11" fill="#f4ead8"/><path d="M10 61c2-14 10-22 22-22s20 8 22 22" fill="#f4ead8"/></svg>';
  await page.locator('#academy-drawer input[type="file"]').setInputFiles({name:'profile-test.svg',mimeType:'image/svg+xml',buffer:Buffer.from(testPhoto)});
- await page.waitForFunction(()=>document.querySelector('.top-avatar-button img')?.getAttribute('src')?.startsWith('data:image/svg+xml'));
- if(await page.locator('#academy-drawer .drawer-avatar-button img').count()!==1)throw new Error('Uploaded account photo must appear in both app bar and drawer');
+ // This journey uses a demo identity, not an authenticated Supabase account. A private
+ // account upload must be rejected here; it must never fall back to a browser-local data URL.
+ await page.locator('#academy-drawer .drawer-photo-error[role="alert"]').waitFor();
+ if(await page.locator('.top-avatar-button img').count()!==1||await page.locator('#academy-drawer .drawer-avatar-button img').count()!==1)throw new Error('Demo identity must retain its neutral avatar after an unauthenticated upload is rejected');
+ const appBarPhoto=await page.locator('.top-avatar-button img').getAttribute('src');
+ const drawerPhoto=await page.locator('#academy-drawer .drawer-avatar-button img').getAttribute('src');
+ if(!appBarPhoto||appBarPhoto!==drawerPhoto||appBarPhoto.startsWith('data:'))throw new Error('App bar and drawer must retain the same non-local account fallback image');
  await page.keyboard.press('Escape');
  await page.goto(origin+'/teacher?tab=profile',{waitUntil:'domcontentloaded'});
  await page.locator('.fb-avatar img').waitFor();
- if(await page.locator('.fb-avatar img').count()!==1)throw new Error('The same real account photo must appear on the teacher profile page');
+ const profilePhoto=await page.locator('.fb-avatar img').getAttribute('src');
+ if(!profilePhoto||profilePhoto.startsWith('data:'))throw new Error('Demo profile must not claim a browser-local upload is a durable account photo');
  await page.evaluate(()=>localStorage.removeItem('ward-profile-photo-v1:t1'));
  await page.reload({waitUntil:'domcontentloaded'});await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await waitForDrawerOpen('Teacher');
  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
