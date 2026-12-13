@@ -7,6 +7,8 @@ const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:1440,height:1000}});
 const page=await context.newPage();const evidence=[];
 const check=async(name,fn)=>{await fn();evidence.push(name);console.log('PASS',name)};
+const assert390Layout=async(label)=>{const geometry=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,overflowingFields:[...document.querySelectorAll('.dashboard-content input,.dashboard-content select,.dashboard-content textarea')].filter(el=>{const r=el.getBoundingClientRect();return r.left < -1 || r.right > innerWidth+1 || r.width > (el.parentElement?.getBoundingClientRect().width||innerWidth)+1}).length}));if(geometry.viewport!==390||geometry.document>390||geometry.body>390||geometry.overflowingFields)throw new Error(label+' 390px RTL layout overflow: '+JSON.stringify(geometry));evidence.push('PASS '+label+' 390px layout '+JSON.stringify(geometry));};
+
 const loginDemo=async(role)=>{await page.goto(origin,{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:new RegExp('جرّب كـ '+role)}).click();await page.goto(origin+'/'+(role==='المعلم'?'teacher':role==='الطالب'?'student':'admin'),{waitUntil:'domcontentloaded'});};
 const logout=async()=>{await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
 try{
