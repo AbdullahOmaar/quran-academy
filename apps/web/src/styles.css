@@ -771,3 +771,8 @@ body[data-theme="dark"] .person-profile-details,body[data-theme="dark"] .student
 
 /* G1e root fix: the global scrim sits above the RTL drawer unless the open drawer joins its top layer too. */
 .sidebar.open{z-index:1005!important;visibility:visible!important;pointer-events:auto!important}
+
+
+/* G1e root cause: the ID-qualified drawer rule outranks .sidebar.open, leaving the RTL drawer below its scrim. */
+#academy-drawer.sidebar.open{z-index:1006!important;visibility:visible!important;pointer-events:auto!important}
+.sidebar-scrim{z-index:1001!important}
