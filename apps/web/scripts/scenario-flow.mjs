@@ -10,7 +10,7 @@ console.log('SCENARIO START',{origin,timeoutMs:8000,navigationTimeoutMs:12000});
 const check=async(name,fn)=>{console.log('CHECK START',name);await fn();evidence.push(name);console.log('PASS',name)};
 const assert390Layout=async(label)=>{
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
- const drawer=await page.locator('#academy-drawer').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,visible:getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).display!=='none'}}); if(drawer.visible&&(drawer.left < -1 || drawer.right > innerWidth+1 || drawer.width > innerWidth))throw new Error(label+' drawer clipped at 390px: '+JSON.stringify(drawer)); 
+ const drawer=await page.locator('#academy-drawer').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,visible:getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).display!=='none'}}); if(drawer.visible&&(drawer.left < -1 || drawer.right > 390 || drawer.width > 390))throw new Error(label+' drawer clipped at 390px: '+JSON.stringify(drawer)); 
  const geometry=await page.evaluate(()=>{
   const topbar=document.querySelector('.app-topbar'),actions=topbar?.querySelector('.top-actions'),heading=document.querySelector('.compact-heading,.dash-title');
   const controls=['.language-toggle','.notification-wrap button[aria-label="الإشعارات"]','.top-avatar-button'].map(selector=>topbar?.querySelector(selector));
