@@ -318,6 +318,14 @@ assert.ok(app.includes('className="person-email" dir="ltr"')&&styles.includes('t
 assert.ok(app.includes('role="switch" aria-checked={darkMode}')&&app.includes('className={`theme-switch ${darkMode?\'is-on\':\'\'}`}')&&styles.includes('.theme-switch.is-on'),'Dark mode uses a clear accessible switch.');
 console.log('PASS: journal range/date, clear 5/5 assessment scores, admin identity rows and dark-mode switch.');
 
+assert.ok(app.includes('<form className="login-card" onSubmit={submit}>')&&!app.includes('<details className="form-disclosure"><summary>تسجيل الدخول</summary>'),'Login remains visible and is never a collapsible form.');
+assert.ok(app.includes('<form className="chat-compose"')&&!app.includes('<details className="form-disclosure"><summary>محادثة')&&!app.includes('إظهار النموذج'),'Chat composer remains visible and generic disclosure labels are removed.');
+assert.ok(app.includes('<summary>إضافة طالب أو معلم</summary>')&&app.includes('<summary>إنشاء حلقة</summary>')&&app.includes('<summary>إرسال إشعار</summary>'),'Collapsible form toggles use their own action names.');
+assert.ok(styles.includes('#academy-drawer.sidebar{')&&styles.includes('right:0!important;left:auto!important')&&styles.includes('transform:translate3d(110%,0,0)!important'),'RTL drawer is hidden to the right and opens fully inside the viewport.');
+assert.ok(styles.includes('.app-topbar .top-actions{direction:ltr')&&app.includes('className="top-avatar top-avatar-button"')&&app.includes('className="notification-wrap"')&&app.includes('className="top-translate-toggle"'),'Top actions retain profile, notifications, language order.');
+console.log('PASS: login/chat remain open, named form disclosures, RTL drawer containment and top-action order.');
+
+
 
 // Root-cause regressions: zero must use the inherited Arabic UI font; RTL verse/date content is explicitly bidi-isolated; admin user rows use a narrow-screen grid.
 assert.ok(app.includes("function formatPendingCount(value:number){return value===0?'٠':formatDigits(value)}")&&styles.includes('.compact-stats .pending-count{font-family:Amiri,serif!important'),'The accessible pending-zero label must remain an Arabic-Indic numeral.');
