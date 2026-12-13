@@ -15,7 +15,7 @@ create type quran_academy.attendance_status as enum ('present','absent','late','
 create type quran_academy.learning_record_type as enum ('memorization','revision','recitation');
 create type quran_academy.approval_status as enum ('pending','approved','rejected');
 create type quran_academy.postponement_status as enum ('pending','approved','rejected','cancelled');
-create type quran_academy.session_mode as enum ('in_person','online');
+create type quran_academy.session_mode as enum ('in_person','online','hybrid');
 
 create table quran_academy.academies (
  id uuid primary key default gen_random_uuid(),
