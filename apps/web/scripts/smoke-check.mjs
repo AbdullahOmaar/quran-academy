@@ -278,3 +278,6 @@ console.log('PASS: duplicate-name prevention and Zoom time window guards.');
 
 assert.ok(app.includes("dueDate<dateKey(new Date())")&&app.includes("i.student===student&&i.status!=='paid'&&i.amount===value&&i.dueDate===dueDate"),'Invoice creation must reject past due dates and duplicate unpaid invoices.');
 console.log('PASS: invoice due-date and duplicate checks.');
+
+assert.ok(!app.includes("['الإجازة','رواية حفص عن عاصم']")&&!app.includes("['الانضمام','ديسمبر 2026']")&&app.includes("['الطلاب المسندون'"),'Profiles must not fabricate unverified qualifications, enrollment dates or levels.');
+console.log('PASS: profile facts are limited to verified live metrics.');
