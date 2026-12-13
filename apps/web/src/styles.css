@@ -504,12 +504,3 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
 .score-value{display:inline-block!important;direction:ltr!important;unicode-bidi:isolate!important;white-space:nowrap!important;font-family:"DejaVu Sans",Arial,sans-serif!important;font-size:13px!important;font-weight:800!important;font-variant-numeric:lining-nums tabular-nums!important;letter-spacing:0!important;color:inherit!important}
 @media(max-width:640px){.score-value{font-size:13px!important}}
 
-
-/* Owner-approved app bar contract: RTL order from right to left is language, notifications, profile, menu. */
-.app-topbar{direction:rtl!important;justify-content:flex-start!important;padding-inline:clamp(12px,2.4vw,34px)!important;}
-.app-topbar>.top-actions{direction:rtl!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:clamp(8px,1.4vw,16px)!important;margin-inline-start:0!important;margin-inline-end:auto!important;}
-.app-topbar .top-avatar-button{display:grid!important;place-items:center!important;text-decoration:none!important;color:inherit!important;cursor:pointer!important;flex:0 0 40px!important;width:40px!important;height:40px!important;}
-.app-topbar .menu-toggle{display:grid!important;place-items:center!important;flex:0 0 40px!important;width:40px!important;height:40px!important;}
-.app-topbar .notification-wrap{position:relative!important;flex:0 0 40px!important;width:40px!important;height:40px!important;}
-.app-topbar .language-toggle{flex:0 0 40px!important;width:40px!important;min-width:40px!important;height:40px!important;}
-@media(max-width:720px){.app-topbar{height:62px!important;min-height:62px!important;padding-inline:12px!important}.app-topbar>.top-actions{gap:8px!important}.app-topbar .top-avatar-button,.app-topbar .menu-toggle,.app-topbar .notification-wrap,.app-topbar .language-toggle{flex-basis:36px!important;width:36px!important;min-width:36px!important;height:36px!important}}
