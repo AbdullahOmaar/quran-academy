@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, type ReactNode, type FormEvent, type Dispatch, type SetStateAction } from 'react'
 import { enqueueLocalSnapshot, flushLocalOutbox, signInAcademy, signOutAcademy, SyncIndicator } from './lib/sync'
-import { Link, Navigate, Route, Routes, useSearchParams, useLocation } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { readLanguage, translate, type Language } from './i18n'
 import {
   BookOpen, ArrowLeft, ArrowUpLeft, CalendarDays, Check, CheckCircle2,
@@ -148,7 +148,6 @@ function LoginPage({onLogin,people}:{onLogin:(u:User)=>void;people:AcademyPerson
 
 function AppShell({user,onLogout,children,sessions}:{user:User;onLogout:()=>void;children:ReactNode;sessions:SessionRecord[]}) {
  const location=useLocation()
- const navigate=useNavigate()
  const [mobile,setMobile]=useState(false)
  const [notificationsOpen,setNotificationsOpen]=useState(false)
  const [notifications,setNotifications]=useStoredState<AcademyNotification[]>('ward-notifications-v1',[])
@@ -233,6 +232,7 @@ function StudentPage({user,onLogout,sessions,assessments,postponements,setPostpo
  const [profileName]=useState(user.name)
  const mySessions=sessions.filter(s=>s.student===user.name||s.students?.includes(user.name)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
  const nextSession=mySessions.find(s=>s.status==='planned'||s.status==='active')
+ const completedSessions=mySessions.filter(s=>s.status==='completed')
  const myAssessments=assessments.filter(a=>a.student===user.name)
  const myWirdEntries=wirdEntries.filter(entry=>entry.student===user.name)
  const myAttendance=attendance.filter(a=>a.student===user.name)
