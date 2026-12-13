@@ -305,6 +305,9 @@ console.log('PASS: invoice due-date and duplicate checks.');
 
 assert.ok(!app.includes("['الإجازة','رواية حفص عن عاصم']")&&!app.includes("['الانضمام','ديسمبر 2026']")&&app.includes("['الطلاب المسندون'"),'Profiles must not fabricate unverified qualifications, enrollment dates or levels.');
 console.log('PASS: profile facts are limited to verified live metrics.');
+assert.ok(app.includes("tr('المستوى الأول','Level 1')")===false&&!app.includes('معلّم معتمد داخل الأكاديمية')&&!app.includes('Certified academy teacher'),'Profile must not claim an unverified level or certification.');
+assert.ok(app.includes("tr('حفظ التعديلات','Save changes')")&&app.includes("tr('مشاركة','Share')")&&app.includes("tr('الطلاب المسندون','Assigned students')"),'Profile actions and teacher metrics must be localized in English.');
+console.log('PASS: profile claims and visible controls are safe and bilingual.');
 
 assert.ok(app.includes("new CustomEvent('ward-local-state',{detail:{key,value}})")&&app.includes("window.addEventListener('ward-local-state',onLocalState)"),'Shared local domains must synchronize across components in the same tab, including notifications and profile state.');
 console.log('PASS: same-tab shared state synchronization.');
