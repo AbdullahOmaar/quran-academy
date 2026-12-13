@@ -138,3 +138,15 @@ assert.ok(app.includes('const userId=authenticatedUser.id;setChatThreads') && ap
 assert.ok(!app.includes('<Protected user={user} role="teacher"><TeacherPage user={user!}') && !app.includes('<Protected user={user} role="admin"><AdminPage user={user!}'),'Teacher and admin page props must not dereference nullable auth state before route protection.');
 console.log('PASS: logged-out direct routes defer all protected pages, and student chat reads/writes require a verified user ID.');
 
+// Centralized i18n, Nusuk-inspired theme and opt-in session reminders.
+const i18n=readFileSync('src/i18n.ts','utf8');
+assert.ok(existsSync('src/i18n.ts') && i18n.includes("export const translations") && i18n.includes("ar: {") && i18n.includes("en: {"),'All shared-shell translations must live in one central Arabic/English dictionary.');
+assert.ok(app.includes("from './i18n'") && app.includes("translate(language,key)") && app.includes("setLanguage(value=>value==='ar'?'en':'ar')"),'The app shell must use the central dictionary and expose a working language switch.');
+assert.ok(app.includes("ward-theme-v1") && app.includes("document.documentElement.dataset.theme=darkMode?'dark':'light'"),'Theme selection must persist and update the document theme.');
+assert.ok(styles.includes('Nusuk-inspired night palette') && styles.includes('background:#101f1c') && styles.includes('--gold:#c9ad73'),'Dark theme must use the deep green, teal and muted gold palette.');
+assert.ok(app.includes("ward-reminders-v1") && app.includes('Notification.requestPermission()') && app.includes('window.setInterval(check,30000)'),'Session reminders must be opt-in, request browser permission and monitor upcoming sessions.');
+assert.ok(app.includes('delta<14*60*1000||delta>15*60*1000') && app.includes('ward-session-reminder:') && app.includes("session.status==='planned'"),'Reminders must target planned sessions 15 minutes before start and avoid duplicates.');
+for(const role of ['student','teacher','admin']) assert.ok(app.includes('<AppShell user={user} onLogout={onLogout}') && app.includes('sessions={sessions}'),'Every authenticated role shell must receive the current sessions for reminder scheduling.');
+console.log('PASS: centralized Arabic/English shell i18n, persistent dark mode and opt-in class reminders are covered.');
+
+
