@@ -204,6 +204,7 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
         existing = lookupAfterInsert.data
         lookupError = lookupAfterInsert.error
         if (lookupError) return { state: 'error' as const, message: lookupError.message }
+        if (!existing) return { state: 'error' as const, message: 'لم يظهر أمر المزامنة ضمن حسابك؛ أوقفنا الإرسال لحماية عزل الحسابات.' }
       }
 
       if (existing?.status === 'applied' || existing?.status === 'synced') {
