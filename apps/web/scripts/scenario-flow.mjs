@@ -74,7 +74,8 @@ try{
  await page.waitForFunction(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer)return false;const r=drawer.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.width<=innerWidth},{},{timeout:3000});
  const drawerBounds=await page.locator('#academy-drawer').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}});
  if(drawerBounds.left < -1 || drawerBounds.right > 391 || drawerBounds.width > 390)throw new Error('Open teacher drawer must fit completely in 390px viewport: '+JSON.stringify(drawerBounds));
- await page.screenshot({path:path.join(out,'04-teacher-drawer-mobile.png'),fullPage:false});
+ if(await page.locator('#academy-drawer .drawer-tools .theme-mode-control').count()!==1||await page.locator('#academy-drawer .drawer-tools button').count()<2)throw new Error('Teacher drawer must contain display and reminder controls moved from the dots menu');
+ await page.screenshot({path:path.join(out,'04-teacher-drawer-mobile-390px.png'),fullPage:false});
  await page.locator('#academy-drawer .close-side').click();
  await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
  await page.setViewportSize({width:1440,height:1000});
@@ -85,8 +86,17 @@ try{
   await header.locator('.mobile-toggle').waitFor();
   await header.locator('.top-date').waitFor();
   await header.getByText(/مرحبًا،/).waitFor();
-  await header.locator('.top-tools-trigger').waitFor();
+  await header.locator('.top-language-toggle').waitFor();
+  if(await header.locator('.top-tools-trigger,.top-tools-menu,.top-tool').count())throw new Error('Dots menu must not exist in the app bar');
+  const languageButton=header.locator('.top-language-toggle');
+  if((await languageButton.textContent())?.trim()!=='EN')throw new Error('Arabic UI must show EN as the language switch');
+  await languageButton.click();
+  if((await languageButton.textContent())?.trim()!=='عربي')throw new Error('English UI must show عربي as the language switch');
+  await languageButton.click();
   await header.locator('.notification-wrap .top-icon').waitFor();
+  const controlOrder=await header.locator('.top-actions').evaluate(el=>['.top-language-toggle','.notification-wrap','.top-avatar-button'].map(sel=>[...el.children].indexOf(el.querySelector(sel))));
+  if(controlOrder.some(x=>x<0)||!(controlOrder[0]<controlOrder[1]&&controlOrder[1]<controlOrder[2]))throw new Error('RTL app bar action order must be language, notifications, profile: '+JSON.stringify(controlOrder));
+  if(await header.locator('.top-tools-trigger,.top-tools-menu').count())throw new Error('Dots menu must be removed');
   const profile=header.locator('.top-avatar-button');
   if(await profile.getAttribute('href')!=='/teacher?tab=profile')throw new Error('Teacher avatar must link to teacher profile');
   const initialDrawer=await page.locator('#academy-drawer').evaluate(el=>({open:el.classList.contains('open'),hidden:el.getAttribute('aria-hidden'),visibility:getComputedStyle(el).visibility}));
@@ -164,10 +174,10 @@ try{
  await page.setViewportSize({width:390,height:844});
  await assert390Layout('Student overview');
  await page.screenshot({path:path.join(out,'07-student-overview-mobile-390px.png'),fullPage:true});
- await page.screenshot({path:path.join(out,'appbar-student-390px.png'),clip:{x:0,y:0,width:390,height:190}});
- await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:path.join(out,'appbar-student-desktop.png'),clip:{x:0,y:0,width:1440,height:190}});await page.setViewportSize({width:390,height:844});
+ await page.screenshot({path:path.join(out,'appbar-student-390px.png'),clip:{x:0,y:0,width:390,height:320}});
+ await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:path.join(out,'appbar-student-desktop.png'),clip:{x:0,y:0,width:1440,height:320}});await page.setViewportSize({width:390,height:844});
  const studentProfile=page.locator('.app-topbar .top-avatar-button');if(await studentProfile.getAttribute('href')!=='/student?tab=profile')throw new Error('Student avatar must link to student profile');await studentProfile.click();await page.locator('.fb-profile').waitFor();if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Student avatar must not open the drawer');
- await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.screenshot({path:path.join(out,'08-student-drawer-mobile.png'),fullPage:false});await page.locator('#academy-drawer .close-side').click();
+ await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();if(await page.locator('#academy-drawer .drawer-tools .theme-mode-control').count()!==1||await page.locator('#academy-drawer .drawer-tools button').count()<2)throw new Error('Student drawer must contain display and reminder controls moved from the dots menu');await page.screenshot({path:path.join(out,'08-student-drawer-mobile-390px.png'),fullPage:false});await page.locator('#academy-drawer .close-side').click();
  await page.setViewportSize({width:1440,height:1000});
  await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
  await check('Student opens the matching private chat thread and refresh keeps messages',async()=>{
@@ -216,9 +226,13 @@ try{
  await page.screenshot({path:path.join(out,'09-admin-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await assert390Layout('Admin overview');
- await page.screenshot({path:path.join(out,'appbar-admin-390px.png'),clip:{x:0,y:0,width:390,height:190}});
+ await page.screenshot({path:path.join(out,'appbar-admin-390px.png'),clip:{x:0,y:0,width:390,height:320}});
  await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:path.join(out,'appbar-admin-desktop.png'),clip:{x:0,y:0,width:1440,height:190}});await page.setViewportSize({width:390,height:844});
  const adminProfile=page.locator('.app-topbar .top-avatar-button');if(await adminProfile.getAttribute('href')!=='/admin?tab=profile')throw new Error('Admin avatar must link to admin profile');await adminProfile.click();await page.getByRole('heading',{name:'ملفي الشخصي'}).waitFor();if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Admin avatar must not open the drawer');await page.goto(origin+'/admin',{waitUntil:'domcontentloaded'});
+ await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();
+ if(await page.locator('#academy-drawer .drawer-tools .theme-mode-control').count()!==1||await page.locator('#academy-drawer .drawer-tools button').count()<2)throw new Error('Admin drawer must contain display and reminder controls moved from the dots menu');
+ await page.screenshot({path:path.join(out,'11-admin-drawer-mobile-390px.png'),fullPage:false});
+ await page.locator('#academy-drawer .close-side').click();
  await page.screenshot({path:path.join(out,'10-admin-overview-mobile-390px.png'),fullPage:true});
  await page.setViewportSize({width:1440,height:1000});
  await page.goto(origin+'/admin?tab=chats',{waitUntil:'domcontentloaded'});
