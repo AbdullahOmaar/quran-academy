@@ -121,8 +121,8 @@ try{
   const bell=header.locator('.notification-wrap .top-icon');
   await bell.waitFor();
   if(await bell.locator('.notification-dot').count()!==1)throw new Error('Outline notification bell must retain its small gold dot');
-  const controlOrder=await header.locator('.top-actions').evaluate(el=>['.top-avatar-button','.notification-wrap','.top-translate-toggle'].map(sel=>[...el.children].indexOf(el.querySelector(sel))));
-  if(controlOrder.some(x=>x<0)||!(controlOrder[0]<controlOrder[1]&&controlOrder[1]<controlOrder[2]))throw new Error('RTL app bar action order must be profile, notifications, Translate: '+JSON.stringify(controlOrder));
+  const controlOrder=await header.locator('.top-actions').evaluate(el=>['.top-translate-toggle','.notification-wrap','.top-avatar-button'].map(sel=>[...el.children].indexOf(el.querySelector(sel))));
+  if(controlOrder.some(x=>x<0)||!(controlOrder[0]<controlOrder[1]&&controlOrder[1]<controlOrder[2]))throw new Error('App bar DOM order must be Translate, notifications, profile so avatar is leftmost in RTL: '+JSON.stringify(controlOrder));
   if(await header.locator('.top-tools-trigger,.top-tools-menu').count())throw new Error('Dots menu must be removed');
   const profile=header.locator('.top-avatar-button');
   if(await profile.getAttribute('href')!=='/teacher?tab=profile')throw new Error('Teacher avatar must link to teacher profile');
