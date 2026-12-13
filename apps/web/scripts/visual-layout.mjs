@@ -11,18 +11,20 @@ const results = [];
 
 async function login(page, role) {
   const email = role === 'student' ? 'youssef@ward.demo' : 'ahmed@ward.demo';
-  await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
+  await page.goto(origin + '/login', { waitUntil: 'domcontentloaded', timeout: 15000 });
   await page.locator('input[type="email"]').fill(email);
   await page.locator('input[type="password"]').fill('ward123');
   await page.locator('button[type="submit"]').click();
-  await page.waitForURL(role === 'student' ? '**/student' : '**/teacher');
-  await page.goto(origin + '/' + role + '?tab=profile', { waitUntil: 'domcontentloaded' });
-  await page.locator('.fb-cover').waitFor({ state: 'visible' });
+  await page.waitForURL(role === 'student' ? '**/student' : '**/teacher', { timeout: 8000 });
+  await page.goto(origin + '/' + role + '?tab=profile', { waitUntil: 'domcontentloaded', timeout: 15000 });
+  await page.locator('.fb-cover').waitFor({ state: 'visible', timeout: 8000 });
 }
 
 for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-1440',width:1440,height:1000}]) {
   for (const role of ['student','teacher']) {
     const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 });
+    page.setDefaultTimeout(10000);
+    page.setDefaultNavigationTimeout(15000);
     try {
       await login(page, role);
       const metrics = await page.evaluate(() => {
