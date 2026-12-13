@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { createOperation } from './operations.js'
 import type { AcademyOperation, AcademyOperationType } from './operations.js'
 
-type SyncState = 'not_configured' | 'waiting_for_auth' | 'pending' | 'synced' | 'error'
+type SyncState = 'not_configured' | 'waiting_for_auth' | 'pending' | 'idle' | 'synced' | 'error'
 type PendingSnapshot = {
   id: string
   storageKey: string
@@ -319,6 +319,7 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
 
     let items = readTypedOutbox()
     const owned = items.filter(item => item.authUserId === user.id)
+    const hadOwnedOperations = owned.length > 0
     for (const item of owned) {
       if (item.nextAttemptAt && Date.parse(item.nextAttemptAt) > Date.now()) continue
       const operation = item.operation
@@ -377,9 +378,10 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
     if (remaining.some(item => item.lastError)) {
       return { state: 'error' as const, message: 'توجد عملية لم تُطبق؛ راجع سبب التعارض قبل إعادة المحاولة.' }
     }
-    return remaining.length
-      ? { state: 'pending' as const, message: 'تم استلام العمليات في الطابور؛ في انتظار تأكيد تطبيقها على سجلات الأكاديمية.' }
-      : { state: 'synced' as const, message: 'أكدت المعالجة الخلفية تطبيق العمليات على سجلات الأكاديمية.' }
+    if (remaining.length) return { state: 'pending' as const, message: 'تم استلام العمليات في الطابور؛ في انتظار تأكيد تطبيقها على سجلات الأكاديمية.' }
+    return hadOwnedOperations
+      ? { state: 'synced' as const, message: 'أكدت المعالجة الخلفية تطبيق كل العمليات التي كانت معلقة على هذا الجهاز.' }
+      : { state: 'idle' as const, message: 'لا توجد عمليات معلقة لإرسالها؛ هذا لا يؤكد أن كل بيانات الأكاديمية متزامنة.' }
   })().finally(() => { activeTypedFlush = null })
   return activeTypedFlush
 }
@@ -409,7 +411,7 @@ export function getLocalSyncStatus(): { state: SyncState; pending: number; messa
   if (pending && lastAuthError) return { state: 'error', pending, message: `فشل تسجيل الدخول السحابي: ${lastAuthError}` }
   return pending
     ? { state: 'pending', pending, message: `في انتظار المزامنة: ${pending} عنصر` }
-    : { state: 'waiting_for_auth', pending: 0, message: 'جاهز للمزامنة بعد تسجيل الدخول بحساب أكاديمي حقيقي.' }
+    : { state: 'idle', pending: 0, message: 'لا توجد عمليات معلقة على هذا الجهاز؛ هذا لا يؤكد أن كل بيانات الأكاديمية متزامنة.' }
 }
 
 /**
@@ -426,7 +428,7 @@ export function flushLocalOutbox(): Promise<{ state: SyncState; message: string 
     : readOutbox().length
   return Promise.resolve(pending
     ? { state: 'pending' as const, message: 'البيانات القديمة محفوظة محليًا على هذا الجهاز؛ لا نرفع لقطات الحالة الكاملة.' }
-    : { state: config ? 'synced' as const : 'not_configured' as const, message: 'لا توجد لقطات محلية تنتظر الإرسال.' })
+    : { state: config ? 'idle' as const : 'not_configured' as const, message: 'لا توجد لقطات تنتظر الإرسال؛ التخزين المحلي يظل نسخة على هذا الجهاز وليس دليلًا على اكتمال المزامنة.' })
 }
 
 export async function signInAcademy(email: string, password: string): Promise<AcademyAuthIdentity> {
