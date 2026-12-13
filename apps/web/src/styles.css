@@ -502,3 +502,50 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
 .app-topbar .notification-wrap .top-icon .notification-dot{position:absolute;top:7px;right:7px;width:5px;height:5px;border:0;border-radius:50%;background:#c89d5d;box-shadow:none;}
 .top-actions{gap:12px;}
 @media(max-width:720px){.app-topbar .top-translate-toggle,.app-topbar .notification-wrap .top-icon{flex-basis:34px;width:34px;height:34px}.top-actions{gap:9px}}
+
+
+/* Nusuk-referenced drawer and real account photo treatment (Wird brand tokens). */
+#academy-drawer.sidebar{box-sizing:border-box;width:min(318px,calc(100vw - 24px));max-width:100vw;padding:0;gap:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:var(--card-bg,#fffefa);color:var(--card-text,#243b31);border:1px solid var(--card-border,#e9e8df);border-left:0;box-shadow:18px 0 48px rgba(16,46,43,.18)}
+.drawer-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px 14px;border-bottom:1px solid var(--card-border,#e9e8df)}
+.drawer-header .side-brand{padding:0;border:0;min-width:0}
+.drawer-header .brand{gap:9px}
+.drawer-header .close-side{flex:0 0 36px;width:36px;height:36px;border:1px solid var(--card-border,#e9e8df);background:var(--card-soft,#f1f4ef);color:var(--card-text,#243b31);border-radius:11px}
+.side-user{display:flex;align-items:center;gap:12px;margin:15px 15px 13px;padding:15px;border:1px solid var(--card-border,#e9e8df);border-radius:16px;background:var(--card-soft,#f1f4ef);min-width:0}
+.drawer-avatar-button{position:relative;display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;padding:0;overflow:hidden;border:2px solid var(--gold,#c89d5d);border-radius:50%;background:var(--card-bg-raised,#fff);color:var(--card-muted,#6d8176);cursor:pointer}
+.drawer-avatar-button img{width:100%;height:100%;object-fit:cover;display:block}
+.drawer-avatar-camera{position:absolute;inset:auto 0 0 auto;display:grid;place-items:center;width:22px;height:22px;border:2px solid var(--card-soft,#f1f4ef);border-radius:50%;background:var(--gold,#c89d5d);color:#243b31}
+.side-user-details{display:grid;gap:4px;min-width:0;flex:1}
+.side-user-details>b{font-size:13px;line-height:1.5;overflow-wrap:anywhere;color:var(--card-text,#243b31)}
+.side-user-details>small{font-size:10px;color:var(--card-muted,#718078);overflow-wrap:anywhere}
+.drawer-role-chip{justify-self:start;padding:4px 9px;border-radius:20px;background:rgba(200,157,93,.16);color:var(--gold,#9b783e);font-size:10px;font-weight:700}
+.drawer-photo-input{display:none}
+.drawer-photo-error{display:block;margin:0 18px 10px;color:#b44b40;font-size:10px;line-height:1.6}
+.drawer-section-label{padding:8px 22px;color:var(--card-muted,#718078);font-size:10px;font-weight:750;letter-spacing:.04em}
+.side-nav{display:grid;gap:4px;padding:0 13px 13px}
+.side-nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 13px;border:1px solid transparent;border-radius:12px;color:var(--card-muted,#718078);font-size:12px;font-weight:600;transition:background .16s ease,color .16s ease,border-color .16s ease}
+.side-nav a svg{width:18px;height:18px;flex:0 0 18px;stroke-width:1.8}
+.side-nav a.selected,.side-nav a:hover{background:var(--card-soft,#eef3ed);border-color:var(--card-border,#e9e8df);color:var(--teal,#326b56)}
+.drawer-tools{display:grid;gap:8px;margin:4px 13px 12px;padding:12px 0;border-top:1px solid var(--card-border,#e9e8df);border-bottom:1px solid var(--card-border,#e9e8df)}
+.drawer-tools .drawer-section-label{padding:2px 9px 6px}
+.drawer-tools>button{display:flex;align-items:center;gap:11px;width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--card-border,#e9e8df);border-radius:12px;background:var(--card-soft,#f1f4ef);color:var(--card-text,#58776b);font-size:11px;font-weight:650;text-align:start;cursor:pointer}
+.drawer-tools>button>svg{flex:0 0 18px}
+.drawer-tools>button>span:nth-child(2){flex:1}
+.drawer-tools .theme-switch{margin-inline-start:auto}
+.drawer-setting-state{margin-inline-start:auto;color:var(--card-muted,#718078);font-size:9px}
+.drawer-setting-state.enabled{color:var(--teal,#326b56)}
+.drawer-sync{padding:2px 8px}
+.side-bottom{margin-top:auto;padding:13px 15px 17px;border-top:1px solid var(--card-border,#e9e8df)}
+.side-bottom>.drawer-logout{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;padding:11px 14px;border:1px solid rgba(180,75,64,.22);border-radius:12px;background:rgba(180,75,64,.08);color:#b44b40;font-size:12px;font-weight:750;cursor:pointer}
+.top-actions{gap:13px}
+.top-avatar-button{display:grid;place-items:center;overflow:hidden;border:1px solid var(--card-border,#e9e8df);background:var(--card-soft,#f1f4ef);color:var(--card-muted,#718078)}
+.top-avatar-button img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.top-avatar-button svg{width:19px;height:19px;stroke-width:1.7}
+:root[data-theme="dark"] #academy-drawer.sidebar{background:var(--card-bg)!important;border-color:var(--card-border)!important;color:var(--card-text)!important}
+:root[data-theme="dark"] .drawer-header,:root[data-theme="dark"] .side-bottom,:root[data-theme="dark"] .drawer-tools{border-color:var(--card-border)!important}
+:root[data-theme="dark"] .side-user,:root[data-theme="dark"] .drawer-tools>button,:root[data-theme="dark"] .side-nav a.selected,:root[data-theme="dark"] .side-nav a:hover{background:var(--card-soft)!important;border-color:var(--card-border)!important;color:var(--card-text)!important}
+:root[data-theme="dark"] .drawer-header .close-side{background:var(--card-soft)!important;border-color:var(--card-border)!important;color:var(--card-text)!important}
+:root[data-theme="dark"] .side-user-details>b{color:var(--card-text)!important}
+:root[data-theme="dark"] .side-user-details>small,:root[data-theme="dark"] .drawer-section-label{color:var(--card-muted)!important}
+:root[data-theme="dark"] .drawer-avatar-button{background:var(--card-bg-raised)!important}
+@media(max-width:720px){#academy-drawer.sidebar{width:min(318px,calc(100vw - 24px));max-height:100dvh}.side-nav a{min-height:45px}.drawer-tools>button{min-height:47px}}
+@media(prefers-reduced-motion:reduce){.side-nav a{transition:none}}
