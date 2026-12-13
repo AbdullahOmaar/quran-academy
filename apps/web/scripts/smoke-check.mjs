@@ -162,7 +162,7 @@ assert.ok(!app.includes('active={nav.find(x=>x[0]===tab)'),'Role shell must not 
 console.log('PASS: logical sidebar alignment and responsive card grid regression guards.');
 
 // Profile entrypoint and pinned chat composer regressions.
-assert.ok(app.includes('top-avatar-button') && app.includes('navigate(`${roleHomes[user.role]}?tab=profile`)'),'Student and teacher profiles must open from the top-bar avatar.');
+assert.ok(app.includes('top-avatar-button') && app.includes('to={`${roleHomes[user.role]}?tab=profile`}'),'The profile entrypoint must live inside the left drawer opened by the top-bar avatar.');
 assert.ok(!app.includes("['/student?tab=profile'") && !app.includes("['/teacher?tab=profile'"),'Student and teacher profile entrypoints must be consolidated into the top-bar avatar.');
 assert.ok(app.includes('className="chat-workspace"') && styles.includes('.chat-workspace .chat-compose{position:sticky;bottom:0') && styles.includes('.chat-workspace .chat-messages{flex:1 1 auto'),'Chat composer must stay visible at the bottom while messages scroll.');
 console.log('PASS: role-specific profile entrypoint and bottom-pinned student/teacher chat composer are covered.');
