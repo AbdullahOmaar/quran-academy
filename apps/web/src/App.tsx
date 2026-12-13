@@ -16,6 +16,9 @@ const demoUsers: User[] = [
   {id:'t1',name:'الشيخ أحمد عبد الرحمن',role:'teacher',email:'ahmed@ward.demo',title:'معلّم القرآن الكريم'},
   {id:'a1',name:'مدير الأكاديمية',role:'admin',email:'admin@ward.demo',title:'إدارة وِرد أكاديمي'}
 ]
+
+const defaultAvatars:Record<string,string>={'youssef@ward.demo':'https://randomuser.me/api/portraits/men/32.jpg','يوسف محمد':'https://randomuser.me/api/portraits/men/32.jpg','ahmed@ward.demo':'https://randomuser.me/api/portraits/men/52.jpg','الشيخ أحمد عبد الرحمن':'https://randomuser.me/api/portraits/men/52.jpg','admin@ward.demo':'https://randomuser.me/api/portraits/men/75.jpg','مدير الأكاديمية':'https://randomuser.me/api/portraits/men/75.jpg','maryam@ward.demo':'https://randomuser.me/api/portraits/women/44.jpg','مريم علي':'https://randomuser.me/api/portraits/women/44.jpg','omar@ward.demo':'https://randomuser.me/api/portraits/men/22.jpg','عمر خالد':'https://randomuser.me/api/portraits/men/22.jpg','sara@ward.demo':'https://randomuser.me/api/portraits/women/68.jpg','سارة محمود':'https://randomuser.me/api/portraits/women/68.jpg','khaled@ward.demo':'https://randomuser.me/api/portraits/men/41.jpg','خالد سمير':'https://randomuser.me/api/portraits/men/41.jpg','mariam.teacher@ward.demo':'https://randomuser.me/api/portraits/women/65.jpg','الأستاذة مريم خالد':'https://randomuser.me/api/portraits/women/65.jpg','hassan@ward.demo':'https://randomuser.me/api/portraits/men/85.jpg','الشيخ حسن علي':'https://randomuser.me/api/portraits/men/85.jpg'}
+function defaultAvatarFor(key:string){if(defaultAvatars[key])return defaultAvatars[key];let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))%90;return `https://randomuser.me/api/portraits/men/${h}.jpg`}
 const roleNames:Record<Role,string> = {student:'الطالب',teacher:'المعلم',admin:'الأدمن',guardian:'ولي الأمر'}
 const roleHomes:Record<Role,string> = {student:'/student',teacher:'/teacher',admin:'/admin',guardian:'/guardian'}
 
@@ -203,7 +206,7 @@ function AppShell({user,onLogout,children,sessions}:{user:User;onLogout:()=>void
  const [language,setLanguage]=useState<Language>(readLanguage)
  const [darkMode,setDarkMode]=useState(()=>{try{return localStorage.getItem('ward-theme-v1')==='dark'}catch{return false}})
  const [remindersEnabled,setRemindersEnabled]=useState(()=>{try{return localStorage.getItem('ward-reminders-v1')==='enabled'}catch{return false}})
- const [profilePhoto,setProfilePhoto]=useState(()=>{try{return localStorage.getItem('ward-profile-photo-v1:'+user.id)||''}catch{return ''}})
+ const [profilePhoto,setProfilePhoto]=useState(()=>{try{return localStorage.getItem('ward-profile-photo-v1:'+user.id)||defaultAvatarFor(user.email)}catch{return defaultAvatarFor(user.email)}})
  const [profilePhotoError,setProfilePhotoError]=useState('')
  const profilePhotoInput=useRef<HTMLInputElement>(null)
  const t=(key:Parameters<typeof translate>[1])=>translate(language,key)
@@ -260,7 +263,7 @@ function Empty({title,desc}:{title:string;desc:string}){return <div className="e
 
 function FacebookProfile({role,initialName,userId,stats}:{role:'student'|'teacher';initialName:string;userId:string;stats?:{studentProgress?:number;attendanceRate?:number;studentCount?:number;averageRating?:number|null}}) {
  const [profile,setProfile]=useStoredState<{name:string;bio:string}>(`ward-profile-v1-${role}-${userId}`,{name:initialName,bio:role==='student'?'رحلتي مع القرآن الكريم — حفظٌ ومراجعةٌ وخطوةٌ كل يوم.':'معلّم القرآن الكريم وأحكام التجويد؛ أرافق الطلاب في رحلة الحفظ والإتقان.'});
- const [profilePhoto,setProfilePhoto]=useState(()=>{try{return localStorage.getItem('ward-profile-photo-v1:'+userId)||''}catch{return ''}});
+ const [profilePhoto,setProfilePhoto]=useState(()=>{try{return localStorage.getItem('ward-profile-photo-v1:'+userId)||defaultAvatarFor(initialName)}catch{return defaultAvatarFor(initialName)}});
  useEffect(()=>{const onPhoto=(event:Event)=>{const detail=(event as CustomEvent<{userId:string;photo:string}>).detail;if(detail?.userId===userId)setProfilePhoto(detail.photo)};window.addEventListener('ward-profile-photo-updated',onPhoto);return()=>window.removeEventListener('ward-profile-photo-updated',onPhoto)},[userId]);
  const profileAvatar=profilePhoto?<img src={profilePhoto} alt="صورة الملف الشخصي"/>:<UserRound size={42}/>;
  const postAvatar=profilePhoto?<img src={profilePhoto} alt=""/>:<UserRound size={18}/>;
@@ -422,7 +425,7 @@ function StudentRow({name,level,progress,onView}:{name:string;level:string;progr
 
 function AdminPage({user,onLogout,sessions,setSessions,groups,setGroups,postponements,setPostponements,people,setPeople,attendance,wirdEntries,assessments,teacherReviews,chatThreads,invoices,setInvoices,certificates,setCertificates}:{user:User;onLogout:()=>void;sessions:SessionRecord[];setSessions:Dispatch<SetStateAction<SessionRecord[]>>;groups:AcademyGroup[];setGroups:Dispatch<SetStateAction<AcademyGroup[]>>;postponements:PostponementRequest[];setPostponements:Dispatch<SetStateAction<PostponementRequest[]>>;people:AcademyPerson[];setPeople:Dispatch<SetStateAction<AcademyPerson[]>>;attendance:AttendanceRecord[];wirdEntries:WirdEntry[];assessments:TeacherAssessment[];teacherReviews:TeacherReview[];chatThreads:Record<string,string[]>;invoices:AcademyInvoice[];setInvoices:Dispatch<SetStateAction<AcademyInvoice[]>>;certificates:AcademyCertificate[];setCertificates:Dispatch<SetStateAction<AcademyCertificate[]>>}) {
  const [searchParams,setSearchParams]=useSearchParams()
- const [profilePhoto,setProfilePhoto]=useState(()=>{try{return localStorage.getItem('ward-profile-photo-v1:'+user.id)||''}catch{return ''}})
+ const [profilePhoto,setProfilePhoto]=useState(()=>{try{return localStorage.getItem('ward-profile-photo-v1:'+user.id)||defaultAvatarFor(user.email)}catch{return defaultAvatarFor(user.email)}})
  useEffect(()=>{const onPhoto=(event:Event)=>{const detail=(event as CustomEvent<{userId:string;photo:string}>).detail;if(detail?.userId===user.id)setProfilePhoto(detail.photo)};window.addEventListener('ward-profile-photo-updated',onPhoto);return()=>window.removeEventListener('ward-profile-photo-updated',onPhoto)},[user.id])
  const tab=searchParams.get('tab')||'home'
  const setTab=(next:string)=>setSearchParams(next==='home'?{}:{tab:next})
