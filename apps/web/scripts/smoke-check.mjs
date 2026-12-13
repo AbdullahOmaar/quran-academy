@@ -187,7 +187,7 @@ assert.ok(sync.includes("if (!config) throw new Error")&&sync.includes("await su
 assert.ok(app.includes("if(authConfigured)return null")&&app.includes("allowDemo={!authConfigured}")&&app.includes('<div className="demo-access">'),'Demo shortcuts remain visible, but configured deployments must disable local demo authentication and never fall back from Supabase Auth.');
 assert.ok(app.includes('const authScope=authConfigured?(user?.authUserId||user?.id||\'anonymous\'):\'demo\'')&&app.includes('keyRef.current!==key')&&app.includes('readStoredState(key,initialRef.current)'),'Persisted state must reload safely when the active Auth identity changes.');
 assert.ok(app.includes('ward-profile-v1-${role}-${userId}')&&app.includes('userId={user.id}')&&app.includes('ward-notifications-auth-${user.authUserId||user.id}')&&app.includes('ward-people-auth-${authScope}'),'Profile, notifications and app records must be partitioned by stable account identity.');
-assert.ok(sync.includes('const userScope = `-auth-${user.id}`')&&sync.includes('readOutbox().filter(item => item.storageKey.includes(userScope))'),'A logged-in account may only flush its own scoped local snapshots.');
+assert.ok(sync.includes('readOutbox().filter(item => item.storageKey.includes(`-auth-${activeAuthUserId}`))')&&sync.includes('البيانات القديمة محفوظة محليًا')&&!sync.includes("operation_type: 'ui_state_snapshot'"),'Legacy snapshots remain local to the active account; only typed domain operations are uploaded.');
 console.log('PASS: Supabase Auth identity, active membership, role mapping and demo isolation contracts.');
  
 // Owner-requested app shell and role-permission invariants.
