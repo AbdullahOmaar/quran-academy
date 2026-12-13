@@ -55,7 +55,7 @@ Deno.serve(async (request: Request) => {
 
   const name = typeof payload.name === "string" ? payload.name.trim() : ""
   const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : ""
-  const phone = typeof payload.phone === "string" ? payload.phone.replace(/\\D/g, "") : ""
+  const phone = typeof payload.phone === "string" ? payload.phone.replace(/\D/g, "") : ""
   const role = payload.role
   const branchId = typeof payload.branchId === "string" && payload.branchId.trim() ? payload.branchId.trim() : null
 
