@@ -76,7 +76,7 @@ function HomePage({onDemoLogin}:{onDemoLogin:(u:User)=>void}){return <div classN
 function LoginPage({onLogin,people}:{onLogin:(u:User)=>void;people:AcademyPerson[]}) {
  const [email,setEmail]=useState('youssef@ward.demo'),[password,setPassword]=useState('ward123'),[error,setError]=useState('')
  const navigate=useNavigate()
- function submit(e:FormEvent){e.preventDefault();const demo=demoUsers.find(u=>u.email===email.trim());const person=people.find(p=>p.email===email.trim());const found:User|undefined=demo||(person?{id:person.id,name:person.name,role:person.role==='طالب'?'student':'teacher',email:person.email,title:person.role}:undefined);if(!found||password.length<4){setError('بيانات الدخول غير صحيحة. استخدم حسابًا تجريبيًا أو حسابًا أضافته الإدارة.');return}onLogin(found);navigate(roleHomes[found.role])}
+ function submit(e:FormEvent){e.preventDefault();const demo=demoUsers.find(u=>u.email===email.trim());const person=people.find(p=>p.email===email.trim());const found:User|undefined=demo||(person?{id:person.id,name:person.name,role:person.role==='طالب'?'student':'teacher',email:person.email,title:person.role}:undefined);if(!found||password!=='ward123'){setError('بيانات الدخول غير صحيحة. استخدم كلمة المرور التجريبية: ward123.');return}onLogin(found);navigate(roleHomes[found.role])}
  return <div className="login-page"><PublicHeader/><div className="login-shell">
    <div className="login-decoration"><span className="eyebrow">مرحبًا بعودتك</span><h1>أهلًا بك في<br/><em>وِرد أكاديمي</em></h1><p>تابع رحلتك التعليمية من مكان واحد، وارجع إلى حصصك وسجل وردك وتواصلك.</p><div className="login-motif"><BookOpen size={76}/><span>۞</span></div></div>
    <form className="login-card" onSubmit={submit}><span className="eyebrow">بوابة الدخول</span><h2>تسجيل الدخول</h2><p>أدخل بيانات الحساب التي وفرتها لك إدارة الأكاديمية.</p>
@@ -162,6 +162,7 @@ function CalendarView({sessions}:{sessions:SessionRecord[]}){
  const date=new Date(now.getFullYear(),now.getMonth()+monthOffset,1),monthName=date.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
  const count=new Date(date.getFullYear(),date.getMonth()+1,0).getDate(),first=date.getDay();
  const safeSelected=Math.min(selected,count);
+ useEffect(()=>{setSelected(value=>Math.min(value,count))},[count]);
  const monthKey=date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0');
  const eventDays=sessions.filter(s=>s.date.startsWith(monthKey)).map(s=>Number(s.date.slice(8,10)));
  const selectedDate=monthKey+'-'+String(safeSelected).padStart(2,'0');
@@ -235,7 +236,7 @@ function AdminPage({user,onLogout,sessions,setSessions,postponements,setPostpone
  const chats=[{name:'يوسف محمد',last:(chatMessages.length?chatMessages[chatMessages.length-1]:'لا توجد رسائل بعد'),count:0}]
  const [selectedChat,setSelectedChat]=useState('يوسف محمد')
  const nav=[['home','لوحة التحكم'],['people','المستخدمون'],['sessions','الحصص'],['postponements','طلبات التأجيل'],['records','سجلات التشغيل'],['chats','الشات']]
- function addPerson(e:FormEvent){e.preventDefault();const normalizedPhone=phone.replace(/\D/g,'');if(name.trim()&&email.trim()&&/^01[0125][0-9]{8}$/.test(normalizedPhone)&&!people.some(p=>p.email.toLowerCase()===email.trim().toLowerCase())){setPeople(rows=>[...rows,{id:crypto.randomUUID(),name:name.trim(),email:email.trim(),phone:normalizedPhone,role:role as AcademyPerson['role']}]);setName('');setEmail('');setPhone('')}}
+ function addPerson(e:FormEvent){e.preventDefault();const normalizedPhone=phone.replace(/\D/g,'');if(name.trim()&&email.trim()&&/^01[0125][0-9]{8}$/.test(normalizedPhone)&&!people.some(p=>p.email.toLowerCase()===email.trim().toLowerCase())&&!demoUsers.some(u=>u.email.toLowerCase()===email.trim().toLowerCase())){setPeople(rows=>[...rows,{id:crypto.randomUUID(),name:name.trim(),email:email.trim(),phone:normalizedPhone,role:role as AcademyPerson['role']}]);setName('');setEmail('');setPhone('')}}
  function addSession(e:FormEvent){e.preventDefault();if(!sessionTitle.trim()||!sessionDate||!sessionTime||!people.some(p=>p.name===sessionStudent&&p.role==='طالب')||!people.some(p=>p.name===sessionTeacher&&p.role==='معلم'))return;setSessions(rows=>[...rows,{id:crypto.randomUUID(),title:sessionTitle.trim(),student:sessionStudent,teacher:sessionTeacher,date:sessionDate,time:sessionTime,duration:Number(sessionDuration),mode:sessionMode,meetingUrl:meetingUrl.trim(),status:'planned'}]);setSessionTitle('');setMeetingUrl('')}
  function decidePostponement(request:PostponementRequest,decision:'approved'|'rejected'){if(decision==='approved')setSessions(rows=>rows.map(s=>s.id===request.sessionId?{...s,date:request.proposedDate,time:request.proposedTime}:s));setPostponements(rows=>rows.map(r=>r.id===request.id?{...r,status:decision,reviewNote:decision==='approved'?'تم اعتماد الموعد البديل':'تم رفض طلب التأجيل'}:r))}
  return <AppShell user={user} onLogout={onLogout} active={nav.find(x=>x[0]===tab)?.[1]||'لوحة التحكم'}>

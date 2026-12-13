@@ -50,3 +50,8 @@ console.log('PASS: teacher recitation records are reflected in the student Quran
 
 assert.ok(app.includes("r.status==='approved'?'تمت الموافقة'") && app.includes("r.status==='rejected'?'تم الرفض'"),'Teacher must see final postponement decisions, not only pending requests')
 console.log('PASS: postponement outcomes are visible to the assigned teacher.')
+
+assert.ok(app.includes("password!=='ward123'"),'All demo users must use the displayed demo password')
+assert.ok(app.includes("!demoUsers.some(u=>u.email.toLowerCase()===email.trim().toLowerCase())"),'Admin cannot create an account that shadows a built-in demo identity')
+assert.ok(app.includes('setSelected(value=>Math.min(value,count))'),'Calendar selected day must remain valid when switching to shorter months')
+console.log('PASS: demo credentials, identity uniqueness and calendar month boundaries are checked.')
