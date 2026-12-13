@@ -62,4 +62,5 @@ jobs:
           SELECT count(*) FROM pg_class c
           JOIN pg_namespace n ON n.oid=c.relnamespace
           WHERE n.nspname='quran_academy' AND c.relkind='r';
-          " | grep -qx '31'
+          " | grep -qx '32'
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/os20_finance_contract.sql
