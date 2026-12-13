@@ -493,22 +493,15 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
 @media(max-width:640px){.person-row>.person-actions{grid-column:2 / 4;grid-row:2;justify-self:start;gap:8px;}.person-row .person-actions>.plain-link{min-height:38px;padding-inline:12px!important;font-size:10px!important;}.person-row .person-actions>.more-btn{flex-basis:38px;width:38px;height:38px;}}
 
 
-/* 390px numeric clarity: use the app's bundled Alexandria face; draw zero as a clear ring while retaining the Arabic zero text for assistive technology. */
-.compact-stats .pending-count{font-family:Alexandria,sans-serif!important;font-size:32px!important;font-weight:800!important;line-height:1.2!important;min-width:1.45em!important;letter-spacing:0!important;display:inline-flex!important;align-items:center;justify-content:center;font-variant-numeric:lining-nums tabular-nums!important;}
- .compact-stats .pending-count.pending-zero{font-size:22px!important;}
-.compact-stats .pending-count.pending-zero::after{content:none!important;display:none!important;}
+/* Arabic-Indic pending zero: plain readable glyph, no badge, pseudo-element, or synthetic ring. */
+.compact-stats .pending-count{
+ display:inline-block!important;justify-self:center!important;min-width:0!important;width:auto!important;height:auto!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ font-family:"Noto Naskh Arabic",Amiri,serif!important;font-size:24px!important;font-weight:700!important;
+ line-height:1.3!important;letter-spacing:0!important;font-variant-numeric:normal!important;font-feature-settings:normal!important;
+ direction:rtl!important;unicode-bidi:isolate!important;
+}
 .numeric-ltr{display:inline-block!important;direction:ltr!important;unicode-bidi:isolate!important;white-space:nowrap!important;font-family:Alexandria,sans-serif!important;font-size:1em!important;font-weight:800!important;font-variant-numeric:lining-nums tabular-nums!important;letter-spacing:0!important;}
 .date-value{display:inline-block!important;direction:ltr!important;unicode-bidi:isolate!important;white-space:nowrap!important;font-family:Alexandria,sans-serif!important;font-size:11px!important;font-weight:700!important;font-variant-numeric:lining-nums tabular-nums!important;letter-spacing:.01em!important;}
-@media(max-width:640px){.compact-stats .pending-count{font-size:32px!important;min-width:1.45em!important}.compact-stats .pending-count.pending-zero::after{width:14px;height:14px;flex-basis:14px}.numeric-ltr{font-size:13px!important}.date-value{font-size:11px!important}}
-
 .score-value{display:inline-block!important;direction:ltr!important;unicode-bidi:isolate!important;white-space:nowrap!important;font-family:"DejaVu Sans",Arial,sans-serif!important;font-size:13px!important;font-weight:800!important;font-variant-numeric:lining-nums tabular-nums!important;letter-spacing:0!important;color:inherit!important}
-@media(max-width:640px){.score-value{font-size:13px!important}}
-
-/* Pending postponement count is always plain Arabic text; never badge/dash treatment. */
-.compact-stats .pending-count{display:inline!important;min-width:0!important;width:auto!important;height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-family:"DejaVu Sans",sans-serif!important;font-size:22px!important;font-weight:700!important;line-height:1.35!important;}
-
-/* Render Arabic-Indic zero with the app's bundled Alexandria face, as a plain text glyph. */
-.compact-stats .pending-count{display:inline-block!important;min-width:0!important;width:auto!important;height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-family:Alexandria,sans-serif!important;font-size:24px!important;font-weight:700!important;line-height:1.2!important;letter-spacing:0!important;}
-
-/* Keep the zero glyph sized to its text instead of stretching across the stats grid cell. */
-.compact-stats .pending-count{justify-self:start!important;}
+@media(max-width:640px){.compact-stats .pending-count{font-size:24px!important}.numeric-ltr{font-size:13px!important}.date-value{font-size:11px!important}.score-value{font-size:13px!important}}
