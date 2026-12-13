@@ -43,7 +43,10 @@ jobs:
           CREATE TABLE auth.users (id uuid PRIMARY KEY);
           CREATE FUNCTION auth.uid() RETURNS uuid
           LANGUAGE sql STABLE
-          AS $$ SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+          AS $fn$ SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid $fn$;
+          CREATE FUNCTION auth.jwt() RETURNS jsonb
+          LANGUAGE sql STABLE
+          AS $fn$ SELECT COALESCE(NULLIF(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $fn$;
           SQL
       - name: Apply Wird schema to clean PostgreSQL
         env:
@@ -62,5 +65,6 @@ jobs:
           SELECT count(*) FROM pg_class c
           JOIN pg_namespace n ON n.oid=c.relnamespace
           WHERE n.nspname='quran_academy' AND c.relkind='r';
-          " | grep -qx '32'
+          " | grep -qx '34'
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/os19_notifications_contract.sql
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/os20_finance_contract.sql
