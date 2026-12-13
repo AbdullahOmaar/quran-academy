@@ -198,3 +198,9 @@ console.log('PASS: active-session attendance gate and one-recitation-per-student
 assert.ok(app.includes("assessments.filter(a=>a.student===p.name&&a.teacher===user.name)"),'Teacher student summaries must use only assessments authored by the current teacher.');
 assert.ok(app.includes("!myPendingWirdEntries.length&&<Empty title=\"لا توجد أوراد معلقة\""),'Teacher empty review state must be based on the assigned-student review queue.');
 console.log('PASS: teacher student progress and journal review empty state remain teacher-scoped.');
+
+
+// Role navigation must expose all implemented role pages, and reminders must be stoppable.
+for(const route of ["/student?tab=payments","/student?tab=certificates","/teacher?tab=student-evaluations","/teacher?tab=postponements","/admin?tab=groups","/admin?tab=calendar","/admin?tab=notifications","/admin?tab=reports","/admin?tab=payments","/admin?tab=certificates"]) assert.ok(app.includes(route),'Missing role navigation entry: '+route);
+assert.ok(app.includes("function toggleReminders(){if(remindersEnabled){setRemindersEnabled(false);try{localStorage.setItem('ward-reminders-v1','disabled')}catch{};return}void enableReminders()}") && app.includes('onClick={toggleReminders}'),'Reminder toggle must persist the disabled state and stop the interval.');
+console.log('PASS: all implemented role pages are reachable from the drawer and reminder stop is functional.');
