@@ -374,3 +374,10 @@ assert.ok(sync.includes(".from('profile-media')")&&sync.includes("createSignedUr
 assert.ok(sync.includes("avatar_path")&&sync.includes("cover_path")&&sync.includes("3 * 1024 * 1024"),'Profile media must persist avatar and cover object paths and enforce a size bound.');
 assert.ok(app.includes("ward-profile-media-updated")&&app.includes("uploadAccountMedia('avatar'")&&app.includes("uploadAccountMedia('cover'"),'Uploaded profile media must propagate to shell and profile views.');
 assert.ok(schema.includes("cover_path text")&&schema.includes("profile-media"),'Database schema must include profile cover path and private media bucket policy setup.');
+
+
+// Group 5 / item 19: authenticated in-app notification persistence contract.
+assert.ok(schema.includes('create table if not exists quran_academy.academy_notifications')&&schema.includes('academy_notification_reads'),'Academy notifications and per-account read receipts must have durable database tables.');
+assert.ok(schema.includes('admins create academy notifications')&&schema.includes('members read addressed academy notifications')&&schema.includes('users create own notification receipts'),'Notification access must be tenant-scoped and restricted by role/recipient.');
+assert.ok(sync.includes('loadAcademyNotifications')&&sync.includes('sendAcademyNotification')&&sync.includes('markAcademyNotificationRead'),'Authenticated notification load/send/read must use the server-backed service.');
+assert.ok(app.includes("ward-notifications-updated")&&app.includes('sendAcademyNotification({recipientEmail:')&&app.includes('markAcademyNotificationRead(id)'),'Admin sends and recipient read state must refresh the authenticated notification UI.');
