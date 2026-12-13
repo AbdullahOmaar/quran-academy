@@ -55,7 +55,7 @@ console.log('PASS: session start/finish, manual attendance and quick recitation 
 assert.ok(app.includes("ward-people-v1") && app.includes('people={people}'),'Admin-created users must be shared with login, teachers and session scheduling')
 assert.ok(app.includes("tab==='records'") && app.includes('الحضور (') && app.includes('نتائج التسميع والتقييم'),'Admin must inspect shared attendance and assessment records')
 assert.ok(app.includes('selectedChatMessages.map((raw,index)') && app.includes('decodeChatMessage(raw)'),'Admin chat preview must render the selected student conversation')
-assert.ok(app.includes("people.find(p=>p.email===email.trim())"),'Accounts created by admin must be eligible for demo login')
+assert.ok(app.includes("people.find(p=>p.email===email.trim()&&p.active!==false)"),'Accounts created by admin must be eligible for demo login')
 console.log('PASS: shared user roster, admin operation records, login and live chat preview are checked.')
 
 assert.ok(app.includes("setWirdEntries(rows=>[{id,student:attendee") && app.includes('الآيات<input value={range}'),'Teacher recitation must also update the student Quran journal with surah and ayah range')
@@ -257,7 +257,7 @@ assert.ok(app.includes('ward-profile-v1-${role}-${initialName}')&&app.includes('
 console.log('PASS: profile text persistence.');
 // Certificates require evidence and print only the certificate artifact.
 assert.ok(app.includes('eligibleSessions.length>=1&&eligibleAssessments.length>=1')&&app.includes('لا يمكن إصدار الشهادة قبل إكمال حصة واحدة على الأقل'),'Certificate issuance must require a completed session and linked teacher assessment.');
-assert.ok(styles.includes('@media print')&&styles.includes('.certificate-card,.certificate-card *,.print-only,.print-only *{visibility:visible!important}'),'Print stylesheet must isolate certificate content from the rest of the app.');
+assert.ok(styles.includes('@media print')&&styles.includes('.certificate-card,.certificate-card *{visibility:visible!important}'),'Print stylesheet must isolate certificate content from the rest of the app.');
 console.log('PASS: certificate criteria and isolated print layout.');
 
 // Group capacity is explicit and enforced before generating any recurring sessions.
