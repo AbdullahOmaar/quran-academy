@@ -532,3 +532,25 @@ body{font-size:14px;line-height:1.8}
 @keyframes ward-progress{0%{transform:translateX(-120%)}100%{transform:translateX(360%)}}
 @media(max-width:480px){.loader-signature{width:94px;height:94px}.loader-emblem{width:57px;height:57px}.loader-wordmark b{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.loader-orbit,.loader-emblem,.loader-spark,.loader-progress i{animation:none!important}.loader-progress i{width:100%}.academy-loader{transition:none!important}}
+
+
+/* Desktop interaction and accessibility polish */
+.notification-wrap{position:relative;display:flex;align-items:center}
+.notification-popover{position:absolute;top:calc(100% + 12px);right:0;z-index:80;width:min(290px,calc(100vw - 32px));padding:16px;border:1px solid #e4e9df;border-radius:14px;background:#fffefa;box-shadow:0 16px 42px rgba(25,55,43,.14);color:#31584a;text-align:right}
+.notification-popover b{display:block;font-size:13px}
+.notification-popover p{margin:8px 0 12px;font-size:12px;line-height:1.8;color:#75867b}
+.notification-popover button{border:0;border-radius:8px;padding:7px 12px;background:#edf5ef;color:#27634d;font:600 11px Alexandria,sans-serif;cursor:pointer}
+.sync-indicator{font:600 11px Alexandria,sans-serif;cursor:pointer;transition:opacity .15s ease,transform .15s ease}
+.sync-indicator:hover:not(:disabled){transform:translateY(-1px)}
+.sync-indicator:disabled{cursor:wait;opacity:.75}
+.sync-dot-busy{animation:sync-pulse .8s ease-in-out infinite alternate}
+@keyframes sync-pulse{to{opacity:.25;transform:scale(.75)}}
+.fb-post-actions button{cursor:pointer}
+.fb-post-actions button[aria-pressed=true]{color:#087477;background:#edf6f2;border-radius:9px}
+.fb-action-feedback{display:block;margin:8px 0;color:#38745f;font-size:11px}
+.fb-comment-form{display:flex;align-items:center;gap:8px;margin-top:10px}
+.fb-comment-form input{flex:1;min-width:0;padding:10px 12px;border:1px solid #e4e9df;border-radius:9px;background:#fff;font:12px Alexandria,sans-serif}
+.fb-comment-form button{padding:9px 14px;border:0;border-radius:9px;background:#087477;color:white;font:600 11px Alexandria,sans-serif;cursor:pointer}
+.fb-comment-form button:disabled{opacity:.5;cursor:not-allowed}
+.fb-user-comment{margin:8px 0 0;padding:9px 12px;border-radius:10px;background:#f4f7f2;color:#47675c;font-size:12px;line-height:1.8}
+@media(max-width:720px){.notification-popover{right:auto;left:0}}
