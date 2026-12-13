@@ -495,7 +495,7 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
 
 /* 390px numeric clarity: use the app's bundled Alexandria face; draw zero as a clear ring while retaining the Arabic zero text for assistive technology. */
 .compact-stats .pending-count{font-family:Alexandria,sans-serif!important;font-size:32px!important;font-weight:800!important;line-height:1.2!important;min-width:1.45em!important;letter-spacing:0!important;display:inline-flex!important;align-items:center;justify-content:center;font-variant-numeric:lining-nums tabular-nums!important;}
-.compact-stats .pending-count.pending-zero{font-size:32px!important;}
+ .compact-stats .pending-count.pending-zero{font-size:22px!important;}
 .compact-stats .pending-count.pending-zero::after{content:none!important;display:none!important;}
 .numeric-ltr{display:inline-block!important;direction:ltr!important;unicode-bidi:isolate!important;white-space:nowrap!important;font-family:Alexandria,sans-serif!important;font-size:1em!important;font-weight:800!important;font-variant-numeric:lining-nums tabular-nums!important;letter-spacing:0!important;}
 .date-value{display:inline-block!important;direction:ltr!important;unicode-bidi:isolate!important;white-space:nowrap!important;font-family:Alexandria,sans-serif!important;font-size:11px!important;font-weight:700!important;font-variant-numeric:lining-nums tabular-nums!important;letter-spacing:.01em!important;}
