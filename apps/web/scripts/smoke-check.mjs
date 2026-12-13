@@ -228,3 +228,10 @@ console.log('PASS: past-session and overlapping teacher/student schedule validat
 assert.ok(app.includes("session.status!=='planned'") && app.includes('الموعد البديل يجب أن يكون في المستقبل.') && app.includes('hasScheduleConflict(sessions,{teacher:session.teacher,students,date:request.proposedDate,time:request.proposedTime,duration:session.duration},session.id)'),'Postponement approval must validate the target session, future time and teacher/student schedule conflicts.');
 assert.ok(app.includes('postponementError&&<small className="form-hint" role="alert">{postponementError}</small>'),'Admin must see why a postponement could not be approved.');
 console.log('PASS: postponement approval blocks stale, past and conflicting target times.');
+
+
+// Recurring group creation must not silently omit conflicts, duplicate names or create past occurrences.
+assert.ok(app.includes('اسم الحلقة مستخدم بالفعل؛ اختر اسمًا مختلفًا.') && app.includes('لم يتم إنشاء الحلقة أو أي حصة منها.'),'Group creation must reject duplicate names and report conflicts instead of silently skipping dates.');
+assert.ok(app.includes("new Date(date+'T'+group.time+':00').getTime()<=Date.now()") && app.includes('!generated.length'),'Group recurrence must skip past occurrences and refuse empty schedules.');
+assert.ok(app.includes("groupStudents.some(name=>!people.some(p=>p.name===name&&p.role==='طالب'))"),'Group creation must validate student roster membership.');
+console.log('PASS: group recurrence validates roster, duplicate names, future dates and all-or-nothing conflicts.');
