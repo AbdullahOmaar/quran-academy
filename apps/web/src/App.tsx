@@ -147,7 +147,7 @@ function LoginPage({onLogin,people}:{onLogin:(u:User)=>void;people:AcademyPerson
  </div><Footer/></div>
 }
 
-function AppShell({user,onLogout,children,active,sessions}:{user:User;onLogout:()=>void;children:ReactNode;active:string;sessions:SessionRecord[]}) {
+function AppShell({user,onLogout,children,sessions}:{user:User;onLogout:()=>void;children:ReactNode;sessions:SessionRecord[]}) {
  const location=useLocation()
  const [mobile,setMobile]=useState(false)
  const [notificationsOpen,setNotificationsOpen]=useState(false)
