@@ -529,7 +529,8 @@ begin
   with candidates as (
     select o.id
     from quran_academy.offline_operations o
-    where (
+    where o.operation_type in ('session.schedule','attendance.mark','recitation.submit')
+      and (
       (o.status in ('queued','retrying') and o.next_attempt_at <= now())
       or (o.status = 'processing' and o.lease_expires_at <= now())
     )
