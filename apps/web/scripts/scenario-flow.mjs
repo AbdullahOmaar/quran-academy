@@ -26,6 +26,14 @@ try{
 
  await loginDemo('المعلم');
  await check('Teacher demo login and dashboard',async()=>{await page.getByText('حصصك وطلابك في مكان واحد.').waitFor()});
+ await check('App bar has only language, notifications and profile photo; avatar opens left drawer',async()=>{
+  await page.locator('.app-topbar .language-toggle').waitFor();
+  await page.locator('.app-topbar [aria-label="الإشعارات"]').waitFor();
+  await page.locator('.app-topbar .top-avatar-button').click();
+  await page.locator('#academy-drawer.sidebar.open').waitFor();
+  await page.locator('#academy-drawer .close-side').click();
+  await page.locator('#academy-drawer.sidebar.open').waitFor({state:'detached'}).catch(async()=>{await page.locator('#academy-drawer').evaluate(el=>{if(!el.classList.contains('open'))return;throw new Error('Drawer did not close')})});
+ });
  await check('Teacher starts scheduled session',async()=>{await page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'}).click();await page.getByText('الحصة جارية الآن').waitFor()});
  await check('Teacher records attendance',async()=>{await page.locator('.quick-attendance select').selectOption('present');await page.locator('.quick-attendance .quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: حاضر').waitFor()});
  await check('Teacher records recitation assessment and Quran journal entry',async()=>{await page.locator('.quick-recitation .quick-save-btn').click();await page.getByText('حفظ نتيجة التسميع').waitFor()});
@@ -46,6 +54,14 @@ try{
 
  await loginDemo('الطالب');
  await check('Student demo login and dashboard',async()=>{await page.getByText('أهلًا يوسف').waitFor()});
+ await page.screenshot({path:path.join(out,'06-student-overview-desktop.png'),fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ await page.screenshot({path:path.join(out,'07-student-overview-mobile.png'),fullPage:true});
+ await page.locator('.app-topbar .top-avatar-button').click();
+ await page.locator('#academy-drawer.sidebar.open').waitFor();
+ await page.screenshot({path:path.join(out,'08-student-drawer-mobile.png'),fullPage:false});
+ await page.locator('#academy-drawer .close-side').click();
+ await page.setViewportSize({width:1440,height:1000});
  await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
  await check('Student opens the matching private chat thread and refresh keeps messages',async()=>{
   await page.getByText('رسالة متابعة من المعلم').waitFor();
@@ -72,18 +88,30 @@ try{
 
  await loginDemo('الأدمن');
  await check('Admin demo login and dashboard',async()=>{await page.getByText('إدارة وِرد').first().waitFor()});
+ await page.screenshot({path:path.join(out,'09-admin-overview-desktop.png'),fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ await page.screenshot({path:path.join(out,'10-admin-overview-mobile.png'),fullPage:true});
+ await page.setViewportSize({width:1440,height:1000});
  await page.goto(origin+'/admin?tab=chats',{waitUntil:'domcontentloaded'});
  await check('Admin can inspect the selected student conversation',async()=>{await page.locator('.admin-chat-preview .bubble').filter({hasText:'رسالة متابعة من المعلم'}).waitFor();await page.locator('.admin-chat-preview .bubble').filter({hasText:'تم استلام الرسالة، جزاكم الله خيرًا'}).waitFor()});
  await page.goto(origin+'/admin?tab=records',{waitUntil:'domcontentloaded'});
  await check('Admin sees attendance, recitation, Quran journal and teacher review tables',async()=>{
   await page.getByText('الحضور (1)').waitFor();
-  await page.getByText('نتائج التسميع والتقييم (1)').waitFor();
+  await page.getByText('نتائج التسميع والتقييم (2)').waitFor();
   await page.getByText('سجل الورد (4)').waitFor();
   await page.getByText('تقييمات المعلمين (0)').waitFor();
   await page.getByText('يوسف محمد').first().waitFor();
   await page.goto(origin+'/admin?tab=sessions',{waitUntil:'domcontentloaded'});
   await page.getByText('إنشاء وإدارة الحصص').waitFor();
-  await page.locator('form.admin-form').waitFor();
+  const scheduleForm=page.locator('form.admin-form');
+  await scheduleForm.getByLabel('عنوان الحصة').fill('جلسة اختبار صلاحية الجدولة');
+  const futureDate=new Date();futureDate.setDate(futureDate.getDate()+3);
+  const dateValue=`${futureDate.getFullYear()}-${String(futureDate.getMonth()+1).padStart(2,'0')}-${String(futureDate.getDate()).padStart(2,'0')}`;
+  await scheduleForm.getByLabel('التاريخ').fill(dateValue);
+  await scheduleForm.getByLabel('الوقت').fill('22:30');
+  await scheduleForm.getByLabel('نوع الحصة').selectOption('in_person');
+  await scheduleForm.getByRole('button',{name:/إنشاء الحصة/}).click();
+  await page.getByText('جلسة اختبار صلاحية الجدولة').waitFor();
  });
  await page.screenshot({path:path.join(out,'04-admin-operation-tables.png'),fullPage:true});
  await page.screenshot({path:path.join(out,'06-student-overview-desktop.png'),fullPage:true});
