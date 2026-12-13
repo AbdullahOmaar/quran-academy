@@ -50,6 +50,7 @@ Supabase becomes the canonical shared source of truth for domain records. Browse
 - Added a separate typed local outbox. Legacy whole-state snapshots remain device-local and are no longer uploaded as domain writes.
 - Typed operations are retained until the client reads `status=applied`; queued/processing/retrying/conflict/failed are not represented as applied.
 - Added server-side transactional operation handlers. Actor and academy membership are reloaded from the inbox row and live membership tables; role/object checks are repeated on the server.
+- The stacked OS-206 identity guard now compares row fields through JSONB, so attendance upserts can safely replay without referencing columns that do not exist on the target row.
 - Added queue attempt metadata, retry scheduling, leases, and atomic `FOR UPDATE SKIP LOCKED` claims. Only service-role callers may claim, apply, or finish operations.
 - Added a server-only Edge Function worker entrypoint. It is code only and has not been deployed or configured with a worker secret.
 - Added Node tests for operation validation, stable IDs, role preflight, bounded retry backoff, and disjoint concurrent-claim reference behavior.
