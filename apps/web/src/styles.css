@@ -491,3 +491,10 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
 .verse-range-input{direction:rtl!important;text-align:right!important;unicode-bidi:plaintext;font-variant-numeric:normal;}
 .compact-stats .pending-count,.journal-card-top .journal-date,.journal-date bdi,.verse-range{font-family:Amiri,serif!important;}
 @media(max-width:640px){.person-row>.person-actions{grid-column:2 / 4;grid-row:2;justify-self:start;gap:8px;}.person-row .person-actions>.plain-link{min-height:38px;padding-inline:12px!important;font-size:10px!important;}.person-row .person-actions>.more-btn{flex-basis:38px;width:38px;height:38px;}}
+
+
+/* 390px numeric clarity: use a geometric sans for zero and score fractions, not the calligraphic display font. */
+.compact-stats .pending-count{font-family:"DejaVu Sans",sans-serif!important;font-size:30px!important;font-weight:800!important;line-height:1.25!important;min-width:1.4em!important;letter-spacing:0!important;display:inline-flex!important;align-items:center;justify-content:center;text-shadow:0 0 .01px currentColor;-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums tabular-nums!important;}
+.numeric-ltr{display:inline-block!important;direction:ltr!important;unicode-bidi:isolate!important;white-space:nowrap!important;font-family:"DejaVu Sans",sans-serif!important;font-size:1em!important;font-weight:700!important;font-variant-numeric:lining-nums tabular-nums!important;letter-spacing:0!important;}
+.date-value{display:inline-block!important;direction:ltr!important;unicode-bidi:isolate!important;white-space:nowrap!important;font-family:"DejaVu Sans",sans-serif!important;font-size:11px!important;font-weight:600!important;font-variant-numeric:lining-nums tabular-nums!important;letter-spacing:.01em!important;}
+@media(max-width:640px){.compact-stats .pending-count{font-size:29px!important;min-width:1.45em!important}.numeric-ltr{font-size:12px!important}.date-value{font-size:10px!important}}
