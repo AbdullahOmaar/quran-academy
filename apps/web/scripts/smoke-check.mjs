@@ -185,3 +185,10 @@ assert.ok(app.includes("const myPendingWirdEntries=wirdEntries.filter(entry=>myS
 assert.ok(app.includes("sessionId:evalSession.id,sessionTitle:evalSession.title") && app.includes("evalSession.status!=='completed'") && app.includes("a.status==='present'||a.status==='late'"),'Teacher assessments must be linked to a completed session and a student marked present or late.');
 assert.ok(app.includes("const evalParticipants=evalSession?(evalSession.students?.length?evalSession.students:[evalSession.student]):[]"),'Evaluation roster must include every student in the selected group session.');
 console.log('PASS: assigned-student journal isolation, complete group evaluation roster, attendance gate and session-linked assessments are checked.');
+
+
+// Quick recitation must be attendance-gated, active-session-only, session-linked and idempotent.
+assert.ok(app.includes("session?.status==='active'&&savedAttendance&&(savedAttendance.status==='present'||savedAttendance.status==='late')&&!hasRecitation"),'Quick recitation must require an active session, present/late attendance and no existing recitation for the same student/session.');
+assert.ok(app.includes("sessionId:session.id,d:today,s:surah.trim()") && app.includes("sessionId:session.id,sessionTitle:session.title+' — '+type"),'Quick recitation journal and assessment records must link back to the session.');
+assert.ok(app.includes('disabled={!canSaveRecitation}') && app.includes('تم تسجيل تسميع هذا الطالب في الحصة بالفعل.'),'Quick recitation UI must disable repeat submissions and explain why.');
+console.log('PASS: active-session attendance gate and one-recitation-per-student/session regression guards.');
