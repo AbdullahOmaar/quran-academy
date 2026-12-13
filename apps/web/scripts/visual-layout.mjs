@@ -74,14 +74,20 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
     const language=page.locator('.top-translate-toggle');
     if(!(await photo.isVisible())) failures.push('admin/390: profile photo action is missing');
     const order=await Promise.all([photo,bell,language].map(x=>x.boundingBox()));
-    if(order.some(x=>!x)||!(order[0].x<order[1].x&&order[1].x<order[2].x)) failures.push('admin/390: top actions must read profile, notifications, language from left to right');
+    if(order.some(x=>!x)||!(order[0].x<order[1].x&&order[1].x<order[2].x)) failures.push('admin/390: top actions must read profile, notifications, language from left to right '+JSON.stringify(order));
     await page.screenshot({path:path.join(out,'admin-dashboard-390.png'),fullPage:true});
 
     await page.locator('.mobile-toggle').click();
     const drawer=page.locator('#academy-drawer.sidebar.open');
     await drawer.waitFor({state:'visible'});
+    await page.waitForFunction(() => {
+      const el=document.querySelector('#academy-drawer.sidebar.open');
+      if(!el)return false;
+      const rect=el.getBoundingClientRect();
+      return rect.width>0&&rect.left>=-1&&rect.right<=innerWidth+1;
+    },null,{timeout:2500});
     const drawerBox=await drawer.boundingBox();
-    if(!drawerBox||drawerBox.x < -1||drawerBox.x+drawerBox.width>391) failures.push('admin/390: drawer escapes viewport');
+    if(!drawerBox||drawerBox.x < -1||drawerBox.x+drawerBox.width>391) failures.push('admin/390: drawer escapes viewport '+JSON.stringify(drawerBox));
     await page.screenshot({path:path.join(out,'admin-drawer-390.png'),fullPage:false});
     await page.locator('.close-side').click();
     await page.locator('.mobile-toggle').click();
