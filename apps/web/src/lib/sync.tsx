@@ -267,46 +267,15 @@ export function getLocalSyncStatus(): { state: SyncState; pending: number; messa
  * this browser client never receives or uses a service-role key.
  */
 export function flushLocalOutbox(): Promise<{ state: SyncState; message: string }> {
-  if (activeFlush) return activeFlush
-  activeFlush = (async () => {
-    const config = readConfig()
-    if (!config) {
-      return { state: 'not_configured' as const, message: 'أضف إعدادات Supabase المطلوبة لتفعيل المزامنة.' }
-    }
-
-    const supabase = getClient(config)
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
-    if (authError) { lastAuthError = authError.message; return { state: 'error' as const, message: authError.message } }
-    if (!user) return lastAuthError
-      ? { state: 'error' as const, message: `فشل تسجيل الدخول السحابي: ${lastAuthError}` }
-      : { state: 'waiting_for_auth' as const, message: 'سجّل الدخول بحساب أكاديمي حقيقي لبدء المزامنة.' }
-    lastAuthError = null
-
-    const userScope = `-auth-${user.id}`
-    let pending = readOutbox().filter(item => item.storageKey.includes(userScope))
-    if (!pending.length) return { state: 'synced' as const, message: 'تم إرسال التغييرات المحلية إلى صندوق المزامنة؛ تطبيقها على سجلات الأكاديمية يعتمد على المعالجة الخلفية.' }
-
-    for (const item of pending) {
-      const { error } = await supabase.from('offline_operations').upsert({
-        academy_id: config.academyId,
-        client_operation_id: item.id,
-        operation_type: 'ui_state_snapshot',
-        payload: {
-          storage_key: item.storageKey,
-          snapshot: item.payload,
-          captured_at: item.createdAt,
-        },
-        status: 'queued',
-        created_by: user.id,
-      }, { onConflict: 'academy_id,client_operation_id' })
-
-      if (error) return { state: 'error' as const, message: error.message }
-      pending = pending.filter(current => current.id !== item.id)
-      writeOutbox(pending)
-    }
-    return { state: 'synced' as const, message: 'تم إرسال التغييرات إلى صندوق المزامنة؛ لم يتم تأكيد تطبيقها على جداول الأكاديمية.' }
-  })().finally(() => { activeFlush = null })
-  return activeFlush
+  // Legacy whole-state snapshots stay as this device's cache only. New domain
+  // writes must use enqueueAcademyOperation and await worker status=applied.
+  const config = readConfig()
+  const pending = config && activeAuthUserId
+    ? readOutbox().filter(item => item.storageKey.includes(`-auth-${activeAuthUserId}`)).length
+    : readOutbox().length
+  return Promise.resolve(pending
+    ? { state: 'pending' as const, message: 'البيانات القديمة محفوظة محليًا على هذا الجهاز؛ لا نرفع لقطات الحالة الكاملة.' }
+    : { state: config ? 'synced' as const : 'not_configured' as const, message: 'لا توجد لقطات محلية تنتظر الإرسال.' })
 }
 
 export async function signInAcademy(email: string, password: string): Promise<AcademyAuthIdentity> {
