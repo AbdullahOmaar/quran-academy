@@ -816,3 +816,99 @@ body[data-theme="dark"] .footer{background:#0c131d!important}
 @media(prefers-reduced-motion:reduce){
   :where(.panel,.stat-card,.journal-card,.fb-card,.fb-edit-panel,.review-item,.request-card,.demo-home-card){transition:none!important}
 }
+
+
+/* Compact surface system v2 — replace stacked padding and mixed dark surfaces. */
+:root,body[data-theme="light"]{
+ --ui-border:#e3e6df;--ui-focus:#087477;
+ --card-bg:#fffefa;--card-bg-raised:#f7f8f4;--card-border:#e3e6df;
+ --card-text:#263b34;--card-muted:#748078;--card-soft:#f1f3ee;
+ --card-hover:#edf1eb;--card-shadow:none;--card-shadow-hover:0 4px 14px rgba(26,45,36,.07);
+ --page-bg:#f4f5f1;--field-bg:#fffefa;--field-text:#263b34;
+}
+body[data-theme="dark"],:root[data-theme="dark"]{
+ color-scheme:dark;
+ --ui-border:#35423c;--ui-focus:#83c8ad;
+ --card-bg:#202923;--card-bg-raised:#252f29;--card-border:#35423c;
+ --card-text:#edf1e9;--card-muted:#a8b3a8;--card-soft:#2b362f;
+ --card-hover:#303d35;--card-shadow:none;--card-shadow-hover:0 4px 16px rgba(0,0,0,.2);
+ --page-bg:#171e19;--field-bg:#1c251f;--field-text:#edf1e9;
+ --teal:#83c8ad;--deep:#dce8dc;--gold:#d2b77d;--muted:#a8b3a8;--line:#35423c;--paper:#202923;
+}
+body[data-theme="dark"],body[data-theme="dark"] .app-shell,
+body[data-theme="dark"] .app-main,body[data-theme="dark"] .dashboard-content,
+body[data-theme="dark"] .public-page,body[data-theme="dark"] .login-page{
+ background:var(--page-bg)!important;color:var(--card-text)!important;
+}
+body[data-theme="dark"] .app-topbar,body[data-theme="dark"] .sidebar,
+body[data-theme="dark"] .chat-head,body[data-theme="dark"] .chat-compose,
+body[data-theme="dark"] .notification-popover,body[data-theme="dark"] .top-tools-popover{
+ background:var(--card-bg)!important;color:var(--card-text)!important;border-color:var(--card-border)!important;
+}
+body[data-theme="dark"] :where(.panel,.stat-card,.journal-card,.rating-summary,.chat-panel,.admin-chat-list,
+.login-card,.fb-hero,.fb-card,.fb-edit-panel,.class-row,.student-row,.person-row,.review-item,
+.request-row,.request-card,.admin-chat-row,.admin-chat-preview,.demo-home-card,.group-card,
+.quick-attendance,.quick-recitation,.quick-records,.calendar-event,.finance-row){
+ background:var(--card-bg)!important;color:var(--card-text)!important;border-color:var(--card-border)!important;
+ box-shadow:none!important;
+}
+body[data-theme="dark"] :where(h1,h2,h3,h4,b,strong,label,.panel h1,.panel h2,.panel h3,.panel h4){
+ color:var(--card-text);
+}
+body[data-theme="dark"] :where(p,small,.muted,.top-date,.empty,.empty span,.class-info small,
+.student-row small,.person-row small,.review-item small,.request-main small,.upcoming-info small){
+ color:var(--card-muted);
+}
+body[data-theme="dark"] :where(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){
+ background:var(--field-bg)!important;color:var(--field-text)!important;border-color:var(--card-border)!important;
+}
+body[data-theme="dark"] :where(input,textarea,select)::placeholder{color:var(--card-muted)!important}
+body[data-theme="dark"] :where(.btn.light,.btn.outline,.quick-secondary-btn,.calendar-view-tabs button,
+.calendar-controls button,.calendar-week-strip button,.calendar-grid button,.group-days-field,.group-days-field label){
+ background:var(--card-soft)!important;color:var(--card-text)!important;border-color:var(--card-border)!important;
+}
+body[data-theme="dark"] :where(.side-nav a.selected,.side-nav a:hover,.top-menu-item:hover){
+ background:var(--card-hover)!important;color:#a6dec4!important;
+}
+body[data-theme="dark"] .landing-hero{background:var(--page-bg)!important}
+body[data-theme="dark"] .landing-bottom,body[data-theme="dark"] .demo-home-section,
+body[data-theme="dark"] .landing-bottom{background:var(--card-bg)!important;border-color:var(--card-border)!important}
+body[data-theme="dark"] .footer{background:#111713!important}
+body[data-theme="dark"] .brand,body[data-theme="dark"] .brand b,
+body[data-theme="dark"] .app-topbar b{color:var(--card-text)}
+body[data-theme="dark"] .brand small{color:var(--gold)}
+body[data-theme="dark"] .empty b{color:var(--card-text)!important}
+body[data-theme="dark"] .sync-ok{background:#263b30!important;color:#a6dec0!important;border-color:#3d5948!important}
+body[data-theme="dark"] .sync-pending{background:#3b3424!important;color:#e7ca8a!important;border-color:#5c4d2d!important}
+body[data-theme="dark"] .sync-error{background:#402b29!important;color:#edb2a9!important;border-color:#60403b!important}
+
+/* Compact spacing: one padding owner per surface; nested rows stay flat. */
+:where(.panel){padding:18px!important;border-radius:13px!important;box-shadow:none!important}
+:where(.stat-card,.journal-card,.fb-card,.fb-edit-panel,.login-card,.review-item,.request-card,
+.demo-home-card,.rating-summary,.chat-panel,.admin-chat-list){padding:15px!important;border-radius:13px!important;box-shadow:none!important}
+:where(.class-row,.student-row,.person-row,.request-row,.admin-chat-row,.quick-attendance,
+.quick-recitation,.quick-records,.finance-row,.calendar-event){padding:10px 12px!important;box-shadow:none!important}
+:where(.panel .panel,.panel .stat-card,.panel .class-row,.panel .student-row,.panel .person-row,
+.panel .review-item,.panel .request-card,.panel .calendar-event){padding:10px 12px!important;background:var(--card-soft)!important;border:1px solid var(--card-border)!important;box-shadow:none!important}
+:where(.dashboard-content){padding-block:20px!important}
+:where(.panel-head){margin-bottom:12px!important;gap:9px!important}
+:where(.stats-grid,.dash-grid,.admin-two,.calendar-layout,.journal-list){gap:12px!important}
+:where(.stat-card){gap:9px!important}
+:where(.login-card){padding:24px!important}
+:where(.notification-popover,.top-tools-popover){padding:10px!important}
+:where(.chat-head){padding:12px 15px!important}
+:where(.chat-compose){padding:9px 12px!important}
+:where(.chat-messages){padding:14px!important}
+:where(.fb-profile .fb-card,.fb-profile .fb-edit-panel){padding:14px!important}
+@media(max-width:720px){
+ :where(.dashboard-content){padding:14px 12px!important}
+ :where(.panel){padding:13px!important}
+ :where(.stat-card,.journal-card,.fb-card,.fb-edit-panel,.login-card,.review-item,.request-card,
+ .demo-home-card,.rating-summary,.chat-panel,.admin-chat-list){padding:12px!important}
+ :where(.class-row,.student-row,.person-row,.request-row,.admin-chat-row,.quick-attendance,
+ .quick-recitation,.quick-records,.finance-row,.calendar-event){padding:9px 10px!important}
+ :where(.panel .panel,.panel .stat-card,.panel .class-row,.panel .student-row,.panel .person-row,
+ .panel .review-item,.panel .request-card,.panel .calendar-event){padding:9px 10px!important}
+ :where(.stats-grid,.dash-grid,.admin-two,.calendar-layout,.journal-list){gap:9px!important}
+}
+@media(prefers-reduced-motion:reduce){:where(.panel,.stat-card,.journal-card,.fb-card,.fb-edit-panel,.review-item,.request-card){transition:none!important}}
