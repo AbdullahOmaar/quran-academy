@@ -41,6 +41,7 @@ function useAcademyLanguage(){
   const direction=language==='ar'?'rtl':'ltr'
   document.documentElement.lang=language;document.documentElement.dir=direction;document.documentElement.dataset.language=language
   document.body.lang=language;document.body.dir=direction;document.body.dataset.language=language
+  try{localStorage.setItem('ward-language-v1',language)}catch{}
   return()=>window.removeEventListener('ward-language-updated',sync)
  },[language])
  return {language,setLanguage,t}
