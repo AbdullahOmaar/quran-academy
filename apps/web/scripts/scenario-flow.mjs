@@ -268,13 +268,21 @@ try{
  await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();
  const adminTestPhoto='<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#9c7b4d"/><circle cx="32" cy="24" r="11" fill="#f4ead8"/><path d="M10 61c2-14 10-22 22-22s20 8 22 22" fill="#f4ead8"/></svg>';
  await page.locator('#academy-drawer input[type="file"]').setInputFiles({name:'admin-profile-test.svg',mimeType:'image/svg+xml',buffer:Buffer.from(adminTestPhoto)});
+ // The admin journey is also a demo identity; verify private upload rejection and
+ // consistent non-local fallback instead of asserting a fake browser-persisted photo.
+ await page.locator('#academy-drawer .drawer-photo-error[role="alert"]').waitFor();
  await page.locator('#academy-drawer .close-side').click();
- await page.locator('.profile-large .user-avatar img').waitFor();
- if(await page.locator('.profile-large .user-avatar img').count()!==1)throw new Error('Uploaded account photo must appear on the admin profile page');
+ const adminProfileImage=page.locator('.person-row .top-avatar img');
+ await adminProfileImage.waitFor();
+ const adminProfileSrc=await adminProfileImage.getAttribute('src');
+ const adminTopbarSrc=await page.locator('.app-topbar .top-avatar-button img').getAttribute('src');
+ if(!adminProfileSrc||!adminTopbarSrc||adminProfileSrc!==adminTopbarSrc||adminProfileSrc.startsWith('data:'))throw new Error('Admin profile and app bar must retain the same non-local account fallback image after unauthenticated upload rejection');
  await page.evaluate(()=>localStorage.removeItem('ward-profile-photo-v1:a1'));
  await page.reload({waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
  await page.goto(origin+'/admin',{waitUntil:'domcontentloaded'});
- await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await waitForDrawerOpen('Admin');
+ await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.locator('#academy-drawer .close-side').waitFor({state:'visible'});
  if(await page.locator('#academy-drawer .drawer-tools .theme-mode-control').count()!==1||await page.locator('#academy-drawer .drawer-tools button').count()<2)throw new Error('Admin drawer must contain display and reminder controls');
  if((await page.locator('#academy-drawer .side-user b').textContent())?.trim()!=='مدير الأكاديمية'||(await page.locator('#academy-drawer .drawer-role-chip').textContent())?.trim()!=='الأدمن'||await page.locator('#academy-drawer .drawer-logout').count()!==1)throw new Error('Admin drawer identity, role and logout must be clear');
  await page.screenshot({path:path.join(out,'11-admin-drawer-mobile-390px.png'),fullPage:false});
