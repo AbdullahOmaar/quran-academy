@@ -255,3 +255,42 @@ table{max-width:100%;border-collapse:collapse}
 .report-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px 18px}
 @media(max-width:640px){.finance-row{align-items:flex-start;flex-direction:column}.proof-form{width:100%;min-width:0;flex-direction:column;align-items:stretch}.notification-popover{position:fixed;top:76px;inset-inline:12px;width:auto;max-height:70vh}}
 @media print{body *{visibility:hidden!important}.certificate-card,.certificate-card *{visibility:visible!important}.certificate-card{position:absolute;inset:0;width:100%;min-height:90vh;justify-content:center;box-shadow:none}}
+
+
+/* Nusuk-inspired night palette: deep botanical greens, muted teal and restrained brass. */
+:root[data-theme="dark"],body[data-theme="dark"]{
+ color-scheme:dark;
+ --teal:#65b8ad;--deep:#dcebe3;--gold:#c9ad73;--muted:#9aafa5;--line:#344c43;--paper:#1b302a;
+ background:#101f1c;color:#e5eee8;
+}
+body[data-theme="dark"],body[data-theme="dark"] .app-shell,body[data-theme="dark"] .public-page,body[data-theme="dark"] .login-page{background:#101f1c;color:#e5eee8}
+body[data-theme="dark"] .sidebar,body[data-theme="dark"] .app-topbar,body[data-theme="dark"] .panel,body[data-theme="dark"] .stat-card,body[data-theme="dark"] .login-card,body[data-theme="dark"] .fb-hero,body[data-theme="dark"] .fb-card,body[data-theme="dark"] .fb-edit-panel,body[data-theme="dark"] .admin-chat-list,body[data-theme="dark"] .notification-popover,body[data-theme="dark"] .demo-home-card{background:#1a302a;border-color:#344b42;color:#e5eee8}
+body[data-theme="dark"] .app-main,body[data-theme="dark"] .dashboard-content{background:#101f1c}
+body[data-theme="dark"] .side-nav a,body[data-theme="dark"] .top-icon,body[data-theme="dark"] .mobile-toggle{color:#a7b9af}
+body[data-theme="dark"] .side-nav a.selected,body[data-theme="dark"] .side-nav a:hover{background:#29463d;color:#9ed2c2}
+body[data-theme="dark"] .side-user b,body[data-theme="dark"] .app-topbar b,body[data-theme="dark"] .dash-title h1,body[data-theme="dark"] .panel h3,body[data-theme="dark"] .panel-head h3,body[data-theme="dark"] .stat-card b,body[data-theme="dark"] .fb-name-line h2,body[data-theme="dark"] .fb-card h3,body[data-theme="dark"] .demo-home-info>b{color:#e5eee8}
+body[data-theme="dark"] .side-user small,body[data-theme="dark"] .top-date,body[data-theme="dark"] .dash-title p,body[data-theme="dark"] .stat-card small,body[data-theme="dark"] .stat-card>div>span,body[data-theme="dark"] .fb-subtitle,body[data-theme="dark"] .fb-followers,body[data-theme="dark"] .notification-item small{color:#9aafa5}
+body[data-theme="dark"] .support-mini,body[data-theme="dark"] .quick-attendance,body[data-theme="dark"] .quick-recitation,body[data-theme="dark"] .quick-records,body[data-theme="dark"] .quick-fields select,body[data-theme="dark"] .quick-recitation>input,body[data-theme="dark"] .admin-chat-row,body[data-theme="dark"] .admin-chat-row.active-chat,body[data-theme="dark"] .calendar-week-strip button,body[data-theme="dark"] .calendar-view-tabs button,body[data-theme="dark"] .calendar-event,body[data-theme="dark"] .finance-row,body[data-theme="dark"] .request-card,body[data-theme="dark"] .class-row{background:#20382f;border-color:#3a5549;color:#dce9e1}
+body[data-theme="dark"] input,body[data-theme="dark"] select,body[data-theme="dark"] textarea,body[data-theme="dark"] .login-card input,body[data-theme="dark"] .admin-form input,body[data-theme="dark"] .admin-form select,body[data-theme="dark"] .form-panel input,body[data-theme="dark"] .form-panel textarea,body[data-theme="dark"] .fb-edit-panel input,body[data-theme="dark"] .fb-edit-panel textarea{background:#13251f!important;border-color:#3b5549!important;color:#e5eee8!important}
+body[data-theme="dark"] .btn.outline,body[data-theme="dark"] .quick-attendance-row button,body[data-theme="dark"] .assessment-grid select{background:#263e34;border-color:#405a4d;color:#dbe9e1}
+body[data-theme="dark"] .btn.light,body[data-theme="dark"] .quick-secondary-btn{background:#29463b;color:#b8d9ca}
+body[data-theme="dark"] .quick-attendance-row button.chosen{background:#315d4a;border-color:#6aa58a;color:#e1f3e9}
+body[data-theme="dark"] .notification-item{border-color:#344b42}
+body[data-theme="dark"] .unread-notification{background:#294338}
+body[data-theme="dark"] .demo-home-section,body[data-theme="dark"] .landing-bottom,body[data-theme="dark"] .login-motif{background:#172b25;border-color:#344b42}
+body[data-theme="dark"] .landing-hero{background:linear-gradient(110deg,#172a25,#203a31 60%,#182c27)}
+body[data-theme="dark"] .landing-copy h1,body[data-theme="dark"] .demo-home-heading h2{color:#e5eee8}
+body[data-theme="dark"] .landing-copy>p,body[data-theme="dark"] .demo-home-heading p,body[data-theme="dark"] .landing-points small{color:#a6b8ae}
+body[data-theme="dark"] .landing-points>div>span,body[data-theme="dark"] .demo-home-avatar{background:#29463b;color:#b7d8c8}
+body[data-theme="dark"] .footer{background:#0c1916}
+body[data-theme="dark"] .brand{color:#8ccfc0}
+body[data-theme="dark"] .brand-symbol{background:#203a31;border-color:#526b56}
+body[data-theme="dark"] .notification-popover-head button,body[data-theme="dark"] .notification-item button{color:#8dd0bd}
+body[data-theme="dark"] .status,body[data-theme="dark"] .role-tag{background:#29483b;color:#b4d8c6}
+body[data-theme="dark"] .empty{color:#9ab1a5}
+body[data-theme="dark"] .empty b{color:#d5e6dc}
+.top-tool{width:34px;height:34px;display:inline-grid;place-items:center;border:1px solid var(--line,#e7e9e8);border-radius:10px;background:var(--surface,#fff);color:var(--teal,#087477);font-size:13px;font-weight:800;cursor:pointer}
+.top-tool.active{background:#e5f2eb;border-color:#a9c9b5}
+body[data-theme="dark"] .top-tool{background:#20382f;border-color:#405a4d;color:#b8d9ca}
+body[data-theme="dark"] .top-tool.active{background:#315d4a;border-color:#6aa58a}
+@media(max-width:720px){.top-actions{gap:7px}.top-tool{width:31px;height:31px}}
