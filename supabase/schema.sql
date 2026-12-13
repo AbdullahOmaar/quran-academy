@@ -464,7 +464,7 @@ create index on quran_academy.invoices(academy_id,student_id,due_on);
 -- where they have an active membership. No user-editable metadata is used for auth.
 create schema if not exists private;
 revoke all on schema private from public;
-grant usage on schema private to authenticated;
+grant usage on schema private to authenticated, service_role;
 
 -- SECURITY DEFINER is limited to these two identity predicates to avoid recursive
 -- membership-table RLS evaluation. The caller must have a real auth.uid().
@@ -636,7 +636,7 @@ begin
     if v_op.operation_type not in ('session.schedule','attendance.mark','recitation.submit') then
       raise exception using errcode = '22023', message = 'unsupported operation type';
     end if;
-    if v_op.payload->>'version' <> '1' or jsonb_typeof(v_op.payload->'data') <> 'object' then
+    if coalesce(v_op.payload->>'version','') <> '1' or coalesce(jsonb_typeof(v_op.payload->'data'),'') <> 'object' then
       raise exception using errcode = '22023', message = 'invalid operation envelope';
     end if;
 
