@@ -89,6 +89,7 @@ try{
  await page.reload({waitUntil:'domcontentloaded'});await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();
  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
  if(await page.locator('html').getAttribute('data-theme')!=='dark')throw new Error('Drawer dark-mode control must switch the app theme');
+ await page.screenshot({path:path.join(out,'04-teacher-drawer-dark-mobile-390px.png'),fullPage:false});
  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
  if(await page.locator('html').getAttribute('data-theme')!=='light')throw new Error('Drawer dark-mode control must restore the light theme');
  await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
