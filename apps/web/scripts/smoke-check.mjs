@@ -388,3 +388,9 @@ assert.ok(scenario.includes("mobile-toggle")&&scenario.includes("top-translate-t
 const reportService=readFileSync('src/lib/sync.tsx','utf8');
 assert.ok(reportService.includes('loadAcademyReports')&&reportService.includes("from('sessions')")&&reportService.includes("from('attendance')")&&reportService.includes("from('recitation_assessments')")&&reportService.includes("from('invoices')")&&reportService.includes("from('payments')"),'Cloud reports must aggregate normalized academy tables.');
 assert.ok(app.includes('loadAcademyReports()')&&app.includes('تعذر التحقق من المصدر السحابي')&&app.includes('المصدر: الجداول الموحدة'),'Authenticated reports must distinguish cloud data from local demo data and never silently label local data as cloud.');
+
+
+// Owner UX directive: every screen form is a closed-by-default disclosure.
+assert.ok((app.match(/<details className="form-disclosure"><summary>إظهار النموذج<\/summary><form/g)||[]).length>=13&&styles.includes('.form-disclosure>summary')&&styles.includes('.form-disclosure[open]>summary'),'All application forms must be hidden by default and opened explicitly from an accessible summary.');
+assert.ok((app.match(/overview-dashboard-grid/g)||[]).length>=3&&styles.includes('.overview-dashboard-card'),'Student, teacher and admin overview pages must render real, spaced dashboard metric cards.');
+assert.ok(app.includes('person-profile-card')&&app.includes('student-profile-card')&&styles.includes('.person-profile-summary')&&styles.includes('.student-profile-card>summary'),'User cards must show general identity only and reveal profile details when expanded.');
