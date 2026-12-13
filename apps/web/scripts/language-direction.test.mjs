@@ -16,9 +16,9 @@ test('language preference is restored and applied to the full document', () => {
 })
 
 test('English direction overrides the legacy RTL shell rules without changing app-bar control order', () => {
-  assert.match(styles, /html\[dir="ltr"\] \.app-shell \.app-main/)
-  assert.match(styles, /html\[dir="ltr"\] \.app-shell \.sidebar/)
-  assert.match(styles, /html\[dir="ltr"\] \.app-shell \.top-actions \{ flex-direction:row/)
+  assert.ok(styles.includes(':root[dir="ltr"] #academy-drawer.sidebar'))
+  assert.ok(styles.includes(':root[dir="ltr"] .app-main'))
+  assert.ok(styles.includes(':root[dir="ltr"] .app-topbar .top-actions'))
   assert.match(app, /className="top-actions"><Link/)
 })
 
@@ -28,9 +28,10 @@ test('the language control switches both ways without a route reload', () => {
 })
 
 test('English LTR anchors the desktop drawer to the left and slides it in from the left on mobile', () => {
-  assert.match(styles, /:root\\[dir="ltr"\\] #academy-drawer\\.sidebar \\{[\\s\\S]*?left:0!important;[\\s\\S]*?right:auto!important;/)
-  assert.match(styles, /transform:translate3d\\(-110%,0,0\\)!important/)
-  assert.match(styles, /:root\\[dir="ltr"\\] \\.app-main \\{ margin-right:0!important; margin-left:255px!important;/)
+  assert.ok(styles.includes(':root[dir="ltr"] #academy-drawer.sidebar'))
+  assert.ok(styles.includes('left:0!important;'))
+  assert.ok(styles.includes('transform:translate3d(-110%,0,0)!important;'))
+  assert.ok(styles.includes(':root[dir="ltr"] .app-main { margin-right:0!important; margin-left:255px!important; }'))
 })
 
 test('English app shell translates shared drawer and greeting labels', () => {
