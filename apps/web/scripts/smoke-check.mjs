@@ -310,7 +310,7 @@ assert.ok(app.includes('setSessions(rows=>{const next=rows.map(row=>{const names
 assert.ok(app.includes("personReferenceMatches(s.student,s.studentId,user.id,'طالب',people)")&&app.includes("personReferenceMatches(s.teacher,s.teacherId,user.id,'معلم',people)")&&app.includes("personReferenceMatches(entry.student,entry.studentId,user.id,'طالب',people)"),'Student and teacher record visibility must compare stable person IDs.');
 console.log('PASS: stable person IDs, safe unique-name migration and ID-scoped student/teacher records.');
 
-assert.ok(scenario.includes("const shouldCheckPendingZero=['المعلم','الأدمن','Teacher overview','Admin overview'].includes(label)")&&scenario.includes("if(shouldCheckPendingZero&&numeralAudit.pending!=='٠')")&&scenario.includes("if(shouldCheckPendingZero&&(!numeralAudit.pendingFont.includes('DejaVu Sans')||numeralAudit.pendingWidth<28||numeralAudit.pendingHeight<28))"),'The actual teacher/admin 390px overview screenshot labels must assert the Arabic-Indic zero glyph and font.');
+assert.ok(scenario.includes("const shouldCheckPendingZero=['المعلم','الأدمن','Teacher overview','Admin overview'].includes(label)")&&scenario.includes("if(shouldCheckPendingZero&&numeralAudit.pending!=='٠')")&&scenario.includes("if(shouldCheckPendingZero&&(!numeralAudit.pendingFont.includes('Alexandria')||numeralAudit.pendingWidth<28||numeralAudit.pendingHeight<28||numeralAudit.zeroContent==='none'||numeralAudit.zeroWidth<12||numeralAudit.zeroHeight<12||numeralAudit.zeroRadius!=='50%'))"),'The actual teacher/admin 390px overview screenshot labels must assert the Arabic-Indic zero glyph and font.');
 console.log('PASS: teacher/admin overview zero glyph visual assertions are active for the real scenario labels.');
 
 assert.ok(app.includes("type AcademyInvoice = {id:string;student:string;studentId?:string;")&&app.includes("type AcademyCertificate = {id:string;student:string;studentId?:string;"),'Invoices and certificates must carry stable student IDs.');
@@ -329,3 +329,6 @@ assert.ok(app.includes("function sessionStudentPeople(session:SessionRecord,peop
 console.log('PASS: teacher attendance, recitation, assessment and journal moderation use stable student IDs.');
 
 assert.ok(app.includes("const months:Record<string,number>={'يناير':1,'فبراير':2,'مارس':3")&&app.includes("else if(arabic&&months[arabic[2]])"),'Legacy Arabic month-name dates must normalize to the same dd/mm/yyyy format as ISO and numeric dates.');
+
+assert.ok(app.includes("pending-zero" )&&app.includes("count===0?'pending-zero':''"),'Zero postponement counts must use the explicit zero-ring visual treatment while retaining accessible Arabic text.');
+assert.ok(css.includes('font-family:Alexandria,sans-serif!important')&&css.includes('.compact-stats .pending-count.pending-zero::after')&&css.includes('border-radius:50%'),'The zero ring and numeric score glyphs must use the bundled Alexandria font and an explicit circular zero shape.');
