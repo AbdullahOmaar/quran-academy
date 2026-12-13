@@ -19,6 +19,7 @@ const OUTBOX_KEY = 'ward-sync-outbox-v1'
 let client: ReturnType<typeof createClient> | any = null
 let activeFlush: Promise<{ state: SyncState; message: string }> | null = null
 let lastAuthError: string | null = null
+let activeAuthUserId: string | null = null
 
 function readConfig(): SyncConfig | null {
   const env = import.meta.env
@@ -133,8 +134,9 @@ export function enqueueLocalSnapshot(storageKey: string, payload: unknown): void
 }
 
 export function getLocalSyncStatus(): { state: SyncState; pending: number; message: string } {
-  const pending = readOutbox().length
-  if (!readConfig()) {
+  const configured = readConfig()
+  const pending = configured ? readOutbox().filter(item => activeAuthUserId && item.storageKey.includes(`-auth-${activeAuthUserId}`)).length : readOutbox().length
+  if (!configured) {
     return { state: 'not_configured', pending, message: 'المزامنة السحابية غير مهيأة؛ البيانات محفوظة على هذا الجهاز.' }
   }
   if (pending && lastAuthError) return { state: 'error', pending, message: `فشل تسجيل الدخول السحابي: ${lastAuthError}` }
@@ -204,6 +206,7 @@ export async function signInAcademy(email: string, password: string): Promise<Ac
     await supabase.auth.signOut()
     throw error
   }
+  activeAuthUserId = identity.authUserId
   lastAuthError = null
   await flushLocalOutbox()
   return identity
@@ -243,7 +246,9 @@ export async function restoreAcademySession(): Promise<AcademyAuthIdentity | nul
   const { data, error } = await supabase.auth.getUser()
   if (error || !data.user) return null
   try {
-    return await resolveAcademyIdentity(supabase, data.user, config)
+    const identity = await resolveAcademyIdentity(supabase, data.user, config)
+    activeAuthUserId = identity.authUserId
+    return identity
   } catch {
     await supabase.auth.signOut()
     return null
@@ -253,6 +258,7 @@ export async function restoreAcademySession(): Promise<AcademyAuthIdentity | nul
 export async function signOutAcademy(): Promise<void> {
   const config = readConfig()
   if (!config) return
+  activeAuthUserId = null
   try { await getClient(config).auth.signOut() } catch { /* local logout continues */ }
 }
 
