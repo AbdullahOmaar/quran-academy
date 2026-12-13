@@ -43,12 +43,29 @@ function loadInitialChatThreads():Record<string,string[]>{
 function useStoredState<T>(key:string,initial:T):[T,Dispatch<SetStateAction<T>>]{
  const [value,setValue]=useState<T>(()=>{try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw) as T:initial}catch{return initial}});
  const firstWrite=useRef(true);
+ const skipPersist=useRef(false);
  useEffect(()=>{
+  if(skipPersist.current){skipPersist.current=false;return}
   try{localStorage.setItem(key,JSON.stringify(value))}catch{}
   if(firstWrite.current){firstWrite.current=false;return}
   enqueueLocalSnapshot(key,value);
   void flushLocalOutbox();
  },[key,value]);
+ useEffect(()=>{
+  const onStorage=(event:StorageEvent)=>{
+   if(event.key!==key)return;
+   try{
+    const next=event.newValue===null?initial:JSON.parse(event.newValue) as T;
+    setValue(current=>{
+     if(JSON.stringify(current)===JSON.stringify(next))return current;
+     skipPersist.current=true;
+     return next;
+    });
+   }catch{}
+  };
+  window.addEventListener('storage',onStorage);
+  return ()=>window.removeEventListener('storage',onStorage);
+ },[key,initial]);
  return [value,setValue];
 }
 const initialGroups:AcademyGroup[]=[
