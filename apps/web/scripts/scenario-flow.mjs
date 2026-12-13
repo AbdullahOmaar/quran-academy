@@ -114,7 +114,7 @@ try{
  await logout();
 
  await loginDemo('الأدمن');
- await check('Admin demo login and dashboard',async()=>{await page.getByText('إدارة وِرد').first().waitFor()});
+ await check('Admin demo login and dashboard',async()=>{await page.locator('.compact-heading h1').filter({hasText:'نظرة عامة'}).waitFor()});
  await page.screenshot({path:path.join(out,'09-admin-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await assert390Layout('Admin overview');
