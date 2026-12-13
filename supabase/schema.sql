@@ -899,7 +899,7 @@ for each row execute function private.prevent_sensitive_row_reassignment();
 create or replace function quran_academy.guardian_student_roster()
 returns table(student_id uuid, student_name text, current_level text)
 language sql stable security definer set search_path = ''
-as $
+as $guardian$
   select s.id, p.full_name, s.current_level
   from quran_academy.student_guardians sg
   join quran_academy.guardians g on g.id=sg.guardian_id and g.academy_id=sg.academy_id
@@ -909,6 +909,6 @@ as $
   join quran_academy.profiles p on p.id=sm.user_id
   where gm.user_id=(select auth.uid()) and gm.is_active and gm.role='guardian'
     and sg.can_view_reports;
-$;
+$guardian$;
 revoke all on function quran_academy.guardian_student_roster() from public,anon;
 grant execute on function quran_academy.guardian_student_roster() to authenticated;
