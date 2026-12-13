@@ -266,7 +266,7 @@ assert.ok(app.includes("status==='completed'&&!canFinishSession(session)")&&app.
 assert.ok(app.includes('disabled={!canStartSession(session)}')&&app.includes('disabled={!attendanceStatus||!canMarkAttendance(session)}'),'Time-gated controls must be disabled outside their allowed window.');
 console.log('PASS: session lifecycle time-window enforcement.');
 // Profile edits survive navigation and reload in this browser; cover uploads remain temporary.
-assert.ok(app.includes('ward-profile-v1-${role}-${initialName}')&&app.includes('setProfile(current=>({...current,name:value}))')&&app.includes('setProfile(current=>({...current,bio:value}))'),'Profile name and bio must persist in per-role local profile storage.');
+assert.ok(app.includes('ward-profile-v1-${role}-${userId}')&&app.includes('setProfile(current=>({...current,name:value}))')&&app.includes('setProfile(current=>({...current,bio:value}))'),'Profile name and bio must persist in per-role local profile storage.');
 console.log('PASS: profile text persistence.');
 // Certificates require evidence and print only the certificate artifact.
 assert.ok(app.includes('eligibleSessions.length>=1&&eligibleAssessments.length>=1')&&app.includes('لا يمكن إصدار الشهادة قبل إكمال حصة واحدة على الأقل'),'Certificate issuance must require a completed session and linked teacher assessment.');
