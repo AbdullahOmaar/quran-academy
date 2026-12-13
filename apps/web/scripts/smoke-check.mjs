@@ -47,3 +47,6 @@ console.log('PASS: shared user roster, admin operation records, login and live c
 
 assert.ok(app.includes("setWirdEntries(rows=>[{id,student:session.student") && app.includes('الآيات<input value={range}'),'Teacher recitation must also update the student Quran journal with surah and ayah range')
 console.log('PASS: teacher recitation records are reflected in the student Quran journal.')
+
+assert.ok(app.includes("r.status==='approved'?'تمت الموافقة'") && app.includes("r.status==='rejected'?'تم الرفض'"),'Teacher must see final postponement decisions, not only pending requests')
+console.log('PASS: postponement outcomes are visible to the assigned teacher.')
