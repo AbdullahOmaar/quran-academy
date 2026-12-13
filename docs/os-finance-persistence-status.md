@@ -24,6 +24,3 @@ Status: implementation in progress; PR is Draft.
 - Finance reports still derive from in-memory invoice state and are not yet switched to the normalized server query; that is a distinct remaining slice.
 
 No task is closed. No merge, deployment, hosted migration or live financial operation without owner approval.
-
-
-Latest live main reconciliation: bb5f113 (PR #12 default-avatar update) is included as a second parent without force-push or dropping the workstream commits. Exact-head CI must be checked again after this reconciliation.
