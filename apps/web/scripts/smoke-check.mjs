@@ -192,3 +192,9 @@ assert.ok(app.includes("session?.status==='active'&&savedAttendance&&(savedAtten
 assert.ok(app.includes("sessionId:session.id,d:today,s:surah.trim()") && app.includes("sessionId:session.id,sessionTitle:session.title+' — '+type"),'Quick recitation journal and assessment records must link back to the session.');
 assert.ok(app.includes('disabled={!canSaveRecitation}') && app.includes('تم تسجيل تسميع هذا الطالب في الحصة بالفعل.'),'Quick recitation UI must disable repeat submissions and explain why.');
 console.log('PASS: active-session attendance gate and one-recitation-per-student/session regression guards.');
+
+
+// No cross-teacher assessment leakage in assigned-student summaries or empty review queue.
+assert.ok(app.includes("assessments.filter(a=>a.student===p.name&&a.teacher===user.name)"),'Teacher student summaries must use only assessments authored by the current teacher.');
+assert.ok(app.includes("!myPendingWirdEntries.length&&<Empty title=\"لا توجد أوراد معلقة\""),'Teacher empty review state must be based on the assigned-student review queue.');
+console.log('PASS: teacher student progress and journal review empty state remain teacher-scoped.');
