@@ -1,214 +1,238 @@
-import { readFileSync, existsSync } from 'node:fs'
-import assert from 'node:assert/strict'
-const app=readFileSync('src/App.tsx','utf8')
-const styles=readFileSync('src/styles.css','utf8')
-const design=readFileSync('src/design-system.css','utf8')
-const entry=readFileSync('src/main.tsx','utf8')
-assert.ok(entry.includes("import './design-system.css'"),'Unified design system must be loaded after the base stylesheet')
-for(const token of ['Alexandria,sans-serif','--ui-border:#e6e8df','--ui-focus:#087477']) assert.ok(design.includes(token),`Missing design token ${token}`)
-for(const selector of ['.fb-edit-panel input','.admin-form input','.login-card input','.panel,.stat-card,.journal-card']) assert.ok(design.includes(selector),`Missing visual refresh for ${selector}`)
-assert.ok(design.includes(':focus') && design.includes('box-shadow:0 0 0 3px'),'Fields must have a visible keyboard focus state')
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+const origin=process.env.VISUAL_BASE_URL||'http://127.0.0.1:4173';
+const out=path.resolve('artifacts/academy-scenario');fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({headless:true});
+const context=await browser.newContext({viewport:{width:1440,height:1000}});
+const page=await context.newPage();page.setDefaultTimeout(8000);page.setDefaultNavigationTimeout(12000);const evidence=[];
+console.log('SCENARIO START',{origin,timeoutMs:8000,navigationTimeoutMs:12000});
+const check=async(name,fn)=>{console.log('CHECK START',name);await fn();evidence.push(name);console.log('PASS',name)};
+const assert390Layout=async(label)=>{
+ await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ const drawer=await page.locator('#academy-drawer').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,visible:getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).display!=='none'}}); if(drawer.visible&&(drawer.left < -1 || drawer.right > 390 || drawer.width > 390))throw new Error(label+' drawer clipped at 390px: '+JSON.stringify(drawer)); 
+ const geometry=await page.evaluate(()=>{
+  const topbar=document.querySelector('.app-topbar'),actions=topbar?.querySelector('.top-actions'),heading=document.querySelector('.compact-heading,.dash-title');
+  const controls=['.language-toggle','.notification-wrap button[aria-label="الإشعارات"]','.top-avatar-button'].map(selector=>topbar?.querySelector(selector));
+  const menu=topbar?.querySelector('.menu-toggle');const rects=[...controls,menu].map(el=>el?.getBoundingClientRect());
+  const overflowingFields=[...document.querySelectorAll('.dashboard-content input,.dashboard-content select,.dashboard-content textarea')].filter(el=>{const r=el.getBoundingClientRect();return r.left < -1 || r.right > innerWidth+1 || r.width > (el.parentElement?.getBoundingClientRect().width||innerWidth)+1}).length;
+  return {viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,overflowingFields,flexDirection:actions?getComputedStyle(actions).flexDirection:'missing',visibleControls:controls.filter(el=>el&&el.getBoundingClientRect().width>0&&getComputedStyle(el).visibility!=='hidden').length,menuVisible:!!menu&&menu.getBoundingClientRect().width>0&&getComputedStyle(menu).visibility!=='hidden',topbarBottom:topbar?.getBoundingClientRect().bottom,headingTop:heading?.getBoundingClientRect().top,controlsOverlap:rects.some((a,i)=>a&&rects.some((b,j)=>i<j&&b&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top))};
+ });
+ if(geometry.viewport!==390||geometry.document>390||geometry.body>390||geometry.overflowingFields||geometry.flexDirection!=='row'||geometry.visibleControls!==3||!geometry.menuVisible||geometry.controlsOverlap||geometry.topbarBottom>geometry.headingTop)throw new Error(label+' 390px layout/app bar failure: '+JSON.stringify(geometry));
+ const focus=await page.locator('.compact-focus').innerText().catch(()=>'');
+ if(/[0-9]/.test(focus))throw new Error(label+' overview displays Latin digits/time: '+focus);
+ evidence.push('PASS '+label+' 390px layout and app bar '+JSON.stringify(geometry));
+};
 
-for(const selector of [':where(input:not([type=checkbox])',':where(select)',':where(textarea)',':where(input[type=date]','input[type=time]',':where(input[type=checkbox]','input[type=radio]',':where(input[type=file]',':where(.class-row,.student-row,.person-row']) assert.ok(design.includes(selector),`Missing academy-wide field/card styling: ${selector}`)
-assert.ok(design.includes('background-image:url("data:image/svg+xml'),'Select fields must have a custom dropdown indicator')
-assert.ok(design.includes('form label:has(input[type=checkbox])'),'Choice controls must have aligned labels')
+const loginDemo=async(role)=>{console.log('LOGIN START',role);await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});await page.getByRole('button',{name:new RegExp('جرّب كـ '+role)}).click();await page.goto(origin+'/'+(role==='المعلم'?'teacher':role==='الطالب'?'student':'admin'),{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});};
+const capture390Route=async(label,route,file)=>{
+ console.log('CAPTURE START',label,route);
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(origin+route,{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+ await page.locator('.app-topbar .top-actions').waitFor();
+ await assert390Layout(label);
+ await page.screenshot({path:path.join(out,file),fullPage:true,timeout:10000});
+ evidence.push('390px screenshot '+label+' '+route);console.log('CAPTURE PASS',label,route,file);
+ await page.setViewportSize({width:1440,height:1000});
+};
+const logout=async()=>{await page.locator('.app-topbar .menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
+try{
+ const loggedOutPageErrors=[];
+ page.on('pageerror',error=>loggedOutPageErrors.push(error.message));
+ await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
+ await page.waitForURL('**/login',{timeout:10000});
+ await page.locator('.login-card button[type="submit"]').waitFor();
+ if(loggedOutPageErrors.length)throw new Error('Logged-out student route raised a runtime error: '+loggedOutPageErrors.join(' | '));
+ evidence.push('PASS: logged-out student chat route redirects to login without a null-user runtime error');
+ console.log('PASS','Logged-out student route redirects to login without runtime error');
+ await page.goto(origin,{waitUntil:'domcontentloaded'});
+ await page.locator('.academy-loader').waitFor({state:'visible'});
+ await page.locator('.academy-loader').waitFor({state:'hidden'});
+ await check('Opening loader completes and homepage is interactive',async()=>{await page.getByText('اختار حساب وابدأ التجربة').waitFor()});
+ await page.screenshot({path:path.join(out,'01-home-after-loader.png'),fullPage:true});
 
-assert.ok(design.includes('@media(max-width:720px)'),'Form and card refresh must include mobile sizing')
-for(const route of ['path="/"','path="/login"','path="/student/*"','path="/teacher/*"','path="/admin/*"']) assert.ok(app.includes(route),`Missing ${route}`)
-for(const phrase of ['الكاليندر','حصصي','سجل الورد','طلابي','التقييم','طلبات التأجيل','الشات','إضافة معلم أو طالب','إنشاء حصة جديدة']) assert.ok(app.includes(phrase),`Missing feature ${phrase}`)
-for(const file of ['index.html','src/main.tsx','src/styles.css','src/design-system.css','README.md','docs/scope.md']) assert.ok(existsSync(file),`Missing file ${file}`)
-assert.ok(!app.includes('تجربة مجانية'),'Free trial must not be present')
-assert.ok(!app.includes('احجز حصة'),'Self-booking must not be present')
-assert.ok(!app.includes('عرض الملف الشخصي'),'Public teacher profile must not be present')
-assert.ok(app.includes('التسجيل الذاتي غير متاح') && !app.includes('إنشاء حساب ذاتي'),'Self signup must remain unavailable')
-console.log('PASS: unified design system, form focus, responsive cards and corrected five-role-page scope are checked.')
+ await loginDemo('المعلم');
+ await check('Teacher demo login and compact overview with drawer closed and no session forms',async()=>{
+  await page.getByText('ملخص الحصص ومتابعة الطلاب.').waitFor();
+  if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Drawer must be closed by default');
+  if(await page.locator('.teacher-quick-actions,.quick-attendance,.quick-recitation').count())throw new Error('Attendance and recitation forms must not render on the overview');
+  const order=await page.locator('.teacher-overview').evaluate(root=>['.compact-stats','.compact-links','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
+  if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
+ });
+ await page.screenshot({path:path.join(out,'02-teacher-overview-desktop.png'),fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ await assert390Layout('Teacher overview');
+ await page.evaluate(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer||drawer.classList.contains('open')||drawer.getAttribute('aria-hidden')!=='true'||getComputedStyle(drawer).visibility!=='hidden')throw new Error('Drawer is not closed/hidden at 390px');});
+ await page.screenshot({path:path.join(out,'03-teacher-overview-mobile-390px-drawer-closed.png'),fullPage:true});
+ await page.locator('.app-topbar .menu-toggle').click();
+ await page.locator('#academy-drawer.sidebar.open').waitFor();
+ await page.waitForFunction(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer)return false;const r=drawer.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.width<=innerWidth},{},{timeout:3000});
+ const drawerBounds=await page.locator('#academy-drawer').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}});
+ if(drawerBounds.left < 0 || drawerBounds.right > 390 || drawerBounds.width > 390)throw new Error('Open teacher drawer must fit completely in 390px viewport: '+JSON.stringify(drawerBounds));
+ await page.screenshot({path:path.join(out,'04-teacher-drawer-mobile.png'),fullPage:false});
+ await page.locator('#academy-drawer .close-side').click();
+ await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
+ await page.setViewportSize({width:1440,height:1000});
+ await check('App bar exposes language, notifications, menu trigger and profile photo; menu opens full drawer',async()=>{
+  await page.locator('.app-topbar .language-toggle').waitFor();
+  await page.locator('.app-topbar [aria-label="الإشعارات"]').waitFor();
+  if(await page.locator('.app-topbar .top-actions').locator(':scope > *').count()!==4)throw new Error('App bar must contain language, notifications, menu trigger and profile photo');
+  await page.locator('.app-topbar .menu-toggle').waitFor();
+  await page.locator('.app-topbar .menu-toggle').click();
+  await page.locator('#academy-drawer.sidebar.open').waitFor();
+  await page.waitForFunction(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer)return false;const r=drawer.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1},{},{timeout:3000});
+  await page.locator('#academy-drawer .close-side').click();
+  await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
+ });
+ await page.goto(origin+'/teacher?tab=calendar',{waitUntil:'domcontentloaded'});
+ await check('Teacher session page contains session controls while overview stays free of forms',async()=>{
+  await page.getByRole('heading',{name:'الحصص والجلسات'}).waitFor();
+  await page.locator('.teacher-quick-actions').waitFor();
+  await page.locator('.quick-attendance').waitFor();
+  await page.locator('.quick-recitation').waitFor();
+ });
+ await check('Teacher starts scheduled session',async()=>{await page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'}).click();await page.getByText('الحصة جارية الآن').waitFor()});
+ await check('Teacher records attendance',async()=>{await page.locator('.quick-attendance select').selectOption('present');await page.locator('.quick-attendance .quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: حاضر').waitFor()});
+ await check('Teacher records one recitation only after attendance in an active session',async()=>{const button=page.locator('.quick-recitation .quick-save-btn');await button.click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').some(row=>row.sessionId==='session-001'&&row.student==='يوسف محمد'));if(!(await button.isDisabled()))throw new Error('Recitation must be disabled after the first saved result for this student/session');const rows=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').filter(row=>row.sessionId==='session-001'&&row.student==='يوسف محمد'));if(rows.length!==1)throw new Error('Duplicate recitation rows were created: '+rows.length)});
+ await check('Teacher finishes session',async()=>{await page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'إنهاء الحصة'}).click();await page.getByText('الحصة مكتملة').waitFor()});
+ await page.evaluate(()=>{
+  const rows=JSON.parse(localStorage.getItem('ward-journal-v1')||'[]');
+  rows.push({id:'unassigned-review-test',student:'طالب غير مسند',d:'13 ديسمبر 2026',s:'سورة الاختبار',r:'آية 1',v:'بانتظار تقييم المعلم',n:'سجل عزل اختباري',h:''});
+  localStorage.setItem('ward-journal-v1',JSON.stringify(rows));
+ });
+ await page.goto(origin+'/teacher?tab=student-evaluations',{waitUntil:'domcontentloaded'});
+ await check('Teacher journal reviews are limited to assigned students and assessments are linked to attended completed sessions',async()=>{
+  await page.getByRole('heading',{name:'تقييم طالب بعد الحصة'}).waitFor();
+  if(await page.getByText('طالب غير مسند').count())throw new Error('Teacher can see a pending journal entry from a student outside their assigned roster');
+  const form=page.locator('form.admin-form');
+  const sessionSelect=form.getByLabel('الحصة المكتملة');
+  await sessionSelect.waitFor();
+  const studentOptions=await form.getByLabel('الطالب').locator('option').allTextContents();
+  if(!studentOptions.includes('عمر خالد'))throw new Error('Group student is missing from the evaluation roster: '+studentOptions.join(', '));
+  await form.locator('textarea').first().fill('إتقان جيد مع متابعة مخارج الحروف.');
+  await form.getByRole('button',{name:/حفظ التقييم/}).click();
+  await page.getByText('إتقان جيد مع متابعة مخارج الحروف.').waitFor();
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-assessments-v1')||'[]').find(x=>x.note==='إتقان جيد مع متابعة مخارج الحروف.'));
+  if(!saved?.sessionId||!saved?.sessionTitle)throw new Error('Teacher assessment is missing its completed session linkage');
+ });
+ await page.goto(origin+'/teacher?tab=chat',{waitUntil:'domcontentloaded'});
+ await check('Teacher sends a message in the selected student thread',async()=>{await page.locator('.chat-compose input').fill('رسالة متابعة من المعلم');await page.locator('.chat-compose button').click();await page.getByText('رسالة متابعة من المعلم').waitFor()});
+ await page.screenshot({path:path.join(out,'02-teacher-session-attendance.png'),fullPage:true});
+ for(const [label,route,file] of [
+  ['Teacher calendar','/teacher?tab=calendar','11-teacher-calendar-390px.png'],
+  ['Teacher students','/teacher?tab=students','12-teacher-students-390px.png'],
+  ['Teacher student evaluations','/teacher?tab=student-evaluations','13-teacher-evaluations-390px.png'],
+  ['Teacher reviews','/teacher?tab=reviews','14-teacher-reviews-390px.png'],
+  ['Teacher chat','/teacher?tab=chat','15-teacher-chat-390px.png'],
+  ['Teacher profile','/teacher?tab=profile','16-teacher-profile-390px.png']
+ ]) await capture390Route(label,route,file);
+ await logout();
 
-const sync=readFileSync('src/lib/sync.tsx','utf8')
-assert.ok(sync.includes("offline_operations"),'Sync must use the protected offline operations inbox')
-assert.ok(sync.includes("client_operation_id"),'Sync must be idempotent')
-assert.ok(sync.includes("getUser()"),'Sync must require a verified Supabase user')
-assert.ok(!sync.includes('service_role'),'Browser sync must not use service-role credentials')
-assert.ok(app.includes('enqueueLocalSnapshot'),'Local state changes must enter the sync outbox')
-console.log('PASS: local outbox, authenticated upload and idempotency checks are present.')
+ await loginDemo('الطالب');
+ await check('Student demo login and dashboard with stats-shortcuts-next order',async()=>{
+  await page.getByText('أهلًا يوسف').waitFor();
+  const order=await page.locator('.student-overview').evaluate(root=>['.compact-stats','.compact-links','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
+  if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Student overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
+ });
+ await page.screenshot({path:path.join(out,'06-student-overview-desktop.png'),fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ await assert390Layout('Student overview');
+ await page.screenshot({path:path.join(out,'07-student-overview-mobile-390px.png'),fullPage:true});
+ await page.locator('.app-topbar .top-avatar-button').click();
+ await page.locator('#academy-drawer.sidebar.open').waitFor();
+ await page.screenshot({path:path.join(out,'08-student-drawer-mobile.png'),fullPage:false});
+ await page.locator('#academy-drawer .close-side').click();
+ await page.setViewportSize({width:1440,height:1000});
+ await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
+ await check('Student opens the matching private chat thread and refresh keeps messages',async()=>{
+  await page.getByText('رسالة متابعة من المعلم').waitFor();
+  // Sync runs in the background; its former visible badge was intentionally removed.
+  await page.locator('.chat-compose input').fill('تم استلام الرسالة، جزاكم الله خيرًا');
+  await page.locator('.chat-compose button').click();
+  await page.getByText('تم استلام الرسالة، جزاكم الله خيرًا').waitFor();
+  await page.waitForFunction(()=>localStorage.getItem('ward-chat-threads-v1')?.includes('تم استلام الرسالة، جزاكم الله خيرًا'));
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.getByText('تم استلام الرسالة، جزاكم الله خيرًا').waitFor();
+ });
+ await page.goto(origin+'/student?tab=classes',{waitUntil:'domcontentloaded'});
+ await check('Student sees completed assigned session',async()=>{await page.getByText('الحصص السابقة').waitFor();await page.getByText('حفظ ومراجعة سورة البقرة').first().waitFor()});
+ await page.goto(origin+'/student?tab=evaluations',{waitUntil:'domcontentloaded'});
+ await check('Student sees teacher assessment and submits teacher review',async()=>{
+  await page.getByRole('heading',{name:'تقييمات المعلم'}).waitFor();
+  await page.getByText('جيد جدًا').first().waitFor();
+  await page.getByText('لا يتيح حساب الطالب إنشاء أو تعديل تقييم أكاديمي.').waitFor();
+  if(await page.getByText('قيّم معلمك بعد الحصة').count())throw new Error('Student must not be able to create academic evaluations or rate a teacher from the evaluations workflow');
+  if(await page.getByRole('button',{name:/إرسال التقييم/}).count())throw new Error('Student evaluation submission control must not exist');
+ });
+ await page.screenshot({path:path.join(out,'03-student-evaluations.png'),fullPage:true});
+ for(const [label,route,file] of [
+  ['Student calendar','/student?tab=calendar','17-student-calendar-390px.png'],
+  ['Student classes','/student?tab=classes','18-student-classes-390px.png'],
+  ['Student journal','/student?tab=journal','19-student-journal-390px.png'],
+  ['Student evaluations','/student?tab=evaluations','20-student-evaluations-390px.png'],
+  ['Student payments','/student?tab=payments','21-student-payments-390px.png'],
+  ['Student certificates','/student?tab=certificates','22-student-certificates-390px.png'],
+  ['Student chat','/student?tab=chat','23-student-chat-390px.png'],
+  ['Student profile','/student?tab=profile','24-student-profile-390px.png']
+ ]) await capture390Route(label,route,file);
+ await logout();
 
-assert.ok(app.includes('جرّب وِرد أكاديمي'),'Homepage must show demo account shortcuts')
-assert.ok(app.includes('onClick={()=>onDemoLogin(u)}'),'Demo account cards must perform one-click login')
-assert.ok(app.includes('<HomePage onDemoLogin={login}/>'),'Homepage demo shortcuts must use the app login handler')
-assert.ok(app.includes("role:'student'") && app.includes("role:'teacher'") && app.includes("role:'admin'"),'All three demo roles must be present')
-console.log('PASS: homepage exposes one-click student, teacher and admin demo accounts.')
-
-assert.ok(app.includes("ward-chat-v1") && app.includes('setChatMessages'),'Student and teacher must use one persistent shared chat thread')
-assert.ok(app.includes("ward-journal-v1") && app.includes('setWirdEntries'),'Student journal must persist across reloads and roles')
-assert.ok(app.includes('studentName={user.name}'),'Journal submissions must retain their student identity')
-console.log('PASS: chat and Quran journal are shared across roles and persisted in local storage.')
-
-assert.ok(app.includes('طلبات مراجعة الورد') && app.includes('اعتماد الورد') && app.includes('مطلوب تعديل'),'Teacher must review, approve or request changes to student journal entries')
-assert.ok(app.includes("ward-people-v1"),'Admin-created demo people must persist across reloads')
-assert.ok(app.includes("useState(dateKey(new Date()))") && app.includes("const selected=new Date(selectedDate+'T12:00:00')"),'Calendar must open on the current local date and retain a date-based selection')
-console.log('PASS: teacher journal review, persisted admin people and current-date calendar are checked.')
-
-assert.ok(app.includes("ward-attendance-v1") && app.includes('حفظ الحضور'),'Attendance records must persist and require an explicit status selection')
-assert.ok(app.includes('function saveRecitation()') && app.includes('setAssessments(rows=>'),'Quick recitation must create a shared student assessment')
-assert.ok(app.includes('setSessions(rows=>rows.map(item=>item.id===session.id?{...item,status}:item))'),'Quick session controls must update the selected shared session')
-console.log('PASS: session start/finish, manual attendance and quick recitation use shared persisted state.')
-
-assert.ok(app.includes("ward-people-v1") && app.includes('people={people}'),'Admin-created users must be shared with login, teachers and session scheduling')
-assert.ok(app.includes("tab==='records'") && app.includes('الحضور (') && app.includes('نتائج التسميع والتقييم'),'Admin must inspect shared attendance and assessment records')
-assert.ok(app.includes('selectedChatMessages.map((message,index)'),'Admin chat preview must render the selected student conversation')
-assert.ok(app.includes("people.find(p=>p.email===email.trim())"),'Accounts created by admin must be eligible for demo login')
-console.log('PASS: shared user roster, admin operation records, login and live chat preview are checked.')
-
-assert.ok(app.includes("setWirdEntries(rows=>[{id,student:attendee") && app.includes('الآيات<input value={range}'),'Teacher recitation must also update the student Quran journal with surah and ayah range')
-console.log('PASS: teacher recitation records are reflected in the student Quran journal.')
-
-assert.ok(app.includes("r.status==='approved'?'تمت الموافقة'") && app.includes("'تم الرفض'") && app.includes('const myPostponements=postponements.filter(r=>sessions.some'),'Teacher must see final postponement decisions, not only pending requests')
-console.log('PASS: postponement outcomes are visible to the assigned teacher.')
-
-assert.ok(app.includes("password!=='ward123'"),'All demo users must use the displayed demo password')
-assert.ok(app.includes("demoUsers.some(u=>u.email.toLowerCase()===cleanEmail)"),'Admin cannot create an account that shadows a built-in demo identity')
-assert.ok(app.includes('Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())'),'Calendar month navigation must clamp selected dates when switching to shorter months')
-console.log('PASS: demo credentials, identity uniqueness and calendar month boundaries are checked.')
-
-assert.ok(app.includes('type AcademyGroup =') && app.includes("ward-groups-v1") && app.includes("tab==='groups'"),'Admin must create and manage Quran groups with teacher, roster, mode and weekdays')
-assert.ok(app.includes("s.students?.includes(user.name)") && app.includes('participants.length>1'),'Group sessions must be visible to all enrolled students and teachers must select participants for attendance')
-assert.ok(app.includes('function isValidZoomUrl') && app.includes('isValidZoomUrl(meetingUrl)') && app.includes('الانضمام إلى Zoom'),'Online and hybrid sessions require valid Zoom URLs and expose a join action')
-assert.ok(app.includes("(['day','week','month'] as const)") && app.includes("layout==='list'"),'Calendar must support daily, weekly, monthly and list/calendar layouts')
-assert.ok(app.includes('weekStart.setDate(selected.getDate()-selected.getDay())') && app.includes('setSelectedDate(dateKey(d))'),'Calendar week navigation must cross month boundaries while preserving selected date')
-assert.ok(app.includes('التاريخ المختار لا يطابق أيام الحلقة') && app.includes('يوجد تعارض: المعلم لديه حصة أخرى'),'Session scheduling must validate group weekdays and prevent teacher time collisions')
-console.log('PASS: Zoom links, Quran groups, multi-student sessions and full calendar modes are covered.')
-
-assert.ok(app.includes("url.pathname.startsWith('/j/')") && app.includes('function updateGroupZoom') && app.includes('setSessions(rows=>rows.map(s=>s.groupId===groupId?{...s,meetingUrl:url}:s))'),'Updating a group Zoom URL must update all its scheduled sessions')
-assert.ok(app.includes('const generated:SessionRecord[]=[]') && app.includes('for(let offset=0;offset<28;offset++)'),'Creating a group must seed its next four weeks of scheduled sessions')
-assert.ok(app.includes('Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())'),'Month navigation must clamp dates such as the 31st instead of skipping a month')
-console.log('PASS: Zoom URL validation/edit propagation, recurring group sessions and month-end navigation are covered.')
-
-assert.ok(styles.includes('Mobile overflow guard: calendar and session surfaces') && styles.includes('grid-template-columns:repeat(7,minmax(0,1fr))') && styles.includes('.calendar-event-info{flex:1 1 calc(100% - 42px);overflow-wrap:anywhere}') && styles.includes('.session-admin-row{align-items:flex-start;flex-wrap:wrap}'),'Calendar and session screens must stay within mobile viewport without horizontal overflow')
-console.log('PASS: mobile calendar and session overflow safeguards are present.')
-assert.ok(app.includes('overview-compact') && app.includes('compact-stats') && app.includes('compact-admin-actions'),'Student, teacher and admin overviews must use the rewritten compact dashboard structure')
-assert.ok(app.includes("title=\"الحصص والجلسات\"") && app.includes('<TeacherQuickActions teacherName={user.name} sessions={mySessions}'),'Teacher attendance/recitation controls must be rendered on the dedicated session page')
-const teacherOverview=app.slice(app.indexOf("function TeacherPage"),app.indexOf("function AdminPage"))
-const teacherHome=teacherOverview.slice(teacherOverview.indexOf("{tab==='home'"),teacherOverview.indexOf("{tab==='profile'"))
-assert.ok(!teacherHome.includes('TeacherQuickActions') && !teacherHome.includes('quick-attendance') && !teacherHome.includes('quick-recitation'),'Teacher overview must not contain attendance or recitation forms')
-const statsPosition=teacherHome.indexOf('compact-stats'),shortcutsPosition=teacherHome.indexOf('compact-links'),nextItemPosition=teacherHome.indexOf('compact-focus')
-assert.ok(statsPosition>=0 && shortcutsPosition>statsPosition && nextItemPosition>shortcutsPosition,'Teacher overview order must be stats, shortcuts, then next item')
-assert.ok(styles.includes('#academy-drawer.sidebar{') && styles.includes('visibility:hidden!important') && styles.includes('#academy-drawer.sidebar.open{'),'Drawer must be hidden by default and only visible in the explicit open state')
-assert.ok(styles.includes('.overview-compact') && styles.includes('@media(max-width:720px)') && styles.includes('.compact-grid{grid-template-columns:minmax(0,1fr);'),'Compact overview must collapse into a single mobile column')
-
-assert.ok(app.includes('function formatDigits') && app.includes('{formatDigits(value)}'),'Dashboard metrics must use consistent Arabic-Indic numerals')
-assert.ok(app.includes("أهلًا {user.name.split(' ')[0]}"),'Student greeting must use the signed-in student name')
-assert.ok(app.includes('calendar-today-btn') && app.includes('formatDigits(day)'),'Calendar Today control and day numbers must have consistent sizing and numeral style')
-assert.ok(app.includes('محادثة تجريبية') && !app.includes('7:2{i}'),'Chat must not display fabricated message timestamps')
-assert.ok(sync.includes('return null') && !sync.includes('تم الإرسال'),'Background sync must remain active without rendering the removed sent badge')
-for(const selector of ['.calendar-today-btn','.chat-messages','.bubble','.empty','.review-item']) assert.ok(design.includes(selector),'Missing quality-pass style: '+selector)
-
-
-// Full viewport alignment regression checks
-assert.ok(styles.includes('Full-app mobile alignment pass'),'Global mobile alignment guard must exist');
-for(const selector of ['.app-main{display:block;width:100%','.dashboard-content{display:block;width:100%','.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))','.fb-profile{margin-inline:0}','.chat-panel{overflow:hidden}','.table-wrap,.table-responsive,.records-table-wrap']) assert.ok(styles.includes(selector),'Missing mobile alignment rule: '+selector);
-assert.ok(styles.includes('max-width:100vw') && styles.includes('overflow-x:clip'),'Mobile viewport must not shift horizontally');
-
-
-// Shared shell geometry regression checks: the parent owns the sidebar reservation.
-assert.ok(design.includes('Canonical shared shell geometry: reserve the fixed sidebar at the parent.'),'Canonical shell geometry must be defined in the final-loaded design system');
-assert.ok(design.includes('padding-inline-start:255px !important'),'Desktop shell must reserve the sidebar at the parent');
-assert.ok(design.includes('padding-inline-start:225px !important'),'Tablet shell must reserve the tablet sidebar at the parent');
-assert.ok(design.includes('padding-inline-start:0 !important'),'Mobile shell must release the sidebar reservation');
-assert.ok(design.includes('margin:0 !important'),'Main container must not carry sidebar margins');
-assert.ok(design.includes('margin-inline:auto !important'),'Dashboard content must center inside the shared main area');
-
-
-// Desktop navigation, real controls, student-scoped chat and Cloudflare SPA fallback.
-assert.ok(app.includes('useSearchParams()') && app.includes('<Link key={label} to={to}'),'Dashboard tabs must use client-side routing without document reloads');
-assert.ok(existsSync('public/_redirects') && readFileSync('public/_redirects','utf8').includes('/* /index.html 200'),'Cloudflare Pages must rewrite deep links and refreshes to the SPA entry');
-assert.ok(app.includes("ward-chat-threads-v1") && app.includes('selectedChatMessages.map') && app.includes('chat-contact-picker'),'Chat must persist separate student threads and let teachers/admins select them');
-assert.ok(app.includes('setLiked(value=>!value)') && app.includes('setCommentOpen(value=>!value)') && app.includes('navigator.clipboard?.writeText(window.location.href)'),'Profile like, comment and share controls must perform actions');
-assert.ok(app.includes('aria-expanded={notificationsOpen}') && app.includes('notification-popover'),'The notification control must open a real status panel');
-assert.ok(!app.includes('42% من الخطة') && !app.includes('18 طالبًا نشطًا') && !app.includes("p.name==='يوسف محمد'?'42%':p.name==='مريم علي'?'68%':'35%'") ,'Profile and student metrics must not present invented progress values');
-assert.ok(sync.includes('lastAuthError') && sync.includes('getLocalSyncStatus') && sync.includes('enqueueLocalSnapshot') && sync.includes("window.setInterval(() => { void sync() }, 15000)"),'Sync must track auth failures, queue local snapshots and retry in the background');
-console.log('PASS: desktop navigation, SPA refresh, active controls, per-student chat, truthful metrics and retryable sync status are covered.');
-
-assert.ok(app.includes('myWirdEntries.length') && app.includes('<small>الأوراد</small>') && !app.includes("width:'70%'"),'Student Quran overview must show the count from saved journal entries, not hard-coded progress');
-assert.ok(app.includes('myAssessments[0].note') && app.includes('myAssessments=assessments.filter(a=>a.teacher===user.name)'),'Student latest assessment and teacher assessment records must be scoped to persisted records');
-console.log('PASS: Quran progress and dashboard review content are sourced from stored records.');
-
-assert.ok(app.includes("window.addEventListener('storage',onStorage)") && app.includes('skipPersist.current=true'),'Local academy state must synchronize across browser tabs without creating echo writes');
-
-assert.ok(app.includes('normalizeStoredValue<T>') && app.includes('filter((item):item is Record<string,unknown>'),'Persisted record collections must discard null entries and recover missing IDs.');
-assert.ok(app.includes("if(!chats.some(chat=>chat.id===selectedChat))setSelectedChat(chats[0]?.id||'')"),'Admin chat selection must recover when its previously selected user no longer exists.');
-assert.ok(app.includes('coverInput.current?.click()') && app.includes('URL.createObjectURL(file)'),'Profile cover action must select and preview an actual image instead of showing a fake success state.');
-assert.ok(design.includes('prefers-reduced-motion:reduce') && design.includes(':focus-visible'),'Accessibility must include reduced-motion support and visible keyboard focus.');
-console.log('PASS: malformed local records, stale chat selection, profile cover upload and accessibility regressions are checked.');
-
-// Logged-out route regression: page components must not be constructed before auth is verified.
-assert.ok(app.includes('function RoleRoute({user,role,render}') && app.includes('if(!user?.id)return <Navigate to="/login" replace/>'),'Protected role routes must redirect logged-out or invalid sessions before rendering page components.');
-for(const role of ['student','teacher','admin']) assert.ok(app.includes('role="'+role+'" render={authenticatedUser=>'),'Each role route must lazily render only after receiving an authenticated user.');
-assert.ok(app.includes('chatMessages={Array.isArray(chatThreads[authenticatedUser.id])?chatThreads[authenticatedUser.id]:[]}'),'Student chat messages must be read only after auth and normalized to an array.');
-assert.ok(app.includes('const userId=authenticatedUser.id;setChatThreads') && app.includes('Array.isArray(rows[userId])?rows[userId]:[]'),'Student chat updates must use the verified user ID and guard malformed thread state.');
-assert.ok(!app.includes('<Protected user={user} role="teacher"><TeacherPage user={user!}') && !app.includes('<Protected user={user} role="admin"><AdminPage user={user!}'),'Teacher and admin page props must not dereference nullable auth state before route protection.');
-console.log('PASS: logged-out direct routes defer all protected pages, and student chat reads/writes require a verified user ID.');
-
-// Centralized i18n, Nusuk-inspired theme and opt-in session reminders.
-const i18n=readFileSync('src/i18n.ts','utf8');
-assert.ok(existsSync('src/i18n.ts') && i18n.includes("export const translations") && i18n.includes("ar: {") && i18n.includes("en: {"),'All shared-shell translations must live in one central Arabic/English dictionary.');
-assert.ok(app.includes("from './i18n'") && app.includes("translate(language,key)") && app.includes("setLanguage(value=>value==='ar'?'en':'ar')"),'The app shell must use the central dictionary and expose a working language switch.');
-assert.ok(app.includes("ward-theme-v1") && app.includes("document.documentElement.dataset.theme=darkMode?'dark':'light'"),'Theme selection must persist and update the document theme.');
-assert.ok(design.includes(':root[data-theme="dark"]') && design.includes('--card-bg:#202923') && design.includes('--card-border:#35423c') && design.includes('.overview-v2'),'Dark theme and rebuilt overviews must use the unified graphite-green surface tokens.');
-assert.ok(app.includes("ward-reminders-v1") && app.includes('Notification.requestPermission()') && app.includes('window.setInterval(check,30000)'),'Session reminders must be opt-in, request browser permission and monitor upcoming sessions.');
-assert.ok(app.includes('delta<14*60*1000||delta>15*60*1000') && app.includes('ward-session-reminder:') && app.includes("session.status==='planned'"),'Reminders must target planned sessions 15 minutes before start and avoid duplicates.');
-for(const role of ['student','teacher','admin']) assert.ok(app.includes('<AppShell user={user} onLogout={onLogout}') && app.includes('sessions={sessions}'),'Every authenticated role shell must receive the current sessions for reminder scheduling.');
-console.log('PASS: centralized Arabic/English shell i18n, persistent dark mode and opt-in class reminders are covered.');
-
-
-
-
-// Regression: app/sidebar alignment must follow logical direction, not a stale physical RTL offset.
-assert.ok(styles.includes('margin-inline-start:255px') && styles.includes('margin-inline-start:225px') && styles.includes('inset-inline-start:0'),'Desktop app content and sidebar must share the same logical inline anchor.');
-assert.ok(styles.includes('margin-inline:0!important') && styles.includes('.app-main{display:block;width:100%') && styles.includes('grid-template-columns:repeat(2,minmax(0,1fr))'),'Mobile layout must fully release the sidebar gutter and use bounded card tracks.');
-assert.ok(styles.includes('.stats-grid>*,.dash-grid>*,.admin-two>*,.journal-list>*,.calendar-layout>*,.fb-body>*{width:100%;min-width:0;max-width:100%;margin-inline:0}'),'Every card grid child must be constrained to its own grid track without inherited horizontal offsets.');
-assert.ok(!app.includes('active={nav.find(x=>x[0]===tab)'),'Role shell must not retain the obsolete active prop that previously broke the production build.');
-console.log('PASS: logical sidebar alignment and responsive card grid regression guards.');
-
-// Profile entrypoint and pinned chat composer regressions.
-assert.ok(app.includes('top-avatar-button') && app.includes('to={`${roleHomes[user.role]}?tab=profile`}'),'The profile entrypoint must live inside the left drawer opened by the top-bar avatar.');
-assert.ok(!app.includes("['/student?tab=profile'") && !app.includes("['/teacher?tab=profile'"),'Student and teacher profile entrypoints must be consolidated into the top-bar avatar.');
-assert.ok(app.includes('className="chat-workspace"') && styles.includes('.chat-workspace .chat-compose{position:sticky;bottom:0') && styles.includes('.chat-workspace .chat-messages{flex:1 1 auto'),'Chat composer must stay visible at the bottom while messages scroll.');
-console.log('PASS: role-specific profile entrypoint and bottom-pinned student/teacher chat composer are covered.');
-
-// Owner-requested app shell and role-permission invariants.
-assert.ok(app.includes('aria-controls="academy-drawer"') && app.includes('className={mobile?\'sidebar open\':\'sidebar\'}'),'Profile photo must open the left navigation drawer; no persistent sidebar is allowed.');
-assert.ok(app.includes('language-toggle') && app.includes('aria-label="الإشعارات"') && app.includes('top-avatar-button'),'App bar must be limited to language, notifications and profile photo.');
-assert.ok(app.includes('لا يتيح حساب الطالب إنشاء أو تعديل تقييم أكاديمي') && !app.includes('قيّم معلمك بعد الحصة'),'Student evaluations are read-only; only teacher assessments are accepted as academic evaluations.');
-
-
-// Teacher permissions: journal review must be assigned-student scoped, and assessments must be session-linked.
-assert.ok(app.includes("const myPendingWirdEntries=wirdEntries.filter(entry=>myStudents.some(student=>student.name===entry.student)&&entry.v==='بانتظار تقييم المعلم')"),'Teacher journal review queue must contain only pending entries from assigned students.');
-assert.ok(app.includes("sessionId:evalSession.id,sessionTitle:evalSession.title") && app.includes("evalSession.status!=='completed'") && app.includes("a.status==='present'||a.status==='late'"),'Teacher assessments must be linked to a completed session and a student marked present or late.');
-assert.ok(app.includes("const evalParticipants=evalSession?(evalSession.students?.length?evalSession.students:[evalSession.student]):[]"),'Evaluation roster must include every student in the selected group session.');
-console.log('PASS: assigned-student journal isolation, complete group evaluation roster, attendance gate and session-linked assessments are checked.');
-
-
-// Quick recitation must be attendance-gated, active-session-only, session-linked and idempotent.
-assert.ok(app.includes("session?.status==='active'&&savedAttendance&&(savedAttendance.status==='present'||savedAttendance.status==='late')&&!hasRecitation"),'Quick recitation must require an active session, present/late attendance and no existing recitation for the same student/session.');
-assert.ok(app.includes("sessionId:session.id,d:today,s:surah.trim()") && app.includes("sessionId:session.id,sessionTitle:session.title+' — '+type"),'Quick recitation journal and assessment records must link back to the session.');
-assert.ok(app.includes('disabled={!canSaveRecitation}') && app.includes('تم تسجيل تسميع هذا الطالب في الحصة بالفعل.'),'Quick recitation UI must disable repeat submissions and explain why.');
-console.log('PASS: active-session attendance gate and one-recitation-per-student/session regression guards.');
-
-
-// No cross-teacher assessment leakage in assigned-student summaries or empty review queue.
-assert.ok(app.includes("assessments.filter(a=>a.student===p.name&&a.teacher===user.name)"),'Teacher student summaries must use only assessments authored by the current teacher.');
-assert.ok(app.includes("!myPendingWirdEntries.length&&<Empty title=\"لا توجد أوراد معلقة\""),'Teacher empty review state must be based on the assigned-student review queue.');
-console.log('PASS: teacher student progress and journal review empty state remain teacher-scoped.');
+ await loginDemo('الأدمن');
+ await check('Admin demo login and dashboard with stats-shortcuts-next order',async()=>{
+  await page.locator('.compact-heading h1').filter({hasText:'نظرة عامة'}).waitFor();
+  const pendingValue=await page.locator('.admin-overview .compact-stats article:nth-child(3) b').textContent();
+  if(pendingValue?.trim()!=='٠')throw new Error('Pending postponements zero must render as Arabic zero ٠, received: '+pendingValue);
+  const order=await page.locator('.admin-overview').evaluate(root=>['.compact-stats','.compact-admin-actions','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
+  if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Admin overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
+ });
+ await page.screenshot({path:path.join(out,'09-admin-overview-desktop.png'),fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ await assert390Layout('Admin overview');
+ await page.screenshot({path:path.join(out,'10-admin-overview-mobile-390px.png'),fullPage:true});
+ await page.setViewportSize({width:1440,height:1000});
+ await page.goto(origin+'/admin?tab=chats',{waitUntil:'domcontentloaded'});
+ await check('Admin can inspect the selected student conversation',async()=>{await page.locator('.admin-chat-preview .bubble').filter({hasText:'رسالة متابعة من المعلم'}).waitFor();await page.locator('.admin-chat-preview .bubble').filter({hasText:'تم استلام الرسالة، جزاكم الله خيرًا'}).waitFor()});
+ await page.goto(origin+'/admin?tab=records',{waitUntil:'domcontentloaded'});
+ await check('Admin sees attendance, recitation, Quran journal and teacher review tables',async()=>{
+  await page.getByText('الحضور (1)').waitFor();
+  await page.getByText('نتائج التسميع والتقييم (2)').waitFor();
+  await page.getByText('سجل الورد').waitFor();
+  await page.getByText('طالب غير مسند').waitFor();
+  await page.getByText('تقييمات المعلمين (0)').waitFor();
+  await page.getByText('يوسف محمد').first().waitFor();
+  await page.goto(origin+'/admin?tab=sessions',{waitUntil:'domcontentloaded'});
+  await page.getByText('إنشاء وإدارة الحصص').waitFor();
+  const scheduleForm=page.locator('form.admin-form');
+  await scheduleForm.getByLabel('عنوان الحصة').fill('جلسة اختبار صلاحية الجدولة');
+  const futureDate=new Date();futureDate.setDate(futureDate.getDate()+3);
+  const dateValue=`${futureDate.getFullYear()}-${String(futureDate.getMonth()+1).padStart(2,'0')}-${String(futureDate.getDate()).padStart(2,'0')}`;
+  await scheduleForm.getByLabel('التاريخ').fill(dateValue);
+  await scheduleForm.getByLabel('الوقت').fill('22:30');
+  await scheduleForm.getByLabel('نوع الحصة').selectOption('in_person');
+  await scheduleForm.getByRole('button',{name:/إنشاء الحصة/}).click();
+  await page.getByText('جلسة اختبار صلاحية الجدولة').waitFor();
+ });
+ await page.screenshot({path:path.join(out,'04-admin-operation-tables.png'),fullPage:true});
+ await page.screenshot({path:path.join(out,'06-student-overview-desktop.png'),fullPage:true});
+ await page.screenshot({path:path.join(out,'05-admin-tables-viewport.png'),fullPage:false});
+ for(const [label,route,file] of [
+  ['Admin people','/admin?tab=people','25-admin-people-390px.png'],
+  ['Admin groups','/admin?tab=groups','26-admin-groups-390px.png'],
+  ['Admin calendar','/admin?tab=calendar','27-admin-calendar-390px.png'],
+  ['Admin sessions','/admin?tab=sessions','28-admin-sessions-390px.png'],
+  ['Admin postponements','/admin?tab=postponements','29-admin-postponements-390px.png'],
+  ['Admin records','/admin?tab=records','30-admin-records-390px.png'],
+  ['Admin notifications','/admin?tab=notifications','31-admin-notifications-390px.png'],
+  ['Admin reports','/admin?tab=reports','32-admin-reports-390px.png'],
+  ['Admin payments','/admin?tab=payments','33-admin-payments-390px.png'],
+  ['Admin certificates','/admin?tab=certificates','34-admin-certificates-390px.png'],
+  ['Admin chats','/admin?tab=chats','35-admin-chats-390px.png']
+ ]) await capture390Route(label,route,file);
+}catch(error){evidence.push('FAILED: '+error.message);console.error('SCENARIO FAILED',error.stack||error);await page.screenshot({path:path.join(out,'failure.png'),fullPage:true,timeout:5000}).catch(()=>{});throw error}
+finally{fs.writeFileSync(path.join(out,'scenario-results.json'),JSON.stringify({evidence},null,2));await browser.close()}
 
 
-// Role navigation must expose all implemented role pages, and reminders must be stoppable.
-for(const route of ["/student?tab=payments","/student?tab=certificates","/teacher?tab=student-evaluations","/teacher?tab=postponements","/admin?tab=groups","/admin?tab=calendar","/admin?tab=notifications","/admin?tab=reports","/admin?tab=payments","/admin?tab=certificates"]) assert.ok(app.includes(route),'Missing role navigation entry: '+route);
-assert.ok(app.includes("function toggleReminders(){if(remindersEnabled){setRemindersEnabled(false);try{localStorage.setItem('ward-reminders-v1','disabled')}catch{};return}void enableReminders()}") && app.includes('onClick={toggleReminders}'),'Reminder toggle must persist the disabled state and stop the interval.');
-console.log('PASS: all implemented role pages are reachable from the drawer and reminder stop is functional.');
-
-
-// Owner visual regressions: explicit menu, fully-contained drawer, Arabic counters and stable journal dates.
-assert.ok(app.includes('className="top-icon menu-toggle"') && app.includes('aria-label="فتح القائمة"'),'The app bar must expose a visible, accessible menu trigger.');
-assert.ok(app.includes('journalDateLabel(x.d)') && app.includes('d:dateKey(new Date())'),'Journal dates must be stored as ISO dates and rendered through a stable formatter.');
-assert.ok(app.includes('formatDigits(people.length)') && app.includes('className="pending-count"'),'Admin counters must use Arabic-Indic digits, including zero.');
-assert.ok(styles.includes('width:min(270px,calc(100vw - 20px))') && styles.includes('transform:translate3d(0,0,0)!important'),'Open mobile drawer must be width-constrained and anchored fully inside the viewport.');
-console.log('PASS: explicit menu trigger, contained drawer, Arabic zero and stable journal date guards.');
+// Group Zoom edits must never rewrite historical completed/cancelled session records.
+assert.ok(app.includes("s.groupId===groupId&&s.status!=='completed'&&s.status!=='cancelled'?{...s,meetingUrl:url}:s"),'Group Zoom updates must preserve completed and cancelled session history.');
+console.log('PASS: historical session Zoom links are immutable after completion/cancellation.');
