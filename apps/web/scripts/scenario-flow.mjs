@@ -33,7 +33,7 @@ const capture390Route=async(label,route,file)=>{
  evidence.push('390px screenshot '+label+' '+route);
  await page.setViewportSize({width:1440,height:1000});
 };
-const logout=async()=>{await page.locator('.app-topbar .mobile-toggle').click();await page.locator('.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
+const logout=async()=>{await page.locator('.sidebar').getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
 try{
  const loggedOutPageErrors=[];
  page.on('pageerror',error=>loggedOutPageErrors.push(error.message));
@@ -68,17 +68,13 @@ try{
  await page.locator('.sidebar .close-side').click();
  await page.waitForFunction(()=>!document.querySelector('.sidebar')?.classList.contains('open'));
  await page.setViewportSize({width:1440,height:1000});
- await check('App bar has only language, notifications and profile photo; avatar opens left drawer',async()=>{
+ await check('App bar has language, notifications and profile photo; avatar opens the profile page',async()=>{
   await page.locator('.app-topbar .language-toggle').waitFor();
   await page.locator('.app-topbar [aria-label="الإشعارات"]').waitFor();
   if(await page.locator('.app-topbar .top-actions').locator(':scope > *').count()!==3)throw new Error('App bar must contain exactly three controls: language, notifications, profile photo');
   await page.locator('.app-topbar .top-avatar-button').click();
   await page.waitForURL('**/teacher?tab=profile');
   await page.locator('.profile-large').waitFor();
-  await page.locator('.app-topbar .mobile-toggle').click();
-  await page.locator('.sidebar.open').waitFor();
-  await page.locator('.sidebar .close-side').click();
-  await page.waitForFunction(()=>!document.querySelector('.sidebar')?.classList.contains('open'));
  });
  await page.goto(origin+'/teacher?tab=calendar',{waitUntil:'domcontentloaded'});
  await check('Teacher session page contains session controls while overview stays free of forms',async()=>{
