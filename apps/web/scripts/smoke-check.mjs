@@ -181,7 +181,7 @@ assert.ok(app.includes('لا يتيح حساب الطالب إنشاء أو تع
 
 
 // Teacher permissions: journal review must be assigned-student scoped, and assessments must be session-linked.
-assert.ok(app.includes("const myPendingWirdEntries=wirdEntries.filter(entry=>myStudents.some(student=>student.name===entry.student)&&entry.v==='بانتظار تقييم المعلم')"),'Teacher journal review queue must contain only pending entries from assigned students.');
+assert.ok(app.includes("const myPendingWirdEntries=wirdEntries.filter(entry=>myStudents.some(student=>personReferenceMatches(entry.student,entry.studentId,student.id,'طالب',people))&&entry.v==='بانتظار تقييم المعلم')"),'Teacher journal review queue must contain only pending entries from assigned students.');
 assert.ok(app.includes("sessionId:evalSession.id,sessionTitle:evalSession.title") && app.includes("evalSession.status!=='completed'") && app.includes("a.status==='present'||a.status==='late'"),'Teacher assessments must be linked to a completed session and a student marked present or late.');
 assert.ok(app.includes("const evalParticipants=evalSession?(evalSession.students?.length?evalSession.students:[evalSession.student]):[]"),'Evaluation roster must include every student in the selected group session.');
 console.log('PASS: assigned-student journal isolation, complete group evaluation roster, attendance gate and session-linked assessments are checked.');
