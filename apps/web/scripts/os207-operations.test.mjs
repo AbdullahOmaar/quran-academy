@@ -28,7 +28,7 @@ const attendance = () => createOperation({
 });
 const recitation = () => createOperation({
   type: OPERATION_TYPES.SUBMIT_RECITATION, entityId: ids.session,
-  data: { sessionId: ids.session, studentId: ids.student, recordType: 'memorization', riwayahCode: 'hafs', surahFrom: 2, ayahFrom: 1, surahTo: 2, ayahTo: 5 },
+  data: { sessionId: ids.session, studentId: ids.student, recordType: 'memorization', riwayahCode: 'hafs', surahName: 'البقرة', verseRange: 'الآيات 1 – 5' },
   createId: () => ids.op, now: () => new Date('2026-12-13T10:00:00Z'),
 });
 
@@ -42,7 +42,7 @@ test('typed operations have stable id, explicit version and deterministic payloa
 });
 test('unknown operations and malformed ranges are rejected', () => {
   assert.throws(() => validateOperation({ ...attendance(), type: 'ui_state_snapshot' }), /Unsupported operation/);
-  assert.throws(() => validateOperation({ ...recitation(), data: { ...recitation().data, ayahFrom: 0 } }), /positive integer/);
+  assert.throws(() => validateOperation({ ...recitation(), data: { ...recitation().data, surahName: '' } }), /surahName is invalid/);
   assert.throws(() => validateOperation({ ...schedule(), data: { ...schedule().data, endsAt: '2026-12-14T09:00:00Z' } }), /after startsAt/);
 });
 test('admin and assigned teacher may schedule; student and guardian may not', () => {
