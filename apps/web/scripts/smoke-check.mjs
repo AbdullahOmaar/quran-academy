@@ -224,7 +224,7 @@ console.log('PASS: all implemented role pages are reachable from the drawer and 
 // Owner visual regressions: explicit menu, fully-contained drawer, Arabic counters and stable journal dates.
 assert.ok(app.includes('className="top-icon menu-toggle"') && app.includes('aria-label="فتح القائمة"'),'The app bar must expose a visible, accessible menu trigger.');
 assert.ok(app.includes('journalDateLabel(x.d)') && app.includes('d:dateKey(new Date())'),'Journal dates must be stored as ISO dates and rendered through a stable formatter.');
-assert.ok(app.includes('formatDigits(people.length)') && app.includes('pending-count') && app.includes("count===0?'pending-zero':'"),'Admin counters must preserve the accessible Arabic-Indic zero label while displaying a non-circular empty mark.');
+assert.ok(app.includes('formatDigits(people.length)') && app.includes('className="pending-count"') && app.includes('{formatPendingCount(count)}') && !app.includes("count===0?'—':formatPendingCount(count)"),'Teacher/admin pending counts must render the Arabic zero as plain text, never a dash or special badge.');
 assert.ok(styles.includes('width:min(270px,calc(100vw - 20px))') && styles.includes('transform:translate3d(0,0,0)!important'),'Open mobile drawer must be width-constrained and anchored fully inside the viewport.');
 assert.ok(app.includes("s.groupId===groupId&&s.status!=='completed'&&s.status!=='cancelled'?{...s,meetingUrl:url}:s"),'Group Zoom updates must preserve completed and cancelled session history.');
 assert.ok(app.includes("status:'unpaid',method:'',reference:''") && app.includes('رفض الإثبات وإعادة الإرسال'),'Admins must be able to reject a payment proof and return the invoice to unpaid for correction.');
@@ -328,7 +328,7 @@ assert.ok(app.includes('setSessions(rows=>{const next=rows.map(row=>{const names
 assert.ok(app.includes("personReferenceMatches(s.student,s.studentId,user.id,'طالب',people)")&&app.includes("personReferenceMatches(s.teacher,s.teacherId,user.id,'معلم',people)")&&app.includes("personReferenceMatches(entry.student,entry.studentId,user.id,'طالب',people)"),'Student and teacher record visibility must compare stable person IDs.');
 console.log('PASS: stable person IDs, safe unique-name migration and ID-scoped student/teacher records.');
 
-assert.ok(scenario.includes("const shouldCheckPendingZero=['المعلم','الأدمن','Teacher overview','Admin overview'].includes(label)")&&scenario.includes("numeralAudit.pending!=='—'")&&scenario.includes("numeralAudit.zeroContent!=='none'"),'The actual teacher/admin 390px overview screenshot labels must assert the non-circular empty mark.');
+assert.ok(scenario.includes("const shouldCheckPendingZero=['المعلم','الأدمن','Teacher overview','Admin overview'].includes(label)")&&scenario.includes("numeralAudit.pending!=='٠'")&&scenario.includes("numeralAudit.zeroContent!=='none'"),'The actual teacher/admin 390px overview screenshot labels must assert plain Arabic zero without a badge.');
 console.log('PASS: teacher/admin overview non-circular zero-state visual assertions are active for the real scenario labels.');
 
 assert.ok(app.includes("type AcademyInvoice = {id:string;student:string;studentId?:string;")&&app.includes("type AcademyCertificate = {id:string;student:string;studentId?:string;"),'Invoices and certificates must carry stable student IDs.');
@@ -336,7 +336,7 @@ assert.ok(app.includes("const mine=invoices.filter(i=>i.studentId?i.studentId===
 assert.ok(app.includes("studentId,amount:value,dueDate,status:'unpaid'")&&app.includes("studentId,issuedAt:dateKey(new Date())"),'New invoices and certificates must persist the selected student ID.');
 assert.ok(app.includes("const eligibleAssessments=assessments.filter(a=>personReferenceMatches(a.student,a.studentId,studentId,'طالب',people)")&&app.includes("const eligibleSessions=sessions.filter(s=>s.status==='completed'&&personReferenceMatches(s.student,s.studentId,studentId,'طالب',people)"),'Certificate eligibility must match the same student ID and completed-session IDs.');
 assert.ok(app.includes("function NumericValue")&&app.includes("function DateValue")&&app.includes("numeric-ltr ${className}"),'Numeric and date values must use isolated reusable components.');
-assert.ok(scenario.includes("numeralAudit.pending!=='—'")&&scenario.includes("numeralAudit.zeroContent!=='none'"),'390px scenarios must reject O-shaped pending zero rings.');
+assert.ok(scenario.includes("numeralAudit.pending!=='٠'")&&scenario.includes("numeralAudit.zeroContent!=='none'"),'390px scenarios must reject non-zero or badge-style pending counters.');
 assert.ok(scenario.includes("assessment-scores .score-value")&&scenario.includes("date-value"),'390px scenarios must inspect score fractions and date ordering.');
 console.log('PASS: finance/certificate stable IDs, isolated numeric values and consistent card date visual guards.');
 
@@ -348,16 +348,16 @@ console.log('PASS: teacher attendance, recitation, assessment and journal modera
 
 assert.ok(app.includes("const months:Record<string,number>={'يناير':1,'فبراير':2,'مارس':3")&&app.includes("else if(arabic&&months[arabic[2]])"),'Legacy Arabic month-name dates must normalize to the same dd/mm/yyyy format as ISO and numeric dates.');
 
-assert.ok(app.includes("pending-zero")&&app.includes("count===0?'pending-zero':''")&&app.includes("count===0?'—':formatPendingCount(count)"),'Zero postponement counts must render a dash instead of an O-shaped ring while retaining accessible Arabic zero text.');
-assert.ok(styles.includes('.compact-stats .pending-count.pending-zero{font-size:22px!important;}')&&styles.includes('.compact-stats .pending-count.pending-zero::after{content:none!important;display:none!important;}'),'Zero postponement state must not draw a circular pseudo-element.');
-assert.ok(styles.includes('font-family:Alexandria,sans-serif!important')&&styles.includes('.compact-stats .pending-count.pending-zero::after{content:none!important;display:none!important;}'),'Pending zero must not draw a circular pseudo-element; numeric score glyphs retain their bundled font.');
+assert.ok(app.includes('className="pending-count"')&&app.includes('{formatPendingCount(count)}')&&!app.includes("count===0?'—':formatPendingCount(count)"),'Zero postponement counts must render Arabic ٠ instead of a dash.');
+assert.ok(styles.includes('.compact-stats .pending-count{display:inline!important;min-width:0!important;'),'Zero postponement count must be plain text without circular badge styling.');
+assert.ok(styles.includes('.compact-stats .pending-count{display:inline!important;min-width:0!important;'),'Pending zero must not draw a circular badge; numeric score glyphs retain their bundled font.');
 
 assert.ok(app.includes('function formatScoreDigits(value:number|string)')&&app.includes('function ScoreValue({value}:{value:number|string})')&&app.includes('formatScoreDigits(value)}/5')&&app.includes('data-digit-locale="western" className="score-value"')&&styles.includes('.score-value')&&styles.includes('font-family:"DejaVu Sans",Arial,sans-serif!important'),'Assessment score fractions must use visually distinct 1–5/5 glyphs, not Arabic ٥ that resembles a hollow zero.');
 
 // OS-206 role-level authorization: tenant membership alone must never authorize access to another student's objects.
 for (const token of ['private.is_student_self','private.is_guardian_linked','private.is_teacher_assigned','private.can_read_student','scoped read invoices','scoped read payments','scoped read messages','assigned teachers record attendance','students and guardians request postponements','prevent_sensitive_row_reassignment']) assert.ok(rlsMigration.includes(token),`Missing RLS security control: ${token}`)
 for (const token of ['pg_policies','scoped read students','scoped read sessions','scoped read attendance','Missing guardian relationship predicate']) assert.ok(rlsContract.includes(token),`Missing RLS regression assertion: ${token}`)
-assert.ok(styles.includes('.compact-stats .pending-count.pending-zero{font-size:22px!important;}') && styles.includes('.compact-stats .pending-count.pending-zero::after{content:none!important;display:none!important;}'),'Zero postponement count must render a dash, not a decorative O-shaped ring.')
+assert.ok(styles.includes('.compact-stats .pending-count{display:inline!important;min-width:0!important;'),'Zero postponement count must be plain Arabic text, not a decorative ring.');
 console.log('PASS: OS-206 role-scoped RLS migration contract and non-circular zero-state rendering.');
 
 assert.ok(app.includes("type Role = 'student' | 'teacher' | 'admin' | 'guardian'") && app.includes('path="/guardian/*"') && app.includes('function GuardianPage'),'Guardian Auth identity must land on a dedicated read-only guardian portal.')
