@@ -1,0 +1,60 @@
+# Permanent UI/UX reference — Nusuk first, Wird identity
+
+**Owner directive — 13 Dec 2026, 13:42:** Nusuk is the primary UI/UX reference for every screen and every UI task in Wird. Before implementing any UI task, inspect the current Nusuk app, understand the specific pattern, and apply it. Do not invent a visual language from memory or personal preference.
+
+**Owner corrections — 13:52–13:53:**
+- App-bar RTL order: the user's real profile photo first, then the simple outline notification bell with a small gold dot, then the icon-only translation glyph.
+- The avatar must be the user's profile photo, never the first letter of the name.
+- The drawer/menu must be complete, coherent, accessible, and correct at 390px.
+
+## Reference sources to inspect before each UI task
+
+- Official Nusuk platform: https://www.nusuk.sa/en/
+- Official Ministry of Hajj and Umrah Nusuk app page: https://alharamain.gov.sa/public/?page=nusuk-en
+- Official Google Play listing: https://play.google.com/store/apps/details?id=com.moh.nusukapp
+
+The app changes over time. Re-inspect current screens and record the date, app version/source, and exact screen/interaction being used for the task. A remembered screenshot is not a substitute for checking the current reference.
+
+## Patterns to study and reuse
+
+For every UI task, inspect the relevant Nusuk screen and compare:
+
+1. **Hierarchy:** what is primary, secondary, and contextual; how the page title, profile, actions and navigation are ordered.
+2. **App bar:** compact action cluster, profile affordance, restrained outline notification icon, language/translation glyph, and consistent touch targets.
+3. **Icons:** simple, consistent outline weight and optical size; no decorative emoji or mixed icon families.
+4. **Cards and surfaces:** grouping, density, corner treatment, separators, elevation, and how much information is visible without scrolling.
+5. **Spacing:** alignment, rhythm, internal padding, inter-card gaps, and mobile safe-area behavior.
+6. **Color:** dark surfaces, readable text, restrained gold accents, semantic states, and clear active/selected states.
+7. **Dark mode:** a deliberate surface/text/border system, not a mechanical inversion; preserve contrast and hierarchy.
+8. **Navigation/drawer:** identity header, clear grouped destinations, icons, selected state, preferences, reminders, close behavior, and sign-out placement.
+9. **Interaction states:** default, open, selected, loading, empty, disabled, success, error, and permission-denied states.
+10. **Responsive behavior:** especially 390px width, no horizontal overflow, no hidden primary actions, and no accidental long pages.
+
+## Wird adaptation rules
+
+- Reuse Nusuk's interaction and layout logic, not Nusuk's brand assets or identity.
+- Keep Wird's existing brand identity, semantic colors, typography, Quran/learning vocabulary, and product tone.
+- Translate the pattern into Wird's design tokens; do not hardcode Nusuk colors across the app.
+- Keep icons from the same approved outline family and consistent stroke/size.
+- Prefer concise cards and clear grouping over long stacked forms or dense dashboards.
+- Do not add badges, pills, decorative gradients, or extra controls unless the reference or an explicit owner decision supports them.
+- Dark mode must use the same semantic token system as light mode and be checked independently.
+- Every meaningful UI change must include 390px evidence for affected roles/routes, including open drawer and dark mode when those states are touched.
+
+## No-invention rule
+
+If the current Nusuk app does not show a directly comparable pattern, reuse an already approved Wird pattern or ask the Owner for a decision. Do not invent a new component style, icon treatment, spacing scale, card layout, or dark-mode behavior and present it as Nusuk-inspired.
+
+## App-shell acceptance baseline
+
+- RTL order: profile photo → notifications bell with small gold dot → translation icon.
+- No language text or capsule around the translation icon.
+- The hamburger remains separate from the profile/notification/language cluster.
+- Drawer is closed by default; opens and closes reliably by hamburger, close button, scrim, navigation, and Escape.
+- Drawer identity area shows the real account photo, name, and role.
+- Navigation items use clean outline icons and consistent spacing.
+- Dark-mode and session-reminder controls are grouped and show their current state.
+- Sign-out is visually distinct and easy to find.
+- Profile photo is reused consistently in the app bar, drawer, and role profile surfaces.
+
+This document is the canonical design contract for future UI work in the Quran Academy / Wird repository.
