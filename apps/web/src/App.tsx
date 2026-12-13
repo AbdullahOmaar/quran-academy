@@ -77,6 +77,7 @@ function useStoredState<T>(key:string,initial:T):[T,Dispatch<SetStateAction<T>>]
   if(skipPersist.current){skipPersist.current=false;return}
   try{localStorage.setItem(key,JSON.stringify(value))}catch{}
   if(firstWrite.current){firstWrite.current=false;return}
+  window.dispatchEvent(new CustomEvent('ward-local-state',{detail:{key,value}}));
   enqueueLocalSnapshot(key,value);
   void flushLocalOutbox();
  },[key,value]);
@@ -92,8 +93,10 @@ function useStoredState<T>(key:string,initial:T):[T,Dispatch<SetStateAction<T>>]
     });
    }catch{}
   };
+  const onLocalState=(event:Event)=>{const detail=(event as CustomEvent<{key:string;value:unknown}>).detail;if(detail?.key!==key)return;const next=normalizeStoredValue<T>(detail.value,initial,key);setValue(current=>{if(JSON.stringify(current)===JSON.stringify(next))return current;skipPersist.current=true;return next})};
   window.addEventListener('storage',onStorage);
-  return ()=>window.removeEventListener('storage',onStorage);
+  window.addEventListener('ward-local-state',onLocalState);
+  return ()=>{window.removeEventListener('storage',onStorage);window.removeEventListener('ward-local-state',onLocalState)};
  },[key,initial]);
  return [value,setValue];
 }
