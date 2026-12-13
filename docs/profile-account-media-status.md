@@ -23,3 +23,6 @@ No task is closed. No merge, deployment, or hosted migration is performed withou
 
 
 Latest CI correction: the first TypeScript failure was an unused local type and has been removed in commit 831d77c. The next exact-head run must confirm this correction before considering the build validated.
+
+
+Main reconciliation: merged main d48585f as a second parent without force-push in c96a7ce. The top-bar avatar now links to the active role profile; app-bar controls are ordered profile photo, notifications, language, then menu in RTL reading order. Exact-head CI must be rerun after this correction.
