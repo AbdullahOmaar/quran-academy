@@ -38,3 +38,9 @@ assert.ok(app.includes("ward-attendance-v1") && app.includes('حفظ الحضو�
 assert.ok(app.includes('function saveRecitation()') && app.includes('setAssessments(rows=>'),'Quick recitation must create a shared student assessment')
 assert.ok(app.includes('setSessions(rows=>rows.map(item=>item.id===session.id?{...item,status}:item))'),'Quick session controls must update the selected shared session')
 console.log('PASS: session start/finish, manual attendance and quick recitation use shared persisted state.')
+
+assert.ok(app.includes("ward-people-v1") && app.includes('people={people}'),'Admin-created users must be shared with login, teachers and session scheduling')
+assert.ok(app.includes("tab==='records'") && app.includes('الحضور (') && app.includes('نتائج التسميع والتقييم'),'Admin must inspect shared attendance and assessment records')
+assert.ok(app.includes('chatMessages.map((message,index)'),'Admin chat preview must render the shared demo conversation')
+assert.ok(app.includes("people.find(p=>p.email===email.trim())"),'Accounts created by admin must be eligible for demo login')
+console.log('PASS: shared user roster, admin operation records, login and live chat preview are checked.')
