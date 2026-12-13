@@ -24,7 +24,7 @@ const results = [];
     await page.screenshot({ path: path.join(out, 'home-approved-390.png'), fullPage: true });
     await page.locator('.public-language-toggle').click();
     await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
-    const homeEnglish=(await page.locator('.landing-copy h1').innerText()).replace(/\\s+/g,' ').trim();
+    const homeEnglish=(await page.locator('.landing-copy h1').innerText()).replace(/\s+/g,' ').trim();
     if(!homeEnglish.includes('Your Quran journey')||!homeEnglish.includes('starts with Wird')) failures.push('home/english-390: public hero did not translate: '+homeEnglish);
     await page.screenshot({path:path.join(out,'home-english-390.png'),fullPage:true});
     await page.reload({waitUntil:'domcontentloaded'});
