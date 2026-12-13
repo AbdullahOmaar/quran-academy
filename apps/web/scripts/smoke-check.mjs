@@ -290,10 +290,10 @@ console.log('PASS: same-tab shared state synchronization.');
 // Visual regressions requested for the current PR review.
 assert.ok(app.includes('function normalizeVerseRange(value:string)')&&app.includes('onChange={e=>setRange(normalizeVerseRange(e.target.value))}')&&app.includes('{normalizeVerseRange(x.r)}')&&app.includes('normalizeJournalText(x.h)||'),'Student journal input, cards and homework normalize reversed ranges and Arabic-Indic digits.');
 assert.ok(app.includes('<time className="journal-date" dir="ltr"><bdi dir="ltr">{journalDateLabel(x.d)}</bdi></time>')&&styles.includes('.journal-date bdi,.verse-range{direction:ltr;unicode-bidi:isolate'),'Journal date uses RTL isolation and Arabic-localized digits.');
-assert.ok(app.includes('{formatDigits(n)}/٥'),'Teacher assessment form options display Arabic-Indic scores.');
+assert.ok(app.includes('<ScoreValue value={n}/>'),'Teacher assessment form options display clear 5/5 score fractions.');
 assert.ok(app.includes('className="person-email" dir="ltr"')&&styles.includes('text-overflow:ellipsis'),'Admin account emails remain LTR, single-line and safely truncated.');
 assert.ok(app.includes('role="switch" aria-checked={darkMode}')&&app.includes('className={`theme-switch ${darkMode?\'is-on\':\'\'}`}')&&styles.includes('.theme-switch.is-on'),'Dark mode uses a clear accessible switch.');
-console.log('PASS: journal range/date, Arabic assessment scores, admin identity rows and dark-mode switch.');
+console.log('PASS: journal range/date, clear 5/5 assessment scores, admin identity rows and dark-mode switch.');
 
 
 // Root-cause regressions: zero must use the inherited Arabic UI font; RTL verse/date content is explicitly bidi-isolated; admin user rows use a narrow-screen grid.
