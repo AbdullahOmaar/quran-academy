@@ -505,3 +505,9 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
 .date-value{display:inline-block!important;direction:ltr!important;unicode-bidi:isolate!important;white-space:nowrap!important;font-family:Alexandria,sans-serif!important;font-size:11px!important;font-weight:700!important;font-variant-numeric:lining-nums tabular-nums!important;letter-spacing:.01em!important;}
 .score-value{display:inline-block!important;direction:ltr!important;unicode-bidi:isolate!important;white-space:nowrap!important;font-family:"DejaVu Sans",Arial,sans-serif!important;font-size:13px!important;font-weight:800!important;font-variant-numeric:lining-nums tabular-nums!important;letter-spacing:0!important;color:inherit!important}
 @media(max-width:640px){.compact-stats .pending-count{font-size:24px!important}.numeric-ltr{font-size:13px!important}.date-value{font-size:11px!important}.score-value{font-size:13px!important}}
+
+
+/* Render pending zero as a legible numeral outline; keep the exact Arabic-Indic text for assistive tech and assertions. */
+.compact-stats .pending-count:has(.pending-zero-visual){position:relative!important;display:inline-grid!important;place-items:center!important;width:22px!important;height:32px!important;min-width:22px!important;line-height:1!important;font-size:24px!important;}
+.compact-stats .pending-zero-visual{display:block!important;width:20px!important;height:30px!important;overflow:visible!important;}
+.compact-stats .pending-zero-text{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;}
