@@ -575,3 +575,14 @@ body{font-size:14px;line-height:1.8}
   transition-duration:.01ms!important;
  }
 }
+
+.form-success{
+ margin:8px 0;
+ padding:10px 12px;
+ border:1px solid #b8dfc8;
+ border-radius:10px;
+ background:#f0faf4;
+ color:#17633b;
+ font-size:13px;
+ line-height:1.7;
+}
