@@ -501,7 +501,9 @@ $$;
 revoke all on function private.is_academy_member(uuid) from public, anon;
 revoke all on function private.is_academy_admin(uuid) from public, anon;
 grant execute on function private.is_academy_member(uuid) to authenticated;
-grant execute on function private.is_academy_admin(uuid) to authenticated;\n\n
+grant execute on function private.is_academy_admin(uuid) to authenticated;
+
+
 -- Durable worker queue. Claims are atomic and skip rows held by other workers.
 create or replace function quran_academy.claim_offline_operations(
   p_worker_id text,
@@ -512,7 +514,7 @@ returns setof quran_academy.offline_operations
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if p_worker_id is null or length(trim(p_worker_id)) = 0 then
     raise exception using errcode = '22023', message = 'worker_id is required';
@@ -544,7 +546,7 @@ begin
   where o.id = c.id
   returning o.*;
 end;
-$;
+$$;
 
 create or replace function quran_academy.finish_offline_operation(
   p_operation_id uuid,
@@ -598,7 +600,7 @@ begin
 
   return v_status;
 end;
-$;
+$$;
 
 -- One transaction applies one typed command and marks its inbox row applied.
 -- Actor and object relationships are reloaded from the database, never trusted from payload.
@@ -743,7 +745,7 @@ begin
     raise;
   end;
 end;
-$;
+$$;
 
 revoke all on function quran_academy.claim_offline_operations(text,integer,integer) from public, anon, authenticated;
 revoke all on function quran_academy.finish_offline_operation(uuid,text,text,text,text) from public, anon, authenticated;
