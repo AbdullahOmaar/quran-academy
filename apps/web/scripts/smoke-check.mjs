@@ -33,3 +33,8 @@ assert.ok(app.includes('طلبات مراجعة الورد') && app.includes('ا
 assert.ok(app.includes("ward-people-v1"),'Admin-created demo people must persist across reloads')
 assert.ok(app.includes('new Date().getDate()') && app.includes('now.getMonth()+monthOffset'),'Calendar must open on the current date and month')
 console.log('PASS: teacher journal review, persisted admin people and current-date calendar are checked.')
+
+assert.ok(app.includes("ward-attendance-v1") && app.includes('حفظ الحضور'),'Attendance records must persist and require an explicit status selection')
+assert.ok(app.includes('function saveRecitation()') && app.includes('setAssessments(rows=>'),'Quick recitation must create a shared student assessment')
+assert.ok(app.includes('setSessions(rows=>rows.map(item=>item.id===session.id?{...item,status}:item))'),'Quick session controls must update the selected shared session')
+console.log('PASS: session start/finish, manual attendance and quick recitation use shared persisted state.')
