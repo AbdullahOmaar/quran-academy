@@ -225,6 +225,7 @@ create table quran_academy.assessment_errors (
 
 create table quran_academy.sessions (
  id uuid primary key default gen_random_uuid(),
+ client_operation_id uuid,
  academy_id uuid not null references quran_academy.academies(id) on delete cascade,
  halaqa_id uuid,
  student_id uuid not null,
@@ -240,6 +241,7 @@ create table quran_academy.sessions (
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now(),
  unique (academy_id,id),
+ unique (academy_id,client_operation_id),
  foreign key (academy_id,halaqa_id) references quran_academy.halaqat(academy_id,id),
  foreign key (academy_id,student_id) references quran_academy.students(academy_id,id),
  foreign key (academy_id,teacher_id) references quran_academy.teachers(academy_id,id),
@@ -324,8 +326,18 @@ create table quran_academy.offline_operations (
  client_operation_id uuid not null,
  operation_type text not null,
  payload jsonb not null,
- status text not null default 'queued' check (status in ('queued','synced','conflict','failed')),
+ status text not null default 'queued' check (status in ('queued','processing','retrying','applied','synced','conflict','failed')),
  error_message text,
+ attempt_count integer not null default 0 check (attempt_count >= 0),
+ next_attempt_at timestamptz not null default now(),
+ claimed_by text,
+ lease_expires_at timestamptz,
+ last_attempt_at timestamptz,
+ applied_at timestamptz,
+ failed_at timestamptz,
+ last_error_code text,
+ last_error_message text,
+ updated_at timestamptz not null default now(),
  created_by uuid not null references quran_academy.profiles(id),
  created_at timestamptz not null default now(),
  synced_at timestamptz,
@@ -489,7 +501,257 @@ $$;
 revoke all on function private.is_academy_member(uuid) from public, anon;
 revoke all on function private.is_academy_admin(uuid) from public, anon;
 grant execute on function private.is_academy_member(uuid) to authenticated;
-grant execute on function private.is_academy_admin(uuid) to authenticated;
+grant execute on function private.is_academy_admin(uuid) to authenticated;\n\n
+-- Durable worker queue. Claims are atomic and skip rows held by other workers.
+create or replace function private.claim_offline_operations(
+  p_worker_id text,
+  p_limit integer default 10,
+  p_lease_seconds integer default 60
+)
+returns setof quran_academy.offline_operations
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if p_worker_id is null or length(trim(p_worker_id)) = 0 then
+    raise exception using errcode = '22023', message = 'worker_id is required';
+  end if;
+  if p_lease_seconds < 5 or p_lease_seconds > 900 then
+    raise exception using errcode = '22023', message = 'lease_seconds must be between 5 and 900';
+  end if;
+
+  return query
+  with candidates as (
+    select o.id
+    from quran_academy.offline_operations o
+    where (
+      (o.status in ('queued','retrying') and o.next_attempt_at <= now())
+      or (o.status = 'processing' and o.lease_expires_at <= now())
+    )
+    order by o.created_at, o.id
+    for update skip locked
+    limit least(greatest(coalesce(p_limit, 10), 1), 100)
+  )
+  update quran_academy.offline_operations o
+  set status = 'processing',
+      claimed_by = p_worker_id,
+      lease_expires_at = now() + make_interval(secs => p_lease_seconds),
+      attempt_count = o.attempt_count + 1,
+      last_attempt_at = now(),
+      updated_at = now()
+  from candidates c
+  where o.id = c.id
+  returning o.*;
+end;
+$;
+
+create or replace function private.finish_offline_operation(
+  p_operation_id uuid,
+  p_worker_id text,
+  p_outcome text,
+  p_error_code text default null,
+  p_error_message text default null
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_row quran_academy.offline_operations%rowtype;
+  v_status text;
+begin
+  if p_outcome not in ('applied','retrying','conflict','failed') then
+    raise exception using errcode = '22023', message = 'unsupported queue outcome';
+  end if;
+
+  select * into v_row
+  from quran_academy.offline_operations
+  where id = p_operation_id and status = 'processing' and claimed_by = p_worker_id
+  for update;
+
+  if not found then
+    raise exception using errcode = '42501', message = 'operation is not leased by this worker';
+  end if;
+
+  v_status := p_outcome;
+  if p_outcome = 'retrying' and v_row.attempt_count >= 5 then
+    v_status := 'failed';
+  end if;
+
+  update quran_academy.offline_operations
+  set status = v_status,
+      next_attempt_at = case when v_status = 'retrying'
+        then now() + make_interval(secs => least(300, (2 ^ greatest(attempt_count - 1, 0))::integer))
+        else next_attempt_at end,
+      applied_at = case when v_status = 'applied' then now() else applied_at end,
+      failed_at = case when v_status = 'failed' then now() else failed_at end,
+      synced_at = case when v_status = 'applied' then now() else synced_at end,
+      last_error_code = case when v_status in ('retrying','conflict','failed') then p_error_code else null end,
+      last_error_message = case when v_status in ('retrying','conflict','failed') then left(coalesce(p_error_message,''),500) else null end,
+      error_message = case when v_status in ('retrying','conflict','failed') then left(coalesce(p_error_message,''),500) else null end,
+      claimed_by = null,
+      lease_expires_at = null,
+      updated_at = now()
+  where id = p_operation_id;
+
+  return v_status;
+end;
+$;
+
+-- One transaction applies one typed command and marks its inbox row applied.
+-- Actor and object relationships are reloaded from the database, never trusted from payload.
+create or replace function private.apply_claimed_academy_operation(
+  p_operation_id uuid,
+  p_worker_id text
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_op quran_academy.offline_operations%rowtype;
+  v_membership quran_academy.academy_memberships%rowtype;
+  v_session quran_academy.sessions%rowtype;
+  v_actor_teacher uuid;
+  v_actor_student uuid;
+  v_entity_id uuid;
+  v_data jsonb;
+  v_status text;
+  v_message text;
+  v_state text;
+begin
+  select * into v_op
+  from quran_academy.offline_operations
+  where id = p_operation_id and status = 'processing' and claimed_by = p_worker_id
+  for update;
+
+  if not found then
+    raise exception using errcode = '42501', message = 'operation is not leased by this worker';
+  end if;
+
+  begin
+    if v_op.operation_type not in ('session.schedule','attendance.mark','recitation.submit') then
+      raise exception using errcode = '22023', message = 'unsupported operation type';
+    end if;
+    if v_op.payload->>'version' <> '1' or jsonb_typeof(v_op.payload->'data') <> 'object' then
+      raise exception using errcode = '22023', message = 'invalid operation envelope';
+    end if;
+
+    v_entity_id := (v_op.payload->>'entity_id')::uuid;
+    v_data := v_op.payload->'data';
+
+    select * into v_membership
+    from quran_academy.academy_memberships m
+    where m.academy_id = v_op.academy_id
+      and m.user_id = v_op.created_by
+      and m.is_active = true;
+
+    if not found then
+      raise exception using errcode = '42501', message = 'active academy membership required';
+    end if;
+
+    select t.id into v_actor_teacher
+    from quran_academy.teachers t
+    where t.academy_id = v_op.academy_id and t.membership_id = v_membership.id;
+    select s.id into v_actor_student
+    from quran_academy.students s
+    where s.academy_id = v_op.academy_id and s.membership_id = v_membership.id;
+
+    if v_op.operation_type = 'session.schedule' then
+      if v_membership.role not in ('owner','admin')
+        and not (v_membership.role = 'teacher' and v_actor_teacher = (v_data->>'teacherId')::uuid) then
+        raise exception using errcode = '42501', message = 'role cannot schedule this session';
+      end if;
+      if not exists (select 1 from quran_academy.students s where s.academy_id=v_op.academy_id and s.id=(v_data->>'studentId')::uuid and s.is_active) then
+        raise exception using errcode = '42501', message = 'student is not active in this academy';
+      end if;
+      if not exists (select 1 from quran_academy.teachers t where t.academy_id=v_op.academy_id and t.id=(v_data->>'teacherId')::uuid and t.is_active) then
+        raise exception using errcode = '42501', message = 'teacher is not active in this academy';
+      end if;
+      insert into quran_academy.sessions (
+        id, academy_id, student_id, teacher_id, title, mode, starts_at, ends_at, created_by, client_operation_id
+      ) values (
+        v_entity_id, v_op.academy_id, (v_data->>'studentId')::uuid, (v_data->>'teacherId')::uuid,
+        trim(v_data->>'title'), coalesce(v_data->>'mode','online')::quran_academy.session_mode,
+        (v_data->>'startsAt')::timestamptz, (v_data->>'endsAt')::timestamptz, v_op.created_by, v_op.client_operation_id
+      ) on conflict (academy_id, client_operation_id) do nothing;
+
+    elsif v_op.operation_type = 'attendance.mark' then
+      select * into v_session
+      from quran_academy.sessions s
+      where s.academy_id = v_op.academy_id and s.id = (v_data->>'sessionId')::uuid;
+      if not found or v_session.student_id <> (v_data->>'studentId')::uuid then
+        raise exception using errcode = '42501', message = 'attendance target is outside the session roster';
+      end if;
+      if v_membership.role not in ('owner','admin')
+        and not (v_membership.role = 'teacher' and v_actor_teacher = v_session.teacher_id) then
+        raise exception using errcode = '42501', message = 'role cannot mark this session attendance';
+      end if;
+      insert into quran_academy.attendance (
+        academy_id, session_id, student_id, status, marked_by, client_operation_id
+      ) values (
+        v_op.academy_id, v_session.id, v_session.student_id,
+        (v_data->>'status')::quran_academy.attendance_status, v_op.created_by, v_op.client_operation_id
+      ) on conflict (academy_id, client_operation_id) do nothing;
+
+    elsif v_op.operation_type = 'recitation.submit' then
+      select * into v_session
+      from quran_academy.sessions s
+      where s.academy_id = v_op.academy_id and s.id = (v_data->>'sessionId')::uuid;
+      if not found or v_session.student_id <> (v_data->>'studentId')::uuid then
+        raise exception using errcode = '42501', message = 'recitation target is outside the session roster';
+      end if;
+      if v_membership.role not in ('owner','admin')
+        and not (
+          (v_membership.role = 'teacher' and v_actor_teacher = v_session.teacher_id)
+          or (v_membership.role = 'student' and v_actor_student = v_session.student_id)
+        ) then
+        raise exception using errcode = '42501', message = 'role cannot submit this recitation';
+      end if;
+      insert into quran_academy.learning_records (
+        id, academy_id, student_id, teacher_id, record_type, riwayah_code,
+        surah_from, ayah_from, surah_to, ayah_to, notes, homework,
+        recorded_by, approval_status, client_operation_id
+      ) values (
+        v_entity_id, v_op.academy_id, v_session.student_id, v_session.teacher_id,
+        (v_data->>'recordType')::quran_academy.learning_record_type,
+        v_data->>'riwayahCode', (v_data->>'surahFrom')::smallint, (v_data->>'ayahFrom')::smallint,
+        (v_data->>'surahTo')::smallint, (v_data->>'ayahTo')::smallint,
+        nullif(v_data->>'notes',''), nullif(v_data->>'homework',''),
+        v_op.created_by, 'pending', v_op.client_operation_id
+      ) on conflict (academy_id, client_operation_id) do nothing;
+    end if;
+
+    update quran_academy.offline_operations
+    set status='applied', applied_at=now(), synced_at=now(), claimed_by=null,
+        lease_expires_at=null, last_error_code=null, last_error_message=null,
+        error_message=null, updated_at=now()
+    where id = p_operation_id;
+    return 'applied';
+  exception when others then
+    get stacked diagnostics v_message = message_text, v_state = returned_sqlstate;
+    if v_state in ('42501','22023','22P02','23503','23514','23502') then
+      update quran_academy.offline_operations
+      set status='conflict', last_error_code=v_state, last_error_message=left(v_message,500),
+          error_message=left(v_message,500), claimed_by=null, lease_expires_at=null, updated_at=now()
+      where id = p_operation_id;
+      return 'conflict';
+    end if;
+    raise;
+  end;
+end;
+$;
+
+revoke all on function private.claim_offline_operations(text,integer,integer) from public, anon, authenticated;
+revoke all on function private.finish_offline_operation(uuid,text,text,text,text) from public, anon, authenticated;
+revoke all on function private.apply_claimed_academy_operation(uuid,text) from public, anon, authenticated;
+grant execute on function private.claim_offline_operations(text,integer,integer) to service_role;
+grant execute on function private.finish_offline_operation(uuid,text,text,text,text) to service_role;
+grant execute on function private.apply_claimed_academy_operation(uuid,text) to service_role;
+
 
 alter table quran_academy.academies enable row level security;
 alter table quran_academy.branches enable row level security;
@@ -601,7 +863,9 @@ create policy "admins review approvals" on quran_academy.pending_approvals for u
 
 create policy "admins read audit logs" on quran_academy.audit_logs for select to authenticated using (private.is_academy_admin(academy_id));
 create policy "members append audit logs" on quran_academy.audit_logs for insert to authenticated with check (private.is_academy_member(academy_id) and actor_id=(select auth.uid()));
-create policy "members manage own offline queue" on quran_academy.offline_operations for all to authenticated using (private.is_academy_member(academy_id) and created_by=(select auth.uid())) with check (private.is_academy_member(academy_id) and created_by=(select auth.uid()));
+drop policy "members manage own offline queue" on quran_academy.offline_operations;
+create policy "members read own offline queue" on quran_academy.offline_operations for select to authenticated using (private.is_academy_member(academy_id) and created_by=(select auth.uid()));
+create policy "members enqueue own offline operations" on quran_academy.offline_operations for insert to authenticated with check (private.is_academy_member(academy_id) and created_by=(select auth.uid()));
 
 alter table quran_academy.teacher_reviews add constraint teacher_reviews_one_per_session unique (academy_id,session_id,student_id);
 
