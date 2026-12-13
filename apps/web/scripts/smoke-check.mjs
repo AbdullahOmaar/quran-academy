@@ -287,7 +287,7 @@ console.log('PASS: same-tab shared state synchronization.');
 
 
 // Visual regressions requested for the current PR review.
-assert.ok(app.includes('function normalizeVerseRange(value:string)')&&app.includes('onChange={e=>setRange(normalizeVerseRange(e.target.value))}')&&app.includes('{normalizeVerseRange(x.r)}')&&app.includes('{normalizeJournalText(x.h)}'),'Student journal input, cards and homework normalize reversed ranges and Arabic-Indic digits.');
+assert.ok(app.includes('function normalizeVerseRange(value:string)')&&app.includes('onChange={e=>setRange(normalizeVerseRange(e.target.value))}')&&app.includes('{normalizeVerseRange(x.r)}')&&app.includes('normalizeJournalText(x.h)||'),'Student journal input, cards and homework normalize reversed ranges and Arabic-Indic digits.');
 assert.ok(app.includes('<time className="journal-date" dir="rtl">')&&design.includes('.journal-card-top .journal-date{direction:rtl'),'Journal date uses RTL isolation and Arabic-localized digits.');
 assert.ok(app.includes('{formatDigits(n)}/٥'),'Teacher assessment form options display Arabic-Indic scores.');
 assert.ok(app.includes('className="person-email" dir="ltr"')&&design.includes('text-overflow:ellipsis'),'Admin account emails remain LTR, single-line and safely truncated.');
