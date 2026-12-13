@@ -7,10 +7,10 @@ const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:1440,height:1000}});
 const page=await context.newPage();const evidence=[];
 const check=async(name,fn)=>{await fn();evidence.push(name);console.log('PASS',name)};
-const loginDemo=async(role)=>{await page.goto(origin,{waitUntil:'networkidle'});await page.getByRole('button',{name:new RegExp('جرّب كـ '+role)}).click();await page.goto(origin+'/'+(role==='المعلم'?'teacher':role==='الطالب'?'student':'admin'),{waitUntil:'networkidle'});};
+const loginDemo=async(role)=>{await page.goto(origin,{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:new RegExp('جرّب كـ '+role)}).click();await page.goto(origin+'/'+(role==='المعلم'?'teacher':role==='الطالب'?'student':'admin'),{waitUntil:'domcontentloaded'});};
 const logout=async()=>{await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/')};
 try{
- await page.goto(origin,{waitUntil:'networkidle'});
+ await page.goto(origin,{waitUntil:'domcontentloaded'});
  await page.locator('.academy-loader').waitFor({state:'visible'});
  await page.locator('.academy-loader').waitFor({state:'hidden'});
  await check('Opening loader completes and homepage is interactive',async()=>{await page.getByText('اختار حساب وابدأ التجربة').waitFor()});
@@ -22,14 +22,26 @@ try{
  await check('Teacher records attendance',async()=>{await page.locator('.quick-attendance select').selectOption('present');await page.locator('.quick-attendance .quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: حاضر').waitFor()});
  await check('Teacher records recitation assessment and Quran journal entry',async()=>{await page.locator('.quick-recitation .quick-save-btn').click();await page.getByText('حفظ نتيجة التسميع').waitFor()});
  await check('Teacher finishes session',async()=>{await page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'إنهاء الحصة'}).click();await page.getByText('الحصة مكتملة').waitFor()});
+ await page.goto(origin+'/teacher?tab=chat',{waitUntil:'domcontentloaded'});
+ await check('Teacher sends a message in the selected student thread',async()=>{await page.locator('.chat-compose input').fill('رسالة متابعة من المعلم');await page.locator('.chat-compose button').click();await page.getByText('رسالة متابعة من المعلم').waitFor()});
  await page.screenshot({path:path.join(out,'02-teacher-session-attendance.png'),fullPage:true});
  await logout();
 
  await loginDemo('الطالب');
  await check('Student demo login and dashboard',async()=>{await page.getByText('رحلتك مستمرة يا يوسف').waitFor()});
- await page.goto(origin+'/student?tab=classes',{waitUntil:'networkidle'});
+ await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
+ await check('Student opens the matching private chat thread and refresh keeps messages',async()=>{
+  await page.getByText('رسالة متابعة من المعلم').waitFor();
+  await page.locator('.sync-indicator').waitFor();
+  await page.locator('.chat-compose input').fill('تم استلام الرسالة، جزاكم الله خيرًا');
+  await page.locator('.chat-compose button').click();
+  await page.getByText('تم استلام الرسالة، جزاكم الله خيرًا').waitFor();
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.getByText('تم استلام الرسالة، جزاكم الله خيرًا').waitFor();
+ });
+ await page.goto(origin+'/student?tab=classes',{waitUntil:'domcontentloaded'});
  await check('Student sees completed assigned session',async()=>{await page.getByText('الحصص السابقة').waitFor();await page.getByText('حفظ ومراجعة سورة البقرة').first().waitFor()});
- await page.goto(origin+'/student?tab=evaluations',{waitUntil:'networkidle'});
+ await page.goto(origin+'/student?tab=evaluations',{waitUntil:'domcontentloaded'});
  await check('Student sees teacher assessment and submits teacher review',async()=>{
   await page.getByText('تقييمات المعلم').waitFor();
   await page.getByText('ممتاز').first().waitFor();
@@ -43,7 +55,9 @@ try{
 
  await loginDemo('الأدمن');
  await check('Admin demo login and dashboard',async()=>{await page.getByText('لوحة تحكم وِرد').waitFor()});
- await page.goto(origin+'/admin?tab=records',{waitUntil:'networkidle'});
+ await page.goto(origin+'/admin?tab=chats',{waitUntil:'domcontentloaded'});
+ await check('Admin can inspect the selected student conversation',async()=>{await page.getByText('رسالة متابعة من المعلم').waitFor();await page.getByText('تم استلام الرسالة، جزاكم الله خيرًا').waitFor()});
+ await page.goto(origin+'/admin?tab=records',{waitUntil:'domcontentloaded'});
  await check('Admin sees attendance, recitation, Quran journal and teacher review tables',async()=>{
   await page.getByText('الحضور (1)').waitFor();
   await page.getByText('نتائج التسميع والتقييم (1)').waitFor();
