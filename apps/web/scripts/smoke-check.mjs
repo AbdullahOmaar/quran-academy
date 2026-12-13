@@ -45,7 +45,7 @@ assert.ok(app.includes('chatMessages.map((message,index)'),'Admin chat preview m
 assert.ok(app.includes("people.find(p=>p.email===email.trim())"),'Accounts created by admin must be eligible for demo login')
 console.log('PASS: shared user roster, admin operation records, login and live chat preview are checked.')
 
-assert.ok(app.includes("setWirdEntries(rows=>[{id,student:session.student") && app.includes('الآيات<input value={range}'),'Teacher recitation must also update the student Quran journal with surah and ayah range')
+assert.ok(app.includes("setWirdEntries(rows=>[{id,student:attendee") && app.includes('الآيات<input value={range}'),'Teacher recitation must also update the student Quran journal with surah and ayah range')
 console.log('PASS: teacher recitation records are reflected in the student Quran journal.')
 
 assert.ok(app.includes("r.status==='approved'?'تمت الموافقة'") && app.includes("'تم الرفض'") && app.includes('const myPostponements=postponements.filter(r=>sessions.some'),'Teacher must see final postponement decisions, not only pending requests')
