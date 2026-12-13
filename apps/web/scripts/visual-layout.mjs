@@ -9,6 +9,40 @@ const browser = await chromium.launch({ headless: true });
 const failures = [];
 const results = [];
 
+// Owner priority: lock the approved public home and the three visible login demo shortcuts at 390px.
+{
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  page.setDefaultTimeout(10000);
+  try {
+    await page.goto(origin + '/', { waitUntil: 'domcontentloaded' });
+    const hero = page.locator('.landing-copy h1');
+    await hero.waitFor({ state: 'visible' });
+    const headline = (await hero.innerText()).replace(/\s+/g, ' ').trim();
+    if (!headline.includes('رحلتك مع القرآن') || !headline.includes('تبدأ بوِرد')) failures.push('home/390: approved journey headline is missing: ' + headline);
+    const homeWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    if (homeWidth > 392) failures.push('home/390: horizontal overflow ' + homeWidth);
+    await page.screenshot({ path: path.join(out, 'home-approved-390.png'), fullPage: true });
+
+    await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
+    const shortcuts = page.locator('.demo-access button');
+    if (!(await page.locator('.demo-access').isVisible())) failures.push('login/390: demo account shortcuts must be visible');
+    if (await shortcuts.count() !== 3) failures.push('login/390: expected student, teacher and admin demo shortcuts; found ' + await shortcuts.count());
+    await page.screenshot({ path: path.join(out, 'login-demo-shortcuts-390.png'), fullPage: true });
+    const expected = ['youssef@ward.demo', 'ahmed@ward.demo', 'admin@ward.demo'];
+    for (let i = 0; i < expected.length; i++) {
+      const shortcut = shortcuts.nth(i);
+      await shortcut.click();
+      const selectedEmail = await page.locator('input[type="email"]').inputValue();
+      const selectedPassword = await page.locator('input[type="password"]').inputValue();
+      if (selectedEmail !== expected[i] || !selectedPassword) failures.push('login/390: demo shortcut ' + i + ' did not prefill its account');
+    }
+  } catch (error) {
+    failures.push('home-login/390: ' + error.message);
+  } finally {
+    await page.close();
+  }
+}
+
 async function login(page, role) {
   const email = role === 'student' ? 'youssef@ward.demo' : role === 'admin' ? 'admin@ward.demo' : 'ahmed@ward.demo';
   await page.goto(origin + '/login', { waitUntil: 'domcontentloaded', timeout: 15000 });
