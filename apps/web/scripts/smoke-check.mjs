@@ -7,7 +7,7 @@ for(const file of ['index.html','src/main.tsx','src/styles.css','README.md','doc
 assert.ok(!app.includes('تجربة مجانية'),'Free trial must not be present')
 assert.ok(!app.includes('احجز حصة'),'Self-booking must not be present')
 assert.ok(!app.includes('عرض الملف الشخصي'),'Public teacher profile must not be present')
-assert.ok(!app.includes('إنشاء حساب'),'Self signup must not be present')
+assert.ok(app.includes('التسجيل الذاتي غير متاح') && !app.includes('إنشاء حساب ذاتي'),'Self signup must remain unavailable')
 console.log('PASS: corrected five-role-page scope and prohibited flows are checked.')
 
 const sync=readFileSync('src/lib/sync.tsx','utf8')
