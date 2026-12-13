@@ -411,3 +411,10 @@ assert.ok(os207Sync.includes('claim_offline_operations')||os207Sync.includes('of
 assert.ok(styles.includes('#academy-drawer.sidebar{')&&styles.includes('right:0!important;left:auto!important')&&styles.includes('transform:translate3d(110%,0,0)!important'),'RTL drawer is anchored within the viewport.');
 assert.ok(styles.includes('.app-topbar>.top-actions{direction:ltr!important;flex-direction:row!important}')&&app.includes('className="top-avatar top-avatar-button"')&&app.includes('className="notification-wrap"')&&app.includes('className="top-translate-toggle"'),'Top actions are profile, notifications, language.');
 console.log('PASS: owner drawer containment and left-to-right appbar action order.');
+
+ // Demo fixtures must be opt-in for unconfigured CI builds and must never appear in configured production builds.
+ assert.ok(sync.includes('export function isAcademyDemoMode()')&&sync.includes("!readConfig() && import.meta.env.VITE_ACADEMY_DEMO_MODE?.trim() === 'true'"),'Demo mode must require an explicit build-time opt-in and be disabled whenever academy auth is configured.');
+ assert.ok(app.includes('const demoMode=isAcademyDemoMode()')&&app.includes('allowDemo={demoMode}')&&app.includes('demoMode={demoMode}')&&app.includes('{demoMode&&<div className="demo-access"'),'Public and login demo entry points must be gated behind explicit demo mode.');
+ assert.ok(app.includes("if(!demoMode){setError('تسجيل الدخول الأكاديمي غير مهيأ في هذه البيئة.');return}")&&app.includes('authConfigured||!demoMode'),'An unconfigured production build must not accept local/demo credentials or restore a demo session.');
+ assert.ok(app.includes('demoMode?initialPeople:[]')&&app.includes('demoMode?initialSessions:[]')&&app.includes('demoMode?initialGroups:[]')&&app.includes("demoMode?[{id:'att-001'")&&app.includes("demoMode?[\n  {id:'wird-demo-1'"),'Production/authenticated users must not be seeded with demo people, sessions, groups, attendance or journal entries.');
+ assert.ok(!app.includes('enqueueLocalSnapshot(key,value)'),'Whole-state local snapshots must not be queued as domain synchronization.');
