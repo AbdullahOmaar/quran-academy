@@ -12,7 +12,10 @@ const results = [];
 async function login(page, role) {
   const email = role === 'student' ? 'youssef@ward.demo' : 'ahmed@ward.demo';
   await page.goto(origin + '/login', { waitUntil: 'domcontentloaded', timeout: 15000 });
-  await page.locator('input[type="email"]').fill(email);
+  const emailInput=page.locator('input[type="email"]');
+  if(!(await emailInput.isVisible())){const disclosure=page.locator('details.form-disclosure').first();if(await disclosure.count()){await disclosure.locator('summary').click();}else{const show=page.getByText('إظهار النموذج',{exact:true}).first();if(await show.count())await show.click();}}
+  await emailInput.waitFor({state:'visible'});
+  await emailInput.fill(email);
   await page.locator('input[type="password"]').fill('ward123');
   await page.locator('button[type="submit"]').click();
   await page.waitForURL(role === 'student' ? '**/student' : '**/teacher', { timeout: 8000 });
