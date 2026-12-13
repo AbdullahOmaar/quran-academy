@@ -11,12 +11,12 @@ const results = [];
 
 async function login(page, role) {
   const email = role === 'student' ? 'youssef@ward.demo' : 'ahmed@ward.demo';
-  await page.goto(origin + '/login', { waitUntil: 'networkidle' });
+  await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
   await page.locator('input[type="email"]').fill(email);
   await page.locator('input[type="password"]').fill('ward123');
   await page.locator('button[type="submit"]').click();
   await page.waitForURL(role === 'student' ? '**/student' : '**/teacher');
-  await page.goto(origin + '/' + role + '?tab=profile', { waitUntil: 'networkidle' });
+  await page.goto(origin + '/' + role + '?tab=profile', { waitUntil: 'domcontentloaded' });
   await page.locator('.fb-cover').waitFor({ state: 'visible' });
 }
 
