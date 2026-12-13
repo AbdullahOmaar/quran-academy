@@ -281,7 +281,7 @@ assert.ok(app.includes('sameTeacher=candidate.teacherId&&existing.teacherId?cand
 assert.ok(app.includes('function encodeChatMessage(role:')&&app.includes('function decodeChatMessage(raw:string)')&&app.includes('data-sender-role={item.role}'),'Chat messages must persist sender identity and role metadata.');
 assert.ok(app.includes('item.role===senderRole?\'mine\':\'\'' )&&!app.includes("i%2===0?'bubble mine':'bubble'"),'Chat bubble direction must follow sender role, not alternating order.');
 // Profile changes survive component unmount/remount.
-assert.ok(app.includes('ward-profile-v1-${role}-${initialName}'),'Profile text is persisted in local storage per account/role.');
+assert.ok(app.includes('ward-profile-v1-${role}-${userId}'),'Profile text is persisted in local storage per account/role.');
 console.log('PASS: group capacity, chat sender identity and profile persistence.');
 
 assert.ok(app.includes("people.find(p=>p.email===email.trim()&&p.active!==false)")&&app.includes("item.id===p.id?{...item,active:item.active===false}:item"),'Disabled local accounts must be blocked from login and admin must be able to re-enable them.');
