@@ -91,6 +91,76 @@ export async function loadAccountMedia(kind: ProfileMediaKind): Promise<string> 
 }
 
 /** Upload an image to the caller's private folder and persist only its object path on profiles. */
+
+export type SyncedAcademyNotification = {
+  id: string
+  recipientId: string
+  title: string
+  body: string
+  createdAt: string
+  readBy: string[]
+}
+
+function getNotificationContext(): { client: any; academyId: string } {
+  const config = readConfig()
+  if (!config) throw new Error('مزامنة الإشعارات غير مهيأة في هذه البيئة.')
+  return { client: getProfileMediaClient(), academyId: config.academyId }
+}
+
+/** Read only notifications addressed to this authenticated academy account. */
+export async function loadAcademyNotifications(localUserId: string): Promise<SyncedAcademyNotification[]> {
+  const { client, academyId } = getNotificationContext()
+  const { data: { user }, error: authError } = await client.auth.getUser()
+  if (authError || !user) throw new Error('سجّل الدخول لعرض إشعارات الأكاديمية.')
+  const { data: rows, error } = await client.from('academy_notifications')
+    .select('id,recipient_email,title,body,created_at')
+    .eq('academy_id', academyId)
+    .order('created_at', { ascending: false })
+    .limit(100)
+  if (error) throw new Error(error.message || 'تعذر تحميل إشعارات الأكاديمية.')
+  const ids = (rows || []).map((row: any) => row.id)
+  let readIds = new Set<string>()
+  if (ids.length) {
+    const { data: reads, error: readError } = await client.from('academy_notification_reads')
+      .select('notification_id').eq('user_id', user.id).in('notification_id', ids)
+    if (readError) throw new Error(readError.message || 'تعذر تحميل حالة قراءة الإشعارات.')
+    readIds = new Set((reads || []).map((row: any) => row.notification_id))
+  }
+  return (rows || []).map((row: any) => ({
+    id: row.id,
+    recipientId: row.recipient_email || 'all',
+    title: row.title,
+    body: row.body,
+    createdAt: row.created_at,
+    readBy: readIds.has(row.id) ? [localUserId] : [],
+  }))
+}
+
+/** Create an academy-wide (null email) or one-account notification; admin RLS is authoritative. */
+export async function sendAcademyNotification(input: { recipientEmail: string | null; title: string; body: string }): Promise<void> {
+  const { client, academyId } = getNotificationContext()
+  const { data: { user }, error: authError } = await client.auth.getUser()
+  if (authError || !user) throw new Error('سجّل الدخول بحساب الإدارة لإرسال إشعار.')
+  const { error } = await client.from('academy_notifications').insert({
+    academy_id: academyId,
+    sender_user_id: user.id,
+    recipient_email: input.recipientEmail,
+    title: input.title.trim(),
+    body: input.body.trim(),
+  })
+  if (error) throw new Error(error.message || 'تعذر إرسال الإشعار.')
+}
+
+/** A read receipt is unique per notification and authenticated account. */
+export async function markAcademyNotificationRead(notificationId: string): Promise<void> {
+  const { client } = getNotificationContext()
+  const { data: { user }, error: authError } = await client.auth.getUser()
+  if (authError || !user) throw new Error('سجّل الدخول لتحديث حالة الإشعار.')
+  const { error } = await client.from('academy_notification_reads')
+    .upsert({ notification_id: notificationId, user_id: user.id }, { onConflict: 'notification_id,user_id', ignoreDuplicates: true })
+  if (error) throw new Error(error.message || 'تعذر تحديث حالة قراءة الإشعار.')
+}
+
 export async function uploadAccountMedia(kind: ProfileMediaKind, file: File): Promise<string> {
   const supabase = getProfileMediaClient()
   const { data: { user }, error: authError } = await supabase.auth.getUser()
