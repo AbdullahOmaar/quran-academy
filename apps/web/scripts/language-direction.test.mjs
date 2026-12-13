@@ -28,9 +28,9 @@ test('the language control switches both ways without a route reload', () => {
 })
 
 test('English LTR anchors the desktop drawer to the left and slides it in from the left on mobile', () => {
-  assert.match(styles, /html\[dir="ltr"\] \.app-shell \.sidebar \{[\s\S]*?left:0 !important;[\s\S]*?right:auto !important;/)
-  assert.match(styles, /transform:translate3d\(-105%,0,0\)/)
-  assert.match(styles, /html\[dir="ltr"\] \.app-shell \.app-main \{\s*margin-left:255px !important;/)
+  assert.match(styles, /:root\\[dir="ltr"\\] #academy-drawer\\.sidebar \\{[\\s\\S]*?left:0!important;[\\s\\S]*?right:auto!important;/)
+  assert.match(styles, /transform:translate3d\\(-110%,0,0\\)!important/)
+  assert.match(styles, /:root\\[dir="ltr"\\] \\.app-main \\{ margin-right:0!important; margin-left:255px!important;/)
 })
 
 test('English app shell translates shared drawer and greeting labels', () => {
