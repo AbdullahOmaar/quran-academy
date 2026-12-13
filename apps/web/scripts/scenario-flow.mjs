@@ -33,7 +33,7 @@ const capture390Route=async(label,route,file)=>{
  evidence.push('390px screenshot '+label+' '+route);
  await page.setViewportSize({width:1440,height:1000});
 };
-const logout=async()=>{await page.locator('.sidebar').getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
+const logout=async()=>{await page.locator('.app-topbar .top-avatar-button').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
 try{
  const loggedOutPageErrors=[];
  page.on('pageerror',error=>loggedOutPageErrors.push(error.message));
@@ -52,7 +52,7 @@ try{
  await loginDemo('المعلم');
  await check('Teacher demo login and compact overview with drawer closed and no session forms',async()=>{
   await page.getByText('ملخص الحصص ومتابعة الطلاب.').waitFor();
-  if(await page.locator('.sidebar.open').count())throw new Error('Drawer must be closed by default');
+  if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Drawer must be closed by default');
   if(await page.locator('.teacher-quick-actions,.quick-attendance,.quick-recitation').count())throw new Error('Attendance and recitation forms must not render on the overview');
   const order=await page.locator('.teacher-overview').evaluate(root=>['.compact-stats','.compact-links','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
   if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
@@ -60,21 +60,22 @@ try{
  await page.screenshot({path:path.join(out,'02-teacher-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await assert390Layout('Teacher overview');
- await page.evaluate(()=>{const drawer=document.querySelector('.sidebar');if(!drawer||drawer.classList.contains('open'))throw new Error('Drawer must be closed at 390px');});
+ await page.evaluate(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer||drawer.classList.contains('open')||drawer.getAttribute('aria-hidden')!=='true'||getComputedStyle(drawer).visibility!=='hidden')throw new Error('Drawer is not closed/hidden at 390px');});
  await page.screenshot({path:path.join(out,'03-teacher-overview-mobile-390px-drawer-closed.png'),fullPage:true});
- await page.locator('.app-topbar .mobile-toggle').click();
- await page.locator('.sidebar.open').waitFor();
+ await page.locator('.app-topbar .top-avatar-button').click();
+ await page.locator('#academy-drawer.sidebar.open').waitFor();
  await page.screenshot({path:path.join(out,'04-teacher-drawer-mobile.png'),fullPage:false});
- await page.locator('.sidebar .close-side').click();
- await page.waitForFunction(()=>!document.querySelector('.sidebar')?.classList.contains('open'));
+ await page.locator('#academy-drawer .close-side').click();
+ await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
  await page.setViewportSize({width:1440,height:1000});
- await check('App bar has language, notifications and profile photo; avatar opens the profile page',async()=>{
+ await check('App bar has only language, notifications and profile photo; avatar opens left drawer',async()=>{
   await page.locator('.app-topbar .language-toggle').waitFor();
   await page.locator('.app-topbar [aria-label="الإشعارات"]').waitFor();
   if(await page.locator('.app-topbar .top-actions').locator(':scope > *').count()!==3)throw new Error('App bar must contain exactly three controls: language, notifications, profile photo');
   await page.locator('.app-topbar .top-avatar-button').click();
-  await page.waitForURL('**/teacher?tab=profile');
-  await page.locator('.profile-large').waitFor();
+  await page.locator('#academy-drawer.sidebar.open').waitFor();
+  await page.locator('#academy-drawer .close-side').click();
+  await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
  });
  await page.goto(origin+'/teacher?tab=calendar',{waitUntil:'domcontentloaded'});
  await check('Teacher session page contains session controls while overview stays free of forms',async()=>{
@@ -118,10 +119,10 @@ try{
  await page.setViewportSize({width:390,height:844});
  await assert390Layout('Student overview');
  await page.screenshot({path:path.join(out,'07-student-overview-mobile-390px.png'),fullPage:true});
- await page.locator('.app-topbar .mobile-toggle').click();
- await page.locator('.sidebar.open').waitFor();
+ await page.locator('.app-topbar .top-avatar-button').click();
+ await page.locator('#academy-drawer.sidebar.open').waitFor();
  await page.screenshot({path:path.join(out,'08-student-drawer-mobile.png'),fullPage:false});
- await page.locator('.sidebar .close-side').click();
+ await page.locator('#academy-drawer .close-side').click();
  await page.setViewportSize({width:1440,height:1000});
  await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
  await check('Student opens the matching private chat thread and refresh keeps messages',async()=>{
