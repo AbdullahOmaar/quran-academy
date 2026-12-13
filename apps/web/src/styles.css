@@ -665,14 +665,14 @@ body[data-theme="dark"] .person-profile-details,body[data-theme="dark"] .student
 /* Owner regression fix: RTL drawer is anchored to the right edge, never translated off the left. */
 #academy-drawer.sidebar{
   position:fixed!important;top:0!important;bottom:0!important;right:0!important;left:auto!important;
-  inset-inline-start:auto!important;inset-inline-end:0!important;
+  inset-inline-start:auto!important;inset-inline-end:auto!important;
   width:min(318px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;
   box-sizing:border-box!important;transform:translate3d(110%,0,0)!important;
   visibility:hidden!important;pointer-events:none!important;overflow-x:hidden!important;
   border-left:1px solid var(--card-border,#e9e8df)!important;border-right:0!important;
 }
 #academy-drawer.sidebar.open{
-  right:0!important;left:auto!important;inset-inline-end:0!important;
+  right:0!important;left:auto!important;inset-inline-start:auto!important;inset-inline-end:auto!important;
   transform:translate3d(0,0,0)!important;visibility:visible!important;pointer-events:auto!important;
 }
 #academy-drawer .drawer-header{direction:rtl}
