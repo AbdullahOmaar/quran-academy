@@ -32,6 +32,7 @@ const capture390Route=async(label,route,file)=>{
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
  await page.locator('.app-topbar .top-actions').waitFor();
  await assert390Layout(label);
+ if(route==='/student?tab=journal'){const date=page.locator('.journal-card-top .journal-date').first();await date.waitFor();const geometry=await date.evaluate(el=>{const r=el.getBoundingClientRect();return {dir:el.getAttribute('dir'),text:el.textContent?.trim(),width:r.width,scrollWidth:el.scrollWidth}});if(geometry.dir!=='ltr'||!geometry.text||geometry.width<1||geometry.scrollWidth>geometry.width+1)throw new Error('Student journal date must render as a readable, isolated date: '+JSON.stringify(geometry));}
  await page.screenshot({path:path.join(out,file),fullPage:true,timeout:10000});
  evidence.push('390px screenshot '+label+' '+route);console.log('CAPTURE PASS',label,route,file);
  await page.setViewportSize({width:1440,height:1000});
