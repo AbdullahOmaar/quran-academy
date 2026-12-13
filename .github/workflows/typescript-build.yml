@@ -1,7 +1,7 @@
 name: TypeScript build
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feat/os-206-identity-accounts-permissions]
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
