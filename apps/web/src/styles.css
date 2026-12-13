@@ -456,8 +456,8 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
 .app-topbar .notification-wrap{display:flex!important;align-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;}
 .app-topbar .top-avatar-button{position:relative!important;inset:auto!important;display:grid!important;place-items:center!important;flex:0 0 40px!important;width:40px!important;height:40px!important;margin:0!important;}
 .compact-heading{position:relative;z-index:0;}
-.compact-stats b{font-family:Arial,sans-serif;font-variant-numeric:normal;}
-.pending-count{font-family:Arial,sans-serif!important;font-size:20px!important;line-height:1.2!important;}
+/* Use a font with complete Arabic-Indic numeral glyphs; Arial caused zero to fall back as a dot. */
+.compact-stats b,.pending-count{font-family:"DejaVu Sans",sans-serif!important;font-variant-numeric:normal!important;}
 @media(max-width:720px){.app-topbar{height:62px!important;min-height:62px!important;padding-inline:12px!important}.app-topbar>div:first-of-type,.app-topbar>.top-actions{gap:8px!important}.app-topbar .language-toggle,.app-topbar .notification-wrap{flex-basis:34px!important;width:34px!important;height:34px!important;min-width:34px!important}.app-topbar .top-avatar-button{flex-basis:36px!important;width:36px!important;height:36px!important;}}
 
 /* Fix the mobile drawer's physical left edge in RTL: keep the whole panel inside the viewport. */
