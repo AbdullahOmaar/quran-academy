@@ -554,3 +554,8 @@ body{font-size:14px;line-height:1.8}
 .fb-comment-form button:disabled{opacity:.5;cursor:not-allowed}
 .fb-user-comment{margin:8px 0 0;padding:9px 12px;border-radius:10px;background:#f4f7f2;color:#47675c;font-size:12px;line-height:1.8}
 @media(max-width:720px){.notification-popover{right:auto;left:0}}
+
+
+.chat-contact-picker{display:flex;align-items:center;gap:10px;width:min(360px,100%);margin:0 0 12px;color:#45675a;font-size:12px;font-weight:700}
+.chat-contact-picker select{min-width:0;flex:1;padding:10px 12px;border:1px solid #e1e8df;border-radius:10px;background:#fffefa;color:#31584a;font:500 12px Alexandria,sans-serif}
+.notification-popover,.chat-contact-picker,.fb-comment-form{direction:rtl}
