@@ -19,6 +19,7 @@ const OUTBOX_KEY = 'ward-sync-outbox-v1'
 let client: ReturnType<typeof createClient> | any = null
 let activeFlush: Promise<{ state: SyncState; message: string }> | null = null
 let lastAuthError: string | null = null
+let activeAuthUserId: string | null = null
 
 function readConfig(): SyncConfig | null {
   const env = import.meta.env
@@ -28,6 +29,72 @@ function readConfig(): SyncConfig | null {
   const academyId = env.VITE_ACADEMY_ID?.trim()
   if (!url || !publishableKey || !schema || !academyId) return null
   return { url, publishableKey, schema, academyId }
+}
+
+export type AcademyAuthIdentity = {
+  id: string
+  authUserId: string
+  name: string
+  role: 'student' | 'teacher' | 'admin' | 'guardian'
+  guardianStudents?: Array<{id:string;name:string;level:string}>
+  email: string
+  title: string
+}
+
+export function isAcademyAuthConfigured(): boolean {
+  return Boolean(readConfig())
+}
+
+async function resolveAcademyIdentity(supabase: any, authUser: { id: string; email?: string | null }, config: SyncConfig): Promise<AcademyAuthIdentity> {
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('id,full_name')
+    .eq('id', authUser.id)
+    .maybeSingle()
+  if (profileError || !profile?.full_name) throw new Error('تعذر تحميل ملف الحساب الأكاديمي.')
+
+  const { data: membership, error: membershipError } = await supabase
+    .from('academy_memberships')
+    .select('id,role,is_active')
+    .eq('academy_id', config.academyId)
+    .eq('user_id', authUser.id)
+    .eq('is_active', true)
+    .maybeSingle()
+  if (membershipError || !membership?.id || !membership.is_active) throw new Error('هذا الحساب غير مرتبط بعضوية نشطة في الأكاديمية.')
+
+  const role = membership.role === 'owner' || membership.role === 'admin' ? 'admin' : membership.role
+  if (role !== 'student' && role !== 'teacher' && role !== 'admin' && role !== 'guardian') {
+    throw new Error('نوع الحساب غير مدعوم في واجهة الأكاديمية الحالية.')
+  }
+
+  let personId = authUser.id
+  let guardianStudents: Array<{id:string;name:string;level:string}> = []
+  if (role === 'guardian') {
+    const { data: linked, error: linkedError } = await supabase.rpc('guardian_student_roster')
+    if (linkedError || !Array.isArray(linked) || !linked.length) throw new Error('لا يوجد طالب مرتبط بحساب ولي الأمر حتى الآن؛ تواصل مع إدارة الأكاديمية.')
+    guardianStudents = linked.map((row:any)=>({id:String(row.student_id),name:String(row.student_name),level:String(row.current_level||'طالب مسجل')}))
+  }
+  if (role === 'student' || role === 'teacher') {
+    const table = role === 'student' ? 'students' : 'teachers'
+    const { data: person, error: personError } = await supabase
+      .from(table)
+      .select('id')
+      .eq('academy_id', config.academyId)
+      .eq('membership_id', membership.id)
+      .maybeSingle()
+    if (personError || !person?.id) throw new Error('ملف الدور الأكاديمي غير مكتمل؛ تواصل مع إدارة الأكاديمية.')
+    personId = person.id
+  }
+
+  return {
+    id: personId,
+    authUserId: authUser.id,
+    name: profile.full_name,
+    role,
+    ...(role === 'guardian' ? { guardianStudents } : {}),
+    email: authUser.email || '',
+    title: role === 'admin' ? 'إدارة الأكاديمية' : role === 'teacher' ? 'معلّم القرآن الكريم' : role === 'guardian' ? 'ولي أمر' : 'طالب',
+  }
 }
 
 function getClient(config: SyncConfig): any {
@@ -75,8 +142,9 @@ export function enqueueLocalSnapshot(storageKey: string, payload: unknown): void
 }
 
 export function getLocalSyncStatus(): { state: SyncState; pending: number; message: string } {
-  const pending = readOutbox().length
-  if (!readConfig()) {
+  const configured = readConfig()
+  const pending = configured ? readOutbox().filter(item => activeAuthUserId && item.storageKey.includes(`-auth-${activeAuthUserId}`)).length : readOutbox().length
+  if (!configured) {
     return { state: 'not_configured', pending, message: 'المزامنة السحابية غير مهيأة؛ البيانات محفوظة على هذا الجهاز.' }
   }
   if (pending && lastAuthError) return { state: 'error', pending, message: `فشل تسجيل الدخول السحابي: ${lastAuthError}` }
@@ -106,7 +174,8 @@ export function flushLocalOutbox(): Promise<{ state: SyncState; message: string 
       : { state: 'waiting_for_auth' as const, message: 'سجّل الدخول بحساب أكاديمي حقيقي لبدء المزامنة.' }
     lastAuthError = null
 
-    let pending = readOutbox()
+    const userScope = `-auth-${user.id}`
+    let pending = readOutbox().filter(item => item.storageKey.includes(userScope))
     if (!pending.length) return { state: 'synced' as const, message: 'تم إرسال التغييرات المحلية إلى صندوق المزامنة؛ تطبيقها على سجلات الأكاديمية يعتمد على المعالجة الخلفية.' }
 
     for (const item of pending) {
@@ -132,28 +201,75 @@ export function flushLocalOutbox(): Promise<{ state: SyncState; message: string 
   return activeFlush
 }
 
-export async function signInAcademy(email: string, password: string): Promise<void> {
+export async function signInAcademy(email: string, password: string): Promise<AcademyAuthIdentity> {
   const config = readConfig()
-  if (!config) return
+  if (!config) throw new Error('تسجيل الدخول الأكاديمي الحقيقي غير مهيأ على هذه البيئة.')
+  const supabase = getClient(config)
+  const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+  if (error || !data.user) throw new Error('البريد الإلكتروني أو كلمة المرور غير صحيحة.')
+  let identity: AcademyAuthIdentity
   try {
-    const supabase = getClient(config)
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) {
-      lastAuthError = error.message
-      console.warn('[Wird sync] Cloud sign-in rejected; demo data remains local.', error.message)
-      return
-    }
-    lastAuthError = null
-    await flushLocalOutbox()
+    identity = await resolveAcademyIdentity(supabase, data.user, config)
   } catch (error) {
-    lastAuthError = error instanceof Error ? error.message : 'تعذر الاتصال بخدمة المزامنة'
-    console.error('[Wird sync] Academy sign-in failed', error)
+    activeAuthUserId = null
+    await supabase.auth.signOut()
+    throw error
+  }
+  activeAuthUserId = identity.authUserId
+  lastAuthError = null
+  await flushLocalOutbox()
+  return identity
+}
+
+export type AcademyMemberInvite = {
+  name: string
+  email: string
+  phone: string
+  role: 'student' | 'teacher' | 'guardian'
+  studentId?: string
+  branchId?: string
+}
+
+export async function createAcademyMember(input: AcademyMemberInvite): Promise<{
+  personId: string
+  authUserId: string
+  name: string
+  email: string
+  phone: string
+  role: 'student' | 'teacher' | 'guardian'
+  invitationSent: boolean
+}> {
+  const config = readConfig()
+  if (!config) throw new Error('إنشاء الحسابات الحقيقية يحتاج إعدادات Supabase.')
+  const { data, error } = await getClient(config).functions.invoke('admin-create-member', { body: input })
+  if (error) throw new Error(error.message || 'تعذر إرسال دعوة الحساب.')
+  if (!data?.personId || !data?.authUserId || !data?.invitationSent) {
+    throw new Error('استجابة إنشاء الحساب غير مكتملة؛ راجع سجل الوظيفة قبل إعادة المحاولة.')
+  }
+  return data
+}
+
+export async function restoreAcademySession(): Promise<AcademyAuthIdentity | null> {
+  const config = readConfig()
+  if (!config) return null
+  const supabase = getClient(config)
+  const { data, error } = await supabase.auth.getUser()
+  if (error || !data.user) return null
+  try {
+    const identity = await resolveAcademyIdentity(supabase, data.user, config)
+    activeAuthUserId = identity.authUserId
+    return identity
+  } catch {
+    activeAuthUserId = null
+    await supabase.auth.signOut()
+    return null
   }
 }
 
 export async function signOutAcademy(): Promise<void> {
   const config = readConfig()
   if (!config) return
+  activeAuthUserId = null
   try { await getClient(config).auth.signOut() } catch { /* local logout continues */ }
 }
 
