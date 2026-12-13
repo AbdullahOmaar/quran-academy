@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, type ReactNode, type FormEvent, type Dispatch, type SetStateAction } from 'react'
-import { enqueueLocalSnapshot, flushLocalOutbox, SyncIndicator } from './lib/sync'
+import { enqueueLocalSnapshot, flushLocalOutbox, signInAcademy, signOutAcademy, SyncIndicator } from './lib/sync'
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import {
   BookOpen, ArrowLeft, ArrowUpLeft, CalendarDays, Check, CheckCircle2,
@@ -289,8 +289,8 @@ export default function App(){
   {id:'wird-demo-2',student:'يوسف محمد',d:'10 ديسمبر 2026',s:'سورة البقرة',r:'الآيات 6 – 10',v:'جيد جدًا',n:'تحسن ملحوظ في ضبط أواخر الآيات.',h:'تثبيت الآيات بالتكرار.'},
   {id:'wird-demo-3',student:'يوسف محمد',d:'8 ديسمبر 2026',s:'سورة الفاتحة',r:'السورة كاملة',v:'ممتاز',n:'تم تحسين مخارج الحروف والوقف.',h:'الاستمرار على المراجعة اليومية.'}
  ])
- function login(u:User){setUser(u);sessionStorage.setItem('ward-user',JSON.stringify(u))}
- function logout(){setUser(null);sessionStorage.removeItem('ward-user')}
+ function login(u:User){setUser(u);sessionStorage.setItem('ward-user',JSON.stringify(u));void signInAcademy(u.email,'ward123')}
+ function logout(){setUser(null);sessionStorage.removeItem('ward-user');void signOutAcademy()}
  return <Routes><Route path="/" element={<HomePage onDemoLogin={login}/>}/><Route path="/login" element={<LoginPage onLogin={login} people={people}/>}/>
  <Route path="/student/*" element={<Protected user={user} role="student"><StudentPage user={user!} onLogout={logout} sessions={sessions} assessments={assessments} teacherReviews={teacherReviews} setTeacherReviews={setTeacherReviews} postponements={postponements} setPostponements={setPostponements} chatMessages={chatMessages} setChatMessages={setChatMessages} wirdEntries={wirdEntries} setWirdEntries={setWirdEntries} attendance={attendance}/></Protected>}/>
  <Route path="/teacher/*" element={<Protected user={user} role="teacher"><TeacherPage user={user!} onLogout={logout} sessions={sessions} setSessions={setSessions} assessments={assessments} teacherReviews={teacherReviews} setAssessments={setAssessments} postponements={postponements} chatMessages={chatMessages} setChatMessages={setChatMessages} wirdEntries={wirdEntries} setWirdEntries={setWirdEntries} attendance={attendance} setAttendance={setAttendance} people={people}/></Protected>}/>

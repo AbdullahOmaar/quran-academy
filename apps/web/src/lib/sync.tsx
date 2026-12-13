@@ -127,6 +127,24 @@ export function flushLocalOutbox(): Promise<{ state: SyncState; message: string 
   return activeFlush
 }
 
+export async function signInAcademy(email: string, password: string): Promise<void> {
+  const config = readConfig()
+  if (!config) return
+  try {
+    const supabase = getClient(config)
+    await supabase.auth.signInWithPassword({ email, password })
+    await flushLocalOutbox()
+  } catch (error) {
+    console.error('[Wird sync] Academy sign-in failed', error)
+  }
+}
+
+export async function signOutAcademy(): Promise<void> {
+  const config = readConfig()
+  if (!config) return
+  try { await getClient(config).auth.signOut() } catch { /* local logout continues */ }
+}
+
 export function SyncIndicator() {
   const [status, setStatus] = useState(getLocalSyncStatus)
   useEffect(() => {
