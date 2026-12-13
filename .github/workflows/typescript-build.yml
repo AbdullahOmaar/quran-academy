@@ -1,7 +1,5 @@
 name: TypeScript build
 on:
-  push:
-    branches: ["**"]
   pull_request:
     branches: [main]
 concurrency:
