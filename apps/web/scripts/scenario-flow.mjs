@@ -5,8 +5,9 @@ const origin=process.env.VISUAL_BASE_URL||'http://127.0.0.1:4173';
 const out=path.resolve('artifacts/academy-scenario');fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:1440,height:1000}});
-const page=await context.newPage();const evidence=[];
-const check=async(name,fn)=>{await fn();evidence.push(name);console.log('PASS',name)};
+const page=await context.newPage();page.setDefaultTimeout(8000);page.setDefaultNavigationTimeout(12000);const evidence=[];
+console.log('SCENARIO START',{origin,timeoutMs:8000,navigationTimeoutMs:12000});
+const check=async(name,fn)=>{console.log('CHECK START',name);await fn();evidence.push(name);console.log('PASS',name)};
 const assert390Layout=async(label)=>{
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
  const geometry=await page.evaluate(()=>{
@@ -22,15 +23,16 @@ const assert390Layout=async(label)=>{
  evidence.push('PASS '+label+' 390px layout and app bar '+JSON.stringify(geometry));
 };
 
-const loginDemo=async(role)=>{await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});await page.getByRole('button',{name:new RegExp('جرّب كـ '+role)}).click();await page.goto(origin+'/'+(role==='المعلم'?'teacher':role==='الطالب'?'student':'admin'),{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});};
+const loginDemo=async(role)=>{console.log('LOGIN START',role);await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});await page.getByRole('button',{name:new RegExp('جرّب كـ '+role)}).click();await page.goto(origin+'/'+(role==='المعلم'?'teacher':role==='الطالب'?'student':'admin'),{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});};
 const capture390Route=async(label,route,file)=>{
+ console.log('CAPTURE START',label,route);
  await page.setViewportSize({width:390,height:844});
  await page.goto(origin+route,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
  await page.locator('.app-topbar .top-actions').waitFor();
  await assert390Layout(label);
- await page.screenshot({path:path.join(out,file),fullPage:true});
- evidence.push('390px screenshot '+label+' '+route);
+ await page.screenshot({path:path.join(out,file),fullPage:true,timeout:10000});
+ evidence.push('390px screenshot '+label+' '+route);console.log('CAPTURE PASS',label,route,file);
  await page.setViewportSize({width:1440,height:1000});
 };
 const logout=async()=>{await page.locator('.app-topbar .top-avatar-button').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
@@ -208,5 +210,5 @@ try{
   ['Admin certificates','/admin?tab=certificates','34-admin-certificates-390px.png'],
   ['Admin chats','/admin?tab=chats','35-admin-chats-390px.png']
  ]) await capture390Route(label,route,file);
-}catch(error){evidence.push('FAILED: '+error.message);await page.screenshot({path:path.join(out,'failure.png'),fullPage:true}).catch(()=>{});throw error}
+}catch(error){evidence.push('FAILED: '+error.message);console.error('SCENARIO FAILED',error.stack||error);await page.screenshot({path:path.join(out,'failure.png'),fullPage:true,timeout:5000}).catch(()=>{});throw error}
 finally{fs.writeFileSync(path.join(out,'scenario-results.json'),JSON.stringify({evidence},null,2));await browser.close()}
