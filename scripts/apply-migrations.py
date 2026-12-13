@@ -1,9 +1,15 @@
 import json, os, pathlib, sys, urllib.request
-ref = os.environ.get("SUPABASE_PROJECT_REF", "qkwdyqocazwhojpyifbv")
+
+EXPECTED_PROJECT_REF = "xcgyepborwglivrmyyto"
+ref = os.environ.get("SUPABASE_PROJECT_REF", "").strip()
 token = os.environ.get("SUPABASE_ACCESS_TOKEN", "")
+if ref != EXPECTED_PROJECT_REF:
+    print(f"::error::Refusing database access: SUPABASE_PROJECT_REF must be {EXPECTED_PROJECT_REF!r}.")
+    sys.exit(1)
 if not token:
     print("::error::SUPABASE_ACCESS_TOKEN secret is missing. Add it in repo Settings > Secrets > Actions.")
     sys.exit(1)
+
 def query(sql):
     req = urllib.request.Request(
         f"https://api.supabase.com/v1/projects/{ref}/database/query",
@@ -12,6 +18,7 @@ def query(sql):
         method="POST")
     with urllib.request.urlopen(req) as r:
         return json.loads(r.read() or b"[]")
+
 query("create table if not exists quran_academy.schema_migrations(name text primary key, applied_at timestamptz not null default now());")
 applied = {r["name"] for r in query("select name from quran_academy.schema_migrations;")}
 # The initial migration was applied manually before this workflow existed.

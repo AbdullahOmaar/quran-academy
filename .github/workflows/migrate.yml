@@ -1,19 +1,16 @@
 name: Apply database migrations
+
 on:
+  # Migration is deliberately opt-in while the dedicated Wird project is being transferred.
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'supabase/migrations/**'
-      - 'scripts/apply-migrations.py'
-      - '.github/workflows/migrate.yml'
+
 jobs:
   migrate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Apply unapplied migrations to Supabase
+      - name: Apply unapplied migrations to the dedicated Wird project only
         env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_REF: qkwdyqocazwhojpyifbv
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN_WIRD }}
+          SUPABASE_PROJECT_REF: xcgyepborwglivrmyyto
         run: python3 scripts/apply-migrations.py
