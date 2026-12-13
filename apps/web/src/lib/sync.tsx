@@ -164,7 +164,8 @@ export function flushLocalOutbox(): Promise<{ state: SyncState; message: string 
       : { state: 'waiting_for_auth' as const, message: 'سجّل الدخول بحساب أكاديمي حقيقي لبدء المزامنة.' }
     lastAuthError = null
 
-    let pending = readOutbox()
+    const userScope = `-auth-${user.id}`
+    let pending = readOutbox().filter(item => item.storageKey.includes(userScope))
     if (!pending.length) return { state: 'synced' as const, message: 'تم إرسال التغييرات المحلية إلى صندوق المزامنة؛ تطبيقها على سجلات الأكاديمية يعتمد على المعالجة الخلفية.' }
 
     for (const item of pending) {
