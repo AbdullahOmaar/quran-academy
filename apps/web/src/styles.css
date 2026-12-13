@@ -246,7 +246,7 @@ table{max-width:100%;border-collapse:collapse}
   padding:0;
   overflow-x:clip;
 }
-.app-shell>.sidebar{inset-inline-start:auto;inset-inline-end:0}
+.app-shell>.sidebar{right:0;left:auto}
 .app-shell>.app-main{
   display:flex;
   flex:1 1 auto;
@@ -256,7 +256,7 @@ table{max-width:100%;border-collapse:collapse}
   max-width:none;
   min-height:100vh;
   margin:0;
-  margin-inline-end:255px;
+  margin-inline-start:255px;
   padding:0;
   position:relative;
   inset-inline:auto;
@@ -278,7 +278,7 @@ table{max-width:100%;border-collapse:collapse}
   box-sizing:border-box;
 }
 @media(max-width:1050px){
-  .app-shell>.app-main{margin-inline-end:225px}
+  .app-shell>.app-main{margin-inline-start:225px}
 }
 @media(max-width:720px){
   html,body,#root{width:100%;max-width:100%;min-width:0;margin:0;padding:0}
@@ -298,8 +298,10 @@ table{max-width:100%;border-collapse:collapse}
     max-width:100%;
     min-width:0;
     margin:0!important;
+    margin-inline-start:0!important;
     padding:0;
-    inset-inline:0;
+    left:0;
+    right:0;
     transform:none;
   }
   .app-main>.app-topbar{
