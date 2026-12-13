@@ -18,6 +18,7 @@ type SyncConfig = {
 const OUTBOX_KEY = 'ward-sync-outbox-v1'
 let client: ReturnType<typeof createClient> | any = null
 let activeFlush: Promise<{ state: SyncState; message: string }> | null = null
+let lastAuthError: string | null = null
 
 function readConfig(): SyncConfig | null {
   const env = import.meta.env
@@ -78,6 +79,7 @@ export function getLocalSyncStatus(): { state: SyncState; pending: number; messa
   if (!readConfig()) {
     return { state: 'not_configured', pending, message: 'المزامنة السحابية غير مهيأة؛ البيانات محفوظة على هذا الجهاز.' }
   }
+  if (pending && lastAuthError) return { state: 'error', pending, message: `فشل تسجيل الدخول السحابي: ${lastAuthError}` }
   return pending
     ? { state: 'pending', pending, message: `في انتظار المزامنة: ${pending} عنصر` }
     : { state: 'waiting_for_auth', pending: 0, message: 'جاهز للمزامنة بعد تسجيل الدخول بحساب أكاديمي حقيقي.' }
@@ -98,8 +100,11 @@ export function flushLocalOutbox(): Promise<{ state: SyncState; message: string 
 
     const supabase = getClient(config)
     const { data: { user }, error: authError } = await supabase.auth.getUser()
-    if (authError) return { state: 'error' as const, message: authError.message }
-    if (!user) return { state: 'waiting_for_auth' as const, message: 'سجّل الدخول بحساب أكاديمي حقيقي لبدء المزامنة.' }
+    if (authError) { lastAuthError = authError.message; return { state: 'error' as const, message: authError.message } }
+    if (!user) return lastAuthError
+      ? { state: 'error' as const, message: `فشل تسجيل الدخول السحابي: ${lastAuthError}` }
+      : { state: 'waiting_for_auth' as const, message: 'سجّل الدخول بحساب أكاديمي حقيقي لبدء المزامنة.' }
+    lastAuthError = null
 
     let pending = readOutbox()
     if (!pending.length) return { state: 'synced' as const, message: 'كل التغييرات المحلية أُرسلت.' }
@@ -132,9 +137,16 @@ export async function signInAcademy(email: string, password: string): Promise<vo
   if (!config) return
   try {
     const supabase = getClient(config)
-    await supabase.auth.signInWithPassword({ email, password })
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) {
+      lastAuthError = error.message
+      console.warn('[Wird sync] Cloud sign-in rejected; demo data remains local.', error.message)
+      return
+    }
+    lastAuthError = null
     await flushLocalOutbox()
   } catch (error) {
+    lastAuthError = error instanceof Error ? error.message : 'تعذر الاتصال بخدمة المزامنة'
     console.error('[Wird sync] Academy sign-in failed', error)
   }
 }
@@ -147,25 +159,45 @@ export async function signOutAcademy(): Promise<void> {
 
 export function SyncIndicator() {
   const [status, setStatus] = useState(getLocalSyncStatus)
+  const [busy, setBusy] = useState(false)
+  const refresh = async () => {
+    if (busy) return
+    setBusy(true)
+    try {
+      const result = await flushLocalOutbox()
+      setStatus({ ...getLocalSyncStatus(), state: result.state, message: result.message })
+    } finally {
+      setBusy(false)
+    }
+  }
   useEffect(() => {
     let alive = true
-    const refresh = async () => {
+    const sync = async () => {
       const result = await flushLocalOutbox()
       if (alive) setStatus({ ...getLocalSyncStatus(), state: result.state, message: result.message })
     }
-    void refresh()
-    const timer = window.setInterval(() => { void refresh() }, 15000)
-    const onOnline = () => { void refresh() }
+    void sync()
+    const timer = window.setInterval(() => { void sync() }, 15000)
+    const onOnline = () => { void sync() }
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === OUTBOX_KEY && alive) setStatus(getLocalSyncStatus())
+    }
+    const onVisibility = () => { if (document.visibilityState === 'visible') void sync() }
     window.addEventListener('online', onOnline)
+    window.addEventListener('storage', onStorage)
+    document.addEventListener('visibilitychange', onVisibility)
     return () => {
       alive = false
       window.clearInterval(timer)
       window.removeEventListener('online', onOnline)
+      window.removeEventListener('storage', onStorage)
+      document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [])
   const tone = status.state === 'synced' ? 'sync-ok' : status.state === 'error' ? 'sync-error' : 'sync-pending'
-  return <span className={`sync-indicator ${tone}`} title={status.message} aria-live="polite">
-    <span className="sync-dot" />
-    {status.state === 'synced' ? 'تم الإرسال' : status.state === 'not_configured' ? (status.pending ? `محفوظ محليًا · ${status.pending}` : 'محلي فقط') : status.state === 'error' ? 'تعذّر الإرسال' : status.pending ? `بانتظار الإرسال · ${status.pending}` : 'بانتظار الدخول'}
-  </span>
+  const label = status.state === 'synced' ? 'تمت المزامنة' : status.state === 'not_configured' ? (status.pending ? `محفوظ محليًا · ${status.pending}` : 'محلي فقط') : status.state === 'error' ? 'فشل الإرسال' : status.pending ? `بانتظار الإرسال · ${status.pending}` : 'بانتظار الدخول'
+  return <button type="button" className={`sync-indicator ${tone}`} title={status.message} aria-label={status.message} aria-live="polite" onClick={()=>void refresh()} disabled={busy}>
+    <span className={`sync-dot ${busy?'sync-dot-busy':''}`} />
+    {busy ? 'جارٍ التحقق…' : label}
+  </button>
 }
