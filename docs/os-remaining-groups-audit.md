@@ -10,7 +10,7 @@ Base: OS-206 PR #4 head `b228bba5633a1f26189f80f27564d9bfd1108a01`.
 | App shell and drawer (PR #3) | App-bar order, avatar upload path, Nusuk-style drawer and 390px journey checks are being implemented on the dedicated PR #3 branch. | Exact-head CI and visual screenshot inspection; owner approval before merge. |
 | Identity and permissions (OS-206, PR #4) | Stable IDs, Supabase Auth entry points, per-account state partitioning, and server-side member invitation are implemented. CI passed on the exact recorded head. | **Security gate remains open:** role/object-scoped RLS, guardian onboarding, and live tests against the correct academy Supabase project. |
 | Persistence and sync (OS-207, PR #5) | Discovery confirms the current snapshot inbox is not a normalized-table worker. A target architecture and acceptance plan are recorded in the stacked PR. | OS-206 authorization and access to the dedicated academy Supabase project. |
-| Profile/admin (known reference: item 17) | The current student/teacher profile editor stores name/bio locally by stable user ID. The visible profile avatar still uses role initials; cover photo uses a temporary object URL. | Need exact canonical item-17 acceptance from Ous; photo persistence should converge with the account profile/storage work rather than create a second avatar system. |
+| Profile/admin (known reference: item 17) | The current student/teacher profile editor stores name/bio locally by stable user ID. The OS-206 base snapshot still has role-initial avatars; the active PR #3 branch now replaces these with the same account-scoped uploaded photo across the app bar, drawer, student/teacher profile and admin profile. Cover photo still uses a temporary object URL. | Need exact canonical item-17 acceptance from Ous; photo persistence should converge with the account profile/storage work rather than create a second avatar system. |
 | Notifications (known reference: item 19) | Notification state is browser-local and scoped per account in Auth mode. Session reminders are generated client-side; marking read updates local state. | Durable notification events, cross-device read state, and server delivery depend on OS-207 and role-scoped access. |
 | Finance | Invoice/payment UI and records currently flow through local state/hooks; normalized invoice/payment tables exist in the schema. | Do not treat local UI updates as durable financial writes. Normalize through OS-207 and preserve payment/audit semantics. No real money movement is in scope. |
 | Reports | Admin report views derive from current in-app arrays; no verified normalized-table read path was established in this audit. | Depends on reliable normalized data and authorization from OS-206/OS-207. |
@@ -21,9 +21,9 @@ Base: OS-206 PR #4 head `b228bba5633a1f26189f80f27564d9bfd1108a01`.
 
 ### Profile/admin
 - `FacebookProfile` persists the editable name and bio in browser storage keyed by the stable user ID.
-- Its profile avatar currently renders a role-derived initial, not the user's uploaded profile photo.
+- The inspected OS-206 base snapshot renders role-derived initials. PR #3 now adds an account-scoped upload and shares that photo across the app bar, drawer, student/teacher profile and admin profile; the PR's photo-upload E2E assertion is pending exact-head CI.
+- Profile photo storage is browser-local in this phase, not yet Supabase Storage or cross-device profile sync.
 - Cover image currently uses `URL.createObjectURL`, so it is session-local and not a durable account asset.
-- PR #3 introduces an account-scoped profile-photo upload for the app bar/drawer; this is local browser storage for now, not yet Supabase Storage or cross-device profile sync.
 
 ### Notifications
 - Notifications are stored through `useStoredState` (Auth mode uses an account-scoped local key).
