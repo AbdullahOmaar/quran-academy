@@ -65,7 +65,7 @@ try{
  await loginDemo('الأدمن');
  await check('Admin demo login and dashboard',async()=>{await page.getByText('صباح الخير، إدارة وِرد').waitFor()});
  await page.goto(origin+'/admin?tab=chats',{waitUntil:'domcontentloaded'});
- await check('Admin can inspect the selected student conversation',async()=>{await page.getByText('رسالة متابعة من المعلم').waitFor();await page.getByText('تم استلام الرسالة، جزاكم الله خيرًا').waitFor()});
+ await check('Admin can inspect the selected student conversation',async()=>{await page.locator('.admin-chat-preview .bubble').filter({hasText:'رسالة متابعة من المعلم'}).waitFor();await page.locator('.admin-chat-preview .bubble').filter({hasText:'تم استلام الرسالة، جزاكم الله خيرًا'}).waitFor()});
  await page.goto(origin+'/admin?tab=records',{waitUntil:'domcontentloaded'});
  await check('Admin sees attendance, recitation, Quran journal and teacher review tables',async()=>{
   await page.getByText('الحضور (1)').waitFor();
