@@ -1,6 +1,6 @@
 # Group 7 — reports and statistics
 
-Status: implementation in progress; Draft PR stacked on group 6 finance.
+Status: implementation in progress; Draft PR based on main after finance PR #11 merged.
 
 ## Existing report behavior observed
 - Admin report cards and CSV export were calculated from local in-memory arrays.
