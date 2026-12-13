@@ -503,7 +503,7 @@ revoke all on function private.is_academy_admin(uuid) from public, anon;
 grant execute on function private.is_academy_member(uuid) to authenticated;
 grant execute on function private.is_academy_admin(uuid) to authenticated;\n\n
 -- Durable worker queue. Claims are atomic and skip rows held by other workers.
-create or replace function private.claim_offline_operations(
+create or replace function quran_academy.claim_offline_operations(
   p_worker_id text,
   p_limit integer default 10,
   p_lease_seconds integer default 60
@@ -546,7 +546,7 @@ begin
 end;
 $;
 
-create or replace function private.finish_offline_operation(
+create or replace function quran_academy.finish_offline_operation(
   p_operation_id uuid,
   p_worker_id text,
   p_outcome text,
@@ -602,7 +602,7 @@ $;
 
 -- One transaction applies one typed command and marks its inbox row applied.
 -- Actor and object relationships are reloaded from the database, never trusted from payload.
-create or replace function private.apply_claimed_academy_operation(
+create or replace function quran_academy.apply_claimed_academy_operation(
   p_operation_id uuid,
   p_worker_id text
 )
@@ -745,12 +745,12 @@ begin
 end;
 $;
 
-revoke all on function private.claim_offline_operations(text,integer,integer) from public, anon, authenticated;
-revoke all on function private.finish_offline_operation(uuid,text,text,text,text) from public, anon, authenticated;
-revoke all on function private.apply_claimed_academy_operation(uuid,text) from public, anon, authenticated;
-grant execute on function private.claim_offline_operations(text,integer,integer) to service_role;
-grant execute on function private.finish_offline_operation(uuid,text,text,text,text) to service_role;
-grant execute on function private.apply_claimed_academy_operation(uuid,text) to service_role;
+revoke all on function quran_academy.claim_offline_operations(text,integer,integer) from public, anon, authenticated;
+revoke all on function quran_academy.finish_offline_operation(uuid,text,text,text,text) from public, anon, authenticated;
+revoke all on function quran_academy.apply_claimed_academy_operation(uuid,text) from public, anon, authenticated;
+grant execute on function quran_academy.claim_offline_operations(text,integer,integer) to service_role;
+grant execute on function quran_academy.finish_offline_operation(uuid,text,text,text,text) to service_role;
+grant execute on function quran_academy.apply_claimed_academy_operation(uuid,text) to service_role;
 
 
 alter table quran_academy.academies enable row level security;
