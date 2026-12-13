@@ -263,8 +263,6 @@ function FacebookProfile({role,initialName,userId,stats}:{role:'student'|'teache
 }
 function StudentPage({user,onLogout,sessions,assessments,postponements,setPostponements,chatMessages,setChatMessages,wirdEntries,setWirdEntries,attendance,people,invoices,setInvoices,certificates}:{user:User;onLogout:()=>void;sessions:SessionRecord[];assessments:TeacherAssessment[];postponements:PostponementRequest[];setPostponements:Dispatch<SetStateAction<PostponementRequest[]>>;chatMessages:string[];setChatMessages:Dispatch<SetStateAction<string[]>>;wirdEntries:WirdEntry[];setWirdEntries:Dispatch<SetStateAction<WirdEntry[]>>;attendance:AttendanceRecord[];people:AcademyPerson[];invoices:AcademyInvoice[];setInvoices:Dispatch<SetStateAction<AcademyInvoice[]>>;certificates:AcademyCertificate[]}) {
  const [searchParams,setSearchParams]=useSearchParams()
- const [profilePhoto,setProfilePhoto]=useState(()=>{try{return localStorage.getItem('ward-profile-photo-v1:'+user.id)||''}catch{return ''}})
- useEffect(()=>{const onPhoto=(event:Event)=>{const detail=(event as CustomEvent<{userId:string;photo:string}>).detail;if(detail?.userId===user.id)setProfilePhoto(detail.photo)};window.addEventListener('ward-profile-photo-updated',onPhoto);return()=>window.removeEventListener('ward-profile-photo-updated',onPhoto)},[user.id])
  const tab=searchParams.get('tab')||'home'
  const setTab=(next:string)=>setSearchParams(next==='home'?{}:{tab:next})
  const [message,setMessage]=useState('')
@@ -401,6 +399,8 @@ function StudentRow({name,level,progress,onView}:{name:string;level:string;progr
 
 function AdminPage({user,onLogout,sessions,setSessions,groups,setGroups,postponements,setPostponements,people,setPeople,attendance,wirdEntries,assessments,teacherReviews,chatThreads,invoices,setInvoices,certificates,setCertificates}:{user:User;onLogout:()=>void;sessions:SessionRecord[];setSessions:Dispatch<SetStateAction<SessionRecord[]>>;groups:AcademyGroup[];setGroups:Dispatch<SetStateAction<AcademyGroup[]>>;postponements:PostponementRequest[];setPostponements:Dispatch<SetStateAction<PostponementRequest[]>>;people:AcademyPerson[];setPeople:Dispatch<SetStateAction<AcademyPerson[]>>;attendance:AttendanceRecord[];wirdEntries:WirdEntry[];assessments:TeacherAssessment[];teacherReviews:TeacherReview[];chatThreads:Record<string,string[]>;invoices:AcademyInvoice[];setInvoices:Dispatch<SetStateAction<AcademyInvoice[]>>;certificates:AcademyCertificate[];setCertificates:Dispatch<SetStateAction<AcademyCertificate[]>>}) {
  const [searchParams,setSearchParams]=useSearchParams()
+ const [profilePhoto,setProfilePhoto]=useState(()=>{try{return localStorage.getItem('ward-profile-photo-v1:'+user.id)||''}catch{return ''}})
+ useEffect(()=>{const onPhoto=(event:Event)=>{const detail=(event as CustomEvent<{userId:string;photo:string}>).detail;if(detail?.userId===user.id)setProfilePhoto(detail.photo)};window.addEventListener('ward-profile-photo-updated',onPhoto);return()=>window.removeEventListener('ward-profile-photo-updated',onPhoto)},[user.id])
  const tab=searchParams.get('tab')||'home'
  const setTab=(next:string)=>setSearchParams(next==='home'?{}:{tab:next})
  const [name,setName]=useState(''),[email,setEmail]=useState(''),[phone,setPhone]=useState(''),[role,setRole]=useState('طالب'),[personError,setPersonError]=useState(''),[personSuccess,setPersonSuccess]=useState(''),[copiedEmail,setCopiedEmail]=useState('')
