@@ -503,3 +503,6 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
 
 .score-value{display:inline-block!important;direction:ltr!important;unicode-bidi:isolate!important;white-space:nowrap!important;font-family:"DejaVu Sans",Arial,sans-serif!important;font-size:13px!important;font-weight:800!important;font-variant-numeric:lining-nums tabular-nums!important;letter-spacing:0!important;color:inherit!important}
 @media(max-width:640px){.score-value{font-size:13px!important}}
+
+/* Pending postponement count is always plain Arabic text; never badge/dash treatment. */
+.compact-stats .pending-count{display:inline!important;min-width:0!important;width:auto!important;height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-family:"DejaVu Sans",sans-serif!important;font-size:22px!important;font-weight:700!important;line-height:1.35!important;}
