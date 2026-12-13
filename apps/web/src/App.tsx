@@ -43,8 +43,13 @@ function loadInitialChatThreads():Record<string,string[]>{
   return {s1:Array.isArray(legacy)?legacy:['السلام عليكم، هل يمكن توضيح واجب المراجعة؟','وعليكم السلام، راجع الآيات المحددة مع التركيز على أحكام المد.']}
  }catch{return {s1:['السلام عليكم، هل يمكن توضيح واجب المراجعة؟','وعليكم السلام، راجع الآيات المحددة مع التركيز على أحكام المد.']}}
 }
+function normalizeStoredValue<T>(value:unknown,initial:T):T{
+ if(value===null||value===undefined)return initial;
+ if(Array.isArray(initial))return (Array.isArray(value)?value.filter(item=>item!==null):initial) as T;
+ return value as T;
+}
 function useStoredState<T>(key:string,initial:T):[T,Dispatch<SetStateAction<T>>]{
- const [value,setValue]=useState<T>(()=>{try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw) as T:initial}catch{return initial}});
+ const [value,setValue]=useState<T>(()=>{try{const raw=localStorage.getItem(key);return raw?normalizeStoredValue<T>(JSON.parse(raw),initial):initial}catch{return initial}});
  const firstWrite=useRef(true);
  const skipPersist=useRef(false);
  useEffect(()=>{
@@ -58,7 +63,7 @@ function useStoredState<T>(key:string,initial:T):[T,Dispatch<SetStateAction<T>>]
   const onStorage=(event:StorageEvent)=>{
    if(event.key!==key)return;
    try{
-    const next=event.newValue===null?initial:JSON.parse(event.newValue) as T;
+    const next=event.newValue===null?initial:normalizeStoredValue<T>(JSON.parse(event.newValue),initial);
     setValue(current=>{
      if(JSON.stringify(current)===JSON.stringify(next))return current;
      skipPersist.current=true;
