@@ -1,0 +1,65 @@
+# OS-207 — Supabase persistence and reliable synchronization
+
+Status: **In progress — discovery and architecture baseline only**  
+Dependency: OS-206 identity and authorization (stacked on `feat/os-206-identity-accounts-permissions`).  
+Owner acceptance: real database writes and reads, server-side application of queued operations, retry handling, two-device synchronization, and proof of no lost or duplicated records.
+
+## 1. Current implementation — observed
+
+The current web app is not yet using Supabase as its canonical domain store:
+
+- `useStoredState` persists most domain collections in browser `localStorage`.
+- `enqueueLocalSnapshot` stores one latest snapshot per local storage key. New edits to the same key replace the previous queued snapshot.
+- `flushLocalOutbox` uploads those snapshots as `operation_type = 'ui_state_snapshot'` into `quran_academy.offline_operations`.
+- The current client does not apply those snapshots to normalized domain tables. A successful upload only means the inbox accepted the snapshot; it does **not** mean a student, session, attendance, recitation, payment, or other domain row was written.
+- The current UI sync status must therefore not claim that domain records are synchronized merely because an inbox upsert succeeded.
+
+Existing normalized tables in `quran_academy` include academies, memberships, students, teachers, halaqat, enrollments, sessions, attendance, learning records, recitation assessments, postponement requests, conversations/messages, invoices, payments, subscriptions, and certificates-related foundations. The schema also has an `offline_operations` inbox with a unique `(academy_id, client_operation_id)` key.
+
+## 2. Target behavior
+
+Supabase becomes the canonical shared source of truth for domain records. Browser storage is an offline cache/draft and an outbox only.
+
+1. **Typed operations, not opaque snapshots.** Every write is an explicit, versioned operation with a stable client operation ID, entity type, action, stable entity IDs, payload, and client timestamp. Do not replace a sequence of critical writes with one whole-state snapshot.
+2. **Identity and tenant binding.** The server derives the actor from the verified Auth JWT and resolves the active academy membership. Never trust client-supplied actor IDs, role names, or academy IDs as authorization evidence.
+3. **Role/object authorization.** A student may only create or read their own permitted records; a teacher may only act on assigned students and sessions; guardians are limited to linked students and granted capabilities; admin/owner access is academy-scoped. This relies on the OS-206 role-scoped RLS/security gate and must not bypass it casually.
+4. **Durable processing.** A backend worker claims queued operations safely under concurrency, validates the operation and actor/object relationship, applies the domain write transactionally, and records the result. Claiming must prevent two workers from applying the same operation concurrently.
+5. **Idempotency.** The client operation ID is unique within an academy and is also stored on supported domain rows where needed. Re-delivery, network retries, and worker restarts must not create duplicate sessions, attendance, learning records, or payments.
+6. **Retries and failures.** Transient failures return to a retryable state with bounded backoff and attempt metadata. Validation/authorization failures become terminal and visible with a safe error message. No silent dropping.
+7. **Truthful status.** Client status distinguishes local-only, queued, processing, applied, retrying, conflict, and failed. A write is only shown as applied after the worker confirms the normalized database transaction committed.
+8. **Cross-device reads.** Authenticated clients fetch their permitted normalized records from Supabase and refresh/subcribe to relevant changes. Device A's successful write must appear on device B after the server confirms it.
+
+## 3. Implementation sequence
+
+- [ ] Define a typed operation contract and explicit allowlist of supported domain commands.
+- [ ] Decide and implement the durable queue/claim strategy. Evaluate the existing inbox against Supabase's queue facilities; choose one canonical mechanism rather than running parallel queues.
+- [ ] Add attempt count, retry scheduling, lease/claim metadata, terminal error fields, and processing/applied timestamps where required.
+- [ ] Implement the backend worker and transactional domain handlers. Reject unknown operation types and malformed payloads.
+- [ ] Add role/object authorization tests for student, teacher, guardian, and admin. Do not use service-role access as a substitute for authorization.
+- [ ] Replace local snapshot uploads with typed operations for the first vertical slice: session scheduling, attendance, and Quran learning record/recitation assessment.
+- [ ] Read those records from normalized Supabase tables; keep local cache as an offline presentation layer only.
+- [ ] Add network-offline, transient-error, retry, duplicate-delivery, concurrent-worker, and two-device E2E tests.
+- [ ] Expand the same pattern to postponements, messages/notifications, invoices/payments, certificates, and other modules.
+- [ ] Add a migration generated with the Supabase CLI and verify it against the dedicated academy project before marking the task complete.
+
+## 4. Acceptance evidence required
+
+- A real authenticated write is visible in the expected normalized table.
+- A second independent browser/device can read the same record under the correct permissions.
+- A network interruption leaves a durable pending operation; reconnecting applies it without user data loss.
+- Replaying the same operation ID does not create a duplicate.
+- Two workers cannot claim/apply the same operation concurrently.
+- A transient worker/database failure is retried; a permanent invalid/unauthorized operation is not retried forever and is visible for review.
+- Negative tests prove one student cannot read or mutate another student's records, a teacher cannot act outside assigned students, a guardian cannot exceed linked permissions, and an admin cannot cross academy boundaries.
+- CI is green on the exact PR head and 390px screenshots cover the affected student/teacher/admin flows.
+
+## 5. Current blockers and non-claims
+
+- The dedicated Quran Academy Supabase project is not present in the currently connected Supabase accounts. Do not run SQL, migrations, deploy functions, or tests against the unrelated `n8n-3a` or `wedora-production` projects.
+- OS-206 has an unresolved role/object RLS gap and guardian onboarding/UI is not complete. OS-207 cannot claim secure multi-role synchronization until that dependency is resolved.
+- Supabase CLI is not available in the current execution environment. Per the Supabase workflow, a migration filename must be generated by `supabase migration new`; do not invent a timestamped migration filename.
+- No real cross-device write/read, worker application, retry, or no-duplicate evidence exists yet. This document is a discovery baseline, not completion evidence.
+
+## 6. UI/UX rule
+
+Any sync, conflict, retry, pending, or failure interface added in this group must use the Nusuk app as the primary interaction reference (clear hierarchy, restrained outline icons, spacing, and dark-mode behavior) while retaining Wird's colors and identity. Do not add noisy status badges or invent a new visual language.
