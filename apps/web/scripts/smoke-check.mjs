@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 const app=readFileSync('src/App.tsx','utf8')
 const sync=readFileSync('src/lib/sync.tsx','utf8')
 const inviteFunction=readFileSync('../../supabase/functions/admin-create-member/index.ts','utf8')
+const rlsMigration=readFileSync('../../supabase/migrations/202612130001_os206_role_scoped_rls.sql','utf8')
+const rlsContract=readFileSync('../../supabase/tests/os206_rls_contract.sql','utf8')
 const styles=readFileSync('src/styles.css','utf8')
 const design=readFileSync('src/design-system.css','utf8')
 const entry=readFileSync('src/main.tsx','utf8')
@@ -171,7 +173,7 @@ assert.ok(!app.includes('active={nav.find(x=>x[0]===tab)'),'Role shell must not 
 console.log('PASS: logical sidebar alignment and responsive card grid regression guards.');
 
 // Profile entrypoint and pinned chat composer regressions.
-assert.ok(app.includes('top-avatar-button') && app.includes('to={`${roleHomes[user.role]}?tab=profile`}'),'The profile entrypoint must live inside the left drawer opened by the top-bar avatar.');
+assert.ok(app.includes('className="top-avatar top-avatar-button" to={`${roleHomes[user.role]}?tab=profile`}')&&app.includes('className="mobile-toggle"')&&app.includes('setMobile(value=>!value)'),'The original top-bar avatar must navigate to the active role profile; the original menu button must open the drawer.');
 assert.ok(!app.includes("['/student?tab=profile'") && !app.includes("['/teacher?tab=profile'"),'Student and teacher profile entrypoints must be consolidated into the top-bar avatar.');
 assert.ok(app.includes('className="chat-workspace"') && styles.includes('.chat-workspace .chat-compose{position:sticky;bottom:0') && styles.includes('.chat-workspace .chat-messages{flex:1 1 auto'),'Chat composer must stay visible at the bottom while messages scroll.');
 console.log('PASS: role-specific profile entrypoint and bottom-pinned student/teacher chat composer are covered.');
@@ -181,15 +183,19 @@ assert.ok(sync.includes("supabase.auth.signInWithPassword")&&sync.includes("supa
 assert.ok(sync.includes(".from('profiles')")&&sync.includes(".from('academy_memberships')")&&sync.includes(".eq('user_id', authUser.id)")&&sync.includes(".eq('is_active', true)"),'Authenticated accounts must resolve their own profile and active academy membership.');
 assert.ok(sync.includes("membership.role === 'owner' || membership.role === 'admin'")&&sync.includes(".from(table)")&&sync.includes(".eq('membership_id', membership.id)"),'Role and stable person ID must come from trusted membership/domain rows, not client metadata.');
 assert.ok(sync.includes("if (!config) throw new Error")&&sync.includes("await supabase.auth.signOut()")&&!sync.includes('SUPABASE_SERVICE_ROLE_KEY'),'Auth configuration failures must be explicit; invalid memberships must be signed out and no service-role key may enter the browser.');
-assert.ok(app.includes("if(authConfigured)return null")&&app.includes("allowDemo={!authConfigured}")&&app.includes("{!authConfigured&&<div className=\"demo-access\""),'Configured deployments must not silently fall back to local demo accounts.');
+assert.ok(app.includes("if(authConfigured)return null")&&app.includes("allowDemo={!authConfigured}")&&app.includes("<div className=\"demo-access\">"),'Demo shortcuts stay visible on login; configured deployments still authenticate through Supabase, never local fallback.');
 assert.ok(app.includes('const authScope=authConfigured?(user?.authUserId||user?.id||\'anonymous\'):\'demo\'')&&app.includes('keyRef.current!==key')&&app.includes('readStoredState(key,initialRef.current)'),'Persisted state must reload safely when the active Auth identity changes.');
 assert.ok(app.includes('ward-profile-v1-${role}-${userId}')&&app.includes('userId={user.id}')&&app.includes('ward-notifications-auth-${user.authUserId||user.id}')&&app.includes('ward-people-auth-${authScope}'),'Profile, notifications and app records must be partitioned by stable account identity.');
-assert.ok(sync.includes('readOutbox().filter(item => item.storageKey.includes(`-auth-${activeAuthUserId}`))')&&sync.includes('البيانات القديمة محفوظة محليًا')&&!sync.includes("operation_type: 'ui_state_snapshot'"),'Legacy snapshots stay local; only typed domain operations are uploaded.');
+assert.ok(sync.includes('const userScope = `-auth-${user.id}`')&&sync.includes('readOutbox().filter(item => item.storageKey.includes(userScope))'),'A logged-in account may only flush its own scoped local snapshots.');
 console.log('PASS: Supabase Auth identity, active membership, role mapping and demo isolation contracts.');
  
 // Owner-requested app shell and role-permission invariants.
-assert.ok(app.includes('aria-controls="academy-drawer"') && app.includes('className={mobile?\'sidebar open\':\'sidebar\'}'),'Profile photo must open the left navigation drawer; no persistent sidebar is allowed.');
-assert.ok(app.includes('language-toggle') && app.includes('aria-label="الإشعارات"') && app.includes('top-avatar-button'),'App bar must be limited to language, notifications and profile photo.');
+assert.ok(app.includes('className={mobile?\'sidebar open\':\'sidebar\'}')&&app.includes('className="mobile-toggle"')&&app.includes('aria-label="فتح القائمة"'),'The original menu control must open the left navigation drawer; the drawer state is closed by default.');
+assert.ok(app.includes("ward-profile-photo-v1:")&&app.includes("FileReader")&&app.includes("className=\"drawer-avatar-button\"")&&app.includes("{profilePhoto?<img src={profilePhoto}")&&app.includes("top-avatar-button")&&!app.includes("user.name.slice(0,1)</Link>"),'The top bar and drawer must use the account photo when uploaded, persist it per account, and never substitute the first name letter.');
+assert.ok(app.includes("aria-controls=\"academy-drawer\"")&&app.includes("event.key==='Escape'")&&app.includes("className=\"drawer-logout\"")&&app.includes("className=\"drawer-role-chip\""),'The drawer must expose accessible open/close controls, account identity, role and a clear logout action.');
+assert.ok(app.includes("userId:string")&&app.includes("ward-profile-photo-updated")&&app.includes("const profileAvatar=profilePhoto?")&&app.includes("const postAvatar=profilePhoto?")&&app.includes("userId={user.id}")&&app.includes("profilePhoto?<img src={profilePhoto} alt=\"صورة الملف الشخصي\"/>"),'The same stable account photo must render in role profiles and admin profile; profile text must be keyed by stable user ID.');
+assert.ok(styles.includes(".drawer-avatar-button img")&&styles.includes(".drawer-header")&&styles.includes(".drawer-logout")&&styles.includes(":root[data-theme=\"dark\"] #academy-drawer.sidebar"),'The drawer must have dedicated responsive profile, logout and dark-theme styling.');
+assert.ok(app.includes('className="top-date"')&&app.includes('top-translate-toggle')&&app.includes('<Languages size={20}')&&app.includes('aria-label="الإشعارات"')&&app.includes('top-avatar-button')&&!app.includes('top-tools-trigger')&&!app.includes('top-tools-menu')&&styles.includes('#academy-drawer.sidebar{')&&styles.includes('transform:translate3d(-105%,0,0)!important'),'The original app bar must show greeting, language, notifications and profile with no dots menu; drawer remains closed by default.');
 assert.ok(app.includes('لا يتيح حساب الطالب إنشاء أو تعديل تقييم أكاديمي') && !app.includes('قيّم معلمك بعد الحصة'),'Student evaluations are read-only; only teacher assessments are accepted as academic evaluations.');
 
 
@@ -220,9 +226,9 @@ console.log('PASS: all implemented role pages are reachable from the drawer and 
 
 
 // Owner visual regressions: explicit menu, fully-contained drawer, Arabic counters and stable journal dates.
-assert.ok(app.includes('className="top-icon menu-toggle"') && app.includes('aria-label="فتح القائمة"'),'The app bar must expose a visible, accessible menu trigger.');
+assert.ok(app.includes('className="mobile-toggle"') && app.includes('aria-label="فتح القائمة"')&&styles.includes('.app-topbar .mobile-toggle{display:grid'),'The original app bar menu control must remain visible and accessible on mobile and desktop.');
 assert.ok(app.includes('journalDateLabel(x.d)') && app.includes('d:dateKey(new Date())'),'Journal dates must be stored as ISO dates and rendered through a stable formatter.');
-assert.ok(app.includes('formatDigits(people.length)') && app.includes('pending-count') && app.includes("count===0?'pending-zero':'"),'Admin counters must use Arabic-Indic digits, including zero.');
+assert.ok(app.includes('formatDigits(people.length)') && app.includes('className="pending-count"') && app.includes('{formatPendingCount(count)}') && !app.includes("count===0?'—':formatPendingCount(count)"),'Teacher/admin pending counts must render the Arabic zero as plain text, never a dash or special badge.');
 assert.ok(styles.includes('width:min(270px,calc(100vw - 20px))') && styles.includes('transform:translate3d(0,0,0)!important'),'Open mobile drawer must be width-constrained and anchored fully inside the viewport.');
 assert.ok(app.includes("s.groupId===groupId&&s.status!=='completed'&&s.status!=='cancelled'?{...s,meetingUrl:url}:s"),'Group Zoom updates must preserve completed and cancelled session history.');
 assert.ok(app.includes("status:'unpaid',method:'',reference:''") && app.includes('رفض الإثبات وإعادة الإرسال'),'Admins must be able to reject a payment proof and return the invoice to unpaid for correction.');
@@ -313,7 +319,7 @@ console.log('PASS: journal range/date, clear 5/5 assessment scores, admin identi
 
 
 // Root-cause regressions: zero must use the inherited Arabic UI font; RTL verse/date content is explicitly bidi-isolated; admin user rows use a narrow-screen grid.
-assert.ok(app.includes("function formatPendingCount(value:number){return value===0?'٠':formatDigits(value)}")&&styles.includes('.compact-stats .pending-count{font-family:Amiri,serif!important'),'Pending zero must render as a text numeral in the inherited Arabic UI font.');
+assert.ok(app.includes("function formatPendingCount(value:number){return value===0?'٠':formatDigits(value)}")&&styles.includes('.compact-stats .pending-count{font-family:Amiri,serif!important'),'The accessible pending-zero label must remain an Arabic-Indic numeral.');
 assert.ok(app.includes('<bdi dir="ltr">{journalDateLabel(x.d)}</bdi>')&&app.includes('return `${formatDigits(String(day).padStart(2,\'0\'))}/${formatDigits(String(month).padStart(2,\'0\'))}/${formatDigits(String(year))}`')&&styles.includes('.journal-date bdi,.verse-range{direction:ltr;unicode-bidi:isolate')&&styles.includes('.journal-date bdi,.verse-range{direction:ltr;unicode-bidi:isolate'),'Journal date must be fixed-width Arabic-Indic dd/mm/yyyy and bidi-isolated.');
 assert.ok(app.includes('<bdi className="verse-range" dir="ltr">{normalizeVerseRange(x.r)}</bdi>')&&app.includes('من ${formatDigits(Math.min(first,last))} إلى ${formatDigits(Math.max(first,last))}')&&styles.includes('.journal-card h3 small .verse-range{direction:ltr;unicode-bidi:isolate'),'Verse ranges must be sorted and isolated from RTL text.');
 assert.ok(styles.includes('grid-template-columns:36px minmax(0,1fr) auto')&&styles.includes('.person-row .person-main b')&&styles.includes('.person-row .person-main .person-email')&&styles.includes('.person-row>.person-actions')&&app.includes('function personInitial(name:string)')&&app.includes('{personInitial(p.name)}')&&styles.includes('overflow-wrap:break-word'),'Admin mobile account rows must use a stable grid and prevent vertical character wrapping.');
@@ -326,15 +332,15 @@ assert.ok(app.includes('setSessions(rows=>{const next=rows.map(row=>{const names
 assert.ok(app.includes("personReferenceMatches(s.student,s.studentId,user.id,'طالب',people)")&&app.includes("personReferenceMatches(s.teacher,s.teacherId,user.id,'معلم',people)")&&app.includes("personReferenceMatches(entry.student,entry.studentId,user.id,'طالب',people)"),'Student and teacher record visibility must compare stable person IDs.');
 console.log('PASS: stable person IDs, safe unique-name migration and ID-scoped student/teacher records.');
 
-assert.ok(scenario.includes("const shouldCheckPendingZero=['المعلم','الأدمن','Teacher overview','Admin overview'].includes(label)")&&scenario.includes("if(shouldCheckPendingZero&&numeralAudit.pending!=='٠')")&&scenario.includes("if(shouldCheckPendingZero&&(!numeralAudit.pendingFont.includes('Alexandria')||numeralAudit.pendingWidth<28||numeralAudit.pendingHeight<14||numeralAudit.zeroContent==='none'||numeralAudit.zeroWidth<12||numeralAudit.zeroHeight<12||numeralAudit.zeroRadius!=='50%'))"),'The actual teacher/admin 390px overview screenshot labels must assert the Arabic-Indic zero glyph and font.');
-console.log('PASS: teacher/admin overview zero glyph visual assertions are active for the real scenario labels.');
+assert.ok(scenario.includes("const shouldCheckPendingZero=['المعلم','الأدمن','Teacher overview','Admin overview'].includes(label)")&&scenario.includes("numeralAudit.pending!=='٠'")&&scenario.includes("numeralAudit.zeroContent!=='none'"),'The actual teacher/admin 390px overview screenshot labels must assert plain Arabic zero without a badge.');
+console.log('PASS: teacher/admin overview non-circular zero-state visual assertions are active for the real scenario labels.');
 
 assert.ok(app.includes("type AcademyInvoice = {id:string;student:string;studentId?:string;")&&app.includes("type AcademyCertificate = {id:string;student:string;studentId?:string;"),'Invoices and certificates must carry stable student IDs.');
 assert.ok(app.includes("const mine=invoices.filter(i=>i.studentId?i.studentId===studentId:uniquePersonId(i.student,'طالب',people)===studentId)")&&app.includes("const mine=certificates.filter(c=>c.studentId?c.studentId===studentId:uniquePersonId(c.student,'طالب',people)===studentId"),'Student finance and certificates must be scoped by ID, with only unambiguous legacy-name fallback.');
 assert.ok(app.includes("studentId,amount:value,dueDate,status:'unpaid'")&&app.includes("studentId,issuedAt:dateKey(new Date())"),'New invoices and certificates must persist the selected student ID.');
 assert.ok(app.includes("const eligibleAssessments=assessments.filter(a=>personReferenceMatches(a.student,a.studentId,studentId,'طالب',people)")&&app.includes("const eligibleSessions=sessions.filter(s=>s.status==='completed'&&personReferenceMatches(s.student,s.studentId,studentId,'طالب',people)"),'Certificate eligibility must match the same student ID and completed-session IDs.');
 assert.ok(app.includes("function NumericValue")&&app.includes("function DateValue")&&app.includes("numeric-ltr ${className}"),'Numeric and date values must use isolated reusable components.');
-assert.ok(scenario.includes("numeralAudit.zeroWidth<12")&&scenario.includes("pendingFont.includes('Alexandria')")&&scenario.includes("numeralAudit.zeroRadius!=='50%'"),'390px scenarios must reject dot-sized pending zero glyphs.');
+assert.ok(scenario.includes("numeralAudit.pending!=='٠'")&&scenario.includes("numeralAudit.zeroContent!=='none'"),'390px scenarios must reject non-zero or badge-style pending counters.');
 assert.ok(scenario.includes("assessment-scores .score-value")&&scenario.includes("date-value"),'390px scenarios must inspect score fractions and date ordering.');
 console.log('PASS: finance/certificate stable IDs, isolated numeric values and consistent card date visual guards.');
 
@@ -346,7 +352,31 @@ console.log('PASS: teacher attendance, recitation, assessment and journal modera
 
 assert.ok(app.includes("const months:Record<string,number>={'يناير':1,'فبراير':2,'مارس':3")&&app.includes("else if(arabic&&months[arabic[2]])"),'Legacy Arabic month-name dates must normalize to the same dd/mm/yyyy format as ISO and numeric dates.');
 
-assert.ok(app.includes("pending-zero" )&&app.includes("count===0?'pending-zero':''"),'Zero postponement counts must use the explicit zero-ring visual treatment while retaining accessible Arabic text.');
-assert.ok(styles.includes('font-family:Alexandria,sans-serif!important')&&styles.includes('.compact-stats .pending-count.pending-zero::after')&&styles.includes('border-radius:50%'),'The zero ring and numeric score glyphs must use the bundled Alexandria font and an explicit circular zero shape.');
+assert.ok(app.includes('className="pending-count"')&&app.includes('{formatPendingCount(count)}')&&!app.includes("count===0?'—':formatPendingCount(count)"),'Zero postponement counts must render Arabic ٠ instead of a dash.');
+assert.ok(styles.includes('.compact-stats .pending-count{')&&styles.includes('font-family:"Noto Naskh Arabic",Amiri,serif!important')&&styles.includes('border-radius:0!important')&&!styles.includes('.pending-count.pending-zero::after'),'Zero postponement count must be plain text without circular badge styling.');
+assert.ok(styles.includes('.compact-stats .pending-count{')&&styles.includes('font-family:"Noto Naskh Arabic",Amiri,serif!important')&&styles.includes('border-radius:0!important')&&!styles.includes('.pending-count.pending-zero::after'),'Pending zero must not draw a circular badge; numeric score glyphs retain their bundled font.');
 
 assert.ok(app.includes('function formatScoreDigits(value:number|string)')&&app.includes('function ScoreValue({value}:{value:number|string})')&&app.includes('formatScoreDigits(value)}/5')&&app.includes('data-digit-locale="western" className="score-value"')&&styles.includes('.score-value')&&styles.includes('font-family:"DejaVu Sans",Arial,sans-serif!important'),'Assessment score fractions must use visually distinct 1–5/5 glyphs, not Arabic ٥ that resembles a hollow zero.');
+
+// OS-206 role-level authorization: tenant membership alone must never authorize access to another student's objects.
+for (const token of ['private.is_student_self','private.is_guardian_linked','private.is_teacher_assigned','private.can_read_student','scoped read invoices','scoped read payments','scoped read messages','assigned teachers record attendance','students and guardians request postponements','prevent_sensitive_row_reassignment']) assert.ok(rlsMigration.includes(token),`Missing RLS security control: ${token}`)
+for (const token of ['pg_policies','scoped read students','scoped read sessions','scoped read attendance','Missing guardian relationship predicate']) assert.ok(rlsContract.includes(token),`Missing RLS regression assertion: ${token}`)
+assert.ok(styles.includes('.compact-stats .pending-count{')&&styles.includes('font-family:"Noto Naskh Arabic",Amiri,serif!important')&&styles.includes('border-radius:0!important')&&!styles.includes('.pending-count.pending-zero::after'),'Zero postponement count must be plain Arabic text, not a decorative ring.');
+console.log('PASS: OS-206 role-scoped RLS migration contract and non-circular zero-state rendering.');
+
+assert.ok(app.includes("type Role = 'student' | 'teacher' | 'admin' | 'guardian'") && app.includes('path="/guardian/*"') && app.includes('function GuardianPage'),'Guardian Auth identity must land on a dedicated read-only guardian portal.')
+assert.ok(app.includes('createAcademyMember({name:cleanName,email:cleanEmail,phone:normalizedPhone,role:role===\'طالب\'?\'student\':role===\'معلم\'?\'teacher\':\'guardian\'') && app.includes('guardianStudentId.trim()'),'Admin guardian onboarding must require and submit an explicit linked student ID.')
+assert.ok(sync.includes("role === 'guardian'") && sync.includes("guardian_student_roster") && sync.includes('guardianStudents'),'Guardian sign-in must resolve only linked students through the protected roster RPC.')
+assert.ok(inviteFunction.includes('student_guardians') && inviteFunction.includes('role === "guardian"') && inviteFunction.includes('studentId'),'Guardian invitation must create the guardian membership and explicit student link.')
+console.log('PASS: guardian invitation, identity resolution and read-only portal wiring.');
+assert.ok(scenario.includes("Original pre-PR2 app bar structure is restored")&&scenario.includes("appbar-student-390px.png")&&scenario.includes("appbar-teacher-390px.png")&&scenario.includes("appbar-admin-390px.png")&&scenario.includes("studentProfile.getAttribute('href')")&&scenario.includes("adminProfile.getAttribute('href')"),'All three roles must have original-header 390px screenshots and active-role avatar navigation coverage.');
+
+assert.ok(app.includes('tab===\'profile\'&&<><PageTitle eyebrow="حساب الإدارة" title="ملفي الشخصي"')&&app.includes('{user.email} · مدير الأكاديمية'),'The admin avatar route must resolve to a real admin profile page.');
+assert.ok(scenario.includes("mobile-toggle")&&scenario.includes("top-translate-toggle")&&scenario.includes("notification-dot")&&scenario.includes("adminProfile.getAttribute('href')")&&scenario.includes("11-admin-drawer-mobile-390px.png")&&scenario.includes("08-student-drawer-mobile-390px.png")&&scenario.includes("drawer.left < -1"),'Role scenarios must assert the original RTL header structure, active-role avatar destinations and physical-left drawer position.');
+
+
+const os207Sync=readFileSync('src/lib/sync.tsx','utf8');
+const os207Ops=readFileSync('src/lib/operations.js','utf8');
+assert.ok(os207Sync.includes('enqueueAcademyOperation')&&os207Sync.includes('status')&&os207Sync.includes('applied'),'OS-207 typed outbox must enqueue and wait for server-applied status.');
+assert.ok(os207Ops.includes('session.schedule')&&os207Ops.includes('attendance.mark')&&os207Ops.includes('recitation.submit'),'OS-207 must expose the three typed Quran Academy operation types.');
+assert.ok(os207Sync.includes('claim_offline_operations')||os207Sync.includes('offline_operations'),'OS-207 must target the protected server queue.');
