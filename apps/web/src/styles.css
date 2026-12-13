@@ -402,3 +402,42 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
 .drawer-tools .sync-indicator{justify-self:start}
 @media(max-width:720px){.app-topbar{height:62px;padding:0 14px}.app-topbar>.top-actions{gap:12px}.top-avatar-button{width:36px;height:36px}.dashboard-content{padding-top:20px}}
 @media(prefers-reduced-motion:reduce){.sidebar{transition:none}}
+
+/* Root layout contract: one full-width RTL content column; the left drawer is an overlay, not a grid/flex sibling. */
+.app-shell{display:block;direction:rtl;position:relative;width:100%;max-width:100%;min-width:0;overflow-x:clip}
+.app-main{display:block;width:100%;max-width:100%;min-width:0;margin:0!important;padding:0;direction:rtl}
+.dashboard-content{width:100%;max-width:1500px;min-width:0;margin-inline:auto;padding:24px clamp(12px,2.4vw,34px) 48px;direction:rtl}
+.sidebar{position:fixed;top:0;bottom:0;left:0;right:auto;inset-inline-start:auto;inset-inline-end:auto;width:min(310px,86vw);max-width:100vw;transform:translate3d(-105%,0,0);direction:rtl;z-index:70}
+.sidebar.open{transform:translate3d(0,0,0)}
+.sidebar-scrim{position:fixed;inset:0;z-index:65}
+.compact-focus{padding:12px 14px}
+.compact-focus-line{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;flex-wrap:wrap}
+.compact-focus-line>*{min-width:0;overflow-wrap:anywhere}
+.compact-focus-line span{font-size:12px;color:var(--muted);margin-inline-start:auto}
+.compact-feedback{border-top:1px solid var(--line);padding-top:8px;margin-top:8px!important;font-size:12px!important}
+.compact-teacher-actions{min-width:0;max-width:100%;overflow:hidden}
+.compact-teacher-actions>*{min-width:0;max-width:100%}
+.compact-admin-actions{display:flex;flex-wrap:wrap;gap:8px}
+.compact-admin-actions button{flex:1 1 110px;min-width:0;max-width:100%}
+/* Prevent RTL form controls from inheriting a wider grid track or overflowing their parent. */
+.admin-form,.form-panel,.form-grid,.form-row{width:100%;max-width:100%;min-width:0;direction:rtl}
+.admin-form label,.form-panel label{width:100%;min-width:0;max-width:100%}
+.admin-form input,.admin-form select,.admin-form textarea,.form-panel input,.form-panel select,.form-panel textarea{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin-inline:0;direction:rtl;text-align:right}
+@media(max-width:720px){
+ .dashboard-content{padding:14px 10px 32px}
+ .overview-compact{gap:9px}
+ .compact-heading{justify-content:flex-start}
+ .compact-heading h1{font-size:21px}
+ .compact-heading p{font-size:11px}
+ .compact-stats{gap:6px}
+ .compact-stats article{padding:8px 7px;gap:3px}
+ .compact-stats small{font-size:10px}
+ .compact-stats b{font-size:18px}
+ .compact-focus{padding:10px}
+ .compact-card-head h2{font-size:13px}
+ .compact-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .compact-links button{min-width:0;padding:8px 4px;font-size:10px}
+ .compact-admin-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .compact-admin-actions button{padding:8px 4px;font-size:10px;justify-content:center}
+}
+@media(max-width:390px){.dashboard-content{padding-inline:9px}.compact-stats article{padding-inline:6px}.compact-stats small{font-size:9px}.compact-stats b{font-size:17px}}
