@@ -316,6 +316,14 @@ assert.ok(app.includes('<time className="journal-date" dir="ltr"><bdi dir="ltr">
 assert.ok(app.includes('<ScoreValue value={n}/>'),'Teacher assessment form options display clear 5/5 score fractions.');
 assert.ok(app.includes('className="person-email" dir="ltr"')&&styles.includes('text-overflow:ellipsis'),'Admin account emails remain LTR, single-line and safely truncated.');
 assert.ok(app.includes('role="switch" aria-checked={darkMode}')&&app.includes('className={`theme-switch ${darkMode?\'is-on\':\'\'}`}')&&styles.includes('.theme-switch.is-on'),'Dark mode uses a clear accessible switch.');
+
+assert.ok(app.includes('<form className="login-card" onSubmit={submit}>')&&!app.includes('<details className="form-disclosure"><summary>تسجيل الدخول</summary>'),'Login remains visible and is never a collapsible form.');
+assert.ok(app.includes('<form className="chat-compose"')&&!app.includes('إظهار النموذج'),'Chat composer remains visible and generic disclosure labels are removed.');
+assert.ok(app.includes('<summary>إضافة طالب أو معلم</summary>')&&app.includes('<summary>إنشاء حلقة</summary>')&&app.includes('<summary>إرسال إشعار</summary>'),'Collapsible form toggles use their own action names.');
+assert.ok(styles.includes('#academy-drawer.sidebar{')&&styles.includes('right:0!important;left:auto!important')&&styles.includes('transform:translate3d(110%,0,0)!important'),'RTL drawer is hidden to the right and opens fully inside the viewport.');
+assert.ok(styles.includes('.app-topbar .top-actions{direction:rtl;flex-direction:row-reverse')&&app.includes('className="top-avatar top-avatar-button"')&&app.includes('className="notification-wrap"')&&app.includes('className="top-translate-toggle"'),'Top actions retain profile, notifications, language order.');
+console.log('PASS: login/chat remain open, named form disclosures, RTL drawer containment and top-action order.');
+
 console.log('PASS: journal range/date, clear 5/5 assessment scores, admin identity rows and dark-mode switch.');
 
 
@@ -391,7 +399,7 @@ assert.ok(app.includes('loadAcademyReports()')&&app.includes('تعذر التح�
 
 
 // Owner UX directive: every screen form is a closed-by-default disclosure.
-assert.ok((app.match(/<details className="form-disclosure"><summary>إظهار النموذج<\/summary><form/g)||[]).length>=13&&styles.includes('.form-disclosure>summary')&&styles.includes('.form-disclosure[open]>summary'),'All application forms must be hidden by default and opened explicitly from an accessible summary.');
+assert.ok((app.match(/<details className="form-disclosure"><summary>[^<]+<\/summary><form/g)||[]).length>=11&&!app.includes('إظهار النموذج')&&app.includes('<form className="login-card" onSubmit={submit}>')&&app.includes('<form className="chat-compose"')&&styles.includes('.form-disclosure>summary')&&styles.includes('.form-disclosure[open]>summary'),'Named application forms are closed by default, while login and chat compose stay open.');
 assert.ok((app.match(/overview-dashboard-grid/g)||[]).length>=3&&styles.includes('.overview-dashboard-card'),'Student, teacher and admin overview pages must render real, spaced dashboard metric cards.');
 assert.ok(app.includes('person-profile-card')&&app.includes('student-profile-card')&&styles.includes('.person-profile-summary')&&styles.includes('.student-profile-card>summary'),'User cards must show general identity only and reveal profile details when expanded.');
 
