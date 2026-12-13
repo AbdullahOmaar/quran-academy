@@ -588,7 +588,7 @@ export default function App(){
  const [teacherReviews]=useStoredState<TeacherReview[]>(authConfigured?`ward-teacher-reviews-auth-${authScope}`:'ward-teacher-reviews-v1',[])
  const [postponements,setPostponements]=useStoredState<PostponementRequest[]>(authConfigured?`ward-postponements-auth-${authScope}`:'ward-postponements-v1',[])
  const [chatThreads,setChatThreads]=useStoredState<Record<string,string[]>>(authConfigured?`ward-chat-threads-auth-${authScope}`:'ward-chat-threads-v1',authConfigured?{}:loadInitialChatThreads())
- const [attendance,setAttendance]=useStoredState<AttendanceRecord[]>(authConfigured?`ward-attendance-auth-${authScope}`:'ward-attendance-v1',[])
+ const [attendance,setAttendance]=useStoredState<AttendanceRecord[]>(authConfigured?`ward-attendance-auth-${authScope}`:'ward-attendance-v1',[{id:'att-001',sessionId:'session-006',student:'يوسف محمد',studentId:'s1',status:'present',markedAt:'2026-12-12T19:05:00'},{id:'att-002',sessionId:'session-006',student:'عمر خالد',studentId:'s3',status:'present',markedAt:'2026-12-12T19:05:00'},{id:'att-003',sessionId:'session-007',student:'مريم علي',studentId:'s2',status:'present',markedAt:'2026-12-11T17:35:00'},{id:'att-004',sessionId:'session-007',student:'سارة محمود',studentId:'s4',status:'late',markedAt:'2026-12-11T17:40:00'}])
  const [invoices,setInvoices]=useAcademyInvoices(authConfigured?authScope:undefined);
  useEffect(()=>{if(!authConfigured||!user)return;let active=true;void loadAcademyFinance(people).then(rows=>{if(active)setInvoices(rows)}).catch(error=>console.warn('[Wird finance] load failed',error));return()=>{active=false}},[authConfigured,user?.authUserId,user?.id,people]);
  const [certificates,setCertificates]=useAcademyCertificates(authConfigured?authScope:undefined);
