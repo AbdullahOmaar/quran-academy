@@ -4,7 +4,7 @@ This is the canonical clean-install schema for Wird Academy. It selectively mode
 
 ## Target and installation
 
-- Supabase project reference: `qkwdyqocazwhojpyifbv` (dedicated Wird project).
+- Dedicated Supabase project reference: **not verified in the connected account**. Do not connect, migrate, or deploy until the owner confirms the project reference and academy ID from the correct project.
 - Application schema: `quran_academy` (not `public`).
 - Apply the versioned SQL in `migrations/` to the dedicated project only. `schema.sql` is the canonical bootstrap copy used by CI.
 - In Supabase Dashboard → Project Settings → API → Exposed schemas, add `quran_academy`. Keep `private` unexposed.
@@ -35,7 +35,7 @@ This is the canonical clean-install schema for Wird Academy. It selectively mode
 
 ## Current integration boundary
 
-The web UI still persists much of its demo workflow in browser local storage. The browser outbox currently uploads authenticated `ui_state_snapshot` envelopes to `quran_academy.offline_operations`; it does **not** replay them into normalized domain tables. A trusted server-side worker must validate and apply those operations before calling the product fully synchronized. Until real Supabase Auth accounts, this schema, tenant membership/RLS, and the worker are deployed and verified, demo login and local state must not be treated as production persistence.
+The web UI still persists much of its demo workflow in browser local storage. The legacy browser outbox still supports authenticated `ui_state_snapshot` envelopes for backward compatibility. New writes use versioned `session.schedule`, `attendance.mark`, and `recitation.submit` operations. A trusted Edge Function calls the service-role-only `quran_academy.claim_offline_operations`, `quran_academy.apply_claimed_academy_operation`, and retry RPCs to claim and apply those commands transactionally; an inbox insert alone is never considered applied. A trusted server-side worker must validate and apply those operations before calling the product fully synchronized. Until real Supabase Auth accounts, this schema, tenant membership/RLS, and the worker are deployed and verified, demo login and local state must not be treated as production persistence.
 
 Configure these Cloudflare Pages build variables with the dedicated project's values:
 

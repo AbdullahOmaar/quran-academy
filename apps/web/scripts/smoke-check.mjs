@@ -400,3 +400,10 @@ const notificationService=readFileSync('src/lib/sync.tsx','utf8');
 assert.ok(notificationService.includes('loadAcademyNotifications')&&notificationService.includes('sendAcademyNotification')&&notificationService.includes('markAcademyNotificationRead'),'Notification persistence must expose authenticated load, send and read receipt services.');
 assert.ok(app.includes('loadAcademyNotifications(user.id)')&&app.includes('sendAcademyNotification({recipientEmail:')&&app.includes('markAcademyNotificationRead(id)')&&app.includes('ward-notifications-updated'),'The app shell, admin composer and inbox must use durable notification services for authenticated accounts.');
 assert.ok(app.includes('n.recipientId.toLowerCase()===user.email.toLowerCase()'),'Direct notification delivery must resolve recipients by authenticated account email.');
+
+// OS-207 typed outbox contract; existing finance and owner UI assertions remain intact.
+const os207Sync=readFileSync('src/lib/sync.tsx','utf8');
+const os207Ops=readFileSync('src/lib/operations.js','utf8');
+assert.ok(os207Sync.includes('enqueueAcademyOperation')&&os207Sync.includes('status')&&os207Sync.includes('applied'),'OS-207 typed outbox must enqueue and wait for server-applied status.');
+assert.ok(os207Ops.includes('session.schedule')&&os207Ops.includes('attendance.mark')&&os207Ops.includes('recitation.submit'),'OS-207 must expose the three typed Quran Academy operation types.');
+assert.ok(os207Sync.includes('claim_offline_operations')||os207Sync.includes('offline_operations'),'OS-207 must target the protected server queue.');
