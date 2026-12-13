@@ -128,7 +128,7 @@ assert.ok(sync.includes('lastAuthError') && sync.includes('getLocalSyncStatus') 
 console.log('PASS: desktop navigation, SPA refresh, active controls, per-student chat, truthful metrics and retryable sync status are covered.');
 
 assert.ok(app.includes('myWirdEntries.length') && app.includes('<small>الأوراد</small>') && !app.includes("width:'70%'"),'Student Quran overview must show the count from saved journal entries, not hard-coded progress');
-assert.ok(app.includes('myAssessments[0].note') && app.includes('myAssessments=assessments.filter(a=>a.teacher===user.name)'),'Student latest assessment and teacher assessment records must be scoped to persisted records');
+assert.ok(app.includes('myAssessments[0].note') && app.includes("myAssessments=assessments.filter(a=>personReferenceMatches(a.student,a.studentId,user.id,'طالب',people))"),'Student latest assessment and teacher assessment records must be scoped to persisted records');
 console.log('PASS: Quran progress and dashboard review content are sourced from stored records.');
 
 assert.ok(app.includes("window.addEventListener('storage',onStorage)") && app.includes('skipPersist.current=true'),'Local academy state must synchronize across browser tabs without creating echo writes');
@@ -195,7 +195,7 @@ console.log('PASS: active-session attendance gate and one-recitation-per-student
 
 
 // No cross-teacher assessment leakage in assigned-student summaries or empty review queue.
-assert.ok(app.includes("assessments.filter(a=>a.student===p.name&&a.teacher===user.name)"),'Teacher student summaries must use only assessments authored by the current teacher.');
+assert.ok(app.includes("personReferenceMatches(a.student,a.studentId,p.id,'طالب',people)&&personReferenceMatches(a.teacher,a.teacherId,user.id,'معلم',people)"),'Teacher student summaries must use only assessments authored by the current teacher.');
 assert.ok(app.includes("!myPendingWirdEntries.length&&<Empty title=\"لا توجد أوراد معلقة\""),'Teacher empty review state must be based on the assigned-student review queue.');
 console.log('PASS: teacher student progress and journal review empty state remain teacher-scoped.');
 
