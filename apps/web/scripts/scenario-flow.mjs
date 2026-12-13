@@ -10,6 +10,14 @@ const check=async(name,fn)=>{await fn();evidence.push(name);console.log('PASS',n
 const loginDemo=async(role)=>{await page.goto(origin,{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:new RegExp('جرّب كـ '+role)}).click();await page.goto(origin+'/'+(role==='المعلم'?'teacher':role==='الطالب'?'student':'admin'),{waitUntil:'domcontentloaded'});};
 const logout=async()=>{await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
 try{
+ const loggedOutPageErrors=[];
+ page.on('pageerror',error=>loggedOutPageErrors.push(error.message));
+ await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
+ await page.waitForURL('**/login',{timeout:10000});
+ await page.getByRole('button',{name:/تسجيل الدخول/}).waitFor();
+ if(loggedOutPageErrors.length)throw new Error('Logged-out student route raised a runtime error: '+loggedOutPageErrors.join(' | '));
+ evidence.push('PASS: logged-out student chat route redirects to login without a null-user runtime error');
+ console.log('PASS','Logged-out student route redirects to login without runtime error');
  await page.goto(origin,{waitUntil:'domcontentloaded'});
  await page.locator('.academy-loader').waitFor({state:'visible'});
  await page.locator('.academy-loader').waitFor({state:'hidden'});
