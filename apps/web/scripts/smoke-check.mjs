@@ -281,3 +281,6 @@ console.log('PASS: invoice due-date and duplicate checks.');
 
 assert.ok(!app.includes("['الإجازة','رواية حفص عن عاصم']")&&!app.includes("['الانضمام','ديسمبر 2026']")&&app.includes("['الطلاب المسندون'"),'Profiles must not fabricate unverified qualifications, enrollment dates or levels.');
 console.log('PASS: profile facts are limited to verified live metrics.');
+
+assert.ok(app.includes("new CustomEvent('ward-local-state',{detail:{key,value}})")&&app.includes("window.addEventListener('ward-local-state',onLocalState)"),'Shared local domains must synchronize across components in the same tab, including notifications and profile state.');
+console.log('PASS: same-tab shared state synchronization.');
