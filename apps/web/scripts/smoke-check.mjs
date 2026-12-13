@@ -170,13 +170,16 @@ assert.ok(!app.includes('active={nav.find(x=>x[0]===tab)'),'Role shell must not 
 console.log('PASS: logical sidebar alignment and responsive card grid regression guards.');
 
 // Profile entrypoint and pinned chat composer regressions.
-assert.ok(app.includes('className="top-avatar top-avatar-button" to={`${roleHomes[user.role]}?tab=profile`}')&&app.includes('className="mobile-toggle"')&&app.includes('onClick={()=>setMobile(!mobile)}'),'The original top-bar avatar must navigate to the active role profile; the original menu button must open the drawer.');
+assert.ok(app.includes('className="top-avatar top-avatar-button" to={`${roleHomes[user.role]}?tab=profile`}')&&app.includes('className="mobile-toggle"')&&app.includes('onClick={()=>setMobile(value=>!value)}'),'The original top-bar avatar must navigate to the active role profile; the original menu button must open the drawer.');
 assert.ok(!app.includes("['/student?tab=profile'") && !app.includes("['/teacher?tab=profile'"),'Student and teacher profile entrypoints must be consolidated into the top-bar avatar.');
 assert.ok(app.includes('className="chat-workspace"') && styles.includes('.chat-workspace .chat-compose{position:sticky;bottom:0') && styles.includes('.chat-workspace .chat-messages{flex:1 1 auto'),'Chat composer must stay visible at the bottom while messages scroll.');
 console.log('PASS: role-specific profile entrypoint and bottom-pinned student/teacher chat composer are covered.');
 
 // Owner-requested app shell and role-permission invariants.
 assert.ok(app.includes('className={mobile?\'sidebar open\':\'sidebar\'}')&&app.includes('className="mobile-toggle"')&&app.includes('aria-label="فتح القائمة"'),'The original menu control must open the left navigation drawer; the drawer state is closed by default.');
+assert.ok(app.includes("ward-profile-photo-v1:")&&app.includes("FileReader")&&app.includes("className=\"drawer-avatar-button\"")&&app.includes("{profilePhoto?<img src={profilePhoto}")&&app.includes("top-avatar-button")&&!app.includes("user.name.slice(0,1)</Link>"),'The top bar and drawer must use the account photo when uploaded, persist it per account, and never substitute the first name letter.');
+assert.ok(app.includes("aria-controls=\"academy-drawer\"")&&app.includes("event.key==='Escape'")&&app.includes("className=\"drawer-logout\"")&&app.includes("className=\"drawer-role-chip\""),'The drawer must expose accessible open/close controls, account identity, role and a clear logout action.');
+assert.ok(styles.includes(".drawer-avatar-button img")&&styles.includes(".drawer-header")&&styles.includes(".drawer-logout")&&styles.includes(":root[data-theme=\"dark\"] #academy-drawer.sidebar"),'The drawer must have dedicated responsive profile, logout and dark-theme styling.');
 assert.ok(app.includes('className="top-date"')&&app.includes('top-translate-toggle')&&app.includes('<Languages size={20}')&&app.includes('aria-label="الإشعارات"')&&app.includes('top-avatar-button')&&!app.includes('top-tools-trigger')&&!app.includes('top-tools-menu')&&styles.includes('#academy-drawer.sidebar{')&&styles.includes('transform:translate3d(-105%,0,0)!important'),'The original app bar must show greeting, language, notifications and profile with no dots menu; drawer remains closed by default.');
 assert.ok(app.includes('لا يتيح حساب الطالب إنشاء أو تعديل تقييم أكاديمي') && !app.includes('قيّم معلمك بعد الحصة'),'Student evaluations are read-only; only teacher assessments are accepted as academic evaluations.');
 
