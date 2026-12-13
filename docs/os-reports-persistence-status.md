@@ -22,3 +22,6 @@ Status: implementation in progress; Draft PR stacked on group 6 finance.
 - Group 6 finance PR #11 is the parent branch and remains Draft; this branch includes its invoice/payment proof code.
 - Full original group 7 acceptance criteria are not available. This implements the existing report metrics against normalized sources only; it does not invent new dashboards, filters, scheduled exports or analytics.
 - No task is closed; no merge/deploy without owner approval.
+
+
+Current branch remains stacked on the group 6 finance PR; exact-head CI is required before any readiness claim. No live project access is assumed.
