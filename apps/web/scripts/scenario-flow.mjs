@@ -40,7 +40,7 @@ try{
  await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
  await check('Student opens the matching private chat thread and refresh keeps messages',async()=>{
   await page.getByText('رسالة متابعة من المعلم').waitFor();
-  await page.locator('.sync-indicator').waitFor();
+  // Sync runs in the background; its former visible badge was intentionally removed.
   await page.locator('.chat-compose input').fill('تم استلام الرسالة، جزاكم الله خيرًا');
   await page.locator('.chat-compose button').click();
   await page.getByText('تم استلام الرسالة، جزاكم الله خيرًا').waitFor();
