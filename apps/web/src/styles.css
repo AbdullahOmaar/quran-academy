@@ -559,3 +559,14 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
 .fb-post-avatar>svg{color:#285c50;stroke-width:1.7}
 .user-avatar.big{overflow:hidden;display:grid;place-items:center}
 .user-avatar.big>svg{color:var(--teal,#326b56);stroke-width:1.6}
+
+
+/* Keep the preference controls and sign-out visible; only the destination list scrolls. */
+#academy-drawer.sidebar{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+#academy-drawer .drawer-header,#academy-drawer .side-user,#academy-drawer>.drawer-section-label{flex:0 0 auto}
+#academy-drawer .side-nav{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
+#academy-drawer .drawer-tools{flex:0 0 auto;margin:4px 13px 8px;padding:8px 0;gap:6px}
+#academy-drawer .side-bottom{flex:0 0 auto;position:relative;margin-top:0;padding:8px 15px max(12px,env(safe-area-inset-bottom));background:var(--card-bg,#fffefa);z-index:1}
+#academy-drawer .side-bottom>.drawer-logout{min-height:44px}
+#academy-drawer .drawer-header .close-side{position:static!important;inset:auto!important;transform:none!important;margin:0!important;display:grid!important;place-items:center;flex:0 0 36px}
+:root[data-theme="dark"] #academy-drawer .side-bottom{background:var(--card-bg)!important;border-color:var(--card-border)!important}
