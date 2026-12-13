@@ -26,3 +26,6 @@ Latest CI correction: the first TypeScript failure was an unused local type and 
 
 
 Main reconciliation: merged main d48585f as a second parent without force-push in c96a7ce. The top-bar avatar now links to the active role profile; app-bar controls are ordered profile photo, notifications, language, then menu in RTL reading order. Exact-head CI must be rerun after this correction.
+
+
+Latest live main reconciliation: bb5f113 (PR #12 default-avatar update) is included as a second parent without force-push or dropping the workstream commits. Exact-head CI must be checked again after this reconciliation.

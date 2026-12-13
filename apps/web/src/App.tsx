@@ -16,6 +16,8 @@ const demoUsers: User[] = [
   {id:'t1',name:'الشيخ أحمد عبد الرحمن',role:'teacher',email:'ahmed@ward.demo',title:'معلّم القرآن الكريم'},
   {id:'a1',name:'مدير الأكاديمية',role:'admin',email:'admin@ward.demo',title:'إدارة وِرد أكاديمي'}
 ]
+const defaultAvatars:Record<string,string>={'youssef@ward.demo':'https://randomuser.me/api/portraits/men/32.jpg','يوسف محمد':'https://randomuser.me/api/portraits/men/32.jpg','ahmed@ward.demo':'https://randomuser.me/api/portraits/men/52.jpg','الشيخ أحمد عبد الرحمن':'https://randomuser.me/api/portraits/men/52.jpg','admin@ward.demo':'https://randomuser.me/api/portraits/men/75.jpg','مدير الأكاديمية':'https://randomuser.me/api/portraits/men/75.jpg','maryam@ward.demo':'https://randomuser.me/api/portraits/women/44.jpg','مريم علي':'https://randomuser.me/api/portraits/women/44.jpg','omar@ward.demo':'https://randomuser.me/api/portraits/men/22.jpg','عمر خالد':'https://randomuser.me/api/portraits/men/22.jpg','sara@ward.demo':'https://randomuser.me/api/portraits/women/68.jpg','سارة محمود':'https://randomuser.me/api/portraits/women/68.jpg','khaled@ward.demo':'https://randomuser.me/api/portraits/men/41.jpg','خالد سمير':'https://randomuser.me/api/portraits/men/41.jpg','mariam.teacher@ward.demo':'https://randomuser.me/api/portraits/women/65.jpg','الأستاذة مريم خالد':'https://randomuser.me/api/portraits/women/65.jpg','hassan@ward.demo':'https://randomuser.me/api/portraits/men/85.jpg','الشيخ حسن علي':'https://randomuser.me/api/portraits/men/85.jpg'}
+function defaultAvatarFor(key:string){if(defaultAvatars[key])return defaultAvatars[key];let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))%90;return `https://randomuser.me/api/portraits/men/${h}.jpg`}
 const roleNames:Record<Role,string> = {student:'الطالب',teacher:'المعلم',admin:'الأدمن',guardian:'ولي الأمر'}
 const roleHomes:Record<Role,string> = {student:'/student',teacher:'/teacher',admin:'/admin',guardian:'/guardian'}
 
@@ -203,13 +205,13 @@ function AppShell({user,onLogout,children,sessions}:{user:User;onLogout:()=>void
  const [language,setLanguage]=useState<Language>(readLanguage)
  const [darkMode,setDarkMode]=useState(()=>{try{return localStorage.getItem('ward-theme-v1')==='dark'}catch{return false}})
  const [remindersEnabled,setRemindersEnabled]=useState(()=>{try{return localStorage.getItem('ward-reminders-v1')==='enabled'}catch{return false}})
- const [profilePhoto,setProfilePhoto]=useState('')
+ const [profilePhoto,setProfilePhoto]=useState(()=>defaultAvatarFor(user.email))
  const [profileMediaError,setProfileMediaError]=useState('')
  const profilePhotoInput=useRef<HTMLInputElement>(null)
  useEffect(()=>{
-  if(!user.authUserId){setProfilePhoto('');return}
+  if(!user.authUserId){setProfilePhoto(defaultAvatarFor(user.email));return}
   let active=true
-  void loadAccountMedia('avatar').then(url=>{if(active)setProfilePhoto(url)}).catch(error=>{if(active)setProfileMediaError(error instanceof Error?error.message:'تعذر تحميل الصورة الشخصية.')})
+  void loadAccountMedia('avatar').then(url=>{if(active)setProfilePhoto(url||defaultAvatarFor(user.email))}).catch(error=>{if(active)setProfileMediaError(error instanceof Error?error.message:'تعذر تحميل الصورة الشخصية.')})
   return()=>{active=false}
  },[user.authUserId])
  async function saveProfilePhoto(event:ChangeEvent<HTMLInputElement>){
@@ -276,13 +278,13 @@ function Empty({title,desc}:{title:string;desc:string}){return <div className="e
 function FacebookProfile({role,initialName,userId,accountUserId,stats}:{role:'student'|'teacher';initialName:string;userId:string;accountUserId:string;stats?:{studentProgress?:number;attendanceRate?:number;studentCount?:number;averageRating?:number|null}}) {
  const [profile,setProfile]=useStoredState<{name:string;bio:string}>(`ward-profile-v1-${role}-${userId}`,{name:initialName,bio:role==='student'?'رحلتي مع القرآن الكريم — حفظٌ ومراجعةٌ وخطوةٌ كل يوم.':'معلّم القرآن الكريم وأحكام التجويد؛ أرافق الطلاب في رحلة الحفظ والإتقان.'});
  const name=profile.name,setName=(value:string)=>setProfile(current=>({...current,name:value}));
- const [profilePhoto,setProfilePhoto]=useState('')
+ const [profilePhoto,setProfilePhoto]=useState(()=>defaultAvatarFor(initialName))
  const [coverImage,setCoverImage]=useState('')
  const [coverError,setCoverError]=useState('')
  const coverInput=useRef<HTMLInputElement>(null)
  useEffect(()=>{
   let active=true
-  void loadAccountMedia('avatar').then(url=>{if(active)setProfilePhoto(url)}).catch(()=>{})
+  void loadAccountMedia('avatar').then(url=>{if(active)setProfilePhoto(url||defaultAvatarFor(initialName))}).catch(()=>{})
   void loadAccountMedia('cover').then(url=>{if(active)setCoverImage(url)}).catch(()=>{})
   const onMedia=(event:Event)=>{
    const detail=(event as CustomEvent<{userId:string;kind:'avatar'|'cover';url:string}>).detail
@@ -454,6 +456,8 @@ function StudentRow({name,level,progress,onView}:{name:string;level:string;progr
 
 function AdminPage({user,onLogout,sessions,setSessions,groups,setGroups,postponements,setPostponements,people,setPeople,attendance,wirdEntries,assessments,teacherReviews,chatThreads,invoices,setInvoices,certificates,setCertificates}:{user:User;onLogout:()=>void;sessions:SessionRecord[];setSessions:Dispatch<SetStateAction<SessionRecord[]>>;groups:AcademyGroup[];setGroups:Dispatch<SetStateAction<AcademyGroup[]>>;postponements:PostponementRequest[];setPostponements:Dispatch<SetStateAction<PostponementRequest[]>>;people:AcademyPerson[];setPeople:Dispatch<SetStateAction<AcademyPerson[]>>;attendance:AttendanceRecord[];wirdEntries:WirdEntry[];assessments:TeacherAssessment[];teacherReviews:TeacherReview[];chatThreads:Record<string,string[]>;invoices:AcademyInvoice[];setInvoices:Dispatch<SetStateAction<AcademyInvoice[]>>;certificates:AcademyCertificate[];setCertificates:Dispatch<SetStateAction<AcademyCertificate[]>>}) {
  const [searchParams,setSearchParams]=useSearchParams()
+ const [adminProfilePhoto,setAdminProfilePhoto]=useState(()=>defaultAvatarFor(user.email));
+ useEffect(()=>{let active=true;void loadAccountMedia('avatar').then(url=>{if(active)setAdminProfilePhoto(url||defaultAvatarFor(user.email))}).catch(()=>{});return()=>{active=false}},[user.authUserId,user.id]);
  const tab=searchParams.get('tab')||'home'
  const setTab=(next:string)=>setSearchParams(next==='home'?{}:{tab:next})
  const [name,setName]=useState(''),[email,setEmail]=useState(''),[phone,setPhone]=useState(''),[role,setRole]=useState('طالب'),[guardianStudentId,setGuardianStudentId]=useState(''),[personError,setPersonError]=useState(''),[personSuccess,setPersonSuccess]=useState(''),[copiedEmail,setCopiedEmail]=useState('')
@@ -538,7 +542,7 @@ function addGroup(e:FormEvent){
   function selectGroup(id:string){setSelectedGroupId(id);const g=groups.find(x=>x.id===id);if(!g)return;setSessionTeacherId(g.teacherId||people.find(person=>person.name===g.teacher&&person.role==='معلم')?.id||'');setSessionStudentId(g.studentIds?.[0]||people.find(person=>person.name===g.students[0]&&person.role==='طالب')?.id||'');setSessionTime(g.time);setSessionDuration(String(g.duration));setSessionMode(g.mode);setMeetingUrl(g.meetingUrl)}
  function decidePostponement(request:PostponementRequest,decision:'approved'|'rejected'){if(decision==='approved'){const session=sessions.find(s=>s.id===request.sessionId);if(!session||session.status!=='planned'){setPostponementError('لا يمكن اعتماد طلب لحصة غير مجدولة أو غير موجودة.');return}if(new Date(`${request.proposedDate}T${request.proposedTime}:00`).getTime()<=Date.now()){setPostponementError('الموعد البديل يجب أن يكون في المستقبل.');return}const students=session.students?.length?session.students:[session.student];if(hasScheduleConflict(sessions,{teacher:session.teacher,teacherId:session.teacherId,students,studentIds:session.studentIds,date:request.proposedDate,time:request.proposedTime,duration:session.duration},session.id)){setPostponementError('الموعد البديل يتعارض مع حصة أخرى للمعلم أو أحد الطلاب.');return}setSessions(rows=>rows.map(s=>s.id===request.sessionId?{...s,date:request.proposedDate,time:request.proposedTime}:s))}setPostponementError('');setPostponements(rows=>rows.map(r=>r.id===request.id?{...r,status:decision,reviewNote:decision==='approved'?'تم اعتماد الموعد البديل':'تم رفض طلب التأجيل'}:r))}
  return <AppShell user={user} onLogout={onLogout} sessions={sessions}>
- {tab==='profile'&&<><PageTitle eyebrow="حساب الإدارة" title="ملفي الشخصي" desc="بيانات حسابك الإداري داخل الأكاديمية."/><Panel title="بيانات الحساب"><div className="person-row"><span className="top-avatar"><UserRound size={20}/></span><div><b>{user.name}</b><small>{user.email} · مدير الأكاديمية</small></div><span className="role-tag">مدير الأكاديمية</span></div><p className="form-hint">صورة الحساب تُدار من صورة الأب بار وتُحفظ في مساحة الحساب الخاصة عند تهيئة التخزين السحابي.</p></Panel></>}
+ {tab==='profile'&&<><PageTitle eyebrow="حساب الإدارة" title="ملفي الشخصي" desc="بيانات حسابك الإداري داخل الأكاديمية."/><Panel title="بيانات الحساب"><div className="person-row"><span className="top-avatar">{adminProfilePhoto?<img src={adminProfilePhoto} alt="صورة الحساب"/>:<UserRound size={20}/>}</span><div><b>{user.name}</b><small>{user.email} · مدير الأكاديمية</small></div><span className="role-tag">مدير الأكاديمية</span></div><p className="form-hint">صورة الحساب تُدار من صورة الأب بار وتُحفظ في مساحة الحساب الخاصة عند تهيئة التخزين السحابي.</p></Panel></>}
  {tab==='home'&&<section className="overview-compact admin-overview">
  <header className="compact-heading"><div><span className="eyebrow">إدارة الأكاديمية</span><h1>نظرة عامة</h1><p>ملخص سريع للأكاديمية.</p></div></header>
  <div className="compact-stats"><article><small>المستخدمون</small><b dir="rtl" lang="ar">{formatDigits(people.length)}</b></article><article><small>الحصص القادمة</small><b>{formatDigits(sessions.filter(s=>s.status==='planned'||s.status==='active').length)}</b></article><article><small>التأجيلات المعلقة</small>{(()=>{const count=postponements.filter(r=>r.status==='pending').length;return <b className="pending-count" dir="rtl" lang="ar" aria-label={formatPendingCount(count)}>{count===0?<><svg className="pending-zero-visual" viewBox="0 0 24 32" aria-hidden="true" focusable="false"><ellipse cx="12" cy="16" rx="7.5" ry="12" fill="none" stroke="currentColor" strokeWidth="2.6"/></svg><span className="pending-zero-text">٠</span></>:formatPendingCount(count)}</b>})()}</article></div>
