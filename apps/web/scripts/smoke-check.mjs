@@ -236,3 +236,10 @@ finally{fs.writeFileSync(path.join(out,'scenario-results.json'),JSON.stringify({
 // Group Zoom edits must never rewrite historical completed/cancelled session records.
 assert.ok(app.includes("s.groupId===groupId&&s.status!=='completed'&&s.status!=='cancelled'?{...s,meetingUrl:url}:s"),'Group Zoom updates must preserve completed and cancelled session history.');
 console.log('PASS: historical session Zoom links are immutable after completion/cancellation.');
+
+
+// Payment proof rejection is reversible and reports exclude cancelled/planned sessions from completed totals.
+assert.ok(app.includes("status:'unpaid',method:'',reference:''") && app.includes('رفض الإثبات وإعادة الإرسال'),'Admins must be able to reject a payment proof and return the invoice to unpaid for correction.');
+assert.ok(app.includes("const completedSessions=sessions.filter(s=>s.status==='completed')") && app.includes('completedAttendance=attendance.filter(a=>completedSessionIds.has(a.sessionId))'),'Operational reports must count only completed-session attendance, not future/cancelled sessions.');
+assert.ok(app.includes("i.status==='unpaid'||i.status==='pending'"),'Outstanding report totals must include only unpaid or pending invoices.');
+console.log('PASS: payment proof rejection and completed-only operational reporting.');
