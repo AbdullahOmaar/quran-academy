@@ -203,8 +203,10 @@ create table quran_academy.recitation_assessments (
  strengths text,
  improvement_notes text,
  homework text,
+ client_operation_id uuid,
  created_at timestamptz not null default now(),
  unique (academy_id,id),
+ unique (academy_id,client_operation_id),
  foreign key (academy_id,learning_record_id) references quran_academy.learning_records(academy_id,id),
  foreign key (academy_id,student_id) references quran_academy.students(academy_id,id),
  foreign key (academy_id,teacher_id) references quran_academy.teachers(academy_id,id)
@@ -623,7 +625,7 @@ declare
   v_data jsonb;
   v_status text;
   v_message text;
-  v_state text;
+  v_state text;\n  v_surah_name text;\n  v_range_text text;\n  v_range_match text[];\n  v_surah_id smallint;\n  v_ayah_from smallint;\n  v_ayah_to smallint;\n  v_ayah_count smallint;\n  v_assessment jsonb;
 begin
   select * into v_op
   from quran_academy.offline_operations
@@ -713,6 +715,34 @@ begin
         ) then
         raise exception using errcode = '42501', message = 'role cannot submit this recitation';
       end if;
+      v_surah_name := regexp_replace(trim(v_data->>'surahName'), '^سورة[[:space:]]*', '');
+      select id, ayah_count into v_surah_id, v_ayah_count
+      from quran_academy.quran_surahs where name_ar = v_surah_name;
+      if not found then
+        raise exception using errcode = '22023', message = 'surah is not present in the Quran catalogue';
+      end if;
+      v_range_text := translate(coalesce(v_data->>'verseRange',''),
+        '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹','01234567890123456789');
+      v_range_match := regexp_match(v_range_text, '([0-9]+)[[:space:]]*[-–—][[:space:]]*([0-9]+)');
+      if v_range_match is not null then
+        v_ayah_from := v_range_match[1]::smallint;
+        v_ayah_to := v_range_match[2]::smallint;
+      else
+        v_range_match := regexp_match(v_range_text, '([0-9]+)');
+        if v_range_match is not null then
+          v_ayah_from := v_range_match[1]::smallint;
+          v_ayah_to := v_ayah_from;
+        elsif position('كامل' in v_range_text) > 0 then
+          v_ayah_from := 1;
+          v_ayah_to := v_ayah_count;
+        else
+          raise exception using errcode = '22023', message = 'recitation verse range is invalid';
+        end if;
+      end if;
+      if v_ayah_from < 1 or v_ayah_to > v_ayah_count or v_ayah_from > v_ayah_to then
+        raise exception using errcode = '22023', message = 'recitation verse range is outside the surah';
+      end if;
+
       insert into quran_academy.learning_records (
         id, academy_id, student_id, teacher_id, record_type, riwayah_code,
         surah_from, ayah_from, surah_to, ayah_to, notes, homework,
@@ -720,11 +750,30 @@ begin
       ) values (
         v_entity_id, v_op.academy_id, v_session.student_id, v_session.teacher_id,
         (v_data->>'recordType')::quran_academy.learning_record_type,
-        v_data->>'riwayahCode', (v_data->>'surahFrom')::smallint, (v_data->>'ayahFrom')::smallint,
-        (v_data->>'surahTo')::smallint, (v_data->>'ayahTo')::smallint,
+        v_data->>'riwayahCode', v_surah_id, v_ayah_from, v_surah_id, v_ayah_to,
         nullif(v_data->>'notes',''), nullif(v_data->>'homework',''),
         v_op.created_by, 'pending', v_op.client_operation_id
       ) on conflict (academy_id, client_operation_id) do nothing;
+
+      v_assessment := v_data->'assessment';
+      if jsonb_typeof(v_assessment) = 'object' then
+        insert into quran_academy.recitation_assessments (
+          academy_id, learning_record_id, student_id, teacher_id,
+          overall_score, memorization_score, tajweed_score, fluency_score, focus_score,
+          strengths, improvement_notes, homework, client_operation_id
+        ) values (
+          v_op.academy_id, v_entity_id, v_session.student_id, v_session.teacher_id,
+          (v_assessment->>'overallScore')::smallint,
+          (v_assessment->>'memorizationScore')::smallint,
+          (v_assessment->>'tajweedScore')::smallint,
+          (v_assessment->>'fluencyScore')::smallint,
+          (v_assessment->>'focusScore')::smallint,
+          nullif(v_assessment->>'strengths',''),
+          nullif(v_assessment->>'improvementNotes',''),
+          nullif(v_assessment->>'homework',''),
+          v_op.client_operation_id
+        ) on conflict (academy_id, client_operation_id) do nothing;
+      end if;
     end if;
 
     update quran_academy.offline_operations
