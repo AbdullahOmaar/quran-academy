@@ -182,7 +182,9 @@ assert.ok(sync.includes(".from('profiles')")&&sync.includes(".from('academy_memb
 assert.ok(sync.includes("membership.role === 'owner' || membership.role === 'admin'")&&sync.includes(".from(table)")&&sync.includes(".eq('membership_id', membership.id)"),'Role and stable person ID must come from trusted membership/domain rows, not client metadata.');
 assert.ok(sync.includes("if (!config) throw new Error")&&sync.includes("await supabase.auth.signOut()")&&!sync.includes('SUPABASE_SERVICE_ROLE_KEY'),'Auth configuration failures must be explicit; invalid memberships must be signed out and no service-role key may enter the browser.');
 assert.ok(app.includes("if(authConfigured)return null")&&app.includes("allowDemo={!authConfigured}")&&app.includes("{!authConfigured&&<div className=\"demo-access\""),'Configured deployments must not silently fall back to local demo accounts.');
-assert.ok(app.includes("restoreAcademySession()")&&app.includes("signInAcademy(email,password)")&&app.includes("authConfigured?'ward-people-auth-v1':'ward-people-v1'"),'Authenticated sessions and browser data must be isolated from the demo session and demo seed data.');
+assert.ok(app.includes('const authScope=authConfigured?(user?.authUserId||user?.id||\'anonymous\'):\'demo\'')&&app.includes('keyRef.current!==key')&&app.includes('readStoredState(key,initialRef.current)'),'Persisted state must reload safely when the active Auth identity changes.');
+assert.ok(app.includes('ward-profile-v1-${role}-${user.id}')&&app.includes('ward-notifications-auth-${user.authUserId||user.id}')&&app.includes('ward-people-auth-${authScope}'),'Profile, notifications and app records must be partitioned by stable account identity.');
+assert.ok(sync.includes('const userScope = `-auth-${user.id}`')&&sync.includes('readOutbox().filter(item => item.storageKey.includes(userScope))'),'A logged-in account may only flush its own scoped local snapshots.');
 console.log('PASS: Supabase Auth identity, active membership, role mapping and demo isolation contracts.');
  
 // Owner-requested app shell and role-permission invariants.
