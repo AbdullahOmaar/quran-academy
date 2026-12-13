@@ -43,10 +43,10 @@ jobs:
           CREATE TABLE auth.users (id uuid PRIMARY KEY);
           CREATE FUNCTION auth.uid() RETURNS uuid
           LANGUAGE sql STABLE
-          AS $ SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid $;
+          AS $fn$ SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid $fn$;
           CREATE FUNCTION auth.jwt() RETURNS jsonb
           LANGUAGE sql STABLE
-          AS $ SELECT COALESCE(NULLIF(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $;
+          AS $fn$ SELECT COALESCE(NULLIF(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $fn$;
           SQL
       - name: Apply Wird schema to clean PostgreSQL
         env:
