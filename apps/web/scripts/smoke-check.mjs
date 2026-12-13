@@ -365,3 +365,11 @@ assert.ok(app.includes('createAcademyMember({name:cleanName,email:cleanEmail,pho
 assert.ok(sync.includes("role === 'guardian'") && sync.includes("guardian_student_roster") && sync.includes('guardianStudents'),'Guardian sign-in must resolve only linked students through the protected roster RPC.')
 assert.ok(inviteFunction.includes('student_guardians') && inviteFunction.includes('role === "guardian"') && inviteFunction.includes('studentId'),'Guardian invitation must create the guardian membership and explicit student link.')
 console.log('PASS: guardian invitation, identity resolution and read-only portal wiring.');
+
+
+// OS profile media: private per-user Storage object path, persisted profile references, and no browser-local avatar source.
+assert.ok(sync.includes("uploadAccountMedia")&&sync.includes("loadAccountMedia"),'Profile media must use authenticated Supabase Storage helpers.');
+assert.ok(sync.includes(".from('profile-media')")&&sync.includes("createSignedUrl")&&sync.includes("auth.getUser()"),'Profile media must be private and loaded through an authenticated signed URL.');
+assert.ok(sync.includes("avatar_path")&&sync.includes("cover_path")&&sync.includes("3 * 1024 * 1024"),'Profile media must persist avatar and cover object paths and enforce a size bound.');
+assert.ok(app.includes("ward-profile-media-updated")&&app.includes("uploadAccountMedia('avatar'")&&app.includes("uploadAccountMedia('cover'"),'Uploaded profile media must propagate to shell and profile views.');
+assert.ok(schema.includes("cover_path text")&&schema.includes("profile-media"),'Database schema must include profile cover path and private media bucket policy setup.');
