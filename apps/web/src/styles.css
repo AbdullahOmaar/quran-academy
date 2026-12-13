@@ -761,3 +761,9 @@ body[data-theme="dark"] .person-profile-details,body[data-theme="dark"] .student
 .app-topbar .top-actions{position:relative;z-index:1003}
 .app-topbar .top-translate-toggle{position:relative;z-index:1004;pointer-events:auto}
 .sidebar-scrim{z-index:999!important}
+
+
+/* G1e CI correction: keep the LTR drawer fully off-canvas while closed and above the topbar when open. */
+:root[dir="ltr"] #academy-drawer.sidebar:not(.open){left:0!important;right:auto!important;inset-inline-start:0!important;inset-inline-end:auto!important;transform:translate3d(-110%,0,0)!important;visibility:hidden!important;pointer-events:none!important;z-index:1005!important}
+:root[dir="ltr"] #academy-drawer.sidebar.open{left:0!important;right:auto!important;inset-inline-start:0!important;inset-inline-end:auto!important;transform:translate3d(0,0,0)!important;visibility:visible!important;pointer-events:auto!important;z-index:1005!important}
+.sidebar-scrim{z-index:1001!important}
