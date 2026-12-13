@@ -1,5 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { useEffect } from 'react'
+import { createOperation } from './operations.js'
+import type { AcademyOperation, AcademyOperationType } from './operations.js'
 
 type SyncState = 'not_configured' | 'waiting_for_auth' | 'pending' | 'synced' | 'error'
 type PendingSnapshot = {
@@ -16,8 +18,11 @@ type SyncConfig = {
 }
 
 const OUTBOX_KEY = 'ward-sync-outbox-v1'
+const TYPED_OUTBOX_KEY = 'ward-typed-outbox-v1'
+type PendingTypedOperation = { operation: AcademyOperation; authUserId: string; accepted: boolean; attempts: number; nextAttemptAt?: string; lastError?: string }
 let client: ReturnType<typeof createClient> | any = null
 let activeFlush: Promise<{ state: SyncState; message: string }> | null = null
+let activeTypedFlush: Promise<{ state: SyncState; message: string }> | null = null
 let lastAuthError: string | null = null
 let activeAuthUserId: string | null = null
 
@@ -117,6 +122,117 @@ function writeOutbox(items: PendingSnapshot[]): void {
   }
 }
 
+function readTypedOutbox(): PendingTypedOperation[] {
+  try {
+    const raw = localStorage.getItem(TYPED_OUTBOX_KEY)
+    const parsed: unknown = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed as PendingTypedOperation[] : []
+  } catch {
+    return []
+  }
+}
+
+function writeTypedOutbox(items: PendingTypedOperation[]): void {
+  try {
+    localStorage.setItem(TYPED_OUTBOX_KEY, JSON.stringify(items))
+  } catch (error) {
+    console.error('[Wird sync] Could not persist typed operation outbox', error)
+  }
+}
+
+/** Queue a versioned command with a stable operation ID. Requires a real signed-in account. */
+export function enqueueAcademyOperation<T>(type: AcademyOperationType, entityId: string, data: T): string | null {
+  if (!activeAuthUserId || !readConfig() || typeof window === 'undefined') return null
+  const operation = createOperation({ type, entityId, data }) as AcademyOperation
+  const items = readTypedOutbox()
+  if (!items.some(item => item.operation.id === operation.id)) {
+    items.push({ operation, authUserId: activeAuthUserId, accepted: false, attempts: 0 })
+    writeTypedOutbox(items)
+  }
+  window.dispatchEvent(new CustomEvent('ward-typed-outbox'))
+  return operation.id
+}
+
+/**
+ * Send typed commands to the inbox and retain them locally until the trusted worker
+ * confirms status=applied. An inbox insert is queued, never reported as synchronized.
+ */
+export function flushTypedOutbox(): Promise<{ state: SyncState; message: string }> {
+  if (activeTypedFlush) return activeTypedFlush
+  activeTypedFlush = (async () => {
+    const config = readConfig()
+    if (!config) return { state: 'not_configured' as const, message: 'المزامنة السحابية غير مهيأة.' }
+    const supabase = getClient(config)
+    const { data: { user }, error: authError } = await supabase.auth.getUser()
+    if (authError) return { state: 'error' as const, message: authError.message }
+    if (!user) return { state: 'waiting_for_auth' as const, message: 'سجّل الدخول بحساب أكاديمي حقيقي لإرسال العمليات.' }
+
+    let items = readTypedOutbox()
+    const owned = items.filter(item => item.authUserId === user.id)
+    for (const item of owned) {
+      if (item.nextAttemptAt && Date.parse(item.nextAttemptAt) > Date.now()) continue
+      const operation = item.operation
+      const lookup = () => supabase.from('offline_operations')
+        .select('status,last_error_message,error_message')
+        .eq('academy_id', config.academyId)
+        .eq('client_operation_id', operation.id)
+        .maybeSingle()
+      let { data: existing, error: lookupError } = await lookup()
+      if (lookupError) return { state: 'error' as const, message: lookupError.message }
+
+      if (!existing) {
+        const { error: insertError } = await supabase.from('offline_operations').upsert({
+          academy_id: config.academyId,
+          client_operation_id: operation.id,
+          operation_type: operation.type,
+          payload: {
+            version: operation.version,
+            entity_id: operation.entityId,
+            occurred_at: operation.occurredAt,
+            data: operation.data,
+          },
+          status: 'queued',
+          created_by: user.id,
+        }, { onConflict: 'academy_id,client_operation_id', ignoreDuplicates: true })
+        if (insertError) {
+          item.attempts += 1
+          item.nextAttemptAt = new Date(Date.now() + Math.min(300000, 1000 * (2 ** Math.min(item.attempts - 1, 8)))).toISOString()
+          item.lastError = insertError.message
+          writeTypedOutbox(items)
+          return { state: 'error' as const, message: 'تعذر إرسال عملية المزامنة؛ ستتم إعادة المحاولة تلقائيًا.' }
+        }
+        const lookupAfterInsert = await lookup()
+        existing = lookupAfterInsert.data
+        lookupError = lookupAfterInsert.error
+        if (lookupError) return { state: 'error' as const, message: lookupError.message }
+      }
+
+      if (existing?.status === 'applied' || existing?.status === 'synced') {
+        items = items.filter(current => current.operation.id !== operation.id)
+      } else if (existing?.status === 'conflict' || existing?.status === 'failed') {
+        item.accepted = true
+        item.lastError = existing.last_error_message || existing.error_message || 'تعذر تطبيق العملية؛ تحتاج مراجعة.'
+        item.nextAttemptAt = undefined
+      } else {
+        item.accepted = true
+        item.attempts += 1
+        item.nextAttemptAt = new Date(Date.now() + 15000).toISOString()
+        item.lastError = undefined
+      }
+      writeTypedOutbox(items)
+    }
+
+    const remaining = items.filter(item => item.authUserId === user.id)
+    if (remaining.some(item => item.lastError)) {
+      return { state: 'error' as const, message: 'توجد عملية لم تُطبق؛ راجع سبب التعارض قبل إعادة المحاولة.' }
+    }
+    return remaining.length
+      ? { state: 'pending' as const, message: 'تم استلام العمليات في الطابور؛ في انتظار تأكيد تطبيقها على سجلات الأكاديمية.' }
+      : { state: 'synced' as const, message: 'أكدت المعالجة الخلفية تطبيق العمليات على سجلات الأكاديمية.' }
+  })().finally(() => { activeTypedFlush = null })
+  return activeTypedFlush
+}
+
 /** Store the latest snapshot per local domain; repeated edits coalesce before upload. */
 export function enqueueLocalSnapshot(storageKey: string, payload: unknown): void {
   if (typeof window === 'undefined') return
@@ -135,7 +251,7 @@ export function enqueueLocalSnapshot(storageKey: string, payload: unknown): void
 
 export function getLocalSyncStatus(): { state: SyncState; pending: number; message: string } {
   const configured = readConfig()
-  const pending = configured ? readOutbox().filter(item => activeAuthUserId && item.storageKey.includes(`-auth-${activeAuthUserId}`)).length : readOutbox().length
+  const pending = (configured ? readOutbox().filter(item => activeAuthUserId && item.storageKey.includes(`-auth-${activeAuthUserId}`)).length : readOutbox().length) + (activeAuthUserId ? readTypedOutbox().filter(item => item.authUserId === activeAuthUserId).length : 0)
   if (!configured) {
     return { state: 'not_configured', pending, message: 'المزامنة السحابية غير مهيأة؛ البيانات محفوظة على هذا الجهاز.' }
   }
@@ -210,6 +326,7 @@ export async function signInAcademy(email: string, password: string): Promise<Ac
   activeAuthUserId = identity.authUserId
   lastAuthError = null
   await flushLocalOutbox()
+  await flushTypedOutbox()
   return identity
 }
 
@@ -267,7 +384,7 @@ export async function signOutAcademy(): Promise<void> {
 export function SyncIndicator() {
   // Keep background synchronization mounted without rendering a status badge.
   useEffect(() => {
-    const sync = async () => { await flushLocalOutbox() }
+    const sync = async () => { await flushLocalOutbox(); await flushTypedOutbox() }
     void sync()
     const timer = window.setInterval(() => { void sync() }, 15000)
     const onOnline = () => { void sync() }
