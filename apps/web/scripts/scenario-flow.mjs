@@ -25,7 +25,7 @@ try{
  await page.screenshot({path:path.join(out,'01-home-after-loader.png'),fullPage:true});
 
  await loginDemo('المعلم');
- await check('Teacher demo login and dashboard',async()=>{await page.getByText('الحصة والعمل اليومي').waitFor()});
+ await check('Teacher demo login and dashboard',async()=>{await page.getByText('حصصك وطلابك في مكان واحد.').waitFor()});
  await check('Teacher starts scheduled session',async()=>{await page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'}).click();await page.getByText('الحصة جارية الآن').waitFor()});
  await check('Teacher records attendance',async()=>{await page.locator('.quick-attendance select').selectOption('present');await page.locator('.quick-attendance .quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: حاضر').waitFor()});
  await check('Teacher records recitation assessment and Quran journal entry',async()=>{await page.locator('.quick-recitation .quick-save-btn').click();await page.getByText('حفظ نتيجة التسميع').waitFor()});
