@@ -91,3 +91,9 @@ assert.ok(app.includes('calendar-today-btn') && app.includes('formatDigits(day)'
 assert.ok(app.includes('محادثة تجريبية') && !app.includes('7:2{i}'),'Chat must not display fabricated message timestamps')
 assert.ok(sync.includes("'تم الإرسال'") && sync.includes("'محلي فقط'"),'Sync badge must distinguish sent snapshots from local-only storage')
 for(const selector of ['.calendar-today-btn','.chat-messages','.bubble','.empty','.review-item','.sync-indicator']) assert.ok(design.includes(selector),'Missing quality-pass style: '+selector)
+
+
+// Full viewport alignment regression checks
+assert.ok(styles.includes('Full-app mobile alignment pass'),'Global mobile alignment guard must exist');
+for(const selector of ['.app-main{display:block;width:100%','.dashboard-content{display:block;width:100%','.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))','.fb-profile{margin-inline:0}','.chat-panel{overflow:hidden}','.table-wrap,.table-responsive,.records-table-wrap']) assert.ok(styles.includes(selector),'Missing mobile alignment rule: '+selector);
+assert.ok(styles.includes('max-width:100vw') && styles.includes('overflow-x:clip'),'Mobile viewport must not shift horizontally');

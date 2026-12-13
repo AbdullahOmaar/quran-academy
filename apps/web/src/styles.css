@@ -157,3 +157,73 @@
   .calendar-event{gap:6px}
   .calendar-event .event-time{flex:0 0 auto}
 }
+
+
+/* Full-app mobile alignment pass: keep every screen and card inside the viewport. */
+*,*::before,*::after{box-sizing:border-box}
+html,body,#root{width:100%;max-width:100%;min-width:0;margin:0}
+body{overflow-x:hidden}
+.app-shell{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+.app-main{min-width:0}
+.dashboard-content{min-width:0}
+.panel,.fb-profile,.fb-hero,.fb-card,.fb-edit-panel,.form-panel,
+.profile-large,.calendar-layout,.chat-panel,.admin-chat-preview,
+.demo-home-grid,.demo-home-card,.settings-grid,.records-table-wrap{
+ min-width:0;max-width:100%;
+}
+img,svg,video,canvas{max-width:100%}
+table{max-width:100%;border-collapse:collapse}
+@media(max-width:720px){
+ html,body,#root,.app-shell{width:100%;max-width:100vw;min-width:0}
+ .app-shell{overflow-x:clip}
+ .app-main{display:block;width:100%;max-width:100%;min-width:0;margin:0!important;padding:0!important;overflow-x:clip}
+ .app-topbar{width:100%;max-width:100%;min-width:0;margin:0;padding-inline:12px}
+ .dashboard-content{display:block;width:100%;max-width:100%;min-width:0;margin:0!important;padding:18px 12px 44px;overflow-x:clip}
+ .dash-title,.panel-head{width:100%;max-width:100%;min-width:0}
+ .stats-grid,.dash-grid,.admin-two,.journal-list,.calendar-layout,
+ .fb-body,.profile-grid,.settings-grid,.demo-home-grid{
+  width:100%;max-width:100%;min-width:0;
+  grid-template-columns:minmax(0,1fr);
+ }
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .panel,.stat-card,.fb-profile,.fb-hero,.fb-card,.fb-edit-panel,
+ .form-panel,.profile-large,.chat-panel,.admin-chat-preview,
+ .demo-home-card,.request-card,.class-row,.student-row,.person-row,
+ .review-item,.group-card,.session-admin-row{
+  width:100%;max-width:100%;min-width:0;margin-inline:0;
+ }
+ .stat-card{align-items:center}
+ .panel>*{min-width:0;max-width:100%}
+ .panel-head{flex-wrap:wrap}
+ .panel-head>*{min-width:0;max-width:100%}
+ .fb-profile{margin-inline:0}
+ .fb-body{margin-inline:0}
+ .fb-card,.fb-edit-panel{overflow:hidden}
+ .calendar-layout{overflow-x:clip}
+ .chat-panel{overflow:hidden}
+ .chat-messages{width:100%;max-width:100%;min-width:0}
+ .chat-compose{width:100%;max-width:100%;min-width:0}
+ .chat-compose input{width:100%;max-width:100%;min-width:0}
+ .admin-chat-preview{margin-inline:0}
+ .admin-preview-messages{width:100%;max-width:100%;min-width:0;overflow-x:hidden}
+ .table-wrap,.table-responsive,.records-table-wrap{width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}
+ table{width:100%;min-width:0}
+ input,select,textarea,button{max-width:100%}
+ .form-grid,.form-row,.form-actions,.filters-row{min-width:0;max-width:100%}
+ .form-grid{grid-template-columns:minmax(0,1fr)}
+ .form-row{flex-wrap:wrap}
+ .form-row>*{min-width:0;max-width:100%}
+ .calendar-toolbar,.calendar-controls,.calendar-view-tabs{min-width:0;max-width:100%}
+ .calendar-view-tabs{flex-wrap:wrap}
+ .calendar-view-tabs button{flex:0 1 auto}
+ .calendar-week-strip{min-width:0}
+ .calendar-week-strip button{min-width:0}
+ .request-card,.class-row,.student-row,.person-row{overflow-wrap:anywhere}
+}
+@media(max-width:390px){
+ .dashboard-content{padding-inline:9px}
+ .stats-grid{gap:7px}
+ .stat-card{padding:10px;gap:8px}
+ .panel{padding:12px}
+ .app-topbar{padding-inline:9px}
+}
