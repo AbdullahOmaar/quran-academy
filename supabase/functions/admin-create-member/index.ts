@@ -101,6 +101,9 @@ Deno.serve(async (request: Request) => {
   }
 
   const authUserId = invite.user.id
+  let membershipId: string | null = null
+  let personId: string | null = null
+  const table = role === "student" ? "students" : "teachers"
   try {
     const { error: profileError } = await adminClient.from("profiles").insert({
       id: authUserId,
@@ -122,14 +125,15 @@ Deno.serve(async (request: Request) => {
       .select("id")
       .single()
     if (createMembershipError || !membership?.id) throw createMembershipError || new Error("Membership was not created.")
+    membershipId = membership.id
 
-    const table = role === "student" ? "students" : "teachers"
     const { data: person, error: personError } = await adminClient
       .from(table)
       .insert({ academy_id: academyId, membership_id: membership.id })
       .select("id")
       .single()
     if (personError || !person?.id) throw personError || new Error("Role profile was not created.")
+    personId = person.id
 
     return json({
       personId: person.id,
@@ -141,7 +145,10 @@ Deno.serve(async (request: Request) => {
       invitationSent: true,
     }, 201)
   } catch (error) {
-    // Auth user deletion cascades to profile and membership rows if they were created.
+    // Remove dependent domain rows first; the role-profile FK is intentionally restrictive.
+    if (personId) await adminClient.from(table).delete().eq("id", personId).eq("academy_id", academyId)
+    if (membershipId) await adminClient.from("academy_memberships").delete().eq("id", membershipId).eq("academy_id", academyId)
+    await adminClient.from("profiles").delete().eq("id", authUserId)
     await adminClient.auth.admin.deleteUser(authUserId)
     return json({ error: error instanceof Error ? error.message : "Account provisioning failed." }, 500)
   }
