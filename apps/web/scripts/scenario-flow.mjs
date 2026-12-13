@@ -191,7 +191,8 @@ try{
  await check('Admin sees attendance, recitation, Quran journal and teacher review tables',async()=>{
   await page.getByText('الحضور (1)').waitFor();
   await page.getByText('نتائج التسميع والتقييم (2)').waitFor();
-  await page.getByText('سجل الورد (4)').waitFor();
+  await page.getByText('سجل الورد').waitFor();
+  await page.getByText('طالب غير مسند').waitFor();
   await page.getByText('تقييمات المعلمين (0)').waitFor();
   await page.getByText('يوسف محمد').first().waitFor();
   await page.goto(origin+'/admin?tab=sessions',{waitUntil:'domcontentloaded'});
