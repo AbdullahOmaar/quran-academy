@@ -106,3 +106,14 @@ assert.ok(design.includes('padding-inline-start:225px !important'),'Tablet shell
 assert.ok(design.includes('padding-inline-start:0 !important'),'Mobile shell must release the sidebar reservation');
 assert.ok(design.includes('margin:0 !important'),'Main container must not carry sidebar margins');
 assert.ok(design.includes('margin-inline:auto !important'),'Dashboard content must center inside the shared main area');
+
+
+// Desktop navigation, real controls, student-scoped chat and Cloudflare SPA fallback.
+assert.ok(app.includes('useSearchParams()') && app.includes('<Link key={label} to={to}'),'Dashboard tabs must use client-side routing without document reloads');
+assert.ok(existsSync('public/_redirects') && readFileSync('public/_redirects','utf8').includes('/* /index.html 200'),'Cloudflare Pages must rewrite deep links and refreshes to the SPA entry');
+assert.ok(app.includes("ward-chat-threads-v1") && app.includes('selectedChatMessages.map') && app.includes('chat-contact-picker'),'Chat must persist separate student threads and let teachers/admins select them');
+assert.ok(app.includes('setLiked(value=>!value)') && app.includes('setCommentOpen(value=>!value)') && app.includes('navigator.clipboard?.writeText(window.location.href)'),'Profile like, comment and share controls must perform actions');
+assert.ok(app.includes('aria-expanded={notificationsOpen}') && app.includes('notification-popover'),'The notification control must open a real status panel');
+assert.ok(!app.includes('42% من الخطة') && !app.includes('18 طالبًا نشطًا') && !app.includes("p.name==='يوسف محمد'?'42%':p.name==='مريم علي'?'68%':'35%'") ,'Profile and student metrics must not present invented progress values');
+assert.ok(sync.includes('lastAuthError') && sync.includes("addEventListener('storage'") && sync.includes('onClick={()=>void refresh()}'),'Sync must expose auth failures, cross-tab queue changes and manual retry');
+console.log('PASS: desktop navigation, SPA refresh, active controls, per-student chat, truthful metrics and retryable sync status are covered.');
