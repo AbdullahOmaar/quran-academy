@@ -24,3 +24,6 @@ Status: implementation slice in progress; Draft PR only.
 - Cross-device and multi-role live verification remain open.
 
 No task is closed. No merge, deployment, or hosted migration without owner approval.
+
+
+Main reconciliation: PR branch includes main d48585f as a second parent in merge commit 79ce9d3; no force-push or dropped commits. The app-bar avatar navigation/order correction is being carried on this branch as well. Exact-head CI must be rerun after the correction.
