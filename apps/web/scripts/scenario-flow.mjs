@@ -23,6 +23,16 @@ const assert390Layout=async(label)=>{
 };
 
 const loginDemo=async(role)=>{await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});await page.getByRole('button',{name:new RegExp('جرّب كـ '+role)}).click();await page.goto(origin+'/'+(role==='المعلم'?'teacher':role==='الطالب'?'student':'admin'),{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});};
+const capture390Route=async(label,route,file)=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(origin+route,{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+ await page.locator('.app-topbar .top-actions').waitFor();
+ await assert390Layout(label);
+ await page.screenshot({path:path.join(out,file),fullPage:true});
+ evidence.push('390px screenshot '+label+' '+route);
+ await page.setViewportSize({width:1440,height:1000});
+};
 const logout=async()=>{await page.locator('.app-topbar .top-avatar-button').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
 try{
  const loggedOutPageErrors=[];
@@ -89,6 +99,14 @@ try{
  await page.goto(origin+'/teacher?tab=chat',{waitUntil:'domcontentloaded'});
  await check('Teacher sends a message in the selected student thread',async()=>{await page.locator('.chat-compose input').fill('رسالة متابعة من المعلم');await page.locator('.chat-compose button').click();await page.getByText('رسالة متابعة من المعلم').waitFor()});
  await page.screenshot({path:path.join(out,'02-teacher-session-attendance.png'),fullPage:true});
+ for(const [label,route,file] of [
+  ['Teacher calendar','/teacher?tab=calendar','11-teacher-calendar-390px.png'],
+  ['Teacher students','/teacher?tab=students','12-teacher-students-390px.png'],
+  ['Teacher student evaluations','/teacher?tab=student-evaluations','13-teacher-evaluations-390px.png'],
+  ['Teacher reviews','/teacher?tab=reviews','14-teacher-reviews-390px.png'],
+  ['Teacher chat','/teacher?tab=chat','15-teacher-chat-390px.png'],
+  ['Teacher profile','/teacher?tab=profile','16-teacher-profile-390px.png']
+ ]) await capture390Route(label,route,file);
  await logout();
 
  await loginDemo('الطالب');
@@ -128,6 +146,16 @@ try{
   if(await page.getByRole('button',{name:/إرسال التقييم/}).count())throw new Error('Student evaluation submission control must not exist');
  });
  await page.screenshot({path:path.join(out,'03-student-evaluations.png'),fullPage:true});
+ for(const [label,route,file] of [
+  ['Student calendar','/student?tab=calendar','17-student-calendar-390px.png'],
+  ['Student classes','/student?tab=classes','18-student-classes-390px.png'],
+  ['Student journal','/student?tab=journal','19-student-journal-390px.png'],
+  ['Student evaluations','/student?tab=evaluations','20-student-evaluations-390px.png'],
+  ['Student payments','/student?tab=payments','21-student-payments-390px.png'],
+  ['Student certificates','/student?tab=certificates','22-student-certificates-390px.png'],
+  ['Student chat','/student?tab=chat','23-student-chat-390px.png'],
+  ['Student profile','/student?tab=profile','24-student-profile-390px.png']
+ ]) await capture390Route(label,route,file);
  await logout();
 
  await loginDemo('الأدمن');
@@ -167,5 +195,18 @@ try{
  await page.screenshot({path:path.join(out,'04-admin-operation-tables.png'),fullPage:true});
  await page.screenshot({path:path.join(out,'06-student-overview-desktop.png'),fullPage:true});
  await page.screenshot({path:path.join(out,'05-admin-tables-viewport.png'),fullPage:false});
+ for(const [label,route,file] of [
+  ['Admin people','/admin?tab=people','25-admin-people-390px.png'],
+  ['Admin groups','/admin?tab=groups','26-admin-groups-390px.png'],
+  ['Admin calendar','/admin?tab=calendar','27-admin-calendar-390px.png'],
+  ['Admin sessions','/admin?tab=sessions','28-admin-sessions-390px.png'],
+  ['Admin postponements','/admin?tab=postponements','29-admin-postponements-390px.png'],
+  ['Admin records','/admin?tab=records','30-admin-records-390px.png'],
+  ['Admin notifications','/admin?tab=notifications','31-admin-notifications-390px.png'],
+  ['Admin reports','/admin?tab=reports','32-admin-reports-390px.png'],
+  ['Admin payments','/admin?tab=payments','33-admin-payments-390px.png'],
+  ['Admin certificates','/admin?tab=certificates','34-admin-certificates-390px.png'],
+  ['Admin chats','/admin?tab=chats','35-admin-chats-390px.png']
+ ]) await capture390Route(label,route,file);
 }catch(error){evidence.push('FAILED: '+error.message);await page.screenshot({path:path.join(out,'failure.png'),fullPage:true}).catch(()=>{});throw error}
 finally{fs.writeFileSync(path.join(out,'scenario-results.json'),JSON.stringify({evidence},null,2));await browser.close()}
