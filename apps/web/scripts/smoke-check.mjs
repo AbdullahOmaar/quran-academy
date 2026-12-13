@@ -402,5 +402,5 @@ assert.ok(app.includes('loadAcademyNotifications(user.id)')&&app.includes('sendA
 assert.ok(app.includes('n.recipientId.toLowerCase()===user.email.toLowerCase()'),'Direct notification delivery must resolve recipients by authenticated account email.');
 
 assert.ok(styles.includes('#academy-drawer.sidebar{')&&styles.includes('right:0!important;left:auto!important')&&styles.includes('transform:translate3d(110%,0,0)!important'),'RTL drawer is anchored within the viewport.');
-assert.ok(styles.includes('.app-topbar .top-actions{direction:rtl;flex-direction:row-reverse')&&app.includes('className="top-avatar top-avatar-button"')&&app.includes('className="notification-wrap"')&&app.includes('className="top-translate-toggle"'),'Top actions are profile, notifications, language.');
+assert.ok(styles.includes('.app-topbar .top-actions{direction:ltr;flex-direction:row')&&app.includes('className="top-avatar top-avatar-button"')&&app.includes('className="notification-wrap"')&&app.includes('className="top-translate-toggle"'),'Top actions are profile, notifications, language.');
 console.log('PASS: owner drawer containment and left-to-right appbar action order.');
