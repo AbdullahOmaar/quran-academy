@@ -13,8 +13,8 @@ const assert390Layout=async(label)=>{
  const drawer=await page.locator('#academy-drawer').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,visible:getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).display!=='none'}}); if(drawer.visible&&(drawer.left < -1 || drawer.right > 390 || drawer.width > 390))throw new Error(label+' drawer clipped at 390px: '+JSON.stringify(drawer)); 
  const geometry=await page.evaluate(()=>{
   const topbar=document.querySelector('.app-topbar'),actions=topbar?.querySelector('.top-actions'),heading=document.querySelector('.compact-heading,.dash-title');
-  const controls=['.language-toggle','.notification-wrap button[aria-label="الإشعارات"]','.top-avatar-button','.menu-toggle'].map(selector=>topbar?.querySelector(selector));
-  const menu=topbar?.querySelector('.menu-toggle');const rects=controls.map(el=>el?.getBoundingClientRect());
+  const controls=['.','.notification-wrap button[aria-label="الإشعارات"]','.top-avatar-button','.mobile-toggle'].map(selector=>topbar?.querySelector(selector));
+  const menu=topbar?.querySelector('.mobile-toggle');const rects=controls.map(el=>el?.getBoundingClientRect());
   const overflowingFields=[...document.querySelectorAll('.dashboard-content input,.dashboard-content select,.dashboard-content textarea')].filter(el=>{const r=el.getBoundingClientRect();return r.left < -1 || r.right > innerWidth+1 || r.width > (el.parentElement?.getBoundingClientRect().width||innerWidth)+1}).length;
   return {viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,overflowingFields,flexDirection:actions?getComputedStyle(actions).flexDirection:'missing',visibleControls:controls.filter(el=>el&&el.getBoundingClientRect().width>0&&getComputedStyle(el).visibility!=='hidden').length,menuVisible:!!menu&&menu.getBoundingClientRect().width>0&&getComputedStyle(menu).visibility!=='hidden',topbarBottom:topbar?.getBoundingClientRect().bottom,headingTop:heading?.getBoundingClientRect().top,controlsOverlap:rects.some((a,i)=>a&&rects.some((b,j)=>i<j&&b&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)),rtlOrder:rects.every((r,i)=>!i||r&&rects[i-1]&&rects[i-1].left>=r.right-1),directions:actions?getComputedStyle(actions).direction:'missing'};
  });
@@ -39,7 +39,7 @@ const capture390Route=async(label,route,file)=>{
  evidence.push('390px screenshot '+label+' '+route);console.log('CAPTURE PASS',label,route,file);
  await page.setViewportSize({width:1440,height:1000});
 };
-const logout=async()=>{await page.locator('.app-topbar .menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
+const logout=async()=>{await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
 try{
  const loggedOutPageErrors=[];
  page.on('pageerror',error=>loggedOutPageErrors.push(error.message));
@@ -69,7 +69,7 @@ try{
  await page.screenshot({path:path.join(out,'appbar-teacher-390px.png'),clip:{x:0,y:0,width:390,height:320}});
  await page.evaluate(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer||drawer.classList.contains('open')||drawer.getAttribute('aria-hidden')!=='true'||getComputedStyle(drawer).visibility!=='hidden')throw new Error('Drawer is not closed/hidden at 390px');});
  await page.screenshot({path:path.join(out,'03-teacher-overview-mobile-390px-drawer-closed.png'),fullPage:true});
- await page.locator('.app-topbar .menu-toggle').click();
+ await page.locator('.app-topbar .mobile-toggle').click();
  await page.locator('#academy-drawer.sidebar.open').waitFor();
  await page.waitForFunction(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer)return false;const r=drawer.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.width<=innerWidth},{},{timeout:3000});
  const drawerBounds=await page.locator('#academy-drawer').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}});
@@ -167,7 +167,7 @@ try{
  await page.screenshot({path:path.join(out,'appbar-student-390px.png'),clip:{x:0,y:0,width:390,height:190}});
  await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:path.join(out,'appbar-student-desktop.png'),clip:{x:0,y:0,width:1440,height:190}});await page.setViewportSize({width:390,height:844});
  const studentProfile=page.locator('.app-topbar .top-avatar-button');if(await studentProfile.getAttribute('href')!=='/student?tab=profile')throw new Error('Student avatar must link to student profile');await studentProfile.click();await page.locator('.fb-profile').waitFor();if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Student avatar must not open the drawer');
- await page.locator('.app-topbar .menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.screenshot({path:path.join(out,'08-student-drawer-mobile.png'),fullPage:false});await page.locator('#academy-drawer .close-side').click();
+ await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.screenshot({path:path.join(out,'08-student-drawer-mobile.png'),fullPage:false});await page.locator('#academy-drawer .close-side').click();
  await page.setViewportSize({width:1440,height:1000});
  await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
  await check('Student opens the matching private chat thread and refresh keeps messages',async()=>{
