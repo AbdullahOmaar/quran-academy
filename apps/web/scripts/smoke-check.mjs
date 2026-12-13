@@ -158,3 +158,9 @@ assert.ok(styles.includes('margin-inline:0!important') && styles.includes('.app-
 assert.ok(styles.includes('.stats-grid>*,.dash-grid>*,.admin-two>*,.journal-list>*,.calendar-layout>*,.fb-body>*{width:100%;min-width:0;max-width:100%;margin-inline:0}'),'Every card grid child must be constrained to its own grid track without inherited horizontal offsets.');
 assert.ok(!app.includes('active={nav.find(x=>x[0]===tab)'),'Role shell must not retain the obsolete active prop that previously broke the production build.');
 console.log('PASS: logical sidebar alignment and responsive card grid regression guards.');
+
+// Profile entrypoint and pinned chat composer regressions.
+assert.ok(app.includes('top-avatar-button') && app.includes('navigate(`${roleHomes[user.role]}?tab=profile`)'),'Student and teacher profiles must open from the top-bar avatar.');
+assert.ok(!app.includes("['/student?tab=profile'") && !app.includes("['/teacher?tab=profile'"),'Student and teacher profile entrypoints must be consolidated into the top-bar avatar.');
+assert.ok(app.includes('className="chat-workspace"') && styles.includes('.chat-workspace .chat-compose{position:sticky;bottom:0') && styles.includes('.chat-workspace .chat-messages{flex:1 1 auto'),'Chat composer must stay visible at the bottom while messages scroll.');
+console.log('PASS: role-specific profile entrypoint and bottom-pinned student/teacher chat composer are covered.');
