@@ -45,6 +45,84 @@ export function isAcademyAuthConfigured(): boolean {
   return Boolean(readConfig())
 }
 
+type ProfileMediaKind = 'avatar' | 'cover'
+type ProfileMediaConfig = { url: string; publishableKey: string; schema: string }
+let mediaClient: any = null
+
+function getProfileMediaClient(): any {
+  const env = import.meta.env
+  const url = env.VITE_SUPABASE_URL?.trim()
+  const publishableKey = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
+  const schema = env.VITE_SUPABASE_DB_SCHEMA?.trim()
+  if (!url || !publishableKey || !schema) {
+    throw new Error('تخزين الصور السحابي غير مهيأ في هذه البيئة.')
+  }
+  if (!mediaClient) {
+    mediaClient = createClient(url, publishableKey, {
+      db: { schema },
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    })
+  }
+  return mediaClient
+}
+
+function profileMediaColumn(kind: ProfileMediaKind): 'avatar_path' | 'cover_path' {
+  return kind === 'avatar' ? 'avatar_path' : 'cover_path'
+}
+
+/** Load a private account image through a short-lived signed URL. */
+export async function loadAccountMedia(kind: ProfileMediaKind): Promise<string> {
+  const supabase = getProfileMediaClient()
+  const { data: { user }, error: authError } = await supabase.auth.getUser()
+  if (authError || !user) throw new Error('سجّل الدخول بحساب الأكاديمية لتحميل الصورة.')
+  const column = profileMediaColumn(kind)
+  const { data: profile, error } = await supabase
+    .from('profiles')
+    .select(column)
+    .eq('id', user.id)
+    .maybeSingle()
+  if (error) throw new Error(error.message || 'تعذر تحميل بيانات الصورة.')
+  const path = profile?.[column]
+  if (!path) return ''
+  const { data, error: signedError } = await supabase.storage
+    .from('profile-media')
+    .createSignedUrl(path, 60 * 60)
+  if (signedError || !data?.signedUrl) throw new Error(signedError?.message || 'تعذر إنشاء رابط الصورة.')
+  return data.signedUrl
+}
+
+/** Upload an image to the caller's private folder and persist only its object path on profiles. */
+export async function uploadAccountMedia(kind: ProfileMediaKind, file: File): Promise<string> {
+  const supabase = getProfileMediaClient()
+  const { data: { user }, error: authError } = await supabase.auth.getUser()
+  if (authError || !user) throw new Error('سجّل الدخول بحساب الأكاديمية قبل رفع الصورة.')
+  const mimeToExtension: Record<string, string> = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/avif': 'avif',
+  }
+  const extension = mimeToExtension[file.type]
+  if (!extension) throw new Error('الصيغ المدعومة: JPG أو PNG أو WEBP أو AVIF.')
+  if (file.size <= 0 || file.size > 3 * 1024 * 1024) throw new Error('حجم الصورة يجب ألا يتجاوز 3 ميجابايت.')
+  const column = profileMediaColumn(kind)
+  const path = `${user.id}/${kind}.${extension}`
+  const { error: uploadError } = await supabase.storage
+    .from('profile-media')
+    .upload(path, file, { upsert: true, contentType: file.type, cacheControl: '3600' })
+  if (uploadError) throw new Error(uploadError.message || 'تعذر رفع الصورة إلى التخزين الآمن.')
+  const { error: profileError } = await supabase
+    .from('profiles')
+    .update({ [column]: path, updated_at: new Date().toISOString() })
+    .eq('id', user.id)
+  if (profileError) throw new Error(profileError.message || 'تم رفع الصورة لكن تعذر حفظ ارتباطها بالحساب.')
+  const { data, error: signedError } = await supabase.storage
+    .from('profile-media')
+    .createSignedUrl(path, 60 * 60)
+  if (signedError || !data?.signedUrl) throw new Error(signedError?.message || 'تم حفظ الصورة لكن تعذر عرضها.')
+  return data.signedUrl
+}
+
 async function resolveAcademyIdentity(supabase: any, authUser: { id: string; email?: string | null }, config: SyncConfig): Promise<AcademyAuthIdentity> {
   const { data: profile, error: profileError } = await supabase
     .from('profiles')
