@@ -99,11 +99,10 @@ for(const selector of ['.app-main{display:block;width:100%','.dashboard-content{
 assert.ok(styles.includes('max-width:100vw') && styles.includes('overflow-x:clip'),'Mobile viewport must not shift horizontally');
 
 
-// Shared shell geometry regression checks: reserve sidebar space once on desktop,
-// then remove it completely on mobile. Keep the dashboard container centered.
-assert.ok(styles.includes('Shared application shell — single source of truth'),'Shared shell geometry patch must exist');
-assert.ok(styles.includes('margin-inline-start:255px'),'Desktop shell must reserve the sidebar once');
-assert.ok(styles.includes('margin-inline-start:225px'),'Tablet shell must reserve the tablet sidebar once');
-assert.ok(styles.includes('.app-shell>.app-main{') && styles.includes('margin:0!important'),'Mobile shell must reset the shared main margin');
-assert.ok(styles.includes('.app-main>.dashboard-content{') && styles.includes('margin-inline:auto'),'Dashboard content must be centered within the shared main area');
-assert.ok(styles.includes('left:0') && styles.includes('right:0') && styles.includes('width:100%'),'Mobile main container must anchor to both viewport inline edges');
+// Shared shell geometry regression checks: the parent owns the sidebar reservation.
+assert.ok(design.includes('Canonical shared shell geometry: reserve the fixed sidebar at the parent.'),'Canonical shell geometry must be defined in the final-loaded design system');
+assert.ok(design.includes('padding-inline-start:255px !important'),'Desktop shell must reserve the sidebar at the parent');
+assert.ok(design.includes('padding-inline-start:225px !important'),'Tablet shell must reserve the tablet sidebar at the parent');
+assert.ok(design.includes('padding-inline-start:0 !important'),'Mobile shell must release the sidebar reservation');
+assert.ok(design.includes('margin:0 !important'),'Main container must not carry sidebar margins');
+assert.ok(design.includes('margin-inline:auto !important'),'Dashboard content must center inside the shared main area');
