@@ -120,6 +120,7 @@ try{
  });
  await page.goto(origin+'/teacher?tab=chat',{waitUntil:'domcontentloaded'});
  await check('Teacher sends a message in the selected student thread',async()=>{await page.locator('.chat-compose input').fill('رسالة متابعة من المعلم');await page.locator('.chat-compose button').click();await page.getByText('رسالة متابعة من المعلم').waitFor();await page.locator('.chat-messages [data-sender-role="teacher"] .bubble-sender').filter({hasText:'الشيخ أحمد عبد الرحمن'}).waitFor()});
+ await page.goto(origin+'/teacher?tab=profile',{waitUntil:'domcontentloaded'});await page.locator('.fb-profile').waitFor();await page.getByRole('button',{name:/تعديل الملف الشخصي/}).click();await page.getByLabel('الاسم الظاهر').fill('الشيخ أحمد - ملف محفوظ');await page.getByLabel('نبذة تعريفية').fill('نبذة محفوظة لاختبار الاستمرارية.');await page.getByRole('button',{name:/حفظ التعديلات/}).click();await page.reload({waitUntil:'domcontentloaded'});await page.getByRole('heading',{name:'الشيخ أحمد - ملف محفوظ'}).waitFor();await page.getByText('نبذة محفوظة لاختبار الاستمرارية.').waitFor();
  await page.screenshot({path:path.join(out,'02-teacher-session-attendance.png'),fullPage:true});
  for(const [label,route,file] of [
   ['Teacher calendar','/teacher?tab=calendar','11-teacher-calendar-390px.png'],
