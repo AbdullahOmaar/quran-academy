@@ -27,3 +27,6 @@ No task is closed. No merge, deployment, or hosted migration without owner appro
 
 
 Main reconciliation: PR branch includes main d48585f as a second parent in merge commit 79ce9d3; no force-push or dropped commits. The app-bar avatar navigation/order correction is being carried on this branch as well. Exact-head CI must be rerun after the correction.
+
+
+CI repair follow-up: corrected literal escaped newline and template-literal characters accidentally introduced in AppShell/AdminNotifications, and aligned the menu smoke assertion with the current `mobile-toggle` control. Exact-head CI and 390px screenshot artifact are pending on this commit.
