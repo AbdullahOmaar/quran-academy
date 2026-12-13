@@ -198,3 +198,117 @@ select,textarea){
   :where(textarea){min-height:100px}
   :where(.class-row,.student-row,.person-row,.review-item,.request-card){padding:12px}
 }
+
+/* December UI quality pass — consistent hierarchy, data density and responsive layouts */
+:root{--type-primary:#23483f;--type-secondary:#64786e;--type-tertiary:#84948b;--surface-border:#e5eae2;--surface-muted:#f6f8f4}
+body{font-size:14px;line-height:1.8}
+.dashboard-content{font-size:13px}
+.eyebrow{font-size:11px;letter-spacing:0;line-height:1.8}
+.dash-title h1{font-size:clamp(22px,2vw,28px);line-height:1.45;letter-spacing:-.2px}
+.dash-title p{font-size:13px;line-height:1.9;color:var(--type-secondary)}
+.panel h3,.panel-head h3{font-size:14px;line-height:1.7}
+.panel-head{gap:12px;min-width:0}.panel-head>*{min-width:0}
+.stat-card{min-width:0;gap:13px;padding:17px}
+.stat-card small{font-size:11px;line-height:1.7;color:var(--type-secondary)}
+.stat-card b{font-size:clamp(21px,2vw,26px);line-height:1.35;font-variant-numeric:tabular-nums}
+.stat-card>div>span{font-size:11px;line-height:1.75;color:var(--type-tertiary)}
+.upcoming-info b,.class-info b,.student-row b,.person-row b,.review-item>b{font-size:12px;line-height:1.7}
+.upcoming-info span,.upcoming-info small,.class-info small,.student-row small,.person-row small,.review-item small{font-size:11px;line-height:1.8}
+.plain-link{font-size:11px;line-height:1.7}
+.status{font-size:10px;line-height:1.55;padding:5px 9px;white-space:normal}
+.empty{min-height:104px;padding:20px 14px;gap:7px;text-align:center;color:var(--type-tertiary)}
+.empty svg{width:22px;height:22px;opacity:.65}
+.empty b{font-size:12px;line-height:1.7;color:#49675b}
+.empty span{max-width:44ch;font-size:11px;line-height:1.8;color:var(--type-tertiary)}
+.panel:has(>.empty),.panel:has(.empty:only-child){background:linear-gradient(180deg,#fffefa 0%,#fbfcf9 100%)}
+.panel:has(.empty) .panel-head{margin-bottom:8px}
+.sync-indicator{min-height:34px;padding:6px 11px;font-size:11px;line-height:1.5;font-weight:700;letter-spacing:0;border-color:#dfe8df;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.sync-indicator .sync-dot{width:8px;height:8px;flex:0 0 8px}
+.sync-ok{background:#edf7f0;border-color:#d4e8d9;color:#23754f}
+.sync-pending{background:#fff8e9;border-color:#f0e2bd;color:#89641e}
+.sync-error{background:#fff1ef;border-color:#f1d6d2;color:#a43c32}
+.calendar-controls{align-items:center;gap:6px}
+.calendar-controls button{width:auto;min-width:34px;height:34px;padding:0 10px;border:1px solid var(--surface-border);border-radius:9px;background:#fff;color:#526b60;font:600 11px Alexandria,sans-serif;line-height:1.4}
+.calendar-controls button.calendar-today-btn{min-width:58px;background:#edf5ef;border-color:#dce9de;color:#27634d;font-size:11px;font-weight:700}
+.calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-grid>b{font-size:10px;line-height:1.6;padding:9px 2px;color:#74877c}
+.calendar-grid button{height:40px;min-width:0;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.calendar-grid button.picked{font-weight:700;box-shadow:0 3px 9px rgba(8,116,119,.18)}
+.calendar-week-strip button{min-width:0;padding:11px 4px;gap:6px}
+.calendar-week-strip button small{font-size:10px;line-height:1.5;color:#718278}
+.calendar-week-strip button b{font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+.calendar-day-heading{min-height:48px;padding:12px 2px;gap:12px}
+.calendar-day-heading>b{font-size:14px;line-height:1.65;font-weight:700;color:#31584a}
+.calendar-day-heading>span{font-size:11px;line-height:1.6;color:#73847a;white-space:nowrap}
+.calendar-event{gap:12px;padding:12px 0;border-bottom:1px solid #edf0eb}
+.calendar-event:last-child{border-bottom:0}
+.calendar-event-info>b{font-size:12px;line-height:1.7;color:#35594d}
+.calendar-event-info>small{font-size:10px;line-height:1.8;color:#74857b}
+.event-time{font-size:11px;font-variant-numeric:tabular-nums}
+.calendar-date-group h4{font-size:12px;line-height:1.7;color:#426557}
+.calendar-list-row>.calendar-event{padding-inline:2px}
+.calendar-toolbar{margin-bottom:14px}
+.calendar-view-tabs button{font-size:11px;line-height:1.5;padding:9px 13px}
+.calendar-layout{min-width:0}.calendar-layout>.panel{min-width:0}
+.chat-panel{display:flex;flex-direction:column;min-width:0;max-width:100%;border-radius:16px}
+.chat-head{min-width:0;padding:15px 18px;background:#fffefa}
+.chat-head b{font-size:13px;line-height:1.7}.chat-head small{font-size:10px;line-height:1.6}
+.chat-messages{height:clamp(280px,45vh,480px);min-height:220px;max-height:62vh;min-width:0;padding:clamp(14px,3vw,22px);gap:12px;overscroll-behavior:contain}
+.bubble{max-width:min(78%,620px);padding:12px 15px;border-radius:15px 15px 15px 5px;font-size:13px;line-height:1.9;overflow-wrap:anywhere;word-break:normal}
+.bubble.mine{border-radius:15px 15px 5px 15px}
+.chat-compose{position:relative;align-items:center;min-width:0;gap:9px;padding:12px;background:#fff}
+.chat-compose input{min-width:0;min-height:46px;font-size:13px;line-height:1.7}
+.chat-compose button{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:12px}
+.admin-chat-preview{min-width:0;overflow:hidden}.admin-preview-messages{height:300px;max-height:55vh}
+.admin-chat-row{min-width:0;gap:12px;padding:15px 0}
+.admin-chat-row b{font-size:12px;line-height:1.7}
+.admin-chat-row small{font-size:11px;line-height:1.7;overflow-wrap:anywhere}
+.session-admin-row{gap:12px;padding:14px 0}
+.session-admin-row b{font-size:12px;line-height:1.7}.session-admin-row small{font-size:11px;line-height:1.8}
+.review-item{min-width:0;padding:14px;border:1px solid #edf0e9;border-radius:12px;margin:9px 0;background:#fffefa}
+.review-item p{font-size:12px;line-height:1.85;overflow-wrap:anywhere}
+.request-card,.class-row,.student-row,.person-row{min-width:0}
+.request-main h3{font-size:13px;line-height:1.8}
+.request-main p,.request-main small{font-size:11px;line-height:1.85}
+.session-join-link{font-size:11px;line-height:1.6}
+.app-topbar{min-width:0;gap:12px}.app-topbar>div:first-of-type{min-width:0}
+.app-topbar b{font-size:14px;line-height:1.6}.top-date{font-size:11px;line-height:1.7}
+@media(max-width:900px){
+ .dashboard-content{min-width:0}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dash-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:720px){
+ .dashboard-content{padding:18px 14px;overflow-x:clip}
+ .dash-title{align-items:flex-start;gap:12px}.dash-title h1{font-size:21px;line-height:1.5}
+ .dash-title p{font-size:12px}
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .stat-card{padding:12px;gap:9px}.stat-card b{font-size:21px}
+ .stat-card small,.stat-card>div>span{font-size:10px}
+ .panel{padding:15px;margin-bottom:12px}.panel-head{margin-bottom:12px}
+ .sync-indicator{max-width:122px;min-height:32px;padding:5px 8px;font-size:9px;gap:5px}
+ .app-topbar{padding-inline:12px;gap:8px}.app-topbar b{font-size:12px}
+ .top-date{font-size:9px}.top-actions{gap:7px}
+ .top-avatar{width:32px;height:32px;flex:0 0 32px}
+ .calendar-grid{gap:3px}.calendar-grid>b{font-size:9px;padding:7px 0}
+ .calendar-grid button{height:36px;font-size:11px}
+ .calendar-toolbar{gap:8px}.calendar-view-tabs{gap:4px}
+ .calendar-view-tabs button{padding:8px 9px;font-size:10px}
+ .calendar-controls button{min-width:31px;height:31px;padding:0 8px}
+ .calendar-controls button.calendar-today-btn{min-width:53px;font-size:10px}
+ .calendar-day-heading>b{font-size:12px}.calendar-day-heading>span{font-size:10px}
+ .chat-messages{height:clamp(250px,48vh,420px);max-height:58vh;padding:13px;gap:10px}
+ .bubble{max-width:88%;padding:10px 12px;font-size:12px}
+ .chat-compose{padding:10px;gap:8px}.chat-compose input{font-size:12px}
+ .chat-compose button{width:42px;height:42px;flex-basis:42px}
+ .review-item{padding:11px}.session-admin-row{align-items:flex-start;flex-wrap:wrap}
+ .session-admin-row>div{flex:1 1 calc(100% - 78px)}.session-admin-row>.status{margin-inline-start:auto}
+}
+@media(max-width:390px){
+ .dashboard-content{padding-inline:10px}.stats-grid{gap:7px}
+ .stat-card{padding:10px}.stat-card b{font-size:19px}
+ .sync-indicator{max-width:102px;font-size:8px;padding-inline:6px}
+ .calendar-grid{gap:2px}.calendar-grid>b{font-size:8px}
+ .calendar-grid button{height:33px;font-size:10px}
+ .calendar-view-tabs button{padding-inline:7px}.chat-messages{padding:10px}
+}
+@media(prefers-reduced-motion:reduce){.calendar-grid button,.chat-panel,.bubble{transition:none!important}}

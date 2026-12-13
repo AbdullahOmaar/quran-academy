@@ -166,6 +166,6 @@ export function SyncIndicator() {
   const tone = status.state === 'synced' ? 'sync-ok' : status.state === 'error' ? 'sync-error' : 'sync-pending'
   return <span className={`sync-indicator ${tone}`} title={status.message} aria-live="polite">
     <span className="sync-dot" />
-    {status.state === 'synced' ? 'متزامن' : status.state === 'not_configured' ? 'محلي' : status.state === 'error' ? 'تعذّرت المزامنة' : status.pending ? `معلّق ${status.pending}` : 'بانتظار الدخول'}
+    {status.state === 'synced' ? 'تم الإرسال' : status.state === 'not_configured' ? (status.pending ? `محفوظ محليًا · ${status.pending}` : 'محلي فقط') : status.state === 'error' ? 'تعذّر الإرسال' : status.pending ? `بانتظار الإرسال · ${status.pending}` : 'بانتظار الدخول'}
   </span>
 }

@@ -84,3 +84,10 @@ console.log('PASS: Zoom URL validation/edit propagation, recurring group session
 
 assert.ok(styles.includes('Mobile overflow guard: calendar and session surfaces') && styles.includes('grid-template-columns:repeat(7,minmax(0,1fr))') && styles.includes('.calendar-event-info{flex:1 1 calc(100% - 42px);overflow-wrap:anywhere}') && styles.includes('.session-admin-row{align-items:flex-start;flex-wrap:wrap}'),'Calendar and session screens must stay within mobile viewport without horizontal overflow')
 console.log('PASS: mobile calendar and session overflow safeguards are present.')
+
+assert.ok(app.includes('function formatDigits') && app.includes('{formatDigits(value)}'),'Dashboard metrics must use consistent Arabic-Indic numerals')
+assert.ok(app.includes("title={'رحلتك مستمرة يا '+user.name.split("),'Student greeting must use the signed-in student name')
+assert.ok(app.includes('calendar-today-btn') && app.includes('formatDigits(day)'),'Calendar Today control and day numbers must have consistent sizing and numeral style')
+assert.ok(app.includes('محادثة تجريبية') && !app.includes('7:2{i}'),'Chat must not display fabricated message timestamps')
+assert.ok(sync.includes("'تم الإرسال'") && sync.includes("'محلي فقط'"),'Sync badge must distinguish sent snapshots from local-only storage')
+for(const selector of ['.calendar-today-btn','.chat-messages','.bubble','.empty','.review-item','.sync-indicator']) assert.ok(design.includes(selector),'Missing quality-pass style: '+selector)
