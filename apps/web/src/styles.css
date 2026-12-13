@@ -491,3 +491,10 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
 
 /* Original approved header: retain its structure and sizing; expose its existing menu control for the left overlay drawer. */
 .app-topbar .mobile-toggle{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:10px;cursor:pointer;}
+
+
+/* Owner 13:11 decision: language is the only control beside notifications; display/theme/reminder controls live in the drawer. */
+.app-topbar .top-language-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:36px;padding:0 9px;border:1px solid #e8e9df;border-radius:9px;background:#f8faf6;color:#58766c;font:700 12px/1 inherit;cursor:pointer;}
+.app-topbar .top-language-toggle:focus-visible{outline:2px solid #477e70;outline-offset:2px;}
+.top-actions{gap:14px;}
+@media(max-width:720px){.app-topbar .top-language-toggle{min-width:36px;height:34px;padding:0 7px;font-size:11px}.top-actions{gap:9px}}
