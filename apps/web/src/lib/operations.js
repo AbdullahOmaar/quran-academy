@@ -36,7 +36,7 @@ export function validateOperation(input) {
       requireDate(data.startsAt, 'startsAt');
       requireDate(data.endsAt, 'endsAt');
       if (Date.parse(data.endsAt) <= Date.parse(data.startsAt)) throw new Error('endsAt must be after startsAt');
-      if (data.mode !== undefined && !['online', 'in_person'].includes(data.mode)) throw new Error('mode is invalid');
+      if (data.mode !== undefined && !['online', 'in_person', 'hybrid'].includes(data.mode)) throw new Error('mode is invalid');
       break;
     case OPERATION_TYPES.MARK_ATTENDANCE:
       requireUuid(data.sessionId, 'sessionId');
