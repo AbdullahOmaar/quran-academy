@@ -418,3 +418,5 @@ console.log('PASS: owner drawer containment and left-to-right appbar action orde
  assert.ok(app.includes("if(!demoMode){setError('تسجيل الدخول الأكاديمي غير مهيأ في هذه البيئة.');return}")&&app.includes('authConfigured||!demoMode'),'An unconfigured production build must not accept local/demo credentials or restore a demo session.');
  assert.ok(app.includes('demoMode?initialPeople:[]')&&app.includes('demoMode?initialSessions:[]')&&app.includes('demoMode?initialGroups:[]')&&app.includes("demoMode?[{id:'att-001'")&&app.includes("demoMode?[\n  {id:'wird-demo-1'"),'Production/authenticated users must not be seeded with demo people, sessions, groups, attendance or journal entries.');
  assert.ok(!app.includes('enqueueLocalSnapshot(key,value)'),'Whole-state local snapshots must not be queued as domain synchronization.');
+
+ assert.ok(app.includes('useEffect(()=>{if(!demoMode)return;setPeople(current=>{const known=new Set(current.map(person=>person.email.toLowerCase()))')&&app.includes('useEffect(()=>{if(!demoMode)return;setPeople(rows=>{const known=new Set(rows.map(r=>r.email.toLowerCase()))'),'No demo people may be auto-injected when explicit demo mode is off.');
