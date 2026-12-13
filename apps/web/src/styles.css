@@ -742,3 +742,11 @@ body[data-theme="dark"] .person-profile-details,body[data-theme="dark"] .student
  :root[dir="ltr"] #academy-drawer.sidebar{width:min(318px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important}
  :root[dir="ltr"] .app-topbar>.top-actions{direction:ltr!important;flex-direction:row!important;gap:9px!important}
 }
+
+
+.public-header-actions{display:flex;align-items:center;gap:10px}
+.public-language-toggle{min-width:40px;height:36px;padding:0 10px;border:1px solid var(--card-border,#dfe7df);border-radius:10px;background:var(--card-bg,#fffefa);color:var(--card-text,#315d43);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.public-language-toggle:focus-visible{outline:2px solid #477e70;outline-offset:3px}
+:root[dir="ltr"] .public-header-actions{direction:ltr}
+:root[dir="ltr"] .landing-copy,:root[dir="ltr"] .login-decoration,:root[dir="ltr"] .login-card{text-align:left}
+:root[dir="ltr"] .landing-points,:root[dir="ltr"] .demo-home-grid{direction:ltr}
