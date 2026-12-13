@@ -25,7 +25,6 @@ assert.ok(!app.includes('عرض الملف الشخصي'),'Public teacher profil
 assert.ok(app.includes('التسجيل الذاتي غير متاح') && !app.includes('إنشاء حساب ذاتي'),'Self signup must remain unavailable')
 console.log('PASS: unified design system, form focus, responsive cards and corrected five-role-page scope are checked.')
 
-const sync=readFileSync('src/lib/sync.tsx','utf8')
 assert.ok(sync.includes("offline_operations"),'Sync must use the protected offline operations inbox')
 assert.ok(sync.includes("client_operation_id"),'Sync must be idempotent')
 assert.ok(sync.includes("getUser()"),'Sync must require a verified Supabase user')
@@ -35,7 +34,7 @@ console.log('PASS: local outbox, authenticated upload and idempotency checks are
 
 assert.ok(app.includes('جرّب وِرد أكاديمي'),'Homepage must show demo account shortcuts')
 assert.ok(app.includes('onClick={()=>onDemoLogin(u)}'),'Demo account cards must perform one-click login')
-assert.ok(app.includes('<HomePage onDemoLogin={login}/>'),'Homepage demo shortcuts must use the app login handler')
+assert.ok(app.includes('<HomePage onDemoLogin={login} allowDemo={!authConfigured}/>'),'Homepage demo shortcuts must use the app login handler')
 assert.ok(app.includes("role:'student'") && app.includes("role:'teacher'") && app.includes("role:'admin'"),'All three demo roles must be present')
 console.log('PASS: homepage exposes one-click student, teacher and admin demo accounts.')
 
