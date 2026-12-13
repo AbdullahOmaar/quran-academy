@@ -66,6 +66,7 @@ try{
  await page.screenshot({path:path.join(out,'02-teacher-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await assert390Layout('Teacher overview');
+ await page.screenshot({path:path.join(out,'appbar-teacher-390px.png'),clip:{x:0,y:0,width:390,height:80}});
  await page.evaluate(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer||drawer.classList.contains('open')||drawer.getAttribute('aria-hidden')!=='true'||getComputedStyle(drawer).visibility!=='hidden')throw new Error('Drawer is not closed/hidden at 390px');});
  await page.screenshot({path:path.join(out,'03-teacher-overview-mobile-390px-drawer-closed.png'),fullPage:true});
  await page.locator('.app-topbar .menu-toggle').click();
@@ -77,11 +78,12 @@ try{
  await page.locator('#academy-drawer .close-side').click();
  await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
  await page.setViewportSize({width:1440,height:1000});
- await check('App bar exposes language, notifications, menu trigger and profile photo; menu opens full drawer',async()=>{
+ await check('App bar profile link opens the active role profile and menu button alone opens the drawer',async()=>{
   await page.locator('.app-topbar .language-toggle').waitFor();
   await page.locator('.app-topbar [aria-label="الإشعارات"]').waitFor();
-  if(await page.locator('.app-topbar .top-actions').locator(':scope > *').count()!==4)throw new Error('App bar must contain language, notifications, menu trigger and profile photo');
-  await page.locator('.app-topbar .menu-toggle').waitFor();
+  if(await page.locator('.app-topbar .top-actions').locator(':scope > *').count()!==4)throw new Error('App bar must contain exactly language, notifications, profile and menu controls');
+  const order=await page.locator('.app-topbar .top-actions').evaluate(el=>({direction:getComputedStyle(el).direction,children:[...el.children].map(node=>node.className)}));if(order.direction!=='rtl'||!order.children[2].includes('top-avatar-button')||!order.children[3].includes('menu-toggle'))throw new Error('App bar must follow RTL order: language, notifications, profile, menu: '+JSON.stringify(order));
+  const profile=page.locator('.app-topbar .top-avatar-button');if(await profile.getAttribute('href')!=='/teacher?tab=profile')throw new Error('Teacher avatar must link to teacher profile');await profile.click();await page.locator('.fb-profile').waitFor();if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Avatar must not open the drawer');await page.goto(origin+'/teacher',{waitUntil:'domcontentloaded'});await page.locator('.app-topbar .menu-toggle').waitFor();
   await page.locator('.app-topbar .menu-toggle').click();
   await page.locator('#academy-drawer.sidebar.open').waitFor();
   const themeSwitch=page.locator('#academy-drawer [role="switch"]');await themeSwitch.waitFor();if(await themeSwitch.getAttribute('aria-checked')===null||await themeSwitch.locator('.theme-switch').count()!==1)throw new Error('Dark-mode control must be an accessible visible switch.');
@@ -149,10 +151,9 @@ try{
  await page.setViewportSize({width:390,height:844});
  await assert390Layout('Student overview');
  await page.screenshot({path:path.join(out,'07-student-overview-mobile-390px.png'),fullPage:true});
- await page.locator('.app-topbar .top-avatar-button').click();
- await page.locator('#academy-drawer.sidebar.open').waitFor();
- await page.screenshot({path:path.join(out,'08-student-drawer-mobile.png'),fullPage:false});
- await page.locator('#academy-drawer .close-side').click();
+ await page.screenshot({path:path.join(out,'appbar-student-390px.png'),clip:{x:0,y:0,width:390,height:80}});
+ const studentProfile=page.locator('.app-topbar .top-avatar-button');if(await studentProfile.getAttribute('href')!=='/student?tab=profile')throw new Error('Student avatar must link to student profile');await studentProfile.click();await page.locator('.fb-profile').waitFor();if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Student avatar must not open the drawer');
+ await page.locator('.app-topbar .menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.screenshot({path:path.join(out,'08-student-drawer-mobile.png'),fullPage:false});await page.locator('#academy-drawer .close-side').click();
  await page.setViewportSize({width:1440,height:1000});
  await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
  await check('Student opens the matching private chat thread and refresh keeps messages',async()=>{
@@ -201,6 +202,7 @@ try{
  await page.screenshot({path:path.join(out,'09-admin-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await assert390Layout('Admin overview');
+ await page.screenshot({path:path.join(out,'appbar-admin-390px.png'),clip:{x:0,y:0,width:390,height:80}});
  await page.screenshot({path:path.join(out,'10-admin-overview-mobile-390px.png'),fullPage:true});
  await page.setViewportSize({width:1440,height:1000});
  await page.goto(origin+'/admin?tab=chats',{waitUntil:'domcontentloaded'});
