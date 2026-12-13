@@ -46,7 +46,9 @@ Deno.serve(async (request: Request) => {
 
   let payload: { name?: unknown; email?: unknown; phone?: unknown; role?: unknown; branchId?: unknown }
   try {
-    payload = await request.json()
+    const parsed: unknown = await request.json()
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return json({ error: "Invalid JSON body." }, 400)
+    payload = parsed as { name?: unknown; email?: unknown; phone?: unknown; role?: unknown; branchId?: unknown }
   } catch {
     return json({ error: "Invalid JSON body." }, 400)
   }
