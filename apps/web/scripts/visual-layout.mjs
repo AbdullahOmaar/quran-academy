@@ -84,7 +84,7 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
     if(!drawerBox||drawerBox.x < -1||drawerBox.x+drawerBox.width>391) failures.push('admin/390: drawer escapes viewport');
     await page.screenshot({path:path.join(out,'admin-drawer-390.png'),fullPage:false});
     await page.locator('.close-side').click();
-
+    await page.locator('.mobile-toggle').click();
     const theme=page.locator('.theme-mode-control');
     await theme.click();
     const dark=await page.evaluate(()=>({root:document.documentElement.dataset.theme,body:document.body.dataset.theme,checked:document.querySelector('.theme-mode-control')?.getAttribute('aria-checked')}));
