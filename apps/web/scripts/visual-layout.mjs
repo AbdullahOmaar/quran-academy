@@ -105,6 +105,7 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
       if(viewport.width===390){
         await page.locator('.top-translate-toggle').click();
         await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
+        await page.waitForFunction(()=>document.querySelector('.side-nav')?.innerText.includes('Overview'));
         const english=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.side-nav')?.innerText||''}));
         if(english.lang!=='en'||english.dir!=='ltr'||english.bodyDir!=='ltr') failures.push(role+'/english-390: document language and direction did not switch');
         if(!english.nav.includes('Overview')||english.nav.includes('نظرة عامة')) failures.push(role+'/english-390: shared navigation was not translated');
@@ -138,6 +139,7 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
 
     await page.locator('.top-translate-toggle').click();
     await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
+    await page.waitForFunction(()=>document.querySelector('.side-nav')?.innerText.includes('Overview'));
     const englishDrawer=page.locator('#academy-drawer.sidebar');
     const hiddenEnglishDrawer=await englishDrawer.boundingBox();
     if(!hiddenEnglishDrawer||hiddenEnglishDrawer.x>=0) failures.push('admin/english/390: closed drawer should be positioned off the left edge');
@@ -146,6 +148,7 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
     await page.screenshot({path:path.join(out,'admin-english-390.png'),fullPage:true});
     await page.reload({waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
+    await page.waitForFunction(()=>document.querySelector('.side-nav')?.innerText.includes('Overview'));
     await page.screenshot({path:path.join(out,'admin-english-persisted-390.png'),fullPage:true});
     const englishShell=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.side-nav')?.innerText||'',greeting:document.querySelector('.app-topbar b')?.innerText||''}));
     if(englishShell.lang!=='en'||englishShell.dir!=='ltr'||englishShell.bodyDir!=='ltr') failures.push('admin/english/390: root/body language direction mismatch');
