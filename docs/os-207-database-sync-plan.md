@@ -1,6 +1,6 @@
 # OS-207 — Supabase persistence and reliable synchronization
 
-Status: **In progress — discovery and architecture baseline only**  
+Status: **In progress — typed-operation implementation and local CI evidence underway; not deployed to a live academy database**  
 Dependency: OS-206 identity and authorization (stacked on `feat/os-206-identity-accounts-permissions`).  
 Owner acceptance: real database writes and reads, server-side application of queued operations, retry handling, two-device synchronization, and proof of no lost or duplicated records.
 
@@ -43,6 +43,20 @@ Supabase becomes the canonical shared source of truth for domain records. Browse
 - [ ] Add network-offline, transient-error, retry, duplicate-delivery, concurrent-worker, and two-device E2E tests.
 - [ ] Expand the same pattern to postponements, messages/notifications, invoices/payments, certificates, and other modules.
 - [ ] Add a migration generated with the Supabase CLI and verify it against the dedicated academy project before marking the task complete.
+
+## 3A. Implemented on the OS-207 branch (local-only; do not mark complete)
+
+- Added a versioned operation contract with stable UUIDs and strict payload validation for `session.schedule`, `attendance.mark`, and `recitation.submit`.
+- Added a separate typed local outbox. Legacy whole-state snapshots remain device-local and are no longer uploaded as domain writes.
+- Typed operations are retained until the client reads `status=applied`; queued/processing/retrying/conflict/failed are not represented as applied.
+- Added server-side transactional operation handlers. Actor and academy membership are reloaded from the inbox row and live membership tables; role/object checks are repeated on the server.
+- Added queue attempt metadata, retry scheduling, leases, and atomic `FOR UPDATE SKIP LOCKED` claims. Only service-role callers may claim, apply, or finish operations.
+- Added a server-only Edge Function worker entrypoint. It is code only and has not been deployed or configured with a worker secret.
+- Added Node tests for operation validation, stable IDs, role preflight, bounded retry backoff, and disjoint concurrent-claim reference behavior.
+- Added disposable local PostgreSQL tests for schema/RLS coverage, service-role-only RPC permissions, retry/lease recovery, concurrent claims, and role/object authorization for owner/admin, assigned/unassigned teachers, students, and guardians.
+- First vertical slice wired in the app: individual/group session scheduling, attendance updates, and Quran recitation plus assessment payloads. Group schedules create one normalized session per student with a stable local-to-server session ID map.
+
+**Not yet proven:** no live Supabase migration/application, no real authenticated production write/read, no two-device read-after-write, no deployed worker, and no verified cross-device profile storage. These remain explicit acceptance gates.
 
 ## 4. Acceptance evidence required
 
