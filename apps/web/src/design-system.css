@@ -396,3 +396,45 @@ body{font-size:14px;line-height:1.8}
 @keyframes loader-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
 @keyframes loader-progress{0%{transform:translateX(-120%)}100%{transform:translateX(330%)}}
 @media(prefers-reduced-motion:reduce){.loader-halo,.loader-track i{animation:none}.loader-track i{width:100%}.academy-loader{transition:none}}
+
+/* Transparent brand mark and page-through loading overlay */
+.brand-symbol,
+.footer .brand-symbol{
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+.brand-symbol i{display:none}
+.academy-loader{
+  background:transparent!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  color:#174b45;
+}
+.loader-halo{
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+.loader-halo:before,.loader-halo:after{
+  border-color:rgba(198,165,107,.22);
+}
+.loader-book{
+  background:transparent!important;
+  color:#087477!important;
+  box-shadow:none!important;
+  border:0!important;
+}
+.loader-book span{color:#b28d4f}
+.loader-brand{color:#174b45;text-shadow:0 1px 8px rgba(255,255,255,.65)}
+.loader-brand span{color:#9a7945}
+.academy-loader p{
+  color:#42665b;
+  text-shadow:0 1px 8px rgba(255,255,255,.8);
+}
+.loader-track{background:rgba(23,75,69,.15)}
+.loader-track i{background:#c6a56b}
+@media(prefers-reduced-motion:reduce){
+  .loader-halo,.loader-track i{animation:none}
+}
