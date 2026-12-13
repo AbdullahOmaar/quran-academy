@@ -107,7 +107,7 @@ export function flushLocalOutbox(): Promise<{ state: SyncState; message: string 
     lastAuthError = null
 
     let pending = readOutbox()
-    if (!pending.length) return { state: 'synced' as const, message: 'كل التغييرات المحلية أُرسلت.' }
+    if (!pending.length) return { state: 'synced' as const, message: 'تم إرسال التغييرات المحلية إلى صندوق المزامنة؛ تطبيقها على سجلات الأكاديمية يعتمد على المعالجة الخلفية.' }
 
     for (const item of pending) {
       const { error } = await supabase.from('offline_operations').upsert({
@@ -127,7 +127,7 @@ export function flushLocalOutbox(): Promise<{ state: SyncState; message: string 
       pending = pending.filter(current => current.id !== item.id)
       writeOutbox(pending)
     }
-    return { state: 'synced' as const, message: 'تم إرسال التغييرات إلى صندوق المزامنة.' }
+    return { state: 'synced' as const, message: 'تم إرسال التغييرات إلى صندوق المزامنة؛ لم يتم تأكيد تطبيقها على جداول الأكاديمية.' }
   })().finally(() => { activeFlush = null })
   return activeFlush
 }
@@ -195,7 +195,7 @@ export function SyncIndicator() {
     }
   }, [])
   const tone = status.state === 'synced' ? 'sync-ok' : status.state === 'error' ? 'sync-error' : 'sync-pending'
-  const label = status.state === 'synced' ? 'تمت المزامنة' : status.state === 'not_configured' ? (status.pending ? `محفوظ محليًا · ${status.pending}` : 'محلي فقط') : status.state === 'error' ? 'فشل الإرسال' : status.pending ? `بانتظار الإرسال · ${status.pending}` : 'بانتظار الدخول'
+  const label = status.state === 'synced' ? 'تم الإرسال' : status.state === 'not_configured' ? (status.pending ? `محفوظ محليًا · ${status.pending}` : 'محلي فقط') : status.state === 'error' ? 'فشل الإرسال' : status.pending ? `بانتظار الإرسال · ${status.pending}` : 'بانتظار الدخول'
   return <button type="button" className={`sync-indicator ${tone}`} title={status.message} aria-label={status.message} aria-live="polite" onClick={()=>void refresh()} disabled={busy}>
     <span className={`sync-dot ${busy?'sync-dot-busy':''}`} />
     {busy ? 'جارٍ التحقق…' : label}
