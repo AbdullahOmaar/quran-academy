@@ -134,6 +134,7 @@ try{
  await logout();
 
  await loginDemo('الطالب');
+ await page.goto(origin+'/admin?tab=people',{waitUntil:'domcontentloaded'});await page.waitForURL('**/student');if(await page.getByRole('heading',{name:'المستخدمون'}).count())throw new Error('Student role must not render admin account management.');await page.goto(origin+'/student',{waitUntil:'domcontentloaded'});
  await page.evaluate(()=>{const journal=JSON.parse(localStorage.getItem('ward-journal-v1')||'[]');journal.push({id:'private-mary-journal',student:'مريم علي',d:'2026-12-13',s:'سورة الخصوصية',r:'آية 9',v:'ممتاز',n:'سجل خاص',h:''});localStorage.setItem('ward-journal-v1',JSON.stringify(journal));const chats=JSON.parse(localStorage.getItem('ward-chat-threads-v1')||'{}');chats.s2=['رسالة خاصة بمريم لا يجب أن يراها يوسف'];localStorage.setItem('ward-chat-threads-v1',JSON.stringify(chats))});await page.reload({waitUntil:'domcontentloaded'});
  await check('Student demo login and dashboard with stats-shortcuts-next order',async()=>{
   await page.getByText('أهلًا يوسف').waitFor();
