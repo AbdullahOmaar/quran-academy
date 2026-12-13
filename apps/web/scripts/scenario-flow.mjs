@@ -67,6 +67,7 @@ try{
  await page.screenshot({path:path.join(out,'03-teacher-overview-mobile-390px-drawer-closed.png'),fullPage:true});
  await page.locator('.app-topbar .menu-toggle').click();
  await page.locator('#academy-drawer.sidebar.open').waitFor();
+ await page.waitForFunction(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer)return false;const r=drawer.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.width<=innerWidth},{},{timeout:3000});
  const drawerBounds=await page.locator('#academy-drawer').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}});
  if(drawerBounds.left < 0 || drawerBounds.right > 390 || drawerBounds.width > 390)throw new Error('Open teacher drawer must fit completely in 390px viewport: '+JSON.stringify(drawerBounds));
  await page.screenshot({path:path.join(out,'04-teacher-drawer-mobile.png'),fullPage:false});
@@ -80,6 +81,7 @@ try{
   await page.locator('.app-topbar .menu-toggle').waitFor();
   await page.locator('.app-topbar .menu-toggle').click();
   await page.locator('#academy-drawer.sidebar.open').waitFor();
+  await page.waitForFunction(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer)return false;const r=drawer.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1},{},{timeout:3000});
   await page.locator('#academy-drawer .close-side').click();
   await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
  });
