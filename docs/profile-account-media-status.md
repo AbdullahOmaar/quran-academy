@@ -20,3 +20,6 @@ Status: implementation in progress; PR is Draft and stacked on OS-206.
 - Admin-specific acceptance beyond this account-media slice is unknown and not inferred.
 
 No task is closed. No merge, deployment, or hosted migration is performed without owner approval and the confirmed academy project.
+
+
+Latest CI correction: the first TypeScript failure was an unused local type and has been removed in commit 831d77c. The next exact-head run must confirm this correction before considering the build validated.
