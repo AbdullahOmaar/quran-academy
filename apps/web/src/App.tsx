@@ -359,7 +359,7 @@ function Chat({messages,setMessages,message,setMessage,contactName='الشيخ �
 
 
 function TeacherQuickActions({teacherName,teacherId,people,sessions,setSessions,setAssessments,attendance,setAttendance,wirdEntries,setWirdEntries}:{teacherName:string;teacherId:string;people:AcademyPerson[];sessions:SessionRecord[];setSessions:Dispatch<SetStateAction<SessionRecord[]>>;setAssessments:Dispatch<SetStateAction<TeacherAssessment[]>>;attendance:AttendanceRecord[];setAttendance:Dispatch<SetStateAction<AttendanceRecord[]>>;wirdEntries:WirdEntry[];setWirdEntries:Dispatch<SetStateAction<WirdEntry[]>>}){
- const available=sessions.filter(s=>personReferenceMatches(s.teacher,s.teacherId,teacherId,'معلم',people)&&s.status!=='cancelled');
+ const available=sessions.filter(s=>personReferenceMatches(s.teacher,s.teacherId,teacherId,'معلم',people)&&s.status!=='cancelled').sort((a,b)=>((a.status==='completed'?1:0)-(b.status==='completed'?1:0))||(a.date+a.time).localeCompare(b.date+b.time));
  const [sessionId,setSessionId]=useState(available[0]?.id||'');
  const session=available.find(s=>s.id===sessionId)||available[0];
  const participants=session?sessionStudentPeople(session,people):[];
