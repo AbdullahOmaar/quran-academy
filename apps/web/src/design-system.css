@@ -559,3 +559,19 @@ body{font-size:14px;line-height:1.8}
 .chat-contact-picker{display:flex;align-items:center;gap:10px;width:min(360px,100%);margin:0 0 12px;color:#45675a;font-size:12px;font-weight:700}
 .chat-contact-picker select{min-width:0;flex:1;padding:10px 12px;border:1px solid #e1e8df;border-radius:10px;background:#fffefa;color:#31584a;font:500 12px Alexandria,sans-serif}
 .notification-popover,.chat-contact-picker,.fb-comment-form{direction:rtl}
+
+/* Final accessibility pass: visible focus, readable status and reduced motion. */
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{
+ outline:3px solid var(--ui-focus,#087477);
+ outline-offset:3px;
+}
+:where(button,a):disabled{cursor:not-allowed;opacity:.58}
+[aria-live="polite"],[role="status"]{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  scroll-behavior:auto!important;
+  animation-duration:.01ms!important;
+  animation-iteration-count:1!important;
+  transition-duration:.01ms!important;
+ }
+}
