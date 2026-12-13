@@ -271,7 +271,7 @@ function AdminPage({user,onLogout,sessions,setSessions,groups,setGroups,postpone
  const [sessionTitle,setSessionTitle]=useState(''),[sessionStudent,setSessionStudent]=useState('يوسف محمد'),[sessionTeacher,setSessionTeacher]=useState('الشيخ أحمد عبد الرحمن'),[sessionDate,setSessionDate]=useState('2026-12-14'),[sessionTime,setSessionTime]=useState('19:00'),[sessionDuration,setSessionDuration]=useState('45'),[sessionMode,setSessionMode]=useState<'online'|'in_person'|'hybrid'>('online'),[meetingUrl,setMeetingUrl]=useState(''),[selectedGroupId,setSelectedGroupId]=useState('group-noor'),[sessionError,setSessionError]=useState('');
  const [groupName,setGroupName]=useState(''),[groupTeacher,setGroupTeacher]=useState('الشيخ أحمد عبد الرحمن'),[groupStudents,setGroupStudents]=useState<string[]>(['يوسف محمد','عمر خالد']),[groupMode,setGroupMode]=useState<'online'|'in_person'|'hybrid'>('online'),[groupDays,setGroupDays]=useState<string[]>(['الأحد','الثلاثاء']),[groupTime,setGroupTime]=useState('19:00'),[groupDuration,setGroupDuration]=useState('45'),[groupZoom,setGroupZoom]=useState(''),[groupError,setGroupError]=useState('')
 
- const chats=people.filter(p=>p.role==='طالب').map(p=>({id:p.id,name:p.name,last:(chatThreads[p.id]?.at(-1)||'لا توجد رسائل بعد'),count:0}))
+ const chats=people.filter(p=>p.role==='طالب').map(p=>({id:p.id,name:p.name,last:((chatThreads[p.id]||[]).slice(-1)[0]||'لا توجد رسائل بعد'),count:0}))
  const [selectedChat,setSelectedChat]=useState('s1')
  const selectedChatPerson=people.find(p=>p.id===selectedChat)
  const selectedChatMessages=chatThreads[selectedChat]||[]
