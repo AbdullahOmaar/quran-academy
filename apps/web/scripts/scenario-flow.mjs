@@ -31,8 +31,8 @@ try{
   await page.getByText('ملخص الحصص ومتابعة الطلاب.').waitFor();
   if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Drawer must be closed by default');
   if(await page.locator('.teacher-quick-actions,.quick-attendance,.quick-recitation').count())throw new Error('Attendance and recitation forms must not render on the overview');
-  const blocks=await page.locator('.teacher-overview > *').count();
-  if(blocks!==3)throw new Error('Teacher overview must contain only stats, next item and shortcuts; found '+blocks+' top-level blocks');
+  const order=await page.locator('.teacher-overview').evaluate(root=>['.compact-stats','.compact-links','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
+  if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
  });
  await page.screenshot({path:path.join(out,'02-teacher-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
