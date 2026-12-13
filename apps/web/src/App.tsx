@@ -437,11 +437,11 @@ function AdminPage({user,onLogout,sessions,setSessions,groups,setGroups,postpone
  const selectedChatMessages=Array.isArray(chatThreads[selectedChat])?chatThreads[selectedChat].filter(message=>typeof message==='string'):[]
  async function addPerson(e:FormEvent){
    e.preventDefault();setPersonError('');setPersonSuccess('');
-   const cleanName=name.trim(),cleanEmail=email.trim().toLowerCase(),normalizedPhone=phone.replace(/\\D/g,'');
+   const cleanName=name.trim(),cleanEmail=email.trim().toLowerCase(),normalizedPhone=phone.replace(/\D/g,'');
    if(!cleanName||!cleanEmail){setPersonError('اكتب الاسم والبريد الإلكتروني.');return}
    if(!/^01[0125][0-9]{8}$/.test(normalizedPhone)){setPersonError('رقم الهاتف لازم يكون رقمًا مصريًا صحيحًا من 11 رقمًا.');return}
    if(people.some(p=>p.email.toLowerCase()===cleanEmail)||(!isAcademyAuthConfigured()&&demoUsers.some(u=>u.email.toLowerCase()===cleanEmail))){setPersonError('البريد الإلكتروني مستخدم بالفعل. استخدم بريدًا مختلفًا.');return}
-   if(people.some(p=>p.phone&&p.phone.replace(/\\D/g,'')===normalizedPhone)){setPersonError('رقم الهاتف مستخدم بالفعل في حساب آخر.');return}
+   if(people.some(p=>p.phone&&p.phone.replace(/\D/g,'')===normalizedPhone)){setPersonError('رقم الهاتف مستخدم بالفعل في حساب آخر.');return}
    if(isAcademyAuthConfigured()){
     try{
      const created=await createAcademyMember({name:cleanName,email:cleanEmail,phone:normalizedPhone,role:role==='طالب'?'student':'teacher'});
