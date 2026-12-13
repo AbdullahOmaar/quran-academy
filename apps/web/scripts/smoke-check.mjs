@@ -173,7 +173,7 @@ assert.ok(!app.includes('active={nav.find(x=>x[0]===tab)'),'Role shell must not 
 console.log('PASS: logical sidebar alignment and responsive card grid regression guards.');
 
 // Profile entrypoint and pinned chat composer regressions.
-assert.ok(app.includes('top-avatar-button') && app.includes('to={`${roleHomes[user.role]}?tab=profile`}'),'The profile entrypoint must live inside the left drawer opened by the top-bar avatar.');
+assert.ok(app.includes('className="top-avatar top-avatar-button" to={`${roleHomes[user.role]}?tab=profile`}')&&app.includes('className="mobile-toggle"')&&app.includes('setMobile(value=>!value)'),'The original top-bar avatar must navigate to the active role profile; the original menu button must open the drawer.');
 assert.ok(!app.includes("['/student?tab=profile'") && !app.includes("['/teacher?tab=profile'"),'Student and teacher profile entrypoints must be consolidated into the top-bar avatar.');
 assert.ok(app.includes('className="chat-workspace"') && styles.includes('.chat-workspace .chat-compose{position:sticky;bottom:0') && styles.includes('.chat-workspace .chat-messages{flex:1 1 auto'),'Chat composer must stay visible at the bottom while messages scroll.');
 console.log('PASS: role-specific profile entrypoint and bottom-pinned student/teacher chat composer are covered.');
@@ -190,8 +190,12 @@ assert.ok(sync.includes('const userScope = `-auth-${user.id}`')&&sync.includes('
 console.log('PASS: Supabase Auth identity, active membership, role mapping and demo isolation contracts.');
  
 // Owner-requested app shell and role-permission invariants.
-assert.ok(app.includes('aria-controls="academy-drawer"') && app.includes('className={mobile?\'sidebar open\':\'sidebar\'}'),'Profile photo must open the left navigation drawer; no persistent sidebar is allowed.');
-assert.ok(app.includes('language-toggle') && app.includes('aria-label="الإشعارات"') && app.includes('top-avatar-button'),'App bar must be limited to language, notifications and profile photo.');
+assert.ok(app.includes('className={mobile?\'sidebar open\':\'sidebar\'}')&&app.includes('className="mobile-toggle"')&&app.includes('aria-label="فتح القائمة"'),'The original menu control must open the left navigation drawer; the drawer state is closed by default.');
+assert.ok(app.includes("ward-profile-photo-v1:")&&app.includes("FileReader")&&app.includes("className=\"drawer-avatar-button\"")&&app.includes("{profilePhoto?<img src={profilePhoto}")&&app.includes("top-avatar-button")&&!app.includes("user.name.slice(0,1)</Link>"),'The top bar and drawer must use the account photo when uploaded, persist it per account, and never substitute the first name letter.');
+assert.ok(app.includes("aria-controls=\"academy-drawer\"")&&app.includes("event.key==='Escape'")&&app.includes("className=\"drawer-logout\"")&&app.includes("className=\"drawer-role-chip\""),'The drawer must expose accessible open/close controls, account identity, role and a clear logout action.');
+assert.ok(app.includes("userId:string")&&app.includes("ward-profile-photo-updated")&&app.includes("const profileAvatar=profilePhoto?")&&app.includes("const postAvatar=profilePhoto?")&&app.includes("userId={user.id}")&&app.includes("profilePhoto?<img src={profilePhoto} alt=\"صورة الملف الشخصي\"/>"),'The same stable account photo must render in role profiles and admin profile; profile text must be keyed by stable user ID.');
+assert.ok(styles.includes(".drawer-avatar-button img")&&styles.includes(".drawer-header")&&styles.includes(".drawer-logout")&&styles.includes(":root[data-theme=\"dark\"] #academy-drawer.sidebar"),'The drawer must have dedicated responsive profile, logout and dark-theme styling.');
+assert.ok(app.includes('className="top-date"')&&app.includes('top-translate-toggle')&&app.includes('<Languages size={20}')&&app.includes('aria-label="الإشعارات"')&&app.includes('top-avatar-button')&&!app.includes('top-tools-trigger')&&!app.includes('top-tools-menu')&&styles.includes('#academy-drawer.sidebar{')&&styles.includes('transform:translate3d(-105%,0,0)!important'),'The original app bar must show greeting, language, notifications and profile with no dots menu; drawer remains closed by default.');
 assert.ok(app.includes('لا يتيح حساب الطالب إنشاء أو تعديل تقييم أكاديمي') && !app.includes('قيّم معلمك بعد الحصة'),'Student evaluations are read-only; only teacher assessments are accepted as academic evaluations.');
 
 
@@ -222,7 +226,7 @@ console.log('PASS: all implemented role pages are reachable from the drawer and 
 
 
 // Owner visual regressions: explicit menu, fully-contained drawer, Arabic counters and stable journal dates.
-assert.ok(app.includes('className="top-icon menu-toggle"') && app.includes('aria-label="فتح القائمة"'),'The app bar must expose a visible, accessible menu trigger.');
+assert.ok(app.includes('className="mobile-toggle"') && app.includes('aria-label="فتح القائمة"')&&styles.includes('.app-topbar .mobile-toggle{display:grid'),'The original app bar menu control must remain visible and accessible on mobile and desktop.');
 assert.ok(app.includes('journalDateLabel(x.d)') && app.includes('d:dateKey(new Date())'),'Journal dates must be stored as ISO dates and rendered through a stable formatter.');
 assert.ok(app.includes('formatDigits(people.length)') && app.includes('className="pending-count"') && app.includes('{formatPendingCount(count)}') && !app.includes("count===0?'—':formatPendingCount(count)"),'Teacher/admin pending counts must render the Arabic zero as plain text, never a dash or special badge.');
 assert.ok(styles.includes('width:min(270px,calc(100vw - 20px))') && styles.includes('transform:translate3d(0,0,0)!important'),'Open mobile drawer must be width-constrained and anchored fully inside the viewport.');
@@ -365,3 +369,7 @@ assert.ok(app.includes('createAcademyMember({name:cleanName,email:cleanEmail,pho
 assert.ok(sync.includes("role === 'guardian'") && sync.includes("guardian_student_roster") && sync.includes('guardianStudents'),'Guardian sign-in must resolve only linked students through the protected roster RPC.')
 assert.ok(inviteFunction.includes('student_guardians') && inviteFunction.includes('role === "guardian"') && inviteFunction.includes('studentId'),'Guardian invitation must create the guardian membership and explicit student link.')
 console.log('PASS: guardian invitation, identity resolution and read-only portal wiring.');
+assert.ok(scenario.includes("Original pre-PR2 app bar structure is restored")&&scenario.includes("appbar-student-390px.png")&&scenario.includes("appbar-teacher-390px.png")&&scenario.includes("appbar-admin-390px.png")&&scenario.includes("studentProfile.getAttribute('href')")&&scenario.includes("adminProfile.getAttribute('href')"),'All three roles must have original-header 390px screenshots and active-role avatar navigation coverage.');
+
+assert.ok(app.includes('tab===\'profile\'&&<><PageTitle eyebrow="حساب الإدارة" title="ملفي الشخصي"')&&app.includes('{user.email} · مدير الأكاديمية'),'The admin avatar route must resolve to a real admin profile page.');
+assert.ok(scenario.includes("mobile-toggle")&&scenario.includes("top-translate-toggle")&&scenario.includes("notification-dot")&&scenario.includes("adminProfile.getAttribute('href')")&&scenario.includes("11-admin-drawer-mobile-390px.png")&&scenario.includes("08-student-drawer-mobile-390px.png")&&scenario.includes("drawer.left < -1"),'Role scenarios must assert the original RTL header structure, active-role avatar destinations and physical-left drawer position.');
