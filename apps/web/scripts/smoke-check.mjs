@@ -381,3 +381,9 @@ const financeSchema=readFileSync('../../supabase/schema.sql','utf8');
 assert.ok(financeSync.includes('loadAcademyFinance')&&financeSync.includes('createAcademyInvoice')&&financeSync.includes('submitAcademyPaymentProof')&&financeSync.includes('reviewAcademyPaymentProof'),'Finance UI must use authenticated invoice and proof persistence services.');
 assert.ok(financeSchema.includes('create table if not exists quran_academy.payment_submissions')&&financeSchema.includes('review_payment_submission')&&financeSchema.includes('private.is_student_self')&&financeSchema.includes('private.is_academy_admin'),'Payment proofs must have tenant and student/admin authorization plus atomic review.');
 assert.ok(app.includes('submitAcademyPaymentProof(id,reference)')&&app.includes('reviewAcademyPaymentProof(i.id,true)')&&app.includes('createAcademyInvoice({studentId,amount:value,dueDate})'),'Student proof submission, admin review and invoice creation must be wired to server persistence.');
+
+
+// Group 7 / reports: authenticated report cards must read normalized academy tables, not local arrays.
+const reportService=readFileSync('src/lib/sync.tsx','utf8');
+assert.ok(reportService.includes('loadAcademyReports')&&reportService.includes("from('sessions')")&&reportService.includes("from('attendance')")&&reportService.includes("from('recitation_assessments')")&&reportService.includes("from('invoices')")&&reportService.includes("from('payments')"),'Cloud reports must aggregate normalized academy tables.');
+assert.ok(app.includes('loadAcademyReports()')&&app.includes('تعذر التحقق من المصدر السحابي')&&app.includes('المصدر: الجداول الموحدة'),'Authenticated reports must distinguish cloud data from local demo data and never silently label local data as cloud.');
