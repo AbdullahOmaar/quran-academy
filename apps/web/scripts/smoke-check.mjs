@@ -210,7 +210,7 @@ console.log('PASS: all implemented role pages are reachable from the drawer and 
 // Owner visual regressions: explicit menu, fully-contained drawer, Arabic counters and stable journal dates.
 assert.ok(app.includes('className="top-icon menu-toggle"') && app.includes('aria-label="فتح القائمة"'),'The app bar must expose a visible, accessible menu trigger.');
 assert.ok(app.includes('journalDateLabel(x.d)') && app.includes('d:dateKey(new Date())'),'Journal dates must be stored as ISO dates and rendered through a stable formatter.');
-assert.ok(app.includes('formatDigits(people.length)') && app.includes('className="pending-count"'),'Admin counters must use Arabic-Indic digits, including zero.');
+assert.ok(app.includes('formatDigits(people.length)') && app.includes('pending-count') && app.includes("count===0?'pending-zero':'"),'Admin counters must use Arabic-Indic digits, including zero.');
 assert.ok(styles.includes('width:min(270px,calc(100vw - 20px))') && styles.includes('transform:translate3d(0,0,0)!important'),'Open mobile drawer must be width-constrained and anchored fully inside the viewport.');
 assert.ok(app.includes("s.groupId===groupId&&s.status!=='completed'&&s.status!=='cancelled'?{...s,meetingUrl:url}:s"),'Group Zoom updates must preserve completed and cancelled session history.');
 assert.ok(app.includes("status:'unpaid',method:'',reference:''") && app.includes('رفض الإثبات وإعادة الإرسال'),'Admins must be able to reject a payment proof and return the invoice to unpaid for correction.');
