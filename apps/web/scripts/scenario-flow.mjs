@@ -8,6 +8,7 @@ const context=await browser.newContext({viewport:{width:1440,height:1000}});
 const page=await context.newPage();const runtimeErrors=[];page.on('pageerror',error=>runtimeErrors.push(error.message));page.setDefaultTimeout(8000);page.setDefaultNavigationTimeout(12000);const evidence=[];
 console.log('SCENARIO START',{origin,timeoutMs:8000,navigationTimeoutMs:12000});
 const check=async(name,fn)=>{console.log('CHECK START',name);await fn();evidence.push(name);console.log('PASS',name)};
+const waitForDrawerOpen=async(label)=>{await page.waitForFunction(()=>{const el=document.querySelector('#academy-drawer');if(!el?.classList.contains('open'))return false;const r=el.getBoundingClientRect();return r.width>=200&&r.left>=-1&&r.right<=innerWidth+1});const logout=page.locator('#academy-drawer .drawer-logout');await logout.waitFor({state:'visible'});const rect=await logout.boundingBox();if(!rect||rect.y+rect.height>844)throw new Error(label+' drawer sign-out must remain visible at 390px: '+JSON.stringify(rect));};
 const assert390Layout=async(label)=>{
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
  const drawer=await page.locator('#academy-drawer').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,visible:getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).display!=='none'}}); if(drawer.visible&&(drawer.left < -1 || drawer.right > 390 || drawer.width > 390))throw new Error(label+' drawer clipped at 390px: '+JSON.stringify(drawer)); 
@@ -86,14 +87,14 @@ try{
  await page.locator('.fb-avatar img').waitFor();
  if(await page.locator('.fb-avatar img').count()!==1)throw new Error('The same real account photo must appear on the teacher profile page');
  await page.evaluate(()=>localStorage.removeItem('ward-profile-photo-v1:t1'));
- await page.reload({waitUntil:'domcontentloaded'});await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();
+ await page.reload({waitUntil:'domcontentloaded'});await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await waitForDrawerOpen('Teacher');
  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
  if(await page.locator('html').getAttribute('data-theme')!=='dark')throw new Error('Drawer dark-mode control must switch the app theme');
  await page.screenshot({path:path.join(out,'04-teacher-drawer-dark-mobile-390px.png'),fullPage:false});
  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
  if(await page.locator('html').getAttribute('data-theme')!=='light')throw new Error('Drawer dark-mode control must restore the light theme');
  await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
- await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();
+ await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await waitForDrawerOpen('Teacher');
  await page.screenshot({path:path.join(out,'04-teacher-drawer-mobile-390px.png'),fullPage:false});
  await page.locator('#academy-drawer .close-side').click();
  await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
@@ -199,7 +200,7 @@ try{
  await page.screenshot({path:path.join(out,'appbar-student-390px.png'),clip:{x:0,y:0,width:390,height:320}});
  await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:path.join(out,'appbar-student-desktop.png'),clip:{x:0,y:0,width:1440,height:320}});await page.setViewportSize({width:390,height:844});
  const studentProfile=page.locator('.app-topbar .top-avatar-button');if(await studentProfile.getAttribute('href')!=='/student?tab=profile')throw new Error('Student avatar must link to student profile');await studentProfile.click();await page.locator('.fb-profile').waitFor();if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Student avatar must not open the drawer');
- await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();if(await page.locator('#academy-drawer .drawer-tools .theme-mode-control').count()!==1||await page.locator('#academy-drawer .drawer-tools button').count()<2)throw new Error('Student drawer must contain display and reminder controls');if((await page.locator('#academy-drawer .side-user-details>b').textContent())?.trim()!=='يوسف محمد'||(await page.locator('#academy-drawer .drawer-role-chip').textContent())?.trim()!=='الطالب'||await page.locator('#academy-drawer .drawer-logout').count()!==1)throw new Error('Student drawer identity, role and logout must be clear');await page.screenshot({path:path.join(out,'08-student-drawer-mobile-390px.png'),fullPage:false});await page.locator('#academy-drawer .close-side').click();
+ await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await waitForDrawerOpen('Student');if(await page.locator('#academy-drawer .drawer-tools .theme-mode-control').count()!==1||await page.locator('#academy-drawer .drawer-tools button').count()<2)throw new Error('Student drawer must contain display and reminder controls');if((await page.locator('#academy-drawer .side-user-details>b').textContent())?.trim()!=='يوسف محمد'||(await page.locator('#academy-drawer .drawer-role-chip').textContent())?.trim()!=='الطالب'||await page.locator('#academy-drawer .drawer-logout').count()!==1)throw new Error('Student drawer identity, role and logout must be clear');await page.screenshot({path:path.join(out,'08-student-drawer-mobile-390px.png'),fullPage:false});await page.locator('#academy-drawer .close-side').click();
  await page.setViewportSize({width:1440,height:1000});
  await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
  await check('Student opens the matching private chat thread and refresh keeps messages',async()=>{
@@ -260,7 +261,7 @@ try{
  await page.evaluate(()=>localStorage.removeItem('ward-profile-photo-v1:a1'));
  await page.reload({waitUntil:'domcontentloaded'});
  await page.goto(origin+'/admin',{waitUntil:'domcontentloaded'});
- await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();
+ await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await waitForDrawerOpen('Admin');
  if(await page.locator('#academy-drawer .drawer-tools .theme-mode-control').count()!==1||await page.locator('#academy-drawer .drawer-tools button').count()<2)throw new Error('Admin drawer must contain display and reminder controls');
  if((await page.locator('#academy-drawer .side-user-details>b').textContent())?.trim()!=='مدير الأكاديمية'||(await page.locator('#academy-drawer .drawer-role-chip').textContent())?.trim()!=='الأدمن'||await page.locator('#academy-drawer .drawer-logout').count()!==1)throw new Error('Admin drawer identity, role and logout must be clear');
  await page.screenshot({path:path.join(out,'11-admin-drawer-mobile-390px.png'),fullPage:false});
