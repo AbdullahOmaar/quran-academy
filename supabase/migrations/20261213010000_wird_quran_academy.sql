@@ -625,7 +625,15 @@ declare
   v_data jsonb;
   v_status text;
   v_message text;
-  v_state text;\n  v_surah_name text;\n  v_range_text text;\n  v_range_match text[];\n  v_surah_id smallint;\n  v_ayah_from smallint;\n  v_ayah_to smallint;\n  v_ayah_count smallint;\n  v_assessment jsonb;
+  v_state text;
+  v_surah_name text;
+  v_range_text text;
+  v_range_match text[];
+  v_surah_id smallint;
+  v_ayah_from smallint;
+  v_ayah_to smallint;
+  v_ayah_count smallint;
+  v_assessment jsonb;
 begin
   select * into v_op
   from quran_academy.offline_operations
