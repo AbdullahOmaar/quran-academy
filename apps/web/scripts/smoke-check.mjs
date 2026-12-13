@@ -1,6 +1,7 @@
 import { readFileSync, existsSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const app=readFileSync('src/App.tsx','utf8')
+const sync=readFileSync('src/lib/sync.tsx','utf8')
 const styles=readFileSync('src/styles.css','utf8')
 const design=readFileSync('src/design-system.css','utf8')
 const entry=readFileSync('src/main.tsx','utf8')
@@ -175,6 +176,15 @@ assert.ok(!app.includes("['/student?tab=profile'") && !app.includes("['/teacher?
 assert.ok(app.includes('className="chat-workspace"') && styles.includes('.chat-workspace .chat-compose{position:sticky;bottom:0') && styles.includes('.chat-workspace .chat-messages{flex:1 1 auto'),'Chat composer must stay visible at the bottom while messages scroll.');
 console.log('PASS: role-specific profile entrypoint and bottom-pinned student/teacher chat composer are covered.');
 
+// OS-206: real account authentication must be resolved from Supabase Auth and academy membership, never user-editable metadata.
+assert.ok(sync.includes("supabase.auth.signInWithPassword")&&sync.includes("supabase.auth.getUser()")&&sync.includes("supabase.auth.signOut()"),'Real academy login, session restoration and logout must use Supabase Auth.');
+assert.ok(sync.includes(".from('profiles')")&&sync.includes(".from('academy_memberships')")&&sync.includes(".eq('user_id', authUser.id)")&&sync.includes(".eq('is_active', true)"),'Authenticated accounts must resolve their own profile and active academy membership.');
+assert.ok(sync.includes("membership.role === 'owner' || membership.role === 'admin'")&&sync.includes(".from(table)")&&sync.includes(".eq('membership_id', membership.id)"),'Role and stable person ID must come from trusted membership/domain rows, not client metadata.');
+assert.ok(sync.includes("if (!config) throw new Error")&&sync.includes("await supabase.auth.signOut()")&&!sync.includes('SUPABASE_SERVICE_ROLE_KEY'),'Auth configuration failures must be explicit; invalid memberships must be signed out and no service-role key may enter the browser.');
+assert.ok(app.includes("if(authConfigured)return null")&&app.includes("allowDemo={!authConfigured}")&&app.includes("{!authConfigured&&<div className=\"demo-access\""),'Configured deployments must not silently fall back to local demo accounts.');
+assert.ok(app.includes("restoreAcademySession()")&&app.includes("signInAcademy(email,password)")&&app.includes("authConfigured?'ward-people-auth-v1':'ward-people-v1'"),'Authenticated sessions and browser data must be isolated from the demo session and demo seed data.');
+console.log('PASS: Supabase Auth identity, active membership, role mapping and demo isolation contracts.');
+ 
 // Owner-requested app shell and role-permission invariants.
 assert.ok(app.includes('aria-controls="academy-drawer"') && app.includes('className={mobile?\'sidebar open\':\'sidebar\'}'),'Profile photo must open the left navigation drawer; no persistent sidebar is allowed.');
 assert.ok(app.includes('language-toggle') && app.includes('aria-label="الإشعارات"') && app.includes('top-avatar-button'),'App bar must be limited to language, notifications and profile photo.');
