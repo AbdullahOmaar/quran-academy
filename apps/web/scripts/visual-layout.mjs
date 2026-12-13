@@ -105,8 +105,8 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
       if(viewport.width===390){
         await page.locator('.top-translate-toggle').click();
         await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
-        await page.waitForFunction(()=>document.querySelector('.side-nav')?.innerText.includes('Overview'));
-        const english=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.side-nav')?.innerText||''}));
+        await page.waitForFunction(()=>document.querySelector('.side-nav')?.textContent.includes('Overview'));
+        const english=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.side-nav')?.textContent||''}));
         if(english.lang!=='en'||english.dir!=='ltr'||english.bodyDir!=='ltr') failures.push(role+'/english-390: document language and direction did not switch');
         if(!english.nav.includes('Overview')||english.nav.includes('نظرة عامة')) failures.push(role+'/english-390: shared navigation was not translated');
         await page.screenshot({path:path.join(out,role+'-english-390.png'),fullPage:true});
@@ -139,18 +139,18 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
 
     await page.locator('.top-translate-toggle').click();
     await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
-    await page.waitForFunction(()=>document.querySelector('.side-nav')?.innerText.includes('Overview'));
+    await page.waitForFunction(()=>document.querySelector('.side-nav')?.textContent.includes('Overview'));
     const englishDrawer=page.locator('#academy-drawer.sidebar');
     const hiddenEnglishDrawer=await englishDrawer.boundingBox();
     if(!hiddenEnglishDrawer||hiddenEnglishDrawer.x>=0) failures.push('admin/english/390: closed drawer should be positioned off the left edge');
-    const adminEnglishNav=await page.locator('.side-nav').innerText();
+    const adminEnglishNav=await page.locator('.side-nav').evaluate(el=>el.textContent||'');
     if(!adminEnglishNav.includes('Overview')||adminEnglishNav.includes('نظرة عامة')) failures.push('admin/english-390: shared navigation was not translated');
     await page.screenshot({path:path.join(out,'admin-english-390.png'),fullPage:true});
     await page.reload({waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
-    await page.waitForFunction(()=>document.querySelector('.side-nav')?.innerText.includes('Overview'));
+    await page.waitForFunction(()=>document.querySelector('.side-nav')?.textContent.includes('Overview'));
     await page.screenshot({path:path.join(out,'admin-english-persisted-390.png'),fullPage:true});
-    const englishShell=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.side-nav')?.innerText||'',greeting:document.querySelector('.app-topbar b')?.innerText||''}));
+    const englishShell=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.side-nav')?.textContent||'',greeting:document.querySelector('.app-topbar b')?.innerText||''}));
     if(englishShell.lang!=='en'||englishShell.dir!=='ltr'||englishShell.bodyDir!=='ltr') failures.push('admin/english/390: root/body language direction mismatch');
     if(!englishShell.nav.includes('Overview')||englishShell.nav.includes('نظرة عامة')) failures.push('admin/english/390: navigation did not translate');
     if(!englishShell.greeting.includes('Welcome')) failures.push('admin/english/390: greeting did not translate');
