@@ -767,3 +767,7 @@ body[data-theme="dark"] .person-profile-details,body[data-theme="dark"] .student
 :root[dir="ltr"] #academy-drawer.sidebar:not(.open){left:0!important;right:auto!important;inset-inline-start:0!important;inset-inline-end:auto!important;transform:translate3d(-110%,0,0)!important;visibility:hidden!important;pointer-events:none!important;z-index:1005!important}
 :root[dir="ltr"] #academy-drawer.sidebar.open{left:0!important;right:auto!important;inset-inline-start:0!important;inset-inline-end:auto!important;transform:translate3d(0,0,0)!important;visibility:visible!important;pointer-events:auto!important;z-index:1005!important}
 .sidebar-scrim{z-index:1001!important}
+
+
+/* G1e root fix: the global scrim sits above the RTL drawer unless the open drawer joins its top layer too. */
+.sidebar.open{z-index:1005!important;visibility:visible!important;pointer-events:auto!important}
