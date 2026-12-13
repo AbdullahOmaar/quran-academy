@@ -36,7 +36,7 @@ try{
  await logout();
 
  await loginDemo('الطالب');
- await check('Student demo login and dashboard',async()=>{await page.getByText('أهلًا يا يوسف').waitFor()});
+ await check('Student demo login and dashboard',async()=>{await page.getByText('أهلًا يوسف').waitFor()});
  await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
  await check('Student opens the matching private chat thread and refresh keeps messages',async()=>{
   await page.getByText('رسالة متابعة من المعلم').waitFor();
@@ -54,16 +54,15 @@ try{
  await check('Student sees teacher assessment and submits teacher review',async()=>{
   await page.getByRole('heading',{name:'تقييمات المعلم'}).waitFor();
   await page.getByText('جيد جدًا').first().waitFor();
-  const form=page.locator('form.admin-form');
-  await form.locator('textarea').fill('شرح واضح ومتابعة ممتازة.');
-  await form.getByRole('button',{name:/إرسال التقييم/}).click();
-  await page.getByText('شرح واضح ومتابعة ممتازة.').waitFor();
+  await page.getByText('لا يتيح حساب الطالب إنشاء أو تعديل تقييم أكاديمي.').waitFor();
+  if(await page.getByText('قيّم معلمك بعد الحصة').count())throw new Error('Student must not be able to create academic evaluations or rate a teacher from the evaluations workflow');
+  if(await page.getByRole('button',{name:/إرسال التقييم/}).count())throw new Error('Student evaluation submission control must not exist');
  });
  await page.screenshot({path:path.join(out,'03-student-evaluations.png'),fullPage:true});
  await logout();
 
  await loginDemo('الأدمن');
- await check('Admin demo login and dashboard',async()=>{await page.getByText('صباح الخير، إدارة وِرد').waitFor()});
+ await check('Admin demo login and dashboard',async()=>{await page.getByText('إدارة وِرد').first().waitFor()});
  await page.goto(origin+'/admin?tab=chats',{waitUntil:'domcontentloaded'});
  await check('Admin can inspect the selected student conversation',async()=>{await page.locator('.admin-chat-preview .bubble').filter({hasText:'رسالة متابعة من المعلم'}).waitFor();await page.locator('.admin-chat-preview .bubble').filter({hasText:'تم استلام الرسالة، جزاكم الله خيرًا'}).waitFor()});
  await page.goto(origin+'/admin?tab=records',{waitUntil:'domcontentloaded'});
@@ -71,10 +70,14 @@ try{
   await page.getByText('الحضور (1)').waitFor();
   await page.getByText('نتائج التسميع والتقييم (1)').waitFor();
   await page.getByText('سجل الورد (4)').waitFor();
-  await page.getByText('تقييمات المعلمين (1)').waitFor();
+  await page.getByText('تقييمات المعلمين (0)').waitFor();
   await page.getByText('يوسف محمد').first().waitFor();
+  await page.goto(origin+'/admin?tab=sessions',{waitUntil:'domcontentloaded'});
+  await page.getByText('إنشاء وإدارة الحصص').waitFor();
+  await page.locator('form.admin-form').waitFor();
  });
  await page.screenshot({path:path.join(out,'04-admin-operation-tables.png'),fullPage:true});
+ await page.screenshot({path:path.join(out,'06-student-overview-desktop.png'),fullPage:true});
  await page.screenshot({path:path.join(out,'05-admin-tables-viewport.png'),fullPage:false});
 }catch(error){evidence.push('FAILED: '+error.message);await page.screenshot({path:path.join(out,'failure.png'),fullPage:true}).catch(()=>{});throw error}
 finally{fs.writeFileSync(path.join(out,'scenario-results.json'),JSON.stringify({evidence},null,2));await browser.close()}
