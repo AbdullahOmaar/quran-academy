@@ -183,7 +183,7 @@ assert.ok(sync.includes("supabase.auth.signInWithPassword")&&sync.includes("supa
 assert.ok(sync.includes(".from('profiles')")&&sync.includes(".from('academy_memberships')")&&sync.includes(".eq('user_id', authUser.id)")&&sync.includes(".eq('is_active', true)"),'Authenticated accounts must resolve their own profile and active academy membership.');
 assert.ok(sync.includes("membership.role === 'owner' || membership.role === 'admin'")&&sync.includes(".from(table)")&&sync.includes(".eq('membership_id', membership.id)"),'Role and stable person ID must come from trusted membership/domain rows, not client metadata.');
 assert.ok(sync.includes("if (!config) throw new Error")&&sync.includes("await supabase.auth.signOut()")&&!sync.includes('SUPABASE_SERVICE_ROLE_KEY'),'Auth configuration failures must be explicit; invalid memberships must be signed out and no service-role key may enter the browser.');
-assert.ok(app.includes("if(authConfigured)return null")&&app.includes("allowDemo={!authConfigured}")&&app.includes("{!authConfigured&&<div className=\"demo-access\""),'Configured deployments must not silently fall back to local demo accounts.');
+assert.ok(app.includes("if(authConfigured)return null")&&app.includes("allowDemo={!authConfigured}")&&app.includes("<div className=\"demo-access\">"),'Demo shortcuts stay visible on login; configured deployments still authenticate through Supabase, never local fallback.');
 assert.ok(app.includes('const authScope=authConfigured?(user?.authUserId||user?.id||\'anonymous\'):\'demo\'')&&app.includes('keyRef.current!==key')&&app.includes('readStoredState(key,initialRef.current)'),'Persisted state must reload safely when the active Auth identity changes.');
 assert.ok(app.includes('ward-profile-v1-${role}-${userId}')&&app.includes('userId={user.id}')&&app.includes('ward-notifications-auth-${user.authUserId||user.id}')&&app.includes('ward-people-auth-${authScope}'),'Profile, notifications and app records must be partitioned by stable account identity.');
 assert.ok(sync.includes('const userScope = `-auth-${user.id}`')&&sync.includes('readOutbox().filter(item => item.storageKey.includes(userScope))'),'A logged-in account may only flush its own scoped local snapshots.');
@@ -373,3 +373,11 @@ assert.ok(scenario.includes("Original pre-PR2 app bar structure is restored")&&s
 
 assert.ok(app.includes('tab===\'profile\'&&<><PageTitle eyebrow="حساب الإدارة" title="ملفي الشخصي"')&&app.includes('{user.email} · مدير الأكاديمية'),'The admin avatar route must resolve to a real admin profile page.');
 assert.ok(scenario.includes("mobile-toggle")&&scenario.includes("top-translate-toggle")&&scenario.includes("notification-dot")&&scenario.includes("adminProfile.getAttribute('href')")&&scenario.includes("11-admin-drawer-mobile-390px.png")&&scenario.includes("08-student-drawer-mobile-390px.png")&&scenario.includes("drawer.left < -1"),'Role scenarios must assert the original RTL header structure, active-role avatar destinations and physical-left drawer position.');
+
+
+// Group 6 / finance: invoices and manual transfer proofs must persist through authenticated services.
+const financeSync=readFileSync('src/lib/sync.tsx','utf8');
+const financeSchema=readFileSync('../../supabase/schema.sql','utf8');
+assert.ok(financeSync.includes('loadAcademyFinance')&&financeSync.includes('createAcademyInvoice')&&financeSync.includes('submitAcademyPaymentProof')&&financeSync.includes('reviewAcademyPaymentProof'),'Finance UI must use authenticated invoice and proof persistence services.');
+assert.ok(financeSchema.includes('create table if not exists quran_academy.payment_submissions')&&financeSchema.includes('review_payment_submission')&&financeSchema.includes('private.is_student_self')&&financeSchema.includes('private.is_academy_admin'),'Payment proofs must have tenant and student/admin authorization plus atomic review.');
+assert.ok(app.includes('submitAcademyPaymentProof(id,reference)')&&app.includes('reviewAcademyPaymentProof(i.id,true)')&&app.includes('createAcademyInvoice({studentId,amount:value,dueDate})'),'Student proof submission, admin review and invoice creation must be wired to server persistence.');

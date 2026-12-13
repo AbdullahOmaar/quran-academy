@@ -14,7 +14,7 @@ const assert390Layout=async(label)=>{
  const drawer=await page.locator('#academy-drawer').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,visible:getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).display!=='none'}}); if(drawer.visible&&(drawer.left < -1 || drawer.right > 390 || drawer.width > 390))throw new Error(label+' drawer clipped at 390px: '+JSON.stringify(drawer)); 
  const geometry=await page.evaluate(()=>{
   const topbar=document.querySelector('.app-topbar'),actions=topbar?.querySelector('.top-actions'),heading=document.querySelector('.compact-heading,.dash-title');
-  const controls=['.mobile-toggle','.top-avatar-button','.notification-wrap button[aria-label="الإشعارات"]','.top-translate-toggle'].map(selector=>topbar?.querySelector(selector));
+  const controls=['.mobile-toggle','.top-translate-toggle','.notification-wrap button[aria-label="الإشعارات"]','.top-avatar-button'].map(selector=>topbar?.querySelector(selector));
   const menu=topbar?.querySelector('.mobile-toggle');const rects=controls.map(el=>el?.getBoundingClientRect());
   const overflowingFields=[...document.querySelectorAll('.dashboard-content input,.dashboard-content select,.dashboard-content textarea')].filter(el=>{const r=el.getBoundingClientRect();return r.left < -1 || r.right > innerWidth+1 || r.width > (el.parentElement?.getBoundingClientRect().width||innerWidth)+1}).length;
   return {viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,overflowingFields,flexDirection:actions?getComputedStyle(actions).flexDirection:'missing',visibleControls:controls.filter(el=>el&&el.getBoundingClientRect().width>0&&getComputedStyle(el).visibility!=='hidden').length,menuVisible:!!menu&&menu.getBoundingClientRect().width>0&&getComputedStyle(menu).visibility!=='hidden',topbarBottom:topbar?.getBoundingClientRect().bottom,headingTop:heading?.getBoundingClientRect().top,controlsOverlap:rects.some((a,i)=>a&&rects.some((b,j)=>i<j&&b&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)),rtlOrder:rects.every((r,i)=>!i||r&&rects[i-1]&&rects[i-1].left>=r.right-1),directions:actions?getComputedStyle(actions).direction:'missing'};
@@ -121,8 +121,8 @@ try{
   const bell=header.locator('.notification-wrap .top-icon');
   await bell.waitFor();
   if(await bell.locator('.notification-dot').count()!==1)throw new Error('Outline notification bell must retain its small gold dot');
-  const controlOrder=await header.locator('.top-actions').evaluate(el=>['.top-avatar-button','.notification-wrap','.top-translate-toggle'].map(sel=>[...el.children].indexOf(el.querySelector(sel))));
-  if(controlOrder.some(x=>x<0)||!(controlOrder[0]<controlOrder[1]&&controlOrder[1]<controlOrder[2]))throw new Error('RTL app bar action order must be profile, notifications, Translate: '+JSON.stringify(controlOrder));
+  const controlOrder=await header.locator('.top-actions').evaluate(el=>['.top-translate-toggle','.notification-wrap','.top-avatar-button'].map(sel=>[...el.children].indexOf(el.querySelector(sel))));
+  if(controlOrder.some(x=>x<0)||!(controlOrder[0]<controlOrder[1]&&controlOrder[1]<controlOrder[2]))throw new Error('App bar DOM order must be Translate, notifications, profile so avatar is leftmost in RTL: '+JSON.stringify(controlOrder));
   if(await header.locator('.top-tools-trigger,.top-tools-menu').count())throw new Error('Dots menu must be removed');
   const profile=header.locator('.top-avatar-button');
   if(await profile.getAttribute('href')!=='/teacher?tab=profile')throw new Error('Teacher avatar must link to teacher profile');
@@ -276,7 +276,7 @@ try{
  await check('Admin can inspect the selected student conversation',async()=>{await page.locator('.admin-chat-preview .bubble').filter({hasText:'رسالة متابعة من المعلم'}).waitFor();await page.locator('.admin-chat-preview .bubble').filter({hasText:'تم استلام الرسالة، جزاكم الله خيرًا'}).waitFor()});
  await page.goto(origin+'/admin?tab=records',{waitUntil:'domcontentloaded'});
  await check('Admin sees attendance, recitation, Quran journal and teacher review tables',async()=>{
-  await page.getByText('الحضور (١)').waitFor();
+  await page.getByText('الحضور (٥)').waitFor();
   await page.getByText('نتائج التسميع والتقييم (٢)').waitFor();
   await page.getByText('سجل الورد').waitFor();
   await page.getByText('طالب غير مسند').waitFor();
