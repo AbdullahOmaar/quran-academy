@@ -268,3 +268,6 @@ assert.ok(app.includes('item.role===senderRole?\'mine\':\'\'' )&&!app.includes("
 // Profile changes survive component unmount/remount.
 assert.ok(app.includes('ward-profile-v1-${role}-${initialName}'),'Profile text is persisted in local storage per account/role.');
 console.log('PASS: group capacity, chat sender identity and profile persistence.');
+
+assert.ok(app.includes("people.find(p=>p.email===email.trim()&&p.active!==false)")&&app.includes("item.id===p.id?{...item,active:item.active===false}:item"),'Disabled local accounts must be blocked from login and admin must be able to re-enable them.');
+console.log('PASS: local account disable/enable guard.');
