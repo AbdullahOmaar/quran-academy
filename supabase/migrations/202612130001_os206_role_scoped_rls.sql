@@ -283,4 +283,23 @@ drop trigger if exists protect_session_credits_identity on quran_academy.session
 create trigger protect_session_credits_identity before update on quran_academy.session_credits
 for each row execute function private.prevent_sensitive_row_reassignment();
 
+
+create or replace function quran_academy.guardian_student_roster()
+returns table(student_id uuid, student_name text, current_level text)
+language sql stable security definer set search_path = ''
+as $
+  select s.id, p.full_name, s.current_level
+  from quran_academy.student_guardians sg
+  join quran_academy.guardians g on g.id=sg.guardian_id and g.academy_id=sg.academy_id
+  join quran_academy.academy_memberships gm on gm.id=g.membership_id and gm.academy_id=g.academy_id
+  join quran_academy.students s on s.id=sg.student_id and s.academy_id=sg.academy_id
+  join quran_academy.academy_memberships sm on sm.id=s.membership_id and sm.academy_id=s.academy_id
+  join quran_academy.profiles p on p.id=sm.user_id
+  where gm.user_id=(select auth.uid()) and gm.is_active and gm.role='guardian'
+    and sg.can_view_reports;
+$;
+revoke all on function quran_academy.guardian_student_roster() from public,anon;
+grant execute on function quran_academy.guardian_student_roster() to authenticated;
+
+
 commit;
