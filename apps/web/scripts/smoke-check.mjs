@@ -170,14 +170,14 @@ assert.ok(!app.includes('active={nav.find(x=>x[0]===tab)'),'Role shell must not 
 console.log('PASS: logical sidebar alignment and responsive card grid regression guards.');
 
 // Profile entrypoint and pinned chat composer regressions.
-assert.ok(app.includes('top-avatar-button') && app.includes('to={`${roleHomes[user.role]}?tab=profile`}'),'The profile entrypoint must live inside the left drawer opened by the top-bar avatar.');
+assert.ok(app.includes('className="top-avatar top-avatar-button" to={`${roleHomes[user.role]}?tab=profile`}')&&app.includes('className="top-icon menu-toggle"')&&app.includes('onClick={()=>{setMobile(value=>!value);setNotificationsOpen(false)}}'),'The top-bar avatar must navigate to the active role profile; the separate menu button must open the drawer.');
 assert.ok(!app.includes("['/student?tab=profile'") && !app.includes("['/teacher?tab=profile'"),'Student and teacher profile entrypoints must be consolidated into the top-bar avatar.');
 assert.ok(app.includes('className="chat-workspace"') && styles.includes('.chat-workspace .chat-compose{position:sticky;bottom:0') && styles.includes('.chat-workspace .chat-messages{flex:1 1 auto'),'Chat composer must stay visible at the bottom while messages scroll.');
 console.log('PASS: role-specific profile entrypoint and bottom-pinned student/teacher chat composer are covered.');
 
 // Owner-requested app shell and role-permission invariants.
-assert.ok(app.includes('aria-controls="academy-drawer"') && app.includes('className={mobile?\'sidebar open\':\'sidebar\'}'),'Profile photo must open the left navigation drawer; no persistent sidebar is allowed.');
-assert.ok(app.includes('language-toggle') && app.includes('aria-label="الإشعارات"') && app.includes('top-avatar-button'),'App bar must be limited to language, notifications and profile photo.');
+assert.ok(app.includes('aria-controls="academy-drawer"') && app.includes('className={mobile?\'sidebar open\':\'sidebar\'}')&&app.includes('aria-label="فتح القائمة"'),'The explicit menu control must open the left navigation drawer; the drawer stays closed by default.');
+assert.ok(app.includes('language-toggle')&&app.includes('aria-label="الإشعارات"')&&app.includes('top-avatar-button')&&app.includes('menu-toggle')&&styles.includes('.app-topbar{direction:rtl!important;justify-content:flex-start!important;')&&styles.includes('.app-topbar>.top-actions{direction:rtl!important;flex-direction:row!important;'),'App bar must contain exactly four controls in explicit RTL order: language, notifications, profile, menu.');
 assert.ok(app.includes('لا يتيح حساب الطالب إنشاء أو تعديل تقييم أكاديمي') && !app.includes('قيّم معلمك بعد الحصة'),'Student evaluations are read-only; only teacher assessments are accepted as academic evaluations.');
 
 
@@ -334,3 +334,5 @@ assert.ok(app.includes("pending-zero" )&&app.includes("count===0?'pending-zero':
 assert.ok(styles.includes('font-family:Alexandria,sans-serif!important')&&styles.includes('.compact-stats .pending-count.pending-zero::after')&&styles.includes('border-radius:50%'),'The zero ring and numeric score glyphs must use the bundled Alexandria font and an explicit circular zero shape.');
 
 assert.ok(app.includes('function formatScoreDigits(value:number|string)')&&app.includes('function ScoreValue({value}:{value:number|string})')&&app.includes('formatScoreDigits(value)}/5')&&styles.includes('.score-value')&&styles.includes('font-family:"DejaVu Sans",Arial,sans-serif!important'),'Assessment score fractions must use visually distinct 1–5/5 glyphs, not Arabic ٥ that resembles a hollow zero.');
+
+assert.ok(scenario.includes("App bar profile link opens the active role profile")&&scenario.includes("appbar-student-390px.png")&&scenario.includes("appbar-teacher-390px.png")&&scenario.includes("appbar-admin-390px.png"),'All three role app bars must have 390px screenshots and avatar navigation coverage.');
