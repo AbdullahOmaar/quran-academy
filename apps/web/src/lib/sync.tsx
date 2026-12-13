@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 type SyncState = 'not_configured' | 'waiting_for_auth' | 'pending' | 'synced' | 'error'
 type PendingSnapshot = {
@@ -158,46 +158,20 @@ export async function signOutAcademy(): Promise<void> {
 }
 
 export function SyncIndicator() {
-  const [status, setStatus] = useState(getLocalSyncStatus)
-  const [busy, setBusy] = useState(false)
-  const refresh = async () => {
-    if (busy) return
-    setBusy(true)
-    try {
-      const result = await flushLocalOutbox()
-      setStatus({ ...getLocalSyncStatus(), state: result.state, message: result.message })
-    } finally {
-      setBusy(false)
-    }
-  }
+  // Keep background synchronization mounted without rendering a status badge.
   useEffect(() => {
-    let alive = true
-    const sync = async () => {
-      const result = await flushLocalOutbox()
-      if (alive) setStatus({ ...getLocalSyncStatus(), state: result.state, message: result.message })
-    }
+    const sync = async () => { await flushLocalOutbox() }
     void sync()
     const timer = window.setInterval(() => { void sync() }, 15000)
     const onOnline = () => { void sync() }
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === OUTBOX_KEY && alive) setStatus(getLocalSyncStatus())
-    }
     const onVisibility = () => { if (document.visibilityState === 'visible') void sync() }
     window.addEventListener('online', onOnline)
-    window.addEventListener('storage', onStorage)
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
-      alive = false
       window.clearInterval(timer)
       window.removeEventListener('online', onOnline)
-      window.removeEventListener('storage', onStorage)
       document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [])
-  const tone = status.state === 'synced' ? 'sync-ok' : status.state === 'error' ? 'sync-error' : 'sync-pending'
-  const label = status.state === 'synced' ? 'تم الإرسال' : status.state === 'not_configured' ? (status.pending ? `محفوظ محليًا · ${status.pending}` : 'محلي فقط') : status.state === 'error' ? 'فشل الإرسال' : status.pending ? `بانتظار الإرسال · ${status.pending}` : 'بانتظار الدخول'
-  return <button type="button" className={`sync-indicator ${tone}`} title={status.message} aria-label={status.message} aria-live="polite" onClick={()=>void refresh()} disabled={busy}>
-    <span className={`sync-dot ${busy?'sync-dot-busy':''}`} />
-    {busy ? 'جارٍ التحقق…' : label}
-  </button>
+  return null
 }
