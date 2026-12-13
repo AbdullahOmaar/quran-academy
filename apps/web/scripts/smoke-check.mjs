@@ -97,3 +97,13 @@ for(const selector of ['.calendar-today-btn','.chat-messages','.bubble','.empty'
 assert.ok(styles.includes('Full-app mobile alignment pass'),'Global mobile alignment guard must exist');
 for(const selector of ['.app-main{display:block;width:100%','.dashboard-content{display:block;width:100%','.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))','.fb-profile{margin-inline:0}','.chat-panel{overflow:hidden}','.table-wrap,.table-responsive,.records-table-wrap']) assert.ok(styles.includes(selector),'Missing mobile alignment rule: '+selector);
 assert.ok(styles.includes('max-width:100vw') && styles.includes('overflow-x:clip'),'Mobile viewport must not shift horizontally');
+
+
+// Shared shell geometry regression checks: reserve sidebar space once on desktop,
+// then remove it completely on mobile. Keep the dashboard container centered.
+assert.ok(styles.includes('Shared application shell — single source of truth'),'Shared shell geometry patch must exist');
+assert.ok(styles.includes('.app-shell>.app-main{margin-inline-end:255px}'),'Desktop shell must reserve the sidebar once');
+assert.ok(styles.includes('.app-shell>.app-main{margin-inline-end:225px}'),'Tablet shell must reserve the tablet sidebar once');
+assert.ok(styles.includes('.app-shell>.app-main{') && styles.includes('margin:0!important'),'Mobile shell must reset the shared main margin');
+assert.ok(styles.includes('.app-main>.dashboard-content{') && styles.includes('margin-inline:auto'),'Dashboard content must be centered within the shared main area');
+assert.ok(styles.includes('inset-inline:0') && styles.includes('width:100%'),'Mobile main container must anchor to both viewport inline edges');
