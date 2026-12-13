@@ -187,7 +187,7 @@ function sessionDateLabel(date:string){return new Date(date+'T12:00:00').toLocal
 function Brand(){return <Link to="/" className="brand"><span className="brand-symbol"><BookOpen size={25}/><i/></span><span><b>وِرد</b><small>أكاديمي</small></span></Link>}
 function Button({children,onClick,kind='primary',type='button',disabled=false}:{children:ReactNode;onClick?:()=>void;kind?:'primary'|'light'|'outline'|'danger';type?:'button'|'submit';disabled?:boolean}){return <button type={type} disabled={disabled} onClick={onClick} className={`btn ${kind}`}>{children}</button>}
 function PublicHeader(){const {language,setLanguage,t}=useAcademyLanguage();return <header className="public-header wrap"><Brand/><div className="public-header-actions"><button type="button" className="public-language-toggle" onClick={()=>setLanguage(language==='ar'?'en':'ar')} aria-label={language==='ar'?'Switch language to English':'تغيير اللغة إلى العربية'}>{language==='ar'?'EN':'عربي'}</button><Link className="btn primary small" to="/login">{t('public.login')} <ArrowLeft size={16}/></Link></div></header>}
-function Footer(){return <footer className="footer"><div className="wrap foot-inner"><Brand/><p>{t('public.footer')}</p><span>© 2026 وِرد أكاديمي</span></div></footer>}
+function Footer(){const {t}=useAcademyLanguage();return <footer className="footer"><div className="wrap foot-inner"><Brand/><p>{t('public.footer')}</p><span>© 2026 وِرد أكاديمي</span></div></footer>}
 
 function HomePage({onDemoLogin,allowDemo}:{onDemoLogin:(u:User)=>void;allowDemo:boolean}){const {language,t}=useAcademyLanguage();return <div className="public-page" dir={language==='ar'?'rtl':'ltr'}><PublicHeader/><main>
   <section className="landing-hero">
