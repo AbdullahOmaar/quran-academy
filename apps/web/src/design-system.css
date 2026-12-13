@@ -1050,3 +1050,5 @@ body[data-theme="dark"] .sync-error{background:#402b29!important;color:#edb2a9!i
  .overview-action-grid{grid-template-columns:1fr}.overview-lower{grid-template-columns:1fr}
  .overview-date{font-size:10px}
 }
+.dashboard-content input,.dashboard-content select,.dashboard-content textarea{box-sizing:border-box;max-width:100%;min-width:0}
+.dashboard-content label{min-width:0}
