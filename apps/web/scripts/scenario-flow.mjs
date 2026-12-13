@@ -79,7 +79,11 @@ try{
  await logout();
 
  await loginDemo('الطالب');
- await check('Student demo login and dashboard',async()=>{await page.getByText('أهلًا يوسف').waitFor()});
+ await check('Student demo login and dashboard with stats-shortcuts-next order',async()=>{
+  await page.getByText('أهلًا يوسف').waitFor();
+  const order=await page.locator('.student-overview').evaluate(root=>['.compact-stats','.compact-links','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
+  if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Student overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
+ });
  await page.screenshot({path:path.join(out,'06-student-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await assert390Layout('Student overview');
@@ -114,7 +118,11 @@ try{
  await logout();
 
  await loginDemo('الأدمن');
- await check('Admin demo login and dashboard',async()=>{await page.locator('.compact-heading h1').filter({hasText:'نظرة عامة'}).waitFor()});
+ await check('Admin demo login and dashboard with stats-shortcuts-next order',async()=>{
+  await page.locator('.compact-heading h1').filter({hasText:'نظرة عامة'}).waitFor();
+  const order=await page.locator('.admin-overview').evaluate(root=>['.compact-stats','.compact-admin-actions','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
+  if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Admin overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
+ });
  await page.screenshot({path:path.join(out,'09-admin-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await assert390Layout('Admin overview');
