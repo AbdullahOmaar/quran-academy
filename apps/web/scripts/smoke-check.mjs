@@ -8,6 +8,11 @@ assert.ok(entry.includes("import './design-system.css'"),'Unified design system 
 for(const token of ['Alexandria,sans-serif','--ui-border:#e6e8df','--ui-focus:#087477']) assert.ok(design.includes(token),`Missing design token ${token}`)
 for(const selector of ['.fb-edit-panel input','.admin-form input','.login-card input','.panel,.stat-card,.journal-card']) assert.ok(design.includes(selector),`Missing visual refresh for ${selector}`)
 assert.ok(design.includes(':focus') && design.includes('box-shadow:0 0 0 3px'),'Fields must have a visible keyboard focus state')
+
+for(const selector of [':where(input:not([type=checkbox])',':where(select)',':where(textarea)',':where(input[type=date]',':where(input[type=time]',':where(input[type=checkbox]',':where(input[type=radio]',':where(input[type=file]',':where(.class-row,.student-row,.person-row']) assert.ok(design.includes(selector),`Missing academy-wide field/card styling: ${selector}`)
+assert.ok(design.includes('background-image:url("data:image/svg+xml'),'Select fields must have a custom dropdown indicator')
+assert.ok(design.includes('form label:has(input[type=checkbox])'),'Choice controls must have aligned labels')
+
 assert.ok(design.includes('@media(max-width:720px)'),'Form and card refresh must include mobile sizing')
 for(const route of ['path="/"','path="/login"','path="/student/*"','path="/teacher/*"','path="/admin/*"']) assert.ok(app.includes(route),`Missing ${route}`)
 for(const phrase of ['ملفي الشخصي','الكاليندر','حصصي','سجل الورد','طلابي','التقييم','طلبات التأجيل','الشات','إضافة معلم أو طالب','إنشاء حصة جديدة']) assert.ok(app.includes(phrase),`Missing feature ${phrase}`)
