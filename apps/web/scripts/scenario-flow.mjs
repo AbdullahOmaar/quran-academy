@@ -30,6 +30,15 @@ try{
  await check('Teacher records attendance',async()=>{await page.locator('.quick-attendance select').selectOption('present');await page.locator('.quick-attendance .quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: حاضر').waitFor()});
  await check('Teacher records recitation assessment and Quran journal entry',async()=>{await page.locator('.quick-recitation .quick-save-btn').click();await page.getByText('حفظ نتيجة التسميع').waitFor()});
  await check('Teacher finishes session',async()=>{await page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'إنهاء الحصة'}).click();await page.getByText('الحصة مكتملة').waitFor()});
+ await page.goto(origin+'/teacher?tab=students',{waitUntil:'domcontentloaded'});
+ await check('Teacher can access assigned student evaluation workflow',async()=>{
+  await page.getByText('يوسف محمد').first().click();
+  await page.getByText('تقييم طالب بعد الحصة').waitFor();
+  const form=page.locator('form.admin-form');
+  await form.locator('textarea').first().fill('إتقان جيد مع متابعة مخارج الحروف.');
+  await form.getByRole('button',{name:/حفظ التقييم/}).click();
+  await page.getByText('إتقان جيد مع متابعة مخارج الحروف.').waitFor();
+ });
  await page.goto(origin+'/teacher?tab=chat',{waitUntil:'domcontentloaded'});
  await check('Teacher sends a message in the selected student thread',async()=>{await page.locator('.chat-compose input').fill('رسالة متابعة من المعلم');await page.locator('.chat-compose button').click();await page.getByText('رسالة متابعة من المعلم').waitFor()});
  await page.screenshot({path:path.join(out,'02-teacher-session-attendance.png'),fullPage:true});
