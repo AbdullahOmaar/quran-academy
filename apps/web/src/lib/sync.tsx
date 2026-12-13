@@ -21,7 +21,6 @@ const OUTBOX_KEY = 'ward-sync-outbox-v1'
 const TYPED_OUTBOX_KEY = 'ward-typed-outbox-v1'
 type PendingTypedOperation = { operation: AcademyOperation; authUserId: string; accepted: boolean; attempts: number; nextAttemptAt?: string; lastError?: string }
 let client: ReturnType<typeof createClient> | any = null
-let activeFlush: Promise<{ state: SyncState; message: string }> | null = null
 let activeTypedFlush: Promise<{ state: SyncState; message: string }> | null = null
 let lastAuthError: string | null = null
 let activeAuthUserId: string | null = null
