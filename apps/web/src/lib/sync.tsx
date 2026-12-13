@@ -336,3 +336,37 @@ export async function reviewAcademyPaymentProof(invoiceId:string,approve:boolean
  const {error:reviewError}=await client.rpc('review_payment_submission',{target_submission:proof.id,approve})
  if(reviewError)throw new Error(reviewError.message||'تعذرت مراجعة إثبات الدفع.')
 }
+
+
+export type AcademyReportSnapshot = {
+ studentCount:number; teacherCount:number; completedSessions:number;
+ completedAttendance:number; assessments:number; collected:number; outstanding:number;
+}
+export async function loadAcademyReports():Promise<AcademyReportSnapshot>{
+ const config=readConfig();if(!config)throw new Error('تقارير الأكاديمية السحابية غير مهيأة.')
+ const supabase=getClient(config)
+ const {data:{user},error:authError}=await supabase.auth.getUser()
+ if(authError||!user)throw new Error('سجّل الدخول لعرض التقارير.')
+ const [students,teachers,sessions,attendance,assessments,invoices,payments]=await Promise.all([
+  supabase.from('students').select('id',{count:'exact',head:true}).eq('academy_id',config.academyId),
+  supabase.from('teachers').select('id',{count:'exact',head:true}).eq('academy_id',config.academyId),
+  supabase.from('sessions').select('id,status').eq('academy_id',config.academyId),
+  supabase.from('attendance').select('session_id,status').eq('academy_id',config.academyId),
+  supabase.from('recitation_assessments').select('id').eq('academy_id',config.academyId),
+  supabase.from('invoices').select('id,amount,status').eq('academy_id',config.academyId),
+  supabase.from('payments').select('invoice_id,amount').eq('academy_id',config.academyId)
+ ])
+ for(const result of [students,teachers,sessions,attendance,assessments,invoices,payments])if(result.error)throw new Error(result.error.message||'تعذر تحميل بيانات التقارير.')
+ const completedIds=new Set((sessions.data||[]).filter((row:any)=>row.status==='completed').map((row:any)=>row.id))
+ const paidByInvoice=new Map<string,number>()
+ let collected=0
+ for(const row of payments.data||[]){const amount=Number(row.amount)||0;collected+=amount;paidByInvoice.set(row.invoice_id,(paidByInvoice.get(row.invoice_id)||0)+amount)}
+ let outstanding=0
+ for(const row of invoices.data||[]){if(row.status==='draft'||row.status==='void'||row.status==='paid')continue;outstanding+=Math.max(0,Number(row.amount||0)-(paidByInvoice.get(row.id)||0))}
+ return {
+  studentCount:students.count||0,teacherCount:teachers.count||0,
+  completedSessions:completedIds.size,
+  completedAttendance:(attendance.data||[]).filter((row:any)=>completedIds.has(row.session_id)).length,
+  assessments:(assessments.data||[]).length,collected,outstanding
+ }
+}
