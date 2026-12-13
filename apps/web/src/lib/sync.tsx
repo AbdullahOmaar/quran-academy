@@ -197,9 +197,10 @@ export async function signInAcademy(email: string, password: string): Promise<Ac
   const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
   if (error || !data.user) throw new Error('البريد الإلكتروني أو كلمة المرور غير صحيحة.')
   try {
+    const identity = await resolveAcademyIdentity(supabase, data.user, config)
     lastAuthError = null
     await flushLocalOutbox()
-    return await resolveAcademyIdentity(supabase, data.user, config)
+    return identity
   } catch (error) {
     await supabase.auth.signOut()
     throw error
