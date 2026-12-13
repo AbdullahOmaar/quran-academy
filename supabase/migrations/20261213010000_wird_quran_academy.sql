@@ -7,7 +7,7 @@ create extension if not exists pgcrypto;
 -- Application tables live in the explicitly exposed quran_academy API schema.
 create schema if not exists quran_academy;
 revoke all on schema quran_academy from public, anon;
-grant usage on schema quran_academy to authenticated;
+grant usage on schema quran_academy to authenticated, service_role;
 
 create type quran_academy.academy_member_role as enum ('owner','admin','teacher','student','guardian');
 create type quran_academy.session_status as enum ('planned','active','completed','cancelled');
