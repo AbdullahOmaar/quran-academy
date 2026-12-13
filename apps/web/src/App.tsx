@@ -230,7 +230,7 @@ function AdminPage({user,onLogout,sessions,setSessions,postponements,setPostpone
  const [name,setName]=useState(''),[email,setEmail]=useState(''),[phone,setPhone]=useState(''),[role,setRole]=useState('طالب')
  const [sessionTitle,setSessionTitle]=useState(''),[sessionStudent,setSessionStudent]=useState('يوسف محمد'),[sessionTeacher,setSessionTeacher]=useState('الشيخ أحمد عبد الرحمن'),[sessionDate,setSessionDate]=useState('2026-12-14'),[sessionTime,setSessionTime]=useState('19:00'),[sessionDuration,setSessionDuration]=useState('45'),[sessionMode,setSessionMode]=useState<'online'|'in_person'>('online'),[meetingUrl,setMeetingUrl]=useState('')
 
- const chats=[{name:'يوسف محمد',last:chatMessages.at(-1)||'لا توجد رسائل بعد',count:0}]
+ const chats=[{name:'يوسف محمد',last:(chatMessages.length?chatMessages[chatMessages.length-1]:'لا توجد رسائل بعد'),count:0}]
  const [selectedChat,setSelectedChat]=useState('يوسف محمد')
  const nav=[['home','لوحة التحكم'],['people','المستخدمون'],['sessions','الحصص'],['postponements','طلبات التأجيل'],['records','سجلات التشغيل'],['chats','الشات']]
  function addPerson(e:FormEvent){e.preventDefault();const normalizedPhone=phone.replace(/\D/g,'');if(name.trim()&&email.trim()&&/^01[0125][0-9]{8}$/.test(normalizedPhone)&&!people.some(p=>p.email.toLowerCase()===email.trim().toLowerCase())){setPeople(rows=>[...rows,{id:crypto.randomUUID(),name:name.trim(),email:email.trim(),phone:normalizedPhone,role:role as AcademyPerson['role']}]);setName('');setEmail('');setPhone('')}}
