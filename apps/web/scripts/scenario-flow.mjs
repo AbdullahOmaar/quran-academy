@@ -25,7 +25,7 @@ try{
  await page.screenshot({path:path.join(out,'01-home-after-loader.png'),fullPage:true});
 
  await loginDemo('المعلم');
- await check('Teacher demo login and dashboard',async()=>{await page.getByText('إدارة الحصة السريعة').waitFor()});
+ await check('Teacher demo login and dashboard',async()=>{await page.getByText('الحصة والعمل اليومي').waitFor()});
  await check('Teacher starts scheduled session',async()=>{await page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'}).click();await page.getByText('الحصة جارية الآن').waitFor()});
  await check('Teacher records attendance',async()=>{await page.locator('.quick-attendance select').selectOption('present');await page.locator('.quick-attendance .quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: حاضر').waitFor()});
  await check('Teacher records recitation assessment and Quran journal entry',async()=>{await page.locator('.quick-recitation .quick-save-btn').click();await page.getByText('حفظ نتيجة التسميع').waitFor()});
@@ -36,7 +36,7 @@ try{
  await logout();
 
  await loginDemo('الطالب');
- await check('Student demo login and dashboard',async()=>{await page.getByText('رحلتك مستمرة يا يوسف').waitFor()});
+ await check('Student demo login and dashboard',async()=>{await page.getByText('أهلًا يا يوسف').waitFor()});
  await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
  await check('Student opens the matching private chat thread and refresh keeps messages',async()=>{
   await page.getByText('رسالة متابعة من المعلم').waitFor();
@@ -63,7 +63,7 @@ try{
  await logout();
 
  await loginDemo('الأدمن');
- await check('Admin demo login and dashboard',async()=>{await page.getByText('لوحة تحكم وِرد').waitFor()});
+ await check('Admin demo login and dashboard',async()=>{await page.getByText('صباح الخير، إدارة وِرد').waitFor()});
  await page.goto(origin+'/admin?tab=chats',{waitUntil:'domcontentloaded'});
  await check('Admin can inspect the selected student conversation',async()=>{await page.getByText('رسالة متابعة من المعلم').waitFor();await page.getByText('تم استلام الرسالة، جزاكم الله خيرًا').waitFor()});
  await page.goto(origin+'/admin?tab=records',{waitUntil:'domcontentloaded'});
