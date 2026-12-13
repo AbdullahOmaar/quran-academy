@@ -293,3 +293,10 @@ assert.ok(app.includes('{formatDigits(n)}/٥'),'Teacher assessment form options 
 assert.ok(app.includes('className="person-email" dir="ltr"')&&styles.includes('text-overflow:ellipsis'),'Admin account emails remain LTR, single-line and safely truncated.');
 assert.ok(app.includes('role="switch" aria-checked={darkMode}')&&app.includes('className={`theme-switch ${darkMode?\'is-on\':\'\'}`}')&&styles.includes('.theme-switch.is-on'),'Dark mode uses a clear accessible switch.');
 console.log('PASS: journal range/date, Arabic assessment scores, admin identity rows and dark-mode switch.');
+
+
+// Root-cause regressions: zero must use the inherited Arabic UI font; RTL verse/date content is explicitly bidi-isolated; admin user rows use a narrow-screen grid.
+assert.ok(app.includes("function formatPendingCount(value:number){return value===0?'٠':formatDigits(value)}")&&styles.includes('.compact-stats .pending-count{font-family:inherit!important'),'Pending zero must render as a text numeral in the inherited Arabic UI font.');
+assert.ok(app.includes('<bdi dir="ltr">{journalDateLabel(x.d)}</bdi>')&&app.includes('return `${formatDigits(String(day).padStart(2,\'0\'))}/${formatDigits(String(month).padStart(2,\'0\'))}/${formatDigits(String(year))}`')&&styles.includes('.journal-date bdi,.verse-range{direction:ltr;unicode-bidi:isolate'),'Journal date must be fixed-width Arabic-Indic dd/mm/yyyy and bidi-isolated.');
+assert.ok(app.includes('<bdi className="verse-range" dir="ltr">{normalizeVerseRange(x.r)}</bdi>')&&styles.includes('.journal-card h3 small .verse-range{direction:ltr;unicode-bidi:isolate'),'Verse ranges must be sorted and isolated from RTL text.');
+assert.ok(styles.includes('grid-template-columns:36px minmax(0,1fr) auto')&&styles.includes('.person-row .person-main b')&&styles.includes('.person-row .person-main .person-email')&&styles.includes('overflow-wrap:break-word'),'Admin mobile account rows must use a stable grid and prevent vertical character wrapping.');
