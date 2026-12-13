@@ -141,8 +141,14 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
     await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
     await page.waitForFunction(()=>document.querySelector('.side-nav')?.textContent.includes('Overview'));
     const englishDrawer=page.locator('#academy-drawer.sidebar');
+    // Language changes close the drawer and update its direction in the same render;
+    // wait for the CSS transform transition to finish before asserting its final geometry.
+    await page.waitForFunction(()=>{
+      const el=document.querySelector('#academy-drawer.sidebar');
+      return !!el && el.getBoundingClientRect().right<=0;
+    },null,{timeout:3000});
     const hiddenEnglishDrawer=await englishDrawer.boundingBox();
-    if(!hiddenEnglishDrawer||hiddenEnglishDrawer.x>=0) failures.push('admin/english/390: closed drawer should be positioned off the left edge');
+    if(!hiddenEnglishDrawer||hiddenEnglishDrawer.x+hiddenEnglishDrawer.width>0) failures.push('admin/english/390: closed drawer should be positioned fully off the left edge');
     const adminEnglishNav=await page.locator('.side-nav').evaluate(el=>el.textContent||'');
     if(!adminEnglishNav.includes('Overview')||adminEnglishNav.includes('نظرة عامة')) failures.push('admin/english-390: shared navigation was not translated');
     await page.screenshot({path:path.join(out,'admin-english-390.png'),fullPage:true});
