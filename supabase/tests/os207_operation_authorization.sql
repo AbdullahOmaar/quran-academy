@@ -134,6 +134,25 @@ BEGIN
   );
   IF v_result <> 'conflict' THEN RAISE EXCEPTION 'guardian recitation must be denied, got %',v_result; END IF;
 
+  -- Replay the exact stable operation IDs: no duplicate sessions, attendance or recitation rows.
+  SELECT id INTO v_queue_id FROM quran_academy.offline_operations
+  WHERE client_operation_id='66000000-0000-4000-8000-000000000006';
+  UPDATE quran_academy.offline_operations SET status='processing',claimed_by='role-test-replay' WHERE id=v_queue_id;
+  v_result := quran_academy.apply_claimed_academy_operation(v_queue_id,'role-test-replay');
+  IF v_result <> 'applied' THEN RAISE EXCEPTION 'session replay should be idempotent, got %',v_result; END IF;
+
+  SELECT id INTO v_queue_id FROM quran_academy.offline_operations
+  WHERE client_operation_id='68000000-0000-4000-8000-000000000008';
+  UPDATE quran_academy.offline_operations SET status='processing',claimed_by='role-test-replay' WHERE id=v_queue_id;
+  v_result := quran_academy.apply_claimed_academy_operation(v_queue_id,'role-test-replay');
+  IF v_result <> 'applied' THEN RAISE EXCEPTION 'attendance replay should be idempotent, got %',v_result; END IF;
+
+  SELECT id INTO v_queue_id FROM quran_academy.offline_operations
+  WHERE client_operation_id='6b000000-0000-4000-8000-000000000011';
+  UPDATE quran_academy.offline_operations SET status='processing',claimed_by='role-test-replay' WHERE id=v_queue_id;
+  v_result := quran_academy.apply_claimed_academy_operation(v_queue_id,'role-test-replay');
+  IF v_result <> 'applied' THEN RAISE EXCEPTION 'recitation replay should be idempotent, got %',v_result; END IF;
+
   -- Admin can schedule within the academy tenant.
   v_result := pg_temp.os207_apply_test(
     '6f000000-0000-4000-8000-000000000015','6d000000-0000-4000-8000-000000000013',
@@ -142,6 +161,9 @@ BEGIN
   );
   IF v_result <> 'applied' THEN RAISE EXCEPTION 'admin schedule should apply, got %',v_result; END IF;
 
+  SELECT count(*) INTO v_count FROM quran_academy.sessions
+  WHERE academy_id='51000000-0000-4000-8000-000000000001' AND client_operation_id='66000000-0000-4000-8000-000000000006';
+  IF v_count <> 1 THEN RAISE EXCEPTION 'session replay created duplicate rows, got %',v_count; END IF;
   SELECT count(*) INTO v_count FROM quran_academy.attendance
   WHERE academy_id='51000000-0000-4000-8000-000000000001' AND session_id='63000000-0000-4000-8000-000000000013';
   IF v_count <> 1 THEN RAISE EXCEPTION 'attendance should be one row after idempotent command, got %',v_count; END IF;
