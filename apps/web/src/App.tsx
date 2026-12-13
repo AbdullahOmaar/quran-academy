@@ -47,7 +47,7 @@ function Button({children,onClick,kind='primary',type='button',disabled=false}:{
 function PublicHeader(){return <header className="public-header wrap"><Brand/><Link className="btn primary small" to="/login">دخول الأكاديمية <ArrowLeft size={16}/></Link></header>}
 function Footer(){return <footer className="footer"><div className="wrap foot-inner"><Brand/><p>وِردٌ يتجدد، وأثرٌ يبقى.</p><span>© 2026 وِرد أكاديمي</span></div></footer>}
 
-function HomePage(){return <div className="public-page"><PublicHeader/><main>
+function HomePage({onDemoLogin}:{onDemoLogin:(u:User)=>void}){return <div className="public-page"><PublicHeader/><main>
   <section className="landing-hero">
     <div className="hero-pattern"/>
     <div className="wrap landing-grid">
@@ -63,7 +63,10 @@ function HomePage(){return <div className="public-page"><PublicHeader/><main>
       </div>
     </div>
   </section>
-  <section className="landing-bottom"><div className="wrap landing-points"><div><span><GraduationCap/></span><b>تعليم منظم</b><small>حصص ومتابعة بإشراف المعلم</small></div><div><span><CalendarDays/></span><b>مواعيد واضحة</b><small>تقويم موحد للحصص والتأجيلات</small></div><div><BookOpen/></div><div><span><MessageCircle/></span><b>تواصل مباشر</b><small>قنوات تواصل بين الطالب والمعلم والإدارة</small></div></div></section>
+  <section className="demo-home-section"><div className="wrap"><div className="demo-home-heading"><div><span className="eyebrow">جرّب وِرد أكاديمي</span><h2>اختار حساب وابدأ التجربة</h2><p>حسابات تجريبية جاهزة؛ الدخول مباشر بدون إدخال بيانات.</p></div><span className="demo-home-tag"><ShieldCheck size={15}/> بيئة تجريبية</span></div><div className="demo-home-grid">
+    {demoUsers.map(u=><article className="demo-home-card" key={u.id}><div className={`demo-home-avatar ${u.role}`}>{u.name.slice(0,1)}</div><div className="demo-home-info"><span>{roleNames[u.role]}</span><b>{u.name}</b><small>{u.email}</small></div><button className="btn primary demo-home-action" onClick={()=>onDemoLogin(u)}>جرّب كـ {roleNames[u.role]} <ArrowLeft size={15}/></button></article>)}
+  </div><p className="demo-home-note">هذه حسابات عرض ببيانات تجريبية وليست حسابات مستخدمين حقيقية.</p></div></section>
+  <section className="landing-bottom"><div className="wrap landing-points"><div><span><GraduationCap/></span><b>تعليم منظم</b><small>حصص ومتابعة بإشراف المعلم</small></div><div><span><CalendarDays/></span><b>مواعيد واضحة</b><small>تقويم موحد للحصص والتأجيلات</small></div><div><span><BookOpen/></span><b>رحلة قرآنية</b><small>حفظ ومراجعة وإتقان</small></div><div><span><MessageCircle/></span><b>تواصل مباشر</b><small>قنوات تواصل بين الطالب والمعلم والإدارة</small></div></div></section>
 </main><Footer/></div>}
 
 function LoginPage({onLogin}:{onLogin:(u:User)=>void}) {
@@ -242,7 +245,7 @@ export default function App(){
  const [postponements,setPostponements]=useStoredState<PostponementRequest[]>('ward-postponements-v1',[])
  function login(u:User){setUser(u);sessionStorage.setItem('ward-user',JSON.stringify(u))}
  function logout(){setUser(null);sessionStorage.removeItem('ward-user')}
- return <Routes><Route path="/" element={<HomePage/>}/><Route path="/login" element={<LoginPage onLogin={login}/>}/>
+ return <Routes><Route path="/" element={<HomePage onDemoLogin={login}/>}/><Route path="/login" element={<LoginPage onLogin={login}/>}/>
  <Route path="/student/*" element={<Protected user={user} role="student"><StudentPage user={user!} onLogout={logout} sessions={sessions} assessments={assessments} teacherReviews={teacherReviews} setTeacherReviews={setTeacherReviews} postponements={postponements} setPostponements={setPostponements}/></Protected>}/>
  <Route path="/teacher/*" element={<Protected user={user} role="teacher"><TeacherPage user={user!} onLogout={logout} sessions={sessions} setSessions={setSessions} assessments={assessments} teacherReviews={teacherReviews} setAssessments={setAssessments} postponements={postponements}/></Protected>}/>
  <Route path="/admin/*" element={<Protected user={user} role="admin"><AdminPage user={user!} onLogout={logout} sessions={sessions} setSessions={setSessions} postponements={postponements} setPostponements={setPostponements}/></Protected>}/>

@@ -17,3 +17,9 @@ assert.ok(sync.includes("getUser()"),'Sync must require a verified Supabase user
 assert.ok(!sync.includes('service_role'),'Browser sync must not use service-role credentials')
 assert.ok(app.includes('enqueueLocalSnapshot'),'Local state changes must enter the sync outbox')
 console.log('PASS: local outbox, authenticated upload and idempotency checks are present.')
+
+assert.ok(app.includes('جرّب وِرد أكاديمي'),'Homepage must show demo account shortcuts')
+assert.ok(app.includes('onClick={()=>onDemoLogin(u)}'),'Demo account cards must perform one-click login')
+assert.ok(app.includes('<HomePage onDemoLogin={login}/>'),'Homepage demo shortcuts must use the app login handler')
+assert.ok(app.includes("role:'student'") && app.includes("role:'teacher'") && app.includes("role:'admin'"),'All three demo roles must be present')
+console.log('PASS: homepage exposes one-click student, teacher and admin demo accounts.')
