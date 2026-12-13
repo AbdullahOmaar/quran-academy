@@ -4,7 +4,7 @@ export type LearningRecordType = 'memorization' | 'revision' | 'recitation';
 
 export type ScheduleSessionData = {
   studentId: string; teacherId: string; title: string;
-  startsAt: string; endsAt: string; mode?: 'online' | 'in_person';
+  startsAt: string; endsAt: string; mode?: 'online' | 'in_person' | 'hybrid';
 };
 export type MarkAttendanceData = { sessionId: string; studentId: string; status: AttendanceStatus };
 export type SubmitRecitationData = {
