@@ -227,3 +227,31 @@ table{max-width:100%;border-collapse:collapse}
  .panel{padding:12px}
  .app-topbar{padding-inline:9px}
 }
+
+/* Academy operations: notifications, finance, reports and certificates */
+.notification-wrap{position:relative}
+.notification-popover{position:absolute;z-index:30;top:calc(100% + 12px);inset-inline-end:0;width:min(360px,calc(100vw - 32px));max-height:430px;overflow:auto;padding:14px;background:#fff;border:1px solid #e7e9e6;border-radius:16px;box-shadow:0 18px 50px #172b241c}
+.notification-popover-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.notification-popover-head button,.notification-item button{border:0;background:transparent;color:#187b69;cursor:pointer;font:inherit;font-size:12px}
+.notification-item{padding:12px 4px;border-bottom:1px solid #edf0ed}
+.notification-item:last-child{border-bottom:0}
+.notification-item p{margin:5px 0;color:#53645d;font-size:13px;line-height:1.7}
+.notification-item small{display:block;color:#89938e;font-size:11px}
+.notification-item button{margin-top:7px}
+.unread-notification{background:#f3faf7;border-radius:10px;padding-inline:10px}
+.top-icon i.has-unread{background:#d69b38;box-shadow:0 0 0 3px #d69b3822}
+.finance-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 2px;border-bottom:1px solid #edf0ed}
+.finance-row:last-child{border-bottom:0}
+.finance-row>div:first-child{display:grid;gap:5px}
+.finance-row small{display:block;color:#718078;font-size:12px}
+.proof-form{display:flex;gap:8px;align-items:center;min-width:min(420px,55%)}
+.proof-form input{min-width:0;flex:1}
+.certificate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.certificate-card{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:28px;border:5px double #c8a96b;border-radius:14px;background:linear-gradient(145deg,#fffefa,#f7f4e9);color:#31483f}
+.certificate-card>span{font-size:12px;letter-spacing:2px;color:#98783c}
+.certificate-card h2{margin:4px 0;color:#8d713c;font-size:26px}
+.certificate-card h3{margin:0;font-size:18px}
+.certificate-card small{color:#758078}
+.report-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px 18px}
+@media(max-width:640px){.finance-row{align-items:flex-start;flex-direction:column}.proof-form{width:100%;min-width:0;flex-direction:column;align-items:stretch}.notification-popover{position:fixed;top:76px;inset-inline:12px;width:auto;max-height:70vh}}
+@media print{body *{visibility:hidden!important}.certificate-card,.certificate-card *{visibility:visible!important}.certificate-card{position:absolute;inset:0;width:100%;min-height:90vh;justify-content:center;box-shadow:none}}
