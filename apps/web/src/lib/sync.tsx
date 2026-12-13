@@ -29,7 +29,7 @@ function readConfig(): SyncConfig | null {
   return { url, publishableKey, schema, academyId }
 }
 
-function getClient(config: SyncConfig): SupabaseClient {
+function getClient(config: SyncConfig): ReturnType<typeof createClient> {
   if (!client) {
     client = createClient(config.url, config.publishableKey, {
       db: { schema: config.schema },
