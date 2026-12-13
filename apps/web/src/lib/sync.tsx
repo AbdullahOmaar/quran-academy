@@ -203,6 +203,7 @@ export async function signInAcademy(email: string, password: string): Promise<Ac
   try {
     identity = await resolveAcademyIdentity(supabase, data.user, config)
   } catch (error) {
+    activeAuthUserId = null
     await supabase.auth.signOut()
     throw error
   }
@@ -250,6 +251,7 @@ export async function restoreAcademySession(): Promise<AcademyAuthIdentity | nul
     activeAuthUserId = identity.authUserId
     return identity
   } catch {
+    activeAuthUserId = null
     await supabase.auth.signOut()
     return null
   }
