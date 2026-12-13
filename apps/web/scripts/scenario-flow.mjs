@@ -82,7 +82,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('.top-avatar-button img')?.getAttribute('src')?.startsWith('data:image/svg+xml'));
  if(await page.locator('#academy-drawer .drawer-avatar-button img').count()!==1)throw new Error('Uploaded account photo must appear in both app bar and drawer');
  await page.keyboard.press('Escape');
- await page.goto('/teacher?tab=profile');
+ await page.goto(origin+'/teacher?tab=profile',{waitUntil:'domcontentloaded'});
  await page.locator('.fb-avatar img').waitFor();
  if(await page.locator('.fb-avatar img').count()!==1)throw new Error('The same real account photo must appear on the teacher profile page');
  await page.evaluate(()=>localStorage.removeItem('ward-profile-photo-v1:t1'));
