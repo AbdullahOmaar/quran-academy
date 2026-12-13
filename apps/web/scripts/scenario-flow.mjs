@@ -27,11 +27,18 @@ try{
  await page.screenshot({path:path.join(out,'01-home-after-loader.png'),fullPage:true});
 
  await loginDemo('المعلم');
- await check('Teacher demo login and dashboard',async()=>{await page.getByText('ملخص الحصص ومتابعة الطلاب.').waitFor()});
+ await check('Teacher demo login and compact overview with drawer closed and no session forms',async()=>{
+  await page.getByText('ملخص الحصص ومتابعة الطلاب.').waitFor();
+  if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Drawer must be closed by default');
+  if(await page.locator('.teacher-quick-actions,.quick-attendance,.quick-recitation').count())throw new Error('Attendance and recitation forms must not render on the overview');
+  const blocks=await page.locator('.teacher-overview > *').count();
+  if(blocks!==3)throw new Error('Teacher overview must contain only stats, next item and shortcuts; found '+blocks+' top-level blocks');
+ });
  await page.screenshot({path:path.join(out,'02-teacher-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await assert390Layout('Teacher overview');
- await page.screenshot({path:path.join(out,'03-teacher-overview-mobile-390px.png'),fullPage:true});
+ await page.evaluate(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer||drawer.classList.contains('open')||drawer.getAttribute('aria-hidden')!=='true'||getComputedStyle(drawer).visibility!=='hidden')throw new Error('Drawer is not closed/hidden at 390px');});
+ await page.screenshot({path:path.join(out,'03-teacher-overview-mobile-390px-drawer-closed.png'),fullPage:true});
  await page.locator('.app-topbar .top-avatar-button').click();
  await page.locator('#academy-drawer.sidebar.open').waitFor();
  await page.screenshot({path:path.join(out,'04-teacher-drawer-mobile.png'),fullPage:false});
@@ -46,6 +53,13 @@ try{
   await page.locator('#academy-drawer.sidebar.open').waitFor();
   await page.locator('#academy-drawer .close-side').click();
   await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
+ });
+ await page.goto(origin+'/teacher?tab=calendar',{waitUntil:'domcontentloaded'});
+ await check('Teacher session page contains session controls while overview stays free of forms',async()=>{
+  await page.getByRole('heading',{name:'الحصص والجلسات'}).waitFor();
+  await page.locator('.teacher-quick-actions').waitFor();
+  await page.locator('.quick-attendance').waitFor();
+  await page.locator('.quick-recitation').waitFor();
  });
  await check('Teacher starts scheduled session',async()=>{await page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'}).click();await page.getByText('الحصة جارية الآن').waitFor()});
  await check('Teacher records attendance',async()=>{await page.locator('.quick-attendance select').selectOption('present');await page.locator('.quick-attendance .quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: حاضر').waitFor()});
