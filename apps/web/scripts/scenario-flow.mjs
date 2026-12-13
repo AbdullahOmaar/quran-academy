@@ -66,7 +66,7 @@ try{
  await page.screenshot({path:path.join(out,'02-teacher-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await assert390Layout('Teacher overview');
- await page.screenshot({path:path.join(out,'appbar-teacher-390px.png'),clip:{x:0,y:0,width:390,height:80}});
+ await page.screenshot({path:path.join(out,'appbar-teacher-390px.png'),clip:{x:0,y:0,width:390,height:190}});
  await page.evaluate(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer||drawer.classList.contains('open')||drawer.getAttribute('aria-hidden')!=='true'||getComputedStyle(drawer).visibility!=='hidden')throw new Error('Drawer is not closed/hidden at 390px');});
  await page.screenshot({path:path.join(out,'03-teacher-overview-mobile-390px-drawer-closed.png'),fullPage:true});
  await page.locator('.app-topbar .menu-toggle').click();
@@ -78,6 +78,8 @@ try{
  await page.locator('#academy-drawer .close-side').click();
  await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
  await page.setViewportSize({width:1440,height:1000});
+ await page.screenshot({path:path.join(out,'appbar-teacher-desktop.png'),clip:{x:0,y:0,width:1440,height:190}});
+ await check('Branded full-width app bar has academy identity, current page title, divider and fixed viewport geometry',async()=>{const audit=await page.locator('.app-topbar').evaluate(el=>{const r=el.getBoundingClientRect();const brand=el.querySelector('.topbar-identity .brand')?.textContent||'';const title=el.querySelector('.topbar-page b')?.textContent||'';return {position:getComputedStyle(el).position,left:r.left,right:r.right,width:r.width,height:r.height,border:getComputedStyle(el).borderBottomWidth,brand,title,divider:!!el.querySelector('.topbar-divider')}});if(audit.position!=='fixed'||Math.abs(audit.left)>1||Math.abs(audit.right-1440)>1||audit.width<1438||audit.height<70||audit.border==='0px'||!audit.brand.includes('وِرد')||!audit.title||!audit.divider)throw new Error('Incomplete branded app bar: '+JSON.stringify(audit));});
  await check('App bar profile link opens the active role profile and menu button alone opens the drawer',async()=>{
   await page.locator('.app-topbar .language-toggle').waitFor();
   await page.locator('.app-topbar [aria-label="الإشعارات"]').waitFor();
@@ -151,7 +153,8 @@ try{
  await page.setViewportSize({width:390,height:844});
  await assert390Layout('Student overview');
  await page.screenshot({path:path.join(out,'07-student-overview-mobile-390px.png'),fullPage:true});
- await page.screenshot({path:path.join(out,'appbar-student-390px.png'),clip:{x:0,y:0,width:390,height:80}});
+ await page.screenshot({path:path.join(out,'appbar-student-390px.png'),clip:{x:0,y:0,width:390,height:190}});
+ await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:path.join(out,'appbar-student-desktop.png'),clip:{x:0,y:0,width:1440,height:190}});await page.setViewportSize({width:390,height:844});
  const studentProfile=page.locator('.app-topbar .top-avatar-button');if(await studentProfile.getAttribute('href')!=='/student?tab=profile')throw new Error('Student avatar must link to student profile');await studentProfile.click();await page.locator('.fb-profile').waitFor();if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Student avatar must not open the drawer');
  await page.locator('.app-topbar .menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.screenshot({path:path.join(out,'08-student-drawer-mobile.png'),fullPage:false});await page.locator('#academy-drawer .close-side').click();
  await page.setViewportSize({width:1440,height:1000});
@@ -202,7 +205,8 @@ try{
  await page.screenshot({path:path.join(out,'09-admin-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await assert390Layout('Admin overview');
- await page.screenshot({path:path.join(out,'appbar-admin-390px.png'),clip:{x:0,y:0,width:390,height:80}});
+ await page.screenshot({path:path.join(out,'appbar-admin-390px.png'),clip:{x:0,y:0,width:390,height:190}});
+ await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:path.join(out,'appbar-admin-desktop.png'),clip:{x:0,y:0,width:1440,height:190}});await page.setViewportSize({width:390,height:844});
  const adminProfile=page.locator('.app-topbar .top-avatar-button');if(await adminProfile.getAttribute('href')!=='/admin?tab=profile')throw new Error('Admin avatar must link to admin profile');await adminProfile.click();await page.getByRole('heading',{name:'ملفي الشخصي'}).waitFor();if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Admin avatar must not open the drawer');await page.goto(origin+'/admin',{waitUntil:'domcontentloaded'});
  await page.screenshot({path:path.join(out,'10-admin-overview-mobile-390px.png'),fullPage:true});
  await page.setViewportSize({width:1440,height:1000});
