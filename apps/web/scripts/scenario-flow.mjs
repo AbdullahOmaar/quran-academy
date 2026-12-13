@@ -28,7 +28,8 @@ try{
  await check('Teacher demo login and dashboard',async()=>{await page.getByText('ملخص الحصص ومتابعة الطلاب.').waitFor()});
  await page.screenshot({path:path.join(out,'02-teacher-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
- await page.screenshot({path:path.join(out,'03-teacher-overview-mobile.png'),fullPage:true});
+ await assert390Layout('Teacher overview');
+ await page.screenshot({path:path.join(out,'03-teacher-overview-mobile-390px.png'),fullPage:true});
  await page.locator('.app-topbar .top-avatar-button').click();
  await page.locator('#academy-drawer.sidebar.open').waitFor();
  await page.screenshot({path:path.join(out,'04-teacher-drawer-mobile.png'),fullPage:false});
@@ -65,7 +66,8 @@ try{
  await check('Student demo login and dashboard',async()=>{await page.getByText('أهلًا يوسف').waitFor()});
  await page.screenshot({path:path.join(out,'06-student-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
- await page.screenshot({path:path.join(out,'07-student-overview-mobile.png'),fullPage:true});
+ await assert390Layout('Student overview');
+ await page.screenshot({path:path.join(out,'07-student-overview-mobile-390px.png'),fullPage:true});
  await page.locator('.app-topbar .top-avatar-button').click();
  await page.locator('#academy-drawer.sidebar.open').waitFor();
  await page.screenshot({path:path.join(out,'08-student-drawer-mobile.png'),fullPage:false});
@@ -99,7 +101,8 @@ try{
  await check('Admin demo login and dashboard',async()=>{await page.getByText('إدارة وِرد').first().waitFor()});
  await page.screenshot({path:path.join(out,'09-admin-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
- await page.screenshot({path:path.join(out,'10-admin-overview-mobile.png'),fullPage:true});
+ await assert390Layout('Admin overview');
+ await page.screenshot({path:path.join(out,'10-admin-overview-mobile-390px.png'),fullPage:true});
  await page.setViewportSize({width:1440,height:1000});
  await page.goto(origin+'/admin?tab=chats',{waitUntil:'domcontentloaded'});
  await check('Admin can inspect the selected student conversation',async()=>{await page.locator('.admin-chat-preview .bubble').filter({hasText:'رسالة متابعة من المعلم'}).waitFor();await page.locator('.admin-chat-preview .bubble').filter({hasText:'تم استلام الرسالة، جزاكم الله خيرًا'}).waitFor()});
