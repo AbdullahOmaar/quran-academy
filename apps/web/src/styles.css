@@ -495,6 +495,16 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
 .compact-stats .pending-count:has(.pending-zero-visual){position:relative!important;display:inline-grid!important;place-items:center!important;width:22px!important;height:32px!important;min-width:22px!important;line-height:1!important;font-size:24px!important;}
 .compact-stats .pending-zero-visual{display:block!important;width:20px!important;height:30px!important;overflow:visible!important;}
 .compact-stats .pending-zero-text{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;}
+
+
+/* Persistent account media presentation — keep neutral icon until an upload exists. */
+.drawer-avatar-button{position:relative;display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;padding:0;border:0;border-radius:50%;overflow:hidden;background:var(--surface-soft,#edf3ef);color:var(--text-muted,#71817a);cursor:pointer}
+.drawer-avatar-button>img,.top-avatar-button>img,.fb-avatar>img,.fb-post-avatar>img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.drawer-avatar-camera{position:absolute;inset:auto 0 0 auto;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--brand,#0b8278);color:#fff;border:2px solid var(--surface,#fff)}
+.drawer-photo-error{display:block;margin:0 16px 8px;color:var(--danger,#b42318);font-size:12px}
+.top-avatar-button{overflow:hidden;display:grid;place-items:center;padding:0}
+.fb-avatar{overflow:hidden;display:grid;place-items:center}
+.fb-post-avatar{overflow:hidden;display:grid;place-items:center}
 @media(max-width:640px){.score-value{font-size:13px!important}}
 
 
@@ -588,10 +598,13 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
 #academy-drawer .side-nav a>svg{flex:0 0 18px}
 #academy-drawer .side-user{position:relative;z-index:1;background:var(--card-bg,#fffefa)}
 
-/* Owner 2026-12-13: drawer narrower, preferences inside scroll, avatar first on left */
+
+/* Owner-approved Nusuk mobile topbar: keep the four controls in one RTL row. */
 @media(max-width:720px){
- #academy-drawer.sidebar{width:min(272px,calc(100vw - 64px))!important;max-width:calc(100vw - 64px)!important;left:0!important;right:auto!important;box-sizing:border-box!important;overflow-x:hidden!important}
- #academy-drawer .side-nav{overflow-y:auto!important;overflow-x:hidden!important;min-height:0}
- #academy-drawer .drawer-tools{margin:10px 0 4px!important;padding:12px 2px!important;box-sizing:border-box;max-width:100%}
- #academy-drawer .drawer-tools button{max-width:100%;box-sizing:border-box}
+ .app-topbar{direction:rtl!important;display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:8px!important;min-width:0!important}
+ .app-topbar>.top-actions{display:flex!important;flex-direction:row!important;direction:rtl!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:nowrap!important;gap:9px!important;min-width:0!important}
+ .app-topbar>.top-actions>*{flex:0 0 auto!important}
+ .app-topbar .top-avatar-button{width:36px!important;height:36px!important;min-width:36px!important;flex-basis:36px!important}
+ .app-topbar .notification-wrap,.app-topbar .top-translate-toggle,.app-topbar .mobile-toggle{width:34px!important;height:34px!important;min-width:34px!important;flex:0 0 34px!important}
+ .app-topbar>div:first-of-type{min-width:0!important;flex:1 1 auto!important}
 }
