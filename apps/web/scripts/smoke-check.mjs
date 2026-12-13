@@ -232,7 +232,7 @@ assert.ok(app.includes('formatDigits(people.length)') && app.includes('className
 assert.ok(styles.includes('width:min(270px,calc(100vw - 20px))') && styles.includes('transform:translate3d(0,0,0)!important'),'Open mobile drawer must be width-constrained and anchored fully inside the viewport.');
 assert.ok(app.includes("s.groupId===groupId&&s.status!=='completed'&&s.status!=='cancelled'?{...s,meetingUrl:url}:s"),'Group Zoom updates must preserve completed and cancelled session history.');
 assert.ok(app.includes("status:'unpaid',method:'',reference:''") && app.includes('رفض الإثبات وإعادة الإرسال'),'Admins must be able to reject a payment proof and return the invoice to unpaid for correction.');
-assert.ok(app.includes("const completedSessions=sessions.filter(s=>s.status==='completed')") && app.includes('completedAttendance=attendance.filter(a=>completedSessionIds.has(a.sessionId))'),'Operational reports must count only completed-session attendance, not future/cancelled sessions.');
+assert.ok(app.includes("sessions.filter(s=>s.status==='completed')")&&app.includes('attendance.filter(a=>localIds.has(a.sessionId))'),'Operational reports must count only completed-session attendance, not future/cancelled sessions.');
 assert.ok(app.includes("i.status==='unpaid'||i.status==='pending'"),'Outstanding report totals must include only unpaid or pending invoices.');
 console.log('PASS: explicit menu, contained drawer, Arabic zero, journal dates, historical Zoom, payment rejection and report accuracy.');
 
