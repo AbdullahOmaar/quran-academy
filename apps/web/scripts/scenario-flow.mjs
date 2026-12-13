@@ -48,6 +48,8 @@ try{
  page.on('pageerror',error=>loggedOutPageErrors.push(error.message));
  await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
  await page.waitForURL('**/login',{timeout:10000});
+ // Login form is intentionally collapsed by default; open it before asserting its submit control.
+ await page.locator('details.form-disclosure summary').first().click();
  await page.locator('.login-card button[type="submit"]').waitFor();
  if(loggedOutPageErrors.length)throw new Error('Logged-out student route raised a runtime error: '+loggedOutPageErrors.join(' | '));
  evidence.push('PASS: logged-out student chat route redirects to login without a null-user runtime error');
