@@ -246,3 +246,16 @@ console.log('PASS: duplicate phone identity guard.');
 assert.ok(app.includes("r.sessionId===session.id&&r.status==='pending'") && app.includes('اختر موعدًا بديلًا في المستقبل.') && app.includes('الموعد البديل يتعارض مع حصة أخرى لك أو للمعلم.'),'Student postponement submission must reject duplicate pending requests, past dates and conflicting replacement slots.');
 assert.ok(app.includes('requestError&&<small className="form-hint" role="alert">{requestError}</small>'),'Student must receive an actionable reason when a postponement request is blocked.');
 console.log('PASS: student postponement request validation.');
+
+// Session lifecycle handlers and controls enforce real schedule windows.
+assert.ok(app.includes('function canStartSession(session')&&app.includes('function canFinishSession(session')&&app.includes('function canMarkAttendance(session'),'Session start, finish and attendance require time-window helpers.');
+assert.ok(app.includes("status==='active'&&!canFinishSession(session)")&&app.includes('!canMarkAttendance(session)'),'Lifecycle handlers must reject out-of-window transitions.');
+assert.ok(app.includes('disabled={!canStartSession(session)}')&&app.includes('disabled={!attendanceStatus||!canMarkAttendance(session)}'),'Time-gated controls must be disabled outside their allowed window.');
+console.log('PASS: session lifecycle time-window enforcement.');
+// Profile edits survive navigation and reload in this browser; cover uploads remain temporary.
+assert.ok(app.includes('ward-profile-v1-${role}-${initialName}')&&app.includes('setProfile(current=>({...current,name:value}))')&&app.includes('setProfile(current=>({...current,bio:value}))'),'Profile name and bio must persist in per-role local profile storage.');
+console.log('PASS: profile text persistence.');
+// Certificates require evidence and print only the certificate artifact.
+assert.ok(app.includes('eligibleSessions.length>=1&&eligibleAssessments.length>=1')&&app.includes('لا يمكن إصدار الشهادة قبل إكمال حصة واحدة على الأقل'),'Certificate issuance must require a completed session and linked teacher assessment.');
+assert.ok(styles.includes('@media print')&&styles.includes('.certificate-card,.certificate-card *,.print-only,.print-only *{visibility:visible!important}'),'Print stylesheet must isolate certificate content from the rest of the app.');
+console.log('PASS: certificate criteria and isolated print layout.');
