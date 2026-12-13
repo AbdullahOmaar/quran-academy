@@ -97,6 +97,7 @@ try{
   await page.setViewportSize({width:390,height:844});
   await header.locator('.mobile-toggle').click();
   await page.locator('#academy-drawer.sidebar.open').waitFor();
+  await page.waitForFunction(()=>{const el=document.querySelector('#academy-drawer');if(!el)return false;const r=el.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1},{},{timeout:3000});
   const drawer=await page.locator('#academy-drawer').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}});
   if(drawer.left < -1 || drawer.right>391 || drawer.width>390)throw new Error('Original menu button must open a drawer anchored on the physical left and fully inside the viewport: '+JSON.stringify(drawer));
   await page.locator('#academy-drawer .close-side').click();
