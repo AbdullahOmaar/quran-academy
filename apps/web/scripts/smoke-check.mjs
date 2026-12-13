@@ -319,7 +319,7 @@ assert.ok(app.includes("studentId,amount:value,dueDate,status:'unpaid'")&&app.in
 assert.ok(app.includes("const eligibleAssessments=assessments.filter(a=>personReferenceMatches(a.student,a.studentId,studentId,'طالب',people)")&&app.includes("const eligibleSessions=sessions.filter(s=>s.status==='completed'&&personReferenceMatches(s.student,s.studentId,studentId,'طالب',people)"),'Certificate eligibility must match the same student ID and completed-session IDs.');
 assert.ok(app.includes("function NumericValue")&&app.includes("function DateValue")&&app.includes("numeric-ltr ${className}"),'Numeric and date values must use isolated reusable components.');
 assert.ok(scenario.includes("numeralAudit.zeroWidth<12")&&scenario.includes("pendingFont.includes('Alexandria')")&&scenario.includes("numeralAudit.zeroRadius!=='50%'"),'390px scenarios must reject dot-sized pending zero glyphs.');
-assert.ok(scenario.includes("assessment-scores .numeric-ltr")&&scenario.includes("date-value"),'390px scenarios must inspect score fractions and date ordering.');
+assert.ok(scenario.includes("assessment-scores .score-value")&&scenario.includes("date-value"),'390px scenarios must inspect score fractions and date ordering.');
 console.log('PASS: finance/certificate stable IDs, isolated numeric values and consistent card date visual guards.');
 
 assert.ok(app.includes("student:attendee.name,studentId:attendee.id,status:attendanceStatus")&&app.includes("student:attendee.name,studentId:attendee.id,sessionId:session.id"),'Teacher attendance and recitation must persist the selected participant ID.');
@@ -332,3 +332,5 @@ assert.ok(app.includes("const months:Record<string,number>={'يناير':1,'فب
 
 assert.ok(app.includes("pending-zero" )&&app.includes("count===0?'pending-zero':''"),'Zero postponement counts must use the explicit zero-ring visual treatment while retaining accessible Arabic text.');
 assert.ok(styles.includes('font-family:Alexandria,sans-serif!important')&&styles.includes('.compact-stats .pending-count.pending-zero::after')&&styles.includes('border-radius:50%'),'The zero ring and numeric score glyphs must use the bundled Alexandria font and an explicit circular zero shape.');
+
+assert.ok(app.includes('function ScoreValue({value}:{value:number})')&&app.includes('Math.round(value)}/5')&&styles.includes('.score-value')&&styles.includes('font-family:"DejaVu Sans",Arial,sans-serif!important'),'Assessment score fractions must use visually distinct 1–5/5 glyphs, not Arabic ٥ that resembles a hollow zero.');
