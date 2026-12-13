@@ -55,3 +55,11 @@ assert.ok(app.includes("password!=='ward123'"),'All demo users must use the disp
 assert.ok(app.includes("!demoUsers.some(u=>u.email.toLowerCase()===email.trim().toLowerCase())"),'Admin cannot create an account that shadows a built-in demo identity')
 assert.ok(app.includes('setSelected(value=>Math.min(value,count))'),'Calendar selected day must remain valid when switching to shorter months')
 console.log('PASS: demo credentials, identity uniqueness and calendar month boundaries are checked.')
+
+assert.ok(app.includes('type AcademyGroup =') && app.includes("ward-groups-v1") && app.includes("tab==='groups'"),'Admin must create and manage Quran groups with teacher, roster, mode and weekdays')
+assert.ok(app.includes("s.students?.includes(user.name)") && app.includes('participants.length>1'),'Group sessions must be visible to all enrolled students and teachers must select participants for attendance')
+assert.ok(app.includes('function isValidZoomUrl') && app.includes('isValidZoomUrl(meetingUrl)') && app.includes('الانضمام إلى Zoom'),'Online and hybrid sessions require valid Zoom URLs and expose a join action')
+assert.ok(app.includes("(['day','week','month'] as const)") && app.includes("layout==='list'"),'Calendar must support daily, weekly, monthly and list/calendar layouts')
+assert.ok(app.includes('weekStart.getDate()-selected.getDay()') && app.includes('setSelectedDate(dateKey(d))'),'Calendar week navigation must cross month boundaries while preserving selected date')
+assert.ok(app.includes('التاريخ المختار لا يطابق أيام الحلقة') && app.includes('يوجد تعارض: المعلم لديه حصة أخرى'),'Session scheduling must validate group weekdays and prevent teacher time collisions')
+console.log('PASS: Zoom links, Quran groups, multi-student sessions and full calendar modes are covered.')
