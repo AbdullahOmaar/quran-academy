@@ -28,6 +28,7 @@ Supabase becomes the canonical shared source of truth for domain records. Browse
 6. **Retries and failures.** Transient failures return to a retryable state with bounded backoff and attempt metadata. Validation/authorization failures become terminal and visible with a safe error message. No silent dropping.
 7. **Truthful status.** Client status distinguishes local-only, queued, processing, applied, retrying, conflict, and failed. A write is only shown as applied after the worker confirms the normalized database transaction committed.
 8. **Cross-device reads.** Authenticated clients fetch their permitted normalized records from Supabase and refresh/subcribe to relevant changes. Device A's successful write must appear on device B after the server confirms it.
+9. **Profile assets.** The PR #3 browser-local photo is a temporary phase. The durable account profile must store the image file in Supabase Storage under a user-scoped path, keep only the storage path/reference in `profiles.avatar_path`, and enforce upload/read/delete policies so one account cannot replace or read another account's private photo. Do not store base64 image data in normalized database rows, and do not invent a bucket name before inspecting the dedicated academy project.
 
 ## 3. Implementation sequence
 
@@ -36,6 +37,7 @@ Supabase becomes the canonical shared source of truth for domain records. Browse
 - [ ] Add attempt count, retry scheduling, lease/claim metadata, terminal error fields, and processing/applied timestamps where required.
 - [ ] Implement the backend worker and transactional domain handlers. Reject unknown operation types and malformed payloads.
 - [ ] Add role/object authorization tests for student, teacher, guardian, and admin. Do not use service-role access as a substitute for authorization.
+- [ ] Replace browser-local profile photo persistence with user-scoped Supabase Storage upload/read/delete policies and a stable `profiles.avatar_path` reference.
 - [ ] Replace local snapshot uploads with typed operations for the first vertical slice: session scheduling, attendance, and Quran learning record/recitation assessment.
 - [ ] Read those records from normalized Supabase tables; keep local cache as an offline presentation layer only.
 - [ ] Add network-offline, transient-error, retry, duplicate-delivery, concurrent-worker, and two-device E2E tests.
