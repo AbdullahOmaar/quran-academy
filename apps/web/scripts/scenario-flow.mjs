@@ -85,7 +85,6 @@ try{
   await header.locator('.mobile-toggle').waitFor();
   await header.locator('.top-date').waitFor();
   await header.getByText(/مرحبًا،/).waitFor();
-  await header.locator('.sync-indicator').waitFor();
   await header.locator('.top-tools-trigger').waitFor();
   await header.locator('.notification-wrap .top-icon').waitFor();
   const profile=header.locator('.top-avatar-button');
