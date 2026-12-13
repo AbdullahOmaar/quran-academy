@@ -26,3 +26,16 @@ test('the language control switches both ways without a route reload', () => {
   assert.match(app, /setLanguage\(value=>value==='ar'\?'en':'ar'\)/)
   assert.match(app, /className="top-translate-toggle"/)
 })
+
+test('English LTR anchors the desktop drawer to the left and slides it in from the left on mobile', () => {
+  assert.match(styles, /html\[dir="ltr"\] \.app-shell \.sidebar \{[\s\S]*?left:0 !important;[\s\S]*?right:auto !important;/)
+  assert.match(styles, /transform:translate3d\(-105%,0,0\)/)
+  assert.match(styles, /html\[dir="ltr"\] \.app-shell \.app-main \{\s*margin-left:255px !important;/)
+})
+
+test('English app shell translates shared drawer and greeting labels', () => {
+  assert.match(app, /t\('common\.mainMenu'\)/)
+  assert.match(app, /t\('common\.preferences'\)/)
+  assert.match(app, /t\('common\.profile'\)/)
+  assert.match(app, /t\('common\.welcome'\)/)
+})
