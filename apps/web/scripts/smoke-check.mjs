@@ -275,3 +275,6 @@ console.log('PASS: local account disable/enable guard.');
 assert.ok(app.includes('يوجد حساب بنفس الاسم والدور؛ استخدم اسمًا مميزًا لتجنب خلط السجلات.'),'Account creation must prevent same-role duplicate display names because current relations still contain legacy name keys.');
 assert.ok(app.includes("function canJoinSession(session")&&app.includes('15*60*1000'),'Zoom links must be gated by the 15-minute pre-session window.');
 console.log('PASS: duplicate-name prevention and Zoom time window guards.');
+
+assert.ok(app.includes("dueDate<dateKey(new Date())")&&app.includes("i.student===student&&i.status!=='paid'&&i.amount===value&&i.dueDate===dueDate"),'Invoice creation must reject past due dates and duplicate unpaid invoices.');
+console.log('PASS: invoice due-date and duplicate checks.');
