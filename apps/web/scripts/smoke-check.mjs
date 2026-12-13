@@ -235,3 +235,8 @@ assert.ok(app.includes('اسم الحلقة مستخدم بالفعل؛ اختر
 assert.ok(app.includes("new Date(date+'T'+group.time+':00').getTime()<=Date.now()") && app.includes('!generated.length'),'Group recurrence must skip past occurrences and refuse empty schedules.');
 assert.ok(app.includes("groupStudents.some(name=>!people.some(p=>p.name===name&&p.role==='طالب'))"),'Group creation must validate student roster membership.');
 console.log('PASS: group recurrence validates roster, duplicate names, future dates and all-or-nothing conflicts.');
+
+
+// Identity creation rejects duplicate normalized Egyptian phone numbers as well as emails.
+assert.ok(app.includes("p.phone&&p.phone.replace(/\\D/g,'')===normalizedPhone") && app.includes('رقم الهاتف مستخدم بالفعل في حساب آخر.'),'Admin account creation must prevent duplicate phone identities.');
+console.log('PASS: duplicate phone identity guard.');
