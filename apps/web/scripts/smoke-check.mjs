@@ -2,6 +2,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const app=readFileSync('src/App.tsx','utf8')
 const sync=readFileSync('src/lib/sync.tsx','utf8')
+const inviteFunction=readFileSync('../../supabase/functions/admin-create-member/index.ts','utf8')
 const styles=readFileSync('src/styles.css','utf8')
 const design=readFileSync('src/design-system.css','utf8')
 const entry=readFileSync('src/main.tsx','utf8')
@@ -282,7 +283,9 @@ console.log('PASS: group capacity, chat sender identity and profile persistence.
 assert.ok(app.includes("people.find(p=>p.email===email.trim()&&p.active!==false)")&&app.includes("item.id===p.id?{...item,active:item.active===false}:item"),'Disabled local accounts must be blocked from login and admin must be able to re-enable them.');
 console.log('PASS: local account disable/enable guard.');
 
-assert.ok(app.includes('الاسم مستخدم بالفعل في حساب آخر؛ اختر اسمًا مميزًا لتجنب خلط السجلات.'),'Account creation must prevent same-role duplicate display names because current relations still contain legacy name keys.');
+assert.ok(!app.includes('الاسم مستخدم بالفعل في حساب آخر؛ اختر اسمًا مميزًا لتجنب خلط السجلات.')&&app.includes('created.personId')&&app.includes('createAcademyMember'),'Duplicate display names are allowed; each invited person must be stored under the server-issued stable person ID.');
+assert.ok(sync.includes("functions.invoke('admin-create-member'")&&inviteFunction.includes('auth.admin.inviteUserByEmail')&&inviteFunction.includes('auth.getUser()')&&inviteFunction.includes('callerMembership.role')&&inviteFunction.includes('created_by: callerId'),'Admin invitations must use a server-side Auth invite after verifying the caller is an active academy owner/admin.');
+assert.ok(inviteFunction.includes('SUPABASE_SERVICE_ROLE_KEY')&&inviteFunction.includes('SUPABASE_SECRET_KEY')&&!app.includes('SUPABASE_SERVICE_ROLE_KEY'),'Secret Auth administration credentials must exist only in the Edge Function, never in browser code.');
 assert.ok(app.includes("function canJoinSession(session")&&app.includes('15*60*1000'),'Zoom links must be gated by the 15-minute pre-session window.');
 console.log('PASS: duplicate-name prevention and Zoom time window guards.');
 
