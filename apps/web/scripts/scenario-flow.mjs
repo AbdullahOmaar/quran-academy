@@ -88,7 +88,7 @@ try{
  });
  await check('Teacher starts scheduled session',async()=>{await page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'}).click();await page.getByText('الحصة جارية الآن').waitFor()});
  await check('Teacher records attendance',async()=>{await page.locator('.quick-attendance select').selectOption('present');await page.locator('.quick-attendance .quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: حاضر').waitFor()});
- await check('Teacher records recitation assessment and Quran journal entry',async()=>{await page.locator('.quick-recitation .quick-save-btn').click();await page.getByText('حفظ نتيجة التسميع').waitFor()});
+ await check('Teacher records one recitation only after attendance in an active session',async()=>{const button=page.locator('.quick-recitation .quick-save-btn');await button.click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').some(row=>row.sessionId==='session-001'&&row.student==='يوسف محمد'));if(!(await button.isDisabled()))throw new Error('Recitation must be disabled after the first saved result for this student/session');const rows=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').filter(row=>row.sessionId==='session-001'&&row.student==='يوسف محمد'));if(rows.length!==1)throw new Error('Duplicate recitation rows were created: '+rows.length)});
  await check('Teacher finishes session',async()=>{await page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'إنهاء الحصة'}).click();await page.getByText('الحصة مكتملة').waitFor()});
  await page.evaluate(()=>{
   const rows=JSON.parse(localStorage.getItem('ward-journal-v1')||'[]');
