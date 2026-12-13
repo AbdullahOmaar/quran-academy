@@ -272,7 +272,7 @@ console.log('PASS: group capacity, chat sender identity and profile persistence.
 assert.ok(app.includes("people.find(p=>p.email===email.trim()&&p.active!==false)")&&app.includes("item.id===p.id?{...item,active:item.active===false}:item"),'Disabled local accounts must be blocked from login and admin must be able to re-enable them.');
 console.log('PASS: local account disable/enable guard.');
 
-assert.ok(app.includes('يوجد حساب بنفس الاسم والدور؛ استخدم اسمًا مميزًا لتجنب خلط السجلات.'),'Account creation must prevent same-role duplicate display names because current relations still contain legacy name keys.');
+assert.ok(app.includes('الاسم مستخدم بالفعل في حساب آخر؛ اختر اسمًا مميزًا لتجنب خلط السجلات.'),'Account creation must prevent same-role duplicate display names because current relations still contain legacy name keys.');
 assert.ok(app.includes("function canJoinSession(session")&&app.includes('15*60*1000'),'Zoom links must be gated by the 15-minute pre-session window.');
 console.log('PASS: duplicate-name prevention and Zoom time window guards.');
 
