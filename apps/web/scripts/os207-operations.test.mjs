@@ -18,7 +18,7 @@ const guardian = { academyId: ids.academy, membershipActive: true, role: 'guardi
 const target = { academyId: ids.academy, sessionTeacherId: ids.teacher, studentId: ids.student };
 const schedule = () => createOperation({
   type: OPERATION_TYPES.SCHEDULE_SESSION, entityId: ids.session,
-  data: { studentId: ids.student, teacherId: ids.teacher, title: 'Hifz', startsAt: '2026-12-14T10:00:00Z', endsAt: '2026-12-14T10:30:00Z' },
+  data: { studentId: ids.student, teacherId: ids.teacher, title: 'Hifz', startsAt: '2026-12-14T10:00:00Z', endsAt: '2026-12-14T10:30:00Z', mode: 'hybrid' },
   createId: () => ids.op, now: () => new Date('2026-12-13T10:00:00Z'),
 });
 const attendance = () => createOperation({
