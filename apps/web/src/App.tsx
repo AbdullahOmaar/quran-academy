@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, type ReactNode, type FormEvent, type ChangeEvent, type Dispatch, type SetStateAction } from 'react'
-import { enqueueLocalSnapshot, flushLocalOutbox, signInAcademy, signOutAcademy, SyncIndicator, isAcademyAuthConfigured, restoreAcademySession, createAcademyMember, enqueueAcademyOperation, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof } from './lib/sync'
+import { enqueueLocalSnapshot, flushLocalOutbox, signInAcademy, signOutAcademy, SyncIndicator, isAcademyAuthConfigured, restoreAcademySession, createAcademyMember, enqueueAcademyOperation, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof } from './lib/sync'
 import { Link, Navigate, Route, Routes, useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { readLanguage, translate, type Language } from './i18n'
 import {
@@ -214,7 +214,7 @@ function AppShell({user,onLogout,children,sessions}:{user:User;onLogout:()=>void
  const [darkMode,setDarkMode]=useState(()=>{try{return localStorage.getItem('ward-theme-v1')==='dark'}catch{return false}})
  const [remindersEnabled,setRemindersEnabled]=useState(()=>{try{return localStorage.getItem('ward-reminders-v1')==='enabled'}catch{return false}})
  const [profilePhoto,setProfilePhoto]=useState(()=>{try{return localStorage.getItem('ward-profile-photo-v1:'+user.id)||defaultAvatarFor(user.email)}catch{return defaultAvatarFor(user.email)}})
- const [profilePhotoError,setProfilePhotoError]=useState('')
+ const [profileMediaError,setProfilePhotoError]=useState('')
  const profilePhotoInput=useRef<HTMLInputElement>(null)
  const t=(key:Parameters<typeof translate>[1])=>translate(language,key)
  useEffect(()=>{document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';document.documentElement.dataset.theme=darkMode?'dark':'light';document.body.dataset.theme=darkMode?'dark':'light';try{localStorage.setItem('ward-theme-v1',darkMode?'dark':'light');localStorage.setItem('ward-language-v1',language)}catch{}},[language,darkMode])
