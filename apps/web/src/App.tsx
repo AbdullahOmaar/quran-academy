@@ -17,9 +17,8 @@ const demoUsers: User[] = [
   {id:'a1',name:'مدير الأكاديمية',role:'admin',email:'admin@ward.demo',title:'إدارة وِرد أكاديمي'}
 ]
 
-const cartoon=(seed:string)=>`https://api.dicebear.com/9.x/adventurer/svg?seed=${seed}&backgroundColor=d1f4d9,ffdfbf,b6e3f4`;
-const defaultAvatars:Record<string,string>={'youssef@ward.demo':cartoon('Youssef'),'يوسف محمد':cartoon('Youssef'),'ahmed@ward.demo':cartoon('Ahmed'),'الشيخ أحمد عبد الرحمن':cartoon('Ahmed'),'admin@ward.demo':cartoon('Admin'),'مدير الأكاديمية':cartoon('Admin'),'maryam@ward.demo':cartoon('Maryam'),'مريم علي':cartoon('Maryam'),'omar@ward.demo':cartoon('Omar'),'عمر خالد':cartoon('Omar'),'sara@ward.demo':cartoon('Sara'),'سارة محمود':cartoon('Sara'),'khaled@ward.demo':cartoon('Khaled'),'خالد سمير':cartoon('Khaled'),'mariam.teacher@ward.demo':cartoon('Mariam'),'الأستاذة مريم خالد':cartoon('Mariam'),'hassan@ward.demo':cartoon('Hassan'),'الشيخ حسن علي':cartoon('Hassan')}
-function defaultAvatarFor(key:string){if(defaultAvatars[key])return defaultAvatars[key];let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))%90;return cartoon('user'+h)}
+const defaultAvatars:Record<string,string>={'youssef@ward.demo':'/avatars/youssef.jpg','يوسف محمد':'/avatars/youssef.jpg','ahmed@ward.demo':'/avatars/ahmed.jpg','الشيخ أحمد عبد الرحمن':'/avatars/ahmed.jpg','admin@ward.demo':'/avatars/admin.jpg','مدير الأكاديمية':'/avatars/admin.jpg','maryam@ward.demo':'/avatars/maryam.jpg','مريم علي':'/avatars/maryam.jpg','omar@ward.demo':'/avatars/omar.jpg','عمر خالد':'/avatars/omar.jpg','sara@ward.demo':'/avatars/sara.jpg','سارة محمود':'/avatars/sara.jpg','khaled@ward.demo':'/avatars/khaled.jpg','خالد سمير':'/avatars/khaled.jpg','mariam.teacher@ward.demo':'/avatars/mariam-teacher.jpg','الأستاذة مريم خالد':'/avatars/mariam-teacher.jpg','hassan@ward.demo':'/avatars/hassan.jpg','الشيخ حسن علي':'/avatars/hassan.jpg'}
+function defaultAvatarFor(key:string){if(defaultAvatars[key])return defaultAvatars[key];let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))%90;return ['/avatars/youssef.jpg','/avatars/maryam.jpg','/avatars/omar.jpg','/avatars/sara.jpg','/avatars/khaled.jpg'][h%5]}
 const roleNames:Record<Role,string> = {student:'الطالب',teacher:'المعلم',admin:'الأدمن',guardian:'ولي الأمر'}
 const roleHomes:Record<Role,string> = {student:'/student',teacher:'/teacher',admin:'/admin',guardian:'/guardian'}
 
