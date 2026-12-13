@@ -21,7 +21,29 @@ const defaultAvatars:Record<string,string>={'youssef@ward.demo':'/avatars/yousse
 function defaultAvatarFor(key:string){if(defaultAvatars[key])return defaultAvatars[key];let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))%90;return ['/avatars/youssef.jpg','/avatars/maryam.jpg','/avatars/omar.jpg','/avatars/sara.jpg','/avatars/khaled.jpg'][h%5]}
 const roleNames:Record<Role,string> = {student:'الطالب',teacher:'المعلم',admin:'الأدمن'}
 const roleNamesEn:Record<Role,string> = {student:'Student',teacher:'Teacher',admin:'Admin'}
+
 const roleHomes:Record<Role,string> = {student:'/student',teacher:'/teacher',admin:'/admin'}
+function useAcademyLanguage(){
+ const [language,setLocalLanguage]=useState<Language>(readLanguage)
+ const t=(key:Parameters<typeof translate>[1])=>translate(language,key)
+ const setLanguage=useCallback((next:Language)=>{
+  try{localStorage.setItem('ward-language-v1',next)}catch{}
+  const direction=next==='ar'?'rtl':'ltr'
+  document.documentElement.lang=next;document.documentElement.dir=direction;document.documentElement.dataset.language=next
+  document.body.lang=next;document.body.dir=direction;document.body.dataset.language=next
+  setLocalLanguage(next)
+  window.dispatchEvent(new Event('ward-language-updated'))
+ },[])
+ useEffect(()=>{
+  const sync=()=>setLocalLanguage(readLanguage())
+  window.addEventListener('ward-language-updated',sync)
+  const direction=language==='ar'?'rtl':'ltr'
+  document.documentElement.lang=language;document.documentElement.dir=direction;document.documentElement.dataset.language=language
+  document.body.lang=language;document.body.dir=direction;document.body.dataset.language=language
+  return()=>window.removeEventListener('ward-language-updated',sync)
+ },[language])
+ return {language,setLanguage,t}
+}
 
 type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;duration:number;mode:'online'|'in_person'|'hybrid';meetingUrl:string;status:'planned'|'active'|'completed'|'cancelled'};
 type AcademyGroup = {id:string;name:string;teacher:string;teacherId?:string;students:string[];studentIds?:string[];capacity?:number;mode:'online'|'in_person'|'hybrid';days:string[];time:string;duration:number;meetingUrl:string;status:'active'|'paused'};
@@ -164,43 +186,44 @@ function sessionDateLabel(date:string){return new Date(date+'T12:00:00').toLocal
 
 function Brand(){return <Link to="/" className="brand"><span className="brand-symbol"><BookOpen size={25}/><i/></span><span><b>وِرد</b><small>أكاديمي</small></span></Link>}
 function Button({children,onClick,kind='primary',type='button',disabled=false}:{children:ReactNode;onClick?:()=>void;kind?:'primary'|'light'|'outline'|'danger';type?:'button'|'submit';disabled?:boolean}){return <button type={type} disabled={disabled} onClick={onClick} className={`btn ${kind}`}>{children}</button>}
-function PublicHeader(){return <header className="public-header wrap"><Brand/><Link className="btn primary small" to="/login">دخول الأكاديمية <ArrowLeft size={16}/></Link></header>}
-function Footer(){return <footer className="footer"><div className="wrap foot-inner"><Brand/><p>وِردٌ يتجدد، وأثرٌ يبقى.</p><span>© 2026 وِرد أكاديمي</span></div></footer>}
+function PublicHeader(){const {language,setLanguage,t}=useAcademyLanguage();return <header className="public-header wrap"><Brand/><div className="public-header-actions"><button type="button" className="public-language-toggle" onClick={()=>setLanguage(language==='ar'?'en':'ar')} aria-label={language==='ar'?'Switch language to English':'تغيير اللغة إلى العربية'}>{language==='ar'?'EN':'عربي'}</button><Link className="btn primary small" to="/login">{t('public.login')} <ArrowLeft size={16}/></Link></div></header>}
+function Footer(){return <footer className="footer"><div className="wrap foot-inner"><Brand/><p>{t('public.footer')}</p><span>© 2026 وِرد أكاديمي</span></div></footer>}
 
-function HomePage({onDemoLogin,allowDemo}:{onDemoLogin:(u:User)=>void;allowDemo:boolean}){return <div className="public-page"><PublicHeader/><main>
+function HomePage({onDemoLogin,allowDemo}:{onDemoLogin:(u:User)=>void;allowDemo:boolean}){const {language,t}=useAcademyLanguage();return <div className="public-page" dir={language==='ar'?'rtl':'ltr'}><PublicHeader/><main>
   <section className="landing-hero">
     <div className="hero-pattern"/>
     <div className="wrap landing-grid">
-      <div className="landing-copy"><span className="eyebrow">أكاديمية متخصصة في تعليم القرآن الكريم</span>
-        <h1>رحلتك مع القرآن<br/><em>تبدأ بوِرد</em></h1>
-        <p>بيئة تعليمية تجمع الطالب والمعلم في رحلة واضحة؛ حصص منظمة، ومتابعة مستمرة، وسجلّ يوثّق كل خطوة في طريق الحفظ والإتقان.</p>
-        <Link className="btn primary hero-cta" to="/login">الدخول إلى الأكاديمية <ArrowLeft size={18}/></Link>
-        <div className="landing-assurance"><ShieldCheck size={17}/><span>منصة تعليمية بإدارة أكاديمية ومتابعة موثوقة</span></div>
+      <div className="landing-copy"><span className="eyebrow">{t('public.homeEyebrow')}</span>
+        <h1>{language==='ar'?<>رحلتك مع القرآن<br/><em>تبدأ بوِرد</em></>:<>{'Your Quran journey'}<br/><em>{'starts with Wird'}</em></>}</h1>
+        <p>{t('public.homeDescription')}</p>
+        <Link className="btn primary hero-cta" to="/login">{t('public.enterAcademy')} <ArrowLeft size={18}/></Link>
+        <div className="landing-assurance"><ShieldCheck size={17}/><span>{t('public.trust')}</span></div>
       </div>
       <div className="landing-art">
         <div className="art-frame"><div className="art-glow"/><div className="quran-stand"><BookOpen size={105} strokeWidth={1}/></div><div className="art-verse">وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</div><span className="art-deco deco-a">۞</span><span className="art-deco deco-b">✧</span></div>
-        <div className="art-note"><span><BookMarked size={21}/></span><div><b>خطوة ثابتة كل يوم</b><small>تعلم · حفظ · مراجعة · إتقان</small></div></div>
+        <div className="art-note"><span><BookMarked size={21}/></span><div><b>{t('public.artTitle')}</b><small>{t('public.artSubtitle')}</small></div></div>
       </div>
     </div>
   </section>
-  {allowDemo&&<section className="demo-home-section"><div className="wrap"><div className="demo-home-heading"><div><span className="eyebrow">جرّب وِرد أكاديمي</span><h2>اختار حساب وابدأ التجربة</h2><p>حسابات تجريبية جاهزة؛ الدخول مباشر بدون إدخال بيانات.</p></div><span className="demo-home-tag"><ShieldCheck size={15}/> بيئة تجريبية</span></div><div className="demo-home-grid">
-    {demoUsers.map(u=><article className="demo-home-card" key={u.id}><div className={`demo-home-avatar ${u.role}`}>{u.name.slice(0,1)}</div><div className="demo-home-info"><span>{roleNames[u.role]}</span><b>{u.name}</b><small>{u.email}</small></div><button className="btn primary demo-home-action" onClick={()=>onDemoLogin(u)}>جرّب كـ {roleNames[u.role]} <ArrowLeft size={15}/></button></article>)}
-  </div><p className="demo-home-note">هذه حسابات عرض ببيانات تجريبية وليست حسابات مستخدمين حقيقية.</p></div></section>}<section className="landing-bottom"><div className="wrap landing-points"><div><span><GraduationCap/></span><b>تعليم منظم</b><small>حصص ومتابعة بإشراف المعلم</small></div><div><span><CalendarDays/></span><b>مواعيد واضحة</b><small>تقويم موحد للحصص والتأجيلات</small></div><div><span><BookOpen/></span><b>رحلة قرآنية</b><small>حفظ ومراجعة وإتقان</small></div><div><span><MessageCircle/></span><b>تواصل مباشر</b><small>قنوات تواصل بين الطالب والمعلم والإدارة</small></div></div></section>
+  {allowDemo&&<section className="demo-home-section"><div className="wrap"><div className="demo-home-heading"><div><span className="eyebrow">{t('public.tryWard')}</span><h2>{t('public.demoHeading')}</h2><p>{t('public.demoDescription')}</p></div><span className="demo-home-tag"><ShieldCheck size={15}/> {t('public.demoBadge')}</span></div><div className="demo-home-grid">
+    {demoUsers.map(u=><article className="demo-home-card" key={u.id}><div className={`demo-home-avatar ${u.role}`}>{u.name.slice(0,1)}</div><div className="demo-home-info"><span>{language==='ar'?roleNames[u.role]:roleNamesEn[u.role]}</span><b>{u.name}</b><small>{u.email}</small></div><button className="btn primary demo-home-action" onClick={()=>onDemoLogin(u)}>{t('public.demoTry')} {language==='ar'?roleNames[u.role]:roleNamesEn[u.role]} <ArrowLeft size={15}/></button></article>)}
+  </div><p className="demo-home-note">{t('public.demoNote')}</p></div></section>}<section className="landing-bottom"><div className="wrap landing-points"><div><span><GraduationCap/></span><b>{t('public.featureLearning')}</b><small>{t('public.featureLearningDesc')}</small></div><div><span><CalendarDays/></span><b>{t('public.featureSchedule')}</b><small>{t('public.featureScheduleDesc')}</small></div><div><span><BookOpen/></span><b>{t('public.featureJourney')}</b><small>{t('public.featureJourneyDesc')}</small></div><div><span><MessageCircle/></span><b>{t('public.featureCommunication')}</b><small>{t('public.featureCommunicationDesc')}</small></div></div></section>
 </main><Footer/></div>}
 
 function LoginPage({onLogin,people,authConfigured,demoMode}:{onLogin:(u:User)=>void;people:AcademyPerson[];authConfigured:boolean;demoMode:boolean}) {
  const navigate=useNavigate()
+ const {language,t}=useAcademyLanguage()
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[error,setError]=useState('')
- async function submit(e:FormEvent){e.preventDefault();setError('');if(authConfigured){try{const identity=await signInAcademy(email,password);const found:User={...identity};onLogin(found);navigate(roleHomes[found.role])}catch(error){setError(error instanceof Error?error.message:'تعذر تسجيل الدخول إلى الأكاديمية.')}return}if(!demoMode){setError('تسجيل الدخول الأكاديمي غير مهيأ في هذه البيئة.');return}const demo=demoUsers.find(u=>u.email===email.trim());const person=people.find(p=>p.email===email.trim()&&p.active!==false);const found:User|undefined=demo||(person?{id:person.id,name:person.name,role:person.role==='طالب'?'student':'teacher',email:person.email,title:person.role}:undefined);if(!found||password!=='ward123'){setError('بيانات الدخول غير صحيحة.');return}onLogin(found);navigate(roleHomes[found.role])}
- return <div className="login-page"><PublicHeader/><div className="login-shell">
-   <div className="login-decoration"><span className="eyebrow">مرحبًا بعودتك</span><h1>أهلًا بك في<br/><em>وِرد أكاديمي</em></h1><p>تابع رحلتك التعليمية من مكان واحد، وارجع إلى حصصك وسجل وردك وتواصلك.</p><div className="login-motif"><BookOpen size={76}/><span>۞</span></div></div>
-   <form className="login-card" onSubmit={submit}><span className="eyebrow">بوابة الدخول</span><h2>تسجيل الدخول</h2><p>أدخل بيانات الحساب التي وفرتها لك إدارة الأكاديمية.</p>
-    <label>البريد الإلكتروني<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/></label>
-    <label>كلمة المرور<input type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••"/></label>
+ async function submit(e:FormEvent){e.preventDefault();setError('');if(authConfigured){try{const identity=await signInAcademy(email,password);const found:User={...identity};onLogin(found);navigate(roleHomes[found.role])}catch(error){setError(error instanceof Error?error.message:t('login.errorAuth'))}return}if(!demoMode){setError(t('login.errorSetup'));return}const demo=demoUsers.find(u=>u.email===email.trim());const person=people.find(p=>p.email===email.trim()&&p.active!==false);const found:User|undefined=demo||(person?{id:person.id,name:person.name,role:person.role==='طالب'?'student':'teacher',email:person.email,title:person.role}:undefined);if(!found||password!=='ward123'){setError(t('login.errorCredentials'));return}onLogin(found);navigate(roleHomes[found.role])}
+ return <div className="login-page" dir={language==='ar'?'rtl':'ltr'}><PublicHeader/><div className="login-shell">
+   <div className="login-decoration"><span className="eyebrow">{t('login.welcomeBack')}</span><h1>{t('login.title')}</h1><p>{t('login.description')}</p><div className="login-motif"><BookOpen size={76}/><span>۞</span></div></div>
+   <form className="login-card" onSubmit={submit}><span className="eyebrow">{t('login.eyebrow')}</span><h2>{t('login.heading')}</h2><p>{t('login.intro')}</p>
+    <label>{t('login.email')}<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/></label>
+    <label>{t('login.password')}<input type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••"/></label>
     {error&&<div className="error-box"><CircleAlert size={16}/>{error}</div>}
-    <Button type="submit">دخول <ArrowLeft size={17}/></Button>
-    <div className="login-rule"><ShieldCheck size={15}/> التسجيل الذاتي غير متاح. الحسابات ينشئها الأدمن فقط.</div>
-    <div className="demo-access"><b>حسابات العرض التجريبية</b>{demoUsers.map(u=><button type="button" key={u.id} onClick={()=>{setEmail(u.email);setPassword('ward123');setError('')}}><span>{roleNames[u.role]}</span><small>{u.email}</small><ArrowUpLeft size={14}/></button>)}<small className="demo-password">كلمة المرور للحسابات التجريبية: ward123</small></div>
+    <Button type="submit">{t('login.submit')} <ArrowLeft size={17}/></Button>
+    <div className="login-rule"><ShieldCheck size={15}/> {t('login.noSelfSignup')}</div>
+    <div className="demo-access"><b>{t('login.demoAccounts')}</b>{demoUsers.map(u=><button type="button" key={u.id} onClick={()=>{setEmail(u.email);setPassword('ward123');setError('')}}><span>{language==='ar'?roleNames[u.role]:roleNamesEn[u.role]}</span><small>{u.email}</small><ArrowUpLeft size={14}/></button>)}<small className="demo-password">{t('login.demoPassword')}</small></div>
    </form>
  </div><Footer/></div>
 }
