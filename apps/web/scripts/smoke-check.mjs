@@ -399,6 +399,11 @@ assert.ok(notificationService.includes('loadAcademyNotifications')&&notification
 assert.ok(app.includes('loadAcademyNotifications(user.id)')&&app.includes('sendAcademyNotification({recipientEmail:')&&app.includes('markAcademyNotificationRead(id)')&&app.includes('ward-notifications-updated'),'The app shell, admin composer and inbox must use durable notification services for authenticated accounts.');
 assert.ok(app.includes('n.recipientId.toLowerCase()===user.email.toLowerCase()'),'Direct notification delivery must resolve recipients by authenticated account email.');
 
+// Sync truth: an empty local queue is idle, never proof that domain data is globally synchronized.
+assert.ok(os207Sync.includes("state: 'idle'")&&os207Sync.includes('لا توجد عمليات معلقة')&&os207Sync.includes('هذا لا يؤكد أن كل بيانات الأكاديمية متزامنة'),'An empty outbox must report idle without claiming whole-academy synchronization.');
+assert.ok(os207Sync.includes('const hadOwnedOperations = owned.length > 0')&&os207Sync.includes("hadOwnedOperations\n      ? { state: 'synced'"),'The synced state is only available after at least one owned operation was confirmed applied.');
+assert.ok(os207Sync.includes('التخزين المحلي يظل نسخة على هذا الجهاز وليس دليلًا على اكتمال المزامنة'),'Legacy local snapshots must be described as device-local cache, not cloud sync.');
+
 // OS-207 typed outbox contract; existing finance and owner UI assertions remain intact.
 const os207Sync=readFileSync('src/lib/sync.tsx','utf8');
 const os207Ops=readFileSync('src/lib/operations.js','utf8');
