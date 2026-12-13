@@ -89,3 +89,6 @@ Any sync, conflict, retry, pending, or failure interface added in this group mus
 
 
 Main reconciliation: merged main d48585f as a second parent in 587ef41, preserving all OS-207 commits without force-push. PR now targets main. Exact-head CI and GitGuardian must be checked on the updated head; the historical placeholder occurrence remains documented and was not rewritten.
+
+
+Latest live main reconciliation: bb5f113 (PR #12 default-avatar update) is included as a second parent without force-push or dropping the workstream commits. Exact-head CI must be checked again after this reconciliation.
