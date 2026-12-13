@@ -222,3 +222,9 @@ console.log('PASS: explicit menu, contained drawer, Arabic zero, journal dates, 
 assert.ok(app.includes('function hasScheduleConflict(sessions:SessionRecord[]') && app.includes('start<existingEnd&&existingStart<end'),'Session scheduling must detect overlapping time ranges, not only identical start times.');
 assert.ok(app.includes('لا يمكن إنشاء حصة في موعد سابق أو بدأ بالفعل.') && app.includes('أحد الطلاب المختارين'),'Session creation must reject past times and student as well as teacher conflicts.');
 console.log('PASS: past-session and overlapping teacher/student schedule validation.');
+
+
+// Admin approval must reject stale, past or overlapping postponement targets.
+assert.ok(app.includes("session.status!=='planned'") && app.includes('الموعد البديل يجب أن يكون في المستقبل.') && app.includes('hasScheduleConflict(sessions,{teacher:session.teacher,students,date:request.proposedDate,time:request.proposedTime,duration:session.duration},session.id)'),'Postponement approval must validate the target session, future time and teacher/student schedule conflicts.');
+assert.ok(app.includes('postponementError&&<small className="form-hint" role="alert">{postponementError}</small>'),'Admin must see why a postponement could not be approved.');
+console.log('PASS: postponement approval blocks stale, past and conflicting target times.');
