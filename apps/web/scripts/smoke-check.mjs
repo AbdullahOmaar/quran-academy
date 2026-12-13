@@ -318,7 +318,7 @@ assert.ok(app.includes("const mine=invoices.filter(i=>i.studentId?i.studentId===
 assert.ok(app.includes("studentId,amount:value,dueDate,status:'unpaid'")&&app.includes("studentId,issuedAt:dateKey(new Date())"),'New invoices and certificates must persist the selected student ID.');
 assert.ok(app.includes("const eligibleAssessments=assessments.filter(a=>personReferenceMatches(a.student,a.studentId,studentId,'طالب',people)")&&app.includes("const eligibleSessions=sessions.filter(s=>s.status==='completed'&&personReferenceMatches(s.student,s.studentId,studentId,'طالب',people)"),'Certificate eligibility must match the same student ID and completed-session IDs.');
 assert.ok(app.includes("function NumericValue")&&app.includes("function DateValue")&&app.includes("numeric-ltr ${className}"),'Numeric and date values must use isolated reusable components.');
-assert.ok(scenario.includes("numeralAudit.pendingWidth<28")&&scenario.includes("pendingFont.includes('DejaVu Sans')"),'390px scenarios must reject dot-sized pending zero glyphs.');
+assert.ok(scenario.includes("numeralAudit.zeroWidth<12")&&scenario.includes("pendingFont.includes('Alexandria')")&&scenario.includes("numeralAudit.zeroRadius!=='50%'"),'390px scenarios must reject dot-sized pending zero glyphs.');
 assert.ok(scenario.includes("assessment-scores .numeric-ltr")&&scenario.includes("date-value"),'390px scenarios must inspect score fractions and date ordering.');
 console.log('PASS: finance/certificate stable IDs, isolated numeric values and consistent card date visual guards.');
 
