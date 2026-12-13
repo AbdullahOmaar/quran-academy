@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, type ReactNode, type FormEvent, type ChangeEvent, type Dispatch, type SetStateAction } from 'react'
-import { enqueueLocalSnapshot, flushLocalOutbox, signInAcademy, signOutAcademy, SyncIndicator, isAcademyAuthConfigured, restoreAcademySession, createAcademyMember, enqueueAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications, sendAcademyNotification, markAcademyNotificationRead } from './lib/sync'
+import { signInAcademy, signOutAcademy, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, createAcademyMember, enqueueAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications, sendAcademyNotification, markAcademyNotificationRead } from './lib/sync'
 import { Link, Navigate, Route, Routes, useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { readLanguage, translate, type Language } from './i18n'
 import {
@@ -112,8 +112,7 @@ function useStoredState<T>(key:string,initial:T):[T,Dispatch<SetStateAction<T>>]
   try{localStorage.setItem(key,JSON.stringify(value))}catch{}
   if(firstWrite.current){firstWrite.current=false;return}
   window.dispatchEvent(new CustomEvent('ward-local-state',{detail:{key,value}}));
-  enqueueLocalSnapshot(key,value);
-  void flushLocalOutbox();
+  // This is a device cache only. Domain writes must use typed server operations.
  },[key,value]);
  useEffect(()=>{
   const onStorage=(event:StorageEvent)=>{
@@ -188,10 +187,10 @@ function HomePage({onDemoLogin,allowDemo}:{onDemoLogin:(u:User)=>void;allowDemo:
   </div><p className="demo-home-note">هذه حسابات عرض ببيانات تجريبية وليست حسابات مستخدمين حقيقية.</p></div></section>}<section className="landing-bottom"><div className="wrap landing-points"><div><span><GraduationCap/></span><b>تعليم منظم</b><small>حصص ومتابعة بإشراف المعلم</small></div><div><span><CalendarDays/></span><b>مواعيد واضحة</b><small>تقويم موحد للحصص والتأجيلات</small></div><div><span><BookOpen/></span><b>رحلة قرآنية</b><small>حفظ ومراجعة وإتقان</small></div><div><span><MessageCircle/></span><b>تواصل مباشر</b><small>قنوات تواصل بين الطالب والمعلم والإدارة</small></div></div></section>
 </main><Footer/></div>}
 
-function LoginPage({onLogin,people,authConfigured}:{onLogin:(u:User)=>void;people:AcademyPerson[];authConfigured:boolean}) {
+function LoginPage({onLogin,people,authConfigured,demoMode}:{onLogin:(u:User)=>void;people:AcademyPerson[];authConfigured:boolean;demoMode:boolean}) {
  const navigate=useNavigate()
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[error,setError]=useState('')
- async function submit(e:FormEvent){e.preventDefault();setError('');if(authConfigured){try{const identity=await signInAcademy(email,password);const found:User={...identity};onLogin(found);navigate(roleHomes[found.role])}catch(error){setError(error instanceof Error?error.message:'تعذر تسجيل الدخول إلى الأكاديمية.')}return}const demo=demoUsers.find(u=>u.email===email.trim());const person=people.find(p=>p.email===email.trim()&&p.active!==false);const found:User|undefined=demo||(person?{id:person.id,name:person.name,role:person.role==='طالب'?'student':'teacher',email:person.email,title:person.role}:undefined);if(!found||password!=='ward123'){setError('بيانات الدخول غير صحيحة.');return}onLogin(found);navigate(roleHomes[found.role])}
+ async function submit(e:FormEvent){e.preventDefault();setError('');if(authConfigured){try{const identity=await signInAcademy(email,password);const found:User={...identity};onLogin(found);navigate(roleHomes[found.role])}catch(error){setError(error instanceof Error?error.message:'تعذر تسجيل الدخول إلى الأكاديمية.')}return}if(!demoMode){setError('تسجيل الدخول الأكاديمي غير مهيأ في هذه البيئة.');return}const demo=demoUsers.find(u=>u.email===email.trim());const person=people.find(p=>p.email===email.trim()&&p.active!==false);const found:User|undefined=demo||(person?{id:person.id,name:person.name,role:person.role==='طالب'?'student':'teacher',email:person.email,title:person.role}:undefined);if(!found||password!=='ward123'){setError('بيانات الدخول غير صحيحة.');return}onLogin(found);navigate(roleHomes[found.role])}
  return <div className="login-page"><PublicHeader/><div className="login-shell">
    <div className="login-decoration"><span className="eyebrow">مرحبًا بعودتك</span><h1>أهلًا بك في<br/><em>وِرد أكاديمي</em></h1><p>تابع رحلتك التعليمية من مكان واحد، وارجع إلى حصصك وسجل وردك وتواصلك.</p><div className="login-motif"><BookOpen size={76}/><span>۞</span></div></div>
    <form className="login-card" onSubmit={submit}><span className="eyebrow">بوابة الدخول</span><h2>تسجيل الدخول</h2><p>أدخل بيانات الحساب التي وفرتها لك إدارة الأكاديمية.</p>
@@ -200,7 +199,7 @@ function LoginPage({onLogin,people,authConfigured}:{onLogin:(u:User)=>void;peopl
     {error&&<div className="error-box"><CircleAlert size={16}/>{error}</div>}
     <Button type="submit">دخول <ArrowLeft size={17}/></Button>
     <div className="login-rule"><ShieldCheck size={15}/> التسجيل الذاتي غير متاح. الحسابات ينشئها الأدمن فقط.</div>
-    <div className="demo-access"><b>حسابات العرض التجريبية</b>{demoUsers.map(u=><button type="button" key={u.id} onClick={()=>{setEmail(u.email);setPassword('ward123');setError('')}}><span>{roleNames[u.role]}</span><small>{u.email}</small><ArrowUpLeft size={14}/></button>)}<small className="demo-password">كلمة المرور للحسابات التجريبية: ward123</small></div>
+    {demoMode&&<div className="demo-access"><b>حسابات العرض التجريبية</b>{demoUsers.map(u=><button type="button" key={u.id} onClick={()=>{setEmail(u.email);setPassword('ward123');setError('')}}><span>{roleNames[u.role]}</span><small>{u.email}</small><ArrowUpLeft size={14}/></button>)}<small className="demo-password">كلمة المرور للحسابات التجريبية: ward123</small></div>}
    </form>
  </div><Footer/></div>
 }
@@ -641,29 +640,30 @@ function AcademyLoader({visible}:{visible:boolean}){
 
 export default function App(){
  const authConfigured=isAcademyAuthConfigured();
+ const demoMode=isAcademyDemoMode();
  const [booting,setBooting]=useState(true);
- const [user,setUser]=useState<User|null>(()=>{if(authConfigured)return null;try{return JSON.parse(sessionStorage.getItem('ward-user')||'null')}catch{return null}});
- const authScope=authConfigured?(user?.authUserId||user?.id||'anonymous'):'demo';
+ const [user,setUser]=useState<User|null>(()=>{if(authConfigured||!demoMode)return null;try{return JSON.parse(sessionStorage.getItem('ward-user')||'null')}catch{return null}});
+ const authScope=authConfigured?(user?.authUserId||user?.id||'anonymous'):demoMode?'demo':'unconfigured';
  useEffect(()=>{if(!authConfigured){const timer=window.setTimeout(()=>setBooting(false),420);return ()=>window.clearTimeout(timer)}let active=true;void restoreAcademySession().then(identity=>{if(active&&identity)setUser({...identity})}).finally(()=>{if(active)setBooting(false)});return ()=>{active=false}},[authConfigured])
- const [people,setPeople]=useStoredState<AcademyPerson[]>(authConfigured?`ward-people-auth-${authScope}`:'ward-people-v1',initialPeople)
+ const [people,setPeople]=useStoredState<AcademyPerson[]>(authConfigured?`ward-people-auth-${authScope}`:'ward-people-v1',demoMode?initialPeople:[])
  useEffect(()=>{if(!authConfigured||!user||user.role==='admin')return;setPeople(rows=>rows.some(person=>person.id===user.id)?rows:[...rows,{id:user.id,name:user.name,role:user.role==='student'?'طالب':'معلم',email:user.email,active:true}])},[authConfigured,user,setPeople])
  useEffect(()=>{if(authConfigured)return;setPeople(current=>{const known=new Set(current.map(person=>person.email.toLowerCase()));const missing=initialPeople.filter(person=>!known.has(person.email.toLowerCase()));const normalized=current.map(person=>person.id?person:{...person,id:crypto.randomUUID()});return missing.length||normalized.some((person,index)=>person.id!==current[index]?.id)?[...normalized,...missing]:current})},[authConfigured,setPeople])
- const [sessions,setSessions]=useStoredState<SessionRecord[]>(authConfigured?`ward-sessions-auth-${authScope}`:'ward-sessions-v1',initialSessions)
- const [groups,setGroups]=useStoredState<AcademyGroup[]>(authConfigured?`ward-groups-auth-${authScope}`:'ward-groups-v1',initialGroups)
- useEffect(()=>{setPeople(rows=>{const known=new Set(rows.map(r=>r.email.toLowerCase()));const missing=initialPeople.filter(r=>!known.has(r.email.toLowerCase()));return missing.length?[...rows,...missing]:rows});setSessions(rows=>rows.length?rows:initialSessions);setGroups(rows=>rows.length?rows:initialGroups)},[setPeople,setSessions,setGroups])
+ const [sessions,setSessions]=useStoredState<SessionRecord[]>(authConfigured?`ward-sessions-auth-${authScope}`:'ward-sessions-v1',demoMode?initialSessions:[])
+ const [groups,setGroups]=useStoredState<AcademyGroup[]>(authConfigured?`ward-groups-auth-${authScope}`:'ward-groups-v1',demoMode?initialGroups:[])
+ useEffect(()=>{if(!demoMode)return;setPeople(rows=>{const known=new Set(rows.map(r=>r.email.toLowerCase()));const missing=initialPeople.filter(r=>!known.has(r.email.toLowerCase()));return missing.length?[...rows,...missing]:rows});setSessions(rows=>rows.length?rows:initialSessions);setGroups(rows=>rows.length?rows:initialGroups)},[demoMode,setPeople,setSessions,setGroups])
  const [assessments,setAssessments]=useStoredState<TeacherAssessment[]>(authConfigured?`ward-assessments-auth-${authScope}`:'ward-assessments-v1',[])
  const [teacherReviews]=useStoredState<TeacherReview[]>(authConfigured?`ward-teacher-reviews-auth-${authScope}`:'ward-teacher-reviews-v1',[])
  const [postponements,setPostponements]=useStoredState<PostponementRequest[]>(authConfigured?`ward-postponements-auth-${authScope}`:'ward-postponements-v1',[])
- const [chatThreads,setChatThreads]=useStoredState<Record<string,string[]>>(authConfigured?`ward-chat-threads-auth-${authScope}`:'ward-chat-threads-v1',authConfigured?{}:loadInitialChatThreads())
- const [attendance,setAttendance]=useStoredState<AttendanceRecord[]>(authConfigured?`ward-attendance-auth-${authScope}`:'ward-attendance-v1',[{id:'att-001',sessionId:'session-006',student:'يوسف محمد',studentId:'s1',status:'present',markedAt:'2026-12-12T19:05:00'},{id:'att-002',sessionId:'session-006',student:'عمر خالد',studentId:'s3',status:'present',markedAt:'2026-12-12T19:05:00'},{id:'att-003',sessionId:'session-007',student:'مريم علي',studentId:'s2',status:'present',markedAt:'2026-12-11T17:35:00'},{id:'att-004',sessionId:'session-007',student:'سارة محمود',studentId:'s4',status:'late',markedAt:'2026-12-11T17:40:00'}])
+ const [chatThreads,setChatThreads]=useStoredState<Record<string,string[]>>(authConfigured?`ward-chat-threads-auth-${authScope}`:'ward-chat-threads-v1',demoMode?loadInitialChatThreads():{})
+ const [attendance,setAttendance]=useStoredState<AttendanceRecord[]>(authConfigured?`ward-attendance-auth-${authScope}`:'ward-attendance-v1',demoMode?[{id:'att-001',sessionId:'session-006',student:'يوسف محمد',studentId:'s1',status:'present',markedAt:'2026-12-12T19:05:00'},{id:'att-002',sessionId:'session-006',student:'عمر خالد',studentId:'s3',status:'present',markedAt:'2026-12-12T19:05:00'},{id:'att-003',sessionId:'session-007',student:'مريم علي',studentId:'s2',status:'present',markedAt:'2026-12-11T17:35:00'},{id:'att-004',sessionId:'session-007',student:'سارة محمود',studentId:'s4',status:'late',markedAt:'2026-12-11T17:40:00'}]:[])
  const [invoices,setInvoices]=useAcademyInvoices(authConfigured?authScope:undefined);
  useEffect(()=>{if(!authConfigured||!user)return;let active=true;void loadAcademyFinance(people).then(rows=>{if(active)setInvoices(rows)}).catch(error=>console.warn('[Wird finance] load failed',error));return()=>{active=false}},[authConfigured,user?.authUserId,user?.id,people]);
  const [certificates,setCertificates]=useAcademyCertificates(authConfigured?authScope:undefined);
- const [wirdEntries,setWirdEntries]=useStoredState<WirdEntry[]>(authConfigured?`ward-journal-auth-${authScope}`:'ward-journal-v1',authConfigured?[]:[
+ const [wirdEntries,setWirdEntries]=useStoredState<WirdEntry[]>(authConfigured?`ward-journal-auth-${authScope}`:'ward-journal-v1',demoMode?[
   {id:'wird-demo-1',student:'يوسف محمد',d:'12 ديسمبر 2026',s:'سورة البقرة',r:'الآيات 1 – 5',v:'ممتاز',n:'أداء ثابت مع مراجعة المدود في الآية الرابعة.',h:'مراجعة الآيات 1 – 5.'},
   {id:'wird-demo-2',student:'يوسف محمد',d:'10 ديسمبر 2026',s:'سورة البقرة',r:'الآيات 6 – 10',v:'جيد جدًا',n:'تحسن ملحوظ في ضبط أواخر الآيات.',h:'تثبيت الآيات بالتكرار.'},
   {id:'wird-demo-3',student:'يوسف محمد',d:'8 ديسمبر 2026',s:'سورة الفاتحة',r:'السورة كاملة',v:'ممتاز',n:'تم تحسين مخارج الحروف والوقف.',h:'الاستمرار على المراجعة اليومية.'}
- ])
+ ]:[])
  useEffect(()=>{
   const migrate=<T extends {student:string;studentId?:string}>(rows:T[])=>rows.map(row=>row.studentId?row:{...row,studentId:uniquePersonId(row.student,'طالب',people)});
   setSessions(rows=>{const next=rows.map(row=>{const names=row.students?.length?row.students:[row.student];const ids=names.map(name=>uniquePersonId(name,'طالب',people));return {...row,teacherId:row.teacherId||uniquePersonId(row.teacher,'معلم',people),studentId:row.studentId||uniquePersonId(row.student,'طالب',people),studentIds:row.studentIds||(ids.every((id):id is string=>Boolean(id))?ids as string[]:undefined)}});return next.some((row,i)=>row.teacherId!==rows[i].teacherId||row.studentId!==rows[i].studentId||row.studentIds!==rows[i].studentIds)?next:rows});
@@ -675,9 +675,9 @@ export default function App(){
   setInvoices(rows=>{const next=migrate(rows);return next.some((row,i)=>row.studentId!==rows[i].studentId)?next:rows});
   setCertificates(rows=>{const next=migrate(rows);return next.some((row,i)=>row.studentId!==rows[i].studentId)?next:rows});
  },[people,sessions,groups,assessments,postponements,attendance,wirdEntries,invoices,certificates,setSessions,setGroups,setAssessments,setPostponements,setAttendance,setWirdEntries,setInvoices,setCertificates]);
- function login(u:User){setUser(u);if(!authConfigured)sessionStorage.setItem('ward-user',JSON.stringify(u))}
+ function login(u:User){setUser(u);if(demoMode)sessionStorage.setItem('ward-user',JSON.stringify(u))}
  function logout(){setUser(null);sessionStorage.removeItem('ward-user');if(authConfigured)void signOutAcademy()}
- return <><Routes><Route path="/" element={<HomePage onDemoLogin={login} allowDemo={!authConfigured}/>}/><Route path="/login" element={<LoginPage onLogin={login} people={people} authConfigured={authConfigured}/>}/>
+ return <><Routes><Route path="/" element={<HomePage onDemoLogin={login} allowDemo={demoMode}/>}/><Route path="/login" element={<LoginPage onLogin={login} people={people} authConfigured={authConfigured} demoMode={demoMode}/>}/>
  <Route path="/guardian/*" element={<RoleRoute user={user} role="guardian" render={authenticatedUser=><GuardianPage user={authenticatedUser} onLogout={logout}/>} />} />
  <Route path="/student/*" element={<RoleRoute user={user} role="student" render={authenticatedUser=><StudentPage user={authenticatedUser} onLogout={logout} sessions={sessions} people={people} assessments={assessments} invoices={invoices} setInvoices={setInvoices} certificates={certificates} postponements={postponements} setPostponements={setPostponements} chatMessages={Array.isArray(chatThreads[authenticatedUser.id])?chatThreads[authenticatedUser.id]:[]} setChatMessages={update=>{const userId=authenticatedUser.id;setChatThreads(rows=>({...rows,[userId]:typeof update==='function'?update(Array.isArray(rows[userId])?rows[userId]:[]):update}))}} wirdEntries={wirdEntries} setWirdEntries={setWirdEntries} attendance={attendance}/>}/>} />
 <Route path="/teacher/*" element={<RoleRoute user={user} role="teacher" render={authenticatedUser=><TeacherPage user={authenticatedUser} onLogout={logout} sessions={sessions} setSessions={setSessions} assessments={assessments} teacherReviews={teacherReviews} setAssessments={setAssessments} postponements={postponements} chatThreads={chatThreads} setChatThreads={setChatThreads} wirdEntries={wirdEntries} setWirdEntries={setWirdEntries} attendance={attendance} setAttendance={setAttendance} people={people}/>} />}/>
