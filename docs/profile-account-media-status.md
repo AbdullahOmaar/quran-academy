@@ -29,3 +29,6 @@ Main reconciliation: merged main d48585f as a second parent without force-push i
 
 
 Latest live main reconciliation: bb5f113 (PR #12 default-avatar update) is included as a second parent without force-push or dropping the workstream commits. Exact-head CI must be checked again after this reconciliation.
+
+
+CI repair follow-up: updated the menu smoke assertion to match the actual app-topbar `mobile-toggle` control. The previous failure was an obsolete selector, not a product defect. Exact-head CI and 390px screenshot artifact are pending on this commit.
