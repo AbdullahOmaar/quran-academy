@@ -382,3 +382,10 @@ assert.ok(scenario.includes("Original pre-PR2 app bar structure is restored")&&s
 
 assert.ok(app.includes('tab===\'profile\'&&<><PageTitle eyebrow="حساب الإدارة" title="ملفي الشخصي"')&&app.includes('{user.email} · مدير الأكاديمية'),'The admin avatar route must resolve to a real admin profile page.');
 assert.ok(scenario.includes("mobile-toggle")&&scenario.includes("top-translate-toggle")&&scenario.includes("notification-dot")&&scenario.includes("adminProfile.getAttribute('href')")&&scenario.includes("11-admin-drawer-mobile-390px.png")&&scenario.includes("08-student-drawer-mobile-390px.png")&&scenario.includes("drawer.left < -1"),'Role scenarios must assert the original RTL header structure, active-role avatar destinations and physical-left drawer position.');
+
+
+// Group 5 / notifications: authenticated inbox, recipient mapping, composer and read receipts.
+const notificationService=readFileSync('src/lib/sync.tsx','utf8');
+assert.ok(notificationService.includes('loadAcademyNotifications')&&notificationService.includes('sendAcademyNotification')&&notificationService.includes('markAcademyNotificationRead'),'Notification persistence must expose authenticated load, send and read receipt services.');
+assert.ok(app.includes('loadAcademyNotifications(user.id)')&&app.includes('sendAcademyNotification({recipientEmail:')&&app.includes('markAcademyNotificationRead(id)')&&app.includes('ward-notifications-updated'),'The app shell, admin composer and inbox must use durable notification services for authenticated accounts.');
+assert.ok(app.includes('n.recipientId.toLowerCase()===user.email.toLowerCase()'),'Direct notification delivery must resolve recipients by authenticated account email.');
