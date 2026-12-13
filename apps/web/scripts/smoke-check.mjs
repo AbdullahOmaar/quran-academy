@@ -31,7 +31,7 @@ console.log('PASS: chat and Quran journal are shared across roles and persisted 
 
 assert.ok(app.includes('طلبات مراجعة الورد') && app.includes('اعتماد الورد') && app.includes('مطلوب تعديل'),'Teacher must review, approve or request changes to student journal entries')
 assert.ok(app.includes("ward-people-v1"),'Admin-created demo people must persist across reloads')
-assert.ok(app.includes('new Date().getDate()') && app.includes('now.getMonth()+monthOffset'),'Calendar must open on the current date and month')
+assert.ok(app.includes("useState(dateKey(new Date()))") && app.includes("const selected=new Date(selectedDate+'T12:00:00')"),'Calendar must open on the current local date and retain a date-based selection')
 console.log('PASS: teacher journal review, persisted admin people and current-date calendar are checked.')
 
 assert.ok(app.includes("ward-attendance-v1") && app.includes('حفظ الحضور'),'Attendance records must persist and require an explicit status selection')
@@ -53,7 +53,7 @@ console.log('PASS: postponement outcomes are visible to the assigned teacher.')
 
 assert.ok(app.includes("password!=='ward123'"),'All demo users must use the displayed demo password')
 assert.ok(app.includes("!demoUsers.some(u=>u.email.toLowerCase()===email.trim().toLowerCase())"),'Admin cannot create an account that shadows a built-in demo identity')
-assert.ok(app.includes('setSelected(value=>Math.min(value,count))'),'Calendar selected day must remain valid when switching to shorter months')
+assert.ok(app.includes('Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())'),'Calendar month navigation must clamp selected dates when switching to shorter months')
 console.log('PASS: demo credentials, identity uniqueness and calendar month boundaries are checked.')
 
 assert.ok(app.includes('type AcademyGroup =') && app.includes("ward-groups-v1") && app.includes("tab==='groups'"),'Admin must create and manage Quran groups with teacher, roster, mode and weekdays')
