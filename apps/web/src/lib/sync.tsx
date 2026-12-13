@@ -30,6 +30,64 @@ function readConfig(): SyncConfig | null {
   return { url, publishableKey, schema, academyId }
 }
 
+export type AcademyAuthIdentity = {
+  id: string
+  authUserId: string
+  name: string
+  role: 'student' | 'teacher' | 'admin'
+  email: string
+  title: string
+}
+
+export function isAcademyAuthConfigured(): boolean {
+  return Boolean(readConfig())
+}
+
+async function resolveAcademyIdentity(supabase: any, authUser: { id: string; email?: string | null }, config: SyncConfig): Promise<AcademyAuthIdentity> {
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('id,full_name')
+    .eq('id', authUser.id)
+    .maybeSingle()
+  if (profileError || !profile?.full_name) throw new Error('تعذر تحميل ملف الحساب الأكاديمي.')
+
+  const { data: membership, error: membershipError } = await supabase
+    .from('academy_memberships')
+    .select('id,role,is_active')
+    .eq('academy_id', config.academyId)
+    .eq('user_id', authUser.id)
+    .eq('is_active', true)
+    .maybeSingle()
+  if (membershipError || !membership?.id || !membership.is_active) throw new Error('هذا الحساب غير مرتبط بعضوية نشطة في الأكاديمية.')
+
+  const role = membership.role === 'owner' || membership.role === 'admin' ? 'admin' : membership.role
+  if (role !== 'student' && role !== 'teacher' && role !== 'admin') {
+    throw new Error('نوع الحساب غير مدعوم في واجهة الأكاديمية الحالية.')
+  }
+
+  let personId = authUser.id
+  if (role === 'student' || role === 'teacher') {
+    const table = role === 'student' ? 'students' : 'teachers'
+    const { data: person, error: personError } = await supabase
+      .from(table)
+      .select('id')
+      .eq('academy_id', config.academyId)
+      .eq('membership_id', membership.id)
+      .maybeSingle()
+    if (personError || !person?.id) throw new Error('ملف الدور الأكاديمي غير مكتمل؛ تواصل مع إدارة الأكاديمية.')
+    personId = person.id
+  }
+
+  return {
+    id: personId,
+    authUserId: authUser.id,
+    name: profile.full_name,
+    role,
+    email: authUser.email || '',
+    title: role === 'admin' ? 'إدارة الأكاديمية' : role === 'teacher' ? 'معلّم القرآن الكريم' : 'طالب',
+  }
+}
+
 function getClient(config: SyncConfig): any {
   if (!client) {
     client = createClient(config.url, config.publishableKey, {
@@ -132,22 +190,33 @@ export function flushLocalOutbox(): Promise<{ state: SyncState; message: string 
   return activeFlush
 }
 
-export async function signInAcademy(email: string, password: string): Promise<void> {
+export async function signInAcademy(email: string, password: string): Promise<AcademyAuthIdentity> {
   const config = readConfig()
-  if (!config) return
+  if (!config) throw new Error('تسجيل الدخول الأكاديمي الحقيقي غير مهيأ على هذه البيئة.')
+  const supabase = getClient(config)
+  const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+  if (error || !data.user) throw new Error('البريد الإلكتروني أو كلمة المرور غير صحيحة.')
   try {
-    const supabase = getClient(config)
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) {
-      lastAuthError = error.message
-      console.warn('[Wird sync] Cloud sign-in rejected; demo data remains local.', error.message)
-      return
-    }
     lastAuthError = null
     await flushLocalOutbox()
+    return await resolveAcademyIdentity(supabase, data.user, config)
   } catch (error) {
-    lastAuthError = error instanceof Error ? error.message : 'تعذر الاتصال بخدمة المزامنة'
-    console.error('[Wird sync] Academy sign-in failed', error)
+    await supabase.auth.signOut()
+    throw error
+  }
+}
+
+export async function restoreAcademySession(): Promise<AcademyAuthIdentity | null> {
+  const config = readConfig()
+  if (!config) return null
+  const supabase = getClient(config)
+  const { data, error } = await supabase.auth.getUser()
+  if (error || !data.user) return null
+  try {
+    return await resolveAcademyIdentity(supabase, data.user, config)
+  } catch {
+    await supabase.auth.signOut()
+    return null
   }
 }
 
