@@ -59,6 +59,12 @@ Supabase becomes the canonical shared source of truth for domain records. Browse
 
 **Not yet proven:** no live Supabase migration/application, no real authenticated production write/read, no two-device read-after-write, no deployed worker, and no verified cross-device profile storage. These remain explicit acceptance gates.
 
+**Latest local CI snapshot (2026-12-13):**
+- PostgreSQL schema/RLS + service-role + queue concurrency/lease + role/object authorization + operation replay idempotency: passed on current head `f97230f` — [run 49120551386](https://github.com/AbdullahOmaar/quran-academy/actions/runs/49120551386).
+- TypeScript build, Node/smoke checks, and responsive shell capture: passed; full student/teacher/admin Playwright journey still running — [run 49120551399](https://github.com/AbdullahOmaar/quran-academy/actions/runs/49120551399).
+- GitGuardian reports a historical generic-password occurrence in commit `28c5fbc` from the disposable local Postgres password. Current workflow removes the password and uses `POSTGRES_HOST_AUTH_METHOD: trust` for the ephemeral CI service only. The historical finding remains in PR history; no hosted credential is involved. Do not merge while the check is neutral.
+
+
 ## 4. Acceptance evidence required
 
 - A real authenticated write is visible in the expected normalized table.
