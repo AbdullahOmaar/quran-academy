@@ -365,11 +365,9 @@ for (const token of ['pg_policies','scoped read students','scoped read sessions'
 assert.ok(styles.includes('.compact-stats .pending-count{')&&styles.includes('font-family:"Noto Naskh Arabic",Amiri,serif!important')&&styles.includes('border-radius:0!important')&&!styles.includes('.pending-count.pending-zero::after'),'Zero postponement count must be plain Arabic text, not a decorative ring.');
 console.log('PASS: OS-206 role-scoped RLS migration contract and non-circular zero-state rendering.');
 
-assert.ok(app.includes("type Role = 'student' | 'teacher' | 'admin' | 'guardian'") && app.includes('path="/guardian/*"') && app.includes('function GuardianPage'),'Guardian Auth identity must land on a dedicated read-only guardian portal.')
-assert.ok(app.includes('createAcademyMember({name:cleanName,email:cleanEmail,phone:normalizedPhone,role:role===\'طالب\'?\'student\':role===\'معلم\'?\'teacher\':\'guardian\'') && app.includes('guardianStudentId.trim()'),'Admin guardian onboarding must require and submit an explicit linked student ID.')
-assert.ok(sync.includes("role === 'guardian'") && sync.includes("guardian_student_roster") && sync.includes('guardianStudents'),'Guardian sign-in must resolve only linked students through the protected roster RPC.')
-assert.ok(inviteFunction.includes('student_guardians') && inviteFunction.includes('role === "guardian"') && inviteFunction.includes('studentId'),'Guardian invitation must create the guardian membership and explicit student link.')
-console.log('PASS: guardian invitation, identity resolution and read-only portal wiring.');
+assert.ok(!app.includes("guardian")&&!app.includes('ولي أمر')&&!app.includes('وليّ الأمر'),'Retired guardian role must not remain in the app bundle.');
+assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes('guardian_student_roster')&&!sync.includes("role === 'guardian'"),'Retired guardian role must be rejected at authenticated identity resolution.');
+
 
 
 // OS profile media: private per-user Storage object path, persisted profile references, and no browser-local avatar source.
