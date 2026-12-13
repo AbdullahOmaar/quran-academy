@@ -43,13 +43,26 @@ function loadInitialChatThreads():Record<string,string[]>{
   return {s1:Array.isArray(legacy)?legacy:['السلام عليكم، هل يمكن توضيح واجب المراجعة؟','وعليكم السلام، راجع الآيات المحددة مع التركيز على أحكام المد.']}
  }catch{return {s1:['السلام عليكم، هل يمكن توضيح واجب المراجعة؟','وعليكم السلام، راجع الآيات المحددة مع التركيز على أحكام المد.']}}
 }
-function normalizeStoredValue<T>(value:unknown,initial:T):T{
+function normalizeStoredValue<T>(value:unknown,initial:T,key:string):T{
  if(value===null||value===undefined)return initial;
- if(Array.isArray(initial))return (Array.isArray(value)?value.filter(item=>item!==null):initial) as T;
- return value as T;
+ if(Array.isArray(initial)){
+  if(!Array.isArray(value))return initial;
+  return value.filter((item):item is Record<string,unknown>=>Boolean(item)&&typeof item==='object'&&!Array.isArray(item)).map(item=>{
+   const record={...item};
+   if(typeof record.id!=='string'||!record.id.trim())record.id=crypto.randomUUID();
+   if('readBy' in record&&!Array.isArray(record.readBy))record.readBy=[];
+   if('students' in record&&!Array.isArray(record.students))record.students=[];
+   if('days' in record&&!Array.isArray(record.days))record.days=[];
+   return record;
+  }) as T;
+ }
+ if(key==='ward-chat-threads-v1'&&typeof value==='object'&&!Array.isArray(value)){
+  return Object.fromEntries(Object.entries(value as Record<string,unknown>).map(([id,messages])=>[id,Array.isArray(messages)?messages.filter(message=>typeof message==='string'):[]])) as T;
+ }
+ return typeof value==='object'&&typeof initial==='object'&&!Array.isArray(value)&&!Array.isArray(initial)?value as T:initial;
 }
 function useStoredState<T>(key:string,initial:T):[T,Dispatch<SetStateAction<T>>]{
- const [value,setValue]=useState<T>(()=>{try{const raw=localStorage.getItem(key);return raw?normalizeStoredValue<T>(JSON.parse(raw),initial):initial}catch{return initial}});
+ const [value,setValue]=useState<T>(()=>{try{const raw=localStorage.getItem(key);return raw?normalizeStoredValue<T>(JSON.parse(raw),initial,key):initial}catch{return initial}});
  const firstWrite=useRef(true);
  const skipPersist=useRef(false);
  useEffect(()=>{
@@ -63,7 +76,7 @@ function useStoredState<T>(key:string,initial:T):[T,Dispatch<SetStateAction<T>>]
   const onStorage=(event:StorageEvent)=>{
    if(event.key!==key)return;
    try{
-    const next=event.newValue===null?initial:normalizeStoredValue<T>(JSON.parse(event.newValue),initial);
+    const next=event.newValue===null?initial:normalizeStoredValue<T>(JSON.parse(event.newValue),initial,key);
     setValue(current=>{
      if(JSON.stringify(current)===JSON.stringify(next))return current;
      skipPersist.current=true;
@@ -139,24 +152,27 @@ function AppShell({user,onLogout,children,active}:{user:User;onLogout:()=>void;c
  const [notifications,setNotifications]=useStoredState<AcademyNotification[]>('ward-notifications-v1',[])
  const visibleNotifications=notifications.filter(n=>n.recipientId==='all'||n.recipientId===user.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))
  const unreadNotifications=visibleNotifications.filter(n=>!n.readBy.includes(user.id))
- function markNotificationRead(id:string){setNotifications(rows=>rows.map(n=>n.id===id&&!n.readBy.includes(user.id)?{...n,readBy:[...n.readBy,user.id]}:n))}
+ function markNotificationRead(id:string){setNotifications(rows=>rows.map(n=>{const readBy=Array.isArray(n.readBy)?n.readBy:[];return n.id===id&&!readBy.includes(user.id)?{...n,readBy:[...readBy,user.id]}:n}))}
  const nav= user.role==='student'
  ? [['/student','نظرة عامة',LayoutDashboard],['/student?tab=profile','ملفي الشخصي',UserRound],['/student?tab=calendar','الكاليندر',CalendarDays],['/student?tab=classes','حصصي',BookOpen],['/student?tab=journal','سجل الورد',BookMarked],['/student?tab=evaluations','التقييمات',Star],['/student?tab=chat','الشات',MessageCircle]] as const
  : user.role==='teacher'
  ? [['/teacher','نظرة عامة',LayoutDashboard],['/teacher?tab=profile','ملفي الشخصي',UserRound],['/teacher?tab=calendar','الكاليندر',CalendarDays],['/teacher?tab=students','طلابي',Users],['/teacher?tab=reviews','التقييم',Star],['/teacher?tab=chat','الشات',MessageCircle]] as const
  : [['/admin','لوحة التحكم',LayoutDashboard],['/admin?tab=people','المستخدمون',Users],['/admin?tab=sessions','الحصص',CalendarDays],['/admin?tab=postponements','طلبات التأجيل',CalendarClock],['/admin?tab=records','سجلات التشغيل',ClipboardList],['/admin?tab=chats','الشات',MessageCircle]] as const
  return <div className="app-shell"><aside className={mobile?'sidebar open':'sidebar'}><div className="side-brand"><Brand/><button className="close-side" onClick={()=>setMobile(false)}><X/></button></div><div className="side-user"><div className="user-avatar">{user.name.slice(0,1)}</div><div><b>{user.name}</b><small>{roleNames[user.role]}</small></div></div><nav className="side-nav">{nav.map(([to,label,Icon])=><Link key={label} to={to} onClick={()=>setMobile(false)} className={(active===label?'selected':'')}><Icon size={18}/>{label}</Link>)}</nav><div className="side-bottom"><div className="support-mini"><ShieldCheck size={18}/><span>مساحة آمنة ومنظمة<br/><small>بإدارة وِرد أكاديمي</small></span></div><button onClick={onLogout}><LogOut size={17}/> تسجيل الخروج</button></div></aside>
- <div className="app-main"><header className="app-topbar"><button className="mobile-toggle" onClick={()=>setMobile(!mobile)}><Menu/></button><div><span className="top-date">{new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span><b>مرحبًا، {user.name.split(' ')[0]} 👋</b></div><div className="top-actions"><SyncIndicator/><div className="notification-wrap"><button className="top-icon" type="button" aria-label="الإشعارات" aria-expanded={notificationsOpen} onClick={()=>setNotificationsOpen(value=>!value)}><Bell size={18}/><i className={unreadNotifications.length?'has-unread':''}/></button>{notificationsOpen&&<div className="notification-popover" role="status"><div className="notification-popover-head"><b>الإشعارات</b><button type="button" onClick={()=>setNotificationsOpen(false)}>إغلاق</button></div>{visibleNotifications.length?visibleNotifications.slice(0,8).map(n=><article className={n.readBy.includes(user.id)?'notification-item':'notification-item unread-notification'} key={n.id}><b>{n.title}</b><p>{n.body}</p><small>{new Date(n.createdAt).toLocaleString('ar-EG')}</small>{!n.readBy.includes(user.id)&&<button type="button" onClick={()=>markNotificationRead(n.id)}>تحديد كمقروء</button>}</article>):<p>لا توجد إشعارات حتى الآن.</p>}</div>}</div><div className="top-avatar">{user.name.slice(0,1)}</div></div></header><main className="dashboard-content">{children}</main></div>
+ <div className="app-main"><header className="app-topbar"><button className="mobile-toggle" type="button" aria-label="فتح القائمة" aria-expanded={mobile} onClick={()=>setMobile(!mobile)}><Menu/></button><div><span className="top-date">{new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span><b>مرحبًا، {user.name.split(' ')[0]} 👋</b></div><div className="top-actions"><SyncIndicator/><div className="notification-wrap"><button className="top-icon" type="button" aria-label="الإشعارات" aria-expanded={notificationsOpen} onClick={()=>setNotificationsOpen(value=>!value)}><Bell size={18}/><i className={unreadNotifications.length?'has-unread':''}/></button>{notificationsOpen&&<div className="notification-popover" role="status"><div className="notification-popover-head"><b>الإشعارات</b><button type="button" onClick={()=>setNotificationsOpen(false)}>إغلاق</button></div>{visibleNotifications.length?visibleNotifications.slice(0,8).map(n=><article className={n.readBy.includes(user.id)?'notification-item':'notification-item unread-notification'} key={n.id}><b>{n.title}</b><p>{n.body}</p><small>{new Date(n.createdAt).toLocaleString('ar-EG')}</small>{!n.readBy.includes(user.id)&&<button type="button" onClick={()=>markNotificationRead(n.id)}>تحديد كمقروء</button>}</article>):<p>لا توجد إشعارات حتى الآن.</p>}</div>}</div><div className="top-avatar">{user.name.slice(0,1)}</div></div></header><main className="dashboard-content">{children}</main></div>
  {mobile&&<button className="sidebar-scrim" onClick={()=>setMobile(false)} aria-label="إغلاق القائمة"/>}</div>
 }
 
 function PageTitle({eyebrow,title,desc,action}:{eyebrow:string;title:string;desc:string;action?:ReactNode}){return <div className="dash-title"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{desc}</p></div>{action}</div>}
 function Stat({icon:Icon,label,value,sub,tone='teal'}:{icon:any;label:string;value:string;sub:string;tone?:string}){return <div className="stat-card"><span className={`stat-icon ${tone}`}><Icon size={20}/></span><div><small>{label}</small><b>{formatDigits(value)}</b><span>{sub}</span></div></div>}
 function Panel({title,extra,children}:{title:string;extra?:ReactNode;children:ReactNode}){return <section className="panel"><div className="panel-head"><h3>{title}</h3>{extra}</div>{children}</section>}
-function Empty({title,desc}:{title:string;desc:string}){return <div className="empty"><BookOpen size={27}/><b>{title}</b><span>{desc}</span></div>}
+function Empty({title,desc}:{title:string;desc:string}){return <div className="empty" role="status"><BookOpen size={27}/><b>{title}</b><span>{desc}</span></div>}
 
 function FacebookProfile({role,initialName,stats}:{role:'student'|'teacher';initialName:string;stats?:{studentProgress?:number;attendanceRate?:number;studentCount?:number;averageRating?:number|null}}) {
  const [name,setName]=useState(initialName);
+ const [coverImage,setCoverImage]=useState('');
+ const coverInput=useRef<HTMLInputElement>(null);
+ useEffect(()=>()=>{if(coverImage.startsWith('blob:'))URL.revokeObjectURL(coverImage)},[coverImage]);
  const [bio,setBio]=useState(role==='student'?'رحلتي مع القرآن الكريم — حفظٌ ومراجعةٌ وخطوةٌ كل يوم.':'معلّم القرآن الكريم وأحكام التجويد؛ أرافق الطلاب في رحلة الحفظ والإتقان.');
  const [editing,setEditing]=useState(false),[active,setActive]=useState('الكل'),[saved,setSaved]=useState(false)
  const [liked,setLiked]=useState(false),[commentOpen,setCommentOpen]=useState(false),[commentText,setCommentText]=useState(''),[comments,setComments]=useState<string[]>([]),[shareNotice,setShareNotice]=useState('');
@@ -164,7 +180,7 @@ function FacebookProfile({role,initialName,stats}:{role:'student'|'teacher';init
  const progress=stats?.studentProgress??0,attendanceRate=stats?.attendanceRate??0,studentCount=stats?.studentCount??0,averageRating=stats?.averageRating??null
  const facts=student?[['الدور','طالب في وِرد أكاديمي'],['المستوى','المستوى الأول'],['المعلم','الشيخ أحمد عبد الرحمن'],['إنجاز الحصص',`${formatDigits(progress)}% من الحصص المكتملة`],['الحضور',`${formatDigits(attendanceRate)}% من السجلات`],['الانضمام','ديسمبر 2026']]:[['الدور','معلّم القرآن الكريم'],['التخصص','الحفظ والمراجعة وأحكام التجويد'],['الإجازة','رواية حفص عن عاصم'],['الطلاب',`${formatDigits(studentCount)} طالبًا نشطًا`],['متوسط التقييم',averageRating===null?'لا توجد تقييمات':formatDigits(averageRating.toFixed(1))],['الخبرة','تعليم القرآن الكريم']];
  const tabs=['الكل','المنشورات','الصور','الفيديوهات','المزيد'];
- return <div className="fb-profile"><section className="fb-hero"><div className="fb-cover"><div className="fb-cover-stars"/><span className="fb-cover-orbit orbit-one"/><span className="fb-cover-orbit orbit-two"/><div className="fb-cover-mark">وِرد <i>۞</i></div><div className="fb-cover-caption">رِحْلَةٌ مَعَ الْقُرْآنِ</div><button className="fb-cover-edit" onClick={()=>setSaved(v=>!v)}><Camera size={15}/>{saved?'تم تحديث الغلاف':'تغيير صورة الغلاف'}</button></div>
+ return <div className="fb-profile"><section className="fb-hero"><div className="fb-cover" style={coverImage?{backgroundImage:`linear-gradient(90deg,#102f2a66,#102f2a33),url("${coverImage}")`,backgroundSize:'cover',backgroundPosition:'center'}:undefined}><div className="fb-cover-stars"/><span className="fb-cover-orbit orbit-one"/><span className="fb-cover-orbit orbit-two"/><div className="fb-cover-mark">وِرد <i>۞</i></div><div className="fb-cover-caption">رِحْلَةٌ مَعَ الْقُرْآنِ</div><input ref={coverInput} type="file" accept="image/*" hidden aria-label="اختيار صورة الغلاف" onChange={e=>{const file=e.target.files?.[0];if(file){if(coverImage.startsWith('blob:'))URL.revokeObjectURL(coverImage);setCoverImage(URL.createObjectURL(file));setSaved(true)}e.currentTarget.value=''}}/><button type="button" className="fb-cover-edit" onClick={()=>coverInput.current?.click()}><Camera size={15}/>{coverImage?'تغيير صورة الغلاف':'إضافة صورة غلاف'}</button></div>
  <div className="fb-identity"><div className="fb-avatar-wrap"><div className={student?'fb-avatar student-avatar':'fb-avatar teacher-avatar'}>{student?'ي':'أ'}<span className="fb-online"/></div></div><div className="fb-identity-main"><div className="fb-name-line"><h2>{name}</h2><span className="fb-verified"><CheckCircle2 size={14}/></span></div><div className="fb-subtitle">{student?'طالب في وِرد أكاديمي':'معلّم القرآن الكريم'}</div><div className="fb-followers">{student?'طالب ملتزم برحلته التعليمية':'معلّم معتمد داخل الأكاديمية'} <span>·</span> {student?'المستوى الأول':`${formatDigits(studentCount)} طالبًا`}</div></div><div className="fb-profile-actions"><button className="fb-action-primary" onClick={()=>setEditing(v=>!v)}><UserRound size={16}/>{editing?'إغلاق التعديل':'تعديل الملف الشخصي'}</button><button className="fb-action-secondary" onClick={()=>setActive('المنشورات')}><MoreHorizontal size={18}/></button></div></div>
  <nav className="fb-tabs">{tabs.map(t=><button key={t} className={active===t?'active':''} onClick={()=>setActive(t)}>{t}</button>)}</nav></section>
  {editing&&<form className="fb-edit-panel" onSubmit={e=>{e.preventDefault();setEditing(false);setSaved(true)}}><div className="fb-panel-title"><b>تعديل الملف الشخصي</b><span>التغييرات في نموذج العرض فقط</span></div><label>الاسم الظاهر<input value={name} onChange={e=>setName(e.target.value)}/></label><label>نبذة تعريفية<textarea value={bio} onChange={e=>setBio(e.target.value)}/></label><button className="fb-action-primary" type="submit"><Check size={15}/> حفظ التعديلات</button></form>}
@@ -304,9 +320,10 @@ function AdminPage({user,onLogout,sessions,setSessions,groups,setGroups,postpone
  const [groupName,setGroupName]=useState(''),[groupTeacher,setGroupTeacher]=useState('الشيخ أحمد عبد الرحمن'),[groupStudents,setGroupStudents]=useState<string[]>(['يوسف محمد','عمر خالد']),[groupMode,setGroupMode]=useState<'online'|'in_person'|'hybrid'>('online'),[groupDays,setGroupDays]=useState<string[]>(['الأحد','الثلاثاء']),[groupTime,setGroupTime]=useState('19:00'),[groupDuration,setGroupDuration]=useState('45'),[groupZoom,setGroupZoom]=useState(''),[groupError,setGroupError]=useState('')
 
  const chats=people.filter(p=>p.role==='طالب').map(p=>({id:p.id,name:p.name,last:((chatThreads[p.id]||[]).slice(-1)[0]||'لا توجد رسائل بعد'),count:0}))
- const [selectedChat,setSelectedChat]=useState('s1')
- const selectedChatPerson=people.find(p=>p.id===selectedChat)
- const selectedChatMessages=chatThreads[selectedChat]||[]
+ const [selectedChat,setSelectedChat]=useState(chats[0]?.id||'')
+ useEffect(()=>{if(!chats.some(chat=>chat.id===selectedChat))setSelectedChat(chats[0]?.id||'')},[chats,selectedChat])
+ const selectedChatPerson=chats.find(chat=>chat.id===selectedChat)
+ const selectedChatMessages=Array.isArray(chatThreads[selectedChat])?chatThreads[selectedChat].filter(message=>typeof message==='string'):[]
  const nav=[['home','لوحة التحكم'],['people','المستخدمون'],['groups','الحلقات'],['sessions','الحصص'],['calendar','الكاليندر'],['postponements','طلبات التأجيل'],['records','سجلات التشغيل'],['reports','التقارير'],['notifications','الإشعارات'],['payments','الدفع والفواتير'],['certificates','الشهادات'],['chats','الشات']]
  function addPerson(e:FormEvent){e.preventDefault();const normalizedPhone=phone.replace(/\D/g,'');if(name.trim()&&email.trim()&&/^01[0125][0-9]{8}$/.test(normalizedPhone)&&!people.some(p=>p.email.toLowerCase()===email.trim().toLowerCase())&&!demoUsers.some(u=>u.email.toLowerCase()===email.trim().toLowerCase())){setPeople(rows=>[...rows,{id:crypto.randomUUID(),name:name.trim(),email:email.trim(),phone:normalizedPhone,role:role as AcademyPerson['role']}]);setName('');setEmail('');setPhone('')}}
  function addGroup(e:FormEvent){e.preventDefault();if(!groupName.trim()||!groupDays.length||!groupStudents.length){setGroupError('أكمل اسم الحلقة والأيام واختر طالبًا واحدًا على الأقل.');return}if(groupMode!=='in_person'&&!isValidZoomUrl(groupZoom)){setGroupError('أدخل رابط Zoom صحيحًا يبدأ بـ https://zoom.us/ أو نطاق Zoom الرسمي.');return}const group:AcademyGroup={id:crypto.randomUUID(),name:groupName.trim(),teacher:groupTeacher,students:groupStudents,mode:groupMode,days:groupDays,time:groupTime,duration:Number(groupDuration),meetingUrl:groupZoom.trim(),status:'active'};const generated:SessionRecord[]=[];for(let offset=0;offset<28;offset++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);const date=dateKey(d),day=weekDays[d.getDay()];if(group.days.includes(day)&&!sessions.some(s=>s.teacher===group.teacher&&s.date===date&&s.time===group.time&&s.status!=='cancelled'))generated.push({id:crypto.randomUUID(),title:'جلسة '+group.name,student:group.students[0],students:group.students,teacher:group.teacher,groupId:group.id,groupName:group.name,date,time:group.time,duration:group.duration,mode:group.mode,meetingUrl:group.meetingUrl,status:'planned'})}setGroups(rows=>[...rows,group]);if(generated.length)setSessions(rows=>[...rows,...generated]);setGroupName('');setGroupZoom('');setGroupError('')}
