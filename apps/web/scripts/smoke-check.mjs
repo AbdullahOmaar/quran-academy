@@ -85,6 +85,11 @@ console.log('PASS: Zoom URL validation/edit propagation, recurring group session
 assert.ok(styles.includes('Mobile overflow guard: calendar and session surfaces') && styles.includes('grid-template-columns:repeat(7,minmax(0,1fr))') && styles.includes('.calendar-event-info{flex:1 1 calc(100% - 42px);overflow-wrap:anywhere}') && styles.includes('.session-admin-row{align-items:flex-start;flex-wrap:wrap}'),'Calendar and session screens must stay within mobile viewport without horizontal overflow')
 console.log('PASS: mobile calendar and session overflow safeguards are present.')
 assert.ok(app.includes('overview-compact') && app.includes('compact-stats') && app.includes('compact-admin-actions'),'Student, teacher and admin overviews must use the rewritten compact dashboard structure')
+assert.ok(app.includes("title=\"الحصص والجلسات\"") && app.includes('<TeacherQuickActions teacherName={user.name} sessions={mySessions}'),'Teacher attendance/recitation controls must be rendered on the dedicated session page')
+const teacherOverview=app.slice(app.indexOf("function TeacherPage"),app.indexOf("function AdminPage"))
+const teacherHome=teacherOverview.slice(teacherOverview.indexOf("{tab==='home'"),teacherOverview.indexOf("{tab==='profile'"))
+assert.ok(!teacherHome.includes('TeacherQuickActions') && !teacherHome.includes('quick-attendance') && !teacherHome.includes('quick-recitation'),'Teacher overview must not contain attendance or recitation forms')
+assert.ok(styles.includes('#academy-drawer.sidebar{') && styles.includes('visibility:hidden!important') && styles.includes('#academy-drawer.sidebar.open{'),'Drawer must be hidden by default and only visible in the explicit open state')
 assert.ok(styles.includes('.overview-compact') && styles.includes('@media(max-width:720px)') && styles.includes('.compact-grid{grid-template-columns:minmax(0,1fr);'),'Compact overview must collapse into a single mobile column')
 
 assert.ok(app.includes('function formatDigits') && app.includes('{formatDigits(value)}'),'Dashboard metrics must use consistent Arabic-Indic numerals')
