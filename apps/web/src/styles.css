@@ -595,3 +595,48 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
  #academy-drawer .drawer-tools{margin:10px 0 4px!important;padding:12px 2px!important;box-sizing:border-box;max-width:100%}
  #academy-drawer .drawer-tools button{max-width:100%;box-sizing:border-box}
 }
+
+
+/* Owner 2026-12-13: every screen form is disclosed explicitly and closed initially. */
+.form-disclosure{display:block;min-width:0;width:100%;margin:0 0 12px}
+.form-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 14px;border:1px solid var(--card-border,#e7e9e3);border-radius:12px;background:var(--card-bg,#fff);color:var(--card-text,#263b32);font-size:12px;font-weight:750;cursor:pointer;list-style:none;box-shadow:0 2px 8px rgba(24,48,38,.04)}
+.form-disclosure>summary::-webkit-details-marker{display:none}
+.form-disclosure>summary:after{content:'＋';font-size:18px;color:var(--accent,#4b8872);line-height:1}
+.form-disclosure[open]>summary{border-color:var(--accent,#4b8872);border-bottom-left-radius:0;border-bottom-right-radius:0}
+.form-disclosure[open]>summary:after{content:'−'}
+.form-disclosure>form{margin-top:0}
+.form-disclosure[open]>form{border-top-left-radius:0;border-top-right-radius:0}
+.login-card{margin-top:12px}
+.admin-two>.form-disclosure{align-self:start}
+body[data-theme="dark"] .form-disclosure>summary{background:var(--card-bg,#1e3028);border-color:var(--card-border,#344b40);color:var(--card-text,#e4eee8)}
+body[data-theme="dark"] .form-disclosure[open]>summary{border-color:var(--accent,#75ad93)}
+
+/* Real overview dashboards: spaced, readable cards with only useful summary data. */
+.overview-dashboard-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0 0 18px}
+.overview-dashboard-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:18px;border:1px solid var(--card-border,#e8eae4);border-radius:16px;background:var(--card-bg,#fff);box-shadow:0 5px 18px rgba(25,48,39,.045)}
+.overview-dashboard-card>small{color:var(--card-muted,#7b8b81);font-size:11px}
+.overview-dashboard-card>b{color:var(--card-text,#274438);font-size:26px;line-height:1.2;font-weight:800}
+.overview-dashboard-card>span{color:var(--card-muted,#87938b);font-size:10px;line-height:1.6}
+.overview-progress{height:7px;border-radius:99px;background:var(--card-border,#e9eee8);overflow:hidden}
+.overview-progress i{display:block;height:100%;border-radius:inherit;background:var(--accent,#4d8d77)}
+body[data-theme="dark"] .overview-dashboard-card{background:var(--card-bg,#1d3028);border-color:var(--card-border,#344b40);box-shadow:none}
+body[data-theme="dark"] .overview-dashboard-card>b{color:var(--card-text,#e7f0e9)}
+body[data-theme="dark"] .overview-dashboard-card>small,body[data-theme="dark"] .overview-dashboard-card>span{color:var(--card-muted,#a8b9af)}
+
+/* User cards reveal profile details on press; the closed card stays general-info only. */
+.person-profile-card,.student-profile-card{display:block;min-width:0;margin:0 0 12px;border:1px solid var(--card-border,#e8eae4);border-radius:15px;background:var(--card-bg,#fff);overflow:hidden;transition:border-color .18s ease,box-shadow .18s ease}
+.person-profile-card[open],.student-profile-card[open]{border-color:var(--accent,#4d8d77);box-shadow:0 8px 22px rgba(28,55,43,.08)}
+.person-profile-summary,.student-profile-card>summary{display:flex;align-items:center;gap:13px;min-height:72px;padding:14px 16px;cursor:pointer;list-style:none}
+.person-profile-summary::-webkit-details-marker,.student-profile-card>summary::-webkit-details-marker{display:none}
+.person-profile-main,.student-profile-main{display:flex;flex:1;flex-direction:column;gap:5px;min-width:0}
+.person-profile-main>b,.student-profile-main>b{font-size:13px;color:var(--card-text,#263b32)}
+.person-profile-main>small,.student-profile-main>small{font-size:10px;color:var(--card-muted,#829087)}
+.person-profile-open,.student-profile-open{font-size:10px;font-weight:750;color:var(--accent,#4d8d77);white-space:nowrap}
+.person-profile-details,.student-profile-details{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-top:1px solid var(--card-border,#e8eae4);background:var(--card-soft,#f7f9f6)}
+.person-profile-details>.person-actions{margin-inline-start:auto}
+.student-profile-details>span{font-size:10px;color:var(--card-muted,#829087)}
+.student-profile-details>b{font-size:12px;color:var(--card-text,#263b32)}
+body[data-theme="dark"] .person-profile-card,body[data-theme="dark"] .student-profile-card{background:var(--card-bg,#1d3028);border-color:var(--card-border,#344b40)}
+body[data-theme="dark"] .person-profile-details,body[data-theme="dark"] .student-profile-details{background:var(--card-soft,#243b31);border-color:var(--card-border,#344b40)}
+@media(max-width:900px){.overview-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:520px){.overview-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.overview-dashboard-card{padding:14px;border-radius:13px}.overview-dashboard-card>b{font-size:22px}.person-profile-summary,.student-profile-card>summary{gap:10px;padding:12px}.person-profile-open,.student-profile-open{font-size:9px}}
