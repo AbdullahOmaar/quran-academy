@@ -236,7 +236,7 @@ function AppShell({user,onLogout,children,sessions}:{user:User;onLogout:()=>void
   }catch(error){setProfileMediaError(error instanceof Error?error.message:'تعذر حفظ الصورة الشخصية.')}
  }
  const t=(key:Parameters<typeof translate>[1])=>translate(language,key)
- useEffect(()=>{document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';document.documentElement.dataset.theme=darkMode?'dark':'light';document.body.dataset.theme=darkMode?'dark':'light';try{localStorage.setItem('ward-theme-v1',darkMode?'dark':'light');localStorage.setItem('ward-language-v1',language)}catch{}},[language,darkMode])
+ useEffect(()=>{const direction=language==='ar'?'rtl':'ltr';document.documentElement.lang=language;document.documentElement.dir=direction;document.documentElement.dataset.language=language;document.body.lang=language;document.body.dir=direction;document.body.dataset.language=language;document.documentElement.dataset.theme=darkMode?'dark':'light';document.body.dataset.theme=darkMode?'dark':'light';try{localStorage.setItem('ward-theme-v1',darkMode?'dark':'light');localStorage.setItem('ward-language-v1',language)}catch{}},[language,darkMode])
  useEffect(()=>{normalizeArabicDigitsInTree(document.body);const observer=new MutationObserver(()=>normalizeArabicDigitsInTree(document.body));observer.observe(document.body,{subtree:true,childList:true,characterData:true});return ()=>observer.disconnect()},[])
  useEffect(()=>{
   if(!remindersEnabled)return
