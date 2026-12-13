@@ -472,3 +472,5 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
 .journal-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;direction:rtl;}
 .journal-card-top .journal-date{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap;flex:0 0 auto;font-variant-numeric:tabular-nums;letter-spacing:.02em;}
 @media(max-width:720px){.app-topbar .menu-toggle{flex-basis:34px!important;width:34px!important;height:34px!important}.app-topbar .top-avatar-button{flex-basis:36px!important;width:36px!important;height:36px!important;}}
+
+.bubble-sender{display:block;font-size:11px;font-weight:700;opacity:.78;margin-bottom:4px}.bubble[data-sender-role="unknown"]{margin-inline:auto;max-width:92%;opacity:.9}
