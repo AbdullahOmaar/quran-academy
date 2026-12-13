@@ -207,6 +207,33 @@ export async function signInAcademy(email: string, password: string): Promise<Ac
   }
 }
 
+export type AcademyMemberInvite = {
+  name: string
+  email: string
+  phone: string
+  role: 'student' | 'teacher'
+  branchId?: string
+}
+
+export async function createAcademyMember(input: AcademyMemberInvite): Promise<{
+  personId: string
+  authUserId: string
+  name: string
+  email: string
+  phone: string
+  role: 'student' | 'teacher'
+  invitationSent: boolean
+}> {
+  const config = readConfig()
+  if (!config) throw new Error('إنشاء الحسابات الحقيقية يحتاج إعدادات Supabase.')
+  const { data, error } = await getClient(config).functions.invoke('admin-create-member', { body: input })
+  if (error) throw new Error(error.message || 'تعذر إرسال دعوة الحساب.')
+  if (!data?.personId || !data?.authUserId || !data?.invitationSent) {
+    throw new Error('استجابة إنشاء الحساب غير مكتملة؛ راجع سجل الوظيفة قبل إعادة المحاولة.')
+  }
+  return data
+}
+
 export async function restoreAcademySession(): Promise<AcademyAuthIdentity | null> {
   const config = readConfig()
   if (!config) return null
