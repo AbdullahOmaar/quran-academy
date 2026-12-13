@@ -141,6 +141,12 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
     const englishDrawer=page.locator('#academy-drawer.sidebar');
     const hiddenEnglishDrawer=await englishDrawer.boundingBox();
     if(!hiddenEnglishDrawer||hiddenEnglishDrawer.x>=0) failures.push('admin/english/390: closed drawer should be positioned off the left edge');
+    const adminEnglishNav=await page.locator('.side-nav').innerText();
+    if(!adminEnglishNav.includes('Overview')||adminEnglishNav.includes('نظرة عامة')) failures.push('admin/english-390: shared navigation was not translated');
+    await page.screenshot({path:path.join(out,'admin-english-390.png'),fullPage:true});
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
+    await page.screenshot({path:path.join(out,'admin-english-persisted-390.png'),fullPage:true});
     const englishShell=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.side-nav')?.innerText||'',greeting:document.querySelector('.app-topbar b')?.innerText||''}));
     if(englishShell.lang!=='en'||englishShell.dir!=='ltr'||englishShell.bodyDir!=='ltr') failures.push('admin/english/390: root/body language direction mismatch');
     if(!englishShell.nav.includes('Overview')||englishShell.nav.includes('نظرة عامة')) failures.push('admin/english/390: navigation did not translate');
