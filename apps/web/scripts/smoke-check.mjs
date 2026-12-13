@@ -74,7 +74,7 @@ assert.ok(app.includes("s.students?.includes(user.name)") && app.includes('parti
 assert.ok(app.includes('function isValidZoomUrl') && app.includes('isValidZoomUrl(meetingUrl)') && app.includes('الانضمام إلى Zoom'),'Online and hybrid sessions require valid Zoom URLs and expose a join action')
 assert.ok(app.includes("(['day','week','month'] as const)") && app.includes("layout==='list'"),'Calendar must support daily, weekly, monthly and list/calendar layouts')
 assert.ok(app.includes('weekStart.setDate(selected.getDate()-selected.getDay())') && app.includes('setSelectedDate(dateKey(d))'),'Calendar week navigation must cross month boundaries while preserving selected date')
-assert.ok(app.includes('التاريخ المختار لا يطابق أيام الحلقة') && app.includes('يوجد تعارض: المعلم لديه حصة أخرى'),'Session scheduling must validate group weekdays and prevent teacher time collisions')
+assert.ok(app.includes('التاريخ المختار لا يطابق أيام الحلقة') && app.includes('يوجد تعارض زمني مع حصة أخرى للمعلم أو أحد الطلاب المختارين.'),'Session scheduling must validate group weekdays and prevent teacher time collisions')
 console.log('PASS: Zoom links, Quran groups, multi-student sessions and full calendar modes are covered.')
 
 assert.ok(app.includes("url.pathname.startsWith('/j/')") && app.includes('function updateGroupZoom') && app.includes("s.groupId===groupId&&s.status!=='completed'&&s.status!=='cancelled'?{...s,meetingUrl:url}:s"),'Updating a group Zoom URL must update only non-historical sessions and preserve completed/cancelled records')
