@@ -150,3 +150,11 @@ for(const role of ['student','teacher','admin']) assert.ok(app.includes('<AppShe
 console.log('PASS: centralized Arabic/English shell i18n, persistent dark mode and opt-in class reminders are covered.');
 
 
+
+
+// Regression: app/sidebar alignment must follow logical direction, not a stale physical RTL offset.
+assert.ok(styles.includes('margin-inline-start:255px') && styles.includes('margin-inline-start:225px') && styles.includes('inset-inline-start:0'),'Desktop app content and sidebar must share the same logical inline anchor.');
+assert.ok(styles.includes('margin-inline:0!important') && styles.includes('.app-main{display:block;width:100%') && styles.includes('grid-template-columns:repeat(2,minmax(0,1fr))'),'Mobile layout must fully release the sidebar gutter and use bounded card tracks.');
+assert.ok(styles.includes('.stats-grid>*,.dash-grid>*,.admin-two>*,.journal-list>*,.calendar-layout>*,.fb-body>*{width:100%;min-width:0;max-width:100%;margin-inline:0}'),'Every card grid child must be constrained to its own grid track without inherited horizontal offsets.');
+assert.ok(!app.includes('active={nav.find(x=>x[0]===tab)'),'Role shell must not retain the obsolete active prop that previously broke the production build.');
+console.log('PASS: logical sidebar alignment and responsive card grid regression guards.');
