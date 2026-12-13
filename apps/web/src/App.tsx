@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type ReactNode, type FormEvent, type Dispatch, type SetStateAction } from 'react'
+import { useState, useEffect, useRef, type ReactNode, type FormEvent, type ChangeEvent, type Dispatch, type SetStateAction } from 'react'
 import { enqueueLocalSnapshot, flushLocalOutbox, signInAcademy, signOutAcademy, SyncIndicator } from './lib/sync'
 import { Link, Navigate, Route, Routes, useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { readLanguage, translate, type Language } from './i18n'
@@ -6,7 +6,7 @@ import {
   BookOpen, ArrowLeft, ArrowUpLeft, CalendarDays, Check, CheckCircle2,
   Clock3, GraduationCap, LogOut, MessageCircle, Plus, ShieldCheck,
   Star, Users, X, Bell, BookMarked, ClipboardList, UserRound, Send, CircleAlert, ClipboardCheck,
-  CalendarClock, LayoutDashboard, UserPlus, Eye, MoreHorizontal, Menu, Camera, Play, Save, Video, CreditCard, Award, Printer, FileDown, BellRing, Languages
+  CalendarClock, LayoutDashboard, UserPlus, Eye, MoreHorizontal, Menu, Camera, Play, Save, Video, CreditCard, Award, Printer, FileDown, BellRing, Languages, Moon, Sun
 } from 'lucide-react'
 
 type Role = 'student' | 'teacher' | 'admin'
@@ -216,7 +216,7 @@ function AppShell({user,onLogout,children,sessions}:{user:User;onLogout:()=>void
  }
  function toggleReminders(){if(remindersEnabled){setRemindersEnabled(false);try{localStorage.setItem('ward-reminders-v1','disabled')}catch{};return}void enableReminders()}
  useEffect(()=>{if(!mobile)return;const closeOnEscape=(event:KeyboardEvent)=>{if(event.key==='Escape')setMobile(false)};window.addEventListener('keydown',closeOnEscape);return()=>window.removeEventListener('keydown',closeOnEscape)},[mobile])
- function saveProfilePhoto(event:React.ChangeEvent<HTMLInputElement>){const file=event.currentTarget.files?.[0];setProfilePhotoError('');if(!file){event.currentTarget.value='';return}if(!file.type.startsWith('image/')||file.size>1500000){setProfilePhotoError('اختار صورة شخصية بصيغة صورة وحجم أقل من 1.5 ميجابايت.');event.currentTarget.value='';return}const reader=new FileReader();reader.onload=()=>{const value=typeof reader.result==='string'?reader.result:'';if(!value.startsWith('data:image/')){setProfilePhotoError('تعذّر قراءة الصورة. جرّب صورة تانية.');return}try{localStorage.setItem('ward-profile-photo-v1:'+user.id,value);setProfilePhoto(value)}catch{setProfilePhotoError('مساحة التخزين ممتلئة؛ اختار صورة أصغر.')}};reader.onerror=()=>setProfilePhotoError('تعذّر قراءة الصورة. جرّب صورة تانية.');reader.readAsDataURL(file);event.currentTarget.value=''}
+ function saveProfilePhoto(event:ChangeEvent<HTMLInputElement>){const file=event.currentTarget.files?.[0];setProfilePhotoError('');if(!file){event.currentTarget.value='';return}if(!file.type.startsWith('image/')||file.size>1500000){setProfilePhotoError('اختار صورة شخصية بصيغة صورة وحجم أقل من 1.5 ميجابايت.');event.currentTarget.value='';return}const reader=new FileReader();reader.onload=()=>{const value=typeof reader.result==='string'?reader.result:'';if(!value.startsWith('data:image/')){setProfilePhotoError('تعذّر قراءة الصورة. جرّب صورة تانية.');return}try{localStorage.setItem('ward-profile-photo-v1:'+user.id,value);setProfilePhoto(value)}catch{setProfilePhotoError('مساحة التخزين ممتلئة؛ اختار صورة أصغر.')}};reader.onerror=()=>setProfilePhotoError('تعذّر قراءة الصورة. جرّب صورة تانية.');reader.readAsDataURL(file);event.currentTarget.value=''}
  const visibleNotifications=notifications.filter(n=>n.recipientId==='all'||n.recipientId===user.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))
 
  function markNotificationRead(id:string){setNotifications(rows=>rows.map(n=>{const readBy=Array.isArray(n.readBy)?n.readBy:[];return n.id===id&&!readBy.includes(user.id)?{...n,readBy:[...readBy,user.id]}:n}))}
