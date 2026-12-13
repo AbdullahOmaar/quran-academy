@@ -450,6 +450,7 @@ function addGroup(e:FormEvent){
    if(!generated.length){setGroupError('لا توجد مواعيد مستقبلية مطابقة لأيام الحلقة خلال فترة الجدولة.');return}
    setGroups(rows=>[...rows,group]);setSessions(rows=>[...rows,...generated]);setGroupName('');setGroupZoom('');setGroupError('');
   }
+  function updateGroupZoom(groupId:string,value:string){const url=value.trim();if(url&&!isValidZoomUrl(url))return;setGroups(rows=>rows.map(g=>g.id===groupId?{...g,meetingUrl:url}:g));setSessions(rows=>rows.map(s=>s.groupId===groupId&&s.status!=='completed'&&s.status!=='cancelled'?{...s,meetingUrl:url}:s))}
   function addSession(e:FormEvent){
    e.preventDefault();
    const group=groups.find(item=>item.id===selectedGroupId);
