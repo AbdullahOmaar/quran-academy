@@ -17,7 +17,7 @@ const results = [];
     await page.goto(origin + '/', { waitUntil: 'domcontentloaded' });
     const hero = page.locator('.landing-copy h1');
     await hero.waitFor({ state: 'visible' });
-    const headline = (await hero.innerText()).replace(/\\s+/g, ' ').trim();
+    const headline = (await hero.innerText()).replace(/\s+/g, ' ').trim();
     if (!headline.includes('رحلتك مع القرآن') || !headline.includes('تبدأ بوِرد')) failures.push('home/390: approved journey headline is missing: ' + headline);
     const homeWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     if (homeWidth > 392) failures.push('home/390: horizontal overflow ' + homeWidth);
