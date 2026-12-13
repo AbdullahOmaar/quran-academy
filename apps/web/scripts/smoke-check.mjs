@@ -312,3 +312,12 @@ console.log('PASS: stable person IDs, safe unique-name migration and ID-scoped s
 
 assert.ok(scenario.includes("const shouldCheckPendingZero=['المعلم','الأدمن','Teacher overview','Admin overview'].includes(label)")&&scenario.includes("if(shouldCheckPendingZero&&numeralAudit.pending!=='٠')")&&scenario.includes("if(shouldCheckPendingZero&&!numeralAudit.pendingFont.includes('Amiri'))"),'The actual teacher/admin 390px overview screenshot labels must assert the Arabic-Indic zero glyph and font.');
 console.log('PASS: teacher/admin overview zero glyph visual assertions are active for the real scenario labels.');
+
+assert.ok(app.includes("type AcademyInvoice = {id:string;student:string;studentId?:string;")&&app.includes("type AcademyCertificate = {id:string;student:string;studentId?:string;"),'Invoices and certificates must carry stable student IDs.');
+assert.ok(app.includes("const mine=invoices.filter(i=>i.studentId?i.studentId===studentId:uniquePersonId(i.student,'طالب',people)===studentId)")&&app.includes("const mine=certificates.filter(c=>c.studentId?c.studentId===studentId:uniquePersonId(c.student,'طالب',people)===studentId"),'Student finance and certificates must be scoped by ID, with only unambiguous legacy-name fallback.');
+assert.ok(app.includes("studentId,amount:value,dueDate,status:'unpaid'")&&app.includes("studentId,issuedAt:dateKey(new Date())"),'New invoices and certificates must persist the selected student ID.');
+assert.ok(app.includes("const eligibleAssessments=assessments.filter(a=>personReferenceMatches(a.student,a.studentId,studentId,'طالب',people)")&&app.includes("const eligibleSessions=sessions.filter(s=>s.status==='completed'&&personReferenceMatches(s.student,s.studentId,studentId,'طالب',people)"),'Certificate eligibility must match the same student ID and completed-session IDs.');
+assert.ok(app.includes("function NumericValue")&&app.includes("function DateValue")&&app.includes("className=`numeric-ltr ${className}`"),'Numeric and date values must use isolated reusable components.');
+assert.ok(scenario.includes("numeralAudit.pendingWidth<28")&&scenario.includes("pendingFont.includes('DejaVu Sans')"),'390px scenarios must reject dot-sized pending zero glyphs.');
+assert.ok(scenario.includes("assessment-scores .numeric-ltr")&&scenario.includes("date-value"),'390px scenarios must inspect score fractions and date ordering.');
+console.log('PASS: finance/certificate stable IDs, isolated numeric values and consistent card date visual guards.');
