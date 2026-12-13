@@ -1,4 +1,5 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { createClient } from '@supabase/supabase-js'
+import { useEffect, useState } from 'react'
 
 type SyncState = 'not_configured' | 'waiting_for_auth' | 'pending' | 'synced' | 'error'
 type PendingSnapshot = {
@@ -15,7 +16,7 @@ type SyncConfig = {
 }
 
 const OUTBOX_KEY = 'ward-sync-outbox-v1'
-let client: SupabaseClient | null = null
+let client: ReturnType<typeof createClient> | any = null
 let activeFlush: Promise<{ state: SyncState; message: string }> | null = null
 
 function readConfig(): SyncConfig | null {

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, type ReactNode, type FormEvent, type Dispatch, type SetStateAction } from 'react'
-import { enqueueLocalSnapshot, SyncIndicator } from './lib/sync'
+import { enqueueLocalSnapshot, flushLocalOutbox, SyncIndicator } from './lib/sync'
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import {
   BookOpen, ArrowLeft, ArrowUpLeft, CalendarDays, Check, CheckCircle2,
