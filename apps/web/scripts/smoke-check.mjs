@@ -54,7 +54,7 @@ console.log('PASS: session start/finish, manual attendance and quick recitation 
 
 assert.ok(app.includes("ward-people-v1") && app.includes('people={people}'),'Admin-created users must be shared with login, teachers and session scheduling')
 assert.ok(app.includes("tab==='records'") && app.includes('الحضور (') && app.includes('نتائج التسميع والتقييم'),'Admin must inspect shared attendance and assessment records')
-assert.ok(app.includes('selectedChatMessages.map((message,index)'),'Admin chat preview must render the selected student conversation')
+assert.ok(app.includes('selectedChatMessages.map((raw,index)') && app.includes('decodeChatMessage(raw)'),'Admin chat preview must render the selected student conversation')
 assert.ok(app.includes("people.find(p=>p.email===email.trim())"),'Accounts created by admin must be eligible for demo login')
 console.log('PASS: shared user roster, admin operation records, login and live chat preview are checked.')
 
@@ -249,7 +249,7 @@ console.log('PASS: student postponement request validation.');
 
 // Session lifecycle handlers and controls enforce real schedule windows.
 assert.ok(app.includes('function canStartSession(session')&&app.includes('function canFinishSession(session')&&app.includes('function canMarkAttendance(session'),'Session start, finish and attendance require time-window helpers.');
-assert.ok(app.includes("status==='active'&&!canFinishSession(session)")&&app.includes('!canMarkAttendance(session)'),'Lifecycle handlers must reject out-of-window transitions.');
+assert.ok(app.includes("status==='completed'&&!canFinishSession(session)")&&app.includes('!canMarkAttendance(session)'),'Lifecycle handlers must reject out-of-window transitions.');
 assert.ok(app.includes('disabled={!canStartSession(session)}')&&app.includes('disabled={!attendanceStatus||!canMarkAttendance(session)}'),'Time-gated controls must be disabled outside their allowed window.');
 console.log('PASS: session lifecycle time-window enforcement.');
 // Profile edits survive navigation and reload in this browser; cover uploads remain temporary.
