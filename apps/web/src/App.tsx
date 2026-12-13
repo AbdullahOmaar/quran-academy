@@ -213,7 +213,7 @@ function AppShell({user,onLogout,children,sessions}:{user:User;onLogout:()=>void
  }
  function toggleReminders(){if(remindersEnabled){setRemindersEnabled(false);try{localStorage.setItem('ward-reminders-v1','disabled')}catch{};return}void enableReminders()}
  const visibleNotifications=notifications.filter(n=>n.recipientId==='all'||n.recipientId===user.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))
- const unreadNotifications=visibleNotifications.filter(n=>!n.readBy.includes(user.id))
+
  function markNotificationRead(id:string){setNotifications(rows=>rows.map(n=>{const readBy=Array.isArray(n.readBy)?n.readBy:[];return n.id===id&&!readBy.includes(user.id)?{...n,readBy:[...readBy,user.id]}:n}))}
  const nav= user.role==='student'
  ? [['/student',t('nav.overview'),LayoutDashboard],['/student?tab=calendar',t('nav.calendar'),CalendarDays],['/student?tab=classes',t('nav.classes'),BookOpen],['/student?tab=journal',t('nav.journal'),BookMarked],['/student?tab=evaluations',t('nav.evaluations'),Star],['/student?tab=payments',t('nav.payments'),CreditCard],['/student?tab=certificates',t('nav.certificates'),Award],['/student?tab=chat',t('nav.chat'),MessageCircle]] as const
