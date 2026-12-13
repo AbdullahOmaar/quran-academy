@@ -277,9 +277,16 @@ function Protected({user,role,children}:{user:User|null;role:Role;children:React
 
 function AcademyLoader({visible}:{visible:boolean}){
  return <div className={visible?'academy-loader visible':'academy-loader'} aria-hidden={!visible} role="status" aria-label="جارٍ تحميل وِرد أكاديمي">
-  <div className="loader-halo"><div className="loader-book"><BookOpen size={34} strokeWidth={1.6}/><span>۞</span></div></div>
-  <div className="loader-brand"><b>وِرد</b><span>أكاديمي</span></div>
-  <p>وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</p><div className="loader-track"><i/></div>
+  <div className="loader-signature" aria-hidden="true">
+   <span className="loader-orbit loader-orbit-one"/>
+   <span className="loader-orbit loader-orbit-two"/>
+   <div className="loader-emblem"><BookOpen size={31} strokeWidth={1.55}/><i>۞</i></div>
+   <span className="loader-spark loader-spark-one">✦</span><span className="loader-spark loader-spark-two">✧</span>
+  </div>
+  <div className="loader-wordmark"><b>وِرد</b><span>أكاديمي</span></div>
+  <p className="loader-verse">وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</p>
+  <div className="loader-progress" aria-hidden="true"><i/></div>
+  <span className="loader-caption">لحظات ونبدأ رحلتنا</span>
  </div>
 }
 
