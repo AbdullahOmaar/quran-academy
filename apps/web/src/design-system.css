@@ -912,3 +912,50 @@ body[data-theme="dark"] .sync-error{background:#402b29!important;color:#edb2a9!i
  :where(.stats-grid,.dash-grid,.admin-two,.calendar-layout,.journal-list){gap:9px!important}
 }
 @media(prefers-reduced-motion:reduce){:where(.panel,.stat-card,.journal-card,.fb-card,.fb-edit-panel,.review-item,.request-card){transition:none!important}}
+
+/* Theme root is html (AppShell persists document.documentElement.dataset.theme). */
+:root[data-theme="dark"]{
+ color-scheme:dark;
+ --ui-border:#35423c;--ui-focus:#83c8ad;
+ --card-bg:#202923;--card-bg-raised:#252f29;--card-border:#35423c;
+ --card-text:#edf1e9;--card-muted:#a8b3a8;--card-soft:#2b362f;
+ --card-hover:#303d35;--card-shadow:none;--card-shadow-hover:0 4px 16px rgba(0,0,0,.2);
+ --page-bg:#171e19;--field-bg:#1c251f;--field-text:#edf1e9;
+ --teal:#83c8ad;--deep:#dce8dc;--gold:#d2b77d;--muted:#a8b3a8;--line:#35423c;--paper:#202923;
+ background:var(--page-bg);color:var(--card-text);
+}
+:root[data-theme="dark"] body,:root[data-theme="dark"] .app-shell,
+:root[data-theme="dark"] .app-main,:root[data-theme="dark"] .dashboard-content,
+:root[data-theme="dark"] .public-page,:root[data-theme="dark"] .login-page{
+ background:var(--page-bg)!important;color:var(--card-text)!important;
+}
+:root[data-theme="dark"] :where(.app-topbar,.sidebar,.chat-head,.chat-compose,.notification-popover,.top-tools-popover){
+ background:var(--card-bg)!important;color:var(--card-text)!important;border-color:var(--card-border)!important;
+}
+:root[data-theme="dark"] :where(.panel,.stat-card,.journal-card,.rating-summary,.chat-panel,.admin-chat-list,
+.login-card,.fb-hero,.fb-card,.fb-edit-panel,.class-row,.student-row,.person-row,.review-item,
+.request-row,.request-card,.admin-chat-row,.admin-chat-preview,.demo-home-card,.group-card,
+.quick-attendance,.quick-recitation,.quick-records,.calendar-event,.finance-row){
+ background:var(--card-bg)!important;color:var(--card-text)!important;border-color:var(--card-border)!important;box-shadow:none!important;
+}
+:root[data-theme="dark"] :where(h1,h2,h3,h4,b,strong,label,.panel h1,.panel h2,.panel h3,.panel h4){color:var(--card-text)!important}
+:root[data-theme="dark"] :where(p,small,.muted,.top-date,.empty,.empty span,.class-info small,
+.student-row small,.person-row small,.review-item small,.request-main small,.upcoming-info small){color:var(--card-muted)!important}
+:root[data-theme="dark"] :where(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){
+ background:var(--field-bg)!important;color:var(--field-text)!important;border-color:var(--card-border)!important;
+}
+:root[data-theme="dark"] :where(input,textarea,select)::placeholder{color:var(--card-muted)!important}
+:root[data-theme="dark"] :where(.btn.light,.btn.outline,.quick-secondary-btn,.calendar-view-tabs button,
+.calendar-controls button,.calendar-week-strip button,.calendar-grid button,.group-days-field,.group-days-field label){
+ background:var(--card-soft)!important;color:var(--card-text)!important;border-color:var(--card-border)!important;
+}
+:root[data-theme="dark"] :where(.side-nav a.selected,.side-nav a:hover,.top-menu-item:hover){background:var(--card-hover)!important;color:#a6dec4!important}
+:root[data-theme="dark"] .landing-hero{background:var(--page-bg)!important}
+:root[data-theme="dark"] .landing-bottom,:root[data-theme="dark"] .demo-home-section{background:var(--card-bg)!important;border-color:var(--card-border)!important}
+:root[data-theme="dark"] .footer{background:#111713!important}
+:root[data-theme="dark"] .brand,:root[data-theme="dark"] .brand b,:root[data-theme="dark"] .app-topbar b{color:var(--card-text)!important}
+:root[data-theme="dark"] .brand small{color:var(--gold)!important}
+:root[data-theme="dark"] .empty b{color:var(--card-text)!important}
+:root[data-theme="dark"] .sync-ok{background:#263b30!important;color:#a6dec0!important;border-color:#3d5948!important}
+:root[data-theme="dark"] .sync-pending{background:#3b3424!important;color:#e7ca8a!important;border-color:#5c4d2d!important}
+:root[data-theme="dark"] .sync-error{background:#402b29!important;color:#edb2a9!important;border-color:#60403b!important}
