@@ -33,7 +33,8 @@ function hasScheduleConflict(sessions:SessionRecord[],candidate:{teacher:string;
 function formatDigits(value:string|number){return String(value).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)])}
 function formatPendingCount(value:number){return value===0?'٠':formatDigits(value)}
 function NumericValue({children,className=''}:{children:ReactNode;className?:string}){return <bdi dir="ltr" className={`numeric-ltr ${className}`}>{children}</bdi>}
-function ScoreValue({value}:{value:number}){return <bdi dir="ltr" className="score-value">{Math.round(value)}/5</bdi>}
+function formatScoreDigits(value:number|string){return String(value).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))}
+function ScoreValue({value}:{value:number|string}){return <bdi dir="ltr" className="score-value">{formatScoreDigits(value)}/5</bdi>}
 function DateValue({value}:{value:string}){return <bdi dir="ltr" className="date-value">{journalDateLabel(value)}</bdi>}
 function personInitial(name:string){const clean=name.replace(/^(?:الشيخ|الأستاذة|الأستاذ|الدكتور|الدكتورة|المعلم|المعلمة)\s+/,'').trim();return clean.slice(0,1)||name.slice(0,1)}
 function normalizeVerseRange(value:string){const localized=value.replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]).replace(/[۰-۹]/g,d=>'٠١٢٣٤٥٦٧٨٩'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]);const match=localized.match(/^(.*?)([٠-٩]+)\s*[-–—]\s*([٠-٩]+)(.*)$/);if(!match)return localized;const toNumber=(digits:string)=>Number(digits.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))));const first=toNumber(match[2]),last=toNumber(match[3]);return `${match[1]}من ${formatDigits(Math.min(first,last))} إلى ${formatDigits(Math.max(first,last))}${match[4]}`}
