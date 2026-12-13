@@ -89,8 +89,8 @@ assert.ok(app.includes('function formatDigits') && app.includes('{formatDigits(v
 assert.ok(app.includes("title={'رحلتك مستمرة يا '+user.name.split("),'Student greeting must use the signed-in student name')
 assert.ok(app.includes('calendar-today-btn') && app.includes('formatDigits(day)'),'Calendar Today control and day numbers must have consistent sizing and numeral style')
 assert.ok(app.includes('محادثة تجريبية') && !app.includes('7:2{i}'),'Chat must not display fabricated message timestamps')
-assert.ok(sync.includes("'تم الإرسال'") && sync.includes("'محلي فقط'") && sync.includes("'فشل الإرسال'"),'Sync badge must distinguish sync states')
-for(const selector of ['.calendar-today-btn','.chat-messages','.bubble','.empty','.review-item','.sync-indicator']) assert.ok(design.includes(selector),'Missing quality-pass style: '+selector)
+assert.ok(sync.includes('return null') && !sync.includes('تم الإرسال'),'Background sync must remain active without rendering the removed sent badge')
+for(const selector of ['.calendar-today-btn','.chat-messages','.bubble','.empty','.review-item']) assert.ok(design.includes(selector),'Missing quality-pass style: '+selector)
 
 
 // Full viewport alignment regression checks
@@ -143,7 +143,7 @@ const i18n=readFileSync('src/i18n.ts','utf8');
 assert.ok(existsSync('src/i18n.ts') && i18n.includes("export const translations") && i18n.includes("ar: {") && i18n.includes("en: {"),'All shared-shell translations must live in one central Arabic/English dictionary.');
 assert.ok(app.includes("from './i18n'") && app.includes("translate(language,key)") && app.includes("setLanguage(value=>value==='ar'?'en':'ar')"),'The app shell must use the central dictionary and expose a working language switch.');
 assert.ok(app.includes("ward-theme-v1") && app.includes("document.documentElement.dataset.theme=darkMode?'dark':'light'"),'Theme selection must persist and update the document theme.');
-assert.ok(styles.includes('Nusuk-inspired night palette') && styles.includes('background:#101f1c') && styles.includes('--gold:#c9ad73'),'Dark theme must use the deep green, teal and muted gold palette.');
+assert.ok(styles.includes('Permanent card system + refreshed dark theme') && styles.includes('--card-bg:#182230') && styles.includes('--card-border:#304052'),'Dark theme must use the refreshed graphite card tokens.');
 assert.ok(app.includes("ward-reminders-v1") && app.includes('Notification.requestPermission()') && app.includes('window.setInterval(check,30000)'),'Session reminders must be opt-in, request browser permission and monitor upcoming sessions.');
 assert.ok(app.includes('delta<14*60*1000||delta>15*60*1000') && app.includes('ward-session-reminder:') && app.includes("session.status==='planned'"),'Reminders must target planned sessions 15 minutes before start and avoid duplicates.');
 for(const role of ['student','teacher','admin']) assert.ok(app.includes('<AppShell user={user} onLogout={onLogout}') && app.includes('sessions={sessions}'),'Every authenticated role shell must receive the current sessions for reminder scheduling.');
