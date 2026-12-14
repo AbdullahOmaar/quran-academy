@@ -180,6 +180,64 @@ export async function markAcademyNotificationRead(notificationId: string): Promi
   if (error) throw new Error(error.message || localized(localized('تعذر تحديث حالة قراءة الإشعار.','Could not update the notification read status.'),'Could not update the notification read status.'))
 }
 
+export type SyncedAcademyChatMessage = {
+  id: string
+  senderId: string
+  body: string
+  createdAt: string
+  isOwn: boolean
+}
+
+async function getAcademyChatContext(studentId: string, teacherId: string): Promise<{ client: any; academyId: string; user: any; conversationId: string }> {
+  const config = readConfig()
+  if (!config) throw new Error(localized('مزامنة المحادثات غير مهيأة في هذه البيئة.','Chat sync is not configured in this environment.'))
+  if (!studentId || !teacherId) throw new Error(localized('لا توجد علاقة طالب ومعلم مسندة لهذه المحادثة.','This conversation has no assigned student-teacher relationship.'))
+  const client = getClient(config)
+  const { data: { user }, error: authError } = await client.auth.getUser()
+  if (authError || !user) throw new Error(localized('سجّل الدخول لعرض المحادثة.','Sign in to view this conversation.'))
+  const lookup = await client.from('conversations').select('id')
+    .eq('academy_id', config.academyId).eq('student_id', studentId).eq('teacher_id', teacherId).maybeSingle()
+  if (lookup.error) throw new Error(lookup.error.message || localized('تعذر تحميل المحادثة.','Could not load the conversation.'))
+  let conversationId = lookup.data?.id as string | undefined
+  if (!conversationId) {
+    const created = await client.from('conversations')
+      .insert({ academy_id: config.academyId, student_id: studentId, teacher_id: teacherId })
+      .select('id').single()
+    if (created.error || !created.data?.id) {
+      // A concurrent first-open may have created the unique student/teacher pair.
+      const retry = await client.from('conversations').select('id')
+        .eq('academy_id', config.academyId).eq('student_id', studentId).eq('teacher_id', teacherId).maybeSingle()
+      if (retry.error || !retry.data?.id) throw new Error(created.error?.message || retry.error?.message || localized('تعذر إنشاء المحادثة.','Could not create the conversation.'))
+      conversationId = retry.data.id
+    } else conversationId = created.data.id
+  }
+  return { client, academyId: config.academyId, user, conversationId }
+}
+
+export async function loadAcademyChatMessages(studentId: string, teacherId: string): Promise<SyncedAcademyChatMessage[]> {
+  const context = await getAcademyChatContext(studentId, teacherId)
+  const { data, error } = await context.client.from('messages')
+    .select('id,sender_id,body,created_at')
+    .eq('academy_id', context.academyId).eq('conversation_id', context.conversationId)
+    .order('created_at', { ascending: true }).limit(500)
+  if (error) throw new Error(error.message || localized('تعذر تحميل رسائل المحادثة.','Could not load chat messages.'))
+  return (data || []).map((row: any) => ({
+    id: row.id, senderId: row.sender_id, body: row.body, createdAt: row.created_at,
+    isOwn: row.sender_id === context.user.id,
+  }))
+}
+
+export async function sendAcademyChatMessage(input: { studentId: string; teacherId: string; body: string }): Promise<SyncedAcademyChatMessage> {
+  const body = input.body.trim()
+  if (!body || body.length > 5000) throw new Error(localized('الرسالة يجب أن تكون بين حرف واحد و5000 حرف.','A message must contain between 1 and 5,000 characters.'))
+  const context = await getAcademyChatContext(input.studentId, input.teacherId)
+  const { data, error } = await context.client.from('messages')
+    .insert({ academy_id: context.academyId, conversation_id: context.conversationId, sender_id: context.user.id, body })
+    .select('id,sender_id,body,created_at').single()
+  if (error || !data) throw new Error(error?.message || localized('تعذر إرسال الرسالة.','Could not send the message.'))
+  return { id: data.id, senderId: data.sender_id, body: data.body, createdAt: data.created_at, isOwn: true }
+}
+
 export async function uploadAccountMedia(kind: ProfileMediaKind, file: File): Promise<string> {
   const supabase = getProfileMediaClient()
   const { data: { user }, error: authError } = await supabase.auth.getUser()
@@ -451,6 +509,33 @@ export function flushLocalOutbox(): Promise<{ state: SyncState; message: string 
   return Promise.resolve(pending
     ? { state: 'pending' as const, message: localized('البيانات القديمة محفوظة محليًا على هذا الجهاز؛ لا نرفع لقطات الحالة الكاملة.','Legacy data is saved locally on this device. Full-state snapshots are not uploaded.') }
     : { state: config ? 'idle' as const : 'not_configured' as const, message: localized('لا توجد لقطات تنتظر الإرسال؛ التخزين المحلي يظل نسخة على هذا الجهاز وليس دليلًا على اكتمال المزامنة.','There are no snapshots waiting to be sent. Local storage remains a copy on this device and does not prove synchronization is complete.') })
+}
+
+export async function requestAcademyPasswordReset(email: string): Promise<void> {
+  const config = readConfig()
+  if (!config) throw new Error(localized('استعادة كلمة المرور غير مهيأة في هذه البيئة.','Password recovery is not configured in this environment.'))
+  const redirectTo = new URL('/reset-password', window.location.origin).toString()
+  const { error } = await getClient(config).auth.resetPasswordForEmail(email.trim(), { redirectTo })
+  if (error) throw new Error(error.message || localized('تعذر إرسال رابط الاستعادة.','Could not send the recovery link.'))
+}
+
+export async function getAcademyRecoverySession(): Promise<boolean> {
+  const config = readConfig()
+  if (!config) return false
+  const { data, error } = await getClient(config).auth.getSession()
+  return !error && Boolean(data.session?.user)
+}
+
+export async function updateAcademyPassword(password: string): Promise<void> {
+  const config = readConfig()
+  if (!config) throw new Error(localized('استعادة كلمة المرور غير مهيأة في هذه البيئة.','Password recovery is not configured in this environment.'))
+  const supabase = getClient(config)
+  const { data, error: sessionError } = await supabase.auth.getSession()
+  if (sessionError || !data.session?.user) throw new Error(localized('رابط الاستعادة غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.','The recovery link is invalid or expired. Request a new link.'))
+  const { error } = await supabase.auth.updateUser({ password })
+  if (error) throw new Error(error.message || localized('تعذر تحديث كلمة المرور.','Could not update the password.'))
+  activeAuthUserId = null
+  await supabase.auth.signOut()
 }
 
 export async function signInAcademy(email: string, password: string): Promise<AcademyAuthIdentity> {
