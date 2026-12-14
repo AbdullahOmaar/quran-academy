@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 
 const app = readFileSync('src/App.tsx', 'utf8')
 const styles = readFileSync('src/design-system.css', 'utf8') + '\n' + readFileSync('src/styles.css', 'utf8')
+const operations = readFileSync('src/lib/operations.d.ts', 'utf8')
 
 test('G9: shared app bar keeps profile, notifications, language order', () => {
   const topbar = app.slice(app.indexOf('<header className="app-topbar">'), app.indexOf('</header>', app.indexOf('<header className="app-topbar">')))
@@ -36,4 +37,26 @@ test('G9: non-login forms remain disclosure-closed by default', () => {
 test('G9: removed guardian role and paused filter UI stay absent', () => {
   assert.ok(!/guardian|parent\s+role|ولي\s+الأمر/i.test(app), 'Guardian role and guardian-facing UI must remain removed')
   assert.ok(!/filter-panel|filters-toolbar|filter-drawer|زر\s+الفلاتر/i.test(app), 'Paused filter surfaces must not return')
+})
+
+
+test('Fast QA: admin chat contacts use an illustrated icon instead of name initials', () => {
+  assert.ok(app.includes('className="user-avatar chat-contact-avatar"') && app.includes('<UserRound size={20}/>'), 'Admin chat contacts must render a neutral person icon');
+  assert.ok(!app.includes('className="user-avatar">{c.name.slice(0,1)}</div>'), 'Admin chat contacts must not fall back to the first name letter');
+})
+
+test('Fast QA: certificate-only print visibility stays inside the print media rule', () => {
+  const printAt = styles.indexOf('@media print')
+  const nightAt = styles.indexOf('/* Nusuk-inspired night palette', printAt)
+  assert.ok(printAt >= 0 && nightAt > printAt, 'Certificate print media rule must exist before theme styles')
+  const printSection = styles.slice(printAt, nightAt)
+  assert.ok(printSection.includes('body *{visibility:hidden!important}') && printSection.includes('.certificate-card,.certificate-card *{visibility:visible!important}'), 'Only certificate content should be revealed for printing')
+  const afterPrint = styles.slice(nightAt)
+  assert.ok(!afterPrint.includes('.certificate-card,.certificate-card *{visibility:visible!important}') && !afterPrint.includes('.certificate-card{position:absolute;inset:0;width:100%;min-height:90vh'), 'Print-only visibility and positioning must not leak into normal screens')
+})
+
+
+test('Fast QA: seeded sessions follow runtime today and operation roles exclude guardian', () => {
+  assert.ok(app.includes('const seedDate=(offset:number)=>{const date=new Date();'), 'Demo session seed dates must be relative to runtime today');
+  assert.ok(!/guardian|parent\\s+role|ولي\\s+الأمر/i.test(operations), 'Typed operations must not reintroduce a guardian role');
 })
