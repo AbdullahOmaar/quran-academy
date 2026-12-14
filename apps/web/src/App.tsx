@@ -453,7 +453,6 @@ function StudentPage({user,onLogout,sessions,assessments,postponements,setPostpo
  const tab=searchParams.get('tab')||'home'
  const setTab=(next:string)=>setSearchParams(next==='home'?{}:{tab:next})
  const [message,setMessage]=useState('')
- const sent=chatThreads[studentChatKey]||[]
  const [profileName]=useState(user.name)
  const mySessions=sessions.filter(s=>personReferenceMatches(s.student,s.studentId,user.id,'طالب',people)||(s.students||[]).some((name,index)=>personReferenceMatches(name,s.studentIds?.[index],user.id,'طالب',people))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
  const chatTeachers=Array.from(new Map(mySessions.filter(session=>session.status!=='cancelled').map(session=>people.find(person=>person.role==='معلم'&&personReferenceMatches(session.teacher,session.teacherId,person.id,'معلم',people))).filter((person):person is AcademyPerson=>Boolean(person)).map(person=>[person.id,person])).values())
@@ -461,6 +460,7 @@ function StudentPage({user,onLogout,sessions,assessments,postponements,setPostpo
  const chatTeacher=chatTeachers.find(person=>person.id===selectedChatTeacherId)||chatTeachers[0]
  const chatTeacherSession=chatTeacher?mySessions.find(session=>session.status!=='cancelled'&&personReferenceMatches(session.teacher,session.teacherId,chatTeacher.id,'معلم',people)):undefined
  const studentChatKey=`${user.id}:${chatTeacher?.id||'unassigned'}`
+ const sent=chatThreads[studentChatKey]||[]
  useEffect(()=>{if(!chatTeachers.some(person=>person.id===selectedChatTeacherId))setSelectedChatTeacherId(chatTeachers[0]?.id||'')},[chatTeachers.map(person=>person.id).join('|'),selectedChatTeacherId])
  const nextSession=mySessions.find(s=>s.status==='planned'||s.status==='active')
  const completedSessions=mySessions.filter(s=>s.status==='completed')
