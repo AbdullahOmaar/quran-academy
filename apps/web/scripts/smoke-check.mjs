@@ -1,6 +1,7 @@
 import { readFileSync, existsSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const app=readFileSync('src/App.tsx','utf8')
+const formatters=readFileSync('src/lib/formatters.ts','utf8')
 const sync=readFileSync('src/lib/sync.tsx','utf8')
 const schema=readFileSync('../../supabase/schema.sql','utf8')
 const inviteFunction=readFileSync('../../supabase/functions/admin-create-member/index.ts','utf8')
@@ -99,7 +100,7 @@ assert.ok(statsPosition>=0 && shortcutsPosition>statsPosition && nextItemPositio
 assert.ok(styles.includes('#academy-drawer.sidebar{') && styles.includes('visibility:hidden!important') && styles.includes('#academy-drawer.sidebar.open{'),'Drawer must be hidden by default and only visible in the explicit open state')
 assert.ok(styles.includes('.overview-compact') && styles.includes('@media(max-width:720px)') && styles.includes('.compact-grid{grid-template-columns:minmax(0,1fr);'),'Compact overview must collapse into a single mobile column')
 
-assert.ok(app.includes('function formatDigits') && app.includes('{formatDigits(value)}'),'Dashboard metrics must use consistent Arabic-Indic numerals')
+assert.ok(app.includes("from './lib/formatters'") && app.includes('{formatDigits(value)}') && formatters.includes('export function formatDigits'),'Dashboard metrics must use the shared Arabic-Indic numeral formatter')
 assert.ok(app.includes("{tr('أهلًا','Welcome')} {user.name.split(' ')[0]}"),'Student greeting must use the signed-in student name in the active language')
 assert.ok(app.includes('calendar-today-btn') && app.includes('formatDigits(day)'),'Calendar Today control and day numbers must have consistent sizing and numeral style')
 assert.ok(app.includes('محادثة تجريبية') && !app.includes('7:2{i}'),'Chat must not display fabricated message timestamps')
