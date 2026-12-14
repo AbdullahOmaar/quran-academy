@@ -714,3 +714,81 @@ export async function loadAcademyReports():Promise<AcademyReportSnapshot>{
   assessments:(assessments.data||[]).length,collected,outstanding
  }
 }
+
+
+// LOOP-1304 learning modules: all reads/writes stay tenant-scoped and are
+// additionally constrained by the database's authenticated RLS policies.
+export type LearningContest = {id:string;title:string;description:string|null;startsAt:string;endsAt:string;status:string;scoringRule:string};
+export type LearningAudio = {id:string;title:string;reciter:string;surahId:number|null;audioUrl:string;durationSeconds:number|null;sourceName:string|null;licenseNote:string|null;isPublished:boolean};
+export type LearningHomework = {id:string;studentId:string;teacherId:string;title:string;instructions:string|null;dueAt:string;status:string;submission?:{id:string;submissionText:string|null;attachmentUrl:string|null;submittedAt:string;status:string;feedback:string|null}};
+export type LearningReport = {id:string;studentId:string;periodStart:string;periodEnd:string;generatedAt:string;attendanceRate:number|null;completedSessions:number;approvedRecords:number;homeworkSubmitted:number;homeworkOverdue:number;summary:Record<string,unknown>};
+function getLearningContext():{client:any;academyId:string;user:any}{
+ const config=readConfig();if(!config)throw new Error(localized('المزامنة التعليمية غير مهيأة في هذه البيئة.','Learning sync is not configured in this environment.'));
+ const client=getClient(config);
+ return {client,academyId:config.academyId,user:null};
+}
+export async function loadLearningContests():Promise<LearningContest[]>{
+ const {client,academyId}=getLearningContext();const {data,error}=await client.from('memorization_contests').select('id,title,description,starts_at,ends_at,status,scoring_rule').eq('academy_id',academyId).order('starts_at',{ascending:false}).limit(100);
+ if(error)throw new Error(error.message);return (data||[]).map((r:any)=>({id:r.id,title:r.title,description:r.description,startsAt:r.starts_at,endsAt:r.ends_at,status:r.status,scoringRule:r.scoring_rule}));
+}
+export async function saveLearningContest(input:{title:string;description:string;startsAt:string;endsAt:string;status:'draft'|'published'}):Promise<void>{
+ const {client,academyId}=getLearningContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const {error}=await client.from('memorization_contests').insert({academy_id:academyId,title:input.title.trim(),description:input.description.trim()||null,starts_at:input.startsAt,ends_at:input.endsAt,status:input.status,created_by:user.id});
+ if(error)throw new Error(error.message);
+}
+export async function setLearningContestStatus(id:string,status:'published'|'completed'|'cancelled'):Promise<void>{
+ const {client,academyId}=getLearningContext();const {error}=await client.from('memorization_contests').update({status,updated_at:new Date().toISOString()}).eq('academy_id',academyId).eq('id',id);if(error)throw new Error(error.message);
+}
+export async function joinLearningContest(contestId:string,studentId:string):Promise<void>{
+ const {client,academyId}=getLearningContext();const {error}=await client.from('memorization_contest_entries').upsert({academy_id:academyId,contest_id:contestId,student_id:studentId},{onConflict:'academy_id,contest_id,student_id'});if(error)throw new Error(error.message);
+}
+export async function loadLearningContestEntries():Promise<Array<{id:string;contestId:string;studentId:string;score:number|null;teacherNote:string|null}>>{
+ const {client,academyId}=getLearningContext();const {data,error}=await client.from('memorization_contest_entries').select('id,contest_id,student_id,score,teacher_note').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(300);if(error)throw new Error(error.message);return (data||[]).map((r:any)=>({id:r.id,contestId:r.contest_id,studentId:r.student_id,score:r.score===null?null:Number(r.score),teacherNote:r.teacher_note}));
+}
+export async function reviewLearningContestEntry(id:string,score:number,note:string):Promise<void>{
+ const {client,academyId}=getLearningContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const {error}=await client.from('memorization_contest_entries').update({score,teacher_note:note.trim()||null,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('academy_id',academyId).eq('id',id);if(error)throw new Error(error.message);
+}
+export async function loadLearningAudio():Promise<LearningAudio[]>{
+ const {client,academyId}=getLearningContext();const {data,error}=await client.from('recitation_audio').select('id,title,reciter,surah_id,audio_url,duration_seconds,source_name,license_note,is_published').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(200);if(error)throw new Error(error.message);return (data||[]).map((r:any)=>({id:r.id,title:r.title,reciter:r.reciter,surahId:r.surah_id,audioUrl:r.audio_url,durationSeconds:r.duration_seconds,sourceName:r.source_name,licenseNote:r.license_note,isPublished:r.is_published}));
+}
+export async function saveLearningAudio(input:{title:string;reciter:string;audioUrl:string;durationSeconds:number|null;sourceName:string;licenseNote:string;isPublished:boolean}):Promise<void>{
+ const {client,academyId}=getLearningContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const url=new URL(input.audioUrl);if(url.protocol!=='https:')throw new Error(localized('رابط الصوت يجب أن يكون آمنًا (HTTPS).','Audio URL must use HTTPS.'));
+ const {error}=await client.from('recitation_audio').insert({academy_id:academyId,title:input.title.trim(),reciter:input.reciter.trim(),audio_url:url.toString(),duration_seconds:input.durationSeconds,source_name:input.sourceName.trim()||null,license_note:input.licenseNote.trim()||null,is_published:input.isPublished,created_by:user.id});if(error)throw new Error(error.message);
+}
+export async function loadLearningHomework():Promise<LearningHomework[]>{
+ const {client,academyId}=getLearningContext();const {data,error}=await client.from('homework_assignments').select('id,student_id,teacher_id,title,instructions,due_at,status,homework_submissions(id,submission_text,attachment_url,submitted_at,status,feedback)').eq('academy_id',academyId).order('due_at',{ascending:true}).limit(300);if(error)throw new Error(error.message);
+ return (data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,title:r.title,instructions:r.instructions,dueAt:r.due_at,status:r.status,submission:r.homework_submissions?.[0]?{id:r.homework_submissions[0].id,submissionText:r.homework_submissions[0].submission_text,attachmentUrl:r.homework_submissions[0].attachment_url,submittedAt:r.homework_submissions[0].submitted_at,status:r.homework_submissions[0].status,feedback:r.homework_submissions[0].feedback}:undefined}));
+}
+export async function saveLearningHomework(input:{studentId:string;teacherId:string;title:string;instructions:string;dueAt:string}):Promise<void>{
+ const {client,academyId}=getLearningContext();const {error}=await client.from('homework_assignments').insert({academy_id:academyId,student_id:input.studentId,teacher_id:input.teacherId,title:input.title.trim(),instructions:input.instructions.trim()||null,due_at:input.dueAt});if(error)throw new Error(error.message);
+}
+export async function submitLearningHomework(input:{assignmentId:string;studentId:string;text:string;attachmentUrl:string}):Promise<void>{
+ const {client,academyId}=getLearningContext();const payload={academy_id:academyId,assignment_id:input.assignmentId,student_id:input.studentId,submission_text:input.text.trim()||null,attachment_url:input.attachmentUrl.trim()||null};
+ const {error}=await client.from('homework_submissions').insert(payload);if(error)throw new Error(error.message);
+}
+export async function reviewLearningHomework(submissionId:string,status:'reviewed'|'needs_revision',feedback:string):Promise<void>{
+ const {client,academyId}=getLearningContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const {error}=await client.from('homework_submissions').update({status,feedback:feedback.trim()||null,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('academy_id',academyId).eq('id',submissionId);if(error)throw new Error(error.message);
+}
+export async function loadLearningReports():Promise<LearningReport[]>{
+ const {client,academyId}=getLearningContext();const {data,error}=await client.from('periodic_student_reports').select('id,student_id,period_start,period_end,generated_at,attendance_rate,completed_sessions,approved_records,homework_submitted,homework_overdue,summary').eq('academy_id',academyId).order('period_end',{ascending:false}).limit(300);if(error)throw new Error(error.message);
+ return (data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,periodStart:r.period_start,periodEnd:r.period_end,generatedAt:r.generated_at,attendanceRate:r.attendance_rate===null?null:Number(r.attendance_rate),completedSessions:r.completed_sessions,approvedRecords:r.approved_records,homeworkSubmitted:r.homework_submitted,homeworkOverdue:r.homework_overdue,summary:r.summary||{}}));
+}
+export async function generateLearningReport(studentId:string,periodStart:string,periodEnd:string):Promise<void>{
+ const {client,academyId}=getLearningContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const [{data:sessions,error:sessionError},{data:attendance,error:attendanceError},{data:records,error:recordError},{data:assignments,error:assignmentError},{data:submissions,error:submissionError}]=await Promise.all([
+  client.from('sessions').select('id,approval_status').eq('academy_id',academyId).eq('student_id',studentId).gte('starts_at',periodStart).lte('starts_at',periodEnd+'T23:59:59.999Z'),
+  client.from('attendance').select('session_id,status').eq('academy_id',academyId).eq('student_id',studentId),
+  client.from('learning_records').select('id,status').eq('academy_id',academyId).eq('student_id',studentId).gte('created_at',periodStart).lte('created_at',periodEnd+'T23:59:59.999Z'),
+  client.from('homework_assignments').select('id,due_at,status').eq('academy_id',academyId).eq('student_id',studentId).gte('created_at',periodStart).lte('created_at',periodEnd+'T23:59:59.999Z'),
+  client.from('homework_submissions').select('id,assignment_id,submitted_at').eq('academy_id',academyId).eq('student_id',studentId).gte('submitted_at',periodStart).lte('submitted_at',periodEnd+'T23:59:59.999Z')
+ ]);
+ for(const result of [sessionError,attendanceError,recordError,assignmentError,submissionError])if(result)throw new Error(result.message);
+ const completed=(sessions||[]).filter((r:any)=>r.status==='completed');const completedIds=new Set(completed.map((r:any)=>r.id));
+ const attended=(attendance||[]).filter((r:any)=>completedIds.has(r.session_id));const present=attended.filter((r:any)=>['present','late'].includes(r.status)).length;
+ const submittedIds=new Set((submissions||[]).map((r:any)=>r.assignment_id));const overdue=(assignments||[]).filter((r:any)=>r.status==='assigned'&&new Date(r.due_at)<new Date(periodEnd+'T23:59:59.999Z')&&!submittedIds.has(r.id)).length;
+ const payload={academy_id:academyId,student_id:studentId,period_start:periodStart,period_end:periodEnd,generated_by:user.id,summary:{attendanceTotal:attended.length,attendancePresent:present,recordCount:(records||[]).length},attendance_rate:attended.length?Math.round(present/attended.length*10000)/100:null,completed_sessions:completed.length,approved_records:(records||[]).filter((r:any)=>r.approval_status==='approved').length,homework_submitted:(submissions||[]).length,homework_overdue:overdue,generated_at:new Date().toISOString()};
+ const {error}=await client.from('periodic_student_reports').upsert(payload,{onConflict:'academy_id,student_id,period_start,period_end'});if(error)throw new Error(error.message);
+}
