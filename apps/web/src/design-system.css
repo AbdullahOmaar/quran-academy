@@ -1060,3 +1060,19 @@ html[dir="ltr"] .dashboard-content,html[dir="ltr"] .dash-title,html[dir="ltr"] .
 html[dir="ltr"] .side-nav a,html[dir="ltr"] .quick-actions button{text-align:left}
 .dashboard-content input,.dashboard-content select,.dashboard-content textarea{box-sizing:border-box;max-width:100%;min-width:0}
 .dashboard-content label{min-width:0}
+
+
+/* G5: dashboard identity card — comfortable spacing, clear tap target, and theme-aware contrast. */
+.overview-profile-card{width:100%;min-width:0;display:flex;align-items:center;gap:13px;margin:12px 0 16px;padding:14px 16px;border:1px solid var(--border,#e5e9e4);border-radius:16px;background:var(--card-bg,#fffefa);color:var(--card-text,#243b31);text-align:start;cursor:pointer;box-shadow:0 3px 12px #18372b0a;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.overview-profile-card:hover{border-color:var(--teal,#32877f);box-shadow:0 7px 20px #18372b12;transform:translateY(-1px)}
+.overview-profile-card:focus-visible{outline:3px solid var(--teal,#32877f);outline-offset:3px}
+.overview-profile-avatar{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:14px;background:var(--card-soft,#edf4ef);color:var(--teal,#32877f)}
+.overview-profile-copy{display:grid;gap:3px;min-width:0;flex:1}
+.overview-profile-copy small{font-size:9px;letter-spacing:.06em;color:var(--muted,#73867c)}
+.overview-profile-copy b{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.overview-profile-copy>span{font-size:11px;color:var(--muted,#73867c)}
+.overview-profile-action{display:flex;align-items:center;gap:6px;flex:0 0 auto;font-size:11px;font-weight:700;color:var(--teal,#28766e);white-space:nowrap}
+html[dir="ltr"] .overview-profile-action{flex-direction:row-reverse}
+body[data-theme="dark"] .overview-profile-card{background:var(--card-bg,#202c27);border-color:var(--border,#34443c);box-shadow:none}
+body[data-theme="dark"] .overview-profile-avatar{background:#293e35;color:#8bd2c4}
+@media(max-width:420px){.overview-profile-card{gap:10px;padding:12px}.overview-profile-avatar{width:42px;height:42px;flex-basis:42px}.overview-profile-action{font-size:10px}}
