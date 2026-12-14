@@ -27,6 +27,15 @@ let client: ReturnType<typeof createClient> | any = null
 let activeTypedFlush: Promise<{ state: SyncState; message: string }> | null = null
 let lastAuthError: string | null = null
 let activeAuthUserId: string | null = null
+let typedFlushTimer: number | null = null
+
+function scheduleTypedOutboxFlush(delayMs = 15000): void {
+  if (typeof window === 'undefined' || typedFlushTimer !== null) return
+  typedFlushTimer = window.setTimeout(() => {
+    typedFlushTimer = null
+    void flushTypedOutbox()
+  }, Math.max(1000, delayMs))
+}
 
 function readConfig(): SyncConfig | null {
   const env = import.meta.env
@@ -303,6 +312,8 @@ export function enqueueAcademyOperation<T>(type: AcademyOperationType, entityId:
     writeTypedOutbox(items)
   }
   window.dispatchEvent(new CustomEvent('ward-typed-outbox'))
+  // Persist first, then attempt delivery. The queue row is never treated as applied.
+  void flushTypedOutbox()
   return operation.id
 }
 
@@ -385,7 +396,15 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
     return hadOwnedOperations
       ? { state: 'synced' as const, message: localized(localized('أكدت المعالجة الخلفية تطبيق كل العمليات التي كانت معلقة على هذا الجهاز.','The background processor confirmed that all operations pending on this device were applied.'),'The background processor confirmed that all operations pending on this device were applied.') }
       : { state: 'idle' as const, message: localized(localized('لا توجد عمليات معلقة لإرسالها؛ هذا لا يؤكد أن كل بيانات الأكاديمية متزامنة.','There are no pending operations to send. This does not confirm that all academy data is synchronized.'),'There are no pending operations to send. This does not confirm that all academy data is synchronized.') }
-  })().finally(() => { activeTypedFlush = null })
+  })().finally(() => {
+    activeTypedFlush = null
+    const pending = readTypedOutbox().filter(item => item.authUserId === activeAuthUserId)
+    const retryable = pending.filter(item => !item.accepted || !item.lastError || Boolean(item.nextAttemptAt))
+    if (retryable.length) {
+      const attempts = Math.max(...retryable.map(item => item.attempts || 0))
+      scheduleTypedOutboxFlush(Math.min(300000, 15000 * (2 ** Math.min(attempts, 4))))
+    }
+  })
   return activeTypedFlush
 }
 
