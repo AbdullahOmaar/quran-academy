@@ -107,6 +107,11 @@ begin
    or (select count(*) from quran_academy.recitation_audio where id='aa000000-0000-4000-8000-000000000002') <> 0 then
   raise exception 'Recitation audio visibility must exclude unpublished records';
  end if;
+ insert into quran_academy.memorization_contest_entries(id,academy_id,contest_id,student_id)
+ values ('ac000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001');
+ if (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000001') <> 1 then
+  raise exception 'Student cannot read their own contest entry';
+ end if;
  begin
   insert into quran_academy.memorization_contest_entries(id,academy_id,contest_id,student_id)
   values ('ac000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000002','d6000000-0000-4000-8000-000000000001');
@@ -159,9 +164,11 @@ begin
  where id='ab000000-0000-4000-8000-000000000001';
  get diagnostics v_rows = row_count;
  if v_rows <> 1 then raise exception 'Assigned teacher cannot update their student periodic report'; end if;
- insert into quran_academy.memorization_contest_entries(id,academy_id,contest_id,student_id,score,teacher_note,reviewed_by,reviewed_at)
- values ('ac000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001',95,'Excellent','a3000000-0000-4000-8000-000000000001',now())
- on conflict (academy_id,contest_id,student_id) do update set score=excluded.score,teacher_note=excluded.teacher_note,reviewed_by=excluded.reviewed_by,reviewed_at=excluded.reviewed_at;
+ update quran_academy.memorization_contest_entries
+ set score=95,teacher_note='Excellent',reviewed_by='a3000000-0000-4000-8000-000000000001',reviewed_at=now()
+ where id='ac000000-0000-4000-8000-000000000001';
+ get diagnostics v_rows = row_count;
+ if v_rows <> 1 then raise exception 'Assigned teacher cannot review the contest entry'; end if;
 end $;
 reset role;
 
