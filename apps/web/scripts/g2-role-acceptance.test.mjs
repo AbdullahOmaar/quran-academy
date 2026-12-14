@@ -14,7 +14,7 @@ test('G2 exposes only the three supported authenticated role routes', () => {
   assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'"))
   assert.doesNotMatch(app, /guardian|ولي الأمر|أولياء الأمور/i)
   assert.match(provision, /role !== "student" && role !== "teacher"/)
-  assert.match(provision, /Unsupported account role\\./)
+  assert.match(provision, /Unsupported account role\./)
   assert.doesNotMatch(operations, /'guardian'|"guardian"/)
 })
 
