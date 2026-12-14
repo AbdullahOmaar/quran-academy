@@ -102,7 +102,7 @@ test('typed outbox dispatches on enqueue and keeps retryable commands scheduled'
 test('scheduled reminders stay inside the app and operations expose no retired role branch', () => {
   const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
   const operations = readFileSync(new URL('../src/lib/operations.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(app, /new Notification\s*\(/, 'Session reminders must not create operating-system notifications');
+  assert.doesNotMatch(app, /\bNotification\b/, 'In-app reminders must not request or invoke operating-system notification permissions');
   assert.match(app, /setNotifications\(rows=>\[\{id:key,recipientId:user.id,title,body,createdAt:new Date\(\)\.toISOString\(\),readBy:\[\]\}/, 'Session reminders must be added to the in-app notification center');
   assert.doesNotMatch(operations, /role\s*===\s*['"]guardian['"]/, 'Retired guardian role must not remain in typed-operation runtime rules');
 });

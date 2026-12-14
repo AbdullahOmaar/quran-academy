@@ -159,10 +159,10 @@ assert.ok(existsSync('src/i18n.ts') && i18n.includes("export const translations"
 assert.ok(app.includes("from './i18n'") && app.includes("translate(language,key)") && app.includes("setLanguage(value=>value==='ar'?'en':'ar')"),'The app shell must use the central dictionary and expose a working language switch.');
 assert.ok(app.includes("ward-theme-v1") && app.includes("document.documentElement.dataset.theme=darkMode?'dark':'light'"),'Theme selection must persist and update the document theme.');
 assert.ok(design.includes(':root[data-theme="dark"]') && design.includes('--card-bg:#202923') && design.includes('--card-border:#35423c') && design.includes('.overview-v2'),'Dark theme and rebuilt overviews must use the unified graphite-green surface tokens.');
-assert.ok(app.includes("ward-reminders-v1") && app.includes('Notification.requestPermission()') && app.includes('window.setInterval(check,30000)'),'Session reminders must be opt-in, request browser permission and monitor upcoming sessions.');
+assert.ok(app.includes("ward-reminders-v1") && !app.includes('Notification.requestPermission()') && !app.includes('Notification.permission') && app.includes('window.setInterval(check,30000)'),'Session reminders must be opt-in within the app, must not request operating-system notification permission, and must monitor upcoming sessions.');
 assert.ok(app.includes('delta<14*60*1000||delta>15*60*1000') && app.includes('ward-session-reminder:') && app.includes("session.status==='planned'"),'Reminders must target planned sessions 15 minutes before start and avoid duplicates.');
 for(const role of ['student','teacher','admin']) assert.ok(app.includes('<AppShell user={user} onLogout={onLogout}') && app.includes('sessions={sessions}'),'Every authenticated role shell must receive the current sessions for reminder scheduling.');
-console.log('PASS: centralized Arabic/English shell i18n, persistent dark mode and opt-in class reminders are covered.');
+console.log('PASS: centralized Arabic/English shell i18n, persistent dark mode and in-app-only opt-in class reminders are covered.');
 
 
 
