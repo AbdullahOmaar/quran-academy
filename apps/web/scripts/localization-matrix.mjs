@@ -93,7 +93,7 @@ const visibleArabic=async()=>page.evaluate(()=>{
   const style=getComputedStyle(el);
   if(style.display==='none'||style.visibility==='hidden'||!el.getClientRects().length)continue;
   const text=(node.nodeValue||'').trim();
-  if(/[\\u0600-\\u06ff]/.test(text))values.push(text.slice(0,120));
+  if(/[\u0600-\u06FF]/u.test(text))values.push(text.slice(0,120));
  }
  return [...new Set(values)].slice(0,80);
 });
