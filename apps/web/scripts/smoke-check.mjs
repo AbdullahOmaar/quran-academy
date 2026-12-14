@@ -454,7 +454,9 @@ assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes
  assert.ok(!operations.includes("'guardian'")&&operations.includes("export type AcademyRole = 'owner' | 'admin' | 'teacher' | 'student';"),'Typed operations must not expose the retired guardian role.');
 }
 
-\n\n// Group A / password recovery and authenticated chat persistence.
+
+
+// Group A / password recovery and authenticated chat persistence.
 assert.ok(sync.includes('resetPasswordForEmail')&&sync.includes('updateUser({ password })')&&sync.includes("new URL('/reset-password'"),'Password recovery must use Supabase Auth recovery links and update passwords only with a valid recovery session.');
 assert.ok(app.includes('function PasswordRecoveryPage')&&app.includes('path="/reset-password"')&&app.includes("t('login.forgotPassword')"),'Password recovery must have a dedicated localized route linked from real-account login.');
 assert.ok(app.includes('loadAcademyChatMessages(studentId,teacherId)')&&app.includes('sendAcademyChatMessage({studentId,teacherId,body:clean})')&&app.includes('authenticated={Boolean(user.authUserId)}'),'Authenticated chat must read and send normalized messages for the assigned student-teacher pair.');
