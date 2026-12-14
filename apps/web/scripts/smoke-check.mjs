@@ -43,7 +43,7 @@ assert.ok(app.includes('<HomePage onDemoLogin={login} allowDemo={demoMode}/>'),'
 assert.ok(app.includes("role:'student'") && app.includes("role:'teacher'") && app.includes("role:'admin'"),'All three demo roles must be present')
 console.log('PASS: homepage exposes one-click student, teacher and admin demo accounts.')
 
-assert.ok(app.includes("ward-chat-v1") && app.includes('setChatMessages'),'Student and teacher must use one persistent shared chat thread')
+assert.ok(app.includes("ward-chat-threads-v1") && app.includes('studentChatKey') && app.includes('teacherChatKey') && app.includes('setChatThreads'),'Student and teacher chat must use persistent threads keyed by the exact student/teacher pair')
 assert.ok(app.includes("ward-journal-v1") && app.includes('setWirdEntries'),'Student journal must persist across reloads and roles')
 assert.ok(app.includes('studentName={user.name}'),'Journal submissions must retain their student identity')
 console.log('PASS: chat and Quran journal are shared across roles and persisted in local storage.')
@@ -148,8 +148,8 @@ console.log('PASS: malformed local records, stale chat selection, academic avata
 // Logged-out route regression: page components must not be constructed before auth is verified.
 assert.ok(app.includes('function RoleRoute({user,role,render}') && app.includes('if(!user?.id)return <Navigate to="/login" replace/>'),'Protected role routes must redirect logged-out or invalid sessions before rendering page components.');
 for(const role of ['student','teacher','admin']) assert.ok(app.includes('role="'+role+'" render={authenticatedUser=>'),'Each role route must lazily render only after receiving an authenticated user.');
-assert.ok(app.includes('chatMessages={Array.isArray(chatThreads[authenticatedUser.id])?chatThreads[authenticatedUser.id]:[]}'),'Student chat messages must be read only after auth and normalized to an array.');
-assert.ok(app.includes('const userId=authenticatedUser.id;setChatThreads') && app.includes('Array.isArray(rows[userId])?rows[userId]:[]'),'Student chat updates must use the verified user ID and guard malformed thread state.');
+assert.ok(app.includes('chatThreads[studentChatKey]||[]') && app.includes('chatThreads[teacherChatKey]||[]'),'Student and teacher chat messages must read the exact paired thread.');
+assert.ok(app.includes('sendAcademyChatMessage({studentId,teacherId,body:clean})') && app.includes('loadAcademyChatMessages(studentId,teacherId)') && app.includes('[studentChatKey]') && app.includes('[teacherChatKey]'),'Authenticated chat must load and send against the verified student/teacher pair while demo threads remain pair-keyed.');
 assert.ok(!app.includes('<Protected user={user} role="teacher"><TeacherPage user={user!}') && !app.includes('<Protected user={user} role="admin"><AdminPage user={user!}'),'Teacher and admin page props must not dereference nullable auth state before route protection.');
 console.log('PASS: logged-out direct routes defer all protected pages, and student chat reads/writes require a verified user ID.');
 
@@ -472,6 +472,10 @@ assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes
 assert.ok(sync.includes('resetPasswordForEmail')&&sync.includes('updateUser({ password })')&&sync.includes("new URL('/reset-password'"),'Password recovery must use Supabase Auth recovery links and update passwords only with a valid recovery session.');
 assert.ok(app.includes('function PasswordRecoveryPage')&&app.includes('path="/reset-password"')&&app.includes("t('login.forgotPassword')"),'Password recovery must have a dedicated localized route linked from real-account login.');
 assert.ok(app.includes('loadAcademyChatMessages(studentId,teacherId)')&&app.includes('sendAcademyChatMessage({studentId,teacherId,body:clean})')&&app.includes('authenticated={Boolean(user.authUserId)}'),'Authenticated chat must read and send normalized messages for the assigned student-teacher pair.');
+assert.ok(app.includes("if(demoMode&&demo&&password==='ward123')")&&app.indexOf("if(demoMode&&demo&&password==='ward123')")<app.indexOf('if(authConfigured){try{const identity=await signInAcademy'), 'Demo credentials must enter the seeded demo identity before the real Supabase auth branch.');
+assert.ok(app.includes('const studentChatKey=`${user.id}:${chatTeacher?.id||\'unassigned\'}`')&&app.includes('const teacherChatKey=activeChatStudent?`${activeChatStudent.id}:${user.id}`'), 'Demo chat threads must be isolated by the exact student/teacher pair.');
+assert.ok(app.includes('const authNotifications=isAcademyAuthConfigured()&&Boolean(user.authUserId)')&&app.includes('if(authNotifications){const selected=people.find(p=>p.id===recipient)'), 'Demo notification inbox and composer must stay local while authenticated users use server notifications.');
+assert.ok(schema.includes('grant select, insert on table quran_academy.academy_notifications to authenticated')&&schema.includes('grant select, insert on table quran_academy.academy_notification_reads to authenticated'), 'Notification tables need explicit Data API privileges in addition to RLS policies.');
 assert.ok(sync.includes(".from('conversations')")&&sync.includes(".from('messages')")&&sync.includes("sender_id: context.user.id"),'Chat persistence must use RLS-scoped conversations/messages and the verified auth user as sender.');
 assert.ok(app.includes('ward-chat-threads-v1')&&app.includes('Demo conversation · saved on this device'),'Demo chat remains device-local and must not be presented as cloud sync.');
 assert.ok(schema.includes('t.id=conversations.teacher_id')&&schema.includes('t.id=c.teacher_id'),'Chat RLS must bind teachers to the exact teacher_id on a conversation, not any teacher assigned to the student.');

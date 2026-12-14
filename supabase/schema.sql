@@ -1440,3 +1440,8 @@ create policy "users create own notification receipts" on quran_academy.academy_
     and (private.is_academy_admin(n.academy_id) or n.recipient_email is null or lower(n.recipient_email)=lower((select auth.jwt()->>'email')))
   )
  );
+
+
+-- Explicit Data API privileges for the notification tables created below the broad table grant.
+grant select, insert on table quran_academy.academy_notifications to authenticated;
+grant select, insert on table quran_academy.academy_notification_reads to authenticated;
