@@ -14,8 +14,14 @@ const errors=[];
 const authUsers=[];
 page.on('pageerror',e=>errors.push(e.message));
 page.on('response',async response=>{
- if(response.url().includes('/auth/v1/user')&&response.status()===200){
-  try{const value=await response.json();if(value?.id)authUsers.push({id:value.id,email:value.email||''})}catch{}
+ const url=response.url();
+ const isSupabaseIdentity=url.includes('/auth/v1/user')||url.includes('/auth/v1/token');
+ if(isSupabaseIdentity&&response.status()===200){
+  try{
+   const value=await response.json();
+   const user=value?.user||value;
+   if(user?.id)authUsers.push({id:user.id,email:user.email||''});
+  }catch{}
  }
 });
 const roles=[
@@ -67,7 +73,7 @@ async function loginWithOwnerCredentials(role){
  await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'));
  await page.waitForFunction(()=>!!document.querySelector('.app-topbar .top-actions'));
  const auth=authUsers.find(user=>user.email.toLowerCase()===email.toLowerCase());
- if(!auth)throw new Error(role.key+' login did not produce a verified Supabase auth/v1/user response for the supplied account.');
+ if(!auth)throw new Error(role.key+' login did not produce a verified Supabase auth response for the supplied account.');
  return auth.id;
 }
 async function verifyLiveHomework(role,authUserId){
