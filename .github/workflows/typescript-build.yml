@@ -23,6 +23,9 @@ jobs:
         working-directory: apps/web
       - run: npm run check
         working-directory: apps/web
+      - name: Syntax-check authenticated live homework evidence script
+        run: node --check scripts/live-filled-demo-390.mjs
+        working-directory: apps/web
       - name: Build explicit demo fixture bundle for browser journeys
         run: npm run build
         working-directory: apps/web
