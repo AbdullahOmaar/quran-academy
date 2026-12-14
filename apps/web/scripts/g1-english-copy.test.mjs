@@ -33,3 +33,31 @@ test('G1 English copy: report headings, metrics, and source explanations are loc
     assert.ok(app.includes(english), 'missing English copy: ' + english);
   }
 });
+
+
+test('G1 English copy: remaining validation, notification, and admin labels have English equivalents', () => {
+  const requiredPairs = [
+    ["اختر موعدًا بديلًا في المستقبل.","Choose an alternative date and time in the future."],
+    ["يوجد بالفعل طلب تأجيل معلق لهذه الحصة.","A reschedule request is already pending for this class."],
+    ["الموعد البديل يتعارض مع حصة أخرى لك أو للمعلم.","The proposed time conflicts with another class for you or the teacher."],
+    ["تعارض في جدول المعلم أو أحد الطلاب يوم ","A scheduling conflict affects the teacher or a student on "],
+    ["لا توجد مواعيد مستقبلية مطابقة لأيام الحلقة خلال فترة الجدولة.","No future dates match the group days within the scheduling period."],
+    ["مستخدم","User"], ["قراءة","reads"], ["نشطة","Active"], ["موقوفة","Paused"],
+    ["حصة فردية","Individual lesson"], ["حصة غير متاحة","Class unavailable"],
+    ["لا توجد ملاحظات إضافية","No additional notes"], ["لا توجد ملاحظات","No notes"],
+    ["الطلاب النشطون","Active students"], ["سجل تقييمات الطلاب","Student assessment history"],
+    ["طلبات مراجعة الورد","Wird review requests"], ["الحسابات الحالية","Current accounts"],
+    ["الحلقات","Groups"], ["الحصص المجدولة","Scheduled classes"],
+    ["الحضور","Attendance"], ["نتائج التسميع والتقييم","Recitation and assessment results"],
+    ["سجل الورد","Wird journal"], ["تقييمات المعلمين","Teacher reviews"],
+    ["فتح الملف الشخصي لـ","Open profile for"], ["تم النسخ","Copied"], ["نسخ البريد الإلكتروني","Copy email address"]
+  ];
+  for (const [ar,en] of requiredPairs) {
+    assert.ok(app.includes("uiText('" + ar + "','" + en + "')"), "missing English UI pair: " + ar);
+  }
+});
+
+test('G1 English copy: visible app-shell accessibility labels have no Arabic-only static attributes', () => {
+  const attributes = [...app.matchAll(/(?:aria-label|title|placeholder|alt)="([^"]*[\u0600-\u06ff][^"]*)"/g)].map(match => match[1]);
+  assert.deepEqual(attributes, []);
+});

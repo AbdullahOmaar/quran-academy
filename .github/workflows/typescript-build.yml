@@ -54,6 +54,9 @@ jobs:
         timeout-minutes: 12
         run: node scripts/scenario-flow.mjs
         working-directory: apps/web
+      - name: Capture 390px Arabic/English and light/dark matrix across role routes
+        run: node scripts/localization-matrix.mjs
+        working-directory: apps/web
       - name: Verify malformed teacher calendar metadata at 390px
         run: node scripts/teacher-calendar-metadata.mjs
         working-directory: apps/web
@@ -66,5 +69,6 @@ jobs:
             apps/web/artifacts/academy-scenario/
             apps/web/artifacts/teacher-calendar/
             apps/web/artifacts/live-390/
+            apps/web/artifacts/localization-matrix/
           if-no-files-found: warn
           retention-days: 14
