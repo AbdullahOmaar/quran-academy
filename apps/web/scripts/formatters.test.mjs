@@ -32,3 +32,7 @@ test('journal dates accept ISO, local numeric, and Arabic month formats',()=>{
   assert.equal(journalDateLabel('٤ ديسمبر ٢٠٢٦'), '٠٤/١٢/٢٠٢٦')
   assert.equal(journalDateLabel('invalid'), 'invalid')
 })
+
+assert.equal(journalDateLabel('2026-12-14','en'),'14/12/2026');
+assert.equal(journalDateLabel('2026-12-14','ar'),'١٤/١٢/٢٠٢٦');
+assert.equal(journalDateLabel('14/12/2026','en'),'14/12/2026');
