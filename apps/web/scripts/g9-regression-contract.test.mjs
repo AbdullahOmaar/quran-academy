@@ -1,0 +1,39 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+const app = readFileSync('src/App.tsx', 'utf8')
+const styles = readFileSync('src/design-system.css', 'utf8') + '\n' + readFileSync('src/styles.css', 'utf8')
+
+test('G9: shared app bar keeps profile, notifications, language order', () => {
+  const topbar = app.slice(app.indexOf('<header className="app-topbar">'), app.indexOf('</header>', app.indexOf('<header className="app-topbar">')))
+  const profile = topbar.indexOf('top-avatar-button')
+  const notifications = topbar.indexOf('notification-wrap')
+  const language = topbar.indexOf('top-translate-toggle')
+  assert.ok(profile >= 0 && notifications > profile && language > notifications, 'App bar order must be profile photo, notifications, language')
+})
+
+test('G9: drawer is an in-screen controlled menu and starts closed', () => {
+  assert.ok(app.includes('id="academy-drawer"') && app.includes('className={mobile?\'sidebar open\':\'sidebar\'}'), 'Drawer must only open from its explicit state')
+  assert.ok(app.includes('aria-label={t(\'common.mainMenu\')}') && app.includes('aria-controls="academy-drawer"'), 'Menu trigger must be named and associated with the drawer')
+  assert.ok(styles.includes('#academy-drawer.sidebar{') && styles.includes('visibility:hidden!important') && styles.includes('#academy-drawer.sidebar.open{'), 'Closed drawer must remain hidden until opened')
+})
+
+test('G9: profile information card is actionable and dashboard values are data-backed', () => {
+  assert.ok(app.includes('className="overview-profile-card"') && app.includes('onClick={()=>setTab(\'profile\')}'), 'General information card must open the profile')
+  assert.ok(app.includes('compact-stats') && app.includes('compact-links') && app.includes('compact-focus'), 'Dashboard must render statistics, shortcuts and next-item sections')
+  assert.ok(app.includes('myWirdEntries.length') && app.includes('myAssessments[0].note'), 'Student progress and assessment summary must come from saved records')
+  assert.ok(!app.includes('42% من الخطة') && !app.includes('18 طالبًا نشطًا'), 'Dashboard must not regress to fabricated metrics')
+})
+
+test('G9: non-login forms remain disclosure-closed by default', () => {
+  assert.ok(app.includes('<details className="form-disclosure"><summary>'), 'Named form disclosures must be used')
+  assert.ok(!app.includes('<details open') && !app.includes('<details className="form-disclosure" open'), 'No form disclosure may be open by default')
+  assert.ok(app.includes('<form className="login-card"') || app.includes('className="login-card"'), 'Login remains the explicit always-visible form')
+  assert.ok(app.includes('student-chat-input') || app.includes('chat-composer') || app.includes('textarea'), 'Chat text entry remains available outside closed form disclosures')
+})
+
+test('G9: removed guardian role and paused filter UI stay absent', () => {
+  assert.ok(!/guardian|parent\s+role|ولي\s+الأمر/i.test(app), 'Guardian role and guardian-facing UI must remain removed')
+  assert.ok(!/filter-panel|filters-toolbar|filter-drawer|زر\s+الفلاتر/i.test(app), 'Paused filter surfaces must not return')
+})
