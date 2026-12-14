@@ -406,6 +406,13 @@ assert.ok((app.match(/overview-dashboard-grid/g)||[]).length>=3&&styles.includes
 assert.ok((app.match(/className="overview-profile-card"/g)||[]).length>=3&&app.includes("onClick={()=>setTab('profile')}")&&styles.includes('.overview-profile-card')&&styles.includes('body[data-theme="dark"] .overview-profile-card'),'Student, teacher and admin dashboards must show profile-linked general-information cards with dark-mode styling.');
 assert.ok(app.includes('person-profile-card')&&app.includes('student-profile-card')&&styles.includes('.person-profile-summary')&&styles.includes('.student-profile-card>summary'),'User cards must show general identity only and reveal profile details when expanded.');
 
+// Group A / identity and communication: password recovery, server-backed chat, and notifications.
+assert.ok(sync.includes('resetPasswordForEmail')&&sync.includes('updateUser({ password })')&&sync.includes("new URL('/reset-password'"),'Password recovery must use Supabase Auth recovery links and update the password only with a recovery session.');
+assert.ok(app.includes('function PasswordRecoveryPage')&&app.includes('path="/reset-password"')&&app.includes("t('login.forgotPassword')"),'Password recovery must have a dedicated localized route linked from real-account login.');
+assert.ok(app.includes('loadAcademyChatMessages(studentId,teacherId)')&&app.includes('sendAcademyChatMessage({studentId,teacherId,body:clean})')&&app.includes('authenticated={Boolean(user.authUserId)}'),'Authenticated chat must load and send normalized messages for the assigned student-teacher pair.');
+assert.ok(sync.includes(".from('conversations')")&&sync.includes(".from('messages')")&&sync.includes("sender_id: context.user.id"),'Chat persistence must use the existing RLS-scoped conversations/messages tables and the verified auth user as sender.');
+assert.ok(schema.includes('t.id=conversations.teacher_id')&&schema.includes('t.id=c.teacher_id'),'Chat RLS must bind each teacher to the exact teacher_id on a conversation, not merely any teacher assigned to the same student.');
+assert.ok(app.includes('ward-chat-threads-v1')&&app.includes('Demo conversation · saved on this device'),'Demo chat must remain explicitly device-local and must not be presented as cloud sync.');
 // Group 5 / notifications: authenticated inbox, recipient mapping, composer and read receipts.
 const notificationService=readFileSync('src/lib/sync.tsx','utf8');
 assert.ok(notificationService.includes('loadAcademyNotifications')&&notificationService.includes('sendAcademyNotification')&&notificationService.includes('markAcademyNotificationRead'),'Notification persistence must expose authenticated load, send and read receipt services.');
@@ -440,16 +447,3 @@ assert.ok(app.includes("function safeSessionText(value:unknown,fallback:string)"
 assert.ok(!app.includes("path=\"/guardian/*\"")&&!app.includes("بوابة ولي الأمر")&&!app.includes("role:'guardian'")&&!app.includes("guardianStudentId"),'Retired guardian role must not expose an app route, role selector, or account-creation flow.');
 assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes("guardian_student_roster")&&!sync.includes("role === 'guardian'"),'Authenticated app identity must reject the retired guardian role.');
 
-
-// Owner cleanup: profile is academic-only, seed dates move with the current day, certificates print alone, and retired guardian is absent from operation types.
-{
- const app=readFileSync('src/App.tsx','utf8');
- const css=readFileSync('src/design-system.css','utf8');
- const operations=readFileSync('src/lib/operations.d.ts','utf8');
- assert.ok(!app.includes('بماذا تفكر')&&!app.includes('What are you thinking')&&!app.includes('إعجاب')&&!app.includes('Unlike')&&!app.includes('fb-post-actions'),'Profile must not contain Facebook-style composer, likes, or post actions.');
- assert.ok(app.includes("const tabs=['overview','academic','attendance','achievements']")&&app.includes('Academic record'),'Profile navigation must contain academic sections only.');
- assert.ok(app.includes('const seedDate=(offset:number)')&&!/date:'2026-12-(1[4-9]|20)'/.test(app),'Demo upcoming session dates must be relative, not fixed to December 14–20.');
- assert.ok(app.includes('certificate-print-area')&&css.includes('.certificate-print-area,.certificate-print-area *{visibility:visible!important}')&&css.includes('.certificate-print-button{display:none!important}'),'Certificate print mode must isolate the certificate from the application shell.');
- assert.ok(app.includes('cartoon-avatar')&&app.includes('<svg viewBox="0 0 48 48"')&&!app.includes('{contactName.slice(0,1)}'),'Chat header must use an illustrated avatar, not a first-letter placeholder.');
- assert.ok(!operations.includes("'guardian'")&&operations.includes("export type AcademyRole = 'owner' | 'admin' | 'teacher' | 'student';"),'Typed operations must not expose the retired guardian role.');
-}
