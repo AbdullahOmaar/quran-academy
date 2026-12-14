@@ -73,7 +73,12 @@ const assertShell=async(label,lang,theme)=>{
 const captureDrawer=async(role,lang,theme)=>{
  await page.locator('.mobile-toggle').click();
  const drawer=page.locator('#academy-drawer');
- await drawer.waitFor({state:'visible'});
+ await page.waitForFunction(()=>{
+  const el=document.querySelector('#academy-drawer');
+  if(!el?.classList.contains('open')) return false;
+  const r=el.getBoundingClientRect();
+  return r.width>=200&&r.left>=-1&&r.right<=innerWidth+1;
+ });
  const box=await drawer.boundingBox();
  if(!box||box.x < -1||box.x+box.width>390||box.width>390) throw new Error('Drawer outside 390px viewport: '+JSON.stringify(box));
  await page.screenshot({path:path.join(out,'drawer-'+role+'-'+lang+'-'+theme+'.png'),fullPage:true});
