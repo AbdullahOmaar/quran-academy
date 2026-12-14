@@ -14,11 +14,14 @@ for(const item of roles){
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
  await page.getByRole('button',{name:/السوشيال|Social/}).click();
  await page.getByText('المنشورات',{exact:true}).waitFor();
+ if(await page.locator('.fb-social-disclosure[open]').count()!==0)throw new Error(item.role+' social forms must be closed by default');
  await page.screenshot({path:path.join(out,item.role+'-social-390px.png'),fullPage:true});
+ await page.locator('.fb-social-section').nth(0).locator('.fb-social-disclosure summary').click();
  const post='اختبار السوشيال '+item.role;
  await page.getByLabel(/نص المنشور|Post text/).fill(post);
  await page.getByRole('button',{name:/نشر|Publish/}).click();
  await page.getByText(post,{exact:true}).waitFor();
+ await page.locator('.fb-social-section').nth(1).locator('.fb-social-disclosure summary').click();
  const badIntro=await page.getByLabel(/رابط الفيديو التعريفي|Introduction video URL/);
  await badIntro.fill('https://example.com/not-a-video');
  await page.getByRole('button',{name:/حفظ الفيديو التعريفي|Save introduction video/}).click();
@@ -26,6 +29,7 @@ for(const item of roles){
  await badIntro.fill('https://www.youtube.com/watch?v=HLirYaLS8bo');
  await page.getByRole('button',{name:/حفظ الفيديو التعريفي|Save introduction video/}).click();
  await page.locator('.fb-social-player iframe').first().waitFor();
+ await page.locator('.fb-social-section').nth(2).locator('.fb-social-disclosure summary').click();
  await page.getByLabel(/عنوان الفيديو|Video title/).fill('اختبار إضافة فيديو إلى القائمة');
  await page.getByLabel(/رابط الفيديو في القائمة|Playlist video URL/).fill('https://youtu.be/IDvV7Tvt8gM');
  await page.getByRole('button',{name:/إضافة إلى القائمة|Add to playlist/}).click();
