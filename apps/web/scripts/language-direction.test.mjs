@@ -179,7 +179,7 @@ test('teacher and admin workflow actions expose English copy in the localization
     "uiText('المدة بالدقائق','Duration in minutes')",
     "uiText('رابط Zoom للحلقة','Group Zoom link')",
     "uiText('إنشاء الحلقة','Create group')",
-    "uiText('تحديث رابط Zoom','Update Zoom link')",
+    "uiText('تحديث رابط الاجتماع','Update meeting link')",
     "uiText('فتح رابط Zoom','Open Zoom link')",
     "uiText('إنشاء حصة','Create class')",
     "uiText('إنشاء حصة جديدة','Create a new class')",
