@@ -421,6 +421,7 @@ try{
   const meetSessionLink=providerForm.getByLabel('رابط Google Meet');
   if(await meetSessionLink.getAttribute('placeholder')!=='https://meet.google.com/xxx-yyyy-zzz')throw new Error('Google Meet class provider label/placeholder did not update');
   await meetSessionLink.fill('https://example.com/not-a-meeting');
+  await providerForm.getByLabel('عنوان الحصة').fill('اختبار رابط الاجتماع');
   const sessionsBeforeInvalidMeet=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').length);
   await providerForm.getByRole('button',{name:/إنشاء الحصة/}).click();
   const sessionsAfterInvalidMeet=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').length);
@@ -434,6 +435,7 @@ try{
   const zoomSessionLink=providerForm.getByLabel('رابط Zoom');
   if(await zoomSessionLink.getAttribute('placeholder')!=='https://zoom.us/j/...')throw new Error('Zoom class provider label/placeholder did not update');
   await zoomSessionLink.fill('https://example.com/not-a-meeting');
+  await providerForm.getByLabel('عنوان الحصة').fill('اختبار رابط الاجتماع');
   const sessionsBeforeInvalidZoom=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').length);
   await providerForm.getByRole('button',{name:/إنشاء الحصة/}).click();
   const sessionsAfterInvalidZoom=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').length);
