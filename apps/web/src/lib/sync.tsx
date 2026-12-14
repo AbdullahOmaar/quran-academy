@@ -211,6 +211,7 @@ async function getAcademyChatContext(studentId: string, teacherId: string): Prom
       conversationId = retry.data.id
     } else conversationId = created.data.id
   }
+  if (!conversationId) throw new Error(localized('تعذر تحديد المحادثة.','Could not resolve the conversation.'))
   return { client, academyId: config.academyId, user, conversationId }
 }
 
