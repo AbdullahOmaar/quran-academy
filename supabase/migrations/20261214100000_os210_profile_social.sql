@@ -25,9 +25,9 @@ create index if not exists profile_videos_owner_order_idx on quran_academy.profi
 alter table quran_academy.profile_posts enable row level security;
 alter table quran_academy.profile_videos enable row level security;
 create policy profile_posts_member_read on quran_academy.profile_posts for select to authenticated
- using (private.is_academy_admin(academy_id) or owner_user_id=(select auth.uid()) or exists(
+ using (private.is_academy_admin(academy_id) or owner_user_id=(select auth.uid()) or (is_published and exists(
   select 1 from quran_academy.academy_memberships m where m.academy_id=profile_posts.academy_id and m.user_id=(select auth.uid()) and m.is_active
- ));
+ )));
 create policy profile_posts_owner_insert on quran_academy.profile_posts for insert to authenticated
  with check (owner_user_id=(select auth.uid()) and exists(
   select 1 from quran_academy.academy_memberships m where m.academy_id=profile_posts.academy_id and m.user_id=(select auth.uid()) and m.is_active
