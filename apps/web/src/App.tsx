@@ -500,16 +500,18 @@ function Journal({entries,setEntries,studentName}:{entries:WirdEntry[];setEntrie
 function Chat({messages,setMessages,message,setMessage,contactName='الشيخ أحمد عبد الرحمن',senderName,senderRole,studentId,teacherId,authenticated}:{messages:string[];setMessages:Dispatch<SetStateAction<string[]>>;message:string;setMessage:(v:string)=>void;contactName?:string;senderName:string;senderRole:'student'|'teacher';studentId?:string;teacherId?:string;authenticated:boolean}){
  const [syncError,setSyncError]=useState('')
  const [syncReady,setSyncReady]=useState(!authenticated)
+ const setMessagesRef=useRef(setMessages)
+ useEffect(()=>{setMessagesRef.current=setMessages},[setMessages])
  useEffect(()=>{
   if(!authenticated||!studentId||!teacherId){setSyncReady(!authenticated);return}
   let active=true,loading=false
-  const refresh=async()=>{if(loading||document.visibilityState==='hidden')return;loading=true;try{const rows=await loadAcademyChatMessages(studentId,teacherId);if(active){setMessages(rows.map(row=>encodeChatMessage(row.isOwn?senderRole:senderRole==='student'?'teacher':'student',row.isOwn?senderName:contactName,row.body)));setSyncError('');setSyncReady(true)}}catch(cause){if(active){setSyncError(cause instanceof Error?cause.message:uiText('تعذر مزامنة المحادثة.','Could not sync this conversation.'));setSyncReady(false)}}finally{loading=false}}
+  const refresh=async()=>{if(loading||document.visibilityState==='hidden')return;loading=true;try{const rows=await loadAcademyChatMessages(studentId,teacherId);if(active){setMessagesRef.current(rows.map(row=>encodeChatMessage(row.isOwn?senderRole:senderRole==='student'?'teacher':'student',row.isOwn?senderName:contactName,row.body)));setSyncError('');setSyncReady(true)}}catch(cause){if(active){setSyncError(cause instanceof Error?cause.message:uiText('تعذر مزامنة المحادثة.','Could not sync this conversation.'));setSyncReady(false)}}finally{loading=false}}
   void refresh()
   const timer=window.setInterval(()=>{void refresh()},10000)
   const onFocus=()=>{void refresh()}
   window.addEventListener('focus',onFocus)
   return()=>{active=false;window.clearInterval(timer);window.removeEventListener('focus',onFocus)}
- },[authenticated,studentId,teacherId,senderRole,senderName,contactName,setMessages])
+ },[authenticated,studentId,teacherId,senderRole,senderName,contactName])
  async function submit(event:FormEvent){event.preventDefault();const clean=message.trim();if(!clean)return
   if(authenticated){
    if(!studentId||!teacherId){setSyncError(uiText('لا توجد علاقة طالب ومعلم مسندة لهذه المحادثة.','This conversation has no assigned student-teacher relationship.'));return}
