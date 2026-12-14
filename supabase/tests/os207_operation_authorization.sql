@@ -194,3 +194,53 @@ BEGIN
   IF v_count <> 1 THEN RAISE EXCEPTION 'recitation assessment should be one row, got %',v_count; END IF;
 END;
 $$;
+
+-- OS-208: two teachers assigned to the same student must remain isolated to their own thread.
+INSERT INTO quran_academy.conversations(id,academy_id,student_id,teacher_id) VALUES
+ ('7d000000-0000-4000-8000-000000000029','51000000-0000-4000-8000-000000000001','59000000-0000-4000-8000-000000000009','56000000-0000-4000-8000-000000000006'),
+ ('7e000000-0000-4000-8000-000000000030','51000000-0000-4000-8000-000000000001','59000000-0000-4000-8000-000000000009','71000000-0000-4000-8000-000000000017')
+ON CONFLICT (academy_id,student_id,teacher_id) DO NOTHING;
+INSERT INTO quran_academy.messages(id,academy_id,conversation_id,sender_id,body) VALUES
+ ('7f000000-0000-4000-8000-000000000031','51000000-0000-4000-8000-000000000001','7d000000-0000-4000-8000-000000000029','54000000-0000-4000-8000-000000000004','Teacher one private thread'),
+ ('80000000-0000-4000-8000-000000000032','51000000-0000-4000-8000-000000000001','7e000000-0000-4000-8000-000000000030','6e000000-0000-4000-8000-000000000014','Teacher two private thread')
+ON CONFLICT (id) DO NOTHING;
+
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','54000000-0000-4000-8000-000000000004',false);
+DO $$
+DECLARE v_count integer;
+BEGIN
+  SELECT count(*) INTO v_count FROM quran_academy.conversations
+  WHERE id IN ('7d000000-0000-4000-8000-000000000029','7e000000-0000-4000-8000-000000000030');
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Teacher one must read only their own conversation, found %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM quran_academy.messages
+  WHERE conversation_id IN ('7d000000-0000-4000-8000-000000000029','7e000000-0000-4000-8000-000000000030');
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Teacher one must read only their own conversation messages, found %',v_count; END IF;
+  BEGIN
+    INSERT INTO quran_academy.messages(academy_id,conversation_id,sender_id,body)
+    VALUES ('51000000-0000-4000-8000-000000000001','7e000000-0000-4000-8000-000000000030','54000000-0000-4000-8000-000000000004','cross-thread write denied');
+    RAISE EXCEPTION 'Teacher one must not write to teacher two conversation';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $$;
+RESET ROLE;
+
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','6e000000-0000-4000-8000-000000000014',false);
+DO $$
+DECLARE v_count integer;
+BEGIN
+  SELECT count(*) INTO v_count FROM quran_academy.conversations
+  WHERE id IN ('7d000000-0000-4000-8000-000000000029','7e000000-0000-4000-8000-000000000030');
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Teacher two must read only their own conversation, found %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM quran_academy.messages
+  WHERE conversation_id IN ('7d000000-0000-4000-8000-000000000029','7e000000-0000-4000-8000-000000000030');
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Teacher two must read only their own conversation messages, found %',v_count; END IF;
+  BEGIN
+    INSERT INTO quran_academy.messages(academy_id,conversation_id,sender_id,body)
+    VALUES ('51000000-0000-4000-8000-000000000001','7d000000-0000-4000-8000-000000000029','6e000000-0000-4000-8000-000000000014','cross-thread write denied');
+    RAISE EXCEPTION 'Teacher two must not write to teacher one conversation';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $$;
+RESET ROLE;
