@@ -57,8 +57,8 @@ function isValidZoomUrl(value:string){try{const url=new URL(value);return url.pr
 function canJoinSession(session:SessionRecord,now=Date.now()){if(session.status==='completed'||session.status==='cancelled'||!isValidZoomUrl(session.meetingUrl))return false;const startsAt=new Date(`${session.date}T${session.time}:00`).getTime();if(!Number.isFinite(startsAt))return false;return now>=startsAt-15*60*1000&&now<=startsAt+Math.max(0,session.duration)*60*1000}
 function sessionModeLabel(mode:SessionRecord['mode']){return mode==='online'?'أونلاين':mode==='hybrid'?'هجين':'حضوري'}
 function safeSessionText(value:unknown,fallback:string){return typeof value==='string'&&value.trim()?value.trim():fallback}
-function safeSessionTime(time:unknown,duration:unknown){const parts:string[]=[];if(typeof time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time))parts.push(formatTime(time));if(typeof duration==='number'&&Number.isFinite(duration)&&duration>0)parts.push(duration+' دقيقة');return parts.join(' · ')||'—'}
-function safeSessionDay(date:unknown){return typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)?sessionDateLabel(date):'—'}
+function safeSessionTime(time:unknown,duration:unknown,missingTime:string,missingDuration:string,minuteLabel:string){const safeTime=typeof time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time)?formatTime(time):missingTime;const safeDuration=typeof duration==='number'&&Number.isFinite(duration)&&duration>0?duration+' '+minuteLabel:missingDuration;return safeTime+' · '+safeDuration}
+function safeSessionDay(date:unknown,fallback:string){return typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)?sessionDateLabel(date):fallback}
 
 
 function canStartSession(session:SessionRecord,now=Date.now()){if(session.status!=='planned')return false;const start=new Date(`${session.date}T${session.time}:00`).getTime();return Number.isFinite(start)&&now>=start-15*60*1000&&now<=start+Math.max(0,session.duration)*60*1000}
