@@ -37,3 +37,19 @@ test('G9: removed guardian role and paused filter UI stay absent', () => {
   assert.ok(!/guardian|parent\s+role|ولي\s+الأمر/i.test(app), 'Guardian role and guardian-facing UI must remain removed')
   assert.ok(!/filter-panel|filters-toolbar|filter-drawer|زر\s+الفلاتر/i.test(app), 'Paused filter surfaces must not return')
 })
+
+
+test('Fast QA: admin chat contacts use an illustrated icon instead of name initials', () => {
+  assert.ok(app.includes('className="user-avatar chat-contact-avatar"') && app.includes('<UserRound size={20}/>'), 'Admin chat contacts must render a neutral person icon');
+  assert.ok(!app.includes('className="user-avatar">{c.name.slice(0,1)}</div>'), 'Admin chat contacts must not fall back to the first name letter');
+})
+
+test('Fast QA: certificate-only print visibility stays inside the print media rule', () => {
+  const printAt = styles.indexOf('@media print')
+  const nightAt = styles.indexOf('/* Nusuk-inspired night palette', printAt)
+  assert.ok(printAt >= 0 && nightAt > printAt, 'Certificate print media rule must exist before theme styles')
+  const printSection = styles.slice(printAt, nightAt)
+  assert.ok(printSection.includes('body *{visibility:hidden!important}') && printSection.includes('.certificate-card,.certificate-card *{visibility:visible!important}'), 'Only certificate content should be revealed for printing')
+  const afterPrint = styles.slice(nightAt)
+  assert.ok(!afterPrint.includes('.certificate-card,.certificate-card *{visibility:visible!important}') && !afterPrint.includes('.certificate-card{position:absolute;inset:0;width:100%;min-height:90vh'), 'Print-only visibility and positioning must not leak into normal screens')
+})
