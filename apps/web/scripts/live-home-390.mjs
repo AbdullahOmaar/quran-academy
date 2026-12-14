@@ -15,6 +15,10 @@ try {
   if (!response || response.status() !== 200) throw new Error('Live homepage did not return HTTP 200: ' + response?.status());
   await page.locator('.landing-copy h1').waitFor({ state: 'visible' });
   await page.waitForFunction(() => document.documentElement.lang === 'ar' && document.documentElement.dir === 'rtl');
+  const scriptBundles = await page.evaluate(() => [...document.querySelectorAll('script[src]')].map(script => new URL(script.src, location.href).pathname.split('/').pop()).filter(Boolean));
+  if (!scriptBundles.length || scriptBundles.includes('index-ixRdXVeg.js')) {
+    throw new Error('Live deployment must expose a fresh JavaScript entry bundle, not the stale index-ixRdXVeg.js: ' + JSON.stringify(scriptBundles));
+  }
   const arabic = await page.evaluate(() => ({
     lang: document.documentElement.lang,
     dir: document.documentElement.dir,
@@ -41,8 +45,8 @@ try {
   }
   await page.screenshot({ path: path.join(out, 'live-home-en-390.png'), fullPage: true });
   if (errors.length) throw new Error('Live page runtime errors: ' + JSON.stringify(errors));
-  fs.writeFileSync(path.join(out, 'live-home-390.json'), JSON.stringify({ origin, status: response.status(), arabic, english, errors }, null, 2));
-  console.log('LIVE 390 PROOF PASS', { origin, status: response.status(), arabic, english });
+  fs.writeFileSync(path.join(out, 'live-home-390.json'), JSON.stringify({ origin, status: response.status(), scriptBundles, arabic, english, errors }, null, 2));
+  console.log('LIVE 390 PROOF PASS', { origin, status: response.status(), scriptBundles, arabic, english });
 } finally {
   await page.close();
   await browser.close();
