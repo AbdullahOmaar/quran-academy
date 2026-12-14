@@ -133,7 +133,7 @@ assert.ok(!app.includes('42% من الخطة') && !app.includes('18 طالبًا
 assert.ok(sync.includes('lastAuthError') && sync.includes('getLocalSyncStatus') && sync.includes('enqueueLocalSnapshot') && sync.includes("window.setInterval(() => { void sync() }, 15000)"),'Sync must track auth failures, queue local snapshots and retry in the background');
 console.log('PASS: desktop navigation, SPA refresh, active controls, per-student chat, truthful metrics and retryable sync status are covered.');
 
-assert.ok(app.includes('myWirdEntries.length') && app.includes("{tr('الأوراد','Wird entries')}") && !app.includes("width:'70%'"),'Student Quran overview must show the count from saved journal entries, not hard-coded progress');
+assert.ok(app.includes('myWirdEntries.length') && app.includes("{uiText('الأوراد','Wird entries')}") && !app.includes("width:'70%'"),'Student Quran overview must show the count from saved journal entries, not hard-coded progress');
 assert.ok(app.includes('myAssessments[0].note') && app.includes("myAssessments=assessments.filter(a=>personReferenceMatches(a.student,a.studentId,user.id,'طالب',people))"),'Student latest assessment and teacher assessment records must be scoped to persisted records');
 console.log('PASS: Quran progress and dashboard review content are sourced from stored records.');
 
@@ -314,8 +314,8 @@ console.log('PASS: invoice due-date and duplicate checks.');
 
 assert.ok(!app.includes("['الإجازة','رواية حفص عن عاصم']")&&!app.includes("['الانضمام','ديسمبر 2026']")&&app.includes("['الطلاب المسندون'"),'Profiles must not fabricate unverified qualifications, enrollment dates or levels.');
 console.log('PASS: profile facts are limited to verified live metrics.');
-assert.ok(app.includes("tr('المستوى الأول','Level 1')")===false&&!app.includes('معلّم معتمد داخل الأكاديمية')&&!app.includes('Certified academy teacher'),'Profile must not claim an unverified level or certification.');
-assert.ok(app.includes("tr('حفظ التعديلات','Save changes')")&&app.includes("tr('مشاركة','Share')")&&app.includes("tr('الطلاب المسندون','Assigned students')"),'Profile actions and teacher metrics must be localized in English.');
+assert.ok(app.includes("uiText('المستوى الأول','Level 1')")===false&&!app.includes('معلّم معتمد داخل الأكاديمية')&&!app.includes('Certified academy teacher'),'Profile must not claim an unverified level or certification.');
+assert.ok(app.includes("uiText('حفظ التعديلات','Save changes')")&&app.includes("uiText('مشاركة','Share')")&&app.includes("uiText('الطلاب المسندون','Assigned students')"),'Profile actions and teacher metrics must be localized in English.');
 console.log('PASS: profile claims and visible controls are safe and bilingual.');
 
 assert.ok(app.includes("new CustomEvent('ward-local-state',{detail:{key,value}})")&&app.includes("window.addEventListener('ward-local-state',onLocalState)"),'Shared local domains must synchronize across components in the same tab, including notifications and profile state.');
@@ -434,7 +434,7 @@ console.log('PASS: owner drawer containment and left-to-right appbar action orde
  assert.ok(app.includes("if(!demoMode){setError(t('login.errorSetup'));return}")&&app.includes('authConfigured||!demoMode'),'An unconfigured production build must not accept local/demo credentials or restore a demo session.');
  assert.ok(app.includes('demoMode?initialPeople:[]')&&app.includes('demoMode?initialSessions:[]')&&app.includes('demoMode?initialGroups:[]')&&app.includes("demoMode?[{id:'att-001'")&&app.includes("demoMode?[\n  {id:'wird-demo-1'"),'Production/authenticated users must not be seeded with demo people, sessions, groups, attendance or journal entries.');
  assert.ok(!app.includes('enqueueLocalSnapshot(key,value)'),'Whole-state local snapshots must not be queued as domain synchronization.');
-assert.ok(app.includes("function safeSessionText(value:unknown,fallback:string)")&&app.includes("function safeSessionTime(time:unknown,duration:unknown,missingTime:string,missingDuration:string,minuteLabel:string)")&&app.includes("function safeSessionDay(date:unknown,fallback:string)")&&app.includes("safeSessionDay(s.date,tr('التاريخ غير محدد','Date not set'))")&&app.includes("safeSessionTime(s.time,s.duration,tr('الوقت غير محدد','Time not set'),tr('المدة غير محددة','Duration not set'),tr('دقيقة','min'))"),'Teacher-facing session summaries must guard missing title/date/time/duration metadata with localized fallbacks instead of rendering undefined.');
+assert.ok(app.includes("function safeSessionText(value:unknown,fallback:string)")&&app.includes("function safeSessionTime(time:unknown,duration:unknown,missingTime:string,missingDuration:string,minuteLabel:string)")&&app.includes("function safeSessionDay(date:unknown,fallback:string)")&&app.includes("safeSessionDay(s.date,uiText('التاريخ غير محدد','Date not set'))")&&app.includes("safeSessionTime(s.time,s.duration,uiText('الوقت غير محدد','Time not set'),uiText('المدة غير محددة','Duration not set'),uiText('دقيقة','min'))"),'Teacher-facing session summaries must guard missing title/date/time/duration metadata with localized fallbacks instead of rendering undefined.');
 
  assert.ok(app.includes('useEffect(()=>{if(!demoMode)return;setPeople(current=>{const known=new Set(current.map(person=>person.email.toLowerCase()))')&&app.includes('useEffect(()=>{if(!demoMode)return;setPeople(rows=>{const known=new Set(rows.map(r=>r.email.toLowerCase()))'),'No demo people may be auto-injected when explicit demo mode is off.');
 assert.ok(!app.includes("path=\"/guardian/*\"")&&!app.includes("بوابة ولي الأمر")&&!app.includes("role:'guardian'")&&!app.includes("guardianStudentId"),'Retired guardian role must not expose an app route, role selector, or account-creation flow.');
