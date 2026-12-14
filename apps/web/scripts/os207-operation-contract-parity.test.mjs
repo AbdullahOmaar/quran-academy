@@ -40,5 +40,9 @@ test('worker claims and applies only through the trusted database RPCs', () => {
   assert.match(worker, /rpc\('apply_claimed_academy_operation'/);
   assert.match(worker, /rpc\('finish_offline_operation'/);
   assert.match(worker, /OS207_WORKER_SECRET/);
-  assert.doesNotMatch(worker, /VITE_.*SERVICE_ROLE|SUPABASE_SERVICE_ROLE_KEY\s*=\s*['"]/);
+  assert.match(worker, /encoder\.encode\(workerSecret\)\.byteLength < 32/, 'worker secret must be at least 32 UTF-8 bytes long');
+  assert.match(worker, /matchesWorkerSecret\(workerSecret, suppliedSecret\)/, 'requests must verify the dedicated worker secret before service-role client creation');
+  assert.match(worker, /crypto\.subtle\.digest\('SHA-256'/, 'secret comparison must not use direct string equality');
+  assert.match(worker, /return json\(\{ error: 'Unauthorized' \}, 401\)/, 'missing or invalid worker secret must be rejected');
+  assert.doesNotMatch(worker, /VITE_.*SERVICE_ROLE|SUPABASE_SERVICE_ROLE_KEY\s*=\s*['\"]/);
 });
