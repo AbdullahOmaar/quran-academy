@@ -242,20 +242,23 @@ using (private.is_academy_admin(academy_id)
 create or replace function private.prevent_sensitive_row_reassignment()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
+declare
+  old_row jsonb := to_jsonb(old);
+  new_row jsonb := to_jsonb(new);
 begin
-  if old.academy_id is distinct from new.academy_id then
+  if old_row->'academy_id' is distinct from new_row->'academy_id' then
     raise exception 'academy_id is immutable';
   end if;
   if tg_table_name in ('learning_records','attendance','recitation_assessments','teacher_reviews','invoices','session_credits')
-     and old.student_id is distinct from new.student_id then
+     and old_row->'student_id' is distinct from new_row->'student_id' then
     raise exception 'student_id is immutable';
   end if;
   if tg_table_name in ('learning_records','attendance','messages','postponement_requests')
      and (case tg_table_name
-       when 'learning_records' then old.recorded_by is distinct from new.recorded_by
-       when 'attendance' then old.marked_by is distinct from new.marked_by
-       when 'messages' then old.sender_id is distinct from new.sender_id
-       when 'postponement_requests' then old.requested_by is distinct from new.requested_by
+       when 'learning_records' then old_row->'recorded_by' is distinct from new_row->'recorded_by'
+       when 'attendance' then old_row->'marked_by' is distinct from new_row->'marked_by'
+       when 'messages' then old_row->'sender_id' is distinct from new_row->'sender_id'
+       when 'postponement_requests' then old_row->'requested_by' is distinct from new_row->'requested_by'
        else false end) then
     raise exception 'actor identity is immutable';
   end if;
