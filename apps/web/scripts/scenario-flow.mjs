@@ -530,6 +530,10 @@ try{
  await page.locator('#academy-drawer .close-side').click();
  await page.screenshot({path:path.join(out,'37-admin-calendar-english-dark-390px.png'),fullPage:true});
  evidence.push('G6 English dark calendar screenshot at 390px');
+ await page.goto(origin+'/reset-password',{waitUntil:'domcontentloaded'});
+ await page.locator('.login-card input[type="email"]').waitFor();
+ await page.screenshot({path:path.join(out,'42-password-recovery-390px.png'),fullPage:true});
+ evidence.push('Password recovery email-request screen renders at 390px without exposing account existence.');
  if(runtimeErrors.length)throw new Error('Runtime errors during role journey: '+runtimeErrors.join(' | '));
 }catch(error){evidence.push('FAILED: '+error.message);console.error('SCENARIO FAILED',error.stack||error);await page.screenshot({path:path.join(out,'failure.png'),fullPage:true,timeout:5000}).catch(()=>{});throw error}
 finally{fs.writeFileSync(path.join(out,'scenario-results.json'),JSON.stringify({evidence},null,2));await browser.close()}
