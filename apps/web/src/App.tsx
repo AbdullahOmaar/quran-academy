@@ -57,7 +57,7 @@ type AcademyGroup = {id:string;name:string;teacher:string;teacherId?:string;stud
 const weekDays=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 function isValidZoomUrl(value:string){try{const url=new URL(value);return url.protocol==='https:'&&(url.hostname==='zoom.us'||url.hostname.endsWith('.zoom.us'))&&(url.pathname.startsWith('/j/')||url.pathname.startsWith('/my/')||url.pathname.startsWith('/s/'))}catch{return false}}
 function canJoinSession(session:SessionRecord,now=Date.now()){if(session.status==='completed'||session.status==='cancelled'||!isValidZoomUrl(session.meetingUrl))return false;const startsAt=new Date(`${session.date}T${session.time}:00`).getTime();if(!Number.isFinite(startsAt))return false;return now>=startsAt-15*60*1000&&now<=startsAt+Math.max(0,session.duration)*60*1000}
-function sessionModeLabel(mode:SessionRecord['mode']){return mode==='online'?'أونلاين':mode==='hybrid'?'هجين':'حضوري'}
+function sessionModeLabel(mode:SessionRecord['mode']){const labels=readLanguage()==='en'?{online:'Online',hybrid:'Hybrid',in_person:'In person'}:{online:'أونلاين',hybrid:'هجين',in_person:'حضوري'};return labels[mode]??labels.in_person}
 function safeSessionText(value:unknown,fallback:string){return typeof value==='string'&&value.trim()?value.trim():fallback}
 function safeSessionTime(time:unknown,duration:unknown,missingTime:string,missingDuration:string,minuteLabel:string){const safeTime=typeof time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time)?formatTime(time):missingTime;const safeDuration=typeof duration==='number'&&Number.isFinite(duration)&&duration>0?duration+' '+minuteLabel:missingDuration;return safeTime+' · '+safeDuration}
 function safeSessionDay(date:unknown,fallback:string){return typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)?sessionDateLabel(date):fallback}
@@ -191,7 +191,7 @@ const initialSessions:SessionRecord[]=[
 type ChatSenderRole='student'|'teacher'|'unknown';
 function decodeChatMessage(raw:string){const match=raw.match(/^\[\[chat:v1\|(student|teacher)\|([^\]]+)\]\](.*)$/s);if(!match)return {role:'unknown' as ChatSenderRole,sender:'مرسل سابق غير محدد',text:raw};try{return {role:match[1] as ChatSenderRole,sender:decodeURIComponent(match[2]),text:match[3]}}catch{return {role:'unknown' as ChatSenderRole,sender:'مرسل غير محدد',text:raw}}}
 function encodeChatMessage(role:'student'|'teacher',sender:string,text:string){return '[[chat:v1|'+role+'|'+encodeURIComponent(sender)+']]'+text}
-function sessionStatusLabel(status:SessionRecord['status']){return status==='planned'?'مجدولة':status==='active'?'جارية':status==='completed'?'مكتملة':'ملغاة'}
+function sessionStatusLabel(status:SessionRecord['status']){const labels=readLanguage()==='en'?{planned:'Scheduled',active:'In progress',completed:'Completed',cancelled:'Cancelled'}:{planned:'مجدولة',active:'جارية',completed:'مكتملة',cancelled:'ملغاة'};return labels[status]??labels.cancelled}
 function sessionDateLabel(date:string){return new Date(date+'T12:00:00').toLocaleDateString(readLanguage()==='en'?'en-US':'ar-EG',{day:'numeric',month:'long'})}
 
 
