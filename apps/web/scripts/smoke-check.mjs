@@ -103,7 +103,8 @@ assert.ok(styles.includes('#academy-drawer.sidebar{') && styles.includes('visibi
 assert.ok(styles.includes('.overview-compact') && styles.includes('@media(max-width:720px)') && styles.includes('.compact-grid{grid-template-columns:minmax(0,1fr);'),'Compact overview must collapse into a single mobile column')
 
 assert.ok(app.includes('function formatDigits') && app.includes('{formatDigits(value)}'),'Dashboard metrics must use consistent Arabic-Indic numerals')
-assert.ok(app.includes("{uiText('أهلًا','Welcome')} {user.name.split(' ')[0]}"),'Student greeting must use the signed-in student name in the active language')
+assert.ok(app.includes('className="topbar-greeting"')&&app.includes('className="topbar-greeting-name"')&&app.includes("user.role==='teacher'?user.name.split(' ').slice(0,2).join(' ')")&&styles.includes('.topbar-greeting{display:flex;align-items:center;gap:5px'),'Header greeting must have an explicit visual gap and preserve the teacher title plus first name without clipping.');
+assert.ok(!app.includes("<small>{uiText('نسبة الحضور','Attendance rate')}</small><b>{formatDigits(attendanceRate)}٪</b>")&&!app.includes("<small>{uiText('الأوراد المسجلة','Recorded Wird entries')}</small><b>{formatDigits(myWirdEntries.length)}</b>"),'Student overview must not repeat attendance and Wird metrics already shown in its compact summary.')
 assert.ok(app.includes('calendar-today-btn') && app.includes('formatDigits(day)'),'Calendar Today control and day numbers must have consistent sizing and numeral style')
 assert.ok(app.includes('محادثة تجريبية') && !app.includes('7:2{i}'),'Chat must not display fabricated message timestamps')
 assert.ok(sync.includes('return null') && !sync.includes('تم الإرسال'),'Background sync must remain active without rendering the removed sent badge')
@@ -409,6 +410,13 @@ const reportService=readFileSync('src/lib/sync.tsx','utf8');
 assert.ok(reportService.includes('loadAcademyReports')&&reportService.includes("from('sessions')")&&reportService.includes("from('attendance')")&&reportService.includes("from('recitation_assessments')")&&reportService.includes("from('invoices')")&&reportService.includes("from('payments')"),'Cloud reports must aggregate normalized academy tables.');
 assert.ok(app.includes('loadAcademyReports()')&&app.includes('تعذر التحقق من المصدر السحابي')&&app.includes('المصدر: الجداول الموحدة'),'Authenticated reports must distinguish cloud data from local demo data and never silently label local data as cloud.');
 
+
+assert.ok(app.includes("catch{setError(uiText('تعذر إرسال إثبات الدفع حاليًا.")&&app.includes("catch{setPersonError(uiText('تعذر إنشاء الحساب حاليًا."),'Payment submission and account creation must use localized safe error messages.');
+assert.ok(app.includes("setPersonError(uiText('تعذر إنشاء الحساب حاليًا.")&&!app.includes("setPersonError(error instanceof Error?error.message"),'Account creation must never expose raw backend errors.');
+assert.ok(app.includes("className=\"feature-coming-soon\"")&&app.includes("uiText('قريبًا','Coming soon')")&&styles.includes('.feature-coming-soon{'),'Unavailable direct payment must use a designed Coming soon status while preserving manual transfer proof.');
+assert.ok(app.includes("https://www.youtube.com/watch?v=IDvV7Tvt8gM")&&!app.includes('HLirYaLS8bo'),'Demo profile playlist must use the verified official Alafasy Surah Al-Mulk video, not the unavailable seed.');
+
+assert.ok(app.indexOf('className="top-actions"')<app.indexOf('className="top-avatar top-avatar-button"')&&app.indexOf('className="top-avatar top-avatar-button"')<app.indexOf('className="notification-wrap"')&&app.indexOf('className="notification-wrap"')<app.indexOf('className="top-translate-toggle"'),'The app bar actions must stay ordered profile photo, notifications, then language.');
 
 // Owner UX directive: every screen form is a closed-by-default disclosure.
 assert.ok((app.match(/<details className="form-disclosure"><summary>[^<]+<\/summary><form/g)||[]).length>=10&&!app.includes('إظهار النموذج')&&app.includes('<form className="login-card" onSubmit={submit}>')&&app.includes('<form className="chat-compose"')&&styles.includes('.form-disclosure>summary')&&styles.includes('.form-disclosure[open]>summary'),'Named forms are closed by default while login and chat remain open.');
