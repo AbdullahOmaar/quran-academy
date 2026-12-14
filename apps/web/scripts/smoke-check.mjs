@@ -406,6 +406,12 @@ assert.ok((app.match(/overview-dashboard-grid/g)||[]).length>=3&&styles.includes
 assert.ok((app.match(/className="overview-profile-card"/g)||[]).length>=3&&app.includes("onClick={()=>setTab('profile')}")&&styles.includes('.overview-profile-card')&&styles.includes('body[data-theme="dark"] .overview-profile-card'),'Student, teacher and admin dashboards must show profile-linked general-information cards with dark-mode styling.');
 assert.ok(app.includes('person-profile-card')&&app.includes('student-profile-card')&&styles.includes('.person-profile-summary')&&styles.includes('.student-profile-card>summary'),'User cards must show general identity only and reveal profile details when expanded.');
 
+// Group A / identity and communication: password recovery, server-backed chat, and notifications.
+assert.ok(sync.includes('resetPasswordForEmail')&&sync.includes('updateUser({ password })')&&sync.includes("new URL('/reset-password'"),'Password recovery must use Supabase Auth recovery links and update the password only with a recovery session.');
+assert.ok(app.includes('function PasswordRecoveryPage')&&app.includes('path="/reset-password"')&&app.includes("t('login.forgotPassword')"),'Password recovery must have a dedicated localized route linked from real-account login.');
+assert.ok(app.includes('loadAcademyChatMessages(studentId,teacherId)')&&app.includes('sendAcademyChatMessage({studentId,teacherId,body:clean})')&&app.includes('authenticated={Boolean(user.authUserId)}'),'Authenticated chat must load and send normalized messages for the assigned student-teacher pair.');
+assert.ok(sync.includes(".from('conversations')")&&sync.includes(".from('messages')")&&sync.includes("sender_id: context.user.id"),'Chat persistence must use the existing RLS-scoped conversations/messages tables and the verified auth user as sender.');
+assert.ok(app.includes('ward-chat-threads-v1')&&app.includes('Demo conversation · saved on this device'),'Demo chat must remain explicitly device-local and must not be presented as cloud sync.');
 // Group 5 / notifications: authenticated inbox, recipient mapping, composer and read receipts.
 const notificationService=readFileSync('src/lib/sync.tsx','utf8');
 assert.ok(notificationService.includes('loadAcademyNotifications')&&notificationService.includes('sendAcademyNotification')&&notificationService.includes('markAcademyNotificationRead'),'Notification persistence must expose authenticated load, send and read receipt services.');
@@ -439,3 +445,4 @@ assert.ok(app.includes("function safeSessionText(value:unknown,fallback:string)"
  assert.ok(app.includes('useEffect(()=>{if(!demoMode)return;setPeople(current=>{const known=new Set(current.map(person=>person.email.toLowerCase()))')&&app.includes('useEffect(()=>{if(!demoMode)return;setPeople(rows=>{const known=new Set(rows.map(r=>r.email.toLowerCase()))'),'No demo people may be auto-injected when explicit demo mode is off.');
 assert.ok(!app.includes("path=\"/guardian/*\"")&&!app.includes("بوابة ولي الأمر")&&!app.includes("role:'guardian'")&&!app.includes("guardianStudentId"),'Retired guardian role must not expose an app route, role selector, or account-creation flow.');
 assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes("guardian_student_roster")&&!sync.includes("role === 'guardian'"),'Authenticated app identity must reject the retired guardian role.');
+
