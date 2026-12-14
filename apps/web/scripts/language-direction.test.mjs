@@ -352,6 +352,6 @@ test('role route headings, descriptions, placeholders, and accessibility labels 
 
 
 test('session status and delivery mode labels follow the active language', () => {
-  assert.match(app, /function sessionStatusLabel\\(status:SessionRecord\\['status'\\]\\)\\{const labels=readLanguage\\(\\)==='en'\\?\\{planned:'Scheduled',active:'In progress',completed:'Completed',cancelled:'Cancelled'\\}/)
-  assert.match(app, /function sessionModeLabel\\(mode:SessionRecord\\['mode'\\]\\)\\{const labels=readLanguage\\(\\)==='en'\\?\\{online:'Online',hybrid:'Hybrid',in_person:'In person'\\}/)
+  assert.ok(app.includes("function sessionStatusLabel(status:SessionRecord['status']){const labels=readLanguage()==='en'?{planned:'Scheduled',active:'In progress',completed:'Completed',cancelled:'Cancelled'}"))
+  assert.ok(app.includes("function sessionModeLabel(mode:SessionRecord['mode']){const labels=readLanguage()==='en'?{online:'Online',hybrid:'Hybrid',in_person:'In person'}"))
 })
