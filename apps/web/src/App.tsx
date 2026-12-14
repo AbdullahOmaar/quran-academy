@@ -340,8 +340,7 @@ function AppShell({user,onLogout,children,sessions}:{user:User;onLogout:()=>void
     try{if(localStorage.getItem(key))continue;localStorage.setItem(key,'sent')}catch{}
     const title=`${t('reminders.title')}: ${session.title}`
     const body=`${t('reminders.body')} ${formatTime(session.time)}`
-    if('Notification' in window&&Notification.permission==='granted')new Notification(title,{body,tag:key})
-    else setNotifications(rows=>[{id:key,recipientId:user.id,title,body,createdAt:new Date().toISOString(),readBy:[]},...rows.filter(item=>item.id!==key)])
+    setNotifications(rows=>[{id:key,recipientId:user.id,title,body,createdAt:new Date().toISOString(),readBy:[]},...rows.filter(item=>item.id!==key)])
    }
   }
   check()
