@@ -79,7 +79,7 @@ const captureSchedulingMatrix=async(label,route,prefix)=>{
  await page.locator('#academy-drawer .close-side').click();
  await page.screenshot({path:path.join(out,prefix+'-en-dark-390.png'),fullPage:true});
  evidence.push('G1 scheduling '+label+' English dark 390px screenshot');
- await page.locator('.app-topbar .mobile-toggle').click();
+ await page.locator('.screen-menu-toggle').click();
  await page.locator('#academy-drawer.sidebar.open').waitFor();
  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
  await page.waitForFunction(()=>document.documentElement.dataset.theme!=='dark'&&document.body.dataset.theme!=='dark');
@@ -89,7 +89,7 @@ const captureSchedulingMatrix=async(label,route,prefix)=>{
  await page.setViewportSize({width:1440,height:1000});
 };
 
-const logout=async()=>{await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
+const logout=async()=>{await page.locator('.screen-menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
 try{
  const loggedOutPageErrors=[];
  page.on('pageerror',error=>loggedOutPageErrors.push(error.message));
@@ -127,7 +127,7 @@ try{
  await page.screenshot({path:path.join(out,'appbar-teacher-390px.png'),clip:{x:0,y:0,width:390,height:320}});
  await page.evaluate(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer||drawer.classList.contains('open')||drawer.getAttribute('aria-hidden')!=='true'||getComputedStyle(drawer).visibility!=='hidden')throw new Error('Drawer is not closed/hidden at 390px');});
  await page.screenshot({path:path.join(out,'03-teacher-overview-mobile-390px-drawer-closed.png'),fullPage:true});
- await page.locator('.app-topbar .mobile-toggle').click();
+ await page.locator('.screen-menu-toggle').click();
  await page.locator('#academy-drawer.sidebar.open').waitFor();
  await page.waitForFunction(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer)return false;const r=drawer.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.width<=innerWidth},{},{timeout:3000});
  const drawerBounds=await page.locator('#academy-drawer').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}});
@@ -152,15 +152,15 @@ try{
  await page.evaluate(()=>localStorage.removeItem('ward-profile-photo-v1:t1'));
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
- await page.locator('.app-topbar .mobile-toggle').waitFor({state:'visible'});
- await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.locator('#academy-drawer .drawer-tools .theme-mode-control').waitFor({state:'visible'});
+ await page.locator('.screen-menu-toggle').waitFor({state:'visible'});
+ await page.locator('.screen-menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.locator('#academy-drawer .drawer-tools .theme-mode-control').waitFor({state:'visible'});
  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
  if(await page.locator('html').getAttribute('data-theme')!=='dark')throw new Error('Drawer dark-mode control must switch the app theme');
  await page.screenshot({path:path.join(out,'04-teacher-drawer-dark-mobile-390px.png'),fullPage:false});
  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
  if(await page.locator('html').getAttribute('data-theme')!=='light')throw new Error('Drawer dark-mode control must restore the light theme');
  await page.locator('#academy-drawer .close-side').click();await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
- await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.locator('#academy-drawer .close-side').waitFor({state:'visible'});
+ await page.locator('.screen-menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.locator('#academy-drawer .close-side').waitFor({state:'visible'});
  await page.screenshot({path:path.join(out,'04-teacher-drawer-mobile-390px.png'),fullPage:false});
  await page.locator('#academy-drawer .close-side').click();
  await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
@@ -169,7 +169,7 @@ try{
   await check('Original pre-PR2 app bar structure is restored; avatar opens role profile and original menu button alone opens drawer',async()=>{
   await page.setViewportSize({width:390,height:844});
   const header=page.locator('.app-topbar');
-  await header.locator('.mobile-toggle').waitFor();
+  await page.locator('.screen-menu-toggle').waitFor();
   await header.locator('.top-date').waitFor();
   await header.getByText(/مرحبًا،/).waitFor();
   const translateButton=header.locator('.top-translate-toggle');
@@ -194,7 +194,7 @@ try{
   if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Avatar must not open the drawer');
   await page.goto(origin+'/teacher',{waitUntil:'domcontentloaded'});
   await page.setViewportSize({width:390,height:844});
-  await header.locator('.mobile-toggle').click();
+  await page.locator('.screen-menu-toggle').click();
   await page.locator('#academy-drawer.sidebar.open').waitFor();
   await page.waitForFunction(()=>{const el=document.querySelector('#academy-drawer');if(!el)return false;const r=el.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1},{},{timeout:3000});
   const drawer=await page.locator('#academy-drawer').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}});
@@ -272,7 +272,7 @@ try{
  await page.screenshot({path:path.join(out,'appbar-student-390px.png'),clip:{x:0,y:0,width:390,height:320}});
  await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:path.join(out,'appbar-student-desktop.png'),clip:{x:0,y:0,width:1440,height:320}});await page.setViewportSize({width:390,height:844});
  const studentProfile=page.locator('.app-topbar .top-avatar-button');if(await studentProfile.getAttribute('href')!=='/student?tab=profile')throw new Error('Student avatar must link to student profile');await studentProfile.click();await page.locator('.fb-profile').waitFor();if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Student avatar must not open the drawer');
- await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await waitForDrawerOpen('Student');if(await page.locator('#academy-drawer .drawer-tools .theme-mode-control').count()!==1||await page.locator('#academy-drawer .drawer-tools button').count()<2)throw new Error('Student drawer must contain display and reminder controls');if((await page.locator('#academy-drawer .side-user b').textContent())?.trim()!=='يوسف محمد'||(await page.locator('#academy-drawer .drawer-role-chip').textContent())?.trim()!=='الطالب'||await page.locator('#academy-drawer .drawer-logout').count()!==1)throw new Error('Student drawer identity, role and logout must be clear');await page.screenshot({path:path.join(out,'08-student-drawer-mobile-390px.png'),fullPage:false});await page.locator('#academy-drawer .close-side').click();
+ await page.locator('.screen-menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await waitForDrawerOpen('Student');if(await page.locator('#academy-drawer .drawer-tools .theme-mode-control').count()!==1||await page.locator('#academy-drawer .drawer-tools button').count()<2)throw new Error('Student drawer must contain display and reminder controls');if((await page.locator('#academy-drawer .side-user b').textContent())?.trim()!=='يوسف محمد'||(await page.locator('#academy-drawer .drawer-role-chip').textContent())?.trim()!=='الطالب'||await page.locator('#academy-drawer .drawer-logout').count()!==1)throw new Error('Student drawer identity, role and logout must be clear');await page.screenshot({path:path.join(out,'08-student-drawer-mobile-390px.png'),fullPage:false});await page.locator('#academy-drawer .close-side').click();
  await page.setViewportSize({width:1440,height:1000});
  await page.evaluate(()=>{const sessions=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');const assigned=sessions.filter(session=>session.studentId==='s1'||session.students?.includes('يوسف محمد'));for(const session of assigned){session.teacher='الأستاذة مريم خالد';session.teacherId='t2'}localStorage.setItem('ward-sessions-v1',JSON.stringify(sessions))});
  await page.reload({waitUntil:'domcontentloaded'});
@@ -329,7 +329,7 @@ try{
  await page.screenshot({path:path.join(out,'appbar-admin-390px.png'),clip:{x:0,y:0,width:390,height:320}});
  await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:path.join(out,'appbar-admin-desktop.png'),clip:{x:0,y:0,width:1440,height:190}});await page.setViewportSize({width:390,height:844});
  const adminProfile=page.locator('.app-topbar .top-avatar-button');if(await adminProfile.getAttribute('href')!=='/admin?tab=profile')throw new Error('Admin avatar must link to admin profile');await adminProfile.click();await page.locator('.fb-profile .fb-identity-main h2').waitFor({state:'visible'});if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Admin avatar must not open the drawer');
- await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();
+ await page.locator('.screen-menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();
  const adminTestPhoto='<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#9c7b4d"/><circle cx="32" cy="24" r="11" fill="#f4ead8"/><path d="M10 61c2-14 10-22 22-22s20 8 22 22" fill="#f4ead8"/></svg>';
  await page.locator('#academy-drawer input[type="file"]').setInputFiles({name:'admin-profile-test.svg',mimeType:'image/svg+xml',buffer:Buffer.from(adminTestPhoto)});
  // The admin journey is also a demo identity; verify private upload rejection and
@@ -348,7 +348,7 @@ try{
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
  await page.goto(origin+'/admin',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
- await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.locator('#academy-drawer .close-side').waitFor({state:'visible'});
+ await page.locator('.screen-menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.locator('#academy-drawer .close-side').waitFor({state:'visible'});
  if(await page.locator('#academy-drawer .drawer-tools .theme-mode-control').count()!==1||await page.locator('#academy-drawer .drawer-tools button').count()<2)throw new Error('Admin drawer must contain display and reminder controls');
  if((await page.locator('#academy-drawer .side-user b').textContent())?.trim()!=='مدير الأكاديمية'||(await page.locator('#academy-drawer .drawer-role-chip').textContent())?.trim()!=='الأدمن'||await page.locator('#academy-drawer .drawer-logout').count()!==1)throw new Error('Admin drawer identity, role and logout must be clear');
  await page.screenshot({path:path.join(out,'11-admin-drawer-mobile-390px.png'),fullPage:false});
@@ -525,7 +525,7 @@ try{
    for(const [label,route] of [['classes','/student?tab=classes'],['calendar','/student?tab=calendar'],['journal','/student?tab=journal']]){
     await page.goto(origin+route,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
-    const g1Layout=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,menuVisible:!!document.querySelector('.app-topbar .mobile-toggle'),topbarBottom:document.querySelector('.app-topbar')?.getBoundingClientRect().bottom??0,headingTop:document.querySelector('h1,h2')?.getBoundingClientRect().top??0}));
+    const g1Layout=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,menuVisible:!!document.querySelector('.screen-menu-toggle'),topbarBottom:document.querySelector('.app-topbar')?.getBoundingClientRect().bottom??0,headingTop:document.querySelector('h1,h2')?.getBoundingClientRect().top??0}));
     if(g1Layout.document>390||g1Layout.body>390||!g1Layout.menuVisible||g1Layout.headingTop<g1Layout.topbarBottom)throw new Error('G1 unassigned '+label+' '+suffix+' mobile shell/overflow failure: '+JSON.stringify(g1Layout));
     await page.screenshot({path:path.join(out,'41-g1-unassigned-'+label+'-'+suffix+'-390px.png'),fullPage:true});
     evidence.push('G1 unassigned '+label+' '+suffix+' 390px screenshot');
@@ -536,7 +536,7 @@ try{
   await page.locator('.top-translate-toggle').click();
   await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr');
   await captureUnassignedState('en-light');
-  await page.locator('.app-topbar .mobile-toggle').click();
+  await page.locator('.screen-menu-toggle').click();
   await page.locator('#academy-drawer.sidebar.open').waitFor();
   await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
   await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark'&&document.body.dataset.theme==='dark');
@@ -545,7 +545,7 @@ try{
   await page.locator('.top-translate-toggle').click();
   await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl');
   await captureUnassignedState('ar-dark');
-  await page.locator('.app-topbar .mobile-toggle').click();
+  await page.locator('.screen-menu-toggle').click();
   await page.locator('#academy-drawer.sidebar.open').waitFor();
   await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
   await page.waitForFunction(()=>document.documentElement.dataset.theme!=='dark'&&document.body.dataset.theme!=='dark');
@@ -587,7 +587,7 @@ try{
  if(!/Calendar|List|Today|Schedule for/.test(englishCalendar))throw new Error('G6 English calendar controls and schedule labels did not localize: '+englishCalendar.slice(0,500));
  await page.screenshot({path:path.join(out,'36-admin-calendar-english-390px.png'),fullPage:true});
  evidence.push('G6 English calendar screenshot at 390px');
- await page.locator('.app-topbar .mobile-toggle').click();
+ await page.locator('.screen-menu-toggle').click();
  await page.locator('#academy-drawer.sidebar.open').waitFor();
  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
  await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark'&&document.body.dataset.theme==='dark');
