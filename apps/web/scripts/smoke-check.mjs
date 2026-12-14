@@ -334,7 +334,7 @@ console.log('PASS: same-tab shared state synchronization.');
 
 
 // Visual regressions requested for the current PR review.
-assert.ok(app.includes('function normalizeVerseRange(value:string,language')&&app.includes('onChange={e=>setRange(normalizeVerseRange(e.target.value,readLanguage()))}')&&app.includes('{normalizeVerseRange(x.r,readLanguage())}')&&app.includes('normalizeJournalText(x.h,readLanguage())||'),'Student journal input, cards and homework normalize reversed ranges and Arabic-Indic digits.');
+assert.ok(app.includes("function normalizeVerseRange(value:string,language:'ar'|'en'='ar')")&&app.includes('onChange={e=>setRange(normalizeVerseRange(e.target.value,readLanguage()))}')&&app.includes('{normalizeVerseRange(x.r,readLanguage())}')&&app.includes('normalizeJournalText(x.h,readLanguage())||'),'Student journal input, cards and homework normalize reversed ranges and Arabic-Indic digits.');
 assert.ok(app.includes('<time className="journal-date" dir="ltr"><bdi dir="ltr">{journalDateLabel(x.d,readLanguage())}</bdi></time>')&&styles.includes('.journal-date bdi,.verse-range{direction:ltr;unicode-bidi:isolate'),'Journal date uses RTL isolation and Arabic-localized digits.');
 assert.ok(app.includes('<ScoreValue value={n}/>'),'Teacher assessment form options display clear 5/5 score fractions.');
 assert.ok(app.includes('className="person-email" dir="ltr"')&&styles.includes('text-overflow:ellipsis'),'Admin account emails remain LTR, single-line and safely truncated.');
