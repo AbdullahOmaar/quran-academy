@@ -40,7 +40,7 @@ INSERT INTO quran_academy.students(id,academy_id,membership_id) VALUES
  ('7c000000-0000-4000-8000-000000000028','51000000-0000-4000-8000-000000000001','7b000000-0000-4000-8000-000000000027')
 ON CONFLICT (academy_id,membership_id) DO NOTHING;
 INSERT INTO quran_academy.enrollments(id,academy_id,student_id,halaqa_id,starts_on,status)
-VALUES ('74000000-0000-4000-8000-000000000020','51000000-0000-4000-8000-000000000001','59000000-0000-4000-8000-000000000009','73000000-0000-4000-8000-000000000019',current_date,'active')
+VALUES ('74000000-0000-4000-8000-000000000020','51000000-0000-4000-8000-000000000001','7c000000-0000-4000-8000-000000000028','73000000-0000-4000-8000-000000000019',current_date,'active')
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO quran_academy.guardians(id,academy_id,membership_id) VALUES
  ('62000000-0000-4000-8000-000000000012','51000000-0000-4000-8000-000000000001','61000000-0000-4000-8000-000000000011')
@@ -91,7 +91,7 @@ BEGIN
   v_result := pg_temp.os207_apply_test(
     '66000000-0000-4000-8000-000000000006','54000000-0000-4000-8000-000000000004',
     'session.schedule','64000000-0000-4000-8000-000000000004',
-    jsonb_build_object('studentId','59000000-0000-4000-8000-000000000009','teacherId','56000000-0000-4000-8000-000000000006','title','Typed teacher session','startsAt',now()+interval '3 days','endsAt',now()+interval '3 days 30 minutes','mode','hybrid')
+    jsonb_build_object('studentId','7c000000-0000-4000-8000-000000000028','teacherId','56000000-0000-4000-8000-000000000006','title','Typed teacher session','startsAt',now()+interval '3 days','endsAt',now()+interval '3 days 30 minutes','mode','hybrid')
   );
   IF v_result <> 'applied' THEN RAISE EXCEPTION 'assigned teacher schedule should apply, got %',v_result; END IF;
 
