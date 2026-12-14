@@ -421,7 +421,7 @@ function AcademicProfile({role,initialName,userId,accountUserId,stats}:{role:'st
   if(!file)return
   setProfileMediaError('')
   try{const url=await uploadAccountMedia('avatar',file);setProfilePhoto(url);window.dispatchEvent(new CustomEvent('ward-profile-media-updated',{detail:{userId:accountUserId,kind:'avatar',url}}))}
-  catch{setProfileMediaError(uiText('رفع صورة الملف الشخصي غير متاح حاليًا. ستتوفر بعد تهيئة التخزين الآمن.','Profile photo upload is temporarily unavailable until secure storage is configured.'))}
+  catch{setProfileMediaError(uiText('رفع صورة الحساب غير متاح حاليًا. ستتوفر بعد تهيئة التخزين الآمن.','Profile photo upload is temporarily unavailable until secure storage is configured.'))}
  }
 
  const bio=profile.bio===defaultBio?tr(defaultBio,student?'My Quran journey — memorization, review, and one step every day.':'Quran and Tajweed teacher, guiding students on their journey to memorization and mastery.'):profile.bio,setBio=(value:string)=>setProfile(current=>({...current,bio:value}));
