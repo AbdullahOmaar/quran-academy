@@ -279,7 +279,8 @@ try{
  await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
  await check('Student chat names the teacher assigned to the active schedule',async()=>{await page.locator('.chat-head').getByText('الأستاذة مريم خالد').waitFor()});
  await check('Student opens the matching private chat thread and refresh keeps messages',async()=>{
-  await page.getByText('رسالة متابعة من المعلم').waitFor();
+  // This student is assigned to teacher t2 above; the teacher t1 thread tested earlier must not leak into this pair.
+  if(await page.getByText('رسالة متابعة من المعلم').count())throw new Error('Student must not see a message from a different teacher pair');
   const studentChatCompose=page.locator('.chat-panel .chat-compose');await studentChatCompose.waitFor({state:'visible'});if(await page.locator('.chat-panel details.form-disclosure form.chat-compose').count())throw new Error('Student chat composer must remain visible outside a collapsible disclosure');
   // Sync runs in the background; its former visible badge was intentionally removed.
   await page.locator('.chat-compose input').fill('تم استلام الرسالة، جزاكم الله خيرًا');
