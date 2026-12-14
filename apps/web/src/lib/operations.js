@@ -82,7 +82,6 @@ export function canApplyOperation(actor, operation, target = {}) {
   if (!actor || !actor.membershipActive || actor.academyId !== target.academyId) return false;
   const role = actor.role;
   if (role === 'owner' || role === 'admin') return true;
-  if (role === 'guardian') return false;
 
   if (operation.type === OPERATION_TYPES.SCHEDULE_SESSION) {
     return role === 'teacher' && operation.data.teacherId === actor.personId;
