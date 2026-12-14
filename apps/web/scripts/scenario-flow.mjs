@@ -360,7 +360,7 @@ try{
   await page.getByText('نتائج التسميع والتقييم',{exact:false}).waitFor();
   await page.getByText('سجل الورد').waitFor();
   await page.getByText('طالب غير مسند').waitFor();
-  await page.getByText(/تقييمات المعلمين/).waitFor();
+  await page.getByRole('heading',{name:/تقييمات المعلمين/}).waitFor();
   await page.getByText('يوسف محمد').first().waitFor();
   await page.goto(origin+'/admin?tab=sessions',{waitUntil:'domcontentloaded'});
   await page.getByText('إنشاء وإدارة الحصص').waitFor();
