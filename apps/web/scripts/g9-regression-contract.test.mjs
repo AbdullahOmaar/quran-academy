@@ -60,3 +60,16 @@ test('Fast QA: seeded sessions follow runtime today and operation roles exclude 
   assert.ok(app.includes('const seedDate=(offset:number)=>{const date=new Date();'), 'Demo session seed dates must be relative to runtime today');
   assert.ok(!/guardian|parent\\s+role|ولي\\s+الأمر/i.test(operations), 'Typed operations must not reintroduce a guardian role');
 })
+
+test('Academic profile uses an academy identity and keeps academic sections', () => {
+  assert.ok(app.includes('function AcademicProfile('), 'Profiles must use the academic profile component');
+  assert.ok(app.includes('academic-profile-banner') && app.includes('Academic profile sections'), 'Profile must present academy-focused identity and sections');
+  assert.ok(!app.includes('function FacebookProfile(') && !app.includes('fb-cover-edit'), 'Legacy social profile/cover edit must not return');
+  assert.ok(app.includes('السجل الأكاديمي') && app.includes('الحضور') && app.includes('الإنجازات'), 'Academic sections must remain available');
+})
+
+test('Admin global search covers academy records and navigates to owning sections', () => {
+  assert.ok(app.includes('admin-global-search-input') && app.includes('Search size={18}'), 'Admin overview must expose global search');
+  for (const category of ['people.filter','groups.filter','sessions.filter','invoices.filter','postponements.filter']) assert.ok(app.includes(category), 'Search must include '+category);
+  for (const section of ["tab:'people'","tab:'groups'","tab:'sessions'","tab:'payments'","tab:'postponements'"]) assert.ok(app.includes(section), 'Search must navigate to '+section);
+})
