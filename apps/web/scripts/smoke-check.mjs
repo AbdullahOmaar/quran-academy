@@ -443,9 +443,9 @@ assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes
 
 // Owner cleanup: profile is academic-only, seed dates move with the current day, certificates print alone, and retired guardian is absent from operation types.
 {
- const app=read('src/App.tsx');
- const css=read('src/design-system.css');
- const operations=read('src/lib/operations.d.ts');
+ const app=readFileSync('src/App.tsx','utf8');
+ const css=readFileSync('src/design-system.css','utf8');
+ const operations=readFileSync('src/lib/operations.d.ts','utf8');
  assert.ok(!app.includes('بماذا تفكر')&&!app.includes('What are you thinking')&&!app.includes('إعجاب')&&!app.includes('Unlike')&&!app.includes('fb-post-actions'),'Profile must not contain Facebook-style composer, likes, or post actions.');
  assert.ok(app.includes("const tabs=['overview','academic','attendance','achievements']")&&app.includes('Academic record'),'Profile navigation must contain academic sections only.');
  assert.ok(app.includes('const seedDate=(offset:number)')&&!/date:'2026-12-(1[4-9]|20)'/.test(app),'Demo upcoming session dates must be relative, not fixed to December 14–20.');
