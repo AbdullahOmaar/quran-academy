@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   OPERATION_TYPES, createOperation, validateOperation, canApplyOperation, retryDelayMs, claimBatch,
 } from '../src/lib/operations.js';
@@ -88,4 +89,13 @@ test('concurrent workers receive disjoint claims; expired leases can be reclaime
   const reclaimed = claimBatch(queue, 'worker-c', 70000, 30);
   assert.equal(reclaimed.length, 30);
   assert.ok(reclaimed.every(x => x.claimedBy === 'worker-c' && x.attemptCount === 2));
+});
+
+
+test('typed outbox dispatches on enqueue and keeps retryable commands scheduled', () => {
+  const source = readFileSync(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8');
+  const enqueue = source.slice(source.indexOf('export function enqueueAcademyOperation'), source.indexOf('export function flushTypedOutbox'));
+  assert.match(enqueue, /void flushTypedOutbox\(\)/);
+  assert.match(source, /scheduleTypedOutboxFlush\(Math\.min\(300000,/);
+  assert.match(source, /void flushTypedOutbox\(\)\s*return identity/);
 });
