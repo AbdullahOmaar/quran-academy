@@ -439,3 +439,17 @@ assert.ok(app.includes("function safeSessionText(value:unknown,fallback:string)"
  assert.ok(app.includes('useEffect(()=>{if(!demoMode)return;setPeople(current=>{const known=new Set(current.map(person=>person.email.toLowerCase()))')&&app.includes('useEffect(()=>{if(!demoMode)return;setPeople(rows=>{const known=new Set(rows.map(r=>r.email.toLowerCase()))'),'No demo people may be auto-injected when explicit demo mode is off.');
 assert.ok(!app.includes("path=\"/guardian/*\"")&&!app.includes("بوابة ولي الأمر")&&!app.includes("role:'guardian'")&&!app.includes("guardianStudentId"),'Retired guardian role must not expose an app route, role selector, or account-creation flow.');
 assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes("guardian_student_roster")&&!sync.includes("role === 'guardian'"),'Authenticated app identity must reject the retired guardian role.');
+
+
+// Owner cleanup: profile is academic-only, seed dates move with the current day, certificates print alone, and retired guardian is absent from operation types.
+{
+ const app=read('src/App.tsx');
+ const css=read('src/design-system.css');
+ const operations=read('src/lib/operations.d.ts');
+ assert.ok(!app.includes('بماذا تفكر')&&!app.includes('What are you thinking')&&!app.includes('إعجاب')&&!app.includes('Unlike')&&!app.includes('fb-post-actions'),'Profile must not contain Facebook-style composer, likes, or post actions.');
+ assert.ok(app.includes("const tabs=['overview','academic','attendance','achievements']")&&app.includes('Academic record'),'Profile navigation must contain academic sections only.');
+ assert.ok(app.includes('const seedDate=(offset:number)')&&!/date:'2026-12-(1[4-9]|20)'/.test(app),'Demo upcoming session dates must be relative, not fixed to December 14–20.');
+ assert.ok(app.includes('certificate-print-area')&&css.includes('.certificate-print-area,.certificate-print-area *{visibility:visible!important}')&&css.includes('.certificate-print-button{display:none!important}'),'Certificate print mode must isolate the certificate from the application shell.');
+ assert.ok(app.includes('cartoon-avatar')&&app.includes('<svg viewBox="0 0 48 48"')&&!app.includes('{contactName.slice(0,1)}'),'Chat header must use an illustrated avatar, not a first-letter placeholder.');
+ assert.ok(!operations.includes("'guardian'")&&operations.includes("export type AcademyRole = 'owner' | 'admin' | 'teacher' | 'student';"),'Typed operations must not expose the retired guardian role.');
+}
