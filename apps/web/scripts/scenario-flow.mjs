@@ -359,6 +359,24 @@ try{
   ['Admin certificates','/admin?tab=certificates','34-admin-certificates-390px.png'],
   ['Admin chats','/admin?tab=chats','35-admin-chats-390px.png']
  ]) await capture390Route(label,route,file);
+ // G6 calendar visual gate: capture the same calendar at 390px in English and dark mode.
+ await page.setViewportSize({width:390,height:844});
+ await page.locator('.top-translate-toggle').click();
+ await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr');
+ await page.goto(origin+'/admin?tab=calendar',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+ await page.locator('.calendar-layout').waitFor();
+ const englishCalendar=await page.locator('.calendar-layout').innerText();
+ if(!/Calendar|List|Today|Schedule for/.test(englishCalendar))throw new Error('G6 English calendar controls and schedule labels did not localize: '+englishCalendar.slice(0,500));
+ await page.screenshot({path:path.join(out,'36-admin-calendar-english-390px.png'),fullPage:true});
+ evidence.push('G6 English calendar screenshot at 390px');
+ await page.locator('.app-topbar .mobile-toggle').click();
+ await page.locator('#academy-drawer.sidebar.open').waitFor();
+ await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
+ await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark'&&document.body.dataset.theme==='dark');
+ await page.locator('#academy-drawer .close-side').click();
+ await page.screenshot({path:path.join(out,'37-admin-calendar-english-dark-390px.png'),fullPage:true});
+ evidence.push('G6 English dark calendar screenshot at 390px');
  if(runtimeErrors.length)throw new Error('Runtime errors during role journey: '+runtimeErrors.join(' | '));
 }catch(error){evidence.push('FAILED: '+error.message);console.error('SCENARIO FAILED',error.stack||error);await page.screenshot({path:path.join(out,'failure.png'),fullPage:true,timeout:5000}).catch(()=>{});throw error}
 finally{fs.writeFileSync(path.join(out,'scenario-results.json'),JSON.stringify({evidence},null,2));await browser.close()}
