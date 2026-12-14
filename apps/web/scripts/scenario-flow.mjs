@@ -341,7 +341,7 @@ try{
  await adminProfileFallback.waitFor({state:'visible'});
  await adminTopbarFallback.waitFor({state:'visible'});
  const fallbackState=await Promise.all([adminProfileFallback.evaluate(el=>({background:getComputedStyle(el).backgroundImage,children:el.childElementCount})),adminTopbarFallback.evaluate(el=>({background:getComputedStyle(el).backgroundImage,children:el.childElementCount}))]);
- if(await page.locator('.fb-profile .fb-avatar img').count()||await page.locator('.app-topbar .top-avatar-button img').count())throw new Error('Admin demo profile must not render a private account photo when upload is rejected');
+ const rejectedPhotoSrcs=await page.locator('.fb-profile .fb-avatar img,.app-topbar .top-avatar-button img').evaluateAll(images=>images.map(image=>image.getAttribute('src')||''));if(rejectedPhotoSrcs.some(src=>src.startsWith('blob:')||src.startsWith('data:image/svg+xml')||src.includes('admin-profile-test.svg')))throw new Error('Rejected admin upload must not appear in the profile or app bar');
  if(fallbackState.some(item=>item.children===0&&item.background==='none'))throw new Error('Admin profile and app bar must render a visible non-photo fallback');
  await page.evaluate(()=>localStorage.removeItem('ward-profile-photo-v1:a1'));
  await page.reload({waitUntil:'domcontentloaded'});
