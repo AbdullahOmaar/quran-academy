@@ -1,0 +1,123 @@
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const origin=process.env.VISUAL_BASE_URL||'http://127.0.0.1:4173';
+const out=path.resolve('artifacts/localization-matrix');
+fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({headless:true});
+const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});
+const page=await context.newPage();
+page.setDefaultTimeout(8000);
+page.setDefaultNavigationTimeout(12000);
+const errors=[];
+page.on('pageerror',error=>errors.push(error.message));
+
+const roles=[
+ {key:'student',label:'الطالب',home:'/student',routes:[
+  ['overview','/student'],['calendar','/student?tab=calendar'],['classes','/student?tab=classes'],
+  ['journal','/student?tab=journal'],['evaluations','/student?tab=evaluations'],['chat','/student?tab=chat'],
+  ['profile','/student?tab=profile'],['payments','/student?tab=payments'],['certificates','/student?tab=certificates']
+ ],screens:['overview','calendar','journal','chat','profile']},
+ {key:'teacher',label:'المعلم',home:'/teacher',routes:[
+  ['overview','/teacher'],['calendar','/teacher?tab=calendar'],['students','/teacher?tab=students'],
+  ['assessments','/teacher?tab=student-evaluations'],['reviews','/teacher?tab=reviews'],
+  ['chat','/teacher?tab=chat'],['profile','/teacher?tab=profile']
+ ],screens:['overview','calendar','assessments','chat','profile']},
+ {key:'admin',label:'الأدمن',home:'/admin',routes:[
+  ['overview','/admin'],['people','/admin?tab=people'],['groups','/admin?tab=groups'],
+  ['calendar','/admin?tab=calendar'],['sessions','/admin?tab=sessions'],
+  ['postponements','/admin?tab=postponements'],['records','/admin?tab=records'],
+  ['notifications','/admin?tab=notifications'],['reports','/admin?tab=reports'],
+  ['payments','/admin?tab=payments'],['certificates','/admin?tab=certificates'],['chats','/admin?tab=chats']
+ ],screens:['overview','groups','sessions','notifications','reports']}
+];
+
+const waitReady=async()=>page.waitForFunction(()=>{
+ const loader=document.querySelector('.academy-loader');
+ return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0';
+});
+const setLanguage=async(lang)=>{
+ const current=await page.locator('html').getAttribute('lang');
+ if(current!==lang) await page.locator('.top-translate-toggle').click();
+ await page.waitForFunction(expected=>document.documentElement.lang===expected&&document.documentElement.dir===(expected==='ar'?'rtl':'ltr'),lang);
+};
+const setTheme=async(theme)=>{
+ const current=await page.locator('html').evaluate(el=>el.dataset.theme||'light');
+ if(current!==theme){
+  const menu=page.locator('#academy-drawer');
+  if(!(await menu.evaluate(el=>el.classList.contains('open')))) await page.locator('.mobile-toggle').click();
+  await page.locator('.theme-mode-control').click();
+  await page.waitForFunction(expected=>document.documentElement.dataset.theme===expected,theme);
+ }
+ const menu=page.locator('#academy-drawer');
+ if(await menu.evaluate(el=>el.classList.contains('open'))) await page.locator('.mobile-toggle').click();
+};
+const assertShell=async(label,lang,theme)=>{
+ await waitReady();
+ const result=await page.evaluate(()=>{
+  const top=document.querySelector('.app-topbar');
+  const controls=['.mobile-toggle','.top-avatar-button','.notification-wrap button','.top-translate-toggle'];
+  const missing=controls.filter(s=>!top?.querySelector(s));
+  const html=document.documentElement;
+  return {width:innerWidth,documentWidth:html.scrollWidth,bodyWidth:document.body.scrollWidth,
+    lang:html.lang,dir:html.dir,theme:html.dataset.theme,missing,
+    overflowingFields:[...document.querySelectorAll('.dashboard-content input,.dashboard-content select,.dashboard-content textarea')]
+      .filter(el=>{const r=el.getBoundingClientRect();return r.left < -1||r.right>innerWidth+1||r.width>(el.parentElement?.getBoundingClientRect().width||innerWidth)+1}).length,
+    openForms:[...document.querySelectorAll('details.form-disclosure[open]')].length};
+ });
+ if(result.width!==390||result.documentWidth>390||result.bodyWidth>390||result.lang!==lang||result.dir!==(lang==='ar'?'rtl':'ltr')||result.theme!==theme||result.missing.length||result.overflowingFields||result.openForms)
+  throw new Error(label+' shell/overflow/forms failure: '+JSON.stringify(result));
+ return result;
+};
+const captureDrawer=async(role,lang,theme)=>{
+ await page.locator('.mobile-toggle').click();
+ const drawer=page.locator('#academy-drawer');
+ await drawer.waitFor({state:'visible'});
+ const box=await drawer.boundingBox();
+ if(!box||box.x < -1||box.x+box.width>390||box.width>390) throw new Error('Drawer outside 390px viewport: '+JSON.stringify(box));
+ await page.screenshot({path:path.join(out,'drawer-'+role+'-'+lang+'-'+theme+'.png'),fullPage:true});
+ await page.locator('.mobile-toggle').click();
+};
+const visibleArabic=async()=>page.evaluate(()=>{
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ const values=[];let node;
+ while((node=walker.nextNode())){
+  const el=node.parentElement;
+  if(!el||el.closest('script,style,svg,code,pre,input,textarea,select,[contenteditable="true"]'))continue;
+  const style=getComputedStyle(el);
+  if(style.display==='none'||style.visibility==='hidden'||!el.getClientRects().length)continue;
+  const text=(node.nodeValue||'').trim();
+  if(/[\\u0600-\\u06ff]/.test(text))values.push(text.slice(0,120));
+ }
+ return [...new Set(values)].slice(0,80);
+});
+
+const audit=[];
+for(const role of roles){
+ await page.goto(origin,{waitUntil:'domcontentloaded'});await waitReady();
+ await page.locator('button.demo-home-action').first().waitFor({state:'visible'});
+ const demo=page.getByRole('button',{name:new RegExp('جرّب كـ '+role.label)});
+ if(!(await demo.count())) throw new Error('Demo login button missing for '+role.key);
+ await demo.click();await page.goto(origin+role.home,{waitUntil:'domcontentloaded'});await waitReady();
+ for(const lang of ['ar','en']){
+  await setLanguage(lang);
+  for(const theme of ['light','dark']){
+   await setTheme(theme);
+   await captureDrawer(role.key,lang,theme);
+   for(const [name,route] of role.routes){
+    await page.goto(origin+route,{waitUntil:'domcontentloaded'});await waitReady();
+    const metrics=await assertShell(role.key+'/'+name+'/'+lang+'/'+theme,lang,theme);
+    const arabic=lang==='en'?await visibleArabic():[];
+    audit.push({role:role.key,route:name,language:lang,theme,metrics,visibleArabic:arabic});
+    if(role.screens.includes(name)){
+     await page.screenshot({path:path.join(out,role.key+'-'+name+'-'+lang+'-'+theme+'-390.png'),fullPage:true});
+    }
+   }
+  }
+ }
+}
+if(errors.length) throw new Error('Browser runtime errors: '+JSON.stringify(errors));
+fs.writeFileSync(path.join(out,'localization-audit.json'),JSON.stringify({origin,viewport:390,results:audit,runtimeErrors:errors},null,2));
+console.log('PASS: localization matrix',JSON.stringify({screens:audit.length,roleScreens:roles.map(r=>({role:r.key,routes:r.routes.length})),drawerScreens:12,runtimeErrors:errors.length,englishPagesWithArabic:audit.filter(x=>x.language==='en'&&x.visibleArabic.length).length}));
+await browser.close();
