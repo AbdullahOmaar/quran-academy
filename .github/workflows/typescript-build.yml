@@ -57,6 +57,9 @@ jobs:
         timeout-minutes: 12
         run: node scripts/scenario-flow.mjs
         working-directory: apps/web
+      - name: Prove seeded demo homework visibility for student, teacher and admin at 390px
+        run: node scripts/homework-demo-role-visibility.mjs
+        working-directory: apps/web
       - name: Verify private profile social posts and video playlist at 390px
         run: node scripts/profile-social.mjs
         working-directory: apps/web
