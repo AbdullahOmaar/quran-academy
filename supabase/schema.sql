@@ -9,6 +9,15 @@ create schema if not exists quran_academy;
 revoke all on schema quran_academy from public, anon;
 grant usage on schema quran_academy to authenticated, service_role;
 
+-- Operator-only migration ledger: API roles must never read or modify it.
+create table if not exists quran_academy.schema_migrations (
+ name text primary key,
+ applied_at timestamptz not null default now()
+);
+alter table quran_academy.schema_migrations enable row level security;
+revoke all on table quran_academy.schema_migrations from public, anon, authenticated;
+grant select, insert, update, delete on table quran_academy.schema_migrations to service_role;
+
 create type quran_academy.academy_member_role as enum ('owner','admin','teacher','student','guardian');
 create type quran_academy.session_status as enum ('planned','active','completed','cancelled');
 create type quran_academy.attendance_status as enum ('present','absent','late','excused');
