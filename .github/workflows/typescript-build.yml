@@ -73,5 +73,6 @@ jobs:
             apps/web/artifacts/teacher-calendar/
             apps/web/artifacts/live-390/
             apps/web/artifacts/localization-matrix/
+            apps/web/artifacts/profile-social/
           if-no-files-found: warn
           retention-days: 14
