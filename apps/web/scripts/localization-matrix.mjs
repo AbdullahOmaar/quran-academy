@@ -18,19 +18,19 @@ const roles=[
   ['overview','/student'],['calendar','/student?tab=calendar'],['classes','/student?tab=classes'],
   ['journal','/student?tab=journal'],['evaluations','/student?tab=evaluations'],['chat','/student?tab=chat'],
   ['profile','/student?tab=profile'],['payments','/student?tab=payments'],['certificates','/student?tab=certificates']
- ],screens:['overview','calendar','journal','chat','profile']},
+ ],screens:['overview','calendar','classes','journal','evaluations','chat','profile','payments','certificates']},
  {key:'teacher',label:'المعلم',labelEn:'Teacher',home:'/teacher',routes:[
   ['overview','/teacher'],['calendar','/teacher?tab=calendar'],['students','/teacher?tab=students'],
   ['assessments','/teacher?tab=student-evaluations'],['reviews','/teacher?tab=reviews'],
   ['chat','/teacher?tab=chat'],['profile','/teacher?tab=profile']
- ],screens:['overview','calendar','assessments','chat','profile']},
+ ],screens:['overview','calendar','students','assessments','reviews','chat','profile']},
  {key:'admin',label:'الأدمن',labelEn:'Admin',home:'/admin',routes:[
   ['overview','/admin'],['people','/admin?tab=people'],['groups','/admin?tab=groups'],
   ['calendar','/admin?tab=calendar'],['sessions','/admin?tab=sessions'],
   ['postponements','/admin?tab=postponements'],['records','/admin?tab=records'],
   ['notifications','/admin?tab=notifications'],['reports','/admin?tab=reports'],
   ['payments','/admin?tab=payments'],['certificates','/admin?tab=certificates'],['chats','/admin?tab=chats']
- ],screens:['overview','groups','sessions','notifications','reports']}
+ ],screens:['overview','people','groups','calendar','sessions','postponements','records','notifications','reports','payments','certificates','chats']}
 ];
 
 const waitReady=async()=>page.waitForFunction(()=>{
