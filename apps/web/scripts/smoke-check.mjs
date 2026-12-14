@@ -464,3 +464,12 @@ assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes
  assert.ok(!appSource.includes('zoom.us/j/123456789')&&!appSource.includes('zoom.us/j/123456790'),'No fabricated Zoom demo URL may return.');
 
 }
+
+
+// Group A / password recovery and authenticated chat persistence.
+assert.ok(sync.includes('resetPasswordForEmail')&&sync.includes('updateUser({ password })')&&sync.includes("new URL('/reset-password'"),'Password recovery must use Supabase Auth recovery links and update passwords only with a valid recovery session.');
+assert.ok(app.includes('function PasswordRecoveryPage')&&app.includes('path="/reset-password"')&&app.includes("t('login.forgotPassword')"),'Password recovery must have a dedicated localized route linked from real-account login.');
+assert.ok(app.includes('loadAcademyChatMessages(studentId,teacherId)')&&app.includes('sendAcademyChatMessage({studentId,teacherId,body:clean})')&&app.includes('authenticated={Boolean(user.authUserId)}'),'Authenticated chat must read and send normalized messages for the assigned student-teacher pair.');
+assert.ok(sync.includes(".from('conversations')")&&sync.includes(".from('messages')")&&sync.includes("sender_id: context.user.id"),'Chat persistence must use RLS-scoped conversations/messages and the verified auth user as sender.');
+assert.ok(app.includes('ward-chat-threads-v1')&&app.includes('Demo conversation · saved on this device'),'Demo chat remains device-local and must not be presented as cloud sync.');
+assert.ok(schema.includes('t.id=conversations.teacher_id')&&schema.includes('t.id=c.teacher_id'),'Chat RLS must bind teachers to the exact teacher_id on a conversation, not any teacher assigned to the student.');
