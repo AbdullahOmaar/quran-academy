@@ -415,7 +415,7 @@ try{
     await recitation.getByText('تم تسجيل تسميع هذا الطالب في الحصة بالفعل.').waitFor();
     evidence.push('G1 exact scheduled session: independent present attendance and recitation saved for '+studentId);
    }
-   const records=await page.evaluate(id=>({attendance:JSON.parse(localStorage.getItem('ward-attendance-v1')||'[]').filter(row=>row.sessionId===id),wird:JSON.parse(localStorage.getItem('ward-wird-entries-v1')||'[]').filter(row=>row.sessionId===id)}),scheduledId);
+   const records=await page.evaluate(id=>({attendance:JSON.parse(localStorage.getItem('ward-attendance-v1')||'[]').filter(row=>row.sessionId===id),wird:JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').filter(row=>row.sessionId===id)}),scheduledId);
    if(records.attendance.length!==3||records.wird.length!==3||new Set(records.attendance.map(row=>row.studentId)).size!==3||new Set(records.wird.map(row=>row.studentId)).size!==3)throw new Error('Expected three distinct attendance and recitation records for the same scheduled session: '+JSON.stringify(records));
    evidence.push('G1 exact scheduled session lifecycle record counts '+JSON.stringify({sessionId:scheduledId,attendance:records.attendance.length,recitation:records.wird.length,studentIds:records.attendance.map(row=>row.studentId)}));
   });
