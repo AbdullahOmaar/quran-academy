@@ -282,7 +282,7 @@ test('role route headings, descriptions, placeholders, and accessibility labels 
     "uiText('رسائل الطلاب ومتابعة استفساراتهم.','Student messages and follow-up questions.')",
     "uiText('لا يوجد طلاب للمراسلة','No students to message')",
     "uiText('ستظهر محادثات الطلاب المرتبطين بحصصك.','Conversations with students assigned to your classes will appear here.')",
-    "uiText('صورة الحساب','Account photo')",
+    "uiText('إدارة الأكاديمية','Academy administration')",
     "uiText('إدارة الحسابات','Account management')",
     "uiText('المستخدمون','Users')",
     "uiText('أنشئ حسابات المعلمين والطلاب؛ لا يوجد تسجيل ذاتي.','Create teacher and student accounts. Self-registration is disabled.')",

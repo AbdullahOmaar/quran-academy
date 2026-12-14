@@ -40,12 +40,10 @@ for(const role of roles){
  await page.goto(origin+role.learning,{waitUntil:'domcontentloaded'});
  await page.getByRole('heading',{name:/المسابقات والصوتيات والواجبات والتقارير|Contests, recitations, assignments & reports/}).waitFor();
  await capture(role.key+'-learning-ar-390');
- if(role.key!=='admin'){
-  await page.goto(origin+role.route+'?tab=profile',{waitUntil:'domcontentloaded'});
-  await page.getByRole('button',{name:/السوشيال|Social/}).click();
-  await page.getByText('المنشورات',{exact:true}).waitFor();
-  await capture(role.key+'-profile-social-ar-390');
- }
+ await page.goto(origin+role.route+'?tab=profile',{waitUntil:'domcontentloaded'});
+ await page.getByRole('button',{name:/السوشيال|Social/}).click();
+ await page.getByText('المنشورات',{exact:true}).waitFor();
+ await capture(role.key+'-profile-social-ar-390');
  await page.locator('.mobile-toggle').click().catch(()=>{});
  await page.locator('#academy-drawer .drawer-logout').click();
 }

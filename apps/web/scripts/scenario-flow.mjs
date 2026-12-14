@@ -328,7 +328,7 @@ try{
  await assert390Layout('Admin overview');
  await page.screenshot({path:path.join(out,'appbar-admin-390px.png'),clip:{x:0,y:0,width:390,height:320}});
  await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:path.join(out,'appbar-admin-desktop.png'),clip:{x:0,y:0,width:1440,height:190}});await page.setViewportSize({width:390,height:844});
- const adminProfile=page.locator('.app-topbar .top-avatar-button');if(await adminProfile.getAttribute('href')!=='/admin?tab=profile')throw new Error('Admin avatar must link to admin profile');await adminProfile.click();await page.getByRole('heading',{name:'ملفي الشخصي'}).waitFor();if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Admin avatar must not open the drawer');
+ const adminProfile=page.locator('.app-topbar .top-avatar-button');if(await adminProfile.getAttribute('href')!=='/admin?tab=profile')throw new Error('Admin avatar must link to admin profile');await adminProfile.click();await page.locator('.fb-profile .fb-identity-main h2').waitFor({state:'visible'});if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Admin avatar must not open the drawer');
  await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();
  const adminTestPhoto='<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#9c7b4d"/><circle cx="32" cy="24" r="11" fill="#f4ead8"/><path d="M10 61c2-14 10-22 22-22s20 8 22 22" fill="#f4ead8"/></svg>';
  await page.locator('#academy-drawer input[type="file"]').setInputFiles({name:'admin-profile-test.svg',mimeType:'image/svg+xml',buffer:Buffer.from(adminTestPhoto)});
@@ -336,11 +336,13 @@ try{
  // consistent non-local fallback instead of asserting a fake browser-persisted photo.
  await page.locator('#academy-drawer .drawer-photo-error[role="alert"]').waitFor();
  await page.locator('#academy-drawer .close-side').click();
- const adminProfileImage=page.locator('.person-row .top-avatar img');
- await adminProfileImage.waitFor();
- const adminProfileSrc=await adminProfileImage.getAttribute('src');
- const adminTopbarSrc=await page.locator('.app-topbar .top-avatar-button img').getAttribute('src');
- if(!adminProfileSrc||!adminTopbarSrc||adminProfileSrc!==adminTopbarSrc||adminProfileSrc.startsWith('data:'))throw new Error('Admin profile and app bar must retain the same non-local account fallback image after unauthenticated upload rejection');
+ const adminProfileFallback=page.locator('.fb-profile .fb-avatar');
+ const adminTopbarFallback=page.locator('.app-topbar .top-avatar-button');
+ await adminProfileFallback.waitFor({state:'visible'});
+ await adminTopbarFallback.waitFor({state:'visible'});
+ const fallbackState=await Promise.all([adminProfileFallback.evaluate(el=>({background:getComputedStyle(el).backgroundImage,children:el.childElementCount})),adminTopbarFallback.evaluate(el=>({background:getComputedStyle(el).backgroundImage,children:el.childElementCount}))]);
+ if(await page.locator('.fb-profile .fb-avatar img').count()||await page.locator('.app-topbar .top-avatar-button img').count())throw new Error('Admin demo profile must not render a private account photo when upload is rejected');
+ if(fallbackState.some(item=>item.children===0&&item.background==='none'))throw new Error('Admin profile and app bar must render a visible non-photo fallback');
  await page.evaluate(()=>localStorage.removeItem('ward-profile-photo-v1:a1'));
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
