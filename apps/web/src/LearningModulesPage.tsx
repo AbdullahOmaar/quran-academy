@@ -37,6 +37,7 @@ export default function LearningModulesPage({user,people,assignedStudentIds,demo
  const studentPeople=people.filter(p=>p.role==='طالب'&&p.active!==false)
  const teacherPeople=people.filter(p=>p.role==='معلم'&&p.active!==false)
  const assignableStudentPeople=user.role==='teacher'?studentPeople.filter(p=>assignedStudentIds.includes(p.id)):studentPeople
+ // homework_assignments.teacher_id references a teacher row, never the admin auth/profile id.
  const selectedTeacherId=user.role==='teacher'?user.id:assignmentTeacher
  const nameOf=(personId:string)=>people.find(p=>p.id===personId)?.name||personId
  const mine=useMemo(()=>homework.filter(h=>user.role==='admin'||(user.role==='teacher'?h.teacherId===user.id:h.studentId===user.id)),[homework,user])
