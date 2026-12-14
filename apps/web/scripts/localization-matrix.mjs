@@ -139,6 +139,15 @@ for(const role of roles){
      if(!(await composer.count())||!(await composer.isVisible())) throw new Error(role.key+' chat composer must remain visible and expanded.');
      if(await page.locator('.chat-panel details.form-disclosure form.chat-compose').count()) throw new Error(role.key+' chat composer must not be collapsed inside a disclosure.');
     }
+    if(lang==='en'&&name==='overview'&&role.key==='admin'){
+     const identity=(await page.locator('.overview-profile-copy b').first().innerText()).trim();
+     if(identity!=='Academy Admin'||/[\u0600-\u06FF]/u.test(identity)) throw new Error('Admin overview identity must be localized in English: '+identity);
+    }
+    if(lang==='en'&&name==='overview'&&(role.key==='student'||role.key==='teacher')){
+     const dashboardText=await page.locator('.overview-dashboard-card').allInnerTexts();
+     const scoreText=dashboardText.join(' ');
+     if(/(?:ممتاز|جيد جدًا|جيد|يحتاج متابعة)/u.test(scoreText)) throw new Error(role.key+' overview assessment grade must be localized in English: '+scoreText);
+    }
     const arabic=lang==='en'?await visibleArabic():[];
     audit.push({role:role.key,route:name,language:lang,theme,metrics,visibleArabic:arabic});
     if(role.screens.includes(name)){
