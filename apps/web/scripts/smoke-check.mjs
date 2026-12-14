@@ -77,7 +77,7 @@ console.log('PASS: demo credentials, identity uniqueness and calendar month boun
 
 assert.ok(app.includes('type AcademyGroup =') && app.includes("ward-groups-v1") && app.includes("tab==='groups'"),'Admin must create and manage Quran groups with teacher, roster, mode and weekdays')
 assert.ok(app.includes("personReferenceMatches(name,s.studentIds?.[index],user.id,'طالب',people)") && app.includes('participants.length>1'),'Group sessions must be visible to all enrolled students and teachers must select participants for attendance')
-assert.ok(app.includes('function isValidZoomUrl') && app.includes('isValidZoomUrl(meetingUrl)') && app.includes('الانضمام إلى Zoom'),'Online and hybrid sessions require valid Zoom URLs and expose a join action')
+assert.ok(app.includes('function isValidMeetingUrl') && app.includes("isValidMeetingUrl(meetingUrl,meetingProvider)") && app.includes('meetingJoinLabel(s.meetingProvider)'),'Online and hybrid sessions require a valid URL for the selected Zoom/Google Meet provider and expose a provider-specific join action')
 assert.ok(app.includes("(['day','week','month'] as const)") && app.includes("layout==='list'"),'Calendar must support daily, weekly, monthly and list/calendar layouts')
 assert.ok(app.includes('weekStart.setDate(selected.getDate()-selected.getDay())') && app.includes('setSelectedDate(dateKey(d))'),'Calendar week navigation must cross month boundaries while preserving selected date')
 assert.ok(app.includes('التاريخ المختار لا يطابق أيام الحلقة') && app.includes('يوجد تعارض زمني مع حصة أخرى للمعلم أو أحد الطلاب المختارين.'),'Session scheduling must validate group weekdays and prevent teacher time collisions')
