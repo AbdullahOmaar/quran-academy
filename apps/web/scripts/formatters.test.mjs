@@ -1,0 +1,34 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { dateKey, formatDigits, formatPendingCount, formatScoreDigits, personInitial, normalizeVerseRange, normalizeJournalText, formatTime, journalDateLabel } from '../src/lib/formatters.ts'
+
+test('date keys use local calendar components and zero padding',()=>{
+  assert.equal(dateKey(new Date(2026,11,4,12)), '2026-12-04')
+})
+test('Arabic digit formatting and pending zero stay consistent',()=>{
+  assert.equal(formatDigits('Class 12:30'), 'Class ١٢:٣٠')
+  assert.equal(formatPendingCount(0), '٠')
+  assert.equal(formatPendingCount(12), '١٢')
+  assert.equal(formatTime('09:05'), '٠٩:٠٥')
+})
+test('score formatting normalizes Arabic and Persian digits to western digits',()=>{
+  assert.equal(formatScoreDigits('٤٫٥'), '4٫5')
+  assert.equal(formatScoreDigits('۴/۵'), '4/5')
+})
+test('person initials omit common Arabic honorifics',()=>{
+  assert.equal(personInitial('الشيخ أحمد عبد الرحمن'), 'أ')
+  assert.equal(personInitial('الأستاذة مريم خالد'), 'م')
+})
+test('verse ranges normalize order and Arabic-Indic numerals',()=>{
+  assert.equal(normalizeVerseRange('البقرة 12-4'), 'البقرة من ٤ إلى ١٢')
+  assert.equal(normalizeVerseRange('الفاتحة ۳–۵'), 'الفاتحة ٣ إلى ٥')
+})
+test('journal ranges normalize order and all digits',()=>{
+  assert.equal(normalizeJournalText('من ١٢-٤، الجزء 2'), 'من ٤ إلى ١٢، الجزء ٢')
+})
+test('journal dates accept ISO, local numeric, and Arabic month formats',()=>{
+  assert.equal(journalDateLabel('2026-12-04'), '٠٤/١٢/٢٠٢٦')
+  assert.equal(journalDateLabel('4/12/2026'), '٠٤/١٢/٢٠٢٦')
+  assert.equal(journalDateLabel('٤ ديسمبر ٢٠٢٦'), '٠٤/١٢/٢٠٢٦')
+  assert.equal(journalDateLabel('invalid'), 'invalid')
+})
