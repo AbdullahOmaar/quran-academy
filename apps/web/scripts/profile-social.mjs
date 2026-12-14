@@ -6,7 +6,7 @@ const out=path.resolve('artifacts/profile-social');fs.mkdirSync(out,{recursive:t
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844}});
 const page=await context.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));page.setDefaultTimeout(8000);
-const roles=[{role:'student',label:'الطالب',route:'/student'},{role:'teacher',label:'المعلم',route:'/teacher'}];
+const roles=[{role:'student',label:'الطالب',route:'/student'},{role:'teacher',label:'المعلم',route:'/teacher'},{role:'admin',label:'الأدمن',route:'/admin'}];
 for(const item of roles){
  await page.goto(origin,{waitUntil:'domcontentloaded'});
  await page.getByRole('button',{name:new RegExp('جرّب كـ '+item.label)}).click();
@@ -39,7 +39,6 @@ for(const item of roles){
  if(src!=='https://www.youtube-nocookie.com/embed/HLirYaLS8bo')throw new Error(item.role+' intro video was not normalized to the privacy-enhanced YouTube embed: '+src);
  const geometry=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,players:[...document.querySelectorAll('.fb-social-player iframe')].map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height,ratio:r.width/r.height}})}));
  if(geometry.width>390||geometry.players.some(p=>p.width>390||Math.abs(p.ratio-16/9)>.03))throw new Error(item.role+' social 390px layout failed: '+JSON.stringify(geometry));
- await page.screenshot({path:path.join(out,item.role+'-social-final-390px.png'),fullPage:true});
 }
 if(errors.length)throw new Error('Social profile runtime errors: '+errors.join(' | '));
 await browser.close();

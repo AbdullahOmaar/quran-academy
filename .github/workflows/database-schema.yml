@@ -49,6 +49,21 @@ jobs:
           SQL
       - name: Apply Wird schema to clean PostgreSQL
         run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/schema.sql
+      - name: Verify Wird custom schema is exposed in Supabase Data API
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN_WIRD }}
+          SUPABASE_PROJECT_REF: xcgyepborwglivrmyyto
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          config=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/postgrest")
+          schemas=$(printf '%s' "$config" | jq -r '.db_schema // ""')
+          normalized=$(printf '%s' "$schemas" | tr -d '[:space:]')
+          echo "Supabase Data API exposed schemas: $schemas"
+          case ",$normalized," in
+            *,quran_academy,*) echo "PASS: quran_academy is exposed on $SUPABASE_PROJECT_REF." ;;
+            *) echo "::error::quran_academy is not exposed on $SUPABASE_PROJECT_REF (db_schema=$schemas)"; exit 1 ;;
+          esac
+
       - name: Verify tenant RLS coverage
         run: |
           unsecured_tables=$(psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atc "
