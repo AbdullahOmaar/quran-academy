@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const contract = read('../src/lib/operations.d.ts');
+const runtime = read('../src/lib/operations.js');
+const migration = read('../../../supabase/migrations/20261213010000_wird_quran_academy.sql');
+const worker = read('../../../supabase/functions/process-offline-operations/index.ts');
+
+const expected = ['session.schedule', 'attendance.mark', 'recitation.submit'];
+
+function sorted(values) {
+  return [...values].sort();
+}
+
+test('OS-207 operation allowlist is identical in TypeScript, runtime, and SQL', () => {
+  const typeUnion = contract.match(/export type AcademyOperationType = ([^;]+);/);
+  assert.ok(typeUnion, 'AcademyOperationType union must exist');
+  const typeValues = [...typeUnion[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
+
+  const runtimeValues = [...runtime.matchAll(/:\s*'([a-z]+\.[a-z]+)'/g)].map((match) => match[1]);
+  const sqlAllowlist = migration.match(/v_op\.operation_type not in \(([^)]+)\)/);
+  assert.ok(sqlAllowlist, 'trusted SQL applier must explicitly reject unknown operation types');
+  const sqlValues = [...sqlAllowlist[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
+
+  assert.deepEqual(sorted(typeValues), sorted(expected), 'client type union changed; update every trusted layer in the same PR');
+  assert.deepEqual(sorted(runtimeValues), sorted(expected), 'runtime operation constants changed; update every trusted layer in the same PR');
+  assert.deepEqual(sorted(sqlValues), sorted(expected), 'SQL allowlist changed; handlers and authorization tests must change together');
+});
+
+test('each allowlisted operation has a trusted SQL handler branch', () => {
+  for (const operation of expected) {
+    assert.ok(migration.includes(`v_op.operation_type = '${operation}'`), `missing trusted SQL handler for ${operation}`);
+  }
+});
+
+test('worker claims and applies only through the trusted database RPCs', () => {
+  assert.match(worker, /rpc\('claim_offline_operations'/);
+  assert.match(worker, /rpc\('apply_claimed_academy_operation'/);
+  assert.match(worker, /rpc\('finish_offline_operation'/);
+  assert.match(worker, /OS207_WORKER_SECRET/);
+  assert.doesNotMatch(worker, /VITE_.*SERVICE_ROLE|SUPABASE_SERVICE_ROLE_KEY\s*=\s*['"]/);
+});
