@@ -15,7 +15,6 @@ const ids = {
 const teacher = { academyId: ids.academy, membershipActive: true, role: 'teacher', personId: ids.teacher };
 const admin = { academyId: ids.academy, membershipActive: true, role: 'admin', personId: ids.teacher };
 const student = { academyId: ids.academy, membershipActive: true, role: 'student', personId: ids.student };
-const guardian = { academyId: ids.academy, membershipActive: true, role: 'guardian', personId: ids.student };
 const target = { academyId: ids.academy, sessionTeacherId: ids.teacher, studentId: ids.student };
 const schedule = () => createOperation({
   type: OPERATION_TYPES.SCHEDULE_SESSION, entityId: ids.session,
@@ -46,24 +45,24 @@ test('unknown operations and malformed ranges are rejected', () => {
   assert.throws(() => validateOperation({ ...recitation(), data: { ...recitation().data, surahName: '' } }), /surahName is invalid/);
   assert.throws(() => validateOperation({ ...schedule(), data: { ...schedule().data, endsAt: '2026-12-14T09:00:00Z' } }), /after startsAt/);
 });
-test('admin and assigned teacher may schedule; student and guardian may not', () => {
+test('admin and assigned teacher may schedule; student and unknown roles may not', () => {
   assert.equal(canApplyOperation(admin, schedule(), target), true);
   assert.equal(canApplyOperation(teacher, schedule(), target), true);
   assert.equal(canApplyOperation(student, schedule(), target), false);
-  assert.equal(canApplyOperation(guardian, schedule(), target), false);
+  assert.equal(canApplyOperation({ ...student, role: 'observer' }, schedule(), target), false);
 });
 test('attendance is limited to assigned teacher and same student/session', () => {
   assert.equal(canApplyOperation(teacher, attendance(), target), true);
   assert.equal(canApplyOperation({ ...teacher, personId: ids.student }, attendance(), target), false);
   assert.equal(canApplyOperation(admin, attendance(), target), true);
   assert.equal(canApplyOperation(student, attendance(), target), false);
-  assert.equal(canApplyOperation(guardian, attendance(), target), false);
+  assert.equal(canApplyOperation({ ...student, role: 'observer' }, attendance(), target), false);
 });
 test('recitation permits assigned teacher, admin or the student self-submission only', () => {
   assert.equal(canApplyOperation(teacher, recitation(), target), true);
   assert.equal(canApplyOperation(admin, recitation(), target), true);
   assert.equal(canApplyOperation(student, recitation(), target), true);
-  assert.equal(canApplyOperation(guardian, recitation(), target), false);
+  assert.equal(canApplyOperation({ ...student, role: 'observer' }, recitation(), target), false);
   assert.equal(canApplyOperation({ ...student, membershipActive: false }, recitation(), target), false);
 });
 test('academy boundary is mandatory for every role', () => {
@@ -98,4 +97,12 @@ test('typed outbox dispatches on enqueue and keeps retryable commands scheduled'
   assert.match(enqueue, /void flushTypedOutbox\(\)/);
   assert.match(source, /scheduleTypedOutboxFlush\(Math\.min\(300000,/);
   assert.match(source, /void flushTypedOutbox\(\)\s*return identity/);
+});
+
+test('scheduled reminders stay inside the app and operations expose no retired role branch', () => {
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  const operations = readFileSync(new URL('../src/lib/operations.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(app, /new Notification\\s*\\(/, 'Session reminders must not create operating-system notifications');
+  assert.match(app, /setNotifications\\(rows=>\\[\\{id:key,recipientId:user.id,title,body,createdAt:new Date\\(\\)\\.toISOString\\(\\),readBy:\\[\\]\\}/, 'Session reminders must be delivered in-app');
+  assert.doesNotMatch(operations, /role\\s*===\\s*['"]guardian['"]/, 'Retired guardian role must not remain in typed-operation runtime rules');
 });
