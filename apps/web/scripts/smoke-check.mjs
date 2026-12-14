@@ -439,3 +439,12 @@ assert.ok(app.includes("function safeSessionText(value:unknown,fallback:string)"
  assert.ok(app.includes('useEffect(()=>{if(!demoMode)return;setPeople(current=>{const known=new Set(current.map(person=>person.email.toLowerCase()))')&&app.includes('useEffect(()=>{if(!demoMode)return;setPeople(rows=>{const known=new Set(rows.map(r=>r.email.toLowerCase()))'),'No demo people may be auto-injected when explicit demo mode is off.');
 assert.ok(!app.includes("path=\"/guardian/*\"")&&!app.includes("بوابة ولي الأمر")&&!app.includes("role:'guardian'")&&!app.includes("guardianStudentId"),'Retired guardian role must not expose an app route, role selector, or account-creation flow.');
 assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes("guardian_student_roster")&&!sync.includes("role === 'guardian'"),'Authenticated app identity must reject the retired guardian role.');
+
+
+// Zoom and Google Meet are first-class meeting providers; no fabricated links or implied provider availability.
+{
+ const app=read('src/App.tsx');
+ assert.ok(app.includes("function isValidMeetUrl(value:string)")&&app.includes("function isValidMeetingUrl(value:string,provider:'zoom'|'meet'='zoom')"),'Meeting provider validation must distinguish official Zoom and Google Meet hosts.');
+ assert.ok(app.includes("meetingProvider?:'zoom'|'meet'")&&app.includes('Google Meet URL')&&app.includes('Meeting link is not configured yet'),'Teachers/admins must choose a provider and see an explicit not-configured state when no meeting link exists.');
+ assert.ok(!app.includes('zoom.us/j/123456789')&&!app.includes('zoom.us/j/123456790'),'No fabricated Zoom demo URL may return.');
+}
