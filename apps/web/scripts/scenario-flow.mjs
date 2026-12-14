@@ -477,7 +477,8 @@ try{
   await page.locator('.top-translate-toggle').click();
   await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl');
   await captureUnassignedState('ar-dark');
-  await page.locator('#academy-drawer').then(async drawer=>{if(!(await drawer.evaluate(el=>el.classList.contains('open')))){await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();}});
+  await page.locator('.app-topbar .mobile-toggle').click();
+  await page.locator('#academy-drawer.sidebar.open').waitFor();
   await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
   await page.waitForFunction(()=>document.documentElement.dataset.theme!=='dark'&&document.body.dataset.theme!=='dark');
   await page.locator('#academy-drawer .close-side').click();
