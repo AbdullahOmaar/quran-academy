@@ -17,9 +17,22 @@ async function capture(name){
 }
 for(const role of roles){
  await page.goto(origin,{waitUntil:'domcontentloaded'});
- await page.locator('button.demo-home-action').first().waitFor({state:'visible'});
- const card=page.locator('.demo-home-card').filter({hasText:role.label}).first();
- await card.locator('button.demo-home-action').click();
+ const demoButton=page.locator('.demo-home-card').filter({hasText:role.label}).locator('button.demo-home-action').first();
+ if(await demoButton.count()) await demoButton.click();
+ else {
+  const email=process.env['LIVE_DEMO_'+role.key.toUpperCase()+'_EMAIL'];
+  const password=process.env['LIVE_DEMO_'+role.key.toUpperCase()+'_PASSWORD'];
+  if(!email||!password) {
+   await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
+   await page.screenshot({path:path.join(out,'live-login-no-demo-access-390.png'),fullPage:true});
+   throw new Error('Live demo access is disabled on this deployment. Provide the existing owner-approved LIVE_DEMO_'+role.key.toUpperCase()+'_EMAIL/PASSWORD secrets; no demo accounts or credentials were changed.');
+  }
+  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
+  await page.locator('.login-card input[type="email"]').fill(email);
+  await page.locator('.login-card input[type="password"]').fill(password);
+  await page.locator('.login-card button[type="submit"]').click();
+  await page.waitForURL(new RegExp(role.route.replace('/','\\/')));
+ }
  await page.goto(origin+role.route,{waitUntil:'domcontentloaded'});
  await page.locator('.app-topbar .top-actions').waitFor();
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
