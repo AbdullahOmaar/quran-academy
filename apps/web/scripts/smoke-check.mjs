@@ -64,7 +64,7 @@ assert.ok(app.includes('selectedChatMessages.map((raw,index)') && app.includes('
 assert.ok(app.includes("people.find(p=>p.email===email.trim()&&p.active!==false)"),'Accounts created by admin must be eligible for demo login')
 console.log('PASS: shared user roster, admin operation records, login and live chat preview are checked.')
 
-assert.ok(app.includes("setWirdEntries(rows=>[{id,student:attendee") && app.includes('الآيات<input value={range}'),'Teacher recitation must also update the student Quran journal with surah and ayah range')
+assert.ok(app.includes("setWirdEntries(rows=>[{id,student:attendee") && app.includes("uiText('الآيات أو الجزء','Verses or Juz')"),'Teacher recitation must also update the student Quran journal with surah and ayah range')
 console.log('PASS: teacher recitation records are reflected in the student Quran journal.')
 
 assert.ok(app.includes("r.status==='approved'?'تمت الموافقة'") && app.includes("'تم الرفض'") && app.includes('const myPostponements=postponements.filter(r=>sessions.some'),'Teacher must see final postponement decisions, not only pending requests')
@@ -91,7 +91,7 @@ console.log('PASS: Zoom URL validation/edit propagation, recurring group session
 assert.ok(styles.includes('Mobile overflow guard: calendar and session surfaces') && styles.includes('grid-template-columns:repeat(7,minmax(0,1fr))') && styles.includes('.calendar-event-info{flex:1 1 calc(100% - 42px);overflow-wrap:anywhere}') && styles.includes('.session-admin-row{align-items:flex-start;flex-wrap:wrap}'),'Calendar and session screens must stay within mobile viewport without horizontal overflow')
 console.log('PASS: mobile calendar and session overflow safeguards are present.')
 assert.ok(app.includes('overview-compact') && app.includes('compact-stats') && app.includes('compact-admin-actions'),'Student, teacher and admin overviews must use the rewritten compact dashboard structure')
-assert.ok(app.includes("title=\"الحصص والجلسات\"") && app.includes('<TeacherQuickActions teacherName={user.name} teacherId={user.id} people={people} sessions={mySessions}'),'Teacher attendance/recitation controls must be rendered on the dedicated session page')
+assert.ok(app.includes("title={uiText('الحصص والجلسات','Classes and sessions')}") && app.includes('<TeacherQuickActions teacherName={user.name} teacherId={user.id} people={people} sessions={mySessions}'),'Teacher attendance/recitation controls must be rendered on the dedicated session page')
 const teacherOverview=app.slice(app.indexOf("function TeacherPage"),app.indexOf("function AdminPage"))
 const teacherHome=teacherOverview.slice(teacherOverview.indexOf("{tab==='home'"),teacherOverview.indexOf("{tab==='profile'"))
 assert.ok(!teacherHome.includes('TeacherQuickActions') && !teacherHome.includes('quick-attendance') && !teacherHome.includes('quick-recitation'),'Teacher overview must not contain attendance or recitation forms')
@@ -382,7 +382,7 @@ assert.ok(app.includes("ward-profile-media-updated")&&app.includes("uploadAccoun
 assert.ok(schema.includes("cover_path text")&&schema.includes("profile-media"),'Database schema must include profile cover path and private media bucket policy setup.');
 assert.ok(scenario.includes("Original pre-PR2 app bar structure is restored")&&scenario.includes("appbar-student-390px.png")&&scenario.includes("appbar-teacher-390px.png")&&scenario.includes("appbar-admin-390px.png")&&scenario.includes("studentProfile.getAttribute('href')")&&scenario.includes("adminProfile.getAttribute('href')"),'All three roles must have original-header 390px screenshots and active-role avatar navigation coverage.');
 
-assert.ok(app.includes('tab===\'profile\'&&<><PageTitle eyebrow="حساب الإدارة" title="ملفي الشخصي"')&&app.includes('{user.email} · مدير الأكاديمية'),'The admin avatar route must resolve to a real admin profile page.');
+assert.ok(app.includes("tab==='profile'&&<><PageTitle eyebrow={uiText('حساب الإدارة','Admin account')} title={uiText('ملفي الشخصي','My profile')}")&&app.includes('{user.email} · {uiText(\'مدير الأكاديمية\',\'Academy administrator\')}'),'The admin avatar route must resolve to a real admin profile page.');
 assert.ok(scenario.includes("mobile-toggle")&&scenario.includes("top-translate-toggle")&&scenario.includes("notification-dot")&&scenario.includes("adminProfile.getAttribute('href')")&&scenario.includes("11-admin-drawer-mobile-390px.png")&&scenario.includes("08-student-drawer-mobile-390px.png")&&scenario.includes("drawer.left < -1"),'Role scenarios must assert the original RTL header structure, active-role avatar destinations and physical-left drawer position.');
 
 
