@@ -149,7 +149,7 @@ for(const role of roles){
      const expected=lang==='ar'?['مراجعة سورة الملك','تسميع الآيات ١–٥']:['Review Surah Al-Mulk','Recitation: verses 1–5'];
      for(const title of expected) if(await page.getByText(title,{exact:true}).count()===0) throw new Error(role.key+' learning homework fixture is not visible: '+title);
      if(role.key==='student'){
-      const answer=page.locator('.dashboard-content textarea').filter({has:page.locator('body')});
+      const answer=page.locator('textarea[placeholder*="اكتب إجابتك"], textarea[placeholder*="Write your answer"]');
       if(await answer.count()===0) throw new Error('Student must have a visible answer field for assigned homework.');
      }else{
       const review=page.getByRole('button',{name:/اعتماد التسليم|Approve submission/});
