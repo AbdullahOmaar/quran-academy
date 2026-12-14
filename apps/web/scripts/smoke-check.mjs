@@ -248,7 +248,7 @@ console.log('PASS: all implemented role pages are reachable from the drawer and 
 
 // Owner visual regressions: explicit menu, fully-contained drawer, Arabic counters and stable journal dates.
 assert.ok(app.includes('className="mobile-toggle"')&&app.includes("aria-label={t('common.openMenu')}")&&app.includes('aria-controls="academy-drawer"')&&styles.includes('.top-actions{display:flex'),'The Nusuk app-bar menu control must remain visible and accessible.');
-assert.ok(app.includes('journalDateLabel(x.d)') && app.includes('d:dateKey(new Date())'),'Journal dates must be stored as ISO dates and rendered through a stable formatter.');
+assert.ok(app.includes('journalDateLabel(x.d,readLanguage())') && app.includes('d:dateKey(new Date())'),'Journal dates must be stored as ISO dates and rendered through a stable formatter.');
 assert.ok(app.includes('formatDigits(people.length)') && app.includes('className="pending-count"') && app.includes('{formatPendingCount(count)}') && !app.includes("count===0?'—':formatPendingCount(count)"),'Teacher/admin pending counts must render the Arabic zero as plain text, never a dash or special badge.');
 assert.ok(styles.includes('width:min(270px,calc(100vw - 20px))') && styles.includes('transform:translate3d(0,0,0)!important'),'Open mobile drawer must be width-constrained and anchored fully inside the viewport.');
 assert.ok(app.includes("s.groupId===groupId&&s.status!=='completed'&&s.status!=='cancelled'?{...s,meetingUrl:url}:s"),'Group Zoom updates must preserve completed and cancelled session history.');
