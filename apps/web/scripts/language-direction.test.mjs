@@ -197,7 +197,7 @@ test('teacher and admin workflow actions expose English copy in the localization
     "uiText('رفض','Reject')",
     "uiText('عرض إداري','Admin view')",
     "uiText('الاطلاع الإداري على المحادثات مخصص للإشراف وحماية سير العملية التعليمية.','Administrative chat access is reserved for supervision and safeguarding the learning process.')",
-    "uiText('الدفع الإلكتروني المباشر غير مفعّل؛ هذه المرحلة تسجل إثبات التحويل اليدوي ولا تخصم أي مبلغ تلقائيًا.','Direct online payments are not enabled. This stage records manual transfer proof and does not deduct any amount automatically.')",
+    "uiText('الدفع الإلكتروني المباشر غير متاح بعد. يمكنك إرسال إثبات التحويل اليدوي لمراجعته، دون أي خصم تلقائي.','Direct online payment is not available yet. You can submit a manual transfer proof for review; no automatic debit takes place.')",
     "uiText('شهادة إنجاز','Certificate of achievement')",
     "uiText('تاريخ الإصدار:','Issue date:')",
     "uiText('طباعة الشهادة','Print certificate')",
