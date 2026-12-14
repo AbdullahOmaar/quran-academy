@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, type ReactNode, type FormEvent, type ChangeEvent, type Dispatch, type SetStateAction } from 'react'
 import { signInAcademy, signOutAcademy, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, createAcademyMember, enqueueAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications, sendAcademyNotification, markAcademyNotificationRead } from './lib/sync'
 import { Link, Navigate, Route, Routes, useNavigate, useSearchParams, useLocation } from 'react-router-dom'
-import { readLanguage, translate, type Language } from './i18n'
+import { localizeEmptyText, readLanguage, translate, type Language } from './i18n'
 import {
   BookOpen, ArrowLeft, ArrowUpLeft, CalendarDays, Check, CheckCircle2,
   Clock3, GraduationCap, LogOut, MessageCircle, Plus, ShieldCheck,
@@ -308,7 +308,7 @@ function AppShell({user,onLogout,children,sessions}:{user:User;onLogout:()=>void
 function PageTitle({eyebrow,title,desc,action}:{eyebrow:string;title:string;desc:string;action?:ReactNode}){return <div className="dash-title"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{desc}</p></div>{action}</div>}
 function Stat({icon:Icon,label,value,sub,tone='teal'}:{icon:any;label:string;value:string;sub:string;tone?:string}){return <div className="stat-card"><span className={`stat-icon ${tone}`}><Icon size={20}/></span><div><small>{label}</small><b>{formatDigits(value)}</b><span>{sub}</span></div></div>}
 function Panel({title,extra,children}:{title:string;extra?:ReactNode;children:ReactNode}){return <section className="panel"><div className="panel-head"><h3>{title}</h3>{extra}</div>{children}</section>}
-function Empty({title,desc}:{title:string;desc:string}){return <div className="empty" role="status"><BookOpen size={27}/><b>{title}</b><span>{desc}</span></div>}
+function Empty({title,desc}:{title:string;desc:string}){const {language}=useAcademyLanguage();return <div className="empty" role="status"><BookOpen size={27}/><b>{localizeEmptyText(language,title)}</b><span>{localizeEmptyText(language,desc)}</span></div>}
 
 function FacebookProfile({role,initialName,userId,accountUserId,stats}:{role:'student'|'teacher';initialName:string;userId:string;accountUserId:string;stats?:{studentProgress?:number;attendanceRate?:number;studentCount?:number;averageRating?:number|null}}) {
  const {language}=useAcademyLanguage();
