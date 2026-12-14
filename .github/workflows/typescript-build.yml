@@ -60,6 +60,9 @@ jobs:
       - name: Capture 390px Arabic/English and light/dark matrix across role routes
         run: node scripts/localization-matrix.mjs
         working-directory: apps/web
+      - name: Capture desktop English role matrix at 1440px
+        run: node scripts/g3-desktop-english.mjs
+        working-directory: apps/web
       - name: Verify malformed teacher calendar metadata at 390px
         run: node scripts/teacher-calendar-metadata.mjs
         working-directory: apps/web
@@ -74,5 +77,6 @@ jobs:
             apps/web/artifacts/live-390/
             apps/web/artifacts/localization-matrix/
             apps/web/artifacts/profile-social/
+            apps/web/artifacts/g3-desktop-english/
           if-no-files-found: warn
           retention-days: 14
