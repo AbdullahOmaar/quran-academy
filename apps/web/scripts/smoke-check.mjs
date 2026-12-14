@@ -417,6 +417,8 @@ assert.ok(app.includes("https://www.youtube.com/watch?v=IDvV7Tvt8gM")&&!app.incl
 assert.ok(app.includes("id:'first-wird'")&&app.includes("id:'wird-week'")&&app.includes("id:'attendance-keeper'")&&app.includes("id:'ten-classes'")&&app.includes("earned:myAttendance.length>=5&&attendanceRate>=90")&&app.includes("completedSessions.length>=10"),'Student achievement badges must be derived from real Wird, attendance and completed-session records.');
 assert.ok(app.includes('achievement-grid')&&styles.includes('.achievement-card.earned')&&styles.includes('.achievement-card.locked')&&styles.includes('@media(max-width:720px){.achievement-grid'),'Student achievement badges need earned/locked visual states and a one-column mobile layout.');
 
+assert.ok(app.includes("achievements.filter(item=>item.earned).length")&&app.includes("aria-label={item.title+' · '+(item.earned?uiText('مكتسب','Earned'):uiText('لم يكتسب بعد','Not earned yet'))}"),'Achievement progress and accessible labels must derive from each record-backed earned state.');
+
 // Owner UX directive: every screen form is a closed-by-default disclosure.
 assert.ok((app.match(/<details className="form-disclosure"><summary>[^<]+<\/summary><form/g)||[]).length>=10&&!app.includes('إظهار النموذج')&&app.includes('<form className="login-card" onSubmit={submit}>')&&app.includes('<form className="chat-compose"')&&styles.includes('.form-disclosure>summary')&&styles.includes('.form-disclosure[open]>summary'),'Named forms are closed by default while login and chat remain open.');
 assert.ok((app.match(/overview-dashboard-grid/g)||[]).length>=3&&styles.includes('.overview-dashboard-card'),'Student, teacher and admin overview pages must render real, spaced dashboard metric cards.');
