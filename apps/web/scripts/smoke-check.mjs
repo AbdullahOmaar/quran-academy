@@ -81,12 +81,12 @@ assert.ok(app.includes('function isValidMeetingUrl') && app.includes("isValidMee
 assert.ok(app.includes("(['day','week','month'] as const)") && app.includes("layout==='list'"),'Calendar must support daily, weekly, monthly and list/calendar layouts')
 assert.ok(app.includes('weekStart.setDate(selected.getDate()-selected.getDay())') && app.includes('setSelectedDate(dateKey(d))'),'Calendar week navigation must cross month boundaries while preserving selected date')
 assert.ok(app.includes('التاريخ المختار لا يطابق أيام الحلقة') && app.includes('يوجد تعارض زمني مع حصة أخرى للمعلم أو أحد الطلاب المختارين.'),'Session scheduling must validate group weekdays and prevent teacher time collisions')
-console.log('PASS: Zoom links, Quran groups, multi-student sessions and full calendar modes are covered.')
+console.log('PASS: Zoom/Meet links, Quran groups, multi-student sessions and full calendar modes are covered.')
 
 assert.ok(app.includes('function updateGroupMeetingProvider') && app.includes('function updateGroupMeetingLink') && app.includes("meetingProvider:provider,meetingUrl}:s"),'Changing a group provider updates only non-historical sessions and preserves completed/cancelled records')
 assert.ok(app.includes('const generated:SessionRecord[]=[]') && app.includes('for(let offset=0;offset<28;offset++)'),'Creating a group must seed its next four weeks of scheduled sessions')
 assert.ok(app.includes('Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())'),'Month navigation must clamp dates such as the 31st instead of skipping a month')
-console.log('PASS: Zoom URL validation/edit propagation, recurring group sessions and month-end navigation are covered.')
+console.log('PASS: provider URL validation/edit propagation, recurring group sessions and month-end navigation are covered.')
 
 assert.ok(styles.includes('Mobile overflow guard: calendar and session surfaces') && styles.includes('grid-template-columns:repeat(7,minmax(0,1fr))') && styles.includes('.calendar-event-info{flex:1 1 calc(100% - 42px);overflow-wrap:anywhere}') && styles.includes('.session-admin-row{align-items:flex-start;flex-wrap:wrap}'),'Calendar and session screens must stay within mobile viewport without horizontal overflow')
 console.log('PASS: mobile calendar and session overflow safeguards are present.')
