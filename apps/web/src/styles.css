@@ -254,7 +254,7 @@ table{max-width:100%;border-collapse:collapse}
 .certificate-card small{color:#758078}
 .report-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px 18px}
 @media(max-width:640px){.finance-row{align-items:flex-start;flex-direction:column}.proof-form{width:100%;min-width:0;flex-direction:column;align-items:stretch}.notification-popover{position:fixed;top:76px;inset-inline:12px;width:auto;max-height:70vh}}
-@media print{@page{size:A4;margin:18mm}body *{visibility:hidden!important}.certificate-card,.certificate-card *{visibility:visible!important}.certificate-card{position:fixed!important;inset:18mm!important;width:calc(100% - 36mm)!important;min-height:180mm!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:12px!important;border:2px solid #c6a56b!important;border-radius:12px!important;background:#fff!important;color:#193d3b!important;box-shadow:none!important;break-inside:avoid}.certificate-card button{display:none!important}}.certificate-card,.certificate-card *{visibility:visible!important}.certificate-card{position:absolute;inset:0;width:100%;min-height:90vh;justify-content:center;box-shadow:none}
+@media print{@page{size:A4;margin:18mm}body *{visibility:hidden!important}.certificate-card,.certificate-card *{visibility:visible!important}.certificate-card{position:fixed!important;inset:18mm!important;width:calc(100% - 36mm)!important;min-height:180mm!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:12px!important;border:2px solid #c6a56b!important;border-radius:12px!important;background:#fff!important;color:#193d3b!important;box-shadow:none!important;break-inside:avoid}.certificate-card button{display:none!important}}
 
 
 /* Nusuk-inspired night palette: deep botanical greens, muted teal and restrained brass. */
@@ -785,3 +785,6 @@ body[data-theme="dark"] .person-profile-details,body[data-theme="dark"] .student
 .calendar-layout .empty b,.calendar-layout .empty span{max-width:34rem;line-height:1.8}
 .calendar-event-info{line-height:1.65}
 @media(max-width:640px){.calendar-layout .empty{min-height:132px;padding:18px 12px}.calendar-event{padding:12px 0}}
+
+.admin-chat-row .chat-contact-avatar{flex:0 0 40px;background:#eaf2eb;color:#3e8172;border:1px solid #dbe9df}
+body[data-theme="dark"] .admin-chat-row .chat-contact-avatar{background:#29463d;color:#9ed2c2;border-color:#3b5b50}
