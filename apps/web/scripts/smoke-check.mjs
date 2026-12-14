@@ -100,7 +100,7 @@ assert.ok(styles.includes('#academy-drawer.sidebar{') && styles.includes('visibi
 assert.ok(styles.includes('.overview-compact') && styles.includes('@media(max-width:720px)') && styles.includes('.compact-grid{grid-template-columns:minmax(0,1fr);'),'Compact overview must collapse into a single mobile column')
 
 assert.ok(app.includes('function formatDigits') && app.includes('{formatDigits(value)}'),'Dashboard metrics must use consistent Arabic-Indic numerals')
-assert.ok(app.includes("أهلًا {user.name.split(' ')[0]}"),'Student greeting must use the signed-in student name')
+assert.ok(app.includes("{tr('أهلًا','Welcome')} {user.name.split(' ')[0]}"),'Student greeting must use the signed-in student name in the active language')
 assert.ok(app.includes('calendar-today-btn') && app.includes('formatDigits(day)'),'Calendar Today control and day numbers must have consistent sizing and numeral style')
 assert.ok(app.includes('محادثة تجريبية') && !app.includes('7:2{i}'),'Chat must not display fabricated message timestamps')
 assert.ok(sync.includes('return null') && !sync.includes('تم الإرسال'),'Background sync must remain active without rendering the removed sent badge')
@@ -132,7 +132,7 @@ assert.ok(!app.includes('42% من الخطة') && !app.includes('18 طالبًا
 assert.ok(sync.includes('lastAuthError') && sync.includes('getLocalSyncStatus') && sync.includes('enqueueLocalSnapshot') && sync.includes("window.setInterval(() => { void sync() }, 15000)"),'Sync must track auth failures, queue local snapshots and retry in the background');
 console.log('PASS: desktop navigation, SPA refresh, active controls, per-student chat, truthful metrics and retryable sync status are covered.');
 
-assert.ok(app.includes('myWirdEntries.length') && app.includes('<small>الأوراد</small>') && !app.includes("width:'70%'"),'Student Quran overview must show the count from saved journal entries, not hard-coded progress');
+assert.ok(app.includes('myWirdEntries.length') && app.includes("{tr('الأوراد','Wird entries')}") && !app.includes("width:'70%'"),'Student Quran overview must show the count from saved journal entries, not hard-coded progress');
 assert.ok(app.includes('myAssessments[0].note') && app.includes("myAssessments=assessments.filter(a=>personReferenceMatches(a.student,a.studentId,user.id,'طالب',people))"),'Student latest assessment and teacher assessment records must be scoped to persisted records');
 console.log('PASS: Quran progress and dashboard review content are sourced from stored records.');
 

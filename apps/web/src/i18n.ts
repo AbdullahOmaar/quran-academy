@@ -29,6 +29,51 @@ export const translations: Record<Language, Record<TranslationKey, string>> = {
   }
 }
 
+const emptyStateEnglish: Record<string, string> = {
+  'لا توجد حصص قادمة':'No upcoming classes',
+  'تواصل مع إدارة الأكاديمية عند الحاجة.':'Contact the academy administration if you need help.',
+  'لا توجد حصص سابقة':'No past classes',
+  'ستظهر الحصص بعد إتمامها.':'Completed classes will appear here.',
+  'لا توجد حصة قابلة للتأجيل':'No class available to reschedule',
+  'يمكنك طلب تأجيل الحصص المجدولة فقط.':'Only scheduled classes can be rescheduled.',
+  'لا توجد تقييمات بعد':'No reviews yet',
+  'سيظهر تقييم المعلم هنا بعد تسجيله.':'Your teacher’s review will appear here once submitted.',
+  'لا توجد رسائل بعد':'No messages yet',
+  'ابدأ المحادثة برسالة جديدة.':'Start the conversation with a new message.',
+  'لا توجد حصص مسندة':'No assigned classes',
+  'أنشئ حصة من لوحة الإدارة لتظهر هنا.':'A class created by the academy admin will appear here.',
+  'لا يوجد طلاب مسندون':'No students assigned',
+  'ستظهر هنا أسماء الطلاب المرتبطين بحصصك.':'Students assigned to your classes will appear here.',
+  'لا توجد أوراد معلقة':'No Wird entries awaiting review',
+  'ستظهر هنا أوراد الطلاب الجديدة للمراجعة.':'New student Wird entries will appear here for review.',
+  'ستظهر آراء الطلاب هنا بعد تقييمهم للحصص المكتملة.':'Student feedback will appear here after they review completed classes.',
+  'لا يوجد طلاب للمراسلة':'No students to message',
+  'ستظهر محادثات الطلاب المرتبطين بحصصك.':'Conversations with students assigned to your classes will appear here.',
+  'لا توجد طلبات':'No requests yet',
+  'ستظهر هنا طلبات التأجيل التي يرسلها الطلاب.':'Rescheduling requests submitted by students will appear here.',
+  'لا توجد سجلات حضور':'No attendance records',
+  'ستظهر هنا الحالات التي يسجلها المعلم يدويًا.':'Attendance statuses recorded by the teacher will appear here.',
+  'لا توجد تقييمات':'No assessments yet',
+  'ستظهر نتائج التسميع والتقييم بعد تسجيلها.':'Recitation and assessment results will appear here once recorded.',
+  'سجل الورد فارغ':'Your Wird journal is empty',
+  'ستظهر إدخالات الطلاب هنا.':'Student entries will appear here.',
+  'لا توجد تقييمات معلمين':'No teacher reviews yet',
+  'ستظهر آراء الطلاب بعد تقييم الحصص المكتملة.':'Student reviews will appear after completed classes are rated.',
+  'لا توجد فواتير':'No invoices yet',
+  'ستظهر الفواتير التي تصدرها إدارة الأكاديمية هنا.':'Invoices issued by the academy administration will appear here.',
+  'لا توجد شهادات بعد':'No certificates yet',
+  'ستظهر شهاداتك هنا عند إصدارها من الإدارة.':'Your certificates will appear here when issued by the administration.',
+  'لا توجد إشعارات':'No notifications yet',
+  'ابدأ بإرسال أول إشعار.':'Send your first notification to get started.',
+  'أنشئ فاتورة للطالب لبدء متابعة الدفع.':'Create a student invoice to start tracking payment.',
+  'لم تصدر شهادات':'No certificates have been issued',
+  'ستظهر الشهادات هنا بعد إصدارها.':'Certificates will appear here once issued.'
+}
+
+export function localizeEmptyText(language: Language, value: string): string {
+  return language === 'en' ? (emptyStateEnglish[value] ?? value) : value
+}
+
 export function translate(language: Language, key: TranslationKey): string {
   return translations[language][key] ?? translations.ar[key] ?? key
 }

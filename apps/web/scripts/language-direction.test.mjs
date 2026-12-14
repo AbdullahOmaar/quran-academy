@@ -67,3 +67,36 @@ test('Zoom join controls never expose an invalid URL and explain availability se
   assert.match(calendar, /The Zoom link becomes available 15 minutes before class/)
   assert.match(calendar, /rel="noopener noreferrer"/)
 })
+
+
+test('every literal Arabic Empty title and description has an English pair', () => {
+  const emptyBlock = i18n.match(/const emptyStateEnglish: Record<string, string> = \{([\s\S]*?)\n\}/)?.[1] ?? ''
+  const translated = new Set([...emptyBlock.matchAll(/^\s*'((?:\\.|[^'])*)'\s*:/gm)].map(match => match[1]))
+  const emptyProps = [...app.matchAll(/<Empty\b([^>]*)\/?>/g)].map(match => match[1])
+  const arabicLiterals = emptyProps.flatMap(props => [...props.matchAll(/\b(?:title|desc)="([^"]+)"/g)].map(match => match[1])).filter(value => /[\u0600-\u06ff]/.test(value))
+  assert.ok(arabicLiterals.length > 0, 'Expected role empty-state copy to be audited')
+  assert.deepEqual([...new Set(arabicLiterals.filter(value => !translated.has(value)))], [])
+})
+
+test('Empty renders copy from the active language and preserves Arabic as the source language', () => {
+  assert.match(app, /function Empty\(\{title,desc\}:[^}]+\}\)\{const \{language\}=useAcademyLanguage\(\);return/)
+  assert.match(app, /localizeEmptyText\(language,title\)/)
+  assert.match(app, /localizeEmptyText\(language,desc\)/)
+  assert.match(i18n, /language === 'en' \? \(emptyStateEnglish\[value\] \?\? value\) : value/)
+})
+
+
+test('student, teacher, and admin overview dashboards localize visible copy in English', () => {
+  assert.match(app, /function StudentPage\([\s\S]*?const \{language\}=useAcademyLanguage\(\);const tr=/)
+  assert.match(app, /function TeacherPage\([\s\S]*?const \{language\}=useAcademyLanguage\(\);const tr=/)
+  assert.match(app, /function AdminPage\([\s\S]*?const \{language\}=useAcademyLanguage\(\);const tr=/)
+  for (const pair of [
+    ["مساحة الطالب","Student space"], ["ملخص رحلتك التعليمية.","A summary of your learning journey."],
+    ["الحصص القادمة","Upcoming classes"], ["نسبة الحضور","Attendance rate"],
+    ["مساحة المعلم","Teacher space"], ["طلابك المرتبطون بحصص","Students assigned to your classes"],
+    ["إدارة الأكاديمية","Academy administration"], ["نظرة عامة","Overview"],
+    ["الفواتير غير المسددة","Unpaid invoices"], ["يحتاج متابعة","Needs attention"]
+  ]) {
+    assert.ok(app.includes("tr('" + pair[0] + "','" + pair[1] + "')"), "Missing dashboard translation pair: " + pair.join(" / "))
+  }
+})
