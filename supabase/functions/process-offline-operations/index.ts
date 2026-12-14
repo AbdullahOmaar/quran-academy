@@ -3,12 +3,36 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
 
+const encoder = new TextEncoder();
+
+async function matchesWorkerSecret(expected: string, supplied: string): Promise<boolean> {
+  const suppliedBytes = encoder.encode(supplied);
+  if (suppliedBytes.byteLength === 0 || suppliedBytes.byteLength > 512) return false;
+
+  // Compare fixed-size digests to avoid leaking secret-prefix information through
+  // a direct string equality check. The configured secret itself is validated below.
+  const [expectedDigest, suppliedDigest] = await Promise.all([
+    crypto.subtle.digest('SHA-256', encoder.encode(expected)),
+    crypto.subtle.digest('SHA-256', suppliedBytes),
+  ]);
+  const expectedBytes = new Uint8Array(expectedDigest);
+  const actualBytes = new Uint8Array(suppliedDigest);
+  let mismatch = 0;
+  for (let index = 0; index < expectedBytes.length; index += 1) {
+    mismatch |= expectedBytes[index] ^ actualBytes[index];
+  }
+  return mismatch === 0;
+}
+
 Deno.serve(async (request: Request) => {
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
   const workerSecret = Deno.env.get('OS207_WORKER_SECRET');
+  if (!workerSecret || encoder.encode(workerSecret).byteLength < 32) {
+    return json({ error: 'Worker configuration is incomplete' }, 503);
+  }
   const suppliedSecret = request.headers.get('x-os207-worker-secret');
-  if (!workerSecret || !suppliedSecret || suppliedSecret !== workerSecret) {
+  if (!suppliedSecret || !(await matchesWorkerSecret(workerSecret, suppliedSecret))) {
     return json({ error: 'Unauthorized' }, 401);
   }
 
