@@ -22,6 +22,9 @@ alter table quran_academy.offline_operations
   check (status in ('queued','processing','retrying','applied','synced','conflict','failed'));
 
 alter table quran_academy.offline_operations
+  drop constraint if exists offline_operations_attempt_count_check;
+
+alter table quran_academy.offline_operations
   add constraint offline_operations_attempt_count_check
   check (attempt_count >= 0);
 
