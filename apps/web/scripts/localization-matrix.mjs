@@ -39,7 +39,12 @@ const waitReady=async()=>page.waitForFunction(()=>{
 });
 const setLanguage=async(lang)=>{
  const current=await page.locator('html').getAttribute('lang');
- if(current!==lang) await page.locator('.top-translate-toggle').click();
+ if(current!==lang){
+  // Public login uses its own language toggle; authenticated shells use the app-bar toggle.
+  const toggle=page.locator('.top-translate-toggle, .public-language-toggle').first();
+  await toggle.waitFor({state:'visible'});
+  await toggle.click();
+ }
  await page.waitForFunction(expected=>document.documentElement.lang===expected&&document.documentElement.dir===(expected==='ar'?'rtl':'ltr'),lang);
 };
 const setTheme=async(theme)=>{
