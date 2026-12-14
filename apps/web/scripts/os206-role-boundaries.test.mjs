@@ -24,7 +24,8 @@ test('student dashboard records and metrics are derived from the signed-in stude
 
 test('teacher roster, metrics, and chat contacts are limited to assigned students', () => {
   assert.match(app, /const mySessions=sessions\.filter\(s=>personReferenceMatches\(s\.teacher,s\.teacherId,user\.id,'معلم',people\)\)/)
-  assert.match(app, /const myStudents=Array\.from\(new Map\(mySessions\.flatMap\(session=>sessionStudentPeople\(session,people\)\)/)
+  assert.match(app, /const chatSessions=mySessions\.filter\(session=>session\.status!=='cancelled'\)/)
+  assert.match(app, /const myStudents=Array\.from\(new Map\(chatSessions\.flatMap\(session=>sessionStudentPeople\(session,people\)\)/)
   assert.match(app, /const chatSessions=mySessions\.filter\(session=>session\.status!=='cancelled'\)/)
   assert.match(app, /const myStudents=Array\.from\(new Map\(chatSessions\.flatMap\(session=>sessionStudentPeople\(session,people\)\)/)
   assert.match(app, /contactName=\{chatTeacher\?\.name\|\|'المعلم المسؤول'\}/)
