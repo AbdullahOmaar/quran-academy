@@ -443,8 +443,8 @@ assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes
 
 // Zoom and Google Meet are first-class meeting providers; no fabricated links or implied provider availability.
 {
- const app=read('src/App.tsx');
- assert.ok(app.includes("function isValidMeetUrl(value:string)")&&app.includes("function isValidMeetingUrl(value:string,provider:'zoom'|'meet'='zoom')"),'Meeting provider validation must distinguish official Zoom and Google Meet hosts.');
- assert.ok(app.includes("meetingProvider?:'zoom'|'meet'")&&app.includes('Google Meet URL')&&app.includes('Meeting link is not configured yet'),'Teachers/admins must choose a provider and see an explicit not-configured state when no meeting link exists.');
- assert.ok(!app.includes('zoom.us/j/123456789')&&!app.includes('zoom.us/j/123456790'),'No fabricated Zoom demo URL may return.');
+ const appSource=app;
+ assert.ok(appSource.includes("function isValidMeetUrl(value:string)")&&appSource.includes("function isValidMeetingUrl(value:string,provider:'zoom'|'meet'='zoom')"),'Meeting provider validation must distinguish official Zoom and Google Meet hosts.');
+ assert.ok(appSource.includes("meetingProvider?:'zoom'|'meet'")&&appSource.includes('Google Meet URL')&&appSource.includes('Meeting link is not configured yet'),'Teachers/admins must choose a provider and see an explicit not-configured state when no meeting link exists.');
+ assert.ok(!appSource.includes('zoom.us/j/123456789')&&!appSource.includes('zoom.us/j/123456790'),'No fabricated Zoom demo URL may return.');
 }
