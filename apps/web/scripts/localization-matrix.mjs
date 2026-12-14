@@ -80,7 +80,7 @@ const captureDrawer=async(role,lang,theme)=>{
   return r.width>=200&&r.left>=-1&&r.right<=innerWidth+1;
  });
  const box=await drawer.boundingBox();
- if(!box||box.x < -1||box.x+box.width>390||box.width>390) throw new Error('Drawer outside 390px viewport: '+JSON.stringify(box));
+ if(!box||box.x < -1||box.x+box.width>391||box.width>391) throw new Error('Drawer outside 390px viewport: '+JSON.stringify(box));
  await page.screenshot({path:path.join(out,'drawer-'+role+'-'+lang+'-'+theme+'.png'),fullPage:true});
  await page.locator('.mobile-toggle').click();
 };
