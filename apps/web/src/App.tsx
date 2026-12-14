@@ -366,6 +366,8 @@ function StudentPage({user,onLogout,sessions,assessments,postponements,setPostpo
  const sent=chatMessages
  const [profileName]=useState(user.name)
  const mySessions=sessions.filter(s=>personReferenceMatches(s.student,s.studentId,user.id,'طالب',people)||(s.students||[]).some((name,index)=>personReferenceMatches(name,s.studentIds?.[index],user.id,'طالب',people))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
+ const chatTeacherSession=[...mySessions].filter(session=>session.status!=='cancelled').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).find(session=>people.some(person=>person.role==='معلم'&&personReferenceMatches(session.teacher,session.teacherId,person.id,'معلم',people)))
+ const chatTeacher=chatTeacherSession?people.find(person=>person.role==='معلم'&&personReferenceMatches(chatTeacherSession.teacher,chatTeacherSession.teacherId,person.id,'معلم',people)):undefined
  const nextSession=mySessions.find(s=>s.status==='planned'||s.status==='active')
  const completedSessions=mySessions.filter(s=>s.status==='completed')
  const myAssessments=assessments.filter(a=>personReferenceMatches(a.student,a.studentId,user.id,'طالب',people))
@@ -387,7 +389,7 @@ function StudentPage({user,onLogout,sessions,assessments,postponements,setPostpo
  {tab==='evaluations'&&<><PageTitle eyebrow="متابعة مستواك" title="التقييمات" desc="هنا تظهر تقييمات معلمك المسجلة بعد الحصص؛ لا يتيح حساب الطالب إنشاء أو تعديل تقييم أكاديمي."/><Panel title="تقييمات المعلم">{myAssessments.length?myAssessments.map(a=><div className="review-item" key={a.id}><span className="status done">{a.score}</span><b>{a.sessionTitle}</b><p>{a.note}</p><div className="assessment-scores"><span>الحفظ <ScoreValue value={a.memorization}/></span><span>التجويد <ScoreValue value={a.tajweed}/></span><span>الطلاقة <ScoreValue value={a.fluency}/></span><span>التركيز <ScoreValue value={a.focus}/></span></div>{a.homework&&<small>الواجب القادم: {a.homework}</small>}<small><DateValue value={a.date}/> · {a.teacher}</small></div>):<Empty title="لا توجد تقييمات بعد" desc="سيظهر تقييم المعلم هنا بعد تسجيله."/>}</Panel></>}
  {tab==='payments'&&<StudentPayments studentId={user.id} people={people} invoices={invoices} setInvoices={setInvoices}/>}
  {tab==='certificates'&&<StudentCertificates studentId={user.id} people={people} certificates={certificates}/>}
- {tab==='chat'&&<section className="chat-workspace"><PageTitle eyebrow="التواصل" title="الشات" desc="تواصل مع معلمك بخصوص الحصص والورد."/><Chat messages={sent} setMessages={setChatMessages} message={message} setMessage={setMessage} contactName="الشيخ أحمد عبد الرحمن" senderName={user.name} senderRole="student"/></section>}
+ {tab==='chat'&&<section className="chat-workspace"><PageTitle eyebrow="التواصل" title="الشات" desc="تواصل مع معلمك بخصوص الحصص والورد."/><Chat messages={sent} setMessages={setChatMessages} message={message} setMessage={setMessage} contactName={chatTeacher?.name||'المعلم المسؤول'} senderName={user.name} senderRole="student"/></section>}
  </AppShell>
 }
 
@@ -471,7 +473,8 @@ function TeacherPage({user,onLogout,sessions,setSessions,assessments,teacherRevi
  useEffect(()=>{if(!evalParticipants.some(person=>person.id===evalStudentId))setEvalStudentId(evalParticipants[0]?.id||'')},[evalSession?.id,evalParticipants.map(person=>person.id).join('|'),evalStudentId])
  const myAssessments=assessments.filter(a=>personReferenceMatches(a.teacher,a.teacherId,user.id,'معلم',people))
  const myReviews=teacherReviews.filter(r=>personReferenceMatches(r.teacher,r.teacherId,user.id,'معلم',people))
- const myStudents=Array.from(new Map(mySessions.flatMap(session=>sessionStudentPeople(session,people)).map(person=>[person.id,person])).values())
+ const chatSessions=mySessions.filter(session=>session.status!=='cancelled')
+ const myStudents=Array.from(new Map(chatSessions.flatMap(session=>sessionStudentPeople(session,people)).map(person=>[person.id,person])).values())
  const myPendingWirdEntries=wirdEntries.filter(entry=>myStudents.some(student=>personReferenceMatches(entry.student,entry.studentId,student.id,'طالب',people))&&entry.v==='بانتظار تقييم المعلم')
  const [selectedChatStudentId,setSelectedChatStudentId]=useState('s1')
  const activeChatStudent=myStudents.find(p=>p.id===selectedChatStudentId)||myStudents[0]
