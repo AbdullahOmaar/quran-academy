@@ -67,3 +67,20 @@ test('Zoom join controls never expose an invalid URL and explain availability se
   assert.match(calendar, /The Zoom link becomes available 15 minutes before class/)
   assert.match(calendar, /rel="noopener noreferrer"/)
 })
+
+
+test('every literal Arabic Empty title and description has an English pair', () => {
+  const emptyBlock = i18n.match(/const emptyStateEnglish: Record<string, string> = \\{([\\s\\S]*?)\\n\\}/)?.[1] ?? ''
+  const translated = new Set([...emptyBlock.matchAll(/^\\s*'((?:\\\\.|[^'])*)'\\s*:/gm)].map(match => match[1]))
+  const emptyProps = [...app.matchAll(/<Empty\\b([^>]*)\\/?>/g)].map(match => match[1])
+  const arabicLiterals = emptyProps.flatMap(props => [...props.matchAll(/\\b(?:title|desc)="([^"]+)"/g)].map(match => match[1])).filter(value => /[\\u0600-\\u06ff]/.test(value))
+  assert.ok(arabicLiterals.length > 0, 'Expected role empty-state copy to be audited')
+  assert.deepEqual([...new Set(arabicLiterals.filter(value => !translated.has(value)))], [])
+})
+
+test('Empty renders copy from the active language and preserves Arabic as the source language', () => {
+  assert.match(app, /function Empty\\(\\{title,desc\\}:[^}]+\\}\\)\\{const \\{language\\}=useAcademyLanguage\\(\\);return/)
+  assert.match(app, /localizeEmptyText\\(language,title\\)/)
+  assert.match(app, /localizeEmptyText\\(language,desc\\)/)
+  assert.match(i18n, /language === 'en' \\? \\(emptyStateEnglish\\[value\\] \\?\\? value\\) : value/)
+})
