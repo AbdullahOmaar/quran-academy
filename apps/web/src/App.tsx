@@ -333,7 +333,7 @@ function AppShell({user,onLogout,children,sessions}:{user:User;onLogout:()=>void
  useEffect(()=>{
   if(!user.authUserId){setProfilePhoto(defaultAvatarFor(user.email));return}
   let active=true
-  void loadAccountMedia('avatar').then(url=>{if(active)setProfilePhoto(url||defaultAvatarFor(user.email))}).catch(error=>{if(active)setProfileMediaError(error instanceof Error?error.message:'تعذر تحميل الصورة الشخصية.')})
+  void loadAccountMedia('avatar').then(url=>{if(active)setProfilePhoto(url||defaultAvatarFor(user.email))}).catch(()=>{if(active)setProfileMediaError(uiText('صورة الحساب غير متاحة حاليًا. ستتوفر بعد تهيئة التخزين الآمن.','Profile photo is temporarily unavailable until secure storage is configured.'))})
   const onProfileMedia=(event:Event)=>{const detail=(event as CustomEvent<{userId:string;kind:'avatar'|'cover';url:string}>).detail;if(detail?.userId===user.authUserId&&detail.kind==='avatar')setProfilePhoto(detail.url)}
   window.addEventListener('ward-profile-media-updated',onProfileMedia)
   return()=>{active=false;window.removeEventListener('ward-profile-media-updated',onProfileMedia)}
