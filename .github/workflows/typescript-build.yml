@@ -76,6 +76,7 @@ jobs:
             apps/web/artifacts/teacher-calendar/
             apps/web/artifacts/live-390/
             apps/web/artifacts/localization-matrix/
-            apps/web/artifacts/profile-social/\n            apps/web/artifacts/g3-desktop-english/
+            apps/web/artifacts/profile-social/
+            apps/web/artifacts/g3-desktop-english/
           if-no-files-found: warn
           retention-days: 14
