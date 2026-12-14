@@ -155,7 +155,6 @@ for(const role of roles){
       const review=page.getByRole('button',{name:/اعتماد التسليم|Approve submission/});
       if(await review.count()===0) throw new Error(role.key+' must have a visible review action for submitted homework.');
      }
-     audit.push({role:role.key,route:name,language:lang,theme,homeworkVisible:true,expectedTitles:expected});
     }
     if(name==='chat'){
      // Chat composer is an always-visible form with a single-line input,
