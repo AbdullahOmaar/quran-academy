@@ -367,6 +367,9 @@ try{
   const scheduleDisclosure=page.locator('details.form-disclosure').first();if(await scheduleDisclosure.getAttribute('open')===null)await scheduleDisclosure.locator('summary').click();
   const scheduleForm=page.locator('form.admin-form');
   await scheduleForm.getByLabel('الحلقة').selectOption('group-noor');
+  // The seeded online group intentionally has no fabricated Zoom URL. This scenario
+  // exercises the supported in-person session mode while preserving the real group roster.
+  await scheduleForm.getByLabel('نوع الحصة').selectOption('in_person');
   await scheduleForm.getByLabel('عنوان الحصة').fill('جلسة اختبار صلاحية الجدولة');
   // Group Noor meets Monday/Wednesday; select the next Monday and preserve its configured teacher/roster.
   const futureDate=new Date();const daysUntilMonday=(8-futureDate.getDay())%7||7;futureDate.setDate(futureDate.getDate()+daysUntilMonday);
@@ -377,7 +380,7 @@ try{
   await scheduleForm.getByRole('button',{name:/إنشاء الحصة/}).click();
   await page.getByText('جلسة اختبار صلاحية الجدولة').waitFor();
   const scheduled=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').find(row=>row.title==='جلسة اختبار صلاحية الجدولة'));
-  if(!scheduled?.id||scheduled.groupId!=='group-noor'||scheduled.groupName!=='حلقة النور'||scheduled.teacherId!=='t1'||scheduled.studentIds?.join(',')!=='s1,s3,s5'||scheduled.students?.join(',')!=='يوسف محمد,عمر خالد,خالد سمير'||scheduled.duration!==45||scheduled.date!==dateValue||scheduled.time!=='22:30'||scheduled.status!=='planned')throw new Error('Admin group schedule must persist the selected teacher, all assigned students, date/time, duration and planned state: '+JSON.stringify(scheduled));
+  if(!scheduled?.id||scheduled.groupId!=='group-noor'||scheduled.groupName!=='حلقة النور'||scheduled.teacherId!=='t1'||scheduled.studentIds?.join(',')!=='s1,s3,s5'||scheduled.students?.join(',')!=='يوسف محمد,عمر خالد,خالد سمير'||scheduled.duration!==45||scheduled.mode!=='in_person'||scheduled.meetingUrl!==''||scheduled.date!==dateValue||scheduled.time!=='22:30'||scheduled.status!=='planned')throw new Error('Admin group schedule must persist the selected teacher, all assigned students, date/time, duration and planned state: '+JSON.stringify(scheduled));
   evidence.push('G1 admin created scheduled group session '+JSON.stringify({id:scheduled.id,groupId:scheduled.groupId,teacherId:scheduled.teacherId,studentIds:scheduled.studentIds,date:scheduled.date,time:scheduled.time,duration:scheduled.duration}));
   await captureSchedulingMatrix('Admin','/admin?tab=sessions','38-admin-scheduled-session');
   await logout();
