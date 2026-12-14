@@ -51,7 +51,7 @@ const setTheme=async(theme)=>{
   await page.waitForFunction(expected=>document.documentElement.dataset.theme===expected,theme);
  }
  const menu=page.locator('#academy-drawer');
- if(await menu.evaluate(el=>el.classList.contains('open'))) await page.locator('.mobile-toggle').click();
+ if(await menu.evaluate(el=>el.classList.contains('open'))) await page.locator('.close-side').click();
 };
 const assertShell=async(label,lang,theme)=>{
  await waitReady();
@@ -82,7 +82,7 @@ const captureDrawer=async(role,lang,theme)=>{
  const box=await drawer.boundingBox();
  if(!box||box.x < -1||box.x+box.width>391||box.width>391) throw new Error('Drawer outside 390px viewport: '+JSON.stringify(box));
  await page.screenshot({path:path.join(out,'drawer-'+role+'-'+lang+'-'+theme+'.png'),fullPage:true});
- await page.locator('.mobile-toggle').click();
+ await page.locator('.close-side').click();
 };
 const visibleArabic=async()=>page.evaluate(()=>{
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
