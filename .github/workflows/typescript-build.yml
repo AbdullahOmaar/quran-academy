@@ -54,6 +54,9 @@ jobs:
         timeout-minutes: 12
         run: node scripts/scenario-flow.mjs
         working-directory: apps/web
+      - name: Verify private profile social posts and video playlist at 390px
+        run: node scripts/profile-social.mjs
+        working-directory: apps/web
       - name: Capture 390px Arabic/English and light/dark matrix across role routes
         run: node scripts/localization-matrix.mjs
         working-directory: apps/web
