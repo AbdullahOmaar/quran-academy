@@ -11,19 +11,7 @@ const page=await context.newPage();
 page.setDefaultTimeout(12000);
 page.setDefaultNavigationTimeout(20000);
 const errors=[];
-const authUsers=[];
 page.on('pageerror',e=>errors.push(e.message));
-page.on('response',async response=>{
- const url=response.url();
- const isSupabaseIdentity=url.includes('/auth/v1/user')||url.includes('/auth/v1/token');
- if(isSupabaseIdentity&&response.status()===200){
-  try{
-   const value=await response.json();
-   const user=value?.user||value;
-   if(user?.id)authUsers.push({id:user.id,email:user.email||''});
-  }catch{}
- }
-});
 const roles=[
  {key:'student',label:'الطالب',route:'/student',learning:'/student/learning'},
  {key:'teacher',label:'المعلم',route:'/teacher',learning:'/teacher/learning'},
@@ -69,14 +57,22 @@ async function loginWithOwnerCredentials(role){
  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
  await page.locator('.login-card input[type="email"]').fill(email);
  await page.locator('.login-card input[type="password"]').fill(password);
+ const authResponsePromise=page.waitForResponse(response=>
+  response.url().includes('/auth/v1/token')&&response.request().method()==='POST'&&response.status()===200,
+  {timeout:15000}
+ );
  await page.locator('.login-card button[type="submit"]').click();
+ const authResponse=await authResponsePromise;
+ const authPayload=await authResponse.json();
+ const authUser=authPayload?.user;
+ if(!authUser?.id||String(authUser.email||'').toLowerCase()!==email.toLowerCase())
+  throw new Error(role.key+' login did not return the expected authenticated Supabase user.');
  await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'));
  await page.waitForFunction(()=>!!document.querySelector('.app-topbar .top-actions'));
- const auth=authUsers.find(user=>user.email.toLowerCase()===email.toLowerCase());
- if(!auth)throw new Error(role.key+' login did not produce a verified Supabase auth response for the supplied account.');
- return auth.id;
+ return authUser.id;
 }
 async function verifyLiveHomework(role,authUserId){
+ if(!authUserId)throw new Error(role.key+' is missing a verified Supabase user id.');
  const responsePromise=page.waitForResponse(response=>
   response.url().includes('/rest/v1/homework_assignments')&&response.request().method()==='GET',
   {timeout:15000}
