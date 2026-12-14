@@ -58,6 +58,6 @@ test('G1 English copy: remaining validation, notification, and admin labels have
 });
 
 test('G1 English copy: visible app-shell accessibility labels have no Arabic-only static attributes', () => {
-  const attributes = [...app.matchAll(/(?:aria-label|title|placeholder|alt)="([^"]*[\\u0600-\\u06ff][^"]*)"/g)].map(match => match[1]);
+  const attributes = [...app.matchAll(/(?:aria-label|title|placeholder|alt)="([^"]*[\u0600-\u06ff][^"]*)"/g)].map(match => match[1]);
   assert.deepEqual(attributes, []);
 });
