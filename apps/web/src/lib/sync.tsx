@@ -830,13 +830,13 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
  const activeEnrollments=(enrollments.data||[]).filter((e:any)=>e.status==='active');
  const groups:AcademyWorkspaceSnapshot['groups']=(halaqat.data||[]).map((h:any)=>{
   const ids=activeEnrollments.filter((e:any)=>e.halaqa_id===h.id).map((e:any)=>e.student_id);
-  return {id:h.id,name:h.name,teacherId:h.teacher_id||undefined,students:ids.map((id:string)=>personName.get(id)||'').filter(Boolean),studentIds:ids,capacity:h.capacity||undefined,mode:'in_person',days:[],time:'',duration:0,meetingUrl:'',status:h.is_active?'active':'paused'};
+  return {id:h.id,name:h.name,teacherId:h.teacher_id||undefined,teacher:personName.get(h.teacher_id)||localized('غير معيّن','Unassigned'),students:ids.map((id:string)=>personName.get(id)||'').filter(Boolean),studentIds:ids,capacity:h.capacity||undefined,mode:'in_person',days:[],time:'',duration:0,meetingUrl:'',status:h.is_active?'active':'paused'};
  });
  const sessionsOut:AcademyWorkspaceSnapshot['sessions']=(sessions.data||[]).map((s:any)=>{
   const start=new Date(s.starts_at),end=new Date(s.ends_at);
-  return {id:s.id,title:s.title,studentId:s.student_id,teacherId:s.teacher_id,groupId:s.halaqa_id||undefined,date:s.starts_at.slice(0,10),time:start.toISOString().slice(11,16),duration:Math.max(1,Math.round((end.getTime()-start.getTime())/60000)),mode:s.mode,meetingUrl:s.meeting_url||'',meetingProvider:s.meeting_provider,status:s.status};
+  return {id:s.id,title:s.title,studentId:s.student_id,student:personName.get(s.student_id)||localized('طالب','Student'),teacherId:s.teacher_id,teacher:personName.get(s.teacher_id)||localized('معلم','Teacher'),groupId:s.halaqa_id||undefined,date:s.starts_at.slice(0,10),time:start.toISOString().slice(11,16),duration:Math.max(1,Math.round((end.getTime()-start.getTime())/60000)),mode:s.mode,meetingUrl:s.meeting_url||'',meetingProvider:s.meeting_provider,status:s.status};
  });
- const attendanceOut:AcademyWorkspaceSnapshot['attendance']=(attendance.data||[]).map((r:any)=>({id:r.id,sessionId:r.session_id,studentId:r.student_id,status:r.status,markedAt:r.marked_at}));
+ const attendanceOut:AcademyWorkspaceSnapshot['attendance']=(attendance.data||[]).map((r:any)=>({id:r.id,sessionId:r.session_id,studentId:r.student_id,student:personName.get(r.student_id)||localized('طالب','Student'),status:r.status,markedAt:r.marked_at}));
  const learningOut:AcademyWorkspaceSnapshot['learning']=(learning.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id||undefined,date:r.created_at,type:r.record_type,surahFrom:r.surah_from,ayahFrom:r.ayah_from,surahTo:r.surah_to,ayahTo:r.ayah_to,notes:r.notes||'',homework:r.homework||''}));
  const assessmentsOut:AcademyWorkspaceSnapshot['assessments']=(assessments.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,learningRecordId:r.learning_record_id,overall:r.overall_score,memorization:r.memorization_score,tajweed:r.tajweed_score,fluency:r.fluency_score,focus:r.focus_score,strengths:r.strengths||'',improvement:r.improvement_notes||'',homework:r.homework||'',createdAt:r.created_at}));
  return {people,groups,sessions:sessionsOut,attendance:attendanceOut,learning:learningOut,assessments:assessmentsOut};
