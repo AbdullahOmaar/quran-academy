@@ -28,5 +28,23 @@ for f in sorted(pathlib.Path("supabase/migrations").glob("*.sql")):
     if f.name in applied:
         print("skip", f.name); continue
     print("apply", f.name)
-    query("begin;\n" + f.read_text() + "\ninsert into quran_academy.schema_migrations(name) values('" + f.name + "');\ncommit;")
+    # Migration files are authored with an optional outer BEGIN/COMMIT pair.
+    # Remove only those outer transaction markers so DDL and ledger insertion
+    # execute in one atomic transaction through the Supabase Management API.
+    lines = f.read_text().splitlines()
+    nonempty = [i for i, line in enumerate(lines) if line.strip()]
+    if nonempty and lines[nonempty[0]].strip().lower() == "begin;":
+        lines.pop(nonempty[0])
+    nonempty = [i for i, line in enumerate(lines) if line.strip()]
+    if nonempty and lines[nonempty[-1]].strip().lower() == "commit;":
+        lines.pop(nonempty[-1])
+    migration_sql = "\n".join(lines)
+    escaped_name = f.name.replace("'", "''")
+    query(
+        "begin;\n"
+        + migration_sql
+        + "\ninsert into quran_academy.schema_migrations(name) values('"
+        + escaped_name
+        + "');\ncommit;"
+    )
 print("migrations up to date")
