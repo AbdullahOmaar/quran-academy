@@ -29,7 +29,7 @@ const assertDesktop=async(label)=>{
   const selectors=['.top-avatar-button','.notification-wrap button','.top-translate-toggle'];
   const controls=selectors.map(s=>top?.querySelector(s));
   const order=controls.every(Boolean)&&controls[0].compareDocumentPosition(controls[1])&Node.DOCUMENT_POSITION_FOLLOWING&&controls[1].compareDocumentPosition(controls[2])&Node.DOCUMENT_POSITION_FOLLOWING;
-  const nav=document.querySelector('.side-nav')?.innerText||'';
+  const nav=document.querySelector('.side-nav')?.textContent||'';
   const openForms=[...document.querySelectorAll('details.form-disclosure[open]')].length;
   return {width:innerWidth,documentWidth:root.scrollWidth,bodyWidth:document.body.scrollWidth,lang:root.lang,dir:root.dir,bodyDir:document.body.dir,theme:root.dataset.theme,appBarControls:controls.filter(Boolean).length,order:!!order,nav,openForms,main:(()=>{const r=document.querySelector('.app-main')?.getBoundingClientRect();return r?{left:r.left,right:r.right,width:r.width}:null})()};
  });
