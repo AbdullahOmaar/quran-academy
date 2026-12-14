@@ -173,7 +173,7 @@ for(const role of roles){
      if(/(?:ممتاز|جيد جدًا|جيد|يحتاج متابعة)/u.test(scoreText)) throw new Error(role.key+' overview assessment grade must be localized in English: '+scoreText);
     }
     const arabic=lang==='en'?await visibleArabic():[];
-    audit.push({role:role.key,route:name,language:lang,theme,metrics,visibleArabic:arabic});
+    audit.push({role:role.key,route:name,language:lang,theme,metrics,visibleArabic:arabic,homeworkVisible:name==='learning'});
     if(role.screens.includes(name)){
      await page.screenshot({path:path.join(out,role.key+'-'+name+'-'+lang+'-'+theme+'-390.png'),fullPage:true});
     }
