@@ -39,7 +39,12 @@ const waitReady=async()=>page.waitForFunction(()=>{
 });
 const setLanguage=async(lang)=>{
  const current=await page.locator('html').getAttribute('lang');
- if(current!==lang) await page.locator('.top-translate-toggle').click();
+ if(current!==lang){
+  // Public login uses its own language toggle; authenticated shells use the app-bar toggle.
+  const toggle=page.locator('.top-translate-toggle, .public-language-toggle').first();
+  await toggle.waitFor({state:'visible'});
+  await toggle.click();
+ }
  await page.waitForFunction(expected=>document.documentElement.lang===expected&&document.documentElement.dir===(expected==='ar'?'rtl':'ltr'),lang);
 };
 const setTheme=async(theme)=>{
@@ -62,11 +67,12 @@ const assertShell=async(label,lang,theme)=>{
   const html=document.documentElement;
   return {width:innerWidth,documentWidth:html.scrollWidth,bodyWidth:document.body.scrollWidth,
     lang:html.lang,dir:html.dir,theme:html.dataset.theme,missing,
+    appBarOrder:(()=>{const nodes=['.top-avatar-button','.notification-wrap button','.top-translate-toggle'].map(selector=>top?.querySelector(selector));return nodes.every(Boolean)&&nodes[0].compareDocumentPosition(nodes[1])&Node.DOCUMENT_POSITION_FOLLOWING&&nodes[1].compareDocumentPosition(nodes[2])&Node.DOCUMENT_POSITION_FOLLOWING})(),
     overflowingFields:[...document.querySelectorAll('.dashboard-content input,.dashboard-content select,.dashboard-content textarea')]
       .filter(el=>{const r=el.getBoundingClientRect();return r.left < -1||r.right>innerWidth+1||r.width>(el.parentElement?.getBoundingClientRect().width||innerWidth)+1}).length,
     openForms:[...document.querySelectorAll('details.form-disclosure[open]')].length};
  });
- if(result.width!==390||result.documentWidth>390||result.bodyWidth>390||result.lang!==lang||result.dir!==(lang==='ar'?'rtl':'ltr')||result.theme!==theme||result.missing.length||result.overflowingFields||result.openForms)
+ if(result.width!==390||result.documentWidth>390||result.bodyWidth>390||result.lang!==lang||result.dir!==(lang==='ar'?'rtl':'ltr')||result.theme!==theme||result.missing.length||!result.appBarOrder||result.overflowingFields||result.openForms)
   throw new Error(label+' shell/overflow/forms failure: '+JSON.stringify(result));
  return result;
 };
@@ -89,7 +95,10 @@ const visibleArabic=async()=>page.evaluate(()=>{
  const values=[];let node;
  while((node=walker.nextNode())){
   const el=node.parentElement;
-  if(!el||el.closest('script,style,svg,code,pre,input,textarea,select,[contenteditable="true"]'))continue;
+  if(!el||el.closest('script,style,svg,code,pre,input,textarea,select,[contenteditable="true"],[hidden],[aria-hidden="true"]'))continue;
+  // Text inside a closed disclosure is not visible UI; keep its visible summary.
+  const closedDisclosure=el.closest('details:not([open])');
+  if(closedDisclosure&&!el.closest('details:not([open]) summary'))continue;
   const style=getComputedStyle(el);
   if(style.display==='none'||style.visibility==='hidden'||!el.getClientRects().length)continue;
   const text=(node.nodeValue||'').trim();
@@ -99,6 +108,14 @@ const visibleArabic=async()=>page.evaluate(()=>{
 });
 
 const audit=[];
+// Login is the only intentionally expanded form outside the chat composer.
+await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});await waitReady();
+const loginForm=page.locator('form').first();
+if(!(await loginForm.isVisible())) throw new Error('Login form must remain directly visible (not collapsed).');
+await page.screenshot({path:path.join(out,'login-ar-390.png'),fullPage:true});
+await setLanguage('en');
+if(!(await loginForm.isVisible())) throw new Error('Login form disappeared after switching to English.');
+await page.screenshot({path:path.join(out,'login-en-390.png'),fullPage:true});
 for(const role of roles){
  await page.goto(origin,{waitUntil:'domcontentloaded'});await waitReady();
  await page.locator('button.demo-home-action').first().waitFor({state:'visible'});
@@ -115,6 +132,13 @@ for(const role of roles){
    for(const [name,route] of role.routes){
     await page.goto(origin+route,{waitUntil:'domcontentloaded'});await waitReady();
     const metrics=await assertShell(role.key+'/'+name+'/'+lang+'/'+theme,lang,theme);
+    if(name==='chat'){
+     // Chat composer is an always-visible form with a single-line input,
+     // not a textarea or a collapsible form disclosure.
+     const composer=page.locator('.chat-panel form.chat-compose input');
+     if(!(await composer.count())||!(await composer.isVisible())) throw new Error(role.key+' chat composer must remain visible and expanded.');
+     if(await page.locator('.chat-panel details.form-disclosure form.chat-compose').count()) throw new Error(role.key+' chat composer must not be collapsed inside a disclosure.');
+    }
     const arabic=lang==='en'?await visibleArabic():[];
     audit.push({role:role.key,route:name,language:lang,theme,metrics,visibleArabic:arabic});
     if(role.screens.includes(name)){
