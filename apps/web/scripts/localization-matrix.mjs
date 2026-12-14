@@ -130,8 +130,33 @@ for(const role of roles){
    await setTheme(theme);
    await captureDrawer(role.key,lang,theme);
    for(const [name,route] of role.routes){
+    if(name==='learning'){
+     await page.evaluate((language)=>{
+      const ar=language==='ar';
+      const due=new Date(Date.now()+86400000).toISOString();
+      const submittedAt=new Date().toISOString();
+      const state=JSON.parse(localStorage.getItem('ward-loop1304-learning-v1')||'{}');
+      state.homework=[
+       {id:'visual-homework-pending',studentId:'s1',teacherId:'t1',title:ar?'مراجعة سورة الملك':'Review Surah Al-Mulk',instructions:ar?'راجع الآيات ١–٥ واستعد للتسميع.':'Review verses 1–5 and prepare for recitation.',dueAt:due,status:'assigned'},
+       {id:'visual-homework-submitted',studentId:'s1',teacherId:'t1',title:ar?'تسميع الآيات ١–٥':'Recitation: verses 1–5',instructions:ar?'أرسل تسجيل التسميع أو ملخصه.':'Submit your recitation recording or a short summary.',dueAt:due,status:'assigned',submission:{id:'visual-submission-001',submissionText:ar?'أتممت تسميع الآيات ١–٥ من سورة الملك.':'I completed reciting verses 1–5 of Surah Al-Mulk.',attachmentUrl:null,submittedAt,status:'submitted',feedback:null}}
+      ];
+      localStorage.setItem('ward-loop1304-learning-v1',JSON.stringify(state));
+     },lang);
+    }
     await page.goto(origin+route,{waitUntil:'domcontentloaded'});await waitReady();
     const metrics=await assertShell(role.key+'/'+name+'/'+lang+'/'+theme,lang,theme);
+    if(name==='learning'){
+     const expected=lang==='ar'?['مراجعة سورة الملك','تسميع الآيات ١–٥']:['Review Surah Al-Mulk','Recitation: verses 1–5'];
+     for(const title of expected) if(await page.getByText(title,{exact:true}).count()===0) throw new Error(role.key+' learning homework fixture is not visible: '+title);
+     if(role.key==='student'){
+      const answer=page.locator('.dashboard-content textarea').filter({has:page.locator('body')});
+      if(await answer.count()===0) throw new Error('Student must have a visible answer field for assigned homework.');
+     }else{
+      const review=page.getByRole('button',{name:/اعتماد التسليم|Approve submission/});
+      if(await review.count()===0) throw new Error(role.key+' must have a visible review action for submitted homework.');
+     }
+     audit.push({role:role.key,route:name,language:lang,theme,homeworkVisible:true,expectedTitles:expected});
+    }
     if(name==='chat'){
      // Chat composer is an always-visible form with a single-line input,
      // not a textarea or a collapsible form disclosure.
