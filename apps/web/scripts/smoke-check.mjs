@@ -148,8 +148,8 @@ console.log('PASS: malformed local records, stale chat selection, academic avata
 // Logged-out route regression: page components must not be constructed before auth is verified.
 assert.ok(app.includes('function RoleRoute({user,role,render}') && app.includes('if(!user?.id)return <Navigate to="/login" replace/>'),'Protected role routes must redirect logged-out or invalid sessions before rendering page components.');
 for(const role of ['student','teacher','admin']) assert.ok(app.includes('role="'+role+'" render={authenticatedUser=>'),'Each role route must lazily render only after receiving an authenticated user.');
-assert.ok(app.includes('chatMessages={Array.isArray(chatThreads[authenticatedUser.id])?chatThreads[authenticatedUser.id]:[]}'),'Student chat messages must be read only after auth and normalized to an array.');
-assert.ok(app.includes('const userId=authenticatedUser.id;setChatThreads') && app.includes('Array.isArray(rows[userId])?rows[userId]:[]'),'Student chat updates must use the verified user ID and guard malformed thread state.');
+assert.ok(app.includes('chatThreads[studentChatKey]||[]') && app.includes('chatThreads[teacherChatKey]||[]'),'Student and teacher chat messages must read the exact paired thread.');
+assert.ok(app.includes('sendAcademyChatMessage({studentId,teacherId,body:clean})') && app.includes('loadAcademyChatMessages(studentId,teacherId)') && app.includes('[studentChatKey]') && app.includes('[teacherChatKey]'),'Authenticated chat must load and send against the verified student/teacher pair while demo threads remain pair-keyed.');
 assert.ok(!app.includes('<Protected user={user} role="teacher"><TeacherPage user={user!}') && !app.includes('<Protected user={user} role="admin"><AdminPage user={user!}'),'Teacher and admin page props must not dereference nullable auth state before route protection.');
 console.log('PASS: logged-out direct routes defer all protected pages, and student chat reads/writes require a verified user ID.');
 
