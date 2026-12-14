@@ -382,7 +382,7 @@ assert.ok(app.includes("ward-profile-media-updated")&&app.includes("uploadAccoun
 assert.ok(schema.includes("cover_path text")&&schema.includes("profile-media"),'Database schema must include profile cover path and private media bucket policy setup.');
 assert.ok(scenario.includes("Original pre-PR2 app bar structure is restored")&&scenario.includes("appbar-student-390px.png")&&scenario.includes("appbar-teacher-390px.png")&&scenario.includes("appbar-admin-390px.png")&&scenario.includes("studentProfile.getAttribute('href')")&&scenario.includes("adminProfile.getAttribute('href')"),'All three roles must have original-header 390px screenshots and active-role avatar navigation coverage.');
 
-assert.ok(app.includes('tab===\'profile\'&&<><PageTitle eyebrow="حساب الإدارة" title="ملفي الشخصي"')&&app.includes('{user.email} · مدير الأكاديمية'),'The admin avatar route must resolve to a real admin profile page.');
+assert.ok(app.includes("tab==='profile'&&<><PageTitle eyebrow={uiText('حساب الإدارة','Admin account')} title={uiText('ملفي الشخصي','My profile')}")&&app.includes('{user.email} · {uiText(\'مدير الأكاديمية\',\'Academy administrator\')}'),'The admin avatar route must resolve to a real admin profile page.');
 assert.ok(scenario.includes("mobile-toggle")&&scenario.includes("top-translate-toggle")&&scenario.includes("notification-dot")&&scenario.includes("adminProfile.getAttribute('href')")&&scenario.includes("11-admin-drawer-mobile-390px.png")&&scenario.includes("08-student-drawer-mobile-390px.png")&&scenario.includes("drawer.left < -1"),'Role scenarios must assert the original RTL header structure, active-role avatar destinations and physical-left drawer position.');
 
 
