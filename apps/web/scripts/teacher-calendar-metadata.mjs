@@ -41,6 +41,7 @@ try {
   await page.locator('.mobile-toggle').click();
   await page.locator('#academy-drawer .theme-mode-control').click();
   await page.locator('body[data-theme="dark"]').waitFor();
+  await page.locator('.mobile-toggle').click();
   const darkText = await page.locator('.class-row').filter({ hasText: 'Untitled class' }).innerText();
   if (!darkText.includes('Duration not set') || /undefined|null/.test(darkText)) throw new Error('Dark fallback failed: '+darkText);
   await page.screenshot({ path: join(out,'teacher-calendar-en-dark-390.png'), fullPage: true });
