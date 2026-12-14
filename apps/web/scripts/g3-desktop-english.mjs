@@ -13,9 +13,9 @@ page.setDefaultNavigationTimeout(15000);
 const runtimeErrors=[];
 page.on('pageerror',error=>runtimeErrors.push(error.message));
 const roles=[
- {key:'student',label:'Student',home:'/student',routes:[['overview','/student'],['calendar','/student?tab=calendar'],['learning','/student/learning'],['profile','/student?tab=profile']]},
- {key:'teacher',label:'Teacher',home:'/teacher',routes:[['overview','/teacher'],['calendar','/teacher?tab=calendar'],['learning','/teacher/learning'],['students','/teacher?tab=students'],['profile','/teacher?tab=profile']]},
- {key:'admin',label:'Admin',home:'/admin',routes:[['overview','/admin'],['people','/admin?tab=people'],['groups','/admin?tab=groups'],['calendar','/admin?tab=calendar'],['learning','/admin/learning'],['reports','/admin?tab=reports']]}
+ {key:'student',label:'الطالب',home:'/student',routes:[['overview','/student'],['calendar','/student?tab=calendar'],['learning','/student/learning'],['profile','/student?tab=profile']]},
+ {key:'teacher',label:'المعلم',home:'/teacher',routes:[['overview','/teacher'],['calendar','/teacher?tab=calendar'],['learning','/teacher/learning'],['students','/teacher?tab=students'],['profile','/teacher?tab=profile']]},
+ {key:'admin',label:'الأدمن',home:'/admin',routes:[['overview','/admin'],['people','/admin?tab=people'],['groups','/admin?tab=groups'],['calendar','/admin?tab=calendar'],['learning','/admin/learning'],['reports','/admin?tab=reports']]}
 ];
 const waitReady=()=>page.waitForFunction(()=>{const el=document.querySelector('.academy-loader');return !el||getComputedStyle(el).visibility==='hidden'||getComputedStyle(el).opacity==='0'});
 const setEnglish=async()=>{
@@ -39,8 +39,7 @@ const assertDesktop=async(label)=>{
 const evidence=[];
 for(const role of roles){
  await page.goto(origin,{waitUntil:'domcontentloaded'});await waitReady();
- const card=page.locator('.demo-home-card').filter({hasText:role.label}).first();
- await card.locator('button.demo-home-action').click();
+ await page.getByRole('button',{name:new RegExp('جرّب كـ '+role.label)}).click();
  await page.goto(origin+role.home,{waitUntil:'domcontentloaded'});await waitReady();
  await setEnglish();
  for(const [name,route] of role.routes){
