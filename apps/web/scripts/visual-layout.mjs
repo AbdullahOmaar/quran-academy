@@ -110,6 +110,20 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
         if(english.lang!=='en'||english.dir!=='ltr'||english.bodyDir!=='ltr') failures.push(role+'/english-390: document language and direction did not switch');
         if(!english.nav.includes('Overview')||english.nav.includes('نظرة عامة')) failures.push(role+'/english-390: shared navigation was not translated');
         await page.screenshot({path:path.join(out,role+'-english-390.png'),fullPage:true});
+        // Capture the profile itself in dark mode for both student and teacher at 390px.
+        await page.locator('.mobile-toggle').click();
+        const profileTheme=page.locator('.theme-mode-control');
+        await profileTheme.waitFor({state:'visible'});
+        await profileTheme.click();
+        await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark'&&document.body.dataset.theme==='dark');
+        // Close the drawer so the evidence shows the dark profile itself, not a drawer overlay.
+        await page.locator('.close-side').click();
+        await page.screenshot({path:path.join(out,role+'-english-dark-390.png'),fullPage:true});
+        await page.locator('.mobile-toggle').click();
+        await page.locator('.theme-mode-control').waitFor({state:'visible'});
+        await page.locator('.theme-mode-control').click();
+        await page.waitForFunction(()=>document.documentElement.dataset.theme==='light'&&document.body.dataset.theme==='light');
+        await page.locator('.close-side').click();
       }
       results.push({role,viewport:viewport.name,...metrics});
     } catch (error) {
