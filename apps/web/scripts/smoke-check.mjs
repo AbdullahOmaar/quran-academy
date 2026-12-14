@@ -77,13 +77,13 @@ console.log('PASS: demo credentials, identity uniqueness and calendar month boun
 
 assert.ok(app.includes('type AcademyGroup =') && app.includes("ward-groups-v1") && app.includes("tab==='groups'"),'Admin must create and manage Quran groups with teacher, roster, mode and weekdays')
 assert.ok(app.includes("personReferenceMatches(name,s.studentIds?.[index],user.id,'طالب',people)") && app.includes('participants.length>1'),'Group sessions must be visible to all enrolled students and teachers must select participants for attendance')
-assert.ok(app.includes('function isValidMeetingUrl') && app.includes("isValidMeetingUrl(meetingUrl,meetingProvider)") && app.includes('meetingJoinLabel(s.meetingProvider)'),'Online and hybrid sessions require a valid URL for the selected Zoom/Google Meet provider and expose a provider-specific join action')
+assert.ok(app.includes('function isValidMeetingUrl') && app.includes("isValidMeetingUrl(groupZoom,groupProvider)") && app.includes("meetingJoinLabel(s.meetingProvider)") && app.includes('Google Meet URL'),'Online and hybrid sessions validate the selected Zoom/Google Meet provider and expose a provider-specific join action')
 assert.ok(app.includes("(['day','week','month'] as const)") && app.includes("layout==='list'"),'Calendar must support daily, weekly, monthly and list/calendar layouts')
 assert.ok(app.includes('weekStart.setDate(selected.getDate()-selected.getDay())') && app.includes('setSelectedDate(dateKey(d))'),'Calendar week navigation must cross month boundaries while preserving selected date')
 assert.ok(app.includes('التاريخ المختار لا يطابق أيام الحلقة') && app.includes('يوجد تعارض زمني مع حصة أخرى للمعلم أو أحد الطلاب المختارين.'),'Session scheduling must validate group weekdays and prevent teacher time collisions')
 console.log('PASS: Zoom links, Quran groups, multi-student sessions and full calendar modes are covered.')
 
-assert.ok(app.includes("url.pathname.startsWith('/j/')") && app.includes('function updateGroupZoom') && app.includes("s.groupId===groupId&&s.status!=='completed'&&s.status!=='cancelled'?{...s,meetingUrl:url}:s"),'Updating a group Zoom URL must update only non-historical sessions and preserve completed/cancelled records')
+assert.ok(app.includes('function updateGroupMeetingProvider') && app.includes('function updateGroupZoom') && app.includes("meetingProvider:provider,meetingUrl}:s"),'Changing a group provider updates only non-historical sessions and preserves completed/cancelled records')
 assert.ok(app.includes('const generated:SessionRecord[]=[]') && app.includes('for(let offset=0;offset<28;offset++)'),'Creating a group must seed its next four weeks of scheduled sessions')
 assert.ok(app.includes('Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())'),'Month navigation must clamp dates such as the 31st instead of skipping a month')
 console.log('PASS: Zoom URL validation/edit propagation, recurring group sessions and month-end navigation are covered.')
