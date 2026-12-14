@@ -1060,3 +1060,18 @@ html[dir="ltr"] .dashboard-content,html[dir="ltr"] .dash-title,html[dir="ltr"] .
 html[dir="ltr"] .side-nav a,html[dir="ltr"] .quick-actions button{text-align:left}
 .dashboard-content input,.dashboard-content select,.dashboard-content textarea{box-sizing:border-box;max-width:100%;min-width:0}
 .dashboard-content label{min-width:0}
+
+
+/* The certificate is the only printable surface; never print dashboard chrome. */
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  body *{visibility:hidden!important}
+  .certificate-print-area,.certificate-print-area *{visibility:visible!important}
+  .certificate-print-area{position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;min-height:0!important;margin:0!important;padding:22mm!important;box-shadow:none!important;border:8px double #9c865c!important;background:#fff!important;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .certificate-print-button{display:none!important}
+}
+.cartoon-avatar{display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#e7d9bd}
+.cartoon-avatar svg{width:100%;height:100%;display:block}
+.fb-academic-panel{min-height:220px}
+.fb-academic-highlight{display:flex;align-items:center;gap:12px;padding:14px;margin-top:16px;border:1px solid var(--field-border);border-radius:14px;background:var(--field-bg)}
+.fb-academic-highlight>div{display:grid;gap:4px}.fb-academic-highlight small{color:var(--muted,#73857b);font-size:11px}

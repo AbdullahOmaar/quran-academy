@@ -127,7 +127,7 @@ assert.ok(design.includes('margin-inline:auto !important'),'Dashboard content mu
 assert.ok(app.includes('useSearchParams()') && app.includes('<Link key={label} to={to}'),'Dashboard tabs must use client-side routing without document reloads');
 assert.ok(existsSync('public/_redirects') && readFileSync('public/_redirects','utf8').includes('/* /index.html 200'),'Cloudflare Pages must rewrite deep links and refreshes to the SPA entry');
 assert.ok(app.includes("ward-chat-threads-v1") && app.includes('selectedChatMessages.map') && app.includes('chat-contact-picker'),'Chat must persist separate student threads and let teachers/admins select them');
-assert.ok(app.includes('setLiked(value=>!value)') && app.includes('setCommentOpen(value=>!value)') && app.includes('navigator.clipboard?.writeText(window.location.href)'),'Profile like, comment and share controls must perform actions');
+assert.ok(app.includes("const tabs=['overview','academic','attendance','achievements']")&&!app.includes('setLiked(value=>!value)')&&!app.includes('setCommentOpen(value=>!value)')&&!app.includes('fb-post-actions'),'Profile must expose academic sections only and no social-feed actions');
 assert.ok(app.includes('aria-expanded={notificationsOpen}') && app.includes('notification-popover'),'The notification control must open a real status panel');
 assert.ok(!app.includes('42% من الخطة') && !app.includes('18 طالبًا نشطًا') && !app.includes("p.name==='يوسف محمد'?'42%':p.name==='مريم علي'?'68%':'35%'") ,'Profile and student metrics must not present invented progress values');
 assert.ok(sync.includes('lastAuthError') && sync.includes('getLocalSyncStatus') && sync.includes('enqueueLocalSnapshot') && sync.includes("window.setInterval(() => { void sync() }, 15000)"),'Sync must track auth failures, queue local snapshots and retry in the background');
@@ -315,7 +315,7 @@ console.log('PASS: invoice due-date and duplicate checks.');
 assert.ok(!app.includes("['الإجازة','رواية حفص عن عاصم']")&&!app.includes("['الانضمام','ديسمبر 2026']")&&app.includes("['الطلاب المسندون'"),'Profiles must not fabricate unverified qualifications, enrollment dates or levels.');
 console.log('PASS: profile facts are limited to verified live metrics.');
 assert.ok(app.includes("uiText('المستوى الأول','Level 1')")===false&&!app.includes('معلّم معتمد داخل الأكاديمية')&&!app.includes('Certified academy teacher'),'Profile must not claim an unverified level or certification.');
-assert.ok(app.includes("uiText('حفظ التعديلات','Save changes')")&&app.includes("uiText('مشاركة','Share')")&&app.includes("uiText('الطلاب المسندون','Assigned students')"),'Profile actions and teacher metrics must be localized in English.');
+assert.ok(app.includes("uiText('حفظ التعديلات','Save changes')")&&app.includes("uiText('السجل الأكاديمي','Academic record')")&&app.includes("uiText('الطلاب المسندون','Assigned students')"),'Academic profile controls and teacher metrics must be localized in English.');
 console.log('PASS: profile claims and visible controls are safe and bilingual.');
 
 assert.ok(app.includes("new CustomEvent('ward-local-state',{detail:{key,value}})")&&app.includes("window.addEventListener('ward-local-state',onLocalState)"),'Shared local domains must synchronize across components in the same tab, including notifications and profile state.');
@@ -401,7 +401,7 @@ assert.ok(app.includes('loadAcademyReports()')&&app.includes('تعذر التح�
 
 
 // Owner UX directive: every screen form is a closed-by-default disclosure.
-assert.ok((app.match(/<details className="form-disclosure"><summary>[^<]+<\/summary><form/g)||[]).length>=11&&!app.includes('إظهار النموذج')&&app.includes('<form className="login-card" onSubmit={submit}>')&&app.includes('<form className="chat-compose"')&&styles.includes('.form-disclosure>summary')&&styles.includes('.form-disclosure[open]>summary'),'Named forms are closed by default while login and chat remain open.');
+assert.ok((app.match(/<details className="form-disclosure"><summary>[^<]+<\/summary><form/g)||[]).length>=10&&!app.includes('إظهار النموذج')&&app.includes('<form className="login-card" onSubmit={submit}>')&&app.includes('<form className="chat-compose"')&&styles.includes('.form-disclosure>summary')&&styles.includes('.form-disclosure[open]>summary'),'Named forms are closed by default while login and chat remain open.');
 assert.ok((app.match(/overview-dashboard-grid/g)||[]).length>=3&&styles.includes('.overview-dashboard-card'),'Student, teacher and admin overview pages must render real, spaced dashboard metric cards.');
 assert.ok((app.match(/className="overview-profile-card"/g)||[]).length>=3&&app.includes("onClick={()=>setTab('profile')}")&&styles.includes('.overview-profile-card')&&styles.includes('body[data-theme="dark"] .overview-profile-card'),'Student, teacher and admin dashboards must show profile-linked general-information cards with dark-mode styling.');
 assert.ok(app.includes('person-profile-card')&&app.includes('student-profile-card')&&styles.includes('.person-profile-summary')&&styles.includes('.student-profile-card>summary'),'User cards must show general identity only and reveal profile details when expanded.');
@@ -439,3 +439,17 @@ assert.ok(app.includes("function safeSessionText(value:unknown,fallback:string)"
  assert.ok(app.includes('useEffect(()=>{if(!demoMode)return;setPeople(current=>{const known=new Set(current.map(person=>person.email.toLowerCase()))')&&app.includes('useEffect(()=>{if(!demoMode)return;setPeople(rows=>{const known=new Set(rows.map(r=>r.email.toLowerCase()))'),'No demo people may be auto-injected when explicit demo mode is off.');
 assert.ok(!app.includes("path=\"/guardian/*\"")&&!app.includes("بوابة ولي الأمر")&&!app.includes("role:'guardian'")&&!app.includes("guardianStudentId"),'Retired guardian role must not expose an app route, role selector, or account-creation flow.');
 assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes("guardian_student_roster")&&!sync.includes("role === 'guardian'"),'Authenticated app identity must reject the retired guardian role.');
+
+
+// Owner cleanup: profile is academic-only, seed dates move with the current day, certificates print alone, and retired guardian is absent from operation types.
+{
+ const app=readFileSync('src/App.tsx','utf8');
+ const css=readFileSync('src/design-system.css','utf8');
+ const operations=readFileSync('src/lib/operations.d.ts','utf8');
+ assert.ok(!app.includes('بماذا تفكر')&&!app.includes('What are you thinking')&&!app.includes('إعجاب')&&!app.includes('Unlike')&&!app.includes('fb-post-actions'),'Profile must not contain Facebook-style composer, likes, or post actions.');
+ assert.ok(app.includes("const tabs=['overview','academic','attendance','achievements']")&&app.includes('Academic record'),'Profile navigation must contain academic sections only.');
+ assert.ok(app.includes('const seedDate=(offset:number)')&&!/date:'2026-12-(1[4-9]|20)'/.test(app),'Demo upcoming session dates must be relative, not fixed to December 14–20.');
+ assert.ok(app.includes('certificate-print-area')&&css.includes('.certificate-print-area,.certificate-print-area *{visibility:visible!important}')&&css.includes('.certificate-print-button{display:none!important}'),'Certificate print mode must isolate the certificate from the application shell.');
+ assert.ok(app.includes('cartoon-avatar')&&app.includes('<svg viewBox="0 0 48 48"')&&!app.includes('{contactName.slice(0,1)}'),'Chat header must use an illustrated avatar, not a first-letter placeholder.');
+ assert.ok(!operations.includes("'guardian'")&&operations.includes("export type AcademyRole = 'owner' | 'admin' | 'teacher' | 'student';"),'Typed operations must not expose the retired guardian role.');
+}
