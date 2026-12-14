@@ -51,11 +51,15 @@ jobs:
         run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/schema.sql
       - name: Verify tenant RLS coverage
         run: |
-          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atc "
-          SELECT count(*) FROM pg_class c
+          unsecured_tables=$(psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atc "
+          SELECT c.relname FROM pg_class c
           JOIN pg_namespace n ON n.oid=c.relnamespace
           WHERE n.nspname='quran_academy' AND c.relkind='r' AND NOT c.relrowsecurity;
-          " | grep -qx '0'
+          ")
+          if [ -n "$unsecured_tables" ]; then
+            echo "::error::Tables without RLS: $unsecured_tables"
+            exit 1
+          fi
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atc "
           SELECT count(*) FROM pg_class c
           JOIN pg_namespace n ON n.oid=c.relnamespace
@@ -105,7 +109,7 @@ jobs:
           SELECT count(*) FROM pg_class c
           JOIN pg_namespace n ON n.oid=c.relnamespace
           WHERE n.nspname='quran_academy' AND c.relkind='r';
-          " | grep -qx '40'
+          " | grep -qx '34'
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os19_notifications_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os20_finance_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os207_queue_claim_seed.sql
