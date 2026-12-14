@@ -46,8 +46,8 @@ test('calendar controls, dates, and weekday labels follow the selected language'
   const calendar = app.slice(app.indexOf('function CalendarView('), app.indexOf('\nfunction Journal(', app.indexOf('function CalendarView(')))
   assert.match(calendar, /const locale=language==='en'\?'en-US':'ar-EG'/)
   assert.match(calendar, /localizedDays=language==='en'\?\['Sun','Mon','Tue','Wed','Thu','Fri','Sat'\]:weekDays/)
-  assert.match(calendar, /tr\('تقويم','Calendar'\)/)
-  assert.match(calendar, /tr\('اليوم','Today'\)/)
+  assert.match(calendar, /uiText\('تقويم','Calendar'\)/)
+  assert.match(calendar, /uiText\('اليوم','Today'\)/)
   assert.match(calendar, /formatCalendarDate\(selected,\{month:'long',year:'numeric'\}\)/)
   assert.doesNotMatch(calendar, /toLocaleDateString\('ar-EG'/)
 })
@@ -73,9 +73,11 @@ test('every literal Arabic Empty title and description has an English pair', () 
   const emptyBlock = i18n.match(/const emptyStateEnglish: Record<string, string> = \{([\s\S]*?)\n\}/)?.[1] ?? ''
   const translated = new Set([...emptyBlock.matchAll(/^\s*'((?:\\.|[^'])*)'\s*:/gm)].map(match => match[1]))
   const emptyProps = [...app.matchAll(/<Empty\b([^>]*)\/?>/g)].map(match => match[1])
-  const arabicLiterals = emptyProps.flatMap(props => [...props.matchAll(/\b(?:title|desc)="([^"]+)"/g)].map(match => match[1])).filter(value => /[\u0600-\u06ff]/.test(value))
-  assert.ok(arabicLiterals.length > 0, 'Expected role empty-state copy to be audited')
-  assert.deepEqual([...new Set(arabicLiterals.filter(value => !translated.has(value)))], [])
+  const localizedPairs = emptyProps.flatMap(props => [...props.matchAll(/\b(?:title|desc)=\{uiText\('([^']+)','([^']+)'\)\}/g)].map(match => ({ ar: match[1], en: match[2] })))
+  const legacyArabicLiterals = emptyProps.flatMap(props => [...props.matchAll(/\b(?:title|desc)="([^"]+)"/g)].map(match => match[1])).filter(value => /[\u0600-\u06ff]/.test(value))
+  assert.ok(localizedPairs.length > 0, 'Expected role empty-state copy to be audited')
+  assert.deepEqual(legacyArabicLiterals.filter(value => !translated.has(value)), [])
+  assert.ok(localizedPairs.every(pair => pair.en.trim().length > 0), 'Every localized empty-state title/description must have English copy')
 })
 
 test('Empty renders copy from the active language and preserves Arabic as the source language', () => {
@@ -87,9 +89,11 @@ test('Empty renders copy from the active language and preserves Arabic as the so
 
 
 test('student, teacher, and admin overview dashboards localize visible copy in English', () => {
-  assert.match(app, /function StudentPage\([\s\S]*?const \{language\}=useAcademyLanguage\(\);const tr=/)
-  assert.match(app, /function TeacherPage\([\s\S]*?const \{language\}=useAcademyLanguage\(\);const tr=/)
-  assert.match(app, /function AdminPage\([\s\S]*?const \{language\}=useAcademyLanguage\(\);const tr=/)
+  for (const [component, nextComponent] of [['StudentPage','TeacherPage'],['TeacherPage','AdminPage'],['AdminPage','App']]) {
+    const componentStart = app.indexOf('function ' + component + '(')
+    const componentEnd = nextComponent === 'App' ? app.lastIndexOf('export default function App(') : app.indexOf('function ' + nextComponent + '(', componentStart + 1)
+    assert.ok(componentStart >= 0 && componentEnd > componentStart && app.slice(componentStart, componentEnd).includes('uiText('), component + ' must use the shared active-language translation helper')
+  }
   for (const pair of [
     ["مساحة الطالب","Student space"], ["ملخص رحلتك التعليمية.","A summary of your learning journey."],
     ["الحصص القادمة","Upcoming classes"], ["نسبة الحضور","Attendance rate"],
