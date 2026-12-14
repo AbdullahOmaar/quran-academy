@@ -53,6 +53,10 @@ jobs:
       - name: Capture deployed live homepage at 390px in Arabic and English
         run: node scripts/live-home-390.mjs
         working-directory: apps/web
+      - name: Capture authenticated live 390px demo or owner-secret blocker proof
+        continue-on-error: true
+        run: node scripts/live-filled-demo-390.mjs
+        working-directory: apps/web
       - name: Run full student-teacher-admin journey
         timeout-minutes: 12
         run: node scripts/scenario-flow.mjs
@@ -81,6 +85,7 @@ jobs:
             apps/web/artifacts/academy-scenario/
             apps/web/artifacts/teacher-calendar/
             apps/web/artifacts/live-390/
+            apps/web/artifacts/live-filled-demo-390/
             apps/web/artifacts/localization-matrix/
             apps/web/artifacts/profile-social/
             apps/web/artifacts/g3-desktop-english/
