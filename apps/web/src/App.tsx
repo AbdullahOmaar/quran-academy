@@ -313,7 +313,7 @@ function Empty({title,desc}:{title:string;desc:string}){return <div className="e
 function FacebookProfile({role,initialName,userId,accountUserId,stats}:{role:'student'|'teacher';initialName:string;userId:string;accountUserId:string;stats?:{studentProgress?:number;attendanceRate?:number;studentCount?:number;averageRating?:number|null}}) {
  const {language}=useAcademyLanguage();
  const tr=(ar:string,en:string)=>language==='en'?en:ar;
- const profileDigits=(value:string|number)=>language==='en'?String(value):profileDigits(value);
+ const profileDigits=(value:string|number)=>language==='en'?String(value):formatDigits(value);
  const student=role==='student';
  const defaultBio=student?'رحلتي مع القرآن الكريم — حفظٌ ومراجعةٌ وخطوةٌ كل يوم.':'معلّم القرآن الكريم وأحكام التجويد؛ أرافق الطلاب في رحلة الحفظ والإتقان.';
  const [profile,setProfile]=useStoredState<{name:string;bio:string}>(`ward-profile-v1-${role}-${userId}`,{name:initialName,bio:defaultBio});
