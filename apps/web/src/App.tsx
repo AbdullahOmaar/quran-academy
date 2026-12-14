@@ -223,7 +223,6 @@ function HomePage({onDemoLogin,allowDemo}:{onDemoLogin:(u:User)=>void;allowDemo:
 </main><Footer/></div>}
 
 function LoginPage({onLogin,people,authConfigured,demoMode}:{onLogin:(u:User)=>void;people:AcademyPerson[];authConfigured:boolean;demoMode:boolean}) {
- const navigate=useNavigate()
  const {language,t}=useAcademyLanguage()
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[error,setError]=useState('')
  async function submit(e:FormEvent){e.preventDefault();setError('');if(authConfigured){try{const identity=await signInAcademy(email,password);const found:User={...identity};onLogin(found);navigate(roleHomes[found.role])}catch(error){setError(error instanceof Error?error.message:t('login.errorAuth'))}return}if(!demoMode){setError(t('login.errorSetup'));return}const demo=demoUsers.find(u=>u.email===email.trim());const person=people.find(p=>p.email===email.trim()&&p.active!==false);const found:User|undefined=demo||(person?{id:person.id,name:person.name,role:person.role==='طالب'?'student':'teacher',email:person.email,title:person.role}:undefined);if(!found||password!=='ward123'){setError(t('login.errorCredentials'));return}onLogin(found);navigate(roleHomes[found.role])}
@@ -283,7 +282,7 @@ function PasswordRecoveryPage({authConfigured}:{authConfigured:boolean}) {
    {error&&<div className="error-box" role="alert"><CircleAlert size={16}/>{error}</div>}
    {success&&<div className="quick-success" role="status">{success}</div>}
    {!checking&&<Button type="submit" disabled={busy}>{busy?t('recovery.working'):recoveryMode?t('recovery.updateButton'):t('recovery.sendButton')}</Button>}
-   <Link className="plain-link" to="/login" onClick={()=>navigate('/login')}>{t('recovery.backToLogin')}</Link>
+   <Link className="plain-link" to="/login">{t('recovery.backToLogin')}</Link>
   </form>
  </div><Footer/></div>
 }
