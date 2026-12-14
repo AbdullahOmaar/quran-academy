@@ -14,6 +14,7 @@ for(const item of roles){
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
  await page.getByRole('button',{name:/السوشيال|Social/}).click();
  await page.getByText('المنشورات',{exact:true}).waitFor();
+ await page.screenshot({path:path.join(out,item.role+'-social-390px.png'),fullPage:true});
  const post='اختبار السوشيال '+item.role;
  await page.getByLabel(/نص المنشور|Post text/).fill(post);
  await page.getByRole('button',{name:/نشر|Publish/}).click();
@@ -22,19 +23,18 @@ for(const item of roles){
  await badIntro.fill('https://example.com/not-a-video');
  await page.getByRole('button',{name:/حفظ الفيديو التعريفي|Save introduction video/}).click();
  await page.getByRole('alert').filter({hasText:/YouTube/}).waitFor();
- await badIntro.fill('https://www.youtube.com/watch?v=IDvV7Tvt8gM');
+ await badIntro.fill('https://www.youtube.com/watch?v=HLirYaLS8bo');
  await page.getByRole('button',{name:/حفظ الفيديو التعريفي|Save introduction video/}).click();
  await page.locator('.fb-social-player iframe').first().waitFor();
- await page.getByLabel(/عنوان الفيديو|Video title/).fill('سورة الملك — مشاري العفاسي');
+ await page.getByLabel(/عنوان الفيديو|Video title/).fill('اختبار إضافة فيديو إلى القائمة');
  await page.getByLabel(/رابط الفيديو في القائمة|Playlist video URL/).fill('https://youtu.be/IDvV7Tvt8gM');
  await page.getByRole('button',{name:/إضافة إلى القائمة|Add to playlist/}).click();
- await page.getByText('سورة الملك — مشاري العفاسي',{exact:true}).waitFor();
+ await page.getByText('اختبار إضافة فيديو إلى القائمة',{exact:true}).waitFor();
  const frame=page.locator('.fb-social-player iframe').first();
  const src=await frame.getAttribute('src');
  if(src!=='https://www.youtube-nocookie.com/embed/IDvV7Tvt8gM')throw new Error(item.role+' intro video was not normalized to the privacy-enhanced YouTube embed: '+src);
  const geometry=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,players:[...document.querySelectorAll('.fb-social-player iframe')].map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height,ratio:r.width/r.height}})}));
  if(geometry.width>390||geometry.players.some(p=>p.width>390||Math.abs(p.ratio-16/9)>.03))throw new Error(item.role+' social 390px layout failed: '+JSON.stringify(geometry));
- await page.screenshot({path:path.join(out,item.role+'-social-390px.png'),fullPage:true});
 }
 if(errors.length)throw new Error('Social profile runtime errors: '+errors.join(' | '));
 await browser.close();
