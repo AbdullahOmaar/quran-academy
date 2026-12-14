@@ -116,8 +116,12 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
         await profileTheme.waitFor({state:'visible'});
         await profileTheme.click();
         await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark'&&document.body.dataset.theme==='dark');
+        // Close the drawer so the evidence shows the dark profile itself, not a drawer overlay.
+        await page.locator('.close-side').click();
         await page.screenshot({path:path.join(out,role+'-english-dark-390.png'),fullPage:true});
-        await profileTheme.click();
+        await page.locator('.mobile-toggle').click();
+        await page.locator('.theme-mode-control').waitFor({state:'visible'});
+        await page.locator('.theme-mode-control').click();
         await page.waitForFunction(()=>document.documentElement.dataset.theme==='light'&&document.body.dataset.theme==='light');
         await page.locator('.close-side').click();
       }
