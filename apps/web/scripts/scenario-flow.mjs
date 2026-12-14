@@ -390,6 +390,35 @@ try{
    if(visible!==1)throw new Error('Teacher roster must resolve exactly one admin-created scheduled session: '+visible);
   });
   await captureSchedulingMatrix('Teacher','/teacher?tab=calendar','39-teacher-scheduled-session');
+  await check('Exact admin-created session blocks early start, starts in-window, and records each assigned student independently',async()=>{
+   const scheduledId=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').find(row=>row.title==='جلسة اختبار صلاحية الجدولة')?.id);
+   if(!scheduledId)throw new Error('Admin-created scheduled session is missing before teacher lifecycle proof');
+   const chooseSession=async()=>{await page.locator('.teacher-quick-actions .quick-session-select select').first().selectOption(scheduledId)};
+   await page.evaluate(id=>{const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');const row=rows.find(item=>item.id===id);const now=new Date();now.setDate(now.getDate()+2);const pad=v=>String(v).padStart(2,'0');row.date=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());row.time=pad(now.getHours())+':'+pad(now.getMinutes());row.status='planned';localStorage.setItem('ward-sessions-v1',JSON.stringify(rows))},scheduledId);
+   await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();await chooseSession();
+   const early=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});
+   if(!(await early.isDisabled()))throw new Error('The exact admin-created session must be blocked before its configured window');
+   await page.evaluate(id=>{const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');const row=rows.find(item=>item.id===id);const now=new Date();now.setMinutes(now.getMinutes()-5);const pad=v=>String(v).padStart(2,'0');row.date=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());row.time=pad(now.getHours())+':'+pad(now.getMinutes());localStorage.setItem('ward-sessions-v1',JSON.stringify(rows))},scheduledId);
+   await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();await chooseSession();
+   const ready=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});
+   if(await ready.isDisabled())throw new Error('The exact admin-created session must be startable inside its configured window');
+   await ready.click();await page.getByText('الحصة جارية الآن').waitFor();
+   for(const studentId of ['s1','s3','s5']){
+    await page.locator('.teacher-quick-actions .quick-session-select select').nth(1).selectOption(studentId);
+    const attendance=page.locator('.teacher-quick-actions .quick-attendance');
+    await attendance.locator('select').selectOption('present');
+    await attendance.locator('.quick-save-btn').click();
+    await attendance.getByText('الحالة المسجلة حاليًا: حاضر').waitFor();
+    const recitation=page.locator('.teacher-quick-actions .quick-recitation');
+    if(await recitation.locator('.quick-save-btn').isDisabled())throw new Error('Attended student '+studentId+' must be eligible for an independent recitation assessment');
+    await recitation.locator('.quick-save-btn').click();
+    await recitation.getByText('تم تسجيل تسميع هذا الطالب في الحصة بالفعل.').waitFor();
+    evidence.push('G1 exact scheduled session: independent present attendance and recitation saved for '+studentId);
+   }
+   const records=await page.evaluate(id=>({attendance:JSON.parse(localStorage.getItem('ward-attendance-v1')||'[]').filter(row=>row.sessionId===id),wird:JSON.parse(localStorage.getItem('ward-wird-entries-v1')||'[]').filter(row=>row.sessionId===id)}),scheduledId);
+   if(records.attendance.length!==3||records.wird.length!==3||new Set(records.attendance.map(row=>row.studentId)).size!==3||new Set(records.wird.map(row=>row.studentId)).size!==3)throw new Error('Expected three distinct attendance and recitation records for the same scheduled session: '+JSON.stringify(records));
+   evidence.push('G1 exact scheduled session lifecycle record counts '+JSON.stringify({sessionId:scheduledId,attendance:records.attendance.length,recitation:records.wird.length,studentIds:records.attendance.map(row=>row.studentId)}));
+  });
   await logout();
   await loginDemo('الطالب');
   await check('Admin-created group session is visible to the assigned student',async()=>{
