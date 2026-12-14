@@ -428,6 +428,66 @@ try{
    if(visible!==1)throw new Error('Student assignment must resolve exactly one session for Yusuf: '+visible);
   });
   await captureSchedulingMatrix('Student','/student?tab=classes','40-student-scheduled-session');
+  // G1 negative proof: the same scheduled group session is no longer visible
+  // after its authoritative roster is changed to a different student.
+  await page.evaluate(()=>{
+   const sessions=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');
+   const target=sessions.find(row=>row.title==='جلسة اختبار صلاحية الجدولة');
+   if(!target)throw new Error('Scheduled G1 fixture missing before negative roster proof');
+   target.student='مريم علي';target.studentId='s2';target.students=['مريم علي'];target.studentIds=['s2'];
+   localStorage.setItem('ward-sessions-v1',JSON.stringify(sessions));
+   const journal=JSON.parse(localStorage.getItem('ward-journal-v1')||'[]');
+   journal.push({id:'g1-other-student-journal',student:'يوسف محمد',studentId:'s2',d:'2026-12-14',s:'سورة اختبار العزل',r:'آية 1',v:'خصوصي',n:'يجب ألا يظهر لحساب يوسف لأن studentId يعود لمريم',h:''});
+   localStorage.setItem('ward-journal-v1',JSON.stringify(journal));
+  });
+  await page.reload({waitUntil:'domcontentloaded'});
+  await check('Unassigned student cannot see the scheduled session in classes or calendar',async()=>{
+   for(const route of ['/student?tab=classes','/student?tab=calendar']){
+    await page.goto(origin+route,{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+    if(await page.getByText('جلسة اختبار صلاحية الجدولة').count())throw new Error('Unassigned Yusuf can see a session rostered only to s2 at '+route);
+   }
+  });
+  await check('Journal identity is keyed by studentId, not a matching display name',async()=>{
+   await page.goto(origin+'/student?tab=journal',{waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+   if(await page.getByText('سورة اختبار العزل').count())throw new Error('A journal row with studentId=s2 leaked to Yusuf even though its display name matches him');
+  });
+  // Capture the unassigned state at 390px in both languages and both themes.
+  const captureUnassignedState=async(suffix)=>{
+   for(const [label,route] of [['classes','/student?tab=classes'],['calendar','/student?tab=calendar'],['journal','/student?tab=journal']]){
+    await page.goto(origin+route,{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+    const g1Layout=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,menuVisible:!!document.querySelector('.app-topbar .mobile-toggle'),topbarBottom:document.querySelector('.app-topbar')?.getBoundingClientRect().bottom??0,headingTop:document.querySelector('h1,h2')?.getBoundingClientRect().top??0}));
+    if(g1Layout.document>390||g1Layout.body>390||!g1Layout.menuVisible||g1Layout.headingTop<g1Layout.topbarBottom)throw new Error('G1 unassigned '+label+' '+suffix+' mobile shell/overflow failure: '+JSON.stringify(g1Layout));
+    await page.screenshot({path:path.join(out,'41-g1-unassigned-'+label+'-'+suffix+'-390px.png'),fullPage:true});
+    evidence.push('G1 unassigned '+label+' '+suffix+' 390px screenshot');
+   }
+  };
+  await page.setViewportSize({width:390,height:844});
+  await captureUnassignedState('ar-light');
+  await page.locator('.top-translate-toggle').click();
+  await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr');
+  await captureUnassignedState('en-light');
+  await page.locator('.app-topbar .mobile-toggle').click();
+  await page.locator('#academy-drawer.sidebar.open').waitFor();
+  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
+  await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark'&&document.body.dataset.theme==='dark');
+  await page.locator('#academy-drawer .close-side').click();
+  await captureUnassignedState('en-dark');
+  await page.locator('.top-translate-toggle').click();
+  await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl');
+  await captureUnassignedState('ar-dark');
+  await page.locator('.app-topbar .mobile-toggle').click();
+  await page.locator('#academy-drawer.sidebar.open').waitFor();
+  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
+  await page.waitForFunction(()=>document.documentElement.dataset.theme!=='dark'&&document.body.dataset.theme!=='dark');
+  await page.locator('#academy-drawer .close-side').click();
+  if(await page.locator('html').getAttribute('lang')!=='ar'){
+   await page.locator('.top-translate-toggle').click();
+   await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl');
+  }
+  await page.setViewportSize({width:1440,height:1000});
   await logout();
   await loginDemo('الأدمن');
   await page.goto(origin+'/admin?tab=payments',{waitUntil:'domcontentloaded'});

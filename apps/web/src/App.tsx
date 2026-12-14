@@ -30,14 +30,16 @@ function useAcademyLanguage(){
  const [language,setLocalLanguage]=useState<Language>(readLanguage)
  const t=(key:Parameters<typeof translate>[1])=>translate(language,key)
  const setLanguage=useCallback((next:Language|((current:Language)=>Language))=>{
-  const resolved=typeof next==='function'?next(language):next
+  // Resolve functional updates against the persisted source of truth, not a possibly stale hook closure.
+  const current=readLanguage()
+  const resolved=typeof next==='function'?next(current):next
   try{localStorage.setItem('ward-language-v1',resolved)}catch{}
   const direction=resolved==='ar'?'rtl':'ltr'
   document.documentElement.lang=resolved;document.documentElement.dir=direction;document.documentElement.dataset.language=resolved
   document.body.lang=resolved;document.body.dir=direction;document.body.dataset.language=resolved
   setLocalLanguage(resolved)
   window.dispatchEvent(new Event('ward-language-updated'))
- },[language])
+ },[])
  useEffect(()=>{
   const sync=()=>setLocalLanguage(readLanguage())
   window.addEventListener('ward-language-updated',sync)

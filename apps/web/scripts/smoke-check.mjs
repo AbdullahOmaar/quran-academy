@@ -205,7 +205,15 @@ assert.ok(app.includes('لا يتيح حساب الطالب إنشاء أو تع
 assert.ok(app.includes("const myPendingWirdEntries=wirdEntries.filter(entry=>myStudents.some(student=>personReferenceMatches(entry.student,entry.studentId,student.id,'طالب',people))&&entry.v==='بانتظار تقييم المعلم')"),'Teacher journal review queue must contain only pending entries from assigned students.');
 assert.ok(app.includes("sessionId:evalSession.id,sessionTitle:evalSession.title") && app.includes("evalSession.status!=='completed'") && app.includes("a.status==='present'||a.status==='late'"),'Teacher assessments must be linked to a completed session and a student marked present or late.');
 assert.ok(app.includes("const evalParticipants=evalSession?sessionStudentPeople(evalSession,people):[]"),'Evaluation roster must include every student in the selected group session.');
-console.log('PASS: assigned-student journal isolation, complete group evaluation roster, attendance gate and session-linked assessments are checked.');
+// G1-59: student visibility and journal ownership must be based on stable identity.
+// The stable ID takes precedence over a matching display name; legacy name fallback is
+// only used when the row has no studentId at all.
+assert.ok(app.includes("function personReferenceMatches(name:string,id:string|undefined,targetId:string,role:AcademyPerson['role'],people:AcademyPerson[]){if(id)return id===targetId;return uniquePersonId(name,role,people)===targetId}"),'Student ownership must prefer stable student IDs over display names.');
+assert.ok(app.includes("const mySessions=sessions.filter(s=>personReferenceMatches(s.student,s.studentId,user.id,'طالب',people)||(s.students||[]).some((name,index)=>personReferenceMatches(name,s.studentIds?.[index],user.id,'طالب',people)))"),'Student session visibility must be restricted to the primary or group roster identity.');
+assert.ok(app.includes("const myWirdEntries=wirdEntries.filter(entry=>personReferenceMatches(entry.student,entry.studentId,user.id,'طالب',people))"),'Student journal must be restricted to the authenticated student identity.');
+assert.ok(scenario.includes("Unassigned student cannot see the scheduled session in classes or calendar")&&scenario.includes("Journal identity is keyed by studentId, not a matching display name")&&scenario.includes("g1-other-student-journal"),'G1 scenario must explicitly prove negative session and journal isolation.');
+assert.ok(scenario.includes("41-g1-unassigned-")&&scenario.includes("['classes','/student?tab=classes']")&&scenario.includes("['calendar','/student?tab=calendar']")&&scenario.includes("['journal','/student?tab=journal']")&&scenario.includes("ar-light")&&scenario.includes("en-light")&&scenario.includes("en-dark")&&scenario.includes("ar-dark"),'G1 scenario must capture unassigned 390px states in Arabic/English and light/dark themes.');
+console.log('PASS: G1-59 stable-ID roster and journal isolation, including negative unassigned-user evidence.');
 
 
 // Quick recitation must be attendance-gated, active-session-only, session-linked and idempotent.
