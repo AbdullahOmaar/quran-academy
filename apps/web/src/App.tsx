@@ -347,7 +347,7 @@ function AppShell({user,onLogout,children,sessions}:{user:User;onLogout:()=>void
    const url=await uploadAccountMedia('avatar',file)
    setProfilePhoto(url)
    window.dispatchEvent(new CustomEvent('ward-profile-media-updated',{detail:{userId:user.authUserId,kind:'avatar',url}}))
-  }catch(error){setProfileMediaError(error instanceof Error?error.message:'تعذر حفظ الصورة الشخصية.')}
+  }catch{setProfileMediaError(uiText('رفع صورة الحساب غير متاح حاليًا. ستتوفر الميزة بعد تهيئة التخزين الآمن.','Profile photo upload is unavailable until secure storage is configured.'))}
  }
  useEffect(()=>{document.documentElement.dataset.theme=darkMode?'dark':'light';document.body.dataset.theme=darkMode?'dark':'light';try{localStorage.setItem('ward-theme-v1',darkMode?'dark':'light')}catch{}},[darkMode])
  useEffect(()=>{normalizeArabicDigitsInTree(document.body);const observer=new MutationObserver(()=>normalizeArabicDigitsInTree(document.body));const refresh=()=>normalizeArabicDigitsInTree(document.body);observer.observe(document.body,{subtree:true,childList:true,characterData:true});window.addEventListener('ward-language-updated',refresh);return ()=>{observer.disconnect();window.removeEventListener('ward-language-updated',refresh)}},[])
