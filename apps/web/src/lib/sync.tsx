@@ -815,11 +815,8 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
  const supabase=getClient(config);const {data:{user},error:authError}=await supabase.auth.getUser();
  if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
  const q=(table:string,columns:string)=>supabase.from(table).select(columns).eq('academy_id',config.academyId);
- const [profiles,memberships,students,teachers,halaqat,enrollments,sessions,attendance,learning,assessments]=await Promise.all([
-  supabase.from('profiles').select('id,full_name'),
-  q('academy_memberships','id,user_id,role,is_active'),
-  q('students','id,membership_id,current_level,is_active'),
-  q('teachers','id,membership_id,bio,is_active'),
+ const [directory,halaqat,enrollments,sessions,attendance,learning,assessments]=await Promise.all([
+  supabase.rpc('academy_visible_people',{p_academy_id:config.academyId}),
   q('halaqat','id,name,teacher_id,capacity,is_active'),
   q('enrollments','id,student_id,halaqa_id,status,starts_on,ends_on'),
   q('sessions','id,halaqa_id,student_id,teacher_id,title,mode,status,starts_at,ends_at,meeting_url,meeting_provider'),
@@ -827,18 +824,8 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
   q('learning_records','id,student_id,teacher_id,record_type,surah_from,ayah_from,surah_to,ayah_to,notes,homework,created_at,approval_status'),
   q('recitation_assessments','id,learning_record_id,student_id,teacher_id,overall_score,memorization_score,tajweed_score,fluency_score,focus_score,strengths,improvement_notes,homework,created_at')
  ]);
- for(const result of [profiles,memberships,students,teachers,halaqat,enrollments,sessions,attendance,learning,assessments])if(result.error)throw new Error(result.error.message);
- const profileById=new Map((profiles.data||[]).map((p:any)=>[p.id,p.full_name||'']));
- const memberById=new Map((memberships.data||[]).map((m:any)=>[m.id,m]));
- const studentsByMembership=new Map((students.data||[]).map((s:any)=>[s.membership_id,s]));
- const teachersByMembership=new Map((teachers.data||[]).map((t:any)=>[t.membership_id,t]));
- const people:AcademyWorkspaceSnapshot['people']=[];
- for(const m of memberships.data||[]){
-  if(!m.is_active||!['student','teacher'].includes(m.role))continue;
-  const row=m.role==='student'?studentsByMembership.get(m.id):teachersByMembership.get(m.id);
-  if(!row)continue;
-  people.push({id:row.id,name:profileById.get(m.user_id)||localized('مستخدم الأكاديمية','Academy member'),role:m.role==='student'?'طالب':'معلم',email:'',active:Boolean(row.is_active)});
- }
+ for(const result of [directory,halaqat,enrollments,sessions,attendance,learning,assessments])if(result.error)throw new Error(result.error.message);
+ const people:AcademyWorkspaceSnapshot['people']=(directory.data||[]).map((p:any)=>({id:p.person_id,name:p.full_name||localized('مستخدم الأكاديمية','Academy member'),role:p.role==='student'?'طالب':'معلم',email:'',active:Boolean(p.is_active)}));
  const personName=new Map(people.map(p=>[p.id,p.name]));
  const activeEnrollments=(enrollments.data||[]).filter((e:any)=>e.status==='active');
  const groups:AcademyWorkspaceSnapshot['groups']=(halaqat.data||[]).map((h:any)=>{
@@ -854,7 +841,6 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
  const assessmentsOut:AcademyWorkspaceSnapshot['assessments']=(assessments.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,learningRecordId:r.learning_record_id,overall:r.overall_score,memorization:r.memorization_score,tajweed:r.tajweed_score,fluency:r.fluency_score,focus:r.focus_score,strengths:r.strengths||'',improvement:r.improvement_notes||'',homework:r.homework||'',createdAt:r.created_at}));
  return {people,groups,sessions:sessionsOut,attendance:attendanceOut,learning:learningOut,assessments:assessmentsOut};
 }
-
 
 export type AcademyProfileSocial = {introVideoUrl:string;playlist:Array<{id:string;title:string;url:string}>;posts:Array<{id:string;body:string;createdAt:string}>};
 function getProfileSocialContext(){const config=readConfig();if(!config)throw new Error(localized('ملف الحساب السحابي غير مهيأ.','Cloud profile is not configured.'));return {client:getClient(config),academyId:config.academyId};}
