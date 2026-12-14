@@ -511,6 +511,7 @@ export async function restoreAcademySession(): Promise<AcademyAuthIdentity | nul
   try {
     const identity = await resolveAcademyIdentity(supabase, data.user, config)
     activeAuthUserId = identity.authUserId
+    void flushTypedOutbox()
     return identity
   } catch {
     activeAuthUserId = null
@@ -523,6 +524,10 @@ export async function signOutAcademy(): Promise<void> {
   const config = readConfig()
   if (!config) return
   activeAuthUserId = null
+  if (typedFlushTimer !== null) {
+    window.clearTimeout(typedFlushTimer)
+    typedFlushTimer = null
+  }
   try { await getClient(config).auth.signOut() } catch { /* local logout continues */ }
 }
 
