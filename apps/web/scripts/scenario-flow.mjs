@@ -89,7 +89,7 @@ const captureSchedulingMatrix=async(label,route,prefix)=>{
  await page.setViewportSize({width:1440,height:1000});
 };
 
-const logout=async()=>{await page.locator('.screen-menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
+const logout=async()=>{await page.setViewportSize({width:390,height:844});await page.locator('.screen-menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
 try{
  const loggedOutPageErrors=[];
  page.on('pageerror',error=>loggedOutPageErrors.push(error.message));
