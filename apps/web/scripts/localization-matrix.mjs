@@ -14,17 +14,17 @@ const errors=[];
 page.on('pageerror',error=>errors.push(error.message));
 
 const roles=[
- {key:'student',label:'الطالب',home:'/student',routes:[
+ {key:'student',label:'الطالب',labelEn:'Student',home:'/student',routes:[
   ['overview','/student'],['calendar','/student?tab=calendar'],['classes','/student?tab=classes'],
   ['journal','/student?tab=journal'],['evaluations','/student?tab=evaluations'],['chat','/student?tab=chat'],
   ['profile','/student?tab=profile'],['payments','/student?tab=payments'],['certificates','/student?tab=certificates']
  ],screens:['overview','calendar','journal','chat','profile']},
- {key:'teacher',label:'المعلم',home:'/teacher',routes:[
+ {key:'teacher',label:'المعلم',labelEn:'Teacher',home:'/teacher',routes:[
   ['overview','/teacher'],['calendar','/teacher?tab=calendar'],['students','/teacher?tab=students'],
   ['assessments','/teacher?tab=student-evaluations'],['reviews','/teacher?tab=reviews'],
   ['chat','/teacher?tab=chat'],['profile','/teacher?tab=profile']
  ],screens:['overview','calendar','assessments','chat','profile']},
- {key:'admin',label:'الأدمن',home:'/admin',routes:[
+ {key:'admin',label:'الأدمن',labelEn:'Admin',home:'/admin',routes:[
   ['overview','/admin'],['people','/admin?tab=people'],['groups','/admin?tab=groups'],
   ['calendar','/admin?tab=calendar'],['sessions','/admin?tab=sessions'],
   ['postponements','/admin?tab=postponements'],['records','/admin?tab=records'],
@@ -102,7 +102,8 @@ const audit=[];
 for(const role of roles){
  await page.goto(origin,{waitUntil:'domcontentloaded'});await waitReady();
  await page.locator('button.demo-home-action').first().waitFor({state:'visible'});
- const demoCard=page.locator('.demo-home-card').filter({hasText:role.label}).first();
+ const loginLanguage=await page.locator('html').getAttribute('lang');
+ const demoCard=page.locator('.demo-home-card').filter({hasText:loginLanguage==='en'?role.labelEn:role.label}).first();
  const demo=demoCard.locator('button.demo-home-action');
  if(!(await demo.count())) throw new Error('Demo login card/button missing for '+role.key);
  await demo.click();await page.goto(origin+role.home,{waitUntil:'domcontentloaded'});await waitReady();
