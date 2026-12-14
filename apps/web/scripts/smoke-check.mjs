@@ -234,6 +234,7 @@ assert.ok(app.includes("setNotificationSyncError(uiText('تعذرت مزامنة
 console.log('PASS: teacher student progress and journal review empty state remain teacher-scoped.');
 assert.ok(app.includes("people.length?people.map(p=><details className=\"person-profile-card\"") && app.includes("'No users yet'"),'Admin users must show a designed empty state.');
 assert.ok(app.includes("groups.length?groups.map(g=><article className=\"group-card\"") && app.includes("'No groups yet'"),'Admin groups must show a designed empty state.');
+assert.ok(app.includes("<Empty title={uiText('لا يوجد مستخدمون بعد','No users yet')}") && app.includes("<Empty title={uiText('لا توجد حلقات بعد','No groups yet')}") ,'Admin empty states must use the shared accessible Empty component rather than inline placeholder text.');
 
 
 // Role navigation must expose all implemented role pages, and reminders must be stoppable.
