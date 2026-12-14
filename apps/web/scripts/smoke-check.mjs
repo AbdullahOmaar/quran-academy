@@ -409,7 +409,7 @@ assert.ok(reportService.includes('loadAcademyReports')&&reportService.includes("
 assert.ok(app.includes('loadAcademyReports()')&&app.includes('تعذر التحقق من المصدر السحابي')&&app.includes('المصدر: الجداول الموحدة'),'Authenticated reports must distinguish cloud data from local demo data and never silently label local data as cloud.');
 
 
-assert.ok(app.includes("setError(uiText('تعذر إرسال إثبات الدفع حاليًا.")&&!app.includes("setError(e instanceof Error?e.message"),'Payment submission must never expose raw backend errors.');
+assert.ok(app.includes("catch{setError(uiText('تعذر إرسال إثبات الدفع حاليًا.")&&!app.includes("catch(error){setError(error instanceof Error?error.message"),'Payment submission must never expose raw backend errors.');
 assert.ok(app.includes("setPersonError(uiText('تعذر إنشاء الحساب حاليًا.")&&!app.includes("setPersonError(error instanceof Error?error.message"),'Account creation must never expose raw backend errors.');
 assert.ok(app.includes("className=\"feature-coming-soon\"")&&app.includes("uiText('قريبًا','Coming soon')")&&styles.includes('.feature-coming-soon{'),'Unavailable direct payment must use a designed Coming soon status while preserving manual transfer proof.');
 assert.ok(app.includes("https://www.youtube.com/watch?v=IDvV7Tvt8gM")&&!app.includes('HLirYaLS8bo'),'Demo profile playlist must use the verified official Alafasy Surah Al-Mulk video, not the unavailable seed.');
