@@ -35,7 +35,6 @@ export default function LearningModulesPage({user,people,demo}:Props){
  const [submissionText,setSubmissionText]=useState<Record<string,string>>({}),[feedback,setFeedback]=useState<Record<string,string>>({})
  const [periodStart,setPeriodStart]=useState(new Date(Date.now()-7*86400000).toISOString().slice(0,10)),[periodEnd,setPeriodEnd]=useState(new Date().toISOString().slice(0,10)),[reportStudent,setReportStudent]=useState('')
  const studentPeople=people.filter(p=>p.role==='طالب'&&p.active!==false)
- const teacherPeople=people.filter(p=>p.role==='معلم'&&p.active!==false)
  const nameOf=(personId:string)=>people.find(p=>p.id===personId)?.name||personId
  const mine=useMemo(()=>homework.filter(h=>user.role==='admin'||(user.role==='teacher'?h.teacherId===user.id:h.studentId===user.id)),[homework,user])
  const myReports=useMemo(()=>reports.filter(r=>user.role!=='student'||r.studentId===user.id),[reports,user])
