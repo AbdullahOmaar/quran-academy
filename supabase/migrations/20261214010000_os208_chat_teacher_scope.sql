@@ -1,6 +1,10 @@
 -- OS-208: bind teacher access to the exact teacher_id on each chat conversation.
 -- A teacher assigned to a student must not read or write another teacher's thread.
 begin;
+drop policy if exists "scoped read conversations" on quran_academy.conversations;
+drop policy if exists "assigned participants create conversations" on quran_academy.conversations;
+drop policy if exists "scoped read messages" on quran_academy.messages;
+drop policy if exists "participants send messages as self" on quran_academy.messages;
 create policy "scoped read conversations" on quran_academy.conversations for select to authenticated
 using (private.is_academy_admin(academy_id)
   or private.is_student_self(academy_id,student_id)
