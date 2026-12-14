@@ -409,6 +409,10 @@ assert.ok(reportService.includes('loadAcademyReports')&&reportService.includes("
 assert.ok(app.includes('loadAcademyReports()')&&app.includes('تعذر التحقق من المصدر السحابي')&&app.includes('المصدر: الجداول الموحدة'),'Authenticated reports must distinguish cloud data from local demo data and never silently label local data as cloud.');
 
 
+assert.ok(app.includes("setError(uiText('تعذر إرسال إثبات الدفع حاليًا.")&&!app.includes("setError(e instanceof Error?e.message"),'Payment submission must never expose raw backend errors.');
+assert.ok(app.includes("setPersonError(uiText('تعذر إنشاء الحساب حاليًا.")&&!app.includes("setPersonError(error instanceof Error?error.message"),'Account creation must never expose raw backend errors.');
+assert.ok(app.includes("className=\"feature-coming-soon\"")&&app.includes("uiText('قريبًا','Coming soon')")&&styles.includes('.feature-coming-soon{'),'Unavailable direct payment must use a designed Coming soon status while preserving manual transfer proof.');
+
 // Owner UX directive: every screen form is a closed-by-default disclosure.
 assert.ok((app.match(/<details className="form-disclosure"><summary>[^<]+<\/summary><form/g)||[]).length>=10&&!app.includes('إظهار النموذج')&&app.includes('<form className="login-card" onSubmit={submit}>')&&app.includes('<form className="chat-compose"')&&styles.includes('.form-disclosure>summary')&&styles.includes('.form-disclosure[open]>summary'),'Named forms are closed by default while login and chat remain open.');
 assert.ok((app.match(/overview-dashboard-grid/g)||[]).length>=3&&styles.includes('.overview-dashboard-card'),'Student, teacher and admin overview pages must render real, spaced dashboard metric cards.');
