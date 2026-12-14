@@ -684,6 +684,30 @@ begin
       if not exists (select 1 from quran_academy.teachers t where t.academy_id=v_op.academy_id and t.id=(v_data->>'teacherId')::uuid and t.is_active) then
         raise exception using errcode = '42501', message = 'teacher is not active in this academy';
       end if;
+      if v_membership.role = 'teacher' and not (
+        exists (
+          select 1 from quran_academy.sessions assigned_session
+          where assigned_session.academy_id = v_op.academy_id
+            and assigned_session.student_id = (v_data->>'studentId')::uuid
+            and assigned_session.teacher_id = v_actor_teacher
+            and assigned_session.status <> 'cancelled'
+        )
+        or exists (
+          select 1
+          from quran_academy.enrollments e
+          join quran_academy.halaqat h
+            on h.academy_id = e.academy_id and h.id = e.halaqa_id
+          where e.academy_id = v_op.academy_id
+            and e.student_id = (v_data->>'studentId')::uuid
+            and e.status = 'active'
+            and e.starts_on <= current_date
+            and (e.ends_on is null or e.ends_on >= current_date)
+            and h.teacher_id = v_actor_teacher
+            and h.is_active = true
+        )
+      ) then
+        raise exception using errcode = '42501', message = 'teacher is not assigned to this student';
+      end if;
       insert into quran_academy.sessions (
         id, academy_id, student_id, teacher_id, title, mode, starts_at, ends_at, created_by, client_operation_id
       ) values (
