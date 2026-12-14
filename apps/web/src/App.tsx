@@ -80,7 +80,7 @@ function hasScheduleConflict(sessions:SessionRecord[],candidate:{teacher:string;
 function NumericValue({children,className=''}:{children:ReactNode;className?:string}){return <bdi dir="ltr" className={`numeric-ltr ${className}`}>{children}</bdi>}
 
 function ScoreValue({value}:{value:number|string}){return <bdi dir="ltr" data-digit-locale="western" className="score-value">{formatScoreDigits(value)}/5</bdi>}
-function DateValue({value}:{value:string}){return <bdi dir="ltr" className="date-value">{journalDateLabel(value)}</bdi>}
+function DateValue({value}:{value:string}){return <bdi dir="ltr" className="date-value">{journalDateLabel(value,document.documentElement.lang==='en'?'en':'ar')}</bdi>}
 
 
 
