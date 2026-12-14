@@ -85,6 +85,7 @@ try{
   if(await page.locator('.teacher-quick-actions,.quick-attendance,.quick-recitation').count())throw new Error('Attendance and recitation forms must not render on the overview');
   const order=await page.locator('.teacher-overview').evaluate(root=>['.compact-stats','.compact-links','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
   if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
+  await page.getByRole('button',{name:/فتح الملف الشخصي لـ الشيخ أحمد/}).click();await page.locator('.fb-profile').waitFor();if(!page.url().includes('/teacher?tab=profile'))throw new Error('Teacher general information card must open the profile route.');await page.goto(origin+'/teacher',{waitUntil:'domcontentloaded'});
  });
  await page.screenshot({path:path.join(out,'02-teacher-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
@@ -228,6 +229,7 @@ try{
   await page.getByText('أهلًا يوسف').waitFor();
   const order=await page.locator('.student-overview').evaluate(root=>['.compact-stats','.compact-links','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
   if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Student overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
+  await page.getByRole('button',{name:/فتح الملف الشخصي لـ يوسف/}).click();await page.locator('.fb-profile').waitFor();if(!page.url().includes('/student?tab=profile'))throw new Error('Student general information card must open the profile route.');await page.goto(origin+'/student',{waitUntil:'domcontentloaded'});
  });
  await page.screenshot({path:path.join(out,'06-student-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
