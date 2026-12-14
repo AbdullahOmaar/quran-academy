@@ -60,8 +60,8 @@ for(const role of roles){
   if(!(await page.getByPlaceholder('اكتب إجابتك أو وصف التسميع').isVisible()))
    throw new Error('Student does not see the pending assignment answer field.');
   const submittedCard=page.locator('article').filter({hasText:'تسميع سورة النبأ — بانتظار مراجعة المعلم'});
-  const submittedContent=submittedCard.locator('p').filter({hasText:'تمت مراجعة الآيات 1–10 وتسجيل التسميع.'});
-  if(!(await submittedContent.count())||!(await submittedContent.first().isVisible()))
+  const submittedText=(await submittedCard.innerText()).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+  if(!submittedText.includes('تمت مراجعة الآيات 1–10 وتسجيل التسميع.'))
    throw new Error('Student does not see the submitted homework content: '+JSON.stringify(await submittedCard.innerText()));
  }
  if(role.key==='teacher'){
