@@ -483,8 +483,10 @@ try{
   await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
   await page.waitForFunction(()=>document.documentElement.dataset.theme!=='dark'&&document.body.dataset.theme!=='dark');
   await page.locator('#academy-drawer .close-side').click();
-  await page.locator('.top-translate-toggle').click();
-  await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl');
+  if(await page.locator('html').getAttribute('lang')!=='ar'){
+   await page.locator('.top-translate-toggle').click();
+   await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl');
+  }
   await page.setViewportSize({width:1440,height:1000});
   await logout();
   await loginDemo('الأدمن');
