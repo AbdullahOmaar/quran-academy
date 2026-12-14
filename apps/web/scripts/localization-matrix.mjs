@@ -62,8 +62,10 @@ const assertShell=async(label,lang,theme)=>{
  await waitReady();
  const result=await page.evaluate(()=>{
   const top=document.querySelector('.app-topbar');
-  const controls=['.mobile-toggle','.top-avatar-button','.notification-wrap button','.top-translate-toggle'];
+  const main=document.querySelector('.dashboard-content');
+  const controls=['.top-avatar-button','.notification-wrap button','.top-translate-toggle'];
   const missing=controls.filter(s=>!top?.querySelector(s));
+  if(!main?.querySelector('.screen-menu-toggle')||top?.querySelector('.mobile-toggle'))missing.push('in-screen-menu');
   const html=document.documentElement;
   return {width:innerWidth,documentWidth:html.scrollWidth,bodyWidth:document.body.scrollWidth,
     lang:html.lang,dir:html.dir,theme:html.dataset.theme,missing,
