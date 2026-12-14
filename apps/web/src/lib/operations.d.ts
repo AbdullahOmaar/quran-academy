@@ -1,4 +1,4 @@
-export type AcademyRole = 'owner' | 'admin' | 'teacher' | 'student' | 'guardian';
+export type AcademyRole = 'owner' | 'admin' | 'teacher' | 'student';
 export type AttendanceStatus = 'present' | 'absent' | 'late' | 'excused';
 export type LearningRecordType = 'memorization' | 'revision' | 'recitation';
 
