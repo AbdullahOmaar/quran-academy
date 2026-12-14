@@ -141,9 +141,9 @@ assert.ok(app.includes("window.addEventListener('storage',onStorage)") && app.in
 
 assert.ok(app.includes('normalizeStoredValue<T>') && app.includes('filter((item):item is Record<string,unknown>'),'Persisted record collections must discard null entries and recover missing IDs.');
 assert.ok(app.includes("if(!chats.some(chat=>chat.id===selectedChat))setSelectedChat(chats[0]?.id||'')"),'Admin chat selection must recover when its previously selected user no longer exists.');
-assert.ok(app.includes('coverInput.current?.click()') && app.includes("uploadAccountMedia('cover'") && app.includes("loadAccountMedia('cover')") && !app.includes('URL.createObjectURL(file)'),'Profile cover must persist to account storage and reload rather than rely on a temporary object URL.');
+assert.ok(app.includes("uploadAccountMedia('avatar'") && app.includes("loadAccountMedia('avatar')") && !app.includes('coverInput') && !app.includes('saveCover') && !app.includes('URL.createObjectURL(file)'),'Academic profile must persist and reload its avatar while removing the legacy cover editor.');
 assert.ok(design.includes('prefers-reduced-motion:reduce') && design.includes(':focus-visible'),'Accessibility must include reduced-motion support and visible keyboard focus.');
-console.log('PASS: malformed local records, stale chat selection, profile cover upload and accessibility regressions are checked.');
+console.log('PASS: malformed local records, stale chat selection, academic avatar persistence and accessibility regressions are checked.');
 
 // Logged-out route regression: page components must not be constructed before auth is verified.
 assert.ok(app.includes('function RoleRoute({user,role,render}') && app.includes('if(!user?.id)return <Navigate to="/login" replace/>'),'Protected role routes must redirect logged-out or invalid sessions before rendering page components.');
