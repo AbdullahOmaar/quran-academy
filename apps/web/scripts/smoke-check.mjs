@@ -430,3 +430,11 @@ console.log('PASS: owner drawer containment and left-to-right appbar action orde
  assert.ok(app.includes('useEffect(()=>{if(!demoMode)return;setPeople(current=>{const known=new Set(current.map(person=>person.email.toLowerCase()))')&&app.includes('useEffect(()=>{if(!demoMode)return;setPeople(rows=>{const known=new Set(rows.map(r=>r.email.toLowerCase()))'),'No demo people may be auto-injected when explicit demo mode is off.');
 assert.ok(!app.includes("path=\"/guardian/*\"")&&!app.includes("بوابة ولي الأمر")&&!app.includes("role:'guardian'")&&!app.includes("guardianStudentId"),'Retired guardian role must not expose an app route, role selector, or account-creation flow.');
 assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes("guardian_student_roster")&&!sync.includes("role === 'guardian'"),'Authenticated app identity must reject the retired guardian role.');
+
+ 
+// G1 / #57: malformed teacher session metadata must render explicit localized fallbacks.
+const teacherPage=app.slice(app.indexOf('function TeacherPage'),app.indexOf('function AdminPage'));
+assert.ok(teacherPage.includes("s.title||tr('حصة بدون عنوان','Untitled class')"),'Teacher calendar cards must not concatenate an absent session title into literal undefined.');
+assert.ok(teacherPage.includes("s.duration!=null?`${s.duration} ${tr('دقيقة','min')}`:tr('المدة غير محددة','Duration not set')"),'Teacher calendar cards must render a localized fallback for missing duration.');
+assert.ok(teacherPage.includes("s.time?formatTime(s.time):tr('الوقت غير محدد','Time not set')"),'Teacher calendar cards must render a localized fallback for missing time.');
+console.log('PASS: teacher calendar malformed session metadata has explicit Arabic/English fallbacks.');
