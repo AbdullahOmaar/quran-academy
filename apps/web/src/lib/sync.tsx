@@ -854,3 +854,34 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
  const assessmentsOut:AcademyWorkspaceSnapshot['assessments']=(assessments.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,learningRecordId:r.learning_record_id,overall:r.overall_score,memorization:r.memorization_score,tajweed:r.tajweed_score,fluency:r.fluency_score,focus:r.focus_score,strengths:r.strengths||'',improvement:r.improvement_notes||'',homework:r.homework||'',createdAt:r.created_at}));
  return {people,groups,sessions:sessionsOut,attendance:attendanceOut,learning:learningOut,assessments:assessmentsOut};
 }
+
+
+export type AcademyProfileSocial = {introVideoUrl:string;playlist:Array<{id:string;title:string;url:string}>;posts:Array<{id:string;body:string;createdAt:string}>};
+function getProfileSocialContext(){const config=readConfig();if(!config)throw new Error(localized('ملف الحساب السحابي غير مهيأ.','Cloud profile is not configured.'));return {client:getClient(config),academyId:config.academyId};}
+export async function loadAcademyProfileSocial(ownerUserId:string):Promise<AcademyProfileSocial>{
+ const {client,academyId}=getProfileSocialContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول لعرض الملف.','Sign in to view the profile.'));
+ const [posts,videos]=await Promise.all([
+  client.from('profile_posts').select('id,body,created_at').eq('academy_id',academyId).eq('owner_user_id',ownerUserId).eq('is_published',true).order('created_at',{ascending:false}).limit(50),
+  client.from('profile_videos').select('id,kind,title,video_url,position').eq('academy_id',academyId).eq('owner_user_id',ownerUserId).order('position',{ascending:true}).limit(100)
+ ]);
+ if(posts.error)throw new Error(posts.error.message);if(videos.error)throw new Error(videos.error.message);
+ const rows=videos.data||[];
+ return {introVideoUrl:rows.find((r:any)=>r.kind==='intro')?.video_url||'',playlist:rows.filter((r:any)=>r.kind==='playlist').map((r:any)=>({id:r.id,title:r.title,url:r.video_url})),posts:(posts.data||[]).map((r:any)=>({id:r.id,body:r.body,createdAt:r.created_at}))};
+}
+export async function createAcademyProfilePost(body:string):Promise<void>{
+ const {client,academyId}=getProfileSocialContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const {error}=await client.from('profile_posts').insert({academy_id:academyId,owner_user_id:user.id,body:body.trim(),is_published:true});if(error)throw new Error(error.message);
+}
+export async function saveAcademyProfileIntroVideo(url:string):Promise<void>{
+ const {client,academyId}=getProfileSocialContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const {error}=await client.from('profile_videos').upsert({academy_id:academyId,owner_user_id:user.id,kind:'intro',title:localized('الفيديو التعريفي','Introduction video'),video_url:url.trim(),position:0},{onConflict:'academy_id,owner_user_id,kind,position'});if(error)throw new Error(error.message);
+}
+export async function addAcademyProfilePlaylistVideo(title:string,url:string):Promise<void>{
+ const {client,academyId}=getProfileSocialContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const {data:last,error:lastError}=await client.from('profile_videos').select('position').eq('academy_id',academyId).eq('owner_user_id',user.id).eq('kind','playlist').order('position',{ascending:false}).limit(1).maybeSingle();if(lastError)throw new Error(lastError.message);
+ const {error}=await client.from('profile_videos').insert({academy_id:academyId,owner_user_id:user.id,kind:'playlist',title:title.trim(),video_url:url.trim(),position:(last?.position??0)+1});if(error)throw new Error(error.message);
+}
+export async function deleteAcademyProfileVideo(id:string):Promise<void>{
+ const {client,academyId}=getProfileSocialContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const {error}=await client.from('profile_videos').delete().eq('academy_id',academyId).eq('owner_user_id',user.id).eq('id',id);if(error)throw new Error(error.message);
+}
