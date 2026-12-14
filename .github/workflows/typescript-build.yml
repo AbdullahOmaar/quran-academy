@@ -47,6 +47,9 @@ jobs:
       - name: Capture responsive profile screenshots and assert shell geometry
         run: node scripts/visual-layout.mjs
         working-directory: apps/web
+      - name: Capture deployed live homepage at 390px in Arabic and English
+        run: node scripts/live-home-390.mjs
+        working-directory: apps/web
       - name: Run full student-teacher-admin journey
         timeout-minutes: 12
         run: node scripts/scenario-flow.mjs
@@ -58,5 +61,6 @@ jobs:
           path: |
             apps/web/artifacts/profile-layout/
             apps/web/artifacts/academy-scenario/
+            apps/web/artifacts/live-390/
           if-no-files-found: warn
           retention-days: 14
