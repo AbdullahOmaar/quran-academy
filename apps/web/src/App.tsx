@@ -193,6 +193,26 @@ const initialSessions:SessionRecord[]=[
  {id:'session-008',title:'إتقان مخارج الحروف',student:'خالد سمير',studentId:'s5',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',groupId:'group-noor',groupName:'حلقة النور',date:seedDate(4),time:'19:00',duration:45,mode:'online',meetingUrl:'',status:'planned'},
  {id:'session-009',title:'مراجعة وتثبيت الحفظ',student:'سارة محمود',studentId:'s4',students:['يوسف محمد','سارة محمود','مريم علي'],studentIds:['s1','s4','s2'],teacher:'الشيخ حسن علي',teacherId:'t3',groupId:'group-itqan',groupName:'حلقة الإتقان',date:seedDate(6),time:'16:00',duration:60,mode:'in_person',meetingUrl:'',status:'planned'}
 ];
+const seedTimestamp=(offset:number,time='19:05')=>new Date(seedDate(offset)+'T'+time+':00').toISOString();
+const initialAttendance:AttendanceRecord[]=[
+ {id:'att-001',sessionId:'session-006',student:'يوسف محمد',studentId:'s1',status:'present',markedAt:seedTimestamp(-2)},
+ {id:'att-002',sessionId:'session-006',student:'عمر خالد',studentId:'s3',status:'present',markedAt:seedTimestamp(-2)},
+ {id:'att-003',sessionId:'session-007',student:'مريم علي',studentId:'s2',status:'present',markedAt:seedTimestamp(-3,'17:35')},
+ {id:'att-004',sessionId:'session-007',student:'سارة محمود',studentId:'s4',status:'late',markedAt:seedTimestamp(-3,'17:40')}
+];
+const initialAssessments:TeacherAssessment[]=[
+ {id:'assessment-001',student:'يوسف محمد',studentId:'s1',teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',sessionId:'session-006',sessionTitle:'مراجعة سورة الفاتحة وأوائل البقرة',score:'ممتاز',memorization:5,tajweed:4,fluency:5,focus:5,note:'حفظ متقن مع ملاحظة بسيطة في أحكام المد.',homework:'مراجعة الآيات 1–5 من سورة البقرة.',date:seedDate(-2)},
+ {id:'assessment-002',student:'مريم علي',studentId:'s2',teacher:'الأستاذة مريم خالد',teacherId:'t2',sessionId:'session-007',sessionTitle:'تسميع جزء تبارك',score:'جيد جدًا',memorization:4,tajweed:5,fluency:4,focus:5,note:'تحسن واضح في مخارج الحروف والوقف.',homework:'مراجعة سورة الملك.',date:seedDate(-3)}
+];
+const initialTeacherReviews:TeacherReview[]=[
+ {id:'review-001',student:'يوسف محمد',studentId:'s1',teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',sessionId:'session-006',sessionTitle:'مراجعة سورة الفاتحة وأوائل البقرة',rating:5,comment:'شرح واضح ومتابعة ممتازة.',date:seedDate(-2)},
+ {id:'review-002',student:'مريم علي',studentId:'s2',teacher:'الأستاذة مريم خالد',teacherId:'t2',sessionId:'session-007',sessionTitle:'تسميع جزء تبارك',rating:5,comment:'حصة مفيدة وتشجيع مستمر.',date:seedDate(-3)}
+];
+const initialWirdEntries:WirdEntry[]=[
+ {id:'wird-demo-1',student:'يوسف محمد',studentId:'s1',sessionId:'session-006',d:seedDate(-2),s:'سورة البقرة',r:'الآيات 1 – 5',v:'ممتاز',n:'أداء ثابت مع مراجعة المدود في الآية الرابعة.',h:'مراجعة الآيات 1 – 5.'},
+ {id:'wird-demo-2',student:'يوسف محمد',studentId:'s1',sessionId:'session-006',d:seedDate(-4),s:'سورة البقرة',r:'الآيات 6 – 10',v:'جيد جدًا',n:'تحسن ملحوظ في ضبط أواخر الآيات.',h:'تثبيت الآيات بالتكرار.'},
+ {id:'wird-demo-3',student:'يوسف محمد',studentId:'s1',sessionId:'session-006',d:seedDate(-6),s:'سورة الفاتحة',r:'السورة كاملة',v:'ممتاز',n:'تم تحسين مخارج الحروف والوقف.',h:'الاستمرار على المراجعة اليومية.'}
+];
 type ChatSenderRole='student'|'teacher'|'unknown';
 function decodeChatMessage(raw:string){const match=raw.match(/^\[\[chat:v1\|(student|teacher)\|([^\]]+)\]\](.*)$/s);if(!match)return {role:'unknown' as ChatSenderRole,sender:'مرسل سابق غير محدد',text:raw};try{return {role:match[1] as ChatSenderRole,sender:decodeURIComponent(match[2]),text:match[3]}}catch{return {role:'unknown' as ChatSenderRole,sender:'مرسل غير محدد',text:raw}}}
 function encodeChatMessage(role:'student'|'teacher',sender:string,text:string){return '[[chat:v1|'+role+'|'+encodeURIComponent(sender)+']]'+text}
@@ -790,11 +810,7 @@ export default function App(){
  const [invoices,setInvoices]=useAcademyInvoices(authConfigured&&!demoUser?authScope:undefined);
  useEffect(()=>{if(!authConfigured||!user)return;let active=true;void loadAcademyFinance(people).then(rows=>{if(active)setInvoices(rows)}).catch(error=>console.warn('[Wird finance] load failed',error));return()=>{active=false}},[authConfigured,user?.authUserId,user?.id,people]);
  const [certificates,setCertificates]=useAcademyCertificates(authConfigured&&!demoUser?authScope:undefined);
- const [wirdEntries,setWirdEntries]=useStoredState<WirdEntry[]>(authConfigured&&!demoUser?`ward-journal-auth-${authScope}`:'ward-journal-v1',demoUser?[
-  {id:'wird-demo-1',student:'يوسف محمد',d:'12 ديسمبر 2026',s:'سورة البقرة',r:'الآيات 1 – 5',v:'ممتاز',n:'أداء ثابت مع مراجعة المدود في الآية الرابعة.',h:'مراجعة الآيات 1 – 5.'},
-  {id:'wird-demo-2',student:'يوسف محمد',d:'10 ديسمبر 2026',s:'سورة البقرة',r:'الآيات 6 – 10',v:'جيد جدًا',n:'تحسن ملحوظ في ضبط أواخر الآيات.',h:'تثبيت الآيات بالتكرار.'},
-  {id:'wird-demo-3',student:'يوسف محمد',d:'8 ديسمبر 2026',s:'سورة الفاتحة',r:'السورة كاملة',v:'ممتاز',n:'تم تحسين مخارج الحروف والوقف.',h:'الاستمرار على المراجعة اليومية.'}
- ]:[])
+ const [wirdEntries,setWirdEntries]=useStoredState<WirdEntry[]>(authConfigured&&!demoUser?`ward-journal-auth-${authScope}`:'ward-journal-v1',demoUser?initialWirdEntries:[])
  useEffect(()=>{
   const migrate=<T extends {student:string;studentId?:string}>(rows:T[])=>rows.map(row=>row.studentId?row:{...row,studentId:uniquePersonId(row.student,'طالب',people)});
   setSessions(rows=>{const next=rows.map(row=>{const names=row.students?.length?row.students:[row.student];const ids=names.map(name=>uniquePersonId(name,'طالب',people));return {...row,teacherId:row.teacherId||uniquePersonId(row.teacher,'معلم',people),studentId:row.studentId||uniquePersonId(row.student,'طالب',people),studentIds:row.studentIds||(ids.every((id):id is string=>Boolean(id))?ids as string[]:undefined)}});return next.some((row,i)=>row.teacherId!==rows[i].teacherId||row.studentId!==rows[i].studentId||row.studentIds!==rows[i].studentIds)?next:rows});
