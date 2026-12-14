@@ -10,6 +10,8 @@ test('language preference is restored and applied to the full document', () => {
   assert.match(app, /useState<Language>\(readLanguage\)/)
   assert.match(app, /document\.documentElement\.lang=language/)
   assert.match(app, /document\.documentElement\.dir=direction/)
+  assert.match(app, /document\.body\.lang=language/)
+  assert.match(app, /document\.body\.dir=direction/)
   assert.match(app, /document\.body\.dir=direction/)
   assert.match(app, /localStorage\.setItem\('ward-language-v1',language\)/)
   assert.match(i18n, /localStorage\.getItem\('ward-language-v1'\)/)
