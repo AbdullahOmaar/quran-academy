@@ -354,7 +354,7 @@ try{
  await page.screenshot({path:path.join(out,'10-admin-overview-mobile-390px.png'),fullPage:true});
  await page.setViewportSize({width:1440,height:1000});
  await page.goto(origin+'/admin?tab=chats',{waitUntil:'domcontentloaded'});
- await check('Admin can inspect the selected student conversation',async()=>{await page.locator('.admin-chat-preview .bubble').filter({hasText:'رسالة متابعة من المعلم'}).waitFor();await page.locator('.admin-chat-preview .bubble').filter({hasText:'تم استلام الرسالة، جزاكم الله خيرًا'}).waitFor()});
+ await check('Admin can inspect the selected student conversation without leaking another teacher pair',async()=>{await page.locator('.admin-chat-preview .bubble').filter({hasText:'تم استلام الرسالة، جزاكم الله خيرًا'}).waitFor();if(await page.locator('.admin-chat-preview .bubble').filter({hasText:'رسالة متابعة من المعلم'}).count())throw new Error('Admin conversation preview must not include a message from a different teacher pair')});
  await page.goto(origin+'/admin?tab=records',{waitUntil:'domcontentloaded'});
  await check('Admin sees attendance, recitation, Quran journal and teacher review tables',async()=>{
   await page.getByText('الحضور (٥)').waitFor();
