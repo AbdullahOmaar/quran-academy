@@ -14,7 +14,7 @@ export function personInitial(name:string){const clean=name.replace(/^(?:الش�
 
 export function normalizeVerseRange(value:string){const localized=value.replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]).replace(/[۰-۹]/g,d=>'٠١٢٣٤٥٦٧٨٩'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]);const match=localized.match(/^(.*?)([٠-٩]+)\s*[-–—]\s*([٠-٩]+)(.*)$/);if(!match)return localized;const toNumber=(digits:string)=>Number(digits.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))));const first=toNumber(match[2]),last=toNumber(match[3]);return `${match[1]}من ${formatDigits(Math.min(first,last))} إلى ${formatDigits(Math.max(first,last))}${match[4]}`}
 
-export function normalizeJournalText(value:string){return value.replace(/([٠-٩0-9]+)\s*[-–—]\s*([٠-٩0-9]+)/g,(_all,left,right,offset,source)=>{const toNumber=(digits:string)=>Number(digits.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))));const prefix=source.slice(0,offset);const lead=/(?:^|\s)من\s*$/.test(prefix)?'':'من ';return `${lead}${formatDigits(Math.min(toNumber(left),toNumber(right)))} إلى ${formatDigits(Math.max(toNumber(left),toNumber(right)))}`}).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)])}
+export function normalizeJournalText(value:string){return value.replace(/(من\\s*)?([٠-٩0-9]+)\\s*[-–—]\\s*([٠-٩0-9]+)/g,(_all,prefix,left,right)=>{const toNumber=(digits:string)=>Number(digits.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))));return (prefix||'من ')+formatDigits(Math.min(toNumber(left),toNumber(right)))+' إلى '+formatDigits(Math.max(toNumber(left),toNumber(right)))}).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)])}
 
 export function formatTime(value:string){return formatDigits(value)}
 
