@@ -5,7 +5,7 @@ returns table(person_id uuid,user_id uuid,role text,full_name text,is_active boo
 language sql stable security definer set search_path=''
 as $$
  select case when m.role='student' then s.id else t.id end,
-        m.user_id,m.role,p.full_name,
+        m.user_id,m.role::text,p.full_name,
         case when m.role='student' then s.is_active else t.is_active end,
         s.current_level,t.bio
  from quran_academy.academy_memberships m
