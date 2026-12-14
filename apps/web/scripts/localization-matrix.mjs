@@ -102,8 +102,9 @@ const audit=[];
 for(const role of roles){
  await page.goto(origin,{waitUntil:'domcontentloaded'});await waitReady();
  await page.locator('button.demo-home-action').first().waitFor({state:'visible'});
- const demo=page.getByRole('button',{name:new RegExp('جرّب كـ '+role.label)});
- if(!(await demo.count())) throw new Error('Demo login button missing for '+role.key);
+ const demoCard=page.locator('.demo-home-card').filter({hasText:role.label}).first();
+ const demo=demoCard.locator('button.demo-home-action');
+ if(!(await demo.count())) throw new Error('Demo login card/button missing for '+role.key);
  await demo.click();await page.goto(origin+role.home,{waitUntil:'domcontentloaded'});await waitReady();
  for(const lang of ['ar','en']){
   await setLanguage(lang);
@@ -121,6 +122,11 @@ for(const role of roles){
    }
   }
  }
+ // Each role starts from a clean logged-out landing page; do not let the previous
+ // demo session redirect the next role's login-card lookup.
+ await page.locator('.mobile-toggle').click();
+ await page.locator('#academy-drawer .drawer-logout').click();
+ await page.goto(origin,{waitUntil:'domcontentloaded'});await waitReady();
 }
 if(errors.length) throw new Error('Browser runtime errors: '+JSON.stringify(errors));
 fs.writeFileSync(path.join(out,'localization-audit.json'),JSON.stringify({origin,viewport:390,results:audit,runtimeErrors:errors},null,2));
