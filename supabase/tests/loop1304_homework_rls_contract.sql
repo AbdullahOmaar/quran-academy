@@ -95,7 +95,7 @@ begin
  if v_rows <> 1 then raise exception 'Assigned teacher cannot read their student homework'; end if;
  select count(*) into v_rows from quran_academy.homework_submissions where id='a8000000-0000-4000-8000-000000000001';
  if v_rows <> 1 then raise exception 'Assigned teacher cannot read their student submission'; end if;
- insert into quran_academy.homework_assignments(id,academy_id,student_id,teacher_id,title,due_at)
+ insert into quran_academy.homework_assignments(id,academy_id,student_id,teacher_id,title,due_at,status)
  values ('a7000000-0000-4000-8000-000000000002','a1000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001','c3000000-0000-4000-8000-000000000001','Teacher-created homework',now()+interval '3 days','assigned');
  update quran_academy.homework_submissions
  set status='reviewed',feedback='Good recitation.',reviewed_by='a3000000-0000-4000-8000-000000000001',reviewed_at=now()
@@ -118,7 +118,7 @@ begin
  get diagnostics v_rows = row_count;
  if v_rows <> 0 then raise exception 'Unassigned teacher can review another teacher submission'; end if;
  begin
-  insert into quran_academy.homework_assignments(id,academy_id,student_id,teacher_id,title,due_at)
+  insert into quran_academy.homework_assignments(id,academy_id,student_id,teacher_id,title,due_at,status)
   values ('a7000000-0000-4000-8000-000000000003','a1000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001','c4000000-0000-4000-8000-000000000001','Forbidden homework',now()+interval '4 days','assigned');
   raise exception 'Unassigned teacher created homework for another teacher student';
  exception when insufficient_privilege then
