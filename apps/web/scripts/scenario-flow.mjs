@@ -425,7 +425,7 @@ try{
   await providerForm.getByRole('button',{name:/إنشاء الحصة/}).click();
   const sessionsAfterInvalidMeet=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').length);
   if(sessionsAfterInvalidMeet!==sessionsBeforeInvalidMeet)throw new Error('Invalid Google Meet host must not create a session: '+JSON.stringify({sessionsBeforeInvalidMeet,sessionsAfterInvalidMeet}));
-  await page.getByText(/رابط Google Meet صالح|رابط الاجتماع صالح|Google Meet URL/i).first().waitFor({timeout:3000});
+  await page.getByText(/الحصة الأونلاين أو الهجينة تحتاج رابط Google Meet صالحًا\.|Online and hybrid classes require a valid Google Meet URL\./i).first().waitFor({timeout:3000});
   evidence.push('Google Meet non-provider host is rejected by application validation; no session is created.');
   await page.setViewportSize({width:390,height:844});
   await page.screenshot({path:path.join(out,'45-admin-google-meet-validation-390px.png'),fullPage:true});
@@ -438,7 +438,7 @@ try{
   await providerForm.getByRole('button',{name:/إنشاء الحصة/}).click();
   const sessionsAfterInvalidZoom=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').length);
   if(sessionsAfterInvalidZoom!==sessionsBeforeInvalidZoom)throw new Error('Invalid Zoom host must not create a session: '+JSON.stringify({sessionsBeforeInvalidZoom,sessionsAfterInvalidZoom}));
-  await page.getByText(/رابط Zoom صالح|رابط الاجتماع صالح|Zoom URL/i).first().waitFor({timeout:3000});
+  await page.getByText(/الحصة الأونلاين أو الهجينة تحتاج رابط Zoom صالحًا\.|Online and hybrid classes require a valid Zoom URL\./i).first().waitFor({timeout:3000});
   evidence.push('Zoom non-provider host is rejected by application validation; no session is created.');
   await page.screenshot({path:path.join(out,'46-admin-zoom-validation-390px.png'),fullPage:true});
   await page.setViewportSize({width:1440,height:1000});
