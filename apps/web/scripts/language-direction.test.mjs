@@ -118,7 +118,7 @@ test('persisted language is applied before the application module mounts', () =>
 test('teacher and admin workflow actions expose English copy in the localization pass', () => {
   const requiredPairs = [
     "uiText('الانضمام إلى Zoom','Join Zoom')",
-    "uiText('رابط Zoom غير متاح بعد','Zoom link is not available yet')",
+    "uiText('لم يتم إعداد رابط Zoom صالح لهذه الحصة.','A valid Zoom link has not been set for this class.')",
     "uiText('طلب تأجيل حصة','Request a class postponement')",
     "uiText('الحصة','Class')",
     "uiText('التاريخ البديل','Proposed date')",
