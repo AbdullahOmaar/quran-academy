@@ -183,7 +183,7 @@ assert.ok(!app.includes('active={nav.find(x=>x[0]===tab)'),'Role shell must not 
 console.log('PASS: logical sidebar alignment and responsive card grid regression guards.');
 
 // Profile entrypoint and pinned chat composer regressions.
-assert.ok(app.includes('className="top-avatar top-avatar-button" to={`${roleHomes[user.role]}?tab=profile`}')&&app.includes('mobile-toggle')&&app.includes('setMobile(value=>!value)'),'The top-bar avatar must navigate to the active role profile; the Nusuk menu button must open the drawer.');
+assert.ok(app.includes('className="top-avatar top-avatar-button" to={`${roleHomes[user.role]}?tab=profile`}')&&app.includes('className="mobile-toggle screen-menu-toggle"')&&app.includes('setMobile(value=>!value)')&&!app.includes('<header className="app-topbar"><button className="mobile-toggle"'),'The top-bar avatar must navigate to the active role profile; the menu must open from inside screen content, never from the app bar.');
 assert.ok(!app.includes("['/student?tab=profile'") && !app.includes("['/teacher?tab=profile'"),'Student and teacher profile entrypoints must be consolidated into the top-bar avatar.');
 assert.ok(app.includes('className="chat-workspace"') && styles.includes('.chat-workspace .chat-compose{position:sticky;bottom:0') && styles.includes('.chat-workspace .chat-messages{flex:1 1 auto'),'Chat composer must stay visible at the bottom while messages scroll.');
 console.log('PASS: role-specific profile entrypoint and bottom-pinned student/teacher chat composer are covered.');
@@ -200,7 +200,7 @@ assert.ok(sync.includes('readOutbox().filter(item => item.storageKey.includes(`-
 console.log('PASS: Supabase Auth identity, active membership, role mapping and demo isolation contracts.');
  
 // Owner-requested app shell and role-permission invariants.
-assert.ok(app.includes('className={mobile?\'sidebar open\':\'sidebar\'}')&&app.includes('mobile-toggle')&&app.includes('aria-controls="academy-drawer"')&&app.includes("aria-label={t('common.openMenu')}"),'The Nusuk menu control must open the left navigation drawer; the drawer state is closed by default.');
+assert.ok(app.includes('className={mobile?\'sidebar open\':\'sidebar\'}')&&app.includes('screen-menu-toggle')&&app.includes('aria-controls="academy-drawer"')&&app.includes("aria-label={t('common.openMenu')}"),'The Nusuk menu control must open the left navigation drawer; the drawer state is closed by default.');
 assert.ok(app.includes('className="drawer-avatar-button"')&&app.includes("loadAccountMedia('avatar')")&&app.includes("uploadAccountMedia('avatar'")&&app.includes("top-avatar top-avatar-button")&&app.includes("profilePhoto?<img src={profilePhoto}"),'The app bar and drawer must use the authenticated durable account avatar, not a name initial.');
 assert.ok(app.includes('aria-controls="academy-drawer"')&&app.includes("aria-label={t('common.openMenu')}")&&app.includes("aria-label={t('common.closeMenu')}")&&app.includes("drawer-avatar-button"),'The drawer must expose accessible open/close controls and the account identity.');
 assert.ok(app.includes("ward-profile-media-updated")&&app.includes("accountUserId")&&app.includes("loadAccountMedia('avatar')")&&app.includes("uploadAccountMedia('avatar'")&&app.includes("صورة الملف الشخصي")&&!app.includes("loadAccountMedia('cover')")&&!app.includes("uploadAccountMedia('cover'"),'The authenticated avatar must be shared with academic role profiles using the account identity, without the retired cover media flow.');
@@ -252,7 +252,7 @@ console.log('PASS: all implemented role pages are reachable from the drawer and 
 
 
 // Owner visual regressions: explicit menu, fully-contained drawer, Arabic counters and stable journal dates.
-assert.ok(app.includes('className="mobile-toggle"')&&app.includes("aria-label={t('common.openMenu')}")&&app.includes('aria-controls="academy-drawer"')&&styles.includes('.top-actions{display:flex'),'The Nusuk app-bar menu control must remain visible and accessible.');
+assert.ok(app.includes('className="mobile-toggle screen-menu-toggle"')&&app.includes("aria-label={t('common.openMenu')}")&&app.includes('aria-controls="academy-drawer"')&&styles.includes('.dashboard-content>.screen-menu-toggle{display:inline-flex')&&!app.includes('<header className="app-topbar"><button className="mobile-toggle"'),'The Nusuk menu control must remain accessible inside screen content, not in the app bar.');
 assert.ok(app.includes('journalDateLabel(x.d,readLanguage())') && app.includes('d:dateKey(new Date())'),'Journal dates must be stored as ISO dates and rendered through a stable formatter.');
 assert.ok(app.includes('formatDigits(people.length)') && app.includes('className="pending-count"') && app.includes('{formatPendingCount(count)}') && !app.includes("count===0?'—':formatPendingCount(count)"),'Teacher/admin pending counts must render the Arabic zero as plain text, never a dash or special badge.');
 assert.ok(styles.includes('width:min(270px,calc(100vw - 20px))') && styles.includes('transform:translate3d(0,0,0)!important'),'Open mobile drawer must be width-constrained and anchored fully inside the viewport.');
@@ -408,7 +408,7 @@ assert.ok(schema.includes("cover_path text")&&schema.includes("profile-media"),'
 assert.ok(scenario.includes("Original pre-PR2 app bar structure is restored")&&scenario.includes("appbar-student-390px.png")&&scenario.includes("appbar-teacher-390px.png")&&scenario.includes("appbar-admin-390px.png")&&scenario.includes("studentProfile.getAttribute('href')")&&scenario.includes("adminProfile.getAttribute('href')"),'All three roles must have original-header 390px screenshots and active-role avatar navigation coverage.');
 
 assert.ok(app.includes('tab===\'profile\'&&<AcademicProfile role="admin"')&&app.includes('initialName={displayAccountName(user)}')&&app.includes('accountUserId={user.authUserId||user.id}'),'The admin avatar route must resolve to a real admin profile page with owner-scoped social data.');
-assert.ok(scenario.includes("mobile-toggle")&&scenario.includes("top-translate-toggle")&&scenario.includes("notification-dot")&&scenario.includes("adminProfile.getAttribute('href')")&&scenario.includes("11-admin-drawer-mobile-390px.png")&&scenario.includes("08-student-drawer-mobile-390px.png")&&scenario.includes("drawer.left < -1"),'Role scenarios must assert the original RTL header structure, active-role avatar destinations and physical-left drawer position.');
+assert.ok(scenario.includes("screen-menu-toggle")&&scenario.includes("top-translate-toggle")&&scenario.includes("notification-dot")&&scenario.includes("adminProfile.getAttribute('href')")&&scenario.includes("11-admin-drawer-mobile-390px.png")&&scenario.includes("08-student-drawer-mobile-390px.png")&&scenario.includes("drawer.left < -1"),'Role scenarios must assert the original RTL header structure, active-role avatar destinations and physical-left drawer position.');
 
 
 // Group 7 / reports: authenticated report cards must read normalized academy tables, not local arrays.
