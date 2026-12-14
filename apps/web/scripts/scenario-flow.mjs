@@ -55,6 +55,40 @@ const capture390Route=async(label,route,file)=>{
  evidence.push('390px screenshot '+label+' '+route);console.log('CAPTURE PASS',label,route,file);
  await page.setViewportSize({width:1440,height:1000});
 };
+
+const captureSchedulingMatrix=async(label,route,prefix)=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(origin+route,{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+ await page.getByText('جلسة اختبار صلاحية الجدولة').first().waitFor();
+ await assert390Layout(label+' scheduling');
+ await page.screenshot({path:path.join(out,prefix+'-ar-390.png'),fullPage:true});
+ evidence.push('G1 scheduling '+label+' Arabic 390px screenshot');
+ const language=page.locator('.top-translate-toggle');
+ if(await page.locator('html').getAttribute('lang')!=='ar') await language.click();
+ await page.waitForFunction(()=>document.documentElement.lang==='ar');
+ await language.click();
+ await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr');
+ await page.getByText('جلسة اختبار صلاحية الجدولة').first().waitFor();
+ await page.screenshot({path:path.join(out,prefix+'-en-390.png'),fullPage:true});
+ evidence.push('G1 scheduling '+label+' English 390px screenshot');
+ await page.locator('.app-topbar .mobile-toggle').click();
+ await page.locator('#academy-drawer.sidebar.open').waitFor();
+ await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
+ await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark'&&document.body.dataset.theme==='dark');
+ await page.locator('#academy-drawer .close-side').click();
+ await page.screenshot({path:path.join(out,prefix+'-en-dark-390.png'),fullPage:true});
+ evidence.push('G1 scheduling '+label+' English dark 390px screenshot');
+ await page.locator('.app-topbar .mobile-toggle').click();
+ await page.locator('#academy-drawer.sidebar.open').waitFor();
+ await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
+ await page.waitForFunction(()=>document.documentElement.dataset.theme!=='dark'&&document.body.dataset.theme!=='dark');
+ await page.locator('#academy-drawer .close-side').click();
+ await language.click();
+ await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl');
+ await page.setViewportSize({width:1440,height:1000});
+};
+
 const logout=async()=>{await page.locator('.app-topbar .mobile-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
 try{
  const loggedOutPageErrors=[];
@@ -332,15 +366,42 @@ try{
   await page.getByText('إنشاء وإدارة الحصص').waitFor();
   const scheduleDisclosure=page.locator('details.form-disclosure').first();if(await scheduleDisclosure.getAttribute('open')===null)await scheduleDisclosure.locator('summary').click();
   const scheduleForm=page.locator('form.admin-form');
+  await scheduleForm.getByLabel('الحلقة').selectOption('group-noor');
   await scheduleForm.getByLabel('عنوان الحصة').fill('جلسة اختبار صلاحية الجدولة');
-  // The selected default Quran group meets on Monday; schedule the test on its next matching weekday.
-   const futureDate=new Date();const daysUntilMonday=(8-futureDate.getDay())%7||7;futureDate.setDate(futureDate.getDate()+daysUntilMonday);
+  // Group Noor meets Monday/Wednesday; select the next Monday and preserve its configured teacher/roster.
+  const futureDate=new Date();const daysUntilMonday=(8-futureDate.getDay())%7||7;futureDate.setDate(futureDate.getDate()+daysUntilMonday);
   const dateValue=`${futureDate.getFullYear()}-${String(futureDate.getMonth()+1).padStart(2,'0')}-${String(futureDate.getDate()).padStart(2,'0')}`;
   await scheduleForm.getByLabel('التاريخ').fill(dateValue);
   await scheduleForm.getByLabel('الوقت').fill('22:30');
-  await scheduleForm.getByLabel('نوع الحصة').selectOption('in_person');
+  await scheduleForm.getByLabel('المدة بالدقائق').fill('45');
   await scheduleForm.getByRole('button',{name:/إنشاء الحصة/}).click();
   await page.getByText('جلسة اختبار صلاحية الجدولة').waitFor();
+  const scheduled=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').find(row=>row.title==='جلسة اختبار صلاحية الجدولة'));
+  if(!scheduled?.id||scheduled.groupId!=='group-noor'||scheduled.groupName!=='حلقة النور'||scheduled.teacherId!=='t1'||scheduled.studentIds?.join(',')!=='s1,s3,s5'||scheduled.students?.join(',')!=='يوسف محمد,عمر خالد,خالد سمير'||scheduled.duration!==45||scheduled.date!==dateValue||scheduled.time!=='22:30'||scheduled.status!=='planned')throw new Error('Admin group schedule must persist the selected teacher, all assigned students, date/time, duration and planned state: '+JSON.stringify(scheduled));
+  evidence.push('G1 admin created scheduled group session '+JSON.stringify({id:scheduled.id,groupId:scheduled.groupId,teacherId:scheduled.teacherId,studentIds:scheduled.studentIds,date:scheduled.date,time:scheduled.time,duration:scheduled.duration}));
+  await captureSchedulingMatrix('Admin','/admin?tab=sessions','38-admin-scheduled-session');
+  await logout();
+  await loginDemo('المعلم');
+  await check('Admin-created group session is visible to its assigned teacher',async()=>{
+   await page.goto(origin+'/teacher?tab=calendar',{waitUntil:'domcontentloaded'});
+   await page.getByRole('heading',{name:'الحصص والجلسات'}).waitFor();
+   await page.getByText('جلسة اختبار صلاحية الجدولة').first().waitFor();
+   const visible=await page.evaluate(title=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').filter(row=>row.title===title&&row.teacherId==='t1').length,'جلسة اختبار صلاحية الجدولة');
+   if(visible!==1)throw new Error('Teacher roster must resolve exactly one admin-created scheduled session: '+visible);
+  });
+  await captureSchedulingMatrix('Teacher','/teacher?tab=calendar','39-teacher-scheduled-session');
+  await logout();
+  await loginDemo('الطالب');
+  await check('Admin-created group session is visible to the assigned student',async()=>{
+   await page.goto(origin+'/student?tab=classes',{waitUntil:'domcontentloaded'});
+   await page.getByText('جلسة اختبار صلاحية الجدولة').first().waitFor();
+   const visible=await page.evaluate(title=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').filter(row=>row.title===title&&row.studentIds?.includes('s1')).length,'جلسة اختبار صلاحية الجدولة');
+   if(visible!==1)throw new Error('Student assignment must resolve exactly one session for Yusuf: '+visible);
+  });
+  await captureSchedulingMatrix('Student','/student?tab=classes','40-student-scheduled-session');
+  await logout();
+  await loginDemo('الأدمن');
+  await page.goto(origin+'/admin?tab=payments',{waitUntil:'domcontentloaded'});
  });
  await page.goto(origin+'/admin?tab=payments',{waitUntil:'domcontentloaded'});await page.getByRole('heading',{name:'الدفع والفواتير'}).waitFor();const invoiceDisclosure=page.locator('details.form-disclosure').first();if(await invoiceDisclosure.getAttribute('open')===null)await invoiceDisclosure.locator('summary').click();const invoiceForm=page.locator('form.admin-form');await invoiceForm.getByLabel('المبلغ بالجنيه').fill('98765');const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);const past=yesterday.getFullYear()+'-'+String(yesterday.getMonth()+1).padStart(2,'0')+'-'+String(yesterday.getDate()).padStart(2,'0');await invoiceForm.getByLabel('تاريخ الاستحقاق').fill(past);const pastValidity=await invoiceForm.getByLabel('تاريخ الاستحقاق').evaluate(el=>el.validity.rangeUnderflow);if(!pastValidity)throw new Error('Past invoice due date must be rejected by native date constraints.');const today=new Date();const todayValue=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');await invoiceForm.getByLabel('تاريخ الاستحقاق').fill(todayValue);await invoiceForm.getByRole('button',{name:/إصدار الفاتورة/}).click();const createdInvoiceAmount=page.locator('.finance-row [data-testid="invoice-amount"]').first();await createdInvoiceAmount.waitFor({state:'visible'});const displayedInvoiceAmount=(await createdInvoiceAmount.textContent()||'').replace(/[٬,،\s]/g,'').replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));if(!displayedInvoiceAmount.includes('98765'))throw new Error('Invoice was created but the displayed amount is incorrect: '+await createdInvoiceAmount.textContent());const selectedInvoiceStudentId=await invoiceForm.getByLabel('الطالب').inputValue();const savedInvoice=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-invoices-v1')||'[]').find(x=>x.amount===98765));if(!savedInvoice?.studentId||savedInvoice.studentId!==selectedInvoiceStudentId)throw new Error('Invoice must persist the selected student ID: '+JSON.stringify({selectedInvoiceStudentId,savedInvoice}));await invoiceForm.getByLabel('المبلغ بالجنيه').fill('98765');await invoiceForm.getByRole('button',{name:/إصدار الفاتورة/}).click();await page.getByText('توجد بالفعل فاتورة غير مسددة بنفس المبلغ وتاريخ الاستحقاق لهذا الطالب.').waitFor();await page.goto(origin+'/admin?tab=certificates',{waitUntil:'domcontentloaded'});await page.getByRole('heading',{name:'الشهادات',exact:true}).waitFor();const certificateDisclosure=page.locator('details.form-disclosure').first();if(await certificateDisclosure.getAttribute('open')===null)await certificateDisclosure.locator('summary').click();const certificateForm=page.locator('form.admin-form');const selectedCertificateStudentId=await certificateForm.getByLabel('الطالب').inputValue();const issueCertificate=certificateForm.getByRole('button',{name:/إصدار الشهادة/});if(await issueCertificate.isDisabled())throw new Error('A student with a completed attended session and linked assessment should be eligible for a certificate.');await issueCertificate.click();const savedCertificate=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-certificates-v1')||'[]')[0]);if(!savedCertificate?.studentId||savedCertificate.studentId!==selectedCertificateStudentId)throw new Error('Certificate must persist the selected student ID: '+JSON.stringify({selectedCertificateStudentId,savedCertificate}));
  await page.screenshot({path:path.join(out,'04-admin-operation-tables.png'),fullPage:true});
