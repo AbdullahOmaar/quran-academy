@@ -1,0 +1,44 @@
+name: Live filled demo 390px verification
+on:
+  workflow_run:
+    workflows: ["Deploy wirdacademy"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  live-filled-demo:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+        working-directory: apps/web
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: Verify deployed filled demo at 390px
+        run: node scripts/live-filled-demo-390.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-filled-demo-390
+          path: apps/web/artifacts/live-filled-demo-390/
+          if-no-files-found: error
+          retention-days: 14
