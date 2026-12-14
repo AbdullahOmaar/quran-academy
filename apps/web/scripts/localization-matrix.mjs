@@ -130,8 +130,11 @@ for(const role of roles){
     await page.goto(origin+route,{waitUntil:'domcontentloaded'});await waitReady();
     const metrics=await assertShell(role.key+'/'+name+'/'+lang+'/'+theme,lang,theme);
     if(name==='chat'){
-     const composer=page.locator('textarea').filter({visible:true}).first();
+     // Chat composer is an always-visible form with a single-line input,
+     // not a textarea or a collapsible form disclosure.
+     const composer=page.locator('.chat-panel form.chat-compose input');
      if(!(await composer.count())||!(await composer.isVisible())) throw new Error(role.key+' chat composer must remain visible and expanded.');
+     if(await page.locator('.chat-panel details.form-disclosure form.chat-compose').count()) throw new Error(role.key+' chat composer must not be collapsed inside a disclosure.');
     }
     const arabic=lang==='en'?await visibleArabic():[];
     audit.push({role:role.key,route:name,language:lang,theme,metrics,visibleArabic:arabic});
