@@ -118,10 +118,20 @@ begin
   select id into v_student from quran_academy.students
   where academy_id=v_academy and membership_id=v_student_membership;
 
-  insert into quran_academy.halaqat(academy_id,name,teacher_id,is_active)
-  values(v_academy,v_halaqa_name,v_teacher,true)
-  on conflict(academy_id,name) do update set teacher_id=excluded.teacher_id,is_active=true
-  returning id into v_halaqa;
+  select id into v_halaqa from quran_academy.halaqat
+  where academy_id=v_academy and name=v_halaqa_name
+  order by created_at, id
+  limit 1;
+
+  if v_halaqa is null then
+    insert into quran_academy.halaqat(academy_id,name,teacher_id,is_active)
+    values(v_academy,v_halaqa_name,v_teacher,true)
+    returning id into v_halaqa;
+  else
+    update quran_academy.halaqat
+    set teacher_id=v_teacher,is_active=true
+    where academy_id=v_academy and id=v_halaqa;
+  end if;
 
   if not exists(select 1 from quran_academy.enrollments where academy_id=v_academy and student_id=v_student and halaqa_id=v_halaqa and status='active') then
     insert into quran_academy.enrollments(academy_id,student_id,halaqa_id,status)
