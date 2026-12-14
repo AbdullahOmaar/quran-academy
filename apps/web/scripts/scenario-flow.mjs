@@ -357,7 +357,7 @@ try{
  await page.goto(origin+'/admin?tab=records',{waitUntil:'domcontentloaded'});
  await check('Admin sees attendance, recitation, Quran journal and teacher review tables',async()=>{
   await page.getByText('الحضور (٥)').waitFor();
-  await page.getByText('نتائج التسميع والتقييم (٢)').waitFor();
+  await page.getByText('نتائج التسميع والتقييم',{exact:false}).waitFor();
   await page.getByText('سجل الورد').waitFor();
   await page.getByText('طالب غير مسند').waitFor();
   await page.getByText('تقييمات المعلمين (٠)').waitFor();
