@@ -29,6 +29,12 @@ INSERT INTO quran_academy.teachers(id,academy_id,membership_id) VALUES
  ('56000000-0000-4000-8000-000000000006','51000000-0000-4000-8000-000000000001','55000000-0000-4000-8000-000000000005'),
  ('71000000-0000-4000-8000-000000000017','51000000-0000-4000-8000-000000000001','70000000-0000-4000-8000-000000000016')
 ON CONFLICT (academy_id,membership_id) DO NOTHING;
+INSERT INTO quran_academy.halaqat(id,academy_id,name,teacher_id,is_active)
+VALUES ('73000000-0000-4000-8000-000000000019','51000000-0000-4000-8000-000000000001','Assigned group','56000000-0000-4000-8000-000000000006',true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO quran_academy.enrollments(id,academy_id,student_id,halaqa_id,starts_on,status)
+VALUES ('74000000-0000-4000-8000-000000000020','51000000-0000-4000-8000-000000000001','59000000-0000-4000-8000-000000000009','73000000-0000-4000-8000-000000000019',current_date,'active')
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO quran_academy.students(id,academy_id,membership_id) VALUES
  ('59000000-0000-4000-8000-000000000009','51000000-0000-4000-8000-000000000001','58000000-0000-4000-8000-000000000008')
 ON CONFLICT (academy_id,membership_id) DO NOTHING;
@@ -84,6 +90,15 @@ BEGIN
     jsonb_build_object('studentId','59000000-0000-4000-8000-000000000009','teacherId','56000000-0000-4000-8000-000000000006','title','Typed teacher session','startsAt',now()+interval '3 days','endsAt',now()+interval '3 days 30 minutes','mode','hybrid')
   );
   IF v_result <> 'applied' THEN RAISE EXCEPTION 'assigned teacher schedule should apply, got %',v_result; END IF;
+
+  -- A different active teacher in the same academy cannot schedule for a student
+  -- unless an active enrollment or non-cancelled session assigns that student to them.
+  v_result := pg_temp.os207_apply_test(
+    '75000000-0000-4000-8000-000000000021','6e000000-0000-4000-8000-000000000014',
+    'session.schedule','76000000-0000-4000-8000-000000000022',
+    jsonb_build_object('studentId','59000000-0000-4000-8000-000000000009','teacherId','71000000-0000-4000-8000-000000000017','title','Forbidden unassigned teacher session','startsAt',now()+interval '6 days','endsAt',now()+interval '6 days 30 minutes','mode','online')
+  );
+  IF v_result <> 'conflict' THEN RAISE EXCEPTION 'unassigned teacher schedule must be denied, got %',v_result; END IF;
 
   v_result := pg_temp.os207_apply_test(
     '67000000-0000-4000-8000-000000000007','57000000-0000-4000-8000-000000000007',
