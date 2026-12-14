@@ -277,8 +277,8 @@ function PasswordRecoveryPage({authConfigured}:{authConfigured:boolean}) {
   finally{setBusy(false)}
  }
  return <div className="login-page" dir={language==='ar'?'rtl':'ltr'}><PublicHeader/><div className="login-shell">
-  <div className="login-decoration"><span className="eyebrow">{t('recovery.eyebrow')}</span><h1>{t('recovery.title')}</h1><p>{t('recovery.description')}</p><div className="login-motif"><ShieldCheck size={76}/><span>۞</span></div></div>
-  <form className="login-card" onSubmit={submit}><span className="eyebrow">{t('recovery.eyebrow')}</span><h2>{recoveryMode?t('recovery.updateTitle'):t('recovery.title')}</h2><p>{recoveryMode?t('recovery.updateDescription'):t('recovery.description')}</p>
+  <div className="login-decoration"><span className="eyebrow">{t('recovery.eyebrow')}</span><h1>{recoveryMode?t('recovery.updateTitle'):t('recovery.title')}</h1><p>{recoveryMode?t('recovery.updateDescription'):t('recovery.description')}</p><div className="login-motif"><ShieldCheck size={76}/><span>۞</span></div></div>
+  <form className="login-card" onSubmit={submit}>
    {checking?<p role="status">{t('recovery.checking')}</p>:recoveryMode?<><label>{t('recovery.newPassword')}<input type="password" autoComplete="new-password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)}/></label><label>{t('recovery.confirmPassword')}<input type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)}/></label></>:<label>{t('login.email')}<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/></label>}
    {error&&<div className="error-box" role="alert"><CircleAlert size={16}/>{error}</div>}
    {success&&<div className="quick-success" role="status">{success}</div>}
