@@ -54,6 +54,9 @@ jobs:
         timeout-minutes: 12
         run: node scripts/scenario-flow.mjs
         working-directory: apps/web
+      - name: Verify malformed teacher calendar metadata at 390px
+        run: node scripts/teacher-calendar-metadata.mjs
+        working-directory: apps/web
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -61,6 +64,7 @@ jobs:
           path: |
             apps/web/artifacts/profile-layout/
             apps/web/artifacts/academy-scenario/
+            apps/web/artifacts/teacher-calendar/
             apps/web/artifacts/live-390/
           if-no-files-found: warn
           retention-days: 14
