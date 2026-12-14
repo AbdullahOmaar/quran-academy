@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import { useEffect } from 'react'
 import { createOperation } from './operations.js'
 import type { AcademyOperation, AcademyOperationType } from './operations.js'
+import { readLanguage } from '../i18n'
 
 type SyncState = 'not_configured' | 'waiting_for_auth' | 'pending' | 'idle' | 'synced' | 'error'
 type PendingSnapshot = {
@@ -16,6 +17,8 @@ type SyncConfig = {
   schema: string
   academyId: string
 }
+
+function localized(ar: string, en: string): string { return readLanguage() === 'en' ? en : ar }
 
 const OUTBOX_KEY = 'ward-sync-outbox-v1'
 const TYPED_OUTBOX_KEY = 'ward-typed-outbox-v1'
@@ -62,7 +65,7 @@ function getProfileMediaClient(): any {
   const publishableKey = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
   const schema = env.VITE_SUPABASE_DB_SCHEMA?.trim()
   if (!url || !publishableKey || !schema) {
-    throw new Error('تخزين الصور السحابي غير مهيأ في هذه البيئة.')
+    throw new Error(localized(localized('تخزين الصور السحابي غير مهيأ في هذه البيئة.','Cloud image storage is not configured in this environment.'),'Cloud image storage is not configured in this environment.'))
   }
   if (!mediaClient) {
     mediaClient = createClient(url, publishableKey, {
@@ -81,20 +84,20 @@ function profileMediaColumn(kind: ProfileMediaKind): 'avatar_path' | 'cover_path
 export async function loadAccountMedia(kind: ProfileMediaKind): Promise<string> {
   const supabase = getProfileMediaClient()
   const { data: { user }, error: authError } = await supabase.auth.getUser()
-  if (authError || !user) throw new Error('سجّل الدخول بحساب الأكاديمية لتحميل الصورة.')
+  if (authError || !user) throw new Error(localized(localized('سجّل الدخول بحساب الأكاديمية لتحميل الصورة.','Sign in with your academy account to load the image.'),'Sign in with your academy account to load the image.'))
   const column = profileMediaColumn(kind)
   const { data: profile, error } = await supabase
     .from('profiles')
     .select(column)
     .eq('id', user.id)
     .maybeSingle()
-  if (error) throw new Error(error.message || 'تعذر تحميل بيانات الصورة.')
+  if (error) throw new Error(error.message || localized(localized('تعذر تحميل بيانات الصورة.','Could not load image details.'),'Could not load image details.'))
   const path = profile?.[column]
   if (!path) return ''
   const { data, error: signedError } = await supabase.storage
     .from('profile-media')
     .createSignedUrl(path, 60 * 60)
-  if (signedError || !data?.signedUrl) throw new Error(signedError?.message || 'تعذر إنشاء رابط الصورة.')
+  if (signedError || !data?.signedUrl) throw new Error(signedError?.message || localized(localized('تعذر إنشاء رابط الصورة.','Could not create the image link.'),'Could not create the image link.'))
   return data.signedUrl
 }
 
@@ -110,7 +113,7 @@ export type SyncedAcademyNotification = {
 
 function getNotificationContext(): { client: any; academyId: string } {
   const config = readConfig()
-  if (!config) throw new Error('مزامنة الإشعارات غير مهيأة في هذه البيئة.')
+  if (!config) throw new Error(localized('مزامنة الإشعارات غير مهيأة في هذه البيئة.','Notification sync is not configured in this environment.'))
   return { client: getProfileMediaClient(), academyId: config.academyId }
 }
 
@@ -118,19 +121,19 @@ function getNotificationContext(): { client: any; academyId: string } {
 export async function loadAcademyNotifications(localUserId: string): Promise<SyncedAcademyNotification[]> {
   const { client, academyId } = getNotificationContext()
   const { data: { user }, error: authError } = await client.auth.getUser()
-  if (authError || !user) throw new Error('سجّل الدخول لعرض إشعارات الأكاديمية.')
+  if (authError || !user) throw new Error(localized(localized('سجّل الدخول لعرض إشعارات الأكاديمية.','Sign in to view academy notifications.'),'Sign in to view academy notifications.'))
   const { data: rows, error } = await client.from('academy_notifications')
     .select('id,recipient_email,title,body,created_at')
     .eq('academy_id', academyId)
     .order('created_at', { ascending: false })
     .limit(100)
-  if (error) throw new Error(error.message || 'تعذر تحميل إشعارات الأكاديمية.')
+  if (error) throw new Error(error.message || localized(localized('تعذر تحميل إشعارات الأكاديمية.','Could not load academy notifications.'),'Could not load academy notifications.'))
   const ids = (rows || []).map((row: any) => row.id)
   let readIds = new Set<string>()
   if (ids.length) {
     const { data: reads, error: readError } = await client.from('academy_notification_reads')
       .select('notification_id').eq('user_id', user.id).in('notification_id', ids)
-    if (readError) throw new Error(readError.message || 'تعذر تحميل حالة قراءة الإشعارات.')
+    if (readError) throw new Error(readError.message || localized(localized('تعذر تحميل حالة قراءة الإشعارات.','Could not load notification read status.'),'Could not load notification read status.'))
     readIds = new Set((reads || []).map((row: any) => row.notification_id))
   }
   return (rows || []).map((row: any) => ({
@@ -147,7 +150,7 @@ export async function loadAcademyNotifications(localUserId: string): Promise<Syn
 export async function sendAcademyNotification(input: { recipientEmail: string | null; title: string; body: string }): Promise<void> {
   const { client, academyId } = getNotificationContext()
   const { data: { user }, error: authError } = await client.auth.getUser()
-  if (authError || !user) throw new Error('سجّل الدخول بحساب الإدارة لإرسال إشعار.')
+  if (authError || !user) throw new Error(localized(localized('سجّل الدخول بحساب الإدارة لإرسال إشعار.','Sign in with an admin account to send a notification.'),'Sign in with an admin account to send a notification.'))
   const { error } = await client.from('academy_notifications').insert({
     academy_id: academyId,
     sender_user_id: user.id,
@@ -155,23 +158,23 @@ export async function sendAcademyNotification(input: { recipientEmail: string | 
     title: input.title.trim(),
     body: input.body.trim(),
   })
-  if (error) throw new Error(error.message || 'تعذر إرسال الإشعار.')
+  if (error) throw new Error(error.message || localized(localized('تعذر إرسال الإشعار.','Could not send the notification.'),'Could not send the notification.'))
 }
 
 /** A read receipt is unique per notification and authenticated account. */
 export async function markAcademyNotificationRead(notificationId: string): Promise<void> {
   const { client } = getNotificationContext()
   const { data: { user }, error: authError } = await client.auth.getUser()
-  if (authError || !user) throw new Error('سجّل الدخول لتحديث حالة الإشعار.')
+  if (authError || !user) throw new Error(localized(localized('سجّل الدخول لتحديث حالة الإشعار.','Sign in to update the notification status.'),'Sign in to update the notification status.'))
   const { error } = await client.from('academy_notification_reads')
     .upsert({ notification_id: notificationId, user_id: user.id }, { onConflict: 'notification_id,user_id', ignoreDuplicates: true })
-  if (error) throw new Error(error.message || 'تعذر تحديث حالة قراءة الإشعار.')
+  if (error) throw new Error(error.message || localized(localized('تعذر تحديث حالة قراءة الإشعار.','Could not update the notification read status.'),'Could not update the notification read status.'))
 }
 
 export async function uploadAccountMedia(kind: ProfileMediaKind, file: File): Promise<string> {
   const supabase = getProfileMediaClient()
   const { data: { user }, error: authError } = await supabase.auth.getUser()
-  if (authError || !user) throw new Error('سجّل الدخول بحساب الأكاديمية قبل رفع الصورة.')
+  if (authError || !user) throw new Error(localized(localized('سجّل الدخول بحساب الأكاديمية قبل رفع الصورة.','Sign in with your academy account before uploading an image.'),'Sign in with your academy account before uploading an image.'))
   const mimeToExtension: Record<string, string> = {
     'image/jpeg': 'jpg',
     'image/png': 'png',
@@ -179,23 +182,23 @@ export async function uploadAccountMedia(kind: ProfileMediaKind, file: File): Pr
     'image/avif': 'avif',
   }
   const extension = mimeToExtension[file.type]
-  if (!extension) throw new Error('الصيغ المدعومة: JPG أو PNG أو WEBP أو AVIF.')
-  if (file.size <= 0 || file.size > 3 * 1024 * 1024) throw new Error('حجم الصورة يجب ألا يتجاوز 3 ميجابايت.')
+  if (!extension) throw new Error(localized(localized('الصيغ المدعومة: JPG أو PNG أو WEBP أو AVIF.','Supported formats: JPG, PNG, WEBP, and AVIF.'),'Supported formats: JPG, PNG, WEBP, and AVIF.'))
+  if (file.size <= 0 || file.size > 3 * 1024 * 1024) throw new Error(localized(localized('حجم الصورة يجب ألا يتجاوز 3 ميجابايت.','The image must not exceed 3 MB.'),'The image must not exceed 3 MB.'))
   const column = profileMediaColumn(kind)
   const path = `${user.id}/${kind}.${extension}`
   const { error: uploadError } = await supabase.storage
     .from('profile-media')
     .upload(path, file, { upsert: true, contentType: file.type, cacheControl: '3600' })
-  if (uploadError) throw new Error(uploadError.message || 'تعذر رفع الصورة إلى التخزين الآمن.')
+  if (uploadError) throw new Error(uploadError.message || localized(localized('تعذر رفع الصورة إلى التخزين الآمن.','Could not upload the image to secure storage.'),'Could not upload the image to secure storage.'))
   const { error: profileError } = await supabase
     .from('profiles')
     .update({ [column]: path, updated_at: new Date().toISOString() })
     .eq('id', user.id)
-  if (profileError) throw new Error(profileError.message || 'تم رفع الصورة لكن تعذر حفظ ارتباطها بالحساب.')
+  if (profileError) throw new Error(profileError.message || localized(localized('تم رفع الصورة لكن تعذر حفظ ارتباطها بالحساب.','The image was uploaded, but its account reference could not be saved.'),'The image was uploaded, but its account reference could not be saved.'))
   const { data, error: signedError } = await supabase.storage
     .from('profile-media')
     .createSignedUrl(path, 60 * 60)
-  if (signedError || !data?.signedUrl) throw new Error(signedError?.message || 'تم حفظ الصورة لكن تعذر عرضها.')
+  if (signedError || !data?.signedUrl) throw new Error(signedError?.message || localized(localized('تم حفظ الصورة لكن تعذر عرضها.','The image was saved, but it could not be displayed.'),'The image was saved, but it could not be displayed.'))
   return data.signedUrl
 }
 
@@ -205,7 +208,7 @@ async function resolveAcademyIdentity(supabase: any, authUser: { id: string; ema
     .select('id,full_name')
     .eq('id', authUser.id)
     .maybeSingle()
-  if (profileError || !profile?.full_name) throw new Error('تعذر تحميل ملف الحساب الأكاديمي.')
+  if (profileError || !profile?.full_name) throw new Error(localized(localized('تعذر تحميل ملف الحساب الأكاديمي.','Could not load the academy account profile.'),'Could not load the academy account profile.'))
 
   const { data: membership, error: membershipError } = await supabase
     .from('academy_memberships')
@@ -214,11 +217,11 @@ async function resolveAcademyIdentity(supabase: any, authUser: { id: string; ema
     .eq('user_id', authUser.id)
     .eq('is_active', true)
     .maybeSingle()
-  if (membershipError || !membership?.id || !membership.is_active) throw new Error('هذا الحساب غير مرتبط بعضوية نشطة في الأكاديمية.')
+  if (membershipError || !membership?.id || !membership.is_active) throw new Error(localized(localized('هذا الحساب غير مرتبط بعضوية نشطة في الأكاديمية.','This account is not linked to an active academy membership.'),'This account is not linked to an active academy membership.'))
 
   const role = membership.role === 'owner' || membership.role === 'admin' ? 'admin' : membership.role
   if (role !== 'student' && role !== 'teacher' && role !== 'admin') {
-    throw new Error('نوع الحساب غير مدعوم في واجهة الأكاديمية الحالية.')
+    throw new Error(localized(localized('نوع الحساب غير مدعوم في واجهة الأكاديمية الحالية.','This account type is not supported by the current academy interface.'),'This account type is not supported by the current academy interface.'))
   }
 
   let personId = authUser.id
@@ -230,7 +233,7 @@ async function resolveAcademyIdentity(supabase: any, authUser: { id: string; ema
       .eq('academy_id', config.academyId)
       .eq('membership_id', membership.id)
       .maybeSingle()
-    if (personError || !person?.id) throw new Error('ملف الدور الأكاديمي غير مكتمل؛ تواصل مع إدارة الأكاديمية.')
+    if (personError || !person?.id) throw new Error(localized(localized('ملف الدور الأكاديمي غير مكتمل؛ تواصل مع إدارة الأكاديمية.','The academy role profile is incomplete. Contact the academy administration.'),'The academy role profile is incomplete. Contact the academy administration.'))
     personId = person.id
   }
 
@@ -240,7 +243,7 @@ async function resolveAcademyIdentity(supabase: any, authUser: { id: string; ema
     name: profile.full_name,
     role,
     email: authUser.email || '',
-    title: role === 'admin' ? 'إدارة الأكاديمية' : role === 'teacher' ? 'معلّم القرآن الكريم' : 'طالب',
+    title: role === 'admin' ? localized(localized('إدارة الأكاديمية','Academy administration'),'Academy administration') : role === 'teacher' ? localized(localized('معلّم القرآن الكريم','Quran teacher'),'Quran teacher') : localized(localized('طالب','Student'),'Student'),
   }
 }
 
@@ -311,11 +314,11 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
   if (activeTypedFlush) return activeTypedFlush
   activeTypedFlush = (async () => {
     const config = readConfig()
-    if (!config) return { state: 'not_configured' as const, message: 'المزامنة السحابية غير مهيأة.' }
+    if (!config) return { state: 'not_configured' as const, message: localized(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'),'Cloud sync is not configured.') }
     const supabase = getClient(config)
     const { data: { user }, error: authError } = await supabase.auth.getUser()
     if (authError) return { state: 'error' as const, message: authError.message }
-    if (!user) return { state: 'waiting_for_auth' as const, message: 'سجّل الدخول بحساب أكاديمي حقيقي لإرسال العمليات.' }
+    if (!user) return { state: 'waiting_for_auth' as const, message: localized(localized('سجّل الدخول بحساب أكاديمي حقيقي لإرسال العمليات.','Sign in with a real academy account to send operations.'),'Sign in with a real academy account to send operations.') }
 
     let items = readTypedOutbox()
     const owned = items.filter(item => item.authUserId === user.id)
@@ -350,20 +353,20 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
           item.nextAttemptAt = new Date(Date.now() + Math.min(300000, 1000 * (2 ** Math.min(item.attempts - 1, 8)))).toISOString()
           item.lastError = insertError.message
           writeTypedOutbox(items)
-          return { state: 'error' as const, message: 'تعذر إرسال عملية المزامنة؛ ستتم إعادة المحاولة تلقائيًا.' }
+          return { state: 'error' as const, message: localized(localized('تعذر إرسال عملية المزامنة؛ ستتم إعادة المحاولة تلقائيًا.','Could not send the sync operation. It will be retried automatically.'),'Could not send the sync operation. It will be retried automatically.') }
         }
         const lookupAfterInsert = await lookup()
         existing = lookupAfterInsert.data
         lookupError = lookupAfterInsert.error
         if (lookupError) return { state: 'error' as const, message: lookupError.message }
-        if (!existing) return { state: 'error' as const, message: 'لم يظهر أمر المزامنة ضمن حسابك؛ أوقفنا الإرسال لحماية عزل الحسابات.' }
+        if (!existing) return { state: 'error' as const, message: localized(localized('لم يظهر أمر المزامنة ضمن حسابك؛ أوقفنا الإرسال لحماية عزل الحسابات.','The sync operation was not visible under your account. Sending was stopped to protect account isolation.'),'The sync operation was not visible under your account. Sending was stopped to protect account isolation.') }
       }
 
       if (existing?.status === 'applied' || existing?.status === 'synced') {
         items = items.filter(current => current.operation.id !== operation.id)
       } else if (existing?.status === 'conflict' || existing?.status === 'failed') {
         item.accepted = true
-        item.lastError = existing.last_error_message || existing.error_message || 'تعذر تطبيق العملية؛ تحتاج مراجعة.'
+        item.lastError = existing.last_error_message || existing.error_message || localized(localized('تعذر تطبيق العملية؛ تحتاج مراجعة.','The operation could not be applied and needs review.'),'The operation could not be applied and needs review.')
         item.nextAttemptAt = undefined
       } else {
         item.accepted = true
@@ -376,12 +379,12 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
 
     const remaining = items.filter(item => item.authUserId === user.id)
     if (remaining.some(item => item.lastError)) {
-      return { state: 'error' as const, message: 'توجد عملية لم تُطبق؛ راجع سبب التعارض قبل إعادة المحاولة.' }
+      return { state: 'error' as const, message: localized(localized('توجد عملية لم تُطبق؛ راجع سبب التعارض قبل إعادة المحاولة.','An operation was not applied. Review the conflict before retrying.'),'An operation was not applied. Review the conflict before retrying.') }
     }
-    if (remaining.length) return { state: 'pending' as const, message: 'تم استلام العمليات في الطابور؛ في انتظار تأكيد تطبيقها على سجلات الأكاديمية.' }
+    if (remaining.length) return { state: 'pending' as const, message: localized(localized('تم استلام العمليات في الطابور؛ في انتظار تأكيد تطبيقها على سجلات الأكاديمية.','The operations were accepted into the queue and are waiting for confirmation that they were applied to academy records.'),'The operations were accepted into the queue and are waiting for confirmation that they were applied to academy records.') }
     return hadOwnedOperations
-      ? { state: 'synced' as const, message: 'أكدت المعالجة الخلفية تطبيق كل العمليات التي كانت معلقة على هذا الجهاز.' }
-      : { state: 'idle' as const, message: 'لا توجد عمليات معلقة لإرسالها؛ هذا لا يؤكد أن كل بيانات الأكاديمية متزامنة.' }
+      ? { state: 'synced' as const, message: localized(localized('أكدت المعالجة الخلفية تطبيق كل العمليات التي كانت معلقة على هذا الجهاز.','The background processor confirmed that all operations pending on this device were applied.'),'The background processor confirmed that all operations pending on this device were applied.') }
+      : { state: 'idle' as const, message: localized(localized('لا توجد عمليات معلقة لإرسالها؛ هذا لا يؤكد أن كل بيانات الأكاديمية متزامنة.','There are no pending operations to send. This does not confirm that all academy data is synchronized.'),'There are no pending operations to send. This does not confirm that all academy data is synchronized.') }
   })().finally(() => { activeTypedFlush = null })
   return activeTypedFlush
 }
@@ -406,12 +409,12 @@ export function getLocalSyncStatus(): { state: SyncState; pending: number; messa
   const configured = readConfig()
   const pending = (configured ? readOutbox().filter(item => activeAuthUserId && item.storageKey.includes(`-auth-${activeAuthUserId}`)).length : readOutbox().length) + (activeAuthUserId ? readTypedOutbox().filter(item => item.authUserId === activeAuthUserId).length : 0)
   if (!configured) {
-    return { state: 'not_configured', pending, message: 'المزامنة السحابية غير مهيأة؛ البيانات محفوظة على هذا الجهاز.' }
+    return { state: 'not_configured', pending, message: localized(localized('المزامنة السحابية غير مهيأة؛ البيانات محفوظة على هذا الجهاز.','Cloud sync is not configured. Data is saved on this device.'),'Cloud sync is not configured. Data is saved on this device.') }
   }
-  if (pending && lastAuthError) return { state: 'error', pending, message: `فشل تسجيل الدخول السحابي: ${lastAuthError}` }
+  if (pending && lastAuthError) return { state: 'error', pending, message: localized(localized(`فشل تسجيل الدخول السحابي: ${lastAuthError}`, `Cloud sign-in failed: ${lastAuthError}`), `Cloud sign-in failed: ${lastAuthError}`) }
   return pending
-    ? { state: 'pending', pending, message: `في انتظار المزامنة: ${pending} عنصر` }
-    : { state: 'idle', pending: 0, message: 'لا توجد عمليات معلقة على هذا الجهاز؛ هذا لا يؤكد أن كل بيانات الأكاديمية متزامنة.' }
+    ? { state: 'pending', pending, message: localized(localized(`في انتظار المزامنة: ${pending} عنصر`, `${pending} item(s) waiting to sync`), `${pending} item(s) waiting to sync`) }
+    : { state: 'idle', pending: 0, message: localized('لا توجد عمليات معلقة على هذا الجهاز؛ هذا لا يؤكد أن كل بيانات الأكاديمية متزامنة.','There are no pending operations on this device. This does not confirm that all academy data is synchronized.') }
 }
 
 /**
@@ -427,16 +430,16 @@ export function flushLocalOutbox(): Promise<{ state: SyncState; message: string 
     ? readOutbox().filter(item => item.storageKey.includes(`-auth-${activeAuthUserId}`)).length
     : readOutbox().length
   return Promise.resolve(pending
-    ? { state: 'pending' as const, message: 'البيانات القديمة محفوظة محليًا على هذا الجهاز؛ لا نرفع لقطات الحالة الكاملة.' }
-    : { state: config ? 'idle' as const : 'not_configured' as const, message: 'لا توجد لقطات تنتظر الإرسال؛ التخزين المحلي يظل نسخة على هذا الجهاز وليس دليلًا على اكتمال المزامنة.' })
+    ? { state: 'pending' as const, message: localized('البيانات القديمة محفوظة محليًا على هذا الجهاز؛ لا نرفع لقطات الحالة الكاملة.','Legacy data is saved locally on this device. Full-state snapshots are not uploaded.') }
+    : { state: config ? 'idle' as const : 'not_configured' as const, message: localized('لا توجد لقطات تنتظر الإرسال؛ التخزين المحلي يظل نسخة على هذا الجهاز وليس دليلًا على اكتمال المزامنة.','There are no snapshots waiting to be sent. Local storage remains a copy on this device and does not prove synchronization is complete.') })
 }
 
 export async function signInAcademy(email: string, password: string): Promise<AcademyAuthIdentity> {
   const config = readConfig()
-  if (!config) throw new Error('تسجيل الدخول الأكاديمي الحقيقي غير مهيأ على هذه البيئة.')
+  if (!config) throw new Error(localized('تسجيل الدخول الأكاديمي الحقيقي غير مهيأ على هذه البيئة.','Real academy sign-in is not configured in this environment.'))
   const supabase = getClient(config)
   const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
-  if (error || !data.user) throw new Error('البريد الإلكتروني أو كلمة المرور غير صحيحة.')
+  if (error || !data.user) throw new Error(localized('البريد الإلكتروني أو كلمة المرور غير صحيحة.','The email or password is incorrect.'))
   let identity: AcademyAuthIdentity
   try {
     identity = await resolveAcademyIdentity(supabase, data.user, config)
@@ -471,11 +474,11 @@ export async function createAcademyMember(input: AcademyMemberInvite): Promise<{
   invitationSent: boolean
 }> {
   const config = readConfig()
-  if (!config) throw new Error('إنشاء الحسابات الحقيقية يحتاج إعدادات Supabase.')
+  if (!config) throw new Error(localized(localized('إنشاء الحسابات الحقيقية يحتاج إعدادات Supabase.','Supabase must be configured to create real accounts.'),'Supabase must be configured to create real accounts.'))
   const { data, error } = await getClient(config).functions.invoke('admin-create-member', { body: input })
-  if (error) throw new Error(error.message || 'تعذر إرسال دعوة الحساب.')
+  if (error) throw new Error(error.message || localized(localized('تعذر إرسال دعوة الحساب.','Could not send the account invitation.'),'Could not send the account invitation.'))
   if (!data?.personId || !data?.authUserId || !data?.invitationSent) {
-    throw new Error('استجابة إنشاء الحساب غير مكتملة؛ راجع سجل الوظيفة قبل إعادة المحاولة.')
+    throw new Error(localized(localized('استجابة إنشاء الحساب غير مكتملة؛ راجع سجل الوظيفة قبل إعادة المحاولة.','The account creation response is incomplete. Check the function logs before retrying.'),'The account creation response is incomplete. Check the function logs before retrying.'))
   }
   return data
 }
@@ -529,43 +532,43 @@ export type SyncedAcademyInvoice = {
  status:'unpaid'|'pending'|'paid'; method:string; reference:string; createdAt:string;
 }
 function getFinanceContext():{client:any;academyId:string}{
- const config=readConfig();if(!config)throw new Error('المزامنة المالية غير مهيأة في هذه البيئة.')
+ const config=readConfig();if(!config)throw new Error(localized(localized('المزامنة المالية غير مهيأة في هذه البيئة.','Financial sync is not configured in this environment.'),'Financial sync is not configured in this environment.'))
  return {client:getClient(config),academyId:config.academyId}
 }
 export async function loadAcademyFinance(people:Array<{id:string;name:string}>):Promise<SyncedAcademyInvoice[]>{
  const {client,academyId}=getFinanceContext()
  const {data:{user},error:authError}=await client.auth.getUser()
- if(authError||!user)throw new Error('سجّل الدخول لعرض الفواتير.')
+ if(authError||!user)throw new Error(localized(localized('سجّل الدخول لعرض الفواتير.','Sign in to view invoices.'),'Sign in to view invoices.'))
  const [{data:invoices,error},{data:proofs,error:proofError}]=await Promise.all([
   client.from('invoices').select('id,student_id,amount,due_on,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(500),
   client.from('payment_submissions').select('id,invoice_id,amount,method,reference,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(1000)
  ])
- if(error)throw new Error(error.message||'تعذر تحميل الفواتير.')
- if(proofError)throw new Error(proofError.message||'تعذر تحميل إثباتات الدفع.')
+ if(error)throw new Error(error.message||localized(localized('تعذر تحميل الفواتير.','Could not load invoices.'),'Could not load invoices.'))
+ if(proofError)throw new Error(proofError.message||localized(localized('تعذر تحميل إثباتات الدفع.','Could not load payment proofs.'),'Could not load payment proofs.'))
  const latest=new Map<string,any>();for(const proof of proofs||[])if(!latest.has(proof.invoice_id))latest.set(proof.invoice_id,proof)
- return (invoices||[]).map((row:any)=>{const proof=latest.get(row.id);return {id:row.id,studentId:row.student_id,student:people.find(p=>p.id===row.student_id)?.name||'طالب',amount:Number(row.amount),dueDate:row.due_on||'',status:row.status==='paid'?'paid':proof?.status==='pending'?'pending':'unpaid',method:proof?.method||'',reference:proof?.reference||'',createdAt:row.created_at}})
+ return (invoices||[]).map((row:any)=>{const proof=latest.get(row.id);return {id:row.id,studentId:row.student_id,student:people.find(p=>p.id===row.student_id)?.name||localized(localized('طالب','Student'),'Student'),amount:Number(row.amount),dueDate:row.due_on||'',status:row.status==='paid'?'paid':proof?.status==='pending'?'pending':'unpaid',method:proof?.method||'',reference:proof?.reference||'',createdAt:row.created_at}})
 }
 export async function createAcademyInvoice(input:{studentId:string;amount:number;dueDate:string}):Promise<void>{
  const {client,academyId}=getFinanceContext();const {data:{user},error:authError}=await client.auth.getUser()
- if(authError||!user)throw new Error('سجّل الدخول بحساب الإدارة لإصدار فاتورة.')
+ if(authError||!user)throw new Error(localized(localized('سجّل الدخول بحساب الإدارة لإصدار فاتورة.','Sign in with an admin account to issue an invoice.'),'Sign in with an admin account to issue an invoice.'))
  const {error}=await client.from('invoices').insert({academy_id:academyId,student_id:input.studentId,amount:input.amount,currency:'EGP',due_on:input.dueDate||null,status:'issued'})
- if(error)throw new Error(error.message||'تعذر إصدار الفاتورة.')
+ if(error)throw new Error(error.message||localized(localized('تعذر إصدار الفاتورة.','Could not issue the invoice.'),'Could not issue the invoice.'))
 }
 export async function submitAcademyPaymentProof(invoiceId:string,reference:string):Promise<void>{
  const {client,academyId}=getFinanceContext();const {data:{user},error:authError}=await client.auth.getUser()
- if(authError||!user)throw new Error('سجّل الدخول لإرسال إثبات الدفع.')
+ if(authError||!user)throw new Error(localized(localized('سجّل الدخول لإرسال إثبات الدفع.','Sign in to submit payment proof.'),'Sign in to submit payment proof.'))
  const {data:invoice,error}=await client.from('invoices').select('id,student_id,amount,status').eq('academy_id',academyId).eq('id',invoiceId).single()
- if(error||!invoice)throw new Error(error?.message||'الفاتورة غير موجودة.')
+ if(error||!invoice)throw new Error(error?.message||localized(localized('الفاتورة غير موجودة.','The invoice was not found.'),'The invoice was not found.'))
  const {error:insertError}=await client.from('payment_submissions').insert({academy_id:academyId,invoice_id:invoice.id,student_id:invoice.student_id,amount:invoice.amount,method:'manual_transfer',reference:reference.trim(),status:'pending',submitted_by:user.id})
- if(insertError)throw new Error(insertError.message||'تعذر إرسال إثبات الدفع.')
+ if(insertError)throw new Error(insertError.message||localized(localized('تعذر إرسال إثبات الدفع.','Could not submit payment proof.'),'Could not submit payment proof.'))
 }
 export async function reviewAcademyPaymentProof(invoiceId:string,approve:boolean):Promise<void>{
  const {client,academyId}=getFinanceContext();const {data:{user},error:authError}=await client.auth.getUser()
- if(authError||!user)throw new Error('سجّل الدخول بحساب الإدارة لمراجعة الإثبات.')
+ if(authError||!user)throw new Error(localized(localized('سجّل الدخول بحساب الإدارة لمراجعة الإثبات.','Sign in with an admin account to review the proof.'),'Sign in with an admin account to review the proof.'))
  const {data:proof,error}=await client.from('payment_submissions').select('id').eq('academy_id',academyId).eq('invoice_id',invoiceId).eq('status','pending').order('created_at',{ascending:false}).limit(1).maybeSingle()
- if(error||!proof)throw new Error(error?.message||'لا يوجد إثبات دفع معلق لهذه الفاتورة.')
+ if(error||!proof)throw new Error(error?.message||localized(localized('لا يوجد إثبات دفع معلق لهذه الفاتورة.','There is no pending payment proof for this invoice.'),'There is no pending payment proof for this invoice.'))
  const {error:reviewError}=await client.rpc('review_payment_submission',{target_submission:proof.id,approve})
- if(reviewError)throw new Error(reviewError.message||'تعذرت مراجعة إثبات الدفع.')
+ if(reviewError)throw new Error(reviewError.message||localized(localized('تعذرت مراجعة إثبات الدفع.','Could not review the payment proof.'),'Could not review the payment proof.'))
 }
 
 
@@ -574,10 +577,10 @@ export type AcademyReportSnapshot = {
  completedAttendance:number; assessments:number; collected:number; outstanding:number;
 }
 export async function loadAcademyReports():Promise<AcademyReportSnapshot>{
- const config=readConfig();if(!config)throw new Error('تقارير الأكاديمية السحابية غير مهيأة.')
+ const config=readConfig();if(!config)throw new Error(localized(localized('تقارير الأكاديمية السحابية غير مهيأة.','Cloud academy reports are not configured.'),'Cloud academy reports are not configured.'))
  const supabase=getClient(config)
  const {data:{user},error:authError}=await supabase.auth.getUser()
- if(authError||!user)throw new Error('سجّل الدخول لعرض التقارير.')
+ if(authError||!user)throw new Error(localized(localized('سجّل الدخول لعرض التقارير.','Sign in to view reports.'),'Sign in to view reports.'))
  const [students,teachers,sessions,attendance,assessments,invoices,payments]=await Promise.all([
   supabase.from('students').select('id',{count:'exact',head:true}).eq('academy_id',config.academyId),
   supabase.from('teachers').select('id',{count:'exact',head:true}).eq('academy_id',config.academyId),
@@ -587,7 +590,7 @@ export async function loadAcademyReports():Promise<AcademyReportSnapshot>{
   supabase.from('invoices').select('id,amount,status').eq('academy_id',config.academyId),
   supabase.from('payments').select('invoice_id,amount').eq('academy_id',config.academyId)
  ])
- for(const result of [students,teachers,sessions,attendance,assessments,invoices,payments])if(result.error)throw new Error(result.error.message||'تعذر تحميل بيانات التقارير.')
+ for(const result of [students,teachers,sessions,attendance,assessments,invoices,payments])if(result.error)throw new Error(result.error.message||localized(localized('تعذر تحميل بيانات التقارير.','Could not load report data.'),'Could not load report data.'))
  const completedIds=new Set((sessions.data||[]).filter((row:any)=>row.status==='completed').map((row:any)=>row.id))
  const paidByInvoice=new Map<string,number>()
  let collected=0
