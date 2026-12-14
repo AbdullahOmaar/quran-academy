@@ -101,7 +101,8 @@ assert.ok(styles.includes('#academy-drawer.sidebar{') && styles.includes('visibi
 assert.ok(styles.includes('.overview-compact') && styles.includes('@media(max-width:720px)') && styles.includes('.compact-grid{grid-template-columns:minmax(0,1fr);'),'Compact overview must collapse into a single mobile column')
 
 assert.ok(app.includes('function formatDigits') && app.includes('{formatDigits(value)}'),'Dashboard metrics must use consistent Arabic-Indic numerals')
-assert.ok(app.includes("{uiText('أهلًا','Welcome')} {user.name.split(' ')[0]}"),'Student greeting must use the signed-in student name in the active language')
+assert.ok(app.includes('className="topbar-greeting"')&&app.includes('className="topbar-greeting-name"')&&app.includes("user.role==='teacher'?user.name.split(' ').slice(0,2).join(' ')")&&styles.includes('.topbar-greeting{display:flex;align-items:center;gap:5px'),'Header greeting must have an explicit visual gap and preserve the teacher title plus first name without clipping.');
+assert.ok(!app.includes("<small>{uiText('نسبة الحضور','Attendance rate')}</small><b>{formatDigits(attendanceRate)}٪</b>")&&!app.includes("<small>{uiText('الأوراد المسجلة','Recorded Wird entries')}</small><b>{formatDigits(myWirdEntries.length)}</b>"),'Student overview must not repeat attendance and Wird metrics already shown in its compact summary.');
 assert.ok(app.includes('calendar-today-btn') && app.includes('formatDigits(day)'),'Calendar Today control and day numbers must have consistent sizing and numeral style')
 assert.ok(app.includes('محادثة تجريبية') && !app.includes('7:2{i}'),'Chat must not display fabricated message timestamps')
 assert.ok(sync.includes('return null') && !sync.includes('تم الإرسال'),'Background sync must remain active without rendering the removed sent badge')
