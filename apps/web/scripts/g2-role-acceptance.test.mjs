@@ -1,0 +1,55 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+const sync = readFileSync(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8')
+const operations = readFileSync(new URL('../src/lib/operations.d.ts', import.meta.url), 'utf8')
+const provision = readFileSync(new URL('../../../supabase/functions/admin-create-member/index.ts', import.meta.url), 'utf8')
+const roleSql = readFileSync(new URL('../../../supabase/tests/os206_rls_contract.sql', import.meta.url), 'utf8')
+const operationSql = readFileSync(new URL('../../../supabase/tests/os207_operation_authorization.sql', import.meta.url), 'utf8')
+
+test('G2 exposes only the three supported authenticated role routes', () => {
+  for (const route of ['/student/*', '/teacher/*', '/admin/*']) assert.ok(app.includes('path="'+route+'"'), 'Missing '+route)
+  assert.ok(app.includes("role: 'student' | 'teacher' | 'admin'"))
+  assert.doesNotMatch(app, /guardian|ولي الأمر|أولياء الأمور/i)
+  assert.match(provision, /role !== "student" && role !== "teacher"/)
+  assert.match(provision, /Unsupported account role\\./)
+  assert.doesNotMatch(operations, /'guardian'|"guardian"/)
+})
+
+test('G2 student overview data is scoped to the signed-in student identity', () => {
+  for (const token of [
+    "const mySessions=sessions.filter(s=>personReferenceMatches(s.student,s.studentId,user.id,'طالب',people)",
+    "const myAssessments=assessments.filter(a=>personReferenceMatches(a.student,a.studentId,user.id,'طالب',people)",
+    "const myWirdEntries=wirdEntries.filter(entry=>personReferenceMatches(entry.student,entry.studentId,user.id,'طالب',people)",
+    "const myAttendance=attendance.filter(a=>personReferenceMatches(a.student,a.studentId,user.id,'طالب',people)",
+  ]) assert.ok(app.includes(token), 'Student dashboard must derive metrics from own records: '+token)
+})
+
+test('G2 teacher roster, sessions and student chat contacts follow assignment scope', () => {
+  assert.ok(app.includes("const mySessions=sessions.filter(s=>personReferenceMatches(s.teacher,s.teacherId,user.id,'معلم',people)"), 'Teacher sessions must be assigned to the signed-in teacher')
+  assert.ok(app.includes("const chatSessions=mySessions.filter(session=>session.status!=='cancelled')"), 'Chat contacts must derive from non-cancelled assigned sessions')
+  assert.ok(app.includes('sessionStudentPeople(session,people)'), 'Teacher chat roster must resolve only assigned session students')
+})
+
+test('G2 chat is available to student and teacher, with admin supervision surface', () => {
+  assert.ok(app.includes('chat-compose'), 'Chat composer must remain directly available')
+  assert.ok(app.includes("tab==='chats'"), 'Admin conversation inspection tab must exist')
+  assert.ok(app.includes('admin-chat-preview'), 'Admin conversation preview surface must exist')
+  for (const token of ['loadAcademyChatMessages','sendAcademyChatMessage','getAcademyChatContext']) assert.ok(sync.includes(token), 'Missing chat operation '+token)
+  assert.ok(sync.includes(".eq('student_id', studentId).eq('teacher_id', teacherId)"), 'Chat lookup must bind a student/teacher pair')
+})
+
+test('G2 server policy contracts retain student, teacher and conversation boundaries', () => {
+  for (const token of ['scoped read students','scoped read sessions','scoped read conversations','scoped read messages']) assert.ok(roleSql.includes(token), 'Missing RLS policy contract '+token)
+  for (const token of ['is_student_self','is_teacher_assigned']) assert.ok(roleSql.includes(token), 'Missing role predicate '+token)
+  assert.ok(operationSql.includes('Teacher one must read only their own conversation'), 'Teacher conversation isolation must be tested under authenticated role')
+  assert.ok(operationSql.includes('Teacher one must read only their own conversation messages'), 'Message isolation must be tested under authenticated role')
+})
+
+test('G2 dashboard summaries use role-scoped source records and keep admin metrics visible', () => {
+  assert.ok(app.includes('overview-dashboard-grid'), 'Admin data-backed dashboard grid is missing')
+  for (const token of ["people.filter(p=>p.role==='طالب')","people.filter(p=>p.role==='معلم')","groups.filter(g=>g.status==='active')","sessions.filter(s=>s.status==='completed')"]) assert.ok(app.includes(token), 'Admin dashboard metric must derive from records: '+token)
+  assert.ok(app.includes('admin-overview'), 'Admin overview route surface is missing')
+})
