@@ -77,7 +77,7 @@ console.log('PASS: demo credentials, identity uniqueness and calendar month boun
 
 assert.ok(app.includes('type AcademyGroup =') && app.includes("ward-groups-v1") && app.includes("tab==='groups'"),'Admin must create and manage Quran groups with teacher, roster, mode and weekdays')
 assert.ok(app.includes("personReferenceMatches(name,s.studentIds?.[index],user.id,'طالب',people)") && app.includes('participants.length>1'),'Group sessions must be visible to all enrolled students and teachers must select participants for attendance')
-assert.ok(app.includes('function isValidZoomUrl') && app.includes('isValidZoomUrl(meetingUrl)') && app.includes('الانضمام إلى Zoom'),'Online and hybrid sessions require valid Zoom URLs and expose a join action')
+assert.ok(app.includes('function isValidMeetingUrl') && app.includes("isValidMeetingUrl(meetingUrl,meetingProvider)") && app.includes("meetingProvider==='meet'?'Google Meet':'Zoom'") && app.includes('updateGroupMeetingProvider'),'Online and hybrid sessions must validate provider-specific Zoom/Google Meet URLs, expose the configured join action, and allow changing provider in group settings')
 assert.ok(app.includes("(['day','week','month'] as const)") && app.includes("layout==='list'"),'Calendar must support daily, weekly, monthly and list/calendar layouts')
 assert.ok(app.includes('weekStart.setDate(selected.getDate()-selected.getDay())') && app.includes('setSelectedDate(dateKey(d))'),'Calendar week navigation must cross month boundaries while preserving selected date')
 assert.ok(app.includes('التاريخ المختار لا يطابق أيام الحلقة') && app.includes('يوجد تعارض زمني مع حصة أخرى للمعلم أو أحد الطلاب المختارين.'),'Session scheduling must validate group weekdays and prevent teacher time collisions')
@@ -452,4 +452,15 @@ assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes
  assert.ok(app.includes('certificate-print-area')&&css.includes('.certificate-print-area,.certificate-print-area *{visibility:visible!important}')&&css.includes('.certificate-print-button{display:none!important}'),'Certificate print mode must isolate the certificate from the application shell.');
  assert.ok(app.includes('cartoon-avatar')&&app.includes('<svg viewBox="0 0 48 48"')&&!app.includes('{contactName.slice(0,1)}'),'Chat header must use an illustrated avatar, not a first-letter placeholder.');
  assert.ok(!operations.includes("'guardian'")&&operations.includes("export type AcademyRole = 'owner' | 'admin' | 'teacher' | 'student';"),'Typed operations must not expose the retired guardian role.');
+}
+
+
+// Zoom and Google Meet are first-class meeting providers; no fabricated links or implied provider availability.
+{
+ const appSource=app;
+ assert.ok(appSource.includes("function isValidMeetUrl(value:string)")&&appSource.includes("function isValidMeetingUrl(value:string,provider:'zoom'|'meet'='zoom')"),'Meeting provider validation must distinguish official Zoom and Google Meet hosts.');
+ assert.ok(appSource.includes("meetingProvider?:'zoom'|'meet'")&&appSource.includes('Google Meet URL')&&appSource.includes('Meeting link is not configured for this class'),'Teachers/admins must choose a provider and see an explicit not-configured state when no meeting link exists.');
+ assert.ok(appSource.includes('isValidMeetingUrl(s.meetingUrl,s.meetingProvider||\'zoom\')')&&appSource.includes('meetingJoinLabel(s.meetingProvider)'),'Calendar and teacher actions must validate and label the configured provider rather than assuming Zoom.');
+ assert.ok(appSource.includes('meetingUrl:meetingUrl.trim(),meetingProvider}'),'The selected provider and URL must be included in the typed session.schedule command.');
+ assert.ok(!appSource.includes('zoom.us/j/123456789')&&!appSource.includes('zoom.us/j/123456790'),'No fabricated Zoom demo URL may return.');
 }
