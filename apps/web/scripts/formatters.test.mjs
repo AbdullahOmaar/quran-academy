@@ -32,3 +32,9 @@ test('journal dates accept ISO, local numeric, and Arabic month formats',()=>{
   assert.equal(journalDateLabel('٤ ديسمبر ٢٠٢٦'), '٠٤/١٢/٢٠٢٦')
   assert.equal(journalDateLabel('invalid'), 'invalid')
 })
+
+test('English localization formats verse ranges and homework copy',()=>{
+  assert.equal(normalizeVerseRange('الآيات من ١ إلى ٥','en'),'Verses 1–5')
+  assert.equal(normalizeJournalText('مراجعة الآيات ١–٥.','en'),'Review verses 1–5.')
+  assert.equal(journalDateLabel('2026-12-04','en'),'Dec 4, 2026')
+})
