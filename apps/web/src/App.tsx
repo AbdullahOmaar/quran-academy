@@ -347,12 +347,9 @@ function AppShell({user,onLogout,children,sessions}:{user:User;onLogout:()=>void
   const timer=window.setInterval(check,30000)
   return ()=>window.clearInterval(timer)
  },[remindersEnabled,sessions,user.id,user.name,user.role,language])
- async function enableReminders(){
-  if(!('Notification' in window)){setRemindersEnabled(false);return}
-  const permission=Notification.permission==='default'?await Notification.requestPermission():Notification.permission
-  const enabled=permission==='granted'
-  setRemindersEnabled(enabled)
-  try{localStorage.setItem('ward-reminders-v1',enabled?'enabled':'disabled')}catch{}
+ function enableReminders(){
+  setRemindersEnabled(true)
+  try{localStorage.setItem('ward-reminders-v1','enabled')}catch{}
  }
  function toggleReminders(){if(remindersEnabled){setRemindersEnabled(false);try{localStorage.setItem('ward-reminders-v1','disabled')}catch{};return}void enableReminders()}
   const visibleNotifications=notifications.filter(n=>n.recipientId==='all'||n.recipientId===user.id||n.recipientId.toLowerCase()===user.email.toLowerCase()).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))
