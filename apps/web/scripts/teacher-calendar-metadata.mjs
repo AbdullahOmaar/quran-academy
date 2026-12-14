@@ -13,7 +13,7 @@ try {
   await page.locator('input[type="email"]').fill('ahmed@ward.demo');
   await page.locator('input[type="password"]').fill('ward123');
   await page.locator('button[type="submit"]').click();
-  await page.waitForURL(/\\/teacher(?:\\?|$)/);
+  await page.waitForURL(url => url.pathname === '/teacher' || url.pathname === '/teacher/');
   await page.goto(origin + '/teacher?tab=calendar', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.class-row');
   await page.evaluate(() => {
