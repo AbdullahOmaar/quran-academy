@@ -421,12 +421,12 @@ try{
   const meetSessionLink=providerForm.getByLabel('رابط Google Meet');
   if(await meetSessionLink.getAttribute('placeholder')!=='https://meet.google.com/xxx-yyyy-zzz')throw new Error('Google Meet class provider label/placeholder did not update');
   await meetSessionLink.fill('https://example.com/not-a-meeting');
-  const meetNativeValidity=await meetSessionLink.evaluate(el=>({typeMismatch:el.validity.typeMismatch,valid:el.validity.valid}));
   const sessionsBeforeInvalidMeet=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').length);
   await providerForm.getByRole('button',{name:/إنشاء الحصة/}).click();
   const sessionsAfterInvalidMeet=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').length);
-  if(!meetNativeValidity.typeMismatch||meetNativeValidity.valid||sessionsAfterInvalidMeet!==sessionsBeforeInvalidMeet)throw new Error('Invalid Google Meet URL must be blocked by native URL validation without creating a session: '+JSON.stringify({meetNativeValidity,sessionsBeforeInvalidMeet,sessionsAfterInvalidMeet}));
-  evidence.push('Google Meet invalid URL is blocked by native browser validation; no session is created.');
+  if(sessionsAfterInvalidMeet!==sessionsBeforeInvalidMeet)throw new Error('Invalid Google Meet host must not create a session: '+JSON.stringify({sessionsBeforeInvalidMeet,sessionsAfterInvalidMeet}));
+  await page.getByText(/رابط Google Meet صالح|رابط الاجتماع صالح|Google Meet URL/i).first().waitFor({timeout:3000});
+  evidence.push('Google Meet non-provider host is rejected by application validation; no session is created.');
   await page.setViewportSize({width:390,height:844});
   await page.screenshot({path:path.join(out,'45-admin-google-meet-validation-390px.png'),fullPage:true});
 
@@ -434,12 +434,12 @@ try{
   const zoomSessionLink=providerForm.getByLabel('رابط Zoom');
   if(await zoomSessionLink.getAttribute('placeholder')!=='https://zoom.us/j/...')throw new Error('Zoom class provider label/placeholder did not update');
   await zoomSessionLink.fill('https://example.com/not-a-meeting');
-  const zoomNativeValidity=await zoomSessionLink.evaluate(el=>({typeMismatch:el.validity.typeMismatch,valid:el.validity.valid}));
   const sessionsBeforeInvalidZoom=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').length);
   await providerForm.getByRole('button',{name:/إنشاء الحصة/}).click();
   const sessionsAfterInvalidZoom=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').length);
-  if(!zoomNativeValidity.typeMismatch||zoomNativeValidity.valid||sessionsAfterInvalidZoom!==sessionsBeforeInvalidZoom)throw new Error('Invalid Zoom URL must be blocked by native URL validation without creating a session: '+JSON.stringify({zoomNativeValidity,sessionsBeforeInvalidZoom,sessionsAfterInvalidZoom}));
-  evidence.push('Zoom invalid URL is blocked by native browser validation; no session is created.');
+  if(sessionsAfterInvalidZoom!==sessionsBeforeInvalidZoom)throw new Error('Invalid Zoom host must not create a session: '+JSON.stringify({sessionsBeforeInvalidZoom,sessionsAfterInvalidZoom}));
+  await page.getByText(/رابط Zoom صالح|رابط الاجتماع صالح|Zoom URL/i).first().waitFor({timeout:3000});
+  evidence.push('Zoom non-provider host is rejected by application validation; no session is created.');
   await page.screenshot({path:path.join(out,'46-admin-zoom-validation-390px.png'),fullPage:true});
   await page.setViewportSize({width:1440,height:1000});
   await logout();
