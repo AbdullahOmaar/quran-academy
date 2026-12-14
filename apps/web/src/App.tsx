@@ -652,7 +652,7 @@ function AdminPage({user,onLogout,sessions,setSessions,groups,setGroups,postpone
    if(validGroupStudents.length!==groupStudentIds.length)setGroupStudentIds(validGroupStudents.length?validGroupStudents:people.filter(person=>person.role==='طالب').slice(0,2).map(person=>person.id));
    if(!groups.some(group=>group.id===selectedGroupId)&&selectedGroupId)setSelectedGroupId('');
   },[people,groups,sessionStudentId,sessionTeacherId,groupTeacherId,groupStudentIds,selectedGroupId]);
- const chats=people.filter(p=>p.role==='طالب').map(p=>({id:p.id,name:p.name,last:((chatThreads[p.id]||[]).length?decodeChatMessage((chatThreads[p.id]||[]).slice(-1)[0]).text:'لا توجد رسائل بعد'),count:0}))
+ const chats=people.filter(p=>p.role==='طالب').map(p=>{const assignedSessions=sessions.filter(session=>session.status!=='cancelled'&&(session.studentIds?.includes(p.id)||session.studentId===p.id)).sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time));const teacherId=assignedSessions.find(session=>session.teacherId)?.teacherId||'';const threadKey=teacherId?`${p.id}:${teacherId}`:'';const messages=threadKey&&Array.isArray(chatThreads[threadKey])?chatThreads[threadKey]:[];return {id:p.id,name:p.name,threadKey,last:messages.length?decodeChatMessage(messages[messages.length-1]).text:'لا توجد رسائل بعد',count:0}})
  const searchNeedle=adminSearch.trim().toLocaleLowerCase()
  const adminSearchResults=searchNeedle?[
   ...people.filter(p=>[p.name,p.email,p.phone||'',p.role].join(' ').toLocaleLowerCase().includes(searchNeedle)).map(p=>({id:'person-'+p.id,title:p.name,detail:p.email,kind:uiText('مستخدم','User'),tab:'people'})),
@@ -664,7 +664,7 @@ function AdminPage({user,onLogout,sessions,setSessions,groups,setGroups,postpone
  const [selectedChat,setSelectedChat]=useState(chats[0]?.id||'')
  useEffect(()=>{if(!chats.some(chat=>chat.id===selectedChat))setSelectedChat(chats[0]?.id||'')},[chats,selectedChat])
  const selectedChatPerson=chats.find(chat=>chat.id===selectedChat)
- const selectedChatMessages=Array.isArray(chatThreads[selectedChat])?chatThreads[selectedChat].filter(message=>typeof message==='string'):[]
+ const selectedChatMessages=selectedChatPerson?.threadKey&&Array.isArray(chatThreads[selectedChatPerson.threadKey])?chatThreads[selectedChatPerson.threadKey].filter(message=>typeof message==='string'):[]
  async function addPerson(e:FormEvent){
    e.preventDefault();setPersonError('');setPersonSuccess('');
    const cleanName=name.trim(),cleanEmail=email.trim().toLowerCase(),normalizedPhone=phone.replace(/\D/g,'');
