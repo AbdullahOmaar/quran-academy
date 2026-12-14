@@ -100,3 +100,12 @@ test('student, teacher, and admin overview dashboards localize visible copy in E
     assert.ok(app.includes("tr('" + pair[0] + "','" + pair[1] + "')"), "Missing dashboard translation pair: " + pair.join(" / "))
   }
 })
+
+
+test('persisted language is applied before the application module mounts', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  assert.match(html, /localStorage\.getItem\('ward-language-v1'\)/)
+  assert.match(html, /document\.documentElement\.lang = language/)
+  assert.match(html, /document\.documentElement\.dir = direction/)
+  assert.ok(html.indexOf('localStorage.getItem') < html.indexOf('src="\/src\/main.tsx"'))
+})

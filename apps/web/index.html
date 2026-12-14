@@ -25,6 +25,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<script>
+// Apply the persisted locale before the React app paints to avoid an RTL/LTR flash.
+try {
+  const language = localStorage.getItem('ward-language-v1') === 'en' ? 'en' : 'ar';
+  const direction = language === 'ar' ? 'rtl' : 'ltr';
+  document.documentElement.lang = language;
+  document.documentElement.dir = direction;
+} catch {}
+</script>
 </head>
 <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
 </html>
