@@ -109,3 +109,10 @@ test('persisted language is applied before the application module mounts', () =>
   assert.match(html, /document\.documentElement\.dir = direction/)
   assert.ok(html.indexOf('localStorage.getItem') < html.indexOf('src="\/src\/main.tsx"'))
 })
+
+
+test('session status and delivery mode labels follow the active language', () => {
+  assert.match(app, /function sessionStatusLabel\(status:SessionRecord\['status'\]\)\{const labels=readLanguage\(\)==='en'\?\{planned:'Scheduled',active:'In progress',completed:'Completed',cancelled:'Cancelled'\}/)
+  assert.match(app, /function sessionModeLabel\(mode:SessionRecord\['mode'\]\)\{const labels=readLanguage\(\)==='en'\?\{online:'Online',hybrid:'Hybrid',in_person:'In person'\}/)
+  assert.match(app, /function sessionDateLabel\(date:string\)\{return new Date\(date\+'T12:00:00'\)\.toLocaleDateString\(readLanguage\(\)==='en'\?'en-US':'ar-EG'/)
+})
