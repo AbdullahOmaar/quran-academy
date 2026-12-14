@@ -310,8 +310,10 @@ function AppShell({user,onLogout,children,sessions}:{user:User;onLogout:()=>void
   if(!user.authUserId){setProfilePhoto(defaultAvatarFor(user.email));return}
   let active=true
   void loadAccountMedia('avatar').then(url=>{if(active)setProfilePhoto(url||defaultAvatarFor(user.email))}).catch(error=>{if(active)setProfileMediaError(error instanceof Error?error.message:'تعذر تحميل الصورة الشخصية.')})
-  return()=>{active=false}
- },[user.authUserId])
+  const onProfileMedia=(event:Event)=>{const detail=(event as CustomEvent<{userId:string;kind:'avatar'|'cover';url:string}>).detail;if(detail?.userId===user.authUserId&&detail.kind==='avatar')setProfilePhoto(detail.url)}
+  window.addEventListener('ward-profile-media-updated',onProfileMedia)
+  return()=>{active=false;window.removeEventListener('ward-profile-media-updated',onProfileMedia)}
+ },[user.authUserId,user.email])
  async function saveProfilePhoto(event:ChangeEvent<HTMLInputElement>){
   const file=event.currentTarget.files?.[0]
   event.currentTarget.value=''
@@ -597,7 +599,7 @@ function AdminPage({user,onLogout,sessions,setSessions,groups,setGroups,postpone
 
  const [searchParams,setSearchParams]=useSearchParams()
  const [adminProfilePhoto,setAdminProfilePhoto]=useState(()=>defaultAvatarFor(user.email));
- useEffect(()=>{let active=true;void loadAccountMedia('avatar').then(url=>{if(active)setAdminProfilePhoto(url||defaultAvatarFor(user.email))}).catch(()=>{});return()=>{active=false}},[user.authUserId,user.id]);
+ useEffect(()=>{let active=true;void loadAccountMedia('avatar').then(url=>{if(active)setAdminProfilePhoto(url||defaultAvatarFor(user.email))}).catch(()=>{});const onProfileMedia=(event:Event)=>{const detail=(event as CustomEvent<{userId:string;kind:'avatar'|'cover';url:string}>).detail;if(detail?.userId===(user.authUserId||user.id)&&detail.kind==='avatar')setAdminProfilePhoto(detail.url)};window.addEventListener('ward-profile-media-updated',onProfileMedia);return()=>{active=false;window.removeEventListener('ward-profile-media-updated',onProfileMedia)}},[user.authUserId,user.id,user.email]);
  const tab=searchParams.get('tab')||'home'
  const setTab=(next:string)=>setSearchParams(next==='home'?{}:{tab:next})
  const [name,setName]=useState(''),[email,setEmail]=useState(''),[phone,setPhone]=useState(''),[role,setRole]=useState('طالب'),[personError,setPersonError]=useState(''),[personSuccess,setPersonSuccess]=useState(''),[copiedEmail,setCopiedEmail]=useState(''),[adminSearch,setAdminSearch]=useState('')
