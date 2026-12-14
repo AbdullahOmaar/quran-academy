@@ -325,7 +325,8 @@ try{
   const scheduleDisclosure=page.locator('details.form-disclosure').first();if(await scheduleDisclosure.getAttribute('open')===null)await scheduleDisclosure.locator('summary').click();
   const scheduleForm=page.locator('form.admin-form');
   await scheduleForm.getByLabel('عنوان الحصة').fill('جلسة اختبار صلاحية الجدولة');
-  // The selected default Quran group meets on Monday; schedule the test on its next matching weekday.\n  const futureDate=new Date();const daysUntilMonday=(8-futureDate.getDay())%7||7;futureDate.setDate(futureDate.getDate()+daysUntilMonday);
+  // The selected default Quran group meets on Monday; schedule the test on its next matching weekday.
+   const futureDate=new Date();const daysUntilMonday=(8-futureDate.getDay())%7||7;futureDate.setDate(futureDate.getDate()+daysUntilMonday);
   const dateValue=`${futureDate.getFullYear()}-${String(futureDate.getMonth()+1).padStart(2,'0')}-${String(futureDate.getDate()).padStart(2,'0')}`;
   await scheduleForm.getByLabel('التاريخ').fill(dateValue);
   await scheduleForm.getByLabel('الوقت').fill('22:30');
