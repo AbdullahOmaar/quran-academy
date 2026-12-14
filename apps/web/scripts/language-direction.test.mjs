@@ -349,3 +349,9 @@ test('role route headings, descriptions, placeholders, and accessibility labels 
   ]
   for (const pair of pairs) assert.ok(app.includes(pair), `Missing route translation: ${pair}`)
 })
+
+
+test('route metadata and accessibility attributes never ship hard-coded Arabic-only copy', () => {
+  const untranslated = [...app.matchAll(/(?:title|placeholder|aria-label|alt|eyebrow|desc)="([^"]*[\\u0600-\\u06ff][^"]*)"/g)].map(match => match[0])
+  assert.deepEqual(untranslated, [], 'Use the shared uiText(ar,en) helper for visible route metadata and accessibility labels')
+})
