@@ -28,6 +28,9 @@ const requiredSecrets=roles.flatMap(role=>[
  'LIVE_DEMO_'+role.key.toUpperCase()+'_PASSWORD'
 ]);
 const missingSecrets=requiredSecrets.filter(name=>!process.env[name]?.trim());
+async function writeSummary(value){
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(value,null,2));
+}
 if(missingSecrets.length){
  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
  await page.screenshot({path:path.join(out,'live-login-missing-owner-secrets-390.png'),fullPage:true});
@@ -41,9 +44,6 @@ if(missingSecrets.length){
  console.error('LIVE DEMO BLOCKED — missing owner-managed GitHub Actions secrets: '+missingSecrets.join(', '));
  process.exitCode=1;
 }else{
-async function writeSummary(value){
- fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(value,null,2));
-}
 async function capture(name){
  const metrics=await page.evaluate(()=>({
   viewport:innerWidth,document:document.documentElement.scrollWidth,
@@ -114,7 +114,7 @@ for(const role of roles){
  await page.locator('.app-topbar .top-actions').waitFor();
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
  await capture(role.key+'-dashboard-ar-390');
- const homework=await verifyLiveHomework(role,userId);
+ await verifyLiveHomework(role,userId);
  await capture(role.key+'-learning-ar-390');
  await page.goto(origin+role.route+'?tab=profile',{waitUntil:'domcontentloaded'});
  await page.getByRole('button',{name:/السوشيال|Social/}).click();
