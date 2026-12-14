@@ -43,7 +43,7 @@ assert.ok(app.includes('<HomePage onDemoLogin={login} allowDemo={demoMode}/>'),'
 assert.ok(app.includes("role:'student'") && app.includes("role:'teacher'") && app.includes("role:'admin'"),'All three demo roles must be present')
 console.log('PASS: homepage exposes one-click student, teacher and admin demo accounts.')
 
-assert.ok(app.includes("ward-chat-v1") && app.includes('setChatMessages'),'Student and teacher must use one persistent shared chat thread')
+assert.ok(app.includes("ward-chat-threads-v1") && app.includes('studentChatKey') && app.includes('teacherChatKey') && app.includes('setChatThreads'),'Student and teacher chat must use persistent threads keyed by the exact student/teacher pair')
 assert.ok(app.includes("ward-journal-v1") && app.includes('setWirdEntries'),'Student journal must persist across reloads and roles')
 assert.ok(app.includes('studentName={user.name}'),'Journal submissions must retain their student identity')
 console.log('PASS: chat and Quran journal are shared across roles and persisted in local storage.')
