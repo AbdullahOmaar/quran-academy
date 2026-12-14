@@ -215,3 +215,10 @@ test('teacher and admin workflow actions expose English copy in the localization
   ]
   for (const pair of requiredPairs) assert.ok(app.includes(pair), `Missing translation pair: ${pair}`)
 })
+
+
+test('dynamic review metadata is localized without translating user-provided names', () => {
+  assert.ok(app.includes("tr('متوسط التقييم','Average rating')"))
+  assert.ok(app.includes("tr('تقييمًا','reviews')"))
+  assert.ok(app.includes("tr('المعلم:','Teacher:')"))
+})
