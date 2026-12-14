@@ -11,7 +11,7 @@ const operationSql = readFileSync(new URL('../../../supabase/tests/os207_operati
 
 test('G2 exposes only the three supported authenticated role routes', () => {
   for (const route of ['/student/*', '/teacher/*', '/admin/*']) assert.ok(app.includes('path="'+route+'"'), 'Missing '+route)
-  assert.ok(app.includes("role: 'student' | 'teacher' | 'admin'"))
+  assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'"))
   assert.doesNotMatch(app, /guardian|ولي الأمر|أولياء الأمور/i)
   assert.match(provision, /role !== "student" && role !== "teacher"/)
   assert.match(provision, /Unsupported account role\\./)
