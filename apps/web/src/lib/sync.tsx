@@ -800,3 +800,74 @@ export async function generateLearningReport(studentId:string,periodStart:string
  const payload={academy_id:academyId,student_id:studentId,period_start:periodStart,period_end:periodEnd,generated_by:user.id,summary:{attendanceTotal:attended.length,attendancePresent:present,recordCount:(records||[]).length},attendance_rate:attended.length?Math.round(present/attended.length*10000)/100:null,completed_sessions:completed.length,approved_records:(records||[]).filter((r:any)=>r.approval_status==='approved').length,homework_submitted:(submissions||[]).length,homework_overdue:overdue,generated_at:new Date().toISOString()};
  const {error}=await client.from('periodic_student_reports').upsert(payload,{onConflict:'academy_id,student_id,period_start,period_end'});if(error)throw new Error(error.message);
 }
+
+
+export type AcademyWorkspaceSnapshot = {
+ people:Array<{id:string;name:string;role:'طالب'|'معلم';email:string;active:boolean}>;
+ groups:Array<{id:string;name:string;teacher:string;teacherId?:string;students:string[];studentIds:string[];capacity?:number;mode:'online'|'in_person'|'hybrid';days:string[];time:string;duration:number;meetingUrl:string;status:'active'|'paused'}>;
+ sessions:Array<{id:string;title:string;student:string;studentId:string;teacher:string;teacherId:string;groupId?:string;date:string;time:string;duration:number;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}>;
+ attendance:Array<{id:string;sessionId:string;student:string;studentId:string;status:'present'|'absent'|'late'|'excused';markedAt:string}>;
+ learning:Array<{id:string;studentId:string;teacherId?:string;sessionId?:string;date:string;type:string;surahFrom:number;ayahFrom:number;surahTo:number;ayahTo:number;notes:string;homework:string}>;
+ assessments:Array<{id:string;studentId:string;teacherId:string;learningRecordId:string;overall:number|null;memorization:number|null;tajweed:number|null;fluency:number|null;focus:number|null;strengths:string;improvement:string;homework:string;createdAt:string}>;
+};
+export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSnapshot>{
+ const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
+ const supabase=getClient(config);const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const q=(table:string,columns:string)=>supabase.from(table).select(columns).eq('academy_id',config.academyId);
+ const [directory,halaqat,enrollments,sessions,attendance,learning,assessments]=await Promise.all([
+  supabase.rpc('academy_visible_people',{p_academy_id:config.academyId}),
+  q('halaqat','id,name,teacher_id,capacity,is_active'),
+  q('enrollments','id,student_id,halaqa_id,status,starts_on,ends_on'),
+  q('sessions','id,halaqa_id,student_id,teacher_id,title,mode,status,starts_at,ends_at,meeting_url,meeting_provider'),
+  q('attendance','id,session_id,student_id,status,marked_at'),
+  q('learning_records','id,student_id,teacher_id,record_type,surah_from,ayah_from,surah_to,ayah_to,notes,homework,created_at,approval_status'),
+  q('recitation_assessments','id,learning_record_id,student_id,teacher_id,overall_score,memorization_score,tajweed_score,fluency_score,focus_score,strengths,improvement_notes,homework,created_at')
+ ]);
+ for(const result of [directory,halaqat,enrollments,sessions,attendance,learning,assessments])if(result.error)throw new Error(result.error.message);
+ const people:AcademyWorkspaceSnapshot['people']=(directory.data||[]).map((p:any)=>({id:p.person_id,name:p.full_name||localized('مستخدم الأكاديمية','Academy member'),role:p.role==='student'?'طالب':'معلم',email:'',active:Boolean(p.is_active)}));
+ const personName=new Map(people.map(p=>[p.id,p.name]));
+ const activeEnrollments=(enrollments.data||[]).filter((e:any)=>e.status==='active');
+ const groups:AcademyWorkspaceSnapshot['groups']=(halaqat.data||[]).map((h:any)=>{
+  const ids=activeEnrollments.filter((e:any)=>e.halaqa_id===h.id).map((e:any)=>e.student_id);
+  return {id:h.id,name:h.name,teacherId:h.teacher_id||undefined,teacher:personName.get(h.teacher_id)||localized('غير معيّن','Unassigned'),students:ids.map((id:string)=>personName.get(id)||'').filter(Boolean),studentIds:ids,capacity:h.capacity||undefined,mode:'in_person',days:[],time:'',duration:0,meetingUrl:'',status:h.is_active?'active':'paused'};
+ });
+ const sessionsOut:AcademyWorkspaceSnapshot['sessions']=(sessions.data||[]).map((s:any)=>{
+  const start=new Date(s.starts_at),end=new Date(s.ends_at);
+  return {id:s.id,title:s.title,studentId:s.student_id,student:personName.get(s.student_id)||localized('طالب','Student'),teacherId:s.teacher_id,teacher:personName.get(s.teacher_id)||localized('معلم','Teacher'),groupId:s.halaqa_id||undefined,date:s.starts_at.slice(0,10),time:start.toISOString().slice(11,16),duration:Math.max(1,Math.round((end.getTime()-start.getTime())/60000)),mode:s.mode,meetingUrl:s.meeting_url||'',meetingProvider:s.meeting_provider,status:s.status};
+ });
+ const attendanceOut:AcademyWorkspaceSnapshot['attendance']=(attendance.data||[]).map((r:any)=>({id:r.id,sessionId:r.session_id,studentId:r.student_id,student:personName.get(r.student_id)||localized('طالب','Student'),status:r.status,markedAt:r.marked_at}));
+ const learningOut:AcademyWorkspaceSnapshot['learning']=(learning.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id||undefined,date:r.created_at,type:r.record_type,surahFrom:r.surah_from,ayahFrom:r.ayah_from,surahTo:r.surah_to,ayahTo:r.ayah_to,notes:r.notes||'',homework:r.homework||''}));
+ const assessmentsOut:AcademyWorkspaceSnapshot['assessments']=(assessments.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,learningRecordId:r.learning_record_id,overall:r.overall_score,memorization:r.memorization_score,tajweed:r.tajweed_score,fluency:r.fluency_score,focus:r.focus_score,strengths:r.strengths||'',improvement:r.improvement_notes||'',homework:r.homework||'',createdAt:r.created_at}));
+ return {people,groups,sessions:sessionsOut,attendance:attendanceOut,learning:learningOut,assessments:assessmentsOut};
+}
+
+export type AcademyProfileSocial = {introVideoUrl:string;playlist:Array<{id:string;title:string;url:string}>;posts:Array<{id:string;body:string;createdAt:string}>};
+function getProfileSocialContext(){const config=readConfig();if(!config)throw new Error(localized('ملف الحساب السحابي غير مهيأ.','Cloud profile is not configured.'));return {client:getClient(config),academyId:config.academyId};}
+export async function loadAcademyProfileSocial(ownerUserId:string):Promise<AcademyProfileSocial>{
+ const {client,academyId}=getProfileSocialContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول لعرض الملف.','Sign in to view the profile.'));
+ const [posts,videos]=await Promise.all([
+  client.from('profile_posts').select('id,body,created_at').eq('academy_id',academyId).eq('owner_user_id',ownerUserId).eq('is_published',true).order('created_at',{ascending:false}).limit(50),
+  client.from('profile_videos').select('id,kind,title,video_url,position').eq('academy_id',academyId).eq('owner_user_id',ownerUserId).order('position',{ascending:true}).limit(100)
+ ]);
+ if(posts.error)throw new Error(posts.error.message);if(videos.error)throw new Error(videos.error.message);
+ const rows=videos.data||[];
+ return {introVideoUrl:rows.find((r:any)=>r.kind==='intro')?.video_url||'',playlist:rows.filter((r:any)=>r.kind==='playlist').map((r:any)=>({id:r.id,title:r.title,url:r.video_url})),posts:(posts.data||[]).map((r:any)=>({id:r.id,body:r.body,createdAt:r.created_at}))};
+}
+export async function createAcademyProfilePost(body:string):Promise<void>{
+ const {client,academyId}=getProfileSocialContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const {error}=await client.from('profile_posts').insert({academy_id:academyId,owner_user_id:user.id,body:body.trim(),is_published:true});if(error)throw new Error(error.message);
+}
+export async function saveAcademyProfileIntroVideo(url:string):Promise<void>{
+ const {client,academyId}=getProfileSocialContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const {error}=await client.from('profile_videos').upsert({academy_id:academyId,owner_user_id:user.id,kind:'intro',title:localized('الفيديو التعريفي','Introduction video'),video_url:url.trim(),position:0},{onConflict:'academy_id,owner_user_id,kind,position'});if(error)throw new Error(error.message);
+}
+export async function addAcademyProfilePlaylistVideo(title:string,url:string):Promise<void>{
+ const {client,academyId}=getProfileSocialContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const {data:last,error:lastError}=await client.from('profile_videos').select('position').eq('academy_id',academyId).eq('owner_user_id',user.id).eq('kind','playlist').order('position',{ascending:false}).limit(1).maybeSingle();if(lastError)throw new Error(lastError.message);
+ const {error}=await client.from('profile_videos').insert({academy_id:academyId,owner_user_id:user.id,kind:'playlist',title:title.trim(),video_url:url.trim(),position:(last?.position??0)+1});if(error)throw new Error(error.message);
+}
+export async function deleteAcademyProfileVideo(id:string):Promise<void>{
+ const {client,academyId}=getProfileSocialContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const {error}=await client.from('profile_videos').delete().eq('academy_id',academyId).eq('owner_user_id',user.id).eq('id',id);if(error)throw new Error(error.message);
+}

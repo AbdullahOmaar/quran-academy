@@ -516,3 +516,15 @@ assert.ok(learning.includes("user.role==='student'&&c.status==='published'") && 
 assert.ok(learning.includes('No guardian/parent')===false && !app.includes("role:'guardian'"),'The learning workflows must not introduce a guardian/parent role.');
 assert.ok(sync.includes(".from('memorization_contests')") && sync.includes(".from('recitation_audio')") && sync.includes(".from('homework_assignments')") && sync.includes(".from('periodic_student_reports')"),'Learning workflows must use normalized academy-scoped tables, not a UI-only table.');
 console.log('PASS: LOOP-1304 learning workflows are routed by role and backed by academy-scoped persistence.');
+
+
+const liveWorkspaceSync=readFileSync('src/lib/sync.tsx','utf8');
+const profileSocialMigration=readFileSync('../../supabase/migrations/20261214100000_os210_profile_social.sql','utf8');
+assert.ok(liveWorkspaceSync.includes('loadAcademyWorkspaceSnapshot')&&liveWorkspaceSync.includes("from('sessions')")&&liveWorkspaceSync.includes("from('attendance')")&&liveWorkspaceSync.includes("from('learning_records')")&&liveWorkspaceSync.includes("from('recitation_assessments')")&&liveWorkspaceSync.includes("from('homework_assignments')"),'Authenticated role dashboards must load normalized academic records from Supabase.');
+assert.ok(app.includes('loadAcademyWorkspaceSnapshot()')&&app.includes('setSessions(snapshot.sessions)')&&app.includes('setAttendance(snapshot.attendance)')&&app.includes('setWirdEntries(snapshot.learning.map')&&app.includes('setAssessments(snapshot.assessments.map'),'Authenticated role dashboards must hydrate visible UI state from the cloud snapshot.');
+assert.ok(liveWorkspaceSync.includes('loadAcademyProfileSocial')&&liveWorkspaceSync.includes('createAcademyProfilePost')&&liveWorkspaceSync.includes('saveAcademyProfileIntroVideo')&&liveWorkspaceSync.includes('addAcademyProfilePlaylistVideo'),'Profile social content must use normalized cloud persistence.');
+assert.ok(app.includes('cloudProfile')&&app.includes('await createAcademyProfilePost(body)')&&app.includes('await saveAcademyProfileIntroVideo')&&app.includes('await addAcademyProfilePlaylistVideo'),'Profile post, intro video and playlist actions must persist to Supabase for authenticated users.');
+assert.ok(profileSocialMigration.includes('enable row level security')&&profileSocialMigration.includes('profile_posts_owner_insert')&&profileSocialMigration.includes('profile_videos_owner_insert'),'Profile social tables must enforce authenticated owner-scoped writes with RLS.');
+
+const visibleDirectoryMigration=readFileSync('../../supabase/migrations/20261214110000_os211_visible_academy_directory.sql','utf8');
+assert.ok(liveWorkspaceSync.includes("rpc('academy_visible_people'")&&visibleDirectoryMigration.includes('private.is_teacher_assigned')&&visibleDirectoryMigration.includes('private.is_student_self'),'Directory hydration must return only profiles visible to the authenticated student, teacher or admin role.');
