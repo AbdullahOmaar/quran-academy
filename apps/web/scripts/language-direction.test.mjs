@@ -59,12 +59,12 @@ test('calendar localizes numeric time and date output while retaining 24-hour ti
   assert.match(calendar, /formatCalendarSessionDate/)
 })
 
-test('Zoom join controls never expose an invalid URL and explain availability separately', () => {
+test('Zoom and Google Meet join controls never expose an invalid URL and explain availability separately', () => {
   const calendar = app.slice(app.indexOf('function CalendarView('), app.indexOf('\nfunction Journal(', app.indexOf('function CalendarView(')))
-  assert.match(calendar, /isValidZoomUrl\(s\.meetingUrl\)/)
+  assert.match(calendar, /isValidMeetingUrl\(s\.meetingUrl,s\.meetingProvider\|\|'zoom'\)/)
   assert.match(calendar, /canJoinSession\(s\)/)
-  assert.match(calendar, /A valid Zoom link has not been set for this class\./)
-  assert.match(calendar, /The Zoom link becomes available 15 minutes before class/)
+  assert.match(calendar, /رابط الاجتماع غير مُعد لهذه الحصة\./)
+  assert.match(calendar, /The meeting link becomes available 15 minutes before class/)
   assert.match(calendar, /rel="noopener noreferrer"/)
 })
 
@@ -117,8 +117,8 @@ test('persisted language is applied before the application module mounts', () =>
 
 test('teacher and admin workflow actions expose English copy in the localization pass', () => {
   const requiredPairs = [
-    "uiText('الانضمام إلى Zoom','Join Zoom')",
-    "uiText('رابط Zoom غير متاح بعد','Zoom link is not available yet')",
+    "uiText('الانضمام إلى Google Meet','Join Google Meet')",
+    "uiText('رابط الاجتماع غير مُعد لهذه الحصة.','The meeting link is not configured for this class.')",
     "uiText('طلب تأجيل حصة','Request a class postponement')",
     "uiText('الحصة','Class')",
     "uiText('التاريخ البديل','Proposed date')",
@@ -179,8 +179,8 @@ test('teacher and admin workflow actions expose English copy in the localization
     "uiText('المدة بالدقائق','Duration in minutes')",
     "uiText('رابط Zoom للحلقة','Group Zoom link')",
     "uiText('إنشاء الحلقة','Create group')",
-    "uiText('تحديث رابط Zoom','Update Zoom link')",
-    "uiText('فتح رابط Zoom','Open Zoom link')",
+    "uiText('تحديث رابط الاجتماع','Update meeting link')",
+    "uiText('الانضمام إلى Zoom','Join Zoom')",
     "uiText('إنشاء حصة','Create class')",
     "uiText('إنشاء حصة جديدة','Create a new class')",
     "uiText('الحلقة','Group')",
@@ -189,9 +189,9 @@ test('teacher and admin workflow actions expose English copy in the localization
     "uiText('المعلم','Teacher')",
     "uiText('التاريخ','Date')",
     "uiText('نوع الحصة','Class type')",
-    "uiText('رابط Zoom (مطلوب للأونلاين والهجين)','Zoom link (required for online and hybrid)')",
+    "uiText('رابط Google Meet','Google Meet URL')",
     "uiText('إنشاء الحصة','Create class')",
-    "uiText('تُضاف الحصة لكل طلاب الحلقة وتظهر في تقويمهم وتقويم المحفّظ. يجب أن يوافق التاريخ أحد أيام الحلقة، ويُستخدم رابط Zoom للحصص الأونلاين والهجينة.','The class is added to every group member’s calendar and the teacher’s calendar. The date must match a group day. A Zoom link is used for online and hybrid classes.')",
+    "uiText('تُضاف الحصة لكل طلاب الحلقة وتظهر في تقويمهم وتقويم المحفّظ. يجب أن يوافق التاريخ أحد أيام الحلقة، ويُستخدم رابط المنصة المختارة للحصص الأونلاين والهجينة.','The class is added to every group member’s calendar and the teacher’s calendar. The date must match a group day. The selected provider link is used for online and hybrid classes.')",
     "uiText('إلغاء','Cancel')",
     "uiText('موافقة وتحديث الموعد','Approve and update schedule')",
     "uiText('رفض','Reject')",
@@ -289,7 +289,7 @@ test('role route headings, descriptions, placeholders, and accessibility labels 
     "uiText('الاسم بالكامل','Full name')",
     "uiText('تنظيم الحلقات','Group management')",
     "uiText('الحلقات والجداول','Groups and schedules')",
-    "uiText('أنشئ الحلقة وحدد المحفّظ والطلاب ونوعها وأيامها ورابط Zoom. تُستخدم بيانات الحلقة عند إنشاء الحصص.','Create a group and choose its teacher, students, type, days, and Zoom link. Group details are used when scheduling classes.')",
+    "uiText('أنشئ الحلقة وحدد المحفّظ والطلاب ونوعها وأيامها ورابط الاجتماع عند الحاجة. تُستخدم بيانات الحلقة عند إنشاء الحصص.','Create a group and choose its teacher, students, type, days, and meeting link when needed. Group details are used when scheduling classes.')",
     "uiText('مثال: حلقة النور','Example: Al-Noor group')",
     "uiText('جدول الأكاديمية','Academy schedule')",
     "uiText('الكاليندر العام','Academy calendar')",

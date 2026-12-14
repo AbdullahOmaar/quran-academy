@@ -383,6 +383,67 @@ try{
   if(!scheduled?.id||scheduled.groupId!=='group-noor'||scheduled.groupName!=='حلقة النور'||scheduled.teacherId!=='t1'||scheduled.studentIds?.join(',')!=='s1,s3,s5'||scheduled.students?.join(',')!=='يوسف محمد,عمر خالد,خالد سمير'||scheduled.duration!==45||scheduled.mode!=='in_person'||scheduled.meetingUrl!==''||scheduled.date!==dateValue||scheduled.time!=='22:30'||scheduled.status!=='planned')throw new Error('Admin group schedule must persist the selected teacher, all assigned students, date/time, duration and planned state: '+JSON.stringify(scheduled));
   evidence.push('G1 admin created scheduled group session '+JSON.stringify({id:scheduled.id,groupId:scheduled.groupId,teacherId:scheduled.teacherId,studentIds:scheduled.studentIds,date:scheduled.date,time:scheduled.time,duration:scheduled.duration}));
   await captureSchedulingMatrix('Admin','/admin?tab=sessions','38-admin-scheduled-session');
+
+  // Exercise both meeting-provider selectors in the real admin UI without inventing
+  // a joinable meeting URL. Invalid external URLs must remain unconfigured/rejected.
+  await page.goto(origin+'/admin?tab=groups',{waitUntil:'domcontentloaded'});
+  await page.getByRole('heading',{name:'الحلقات والجداول'}).waitFor();
+  const noorGroup=page.locator('.group-card').filter({hasText:'حلقة النور'}).first();
+  await noorGroup.getByLabel('منصة الاجتماع').selectOption('meet');
+  const meetGroupLink=noorGroup.getByLabel('تحديث رابط الاجتماع');
+  if(await meetGroupLink.getAttribute('placeholder')!=='https://meet.google.com/xxx-yyyy-zzz')throw new Error('Google Meet group placeholder/provider label did not update');
+  await meetGroupLink.fill('https://example.com/not-a-meeting');
+  await meetGroupLink.blur();
+  const meetGroupState=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-groups-v1')||'[]').find(group=>group.id==='group-noor'));
+  if(meetGroupState?.meetingProvider!=='meet'||meetGroupState.meetingUrl!=='')throw new Error('Invalid Google Meet URL must not be persisted on the group');
+  evidence.push('Google Meet group provider is selectable; invalid external URL is rejected without fabricating a meeting link.');
+  await page.setViewportSize({width:390,height:844});
+  await page.screenshot({path:path.join(out,'43-admin-group-google-meet-provider-390px.png'),fullPage:true});
+  await noorGroup.getByLabel('منصة الاجتماع').selectOption('zoom');
+  const zoomGroupLink=noorGroup.getByLabel('تحديث رابط الاجتماع');
+  if(await zoomGroupLink.getAttribute('placeholder')!=='https://zoom.us/j/...')throw new Error('Zoom group placeholder/provider label did not update');
+  await zoomGroupLink.fill('https://example.com/not-a-meeting');
+  await zoomGroupLink.blur();
+  const zoomGroupState=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-groups-v1')||'[]').find(group=>group.id==='group-noor'));
+  if(zoomGroupState?.meetingProvider!=='zoom'||zoomGroupState.meetingUrl!=='')throw new Error('Invalid Zoom URL must not be persisted on the group');
+  evidence.push('Zoom group provider is selectable; invalid external URL is rejected without fabricating a meeting link.');
+  await page.screenshot({path:path.join(out,'44-admin-group-zoom-provider-390px.png'),fullPage:true});
+
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto(origin+'/admin?tab=sessions',{waitUntil:'domcontentloaded'});
+  await page.getByRole('heading',{name:'إنشاء وإدارة الحصص'}).waitFor();
+  const providerDisclosure=page.locator('details.form-disclosure').first();
+  if(await providerDisclosure.getAttribute('open')===null)await providerDisclosure.locator('summary').click();
+  const providerForm=page.locator('form.admin-form');
+  await providerForm.getByLabel('الحلقة').selectOption('group-noor');
+  await providerForm.getByLabel('نوع الحصة').selectOption('online');
+  await providerForm.getByLabel('منصة الاجتماع').selectOption('meet');
+  const meetSessionLink=providerForm.getByLabel('رابط Google Meet');
+  if(await meetSessionLink.getAttribute('placeholder')!=='https://meet.google.com/xxx-yyyy-zzz')throw new Error('Google Meet class provider label/placeholder did not update');
+  await meetSessionLink.fill('https://example.com/not-a-meeting');
+  await providerForm.getByLabel('عنوان الحصة').fill('اختبار رابط الاجتماع');
+  const sessionsBeforeInvalidMeet=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').length);
+  await providerForm.getByRole('button',{name:/إنشاء الحصة/}).click();
+  const sessionsAfterInvalidMeet=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').length);
+  if(sessionsAfterInvalidMeet!==sessionsBeforeInvalidMeet)throw new Error('Invalid Google Meet host must not create a session: '+JSON.stringify({sessionsBeforeInvalidMeet,sessionsAfterInvalidMeet}));
+  await page.getByText(/الحصة الأونلاين أو الهجينة تحتاج رابط Google Meet صالحًا\.|Online and hybrid classes require a valid Google Meet URL\./i).first().waitFor({timeout:3000});
+  evidence.push('Google Meet non-provider host is rejected by application validation; no session is created.');
+  await page.setViewportSize({width:390,height:844});
+  await page.screenshot({path:path.join(out,'45-admin-google-meet-validation-390px.png'),fullPage:true});
+
+  await providerForm.getByLabel('منصة الاجتماع').selectOption('zoom');
+  const zoomSessionLink=providerForm.getByLabel('رابط Zoom');
+  if(await zoomSessionLink.getAttribute('placeholder')!=='https://zoom.us/j/...')throw new Error('Zoom class provider label/placeholder did not update');
+  await zoomSessionLink.fill('https://example.com/not-a-meeting');
+  await providerForm.getByLabel('عنوان الحصة').fill('اختبار رابط الاجتماع');
+  const sessionsBeforeInvalidZoom=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').length);
+  await providerForm.getByRole('button',{name:/إنشاء الحصة/}).click();
+  const sessionsAfterInvalidZoom=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').length);
+  if(sessionsAfterInvalidZoom!==sessionsBeforeInvalidZoom)throw new Error('Invalid Zoom host must not create a session: '+JSON.stringify({sessionsBeforeInvalidZoom,sessionsAfterInvalidZoom}));
+  await page.getByText(/الحصة الأونلاين أو الهجينة تحتاج رابط Zoom صالحًا\.|Online and hybrid classes require a valid Zoom URL\./i).first().waitFor({timeout:3000});
+  evidence.push('Zoom non-provider host is rejected by application validation; no session is created.');
+  await page.screenshot({path:path.join(out,'46-admin-zoom-validation-390px.png'),fullPage:true});
+  await page.setViewportSize({width:1440,height:1000});
   await logout();
   await loginDemo('المعلم');
   await check('Admin-created group session is visible to its assigned teacher',async()=>{

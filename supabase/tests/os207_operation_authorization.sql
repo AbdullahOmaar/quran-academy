@@ -195,6 +195,35 @@ BEGIN
 END;
 $$;
 
+-- OS-209: meeting provider and URL are persisted together; provider/host mismatch is rejected.
+DO $$
+DECLARE v_result text; v_url text; v_provider text;
+BEGIN
+  v_result := pg_temp.os207_apply_test(
+    '81000000-0000-4000-8000-000000000001','6d000000-0000-4000-8000-000000000013',
+    'session.schedule','81000000-0000-4000-8000-000000000002',
+    jsonb_build_object('studentId','59000000-0000-4000-8000-000000000009','teacherId','56000000-0000-4000-8000-000000000006','title','Zoom provider persistence','startsAt',now()+interval '8 days','endsAt',now()+interval '8 days 30 minutes','mode','online','meetingProvider','zoom','meetingUrl','https://zoom.us/j/987654321')
+  );
+  IF v_result <> 'applied' THEN RAISE EXCEPTION 'valid Zoom session should apply, got %',v_result; END IF;
+  SELECT meeting_url,meeting_provider INTO v_url,v_provider FROM quran_academy.sessions WHERE id='81000000-0000-4000-8000-000000000002';
+  IF v_url <> 'https://zoom.us/j/987654321' OR v_provider <> 'zoom' THEN RAISE EXCEPTION 'Zoom provider/link not persisted: %, %',v_url,v_provider; END IF;
+
+  v_result := pg_temp.os207_apply_test(
+    '81000000-0000-4000-8000-000000000003','6d000000-0000-4000-8000-000000000013',
+    'session.schedule','81000000-0000-4000-8000-000000000004',
+    jsonb_build_object('studentId','59000000-0000-4000-8000-000000000009','teacherId','56000000-0000-4000-8000-000000000006','title','Meet provider persistence','startsAt',now()+interval '9 days','endsAt',now()+interval '9 days 30 minutes','mode','hybrid','meetingProvider','meet','meetingUrl','https://meet.google.com/abc-defg-hij')
+  );
+  IF v_result <> 'applied' THEN RAISE EXCEPTION 'valid Google Meet session should apply, got %',v_result; END IF;
+  SELECT meeting_url,meeting_provider INTO v_url,v_provider FROM quran_academy.sessions WHERE id='81000000-0000-4000-8000-000000000004';
+  IF v_url <> 'https://meet.google.com/abc-defg-hij' OR v_provider <> 'meet' THEN RAISE EXCEPTION 'Google Meet provider/link not persisted: %, %',v_url,v_provider; END IF;
+
+  v_result := pg_temp.os207_apply_test(
+    '81000000-0000-4000-8000-000000000005','6d000000-0000-4000-8000-000000000013',
+    'session.schedule','81000000-0000-4000-8000-000000000006',
+    jsonb_build_object('studentId','59000000-0000-4000-8000-000000000009','teacherId','56000000-0000-4000-8000-000000000006','title','Mismatched meeting provider','startsAt',now()+interval '10 days','endsAt',now()+interval '10 days 30 minutes','mode','online','meetingProvider','meet','meetingUrl','https://zoom.us/j/123456789')
+  );
+  IF v_result <> 'conflict' THEN RAISE EXCEPTION 'provider/host mismatch must be rejected, got %',v_result; END IF;
+END $$;
 -- OS-208: two teachers assigned to the same student must remain isolated to their own thread.
 INSERT INTO quran_academy.conversations(id,academy_id,student_id,teacher_id) VALUES
  ('7d000000-0000-4000-8000-000000000029','51000000-0000-4000-8000-000000000001','59000000-0000-4000-8000-000000000009','56000000-0000-4000-8000-000000000006'),
