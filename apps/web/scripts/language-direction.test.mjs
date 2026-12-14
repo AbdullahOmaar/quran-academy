@@ -40,3 +40,30 @@ test('English app shell translates shared drawer and greeting labels', () => {
   assert.match(app, /t\('common\.profile'\)/)
   assert.match(app, /t\('common\.welcome'\)/)
 })
+
+
+test('calendar controls, dates, and weekday labels follow the selected language', () => {
+  const calendar = app.slice(app.indexOf('function CalendarView('), app.indexOf('\nfunction Journal(', app.indexOf('function CalendarView(')))
+  assert.match(calendar, /const locale=language==='en'\?'en-US':'ar-EG'/)
+  assert.match(calendar, /localizedDays=language==='en'\?\['Sun','Mon','Tue','Wed','Thu','Fri','Sat'\]:weekDays/)
+  assert.match(calendar, /tr\('تقويم','Calendar'\)/)
+  assert.match(calendar, /tr\('اليوم','Today'\)/)
+  assert.match(calendar, /formatCalendarDate\(selected,\{month:'long',year:'numeric'\}\)/)
+  assert.doesNotMatch(calendar, /toLocaleDateString\('ar-EG'/)
+})
+
+test('calendar localizes numeric time and date output while retaining 24-hour time values', () => {
+  const calendar = app.slice(app.indexOf('function CalendarView('), app.indexOf('\nfunction Journal(', app.indexOf('function CalendarView(')))
+  assert.match(calendar, /digits\(s\.time\)/)
+  assert.match(calendar, /language==='en'\?String\(value\):formatDigits\(value\)/)
+  assert.match(calendar, /formatCalendarSessionDate/)
+})
+
+test('Zoom join controls never expose an invalid URL and explain availability separately', () => {
+  const calendar = app.slice(app.indexOf('function CalendarView('), app.indexOf('\nfunction Journal(', app.indexOf('function CalendarView(')))
+  assert.match(calendar, /isValidZoomUrl\(s\.meetingUrl\)/)
+  assert.match(calendar, /canJoinSession\(s\)/)
+  assert.match(calendar, /A valid Zoom link has not been set for this class\./)
+  assert.match(calendar, /The Zoom link becomes available 15 minutes before class/)
+  assert.match(calendar, /rel="noopener noreferrer"/)
+})
