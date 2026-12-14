@@ -36,7 +36,7 @@ for(const item of roles){
  await page.getByText('اختبار إضافة فيديو إلى القائمة',{exact:true}).waitFor();
  const frame=page.locator('.fb-social-player iframe').first();
  const src=await frame.getAttribute('src');
- if(src!=='https://www.youtube-nocookie.com/embed/IDvV7Tvt8gM')throw new Error(item.role+' intro video was not normalized to the privacy-enhanced YouTube embed: '+src);
+ if(src!=='https://www.youtube-nocookie.com/embed/HLirYaLS8bo')throw new Error(item.role+' intro video was not normalized to the privacy-enhanced YouTube embed: '+src);
  const geometry=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,players:[...document.querySelectorAll('.fb-social-player iframe')].map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height,ratio:r.width/r.height}})}));
  if(geometry.width>390||geometry.players.some(p=>p.width>390||Math.abs(p.ratio-16/9)>.03))throw new Error(item.role+' social 390px layout failed: '+JSON.stringify(geometry));
 }
