@@ -389,11 +389,16 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
     const { data: { user }, error: authError } = await supabase.auth.getUser()
     if (authError) return { state: 'error' as const, message: authError.message }
     if (!user) return { state: 'waiting_for_auth' as const, message: localized(localized('سجّل الدخول بحساب أكاديمي حقيقي لإرسال العمليات.','Sign in with a real academy account to send operations.'),'Sign in with a real academy account to send operations.') }
+    // A flush belongs to the account that started it. Abort if logout or account
+    // switching happened while getUser() was resolving.
+    if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
 
     let items = readTypedOutbox()
     const owned = items.filter(item => item.authUserId === user.id)
     const hadOwnedOperations = owned.length > 0
     for (const item of owned) {
+      // Never continue an old account's queue after a sign-out or account switch.
+      if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
       if (item.nextAttemptAt && Date.parse(item.nextAttemptAt) > Date.now()) continue
       const operation = item.operation
       const lookup = () => supabase.from('offline_operations')
@@ -402,9 +407,11 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
         .eq('client_operation_id', operation.id)
         .maybeSingle()
       let { data: existing, error: lookupError } = await lookup()
+      if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
       if (lookupError) return { state: 'error' as const, message: lookupError.message }
 
       if (!existing) {
+        if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
         const { error: insertError } = await supabase.from('offline_operations').upsert({
           academy_id: config.academyId,
           client_operation_id: operation.id,
@@ -426,6 +433,7 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
           return { state: 'error' as const, message: localized(localized('تعذر إرسال عملية المزامنة؛ ستتم إعادة المحاولة تلقائيًا.','Could not send the sync operation. It will be retried automatically.'),'Could not send the sync operation. It will be retried automatically.') }
         }
         const lookupAfterInsert = await lookup()
+        if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
         existing = lookupAfterInsert.data
         lookupError = lookupAfterInsert.error
         if (lookupError) return { state: 'error' as const, message: lookupError.message }
