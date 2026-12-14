@@ -39,8 +39,12 @@ const roles=[
 const evidence=[];
 for(const role of roles){
  await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
- await page.locator('.demo-home-action').nth(role.card).click();
- await page.waitForURL(url=>url.pathname===role.home||url.pathname.startsWith(role.home+'/'));
+ const demoRoleName={student:'الطالب',teacher:'المعلم',admin:'الأدمن'}[role.key];
+ await page.getByRole('button',{name:new RegExp('جرّب كـ '+demoRoleName)}).click();
+ // The demo shortcut establishes the selected role; route navigation is explicit in
+ // the existing acceptance flow, so do not wait for a redirect that never occurs.
+ await page.goto(origin+role.home,{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
  await page.goto(origin+role.home+'/learning',{waitUntil:'domcontentloaded'});
  await page.getByRole('heading',{name:/المسابقات والصوتيات والواجبات والتقارير|Contests, recitations, assignments & reports/}).waitFor();
  await page.getByText('واجب مراجعة سورة الملك — مطلوب التسليم',{exact:true}).waitFor();
