@@ -21,7 +21,7 @@ test('person initials omit common Arabic honorifics',()=>{
 })
 test('verse ranges normalize order and Arabic-Indic numerals',()=>{
   assert.equal(normalizeVerseRange('البقرة 12-4'), 'البقرة من ٤ إلى ١٢')
-  assert.equal(normalizeVerseRange('الفاتحة ۳–۵'), 'الفاتحة ٣ إلى ٥')
+  assert.equal(normalizeVerseRange('الفاتحة ۳–۵'), 'الفاتحة من ٣ إلى ٥')
 })
 test('journal ranges normalize order and all digits',()=>{
   assert.equal(normalizeJournalText('من ١٢-٤، الجزء 2'), 'من ٤ إلى ١٢، الجزء ٢')
