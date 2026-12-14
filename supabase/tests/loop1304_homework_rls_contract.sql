@@ -80,7 +80,20 @@ begin
  end if;
  insert into quran_academy.homework_submissions(id,academy_id,assignment_id,student_id,submission_text)
  values ('a8000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-000000000001','a7000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001','I completed the recitation.');
-end $$;
+ if (select count(*) from quran_academy.memorization_contests where id='a9000000-0000-4000-8000-000000000001') <> 1
+   or (select count(*) from quran_academy.memorization_contests where id='a9000000-0000-4000-8000-000000000002') <> 0 then
+  raise exception 'Student published contest visibility is not scoped correctly';
+ end if;
+ if (select count(*) from quran_academy.recitation_audio where id='aa000000-0000-4000-8000-000000000001') <> 1
+   or (select count(*) from quran_academy.recitation_audio where id='aa000000-0000-4000-8000-000000000002') <> 0 then
+  raise exception 'Student recitation audio visibility must exclude unpublished records';
+ end if;
+ insert into quran_academy.memorization_contest_entries(id,academy_id,contest_id,student_id)
+ values ('ac000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001');
+ if (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000001') <> 1 then
+  raise exception 'Student cannot read their own contest entry';
+ end if;
+end $;
 reset role;
 
 -- Another student must not see the assignment or the submission and cannot submit for it.
@@ -107,14 +120,9 @@ begin
    or (select count(*) from quran_academy.recitation_audio where id='aa000000-0000-4000-8000-000000000002') <> 0 then
   raise exception 'Recitation audio visibility must exclude unpublished records';
  end if;
- insert into quran_academy.memorization_contest_entries(id,academy_id,contest_id,student_id)
- values ('ac000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001');
- if (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000001') <> 1 then
-  raise exception 'Student cannot read their own contest entry';
- end if;
  begin
   insert into quran_academy.memorization_contest_entries(id,academy_id,contest_id,student_id)
-  values ('ac000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000002','d6000000-0000-4000-8000-000000000001');
+  values ('ac000000-0000-4000-8000-000000000002','a1000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000002','d6000000-0000-4000-8000-000000000001');
   raise exception 'Student entered an unpublished contest';
  exception when insufficient_privilege then
   null;
