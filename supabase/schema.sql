@@ -239,6 +239,7 @@ create table quran_academy.sessions (
  starts_at timestamptz not null,
  ends_at timestamptz not null,
  meeting_url text,
+ meeting_provider text not null default 'zoom' check (meeting_provider in ('zoom','meet')),
  notes text,
  created_by uuid not null references quran_academy.profiles(id),
  created_at timestamptz not null default now(),
@@ -628,6 +629,8 @@ declare
   v_status text;
   v_message text;
   v_state text;
+  v_meeting_url text;
+  v_meeting_provider text;
   v_surah_name text;
   v_range_text text;
   v_range_match text[];
@@ -675,6 +678,17 @@ begin
     where s.academy_id = v_op.academy_id and s.membership_id = v_membership.id;
 
     if v_op.operation_type = 'session.schedule' then
+      v_meeting_provider := coalesce(nullif(v_data->>'meetingProvider',''),'zoom');
+      v_meeting_url := nullif(btrim(coalesce(v_data->>'meetingUrl','')),'');
+      if v_meeting_provider not in ('zoom','meet') then
+        raise exception using errcode = '22023', message = 'unsupported meeting provider';
+      end if;
+      if v_meeting_url is not null and (
+        (v_meeting_provider='zoom' and v_meeting_url !~* '^https://(zoom\.us|([a-z0-9-]+\.)+zoom\.us)/(j|my|s)/[A-Za-z0-9_-]+([/?#][^[:space:]]*)?$')
+        or (v_meeting_provider='meet' and v_meeting_url !~* '^https://meet\.google\.com/[a-z]{3}-[a-z]{4}-[a-z]{3}/?([?#][^[:space:]]*)?$')
+      ) then
+        raise exception using errcode = '22023', message = 'meeting URL does not match the selected provider';
+      end if;
       if v_membership.role not in ('owner','admin')
         and not (v_membership.role = 'teacher' and v_actor_teacher = (v_data->>'teacherId')::uuid) then
         raise exception using errcode = '42501', message = 'role cannot schedule this session';
@@ -710,11 +724,13 @@ begin
         raise exception using errcode = '42501', message = 'teacher is not assigned to this student';
       end if;
       insert into quran_academy.sessions (
-        id, academy_id, student_id, teacher_id, title, mode, starts_at, ends_at, created_by, client_operation_id
+        id, academy_id, student_id, teacher_id, title, mode, starts_at, ends_at,
+        meeting_url, meeting_provider, created_by, client_operation_id
       ) values (
         v_entity_id, v_op.academy_id, (v_data->>'studentId')::uuid, (v_data->>'teacherId')::uuid,
         trim(v_data->>'title'), coalesce(v_data->>'mode','online')::quran_academy.session_mode,
-        (v_data->>'startsAt')::timestamptz, (v_data->>'endsAt')::timestamptz, v_op.created_by, v_op.client_operation_id
+        (v_data->>'startsAt')::timestamptz, (v_data->>'endsAt')::timestamptz,
+        v_meeting_url, v_meeting_provider, v_op.created_by, v_op.client_operation_id
       ) on conflict (academy_id, client_operation_id) do nothing;
 
     elsif v_op.operation_type = 'attendance.mark' then
