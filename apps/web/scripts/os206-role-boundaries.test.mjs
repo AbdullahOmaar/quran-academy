@@ -36,7 +36,7 @@ test('teacher roster, metrics, and chat contacts are limited to assigned student
 
 test('chat composer stays directly available and authenticated chat cache is account-scoped', () => {
   assert.match(app, /<form className="chat-compose"/)
-  assert.match(app, /authConfigured\?\`ward-chat-threads-auth-\$\{authScope\}\`:'ward-chat-threads-v1'/)
+  assert.match(app, /authConfigured&&!demoUser\?\`ward-chat-threads-auth-\$\{authScope\}\`:'ward-chat-threads-v1'/)
   assert.doesNotMatch(app, /details\.form-disclosure[^\n]*chat-compose/)
 })
 

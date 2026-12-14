@@ -60,9 +60,9 @@ export function isAcademyAuthConfigured(): boolean {
   return Boolean(readConfig())
 }
 
-/** Demo fixtures are available only in explicitly opted-in, unconfigured test builds. */
+/** Demo fixtures are available only when the build explicitly opts into demo mode. */
 export function isAcademyDemoMode(): boolean {
-  return !readConfig() && import.meta.env.VITE_ACADEMY_DEMO_MODE?.trim() === 'true'
+  return import.meta.env.VITE_ACADEMY_DEMO_MODE?.trim() === 'true'
 }
 
 type ProfileMediaKind = 'avatar' | 'cover'

@@ -183,7 +183,7 @@ const initialGroups:AcademyGroup[]=[
 ];
 const seedDate=(offset:number)=>{const date=new Date();date.setHours(12,0,0,0);date.setDate(date.getDate()+offset);return date.toISOString().slice(0,10)};
 const initialSessions:SessionRecord[]=[
- {id:'session-001',title:'حفظ ومراجعة سورة البقرة',student:'يوسف محمد',studentId:'s1',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',groupId:'group-noor',groupName:'حلقة النور',date:seedDate(0),time:'19:00',duration:45,mode:'online',meetingUrl:'',status:'planned'},
+ {id:'session-001',title:'حفظ ومراجعة سورة البقرة',student:'يوسف محمد',studentId:'s1',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',groupId:'group-noor',groupName:'حلقة النور',date:seedDate(1),time:'19:00',duration:45,mode:'online',meetingUrl:'',status:'planned'},
  {id:'session-002',title:'مراجعة جزء عمّ',student:'مريم علي',studentId:'s2',students:['مريم علي','سارة محمود'],studentIds:['s2','s4'],teacher:'الأستاذة مريم خالد',teacherId:'t2',groupId:'group-furqan',groupName:'حلقة الفرقان',date:seedDate(1),time:'17:30',duration:30,mode:'online',meetingUrl:'',status:'planned'},
  {id:'session-003',title:'تصحيح التلاوة وأحكام النون الساكنة',student:'يوسف محمد',studentId:'s1',students:['يوسف محمد','سارة محمود','مريم علي'],studentIds:['s1','s4','s2'],teacher:'الشيخ حسن علي',teacherId:'t3',groupId:'group-itqan',groupName:'حلقة الإتقان',date:seedDate(1),time:'16:00',duration:60,mode:'in_person',meetingUrl:'',status:'planned'},
  {id:'session-004',title:'تسميع سورة الكهف',student:'عمر خالد',studentId:'s3',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',groupId:'group-noor',groupName:'حلقة النور',date:seedDate(2),time:'19:00',duration:45,mode:'online',meetingUrl:'',status:'planned'},
@@ -192,6 +192,26 @@ const initialSessions:SessionRecord[]=[
  {id:'session-007',title:'تسميع جزء تبارك',student:'مريم علي',studentId:'s2',students:['مريم علي','سارة محمود'],studentIds:['s2','s4'],teacher:'الأستاذة مريم خالد',teacherId:'t2',groupId:'group-furqan',groupName:'حلقة الفرقان',date:seedDate(-3),time:'17:30',duration:30,mode:'online',meetingUrl:'',status:'completed'},
  {id:'session-008',title:'إتقان مخارج الحروف',student:'خالد سمير',studentId:'s5',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',groupId:'group-noor',groupName:'حلقة النور',date:seedDate(4),time:'19:00',duration:45,mode:'online',meetingUrl:'',status:'planned'},
  {id:'session-009',title:'مراجعة وتثبيت الحفظ',student:'سارة محمود',studentId:'s4',students:['يوسف محمد','سارة محمود','مريم علي'],studentIds:['s1','s4','s2'],teacher:'الشيخ حسن علي',teacherId:'t3',groupId:'group-itqan',groupName:'حلقة الإتقان',date:seedDate(6),time:'16:00',duration:60,mode:'in_person',meetingUrl:'',status:'planned'}
+];
+const seedTimestamp=(offset:number,time='19:05')=>new Date(seedDate(offset)+'T'+time+':00').toISOString();
+const initialAttendance:AttendanceRecord[]=[
+ {id:'att-001',sessionId:'session-006',student:'يوسف محمد',studentId:'s1',status:'present',markedAt:seedTimestamp(-2)},
+ {id:'att-002',sessionId:'session-006',student:'عمر خالد',studentId:'s3',status:'present',markedAt:seedTimestamp(-2)},
+ {id:'att-003',sessionId:'session-007',student:'مريم علي',studentId:'s2',status:'present',markedAt:seedTimestamp(-3,'17:35')},
+ {id:'att-004',sessionId:'session-007',student:'سارة محمود',studentId:'s4',status:'late',markedAt:seedTimestamp(-3,'17:40')}
+];
+const initialAssessments:TeacherAssessment[]=[
+ {id:'assessment-001',student:'يوسف محمد',studentId:'s1',teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',sessionId:'session-006',sessionTitle:'مراجعة سورة الفاتحة وأوائل البقرة',score:'ممتاز',memorization:5,tajweed:4,fluency:5,focus:5,note:'حفظ متقن مع ملاحظة بسيطة في أحكام المد.',homework:'مراجعة الآيات 1–5 من سورة البقرة.',date:seedDate(-2)},
+ {id:'assessment-002',student:'مريم علي',studentId:'s2',teacher:'الأستاذة مريم خالد',teacherId:'t2',sessionId:'session-007',sessionTitle:'تسميع جزء تبارك',score:'جيد جدًا',memorization:4,tajweed:5,fluency:4,focus:5,note:'تحسن واضح في مخارج الحروف والوقف.',homework:'مراجعة سورة الملك.',date:seedDate(-3)}
+];
+const initialTeacherReviews:TeacherReview[]=[
+ {id:'review-001',student:'يوسف محمد',studentId:'s1',teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',sessionId:'session-006',sessionTitle:'مراجعة سورة الفاتحة وأوائل البقرة',rating:5,comment:'شرح واضح ومتابعة ممتازة.',date:seedDate(-2)},
+ {id:'review-002',student:'مريم علي',studentId:'s2',teacher:'الأستاذة مريم خالد',teacherId:'t2',sessionId:'session-007',sessionTitle:'تسميع جزء تبارك',rating:5,comment:'حصة مفيدة وتشجيع مستمر.',date:seedDate(-3)}
+];
+const initialWirdEntries:WirdEntry[]=[
+ {id:'wird-demo-1',student:'يوسف محمد',studentId:'s1',sessionId:'session-006',d:seedDate(-2),s:'سورة البقرة',r:'الآيات 1 – 5',v:'ممتاز',n:'أداء ثابت مع مراجعة المدود في الآية الرابعة.',h:'مراجعة الآيات 1 – 5.'},
+ {id:'wird-demo-2',student:'يوسف محمد',studentId:'s1',sessionId:'session-006',d:seedDate(-4),s:'سورة البقرة',r:'الآيات 6 – 10',v:'جيد جدًا',n:'تحسن ملحوظ في ضبط أواخر الآيات.',h:'تثبيت الآيات بالتكرار.'},
+ {id:'wird-demo-3',student:'يوسف محمد',studentId:'s1',sessionId:'session-006',d:seedDate(-6),s:'سورة الفاتحة',r:'السورة كاملة',v:'ممتاز',n:'تم تحسين مخارج الحروف والوقف.',h:'الاستمرار على المراجعة اليومية.'}
 ];
 type ChatSenderRole='student'|'teacher'|'unknown';
 function decodeChatMessage(raw:string){const match=raw.match(/^\[\[chat:v1\|(student|teacher)\|([^\]]+)\]\](.*)$/s);if(!match)return {role:'unknown' as ChatSenderRole,sender:'مرسل سابق غير محدد',text:raw};try{return {role:match[1] as ChatSenderRole,sender:decodeURIComponent(match[2]),text:match[3]}}catch{return {role:'unknown' as ChatSenderRole,sender:'مرسل غير محدد',text:raw}}}
@@ -769,28 +789,25 @@ export default function App(){
  const authConfigured=isAcademyAuthConfigured();
  const demoMode=isAcademyDemoMode();
  const [booting,setBooting]=useState(true);
- const [user,setUser]=useState<User|null>(()=>{if(authConfigured||!demoMode)return null;try{return JSON.parse(sessionStorage.getItem('ward-user')||'null')}catch{return null}});
- const authScope=authConfigured?(user?.authUserId||user?.id||'anonymous'):demoMode?'demo':'unconfigured';
+ const [user,setUser]=useState<User|null>(()=>{if(!demoMode)return null;try{return JSON.parse(sessionStorage.getItem('ward-user')||'null')}catch{return null}});
+ const demoUser=Boolean(demoMode&&user&&!user.authUserId&&user.email.endsWith('@ward.demo'));
+ const authScope=demoUser?'demo':authConfigured?(user?.authUserId||user?.id||'anonymous'):demoMode?'demo':'unconfigured';
  useEffect(()=>{if(!authConfigured){const timer=window.setTimeout(()=>setBooting(false),420);return ()=>window.clearTimeout(timer)}let active=true;void restoreAcademySession().then(identity=>{if(active&&identity)setUser({...identity})}).finally(()=>{if(active)setBooting(false)});return ()=>{active=false}},[authConfigured])
- const [people,setPeople]=useStoredState<AcademyPerson[]>(authConfigured?`ward-people-auth-${authScope}`:'ward-people-v1',demoMode?initialPeople:[])
+ const [people,setPeople]=useStoredState<AcademyPerson[]>(authConfigured&&!demoUser?`ward-people-auth-${authScope}`:'ward-people-v1',demoUser?initialPeople:[])
  useEffect(()=>{if(!authConfigured||!user||user.role==='admin')return;setPeople(rows=>rows.some(person=>person.id===user.id)?rows:[...rows,{id:user.id,name:user.name,role:user.role==='student'?'طالب':'معلم',email:user.email,active:true}])},[authConfigured,user,setPeople])
- useEffect(()=>{if(!demoMode)return;setPeople(current=>{const known=new Set(current.map(person=>person.email.toLowerCase()));const missing=initialPeople.filter(person=>!known.has(person.email.toLowerCase()));const normalized=current.map(person=>person.id?person:{...person,id:crypto.randomUUID()});return missing.length||normalized.some((person,index)=>person.id!==current[index]?.id)?[...normalized,...missing]:current})},[demoMode,setPeople])
- const [sessions,setSessions]=useStoredState<SessionRecord[]>(authConfigured?`ward-sessions-auth-${authScope}`:'ward-sessions-v1',demoMode?initialSessions:[])
- const [groups,setGroups]=useStoredState<AcademyGroup[]>(authConfigured?`ward-groups-auth-${authScope}`:'ward-groups-v1',demoMode?initialGroups:[])
- useEffect(()=>{if(!demoMode)return;setPeople(rows=>{const known=new Set(rows.map(r=>r.email.toLowerCase()));const missing=initialPeople.filter(r=>!known.has(r.email.toLowerCase()));return missing.length?[...rows,...missing]:rows});setSessions(rows=>rows.length?rows:initialSessions);setGroups(rows=>rows.length?rows:initialGroups)},[demoMode,setPeople,setSessions,setGroups])
- const [assessments,setAssessments]=useStoredState<TeacherAssessment[]>(authConfigured?`ward-assessments-auth-${authScope}`:'ward-assessments-v1',[])
- const [teacherReviews]=useStoredState<TeacherReview[]>(authConfigured?`ward-teacher-reviews-auth-${authScope}`:'ward-teacher-reviews-v1',[])
- const [postponements,setPostponements]=useStoredState<PostponementRequest[]>(authConfigured?`ward-postponements-auth-${authScope}`:'ward-postponements-v1',[])
- const [chatThreads,setChatThreads]=useStoredState<Record<string,string[]>>(authConfigured?`ward-chat-threads-auth-${authScope}`:'ward-chat-threads-v1',demoMode?loadInitialChatThreads():{})
- const [attendance,setAttendance]=useStoredState<AttendanceRecord[]>(authConfigured?`ward-attendance-auth-${authScope}`:'ward-attendance-v1',demoMode?[{id:'att-001',sessionId:'session-006',student:'يوسف محمد',studentId:'s1',status:'present',markedAt:'2026-12-12T19:05:00'},{id:'att-002',sessionId:'session-006',student:'عمر خالد',studentId:'s3',status:'present',markedAt:'2026-12-12T19:05:00'},{id:'att-003',sessionId:'session-007',student:'مريم علي',studentId:'s2',status:'present',markedAt:'2026-12-11T17:35:00'},{id:'att-004',sessionId:'session-007',student:'سارة محمود',studentId:'s4',status:'late',markedAt:'2026-12-11T17:40:00'}]:[])
- const [invoices,setInvoices]=useAcademyInvoices(authConfigured?authScope:undefined);
- useEffect(()=>{if(!authConfigured||!user)return;let active=true;void loadAcademyFinance(people).then(rows=>{if(active)setInvoices(rows)}).catch(error=>console.warn('[Wird finance] load failed',error));return()=>{active=false}},[authConfigured,user?.authUserId,user?.id,people]);
- const [certificates,setCertificates]=useAcademyCertificates(authConfigured?authScope:undefined);
- const [wirdEntries,setWirdEntries]=useStoredState<WirdEntry[]>(authConfigured?`ward-journal-auth-${authScope}`:'ward-journal-v1',demoMode?[
-  {id:'wird-demo-1',student:'يوسف محمد',d:'12 ديسمبر 2026',s:'سورة البقرة',r:'الآيات 1 – 5',v:'ممتاز',n:'أداء ثابت مع مراجعة المدود في الآية الرابعة.',h:'مراجعة الآيات 1 – 5.'},
-  {id:'wird-demo-2',student:'يوسف محمد',d:'10 ديسمبر 2026',s:'سورة البقرة',r:'الآيات 6 – 10',v:'جيد جدًا',n:'تحسن ملحوظ في ضبط أواخر الآيات.',h:'تثبيت الآيات بالتكرار.'},
-  {id:'wird-demo-3',student:'يوسف محمد',d:'8 ديسمبر 2026',s:'سورة الفاتحة',r:'السورة كاملة',v:'ممتاز',n:'تم تحسين مخارج الحروف والوقف.',h:'الاستمرار على المراجعة اليومية.'}
- ]:[])
+ useEffect(()=>{if(!demoUser)return;setPeople(current=>{const known=new Set(current.map(person=>person.email.toLowerCase()));const missing=initialPeople.filter(person=>!known.has(person.email.toLowerCase()));const normalized=current.map(person=>person.id?person:{...person,id:crypto.randomUUID()});return missing.length||normalized.some((person,index)=>person.id!==current[index]?.id)?[...normalized,...missing]:current})},[demoUser,setPeople])
+ const [sessions,setSessions]=useStoredState<SessionRecord[]>(authConfigured&&!demoUser?`ward-sessions-auth-${authScope}`:'ward-sessions-v1',demoUser?initialSessions:[])
+ const [groups,setGroups]=useStoredState<AcademyGroup[]>(authConfigured&&!demoUser?`ward-groups-auth-${authScope}`:'ward-groups-v1',demoUser?initialGroups:[])
+ const [assessments,setAssessments]=useStoredState<TeacherAssessment[]>(authConfigured&&!demoUser?`ward-assessments-auth-${authScope}`:'ward-assessments-v1',demoUser?initialAssessments:[])
+ const [teacherReviews,setTeacherReviews]=useStoredState<TeacherReview[]>(authConfigured&&!demoUser?`ward-teacher-reviews-auth-${authScope}`:'ward-teacher-reviews-v1',demoUser?initialTeacherReviews:[])
+ const [postponements,setPostponements]=useStoredState<PostponementRequest[]>(authConfigured&&!demoUser?`ward-postponements-auth-${authScope}`:'ward-postponements-v1',[])
+ const [chatThreads,setChatThreads]=useStoredState<Record<string,string[]>>(authConfigured&&!demoUser?`ward-chat-threads-auth-${authScope}`:'ward-chat-threads-v1',demoUser?loadInitialChatThreads():{})
+ const [attendance,setAttendance]=useStoredState<AttendanceRecord[]>(authConfigured&&!demoUser?`ward-attendance-auth-${authScope}`:'ward-attendance-v1',demoUser?initialAttendance:[])
+ const [invoices,setInvoices]=useAcademyInvoices(authConfigured&&!demoUser?authScope:undefined);
+ useEffect(()=>{if(!authConfigured||!user||demoUser)return;let active=true;void loadAcademyFinance(people).then(rows=>{if(active)setInvoices(rows)}).catch(error=>console.warn('[Wird finance] load failed',error));return()=>{active=false}},[authConfigured,demoUser,user?.authUserId,user?.id,people]);
+ const [certificates,setCertificates]=useAcademyCertificates(authConfigured&&!demoUser?authScope:undefined);
+ const [wirdEntries,setWirdEntries]=useStoredState<WirdEntry[]>(authConfigured&&!demoUser?`ward-journal-auth-${authScope}`:'ward-journal-v1',demoUser?initialWirdEntries:[])
+ useEffect(()=>{if(!demoUser)return;setPeople(rows=>{const known=new Set(rows.map(r=>r.email.toLowerCase()));const missing=initialPeople.filter(r=>!known.has(r.email.toLowerCase()));return missing.length?[...rows,...missing]:rows});setSessions(rows=>rows.length?rows:initialSessions);setGroups(rows=>rows.length?rows:initialGroups);setAssessments(rows=>rows.length?rows:initialAssessments);setTeacherReviews(rows=>rows.length?rows:initialTeacherReviews);setAttendance(rows=>rows.length?rows:initialAttendance);setWirdEntries(rows=>rows.length?rows:initialWirdEntries);setChatThreads(rows=>{const seeded=loadInitialChatThreads();return {...seeded,...rows,s1:Array.isArray(rows.s1)&&rows.s1.length?rows.s1:seeded.s1}})},[demoUser,setPeople,setSessions,setGroups,setAssessments,setTeacherReviews,setAttendance,setWirdEntries,setChatThreads])
  useEffect(()=>{
   const migrate=<T extends {student:string;studentId?:string}>(rows:T[])=>rows.map(row=>row.studentId?row:{...row,studentId:uniquePersonId(row.student,'طالب',people)});
   setSessions(rows=>{const next=rows.map(row=>{const names=row.students?.length?row.students:[row.student];const ids=names.map(name=>uniquePersonId(name,'طالب',people));return {...row,teacherId:row.teacherId||uniquePersonId(row.teacher,'معلم',people),studentId:row.studentId||uniquePersonId(row.student,'طالب',people),studentIds:row.studentIds||(ids.every((id):id is string=>Boolean(id))?ids as string[]:undefined)}});return next.some((row,i)=>row.teacherId!==rows[i].teacherId||row.studentId!==rows[i].studentId||row.studentIds!==rows[i].studentIds)?next:rows});
@@ -802,8 +819,8 @@ export default function App(){
   setInvoices(rows=>{const next=migrate(rows);return next.some((row,i)=>row.studentId!==rows[i].studentId)?next:rows});
   setCertificates(rows=>{const next=migrate(rows);return next.some((row,i)=>row.studentId!==rows[i].studentId)?next:rows});
  },[people,sessions,groups,assessments,postponements,attendance,wirdEntries,invoices,certificates,setSessions,setGroups,setAssessments,setPostponements,setAttendance,setWirdEntries,setInvoices,setCertificates]);
- function login(u:User){setUser(u);if(demoMode)sessionStorage.setItem('ward-user',JSON.stringify(u))}
- function logout(){setUser(null);sessionStorage.removeItem('ward-user');if(authConfigured)void signOutAcademy()}
+ function login(u:User){setUser(u);if(demoMode&&!u.authUserId)sessionStorage.setItem('ward-user',JSON.stringify(u))}
+ function logout(){const hadAuthUser=Boolean(user?.authUserId);setUser(null);sessionStorage.removeItem('ward-user');if(authConfigured&&hadAuthUser)void signOutAcademy()}
  return <><Routes><Route path="/" element={<HomePage onDemoLogin={login} allowDemo={demoMode}/>}/><Route path="/login" element={<LoginPage onLogin={login} people={people} authConfigured={authConfigured} demoMode={demoMode}/>}/><Route path="/reset-password" element={<PasswordRecoveryPage authConfigured={authConfigured}/>}/>
  <Route path="/student/*" element={<RoleRoute user={user} role="student" render={authenticatedUser=><StudentPage user={authenticatedUser} onLogout={logout} sessions={sessions} people={people} assessments={assessments} invoices={invoices} setInvoices={setInvoices} certificates={certificates} postponements={postponements} setPostponements={setPostponements} chatMessages={Array.isArray(chatThreads[authenticatedUser.id])?chatThreads[authenticatedUser.id]:[]} setChatMessages={update=>{const userId=authenticatedUser.id;setChatThreads(rows=>({...rows,[userId]:typeof update==='function'?update(Array.isArray(rows[userId])?rows[userId]:[]):update}))}} wirdEntries={wirdEntries} setWirdEntries={setWirdEntries} attendance={attendance}/>}/>} />
 <Route path="/teacher/*" element={<RoleRoute user={user} role="teacher" render={authenticatedUser=><TeacherPage user={authenticatedUser} onLogout={logout} sessions={sessions} setSessions={setSessions} assessments={assessments} teacherReviews={teacherReviews} setAssessments={setAssessments} postponements={postponements} chatThreads={chatThreads} setChatThreads={setChatThreads} wirdEntries={wirdEntries} setWirdEntries={setWirdEntries} attendance={attendance} setAttendance={setAttendance} people={people}/>} />}/>
