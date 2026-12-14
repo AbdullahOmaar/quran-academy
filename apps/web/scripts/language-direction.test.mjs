@@ -63,7 +63,7 @@ test('Zoom and Google Meet join controls never expose an invalid URL and explain
   const calendar = app.slice(app.indexOf('function CalendarView('), app.indexOf('\nfunction Journal(', app.indexOf('function CalendarView(')))
   assert.match(calendar, /isValidMeetingUrl\(s\.meetingUrl,s\.meetingProvider\|\|'zoom'\)/)
   assert.match(calendar, /canJoinSession\(s\)/)
-  assert.match(calendar, /The meeting link is not configured for this class\./)
+  assert.match(calendar, /رابط الاجتماع غير مُعد لهذه الحصة\./)
   assert.match(calendar, /The meeting link becomes available 15 minutes before class/)
   assert.match(calendar, /rel="noopener noreferrer"/)
 })
@@ -117,7 +117,7 @@ test('persisted language is applied before the application module mounts', () =>
 
 test('teacher and admin workflow actions expose English copy in the localization pass', () => {
   const requiredPairs = [
-    "uiText('الانضمام إلى Zoom','Join Zoom')",
+    "uiText('الانضمام إلى Google Meet','Join Google Meet')",
     "uiText('رابط الاجتماع غير مُعد لهذه الحصة.','The meeting link is not configured for this class.')",
     "uiText('طلب تأجيل حصة','Request a class postponement')",
     "uiText('الحصة','Class')",
