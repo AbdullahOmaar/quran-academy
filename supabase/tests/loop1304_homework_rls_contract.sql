@@ -93,7 +93,7 @@ begin
  if (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000001') <> 1 then
   raise exception 'Student cannot read their own contest entry';
  end if;
-end $;
+end $$;
 reset role;
 
 -- Another student must not see the assignment or the submission and cannot submit for it.
@@ -177,7 +177,7 @@ begin
  where id='ac000000-0000-4000-8000-000000000001';
  get diagnostics v_rows = row_count;
  if v_rows <> 1 then raise exception 'Assigned teacher cannot review the contest entry'; end if;
-end $;
+end $$;
 reset role;
 
 -- Active but unassigned teacher cannot see the assignment, create an assignment for this student, or review the submission.
@@ -233,7 +233,7 @@ begin
  if (select count(*) from quran_academy.periodic_student_reports where id in ('ab000000-0000-4000-8000-000000000001','ab000000-0000-4000-8000-000000000002')) <> 2 then
   raise exception 'Academy admin cannot read academy periodic reports';
  end if;
-end $;
+end $$;
 reset role;
 
 rollback;
