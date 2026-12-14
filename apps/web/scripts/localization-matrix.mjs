@@ -62,11 +62,12 @@ const assertShell=async(label,lang,theme)=>{
   const html=document.documentElement;
   return {width:innerWidth,documentWidth:html.scrollWidth,bodyWidth:document.body.scrollWidth,
     lang:html.lang,dir:html.dir,theme:html.dataset.theme,missing,
+    appBarOrder:(()=>{const nodes=['.top-avatar-button','.notification-wrap button','.top-translate-toggle'].map(selector=>top?.querySelector(selector));return nodes.every(Boolean)&&nodes[0].compareDocumentPosition(nodes[1])&Node.DOCUMENT_POSITION_FOLLOWING&&nodes[1].compareDocumentPosition(nodes[2])&Node.DOCUMENT_POSITION_FOLLOWING})(),
     overflowingFields:[...document.querySelectorAll('.dashboard-content input,.dashboard-content select,.dashboard-content textarea')]
       .filter(el=>{const r=el.getBoundingClientRect();return r.left < -1||r.right>innerWidth+1||r.width>(el.parentElement?.getBoundingClientRect().width||innerWidth)+1}).length,
     openForms:[...document.querySelectorAll('details.form-disclosure[open]')].length};
  });
- if(result.width!==390||result.documentWidth>390||result.bodyWidth>390||result.lang!==lang||result.dir!==(lang==='ar'?'rtl':'ltr')||result.theme!==theme||result.missing.length||result.overflowingFields||result.openForms)
+ if(result.width!==390||result.documentWidth>390||result.bodyWidth>390||result.lang!==lang||result.dir!==(lang==='ar'?'rtl':'ltr')||result.theme!==theme||result.missing.length||!result.appBarOrder||result.overflowingFields||result.openForms)
   throw new Error(label+' shell/overflow/forms failure: '+JSON.stringify(result));
  return result;
 };
@@ -99,6 +100,14 @@ const visibleArabic=async()=>page.evaluate(()=>{
 });
 
 const audit=[];
+// Login is the only intentionally expanded form outside the chat composer.
+await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});await waitReady();
+const loginForm=page.locator('form').first();
+if(!(await loginForm.isVisible())) throw new Error('Login form must remain directly visible (not collapsed).');
+await page.screenshot({path:path.join(out,'login-ar-390.png'),fullPage:true});
+await setLanguage('en');
+if(!(await loginForm.isVisible())) throw new Error('Login form disappeared after switching to English.');
+await page.screenshot({path:path.join(out,'login-en-390.png'),fullPage:true});
 for(const role of roles){
  await page.goto(origin,{waitUntil:'domcontentloaded'});await waitReady();
  await page.locator('button.demo-home-action').first().waitFor({state:'visible'});
@@ -115,6 +124,10 @@ for(const role of roles){
    for(const [name,route] of role.routes){
     await page.goto(origin+route,{waitUntil:'domcontentloaded'});await waitReady();
     const metrics=await assertShell(role.key+'/'+name+'/'+lang+'/'+theme,lang,theme);
+    if(name==='chat'){
+     const composer=page.locator('textarea').filter({visible:true}).first();
+     if(!(await composer.count())||!(await composer.isVisible())) throw new Error(role.key+' chat composer must remain visible and expanded.');
+    }
     const arabic=lang==='en'?await visibleArabic():[];
     audit.push({role:role.key,route:name,language:lang,theme,metrics,visibleArabic:arabic});
     if(role.screens.includes(name)){
