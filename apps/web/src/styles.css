@@ -831,3 +831,6 @@ body[data-theme="dark"] .fb-social-form label,body[data-theme="dark"] .fb-social
 body[data-theme="dark"] .fb-social-form input,body[data-theme="dark"] .fb-social-form textarea{background:#1a302a;border-color:#42594e;color:#e5eee8}
 body[data-theme="dark"] .fb-social-post,body[data-theme="dark"] .fb-social-video{border-color:#344b42}
 @media(max-width:640px){.fb-social-stack{gap:10px}.fb-social-section{padding:14px}.fb-social-form{padding:10px}.fb-social-player iframe{border-radius:9px}}
+
+.payment-feature-note{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.feature-coming-soon{display:inline-flex;align-items:center;border:1px solid var(--line,#dfe7e1);border-radius:999px;padding:4px 9px;background:var(--surface-soft,#f2f5f1);color:var(--accent,#477b68);font-size:11px;font-weight:800;white-space:nowrap}
+body[data-theme="dark"] .feature-coming-soon{background:#263b32;border-color:#40564a;color:#c6e4d0}
