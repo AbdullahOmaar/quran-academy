@@ -100,7 +100,7 @@ assert.ok(styles.includes('#academy-drawer.sidebar{') && styles.includes('visibi
 assert.ok(styles.includes('.overview-compact') && styles.includes('@media(max-width:720px)') && styles.includes('.compact-grid{grid-template-columns:minmax(0,1fr);'),'Compact overview must collapse into a single mobile column')
 
 assert.ok(app.includes('function formatDigits') && app.includes('{formatDigits(value)}'),'Dashboard metrics must use consistent Arabic-Indic numerals')
-assert.ok(app.includes("أهلًا {user.name.split(' ')[0]}"),'Student greeting must use the signed-in student name')
+assert.ok(app.includes("{tr('أهلًا','Welcome')} {user.name.split(' ')[0]}"),'Student greeting must use the signed-in student name in the active language')
 assert.ok(app.includes('calendar-today-btn') && app.includes('formatDigits(day)'),'Calendar Today control and day numbers must have consistent sizing and numeral style')
 assert.ok(app.includes('محادثة تجريبية') && !app.includes('7:2{i}'),'Chat must not display fabricated message timestamps')
 assert.ok(sync.includes('return null') && !sync.includes('تم الإرسال'),'Background sync must remain active without rendering the removed sent badge')
