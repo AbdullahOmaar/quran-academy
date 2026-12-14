@@ -2,6 +2,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const formatters=readFileSync('src/lib/formatters.ts','utf8')
 const app=readFileSync('src/App.tsx','utf8')+'\n'+formatters
+const learning=readFileSync('src/LearningModulesPage.tsx','utf8')
 const sync=readFileSync('src/lib/sync.tsx','utf8')
 const schema=readFileSync('../../supabase/schema.sql','utf8')
 const inviteFunction=readFileSync('../../supabase/functions/admin-create-member/index.ts','utf8')
@@ -501,3 +502,13 @@ assert.ok(schema.includes('t.id=conversations.teacher_id')&&schema.includes('t.i
 assert.ok(app.includes("id:'first-wird'")&&app.includes("id:'wird-week'")&&app.includes("id:'attendance-keeper'")&&app.includes("id:'ten-classes'")&&app.includes("earned:myAttendance.length>=5&&attendanceRate>=90")&&app.includes("completedSessions.length>=10"),'Student achievement badges must be derived from real records.');
 assert.ok(app.includes('achievement-grid')&&styles.includes('.achievement-card.earned')&&styles.includes('.achievement-card.locked')&&styles.includes('@media(max-width:720px){.achievement-grid'),'Achievement badges need earned/locked states and responsive mobile layout.');
 assert.ok(app.includes("achievements.filter(item=>item.earned).length")&&app.includes("aria-label={item.title+' · '+(item.earned?uiText('مكتسب','Earned'):uiText('لم يكتسب بعد','Not earned yet'))}"),'Achievement progress and accessible labels must derive from recorded state.');
+
+// LOOP-1304 items 17-20: role-scoped working screens and persisted CRUD contracts.
+assert.ok(app.includes("import LearningModulesPage from './LearningModulesPage'") && app.includes('path="/student/learning"') && app.includes('path="/teacher/learning"') && app.includes('path="/admin/learning"'),'All three authenticated roles must have a dedicated learning-module route.');
+for(const token of ['createContest','join(contest)','reviewEntry','createAudio','<audio controls','createHomework','submitHomework','reviewHomework','generateReport']) assert.ok(learning.includes(token),`Learning module workflow missing: ${token}`);
+for(const token of ['loadLearningContests','saveLearningContest','joinLearningContest','reviewLearningContestEntry','loadLearningAudio','saveLearningAudio','loadLearningHomework','saveLearningHomework','submitLearningHomework','reviewLearningHomework','loadLearningReports','generateLearningReport']) assert.ok(sync.includes(token),`Cloud learning service missing: ${token}`);
+assert.ok(learning.includes("user.role==='admin'&&<form onSubmit={createAudio}") && learning.includes("user.role==='admin'&&<form onSubmit={createContest}"),'Only academy admins can create and publish contests or audio catalogue entries.');
+assert.ok(learning.includes("user.role==='student'&&c.status==='published'") && learning.includes("user.role==='student'&&!item.submission"),'Students can join published contests and submit assigned homework.');
+assert.ok(learning.includes('No guardian/parent')===false && !app.includes("role:'guardian'"),'The learning workflows must not introduce a guardian/parent role.');
+assert.ok(sync.includes(".from('memorization_contests')") && sync.includes(".from('recitation_audio')") && sync.includes(".from('homework_assignments')") && sync.includes(".from('periodic_student_reports')"),'Learning workflows must use normalized academy-scoped tables, not a UI-only table.');
+console.log('PASS: LOOP-1304 learning workflows are routed by role and backed by academy-scoped persistence.');
