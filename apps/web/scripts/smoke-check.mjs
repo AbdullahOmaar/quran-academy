@@ -225,7 +225,7 @@ console.log('PASS: active-session attendance gate and one-recitation-per-student
 
 // No cross-teacher assessment leakage in assigned-student summaries or empty review queue.
 assert.ok(app.includes("personReferenceMatches(a.student,a.studentId,p.id,'طالب',people)&&personReferenceMatches(a.teacher,a.teacherId,user.id,'معلم',people)"),'Teacher student summaries must use only assessments authored by the current teacher.');
-assert.ok(app.includes("!myPendingWirdEntries.length&&<Empty title=\"لا توجد أوراد معلقة\""),'Teacher empty review state must be based on the assigned-student review queue.');
+assert.ok(app.includes("!myPendingWirdEntries.length&&<Empty title={uiText('لا توجد أوراد معلقة','No Wird entries awaiting review')}"),'Teacher empty review state must be based on the assigned-student review queue.');
 console.log('PASS: teacher student progress and journal review empty state remain teacher-scoped.');
 
 
