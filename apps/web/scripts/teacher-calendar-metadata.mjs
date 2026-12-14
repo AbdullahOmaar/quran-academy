@@ -13,7 +13,7 @@ try {
   await page.locator('input[type="email"]').fill('ahmed@ward.demo');
   await page.locator('input[type="password"]').fill('ward123');
   await page.locator('button[type="submit"]').click();
-  await page.waitForURL(/\/teacher(?:\?|$)/);
+  await page.waitForURL(/\\/teacher(?:\\?|$)/);
   await page.goto(origin + '/teacher?tab=calendar', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.class-row');
   await page.evaluate(() => {
@@ -41,7 +41,8 @@ try {
   await page.locator('.mobile-toggle').click();
   await page.locator('#academy-drawer .theme-mode-control').click();
   await page.locator('body[data-theme="dark"]').waitFor();
-  await page.locator('.mobile-toggle').click();
+  await page.locator('#academy-drawer .close-side').click();
+  await page.locator('#academy-drawer').waitFor({ state: 'hidden' });
   const darkText = await page.locator('.class-row').filter({ hasText: 'Untitled class' }).innerText();
   if (!darkText.includes('Duration not set') || /undefined|null/.test(darkText)) throw new Error('Dark fallback failed: '+darkText);
   await page.screenshot({ path: join(out,'teacher-calendar-en-dark-390.png'), fullPage: true });
