@@ -99,6 +99,14 @@ test('typed outbox dispatches on enqueue and keeps retryable commands scheduled'
   assert.match(source, /void flushTypedOutbox\(\)\s*return identity/);
 });
 
+test('typed outbox aborts in-flight delivery when the active account changes', () => {
+  const source = readFileSync(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8');
+  const flush = source.slice(source.indexOf('export function flushTypedOutbox'), source.indexOf('/** Store the latest snapshot'));
+  const accountGuards = [...flush.matchAll(/activeAuthUserId !== user\.id/g)];
+  assert.ok(accountGuards.length >= 4, 'Flush must re-check the active account after asynchronous auth/database boundaries');
+  assert.match(flush, /if \(activeAuthUserId !== user\.id\) return \{ state: 'waiting_for_auth'/);
+});
+
 test('scheduled reminders stay inside the app and operations expose no retired role branch', () => {
   const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
   const operations = readFileSync(new URL('../src/lib/operations.js', import.meta.url), 'utf8');
