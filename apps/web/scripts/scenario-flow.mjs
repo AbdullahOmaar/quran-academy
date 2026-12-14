@@ -77,6 +77,7 @@ try{
  await loginDemo('المعلم');
  await check('Teacher demo login and compact overview with drawer closed and no session forms',async()=>{
   await page.getByText('ملخص الحصص ومتابعة الطلاب.').waitFor();
+  await page.locator('.overview-profile-card').click();await page.locator('.fb-profile').waitFor();if(!page.url().includes('/teacher?tab=profile'))throw new Error('Teacher info card must open profile.');await page.goto(origin+'/teacher',{waitUntil:'domcontentloaded'});
   const teacherPending=await page.locator('.teacher-overview .compact-stats article:nth-child(3) b').textContent();
   if(teacherPending?.trim()!=='٠')throw new Error('Teacher pending postponements zero must render as plain Arabic zero ٠, received: '+teacherPending);
   const teacherPendingNode=page.locator('.teacher-overview .compact-stats article:nth-child(3) b');
@@ -226,6 +227,7 @@ try{
  await page.evaluate(()=>{const journal=JSON.parse(localStorage.getItem('ward-journal-v1')||'[]');journal.push({id:'private-mary-journal',student:'مريم علي',d:'2026-12-13',s:'سورة الخصوصية',r:'آية 9',v:'ممتاز',n:'سجل خاص',h:''});localStorage.setItem('ward-journal-v1',JSON.stringify(journal));const chats=JSON.parse(localStorage.getItem('ward-chat-threads-v1')||'{}');chats.s2=['رسالة خاصة بمريم لا يجب أن يراها يوسف'];localStorage.setItem('ward-chat-threads-v1',JSON.stringify(chats))});await page.reload({waitUntil:'domcontentloaded'});
  await check('Student demo login and dashboard with stats-shortcuts-next order',async()=>{
   await page.getByText('أهلًا يوسف').waitFor();
+  await page.locator('.overview-profile-card').click();await page.locator('.fb-profile').waitFor();if(!page.url().includes('/student?tab=profile'))throw new Error('Student info card must open profile.');await page.goto(origin+'/student',{waitUntil:'domcontentloaded'});
   const order=await page.locator('.student-overview').evaluate(root=>['.compact-stats','.compact-links','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
   if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Student overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
  });

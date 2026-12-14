@@ -394,6 +394,7 @@ assert.ok(app.includes('loadAcademyReports()')&&app.includes('تعذر التح�
 // Owner UX directive: every screen form is a closed-by-default disclosure.
 assert.ok((app.match(/<details className="form-disclosure"><summary>[^<]+<\/summary><form/g)||[]).length>=11&&!app.includes('إظهار النموذج')&&app.includes('<form className="login-card" onSubmit={submit}>')&&app.includes('<form className="chat-compose"')&&styles.includes('.form-disclosure>summary')&&styles.includes('.form-disclosure[open]>summary'),'Named forms are closed by default while login and chat remain open.');
 assert.ok((app.match(/overview-dashboard-grid/g)||[]).length>=3&&styles.includes('.overview-dashboard-card'),'Student, teacher and admin overview pages must render real, spaced dashboard metric cards.');
+assert.ok((app.match(/className="overview-profile-card"/g)||[]).length>=3&&app.includes("onClick={()=>setTab('profile')}")&&styles.includes('.overview-profile-card')&&styles.includes('body[data-theme="dark"] .overview-profile-card'),'Student, teacher and admin dashboards must show profile-linked general-information cards with dark-mode styling.');
 assert.ok(app.includes('person-profile-card')&&app.includes('student-profile-card')&&styles.includes('.person-profile-summary')&&styles.includes('.student-profile-card>summary'),'User cards must show general identity only and reveal profile details when expanded.');
 
 // Group 5 / notifications: authenticated inbox, recipient mapping, composer and read receipts.
