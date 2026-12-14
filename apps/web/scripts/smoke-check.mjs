@@ -414,6 +414,8 @@ assert.ok(app.includes("setPersonError(uiText('تعذر إنشاء الحساب 
 assert.ok(app.includes("className=\"feature-coming-soon\"")&&app.includes("uiText('قريبًا','Coming soon')")&&styles.includes('.feature-coming-soon{'),'Unavailable direct payment must use a designed Coming soon status while preserving manual transfer proof.');
 assert.ok(app.includes("https://www.youtube.com/watch?v=IDvV7Tvt8gM")&&!app.includes('HLirYaLS8bo'),'Demo profile playlist must use the verified official Alafasy Surah Al-Mulk video, not the unavailable seed.');
 
+assert.ok(app.indexOf('className="top-actions"')<app.indexOf('className="top-avatar top-avatar-button"')&&app.indexOf('className="top-avatar top-avatar-button"')<app.indexOf('className="notification-wrap"')&&app.indexOf('className="notification-wrap"')<app.indexOf('className="top-translate-toggle"'),'The app bar actions must stay ordered profile photo, notifications, then language.');
+
 // Owner UX directive: every screen form is a closed-by-default disclosure.
 assert.ok((app.match(/<details className="form-disclosure"><summary>[^<]+<\/summary><form/g)||[]).length>=10&&!app.includes('إظهار النموذج')&&app.includes('<form className="login-card" onSubmit={submit}>')&&app.includes('<form className="chat-compose"')&&styles.includes('.form-disclosure>summary')&&styles.includes('.form-disclosure[open]>summary'),'Named forms are closed by default while login and chat remain open.');
 assert.ok((app.match(/overview-dashboard-grid/g)||[]).length>=3&&styles.includes('.overview-dashboard-card'),'Student, teacher and admin overview pages must render real, spaced dashboard metric cards.');
