@@ -110,7 +110,7 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
         // Close the drawer so the evidence shows the dark profile itself, not a drawer overlay.
         await page.locator('.close-side').click();
         await page.screenshot({path:path.join(out,role+'-english-dark-390.png'),fullPage:true});
-        await page.locator('.mobile-toggle').click();
+        await page.locator('.top-avatar-button').click();
         await page.locator('.theme-mode-control').waitFor({state:'visible'});
         await page.locator('.theme-mode-control').click();
         await page.waitForFunction(()=>document.documentElement.dataset.theme==='light'&&document.body.dataset.theme==='light');
@@ -144,7 +144,7 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
 
     await page.locator('.top-translate-toggle').click();
     await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
-    await page.waitForFunction(()=>document.querySelector('.side-nav')?.textContent.includes('Overview'));
+    await page.waitForFunction(()=>document.querySelectorAll('.mobile-bottom-nav a').length===4&&document.querySelector('.mobile-bottom-nav')?.textContent.includes('Home'));
     const englishDrawer=page.locator('#academy-drawer.sidebar');
     // Language changes close the drawer and update its direction in the same render;
     // wait for the CSS transform transition to finish before asserting its final geometry.
@@ -159,7 +159,7 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
     await page.screenshot({path:path.join(out,'admin-english-390.png'),fullPage:true});
     await page.reload({waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
-    await page.waitForFunction(()=>document.querySelector('.side-nav')?.textContent.includes('Overview'));
+    await page.waitForFunction(()=>document.querySelectorAll('.mobile-bottom-nav a').length===4&&document.querySelector('.mobile-bottom-nav')?.textContent.includes('Home'));
     await page.screenshot({path:path.join(out,'admin-english-persisted-390.png'),fullPage:true});
     const englishShell=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.mobile-bottom-nav')?.textContent||'',greeting:document.querySelector('.app-topbar b')?.innerText||''}));
     if(englishShell.lang!=='en'||englishShell.dir!=='ltr'||englishShell.bodyDir!=='ltr') failures.push('admin/english/390: root/body language direction mismatch');
@@ -167,7 +167,7 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
     if(!englishShell.greeting.includes('Welcome')) failures.push('admin/english/390: greeting did not translate');
     await page.screenshot({path:path.join(out,'admin-dashboard-english-390.png'),fullPage:true});
 
-    await page.locator('.mobile-toggle').click();
+    await page.locator('.top-avatar-button').click();
     const drawer=page.locator('#academy-drawer.sidebar.open');
     await drawer.waitFor({state:'visible'});
     await page.waitForFunction(() => {
@@ -180,7 +180,7 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
     if(!drawerBox||drawerBox.x < -1||drawerBox.x+drawerBox.width>391) failures.push('admin/english/390: drawer escapes viewport '+JSON.stringify(drawerBox));
     await page.screenshot({path:path.join(out,'admin-drawer-english-390.png'),fullPage:false});
     await page.locator('.close-side').click();
-    await page.locator('.mobile-toggle').click();
+    await page.locator('.top-avatar-button').click();
     const theme=page.locator('.theme-mode-control');
     await theme.click();
     const dark=await page.evaluate(()=>({root:document.documentElement.dataset.theme,body:document.body.dataset.theme,checked:document.querySelector('.theme-mode-control')?.getAttribute('aria-checked')}));
