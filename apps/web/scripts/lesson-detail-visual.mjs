@@ -19,6 +19,7 @@ for(const role of ['student','teacher']){
  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
  try{
   await login(page,role);
+  if(role==='teacher')await page.evaluate(()=>{const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');const target=rows.find(s=>s.id==='session-001')||rows.find(s=>s.teacher);if(target){target.status='active';localStorage.setItem('ward-sessions-v1',JSON.stringify(rows))}});
   await page.goto(origin+(role==='student'?'/student?tab=classes':'/teacher?tab=calendar'),{waitUntil:'domcontentloaded'});
   const detail=page.locator(role==='student'?'.class-row a[href*="/student/session/"]':'.class-row a[href*="/teacher/session/"]').first();
   await detail.waitFor({state:'visible',timeout:10000});
@@ -27,7 +28,7 @@ for(const role of ['student','teacher']){
   const facts=await page.evaluate(()=>({
    width:document.documentElement.scrollWidth,
    viewport:innerWidth,
-   title:document.querySelector('.lesson-detail-hero h1')?.textContent||'',
+   title:document.querySelector('.lesson-detail-hero h1')?.textContent||'',\n   status:document.querySelector('.lesson-detail-hero .status')?.textContent||'',
    hasMeetingUrl:[...document.querySelectorAll('a[href]')].some(a=>/meet\.google|zoom\.us/.test(a.href)),
    hasHiddenState:Boolean(document.querySelector('.meeting-hidden-state')),
    hasRoleControls:Boolean(document.querySelector('.teacher-quick-actions'))
@@ -36,9 +37,9 @@ for(const role of ['student','teacher']){
   if(!facts.title.trim())failures.push(role+': missing lesson title');
   if(facts.hasMeetingUrl)failures.push(role+': meeting URL leaked into an anchor');
   if(!facts.hasHiddenState)failures.push(role+': meeting hidden state missing');
-  if(role==='teacher'&&!facts.hasRoleControls)failures.push('teacher: teacher workflow controls missing');
+  if(role==='teacher'&&!facts.hasRoleControls)failures.push('teacher: teacher workflow controls missing');\n  if(role==='teacher'&&!facts.status.includes('جارية'))failures.push('teacher: active during-lesson state missing');
   if(role==='student'&&facts.hasRoleControls)failures.push('student: teacher controls leaked into student view');
-  await page.screenshot({path:path.join(out,role+'-lesson-390.png'),fullPage:true});
+  await page.screenshot({path:path.join(out,role+(role==='teacher'?'-lesson-during-390':'-lesson-390')+'.png'),fullPage:true});
   await page.locator('.top-translate-toggle').click();
   await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr');
   await page.screenshot({path:path.join(out,role+'-lesson-english-390.png'),fullPage:true});
