@@ -32,8 +32,11 @@ try {
   await page.screenshot({ path: join(out,'teacher-calendar-ar-390.png'), fullPage: true });
 
   await page.locator('.top-translate-toggle').click();
+  await page.waitForFunction(() => document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.class-row');
   const enRow = page.locator('.class-row').filter({ hasText: 'Untitled class' });
-  await enRow.waitFor();
+  await enRow.waitFor({ state: 'visible' });
   const enText = await enRow.innerText();
   if (!enText.includes('Duration not set') || /undefined|null/.test(enText)) throw new Error('English fallback failed: '+enText);
   await page.screenshot({ path: join(out,'teacher-calendar-en-390.png'), fullPage: true });
