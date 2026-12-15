@@ -72,3 +72,50 @@ Only the owner supplies or approves real demo identities and the actual meeting 
 ## Current blocker
 
 Repository evidence proves provider validation and fixture coverage. The live demo remains blocked until the owner confirms real role accounts, active assignment, a scheduled session, and the matching real provider URL. This PR does not configure or claim any of those owner-controlled items.
+
+
+## Demo execution card — role-by-role, 390px first
+
+This is an operator checklist for the existing session and meeting controls, not a new product flow. Reuse the current session detail route and existing provider selector; do not create a second meeting form or navigation entry.
+
+| Actor | Entry and expected view | Actions allowed | Must remain hidden/blocked |
+|---|---|---|---|
+| Admin | Open the existing session detail from the current schedule | Inspect session metadata; configure provider/link only through the already-authorized existing control | Student/teacher impersonation; assessment authoring; exposing a join URL as proof |
+| Assigned teacher | Open the same assigned session from the teacher route | See provider label and join state; join only when the server confirms eligibility | Editing provider configuration unless current policy explicitly allows it; seeing unrelated sessions |
+| Assigned student | Open own session from the student route | See provider label and eligible join action | Provider configuration, other students, raw URL before eligibility |
+| Unassigned teacher or unrelated student | Direct-open the session URL | Receive existing denied/not-found behavior | Session metadata, provider URL, roster, or proof that a protected record exists |
+
+### Visual and interaction contract
+
+- Reuse the current session-detail layout and Nusuk visual language: compact hierarchy, semantic light/dark surfaces, restrained accent, consistent touch targets, and no decorative redesign.
+- Keep the app bar limited to profile photo, notifications, and language; keep the hamburger separate. Do not add guardian entry points, filters, or role-switch controls.
+- The provider selector is a short, single-purpose configuration action: if the existing control opens an overlay, use one named Bottom Sheet, closed by default, with one primary save action and explicit cancel. Do not open it automatically.
+- If provider setup requires multiple stages, troubleshooting, or a long configuration review, move that work to a dedicated page; do not stack sheets or squeeze it into the session view.
+- At 390px, the session identity, provider label, availability explanation, and primary eligible action must fit without horizontal scrolling. Respect RTL/LTR, safe-area insets, keyboard, focus, and visible save/error states.
+- Before eligibility, render an explanatory unavailable state with no clickable anchor, no raw URL in visible text, and no URL exposed through client-rendered attributes. Do not treat a disabled-looking link as sufficient protection.
+
+### Time and authorization truth
+
+- The documented 15-minute lead window is a client-side presentation rule found in source; it is not authorization evidence. Server-side authorization and current session state remain authoritative for revealing/joining.
+- Evaluate the scheduled instant using the canonical session timezone/time source. Do not compare browser-local wall-clock strings or trust a client countdown to grant access.
+- Re-check assignment and session eligibility at the action boundary. A stale page, cached role, or previously rendered join control cannot preserve access after assignment/session changes.
+- On denial, stale session, missing owner URL, invalid provider/host pair, or terminal session, fail closed and show the existing safe reason without echoing the URL.
+- A successful provider setting save and a successful meeting join are distinct events. Do not label configuration as “meeting tested” unless the authorized role actually completed a real join; do not claim live verification from fixtures.
+
+### Minimal demo evidence packet
+
+Capture only redacted evidence and record the exact route, role, viewport, locale/theme, and observation time. Keep fixture and authenticated live evidence in separate folders/labels.
+
+1. Admin session detail at 390px: provider label and configured/unconfigured state; redact URL.
+2. Teacher session before eligibility: no join action/URL; visible reason.
+3. Student session before eligibility: same safe behavior, scoped to own session.
+4. Teacher and student during the eligible window: provider-specific join action appears only after server authorization; redact destination in screenshot and logs.
+5. Completed/cancelled session: no join action.
+6. Unassigned role direct URL: denied/not-found with no private session details.
+7. If owner-controlled setup is unavailable, capture the fail-closed state and mark the live join check **BLOCKED — owner prerequisite**, not pass.
+
+For every evidence item, record: `LIVE_AUTHENTICATED` or `FIXTURE_ONLY`, role, route, viewport (390px), locale, theme, timestamp, expected result, observed result, and artifact filename. Never include tokens, credentials, student personal data, or the unredacted meeting URL.
+
+### Stop conditions
+
+Stop the meeting portion of the demo rather than improvising if the owner-approved accounts, assignment, scheduled session, provider URL, or server-side authorization cannot be confirmed. Continue with the remaining demo using the existing unavailable-state explanation. No account repair, URL substitution, database write, policy change, or secret rotation is authorized by this runbook.
