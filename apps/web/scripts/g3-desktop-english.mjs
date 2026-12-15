@@ -49,7 +49,7 @@ const assertDesktop=async(label)=>{
   const mainRect=document.querySelector('.app-main')?.getBoundingClientRect();
   return {width:innerWidth,documentWidth:root.scrollWidth,bodyWidth:document.body.scrollWidth,lang:root.lang,dir:root.dir,bodyDir:document.body.dir,theme:root.dataset.theme,appBarControls:controls.filter(Boolean).length,order:!!order,nav,navVisible,drawerOpen,drawerLinksVisible,screenMenu,openForms,main:mainRect?{left:mainRect.left,right:mainRect.right,width:mainRect.width}:null};
  });
- await menuButton.click();
+ await page.locator('.sidebar-scrim').click();
  await page.waitForFunction(()=>document.querySelector('#academy-drawer')?.getAttribute('aria-hidden')==='true');
  if(m.width!==1440||m.documentWidth>1440||m.bodyWidth>1440||m.lang!=='en'||m.dir!=='ltr'||m.bodyDir!=='ltr'||m.appBarControls!==3||!m.order||m.openForms!==0||!m.nav.includes('Overview')||!m.navVisible||!m.drawerOpen||m.drawerLinksVisible===0||!m.screenMenu||!m.main||m.main.left!==0||m.main.right>1441) throw new Error(label+' desktop English contract failed '+JSON.stringify(m));
  return m;
