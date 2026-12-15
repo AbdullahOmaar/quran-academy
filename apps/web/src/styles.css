@@ -1079,3 +1079,6 @@ body[data-theme="dark"] details.form-disclosure[open][data-os223-presentation] >
 .mushaf-entry-card h2{margin:0;color:#fff;font-size:20px}
 .mushaf-entry-card p{max-width:620px;margin:0;color:#d1ded5;font-size:12px;line-height:2.1}
 .mushaf-entry-card .btn{margin-top:6px}
+
+/* A full-screen form sheet must escape the authenticated shell's horizontal clip. */
+.app-shell:has(.form-disclosure[open]){overflow:visible!important}
