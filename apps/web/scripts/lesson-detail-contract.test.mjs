@@ -49,8 +49,8 @@ test('teacher attendance and recitation forms are separate closed-by-default Bot
  const start=app.indexOf('function TeacherQuickActions(');
  const end=app.indexOf('function TeacherPage(',start);
  const actions=app.slice(start,end);
- assert.match(actions,/open=\\{activeSheet===\\'attendance\\'\\}/);
- assert.match(actions,/open=\\{activeSheet===\\'recitation\\'\\}/);
+ assert.match(actions,/open=\\{activeSheet==='attendance'\\}/);
+ assert.match(actions,/open=\\{activeSheet==='recitation'\\}/);
  assert.match(actions,/setActiveSheet\\(activeSheet===/);
  assert.match(styles,/\\.lesson-bottom-sheet\\[open\\]\\{position:fixed/);
 });
