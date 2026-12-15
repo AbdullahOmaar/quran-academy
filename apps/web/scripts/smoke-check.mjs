@@ -29,7 +29,7 @@ assert.ok(design.includes('form label:has(input[type=checkbox])'),'Choice contro
 
 assert.ok(design.includes('@media(max-width:720px)'),'Form and card refresh must include mobile sizing')
 for(const route of ['path="/"','path="/login"','path="/student"','path="/teacher"','path="/admin"']) assert.ok(app.includes(route),`Missing role route ${route}`)
-for(const role of ['student','teacher','admin']) assert.ok(app.includes(`<Route path="/${role}" element={<RoleRoute`) && app.includes('render={authenticatedUser=><AppShell') && app.includes('<Outlet/>'),`Missing persistent parent shell for ${role}`)
+for(const role of ['student','teacher','admin']) assert.ok(app.includes(`<Route path="/${role}" element={<RoleRoute`) && app.includes('render={authenticatedUser=><AppShell') && (app.includes('<Outlet/>') || app.includes('<Outlet context={authenticatedUser}/>')),`Missing persistent parent shell for ${role}`)
 for(const phrase of ['الكاليندر','حصصي','سجل الورد','طلابي','التقييم','طلبات التأجيل','الشات','إضافة معلم أو طالب','إنشاء حصة جديدة']) assert.ok(app.includes(phrase),`Missing feature ${phrase}`)
 for(const file of ['index.html','src/main.tsx','src/styles.css','src/design-system.css','README.md','docs/scope.md']) assert.ok(existsSync(file),`Missing file ${file}`)
 assert.ok(!app.includes('تجربة مجانية'),'Free trial must not be present')
