@@ -5,6 +5,8 @@ const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
 const styles=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
 const sync=readFileSync(new URL('../src/lib/sync.tsx',import.meta.url),'utf8');
 const migration=readFileSync(new URL('../../../supabase/migrations/20261215080000_session_meeting_join_eligibility.sql',import.meta.url),'utf8');
+const migrationTest=readFileSync(new URL('../../../supabase/tests/os209_meeting_join_eligibility.sql',import.meta.url),'utf8');
+const schemaWorkflow=readFileSync(new URL('../../../.github/workflows/database-schema.yml',import.meta.url),'utf8');
 
 test('dedicated student and teacher lesson routes are role-scoped',()=>{
  assert.ok(app.includes('path="/student/session/:sessionId"'));
@@ -34,6 +36,25 @@ test('lesson join action is provider-specific and requires server eligibility',(
  assert.match(migration,/statement_timestamp\(\)/i);
  assert.match(migration,/auth\.uid\(\)/);
  assert.match(migration,/meeting_provider/);
+});
+test('meeting eligibility maps Auth users to exact active academy student/teacher memberships',()=>{
+ assert.match(migration,/v_user_id uuid := \(select auth\.uid\(\)\)/i);
+ assert.match(migration,/join quran_academy\.academy_memberships m/i);
+ assert.match(migration,/st\.id = v_session\.student_id/i);
+ assert.match(migration,/t\.id = v_session\.teacher_id/i);
+ assert.match(migration,/m\.user_id = v_user_id/i);
+ assert.match(migration,/m\.is_active = true/i);
+ assert.match(migration,/m\.role = 'student'/i);
+ assert.match(migration,/m\.role = 'teacher'/i);
+ assert.doesNotMatch(migration,/auth\.uid\(\)\s+is distinct from v_session\./i);
+ assert.match(migrationTest,/assigned student must receive/i);
+ assert.match(migrationTest,/assigned teacher must receive/i);
+ assert.match(migrationTest,/unassigned teacher must not learn/i);
+ assert.match(migrationTest,/unrelated student must not learn/i);
+ assert.match(migrationTest,/admin must not receive/i);
+ assert.match(migrationTest,/join URL must remain hidden/i);
+ assert.match(migrationTest,/provider\/host mismatch/i);
+ assert.match(schemaWorkflow,/supabase\/tests\/os209_meeting_join_eligibility\.sql/);
 });
 test('student gets teacher assessment and homework while teacher gets existing workflow controls',()=>{
  assert.match(app,/تقييم المعلم والواجب/);
