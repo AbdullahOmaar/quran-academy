@@ -83,8 +83,8 @@ async function verifyRole(role) {
     await page.evaluate(() => { window.scrollTo(0, 0); window.dispatchEvent(new Event('scroll')); });
     await page.waitForFunction(() => !document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
     if (role === 'student') {
-      await page.locator('.mobile-bottom-nav a[href="/student/learning"]').click();
-      await page.waitForURL(url => url.pathname === '/student/learning');
+      await page.locator('.mobile-bottom-nav a[href="/student?tab=classes"]').click();
+      await page.waitForURL(url => url.pathname === '/student' && url.searchParams.get('tab') === 'classes');
     } else {
       await page.locator('.top-avatar-button').click();
       await page.locator('#academy-drawer a[href="/' + role + '/learning"]').click();
