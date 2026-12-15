@@ -28,8 +28,8 @@ test('lesson join action is provider-specific and requires server eligibility',(
  assert.match(page,/href=\{meetingVerification\.joinUrl/);
  assert.doesNotMatch(page,/href=\{[^}]*session\.meetingUrl/);
  assert.match(page,/meeting-link-preview/);
- assert.match(sync,/rpc\('academy_session_meeting_join_eligibility'/);
- assert.match(migration,/current_timestamp/i);
+ assert.match(sync,/rpc\('academy_session_meeting_join_eligibility'/);\n assert.doesNotMatch(sync,/select\('[^']*meeting_url[^']*'\)/);\n assert.match(sync,/meetingUrl:''/);
+ assert.match(migration,/statement_timestamp\(\)/i);
  assert.match(migration,/auth\.uid\(\)/);
  assert.match(migration,/meeting_provider/);
 });
