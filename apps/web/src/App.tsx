@@ -673,6 +673,21 @@ function TeacherPage({user,onLogout,sessions,setSessions,assessments,teacherRevi
 function StudentRow({name,level,progress,onView}:{name:string;level:string;progress:string;onView:()=>void}){return <details className="student-profile-card"><summary><span className="user-avatar">{name.slice(0,1)}</span><span className="student-profile-main"><b>{name}</b><small>{level}</small></span><span className="student-profile-open">{uiText('فتح الملف الشخصي','Open profile')}</span></summary><div className="student-profile-details"><span>{uiText('متوسط التقييم المسجل','Recorded average rating')}</span><b>{progress}</b><button type="button" className="plain-link" onClick={onView}>{uiText('فتح سجل التقييم','Open assessment history')}</button></div></details>}
 
 
+
+function PublicPlansSection(){
+ const [plans,setPlans]=useState<Awaited<ReturnType<typeof loadPublicAcademyPlans>>>([])
+ useEffect(()=>{let active=true;void loadPublicAcademyPlans().then(rows=>{if(active)setPlans(rows)}).catch(()=>{});return()=>{active=false}},[])
+ if(!plans.length)return null
+ return <section className="public-plans-section"><div className="wrap"><div className="section-heading"><span className="eyebrow">{uiText('مسارات الاشتراك','Membership plans')}</span><h2>{uiText('باقة تناسب رحلتك مع القرآن','A plan for your Quran journey')}</h2><p>{uiText('تفاصيل واضحة للحصص والخدمات والمميزات.','Clear details for sessions, services and benefits.')}</p></div><div className="public-plans-grid">{plans.map(plan=><article className="public-plan-card" key={plan.id}><span className="public-plan-mark"><BookOpen size={20}/></span><h3>{plan.name}</h3><p>{plan.description}</p><div className="public-plan-price"><b>{plan.price.toLocaleString('en-US')}</b><span>{plan.currency}</span></div><div className="public-plan-meta">{plan.sessions_included??'∞'} {uiText('حصة','sessions')} · {plan.duration_days??'—'} {uiText('يوم','days')}</div><ul>{[...(plan.services||[]),...(plan.features||[])].slice(0,8).map((feature,index)=><li key={index}>{feature}</li>)}</ul><Link className="btn primary" to="/login">{uiText('ابدأ رحلتك','Get started')} <ArrowLeft size={16}/></Link></article>)}</div></div></section>
+}
+
+function StudentPackageCard(){
+ const [summary,setSummary]=useState<Awaited<ReturnType<typeof loadStudentPackageSummary>>>(null)
+ useEffect(()=>{if(!isAcademyAuthConfigured())return;let active=true;void loadStudentPackageSummary().then(value=>{if(active)setSummary(value)}).catch(()=>{});return()=>{active=false}},[])
+ if(!summary)return null
+ return <section className="student-package-card"><div><span className="eyebrow">{uiText('باقتك الحالية','Current package')}</span><h2>{summary.plan_name}</h2><small>{summary.ends_on?uiText('تنتهي في ','Ends on ')+summary.ends_on:uiText('بدون تاريخ انتهاء','No expiry date')}</small></div><div className="student-package-credit"><b>{summary.sessions_remaining??'∞'}</b><span>{uiText('حصة متبقية','sessions remaining')}</span></div></section>
+}
+
 function AdminUsernameEditor({personId,role}:{personId:string;role:'student'|'teacher'}){
  const [value,setValue]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('')
  useEffect(()=>{let active=true;void loadAcademyPersonUsername(personId,role).then(handle=>{if(active)setValue(handle||'')}).catch(()=>{});return()=>{active=false}},[personId,role])
