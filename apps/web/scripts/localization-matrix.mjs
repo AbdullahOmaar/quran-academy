@@ -149,6 +149,7 @@ for(const role of roles){
      },lang);
     }
     await page.goto(origin+route,{waitUntil:'domcontentloaded'});await waitReady();
+    await setTheme(theme);
     const metrics=await assertShell(role.key+'/'+name+'/'+lang+'/'+theme,lang,theme);
     if(name==='learning'){
      const expected=lang==='ar'?['مراجعة سورة الملك','تسميع الآيات ١–٥']:['Review Surah Al-Mulk','Recitation: verses 1–5'];
