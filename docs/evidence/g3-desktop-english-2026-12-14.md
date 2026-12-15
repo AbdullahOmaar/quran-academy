@@ -1,11 +1,11 @@
 # Group 3 — Desktop / English evidence
 
-**Status:** PASS for the captured desktop English matrix. This is browser-preview evidence, not an authenticated production-user audit.
+**Status:** PASS for the captured desktop English matrix, reconfirmed on PR #133. This is browser-preview evidence, not an authenticated production-user audit.
 
 ## Source and reproducibility
 
 - Canonical repository: `AbdullahOmaar/quran-academy`
-- Source CI run: [#49416977142](https://github.com/AbdullahOmaar/quran-academy/actions/runs/49416977142)
+- Latest exact-head CI run: [#49429142708](https://github.com/AbdullahOmaar/quran-academy/actions/runs/49429142708) (PR #133 head `8f4ab48727addc13854f54bbe429be00f8087651`, PASS)\n- Latest artifact: `responsive-profile-visual-proof` (artifact ID `16829376708`)\n- Earlier baseline CI run: [#49416977142](https://github.com/AbdullahOmaar/quran-academy/actions/runs/49416977142)
 - Artifact: `pr129-mobile-desktop-matrix-proof` (artifact ID `16822430726`)
 - Captured app origin: `http://127.0.0.1:4173`
 - Viewport: 1440 × 1000
@@ -19,7 +19,7 @@
 - Teacher (5): calendar, learning, overview, profile, students
 - Admin (6): calendar, groups, learning, overview, people, reports
 
-All 15 captures passed the recorded assertions:
+All 15 captures passed the recorded assertions. The current G3 browser contract additionally requires the desktop side navigation to be visibly rendered and the in-screen menu control to exist on every captured role route:
 
 - viewport, document, and body width are 1440px
 - app bar exposes exactly 3 controls in the required order: profile, notifications, language
