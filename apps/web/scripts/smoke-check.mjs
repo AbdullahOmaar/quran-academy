@@ -101,6 +101,7 @@ assert.ok(app.includes('overview-compact') && app.includes('compact-stats') && a
 assert.ok(app.includes("title={uiText('الحصص والجلسات','Classes and sessions')}") && app.includes('<TeacherQuickActions teacherName={user.name} teacherId={user.id} people={people} sessions={mySessions}'),'Teacher attendance/recitation controls must be rendered on the dedicated session page')
 assert.ok(app.includes('teacher-stable-link')&&app.includes("window.location.origin+'/teacher?tab=calendar'")&&app.includes('رابط داخلي يتطلب تسجيل الدخول'),'Teacher permanent link must remain an authenticated portal deep link, not a public teacher profile.');
 assert.ok(app.includes('quick-session-timer')&&app.includes('Elapsed time')&&app.includes('Time to start'),'Teacher session page must show a live elapsed/countdown timer.');
+assert.ok(app.includes('post.isPublished===false')&&app.includes('video.isPublished===false')&&app.includes('إرسال للمراجعة'),'New cloud social posts and videos must show a pending-review state to their owner.');
 const teacherOverview=app.slice(app.indexOf("function TeacherPage"),app.indexOf("function AdminPage"))
 const teacherHome=teacherOverview.slice(teacherOverview.indexOf("{tab==='home'"),teacherOverview.indexOf("{tab==='profile'"))
 assert.ok(!teacherHome.includes('TeacherQuickActions') && !teacherHome.includes('quick-attendance') && !teacherHome.includes('quick-recitation'),'Teacher overview must not contain attendance or recitation forms')
