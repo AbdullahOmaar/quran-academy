@@ -502,17 +502,17 @@ function StudentPage({user,onLogout,sessions,assessments,postponements,setPostpo
 
 function ClassRow({day,title,time,status,action}:{day:string;title:string;time:string;status:string;action?:ReactNode}){return <div className="class-row"><div className="class-date"><CalendarDays size={18}/><span>{day}</span></div><div className="class-info"><b>{title}</b><small><Clock3 size={13}/>{time}</small></div><span className={`status ${status==='مكتملة'?'done':''}`}>{status}</span>{action}</div>}
 function MeetingJoinControl({session}:{session:SessionRecord}){
- const [verification,setVerification]=useState<{verified:boolean;provider:'zoom'|'meet'|null;joinUrl:string|null;serverNow:string|null}>({verified:false,provider:null,joinUrl:null,serverNow:null});
+ const [verification,setVerification]=useState<{verified:boolean;configured:boolean|null;provider:'zoom'|'meet'|null;joinUrl:string|null;serverNow:string|null}>({verified:false,configured:null,provider:null,joinUrl:null,serverNow:null});
  useEffect(()=>{
-  if(session.mode==='in_person'||!isAcademyAuthConfigured()){setVerification({verified:false,provider:null,joinUrl:null,serverNow:null});return}
+  if(session.mode==='in_person'||!isAcademyAuthConfigured()){setVerification({verified:false,configured:null,provider:null,joinUrl:null,serverNow:null});return}
   let active=true;
-  const verify=async()=>{try{const result=await verifyAcademySessionMeetingJoin(session.id);if(active)setVerification({verified:result.eligible,provider:result.provider,joinUrl:result.joinUrl,serverNow:result.serverNow})}catch{if(active)setVerification({verified:false,provider:null,joinUrl:null,serverNow:null})}};
+  const verify=async()=>{try{const result=await verifyAcademySessionMeetingJoin(session.id);if(active)setVerification({verified:result.eligible,configured:result.configured,provider:result.provider,joinUrl:result.joinUrl,serverNow:result.serverNow})}catch{if(active)setVerification({verified:false,provider:null,joinUrl:null,serverNow:null})}};
   void verify();const poll=window.setInterval(()=>void verify(),30000);
   return()=>{active=false;window.clearInterval(poll)};
  },[session.id,session.mode,session.status,session.meetingProvider]);
  const allowed=canJoinSession(session,verification);
  if(session.mode==='in_person')return null;
- return allowed?<a className="session-join-link" href={verification.joinUrl||undefined} target="_blank" rel="noopener noreferrer" aria-label={meetingJoinLabel(verification.provider||undefined)}>{meetingJoinLabel(verification.provider||undefined)} <Video size={14}/></a>:<small className="form-hint meeting-provider-pending" data-provider={session.meetingProvider||'unconfigured'}>{uiText('الاجتماع:','Meeting:')} {meetingProviderName(session.meetingProvider)} · {uiText('الرابط مخفي حتى التحقق من الخادم.','Link hidden until server verification.')}</small>;
+ return allowed?<a className="session-join-link" href={verification.joinUrl||undefined} target="_blank" rel="noopener noreferrer" aria-label={meetingJoinLabel(verification.provider||undefined)}>{meetingJoinLabel(verification.provider||undefined)} <Video size={14}/></a>:<small className="form-hint meeting-provider-pending" data-provider={session.meetingProvider||'unconfigured'}>{verification.configured===false?uiText('رابط الاجتماع غير مُعد لهذه الحصة.','The meeting link is not configured for this class.'):<>{uiText('الاجتماع:','Meeting:')} {meetingProviderName(session.meetingProvider)} · {uiText('الرابط مخفي حتى التحقق من الخادم.','Link hidden until server verification.')}</>}</small>;
 }
 function CalendarView({sessions}:{sessions:SessionRecord[]}){
  const language=readLanguage();
