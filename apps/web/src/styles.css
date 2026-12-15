@@ -1,3 +1,4 @@
+.mobile-bottom-nav{display:none}
 :root{font-family:Alexandria,sans-serif;color:#193d3b;background:#f8f7f2;font-synthesis:none;--teal:#087477;--deep:#153e3d;--gold:#c6a56b;--muted:#82908a;--line:#e9e6dc;--paper:#fffefa}
 *{box-sizing:border-box}body{margin:0;min-width:320px}button,input,select,textarea{font:inherit}button,a{-webkit-tap-highlight-color:transparent}a{text-decoration:none;color:inherit}.wrap{width:min(1160px,calc(100% - 48px));margin:auto}
 .brand{display:inline-flex;align-items:center;gap:10px;color:var(--teal);font-size:21px}.brand>span:last-child{display:flex;align-items:baseline;gap:5px}.brand b{font-weight:800}.brand small{font-size:11px;color:#a38c61}.brand-symbol{width:43px;height:43px;border:1px solid #d7c6a4;background:#fbf8f0;border-radius:14px;display:grid;place-items:center;position:relative}.brand-symbol i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--gold);top:5px;right:18px}
@@ -953,3 +954,51 @@ details.form-disclosure[open][data-os223-presentation] > summary:focus-visible{
 body[data-theme="dark"] details.form-disclosure[open][data-os223-presentation] > summary{
   background:#1e3028;color:#e4eee8;border-color:#344b40;
 }
+
+/* Owner 2026-12-15: profile avatar is the only drawer entry; drawer identity opens profile. */
+.drawer-profile-link{display:grid;gap:4px;min-width:0;color:inherit;text-decoration:none;cursor:pointer}.drawer-profile-link:focus-visible{outline:2px solid var(--accent,#087477);outline-offset:3px;border-radius:8px}.top-avatar-button{border:0;cursor:pointer}.top-avatar-button:focus-visible{outline:2px solid var(--accent,#087477);outline-offset:3px}
+/* Full-width mobile notifications and consistent route transitions. */
+@media(max-width:640px){.notification-popover{position:fixed!important;inset:65px 0 auto!important;width:100vw!important;max-width:none!important;max-height:calc(100dvh - 65px)!important;overflow:auto!important;border-radius:0 0 18px 18px!important;z-index:1300!important}}
+.dashboard-content{animation:ward-route-enter .24s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ward-route-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.dashboard-content{animation:none!important;transition:none!important}}
+
+.route-transition{min-height:100%;width:100%;}
+
+
+/* 2026-12-15: compact Nusuk-inspired navigation and notification surface. */
+@media(max-width:760px){
+ .mobile-bottom-nav{position:fixed;z-index:1200;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:7px max(10px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:rgba(255,253,247,.97);border-top:1px solid rgba(21,83,74,.12);box-shadow:0 -5px 22px rgba(22,55,46,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+ .mobile-bottom-nav a{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;color:var(--ui-muted,#68716b);text-decoration:none;font-size:.68rem;font-weight:650;border-radius:12px}
+ .mobile-bottom-nav a:focus-visible,.mobile-bottom-nav a:hover{background:rgba(15,117,111,.08);color:var(--accent,#087477)}
+ .dashboard-content{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
+ .notification-wrap{position:static}
+ .notification-popover{position:fixed!important;inset:64px 0 auto!important;width:100vw!important;max-width:none!important;max-height:calc(100dvh - 64px - env(safe-area-inset-bottom))!important;overflow:auto!important;border-radius:0 0 18px 18px!important;z-index:1400!important;margin:0!important}
+ .compact-heading h1,.dash-title h1{font-size:clamp(1.15rem,5vw,1.55rem)!important;line-height:1.25!important}
+ .compact-heading p,.dash-title p{font-size:.88rem;line-height:1.5}
+ .overview-profile-card{display:none!important}
+ .compact-focus{order:-1}
+}
+@media(prefers-reduced-motion:reduce){.mobile-bottom-nav *{transition:none!important;animation:none!important}}
+
+
+/* Public landing: compact hierarchy, services and self-assessment. */
+.level-assessment-section{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:22px;align-items:center;max-width:1120px;margin:26px auto;padding:clamp(18px,3vw,28px);border:1px solid var(--ui-border,#e6e8df);border-radius:20px;background:linear-gradient(135deg,#f7f3e8,#eef6f1);color:#183e38}
+.level-assessment-section h2,.public-plans-heading h2{font-size:clamp(1.25rem,2.8vw,1.85rem);line-height:1.25;margin:7px 0}
+.level-assessment-section p{margin:0;color:#62736a;line-height:1.65}
+.level-assessment-control{display:grid;gap:12px}
+.level-assessment-control label{display:grid;gap:7px;font-weight:650;font-size:.9rem}
+.level-assessment-control select{width:100%;min-width:0;min-height:44px;border:1px solid #d7e0d6;border-radius:12px;padding:10px;background:#fffefa;color:#183e38;font:inherit}
+.level-assessment-result{padding:12px 14px;border-inline-start:3px solid #c59b4c;background:rgba(255,255,255,.7);border-radius:10px}
+.public-header-actions{gap:8px}
+.public-plans-heading{margin-bottom:14px}
+.public-plans-heading h2{max-width:720px}
+.landing-bottom .landing-points{padding-top:12px}
+.landing-bottom .public-plans-heading{text-align:center}
+@media(max-width:760px){.level-assessment-section{grid-template-columns:1fr;margin:18px 14px;padding:18px}.landing-bottom .landing-points{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.landing-copy h1{font-size:clamp(2rem,10vw,3rem)!important;line-height:1.12!important}}
+
+
+/* Consistent avatar geometry across app bar, drawer, chat and profile. */
+.top-avatar,.user-avatar,.fb-avatar,.overview-profile-avatar,.chat-head .cartoon-avatar{width:40px;height:40px;min-width:40px;aspect-ratio:1/1;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center}
+.top-avatar img,.user-avatar img,.fb-avatar img,.overview-profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.fb-cover-avatar,.profile-avatar,.account-avatar{border-radius:50%;overflow:hidden;aspect-ratio:1/1}
