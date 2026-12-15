@@ -55,7 +55,7 @@ const setTheme=async(theme)=>{
  const current=await page.locator('html').evaluate(el=>el.dataset.theme||'light');
  if(current!==theme){
   const menu=page.locator('#academy-drawer');
-  if(!(await menu.evaluate(el=>el.classList.contains('open')))) await page.locator('.screen-menu-toggle').click();
+  if(!(await menu.evaluate(el=>el.classList.contains('open')))) await page.locator('.top-avatar-button').click();
   await page.locator('.theme-mode-control').click();
   await page.waitForFunction(expected=>document.documentElement.dataset.theme===expected,theme);
  }
@@ -69,7 +69,7 @@ const assertShell=async(label,lang,theme)=>{
   const main=document.querySelector('.dashboard-content');
   const controls=['.top-avatar-button','.notification-wrap button','.top-translate-toggle'];
   const missing=controls.filter(s=>!top?.querySelector(s));
-  if(!main?.querySelector('.screen-menu-toggle')||top?.querySelector('.screen-menu-toggle'))missing.push('in-screen-menu');
+  if(top?.querySelector('.top-avatar-button'))missing.push('legacy-mobile-menu');
   const html=document.documentElement;
   return {width:innerWidth,documentWidth:html.scrollWidth,bodyWidth:document.body.scrollWidth,
     lang:html.lang,dir:html.dir,theme:html.dataset.theme,missing,
@@ -83,7 +83,7 @@ const assertShell=async(label,lang,theme)=>{
  return result;
 };
 const captureDrawer=async(role,lang,theme)=>{
- await page.locator('.screen-menu-toggle').click();
+ await page.locator('.top-avatar-button').click();
  const drawer=page.locator('#academy-drawer');
  await page.waitForFunction(()=>{
   const el=document.querySelector('#academy-drawer');
@@ -189,7 +189,7 @@ for(const role of roles){
  }
  // Each role starts from a clean logged-out landing page; do not let the previous
  // demo session redirect the next role's login-card lookup.
- await page.locator('.screen-menu-toggle').click();
+ await page.locator('.top-avatar-button').click();
  await page.locator('#academy-drawer .drawer-logout').click();
  await page.goto(origin,{waitUntil:'domcontentloaded'});await waitReady();
 }
