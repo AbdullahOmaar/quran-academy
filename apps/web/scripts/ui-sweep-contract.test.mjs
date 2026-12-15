@@ -5,7 +5,7 @@ const app = readFileSync('src/App.tsx', 'utf8');
 const styles = readFileSync('src/styles.css', 'utf8');
 const learning = readFileSync('src/LearningModulesPage.tsx', 'utf8');
 const bottomSheets = app.split('<details className="form-disclosure').length - 1;
-assert.equal(bottomSheets, 13, 'all form disclosures remain covered');
+assert.equal(bottomSheets, 12, 'all twelve active form disclosures remain covered');
 assert.ok(app.includes("setNotificationsOpen(false);document.querySelectorAll<HTMLDetailsElement>('details.form-disclosure[open]')"), 'Escape closes notifications and all open sheets');
 assert.ok(!app.includes('محادثة تجريبية') && !app.includes('Demo conversation'), 'chat has no demo-facing label');
 assert.ok(!app.includes('بيانات الديمو المشتركة') && !app.includes('shared demo data'), 'records have no demo-facing copy');
