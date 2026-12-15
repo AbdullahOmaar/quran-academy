@@ -105,21 +105,20 @@ try{
  await page.goto(origin,{waitUntil:'domcontentloaded'});
  await page.locator('.academy-loader').waitFor({state:'visible'});
  await page.locator('.academy-loader').waitFor({state:'hidden'});
- await check('Opening loader completes and homepage is interactive',async()=>{await page.getByText('اختار حساب وابدأ التجربة').waitFor()});
+ await check('Opening loader completes and homepage is interactive',async()=>{await page.locator('.landing-copy h1').waitFor({state:'visible'});if(await page.locator('.demo-access').count())throw new Error('Public homepage must not expose demo account shortcuts')});
  await page.screenshot({path:path.join(out,'01-home-after-loader.png'),fullPage:true});
 
  await loginDemo('المعلم');
  await check('Teacher demo login and compact overview with drawer closed and no session forms',async()=>{
   await page.getByText('ملخص الحصص ومتابعة الطلاب.').waitFor();
-  await page.locator('.overview-profile-card').click();await page.locator('.fb-profile').waitFor();if(!page.url().includes('/teacher?tab=profile'))throw new Error('Teacher info card must open profile.');await page.goto(origin+'/teacher',{waitUntil:'domcontentloaded'});
   const teacherPending=await page.locator('.teacher-overview .compact-stats article:nth-child(3) b').textContent();
   if(teacherPending?.trim()!=='٠')throw new Error('Teacher pending postponements zero must render as plain Arabic zero ٠, received: '+teacherPending);
   const teacherPendingNode=page.locator('.teacher-overview .compact-stats article:nth-child(3) b');
   if(await teacherPendingNode.getAttribute('class')!=='pending-count')throw new Error('Teacher zero must not use a special zero badge class');
   if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Drawer must be closed by default');
   if(await page.locator('.teacher-quick-actions,.lesson-bottom-sheet,.quick-recitation').count())throw new Error('Attendance and recitation forms must not render on the overview');
-  const order=await page.locator('.teacher-overview').evaluate(root=>['.compact-stats','.compact-links','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
-  if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
+  const order=await page.locator('.teacher-overview').evaluate(root=>['.compact-focus','.compact-stats'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
+  if(order.some(index=>index<0)||!(order[0]<order[1])||await page.locator('.teacher-overview .compact-links').count())throw new Error('Teacher overview must show next class before stats and no duplicate shortcut destinations: '+JSON.stringify(order));
  });
  await page.screenshot({path:path.join(out,'02-teacher-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
@@ -264,9 +263,8 @@ try{
  await page.evaluate(()=>{const journal=JSON.parse(localStorage.getItem('ward-journal-v1')||'[]');journal.push({id:'private-mary-journal',student:'مريم علي',d:'2026-12-13',s:'سورة الخصوصية',r:'آية 9',v:'ممتاز',n:'سجل خاص',h:''});localStorage.setItem('ward-journal-v1',JSON.stringify(journal));const chats=JSON.parse(localStorage.getItem('ward-chat-threads-v1')||'{}');chats.s2=['رسالة خاصة بمريم لا يجب أن يراها يوسف'];localStorage.setItem('ward-chat-threads-v1',JSON.stringify(chats))});await page.reload({waitUntil:'domcontentloaded'});
  await check('Student demo login and dashboard with stats-shortcuts-next order',async()=>{
   await page.getByText('أهلًا يوسف').waitFor();
-  await page.locator('.overview-profile-card').click();await page.locator('.fb-profile').waitFor();if(!page.url().includes('/student?tab=profile'))throw new Error('Student info card must open profile.');await page.goto(origin+'/student',{waitUntil:'domcontentloaded'});
-  const order=await page.locator('.student-overview').evaluate(root=>['.compact-stats','.compact-links','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
-  if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Student overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
+  const order=await page.locator('.student-overview').evaluate(root=>['.compact-focus','.compact-stats'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
+  if(order.some(index=>index<0)||!(order[0]<order[1])||await page.locator('.student-overview .compact-links').count())throw new Error('Student overview must show next class before stats and no duplicate shortcut destinations: '+JSON.stringify(order));
  });
  await page.screenshot({path:path.join(out,'06-student-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
