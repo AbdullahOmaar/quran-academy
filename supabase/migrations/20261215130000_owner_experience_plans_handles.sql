@@ -36,7 +36,7 @@ create table if not exists quran_academy.academy_usernames (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   primary key (academy_id, user_id),
-  unique (academy_id, username),
+  unique (username),
   foreign key (academy_id, user_id)
     references quran_academy.academy_memberships(academy_id, user_id)
     on delete cascade
@@ -357,6 +357,10 @@ begin
     join quran_academy.academy_memberships m
       on m.academy_id = t.academy_id and m.id = t.membership_id
     where t.academy_id = p_academy_id and t.id = p_person_id;
+  elsif p_role = 'admin' then
+    select m.user_id into v_user_id
+    from quran_academy.academy_memberships m
+    where m.academy_id = p_academy_id and m.user_id = p_person_id and m.role in ('admin','owner');
   else
     raise exception 'Unsupported member role' using errcode = '22023';
   end if;
@@ -393,6 +397,10 @@ begin
     join quran_academy.academy_memberships m
       on m.academy_id = t.academy_id and m.id = t.membership_id
     where t.academy_id = p_academy_id and t.id = p_person_id and t.is_active and m.is_active;
+  elsif p_role = 'admin' then
+    select m.user_id into v_user_id
+    from quran_academy.academy_memberships m
+    where m.academy_id = p_academy_id and m.user_id = p_person_id and m.role in ('admin','owner') and m.is_active;
   else
     raise exception 'Unsupported member role' using errcode = '22023';
   end if;
