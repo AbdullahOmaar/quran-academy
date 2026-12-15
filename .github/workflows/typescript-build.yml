@@ -60,6 +60,9 @@ jobs:
       - name: Capture responsive profile screenshots and assert shell geometry
         run: node scripts/visual-layout.mjs
         working-directory: apps/web
+      - name: Verify persistent role shell and directional mobile navigation at 390px
+        run: node scripts/persistent-shell-navigation.mjs
+        working-directory: apps/web
       - name: Capture student and teacher lesson detail screenshots at 390px
         run: node scripts/lesson-detail-visual.mjs
         working-directory: apps/web
@@ -103,6 +106,7 @@ jobs:
           path: |
             apps/web/artifacts/lesson-detail/
             apps/web/artifacts/profile-layout/
+            apps/web/artifacts/persistent-shell/
             apps/web/artifacts/academy-scenario/
             apps/web/artifacts/teacher-calendar/
             apps/web/artifacts/live-390/
