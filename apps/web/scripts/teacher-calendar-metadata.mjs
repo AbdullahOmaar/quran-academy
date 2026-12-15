@@ -51,6 +51,7 @@ async function openTeacherCalendar(language) {
   }, fixture);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.querySelectorAll('.class-row').length > 0);
+  await page.locator('.class-row').filter({ hasText: 'مريم علي' }).waitFor({ state: 'visible' });
 
   return { context, page };
 }
@@ -59,7 +60,7 @@ async function assertFallback(page, language) {
   const rows = await page.locator('.class-row').allInnerTexts();
   const title = language === 'ar' ? 'حصة بدون عنوان' : 'Untitled class';
   const duration = language === 'ar' ? 'المدة غير محددة' : 'Duration not set';
-  const row = rows.find(text => text.includes(title));
+  const row = rows.find(text => text.includes('مريم علي') && text.includes(title));
   if (!row || !row.includes(duration) || /undefined|null/.test(row)) {
     const actual = await page.evaluate(() => ({
       lang: document.documentElement.lang,
@@ -103,7 +104,6 @@ try {
   }
 
   console.log('PASS: malformed teacher session metadata has 390px AR/EN/dark and live locale-switch evidence.');
-}
 } finally {
   await browser.close();
 }
