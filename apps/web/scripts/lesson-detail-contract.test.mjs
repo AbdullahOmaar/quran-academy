@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
 const styles=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
+const sync=readFileSync(new URL('../src/lib/sync.tsx',import.meta.url),'utf8');
+const migration=readFileSync(new URL('../../../supabase/migrations/20261215080000_session_meeting_join_eligibility.sql',import.meta.url),'utf8');
 
 test('dedicated student and teacher lesson routes are role-scoped',()=>{
  assert.ok(app.includes('path="/student/session/:sessionId"'));
@@ -14,14 +16,22 @@ test('class lists link into the dedicated role-specific lesson page',()=>{
  assert.ok(app.includes('to={\`/student/session/\${s.id}\`}'));
  assert.ok(app.includes('to={\`/teacher/session/\${s.id}\`}'));
 });
-test('lesson detail never renders an unverified meeting URL',()=>{
+test('lesson join action is provider-specific and requires server eligibility',()=>{
  const start=app.indexOf('function SessionDetailPage');
  const end=app.indexOf('export default function App()',start);
  assert.ok(start>=0&&end>start);
  const page=app.slice(start,end);
- assert.doesNotMatch(page,/href=\{[^}]*meetingUrl/);
- assert.match(page,/server-unverified meeting link is never exposed/i);
- assert.match(page,/سيظهر رابط الانضمام بعد التحقق من إتاحته/);
+ assert.match(app,/function meetingJoinLabel\(provider\?:'zoom'\|'meet'\)/);
+ assert.match(app,/function canJoinSession\(session:SessionRecord,verification:/);
+ assert.match(page,/verifyAcademySessionMeetingJoin\(session\.id\)/);
+ assert.match(page,/meetingJoinLabel\(meetingVerification\.provider/);
+ assert.match(page,/href=\{meetingVerification\.joinUrl/);
+ assert.doesNotMatch(page,/href=\{[^}]*session\.meetingUrl/);
+ assert.match(page,/meeting-link-preview/);
+ assert.match(sync,/rpc\('academy_session_meeting_join_eligibility'/);
+ assert.match(migration,/current_timestamp/i);
+ assert.match(migration,/auth\.uid\(\)/);
+ assert.match(migration,/meeting_provider/);
 });
 test('student gets teacher assessment and homework while teacher gets existing workflow controls',()=>{
  assert.match(app,/تقييم المعلم والواجب/);
