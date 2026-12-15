@@ -686,8 +686,8 @@ begin
         raise exception using errcode = '22023', message = 'unsupported meeting provider';
       end if;
       if v_meeting_url is not null and (
-        (v_meeting_provider='zoom' and v_meeting_url !~* '^https://(zoom\.us|([a-z0-9-]+\.)+zoom\.us)/(j|my|s)/[A-Za-z0-9_-]+([/?#][^[:space:]]*)?$')
-        or (v_meeting_provider='meet' and v_meeting_url !~* '^https://meet\.google\.com/[a-z]{3}-[a-z]{4}-[a-z]{3}/?([?#][^[:space:]]*)?$')
+        (v_meeting_provider='zoom' and v_meeting_url !~* '^https://(zoom[.]us|([a-z0-9-]+[.])+zoom[.]us)/(j|my|s)/[A-Za-z0-9_-]+([/?#][^[:space:]]*)?$')
+        or (v_meeting_provider='meet' and v_meeting_url !~* '^https://meet[.]google[.]com/[a-z]{3}-[a-z]{4}-[a-z]{3}/?([?#][^[:space:]]*)?$')
       ) then
         raise exception using errcode = '22023', message = 'meeting URL does not match the selected provider';
       end if;
@@ -2085,8 +2085,8 @@ begin
         raise exception using errcode = '22023', message = 'unsupported meeting provider';
       end if;
       if v_meeting_url is not null and (
-        (v_meeting_provider='zoom' and v_meeting_url !~* '^https://(zoom\.us|([a-z0-9-]+\.)+zoom\.us)/(j|my|s)/[A-Za-z0-9_-]+([/?#][^[:space:]]*)?$')
-        or (v_meeting_provider='meet' and v_meeting_url !~* '^https://meet\.google\.com/[a-z]{3}-[a-z]{4}-[a-z]{3}/?([?#][^[:space:]]*)?$')
+        (v_meeting_provider='zoom' and v_meeting_url !~* '^https://(zoom[.]us|([a-z0-9-]+[.])+zoom[.]us)/(j|my|s)/[A-Za-z0-9_-]+([/?#][^[:space:]]*)?$')
+        or (v_meeting_provider='meet' and v_meeting_url !~* '^https://meet[.]google[.]com/[a-z]{3}-[a-z]{4}-[a-z]{3}/?([?#][^[:space:]]*)?$')
       ) then
         raise exception using errcode = '22023', message = 'meeting URL does not match the selected provider';
       end if;
