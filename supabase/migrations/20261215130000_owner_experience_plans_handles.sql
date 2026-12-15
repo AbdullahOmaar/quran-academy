@@ -221,6 +221,7 @@ as $$
 declare
   v_subscription_id uuid;
   v_balance integer;
+  v_sessions_total integer;
 begin
   if new.status::text <> 'completed' or old.status::text = 'completed' then
     return new;
@@ -235,8 +236,10 @@ begin
     return new;
   end if;
 
-  select s.id into v_subscription_id
+  select s.id, p.sessions_included into v_subscription_id, v_sessions_total
   from quran_academy.subscriptions s
+  join quran_academy.plans p
+    on p.academy_id = s.academy_id and p.id = s.plan_id
   where s.academy_id = new.academy_id
     and s.student_id = new.student_id
     and s.status = 'active'
@@ -244,9 +247,9 @@ begin
     and (s.ends_on is null or s.ends_on >= current_date)
   order by s.created_at desc
   limit 1
-  for update;
+  for update of s;
 
-  if v_subscription_id is null then
+  if v_subscription_id is null or v_sessions_total is null then
     return new;
   end if;
 
