@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, type ReactNode, type FormEvent, type ChangeEvent, type Dispatch, type SetStateAction } from 'react'
 import { signInAcademy, signOutAcademy, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, loadAcademyUsername, updateAcademyUsername, loadAcademyPlans, loadAcademyWorkspaceSnapshot, loadAcademyProfileSocial, createAcademyProfilePost, saveAcademyProfileIntroVideo, addAcademyProfilePlaylistVideo, deleteAcademyProfileVideo, createAcademyMember, enqueueAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications, sendAcademyNotification, markAcademyNotificationRead, loadAcademyProfileModeration, reviewAcademyProfileContent, reviewAcademyTeacherReview, requestAcademyPasswordReset, getAcademyRecoverySession, updateAcademyPassword, loadAcademyChatMessages, sendAcademyChatMessage, verifyAcademySessionMeetingJoin } from './lib/sync'
 import { Link, Navigate, Route, Routes, useNavigate, useSearchParams, useLocation } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
 import { localizeEmptyText, readLanguage, translate, type Language } from './i18n'
 import LearningModulesPage from './LearningModulesPage'
 import PlansAdmin from './PlansAdmin'
@@ -886,6 +887,7 @@ function SessionDetailPage({user,session,sessions,setSessions,assessments,setAss
 }
 
 export default function App(){
+ const location=useLocation();
  const authConfigured=isAcademyAuthConfigured();
  const demoMode=isAcademyDemoMode();
  const [booting,setBooting]=useState(true);
@@ -923,7 +925,7 @@ export default function App(){
  },[people,sessions,groups,assessments,postponements,attendance,wirdEntries,invoices,certificates,setSessions,setGroups,setAssessments,setPostponements,setAttendance,setWirdEntries,setInvoices,setCertificates]);
  function login(u:User){setUser(u);if(demoMode&&!u.authUserId)sessionStorage.setItem('ward-user',JSON.stringify(u))}
  function logout(){const hadAuthUser=Boolean(user?.authUserId);setUser(null);sessionStorage.removeItem('ward-user');if(authConfigured&&hadAuthUser)void signOutAcademy()}
- return <><Routes><Route path="/" element={<HomePage/>}/><Route path="/login" element={<LoginPage onLogin={login} people={people} authConfigured={authConfigured} demoMode={demoMode}/>}/><Route path="/reset-password" element={<PasswordRecoveryPage authConfigured={authConfigured}/>}/>
+ return <><AnimatePresence mode="wait"><motion.div className="route-transition" key={location.pathname} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:0.18,ease:'easeOut'}}><Routes location={location}><Route path="/" element={<HomePage/>}/><Route path="/login" element={<LoginPage onLogin={login} people={people} authConfigured={authConfigured} demoMode={demoMode}/>}/><Route path="/reset-password" element={<PasswordRecoveryPage authConfigured={authConfigured}/>}/>
  <Route path="/student/learning" element={<RoleRoute user={user} role="student" render={authenticatedUser=><AppShell user={authenticatedUser} onLogout={logout} sessions={sessions}><LearningModulesPage user={authenticatedUser} people={people} assignedStudentIds={authenticatedUser.role==='teacher'?sessions.filter(session=>session.teacherId===authenticatedUser.id&&session.status!=='cancelled').flatMap(session=>session.studentIds?.length?session.studentIds:session.studentId?[session.studentId]:[]):[]} demo={demoUser}/></AppShell>}/>} />
 <Route path="/teacher/learning" element={<RoleRoute user={user} role="teacher" render={authenticatedUser=><AppShell user={authenticatedUser} onLogout={logout} sessions={sessions}><LearningModulesPage user={authenticatedUser} people={people} assignedStudentIds={authenticatedUser.role==='teacher'?sessions.filter(session=>session.teacherId===authenticatedUser.id&&session.status!=='cancelled').flatMap(session=>session.studentIds?.length?session.studentIds:session.studentId?[session.studentId]:[]):[]} demo={demoUser}/></AppShell>}/>} />
 <Route path="/admin/learning" element={<RoleRoute user={user} role="admin" render={authenticatedUser=><AppShell user={authenticatedUser} onLogout={logout} sessions={sessions}><LearningModulesPage user={authenticatedUser} people={people} assignedStudentIds={authenticatedUser.role==='teacher'?sessions.filter(session=>session.teacherId===authenticatedUser.id&&session.status!=='cancelled').flatMap(session=>session.studentIds?.length?session.studentIds:session.studentId?[session.studentId]:[]):[]} demo={demoUser}/></AppShell>}/>} />
