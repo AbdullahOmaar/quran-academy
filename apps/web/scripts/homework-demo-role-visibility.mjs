@@ -37,6 +37,20 @@ const roles=[
  {key:'admin',home:'/admin',card:2}
 ];
 const evidence=[];
+const assertReadableAction=async(button,label)=>{
+ const colors=await button.evaluate(el=>{
+  const style=getComputedStyle(el);
+  const parse=value=>{const match=value.match(/[\\d.]+/g);return match?.slice(0,3).map(Number)||null};
+  const linear=value=>{const channel=value/255;return channel<=0.04045?channel/12.92:((channel+0.055)/1.055)**2.4};
+  const luminance=rgb=>0.2126*linear(rgb[0])+0.7152*linear(rgb[1])+0.0722*linear(rgb[2]);
+  const foreground=parse(style.color),background=parse(style.backgroundColor);
+  const ratio=foreground&&background?(Math.max(luminance(foreground),luminance(background))+0.05)/(Math.min(luminance(foreground),luminance(background))+0.05):0;
+  return {color:style.color,background:style.backgroundColor,contrast:ratio,opacity:style.opacity};
+ });
+ if(colors.background==='rgba(0, 0, 0, 0)'||colors.contrast<4.5||Number(colors.opacity)<0.99)
+  throw new Error(label+' action must have a visible background and at least 4.5:1 text contrast: '+JSON.stringify(colors));
+ return colors;
+};
 for(const role of roles){
  await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
  const demoRoleName={student:'الطالب',teacher:'المعلم',admin:'الأدمن'}[role.key];
@@ -59,6 +73,9 @@ for(const role of roles){
  if(role.key==='student'){
   if(!(await page.getByPlaceholder('اكتب إجابتك أو وصف التسميع').isVisible()))
    throw new Error('Student does not see the pending assignment answer field.');
+  const submit=page.getByRole('button',{name:'تسليم الواجب'});
+  if(!(await submit.isVisible()))throw new Error('Student submit action is missing.');
+  await assertReadableAction(submit,'student submit homework');
   const submittedCard=page.locator('article').filter({hasText:'تسميع سورة النبأ — بانتظار مراجعة المعلم'});
   const submittedText=(await submittedCard.innerText()).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
   if(!submittedText.includes('تمت مراجعة الآيات 1–10 وتسجيل التسميع.'))
@@ -67,14 +84,17 @@ for(const role of roles){
  if(role.key==='teacher'){
   if(!(await page.getByRole('button',{name:'اعتماد التسليم'}).isVisible()))
    throw new Error('Teacher does not see the submitted homework review action.');
-  if(!(await page.getByRole('button',{name:'طلب إعادة'}).isVisible()))
-   throw new Error('Teacher does not see the revision action.');
+  const revision=page.getByRole('button',{name:'طلب إعادة'});
+  if(!(await revision.isVisible()))throw new Error('Teacher does not see the revision action.');
+  await assertReadableAction(page.getByRole('button',{name:'اعتماد التسليم'}),'teacher approve homework');
+  await assertReadableAction(revision,'teacher request revision');
  }
  if(role.key==='admin'){
   if(!(await page.locator('details.form-disclosure').first().isVisible()))
    throw new Error('Admin homework assignment panel is missing.');
   if(await page.locator('details.form-disclosure[open]').count())
    throw new Error('Admin form opened by default.');
+  await assertReadableAction(page.getByRole('button',{name:'اعتماد التسليم'}),'admin approve homework');
  }
  await page.screenshot({path:path.join(out,role.key+'-homework-demo-390.png'),fullPage:true});
  evidence.push({role:role.key,viewport:390,visibleHomeworkCards:visible.homeworkCards.length,openForms:visible.openForms,homeworkTitles:visible.homeworkCards});
