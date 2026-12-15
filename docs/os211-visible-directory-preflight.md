@@ -64,7 +64,7 @@ Attach evidence to the eventual implementation PR, tied to its exact head SHA:
 - No horizontal overflow, no raw backend errors, and no unauthorized names/metadata in rendered results.
 - A regression test proving that changing the requested academy UUID does not expand visibility.
 
-Fixture screenshots and service-role SQL queries are not substitutes for authenticated RLS/JWT proof.
+Fixture screenshots and service-role SQL queries are not substitutes for authenticated JWT/RLS proof.
 
 ## UI/UX implementation guardrails
 
@@ -80,3 +80,45 @@ When the directory UI is implemented or reviewed:
 ## Current decision
 
 **OS-211 remains unverified / not complete** until the authenticated positive and negative matrix passes against the intended project. This PR is a preparation checklist only. No migration was applied, no hosted data was changed, and no deployment was performed.
+
+
+## Demo execution contract (390px first)
+
+Use this sequence without changing demo identities, memberships, or hosted records:
+
+1. Open the already-authenticated academy directory from the existing app navigation; do not create a parallel route or a new directory surface.
+2. Record the actor role and academy context from the authenticated session. Do not accept a client-supplied user ID as the identity source.
+3. Render only the server-returned rows. Do not synthesize fallback people, infer access from a cached list, or widen the result with client-side joins.
+4. For each row, show only the minimum directory identity needed by the existing product: display name, role, and the existing active/inactive presentation when supplied. Do not expose `bio` or `current_level` by default merely because the function currently returns them; require an explicit product need and role-appropriate authorization review first.
+5. A missing linked student/teacher profile must not be converted into a fabricated person card. Treat it as a data-integrity state and keep it out of the visible directory until resolved through an approved data workflow.
+6. Keep the directory read-only for this demo. No invite, edit, deactivate, or membership mutation action is introduced by this preflight.
+7. Verify Arabic RTL and English LTR at 390px, then desktop at 1440px. Check long Arabic names, long English names, empty results, loading, and denied/error states. No horizontal scrolling, clipped actions, or raw backend messages.
+
+### Observable state and safe failure behavior
+
+| State | Required presentation | Must not happen |
+|---|---|---|
+| Loading | Existing app loading treatment; preserve page context | Flashing fixture rows or stale cross-account data |
+| Authorized rows | Compact existing people-list pattern; clear role label | Showing rows from another academy |
+| Authorized empty result | Calm empty state scoped to the current academy | Suggesting that access is broken or exposing hidden counts |
+| Unauthenticated / denied | Existing sign-in or access-denied path | Retrying with service-role credentials or bypassing the function |
+| Network / server error | Non-sensitive retry message; retain no unauthorized cached rows | Displaying SQL, stack traces, tokens, or helper names |
+| Incomplete linked profile | Omit the incomplete row and record a redacted diagnostic for owner review | Fabricating a name, role, or profile |
+
+### Evidence record template
+
+For each test, record only:
+
+- test case ID and exact PR/head SHA;
+- actor class (admin / teacher / student / anon), not personal credentials;
+- academy fixture label (A / B), not a production UUID;
+- request outcome (allowed / denied / empty / error);
+- visible row count and redacted row identifiers;
+- viewport, locale, and pass/fail;
+- evidence provenance: `FIXTURE_ONLY`, `LIVE_AUTHENTICATED`, or `OWNER_BLOCKED`.
+
+A `FIXTURE_ONLY` result proves presentation behavior only. A `LIVE_AUTHENTICATED` result requires an actual user JWT and the intended hosted project. If the owner has not supplied approved test identities or confirmed the target project, mark the case `OWNER_BLOCKED`; do not substitute a service-role query.
+
+### Release gate
+
+OS-211 can move from preflight to implementation only after the owner confirms the target project and disposable test identities, the function and helper definitions are reviewed, and the JWT positive/negative matrix is captured. Any mismatch in cross-academy isolation, revoked-assignment behavior, or profile-field exposure is a stop condition. This PR does not authorize a migration, policy change, deploy, or change to the live demo.
