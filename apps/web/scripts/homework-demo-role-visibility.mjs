@@ -102,7 +102,7 @@ for(const role of roles){
  await page.screenshot({path:path.join(out,role.key+'-homework-ar-390.png'),fullPage:true});
  await page.locator('.top-translate-toggle').click();
  await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr');
- await page.getByRole('heading',{name:/Contests, recitations, assignments & reports/}).waitFor();
+ await page.getByText('واجب مراجعة سورة الملك — مطلوب التسليم',{exact:true}).waitFor();
  for(const title of ['واجب مراجعة سورة الملك — مطلوب التسليم','تسميع سورة النبأ — بانتظار مراجعة المعلم'])
   await page.getByText(title,{exact:true}).waitFor();
  const englishMetrics=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,width:innerWidth,documentWidth:document.documentElement.scrollWidth,openForms:document.querySelectorAll('details.form-disclosure[open]').length}));
