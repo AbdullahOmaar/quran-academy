@@ -10,7 +10,12 @@ const roleSql = readFileSync(new URL('../../../supabase/tests/os206_rls_contract
 const operationSql = readFileSync(new URL('../../../supabase/tests/os207_operation_authorization.sql', import.meta.url), 'utf8')
 
 test('G2 exposes only the three supported authenticated role routes', () => {
-  for (const route of ['/student/*', '/teacher/*', '/admin/*']) assert.ok(app.includes('path="'+route+'"'), 'Missing '+route)
+  for (const role of ['student', 'teacher', 'admin']) {
+    const start = app.indexOf('<Route path="/' + role + '"')
+    const end = start < 0 ? -1 : app.indexOf('</Route>', start)
+    const layout = start < 0 || end < 0 ? '' : app.slice(start, end)
+    assert.ok(layout.includes('role="' + role + '"') && layout.includes('<Outlet/>'), 'Missing authenticated parent route and nested outlet for ' + role)
+  }
   assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'"))
   assert.doesNotMatch(app, /guardian|ولي الأمر|أولياء الأمور/i)
   assert.match(provision, /role !== "student" && role !== "teacher"/)
