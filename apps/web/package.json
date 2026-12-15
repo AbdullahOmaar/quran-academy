@@ -26,6 +26,6 @@
     "vite": "^6.0.5"
   },
   "overrides": {
-    "rollup": "4.70.2"
+    "rollup": "4.71.0"
   }
 }
