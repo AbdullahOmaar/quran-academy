@@ -1020,3 +1020,6 @@ body[data-theme="dark"] details.form-disclosure[open][data-os223-presentation] >
 #academy-drawer.sidebar{z-index:1301!important}
 #academy-drawer.sidebar.open{z-index:1301!important}
 .sidebar-scrim{z-index:1300!important}
+
+/* The LTR-specific legacy selector is more specific; explicitly keep it above the scrim too. */
+:root[dir="ltr"] #academy-drawer.sidebar.open{z-index:1301!important}
