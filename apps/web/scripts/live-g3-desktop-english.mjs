@@ -1,0 +1,133 @@
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const origin = process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev';
+const out = path.resolve('artifacts/g3-live-desktop-english');
+fs.mkdirSync(out, { recursive: true });
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+const page = await context.newPage();
+page.setDefaultTimeout(12000);
+page.setDefaultNavigationTimeout(20000);
+const runtimeErrors = [];
+page.on('pageerror', error => runtimeErrors.push(error.message));
+
+const roles = [
+  { key: 'student', route: '/student', routes: [['overview', '/student'], ['calendar', '/student?tab=calendar'], ['learning', '/student/learning'], ['profile', '/student?tab=profile']] },
+  { key: 'teacher', route: '/teacher', routes: [['overview', '/teacher'], ['calendar', '/teacher?tab=calendar'], ['learning', '/teacher/learning'], ['students', '/teacher?tab=students'], ['profile', '/teacher?tab=profile']] },
+  { key: 'admin', route: '/admin', routes: [['overview', '/admin'], ['people', '/admin?tab=people'], ['groups', '/admin?tab=groups'], ['calendar', '/admin?tab=calendar'], ['learning', '/admin/learning'], ['reports', '/admin?tab=reports']] }
+];
+const requiredSecrets = roles.flatMap(role => [
+  'LIVE_DEMO_' + role.key.toUpperCase() + '_EMAIL',
+  'LIVE_DEMO_' + role.key.toUpperCase() + '_PASSWORD'
+]);
+const missingSecrets = requiredSecrets.filter(name => !process.env[name]?.trim());
+if (missingSecrets.length) {
+  await browser.close();
+  throw new Error('Live G3 desktop role matrix requires owner-managed credentials; missing: ' + missingSecrets.join(', '));
+}
+
+const waitReady = () => page.waitForFunction(() => {
+  const loader = document.querySelector('.academy-loader');
+  return !loader || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0';
+});
+
+async function login(role) {
+  const email = process.env['LIVE_DEMO_' + role.key.toUpperCase() + '_EMAIL'].trim();
+  const password = process.env['LIVE_DEMO_' + role.key.toUpperCase() + '_PASSWORD'];
+  await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
+  await page.locator('.login-card input[type="email"]').fill(email);
+  await page.locator('.login-card input[type="password"]').fill(password);
+  const authResponsePromise = page.waitForResponse(response =>
+    response.url().includes('/auth/v1/token') && response.request().method() === 'POST' && response.status() === 200,
+    { timeout: 20000 }
+  );
+  await page.locator('.login-card button[type="submit"]').click();
+  const authResponse = await authResponsePromise;
+  const payload = await authResponse.json();
+  if (!payload?.user?.id || String(payload.user.email || '').toLowerCase() !== email.toLowerCase()) {
+    throw new Error(role.key + ' login did not return the expected authenticated Supabase user.');
+  }
+  await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'));
+  await page.locator('.app-topbar .top-actions').waitFor();
+  await waitReady();
+}
+
+async function setEnglish() {
+  if (await page.locator('html').getAttribute('lang') !== 'en') {
+    await page.locator('.top-translate-toggle').click();
+  }
+  await page.waitForFunction(() =>
+    document.documentElement.lang === 'en' &&
+    document.documentElement.dir === 'ltr' &&
+    document.body.dir === 'ltr'
+  );
+}
+
+async function assertDesktop(label) {
+  await waitReady();
+  const metrics = await page.evaluate(() => {
+    const root = document.documentElement;
+    const top = document.querySelector('.app-topbar');
+    const controls = ['.top-avatar-button', '.notification-wrap button', '.top-translate-toggle'].map(selector => top?.querySelector(selector));
+    const order = controls.every(Boolean) &&
+      (controls[0].compareDocumentPosition(controls[1]) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+      (controls[1].compareDocumentPosition(controls[2]) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const navElement = document.querySelector('.side-nav');
+    const nav = navElement?.textContent || '';
+    const main = document.querySelector('.app-main')?.getBoundingClientRect();
+    return {
+      width: innerWidth,
+      documentWidth: root.scrollWidth,
+      bodyWidth: document.body.scrollWidth,
+      lang: root.lang,
+      dir: root.dir,
+      bodyDir: document.body.dir,
+      appBarControls: controls.filter(Boolean).length,
+      appBarOrder: !!order,
+      navContainsOverview: nav.includes('Overview'),
+      screenMenu: !!document.querySelector('.dashboard-content .screen-menu-toggle'),
+      openForms: document.querySelectorAll('details.form-disclosure[open]').length,
+      main: main ? { left: main.left, right: main.right, width: main.width } : null
+    };
+  });
+  if (metrics.width !== 1440 || metrics.documentWidth > 1440 || metrics.bodyWidth > 1440 ||
+      metrics.lang !== 'en' || metrics.dir !== 'ltr' || metrics.bodyDir !== 'ltr' ||
+      metrics.appBarControls !== 3 || !metrics.appBarOrder || !metrics.navContainsOverview ||
+      !metrics.screenMenu || metrics.openForms !== 0 || !metrics.main ||
+      metrics.main.left < 0 || metrics.main.right > 1441) {
+    throw new Error(label + ' live desktop English contract failed: ' + JSON.stringify(metrics));
+  }
+  return metrics;
+}
+
+const evidence = [];
+for (const role of roles) {
+  await login(role);
+  await setEnglish();
+  for (const [name, route] of role.routes) {
+    await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
+    await waitReady();
+    const metrics = await assertDesktop(role.key + '/' + name);
+    const screenshot = role.key + '-' + name + '-en-desktop-1440.png';
+    await page.screenshot({ path: path.join(out, screenshot), fullPage: true });
+    evidence.push({ role: role.key, route: name, screenshot, ...metrics });
+  }
+  await page.locator('.screen-menu-toggle').click();
+  await page.locator('#academy-drawer .drawer-logout').click();
+  await page.waitForURL(url => url.pathname === '/login', { timeout: 15000 });
+}
+if (runtimeErrors.length) throw new Error('Live G3 desktop runtime errors: ' + JSON.stringify(runtimeErrors));
+fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify({
+  status: 'passed',
+  origin,
+  viewport: 1440,
+  language: 'en',
+  authentication: 'owner-managed Supabase credentials; values are never recorded',
+  roles: roles.map(role => role.key),
+  evidence,
+  runtimeErrors
+}, null, 2));
+await browser.close();
+console.log('LIVE AUTHENTICATED G3 DESKTOP ENGLISH ROLE MATRIX PASS');

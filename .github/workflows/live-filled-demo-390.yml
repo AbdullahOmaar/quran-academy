@@ -29,11 +29,11 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
-      - name: Verify live desktop English student, teacher and admin role matrix
-        run: node scripts/g3-desktop-english.mjs
+      - name: Verify public desktop English homepage
+        run: node scripts/live-home-desktop-english.mjs
         working-directory: apps/web
         env:
-          VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
       - name: Check owner-managed demo secret availability without exposing values
         id: demo-secrets
         run: node scripts/live-demo-secrets-preflight.mjs
@@ -45,6 +45,38 @@ jobs:
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+      - name: Verify authenticated G3 desktop English student, teacher and admin role matrix
+        if: steps.demo-secrets.outputs.available == 'true'
+        run: node scripts/live-g3-desktop-english.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+      - name: Record authenticated G3 desktop owner-secret blocker
+        if: steps.demo-secrets.outputs.available != 'true'
+        run: |
+          mkdir -p apps/web/artifacts/g3-live-desktop-english
+          cat > apps/web/artifacts/g3-live-desktop-english/summary.json <<'JSON'
+          {
+            "status": "blocked_missing_owner_managed_credentials",
+            "origin": "https://wirdacademy.pages.dev",
+            "viewport": 1440,
+            "requiredSecrets": [
+              "LIVE_DEMO_STUDENT_EMAIL",
+              "LIVE_DEMO_STUDENT_PASSWORD",
+              "LIVE_DEMO_TEACHER_EMAIL",
+              "LIVE_DEMO_TEACHER_PASSWORD",
+              "LIVE_DEMO_ADMIN_EMAIL",
+              "LIVE_DEMO_ADMIN_PASSWORD"
+            ],
+            "note": "The public desktop homepage is verified separately. Authenticated role routes were not opened because owner-managed credentials are unavailable; no demo/localStorage login or account mutation was attempted."
+          }
+          JSON
       - name: Verify authenticated student, teacher and admin demo at 390px
         if: steps.demo-secrets.outputs.available == 'true'
         run: node scripts/live-filled-demo-390.mjs
@@ -68,7 +100,14 @@ jobs:
         if: always()
         with:
           name: g3-live-desktop-english
-          path: apps/web/artifacts/g3-desktop-english/
+          path: apps/web/artifacts/g3-live-desktop-english/
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-home-desktop-english
+          path: apps/web/artifacts/live-home-desktop-english/
           if-no-files-found: warn
           retention-days: 14
       - uses: actions/upload-artifact@v4
