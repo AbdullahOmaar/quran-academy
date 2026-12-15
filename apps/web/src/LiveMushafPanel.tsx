@@ -21,6 +21,11 @@ export default function LiveMushafPanel({ sessionId, role, words, initialWordId,
   const selectedWord = useMemo(() => words.find(word => word.id === selectedId) || null, [words, selectedId])
   const remoteWord = useMemo(() => words.find(word => word.id === remotePosition?.wordId) || null, [words, remotePosition])
   useEffect(() => {
+    if (!words.length) {
+      setConnection('UNAVAILABLE')
+      setError('لم يتم ربط مصدر كلمات موثّق لهذه الرواية بعد؛ لن نعرض نصًا أو معرّفات تجريبية.')
+      return
+    }
     let active = true
     let unsubscribe: (() => void) | undefined
     setConnection('CONNECTING')
@@ -57,9 +62,9 @@ export default function LiveMushafPanel({ sessionId, role, words, initialWordId,
       <span className={`rounded-full px-3 py-1 text-xs font-semibold ${connection === 'SUBSCRIBED' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{connection === 'SUBSCRIBED' ? 'متصل' : connection === 'CONNECTING' ? 'جارٍ الاتصال' : 'المزامنة غير متاحة'}</span>
     </header>
     {role === 'student' && remoteWord && <p className="mb-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">المعلم يقرأ الآن: {remoteWord.ayahLabel || `السورة ${remoteWord.surahId} · الآية ${remoteWord.ayahNumber}`}</p>}
-    <div className="flex flex-wrap gap-2" aria-label="كلمات الآيات">
+    {words.length ? <div className="flex flex-wrap gap-2" aria-label="كلمات الآيات">
       {words.map(word => <button key={word.id} type="button" disabled={role !== 'teacher' || connection !== 'SUBSCRIBED'} onClick={() => void chooseWord(word)} aria-pressed={selectedId === word.id} className={`rounded-xl border px-3 py-2 text-lg transition ${selectedId === word.id ? 'border-emerald-600 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-100' : 'border-slate-200 bg-white text-slate-800'} disabled:cursor-not-allowed disabled:opacity-60`}>{word.text}</button>)}
-    </div>
+    </div> : <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm leading-7 text-slate-600" role="status">المصحف الحي جاهز لعرض الكلمات بعد ربط corpus موثّق للرواية المختارة بمعرّفات ثابتة. اختيار الكلمات والمزامنة متوقفان مؤقتًا بدل عرض نص غير معتمد.</div>}
     {selectedWord && <p className="mt-3 text-xs text-slate-500">{selectedWord.ayahLabel || `السورة ${selectedWord.surahId} · الآية ${selectedWord.ayahNumber}`}</p>}
     {error && <p role="alert" className="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
     {role === 'teacher' && <p className="mt-3 text-xs text-slate-500">اختيار الكلمة يرسل موضع القراءة للطالب بعد تأكيد الخادم.</p>}
