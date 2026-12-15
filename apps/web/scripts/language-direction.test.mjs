@@ -37,7 +37,8 @@ test('English LTR anchors the desktop drawer to the left and slides it in from t
 test('English app shell translates shared drawer and greeting labels', () => {
   assert.match(app, /t\('common\.mainMenu'\)/)
   assert.match(app, /t\('common\.preferences'\)/)
-  assert.match(app, /t\('common\.profile'\)/)
+  assert.match(app, /className="side-user-details drawer-profile-link"/)
+  assert.doesNotMatch(app, /t\('common\.profile'\)/)
   assert.match(app, /t\('common\.welcome'\)/)
 })
 
