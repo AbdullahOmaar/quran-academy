@@ -94,7 +94,8 @@ try{
  const loggedOutPageErrors=[];
  page.on('pageerror',error=>loggedOutPageErrors.push(error.message));
  await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
- await page.waitForURL('**/login',{timeout:10000});
+ await page.waitForFunction(()=>window.location.pathname==='/login',{timeout:10000});
+ await page.locator('.login-card').waitFor({state:'visible',timeout:10000});
  // Login is intentionally always visible and must not be wrapped in a disclosure.
  await page.locator('.login-card').waitFor({state:'visible'});
  if(await page.locator('.login-page details.form-disclosure').count())throw new Error('Login form must remain open and outside form disclosures');
