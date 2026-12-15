@@ -91,6 +91,8 @@ async function verifyRole(role) {
       await page.waitForURL(url => url.pathname === '/' + role + '/learning');
     }
 
+    stage = 'wait for shell restoration after route change';
+    await page.waitForFunction(() => !document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
     stage = 'assert shell identity';
     const identity = await page.evaluate(() => ({
       topbarPreserved: window.__wirdShellNodes.topbar === document.querySelector('.app-topbar'),
