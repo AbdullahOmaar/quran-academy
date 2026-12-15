@@ -91,6 +91,7 @@ revoke all on function quran_academy.academy_admin_set_username(uuid,uuid,text) 
 grant execute on function quran_academy.academy_admin_set_username(uuid,uuid,text) to authenticated;
 
 -- Keep the academy-scoped directory contract and expose only the public handle.
+drop function if exists quran_academy.academy_visible_people(uuid);
 create or replace function quran_academy.academy_visible_people(p_academy_id uuid)
 returns table(person_id uuid,user_id uuid,role text,full_name text,is_active boolean,current_level text,bio text,username text)
 language sql stable security definer set search_path=''
