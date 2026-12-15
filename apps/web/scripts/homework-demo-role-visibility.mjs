@@ -40,7 +40,7 @@ const evidence=[];
 const assertReadableAction=async(button,label)=>{
  const colors=await button.evaluate(el=>{
   const style=getComputedStyle(el);
-  const parse=value=>{const match=value.match(/[\\d.]+/g);return match?.slice(0,3).map(Number)||null};
+  const parse=value=>{const match=value.match(/[\d.]+/g);return match?.slice(0,3).map(Number)||null};
   const linear=value=>{const channel=value/255;return channel<=0.04045?channel/12.92:((channel+0.055)/1.055)**2.4};
   const luminance=rgb=>0.2126*linear(rgb[0])+0.7152*linear(rgb[1])+0.0722*linear(rgb[2]);
   const foreground=parse(style.color),background=parse(style.backgroundColor);
