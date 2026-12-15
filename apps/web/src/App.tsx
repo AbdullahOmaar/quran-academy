@@ -925,7 +925,6 @@ function SessionDetailRoute({user,sessions,setSessions,assessments,setAssessment
 
 export default function App(){
  const location=useLocation();
- const navigate=useNavigate();
  const authConfigured=isAcademyAuthConfigured();
  const demoMode=isAcademyDemoMode();
  const [booting,setBooting]=useState(true);
