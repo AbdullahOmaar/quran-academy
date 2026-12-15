@@ -99,6 +99,44 @@ begin
 end;
 $$;
 
+create or replace function quran_academy.admin_set_teacher_review_visibility(
+  p_academy_id uuid,
+  p_review_id uuid,
+  p_is_visible boolean,
+  p_note text default null
+) returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, quran_academy, private
+as $
+declare
+  v_before jsonb;
+  v_after jsonb;
+begin
+  if auth.uid() is null or not private.is_academy_admin(p_academy_id) then
+    raise exception using errcode = '42501', message = 'academy admin role required';
+  end if;
+  select to_jsonb(r) into v_before
+  from quran_academy.teacher_reviews r
+  where r.academy_id=p_academy_id and r.id=p_review_id
+  for update;
+  if not found then raise exception using errcode='P0002', message='teacher review not found'; end if;
+  update quran_academy.teacher_reviews set is_visible=p_is_visible
+  where academy_id=p_academy_id and id=p_review_id
+  returning to_jsonb(teacher_reviews.*) into v_after;
+  insert into quran_academy.audit_logs(academy_id,actor_id,action,entity_type,entity_id,before_data,after_data)
+  values(p_academy_id,auth.uid(),
+    case when p_is_visible then 'teacher_review.approved' else 'teacher_review.hidden' end,
+    'teacher_review',p_review_id,v_before,
+    v_after || jsonb_build_object('review_note',nullif(btrim(coalesce(p_note,'')),''))
+  );
+  return v_after;
+end;
+$;
+
+revoke all on function quran_academy.admin_set_teacher_review_visibility(uuid,uuid,boolean,text) from public, anon;
+grant execute on function quran_academy.admin_set_teacher_review_visibility(uuid,uuid,boolean,text) to authenticated;
+
 revoke all on function quran_academy.admin_review_learning_record(uuid,uuid,text,text) from public, anon;
 revoke all on function quran_academy.admin_set_profile_content_visibility(uuid,text,uuid,boolean) from public, anon;
 grant execute on function quran_academy.admin_review_learning_record(uuid,uuid,text,text) to authenticated;
