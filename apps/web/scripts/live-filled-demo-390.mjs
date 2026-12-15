@@ -13,9 +13,9 @@ page.setDefaultNavigationTimeout(20000);
 const errors=[];
 page.on('pageerror',e=>errors.push(e.message));
 const roles=[
- {key:'student',label:'الطالب',route:'/student',learning:'/student/learning'},
- {key:'teacher',label:'المعلم',route:'/teacher',learning:'/teacher/learning'},
- {key:'admin',label:'الأدمن',route:'/admin',learning:'/admin/learning'}
+ {key:'student',label:'الطالب',route:'/student',learning:'/student/learning',lessonRoute:'/student?tab=classes'},
+ {key:'teacher',label:'المعلم',route:'/teacher',learning:'/teacher/learning',lessonRoute:'/teacher?tab=calendar'},
+ {key:'admin',label:'الأدمن',route:'/admin',learning:'/admin/learning',lessonRoute:'/admin?tab=sessions'}
 ];
 const requiredSecrets=roles.flatMap(role=>[
  'LIVE_DEMO_'+role.key.toUpperCase()+'_EMAIL',
@@ -71,6 +71,51 @@ async function loginWithOwnerCredentials(role){
  await page.waitForFunction(()=>!!document.querySelector('.app-topbar .top-actions'));
  return authUser.id;
 }
+async function verifyLiveLesson(role){
+ try{
+  const sessionsPromise=page.waitForResponse(response=>response.url().includes('/rest/v1/sessions')&&response.request().method()==='GET',{timeout:15000});
+  const attendancePromise=role.key==='admin'?page.waitForResponse(response=>response.url().includes('/rest/v1/attendance')&&response.request().method()==='GET',{timeout:15000}):null;
+  const learningPromise=role.key==='admin'?page.waitForResponse(response=>response.url().includes('/rest/v1/learning_records')&&response.request().method()==='GET',{timeout:15000}):null;
+  const assessmentsPromise=role.key==='admin'?page.waitForResponse(response=>response.url().includes('/rest/v1/recitation_assessments')&&response.request().method()==='GET',{timeout:15000}):null;
+  await page.goto(origin+role.lessonRoute,{waitUntil:'domcontentloaded'});
+  await page.locator('.app-topbar .top-actions').waitFor();
+  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+  const sessionsResponse=await sessionsPromise;
+  if(!sessionsResponse.ok())throw new Error('sessions read failed with HTTP '+sessionsResponse.status());
+  const sessions=await sessionsResponse.json();
+  if(!Array.isArray(sessions)||!sessions.length)throw new Error('No real Supabase sessions are visible to this role.');
+  let visibleTitle='';
+  for(const row of sessions){
+   if(!row?.title)continue;
+   const candidate=page.getByText(row.title,{exact:false}).first();
+   if(await candidate.count()&&await candidate.isVisible()){visibleTitle=row.title;break}
+  }
+  if(!visibleTitle)throw new Error('Supabase returned sessions, but none of their titles are rendered in this role lesson view.');
+  const result={role:role.key,status:'passed',route:role.lessonRoute,sessionRows:sessions.length,visibleTitle};
+  if(role.key==='admin'){
+   const [attendanceResponse,learningResponse,assessmentsResponse]=await Promise.all([attendancePromise,learningPromise,assessmentsPromise]);
+   for(const [name,response] of [['attendance',attendanceResponse],['learning_records',learningResponse],['recitation_assessments',assessmentsResponse]]){
+    if(!response.ok())throw new Error(name+' read failed with HTTP '+response.status());
+   }
+   const [attendance,learning,assessments]=await Promise.all([attendanceResponse.json(),learningResponse.json(),assessmentsResponse.json()]);
+   const completedIds=new Set(sessions.filter(row=>row.status==='completed').map(row=>row.id));
+   const attendanceSessionIds=new Set(attendance.filter(row=>completedIds.has(row.session_id)).map(row=>row.session_id));
+   const assessedLearningIds=new Set(assessments.map(row=>row.learning_record_id));
+   const assessedSessionIds=new Set(learning.filter(row=>completedIds.has(row.session_id)&&assessedLearningIds.has(row.id)).map(row=>row.session_id));
+   const completedEvidence=[...completedIds].filter(id=>attendanceSessionIds.has(id)&&assessedSessionIds.has(id));
+   result.completedSessions=completedIds.size;
+   result.attendanceRows=attendance.length;
+   result.learningRecords=learning.length;
+   result.recitationAssessments=assessments.length;
+   result.completedSessionsWithAttendanceAndRecitation=completedEvidence.length;
+   if(!completedEvidence.length)throw new Error('No completed live session currently has both attendance and a linked recitation assessment.');
+  }
+  await capture(role.key+'-lesson-scenario-ar-390');
+  return result;
+ }catch(error){
+  return {role:role.key,status:'blocked',route:role.lessonRoute,error:String(error?.message||error)};
+ }
+}
 async function verifyLiveHomework(role,authUserId){
  if(!authUserId)throw new Error(role.key+' is missing a verified Supabase user id.');
  const responsePromise=page.waitForResponse(response=>
@@ -110,27 +155,34 @@ async function verifyLiveHomework(role,authUserId){
  }
  return {apiStatus:response.status(),apiRows:rows.length,visibleTitle,authUserVerified:true};
 }
+const lessonResults=[];
 for(const role of roles){
  const userId=await loginWithOwnerCredentials(role);
  await page.goto(origin+role.route,{waitUntil:'domcontentloaded'});
  await page.locator('.app-topbar .top-actions').waitFor();
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
  await capture(role.key+'-dashboard-ar-390');
+ lessonResults.push(await verifyLiveLesson(role));
  await verifyLiveHomework(role,userId);
  await capture(role.key+'-learning-ar-390');
  await page.goto(origin+role.route+'?tab=profile',{waitUntil:'domcontentloaded'});
  await page.getByRole('button',{name:/السوشيال|Social/}).click();
  await page.getByText('المنشورات',{exact:true}).waitFor();
  await capture(role.key+'-profile-social-ar-390');
- await page.locator('.mobile-toggle').click().catch(()=>{});
+ await page.locator('.top-avatar-button').click();
  await page.locator('#academy-drawer .drawer-logout').click();
+ await page.waitForURL('**/login',{timeout:10000});
 }
 if(errors.length)throw new Error('Live filled-demo runtime errors '+JSON.stringify(errors));
+const liveLessonPassed=lessonResults.length===roles.length&&lessonResults.every(result=>result.status==='passed');
 await writeSummary({
- status:'passed',origin,viewport:390,authentication:'owner-managed Supabase accounts',
- roles:roles.map(role=>role.key),homeworkEvidence:'authenticated REST read + role UI rendering',
+ status:liveLessonPassed?'passed':'blocked_live_lesson_evidence',origin,viewport:390,authentication:'owner-managed Supabase accounts',
+ roles:roles.map(role=>role.key),lessonEvidence:lessonResults,homeworkEvidence:'authenticated REST read + role UI rendering',
  runtimeErrors:errors,screenshots:fs.readdirSync(out).filter(file=>file.endsWith('.png'))
 });
 await browser.close();
-console.log('LIVE AUTHENTICATED HOMEWORK + FILLED DEMO 390px PASS');
+if(!liveLessonPassed){
+ console.error('LIVE LESSON SCENARIO BLOCKED — '+JSON.stringify(lessonResults));
+ process.exitCode=1;
+}else console.log('LIVE AUTHENTICATED LESSON + HOMEWORK + FILLED DEMO 390px PASS');
 }
