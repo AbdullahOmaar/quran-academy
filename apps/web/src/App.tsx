@@ -884,7 +884,7 @@ function AcademyLoader({visible}:{visible:boolean}){
  </div>
 }
 
-function SessionDetailPage({user,session,sessions,setSessions,assessments,setAssessments,attendance,setAttendance,wirdEntries,setWirdEntries,people}:{user:User;session:SessionRecord;sessions:SessionRecord[];setSessions:Dispatch<SetStateAction<SessionRecord[]>>;assessments:TeacherAssessment[];setAssessments:Dispatch<SetStateAction<TeacherAssessment[]>>;attendance:AttendanceRecord[];setAttendance:Dispatch<SetStateAction<AttendanceRecord[]>>;wirdEntries:WirdEntry[];setWirdEntries:Dispatch<SetStateAction<WirdEntry[]>>;people:AcademyPerson[]}){
+function SessionDetailPage({user,session,setSessions,assessments,setAssessments,attendance,setAttendance,wirdEntries,setWirdEntries,people}:{user:User;session:SessionRecord;setSessions:Dispatch<SetStateAction<SessionRecord[]>>;assessments:TeacherAssessment[];setAssessments:Dispatch<SetStateAction<TeacherAssessment[]>>;attendance:AttendanceRecord[];setAttendance:Dispatch<SetStateAction<AttendanceRecord[]>>;wirdEntries:WirdEntry[];setWirdEntries:Dispatch<SetStateAction<WirdEntry[]>>;people:AcademyPerson[]}){
  const isTeacher=user.role==='teacher';
  const [meetingVerification,setMeetingVerification]=useState<{verified:boolean;provider:'zoom'|'meet'|null;joinUrl:string|null;serverNow:string|null}>({verified:false,provider:null,joinUrl:null,serverNow:null});
  useEffect(()=>{
@@ -920,7 +920,7 @@ function SessionDetailRoute({user,sessions,setSessions,assessments,setAssessment
  const sessionId=location.pathname.split('/').pop()||''
  const session=sessions.find(item=>item.id===sessionId)
  if(!session)return <Navigate to={user.role==='teacher'?'/teacher?tab=calendar':'/student?tab=classes'} replace/>
- return <SessionDetailPage user={user} session={session} sessions={sessions} setSessions={setSessions} assessments={assessments} setAssessments={setAssessments} attendance={attendance} setAttendance={setAttendance} wirdEntries={wirdEntries} setWirdEntries={setWirdEntries} people={people}/>
+ return <SessionDetailPage user={user} session={session} setSessions={setSessions} assessments={assessments} setAssessments={setAssessments} attendance={attendance} setAttendance={setAttendance} wirdEntries={wirdEntries} setWirdEntries={setWirdEntries} people={people}/>
 }
 
 export default function App(){
