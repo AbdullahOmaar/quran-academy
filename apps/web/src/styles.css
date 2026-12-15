@@ -1015,3 +1015,7 @@ body[data-theme="dark"] details.form-disclosure[open][data-os223-presentation] >
 .profile-edit-bottom-sheet .fb-edit-panel label{display:grid;gap:7px;}
 .profile-edit-bottom-sheet .fb-edit-panel input,.profile-edit-bottom-sheet .fb-edit-panel textarea{width:100%;min-height:48px;}
 @media(prefers-reduced-motion:reduce){.profile-sheet-backdrop{backdrop-filter:none;}}
+
+/* Keep the avatar drawer above the fixed four-destination mobile bar. */
+#academy-drawer.sidebar{z-index:80!important}
+.sidebar-scrim{z-index:75!important}
