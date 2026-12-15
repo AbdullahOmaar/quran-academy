@@ -17,6 +17,12 @@ const results = [];
     await page.goto(origin + '/', { waitUntil: 'domcontentloaded' });
     const hero = page.locator('.landing-copy h1');
     await hero.waitFor({ state: 'visible' });
+    const headerLoginLinks = await page.locator('.public-header a[href="/login"]').count();
+    const heroLoginLinks = await page.locator('.landing-copy a[href="/login"].hero-cta').count();
+    if (headerLoginLinks !== 0) failures.push('home/390: login must not appear in the top header; language switch owns that position');
+    if (heroLoginLinks !== 1) failures.push('home/390: the single primary login action must remain in the hero');
+    if (!(await page.locator('.public-header .public-language-toggle').isVisible())) failures.push('home/390: language switch must be visible in the public header');
+
     const headline = (await hero.innerText()).replace(/\s+/g, ' ').trim();
     if (!headline.includes('رحلتك مع القرآن') || !headline.includes('تبدأ بوِرد')) failures.push('home/390: approved journey headline is missing: ' + headline);
     const homeWidth = await page.evaluate(() => document.documentElement.scrollWidth);

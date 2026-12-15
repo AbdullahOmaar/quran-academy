@@ -8,7 +8,7 @@ on:
       - feat/profile-account-photo-persistence
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Let one exact-head browser matrix finish; newer commits must not mask real failures.\n  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-24.04
