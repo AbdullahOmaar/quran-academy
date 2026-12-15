@@ -53,4 +53,5 @@ test('teacher attendance and recitation forms are separate closed-by-default Bot
  assert.ok(actions.includes("open={activeSheet==='recitation'}"));
  assert.ok(actions.includes('setActiveSheet(activeSheet==='));
  assert.ok(styles.includes('.lesson-bottom-sheet[open]{position:fixed'));
+ assert.ok(styles.includes('max-height:85dvh;overflow-y:auto;overscroll-behavior:contain'));
 });
