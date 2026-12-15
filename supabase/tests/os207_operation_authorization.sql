@@ -273,3 +273,22 @@ BEGIN
   END;
 END $$;
 RESET ROLE;
+
+
+-- A withdrawn enrollment must not be treated as an active teacher/student assignment.
+INSERT INTO quran_academy.halaqat(id,academy_id,name,teacher_id,is_active)
+VALUES ('82000000-0000-4000-8000-000000000001','51000000-0000-4000-8000-000000000001','Former teacher group','71000000-0000-4000-8000-000000000017',true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO quran_academy.enrollments(id,academy_id,student_id,halaqa_id,starts_on,status)
+VALUES ('82000000-0000-4000-8000-000000000002','51000000-0000-4000-8000-000000000001','7c000000-0000-4000-8000-000000000028','82000000-0000-4000-8000-000000000001',current_date,'withdrawn')
+ON CONFLICT (id) DO NOTHING;
+DO $$
+DECLARE v_result text;
+BEGIN
+  v_result := pg_temp.os207_apply_test(
+    '82000000-0000-4000-8000-000000000003','6e000000-0000-4000-8000-000000000014',
+    'session.schedule','82000000-0000-4000-8000-000000000004',
+    jsonb_build_object('studentId','7c000000-0000-4000-8000-000000000028','teacherId','71000000-0000-4000-8000-000000000017','title','Withdrawn enrollment must not grant access','startsAt',now()+interval '11 days','endsAt',now()+interval '11 days 30 minutes','mode','online')
+  );
+  IF v_result <> 'conflict' THEN RAISE EXCEPTION 'withdrawn enrollment must not authorize teacher scheduling, got %',v_result; END IF;
+END $$;
