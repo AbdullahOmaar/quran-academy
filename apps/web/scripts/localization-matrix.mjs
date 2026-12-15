@@ -1,6 +1,10 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const scriptDir=path.dirname(fileURLToPath(import.meta.url));
+const arabicClassification=JSON.parse(fs.readFileSync(path.join(scriptDir,'localization-visible-arabic-allowlist.json'),'utf8')).classifications;
 
 const origin=process.env.VISUAL_BASE_URL||'http://127.0.0.1:4173';
 const out=path.resolve('artifacts/localization-matrix');
@@ -175,6 +179,8 @@ for(const role of roles){
      if(/(?:ممتاز|جيد جدًا|جيد|يحتاج متابعة)/u.test(scoreText)) throw new Error(role.key+' overview assessment grade must be localized in English: '+scoreText);
     }
     const arabic=lang==='en'?await visibleArabic():[];
+    const unclassified=arabic.filter(value=>!arabicClassification[value]);
+    if(unclassified.length) throw new Error(role.key+'/'+name+' English route contains unclassified Arabic visible text: '+JSON.stringify(unclassified));
     audit.push({role:role.key,route:name,language:lang,theme,metrics,visibleArabic:arabic,homeworkVisible:name==='learning'});
     if(role.screens.includes(name)){
      await page.screenshot({path:path.join(out,role.key+'-'+name+'-'+lang+'-'+theme+'-390.png'),fullPage:true});
@@ -190,5 +196,5 @@ for(const role of roles){
 }
 if(errors.length) throw new Error('Browser runtime errors: '+JSON.stringify(errors));
 fs.writeFileSync(path.join(out,'localization-audit.json'),JSON.stringify({origin,viewport:390,results:audit,runtimeErrors:errors},null,2));
-console.log('PASS: localization matrix',JSON.stringify({screens:audit.length,roleScreens:roles.map(r=>({role:r.key,routes:r.routes.length})),drawerScreens:12,runtimeErrors:errors.length,englishPagesWithArabic:audit.filter(x=>x.language==='en'&&x.visibleArabic.length).length}));
+console.log('PASS: localization matrix',JSON.stringify({screens:audit.length,roleScreens:roles.map(r=>({role:r.key,routes:r.routes.length})),drawerScreens:12,runtimeErrors:errors.length,englishPagesWithArabic:audit.filter(x=>x.language==='en'&&x.visibleArabic.length).length,unclassifiedArabic:0,classifiedArabicCategories:[...new Set(audit.flatMap(x=>x.visibleArabic.map(value=>arabicClassification[value])))].sort()}));
 await browser.close();
