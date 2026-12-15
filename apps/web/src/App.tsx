@@ -925,7 +925,6 @@ function SessionDetailRoute({user,sessions,setSessions,assessments,setAssessment
 }
 
 export default function App(){
- const location=useLocation();
  const authConfigured=isAcademyAuthConfigured();
  const demoMode=isAcademyDemoMode();
  const [booting,setBooting]=useState(true);
@@ -963,7 +962,7 @@ export default function App(){
  },[people,sessions,groups,assessments,postponements,attendance,wirdEntries,invoices,certificates,setSessions,setGroups,setAssessments,setPostponements,setAttendance,setWirdEntries,setInvoices,setCertificates]);
  function login(u:User){setUser(u);if(demoMode&&!u.authUserId)sessionStorage.setItem('ward-user',JSON.stringify(u))}
  async function logout(){const hadAuthUser=Boolean(user?.authUserId);sessionStorage.removeItem('ward-user');if(authConfigured&&hadAuthUser){try{await signOutAcademy()}catch{}}window.location.assign('/login')}
- return <><Routes location={location}><Route path="/" element={<HomePage/>}/><Route path="/login" element={<LoginPage onLogin={login} people={people} authConfigured={authConfigured} demoMode={demoMode}/>}/><Route path="/reset-password" element={<PasswordRecoveryPage authConfigured={authConfigured}/>}/>
+ return <><Routes><Route path="/" element={<HomePage/>}/><Route path="/login" element={<LoginPage onLogin={login} people={people} authConfigured={authConfigured} demoMode={demoMode}/>}/><Route path="/reset-password" element={<PasswordRecoveryPage authConfigured={authConfigured}/>}/>
  <Route path="/student" element={<RoleRoute key={user?.id||'anonymous'} user={user} role="student" render={authenticatedUser=><AppShell user={authenticatedUser} onLogout={logout} sessions={sessions}><Outlet context={authenticatedUser}/></AppShell>}/>}>
   <Route index element={<RoleOutlet render={authenticatedUser=><StudentPage user={authenticatedUser} sessions={sessions} people={people} assessments={assessments} invoices={invoices} setInvoices={setInvoices} certificates={certificates} postponements={postponements} setPostponements={setPostponements} chatThreads={chatThreads} setChatThreads={setChatThreads} wirdEntries={wirdEntries} setWirdEntries={setWirdEntries} attendance={attendance}/>}/>}/>
   <Route path="learning" element={<RoleOutlet render={authenticatedUser=><LearningModulesPage user={authenticatedUser} people={people} assignedStudentIds={[]} demo={demoUser}/>}/>}/>
