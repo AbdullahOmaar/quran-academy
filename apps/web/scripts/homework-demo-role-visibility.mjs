@@ -54,12 +54,13 @@ const assertReadableAction=async(button,label)=>{
  return colors;
 };
 for(const role of roles){
- await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
- const demoRoleName={student:'الطالب',teacher:'المعلم',admin:'الأدمن'}[role.key];
- await page.getByRole('button',{name:new RegExp('جرّب كـ '+demoRoleName)}).click();
- // The demo shortcut establishes the selected role; route navigation is explicit in
- // the existing acceptance flow, so do not wait for a redirect that never occurs.
- await page.goto(origin+role.home,{waitUntil:'domcontentloaded'});
+ const email=role.key==='student'?'youssef@ward.demo':role.key==='teacher'?'ahmed@ward.demo':'admin@ward.demo';
+ await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ await page.locator('input[type="email"]').fill(email);
+ await page.locator('input[type="password"]').fill('ward123');
+ await page.locator('.login-card button[type="submit"]').click();
+ await page.waitForURL('**/'+role.key,{timeout:10000});
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
  await page.goto(origin+role.home+'/learning',{waitUntil:'domcontentloaded'});
  await page.getByRole('heading',{name:/المسابقات والصوتيات والواجبات والتقارير|Contests, recitations, assignments & reports/}).waitFor();
