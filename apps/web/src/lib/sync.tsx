@@ -51,7 +51,7 @@ export type AcademyAuthIdentity = {
   id: string
   authUserId: string
   name: string
-  role: 'student' | 'teacher' | 'admin' | 'admin' | 'admin'
+  role: 'student' | 'teacher' | 'admin'
   email: string
   title: string
 }
@@ -663,7 +663,7 @@ export type AcademyMemberInvite = {
   name: string
   email: string
   phone: string
-  role: 'student' | 'teacher' | 'admin'
+  role: 'student' | 'teacher'
   studentId?: string
   branchId?: string
 }
@@ -674,7 +674,7 @@ export async function createAcademyMember(input: AcademyMemberInvite): Promise<{
   name: string
   email: string
   phone: string
-  role: 'student' | 'teacher' | 'admin'
+  role: 'student' | 'teacher'
   invitationSent: boolean
 }> {
   const config = readConfig()
@@ -893,8 +893,25 @@ export async function generateLearningReport(studentId:string,periodStart:string
 }
 
 
+export async function loadAcademyUsername():Promise<string>{
+ const client=getProfileMediaClient();const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const {data,error}=await client.from('profiles').select('username').eq('id',user.id).single();
+ if(error||!data?.username)throw new Error(error?.message||localized('لم يتم تعيين معرّف للحساب بعد.','This account does not have a username yet.'));
+ return String(data.username);
+}
+
+export async function updateAcademyUsername(targetUserId:string,username:string):Promise<string>{
+ const config=readConfig();if(!config)throw new Error(localized('إدارة المعرّفات غير مهيأة في هذه البيئة.','Username management is not configured in this environment.'));
+ const clean=username.trim().replace(/^@/,'').toLowerCase();
+ if(!/^[a-z0-9_]{3,30}$/.test(clean))throw new Error(localized('المعرّف من 3 إلى 30 حرفًا: حروف إنجليزية صغيرة أو أرقام أو _.','Username must be 3-30 characters: lowercase letters, numbers, or _.'));
+ const {data,error}=await getClient(config).rpc('academy_admin_set_username',{p_academy_id:config.academyId,p_target_user_id:targetUserId,p_username:clean});
+ if(error)throw new Error(error.message||localized('تعذر حفظ المعرّف.','Could not save username.'));
+ return String(data||clean);
+}
+
 export type AcademyWorkspaceSnapshot = {
- people:Array<{id:string;name:string;role:'طالب'|'معلم';email:string;active:boolean}>;
+ people:Array<{id:string;authUserId:string;username:string;name:string;role:'طالب'|'معلم';email:string;active:boolean}>;
  groups:Array<{id:string;name:string;teacher:string;teacherId?:string;students:string[];studentIds:string[];capacity?:number;mode:'online'|'in_person'|'hybrid';days:string[];time:string;duration:number;meetingUrl:string;status:'active'|'paused'}>;
  sessions:Array<{id:string;title:string;student:string;studentId:string;teacher:string;teacherId:string;groupId?:string;date:string;time:string;duration:number;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}>;
  attendance:Array<{id:string;sessionId:string;student:string;studentId:string;status:'present'|'absent'|'late'|'excused';markedAt:string}>;
@@ -902,6 +919,42 @@ export type AcademyWorkspaceSnapshot = {
  assessments:Array<{id:string;studentId:string;teacherId:string;learningRecordId:string;overall:number|null;memorization:number|null;tajweed:number|null;fluency:number|null;focus:number|null;strengths:string;improvement:string;homework:string;createdAt:string;approvalStatus:'pending'|'approved'|'rejected'}>;
  teacherReviews:Array<{id:string;studentId:string;teacherId:string;sessionId:string;rating:number;comment:string;isVisible:boolean;createdAt:string}>;
 };
+export type AcademyPlan = {id:string;name:string;description:string;billingMode:'monthly'|'per_session';price:number;currency:string;sessionsIncluded:number|null;durationDays:number;services:string[];features:string[];isActive:boolean;isFeatured:boolean;sortOrder:number};
+export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
+ const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
+ const {data,error}=await getClient(config).from('plans').select('id,name,description,billing_mode,price,currency,sessions_included,duration_days,services,features,is_active,is_featured,sort_order').eq('academy_id',config.academyId).order('sort_order').order('created_at');
+ if(error)throw new Error(error.message);
+ return (data||[]).filter((p:any)=>!activeOnly||p.is_active).map((p:any)=>({id:p.id,name:p.name,description:p.description||'',billingMode:p.billing_mode,price:Number(p.price),currency:p.currency||'EGP',sessionsIncluded:p.sessions_included,durationDays:p.duration_days||30,services:Array.isArray(p.services)?p.services:[],features:Array.isArray(p.features)?p.features:[],isActive:Boolean(p.is_active),isFeatured:Boolean(p.is_featured),sortOrder:Number(p.sort_order||0)}));
+}
+export async function saveAcademyPlan(input:Omit<AcademyPlan,'id'> & {id?:string}):Promise<void>{
+ const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
+ const client=getClient(config);const row={academy_id:config.academyId,name:input.name.trim(),description:input.description.trim(),billing_mode:input.billingMode,price:input.price,currency:input.currency,sessions_included:input.sessionsIncluded,duration_days:input.durationDays,services:input.services,features:input.features,is_active:input.isActive,is_featured:input.isFeatured,sort_order:input.sortOrder,updated_at:new Date().toISOString()};
+ const {error}=input.id?await client.from('plans').update(row).eq('id',input.id).eq('academy_id',config.academyId):await client.from('plans').insert(row);
+ if(error)throw new Error(error.message);
+}
+export async function assignAcademyPlan(studentId:string,planId:string,startsOn?:string):Promise<string>{
+ const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
+ const {data,error}=await getClient(config).rpc('admin_assign_plan',{p_academy_id:config.academyId,p_student_id:studentId,p_plan_id:planId,p_starts_on:startsOn||new Date().toISOString().slice(0,10)});
+ if(error)throw new Error(error.message);return String(data);
+}
+export async function consumeAcademySession(studentId:string,sessionId?:string):Promise<{subscriptionId:string;sessionsRemaining:number|null}>{
+ const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
+ const {data,error}=await getClient(config).rpc('admin_consume_subscription_session',{p_academy_id:config.academyId,p_student_id:studentId,p_session_id:sessionId||null,p_reason:'completed session'});
+ if(error)throw new Error(error.message);const row=Array.isArray(data)?data[0]:data;return {subscriptionId:String(row.subscription_id),sessionsRemaining:row.sessions_remaining==null?null:Number(row.sessions_remaining)};
+}
+export async function loadAcademySubscriptions():Promise<Array<{id:string;studentId:string;planId:string;planName:string;studentName:string;status:string;startsOn:string;endsOn:string|null;sessionsRemaining:number|null;sessionsTotal:number|null}>>{
+ const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
+ const client=getClient(config);const [subs,students,plans]=await Promise.all([
+  client.from('subscriptions').select('id,student_id,plan_id,status,starts_on,ends_on,sessions_remaining,sessions_total').eq('academy_id',config.academyId).order('created_at',{ascending:false}),
+  client.from('students').select('id,membership_id').eq('academy_id',config.academyId),
+  client.from('plans').select('id,name').eq('academy_id',config.academyId)
+ ]);
+ for(const result of [subs,students,plans])if(result.error)throw new Error(result.error.message);
+ const studentIds=(students.data||[]).map((s:any)=>s.membership_id);const memberships=studentIds.length?await client.from('academy_memberships').select('id,user_id').in('id',studentIds):{data:[],error:null};if(memberships.error)throw new Error(memberships.error.message);
+ const userIds=(memberships.data||[]).map((m:any)=>m.user_id);const profiles=userIds.length?await client.from('profiles').select('id,full_name').in('id',userIds):{data:[],error:null};if(profiles.error)throw new Error(profiles.error.message);
+ const names=new Map((profiles.data||[]).map((p:any)=>[p.id,p.full_name]));const users=new Map((memberships.data||[]).map((m:any)=>[m.id,names.get(m.user_id)||'طالب']));const studentsById=new Map((students.data||[]).map((s:any)=>[s.id,users.get(s.membership_id)||'طالب']));const plansById=new Map((plans.data||[]).map((p:any)=>[p.id,p.name]));
+ return (subs.data||[]).map((s:any)=>({id:s.id,studentId:s.student_id,planId:s.plan_id,planName:plansById.get(s.plan_id)||'باقة',studentName:studentsById.get(s.student_id)||'طالب',status:s.status,startsOn:s.starts_on,endsOn:s.ends_on,sessionsRemaining:s.sessions_remaining==null?null:Number(s.sessions_remaining),sessionsTotal:s.sessions_total==null?null:Number(s.sessions_total)}));
+}
 export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSnapshot>{
  const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
  const supabase=getClient(config);const {data:{user},error:authError}=await supabase.auth.getUser();
@@ -918,7 +971,7 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
   q('teacher_reviews','id,teacher_id,student_id,session_id,rating,comment,is_visible,created_at')
  ]);
  for(const result of [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews])if(result.error)throw new Error(result.error.message);
- const people:AcademyWorkspaceSnapshot['people']=(directory.data||[]).map((p:any)=>({id:p.person_id,name:p.full_name||localized('مستخدم الأكاديمية','Academy member'),role:p.role==='student'?'طالب':'معلم',email:'',active:Boolean(p.is_active)}));
+ const people:AcademyWorkspaceSnapshot['people']=(directory.data||[]).map((p:any)=>({id:p.person_id,authUserId:p.user_id,username:p.username,name:p.full_name||localized('مستخدم الأكاديمية','Academy member'),role:p.role==='student'?'طالب':'معلم',email:'',active:Boolean(p.is_active)}));
  const personName=new Map(people.map(p=>[p.id,p.name]));
  const activeEnrollments=(enrollments.data||[]).filter((e:any)=>e.status==='active');
  const groups:AcademyWorkspaceSnapshot['groups']=(halaqat.data||[]).map((h:any)=>{
@@ -1000,155 +1053,4 @@ export async function reviewAcademyTeacherReview(id:string,isVisible:boolean,not
  const client=getClient(config);const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
  const {error}=await client.rpc('admin_set_teacher_review_visibility',{p_academy_id:config.academyId,p_review_id:id,p_is_visible:isVisible,p_note:note});
  if(error)throw new Error(error.message);
-}
-
-
-export type AcademyPlan = {
-  id: string
-  name: string
-  description: string
-  price: number
-  currency: string
-  billing_mode: 'monthly' | 'per_session'
-  sessions_included: number | null
-  duration_days: number | null
-  services: string[]
-  features: string[]
-  sort_order: number
-  is_active: boolean
-}
-
-export type AcademyStudentPackage = {
-  subscription_id: string
-  plan_name: string
-  sessions_total: number | null
-  sessions_remaining: number | null
-  ends_on: string | null
-}
-
-function academyConfigOrThrow(): SyncConfig {
-  const config = readConfig()
-  if (!config) throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'))
-  return config
-}
-
-export async function loadAcademyUsername(userId: string): Promise<string | null> {
-  const config = readConfig()
-  if (!config || !userId) return null
-  const supabase = getClient(config)
-  const { data, error } = await supabase.rpc('get_academy_username', {
-    p_academy_id: config.academyId,
-    p_user_id: userId,
-  })
-  if (error) throw new Error(error.message)
-  return typeof data === 'string' ? data : null
-}
-
-export async function setAcademyUsername(userId: string, username: string): Promise<string> {
-  const config = academyConfigOrThrow()
-  const clean = username.trim().toLowerCase()
-  if (!/^[a-z0-9_]{3,24}$/.test(clean)) {
-    throw new Error(localized('المعرّف يجب أن يكون من 3 إلى 24 حرفًا أو رقمًا أو _ فقط.','Username must be 3-24 characters using letters, numbers, or underscores.'))
-  }
-  const { data, error } = await getClient(config).rpc('admin_set_academy_username', {
-    p_academy_id: config.academyId,
-    p_user_id: userId,
-    p_username: clean,
-  })
-  if (error) throw new Error(error.message)
-  return String(data)
-}
-
-export async function loadAcademyPlans(): Promise<AcademyPlan[]> {
-  const config = academyConfigOrThrow()
-  const { data: { user }, error: authError } = await getClient(config).auth.getUser()
-  if (authError || !user) throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'))
-  const { data, error } = await getClient(config).from('plans')
-    .select('id,name,description,price,currency,billing_mode,sessions_included,duration_days,services,features,sort_order,is_active')
-    .eq('academy_id', config.academyId)
-    .order('sort_order', { ascending: true })
-    .order('created_at', { ascending: true })
-  if (error) throw new Error(error.message)
-  return (data || []) as AcademyPlan[]
-}
-
-export async function loadPublicAcademyPlans(): Promise<AcademyPlan[]> {
-  const config = readConfig()
-  if (!config) return []
-  const { data, error } = await getClient(config).rpc('public_list_academy_plans', { p_academy_id: config.academyId })
-  if (error) throw new Error(error.message)
-  return ((data || []) as AcademyPlan[]).map(plan => ({ ...plan, is_active: true }))
-}
-
-export async function saveAcademyPlan(input: Omit<AcademyPlan, 'id'> & { id?: string }): Promise<AcademyPlan> {
-  const config = academyConfigOrThrow()
-  const payload = {
-    academy_id: config.academyId,
-    name: input.name.trim(),
-    description: input.description.trim(),
-    price: input.price,
-    currency: input.currency || 'EGP',
-    billing_mode: input.billing_mode,
-    sessions_included: input.sessions_included,
-    duration_days: input.duration_days,
-    services: input.services,
-    features: input.features,
-    sort_order: input.sort_order,
-    is_active: input.is_active,
-    updated_at: new Date().toISOString(),
-  }
-  if (!payload.name || !Number.isFinite(payload.price) || payload.price < 0) throw new Error(localized('راجع اسم الباقة والسعر.','Check the plan name and price.'))
-  const query = input.id
-    ? getClient(config).from('plans').update(payload).eq('academy_id', config.academyId).eq('id', input.id)
-    : getClient(config).from('plans').insert(payload)
-  const { data, error } = await query.select('id,name,description,price,currency,billing_mode,sessions_included,duration_days,services,features,sort_order,is_active').single()
-  if (error) throw new Error(error.message)
-  return data as AcademyPlan
-}
-
-export async function assignAcademyPlan(studentId: string, planId: string): Promise<string> {
-  const config = academyConfigOrThrow()
-  const { data, error } = await getClient(config).rpc('admin_assign_student_plan', {
-    p_academy_id: config.academyId,
-    p_student_id: studentId,
-    p_plan_id: planId,
-  })
-  if (error) throw new Error(error.message)
-  return String(data)
-}
-
-export async function loadStudentPackageSummary(): Promise<AcademyStudentPackage | null> {
-  const config = readConfig()
-  if (!config) return null
-  const { data, error } = await getClient(config).rpc('academy_student_package_summary', { p_academy_id: config.academyId })
-  if (error) throw new Error(error.message)
-  const row = Array.isArray(data) ? data[0] : data
-  return row ? row as AcademyStudentPackage : null
-}
-
-
-export async function loadAcademyPersonUsername(personId: string, role: 'student' | 'teacher' | 'admin'): Promise<string | null> {
-  const config = readConfig()
-  if (!config || !personId) return null
-  const { data, error } = await getClient(config).rpc('get_academy_person_username', {
-    p_academy_id: config.academyId,
-    p_person_id: personId,
-    p_role: role,
-  })
-  if (error) throw new Error(error.message)
-  return typeof data === 'string' ? data : null
-}
-
-export async function setAcademyPersonUsername(personId: string, role: 'student' | 'teacher' | 'admin', username: string): Promise<string> {
-  const config = academyConfigOrThrow()
-  const clean = username.trim().toLowerCase()
-  if (!/^[a-z0-9_]{3,24}$/.test(clean)) throw new Error(localized('المعرّف يجب أن يكون من 3 إلى 24 حرفًا أو رقمًا أو _ فقط.','Username must be 3-24 characters using letters, numbers, or underscores.'))
-  const { data, error } = await getClient(config).rpc('admin_set_academy_person_username', {
-    p_academy_id: config.academyId,
-    p_person_id: personId,
-    p_role: role,
-    p_username: clean,
-  })
-  if (error) throw new Error(error.message)
-  return String(data)
 }

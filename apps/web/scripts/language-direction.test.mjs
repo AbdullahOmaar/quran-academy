@@ -19,7 +19,7 @@ test('English direction overrides the legacy RTL shell rules without changing ap
   assert.ok(styles.includes(':root[dir="ltr"] #academy-drawer.sidebar{'))
   assert.ok(styles.includes(':root[dir="ltr"] .app-main{'))
   assert.ok(styles.includes(':root[dir="ltr"] .app-topbar>.top-actions{'))
-  assert.match(app, /className="top-actions"><Link/)
+  assert.match(app, /className="top-actions"><button className="top-avatar top-avatar-button"/)
 })
 
 test('the language control switches both ways without a route reload', () => {
@@ -37,7 +37,8 @@ test('English LTR anchors the desktop drawer to the left and slides it in from t
 test('English app shell translates shared drawer and greeting labels', () => {
   assert.match(app, /t\('common\.mainMenu'\)/)
   assert.match(app, /t\('common\.preferences'\)/)
-  assert.match(app, /t\('common\.profile'\)/)
+  assert.match(app, /className="side-user-details drawer-profile-link"/)
+  assert.doesNotMatch(app, /t\('common\.profile'\)/)
   assert.match(app, /t\('common\.welcome'\)/)
 })
 
@@ -134,7 +135,7 @@ test('teacher and admin workflow actions expose English copy in the localization
     "uiText('التجويد','Tajweed')",
     "uiText('الطلاقة','Fluency')",
     "uiText('التركيز','Focus')",
-    "uiText('محادثة تجريبية · محفوظة على هذا الجهاز','Demo conversation · saved on this device')",
+    "uiText('محادثة محفوظة على هذا الجهاز','Conversation saved on this device')",
     "uiText('حاضر','Present')",
     "uiText('غائب','Absent')",
     "uiText('متأخر','Late')",
@@ -310,7 +311,7 @@ test('role route headings, descriptions, placeholders, and accessibility labels 
     "uiText('ستظهر هنا طلبات التأجيل التي يرسلها الطلاب.','Student postponement requests will appear here.')",
     "uiText('متابعة التشغيل','Operations monitoring')",
     "uiText('سجلات الأكاديمية','Academy records')",
-    "uiText('مراجعة الحضور والتسميع والورد وتقييمات المعلمين من بيانات الديمو المشتركة.','Review attendance, recitation, Wird, and teacher assessments from shared demo data.')",
+    "uiText('مراجعة الحضور والتسميع والورد وتقييمات المعلمين من السجلات المشتركة.','Review attendance, recitation, Wird, and teacher assessments from shared records.')",
     "uiText('لا توجد سجلات حضور','No attendance records')",
     "uiText('ستظهر هنا الحالات التي يسجلها المعلم يدويًا.','Statuses recorded manually by teachers will appear here.')",
     "uiText('لا توجد تقييمات','No assessments')",
