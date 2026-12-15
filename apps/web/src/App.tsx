@@ -588,8 +588,6 @@ function Chat({messages,setMessages,message,setMessage,contactName='الشيخ �
 function TeacherQuickActions({teacherName,teacherId,people,sessions,setSessions,setAssessments,attendance,setAttendance,wirdEntries,setWirdEntries}:{teacherName:string;teacherId:string;people:AcademyPerson[];sessions:SessionRecord[];setSessions:Dispatch<SetStateAction<SessionRecord[]>>;setAssessments:Dispatch<SetStateAction<TeacherAssessment[]>>;attendance:AttendanceRecord[];setAttendance:Dispatch<SetStateAction<AttendanceRecord[]>>;wirdEntries:WirdEntry[];setWirdEntries:Dispatch<SetStateAction<WirdEntry[]>>}){
  const available=sessions.filter(s=>personReferenceMatches(s.teacher,s.teacherId,teacherId,'معلم',people)&&s.status!=='cancelled').sort((a,b)=>((a.status==='completed'?1:0)-(b.status==='completed'?1:0))||(a.date+a.time).localeCompare(b.date+b.time));
  const [sessionId,setSessionId]=useState(available[0]?.id||'');
- const [activeSheet,setActiveSheet]=useState<'attendance'|'recitation'|null>(null);
- useEffect(()=>{setActiveSheet(null)},[session?.id,attendeeId]);
  const [clockNow,setClockNow]=useState(Date.now());
  useEffect(()=>{const timer=window.setInterval(()=>setClockNow(Date.now()),1000);return()=>window.clearInterval(timer)},[]);
  const session=available.find(s=>s.id===sessionId)||available[0];
@@ -598,6 +596,8 @@ function TeacherQuickActions({teacherName,teacherId,people,sessions,setSessions,
  const sessionClockMs=session&&Number.isFinite(sessionStartMs)?Math.max(0,session.status==='active'?clockNow-sessionStartMs:sessionStartMs-clockNow):0;
  const sessionClockLabel=session?`${String(Math.floor(sessionClockMs/3600000)).padStart(2,'0')}:${String(Math.floor(sessionClockMs%3600000/60000)).padStart(2,'0')}:${String(Math.floor(sessionClockMs%60000/1000)).padStart(2,'0')}`:'--:--:--';
  const [attendeeId,setAttendeeId]=useState(()=>participants[0]?.id||'');
+ const [activeSheet,setActiveSheet]=useState<'attendance'|'recitation'|null>(null);
+ useEffect(()=>{setActiveSheet(null)},[session?.id,attendeeId]);
  const attendee=participants.find(person=>person.id===attendeeId);
  useEffect(()=>{if(session&&!participants.some(person=>person.id===attendeeId))setAttendeeId(participants[0]?.id||'')},[session?.id,participants.map(person=>person.id).join('|'),attendeeId]);
  const [attendanceStatus,setAttendanceStatus]=useState<AttendanceRecord['status']|''>('');
