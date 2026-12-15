@@ -104,9 +104,13 @@ export async function broadcastAcademyQuranPosition(position: AcademyQuranPositi
     await new Promise<void>((resolve, reject) => {
       channel.subscribe(async (status: AcademyQuranRealtimeStatus, error?: Error) => {
         if (status === 'SUBSCRIBED') {
-          const result = await channel.send({ type: 'broadcast', event: 'quran-position', payload: position })
-          if (result === 'ok') resolve()
-          else reject(new Error(localized('رفض الخادم مزامنة موضع القراءة.','The server rejected the reading-position broadcast.')))
+          try {
+            const result = await channel.send({ type: 'broadcast', event: 'quran-position', payload: position })
+            if (result === 'ok') resolve()
+            else reject(new Error(localized('رفض الخادم مزامنة موضع القراءة.','The server rejected the reading-position broadcast.')))
+          } catch (error) {
+            reject(error instanceof Error ? error : new Error(localized('تعذرت مزامنة موضع القراءة.','Could not sync the reading position.')))
+          }
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
           reject(error || new Error(localized('تعذر الاتصال بقناة المصحف الحي.','Could not connect to the live Mushaf channel.')))
         }
