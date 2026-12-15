@@ -69,7 +69,7 @@ const assertShell=async(label,lang,theme)=>{
   const main=document.querySelector('.dashboard-content');
   const controls=['.top-avatar-button','.notification-wrap button','.top-translate-toggle'];
   const missing=controls.filter(s=>!top?.querySelector(s));
-  if(top?.querySelector('.top-avatar-button'))missing.push('legacy-mobile-menu');
+  if(top?.querySelector('.mobile-toggle'))missing.push('legacy-mobile-menu');
   const html=document.documentElement;
   return {width:innerWidth,documentWidth:html.scrollWidth,bodyWidth:document.body.scrollWidth,
     lang:html.lang,dir:html.dir,theme:html.dataset.theme,missing,
