@@ -188,6 +188,7 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
     await page.screenshot({path:path.join(out,'admin-dashboard-english-dark-390.png'),fullPage:true});
     await theme.click();
     if(await page.evaluate(()=>document.body.dataset.theme)!=='light') failures.push('admin/390: dark mode switch did not return to light');
+    await page.locator('.close-side').click();
     await page.locator('.top-translate-toggle').click();
     await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl'&&document.body.dir==='rtl');
 
