@@ -59,13 +59,17 @@ test('calendar localizes numeric time and date output while retaining 24-hour ti
   assert.match(calendar, /formatCalendarSessionDate/)
 })
 
-test('Zoom and Google Meet join controls never expose an invalid URL and explain availability separately', () => {
+test('Zoom and Google Meet join controls remain hidden until server verification succeeds', () => {
   const calendar = app.slice(app.indexOf('function CalendarView('), app.indexOf('\nfunction Journal(', app.indexOf('function CalendarView(')))
-  assert.match(calendar, /isValidMeetingUrl\(s\.meetingUrl,s\.meetingProvider\|\|'zoom'\)/)
-  assert.match(calendar, /canJoinSession\(s\)/)
-  assert.match(calendar, /رابط الاجتماع غير مُعد لهذه الحصة\./)
-  assert.match(calendar, /The meeting link becomes available 15 minutes before class/)
-  assert.match(calendar, /rel="noopener noreferrer"/)
+  assert.match(app, /function MeetingJoinControl\(\{session\}/)
+  assert.match(app, /verifyAcademySessionMeetingJoin\(session\.id\)/)
+  assert.match(app, /canJoinSession\(session,verification\)/)
+  assert.match(app, /meetingJoinLabel\(verification\.provider/)
+  assert.match(app, /isValidMeetingUrl\(value:string,provider\?:'zoom'\|'meet'\)/)
+  assert.match(calendar, /<MeetingJoinControl session=\{s\}\/>/)
+  assert.ok(app.includes("uiText('رابط الاجتماع غير مُعد لهذه الحصة.','The meeting link is not configured for this class.')"))
+  assert.doesNotMatch(calendar, /href=\{s\.meetingUrl\}/)
+  assert.match(app, /rel="noopener noreferrer"/)
 })
 
 

@@ -89,7 +89,7 @@ const captureSchedulingMatrix=async(label,route,prefix)=>{
  await page.setViewportSize({width:1440,height:1000});
 };
 
-const logout=async()=>{await page.setViewportSize({width:390,height:844});await page.locator('.screen-menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click();await page.waitForURL('**/login',{timeout:10000})};
+const logout=async()=>{await page.setViewportSize({width:390,height:844});await page.evaluate(()=>document.querySelectorAll('.lesson-bottom-sheet[open]').forEach(el=>{el.open=false}));await page.locator('.lesson-bottom-sheet[open]').waitFor({state:'detached',timeout:2000}).catch(()=>{});await page.locator('.screen-menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click({timeout:10000});await page.waitForURL('**/login',{timeout:10000})};
 try{
  const loggedOutPageErrors=[];
  page.on('pageerror',error=>loggedOutPageErrors.push(error.message));
@@ -117,7 +117,7 @@ try{
   const teacherPendingNode=page.locator('.teacher-overview .compact-stats article:nth-child(3) b');
   if(await teacherPendingNode.getAttribute('class')!=='pending-count')throw new Error('Teacher zero must not use a special zero badge class');
   if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Drawer must be closed by default');
-  if(await page.locator('.teacher-quick-actions,.quick-attendance,.quick-recitation').count())throw new Error('Attendance and recitation forms must not render on the overview');
+  if(await page.locator('.teacher-quick-actions,.lesson-bottom-sheet,.quick-recitation').count())throw new Error('Attendance and recitation forms must not render on the overview');
   const order=await page.locator('.teacher-overview').evaluate(root=>['.compact-stats','.compact-links','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
   if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
  });
@@ -208,12 +208,12 @@ try{
  await check('Teacher session page contains session controls while overview stays free of forms',async()=>{
   await page.getByRole('heading',{name:'الحصص والجلسات'}).waitFor();
   await page.locator('.teacher-quick-actions').waitFor();
-  await page.locator('.quick-attendance').waitFor();
+  await page.locator('.lesson-bottom-sheet').waitFor();
   await page.locator('.quick-recitation').waitFor();
  });
  await check('Session lifecycle blocks early start and allows start inside the configured window',async()=>{await page.evaluate(()=>{const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');const now=new Date();now.setDate(now.getDate()+2);const pad=(v)=>String(v).padStart(2,'0');const target=rows.find(s=>s.id==='session-001');if(!target)throw new Error('session-001 fixture missing');target.date=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());target.time=pad(now.getHours())+':'+pad(now.getMinutes());target.duration=45;target.status='planned';localStorage.setItem('ward-sessions-v1',JSON.stringify(rows))});await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();const start=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});if(!(await start.isDisabled()))throw new Error('A session two days in the future must not be startable');await page.evaluate(()=>{const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');const now=new Date();now.setMinutes(now.getMinutes()-5);const pad=(v)=>String(v).padStart(2,'0');const target=rows.find(s=>s.id==='session-001');target.date=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());target.time=pad(now.getHours())+':'+pad(now.getMinutes());localStorage.setItem('ward-sessions-v1',JSON.stringify(rows))});await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();const ready=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});if(await ready.isDisabled())throw new Error('Session inside the allowed start window should be startable');await ready.click();await page.getByText('الحصة جارية الآن').waitFor()});
  await check('Quick recitation is unavailable before attendance is recorded',async()=>{const button=page.locator('.quick-recitation .quick-save-btn');if(!(await button.isDisabled()))throw new Error('Quick recitation must remain disabled before attendance is recorded.');});
- await check('Teacher records attendance',async()=>{await page.locator('.quick-attendance select').selectOption('absent');await page.locator('.quick-attendance .quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: غائب').waitFor();const recitation=page.locator('.quick-recitation .quick-save-btn');if(!(await recitation.isDisabled()))throw new Error('An absent student must not receive a quick recitation record.');await page.locator('.quick-attendance select').selectOption('present');await page.locator('.quick-attendance .quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: حاضر').waitFor()});
+ await check('Teacher records attendance',async()=>{await page.locator('.lesson-bottom-sheet').evaluate(el=>{el.open=true});await page.locator('.lesson-bottom-sheet select').selectOption('absent');await page.locator('.lesson-bottom-sheet .quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: غائب').waitFor();const recitation=page.locator('.quick-recitation .quick-save-btn');if(!(await recitation.isDisabled()))throw new Error('An absent student must not receive a quick recitation record.');await page.locator('.lesson-bottom-sheet select').selectOption('present');await page.locator('.lesson-bottom-sheet .quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: حاضر').waitFor()});
  await check('Teacher records one recitation only after attendance in an active session',async()=>{const button=page.locator('.quick-recitation .quick-save-btn');await button.click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').some(row=>row.sessionId==='session-001'&&row.student==='يوسف محمد'));if(!(await button.isDisabled()))throw new Error('Recitation must be disabled after the first saved result for this student/session');const rows=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').filter(row=>row.sessionId==='session-001'&&row.student==='يوسف محمد'));if(rows.length!==1)throw new Error('Duplicate recitation rows were created: '+rows.length)});
  await check('Teacher finishes session',async()=>{await page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'إنهاء الحصة'}).click();await page.getByText('الحصة مكتملة').waitFor()});
  await page.evaluate(()=>{
@@ -472,7 +472,8 @@ try{
    await ready.click();await page.getByText('الحصة جارية الآن').waitFor();
    for(const studentId of ['s1','s3','s5']){
     await page.locator('.teacher-quick-actions .quick-session-select select').nth(1).selectOption(studentId);
-    const attendance=page.locator('.teacher-quick-actions .quick-attendance');
+    const attendance=page.locator('.teacher-quick-actions .lesson-bottom-sheet');
+    await attendance.evaluate(el=>{el.open=true});
     await attendance.locator('select').selectOption('present');
     await attendance.locator('.quick-save-btn').click();
     await attendance.getByText('الحالة المسجلة حاليًا: حاضر').waitFor();

@@ -1,5 +1,6 @@
 name: TypeScript build
 on:
+  workflow_dispatch:
   pull_request:
     branches:
       - main
@@ -53,6 +54,9 @@ jobs:
       - name: Capture responsive profile screenshots and assert shell geometry
         run: node scripts/visual-layout.mjs
         working-directory: apps/web
+      - name: Capture student and teacher lesson detail screenshots at 390px
+        run: node scripts/lesson-detail-visual.mjs
+        working-directory: apps/web
       - name: Capture deployed live homepage at 390px in Arabic and English
         run: node scripts/live-home-390.mjs
         working-directory: apps/web
@@ -84,6 +88,7 @@ jobs:
         with:
           name: responsive-profile-visual-proof
           path: |
+            apps/web/artifacts/lesson-detail/
             apps/web/artifacts/profile-layout/
             apps/web/artifacts/academy-scenario/
             apps/web/artifacts/teacher-calendar/
