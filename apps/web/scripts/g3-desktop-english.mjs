@@ -55,11 +55,13 @@ const assertDesktop=async(label)=>{
  return m;
 };
 const evidence=[];
+const demoEmails={student:'youssef@ward.demo',teacher:'ahmed@ward.demo',admin:'admin@ward.demo'};
 for(const role of roles){
- await page.goto(origin,{waitUntil:'domcontentloaded'});await waitReady();
- const demoButton=page.getByRole('button',{name:new RegExp('(?:جرّب كـ\\s*'+role.label+'|Continue as\\s*'+role.demoLabel+')','i')});
- await demoButton.click();
- await page.goto(origin+role.home,{waitUntil:'domcontentloaded'});await waitReady();
+ await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});await waitReady();
+ await page.locator('.login-card input[type="email"]').fill(demoEmails[role.key]);
+ await page.locator('.login-card input[type="password"]').fill('ward123');
+ await page.locator('.login-card button[type="submit"]').click();
+ await page.waitForURL(url=>url.pathname===role.home,{timeout:10000});await waitReady();
  await setEnglish();
  for(const [name,route] of role.routes){
   await page.goto(origin+route,{waitUntil:'domcontentloaded'});await waitReady();
@@ -67,6 +69,9 @@ for(const role of roles){
   await page.screenshot({path:path.join(out,role.key+'-'+name+'-en-desktop-1440.png'),fullPage:true});
   evidence.push({role:role.key,route:name,...metrics});
  }
+ await page.locator('.top-avatar-button').click();
+ await page.locator('#academy-drawer .drawer-logout').click();
+ await page.waitForURL('**/login',{timeout:10000});
 }
 if(runtimeErrors.length) throw new Error('Desktop English runtime errors: '+JSON.stringify(runtimeErrors));
 fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({origin,viewport:1440,language:'en',roles:roles.map(r=>r.key),screenshots:fs.readdirSync(out).filter(f=>f.endsWith('.png')),runtimeErrors,evidence},null,2));
