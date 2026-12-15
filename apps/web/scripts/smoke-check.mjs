@@ -45,10 +45,10 @@ assert.ok(app.includes('try{localStorage.setItem(key,JSON.stringify(value))}')&&
 console.log('PASS: authenticated typed operations remain separate from device-local cache state.')
 
 assert.ok(app.includes('رحلتك مع القرآن<br/><em>تبدأ بوِرد</em>')&&app.includes('className="landing-hero"'),'Homepage must retain the approved Wird journey hero')
-assert.ok(app.includes('onClick={()=>onDemoLogin(u)}'),'Demo account cards must perform one-click login')
-assert.ok(app.includes('<HomePage onDemoLogin={login} allowDemo={demoMode}/>'),'Homepage demo shortcuts must use the explicit demo-mode gate')
-assert.ok(app.includes("role:'student'") && app.includes("role:'teacher'") && app.includes("role:'admin'"),'All three demo roles must be present')
-console.log('PASS: homepage exposes one-click student, teacher and admin demo accounts.')
+assert.ok(app.includes('className="hero-cta"')&&app.includes('to="/login"'),'Homepage must expose one primary login CTA')
+assert.ok(!app.includes('onDemoLogin')&&!app.includes('allowDemo'),'Public homepage must not expose demo account shortcuts')
+assert.ok(app.includes("role:'student'") && app.includes("role:'teacher'") && app.includes("role:'admin'"),'Demo role fixtures must remain available internally')
+console.log('PASS: homepage has one login CTA and no public demo account chooser.')
 
 assert.ok(app.includes("ward-chat-threads-v1") && app.includes('studentChatKey') && app.includes('teacherChatKey') && app.includes('setChatThreads'),'Student and teacher chat must use persistent threads keyed by the exact student/teacher pair')
 assert.ok(app.includes("ward-journal-v1") && app.includes('setWirdEntries'),'Student journal must persist across reloads and roles')
