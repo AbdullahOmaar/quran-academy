@@ -324,6 +324,79 @@ function getClient(config: SyncConfig): any {
   }
   return client
 }
+export type AcademyQuranPosition = {
+  sessionId: string
+  wordId: string
+  surahId: number
+  ayahNumber: number
+  sequence: number
+  sentAt: string
+}
+export type AcademyQuranRealtimeStatus = 'SUBSCRIBED' | 'CHANNEL_ERROR' | 'TIMED_OUT' | 'CLOSED'
+
+function validateQuranPosition(position: AcademyQuranPosition): void {
+  if (!position || typeof position.sessionId !== 'string' || !position.sessionId.trim()) throw new Error(localized('معرّف الحصة غير صالح.','Invalid lesson identifier.'))
+  if (typeof position.wordId !== 'string' || !position.wordId.trim() || position.wordId.length > 180) throw new Error(localized('مرجع الكلمة غير صالح.','Invalid Quran word reference.'))
+  if (!Number.isSafeInteger(position.surahId) || position.surahId < 1 || position.surahId > 114) throw new Error(localized('رقم السورة غير صالح.','Invalid surah number.'))
+  if (!Number.isSafeInteger(position.ayahNumber) || position.ayahNumber < 1 || position.ayahNumber > 300) throw new Error(localized('رقم الآية غير صالح.','Invalid ayah number.'))
+  if (!Number.isSafeInteger(position.sequence) || position.sequence < 1) throw new Error(localized('تسلسل المزامنة غير صالح.','Invalid sync sequence.'))
+  if (!Number.isFinite(Date.parse(position.sentAt))) throw new Error(localized('وقت المزامنة غير صالح.','Invalid sync timestamp.'))
+}
+
+/** Subscribe to a private, session-scoped topic. RLS on realtime.messages is the authorization boundary. */
+export async function subscribeAcademyQuranPosition(
+  sessionId: string,
+  onPosition: (position: AcademyQuranPosition) => void,
+  onStatus: (status: AcademyQuranRealtimeStatus, error?: string) => void,
+): Promise<() => void> {
+  const config = readConfig()
+  if (!config) throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'))
+  if (!sessionId.trim()) throw new Error(localized('معرّف الحصة غير صالح.','Invalid lesson identifier.'))
+  const supabase = getClient(config)
+  const { data: { user }, error: authError } = await supabase.auth.getUser()
+  if (authError || !user) throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'))
+  const channel = supabase.channel(`lesson:${sessionId}:quran-position`, { config: { private: true, broadcast: { ack: true, self: false } } })
+    .on('broadcast', { event: 'quran-position' }, ({ payload }: { payload: AcademyQuranPosition }) => {
+      try {
+        validateQuranPosition(payload)
+        if (payload.sessionId !== sessionId) return
+        onPosition(payload)
+      } catch { /* Ignore malformed or cross-session payloads. */ }
+    })
+  channel.subscribe((status: AcademyQuranRealtimeStatus, error?: Error) => onStatus(status, error?.message))
+  return () => { void supabase.removeChannel(channel) }
+}
+
+/** Broadcast is accepted only after the private channel is subscribed; server RLS decides who may publish. */
+export async function broadcastAcademyQuranPosition(position: AcademyQuranPosition): Promise<void> {
+  validateQuranPosition(position)
+  const config = readConfig()
+  if (!config) throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'))
+  const supabase = getClient(config)
+  const { data: { user }, error: authError } = await supabase.auth.getUser()
+  if (authError || !user) throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'))
+  const channel = supabase.channel(`lesson:${position.sessionId}:quran-position`, { config: { private: true, broadcast: { ack: true, self: false } } })
+  try {
+    await new Promise<void>((resolve, reject) => {
+      channel.subscribe(async (status: AcademyQuranRealtimeStatus, error?: Error) => {
+        if (status === 'SUBSCRIBED') {
+          try {
+            const result = await channel.send({ type: 'broadcast', event: 'quran-position', payload: position })
+            if (result === 'ok') resolve()
+            else reject(new Error(localized('رفض الخادم مزامنة موضع القراءة.','The server rejected the reading-position broadcast.')))
+          } catch (error) {
+            reject(error instanceof Error ? error : new Error(localized('تعذرت مزامنة موضع القراءة.','Could not sync the reading position.')))
+          }
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          reject(error || new Error(localized('تعذر الاتصال بقناة المصحف الحي.','Could not connect to the live Mushaf channel.')))
+        }
+      })
+    })
+  } finally {
+    await supabase.removeChannel(channel)
+  }
+}
+
 export type AcademyMeetingJoinVerification = { eligible:boolean; configured:boolean|null; provider:'zoom'|'meet'|null; joinUrl:string|null; serverNow:string|null }
 
 /** The database RPC is authoritative for role, provider, and timing; never fall back to browser time. */
