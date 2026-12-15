@@ -28,7 +28,7 @@ for(const role of ['student','teacher']){
    width:document.documentElement.scrollWidth,
    viewport:innerWidth,
    title:document.querySelector('.lesson-detail-hero h1')?.textContent||'',
-   hasMeetingUrl:[...document.querySelectorAll('a[href]')].some(a=>/meet\\.google|zoom\\.us/.test(a.href)),
+   hasMeetingUrl:[...document.querySelectorAll('a[href]')].some(a=>/meet\.google|zoom\.us/.test(a.href)),
    hasHiddenState:Boolean(document.querySelector('.meeting-hidden-state')),
    hasRoleControls:Boolean(document.querySelector('.teacher-quick-actions'))
   }));
