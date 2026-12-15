@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, type ReactNode, type FormEvent, type ChangeEvent, type Dispatch, type SetStateAction } from 'react'
-import { signInAcademy, signOutAcademy, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, loadAcademyUsername, updateAcademyUsername, loadAcademyWorkspaceSnapshot, loadAcademyProfileSocial, createAcademyProfilePost, saveAcademyProfileIntroVideo, addAcademyProfilePlaylistVideo, deleteAcademyProfileVideo, createAcademyMember, enqueueAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications, sendAcademyNotification, markAcademyNotificationRead, loadAcademyProfileModeration, reviewAcademyProfileContent, reviewAcademyTeacherReview, requestAcademyPasswordReset, getAcademyRecoverySession, updateAcademyPassword, loadAcademyChatMessages, sendAcademyChatMessage, verifyAcademySessionMeetingJoin } from './lib/sync'
+import { signInAcademy, signOutAcademy, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, loadAcademyUsername, updateAcademyUsername, loadAcademyPlans, loadAcademyWorkspaceSnapshot, loadAcademyProfileSocial, createAcademyProfilePost, saveAcademyProfileIntroVideo, addAcademyProfilePlaylistVideo, deleteAcademyProfileVideo, createAcademyMember, enqueueAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications, sendAcademyNotification, markAcademyNotificationRead, loadAcademyProfileModeration, reviewAcademyProfileContent, reviewAcademyTeacherReview, requestAcademyPasswordReset, getAcademyRecoverySession, updateAcademyPassword, loadAcademyChatMessages, sendAcademyChatMessage, verifyAcademySessionMeetingJoin } from './lib/sync'
 import { Link, Navigate, Route, Routes, useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { localizeEmptyText, readLanguage, translate, type Language } from './i18n'
 import LearningModulesPage from './LearningModulesPage'
@@ -234,6 +234,15 @@ function Button({children,onClick,kind='primary',type='button',disabled=false}:{
 function PublicHeader(){const {language,setLanguage,t}=useAcademyLanguage();return <header className="public-header wrap"><Brand/><div className="public-header-actions"><button type="button" className="public-language-toggle" onClick={()=>setLanguage(language==='ar'?'en':'ar')} aria-label={language==='ar'?'Switch language to English':'تغيير اللغة إلى العربية'}>{language==='ar'?'EN':'عربي'}</button><Link className="btn primary small" to="/login">{t('public.login')} <ArrowLeft size={16}/></Link></div></header>}
 function Footer(){const {t}=useAcademyLanguage();return <footer className="footer"><div className="wrap foot-inner"><Brand/><p>{t('public.footer')}</p><span>© 2026 وِرد أكاديمي</span></div></footer>}
 
+
+function PublicPlans(){
+ const [plans,setPlans]=useState<Awaited<ReturnType<typeof loadAcademyPlans>>>([]);
+ useEffect(()=>{let active=true;void loadAcademyPlans(true).then(rows=>{if(active)setPlans(rows)}).catch(()=>{if(active)setPlans([])});return()=>{active=false}},[]);
+ if(!plans.length)return null;
+ return <section className="public-plans-section"><div className="wrap"><div className="public-plans-heading"><span className="eyebrow">{uiText('مسارات تناسب رحلتك','Plans for your journey')}</span><h2>{uiText('اختر باقتك مع القرآن','Choose your Quran learning plan')}</h2><p>{uiText('باقات واضحة للحفظ والمراجعة والمتابعة.','Clear plans for memorization, revision and follow-up.')}</p></div><div className="public-plans-grid">{plans.map(plan=><article className={plan.isFeatured?'public-plan-card featured':'public-plan-card'} key={plan.id}><span className="public-plan-kicker">{plan.isFeatured?uiText('باقة مميزة','Featured plan'):uiText('باقة تعليمية','Learning plan')}</span><h3>{plan.name}</h3><p>{plan.description}</p><strong>{plan.price.toLocaleString(languageLocale())} {plan.currency}</strong><small>{plan.sessionsIncluded===null?uiText('حصص غير محدودة', 'Unlimited sessions'):`${plan.sessionsIncluded} ${uiText('حصة','sessions')}`} · {plan.durationDays} {uiText('يوم','days')}</small><ul>{[...plan.services,...plan.features].slice(0,6).map((item,index)=><li key={index}>{item}</li>)}</ul></article>)}</div></div></section>
+}
+function languageLocale(){return readLanguage()==='ar'?'ar-EG':'en-US'}
+
 function HomePage({onDemoLogin,allowDemo}:{onDemoLogin:(u:User)=>void;allowDemo:boolean}){const {language,t}=useAcademyLanguage();return <div className="public-page" dir={language==='ar'?'rtl':'ltr'}><PublicHeader/><main>
   <section className="landing-hero">
     <div className="hero-pattern"/>
@@ -250,7 +259,7 @@ function HomePage({onDemoLogin,allowDemo}:{onDemoLogin:(u:User)=>void;allowDemo:
       </div>
     </div>
   </section>
-<section className="landing-bottom"><div className="wrap landing-points"><div><span><GraduationCap/></span><b>{t('public.featureLearning')}</b><small>{t('public.featureLearningDesc')}</small></div><div><span><CalendarDays/></span><b>{t('public.featureSchedule')}</b><small>{t('public.featureScheduleDesc')}</small></div><div><span><BookOpen/></span><b>{t('public.featureJourney')}</b><small>{t('public.featureJourneyDesc')}</small></div><div><span><MessageCircle/></span><b>{t('public.featureCommunication')}</b><small>{t('public.featureCommunicationDesc')}</small></div></div></section>
+<PublicPlans/><section className="landing-bottom"><div className="wrap landing-points"><div><span><GraduationCap/></span><b>{t('public.featureLearning')}</b><small>{t('public.featureLearningDesc')}</small></div><div><span><CalendarDays/></span><b>{t('public.featureSchedule')}</b><small>{t('public.featureScheduleDesc')}</small></div><div><span><BookOpen/></span><b>{t('public.featureJourney')}</b><small>{t('public.featureJourneyDesc')}</small></div><div><span><MessageCircle/></span><b>{t('public.featureCommunication')}</b><small>{t('public.featureCommunicationDesc')}</small></div></div></section>
 </main><Footer/></div>}
 
 function LoginPage({onLogin,people,authConfigured,demoMode}:{onLogin:(u:User)=>void;people:AcademyPerson[];authConfigured:boolean;demoMode:boolean}) {
