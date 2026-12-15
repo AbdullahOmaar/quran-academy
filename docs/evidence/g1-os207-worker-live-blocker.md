@@ -54,3 +54,43 @@ Until live proof is captured, G1 issues #36 and #52 remain open. Still required:
 - The checked-in handler still requires `OS207_WORKER_SECRET` (minimum 32 bytes) before constructing its service-role client. The connected Supabase tool surface has no secure function-secret setter or direct function invocation action. No secret was changed or requested in chat.
 - A read-only log query attempt could not return evidence because the selected log query referenced a nonexistent `metadata` column; it did not issue an HTTP request. Do not interpret this as a worker response or invocation.
 - Thus deployment automation and database CI are now directly confirmed, but live worker HTTP/authenticated queue processing, HTTP-triggered retry/lease transition, two-device read-after-write, and normalized RLS/storage isolation remain unproven. Keep #36 and #52 OPEN.
+
+
+## Follow-up verification — 2026-12-15 (PR #142 deployment)
+
+### Automatic deployment and public live desktop English
+
+- PR #142 merged at `437f2c757b3165e6fd82feb63abccae8f981eb79`.
+- Automatic `Deploy wirdacademy` run `49461719421` completed SUCCESS (run #261).
+- The deployment-triggered `Live filled demo 390px verification` run `49461740454` completed SUCCESS (run #33).
+- Its public desktop English step passed against `https://wirdacademy.pages.dev`, not localhost:
+  - HTTP 200
+  - viewport / document / body widths: 1440px
+  - `lang=en`, `dir=ltr`, `body.dir=ltr`
+  - heading: `Your Quran journeystarts with Wird`
+  - `runtimeErrors=[]`
+- Screenshot artifact: `live-home-desktop-english`, artifact ID `16843241788`; summary and screenshot are attached to workflow run `49461740454`.
+- Scope is the public homepage. This is **not** an authenticated student/teacher/admin role-matrix pass.
+
+### Authenticated demo / G3 role routes
+
+- Artifact `g3-live-desktop-english`, ID `16842987241`, explicitly records `blocked_missing_owner_managed_credentials`.
+- All six owner-managed secret names are absent: student/teacher/admin email and password.
+- Authenticated desktop role verification and authenticated 390px role screenshots were skipped. The public homepage checks did run and pass.
+- No accounts were created, passwords changed, or localStorage/demo authentication substituted.
+
+### Live backend observations
+
+- A read-only query of the canonical project's Edge logs for the preceding 24 hours returned 2,946 Edge requests, 987 REST requests, 3 distinct authenticated user IDs, 7 distinct user-agent strings, and **0** requests to `/functions/v1/process-offline-operations`.
+- This traffic count is not proof of two-device read-after-write synchronization: it does not correlate a write on one device to a read on another device.
+- Live policy catalog inspection confirms scoped policies are present on the normalized `quran_academy` tables. Storage object policies for `profile-media` constrain read/insert/update/delete to the authenticated user's own first folder segment. This is catalog evidence only; no two-account negative access test or authenticated Storage upload/download isolation test was run.
+- The deployed worker remains ACTIVE v1 with `verify_jwt=false`. Its live handler requires `OS207_WORKER_SECRET` (minimum 32 bytes) in `x-os207-worker-secret` before constructing the service-role client. No Worker HTTP request was observed in the log window; therefore there is no HTTP authentication, queue processing, retry, or lease evidence from this run.
+
+### Gate decision
+
+- G3 public desktop English homepage: **PASS**.
+- G3 authenticated desktop English role matrix: **BLOCKED** by missing owner-managed credentials.
+- G1 Worker HTTP/retry/lease: **NOT PROVEN** (zero matching Worker requests).
+- G1 two-device sync: **NOT PROVEN** (aggregate traffic counts are insufficient).
+- G1 normalized RLS/storage: **PARTIAL STATIC EVIDENCE ONLY** (policies catalogued; live cross-tenant and storage access tests outstanding).
+- Keep issues #36 and #52 OPEN. Do not use this document, aggregate logs, or CI fixtures as a substitute for the missing live acceptance tests.
