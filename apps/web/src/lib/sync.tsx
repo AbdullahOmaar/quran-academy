@@ -51,7 +51,7 @@ export type AcademyAuthIdentity = {
   id: string
   authUserId: string
   name: string
-  role: 'student' | 'teacher' | 'admin' | 'admin'
+  role: 'student' | 'teacher' | 'admin' | 'admin' | 'admin'
   email: string
   title: string
 }
@@ -663,7 +663,7 @@ export type AcademyMemberInvite = {
   name: string
   email: string
   phone: string
-  role: 'student' | 'teacher'
+  role: 'student' | 'teacher' | 'admin'
   studentId?: string
   branchId?: string
 }
@@ -674,7 +674,7 @@ export async function createAcademyMember(input: AcademyMemberInvite): Promise<{
   name: string
   email: string
   phone: string
-  role: 'student' | 'teacher'
+  role: 'student' | 'teacher' | 'admin'
   invitationSent: boolean
 }> {
   const config = readConfig()
@@ -1127,7 +1127,7 @@ export async function loadStudentPackageSummary(): Promise<AcademyStudentPackage
 }
 
 
-export async function loadAcademyPersonUsername(personId: string, role: 'student' | 'teacher'): Promise<string | null> {
+export async function loadAcademyPersonUsername(personId: string, role: 'student' | 'teacher' | 'admin'): Promise<string | null> {
   const config = readConfig()
   if (!config || !personId) return null
   const { data, error } = await getClient(config).rpc('get_academy_person_username', {
@@ -1139,7 +1139,7 @@ export async function loadAcademyPersonUsername(personId: string, role: 'student
   return typeof data === 'string' ? data : null
 }
 
-export async function setAcademyPersonUsername(personId: string, role: 'student' | 'teacher', username: string): Promise<string> {
+export async function setAcademyPersonUsername(personId: string, role: 'student' | 'teacher' | 'admin', username: string): Promise<string> {
   const config = academyConfigOrThrow()
   const clean = username.trim().toLowerCase()
   if (!/^[a-z0-9_]{3,24}$/.test(clean)) throw new Error(localized('المعرّف يجب أن يكون من 3 إلى 24 حرفًا أو رقمًا أو _ فقط.','Username must be 3-24 characters using letters, numbers, or underscores.'))
