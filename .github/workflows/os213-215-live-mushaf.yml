@@ -3,6 +3,9 @@ on:
   push:
     branches:
       - feat/os213-215-live-mushaf-contract
+  pull_request:
+    branches:
+      - feat/wird-lesson-experience-phase1
   workflow_dispatch:
 permissions:
   contents: read
