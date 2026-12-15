@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 
 const app = readFileSync('src/App.tsx', 'utf8');
 const css = readFileSync('src/design-system.css', 'utf8');
-const forms = app.match(/<details className="form-disclosure"/g) || [];
-assert.equal(forms.length, 10, 'all current form disclosures are covered by the shared bottom-sheet style');
+const forms = app.match(/<details className="form-disclosure(?:\\s[^\"]*)?"/g) || [];
+assert.equal(forms.length, 13, 'all current form disclosures, including social-profile variants, are covered by the shared bottom-sheet style');
 assert.match(css, /details\.form-disclosure\[open\]\s*\{/);
 assert.match(css, /width:100vw!important/);
 assert.match(css, /justify-content:flex-end!important/);
