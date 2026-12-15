@@ -29,11 +29,15 @@ const assertDesktop=async(label)=>{
   const selectors=['.top-avatar-button','.notification-wrap button','.top-translate-toggle'];
   const controls=selectors.map(s=>top?.querySelector(s));
   const order=controls.every(Boolean)&&controls[0].compareDocumentPosition(controls[1])&Node.DOCUMENT_POSITION_FOLLOWING&&controls[1].compareDocumentPosition(controls[2])&Node.DOCUMENT_POSITION_FOLLOWING;
-  const nav=document.querySelector('.side-nav')?.textContent||'';
+  const navElement=document.querySelector('.side-nav');
+  const nav=navElement?.textContent||'';
+  const navRect=navElement?.getBoundingClientRect();
+  const navVisible=!!navElement&&getComputedStyle(navElement).display!=='none'&&getComputedStyle(navElement).visibility!=='hidden'&&!!navRect&&navRect.width>0&&navRect.height>0;
+  const screenMenu=!!document.querySelector('.dashboard-content .screen-menu-toggle');
   const openForms=[...document.querySelectorAll('details.form-disclosure[open]')].length;
-  return {width:innerWidth,documentWidth:root.scrollWidth,bodyWidth:document.body.scrollWidth,lang:root.lang,dir:root.dir,bodyDir:document.body.dir,theme:root.dataset.theme,appBarControls:controls.filter(Boolean).length,order:!!order,nav,openForms,main:(()=>{const r=document.querySelector('.app-main')?.getBoundingClientRect();return r?{left:r.left,right:r.right,width:r.width}:null})()};
+  return {width:innerWidth,documentWidth:root.scrollWidth,bodyWidth:document.body.scrollWidth,lang:root.lang,dir:root.dir,bodyDir:document.body.dir,theme:root.dataset.theme,appBarControls:controls.filter(Boolean).length,order:!!order,nav,navVisible,screenMenu,openForms,main:(()=>{const r=document.querySelector('.app-main')?.getBoundingClientRect();return r?{left:r.left,right:r.right,width:r.width}:null})()};
  });
- if(m.width!==1440||m.documentWidth>1440||m.bodyWidth>1440||m.lang!=='en'||m.dir!=='ltr'||m.bodyDir!=='ltr'||m.appBarControls!==3||!m.order||m.openForms!==0||!m.nav.includes('Overview')||!m.main||m.main.left<0||m.main.right>1441) throw new Error(label+' desktop English contract failed '+JSON.stringify(m));
+ if(m.width!==1440||m.documentWidth>1440||m.bodyWidth>1440||m.lang!=='en'||m.dir!=='ltr'||m.bodyDir!=='ltr'||m.appBarControls!==3||!m.order||m.openForms!==0||!m.nav.includes('Overview')||!m.navVisible||!m.screenMenu||!m.main||m.main.left<0||m.main.right>1441) throw new Error(label+' desktop English contract failed '+JSON.stringify(m));
  return m;
 };
 const evidence=[];
