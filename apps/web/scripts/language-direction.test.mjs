@@ -67,7 +67,7 @@ test('Zoom and Google Meet join controls remain hidden until server verification
   assert.match(app, /meetingJoinLabel\(verification\.provider/)
   assert.match(app, /isValidMeetingUrl\(value:string,provider\?:'zoom'\|'meet'\)/)
   assert.match(calendar, /<MeetingJoinControl session=\{s\}\/>/)
-  assert.match(app, /uiText\('رابط الاجتماع غير مُعد لهذه الحصة\.' ,'The meeting link is not configured for this class\.'\)|uiText\('رابط الاجتماع غير مُعد لهذه الحصة\.' ,'The meeting link is not configured for this class\.'\)/)
+  assert.ok(app.includes("uiText('رابط الاجتماع غير مُعد لهذه الحصة.','The meeting link is not configured for this class.')"))
   assert.doesNotMatch(calendar, /href=\{s\.meetingUrl\}/)
   assert.match(app, /rel="noopener noreferrer"/)
 })
