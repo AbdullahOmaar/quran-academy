@@ -39,10 +39,12 @@ async function verifyRole(role) {
   page.setDefaultTimeout(8000);
   page.setDefaultNavigationTimeout(12000);
   const runtimeErrors = [];
+  let stage = 'login';
   page.on('pageerror', error => runtimeErrors.push(error.message));
 
   try {
     await login(page, role);
+    stage = 'capture initial shell';
     await page.evaluate(() => {
       window.__wirdShellNodes = {
         topbar: document.querySelector('.app-topbar'),
@@ -75,6 +77,7 @@ async function verifyRole(role) {
     await page.evaluate(() => { window.scrollTo(0, 320); window.dispatchEvent(new Event('scroll')); });
     await page.waitForFunction(() => !document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
 
+    stage = 'navigate without remounting shell';
     if (role === 'student') {
       await page.locator('.mobile-bottom-nav a[href="/student/learning"]').click();
       await page.waitForURL(url => url.pathname === '/student/learning');
@@ -86,6 +89,9 @@ async function verifyRole(role) {
       await page.waitForFunction(() => !document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
     }
 
+    stage = 'wait for shell restoration after route change';
+    await page.waitForFunction(() => !document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
+    stage = 'assert shell identity';
     const identity = await page.evaluate(() => ({
       topbarPreserved: window.__wirdShellNodes.topbar === document.querySelector('.app-topbar'),
       bottomNavPreserved: window.__wirdShellNodes.bottomNav === document.querySelector('.mobile-bottom-nav'),
@@ -103,7 +109,7 @@ async function verifyRole(role) {
     if (runtimeErrors.length) failures.push(role + ': runtime errors: ' + runtimeErrors.join(' | '));
     console.log('PASS persistent shell', role, { initial, stickyTop, identity });
   } catch (error) {
-    failures.push(role + ': ' + error.message);
+    failures.push(role + ' [' + stage + ']: ' + error.message);
     await page.screenshot({ path: path.join(out, role + '-failure-390.png'), fullPage: true }).catch(() => {});
   } finally {
     await page.close();
