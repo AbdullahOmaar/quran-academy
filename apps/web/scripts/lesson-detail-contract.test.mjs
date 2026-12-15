@@ -44,3 +44,13 @@ test('lesson page collapses to one column on mobile',()=>{
  assert.match(styles,/\.lesson-detail-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  assert.match(styles,/@media\(max-width:700px\)\{\.lesson-detail-grid\{grid-template-columns:minmax\(0,1fr\)\}/);
 });
+
+test('teacher attendance and recitation forms are separate closed-by-default Bottom Sheets',()=>{
+ const start=app.indexOf('function TeacherQuickActions(');
+ const end=app.indexOf('function TeacherPage(',start);
+ const actions=app.slice(start,end);
+ assert.match(actions,/open=\\{activeSheet===\\'attendance\\'\\}/);
+ assert.match(actions,/open=\\{activeSheet===\\'recitation\\'\\}/);
+ assert.match(actions,/setActiveSheet\\(activeSheet===/);
+ assert.match(styles,/\\.lesson-bottom-sheet\\[open\\]\\{position:fixed/);
+});
