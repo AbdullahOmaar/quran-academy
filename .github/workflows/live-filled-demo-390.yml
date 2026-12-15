@@ -29,6 +29,11 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+      - name: Verify live desktop English student, teacher and admin role matrix
+        run: node scripts/g3-desktop-english.mjs
+        working-directory: apps/web
+        env:
+          VISUAL_BASE_URL: https://wirdacademy.pages.dev
       - name: Check owner-managed demo secret availability without exposing values
         id: demo-secrets
         run: node scripts/live-demo-secrets-preflight.mjs
@@ -57,6 +62,13 @@ jobs:
         with:
           name: live-filled-demo-390
           path: apps/web/artifacts/live-filled-demo-390/
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g3-live-desktop-english
+          path: apps/web/artifacts/g3-desktop-english/
           if-no-files-found: warn
           retention-days: 14
       - uses: actions/upload-artifact@v4
