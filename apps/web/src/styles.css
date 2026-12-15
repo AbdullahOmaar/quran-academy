@@ -1023,3 +1023,7 @@ body[data-theme="dark"] details.form-disclosure[open][data-os223-presentation] >
 
 /* The LTR-specific legacy selector is more specific; explicitly keep it above the scrim too. */
 :root[dir="ltr"] #academy-drawer.sidebar.open{z-index:1301!important}
+
+
+/* Keep the fixed mobile navigation from covering an expanded admin form. */
+@media(max-width:760px){body:has(.form-disclosure[open]) .mobile-bottom-nav{display:none!important}}
