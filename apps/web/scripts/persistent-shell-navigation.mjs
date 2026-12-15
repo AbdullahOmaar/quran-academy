@@ -64,24 +64,26 @@ async function verifyRole(role) {
     if (initial.bottomNavPosition !== 'fixed') failures.push(role + ': bottom bar must be fixed to the viewport');
     if (initial.width > initial.viewport) failures.push(role + ': shell has horizontal overflow at 390px');
 
-    await page.evaluate(() => window.scrollTo(0, 320));
+    await page.evaluate(() => { window.scrollTo(0, 320); window.dispatchEvent(new Event('scroll')); });
     await page.waitForFunction(() => window.scrollY >= 300);
     await page.waitForFunction(() => !document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
     const stickyTop = await page.locator('.app-topbar').evaluate(el => el.getBoundingClientRect().top);
     if (Math.abs(stickyTop) > 2) failures.push(role + ': sticky app bar moved away from the viewport top: ' + stickyTop);
 
-    await page.evaluate(() => window.scrollTo(0, 150));
+    await page.evaluate(() => { window.scrollTo(0, 150); window.dispatchEvent(new Event('scroll')); });
     await page.waitForFunction(() => document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
-    await page.evaluate(() => window.scrollTo(0, 320));
+    await page.evaluate(() => { window.scrollTo(0, 320); window.dispatchEvent(new Event('scroll')); });
     await page.waitForFunction(() => !document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
 
     if (role === 'student') {
       await page.locator('.mobile-bottom-nav a[href="/student/learning"]').click();
       await page.waitForURL(url => url.pathname === '/student/learning');
+      await page.waitForFunction(() => !document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
     } else {
       await page.locator('.top-avatar-button').click();
       await page.locator('#academy-drawer a[href="/' + role + '/learning"]').click();
       await page.waitForURL(url => url.pathname === '/' + role + '/learning');
+      await page.waitForFunction(() => !document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
     }
 
     const identity = await page.evaluate(() => ({
