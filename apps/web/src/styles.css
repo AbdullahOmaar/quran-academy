@@ -510,8 +510,8 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
 
 
 /* The navigation control stays inside the screen; the top bar is reserved for profile, notifications and language. */
-.dashboard-content>.screen-menu-toggle{display:none;border:1px solid var(--card-border,#e9e8df);border-radius:10px;background:var(--card-bg,#fffefa);color:var(--card-text,#243b31);cursor:pointer;}
-.dashboard-content>.screen-menu-toggle:focus-visible{outline:2px solid #477e70;outline-offset:3px;}
+
+
 
 
 /* Owner 13:39 decision: Nusuk-style top actions — circular profile, quiet outline bell with a tiny gold dot, then the Translate glyph. No language pill or text. */
@@ -841,12 +841,12 @@ body[data-theme="dark"] .feature-coming-soon{background:#263b32;border-color:#40
 
 
 /* Mobile drawer trigger is rendered inside screen content, never in the app bar. */
-@media(max-width:1000px){.dashboard-content>.screen-menu-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;margin:0 0 14px;font:inherit;font-size:12px;font-weight:700}}
+@media(max-width:1000px){}
 
 /* G3 desktop navigation: keep the app bar limited to avatar/notifications/language and expose navigation as an in-screen drawer trigger. */
 @media(min-width:1001px){
   .app-main{margin-left:0!important;margin-right:0!important}
-  .dashboard-content>.screen-menu-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;margin:0 0 14px;font:inherit;font-size:12px;font-weight:700}
+  
 }
 
 /* LTR desktop had a later, more-specific legacy rail offset; the drawer is now an overlay in both directions. */
