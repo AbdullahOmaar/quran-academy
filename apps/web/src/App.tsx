@@ -6,10 +6,10 @@ import LearningModulesPage from './LearningModulesPage'
 import PlansAdmin from './PlansAdmin'
 import { dateKey, formatDigits, formatPendingCount, formatScoreDigits, personInitial, normalizeVerseRange, normalizeJournalText, formatTime, journalDateLabel } from './lib/formatters'
 import {
-  BookOpen, ArrowLeft, ArrowUpLeft, CalendarDays, Check, CheckCircle2, Search,
+  BookOpen, ArrowLeft, CalendarDays, Check, CheckCircle2, Search,
   Clock3, GraduationCap, LogOut, MessageCircle, Plus, ShieldCheck,
   Star, Users, X, Bell, BookMarked, ClipboardList, UserRound, Send, CircleAlert, ClipboardCheck,
-  CalendarClock, LayoutDashboard, UserPlus, Eye, MoreHorizontal, Menu, Camera, Play, Save, Video, CreditCard, Award, Printer, FileDown, BellRing, Languages, Moon, Sun
+  CalendarClock, LayoutDashboard, UserPlus, Eye, MoreHorizontal, Camera, Play, Save, Video, CreditCard, Award, Printer, FileDown, BellRing, Languages, Moon, Sun
 } from 'lucide-react'
 
 type Role = 'student' | 'teacher' | 'admin'
@@ -243,7 +243,7 @@ function PublicPlans(){
 }
 function languageLocale(){return readLanguage()==='ar'?'ar-EG':'en-US'}
 
-function HomePage({onDemoLogin,allowDemo}:{onDemoLogin:(u:User)=>void;allowDemo:boolean}){const {language,t}=useAcademyLanguage();return <div className="public-page" dir={language==='ar'?'rtl':'ltr'}><PublicHeader/><main>
+function HomePage(){const {language,t}=useAcademyLanguage();return <div className="public-page" dir={language==='ar'?'rtl':'ltr'}><PublicHeader/><main>
   <section className="landing-hero">
     <div className="hero-pattern"/>
     <div className="wrap landing-grid">
@@ -923,7 +923,7 @@ export default function App(){
  },[people,sessions,groups,assessments,postponements,attendance,wirdEntries,invoices,certificates,setSessions,setGroups,setAssessments,setPostponements,setAttendance,setWirdEntries,setInvoices,setCertificates]);
  function login(u:User){setUser(u);if(demoMode&&!u.authUserId)sessionStorage.setItem('ward-user',JSON.stringify(u))}
  function logout(){const hadAuthUser=Boolean(user?.authUserId);setUser(null);sessionStorage.removeItem('ward-user');if(authConfigured&&hadAuthUser)void signOutAcademy()}
- return <><Routes><Route path="/" element={<HomePage onDemoLogin={login} allowDemo={demoMode}/>}/><Route path="/login" element={<LoginPage onLogin={login} people={people} authConfigured={authConfigured} demoMode={demoMode}/>}/><Route path="/reset-password" element={<PasswordRecoveryPage authConfigured={authConfigured}/>}/>
+ return <><Routes><Route path="/" element={<HomePage/>}/><Route path="/login" element={<LoginPage onLogin={login} people={people} authConfigured={authConfigured} demoMode={demoMode}/>}/><Route path="/reset-password" element={<PasswordRecoveryPage authConfigured={authConfigured}/>}/>
  <Route path="/student/learning" element={<RoleRoute user={user} role="student" render={authenticatedUser=><AppShell user={authenticatedUser} onLogout={logout} sessions={sessions}><LearningModulesPage user={authenticatedUser} people={people} assignedStudentIds={authenticatedUser.role==='teacher'?sessions.filter(session=>session.teacherId===authenticatedUser.id&&session.status!=='cancelled').flatMap(session=>session.studentIds?.length?session.studentIds:session.studentId?[session.studentId]:[]):[]} demo={demoUser}/></AppShell>}/>} />
 <Route path="/teacher/learning" element={<RoleRoute user={user} role="teacher" render={authenticatedUser=><AppShell user={authenticatedUser} onLogout={logout} sessions={sessions}><LearningModulesPage user={authenticatedUser} people={people} assignedStudentIds={authenticatedUser.role==='teacher'?sessions.filter(session=>session.teacherId===authenticatedUser.id&&session.status!=='cancelled').flatMap(session=>session.studentIds?.length?session.studentIds:session.studentId?[session.studentId]:[]):[]} demo={demoUser}/></AppShell>}/>} />
 <Route path="/admin/learning" element={<RoleRoute user={user} role="admin" render={authenticatedUser=><AppShell user={authenticatedUser} onLogout={logout} sessions={sessions}><LearningModulesPage user={authenticatedUser} people={people} assignedStudentIds={authenticatedUser.role==='teacher'?sessions.filter(session=>session.teacherId===authenticatedUser.id&&session.status!=='cancelled').flatMap(session=>session.studentIds?.length?session.studentIds:session.studentId?[session.studentId]:[]):[]} demo={demoUser}/></AppShell>}/>} />
