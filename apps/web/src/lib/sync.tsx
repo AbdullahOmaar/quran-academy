@@ -809,22 +809,24 @@ export type AcademyWorkspaceSnapshot = {
  attendance:Array<{id:string;sessionId:string;student:string;studentId:string;status:'present'|'absent'|'late'|'excused';markedAt:string}>;
  learning:Array<{id:string;studentId:string;teacherId?:string;sessionId?:string;date:string;type:string;surahFrom:number;ayahFrom:number;surahTo:number;ayahTo:number;notes:string;homework:string;approvalStatus:'pending'|'approved'|'rejected';approvedAt?:string}>;
  assessments:Array<{id:string;studentId:string;teacherId:string;learningRecordId:string;overall:number|null;memorization:number|null;tajweed:number|null;fluency:number|null;focus:number|null;strengths:string;improvement:string;homework:string;createdAt:string;approvalStatus:'pending'|'approved'|'rejected'}>;
+ teacherReviews:Array<{id:string;studentId:string;teacherId:string;sessionId:string;rating:number;comment:string;isVisible:boolean;createdAt:string}>;
 };
 export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSnapshot>{
  const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
  const supabase=getClient(config);const {data:{user},error:authError}=await supabase.auth.getUser();
  if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
  const q=(table:string,columns:string)=>supabase.from(table).select(columns).eq('academy_id',config.academyId);
- const [directory,halaqat,enrollments,sessions,attendance,learning,assessments]=await Promise.all([
+ const [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews]=await Promise.all([
   supabase.rpc('academy_visible_people',{p_academy_id:config.academyId}),
   q('halaqat','id,name,teacher_id,capacity,is_active'),
   q('enrollments','id,student_id,halaqa_id,status,starts_on,ends_on'),
   q('sessions','id,halaqa_id,student_id,teacher_id,title,mode,status,starts_at,ends_at,meeting_url,meeting_provider'),
   q('attendance','id,session_id,student_id,status,marked_at'),
   q('learning_records','id,student_id,teacher_id,record_type,surah_from,ayah_from,surah_to,ayah_to,notes,homework,created_at,approval_status'),
-  q('recitation_assessments','id,learning_record_id,student_id,teacher_id,overall_score,memorization_score,tajweed_score,fluency_score,focus_score,strengths,improvement_notes,homework,created_at')
+  q('recitation_assessments','id,learning_record_id,student_id,teacher_id,overall_score,memorization_score,tajweed_score,fluency_score,focus_score,strengths,improvement_notes,homework,created_at'),
+  q('teacher_reviews','id,teacher_id,student_id,session_id,rating,comment,is_visible,created_at')
  ]);
- for(const result of [directory,halaqat,enrollments,sessions,attendance,learning,assessments])if(result.error)throw new Error(result.error.message);
+ for(const result of [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews])if(result.error)throw new Error(result.error.message);
  const people:AcademyWorkspaceSnapshot['people']=(directory.data||[]).map((p:any)=>({id:p.person_id,name:p.full_name||localized('مستخدم الأكاديمية','Academy member'),role:p.role==='student'?'طالب':'معلم',email:'',active:Boolean(p.is_active)}));
  const personName=new Map(people.map(p=>[p.id,p.name]));
  const activeEnrollments=(enrollments.data||[]).filter((e:any)=>e.status==='active');
@@ -840,7 +842,8 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
  const learningOut:AcademyWorkspaceSnapshot['learning']=(learning.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id||undefined,date:r.created_at,type:r.record_type,surahFrom:r.surah_from,ayahFrom:r.ayah_from,surahTo:r.surah_to,ayahTo:r.ayah_to,notes:r.notes||'',homework:r.homework||'',approvalStatus:r.approval_status,approvedAt:r.approved_at||undefined}));
  const learningById=new Map(learningOut.map(record=>[record.id,record]));
  const assessmentsOut:AcademyWorkspaceSnapshot['assessments']=(assessments.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,learningRecordId:r.learning_record_id,overall:r.overall_score,memorization:r.memorization_score,tajweed:r.tajweed_score,fluency:r.fluency_score,focus:r.focus_score,strengths:r.strengths||'',improvement:r.improvement_notes||'',homework:r.homework||'',createdAt:r.created_at,approvalStatus:learningById.get(r.learning_record_id)?.approvalStatus||'pending'}));
- return {people,groups,sessions:sessionsOut,attendance:attendanceOut,learning:learningOut,assessments:assessmentsOut};
+ const teacherReviewsOut:AcademyWorkspaceSnapshot['teacherReviews']=(teacherReviews.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,sessionId:r.session_id,rating:r.rating,comment:r.comment||'',isVisible:Boolean(r.is_visible),createdAt:r.created_at}));
+ return {people,groups,sessions:sessionsOut,attendance:attendanceOut,learning:learningOut,assessments:assessmentsOut,teacherReviews:teacherReviewsOut};
 }
 
 export type AcademyProfileSocial = {introVideoUrl:string;playlist:Array<{id:string;title:string;url:string}>;posts:Array<{id:string;body:string;createdAt:string}>};
@@ -898,5 +901,12 @@ export async function reviewAcademyLearningRecord(id:string,decision:'approved'|
  const config=readConfig();if(!config)throw new Error(localized('مراجعة التقييمات السحابية غير مهيأة.','Cloud assessment review is not configured.'));
  const client=getClient(config);const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
  const {error}=await client.rpc('admin_review_learning_record',{p_academy_id:config.academyId,p_learning_record_id:id,p_decision:decision,p_note:note});
+ if(error)throw new Error(error.message);
+}
+
+export async function reviewAcademyTeacherReview(id:string,isVisible:boolean,note=''):Promise<void>{
+ const config=readConfig();if(!config)throw new Error(localized('مراجعة تقييمات المعلمين غير مهيأة.','Teacher review moderation is not configured.'));
+ const client=getClient(config);const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const {error}=await client.rpc('admin_set_teacher_review_visibility',{p_academy_id:config.academyId,p_review_id:id,p_is_visible:isVisible,p_note:note});
  if(error)throw new Error(error.message);
 }
