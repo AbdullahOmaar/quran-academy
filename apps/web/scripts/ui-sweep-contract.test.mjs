@@ -1,0 +1,21 @@
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const app = readFileSync('src/App.tsx', 'utf8');
+const styles = readFileSync('src/styles.css', 'utf8');
+const learning = readFileSync('src/LearningModulesPage.tsx', 'utf8');
+const bottomSheets = app.split('<details className="form-disclosure').length - 1;
+assert.equal(bottomSheets, 13, 'all form disclosures remain covered');
+assert.ok(app.includes("setNotificationsOpen(false);document.querySelectorAll<HTMLDetailsElement>('details.form-disclosure[open]')"), 'Escape closes notifications and all open sheets');
+assert.ok(!app.includes('محادثة تجريبية') && !app.includes('Demo conversation'), 'chat has no demo-facing label');
+assert.ok(!app.includes('بيانات الديمو المشتركة') && !app.includes('shared demo data'), 'records have no demo-facing copy');
+assert.ok(!app.includes('قائمة العرض التجريبية') && !app.includes('added to the demo list'), 'admin add-account confirmation has no demo label');
+assert.ok(!app.includes('overview-profile-card'), 'duplicate general-information profile cards are removed');
+assert.ok(app.includes("uiText('ورد مسجل','Wird entry')"), 'journal hides raw date values');
+assert.ok(app.includes("revision:{ar:'مراجعة',en:'Revision'}") && app.includes("submitted:{ar:'تم الإرسال',en:'Submitted'}"), 'journal status aliases are translated');
+assert.ok(app.includes('mobile-bottom-nav') && styles.includes('.mobile-bottom-nav'), 'mobile bottom navigation is present and styled');
+assert.ok(app.includes('https://quran.com') && learning.includes('https://quran.com'), 'Mushaf entry exists on dashboards and learning paths');
+assert.ok(app.includes('function LevelAssessment()') && app.includes('<PublicPlans/><LevelAssessment/>'), 'public homepage includes packages and level assessment');
+assert.ok(app.includes("function PublicHeader(){const {language,setLanguage}"), 'public header remains minimal');
+assert.ok(app.includes("uiText('الحصة القادمة','Next class')") && app.includes("uiText('الحصة التالية','Next class')"), 'student and teacher dashboards prioritize next class');
+console.log('PASS: UI sweep contracts for demo copy, dashboards, sheets, navigation, Mushaf, journal and public home.');
