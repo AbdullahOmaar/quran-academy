@@ -407,3 +407,23 @@ revoke all on function quran_academy.get_academy_person_username(uuid, uuid, tex
 revoke all on function quran_academy.admin_set_academy_person_username(uuid, uuid, text, text) from public;
 grant execute on function quran_academy.get_academy_person_username(uuid, uuid, text) to authenticated;
 grant execute on function quran_academy.admin_set_academy_person_username(uuid, uuid, text, text) to authenticated;
+
+
+-- Exposed quran_academy RPCs execute as the caller; only private trigger helpers bypass RLS.
+alter function quran_academy.get_academy_username(uuid, uuid) security invoker;
+alter function quran_academy.admin_set_academy_username(uuid, uuid, text) security invoker;
+alter function quran_academy.public_list_academy_plans(uuid) security invoker;
+alter function quran_academy.admin_assign_student_plan(uuid, uuid, uuid) security invoker;
+alter function quran_academy.academy_student_package_summary(uuid) security invoker;
+alter function quran_academy.get_academy_person_username(uuid, uuid, text) security invoker;
+alter function quran_academy.admin_set_academy_person_username(uuid, uuid, text, text) security invoker;
+
+create policy "academy admins manage handles"
+  on quran_academy.academy_usernames for all to authenticated
+  using (private.is_academy_admin(academy_id))
+  with check (private.is_academy_admin(academy_id));
+
+create policy "public reads active academy plans"
+  on quran_academy.plans for select to anon
+  using (is_active);
+grant select on quran_academy.plans to anon;
