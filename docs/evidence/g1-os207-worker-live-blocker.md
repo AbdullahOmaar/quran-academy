@@ -94,3 +94,12 @@ Until live proof is captured, G1 issues #36 and #52 remain open. Still required:
 - G1 two-device sync: **NOT PROVEN** (aggregate traffic counts are insufficient).
 - G1 normalized RLS/storage: **PARTIAL STATIC EVIDENCE ONLY** (policies catalogued; live cross-tenant and storage access tests outstanding).
 - Keep issues #36 and #52 OPEN. Do not use this document, aggregate logs, or CI fixtures as a substitute for the missing live acceptance tests.
+
+
+### Additional read-only RLS / Storage catalog checks
+
+- The canonical database reports RLS enabled on all checked core normalized tables: academies, memberships, students, teachers, sessions, attendance, homework assignments/submissions, offline operations, profile posts, and profile videos.
+- RLS is also enabled on `storage.objects`.
+- The only configured bucket is `profile-media`, and its `public` flag is `false`.
+- Its object policies constrain authenticated users to their own UID folder for read/insert/update/delete.
+- These catalog checks strengthen the configuration evidence but do not prove policy behavior under two distinct authenticated tenant identities. Cross-tenant negative tests and authenticated private-bucket upload/download tests remain required.
