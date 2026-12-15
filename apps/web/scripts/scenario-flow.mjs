@@ -479,6 +479,8 @@ try{
     await attendance.locator('select').selectOption('present');
     await attendance.locator('.quick-save-btn').click();
     await attendance.getByText('الحالة المسجلة حاليًا: حاضر').waitFor();
+    const recitationSheet=page.locator('.teacher-quick-actions .lesson-bottom-sheet').filter({hasText:'تسجيل نتيجة التسميع'});
+    await recitationSheet.locator('summary').click();
     const recitation=page.locator('.teacher-quick-actions .quick-recitation');
     if(await recitation.locator('.quick-save-btn').isDisabled())throw new Error('Attended student '+studentId+' must be eligible for an independent recitation assessment');
     await recitation.locator('.quick-save-btn').click();
