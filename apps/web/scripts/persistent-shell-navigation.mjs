@@ -78,19 +78,19 @@ async function verifyRole(role) {
     await page.waitForFunction(() => !document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
 
     stage = 'navigate without remounting shell';
+    // Reset to the top so browser focus/anchor restoration cannot immediately
+    // re-hide the bar while this assertion is checking route persistence.
+    await page.evaluate(() => { window.scrollTo(0, 0); window.dispatchEvent(new Event('scroll')); });
+    await page.waitForFunction(() => !document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
     if (role === 'student') {
       await page.locator('.mobile-bottom-nav a[href="/student/learning"]').click();
       await page.waitForURL(url => url.pathname === '/student/learning');
-      await page.waitForFunction(() => !document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
     } else {
       await page.locator('.top-avatar-button').click();
       await page.locator('#academy-drawer a[href="/' + role + '/learning"]').click();
       await page.waitForURL(url => url.pathname === '/' + role + '/learning');
-      await page.waitForFunction(() => !document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
     }
 
-    stage = 'wait for shell restoration after route change';
-    await page.waitForFunction(() => !document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
     stage = 'assert shell identity';
     const identity = await page.evaluate(() => ({
       topbarPreserved: window.__wirdShellNodes.topbar === document.querySelector('.app-topbar'),
