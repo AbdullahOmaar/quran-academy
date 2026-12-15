@@ -1018,4 +1018,4 @@ body[data-theme="dark"] details.form-disclosure[open][data-os223-presentation] >
 
 /* Keep the avatar drawer above the fixed four-destination mobile bar. */
 #academy-drawer.sidebar{z-index:1300!important}
-.sidebar-scrim{z-index:69!important}
+.sidebar-scrim{z-index:1199!important}
