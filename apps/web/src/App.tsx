@@ -10,7 +10,7 @@ import {
   BookOpen, ArrowLeft, ArrowUpLeft, CalendarDays, Check, CheckCircle2, Search,
   Clock3, GraduationCap, LogOut, MessageCircle, Plus, ShieldCheck,
   Star, Users, X, Bell, BookMarked, ClipboardList, UserRound, Send, CircleAlert, ClipboardCheck,
-  CalendarClock, LayoutDashboard, UserPlus, Eye, MoreHorizontal, Menu, Camera, Play, Save, Video, CreditCard, Award, Printer, FileDown, BellRing, Languages, Moon, Sun
+  CalendarClock, LayoutDashboard, UserPlus, Eye, MoreHorizontal,  Camera, Play, Save, Video, CreditCard, Award, Printer, FileDown, BellRing, Languages, Moon, Sun
 } from 'lucide-react'
 
 type Role = 'student' | 'teacher' | 'admin'
