@@ -38,7 +38,7 @@ try {
   if (!enText.includes('Duration not set') || /undefined|null/.test(enText)) throw new Error('English fallback failed: '+enText);
   await page.screenshot({ path: join(out,'teacher-calendar-en-390.png'), fullPage: true });
 
-  await page.locator('.mobile-toggle').click();
+  await page.locator('.top-avatar-button').click();
   await page.locator('#academy-drawer .theme-mode-control').click();
   await page.locator('body[data-theme="dark"]').waitFor();
   await page.locator('#academy-drawer .close-side').click();
