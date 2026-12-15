@@ -130,7 +130,7 @@ Before implementation, inspect the current canonical schema and typed operation 
 
 ## 9. Explicit non-goals and release gates
 
-- No merge, deployment, migration application, hosted data writes, auth/secret changes or meeting URL changes before the owner-led demo.
+- The owner's 12:42 order supersedes the earlier pre-demo merge freeze: merge only after exact-head CI is green, and verify the automatic Pages deployment after each merge. This design PR does not apply migrations or change hosted data, auth/secrets, meeting URLs, prices, payment settings or demo accounts; those remain separately gated.
 - No new guardian role, no filters, no public teacher profile, no self-booking.
 - No invented Quran text, derived word IDs, or claims of live broadcast before the corpus and RLS gates pass.
 - This document is a design contract, not implementation or proof of runtime behavior.
