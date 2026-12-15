@@ -55,7 +55,7 @@ const setTheme=async(theme)=>{
  const current=await page.locator('html').evaluate(el=>el.dataset.theme||'light');
  if(current!==theme){
   const menu=page.locator('#academy-drawer');
-  if(!(await menu.evaluate(el=>el.classList.contains('open')))) await page.locator('.mobile-toggle').click();
+  if(!(await menu.evaluate(el=>el.classList.contains('open')))) await page.locator('.top-avatar-button').click();
   await page.locator('.theme-mode-control').click();
   await page.waitForFunction(expected=>document.documentElement.dataset.theme===expected,theme);
  }
@@ -69,7 +69,7 @@ const assertShell=async(label,lang,theme)=>{
   const main=document.querySelector('.dashboard-content');
   const controls=['.top-avatar-button','.notification-wrap button','.top-translate-toggle'];
   const missing=controls.filter(s=>!top?.querySelector(s));
-  if(!main?.querySelector('.screen-menu-toggle')||top?.querySelector('.mobile-toggle'))missing.push('in-screen-menu');
+  if(top?.querySelector('.mobile-toggle'))missing.push('legacy-mobile-menu');
   const html=document.documentElement;
   return {width:innerWidth,documentWidth:html.scrollWidth,bodyWidth:document.body.scrollWidth,
     lang:html.lang,dir:html.dir,theme:html.dataset.theme,missing,
@@ -83,7 +83,7 @@ const assertShell=async(label,lang,theme)=>{
  return result;
 };
 const captureDrawer=async(role,lang,theme)=>{
- await page.locator('.mobile-toggle').click();
+ await page.locator('.top-avatar-button').click();
  const drawer=page.locator('#academy-drawer');
  await page.waitForFunction(()=>{
   const el=document.querySelector('#academy-drawer');
@@ -123,13 +123,12 @@ await setLanguage('en');
 if(!(await loginForm.isVisible())) throw new Error('Login form disappeared after switching to English.');
 await page.screenshot({path:path.join(out,'login-en-390.png'),fullPage:true});
 for(const role of roles){
- await page.goto(origin,{waitUntil:'domcontentloaded'});await waitReady();
- await page.locator('button.demo-home-action').first().waitFor({state:'visible'});
- const loginLanguage=await page.locator('html').getAttribute('lang');
- const demoCard=page.locator('.demo-home-card').filter({hasText:loginLanguage==='en'?role.labelEn:role.label}).first();
- const demo=demoCard.locator('button.demo-home-action');
- if(!(await demo.count())) throw new Error('Demo login card/button missing for '+role.key);
- await demo.click();await page.goto(origin+role.home,{waitUntil:'domcontentloaded'});await waitReady();
+ const email=role.key==='student'?'youssef@ward.demo':role.key==='teacher'?'ahmed@ward.demo':'admin@ward.demo';
+ await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});await waitReady();
+ await page.locator('input[type="email"]').fill(email);
+ await page.locator('input[type="password"]').fill('ward123');
+ await page.locator('.login-card button[type="submit"]').click();
+ await page.waitForURL('**'+role.home,{timeout:10000});await waitReady();
  for(const lang of ['ar','en']){
   await setLanguage(lang);
   for(const theme of ['light','dark']){
@@ -150,6 +149,7 @@ for(const role of roles){
      },lang);
     }
     await page.goto(origin+route,{waitUntil:'domcontentloaded'});await waitReady();
+    await setTheme(theme);
     const metrics=await assertShell(role.key+'/'+name+'/'+lang+'/'+theme,lang,theme);
     if(name==='learning'){
      const expected=lang==='ar'?['مراجعة سورة الملك','تسميع الآيات ١–٥']:['Review Surah Al-Mulk','Recitation: verses 1–5'];
@@ -170,8 +170,10 @@ for(const role of roles){
      if(await page.locator('.chat-panel details.form-disclosure form.chat-compose').count()) throw new Error(role.key+' chat composer must not be collapsed inside a disclosure.');
     }
     if(lang==='en'&&name==='overview'&&role.key==='admin'){
-     const identity=(await page.locator('.overview-profile-copy b').first().innerText()).trim();
-     if(identity!=='Academy Admin'||/[\u0600-\u06FF]/u.test(identity)) throw new Error('Admin overview identity must be localized in English: '+identity);
+     const dashboard=page.locator('.admin-overview');
+     await dashboard.waitFor({state:'visible'});
+     const dashboardText=await dashboard.innerText();
+     if(/[\u0600-\u06FF]/u.test(dashboardText)) throw new Error('Admin overview contains Arabic text in English mode: '+dashboardText.slice(0,500));
     }
     if(lang==='en'&&name==='overview'&&(role.key==='student'||role.key==='teacher')){
      const dashboardText=await page.locator('.overview-dashboard-card').allInnerTexts();
@@ -190,7 +192,7 @@ for(const role of roles){
  }
  // Each role starts from a clean logged-out landing page; do not let the previous
  // demo session redirect the next role's login-card lookup.
- await page.locator('.mobile-toggle').click();
+ await page.locator('.top-avatar-button').click();
  await page.locator('#academy-drawer .drawer-logout').click();
  await page.goto(origin,{waitUntil:'domcontentloaded'});await waitReady();
 }

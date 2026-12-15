@@ -2,16 +2,23 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 const origin=process.env.VISUAL_BASE_URL||'http://127.0.0.1:4173';
+const originHost=new URL(origin).hostname;
+if(!['127.0.0.1','localhost'].includes(originHost))throw new Error('Refusing profile-social mutation outside the local demo preview: '+originHost);
 const out=path.resolve('artifacts/profile-social');fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844}});
 const page=await context.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));page.setDefaultTimeout(8000);
 const roles=[{role:'student',label:'الطالب',route:'/student'},{role:'teacher',label:'المعلم',route:'/teacher'},{role:'admin',label:'الأدمن',route:'/admin'}];
 for(const item of roles){
- await page.goto(origin,{waitUntil:'domcontentloaded'});
- await page.getByRole('button',{name:new RegExp('جرّب كـ '+item.label)}).click();
- await page.goto(origin+item.route+'?tab=profile',{waitUntil:'domcontentloaded'});
+ const email=item.role==='student'?'youssef@ward.demo':item.role==='teacher'?'ahmed@ward.demo':'admin@ward.demo';
+ await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ await page.locator('input[type="email"]').fill(email);
+ await page.locator('input[type="password"]').fill('ward123');
+ await page.locator('.login-card button[type="submit"]').click();
+ await page.waitForURL('**/'+item.role,{timeout:10000});
+ await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ await page.goto(origin+item.route+'?tab=profile',{waitUntil:'domcontentloaded'});
  await page.getByRole('button',{name:/السوشيال|Social/}).click();
  await page.getByText('المنشورات',{exact:true}).waitFor();
  if(await page.locator('.fb-social-disclosure[open]').count()!==0)throw new Error(item.role+' social forms must be closed by default');
@@ -45,6 +52,9 @@ for(const item of roles){
  if(src!=='https://www.youtube-nocookie.com/embed/HLirYaLS8bo')throw new Error(item.role+' intro video was not normalized to the privacy-enhanced YouTube embed: '+src);
  const geometry=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,players:[...document.querySelectorAll('.fb-social-player iframe')].map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height,ratio:r.width/r.height}})}));
  if(geometry.width>390||geometry.players.some(p=>p.width>390||Math.abs(p.ratio-16/9)>.03))throw new Error(item.role+' social 390px layout failed: '+JSON.stringify(geometry));
+ await page.locator('.top-avatar-button').click();
+ await page.locator('#academy-drawer .drawer-logout').click();
+ await page.waitForURL('**/login',{timeout:10000});
 }
 if(errors.length)throw new Error('Social profile runtime errors: '+errors.join(' | '));
 await browser.close();

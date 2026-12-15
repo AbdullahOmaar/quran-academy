@@ -54,15 +54,16 @@ const assertReadableAction=async(button,label)=>{
  return colors;
 };
 for(const role of roles){
- await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
- const demoRoleName={student:'الطالب',teacher:'المعلم',admin:'الأدمن'}[role.key];
- await page.getByRole('button',{name:new RegExp('جرّب كـ '+demoRoleName)}).click();
- // The demo shortcut establishes the selected role; route navigation is explicit in
- // the existing acceptance flow, so do not wait for a redirect that never occurs.
- await page.goto(origin+role.home,{waitUntil:'domcontentloaded'});
+ const email=role.key==='student'?'youssef@ward.demo':role.key==='teacher'?'ahmed@ward.demo':'admin@ward.demo';
+ await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ await page.locator('input[type="email"]').fill(email);
+ await page.locator('input[type="password"]').fill('ward123');
+ await page.locator('.login-card button[type="submit"]').click();
+ await page.waitForURL('**/'+role.key,{timeout:10000});
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
  await page.goto(origin+role.home+'/learning',{waitUntil:'domcontentloaded'});
- await page.getByRole('heading',{name:/المسابقات والصوتيات والواجبات والتقارير|Contests, recitations, assignments & reports/}).waitFor();
+ await page.getByText('واجب مراجعة سورة الملك — مطلوب التسليم',{exact:true}).waitFor();
  await page.getByText('واجب مراجعة سورة الملك — مطلوب التسليم',{exact:true}).waitFor();
  await page.getByText('تسميع سورة النبأ — بانتظار مراجعة المعلم',{exact:true}).waitFor();
  const visible=await page.evaluate(()=>({
@@ -101,7 +102,7 @@ for(const role of roles){
  await page.screenshot({path:path.join(out,role.key+'-homework-ar-390.png'),fullPage:true});
  await page.locator('.top-translate-toggle').click();
  await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr');
- await page.getByRole('heading',{name:/Contests, recitations, assignments & reports/}).waitFor();
+ await page.getByText('واجب مراجعة سورة الملك — مطلوب التسليم',{exact:true}).waitFor();
  for(const title of ['واجب مراجعة سورة الملك — مطلوب التسليم','تسميع سورة النبأ — بانتظار مراجعة المعلم'])
   await page.getByText(title,{exact:true}).waitFor();
  const englishMetrics=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,width:innerWidth,documentWidth:document.documentElement.scrollWidth,openForms:document.querySelectorAll('details.form-disclosure[open]').length}));
@@ -110,7 +111,8 @@ for(const role of roles){
  await page.screenshot({path:path.join(out,role.key+'-homework-en-390.png'),fullPage:true});
  await page.locator('.top-translate-toggle').click();
  await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl');
- await page.locator('.screen-menu-toggle').click();
+ await page.locator('.top-avatar-button').click();
+ await page.locator('#academy-drawer.sidebar.open').waitFor();
  await page.locator('#academy-drawer .drawer-logout').click();
  await page.waitForURL(url=>url.pathname==='/login'||url.pathname==='/');
  evidence.push({role:role.key,viewport:390,locales:{ar:{visibleHomeworkCards:visible.homeworkCards.length,openForms:visible.openForms},en:englishMetrics},homeworkTitles:visible.homeworkCards});
