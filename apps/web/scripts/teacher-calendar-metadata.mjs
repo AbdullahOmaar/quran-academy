@@ -80,30 +80,30 @@ try {
     const arText = await assertFallback(arabic.page, 'ar');
     await arabic.page.screenshot({ path: join(out, 'teacher-calendar-ar-390.png'), fullPage: true });
     console.log('PASS Arabic 390px fallback:', arText);
+
+    // Switching language must rerender the teacher page content, not only the shell.
+    await arabic.page.locator('.top-translate-toggle').click();
+    await arabic.page.waitForFunction(() => document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr');
+    await arabic.page.locator('.class-row').filter({ hasText: 'Untitled class' }).waitFor({ state: 'visible' });
+    const enText = await assertFallback(arabic.page, 'en');
+    await arabic.page.screenshot({ path: join(out, 'teacher-calendar-en-390.png'), fullPage: true });
+
+    await arabic.page.locator('.top-avatar-button').click();
+    await arabic.page.locator('#academy-drawer .theme-mode-control').click();
+    await arabic.page.locator('body[data-theme="dark"]').waitFor();
+    await arabic.page.locator('#academy-drawer .close-side').click();
+    await arabic.page.locator('#academy-drawer').waitFor({ state: 'hidden' });
+
+    const darkText = await assertFallback(arabic.page, 'en');
+    if (darkText !== enText) throw new Error('English fallback changed in dark mode: ' + darkText);
+    await arabic.page.screenshot({ path: join(out, 'teacher-calendar-en-dark-390.png'), fullPage: true });
+    console.log('PASS English/dark 390px fallback:', darkText);
   } finally {
     await arabic.context.close();
   }
 
-  const english = await openTeacherCalendar('en');
-  try {
-    const enText = await assertFallback(english.page, 'en');
-    await english.page.screenshot({ path: join(out, 'teacher-calendar-en-390.png'), fullPage: true });
-
-    await english.page.locator('.top-avatar-button').click();
-    await english.page.locator('#academy-drawer .theme-mode-control').click();
-    await english.page.locator('body[data-theme="dark"]').waitFor();
-    await english.page.locator('#academy-drawer .close-side').click();
-    await english.page.locator('#academy-drawer').waitFor({ state: 'hidden' });
-
-    const darkText = await assertFallback(english.page, 'en');
-    if (darkText !== enText) throw new Error('English fallback changed in dark mode: ' + darkText);
-    await english.page.screenshot({ path: join(out, 'teacher-calendar-en-dark-390.png'), fullPage: true });
-    console.log('PASS English/dark 390px fallback:', darkText);
-  } finally {
-    await english.context.close();
-  }
-
-  console.log('PASS: malformed teacher session metadata has isolated 390px AR/EN/dark evidence.');
+  console.log('PASS: malformed teacher session metadata has 390px AR/EN/dark and live locale-switch evidence.');
+}
 } finally {
   await browser.close();
 }
