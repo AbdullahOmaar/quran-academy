@@ -14,15 +14,16 @@ test('G9: shared app bar keeps profile, notifications, language order', () => {
   assert.ok(profile >= 0 && notifications > profile && language > notifications, 'App bar order must be profile photo, notifications, language')
 })
 
-test('G9: drawer is an in-screen controlled menu and starts closed', () => {
+test('G9: app-bar avatar controls the drawer and it starts closed', () => {
   assert.ok(app.includes('id="academy-drawer"') && app.includes('className={mobile?\'sidebar open\':\'sidebar\'}'), 'Drawer must only open from its explicit state')
-  assert.ok(app.includes('aria-label={t(\'common.mainMenu\')}') && app.includes('aria-controls="academy-drawer"'), 'Menu trigger must be named and associated with the drawer')
+  assert.ok(app.includes('className="top-avatar top-avatar-button"') && app.includes('aria-controls="academy-drawer"') && app.includes('setMobile(value=>!value)'), 'App-bar avatar must be the named drawer trigger')
+  assert.ok(!app.includes('screen-menu-toggle'), 'Duplicate in-content menu trigger must remain absent')
   assert.ok(styles.includes('#academy-drawer.sidebar{') && styles.includes('visibility:hidden!important') && styles.includes('#academy-drawer.sidebar.open{'), 'Closed drawer must remain hidden until opened')
 })
 
-test('G9: profile information card is actionable and dashboard values are data-backed', () => {
-  assert.ok(app.includes('className="overview-profile-card"') && app.includes('onClick={()=>setTab(\'profile\')}'), 'General information card must open the profile')
-  assert.ok(app.includes('compact-stats') && app.includes('compact-links') && app.includes('compact-focus'), 'Dashboard must render statistics, shortcuts and next-item sections')
+test('G9: drawer identity card opens profile and dashboard values are data-backed', () => {
+  assert.ok(!app.includes('overview-profile-card') && app.includes('drawer-profile-link') && app.includes('roleHomes[user.role]}?tab=profile'), 'Drawer identity card must open the profile; duplicate overview card must remain absent')
+  assert.ok(app.includes('compact-stats') && app.includes('compact-focus') && !app.includes('compact-links'), 'Dashboard must prioritize next-item and statistics without duplicate shortcut sections')
   assert.ok(app.includes('myWirdEntries.length') && app.includes('myAssessments[0].note'), 'Student progress and assessment summary must come from saved records')
   assert.ok(!app.includes('42% من الخطة') && !app.includes('18 طالبًا نشطًا'), 'Dashboard must not regress to fabricated metrics')
 })
@@ -32,6 +33,13 @@ test('G9: non-login forms remain disclosure-closed by default', () => {
   assert.ok(!app.includes('<details open') && !app.includes('<details className="form-disclosure" open'), 'No form disclosure may be open by default')
   assert.ok(app.includes('<form className="login-card"') || app.includes('className="login-card"'), 'Login remains the explicit always-visible form')
   assert.ok(app.includes('student-chat-input') || app.includes('chat-composer') || app.includes('textarea'), 'Chat text entry remains available outside closed form disclosures')
+})
+
+test('G9: avatar drawer and profile editor use lightweight Framer Motion sheets', () => {
+  assert.ok(app.includes('<motion.aside id="academy-drawer"') && app.includes("stiffness:420") && app.includes('animate={{x:mobile?0:'), 'Avatar drawer must slide with Framer Motion')
+  assert.ok(app.includes('<AnimatePresence>{editing&&') && app.includes('profile-edit-bottom-sheet') && app.includes("initial={{y:'100%'}}") && app.includes("exit={{y:'100%'}}"), 'Profile editor must be a full-width animated bottom sheet')
+  assert.ok(!app.includes('{editing&&<details'), 'Profile editor must not regress to an accordion')
+  assert.ok(app.includes("stiffness:360") && app.includes('route-transition'), 'Route transitions must use the shared lightweight spring motion')
 })
 
 test('G9: removed guardian role and paused filter UI stay absent', () => {

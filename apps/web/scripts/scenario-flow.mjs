@@ -17,7 +17,7 @@ const assert390Layout=async(label)=>{
  const geometry=await page.evaluate(()=>{
   const topbar=document.querySelector('.app-topbar'),actions=topbar?.querySelector('.top-actions'),heading=document.querySelector('.compact-heading,.dash-title');
   const controls=['.top-avatar-button','.notification-wrap button[aria-label="الإشعارات"]','.top-translate-toggle'].map(selector=>topbar?.querySelector(selector));
-  const menu=document.querySelector('.dashboard-content .screen-menu-toggle');const rects=controls.map(el=>el?.getBoundingClientRect());
+  const menu=document.querySelector('.app-topbar .top-avatar-button');const rects=controls.map(el=>el?.getBoundingClientRect());
   const overflowingFields=[...document.querySelectorAll('.dashboard-content input,.dashboard-content select,.dashboard-content textarea')].filter(el=>{const r=el.getBoundingClientRect();return r.left < -1 || r.right > innerWidth+1 || r.width > (el.parentElement?.getBoundingClientRect().width||innerWidth)+1}).length;
   return {viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,overflowingFields,flexDirection:actions?getComputedStyle(actions).flexDirection:'missing',visibleControls:controls.filter(el=>el&&el.getBoundingClientRect().width>0&&getComputedStyle(el).visibility!=='hidden').length,menuVisible:!!menu&&menu.getBoundingClientRect().width>0&&getComputedStyle(menu).visibility!=='hidden',topbarBottom:topbar?.getBoundingClientRect().bottom,menuBottom:menu?.getBoundingClientRect().bottom,headingTop:heading?.getBoundingClientRect().top,controlsOverlap:rects.some((a,i)=>a&&rects.some((b,j)=>i<j&&b&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)),ownerOrder:!!(rects[0]&&rects[1]&&rects[2]&&(getComputedStyle(actions).direction==='rtl'?(rects[0].left>rects[1].left&&rects[1].left>rects[2].left):(rects[0].left<rects[1].left&&rects[1].left<rects[2].left))),directions:actions?getComputedStyle(actions).direction:'missing'};
  });
@@ -29,7 +29,7 @@ const assert390Layout=async(label)=>{
  evidence.push('PASS '+label+' 390px layout and app bar '+JSON.stringify(geometry));
 };
 
-const loginDemo=async(role)=>{console.log('LOGIN START',role);await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});await assertFormsClosed('login '+role);await page.getByRole('button',{name:new RegExp('جرّب كـ '+role)}).click();await page.goto(origin+'/'+(role==='المعلم'?'teacher':role==='الطالب'?'student':'admin'),{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});await assertFormsClosed(role+' overview');};
+const loginDemo=async(role)=>{console.log('LOGIN START',role);const email=role==='الطالب'?'youssef@ward.demo':role==='المعلم'?'ahmed@ward.demo':'admin@ward.demo';await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});await assertFormsClosed('login '+role);await page.locator('input[type="email"]').fill(email);await page.locator('input[type="password"]').fill('ward123');await page.locator('.login-card button[type="submit"]').click();await page.waitForURL('**/'+(role==='المعلم'?'teacher':role==='الطالب'?'student':'admin'),{timeout:10000});await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});await assertFormsClosed(role+' overview');};
 const capture390Route=async(label,route,file)=>{
  console.log('CAPTURE START',label,route);
  await page.setViewportSize({width:390,height:844});
@@ -37,7 +37,7 @@ const capture390Route=async(label,route,file)=>{
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
  await page.locator('.app-topbar .top-actions').waitFor();
  await assert390Layout(label);
- if(route==='/student?tab=journal'){const date=page.locator('.journal-card-top .journal-date').first();await date.waitFor();const geometry=await date.evaluate(el=>{const r=el.getBoundingClientRect();return {dir:el.getAttribute('dir'),text:el.textContent?.trim(),width:r.width,scrollWidth:el.scrollWidth}});if(geometry.dir!=='ltr'||!geometry.text||geometry.width<1||geometry.scrollWidth>geometry.width+1||/[0-9]/.test(geometry.text)||! /^[٠-٩]{2}\/[٠-٩]{2}\/[٠-٩]{4}$/.test(geometry.text))throw new Error('Student journal date must be readable, LTR-isolated and Arabic-Indic dd/mm/yyyy: '+JSON.stringify(geometry));const journalDisclosure=page.locator('details.form-disclosure').first();if(await journalDisclosure.getAttribute('open')===null)await journalDisclosure.locator('summary').click();const verse=page.getByLabel('الآيات أو الجزء');await verse.fill('الآيات ٥-١');await verse.blur();if(await verse.inputValue()!=='الآيات من ١ إلى ٥')throw new Error('Verse range input must normalize to an unambiguous Arabic phrase: '+await verse.inputValue());const firstRange=await page.locator('.journal-card h3 small').first().innerText();const verseNode=page.locator('.journal-card h3 small .verse-range').first();const verseVisual=await verseNode.evaluate(el=>({dir:el.getAttribute('dir'),text:el.textContent?.trim(),display:getComputedStyle(el).display,unicodeBidi:getComputedStyle(el).unicodeBidi}));if(/[0-9]/.test(firstRange)||!firstRange.includes('من ١ إلى ٥')||!verseVisual.text?.includes('من ١ إلى ٥'))throw new Error('Journal card verse range must read naturally in ascending order: '+JSON.stringify({firstRange,verseVisual}));const homework=await page.locator('.homework').first().innerText();if(/[0-9]/.test(homework))throw new Error('Journal homework must not show Western digits: '+homework);}
+ if(route==='/student?tab=journal'){const date=page.locator('.journal-card-top .journal-date').first();await date.waitFor();const geometry=await date.evaluate(el=>{const r=el.getBoundingClientRect();return {dir:el.getAttribute('dir'),text:el.textContent?.trim(),width:r.width,scrollWidth:el.scrollWidth}});if(geometry.dir!==null||geometry.text!=='ورد مسجل'||geometry.width<1||geometry.scrollWidth>geometry.width+1||/[0-9٠-٩]/.test(geometry.text))throw new Error('Student journal must hide raw dates and show the localized entry label: '+JSON.stringify(geometry));const journalDisclosure=page.locator('details.form-disclosure').first();if(await journalDisclosure.getAttribute('open')===null)await journalDisclosure.locator('summary').click();const verse=page.getByLabel('الآيات أو الجزء');await verse.fill('الآيات ٥-١');await verse.blur();if(await verse.inputValue()!=='الآيات من ١ إلى ٥')throw new Error('Verse range input must normalize to an unambiguous Arabic phrase: '+await verse.inputValue());const firstRange=await page.locator('.journal-card h3 small').first().innerText();const verseNode=page.locator('.journal-card h3 small .verse-range').first();const verseVisual=await verseNode.evaluate(el=>({dir:el.getAttribute('dir'),text:el.textContent?.trim(),display:getComputedStyle(el).display,unicodeBidi:getComputedStyle(el).unicodeBidi}));if(/[0-9]/.test(firstRange)||!firstRange.includes('من ١ إلى ٥')||!verseVisual.text?.includes('من ١ إلى ٥'))throw new Error('Journal card verse range must read naturally in ascending order: '+JSON.stringify({firstRange,verseVisual}));const homework=await page.locator('.homework').first().innerText();if(/[0-9]/.test(homework))throw new Error('Journal homework must not show Western digits: '+homework);}
  if(route==='/teacher?tab=student-evaluations'){const opts=await page.locator('.assessment-grid select').first().locator('option').allTextContents();if(!opts.includes('5/5')||!opts.some(v=>/[1-5]\/5/.test(v)))throw new Error('Teacher assessment form must display clear 5/5 score fractions: '+JSON.stringify(opts));}if(route==='/student?tab=evaluations'){const scores=await page.locator('.assessment-scores .score-value').evaluateAll(els=>els.map(el=>({text:el.textContent?.trim(),font:getComputedStyle(el).fontFamily,size:parseFloat(getComputedStyle(el).fontSize),dir:getComputedStyle(el).direction,bidi:getComputedStyle(el).unicodeBidi})));if(scores.some(value=>!/^[1-5]\/5$/.test(value.text||'')||!value.font.includes('DejaVu Sans')||value.size<12||value.dir!=='ltr'||value.bidi!=='isolate'))throw new Error('Student evaluation score fractions must use clear western 5/5 numerals and LTR isolation: '+JSON.stringify(scores));const dates=await page.locator('.review-item .date-value').allTextContents();if(dates.some(value=>!/^[٠-٩]{2}\/[٠-٩]{2}\/[٠-٩]{4}$/.test(value.trim())))throw new Error('Student evaluation dates must share dd/mm/yyyy order: '+JSON.stringify(dates));}if(route==='/teacher?tab=reviews'||route==='/teacher?tab=student-evaluations'){const dates=await page.locator('.review-item .date-value').allTextContents();if(dates.some(value=>!/^[٠-٩]{2}\/[٠-٩]{2}\/[٠-٩]{4}$/.test(value.trim())))throw new Error('Teacher review/assessment cards must use the single dd/mm/yyyy date order: '+JSON.stringify(dates));const fractions=await page.locator('.assessment-scores .score-value').evaluateAll(els=>els.map(el=>({text:el.textContent?.trim(),font:getComputedStyle(el).fontFamily,size:parseFloat(getComputedStyle(el).fontSize),dir:getComputedStyle(el).direction,bidi:getComputedStyle(el).unicodeBidi})));if(fractions.some(value=>!/^[1-5]\/5$/.test(value.text||'')||!value.font.includes('DejaVu Sans')||value.size<12||value.dir!=='ltr'||value.bidi!=='isolate'))throw new Error('Assessment fractions must use clear western 5/5 numerals and left-to-right isolation: '+JSON.stringify(fractions));}if(route==='/admin?tab=people'){
  const firstPersonCard=page.locator('details.person-profile-card').first();
  if(await firstPersonCard.getAttribute('open')===null)await firstPersonCard.locator('summary').click();
@@ -72,14 +72,14 @@ const captureSchedulingMatrix=async(label,route,prefix)=>{
  await page.getByText('جلسة اختبار صلاحية الجدولة').first().waitFor();
  await page.screenshot({path:path.join(out,prefix+'-en-390.png'),fullPage:true});
  evidence.push('G1 scheduling '+label+' English 390px screenshot');
- await page.locator('.screen-menu-toggle').click();
+ await page.locator('.top-avatar-button').click();
  await page.locator('#academy-drawer.sidebar.open').waitFor();
  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
  await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark'&&document.body.dataset.theme==='dark');
  await page.locator('#academy-drawer .close-side').click();
  await page.screenshot({path:path.join(out,prefix+'-en-dark-390.png'),fullPage:true});
  evidence.push('G1 scheduling '+label+' English dark 390px screenshot');
- await page.locator('.screen-menu-toggle').click();
+ await page.locator('.top-avatar-button').click();
  await page.locator('#academy-drawer.sidebar.open').waitFor();
  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
  await page.waitForFunction(()=>document.documentElement.dataset.theme!=='dark'&&document.body.dataset.theme!=='dark');
@@ -89,7 +89,7 @@ const captureSchedulingMatrix=async(label,route,prefix)=>{
  await page.setViewportSize({width:1440,height:1000});
 };
 
-const logout=async()=>{await page.setViewportSize({width:390,height:844});await page.evaluate(()=>document.querySelectorAll('details.form-disclosure[open],.lesson-bottom-sheet[open]').forEach(el=>{el.removeAttribute('open')}));await page.waitForFunction(()=>!document.querySelector('details.form-disclosure[open],.lesson-bottom-sheet[open]'));await page.locator('.screen-menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click({timeout:10000});await page.waitForURL('**/login',{timeout:10000})};
+const logout=async()=>{await page.setViewportSize({width:390,height:844});await page.evaluate(()=>document.querySelectorAll('details.form-disclosure[open],.lesson-bottom-sheet[open]').forEach(el=>{el.removeAttribute('open')}));await page.waitForFunction(()=>!document.querySelector('details.form-disclosure[open],.lesson-bottom-sheet[open]'));await page.locator('.top-avatar-button').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click({timeout:10000});await page.waitForURL('**/login',{timeout:10000})};
 try{
  const loggedOutPageErrors=[];
  page.on('pageerror',error=>loggedOutPageErrors.push(error.message));
@@ -105,21 +105,20 @@ try{
  await page.goto(origin,{waitUntil:'domcontentloaded'});
  await page.locator('.academy-loader').waitFor({state:'visible'});
  await page.locator('.academy-loader').waitFor({state:'hidden'});
- await check('Opening loader completes and homepage is interactive',async()=>{await page.getByText('اختار حساب وابدأ التجربة').waitFor()});
+ await check('Opening loader completes and homepage is interactive',async()=>{await page.locator('.landing-copy h1').waitFor({state:'visible'});if(await page.locator('.demo-access').count())throw new Error('Public homepage must not expose demo account shortcuts')});
  await page.screenshot({path:path.join(out,'01-home-after-loader.png'),fullPage:true});
 
  await loginDemo('المعلم');
  await check('Teacher demo login and compact overview with drawer closed and no session forms',async()=>{
   await page.getByText('ملخص الحصص ومتابعة الطلاب.').waitFor();
-  await page.locator('.overview-profile-card').click();await page.locator('.fb-profile').waitFor();if(!page.url().includes('/teacher?tab=profile'))throw new Error('Teacher info card must open profile.');await page.goto(origin+'/teacher',{waitUntil:'domcontentloaded'});
   const teacherPending=await page.locator('.teacher-overview .compact-stats article:nth-child(3) b').textContent();
   if(teacherPending?.trim()!=='٠')throw new Error('Teacher pending postponements zero must render as plain Arabic zero ٠, received: '+teacherPending);
   const teacherPendingNode=page.locator('.teacher-overview .compact-stats article:nth-child(3) b');
   if(await teacherPendingNode.getAttribute('class')!=='pending-count')throw new Error('Teacher zero must not use a special zero badge class');
   if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Drawer must be closed by default');
   if(await page.locator('.teacher-quick-actions,.lesson-bottom-sheet,.quick-recitation').count())throw new Error('Attendance and recitation forms must not render on the overview');
-  const order=await page.locator('.teacher-overview').evaluate(root=>['.compact-stats','.compact-links','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
-  if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
+  const order=await page.locator('.teacher-overview').evaluate(root=>['.compact-focus','.compact-stats'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
+  if(order.some(index=>index<0)||!(order[0]<order[1])||await page.locator('.teacher-overview .compact-links').count())throw new Error('Teacher overview must show next class before stats and no duplicate shortcut destinations: '+JSON.stringify(order));
  });
  await page.screenshot({path:path.join(out,'02-teacher-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
@@ -127,7 +126,7 @@ try{
  await page.screenshot({path:path.join(out,'appbar-teacher-390px.png'),clip:{x:0,y:0,width:390,height:320}});
  await page.evaluate(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer||drawer.classList.contains('open')||drawer.getAttribute('aria-hidden')!=='true'||getComputedStyle(drawer).visibility!=='hidden')throw new Error('Drawer is not closed/hidden at 390px');});
  await page.screenshot({path:path.join(out,'03-teacher-overview-mobile-390px-drawer-closed.png'),fullPage:true});
- await page.locator('.screen-menu-toggle').click();
+ await page.locator('.top-avatar-button').click();
  await page.locator('#academy-drawer.sidebar.open').waitFor();
  await page.waitForFunction(()=>{const drawer=document.querySelector('#academy-drawer');if(!drawer)return false;const r=drawer.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.width<=innerWidth},{},{timeout:3000});
  const drawerBounds=await page.locator('#academy-drawer').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}});
@@ -152,15 +151,15 @@ try{
  await page.evaluate(()=>localStorage.removeItem('ward-profile-photo-v1:t1'));
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
- await page.locator('.screen-menu-toggle').waitFor({state:'visible'});
- await page.locator('.screen-menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.locator('#academy-drawer .drawer-tools .theme-mode-control').waitFor({state:'visible'});
+ await page.locator('.top-avatar-button').waitFor({state:'visible'});
+ await page.locator('.top-avatar-button').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.locator('#academy-drawer .drawer-tools .theme-mode-control').waitFor({state:'visible'});
  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
  if(await page.locator('html').getAttribute('data-theme')!=='dark')throw new Error('Drawer dark-mode control must switch the app theme');
  await page.screenshot({path:path.join(out,'04-teacher-drawer-dark-mobile-390px.png'),fullPage:false});
  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
  if(await page.locator('html').getAttribute('data-theme')!=='light')throw new Error('Drawer dark-mode control must restore the light theme');
  await page.locator('#academy-drawer .close-side').click();await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
- await page.locator('.screen-menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.locator('#academy-drawer .close-side').waitFor({state:'visible'});
+ await page.locator('.top-avatar-button').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.locator('#academy-drawer .close-side').waitFor({state:'visible'});
  await page.screenshot({path:path.join(out,'04-teacher-drawer-mobile-390px.png'),fullPage:false});
  await page.locator('#academy-drawer .close-side').click();
  await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'));
@@ -169,7 +168,7 @@ try{
   await check('Original pre-PR2 app bar structure is restored; avatar opens role profile and original menu button alone opens drawer',async()=>{
   await page.setViewportSize({width:390,height:844});
   const header=page.locator('.app-topbar');
-  await page.locator('.screen-menu-toggle').waitFor();
+  await page.locator('.top-avatar-button').waitFor();
   await header.locator('.top-date').waitFor();
   await header.getByText(/مرحبًا،/).waitFor();
   const translateButton=header.locator('.top-translate-toggle');
@@ -187,14 +186,15 @@ try{
   if(controlOrder.some(x=>x<0)||!(controlOrder[0]<controlOrder[1]&&controlOrder[1]<controlOrder[2]))throw new Error('RTL app bar action order must be profile, notifications, Translate: '+JSON.stringify(controlOrder));
   if(await header.locator('.top-tools-trigger,.top-tools-menu').count())throw new Error('Dots menu must be removed');
   const profile=header.locator('.top-avatar-button');
-  if(await profile.getAttribute('href')!=='/teacher?tab=profile')throw new Error('Teacher avatar must link to teacher profile');
+  if(await profile.getAttribute('aria-controls')!=='academy-drawer')throw new Error('Teacher app-bar avatar must control the navigation drawer');
   const initialDrawer=await page.locator('#academy-drawer').evaluate(el=>({open:el.classList.contains('open'),hidden:el.getAttribute('aria-hidden'),visibility:getComputedStyle(el).visibility}));
   if(initialDrawer.open||initialDrawer.hidden!=='true'||initialDrawer.visibility!=='hidden')throw new Error('Drawer must be closed by default: '+JSON.stringify(initialDrawer));
-  await profile.click();await page.locator('.fb-profile').waitFor();
-  if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Avatar must not open the drawer');
+  await profile.click();await page.locator('#academy-drawer.sidebar.open').waitFor();
+  const teacherProfile=page.locator('#academy-drawer .drawer-profile-link');if(await teacherProfile.getAttribute('href')!=='/teacher?tab=profile')throw new Error('Teacher drawer identity card must link to teacher profile');await teacherProfile.click();await page.locator('.fb-profile').waitFor();
+  if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Drawer profile link must close the drawer after navigation');
   await page.goto(origin+'/teacher',{waitUntil:'domcontentloaded'});
   await page.setViewportSize({width:390,height:844});
-  await page.locator('.screen-menu-toggle').click();
+  await page.locator('.top-avatar-button').click();
   await page.locator('#academy-drawer.sidebar.open').waitFor();
   await page.waitForFunction(()=>{const el=document.querySelector('#academy-drawer');if(!el)return false;const r=el.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1},{},{timeout:3000});
   const drawer=await page.locator('#academy-drawer').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}});
@@ -246,7 +246,7 @@ try{
  await page.goto(origin+'/teacher?tab=chat',{waitUntil:'domcontentloaded'});
  await check('Teacher chat contact picker contains assigned students only',async()=>{const options=await page.locator('.chat-contact-picker select option').allTextContents();if(!options.includes('يوسف محمد'))throw new Error('Assigned student is missing from teacher chat contacts: '+options.join(', '));if(options.includes('مريم علي'))throw new Error('Teacher can select a student outside the assigned roster: '+options.join(', '));if(await page.getByText('رسالة خاصة بطالب غير مسند لهذا المعلم').count())throw new Error('Teacher can see an unrelated student conversation')});
  await check('Teacher sends a message in the selected student thread',async()=>{const chatCompose=page.locator('.chat-panel .chat-compose');await chatCompose.waitFor({state:'visible'});if(await page.locator('.chat-panel details.form-disclosure form.chat-compose').count())throw new Error('Chat composer must remain visible outside a collapsible disclosure');await page.locator('.chat-compose input').fill('رسالة متابعة من المعلم');await page.locator('.chat-compose button').click();await page.getByText('رسالة متابعة من المعلم').waitFor();await page.locator('.chat-messages [data-sender-role="teacher"] .bubble-sender').filter({hasText:'الشيخ أحمد عبد الرحمن'}).waitFor()});
- await page.goto(origin+'/teacher?tab=profile',{waitUntil:'domcontentloaded'});await page.locator('.fb-profile').waitFor();await page.getByRole('button',{name:/تعديل الملف الشخصي/}).click();const profileEditDisclosure=page.locator('.fb-profile details.form-disclosure').first();if(await profileEditDisclosure.getAttribute('open')===null)await profileEditDisclosure.locator('summary').click();await page.getByLabel('الاسم الظاهر').fill('الشيخ أحمد - ملف محفوظ');await page.getByLabel('نبذة تعريفية').fill('نبذة محفوظة لاختبار الاستمرارية.');await page.getByRole('button',{name:/حفظ التعديلات/}).click();await page.reload({waitUntil:'domcontentloaded'});await page.getByRole('heading',{name:'الشيخ أحمد - ملف محفوظ'}).waitFor();await page.locator('.fb-profile .fb-bio').filter({hasText:'نبذة محفوظة لاختبار الاستمرارية.'}).first().waitFor();
+ await page.goto(origin+'/teacher?tab=profile',{waitUntil:'domcontentloaded'});await page.locator('.fb-profile').waitFor();await page.getByRole('button',{name:/تعديل الملف الشخصي/}).click();const profileEditSheet=page.locator('.profile-edit-bottom-sheet');await profileEditSheet.waitFor({state:'visible'});await profileEditSheet.getByLabel('الاسم الظاهر').fill('الشيخ أحمد - ملف محفوظ');await profileEditSheet.getByLabel('نبذة تعريفية').fill('نبذة محفوظة لاختبار الاستمرارية.');await profileEditSheet.getByRole('button',{name:/حفظ التعديلات/}).click();await page.reload({waitUntil:'domcontentloaded'});await page.getByRole('heading',{name:'الشيخ أحمد - ملف محفوظ'}).waitFor();await page.locator('.fb-profile .fb-bio').filter({hasText:'نبذة محفوظة لاختبار الاستمرارية.'}).first().waitFor();
  await page.screenshot({path:path.join(out,'02-teacher-session-attendance.png'),fullPage:true});
  for(const [label,route,file] of [
   ['Teacher calendar','/teacher?tab=calendar','11-teacher-calendar-390px.png'],
@@ -263,9 +263,8 @@ try{
  await page.evaluate(()=>{const journal=JSON.parse(localStorage.getItem('ward-journal-v1')||'[]');journal.push({id:'private-mary-journal',student:'مريم علي',d:'2026-12-13',s:'سورة الخصوصية',r:'آية 9',v:'ممتاز',n:'سجل خاص',h:''});localStorage.setItem('ward-journal-v1',JSON.stringify(journal));const chats=JSON.parse(localStorage.getItem('ward-chat-threads-v1')||'{}');chats.s2=['رسالة خاصة بمريم لا يجب أن يراها يوسف'];localStorage.setItem('ward-chat-threads-v1',JSON.stringify(chats))});await page.reload({waitUntil:'domcontentloaded'});
  await check('Student demo login and dashboard with stats-shortcuts-next order',async()=>{
   await page.getByText('أهلًا يوسف').waitFor();
-  await page.locator('.overview-profile-card').click();await page.locator('.fb-profile').waitFor();if(!page.url().includes('/student?tab=profile'))throw new Error('Student info card must open profile.');await page.goto(origin+'/student',{waitUntil:'domcontentloaded'});
-  const order=await page.locator('.student-overview').evaluate(root=>['.compact-stats','.compact-links','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
-  if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Student overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
+  const order=await page.locator('.student-overview').evaluate(root=>['.compact-focus','.compact-stats'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
+  if(order.some(index=>index<0)||!(order[0]<order[1])||await page.locator('.student-overview .compact-links').count())throw new Error('Student overview must show next class before stats and no duplicate shortcut destinations: '+JSON.stringify(order));
  });
  await page.screenshot({path:path.join(out,'06-student-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
@@ -273,8 +272,8 @@ try{
  await page.screenshot({path:path.join(out,'07-student-overview-mobile-390px.png'),fullPage:true});
  await page.screenshot({path:path.join(out,'appbar-student-390px.png'),clip:{x:0,y:0,width:390,height:320}});
  await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:path.join(out,'appbar-student-desktop.png'),clip:{x:0,y:0,width:1440,height:320}});await page.setViewportSize({width:390,height:844});
- const studentProfile=page.locator('.app-topbar .top-avatar-button');if(await studentProfile.getAttribute('href')!=='/student?tab=profile')throw new Error('Student avatar must link to student profile');await studentProfile.click();await page.locator('.fb-profile').waitFor();if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Student avatar must not open the drawer');
- await page.locator('.screen-menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await waitForDrawerOpen('Student');if(await page.locator('#academy-drawer .drawer-tools .theme-mode-control').count()!==1||await page.locator('#academy-drawer .drawer-tools button').count()<2)throw new Error('Student drawer must contain display and reminder controls');if((await page.locator('#academy-drawer .side-user b').textContent())?.trim()!=='يوسف محمد'||(await page.locator('#academy-drawer .drawer-role-chip').textContent())?.trim()!=='الطالب'||await page.locator('#academy-drawer .drawer-logout').count()!==1)throw new Error('Student drawer identity, role and logout must be clear');await page.screenshot({path:path.join(out,'08-student-drawer-mobile-390px.png'),fullPage:false});await page.locator('#academy-drawer .close-side').click();
+ const studentMenu=page.locator('.app-topbar .top-avatar-button');if(await studentMenu.getAttribute('aria-controls')!=='academy-drawer')throw new Error('Student app-bar avatar must control the navigation drawer');await studentMenu.click();await page.locator('#academy-drawer.sidebar.open').waitFor();const studentProfile=page.locator('#academy-drawer .drawer-profile-link');if(await studentProfile.getAttribute('href')!=='/student?tab=profile')throw new Error('Student drawer identity card must link to student profile');await studentProfile.click();await page.locator('.fb-profile').waitFor();if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Drawer profile link must close the drawer after navigation');
+ await page.locator('.top-avatar-button').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await waitForDrawerOpen('Student');if(await page.locator('#academy-drawer .drawer-tools .theme-mode-control').count()!==1||await page.locator('#academy-drawer .drawer-tools button').count()<2)throw new Error('Student drawer must contain display and reminder controls');if((await page.locator('#academy-drawer .side-user b').textContent())?.trim()!=='يوسف محمد'||(await page.locator('#academy-drawer .drawer-role-chip').textContent())?.trim()!=='الطالب'||await page.locator('#academy-drawer .drawer-logout').count()!==1)throw new Error('Student drawer identity, role and logout must be clear');await page.screenshot({path:path.join(out,'08-student-drawer-mobile-390px.png'),fullPage:false});await page.locator('#academy-drawer .close-side').click();
  await page.setViewportSize({width:1440,height:1000});
  await page.evaluate(()=>{const sessions=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');const assigned=sessions.filter(session=>session.studentId==='s1'||session.students?.includes('يوسف محمد'));for(const session of assigned){session.teacher='الأستاذة مريم خالد';session.teacherId='t2'}localStorage.setItem('ward-sessions-v1',JSON.stringify(sessions))});
  await page.reload({waitUntil:'domcontentloaded'});
@@ -318,20 +317,21 @@ try{
  await logout();
 
  await loginDemo('الأدمن');
- await check('Admin demo login and dashboard with stats-shortcuts-next order',async()=>{
+ await check('Admin demo login and dashboard with stats-first compact overview',async()=>{
   await page.locator('.compact-heading h1').filter({hasText:'نظرة عامة'}).waitFor();
   const pendingValue=await page.locator('.admin-overview .compact-stats article:nth-child(3) b').textContent();
   if(pendingValue?.trim()!=='٠')throw new Error('Pending postponements zero must render as Arabic zero ٠, received: '+pendingValue);
-  const order=await page.locator('.admin-overview').evaluate(root=>['.compact-stats','.compact-admin-actions','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
-  if(order.some(index=>index<0)||!(order[0]<order[1]&&order[1]<order[2]))throw new Error('Admin overview order must be stats, shortcuts, then next item: '+JSON.stringify(order));
+  const order=await page.locator('.admin-overview').evaluate(root=>['.compact-stats','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
+  if(order.some(index=>index<0)||!(order[0]<order[1]))throw new Error('Admin overview must prioritize stats before the next item: '+JSON.stringify(order));
+  if(await page.locator('.admin-overview .compact-admin-actions').count())throw new Error('Duplicate admin shortcuts must stay out of the overview; use the single operations entrypoint.');
  });
  await page.screenshot({path:path.join(out,'09-admin-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await assert390Layout('Admin overview');
  await page.screenshot({path:path.join(out,'appbar-admin-390px.png'),clip:{x:0,y:0,width:390,height:320}});
  await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:path.join(out,'appbar-admin-desktop.png'),clip:{x:0,y:0,width:1440,height:190}});await page.setViewportSize({width:390,height:844});
- const adminProfile=page.locator('.app-topbar .top-avatar-button');if(await adminProfile.getAttribute('href')!=='/admin?tab=profile')throw new Error('Admin avatar must link to admin profile');await adminProfile.click();await page.locator('.fb-profile .fb-identity-main h2').waitFor({state:'visible'});if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Admin avatar must not open the drawer');
- await page.locator('.screen-menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();
+ const adminMenu=page.locator('.app-topbar .top-avatar-button');if(await adminMenu.getAttribute('aria-controls')!=='academy-drawer')throw new Error('Admin app-bar avatar must control the navigation drawer');await adminMenu.click();await page.locator('#academy-drawer.sidebar.open').waitFor();const adminProfile=page.locator('#academy-drawer .drawer-profile-link');if(await adminProfile.getAttribute('href')!=='/admin?tab=profile')throw new Error('Admin drawer identity card must link to admin profile');await adminProfile.click();await page.locator('.fb-profile .fb-identity-main h2').waitFor({state:'visible'});if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Drawer profile link must close the drawer after navigation');
+ await page.locator('.top-avatar-button').click();await page.locator('#academy-drawer.sidebar.open').waitFor();
  const adminTestPhoto='<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#9c7b4d"/><circle cx="32" cy="24" r="11" fill="#f4ead8"/><path d="M10 61c2-14 10-22 22-22s20 8 22 22" fill="#f4ead8"/></svg>';
  await page.locator('#academy-drawer input[type="file"]').setInputFiles({name:'admin-profile-test.svg',mimeType:'image/svg+xml',buffer:Buffer.from(adminTestPhoto)});
  // The admin journey is also a demo identity; verify private upload rejection and
@@ -350,7 +350,7 @@ try{
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
  await page.goto(origin+'/admin',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
- await page.locator('.screen-menu-toggle').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.locator('#academy-drawer .close-side').waitFor({state:'visible'});
+ await page.locator('.top-avatar-button').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.locator('#academy-drawer .close-side').waitFor({state:'visible'});
  if(await page.locator('#academy-drawer .drawer-tools .theme-mode-control').count()!==1||await page.locator('#academy-drawer .drawer-tools button').count()<2)throw new Error('Admin drawer must contain display and reminder controls');
  if((await page.locator('#academy-drawer .side-user b').textContent())?.trim()!=='مدير الأكاديمية'||(await page.locator('#academy-drawer .drawer-role-chip').textContent())?.trim()!=='الأدمن'||await page.locator('#academy-drawer .drawer-logout').count()!==1)throw new Error('Admin drawer identity, role and logout must be clear');
  await page.screenshot({path:path.join(out,'11-admin-drawer-mobile-390px.png'),fullPage:false});
@@ -530,7 +530,7 @@ try{
    for(const [label,route] of [['classes','/student?tab=classes'],['calendar','/student?tab=calendar'],['journal','/student?tab=journal']]){
     await page.goto(origin+route,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
-    const g1Layout=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,menuVisible:!!document.querySelector('.screen-menu-toggle'),topbarBottom:document.querySelector('.app-topbar')?.getBoundingClientRect().bottom??0,headingTop:document.querySelector('h1,h2')?.getBoundingClientRect().top??0}));
+    const g1Layout=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,menuVisible:!!document.querySelector('.top-avatar-button'),topbarBottom:document.querySelector('.app-topbar')?.getBoundingClientRect().bottom??0,headingTop:document.querySelector('h1,h2')?.getBoundingClientRect().top??0}));
     if(g1Layout.document>390||g1Layout.body>390||!g1Layout.menuVisible||g1Layout.headingTop<g1Layout.topbarBottom)throw new Error('G1 unassigned '+label+' '+suffix+' mobile shell/overflow failure: '+JSON.stringify(g1Layout));
     await page.screenshot({path:path.join(out,'41-g1-unassigned-'+label+'-'+suffix+'-390px.png'),fullPage:true});
     evidence.push('G1 unassigned '+label+' '+suffix+' 390px screenshot');
@@ -541,7 +541,7 @@ try{
   await page.locator('.top-translate-toggle').click();
   await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr');
   await captureUnassignedState('en-light');
-  await page.locator('.screen-menu-toggle').click();
+  await page.locator('.top-avatar-button').click();
   await page.locator('#academy-drawer.sidebar.open').waitFor();
   await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
   await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark'&&document.body.dataset.theme==='dark');
@@ -550,7 +550,7 @@ try{
   await page.locator('.top-translate-toggle').click();
   await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl');
   await captureUnassignedState('ar-dark');
-  await page.locator('.screen-menu-toggle').click();
+  await page.locator('.top-avatar-button').click();
   await page.locator('#academy-drawer.sidebar.open').waitFor();
   await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
   await page.waitForFunction(()=>document.documentElement.dataset.theme!=='dark'&&document.body.dataset.theme!=='dark');
@@ -592,7 +592,7 @@ try{
  if(!/Calendar|List|Today|Schedule for/.test(englishCalendar))throw new Error('G6 English calendar controls and schedule labels did not localize: '+englishCalendar.slice(0,500));
  await page.screenshot({path:path.join(out,'36-admin-calendar-english-390px.png'),fullPage:true});
  evidence.push('G6 English calendar screenshot at 390px');
- await page.locator('.screen-menu-toggle').click();
+ await page.locator('.top-avatar-button').click();
  await page.locator('#academy-drawer.sidebar.open').waitFor();
  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
  await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark'&&document.body.dataset.theme==='dark');

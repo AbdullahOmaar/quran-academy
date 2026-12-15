@@ -7,15 +7,16 @@
     "dev": "vite --host 0.0.0.0",
     "build": "npm run prepare:og && tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "check": "node scripts/smoke-check.mjs && node --test scripts/os207-worker-auth-contract.test.mjs && node --test scripts/os207-operations.test.mjs && node --test scripts/os207-operation-contract-parity.test.mjs && node --test scripts/os206-invite-roles.test.mjs && node --test scripts/os206-role-boundaries.test.mjs && node --test scripts/language-direction.test.mjs && node --test scripts/formatters.test.mjs && node --test scripts/g9-regression-contract.test.mjs && node --test scripts/g1-english-copy.test.mjs && node --test scripts/g2-role-acceptance.test.mjs && node --test scripts/learning-module-role-scope.test.mjs && node --test scripts/lesson-detail-contract.test.mjs && node --test scripts/os213-215-realtime-contract.test.mjs && node --test scripts/os213-215-reader-ui.test.mjs && node --test scripts/os213-215-migration-contract.test.mjs && node --test scripts/bottom-sheet-contract.test.mjs",
-    "prepare:og": "npx --yes sharp-cli@1.15.0 -i public/og-share-v3.jpg -o public/og-share-v4.jpg -f jpg -q 82 resize 800 418 && node scripts/verify-og-image.mjs"
+    "check": "node scripts/smoke-check.mjs && node --test scripts/os207-worker-auth-contract.test.mjs && node --test scripts/os207-operations.test.mjs && node --test scripts/os207-operation-contract-parity.test.mjs && node --test scripts/os206-invite-roles.test.mjs && node --test scripts/os206-role-boundaries.test.mjs && node --test scripts/language-direction.test.mjs && node --test scripts/formatters.test.mjs && node --test scripts/g9-regression-contract.test.mjs && node --test scripts/g1-english-copy.test.mjs && node --test scripts/g2-role-acceptance.test.mjs && node --test scripts/learning-module-role-scope.test.mjs && node --test scripts/lesson-detail-contract.test.mjs && node --test scripts/os213-215-realtime-contract.test.mjs && node --test scripts/os213-215-reader-ui.test.mjs && node --test scripts/os213-215-migration-contract.test.mjs && node --test scripts/bottom-sheet-contract.test.mjs && node --test scripts/username-contract.test.mjs && node --test scripts/ui-sweep-contract.test.mjs",
+    "prepare:og": "npx --yes sharp-cli@1.15.0 -i public/og-share-v5.svg -o public/og-share-v5.jpg -f jpg -q 88 resize 1200 630 && node scripts/verify-og-image.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.28.0",
-    "@supabase/supabase-js": "2.95.0"
+    "@supabase/supabase-js": "2.95.0",
+    "framer-motion": "^12.23.12"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
@@ -23,5 +24,8 @@
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "^5.7.2",
     "vite": "^6.0.5"
+  },
+  "overrides": {
+    "rollup": "4.71.0"
   }
 }

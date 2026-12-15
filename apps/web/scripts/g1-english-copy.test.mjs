@@ -50,7 +50,7 @@ test('G1 English copy: remaining validation, notification, and admin labels have
     ["الحلقات","Groups"], ["الحصص المجدولة","Scheduled classes"],
     ["الحضور","Attendance"], ["نتائج التسميع والتقييم","Recitation and assessment results"],
     ["سجل الورد","Wird journal"], ["تقييمات المعلمين","Teacher reviews"],
-    ["فتح الملف الشخصي لـ","Open profile for"], ["تم النسخ","Copied"], ["نسخ البريد الإلكتروني","Copy email address"]
+    ["الملف الشخصي","Profile"], ["تم النسخ","Copied"], ["نسخ البريد الإلكتروني","Copy email address"]
   ];
   for (const [ar,en] of requiredPairs) {
     assert.ok(app.includes("uiText('" + ar + "','" + en + "')"), "missing English UI pair: " + ar);

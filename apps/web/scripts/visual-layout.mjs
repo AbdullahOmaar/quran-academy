@@ -9,7 +9,7 @@ const browser = await chromium.launch({ headless: true });
 const failures = [];
 const results = [];
 
-// Owner priority: lock the approved public home and the three visible login demo shortcuts at 390px.
+// Owner priority: lock the approved public home and a clean login form without public demo shortcuts at 390px.
 {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   page.setDefaultTimeout(10000);
@@ -17,6 +17,12 @@ const results = [];
     await page.goto(origin + '/', { waitUntil: 'domcontentloaded' });
     const hero = page.locator('.landing-copy h1');
     await hero.waitFor({ state: 'visible' });
+    const headerLoginLinks = await page.locator('.public-header a[href="/login"]').count();
+    const heroLoginLinks = await page.locator('.landing-copy a[href="/login"].hero-cta').count();
+    if (headerLoginLinks !== 0) failures.push('home/390: login must not appear in the top header; language switch owns that position');
+    if (heroLoginLinks !== 1) failures.push('home/390: the single primary login action must remain in the hero');
+    if (!(await page.locator('.public-header .public-language-toggle').isVisible())) failures.push('home/390: language switch must be visible in the public header');
+
     const headline = (await hero.innerText()).replace(/\s+/g, ' ').trim();
     if (!headline.includes('رحلتك مع القرآن') || !headline.includes('تبدأ بوِرد')) failures.push('home/390: approved journey headline is missing: ' + headline);
     const homeWidth = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -33,10 +39,9 @@ const results = [];
     await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl');
 
     await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
-    const shortcuts = page.locator('.demo-access button');
-    if (!(await page.locator('.demo-access').isVisible())) failures.push('login/390: demo account shortcuts must be visible');
-    if (await shortcuts.count() !== 3) failures.push('login/390: expected student, teacher and admin demo shortcuts; found ' + await shortcuts.count());
-    await page.screenshot({ path: path.join(out, 'login-demo-shortcuts-390.png'), fullPage: true });
+    if (await page.locator('.demo-access,.demo-access button').count() !== 0) failures.push('login/390: public demo account shortcuts must stay hidden');
+    if (!(await page.locator('.login-card').isVisible())) failures.push('login/390: login form must be directly visible');
+    await page.screenshot({ path: path.join(out, 'login-clean-390.png'), fullPage: true });
     await page.locator('.public-language-toggle').click();
     await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
     if(!(await page.locator('.login-card h2').innerText()).includes('Log in')) failures.push('login/english-390: login heading did not translate');
@@ -45,14 +50,6 @@ const results = [];
     await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr');
     await page.locator('.public-language-toggle').click();
     await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl');
-    const expected = ['youssef@ward.demo', 'ahmed@ward.demo', 'admin@ward.demo'];
-    for (let i = 0; i < expected.length; i++) {
-      const shortcut = shortcuts.nth(i);
-      await shortcut.click();
-      const selectedEmail = await page.locator('input[type="email"]').inputValue();
-      const selectedPassword = await page.locator('input[type="password"]').inputValue();
-      if (selectedEmail !== expected[i] || !selectedPassword) failures.push('login/390: demo shortcut ' + i + ' did not prefill its account');
-    }
   } catch (error) {
     failures.push('home-login/390: ' + error.message);
   } finally {
@@ -105,13 +102,13 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
       if(viewport.width===390){
         await page.locator('.top-translate-toggle').click();
         await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
-        await page.waitForFunction(()=>document.querySelector('.side-nav')?.textContent.includes('Overview'));
-        const english=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.side-nav')?.textContent||''}));
+        await page.waitForFunction(()=>document.querySelectorAll('.mobile-bottom-nav a').length===4&&document.querySelector('.mobile-bottom-nav')?.textContent.includes('Home'));
+        const english=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.mobile-bottom-nav')?.textContent||'',drawer:document.querySelector('.side-nav')?.textContent||''}));
         if(english.lang!=='en'||english.dir!=='ltr'||english.bodyDir!=='ltr') failures.push(role+'/english-390: document language and direction did not switch');
-        if(!english.nav.includes('Overview')||english.nav.includes('نظرة عامة')) failures.push(role+'/english-390: shared navigation was not translated');
+        if(!english.nav.includes('Home')||english.nav.includes('الرئيسية')||english.drawer.includes('Overview')) failures.push(role+'/english-390: four-item primary navigation was not translated or a duplicate home link remains');
         await page.screenshot({path:path.join(out,role+'-english-390.png'),fullPage:true});
         // Capture the profile itself in dark mode for both student and teacher at 390px.
-        await page.locator('.mobile-toggle').click();
+        await page.locator('.top-avatar-button').click();
         const profileTheme=page.locator('.theme-mode-control');
         await profileTheme.waitFor({state:'visible'});
         await profileTheme.click();
@@ -119,7 +116,7 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
         // Close the drawer so the evidence shows the dark profile itself, not a drawer overlay.
         await page.locator('.close-side').click();
         await page.screenshot({path:path.join(out,role+'-english-dark-390.png'),fullPage:true});
-        await page.locator('.mobile-toggle').click();
+        await page.locator('.top-avatar-button').click();
         await page.locator('.theme-mode-control').waitFor({state:'visible'});
         await page.locator('.theme-mode-control').click();
         await page.waitForFunction(()=>document.documentElement.dataset.theme==='light'&&document.body.dataset.theme==='light');
@@ -153,7 +150,7 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
 
     await page.locator('.top-translate-toggle').click();
     await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
-    await page.waitForFunction(()=>document.querySelector('.side-nav')?.textContent.includes('Overview'));
+    await page.waitForFunction(()=>document.querySelectorAll('.mobile-bottom-nav a').length===4&&document.querySelector('.mobile-bottom-nav')?.textContent.includes('Home'));
     const englishDrawer=page.locator('#academy-drawer.sidebar');
     // Language changes close the drawer and update its direction in the same render;
     // wait for the CSS transform transition to finish before asserting its final geometry.
@@ -163,20 +160,20 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
     },null,{timeout:3000});
     const hiddenEnglishDrawer=await englishDrawer.boundingBox();
     if(!hiddenEnglishDrawer||hiddenEnglishDrawer.x+hiddenEnglishDrawer.width>0) failures.push('admin/english/390: closed drawer should be positioned fully off the left edge');
-    const adminEnglishNav=await page.locator('.side-nav').evaluate(el=>el.textContent||'');
-    if(!adminEnglishNav.includes('Overview')||adminEnglishNav.includes('نظرة عامة')) failures.push('admin/english-390: shared navigation was not translated');
+    const adminEnglishNav=await page.locator('.mobile-bottom-nav').evaluate(el=>el.textContent||'');
+    if(!adminEnglishNav.includes('Home')||adminEnglishNav.includes('الرئيسية')||await page.locator('.mobile-bottom-nav a').count()!==4) failures.push('admin/english-390: four-item primary navigation was not translated');
     await page.screenshot({path:path.join(out,'admin-english-390.png'),fullPage:true});
     await page.reload({waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
-    await page.waitForFunction(()=>document.querySelector('.side-nav')?.textContent.includes('Overview'));
+    await page.waitForFunction(()=>document.querySelectorAll('.mobile-bottom-nav a').length===4&&document.querySelector('.mobile-bottom-nav')?.textContent.includes('Home'));
     await page.screenshot({path:path.join(out,'admin-english-persisted-390.png'),fullPage:true});
-    const englishShell=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.side-nav')?.textContent||'',greeting:document.querySelector('.app-topbar b')?.innerText||''}));
+    const englishShell=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.mobile-bottom-nav')?.textContent||'',greeting:document.querySelector('.app-topbar b')?.innerText||''}));
     if(englishShell.lang!=='en'||englishShell.dir!=='ltr'||englishShell.bodyDir!=='ltr') failures.push('admin/english/390: root/body language direction mismatch');
-    if(!englishShell.nav.includes('Overview')||englishShell.nav.includes('نظرة عامة')) failures.push('admin/english/390: navigation did not translate');
+    if(!englishShell.nav.includes('Home')||englishShell.nav.includes('الرئيسية')) failures.push('admin/english/390: primary navigation did not translate');
     if(!englishShell.greeting.includes('Welcome')) failures.push('admin/english/390: greeting did not translate');
     await page.screenshot({path:path.join(out,'admin-dashboard-english-390.png'),fullPage:true});
 
-    await page.locator('.mobile-toggle').click();
+    await page.locator('.top-avatar-button').click();
     const drawer=page.locator('#academy-drawer.sidebar.open');
     await drawer.waitFor({state:'visible'});
     await page.waitForFunction(() => {
@@ -189,7 +186,7 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
     if(!drawerBox||drawerBox.x < -1||drawerBox.x+drawerBox.width>391) failures.push('admin/english/390: drawer escapes viewport '+JSON.stringify(drawerBox));
     await page.screenshot({path:path.join(out,'admin-drawer-english-390.png'),fullPage:false});
     await page.locator('.close-side').click();
-    await page.locator('.mobile-toggle').click();
+    await page.locator('.top-avatar-button').click();
     const theme=page.locator('.theme-mode-control');
     await theme.click();
     const dark=await page.evaluate(()=>({root:document.documentElement.dataset.theme,body:document.body.dataset.theme,checked:document.querySelector('.theme-mode-control')?.getAttribute('aria-checked')}));
@@ -197,6 +194,7 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
     await page.screenshot({path:path.join(out,'admin-dashboard-english-dark-390.png'),fullPage:true});
     await theme.click();
     if(await page.evaluate(()=>document.body.dataset.theme)!=='light') failures.push('admin/390: dark mode switch did not return to light');
+    await page.locator('.close-side').click();
     await page.locator('.top-translate-toggle').click();
     await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl'&&document.body.dir==='rtl');
 

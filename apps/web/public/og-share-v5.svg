@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#082d27"/><stop offset=".55" stop-color="#124b3e"/><stop offset="1" stop-color="#071f1d"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5e3b1"/><stop offset=".5" stop-color="#c99d55"/><stop offset="1" stop-color="#f3dca5"/></linearGradient>
+ <linearGradient id="page" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff9e9"/><stop offset="1" stop-color="#dfcda8"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#e7bd71" stop-opacity=".28"/><stop offset="1" stop-color="#e7bd71" stop-opacity="0"/></radialGradient>
+ <pattern id="stars" width="72" height="72" patternUnits="userSpaceOnUse"><path d="M36 4 42 28 68 36 42 44 36 68 30 44 4 36 30 28Z" fill="none" stroke="#d4b06c" stroke-opacity=".16" stroke-width="1.4"/><circle cx="36" cy="36" r="3" fill="#d4b06c" fill-opacity=".2"/></pattern>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<rect width="1200" height="630" fill="url(#stars)"/>
+<ellipse cx="930" cy="285" rx="330" ry="300" fill="url(#glow)"/>
+<path d="M0 0H390Q220 42 205 190Q195 340 0 390Z" fill="none" stroke="url(#gold)" stroke-width="3" opacity=".65"/>
+<path d="M0 0H325Q180 58 164 188Q146 318 0 350" fill="none" stroke="#e8d09a" stroke-width="1" opacity=".35"/>
+<path d="M1200 0H1030Q1140 80 1150 220Q1160 330 1200 365" fill="none" stroke="url(#gold)" stroke-width="2" opacity=".45"/>
+<path d="M0 540Q220 510 390 580T780 620H0Z" fill="#061e1a" opacity=".55"/>
+<path d="M0 570Q230 530 440 590T850 630" fill="none" stroke="#c79c58" stroke-opacity=".5" stroke-width="2"/>
+<!-- luminous mosque arch -->
+<path d="M760 630V255Q760 70 950 70Q1140 70 1140 255V630" fill="none" stroke="#e9d7ad" stroke-opacity=".24" stroke-width="16"/>
+<path d="M795 630V270Q795 115 950 115Q1105 115 1105 270V630" fill="none" stroke="#e9c77f" stroke-opacity=".28" stroke-width="3"/>
+<path d="M835 630V290Q835 155 950 155Q1065 155 1065 290V630" fill="none" stroke="#fff0c9" stroke-opacity=".13" stroke-width="2"/>
+<!-- lantern -->
+<g transform="translate(905 35)" stroke="url(#gold)" stroke-width="3" fill="none">
+ <path d="M34 0V28M14 28H54L61 49 54 82H14L7 49Z" fill="#d7aa5c" fill-opacity=".12"/>
+ <path d="M19 35H49V72H19Z" fill="#edc879" fill-opacity=".16" stroke-width="1.5"/>
+ <path d="M14 43H54M14 61H54M34 28V82M20 82 34 100 48 82" stroke-width="1.5"/>
+ <path d="M34 100V120" stroke-width="2"/>
+</g>
+<!-- open Quran and rehal -->
+<ellipse cx="925" cy="525" rx="230" ry="36" fill="#020f0d" opacity=".55" filter="url(#shadow)"/>
+<g transform="translate(695 250)">
+ <path d="M230 210 105 318 215 344 355 300Z" fill="#6c4528" stroke="#c99d5b" stroke-width="5"/>
+ <path d="M230 210 345 318 255 345 165 297Z" fill="#79502d" stroke="#e0b86e" stroke-width="4"/>
+ <path d="M180 265 255 345M280 270 205 345" stroke="#d3a760" stroke-width="7"/>
+ <path d="M70 150Q145 102 228 146V280Q147 236 70 282Z" fill="url(#page)" stroke="#a87c43" stroke-width="5"/>
+ <path d="M228 146Q315 104 395 148V282Q312 236 228 280Z" fill="url(#page)" stroke="#a87c43" stroke-width="5"/>
+ <path d="M228 146V280" stroke="#8e6338" stroke-width="4"/>
+ <path d="M90 170Q153 134 210 163M90 190Q153 154 210 183M90 210Q153 174 210 203M90 230Q153 194 210 223M245 163Q310 134 375 166M245 183Q310 154 375 186M245 203Q310 174 375 206M245 223Q310 194 375 226" fill="none" stroke="#9b7747" stroke-width="2" opacity=".8"/>
+ <path d="M110 143Q165 111 213 137M244 137Q305 111 360 143" fill="none" stroke="#c59b5b" stroke-width="3"/>
+ <path d="M228 148V265" stroke="#8c6a40" stroke-width="2"/>
+ <path d="M224 277 232 277 232 337 224 337Z" fill="#b48a4c"/>
+</g>
+<!-- brand copy -->
+<g fill="#fff3d8" font-family="Noto Naskh Arabic, Amiri, serif" text-anchor="middle">
+ <text x="385" y="205" font-size="76" font-weight="700">وِرد أكاديمي</text>
+ <path d="M170 236H600" stroke="url(#gold)" stroke-width="2"/>
+ <path d="M370 236 385 222 400 236 385 250Z" fill="none" stroke="url(#gold)" stroke-width="2"/>
+ <text x="385" y="310" font-size="37" fill="#e7c57e">رحلتك مع القرآن تبدأ بوِرد</text>
+ <text x="385" y="400" font-size="24" fill="#f7e9c7">حفظ  •  مراجعة  •  تلاوة  •  إتقان</text>
+</g>
+<rect x="115" y="350" width="540" height="78" rx="20" fill="none" stroke="url(#gold)" stroke-width="2" opacity=".8"/>
+<path d="M140 390H630" stroke="#f0d79f" stroke-opacity=".2"/>
+<g fill="#dfc18a" opacity=".65"><circle cx="85" cy="80" r="4"/><circle cx="650" cy="130" r="3"/><circle cx="670" cy="500" r="4"/><circle cx="1100" cy="470" r="3"/><circle cx="710" cy="70" r="2"/></g>
+<text x="600" y="590" fill="#d8c398" font-family="Arial,sans-serif" font-size="14" text-anchor="middle" letter-spacing="3">WIRD ACADEMY</text>
+</svg>
