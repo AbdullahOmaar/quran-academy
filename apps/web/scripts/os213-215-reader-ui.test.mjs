@@ -22,3 +22,10 @@ test('reader requires a verified caller-supplied corpus and surfaces transport e
   assert.match(reader, /role="alert"/);
   assert.match(reader, /connection !== 'SUBSCRIBED'/);
 });
+
+test('lesson detail mounts the live Mushaf only for authenticated non-demo UUID sessions', () => {
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  assert.match(app, /import LiveMushafPanel from '\.\/LiveMushafPanel'/);
+  assert.match(app, /isAcademyAuthConfigured\(\) && !isAcademyDemoMode\(\)/);
+  assert.match(app, /<LiveMushafPanel sessionId=\{session\.id\} role=\{isTeacher\?'teacher':'student'\} words=\{\[\]\}\/>/);
+});
