@@ -14,6 +14,7 @@ declare
   v_now timestamptz := statement_timestamp();
   v_url_valid boolean := false;
   v_link_configured boolean := false;
+  v_user_id uuid := (select auth.uid());
 begin
   select s.id, s.academy_id, s.student_id, s.teacher_id, s.mode, s.status,
          s.starts_at, s.ends_at, s.meeting_url, s.meeting_provider
@@ -23,9 +24,33 @@ begin
      and s.academy_id = p_academy_id;
 
   if not found
-     or auth.uid() is null
-     or (auth.uid() is distinct from v_session.student_id
-         and auth.uid() is distinct from v_session.teacher_id) then
+     or v_user_id is null
+     or not (
+       exists (
+         select 1
+         from quran_academy.students st
+         join quran_academy.academy_memberships m
+           on m.id = st.membership_id and m.academy_id = st.academy_id
+         where st.academy_id = v_session.academy_id
+           and st.id = v_session.student_id
+           and st.is_active = true
+           and m.user_id = v_user_id
+           and m.is_active = true
+           and m.role = 'student'
+       )
+       or exists (
+         select 1
+         from quran_academy.teachers t
+         join quran_academy.academy_memberships m
+           on m.id = t.membership_id and m.academy_id = t.academy_id
+         where t.academy_id = v_session.academy_id
+           and t.id = v_session.teacher_id
+           and t.is_active = true
+           and m.user_id = v_user_id
+           and m.is_active = true
+           and m.role = 'teacher'
+       )
+     ) then
     return jsonb_build_object('eligible', false, 'link_configured', false, 'provider', null, 'join_url', null, 'server_now', v_now);
   end if;
 
