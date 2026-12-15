@@ -43,3 +43,14 @@ Until live proof is captured, G1 issues #36 and #52 remain open. Still required:
 - Do not wait for, populate, or troubleshoot `LIVE_DEMO_*` secrets. They are an owner-controlled setup decision and are not needed for this blocker record.
 - Do not create demo users or change credentials.
 - Do not claim G1 closed until the outstanding acceptance evidence is attached and reviewed.
+
+
+## Follow-up verification — 2026-12-15 (PR #141 merge)
+
+- PR #141 was merged to `main` at `974deeddf72de30522343acf1a9c9cdf764e4fdf`.
+- Automatic push deployment workflow run `49459804318` completed SUCCESS; its only deployment step, `Trigger Cloudflare Pages deploy`, completed SUCCESS. No manual deployment was run.
+- Database validation workflow run `49459804260` completed SUCCESS, including clean schema application, Data API exposure, tenant RLS coverage, OS-207 queue permissions/retry/concurrent claims, and clean ordered migration chain.
+- The canonical Supabase project `xcgyepborwglivrmyyto` is ACTIVE_HEALTHY. The deployed `process-offline-operations` function remains ACTIVE version 1 with `verify_jwt=false`.
+- The checked-in handler still requires `OS207_WORKER_SECRET` (minimum 32 bytes) before constructing its service-role client. The connected Supabase tool surface has no secure function-secret setter or direct function invocation action. No secret was changed or requested in chat.
+- A read-only log query attempt could not return evidence because the selected log query referenced a nonexistent `metadata` column; it did not issue an HTTP request. Do not interpret this as a worker response or invocation.
+- Thus deployment automation and database CI are now directly confirmed, but live worker HTTP/authenticated queue processing, HTTP-triggered retry/lease transition, two-device read-after-write, and normalized RLS/storage isolation remain unproven. Keep #36 and #52 OPEN.
