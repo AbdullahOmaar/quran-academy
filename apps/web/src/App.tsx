@@ -506,7 +506,7 @@ function MeetingJoinControl({session}:{session:SessionRecord}){
  useEffect(()=>{
   if(session.mode==='in_person'||!isAcademyAuthConfigured()){setVerification({verified:false,configured:null,provider:null,joinUrl:null,serverNow:null});return}
   let active=true;
-  const verify=async()=>{try{const result=await verifyAcademySessionMeetingJoin(session.id);if(active)setVerification({verified:result.eligible,configured:result.configured,provider:result.provider,joinUrl:result.joinUrl,serverNow:result.serverNow})}catch{if(active)setVerification({verified:false,provider:null,joinUrl:null,serverNow:null})}};
+  const verify=async()=>{try{const result=await verifyAcademySessionMeetingJoin(session.id);if(active)setVerification({verified:result.eligible,configured:result.configured,provider:result.provider,joinUrl:result.joinUrl,serverNow:result.serverNow})}catch{if(active)setVerification({verified:false,configured:null,provider:null,joinUrl:null,serverNow:null})}};
   void verify();const poll=window.setInterval(()=>void verify(),30000);
   return()=>{active=false;window.clearInterval(poll)};
  },[session.id,session.mode,session.status,session.meetingProvider]);
