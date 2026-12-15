@@ -99,6 +99,8 @@ assert.ok(styles.includes('Mobile overflow guard: calendar and session surfaces'
 console.log('PASS: mobile calendar and session overflow safeguards are present.')
 assert.ok(app.includes('overview-compact') && app.includes('compact-stats') && app.includes('compact-admin-actions'),'Student, teacher and admin overviews must use the rewritten compact dashboard structure')
 assert.ok(app.includes("title={uiText('الحصص والجلسات','Classes and sessions')}") && app.includes('<TeacherQuickActions teacherName={user.name} teacherId={user.id} people={people} sessions={mySessions}'),'Teacher attendance/recitation controls must be rendered on the dedicated session page')
+assert.ok(app.includes('teacher-stable-link')&&app.includes("window.location.origin+'/teacher?tab=calendar'")&&app.includes('رابط داخلي يتطلب تسجيل الدخول'),'Teacher permanent link must remain an authenticated portal deep link, not a public teacher profile.');
+assert.ok(app.includes('quick-session-timer')&&app.includes('Elapsed time')&&app.includes('Time to start'),'Teacher session page must show a live elapsed/countdown timer.');
 const teacherOverview=app.slice(app.indexOf("function TeacherPage"),app.indexOf("function AdminPage"))
 const teacherHome=teacherOverview.slice(teacherOverview.indexOf("{tab==='home'"),teacherOverview.indexOf("{tab==='profile'"))
 assert.ok(!teacherHome.includes('TeacherQuickActions') && !teacherHome.includes('quick-attendance') && !teacherHome.includes('quick-recitation'),'Teacher overview must not contain attendance or recitation forms')
