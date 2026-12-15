@@ -99,6 +99,9 @@ assert.ok(styles.includes('Mobile overflow guard: calendar and session surfaces'
 console.log('PASS: mobile calendar and session overflow safeguards are present.')
 assert.ok(app.includes('overview-compact') && app.includes('compact-stats') && app.includes('compact-admin-actions'),'Student, teacher and admin overviews must use the rewritten compact dashboard structure')
 assert.ok(app.includes("title={uiText('الحصص والجلسات','Classes and sessions')}") && app.includes('<TeacherQuickActions teacherName={user.name} teacherId={user.id} people={people} sessions={mySessions}'),'Teacher attendance/recitation controls must be rendered on the dedicated session page')
+assert.ok(app.includes('teacher-stable-link')&&app.includes("window.location.origin+'/teacher?tab=calendar'")&&app.includes('رابط داخلي يتطلب تسجيل الدخول'),'Teacher permanent link must remain an authenticated portal deep link, not a public teacher profile.');
+assert.ok(app.includes('quick-session-timer')&&app.includes('Elapsed time')&&app.includes('Time to start'),'Teacher session page must show a live elapsed/countdown timer.');
+assert.ok(app.includes('post.isPublished===false')&&app.includes('video.isPublished===false')&&app.includes('إرسال للمراجعة'),'New cloud social posts and videos must show a pending-review state to their owner.');
 const teacherOverview=app.slice(app.indexOf("function TeacherPage"),app.indexOf("function AdminPage"))
 const teacherHome=teacherOverview.slice(teacherOverview.indexOf("{tab==='home'"),teacherOverview.indexOf("{tab==='profile'"))
 assert.ok(!teacherHome.includes('TeacherQuickActions') && !teacherHome.includes('quick-attendance') && !teacherHome.includes('quick-recitation'),'Teacher overview must not contain attendance or recitation forms')
@@ -523,11 +526,19 @@ console.log('PASS: LOOP-1304 learning workflows are routed by role and backed by
 
 const liveWorkspaceSync=readFileSync('src/lib/sync.tsx','utf8');
 const profileSocialMigration=readFileSync('../../supabase/migrations/20261214100000_os210_profile_social.sql','utf8');
+const groupAReviewMigration=readFileSync('../../supabase/migrations/20261215020000_group_a_review_moderation.sql','utf8');
 assert.ok(liveWorkspaceSync.includes('loadAcademyWorkspaceSnapshot')&&liveWorkspaceSync.includes("from('sessions')")&&liveWorkspaceSync.includes("from('attendance')")&&liveWorkspaceSync.includes("from('learning_records')")&&liveWorkspaceSync.includes("from('recitation_assessments')")&&liveWorkspaceSync.includes("from('homework_assignments')"),'Authenticated role dashboards must load normalized academic records from Supabase.');
 assert.ok(app.includes('loadAcademyWorkspaceSnapshot()')&&app.includes('setSessions(snapshot.sessions)')&&app.includes('setAttendance(snapshot.attendance)')&&app.includes('setWirdEntries(snapshot.learning.map')&&app.includes('setAssessments(snapshot.assessments.map'),'Authenticated role dashboards must hydrate visible UI state from the cloud snapshot.');
 assert.ok(liveWorkspaceSync.includes('loadAcademyProfileSocial')&&liveWorkspaceSync.includes('createAcademyProfilePost')&&liveWorkspaceSync.includes('saveAcademyProfileIntroVideo')&&liveWorkspaceSync.includes('addAcademyProfilePlaylistVideo'),'Profile social content must use normalized cloud persistence.');
 assert.ok(app.includes('cloudProfile')&&app.includes('await createAcademyProfilePost(body)')&&app.includes('await saveAcademyProfileIntroVideo')&&app.includes('await addAcademyProfilePlaylistVideo'),'Profile post, intro video and playlist actions must persist to Supabase for authenticated users.');
 assert.ok(profileSocialMigration.includes('enable row level security')&&profileSocialMigration.includes('profile_posts_owner_insert')&&profileSocialMigration.includes('profile_videos_owner_insert'),'Profile social tables must enforce authenticated owner-scoped writes with RLS.');
+assert.ok(groupAReviewMigration.includes('admin_set_teacher_review_visibility')&&groupAReviewMigration.includes('private.is_academy_admin(p_academy_id)')&&groupAReviewMigration.includes('teacher_review.approved'),'Teacher reviews must be approved by an academy admin through an audited server-side operation.');
+assert.ok(groupAReviewMigration.includes('admin_set_profile_content_visibility')&&groupAReviewMigration.includes('profile_content.published')&&groupAReviewMigration.includes('add column if not exists is_published'),'Profile posts and videos must support audited admin moderation.');
+assert.ok(groupAReviewMigration.includes('drop policy if exists profile_videos_member_read')&&groupAReviewMigration.includes('(is_published and exists'),'Unpublished profile videos must remain private from ordinary academy members until admin approval.');
+assert.ok(liveWorkspaceSync.includes("q('teacher_reviews'")&&liveWorkspaceSync.includes('is_visible')&&liveWorkspaceSync.includes('reviewAcademyTeacherReview'),'Cloud teacher review visibility must be loaded and updated from the normalized teacher_reviews table.');
+assert.ok(liveWorkspaceSync.includes('loadAcademyProfileModeration')&&liveWorkspaceSync.includes('reviewAcademyProfileContent'),'Admin profile moderation must use cloud-backed moderation queue and server-side visibility updates.');
+assert.ok(app.includes("r.isVisible!==false&&personReferenceMatches(r.teacher")&&app.includes('moderateTeacherReview')&&app.includes('moderateProfileItem'),'Teachers only see approved ratings and admins have explicit review actions.');
+
 
 const visibleDirectoryMigration=readFileSync('../../supabase/migrations/20261214110000_os211_visible_academy_directory.sql','utf8');
 assert.ok(liveWorkspaceSync.includes("rpc('academy_visible_people'")&&visibleDirectoryMigration.includes('private.is_teacher_assigned')&&visibleDirectoryMigration.includes('private.is_student_self'),'Directory hydration must return only profiles visible to the authenticated student, teacher or admin role.');
