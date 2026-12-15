@@ -883,7 +883,7 @@ body[data-theme="dark"] .feature-coming-soon{background:#263b32;border-color:#40
 .lesson-sheet-body{display:grid;gap:12px;padding:14px;border-top:1px solid var(--card-border,#dce6dd)}
 .lesson-sheet-body label{display:grid;gap:7px;font-size:11px;font-weight:700}
 .lesson-sheet-body select{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--card-border,#dce6dd);border-radius:10px;background:var(--card-bg,#fff);color:var(--card-text,#29463a)}
-.lesson-bottom-sheet[open]{position:fixed;z-index:1200;inset:auto 0 0;width:min(100%,560px);margin:0 auto;padding-bottom:env(safe-area-inset-bottom);border-radius:20px 20px 0 0;background:var(--card-bg,#fff);box-shadow:0 0 0 100vmax rgba(13,34,28,.42),0 -12px 40px rgba(0,0,0,.16)}
+.lesson-bottom-sheet[open]{position:fixed;z-index:1200;inset:auto 0 0;width:min(100%,560px);max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;margin:0 auto;padding-bottom:env(safe-area-inset-bottom);border-radius:20px 20px 0 0;background:var(--card-bg,#fff);box-shadow:0 0 0 100vmax rgba(13,34,28,.42),0 -12px 40px rgba(0,0,0,.16)}
 .lesson-bottom-sheet[open]>summary{min-height:60px;padding:16px 20px}
 .lesson-bottom-sheet[open] .lesson-sheet-body{padding:18px 20px 22px}
 @media(max-width:560px){.lesson-bottom-sheet[open]{width:100%;max-width:none;border-radius:18px 18px 0 0}}
