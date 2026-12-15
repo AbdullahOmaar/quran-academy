@@ -678,6 +678,7 @@ function StudentRow({name,level,progress,onView}:{name:string;level:string;progr
 
 function AdminPage({user,onLogout,sessions,setSessions,groups,setGroups,postponements,setPostponements,people,setPeople,attendance,wirdEntries,assessments,teacherReviews,setTeacherReviews,chatThreads,invoices,setInvoices,certificates,setCertificates}:{user:User;onLogout:()=>void;sessions:SessionRecord[];setSessions:Dispatch<SetStateAction<SessionRecord[]>>;groups:AcademyGroup[];setGroups:Dispatch<SetStateAction<AcademyGroup[]>>;postponements:PostponementRequest[];setPostponements:Dispatch<SetStateAction<PostponementRequest[]>>;people:AcademyPerson[];setPeople:Dispatch<SetStateAction<AcademyPerson[]>>;attendance:AttendanceRecord[];wirdEntries:WirdEntry[];assessments:TeacherAssessment[];teacherReviews:TeacherReview[];setTeacherReviews:Dispatch<SetStateAction<TeacherReview[]>>;chatThreads:Record<string,string[]>;invoices:AcademyInvoice[];setInvoices:Dispatch<SetStateAction<AcademyInvoice[]>>;certificates:AcademyCertificate[];setCertificates:Dispatch<SetStateAction<AcademyCertificate[]>>}) {
 
+ const [adminProfilePhoto,setAdminProfilePhoto]=useState(()=>defaultAvatarFor(user.email));
  const [searchParams,setSearchParams]=useSearchParams()
  const [profileModeration,setProfileModeration]=useState<Array<{id:string;type:'post'|'video';ownerUserId:string;content:string;title?:string;createdAt:string}>>([]);
  const [moderationError,setModerationError]=useState('');
