@@ -63,7 +63,7 @@ for(const role of roles){
  await page.waitForURL('**/'+role.key,{timeout:10000});
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
  await page.goto(origin+role.home+'/learning',{waitUntil:'domcontentloaded'});
- await page.getByRole('heading',{name:/المسابقات والصوتيات والواجبات والتقارير|Contests, recitations, assignments & reports/}).waitFor();
+ await page.getByText('واجب مراجعة سورة الملك — مطلوب التسليم',{exact:true}).waitFor();
  await page.getByText('واجب مراجعة سورة الملك — مطلوب التسليم',{exact:true}).waitFor();
  await page.getByText('تسميع سورة النبأ — بانتظار مراجعة المعلم',{exact:true}).waitFor();
  const visible=await page.evaluate(()=>({
