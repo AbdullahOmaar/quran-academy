@@ -923,3 +923,33 @@ details.form-disclosure[open][data-os223-presentation="page"] > form::before{
  details.form-disclosure[open][data-os223-presentation="sheet"] > form{border-radius:20px;max-height:86dvh}
 }
 @media(prefers-reduced-motion:reduce){details.form-disclosure[open][data-os223-presentation] > form{animation:none}}
+
+
+/* Keep a visible native disclosure header as the close affordance while a sheet/page is open. */
+details.form-disclosure[open][data-os223-presentation]{
+  flex-direction:column;align-items:center;justify-content:flex-end;
+}
+details.form-disclosure[open][data-os223-presentation] > summary{
+  display:flex!important;flex:0 0 48px;width:min(100%,680px);min-height:48px;margin:0 auto;
+  padding:11px 18px;border:1px solid #e5e9e1;border-bottom:0;border-radius:18px 18px 0 0;
+  background:#fffefa;color:#263b32;box-shadow:0 -8px 28px rgba(18,48,39,.08);
+}
+details.form-disclosure[open][data-os223-presentation] > summary::after{
+  content:'×';font-size:25px;font-weight:500;color:#66776d;
+}
+details.form-disclosure[open][data-os223-presentation="sheet"] > form{
+  max-height:calc(min(88dvh,900px) - 48px);border-top-left-radius:0;border-top-right-radius:0;
+}
+details.form-disclosure[open][data-os223-presentation="page"] > summary{
+  flex-basis:56px;width:100%;min-height:56px;border:0;border-bottom:1px solid #e5e9e1;border-radius:0;
+  box-shadow:none;padding-inline:max(18px,calc((100vw - 760px)/2));
+}
+details.form-disclosure[open][data-os223-presentation="page"] > form{
+  height:calc(100dvh - 56px);max-height:calc(100dvh - 56px);
+}
+details.form-disclosure[open][data-os223-presentation] > summary:focus-visible{
+  outline:3px solid var(--accent,#4d8d77);outline-offset:-3px;
+}
+body[data-theme="dark"] details.form-disclosure[open][data-os223-presentation] > summary{
+  background:#1e3028;color:#e4eee8;border-color:#344b40;
+}
