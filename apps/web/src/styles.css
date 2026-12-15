@@ -979,3 +979,19 @@ body[data-theme="dark"] details.form-disclosure[open][data-os223-presentation] >
  .compact-focus{order:-1}
 }
 @media(prefers-reduced-motion:reduce){.mobile-bottom-nav *{transition:none!important;animation:none!important}}
+
+
+/* Public landing: compact hierarchy, services and self-assessment. */
+.level-assessment-section{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:22px;align-items:center;max-width:1120px;margin:26px auto;padding:clamp(18px,3vw,28px);border:1px solid var(--ui-border,#e6e8df);border-radius:20px;background:linear-gradient(135deg,#f7f3e8,#eef6f1);color:#183e38}
+.level-assessment-section h2,.public-plans-heading h2{font-size:clamp(1.25rem,2.8vw,1.85rem);line-height:1.25;margin:7px 0}
+.level-assessment-section p{margin:0;color:#62736a;line-height:1.65}
+.level-assessment-control{display:grid;gap:12px}
+.level-assessment-control label{display:grid;gap:7px;font-weight:650;font-size:.9rem}
+.level-assessment-control select{width:100%;min-width:0;min-height:44px;border:1px solid #d7e0d6;border-radius:12px;padding:10px;background:#fffefa;color:#183e38;font:inherit}
+.level-assessment-result{padding:12px 14px;border-inline-start:3px solid #c59b4c;background:rgba(255,255,255,.7);border-radius:10px}
+.public-header-actions{gap:8px}
+.public-plans-heading{margin-bottom:14px}
+.public-plans-heading h2{max-width:720px}
+.landing-bottom .landing-points{padding-top:12px}
+.landing-bottom .public-plans-heading{text-align:center}
+@media(max-width:760px){.level-assessment-section{grid-template-columns:1fr;margin:18px 14px;padding:18px}.landing-bottom .landing-points{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.landing-copy h1{font-size:clamp(2rem,10vw,3rem)!important;line-height:1.12!important}}
