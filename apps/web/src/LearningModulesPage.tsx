@@ -21,7 +21,7 @@ const fieldStyle={width:'100%',minWidth:0,padding:'10px 12px',border:'1px solid 
 const actionStyle={border:0,borderRadius:10,padding:'10px 14px',background:'var(--teal,#087477)',color:'var(--paper,#fffefa)',font:'inherit',fontWeight:700,cursor:'pointer'}
 const secondaryStyle={border:'1px solid var(--line)',borderRadius:10,padding:'9px 12px',background:'var(--paper,#fffefa)',color:'var(--deep,#153e3d)',font:'inherit',cursor:'pointer'}
 function Field({label,children}:{label:string;children:React.ReactNode}){return <label style={{display:'grid',gap:6,minWidth:0,fontSize:13,color:'var(--muted)'}}><span>{label}</span>{children}</label>}
-function Card({title,children}:{title:string;children:React.ReactNode}){return <section style={{border:'1px solid var(--line)',borderRadius:16,padding:16,background:'var(--surface)',minWidth:0,display:'grid',gap:12}}><h2 style={{fontSize:17,margin:0}}>{title}</h2>{children}</section>}
+function Card({title,children}:{title:string;children:React.ReactNode}){return <section style={{border:'1px solid var(--line)',borderRadius:16,padding:16,background:'var(--paper,#fffefa)',minWidth:0,display:'grid',gap:12}}><h2 style={{fontSize:17,margin:0}}>{title}</h2>{children}</section>}
 export default function LearningModulesPage({user,people,assignedStudentIds,demo}:Props){
  const [contests,setContests]=useState<LearningContest[]>([])
  const [entries,setEntries]=useState<Entry[]>([])
