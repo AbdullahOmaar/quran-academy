@@ -108,7 +108,7 @@ create or replace function quran_academy.admin_set_teacher_review_visibility(
 language plpgsql
 security definer
 set search_path = pg_catalog, quran_academy, private
-as $
+as $fn$
 declare
   v_before jsonb;
   v_after jsonb;
@@ -118,6 +118,7 @@ begin
   end if;
   select to_jsonb(r) into v_before
   from quran_academy.teacher_reviews r
+
   where r.academy_id=p_academy_id and r.id=p_review_id
   for update;
   if not found then raise exception using errcode='P0002', message='teacher review not found'; end if;
@@ -132,7 +133,7 @@ begin
   );
   return v_after;
 end;
-$;
+$fn$;
 
 revoke all on function quran_academy.admin_set_teacher_review_visibility(uuid,uuid,boolean,text) from public, anon;
 grant execute on function quran_academy.admin_set_teacher_review_visibility(uuid,uuid,boolean,text) to authenticated;
