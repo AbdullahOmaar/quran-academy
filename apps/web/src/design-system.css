@@ -1075,3 +1075,16 @@ html[dir="ltr"] .side-nav a,html[dir="ltr"] .quick-actions button{text-align:lef
 .fb-academic-panel{min-height:220px}
 .fb-academic-highlight{display:flex;align-items:center;gap:12px;padding:14px;margin-top:16px;border:1px solid var(--field-border);border-radius:14px;background:var(--field-bg)}
 .fb-academic-highlight>div{display:grid;gap:4px}.fb-academic-highlight small{color:var(--muted,#73857b);font-size:11px}
+
+
+/* OS-226: compact, legible Instagram-style account handles. */
+.profile-username,.topbar-username,.drawer-username{font-family:ui-sans-serif,system-ui,sans-serif;font-size:.82em;font-weight:650;letter-spacing:.01em;color:var(--ui-muted,#68716b);direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.fb-name-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.drawer-username{display:block;margin-top:2px}
+.topbar-username{font-size:.76em;padding-inline:3px}
+.person-username-editor{display:grid;gap:7px;margin:12px 0;padding:10px;border:1px solid var(--ui-border,#e6e8df);border-radius:12px;background:var(--ui-surface-soft,#f8f9f6)}
+.person-username-editor>label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.86rem;font-weight:650}
+.person-username-editor>div{display:flex;align-items:center;gap:6px;direction:ltr}
+.person-username-editor>div>span{font-weight:700;color:var(--ui-muted,#68716b)}
+.person-username-editor input{min-width:0;flex:1;direction:ltr;text-align:left}
+.person-username-editor button{white-space:nowrap}
