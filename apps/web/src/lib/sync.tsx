@@ -121,6 +121,24 @@ export async function broadcastAcademyQuranPosition(position: AcademyQuranPositi
   }
 }
 
+export type AcademyMeetingJoinVerification = { eligible:boolean; configured:boolean|null; provider:'zoom'|'meet'|null; joinUrl:string|null; serverNow:string|null }
+
+/** The database RPC is authoritative for role, provider, and timing; never fall back to browser time. */
+export async function verifyAcademySessionMeetingJoin(sessionId:string):Promise<AcademyMeetingJoinVerification>{
+ const config=readConfig()
+ if(!config)throw new Error(localized('التحقق السحابي من رابط الاجتماع غير مهيأ.','Server-side meeting verification is not configured.'))
+ if(!sessionId.trim())throw new Error(localized('معرّف الحصة غير صالح.','Invalid session identifier.'))
+ const supabase=getClient(config)
+ const {data:{user},error:authError}=await supabase.auth.getUser()
+ if(authError||!user)throw new Error(localized('سجّل الدخول للتحقق من رابط الاجتماع.','Sign in to verify the meeting link.'))
+ const {data,error}=await supabase.rpc('academy_session_meeting_join_eligibility',{p_academy_id:config.academyId,p_session_id:sessionId})
+ if(error||!data||typeof data!=='object')throw new Error(error?.message||localized('تعذر التحقق من إتاحة الاجتماع من الخادم.','The server could not verify meeting availability.'))
+ const result=data as Record<string,unknown>
+ const provider=result.provider==='zoom'||result.provider==='meet'?result.provider:null
+ const eligible=result.eligible===true&&provider!==null&&typeof result.join_url==='string'&&result.join_url.length>0
+ return {eligible,configured:result.link_configured===true,provider:provider,joinUrl:eligible?result.join_url as string:null,serverNow:typeof result.server_now==='string'?result.server_now:null}
+}
+
 export type AcademyAuthIdentity = {
   id: string
   authUserId: string
