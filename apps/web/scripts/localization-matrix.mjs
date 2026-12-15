@@ -170,7 +170,7 @@ for(const role of roles){
      if(await page.locator('.chat-panel details.form-disclosure form.chat-compose').count()) throw new Error(role.key+' chat composer must not be collapsed inside a disclosure.');
     }
     if(lang==='en'&&name==='overview'&&role.key==='admin'){
-     const dashboard=page.locator('.overview-v2');
+     const dashboard=page.locator('.admin-overview');
      await dashboard.waitFor({state:'visible'});
      const dashboardText=await dashboard.innerText();
      if(/[\u0600-\u06FF]/u.test(dashboardText)) throw new Error('Admin overview contains Arabic text in English mode: '+dashboardText.slice(0,500));
