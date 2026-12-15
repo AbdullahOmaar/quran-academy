@@ -1001,3 +1001,127 @@ export async function reviewAcademyTeacherReview(id:string,isVisible:boolean,not
  const {error}=await client.rpc('admin_set_teacher_review_visibility',{p_academy_id:config.academyId,p_review_id:id,p_is_visible:isVisible,p_note:note});
  if(error)throw new Error(error.message);
 }
+
+
+export type AcademyPlan = {
+  id: string
+  name: string
+  description: string
+  price: number
+  currency: string
+  billing_mode: 'monthly' | 'per_session'
+  sessions_included: number | null
+  duration_days: number | null
+  services: string[]
+  features: string[]
+  sort_order: number
+  is_active: boolean
+}
+
+export type AcademyStudentPackage = {
+  subscription_id: string
+  plan_name: string
+  sessions_total: number | null
+  sessions_remaining: number | null
+  ends_on: string | null
+}
+
+function academyConfigOrThrow(): SyncConfig {
+  const config = readConfig()
+  if (!config) throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'))
+  return config
+}
+
+export async function loadAcademyUsername(userId: string): Promise<string | null> {
+  const config = readConfig()
+  if (!config || !userId) return null
+  const supabase = getClient(config)
+  const { data, error } = await supabase.rpc('get_academy_username', {
+    p_academy_id: config.academyId,
+    p_user_id: userId,
+  })
+  if (error) throw new Error(error.message)
+  return typeof data === 'string' ? data : null
+}
+
+export async function setAcademyUsername(userId: string, username: string): Promise<string> {
+  const config = academyConfigOrThrow()
+  const clean = username.trim().toLowerCase()
+  if (!/^[a-z0-9_]{3,24}$/.test(clean)) {
+    throw new Error(localized('المعرّف يجب أن يكون من 3 إلى 24 حرفًا أو رقمًا أو _ فقط.','Username must be 3-24 characters using letters, numbers, or underscores.'))
+  }
+  const { data, error } = await getClient(config).rpc('admin_set_academy_username', {
+    p_academy_id: config.academyId,
+    p_user_id: userId,
+    p_username: clean,
+  })
+  if (error) throw new Error(error.message)
+  return String(data)
+}
+
+export async function loadAcademyPlans(): Promise<AcademyPlan[]> {
+  const config = academyConfigOrThrow()
+  const { data: { user }, error: authError } = await getClient(config).auth.getUser()
+  if (authError || !user) throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'))
+  const { data, error } = await getClient(config).from('plans')
+    .select('id,name,description,price,currency,billing_mode,sessions_included,duration_days,services,features,sort_order,is_active')
+    .eq('academy_id', config.academyId)
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: true })
+  if (error) throw new Error(error.message)
+  return (data || []) as AcademyPlan[]
+}
+
+export async function loadPublicAcademyPlans(): Promise<AcademyPlan[]> {
+  const config = readConfig()
+  if (!config) return []
+  const { data, error } = await getClient(config).rpc('public_list_academy_plans', { p_academy_id: config.academyId })
+  if (error) throw new Error(error.message)
+  return ((data || []) as AcademyPlan[]).map(plan => ({ ...plan, is_active: true }))
+}
+
+export async function saveAcademyPlan(input: Omit<AcademyPlan, 'id'> & { id?: string }): Promise<AcademyPlan> {
+  const config = academyConfigOrThrow()
+  const payload = {
+    academy_id: config.academyId,
+    name: input.name.trim(),
+    description: input.description.trim(),
+    price: input.price,
+    currency: input.currency || 'EGP',
+    billing_mode: input.billing_mode,
+    sessions_included: input.sessions_included,
+    duration_days: input.duration_days,
+    services: input.services,
+    features: input.features,
+    sort_order: input.sort_order,
+    is_active: input.is_active,
+    updated_at: new Date().toISOString(),
+  }
+  if (!payload.name || !Number.isFinite(payload.price) || payload.price < 0) throw new Error(localized('راجع اسم الباقة والسعر.','Check the plan name and price.'))
+  const query = input.id
+    ? getClient(config).from('plans').update(payload).eq('academy_id', config.academyId).eq('id', input.id)
+    : getClient(config).from('plans').insert(payload)
+  const { data, error } = await query.select('id,name,description,price,currency,billing_mode,sessions_included,duration_days,services,features,sort_order,is_active').single()
+  if (error) throw new Error(error.message)
+  return data as AcademyPlan
+}
+
+export async function assignAcademyPlan(studentId: string, planId: string): Promise<string> {
+  const config = academyConfigOrThrow()
+  const { data, error } = await getClient(config).rpc('admin_assign_student_plan', {
+    p_academy_id: config.academyId,
+    p_student_id: studentId,
+    p_plan_id: planId,
+  })
+  if (error) throw new Error(error.message)
+  return String(data)
+}
+
+export async function loadStudentPackageSummary(): Promise<AcademyStudentPackage | null> {
+  const config = readConfig()
+  if (!config) return null
+  const { data, error } = await getClient(config).rpc('academy_student_package_summary', { p_academy_id: config.academyId })
+  if (error) throw new Error(error.message)
+  const row = Array.isArray(data) ? data[0] : data
+  return row ? row as AcademyStudentPackage : null
+}
