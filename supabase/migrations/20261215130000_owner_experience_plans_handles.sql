@@ -283,3 +283,44 @@ grant execute on function quran_academy.get_academy_username(uuid, uuid) to auth
 grant execute on function quran_academy.admin_set_academy_username(uuid, uuid, text) to authenticated;
 grant execute on function quran_academy.public_list_academy_plans(uuid) to anon, authenticated;
 grant execute on function quran_academy.admin_assign_student_plan(uuid, uuid, uuid) to authenticated;
+
+
+create or replace function quran_academy.academy_student_package_summary(p_academy_id uuid)
+returns table (
+  subscription_id uuid,
+  plan_name text,
+  sessions_total integer,
+  sessions_remaining integer,
+  ends_on date
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select sub.id, p.name, p.sessions_included,
+         case when p.sessions_included is null then null
+              else coalesce(sum(c.credit_delta), 0)::integer end,
+         sub.ends_on
+  from quran_academy.academy_memberships m
+  join quran_academy.students st
+    on st.academy_id = m.academy_id and st.membership_id = m.id
+  join quran_academy.subscriptions sub
+    on sub.academy_id = st.academy_id and sub.student_id = st.id
+  join quran_academy.plans p
+    on p.academy_id = sub.academy_id and p.id = sub.plan_id
+  left join quran_academy.session_credits c
+    on c.academy_id = sub.academy_id and c.subscription_id = sub.id
+  where m.academy_id = p_academy_id
+    and m.user_id = (select auth.uid())
+    and m.is_active
+    and sub.status = 'active'
+    and sub.starts_on <= current_date
+    and (sub.ends_on is null or sub.ends_on >= current_date)
+  group by sub.id, p.name, p.sessions_included, sub.ends_on, sub.created_at
+  order by sub.created_at desc
+  limit 1;
+$$;
+
+revoke all on function quran_academy.academy_student_package_summary(uuid) from public;
+grant execute on function quran_academy.academy_student_package_summary(uuid) to authenticated;
