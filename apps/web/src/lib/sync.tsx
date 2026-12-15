@@ -51,7 +51,7 @@ export type AcademyAuthIdentity = {
   id: string
   authUserId: string
   name: string
-  role: 'student' | 'teacher' | 'admin'
+  role: 'student' | 'teacher' | 'admin' | 'admin'
   email: string
   title: string
 }
