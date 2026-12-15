@@ -6,48 +6,104 @@ const origin = process.env.WIRD_PREVIEW_URL || 'http://127.0.0.1:4173';
 const out = join(process.cwd(), 'artifacts', 'teacher-calendar');
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ headless: true });
-try {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+
+const fixture = {
+  id: 'fixture-missing-session-metadata',
+  student: 'مريم علي',
+  studentId: 's2',
+  teacher: 'الشيخ أحمد عبد الرحمن',
+  teacherId: 't1',
+  date: new Date().toISOString().slice(0, 10),
+  time: '10:00',
+  status: 'planned',
+  mode: 'in_person'
+};
+
+async function openTeacherCalendar(language) {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1
+  });
   const page = await context.newPage();
+
   await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
+  if (language === 'en') {
+    await page.evaluate(() => localStorage.setItem('ward-language-v1', 'en'));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+  }
+
   await page.locator('input[type="email"]').fill('ahmed@ward.demo');
   await page.locator('input[type="password"]').fill('ward123');
   await page.locator('button[type="submit"]').click();
   await page.waitForURL(url => url.pathname === '/teacher' || url.pathname === '/teacher/');
   await page.goto(origin + '/teacher?tab=calendar', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.class-row');
-  await page.evaluate(() => {
+
+  // Each locale gets its own isolated context and its own fixture. This avoids
+  // relying on a language toggle to rerender page content or on a second reload
+  // to preserve test-only localStorage data.
+  await page.evaluate((row) => {
     const key = 'ward-sessions-v1';
     const rows = JSON.parse(localStorage.getItem(key) || '[]');
-    rows.push({ id:'fixture-missing-session-metadata', student:'مريم علي', studentId:'s2',
-      teacher:'الشيخ أحمد عبد الرحمن', teacherId:'t1', date:new Date().toISOString().slice(0,10),
-      time:'10:00', status:'planned', mode:'in_person' });
-    localStorage.setItem(key, JSON.stringify(rows));
-  });
+    const next = rows.filter(item => item.id !== row.id);
+    next.push(row);
+    localStorage.setItem(key, JSON.stringify(next));
+  }, fixture);
   await page.reload({ waitUntil: 'domcontentloaded' });
-  const arRow = page.locator('.class-row').filter({ hasText: 'حصة بدون عنوان' });
-  await arRow.waitFor();
-  const arText = await arRow.innerText();
-  if (!arText.includes('المدة غير محددة') || /undefined|null/.test(arText)) throw new Error('Arabic fallback failed: '+arText);
-  await page.screenshot({ path: join(out,'teacher-calendar-ar-390.png'), fullPage: true });
+  await page.waitForFunction(() => document.querySelectorAll('.class-row').length > 0);
 
-  // Keep the malformed-session fixture in the same live page while switching locale.
-  // Reloading here rehydrates the seeded demo store and can discard this test-only row.
-  await page.locator('.top-translate-toggle').click();
-  await page.waitForFunction(() => document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr');
-  const enRow = page.locator('.class-row').filter({ hasText: 'Untitled class' });
-  await enRow.waitFor({ state: 'visible' });
-  const enText = await enRow.innerText();
-  if (!enText.includes('Duration not set') || /undefined|null/.test(enText)) throw new Error('English fallback failed: '+enText);
-  await page.screenshot({ path: join(out,'teacher-calendar-en-390.png'), fullPage: true });
+  return { context, page };
+}
 
-  await page.locator('.top-avatar-button').click();
-  await page.locator('#academy-drawer .theme-mode-control').click();
-  await page.locator('body[data-theme="dark"]').waitFor();
-  await page.locator('#academy-drawer .close-side').click();
-  await page.locator('#academy-drawer').waitFor({ state: 'hidden' });
-  const darkText = await page.locator('.class-row').filter({ hasText: 'Untitled class' }).innerText();
-  if (!darkText.includes('Duration not set') || /undefined|null/.test(darkText)) throw new Error('Dark fallback failed: '+darkText);
-  await page.screenshot({ path: join(out,'teacher-calendar-en-dark-390.png'), fullPage: true });
-  console.log('PASS: malformed teacher session metadata has localized 390px AR/EN/dark evidence.');
-} finally { await browser.close(); }
+async function assertFallback(page, language) {
+  const rows = await page.locator('.class-row').allInnerTexts();
+  const title = language === 'ar' ? 'حصة بدون عنوان' : 'Untitled class';
+  const duration = language === 'ar' ? 'المدة غير محددة' : 'Duration not set';
+  const row = rows.find(text => text.includes(title));
+  if (!row || !row.includes(duration) || /undefined|null/.test(row)) {
+    const actual = await page.evaluate(() => ({
+      lang: document.documentElement.lang,
+      direction: document.documentElement.dir,
+      storedLanguage: localStorage.getItem('ward-language-v1'),
+      sessions: JSON.parse(localStorage.getItem('ward-sessions-v1') || '[]')
+        .filter(item => item.id === 'fixture-missing-session-metadata'),
+      rows: Array.from(document.querySelectorAll('.class-row')).map(node => node.innerText)
+    }));
+    throw new Error(`Missing localized fallback (${language}): ${JSON.stringify(actual)}`);
+  }
+  return row;
+}
+
+try {
+  const arabic = await openTeacherCalendar('ar');
+  try {
+    const arText = await assertFallback(arabic.page, 'ar');
+    await arabic.page.screenshot({ path: join(out, 'teacher-calendar-ar-390.png'), fullPage: true });
+    console.log('PASS Arabic 390px fallback:', arText);
+  } finally {
+    await arabic.context.close();
+  }
+
+  const english = await openTeacherCalendar('en');
+  try {
+    const enText = await assertFallback(english.page, 'en');
+    await english.page.screenshot({ path: join(out, 'teacher-calendar-en-390.png'), fullPage: true });
+
+    await english.page.locator('.top-avatar-button').click();
+    await english.page.locator('#academy-drawer .theme-mode-control').click();
+    await english.page.locator('body[data-theme="dark"]').waitFor();
+    await english.page.locator('#academy-drawer .close-side').click();
+    await english.page.locator('#academy-drawer').waitFor({ state: 'hidden' });
+
+    const darkText = await assertFallback(english.page, 'en');
+    if (darkText !== enText) throw new Error('English fallback changed in dark mode: ' + darkText);
+    await english.page.screenshot({ path: join(out, 'teacher-calendar-en-dark-390.png'), fullPage: true });
+    console.log('PASS English/dark 390px fallback:', darkText);
+  } finally {
+    await english.context.close();
+  }
+
+  console.log('PASS: malformed teacher session metadata has isolated 390px AR/EN/dark evidence.');
+} finally {
+  await browser.close();
+}
