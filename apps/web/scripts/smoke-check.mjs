@@ -45,7 +45,7 @@ assert.ok(app.includes('try{localStorage.setItem(key,JSON.stringify(value))}')&&
 console.log('PASS: authenticated typed operations remain separate from device-local cache state.')
 
 assert.ok(app.includes('رحلتك مع القرآن<br/><em>تبدأ بوِرد</em>')&&app.includes('className="landing-hero"'),'Homepage must retain the approved Wird journey hero')
-assert.ok(app.includes('className="hero-cta"')&&app.includes('to="/login"'),'Homepage must expose one primary login CTA')
+assert.ok(app.includes('className="btn primary hero-cta"')&&app.includes('to="/login"'),'Homepage must expose one primary login CTA')
 assert.ok(!app.includes('onDemoLogin')&&!app.includes('allowDemo'),'Public homepage must not expose demo account shortcuts')
 assert.ok(app.includes("role:'student'") && app.includes("role:'teacher'") && app.includes("role:'admin'"),'Demo role fixtures must remain available internally')
 console.log('PASS: homepage has one login CTA and no public demo account chooser.')
