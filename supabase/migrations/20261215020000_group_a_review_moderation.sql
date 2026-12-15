@@ -7,6 +7,18 @@ alter table quran_academy.profile_videos
 create index if not exists profile_videos_moderation_idx
   on quran_academy.profile_videos(academy_id, is_published, created_at desc);
 
+drop policy if exists profile_videos_member_read on quran_academy.profile_videos;
+create policy profile_videos_member_read on quran_academy.profile_videos for select to authenticated
+using (
+  private.is_academy_admin(academy_id)
+  or owner_user_id=(select auth.uid())
+  or (is_published and exists (
+    select 1 from quran_academy.academy_memberships m
+    where m.academy_id=profile_videos.academy_id
+      and m.user_id=(select auth.uid()) and m.is_active
+  ))
+);
+
 create or replace function quran_academy.admin_review_learning_record(
   p_academy_id uuid,
   p_learning_record_id uuid,
