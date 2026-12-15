@@ -846,7 +846,7 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
  return {people,groups,sessions:sessionsOut,attendance:attendanceOut,learning:learningOut,assessments:assessmentsOut,teacherReviews:teacherReviewsOut};
 }
 
-export type AcademyProfileSocial = {introVideoUrl:string;playlist:Array<{id:string;title:string;url:string}>;posts:Array<{id:string;body:string;createdAt:string}>};
+export type AcademyProfileSocial = {introVideoUrl:string;playlist:Array<{id:string;title:string;url:string;isPublished:boolean}>;posts:Array<{id:string;body:string;createdAt:string;isPublished:boolean}>};
 function getProfileSocialContext(){const config=readConfig();if(!config)throw new Error(localized('ملف الحساب السحابي غير مهيأ.','Cloud profile is not configured.'));return {client:getClient(config),academyId:config.academyId};}
 export async function loadAcademyProfileSocial(ownerUserId:string):Promise<AcademyProfileSocial>{
  const {client,academyId}=getProfileSocialContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول لعرض الملف.','Sign in to view the profile.'));
@@ -857,7 +857,7 @@ export async function loadAcademyProfileSocial(ownerUserId:string):Promise<Acade
  const [posts,videos]=await Promise.all([postsQuery,videosQuery]);
  if(posts.error)throw new Error(posts.error.message);if(videos.error)throw new Error(videos.error.message);
  const rows=videos.data||[];
- return {introVideoUrl:rows.find((r:any)=>r.kind==='intro')?.video_url||'',playlist:rows.filter((r:any)=>r.kind==='playlist').map((r:any)=>({id:r.id,title:r.title,url:r.video_url})),posts:(posts.data||[]).map((r:any)=>({id:r.id,body:r.body,createdAt:r.created_at}))};
+ return {introVideoUrl:rows.find((r:any)=>r.kind==='intro')?.video_url||'',playlist:rows.filter((r:any)=>r.kind==='playlist').map((r:any)=>({id:r.id,title:r.title,url:r.video_url,isPublished:Boolean(r.is_published)})),posts:(posts.data||[]).map((r:any)=>({id:r.id,body:r.body,createdAt:r.created_at,isPublished:Boolean(r.is_published)}))};
 }
 export async function createAcademyProfilePost(body:string):Promise<void>{
  const {client,academyId}=getProfileSocialContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
