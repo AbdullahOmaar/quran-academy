@@ -324,3 +324,83 @@ $$;
 
 revoke all on function quran_academy.academy_student_package_summary(uuid) from public;
 grant execute on function quran_academy.academy_student_package_summary(uuid) to authenticated;
+
+
+create or replace function quran_academy.get_academy_person_username(
+  p_academy_id uuid,
+  p_person_id uuid,
+  p_role text
+)
+returns text
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare v_user_id uuid;
+begin
+  if not private.is_academy_member(p_academy_id) then
+    raise exception 'Academy membership required' using errcode = '42501';
+  end if;
+  if p_role = 'student' then
+    select m.user_id into v_user_id
+    from quran_academy.students s
+    join quran_academy.academy_memberships m
+      on m.academy_id = s.academy_id and m.id = s.membership_id
+    where s.academy_id = p_academy_id and s.id = p_person_id;
+  elsif p_role = 'teacher' then
+    select m.user_id into v_user_id
+    from quran_academy.teachers t
+    join quran_academy.academy_memberships m
+      on m.academy_id = t.academy_id and m.id = t.membership_id
+    where t.academy_id = p_academy_id and t.id = p_person_id;
+  else
+    raise exception 'Unsupported member role' using errcode = '22023';
+  end if;
+  return (select u.username from quran_academy.academy_usernames u
+          where u.academy_id = p_academy_id and u.user_id = v_user_id);
+end;
+$$;
+
+create or replace function quran_academy.admin_set_academy_person_username(
+  p_academy_id uuid,
+  p_person_id uuid,
+  p_role text,
+  p_username text
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare v_user_id uuid;
+begin
+  if not private.is_academy_admin(p_academy_id) then
+    raise exception 'Administrator access required' using errcode = '42501';
+  end if;
+  if p_role = 'student' then
+    select m.user_id into v_user_id
+    from quran_academy.students s
+    join quran_academy.academy_memberships m
+      on m.academy_id = s.academy_id and m.id = s.membership_id
+    where s.academy_id = p_academy_id and s.id = p_person_id and s.is_active and m.is_active;
+  elsif p_role = 'teacher' then
+    select m.user_id into v_user_id
+    from quran_academy.teachers t
+    join quran_academy.academy_memberships m
+      on m.academy_id = t.academy_id and m.id = t.membership_id
+    where t.academy_id = p_academy_id and t.id = p_person_id and t.is_active and m.is_active;
+  else
+    raise exception 'Unsupported member role' using errcode = '22023';
+  end if;
+  if v_user_id is null then
+    raise exception 'Active academy person not found' using errcode = 'P0002';
+  end if;
+  return quran_academy.admin_set_academy_username(p_academy_id, v_user_id, p_username);
+end;
+$$;
+
+revoke all on function quran_academy.get_academy_person_username(uuid, uuid, text) from public;
+revoke all on function quran_academy.admin_set_academy_person_username(uuid, uuid, text, text) from public;
+grant execute on function quran_academy.get_academy_person_username(uuid, uuid, text) to authenticated;
+grant execute on function quran_academy.admin_set_academy_person_username(uuid, uuid, text, text) to authenticated;
