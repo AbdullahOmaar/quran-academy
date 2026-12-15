@@ -19,7 +19,7 @@ This PR deliberately starts with the **live Mushaf technical contract** only. Pu
 ## 2. Existing foundations verified in the canonical repo
 
 - The app already has a dedicated teacher/student session detail route on PR #147; the new work must compose into that route, not create a second lesson system.
-- Existing Quran foundation tables in `quran_academy` include `riwayat`, `quran_surahs`, and `quran_ayahs`. The current base migration stores surah/ayah metadata but **does not contain canonical verse text or stable word rows**.
+- Existing Quran foundation tables in `quran_academy` include `riwayat`, `quran_surahs`, `quran_ayahs`, and `quran_ayah_texts`. The base migration defines the verse-text slot (`text_ar`, `source_name`, `source_version`), while the corpus is seeded separately; it does **not** define stable word rows. The connected PGOS project is inaccessible, so live corpus seed presence/version remains unverified.
 - Existing `learning_records`, `recitation_assessments`, and `assessment_errors` are the durable post-lesson learning/assessment foundation.
 - `apps/web/src/lib/sync.tsx` owns the authenticated Supabase client; do not create a second client or use a service-role key in the browser.
 - `docs/ui-ux-reference-nusuk.md` is the design contract: preserve Wird identity; use the current Nusuk hierarchy, restrained outline icons, 390px-first responsive layout, light/dark parity, and no invented visual language.
@@ -58,7 +58,7 @@ Persist the last confirmed checkpoint and correction markers through a narrowly 
 
 ### Quran corpus prerequisite
 
-Before rendering word-level controls, provide a verified, licensed Quran corpus for the selected riwayah with stable IDs:
+Before rendering word-level controls, verify the separately seeded verse corpus and provide a verified, licensed word-level Quran corpus for the selected riwayah with stable IDs:
 `riwayah_code + surah_id + ayah_number + word_index`.
 Do not split Arabic verse strings heuristically at runtime: diacritics, waqf signs, basmala, and orthographic variants make that unstable. The corpus ingestion must be versioned, checksummed, and tested against surah/ayah counts. Until then, render the existing surah/ayah learning references only; do not fabricate Quran text or word indices.
 
