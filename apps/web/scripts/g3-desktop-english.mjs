@@ -24,21 +24,34 @@ const setEnglish=async()=>{
 };
 const assertDesktop=async(label)=>{
  await waitReady();
- // The reference UI keeps the navigation drawer closed on desktop; validate
- // its route contract in the DOM without treating the closed drawer as a defect.
+ const menuButton=page.locator('.dashboard-content .screen-menu-toggle');
+ if(!await menuButton.isVisible()) throw new Error(label+' desktop in-screen menu trigger is not visible');
+ await menuButton.click();
+ await page.waitForFunction(()=>{
+  const drawer=document.querySelector('#academy-drawer');
+  if(!drawer||!drawer.classList.contains('open')||drawer.getAttribute('aria-hidden')!=='false'||getComputedStyle(drawer).visibility!=='visible')return false;
+  const r=drawer.getBoundingClientRect();
+  return r.width>0&&r.left>=0&&r.right<=innerWidth;
+ });
  const m=await page.evaluate(()=>{
   const root=document.documentElement,top=document.querySelector('.app-topbar');
   const selectors=['.top-avatar-button','.notification-wrap button','.top-translate-toggle'];
   const controls=selectors.map(s=>top?.querySelector(s));
   const order=controls.every(Boolean)&&controls[0].compareDocumentPosition(controls[1])&Node.DOCUMENT_POSITION_FOLLOWING&&controls[1].compareDocumentPosition(controls[2])&Node.DOCUMENT_POSITION_FOLLOWING;
-  const navElement=document.querySelector('.side-nav');
+  const drawer=document.querySelector('#academy-drawer'),navElement=document.querySelector('.side-nav');
   const nav=navElement?.textContent||'';
-  const navVisible=!!navElement&&nav.includes('Overview');
-  const screenMenu=!!document.querySelector('.dashboard-content .screen-menu-toggle');
+  const dr=drawer?.getBoundingClientRect();
+  const drawerOpen=!!drawer?.classList.contains('open')&&drawer?.getAttribute('aria-hidden')==='false';
+  const drawerLinksVisible=[...(navElement?.querySelectorAll('a')||[])].filter(a=>{const r=a.getBoundingClientRect(),s=getComputedStyle(a);return r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth&&s.visibility==='visible'&&s.display!=='none'}).length;
+  const navVisible=!!navElement&&nav.includes('Overview')&&drawerOpen&&drawerLinksVisible>0&&!!dr&&dr.left>=0&&dr.right<=innerWidth;
+  const screenMenu=(()=>{const b=document.querySelector('.dashboard-content .screen-menu-toggle');if(!b)return false;const r=b.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(b).display!=='none'})();
   const openForms=[...document.querySelectorAll('details.form-disclosure[open]')].length;
-  return {width:innerWidth,documentWidth:root.scrollWidth,bodyWidth:document.body.scrollWidth,lang:root.lang,dir:root.dir,bodyDir:document.body.dir,theme:root.dataset.theme,appBarControls:controls.filter(Boolean).length,order:!!order,nav,navVisible,screenMenu,openForms,main:(()=>{const r=document.querySelector('.app-main')?.getBoundingClientRect();return r?{left:r.left,right:r.right,width:r.width}:null})()};
+  const mainRect=document.querySelector('.app-main')?.getBoundingClientRect();
+  return {width:innerWidth,documentWidth:root.scrollWidth,bodyWidth:document.body.scrollWidth,lang:root.lang,dir:root.dir,bodyDir:document.body.dir,theme:root.dataset.theme,appBarControls:controls.filter(Boolean).length,order:!!order,nav,navVisible,drawerOpen,drawerLinksVisible,screenMenu,openForms,main:mainRect?{left:mainRect.left,right:mainRect.right,width:mainRect.width}:null};
  });
- if(m.width!==1440||m.documentWidth>1440||m.bodyWidth>1440||m.lang!=='en'||m.dir!=='ltr'||m.bodyDir!=='ltr'||m.appBarControls!==3||!m.order||m.openForms!==0||!m.nav.includes('Overview')||!m.navVisible||!m.screenMenu||!m.main||m.main.left<0||m.main.right>1441) throw new Error(label+' desktop English contract failed '+JSON.stringify(m));
+ await menuButton.click();
+ await page.waitForFunction(()=>document.querySelector('#academy-drawer')?.getAttribute('aria-hidden')==='true');
+ if(m.width!==1440||m.documentWidth>1440||m.bodyWidth>1440||m.lang!=='en'||m.dir!=='ltr'||m.bodyDir!=='ltr'||m.appBarControls!==3||!m.order||m.openForms!==0||!m.nav.includes('Overview')||!m.navVisible||!m.drawerOpen||m.drawerLinksVisible===0||!m.screenMenu||!m.main||m.main.left!==0||m.main.right>1441) throw new Error(label+' desktop English contract failed '+JSON.stringify(m));
  return m;
 };
 const evidence=[];
