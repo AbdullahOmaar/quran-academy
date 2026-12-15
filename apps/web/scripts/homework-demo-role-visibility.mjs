@@ -111,7 +111,8 @@ for(const role of roles){
  await page.screenshot({path:path.join(out,role.key+'-homework-en-390.png'),fullPage:true});
  await page.locator('.top-translate-toggle').click();
  await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl');
- await page.locator('.screen-menu-toggle').click();
+ await page.locator('.top-avatar-button').click();
+ await page.locator('#academy-drawer.sidebar.open').waitFor();
  await page.locator('#academy-drawer .drawer-logout').click();
  await page.waitForURL(url=>url.pathname==='/login'||url.pathname==='/');
  evidence.push({role:role.key,viewport:390,locales:{ar:{visibleHomeworkCards:visible.homeworkCards.length,openForms:visible.openForms},en:englishMetrics},homeworkTitles:visible.homeworkCards});
