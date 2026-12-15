@@ -1,4 +1,4 @@
-import React, { Component, type ErrorInfo, type ReactNode } from 'react'
+import React, { Component, useEffect, type ErrorInfo, type ReactNode } from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
@@ -23,5 +23,57 @@ class AppErrorBoundary extends Component<{children:ReactNode},{error:Error|null}
   }
 }
 
+function FormPresentationPolicy(){
+  useEffect(()=>{
+    const selector='details.form-disclosure';
+    const apply=()=>{
+      document.querySelectorAll<HTMLDetailsElement>(selector).forEach((details)=>{
+        const form=details.querySelector(':scope > form');
+        if(!form)return;
+        const controls=form.querySelectorAll('input:not([type="hidden"]),select,textarea,button[type="submit"]');
+        details.dataset.os223Presentation=controls.length>=5?'page':'sheet';
+        if(details.dataset.os223Bound==='true')return;
+        details.dataset.os223Bound='true';
+        let touchStartY=0;
+        let touchStartScroll=0;
+        form.addEventListener('touchstart',(event)=>{
+          const touch=(event as TouchEvent).touches[0];
+          if(!touch)return;
+          touchStartY=touch.clientY;
+          touchStartScroll=form.scrollTop;
+        },{passive:true});
+        form.addEventListener('touchend',(event)=>{
+          const touch=(event as TouchEvent).changedTouches[0];
+          if(!touch)return;
+          const delta=touch.clientY-touchStartY;
+          if(details.dataset.os223Presentation==='sheet'&&delta>90&&touchStartScroll<=0&&form.scrollTop<=0){
+            details.open=false;
+          }
+        },{passive:true});
+      });
+    };
+    apply();
+    const observer=new MutationObserver(apply);
+    observer.observe(document.body,{childList:true,subtree:true});
+    const onBackdropClick=(event:MouseEvent)=>{
+      const target=event.target;
+      if(target instanceof HTMLDetailsElement&&target.matches(selector)&&target.open)target.open=false;
+    };
+    const onKeyDown=(event:KeyboardEvent)=>{
+      if(event.key!=='Escape')return;
+      const openSheets=Array.from(document.querySelectorAll<HTMLDetailsElement>(selector+'[open]'));
+      openSheets[openSheets.length-1]?.removeAttribute('open');
+    };
+    document.addEventListener('click',onBackdropClick);
+    document.addEventListener('keydown',onKeyDown);
+    return ()=>{
+      observer.disconnect();
+      document.removeEventListener('click',onBackdropClick);
+      document.removeEventListener('keydown',onKeyDown);
+    };
+  },[]);
+  return null;
+}
+
 const root=document.getElementById('root')
-if(root)ReactDOM.createRoot(root).render(<React.StrictMode><AppErrorBoundary><BrowserRouter><App/></BrowserRouter></AppErrorBoundary></React.StrictMode>)
+if(root)ReactDOM.createRoot(root).render(<React.StrictMode><AppErrorBoundary><BrowserRouter><FormPresentationPolicy/><App/></BrowserRouter></AppErrorBoundary></React.StrictMode>)

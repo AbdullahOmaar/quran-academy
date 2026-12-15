@@ -21,6 +21,8 @@ for(const item of roles){
  await page.getByLabel(/نص المنشور|Post text/).fill(post);
  await page.getByRole('button',{name:/نشر|Publish/}).click();
  await page.getByText(post,{exact:true}).waitFor();
+ await page.keyboard.press('Escape');
+ await page.locator('.fb-social-disclosure[open]').waitFor({state:'detached'});
  await page.locator('.fb-social-section').nth(1).locator('.fb-social-disclosure summary').click();
  const badIntro=await page.getByLabel(/رابط الفيديو التعريفي|Introduction video URL/);
  await badIntro.fill('https://example.com/not-a-video');
@@ -29,11 +31,15 @@ for(const item of roles){
  await badIntro.fill('https://www.youtube.com/watch?v=HLirYaLS8bo');
  await page.getByRole('button',{name:/حفظ الفيديو التعريفي|Save introduction video/}).click();
  await page.locator('.fb-social-player iframe').first().waitFor();
+ await page.keyboard.press('Escape');
+ await page.locator('.fb-social-disclosure[open]').waitFor({state:'detached'});
  await page.locator('.fb-social-section').nth(2).locator('.fb-social-disclosure summary').click();
  await page.getByLabel(/عنوان الفيديو|Video title/).fill('اختبار إضافة فيديو إلى القائمة');
  await page.getByLabel(/رابط الفيديو في القائمة|Playlist video URL/).fill('https://youtu.be/IDvV7Tvt8gM');
  await page.getByRole('button',{name:/إضافة إلى القائمة|Add to playlist/}).click();
  await page.getByText('اختبار إضافة فيديو إلى القائمة',{exact:true}).waitFor();
+ await page.keyboard.press('Escape');
+ await page.locator('.fb-social-disclosure[open]').waitFor({state:'detached'});
  const frame=page.locator('.fb-social-player iframe').first();
  const src=await frame.getAttribute('src');
  if(src!=='https://www.youtube-nocookie.com/embed/HLirYaLS8bo')throw new Error(item.role+' intro video was not normalized to the privacy-enhanced YouTube embed: '+src);

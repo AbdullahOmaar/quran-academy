@@ -889,3 +889,67 @@ body[data-theme="dark"] .feature-coming-soon{background:#263b32;border-color:#40
 @media(max-width:560px){.lesson-bottom-sheet[open]{width:100%;max-width:none;border-radius:18px 18px 0 0}}
 
 .meeting-link-preview{display:block;max-width:220px;margin:0 auto 8px;padding:9px 18px;border:1px solid #e8e3d6;border-radius:999px;background:#f4f1e8;color:#8a9a91;font-size:18px;letter-spacing:5px;filter:blur(3px);user-select:none}.meeting-provider-chip{display:inline-flex;align-items:center;justify-content:center;border:1px solid #e8e4d9;border-radius:999px;padding:6px 11px;background:#faf8f2;color:#7d765f;font-size:10px;font-weight:700}.meeting-state-card .meeting-hidden-state{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:20px 12px}.meeting-state-card .meeting-hidden-state p{max-width:440px;margin:0;color:#87958d;font-size:11px;line-height:1.9}.meeting-state-card .meeting-hidden-state small{color:#87958d;font-size:10px}.meeting-state-card .session-join-link{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 20px;border-radius:999px;background:var(--teal);color:#fff;font-size:12px;font-weight:700}
+
+
+/* OS-223: every disclosure form opens as a bottom sheet or a dedicated full-screen form page. */
+details.form-disclosure[open][data-os223-presentation]{
+  position:fixed;inset:0;z-index:1200;display:flex;align-items:flex-end;justify-content:center;
+  width:100%;height:100dvh;max-height:100dvh;margin:0;padding:0 12px max(12px,env(safe-area-inset-bottom));
+  overflow:hidden;background:rgba(16,35,31,.42);backdrop-filter:blur(3px);
+}
+details.form-disclosure[open][data-os223-presentation] > summary{display:none!important}
+details.form-disclosure[open][data-os223-presentation="sheet"] > form{
+  position:relative;width:min(100%,680px);max-height:min(88dvh,900px);margin:0 auto;
+  overflow:auto;overscroll-behavior:contain;border:1px solid #e5e9e1;border-radius:24px 24px 12px 12px;
+  padding:26px 20px max(22px,env(safe-area-inset-bottom));background:#fffefa;
+  box-shadow:0 -18px 60px rgba(18,48,39,.18);animation:os223-sheet-in .24s cubic-bezier(.2,.8,.2,1);
+}
+details.form-disclosure[open][data-os223-presentation="sheet"] > form::before{
+  content:"";display:block;width:42px;height:5px;border-radius:99px;background:#cbd5ca;margin:-13px auto 18px;
+}
+details.form-disclosure[open][data-os223-presentation="page"]{
+  align-items:stretch;padding:0;background:#f8f7f2;backdrop-filter:none;
+}
+details.form-disclosure[open][data-os223-presentation="page"] > form{
+  width:100%;height:100%;max-height:100dvh;margin:0;padding:28px max(18px,calc((100vw - 760px)/2)) max(24px,env(safe-area-inset-bottom));
+  overflow:auto;overscroll-behavior:contain;border:0;border-radius:0;background:#fffefa;
+}
+details.form-disclosure[open][data-os223-presentation="page"] > form::before{
+  content:"";display:block;width:42px;height:5px;border-radius:99px;background:#d7ded5;margin:0 auto 22px;
+}
+@keyframes os223-sheet-in{from{transform:translateY(35px);opacity:.75}to{transform:translateY(0);opacity:1}}
+@media(min-width:721px){
+ details.form-disclosure[open][data-os223-presentation="sheet"]{align-items:center;padding:24px}
+ details.form-disclosure[open][data-os223-presentation="sheet"] > form{border-radius:20px;max-height:86dvh}
+}
+@media(prefers-reduced-motion:reduce){details.form-disclosure[open][data-os223-presentation] > form{animation:none}}
+
+
+/* Keep a visible native disclosure header as the close affordance while a sheet/page is open. */
+details.form-disclosure[open][data-os223-presentation]{
+  flex-direction:column;align-items:center;justify-content:flex-end;
+}
+details.form-disclosure[open][data-os223-presentation] > summary{
+  display:flex!important;flex:0 0 48px;width:min(100%,680px);min-height:48px;margin:0 auto;
+  padding:11px 18px;border:1px solid #e5e9e1;border-bottom:0;border-radius:18px 18px 0 0;
+  background:#fffefa;color:#263b32;box-shadow:0 -8px 28px rgba(18,48,39,.08);
+}
+details.form-disclosure[open][data-os223-presentation] > summary::after{
+  content:'×';font-size:25px;font-weight:500;color:#66776d;
+}
+details.form-disclosure[open][data-os223-presentation="sheet"] > form{
+  max-height:calc(min(88dvh,900px) - 48px);border-top-left-radius:0;border-top-right-radius:0;
+}
+details.form-disclosure[open][data-os223-presentation="page"] > summary{
+  flex-basis:56px;width:100%;min-height:56px;border:0;border-bottom:1px solid #e5e9e1;border-radius:0;
+  box-shadow:none;padding-inline:max(18px,calc((100vw - 760px)/2));
+}
+details.form-disclosure[open][data-os223-presentation="page"] > form{
+  height:calc(100dvh - 56px);max-height:calc(100dvh - 56px);
+}
+details.form-disclosure[open][data-os223-presentation] > summary:focus-visible{
+  outline:3px solid var(--accent,#4d8d77);outline-offset:-3px;
+}
+body[data-theme="dark"] details.form-disclosure[open][data-os223-presentation] > summary{
+  background:#1e3028;color:#e4eee8;border-color:#344b40;
+}
