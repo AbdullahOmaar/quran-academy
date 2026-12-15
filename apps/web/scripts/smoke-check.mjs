@@ -486,9 +486,9 @@ assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes
 // Zoom and Google Meet are first-class meeting providers; no fabricated links or implied provider availability.
 {
  const appSource=app;
- assert.ok(appSource.includes("function isValidMeetUrl(value:string)")&&appSource.includes("function isValidMeetingUrl(value:string,provider:'zoom'|'meet'='zoom')"),'Meeting provider validation must distinguish official Zoom and Google Meet hosts.');
- assert.ok(appSource.includes("meetingProvider?:'zoom'|'meet'")&&appSource.includes('Google Meet URL')&&appSource.includes("isValidMeetingUrl(s.meetingUrl,s.meetingProvider||'zoom')"),'Teachers/admins must choose a provider and see an explicit not-configured state when no meeting link exists.');
- assert.ok(appSource.includes('isValidMeetingUrl(s.meetingUrl,s.meetingProvider||\'zoom\')')&&appSource.includes('meetingJoinLabel(s.meetingProvider)'),'Calendar and teacher actions must validate and label the configured provider rather than assuming Zoom.');
+ assert.ok(appSource.includes("function isValidMeetUrl(value:string)")&&appSource.includes("function isValidMeetingUrl(value:string,provider?:'zoom'|'meet')"),'Meeting provider validation must distinguish official Zoom and Google Meet hosts.');
+ assert.ok(appSource.includes("meetingProvider?:'zoom'|'meet'")&&appSource.includes('Google Meet URL')&&appSource.includes("isValidMeetingUrl(meetingUrl,meetingProvider)"),'Teachers/admins must choose a provider and see an explicit not-configured state when no meeting link exists.');
+ assert.ok(appSource.includes('function MeetingJoinControl({session}')&&appSource.includes('meetingJoinLabel(verification.provider')&&appSource.includes('canJoinSession(session,verification)')&&appSource.includes('verifyAcademySessionMeetingJoin(session.id)'),'Calendar and teacher actions must validate and label the configured provider rather than assuming Zoom.');
  assert.ok(appSource.includes('meetingUrl:meetingUrl.trim(),meetingProvider}'),'The selected provider and URL must be included in the typed session.schedule command.');
  assert.ok(!appSource.includes('zoom.us/j/123456789')&&!appSource.includes('zoom.us/j/123456790'),'No fabricated Zoom demo URL may return.');
 
