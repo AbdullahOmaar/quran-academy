@@ -89,5 +89,6 @@ jobs:
             apps/web/artifacts/localization-matrix/
             apps/web/artifacts/profile-social/
             apps/web/artifacts/g3-desktop-english/
+            apps/web/artifacts/homework-demo-role-visibility/
           if-no-files-found: warn
           retention-days: 14
