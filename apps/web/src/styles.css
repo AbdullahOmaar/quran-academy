@@ -841,3 +841,14 @@ body[data-theme="dark"] .feature-coming-soon{background:#263b32;border-color:#40
 
 /* Mobile drawer trigger is rendered inside screen content, never in the app bar. */
 @media(max-width:1000px){.dashboard-content>.screen-menu-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;margin:0 0 14px;font:inherit;font-size:12px;font-weight:700}}
+
+/* G3 desktop navigation: keep the app bar limited to avatar/notifications/language and expose navigation as an in-screen drawer trigger. */
+@media(min-width:1001px){
+  .app-main{margin-left:0!important;margin-right:0!important}
+  .dashboard-content>.screen-menu-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;margin:0 0 14px;font:inherit;font-size:12px;font-weight:700}
+}
+
+/* LTR desktop had a later, more-specific legacy rail offset; the drawer is now an overlay in both directions. */
+@media(min-width:1001px){
+  :root[dir="ltr"] .app-main{margin-left:0!important;margin-right:0!important}
+}
