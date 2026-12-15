@@ -2,6 +2,8 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 const origin=process.env.VISUAL_BASE_URL||'http://127.0.0.1:4173';
+const originHost=new URL(origin).hostname;
+if(!['127.0.0.1','localhost'].includes(originHost))throw new Error('Refusing profile-social mutation outside the local demo preview: '+originHost);
 const out=path.resolve('artifacts/profile-social');fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844}});
@@ -50,6 +52,9 @@ for(const item of roles){
  if(src!=='https://www.youtube-nocookie.com/embed/HLirYaLS8bo')throw new Error(item.role+' intro video was not normalized to the privacy-enhanced YouTube embed: '+src);
  const geometry=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,players:[...document.querySelectorAll('.fb-social-player iframe')].map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height,ratio:r.width/r.height}})}));
  if(geometry.width>390||geometry.players.some(p=>p.width>390||Math.abs(p.ratio-16/9)>.03))throw new Error(item.role+' social 390px layout failed: '+JSON.stringify(geometry));
+ await page.locator('.top-avatar-button').click();
+ await page.locator('#academy-drawer .drawer-logout').click();
+ await page.waitForURL('**/login',{timeout:10000});
 }
 if(errors.length)throw new Error('Social profile runtime errors: '+errors.join(' | '));
 await browser.close();
