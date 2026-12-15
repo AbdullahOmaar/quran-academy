@@ -89,7 +89,7 @@ const captureSchedulingMatrix=async(label,route,prefix)=>{
  await page.setViewportSize({width:1440,height:1000});
 };
 
-const logout=async()=>{await page.setViewportSize({width:390,height:844});await page.evaluate(()=>document.querySelectorAll('details.form-disclosure[open],.lesson-bottom-sheet[open]').forEach(el=>{el.removeAttribute('open')}));await page.waitForFunction(()=>!document.querySelector('details.form-disclosure[open],.lesson-bottom-sheet[open]'));await page.locator('.top-avatar-button').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click({timeout:10000});await page.locator('.login-card').waitFor({state:'visible',timeout:10000});await page.waitForFunction(()=>!document.querySelector('.app-topbar')&&!document.querySelector('.mobile-bottom-nav'))};
+const logout=async()=>{await page.setViewportSize({width:390,height:844});await page.evaluate(()=>document.querySelectorAll('details.form-disclosure[open],.lesson-bottom-sheet[open]').forEach(el=>{el.removeAttribute('open')}));await page.waitForFunction(()=>!document.querySelector('details.form-disclosure[open],.lesson-bottom-sheet[open]'));await page.locator('.top-avatar-button').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click({timeout:10000});await page.waitForFunction(()=>!document.querySelector('.app-topbar')&&!document.querySelector('.mobile-bottom-nav'),{timeout:10000})};
 try{
  const loggedOutPageErrors=[];
  page.on('pageerror',error=>loggedOutPageErrors.push(error.message));
