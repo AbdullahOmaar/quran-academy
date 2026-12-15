@@ -324,7 +324,7 @@ function getClient(config: SyncConfig): any {
   }
   return client
 }
-export type AcademyMeetingJoinVerification = { eligible:boolean; provider:'zoom'|'meet'|null; joinUrl:string|null; serverNow:string|null }
+export type AcademyMeetingJoinVerification = { eligible:boolean; configured:boolean|null; provider:'zoom'|'meet'|null; joinUrl:string|null; serverNow:string|null }
 
 /** The database RPC is authoritative for role, provider, and timing; never fall back to browser time. */
 export async function verifyAcademySessionMeetingJoin(sessionId:string):Promise<AcademyMeetingJoinVerification>{
@@ -339,7 +339,7 @@ export async function verifyAcademySessionMeetingJoin(sessionId:string):Promise<
  const result=data as Record<string,unknown>
  const provider=result.provider==='zoom'||result.provider==='meet'?result.provider:null
  const eligible=result.eligible===true&&provider!==null&&typeof result.join_url==='string'&&result.join_url.length>0
- return {eligible,provider:eligible?provider:null,joinUrl:eligible?result.join_url as string:null,serverNow:typeof result.server_now==='string'?result.server_now:null}
+ return {eligible,configured:result.link_configured===true,provider:provider,joinUrl:eligible?result.join_url as string:null,serverNow:typeof result.server_now==='string'?result.server_now:null}
 }
 
 
