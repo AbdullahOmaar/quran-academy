@@ -641,6 +641,7 @@ function TeacherQuickActions({teacherName,teacherId,people,sessions,setSessions,
  </div>
 }
 function TeacherPage({user,onLogout,sessions,setSessions,assessments,teacherReviews,setAssessments,postponements,chatThreads,setChatThreads,wirdEntries,setWirdEntries,attendance,setAttendance,people}:{user:User;onLogout:()=>void;sessions:SessionRecord[];setSessions:Dispatch<SetStateAction<SessionRecord[]>>;assessments:TeacherAssessment[];teacherReviews:TeacherReview[];setAssessments:Dispatch<SetStateAction<TeacherAssessment[]>>;postponements:PostponementRequest[];chatThreads:Record<string,string[]>;setChatThreads:Dispatch<SetStateAction<Record<string,string[]>>>;wirdEntries:WirdEntry[];setWirdEntries:Dispatch<SetStateAction<WirdEntry[]>>;attendance:AttendanceRecord[];setAttendance:Dispatch<SetStateAction<AttendanceRecord[]>>;people:AcademyPerson[]}) {
+ useAcademyLanguage()
 
  const [searchParams,setSearchParams]=useSearchParams()
  const tab=searchParams.get('tab')||'home'
@@ -685,6 +686,7 @@ function TeacherPage({user,onLogout,sessions,setSessions,assessments,teacherRevi
 function StudentRow({name,level,progress,onView}:{name:string;level:string;progress:string;onView:()=>void}){return <details className="student-profile-card"><summary><span className="user-avatar">{name.slice(0,1)}</span><span className="student-profile-main"><b>{name}</b><small>{level}</small></span><span className="student-profile-open">{uiText('فتح الملف الشخصي','Open profile')}</span></summary><div className="student-profile-details"><span>{uiText('متوسط التقييم المسجل','Recorded average rating')}</span><b>{progress}</b><button type="button" className="plain-link" onClick={onView}>{uiText('فتح سجل التقييم','Open assessment history')}</button></div></details>}
 
 function AdminPage({user,onLogout,sessions,setSessions,groups,setGroups,postponements,setPostponements,people,setPeople,attendance,wirdEntries,assessments,teacherReviews,setTeacherReviews,chatThreads,invoices,setInvoices,certificates,setCertificates}:{user:User;onLogout:()=>void;sessions:SessionRecord[];setSessions:Dispatch<SetStateAction<SessionRecord[]>>;groups:AcademyGroup[];setGroups:Dispatch<SetStateAction<AcademyGroup[]>>;postponements:PostponementRequest[];setPostponements:Dispatch<SetStateAction<PostponementRequest[]>>;people:AcademyPerson[];setPeople:Dispatch<SetStateAction<AcademyPerson[]>>;attendance:AttendanceRecord[];wirdEntries:WirdEntry[];assessments:TeacherAssessment[];teacherReviews:TeacherReview[];setTeacherReviews:Dispatch<SetStateAction<TeacherReview[]>>;chatThreads:Record<string,string[]>;invoices:AcademyInvoice[];setInvoices:Dispatch<SetStateAction<AcademyInvoice[]>>;certificates:AcademyCertificate[];setCertificates:Dispatch<SetStateAction<AcademyCertificate[]>>}) {
+ useAcademyLanguage()
 
  const [,setAdminProfilePhoto]=useState(()=>defaultAvatarFor(user.email));
  const [searchParams,setSearchParams]=useSearchParams()
