@@ -24,9 +24,9 @@ const setEnglish=async()=>{
 };
 const assertDesktop=async(label)=>{
  await waitReady();
- const menuButton=page.locator('.dashboard-content .screen-menu-toggle');
- if(!await menuButton.isVisible()) throw new Error(label+' desktop in-screen menu trigger is not visible');
- await menuButton.click();
+ const avatarButton=page.locator('.top-avatar-button');
+ if(!await avatarButton.isVisible()) throw new Error(label+' desktop top-bar profile menu trigger is not visible');
+ await avatarButton.click();
  await page.waitForFunction(()=>{
   const drawer=document.querySelector('#academy-drawer');
   if(!drawer||!drawer.classList.contains('open')||drawer.getAttribute('aria-hidden')!=='false'||getComputedStyle(drawer).visibility!=='visible')return false;
@@ -51,7 +51,7 @@ const assertDesktop=async(label)=>{
  });
  await page.locator('.sidebar-scrim').click();
  await page.waitForFunction(()=>document.querySelector('#academy-drawer')?.getAttribute('aria-hidden')==='true');
- if(m.width!==1440||m.documentWidth>1440||m.bodyWidth>1440||m.lang!=='en'||m.dir!=='ltr'||m.bodyDir!=='ltr'||m.appBarControls!==3||!m.order||m.openForms!==0||!m.nav.includes('Overview')||!m.navVisible||!m.drawerOpen||m.drawerLinksVisible===0||!m.screenMenu||!m.main||m.main.left!==0||m.main.right>1441) throw new Error(label+' desktop English contract failed '+JSON.stringify(m));
+ if(m.width!==1440||m.documentWidth>1440||m.bodyWidth>1440||m.lang!=='en'||m.dir!=='ltr'||m.bodyDir!=='ltr'||m.appBarControls!==3||!m.order||m.openForms!==0||!m.nav.includes('Overview')||!m.navVisible||!m.drawerOpen||m.drawerLinksVisible===0||m.screenMenu||!m.main||m.main.left!==0||m.main.right>1441) throw new Error(label+' desktop English contract failed '+JSON.stringify(m));
  return m;
 };
 const evidence=[];
