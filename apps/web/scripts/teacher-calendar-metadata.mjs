@@ -31,9 +31,12 @@ try {
   if (!arText.includes('المدة غير محددة') || /undefined|null/.test(arText)) throw new Error('Arabic fallback failed: '+arText);
   await page.screenshot({ path: join(out,'teacher-calendar-ar-390.png'), fullPage: true });
 
+  // Keep the malformed-session fixture in the same live page while switching locale.
+  // Reloading here rehydrates the seeded demo store and can discard this test-only row.
   await page.locator('.top-translate-toggle').click();
+  await page.waitForFunction(() => document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr');
   const enRow = page.locator('.class-row').filter({ hasText: 'Untitled class' });
-  await enRow.waitFor();
+  await enRow.waitFor({ state: 'visible' });
   const enText = await enRow.innerText();
   if (!enText.includes('Duration not set') || /undefined|null/.test(enText)) throw new Error('English fallback failed: '+enText);
   await page.screenshot({ path: join(out,'teacher-calendar-en-390.png'), fullPage: true });
