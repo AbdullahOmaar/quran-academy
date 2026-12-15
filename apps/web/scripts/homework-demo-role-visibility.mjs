@@ -11,6 +11,8 @@ const page=await context.newPage();
 page.setDefaultTimeout(12000);
 const errors=[];
 page.on('pageerror',error=>errors.push(error.message));
+await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
+await page.screenshot({path:path.join(out,'login-demo-390.png'),fullPage:true});
 const now=new Date();
 const due=new Date(now.getTime()+3*86400000).toISOString();
 const submittedAt=new Date(now.getTime()-3600000).toISOString();
@@ -96,8 +98,17 @@ for(const role of roles){
    throw new Error('Admin form opened by default.');
   await assertReadableAction(page.getByRole('button',{name:'اعتماد التسليم'}),'admin approve homework');
  }
- await page.screenshot({path:path.join(out,role.key+'-homework-demo-390.png'),fullPage:true});
- evidence.push({role:role.key,viewport:390,visibleHomeworkCards:visible.homeworkCards.length,openForms:visible.openForms,homeworkTitles:visible.homeworkCards});
+ await page.screenshot({path:path.join(out,role.key+'-homework-ar-390.png'),fullPage:true});
+ await page.locator('.top-translate-toggle').click();
+ await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr');
+ await page.getByRole('heading',{name:/Contests, recitations, assignments & reports/}).waitFor();
+ for(const title of ['واجب مراجعة سورة الملك — مطلوب التسليم','تسميع سورة النبأ — بانتظار مراجعة المعلم'])
+  await page.getByText(title,{exact:true}).waitFor();
+ const englishMetrics=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,width:innerWidth,documentWidth:document.documentElement.scrollWidth,openForms:document.querySelectorAll('details.form-disclosure[open]').length}));
+ if(englishMetrics.lang!=='en'||englishMetrics.dir!=='ltr'||englishMetrics.width!==390||englishMetrics.documentWidth>390||englishMetrics.openForms!==0)
+  throw new Error(role.key+' English homework layout contract failed '+JSON.stringify(englishMetrics));
+ await page.screenshot({path:path.join(out,role.key+'-homework-en-390.png'),fullPage:true});
+ evidence.push({role:role.key,viewport:390,locales:{ar:{visibleHomeworkCards:visible.homeworkCards.length,openForms:visible.openForms},en:englishMetrics},homeworkTitles:visible.homeworkCards});
 }
 if(errors.length)throw new Error('Runtime errors: '+JSON.stringify(errors));
 fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({
