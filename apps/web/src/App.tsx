@@ -331,7 +331,7 @@ function AppShell({user,onLogout,children,sessions}:{user:User;onLogout:()=>void
  const location=useLocation()
  const [mobile,setMobile]=useState(false)
  const [notificationsOpen,setNotificationsOpen]=useState(false)
- useEffect(()=>{if(!notificationsOpen)return;const onKeyDown=(event:KeyboardEvent)=>{if(event.key==='Escape'){setNotificationsOpen(false);document.querySelectorAll<HTMLDetailsElement>('details.form-disclosure[open]').forEach(sheet=>{sheet.open=false})}};window.addEventListener('keydown',onKeyDown);return()=>window.removeEventListener('keydown',onKeyDown)},[notificationsOpen])
+ useEffect(()=>{const onKeyDown=(event:KeyboardEvent)=>{if(event.key==='Escape'){setNotificationsOpen(false);document.querySelectorAll<HTMLDetailsElement>('details.form-disclosure[open]').forEach(sheet=>{sheet.open=false})}};window.addEventListener('keydown',onKeyDown);return()=>window.removeEventListener('keydown',onKeyDown)},[])
  const authNotifications=isAcademyAuthConfigured()&&Boolean(user.authUserId)
  const [notifications,setNotifications]=useStoredState<AcademyNotification[]>(authNotifications?`ward-notifications-auth-${user.authUserId||user.id}`:'ward-notifications-v1',[])
  const [notificationSyncError,setNotificationSyncError]=useState('')
