@@ -1,6 +1,6 @@
 # OS-213..215 — Live Mushaf implementation contract
 
-**Status:** planning/contract PR only; no production code, migration, or data change in this first slice.  
+**Status:** private Realtime client transport implemented and covered by contract tests; word-reader UI, server RLS, durable checkpoint, and corpus ingestion remain gated. No production migration or data change.  
 **Canonical repository:** `AbdullahOmaar/quran-academy`  
 **Stack:** stacked on `feat/wird-lesson-experience-phase1` / PR #147 because the lesson detail route is introduced there.  
 **Owner constraints:** #147 remains open/unmerged through the demo; #145 stays frozen Draft. No deploy, migration application, account/session/price changes, parent role, or demo-secret access.
@@ -28,7 +28,7 @@ This PR deliberately starts with the **live Mushaf technical contract** only. Pu
 
 ### Transport: private Realtime Broadcast, with a durable checkpoint
 
-Use a private Supabase Realtime Broadcast topic scoped to a single session (for example `lesson:<session_uuid>:quran-position`). A teacher action broadcasts only a compact position payload:
+Use a private Supabase Realtime Broadcast topic scoped to a single session (`lesson:<session_uuid>:quran-position`). The client transport is now implemented in `apps/web/src/lib/sync.tsx` with authenticated-user checks, private channel configuration, acknowledgement-required sends, cross-session payload rejection, payload validation, and channel cleanup. A teacher action broadcasts only a compact position payload:
 
 ```ts
 type QuranPosition = {
@@ -105,4 +105,4 @@ Correction markers are attached to a stable word reference and categorized (for 
 
 ## 8. Status honesty
 
-This PR is a contract/planning artifact, not proof that live Mushaf sync is implemented. The canonical PGOS project `qkwdyqocazwhojpyifbv` was not accessible through the connected Supabase account during this run, and Linear does not contain identifiers `OS-209..OS-225`. Therefore no OS issue status or `public.pgos_records` progress value was changed. Do not update an unrelated Supabase project as a substitute.
+This PR now contains the client-side Realtime transport, not an end-to-end live Mushaf experience. The transport cannot securely deliver until the matching `realtime.messages` RLS policies are implemented, and the reader UI cannot select real words until the licensed, riwayah-specific stable word corpus is verified. The canonical PGOS project `qkwdyqocazwhojpyifbv` was not accessible through the connected Supabase account during this run, and Linear does not contain identifiers `OS-209..OS-225`. Therefore no OS issue status or `public.pgos_records` progress value was changed. Do not update an unrelated Supabase project as a substitute.
