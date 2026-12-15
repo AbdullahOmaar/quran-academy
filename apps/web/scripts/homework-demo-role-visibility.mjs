@@ -108,6 +108,9 @@ for(const role of roles){
  if(englishMetrics.lang!=='en'||englishMetrics.dir!=='ltr'||englishMetrics.width!==390||englishMetrics.documentWidth>390||englishMetrics.openForms!==0)
   throw new Error(role.key+' English homework layout contract failed '+JSON.stringify(englishMetrics));
  await page.screenshot({path:path.join(out,role.key+'-homework-en-390.png'),fullPage:true});
+ await page.locator('.screen-menu-toggle').click();
+ await page.locator('#academy-drawer .drawer-logout').click();
+ await page.waitForURL(url=>url.pathname==='/login'||url.pathname==='/');
  evidence.push({role:role.key,viewport:390,locales:{ar:{visibleHomeworkCards:visible.homeworkCards.length,openForms:visible.openForms},en:englishMetrics},homeworkTitles:visible.homeworkCards});
 }
 if(errors.length)throw new Error('Runtime errors: '+JSON.stringify(errors));
