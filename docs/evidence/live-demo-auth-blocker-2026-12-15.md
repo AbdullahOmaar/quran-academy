@@ -114,3 +114,28 @@ Existing source evidence includes the role route matrix in `apps/web/scripts/liv
 - Public homepage and prior local CI fixture screenshots: **separate evidence; do not conflate with live role proof**.
 - Main and deployed app: **unchanged**.
 - PR #145: **remain Draft / frozen / not merged**.
+
+
+## Additional read-only production-data audit (2026-12-15)
+
+A second read-only query against the connected Supabase project confirmed the live demo academy has data behind the three accounts:
+
+| Account role | Active membership | Homework assignments in academy scope | Sessions in academy | Published profile posts |
+|---|---:|---:|---:|---:|
+| Admin | yes | 5 | 5 | 9 |
+| Teacher | yes | 3 | 5 | 9 |
+| Student | yes | 1 | 5 | 9 |
+
+These are counts from the current database, not proof of client-side RLS visibility for a live session. The existing workflow must still assert authenticated REST responses and UI rendering.
+
+Important presentation caveat: all five session rows are explicitly titled `DEMO • جلسة عرض — لا تمثل حصة فعلية` and have status `completed`, with dates 9–13 December 2026. There is no upcoming session in the current five-row session set. Do not present one as a real upcoming lesson. The five assignment rows are all titled `DEMO • واجب مراجعة الفاتحة`, status `assigned`, due 20 December 2026 16:00 UTC. The student role has one scoped assignment; teacher has three; academy admin scope has five. Use the assignment as the most reliable live content walkthrough if auth becomes available. Do not change these rows just to improve the demo.
+
+## Presentation order adjusted to current live data
+
+1. Admin: academy dashboard → people/groups → learning assignments; describe the academy-level scope. Avoid implying a future session is currently scheduled.
+2. Teacher: overview → assigned students → learning assignments; show the existing assigned homework and review state only if the authenticated UI returns it.
+3. Student: overview → learning assignment; show the single scoped Fatiha review assignment and its existing submission state. Do not submit an answer or mark it reviewed during the customer presentation.
+4. Calendar: if the five completed demo sessions appear, label them clearly as historical demonstration sessions, not upcoming/live lessons. If calendar appears empty for a role, do not seed or fabricate a session.
+5. Social/profile: use the nine published posts only if the authenticated role UI actually renders them and role visibility is verified.
+
+Data readiness: **populated enough for a read-only assignment workflow; not ready to promise a future live lesson without scheduling/owner approval**.
