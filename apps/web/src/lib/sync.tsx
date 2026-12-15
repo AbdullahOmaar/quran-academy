@@ -893,8 +893,25 @@ export async function generateLearningReport(studentId:string,periodStart:string
 }
 
 
+export async function loadAcademyUsername():Promise<string>{
+ const client=getProfileMediaClient();const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const {data,error}=await client.from('profiles').select('username').eq('id',user.id).single();
+ if(error||!data?.username)throw new Error(error?.message||localized('لم يتم تعيين معرّف للحساب بعد.','This account does not have a username yet.'));
+ return String(data.username);
+}
+
+export async function updateAcademyUsername(targetUserId:string,username:string):Promise<string>{
+ const config=readConfig();if(!config)throw new Error(localized('إدارة المعرّفات غير مهيأة في هذه البيئة.','Username management is not configured in this environment.'));
+ const clean=username.trim().replace(/^@/,'').toLowerCase();
+ if(!/^[a-z0-9_]{3,30}$/.test(clean))throw new Error(localized('المعرّف من 3 إلى 30 حرفًا: حروف إنجليزية صغيرة أو أرقام أو _.','Username must be 3-30 characters: lowercase letters, numbers, or _.'));
+ const {data,error}=await getClient(config).rpc('academy_admin_set_username',{p_academy_id:config.academyId,p_target_user_id:targetUserId,p_username:clean});
+ if(error)throw new Error(error.message||localized('تعذر حفظ المعرّف.','Could not save username.'));
+ return String(data||clean);
+}
+
 export type AcademyWorkspaceSnapshot = {
- people:Array<{id:string;name:string;role:'طالب'|'معلم';email:string;active:boolean}>;
+ people:Array<{id:string;authUserId:string;username:string;name:string;role:'طالب'|'معلم';email:string;active:boolean}>;
  groups:Array<{id:string;name:string;teacher:string;teacherId?:string;students:string[];studentIds:string[];capacity?:number;mode:'online'|'in_person'|'hybrid';days:string[];time:string;duration:number;meetingUrl:string;status:'active'|'paused'}>;
  sessions:Array<{id:string;title:string;student:string;studentId:string;teacher:string;teacherId:string;groupId?:string;date:string;time:string;duration:number;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}>;
  attendance:Array<{id:string;sessionId:string;student:string;studentId:string;status:'present'|'absent'|'late'|'excused';markedAt:string}>;
@@ -918,7 +935,7 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
   q('teacher_reviews','id,teacher_id,student_id,session_id,rating,comment,is_visible,created_at')
  ]);
  for(const result of [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews])if(result.error)throw new Error(result.error.message);
- const people:AcademyWorkspaceSnapshot['people']=(directory.data||[]).map((p:any)=>({id:p.person_id,name:p.full_name||localized('مستخدم الأكاديمية','Academy member'),role:p.role==='student'?'طالب':'معلم',email:'',active:Boolean(p.is_active)}));
+ const people:AcademyWorkspaceSnapshot['people']=(directory.data||[]).map((p:any)=>({id:p.person_id,authUserId:p.user_id,username:p.username,name:p.full_name||localized('مستخدم الأكاديمية','Academy member'),role:p.role==='student'?'طالب':'معلم',email:'',active:Boolean(p.is_active)}));
  const personName=new Map(people.map(p=>[p.id,p.name]));
  const activeEnrollments=(enrollments.data||[]).filter((e:any)=>e.status==='active');
  const groups:AcademyWorkspaceSnapshot['groups']=(halaqat.data||[]).map((h:any)=>{
