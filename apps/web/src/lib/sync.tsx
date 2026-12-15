@@ -1125,3 +1125,30 @@ export async function loadStudentPackageSummary(): Promise<AcademyStudentPackage
   const row = Array.isArray(data) ? data[0] : data
   return row ? row as AcademyStudentPackage : null
 }
+
+
+export async function loadAcademyPersonUsername(personId: string, role: 'student' | 'teacher'): Promise<string | null> {
+  const config = readConfig()
+  if (!config || !personId) return null
+  const { data, error } = await getClient(config).rpc('get_academy_person_username', {
+    p_academy_id: config.academyId,
+    p_person_id: personId,
+    p_role: role,
+  })
+  if (error) throw new Error(error.message)
+  return typeof data === 'string' ? data : null
+}
+
+export async function setAcademyPersonUsername(personId: string, role: 'student' | 'teacher', username: string): Promise<string> {
+  const config = academyConfigOrThrow()
+  const clean = username.trim().toLowerCase()
+  if (!/^[a-z0-9_]{3,24}$/.test(clean)) throw new Error(localized('المعرّف يجب أن يكون من 3 إلى 24 حرفًا أو رقمًا أو _ فقط.','Username must be 3-24 characters using letters, numbers, or underscores.'))
+  const { data, error } = await getClient(config).rpc('admin_set_academy_person_username', {
+    p_academy_id: config.academyId,
+    p_person_id: personId,
+    p_role: role,
+    p_username: clean,
+  })
+  if (error) throw new Error(error.message)
+  return String(data)
+}
