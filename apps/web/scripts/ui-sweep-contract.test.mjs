@@ -15,7 +15,7 @@ assert.ok(app.includes("uiText('ورد مسجل','Wird entry')"), 'journal hides
 assert.ok(app.includes("revision:{ar:'مراجعة',en:'Revision'}") && app.includes("submitted:{ar:'تم الإرسال',en:'Submitted'}"), 'journal status aliases are translated');
 assert.ok(app.includes('mobile-bottom-nav') && styles.includes('.mobile-bottom-nav'), 'mobile bottom navigation is present and styled');
 assert.ok(!app.includes('className="compact-links"'), 'dashboard destinations are not duplicated outside the four-item primary navigation');
-assert.ok(app.includes('https://quran.com') && learning.includes('https://quran.com'), 'Mushaf entry exists on dashboards and learning paths');
+assert.ok(app.includes("['/student/learning',uiText('التعلّم','Learning'),BookMarked]") && learning.includes('https://quran.com'), 'Mushaf is reachable from the student Learning destination and its dedicated learning page');
 assert.ok(app.includes('function LevelAssessment()') && app.includes('<PublicPlans/><LevelAssessment/>'), 'public homepage includes packages and level assessment');
 assert.ok(app.includes("function PublicHeader(){const {language,setLanguage}"), 'public header remains minimal');
 assert.ok(app.includes("uiText('الحصة القادمة','Next class')") && app.includes("uiText('الحصة التالية','Next class')"), 'student and teacher dashboards prioritize next class');
