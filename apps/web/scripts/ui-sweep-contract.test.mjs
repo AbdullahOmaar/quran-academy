@@ -14,6 +14,7 @@ assert.ok(!app.includes('overview-profile-card'), 'duplicate general-information
 assert.ok(app.includes("uiText('ورد مسجل','Wird entry')"), 'journal hides raw date values');
 assert.ok(app.includes("revision:{ar:'مراجعة',en:'Revision'}") && app.includes("submitted:{ar:'تم الإرسال',en:'Submitted'}"), 'journal status aliases are translated');
 assert.ok(app.includes('mobile-bottom-nav') && styles.includes('.mobile-bottom-nav'), 'mobile bottom navigation is present and styled');
+assert.ok(!app.includes('className="compact-links"'), 'dashboard destinations are not duplicated outside the four-item primary navigation');
 assert.ok(app.includes('https://quran.com') && learning.includes('https://quran.com'), 'Mushaf entry exists on dashboards and learning paths');
 assert.ok(app.includes('function LevelAssessment()') && app.includes('<PublicPlans/><LevelAssessment/>'), 'public homepage includes packages and level assessment');
 assert.ok(app.includes("function PublicHeader(){const {language,setLanguage}"), 'public header remains minimal');
