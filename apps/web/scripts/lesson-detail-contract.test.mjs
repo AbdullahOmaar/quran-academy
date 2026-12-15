@@ -6,8 +6,8 @@ const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
 
 test('teacher and student have role-scoped dedicated lesson routes', () => {
-  assert.match(app, /\/student\/session\/:sessionId/);
-  assert.match(app, /\/teacher\/session\/:sessionId/);
+  assert.ok(app.includes('/student/session/${s.id}'));
+  assert.ok(app.includes('/teacher/session/${s.id}'));
   assert.match(app, /personReferenceMatches\(session\.teacher/);
   assert.match(app, /personReferenceMatches\(session\.student/);
 });
