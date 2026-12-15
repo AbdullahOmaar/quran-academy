@@ -19,6 +19,12 @@ async function login(page,role){
  if(!(await emailInput.isVisible()))await page.locator('details.form-disclosure').first().locator('summary').click();
  await emailInput.fill(email);await page.locator('input[type="password"]').fill('ward123');await page.locator('button[type="submit"]').click();
  await page.waitForURL(role==='student'?'**/student':'**/teacher',{timeout:10000});
+ await page.evaluate(()=>{
+  const fixture=[{id:'session-001',title:'حفظ ومراجعة سورة البقرة',student:'يوسف محمد',studentId:'s1',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',groupId:'group-noor',groupName:'حلقة النور',date:new Date(Date.now()+86400000).toISOString().slice(0,10),time:'19:00',duration:45,mode:'online',meetingUrl:'',status:'planned'}];
+  localStorage.setItem('ward-sessions-v1',JSON.stringify(fixture));
+ });
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
 }
 for(const role of ['student','teacher']){
  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
