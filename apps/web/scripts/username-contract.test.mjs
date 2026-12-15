@@ -23,6 +23,7 @@ assert.match(migration, /private\.is_academy_admin\(p_academy_id\)/);
 assert.match(migration, /target must be an active member of this academy/);
 assert.match(migration, /when unique_violation/);
 assert.match(migration, /username text\)/);
-assert.match(schema, /username text not null/);
+assert.match(schema, /add column if not exists username text/)
+assert.match(schema, /alter column username set not null/);
 assert.match(schema, /profiles_username_unique/);
 console.log('PASS: unique usernames are loaded, rendered on all account surfaces, and admin-managed with server-side uniqueness and academy authorization.');
