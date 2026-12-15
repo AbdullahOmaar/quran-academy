@@ -8,10 +8,15 @@ const context=await browser.newContext({viewport:{width:390,height:844}});
 const page=await context.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));page.setDefaultTimeout(8000);
 const roles=[{role:'student',label:'الطالب',route:'/student'},{role:'teacher',label:'المعلم',route:'/teacher'},{role:'admin',label:'الأدمن',route:'/admin'}];
 for(const item of roles){
- await page.goto(origin,{waitUntil:'domcontentloaded'});
- await page.getByRole('button',{name:new RegExp('جرّب كـ '+item.label)}).click();
- await page.goto(origin+item.route+'?tab=profile',{waitUntil:'domcontentloaded'});
+ const email=item.role==='student'?'youssef@ward.demo':item.role==='teacher'?'ahmed@ward.demo':'admin@ward.demo';
+ await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ await page.locator('input[type="email"]').fill(email);
+ await page.locator('input[type="password"]').fill('ward123');
+ await page.locator('.login-card button[type="submit"]').click();
+ await page.waitForURL('**/'+item.role,{timeout:10000});
+ await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ await page.goto(origin+item.route+'?tab=profile',{waitUntil:'domcontentloaded'});
  await page.getByRole('button',{name:/السوشيال|Social/}).click();
  await page.getByText('المنشورات',{exact:true}).waitFor();
  if(await page.locator('.fb-social-disclosure[open]').count()!==0)throw new Error(item.role+' social forms must be closed by default');
