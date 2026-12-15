@@ -33,11 +33,8 @@ for(const role of ['student','teacher']){
     localStorage.setItem('ward-sessions-v1',JSON.stringify(rows));
    },phase);
    await page.reload({waitUntil:'domcontentloaded'});
-   await page.goto(origin+(role==='student'?'/student?tab=classes':'/teacher?tab=calendar'),{waitUntil:'domcontentloaded'});
-   const detail=page.locator(role==='student'?'.class-row a[href*="/student/session/session-001"]':'.class-row a[href*="/teacher/session/session-001"]').first();
-   await detail.waitFor({state:'visible',timeout:10000});
-   await detail.click();
-   await page.locator('.lesson-detail-hero').waitFor({state:'visible'});
+   await page.goto(origin+(role==='student'?'/student/session/session-001':'/teacher/session/session-001'),{waitUntil:'domcontentloaded'});
+   await page.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:10000});
    const facts=await page.evaluate(()=>({
     width:document.documentElement.scrollWidth,
     viewport:innerWidth,
