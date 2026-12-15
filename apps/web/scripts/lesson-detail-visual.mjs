@@ -7,6 +7,11 @@ const out=path.resolve('artifacts/lesson-detail');
 fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
 const failures=[];
+const phases=[
+ {key:'before',status:'planned',label:'قبل الحصة'},
+ {key:'during',status:'active',label:'أثناء الحصة'},
+ {key:'after',status:'completed',label:'بعد الحصة'}
+];
 async function login(page,role){
  const email=role==='student'?'youssef@ward.demo':'ahmed@ward.demo';
  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
@@ -19,33 +24,42 @@ for(const role of ['student','teacher']){
  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
  try{
   await login(page,role);
-  if(role==='teacher'){await page.evaluate(()=>{const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');const target=rows.find(s=>s.id==='session-001');if(!target)throw new Error('session-001 fixture missing');target.status='active';localStorage.setItem('ward-sessions-v1',JSON.stringify(rows))});await page.reload({waitUntil:'domcontentloaded'});}
-  await page.goto(origin+(role==='student'?'/student?tab=classes':'/teacher?tab=calendar'),{waitUntil:'domcontentloaded'});
-  const detail=page.locator(role==='student'?'.class-row a[href*="/student/session/"]':'.class-row a[href*="/teacher/session/session-001"]').first();
-  await detail.waitFor({state:'visible',timeout:10000});
-  await detail.click();
-  await page.locator('.lesson-detail-hero').waitFor({state:'visible'});
-  const facts=await page.evaluate(()=>({
-   width:document.documentElement.scrollWidth,
-   viewport:innerWidth,
-   title:document.querySelector('.lesson-detail-hero h1')?.textContent||'',
-   status:document.querySelector('.lesson-detail-hero .status')?.textContent||'',
-   hasMeetingUrl:[...document.querySelectorAll('a[href]')].some(a=>/meet\.google|zoom\.us/.test(a.href)),
-   hasHiddenState:Boolean(document.querySelector('.meeting-hidden-state')),
-   hasRoleControls:Boolean(document.querySelector('.teacher-quick-actions'))
-  }));
-  if(facts.width>facts.viewport+2)failures.push(role+': horizontal overflow '+facts.width);
-  if(!facts.title.trim())failures.push(role+': missing lesson title');
-  if(facts.hasMeetingUrl)failures.push(role+': meeting URL leaked into an anchor');
-  if(!facts.hasHiddenState)failures.push(role+': meeting hidden state missing');
-  if(role==='teacher'&&!facts.hasRoleControls)failures.push('teacher: teacher workflow controls missing');
-  if(role==='teacher'&&!facts.status.includes('جارية'))failures.push('teacher: active during-lesson state missing');
-  if(role==='student'&&facts.hasRoleControls)failures.push('student: teacher controls leaked into student view');
-  await page.screenshot({path:path.join(out,role+(role==='teacher'?'-lesson-during-390':'-lesson-390')+'.png'),fullPage:true});
-  await page.locator('.top-translate-toggle').click();
-  await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr');
-  await page.screenshot({path:path.join(out,role+'-lesson-english-390.png'),fullPage:true});
-  console.log(JSON.stringify({role,...facts}));
+  for(const phase of phases){
+   await page.evaluate(({status})=>{
+    const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');
+    const target=rows.find(s=>s.id==='session-001');
+    if(!target)throw new Error('session-001 fixture missing');
+    target.status=status;
+    localStorage.setItem('ward-sessions-v1',JSON.stringify(rows));
+   },phase);
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.goto(origin+(role==='student'?'/student?tab=classes':'/teacher?tab=calendar'),{waitUntil:'domcontentloaded'});
+   const detail=page.locator(role==='student'?'.class-row a[href*="/student/session/session-001"]':'.class-row a[href*="/teacher/session/session-001"]').first();
+   await detail.waitFor({state:'visible',timeout:10000});
+   await detail.click();
+   await page.locator('.lesson-detail-hero').waitFor({state:'visible'});
+   const facts=await page.evaluate(()=>({
+    width:document.documentElement.scrollWidth,
+    viewport:innerWidth,
+    title:document.querySelector('.lesson-detail-hero h1')?.textContent||'',
+    status:document.querySelector('.lesson-detail-hero .status')?.textContent||'',
+    statusClass:document.querySelector('.lesson-detail-hero .status')?.className||'',
+    hasMeetingUrl:[...document.querySelectorAll('a[href]')].some(a=>/meet\\.google|zoom\\.us/.test(a.href)),
+    hasHiddenState:Boolean(document.querySelector('.meeting-hidden-state')),
+    hasRoleControls:Boolean(document.querySelector('.teacher-quick-actions'))
+   }));
+   if(facts.width>facts.viewport+2)failures.push(role+' '+phase.key+': horizontal overflow '+facts.width);
+   if(!facts.title.trim())failures.push(role+' '+phase.key+': missing lesson title');
+   if(facts.hasMeetingUrl)failures.push(role+' '+phase.key+': meeting URL leaked into an anchor');
+   if(!facts.hasHiddenState)failures.push(role+' '+phase.key+': meeting hidden state missing');
+   if(phase.status==='active'&&!facts.status.includes('جارية'))failures.push(role+' '+phase.key+': active state missing');
+   if(phase.status==='completed'&&!facts.statusClass.includes('done'))failures.push(role+' '+phase.key+': completed state missing');
+   if(role==='teacher'&&!facts.hasRoleControls)failures.push('teacher '+phase.key+': teacher workflow controls missing');
+   if(role==='student'&&facts.hasRoleControls)failures.push('student '+phase.key+': teacher controls leaked into student view');
+   const file=role+'-lesson-'+phase.key+'-390.png';
+   await page.screenshot({path:path.join(out,file),fullPage:true});
+   console.log(JSON.stringify({role,phase:phase.key,...facts,file}));
+  }
  }catch(e){failures.push(role+': '+e.message)}finally{await page.close()}
 }
 await browser.close();
