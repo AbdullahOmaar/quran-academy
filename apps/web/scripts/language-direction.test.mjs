@@ -19,7 +19,7 @@ test('English direction overrides the legacy RTL shell rules without changing ap
   assert.ok(styles.includes(':root[dir="ltr"] #academy-drawer.sidebar{'))
   assert.ok(styles.includes(':root[dir="ltr"] .app-main{'))
   assert.ok(styles.includes(':root[dir="ltr"] .app-topbar>.top-actions{'))
-  assert.match(app, /className="top-actions"><Link/)
+  assert.match(app, /className="top-actions"><button className="top-avatar top-avatar-button"/)
 })
 
 test('the language control switches both ways without a route reload', () => {
