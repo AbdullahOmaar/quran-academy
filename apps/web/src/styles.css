@@ -1072,3 +1072,10 @@ body[data-theme="dark"] details.form-disclosure[open][data-os223-presentation] >
 .compact-focus small,.compact-focus span,.compact-focus p{color:#d0ded4}
 .achievement-section{background:linear-gradient(135deg,#f9f5e9,#eef3e9)!important;border-color:#e5dcc7!important}
 @media(max-width:760px){.public-services-grid{grid-template-columns:1fr}.public-services-section{padding:42px 0}}
+
+.mushaf-entry-page{display:grid;gap:18px}
+.mushaf-entry-card{display:grid;justify-items:start;gap:12px;max-width:760px;padding:clamp(22px,4vw,38px);border:1px solid #315d50;border-radius:22px;background:radial-gradient(circle at 95% 0%,rgba(215,185,123,.18),transparent 38%),linear-gradient(135deg,#183f38,#0c2c29);color:#fff;box-shadow:0 18px 42px rgba(15,50,41,.15)}
+.mushaf-entry-icon{display:grid;place-items:center;width:54px;height:54px;border:1px solid rgba(229,202,145,.35);border-radius:17px;background:rgba(255,255,255,.07);color:#e6c98f}
+.mushaf-entry-card h2{margin:0;color:#fff;font-size:20px}
+.mushaf-entry-card p{max-width:620px;margin:0;color:#d1ded5;font-size:12px;line-height:2.1}
+.mushaf-entry-card .btn{margin-top:6px}
