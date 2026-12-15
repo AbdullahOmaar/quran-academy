@@ -48,6 +48,7 @@ create policy "academy members read handles"
   using (private.is_academy_member(academy_id));
 revoke all on quran_academy.academy_usernames from anon, public;
 grant select on quran_academy.academy_usernames to authenticated;
+grant insert, update on quran_academy.academy_usernames to authenticated;
 
 create or replace function private.ensure_academy_username()
 returns trigger
