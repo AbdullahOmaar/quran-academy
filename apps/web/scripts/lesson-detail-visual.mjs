@@ -38,7 +38,8 @@ for(const role of ['student','teacher']){
   if(!facts.title.trim())failures.push(role+': missing lesson title');
   if(facts.hasMeetingUrl)failures.push(role+': meeting URL leaked into an anchor');
   if(!facts.hasHiddenState)failures.push(role+': meeting hidden state missing');
-  if(role==='teacher'&&!facts.hasRoleControls)failures.push('teacher: teacher workflow controls missing');\n  if(role==='teacher'&&!facts.status.includes('جارية'))failures.push('teacher: active during-lesson state missing');
+  if(role==='teacher'&&!facts.hasRoleControls)failures.push('teacher: teacher workflow controls missing');
+  if(role==='teacher'&&!facts.status.includes('جارية'))failures.push('teacher: active during-lesson state missing');
   if(role==='student'&&facts.hasRoleControls)failures.push('student: teacher controls leaked into student view');
   await page.screenshot({path:path.join(out,role+(role==='teacher'?'-lesson-during-390':'-lesson-390')+'.png'),fullPage:true});
   await page.locator('.top-translate-toggle').click();
