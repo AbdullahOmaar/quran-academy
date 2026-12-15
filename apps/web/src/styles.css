@@ -847,3 +847,8 @@ body[data-theme="dark"] .feature-coming-soon{background:#263b32;border-color:#40
   .app-main{margin-left:0!important;margin-right:0!important}
   .dashboard-content>.screen-menu-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;margin:0 0 14px;font:inherit;font-size:12px;font-weight:700}
 }
+
+/* LTR desktop had a later, more-specific legacy rail offset; the drawer is now an overlay in both directions. */
+@media(min-width:1001px){
+  :root[dir="ltr"] .app-main{margin-left:0!important;margin-right:0!important}
+}
