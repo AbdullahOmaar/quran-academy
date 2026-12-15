@@ -123,13 +123,12 @@ await setLanguage('en');
 if(!(await loginForm.isVisible())) throw new Error('Login form disappeared after switching to English.');
 await page.screenshot({path:path.join(out,'login-en-390.png'),fullPage:true});
 for(const role of roles){
- await page.goto(origin,{waitUntil:'domcontentloaded'});await waitReady();
- await page.locator('button.demo-home-action').first().waitFor({state:'visible'});
- const loginLanguage=await page.locator('html').getAttribute('lang');
- const demoCard=page.locator('.demo-home-card').filter({hasText:loginLanguage==='en'?role.labelEn:role.label}).first();
- const demo=demoCard.locator('button.demo-home-action');
- if(!(await demo.count())) throw new Error('Demo login card/button missing for '+role.key);
- await demo.click();await page.goto(origin+role.home,{waitUntil:'domcontentloaded'});await waitReady();
+ const email=role.key==='student'?'youssef@ward.demo':role.key==='teacher'?'ahmed@ward.demo':'admin@ward.demo';
+ await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});await waitReady();
+ await page.locator('input[type="email"]').fill(email);
+ await page.locator('input[type="password"]').fill('ward123');
+ await page.locator('.login-card button[type="submit"]').click();
+ await page.waitForURL('**'+role.home,{timeout:10000});await waitReady();
  for(const lang of ['ar','en']){
   await setLanguage(lang);
   for(const theme of ['light','dark']){
