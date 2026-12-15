@@ -717,7 +717,7 @@ function AdminPage({user,onLogout,sessions,setSessions,groups,setGroups,postpone
    if(isAcademyAuthConfigured()){
     try{
      const created=await createAcademyMember({name:cleanName,email:cleanEmail,phone:normalizedPhone,role:role==='طالب'?'student':'teacher'});
-     setPeople(rows=>[...rows,{id:created.personId,name:cleanName,email:cleanEmail,phone:normalizedPhone,role:role as AcademyPerson['role'],active:true}]);
+     setPeople(rows=>[...rows,{id:created.personId,authUserId:created.authUserId,username:'user_'+created.authUserId.replace(/-/g,'').slice(0,12),name:cleanName,email:cleanEmail,phone:normalizedPhone,role:role as AcademyPerson['role'],active:true}]);
      setName('');setEmail('');setPhone('');
      setPersonSuccess(uiText('تم إنشاء الحساب وإرسال دعوة تفعيل إلى البريد الإلكتروني.','The account was created and an activation invitation was emailed.'));
     }catch{setPersonError(uiText('تعذر إنشاء الحساب حاليًا. راجع البيانات وحاول مرة أخرى.','Could not create the account right now. Check the details and try again.'))}
