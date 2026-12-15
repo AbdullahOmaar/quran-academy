@@ -35,6 +35,13 @@ test('G9: non-login forms remain disclosure-closed by default', () => {
   assert.ok(app.includes('student-chat-input') || app.includes('chat-composer') || app.includes('textarea'), 'Chat text entry remains available outside closed form disclosures')
 })
 
+test('G9: avatar drawer and profile editor use lightweight Framer Motion sheets', () => {
+  assert.ok(app.includes('<motion.aside id="academy-drawer"') && app.includes("stiffness:420") && app.includes('animate={{x:mobile?0:'), 'Avatar drawer must slide with Framer Motion')
+  assert.ok(app.includes('<AnimatePresence>{editing&&') && app.includes('profile-edit-bottom-sheet') && app.includes("initial={{y:'100%'}}") && app.includes("exit={{y:'100%'}}"), 'Profile editor must be a full-width animated bottom sheet')
+  assert.ok(!app.includes('{editing&&<details'), 'Profile editor must not regress to an accordion')
+  assert.ok(app.includes("stiffness:360") && app.includes('route-transition'), 'Route transitions must use the shared lightweight spring motion')
+})
+
 test('G9: removed guardian role and paused filter UI stay absent', () => {
   assert.ok(!/guardian|parent\s+role|ولي\s+الأمر/i.test(app), 'Guardian role and guardian-facing UI must remain removed')
   assert.ok(!/filter-panel|filters-toolbar|filter-drawer|زر\s+الفلاتر/i.test(app), 'Paused filter surfaces must not return')
