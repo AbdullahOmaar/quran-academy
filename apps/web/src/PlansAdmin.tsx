@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useState} from 'react';
-import {Check,Edit3,Plus,RefreshCw,Save,Users,Package,Clock3,Coins} from 'lucide-react';
+import {Check,Edit3,Plus,RefreshCw,Save,Users,Package,Clock3} from 'lucide-react';
 import {assignAcademyPlan,consumeAcademySession,loadAcademyPlans,loadAcademySubscriptions,saveAcademyPlan,type AcademyPlan} from './lib/sync';
 
 type Person={id:string;name:string;role:'طالب'|'معلم';active?:boolean};
