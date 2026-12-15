@@ -8,9 +8,13 @@ const migration=readFileSync(new URL('../../../supabase/migrations/2026121508000
 const migrationTest=readFileSync(new URL('../../../supabase/tests/os209_meeting_join_eligibility.sql',import.meta.url),'utf8');
 const schemaWorkflow=readFileSync(new URL('../../../.github/workflows/database-schema.yml',import.meta.url),'utf8');
 
-test('dedicated student and teacher lesson routes are role-scoped',()=>{
- assert.ok(app.includes('path="/student/session/:sessionId"'));
- assert.ok(app.includes('path="/teacher/session/:sessionId"'));
+test('dedicated student and teacher lesson routes are nested under their persistent role shells',()=>{
+ for (const role of ['student','teacher']) {
+  const start=app.indexOf('<Route path="/'+role+'"');
+  const end=start<0?-1:app.indexOf('</Route>',start);
+  const layout=start<0||end<0?'':app.slice(start,end);
+  assert.ok(layout.includes('path="session/:sessionId"'),'Missing nested '+role+' lesson route');
+ }
  assert.match(app,/personReferenceMatches\(session\.teacher/);
  assert.match(app,/personReferenceMatches\(session\.student/);
 });
