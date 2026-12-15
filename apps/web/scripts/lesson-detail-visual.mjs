@@ -19,9 +19,9 @@ for(const role of ['student','teacher']){
  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
  try{
   await login(page,role);
-  if(role==='teacher')await page.evaluate(()=>{const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');const target=rows.find(s=>s.id==='session-001')||rows.find(s=>s.teacher);if(target){target.status='active';localStorage.setItem('ward-sessions-v1',JSON.stringify(rows))}});
+  if(role==='teacher'){await page.evaluate(()=>{const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');const target=rows.find(s=>s.id==='session-001');if(!target)throw new Error('session-001 fixture missing');target.status='active';localStorage.setItem('ward-sessions-v1',JSON.stringify(rows))});await page.reload({waitUntil:'domcontentloaded'});}
   await page.goto(origin+(role==='student'?'/student?tab=classes':'/teacher?tab=calendar'),{waitUntil:'domcontentloaded'});
-  const detail=page.locator(role==='student'?'.class-row a[href*="/student/session/"]':'.class-row a[href*="/teacher/session/"]').first();
+  const detail=page.locator(role==='student'?'.class-row a[href*="/student/session/"]':'.class-row a[href*="/teacher/session/session-001"]').first();
   await detail.waitFor({state:'visible',timeout:10000});
   await detail.click();
   await page.locator('.lesson-detail-hero').waitFor({state:'visible'});
