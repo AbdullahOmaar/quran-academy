@@ -23,7 +23,7 @@ test('G9: app-bar avatar controls the drawer and it starts closed', () => {
 
 test('G9: drawer identity card opens profile and dashboard values are data-backed', () => {
   assert.ok(!app.includes('overview-profile-card') && app.includes('drawer-profile-link') && app.includes('roleHomes[user.role]}?tab=profile'), 'Drawer identity card must open the profile; duplicate overview card must remain absent')
-  assert.ok(app.includes('compact-stats') && app.includes('compact-links') && app.includes('compact-focus'), 'Dashboard must render statistics, shortcuts and next-item sections')
+  assert.ok(app.includes('compact-stats') && app.includes('compact-focus') && !app.includes('compact-links'), 'Dashboard must prioritize next-item and statistics without duplicate shortcut sections')
   assert.ok(app.includes('myWirdEntries.length') && app.includes('myAssessments[0].note'), 'Student progress and assessment summary must come from saved records')
   assert.ok(!app.includes('42% من الخطة') && !app.includes('18 طالبًا نشطًا'), 'Dashboard must not regress to fabricated metrics')
 })
