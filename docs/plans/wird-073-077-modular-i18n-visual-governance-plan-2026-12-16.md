@@ -225,3 +225,6 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 - Keep Arabic/English as production languages. Any pseudo-locale is test-only and must not appear in production selectors. Preserve the existing key-parity gate and add explicit Intl formatter tests before migrating further UI copy.
 - Update the evidence ledger only for code/tests actually present on this head. Keep authenticated live sessions and canonical OS URL as BLOCKED-OWNER.
 - Acceptance: exact-head build/check and all browser steps complete with no Skipped required gate; then automatic deployment and live 390px readback.
+
+
+- A final lower-file smoke section still bound `appSource=app` and asserted `isValidMeetUrl`, `isValidMeetingUrl`, `meetingStateLabel`, `meetingJoinLabel` and `canJoinSession` declarations in App. Point those declaration checks at the App + session-utils aggregate; retain App-only type, component, and command-call assertions.
