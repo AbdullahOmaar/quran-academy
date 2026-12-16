@@ -211,3 +211,6 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 - Extract the document-width assertion into a tiny pure geometry helper used by the Playwright matrix.
 - Add a negative unit test proving a 391px document at a 390px viewport throws, while an exact-width document passes. This test exercises the same assertion used by the browser screenshots; it is not a screenshot fixture or live proof.
 - Keep element-edge tolerance separate from the document scrollWidth gate; the deliberate overflow test must not be hidden by the existing 2px layout-edge tolerance.
+
+
+- The remaining smoke contract for stable teacher/student ID conflict matching also pointed at App.tsx after its helper moved. Redirect only that implementation predicate assertion to App + session-utils; keep roster selector assertions against App.
