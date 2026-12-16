@@ -58,8 +58,8 @@ console.log('PASS: chat and Quran journal are shared across roles and persisted 
 
 assert.ok(app.includes('طلبات مراجعة الورد') && app.includes('اعتماد الورد') && app.includes('مطلوب تعديل'),'Teacher must review, approve or request changes to student journal entries')
 assert.ok(app.includes("ward-people-v1"),'Admin-created demo people must persist across reloads')
-assert.ok(app.includes("useState(dateKey(new Date()))") && app.includes("const selected=new Date(selectedDate+'T12:00:00')"),'Calendar must open on the current local date and retain a date-based selection')
-console.log('PASS: teacher journal review, persisted admin people and current-date calendar are checked.')
+assert.ok(app.includes("useState(academyTodayKey(academyTimezone))") && app.includes("const selected=new Date(selectedDate+'T12:00:00')"),'Calendar must open on the current academy-local date and retain a date-based selection')
+console.log('PASS: teacher journal review, persisted admin people and academy-local date calendar are checked.')
 
 assert.ok(app.includes("ward-attendance-v1") && app.includes('حفظ الحضور'),'Attendance records must persist and require an explicit status selection')
 assert.ok(app.includes('function saveRecitation()') && app.includes('setAssessments(rows=>'),'Quick recitation must create a shared student assessment')
