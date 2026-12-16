@@ -258,7 +258,7 @@ try{
   ['Teacher profile','/teacher?tab=profile','16-teacher-profile-390px.png']
  ]) await capture390Route(label,route,file);
  await page.evaluate(()=>localStorage.setItem('ward-loop1304-learning-v1',JSON.stringify({
-  contests:[{id:'contest-role-scope',title:'مسابقة عزل الأدوار',description:'اختبار نطاق المشاركة',startsAt:'2026-12-01T00:00:00.000Z',endsAt:'2026-12-31T23:59:00.000Z',status:'published',scoringRule:'teacher_review'}],
+  contests:[{id:'contest-role-scope',title:'مسابقة عزل الأدوار',description:'اختبار نطاق المشاركة',startsAt:'2026-12-01T00:00:00.000Z',endsAt:'2026-12-15T23:59:00.000Z',status:'published',scoringRule:'teacher_review'}],
   entries:[
    {id:'entry-assigned-student',contestId:'contest-role-scope',studentId:'s1',score:95,teacherNote:'ملاحظة داخلية لا تعرض للطالب'},
    {id:'entry-unassigned-student',contestId:'contest-role-scope',studentId:'s2',score:80,teacherNote:'ملاحظة طالب آخر'}
