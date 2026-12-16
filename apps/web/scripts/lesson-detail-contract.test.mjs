@@ -94,6 +94,6 @@ test('admin can inspect a session through a read-only nested detail route',()=>{
  assert.match(page,/Read-only administrative view/);
  assert.match(page,/سجل الحضور والتقييمات/);
  assert.match(page,/isAdmin\?<section className="lesson-detail-card"/);
- assert.match(page,/to=\{isAdmin\?'/admin\?tab=sessions'/);
- assert.match(app,/user\.role==='admin'\?'/admin\?tab=sessions'/);
+ assert.ok(page.includes("to={isAdmin?'/admin?tab=sessions'"));
+ assert.ok(app.includes("user.role==='admin'?'/admin?tab=sessions'"));
 });
