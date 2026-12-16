@@ -539,7 +539,7 @@ assert.ok(syncServices.includes(".from('memorization_contests')") && syncService
 console.log('PASS: LOOP-1304 learning workflows are routed by role and backed by academy-scoped persistence.');
 
 
-const liveWorkspaceSync=readFileSync('src/lib/sync.tsx','utf8');
+const liveWorkspaceSync=syncServices;
 const profileSocialMigration=readFileSync('../../supabase/migrations/20261214100000_os210_profile_social.sql','utf8');
 const groupAReviewMigration=readFileSync('../../supabase/migrations/20261215020000_group_a_review_moderation.sql','utf8');
 assert.ok(liveWorkspaceSync.includes('loadAcademyWorkspaceSnapshot')&&liveWorkspaceSync.includes("q('sessions'")&&liveWorkspaceSync.includes("q('attendance'")&&liveWorkspaceSync.includes("q('learning_records'")&&liveWorkspaceSync.includes("q('recitation_assessments'")&&liveWorkspaceSync.includes("from('homework_assignments_with_state')")&&liveWorkspaceSync.includes("from('homework_submissions')"),'Authenticated role dashboards must load normalized academic records and lifecycle-aware homework from Supabase.');
