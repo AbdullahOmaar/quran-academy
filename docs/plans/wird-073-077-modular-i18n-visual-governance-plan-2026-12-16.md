@@ -248,3 +248,9 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 - After the sync type restoration, source inspection found `PublicPlans`, `PublicInquirySection`, `PublicFaq`, and `languageLocale` were absent from App.tsx even though `HomePage` still renders them. This would break the public plans/inquiry experience and violates dynamic admin-managed pricing.
 - Restore those exact components/helpers from the current main baseline immediately before `HomePage`; keep the admin-loaded plan catalogue and existing inquiry service. Do not replace with hardcoded prices or static content.
+
+
+## Correction to public-section restoration
+
+- The PR branch's intended baseline already extracts `PublicPlans`, `PublicInquirySection`, and `PublicFaq` into `PublicSiteSections.tsx` and imports them at App.tsx line 13. The previous restoration from main duplicated those components and caused import conflicts.
+- Remove only the duplicate in-App component block; retain the existing `PublicSiteSections` import and module unchanged. This preserves the dynamic admin-managed plan catalogue and public inquiry behavior while keeping App smaller.
