@@ -231,6 +231,7 @@ body[data-theme="dark"] .teacher-availability-link,body[data-theme="dark"] .teac
 body[data-theme="dark"] .teacher-assessment-alert{background:#342f22;border-color:#685733;color:#f1e4c6}
 details.form-disclosure[open][data-os223-presentation="sheet"]>form.admin-form,
 details.form-disclosure[open][data-os223-presentation="sheet"]>.panel.admin-form{
+  box-sizing:border-box;
   max-height:min(78dvh,calc(100dvh - var(--wird-bottom-nav-height,0px) - 44px));
   overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   padding-bottom:max(24px,env(safe-area-inset-bottom));
