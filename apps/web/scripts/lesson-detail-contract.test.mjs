@@ -97,3 +97,12 @@ test('admin can inspect a session through a read-only nested detail route',()=>{
  assert.ok(page.includes("to={isAdmin?'/admin?tab=sessions'"));
  assert.ok(app.includes("user.role==='admin'?'/admin?tab=sessions'"));
 });
+test('group session detail aggregates per-student server session IDs without a parallel participant table',()=>{
+ const start=app.indexOf('function SessionDetailPage');
+ const end=app.indexOf('function SessionDetailRoute',start);
+ const page=app.slice(start,end);
+ assert.match(page,/const sessionIds=new Set\(\[session\.id,\.\.\.Object\.values\(session\.syncSessionIds\|\|\{\}\)\]\)/);
+ assert.match(page,/sessionIds\.has\(a\.sessionId\)/);
+ assert.match(app,/const syncSessionIds=Object\.fromEntries\(studentIds\.map\(\(studentId,index\)=>\[studentId,index===0\?sessionId:crypto\.randomUUID\(\)\]\)\)/);
+ assert.match(app,/enqueueAcademyOperation\('session\.schedule',syncSessionIds\[studentId\]/);
+});
