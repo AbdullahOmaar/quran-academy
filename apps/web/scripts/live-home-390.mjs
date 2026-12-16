@@ -126,6 +126,32 @@ try {
     await sendSummary.click();
     const sheet = page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').first();
     await sheet.waitFor({ state: 'visible' });
+    // Force a temporary overflow fixture so the live test proves movement inside the form, not only overflow-y:auto styling.
+    await sheet.evaluate(node => {
+      const form = node.querySelector(':scope > form');
+      if (!form) throw new Error('Bottom Sheet form is missing its internal scroll container.');
+      const probe = document.createElement('div');
+      probe.dataset.liveSheetScrollProbe = 'true';
+      probe.setAttribute('aria-hidden', 'true');
+      probe.style.cssText = 'display:block;height:360px;min-height:360px;flex:none;pointer-events:none;';
+      form.append(probe);
+    });
+    await page.waitForFunction(() => {
+      const form = document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"] > form');
+      return Boolean(form && form.scrollHeight > form.clientHeight);
+    });
+    const scrollEvidence = await sheet.evaluate(node => {
+      const form = node.querySelector(':scope > form');
+      const nav = document.querySelector('.mobile-bottom-nav');
+      const navRect = nav.getBoundingClientRect();
+      const maxScrollTop = form.scrollHeight - form.clientHeight;
+      form.scrollTop = form.scrollHeight;
+      const scrollTop = form.scrollTop;
+      const navPoint = document.elementFromPoint(navRect.left + navRect.width / 2, navRect.top + navRect.height / 2);
+      const navReceivesHitAfterScroll = Boolean(navPoint && (navPoint === nav || nav.contains(navPoint)));
+      form.scrollTop = 0;
+      return { scrollHeight: form.scrollHeight, clientHeight: form.clientHeight, maxScrollTop, scrollTop, navReceivesHitAfterScroll };
+    });
     // Wait for the route containing block to be neutralized and the sheet-rise motion to settle.
     await page.waitForFunction(() => {
       const sheet = document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]');
@@ -152,7 +178,8 @@ try {
         bottomNavReceivesHit: Boolean(navPoint && (navPoint === nav || nav.contains(navPoint)))
       };
     });
-    if (geometry.viewport !== 390 || Math.abs(geometry.overlay.left) > 1 || Math.abs(geometry.overlay.right - 390) > 1 || Math.abs(geometry.form.bottom - geometry.bottomNav.top) > 2 || geometry.form.overflowY !== 'auto' || geometry.form.overscroll !== 'contain' || !geometry.bottomNav.visible || !geometry.bottomNavReceivesHit) {
+    geometry.scrollEvidence = scrollEvidence;
+    if (geometry.viewport !== 390 || Math.abs(geometry.overlay.left) > 1 || Math.abs(geometry.overlay.right - 390) > 1 || Math.abs(geometry.form.bottom - geometry.bottomNav.top) > 2 || geometry.form.overflowY !== 'auto' || geometry.form.overscroll !== 'contain' || !geometry.bottomNav.visible || !geometry.bottomNavReceivesHit || scrollEvidence.maxScrollTop <= 0 || scrollEvidence.scrollTop <= 0 || !scrollEvidence.navReceivesHitAfterScroll) {
       throw new Error('Live admin Bottom Sheet violates the owner 390px contract: ' + JSON.stringify(geometry));
     }
     await page.screenshot({ path: path.join(out, 'live-admin-notifications-sheet-390.png'), fullPage: false });
