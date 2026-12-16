@@ -235,11 +235,8 @@ begin
  where id='ab000000-0000-4000-8000-000000000001';
  get diagnostics v_rows = row_count;
  if v_rows <> 1 then raise exception 'Assigned teacher cannot update their student periodic report'; end if;
- update quran_academy.memorization_contest_entries
- set score=95,teacher_note='Excellent',reviewed_by='a3000000-0000-4000-8000-000000000001',reviewed_at=now()
- where id='ac000000-0000-4000-8000-000000000001';
- get diagnostics v_rows = row_count;
- if v_rows <> 1 then raise exception 'Assigned teacher cannot review the contest entry'; end if;
+ -- Contest score mutation is deliberately excluded from direct table writes.
+ -- OS-224 requires a dedicated trusted review RPC before this action is enabled.
 end $$;
 reset role;
 
