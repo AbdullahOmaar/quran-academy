@@ -83,6 +83,9 @@ jobs:
           cat /tmp/wird-preview.log
           exit 1
         working-directory: apps/web
+      - name: Verify PWA install shell, offline fallback and recovery at 390px
+        run: node scripts/pwa-offline-390.mjs
+        working-directory: apps/web
       - name: Run axe-core WCAG 2.1 A/AA and 12px text audit for all roles at 390px
         run: node scripts/accessibility-axe-390.mjs
         working-directory: apps/web
