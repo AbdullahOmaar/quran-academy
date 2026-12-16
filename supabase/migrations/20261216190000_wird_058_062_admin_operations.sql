@@ -103,7 +103,8 @@ do $$
 declare table_name text;
 begin
   foreach table_name in array array[
-    'sessions','plans','invoices','payments','academy_memberships','recitation_assessments'
+    'sessions','plans','invoices','payments','academy_memberships','recitation_assessments',
+    'postponement_requests','pending_approvals','teacher_reviews','payment_submissions','subscriptions','profile_posts','profile_videos'
   ] loop
     if to_regclass('quran_academy.'||table_name) is not null then
       execute format('drop trigger if exists audit_sensitive_change on quran_academy.%I',table_name);
@@ -271,6 +272,7 @@ begin
      or length(btrim(coalesce(p_idempotency_key,''))) not between 8 and 180 then
     raise exception using errcode='22023',message='invalid manual payment details';
   end if;
+  perform pg_advisory_xact_lock(hashtextextended(p_academy_id::text||':'||btrim(p_idempotency_key),0));
   select id into already_recorded from quran_academy.finance_ledger_entries
     where academy_id=p_academy_id and idempotency_key=btrim(p_idempotency_key);
   if already_recorded is not null then return already_recorded; end if;
