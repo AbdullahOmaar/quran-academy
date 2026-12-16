@@ -17,7 +17,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
 @media(max-width:760px){
   :root{--wird-bottom-nav-height:calc(68px + env(safe-area-inset-bottom))}
   .mobile-bottom-nav{
-    z-index:1302!important;height:var(--wird-bottom-nav-height);
+    z-index:1200!important;height:var(--wird-bottom-nav-height);
     min-height:var(--wird-bottom-nav-height);box-sizing:border-box;
   }
   .mobile-bottom-nav a{min-height:48px}
@@ -36,6 +36,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   }
   /* Preserve the nav for sheets, while the deliberately full-page editor may still take over. */
   body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav{
+    z-index:1302!important;
     display:grid!important;transform:none!important;opacity:1!important;pointer-events:auto!important;
   }
   body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav{
