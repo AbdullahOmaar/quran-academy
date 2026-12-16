@@ -130,9 +130,29 @@ try{
   });
   if(adminFormMetrics.position!=='fixed'||Math.abs(adminFormMetrics.formBottom-adminFormMetrics.bottomNavTop)>2||adminFormMetrics.overflowY!=='auto'||adminFormMetrics.routeTransform!=='none')throw new Error('Admin notification form is not viewport-anchored above the persistent navigation: '+JSON.stringify(adminFormMetrics));
   await page.screenshot({path:path.join(out,'admin-notification-form-sheet-390.png'),fullPage:false});
+  await page.goto('http://127.0.0.1:4173/admin?tab=plans',{waitUntil:'domcontentloaded'});
+  await page.locator('.app-topbar .top-actions').waitFor({state:'visible'});
+  const planPage=page.locator('details.form-disclosure.plan-editor-disclosure[open][data-os223-presentation="page"]');
+  await planPage.waitFor({state:'visible'});
+  await page.waitForFunction(()=>{
+    const editor=document.querySelector('details.form-disclosure.plan-editor-disclosure[open][data-os223-presentation="page"]');
+    const route=document.querySelector('.route-transition');
+    const nav=document.querySelector('.mobile-bottom-nav');
+    if(!editor||!route||!nav)return false;
+    const rect=editor.getBoundingClientRect();
+    return getComputedStyle(route).transform==='none'&&rect.top<=1&&rect.bottom>=innerHeight-1&&getComputedStyle(nav).display==='none';
+  },{},{timeout:6000});
+  const planPageMetrics=await planPage.evaluate(el=>{
+    const rect=el.getBoundingClientRect();
+    const route=el.closest('.route-transition');
+    const nav=document.querySelector('.mobile-bottom-nav');
+    return {position:getComputedStyle(el).position,top:rect.top,bottom:rect.bottom,width:rect.width,height:rect.height,routeTransform:route?getComputedStyle(route).transform:'missing',bottomNavDisplay:nav?getComputedStyle(nav).display:'missing'};
+  });
+  if(planPageMetrics.position!=='fixed'||planPageMetrics.top>1||planPageMetrics.bottom<843||planPageMetrics.width!==390||planPageMetrics.routeTransform!=='none'||planPageMetrics.bottomNavDisplay!=='none')throw new Error('Crowded admin plan editor is not a full-page surface: '+JSON.stringify(planPageMetrics));
+  await page.screenshot({path:path.join(out,'admin-plan-editor-page-390.png'),fullPage:false});
 
   if(errors.length)throw new Error('Bottom Sheet runtime errors: '+JSON.stringify(errors));
-  const evidence={viewport:{width:390,height:844},profileGeometry,formGeometry,lessonGeometry,notificationGeometry,notificationMetrics,adminFormGeometry,adminFormMetrics,formScroll:overflow,bottomNavigationVisible:true,errors};
+  const evidence={viewport:{width:390,height:844},profileGeometry,formGeometry,lessonGeometry,notificationGeometry,notificationMetrics,adminFormGeometry,adminFormMetrics,planPageMetrics,formScroll:overflow,bottomNavigationVisible:true,errors};
   fs.writeFileSync(path.join(out,'bottom-sheets-390.json'),JSON.stringify(evidence,null,2));
   console.log('BOTTOM SHEETS 390 PASS',evidence);
 }finally{await browser.close();}
