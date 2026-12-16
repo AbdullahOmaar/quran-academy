@@ -2,7 +2,7 @@ const CACHE_PREFIX='wird-shell-v1';
 const SHELL_CACHE=CACHE_PREFIX+'-shell';
 const ASSET_CACHE=CACHE_PREFIX+'-assets';
 const SHELL=['/','/index.html','/offline.html','/manifest.webmanifest','/pwa-icon.svg'];
-const PRIVATE_PATHS=[/^\/auth\//,/^\/rest\//,/^\/storage\//,/^\/functions\//,/^\/realtime\//,/^\/graphql\//];
+const PRIVATE_PATHS=['/auth/','/rest/','/storage/','/functions/','/realtime/','/graphql/'];
 self.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await caches.open(SHELL_CACHE);await cache.addAll(SHELL);await self.skipWaiting()})())});
 self.addEventListener('activate',event=>{event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('wird-')&&![SHELL_CACHE,ASSET_CACHE].includes(key))await caches.delete(key);await self.clients.claim()})())});
 self.addEventListener('fetch',event=>{
