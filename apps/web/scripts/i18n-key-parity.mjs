@@ -17,7 +17,7 @@ function localeKeys(source, locale){
 }
 
 export function inspectI18nSource(source){
-  const union=source.match(/export type TranslationKey\\s*=([\\s\\S]*?)\\n\\nexport const translations/)
+  const union=source.match(/export type TranslationKey\\s*=([\\s\\S]*?)export const translations/)
   if(!union)throw new Error('TranslationKey union or translations export is missing')
   const keys=[...union[1].matchAll(/['"]([^'"]+)['"]/g)].map(item=>item[1])
   if(!keys.length)throw new Error('TranslationKey union is empty')
