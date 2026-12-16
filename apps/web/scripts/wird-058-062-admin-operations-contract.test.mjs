@@ -6,6 +6,7 @@ import {readFileSync} from 'node:fs';
 const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
 const center=readFileSync(new URL('../src/AdminOperationsCenter.tsx',import.meta.url),'utf8');
 const sync=readFileSync(new URL('../src/lib/sync.tsx',import.meta.url),'utf8');
+const postponements=readFileSync(new URL('../src/lib/sync-postponements.ts',import.meta.url),'utf8');
 const migration=readFileSync(new URL('../../../supabase/migrations/20261216190000_wird_058_062_admin_operations.sql',import.meta.url),'utf8');
 const coreMigration=readFileSync(new URL('../../../supabase/migrations/20261213010000_wird_quran_academy.sql',import.meta.url),'utf8');
 const sqlTest=readFileSync(new URL('../../../supabase/tests/wird_058_062_admin_operations_contract.sql',import.meta.url),'utf8');
@@ -71,8 +72,8 @@ test('student postponements persist to the academy and admin decisions update th
  assert.ok(coreMigration.includes('create policy "members request postponements"'));
  assert.ok(coreMigration.includes('create policy "admins decide postponements"'));
  assert.ok(sync.includes("q('postponement_requests','id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at')"));
- assert.ok(sync.includes('createAcademyPostponementRequest')&&sync.includes('requested_by:user.id'));
- assert.ok(sync.includes('decideAcademyPostponementRequest')&&sync.includes("status:'pending'"));
+ assert.ok(postponements.includes('createAcademyPostponementRequest')&&postponements.includes('requested_by:user.id'));
+ assert.ok(postponements.includes('decideAcademyPostponementRequest')&&postponements.includes("status:'pending'"));
  assert.ok(sync.includes("from('sessions').update({starts_at:new Date(proposedMs).toISOString()"));
  assert.ok(app.includes('setPostponements(snapshot.postponements)'));
  assert.ok(app.includes('onSubmit={submitPostponement}')&&app.includes('await createAcademyPostponementRequest'));
