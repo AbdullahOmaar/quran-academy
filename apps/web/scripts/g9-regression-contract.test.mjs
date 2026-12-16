@@ -31,7 +31,7 @@ test('G9: drawer identity card opens profile and dashboard values are data-backe
 
 test('G9: non-login forms remain disclosure-closed by default', () => {
   assert.ok(app.includes('<details className="form-disclosure"><summary>'), 'Named form disclosures must be used')
-  assert.ok(!app.includes('<details open') && !app.includes('<details className="form-disclosure" open'), 'No form disclosure may be open by default')
+  assert.ok(!/<details[^>]*\sopen(?:\s|>)/.test(app), 'No form disclosure may carry a static open attribute; controlled open={...} state is allowed')
   assert.ok(app.includes('<form className="login-card"') || app.includes('className="login-card"'), 'Login remains the explicit always-visible form')
   assert.ok(app.includes('student-chat-input') || app.includes('chat-composer') || app.includes('textarea'), 'Chat text entry remains available outside closed form disclosures')
 })
