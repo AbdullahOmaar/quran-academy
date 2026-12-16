@@ -195,3 +195,6 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 - Existing CI already captures 390px Arabic/English + light/dark across role routes, and a 1440px English role matrix; existing visual-layout only adds geometry screenshots for student/teacher at 390 and 1440, with admin at 390.
 - Extend the existing visual-layout run (same Playwright browser, same demo fixture login) to capture geometry/overflow screenshots for all three roles at 360, 390, 768 and 1440. Keep the existing 390 locale/theme checks and full localization matrix separate; no fixture is labelled as authenticated live proof.
 - Preserve the existing geometry assertions, and make sure the admin shell is hydrated before measuring.
+
+
+- A second smoke assertion also referenced the moved `hasScheduleConflict` declaration in App.tsx. Keep its user-facing scheduling validation assertions against App, but check the overlap predicate in the extracted `session-utils.ts` source aggregate. This is another source-location-only test correction; runtime behavior remains unchanged.
