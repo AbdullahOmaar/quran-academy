@@ -226,6 +226,70 @@ create table quran_academy.assessment_errors (
  foreign key (surah_id,ayah_number) references quran_academy.quran_ayahs(surah_id,ayah_number)
 );
 
+create table quran_academy.sessions (
+ id uuid primary key default gen_random_uuid(),
+ client_operation_id uuid,
+ academy_id uuid not null references quran_academy.academies(id) on delete cascade,
+ halaqa_id uuid,
+ student_id uuid not null,
+ teacher_id uuid not null,
+ title text not null,
+ mode quran_academy.session_mode not null default 'online',
+ status quran_academy.session_status not null default 'planned',
+ starts_at timestamptz not null,
+ ends_at timestamptz not null,
+ meeting_url text,
+ meeting_provider text not null default 'zoom' check (meeting_provider in ('zoom','meet')),
+ notes text,
+ created_by uuid not null references quran_academy.profiles(id),
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now(),
+ unique (academy_id,id),
+ unique (academy_id,client_operation_id),
+ foreign key (academy_id,halaqa_id) references quran_academy.halaqat(academy_id,id),
+ foreign key (academy_id,student_id) references quran_academy.students(academy_id,id),
+ foreign key (academy_id,teacher_id) references quran_academy.teachers(academy_id,id),
+ check (ends_at > starts_at)
+);
+
+-- Include the existing homework assignment foundation in clean-schema validation.
+create table quran_academy.homework_assignments (
+ id uuid primary key default gen_random_uuid(),
+ academy_id uuid not null references quran_academy.academies(id) on delete cascade,
+ student_id uuid not null,
+ teacher_id uuid not null,
+ title text not null check (length(btrim(title)) between 2 and 180),
+ instructions text,
+ due_at timestamptz not null,
+ related_record_type quran_academy.learning_record_type,
+ status text not null default 'assigned' check (status in ('assigned','closed','cancelled')),
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now(),
+ unique (academy_id,id),
+ foreign key (academy_id,student_id) references quran_academy.students(academy_id,id),
+ foreign key (academy_id,teacher_id) references quran_academy.teachers(academy_id,id)
+);
+create table quran_academy.homework_submissions (
+ id uuid primary key default gen_random_uuid(),
+ academy_id uuid not null,
+ assignment_id uuid not null,
+ student_id uuid not null,
+ submission_text text,
+ attachment_url text,
+ submitted_at timestamptz not null default now(),
+ reviewed_at timestamptz,
+ reviewed_by uuid references quran_academy.profiles(id),
+ feedback text,
+ status text not null default 'submitted' check (status in ('submitted','reviewed','needs_revision')),
+ unique (academy_id,id),
+ unique (academy_id,assignment_id,student_id),
+ foreign key (academy_id,assignment_id) references quran_academy.homework_assignments(academy_id,id) on delete cascade,
+ foreign key (academy_id,student_id) references quran_academy.students(academy_id,id),
+ check (nullif(btrim(coalesce(submission_text,'')),'') is not null or attachment_url is not null)
+);
+create index homework_assignments_academy_student_due_idx on quran_academy.homework_assignments(academy_id,student_id,due_at,status);
+create index homework_submissions_academy_student_idx on quran_academy.homework_submissions(academy_id,student_id,submitted_at desc);
+
 -- WIRD-048: NULL means the academy admin has not configured a default.
 alter table quran_academy.academies
   add column if not exists default_daily_goal_amount integer,
@@ -368,32 +432,6 @@ create index if not exists homework_attachments_assignment_idx
   on quran_academy.homework_attachments(academy_id,assignment_id,created_at desc)
   where is_active;
 
-
-create table quran_academy.sessions (
- id uuid primary key default gen_random_uuid(),
- client_operation_id uuid,
- academy_id uuid not null references quran_academy.academies(id) on delete cascade,
- halaqa_id uuid,
- student_id uuid not null,
- teacher_id uuid not null,
- title text not null,
- mode quran_academy.session_mode not null default 'online',
- status quran_academy.session_status not null default 'planned',
- starts_at timestamptz not null,
- ends_at timestamptz not null,
- meeting_url text,
- meeting_provider text not null default 'zoom' check (meeting_provider in ('zoom','meet')),
- notes text,
- created_by uuid not null references quran_academy.profiles(id),
- created_at timestamptz not null default now(),
- updated_at timestamptz not null default now(),
- unique (academy_id,id),
- unique (academy_id,client_operation_id),
- foreign key (academy_id,halaqa_id) references quran_academy.halaqat(academy_id,id),
- foreign key (academy_id,student_id) references quran_academy.students(academy_id,id),
- foreign key (academy_id,teacher_id) references quran_academy.teachers(academy_id,id),
- check (ends_at > starts_at)
-);
 
 create table quran_academy.attendance (
  id uuid primary key default gen_random_uuid(),
@@ -1017,11 +1055,14 @@ alter table quran_academy.quran_ayah_texts enable row level security;
 alter table quran_academy.learning_records enable row level security;
 alter table quran_academy.recitation_assessments enable row level security;
 alter table quran_academy.assessment_errors enable row level security;
+alter table quran_academy.homework_assignments enable row level security;
+alter table quran_academy.homework_submissions enable row level security;
 alter table quran_academy.student_learning_plans enable row level security;
 alter table quran_academy.learning_plan_days enable row level security;
 alter table quran_academy.assessment_error_private_notes enable row level security;
 alter table quran_academy.mushaf_position_checkpoints enable row level security;
 alter table quran_academy.homework_attachments enable row level security;
+
 alter table quran_academy.sessions enable row level security;
 alter table quran_academy.attendance enable row level security;
 alter table quran_academy.postponement_requests enable row level security;
@@ -1289,6 +1330,16 @@ with check (exists (select 1 from quran_academy.recitation_assessments a
   where a.id=assessment_id and a.academy_id=assessment_errors.academy_id
     and private.is_teacher_assigned(a.academy_id,a.student_id)));
 
+create policy homework_assignments_scoped_read on quran_academy.homework_assignments for select to authenticated
+ using (private.is_academy_admin(academy_id) or private.can_read_student(academy_id,student_id));
+create policy homework_assignments_staff_insert on quran_academy.homework_assignments for insert to authenticated
+ with check (private.is_academy_admin(academy_id) or private.is_teacher_assigned(academy_id,student_id));
+create policy homework_assignments_staff_update on quran_academy.homework_assignments for update to authenticated
+ using (private.is_academy_admin(academy_id) or private.is_teacher_assigned(academy_id,student_id))
+ with check (private.is_academy_admin(academy_id) or private.is_teacher_assigned(academy_id,student_id));
+create policy homework_submissions_scoped_read on quran_academy.homework_submissions for select to authenticated
+ using (private.is_academy_admin(academy_id) or private.can_read_student(academy_id,student_id));
+grant select on quran_academy.homework_assignments,quran_academy.homework_submissions to authenticated;
 drop policy if exists wird_learning_plans_scoped_read on quran_academy.student_learning_plans;
 create policy wird_learning_plans_scoped_read on quran_academy.student_learning_plans
 for select to authenticated
@@ -1383,6 +1434,10 @@ using (exists (
     and s.id=mushaf_position_checkpoints.session_id
     and s.teacher_id=mushaf_position_checkpoints.teacher_id
     and private.is_teacher_assigned(s.academy_id,s.student_id)
+    and exists (select 1 from quran_academy.teachers t join quran_academy.academy_memberships m
+      on m.academy_id=t.academy_id and m.id=t.membership_id
+      where t.academy_id=s.academy_id and t.id=s.teacher_id
+        and m.user_id=(select auth.uid()) and m.is_active)
 ))
 with check (
   updated_by=(select auth.uid())
@@ -1670,18 +1725,18 @@ begin
     execute 'drop policy if exists wird_homework_storage_read on storage.objects';
     execute $p$ create policy wird_homework_storage_read on storage.objects for select to authenticated
       using (bucket_id='homework-private' and exists (select 1 from quran_academy.homework_assignments a
-        where a.academy_id=split_part(name,'/',1)::uuid and a.student_id=split_part(name,'/',2)::uuid
-          and a.id=split_part(name,'/',3)::uuid and (private.is_academy_admin(a.academy_id) or private.can_read_student(a.academy_id,a.student_id)))) $p$;
+        where a.academy_id::text=split_part(name,'/',1) and a.student_id::text=split_part(name,'/',2)
+          and a.id::text=split_part(name,'/',3) and (private.is_academy_admin(a.academy_id) or private.can_read_student(a.academy_id,a.student_id)))) $p$;
     execute 'drop policy if exists wird_homework_storage_insert on storage.objects';
     execute $p$ create policy wird_homework_storage_insert on storage.objects for insert to authenticated
       with check (bucket_id='homework-private' and exists (select 1 from quran_academy.homework_assignments a
-        where a.academy_id=split_part(name,'/',1)::uuid and a.student_id=split_part(name,'/',2)::uuid
-          and a.id=split_part(name,'/',3)::uuid and a.status='assigned' and private.is_student_self(a.academy_id,a.student_id))) $p$;
+        where a.academy_id::text=split_part(name,'/',1) and a.student_id::text=split_part(name,'/',2)
+          and a.id::text=split_part(name,'/',3) and a.status='assigned' and private.is_student_self(a.academy_id,a.student_id))) $p$;
     execute 'drop policy if exists wird_homework_storage_delete on storage.objects';
     execute $p$ create policy wird_homework_storage_delete on storage.objects for delete to authenticated
       using (bucket_id='homework-private' and exists (select 1 from quran_academy.homework_assignments a
-        where a.academy_id=split_part(name,'/',1)::uuid and a.student_id=split_part(name,'/',2)::uuid
-          and a.id=split_part(name,'/',3)::uuid and private.is_student_self(a.academy_id,a.student_id))) $p$;
+        where a.academy_id::text=split_part(name,'/',1) and a.student_id::text=split_part(name,'/',2)
+          and a.id::text=split_part(name,'/',3) and private.is_student_self(a.academy_id,a.student_id))) $p$;
   end if;
 end $;
 

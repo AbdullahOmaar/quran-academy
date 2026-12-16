@@ -253,6 +253,10 @@ using (exists (
     and s.id=mushaf_position_checkpoints.session_id
     and s.teacher_id=mushaf_position_checkpoints.teacher_id
     and private.is_teacher_assigned(s.academy_id,s.student_id)
+    and exists (select 1 from quran_academy.teachers t join quran_academy.academy_memberships m
+      on m.academy_id=t.academy_id and m.id=t.membership_id
+      where t.academy_id=s.academy_id and t.id=s.teacher_id
+        and m.user_id=(select auth.uid()) and m.is_active)
 ))
 with check (
   updated_by=(select auth.uid())
@@ -306,9 +310,9 @@ begin
       create policy wird_homework_storage_read on storage.objects for select to authenticated
       using (bucket_id='homework-private' and exists (
         select 1 from quran_academy.homework_assignments a
-        where a.academy_id=split_part(name,'/',1)::uuid
-          and a.student_id=split_part(name,'/',2)::uuid
-          and a.id=split_part(name,'/',3)::uuid
+        where a.academy_id::text=split_part(name,'/',1)
+          and a.student_id::text=split_part(name,'/',2)
+          and a.id::text=split_part(name,'/',3)
           and (private.is_academy_admin(a.academy_id) or private.can_read_student(a.academy_id,a.student_id))
       ))
     $policy$;
