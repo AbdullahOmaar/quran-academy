@@ -207,3 +207,6 @@ body[data-theme="dark"] details.form-disclosure[open][data-os223-presentation] >
 :root[data-theme="dark"] .teacher-assessment-alert{background:#302b20;border-color:#645333;color:#f1dfb3}
 :root[data-theme="dark"] .teacher-assessment-alert>small{color:#d2bd89}
 @media(max-width:640px){.compact-session-actions{align-items:stretch;flex-direction:column}.compact-session-actions>*{width:100%;justify-content:center}.teacher-assessment-alert{padding:12px}}
+
+.student-request-reply{margin:5px 0 0;padding:8px 10px;border-inline-start:3px solid var(--accent,#087477);border-radius:7px;background:var(--surface-soft,#f2f6f1);color:var(--text,#29463a);font-size:11px;line-height:1.7}
+:root[data-theme="dark"] .student-request-reply{background:#243a32;color:#e1eee6}
