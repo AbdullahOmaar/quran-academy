@@ -201,3 +201,6 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 
 - The next smoke assertion also checks the three moved session-window helpers by declaration text in App.tsx. Point only that declaration check at the combined App + session-utils source; keep lifecycle handler/control checks on App unchanged.
+
+
+- Contract inventory found three remaining source-location assertions for `canJoinSession` and the safe session text/time/day formatters. These functions are now in `session-utils.ts`; update only their declaration-presence checks to use the combined source aggregate, leaving App call-site and rendered-copy assertions intact.
