@@ -44,7 +44,7 @@ assert.ok(sync.includes("offline_operations"),'Sync must use the protected offli
 assert.ok(sync.includes("client_operation_id"),'Sync must be idempotent')
 assert.ok(sync.includes("getUser()"),'Sync must require a verified Supabase user')
 assert.ok(!sync.includes('service_role'),'Browser sync must not use service-role credentials')
-assert.ok(app.includes('try{localStorage.setItem(key,JSON.stringify(value))}')&&app.includes('device cache only')&&!app.includes('enqueueLocalSnapshot(key,value)'),'Local state must remain a device cache and must not be queued as a whole-state domain sync')
+assert.ok(persistedState.includes('try{localStorage.setItem(key,JSON.stringify(value))}')&&persistedState.includes('device cache only')&&!persistedState.includes('enqueueLocalSnapshot(key,value)'),'Local state must remain a device cache and must not be queued as a whole-state domain sync')
 console.log('PASS: authenticated typed operations remain separate from device-local cache state.')
 
 assert.ok(app.includes('رحلتك مع القرآن<br/><em>تبدأ بوِرد</em>')&&app.includes('className="landing-hero"'),'Homepage must retain the approved Wird journey hero')
