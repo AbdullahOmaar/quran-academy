@@ -1318,3 +1318,18 @@ export async function deleteHomeworkPrivateAttachment(attachmentId:string,object
   .eq('academy_id',academyId).eq('id',attachmentId);
  if(error)throw new Error(error.message);
 }
+
+export type AcademyDailyGoalDefault={amount:number|null;unit:'ayah'|'page'|'juz'|'minute'|null};
+export async function loadAcademyDailyGoalDefault():Promise<AcademyDailyGoalDefault>{
+ const {client,academyId}=getLearningContext();const {data,error}=await client.from('academies')
+  .select('default_daily_goal_amount,default_daily_goal_unit').eq('id',academyId).single();
+ if(error)throw new Error(error.message);
+ return {amount:data.default_daily_goal_amount===null?null:Number(data.default_daily_goal_amount),unit:data.default_daily_goal_unit||null};
+}
+export async function saveAcademyDailyGoalDefault(amount:number|null,unit:AcademyDailyGoalDefault['unit']):Promise<void>{
+ const {client,academyId}=getLearningContext();
+ if(amount!==null&&(!Number.isInteger(amount)||amount<=0||!unit))throw new Error(localized('أدخل مقدارًا صحيحًا ووحدة.','Enter a valid amount and unit.'));
+ if(amount===null&&unit!==null)throw new Error(localized('احذف المقدار والوحدة معًا.','Clear both amount and unit together.'));
+ const {error}=await client.from('academies').update({default_daily_goal_amount:amount,default_daily_goal_unit:unit}).eq('id',academyId);
+ if(error)throw new Error(error.message);
+}
