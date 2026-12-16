@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.95.0"
 
-const allowedOrigin = Deno.env.get("APP_ORIGIN") || "*"
+const allowedOrigin = Deno.env.get("APP_ORIGIN") || "https://wirdacademy.pages.dev"
 const corsHeaders = {
   "Access-Control-Allow-Origin": allowedOrigin,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -24,9 +24,8 @@ Deno.serve(async (request: Request) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")
   const publishableKey = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY")
-  const secretKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEY")
   const academyId = Deno.env.get("ACADEMY_ID")
-  if (!supabaseUrl || !publishableKey || !secretKey || !academyId) {
+  if (!supabaseUrl || !publishableKey || !academyId) {
     return json({ error: "Account provisioning is not configured on the server." }, 503)
   }
 
@@ -35,11 +34,6 @@ Deno.serve(async (request: Request) => {
     global: { headers: { Authorization: authorization } },
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   })
-  const adminClient = createClient(supabaseUrl, secretKey, {
-    db: { schema: "quran_academy" },
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  })
-
   const { data: authData, error: authError } = await userClient.auth.getUser()
   if (authError || !authData.user) return json({ error: "Invalid or expired session." }, 401)
   const callerId = authData.user.id
@@ -76,6 +70,14 @@ Deno.serve(async (request: Request) => {
   if (membershipError || !callerMembership || !["owner", "admin"].includes(callerMembership.role)) {
     return json({ error: "Only an active academy owner or admin can invite members." }, 403)
   }
+
+  // Do not even construct a service-role client until the caller is verified as an active academy owner/admin.
+  const secretKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEY")
+  if (!secretKey) return json({ error: "Account provisioning is not configured on the server." }, 503)
+  const adminClient = createClient(supabaseUrl, secretKey, {
+    db: { schema: "quran_academy" },
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  })
 
   const { data: duplicatePhone, error: phoneError } = await adminClient
     .from("profiles")

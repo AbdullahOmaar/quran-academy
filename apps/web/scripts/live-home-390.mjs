@@ -234,7 +234,8 @@ try {
         navReceivesHit: Boolean(navPoint && (navPoint === nav || nav.contains(navPoint)))
       };
     });
-    if (notificationPopover.panel.width > 320 || notificationPopover.panel.height > innerHeight * .70 ||
+    const viewportHeight = page.viewportSize()?.height ?? 844;
+    if (notificationPopover.panel.width > 320 || notificationPopover.panel.height > viewportHeight * .70 ||
         notificationPopover.panel.top < notificationPopover.bell.bottom ||
         notificationPopover.panel.bottom >= notificationPopover.nav.top ||
         notificationPopover.position !== 'absolute' || !notificationPopover.nav.visible ||
