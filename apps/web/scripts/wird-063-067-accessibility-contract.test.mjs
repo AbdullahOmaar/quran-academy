@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
 const main=readFileSync(new URL('../src/main.tsx',import.meta.url),'utf8');
 const standard=readFileSync(new URL('../src/bottom-sheet-standard.css',import.meta.url),'utf8');
+const sync=readFileSync(new URL('../src/lib/sync.tsx',import.meta.url),'utf8');
 const design=readFileSync(new URL('../src/design-system.css',import.meta.url),'utf8');
 
 test('WIRD-063 closes only the highest overlay and names the drawer/dialog landmarks',()=>{
@@ -55,11 +56,43 @@ test('WIRD-066 free-form input direction and English duration format are explici
   assert.match(app,/<bdi[^>]+dir="ltr"/);
 });
 
-test('WIRD-067 readable text floor and automated axe gate are wired into CI checks',()=>{
-  assert.match(design,/font-size:max\(12px,1em\)!important/);
+test('WIRD-067 keeps typography component-owned and wires the automated axe gate into CI',()=>{
+  assert.doesNotMatch(design,/font-size\s*:\s*max\(\s*12px\s*,\s*1em\s*\)\s*!important/i,'a global 12px !important floor must never override the type hierarchy');
+  assert.match(design,/\.mobile-bottom-nav a,\.mobile-bottom-nav a span\s*\{[^}]*font-size:12px!important/,'small labels may keep an explicit component-scoped size');
+  assert.match(design,/Typography remains component-owned/,'the shared design system documents component-owned typography');
+  for(const token of ['--wird-font-xs:12px','--wird-font-sm:12px','--wird-font-md:12px','--wird-font-lg:14px','--wird-font-xl:21px','--wird-font-2xl:26px'])assert.ok(design.includes(token),'missing typography token '+token);
+  for(const selector of ['.app-topbar .top-date','.app-topbar .topbar-username','.achievement-card small','.side-user-details small','.teacher-assessment-alert>small'])assert.ok(design.includes(selector),'missing component-owned mobile font rule '+selector);
   const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
   assert.ok(pkg.devDependencies['axe-core']);
   assert.ok(pkg.scripts.check.includes('wird-063-067-accessibility-contract.test.mjs'));
   assert.ok(pkg.scripts.check.includes('bottom-sheet-contract.test.mjs'));
 });
 console.log('PASS: WIRD-063..067 overlay, safe-area, theme, bidi and accessibility contracts.');
+
+
+test('student and teacher home surfaces expose live session timing and role-specific actions',()=>{
+  assert.match(app,/function SessionCountdown\(\{session\}:\{session:SessionRecord\}\)/);
+  assert.match(app,/window\.setInterval\(\(\)=>setNow\(Date\.now\(\)\),1000\)/);
+  assert.ok(app.includes('<SessionCountdown session={nextSession}/>')&&app.includes('<MeetingJoinControl session={nextSession} role="student"/>'),'student home shows a live countdown and the server-verified join control');
+  assert.ok(app.includes('<SessionCountdown session={nextTeacherSession}/>')&&app.includes('<MeetingJoinControl session={nextTeacherSession} role="teacher"/>'),'teacher home shows a live countdown and the server-verified join control');
+  assert.ok(app.includes('missingAssessmentCount>0')&&app.includes("setTab('student-evaluations')"),'teacher home links directly to incomplete attendance assessments');
+});
+
+test('student receives the administration response on a postponement request',()=>{
+  assert.ok(app.includes('r.reviewNote&&<p className="student-request-reply">'),'student request history displays the administrator response when provided');
+});
+
+
+test('teacher weekly availability is persisted through authenticated RLS-scoped rows',()=>{
+  assert.match(sync,/async function getTeacherAvailabilityContext\(expectedTeacherId: string\)/);
+  assert.match(sync,/membership\.role !== 'teacher'/);
+  assert.match(sync,/from\('teacher_availability'\)/);
+  assert.ok(sync.includes('/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(slot.startsLocal)'),'time input validation accepts real HH:mm values');
+  assert.match(sync,/upsert\(rows, \{ onConflict: 'academy_id,teacher_id,weekday,starts_local,ends_local' \}\)/);
+  assert.match(sync,/availability windows overlap|overlap on the same day/i);
+  assert.match(sync,/Add at least one availability window/);
+  assert.ok(app.includes('function TeacherAvailabilityEditor({teacherId,enabled}:{teacherId:string;enabled:boolean})'));
+  assert.ok(app.includes('<TeacherAvailabilityEditor teacherId={user.id} enabled={Boolean(user.authUserId)&&isAcademyAuthConfigured()}/>'));
+  assert.ok(app.includes('className="form-disclosure teacher-availability-disclosure"'));
+  assert.ok(app.includes('loadAcademyTeacherAvailability(teacherId)')&&app.includes('saveAcademyTeacherAvailability(teacherId,slots)'));
+});

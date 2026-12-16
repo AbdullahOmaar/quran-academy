@@ -12,7 +12,7 @@ const plans = readFileSync('src/PlansAdmin.tsx', 'utf8');
 const syncPublic = readFileSync('src/lib/sync-public.ts', 'utf8');
 const liveSheetTest = readFileSync('scripts/live-home-390.mjs', 'utf8');
 const forms = app.split('<details className="form-disclosure').length - 1;
-assert.equal(forms, 12, 'all 12 remaining form disclosures, including social-profile variants, are covered');
+assert.equal(forms, 13, 'all 13 form disclosures, including teacher weekly availability, are covered');
 const profileSheetContract = app.includes('profile-edit-bottom-sheet') && app.includes('<section className="profile-edit-bottom-sheet"');
 assert.ok(profileSheetContract && styles.includes('.profile-edit-bottom-sheet{animation:os223-sheet-rise') && styles.includes('.profile-sheet-backdrop{animation:os223-backdrop-in'), 'profile editor uses its own full-width CSS-animated bottom sheet');
 assert.ok(app.includes('createPortal(<>') && app.includes('document.body)'), 'profile sheet and backdrop are portaled to the viewport layer, outside transformed dashboard ancestors');
@@ -54,10 +54,10 @@ assert.ok(css.includes('academy-sheet-rise'), 'sheet entrance animation exists')
 assert.ok(css.includes('env(safe-area-inset-bottom)'), 'safe-area inset is respected');
 assert.ok(css.includes('overscroll-behavior:contain'), 'sheet scroll is contained');
 assert.ok(css.includes('prefers-reduced-motion:reduce'), 'reduced-motion preference is respected');
-assert.ok(plans.includes('<details className="form-disclosure plan-editor-disclosure" open'), 'the crowded plan editor opens as a full-page form surface');
+assert.ok(plans.includes('<details className="form-disclosure plan-editor-disclosure" open'), 'the plan editor opens in the shared bounded Bottom Sheet');
 assert.ok(plans.includes('<form className="panel plan-editor" onSubmit='), 'plan editor uses native form submission inside the shared form surface');
-assert.ok(main.includes("controls.length>=7?'page':'sheet'"), 'only genuinely crowded forms with seven or more controls become full pages');
-assert.ok(main.includes('Five-field workflows still fit a bounded, internally scrollable sheet; crowded editors stay full-page.') && main.includes("controls.length>=7?'page':'sheet'"), 'five-field workflows remain bounded sheets while crowded editors retain a page surface');
+assert.ok(main.includes("controls.length>=7?'page':'sheet'"), 'crowded forms use a dedicated page while compact forms remain Bottom Sheets');
+assert.ok(main.includes('Compact forms use bounded Bottom Sheets; crowded editors become dedicated page surfaces.'), 'crowded forms leave the sheet pattern and open as dedicated page surfaces');
 assert.ok(styles.includes('details.form-disclosure[open][data-os223-presentation="page"]'), 'full-page form presentation uses the existing OS-223 surface');
 assert.ok(publicSections.includes('loadAcademyPlans(true)') && app.includes("from './PublicSiteSections'") && app.includes('<PublicPlans'), 'public plans are loaded dynamically from active admin-managed plans in the extracted public-site module');
 assert.ok(syncPublic.includes(".from('plans').select(") && syncPublic.includes(".from('plans').update(row)") && syncPublic.includes(".from('plans').insert(row)"), 'admin plan values are read and written through the canonical plans table');
@@ -65,7 +65,7 @@ const subscriptionTable = plans.split('<div className="panel plan-subscriptions"
 assert.equal((subscriptionTable.match(/onClick=\{\(\)=>void consume\(s\.studentId\)\}/g) || []).length, 1, 'each subscription row exposes exactly one session-deduction action');
 assert.doesNotMatch(subscriptionTable, /deducting===s\.studentId|void deduct\(s\.studentId\)/, 'duplicate session-deduction controls are not rendered');
 assert.doesNotMatch(plans, /e instanceof Error\?e\.message/, 'plan administration does not expose raw backend errors');
-console.log('PASS: all form disclosures, the plan editor full-page surface, and admin-managed dynamic pricing follow the shared contract.');
+console.log('PASS: compact forms use bounded Bottom Sheets, crowded editors use dedicated pages, and admin-managed pricing remains data-driven.');
 
 assert.ok(standard.includes('top:calc(100% + 10px)!important') && standard.includes('width:min(290px,calc(100vw - 32px))!important'), 'notifications render as a compact bell-anchored popover, not a full-width sheet');
 assert.ok(standard.includes('bottom:auto!important') && standard.includes('max-height:min(68dvh'), 'notification popover opens below the bell with a bounded internal scroll region');

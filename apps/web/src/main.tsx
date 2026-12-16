@@ -36,7 +36,7 @@ function FormPresentationPolicy(){
         if(form){
           const scrollSurface=(form.parentElement?.classList.contains('panel')?form.parentElement:form) as HTMLElement;
           const controls=form.querySelectorAll('input:not([type="hidden"]),select,textarea,button[type="submit"]');
-          // Five-field workflows still fit a bounded, internally scrollable sheet; crowded editors stay full-page.
+          // Compact forms use bounded Bottom Sheets; crowded editors become dedicated page surfaces.
           details.dataset.os223Presentation=controls.length>=7?'page':'sheet';
           if(details.dataset.os223Bound!=='true'){
             details.dataset.os223Bound='true';
