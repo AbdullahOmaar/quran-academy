@@ -17,6 +17,7 @@ One branch and one PR for this batch. PR #200 remains untouched. No public web/s
 
 ### Files inspected / changed
 - .github/workflows/typescript-build.yml: record LIVE_EXPECTED_BUNDLE immediately after the production-configured build and before the demo fixture overwrites dist.
+- .github/workflows/os213-215-live-mushaf.yml: key validation concurrency by exact commit SHA and do not cancel an in-flight exact-head validation run.
 - apps/web/scripts/bottom-sheet-contract.test.mjs: assert production-bundle capture ordering and dedicated-page handling for crowded plan forms.
 - apps/web/src/lib/sync.tsx: include postponement rows in the authenticated workspace snapshot; add authenticated request creation and admin decision persistence with rollback of the session time if the decision update fails.
 - apps/web/src/App.tsx: load persisted postponements; send student requests to the database for authenticated users; persist admin decisions before changing local state. Demo mode remains local-only and is not treated as live proof.
