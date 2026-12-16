@@ -1240,3 +1240,23 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 /* WIRD-067: the mobile navigation is portalled to body, outside the app-shell text scope. */
 .mobile-bottom-nav a,.mobile-bottom-nav a span{font-size:12px!important;line-height:1.4!important;color:#52645b!important}
 .mobile-bottom-nav a.selected,.mobile-bottom-nav a:focus-visible{color:#174f43!important}
+
+
+/* WIRD-067 second pass: readable foregrounds for audited light-theme captions. */
+:root:not([data-theme="dark"]) .app-shell :is(
+  .compact-focus-line > span,
+  .compact-feedback,
+  .achievement-count,
+  .earned > div > small,
+  .overview-dashboard-card > span,
+  .overview-dashboard-card > small,
+  .admin-ops-card > small,
+  article[aria-label] > div > small,
+  article[aria-label] > small,
+  article:nth-child(3) > small
+){
+  color:#52645a!important;
+}
+:root:not([data-theme="dark"]) .app-shell .eyebrow{
+  color:#765b2b!important;
+}
