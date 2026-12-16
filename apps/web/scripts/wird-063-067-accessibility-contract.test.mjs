@@ -22,7 +22,7 @@ test('WIRD-063 closes only the highest overlay and names the drawer/dialog landm
   assert.match(main,/opener\.focus\(\{preventScroll:true\}\)/);
   assert.match(main,/aria-modal','true'/);
   assert.ok(main.includes('const onBackdropClick=(event:MouseEvent)=>'));
-  assert.match(main,/if\\(top===target\\)target.open=false/);
+  assert.ok(main.includes('if(top===target)target.open=false'));
 });
 
 test('WIRD-063 admin drawer is opaque and internally scrollable',()=>{
