@@ -38,7 +38,7 @@ test('teacher reviews are atomic, append-only, version-bound, and require feedba
   assert.ok(migration.includes('private.is_homework_assignment_teacher'))
   assert.ok(migration.includes('Review feedback is required'))
   assert.ok(migration.includes('revoke insert, update, delete on quran_academy.homework_submissions'))
-  assert.ok(page.includes("user.role==='teacher'&&item.submission.status==='submitted'"))
+  assert.ok(page.includes("user.role==='teacher'&&item.submission.status==='submitted'&&<details"))
   assert.ok(page.includes("if(!note)"))
   assert.ok(page.includes('review.submissionVersion'))
   assert.ok(page.includes("user.role==='teacher'&&item.submission.status==='submitted'&&<details className="form-disclosure""))
