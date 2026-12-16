@@ -234,6 +234,40 @@ try {
     }
     liveBottomSheet = { status: 'passed_demo_fixture_visual_only_not_authenticated_production', expectedBundle, expectedBundleSource: process.env.LIVE_EXPECTED_BUNDLE ? 'captured-production-build' : 'dist-index-fallback', observedBundles, geometry };
     await page.keyboard.press('Escape');
+
+    // Notifications must be a compact popover anchored below the bell, never a Bottom Sheet.
+    const bell = page.locator('.notification-wrap .top-icon').first();
+    await bell.waitFor({ state: 'visible' });
+    await bell.click();
+    const popover = page.locator('.notification-popover').first();
+    await popover.waitFor({ state: 'visible' });
+    const notificationPopover = await page.evaluate(() => {
+      const panel = document.querySelector('.notification-popover');
+      const bell = document.querySelector('.notification-wrap .top-icon');
+      const nav = document.querySelector('.mobile-bottom-nav');
+      const rect = panel.getBoundingClientRect();
+      const bellRect = bell.getBoundingClientRect();
+      const navRect = nav.getBoundingClientRect();
+      const panelStyle = getComputedStyle(panel);
+      const navPoint = document.elementFromPoint(navRect.left + navRect.width / 2, navRect.top + navRect.height / 2);
+      return {
+        panel: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height },
+        bell: { left: bellRect.left, top: bellRect.top, right: bellRect.right, bottom: bellRect.bottom },
+        nav: { top: navRect.top, bottom: navRect.bottom, visible: getComputedStyle(nav).display !== 'none' && getComputedStyle(nav).visibility !== 'hidden' },
+        position: panelStyle.position, borderRadius: panelStyle.borderRadius,
+        navReceivesHit: Boolean(navPoint && (navPoint === nav || nav.contains(navPoint)))
+      };
+    });
+    if (notificationPopover.panel.width > 320 || notificationPopover.panel.height > innerHeight * .70 ||
+        notificationPopover.panel.top < notificationPopover.bell.bottom ||
+        notificationPopover.panel.bottom >= notificationPopover.nav.top ||
+        notificationPopover.position !== 'absolute' || !notificationPopover.nav.visible ||
+        !notificationPopover.navReceivesHit) {
+      throw new Error('Live notification popover does not match compact bell-anchored 390px contract: ' + JSON.stringify(notificationPopover));
+    }
+    await page.screenshot({ path: path.join(out, 'live-notification-popover-390.png'), fullPage: false });
+    await bell.click();
+    liveBottomSheet.notificationPopover = { status: 'passed_demo_fixture_visual_only_not_authenticated_production', geometry: notificationPopover };
   }
   if (errors.length) throw new Error('Live page runtime errors: ' + JSON.stringify(errors));
   fs.writeFileSync(path.join(out, 'live-home-390.json'), JSON.stringify({ origin, status: response.status(), scriptBundles, arabic, english, login, quickAccess, liveBottomSheet, errors }, null, 2));
