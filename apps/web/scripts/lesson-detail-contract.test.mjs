@@ -25,6 +25,8 @@ test('upcoming-session ordering uses the canonical persisted UTC timestamps from
  assert.match(sessionUtils,/const persisted=Date\.parse\(session\.startsAt\|\|''\)/);
  assert.match(sessionUtils,/const persisted=Date\.parse\(session\.endsAt\|\|''\)/);
  assert.match(sync,/startsAt:s\.starts_at,endsAt:s\.ends_at/);
+ assert.match(app,/date:sessionDate,time:sessionTime,startsAt,endsAt,duration:Number\(sessionDuration\)/);
+ assert.match(app,/time:request\.proposedTime,startsAt,endsAt\}:s/);
  assert.match(sessionUtils,/sessionEndEpoch\(session\)>now/);
 });
 test('class lists link into the dedicated role-specific lesson page',()=>{
