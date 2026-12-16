@@ -65,6 +65,7 @@ begin
 
   academy := nullif(row_data->>'academy_id','')::uuid;
   entity := nullif(row_data->>'id','')::uuid;
+  actor := coalesce(actor,nullif(row_data->>'created_by','')::uuid,nullif(row_data->>'updated_by','')::uuid);
   if actor is not null and academy is not null then
     insert into quran_academy.audit_logs(
       academy_id,actor_id,action,entity_type,entity_id,before_data,after_data
@@ -104,7 +105,9 @@ declare table_name text;
 begin
   foreach table_name in array array[
     'sessions','plans','invoices','payments','academy_memberships','recitation_assessments',
-    'postponement_requests','pending_approvals','teacher_reviews','payment_submissions','subscriptions','profile_posts','profile_videos'
+    'postponement_requests','pending_approvals','teacher_reviews','payment_submissions','subscriptions','profile_posts','profile_videos',
+    'homework_assignments','homework_submissions','learning_records','assessment_errors',
+    'memorization_contests','memorization_contest_entries','recitation_audio'
   ] loop
     if to_regclass('quran_academy.'||table_name) is not null then
       execute format('drop trigger if exists audit_sensitive_change on quran_academy.%I',table_name);
