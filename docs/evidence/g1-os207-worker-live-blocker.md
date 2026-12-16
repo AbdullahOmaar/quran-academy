@@ -103,3 +103,15 @@ Until live proof is captured, G1 issues #36 and #52 remain open. Still required:
 - The only configured bucket is `profile-media`, and its `public` flag is `false`.
 - Its object policies constrain authenticated users to their own UID folder for read/insert/update/delete.
 - These catalog checks strengthen the configuration evidence but do not prove policy behavior under two distinct authenticated tenant identities. Cross-tenant negative tests and authenticated private-bucket upload/download tests remain required.
+
+
+## Exact-head refresh — 2026-12-16
+
+- Main/deployed SHA: `7a0828fa4698629c5728b7609dafc40f8b77f165` (PR #182 merge).
+- Database schema validation [run 49710321812](https://github.com/AbdullahOmaar/quran-academy/actions/runs/49710321812) completed SUCCESS on the exact SHA. The job completed every step, including clean schema application, Data API exposure, tenant RLS coverage, OS-207 queue permissions/retry/concurrent claims, and clean ordered migration chain.
+- This proves the disposable PostgreSQL schema/migration/queue contracts only. It does not prove the deployed Edge Function was invoked, authenticated, drained any queued work, retried over HTTP, or synchronized two devices.
+- TypeScript / role fixture workflow [run 49710321796](https://github.com/AbdullahOmaar/quran-academy/actions/runs/49710321796) completed SUCCESS on the same SHA. Its role journeys use local seeded fixtures; do not relabel them as production authenticated users.
+- Live 390px preflight [run 49710340706](https://github.com/AbdullahOmaar/quran-academy/actions/runs/49710340706), artifact `16958458785`, explicitly reports `authenticatedVerification=not_run` and lists the six absent `LIVE_DEMO_*` email/password secrets. This is a separate demo-auth blocker, not evidence of Worker failure or success.
+- The previously recorded production blocker remains: `OS207_WORKER_SECRET` must be configured by the owner in the Supabase secure Edge Function secrets manager. It must not be sent in chat, committed, or exposed to CI logs. The connected tool surface does not provide a secure setter. Two independent authenticated sessions/devices remain required.
+
+**Disposition:** #52 remains OPEN. No live Worker HTTP request, queue claim/apply/finish, HTTP retry/lease recovery, two-device read-after-write, or adversarial normalized-data/storage isolation proof is claimed. No hosted secrets, production rows, migrations, or function settings were changed.
