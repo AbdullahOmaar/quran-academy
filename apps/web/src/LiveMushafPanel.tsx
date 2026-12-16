@@ -65,7 +65,7 @@ export default function LiveMushafPanel({ sessionId, role, words, initialWordId,
     }
   }
 
-  return <section className="live-mushaf-panel" aria-label={uiText('المصحف الداخلي','Internal Mushaf')}>
+  return <section className="lesson-detail-card live-mushaf-panel" aria-label={uiText('المصحف الداخلي','Internal Mushaf')}>
     <header className="live-mushaf-header">
       <div>
         <p className="live-mushaf-kicker">وِرد · {uiText('المصحف الداخلي','Internal Mushaf')}</p>
@@ -78,7 +78,7 @@ export default function LiveMushafPanel({ sessionId, role, words, initialWordId,
     {role === 'student' && remoteWord && <p className="live-mushaf-current">{uiText('المعلم يقرأ الآن:','Teacher is reading:')} {remoteWord.ayahLabel || uiText('السورة','Surah')+' '+remoteWord.surahId+' · '+uiText('الآية','Ayah')+' '+remoteWord.ayahNumber}</p>}
     {words.length ? <div className="live-mushaf-words" aria-label={uiText('كلمات الآيات','Ayah words')}>
       {words.map(word => <button key={word.id} type="button" disabled={role !== 'teacher' || connection !== 'SUBSCRIBED'} onClick={() => void chooseWord(word)} aria-pressed={selectedId === word.id} className={selectedId === word.id ? 'live-mushaf-word is-current' : 'live-mushaf-word'}>{word.text}</button>)}
-    </div> : <div className="live-mushaf-empty" role="status">
+    </div> : <div className="empty live-mushaf-empty" role="status">
       <span className="live-mushaf-bookmark" aria-hidden="true">۞</span>
       <div><b>{uiText('المصحف قيد التجهيز','Mushaf setup in progress')}</b><p>{uiText('سيُفعّل تعليم الكلمة الحالية بعد اعتماد نص حفص كامل من مصدر موثّق ومرخّص. لن نعرض نصًا قرآنيًا أو كلمات تجريبية.','Word-by-word highlighting will be enabled after a complete, verified and licensed Hafs corpus is approved. No placeholder Quran text will be shown.')}</p></div>
     </div>}
