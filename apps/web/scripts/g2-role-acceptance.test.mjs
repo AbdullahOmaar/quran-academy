@@ -14,7 +14,7 @@ test('G2 exposes only the three supported authenticated role routes', () => {
     const start = app.indexOf('<Route path="/' + role + '"')
     const end = start < 0 ? -1 : app.indexOf('</Route>', start)
     const layout = start < 0 || end < 0 ? '' : app.slice(start, end)
-    assert.ok(layout.includes('role="' + role + '"') && (layout.includes('<Outlet/>') || layout.includes('<Outlet context={authenticatedUser}/>')), 'Missing authenticated parent route and nested outlet for ' + role)
+    assert.ok(layout.includes('role="' + role + '"') && ((layout.includes('<Outlet/>') || layout.includes('<Outlet context={authenticatedUser}/>')) || layout.includes('<Outlet context={authenticatedUser}/>')), 'Missing authenticated parent route and nested outlet for ' + role)
   }
   assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'"))
   assert.doesNotMatch(app, /guardian|ولي الأمر|أولياء الأمور/i)
