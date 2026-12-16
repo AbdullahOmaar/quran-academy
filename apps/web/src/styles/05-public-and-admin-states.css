@@ -246,3 +246,26 @@ body[data-theme="dark"] .teacher-assessment-alert{background:#342f22;border-colo
   .teacher-student-report .overview-dashboard-card{padding:12px}
 }
 
+
+
+/* Internal Hafs reader — source-gated, word-selectable lesson surface. */
+.live-mushaf-panel{display:grid;gap:14px;min-width:0;overflow:hidden}
+.live-mushaf-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}
+.live-mushaf-header>div{min-width:0}
+.live-mushaf-kicker{margin:0 0 5px;color:var(--muted);font-size:11px;font-weight:750}
+.live-mushaf-header h2{margin:0;color:var(--deep);font-size:clamp(1rem,2vw,1.2rem);line-height:1.5}
+.live-mushaf-connection{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:var(--muted);font-size:11px;font-weight:700}
+.live-mushaf-connection.is-connected{border-color:#b7d9c5;background:#eef7f0;color:#246344}
+.live-mushaf-words{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--paper);direction:rtl}
+.live-mushaf-word{min-width:42px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fffefa);color:var(--deep);font:600 1.25rem/1.6 inherit;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.live-mushaf-word.is-current{border-color:var(--teal,#087477);background:var(--teal,#087477);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--teal,#087477) 15%,transparent)}
+.live-mushaf-word:disabled{cursor:default;opacity:1}
+.live-mushaf-word:focus-visible{outline:3px solid var(--gold,#c59b4c);outline-offset:3px}
+.live-mushaf-current,.live-mushaf-location{margin:0;color:var(--deep);font-size:13px;font-weight:700}
+.live-mushaf-empty{display:flex;align-items:flex-start;gap:14px;padding:18px;border:1px dashed var(--line);border-radius:14px;background:var(--paper)}
+.live-mushaf-bookmark{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:rgba(8,116,119,.09);color:var(--teal,#087477);font-size:24px}
+.live-mushaf-empty b{display:block;margin:1px 0 5px;color:var(--deep)}
+.live-mushaf-empty p,.live-mushaf-help{margin:0;color:var(--muted);font-size:12px;line-height:1.75}
+.live-mushaf-error{margin:0;color:var(--danger,#a33);font-size:12px}
+@media(max-width:430px){.live-mushaf-panel{padding:14px!important}.live-mushaf-header{align-items:center}.live-mushaf-words{gap:7px;padding:10px}.live-mushaf-word{min-width:40px;padding:7px 10px;font-size:1.15rem}}
+@media(prefers-reduced-motion:reduce){.live-mushaf-word{transition:none}}
