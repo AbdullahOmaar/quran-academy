@@ -1,0 +1,91 @@
+# WIRD-073..077 — Modularization, i18n, visual regression, docs and release governance
+
+Date: 2026-12-16
+Base: `main` at `89d13ed709e52d52f11662c1d3515d685be16dcd`
+Branch: `feat/wird-073-077-modular-i18n-visual-governance-2026-12-16`
+Scope: one PR for WIRD-073..077. No changes to PR #200.
+
+## Preflight — inspected before implementation
+
+- PR #204 is merged and closed; `main` points to its squash commit.
+- The automatic Cloudflare Pages build request completed successfully.
+- Post-deploy live 390px checks passed for Arabic/English homepage, login and role shortcuts; exact-main bundle publication was confirmed by the live admin Bottom Sheet check. The full main push workflow is still finishing its remaining student/teacher/admin journey checks at the time of this plan.
+- Source inventory on `main`:
+  - `apps/web/src/App.tsx`: 295,970 bytes / 1,247 lines.
+  - `apps/web/src/styles.css`: 136,789 bytes / 1,200 lines.
+  - `apps/web/src/lib/sync.tsx`: 125,924 bytes / 1,520 lines.
+  - `apps/web/src/i18n.ts`: 17,763 bytes; current public locale contract is Arabic/English.
+- Existing test assets inspected: `localization-matrix.mjs`, `visual-layout.mjs`, `live-home-390.mjs`, `verify-live-bundle.mjs`, `teacher-calendar-metadata.mjs`, `bundle-budget.mjs`, and the current accessibility/Bottom Sheet journeys.
+- Existing Nusuk-inspired shell, typography, colors, app-bar, drawer, Bottom Sheet and mobile navigation are the approved reference. This batch is structural and test-focused: no redesign and no replacement UI kit.
+- Existing dynamic admin-managed plans/prices remain the source of truth; no hardcoded price table, billing change or Supabase data/schema change is in scope.
+
+## Execution order and file plan
+
+### WIRD-073 — split large source files without changing behavior
+
+1. Establish a source-size/module inventory and add characterization checks before moving code.
+2. Extract App.tsx shared components and route/role components into focused modules, preserving props, route behavior, exports and current DOM contracts. Keep App.tsx as the composition/route entry, not a rewrite.
+3. Split `lib/sync.tsx` into domain services (auth, notifications/chat, Quran position, outbox, finance, learning/homework, public inquiries/plans, profile/social, certificates/ledger). Keep `sync.tsx` as a compatibility facade that re-exports the same public API; do not change data semantics or touch database schema/RLS/migrations.
+4. Split `styles.css` into ordered, domain-scoped style modules while preserving source order/cascade. Update source-based CSS checks to read the complete ordered style entry.
+5. Run build, type-check, unit/contract tests and role-route characterization after each extraction commit. Compare 390px role screenshots and ensure initial JS/CSS budgets do not increase.
+
+### WIRD-074 — key-based localization
+
+1. Preserve Arabic and English as supported production locales; move UI copy gradually to typed keys and locale dictionaries.
+2. Add a CI key-parity validator that fails for missing and extra keys in any shipped dictionary.
+3. Add a pseudo third locale (`qps`) only to the test build/fixture. It must be selectable by test storage/config without editing role components; never expose it as a production language option.
+4. Add shared `Intl` formatters for date, number and currency and migrate existing user-facing formatting in small, characterized slices.
+5. Test missing-key failure, Arabic/English RTL/LTR consistency, pseudo-locale rendering, and stable locale switching.
+
+### WIRD-075 — responsive and visual regression matrix
+
+1. Extend Playwright coverage for public home, login and all three role overviews/routes at 360, 390, 768 and 1440 CSS pixels.
+2. Capture Arabic/English, light/dark screenshots; record geometry, horizontal overflow, touch-target minimums and axe contrast/accessibility findings.
+3. Keep deterministic demo fixtures separate from live checks. A fixture screenshot is never labelled as authenticated live evidence.
+4. Add an explicit regression-guard test proving that a deliberate 1px overflow at 390px fails the same assertion used by the browser matrix.
+5. Upload the full screenshot matrix and machine-readable results as CI artifacts tied to the exact commit.
+
+### WIRD-076 — accurate developer documentation
+
+1. Add/update the root and app README with correct setup, environment variables, routes, checks, build and automatic Cloudflare Pages deployment.
+2. Remove demo passwords and old demo-account details from public documentation; do not move credentials into another document.
+3. Replace stale claims such as “no backend”, “no database”, “no plans/prices” or “Draft-only” when contradicted by the inspected code/runtime. Describe demo/local fallback separately from Supabase-backed operations and clearly label anything not live.
+4. Add a source-of-truth map: routes, role modules, sync services, localization, tests, deployment and current WIRD/OS status.
+
+### WIRD-077 — batch release gate and evidence ledger
+
+1. Add a reusable release-record template containing: changes, data/permissions, exact CI, commit SHA, bundle name/size, screenshots, live readback, owner blockers, and OS reference.
+2. Add the WIRD-073..077 evidence ledger. Each criterion has separate IMPLEMENTED / TESTED / MERGED / DEPLOYED / LIVE_VERIFIED / ACCEPTED states.
+3. A criterion is not closed by merge alone; missing live evidence remains OPEN with its exact reason.
+4. Attach CI artifact names/links and exact commit/bundle references after the PR deploys.
+
+## Acceptance gates
+
+- No intended behavior change; no wholesale rewrite.
+- App.tsx, styles.css and sync.tsx are materially smaller because code is in real, focused modules; source-size report proves the before/after reduction.
+- TypeScript/build and existing journey tests remain green; no increase over the current initial JS/CSS gzip budgets.
+- Arabic/English are consistent; missing or extra translation keys fail CI; test-only third locale renders without component edits; date/number/currency use Intl.
+- Playwright matrix covers 360/390/768/1440, all roles plus public home/login, Arabic/English and light/dark, with screenshots and geometry/a11y results. Deliberate 390px overflow test fails.
+- Public docs contain no old demo password/account strings and no contradictory product-state claims.
+- Latest deployed batch has an evidence record linking PR, exact main SHA, deployed bundle, CI artifacts, screenshots, live checks and OS reference. Anything not proven remains open.
+
+## Owner blockers — continue safe work; do not invent decisions or secrets
+
+- `BLOCKED-OWNER: LIVE_DEMO_*` — six live demo secrets needed for authenticated live role verification.
+- `BLOCKED-OWNER: OS207_WORKER_SECRET` — worker secret; no secret creation or database change in this batch.
+- `BLOCKED-OWNER: WIRD-071 monitoring provider` — provider, event destination, retention and budget remain owner choices; this batch does not select a paid provider.
+- `BLOCKED-OWNER: local Arabic font license/source` — do not copy or self-host a font without approved license/source.
+- `BLOCKED-OWNER: Supabase read-only health verification` — no schema, migration, RLS, auth, storage or data writes. Only narrow Allow once card operations on project `xcgyepborwglivrmyyto` are permitted if explicitly required.
+- `BLOCKED-OWNER: WIRD-061 payment gateway` and `WIRD-062 certificate text/signature` remain inherited decisions; do not invent gateway details, certificate wording or signatures.
+- `BLOCKED-OWNER: OS P-3A-12 canonical record URL` — lookup in the connected Linear/Notion workspace did not resolve this exact identifier. Do not substitute the unrelated PGOS project P-3A-4; record the supplied identifier and attach its canonical URL only after it is confirmed.
+
+## Execution constraints
+
+- One active branch/PR only; one writer.
+- Inspect before each logical step and append any plan correction here before editing.
+- No new projects, repositories or duplicate links.
+- Do not modify PR #200.
+- Do not disable automatic deployment.
+- No raw errors for unavailable features; show the designed “قريبًا” state.
+- No UI redesign; preserve the Nusuk reference and existing Bottom Sheet contract.
+- The current runtime cannot resolve github.com from a local shell, so local checkout/tests are unavailable here. GitHub Actions on the exact branch head is the executable validation path; report this limitation rather than claiming local tests ran.
