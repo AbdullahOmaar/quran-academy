@@ -1,14 +1,14 @@
-import { useState, useEffect, useRef, useCallback, type ReactNode, type FormEvent, type ChangeEvent, type Dispatch, type SetStateAction } from 'react'
+import { useState, useEffect, useRef, useCallback, lazy, Suspense, type ReactNode, type FormEvent, type ChangeEvent, type Dispatch, type SetStateAction } from 'react'
 import { createPortal } from 'react-dom'
 import { signInAcademy, signOutAcademy, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, loadAcademyUsername, updateAcademyUsername, loadAcademyPlans, submitPublicInquiry, recordPublicHomeEvent, loadAcademyWorkspaceSnapshot, loadAcademyProfileSocial, createAcademyProfilePost, saveAcademyProfileIntroVideo, addAcademyProfilePlaylistVideo, deleteAcademyProfileVideo, createAcademyMember, enqueueAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications, sendAcademyNotification, markAcademyNotificationRead, loadAcademyProfileModeration, reviewAcademyProfileContent, reviewAcademyTeacherReview, requestAcademyPasswordReset, getAcademyRecoverySession, updateAcademyPassword, loadAcademyChatMessages, sendAcademyChatMessage, subscribeAcademyChatMessages, enqueueAcademySessionReminder, submitAcademyTeacherReview, verifyAcademySessionMeetingJoin, academyLocalDateTimeToUtc } from './lib/sync'
 import { Link, Navigate, Outlet, Route, Routes, useNavigate, useSearchParams, useLocation, useOutletContext } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { localizeEmptyText, readLanguage, translate, type Language } from './i18n'
-import LearningModulesPage from './LearningModulesPage'
-import PlansAdmin from './PlansAdmin'
-import PlacementRequestsAdmin from './PlacementRequestsAdmin'
-import HomeFunnelAdmin from './HomeFunnelAdmin'
-import AdminOperationsCenter from './AdminOperationsCenter'
+const LearningModulesPage = lazy(() => import('./LearningModulesPage'))
+const PlansAdmin = lazy(() => import('./PlansAdmin'))
+const PlacementRequestsAdmin = lazy(() => import('./PlacementRequestsAdmin'))
+const HomeFunnelAdmin = lazy(() => import('./HomeFunnelAdmin'))
+const AdminOperationsCenter = lazy(() => import('./AdminOperationsCenter'))
 import { dateKey, formatDigits, formatPendingCount, formatScoreDigits, personInitial, normalizeVerseRange, normalizeJournalText, formatTime, journalDateLabel } from './lib/formatters'
 import {
   BookOpen, ArrowLeft, CalendarDays, Check, CheckCircle2, Search,
@@ -1224,7 +1224,7 @@ export default function App(){
  },[people,sessions,groups,assessments,postponements,attendance,wirdEntries,invoices,certificates,setSessions,setGroups,setAssessments,setPostponements,setAttendance,setWirdEntries,setInvoices,setCertificates]);
  function login(u:User){setUser(u);if(demoMode&&!u.authUserId)sessionStorage.setItem('ward-user',JSON.stringify(u))}
  async function logout(){const hadAuthUser=Boolean(user?.authUserId);sessionStorage.removeItem('ward-user');if(authConfigured&&hadAuthUser){try{await signOutAcademy()}catch{}}window.location.assign('/login')}
- return <><Routes><Route path="/" element={<HomePage/>}/><Route path="/login" element={<LoginPage onLogin={login} people={people} authConfigured={authConfigured} demoMode={demoMode}/>}/><Route path="/reset-password" element={<PasswordRecoveryPage authConfigured={authConfigured}/>}/>
+ return <><Suspense fallback={<AcademyLoader visible={true}/> }><Routes><Route path="/" element={<HomePage/>}/><Route path="/login" element={<LoginPage onLogin={login} people={people} authConfigured={authConfigured} demoMode={demoMode}/>}/><Route path="/reset-password" element={<PasswordRecoveryPage authConfigured={authConfigured}/>}/>
  <Route path="/student" element={<RoleRoute key={user?.id||'anonymous'} user={user} role="student" render={authenticatedUser=><AppShell user={authenticatedUser} onLogout={logout} sessions={sessions} workspaceState={workspaceLoadState} workspaceError={workspaceLoadError} onRetryWorkspace={()=>setWorkspaceReloadKey(value=>value+1)}><Outlet context={authenticatedUser}/></AppShell>}/>}>
   <Route index element={<RoleOutlet render={authenticatedUser=><StudentPage user={authenticatedUser} sessions={sessions} academyTimezone={academyTimezone} people={people} assessments={assessments} teacherReviews={teacherReviews} setTeacherReviews={setTeacherReviews} invoices={invoices} setInvoices={setInvoices} certificates={certificates} postponements={postponements} setPostponements={setPostponements} chatThreads={chatThreads} setChatThreads={setChatThreads} wirdEntries={wirdEntries} setWirdEntries={setWirdEntries} attendance={attendance}/>}/>}/>
   <Route path="learning" element={<RoleOutlet render={authenticatedUser=><LearningModulesPage user={authenticatedUser} people={people} assignedStudentIds={[]} demo={demoUser}/>}/>}/>
@@ -1243,5 +1243,5 @@ export default function App(){
   <Route path="session/:sessionId" element={<RoleOutlet render={authenticatedUser=><SessionDetailRoute user={authenticatedUser} sessions={sessions} setSessions={setSessions} assessments={assessments} setAssessments={setAssessments} attendance={attendance} setAttendance={setAttendance} wirdEntries={wirdEntries} setWirdEntries={setWirdEntries} people={people}/>}/>}/>
   <Route path="*" element={<RoleOutlet render={authenticatedUser=><AdminPage user={authenticatedUser} sessions={sessions} academyTimezone={academyTimezone} setSessions={setSessions} groups={groups} setGroups={setGroups} postponements={postponements} setPostponements={setPostponements} people={people} setPeople={setPeople} attendance={attendance} wirdEntries={wirdEntries} assessments={assessments} teacherReviews={teacherReviews} setTeacherReviews={setTeacherReviews} chatThreads={chatThreads} invoices={invoices} setInvoices={setInvoices} certificates={certificates} setCertificates={setCertificates}/>}/>}/>
  </Route>
- <Route path="*" element={<Navigate to="/" replace/>}/></Routes><AcademyLoader visible={booting}/></>
+ <Route path="*" element={<Navigate to="/" replace/>}/></Routes></Suspense><AcademyLoader visible={booting}/></>
 }
