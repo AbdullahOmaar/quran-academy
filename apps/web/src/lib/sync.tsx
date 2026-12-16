@@ -785,37 +785,50 @@ export async function reviewAcademyPaymentProof(invoiceId:string,approve:boolean
 
 export type AcademyReportSnapshot = {
  studentCount:number; teacherCount:number; completedSessions:number;
- completedAttendance:number; assessments:number; collected:number; outstanding:number;
+ completedAttendance:number; attendedRecords:number; attendanceRate:number|null; assessments:number;
+ homeworkAssigned:number; homeworkSubmitted:number; homeworkAwaitingReview:number; homeworkReviewed:number; homeworkNeedsRevision:number; homeworkOverdue:number;
+ collected:number; outstanding:number; academyTimezone:string|null; retrievedAt:string; periodLabel:string;
+ sourceMode:'authenticated_cloud'; freshnessState:'not_available';
+ metricStates:{students:string;teachers:string;sessions:string;attendance:string;attendanceRate:string;assessments:string;homeworkAssigned:string;homeworkSubmitted:string;homeworkAwaitingReview:string;homeworkReviewed:string;homeworkNeedsRevision:string;homeworkOverdue:string};
 }
 export async function loadAcademyReports():Promise<AcademyReportSnapshot>{
- const config=readConfig();if(!config)throw new Error(localized(localized('تقارير الأكاديمية السحابية غير مهيأة.','Cloud academy reports are not configured.'),'Cloud academy reports are not configured.'))
- const supabase=getClient(config)
- const {data:{user},error:authError}=await supabase.auth.getUser()
- if(authError||!user)throw new Error(localized(localized('سجّل الدخول لعرض التقارير.','Sign in to view reports.'),'Sign in to view reports.'))
- const [students,teachers,sessions,attendance,assessments,invoices,payments]=await Promise.all([
-  supabase.from('students').select('id',{count:'exact',head:true}).eq('academy_id',config.academyId),
-  supabase.from('teachers').select('id',{count:'exact',head:true}).eq('academy_id',config.academyId),
-  supabase.from('sessions').select('id,status').eq('academy_id',config.academyId),
-  supabase.from('attendance').select('session_id,status').eq('academy_id',config.academyId),
-  supabase.from('recitation_assessments').select('id').eq('academy_id',config.academyId),
+ const config=readConfig();if(!config)throw new Error(localized(localized('تقارير الأكاديمية السحابية غير مهيأة.','Cloud academy reports are not configured.'),'Cloud academy reports are not configured.'));
+ const supabase=getClient(config);
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)throw new Error(localized(localized('سجّل الدخول لعرض التقارير.','Sign in to view reports.'),'Sign in to view reports.'));
+ const [snapshotResult,invoices,payments]=await Promise.all([
+  supabase.rpc('academy_report_snapshot',{p_academy_id:config.academyId}),
   supabase.from('invoices').select('id,amount,status').eq('academy_id',config.academyId),
   supabase.from('payments').select('invoice_id,amount').eq('academy_id',config.academyId)
- ])
- for(const result of [students,teachers,sessions,attendance,assessments,invoices,payments])if(result.error)throw new Error(result.error.message||localized(localized('تعذر تحميل بيانات التقارير.','Could not load report data.'),'Could not load report data.'))
- const completedIds=new Set((sessions.data||[]).filter((row:any)=>row.status==='completed').map((row:any)=>row.id))
- const paidByInvoice=new Map<string,number>()
- let collected=0
+ ]);
+ for(const result of [snapshotResult,invoices,payments])if(result.error)throw new Error(result.error.message||localized(localized('تعذر تحميل بيانات التقارير.','Could not load report data.'),'Could not load report data.'));
+ const report=Array.isArray(snapshotResult.data)?snapshotResult.data[0]:snapshotResult.data;
+ if(!report)throw new Error(localized('لم تُرجع قاعدة البيانات لقطة تقرير صالحة.','The database did not return a valid report snapshot.'));
+ // Preserve the existing finance calculation; this workstream does not redefine financial rules.
+ const paidByInvoice=new Map<string,number>();
+ let collected=0;
  for(const row of payments.data||[]){const amount=Number(row.amount)||0;collected+=amount;paidByInvoice.set(row.invoice_id,(paidByInvoice.get(row.invoice_id)||0)+amount)}
- let outstanding=0
+ let outstanding=0;
  for(const row of invoices.data||[]){if(row.status==='draft'||row.status==='void'||row.status==='paid')continue;outstanding+=Math.max(0,Number(row.amount||0)-(paidByInvoice.get(row.id)||0))}
  return {
-  studentCount:students.count||0,teacherCount:teachers.count||0,
-  completedSessions:completedIds.size,
-  completedAttendance:(attendance.data||[]).filter((row:any)=>completedIds.has(row.session_id)).length,
-  assessments:(assessments.data||[]).length,collected,outstanding
- }
+  studentCount:Number(report.student_count||0),teacherCount:Number(report.teacher_count||0),
+  completedSessions:Number(report.completed_sessions||0),completedAttendance:Number(report.completed_attendance||0),
+  attendedRecords:Number(report.attended_records||0),attendanceRate:report.attendance_rate===null?null:Number(report.attendance_rate),
+  assessments:Number(report.assessments||0),homeworkAssigned:Number(report.homework_assigned||0),
+  homeworkSubmitted:Number(report.homework_submitted||0),homeworkAwaitingReview:Number(report.homework_awaiting_review||0),
+  homeworkReviewed:Number(report.homework_reviewed||0),homeworkNeedsRevision:Number(report.homework_needs_revision||0),
+  homeworkOverdue:Number(report.homework_overdue||0),collected,outstanding,
+  academyTimezone:report.academy_timezone||null,retrievedAt:report.retrieved_at,
+  periodLabel:report.period_label,sourceMode:report.source_mode,freshnessState:report.freshness_state,
+  metricStates:{
+   students:report.students_state,teachers:report.teachers_state,sessions:report.sessions_state,
+   attendance:report.attendance_state,attendanceRate:report.attendance_rate_state,assessments:report.assessments_state,
+   homeworkAssigned:report.homework_assigned_state,homeworkSubmitted:report.homework_submitted_state,
+   homeworkAwaitingReview:report.homework_awaiting_review_state,homeworkReviewed:report.homework_reviewed_state,
+   homeworkNeedsRevision:report.homework_needs_revision_state,homeworkOverdue:report.homework_overdue_state
+  }
+ };
 }
-
 
 // LOOP-1304 learning modules: all reads/writes stay tenant-scoped and are
 // additionally constrained by the database's authenticated RLS policies.
