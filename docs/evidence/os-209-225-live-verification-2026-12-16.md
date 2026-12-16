@@ -79,3 +79,60 @@ The current 124-entry local-preview matrix and classification pass are strong CI
 5. Separately obtain the canonical Ous task records before changing task statuses or inventing the remaining work breakdown.
 
 No further product implementation is selected here because the authoritative Ous backlog/acceptance records were not available. Preserve the permanent product guardrails: Nusuk is the ready-made UI/UX reference; short forms remain closed Bottom Sheets; crowded workflows use a page; plans/prices stay dynamic from admin; no social-media publishing; automatic Cloudflare Pages deploy stays enabled.
+
+
+## Exact-head refresh — PR #188 and post-deploy 390px evidence (2026-12-16 07:14 UTC)
+
+This addendum supersedes the prior release identity for the **PR #188 product-code release**. It does not convert seeded browser fixtures into authenticated production evidence.
+
+- PR #188: merged and closed; merge commit / code release SHA: `3fb708d5a58d0e27bba595bf7ef1150543cfb51d`.
+- Exact-head TypeScript build run [49741640480](https://github.com/AbdullahOmaar/quran-academy/actions/runs/49741640480): SUCCESS on `3fb708d5a58d0e27bba595bf7ef1150543cfb51d`.
+- Automatic Cloudflare Pages deploy run [49741640492](https://github.com/AbdullahOmaar/quran-academy/actions/runs/49741640492): SUCCESS on the same SHA.
+- Post-deploy live verification run [49741660459](https://github.com/AbdullahOmaar/quran-academy/actions/runs/49741660459): workflow SUCCESS on the same SHA.
+- Production alias: https://wirdacademy.pages.dev
+- Bundle parity artifact [16972207766](https://github.com/AbdullahOmaar/quran-academy/actions/runs/49741660459/artifacts/16972207766): HTTP 200; expected and served asset both `/assets/index-CgkkIuAZ.js`; expected and live SHA-256 both `40b39ad1375622cf3436af5445d710719cfed17095aa9d81a3d420863faec260`; byte parity PASS.
+- 390px public evidence artifact [16972557071](https://github.com/AbdullahOmaar/quran-academy/actions/runs/49741660459/artifacts/16972557071): Arabic home `lang=ar/dir=rtl`, English home `lang=en/dir=ltr`, both viewport/document scroll width 390; /login HTTP 200 and width 390; three demo quick-access routes are visible/navigable. Quick-access is a client-side fixture, not authenticated role proof.
+- Bottom Sheet screenshot: `live-admin-notifications-sheet-390.png` in artifact 16972557071. Geometry JSON records viewport 390; overlay left=0/right=390/top=288.698/bottom=776.886; form bottom=776.886; bottom navigation top=776/bottom=844, visible and hit-testable; form `overflow-y:auto`, `overscroll-behavior:contain`.
+- **Scroll limitation:** in this content fixture `scrollHeight=440` and `clientHeight=440`; the computed internal-scroll policy is present, but an actual overflow/scroll gesture with long content was NOT exercised. Do not claim that a long-form scroll interaction passed.
+- The live Bottom Sheet result is explicitly `passed_demo_fixture_visual_only_not_authenticated_production`. The workflow seeds the existing demo identity in an isolated browser session; it does not authenticate against Supabase or submit the notification form.
+
+### Refreshed OS-209..OS-225 disposition on the #188 release
+
+The implementation/CI/hosted-schema evidence in the ledger above remains valid only within its stated scope. The following production acceptance items remain OPEN / NOT VERIFIED; no OS task is marked closed by this addendum.
+
+| ID | New evidence from #188 release | Still missing by name |
+|---|---|---|
+| OS-209 | No new role-specific proof. | Authenticated production meeting join and assigned-scope check; blocked before role routes by the six `LIVE_DEMO_*` secrets. |
+| OS-210 | No new role-specific proof. | Authenticated private-post/video persistence and visibility on production; six `LIVE_DEMO_*` secrets. |
+| OS-211 | Prior hosted RPC schema/config evidence remains. | Authenticated production RPC session/readback; six `LIVE_DEMO_*` secrets. |
+| OS-212 | Public /login 390px geometry passes; no teacher session was authenticated. | Authenticated production teacher calendar route/regression; six `LIVE_DEMO_*` secrets. |
+| OS-213 | No authenticated reader session. | Authenticated production live-Mushaf reader/position flow; six `LIVE_DEMO_*` secrets. |
+| OS-214 | No new multi-client proof. | Two independent authenticated devices/sessions and observed position broadcast/acknowledgement/cleanup. |
+| OS-215 | Safe unavailable UI remains the implemented state. | Owner-approved licensed riwayah-specific Quran corpus and authorization to render it. |
+| OS-216 | No authenticated contest session. | Production contest create/draft/publish/close visibility and role lifecycle; six `LIVE_DEMO_*` secrets. |
+| OS-217 | Existing migration/CI evidence remains. | Authenticated production homework create/submit/due/overdue flow; six `LIVE_DEMO_*` secrets. |
+| OS-218 | Existing idempotency/review contracts remain. | Authenticated production submission and assigned-teacher review; six `LIVE_DEMO_*` secrets. |
+| OS-219 | Existing in-app notification contract remains; no external delivery is claimed. | Authenticated production notification creation/visibility/read flow; six `LIVE_DEMO_*` secrets. |
+| OS-220 | Existing report provenance schema/contract remains. | Authenticated production report snapshot/provenance query; six `LIVE_DEMO_*` secrets. |
+| OS-221 | Existing CSV/schema contract remains. | Authenticated production report query/export; six `LIVE_DEMO_*` secrets. |
+| OS-222 | No PDF export was shipped by #188. | WIRD-009/010 acceptance and explicit owner scope approval for PDF export. |
+| OS-223 | **New:** deployed 390px demo-fixture evidence confirms full-width Bottom Sheet, form bottom aligned above the persistent navigation, navigation visible/hit-testable, and CSS internal overflow policy. | Actual long-content scroll interaction; authenticated production admin session; authenticated admin edit/readback of dynamic plans/prices. No price/package value was changed. |
+| OS-224 | Existing disposable-Postgres lifecycle/RLS tests remain. | Authenticated production contest lifecycle plus cross-role/cross-tenant live isolation proof; six `LIVE_DEMO_*` secrets and two independent sessions where applicable. |
+| OS-225 | Existing 390px CI lesson journeys remain; #188 adds no authenticated lesson session. | Authenticated production lesson/session during/after workflow; six `LIVE_DEMO_*` secrets; licensed word-level Mushaf remains separately gated. |
+
+### Exact current owner-managed blockers
+
+1. Six GitHub Actions secrets are absent and authenticated role verification was explicitly skipped: `LIVE_DEMO_STUDENT_EMAIL`, `LIVE_DEMO_STUDENT_PASSWORD`, `LIVE_DEMO_TEACHER_EMAIL`, `LIVE_DEMO_TEACHER_PASSWORD`, `LIVE_DEMO_ADMIN_EMAIL`, `LIVE_DEMO_ADMIN_PASSWORD`. No credential values were exposed or changed.
+2. `OS207_WORKER_SECRET` is not configured/verified for the live Worker gate. No authenticated Worker HTTP invocation, lease/retry trace, or two-device read-after-write/offline recovery was performed.
+3. Two independent authorized sessions/devices for live sync and adversarial tenant/Storage isolation evidence were not available.
+4. Licensed riwayah-specific / word-level Quran corpus approval remains absent; reader rendering stays safely gated.
+5. PDF export remains owner-gated pending WIRD-009/010 and scope approval.
+
+### Task-record and next-batch boundary
+
+- GitHub repository issue numbers 209–225 are not present as matching task records in the inspected issue list.
+- The connected Notion workspace is the user's AIBA personal workspace; searches for WIRD-028, OS-209 and the 2026-12-16 Wird task batch did not return canonical Wird task records.
+- The exact owner file `wird-new-tasks-2026-12-16.md` (10 batches / 50 tasks, first item WIRD-028 onward) was not present in this repository tree or the accessible Project/Library files. A separate older WIRD-014/015 plan exists, but it is NOT a substitute and must not be used to infer WIRD-028.
+- Therefore no canonical OS task status was changed, no OS item is represented as VERIFIED COMPLETE, and the WIRD-028 batch is NOT STARTED. Required source to proceed: the exact owner file or its accessible source link. Do not invent task descriptions, owners, acceptance criteria, or task statuses.
+
+Permanent product guardrails retained: Nusuk is the ready-made UI/UX reference; no redesign from zero; short forms are closed-by-default full-width Bottom Sheets from the bottom, above and never hiding mobile navigation, with internal scrolling; crowded forms use a page; plans/prices stay dynamic from the canonical admin-managed source; automatic Cloudflare Pages deployment remains enabled.
