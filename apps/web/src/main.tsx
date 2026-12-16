@@ -68,8 +68,17 @@ function FormPresentationPolicy(){
     apply();
     const observer=new MutationObserver(apply);
     observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','class']});
+    const onBackdropClick=(event:MouseEvent)=>{
+      const target=event.target;
+      if(!(target instanceof HTMLDetailsElement)||!target.matches(selector)||!target.open)return;
+      const open=Array.from(document.querySelectorAll<HTMLDetailsElement>(selector+'[open]'));
+      const top=open[open.length-1];
+      if(top===target)target.open=false;
+    };
+    document.addEventListener('click',onBackdropClick);
     return()=>{
       observer.disconnect();
+      document.removeEventListener('click',onBackdropClick);
       document.body.style.overflow=previousBodyOverflow;
     };
   },[]);
