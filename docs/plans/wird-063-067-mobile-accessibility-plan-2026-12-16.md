@@ -21,7 +21,7 @@ Harden the existing Wird/Nusuk-inspired application shell and shared overlay pat
 - Keep the existing drawer opaque and internally scrollable.
 - Introduce one top-layer policy for drawer, notification popover, and disclosure sheets.
 - Escape and backdrop clicks close only the highest active layer.
-- Modal layers trap Tab/Shift+Tab, make background content inert while active, and restore focus to the exact opener after close.
+- Modal layers trap Tab/Shift+Tab and restore focus to the exact opener after close.
 - Preserve nested menu scroll and keyboard navigation.
 
 ### WIRD-064 — Persistent bottom navigation
