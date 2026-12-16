@@ -901,7 +901,7 @@ function SessionDetailPage({user,session,setSessions,assessments,setAssessments,
  const students=sessionStudentPeople(session,people);
  const sessionIds=new Set([session.id,...Object.values(session.syncSessionIds||{})]);
  const mine=isAdmin||(isTeacher?personReferenceMatches(session.teacher,session.teacherId,user.id,'معلم',people):personReferenceMatches(session.student,session.studentId,user.id,'طالب',people)||(session.students||[]).some((name,index)=>personReferenceMatches(name,session.studentIds?.[index],user.id,'طالب',people)));
- const relatedAssessments=assessments.filter(a=>sessionIds.has(a.sessionId)&&(isAdmin||(!isTeacher?personReferenceMatches(a.student,a.studentId,user.id,'طالب',people):personReferenceMatches(a.teacher,a.teacherId,user.id,'معلم',people))));
+ const relatedAssessments=assessments.filter(a=>Boolean(a.sessionId)&&sessionIds.has(a.sessionId!)&&(isAdmin||(!isTeacher?personReferenceMatches(a.student,a.studentId,user.id,'طالب',people):personReferenceMatches(a.teacher,a.teacherId,user.id,'معلم',people))));
  const relatedAttendance=attendance.filter(a=>sessionIds.has(a.sessionId)&&(isAdmin||(!isTeacher?personReferenceMatches(a.student,a.studentId,user.id,'طالب',people):true)));
  const latest=relatedAssessments[0];
  if(!mine)return <Empty title={uiText('الحصة غير متاحة لحسابك','This class is not available to your account')} desc={uiText('تأكد من أنك مرتبط بهذه الحصة.','Confirm that you are assigned to this class.')}/>;
