@@ -37,5 +37,5 @@ test('approved word selection exposes accessible highlight metadata and role-awa
   assert.match(mushaf, /data-ayah-number=\{word\.ayahNumber\}/)
   assert.match(mushaf, /broadcastAcademyQuranPosition/)
   assert.match(mushaf, /subscribeAcademyQuranPosition/)
-  assert.match(app, /<LiveMushafPanel sessionId=\{session\.id\} role=\{isTeacher\?'teacher':'student'\} words=\{\[\]\} \/>/)
+  assert.ok(app.includes(`<LiveMushafPanel sessionId={session.id} role={isTeacher?'teacher':'student'} words={[]}/>`))
 })
