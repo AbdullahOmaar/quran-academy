@@ -25,6 +25,8 @@ test('student, teacher, admin and calendar share the same live upcoming-session 
   assert.match(app, /const nextTeacherSession=getUpcomingSessions\(mySessions\)\[0\]/);
   assert.match(app, /const upcomingAdminSessions=getUpcomingSessions\(sessions\)/);
   assert.match(app, /const listSessions=getUpcomingSessions\(sessions\)\.filter/);
+  assert.equal((app.match(/workspaceState=\{workspaceLoadState\}/g)||[]).length, 3, 'all role shells expose loading/error state');
+  assert.ok((app.match(/academyTimezone=\{academyTimezone\}/g)||[]).length >= 9, 'all role pages and calendars receive the academy timezone');
 });
 
 test('meeting states use understandable schedule and link copy', () => {
