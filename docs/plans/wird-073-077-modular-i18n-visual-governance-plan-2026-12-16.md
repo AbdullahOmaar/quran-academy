@@ -290,3 +290,6 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 - TypeScript build now passes. `npm run check` reaches the smoke test and fails because the local-storage persistence hook is already extracted into `lib/persisted-state.ts`; the contract still searches App.tsx for the storage write and device-cache comment.
 - Read that module explicitly in smoke-check and assert the exact same device-cache-only/no-whole-state-sync invariant there. Keep the App-level assertion that it does not enqueue whole snapshots.
+
+
+- The next smoke failure is another source-location assumption: cross-tab `storage` and no-echo `skipPersist` listeners now live in `lib/persisted-state.ts`, not App.tsx. Redirect that implementation assertion to the already loaded `persistedState` source; leave App's persisted-record usage checks unchanged.
