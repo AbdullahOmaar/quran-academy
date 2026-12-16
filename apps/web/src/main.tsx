@@ -26,8 +26,10 @@ class AppErrorBoundary extends Component<{children:ReactNode},{error:Error|null}
 function FormPresentationPolicy(){
   useEffect(()=>{
     const selector='details.form-disclosure';
+    const previousBodyOverflow=document.body.style.overflow;
     const apply=()=>{
-      document.querySelectorAll<HTMLDetailsElement>(selector).forEach((details)=>{
+      const sheets=Array.from(document.querySelectorAll<HTMLDetailsElement>(selector));
+      sheets.forEach((details)=>{
         const form=details.querySelector(':scope > form');
         if(!form)return;
         const controls=form.querySelectorAll('input:not([type="hidden"]),select,textarea,button[type="submit"]');
@@ -51,10 +53,12 @@ function FormPresentationPolicy(){
           }
         },{passive:true});
       });
+      const hasOpenSheet=sheets.some((details)=>details.open);
+      document.body.style.overflow=hasOpenSheet?'hidden':previousBodyOverflow;
     };
     apply();
     const observer=new MutationObserver(apply);
-    observer.observe(document.body,{childList:true,subtree:true});
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
     const onBackdropClick=(event:MouseEvent)=>{
       const target=event.target;
       if(target instanceof HTMLDetailsElement&&target.matches(selector)&&target.open)target.open=false;
@@ -70,6 +74,7 @@ function FormPresentationPolicy(){
       observer.disconnect();
       document.removeEventListener('click',onBackdropClick);
       document.removeEventListener('keydown',onKeyDown);
+      document.body.style.overflow=previousBodyOverflow;
     };
   },[]);
   return null;

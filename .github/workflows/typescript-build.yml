@@ -63,6 +63,7 @@ jobs:
         working-directory: apps/web
         env:
           VITE_ACADEMY_DEMO_MODE: 'true'
+          VITE_ACADEMY_DEMO_ACCESS: 'true'
       - name: Install Playwright
         run: npm install --no-save playwright
         working-directory: apps/web
