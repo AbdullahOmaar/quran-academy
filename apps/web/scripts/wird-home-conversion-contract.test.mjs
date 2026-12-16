@@ -17,6 +17,8 @@ test('homepage exposes the four real academy services in Arabic and English',()=
 
 test('public plans remain admin-managed and never hardcode prices',()=>{
  assert.match(app,/loadAcademyPlans\(true\)/);
+ assert.match(sync,/rpc\('public_academy_plans',\{p_academy_slug:config\.academySlug\}\)/);
+ assert.doesNotMatch(sync,/rpc\('public_academy_plans',\{p_academy_id:/);
  assert.match(app,/plan\.price\.toLocaleString\(languageLocale\(\)\)/);
  assert.match(plans,/saveAcademyPlan/);
  assert.match(plans,/loadAcademyPlans/);
