@@ -235,3 +235,10 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 - TypeScript build exposed that the timezone extraction range accidentally removed adjacent `LearningContest` / homework/report type declarations and `getLearningContext`, and left the tail of `loadAcademyReports` truncated.
 - Restore the complete `loadAcademyReports` return tail, learning-domain exported types, and `getLearningContext` from the exact main baseline; keep the timezone implementation out of sync and retain only its import/re-export facade.
 - No business logic or query behavior is to be changed. Re-run TypeScript build and full check immediately after restoration.
+
+
+## Existing responsive gates confirmed on branch
+
+- visual-layout.mjs already iterates all three roles at 360/390/768/1440 and captures screenshots; responsive-geometry.mjs is the shared width assertion and responsive-geometry.test.mjs already proves 391px fails at 390px. These are retained rather than duplicated.
+- The admin Bottom Sheet check was skipped on PRs because it was wired only to push main. The correction runs the same 390px check against the deterministic PR preview, and against the deployed site on main. The fixture result is explicitly not labelled production-live.
+- Added shared Intl date/number/currency formatters and locale assertions. Added a qps test-only translation helper; Language remains strictly ar | en, so qps cannot appear in the production selector.
