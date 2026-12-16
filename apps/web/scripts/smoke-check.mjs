@@ -155,7 +155,7 @@ assert.ok(app.includes('myWirdEntries.length') && app.includes("{uiText('الأ�
 assert.ok(app.includes('myAssessments[0].note') && app.includes("myAssessments=assessments.filter(a=>personReferenceMatches(a.student,a.studentId,user.id,'طالب',people))"),'Student latest assessment and teacher assessment records must be scoped to persisted records');
 console.log('PASS: Quran progress and dashboard review content are sourced from stored records.');
 
-assert.ok(app.includes("window.addEventListener('storage',onStorage)") && app.includes('skipPersist.current=true'),'Local academy state must synchronize across browser tabs without creating echo writes');
+assert.ok(persistedState.includes("window.addEventListener('storage',onStorage)") && persistedState.includes('skipPersist.current=true'),'Local academy state must synchronize across browser tabs without creating echo writes');
 
 assert.ok(persistedState.includes('normalizeStoredValue<T>') && persistedState.includes('filter((item):item is Record<string,unknown>'),'Persisted record collections must discard null entries and recover missing IDs.');
 assert.ok(app.includes("if(!chats.some(chat=>chat.id===selectedChat))setSelectedChat(chats[0]?.id||'')"),'Admin chat selection must recover when its previously selected user no longer exists.');
