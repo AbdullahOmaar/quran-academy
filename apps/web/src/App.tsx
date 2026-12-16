@@ -278,7 +278,7 @@ function LoginPage({onLogin,people,authConfigured,demoMode}:{onLogin:(u:User)=>v
     {error&&<div className="error-box"><CircleAlert size={16}/>{error}</div>}
     <Button type="submit">{t('login.submit')} <ArrowLeft size={17}/></Button>
     <div className="login-rule"><ShieldCheck size={15}/> {t('login.noSelfSignup')}</div>
-    {demoMode&&<section className="demo-access" aria-label={uiText('حسابات الدخول التجريبية','Demo sign-in accounts')}>
+    {demoMode&&import.meta.env.VITE_ACADEMY_DEMO_ACCESS?.trim()==='true'&&<section className="demo-access" aria-label={uiText('حسابات الدخول التجريبية','Demo sign-in accounts')}>
      <b>{uiText('دخول سريع للتجربة','Quick demo access')}</b>
      {demoUsers.map(demo=><button key={demo.id} type="button" onClick={()=>{setError('');onLogin(demo);navigate(roleHomes[demo.role])}} aria-label={uiText(`دخول سريع كـ ${roleNames[demo.role]}`,`Quick sign in as ${roleNamesEn[demo.role]}`)}>
       <span>{language==='ar'?roleNames[demo.role]:roleNamesEn[demo.role]}</span><small>{displayAccountName(demo)}</small><span className="demo-access-enter">{uiText('دخول','Enter')}</span>
