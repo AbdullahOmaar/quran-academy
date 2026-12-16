@@ -121,3 +121,8 @@ The prior generic selectors did not match the actual component-owned selectors w
 ## Fourth corrective pass — composited opacity root cause (2026-12-16)
 
 Latest run `49863382356` passed production build and full `npm run check`, and the drawer focus-return assertions no longer appear. Axe still flags only the locked student achievement caption. Inspection confirms the caption is inside `.achievement-card.locked`, whose legacy `opacity:.72` composites every child foreground against white; setting the child color alone cannot achieve 4.5:1. Correct the root cause by removing opacity from the locked card and keep the visual state distinct through its existing lock/status styling and muted foreground, not translucent text. Re-run full CI; do not weaken axe.
+
+
+## Fifth corrective pass — hidden navigation remains tabbable (2026-12-16)
+
+After removing the locked-card opacity, the next 390px axe run advances past the student achievement contrast error and reports one new issue: `.mobile-bottom-nav` is marked `aria-hidden=true` while its React Router links remain tabbable when scroll-direction logic hides the nav. Correct the actual interaction contract: hidden nav links receive `tabIndex=-1`, visible links return to `tabIndex=0`, and the nav must not transition to hidden while focus remains inside it. Keep the visual hide-on-scroll behavior for ordinary pointer/scroll use. Re-run full build/check and the complete axe + bottom-sheet/live matrix.
