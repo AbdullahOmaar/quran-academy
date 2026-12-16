@@ -274,7 +274,7 @@ begin
   if v_entry.score is not null or v_entry.reviewed_at is not null then
     raise exception 'Contest entry has already been reviewed' using errcode = '22023';
   end if;
-  if not exists (
+  if not private.is_academy_admin(v_entry.academy_id) and not exists (
     select 1
     from quran_academy.teachers t
     join quran_academy.academy_memberships m
@@ -286,7 +286,7 @@ begin
       and t.is_active
       and private.is_teacher_assigned(v_entry.academy_id,v_entry.student_id)
   ) then
-    raise exception 'Only the currently assigned teacher can review this entry' using errcode = '42501';
+    raise exception 'Only an academy admin or the currently assigned teacher can review this entry' using errcode = '42501';
   end if;
 
   update quran_academy.memorization_contest_entries
