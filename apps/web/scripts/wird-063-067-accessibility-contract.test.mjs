@@ -89,8 +89,8 @@ test('teacher weekly availability is persisted through authenticated RLS-scoped 
   assert.match(sync,/upsert\(rows, \{ onConflict: 'academy_id,teacher_id,weekday,starts_local,ends_local' \}\)/);
   assert.match(sync,/availability windows overlap|overlap on the same day/i);
   assert.match(sync,/Add at least one availability window/);
-  assert.ok(app.includes('function TeacherAvailabilityEditor({teacherId}:{teacherId:string})'));
-  assert.ok(app.includes('<TeacherAvailabilityEditor teacherId={user.id}/>'));
+  assert.ok(app.includes('function TeacherAvailabilityEditor({teacherId,enabled}:{teacherId:string;enabled:boolean})'));
+  assert.ok(app.includes('<TeacherAvailabilityEditor teacherId={user.id} enabled={Boolean(user.authUserId)&&isAcademyAuthConfigured()}/>'));
   assert.ok(app.includes('className="form-disclosure teacher-availability-disclosure"'));
   assert.ok(app.includes('loadAcademyTeacherAvailability(teacherId)')&&app.includes('saveAcademyTeacherAvailability(teacherId,slots)'));
 });
