@@ -111,3 +111,19 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>.panel>.panel{
     padding-bottom:max(24px,env(safe-area-inset-bottom));
   }
 }
+
+/* WIRD-063..067: overlay, drawer, safe-area and touch-target hardening. */
+@media(max-width:760px){
+  :root{--wird-bottom-nav-height:calc(68px + env(safe-area-inset-bottom,0px))}
+  .app-main{padding-bottom:calc(var(--wird-bottom-nav-height) + 12px)!important}
+  .dashboard-content{padding-bottom:calc(var(--wird-bottom-nav-height) + 16px)!important}
+  .mobile-bottom-nav{height:var(--wird-bottom-nav-height)!important;min-height:var(--wird-bottom-nav-height)!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}
+  .mobile-bottom-nav a{min-width:44px!important;min-height:48px!important}
+  #academy-drawer.sidebar{display:flex!important;flex-direction:column!important;overflow:hidden!important;background:var(--card-bg,#fffefa)!important;opacity:1!important}
+  #academy-drawer .side-nav{flex:1 1 auto!important;min-height:0!important;max-height:calc(100dvh - 150px)!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}
+  #academy-drawer .side-bottom{flex:0 0 auto!important}
+  .sidebar-scrim{background:rgba(10,24,20,.58)!important;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+}
+:where(.mobile-bottom-nav a,.top-avatar-button,.top-icon,.close-side,.theme-mode-control,.drawer-logout,button[aria-expanded]){min-width:44px;min-height:44px}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--ui-focus,#087477)!important;outline-offset:2px!important}
+[dir="auto"],[data-bidi-auto]{unicode-bidi:plaintext}

@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
+const main=readFileSync(new URL('../src/main.tsx',import.meta.url),'utf8');
+const standard=readFileSync(new URL('../src/bottom-sheet-standard.css',import.meta.url),'utf8');
+const design=readFileSync(new URL('../src/design-system.css',import.meta.url),'utf8');
+
+test('WIRD-063 closes only the highest overlay and names the drawer/dialog landmarks',()=>{
+  assert.match(app,/const layers=Array\.from\(document\.querySelectorAll<HTMLElement>\('#academy-drawer\.sidebar\.open,\.notification-popover,details\.form-disclosure\[open\],\.profile-edit-bottom-sheet,\.lesson-bottom-sheet\[open\]'\)\)/);
+  assert.match(app,/const top=layers\[layers\.length-1\]/);
+  assert.match(app,/setMobile\(false\)/);
+  assert.match(app,/setNotificationsOpen\(false\)/);
+  assert.match(app,/\(top as HTMLDetailsElement\)\.open=false/);
+  assert.match(app,/aria-label=\{t\('common\.mainMenu'\)\} tabIndex=\{-1\}/);
+  assert.match(app,/<nav className="side-nav" aria-label=\{t\('common\.mainMenu'\)\}>/);
+  assert.match(main,/restoreTargets\.set\(layer,document\.activeElement instanceof HTMLElement\?document\.activeElement:null\)/);
+  assert.match(main,/const onKeyDown=\(event:KeyboardEvent\)=>\{/);
+  assert.match(main,/if\(event\.key!=='Tab'\)return/);
+  assert.match(main,/const onFocusIn=/);
+  assert.match(main,/opener\.focus\(\{preventScroll:true\}\)/);
+  assert.match(main,/aria-modal','true'/);
+  assert.ok(main.includes('const onBackdropClick=(event:MouseEvent)=>'));
+  assert.ok(main.includes('if(top===target)target.open=false'));
+});
+
+test('WIRD-063 admin drawer is opaque and internally scrollable',()=>{
+  assert.match(standard,/#academy-drawer \.side-nav\{[^}]*overflow-y:auto!important/);
+  assert.match(standard,/#academy-drawer\.sidebar\{[^}]*background:var\(--card-bg/);
+  assert.match(standard,/overscroll-behavior:contain!important/);
+});
+
+test('WIRD-064 persistent navigation reserves safe-area space and touch targets',()=>{
+  assert.match(standard,/--wird-bottom-nav-height:calc\(68px \+ env\(safe-area-inset-bottom,0px\)\)/);
+  assert.match(standard,/\.app-main\{padding-bottom:calc\(var\(--wird-bottom-nav-height\) \+ 12px\)/);
+  assert.match(standard,/\.mobile-bottom-nav a\{min-width:44px!important;min-height:48px!important\}/);
+  assert.match(standard,/inset:auto 0 var\(--wird-bottom-nav-height\) 0!important/);
+  assert.match(standard,/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\]\) \.mobile-bottom-nav/);
+});
+
+test('WIRD-065 shared theme tokens cover dark surfaces and persist the selected preference',()=>{
+  assert.match(design,/--wird-page:#f7f5ee/);
+  assert.match(design,/:root\[data-theme="dark"\]\{[\s\S]*?--wird-page:#111a26/);
+  assert.match(design,/--wird-text:#edf2f7/);
+  assert.match(design,/--wird-border:#304052/);
+  assert.match(app,/localStorage\.getItem\('ward-theme-v1'\)/);
+  assert.match(app,/localStorage\.setItem\('ward-theme-v1',next\?'dark':'light'\)/);
+});
+
+test('WIRD-066 free-form input direction and English duration format are explicit',()=>{
+  assert.match(main,/field\.setAttribute\('dir','auto'\)/);
+  assert.match(standard,/\[dir="auto"\],\[data-bidi-auto\]\{unicode-bidi:plaintext\}/);
+  assert.ok(app.includes("s.duration+' '+uiText('دقيقة','min')"),'English session duration uses the concise "45 min" unit form');
+  assert.match(app,/<bdi[^>]+dir="ltr"/);
+});
+
+test('WIRD-067 readable text floor and automated axe gate are wired into CI checks',()=>{
+  assert.match(design,/font-size:max\(12px,1em\)!important/);
+  const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
+  assert.ok(pkg.devDependencies['axe-core']);
+  assert.ok(pkg.scripts.check.includes('wird-063-067-accessibility-contract.test.mjs'));
+  assert.ok(pkg.scripts.check.includes('bottom-sheet-contract.test.mjs'));
+});
+console.log('PASS: WIRD-063..067 overlay, safe-area, theme, bidi and accessibility contracts.');

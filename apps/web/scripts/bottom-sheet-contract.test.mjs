@@ -25,7 +25,7 @@ assert.ok(css.includes('width:100vw!important'), 'sheet uses full viewport width
 assert.ok(styles.includes('max-width:none!important'), 'sheet form cannot inherit a narrow card max-width');
 assert.ok(styles.includes('translate3d(0,100%,0)'), 'sheet rises from below the viewport instead of appearing mid-screen');
 assert.ok(styles.includes('body:has(details.form-disclosure[open][data-os223-presentation])::before'), 'backdrop fades independently while the complete sheet stack rises');
-assert.ok(main.includes("attributeFilter:['open']"), 'background scroll lock reacts when a disclosure opens or closes');
+assert.ok(main.includes("attributeFilter:['open','class']"), 'background scroll lock reacts to disclosure and drawer open/close state changes');
 assert.ok(main.includes("import './bottom-sheet-standard.css'"), 'the final shared standard stylesheet is loaded after the existing design system');
 assert.ok(standard.includes('calc(80dvh - 64px)'), 'the shared form sheet cap accounts for its 64px header so the complete sheet stays within 80dvh');
 assert.ok(standard.includes('overflow-y:auto'), 'sheet content scrolls internally');
@@ -55,7 +55,7 @@ assert.ok(css.includes('prefers-reduced-motion:reduce'), 'reduced-motion prefere
 assert.ok(plans.includes('<details className="form-disclosure plan-editor-disclosure" open'), 'the crowded plan editor opens as a full-page form surface');
 assert.ok(plans.includes('<form className="panel plan-editor" onSubmit='), 'plan editor uses native form submission inside the shared form surface');
 assert.ok(main.includes("controls.length>=7?'page':'sheet'"), 'only genuinely crowded forms with seven or more controls become full pages');
-assert.ok(main.includes('Five-field workflows') && main.includes('Reserve the dedicated full-page editor'), 'five-field reschedule workflows remain bounded sheets while crowded editors retain a page surface');
+assert.ok(main.includes('Five-field workflows still fit a bounded, internally scrollable sheet; crowded editors stay full-page.') && main.includes("controls.length>=7?'page':'sheet'"), 'five-field workflows remain bounded sheets while crowded editors retain a page surface');
 assert.ok(styles.includes('details.form-disclosure[open][data-os223-presentation="page"]'), 'full-page form presentation uses the existing OS-223 surface');
 assert.ok(app.includes('loadAcademyPlans(true)'), 'public plans are loaded dynamically from active admin-managed plans');
 assert.ok(sync.includes(".from('plans').select(") && sync.includes(".from('plans').update(row)") && sync.includes(".from('plans').insert(row)"), 'admin plan values are read and written through the canonical plans table');

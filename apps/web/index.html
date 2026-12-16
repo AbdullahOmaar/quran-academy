@@ -28,8 +28,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
 <script>
-// Apply the persisted locale before the React app paints to avoid an RTL/LTR flash.
+// Apply persisted locale and theme before React paints to avoid direction/theme flashes.
 try {
+  const theme = localStorage.getItem('ward-theme-v1') === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
   const language = localStorage.getItem('ward-language-v1') === 'en' ? 'en' : 'ar';
   const direction = language === 'ar' ? 'rtl' : 'ltr';
   document.documentElement.lang = language;

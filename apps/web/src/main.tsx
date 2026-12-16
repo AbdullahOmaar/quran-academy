@@ -31,57 +31,141 @@ function FormPresentationPolicy(){
     const apply=()=>{
       const sheets=Array.from(document.querySelectorAll<HTMLDetailsElement>(selector));
       sheets.forEach((details)=>{
-        const form=details.querySelector(':scope > form');
-        if(!form)return;
-        const controls=form.querySelectorAll('input:not([type="hidden"]),select,textarea,button[type="submit"]');
-        // Five-field workflows (e.g. rescheduling a class) still fit a bounded, internally scrollable sheet.
-        // Reserve the dedicated full-page editor for genuinely crowded forms with seven or more controls.
-        details.dataset.os223Presentation=controls.length>=7?'page':'sheet';
-        if(details.dataset.os223Bound==='true')return;
-        details.dataset.os223Bound='true';
-        let touchStartY=0;
-        let touchStartScroll=0;
-        form.addEventListener('touchstart',(event)=>{
-          const touch=(event as TouchEvent).touches[0];
-          if(!touch)return;
-          touchStartY=touch.clientY;
-          touchStartScroll=form.scrollTop;
-        },{passive:true});
-        form.addEventListener('touchend',(event)=>{
-          const touch=(event as TouchEvent).changedTouches[0];
-          if(!touch)return;
-          const delta=touch.clientY-touchStartY;
-          if(details.dataset.os223Presentation==='sheet'&&delta>90&&touchStartScroll<=0&&form.scrollTop<=0){
-            details.open=false;
+        const form=details.querySelector<HTMLFormElement>(':scope > form,:scope > .panel form');
+        if(form){
+          const scrollSurface=(form.parentElement?.classList.contains('panel')?form.parentElement:form) as HTMLElement;
+          const controls=form.querySelectorAll('input:not([type="hidden"]),select,textarea,button[type="submit"]');
+          // Five-field workflows still fit a bounded, internally scrollable sheet; crowded editors stay full-page.
+          details.dataset.os223Presentation=controls.length>=7?'page':'sheet';
+          if(details.dataset.os223Bound!=='true'){
+            details.dataset.os223Bound='true';
+            let touchStartY=0;
+            let touchStartScroll=0;
+            scrollSurface.addEventListener('touchstart',(event)=>{
+              const touch=(event as TouchEvent).touches[0];
+              if(!touch)return;
+              touchStartY=touch.clientY;
+              touchStartScroll=scrollSurface.scrollTop;
+            },{passive:true});
+            scrollSurface.addEventListener('touchend',(event)=>{
+              const touch=(event as TouchEvent).changedTouches[0];
+              if(!touch)return;
+              const delta=touch.clientY-touchStartY;
+              if(details.dataset.os223Presentation==='sheet'&&delta>90&&touchStartScroll<=0&&scrollSurface.scrollTop<=0)details.open=false;
+            },{passive:true});
           }
-        },{passive:true});
+        }
       });
-      const hasOpenSheet=sheets.some((details)=>details.open);
-      document.body.style.overflow=hasOpenSheet?'hidden':previousBodyOverflow;
+      // Free-form text follows the first strong character; identifiers and numeric/date fields keep their stable LTR direction.
+      document.querySelectorAll<HTMLInputElement>('input:not([type="hidden"]):not([type="email"]):not([type="password"]):not([type="number"]):not([type="tel"]):not([type="url"]):not([type="date"]):not([type="time"]):not([type="datetime-local"]):not([type="month"]):not([type="week"]):not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="file"]),textarea,[contenteditable="true"][data-user-content]').forEach((field)=>{
+        if(!field.hasAttribute('dir'))field.setAttribute('dir','auto');
+      });
+      const drawer=document.querySelector('#academy-drawer.sidebar.open');
+      const profile=document.querySelector('.profile-edit-bottom-sheet');
+      const lesson=document.querySelector('.lesson-bottom-sheet[open]');
+      const hasModal=sheets.some(details=>details.open)||Boolean(drawer)||Boolean(profile)||Boolean(lesson);
+      document.body.style.overflow=hasModal?'hidden':previousBodyOverflow;
     };
     apply();
     const observer=new MutationObserver(apply);
-    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','class']});
     const onBackdropClick=(event:MouseEvent)=>{
       const target=event.target;
-      if(target instanceof HTMLDetailsElement&&target.matches(selector)&&target.open)target.open=false;
-    };
-    const onKeyDown=(event:KeyboardEvent)=>{
-      if(event.key!=='Escape')return;
-      const openSheets=Array.from(document.querySelectorAll<HTMLDetailsElement>(selector+'[open]'));
-      openSheets[openSheets.length-1]?.removeAttribute('open');
+      if(!(target instanceof HTMLDetailsElement)||!target.matches(selector)||!target.open)return;
+      const open=Array.from(document.querySelectorAll<HTMLDetailsElement>(selector+'[open]'));
+      const top=open[open.length-1];
+      if(top===target)target.open=false;
     };
     document.addEventListener('click',onBackdropClick);
-    document.addEventListener('keydown',onKeyDown);
-    return ()=>{
+    return()=>{
       observer.disconnect();
       document.removeEventListener('click',onBackdropClick);
-      document.removeEventListener('keydown',onKeyDown);
       document.body.style.overflow=previousBodyOverflow;
     };
   },[]);
   return null;
 }
 
+function OverlayFocusPolicy(){
+  useEffect(()=>{
+    const layerSelector='#academy-drawer.sidebar.open,.notification-popover,details.form-disclosure[open],.profile-edit-bottom-sheet,.lesson-bottom-sheet[open]';
+    const modalSelector='#academy-drawer.sidebar.open,details.form-disclosure[open],.profile-edit-bottom-sheet,.lesson-bottom-sheet[open]';
+    const focusable='a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
+    const restoreTargets=new WeakMap<HTMLElement,HTMLElement|null>();
+    let activeLayers:HTMLElement[]=[];
+    const visible=(element:HTMLElement)=>{
+      const rect=element.getBoundingClientRect(),style=getComputedStyle(element);
+      return rect.width>0&&rect.height>0&&style.display!=='none'&&style.visibility!=='hidden'&&element.getAttribute('aria-hidden')!=='true';
+    };
+    const getLayers=()=>Array.from(document.querySelectorAll(layerSelector))
+      .filter((element):element is HTMLElement=>element instanceof HTMLElement&&visible(element))
+      .sort((a,b)=>(Number.parseInt(getComputedStyle(a).zIndex,10)||0)-(Number.parseInt(getComputedStyle(b).zIndex,10)||0));
+    const firstTarget=(layer:HTMLElement)=>{
+      const target=Array.from(layer.querySelectorAll(focusable)).find((element):element is HTMLElement=>element instanceof HTMLElement&&visible(element));
+      return target||layer;
+    };
+    const sync=()=>{
+      const next=getLayers();
+      for(const layer of next){
+        if(activeLayers.includes(layer))continue;
+        restoreTargets.set(layer,document.activeElement instanceof HTMLElement?document.activeElement:null);
+        if(layer.matches('details.form-disclosure[open]')){
+          const summary=layer.querySelector('summary');
+          layer.setAttribute('role','dialog');
+          layer.setAttribute('aria-modal','true');
+          if(!layer.hasAttribute('aria-label'))layer.setAttribute('aria-label',summary?.textContent?.trim()||'Form');
+          if(!layer.hasAttribute('tabindex'))layer.setAttribute('tabindex','-1');
+        }
+        if(layer.matches('.profile-edit-bottom-sheet,.lesson-bottom-sheet[open]')){
+          if(!layer.hasAttribute('role'))layer.setAttribute('role','dialog');
+          if(!layer.hasAttribute('aria-modal'))layer.setAttribute('aria-modal','true');
+          if(!layer.hasAttribute('tabindex'))layer.setAttribute('tabindex','-1');
+        }
+        if(layer.matches('.notification-popover')){
+          if(!layer.hasAttribute('role'))layer.setAttribute('role','dialog');
+          if(!layer.hasAttribute('aria-modal'))layer.setAttribute('aria-modal','false');
+        }
+        if(layer.matches(modalSelector)||layer.matches('.notification-popover')){
+          requestAnimationFrame(()=>{if(layer.isConnected&&getLayers()[getLayers().length-1]===layer)firstTarget(layer).focus({preventScroll:true})});
+        }
+      }
+      for(const layer of activeLayers){
+        if(next.includes(layer))continue;
+        const opener=restoreTargets.get(layer);
+        const top=next[next.length-1];
+        if(opener?.isConnected&&(!top||top.contains(opener)))requestAnimationFrame(()=>opener.focus({preventScroll:true}));
+      }
+      activeLayers=next;
+    };
+    const onKeyDown=(event:KeyboardEvent)=>{
+      if(event.key!=='Tab')return;
+      const layers=getLayers();
+      const top=layers[layers.length-1];
+      if(!top||!top.matches(modalSelector))return;
+      const items=Array.from(top.querySelectorAll(focusable)).filter((element):element is HTMLElement=>element instanceof HTMLElement&&visible(element));
+      if(!items.length){event.preventDefault();top.focus();return}
+      const first=items[0],last=items[items.length-1],current=document.activeElement;
+      if(event.shiftKey&&(current===first||!top.contains(current))){event.preventDefault();last.focus()}
+      else if(!event.shiftKey&&(current===last||!top.contains(current))){event.preventDefault();first.focus()}
+    };
+    const onFocusIn=(event:FocusEvent)=>{
+      const layers=getLayers();
+      const top=layers[layers.length-1];
+      if(top?.matches(modalSelector)&&event.target instanceof Node&&!top.contains(event.target))firstTarget(top).focus({preventScroll:true});
+    };
+    const observer=new MutationObserver(sync);
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','class','style','aria-hidden','aria-expanded']});
+    document.addEventListener('keydown',onKeyDown,true);
+    document.addEventListener('focusin',onFocusIn,true);
+    sync();
+    return()=>{
+      observer.disconnect();
+      document.removeEventListener('keydown',onKeyDown,true);
+      document.removeEventListener('focusin',onFocusIn,true);
+    };
+  },[]);
+  return null;
+}
+
 const root=document.getElementById('root')
-if(root)ReactDOM.createRoot(root).render(<React.StrictMode><AppErrorBoundary><BrowserRouter><FormPresentationPolicy/><App/></BrowserRouter></AppErrorBoundary></React.StrictMode>)
+if(root)ReactDOM.createRoot(root).render(<React.StrictMode><AppErrorBoundary><BrowserRouter><FormPresentationPolicy/><OverlayFocusPolicy/><App/></BrowserRouter></AppErrorBoundary></React.StrictMode>)

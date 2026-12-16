@@ -1117,3 +1117,77 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
 @media(max-width:760px){.admin-ops-grid{grid-template-columns:1fr 1fr}.admin-ops-card{padding:13px}.admin-ops-card>b{font-size:23px}.admin-ops-card p{font-size:11px}}
 @media(max-width:430px){.admin-ops-grid{grid-template-columns:1fr}.admin-ops-tabs button{padding:9px 12px}}
 @media(prefers-reduced-motion:reduce){.admin-ops-tabs button{scroll-behavior:auto;transition:none}}
+
+/* WIRD-063: the avatar drawer is an opaque, internally scrollable top layer. */
+#academy-drawer.sidebar{background:var(--card-bg,#fffefa)!important;opacity:1!important}
+#academy-drawer .side-nav{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#academy-drawer .side-nav a{min-height:44px}
+@media(max-width:760px){
+  .dashboard-content{padding-bottom:calc(var(--wird-bottom-nav-height,68px) + 16px)!important}
+  .app-main{padding-bottom:calc(var(--wird-bottom-nav-height,68px) + 12px)!important}
+}
+
+
+/* WIRD-067: never dim locked achievement text through parent opacity. */
+.achievement-card.locked{opacity:1!important}
+.achievement-card.locked .achievement-icon{background:#edf2ed;color:#52645a}
+
+
+/* WIRD-063/067: stable mobile app-bar geometry — only the greeting may shrink. */
+@media(max-width:720px){
+  .app-topbar{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:8px!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  .app-topbar>div:first-of-type{
+    flex:1 1 0%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    overflow:hidden!important;
+  }
+  .app-topbar .top-actions{
+    display:flex!important;
+    flex:0 0 auto!important;
+    flex-shrink:0!important;
+    align-items:center!important;
+    gap:8px!important;
+    min-width:max-content!important;
+    white-space:nowrap!important;
+  }
+  .app-topbar .top-actions>.top-avatar-button,
+  .app-topbar .top-actions>.notification-wrap,
+  .app-topbar .top-actions>.top-translate-toggle{
+    box-sizing:border-box!important;
+    width:34px!important;
+    min-width:34px!important;
+    max-width:34px!important;
+    height:36px!important;
+    flex:0 0 34px!important;
+    flex-shrink:0!important;
+  }
+  .app-topbar .top-actions>.notification-wrap .top-icon{
+    box-sizing:border-box!important;
+    width:34px!important;
+    min-width:34px!important;
+    height:36px!important;
+    flex:0 0 34px!important;
+  }
+  .app-topbar .topbar-greeting{
+    display:flex!important;
+    flex-wrap:wrap!important;
+    align-items:center!important;
+    gap:0 4px!important;
+    min-width:0!important;
+    max-width:100%!important;
+    overflow-wrap:anywhere!important;
+  }
+  .app-topbar .topbar-greeting-name,
+  .app-topbar .topbar-username{
+    min-width:0!important;
+    overflow-wrap:anywhere!important;
+  }
+}

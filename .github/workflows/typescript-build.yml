@@ -83,6 +83,9 @@ jobs:
           cat /tmp/wird-preview.log
           exit 1
         working-directory: apps/web
+      - name: Run axe-core WCAG 2.1 A/AA and 12px text audit for all roles at 390px
+        run: node scripts/accessibility-axe-390.mjs
+        working-directory: apps/web
       - name: Capture responsive profile screenshots and assert shell geometry
         run: node scripts/visual-layout.mjs
         working-directory: apps/web
@@ -157,5 +160,6 @@ jobs:
             apps/web/artifacts/homework-demo-role-visibility/
             apps/web/artifacts/audio-player/
             apps/web/artifacts/bottom-sheets/
+            apps/web/artifacts/accessibility-axe-390/
           if-no-files-found: warn
           retention-days: 14

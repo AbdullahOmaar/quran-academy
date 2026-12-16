@@ -6,7 +6,7 @@ const styles = readFileSync('src/styles.css', 'utf8');
 const learning = readFileSync('src/LearningModulesPage.tsx', 'utf8');
 const bottomSheets = app.split('<details className="form-disclosure').length - 1;
 assert.equal(bottomSheets, 12, 'all twelve active form disclosures remain covered');
-assert.ok(app.includes("setNotificationsOpen(false);document.querySelectorAll<HTMLDetailsElement>('details.form-disclosure[open]')"), 'Escape closes notifications and all open sheets');
+assert.ok(app.includes("const top=layers[layers.length-1]") && app.includes("if(top.matches('.notification-popover')){setNotificationsOpen(false);return}") && app.includes("if(top.matches('details.form-disclosure[open]')){(top as HTMLDetailsElement).open=false;return}"), 'Escape closes only the highest active overlay');
 assert.ok(!app.includes('محادثة تجريبية') && !app.includes('Demo conversation'), 'chat has no demo-facing label');
 assert.ok(!app.includes('بيانات الديمو المشتركة') && !app.includes('shared demo data'), 'records have no demo-facing copy');
 assert.ok(!app.includes('قائمة العرض التجريبية') && !app.includes('added to the demo list'), 'admin add-account confirmation has no demo label');
