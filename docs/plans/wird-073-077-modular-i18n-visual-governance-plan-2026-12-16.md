@@ -278,3 +278,9 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 
 - The contract already reads `PublicSiteSections.tsx`, but the exact string assertion is brittle across the component's generic typing and import placement. Assert the module calls `loadAcademyPlans(true)` and App imports/renders `PublicPlans` from that module; retain the canonical `plans` table read/write assertions.
+
+
+## CI correction — export persisted-state hook
+
+- TypeScript build now reaches App.tsx and finds `useStoredState` imported from `lib/persisted-state.ts` but the function is not exported. The resulting implicit-any errors are downstream of that missing export.
+- Export the existing hook without changing its implementation; its typed tuple signature already declares `Dispatch<SetStateAction<T>>`. This completes the module boundary expected by the existing App import.
