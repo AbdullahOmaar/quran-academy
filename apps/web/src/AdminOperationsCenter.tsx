@@ -24,15 +24,17 @@ function parseCsv(source:string,people:Person[]):ImportRow[]{
  const headers=csvLine(lines[0]).map(v=>v.toLowerCase().replace(/\s+/g,''))
  const col=(...names:string[])=>headers.findIndex(h=>names.includes(h))
  const nameAt=col('name','fullname','الاسم'),emailAt=col('email','البريد','البريدالالكتروني'),phoneAt=col('phone','mobile','الهاتف'),roleAt=col('role','type','الدور')
+ if([nameAt,emailAt,phoneAt,roleAt].some(index=>index<0))return[{row:1,name:'',email:'',phone:'',role:'طالب',error:tx('عناوين الأعمدة المطلوبة: name,email,phone,role','Required headers: name,email,phone,role')}]
  const emails=new Set(people.map(p=>p.email.toLowerCase()));const phones=new Set(people.map(p=>(p.phone||'').replace(/\D/g,'')))
  const rows:ImportRow[]=[]
  for(let i=1;i<lines.length;i++){
   const values=csvLine(lines[i]);const name=values[nameAt]||'';const email=(values[emailAt]||'').toLowerCase();const phone=(values[phoneAt]||'').replace(/\D/g,'')
-  const rawRole=(values[roleAt]||'student').toLowerCase();const role:ImportRow['role']=['teacher','معلم','المعلم'].includes(rawRole)?'معلم':'طالب'
+  const rawRole=(values[roleAt]||'').toLowerCase();const teacherRole=['teacher','معلم','المعلم'].includes(rawRole);const studentRole=['student','طالب','الطالب'].includes(rawRole);const role:ImportRow['role']=teacherRole?'معلم':'طالب'
   let error=''
   if(name.length<2)error=tx('الاسم مطلوب','Name is required')
   else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))error=tx('البريد الإلكتروني غير صحيح','Invalid email address')
   else if(!/^01[0125][0-9]{8}$/.test(phone))error=tx('رقم الهاتف المصري غير صحيح','Invalid Egyptian phone number')
+  else if(!teacherRole&&!studentRole)error=tx('الدور يجب أن يكون student أو teacher','Role must be student or teacher')
   else if(emails.has(email))error=tx('البريد مكرر أو موجود بالفعل','Duplicate or existing email')
   else if(phones.has(phone))error=tx('الهاتف مكرر أو موجود بالفعل','Duplicate or existing phone')
   if(!error){emails.add(email);phones.add(phone)}
