@@ -127,7 +127,7 @@ jobs:
           WHERE n.nspname='quran_academy' AND c.relkind='r';
           ")
           echo "quran_academy base table count after migrations: $table_count"
-          test "$table_count" = "46"
+          test "$table_count" = "44"
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os19_notifications_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/demo_api_privileges_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os20_finance_contract.sql
