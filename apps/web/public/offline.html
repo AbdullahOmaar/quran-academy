@@ -16,4 +16,5 @@ small{display:block;color:#71827a;line-height:1.8}button{margin-top:22px;border:
 <script>
 const en=new URLSearchParams(location.search).get('lang')==='en'||localStorage.getItem('ward-language-v1')==='en';
 if(en){document.documentElement.lang='en';document.documentElement.dir='ltr';document.getElementById('title').textContent='You are offline';document.getElementById('copy').textContent='Only the saved application shell is available. Private data and network actions are unavailable without a connection.';document.getElementById('note').textContent='When your connection returns, reload to continue. Offline writing and sync are not supported.';document.getElementById('retry').textContent='Try again'}
+window.addEventListener('online',()=>location.reload());
 </script></body></html>
