@@ -812,14 +812,17 @@ export async function loadAcademyFinance(people:Array<{id:string;name:string}>):
  const {client,academyId}=getFinanceContext()
  const {data:{user},error:authError}=await client.auth.getUser()
  if(authError||!user)throw new Error(localized(localized('سجّل الدخول لعرض الفواتير.','Sign in to view invoices.'),'Sign in to view invoices.'))
- const [{data:invoices,error},{data:proofs,error:proofError}]=await Promise.all([
+ const [{data:invoices,error},{data:proofs,error:proofError},{data:payments,error:paymentsError}]=await Promise.all([
   client.from('invoices').select('id,student_id,amount,currency,due_on,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(500),
-  client.from('payment_submissions').select('id,invoice_id,amount,method,reference,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(1000)
+  client.from('payment_submissions').select('id,invoice_id,amount,method,reference,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(1000),
+  client.from('payments').select('invoice_id,amount,currency').eq('academy_id',academyId).limit(2000)
  ])
  if(error)throw new Error(error.message||localized(localized('تعذر تحميل الفواتير.','Could not load invoices.'),'Could not load invoices.'))
  if(proofError)throw new Error(proofError.message||localized(localized('تعذر تحميل إثباتات الدفع.','Could not load payment proofs.'),'Could not load payment proofs.'))
+ if(paymentsError)throw new Error(paymentsError.message||localized(localized('تعذر تحميل المدفوعات المسجلة.','Could not load recorded payments.'),'Could not load recorded payments.'))
  const latest=new Map<string,any>();for(const proof of proofs||[])if(!latest.has(proof.invoice_id))latest.set(proof.invoice_id,proof)
- return (invoices||[]).map((row:any)=>{const proof=latest.get(row.id);return {id:row.id,studentId:row.student_id,student:people.find(p=>p.id===row.student_id)?.name||localized(localized('طالب','Student'),'Student'),amount:Number(row.amount),currency:String(row.currency||''),dueDate:row.due_on||'',status:row.status==='paid'?'paid':proof?.status==='pending'?'pending':'unpaid',method:proof?.method||'',reference:proof?.reference||'',createdAt:row.created_at}})
+ const paidByInvoice=new Map<string,number>();for(const payment of payments||[])paidByInvoice.set(payment.invoice_id,(paidByInvoice.get(payment.invoice_id)||0)+Number(payment.amount||0))
+ return (invoices||[]).map((row:any)=>{const proof=latest.get(row.id);const remaining=Math.max(0,Number(row.amount)-(paidByInvoice.get(row.id)||0));return {id:row.id,studentId:row.student_id,student:people.find(p=>p.id===row.student_id)?.name||localized(localized('طالب','Student'),'Student'),amount:remaining,currency:String(row.currency||''),dueDate:row.due_on||'',status:row.status==='paid'||remaining===0?'paid':proof?.status==='pending'?'pending':'unpaid',method:proof?.method||'',reference:proof?.reference||'',createdAt:row.created_at}})
 }
 export async function createAcademyInvoice(input:{studentId:string;amount:number;currency:string;dueDate:string}):Promise<void>{
  const {client,academyId}=getFinanceContext();const {data:{user},error:authError}=await client.auth.getUser()
@@ -1489,8 +1492,10 @@ export async function saveAcademyCertificateTemplate(input:AcademyCertificateTem
  const {data:{user},error:authError}=await client.auth.getUser();
  if(authError||!user)throw new Error('Sign in required');
  const row={academy_id:academyId,template_name:input.template_name.trim(),title:input.title.trim(),body:input.body.trim(),footer:input.footer.trim(),is_default:true,updated_by:user.id,updated_at:new Date().toISOString()};
- if(input.id){
-  const {error}=await client.from('certificate_templates').update(row).eq('academy_id',academyId).eq('id',input.id);
+ const {data:existing,error:readError}=await client.from('certificate_templates').select('id').eq('academy_id',academyId).eq('is_default',true).maybeSingle();
+ if(readError)throw new Error(readError.message||'Could not load certificate template');
+ if(existing?.id){
+  const {error}=await client.from('certificate_templates').update(row).eq('academy_id',academyId).eq('id',existing.id);
   if(error)throw new Error(error.message||'Could not save certificate template');
  }else{
   const {error}=await client.from('certificate_templates').insert(row);
