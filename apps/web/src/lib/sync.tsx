@@ -1442,7 +1442,7 @@ export async function saveMushafPositionCheckpoint(input:{sessionId:string;teach
 
 export type AcademyAuditEntry = {
  id:number; actor_id:string|null; action:string; entity_type:string; entity_id:string|null;
- before_data:Record<string,unknown>|null; after_data:Record<string,unknown>|null; created_at:string;
+ before_data:Record<string,unknown>|null; after_data:Record<string,unknown>|null; reason:string|null; created_at:string;
 }
 export type AcademyFinanceLedgerEntry = {
  id:string; invoice_id:string|null; student_id:string|null; teacher_id:string|null;
@@ -1456,7 +1456,7 @@ export async function loadAcademyAuditLogs():Promise<AcademyAuditEntry[]>{
  const {client,academyId}=getFinanceContext();
  const {data:{user},error:authError}=await client.auth.getUser();
  if(authError||!user)throw new Error('Sign in required');
- const {data,error}=await client.from('audit_logs').select('id,actor_id,action,entity_type,entity_id,before_data,after_data,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(100);
+ const {data,error}=await client.from('audit_logs').select('id,actor_id,action,entity_type,entity_id,before_data,after_data,reason,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(100);
  if(error)throw new Error(error.message||'Could not load audit log');
  return (data||[]) as AcademyAuditEntry[];
 }
