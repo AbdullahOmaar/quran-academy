@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
+import { readStyleSource } from './style-source.mjs';
 import assert from 'node:assert/strict';
 
 const app = readFileSync('src/App.tsx', 'utf8');
-const styles = readFileSync('src/styles.css', 'utf8');
+const styles = readStyleSource();
 const learning = readFileSync('src/LearningModulesPage.tsx', 'utf8');
 const bottomSheets = app.split('<details className="form-disclosure').length - 1;
 assert.equal(bottomSheets, 12, 'all twelve active form disclosures remain covered');

@@ -1,9 +1,10 @@
 import test from 'node:test'
+import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
-const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
+const styles = readStyleSource()
 const i18n = readFileSync(new URL('../src/i18n.ts', import.meta.url), 'utf8')
 
 test('language preference is restored and applied to the full document', () => {

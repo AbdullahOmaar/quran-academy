@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
+import { readStyleSource } from './style-source.mjs';
 import assert from 'node:assert/strict';
 
 const app = readFileSync('src/App.tsx', 'utf8');
 const css = readFileSync('src/design-system.css', 'utf8');
-const styles = readFileSync('src/styles.css', 'utf8');
+const styles = readStyleSource();
 const standard = readFileSync('src/bottom-sheet-standard.css', 'utf8');
 const main = readFileSync('src/main.tsx', 'utf8');
 const plans = readFileSync('src/PlansAdmin.tsx', 'utf8');

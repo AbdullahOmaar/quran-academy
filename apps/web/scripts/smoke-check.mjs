@@ -1,4 +1,5 @@
 import { readFileSync, existsSync } from 'node:fs'
+import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
 const formatters=readFileSync('src/lib/formatters.ts','utf8')
 const app=readFileSync('src/App.tsx','utf8')+'\n'+formatters
@@ -8,7 +9,7 @@ const schema=readFileSync('../../supabase/schema.sql','utf8')
 const inviteFunction=readFileSync('../../supabase/functions/admin-create-member/index.ts','utf8')
 const rlsMigration=readFileSync('../../supabase/migrations/20261213015000_os206_role_scoped_rls.sql','utf8')
 const rlsContract=readFileSync('../../supabase/tests/os206_rls_contract.sql','utf8')
-const styles=readFileSync('src/styles.css','utf8')
+const styles=readStyleSource()
 const design=readFileSync('src/design-system.css','utf8')
 const entry=readFileSync('src/main.tsx','utf8')
 const scenario=readFileSync('scripts/scenario-flow.mjs','utf8')

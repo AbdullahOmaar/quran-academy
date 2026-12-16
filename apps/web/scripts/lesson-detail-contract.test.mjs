@@ -1,8 +1,9 @@
 import test from 'node:test';
+import { readStyleSource } from './style-source.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
-const styles=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
+const styles=readStyleSource();
 const sync=readFileSync(new URL('../src/lib/sync.tsx',import.meta.url),'utf8');
 const migration=readFileSync(new URL('../../../supabase/migrations/20261216001638_session_meeting_join_eligibility.sql',import.meta.url),'utf8');
 const migrationTest=readFileSync(new URL('../../../supabase/tests/os209_meeting_join_eligibility.sql',import.meta.url),'utf8');
