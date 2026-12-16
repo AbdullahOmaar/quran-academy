@@ -19,7 +19,7 @@ function normalizeStoredValue<T>(value:unknown,initial:T,key:string):T{
  return typeof value==='object'&&typeof initial==='object'&&!Array.isArray(value)&&!Array.isArray(initial)?value as T:initial;
 }
 function readStoredState<T>(key:string,initial:T):T{try{const raw=localStorage.getItem(key);return raw?normalizeStoredValue<T>(JSON.parse(raw),initial,key):initial}catch{return initial}}
-function useStoredState<T>(key:string,initial:T):[T,Dispatch<SetStateAction<T>>]{
+export function useStoredState<T>(key:string,initial:T):[T,Dispatch<SetStateAction<T>>]{
  const keyRef=useRef(key);
  const initialRef=useRef(initial);initialRef.current=initial;
  const [storedValue,setStoredValue]=useState<T>(()=>readStoredState(key,initial));
