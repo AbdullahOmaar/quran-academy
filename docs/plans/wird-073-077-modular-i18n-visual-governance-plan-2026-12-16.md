@@ -293,3 +293,9 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 
 - The next smoke failure is another source-location assumption: cross-tab `storage` and no-echo `skipPersist` listeners now live in `lib/persisted-state.ts`, not App.tsx. Redirect that implementation assertion to the already loaded `persistedState` source; leave App's persisted-record usage checks unchanged.
+
+
+## CI correction — UI sweep public component wiring assertion
+
+- The smoke suite now passes past persisted-state contracts. The UI sweep fails at a stale combined declaration/JSX assertion for the public homepage sections after their extraction.
+- Assert that the public module contains the plan/inquiry components and dynamic `loadAcademyPlans` call, App imports that module and renders both components, and App retains/renders the four-service section. This tests the intended module boundary without requiring a specific declaration formatting string.
