@@ -80,10 +80,11 @@ jobs:
           SELECT count(*) FROM pg_class c
           JOIN pg_namespace n ON n.oid=c.relnamespace
           WHERE n.nspname='quran_academy' AND c.relkind='r';
-          " | grep -qx '36'
+          " | grep -qx '38'
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/os19_notifications_contract.sql
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/os20_finance_contract.sql
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/wird_040_public_inquiries_contract.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/wird_043_047_scheduling_room_contract.sql
 
       - name: Verify OS-207 queue permissions, retry and concurrent claims
         run: |
@@ -129,11 +130,12 @@ jobs:
           WHERE n.nspname='quran_academy' AND c.relkind='r';
           ")
           echo "quran_academy base table count after migrations: $table_count"
-          test "$table_count" = "46"
+          test "$table_count" = "48"
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os19_notifications_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/demo_api_privileges_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os20_finance_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/wird_040_public_inquiries_contract.sql
+          psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/wird_043_047_scheduling_room_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os207_queue_claim_seed.sql
           (psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -Atc "BEGIN; SET ROLE service_role; SELECT id FROM quran_academy.claim_offline_operations('migration-worker-a',10,60); SELECT pg_sleep(1); COMMIT;" | grep -E '^[0-9a-f-]{36}' > /tmp/os207-migration-worker-a.txt) &
           worker_a_pid=$!
