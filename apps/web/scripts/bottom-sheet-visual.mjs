@@ -19,7 +19,10 @@ const assertSheetAboveNav=async(sheet,label,header=null)=>{
   if(!navBox||!sheetBox||(header&&!headerBox))throw new Error(label+': sheet or bottom navigation has no visible geometry');
   const sheetTop=headerBox?headerBox.y:sheetBox.y;
   const sheetBottom=sheetBox.y+sheetBox.height;
-  if(sheetBottom>navBox.y+1)throw new Error(label+': sheet overlaps the persistent bottom navigation');
+  if(sheetBottom>navBox.y+1){
+    const computed=await sheet.evaluate(el=>({position:getComputedStyle(el).position,bottom:getComputedStyle(el).bottom,maxHeight:getComputedStyle(el).maxHeight,transform:getComputedStyle(el).transform}));
+    throw new Error(label+': sheet overlaps the persistent bottom navigation '+JSON.stringify({sheetBox,headerBox,navBox,computed}));
+  }
   if(navBox.y+navBox.height>844+1)throw new Error(label+': bottom navigation is outside the viewport');
   if(sheetBottom-sheetTop>844*.8+2)throw new Error(label+': sheet exceeds the 80dvh maximum');
   if(await nav.evaluate(el=>getComputedStyle(el).display)==='none')throw new Error(label+': bottom navigation was hidden');
