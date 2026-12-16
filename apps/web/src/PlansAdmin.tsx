@@ -3,7 +3,7 @@ import {Check,Edit3,Plus,RefreshCw,Save,Users,Package,Clock3} from 'lucide-react
 import {assignAcademyPlan,consumeAcademySession,loadAcademyPlans,loadAcademySubscriptions,saveAcademyPlan,type AcademyPlan} from './lib/sync';
 
 type Person={id:string;name:string;role:'طالب'|'معلم';active?:boolean};
-const blank=():Omit<AcademyPlan,'id'>=>({name:'',description:'',billingMode:'per_session',price:0,currency:'EGP',sessionsIncluded:8,durationDays:30,services:[],features:[],isActive:true,isFeatured:false,sortOrder:0});
+const blank=():Omit<AcademyPlan,'id'>=>({name:'',description:'',billingMode:'per_session',price:0,currency:'EGP',sessionsIncluded:8,durationDays:30,services:[],features:[],isActive:false,isFeatured:false,sortOrder:0});
 export default function PlansAdmin({people}:{people:Person[]}){
  const [plans,setPlans]=useState<AcademyPlan[]>([]),[subs,setSubs]=useState<Awaited<ReturnType<typeof loadAcademySubscriptions>>>([]);
  const [draft,setDraft]=useState<Omit<AcademyPlan,'id'>&{id?:string}>(blank()),[editing,setEditing]=useState(false),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState('');
@@ -12,7 +12,7 @@ export default function PlansAdmin({people}:{people:Person[]}){
  useEffect(()=>{void refresh()},[]);
  const students=useMemo(()=>people.filter(p=>p.role==='طالب'&&p.active!==false),[people]);
  const set=(key:keyof typeof draft,value:any)=>setDraft(old=>({...old,[key]:value}));
- async function save(){setBusy(true);setError('');setSuccess('');try{await saveAcademyPlan({...draft,name:draft.name.trim(),services:draft.services,features:draft.features});setSuccess('تم حفظ الباقة في قاعدة البيانات.');setEditing(false);setDraft(blank());await refresh()}catch{setError('تعذر حفظ الباقة حاليًا. تحقق من البيانات والصلاحيات ثم حاول مجددًا.')}finally{setBusy(false)}}
+ async function save(){setBusy(true);setError('');setSuccess('');try{await saveAcademyPlan({...draft,isActive:draft.id?draft.isActive:false,name:draft.name.trim(),services:draft.services,features:draft.features});setSuccess('تم حفظ الباقة في قاعدة البيانات.');setEditing(false);setDraft(blank());await refresh()}catch{setError('تعذر حفظ الباقة حاليًا. تحقق من البيانات والصلاحيات ثم حاول مجددًا.')}finally{setBusy(false)}}
  async function assign(){if(!studentId||!planId)return;setBusy(true);setError('');setSuccess('');try{await assignAcademyPlan(studentId,planId);setSuccess('تم ربط الطالب بالباقة وإضافة رصيد الحصص.');await refresh()}catch{setError('تعذر ربط الباقة بالطالب حاليًا. حاول مجددًا.')}finally{setBusy(false)}}
  async function consume(studentId:string){setBusy(true);setError('');setSuccess('');try{await consumeAcademySession(studentId);setSuccess('تم خصم حصة من رصيد الطالب.');await refresh()}catch{setError('تعذر تسجيل خصم الحصة حاليًا. حاول مجددًا.')}finally{setBusy(false)}}
  const line=(value:string)=>value.split('\n').map(v=>v.trim()).filter(Boolean);
@@ -30,7 +30,7 @@ export default function PlansAdmin({people}:{people:Person[]}){
     <label className="plan-wide">وصف الباقة<textarea value={draft.description} onChange={e=>set('description',e.target.value)}/></label>
     <label className="plan-wide">الخدمات (كل خدمة في سطر)<textarea value={draft.services.join('\n')} onChange={e=>set('services',line(e.target.value))}/></label>
     <label className="plan-wide">المميزات (كل ميزة في سطر)<textarea value={draft.features.join('\n')} onChange={e=>set('features',line(e.target.value))}/></label>
-    <label className="plan-check"><input type="checkbox" checked={draft.isActive} onChange={e=>set('isActive',e.target.checked)}/> مفعّلة وتظهر في الهوم</label>
+    <label className="plan-check"><input type="checkbox" checked={draft.isActive} disabled/> حالة النشر: {draft.isActive?'مفعّلة حاليًا':'مسودة غير منشورة'}</label><p className="plan-wide" role="note">BLOCKED-OWNER — تفعيل الأسعار وعرضها للعملاء يتطلب اعتماد المالك: عبدالله عمر.</p>
     <label className="plan-check"><input type="checkbox" checked={draft.isFeatured} onChange={e=>set('isFeatured',e.target.checked)}/> باقة مميزة</label>
    </div><div className="plan-actions"><button className="btn primary" type="submit" disabled={busy||!draft.name.trim()}><Save size={16}/> {busy?'جارٍ الحفظ':'حفظ الباقة'}</button></div>
   </form></details>}

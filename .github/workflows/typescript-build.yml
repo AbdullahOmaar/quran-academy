@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/wird-learning-ops-mushaf-2026-12-16
+      - feat/learning-mushaf-pricing-mobile-390
   pull_request:
     branches:
       - main
@@ -48,7 +49,7 @@ jobs:
         working-directory: apps/web
       # Live bundle parity is checked after the main deployment, not against the pre-merge site.
       - name: Syntax-check authenticated live homework evidence script
-        run: node --check scripts/live-filled-demo-390.mjs
+        run: node --check scripts/live-filled-demo-390.mjs && node --check scripts/live-postponement-390.mjs
         working-directory: apps/web
       - name: Syntax-check live desktop verification scripts
         run: node --check scripts/live-home-desktop-english.mjs && node --check scripts/live-g3-desktop-english.mjs && node --check scripts/audio-player-visual.mjs && node --check scripts/bottom-sheet-visual.mjs
@@ -120,6 +121,15 @@ jobs:
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
         run: node scripts/live-filled-demo-390.mjs
+        working-directory: apps/web
+      - name: Verify live student postponement reaches admin and persists the decision at 390px
+        env:
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_POSTPONEMENT_SESSION_ID: ${{ secrets.LIVE_DEMO_POSTPONEMENT_SESSION_ID }}
+        run: node scripts/live-postponement-390.mjs
         working-directory: apps/web
       - name: Run full student-teacher-admin journey
         timeout-minutes: 12
