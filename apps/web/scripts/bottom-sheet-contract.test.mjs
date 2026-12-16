@@ -35,6 +35,7 @@ assert.ok(/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation\]
 assert.ok(standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!important'), 'shared sheet is content-sized and bottom-anchored at the top edge of the bottom navigation');
 assert.ok(standard.includes('bottom:var(--wird-bottom-nav-height)!important'), 'profile and lesson sheets rise from above the bottom navigation');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav'), 'the mobile navigation remains visible for ordinary sheets');
+assert.ok(/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\]\) \.mobile-bottom-nav\s*\{[^}]*z-index:1400!important;[^}]*pointer-events:auto!important/s.test(standard), 'the persistent bottom navigation stacks above the shared sheet and remains hit-testable');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav'), 'only the intentionally full-page editor may hide mobile navigation');
 assert.ok(standard.includes('.profile-edit-bottom-sheet') && standard.includes('.lesson-bottom-sheet[open]'), 'profile and lesson surfaces share the same standard');
 assert.ok(standard.includes('.notification-popover') && standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!important') && standard.includes('z-index:1301!important'), 'mobile admin notifications rise above, never over, the persistent bottom navigation');

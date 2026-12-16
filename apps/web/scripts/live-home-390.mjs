@@ -145,12 +145,38 @@ try {
       const nav = document.querySelector('.mobile-bottom-nav');
       const navRect = nav.getBoundingClientRect();
       const maxScrollTop = form.scrollHeight - form.clientHeight;
+      const describe = element => {
+        const style = getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        return {
+          tag: element.tagName.toLowerCase(), id: element.id,
+          className: typeof element.className === 'string' ? element.className : '',
+          position: style.position, zIndex: style.zIndex, pointerEvents: style.pointerEvents,
+          transform: style.transform, opacity: style.opacity, visibility: style.visibility,
+          rect: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }
+        };
+      };
       form.scrollTop = form.scrollHeight;
       const scrollTop = form.scrollTop;
-      const navPoint = document.elementFromPoint(navRect.left + navRect.width / 2, navRect.top + navRect.height / 2);
+      const point = { x: navRect.left + navRect.width / 2, y: navRect.top + navRect.height / 2 };
+      const navPoint = document.elementFromPoint(point.x, point.y);
+      const hitStack = document.elementsFromPoint(point.x, point.y).slice(0, 8).map(describe);
+      const navStyle = getComputedStyle(nav);
       const navReceivesHitAfterScroll = Boolean(navPoint && (navPoint === nav || nav.contains(navPoint)));
+      const evidence = {
+        scrollHeight: form.scrollHeight, clientHeight: form.clientHeight, maxScrollTop, scrollTop,
+        navReceivesHitAfterScroll, navPoint: navPoint ? describe(navPoint) : null, hitStack,
+        nav: { className: nav.className, ariaHidden: nav.getAttribute('aria-hidden'), position: navStyle.position,
+          zIndex: navStyle.zIndex, pointerEvents: navStyle.pointerEvents, transform: navStyle.transform,
+          opacity: navStyle.opacity, visibility: navStyle.visibility, rect: describe(nav).rect },
+        sheet: describe(node), form: describe(form),
+        backdrop: { position: getComputedStyle(document.body, '::before').position,
+          zIndex: getComputedStyle(document.body, '::before').zIndex,
+          pointerEvents: getComputedStyle(document.body, '::before').pointerEvents,
+          inset: getComputedStyle(document.body, '::before').inset }
+      };
       form.scrollTop = 0;
-      return { scrollHeight: form.scrollHeight, clientHeight: form.clientHeight, maxScrollTop, scrollTop, navReceivesHitAfterScroll };
+      return evidence;
     });
     // Wait for the route containing block to be neutralized and the sheet-rise motion to settle.
     await page.waitForFunction(() => {
@@ -170,19 +196,39 @@ try {
       const navRect = nav.getBoundingClientRect();
       const navPoint = document.elementFromPoint(navRect.left + navRect.width / 2, navRect.top + navRect.height / 2);
       const style = getComputedStyle(form);
+      const navStyle = getComputedStyle(nav);
+      const describe = element => {
+        const s = getComputedStyle(element), r = element.getBoundingClientRect();
+        return { tag: element.tagName.toLowerCase(), id: element.id,
+          className: typeof element.className === 'string' ? element.className : '',
+          position: s.position, zIndex: s.zIndex, pointerEvents: s.pointerEvents,
+          transform: s.transform, opacity: s.opacity, visibility: s.visibility,
+          rect: { left: r.left, right: r.right, top: r.top, bottom: r.bottom } };
+      };
+      const point = { x: navRect.left + navRect.width / 2, y: navRect.top + navRect.height / 2 };
+      const hitStack = document.elementsFromPoint(point.x, point.y).slice(0, 8).map(describe);
+      const route = document.querySelector('.route-transition');
+      const backdrop = getComputedStyle(document.body, '::before');
       return {
         viewport: innerWidth,
         overlay: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width },
         form: { left: formRect.left, right: formRect.right, bottom: formRect.bottom, overflowY: style.overflowY, overscroll: style.overscrollBehavior, scrollHeight: form.scrollHeight, clientHeight: form.clientHeight },
-        bottomNav: { top: navRect.top, bottom: navRect.bottom, visible: getComputedStyle(nav).display !== 'none' && getComputedStyle(nav).visibility !== 'hidden' },
-        bottomNavReceivesHit: Boolean(navPoint && (navPoint === nav || nav.contains(navPoint)))
+        bottomNav: { top: navRect.top, bottom: navRect.bottom, visible: navStyle.display !== 'none' && navStyle.visibility !== 'hidden',
+          className: nav.className, ariaHidden: nav.getAttribute('aria-hidden'), position: navStyle.position,
+          zIndex: navStyle.zIndex, pointerEvents: navStyle.pointerEvents, transform: navStyle.transform,
+          opacity: navStyle.opacity, visibility: navStyle.visibility },
+        bottomNavReceivesHit: Boolean(navPoint && (navPoint === nav || nav.contains(navPoint))),
+        hitStack, navPoint: navPoint ? describe(navPoint) : null,
+        routeTransform: route ? getComputedStyle(route).transform : null,
+        backdrop: { position: backdrop.position, zIndex: backdrop.zIndex, pointerEvents: backdrop.pointerEvents, inset: backdrop.inset }
       };
     });
     geometry.scrollEvidence = scrollEvidence;
+    await page.screenshot({ path: path.join(out, 'live-admin-notifications-sheet-debug-390.png'), fullPage: false });
+    console.log('LIVE ADMIN SHEET HIT-TEST DIAGNOSTIC', JSON.stringify(geometry));
     if (geometry.viewport !== 390 || Math.abs(geometry.overlay.left) > 1 || Math.abs(geometry.overlay.right - 390) > 1 || Math.abs(geometry.form.bottom - geometry.bottomNav.top) > 2 || geometry.form.overflowY !== 'auto' || geometry.form.overscroll !== 'contain' || !geometry.bottomNav.visible || !geometry.bottomNavReceivesHit || scrollEvidence.maxScrollTop <= 0 || scrollEvidence.scrollTop <= 0 || !scrollEvidence.navReceivesHitAfterScroll) {
       throw new Error('Live admin Bottom Sheet violates the owner 390px contract: ' + JSON.stringify(geometry));
     }
-    await page.screenshot({ path: path.join(out, 'live-admin-notifications-sheet-390.png'), fullPage: false });
     liveBottomSheet = { status: 'passed_demo_fixture_visual_only_not_authenticated_production', expectedBundle, observedBundles, geometry };
     await page.keyboard.press('Escape');
   }

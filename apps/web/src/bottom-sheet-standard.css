@@ -36,6 +36,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   }
   /* Preserve the nav for sheets, while the deliberately full-page editor may still take over. */
   body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav{
+    position:fixed!important;inset:auto 0 0 0!important;z-index:1400!important;
     display:grid!important;transform:none!important;opacity:1!important;pointer-events:auto!important;
   }
   body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav{
