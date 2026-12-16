@@ -294,7 +294,7 @@ try{
  await page.goto(origin+'/teacher?tab=students',{waitUntil:'domcontentloaded'});
  await check('Student card opens the selected student profile; assessment history remains a separate action',async()=>{
   const card=page.locator('.student-profile-card').first();
-  await card.locator('button.student-profile-summary').click();
+  await card.locator('.student-profile-average').click();
   await page.getByRole('heading',{name:'يوسف محمد'}).waitFor();
   await page.getByText('بيانات الطالب').waitFor();
   await page.getByRole('button',{name:/العودة إلى قائمة طلابي/}).click();

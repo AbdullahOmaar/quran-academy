@@ -12,10 +12,10 @@ assert.equal(forms, 12, 'all 12 remaining form disclosures, including social-pro
 const profileSheetContract = app.includes('profile-edit-bottom-sheet') && app.includes('<AnimatePresence>{editing&&');
 assert.ok(profileSheetContract, 'profile editor uses its own full-width Framer Motion bottom sheet');
 const studentRowStart=app.slice(app.indexOf('function StudentRow('),app.indexOf('\nfunction AdminPage',app.indexOf('function StudentRow(')));
-assert.ok(studentRowStart.includes('<button type="button" className="student-profile-summary" onClick={onProfile}'), 'the complete student identity card opens the student profile');
+assert.ok(studentRowStart.includes('<button type="button" className="student-profile-summary" onClick={onProfile}') && studentRowStart.includes('className="student-profile-average"'), 'the complete student information area, including the recorded average, opens the student profile');
 assert.ok(studentRowStart.includes('<button type="button" className="plain-link" onClick={onView}'), 'assessment history remains a separate action inside the student card');
 assert.ok(app.includes('onProfile={()=>setViewedStudent(p)}') && app.includes('<StudentProfileView student={viewedStudent}'), 'student profile action opens the selected student profile rather than the teacher own profile');
-assert.ok(styles.includes('.student-profile-summary{width:100%') && styles.includes('.student-profile-summary:focus-visible'), 'full-card profile action is full width and keyboard accessible');
+assert.ok(styles.includes('.student-profile-summary{width:100%') && styles.includes('.student-profile-summary:focus-visible') && styles.includes('.student-profile-average{display:flex'), 'full-card profile action includes the full information area and is keyboard accessible');
 assert.ok(styles.includes('overscroll-behavior:contain') && styles.includes('body:has(.profile-edit-bottom-sheet){overflow:hidden;}'), 'custom profile sheet contains scrolling and locks the background');
 assert.ok(css.includes('details.form-disclosure[open]'), 'shared open-disclosure sheet selector exists');
 assert.ok(css.includes('width:100vw!important'), 'sheet uses full viewport width');
