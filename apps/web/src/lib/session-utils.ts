@@ -24,7 +24,8 @@ export function getUpcomingSessions(sessions:SessionRecord[],now=Date.now()){
   // Keep an in-progress class visible to its assigned students and teacher until it ends.
   if(session.status!=='planned'&&session.status!=='active')return false;
   const start=sessionStartEpoch(session),end=sessionEndEpoch(session);
-  return Number.isFinite(start)&&Number.isFinite(end)&&start>now&&end>start;
+  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return false;
+  return session.status==='planned'?start>now:start<=now&&end>now;
  }).sort((a,b)=>sessionStartEpoch(a)-sessionStartEpoch(b));
 }
 export function academyTodayKey(timezone?:string){
