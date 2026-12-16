@@ -815,13 +815,13 @@ export async function loadAcademyFinance(people:Array<{id:string;name:string}>):
  const [{data:invoices,error},{data:proofs,error:proofError},{data:payments,error:paymentsError}]=await Promise.all([
   client.from('invoices').select('id,student_id,amount,currency,due_on,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(500),
   client.from('payment_submissions').select('id,invoice_id,amount,method,reference,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(1000),
-  client.from('payments').select('invoice_id,amount,currency').eq('academy_id',academyId).limit(2000)
+  client.from('payments').select('invoice_id,amount,reversed_amount,currency').eq('academy_id',academyId).limit(2000)
  ])
  if(error)throw new Error(error.message||localized(localized('تعذر تحميل الفواتير.','Could not load invoices.'),'Could not load invoices.'))
  if(proofError)throw new Error(proofError.message||localized(localized('تعذر تحميل إثباتات الدفع.','Could not load payment proofs.'),'Could not load payment proofs.'))
  if(paymentsError)throw new Error(paymentsError.message||localized(localized('تعذر تحميل المدفوعات المسجلة.','Could not load recorded payments.'),'Could not load recorded payments.'))
  const latest=new Map<string,any>();for(const proof of proofs||[])if(!latest.has(proof.invoice_id))latest.set(proof.invoice_id,proof)
- const paidByInvoice=new Map<string,number>();for(const payment of payments||[])paidByInvoice.set(payment.invoice_id,(paidByInvoice.get(payment.invoice_id)||0)+Number(payment.amount||0))
+ const paidByInvoice=new Map<string,number>();for(const payment of payments||[])paidByInvoice.set(payment.invoice_id,(paidByInvoice.get(payment.invoice_id)||0)+(Number(payment.amount||0)-Number(payment.reversed_amount||0)))
  return (invoices||[]).map((row:any)=>{const proof=latest.get(row.id);const remaining=Math.max(0,Number(row.amount)-(paidByInvoice.get(row.id)||0));return {id:row.id,studentId:row.student_id,student:people.find(p=>p.id===row.student_id)?.name||localized(localized('طالب','Student'),'Student'),amount:remaining,currency:String(row.currency||''),dueDate:row.due_on||'',status:row.status==='paid'||remaining===0?'paid':proof?.status==='pending'?'pending':'unpaid',method:proof?.method||'',reference:proof?.reference||'',createdAt:row.created_at}})
 }
 export async function createAcademyInvoice(input:{studentId:string;amount:number;currency:string;dueDate:string}):Promise<void>{
@@ -1462,6 +1462,16 @@ export async function loadAcademyFinanceLedger():Promise<AcademyFinanceLedgerEnt
  const {data,error}=await client.from('finance_ledger_entries').select('id,invoice_id,student_id,teacher_id,entry_type,amount,currency,reference,reason,source_entry_id,created_by,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(100);
  if(error)throw new Error(error.message||'Could not load finance ledger');
  return (data||[]) as AcademyFinanceLedgerEntry[];
+}
+export async function reverseAcademyManualInvoicePayment(input:{sourceEntryId:string;reference:string;reason:string;idempotencyKey:string}):Promise<string>{
+ const {client,academyId}=getFinanceContext();const {data:{user},error:authError}=await client.auth.getUser()
+ if(authError||!user)throw new Error('Sign in required')
+ const {data,error}=await client.rpc('reverse_manual_invoice_payment',{
+  p_academy_id:academyId,p_source_entry_id:input.sourceEntryId,p_reference:input.reference,
+  p_reason:input.reason,p_idempotency_key:input.idempotencyKey
+ })
+ if(error)throw new Error(error.message||'Could not reverse the manual invoice payment')
+ return String(data)
 }
 export async function recordAcademyManualFinanceEntry(input:{
  entryType:'manual_receipt'|'reversal'|'teacher_accrual'|'adjustment';amount:number;currency:string;
