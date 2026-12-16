@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
 const main=readFileSync(new URL('../src/main.tsx',import.meta.url),'utf8');
 const standard=readFileSync(new URL('../src/bottom-sheet-standard.css',import.meta.url),'utf8');
+const sync=readFileSync(new URL('../src/lib/sync.tsx',import.meta.url),'utf8');
 const design=readFileSync(new URL('../src/design-system.css',import.meta.url),'utf8');
 
 test('WIRD-063 closes only the highest overlay and names the drawer/dialog landmarks',()=>{
@@ -78,4 +79,18 @@ test('student and teacher home surfaces expose live session timing and role-spec
 
 test('student receives the administration response on a postponement request',()=>{
   assert.ok(app.includes('r.reviewNote&&<p className="student-request-reply">'),'student request history displays the administrator response when provided');
+});
+
+
+test('teacher weekly availability is persisted through authenticated RLS-scoped rows',()=>{
+  assert.match(sync,/async function getTeacherAvailabilityContext\(expectedTeacherId: string\)/);
+  assert.match(sync,/membership\.role !== 'teacher'/);
+  assert.match(sync,/from\('teacher_availability'\)/);
+  assert.match(sync,/upsert\(rows, \{ onConflict: 'academy_id,teacher_id,weekday,starts_local,ends_local' \}\)/);
+  assert.match(sync,/availability windows overlap|overlap on the same day/i);
+  assert.match(sync,/Add at least one availability window/);
+  assert.ok(app.includes('function TeacherAvailabilityEditor({teacherId}:{teacherId:string})'));
+  assert.ok(app.includes('<TeacherAvailabilityEditor teacherId={user.id}/>'));
+  assert.ok(app.includes('className="form-disclosure teacher-availability-disclosure"'));
+  assert.ok(app.includes('loadAcademyTeacherAvailability(teacherId)')&&app.includes('saveAcademyTeacherAvailability(teacherId,slots)'));
 });
