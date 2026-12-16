@@ -6,7 +6,7 @@ declare
   v_oid oid := 'quran_academy.academy_visible_people(uuid)'::regprocedure;
   v_result text;
   v_definition text;
-  v_config text;
+  v_config text[];
   v_security_definer boolean;
   v_public_execute boolean;
 begin
