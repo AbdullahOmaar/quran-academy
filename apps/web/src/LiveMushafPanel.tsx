@@ -75,14 +75,14 @@ export default function LiveMushafPanel({ sessionId, role, words, initialWordId,
         ? <span className="feature-coming-soon">{uiText('قريبًا','Coming soon')}</span>
         : <span className={connection === 'SUBSCRIBED' ? 'live-mushaf-connection is-connected' : 'live-mushaf-connection'}>{connection === 'SUBSCRIBED' ? uiText('متصل','Connected') : connection === 'CONNECTING' ? uiText('جارٍ الاتصال','Connecting') : uiText('المزامنة غير متاحة','Sync unavailable')}</span>}
     </header>
-    {role === 'student' && remoteWord && <p className="live-mushaf-current">{uiText('المعلم يقرأ الآن:','Teacher is reading:')} {\${uiText('السورة','Surah')} \${remoteWord.surahId} · \${uiText('الآية','Ayah')} \${remoteWord.ayahNumber}}</p>}
+    {role === 'student' && remoteWord && <p className="live-mushaf-current">{uiText('المعلم يقرأ الآن:','Teacher is reading:')} {${uiText('السورة','Surah')} ${remoteWord.surahId} · ${uiText('الآية','Ayah')} ${remoteWord.ayahNumber}}</p>}
     {words.length ? <div className="live-mushaf-words" aria-label={uiText('كلمات الآيات','Ayah words')}>
       {words.map(word => <button key={word.id} type="button" disabled={role !== 'teacher' || connection !== 'SUBSCRIBED'} onClick={() => void chooseWord(word)} aria-pressed={selectedId === word.id} className={selectedId === word.id ? 'live-mushaf-word is-current' : 'live-mushaf-word'}>{word.text}</button>)}
     </div> : <div className="live-mushaf-empty" role="status">
       <span className="live-mushaf-bookmark" aria-hidden="true">۞</span>
       <div><b>{uiText('المصحف قيد التجهيز','Mushaf setup in progress')}</b><p>{uiText('سيُفعّل تعليم الكلمة الحالية بعد اعتماد نص حفص كامل من مصدر موثّق ومرخّص. لن نعرض نصًا قرآنيًا أو كلمات تجريبية.','Word-by-word highlighting will be enabled after a complete, verified and licensed Hafs corpus is approved. No placeholder Quran text will be shown.')}</p></div>
     </div>}
-    {selectedWord && <p className="live-mushaf-location">{selectedWord.ayahLabel || \`\${uiText('السورة','Surah')} \${selectedWord.surahId} · \${uiText('الآية','Ayah')} \${selectedWord.ayahNumber}\`}</p>}
+    {selectedWord && <p className="live-mushaf-location">{selectedWord.ayahLabel || `${uiText('السورة','Surah')} ${selectedWord.surahId} · ${uiText('الآية','Ayah')} ${selectedWord.ayahNumber}`}</p>}
     {error && <p role="status" className="live-mushaf-error">{error}</p>}
     {role === 'teacher' && words.length > 0 && <p className="live-mushaf-help">{uiText('اختيار الكلمة يرسل موضع القراءة للطالب بعد تأكيد الخادم.','Selecting a word sends the reading position after server acknowledgement.')}</p>}
   </section>
