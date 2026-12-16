@@ -169,3 +169,9 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 - Exact diagnostics: unused `isValidZoomUrl`, `isValidMeetUrl`, and `sessionEndEpoch` imports in `App.tsx`; unused `AcademyPerson` type in `lib/session-utils.ts`.
 - The extraction itself is behavior-preserving; the correction is limited to removing unused import/type declarations, with no function or runtime changes. Re-run build/check and the browser matrix on the new exact head.
 - The sync timezone conversion has also been moved into `lib/timezone.ts` with a compatibility re-export from `sync.tsx`; `App.tsx` now imports the shared converter directly. This reduces the sync facade by ~2 KB while preserving the old public API.
+
+
+## WIRD-076 documentation privacy correction (before code change)
+
+- Repository-wide code search found a historical public evidence document containing a demo password and named demo email accounts, plus obsolete browser-wallet/PR-freeze instructions.
+- Preserve the useful historical evidence but remove literal passwords and account identifiers; retain only role-level account counts and the six required Actions secret *names*. Replace the stale browser-wallet workaround with the current owner-secret blocker. No secrets are moved elsewhere.
