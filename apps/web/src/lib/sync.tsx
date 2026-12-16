@@ -1267,6 +1267,26 @@ export async function decideAcademyPostponementRequest(input:{id:string;decision
  }
 }
 
+
+export async function loadAcademyPostponements(
+ sessions:Array<{id:string;studentId?:string;title:string;date:string;time:string}>,
+ people:Array<{id:string;authUserId?:string;name:string}>
+):Promise<AcademyWorkspaceSnapshot['postponements']>{
+ const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
+ const client=getClient(config);const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('سجّل الدخول لعرض طلبات التأجيل.','Sign in to view postponement requests.'));
+ const {data,error}=await client.from('postponement_requests').select('id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at').eq('academy_id',config.academyId).order('created_at',{ascending:false});
+ if(error)throw new Error(error.message||localized('تعذر تحميل طلبات التأجيل.','Could not load postponement requests.'));
+ const sessionsById=new Map(sessions.map(session=>[session.id,session]));
+ const peopleByAuthId=new Map(people.filter(person=>person.authUserId).map(person=>[person.authUserId!,person]));
+ return (data||[]).map((r:any)=>{
+  const session=sessionsById.get(r.session_id);
+  const student=peopleByAuthId.get(r.requested_by)||people.find(person=>person.id===session?.studentId);
+  const proposed=r.proposed_starts_at?academyDateTime(r.proposed_starts_at):{date:session?.date||'',time:session?.time||''};
+  return {id:r.id,sessionId:r.session_id,student:student?.name||localized('طالب','Student'),studentId:session?.studentId,sessionTitle:session?.title||localized('حصة','Class'),originalDate:session?.date||'',originalTime:session?.time||'',proposedDate:proposed.date,proposedTime:proposed.time,reason:r.reason||'',status:r.status,reviewNote:r.decision_note||'',createdAt:r.created_at};
+ });
+}
+
 export type AcademyProfileSocial = {introVideoUrl:string;playlist:Array<{id:string;title:string;url:string;isPublished:boolean}>;posts:Array<{id:string;body:string;createdAt:string;isPublished:boolean}>};
 function getProfileSocialContext(){const config=readConfig();if(!config)throw new Error(localized('ملف الحساب السحابي غير مهيأ.','Cloud profile is not configured.'));return {client:getClient(config),academyId:config.academyId};}
 export async function loadAcademyProfileSocial(ownerUserId:string):Promise<AcademyProfileSocial>{
