@@ -119,19 +119,25 @@ try {
     const builtIndex = fs.readFileSync(path.resolve('dist/index.html'), 'utf8');
     const builtScript = builtIndex.match(/<script\b[^>]*\bsrc=(["'])(.*?)\1/i);
     if (!builtScript) throw new Error('Exact production build has no JavaScript entry bundle for live sheet verification.');
-    const expectedBundle = process.env.LIVE_EXPECTED_BUNDLE || new URL(builtScript[2], origin).pathname;
+    const fixtureOnly = process.env.LIVE_SHEET_FIXTURE_ONLY === 'true';
+    const expectedBundle = fixtureOnly ? new URL(builtScript[2], origin).pathname : (process.env.LIVE_EXPECTED_BUNDLE || new URL(builtScript[2], origin).pathname);
     let observedBundles = [];
-    let deployed = false;
-    for (let attempt = 0; attempt < 90; attempt++) {
-      const liveIndex = await page.request.get(origin + '/?__wird_post_deploy=' + Date.now() + '-' + attempt, { timeout: 20000 });
-      if (liveIndex.ok()) {
-        const html = await liveIndex.text();
-        observedBundles = [...html.matchAll(/<script\b[^>]*\bsrc=(["'])(.*?)\1/gi)].map(match => new URL(match[2], origin).pathname);
-        if (observedBundles.includes(expectedBundle)) { deployed = true; break; }
+    let deployed = fixtureOnly;
+    if (fixtureOnly) {
+      // PR validation uses the deterministic local preview; it makes no production-live claim.
+      observedBundles = [expectedBundle];
+    } else {
+      for (let attempt = 0; attempt < 90; attempt++) {
+        const liveIndex = await page.request.get(origin + '/?__wird_post_deploy=' + Date.now() + '-' + attempt, { timeout: 20000 });
+        if (liveIndex.ok()) {
+          const html = await liveIndex.text();
+          observedBundles = [...html.matchAll(/<script\b[^>]*\bsrc=(["'])(.*?)\1/gi)].map(match => new URL(match[2], origin).pathname);
+          if (observedBundles.includes(expectedBundle)) { deployed = true; break; }
+        }
+        await new Promise(resolve => setTimeout(resolve, 10000));
       }
-      await new Promise(resolve => setTimeout(resolve, 10000));
+      if (!deployed) throw new Error('Cloudflare Pages did not publish the exact main bundle within 15 minutes: ' + JSON.stringify({ expectedBundle, observedBundles }));
     }
-    if (!deployed) throw new Error('Cloudflare Pages did not publish the exact main bundle within 15 minutes: ' + JSON.stringify({ expectedBundle, observedBundles }));
     await page.setViewportSize({ width: 390, height: 844 });
     // This is a deployed-UI geometry fixture only, not an authenticated production session.
     // Pages is explicitly built with VITE_ACADEMY_DEMO_MODE=true; use the existing seeded admin identity.

@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
+import { readStyleSource } from './style-source.mjs';
 import assert from 'node:assert/strict';
 
 const app = readFileSync('src/App.tsx', 'utf8');
-const styles = readFileSync('src/styles.css', 'utf8');
+const publicSections = readFileSync('src/PublicSiteSections.tsx', 'utf8');
+const styles = readStyleSource();
 const learning = readFileSync('src/LearningModulesPage.tsx', 'utf8');
 const bottomSheets = app.split('<details className="form-disclosure').length - 1;
 assert.equal(bottomSheets, 12, 'all twelve active form disclosures remain covered');
@@ -17,7 +19,7 @@ assert.ok(app.includes('mobile-bottom-nav') && styles.includes('.mobile-bottom-n
 assert.ok(styles.includes('#academy-drawer.sidebar{z-index:1301!important}') && styles.includes(':root[dir="ltr"] #academy-drawer.sidebar.open{z-index:1301!important}') && styles.includes('.sidebar-scrim{z-index:1300!important}'), 'avatar drawer and scrim stack above the fixed bottom navigation');
 assert.ok(!app.includes('className="compact-links"'), 'dashboard destinations are not duplicated outside the four-item primary navigation');
 assert.ok(app.includes("['/student/learning',uiText('التعلّم','Learning'),BookMarked]") && !learning.includes('https://quran.com'), 'student Learning destination remains available without linking to an unapproved public Quran source');
-assert.ok(app.includes('function PublicPlans()') && app.includes('<PublicPlans/>') && app.includes('function PublicInquirySection()') && app.includes('<PublicInquirySection/>') && app.includes('function PublicServices()') && app.includes('<PublicServices/>'), 'public homepage includes dynamic packages, four services and reviewed level/contact requests');
+assert.ok(publicSections.includes('loadAcademyPlans(true)') && publicSections.includes('function PublicPlans()') && publicSections.includes('function PublicInquirySection()') && app.includes("from './PublicSiteSections'") && app.includes('<PublicPlans') && app.includes('<PublicInquirySection') && app.includes('function PublicServices()') && app.includes('<PublicServices'), 'public homepage includes dynamic packages, four services and reviewed level/contact requests');
 assert.ok(app.includes("function PublicHeader(){const {language,setLanguage}"), 'public header remains minimal');
 assert.ok(app.includes("uiText('الحصة القادمة','Next class')") && app.includes("uiText('الحصة التالية','Next class')"), 'student and teacher dashboards prioritize next class');
 console.log('PASS: UI sweep contracts for demo copy, dashboards, sheets, navigation, Mushaf safety, journal and public home.');

@@ -1,9 +1,10 @@
 import test from 'node:test'
+import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const app = readFileSync('src/App.tsx', 'utf8')
-const styles = readFileSync('src/design-system.css', 'utf8') + '\n' + readFileSync('src/styles.css', 'utf8')
+const styles = readFileSync('src/design-system.css', 'utf8') + '\n' + readStyleSource()
 const operations = readFileSync('src/lib/operations.d.ts', 'utf8')
 
 test('G9: shared app bar keeps profile, notifications, language order', () => {

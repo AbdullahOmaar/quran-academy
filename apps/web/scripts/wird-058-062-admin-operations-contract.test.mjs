@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { readStyleSource } from './style-source.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
@@ -7,7 +8,7 @@ const center=readFileSync(new URL('../src/AdminOperationsCenter.tsx',import.meta
 const sync=readFileSync(new URL('../src/lib/sync.tsx',import.meta.url),'utf8');
 const migration=readFileSync(new URL('../../../supabase/migrations/20261216190000_wird_058_062_admin_operations.sql',import.meta.url),'utf8');
 const sqlTest=readFileSync(new URL('../../../supabase/tests/wird_058_062_admin_operations_contract.sql',import.meta.url),'utf8');
-const css=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
+const css=readStyleSource();
 const live=readFileSync(new URL('live-filled-demo-390.mjs',import.meta.url),'utf8');
 
 test('WIRD-058 admin operations center groups today and pending decisions with direct destinations',()=>{

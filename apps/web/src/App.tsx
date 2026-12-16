@@ -1,14 +1,17 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense, type ReactNode, type FormEvent, type ChangeEvent, type Dispatch, type SetStateAction } from 'react'
 import { createPortal } from 'react-dom'
-import { signInAcademy, signOutAcademy, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, loadAcademyUsername, updateAcademyUsername, loadAcademyPlans, submitPublicInquiry, recordPublicHomeEvent, loadAcademyWorkspaceSnapshot, loadAcademyProfileSocial, createAcademyProfilePost, saveAcademyProfileIntroVideo, addAcademyProfilePlaylistVideo, deleteAcademyProfileVideo, createAcademyMember, enqueueAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications, sendAcademyNotification, markAcademyNotificationRead, loadAcademyProfileModeration, reviewAcademyProfileContent, reviewAcademyTeacherReview, requestAcademyPasswordReset, getAcademyRecoverySession, updateAcademyPassword, loadAcademyChatMessages, sendAcademyChatMessage, subscribeAcademyChatMessages, enqueueAcademySessionReminder, submitAcademyTeacherReview, verifyAcademySessionMeetingJoin, academyLocalDateTimeToUtc } from './lib/sync'
+import { useStoredState } from './lib/persisted-state'
+import { signInAcademy, signOutAcademy, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, loadAcademyUsername, updateAcademyUsername, recordPublicHomeEvent, loadAcademyWorkspaceSnapshot, loadAcademyProfileSocial, createAcademyProfilePost, saveAcademyProfileIntroVideo, addAcademyProfilePlaylistVideo, deleteAcademyProfileVideo, createAcademyMember, enqueueAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications, sendAcademyNotification, markAcademyNotificationRead, loadAcademyProfileModeration, reviewAcademyProfileContent, reviewAcademyTeacherReview, requestAcademyPasswordReset, getAcademyRecoverySession, updateAcademyPassword, loadAcademyChatMessages, sendAcademyChatMessage, subscribeAcademyChatMessages, enqueueAcademySessionReminder, submitAcademyTeacherReview, verifyAcademySessionMeetingJoin, academyLocalDateTimeToUtc } from './lib/sync'
 import { Link, Navigate, Outlet, Route, Routes, useNavigate, useSearchParams, useLocation, useOutletContext } from 'react-router-dom'
 import { localizeEmptyText, readLanguage, translate, type Language } from './i18n'
+import { isValidMeetingUrl, meetingProviderName, academyDateTimeEpoch, sessionStartEpoch, getUpcomingSessions, academyTodayKey, dedupePostponementRequests, friendlyUiError, meetingJoinLabel, meetingStateLabel, canJoinSession, sessionModeLabel, safeSessionText, safeSessionTime, safeSessionDay, canStartSession, canFinishSession, canMarkAttendance, hasScheduleConflict, weekDays, type MeetingVerificationState } from './lib/session-utils'
 const LearningModulesPage = lazy(() => import('./LearningModulesPage'))
 const PlansAdmin = lazy(() => import('./PlansAdmin'))
 const PlacementRequestsAdmin = lazy(() => import('./PlacementRequestsAdmin'))
 const HomeFunnelAdmin = lazy(() => import('./HomeFunnelAdmin'))
 const AdminOperationsCenter = lazy(() => import('./AdminOperationsCenter'))
 import { dateKey, formatDigits, formatPendingCount, formatScoreDigits, personInitial, normalizeVerseRange, normalizeJournalText, formatTime, journalDateLabel } from './lib/formatters'
+import { PublicFaq, PublicInquirySection, PublicPlans } from './PublicSiteSections'
 import {
   BookOpen, ArrowLeft, CalendarDays, Check, CheckCircle2, Search,
   Clock3, GraduationCap, LogOut, MessageCircle, Plus, ShieldCheck,
@@ -65,83 +68,6 @@ function useAcademyLanguage(){
 
 type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'};
 type AcademyGroup = {id:string;name:string;teacher:string;teacherId?:string;students:string[];studentIds?:string[];capacity?:number;mode:'online'|'in_person'|'hybrid';days:string[];time:string;duration:number;meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'active'|'paused'};
-const weekDays=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-function isValidZoomUrl(value:string){try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password&&(url.hostname==='zoom.us'||url.hostname.endsWith('.zoom.us'))&&(url.pathname.startsWith('/j/')||url.pathname.startsWith('/my/')||url.pathname.startsWith('/s/'))}catch{return false}}
-function isValidMeetUrl(value:string){try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password&&url.hostname==='meet.google.com'&&/^\/[a-z]{3}-[a-z]{4}-[a-z]{3}\/?$/.test(url.pathname)}catch{return false}}
-function isValidMeetingUrl(value:string,provider?:'zoom'|'meet'){if(provider==='meet')return isValidMeetUrl(value);if(provider==='zoom')return isValidZoomUrl(value);return false}
-function meetingProviderName(provider?:'zoom'|'meet'){return provider==='meet'?'Google Meet':provider==='zoom'?'Zoom':uiText('مزوّد غير محدد','Provider not configured')}
-type MeetingVerificationState={verified:boolean;configured:boolean|null;provider:'zoom'|'meet'|null;joinUrl:string|null;serverNow:string|null};
-function academyDateTimeEpoch(date:string,time:string,timezone?:string){
- if(timezone){try{return Date.parse(academyLocalDateTimeToUtc(date+'T'+time,timezone))}catch{return Number.NaN}}
- const value=new Date(date+'T'+time+':00').getTime();return Number.isFinite(value)?value:Number.NaN;
-}
-function sessionStartEpoch(session:SessionRecord){return academyDateTimeEpoch(session.date,session.time,session.academyTimezone)}
-function sessionEndEpoch(session:SessionRecord){const start=sessionStartEpoch(session);return Number.isFinite(start)?start+Math.max(0,Number(session.duration)||0)*60000:Number.NaN}
-function getUpcomingSessions(sessions:SessionRecord[],now=Date.now()){
- return sessions.filter(session=>(session.status==='planned'||session.status==='active')&&Number.isFinite(sessionEndEpoch(session))&&sessionEndEpoch(session)>now)
-  .sort((a,b)=>sessionStartEpoch(a)-sessionStartEpoch(b));
-}
-function academyTodayKey(timezone?:string){
- if(!timezone)return dateKey(new Date());
- try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=(type:string)=>parts.find(item=>item.type===type)?.value||'';return part('year')+'-'+part('month')+'-'+part('day')}catch{return dateKey(new Date())}
-}
-function dedupePostponementRequests(rows:PostponementRequest[]){
- const seenIds=new Set<string>(),seenPending=new Set<string>();
- return [...rows].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).filter(row=>{
-  if(seenIds.has(row.id))return false;seenIds.add(row.id);
-  if(row.status!=='pending')return true;
-  const key=row.sessionId+':'+(row.studentId||row.student.trim().toLowerCase());
-  if(seenPending.has(key))return false;seenPending.add(key);return true;
- });
-}
-function friendlyUiError(error:unknown,fallback:string){
- const message=error instanceof Error?error.message:String(error||'');
- if(/network|fetch|timeout|502|503|504|connection/i.test(message))return uiText('الاتصال بالأكاديمية غير متاح الآن. تحقق من الاتصال ثم أعد المحاولة.','The academy connection is temporarily unavailable. Check your connection and try again.');
- if(/permission|not authorized|row-level|rls/i.test(message))return uiText('هذا الحساب لا يملك صلاحية عرض البيانات المطلوبة. تواصل مع إدارة الأكاديمية.','This account does not have permission to view this information. Contact the academy administrator.');
- return fallback;
-}
-function meetingJoinLabel(){return uiText('انضم الآن','Join now')}
-function meetingStateLabel(session:SessionRecord,verification:MeetingVerificationState,isAdmin=false){
- if(session.mode==='in_person')return uiText('حصة حضورية','In-person class');
- const serverNow=Date.parse(verification.serverNow||''),start=sessionStartEpoch(session),end=sessionEndEpoch(session);
- if(verification.configured===false||(verification.configured===null&&!session.meetingUrl))return uiText('بانتظار رابط المعلم','Waiting for the teacher link');
- if(Number.isFinite(serverNow)&&Number.isFinite(start)&&serverNow<start-15*60*1000)return uiText('الرابط يظهر قبل الحصة بـ15 دقيقة','The link appears 15 minutes before class');
- if(Number.isFinite(serverNow)&&Number.isFinite(end)&&serverNow>=end)return uiText('انتهت الحصة','Class ended');
- if(verification.verified&&verification.provider===session.meetingProvider&&Boolean(verification.joinUrl)&&isValidMeetingUrl(verification.joinUrl||'',session.meetingProvider))return isAdmin?uiText('الرابط جاهز للطالب والمعلم','The link is ready for the student and teacher'):uiText('انضم الآن','Join now');
- if(verification.configured===true)return isAdmin?uiText('متابعة حالة الاجتماع','Meeting status for administration'):uiText('بانتظار إتاحة الانضمام','Waiting for the meeting to become available');
- return uiText('جارٍ التحقق من حالة الاجتماع','Checking meeting status');
-}
-function canJoinSession(session:SessionRecord,verification:MeetingVerificationState){return (session.mode==='online'||session.mode==='hybrid')&&(session.status==='planned'||session.status==='active')&&verification.verified&&verification.provider===session.meetingProvider&&Boolean(verification.joinUrl)&&isValidMeetingUrl(verification.joinUrl||'',session.meetingProvider)}
-function sessionModeLabel(mode:SessionRecord['mode']){const labels=readLanguage()==='en'?{online:'Online',hybrid:'Hybrid',in_person:'In person'}:{online:'أونلاين',hybrid:'هجين',in_person:'حضوري'};return labels[mode]??labels.in_person}
-function safeSessionText(value:unknown,fallback:string){
- const text=typeof value==='string'?value.trim():'';
- if(!text)return fallback;
- if(readLanguage()!=='en'||!/[\\u0600-\\u06FF]/u.test(text))return text;
- const english:Record<string,string>={
-  'حفظ ومراجعة سورة البقرة':'Memorization and review of Surah Al-Baqarah',
-  'مراجعة جزء عمّ':'Review of Juz Amma',
-  'تصحيح التلاوة وأحكام النون الساكنة':'Quran recitation and Noon Sakinah rules',
-  'تسميع سورة الكهف':'Recitation of Surah Al-Kahf',
-  'حفظ سورة يس':'Memorization of Surah Ya-Sin',
-  'مراجعة سورة الفاتحة وأوائل البقرة':'Review of Al-Fatihah and the beginning of Al-Baqarah',
-  'تسميع جزء تبارك':'Recitation of Juz Tabarak',
-  'إتقان مخارج الحروف':'Mastering Arabic letter articulation',
-  'مراجعة وتثبيت الحفظ':'Review and reinforcement of memorization',
-  'يوسف محمد':'Youssef Mohamed','مريم علي':'Mariam Ali','عمر خالد':'Omar Khaled','خالد سمير':'Khaled Samir','سارة محمود':'Sara Mahmoud',
-  'الشيخ أحمد عبد الرحمن':'Sheikh Ahmed Abdelrahman','الأستاذة مريم خالد':'Ms. Mariam Khaled','الشيخ حسن علي':'Sheikh Hassan Ali'
- };
- return english[text]||fallback;
-}
-function safeSessionTime(time:unknown,duration:unknown,missingTime:string,missingDuration:string,minuteLabel:string){const safeTime=typeof time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time)?formatTime(time):missingTime;const safeDuration=typeof duration==='number'&&Number.isFinite(duration)&&duration>0?duration+' '+minuteLabel:missingDuration;return safeTime+' · '+safeDuration}
-function safeSessionDay(date:unknown,fallback:string){return typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)?sessionDateLabel(date):fallback}
-
-
-function canStartSession(session:SessionRecord,now=Date.now()){if(session.status!=='planned')return false;const start=sessionStartEpoch(session);return Number.isFinite(start)&&now>=start-15*60*1000&&now<=sessionEndEpoch(session)}
-function canFinishSession(session:SessionRecord,now=Date.now()){if(session.status!=='active')return false;const start=sessionStartEpoch(session);return Number.isFinite(start)&&now>=start}
-function canMarkAttendance(session:SessionRecord,now=Date.now()){if(session.status!=='active')return false;const start=sessionStartEpoch(session);return Number.isFinite(start)&&now>=start-15*60*1000&&now<=sessionEndEpoch(session)}
-function hasScheduleConflict(sessions:SessionRecord[],candidate:{teacher:string;teacherId?:string;students:string[];studentIds?:string[];date:string;time:string;duration:number;academyTimezone?:string},ignoreSessionId?:string){const timezone=candidate.academyTimezone||sessions.find(session=>session.academyTimezone)?.academyTimezone;const start=academyDateTimeEpoch(candidate.date,candidate.time,timezone);if(!Number.isFinite(start)||!Number.isFinite(candidate.duration)||candidate.duration<=0)return true;const end=start+candidate.duration*60000;return sessions.some(existing=>{if(existing.id===ignoreSessionId||existing.status==='cancelled')return false;const existingStart=sessionStartEpoch(existing);if(!Number.isFinite(existingStart))return false;const existingEnd=sessionEndEpoch(existing);const sameTeacher=candidate.teacherId&&existing.teacherId?candidate.teacherId===existing.teacherId:existing.teacher===candidate.teacher;const assignedNames=existing.students?.length?existing.students:[existing.student];const assignedIds=existing.studentIds?.length?existing.studentIds:[existing.studentId].filter((id):id is string=>Boolean(id));const sameStudent=candidate.studentIds?.length&&assignedIds.length?candidate.studentIds.some(id=>assignedIds.includes(id)):candidate.students.some(name=>assignedNames.includes(name));return (sameTeacher||sameStudent)&&start<existingEnd&&existingStart<end})}
-
-
 function NumericValue({children,className=''}:{children:ReactNode;className?:string}){return <bdi dir="ltr" className={`numeric-ltr ${className}`}>{children}</bdi>}
 
 function ScoreValue({value}:{value:number|string}){return <bdi dir="ltr" data-digit-locale="western" className="score-value">{formatScoreDigits(value)}/5</bdi>}
@@ -174,78 +100,7 @@ function loadInitialChatThreads():Record<string,string[]>{
   return {s1:Array.isArray(legacy)?legacy:['السلام عليكم، هل يمكن توضيح واجب المراجعة؟','وعليكم السلام، راجع الآيات المحددة مع التركيز على أحكام المد.']}
  }catch{return {s1:['السلام عليكم، هل يمكن توضيح واجب المراجعة؟','وعليكم السلام، راجع الآيات المحددة مع التركيز على أحكام المد.']}}
 }
-function normalizeStoredValue<T>(value:unknown,initial:T,key:string):T{
- if(value===null||value===undefined)return initial;
- if(Array.isArray(initial)){
-  if(!Array.isArray(value))return initial;
-  return value.filter((item):item is Record<string,unknown>=>Boolean(item)&&typeof item==='object'&&!Array.isArray(item)).map(item=>{
-   const record={...item};
-   if(typeof record.id!=='string'||!record.id.trim())record.id=crypto.randomUUID();
-   if('readBy' in record&&!Array.isArray(record.readBy))record.readBy=[];
-   if('students' in record&&!Array.isArray(record.students))record.students=[];
-   if('days' in record&&!Array.isArray(record.days))record.days=[];
-   return record;
-  }) as T;
- }
- if(key==='ward-chat-threads-v1'&&typeof value==='object'&&!Array.isArray(value)){
-  return Object.fromEntries(Object.entries(value as Record<string,unknown>).map(([id,messages])=>[id,Array.isArray(messages)?messages.filter(message=>typeof message==='string'):[]])) as T;
- }
- return typeof value==='object'&&typeof initial==='object'&&!Array.isArray(value)&&!Array.isArray(initial)?value as T:initial;
-}
-function readStoredState<T>(key:string,initial:T):T{try{const raw=localStorage.getItem(key);return raw?normalizeStoredValue<T>(JSON.parse(raw),initial,key):initial}catch{return initial}}
-function useStoredState<T>(key:string,initial:T):[T,Dispatch<SetStateAction<T>>]{
- const keyRef=useRef(key);
- const initialRef=useRef(initial);initialRef.current=initial;
- const [storedValue,setStoredValue]=useState<T>(()=>readStoredState(key,initial));
- const firstWrite=useRef(true);
- const skipPersist=useRef(false);
- useEffect(()=>{
-  if(keyRef.current===key)return;
-  keyRef.current=key;
-  skipPersist.current=true;
-  setStoredValue(readStoredState(key,initialRef.current));
- },[key]);
- const setValue=useCallback<Dispatch<SetStateAction<T>>>(update=>{
-  setStoredValue(current=>{
-   const base=keyRef.current===key?current:readStoredState(key,initialRef.current);
-   const next=typeof update==='function'?(update as (previous:T)=>T)(base):update;
-   keyRef.current=key;
-   return next;
-  });
- },[key]);
- const value=keyRef.current===key?storedValue:initial;
- useEffect(()=>{
-  if(keyRef.current!==key)return;
-  if(skipPersist.current){skipPersist.current=false;return}
-  try{localStorage.setItem(key,JSON.stringify(value))}catch{}
-  if(firstWrite.current){firstWrite.current=false;return}
-  window.dispatchEvent(new CustomEvent('ward-local-state',{detail:{key,value}}));
-  // This is a device cache only. Domain writes must use typed server operations.
- },[key,value]);
- useEffect(()=>{
-  const onStorage=(event:StorageEvent)=>{
-   if(event.key!==key||keyRef.current!==key)return;
-   try{
-    const next=event.newValue===null?initialRef.current:normalizeStoredValue<T>(JSON.parse(event.newValue),initialRef.current,key);
-    setStoredValue(current=>{
-     if(JSON.stringify(current)===JSON.stringify(next))return current;
-     skipPersist.current=true;
-     return next;
-    });
-   }catch{}
-  };
-  const onLocalState=(event:Event)=>{
-   const detail=(event as CustomEvent<{key:string;value:unknown}>).detail;
-   if(detail?.key!==key||keyRef.current!==key)return;
-   const next=normalizeStoredValue<T>(detail.value,initialRef.current,key);
-   setStoredValue(current=>{if(JSON.stringify(current)===JSON.stringify(next))return current;skipPersist.current=true;return next});
-  };
-  window.addEventListener('storage',onStorage);
-  window.addEventListener('ward-local-state',onLocalState);
-  return ()=>{window.removeEventListener('storage',onStorage);window.removeEventListener('ward-local-state',onLocalState)};
- },[key]);
- return [value,setValue];
-}
+
 const initialGroups:AcademyGroup[]=[
  {id:'group-noor',name:'حلقة النور',teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],mode:'online',days:['الإثنين','الأربعاء'],time:'19:00',duration:60,meetingUrl:'',status:'active'},
  {id:'group-furqan',name:'حلقة الفرقان',teacher:'الأستاذة مريم خالد',teacherId:'t2',students:['مريم علي','سارة محمود'],studentIds:['s2','s4'],mode:'online',days:['الثلاثاء','الخميس'],time:'17:30',duration:30,meetingUrl:'',status:'active'},
@@ -296,43 +151,6 @@ function Button({children,onClick,kind='primary',type='button',disabled=false}:{
 function PublicHeader(){const {language,setLanguage}=useAcademyLanguage();return <header className="public-header wrap"><Brand/><div className="public-header-actions"><button type="button" className="public-language-toggle" onClick={()=>setLanguage(language==='ar'?'en':'ar')} aria-label={language==='ar'?'Switch language to English':'تغيير اللغة إلى العربية'}>{language==='ar'?'EN':'عربي'}</button></div></header>}
 function Footer(){const {t}=useAcademyLanguage();return <footer className="footer"><div className="wrap foot-inner"><Brand/><p>{t('public.footer')}</p><span>© 2026 وِرد أكاديمي</span></div></footer>}
 
-
-function PublicPlans(){
- const [plans,setPlans]=useState<Awaited<ReturnType<typeof loadAcademyPlans>>>([]);
- const [loading,setLoading]=useState(true),[unavailable,setUnavailable]=useState(false);
- useEffect(()=>{let active=true;void loadAcademyPlans(true).then(rows=>{if(active)setPlans(rows)}).catch(()=>{if(active){setPlans([]);setUnavailable(true)}}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[]);
- return <section className="public-plans-section"><div className="wrap"><div className="public-plans-heading"><span className="eyebrow">{uiText('مسارات تناسب رحلتك','Plans for your journey')}</span><h2>{uiText('اختر باقتك مع القرآن','Choose your Quran learning plan')}</h2><p>{uiText('الباقات والأسعار المعروضة تُدار مباشرة من الأكاديمية.','Plans and prices are managed directly by the academy.')}</p></div>
-  {loading?<div className="public-plans-empty" role="status">{uiText('جارٍ تحميل الباقات…','Loading plans…')}</div>:plans.length?<div className="public-plans-grid">{plans.map(plan=><article className={plan.isFeatured?'public-plan-card featured':'public-plan-card'} key={plan.id} onClick={()=>void recordPublicHomeEvent('plan_interaction')}><span className="public-plan-kicker">{plan.isFeatured?uiText('باقة مميزة','Featured plan'):uiText('باقة تعليمية','Learning plan')}</span><h3>{plan.name}</h3><p>{plan.description}</p><strong>{plan.price.toLocaleString(languageLocale())} {plan.currency}</strong><small>{plan.sessionsIncluded===null?uiText('حصص غير محدودة', 'Unlimited sessions'):`${plan.sessionsIncluded} ${uiText('حصة','sessions')}`} · {plan.durationDays} {uiText('يوم','days')}</small><ul>{[...plan.services,...plan.features].slice(0,6).map((item,index)=><li key={index}>{item}</li>)}</ul><a className="plain-link" href="#placement-request" onClick={event=>{event.stopPropagation();void recordPublicHomeEvent('plan_interaction')}}>{uiText('اسأل عن الباقة','Ask about this plan')}</a></article>)}</div>:<div className="public-plans-empty"><b>{unavailable?uiText('الباقات قيد التحديث','Plans are being updated'):uiText('الباقات قريبًا','Plans coming soon')}</b><p>{uiText('تواصل معنا لمعرفة المسارات المتاحة حاليًا.','Contact the academy to learn about currently available paths.')}</p><a className="btn outline" href="#placement-request">{uiText('اطلب التواصل','Request contact')}</a></div>}
- </div></section>
-}
-function PublicInquirySection(){
- const [requestType,setRequestType]=useState<'placement'|'contact'>('placement');
- const [name,setName]=useState(''),[contact,setContact]=useState(''),[level,setLevel]=useState<'beginner'|'intermediate'|'advanced'>('beginner'),[message,setMessage]=useState('');
- const [busy,setBusy]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState(false);
- async function submit(event:FormEvent){event.preventDefault();setBusy(true);setError('');setSuccess(false);try{await submitPublicInquiry({requestType,fullName:name,contact,requestedLevel:requestType==='placement'?level:undefined,message});await recordPublicHomeEvent(requestType==='placement'?'placement_submit':'contact_submit');setSuccess(true);setName('');setContact('');setMessage('')}catch{setError(uiText('تعذّر إرسال الطلب حاليًا. راجع البيانات وحاول مرة أخرى.','We could not send your request. Check the details and try again.'))}finally{setBusy(false)}}
- return <section id="placement-request" className="level-assessment-section public-inquiry-section"><div><span className="eyebrow">{uiText('ابدأ رحلتك','Start your journey')}</span><h2>{requestType==='placement'?uiText('نحدد نقطة البداية المناسبة لك','Find your best starting point'):uiText('اطلب التواصل مع الأكاديمية','Contact the academy')}</h2><p>{requestType==='placement'?uiText('اختر وصفًا مبدئيًا لمستواك، وسيراجع فريق الأكاديمية طلبك قبل تحديد المسار المناسب.','Choose an initial description of your level. The academy team will review your request before recommending a path.'):uiText('اترك وسيلة تواصل ورسالتك، وسيصل الطلب إلى إدارة الأكاديمية للمراجعة.','Share your contact details and message for the academy team to review.')}</p><p className="public-inquiry-note">{uiText('الاختيار المبدئي ليس نتيجة اختبار أو تحديدًا نهائيًا للمستوى.','This initial choice is not a test result or a final level assignment.')}</p></div>
- <form className="level-assessment-control public-inquiry-form" onSubmit={submit}>
-  <label>{uiText('نوع الطلب','Request type')}<select value={requestType} onChange={event=>{const next=event.target.value as 'placement'|'contact';setRequestType(next);setError('');void recordPublicHomeEvent(next==='placement'?'placement_start':'contact_submit')}}><option value="placement">{uiText('طلب تحديد مستوى','Level assessment request')}</option><option value="contact">{uiText('طلب تواصل','Contact request')}</option></select></label>
-  <label>{uiText('الاسم','Name')}<input value={name} onChange={event=>setName(event.target.value)} minLength={2} maxLength={100} required autoComplete="name" placeholder={uiText('اكتب اسمك','Your name')}/></label>
-  <label>{uiText('رقم الهاتف أو البريد الإلكتروني','Phone number or email')}<input value={contact} onChange={event=>setContact(event.target.value)} minLength={6} maxLength={120} required autoComplete="email" placeholder={uiText('وسيلة التواصل المناسبة','Your preferred contact')}/></label>
-  {requestType==='placement'?<label>{uiText('مستواك في القراءة والحفظ','Your reading and memorization level')}<select value={level} onChange={event=>setLevel(event.target.value as typeof level)}><option value="beginner">{uiText('أحتاج تأسيسًا في القراءة','I need help with reading basics')}</option><option value="intermediate">{uiText('أقرأ وأحفظ وأحتاج ضبطًا ومراجعة','I can read and memorize, and need refinement')}</option><option value="advanced">{uiText('متقن وأبحث عن تثبيت ومتابعة','I am proficient and want mastery follow-up')}</option></select></label>:<label>{uiText('رسالتك','Your message')}<textarea value={message} onChange={event=>setMessage(event.target.value)} minLength={3} maxLength={500} required rows={3} placeholder={uiText('اكتب كيف يمكننا مساعدتك','Tell us how we can help')}/></label>}
-  {error&&<p className="form-error" role="alert">{error}</p>}{success&&<p className="form-success" role="status">{uiText('وصل طلبك إلى إدارة الأكاديمية للمراجعة.','Your request has been sent to the academy team for review.')}</p>}
-  <button className="btn primary" type="submit" disabled={busy}>{busy?uiText('جارٍ الإرسال…','Sending…'):requestType==='placement'?uiText('إرسال طلب تحديد المستوى','Send level request'):uiText('إرسال طلب التواصل','Send contact request')}</button>
-  <small className="public-inquiry-privacy">{uiText('تُستخدم بيانات التواصل للرد على طلبك فقط، ولا نستخدم أدوات تتبع إعلانية أو معرّفات زوار.','Contact details are used only to respond to your request. No ad trackers or visitor identifiers are used.')}</small>
- </form>
-</section>
-}
-function PublicFaq(){
- const items=[
-  [uiText('ما الخدمات التعليمية المتاحة؟','What learning services are available?'),uiText('تحفيظ القرآن الكريم، وأحكام التجويد ومخارج الحروف، ونور البيان، وتعليم العربية لغير الناطقين بها.','Quran memorization, Tajweed and articulation, Noor Al-Bayan, and Arabic for non-native speakers.')],
-  [uiText('كيف أبدأ مع الأكاديمية؟','How do I get started?'),uiText('أرسل طلب تحديد المستوى من الصفحة الرئيسية، وسيراجع فريق الأكاديمية بياناتك لتحديد الخطوة التالية.','Send a level request from the homepage. The academy team will review it and follow up on the next step.')],
-  [uiText('هل النتيجة الظاهرة في النموذج تحديد نهائي للمستوى؟','Is the form result a final placement?'),uiText('لا. الاختيار المبدئي يساعد الفريق على فهم نقطة البداية، والتحديد النهائي بعد مراجعة الأكاديمية.','No. The initial choice helps the team understand your starting point. Final placement follows academy review.')],
-  [uiText('من يحدد الأسعار والباقات؟','Who manages plans and prices?'),uiText('إدارة الأكاديمية تحدّث الباقات والأسعار من لوحة الإدارة، وما يظهر في الصفحة يُحمّل من المصدر المعتمد.','The academy team updates plans and prices in the admin dashboard; the homepage loads the active catalogue.')],
-  [uiText('كيف أتواصل مع الأكاديمية؟','How can I contact the academy?'),uiText('استخدم نموذج طلب التواصل في الصفحة، وسيصل الطلب إلى إدارة الأكاديمية.','Use the contact request form on this page; the request is sent to the academy team.')],
- ];
- return <section className="public-faq-section"><div className="wrap"><div className="public-plans-heading"><span className="eyebrow">{uiText('إجابات واضحة','Clear answers')}</span><h2>{uiText('الأسئلة الشائعة','Frequently asked questions')}</h2></div><div className="public-faq-list">{items.map(([question,answer],index)=><details key={index} onToggle={event=>{if(event.currentTarget.open)void recordPublicHomeEvent('faq_open')}}><summary>{question}</summary><p>{answer}</p></details>)}</div><a className="btn outline" href="#placement-request" onClick={()=>void recordPublicHomeEvent('contact_submit')}>{uiText('اسأل الأكاديمية','Ask the academy')}</a></div></section>
-}
-function languageLocale(){return readLanguage()==='ar'?'ar-EG':'en-US'}
 
 function HomePage(){const {language,t}=useAcademyLanguage();useEffect(()=>{void recordPublicHomeEvent('home_view')},[]);return <div className="public-page" dir={language==='ar'?'rtl':'ltr'}><PublicHeader/><main>
   <section className="landing-hero">

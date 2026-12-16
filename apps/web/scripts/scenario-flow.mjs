@@ -334,9 +334,12 @@ try{
  await page.goto(origin+'/teacher/learning',{waitUntil:'domcontentloaded'});
  await page.setViewportSize({width:390,height:844});
  await check('Teacher learning entries and reports are limited to assigned students; report selector excludes unassigned students',async()=>{
+  // LearningModulesPage hydrates its demo fixture in a React effect after navigation.
+  await page.locator('.contest-entry-row').first().waitFor({state:'visible',timeout:8000});
   const entries=await page.locator('.contest-entry-row').allTextContents();
   if(entries.length!==1||!entries[0].includes('يوسف محمد')||entries[0].includes('مريم علي'))throw new Error('Teacher contest entries are not assigned-student scoped: '+JSON.stringify(entries));
   if(await page.locator('.contest-entry-row details.form-disclosure').count()!==1)throw new Error('Assigned teacher must receive the review action for the assigned entry only');
+  await page.locator('.periodic-report-row').first().waitFor({state:'visible',timeout:8000});
   const reports=await page.locator('.periodic-report-row').allTextContents();
   if(reports.length!==1||!reports[0].includes('يوسف محمد')||reports[0].includes('مريم علي'))throw new Error('Teacher periodic reports are not assigned-student scoped: '+JSON.stringify(reports));
   const reportDisclosure=page.locator('details.form-disclosure').filter({hasText:'إنشاء تقرير دوري'});

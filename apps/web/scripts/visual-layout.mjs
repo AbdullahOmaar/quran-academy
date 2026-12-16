@@ -1,3 +1,4 @@
+import { assertNoHorizontalOverflow } from './responsive-geometry.mjs'
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -73,12 +74,12 @@ async function login(page, role) {
   await page.locator('input[type="password"]').fill('ward123');
   await page.locator('button[type="submit"]').click();
   await page.waitForURL(role === 'student' ? '**/student' : role === 'admin' ? '**/admin' : '**/teacher', { timeout: 8000 });
-  if(role==='admin') await page.goto(origin + '/admin', { waitUntil:'domcontentloaded', timeout:15000 });
+  if(role==='admin') { await page.goto(origin + '/admin', { waitUntil:'domcontentloaded', timeout:15000 }); await page.locator('.top-avatar-button').waitFor({state:'visible',timeout:8000}); }
   else { await page.goto(origin + '/' + role + '?tab=profile', { waitUntil: 'domcontentloaded', timeout: 15000 }); await page.locator('.fb-cover').waitFor({ state: 'visible', timeout: 8000 }); }
 }
 
-for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-1440',width:1440,height:1000}]) {
-  for (const role of ['student','teacher']) {
+for (const viewport of [{name:'mobile-360',width:360,height:800},{name:'mobile-390',width:390,height:844},{name:'tablet-768',width:768,height:1024},{name:'desktop-1440',width:1440,height:1000}]) {
+  for (const role of ['student','teacher','admin']) {
     const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 });
     page.setDefaultTimeout(10000);
     page.setDefaultNavigationTimeout(15000);
@@ -99,20 +100,20 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
         };
       });
       const tolerance = 2;
-      if (metrics.document.width > metrics.viewport.width + tolerance) failures.push(role + '/' + viewport.name + ': horizontal overflow');
+      try { assertNoHorizontalOverflow(metrics.document.width, metrics.viewport.width); } catch (error) { failures.push(role + '/' + viewport.name + ': ' + error.message); }
       if (metrics.main.left < -tolerance || metrics.main.right > metrics.viewport.width + tolerance) failures.push(role + '/' + viewport.name + ': main escapes viewport');
       if (metrics.content.left < -tolerance || metrics.content.right > metrics.viewport.width + tolerance) failures.push(role + '/' + viewport.name + ': content escapes viewport');
       if (viewport.width <= 720 && Math.abs(metrics.main.left) > tolerance) failures.push(role + '/' + viewport.name + ': mobile main has horizontal offset ' + metrics.main.left);
       if (viewport.width > 1050 && Math.abs(metrics.main.right - (viewport.width - 255)) > tolerance) failures.push(role + '/' + viewport.name + ': desktop sidebar reservation is incorrect');
       await page.screenshot({ path:path.join(out, role + '-' + viewport.name + '.png'), fullPage:true });
-      if(viewport.width===390){
+      if([360,390,768,1440].includes(viewport.width)){
         await page.locator('.top-translate-toggle').click();
         await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
         await page.waitForFunction(()=>document.querySelectorAll('.mobile-bottom-nav a').length===4&&document.querySelector('.mobile-bottom-nav')?.textContent.includes('Home'));
         const english=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.mobile-bottom-nav')?.textContent||'',drawer:document.querySelector('.side-nav')?.textContent||''}));
         if(english.lang!=='en'||english.dir!=='ltr'||english.bodyDir!=='ltr') failures.push(role+'/english-390: document language and direction did not switch');
         if(!english.nav.includes('Home')||english.nav.includes('الرئيسية')||english.drawer.includes('Overview')) failures.push(role+'/english-390: four-item primary navigation was not translated or a duplicate home link remains');
-        await page.screenshot({path:path.join(out,role+'-english-390.png'),fullPage:true});
+        await page.screenshot({path:path.join(out,role+'-english-'+viewport.name+'.png'),fullPage:true});
         // Capture the profile itself in dark mode for both student and teacher at 390px.
         await page.locator('.top-avatar-button').click();
         const profileTheme=page.locator('.theme-mode-control');
@@ -121,7 +122,7 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
         await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark'&&document.body.dataset.theme==='dark');
         // Close the drawer so the evidence shows the dark profile itself, not a drawer overlay.
         await page.locator('.close-side').click();
-        await page.screenshot({path:path.join(out,role+'-english-dark-390.png'),fullPage:true});
+        await page.screenshot({path:path.join(out,role+'-english-dark-'+viewport.name+'.png'),fullPage:true});
         await page.locator('.top-avatar-button').click();
         await page.locator('.theme-mode-control').waitFor({state:'visible'});
         await page.locator('.theme-mode-control').click();

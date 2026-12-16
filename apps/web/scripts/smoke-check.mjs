@@ -1,14 +1,17 @@
 import { readFileSync, existsSync } from 'node:fs'
+import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
 const formatters=readFileSync('src/lib/formatters.ts','utf8')
 const app=readFileSync('src/App.tsx','utf8')+'\n'+formatters
+const persistedState=readFileSync('src/lib/persisted-state.ts','utf8')
+const appAndSession=app+'\n'+readFileSync('src/lib/session-utils.ts','utf8')
 const learning=readFileSync('src/LearningModulesPage.tsx','utf8')
 const sync=readFileSync('src/lib/sync.tsx','utf8')
 const schema=readFileSync('../../supabase/schema.sql','utf8')
 const inviteFunction=readFileSync('../../supabase/functions/admin-create-member/index.ts','utf8')
 const rlsMigration=readFileSync('../../supabase/migrations/20261213015000_os206_role_scoped_rls.sql','utf8')
 const rlsContract=readFileSync('../../supabase/tests/os206_rls_contract.sql','utf8')
-const styles=readFileSync('src/styles.css','utf8')
+const styles=readStyleSource()
 const design=readFileSync('src/design-system.css','utf8')
 const entry=readFileSync('src/main.tsx','utf8')
 const scenario=readFileSync('scripts/scenario-flow.mjs','utf8')
@@ -42,7 +45,7 @@ assert.ok(sync.includes("offline_operations"),'Sync must use the protected offli
 assert.ok(sync.includes("client_operation_id"),'Sync must be idempotent')
 assert.ok(sync.includes("getUser()"),'Sync must require a verified Supabase user')
 assert.ok(!sync.includes('service_role'),'Browser sync must not use service-role credentials')
-assert.ok(app.includes('try{localStorage.setItem(key,JSON.stringify(value))}')&&app.includes('device cache only')&&!app.includes('enqueueLocalSnapshot(key,value)'),'Local state must remain a device cache and must not be queued as a whole-state domain sync')
+assert.ok(persistedState.includes('try{localStorage.setItem(key,JSON.stringify(value))}')&&persistedState.includes('device cache only')&&!persistedState.includes('enqueueLocalSnapshot(key,value)'),'Local state must remain a device cache and must not be queued as a whole-state domain sync')
 console.log('PASS: authenticated typed operations remain separate from device-local cache state.')
 
 assert.ok(app.includes('رحلتك مع القرآن<br/><em>تبدأ بوِرد</em>')&&app.includes('className="landing-hero"'),'Homepage must retain the approved Wird journey hero')
@@ -86,7 +89,7 @@ console.log('PASS: demo credentials, identity uniqueness and calendar month boun
 assert.ok(app.includes('[sessionDate,setSessionDate]=useState(academyTodayKey(academyTimezone||sessions.find(s=>s.academyTimezone)?.academyTimezone))') && app.includes('type="date" min={academyTodayKey(academyTimezone||sessions.find(s=>s.academyTimezone)?.academyTimezone)} value={sessionDate}'),'Admin scheduling must default to academy-local today and prevent selecting past academy dates.');
 assert.ok(app.includes('type AcademyGroup =') && app.includes("ward-groups-v1") && app.includes("tab==='groups'"),'Admin must create and manage Quran groups with teacher, roster, mode and weekdays')
 assert.ok(app.includes("personReferenceMatches(name,s.studentIds?.[index],user.id,'طالب',people)") && app.includes('participants.length>1'),'Group sessions must be visible to all enrolled students and teachers must select participants for attendance')
-assert.ok(app.includes('function isValidMeetingUrl(value:string,provider?:') && app.includes("isValidMeetingUrl(groupZoom,groupProvider)") && app.includes("isValidMeetingUrl(meetingUrl,meetingProvider)") && app.includes("meetingProviderName(session.meetingProvider)") && app.includes("function MeetingJoinControl({session,role}:") && app.includes("<MeetingJoinControl session={s} role={role}/>") && app.includes("meetingJoinLabel()") && app.includes("meetingStateLabel(session,verification,role==='admin')") && app.includes("verifyAcademySessionMeetingJoin(session.id)") && app.includes("canJoinSession(session,verification)") && app.includes('Google Meet URL'),'Calendar and teacher actions must validate and label the configured Zoom/Google Meet provider and keep links hidden until server verification')
+assert.ok(appAndSession.includes('function isValidMeetingUrl(value:string,provider?:') && app.includes("isValidMeetingUrl(groupZoom,groupProvider)") && app.includes("isValidMeetingUrl(meetingUrl,meetingProvider)") && appAndSession.includes("meetingProviderName(session.meetingProvider)") && app.includes("function MeetingJoinControl({session,role}:") && app.includes("<MeetingJoinControl session={s} role={role}/>") && appAndSession.includes("meetingJoinLabel()") && appAndSession.includes("meetingStateLabel(session,verification,role==='admin')") && app.includes("verifyAcademySessionMeetingJoin(session.id)") && appAndSession.includes("canJoinSession(session,verification)") && app.includes('Google Meet URL'),'Calendar and teacher actions must validate and label the configured Zoom/Google Meet provider and keep links hidden until server verification')
 assert.ok(app.includes("(['day','week','month'] as const)") && app.includes("layout==='list'"),'Calendar must support daily, weekly, monthly and list/calendar layouts')
 assert.ok(app.includes('weekStart.setDate(selected.getDate()-selected.getDay())') && app.includes('setSelectedDate(dateKey(d))'),'Calendar week navigation must cross month boundaries while preserving selected date')
 assert.ok(app.includes('التاريخ المختار لا يطابق أيام الحلقة') && app.includes('يوجد تعارض زمني مع حصة أخرى للمعلم أو أحد الطلاب المختارين.'),'Session scheduling must validate group weekdays and prevent teacher time collisions')
@@ -151,9 +154,9 @@ assert.ok(app.includes('myWirdEntries.length') && app.includes("{uiText('الأ�
 assert.ok(app.includes('myAssessments[0].note') && app.includes("myAssessments=assessments.filter(a=>personReferenceMatches(a.student,a.studentId,user.id,'طالب',people))"),'Student latest assessment and teacher assessment records must be scoped to persisted records');
 console.log('PASS: Quran progress and dashboard review content are sourced from stored records.');
 
-assert.ok(app.includes("window.addEventListener('storage',onStorage)") && app.includes('skipPersist.current=true'),'Local academy state must synchronize across browser tabs without creating echo writes');
+assert.ok(persistedState.includes("window.addEventListener('storage',onStorage)") && persistedState.includes('skipPersist.current=true'),'Local academy state must synchronize across browser tabs without creating echo writes');
 
-assert.ok(app.includes('normalizeStoredValue<T>') && app.includes('filter((item):item is Record<string,unknown>'),'Persisted record collections must discard null entries and recover missing IDs.');
+assert.ok(persistedState.includes('normalizeStoredValue<T>') && persistedState.includes('filter((item):item is Record<string,unknown>'),'Persisted record collections must discard null entries and recover missing IDs.');
 assert.ok(app.includes("if(!chats.some(chat=>chat.id===selectedChat))setSelectedChat(chats[0]?.id||'')"),'Admin chat selection must recover when its previously selected user no longer exists.');
 assert.ok(app.includes("uploadAccountMedia('avatar'") && app.includes("loadAccountMedia('avatar')") && !app.includes('coverInput') && !app.includes('saveCover') && !app.includes('URL.createObjectURL(file)'),'Academic profile must persist and reload its avatar while removing the legacy cover editor.');
 assert.ok(design.includes('prefers-reduced-motion:reduce') && design.includes(':focus-visible'),'Accessibility must include reduced-motion support and visible keyboard focus.');
@@ -200,7 +203,7 @@ assert.ok(sync.includes(".from('profiles')")&&sync.includes(".from('academy_memb
 assert.ok(sync.includes("membership.role === 'owner' || membership.role === 'admin'")&&sync.includes(".from(table)")&&sync.includes(".eq('membership_id', membership.id)"),'Role and stable person ID must come from trusted membership/domain rows, not client metadata.');
 assert.ok(sync.includes("if (!config) throw new Error")&&sync.includes("await supabase.auth.signOut()")&&!sync.includes('SUPABASE_SERVICE_ROLE_KEY'),'Auth configuration failures must be explicit; invalid memberships must be signed out and no service-role key may enter the browser.');
 assert.ok(!app.includes('allowDemo={demoMode}')&&app.includes("demoMode&&import.meta.env.VITE_ACADEMY_DEMO_ACCESS?.trim()==='true'&&<section className=\"demo-access\"")&&app.includes('demoUsers.map(demo=>')&&app.includes('onLogin(demo)')&&!app.includes('setEmail(u.email);setPassword(')&&app.includes("if(demoMode&&demo&&password==='ward123')")&&app.includes('if(authConfigured){try{const identity=await signInAcademy(email,password)'),'Login must expose quick demo role access only in development mode; configured accounts continue using Supabase Auth.');
-assert.ok(app.includes("const authScope=demoUser?'demo':authConfigured?(user?.authUserId||user?.id||'anonymous')")&&app.includes('authConfigured&&!demoUser?')&&app.includes('keyRef.current!==key')&&app.includes('readStoredState(key,initialRef.current)'),'Persisted state must reload safely when the active Auth identity changes, share demo state across demo roles, and isolate real accounts.');
+assert.ok(app.includes("const authScope=demoUser?'demo':authConfigured?(user?.authUserId||user?.id||'anonymous')")&&app.includes('authConfigured&&!demoUser?')&&persistedState.includes('keyRef.current!==key')&&persistedState.includes('readStoredState(key,initialRef.current)'),'Persisted state must reload safely when the active Auth identity changes, share demo state across demo roles, and isolate real accounts.');
 assert.ok(app.includes('ward-profile-v1-${role}-${userId}')&&app.includes('userId={user.id}')&&app.includes('ward-notifications-auth-${user.authUserId||user.id}')&&app.includes('ward-people-auth-${authScope}'),'Profile, notifications and app records must be partitioned by stable account identity.');
 assert.ok(sync.includes('readOutbox().filter(item => item.storageKey.includes(`-auth-${activeAuthUserId}`))')&&sync.includes('البيانات القديمة محفوظة محليًا')&&!sync.includes("operation_type: 'ui_state_snapshot'"),'Legacy snapshots remain local to the active account; only typed domain operations are uploaded.');
 console.log('PASS: Supabase Auth identity, active membership, role mapping and demo isolation contracts.');
@@ -270,7 +273,7 @@ console.log('PASS: explicit menu, contained drawer, Arabic zero, journal dates, 
 
 
 // Session scheduling rejects past times and duration overlaps for either teacher or student.
-assert.ok(app.includes('function hasScheduleConflict(sessions:SessionRecord[]') && app.includes('start<existingEnd&&existingStart<end'),'Session scheduling must detect overlapping time ranges, not only identical start times.');
+assert.ok(appAndSession.includes('function hasScheduleConflict(sessions:SessionRecord[]') && appAndSession.includes('start<existingEnd&&existingStart<end'),'Session scheduling must detect overlapping time ranges, not only identical start times.');
 assert.ok(app.includes('لا يمكن إنشاء حصة في موعد سابق أو بدأ بالفعل.') && app.includes('أحد الطلاب المختارين'),'Session creation must reject past times and student as well as teacher conflicts.');
 console.log('PASS: past-session and overlapping teacher/student schedule validation.');
 
@@ -299,7 +302,7 @@ assert.ok(app.includes('requestError&&<small className="form-hint" role="alert">
 console.log('PASS: student postponement request validation.');
 
 // Session lifecycle handlers and controls enforce real schedule windows.
-assert.ok(app.includes('function canStartSession(session')&&app.includes('function canFinishSession(session')&&app.includes('function canMarkAttendance(session'),'Session start, finish and attendance require time-window helpers.');
+assert.ok(appAndSession.includes('function canStartSession(session')&&appAndSession.includes('function canFinishSession(session')&&appAndSession.includes('function canMarkAttendance(session'),'Session start, finish and attendance require time-window helpers.');
 assert.ok(app.includes("status==='completed'&&!canFinishSession(session)")&&app.includes('!canMarkAttendance(session)'),'Lifecycle handlers must reject out-of-window transitions.');
 assert.ok(app.includes('disabled={!canStartSession(session)}')&&app.includes('disabled={!attendanceStatus||!canMarkAttendance(session)}'),'Time-gated controls must be disabled outside their allowed window.');
 console.log('PASS: session lifecycle time-window enforcement.');
@@ -314,7 +317,7 @@ console.log('PASS: certificate criteria and isolated print layout.');
 // Group capacity is explicit and enforced before generating any recurring sessions.
 assert.ok(app.includes('capacity?:number')&&app.includes('students.length>Number(groupCapacity)')&&app.includes('سعة الحلقة المحددة'),'Group creation must enforce its declared capacity after ID-based roster resolution.');
 assert.ok(app.includes('value={groupTeacherId}')&&app.includes('value={groupStudentIds}')&&app.includes('value={sessionStudentId}')&&app.includes('value={sessionTeacherId}'),'Admin roster selectors must submit stable IDs, not display names.');
-assert.ok(app.includes('sameTeacher=candidate.teacherId&&existing.teacherId?candidate.teacherId===existing.teacherId')&&app.includes('candidate.studentIds.some(id=>assignedIds.includes(id))'),'Schedule conflict checks must compare stable teacher/student IDs when available.');
+assert.ok(appAndSession.includes('sameTeacher=candidate.teacherId&&existing.teacherId?candidate.teacherId===existing.teacherId')&&appAndSession.includes('candidate.studentIds.some(id=>assignedIds.includes(id))'),'Schedule conflict checks must compare stable teacher/student IDs when available.');
 // Chat messages carry their actual sender and direction is based on role, not message index.
 assert.ok(app.includes('function encodeChatMessage(role:')&&app.includes('function decodeChatMessage(raw:string)')&&app.includes('data-sender-role={item.role}'),'Chat messages must persist sender identity and role metadata.');
 assert.ok(app.includes('item.role===senderRole?\'mine\':\'\'' )&&!app.includes("i%2===0?'bubble mine':'bubble'"),'Chat bubble direction must follow sender role, not alternating order.');
@@ -328,7 +331,7 @@ console.log('PASS: local account disable/enable guard.');
 assert.ok(!app.includes('الاسم مستخدم بالفعل في حساب آخر؛ اختر اسمًا مميزًا لتجنب خلط السجلات.')&&app.includes('created.personId')&&app.includes('createAcademyMember'),'Duplicate display names are allowed; each invited person must be stored under the server-issued stable person ID.');
 assert.ok(sync.includes("functions.invoke('admin-create-member'")&&inviteFunction.includes('auth.admin.inviteUserByEmail')&&inviteFunction.includes('auth.getUser()')&&inviteFunction.includes('callerMembership.role')&&inviteFunction.includes('created_by: callerId'),'Admin invitations must use a server-side Auth invite after verifying the caller is an active academy owner/admin.');
 assert.ok(inviteFunction.includes('SUPABASE_SERVICE_ROLE_KEY')&&inviteFunction.includes('SUPABASE_SECRET_KEY')&&!app.includes('SUPABASE_SERVICE_ROLE_KEY'),'Secret Auth administration credentials must exist only in the Edge Function, never in browser code.');
-assert.ok(app.includes("function canJoinSession(session")&&app.includes('15*60*1000'),'Zoom links must be gated by the 15-minute pre-session window.');
+assert.ok(appAndSession.includes("function canJoinSession(session")&&appAndSession.includes('15*60*1000'),'Zoom links must be gated by the 15-minute pre-session window.');
 console.log('PASS: duplicate-name prevention and Zoom time window guards.');
 
 assert.ok(app.includes("dueDate<dateKey(new Date())")&&app.includes("(i.studentId?i.studentId===studentId:i.student===student)&&i.status!=='paid'&&i.amount===value&&i.dueDate===dueDate"),'Invoice creation must reject past due dates and duplicate unpaid invoices.');
@@ -341,7 +344,7 @@ assert.ok(app.includes("uiText('المستوى الأول','Level 1')")===false&
 assert.ok(app.includes("uiText('حفظ التعديلات','Save changes')")&&app.includes("uiText('السجل الأكاديمي','Academic record')")&&app.includes("uiText('الطلاب المسندون','Assigned students')"),'Academic profile controls and teacher metrics must be localized in English.');
 console.log('PASS: profile claims and visible controls are safe and bilingual.');
 
-assert.ok(app.includes("new CustomEvent('ward-local-state',{detail:{key,value}})")&&app.includes("window.addEventListener('ward-local-state',onLocalState)"),'Shared local domains must synchronize across components in the same tab, including notifications and profile state.');
+assert.ok(persistedState.includes("new CustomEvent('ward-local-state',{detail:{key,value}})")&&persistedState.includes("window.addEventListener('ward-local-state',onLocalState)"),'Shared local domains must synchronize across components in the same tab, including notifications and profile state.');
 console.log('PASS: same-tab shared state synchronization.');
 
 
@@ -467,7 +470,7 @@ console.log('PASS: owner drawer containment and left-to-right appbar action orde
  assert.ok(app.includes('setSessions(rows=>rows.length?rows:initialSessions)')&&app.includes('setAssessments(rows=>rows.length?rows:initialAssessments)')&&app.includes('setChatThreads(rows=>{const seeded=loadInitialChatThreads();return {...seeded,...rows,s1:Array.isArray(rows.s1)&&rows.s1.length?rows.s1:seeded.s1}})'),'Existing empty demo caches must be hydrated with fixtures instead of remaining blank.');
  assert.ok(app.includes('seedDate(-2)')&&app.includes('seedTimestamp(-2)'),'Demo attendance, journal and assessment dates must remain relative to runtime date.');
  assert.ok(!app.includes('enqueueLocalSnapshot(key,value)'),'Whole-state local snapshots must not be queued as domain synchronization.');
-assert.ok(app.includes("function safeSessionText(value:unknown,fallback:string)")&&app.includes("function safeSessionTime(time:unknown,duration:unknown,missingTime:string,missingDuration:string,minuteLabel:string)")&&app.includes("function safeSessionDay(date:unknown,fallback:string)")&&app.includes("safeSessionDay(s.date,uiText('التاريخ غير محدد','Date not set'))")&&app.includes("safeSessionTime(s.time,s.duration,uiText('الوقت غير محدد','Time not set'),uiText('المدة غير محددة','Duration not set'),uiText('دقيقة','min'))"),'Teacher-facing session summaries must guard missing title/date/time/duration metadata with localized fallbacks instead of rendering undefined.');
+assert.ok(appAndSession.includes("function safeSessionText(value:unknown,fallback:string)")&&appAndSession.includes("function safeSessionTime(time:unknown,duration:unknown,missingTime:string,missingDuration:string,minuteLabel:string)")&&appAndSession.includes("function safeSessionDay(date:unknown,fallback:string)")&&app.includes("safeSessionDay(s.date,uiText('التاريخ غير محدد','Date not set'))")&&app.includes("safeSessionTime(s.time,s.duration,uiText('الوقت غير محدد','Time not set'),uiText('المدة غير محددة','Duration not set'),uiText('دقيقة','min'))"),'Teacher-facing session summaries must guard missing title/date/time/duration metadata with localized fallbacks instead of rendering undefined.');
 
  assert.ok(app.includes('useEffect(()=>{if(!demoUser)return;setPeople(current=>{const known=new Set(current.map(person=>person.email.toLowerCase()))')&&app.includes('useEffect(()=>{if(!demoUser)return;setPeople(rows=>{const known=new Set(rows.map(r=>r.email.toLowerCase()))'),'No demo people may be auto-injected outside the explicit demo identity.');
 assert.ok(!app.includes("path=\"/guardian/*\"")&&!app.includes("بوابة ولي الأمر")&&!app.includes("role:'guardian'")&&!app.includes("guardianStudentId"),'Retired guardian role must not expose an app route, role selector, or account-creation flow.');
@@ -489,7 +492,7 @@ assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes
 
 // Zoom and Google Meet are first-class meeting providers; no fabricated links or implied provider availability.
 {
- const appSource=app;
+ const appSource=appAndSession;
  assert.ok(appSource.includes("function isValidMeetUrl(value:string)")&&appSource.includes("function isValidMeetingUrl(value:string,provider?:'zoom'|'meet')"),'Meeting provider validation must distinguish official Zoom and Google Meet hosts.');
  assert.ok(appSource.includes("meetingProvider?:'zoom'|'meet'")&&appSource.includes('Google Meet URL')&&appSource.includes("isValidMeetingUrl(meetingUrl,meetingProvider)"),'Teachers/admins must choose a provider and see an explicit not-configured state when no meeting link exists.');
  assert.ok(appSource.includes('function MeetingJoinControl({session,role}:')&&appSource.includes('meetingStateLabel(session,verification,role===\'admin\')')&&appSource.includes('meetingJoinLabel()')&&appSource.includes('canJoinSession(session,verification)')&&appSource.includes('verifyAcademySessionMeetingJoin(session.id)'),'Calendar and teacher actions must validate and label the configured provider with role-aware meeting states.');

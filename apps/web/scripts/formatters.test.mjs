@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { dateKey, formatDigits, formatPendingCount, formatScoreDigits, personInitial, normalizeVerseRange, normalizeJournalText, formatTime, journalDateLabel } from '../src/lib/formatters.ts'
+import { dateKey, formatDigits, formatPendingCount, formatScoreDigits, personInitial, normalizeVerseRange, normalizeJournalText, formatTime, journalDateLabel, formatIntlDate, formatIntlNumber, formatIntlCurrency } from '../src/lib/formatters.ts'
 
 test('date keys use local calendar components and zero padding',()=>{
   assert.equal(dateKey(new Date(2026,11,4,12)), '2026-12-04')
@@ -37,4 +37,12 @@ test('English localization formats verse ranges and homework copy',()=>{
   assert.equal(normalizeVerseRange('الآيات من ١ إلى ٥','en'),'Verses 1–5')
   assert.equal(normalizeJournalText('مراجعة الآيات ١–٥.','en'),'Review verses 1–5.')
   assert.equal(journalDateLabel('2026-12-04','en'),'Dec 4, 2026')
+})
+
+
+test('shared Intl date, number and currency formatters respect the selected locale',()=>{
+  assert.equal(formatIntlDate('2026-12-04','en'),new Intl.DateTimeFormat('en-US',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date('2026-12-04T12:00:00Z')))
+  assert.equal(formatIntlNumber(12345.6,'en'),new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(12345.6))
+  assert.equal(formatIntlCurrency(1250,'USD','en'),new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(1250))
+  assert.equal(formatIntlNumber(12345.6,'ar'),new Intl.NumberFormat('ar-EG',{maximumFractionDigits:2}).format(12345.6))
 })

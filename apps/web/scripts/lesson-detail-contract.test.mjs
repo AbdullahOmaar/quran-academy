@@ -1,8 +1,10 @@
 import test from 'node:test';
+import { readStyleSource } from './style-source.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
-const styles=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
+const sessionUtils=readFileSync(new URL('../src/lib/session-utils.ts',import.meta.url),'utf8');
+const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8')+'\n'+sessionUtils;
+const styles=readStyleSource();
 const sync=readFileSync(new URL('../src/lib/sync.tsx',import.meta.url),'utf8');
 const migration=readFileSync(new URL('../../../supabase/migrations/20261216001638_session_meeting_join_eligibility.sql',import.meta.url),'utf8');
 const migrationTest=readFileSync(new URL('../../../supabase/tests/os209_meeting_join_eligibility.sql',import.meta.url),'utf8');
@@ -27,8 +29,8 @@ test('lesson join action uses role-aware copy and server eligibility',()=>{
  const end=app.indexOf('export default function App()',start);
  assert.ok(start>=0&&end>start);
  const page=app.slice(start,end);
- assert.match(app,/function meetingJoinLabel\(\)/);
- assert.match(app,/function canJoinSession\(session:SessionRecord,verification:/);
+ assert.match(sessionUtils,/export function meetingJoinLabel\(\)/);
+ assert.match(sessionUtils,/export function canJoinSession\(session:SessionRecord,verification:/);
  assert.match(page,/verifyAcademySessionMeetingJoin\(session\.id\)/);
  assert.match(page,/meetingJoinLabel\(\)/);
 assert.match(page,/meetingStateLabel\(session,meetingVerification,isAdmin\)/);

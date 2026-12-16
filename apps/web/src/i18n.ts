@@ -84,3 +84,13 @@ export function translate(language: Language, key: TranslationKey): string {
 export function readLanguage(): Language {
   try { return localStorage.getItem('ward-language-v1') === 'en' ? 'en' : 'ar' } catch { return 'ar' }
 }
+
+
+/** Test-only pseudo locale. It is intentionally excluded from Language and production selectors. */
+export type TestLanguage = Language | 'qps'
+
+export function translateTestLocale(language:TestLanguage,key:TranslationKey):string{
+  if(language!=='qps')return translate(language,key)
+  const source=translations.en[key]
+  return '［'+source.replace(/[aeiou]/gi,letter=>letter+letter)+'］'
+}

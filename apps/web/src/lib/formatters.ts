@@ -21,3 +21,21 @@ export function normalizeJournalText(value:string,language:'ar'|'en'='ar'){if(la
 export function formatTime(value:string){return formatDigits(value)}
 
 export function journalDateLabel(value:string,language:'ar'|'en'='ar'){const normalized=value.replace(/[\u200e\u200f\u202a-\u202e]/g,'').replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));let year=0,month=0,day=0;const iso=normalized.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);const local=normalized.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);const arabic=normalized.match(/^(\d{1,2})\s+([ء-ي]+)\s+(\d{4})$/);const months:Record<string,number>={'يناير':1,'فبراير':2,'مارس':3,'أبريل':4,'ابريل':4,'مايو':5,'يونيو':6,'يوليو':7,'أغسطس':8,'اغسطس':8,'سبتمبر':9,'أكتوبر':10,'اكتوبر':10,'نوفمبر':11,'ديسمبر':12};if(iso){year=Number(iso[1]);month=Number(iso[2]);day=Number(iso[3])}else if(local){day=Number(local[1]);month=Number(local[2]);year=Number(local[3])}else if(arabic&&months[arabic[2]]){day=Number(arabic[1]);month=months[arabic[2]];year=Number(arabic[3])}else return value;const date=new Date(year,month-1,day,12);if(date.getFullYear()!==year||date.getMonth()!==month-1||date.getDate()!==day)return value;return language==='en'?new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'}).format(date):`${formatDigits(String(day).padStart(2,'0'))}/${formatDigits(String(month).padStart(2,'0'))}/${formatDigits(String(year))}`}
+
+
+/** Locale-aware date formatting shared by public and authenticated views. */
+export function formatIntlDate(value:Date|string,language:'ar'|'en'='ar'){
+  const date=value instanceof Date?value:/^\d{4}-\d{2}-\d{2}$/.test(value)?new Date(value+'T12:00:00Z'):new Date(value)
+  if(!Number.isFinite(date.getTime()))return typeof value==='string'?value:''
+  return new Intl.DateTimeFormat(language==='ar'?'ar-EG':'en-US',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(date)
+}
+
+/** Locale-aware number formatting; keep numeric values unlocalized in storage. */
+export function formatIntlNumber(value:number,language:'ar'|'en'='ar'){
+  return new Intl.NumberFormat(language==='ar'?'ar-EG':'en-US',{maximumFractionDigits:2}).format(value)
+}
+
+/** Locale-aware currency formatting; the caller supplies the academy-managed currency code. */
+export function formatIntlCurrency(value:number,currency:string,language:'ar'|'en'='ar'){
+  return new Intl.NumberFormat(language==='ar'?'ar-EG':'en-US',{style:'currency',currency}).format(value)
+}

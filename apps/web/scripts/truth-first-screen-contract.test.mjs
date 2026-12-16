@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
+import { readStyleSource } from './style-source.mjs';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const read = (relative) => readFileSync(new URL(relative, import.meta.url), 'utf8');
-const app = read('../src/App.tsx');
+const app = read('../src/App.tsx')+'\n'+read('../src/lib/session-utils.ts')+'\n'+read('../src/PublicSiteSections.tsx');
 const sync = read('../src/lib/sync.tsx');
-const styles = read('../src/styles.css');
+const styles = readStyleSource();
 const plansAdmin = read('../src/PlansAdmin.tsx');
 const secretPreflight = read('./live-demo-secrets-preflight.mjs');
 const authenticatedCapture = read('./live-filled-demo-390.mjs');
