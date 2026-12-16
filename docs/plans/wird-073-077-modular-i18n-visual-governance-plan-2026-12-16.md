@@ -242,3 +242,9 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 - visual-layout.mjs already iterates all three roles at 360/390/768/1440 and captures screenshots; responsive-geometry.mjs is the shared width assertion and responsive-geometry.test.mjs already proves 391px fails at 390px. These are retained rather than duplicated.
 - The admin Bottom Sheet check was skipped on PRs because it was wired only to push main. The correction runs the same 390px check against the deterministic PR preview, and against the deployed site on main. The fixture result is explicitly not labelled production-live.
 - Added shared Intl date/number/currency formatters and locale assertions. Added a qps test-only translation helper; Language remains strictly ar | en, so qps cannot appear in the production selector.
+
+
+## CI correction — restore public pricing and inquiry sections
+
+- After the sync type restoration, source inspection found `PublicPlans`, `PublicInquirySection`, `PublicFaq`, and `languageLocale` were absent from App.tsx even though `HomePage` still renders them. This would break the public plans/inquiry experience and violates dynamic admin-managed pricing.
+- Restore those exact components/helpers from the current main baseline immediately before `HomePage`; keep the admin-loaded plan catalogue and existing inquiry service. Do not replace with hardcoded prices or static content.
