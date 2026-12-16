@@ -25,7 +25,7 @@ export function journalDateLabel(value:string,language:'ar'|'en'='ar'){const nor
 
 /** Locale-aware date formatting shared by public and authenticated views. */
 export function formatIntlDate(value:Date|string,language:'ar'|'en'='ar'){
-  const date=value instanceof Date?value:/^\\d{4}-\\d{2}-\\d{2}$/.test(value)?new Date(value+'T12:00:00Z'):new Date(value)
+  const date=value instanceof Date?value:/^\d{4}-\d{2}-\d{2}$/.test(value)?new Date(value+'T12:00:00Z'):new Date(value)
   if(!Number.isFinite(date.getTime()))return typeof value==='string'?value:''
   return new Intl.DateTimeFormat(language==='ar'?'ar-EG':'en-US',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(date)
 }
