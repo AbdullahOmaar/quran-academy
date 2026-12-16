@@ -8,7 +8,7 @@ self.addEventListener('activate',event=>{event.waitUntil((async()=>{for(const ke
 self.addEventListener('fetch',event=>{
  const request=event.request;if(request.method!=='GET')return;
  const url=new URL(request.url);if(url.origin!==self.location.origin)return;
- if(PRIVATE_PATHS.some(pattern=>pattern.test(url.pathname)))return;
+ if(PRIVATE_PATHS.some(prefix=>url.pathname.startsWith(prefix)))return;
  if(request.mode==='navigate'){
   event.respondWith((async()=>{try{const response=await fetch(request);if(response.ok){const cache=await caches.open(SHELL_CACHE);await cache.put('/index.html',response.clone())}return response}catch{return (await caches.match('/index.html'))||(await caches.match('/offline.html'))}})());return;
  }
