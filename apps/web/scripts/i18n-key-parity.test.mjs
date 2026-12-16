@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { inspectI18nSource, validateLocaleKeys } from './i18n-key-parity.mjs'
 import { translateTestLocale } from '../src/i18n.ts'
-import { translateTestLocale } from '../src/i18n.ts'
 
 const source=fs.readFileSync(new URL('../src/i18n.ts',import.meta.url),'utf8')
 
