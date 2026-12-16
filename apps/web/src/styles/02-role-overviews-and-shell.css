@@ -179,7 +179,7 @@ body:has(#academy-drawer.sidebar.open) .mobile-bottom-nav{z-index:60!important;}
 .app-topbar .top-translate-toggle:focus-visible,.app-topbar .notification-wrap .top-icon:focus-visible{outline:2px solid #477e70;outline-offset:3px;border-radius:50%}
 .app-topbar .notification-wrap .top-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:#73877e;cursor:pointer;}
 .app-topbar .notification-wrap .top-icon svg{stroke-width:1.7}
-.app-topbar .notification-wrap .top-icon .notification-dot{position:absolute;top:7px;right:7px;width:5px;height:5px;border:0;border-radius:50%;background:#c89d5d;box-shadow:none;}
+
 .top-actions{gap:12px;}
 @media(max-width:720px){.app-topbar .top-translate-toggle,.app-topbar .notification-wrap .top-icon{flex-basis:34px;width:34px;height:34px}.top-actions{gap:9px}}
 

@@ -40,14 +40,12 @@ export default function LiveMushafPanel({ sessionId, role, words, initialWordId,
       if (!active) return
       setConnection(status)
       if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-        setError(uiText('تعذّر الاتصال بالمصحف الحي حاليًا. حاول لاحقًا.', 'Live Mushaf connection is temporarily unavailable. Please try again later.'))
-      } else if (status === 'SUBSCRIBED') {
-        setError('')
-      }
+        setError(uiText('تعذّر الاتصال بالمصحف الحي حاليًا. حاول لاحقًا.', 'Live Mushaf connection is temporarily unavailable. Please try later.'))
+      } else if (status === 'SUBSCRIBED') setError('')
     }).then(stop => { if (active) unsubscribe = stop; else stop() }).catch(() => {
       if (active) {
         setConnection('UNAVAILABLE')
-        setError(uiText('المصحف الحي غير متاح حاليًا. سيظهر بعد اكتمال إعداد المصدر المعتمد.', 'Live Mushaf is currently unavailable. It will appear once the approved source is ready.'))
+        setError(uiText('المصحف الحي غير متاح حاليًا. سيظهر بعد اكتمال إعداد المصدر المعتمد.', 'Live Mushaf is unavailable until the approved corpus is configured.'))
       }
     })
     return () => { active = false; unsubscribe?.() }
@@ -63,26 +61,29 @@ export default function LiveMushafPanel({ sessionId, role, words, initialWordId,
       setSelectedId(word.id)
       onSelectWord?.(word)
     } catch {
-      setError(uiText('تعذّرت مزامنة موضع القراءة حاليًا. لم يتم تأكيد الإرسال؛ حاول مجددًا.', 'The reading position could not be synced. It was not confirmed; please try again.'))
+      setError(uiText('تعذّرت مزامنة موضع القراءة. لم يتم تأكيد الإرسال؛ حاول مجددًا.', 'The reading position was not confirmed. Please try again.'))
     }
   }
 
-  return <section dir={document.documentElement.lang === 'en' ? 'ltr' : 'rtl'} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label={uiText('المصحف الحي', 'Live Mushaf')}>
-    <header className="mb-4 flex items-center justify-between gap-3">
-      <div><p className="text-xs font-semibold text-emerald-700">وِرد · {uiText('المصحف الحي', 'Live Mushaf')}</p><h2 className="mt-1 text-lg font-bold text-slate-900">{role === 'teacher' ? uiText('اختر موضع القراءة', 'Choose a reading position') : uiText('موضع قراءة المعلم', 'Teacher reading position')}</h2></div>
+  return <section className="lesson-detail-card live-mushaf-panel" aria-label={uiText('المصحف الداخلي','Internal Mushaf')}>
+    <header className="live-mushaf-header">
+      <div>
+        <p className="live-mushaf-kicker">وِرد · {uiText('المصحف الداخلي','Internal Mushaf')}</p>
+        <h2>{role === 'teacher' ? uiText('موضع القراءة الحالي','Current reading position') : uiText('قراءة المعلم الآن','Teacher’s current reading')}</h2>
+      </div>
       {!words.length
-        ? <span className="feature-coming-soon">{uiText('قريبًا', 'Coming soon')}</span>
-        : <span className={`rounded-full px-3 py-1 text-xs font-semibold ${connection === 'SUBSCRIBED' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{connection === 'SUBSCRIBED' ? uiText('متصل', 'Connected') : connection === 'CONNECTING' ? uiText('جارٍ الاتصال', 'Connecting') : uiText('المزامنة غير متاحة حاليًا', 'Sync is currently unavailable')}</span>}
+        ? <span className="feature-coming-soon">{uiText('قريبًا','Coming soon')}</span>
+        : <span className={connection === 'SUBSCRIBED' ? 'live-mushaf-connection is-connected' : 'live-mushaf-connection'}>{connection === 'SUBSCRIBED' ? uiText('متصل','Connected') : connection === 'CONNECTING' ? uiText('جارٍ الاتصال','Connecting') : uiText('المزامنة غير متاحة','Sync unavailable')}</span>}
     </header>
-    {role === 'student' && remoteWord && <p className="mb-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">{uiText('المعلم يقرأ الآن:', 'Teacher is reading:')} {remoteWord.ayahLabel || `${uiText('السورة', 'Surah')} ${remoteWord.surahId} · ${uiText('الآية', 'Ayah')} ${remoteWord.ayahNumber}`}</p>}
-    {words.length ? <div className="flex flex-wrap gap-2" aria-label={uiText('كلمات الآيات', 'Ayah words')}>
-      {words.map(word => <button key={word.id} type="button" disabled={role !== 'teacher' || connection !== 'SUBSCRIBED'} onClick={() => void chooseWord(word)} aria-pressed={selectedId === word.id} className={`rounded-xl border px-3 py-2 text-lg transition ${selectedId === word.id ? 'border-emerald-600 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-100' : 'border-slate-200 bg-white text-slate-800'} disabled:cursor-not-allowed disabled:opacity-60`}>{word.text}</button>)}
-    </div> : <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm leading-7 text-slate-600" role="status">
-      <span className="feature-coming-soon">{uiText('قريبًا', 'Coming soon')}</span>
-      <p>{uiText('سيُفعّل المصحف الحي بعد اعتماد مصدر كلمات موثّق ومرخّص للرواية المختارة. لن نعرض نصًا أو معرّفات تجريبية.', 'Live Mushaf will be enabled after a verified, licensed word source is approved for the selected riwayah. No unverified text or placeholder IDs are shown.')}</p>
+    {role === 'student' && remoteWord && <p className="live-mushaf-current">{uiText('المعلم يقرأ الآن:','Teacher is reading:')} {remoteWord.ayahLabel || uiText('السورة','Surah')+' '+remoteWord.surahId+' · '+uiText('الآية','Ayah')+' '+remoteWord.ayahNumber}</p>}
+    {words.length ? <div className="live-mushaf-words" aria-label={uiText('كلمات الآيات','Ayah words')}>
+      {words.map(word => <button key={word.id} type="button" disabled={role !== 'teacher' || connection !== 'SUBSCRIBED'} onClick={() => void chooseWord(word)} aria-pressed={selectedId === word.id} className={selectedId === word.id ? 'live-mushaf-word is-current' : 'live-mushaf-word'}>{word.text}</button>)}
+    </div> : <div className="empty live-mushaf-empty" role="status">
+      <span className="live-mushaf-bookmark" aria-hidden="true">۞</span>
+      <div><b>{uiText('المصحف قيد التجهيز','Mushaf setup in progress')}</b><p>{uiText('سيُفعّل تعليم الكلمة الحالية بعد اعتماد نص حفص كامل من مصدر موثّق ومرخّص. لن نعرض نصًا قرآنيًا أو كلمات تجريبية.','Word-by-word highlighting will be enabled after a complete, verified and licensed Hafs corpus is approved. No placeholder Quran text will be shown.')}</p></div>
     </div>}
-    {selectedWord && <p className="mt-3 text-xs text-slate-500">{selectedWord.ayahLabel || `${uiText('السورة', 'Surah')} ${selectedWord.surahId} · ${uiText('الآية', 'Ayah')} ${selectedWord.ayahNumber}`}</p>}
-    {error && <p role="status" className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{error}</p>}
-    {role === 'teacher' && <p className="mt-3 text-xs text-slate-500">{uiText('اختيار الكلمة يرسل موضع القراءة للطالب بعد تأكيد الخادم.', 'Selecting a word sends the reading position to the student only after server acknowledgement.')}</p>}
+    {selectedWord && <p className="live-mushaf-location">{selectedWord.ayahLabel || uiText('السورة','Surah')+' '+selectedWord.surahId+' · '+uiText('الآية','Ayah')+' '+selectedWord.ayahNumber}</p>}
+    {error && <p role="status" className="live-mushaf-error">{error}</p>}
+    {role === 'teacher' && words.length > 0 && <p className="live-mushaf-help">{uiText('اختيار الكلمة يرسل موضع القراءة للطالب بعد تأكيد الخادم.','Selecting a word sends the reading position after server acknowledgement.')}</p>}
   </section>
 }

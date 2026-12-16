@@ -37,7 +37,7 @@ function FormPresentationPolicy(){
           const scrollSurface=(form.parentElement?.classList.contains('panel')?form.parentElement:form) as HTMLElement;
           const controls=form.querySelectorAll('input:not([type="hidden"]),select,textarea,button[type="submit"]');
           // Compact forms use bounded Bottom Sheets; crowded editors become dedicated page surfaces.
-          details.dataset.os223Presentation=controls.length>=7?'page':'sheet';
+          details.dataset.os223Presentation=form.classList.contains('assessment-sheet-form')?'sheet':controls.length>=7?'page':'sheet';
           if(details.dataset.os223Bound!=='true'){
             details.dataset.os223Bound='true';
             let touchStartY=0;

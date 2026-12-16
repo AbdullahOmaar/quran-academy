@@ -388,115 +388,6 @@ export function getClient(config: SyncConfig): any {
   }
   return client
 }
-export type AcademyTeacherAvailabilitySlot = {
-  id: string
-  weekday: number
-  startsLocal: string
-  endsLocal: string
-  isActive: boolean
-}
-
-async function getTeacherAvailabilityContext(expectedTeacherId: string) {
-  const config = readConfig()
-  if (!config) throw new Error(localized('إعدادات التوافر غير متاحة حاليًا.','Availability settings are not configured.'))
-  const supabase = getClient(config)
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
-  if (authError || !user) throw new Error(localized('سجّل الدخول بحساب المعلم لإدارة أوقات التوافر.','Sign in with your teacher account to manage availability.'))
-  const { data: membership, error: membershipError } = await supabase.from('academy_memberships')
-    .select('id,role,is_active')
-    .eq('academy_id', config.academyId)
-    .eq('user_id', user.id)
-    .eq('is_active', true)
-    .maybeSingle()
-  if (membershipError || !membership?.id || membership.role !== 'teacher') throw new Error(localized('لا توجد عضوية معلم نشطة لهذا الحساب.','No active teacher membership was found for this account.'))
-  const { data: teacher, error: teacherError } = await supabase.from('teachers')
-    .select('id,timezone')
-    .eq('academy_id', config.academyId)
-    .eq('membership_id', membership.id)
-    .maybeSingle()
-  if (teacherError || !teacher?.id || teacher.id !== expectedTeacherId) throw new Error(localized('تعذر التحقق من ملف المعلم الحالي.','Could not verify the current teacher profile.'))
-  return { supabase, academyId: config.academyId, teacherId: teacher.id, timezone: teacher.timezone || 'Africa/Cairo' }
-}
-
-export async function loadAcademyTeacherAvailability(expectedTeacherId: string): Promise<{ slots: AcademyTeacherAvailabilitySlot[]; timezone: string }> {
-  const context = await getTeacherAvailabilityContext(expectedTeacherId)
-  const { data, error } = await context.supabase.from('teacher_availability')
-    .select('id,weekday,starts_local,ends_local,is_active')
-    .eq('academy_id', context.academyId)
-    .eq('teacher_id', context.teacherId)
-    .eq('is_active', true)
-    .order('weekday', { ascending: true })
-    .order('starts_local', { ascending: true })
-  if (error) throw new Error(localized('تعذر تحميل جدول التوافر. حاول مرة أخرى.','Could not load the availability schedule. Please try again.'))
-  return {
-    timezone: context.timezone,
-    slots: (data || []).map((row: any) => ({
-      id: row.id,
-      weekday: Number(row.weekday),
-      startsLocal: String(row.starts_local).slice(0, 5),
-      endsLocal: String(row.ends_local).slice(0, 5),
-      isActive: row.is_active === true,
-    })),
-  }
-}
-
-export async function saveAcademyTeacherAvailability(expectedTeacherId: string, input: Array<{ weekday: number; startsLocal: string; endsLocal: string }>): Promise<AcademyTeacherAvailabilitySlot[]> {
-  const context = await getTeacherAvailabilityContext(expectedTeacherId)
-  const normalized = input.map(slot => ({
-    weekday: Number(slot.weekday),
-    startsLocal: slot.startsLocal.trim().slice(0, 5),
-    endsLocal: slot.endsLocal.trim().slice(0, 5),
-  }))
-  if (normalized.some(slot => !Number.isInteger(slot.weekday) || slot.weekday < 0 || slot.weekday > 6 || !/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(slot.startsLocal) || !/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(slot.endsLocal) || slot.endsLocal <= slot.startsLocal)) {
-    throw new Error(localized('راجع اليوم ووقت البداية والنهاية لكل فترة.','Check the weekday, start time, and end time for every availability window.'))
-  }
-  if (!normalized.length) throw new Error(localized('أضف فترة توافر واحدة على الأقل حتى لا يصبح الجدول مفتوحًا بلا قيود.','Add at least one availability window so the schedule does not become unrestricted.'))
-  const keys = new Set<string>()
-  for (const slot of normalized) {
-    const key = [slot.weekday, slot.startsLocal, slot.endsLocal].join('|')
-    if (keys.has(key)) throw new Error(localized('هناك فترة مكررة في الجدول.','The availability schedule contains a duplicate time window.'))
-    keys.add(key)
-  }
-  const byDay = new Map<number, typeof normalized>()
-  for (const slot of normalized) byDay.set(slot.weekday, [...(byDay.get(slot.weekday) || []), slot])
-  for (const daySlots of byDay.values()) {
-    const ordered = [...daySlots].sort((a, b) => a.startsLocal.localeCompare(b.startsLocal))
-    for (let index = 1; index < ordered.length; index++) {
-      if (ordered[index].startsLocal < ordered[index - 1].endsLocal) throw new Error(localized('فترات اليوم متداخلة؛ عدّلها قبل الحفظ.','Time windows overlap on the same day. Adjust them before saving.'))
-    }
-  }
-
-  const { data: existing, error: existingError } = await context.supabase.from('teacher_availability')
-    .select('id,weekday,starts_local,ends_local')
-    .eq('academy_id', context.academyId)
-    .eq('teacher_id', context.teacherId)
-  if (existingError) throw new Error(localized('تعذر قراءة الجدول الحالي قبل الحفظ.','Could not read the current schedule before saving.'))
-
-  if (normalized.length) {
-    const rows = normalized.map(slot => ({
-      academy_id: context.academyId,
-      teacher_id: context.teacherId,
-      weekday: slot.weekday,
-      starts_local: slot.startsLocal,
-      ends_local: slot.endsLocal,
-      is_active: true,
-    }))
-    const { error } = await context.supabase.from('teacher_availability')
-      .upsert(rows, { onConflict: 'academy_id,teacher_id,weekday,starts_local,ends_local' })
-    if (error) throw new Error(localized('تعذر حفظ فترات التوافر. راجع اتصالك وحاول مرة أخرى.','Could not save availability windows. Check your connection and try again.'))
-  }
-
-  const desiredKeys = new Set(normalized.map(slot => [slot.weekday, slot.startsLocal, slot.endsLocal].join('|')))
-  const staleIds = (existing || []).filter((row: any) => !desiredKeys.has([Number(row.weekday), String(row.starts_local).slice(0, 5), String(row.ends_local).slice(0, 5)].join('|'))).map((row: any) => row.id)
-  if (staleIds.length) {
-    const { error } = await context.supabase.from('teacher_availability').delete()
-      .eq('academy_id', context.academyId)
-      .eq('teacher_id', context.teacherId)
-      .in('id', staleIds)
-    if (error) throw new Error(localized('تم حفظ الفترات الجديدة لكن تعذر حذف الفترات القديمة؛ أعد تحميل الجدول للمراجعة.','New windows were saved, but old windows could not be removed. Reload the schedule to review it.'))
-  }
-  return (await loadAcademyTeacherAvailability(expectedTeacherId)).slots
-}
 
 export type AcademyQuranPosition = {
   sessionId: string
@@ -1169,7 +1060,8 @@ export type AcademyWorkspaceSnapshot = {
  academyTimezone:string;
  people:Array<{id:string;authUserId:string;username:string;name:string;role:'طالب'|'معلم';email:string;active:boolean}>;
  groups:Array<{id:string;name:string;teacher:string;teacherId?:string;students:string[];studentIds:string[];capacity?:number;mode:'online'|'in_person'|'hybrid';days:string[];time:string;duration:number;meetingUrl:string;status:'active'|'paused'}>;
- sessions:Array<{id:string;title:string;student:string;studentId:string;teacher:string;teacherId:string;groupId?:string;date:string;time:string;duration:number;academyTimezone:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}>;
+ sessions:Array<{id:string;title:string;student:string;studentId:string;teacher:string;teacherId:string;groupId?:string;date:string;time:string;startsAt?:string;endsAt?:string;duration:number;academyTimezone:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}>;
+ postponements:Array<{id:string;sessionId:string;student:string;studentId?:string;sessionTitle:string;originalDate:string;originalTime:string;proposedDate:string;proposedTime:string;reason:string;status:'pending'|'approved'|'rejected';reviewNote:string;createdAt:string}>;
  attendance:Array<{id:string;sessionId:string;student:string;studentId:string;status:'present'|'absent'|'late'|'excused';markedAt:string}>;
  learning:Array<{id:string;studentId:string;teacherId?:string;sessionId?:string;date:string;type:string;surahFrom:number;ayahFrom:number;surahTo:number;ayahTo:number;notes:string;homework:string;approvalStatus:'pending'|'approved'|'rejected';approvedAt?:string}>;
  assessments:Array<{id:string;studentId:string;teacherId:string;learningRecordId:string;overall:number|null;memorization:number|null;tajweed:number|null;fluency:number|null;focus:number|null;strengths:string;improvement:string;homework:string;createdAt:string;approvalStatus:'pending'|'approved'|'rejected'}>;
@@ -1182,7 +1074,7 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
  const supabase=getClient(config);const {data:{user},error:authError}=await supabase.auth.getUser();
  if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
  const q=(table:string,columns:string)=>supabase.from(table).select(columns).eq('academy_id',config.academyId);
- const [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews,academy]=await Promise.all([
+ const [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews,postponements,academy]=await Promise.all([
   supabase.rpc('academy_visible_people',{p_academy_id:config.academyId}),
   q('halaqat','id,name,teacher_id,capacity,is_active'),
   q('enrollments','id,student_id,halaqa_id,status,starts_on,ends_on'),
@@ -1191,9 +1083,10 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
   q('learning_records','id,student_id,teacher_id,record_type,surah_from,ayah_from,surah_to,ayah_to,notes,homework,created_at,approval_status'),
   q('recitation_assessments','id,learning_record_id,student_id,teacher_id,overall_score,memorization_score,tajweed_score,fluency_score,focus_score,strengths,improvement_notes,homework,created_at'),
   q('teacher_reviews','id,teacher_id,student_id,session_id,rating,comment,is_visible,created_at'),
+  q('postponement_requests','id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at'),
   supabase.schema('quran_academy').from('academies').select('timezone').eq('id',config.academyId).single()
  ]);
- for(const result of [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews,academy])if(result.error)throw new Error(result.error.message);
+ for(const result of [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews,postponements,academy])if(result.error)throw new Error(result.error.message);
  const academyTimezone=String(academy.data?.timezone||'').trim();
  if(!academyTimezone)throw new Error(localized('المنطقة الزمنية للأكاديمية غير مهيأة.','The academy timezone is not configured.'));
  const academyDateTime=(value:string)=>{
@@ -1211,15 +1104,33 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
  });
  const sessionsOut:AcademyWorkspaceSnapshot['sessions']=(sessions.data||[]).map((s:any)=>{
   const start=new Date(s.starts_at),end=new Date(s.ends_at);const localStart=academyDateTime(s.starts_at);
-  return {id:s.id,title:s.title,studentId:s.student_id,student:personName.get(s.student_id)||localized('طالب','Student'),teacherId:s.teacher_id,teacher:personName.get(s.teacher_id)||localized('معلم','Teacher'),groupId:s.halaqa_id||undefined,date:localStart.date,time:localStart.time,duration:Math.max(1,Math.round((end.getTime()-start.getTime())/60000)),academyTimezone,mode:s.mode,meetingUrl:'',meetingProvider:s.meeting_provider,status:s.status};
+  return {id:s.id,title:s.title,studentId:s.student_id,student:personName.get(s.student_id)||localized('طالب','Student'),teacherId:s.teacher_id,teacher:personName.get(s.teacher_id)||localized('معلم','Teacher'),groupId:s.halaqa_id||undefined,date:localStart.date,time:localStart.time,startsAt:s.starts_at,endsAt:s.ends_at,duration:Math.max(1,Math.round((end.getTime()-start.getTime())/60000)),academyTimezone,mode:s.mode,meetingUrl:'',meetingProvider:s.meeting_provider,status:s.status};
  });
  const attendanceOut:AcademyWorkspaceSnapshot['attendance']=(attendance.data||[]).map((r:any)=>({id:r.id,sessionId:r.session_id,studentId:r.student_id,student:personName.get(r.student_id)||localized('طالب','Student'),status:r.status,markedAt:r.marked_at}));
  const learningOut:AcademyWorkspaceSnapshot['learning']=(learning.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id||undefined,date:r.created_at,type:r.record_type,surahFrom:r.surah_from,ayahFrom:r.ayah_from,surahTo:r.surah_to,ayahTo:r.ayah_to,notes:r.notes||'',homework:r.homework||'',approvalStatus:r.approval_status,approvedAt:r.approved_at||undefined}));
  const learningById=new Map(learningOut.map(record=>[record.id,record]));
  const assessmentsOut:AcademyWorkspaceSnapshot['assessments']=(assessments.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,learningRecordId:r.learning_record_id,overall:r.overall_score,memorization:r.memorization_score,tajweed:r.tajweed_score,fluency:r.fluency_score,focus:r.focus_score,strengths:r.strengths||'',improvement:r.improvement_notes||'',homework:r.homework||'',createdAt:r.created_at,approvalStatus:learningById.get(r.learning_record_id)?.approvalStatus||'pending'}));
  const teacherReviewsOut:AcademyWorkspaceSnapshot['teacherReviews']=(teacherReviews.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,sessionId:r.session_id,rating:r.rating,comment:r.comment||'',isVisible:Boolean(r.is_visible),createdAt:r.created_at}));
- return {academyTimezone,people,groups,sessions:sessionsOut,attendance:attendanceOut,learning:learningOut,assessments:assessmentsOut,teacherReviews:teacherReviewsOut};
+ const sessionsById=new Map(sessionsOut.map(session=>[session.id,session]));
+ const peopleByAuthId=new Map(people.map(person=>[person.authUserId,person]));
+ const postponementsOut:AcademyWorkspaceSnapshot['postponements']=(postponements.data||[]).map((r:any)=>{
+  const session=sessionsById.get(r.session_id);
+  const student=peopleByAuthId.get(r.requested_by)||people.find(person=>person.id===session?.studentId);
+  let proposed={date:session?.date||'',time:session?.time||''};
+  if(r.proposed_starts_at){
+   const instant=new Date(r.proposed_starts_at);
+   if(Number.isFinite(instant.getTime())){
+    const parts=new Intl.DateTimeFormat('en-CA',{timeZone:academyTimezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(instant);
+    const part=(type:string)=>parts.find(item=>item.type===type)?.value||'';
+    proposed={date:part('year')+'-'+part('month')+'-'+part('day'),time:part('hour')+':'+part('minute')};
+   }
+  }
+  return {id:r.id,sessionId:r.session_id,student:student?.name||localized('طالب','Student'),studentId:session?.studentId,sessionTitle:session?.title||localized('حصة','Class'),originalDate:session?.date||'',originalTime:session?.time||'',proposedDate:proposed.date,proposedTime:proposed.time,reason:r.reason||'',status:r.status,reviewNote:r.decision_note||'',createdAt:r.created_at};
+ });
+ return {academyTimezone,people,groups,sessions:sessionsOut,attendance:attendanceOut,learning:learningOut,assessments:assessmentsOut,teacherReviews:teacherReviewsOut,postponements:postponementsOut};
 }
+
+
 
 export type AcademyProfileSocial = {introVideoUrl:string;playlist:Array<{id:string;title:string;url:string;isPublished:boolean}>;posts:Array<{id:string;body:string;createdAt:string;isPublished:boolean}>};
 function getProfileSocialContext(){const config=readConfig();if(!config)throw new Error(localized('ملف الحساب السحابي غير مهيأ.','Cloud profile is not configured.'));return {client:getClient(config),academyId:config.academyId};}

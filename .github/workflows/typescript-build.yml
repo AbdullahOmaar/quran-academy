@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feat/wird-learning-ops-mushaf-2026-12-16
   pull_request:
     branches:
       - main
@@ -11,7 +12,7 @@ on:
       - feat/profile-account-photo-persistence
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
-  # Let one exact-head browser matrix finish; newer commits must not mask real failures.\n  cancel-in-progress: false
+  # Let one exact-head browser matrix finish; newer commits must not mask real failures.\n  # This workflow also runs on the single active learning/UI branch for exact-head validation.\n  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -31,6 +32,18 @@ jobs:
           VITE_SUPABASE_DB_SCHEMA: quran_academy
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
           VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
+      - name: Record exact production bundle for post-deploy verification
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs'
+          const html = fs.readFileSync('dist/index.html', 'utf8')
+          const match = html.match(/<script\b[^>]*\bsrc=(["'])(.*?)\1/i)
+          if (!match) throw new Error('Production build has no JavaScript entry bundle.')
+          const bundle = new URL(match[2], 'https://wirdacademy.pages.dev').pathname
+          fs.appendFileSync(process.env.GITHUB_ENV, 'LIVE_EXPECTED_BUNDLE=' + bundle + '\n')
+          console.log('Recorded production bundle:', bundle)
+          NODE
+        working-directory: apps/web
       - run: npm run check
         working-directory: apps/web
       # Live bundle parity is checked after the main deployment, not against the pre-merge site.

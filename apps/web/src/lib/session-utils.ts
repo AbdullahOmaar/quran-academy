@@ -2,7 +2,7 @@ import { readLanguage } from '../i18n'
 import { dateKey, formatTime } from './formatters'
 import { academyLocalDateTimeToUtc } from './timezone'
 
-type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}
+type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;startsAt?:string;endsAt?:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}
 type PostponementRequest = {id:string;sessionId:string;student:string;studentId?:string;sessionTitle:string;originalDate:string;originalTime:string;proposedDate:string;proposedTime:string;reason:string;status:'pending'|'approved'|'rejected';reviewNote:string;createdAt:string}
 const uiText=(ar:string,en:string)=>readLanguage()==='en'?en:ar
 function sessionDateLabel(date:string){return new Date(date+'T12:00:00').toLocaleDateString(readLanguage()==='en'?'en-US':'ar-EG',{day:'numeric',month:'long'})}
@@ -17,11 +17,16 @@ export function academyDateTimeEpoch(date:string,time:string,timezone?:string){
  if(timezone){try{return Date.parse(academyLocalDateTimeToUtc(date+'T'+time,timezone))}catch{return Number.NaN}}
  const value=new Date(date+'T'+time+':00').getTime();return Number.isFinite(value)?value:Number.NaN;
 }
-export function sessionStartEpoch(session:SessionRecord){return academyDateTimeEpoch(session.date,session.time,session.academyTimezone)}
-export function sessionEndEpoch(session:SessionRecord){const start=sessionStartEpoch(session);return Number.isFinite(start)?start+Math.max(0,Number(session.duration)||0)*60000:Number.NaN}
+export function sessionStartEpoch(session:SessionRecord){const persisted=Date.parse(session.startsAt||'');return Number.isFinite(persisted)?persisted:academyDateTimeEpoch(session.date,session.time,session.academyTimezone)}
+export function sessionEndEpoch(session:SessionRecord){const persisted=Date.parse(session.endsAt||'');if(Number.isFinite(persisted))return persisted;const start=sessionStartEpoch(session);return Number.isFinite(start)?start+Math.max(0,Number(session.duration)||0)*60000:Number.NaN}
 export function getUpcomingSessions(sessions:SessionRecord[],now=Date.now()){
- return sessions.filter(session=>(session.status==='planned'||session.status==='active')&&Number.isFinite(sessionEndEpoch(session))&&sessionEndEpoch(session)>now)
-  .sort((a,b)=>sessionStartEpoch(a)-sessionStartEpoch(b));
+ return sessions.filter(session=>{
+  // Keep an in-progress class visible to its assigned students and teacher until it ends.
+  if(session.status!=='planned'&&session.status!=='active')return false;
+  const start=sessionStartEpoch(session),end=sessionEndEpoch(session);
+  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return false;
+  return session.status==='planned'?start>now:start<=now&&end>now;
+ }).sort((a,b)=>sessionStartEpoch(a)-sessionStartEpoch(b));
 }
 export function academyTodayKey(timezone?:string){
  if(!timezone)return dateKey(new Date());

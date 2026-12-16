@@ -6,7 +6,9 @@ import {readFileSync} from 'node:fs';
 const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
 const center=readFileSync(new URL('../src/AdminOperationsCenter.tsx',import.meta.url),'utf8');
 const sync=readFileSync(new URL('../src/lib/sync.tsx',import.meta.url),'utf8');
+const postponements=readFileSync(new URL('../src/lib/sync-postponements.ts',import.meta.url),'utf8');
 const migration=readFileSync(new URL('../../../supabase/migrations/20261216190000_wird_058_062_admin_operations.sql',import.meta.url),'utf8');
+const coreMigration=readFileSync(new URL('../../../supabase/migrations/20261213010000_wird_quran_academy.sql',import.meta.url),'utf8');
 const sqlTest=readFileSync(new URL('../../../supabase/tests/wird_058_062_admin_operations_contract.sql',import.meta.url),'utf8');
 const css=readStyleSource();
 const live=readFileSync(new URL('live-filled-demo-390.mjs',import.meta.url),'utf8');
@@ -63,6 +65,22 @@ test('WIRD-062 provides an editable draft template and keeps issuance/signature/
  assert.ok(center.includes('Certificate wording, signer and issuing authority are owner decisions'));
  assert.ok(center.includes('Preview — not valid for issuance'));
  assert.ok(center.includes('public verification are not enabled'));
+});
+
+test('student postponements persist to the academy and admin decisions update the shared schedule',()=>{
+ assert.ok(coreMigration.includes('create table quran_academy.postponement_requests'));
+ assert.ok(coreMigration.includes('create policy "members request postponements"'));
+ assert.ok(coreMigration.includes('create policy "admins decide postponements"'));
+ assert.ok(sync.includes("q('postponement_requests','id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at')"));
+ assert.ok(postponements.includes('createAcademyPostponementRequest')&&postponements.includes('requested_by:user.id'));
+ assert.ok(postponements.includes('decideAcademyPostponementRequest')&&postponements.includes(".eq('status','pending')"),'admin decisions must only update a request that is still pending');
+ assert.ok(postponements.includes("from('sessions').update({starts_at:new Date(proposedMs).toISOString()"));
+ assert.ok(app.includes('setPostponements(snapshot.postponements)'));
+ assert.ok(app.includes('onSubmit={submitPostponement}')&&app.includes('await createAcademyPostponementRequest'));
+ assert.ok(app.includes('await decideAcademyPostponementRequest'));
+ assert.ok(postponements.includes('loadAcademyPostponements')&&postponements.includes("from('postponement_requests')"));
+ assert.ok(app.includes("tab!=='postponements'")&&app.includes('window.setInterval(()=>void refresh(),15000)'), 'the open admin queue refreshes persisted requests without requiring a page reload');
+ assert.ok(app.includes('The request status was not changed'));
 });
 
 test('admin forms use the existing Bottom Sheet presentation and responsive surfaces',()=>{
