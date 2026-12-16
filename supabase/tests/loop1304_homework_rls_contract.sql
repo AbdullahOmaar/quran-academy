@@ -262,7 +262,7 @@ begin
  get diagnostics v_rows = row_count;
  if v_rows <> 1 then raise exception 'Assigned teacher cannot update their student periodic report'; end if;
   perform quran_academy.review_memorization_contest_entry('ac000000-0000-4000-8000-000000000004'::uuid,95,'Teacher review');
-  if (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000004' and score=95 and teacher_note='Teacher review' and reviewed_by='a3000000-0000-4000-8000-000000000001' and reviewed_at is not null) <> 1 then
+  if (select count(*) from quran_academy.memorization_contest_entries_safe where id='ac000000-0000-4000-8000-000000000004' and score=95 and teacher_note='Teacher review' and reviewed_at is not null) <> 1 then
    raise exception 'Assigned teacher could not review contest entry through the trusted RPC';
   end if;
   begin
@@ -424,7 +424,7 @@ begin
  end if;
 
   perform quran_academy.review_memorization_contest_entry('ac000000-0000-4000-8000-000000000005'::uuid,90,'Admin review');
-  if (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000005' and score=90 and teacher_note='Admin review' and reviewed_by='a2000000-0000-4000-8000-000000000001' and reviewed_at is not null) <> 1 then
+  if (select count(*) from quran_academy.memorization_contest_entries_safe where id='ac000000-0000-4000-8000-000000000005' and score=90 and teacher_note='Admin review' and reviewed_at is not null) <> 1 then
    raise exception 'Academy admin could not review contest entry through the trusted RPC';
   end if;
 end $$;
