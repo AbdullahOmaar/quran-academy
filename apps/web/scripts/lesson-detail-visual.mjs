@@ -20,7 +20,7 @@ async function login(page,role){
  await emailInput.fill(email);await page.locator('input[type="password"]').fill('ward123');await page.locator('button[type="submit"]').click();
  await page.waitForURL(role==='student'?'**/student':role==='admin'?'**/admin':'**/teacher',{timeout:10000});
  await page.evaluate(()=>{
-  const fixture=[{id:'session-001',title:'حفظ ومراجعة سورة البقرة',student:'يوسف محمد',studentId:'s1',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',groupId:'group-noor',groupName:'حلقة النور',date:new Date(Date.now()+86400000).toISOString().slice(0,10),time:'19:00',duration:45,mode:'online',meetingUrl:'',status:'planned'}];
+  const fixture=[{id:'session-001',title:'حفظ ومراجعة سورة البقرة',student:'يوسف محمد',studentId:'s1',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],syncSessionIds:{s1:'session-001',s3:'session-002',s5:'session-003'},teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',groupId:'group-noor',groupName:'حلقة النور',date:new Date(Date.now()+86400000).toISOString().slice(0,10),time:'19:00',duration:45,mode:'online',meetingUrl:'',status:'planned'}];
   localStorage.setItem('ward-sessions-v1',JSON.stringify(fixture));
  });
  await page.reload({waitUntil:'domcontentloaded'});
