@@ -230,6 +230,26 @@ export async function loadAcademyChatMessages(studentId: string, teacherId: stri
   }))
 }
 
+/** Subscribe only to inserts for the authenticated conversation; database RLS remains authoritative. */
+export async function subscribeAcademyChatMessages(
+  studentId: string,
+  teacherId: string,
+  onMessage: () => void,
+  onStatus?: (status: string) => void,
+): Promise<() => void> {
+  const context = await getAcademyChatContext(studentId, teacherId)
+  const channel = context.client
+    .channel(`academy-chat:${context.academyId}:${context.conversationId}:${context.user.id}`)
+    .on('postgres_changes', {
+      event: 'INSERT',
+      schema: 'quran_academy',
+      table: 'messages',
+      filter: `conversation_id=eq.${context.conversationId}`,
+    }, () => onMessage())
+    .subscribe((status: string) => onStatus?.(status))
+  return () => { void context.client.removeChannel(channel) }
+}
+
 export async function sendAcademyChatMessage(input: { studentId: string; teacherId: string; body: string }): Promise<SyncedAcademyChatMessage> {
   const body = input.body.trim()
   if (!body || body.length > 5000) throw new Error(localized('الرسالة يجب أن تكون بين حرف واحد و5000 حرف.','A message must contain between 1 and 5,000 characters.'))
