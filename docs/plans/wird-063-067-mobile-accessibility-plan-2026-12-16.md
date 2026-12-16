@@ -81,3 +81,18 @@ Corrective steps:
 2. Set an explicit 12px minimum and readable foreground token on the portalled mobile navigation labels.
 3. Restore focus to the avatar trigger after the drawer's React state has committed closed, rather than relying only on the mutation observer timing.
 4. Re-run the exact-head full CI and 390px axe matrix; do not merge or relax WCAG/12px assertions unless every critical/serious violation is resolved.
+
+
+## Second corrective pass — exact axe findings (2026-12-16)
+
+The diagnostic CI run on head `2ac7289b28b5918a374159833237a5d83fe40a4a` confirms the production build and `npm run check` pass, but the 390px axe gate fails on actual foreground contrast:
+- Student: 7 color-contrast nodes, primarily `.compact-focus-line > span`, `.compact-feedback`, `.achievement-count`, earned/empty-state captions, and overview card labels.
+- Teacher: 5 color-contrast nodes, including the same muted captions, `.eyebrow` (gold on pale surface), and overview labels.
+- Admin: 7 color-contrast nodes, including `.admin-ops-card > small`, compact-focus labels, and overview captions.
+- Student/admin drawer focus-return assertions fire immediately after the drawer's open class is removed. The existing `OverlayFocusPolicy` restores the exact captured opener on the next animation frame; the test must await that observable focus state rather than sample before the scheduled frame.
+
+### Corrective actions
+1. Add scoped light-theme foreground overrides for the exact failing text classes, choosing dark green/ochre values with at least 4.5:1 contrast on the audited light surfaces. Preserve the existing dark-theme muted token behavior.
+2. Change the axe browser assertion to wait (bounded) until the exact `.top-avatar-button` is the active element after drawer close; keep the focus-return requirement intact.
+3. Re-run focused tests, production build, full `npm run check`, and the entire 390px axe/visual CI matrix. Any remaining selector must be fixed from the new axe output; do not suppress or downgrade the gate.
+4. No branch/PR expansion. Keep PR #203 and the current branch as the sole active workstream. Do not touch PR #200.
