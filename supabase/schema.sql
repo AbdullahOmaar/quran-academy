@@ -1720,6 +1720,7 @@ grant execute on function quran_academy.public_academy_plans(uuid) to anon,authe
 
 
 
+
 -- WIRD-043..045: persisted teacher availability, time-zone and recurrence foundations.
 alter table quran_academy.teachers
   add column if not exists timezone text;
@@ -1774,6 +1775,9 @@ create index if not exists teacher_availability_lookup
 create index if not exists session_series_lookup
   on quran_academy.session_series(academy_id,teacher_id,starts_on,ends_on)
   where is_active;
+create unique index if not exists sessions_occurrence_student_unique
+  on quran_academy.sessions(academy_id,schedule_occurrence_id,student_id)
+  where schedule_occurrence_id is not null;
 create index if not exists sessions_schedule_overlap_lookup
   on quran_academy.sessions(academy_id,teacher_id,starts_at,ends_at)
   where status <> 'cancelled';
@@ -1840,6 +1844,25 @@ declare
   v_has_availability boolean;
   v_is_available boolean;
 begin
+  -- Group sessions are stored as one row per student. Reuse one occurrence id
+  -- for rows in the same halaqa/time slot so that the teacher can teach the group.
+  if new.schedule_occurrence_id is null and new.halaqa_id is not null then
+    select s.schedule_occurrence_id into new.schedule_occurrence_id
+    from quran_academy.sessions s
+    where s.academy_id=new.academy_id
+      and s.halaqa_id=new.halaqa_id
+      and s.starts_at=new.starts_at
+      and s.ends_at=new.ends_at
+      and s.status <> 'cancelled'
+      and s.id is distinct from new.id
+      and s.schedule_occurrence_id is not null
+    order by s.created_at
+    limit 1;
+    if new.schedule_occurrence_id is null then
+      new.schedule_occurrence_id := gen_random_uuid();
+    end if;
+  end if;
+
   -- Stable lock ordering serializes simultaneous writes for the same teacher/student.
   perform pg_catalog.pg_advisory_xact_lock(
     pg_catalog.hashtextextended(new.academy_id::text || ':teacher:' || new.teacher_id::text, 0)
@@ -1923,3 +1946,4 @@ for each row execute function private.enforce_wird_session_schedule_rules();
 
 grant select,insert,update,delete on quran_academy.teacher_availability to authenticated;
 grant select,insert,update,delete on quran_academy.session_series to authenticated;
+
