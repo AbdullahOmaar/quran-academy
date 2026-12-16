@@ -161,3 +161,11 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 - Keep the exact exported function name and signature available from `lib/sync.tsx` as a compatibility re-export, so all current callers remain unchanged.
 - Use the extracted module directly from `session-utils.ts` to avoid a new session-utils → sync-facade dependency.
 - Preserve the current Intl-based DST validation and user-facing error messages exactly; no database or behavior change intended.
+
+
+## App helper extraction CI correction — 2026-12-16
+
+- Build run `49885295022` failed at TypeScript noUnused checks after extracting the session/meeting helper block.
+- Exact diagnostics: unused `isValidZoomUrl`, `isValidMeetUrl`, and `sessionEndEpoch` imports in `App.tsx`; unused `AcademyPerson` type in `lib/session-utils.ts`.
+- The extraction itself is behavior-preserving; the correction is limited to removing unused import/type declarations, with no function or runtime changes. Re-run build/check and the browser matrix on the new exact head.
+- The sync timezone conversion has also been moved into `lib/timezone.ts` with a compatibility re-export from `sync.tsx`; `App.tsx` now imports the shared converter directly. This reduces the sync facade by ~2 KB while preserving the old public API.
