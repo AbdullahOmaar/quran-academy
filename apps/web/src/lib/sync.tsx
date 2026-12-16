@@ -18,6 +18,7 @@ type SyncConfig = {
   publishableKey: string
   schema: string
   academyId: string
+  academySlug: string
 }
 
 export function localized(ar: string, en: string): string { return readLanguage() === 'en' ? en : ar }
@@ -46,7 +47,8 @@ export function readConfig(): SyncConfig | null {
   const schema = env.VITE_SUPABASE_DB_SCHEMA?.trim()
   const academyId = env.VITE_ACADEMY_ID?.trim()
   if (!url || !publishableKey || !schema || !academyId) return null
-  return { url, publishableKey, schema, academyId }
+  const academySlug = env.VITE_ACADEMY_SLUG?.trim() || 'wird-academy'
+  return { url, publishableKey, schema, academyId, academySlug }
 }
 
 export type AcademyAuthIdentity = {
