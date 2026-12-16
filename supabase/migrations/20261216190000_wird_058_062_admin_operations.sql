@@ -1,0 +1,247 @@
+begin;
+
+-- WIRD-059: sensitive row changes are recorded by the database, not by a
+-- caller-supplied client payload. Nested secret/token fields are removed.
+create or replace function private.redact_audit_payload(p_value jsonb)
+returns jsonb
+language plpgsql
+immutable
+set search_path=''
+as $$
+declare
+  result jsonb;
+begin
+  if p_value is null then return null; end if;
+  if jsonb_typeof(p_value)='object' then
+    select coalesce(jsonb_object_agg(key,
+      case
+        when key ~* '(password|secret|token|authorization|api[_-]?key|private[_-]?key|access[_-]?key)'
+          then '"[REDACTED]"'::jsonb
+        else private.redact_audit_payload(value)
+      end
+    ),'{}'::jsonb)
+    into result
+    from jsonb_each(p_value);
+    return result;
+  elsif jsonb_typeof(p_value)='array' then
+    select coalesce(jsonb_agg(private.redact_audit_payload(value)),'[]'::jsonb)
+      into result from jsonb_array_elements(p_value);
+    return result;
+  end if;
+  return p_value;
+end;
+$$;
+revoke all on function private.redact_audit_payload(jsonb) from public,anon,authenticated;
+
+create or replace function private.audit_sensitive_row_change()
+returns trigger
+language plpgsql
+security definer
+set search_path=''
+as $$
+declare
+  before_row jsonb;
+  after_row jsonb;
+  row_data jsonb;
+  academy uuid;
+  entity uuid;
+  actor uuid := auth.uid();
+  event_name text;
+begin
+  if tg_op='INSERT' then
+    after_row := private.redact_audit_payload(to_jsonb(new));
+    row_data := to_jsonb(new);
+    event_name := 'created';
+  elsif tg_op='UPDATE' then
+    before_row := private.redact_audit_payload(to_jsonb(old));
+    after_row := private.redact_audit_payload(to_jsonb(new));
+    row_data := to_jsonb(new);
+    event_name := 'updated';
+  else
+    before_row := private.redact_audit_payload(to_jsonb(old));
+    row_data := to_jsonb(old);
+    event_name := 'deleted';
+  end if;
+
+  academy := nullif(row_data->>'academy_id','')::uuid;
+  entity := nullif(row_data->>'id','')::uuid;
+  if actor is not null and academy is not null then
+    insert into quran_academy.audit_logs(
+      academy_id,actor_id,action,entity_type,entity_id,before_data,after_data
+    ) values (
+      academy,actor,tg_table_name||'.'||event_name,tg_table_name,entity,before_row,after_row
+    );
+  end if;
+  if tg_op='DELETE' then return old; end if;
+  return new;
+end;
+$$;
+revoke all on function private.audit_sensitive_row_change() from public,anon,authenticated;
+
+create or replace function private.reject_audit_log_mutation()
+returns trigger
+language plpgsql
+set search_path=''
+as $$
+begin
+  raise exception using errcode='42501',message='audit log rows are immutable';
+end;
+$$;
+revoke all on function private.reject_audit_log_mutation() from public,anon,authenticated;
+
+drop trigger if exists audit_logs_immutable on quran_academy.audit_logs;
+create trigger audit_logs_immutable
+before update or delete on quran_academy.audit_logs
+for each row execute function private.reject_audit_log_mutation();
+
+-- Existing member INSERT policy allowed forged client-authored audit records.
+-- Only database triggers may append trusted row-change evidence.
+drop policy if exists "members append audit logs" on quran_academy.audit_logs;
+revoke insert,update,delete on quran_academy.audit_logs from anon,authenticated;
+
+do $$
+declare table_name text;
+begin
+  foreach table_name in array array[
+    'sessions','plans','invoices','payments','academy_memberships','recitation_assessments'
+  ] loop
+    if to_regclass('quran_academy.'||table_name) is not null then
+      execute format('drop trigger if exists audit_sensitive_change on quran_academy.%I',table_name);
+      execute format(
+        'create trigger audit_sensitive_change after insert or update or delete on quran_academy.%I for each row execute function private.audit_sensitive_row_change()',
+        table_name
+      );
+    end if;
+  end loop;
+end;
+$$;
+
+-- WIRD-061: manual ledger records are explicit, currency-separated and
+-- compensating reversals never erase historical entries. No payment gateway,
+-- currency default, refund policy, or automatic payout is introduced.
+create table if not exists quran_academy.finance_ledger_entries (
+  id uuid primary key default gen_random_uuid(),
+  academy_id uuid not null references quran_academy.academies(id) on delete cascade,
+  invoice_id uuid,
+  student_id uuid,
+  teacher_id uuid,
+  entry_type text not null check(entry_type in ('manual_receipt','reversal','teacher_accrual','adjustment')),
+  amount numeric(12,2) not null check(amount<>0),
+  currency text not null check(currency ~ '^[A-Z]{3}$'),
+  reference text not null check(char_length(btrim(reference)) between 1 and 160),
+  reason text not null check(char_length(btrim(reason)) between 1 and 500),
+  source_entry_id uuid,
+  idempotency_key text not null check(char_length(btrim(idempotency_key)) between 8 and 180),
+  created_by uuid not null references quran_academy.profiles(id),
+  created_at timestamptz not null default now(),
+  foreign key(academy_id,invoice_id) references quran_academy.invoices(academy_id,id),
+  foreign key(academy_id,student_id) references quran_academy.students(academy_id,id),
+  foreign key(academy_id,teacher_id) references quran_academy.teachers(academy_id,id),
+  foreign key(source_entry_id) references quran_academy.finance_ledger_entries(id),
+  unique(academy_id,idempotency_key),
+  check((entry_type='reversal')=(source_entry_id is not null))
+);
+create unique index if not exists finance_ledger_one_reversal_idx
+  on quran_academy.finance_ledger_entries(source_entry_id)
+  where source_entry_id is not null;
+create index if not exists finance_ledger_academy_created_idx
+  on quran_academy.finance_ledger_entries(academy_id,created_at desc);
+alter table quran_academy.finance_ledger_entries enable row level security;
+drop policy if exists "admins read finance ledger" on quran_academy.finance_ledger_entries;
+create policy "admins read finance ledger" on quran_academy.finance_ledger_entries
+  for select to authenticated using(private.is_academy_admin(academy_id));
+drop policy if exists "admins append finance ledger" on quran_academy.finance_ledger_entries;
+create policy "admins append finance ledger" on quran_academy.finance_ledger_entries
+  for insert to authenticated with check(
+    private.is_academy_admin(academy_id) and created_by=(select auth.uid())
+  );
+revoke update,delete on quran_academy.finance_ledger_entries from anon,authenticated;
+grant select,insert on quran_academy.finance_ledger_entries to authenticated;
+
+create or replace function quran_academy.record_manual_finance_entry(
+  p_academy_id uuid,
+  p_entry_type text,
+  p_amount numeric,
+  p_currency text,
+  p_reference text,
+  p_reason text,
+  p_idempotency_key text,
+  p_invoice_id uuid default null,
+  p_student_id uuid default null,
+  p_teacher_id uuid default null,
+  p_source_entry_id uuid default null
+) returns uuid
+language plpgsql
+security invoker
+set search_path=''
+as $$
+declare
+  created_id uuid;
+  source_row quran_academy.finance_ledger_entries%rowtype;
+  expected_amount numeric;
+begin
+  if not private.is_academy_admin(p_academy_id) then
+    raise exception using errcode='42501',message='academy admin access required';
+  end if;
+  if p_entry_type not in ('manual_receipt','reversal','teacher_accrual','adjustment')
+     or p_amount=0 or p_currency !~ '^[A-Z]{3}$'
+     or length(btrim(coalesce(p_reference,''))) not between 1 and 160
+     or length(btrim(coalesce(p_reason,''))) not between 1 and 500
+     or length(btrim(coalesce(p_idempotency_key,''))) not between 8 and 180 then
+    raise exception using errcode='22023',message='invalid manual ledger entry';
+  end if;
+  if p_entry_type='reversal' then
+    select * into source_row from quran_academy.finance_ledger_entries
+      where id=p_source_entry_id and academy_id=p_academy_id for update;
+    if not found then raise exception using errcode='22023',message='source ledger entry not found'; end if;
+    if source_row.entry_type='reversal' or source_row.currency<>p_currency
+       or p_amount<>-source_row.amount then
+      raise exception using errcode='22023',message='reversal must exactly offset one original entry in the same currency';
+    end if;
+  elsif p_source_entry_id is not null then
+    raise exception using errcode='22023',message='source entry is only valid for a reversal';
+  end if;
+  insert into quran_academy.finance_ledger_entries(
+    academy_id,invoice_id,student_id,teacher_id,entry_type,amount,currency,
+    reference,reason,source_entry_id,idempotency_key,created_by
+  ) values (
+    p_academy_id,p_invoice_id,p_student_id,p_teacher_id,p_entry_type,p_amount,p_currency,
+    btrim(p_reference),btrim(p_reason),p_source_entry_id,btrim(p_idempotency_key),(select auth.uid())
+  )
+  on conflict(academy_id,idempotency_key) do nothing
+  returning id into created_id;
+  if created_id is null then
+    select id into created_id from quran_academy.finance_ledger_entries
+      where academy_id=p_academy_id and idempotency_key=btrim(p_idempotency_key);
+  end if;
+  return created_id;
+end;
+$$;
+revoke all on function quran_academy.record_manual_finance_entry(uuid,text,numeric,text,text,text,text,uuid,uuid,uuid,uuid) from public,anon;
+grant execute on function quran_academy.record_manual_finance_entry(uuid,text,numeric,text,text,text,text,uuid,uuid,uuid,uuid) to authenticated;
+
+-- WIRD-062: editable academy-owned certificate template only. Issuance,
+-- public verification, QR and signer/legal text remain owner-gated.
+create table if not exists quran_academy.certificate_templates (
+  id uuid primary key default gen_random_uuid(),
+  academy_id uuid not null references quran_academy.academies(id) on delete cascade,
+  template_name text not null check(char_length(btrim(template_name)) between 2 and 100),
+  title text not null check(char_length(btrim(title)) between 2 and 160),
+  body text not null check(char_length(btrim(body)) between 2 and 1200),
+  footer text not null default '',
+  is_default boolean not null default false,
+  updated_by uuid not null references quran_academy.profiles(id),
+  updated_at timestamptz not null default now(),
+  unique(academy_id,id)
+);
+create unique index if not exists certificate_templates_one_default_idx
+  on quran_academy.certificate_templates(academy_id) where is_default;
+alter table quran_academy.certificate_templates enable row level security;
+drop policy if exists "admins manage certificate templates" on quran_academy.certificate_templates;
+create policy "admins manage certificate templates" on quran_academy.certificate_templates
+  for all to authenticated using(private.is_academy_admin(academy_id))
+  with check(private.is_academy_admin(academy_id) and updated_by=(select auth.uid()));
+grant select,insert,update on quran_academy.certificate_templates to authenticated;
+revoke delete on quran_academy.certificate_templates from anon,authenticated;
+
+commit;
