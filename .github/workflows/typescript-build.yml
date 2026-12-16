@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/wird-learning-ops-mushaf-2026-12-16
+      - feat/wird-learning-ops-mushaf-2026-12-16
   pull_request:
     branches:
       - main
