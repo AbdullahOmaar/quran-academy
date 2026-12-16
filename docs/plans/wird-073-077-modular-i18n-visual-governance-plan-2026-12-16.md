@@ -204,3 +204,10 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 
 - Contract inventory found three remaining source-location assertions for `canJoinSession` and the safe session text/time/day formatters. These functions are now in `session-utils.ts`; update only their declaration-presence checks to use the combined source aggregate, leaving App call-site and rendered-copy assertions intact.
+
+
+## WIRD-075 intentional overflow regression gate (before code change)
+
+- Extract the document-width assertion into a tiny pure geometry helper used by the Playwright matrix.
+- Add a negative unit test proving a 391px document at a 390px viewport throws, while an exact-width document passes. This test exercises the same assertion used by the browser screenshots; it is not a screenshot fixture or live proof.
+- Keep element-edge tolerance separate from the document scrollWidth gate; the deliberate overflow test must not be hidden by the existing 2px layout-edge tolerance.
