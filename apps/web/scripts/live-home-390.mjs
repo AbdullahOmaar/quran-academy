@@ -93,18 +93,19 @@ try {
   }
   let liveBottomSheet = { status: 'skipped_live_sheet_flag_not_enabled' };
   if (process.env.LIVE_VERIFY_ADMIN_SHEET === 'true') {
-    // Derive the exact bundle from the same production build used by the preceding parity step.
+    // The workflow records this from the production-configured build before building
+    // the demo fixture. Prefer it so the live gate never compares against fixture dist.
     const builtIndex = fs.readFileSync(path.resolve('dist/index.html'), 'utf8');
-    const builtScript = builtIndex.match(/<script\b[^>]*\bsrc=(["'])(.*?)\1/i);
+    const builtScript = builtIndex.match(/<script\\b[^>]*\\bsrc=([\"'])(.*?)\\1/i);
     if (!builtScript) throw new Error('Exact production build has no JavaScript entry bundle for live sheet verification.');
-    const expectedBundle = new URL(builtScript[2], origin).pathname;
+    const expectedBundle = process.env.LIVE_EXPECTED_BUNDLE || new URL(builtScript[2], origin).pathname;
     let observedBundles = [];
     let deployed = false;
     for (let attempt = 0; attempt < 90; attempt++) {
       const liveIndex = await page.request.get(origin + '/?__wird_post_deploy=' + Date.now() + '-' + attempt, { timeout: 20000 });
       if (liveIndex.ok()) {
         const html = await liveIndex.text();
-        observedBundles = [...html.matchAll(/<script\b[^>]*\bsrc=(["'])(.*?)\1/gi)].map(match => new URL(match[2], origin).pathname);
+        observedBundles = [...html.matchAll(/<script\\b[^>]*\\bsrc=([\"'])(.*?)\\1/gi)].map(match => new URL(match[2], origin).pathname);
         if (observedBundles.includes(expectedBundle)) { deployed = true; break; }
       }
       await new Promise(resolve => setTimeout(resolve, 10000));
