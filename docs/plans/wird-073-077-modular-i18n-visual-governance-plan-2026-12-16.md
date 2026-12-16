@@ -100,3 +100,11 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 - That same artifact records the 390px admin Bottom Sheet as `passed_demo_fixture_visual_only_not_authenticated_production`: overlay top 102.04px, bottom 777.23px; form scrollHeight 830/clientHeight 627/maxScrollTop 203; nav visible and received hit after scroll. This is a real live visual check against the exact published bundle, but not an authenticated owner-account session.
 - The first live-filled-demo failure is therefore a deployment-timing race, not a persistent stale deployment. The failed workflow has been re-run after the correct bundle appeared; its final attempt must still be inspected.
 - Authenticated live role checks remain `BLOCKED-OWNER` until the six `LIVE_DEMO_*` secrets are provided. Do not equate fixture evidence with authenticated production evidence.
+
+
+## CI correction plan — 2026-12-16 (before code change)
+
+- Exact-head CI at `f4d777150a8f7f90a6ca92b0f35bac4ba03bd552` failed in both TypeScript build and OS-213..215 validation because the existing WIRD-068..072 contract still read only `src/styles.css` as raw text and therefore could not see CSS moved into imported modules.
+- Root cause is a stale source-inspection test, not missing production CSS: the profile sheet animation remains in the extracted ordered stylesheet modules.
+- Minimal behavior-preserving fix: update that test to use the same ordered-source reader already added for the other CSS contracts; assert the imported aggregate contains the existing selector. Do not re-add CSS or duplicate rules.
+- Then rerun exact-head CI. If the next failures expose other source readers that assume a monolithic CSS file, update those contracts to use the ordered aggregate rather than changing runtime styling.
