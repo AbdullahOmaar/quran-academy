@@ -95,7 +95,7 @@ try {
   if (process.env.LIVE_VERIFY_ADMIN_SHEET === 'true') {
     // Derive the exact bundle from the same production build used by the preceding parity step.
     const builtIndex = fs.readFileSync(path.resolve('dist/index.html'), 'utf8');
-    const builtScript = builtIndex.match(/<script\\b[^>]*\\bsrc=(["'])(.*?)\\1/i);
+    const builtScript = builtIndex.match(/<script\b[^>]*\bsrc=(["'])(.*?)\1/i);
     if (!builtScript) throw new Error('Exact production build has no JavaScript entry bundle for live sheet verification.');
     const expectedBundle = new URL(builtScript[2], origin).pathname;
     let observedBundles = [];
