@@ -112,6 +112,14 @@ try{
   await sendSummary.click();
   const sendSheet=page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').first();
   await sendSheet.waitFor({state:'visible'});
+  // The sheet intentionally rises from below the nav; wait for the entrance motion to settle before measuring its final geometry.
+  await page.waitForFunction(()=>{
+    const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]');
+    const form=sheet?.querySelector(':scope > form');
+    const nav=document.querySelector('.mobile-bottom-nav');
+    if(!form||!nav)return false;
+    return Math.abs(form.getBoundingClientRect().bottom-nav.getBoundingClientRect().top)<=2;
+  },{},{timeout:6000});
   const sendForm=sendSheet.locator(':scope > form');
   const sendFormGeometry=await assertSheetAboveNav(sendForm,'Admin send-notification form');
   const sendMetrics=await sendSheet.evaluate(node=>{
