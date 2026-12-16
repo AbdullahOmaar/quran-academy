@@ -1,3 +1,4 @@
+import { assertNoHorizontalOverflow } from './responsive-geometry.mjs'
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -99,7 +100,7 @@ for (const viewport of [{name:'mobile-360',width:360,height:800},{name:'mobile-3
         };
       });
       const tolerance = 2;
-      if (metrics.document.width > metrics.viewport.width + tolerance) failures.push(role + '/' + viewport.name + ': horizontal overflow');
+      try { assertNoHorizontalOverflow(metrics.document.width, metrics.viewport.width); } catch (error) { failures.push(role + '/' + viewport.name + ': ' + error.message); }
       if (metrics.main.left < -tolerance || metrics.main.right > metrics.viewport.width + tolerance) failures.push(role + '/' + viewport.name + ': main escapes viewport');
       if (metrics.content.left < -tolerance || metrics.content.right > metrics.viewport.width + tolerance) failures.push(role + '/' + viewport.name + ': content escapes viewport');
       if (viewport.width <= 720 && Math.abs(metrics.main.left) > tolerance) failures.push(role + '/' + viewport.name + ': mobile main has horizontal offset ' + metrics.main.left);
