@@ -20,8 +20,11 @@ export function academyDateTimeEpoch(date:string,time:string,timezone?:string){
 export function sessionStartEpoch(session:SessionRecord){const persisted=Date.parse(session.startsAt||'');return Number.isFinite(persisted)?persisted:academyDateTimeEpoch(session.date,session.time,session.academyTimezone)}
 export function sessionEndEpoch(session:SessionRecord){const persisted=Date.parse(session.endsAt||'');if(Number.isFinite(persisted))return persisted;const start=sessionStartEpoch(session);return Number.isFinite(start)?start+Math.max(0,Number(session.duration)||0)*60000:Number.NaN}
 export function getUpcomingSessions(sessions:SessionRecord[],now=Date.now()){
- return sessions.filter(session=>(session.status==='planned'||session.status==='active')&&Number.isFinite(sessionEndEpoch(session))&&sessionEndEpoch(session)>now)
-  .sort((a,b)=>sessionStartEpoch(a)-sessionStartEpoch(b));
+ return sessions.filter(session=>{
+  if(session.status!=='planned')return false;
+  const start=sessionStartEpoch(session),end=sessionEndEpoch(session);
+  return Number.isFinite(start)&&Number.isFinite(end)&&start>now&&end>start;
+ }).sort((a,b)=>sessionStartEpoch(a)-sessionStartEpoch(b));
 }
 export function academyTodayKey(timezone?:string){
  if(!timezone)return dateKey(new Date());
