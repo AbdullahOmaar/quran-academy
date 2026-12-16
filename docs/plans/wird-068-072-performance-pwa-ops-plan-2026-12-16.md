@@ -190,3 +190,17 @@ Correction plan:
 1. Wait for the admin `.top-avatar-button` to become visible with the same bounded timeout used by the student/teacher profile route before checking its visibility/order.
 2. Keep the assertion strict after the wait; do not weaken or skip the admin profile action requirement.
 3. Rerun exact-head TypeScript/build, the full validation workflow, and the complete visual/390px suite. Merge only after all required checks pass.
+
+## Tenth CI correction — role-journey contest fixture expired on current date
+
+At exact PR head `34f92c33621a40ee08d9f22b03865b46c06c9860`:
+- Separate validation passed.
+- Bundle build, PWA 390px, axe/WCAG 390px, responsive profile geometry (including the admin profile action after waiting for the app boot gate), Bottom Sheet geometry, persistent role navigation, lesson-detail 390px and live-home Arabic/English capture completed without reported failures.
+- The full role journey then failed at the student learning-scope assertion: `Student contest entries are not self-only: []`.
+- The scenario fixture hard-codes contest dates ending `2026-12-15`; the run date is `2026-12-16`, so the fixture may be filtered as expired before the student/teacher role-scope assertions.
+
+Correction plan:
+1. Inspect the learning module's contest visibility rules and fixture date parsing to confirm the expired-date cause before changing anything.
+2. If confirmed, make the scenario fixture date relative to the test runtime (active from yesterday through a future window), keeping the two distinct student records and self/assigned-student assertions unchanged.
+3. Rerun the exact-head full build and validation; do not weaken role isolation assertions.
+4. Treat PR-time live bundle mismatch as expected pre-deploy evidence only; after merge verify the actual deployed SHA and bundle on the public live origin.
