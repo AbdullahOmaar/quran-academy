@@ -39,6 +39,11 @@ try{
   await page.getByRole('button',{name:/تعديل الملف الشخصي/}).click();
   const profile=page.locator('.profile-edit-bottom-sheet');
   await profile.waitFor({state:'visible'});
+  await page.waitForFunction(()=>{
+    const sheet=document.querySelector('.profile-edit-bottom-sheet');
+    const nav=document.querySelector('.mobile-bottom-nav');
+    return Boolean(sheet&&nav&&sheet.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top+1);
+  },{},{timeout:6000});
   const profileGeometry=await assertSheetAboveNav(profile,'Profile editor');
   await page.screenshot({path:path.join(out,'profile-sheet-390.png'),fullPage:false});
   await page.getByRole('button',{name:/إغلاق/}).last().click().catch(async()=>{await page.keyboard.press('Escape')});
@@ -50,6 +55,12 @@ try{
   await disclosure.waitFor({state:'visible'});
   await page.waitForFunction(()=>document.querySelector('.fb-social-disclosure')?.getAttribute('data-os223-presentation')==='sheet');
   const form=disclosure.locator(':scope > form');
+  await page.waitForFunction(()=>{
+    const sheet=document.querySelector('.fb-social-disclosure');
+    const form=sheet?.querySelector(':scope > form');
+    const nav=document.querySelector('.mobile-bottom-nav');
+    return Boolean(form&&nav&&form.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top+1);
+  },{},{timeout:6000});
   const formGeometry=await assertSheetAboveNav(form,'Shared form sheet',disclosure.locator(':scope > summary'));
   const overflow=await form.evaluate(el=>({overflowY:getComputedStyle(el).overflowY,maxHeight:getComputedStyle(el).maxHeight,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight}));
   if(!['auto','scroll'].includes(overflow.overflowY))throw new Error('Shared form sheet content is not internally scrollable: '+JSON.stringify(overflow));
@@ -60,6 +71,12 @@ try{
   await lesson.locator(':scope > summary').click();
   await page.waitForFunction(()=>document.querySelector('.lesson-bottom-sheet[open]')!==null);
   const lessonBody=lesson.locator('.lesson-sheet-body');
+  await page.waitForFunction(()=>{
+    const sheet=document.querySelector('.lesson-bottom-sheet[open]');
+    const body=sheet?.querySelector('.lesson-sheet-body');
+    const nav=document.querySelector('.mobile-bottom-nav');
+    return Boolean(body&&nav&&body.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top+1);
+  },{},{timeout:6000});
   const lessonGeometry=await assertSheetAboveNav(lessonBody,'Lesson quick action',lesson.locator(':scope > summary'));
   await page.screenshot({path:path.join(out,'lesson-sheet-390.png'),fullPage:false});
   if(errors.length)throw new Error('Bottom Sheet runtime errors: '+JSON.stringify(errors));
