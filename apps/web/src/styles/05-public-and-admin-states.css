@@ -257,7 +257,7 @@ body[data-theme="dark"] .teacher-assessment-alert{background:#342f22;border-colo
 .live-mushaf-connection{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:var(--muted);font-size:11px;font-weight:700}
 .live-mushaf-connection.is-connected{border-color:#b7d9c5;background:#eef7f0;color:#246344}
 .live-mushaf-words{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--paper);direction:rtl}
-.live-mushaf-word{min-width:42px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fffefa);color:var(--deep);font:600 1.25rem/1.6 inherit;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.live-mushaf-word{min-width:42px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fffefa);color:var(--deep);font-family:inherit;font-size:1.25rem;font-weight:600;line-height:1.6;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
 .live-mushaf-word.is-current{border-color:var(--teal,#087477);background:var(--teal,#087477);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--teal,#087477) 15%,transparent)}
 .live-mushaf-word:disabled{cursor:default;opacity:1}
 .live-mushaf-word:focus-visible{outline:3px solid var(--gold,#c59b4c);outline-offset:3px}
