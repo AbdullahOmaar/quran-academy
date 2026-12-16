@@ -1236,3 +1236,7 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 :where(.app-shell,.public-page,.login-page) :where(*:not(h1):not(h2):not(h3):not(h4):not(h5):not(h6):not(svg):not(path):not([aria-hidden="true"])){
   font-size:max(12px,1em)!important;
 }
+
+/* WIRD-067: the mobile navigation is portalled to body, outside the app-shell text scope. */
+.mobile-bottom-nav a,.mobile-bottom-nav a span{font-size:12px!important;line-height:1.4!important;color:#52645b!important}
+.mobile-bottom-nav a.selected,.mobile-bottom-nav a:focus-visible{color:#174f43!important}
