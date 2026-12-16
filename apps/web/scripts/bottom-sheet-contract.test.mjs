@@ -14,11 +14,11 @@ assert.ok(profileSheetContract, 'profile editor uses its own full-width Framer M
 assert.ok(styles.includes('overscroll-behavior:contain') && styles.includes('body:has(.profile-edit-bottom-sheet){overflow:hidden;}'), 'custom profile sheet contains scrolling and locks the background');
 assert.ok(css.includes('details.form-disclosure[open]'), 'shared open-disclosure sheet selector exists');
 assert.ok(css.includes('width:100vw!important'), 'sheet uses full viewport width');
-assert.ok(css.includes('max-width:none!important'), 'sheet form cannot inherit a narrow card max-width');
-assert.ok(css.includes('translate3d(0,100%,0)'), 'sheet rises from below the viewport instead of appearing mid-screen');
-assert.ok(css.includes('body:has(details.form-disclosure[open][data-os223-presentation])::before'), 'backdrop fades independently while the complete sheet stack rises');
+assert.ok(styles.includes('max-width:none!important'), 'sheet form cannot inherit a narrow card max-width');
+assert.ok(styles.includes('translate3d(0,100%,0)'), 'sheet rises from below the viewport instead of appearing mid-screen');
+assert.ok(styles.includes('body:has(details.form-disclosure[open][data-os223-presentation])::before'), 'backdrop fades independently while the complete sheet stack rises');
 assert.ok(main.includes("attributeFilter:['open']"), 'background scroll lock reacts when a disclosure opens or closes');
-assert.ok(css.includes('overscroll-behavior:contain') && css.includes('-webkit-overflow-scrolling:touch'), 'sheet scroll stays inside the sheet on mobile');
+assert.ok(styles.includes('overscroll-behavior:contain') && styles.includes('-webkit-overflow-scrolling:touch'), 'sheet scroll stays inside the sheet on mobile');
 assert.ok(css.includes('justify-content:flex-end!important'), 'sheet is anchored to the viewport bottom');
 assert.ok(css.includes('academy-sheet-rise'), 'sheet entrance animation exists');
 assert.ok(css.includes('env(safe-area-inset-bottom)'), 'safe-area inset is respected');
