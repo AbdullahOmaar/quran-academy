@@ -71,6 +71,27 @@ async function loginWithOwnerCredentials(role){
  await page.waitForFunction(()=>!!document.querySelector('.app-topbar .top-actions'));
  return authUser.id;
 }
+async function captureAdminOperations(){
+ const center=page.locator('.admin-operations-center');
+ await center.waitFor({state:'visible'});
+ const inspect=async()=>page.evaluate(()=>({
+  viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,
+  cards:document.querySelectorAll('.admin-operations-center .admin-ops-card').length,
+  openSheets:document.querySelectorAll('.admin-operations-center details.form-disclosure[open]').length,
+  text:(document.querySelector('.admin-operations-center')?.innerText||'').trim()
+ }));
+ const mobile=await inspect();
+ if(mobile.viewport!==390||mobile.document>390||mobile.body>390||mobile.cards!==6||mobile.openSheets!==0)
+  throw new Error('Admin operations 390px acceptance failed '+JSON.stringify(mobile));
+ await page.screenshot({path:path.join(out,'admin-operations-ar-390.png'),fullPage:true});
+ await page.setViewportSize({width:1440,height:900});
+ const desktop=await inspect();
+ if(desktop.viewport!==1440||desktop.document>1440||desktop.body>1440||desktop.cards!==6)
+  throw new Error('Admin operations 1440px acceptance failed '+JSON.stringify({...desktop,text:desktop.text.slice(0,500)}));
+ await page.screenshot({path:path.join(out,'admin-operations-ar-1440.png'),fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ return {mobile:{...mobile,text:mobile.text.slice(0,700)},desktop:{...desktop,text:desktop.text.slice(0,700)},screenshots:['admin-operations-ar-390.png','admin-operations-ar-1440.png']};
+}
 async function verifyLiveLesson(role){
  try{
   const sessionsPromise=page.waitForResponse(response=>response.url().includes('/rest/v1/sessions')&&response.request().method()==='GET',{timeout:15000});
@@ -162,6 +183,7 @@ for(const role of roles){
  await page.locator('.app-topbar .top-actions').waitFor();
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
  await capture(role.key+'-dashboard-ar-390');
+ if(role.key==='admin')lessonResults.push({status:'admin_operations',...(await captureAdminOperations())});
  lessonResults.push(await verifyLiveLesson(role));
  await verifyLiveHomework(role,userId);
  await capture(role.key+'-learning-ar-390');
