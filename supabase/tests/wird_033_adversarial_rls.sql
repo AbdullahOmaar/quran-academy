@@ -1,6 +1,17 @@
 -- WIRD-033: adversarial JWT metadata must not override database membership/assignment RLS.
 -- Runs after os207_operation_authorization.sql has seeded isolated disposable identities.
 BEGIN;
+-- The OS-207 fixture initially enrolls both students in the assigned teacher's group.
+-- Move the unrelated student to a separate group owned by the other teacher so this
+-- test proves a genuine cross-assignment denial rather than a false positive.
+INSERT INTO quran_academy.halaqat(id,academy_id,name,teacher_id,is_active)
+VALUES ('82000000-0000-4000-8000-000000000003','51000000-0000-4000-8000-000000000001','Other teacher isolated group','71000000-0000-4000-8000-000000000017',true)
+ON CONFLICT (id) DO NOTHING;
+UPDATE quran_academy.enrollments
+SET halaqa_id='82000000-0000-4000-8000-000000000003'
+WHERE student_id='7c000000-0000-4000-8000-000000000028'
+  AND academy_id='51000000-0000-4000-8000-000000000001';
+
 SET LOCAL ROLE authenticated;
 
 DO $wird033$
