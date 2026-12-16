@@ -39,7 +39,7 @@ jobs:
           CREATE ROLE authenticated NOLOGIN;
           CREATE ROLE service_role NOLOGIN BYPASSRLS;
           CREATE SCHEMA auth;
-          CREATE TABLE auth.users (id uuid PRIMARY KEY);
+          CREATE TABLE auth.users (id uuid PRIMARY KEY, email text);
           CREATE FUNCTION auth.uid() RETURNS uuid
           LANGUAGE sql STABLE
           AS $fn$ SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid $fn$;
@@ -103,7 +103,7 @@ jobs:
           createdb -h localhost -U postgres wird_migrations
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 <<'SQL'
           CREATE SCHEMA auth;
-          CREATE TABLE auth.users (id uuid PRIMARY KEY);
+          CREATE TABLE auth.users (id uuid PRIMARY KEY, email text);
           CREATE FUNCTION auth.uid() RETURNS uuid
           LANGUAGE sql STABLE
           AS $fn$ SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid $fn$;
@@ -124,7 +124,7 @@ jobs:
           SELECT count(*) FROM pg_class c
           JOIN pg_namespace n ON n.oid=c.relnamespace
           WHERE n.nspname='quran_academy' AND c.relkind='r';
-          " | grep -qx '42'
+          " | grep -qx '44'
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os19_notifications_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/demo_api_privileges_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os20_finance_contract.sql
@@ -142,3 +142,4 @@ jobs:
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os207_operation_authorization.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os209_meeting_join_eligibility.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/loop1304_homework_rls_contract.sql
+          psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os217_219_homework_lifecycle.sql
