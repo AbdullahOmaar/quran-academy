@@ -43,7 +43,7 @@ for (const path of browserFiles) {
 }
 
 assert.match(schema, /values \('profile-media', 'profile-media', false, 3145728/);
-for (const operation of ['select','insert','update','delete']) {
+for (const operation of ['read','insert','update','delete']) {
   const policy = new RegExp(`create policy "profile media ${operation} own folder"[\\s\\S]*?on storage\\.objects[\\s\\S]*?bucket_id='profile-media'[\\s\\S]*?\\(select auth\\.uid\\(\\)\\)::text`, 'i');
   assert.match(schema, policy, `Private Storage ${operation} policy must bind the first object path segment to auth.uid()`);
 }
