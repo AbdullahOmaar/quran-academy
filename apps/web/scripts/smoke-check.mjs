@@ -272,7 +272,7 @@ console.log('PASS: explicit menu, contained drawer, Arabic zero, journal dates, 
 
 
 // Session scheduling rejects past times and duration overlaps for either teacher or student.
-assert.ok(app.includes('function hasScheduleConflict(sessions:SessionRecord[]') && app.includes('start<existingEnd&&existingStart<end'),'Session scheduling must detect overlapping time ranges, not only identical start times.');
+assert.ok(appAndSession.includes('function hasScheduleConflict(sessions:SessionRecord[]') && appAndSession.includes('start<existingEnd&&existingStart<end'),'Session scheduling must detect overlapping time ranges, not only identical start times.');
 assert.ok(app.includes('لا يمكن إنشاء حصة في موعد سابق أو بدأ بالفعل.') && app.includes('أحد الطلاب المختارين'),'Session creation must reject past times and student as well as teacher conflicts.');
 console.log('PASS: past-session and overlapping teacher/student schedule validation.');
 
