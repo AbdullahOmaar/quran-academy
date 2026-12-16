@@ -1,18 +1,25 @@
--- LOOP-1304 homework role contract. Run only on disposable PostgreSQL after the ordered migrations.
--- Exercises real RLS under authenticated role claims; no hosted project is touched.
+-- LOOP-1304 / OS-217..219 homework contract. Run only on disposable PostgreSQL after ordered migrations.
+-- Covers server-derived overdue state, late submission, versioned immutable reviews,
+-- idempotent writes, current-teacher scoping, and in-app notification privacy.
 begin;
+
+create temporary table homework_contract_ids(
+  submission_id uuid,
+  late_submission_id uuid
+) on commit drop;
+grant all on homework_contract_ids to authenticated;
 
 insert into quran_academy.academies(id,name,slug)
 values ('a1000000-0000-4000-8000-000000000001','LOOP-1304 test academy','loop1304-homework-contract')
 on conflict (id) do nothing;
 
-insert into auth.users(id) values
- ('a2000000-0000-4000-8000-000000000001'), -- admin
- ('a3000000-0000-4000-8000-000000000001'), -- assigned teacher
- ('a4000000-0000-4000-8000-000000000001'), -- unassigned teacher
- ('a5000000-0000-4000-8000-000000000001'), -- assigned student
- ('a6000000-0000-4000-8000-000000000001')  -- unrelated student
-on conflict (id) do nothing;
+insert into auth.users(id,email) values
+ ('a2000000-0000-4000-8000-000000000001','admin@loop1304.test'),
+ ('a3000000-0000-4000-8000-000000000001','teacher@loop1304.test'),
+ ('a4000000-0000-4000-8000-000000000001','unassigned@loop1304.test'),
+ ('a5000000-0000-4000-8000-000000000001','student@loop1304.test'),
+ ('a6000000-0000-4000-8000-000000000001','other-student@loop1304.test')
+on conflict (id) do update set email=excluded.email;
 
 insert into quran_academy.profiles(id,full_name) values
  ('a2000000-0000-4000-8000-000000000001','Contract Admin'),
@@ -49,7 +56,9 @@ values ('f5000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-00000000
 on conflict (id) do nothing;
 
 insert into quran_academy.homework_assignments(id,academy_id,student_id,teacher_id,title,instructions,due_at,status)
-values ('a7000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001','c3000000-0000-4000-8000-000000000001','Assigned homework','Read and recite the assigned verses.',now()+interval '2 days','assigned')
+values
+ ('a7000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001','c3000000-0000-4000-8000-000000000001','Assigned homework','Read and recite the assigned verses.',now()+interval '2 days','assigned'),
+ ('a7000000-0000-4000-8000-000000000003','a1000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001','c3000000-0000-4000-8000-000000000001','Late homework','Submit after the due time.',now()-interval '1 day','assigned')
 on conflict (id) do nothing;
 
 insert into quran_academy.memorization_contests(id,academy_id,title,starts_at,ends_at,created_by,status)
@@ -70,16 +79,44 @@ values
  ('ab000000-0000-4000-8000-000000000002','a1000000-0000-4000-8000-000000000001','d6000000-0000-4000-8000-000000000001',current_date-7,current_date,'a2000000-0000-4000-8000-000000000001','{"source":"contract-test"}'::jsonb)
 on conflict (id) do nothing;
 
--- Assigned student can read their own assignment and submit a response.
+-- Student submission is server-validated and idempotent. A past-due assignment remains submit-able.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a5000000-0000-4000-8000-000000000001',true);
 do $$
+declare
+ v_submission_id uuid;
+ v_repeat_id uuid;
+ v_late_submission_id uuid;
+ v_state text;
+ v_late boolean;
 begin
  if (select count(*) from quran_academy.homework_assignments where id='a7000000-0000-4000-8000-000000000001') <> 1 then
   raise exception 'Assigned student cannot read their homework assignment';
  end if;
- insert into quran_academy.homework_submissions(id,academy_id,assignment_id,student_id,submission_text)
- values ('a8000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-000000000001','a7000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001','I completed the recitation.');
+ select submission_id into v_submission_id
+ from quran_academy.submit_homework_assignment(
+  'a7000000-0000-4000-8000-000000000001','I completed the recitation.',null,
+  'b8000000-0000-4000-8000-000000000001'
+ );
+ select submission_id into v_repeat_id
+ from quran_academy.submit_homework_assignment(
+  'a7000000-0000-4000-8000-000000000001','I completed the recitation.',null,
+  'b8000000-0000-4000-8000-000000000001'
+ );
+ if v_repeat_id <> v_submission_id then raise exception 'Submission retry did not return the original submission'; end if;
+ select lifecycle_status into v_state from quran_academy.homework_assignments_with_state where id='a7000000-0000-4000-8000-000000000003';
+ if v_state <> 'overdue' then raise exception 'Overdue state must be derived by the database clock'; end if;
+ select submission_id into v_late_submission_id
+ from quran_academy.submit_homework_assignment(
+  'a7000000-0000-4000-8000-000000000003','Late but accepted submission.',null,
+  'b8000000-0000-4000-8000-000000000002'
+ );
+ select lifecycle_status,is_late into v_state,v_late from quran_academy.homework_assignments_with_state where id='a7000000-0000-4000-8000-000000000003';
+ if v_state <> 'submitted' or not v_late then raise exception 'Late submissions must remain reviewable and be marked late'; end if;
+ insert into pg_temp.homework_contract_ids values(v_submission_id,v_late_submission_id);
+ if (select count(*) from quran_academy.academy_notifications where notification_type='homework_assigned') <> 2 then
+  raise exception 'Student should receive one in-app notification per assigned homework';
+ end if;
  if (select count(*) from quran_academy.memorization_contests where id='a9000000-0000-4000-8000-000000000001') <> 1
    or (select count(*) from quran_academy.memorization_contests where id='a9000000-0000-4000-8000-000000000002') <> 0 then
   raise exception 'Student published contest visibility is not scoped correctly';
@@ -96,7 +133,7 @@ begin
 end $$;
 reset role;
 
--- Another student must not see the assignment or the submission and cannot submit for it.
+-- Another student cannot see the assignment/submission or forge a submission.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a6000000-0000-4000-8000-000000000001',true);
 do $$
@@ -104,7 +141,7 @@ declare v_rows integer;
 begin
  select count(*) into v_rows from quran_academy.homework_assignments where id='a7000000-0000-4000-8000-000000000001';
  if v_rows <> 0 then raise exception 'Unrelated student can read another student homework'; end if;
- select count(*) into v_rows from quran_academy.homework_submissions where id='a8000000-0000-4000-8000-000000000001';
+ select count(*) into v_rows from quran_academy.homework_submissions where id=(select submission_id from pg_temp.homework_contract_ids);
  if v_rows <> 0 then raise exception 'Unrelated student can read another student submission'; end if;
  if (select count(*) from quran_academy.periodic_student_reports where id='ab000000-0000-4000-8000-000000000001') <> 0 then
   raise exception 'Unrelated student can read another student periodic report';
@@ -124,8 +161,7 @@ begin
   insert into quran_academy.memorization_contest_entries(id,academy_id,contest_id,student_id)
   values ('ac000000-0000-4000-8000-000000000002','a1000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000002','d6000000-0000-4000-8000-000000000001');
   raise exception 'Student entered an unpublished contest';
- exception when insufficient_privilege then
-  null;
+ exception when insufficient_privilege then null;
  end;
  update quran_academy.periodic_student_reports set summary='{"changed_by":"student"}'::jsonb
  where id='ab000000-0000-4000-8000-000000000002';
@@ -135,29 +171,40 @@ begin
   insert into quran_academy.homework_submissions(id,academy_id,assignment_id,student_id,submission_text)
   values ('a8000000-0000-4000-8000-000000000002','a1000000-0000-4000-8000-000000000001','a7000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001','Forged submission');
   raise exception 'Unrelated student inserted a submission for another student';
- exception when insufficient_privilege then
-  null;
+ exception when insufficient_privilege then null;
  end;
 end $$;
 reset role;
 
--- Assigned teacher can read/review the submission and create homework for the assigned student.
+-- The currently assigned teacher can read and review; review history snapshots the exact version.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a3000000-0000-4000-8000-000000000001',true);
 do $$
-declare v_rows integer;
+declare v_rows integer; v_event_id uuid; v_repeat_event_id uuid;
 begin
  select count(*) into v_rows from quran_academy.homework_assignments where id='a7000000-0000-4000-8000-000000000001';
  if v_rows <> 1 then raise exception 'Assigned teacher cannot read their student homework'; end if;
- select count(*) into v_rows from quran_academy.homework_submissions where id='a8000000-0000-4000-8000-000000000001';
+ select count(*) into v_rows from quran_academy.homework_submissions where id=(select submission_id from pg_temp.homework_contract_ids);
  if v_rows <> 1 then raise exception 'Assigned teacher cannot read their student submission'; end if;
  insert into quran_academy.homework_assignments(id,academy_id,student_id,teacher_id,title,due_at,status)
  values ('a7000000-0000-4000-8000-000000000002','a1000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001','c3000000-0000-4000-8000-000000000001','Teacher-created homework',now()+interval '3 days','assigned');
- update quran_academy.homework_submissions
- set status='reviewed',feedback='Good recitation.',reviewed_by='a3000000-0000-4000-8000-000000000001',reviewed_at=now()
- where id='a8000000-0000-4000-8000-000000000001';
- get diagnostics v_rows = row_count;
- if v_rows <> 1 then raise exception 'Assigned teacher could not review homework submission'; end if;
+ v_event_id:=quran_academy.review_homework_submission(
+  (select submission_id from pg_temp.homework_contract_ids),
+  'needs_revision','Please repeat the last passage and send it again.',
+  'b9000000-0000-4000-8000-000000000001'
+ );
+ v_repeat_event_id:=quran_academy.review_homework_submission(
+  (select submission_id from pg_temp.homework_contract_ids),
+  'needs_revision','Please repeat the last passage and send it again.',
+  'b9000000-0000-4000-8000-000000000001'
+ );
+ if v_event_id <> v_repeat_event_id then raise exception 'Review retry did not return the original review event'; end if;
+ if (select count(*) from quran_academy.homework_review_events where submission_id=(select submission_id from pg_temp.homework_contract_ids) and submission_version=1 and decision='needs_revision') <> 1 then
+  raise exception 'Review history must preserve the reviewed submission version';
+ end if;
+ if (select count(*) from quran_academy.academy_notifications where notification_type='homework_submitted') <> 2 then
+  raise exception 'Assigned teacher should receive in-app submission notifications';
+ end if;
  if (select count(*) from quran_academy.memorization_contests where id='a9000000-0000-4000-8000-000000000001') <> 1
    or (select count(*) from quran_academy.memorization_contests where id='a9000000-0000-4000-8000-000000000002') <> 0 then
   raise exception 'Assigned teacher contest visibility is not scoped correctly';
@@ -180,7 +227,7 @@ begin
 end $$;
 reset role;
 
--- Active but unassigned teacher cannot see the assignment, create an assignment for this student, or review the submission.
+-- An unassigned teacher cannot read or review another teacher's submission.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a4000000-0000-4000-8000-000000000001',true);
 do $$
@@ -188,10 +235,15 @@ declare v_rows integer;
 begin
  select count(*) into v_rows from quran_academy.homework_assignments where id='a7000000-0000-4000-8000-000000000001';
  if v_rows <> 0 then raise exception 'Unassigned teacher can read another teacher homework'; end if;
- update quran_academy.homework_submissions set status='needs_revision'
- where id='a8000000-0000-4000-8000-000000000001';
- get diagnostics v_rows = row_count;
- if v_rows <> 0 then raise exception 'Unassigned teacher can review another teacher submission'; end if;
+ begin
+  perform quran_academy.review_homework_submission(
+   (select submission_id from pg_temp.homework_contract_ids),
+   'needs_revision','Unassigned teacher must not review.',
+   'b9000000-0000-4000-8000-000000000002'
+  );
+  raise exception 'Unassigned teacher reviewed another teacher submission';
+ exception when insufficient_privilege then null;
+ end;
  if (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000001') <> 0 then
   raise exception 'Unassigned teacher can read another teacher contest entry';
  end if;
@@ -204,26 +256,96 @@ begin
  if v_rows <> 0 then raise exception 'Unassigned teacher updated another teacher periodic report'; end if;
  begin
   insert into quran_academy.homework_assignments(id,academy_id,student_id,teacher_id,title,due_at,status)
-  values ('a7000000-0000-4000-8000-000000000003','a1000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001','c4000000-0000-4000-8000-000000000001','Forbidden homework',now()+interval '4 days','assigned');
+  values ('a7000000-0000-4000-8000-000000000004','a1000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001','c4000000-0000-4000-8000-000000000001','Forbidden homework',now()+interval '4 days','assigned');
   raise exception 'Unassigned teacher created homework for another teacher student';
- exception when insufficient_privilege then
-  null;
+ exception when insufficient_privilege then null;
  end;
 end $$;
 reset role;
 
--- Academy admin can read the role-scoped records across the academy.
+-- Student resubmission creates version 2; the first review and its snapshot remain immutable.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a5000000-0000-4000-8000-000000000001',true);
+do $$
+declare v_submission_id uuid; v_version integer; v_rows integer;
+begin
+ select submission_id into v_submission_id
+ from quran_academy.submit_homework_assignment(
+  'a7000000-0000-4000-8000-000000000001','I repeated the last passage.',null,
+  'b8000000-0000-4000-8000-000000000003'
+ );
+ select submission_version into v_version from quran_academy.homework_submissions where id=v_submission_id;
+ if v_version <> 2 then raise exception 'Resubmission did not increment the version'; end if;
+ select count(*) into v_rows from quran_academy.homework_review_events
+ where submission_id=v_submission_id and submission_version=1 and submission_text_snapshot='I completed the recitation.';
+ if v_rows <> 1 then raise exception 'Prior review no longer points to the original submission snapshot'; end if;
+ if (select count(*) from quran_academy.academy_notifications where notification_type='homework_revision_requested') <> 1 then
+  raise exception 'Student should receive a revision notification';
+ end if;
+ if (select count(*) from quran_academy.academy_notifications where notification_type='homework_submitted') <> 0 then
+  raise exception 'Student must not read teacher-directed submission notifications';
+ end if;
+ if (select count(*) from quran_academy.academy_notifications where notification_type='homework_assigned') <> 3 then
+  raise exception 'Student should see all current homework assignment notifications';
+ end if;
+end $$;
+reset role;
+
+-- Assigned teacher reviews version 2; admin remains read-only and cannot submit a review.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a3000000-0000-4000-8000-000000000001',true);
+do $$
+declare v_submission_id uuid; v_rows integer;
+begin
+ select submission_id into v_submission_id from pg_temp.homework_contract_ids;
+ perform quran_academy.review_homework_submission(
+  v_submission_id,'reviewed','The revised recitation is clear.',
+  'b9000000-0000-4000-8000-000000000003'
+ );
+ select count(*) into v_rows from quran_academy.homework_review_events
+ where submission_id=v_submission_id and submission_version in (1,2);
+ if v_rows <> 2 then raise exception 'Review history must retain both submission versions'; end if;
+ if (select count(*) from quran_academy.academy_notifications where notification_type='homework_submitted') <> 3 then
+  raise exception 'Teacher should receive a notification for the resubmission';
+ end if;
+end $$;
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a5000000-0000-4000-8000-000000000001',true);
+do $$
+begin
+ if (select count(*) from quran_academy.academy_notifications where notification_type='homework_reviewed') <> 1 then
+  raise exception 'Student should receive the final review notification';
+ end if;
+end $$;
+reset role;
+
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000001',true);
 do $$
 declare v_rows integer;
 begin
  select count(*) into v_rows from quran_academy.homework_assignments where id in (
-  'a7000000-0000-4000-8000-000000000001','a7000000-0000-4000-8000-000000000002'
+  'a7000000-0000-4000-8000-000000000001','a7000000-0000-4000-8000-000000000002','a7000000-0000-4000-8000-000000000003'
  );
- if v_rows <> 2 then raise exception 'Academy admin cannot read all academy homework assignments'; end if;
- select count(*) into v_rows from quran_academy.homework_submissions where id='a8000000-0000-4000-8000-000000000001';
+ if v_rows <> 3 then raise exception 'Academy admin cannot read all academy homework assignments'; end if;
+ select count(*) into v_rows from quran_academy.homework_submissions where id=(select submission_id from pg_temp.homework_contract_ids);
  if v_rows <> 1 then raise exception 'Academy admin cannot read homework submissions'; end if;
+ select count(*) into v_rows from quran_academy.homework_review_events where submission_id=(select submission_id from pg_temp.homework_contract_ids);
+ if v_rows <> 2 then raise exception 'Academy admin cannot read immutable review history'; end if;
+ begin
+  perform quran_academy.review_homework_submission(
+   (select submission_id from pg_temp.homework_contract_ids),
+   'reviewed','Admin must not review homework.',
+   'b9000000-0000-4000-8000-000000000004'
+  );
+  raise exception 'Academy admin submitted a teacher review';
+ exception when insufficient_privilege then null;
+ end;
+ if (select count(*) from quran_academy.academy_notifications) <> 8 then
+  raise exception 'Academy admin should be able to inspect all in-app homework event notifications';
+ end if;
  if (select count(*) from quran_academy.memorization_contests where id in ('a9000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000002')) <> 2 then
   raise exception 'Academy admin cannot read draft and published contests';
  end if;
