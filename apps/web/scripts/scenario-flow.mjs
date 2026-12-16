@@ -274,7 +274,7 @@ try{
  await check('Teacher learning entries and reports are limited to assigned students; report selector excludes unassigned students',async()=>{
   const entries=await page.locator('.contest-entry-row').allTextContents();
   if(entries.length!==1||!entries[0].includes('يوسف محمد')||entries[0].includes('مريم علي'))throw new Error('Teacher contest entries are not assigned-student scoped: '+JSON.stringify(entries));
-  if(await page.locator('.contest-entry-row button').count()!==1)throw new Error('Assigned teacher must receive the review action for the assigned entry only');
+  if(await page.locator('.contest-entry-row details.form-disclosure').count()!==1)throw new Error('Assigned teacher must receive the review action for the assigned entry only');
   const reports=await page.locator('.periodic-report-row').allTextContents();
   if(reports.length!==1||!reports[0].includes('يوسف محمد')||reports[0].includes('مريم علي'))throw new Error('Teacher periodic reports are not assigned-student scoped: '+JSON.stringify(reports));
   const reportDisclosure=page.locator('details.form-disclosure').filter({hasText:'إنشاء تقرير دوري'});
@@ -296,7 +296,7 @@ try{
  await check('Student sees only their own contest entry and periodic report without staff review controls',async()=>{
   const entries=await page.locator('.contest-entry-row').allTextContents();
   if(entries.length!==1||!entries[0].includes('يوسف محمد')||entries[0].includes('مريم علي'))throw new Error('Student contest entries are not self-only: '+JSON.stringify(entries));
-  if(await page.locator('.contest-entry-row button').count())throw new Error('Student must not receive contest review controls');
+  if(await page.locator('.contest-entry-row details.form-disclosure').count())throw new Error('Student must not receive contest review controls');
   if(await page.getByText('ملاحظة داخلية لا تعرض للطالب').count())throw new Error('Student can see an internal teacher note');
   if(await page.locator('details.form-disclosure').filter({hasText:'إنشاء تقرير دوري'}).count())throw new Error('Student must not receive report creation controls');
   if(await page.getByText('مشاركاتك').count()!==1)throw new Error('Student contest entry heading is missing');
@@ -375,7 +375,7 @@ try{
  await check('Academy admin sees all contest entries and periodic reports within the academy',async()=>{
   const entries=await page.locator('.contest-entry-row').allTextContents();
   if(entries.length!==2||!entries.some(row=>row.includes('يوسف محمد'))||!entries.some(row=>row.includes('مريم علي')))throw new Error('Academy admin must see all academy contest entries: '+JSON.stringify(entries));
-  if(await page.locator('.contest-entry-row button').count()!==2)throw new Error('Academy admin must receive review actions for all academy entries');
+  if(await page.locator('.contest-entry-row details.form-disclosure').count()!==2)throw new Error('Academy admin must receive review actions for all academy entries');
   const reports=await page.locator('.periodic-report-row').allTextContents();
   if(reports.length!==2||!reports.some(row=>row.includes('يوسف محمد'))||!reports.some(row=>row.includes('مريم علي')))throw new Error('Academy admin must see all academy periodic reports: '+JSON.stringify(reports));
   const reportDisclosure=page.locator('details.form-disclosure').filter({hasText:'إنشاء تقرير دوري'});
