@@ -93,11 +93,12 @@ try {
   }
   let liveBottomSheet = { status: 'skipped_live_sheet_flag_not_enabled' };
   if (process.env.LIVE_VERIFY_ADMIN_SHEET === 'true') {
-    // Derive the exact bundle from the same production build used by the preceding parity step.
+    // Workflow records LIVE_EXPECTED_BUNDLE from the production-configured build
+    // before building the demo fixture; prefer it over the fixture's overwritten dist.
     const builtIndex = fs.readFileSync(path.resolve('dist/index.html'), 'utf8');
     const builtScript = builtIndex.match(/<script\b[^>]*\bsrc=(["'])(.*?)\1/i);
     if (!builtScript) throw new Error('Exact production build has no JavaScript entry bundle for live sheet verification.');
-    const expectedBundle = new URL(builtScript[2], origin).pathname;
+    const expectedBundle = process.env.LIVE_EXPECTED_BUNDLE || new URL(builtScript[2], origin).pathname;
     let observedBundles = [];
     let deployed = false;
     for (let attempt = 0; attempt < 90; attempt++) {
