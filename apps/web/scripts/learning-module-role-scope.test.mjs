@@ -62,10 +62,11 @@ test('Draft contests remain hidden from students at the database policy boundary
 
 test('OS-224 review RPC allows only academy admins or assigned teachers after contest close', () => {
   assert.ok(contestLifecycleMigration.includes("create or replace function quran_academy.review_memorization_contest_entry"))
-  assert.ok(contestLifecycleMigration.includes("private.is_academy_admin(v_entry.academy_id) or private.is_teacher_assigned(v_entry.academy_id,v_entry.student_id)"))
-  assert.ok(contestLifecycleMigration.includes("v_contest.ends_at>statement_timestamp()"))
+  assert.ok(contestLifecycleMigration.includes("if not private.is_academy_admin(v_entry.academy_id) and not exists ("))
+  assert.ok(contestLifecycleMigration.includes("and private.is_teacher_assigned(v_entry.academy_id,v_entry.student_id)"))
+  assert.ok(contestLifecycleMigration.includes("v_contest.ends_at > statement_timestamp()"))
   assert.ok(contestLifecycleMigration.includes("v_entry.reviewed_at is not null"))
-  assert.ok(contestLifecycleMigration.includes("revoke insert, update, delete on quran_academy.memorization_contest_entries"))
+  assert.ok(contestLifecycleMigration.includes("revoke select, insert, update, delete on quran_academy.memorization_contest_entries from public, anon, authenticated"))
   assert.ok(contestLifecycleMigration.includes("grant execute on function quran_academy.review_memorization_contest_entry(uuid,numeric,text) to authenticated"))
   assert.match(page, /if\(\(user\.role!=='teacher'&&user\.role!=='admin'\)/)
 })
