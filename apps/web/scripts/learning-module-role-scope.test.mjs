@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const page = readFileSync(new URL('../src/LearningModulesPage.tsx', import.meta.url), 'utf8')
-const learningMigration = readFileSync(new URL('../../../../supabase/migrations/20261214050000_loop1304_learning_modules.sql', import.meta.url), 'utf8')
+const learningMigration = readFileSync(new URL('../../../supabase/migrations/20261214050000_loop1304_learning_modules.sql', import.meta.url), 'utf8')
 
 test('Learning contest reviews are limited to the teacher assigned students', () => {
   assert.match(page, /const visibleEntries=useMemo\(\(\)=>entries\.filter\(entry=>user\.role==='admin'\|\|\(user\.role==='teacher'\?assignedStudentIds\.includes\(entry\.studentId\):entry\.studentId===user\.id\)\)/)
