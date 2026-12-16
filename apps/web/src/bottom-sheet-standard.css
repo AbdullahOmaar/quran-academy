@@ -51,9 +51,14 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
     z-index:1301!important;bottom:var(--wird-bottom-nav-height)!important;
     max-height:min(80dvh,calc(100dvh - var(--wird-bottom-nav-height) - 12px));
   }
+  body:has(.lesson-bottom-sheet[open])::before{
+    content:"";position:fixed;inset:0 0 var(--wird-bottom-nav-height) 0;
+    background:rgba(13,34,28,.42);z-index:1299;pointer-events:auto;
+  }
   .lesson-bottom-sheet[open]{
     z-index:1301!important;bottom:var(--wird-bottom-nav-height)!important;
     max-height:min(80dvh,calc(100dvh - var(--wird-bottom-nav-height) - 12px));
+    box-shadow:0 -12px 40px rgba(0,0,0,.16)!important;
   }
   body:has(.profile-edit-bottom-sheet) .mobile-bottom-nav,
   body:has(.lesson-bottom-sheet[open]) .mobile-bottom-nav{
