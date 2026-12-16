@@ -79,9 +79,11 @@ values
  ('ab000000-0000-4000-8000-000000000002','a1000000-0000-4000-8000-000000000001','d6000000-0000-4000-8000-000000000001',current_date-7,current_date,'a2000000-0000-4000-8000-000000000001','{"source":"contract-test"}'::jsonb)
 on conflict (id) do nothing;
 
--- Seed a second student's contest entry before switching to authenticated role.
+-- Seed both contest entries as the migration-test owner; authenticated joins use the RPC.
 insert into quran_academy.memorization_contest_entries(id,academy_id,contest_id,student_id)
-values ('ac000000-0000-4000-8000-000000000003','a1000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000001','d6000000-0000-4000-8000-000000000001')
+values
+ ('ac000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001'),
+ ('ac000000-0000-4000-8000-000000000003','a1000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000001','d6000000-0000-4000-8000-000000000001')
 on conflict (id) do nothing;
 
 -- Student submission is server-validated and idempotent. A past-due assignment remains submit-able.
@@ -130,8 +132,6 @@ begin
    or (select count(*) from quran_academy.recitation_audio where id='aa000000-0000-4000-8000-000000000002') <> 0 then
   raise exception 'Student recitation audio visibility must exclude unpublished records';
  end if;
- insert into quran_academy.memorization_contest_entries(id,academy_id,contest_id,student_id)
- values ('ac000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001');
  if (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000001') <> 1 then
   raise exception 'Student cannot read their own contest entry';
  end if;
