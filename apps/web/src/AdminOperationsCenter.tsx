@@ -2,7 +2,7 @@ import {useEffect,useMemo,useState,type ChangeEvent,type FormEvent,type ReactNod
 import {
   createAcademyMember,isAcademyAuthConfigured,loadAcademyAuditLogs,loadAcademyFinanceLedger,
   loadAcademyCertificateTemplate,saveAcademyCertificateTemplate,recordAcademyManualInvoicePayment,
-  reverseAcademyManualInvoicePayment,loadAcademyFinance,type AcademyAuditEntry,
+  reverseAcademyManualInvoicePayment,loadAcademyFinance,loadLearningHomework,type AcademyAuditEntry,
   type AcademyFinanceLedgerEntry,type AcademyCertificateTemplate
 } from './lib/sync'
 
