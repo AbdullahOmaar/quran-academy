@@ -132,6 +132,9 @@ try{
   await page.screenshot({path:path.join(out,'admin-notification-form-sheet-390.png'),fullPage:false});
   await page.goto('http://127.0.0.1:4173/admin?tab=plans',{waitUntil:'domcontentloaded'});
   await page.locator('.app-topbar .top-actions').waitFor({state:'visible'});
+  const planSummary=page.locator('details.form-disclosure.plan-editor-disclosure > summary').first();
+  await planSummary.waitFor({state:'visible'});
+  await planSummary.click();
   const planPage=page.locator('details.form-disclosure.plan-editor-disclosure[open][data-os223-presentation="page"]');
   await planPage.waitFor({state:'visible'});
   await page.waitForFunction(()=>{
