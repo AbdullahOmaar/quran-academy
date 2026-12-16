@@ -3,6 +3,7 @@ import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
 const formatters=readFileSync('src/lib/formatters.ts','utf8')
 const app=readFileSync('src/App.tsx','utf8')+'\n'+formatters
+const persistedState=readFileSync('src/lib/persisted-state.ts','utf8')
 const appAndSession=app+'\n'+readFileSync('src/lib/session-utils.ts','utf8')
 const learning=readFileSync('src/LearningModulesPage.tsx','utf8')
 const sync=readFileSync('src/lib/sync.tsx','utf8')
