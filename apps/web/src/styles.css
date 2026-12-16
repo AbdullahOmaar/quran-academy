@@ -642,7 +642,14 @@ body[data-theme="dark"] .overview-dashboard-card>small,body[data-theme="dark"] .
 /* User cards reveal profile details on press; the closed card stays general-info only. */
 .person-profile-card,.student-profile-card{display:block;min-width:0;margin:0 0 12px;border:1px solid var(--card-border,#e8eae4);border-radius:15px;background:var(--card-bg,#fff);overflow:hidden;transition:border-color .18s ease,box-shadow .18s ease}
 .person-profile-card[open],.student-profile-card[open]{border-color:var(--accent,#4d8d77);box-shadow:0 8px 22px rgba(28,55,43,.08)}
-.person-profile-summary,.student-profile-card>summary{display:flex;align-items:center;gap:13px;min-height:72px;padding:14px 16px;cursor:pointer;list-style:none}
+.person-profile-summary,.student-profile-card>summary,.student-profile-summary{display:flex;align-items:center;gap:13px;min-height:72px;padding:14px 16px;cursor:pointer;list-style:none}
+.student-profile-summary{width:100%;border:0;background:transparent;text-align:inherit;color:inherit;font:inherit}
+.student-profile-summary:focus-visible{outline:3px solid var(--accent,#4d8d77);outline-offset:-3px}
+.student-profile-view{display:grid;gap:14px;min-width:0}
+.student-profile-view-head{display:flex;align-items:center;gap:16px;padding:20px}
+.student-profile-view-head h1{margin:4px 0;font-size:22px;color:var(--card-text,#263b32)}
+.student-profile-view-head p,.student-profile-view .fb-card p{color:var(--card-muted,#829087);overflow-wrap:anywhere}
+.student-profile-view .fb-card{padding:18px;border:1px solid var(--card-border,#e8eae4);border-radius:16px;background:var(--card-bg,#fff)}
 .person-profile-summary::-webkit-details-marker,.student-profile-card>summary::-webkit-details-marker{display:none}
 .person-profile-main,.student-profile-main{display:flex;flex:1;flex-direction:column;gap:5px;min-width:0}
 .person-profile-main>b,.student-profile-main>b{font-size:13px;color:var(--card-text,#263b32)}
