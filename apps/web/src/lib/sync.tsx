@@ -1033,6 +1033,15 @@ export async function reviewPublicInquiry(id:string,status:PublicInquiry['status
  const {error}=await getClient(config).from('public_inquiries').update({status,reviewed_by:(await getClient(config).auth.getUser()).data.user?.id||null,reviewed_at:new Date().toISOString()}).eq('id',id).eq('academy_id',config.academyId);
  if(error)throw new Error(error.message);
 }
+export type PublicHomeDailyEvent={eventDate:string;eventKey:'home_view'|'login_cta'|'placement_start'|'placement_submit'|'contact_submit'|'faq_open'|'plan_interaction';eventCount:number};
+export async function loadPublicHomeEvents():Promise<PublicHomeDailyEvent[]>{
+ if(import.meta.env.VITE_PUBLIC_HOME_ANALYTICS_ENABLED!=='true')return [];
+ const config=readConfig();if(!config)return [];
+ const since=new Date(Date.now()-30*24*60*60*1000).toISOString().slice(0,10);
+ const {data,error}=await getClient(config).from('public_home_daily_events').select('event_date,event_key,event_count').eq('academy_id',config.academyId).gte('event_date',since).order('event_date',{ascending:false});
+ if(error)throw new Error(error.message);
+ return (data||[]).map((row:any)=>({eventDate:row.event_date,eventKey:row.event_key,eventCount:Number(row.event_count||0)}));
+}
 export async function recordPublicHomeEvent(eventKey:'home_view'|'login_cta'|'placement_start'|'placement_submit'|'contact_submit'|'faq_open'|'plan_interaction'):Promise<void>{
  if(import.meta.env.VITE_PUBLIC_HOME_ANALYTICS_ENABLED!=='true')return;
  const config=readConfig();if(!config)return;
