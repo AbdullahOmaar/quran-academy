@@ -1059,7 +1059,7 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
   q('learning_records','id,student_id,teacher_id,record_type,surah_from,ayah_from,surah_to,ayah_to,notes,homework,created_at,approval_status'),
   q('recitation_assessments','id,learning_record_id,student_id,teacher_id,overall_score,memorization_score,tajweed_score,fluency_score,focus_score,strengths,improvement_notes,homework,created_at'),
   q('teacher_reviews','id,teacher_id,student_id,session_id,rating,comment,is_visible,created_at'),
-  supabase.from('academies').select('timezone').eq('id',config.academyId).single()
+  supabase.schema('quran_academy').from('academies').select('timezone').eq('id',config.academyId).single()
  ]);
  for(const result of [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews,academy])if(result.error)throw new Error(result.error.message);
  const academyTimezone=String(academy.data?.timezone||'').trim();

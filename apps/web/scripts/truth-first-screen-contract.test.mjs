@@ -11,12 +11,12 @@ const secretPreflight = read('./live-demo-secrets-preflight.mjs');
 const authenticatedCapture = read('./live-filled-demo-390.mjs');
 
 test('session snapshots use the academy timezone, not browser UTC', () => {
-  assert.match(sync, /select\('timezone'\)/);
+  assert.match(sync, /schema\('quran_academy'\)\.from\('academies'\)\.select\('timezone'\)/);
   assert.match(sync, /timeZone:academyTimezone/);
   assert.match(sync, /date:localStart\.date,time:localStart\.time/);
   assert.match(app, /academyDateTimeEpoch/);
   assert.match(app, /sessionStartEpoch/);
-  assert.match(sync, /return \\{academyTimezone,people/);
+  assert.match(sync, /return \{academyTimezone,people/);
 });
 
 test('student, teacher, admin and calendar share the same live upcoming-session rule', () => {
