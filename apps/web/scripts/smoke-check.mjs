@@ -283,7 +283,7 @@ console.log('PASS: postponement approval blocks stale, past and conflicting targ
 
 // Recurring group creation must not silently omit conflicts, duplicate names or create past occurrences.
 assert.ok(app.includes('اسم الحلقة مستخدم بالفعل؛ اختر اسمًا مختلفًا.') && app.includes('لم يتم إنشاء الحلقة أو أي حصة منها.'),'Group creation must reject duplicate names and report conflicts instead of silently skipping dates.');
-assert.ok(app.includes("new Date(date+'T'+group.time+':00').getTime()<=Date.now()") && app.includes('!generated.length'),'Group recurrence must skip past occurrences and refuse empty schedules.');
+assert.ok(app.includes("const academyToday=academyTodayKey(timezone)") && app.includes('new Date(Date.UTC(academyYear,academyMonth-1,academyDay+offset,12))') && app.includes('academyDateTimeEpoch(date,group.time,timezone)<=Date.now()') && app.includes('!generated.length'),'Group recurrence must iterate academy-local dates, skip past occurrences and refuse empty schedules.');
 assert.ok(app.includes("groupStudentIds.map(id=>people.find(person=>person.id===id&&person.role==='طالب'))")&&app.includes("teacherId:teacher.id")&&app.includes("studentIds:students.map(person=>person.id)"),'Group creation must resolve the selected teacher and students by stable IDs.');
 console.log('PASS: group recurrence validates roster, duplicate names, future dates and all-or-nothing conflicts.');
 
