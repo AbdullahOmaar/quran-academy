@@ -26,10 +26,10 @@ Source: repository tree and current `index.html` at main `6722b1550df62c9cf9f9dd
 - Current critical HTML loads Alexandria, Amiri, and Noto Naskh Arabic from Google Fonts with `display=swap`.
 - No licensed self-hosted WOFF/WOFF2/TTF/OTF font files exist in the repository.
 - **BLOCKED-OWNER:** approve font license/source and whether visual fallback to system Arabic fonts is acceptable. No unknown font binaries are copied into the repository.
-- `display=swap` is retained until a visually approved local font subset is available; this avoids invisible text but may still shift layout.
+- Google Fonts now requests `display=optional`, preventing invisible text and avoiding late font swaps. Fonts remain third-party rather than self-hosted; **BLOCKED-OWNER** remains for approving a licensed local font source.
 
 ## Before/after status
 
 - Before: 9 profile JPEGs, 5 legacy OG JPEGs, approved OG SVG plus generated JPEG, 3 third-party font families requested from Google Fonts.
-- After: no approved identity changed; no in-use profile asset removed; old public URLs retained for compatibility; manifest/icon/offline shell added. This batch deliberately avoids unverified binary conversion or deletion.
+- After: all 9 profile avatars are generated as 320px-max WebP at quality 82 during build, and the app now requests the WebP variants. Original JPEG URLs remain as compatibility fallbacks; no profile crop or approved share identity changes. The build emits a byte-by-byte optimization report. The manifest/icon/offline shell is added.
 - Actual deployed network request counts and Lighthouse scores remain to be measured by the 390px/desktop workflow; do not infer them from the source tree.
