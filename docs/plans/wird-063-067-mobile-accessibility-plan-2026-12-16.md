@@ -96,3 +96,14 @@ The diagnostic CI run on head `2ac7289b28b5918a374159833237a5d83fe40a4a` confirm
 2. Change the axe browser assertion to wait (bounded) until the exact `.top-avatar-button` is the active element after drawer close; keep the focus-return requirement intact.
 3. Re-run focused tests, production build, full `npm run check`, and the entire 390px axe/visual CI matrix. Any remaining selector must be fixed from the new axe output; do not suppress or downgrade the gate.
 4. No branch/PR expansion. Keep PR #203 and the current branch as the sole active workstream. Do not touch PR #200.
+
+
+## Third corrective pass — residual selector ownership (2026-12-16)
+
+After the second pass, the complete axe matrix reduced the remaining contrast failures to exactly three nodes:
+- Student achievement detail: `.achievement-card > div > small` (foreground `#828f88` on white, 3.36:1).
+- Teacher profile handle: `.profile-username` rendered as `bdi` (foreground `#748078` on `#fffefa`, 4.07:1).
+The previous grouped selector did not reliably own these two component-specific declarations. Focus restoration now passes for student, teacher and admin.
+
+### Single corrective action
+Move the contrast correction to the exact owning component selectors: `.achievement-card > div > small` and `.profile-username`. Use `#52645a` in light mode (measured contrast >6:1 on the audited surfaces) and explicitly preserve the existing dark-mode muted token. Re-run the full exact-head CI; do not merge while axe reports any serious/critical contrast node.
