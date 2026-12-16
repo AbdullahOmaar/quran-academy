@@ -168,3 +168,16 @@ Correction plan:
 1. Raise only the release-status text from 10px to 12px, preserving its existing placement above the persistent bottom nav and its separate BLOCKED-OWNER labels.
 2. Rerun exact-head CI, especially axe at 390px across all three roles, plus the full build.
 3. Do not merge until all required checks are green; do not treat the pre-deploy live-bundle mismatch as a pass or as a reason to bypass post-merge parity.
+
+## Eighth CI correction — student drawer link contrast
+
+At exact PR head `0ee28773148c9117027d77fda459b6c5fa1e57c2`:
+- TypeScript/build and the separate validation workflow passed.
+- PWA install/offline/recovery at 390px passed.
+- The axe run cleared the previous 12px text-floor issue. It found one remaining serious WCAG contrast failure: `a[href="/student?tab=journal"]` inside the student drawer, foreground `#748078` on `#fffefa`, ratio 4.07:1 (required 4.5:1).
+
+Correction plan:
+1. Raise the shared side-navigation link foreground to a measured light-theme color meeting at least 4.5:1 on the drawer surface; keep selected/hover styling intact.
+2. Add/retain an explicit dark-theme foreground override so the contrast fix does not regress dark mode.
+3. Rerun exact-head build, full validation, axe across student/teacher/admin at 390px, and the role/drawer/sheet visual checks.
+4. Do not merge until the exact current head is fully green.
