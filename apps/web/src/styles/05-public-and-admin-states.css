@@ -267,3 +267,12 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>.panel.admin-form
   .teacher-student-report{grid-template-columns:minmax(0,1fr)}
   .teacher-student-report .overview-dashboard-card{padding:12px}
 }
+
+/* Internal Mushaf readiness — same lesson surface for teacher and student; no Quran text before corpus approval. */
+.live-mushaf-panel{display:grid;gap:12px;min-width:0;padding:16px;border:1px solid var(--line,#e2e8e1);border-radius:16px;background:var(--card-bg,var(--paper,#fffefa));color:var(--text,var(--deep,#173d38))}
+.live-mushaf-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.live-mushaf-kicker{margin:0 0 4px;color:var(--teal,#087477);font-size:12px;font-weight:750}
+.live-mushaf-header h2{margin:0;font-size:17px;line-height:1.45}
+.live-mushaf-empty{display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px dashed var(--line,#dce4dc);border-radius:12px;background:var(--surface-soft,#f7f8f4)}
+.live-mushaf-bookmark{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:10px;background:var(--accent-soft,#e8f3ed);color:var(--teal,#087477);font-size:22px}
+.live-mushaf-empty b{display:block;margin:0 0 4px;font-size:13px}.live-mushaf-empty p{margin:0;color:var(--muted,#68746d);font-size:12px;line-height:1.7}
