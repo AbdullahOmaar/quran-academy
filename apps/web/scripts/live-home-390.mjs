@@ -91,9 +91,55 @@ try {
     }
     quickAccess.status = 'all_three_visible_and_navigable';
   }
+  let liveBottomSheet = { status: 'skipped_not_post_deploy_main' };
+  if (process.env.GITHUB_EVENT_NAME === 'push' && process.env.GITHUB_REF === 'refs/heads/main') {
+    const expectedBundle = process.env.LIVE_EXPECTED_BUNDLE;
+    if (!expectedBundle) throw new Error('Missing exact production bundle path for post-deploy live sheet verification.');
+    let observedBundles = [];
+    let deployed = false;
+    for (let attempt = 0; attempt < 48; attempt++) {
+      const liveIndex = await page.request.get(origin + '/?__wird_post_deploy=' + Date.now() + '-' + attempt, { timeout: 20000 });
+      if (liveIndex.ok()) {
+        observedBundles = [...liveIndex.text().then(html => [...html.matchAll(/<script\\b[^>]*\\bsrc=(["'])(.*?)\\1/gi)].map(match => new URL(match[2], origin).pathname))];
+        if (observedBundles.includes(expectedBundle)) { deployed = true; break; }
+      }
+      await new Promise(resolve => setTimeout(resolve, 10000));
+    }
+    if (!deployed) throw new Error('Cloudflare Pages did not publish the exact main bundle within 8 minutes: ' + JSON.stringify({ expectedBundle, observedBundles }));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(origin + '/admin?tab=notifications', { waitUntil: 'networkidle', timeout: 45000 });
+    await page.locator('.app-topbar .top-actions').waitFor({ state: 'visible' });
+    const sendSummary = page.locator('details.form-disclosure > summary').filter({ hasText: 'إرسال إشعار' }).first();
+    await sendSummary.waitFor({ state: 'visible' });
+    await sendSummary.click();
+    const sheet = page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').first();
+    await sheet.waitFor({ state: 'visible' });
+    const geometry = await sheet.evaluate(node => {
+      const rect = node.getBoundingClientRect();
+      const form = node.querySelector(':scope > form');
+      const formRect = form.getBoundingClientRect();
+      const nav = document.querySelector('.mobile-bottom-nav');
+      const navRect = nav.getBoundingClientRect();
+      const navPoint = document.elementFromPoint(navRect.left + navRect.width / 2, navRect.top + navRect.height / 2);
+      const style = getComputedStyle(form);
+      return {
+        viewport: innerWidth,
+        overlay: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width },
+        form: { left: formRect.left, right: formRect.right, bottom: formRect.bottom, overflowY: style.overflowY, overscroll: style.overscrollBehavior, scrollHeight: form.scrollHeight, clientHeight: form.clientHeight },
+        bottomNav: { top: navRect.top, bottom: navRect.bottom, visible: getComputedStyle(nav).display !== 'none' && getComputedStyle(nav).visibility !== 'hidden' },
+        bottomNavReceivesHit: Boolean(navPoint && (navPoint === nav || nav.contains(navPoint)))
+      };
+    });
+    if (geometry.viewport !== 390 || Math.abs(geometry.overlay.left) > 1 || Math.abs(geometry.overlay.right - 390) > 1 || Math.abs(geometry.form.bottom - geometry.bottomNav.top) > 2 || geometry.form.overflowY !== 'auto' || geometry.form.overscroll !== 'contain' || !geometry.bottomNav.visible || !geometry.bottomNavReceivesHit) {
+      throw new Error('Live admin Bottom Sheet violates the owner 390px contract: ' + JSON.stringify(geometry));
+    }
+    await page.screenshot({ path: path.join(out, 'live-admin-notifications-sheet-390.png'), fullPage: false });
+    liveBottomSheet = { status: 'passed', expectedBundle, observedBundles, geometry };
+    await page.keyboard.press('Escape');
+  }
   if (errors.length) throw new Error('Live page runtime errors: ' + JSON.stringify(errors));
-  fs.writeFileSync(path.join(out, 'live-home-390.json'), JSON.stringify({ origin, status: response.status(), scriptBundles, arabic, english, login, quickAccess, errors }, null, 2));
-  console.log('LIVE 390 PROOF PASS', { origin, status: response.status(), scriptBundles, arabic, english, login, quickAccess });
+  fs.writeFileSync(path.join(out, 'live-home-390.json'), JSON.stringify({ origin, status: response.status(), scriptBundles, arabic, english, login, quickAccess, liveBottomSheet, errors }, null, 2));
+  console.log('LIVE 390 PROOF PASS', { origin, status: response.status(), scriptBundles, arabic, english, login, quickAccess, liveBottomSheet });
 } finally {
   await page.close();
   await browser.close();
