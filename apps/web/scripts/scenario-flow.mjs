@@ -317,7 +317,7 @@ try{
   await page.getByText('بيانات الطالب').waitFor();
   await page.getByRole('button',{name:/العودة إلى قائمة طلابي/}).click();
   await card.getByRole('button',{name:'إضافة تقييم'}).click();
-  await page.getByRole('heading',{name:'تقييم الطلاب'}).waitFor();
+  await page.locator('details.form-disclosure[open] .assessment-sheet-form').waitFor();
  });
  await page.evaluate(()=>localStorage.setItem('ward-loop1304-learning-v1',JSON.stringify({
   contests:[{id:'contest-role-scope',title:'مسابقة عزل الأدوار',description:'اختبار نطاق المشاركة',startsAt:'2026-12-01T00:00:00.000Z',endsAt:'2026-12-15T23:59:00.000Z',status:'published',scoringRule:'teacher_review'}],
