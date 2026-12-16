@@ -155,3 +155,16 @@ Then rerun exact-head CI.
 At exact head `32294e699238c3adc9054b8dfe5f08a916e68323`, the PWA contract failed because it searched for an unescaped `/assets/` substring, while the service worker used a regular-expression literal with escaped slashes. The runtime behavior is scoped to the same asset directory, but the source-level assertion did not represent that form.
 
 Correction: make the service-worker cache predicate explicit with `url.pathname.startsWith('/assets/')` plus the existing static-extension allowlist, and assert that explicit predicate. Also replace the CSS selector regex with a literal source-string assertion to avoid regex escaping ambiguity. Preserve the private API denylist, GET-only rule, shell navigation fallback, and reduced-motion animation checks. Then rerun full exact-head CI.
+
+## Seventh CI correction — release status text floor
+
+Exact PR head `9c0951f02e07149bd6edc84360bc684c973e868c`:
+- `npm run build` and the separate `validate` workflow completed successfully.
+- The PWA install/offline/recovery 390px check passed.
+- The 390px axe/WCAG suite reached its explicit text-floor check and failed only on the new admin release-status `aside`, which was authored at 10px. The exact visible text is the release version/SHA and the static-app plus BLOCKED-OWNER service status.
+- The live production bundle parity step reported a pre-deploy mismatch as expected for a PR build and is configured `continue-on-error: true`; it is evidence that the PR bundle is not yet deployed, not a CI gate.
+
+Correction plan:
+1. Raise only the release-status text from 10px to 12px, preserving its existing placement above the persistent bottom nav and its separate BLOCKED-OWNER labels.
+2. Rerun exact-head CI, especially axe at 390px across all three roles, plus the full build.
+3. Do not merge until all required checks are green; do not treat the pre-deploy live-bundle mismatch as a pass or as a reason to bypass post-merge parity.
