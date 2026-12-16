@@ -6,11 +6,11 @@ const scriptDir=path.dirname(fileURLToPath(import.meta.url))
 const sourcePath=path.resolve(scriptDir,'../src/i18n.ts')
 
 function localeKeys(source, locale){
-  const marker=new RegExp('(?:^|\\n)\s*'+locale+':\s*\\{','m')
+  const marker=new RegExp('(?:^|\n)\s*'+locale+':\s*\{','m')
   const match=marker.exec(source)
   if(!match)throw new Error('Missing locale dictionary: '+locale)
   const start=match.index+match[0].length
-  const next=locale==='ar'?'\\n  en: {':'\\n  }\\n}'
+  const next=locale==='ar'?'\n  en: {':'\n  }\n}'
   const end=source.indexOf(next,start)
   if(end<0)throw new Error('Cannot locate end of locale dictionary: '+locale)
   return [...source.slice(start,end).matchAll(/['"]([^'"]+)['"]\s*:/g)].map(item=>item[1])
