@@ -244,4 +244,74 @@ create policy "admins manage certificate templates" on quran_academy.certificate
 grant select,insert,update on quran_academy.certificate_templates to authenticated;
 revoke delete on quran_academy.certificate_templates from anon,authenticated;
 
+-- Currency is selected per invoice; never silently assume EGP for new records.
+alter table quran_academy.invoices alter column currency drop default;
+alter table quran_academy.payments alter column currency drop default;
+
+create or replace function quran_academy.record_manual_invoice_payment(
+  p_academy_id uuid,p_invoice_id uuid,p_amount numeric,p_reference text,
+  p_reason text,p_idempotency_key text
+) returns uuid
+language plpgsql
+security definer
+set search_path=''
+as $
+declare
+  invoice_row quran_academy.invoices%rowtype;
+  already_recorded uuid;
+  paid_total numeric(12,2);
+  ledger_id uuid;
+begin
+  if not private.is_academy_admin(p_academy_id) then
+    raise exception using errcode='42501',message='academy admin access required';
+  end if;
+  if p_amount is null or p_amount<=0
+     or length(btrim(coalesce(p_reference,''))) not between 1 and 160
+     or length(btrim(coalesce(p_reason,''))) not between 1 and 500
+     or length(btrim(coalesce(p_idempotency_key,''))) not between 8 and 180 then
+    raise exception using errcode='22023',message='invalid manual payment details';
+  end if;
+  select id into already_recorded from quran_academy.finance_ledger_entries
+    where academy_id=p_academy_id and idempotency_key=btrim(p_idempotency_key);
+  if already_recorded is not null then return already_recorded; end if;
+
+  select * into invoice_row from quran_academy.invoices
+    where academy_id=p_academy_id and id=p_invoice_id for update;
+  if not found then raise exception using errcode='22023',message='invoice not found'; end if;
+  if invoice_row.status not in ('issued','partially_paid') then
+    raise exception using errcode='22023',message='invoice is not open for manual settlement';
+  end if;
+  if invoice_row.currency is null or invoice_row.currency !~ '^[A-Z]{3} then
+    raise exception using errcode='22023',message='invoice currency must be explicitly set';
+  end if;
+  select coalesce(sum(amount),0) into paid_total from quran_academy.payments
+    where academy_id=p_academy_id and invoice_id=p_invoice_id;
+  if p_amount>invoice_row.amount-paid_total then
+    raise exception using errcode='22023',message='manual payment exceeds invoice balance';
+  end if;
+
+  insert into quran_academy.payments(
+    academy_id,invoice_id,amount,currency,method,reference,recorded_by
+  ) values (
+    p_academy_id,p_invoice_id,p_amount,invoice_row.currency,'manual_record',
+    btrim(p_reference),(select auth.uid())
+  );
+  paid_total:=paid_total+p_amount;
+  update quran_academy.invoices set
+    status=case when paid_total>=invoice_row.amount then 'paid' else 'partially_paid' end
+    where academy_id=p_academy_id and id=p_invoice_id;
+
+  insert into quran_academy.finance_ledger_entries(
+    academy_id,invoice_id,student_id,entry_type,amount,currency,reference,reason,
+    idempotency_key,created_by
+  ) values (
+    p_academy_id,p_invoice_id,invoice_row.student_id,'manual_receipt',p_amount,
+    invoice_row.currency,btrim(p_reference),btrim(p_reason),btrim(p_idempotency_key),(select auth.uid())
+  ) returning id into ledger_id;
+  return ledger_id;
+end;
+$;
+revoke all on function quran_academy.record_manual_invoice_payment(uuid,uuid,numeric,text,text,text) from public,anon;
+grant execute on function quran_academy.record_manual_invoice_payment(uuid,uuid,numeric,text,text,text) to authenticated;
+
 commit;
