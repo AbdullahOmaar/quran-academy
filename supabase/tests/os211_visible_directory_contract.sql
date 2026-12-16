@@ -14,8 +14,8 @@ begin
     into v_result,v_definition,v_config,v_security_definer
   from pg_proc p where p.oid=v_oid;
 
-  if v_result <> 'TABLE(person_id uuid, user_id uuid, role text, full_name text, is_active boolean)' then
-    raise exception 'OS-211 directory RPC must expose only identity fields; got %',v_result;
+  if v_result <> 'TABLE(person_id uuid, user_id uuid, role text, full_name text, is_active boolean, username text)' then
+    raise exception 'OS-211 directory RPC must expose only identity fields and public username; got %',v_result;
   end if;
   if not v_security_definer or coalesce(array_to_string(v_config,','),'') not like '%search_path=%' then
     raise exception 'OS-211 directory RPC must be SECURITY DEFINER with a fixed search_path';
@@ -49,8 +49,9 @@ begin
      or position('auth.uid()' in v_definition)=0
      or position('private.is_academy_admin' in v_definition)=0
      or position('private.is_teacher_assigned' in v_definition)=0
-     or position('private.is_student_self' in v_definition)=0 then
-    raise exception 'OS-211 directory RPC lost its academy, active-membership, or role authorization predicates';
+     or position('private.is_student_self' in v_definition)=0
+     or position('p.username' in v_definition)=0 then
+    raise exception 'OS-211 directory RPC lost its academy, active-membership, username, or role authorization predicates';
   end if;
   if position('bio' in v_definition)>0 or position('current_level' in v_definition)>0 then
     raise exception 'OS-211 directory RPC definition still references fields not required by the directory';

@@ -1,16 +1,17 @@
 -- OS-211: minimize the academy directory RPC to the fields the UI actually renders.
--- The previous return shape exposed bio/current_level in the raw PostgREST response.
+-- Preserve the public username handle; remove bio/current_level from the raw PostgREST response.
 begin;
 
 drop function quran_academy.academy_visible_people(uuid);
 
 create function quran_academy.academy_visible_people(p_academy_id uuid)
-returns table(person_id uuid,user_id uuid,role text,full_name text,is_active boolean)
+returns table(person_id uuid,user_id uuid,role text,full_name text,is_active boolean,username text)
 language sql stable security definer set search_path=''
 as $$
  select case when m.role='student' then s.id else t.id end,
         m.user_id,m.role::text,p.full_name,
-        case when m.role='student' then s.is_active else t.is_active end
+        case when m.role='student' then s.is_active else t.is_active end,
+        p.username
  from quran_academy.academy_memberships m
  join quran_academy.profiles p on p.id=m.user_id
  left join quran_academy.students s on s.academy_id=m.academy_id and s.membership_id=m.id and m.role='student'
