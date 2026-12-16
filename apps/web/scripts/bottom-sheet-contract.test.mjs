@@ -13,6 +13,9 @@ const profileSheetContract = app.includes('profile-edit-bottom-sheet') && app.in
 assert.ok(profileSheetContract, 'profile editor uses its own full-width Framer Motion bottom sheet');
 assert.ok(css.includes('details.form-disclosure[open]'), 'shared open-disclosure sheet selector exists');
 assert.ok(css.includes('width:100vw!important'), 'sheet uses full viewport width');
+assert.ok(css.includes('max-width:none!important'), 'sheet form cannot inherit a narrow card max-width');
+assert.ok(css.includes('translate3d(0,100%,0)'), 'sheet rises from below the viewport instead of appearing mid-screen');
+assert.ok(css.includes('overscroll-behavior:contain') && css.includes('-webkit-overflow-scrolling:touch'), 'sheet scroll stays inside the sheet on mobile');
 assert.ok(css.includes('justify-content:flex-end!important'), 'sheet is anchored to the viewport bottom');
 assert.ok(css.includes('academy-sheet-rise'), 'sheet entrance animation exists');
 assert.ok(css.includes('env(safe-area-inset-bottom)'), 'safe-area inset is respected');
