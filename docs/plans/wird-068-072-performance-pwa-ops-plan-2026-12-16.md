@@ -149,3 +149,9 @@ Exact head `3217ed942d3eca08accbd3152e1c4b06d12cd16f` builds successfully. The P
 2. The new CSS animation assertion over-escaped its regular expression. Correct the regex to match the actual CSS selector; do not weaken the animation or reduced-motion checks.
 
 Then rerun exact-head CI.
+
+## Sixth CI correction — static asset path contract
+
+At exact head `32294e699238c3adc9054b8dfe5f08a916e68323`, the PWA contract failed because it searched for an unescaped `/assets/` substring, while the service worker used a regular-expression literal with escaped slashes. The runtime behavior is scoped to the same asset directory, but the source-level assertion did not represent that form.
+
+Correction: make the service-worker cache predicate explicit with `url.pathname.startsWith('/assets/')` plus the existing static-extension allowlist, and assert that explicit predicate. Also replace the CSS selector regex with a literal source-string assertion to avoid regex escaping ambiguity. Preserve the private API denylist, GET-only rule, shell navigation fallback, and reduced-motion animation checks. Then rerun full exact-head CI.
