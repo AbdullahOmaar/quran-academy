@@ -17,7 +17,7 @@ assert.ok(app.includes('mobile-bottom-nav') && styles.includes('.mobile-bottom-n
 assert.ok(styles.includes('#academy-drawer.sidebar{z-index:1301!important}') && styles.includes(':root[dir="ltr"] #academy-drawer.sidebar.open{z-index:1301!important}') && styles.includes('.sidebar-scrim{z-index:1300!important}'), 'avatar drawer and scrim stack above the fixed bottom navigation');
 assert.ok(!app.includes('className="compact-links"'), 'dashboard destinations are not duplicated outside the four-item primary navigation');
 assert.ok(app.includes("['/student/learning',uiText('التعلّم','Learning'),BookMarked]") && learning.includes('https://quran.com'), 'Mushaf is reachable from the student Learning destination and its dedicated learning page');
-assert.ok(app.includes('function LevelAssessment()') && app.includes('<PublicPlans/><LevelAssessment/>'), 'public homepage includes packages and level assessment');
+assert.ok(app.includes('function PublicPlans()') && app.includes('<PublicPlans/>') && app.includes('function PublicInquirySection()') && app.includes('<PublicInquirySection/>') && app.includes('function PublicServices()') && app.includes('<PublicServices/>'), 'public homepage includes dynamic packages, four services and reviewed level/contact requests');
 assert.ok(app.includes("function PublicHeader(){const {language,setLanguage}"), 'public header remains minimal');
 assert.ok(app.includes("uiText('الحصة القادمة','Next class')") && app.includes("uiText('الحصة التالية','Next class')"), 'student and teacher dashboards prioritize next class');
 console.log('PASS: UI sweep contracts for demo copy, dashboards, sheets, navigation, Mushaf, journal and public home.');
