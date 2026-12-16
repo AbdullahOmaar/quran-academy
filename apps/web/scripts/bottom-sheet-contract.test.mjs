@@ -33,6 +33,7 @@ assert.ok(standard.includes('bottom:var(--wird-bottom-nav-height)!important'), '
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav'), 'the mobile navigation remains visible for ordinary sheets');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav'), 'only the intentionally full-page editor may hide mobile navigation');
 assert.ok(standard.includes('.profile-edit-bottom-sheet') && standard.includes('.lesson-bottom-sheet[open]'), 'profile and lesson surfaces share the same standard');
+assert.ok(standard.includes('body:has(.lesson-bottom-sheet[open])::before') && standard.includes('box-shadow:0 -12px 40px'), 'lesson backdrop stops above the bottom navigation instead of using a full-screen spread shadow');
 assert.ok(styles.includes('overscroll-behavior:contain') && styles.includes('-webkit-overflow-scrolling:touch'), 'sheet scroll stays inside the sheet on mobile');
 assert.ok(css.includes('justify-content:flex-end!important'), 'sheet is anchored to the viewport bottom');
 assert.ok(css.includes('academy-sheet-rise'), 'sheet entrance animation exists');
