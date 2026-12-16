@@ -299,7 +299,7 @@ begin
   raise exception 'Unassigned teacher can read a contest entry outside their roster';
  end if;
   begin
-   perform quran_academy.review_memorization_contest_entry('ac000000-0000-4000-8000-000000000004'::uuid,80,'Unauthorized');
+   perform quran_academy.review_memorization_contest_entry('ac000000-0000-4000-8000-000000000005'::uuid,80,'Unauthorized');
    raise exception 'Unassigned teacher reviewed a contest entry';
   exception when insufficient_privilege then null;
   end;

@@ -157,9 +157,19 @@ for(const role of roles){
      if(role.key==='student'){
       const answer=page.locator('textarea[placeholder*="اكتب إجابتك"], textarea[placeholder*="Write your answer"]');
       if(await answer.count()===0) throw new Error('Student must have a visible answer field for assigned homework.');
+     }else if(role.key==='teacher'){
+      const submittedCard=page.locator('article').filter({hasText:expected[1]});
+      const reviewSheet=submittedCard.locator('details.form-disclosure').filter({hasText:/مراجعة التسليم|Review submission/});
+      if(await reviewSheet.count()!==1) throw new Error('Teacher must have a homework review Bottom Sheet for submitted work.');
+      if(await reviewSheet.evaluate(el=>el.open)) throw new Error('Teacher homework review sheet must be collapsed by default.');
+      await reviewSheet.locator('summary').click();
+      const review=reviewSheet.getByRole('button',{name:/اعتماد التسليم|Approve submission/});
+      if(!(await review.isVisible())) throw new Error('Teacher must see the approval action after opening the review sheet.');
+      await reviewSheet.locator('summary').click();
      }else{
-      const review=page.getByRole('button',{name:/اعتماد التسليم|Approve submission/});
-      if(await review.count()===0) throw new Error(role.key+' must have a visible review action for submitted homework.');
+      const submittedCard=page.locator('article').filter({hasText:expected[1]});
+      if(await submittedCard.locator('details.form-disclosure').filter({hasText:/مراجعة التسليم|Review submission/}).count()) throw new Error('Admin must not receive teacher homework review controls.');
+      if(await submittedCard.getByRole('button',{name:/اعتماد التسليم|Approve submission/}).count()) throw new Error('Admin must not receive the teacher approval action.');
      }
     }
     if(name==='chat'){
