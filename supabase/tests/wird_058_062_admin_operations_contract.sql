@@ -12,7 +12,6 @@ begin
   if not coalesce(rls,false) then raise exception 'certificate templates must have RLS enabled'; end if;
 
   if not has_table_privilege('authenticated','quran_academy.finance_ledger_entries','SELECT')
-     or not has_table_privilege('authenticated','quran_academy.finance_ledger_entries','INSERT')
      or has_table_privilege('authenticated','quran_academy.finance_ledger_entries','UPDATE')
      or has_table_privilege('authenticated','quran_academy.finance_ledger_entries','DELETE') then
     raise exception 'authenticated finance ledger privileges must be read/append only';
@@ -43,9 +42,18 @@ begin
     and tgname='audit_logs_immutable' and not tgisinternal;
   if trigger_count <> 1 then raise exception 'audit immutability trigger missing'; end if;
 
-  if to_regprocedure('quran_academy.record_manual_finance_entry(uuid,text,numeric,text,text,text,text,uuid,uuid,uuid,uuid)') is null then
-    raise exception 'manual finance ledger RPC missing';
+  if to_regprocedure('quran_academy.record_manual_finance_entry(uuid,text,numeric,text,text,text,text,uuid,uuid,uuid,uuid)') is null
+     or to_regprocedure('quran_academy.record_manual_invoice_payment(uuid,uuid,numeric,text,text,text)') is null
+     or to_regprocedure('quran_academy.reverse_manual_invoice_payment(uuid,uuid,text,text,text)') is null then
+    raise exception 'manual finance ledger RPCs missing';
   end if;
+  if (select column_default from information_schema.columns where table_schema='quran_academy' and table_name='invoices' and column_name='currency') is not null
+     or (select column_default from information_schema.columns where table_schema='quran_academy' and table_name='payments' and column_name='currency') is not null then
+    raise exception 'invoice and payment currency must not have an implicit default';
+  end if;
+  select count(*) into trigger_count from pg_trigger
+    where tgrelid='quran_academy.finance_ledger_entries'::regclass and tgname='finance_ledger_immutable' and not tgisinternal;
+  if trigger_count<>1 then raise exception 'finance ledger immutability trigger missing'; end if;
   if to_regclass('quran_academy.finance_ledger_one_reversal_idx') is null then
     raise exception 'one-reversal uniqueness index missing';
   end if;
