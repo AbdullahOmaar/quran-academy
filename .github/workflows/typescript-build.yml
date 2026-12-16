@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/wird-learning-ops-mushaf-2026-12-16
+      - feat/learning-mushaf-pricing-mobile-390
   pull_request:
     branches:
       - main
