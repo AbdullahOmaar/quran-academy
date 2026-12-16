@@ -74,3 +74,8 @@ Complete one grouped security pass over student/teacher authorization, meeting-l
 - Do not change prices, packages, payment values, secrets, accounts, or production data.
 - Preserve the shared mobile Bottom Sheet and bell notification standards from #194/#195; use existing Nusuk-ready UI components if any UI surface becomes necessary.
 - Any unavailable feature remains a designed “قريبًا” state; never surface raw backend errors.
+
+
+## Supporting QA repair carried into this single branch
+
+The post-merge #195 live run confirmed the 390px admin Bottom Sheet's scroll/nav hit-test step, then the same live script failed while checking the notification panel because Node-side code referenced the browser-only global `innerHeight`. Before the batch implementation proceeds, correct that verifier to compare against `page.viewportSize().height`. This is test-harness-only, does not alter product behavior, and is required to finish the previous deployment's live acceptance proof. Keep it in this branch to preserve the one-branch rule.
