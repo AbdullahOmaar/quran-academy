@@ -76,6 +76,10 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   .app-shell:has(.profile-edit-bottom-sheet) .dashboard-content{
     animation:none!important;transform:none!important;
   }
+  /* Framer Motion transforms route-transition; neutralize that containing block while a shared fixed sheet is open. */
+  body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .route-transition{
+    transform:none!important;
+  }
 }
 @media(prefers-reduced-motion:reduce){
   details.form-disclosure[open][data-os223-presentation="sheet"],

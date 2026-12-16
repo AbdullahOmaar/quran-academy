@@ -104,6 +104,32 @@ try{
   const notificationMetrics=await notification.evaluate(el=>({position:getComputedStyle(el).position,top:getComputedStyle(el).top,bottom:getComputedStyle(el).bottom,maxHeight:getComputedStyle(el).maxHeight,overflowY:getComputedStyle(el).overflowY,width:el.getBoundingClientRect().width}));
   if(notificationMetrics.position!=='fixed'||Math.abs(parseFloat(notificationMetrics.bottom)-(844-notificationGeometry.bottomNav.y))>1||!['auto','scroll'].includes(notificationMetrics.overflowY)||notificationMetrics.width!==390)throw new Error('Admin notifications do not follow the mobile Bottom Sheet contract: '+JSON.stringify({notificationMetrics,notificationGeometry}));
   await page.screenshot({path:path.join(out,'admin-notifications-390.png'),fullPage:false});
+  await page.goto('http://127.0.0.1:4173/admin?tab=notifications',{waitUntil:'domcontentloaded'});
+  await page.locator('.app-topbar .top-actions').waitFor({state:'visible'});
+  const adminFormSheet=page.locator('details.form-disclosure').filter({has:page.locator('form.admin-form')}).first();
+  const adminFormSummary=adminFormSheet.locator(':scope > summary');
+  await adminFormSummary.waitFor({state:'visible'});
+  await adminFormSummary.click();
+  const adminForm=adminFormSheet.locator(':scope > form');
+  await page.waitForFunction(()=>{
+    const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]');
+    const form=sheet?.querySelector(':scope > form');
+    const nav=document.querySelector('.mobile-bottom-nav');
+    const route=document.querySelector('.route-transition');
+    return Boolean(sheet&&form&&nav&&route&&getComputedStyle(route).transform==='none'&&Math.abs(form.getBoundingClientRect().bottom-nav.getBoundingClientRect().top)<=2);
+  },{},{timeout:6000});
+  const adminFormGeometry=await assertSheetAboveNav(adminForm,'Admin notification form',adminFormSummary);
+  const adminFormMetrics=await adminFormSheet.evaluate(el=>{
+    const form=el.querySelector(':scope > form');
+    const nav=document.querySelector('.mobile-bottom-nav');
+    const route=el.closest('.route-transition');
+    const formRect=form.getBoundingClientRect();
+    const navRect=nav.getBoundingClientRect();
+    const style=getComputedStyle(form);
+    return {position:getComputedStyle(el).position,formBottom:formRect.bottom,bottomNavTop:navRect.top,overflowY:style.overflowY,maxHeight:style.maxHeight,scrollHeight:form.scrollHeight,clientHeight:form.clientHeight,routeTransform:route?getComputedStyle(route).transform:'missing'};
+  });
+  if(adminFormMetrics.position!=='fixed'||Math.abs(adminFormMetrics.formBottom-adminFormMetrics.bottomNavTop)>2||adminFormMetrics.overflowY!=='auto'||adminFormMetrics.routeTransform!=='none')throw new Error('Admin notification form is not viewport-anchored above the persistent navigation: '+JSON.stringify(adminFormMetrics));
+  await page.screenshot({path:path.join(out,'admin-notification-form-sheet-390.png'),fullPage:false});
 
   if(errors.length)throw new Error('Bottom Sheet runtime errors: '+JSON.stringify(errors));
   const evidence={viewport:{width:390,height:844},profileGeometry,formGeometry,lessonGeometry,notificationGeometry,notificationMetrics,formScroll:overflow,bottomNavigationVisible:true,errors};
