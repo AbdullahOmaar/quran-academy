@@ -11,6 +11,7 @@ const forms = app.split('<details className="form-disclosure').length - 1;
 assert.equal(forms, 12, 'all 12 remaining form disclosures, including social-profile variants, are covered');
 const profileSheetContract = app.includes('profile-edit-bottom-sheet') && app.includes('<AnimatePresence>{editing&&');
 assert.ok(profileSheetContract, 'profile editor uses its own full-width Framer Motion bottom sheet');
+assert.ok(styles.includes('overscroll-behavior:contain') && styles.includes('body:has(.profile-edit-bottom-sheet){overflow:hidden;}'), 'custom profile sheet contains scrolling and locks the background');
 assert.ok(css.includes('details.form-disclosure[open]'), 'shared open-disclosure sheet selector exists');
 assert.ok(css.includes('width:100vw!important'), 'sheet uses full viewport width');
 assert.ok(css.includes('max-width:none!important'), 'sheet form cannot inherit a narrow card max-width');
