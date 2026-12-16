@@ -3,6 +3,7 @@ import { readStyleSource } from './style-source.mjs';
 import assert from 'node:assert/strict';
 
 const app = readFileSync('src/App.tsx', 'utf8');
+const publicSections = readFileSync('src/PublicSiteSections.tsx', 'utf8');
 const css = readFileSync('src/design-system.css', 'utf8');
 const styles = readStyleSource();
 const standard = readFileSync('src/bottom-sheet-standard.css', 'utf8');
@@ -58,7 +59,7 @@ assert.ok(plans.includes('<form className="panel plan-editor" onSubmit='), 'plan
 assert.ok(main.includes("controls.length>=7?'page':'sheet'"), 'only genuinely crowded forms with seven or more controls become full pages');
 assert.ok(main.includes('Five-field workflows still fit a bounded, internally scrollable sheet; crowded editors stay full-page.') && main.includes("controls.length>=7?'page':'sheet'"), 'five-field workflows remain bounded sheets while crowded editors retain a page surface');
 assert.ok(styles.includes('details.form-disclosure[open][data-os223-presentation="page"]'), 'full-page form presentation uses the existing OS-223 surface');
-assert.ok(app.includes('loadAcademyPlans(true)'), 'public plans are loaded dynamically from active admin-managed plans');
+assert.ok(publicSections.includes('loadAcademyPlans(true)') && app.includes('<PublicPlans'), 'public plans are loaded dynamically from active admin-managed plans in the extracted public-site module');
 assert.ok(sync.includes(".from('plans').select(") && sync.includes(".from('plans').update(row)") && sync.includes(".from('plans').insert(row)"), 'admin plan values are read and written through the canonical plans table');
 const subscriptionTable = plans.split('<div className="panel plan-subscriptions">')[1] || '';
 assert.equal((subscriptionTable.match(/onClick=\{\(\)=>void consume\(s\.studentId\)\}/g) || []).length, 1, 'each subscription row exposes exactly one session-deduction action');
