@@ -1,8 +1,8 @@
 /* Wird Academy — unified form, typography and card system */
 :root{
   /* Component-owned type scale: preserve the Nusuk-like hierarchy without global element overrides. */
-  --wird-font-xs:9px;
-  --wird-font-sm:11px;
+  --wird-font-xs:12px;
+  --wird-font-sm:12px;
   --wird-font-md:12px;
   --wird-font-lg:14px;
   --wird-font-xl:21px;
@@ -1285,3 +1285,15 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 :root:not([data-theme="dark"]) .topbar-username{
   color:#52645a!important;
 }
+
+
+/* WIRD-067: readable 390px role surfaces — component-scoped minimum, never a universal element rule. */
+:where(.app-shell) :where(
+  .top-date,.topbar-username,.eyebrow,.achievement-card small,.achievement-state,
+  .drawer-username,.drawer-role-chip,.drawer-section-label,.drawer-setting-state,
+  .calendar-grid>b,.calendar-view-tabs button,.sync-indicator,
+  .teacher-assessment-alert>span,.teacher-assessment-alert>small,
+  .overview-dashboard-card>small,.compact-stats article>small,
+  .compact-heading button,.status,.plain-link,.session-countdown,
+  .meeting-hidden-state small,.drawer-photo-error
+){font-size:12px}
