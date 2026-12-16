@@ -92,8 +92,21 @@ try{
   },{},{timeout:6000});
   const lessonGeometry=await assertSheetAboveNav(lessonBody,'Lesson quick action',lesson.locator(':scope > summary'));
   await page.screenshot({path:path.join(out,'lesson-sheet-390.png'),fullPage:false});
+  await page.goto('http://127.0.0.1:4173/login',{waitUntil:'domcontentloaded'});
+  const admin=page.locator('.demo-access button').filter({hasText:'الأدمن'}).first();
+  await admin.waitFor({state:'visible'});
+  await admin.click();
+  await page.waitForURL('**/admin',{timeout:10000});
+  await page.getByRole('button',{name:/الإشعارات|Notifications/}).click();
+  const notification=page.locator('.notification-popover');
+  await notification.waitFor({state:'visible'});
+  const notificationGeometry=await assertSheetAboveNav(notification,'Admin notifications');
+  const notificationMetrics=await notification.evaluate(el=>({position:getComputedStyle(el).position,top:getComputedStyle(el).top,bottom:getComputedStyle(el).bottom,maxHeight:getComputedStyle(el).maxHeight,overflowY:getComputedStyle(el).overflowY,width:el.getBoundingClientRect().width}));
+  if(notificationMetrics.position!=='fixed'||notificationMetrics.top!=='auto'||!['auto','scroll'].includes(notificationMetrics.overflowY)||notificationMetrics.width!==390)throw new Error('Admin notifications do not follow the mobile Bottom Sheet contract: '+JSON.stringify(notificationMetrics));
+  await page.screenshot({path:path.join(out,'admin-notifications-390.png'),fullPage:false});
+
   if(errors.length)throw new Error('Bottom Sheet runtime errors: '+JSON.stringify(errors));
-  const evidence={viewport:{width:390,height:844},profileGeometry,formGeometry,lessonGeometry,formScroll:overflow,bottomNavigationVisible:true,errors};
+  const evidence={viewport:{width:390,height:844},profileGeometry,formGeometry,lessonGeometry,notificationGeometry,notificationMetrics,formScroll:overflow,bottomNavigationVisible:true,errors};
   fs.writeFileSync(path.join(out,'bottom-sheets-390.json'),JSON.stringify(evidence,null,2));
   console.log('BOTTOM SHEETS 390 PASS',evidence);
 }finally{await browser.close();}
