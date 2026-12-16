@@ -115,6 +115,16 @@ try {
     await sendSummary.click();
     const sheet = page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').first();
     await sheet.waitFor({ state: 'visible' });
+    // Wait for the route containing block to be neutralized and the sheet-rise motion to settle.
+    await page.waitForFunction(() => {
+      const sheet = document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]');
+      const form = sheet?.querySelector(':scope > form');
+      const nav = document.querySelector('.mobile-bottom-nav');
+      const route = document.querySelector('.route-transition');
+      if (!form || !nav || !route) return false;
+      return getComputedStyle(route).transform === 'none' &&
+        Math.abs(form.getBoundingClientRect().bottom - nav.getBoundingClientRect().top) <= 2;
+    }, {}, { timeout: 6000 });
     const geometry = await sheet.evaluate(node => {
       const rect = node.getBoundingClientRect();
       const form = node.querySelector(':scope > form');
