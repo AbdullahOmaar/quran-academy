@@ -108,6 +108,14 @@ try {
     }
     if (!deployed) throw new Error('Cloudflare Pages did not publish the exact main bundle within 8 minutes: ' + JSON.stringify({ expectedBundle, observedBundles }));
     await page.setViewportSize({ width: 390, height: 844 });
+    // This is a deployed-UI geometry fixture only, not an authenticated production session.
+    // Pages is explicitly built with VITE_ACADEMY_DEMO_MODE=true; use the existing seeded admin identity.
+    await page.evaluate(() => {
+      sessionStorage.setItem('ward-user', JSON.stringify({
+        id: 'a1', name: 'مدير الأكاديمية', username: 'admin',
+        role: 'admin', email: 'admin@ward.demo', title: 'إدارة وِرد أكاديمي'
+      }));
+    });
     await page.goto(origin + '/admin?tab=notifications', { waitUntil: 'networkidle', timeout: 45000 });
     await page.locator('.app-topbar .top-actions').waitFor({ state: 'visible' });
     const sendSummary = page.locator('details.form-disclosure > summary').filter({ hasText: 'إرسال إشعار' }).first();
@@ -115,6 +123,16 @@ try {
     await sendSummary.click();
     const sheet = page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').first();
     await sheet.waitFor({ state: 'visible' });
+    // Wait for the route containing block to be neutralized and the sheet-rise motion to settle.
+    await page.waitForFunction(() => {
+      const sheet = document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]');
+      const form = sheet?.querySelector(':scope > form');
+      const nav = document.querySelector('.mobile-bottom-nav');
+      const route = document.querySelector('.route-transition');
+      if (!form || !nav || !route) return false;
+      return getComputedStyle(route).transform === 'none' &&
+        Math.abs(form.getBoundingClientRect().bottom - nav.getBoundingClientRect().top) <= 2;
+    }, {}, { timeout: 6000 });
     const geometry = await sheet.evaluate(node => {
       const rect = node.getBoundingClientRect();
       const form = node.querySelector(':scope > form');
@@ -135,7 +153,7 @@ try {
       throw new Error('Live admin Bottom Sheet violates the owner 390px contract: ' + JSON.stringify(geometry));
     }
     await page.screenshot({ path: path.join(out, 'live-admin-notifications-sheet-390.png'), fullPage: false });
-    liveBottomSheet = { status: 'passed', expectedBundle, observedBundles, geometry };
+    liveBottomSheet = { status: 'passed_demo_fixture_visual_only_not_authenticated_production', expectedBundle, observedBundles, geometry };
     await page.keyboard.press('Escape');
   }
   if (errors.length) throw new Error('Live page runtime errors: ' + JSON.stringify(errors));

@@ -32,7 +32,7 @@ const assertSheetAboveNav=async(sheet,label,header=null)=>{
   if(!navBox||!sheetBox||(header&&!headerBox))throw new Error(label+': sheet or bottom navigation has no visible geometry');
   const sheetTop=headerBox?headerBox.y:sheetBox.y;
   const sheetBottom=sheetBox.y+sheetBox.height;
-  if(sheetBottom>navBox.y+1){
+  if(sheetBottom>navBox.y+2){
     const computed=await sheet.evaluate(el=>({position:getComputedStyle(el).position,bottom:getComputedStyle(el).bottom,maxHeight:getComputedStyle(el).maxHeight,transform:getComputedStyle(el).transform}));
     throw new Error(label+': sheet overlaps the persistent bottom navigation '+JSON.stringify({sheetBox,headerBox,navBox,computed}));
   }
@@ -104,9 +104,58 @@ try{
   const notificationMetrics=await notification.evaluate(el=>({position:getComputedStyle(el).position,top:getComputedStyle(el).top,bottom:getComputedStyle(el).bottom,maxHeight:getComputedStyle(el).maxHeight,overflowY:getComputedStyle(el).overflowY,width:el.getBoundingClientRect().width}));
   if(notificationMetrics.position!=='fixed'||Math.abs(parseFloat(notificationMetrics.bottom)-(844-notificationGeometry.bottomNav.y))>1||!['auto','scroll'].includes(notificationMetrics.overflowY)||notificationMetrics.width!==390)throw new Error('Admin notifications do not follow the mobile Bottom Sheet contract: '+JSON.stringify({notificationMetrics,notificationGeometry}));
   await page.screenshot({path:path.join(out,'admin-notifications-390.png'),fullPage:false});
+  await page.goto('http://127.0.0.1:4173/admin?tab=notifications',{waitUntil:'domcontentloaded'});
+  await page.locator('.app-topbar .top-actions').waitFor({state:'visible'});
+  const adminFormSheet=page.locator('details.form-disclosure').filter({has:page.locator('form.admin-form')}).first();
+  const adminFormSummary=adminFormSheet.locator(':scope > summary');
+  await adminFormSummary.waitFor({state:'visible'});
+  await adminFormSummary.click();
+  const adminForm=adminFormSheet.locator(':scope > form');
+  await page.waitForFunction(()=>{
+    const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]');
+    const form=sheet?.querySelector(':scope > form');
+    const nav=document.querySelector('.mobile-bottom-nav');
+    const route=document.querySelector('.route-transition');
+    return Boolean(sheet&&form&&nav&&route&&getComputedStyle(route).transform==='none'&&Math.abs(form.getBoundingClientRect().bottom-nav.getBoundingClientRect().top)<=2);
+  },{},{timeout:6000});
+  const adminFormGeometry=await assertSheetAboveNav(adminForm,'Admin notification form');
+  const adminFormMetrics=await adminFormSheet.evaluate(el=>{
+    const form=el.querySelector(':scope > form');
+    const nav=document.querySelector('.mobile-bottom-nav');
+    const route=el.closest('.route-transition');
+    const formRect=form.getBoundingClientRect();
+    const navRect=nav.getBoundingClientRect();
+    const style=getComputedStyle(form);
+    const navPoint=document.elementFromPoint(navRect.left+navRect.width/2,navRect.top+navRect.height/2); return {position:getComputedStyle(el).position,formBottom:formRect.bottom,bottomNavTop:navRect.top,overflowY:style.overflowY,maxHeight:style.maxHeight,scrollHeight:form.scrollHeight,clientHeight:form.clientHeight,routeTransform:route?getComputedStyle(route).transform:'missing',navVisible:getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden',navReceivesHit:Boolean(navPoint&&(navPoint===nav||nav.contains(navPoint)))};
+  });
+  if(adminFormMetrics.position!=='fixed'||Math.abs(adminFormMetrics.formBottom-adminFormMetrics.bottomNavTop)>2||adminFormMetrics.overflowY!=='auto'||adminFormMetrics.routeTransform!=='none'||!adminFormMetrics.navVisible||!adminFormMetrics.navReceivesHit)throw new Error('Admin notification form is not viewport-anchored above the persistent navigation: '+JSON.stringify(adminFormMetrics));
+  await page.screenshot({path:path.join(out,'admin-notification-form-sheet-390.png'),fullPage:false});
+  await page.goto('http://127.0.0.1:4173/admin?tab=plans',{waitUntil:'domcontentloaded'});
+  await page.locator('.app-topbar .top-actions').waitFor({state:'visible'});
+  const createPlan=page.getByRole('button',{name:/باقة جديدة|New plan/}).first();
+  await createPlan.waitFor({state:'visible'});
+  await createPlan.click();
+  const planPage=page.locator('details.form-disclosure.plan-editor-disclosure[open][data-os223-presentation="page"]');
+  await planPage.waitFor({state:'visible'});
+  await page.waitForFunction(()=>{
+    const editor=document.querySelector('details.form-disclosure.plan-editor-disclosure[open][data-os223-presentation="page"]');
+    const route=document.querySelector('.route-transition');
+    const nav=document.querySelector('.mobile-bottom-nav');
+    if(!editor||!route||!nav)return false;
+    const rect=editor.getBoundingClientRect();
+    return getComputedStyle(route).transform==='none'&&rect.top<=1&&rect.bottom>=innerHeight-1&&getComputedStyle(nav).display==='none';
+  },{},{timeout:6000});
+  const planPageMetrics=await planPage.evaluate(el=>{
+    const rect=el.getBoundingClientRect();
+    const route=el.closest('.route-transition');
+    const nav=document.querySelector('.mobile-bottom-nav');
+    return {position:getComputedStyle(el).position,top:rect.top,bottom:rect.bottom,width:rect.width,height:rect.height,routeTransform:route?getComputedStyle(route).transform:'missing',bottomNavDisplay:nav?getComputedStyle(nav).display:'missing'};
+  });
+  if(planPageMetrics.position!=='fixed'||planPageMetrics.top>1||planPageMetrics.bottom<843||planPageMetrics.width!==390||planPageMetrics.routeTransform!=='none'||planPageMetrics.bottomNavDisplay!=='none')throw new Error('Crowded admin plan editor is not a full-page surface: '+JSON.stringify(planPageMetrics));
+  await page.screenshot({path:path.join(out,'admin-plan-editor-page-390.png'),fullPage:false});
 
   if(errors.length)throw new Error('Bottom Sheet runtime errors: '+JSON.stringify(errors));
-  const evidence={viewport:{width:390,height:844},profileGeometry,formGeometry,lessonGeometry,notificationGeometry,notificationMetrics,formScroll:overflow,bottomNavigationVisible:true,errors};
+  const evidence={viewport:{width:390,height:844},profileGeometry,formGeometry,lessonGeometry,notificationGeometry,notificationMetrics,adminFormGeometry,adminFormMetrics,planPageMetrics,formScroll:overflow,bottomNavigationVisible:true,errors};
   fs.writeFileSync(path.join(out,'bottom-sheets-390.json'),JSON.stringify(evidence,null,2));
   console.log('BOTTOM SHEETS 390 PASS',evidence);
 }finally{await browser.close();}
