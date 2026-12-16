@@ -1288,6 +1288,12 @@ export async function loadAcademyPostponements(
  if(error)throw new Error(error.message||localized('تعذر تحميل طلبات التأجيل.','Could not load postponement requests.'));
  const sessionsById=new Map(sessions.map(session=>[session.id,session]));
  const peopleByAuthId=new Map(people.filter(person=>person.authUserId).map(person=>[person.authUserId!,person]));
+ const academyDateTime=(value:string)=>{
+  const instant=new Date(value);if(!Number.isFinite(instant.getTime()))throw new Error(localized('موعد الحصة غير صالح.','The class time is invalid.'));
+  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:academyTimezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(instant);
+  const part=(type:string)=>parts.find(item=>item.type===type)?.value||'';
+  return {date:part('year')+'-'+part('month')+'-'+part('day'),time:part('hour')+':'+part('minute')};
+ };
  return (data||[]).map((r:any)=>{
   const session=sessionsById.get(r.session_id);
   const student=peopleByAuthId.get(r.requested_by)||people.find(person=>person.id===session?.studentId);
