@@ -1,15 +1,16 @@
-import React, { Component, useEffect, type ErrorInfo, type ReactNode } from 'react'
+import React, { Component, useEffect, useState, type ErrorInfo, type ReactNode } from 'react'
 import ReactDOM from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter, useLocation } from 'react-router-dom'
 import App from './App'
 import './styles.css'
 import './design-system.css'
 import './bottom-sheet-standard.css'
+import { recordSafeMonitoringEvent } from './lib/safe-monitoring.mjs'
 
 class AppErrorBoundary extends Component<{children:ReactNode},{error:Error|null}> {
   state={error:null as Error|null}
   static getDerivedStateFromError(error:Error){return {error}}
-  componentDidCatch(error:Error,info:ErrorInfo){console.error('[Wird Academy render error]',error,info.componentStack)}
+  componentDidCatch(error:Error,info:ErrorInfo){recordSafeMonitoringEvent({kind:'client_error',pathname:window.location.pathname,release:document.documentElement.dataset.release||'unknown'});console.error('[Wird Academy render error]',error,info.componentStack)}
   render(){
     if(this.state.error)return <main dir="rtl" lang="ar" style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:24,background:'#f7f5ee',fontFamily:'Arial,sans-serif',color:'#263b33'}}>
       <section style={{width:'min(560px,100%)',padding:28,border:'1px solid #e5e8e1',borderRadius:18,background:'#fff',textAlign:'center',boxShadow:'0 16px 48px #172b2414'}}>
@@ -167,5 +168,41 @@ function OverlayFocusPolicy(){
   return null;
 }
 
+
+function PwaRuntime(){
+  useEffect(()=>{
+    const release=document.querySelector('meta[name="wird-release"]')?.getAttribute('content')||'unknown';
+    const capture=(kind:'client_error'|'unhandled_rejection'|'health_check')=>recordSafeMonitoringEvent({kind,pathname:window.location.pathname,release:document.documentElement.dataset.release||release});
+    fetch('/version.json',{cache:'no-store'}).then(response=>response.ok?response.json():Promise.reject()).then(data=>{if(data.sha){document.documentElement.dataset.release=String(data.sha);capture('health_check')}}).catch(()=>{});
+    capture('health_check');
+    const onError=()=>capture('client_error');
+    const onRejection=()=>capture('unhandled_rejection');
+    window.addEventListener('error',onError);
+    window.addEventListener('unhandledrejection',onRejection);
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});
+    const id='wird-offline-status';
+    const update=()=>{
+      let banner=document.getElementById(id);
+      if(!navigator.onLine){
+        if(!banner){banner=document.createElement('div');banner.id=id;banner.setAttribute('role','status');banner.style.cssText='position:fixed;z-index:99999;inset-inline:12px;bottom:calc(76px + env(safe-area-inset-bottom));margin:auto;width:max-content;max-width:calc(100% - 24px);padding:10px 16px;border-radius:999px;background:#173e35;color:#fff;font:600 12px/1.5 Arial,sans-serif;box-shadow:0 8px 28px #0002';document.body.appendChild(banner)}
+        const en=localStorage.getItem('ward-language-v1')==='en';
+        banner.textContent=en?'Offline — private data and writes are unavailable':'أنت غير متصل — البيانات الخاصة والكتابة غير متاحة';
+      }else banner?.remove();
+    };
+    window.addEventListener('online',update);window.addEventListener('offline',update);update();
+    return()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update);window.removeEventListener('error',onError);window.removeEventListener('unhandledrejection',onRejection);document.getElementById(id)?.remove()};
+  },[]);
+  return null;
+}
+
+function ReleaseHealth(){
+  const location=useLocation();
+  const [release,setRelease]=useState({version:'…',sha:'…'});
+  useEffect(()=>{let active=true;fetch('/version.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{if(active)setRelease({version:String(data.version||'unknown'),sha:String(data.sha||'unknown')})}).catch(()=>{if(active)setRelease({version:'unknown',sha:'unavailable'})});return()=>{active=false}},[]);
+  if(!location.pathname.startsWith('/admin'))return null;
+  const en=document.documentElement.lang==='en';
+  return <aside aria-label={en?'Release status':'حالة الإصدار'} style={{position:'fixed',zIndex:40,bottom:'calc(78px + env(safe-area-inset-bottom))',insetInlineStart:12,padding:'6px 9px',borderRadius:9,background:'var(--ui-surface,#fffefa)',border:'1px solid var(--ui-border,#e6e8df)',color:'var(--ui-muted,#71827a)',fontSize:12,direction:'ltr',maxWidth:'calc(100vw - 24px)'}}>{en?'Release':'الإصدار'} v{release.version} · {release.sha.slice(0,8)} · {en?'Static app OK · Supabase/Functions: BLOCKED-OWNER':'الواجهة سليمة · Supabase/Functions: BLOCKED-OWNER'}</aside>;
+}
+
 const root=document.getElementById('root')
-if(root)ReactDOM.createRoot(root).render(<React.StrictMode><AppErrorBoundary><BrowserRouter><FormPresentationPolicy/><OverlayFocusPolicy/><App/></BrowserRouter></AppErrorBoundary></React.StrictMode>)
+if(root)ReactDOM.createRoot(root).render(<React.StrictMode><AppErrorBoundary><BrowserRouter><PwaRuntime/><ReleaseHealth/><FormPresentationPolicy/><OverlayFocusPolicy/><App/></BrowserRouter></AppErrorBoundary></React.StrictMode>)

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="وِرد أكاديمي">
+<rect width="512" height="512" rx="112" fill="#082d27"/>
+<path d="M74 0H438Q512 74 512 148V364Q512 438 438 512H74Q0 438 0 364V148Q0 74 74 0Z" fill="none"/>
+<path d="M108 410V202Q108 84 256 84T404 202V410" fill="none" stroke="#d8b66f" stroke-width="12" opacity=".65"/>
+<path d="M256 184 150 246V366Q204 345 256 382Q308 345 362 366V246Z" fill="#fff4d9" stroke="#d8b66f" stroke-width="9" stroke-linejoin="round"/>
+<path d="M256 184V382M172 263Q215 247 244 270M172 293Q215 277 244 300M268 270Q297 247 340 263M268 300Q297 277 340 293" fill="none" stroke="#8b693b" stroke-width="7" stroke-linecap="round"/>
+<path d="M256 48 270 78 302 84 278 106 284 138 256 122 228 138 234 106 210 84 242 78Z" fill="#d8b66f"/>
+</svg>

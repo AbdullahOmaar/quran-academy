@@ -356,6 +356,9 @@ try{
  await page.goto(origin+'/student/learning',{waitUntil:'domcontentloaded'});
  await page.setViewportSize({width:390,height:844});
  await check('Student sees only their own contest entry and periodic report without staff review controls',async()=>{
+  // LearningModulesPage hydrates demo data in an effect after route navigation.
+  await page.locator('.contest-entry-row').first().waitFor({state:'visible',timeout:8000});
+  await page.locator('.periodic-report-row').first().waitFor({state:'visible',timeout:8000});
   const entries=await page.locator('.contest-entry-row').allTextContents();
   if(entries.length!==1||!entries[0].includes('يوسف محمد')||entries[0].includes('مريم علي'))throw new Error('Student contest entries are not self-only: '+JSON.stringify(entries));
   if(await page.locator('.contest-entry-row details.form-disclosure').count())throw new Error('Student must not receive contest review controls');
@@ -435,6 +438,11 @@ try{
  await page.goto(origin+'/admin/learning',{waitUntil:'domcontentloaded'});
  await page.setViewportSize({width:390,height:844});
  await check('Academy admin sees all contest entries and periodic reports within the academy',async()=>{
+  // The admin route also hydrates the demo learning fixture asynchronously.
+  await page.locator('.contest-entry-row').first().waitFor({state:'visible',timeout:8000});
+  await page.locator('.contest-entry-row').nth(1).waitFor({state:'visible',timeout:8000});
+  await page.locator('.periodic-report-row').first().waitFor({state:'visible',timeout:8000});
+  await page.locator('.periodic-report-row').nth(1).waitFor({state:'visible',timeout:8000});
   const entries=await page.locator('.contest-entry-row').allTextContents();
   if(entries.length!==2||!entries.some(row=>row.includes('يوسف محمد'))||!entries.some(row=>row.includes('مريم علي')))throw new Error('Academy admin must see all academy contest entries: '+JSON.stringify(entries));
   if(await page.locator('.contest-entry-row details.form-disclosure').count()!==2)throw new Error('Academy admin must receive review actions for all academy entries');
