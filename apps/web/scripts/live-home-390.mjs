@@ -149,9 +149,24 @@ try {
       form.scrollTop = form.scrollHeight;
       const scrollTop = form.scrollTop;
       const navPoint = document.elementFromPoint(navRect.left + navRect.width / 2, navRect.top + navRect.height / 2);
+      const navPointRect = navPoint?.getBoundingClientRect();
+      const navPointStyle = navPoint ? getComputedStyle(navPoint) : null;
+      const navPointInfo = navPoint ? {
+        tagName: navPoint.tagName,
+        id: navPoint.id,
+        className: typeof navPoint.className === 'string' ? navPoint.className : String(navPoint.className),
+        position: navPointStyle?.position,
+        zIndex: navPointStyle?.zIndex,
+        rect: navPointRect ? { left: navPointRect.left, top: navPointRect.top, right: navPointRect.right, bottom: navPointRect.bottom } : null
+      } : null;
+      const navRectAtScroll = nav.getBoundingClientRect();
       const navReceivesHitAfterScroll = Boolean(navPoint && (navPoint === nav || nav.contains(navPoint)));
       form.scrollTop = 0;
-      return { scrollHeight: form.scrollHeight, clientHeight: form.clientHeight, maxScrollTop, scrollTop, navReceivesHitAfterScroll };
+      return {
+        scrollHeight: form.scrollHeight, clientHeight: form.clientHeight, maxScrollTop, scrollTop,
+        navReceivesHitAfterScroll, navPointInfo,
+        navRectAtScroll: { left: navRectAtScroll.left, top: navRectAtScroll.top, right: navRectAtScroll.right, bottom: navRectAtScroll.bottom }
+      };
     });
     // Wait for the route containing block to be neutralized and the sheet-rise motion to settle.
     await page.waitForFunction(() => {
