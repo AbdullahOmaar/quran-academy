@@ -96,7 +96,7 @@ values
  ('ac000000-0000-4000-8000-000000000003','a1000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000001','d6000000-0000-4000-8000-000000000001','STAFF ONLY: second student note')
 on conflict (id) do nothing;
 
-do $
+do $$
 begin
  if has_column_privilege('authenticated','quran_academy.memorization_contest_entries','teacher_note','SELECT') then
   raise exception 'Authenticated users must not read internal contest teacher_note from the base table';
@@ -104,7 +104,7 @@ begin
  if not has_table_privilege('authenticated','quran_academy.memorization_contest_entries_safe','SELECT') then
   raise exception 'Authenticated users must read contest entries through the role-safe view';
  end if;
-end $;
+end $$;
 
 -- Student submission is server-validated and idempotent. A past-due assignment remains submit-able.
 set local role authenticated;
