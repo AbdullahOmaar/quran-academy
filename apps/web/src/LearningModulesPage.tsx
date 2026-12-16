@@ -56,7 +56,7 @@ export default function LearningModulesPage({user,people,assignedStudentIds,demo
  }
  useEffect(()=>{void refresh()},[demo,user.id])
  useEffect(()=>{if(user.role==='admin'&&!teacherPeople.some(p=>p.id===assignmentTeacher))setAssignmentTeacher(teacherPeople[0]?.id||'')},[user.role,people,assignmentTeacher])
- useEffect(()=>{const assignmentId=new URLSearchParams(window.location.search).get('assignment');if(!assignmentId)return;document.getElementById(`homework-${assignmentId}`)?.scrollIntoView({behavior:'smooth',block:'center'});window.history.replaceState({},'',window.location.pathname)},[homework])
+ useEffect(()=>{const assignmentId=new URLSearchParams(window.location.search).get('assignment');if(!assignmentId)return;const target=document.getElementById(`homework-${assignmentId}`);if(target){target.scrollIntoView({behavior:'smooth',block:'center'});window.history.replaceState({},'',window.location.pathname)}},[homework])
  function persist(next:Partial<{contests:LearningContest[];entries:Entry[];audio:LearningAudio[];homework:LearningHomework[];reports:LearningReport[]}>){
   const s=readDemo();const value={...s,...next};saveDemo(value)
   if(next.contests)setContests(next.contests);if(next.entries)setEntries(next.entries);if(next.audio)setAudio(next.audio);if(next.homework)setHomework(next.homework);if(next.reports)setReports(next.reports)
