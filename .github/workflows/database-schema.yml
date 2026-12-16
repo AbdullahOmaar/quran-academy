@@ -155,3 +155,4 @@ jobs:
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os217_219_homework_lifecycle.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os220_221_report_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os224_contest_lifecycle_contract.sql
+          psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/wird_053_057_communication_contract.sql
