@@ -33,6 +33,9 @@ jobs:
       - name: Syntax-check live desktop verification scripts
         run: node --check scripts/live-home-desktop-english.mjs && node --check scripts/live-g3-desktop-english.mjs
         working-directory: apps/web
+      - name: Syntax-check persistent shell navigation verification
+        run: node --check scripts/persistent-shell-navigation.mjs
+        working-directory: apps/web
       - name: Build explicit demo fixture bundle for browser journeys
         run: npm run build
         working-directory: apps/web
@@ -56,6 +59,9 @@ jobs:
         working-directory: apps/web
       - name: Capture responsive profile screenshots and assert shell geometry
         run: node scripts/visual-layout.mjs
+        working-directory: apps/web
+      - name: Verify persistent role shell and directional mobile navigation at 390px
+        run: node scripts/persistent-shell-navigation.mjs
         working-directory: apps/web
       - name: Capture student and teacher lesson detail screenshots at 390px
         run: node scripts/lesson-detail-visual.mjs
@@ -100,6 +106,7 @@ jobs:
           path: |
             apps/web/artifacts/lesson-detail/
             apps/web/artifacts/profile-layout/
+            apps/web/artifacts/persistent-shell/
             apps/web/artifacts/academy-scenario/
             apps/web/artifacts/teacher-calendar/
             apps/web/artifacts/live-390/
