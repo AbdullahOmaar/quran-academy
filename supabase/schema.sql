@@ -1738,7 +1738,7 @@ begin
         where a.academy_id::text=split_part(name,'/',1) and a.student_id::text=split_part(name,'/',2)
           and a.id::text=split_part(name,'/',3) and private.is_student_self(a.academy_id,a.student_id))) $p$;
   end if;
-end $;
+end $$;
 
 -- Group 5 / item 19: durable in-app academy notifications and per-account read receipts.
 create table if not exists quran_academy.academy_notifications (
