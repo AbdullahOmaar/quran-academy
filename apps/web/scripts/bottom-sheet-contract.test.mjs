@@ -26,7 +26,7 @@ assert.ok(styles.includes('translate3d(0,100%,0)'), 'sheet rises from below the 
 assert.ok(styles.includes('body:has(details.form-disclosure[open][data-os223-presentation])::before'), 'backdrop fades independently while the complete sheet stack rises');
 assert.ok(main.includes("attributeFilter:['open']"), 'background scroll lock reacts when a disclosure opens or closes');
 assert.ok(main.includes("import './bottom-sheet-standard.css'"), 'the final shared standard stylesheet is loaded after the existing design system');
-assert.ok(standard.includes('max-height:min(80dvh'), 'all shared sheets have a bounded 80dvh maximum');
+assert.ok(standard.includes('calc(80dvh - 64px)'), 'the shared form sheet cap accounts for its 64px header so the complete sheet stays within 80dvh');
 assert.ok(standard.includes('overflow-y:auto'), 'sheet content scrolls internally');
 assert.ok(standard.includes('--wird-bottom-nav-height'), 'the persistent navigation height is the shared sheet clearance token');
 assert.ok(standard.includes('inset:0 0 var(--wird-bottom-nav-height) 0!important'), 'shared sheet and backdrop stop at the top edge of the bottom navigation');
