@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   createLearningAssessmentError, createStudentLearningPlan, deleteHomeworkPrivateAttachment,
-  loadHomeworkPrivateAttachments, loadLearningAssessmentErrors, loadLearningAssessments,
+  loadHomeworkPrivateAttachments, loadLearningAssessmentErrors, loadLearningAssessments, loadAcademyDailyGoalDefault, saveAcademyDailyGoalDefault,
   loadLearningPlanDays, loadStudentLearningPlans, saveLearningPlanDay,
   submitLearningHomework, uploadHomeworkPrivateAttachment,
   type HomeworkPrivateAttachment, type LearningAssessment, type LearningAssessmentError,
@@ -26,6 +26,8 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
  const [plans,setPlans]=useState<StudentLearningPlan[]>([]),[days,setDays]=useState<LearningPlanDay[]>([])
  const [assessments,setAssessments]=useState<LearningAssessment[]>([]),[errors,setErrors]=useState<LearningAssessmentError[]>([])
  const [attachments,setAttachments]=useState<HomeworkPrivateAttachment[]>([]),[selectedPlan,setSelectedPlan]=useState('')
+ const [academyDefault,setAcademyDefault]=useState<{amount:number|null;unit:'ayah'|'page'|'juz'|'minute'|null}>({amount:null,unit:null})
+ const [defaultAmount,setDefaultAmount]=useState(''),[defaultUnit,setDefaultUnit]=useState<'ayah'|'page'|'juz'|'minute'>('ayah')
  const [selectedAssignment,setSelectedAssignment]=useState(''),[selectedAssessment,setSelectedAssessment]=useState('')
  const [studentId,setStudentId]=useState(user.role==='student'?user.id:'')
  const [teacherId,setTeacherId]=useState(user.role==='teacher'?user.id:'')
@@ -44,6 +46,7 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
   try{
    const [p,a,e]=await Promise.all([loadStudentLearningPlans(user.role==='student'?user.id:undefined),loadLearningAssessments(user.role==='student'?user.id:undefined),loadLearningAssessmentErrors(user.role==='student'?user.id:undefined)])
    setPlans(p);setAssessments(a);setErrors(e)
+   if(user.role==='admin'){const d=await loadAcademyDailyGoalDefault();setAcademyDefault(d);setDefaultAmount(d.amount===null?'':String(d.amount));setDefaultUnit(d.unit||'ayah');if(!amount&&d.amount!==null)setAmount(String(d.amount))}
    if(!selectedPlan&&p[0])setSelectedPlan(p[0].id)
    if(!studentId&&students[0])setStudentId(students[0].id)
    if(!teacherId&&teachers[0])setTeacherId(teachers[0].id)
@@ -85,11 +88,13 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
   await run(async()=>{await deleteHomeworkPrivateAttachment(item.id,item.objectPath);if(selectedAssignment)setAttachments(await loadHomeworkPrivateAttachments(selectedAssignment))})
  }
  const canManage=user.role!=='student'
+ const canRecordError=user.role==='teacher'
+ async function saveDefault(e:FormEvent){e.preventDefault();await run(async()=>{const value=defaultAmount.trim()===''?null:Number(defaultAmount);await saveAcademyDailyGoalDefault(value,value===null?null:defaultUnit);setAcademyDefault({amount:value,unit:value===null?null:defaultUnit})})}
  return <div style={{display:'grid',gap:14,minWidth:0}}>
   <header><h2 style={{fontSize:20,margin:0}}>{ar('حلقة التعلّم','Learning loop')}</h2><p style={{color:'var(--muted)',margin:'5px 0 0'}}>{ar('خطة واضحة، أخطاء قابلة للتصحيح، وواجبات محفوظة بأمان.','A clear plan, actionable recitation feedback and safely stored homework.')}</p></header>
   {problem&&<p role="status" className="form-error">{problem}</p>}{notice&&<p role="status" className="quick-success">{notice}</p>}
   <Section title={ar('خطة الحفظ والمراجعة','Memorization & revision plan')}>
-   {user.role==='admin'&&<p style={{margin:0,fontSize:13,color:'var(--muted)'}}>{ar('المقدار الافتراضي للأكاديمية غير محدد. يضبطه الأدمن من إعدادات الأكاديمية؛ لا يوجد رقم افتراضي مفروض.','The academy default is not set. An admin must configure it in academy settings; no fixed default is assumed.')}</p>}
+   {user.role==='admin'&&<form onSubmit={saveDefault} style={{display:'grid',gap:8,padding:12,border:'1px solid var(--line)',borderRadius:12}}><b>{ar('المقدار الافتراضي للأكاديمية','Academy default daily amount')}</b><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}><Label title={ar('المقدار (اتركه فارغًا لإلغاء الافتراضي)','Amount (leave blank to unset)')}><input style={field} type='number' min='1' step='1' value={defaultAmount} onChange={e=>setDefaultAmount(e.target.value)}/></Label><Label title={ar('الوحدة','Unit')}><select style={field} value={defaultUnit} onChange={e=>setDefaultUnit(e.target.value as typeof defaultUnit)}><option value='ayah'>{ar('آية','Ayah')}</option><option value='page'>{ar('صفحة','Page')}</option><option value='juz'>{ar('جزء','Juz')}</option><option value='minute'>{ar('دقيقة','Minute')}</option></select></Label></div><small style={{color:'var(--muted)'}}>{academyDefault.amount===null?ar('لا يوجد مقدار افتراضي معتمد حاليًا.','No academy default is currently configured.'):ar('المعتمد حاليًا','Current setting')+': '+academyDefault.amount+' '+academyDefault.unit}</small><button style={secondary} disabled={busy}>{ar('حفظ إعداد الأكاديمية','Save academy setting')}</button></form>}
    {canManage&&<details className="form-disclosure" data-os223-presentation="sheet"><summary>{ar('إنشاء خطة لطالب','Create a student plan')}</summary><form onSubmit={createPlan} style={{display:'grid',gap:10}}>
     <Label title={ar('الطالب','Student')}><select style={field} value={studentId} onChange={e=>setStudentId(e.target.value)} required><option value="">{ar('اختر الطالب','Choose a student')}</option>{students.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></Label>
     {user.role==='admin'&&<Label title={ar('المعلم المسؤول','Assigned teacher')}><select style={field} value={teacherId} onChange={e=>setTeacherId(e.target.value)} required><option value="">{ar('اختر المعلم','Choose a teacher')}</option>{teachers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></Label>}
@@ -108,7 +113,7 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
    {!plans.length&&<p style={{margin:0,color:'var(--muted)'}}>{ar('لا توجد خطة مسجلة بعد.','No learning plan has been created yet.')}</p>}
   </Section>
   <Section title={ar('سجل أخطاء التسميع','Recitation error ledger')}>
-   {canManage&&<details className="form-disclosure" data-os223-presentation="sheet"><summary>{ar('تسجيل خطأ جديد','Record a recitation error')}</summary><form onSubmit={createError} style={{display:'grid',gap:9}}>
+   {canRecordError&&<details className="form-disclosure" data-os223-presentation="sheet"><summary>{ar('تسجيل خطأ جديد','Record a recitation error')}</summary><form onSubmit={createError} style={{display:'grid',gap:9}}>
     <Label title={ar('التقييم المرتبط','Related assessment')}><select style={field} value={selectedAssessment} onChange={e=>setSelectedAssessment(e.target.value)} required><option value="">{ar('اختر تقييمًا','Choose an assessment')}</option>{assessments.filter(a=>user.role==='admin'||user.role==='teacher'?user.role==='admin'||assignedStudentIds.includes(a.studentId):a.studentId===user.id).map(a=><option key={a.id} value={a.id}>{people.find(p=>p.id===a.studentId)?.name||a.studentId} · {new Date(a.createdAt).toLocaleDateString()}</option>)}</select></Label>
     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}><Label title={ar('رقم السورة','Surah number')}><input style={field} type="number" min="1" max="114" value={errorSurah} onChange={e=>setErrorSurah(e.target.value)} required/></Label><Label title={ar('رقم الآية','Ayah number')}><input style={field} type="number" min="1" value={errorAyah} onChange={e=>setErrorAyah(e.target.value)} required/></Label></div>
     <Label title={ar('نوع الخطأ','Error type')}><select style={field} value={errorKind} onChange={e=>setErrorKind(e.target.value as typeof errorKind)}><option value="forgetting">{ar('نسيان','Forgetting')}</option><option value="tajweed">{ar('تجويد','Tajweed')}</option><option value="articulation">{ar('مخرج','Articulation')}</option><option value="pause">{ar('وقف','Stopping')}</option><option value="other">{ar('أخرى','Other')}</option></select></Label>
@@ -118,6 +123,7 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
     <Label title={ar('ملاحظة خاصة بالمعلم (لا يراها الطالب)','Private teacher note (not visible to student)')}><textarea style={field} rows={2} value={privateNote} onChange={e=>setPrivateNote(e.target.value)}/></Label>
     <button style={primary} disabled={busy}>{ar('حفظ الخطأ','Save error')}</button>
    </form></details>}
+   {user.role==='admin'&&<div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{Object.entries(errors.reduce<Record<string,number>>((acc,item)=>{if(item.repeatCount>1)acc[item.category]=(acc[item.category]||0)+1;return acc},{})).map(([kind,count])=><span key={kind} className='status'>{errorLabel(kind)} · {count}</span>)}</div>}
    {errors.map(item=><article key={item.id} style={{borderTop:'1px solid var(--line)',paddingTop:10,display:'grid',gap:5}}><b>{ar('السورة','Surah')} {item.surahId} · {ar('الآية','Ayah')} {item.ayahNumber} · {errorLabel(item.category)}</b><small>{ar('تكرار','Repeated')}: {item.repeatCount} · {new Date(item.createdAt).toLocaleDateString()}</small>{item.correctionPlan&&<p style={{margin:0}}>{ar('خطة التصحيح','Correction')}: {item.correctionPlan}</p>}{item.studentFeedback&&<p style={{margin:0}}>{item.studentFeedback}</p>}</article>)}
    {!errors.length&&<p style={{margin:0,color:'var(--muted)'}}>{ar('لا توجد أخطاء مسجلة في نطاق حسابك.','No recitation errors are recorded in your account scope.')}</p>}
    <small style={{color:'var(--muted)'}}>{ar('تحديد الكلمة غير متاح حتى اعتماد كوربس موثوق؛ الملاحظات الخاصة منفصلة عن بيانات الطالب.','Word-level references stay disabled until a verified corpus is approved; private notes are stored separately.')}</small>
