@@ -74,11 +74,11 @@ test('student postponements persist to the academy and admin decisions update th
  assert.ok(sync.includes("q('postponement_requests','id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at')"));
  assert.ok(postponements.includes('createAcademyPostponementRequest')&&postponements.includes('requested_by:user.id'));
  assert.ok(postponements.includes('decideAcademyPostponementRequest')&&postponements.includes("status:'pending'"));
- assert.ok(sync.includes("from('sessions').update({starts_at:new Date(proposedMs).toISOString()"));
+ assert.ok(postponements.includes("from('sessions').update({starts_at:new Date(proposedMs).toISOString()"));
  assert.ok(app.includes('setPostponements(snapshot.postponements)'));
  assert.ok(app.includes('onSubmit={submitPostponement}')&&app.includes('await createAcademyPostponementRequest'));
  assert.ok(app.includes('await decideAcademyPostponementRequest'));
- assert.ok(sync.includes('loadAcademyPostponements')&&sync.includes("from('postponement_requests')"));
+ assert.ok(postponements.includes('loadAcademyPostponements')&&postponements.includes("from('postponement_requests')"));
  assert.ok(app.includes("tab!=='postponements'")&&app.includes('window.setInterval(()=>void refresh(),15000)'), 'the open admin queue refreshes persisted requests without requiring a page reload');
  assert.ok(app.includes('The request status was not changed'));
 });
