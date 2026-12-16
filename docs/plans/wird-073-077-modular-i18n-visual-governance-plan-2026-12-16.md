@@ -275,3 +275,6 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 - `npm run build` and the lesson-detail helper contract now pass. The next failure is a stale Bottom Sheet contract that still expects dynamic public plans in App.tsx.
 - Public plans and inquiry components are correctly in the existing `PublicSiteSections.tsx` module. Extend the contract's source aggregate to include that module, preserving the same assertion that prices come from active admin-managed plans and no hardcoded pricing is introduced.
+
+
+- The contract already reads `PublicSiteSections.tsx`, but the exact string assertion is brittle across the component's generic typing and import placement. Assert the module calls `loadAcademyPlans(true)` and App imports/renders `PublicPlans` from that module; retain the canonical `plans` table read/write assertions.
