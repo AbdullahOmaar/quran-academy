@@ -34,11 +34,16 @@ test('report metrics have explicit active, attendance, assessment, and homework 
   assert.ok(sync.includes('homeworkOverdue'))
 })
 
-test('cloud report errors never fall back to local figures and PDF export excludes finance', () => {
+test('cloud report errors never fall back and PDF stays gated until report acceptance and owner export approval', () => {
   assert.ok(app.includes("if(!cloud)return loading?loadingLabel:unavailableLabel"))
-  assert.ok(app.includes("disabled={!cloudMode||!cloud||loading||Boolean(error)}"))
-  assert.ok(app.includes('const printRows=rows.slice(0,-2)'))
-  assert.ok(app.includes('Financial metrics are omitted from this print copy pending owner approval.'))
+  const start = app.indexOf('function AdminReports')
+  const nextFunction = app.slice(start + 20).search(/\nfunction [A-Z]/)
+  const reports = app.slice(start, nextFunction < 0 ? app.length : start + 20 + nextFunction)
+  assert.ok(reports.includes("uiText('تصدير PDF قريبًا','PDF export coming soon')"))
+  assert.ok(reports.includes('feature-coming-soon'))
+  assert.doesNotMatch(reports, /window\.print\(\)/)
+  assert.doesNotMatch(reports, /report-print-only/)
+  assert.ok(reports.includes('disabled={loading||Boolean(error)}'))
   assert.ok(app.includes("[uiText('الفترة','Period'),periodLabel]"))
   assert.ok(app.includes("[uiText('المصدر','Source'),sourceLabel]"))
   assert.ok(app.includes("[uiText('وقت الاسترجاع / الالتقاط','Retrieved / captured at'),retrievedLabel]"))
