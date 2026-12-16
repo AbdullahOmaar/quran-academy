@@ -159,7 +159,7 @@ type PostponementRequest = {id:string;sessionId:string;student:string;studentId?
 type WirdEntry = {id:string;student:string;studentId?:string;sessionId?:string;d:string;s:string;r:string;v:string;n:string;h:string};
 type AttendanceRecord = {id:string;sessionId:string;student:string;studentId?:string;status:'present'|'absent'|'late'|'excused';markedAt:string};
 type AcademyNotification = {id:string;recipientId:string;title:string;body:string;createdAt:string;readBy:string[];href?:string};
-type AcademyInvoice = {id:string;student:string;studentId?:string;amount:number;currency?:string;dueDate:string;status:'unpaid'|'pending'|'paid';method:string;reference:string;createdAt:string};
+type AcademyInvoice = {id:string;student:string;studentId?:string;amount:number;currency?:string;dueDate:string;status:'unpaid'|'pending'|'paid'|'partially_paid';method:string;reference:string;createdAt:string};
 type AcademyCertificate = {id:string;student:string;studentId?:string;title:string;issuedAt:string;code:string};
 type AcademyPerson = {id:string;authUserId?:string;name:string;username?:string;role:'طالب'|'معلم';email:string;phone?:string;active?:boolean};
 function academyRoleLabel(role:AcademyPerson['role']){return readLanguage()==='en'?(role==='طالب'?'Student':'Teacher'):role}
