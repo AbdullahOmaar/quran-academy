@@ -216,7 +216,8 @@ try{
   if(await page.locator('html').getAttribute('lang')!=='ar')throw new Error('Translate icon must switch the UI back to Arabic');
   const bell=header.locator('.notification-wrap .top-icon');
   await bell.waitFor();
-  if(await bell.locator('.notification-dot').count()!==1)throw new Error('Outline notification bell must retain its small gold dot');
+  if(await bell.locator('.notification-dot').count()!==0)throw new Error('Zero unread notifications must not display a badge');
+   if(await bell.getAttribute('aria-label')!=='الإشعارات')throw new Error('The notification bell must use its neutral label when the unread count is zero');
   const controlOrder=await header.locator('.top-actions').evaluate(el=>['.top-avatar-button','.notification-wrap','.top-translate-toggle'].map(sel=>[...el.children].indexOf(el.querySelector(sel))));
   if(controlOrder.some(x=>x<0)||!(controlOrder[0]<controlOrder[1]&&controlOrder[1]<controlOrder[2]))throw new Error('RTL app bar action order must be profile, notifications, Translate: '+JSON.stringify(controlOrder));
   if(await header.locator('.top-tools-trigger,.top-tools-menu').count())throw new Error('Dots menu must be removed');
