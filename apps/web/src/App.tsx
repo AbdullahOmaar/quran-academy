@@ -916,7 +916,7 @@ function AdminReports({people,sessions,attendance,assessments,invoices}:{people:
  ];
  const periodLabel=cloud?.periodLabel||uiText('كل الفترات','All time');
  const sourceLabel=cloudMode?(cloud?uiText('سجلات الأكاديمية السحابية الموثقة','Authenticated academy cloud records'):loading?uiText('جارٍ تحميل المصدر السحابي','Loading cloud source'):uiText('المصدر السحابي غير متاح','Cloud source unavailable')):uiText('بيانات محلية على هذا الجهاز','Device-local data');
- const timezoneLabel=cloudMode?(cloud?.academyTimezone||uiText('غير مهيأة','Not configured')):uiText('توقيت الجهاز','Device timezone');
+ const timezoneLabel=cloudMode?(!cloud?(loading?loadingLabel:unavailableLabel):(cloud.academyTimezone||uiText('غير مهيأة','Not configured'))):uiText('توقيت الجهاز','Device timezone');
  const formatReportTime=(value:string,timezone?:string|null)=>{try{return new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short',...(timezone?{timeZone:timezone}:{})}).format(new Date(value))}catch{return new Date(value).toLocaleString(locale)}};
  const retrievedLabel=cloud?.retrievedAt?formatReportTime(cloud.retrievedAt,cloud.academyTimezone):cloudMode?(loading?loadingLabel:unavailableLabel):formatReportTime(localCapturedAt);
  const freshnessLabel=cloud?uiText('إشارة حداثة البيانات غير متاحة','Freshness signal not available'):cloudMode?unavailableLabel:uiText('لقطة محلية على الجهاز','Local device snapshot');
