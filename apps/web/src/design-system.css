@@ -1287,13 +1287,31 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 }
 
 
-/* WIRD-067: readable 390px role surfaces — component-scoped minimum, never a universal element rule. */
-:where(.app-shell) :where(
-  .top-date,.topbar-username,.eyebrow,.achievement-card small,.achievement-state,
-  .drawer-username,.drawer-role-chip,.drawer-section-label,.drawer-setting-state,
-  .calendar-grid>b,.calendar-view-tabs button,.sync-indicator,
-  .teacher-assessment-alert>span,.teacher-assessment-alert>small,
-  .overview-dashboard-card>small,.compact-stats article>small,
-  .compact-heading button,.status,.plain-link,.session-countdown,
-  .meeting-hidden-state small,.drawer-photo-error
-){font-size:12px}
+/* WIRD-067: component-owned 12px minimum for visible mobile metadata and supporting copy. */
+.app-topbar .top-date,
+.app-topbar .topbar-username,
+.compact-heading .eyebrow,
+.compact-heading button,
+.achievement-card small,
+.achievement-state,
+.side-user-details small,
+.side-user-details .drawer-role-chip,
+.drawer-section-label,
+.drawer-setting-state,
+.calendar-grid>b,
+.calendar-view-tabs button,
+.sync-indicator,
+.teacher-assessment-alert>span,
+.teacher-assessment-alert>small,
+.overview-dashboard-card>small,
+.overview-dashboard-card>span,
+.compact-stats article>small,
+.compact-stats article>span,
+.teacher-stable-link small,
+.meeting-provider-pending,
+.admin-ops-card>small,
+.admin-ops-card button,
+.drawer-tools button span,
+.drawer-logout span{
+  font-size:12px!important;
+}
