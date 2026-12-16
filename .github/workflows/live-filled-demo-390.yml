@@ -27,6 +27,12 @@ jobs:
       - name: Build the exact deployed commit for bundle parity
         run: npm run build
         working-directory: apps/web
+        env:
+          VITE_ACADEMY_ID: 26262452-5822-4fa4-b469-52c9d857b3a5
+          VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co
+          VITE_SUPABASE_DB_SCHEMA: quran_academy
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
+          VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
       - name: Compare live production bundle with the exact deployed commit
         run: node scripts/verify-live-bundle.mjs
         working-directory: apps/web
