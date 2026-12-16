@@ -3,7 +3,6 @@ import { useEffect } from 'react'
 import { createOperation } from './operations.js'
 import type { AcademyOperation, AcademyOperationType } from './operations.js'
 import { readLanguage } from '../i18n'
-import { academyLocalDateTimeToUtc } from './timezone'
 export { academyLocalDateTimeToUtc } from './timezone'
 
 type SyncState = 'not_configured' | 'waiting_for_auth' | 'pending' | 'idle' | 'synced' | 'error'
@@ -912,7 +911,11 @@ export async function loadAcademyReports():Promise<AcademyReportSnapshot>{
 
 // LOOP-1304 learning modules: all reads/writes stay tenant-scoped and are
 // additionally constrained by the database's authenticated RLS policies.
-export * from './sync-learning'
+function getLearningContext():{client:any;academyId:string;user:any}{
+ const config=readConfig();if(!config)throw new Error(localized('المزامنة التعليمية غير مهيأة في هذه البيئة.','Learning sync is not configured in this environment.'));
+ const client=getClient(config);
+ return {client,academyId:config.academyId,user:null};
+}
 
 export async function loadAcademyUsername():Promise<string>{
  const client=getProfileMediaClient();const {data:{user},error:authError}=await client.auth.getUser();
