@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const page = readFileSync(new URL('../src/LearningModulesPage.tsx', import.meta.url), 'utf8')
+const sync = readFileSync(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8')
 const learningMigration = readFileSync(new URL('../../../supabase/migrations/20261214050000_loop1304_learning_modules.sql', import.meta.url), 'utf8')
+const contestLifecycleMigration = readFileSync(new URL('../../../supabase/migrations/20261216030000_os224_contest_lifecycle.sql', import.meta.url), 'utf8')
 
 test('Learning contest entries are role-scoped and review actions are staff-only', () => {
   assert.match(page, /const visibleEntries=useMemo\(\(\)=>entries\.filter\(entry=>user\.role==='admin'\|\|\(user\.role==='teacher'\?assignedStudentIds\.includes\(entry\.studentId\):entry\.studentId===user\.id\)\)/)
@@ -13,6 +15,15 @@ test('Learning contest entries are role-scoped and review actions are staff-only
   assert.match(page, /reviewAllowed&&<details className="form-disclosure"><summary>/)
   assert.match(page, /className="contest-entry-heading"/)
   assert.match(page, /className="contest-empty-state"/)
+  assert.match(page, /user\.role!=='student'&&entry\.teacherNote/)
+})
+
+test('Contest internal notes are masked on the server for students', () => {
+  assert.match(sync, /from\('memorization_contest_entries_safe'\)/)
+  assert.doesNotMatch(sync, /from\('memorization_contest_entries'\)/)
+  assert.match(contestLifecycleMigration, /revoke select, insert, update, delete on quran_academy\.memorization_contest_entries from public, anon, authenticated/)
+  assert.match(contestLifecycleMigration, /create or replace view quran_academy\.memorization_contest_entries_safe/)
+  assert.match(contestLifecycleMigration, /private\.is_academy_admin\(e\.academy_id\)[\s\S]*private\.is_teacher_assigned\(e\.academy_id, e\.student_id\)[\s\S]*then e\.teacher_note[\s\S]*else null/)
 })
 
 test('Learning reports are scoped per role and teachers can select only assigned students', () => {
