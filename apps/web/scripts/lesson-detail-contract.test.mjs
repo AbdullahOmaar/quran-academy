@@ -35,7 +35,7 @@ assert.match(page,/meetingStateLabel\(session,meetingVerification,isAdmin\)/);
 assert.match(page,/const canJoin=!isAdmin&&canJoinSession\(session,meetingVerification\)/);
  assert.match(page,/href=\{meetingVerification\.joinUrl/);
  assert.doesNotMatch(page,/href=\{[^}]*session\.meetingUrl/);
- assert.match(page,/meeting-link-preview/);
+ assert.match(page,/meeting-provider-chip/);
  assert.match(sync,/rpc\('academy_session_meeting_join_eligibility'/);
  assert.doesNotMatch(sync,/select\('[^']*meeting_url[^']*'\)/);
  assert.match(sync,/meetingUrl:''/);
