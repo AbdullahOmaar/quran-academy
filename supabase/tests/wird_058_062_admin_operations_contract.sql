@@ -54,6 +54,9 @@ begin
   select count(*) into trigger_count from pg_trigger
     where tgrelid='quran_academy.finance_ledger_entries'::regclass and tgname='finance_ledger_immutable' and not tgisinternal;
   if trigger_count<>1 then raise exception 'finance ledger immutability trigger missing'; end if;
+  select count(*) into trigger_count from pg_trigger
+    where tgrelid='quran_academy.payments'::regclass and tgname='validate_payment_balance' and not tgisinternal;
+  if trigger_count<>1 then raise exception 'payment balance/currency trigger missing'; end if;
   if to_regclass('quran_academy.finance_ledger_one_reversal_idx') is null then
     raise exception 'one-reversal uniqueness index missing';
   end if;
