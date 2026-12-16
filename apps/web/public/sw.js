@@ -12,7 +12,7 @@ self.addEventListener('fetch',event=>{
  if(request.mode==='navigate'){
   event.respondWith((async()=>{try{const response=await fetch(request);if(response.ok){const cache=await caches.open(SHELL_CACHE);await cache.put('/index.html',response.clone())}return response}catch{return (await caches.match('/index.html'))||(await caches.match('/offline.html'))}})());return;
  }
- if(/^\/assets\/.*\.(?:js|css|woff2?|png|jpe?g|webp|avif|svg)$/.test(url.pathname)||SHELL.includes(url.pathname)){
+ if((url.pathname.startsWith('/assets/')&&/\.(?:js|css|woff2?|png|jpe?g|webp|avif|svg)$/.test(url.pathname))||SHELL.includes(url.pathname)){
   event.respondWith((async()=>{const cache=await caches.open(ASSET_CACHE);const cached=await cache.match(request);if(cached)return cached;try{const response=await fetch(request);if(response.ok&&response.type==='basic')await cache.put(request,response.clone());return response}catch{return cached||Response.error()}})())
  }
 });
