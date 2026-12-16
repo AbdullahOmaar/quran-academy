@@ -132,7 +132,7 @@ try{
   await page.screenshot({path:path.join(out,'admin-notification-form-sheet-390.png'),fullPage:false});
 
   if(errors.length)throw new Error('Bottom Sheet runtime errors: '+JSON.stringify(errors));
-  const evidence={viewport:{width:390,height:844},profileGeometry,formGeometry,lessonGeometry,notificationGeometry,notificationMetrics,formScroll:overflow,bottomNavigationVisible:true,errors};
+  const evidence={viewport:{width:390,height:844},profileGeometry,formGeometry,lessonGeometry,notificationGeometry,notificationMetrics,adminFormGeometry,adminFormMetrics,formScroll:overflow,bottomNavigationVisible:true,errors};
   fs.writeFileSync(path.join(out,'bottom-sheets-390.json'),JSON.stringify(evidence,null,2));
   console.log('BOTTOM SHEETS 390 PASS',evidence);
 }finally{await browser.close();}
