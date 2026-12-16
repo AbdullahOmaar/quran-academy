@@ -833,7 +833,7 @@ export async function loadAcademyReports():Promise<AcademyReportSnapshot>{
 // LOOP-1304 learning modules: all reads/writes stay tenant-scoped and are
 // additionally constrained by the database's authenticated RLS policies.
 export type LearningContest = {id:string;title:string;description:string|null;startsAt:string;endsAt:string;status:string;scoringRule:string;academyTimezone:string|null;cancelReason:string|null;completedAt:string|null;cancelledAt:string|null};
-export type LearningAudio = {id:string;title:string;reciter:string;surahId:number|null;audioUrl:string;durationSeconds:number|null;sourceName:string|null;licenseNote:string|null;isPublished:boolean};
+export type LearningAudio = {id:string;title:string;reciter:string;surahId:number|null;riwayahCode:string|null;audioUrl:string;durationSeconds:number|null;sourceName:string|null;licenseNote:string|null;isPublished:boolean};
 export type LearningHomeworkReview = {id:string;submissionVersion:number;decision:'reviewed'|'needs_revision';feedback:string;createdAt:string};
 export type LearningHomework = {id:string;studentId:string;teacherId:string;title:string;instructions:string|null;dueAt:string;academyTimezone:string;isLate:boolean;status:string;submission?:{id:string;submissionText:string|null;attachmentUrl:string|null;submittedAt:string;status:string;feedback:string|null;version:number;reviews:LearningHomeworkReview[]}};
 export type LearningReport = {id:string;studentId:string;periodStart:string;periodEnd:string;generatedAt:string;attendanceRate:number|null;completedSessions:number;approvedRecords:number;homeworkSubmitted:number;homeworkOverdue:number;summary:Record<string,unknown>};
@@ -905,12 +905,24 @@ export async function reviewLearningContestEntry(id:string,score:number,note:str
  if(error)throw new Error(error.message);
 }
 export async function loadLearningAudio():Promise<LearningAudio[]>{
- const {client,academyId}=getLearningContext();const {data,error}=await client.from('recitation_audio').select('id,title,reciter,surah_id,audio_url,duration_seconds,source_name,license_note,is_published').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(200);if(error)throw new Error(error.message);return (data||[]).map((r:any)=>({id:r.id,title:r.title,reciter:r.reciter,surahId:r.surah_id,audioUrl:r.audio_url,durationSeconds:r.duration_seconds,sourceName:r.source_name,licenseNote:r.license_note,isPublished:r.is_published}));
+ const {client,academyId}=getLearningContext();const {data,error}=await client.from('recitation_audio').select('id,title,reciter,surah_id,riwayah_code,audio_url,duration_seconds,source_name,license_note,is_published').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(200);if(error)throw new Error(error.message);return (data||[]).map((r:any)=>({id:r.id,title:r.title,reciter:r.reciter,surahId:r.surah_id,riwayahCode:r.riwayah_code,audioUrl:r.audio_url,durationSeconds:r.duration_seconds,sourceName:r.source_name,licenseNote:r.license_note,isPublished:r.is_published}));
 }
-export async function saveLearningAudio(input:{title:string;reciter:string;audioUrl:string;durationSeconds:number|null;sourceName:string;licenseNote:string;isPublished:boolean}):Promise<void>{
+export type LearningAudioCatalogOptions={surahs:{id:number;nameAr:string;ayahCount:number}[];riwayat:{code:string;nameAr:string;nameEn:string|null}[]};
+export async function loadLearningAudioCatalogOptions():Promise<LearningAudioCatalogOptions>{
+ const {client}=getLearningContext();
+ const [surahsResult,riwayatResult]=await Promise.all([
+  client.from('quran_surahs').select('id,name_ar,ayah_count').order('id',{ascending:true}),
+  client.from('riwayat').select('code,name_ar,name_en').eq('is_active',true).order('name_ar',{ascending:true})
+ ]);
+ if(surahsResult.error)throw new Error(surahsResult.error.message);if(riwayatResult.error)throw new Error(riwayatResult.error.message);
+ return {surahs:(surahsResult.data||[]).map((row:any)=>({id:row.id,nameAr:row.name_ar,ayahCount:row.ayah_count})),riwayat:(riwayatResult.data||[]).map((row:any)=>({code:row.code,nameAr:row.name_ar,nameEn:row.name_en}))};
+}
+export async function saveLearningAudio(input:{title:string;reciter:string;surahId:number|null;riwayahCode:string|null;audioUrl:string;durationSeconds:number|null;sourceName:string;licenseNote:string;isPublished:boolean}):Promise<void>{
  const {client,academyId}=getLearningContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
- const url=new URL(input.audioUrl);if(url.protocol!=='https:')throw new Error(localized('رابط الصوت يجب أن يكون آمنًا (HTTPS).','Audio URL must use HTTPS.'));
- const {error}=await client.from('recitation_audio').insert({academy_id:academyId,title:input.title.trim(),reciter:input.reciter.trim(),audio_url:url.toString(),duration_seconds:input.durationSeconds,source_name:input.sourceName.trim()||null,license_note:input.licenseNote.trim()||null,is_published:input.isPublished,created_by:user.id});if(error)throw new Error(error.message);
+ let url:URL;try{url=new URL(input.audioUrl)}catch{throw new Error(localized('أدخل رابط صوت صالحًا.','Enter a valid audio URL.'))}if(url.protocol!=='https:')throw new Error(localized('رابط الصوت يجب أن يكون آمنًا (HTTPS).','Audio URL must use HTTPS.'));
+ if(!input.sourceName.trim()||!input.licenseNote.trim())throw new Error(localized('أدخل مصدر التلاوة وبيان الإذن أو الترخيص.','Provide the recording source and permission or license details.'));
+ if(input.durationSeconds!==null&&(!Number.isInteger(input.durationSeconds)||input.durationSeconds<=0))throw new Error(localized('أدخل مدة صحيحة بالثواني.','Enter a valid duration in seconds.'));
+ const {error}=await client.from('recitation_audio').insert({academy_id:academyId,title:input.title.trim(),reciter:input.reciter.trim(),surah_id:input.surahId,riwayah_code:input.riwayahCode,audio_url:url.toString(),duration_seconds:input.durationSeconds,source_name:input.sourceName.trim(),license_note:input.licenseNote.trim(),is_published:input.isPublished,created_by:user.id});if(error)throw new Error(error.message);
 }
 export async function loadLearningHomework():Promise<LearningHomework[]>{
  const {client,academyId}=getLearningContext();
