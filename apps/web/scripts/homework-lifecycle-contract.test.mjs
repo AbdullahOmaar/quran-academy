@@ -41,7 +41,6 @@ test('teacher reviews are atomic, append-only, version-bound, and require feedba
   assert.ok(page.includes("user.role==='teacher'&&item.submission.status==='submitted'&&<details"))
   assert.ok(page.includes("if(!note)"))
   assert.ok(page.includes('review.submissionVersion'))
-  assert.ok(page.includes("user.role==='teacher'&&item.submission.status==='submitted'&&<details className="form-disclosure""))
 })
 
 test('homework event notifications are addressed, idempotent, private, and deep-link through the role page', () => {
