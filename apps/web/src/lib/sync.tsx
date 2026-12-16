@@ -801,7 +801,7 @@ export function SyncIndicator() {
 
 
 export type SyncedAcademyInvoice = {
- id:string; student:string; studentId:string; amount:number; dueDate:string;
+ id:string; student:string; studentId:string; amount:number; currency:string; dueDate:string;
  status:'unpaid'|'pending'|'paid'; method:string; reference:string; createdAt:string;
 }
 function getFinanceContext():{client:any;academyId:string}{
@@ -813,19 +813,26 @@ export async function loadAcademyFinance(people:Array<{id:string;name:string}>):
  const {data:{user},error:authError}=await client.auth.getUser()
  if(authError||!user)throw new Error(localized(localized('سجّل الدخول لعرض الفواتير.','Sign in to view invoices.'),'Sign in to view invoices.'))
  const [{data:invoices,error},{data:proofs,error:proofError}]=await Promise.all([
-  client.from('invoices').select('id,student_id,amount,due_on,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(500),
+  client.from('invoices').select('id,student_id,amount,currency,due_on,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(500),
   client.from('payment_submissions').select('id,invoice_id,amount,method,reference,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(1000)
  ])
  if(error)throw new Error(error.message||localized(localized('تعذر تحميل الفواتير.','Could not load invoices.'),'Could not load invoices.'))
  if(proofError)throw new Error(proofError.message||localized(localized('تعذر تحميل إثباتات الدفع.','Could not load payment proofs.'),'Could not load payment proofs.'))
  const latest=new Map<string,any>();for(const proof of proofs||[])if(!latest.has(proof.invoice_id))latest.set(proof.invoice_id,proof)
- return (invoices||[]).map((row:any)=>{const proof=latest.get(row.id);return {id:row.id,studentId:row.student_id,student:people.find(p=>p.id===row.student_id)?.name||localized(localized('طالب','Student'),'Student'),amount:Number(row.amount),dueDate:row.due_on||'',status:row.status==='paid'?'paid':proof?.status==='pending'?'pending':'unpaid',method:proof?.method||'',reference:proof?.reference||'',createdAt:row.created_at}})
+ return (invoices||[]).map((row:any)=>{const proof=latest.get(row.id);return {id:row.id,studentId:row.student_id,student:people.find(p=>p.id===row.student_id)?.name||localized(localized('طالب','Student'),'Student'),amount:Number(row.amount),currency:String(row.currency||''),dueDate:row.due_on||'',status:row.status==='paid'?'paid':proof?.status==='pending'?'pending':'unpaid',method:proof?.method||'',reference:proof?.reference||'',createdAt:row.created_at}})
 }
-export async function createAcademyInvoice(input:{studentId:string;amount:number;dueDate:string}):Promise<void>{
+export async function createAcademyInvoice(input:{studentId:string;amount:number;currency:string;dueDate:string}):Promise<void>{
  const {client,academyId}=getFinanceContext();const {data:{user},error:authError}=await client.auth.getUser()
  if(authError||!user)throw new Error(localized(localized('سجّل الدخول بحساب الإدارة لإصدار فاتورة.','Sign in with an admin account to issue an invoice.'),'Sign in with an admin account to issue an invoice.'))
- const {error}=await client.from('invoices').insert({academy_id:academyId,student_id:input.studentId,amount:input.amount,currency:'EGP',due_on:input.dueDate||null,status:'issued'})
+ const {error}=await client.from('invoices').insert({academy_id:academyId,student_id:input.studentId,amount:input.amount,currency:input.currency.trim().toUpperCase(),due_on:input.dueDate||null,status:'issued'})
  if(error)throw new Error(error.message||localized(localized('تعذر إصدار الفاتورة.','Could not issue the invoice.'),'Could not issue the invoice.'))
+}
+export async function recordAcademyManualInvoicePayment(input:{invoiceId:string;amount:number;reference:string;reason:string;idempotencyKey:string}):Promise<string>{
+ const {client,academyId}=getFinanceContext();const {data:{user},error:authError}=await client.auth.getUser()
+ if(authError||!user)throw new Error(localized(localized('سجّل الدخول بحساب الإدارة لتسجيل التحصيل اليدوي.','Sign in as an administrator to record a manual payment.'),'Sign in as an administrator to record a manual payment.'))
+ const {data,error}=await client.rpc('record_manual_invoice_payment',{p_academy_id:academyId,p_invoice_id:input.invoiceId,p_amount:input.amount,p_reference:input.reference,p_reason:input.reason,p_idempotency_key:input.idempotencyKey})
+ if(error)throw new Error(error.message||localized(localized('تعذر تسجيل التحصيل اليدوي.','Could not record the manual payment.'),'Could not record the manual payment.'))
+ return String(data)
 }
 export async function submitAcademyPaymentProof(invoiceId:string,reference:string):Promise<void>{
  const {client,academyId}=getFinanceContext();const {data:{user},error:authError}=await client.auth.getUser()
