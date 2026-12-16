@@ -88,7 +88,7 @@ test('teacher weekly availability is persisted through authenticated RLS-scoped 
   assert.match(availability,/async function getTeacherAvailabilityContext\(expectedTeacherId: string\)/);
   assert.match(availability,/membership\.role !== 'teacher'/);
   assert.match(availability,/from\('teacher_availability'\)/);
-  assert.ok(sync.includes('/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(slot.startsLocal)'),'time input validation accepts real HH:mm values');
+  assert.ok(availability.includes('/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(slot.startsLocal)'),'time input validation accepts real HH:mm values in the availability persistence module');
   assert.match(availability,/upsert\(rows, \{ onConflict: 'academy_id,teacher_id,weekday,starts_local,ends_local' \}\)/);
   assert.match(availability,/availability windows overlap|overlap on the same day/i);
   assert.match(availability,/Add at least one availability window/);
