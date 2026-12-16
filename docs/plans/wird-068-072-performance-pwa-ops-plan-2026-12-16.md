@@ -141,3 +141,11 @@ Correction: update the stale contract to require the portal, CSS rise/backdrop a
 Exact head `df0fdfa4f23f7f53dd166fce5a0b822ee6f857aa` passes build and bundle-budget. The next check reaches the WIRD-058..062 contract suite and fails only because its first assertion expects a static import of `AdminOperationsCenter`. That screen is already lazy-loaded to satisfy WIRD-068; its render and behavior contract remains unchanged.
 
 Correction: change the test to require `const AdminOperationsCenter = lazy(() => import('./AdminOperationsCenter'))` and retain the actual component render assertion and all DB/security/currency/certificate/form checks. Search other contracts for stale static-import assumptions against the same lazy modules and update only those assertions. No feature behavior or decision gates are weakened.
+
+## Fifth CI correction — PWA and CSS contract assertions
+
+Exact head `3217ed942d3eca08accbd3152e1c4b06d12cd16f` builds successfully. The PWA/monitoring contract test found two assertion defects:
+1. It searched for literal `/auth/` etc., while the service worker represented these as escaped regular-expression literals. Make the private-route denylist explicit string prefixes and use `startsWith`; this is clearer and easier to audit, with the same or stronger privacy behavior.
+2. The new CSS animation assertion over-escaped its regular expression. Correct the regex to match the actual CSS selector; do not weaken the animation or reduced-motion checks.
+
+Then rerun exact-head CI.
