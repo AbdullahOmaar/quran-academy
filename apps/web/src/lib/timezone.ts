@@ -1,4 +1,6 @@
-function localize(ar:string,en:string):string{return typeof localStorage!=='undefined'&&localStorage.getItem('ward-language-v1')==='en'?en:ar}
+import { readLanguage } from '../i18n'
+
+function localize(ar:string,en:string):string{return readLanguage()==='en'?en:ar}
 
 export function academyLocalDateTimeToUtc(value:string,timeZone:string):string{
  const match=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
