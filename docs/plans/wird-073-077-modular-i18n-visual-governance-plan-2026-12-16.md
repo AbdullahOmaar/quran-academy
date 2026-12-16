@@ -198,3 +198,6 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 
 - A second smoke assertion also referenced the moved `hasScheduleConflict` declaration in App.tsx. Keep its user-facing scheduling validation assertions against App, but check the overlap predicate in the extracted `session-utils.ts` source aggregate. This is another source-location-only test correction; runtime behavior remains unchanged.
+
+
+- The next smoke assertion also checks the three moved session-window helpers by declaration text in App.tsx. Point only that declaration check at the combined App + session-utils source; keep lifecycle handler/control checks on App unchanged.
