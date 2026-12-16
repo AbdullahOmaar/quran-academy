@@ -118,6 +118,7 @@ export type SyncedAcademyNotification = {
   body: string
   createdAt: string
   readBy: string[]
+  href?: string
 }
 
 function getNotificationContext(): { client: any; academyId: string } {
@@ -132,7 +133,7 @@ export async function loadAcademyNotifications(localUserId: string): Promise<Syn
   const { data: { user }, error: authError } = await client.auth.getUser()
   if (authError || !user) throw new Error(localized(localized('سجّل الدخول لعرض إشعارات الأكاديمية.','Sign in to view academy notifications.'),'Sign in to view academy notifications.'))
   const { data: rows, error } = await client.from('academy_notifications')
-    .select('id,recipient_email,title,body,created_at')
+    .select('id,recipient_email,recipient_user_id,source_path,title,body,created_at')
     .eq('academy_id', academyId)
     .order('created_at', { ascending: false })
     .limit(100)
@@ -147,7 +148,8 @@ export async function loadAcademyNotifications(localUserId: string): Promise<Syn
   }
   return (rows || []).map((row: any) => ({
     id: row.id,
-    recipientId: row.recipient_email || 'all',
+    recipientId: row.recipient_user_id || row.recipient_email || 'all',
+    href: typeof row.source_path === 'string' && row.source_path.startsWith('/') && !row.source_path.startsWith('//') ? row.source_path : undefined,
     title: row.title,
     body: row.body,
     createdAt: row.created_at,
@@ -783,44 +785,81 @@ export async function reviewAcademyPaymentProof(invoiceId:string,approve:boolean
 
 export type AcademyReportSnapshot = {
  studentCount:number; teacherCount:number; completedSessions:number;
- completedAttendance:number; assessments:number; collected:number; outstanding:number;
+ completedAttendance:number; attendedRecords:number; attendanceRate:number|null; assessments:number;
+ homeworkAssigned:number; homeworkSubmitted:number; homeworkAwaitingReview:number; homeworkReviewed:number; homeworkNeedsRevision:number; homeworkOverdue:number;
+ collected:number; outstanding:number; academyTimezone:string|null; retrievedAt:string; periodLabel:string;
+ sourceMode:'authenticated_cloud'; freshnessState:'not_available';
+ metricStates:{students:string;teachers:string;sessions:string;attendance:string;attendanceRate:string;assessments:string;homeworkAssigned:string;homeworkSubmitted:string;homeworkAwaitingReview:string;homeworkReviewed:string;homeworkNeedsRevision:string;homeworkOverdue:string};
 }
 export async function loadAcademyReports():Promise<AcademyReportSnapshot>{
- const config=readConfig();if(!config)throw new Error(localized(localized('تقارير الأكاديمية السحابية غير مهيأة.','Cloud academy reports are not configured.'),'Cloud academy reports are not configured.'))
- const supabase=getClient(config)
- const {data:{user},error:authError}=await supabase.auth.getUser()
- if(authError||!user)throw new Error(localized(localized('سجّل الدخول لعرض التقارير.','Sign in to view reports.'),'Sign in to view reports.'))
- const [students,teachers,sessions,attendance,assessments,invoices,payments]=await Promise.all([
-  supabase.from('students').select('id',{count:'exact',head:true}).eq('academy_id',config.academyId),
-  supabase.from('teachers').select('id',{count:'exact',head:true}).eq('academy_id',config.academyId),
-  supabase.from('sessions').select('id,status').eq('academy_id',config.academyId),
-  supabase.from('attendance').select('session_id,status').eq('academy_id',config.academyId),
-  supabase.from('recitation_assessments').select('id').eq('academy_id',config.academyId),
+ const config=readConfig();if(!config)throw new Error(localized(localized('تقارير الأكاديمية السحابية غير مهيأة.','Cloud academy reports are not configured.'),'Cloud academy reports are not configured.'));
+ const supabase=getClient(config);
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)throw new Error(localized(localized('سجّل الدخول لعرض التقارير.','Sign in to view reports.'),'Sign in to view reports.'));
+ const [snapshotResult,invoices,payments]=await Promise.all([
+  supabase.rpc('academy_report_snapshot',{p_academy_id:config.academyId}),
   supabase.from('invoices').select('id,amount,status').eq('academy_id',config.academyId),
   supabase.from('payments').select('invoice_id,amount').eq('academy_id',config.academyId)
- ])
- for(const result of [students,teachers,sessions,attendance,assessments,invoices,payments])if(result.error)throw new Error(result.error.message||localized(localized('تعذر تحميل بيانات التقارير.','Could not load report data.'),'Could not load report data.'))
- const completedIds=new Set((sessions.data||[]).filter((row:any)=>row.status==='completed').map((row:any)=>row.id))
- const paidByInvoice=new Map<string,number>()
- let collected=0
+ ]);
+ for(const result of [snapshotResult,invoices,payments])if(result.error)throw new Error(result.error.message||localized(localized('تعذر تحميل بيانات التقارير.','Could not load report data.'),'Could not load report data.'));
+ const report=Array.isArray(snapshotResult.data)?snapshotResult.data[0]:snapshotResult.data;
+ if(!report)throw new Error(localized('لم تُرجع قاعدة البيانات لقطة تقرير صالحة.','The database did not return a valid report snapshot.'));
+ // Preserve the existing finance calculation; this workstream does not redefine financial rules.
+ const paidByInvoice=new Map<string,number>();
+ let collected=0;
  for(const row of payments.data||[]){const amount=Number(row.amount)||0;collected+=amount;paidByInvoice.set(row.invoice_id,(paidByInvoice.get(row.invoice_id)||0)+amount)}
- let outstanding=0
+ let outstanding=0;
  for(const row of invoices.data||[]){if(row.status==='draft'||row.status==='void'||row.status==='paid')continue;outstanding+=Math.max(0,Number(row.amount||0)-(paidByInvoice.get(row.id)||0))}
  return {
-  studentCount:students.count||0,teacherCount:teachers.count||0,
-  completedSessions:completedIds.size,
-  completedAttendance:(attendance.data||[]).filter((row:any)=>completedIds.has(row.session_id)).length,
-  assessments:(assessments.data||[]).length,collected,outstanding
- }
+  studentCount:Number(report.student_count||0),teacherCount:Number(report.teacher_count||0),
+  completedSessions:Number(report.completed_sessions||0),completedAttendance:Number(report.completed_attendance||0),
+  attendedRecords:Number(report.attended_records||0),attendanceRate:report.attendance_rate===null?null:Number(report.attendance_rate),
+  assessments:Number(report.assessments||0),homeworkAssigned:Number(report.homework_assigned||0),
+  homeworkSubmitted:Number(report.homework_submitted||0),homeworkAwaitingReview:Number(report.homework_awaiting_review||0),
+  homeworkReviewed:Number(report.homework_reviewed||0),homeworkNeedsRevision:Number(report.homework_needs_revision||0),
+  homeworkOverdue:Number(report.homework_overdue||0),collected,outstanding,
+  academyTimezone:report.academy_timezone||null,retrievedAt:report.retrieved_at,
+  periodLabel:report.period_label,sourceMode:report.source_mode,freshnessState:report.freshness_state,
+  metricStates:{
+   students:report.students_state,teachers:report.teachers_state,sessions:report.sessions_state,
+   attendance:report.attendance_state,attendanceRate:report.attendance_rate_state,assessments:report.assessments_state,
+   homeworkAssigned:report.homework_assigned_state,homeworkSubmitted:report.homework_submitted_state,
+   homeworkAwaitingReview:report.homework_awaiting_review_state,homeworkReviewed:report.homework_reviewed_state,
+   homeworkNeedsRevision:report.homework_needs_revision_state,homeworkOverdue:report.homework_overdue_state
+  }
+ };
 }
-
 
 // LOOP-1304 learning modules: all reads/writes stay tenant-scoped and are
 // additionally constrained by the database's authenticated RLS policies.
 export type LearningContest = {id:string;title:string;description:string|null;startsAt:string;endsAt:string;status:string;scoringRule:string};
 export type LearningAudio = {id:string;title:string;reciter:string;surahId:number|null;audioUrl:string;durationSeconds:number|null;sourceName:string|null;licenseNote:string|null;isPublished:boolean};
-export type LearningHomework = {id:string;studentId:string;teacherId:string;title:string;instructions:string|null;dueAt:string;status:string;submission?:{id:string;submissionText:string|null;attachmentUrl:string|null;submittedAt:string;status:string;feedback:string|null}};
+export type LearningHomeworkReview = {id:string;submissionVersion:number;decision:'reviewed'|'needs_revision';feedback:string;createdAt:string};
+export type LearningHomework = {id:string;studentId:string;teacherId:string;title:string;instructions:string|null;dueAt:string;academyTimezone:string;isLate:boolean;status:string;submission?:{id:string;submissionText:string|null;attachmentUrl:string|null;submittedAt:string;status:string;feedback:string|null;version:number;reviews:LearningHomeworkReview[]}};
 export type LearningReport = {id:string;studentId:string;periodStart:string;periodEnd:string;generatedAt:string;attendanceRate:number|null;completedSessions:number;approvedRecords:number;homeworkSubmitted:number;homeworkOverdue:number;summary:Record<string,unknown>};
+export function academyLocalDateTimeToUtc(value:string,timeZone:string):string{
+ const match=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
+ if(!match)throw new Error(localized('أدخل تاريخ ووقت تسليم صالحين.','Enter a valid homework due date and time.'));
+ const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]),hour=Number(match[4]),minute=Number(match[5]);
+ const target={year,month,day,hour,minute,second:0};
+ const targetMs=Date.UTC(year,month-1,day,hour,minute,0);
+ const normalized=new Date(targetMs);
+ if(normalized.getUTCFullYear()!==year||normalized.getUTCMonth()+1!==month||normalized.getUTCDate()!==day||hour>23||minute>59)
+  throw new Error(localized('أدخل تاريخ ووقت تسليم صالحين.','Enter a valid homework due date and time.'));
+ let formatter:Intl.DateTimeFormat;
+ try{formatter=new Intl.DateTimeFormat('en-GB',{timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})}
+ catch{throw new Error(localized('المنطقة الزمنية للأكاديمية غير صالحة.','The academy timezone is invalid.'))}
+ const partsAt=(instant:number)=>{const parts=formatter.formatToParts(new Date(instant));const value=(type:Intl.DateTimeFormatPartTypes)=>Number(parts.find(part=>part.type===type)?.value);return {year:value('year'),month:value('month'),day:value('day'),hour:value('hour'),minute:value('minute'),second:value('second')}}
+ const offsets=new Set<number>();
+ for(const deltaHours of [-36,-24,-12,0,12,24,36]){
+  const instant=targetMs+deltaHours*60*60*1000;const local=partsAt(instant);
+  offsets.add(Date.UTC(local.year,local.month-1,local.day,local.hour,local.minute,local.second)-instant);
+ }
+ const matches=[...offsets].map(offset=>targetMs-offset).filter(instant=>{const local=partsAt(instant);return local.year===target.year&&local.month===target.month&&local.day===target.day&&local.hour===target.hour&&local.minute===target.minute&&local.second===0});
+ if(!matches.length)throw new Error(localized('الوقت المختار غير موجود في توقيت الأكاديمية بسبب تغيير التوقيت الصيفي. اختر وقتًا آخر.','That local time does not exist in the academy timezone because of a daylight-saving change. Choose another time.'));
+ return new Date(Math.min(...matches)).toISOString();
+}
+
 function getLearningContext():{client:any;academyId:string;user:any}{
  const config=readConfig();if(!config)throw new Error(localized('المزامنة التعليمية غير مهيأة في هذه البيئة.','Learning sync is not configured in this environment.'));
  const client=getClient(config);
@@ -857,19 +896,40 @@ export async function saveLearningAudio(input:{title:string;reciter:string;audio
  const {error}=await client.from('recitation_audio').insert({academy_id:academyId,title:input.title.trim(),reciter:input.reciter.trim(),audio_url:url.toString(),duration_seconds:input.durationSeconds,source_name:input.sourceName.trim()||null,license_note:input.licenseNote.trim()||null,is_published:input.isPublished,created_by:user.id});if(error)throw new Error(error.message);
 }
 export async function loadLearningHomework():Promise<LearningHomework[]>{
- const {client,academyId}=getLearningContext();const {data,error}=await client.from('homework_assignments').select('id,student_id,teacher_id,title,instructions,due_at,status,homework_submissions(id,submission_text,attachment_url,submitted_at,status,feedback)').eq('academy_id',academyId).order('due_at',{ascending:true}).limit(300);if(error)throw new Error(error.message);
- return (data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,title:r.title,instructions:r.instructions,dueAt:r.due_at,status:r.status,submission:r.homework_submissions?.[0]?{id:r.homework_submissions[0].id,submissionText:r.homework_submissions[0].submission_text,attachmentUrl:r.homework_submissions[0].attachment_url,submittedAt:r.homework_submissions[0].submitted_at,status:r.homework_submissions[0].status,feedback:r.homework_submissions[0].feedback}:undefined}));
+ const {client,academyId}=getLearningContext();
+ const {data:assignments,error:assignmentError}=await client.from('homework_assignments_with_state').select('id,student_id,teacher_id,title,instructions,due_at,lifecycle_status,academy_timezone,is_late').eq('academy_id',academyId).order('due_at',{ascending:true}).limit(300);
+ if(assignmentError)throw new Error(assignmentError.message);
+ const assignmentIds=(assignments||[]).map((row:any)=>row.id);
+ if(!assignmentIds.length)return [];
+ const {data:submissions,error:submissionError}=await client.from('homework_submissions').select('id,assignment_id,submission_text,attachment_url,submitted_at,status,feedback,submission_version').eq('academy_id',academyId).in('assignment_id',assignmentIds);
+ if(submissionError)throw new Error(submissionError.message);
+ const submissionIds=(submissions||[]).map((row:any)=>row.id);
+ const {data:reviews,error:reviewError}=submissionIds.length
+  ?await client.from('homework_review_events').select('id,submission_id,submission_version,decision,feedback,created_at').eq('academy_id',academyId).in('submission_id',submissionIds).order('created_at',{ascending:false})
+  :{data:[],error:null};
+ if(reviewError)throw new Error(reviewError.message);
+ const reviewsBySubmission=new Map<string,LearningHomeworkReview[]>();
+ for(const row of reviews||[]){const list=reviewsBySubmission.get(row.submission_id)||[];list.push({id:row.id,submissionVersion:row.submission_version,decision:row.decision,feedback:row.feedback,createdAt:row.created_at});reviewsBySubmission.set(row.submission_id,list)}
+ const submissionByAssignment=new Map<string,any>((submissions||[]).map((row:any)=>[row.assignment_id,row]));
+ return (assignments||[]).map((row:any)=>{const submission=submissionByAssignment.get(row.id);return {id:row.id,studentId:row.student_id,teacherId:row.teacher_id,title:row.title,instructions:row.instructions,dueAt:row.due_at,academyTimezone:row.academy_timezone||'UTC',isLate:Boolean(row.is_late),status:row.lifecycle_status,submission:submission?{id:submission.id,submissionText:submission.submission_text,attachmentUrl:submission.attachment_url,submittedAt:submission.submitted_at,status:submission.status,feedback:submission.feedback,version:submission.submission_version,reviews:reviewsBySubmission.get(submission.id)||[]}:undefined}});
 }
-export async function saveLearningHomework(input:{studentId:string;teacherId:string;title:string;instructions:string;dueAt:string}):Promise<void>{
- const {client,academyId}=getLearningContext();const {error}=await client.from('homework_assignments').insert({academy_id:academyId,student_id:input.studentId,teacher_id:input.teacherId,title:input.title.trim(),instructions:input.instructions.trim()||null,due_at:input.dueAt});if(error)throw new Error(error.message);
+export async function saveLearningHomework(input:{studentId:string;teacherId:string;title:string;instructions:string;dueAtLocal:string}):Promise<void>{
+ const {client,academyId}=getLearningContext();
+ const {data:academy,error:timezoneError}=await client.from('academies').select('timezone').eq('id',academyId).single();
+ if(timezoneError)throw new Error(timezoneError.message);
+ const dueAt=academyLocalDateTimeToUtc(input.dueAtLocal,academy?.timezone||'UTC');
+ const {error}=await client.from('homework_assignments').insert({academy_id:academyId,student_id:input.studentId,teacher_id:input.teacherId,title:input.title.trim(),instructions:input.instructions.trim()||null,due_at:dueAt});
+ if(error)throw new Error(error.message);
 }
-export async function submitLearningHomework(input:{assignmentId:string;studentId:string;text:string;attachmentUrl:string}):Promise<void>{
- const {client,academyId}=getLearningContext();const payload={academy_id:academyId,assignment_id:input.assignmentId,student_id:input.studentId,submission_text:input.text.trim()||null,attachment_url:input.attachmentUrl.trim()||null};
- const {error}=await client.from('homework_submissions').insert(payload);if(error)throw new Error(error.message);
+export async function submitLearningHomework(input:{assignmentId:string;text:string;attachmentUrl:string;idempotencyKey:string}):Promise<void>{
+ const {client}=getLearningContext();
+ const {error}=await client.rpc('submit_homework_assignment',{p_assignment_id:input.assignmentId,p_submission_text:input.text.trim()||null,p_attachment_url:input.attachmentUrl.trim()||null,p_idempotency_key:input.idempotencyKey});
+ if(error)throw new Error(error.message);
 }
-export async function reviewLearningHomework(submissionId:string,status:'reviewed'|'needs_revision',feedback:string):Promise<void>{
- const {client,academyId}=getLearningContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
- const {error}=await client.from('homework_submissions').update({status,feedback:feedback.trim()||null,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('academy_id',academyId).eq('id',submissionId);if(error)throw new Error(error.message);
+export async function reviewLearningHomework(submissionId:string,status:'reviewed'|'needs_revision',feedback:string,idempotencyKey:string):Promise<void>{
+ const {client}=getLearningContext();
+ const {error}=await client.rpc('review_homework_submission',{p_submission_id:submissionId,p_decision:status,p_feedback:feedback.trim(),p_idempotency_key:idempotencyKey});
+ if(error)throw new Error(error.message);
 }
 export async function loadLearningReports():Promise<LearningReport[]>{
  const {client,academyId}=getLearningContext();const {data,error}=await client.from('periodic_student_reports').select('id,student_id,period_start,period_end,generated_at,attendance_rate,completed_sessions,approved_records,homework_submitted,homework_overdue,summary').eq('academy_id',academyId).order('period_end',{ascending:false}).limit(300);if(error)throw new Error(error.message);
