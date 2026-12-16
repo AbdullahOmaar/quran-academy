@@ -74,7 +74,7 @@ assert.match(worker, /request\.headers\.get\('x-os207-worker-secret'\)/);
 assert.match(worker, /crypto\.subtle\.digest\('SHA-256'/);
 
 assert.match(provision, /Only an active academy owner or admin can invite members/);
-assert.match(provision, /Deno\.env\.get\('SUPABASE_SERVICE_ROLE_KEY'\)/);
+assert.ok(provision.includes('Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")'));
 assert.ok(provision.indexOf('Only an active academy owner or admin can invite members') < provision.indexOf('createClient(supabaseUrl, secretKey'), 'Provisioning service-role client must be created only after owner/admin authorization');
 assert.doesNotMatch(provision, /Access-Control-Allow-Origin['"]\s*:\s*['"]\*['"]/, 'Provisioning CORS must not be wildcarded');
 assert.ok(provision.includes('const allowedOrigin = Deno.env.get("APP_ORIGIN") || "https://wirdacademy.pages.dev"'), 'Provisioning defaults to the canonical production origin when APP_ORIGIN is not configured');
