@@ -142,3 +142,6 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 - The first correction changed the union terminator to tolerate a formatting gap, but inspection of the actual committed source shows the regex literals still contain doubled backslashes. In JavaScript regex literals those match a literal backslash, not whitespace; the parser therefore remains defective.
 - Corrective action: replace only regex-literal `\\s` / `\\s\\S` sequences with the intended single-backslash regex escapes; retain the correctly escaped strings passed to `new RegExp`. Add an assertion that the real source yields the expected key set and that actual dictionaries are parsed, then rerun exact-head CI.
+
+
+- Follow-up parser review found the first CI failure was caused by over-escaped regex literals in the generated script (the validator searched for literal backslash sequences). A direct source-parser check confirmed the actual dictionaries are exactly aligned: 102 keys in Arabic and 102 in English, with no missing, extra or duplicate keys. Correct the regex escaping in the validator before relying on it.
