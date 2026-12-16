@@ -1,6 +1,6 @@
-import React, { Component, useEffect, type ErrorInfo, type ReactNode } from 'react'
+import React, { Component, useEffect, useState, type ErrorInfo, type ReactNode } from 'react'
 import ReactDOM from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter, useLocation } from 'react-router-dom'
 import App from './App'
 import './styles.css'
 import './design-system.css'
@@ -167,5 +167,32 @@ function OverlayFocusPolicy(){
   return null;
 }
 
+
+function PwaRuntime(){
+  useEffect(()=>{
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});
+    const id='wird-offline-status';
+    const update=()=>{
+      let banner=document.getElementById(id);
+      if(!navigator.onLine){
+        if(!banner){banner=document.createElement('div');banner.id=id;banner.setAttribute('role','status');banner.style.cssText='position:fixed;z-index:99999;inset-inline:12px;bottom:calc(76px + env(safe-area-inset-bottom));margin:auto;width:max-content;max-width:calc(100% - 24px);padding:10px 16px;border-radius:999px;background:#173e35;color:#fff;font:600 12px/1.5 Arial,sans-serif;box-shadow:0 8px 28px #0002';document.body.appendChild(banner)}
+        const en=localStorage.getItem('ward-language-v1')==='en';
+        banner.textContent=en?'Offline — private data and writes are unavailable':'أنت غير متصل — البيانات الخاصة والكتابة غير متاحة';
+      }else banner?.remove();
+    };
+    window.addEventListener('online',update);window.addEventListener('offline',update);update();
+    return()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update);document.getElementById(id)?.remove()};
+  },[]);
+  return null;
+}
+
+function ReleaseHealth(){
+  const location=useLocation();
+  const [release,setRelease]=useState({version:'…',sha:'…'});
+  useEffect(()=>{let active=true;fetch('/version.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{if(active)setRelease({version:String(data.version||'unknown'),sha:String(data.sha||'unknown')})}).catch(()=>{if(active)setRelease({version:'unknown',sha:'unavailable'})});return()=>{active=false}},[]);
+  if(!location.pathname.startsWith('/admin'))return null;
+  return <aside aria-label="حالة الإصدار" style={{position:'fixed',zIndex:40,bottom:'calc(78px + env(safe-area-inset-bottom))',insetInlineStart:12,padding:'6px 9px',borderRadius:9,background:'var(--ui-surface,#fffefa)',border:'1px solid var(--ui-border,#e6e8df)',color:'var(--ui-muted,#71827a)',fontSize:10,direction:'ltr',maxWidth:'calc(100vw - 24px)'}}>v{release.version} · {release.sha.slice(0,8)} · Supabase/Functions: owner check</aside>;
+}
+
 const root=document.getElementById('root')
-if(root)ReactDOM.createRoot(root).render(<React.StrictMode><AppErrorBoundary><BrowserRouter><FormPresentationPolicy/><OverlayFocusPolicy/><App/></BrowserRouter></AppErrorBoundary></React.StrictMode>)
+if(root)ReactDOM.createRoot(root).render(<React.StrictMode><AppErrorBoundary><BrowserRouter><PwaRuntime/><ReleaseHealth/><FormPresentationPolicy/><OverlayFocusPolicy/><App/></BrowserRouter></AppErrorBoundary></React.StrictMode>)
