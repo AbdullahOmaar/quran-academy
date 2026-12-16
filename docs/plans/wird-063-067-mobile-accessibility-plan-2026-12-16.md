@@ -107,3 +107,12 @@ The previous grouped selector did not reliably own these two component-specific 
 
 ### Single corrective action
 Move the contrast correction to the exact owning component selectors: `.achievement-card > div > small` and `.profile-username`. Use `#52645a` in light mode (measured contrast >6:1 on the audited surfaces) and explicitly preserve the existing dark-mode muted token. Re-run the full exact-head CI; do not merge while axe reports any serious/critical contrast node.
+
+
+## Third corrective pass — latest 390px axe evidence (2026-12-16)
+
+Exact-head run `49862463715` / job `153650672132` confirms build and preview startup complete; the axe gate now reports only two remaining light-theme foreground issues:
+- Student achievement card caption `article[aria-label="عشر حصص مكتملة · لم يكتسب بعد"] > div > small`: `#828f88` on white, 3.36:1.
+- Teacher topbar handle `bdi.topbar-username`: `#748078` on `#fffefa`, 4.07:1.
+
+The prior generic selectors did not match the actual component-owned selectors with enough specificity. Next change is deliberately narrow: set `.achievement-card small` and `.topbar-username` to an accessible dark muted foreground in light mode, retain the existing dark theme tokens, then rerun the full exact-head build/check/390px axe matrix. The focus-return wait now passes for both student and teacher drawer states; no focus assertion was reported. No test threshold is relaxed.
