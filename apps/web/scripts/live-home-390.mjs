@@ -44,6 +44,8 @@ try {
     throw new Error('Live English 390px home assertion failed: ' + JSON.stringify(english));
   }
   await page.screenshot({ path: path.join(out, 'live-home-en-390.png'), fullPage: true });
+  await page.locator('.public-language-toggle').click();
+  await page.waitForFunction(() => document.documentElement.lang === 'ar' && document.documentElement.dir === 'rtl');
 
   const loginResponse = await page.goto(origin + '/login', { waitUntil: 'networkidle', timeout: 45000 });
   if (!loginResponse || loginResponse.status() !== 200) throw new Error('Live /login did not return HTTP 200: ' + loginResponse?.status());
