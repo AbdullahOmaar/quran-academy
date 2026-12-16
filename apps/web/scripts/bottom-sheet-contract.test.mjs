@@ -12,6 +12,7 @@ const forms = app.split('<details className="form-disclosure').length - 1;
 assert.equal(forms, 12, 'all 12 remaining form disclosures, including social-profile variants, are covered');
 const profileSheetContract = app.includes('profile-edit-bottom-sheet') && app.includes('<AnimatePresence>{editing&&');
 assert.ok(profileSheetContract, 'profile editor uses its own full-width Framer Motion bottom sheet');
+assert.ok(app.includes('createPortal(<AnimatePresence>') && app.includes('document.body)'), 'profile sheet and backdrop are portaled to the viewport layer, outside transformed dashboard ancestors');
 const studentRowStart=app.slice(app.indexOf('function StudentRow('),app.indexOf('\nfunction AdminPage',app.indexOf('function StudentRow(')));
 assert.ok(studentRowStart.includes('<button type="button" className="student-profile-summary" onClick={onProfile}') && studentRowStart.includes('className="student-profile-average"'), 'the complete student information area, including the recorded average, opens the student profile');
 assert.ok(studentRowStart.includes('<button type="button" className="plain-link" onClick={onView}'), 'assessment history remains a separate action inside the student card');
