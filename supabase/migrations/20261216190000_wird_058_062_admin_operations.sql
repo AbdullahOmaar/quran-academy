@@ -333,8 +333,7 @@ begin
   if invoice_row.status not in ('issued','partially_paid') then
     raise exception using errcode='22023',message='invoice is not open for manual settlement';
   end if;
-  if invoice_row.currency is null or invoice_row.currency !~ '^[A-Z]{3}
-    raise exception using errcode='22023',message='invoice currency must be explicitly set';
+  if invoice_row.currency is null or trim(invoice_row.currency::text) !~ '^[A-Z]{3}    raise exception using errcode='22023',message='invoice currency must be explicitly set';
   end if;
   select coalesce(sum(amount-reversed_amount),0) into paid_total from quran_academy.payments
     where academy_id=p_academy_id and invoice_id=p_invoice_id;
