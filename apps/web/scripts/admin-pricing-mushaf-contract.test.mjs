@@ -45,9 +45,9 @@ test('approved word selection exposes accessible highlight metadata and role-awa
 test('live postponement proof uses owner-designated disposable session and verifies both roles', () => {
   assert.match(livePostponement, /LIVE_DEMO_POSTPONEMENT_SESSION_ID/)
   assert.match(livePostponement, /LIVE-CI-POSTPONEMENT-/)
-  assert.match(livePostponement, /request\.method\(\) === 'POST'/)
-  assert.match(livePostponement, /request\.method\(\) === 'GET'/)
-  assert.match(livePostponement, /request\.method\(\) === 'PATCH'/)
+  assert.match(livePostponement, /request\(\)\.method\(\) === 'POST'/)
+  assert.match(livePostponement, /request\(\)\.method\(\) === 'GET'/)
+  assert.match(livePostponement, /request\(\)\.method\(\) === 'PATCH'/)
   assert.match(livePostponement, /persistedAfterReload: true/)
   assert.match(livePostponement, /scheduleMutation: 'none/)
   assert.match(workflow, /Verify live student postponement reaches admin and persists the decision at 390px/)
