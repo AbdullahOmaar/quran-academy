@@ -135,3 +135,9 @@ The remaining `npm run check` failure is an obsolete G9 test requiring Framer Mo
 Exact head `68c2d312e6748a04c450adc688a0cfc0e5b5d3e8` has the bundle budget passing at 191.82 KiB initial JS gzip / 37.15 KiB initial CSS gzip. `npm run check` now reaches `bottom-sheet-contract.test.mjs` and fails because that test requires `AnimatePresence` around the profile editor. The editor remains portaled to `document.body`, full-width, internally scrollable and bottom-nav-clear; only its animation implementation changed to CSS keyframes.
 
 Correction: update the stale contract to require the portal, CSS rise/backdrop animation and reduced-motion behavior, not a particular animation library. Preserve every existing sheet geometry, safe-area, nav visibility, and internal-scroll assertion. Rerun all checks.
+
+## Fourth CI correction — WIRD-058 lazy admin route assertion
+
+Exact head `df0fdfa4f23f7f53dd166fce5a0b822ee6f857aa` passes build and bundle-budget. The next check reaches the WIRD-058..062 contract suite and fails only because its first assertion expects a static import of `AdminOperationsCenter`. That screen is already lazy-loaded to satisfy WIRD-068; its render and behavior contract remains unchanged.
+
+Correction: change the test to require `const AdminOperationsCenter = lazy(() => import('./AdminOperationsCenter'))` and retain the actual component render assertion and all DB/security/currency/certificate/form checks. Search other contracts for stale static-import assumptions against the same lazy modules and update only those assertions. No feature behavior or decision gates are weakened.
