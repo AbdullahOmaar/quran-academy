@@ -74,6 +74,7 @@ function FormPresentationPolicy(){
       observer.disconnect();
       document.removeEventListener('click',onBackdropClick);
       document.removeEventListener('keydown',onKeyDown);
+      document.body.style.overflow=previousBodyOverflow;
     };
   },[]);
   return null;
