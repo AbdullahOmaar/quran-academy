@@ -1,0 +1,141 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import {
+  createLearningAssessmentError, createStudentLearningPlan, deleteHomeworkPrivateAttachment,
+  loadHomeworkPrivateAttachments, loadLearningAssessmentErrors, loadLearningAssessments,
+  loadLearningPlanDays, loadStudentLearningPlans, saveLearningPlanDay,
+  submitLearningHomework, uploadHomeworkPrivateAttachment,
+  type HomeworkPrivateAttachment, type LearningAssessment, type LearningAssessmentError,
+  type LearningPlanDay, type StudentLearningPlan,
+} from './lib/sync'
+import type { LearningHomework } from './lib/sync'
+
+type Role='student'|'teacher'|'admin'
+type Person={id:string;name:string;role:'طالب'|'معلم';active?:boolean}
+type Props={user:{id:string;name:string;role:Role};people:Person[];assignedStudentIds:string[];homework:LearningHomework[];onChanged:()=>Promise<void>}
+const ar=(a:string,e:string)=>document.documentElement.lang==='en'?e:a
+const field:React.CSSProperties={width:'100%',minWidth:0,padding:'10px 12px',border:'1px solid var(--line)',borderRadius:10,background:'var(--paper,#fffefa)',color:'var(--deep,#193d3b)',font:'inherit'}
+const primary:React.CSSProperties={border:0,borderRadius:10,padding:'10px 14px',background:'var(--teal,#087477)',color:'var(--paper,#fffefa)',font:'inherit',fontWeight:700,cursor:'pointer'}
+const secondary:React.CSSProperties={border:'1px solid var(--line)',borderRadius:10,padding:'9px 12px',background:'var(--paper,#fffefa)',color:'var(--deep,#153e3d)',font:'inherit',cursor:'pointer'}
+function Section({title,children}:{title:string;children:React.ReactNode}){return <section style={{border:'1px solid var(--line)',borderRadius:16,padding:16,background:'var(--paper,#fffefa)',display:'grid',gap:12,minWidth:0}}><h2 style={{fontSize:17,margin:0}}>{title}</h2>{children}</section>}
+function Label({title,children}:{title:string;children:React.ReactNode}){return <label style={{display:'grid',gap:6,minWidth:0,fontSize:13,color:'var(--muted)'}}><span>{title}</span>{children}</label>}
+const dateKey=(date:Date)=>date.toISOString().slice(0,10)
+const addDays=(date:string,n:number)=>{const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return dateKey(d)}
+const sizeLabel=(n:number)=>n<1024*1024?Math.ceil(n/1024)+' KB':(n/1024/1024).toFixed(1)+' MB'
+const errorLabel=(kind:string)=>({forgetting:ar('نسيان','Forgetting'),tajweed:ar('تجويد','Tajweed'),articulation:ar('مخرج','Articulation'),pause:ar('وقف','Stopping'),other:ar('أخرى','Other')} as Record<string,string>)[kind]||kind
+export default function LearningLoopPanel({user,people,assignedStudentIds,homework,onChanged}:Props){
+ const [plans,setPlans]=useState<StudentLearningPlan[]>([]),[days,setDays]=useState<LearningPlanDay[]>([])
+ const [assessments,setAssessments]=useState<LearningAssessment[]>([]),[errors,setErrors]=useState<LearningAssessmentError[]>([])
+ const [attachments,setAttachments]=useState<HomeworkPrivateAttachment[]>([]),[selectedPlan,setSelectedPlan]=useState('')
+ const [selectedAssignment,setSelectedAssignment]=useState(''),[selectedAssessment,setSelectedAssessment]=useState('')
+ const [studentId,setStudentId]=useState(user.role==='student'?user.id:'')
+ const [teacherId,setTeacherId]=useState(user.role==='teacher'?user.id:'')
+ const [path,setPath]=useState<'memorization'|'revision'|'recitation'>('memorization')
+ const [amount,setAmount]=useState(''),[unit,setUnit]=useState<'ayah'|'page'|'juz'|'minute'>('ayah'),[startsOn,setStartsOn]=useState(dateKey(new Date()))
+ const [errorSurah,setErrorSurah]=useState(''),[errorAyah,setErrorAyah]=useState(''),[errorKind,setErrorKind]=useState<'forgetting'|'tajweed'|'articulation'|'pause'|'other'>('forgetting')
+ const [repeatCount,setRepeatCount]=useState('1'),[correction,setCorrection]=useState(''),[studentFeedback,setStudentFeedback]=useState(''),[privateNote,setPrivateNote]=useState('')
+ const [completed,setCompleted]=useState<Record<string,string>>({}),[reschedule,setReschedule]=useState<Record<string,string>>({})
+ const [file,setFile]=useState<File|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[problem,setProblem]=useState('')
+ const students=useMemo(()=>people.filter(p=>p.role==='طالب'&&p.active!==false&&(user.role!=='teacher'||assignedStudentIds.includes(p.id))),[people,user.role,assignedStudentIds])
+ const teachers=useMemo(()=>people.filter(p=>p.role==='معلم'&&p.active!==false),[people])
+ const visibleHomework=useMemo(()=>homework.filter(item=>user.role==='admin'||(user.role==='teacher'?assignedStudentIds.includes(item.studentId):item.studentId===user.id)),[homework,user,assignedStudentIds])
+ const selectedHomework=visibleHomework.find(item=>item.id===selectedAssignment)||null
+ async function refresh(){
+  setProblem('')
+  try{
+   const [p,a,e]=await Promise.all([loadStudentLearningPlans(user.role==='student'?user.id:undefined),loadLearningAssessments(user.role==='student'?user.id:undefined),loadLearningAssessmentErrors(user.role==='student'?user.id:undefined)])
+   setPlans(p);setAssessments(a);setErrors(e)
+   if(!selectedPlan&&p[0])setSelectedPlan(p[0].id)
+   if(!studentId&&students[0])setStudentId(students[0].id)
+   if(!teacherId&&teachers[0])setTeacherId(teachers[0].id)
+  }catch{setProblem(ar('تعذر تحميل مسارات التعلّم حاليًا. حاول لاحقًا.','Learning plans are temporarily unavailable. Please try again later.'))}
+ }
+ useEffect(()=>{void refresh()},[user.id])
+ useEffect(()=>{if(selectedPlan)loadLearningPlanDays(selectedPlan).then(setDays).catch(()=>setProblem(ar('تعذر تحميل خطة الأسبوع.','Could not load this week’s plan.')));else setDays([])},[selectedPlan])
+ useEffect(()=>{if(selectedAssignment)loadHomeworkPrivateAttachments(selectedAssignment).then(setAttachments).catch(()=>setProblem(ar('تعذر تحميل المرفقات.','Could not load attachments.')));else setAttachments([])},[selectedAssignment])
+ async function run(task:()=>Promise<void>){setBusy(true);setProblem('');setNotice('');try{await task();setNotice(ar('تم الحفظ.','Saved.'));await refresh()}catch{setProblem(ar('تعذر إكمال العملية. لم يتم تأكيد الحفظ؛ حاول مجددًا.','The action could not be completed. Save was not confirmed; please try again.'))}finally{setBusy(false)}}
+ async function createPlan(e:FormEvent){
+  e.preventDefault();if(!studentId||!teacherId||!amount||Number(amount)<=0)return
+  await run(async()=>{
+   const planId=await createStudentLearningPlan({studentId,teacherId,learningPath:path,dailyTargetAmount:Number(amount),dailyTargetUnit:unit,startsOn})
+   for(let day=0;day<7;day++)await saveLearningPlanDay({planId,planDate:addDays(startsOn,day),plannedAmount:Number(amount),completedAmount:0,status:'planned'})
+   setSelectedPlan(planId)
+  })
+ }
+ async function saveDay(day:LearningPlanDay){
+  await run(async()=>saveLearningPlanDay({planId:day.planId,planDate:day.planDate,plannedAmount:day.plannedAmount,
+   completedAmount:Number(completed[day.id]??day.completedAmount),status:reschedule[day.id]?'rescheduled':(Number(completed[day.id]??day.completedAmount)>=day.plannedAmount?'completed':'planned'),
+   rescheduledTo:reschedule[day.id]||null,learnerNote:day.learnerNote}))
+ }
+ async function createError(e:FormEvent){
+  e.preventDefault();if(!selectedAssessment||!errorSurah||!errorAyah)return
+  const assessment=assessments.find(x=>x.id===selectedAssessment);if(!assessment)return
+  await run(async()=>{await createLearningAssessmentError({assessmentId:selectedAssessment,surahId:Number(errorSurah),ayahNumber:Number(errorAyah),category:errorKind,
+   correctionPlan:correction,studentFeedback,repeatCount:Number(repeatCount)||1,privateNote,teacherId:assessment.teacherId});setCorrection('');setStudentFeedback('');setPrivateNote('')})
+ }
+ async function uploadAndSubmit(){
+  if(!selectedHomework||!file)return
+  await run(async()=>{
+   const path=await uploadHomeworkPrivateAttachment({assignmentId:selectedHomework.id,studentId:selectedHomework.studentId,file})
+   await submitLearningHomework({assignmentId:selectedHomework.id,text:'',attachmentUrl:'private-storage://'+path,idempotencyKey:crypto.randomUUID()})
+   setFile(null);await onChanged()
+   const rows=await loadHomeworkPrivateAttachments(selectedHomework.id);setAttachments(rows)
+  })
+ }
+ async function removeAttachment(item:HomeworkPrivateAttachment){
+  await run(async()=>{await deleteHomeworkPrivateAttachment(item.id,item.objectPath);if(selectedAssignment)setAttachments(await loadHomeworkPrivateAttachments(selectedAssignment))})
+ }
+ const canManage=user.role!=='student'
+ return <div style={{display:'grid',gap:14,minWidth:0}}>
+  <header><h2 style={{fontSize:20,margin:0}}>{ar('حلقة التعلّم','Learning loop')}</h2><p style={{color:'var(--muted)',margin:'5px 0 0'}}>{ar('خطة واضحة، أخطاء قابلة للتصحيح، وواجبات محفوظة بأمان.','A clear plan, actionable recitation feedback and safely stored homework.')}</p></header>
+  {problem&&<p role="status" className="form-error">{problem}</p>}{notice&&<p role="status" className="quick-success">{notice}</p>}
+  <Section title={ar('خطة الحفظ والمراجعة','Memorization & revision plan')}>
+   {user.role==='admin'&&<p style={{margin:0,fontSize:13,color:'var(--muted)'}}>{ar('المقدار الافتراضي للأكاديمية غير محدد. يضبطه الأدمن من إعدادات الأكاديمية؛ لا يوجد رقم افتراضي مفروض.','The academy default is not set. An admin must configure it in academy settings; no fixed default is assumed.')}</p>}
+   {canManage&&<details className="form-disclosure" data-os223-presentation="sheet"><summary>{ar('إنشاء خطة لطالب','Create a student plan')}</summary><form onSubmit={createPlan} style={{display:'grid',gap:10}}>
+    <Label title={ar('الطالب','Student')}><select style={field} value={studentId} onChange={e=>setStudentId(e.target.value)} required><option value="">{ar('اختر الطالب','Choose a student')}</option>{students.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></Label>
+    {user.role==='admin'&&<Label title={ar('المعلم المسؤول','Assigned teacher')}><select style={field} value={teacherId} onChange={e=>setTeacherId(e.target.value)} required><option value="">{ar('اختر المعلم','Choose a teacher')}</option>{teachers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></Label>}
+    <Label title={ar('المسار','Learning path')}><select style={field} value={path} onChange={e=>setPath(e.target.value as typeof path)}><option value="memorization">{ar('حفظ','Memorization')}</option><option value="revision">{ar('مراجعة','Revision')}</option><option value="recitation">{ar('تسميع','Recitation')}</option></select></Label>
+    <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:8}}><Label title={ar('المقدار اليومي','Daily amount')}><input style={field} type="number" min="0.5" step="0.5" value={amount} onChange={e=>setAmount(e.target.value)} required/></Label><Label title={ar('الوحدة','Unit')}><select style={field} value={unit} onChange={e=>setUnit(e.target.value as typeof unit)}><option value="ayah">{ar('آية','Ayah')}</option><option value="page">{ar('صفحة','Page')}</option><option value="juz">{ar('جزء','Juz')}</option><option value="minute">{ar('دقيقة','Minute')}</option></select></Label></div>
+    <Label title={ar('بداية الخطة','Plan start')}><input style={field} type="date" value={startsOn} onChange={e=>setStartsOn(e.target.value)} required/></Label>
+    <button style={primary} disabled={busy}>{ar('حفظ الخطة وجدولة أسبوع','Save plan & schedule a week')}</button>
+   </form></details>}
+   {plans.length>0&&<Label title={ar('الخطة المعروضة','Selected plan')}><select style={field} value={selectedPlan} onChange={e=>setSelectedPlan(e.target.value)}>{plans.map(p=><option key={p.id} value={p.id}>{(people.find(x=>x.id===p.studentId)?.name||p.studentId)+' · '+ar(p.learningPath==='memorization'?'حفظ':p.learningPath==='revision'?'مراجعة':'تسميع',p.learningPath)+' · '+p.dailyTargetAmount+' '+p.dailyTargetUnit}</option>)}</select></Label>}
+   {days.map(day=><article key={day.id} style={{display:'grid',gap:7,padding:'10px 0',borderTop:'1px solid var(--line)'}}>
+    <div style={{display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}><b>{day.planDate}</b><span style={{fontSize:12,color:'var(--muted)'}}>{day.status==='completed'?ar('مكتمل','Completed'):day.status==='rescheduled'?ar('أعيدت جدولته','Rescheduled'):ar('مخطط','Planned')}</span></div>
+    <small>{ar('المخطط','Planned')}: {day.plannedAmount} · {ar('المنجز','Completed')}: {day.completedAmount}</small>
+    {canManage&&<div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:8}}><Label title={ar('الإنجاز الفعلي','Actual progress')}><input style={field} type="number" min="0" step="0.5" value={completed[day.id]??String(day.completedAmount)} onChange={e=>setCompleted(s=>({...s,[day.id]:e.target.value}))}/></Label><Label title={ar('إعادة الجدولة إلى (اختياري)','Reschedule to (optional)')}><input style={field} type="date" min={addDays(day.planDate,1)} value={reschedule[day.id]||''} onChange={e=>setReschedule(s=>({...s,[day.id]:e.target.value}))}/></Label></div>}
+    {canManage&&<button style={secondary} disabled={busy} onClick={()=>void saveDay(day)}>{ar('حفظ التقدم','Save progress')}</button>}
+   </article>)}
+   {!plans.length&&<p style={{margin:0,color:'var(--muted)'}}>{ar('لا توجد خطة مسجلة بعد.','No learning plan has been created yet.')}</p>}
+  </Section>
+  <Section title={ar('سجل أخطاء التسميع','Recitation error ledger')}>
+   {canManage&&<details className="form-disclosure" data-os223-presentation="sheet"><summary>{ar('تسجيل خطأ جديد','Record a recitation error')}</summary><form onSubmit={createError} style={{display:'grid',gap:9}}>
+    <Label title={ar('التقييم المرتبط','Related assessment')}><select style={field} value={selectedAssessment} onChange={e=>setSelectedAssessment(e.target.value)} required><option value="">{ar('اختر تقييمًا','Choose an assessment')}</option>{assessments.filter(a=>user.role==='admin'||user.role==='teacher'?user.role==='admin'||assignedStudentIds.includes(a.studentId):a.studentId===user.id).map(a=><option key={a.id} value={a.id}>{people.find(p=>p.id===a.studentId)?.name||a.studentId} · {new Date(a.createdAt).toLocaleDateString()}</option>)}</select></Label>
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}><Label title={ar('رقم السورة','Surah number')}><input style={field} type="number" min="1" max="114" value={errorSurah} onChange={e=>setErrorSurah(e.target.value)} required/></Label><Label title={ar('رقم الآية','Ayah number')}><input style={field} type="number" min="1" value={errorAyah} onChange={e=>setErrorAyah(e.target.value)} required/></Label></div>
+    <Label title={ar('نوع الخطأ','Error type')}><select style={field} value={errorKind} onChange={e=>setErrorKind(e.target.value as typeof errorKind)}><option value="forgetting">{ar('نسيان','Forgetting')}</option><option value="tajweed">{ar('تجويد','Tajweed')}</option><option value="articulation">{ar('مخرج','Articulation')}</option><option value="pause">{ar('وقف','Stopping')}</option><option value="other">{ar('أخرى','Other')}</option></select></Label>
+    <Label title={ar('عدد مرات التكرار','Repeat count')}><input style={field} type="number" min="1" step="1" value={repeatCount} onChange={e=>setRepeatCount(e.target.value)}/></Label>
+    <Label title={ar('خطة التصحيح','Correction plan')}><textarea style={field} rows={2} value={correction} onChange={e=>setCorrection(e.target.value)}/></Label>
+    <Label title={ar('ملاحظة تظهر للطالب','Student-visible feedback')}><textarea style={field} rows={2} value={studentFeedback} onChange={e=>setStudentFeedback(e.target.value)}/></Label>
+    <Label title={ar('ملاحظة خاصة بالمعلم (لا يراها الطالب)','Private teacher note (not visible to student)')}><textarea style={field} rows={2} value={privateNote} onChange={e=>setPrivateNote(e.target.value)}/></Label>
+    <button style={primary} disabled={busy}>{ar('حفظ الخطأ','Save error')}</button>
+   </form></details>}
+   {errors.map(item=><article key={item.id} style={{borderTop:'1px solid var(--line)',paddingTop:10,display:'grid',gap:5}}><b>{ar('السورة','Surah')} {item.surahId} · {ar('الآية','Ayah')} {item.ayahNumber} · {errorLabel(item.category)}</b><small>{ar('تكرار','Repeated')}: {item.repeatCount} · {new Date(item.createdAt).toLocaleDateString()}</small>{item.correctionPlan&&<p style={{margin:0}}>{ar('خطة التصحيح','Correction')}: {item.correctionPlan}</p>}{item.studentFeedback&&<p style={{margin:0}}>{item.studentFeedback}</p>}</article>)}
+   {!errors.length&&<p style={{margin:0,color:'var(--muted)'}}>{ar('لا توجد أخطاء مسجلة في نطاق حسابك.','No recitation errors are recorded in your account scope.')}</p>}
+   <small style={{color:'var(--muted)'}}>{ar('تحديد الكلمة غير متاح حتى اعتماد كوربس موثوق؛ الملاحظات الخاصة منفصلة عن بيانات الطالب.','Word-level references stay disabled until a verified corpus is approved; private notes are stored separately.')}</small>
+  </Section>
+  <Section title={ar('المصحف الداخلي ومزامنة الموضع','Licensed Mushaf & reading position')}>
+   <div style={{padding:12,borderRadius:12,background:'var(--surface,transparent)',border:'1px dashed var(--line)'}}><b>{ar('المصدر والرواية بانتظار اعتماد المالك','Source and riwayah awaiting owner approval')}</b><p style={{margin:'6px 0 0',color:'var(--muted)'}}>{ar('لن نعرض نصًا غير مرخّص أو نستبدله بموقع خارجي. حالة المصحف «قريبًا» حتى اعتماد المصدر والترخيص والرواية.','No unlicensed text or external website fallback. The reader remains “Coming soon” until source, license and riwayah are approved.')}</p></div>
+  </Section>
+  <Section title={ar('التسميع الصوتي المساعد','Assisted audio recitation')}>
+   <p style={{margin:0}}>{ar('المسار المتاح الآن: مراجعة المعلم اليدوية والتقييم الحالي. لا يُرفع صوت الطالب إلى أي مزود، ولا توجد درجة تلقائية.','Available path: existing manual teacher review. Student audio is not sent to any provider and no automatic score is produced.')}</p>
+   <small style={{color:'var(--muted)'}}>{ar('اختيار المزود والتكلفة والموافقة والاحتفاظ بالبيانات قرارات مالك موثقة في سجل WIRD-051.','Provider, cost, consent and retention decisions are recorded as owner gates in WIRD-051.')}</small>
+  </Section>
+  <Section title={ar('مرفقات الواجبات','Homework attachments')}>
+   <Label title={ar('اختر واجبًا','Choose an assignment')}><select style={field} value={selectedAssignment} onChange={e=>setSelectedAssignment(e.target.value)}><option value="">{ar('اختر واجبًا','Choose an assignment')}</option>{visibleHomework.map(item=><option key={item.id} value={item.id}>{item.title} · {people.find(p=>p.id===item.studentId)?.name||item.studentId}</option>)}</select></Label>
+   {selectedHomework&&<><small>{ar('المرفقات خاصة بالطالب والواجب. الأنواع: صوت وصورة وPDF وDOCX. الحد الأقصى 10 ميجابايت للملف.','Attachments are private to the student and assignment. Audio, image, PDF and DOCX. 10 MB maximum per file.')}</small>
+    {attachments.map(item=><article key={item.id} style={{display:'flex',gap:8,alignItems:'center',justifyContent:'space-between',borderTop:'1px solid var(--line)',paddingTop:8,minWidth:0}}><div style={{minWidth:0,overflowWrap:'anywhere'}}><a href={item.signedUrl} target="_blank" rel="noreferrer">{item.fileName}</a><small style={{display:'block',color:'var(--muted)'}}>{sizeLabel(item.byteSize)}</small>{item.mimeType.startsWith('audio/')&&<audio controls preload="none" src={item.signedUrl} style={{width:'100%',maxWidth:240}}/>}{item.mimeType.startsWith('image/')&&<img src={item.signedUrl} alt={item.fileName} style={{display:'block',maxWidth:150,maxHeight:120,objectFit:'contain',marginTop:6}}/>}</div>{user.role==='student'&&item.studentId===user.id&&<button type="button" style={secondary} disabled={busy} onClick={()=>void removeAttachment(item)}>{ar('حذف','Delete')}</button>}</article>)}
+    {user.role==='student'&&selectedHomework.studentId===user.id&&['assigned','overdue','needs_revision'].includes(selectedHomework.status)&&<div style={{display:'grid',gap:8,borderTop:'1px solid var(--line)',paddingTop:10}}><Label title={ar('إضافة ملف','Add a file')}><input type="file" accept="audio/mpeg,audio/mp4,audio/wav,audio/webm,image/jpeg,image/png,image/webp,application/pdf,.docx" onChange={e=>setFile(e.target.files?.[0]||null)}/></Label><button type="button" style={primary} disabled={busy||!file} onClick={()=>void uploadAndSubmit()}>{ar('رفع المرفق وتسليم الواجب','Upload attachment & submit')}</button></div>}
+   </>}
+   {!selectedHomework&&<p style={{margin:0,color:'var(--muted)'}}>{ar('اختر واجبًا لعرض مرفقاته أو رفع ملف.','Choose an assignment to view or upload attachments.')}</p>}
+  </Section>
+ </div>
+}
