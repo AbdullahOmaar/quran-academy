@@ -200,9 +200,9 @@ body[data-theme="dark"] details.form-disclosure[open][data-os223-presentation] >
 .compact-session-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .compact-session-actions .meeting-provider-pending{margin:0}
 .teacher-assessment-alert{display:grid;gap:5px;width:100%;padding:13px 15px;border:1px solid #ead8ad;border-radius:13px;background:#fff9e9;color:#725622;text-align:start;cursor:pointer}
-.teacher-assessment-alert>span{font-size:10px;font-weight:800}
+.teacher-assessment-alert>span{font-size:12px;font-weight:800}
 .teacher-assessment-alert>b{font-size:12px;line-height:1.7}
-.teacher-assessment-alert>small{font-size:10px;color:#8b7141}
+.teacher-assessment-alert>small{font-size:12px;color:#6a5124}
 :root[data-theme="dark"] .session-countdown{background:#243a32;color:#c4e4d1}
 :root[data-theme="dark"] .teacher-assessment-alert{background:#302b20;border-color:#645333;color:#f1dfb3}
 :root[data-theme="dark"] .teacher-assessment-alert>small{color:#d2bd89}
