@@ -77,6 +77,8 @@ test('student postponements persist to the academy and admin decisions update th
  assert.ok(app.includes('setPostponements(snapshot.postponements)'));
  assert.ok(app.includes('onSubmit={submitPostponement}')&&app.includes('await createAcademyPostponementRequest'));
  assert.ok(app.includes('await decideAcademyPostponementRequest'));
+ assert.ok(sync.includes('loadAcademyPostponements')&&sync.includes("from('postponement_requests')"));
+ assert.ok(app.includes("tab!=='postponements'")&&app.includes('window.setInterval(()=>void refresh(),15000)'), 'the open admin queue refreshes persisted requests without requiring a page reload');
  assert.ok(app.includes('The request status was not changed'));
 });
 
