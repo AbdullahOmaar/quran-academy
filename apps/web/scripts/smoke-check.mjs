@@ -485,7 +485,7 @@ assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes
 
 // Owner cleanup: profile is academic-only, seed dates move with the current day, certificates print alone, and retired guardian is absent from operation types.
 {
- const app=readFileSync('src/App.tsx','utf8');
+ const app=readFileSync('src/App.tsx','utf8')+'\n'+readFileSync('src/lib/academy-model.ts','utf8');
  const css=readFileSync('src/design-system.css','utf8');
  const operations=readFileSync('src/lib/operations.d.ts','utf8');
  assert.ok(!app.includes('بماذا تفكر')&&!app.includes('What are you thinking')&&!app.includes('إعجاب')&&!app.includes('Unlike')&&!app.includes('fb-post-actions'),'Profile must not contain Facebook-style composer, likes, or post actions.');
