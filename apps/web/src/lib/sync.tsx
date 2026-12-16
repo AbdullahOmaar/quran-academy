@@ -1009,7 +1009,7 @@ export type AcademyWorkspaceSnapshot = {
  assessments:Array<{id:string;studentId:string;teacherId:string;learningRecordId:string;overall:number|null;memorization:number|null;tajweed:number|null;fluency:number|null;focus:number|null;strengths:string;improvement:string;homework:string;createdAt:string;approvalStatus:'pending'|'approved'|'rejected'}>;
  teacherReviews:Array<{id:string;studentId:string;teacherId:string;sessionId:string;rating:number;comment:string;isVisible:boolean;createdAt:string}>;
 };
-export export type PublicInquiry={id:string;requestType:'placement'|'contact';fullName:string;contact:string;requestedLevel:'beginner'|'intermediate'|'advanced'|null;message:string;status:'pending'|'contacted'|'reviewed'|'closed';reviewedBy:string|null;reviewedAt:string|null;createdAt:string};
+export type PublicInquiry={id:string;requestType:'placement'|'contact';fullName:string;contact:string;requestedLevel:'beginner'|'intermediate'|'advanced'|null;message:string;status:'pending'|'contacted'|'reviewed'|'closed';reviewedBy:string|null;reviewedAt:string|null;createdAt:string};
 export type PublicHomeDailyEvent={eventDate:string;eventKey:'home_view'|'login_cta'|'placement_start'|'placement_submit'|'contact_submit'|'faq_open'|'plan_interaction';eventCount:number};
 
 export async function submitPublicInquiry(input:{requestType:'placement'|'contact';fullName:string;contact:string;requestedLevel?:'beginner'|'intermediate'|'advanced';message?:string}):Promise<string>{
@@ -1049,7 +1049,7 @@ export async function loadPublicHomeEvents():Promise<PublicHomeDailyEvent[]>{
  return (data||[]).map((row:any)=>({eventDate:row.event_date,eventKey:row.event_key,eventCount:Number(row.event_count||0)}));
 }
 
-type AcademyPlan = {id:string;name:string;description:string;billingMode:'monthly'|'per_session';price:number;currency:string;sessionsIncluded:number|null;durationDays:number;services:string[];features:string[];isActive:boolean;isFeatured:boolean;sortOrder:number};
+export type AcademyPlan = {id:string;name:string;description:string;billingMode:'monthly'|'per_session';price:number;currency:string;sessionsIncluded:number|null;durationDays:number;services:string[];features:string[];isActive:boolean;isFeatured:boolean;sortOrder:number};
 export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
  const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
  const client=getClient(config);
