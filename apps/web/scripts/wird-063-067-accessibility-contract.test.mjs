@@ -93,6 +93,6 @@ test('teacher weekly availability is persisted through authenticated RLS-scoped 
   assert.match(sync,/Add at least one availability window/);
   assert.ok(app.includes('function TeacherAvailabilityEditor({teacherId,enabled}:{teacherId:string;enabled:boolean})'));
   assert.ok(app.includes('<TeacherAvailabilityEditor teacherId={user.id} enabled={Boolean(user.authUserId)&&isAcademyAuthConfigured()}/>'));
-  assert.ok(app.includes('className="form-disclosure teacher-availability-disclosure"'));
+  assert.ok(app.includes('teacher-availability-page')&&app.includes("tab==='availability'")&&!app.includes('teacher-availability-disclosure'),'crowded weekly availability uses its dedicated page instead of a Bottom Sheet');
   assert.ok(app.includes('loadAcademyTeacherAvailability(teacherId)')&&app.includes('saveAcademyTeacherAvailability(teacherId,slots)'));
 });
