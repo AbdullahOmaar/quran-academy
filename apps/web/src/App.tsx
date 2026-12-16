@@ -494,7 +494,6 @@ function StudentPage({user,sessions,assessments,postponements,setPostponements,c
  const tab=searchParams.get('tab')||'home'
  const setTab=(next:string)=>setSearchParams(next==='home'?{}:{tab:next})
  const [message,setMessage]=useState('')
- const [viewedStudent,setViewedStudent]=useState<AcademyPerson|null>(null)
  const [profileName]=useState(user.name)
  const mySessions=sessions.filter(s=>personReferenceMatches(s.student,s.studentId,user.id,'طالب',people)||(s.students||[]).some((name,index)=>personReferenceMatches(name,s.studentIds?.[index],user.id,'طالب',people))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
  const chatTeachers=Array.from(new Map(mySessions.filter(session=>session.status!=='cancelled').map(session=>people.find(person=>person.role==='معلم'&&personReferenceMatches(session.teacher,session.teacherId,person.id,'معلم',people))).filter((person):person is AcademyPerson=>Boolean(person)).map(person=>[person.id,person])).values())
@@ -664,6 +663,7 @@ function TeacherPage({user,sessions,setSessions,assessments,teacherReviews,setAs
  const tab=searchParams.get('tab')||'home'
  const setTab=(next:string)=>setSearchParams(next==='home'?{}:{tab:next})
  const [message,setMessage]=useState('')
+ const [viewedStudent,setViewedStudent]=useState<AcademyPerson|null>(null)
  const [teacherLinkCopied,setTeacherLinkCopied]=useState(false)
  const mySessions=sessions.filter(s=>personReferenceMatches(s.teacher,s.teacherId,user.id,'معلم',people)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
  const evalSessions=mySessions.filter(s=>s.status==='completed');
