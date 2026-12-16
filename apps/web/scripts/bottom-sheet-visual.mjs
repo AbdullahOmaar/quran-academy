@@ -54,8 +54,16 @@ try{
   const overflow=await form.evaluate(el=>({overflowY:getComputedStyle(el).overflowY,maxHeight:getComputedStyle(el).maxHeight,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight}));
   if(!['auto','scroll'].includes(overflow.overflowY))throw new Error('Shared form sheet content is not internally scrollable: '+JSON.stringify(overflow));
   await page.screenshot({path:path.join(out,'form-sheet-390.png'),fullPage:false});
+  await page.goto('http://127.0.0.1:4173/teacher?tab=calendar',{waitUntil:'domcontentloaded'});
+  const lesson=page.locator('.lesson-bottom-sheet').first();
+  await lesson.waitFor({state:'visible'});
+  await lesson.locator(':scope > summary').click();
+  await page.waitForFunction(()=>document.querySelector('.lesson-bottom-sheet[open]')!==null);
+  const lessonBody=lesson.locator('.lesson-sheet-body');
+  const lessonGeometry=await assertSheetAboveNav(lessonBody,'Lesson quick action',lesson.locator(':scope > summary'));
+  await page.screenshot({path:path.join(out,'lesson-sheet-390.png'),fullPage:false});
   if(errors.length)throw new Error('Bottom Sheet runtime errors: '+JSON.stringify(errors));
-  const evidence={viewport:{width:390,height:844},profileGeometry,formGeometry,formScroll:overflow,bottomNavigationVisible:true,errors};
+  const evidence={viewport:{width:390,height:844},profileGeometry,formGeometry,lessonGeometry,formScroll:overflow,bottomNavigationVisible:true,errors};
   fs.writeFileSync(path.join(out,'bottom-sheets-390.json'),JSON.stringify(evidence,null,2));
   console.log('BOTTOM SHEETS 390 PASS',evidence);
 }finally{await browser.close();}
