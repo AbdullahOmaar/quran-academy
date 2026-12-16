@@ -258,7 +258,7 @@ try{
   ['Teacher profile','/teacher?tab=profile','16-teacher-profile-390px.png']
  ]) await capture390Route(label,route,file);
  await page.evaluate(()=>localStorage.setItem('ward-loop1304-learning-v1',JSON.stringify({
-  contests:[{id:'contest-role-scope',title:'مسابقة عزل الأدوار',description:'اختبار نطاق المشاركة',startsAt:'2026-12-01T00:00:00.000Z',endsAt:'2026-12-31T23:59:00.000Z',status:'published',scoringRule:'teacher_review'}],
+  contests:[{id:'contest-role-scope',title:'مسابقة عزل الأدوار',description:'اختبار نطاق المشاركة',startsAt:'2026-12-01T00:00:00.000Z',endsAt:'2026-12-15T23:59:00.000Z',status:'published',scoringRule:'teacher_review'}],
   entries:[
    {id:'entry-assigned-student',contestId:'contest-role-scope',studentId:'s1',score:95,teacherNote:'ملاحظة داخلية لا تعرض للطالب'},
    {id:'entry-unassigned-student',contestId:'contest-role-scope',studentId:'s2',score:80,teacherNote:'ملاحظة طالب آخر'}
@@ -274,7 +274,7 @@ try{
  await check('Teacher learning entries and reports are limited to assigned students; report selector excludes unassigned students',async()=>{
   const entries=await page.locator('.contest-entry-row').allTextContents();
   if(entries.length!==1||!entries[0].includes('يوسف محمد')||entries[0].includes('مريم علي'))throw new Error('Teacher contest entries are not assigned-student scoped: '+JSON.stringify(entries));
-  if(await page.locator('.contest-entry-row button').count()!==1)throw new Error('Assigned teacher must receive the review action for the assigned entry only');
+  if(await page.locator('.contest-entry-row details.form-disclosure').count()!==1)throw new Error('Assigned teacher must receive the review action for the assigned entry only');
   const reports=await page.locator('.periodic-report-row').allTextContents();
   if(reports.length!==1||!reports[0].includes('يوسف محمد')||reports[0].includes('مريم علي'))throw new Error('Teacher periodic reports are not assigned-student scoped: '+JSON.stringify(reports));
   const reportDisclosure=page.locator('details.form-disclosure').filter({hasText:'إنشاء تقرير دوري'});
@@ -296,7 +296,7 @@ try{
  await check('Student sees only their own contest entry and periodic report without staff review controls',async()=>{
   const entries=await page.locator('.contest-entry-row').allTextContents();
   if(entries.length!==1||!entries[0].includes('يوسف محمد')||entries[0].includes('مريم علي'))throw new Error('Student contest entries are not self-only: '+JSON.stringify(entries));
-  if(await page.locator('.contest-entry-row button').count())throw new Error('Student must not receive contest review controls');
+  if(await page.locator('.contest-entry-row details.form-disclosure').count())throw new Error('Student must not receive contest review controls');
   if(await page.getByText('ملاحظة داخلية لا تعرض للطالب').count())throw new Error('Student can see an internal teacher note');
   if(await page.locator('details.form-disclosure').filter({hasText:'إنشاء تقرير دوري'}).count())throw new Error('Student must not receive report creation controls');
   if(await page.getByText('مشاركاتك').count()!==1)throw new Error('Student contest entry heading is missing');
@@ -375,7 +375,7 @@ try{
  await check('Academy admin sees all contest entries and periodic reports within the academy',async()=>{
   const entries=await page.locator('.contest-entry-row').allTextContents();
   if(entries.length!==2||!entries.some(row=>row.includes('يوسف محمد'))||!entries.some(row=>row.includes('مريم علي')))throw new Error('Academy admin must see all academy contest entries: '+JSON.stringify(entries));
-  if(await page.locator('.contest-entry-row button').count()!==2)throw new Error('Academy admin must receive review actions for all academy entries');
+  if(await page.locator('.contest-entry-row details.form-disclosure').count()!==2)throw new Error('Academy admin must receive review actions for all academy entries');
   const reports=await page.locator('.periodic-report-row').allTextContents();
   if(reports.length!==2||!reports.some(row=>row.includes('يوسف محمد'))||!reports.some(row=>row.includes('مريم علي')))throw new Error('Academy admin must see all academy periodic reports: '+JSON.stringify(reports));
   const reportDisclosure=page.locator('details.form-disclosure').filter({hasText:'إنشاء تقرير دوري'});

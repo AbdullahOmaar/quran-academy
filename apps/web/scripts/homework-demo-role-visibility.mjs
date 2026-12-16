@@ -83,21 +83,37 @@ for(const role of roles){
   const submittedText=(await submittedCard.innerText()).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
   if(!submittedText.includes('تمت مراجعة الآيات 1–10 وتسجيل التسميع.'))
    throw new Error('Student does not see the submitted homework content: '+JSON.stringify(await submittedCard.innerText()));
+  if(await submittedCard.locator('details.form-disclosure').filter({hasText:'مراجعة التسليم'}).count())
+   throw new Error('Student must not receive teacher homework review controls.');
  }
  if(role.key==='teacher'){
-  if(!(await page.getByRole('button',{name:'اعتماد التسليم'}).isVisible()))
-   throw new Error('Teacher does not see the submitted homework review action.');
-  const revision=page.getByRole('button',{name:'طلب إعادة'});
-  if(!(await revision.isVisible()))throw new Error('Teacher does not see the revision action.');
-  await assertReadableAction(page.getByRole('button',{name:'اعتماد التسليم'}),'teacher approve homework');
+  const submittedCard=page.locator('article').filter({hasText:'تسميع سورة النبأ — بانتظار مراجعة المعلم'});
+  const reviewSheet=submittedCard.locator('details.form-disclosure').filter({hasText:'مراجعة التسليم'});
+  if(await reviewSheet.count()!==1)
+   throw new Error('Assigned teacher review sheet is missing: '+JSON.stringify(await submittedCard.innerText()));
+  if(await reviewSheet.evaluate(el=>el.open))
+   throw new Error('Teacher review Bottom Sheet must be closed by default.');
+  await reviewSheet.locator('summary').click();
+  const approve=reviewSheet.getByRole('button',{name:'اعتماد التسليم'});
+  const revision=reviewSheet.getByRole('button',{name:'طلب تعديل'});
+  if(!(await approve.isVisible()))
+   throw new Error('Teacher does not see the submitted homework approval action after opening its review sheet.');
+  if(!(await revision.isVisible()))
+   throw new Error('Teacher does not see the revision action after opening its review sheet.');
+  await assertReadableAction(approve,'teacher approve homework');
   await assertReadableAction(revision,'teacher request revision');
+  await reviewSheet.locator('summary').click();
  }
  if(role.key==='admin'){
   if(!(await page.locator('details.form-disclosure').first().isVisible()))
    throw new Error('Admin homework assignment panel is missing.');
   if(await page.locator('details.form-disclosure[open]').count())
    throw new Error('Admin form opened by default.');
-  await assertReadableAction(page.getByRole('button',{name:'اعتماد التسليم'}),'admin approve homework');
+  const submittedCard=page.locator('article').filter({hasText:'تسميع سورة النبأ — بانتظار مراجعة المعلم'});
+  if(await submittedCard.locator('details.form-disclosure').filter({hasText:'مراجعة التسليم'}).count())
+   throw new Error('Academy admin must remain read-only and must not receive a teacher review sheet.');
+  if(await submittedCard.getByRole('button',{name:'اعتماد التسليم'}).count())
+   throw new Error('Academy admin must not receive the teacher approval action.');
  }
  await page.screenshot({path:path.join(out,role.key+'-homework-ar-390.png'),fullPage:true});
  await page.locator('.top-translate-toggle').click();

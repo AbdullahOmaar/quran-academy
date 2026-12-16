@@ -80,3 +80,29 @@ test('teacher attendance and recitation forms are separate closed-by-default Bot
  assert.ok(styles.includes('.lesson-bottom-sheet[open]{position:fixed'));
  assert.ok(styles.includes('max-height:85dvh;overflow-y:auto;overscroll-behavior:contain'));
 });
+test('admin can inspect a session through a read-only nested detail route',()=>{
+ const start=app.indexOf('<Route path="/admin"');
+ const end=start<0?-1:app.indexOf('</Route>',start);
+ const layout=start<0||end<0?'':app.slice(start,end);
+ assert.ok(layout.includes('path="session/:sessionId"'),'Missing nested admin session detail route');
+ assert.ok(app.includes('/admin/session/'),'Admin session list must link to its detail view');
+ const startPage=app.indexOf('function SessionDetailPage');
+ const endPage=app.indexOf('function SessionDetailRoute',startPage);
+ const page=app.slice(startPage,endPage);
+ assert.match(page,/const isAdmin=user\.role==='admin'/);
+ assert.match(page,/if\(isAdmin\|\|session\.mode==='in_person'/);
+ assert.match(page,/Read-only administrative view/);
+ assert.match(page,/سجل الحضور والتقييمات/);
+ assert.match(page,/isAdmin\?<section className="lesson-detail-card"/);
+ assert.ok(page.includes("to={isAdmin?'/admin?tab=sessions'"));
+ assert.ok(app.includes("user.role==='admin'?'/admin?tab=sessions'"));
+});
+test('group session detail aggregates per-student server session IDs without a parallel participant table',()=>{
+ const start=app.indexOf('function SessionDetailPage');
+ const end=app.indexOf('function SessionDetailRoute',start);
+ const page=app.slice(start,end);
+ assert.match(page,/const sessionIds=new Set\(\[session\.id,\.\.\.Object\.values\(session\.syncSessionIds\|\|\{\}\)\]\)/);
+ assert.match(page,/sessionIds\.has\(a\.sessionId\)/);
+ assert.match(app,/const syncSessionIds=Object\.fromEntries\(studentIds\.map\(\(studentId,index\)=>\[studentId,index===0\?sessionId:crypto\.randomUUID\(\)\]\)\)/);
+ assert.match(app,/enqueueAcademyOperation\('session\.schedule',syncSessionIds\[studentId\]/);
+});

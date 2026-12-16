@@ -1649,3 +1649,5 @@ as $$
 $$;
 revoke all on function quran_academy.public_academy_plans(text) from public;
 grant execute on function quran_academy.public_academy_plans(text) to anon,authenticated;
+
+

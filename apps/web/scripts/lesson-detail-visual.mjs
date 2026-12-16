@@ -13,20 +13,20 @@ const phases=[
  {key:'after',status:'completed',label:'بعد الحصة'}
 ];
 async function login(page,role){
- const email=role==='student'?'youssef@ward.demo':'ahmed@ward.demo';
+ const email=role==='student'?'youssef@ward.demo':role==='admin'?'admin@ward.demo':'ahmed@ward.demo';
  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
  const emailInput=page.locator('input[type="email"]');
  if(!(await emailInput.isVisible()))await page.locator('details.form-disclosure').first().locator('summary').click();
  await emailInput.fill(email);await page.locator('input[type="password"]').fill('ward123');await page.locator('button[type="submit"]').click();
- await page.waitForURL(role==='student'?'**/student':'**/teacher',{timeout:10000});
+ await page.waitForURL(role==='student'?'**/student':role==='admin'?'**/admin':'**/teacher',{timeout:10000});
  await page.evaluate(()=>{
-  const fixture=[{id:'session-001',title:'حفظ ومراجعة سورة البقرة',student:'يوسف محمد',studentId:'s1',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',groupId:'group-noor',groupName:'حلقة النور',date:new Date(Date.now()+86400000).toISOString().slice(0,10),time:'19:00',duration:45,mode:'online',meetingUrl:'',status:'planned'}];
+  const fixture=[{id:'session-001',title:'حفظ ومراجعة سورة البقرة',student:'يوسف محمد',studentId:'s1',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],syncSessionIds:{s1:'session-001',s3:'session-002',s5:'session-003'},teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',groupId:'group-noor',groupName:'حلقة النور',date:new Date(Date.now()+86400000).toISOString().slice(0,10),time:'19:00',duration:45,mode:'online',meetingUrl:'',status:'planned'}];
   localStorage.setItem('ward-sessions-v1',JSON.stringify(fixture));
  });
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
 }
-for(const role of ['student','teacher']){
+for(const role of ['student','teacher','admin']){
  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
  try{
   await login(page,role);
@@ -39,7 +39,7 @@ for(const role of ['student','teacher']){
     localStorage.setItem('ward-sessions-v1',JSON.stringify(rows));
    },phase);
    await page.reload({waitUntil:'domcontentloaded'});
-   await page.goto(origin+(role==='student'?'/student/session/session-001':'/teacher/session/session-001'),{waitUntil:'domcontentloaded'});
+   await page.goto(origin+(role==='student'?'/student/session/session-001':role==='admin'?'/admin/session/session-001':'/teacher/session/session-001'),{waitUntil:'domcontentloaded'});
    await page.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:10000});
    const facts=await page.evaluate(()=>({
     width:document.documentElement.scrollWidth,
@@ -49,7 +49,9 @@ for(const role of ['student','teacher']){
     statusClass:document.querySelector('.lesson-detail-hero .status')?.className||'',
     hasMeetingUrl:[...document.querySelectorAll('a[href]')].some(a=>/meet\\.google|zoom\\.us/.test(a.href)),
     hasHiddenState:Boolean(document.querySelector('.meeting-hidden-state')),
-    hasRoleControls:Boolean(document.querySelector('.teacher-quick-actions'))
+    hasRoleControls:Boolean(document.querySelector('.teacher-quick-actions')),
+    hasAdminReadOnly:[...document.querySelectorAll('.meeting-hidden-state')].some(el=>el.textContent.includes('عرض إداري للمتابعة فقط')||el.textContent.includes('Read-only administrative view')),
+    hasAdminAssessmentSection:document.body.innerText.includes('سجل الحضور والتقييمات')||document.body.innerText.includes('Attendance and assessment records')
    }));
    if(facts.width>facts.viewport+2)failures.push(role+' '+phase.key+': horizontal overflow '+facts.width);
    if(!facts.title.trim())failures.push(role+' '+phase.key+': missing lesson title');
@@ -58,7 +60,10 @@ for(const role of ['student','teacher']){
    if(phase.status==='active'&&!facts.status.includes('جارية'))failures.push(role+' '+phase.key+': active state missing');
    if(phase.status==='completed'&&!facts.statusClass.includes('done'))failures.push(role+' '+phase.key+': completed state missing');
    if(role==='teacher'&&!facts.hasRoleControls)failures.push('teacher '+phase.key+': teacher workflow controls missing');
-   if(role==='student'&&facts.hasRoleControls)failures.push('student '+phase.key+': teacher controls leaked into student view');
+    if(role==='student'&&facts.hasRoleControls)failures.push('student '+phase.key+': teacher controls leaked into student view');
+    if(role==='admin'&&facts.hasRoleControls)failures.push('admin '+phase.key+': teacher controls leaked into admin view');
+    if(role==='admin'&&!facts.hasAdminReadOnly)failures.push('admin '+phase.key+': read-only admin state missing');
+    if(role==='admin'&&!facts.hasAdminAssessmentSection)failures.push('admin '+phase.key+': session attendance/assessment view missing');
    const file=role+'-lesson-'+phase.key+'-390.png';
    await page.screenshot({path:path.join(out,file),fullPage:true});
    console.log(JSON.stringify({role,phase:phase.key,...facts,file}));
