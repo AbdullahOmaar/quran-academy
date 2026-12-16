@@ -150,6 +150,14 @@ try {
       const scrollTop = form.scrollTop;
       const navPoint = document.elementFromPoint(navRect.left + navRect.width / 2, navRect.top + navRect.height / 2);
       const navPointRect = navPoint?.getBoundingClientRect();
+      const navStyle = getComputedStyle(nav);
+      const hitStack = document.elementsFromPoint(navRect.left + navRect.width / 2, navRect.top + navRect.height / 2).slice(0, 6).map(element => ({
+        tagName: element.tagName,
+        id: element.id,
+        className: typeof element.className === 'string' ? element.className : String(element.className),
+        zIndex: getComputedStyle(element).zIndex,
+        pointerEvents: getComputedStyle(element).pointerEvents
+      }));
       const navPointStyle = navPoint ? getComputedStyle(navPoint) : null;
       const navPointInfo = navPoint ? {
         tagName: navPoint.tagName,
@@ -164,7 +172,7 @@ try {
       form.scrollTop = 0;
       return {
         scrollHeight: form.scrollHeight, clientHeight: form.clientHeight, maxScrollTop, scrollTop,
-        navReceivesHitAfterScroll, navPointInfo,
+        navReceivesHitAfterScroll, navPointInfo, hitStack,\n        navStyle: { position: navStyle.position, zIndex: navStyle.zIndex, pointerEvents: navStyle.pointerEvents, transform: navStyle.transform },
         navRectAtScroll: { left: navRectAtScroll.left, top: navRectAtScroll.top, right: navRectAtScroll.right, bottom: navRectAtScroll.bottom }
       };
     });
