@@ -30,6 +30,27 @@ try {
     throw new Error('Live Arabic 390px home assertion failed: ' + JSON.stringify(arabic));
   }
   await page.screenshot({ path: path.join(out, 'live-home-ar-390.png'), fullPage: true });
+  let homeSections = { status: 'not_asserted_until_post_deploy' };
+  if (process.env.LIVE_VERIFY_ADMIN_SHEET === 'true') {
+    homeSections = await page.evaluate(() => ({
+      width: innerWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      services: document.querySelectorAll('.public-service-grid > article').length,
+      faqItems: document.querySelectorAll('.public-faq-list details').length,
+      inquiryFormVisible: Boolean(document.querySelector('.public-inquiry-form') && getComputedStyle(document.querySelector('.public-inquiry-form')).display !== 'none'),
+      plansSectionVisible: Boolean(document.querySelector('.public-plans-section')),
+      planCards: document.querySelectorAll('.public-plan-card').length,
+      designedPlanFallback: Boolean(document.querySelector('.public-plans-empty')),
+      trustCopyVisible: Boolean(document.querySelector('.landing-assurance')?.textContent?.trim())
+    }));
+    if (homeSections.width !== 390 || homeSections.documentWidth > 390 ||
+        homeSections.services !== 4 || homeSections.faqItems < 5 ||
+        !homeSections.inquiryFormVisible || !homeSections.plansSectionVisible ||
+        !(homeSections.planCards > 0 || homeSections.designedPlanFallback) || !homeSections.trustCopyVisible) {
+      throw new Error('Live homepage WIRD-038..042 390px sections failed: ' + JSON.stringify(homeSections));
+    }
+  }
+
   await page.locator('.public-language-toggle').click();
   await page.waitForFunction(() => document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr' && document.body.dir === 'ltr');
   const english = await page.evaluate(() => ({
@@ -247,8 +268,8 @@ try {
     liveBottomSheet.notificationPopover = { status: 'passed_demo_fixture_visual_only_not_authenticated_production', geometry: notificationPopover };
   }
   if (errors.length) throw new Error('Live page runtime errors: ' + JSON.stringify(errors));
-  fs.writeFileSync(path.join(out, 'live-home-390.json'), JSON.stringify({ origin, status: response.status(), scriptBundles, arabic, english, login, quickAccess, liveBottomSheet, errors }, null, 2));
-  console.log('LIVE 390 PROOF PASS', { origin, status: response.status(), scriptBundles, arabic, english, login, quickAccess, liveBottomSheet });
+  fs.writeFileSync(path.join(out, 'live-home-390.json'), JSON.stringify({ origin, status: response.status(), scriptBundles, arabic, english, homeSections, login, quickAccess, liveBottomSheet, errors }, null, 2));
+  console.log('LIVE 390 PROOF PASS', { origin, status: response.status(), scriptBundles, arabic, english, homeSections, login, quickAccess, liveBottomSheet });
 } finally {
   await page.close();
   await browser.close();
