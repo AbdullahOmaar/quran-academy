@@ -175,3 +175,9 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 - Repository-wide code search found a historical public evidence document containing a demo password and named demo email accounts, plus obsolete browser-wallet/PR-freeze instructions.
 - Preserve the useful historical evidence but remove literal passwords and account identifiers; retain only role-level account counts and the six required Actions secret *names*. Replace the stale browser-wallet workaround with the current owner-secret blocker. No secrets are moved elsewhere.
+
+
+## CI correction — App utility extraction unused symbols
+
+- TypeScript build on the extraction head found only unused-symbol errors: `isValidZoomUrl`, `isValidMeetUrl`, and `sessionEndEpoch` were imported into App but have no remaining direct App callers; `AcademyPerson` was copied into the new helper module but not used there.
+- Remove those unused imports/type declarations only. Keep the exported module functions intact for actual consumers and do not alter behavior.
