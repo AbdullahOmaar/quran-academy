@@ -89,3 +89,14 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 - No raw errors for unavailable features; show the designed “قريبًا” state.
 - No UI redesign; preserve the Nusuk reference and existing Bottom Sheet contract.
 - The current runtime cannot resolve github.com from a local shell, so local checkout/tests are unavailable here. GitHub Actions on the exact branch head is the executable validation path; report this limitation rather than claiming local tests ran.
+
+
+## Post-plan verification correction — 2026-12-16
+
+- Main push build run `49880007947` completed SUCCESS, including build, type-check, full student/teacher/admin journey, accessibility, 390px role matrix, 1440px desktop matrix, PWA, audio queue and private profile/video checks.
+- Automatic deploy hook run `49880007958` completed SUCCESS and Cloudflare accepted the trigger.
+- The separate live-filled-demo workflow's first attempt `49880050394` checked too early (19:06Z): it saw the previous `index-DqNA542f.js` instead of the new expected bundle and failed at parity before its later visual/authenticated steps could run.
+- The main build's later live artifact `responsive-profile-visual-proof` (run `49880007947`) records `live-390/live-home-390.json` at 19:12Z: HTTP 200, expected bundle `/assets/index-B7HBXtYG.js`, observed bundle `/assets/index-B7HBXtYG.js`, Arabic and English at 390px with no horizontal overflow, login 200, all three role shortcuts navigable.
+- That same artifact records the 390px admin Bottom Sheet as `passed_demo_fixture_visual_only_not_authenticated_production`: overlay top 102.04px, bottom 777.23px; form scrollHeight 830/clientHeight 627/maxScrollTop 203; nav visible and received hit after scroll. This is a real live visual check against the exact published bundle, but not an authenticated owner-account session.
+- The first live-filled-demo failure is therefore a deployment-timing race, not a persistent stale deployment. The failed workflow has been re-run after the correct bundle appeared; its final attempt must still be inspected.
+- Authenticated live role checks remain `BLOCKED-OWNER` until the six `LIVE_DEMO_*` secrets are provided. Do not equate fixture evidence with authenticated production evidence.
