@@ -108,6 +108,14 @@ try {
     }
     if (!deployed) throw new Error('Cloudflare Pages did not publish the exact main bundle within 8 minutes: ' + JSON.stringify({ expectedBundle, observedBundles }));
     await page.setViewportSize({ width: 390, height: 844 });
+    // This is a deployed-UI geometry fixture only, not an authenticated production session.
+    // Pages is explicitly built with VITE_ACADEMY_DEMO_MODE=true; use the existing seeded admin identity.
+    await page.evaluate(() => {
+      sessionStorage.setItem('ward-user', JSON.stringify({
+        id: 'a1', name: 'مدير الأكاديمية', username: 'admin',
+        role: 'admin', email: 'admin@ward.demo', title: 'إدارة وِرد أكاديمي'
+      }));
+    });
     await page.goto(origin + '/admin?tab=notifications', { waitUntil: 'networkidle', timeout: 45000 });
     await page.locator('.app-topbar .top-actions').waitFor({ state: 'visible' });
     const sendSummary = page.locator('details.form-disclosure > summary').filter({ hasText: 'إرسال إشعار' }).first();
@@ -145,7 +153,7 @@ try {
       throw new Error('Live admin Bottom Sheet violates the owner 390px contract: ' + JSON.stringify(geometry));
     }
     await page.screenshot({ path: path.join(out, 'live-admin-notifications-sheet-390.png'), fullPage: false });
-    liveBottomSheet = { status: 'passed', expectedBundle, observedBundles, geometry };
+    liveBottomSheet = { status: 'passed_demo_fixture_visual_only_not_authenticated_production', expectedBundle, observedBundles, geometry };
     await page.keyboard.press('Escape');
   }
   if (errors.length) throw new Error('Live page runtime errors: ' + JSON.stringify(errors));

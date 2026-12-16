@@ -35,3 +35,9 @@ Keep the admin “Send notification” form and every shared disclosure Bottom S
 - Nusuk remains the UI/UX reference; reuse existing UI/components.
 - Dynamic plan/pricing data remains admin-managed and untouched.
 - No Supabase migrations or hosted DB writes, no secret mutation, no worker deployment, and no pricing/package changes.
+
+
+## Live visual fixture boundary
+- The production Pages project currently exposes `VITE_ACADEMY_DEMO_MODE=true`. The post-deploy admin-sheet geometry script seeds only the existing `admin@ward.demo` client-side demo identity in its isolated Playwright session so it can reach the real deployed admin UI without using credentials or writing hosted data.
+- This proves the deployed 390px visual geometry (full-width sheet, internal scroll, bottom-nav clearance and hit testing) only. It is explicitly **not** authenticated production admin evidence and does not close OS-223's authenticated price/package-edit gate.
+- The separate authenticated role workflow remains owner-secret gated and must report the missing `LIVE_DEMO_*` secrets rather than treating this fixture as auth success.
