@@ -1,0 +1,74 @@
+# WIRD-063..067 — Mobile shell, theme, localization and accessibility
+
+Date: 2026-12-16
+Repository: `AbdullahOmaar/quran-academy`
+Branch: `feat/wird-063-067-mobile-accessibility-2026-12-16`
+Base: `1180c4e3e3df193b5d4d86389e33537367c40436`
+
+## Goal
+Harden the existing Wird/Nusuk-inspired application shell and shared overlay patterns. Reuse the current drawer, shared form disclosure policy, design tokens, and bottom navigation; do not rebuild the UI or introduce a parallel component system.
+
+## Inspected baseline
+- `App.tsx` already contains the avatar-triggered navigation drawer, notification popover, theme switch, language switch, and persistent mobile navigation.
+- `main.tsx` already classifies short disclosure forms as sheets and crowded forms as full pages; it currently closes all open disclosures on Escape and does not own a complete focus lifecycle.
+- `bottom-sheet-standard.css` already positions shared/profile/lesson sheets above the mobile navigation and preserves the navigation.
+- `design-system.css` already has dark theme rules and focus styles, but the theme surface/token coverage and minimum readable type sizes need a measured audit.
+- Existing localization uses Arabic/English dictionaries and some `bdi`/direction-aware fields; mixed user text needs a consistent `dir=auto` policy.
+- `axe-core` is not currently declared in the web package dependencies.
+
+## Scope and implementation
+### WIRD-063 — Overlay stack and focus
+- Keep the existing drawer opaque and internally scrollable.
+- Introduce one top-layer policy for drawer, notification popover, and disclosure sheets.
+- Escape and backdrop clicks close only the highest active layer.
+- Modal layers trap Tab/Shift+Tab, make background content inert while active, and restore focus to the exact opener after close.
+- Preserve nested menu scroll and keyboard navigation.
+
+### WIRD-064 — Persistent bottom navigation
+- Reserve bottom content space equal to the fixed navigation plus safe-area inset.
+- Keep sheets/backdrops above the navigation edge; do not hide the navigation for sheets.
+- Keep navigation and primary touch controls at least 44px high/wide.
+- Retain dedicated full-page presentation for crowded forms.
+
+### WIRD-065 — Dark mode
+- Consolidate surface, text, border, muted, accent, and focus colors into shared CSS tokens for light and dark themes.
+- Apply tokens across app shell, forms, sheets, navigation, menus, cards, and empty/error/loading states.
+- Apply persisted theme before first paint where possible and keep the current `ward-theme-v1` preference key compatible.
+
+### WIRD-066 — English and mixed-direction content
+- Use `dir=auto` for user-entered/mixed-direction text and `bdi` for interpolated values that must not reorder surrounding copy.
+- Preserve English duration formatting including the exact `45 min` form.
+- Add regression checks for visible Arabic leftovers in English shell labels and for direction of mixed content.
+
+### WIRD-067 — Measurable accessibility
+- Ensure one main landmark, named navigation landmarks, dialog labels, form labels, and visible keyboard focus.
+- Enforce a 12px minimum for readable visible interface text (excluding icon-only decoration and legally/technically required hidden text).
+- Add axe-core CI checks for critical/serious violations on representative role routes and overlay states.
+- Fix all critical and serious violations introduced or exposed by this batch; document any pre-existing blocked finding rather than suppressing it.
+
+## Files expected
+- `apps/web/src/App.tsx`
+- `apps/web/src/main.tsx`
+- `apps/web/src/styles.css`
+- `apps/web/src/design-system.css`
+- `apps/web/src/bottom-sheet-standard.css`
+- `apps/web/scripts/*` contract and Playwright checks
+- web package dependency/lock files only if needed for axe-core
+- `docs/evidence/wird-063-067-2026-12-16.md`
+
+## Validation
+1. Run the focused contract tests and localization/accessibility checks.
+2. Run web production build and full `npm run check`.
+3. Run Playwright at 390px for student, teacher, and admin: Arabic/English, light/dark, drawer focus/scroll/Escape/backdrop, nested sheet close behavior, safe-area/navigation geometry, and mixed-direction content.
+4. Run axe-core on representative routes and open overlays; zero critical/serious violations.
+5. Push once after local validation; then require all CI checks on the exact PR head.
+6. Merge only when all required checks are green; verify automatic Cloudflare Pages deployment and the exact deployed bundle with 390px live checks.
+
+## Acceptance and constraints
+- One branch and one writer until PR merge/closure.
+- No changes to PR #200.
+- Existing Nusuk/Wird components remain the UI/UX reference; no redesign from zero.
+- Forms use the existing Bottom Sheet pattern; sheets rise from below the persistent bottom navigation and scroll internally. Crowded forms remain full pages.
+- Plan prices/packages remain sourced dynamically from the admin-managed catalogue; do not hardcode or change values.
+- Unreleased capabilities show a designed “قريبًا / Coming soon” state, never a raw runtime error.
+- Payment provider, currency defaults, refunds, production secrets, and other owner-only decisions remain untouched.
