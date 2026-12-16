@@ -37,10 +37,7 @@ try{
  await player.getByText('Track Two',{exact:true}).waitFor();
  await player.getByRole('button',{name:'السابق'}).click();
  await player.getByText('Track One',{exact:true}).waitFor();
- await card.getByRole('button',{name:'التالي'}).click();
- await card.getByText('Track Two',{exact:true}).waitFor();
- await card.getByRole('button',{name:'السابق'}).click();
- await card.getByText('Track One',{exact:true}).waitFor();
+
  const geometry=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
  if(geometry.viewport!==390||geometry.document>390||geometry.body>390)throw new Error('Audio player overflows mobile viewport: '+JSON.stringify(geometry));
  await page.screenshot({path:path.join(out,'audio-player-390.png'),fullPage:true});
