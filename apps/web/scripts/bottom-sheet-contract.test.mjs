@@ -63,3 +63,7 @@ assert.equal((subscriptionTable.match(/onClick=\{\(\)=>void consume\(s\.studentI
 assert.doesNotMatch(subscriptionTable, /deducting===s\.studentId|void deduct\(s\.studentId\)/, 'duplicate session-deduction controls are not rendered');
 assert.doesNotMatch(plans, /e instanceof Error\?e\.message/, 'plan administration does not expose raw backend errors');
 console.log('PASS: all form disclosures, the plan editor full-page surface, and admin-managed dynamic pricing follow the shared contract.');
+
+assert.ok(standard.includes('top:calc(100% + 10px)!important') && standard.includes('width:min(290px,calc(100vw - 32px))!important'), 'notifications render as a compact bell-anchored popover, not a full-width sheet');
+assert.ok(standard.includes('bottom:auto!important') && standard.includes('max-height:min(68dvh'), 'notification popover opens below the bell with a bounded internal scroll region');
+assert.ok(standard.includes('z-index:1500!important'), 'notification popover layers above the app without changing bottom navigation');
