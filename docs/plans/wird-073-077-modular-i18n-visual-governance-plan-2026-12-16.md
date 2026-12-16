@@ -181,3 +181,10 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 - TypeScript build on the extraction head found only unused-symbol errors: `isValidZoomUrl`, `isValidMeetUrl`, and `sessionEndEpoch` were imported into App but have no remaining direct App callers; `AcademyPerson` was copied into the new helper module but not used there.
 - Remove those unused imports/type declarations only. Keep the exported module functions intact for actual consumers and do not alter behavior.
+
+
+## CI correction — App session helper source ownership
+
+- The latest build passed TypeScript after removing unused imports, and bundle budgets passed (initial JS gzip 191.83 KB / 210 KB; CSS gzip 37.17 KB / 40 KB).
+- `npm run check` then failed at the existing smoke assertion because it still expected Zoom/Meet helper declarations inside `App.tsx`. Those functions were intentionally moved unchanged into `lib/session-utils.ts`.
+- Update only that source-based contract to inspect the extracted helper module for the existing provider validation/state labels, while continuing to inspect App for the actual route/component call sites. Keep the behavioral acceptance unchanged.
