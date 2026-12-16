@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense, type ReactNode, type FormEvent, type ChangeEvent, type Dispatch, type SetStateAction } from 'react'
 import { createPortal } from 'react-dom'
 import { useStoredState } from './lib/persisted-state'
+import { academyRoleLabel, decodeChatMessage, defaultAvatarFor, demoUsers, initialAssessments, initialAttendance, initialGroups, initialPeople, initialSessions, initialTeacherReviews, initialWirdEntries, loadInitialChatThreads, personReferenceMatches, roleHomes, roleNames, roleNamesEn, seedDate, seedTimestamp, sessionStudentPeople, uniquePersonId, type AcademyCertificate, type AcademyGroup, type AcademyInvoice, type AcademyNotification, type AcademyPerson, type AttendanceRecord, type PostponementRequest, type Role, type SessionRecord, type TeacherAssessment, type TeacherReview, type User, type WirdEntry } from './lib/academy-model'
 import { signInAcademy, signOutAcademy, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, loadAcademyUsername, updateAcademyUsername, recordPublicHomeEvent, loadAcademyWorkspaceSnapshot, loadAcademyProfileSocial, createAcademyProfilePost, saveAcademyProfileIntroVideo, addAcademyProfilePlaylistVideo, deleteAcademyProfileVideo, createAcademyMember, enqueueAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications,  sendAcademyNotification, markAcademyNotificationRead, loadAcademyProfileModeration, reviewAcademyProfileContent, reviewAcademyTeacherReview, requestAcademyPasswordReset, getAcademyRecoverySession, updateAcademyPassword, loadAcademyChatMessages, sendAcademyChatMessage, subscribeAcademyChatMessages, enqueueAcademySessionReminder, submitAcademyTeacherReview, verifyAcademySessionMeetingJoin, academyLocalDateTimeToUtc } from './lib/sync'
 import { loadAcademyTeacherAvailability, saveAcademyTeacherAvailability } from './lib/teacher-availability'
 import { createAcademyPostponementRequest, decideAcademyPostponementRequest, loadAcademyPostponements } from './lib/sync-postponements'
@@ -22,24 +23,10 @@ import {
   CalendarClock, LayoutDashboard, UserPlus, Eye, MoreHorizontal, Camera, Play, Save, Video, CreditCard, Award, Printer, FileDown, BellRing, Languages, Moon, Sun
 } from 'lucide-react'
 
-type Role = 'student' | 'teacher' | 'admin'
 type ProfileSocialPost={id:string;body:string;createdAt:string;isPublished?:boolean}
 type ProfileSocialVideo={id:string;title:string;url:string;isPublished?:boolean}
 type ProfileSocialData={introVideoUrl:string;playlist:ProfileSocialVideo[];posts:ProfileSocialPost[]}
 function youtubeEmbedUrl(value:string){try{const url=new URL(value);if(url.protocol!=='https:')return '';let id='';if(url.hostname==='youtu.be')id=url.pathname.split('/').filter(Boolean)[0]||'';else if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(url.hostname)){if(url.pathname==='/watch')id=url.searchParams.get('v')||'';else if(url.pathname.startsWith('/embed/'))id=url.pathname.split('/')[2]||''}return /^[A-Za-z0-9_-]{11}$/.test(id)?'https://www.youtube-nocookie.com/embed/'+id:''}catch{return ''}}
-type User = { id:string; authUserId?:string; name:string; username?:string; role:Role; email:string; title:string }
-const demoUsers: User[] = [
-  {id:'s1',name:'يوسف محمد',username:'youssef',role:'student',email:'youssef@ward.demo',title:'طالب — المستوى الأول'},
-  {id:'t1',name:'الشيخ أحمد عبد الرحمن',username:'ahmed',role:'teacher',email:'ahmed@ward.demo',title:'معلّم القرآن الكريم'},
-  {id:'a1',name:'مدير الأكاديمية',username:'admin',role:'admin',email:'admin@ward.demo',title:'إدارة وِرد أكاديمي'}
-]
-
-const defaultAvatars:Record<string,string>={'youssef@ward.demo':'/avatars/youssef.webp','يوسف محمد':'/avatars/youssef.webp','ahmed@ward.demo':'/avatars/ahmed.webp','الشيخ أحمد عبد الرحمن':'/avatars/ahmed.webp','admin@ward.demo':'/avatars/admin.webp','مدير الأكاديمية':'/avatars/admin.webp','maryam@ward.demo':'/avatars/maryam.webp','مريم علي':'/avatars/maryam.webp','omar@ward.demo':'/avatars/omar.webp','عمر خالد':'/avatars/omar.webp','sara@ward.demo':'/avatars/sara.webp','سارة محمود':'/avatars/sara.webp','khaled@ward.demo':'/avatars/khaled.webp','خالد سمير':'/avatars/khaled.webp','mariam.teacher@ward.demo':'/avatars/mariam-teacher.webp','الأستاذة مريم خالد':'/avatars/mariam-teacher.webp','hassan@ward.demo':'/avatars/hassan.webp','الشيخ حسن علي':'/avatars/hassan.webp'}
-function defaultAvatarFor(key:string){if(defaultAvatars[key])return defaultAvatars[key];let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))%90;return ['/avatars/youssef.webp','/avatars/maryam.webp','/avatars/omar.webp','/avatars/sara.webp','/avatars/khaled.webp'][h%5]}
-const roleNames:Record<Role,string> = {student:'الطالب',teacher:'المعلم',admin:'الأدمن'}
-const roleNamesEn:Record<Role,string> = {student:'Student',teacher:'Teacher',admin:'Admin'}
-
-const roleHomes:Record<Role,string> = {student:'/student',teacher:'/teacher',admin:'/admin'}
 function uiText(ar:string,en:string){return readLanguage()==='en'?en:ar}
 function displayAccountName(user:User){return readLanguage()==='en'&&user.role==='admin'&&user.name==='مدير الأكاديمية'?'Academy Admin':user.name}
 
@@ -69,8 +56,6 @@ function useAcademyLanguage(){
  return {language,setLanguage,t}
 }
 
-type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;startsAt?:string;endsAt?:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'};
-type AcademyGroup = {id:string;name:string;teacher:string;teacherId?:string;students:string[];studentIds?:string[];capacity?:number;mode:'online'|'in_person'|'hybrid';days:string[];time:string;duration:number;meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'active'|'paused'};
 function NumericValue({children,className=''}:{children:ReactNode;className?:string}){return <bdi dir="ltr" className={`numeric-ltr ${className}`}>{children}</bdi>}
 
 function ScoreValue({value}:{value:number|string}){return <bdi dir="ltr" data-digit-locale="western" className="score-value">{formatScoreDigits(value)}/5</bdi>}
@@ -81,68 +66,6 @@ function DateValue({value}:{value:string}){return <bdi dir="ltr" className="date
 function normalizeArabicDigitsInTree(root:ParentNode){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node:Node|null;const arabic=document.documentElement.lang!=='en';while((node=walker.nextNode())){const parent=node.parentElement;if(!parent||parent.closest('input,textarea,select,script,style,code,pre,[contenteditable="true"],.demo-password,[data-digit-locale="western"]'))continue;const current=node.nodeValue||'';const localized=arabic?current.replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]):current.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));if(localized!==current)node.nodeValue=localized;}}
 
 
-type TeacherAssessment = {id:string;student:string;studentId?:string;teacher:string;teacherId?:string;sessionId?:string;sessionTitle:string;score:string;memorization:number;tajweed:number;fluency:number;focus:number;note:string;homework:string;date:string};
-type TeacherReview = {id:string;student:string;studentId?:string;teacher:string;teacherId?:string;sessionId:string;sessionTitle:string;rating:number;comment:string;date:string;isVisible?:boolean};
-type PostponementRequest = {id:string;sessionId:string;student:string;studentId?:string;sessionTitle:string;originalDate:string;originalTime:string;proposedDate:string;proposedTime:string;reason:string;status:'pending'|'approved'|'rejected';reviewNote:string;createdAt:string};
-type WirdEntry = {id:string;student:string;studentId?:string;sessionId?:string;d:string;s:string;r:string;v:string;n:string;h:string};
-type AttendanceRecord = {id:string;sessionId:string;student:string;studentId?:string;status:'present'|'absent'|'late'|'excused';markedAt:string};
-type AcademyNotification = {id:string;recipientId:string;title:string;body:string;createdAt:string;readBy:string[];href?:string};
-type AcademyInvoice = {id:string;student:string;studentId?:string;amount:number;currency?:string;dueDate:string;status:'unpaid'|'pending'|'paid'|'partially_paid';method:string;reference:string;createdAt:string};
-type AcademyCertificate = {id:string;student:string;studentId?:string;title:string;issuedAt:string;code:string};
-type AcademyPerson = {id:string;authUserId?:string;name:string;username?:string;role:'طالب'|'معلم';email:string;phone?:string;active?:boolean};
-function academyRoleLabel(role:AcademyPerson['role']){return readLanguage()==='en'?(role==='طالب'?'Student':'Teacher'):role}
-function uniquePersonId(name:string,role:AcademyPerson['role'],people:AcademyPerson[]){const matches=people.filter(person=>person.name===name&&person.role===role);return matches.length===1?matches[0].id:undefined}
-function personReferenceMatches(name:string,id:string|undefined,targetId:string,role:AcademyPerson['role'],people:AcademyPerson[]){if(id)return id===targetId;return uniquePersonId(name,role,people)===targetId}
-function sessionStudentPeople(session:SessionRecord,people:AcademyPerson[]){const names=session.students?.length?session.students:[session.student];return names.map((name,index)=>{const id=session.studentIds?.[index]||(names.length===1?session.studentId:undefined)||uniquePersonId(name,'طالب',people);return id?people.find(person=>person.id===id):undefined}).filter((person):person is AcademyPerson=>Boolean(person))}
-const initialPeople:AcademyPerson[]=[{id:'s1',name:'يوسف محمد',username:'youssef',role:'طالب',email:'youssef@ward.demo'},{id:'s2',name:'مريم علي',username:'maryam',role:'طالب',email:'maryam@ward.demo'},{id:'s3',name:'عمر خالد',username:'omar',role:'طالب',email:'omar@ward.demo'},{id:'t1',name:'الشيخ أحمد عبد الرحمن',username:'ahmed',role:'معلم',email:'ahmed@ward.demo'},{id:'t2',name:'الأستاذة مريم خالد',username:'mariam_teacher',role:'معلم',email:'mariam.teacher@ward.demo'},{id:'s4',name:'سارة محمود',username:'sara',role:'طالب',email:'sara@ward.demo'},{id:'s5',name:'خالد سمير',username:'khaled',role:'طالب',email:'khaled@ward.demo'},{id:'t3',name:'الشيخ حسن علي',username:'hassan',role:'معلم',email:'hassan@ward.demo'}];
-function loadInitialChatThreads():Record<string,string[]>{
- try{
-  const saved=localStorage.getItem('ward-chat-threads-v1')
-  if(saved){const parsed=JSON.parse(saved);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))return parsed as Record<string,string[]>}
-  const legacy=JSON.parse(localStorage.getItem('ward-chat-v1')||'null')
-  return {s1:Array.isArray(legacy)?legacy:['السلام عليكم، هل يمكن توضيح واجب المراجعة؟','وعليكم السلام، راجع الآيات المحددة مع التركيز على أحكام المد.']}
- }catch{return {s1:['السلام عليكم، هل يمكن توضيح واجب المراجعة؟','وعليكم السلام، راجع الآيات المحددة مع التركيز على أحكام المد.']}}
-}
-
-const initialGroups:AcademyGroup[]=[
- {id:'group-noor',name:'حلقة النور',teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],mode:'online',days:['الإثنين','الأربعاء'],time:'19:00',duration:60,meetingUrl:'',status:'active'},
- {id:'group-furqan',name:'حلقة الفرقان',teacher:'الأستاذة مريم خالد',teacherId:'t2',students:['مريم علي','سارة محمود'],studentIds:['s2','s4'],mode:'online',days:['الثلاثاء','الخميس'],time:'17:30',duration:30,meetingUrl:'',status:'active'},
- {id:'group-itqan',name:'حلقة الإتقان',teacher:'الشيخ حسن علي',teacherId:'t3',students:['يوسف محمد','سارة محمود','مريم علي'],studentIds:['s1','s4','s2'],mode:'in_person',days:['الأحد','الثلاثاء'],time:'16:00',duration:60,meetingUrl:'',status:'active'}
-];
-const seedDate=(offset:number)=>{const date=new Date();date.setHours(12,0,0,0);date.setDate(date.getDate()+offset);return date.toISOString().slice(0,10)};
-const initialSessions:SessionRecord[]=[
- {id:'session-001',title:'حفظ ومراجعة سورة البقرة',student:'يوسف محمد',studentId:'s1',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',groupId:'group-noor',groupName:'حلقة النور',date:seedDate(1),time:'19:00',duration:60,academyTimezone:'Africa/Cairo',mode:'online',meetingUrl:'',status:'planned'},
- {id:'session-002',title:'مراجعة جزء عمّ',student:'مريم علي',studentId:'s2',students:['مريم علي','سارة محمود'],studentIds:['s2','s4'],teacher:'الأستاذة مريم خالد',teacherId:'t2',groupId:'group-furqan',groupName:'حلقة الفرقان',date:seedDate(1),time:'17:30',duration:30,academyTimezone:'Africa/Cairo',mode:'online',meetingUrl:'',status:'planned'},
- {id:'session-003',title:'تصحيح التلاوة وأحكام النون الساكنة',student:'يوسف محمد',studentId:'s1',students:['يوسف محمد','سارة محمود','مريم علي'],studentIds:['s1','s4','s2'],teacher:'الشيخ حسن علي',teacherId:'t3',groupId:'group-itqan',groupName:'حلقة الإتقان',date:seedDate(1),time:'16:00',duration:60,academyTimezone:'Africa/Cairo',mode:'in_person',meetingUrl:'',status:'planned'},
- {id:'session-004',title:'تسميع سورة الكهف',student:'عمر خالد',studentId:'s3',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',groupId:'group-noor',groupName:'حلقة النور',date:seedDate(2),time:'19:00',duration:60,academyTimezone:'Africa/Cairo',mode:'online',meetingUrl:'',status:'planned'},
- {id:'session-005',title:'حفظ سورة يس',student:'سارة محمود',studentId:'s4',students:['مريم علي','سارة محمود'],studentIds:['s2','s4'],teacher:'الأستاذة مريم خالد',teacherId:'t2',groupId:'group-furqan',groupName:'حلقة الفرقان',date:seedDate(3),time:'17:30',duration:30,academyTimezone:'Africa/Cairo',mode:'online',meetingUrl:'',status:'planned'},
- {id:'session-006',title:'مراجعة سورة الفاتحة وأوائل البقرة',student:'يوسف محمد',studentId:'s1',students:['يوسف محمد','عمر خالد'],studentIds:['s1','s3'],teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',groupId:'group-noor',groupName:'حلقة النور',date:seedDate(-2),time:'19:00',duration:45,academyTimezone:'Africa/Cairo',mode:'online',meetingUrl:'',status:'completed'},
- {id:'session-007',title:'تسميع جزء تبارك',student:'مريم علي',studentId:'s2',students:['مريم علي','سارة محمود'],studentIds:['s2','s4'],teacher:'الأستاذة مريم خالد',teacherId:'t2',groupId:'group-furqan',groupName:'حلقة الفرقان',date:seedDate(-3),time:'17:30',duration:30,academyTimezone:'Africa/Cairo',mode:'online',meetingUrl:'',status:'completed'},
- {id:'session-008',title:'إتقان مخارج الحروف',student:'خالد سمير',studentId:'s5',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',groupId:'group-noor',groupName:'حلقة النور',date:seedDate(4),time:'19:00',duration:60,academyTimezone:'Africa/Cairo',mode:'online',meetingUrl:'',status:'planned'},
- {id:'session-009',title:'مراجعة وتثبيت الحفظ',student:'سارة محمود',studentId:'s4',students:['يوسف محمد','سارة محمود','مريم علي'],studentIds:['s1','s4','s2'],teacher:'الشيخ حسن علي',teacherId:'t3',groupId:'group-itqan',groupName:'حلقة الإتقان',date:seedDate(6),time:'16:00',duration:60,academyTimezone:'Africa/Cairo',mode:'in_person',meetingUrl:'',status:'planned'}
-];
-const seedTimestamp=(offset:number,time='19:05')=>new Date(seedDate(offset)+'T'+time+':00').toISOString();
-const initialAttendance:AttendanceRecord[]=[
- {id:'att-001',sessionId:'session-006',student:'يوسف محمد',studentId:'s1',status:'present',markedAt:seedTimestamp(-2)},
- {id:'att-002',sessionId:'session-006',student:'عمر خالد',studentId:'s3',status:'present',markedAt:seedTimestamp(-2)},
- {id:'att-003',sessionId:'session-007',student:'مريم علي',studentId:'s2',status:'present',markedAt:seedTimestamp(-3,'17:35')},
- {id:'att-004',sessionId:'session-007',student:'سارة محمود',studentId:'s4',status:'late',markedAt:seedTimestamp(-3,'17:40')}
-];
-const initialAssessments:TeacherAssessment[]=[
- {id:'assessment-001',student:'يوسف محمد',studentId:'s1',teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',sessionId:'session-006',sessionTitle:'مراجعة سورة الفاتحة وأوائل البقرة',score:'ممتاز',memorization:5,tajweed:4,fluency:5,focus:5,note:'حفظ متقن مع ملاحظة بسيطة في أحكام المد.',homework:'مراجعة الآيات 1–5 من سورة البقرة.',date:seedDate(-2)},
- {id:'assessment-002',student:'مريم علي',studentId:'s2',teacher:'الأستاذة مريم خالد',teacherId:'t2',sessionId:'session-007',sessionTitle:'تسميع جزء تبارك',score:'جيد جدًا',memorization:4,tajweed:5,fluency:4,focus:5,note:'تحسن واضح في مخارج الحروف والوقف.',homework:'مراجعة سورة الملك.',date:seedDate(-3)}
-];
-const initialTeacherReviews:TeacherReview[]=[
- {id:'review-001',student:'يوسف محمد',studentId:'s1',teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',sessionId:'session-006',sessionTitle:'مراجعة سورة الفاتحة وأوائل البقرة',rating:5,comment:'شرح واضح ومتابعة ممتازة.',date:seedDate(-2)},
- {id:'review-002',student:'مريم علي',studentId:'s2',teacher:'الأستاذة مريم خالد',teacherId:'t2',sessionId:'session-007',sessionTitle:'تسميع جزء تبارك',rating:5,comment:'حصة مفيدة وتشجيع مستمر.',date:seedDate(-3)}
-];
-const initialWirdEntries:WirdEntry[]=[
- {id:'wird-demo-1',student:'يوسف محمد',studentId:'s1',sessionId:'session-006',d:seedDate(-2),s:'سورة البقرة',r:'الآيات 1 – 5',v:'ممتاز',n:'أداء ثابت مع مراجعة المدود في الآية الرابعة.',h:'مراجعة الآيات 1 – 5.'},
- {id:'wird-demo-2',student:'يوسف محمد',studentId:'s1',sessionId:'session-006',d:seedDate(-4),s:'سورة البقرة',r:'الآيات 6 – 10',v:'جيد جدًا',n:'تحسن ملحوظ في ضبط أواخر الآيات.',h:'تثبيت الآيات بالتكرار.'},
- {id:'wird-demo-3',student:'يوسف محمد',studentId:'s1',sessionId:'session-006',d:seedDate(-6),s:'سورة الفاتحة',r:'السورة كاملة',v:'ممتاز',n:'تم تحسين مخارج الحروف والوقف.',h:'الاستمرار على المراجعة اليومية.'}
-];
-type ChatSenderRole='student'|'teacher'|'unknown';
-function decodeChatMessage(raw:string){const match=raw.match(/^\[\[chat:v1\|(student|teacher)\|([^\]]+)\]\](.*)$/s);if(!match)return {role:'unknown' as ChatSenderRole,sender:'مرسل سابق غير محدد',text:raw};try{return {role:match[1] as ChatSenderRole,sender:decodeURIComponent(match[2]),text:match[3]}}catch{return {role:'unknown' as ChatSenderRole,sender:'مرسل غير محدد',text:raw}}}
 function encodeChatMessage(role:'student'|'teacher',sender:string,text:string){return '[[chat:v1|'+role+'|'+encodeURIComponent(sender)+']]'+text}
 function sessionStatusLabel(status:SessionRecord['status']){const labels=readLanguage()==='en'?{planned:'Scheduled',active:'In progress',completed:'Completed',cancelled:'Cancelled'}:{planned:'مجدولة',active:'جارية',completed:'مكتملة',cancelled:'ملغاة'};return labels[status]??labels.cancelled}
 function sessionDateLabel(date:string){return new Date(date+'T12:00:00').toLocaleDateString(readLanguage()==='en'?'en-US':'ar-EG',{day:'numeric',month:'long'})}
