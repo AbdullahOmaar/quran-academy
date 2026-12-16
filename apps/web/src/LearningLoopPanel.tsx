@@ -48,7 +48,7 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
  async function refresh(){
   setProblem('')
   try{
-   const [p,a,e]=await Promise.all([loadStudentLearningPlans(user.role==='student'?user.id:undefined),loadLearningAssessments(user.role==='student'?user.id:undefined),loadLearningAssessmentErrors(user.role==='student'?user.id:undefined)])
+   const [p,a,e,sessionRows]=await Promise.all([loadStudentLearningPlans(user.role==='student'?user.id:undefined),loadLearningAssessments(user.role==='student'?user.id:undefined),loadLearningAssessmentErrors(user.role==='student'?user.id:undefined),loadLearningSessions()])
    setPlans(p);setAssessments(a);setErrors(e);setSessions(sessionRows)
    if(!selectedSession&&sessionRows[0])setSelectedSession(sessionRows[0].id)
    if(user.role==='admin'){const d=await loadAcademyDailyGoalDefault();setAcademyDefault(d);setDefaultAmount(d.amount===null?'':String(d.amount));setDefaultUnit(d.unit||'ayah');if(!amount&&d.amount!==null)setAmount(String(d.amount))}
