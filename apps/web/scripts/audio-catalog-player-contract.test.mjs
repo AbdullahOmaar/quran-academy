@@ -35,7 +35,7 @@ test('listening queue has explicit controls, no autoplay, and account/academy-sc
   assert.match(page, /onEnded=\{\(\)=>moveAudio\(1\)\}/)
   assert.match(page, /onClick=\{\(\)=>moveAudio\(-1\)\}/)
   assert.match(page, /onClick=\{\(\)=>moveAudio\(1\)\}/)
-  assert.match(page, /controls preload="metadata"/)
+  assert.match(page, /<audio controls[^>]*preload="metadata"/)
   assert.doesNotMatch(page, /autoPlay/)
   assert.match(page, /void player\.play\(\)\.catch/)
   assert.match(page, /audioPlayerRef\.current\?\.pause\(\);setSelectedAudioId\(''\)/)
