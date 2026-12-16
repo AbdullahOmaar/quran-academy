@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const sync = readFileSync(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../../../supabase/migrations/20261216180000_wird_053_057_chat_reminders_privacy_reviews.sql', import.meta.url), 'utf8');
+const workflow = readFileSync(new URL('../../../.github/workflows/database-schema.yml', import.meta.url), 'utf8');
+
+test('WIRD-053 realtime chat is scoped to the authenticated conversation and has a polling fallback', () => {
+  assert.ok(sync.includes(".channel(`academy-chat:${context.academyId}:${context.conversationId}:${context.user.id}`)"));
+  assert.ok(sync.includes("schema: 'quran_academy'") && sync.includes("table: 'messages'"));
+  assert.ok(sync.includes("filter: `conversation_id=eq.${context.conversationId}`"));
+  assert.ok(sync.includes('removeChannel(channel)'));
+  assert.ok(app.includes('subscribeAcademyChatMessages(studentId,teacherId'));
+  assert.ok(app.includes("status==='SUBSCRIBED'") && app.includes("status==='CHANNEL_ERROR'"));
+  assert.ok(app.includes('startFallback') && app.includes('setInterval(()=>{if(!realtimeReady)void refresh()},10000)'));
+});
+
+test('WIRD-054 email delivery is honestly marked coming soon; no provider is fabricated', () => {
+  assert.ok(app.includes("uiText('قريبًا','Coming soon')"));
+  assert.ok(app.includes('إرسال الإشعارات عبر البريد الإلكتروني غير مفعّل بعد'));
+  assert.ok(app.includes('Email delivery is not enabled yet'));
+  assert.ok(!migration.includes('resend.com') && !migration.includes('sendgrid') && !migration.includes('smtp_password'));
+});
+
+test('WIRD-055 reminders use server-side idempotency for authenticated users and a per-session fallback for demo mode', () => {
+  assert.ok(sync.includes("rpc('enqueue_session_reminder'"));
+  assert.ok(migration.includes("'session_reminder:15m:' || p_session_id::text || ':' || v_user_id::text"));
+  assert.ok(migration.includes('on conflict (academy_id, idempotency_key) where idempotency_key is not null do nothing'));
+  assert.ok(app.includes('enqueueAcademySessionReminder(session.id)'));
+  assert.ok(app.includes('reminderClaims.current.has(key)') && app.includes('reminderClaims.current.add(key)'));
+});
+
+test('WIRD-056 social content starts private and only admin moderation can publish', () => {
+  assert.ok(migration.includes('owner_user_id=(select auth.uid()) and is_published=false'));
+  assert.ok(migration.includes('private.prevent_profile_owner_publication'));
+  assert.ok(migration.includes('only academy admins can publish profile content'));
+  assert.ok(migration.includes('protect_profile_posts_publication') && migration.includes('protect_profile_videos_publication'));
+});
+
+test('WIRD-057 student reviews require the exact completed session and stay hidden until admin approval', () => {
+  assert.ok(migration.includes("s.status='completed'"));
+  assert.ok(migration.includes('s.student_id=teacher_reviews.student_id'));
+  assert.ok(migration.includes('s.teacher_id=teacher_reviews.teacher_id'));
+  assert.ok(migration.includes('is_visible=false'));
+  assert.ok(migration.includes('prevent_duplicate_teacher_review'));
+  assert.ok(migration.includes('is_visible\n      and exists'));
+  assert.ok(sync.includes("from('teacher_reviews').insert"));
+  assert.ok(app.includes('function StudentTeacherReview('));
+  assert.ok(app.includes('className="lesson-bottom-sheet"'));
+  assert.ok(app.includes('Awaiting admin approval'));
+});
+
+test('the database workflow runs the new post-migration security contract', () => {
+  assert.ok(workflow.includes('supabase/tests/wird_053_057_communication_contract.sql'));
+});
