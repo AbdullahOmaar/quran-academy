@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 
 const app = readFileSync('src/App.tsx', 'utf8');
 const css = readFileSync('src/design-system.css', 'utf8');
+const styles = readFileSync('src/styles.css', 'utf8');
+const main = readFileSync('src/main.tsx', 'utf8');
+const plans = readFileSync('src/PlansAdmin.tsx', 'utf8');
+const sync = readFileSync('src/lib/sync.tsx', 'utf8');
 const forms = app.split('<details className="form-disclosure').length - 1;
 assert.equal(forms, 12, 'all 12 remaining form disclosures, including social-profile variants, are covered');
 const profileSheetContract = app.includes('profile-edit-bottom-sheet') && app.includes('<AnimatePresence>{editing&&');
@@ -14,4 +18,11 @@ assert.ok(css.includes('academy-sheet-rise'), 'sheet entrance animation exists')
 assert.ok(css.includes('env(safe-area-inset-bottom)'), 'safe-area inset is respected');
 assert.ok(css.includes('overscroll-behavior:contain'), 'sheet scroll is contained');
 assert.ok(css.includes('prefers-reduced-motion:reduce'), 'reduced-motion preference is respected');
-console.log('PASS: all 12 form disclosures and the profile editor use the animated bottom-sheet contract.');
+assert.ok(plans.includes('<details className="form-disclosure plan-editor-disclosure" open'), 'the crowded plan editor opens as a full-page form surface');
+assert.ok(plans.includes('<form className="panel plan-editor" onSubmit='), 'plan editor uses native form submission inside the shared form surface');
+assert.ok(main.includes("controls.length>=5?'page':'sheet'"), 'shared form policy promotes crowded forms to a page');
+assert.ok(styles.includes('details.form-disclosure[open][data-os223-presentation="page"]'), 'full-page form presentation uses the existing OS-223 surface');
+assert.ok(app.includes('loadAcademyPlans(true)'), 'public plans are loaded dynamically from active admin-managed plans');
+assert.ok(sync.includes(".from('plans').select(") && sync.includes(".from('plans').update(row)") && sync.includes(".from('plans').insert(row)"), 'admin plan values are read and written through the canonical plans table');
+assert.doesNotMatch(plans, /e instanceof Error\?e\.message/, 'plan administration does not expose raw backend errors');
+console.log('PASS: all form disclosures, the plan editor full-page surface, and admin-managed dynamic pricing follow the shared contract.');

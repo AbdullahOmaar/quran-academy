@@ -17,15 +17,19 @@ test('student reader follows only newer teacher positions', () => {
   assert.match(reader, /remoteWord &&/);
 });
 
-test('reader requires a verified caller-supplied corpus and surfaces transport errors', () => {
+test('reader requires a verified corpus and shows a safe coming-soon state without raw transport errors', () => {
   assert.match(reader, /caller must supply a verified, licensed, riwayah-specific word corpus/);
-  assert.match(reader, /role="alert"/);
+  assert.match(reader, /feature-coming-soon/);
+  assert.match(reader, /role="status"/);
   assert.match(reader, /connection !== 'SUBSCRIBED'/);
+  assert.doesNotMatch(reader, /cause\.message|message \|\|/);
+  assert.doesNotMatch(reader, /role="alert"/);
+  assert.ok(reader.indexOf('await broadcastAcademyQuranPosition') < reader.indexOf('onSelectWord?.(word)'), 'the selected word is committed to the parent only after server acknowledgement');
 });
 
 test('live Mushaf stays out of customer lesson pages until a verified licensed word corpus is wired', () => {
   const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(app, /LiveMushafPanel/);
   assert.match(reader, /caller must supply a verified, licensed, riwayah-specific word corpus/);
-  assert.match(reader, /role="alert"/);
+  assert.match(reader, /role="status"/);
 });
