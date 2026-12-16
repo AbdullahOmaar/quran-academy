@@ -33,7 +33,15 @@ jobs:
           VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
       - name: Record exact production bundle for post-deploy verification
         run: |
-          node --input-type=module -e "import fs from 'node:fs'; const html=fs.readFileSync('dist/index.html','utf8'); const match=html.match(/<script\\b[^>]*\\bsrc=([\\"'])(.*?)\\1/i); if(!match) throw new Error('Production build has no JavaScript entry bundle.'); const bundle=new URL(match[2],'https://wirdacademy.pages.dev').pathname; fs.appendFileSync(process.env.GITHUB_ENV,'LIVE_EXPECTED_BUNDLE='+bundle+'\\n'); console.log('Recorded production bundle:',bundle)"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs'
+          const html = fs.readFileSync('dist/index.html', 'utf8')
+          const match = html.match(/<script\b[^>]*\bsrc=(["'])(.*?)\1/i)
+          if (!match) throw new Error('Production build has no JavaScript entry bundle.')
+          const bundle = new URL(match[2], 'https://wirdacademy.pages.dev').pathname
+          fs.appendFileSync(process.env.GITHUB_ENV, 'LIVE_EXPECTED_BUNDLE=' + bundle + '\n')
+          console.log('Recorded production bundle:', bundle)
+          NODE
         working-directory: apps/web
       - run: npm run check
         working-directory: apps/web
