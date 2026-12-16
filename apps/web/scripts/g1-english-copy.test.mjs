@@ -29,7 +29,7 @@ test('G1 English copy: admin validation feedback has English equivalents', () =>
 });
 
 test('G1 English copy: report headings, metrics, and source explanations are localized', () => {
-  for (const english of ['Academy reports', 'Export report', 'Metrics summary', 'Attendance records for completed classes', 'Source: unified tables in the academy database.', 'Cloud source could not be verified; local figures are not approved.']) {
+  for (const english of ['Academy reports', 'Export CSV', 'Print / Save PDF', 'Metrics summary', 'Unified academy snapshot; no local fallback when cloud loading fails.', 'A device-local summary, not a cloud report.', 'PDF export is available only after an authenticated cloud report loads.', 'Financial metrics are omitted from this print copy pending owner approval.']) {
     assert.ok(app.includes(english), 'missing English copy: ' + english);
   }
 });
