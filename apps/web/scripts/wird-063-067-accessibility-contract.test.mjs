@@ -60,7 +60,7 @@ test('WIRD-067 keeps typography component-owned and wires the automated axe gate
   assert.doesNotMatch(design,/font-size\s*:\s*max\(\s*12px\s*,\s*1em\s*\)\s*!important/i,'a global 12px !important floor must never override the type hierarchy');
   assert.match(design,/\.mobile-bottom-nav a,\.mobile-bottom-nav a span\s*\{[^}]*font-size:12px!important/,'small labels may keep an explicit component-scoped size');
   assert.match(design,/Typography remains component-owned/,'the shared design system documents component-owned typography');
-  for(const token of ['--wird-font-xs:9px','--wird-font-sm:11px','--wird-font-md:12px','--wird-font-lg:14px','--wird-font-xl:21px','--wird-font-2xl:26px'])assert.ok(design.includes(token),'missing typography token '+token);
+  for(const token of ['--wird-font-xs:12px','--wird-font-sm:12px','--wird-font-md:12px','--wird-font-lg:14px','--wird-font-xl:21px','--wird-font-2xl:26px'])assert.ok(design.includes(token),'missing typography token '+token);
   const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
   assert.ok(pkg.devDependencies['axe-core']);
   assert.ok(pkg.scripts.check.includes('wird-063-067-accessibility-contract.test.mjs'));
