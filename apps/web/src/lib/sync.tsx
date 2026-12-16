@@ -118,6 +118,7 @@ export type SyncedAcademyNotification = {
   body: string
   createdAt: string
   readBy: string[]
+  href?: string
 }
 
 function getNotificationContext(): { client: any; academyId: string } {
@@ -132,7 +133,7 @@ export async function loadAcademyNotifications(localUserId: string): Promise<Syn
   const { data: { user }, error: authError } = await client.auth.getUser()
   if (authError || !user) throw new Error(localized(localized('سجّل الدخول لعرض إشعارات الأكاديمية.','Sign in to view academy notifications.'),'Sign in to view academy notifications.'))
   const { data: rows, error } = await client.from('academy_notifications')
-    .select('id,recipient_email,title,body,created_at')
+    .select('id,recipient_email,recipient_user_id,source_path,title,body,created_at')
     .eq('academy_id', academyId)
     .order('created_at', { ascending: false })
     .limit(100)
@@ -147,7 +148,8 @@ export async function loadAcademyNotifications(localUserId: string): Promise<Syn
   }
   return (rows || []).map((row: any) => ({
     id: row.id,
-    recipientId: row.recipient_email || 'all',
+    recipientId: row.recipient_user_id || row.recipient_email || 'all',
+    href: typeof row.source_path === 'string' && row.source_path.startsWith('/') && !row.source_path.startsWith('//') ? row.source_path : undefined,
     title: row.title,
     body: row.body,
     createdAt: row.created_at,
