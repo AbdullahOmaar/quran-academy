@@ -181,3 +181,12 @@ Correction plan:
 2. Add/retain an explicit dark-theme foreground override so the contrast fix does not regress dark mode.
 3. Rerun exact-head build, full validation, axe across student/teacher/admin at 390px, and the role/drawer/sheet visual checks.
 4. Do not merge until the exact current head is fully green.
+
+## Ninth CI correction — admin 390px profile-action test race
+
+At PR head `f927766b83e44ac2bdc68c440b9fb075ee6e8282`, the validation workflow passed and the build failed only in `visual-layout.mjs` with `admin/390: profile photo action is missing`. The admin assertion checked `.top-avatar-button.isVisible()` immediately after a full navigation to `/admin`, while demo-session restoration and the 420ms app boot gate were still running. Student/teacher checks already wait for their profile DOM before asserting geometry.
+
+Correction plan:
+1. Wait for the admin `.top-avatar-button` to become visible with the same bounded timeout used by the student/teacher profile route before checking its visibility/order.
+2. Keep the assertion strict after the wait; do not weaken or skip the admin profile action requirement.
+3. Rerun exact-head TypeScript/build, the full validation workflow, and the complete visual/390px suite. Merge only after all required checks pass.
