@@ -182,8 +182,14 @@ for(const role of roles){
     if(lang==='en'&&name==='overview'&&role.key==='admin'){
      const dashboard=page.locator('.admin-overview');
      await dashboard.waitFor({state:'visible'});
-     const dashboardText=await dashboard.innerText();
-     if(/[\u0600-\u06FF]/u.test(dashboardText)) throw new Error('Admin overview contains Arabic text in English mode: '+dashboardText.slice(0,500));
+     // Session titles and student names are owner-authored data, not UI copy.
+     // Exclude only the dynamic session summary from the static-label assertion.
+     const dashboardText=await dashboard.evaluate(el=>{
+      const clone=el.cloneNode(true);
+      clone.querySelectorAll('.compact-focus-line').forEach(node=>node.remove());
+      return clone.innerText;
+     });
+     if(/[\\u0600-\\u06FF]/u.test(dashboardText)) throw new Error('Admin overview contains Arabic static UI text in English mode: '+dashboardText.slice(0,500));
     }
     if(lang==='en'&&name==='overview'&&(role.key==='student'||role.key==='teacher')){
      const dashboardText=await page.locator('.overview-dashboard-card').allInnerTexts();
