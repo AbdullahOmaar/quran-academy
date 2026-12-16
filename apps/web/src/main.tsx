@@ -58,7 +58,7 @@ function FormPresentationPolicy(){
     };
     apply();
     const observer=new MutationObserver(apply);
-    observer.observe(document.body,{childList:true,subtree:true});
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
     const onBackdropClick=(event:MouseEvent)=>{
       const target=event.target;
       if(target instanceof HTMLDetailsElement&&target.matches(selector)&&target.open)target.open=false;
