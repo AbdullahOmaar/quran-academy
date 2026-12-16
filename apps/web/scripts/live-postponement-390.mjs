@@ -82,7 +82,9 @@ if (missing.length) {
     const target = Array.isArray(sessions) ? sessions.find(row => row.id === sessionId && row.status === 'planned') : null
     if (!target) throw new Error('The owner-designated postponement session is not a planned session visible to the student account.')
 
-    const form = page.locator('form.admin-form').filter({ has: page.locator('textarea') }).first()
+    const disclosure = page.locator('details.form-disclosure').filter({ hasText: 'طلب تأجيل حصة' }).first()
+    await disclosure.locator('summary').click()
+    const form = disclosure.locator('form.admin-form')
     await form.waitFor({ state: 'visible' })
     await form.locator('select').first().selectOption(sessionId)
     const proposed = new Date()
