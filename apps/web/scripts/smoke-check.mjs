@@ -7,6 +7,8 @@ const persistedState=readFileSync('src/lib/persisted-state.ts','utf8')
 const appAndSession=app+'\n'+readFileSync('src/lib/session-utils.ts','utf8')
 const learning=readFileSync('src/LearningModulesPage.tsx','utf8')
 const sync=readFileSync('src/lib/sync.tsx','utf8')
+const syncLearning=readFileSync('src/lib/sync-learning.ts','utf8')
+const syncServices=sync+'\\n'+syncLearning
 const schema=readFileSync('../../supabase/schema.sql','utf8')
 const inviteFunction=readFileSync('../../supabase/functions/admin-create-member/index.ts','utf8')
 const rlsMigration=readFileSync('../../supabase/migrations/20261213015000_os206_role_scoped_rls.sql','utf8')
@@ -524,7 +526,8 @@ assert.ok(app.includes("achievements.filter(item=>item.earned).length")&&app.inc
 // LOOP-1304 items 17-20: role-scoped working screens and persisted CRUD contracts.
 assert.ok(app.includes("const LearningModulesPage = lazy(() => import('./LearningModulesPage'))") && (app.match(/<Route path="learning"/g)||[]).length===3,'All three authenticated role layouts must expose a lazy-loaded nested learning-module child route.');
 for(const token of ['createContest','async function join(contest:','reviewEntry','createAudio','<audio controls','createHomework','submitHomework','reviewHomework','generateReport']) assert.ok(learning.includes(token),`Learning module workflow missing: ${token}`);
-for(const token of ['loadLearningContests','saveLearningContest','joinLearningContest','reviewLearningContestEntry','loadLearningAudio','saveLearningAudio','loadLearningHomework','saveLearningHomework','submitLearningHomework','reviewLearningHomework','loadLearningReports','generateLearningReport']) assert.ok(sync.includes(token),`Cloud learning service missing: ${token}`);
+assert.ok(sync.includes(\"export * from './sync-learning'\"),'The sync facade must preserve the public learning-service API.');
+for(const token of ['loadLearningContests','saveLearningContest','joinLearningContest','reviewLearningContestEntry','loadLearningAudio','saveLearningAudio','loadLearningHomework','saveLearningHomework','submitLearningHomework','reviewLearningHomework','loadLearningReports','generateLearningReport']) assert.ok(syncServices.includes(token),`Cloud learning service missing: ${token}`);
 assert.ok(learning.includes("user.role==='admin'&&<details className=\"form-disclosure\"") && learning.includes("canManage&&<details className=\"form-disclosure\"") && learning.includes("<summary>{ar('إنشاء مسابقة','Create contest')}") && learning.includes("<summary>{ar('إضافة تلاوة','Add recitation')}") && !learning.includes('form-disclosure open'),'Learning creation forms must be role-scoped, named, and closed by default.');
 assert.ok(learning.includes("user.role==='student'&&c.status==='published'") && learning.includes("user.role==='student'&&['assigned','overdue','needs_revision'].includes(item.status)&&(!item.submission||item.submission.status==='needs_revision')"),'Students can join published contests and submit or resubmit assigned homework, including late and requested-revision states.');
 assert.ok(learning.includes("user.role==='teacher'?studentPeople.filter(p=>assignedStudentIds.includes(p.id)):studentPeople")&&learning.includes("const selectedTeacherId=user.role==='teacher'?user.id:assignmentTeacher")&&learning.includes("user.role==='admin'&&<Field label={ar('المعلم المسؤول','Responsible teacher')}")&&learning.includes("teacherId:selectedTeacherId"),'Teacher homework is limited to assigned students; admin homework is attributed to a selected teacher, never the admin profile.');
