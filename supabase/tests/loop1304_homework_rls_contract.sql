@@ -159,7 +159,7 @@ begin
  end if;
  if (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000001') <> 0
    or (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000003') <> 1 then
-  raise exception 'Student can read another student's contest entry or cannot read their own';
+  raise exception 'Student can read another student contest entry or cannot read their own';
  end if;
  if (select count(*) from quran_academy.memorization_contests where id='a9000000-0000-4000-8000-000000000001') <> 1
    or (select count(*) from quran_academy.memorization_contests where id='a9000000-0000-4000-8000-000000000002') <> 0 then
