@@ -153,3 +153,11 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 - Keep React components, hooks, state, JSX, and route wiring in App.tsx. No rewrite and no UI change.
 - The extracted module may depend only on the existing sync timezone converter, existing formatter utilities and language source; it must not add a new runtime dependency.
 - Re-run TypeScript build and all session/meeting/role contracts on the exact new head. If import or behavior parity fails, revert this extraction on the same branch rather than papering over it.
+
+
+## WIRD-073 next extraction — timezone conversion service (before code change)
+
+- Move the pure `academyLocalDateTimeToUtc` implementation out of the 1,520-line sync facade into `lib/timezone.ts`.
+- Keep the exact exported function name and signature available from `lib/sync.tsx` as a compatibility re-export, so all current callers remain unchanged.
+- Use the extracted module directly from `session-utils.ts` to avoid a new session-utils → sync-facade dependency.
+- Preserve the current Intl-based DST validation and user-facing error messages exactly; no database or behavior change intended.
