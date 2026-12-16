@@ -1,7 +1,7 @@
 /* Shared Bottom Sheet standard — content-sized, bounded, internally scrollable, and above persistent mobile navigation. */
 :root{--wird-bottom-nav-height:0px}
 details.form-disclosure[open][data-os223-presentation="sheet"]>form{
-  max-height:min(80dvh,calc(100dvh - 48px));
+  max-height:min(calc(80dvh - 64px),calc(100dvh - 64px));
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;touch-action:pan-y;
 }
@@ -28,7 +28,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
     width:100vw!important;max-width:100vw!important;
   }
   details.form-disclosure[open][data-os223-presentation="sheet"]>form{
-    max-height:min(80dvh,calc(100dvh - var(--wird-bottom-nav-height) - 48px));
+    max-height:min(calc(80dvh - 64px),calc(100dvh - var(--wird-bottom-nav-height) - 64px));
     padding-bottom:22px;
   }
   body:has(details.form-disclosure[open][data-os223-presentation="sheet"])::before{
