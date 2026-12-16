@@ -162,9 +162,9 @@ drop policy if exists "admins append finance ledger" on quran_academy.finance_le
 revoke insert,update,delete on quran_academy.finance_ledger_entries from anon,authenticated;
 grant select on quran_academy.finance_ledger_entries to authenticated;
 create or replace function private.reject_finance_ledger_mutation()
-returns trigger language plpgsql set search_path='' as $
+returns trigger language plpgsql set search_path='' as $$
 begin raise exception using errcode='42501',message='finance ledger entries are immutable'; end;
-$;
+$$;
 revoke all on function private.reject_finance_ledger_mutation() from public,anon,authenticated;
 drop trigger if exists finance_ledger_immutable on quran_academy.finance_ledger_entries;
 create trigger finance_ledger_immutable before update or delete on quran_academy.finance_ledger_entries
@@ -186,7 +186,7 @@ create or replace function quran_academy.record_manual_finance_entry(
 language plpgsql
 security definer
 set search_path=''
-as $
+as $$
 declare
   created_id uuid;
   source_row quran_academy.finance_ledger_entries%rowtype;
@@ -274,7 +274,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path=''
-as $
+as $$
 declare
   invoice_row quran_academy.invoices%rowtype;
   paid_total numeric(12,2);
@@ -292,7 +292,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 revoke all on function private.validate_payment_balance() from public,anon,authenticated;
 drop trigger if exists validate_payment_balance on quran_academy.payments;
 create trigger validate_payment_balance before insert on quran_academy.payments
@@ -305,7 +305,7 @@ create or replace function quran_academy.record_manual_invoice_payment(
 language plpgsql
 security definer
 set search_path=''
-as $
+as $$
 declare
   invoice_row quran_academy.invoices%rowtype;
   already_recorded uuid;
@@ -362,7 +362,7 @@ begin
   ) returning id into ledger_id;
   return ledger_id;
 end;
-$;
+$$;
 revoke all on function quran_academy.record_manual_invoice_payment(uuid,uuid,numeric,text,text,text) from public,anon;
 grant execute on function quran_academy.record_manual_invoice_payment(uuid,uuid,numeric,text,text,text) to authenticated;
 
@@ -372,7 +372,7 @@ create or replace function quran_academy.reverse_manual_invoice_payment(
 language plpgsql
 security definer
 set search_path=''
-as $
+as $$
 declare
   source_row quran_academy.finance_ledger_entries%rowtype;
   payment_row quran_academy.payments%rowtype;
@@ -427,7 +427,7 @@ begin
     where id=source_row.invoice_id and academy_id=p_academy_id;
   return reversal_id;
 end;
-$;
+$$;
 revoke all on function quran_academy.reverse_manual_invoice_payment(uuid,uuid,text,text,text) from public,anon;
 grant execute on function quran_academy.reverse_manual_invoice_payment(uuid,uuid,text,text,text) to authenticated;
 
