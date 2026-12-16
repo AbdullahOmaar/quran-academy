@@ -189,7 +189,7 @@ for(const role of roles){
       clone.querySelectorAll('.compact-focus-line').forEach(node=>node.remove());
       return clone.innerText;
      });
-     if(/[\\u0600-\\u06FF]/u.test(dashboardText)) throw new Error('Admin overview contains Arabic static UI text in English mode: '+dashboardText.slice(0,500));
+     if(/[\u0600-\u06FF]/u.test(dashboardText)) throw new Error('Admin overview contains Arabic static UI text in English mode: '+dashboardText.slice(0,500));
     }
     if(lang==='en'&&name==='overview'&&(role.key==='student'||role.key==='teacher')){
      const dashboardText=await page.locator('.overview-dashboard-card').allInnerTexts();
