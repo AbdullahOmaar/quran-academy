@@ -80,3 +80,21 @@ Base: `6722b1550df62c9cf9f9ddd4ae8d18dc378d8020` (WIRD-063..067 merged as #203)
 8. Redaction unit tests for monitoring events.
 9. Release SHA and component health proof; manual rollback runbook reviewed.
 10. Push once after local validation, require all checks green on the exact PR head, merge, verify automatic deployment, then run live 390px checks and match `/version.json` to main.
+
+## Implementation status before PR validation
+
+- WIRD-068: the baseline already had route-level React lazy imports for learning modules and selected admin-only screens. Those existing splits are now guarded by a contract test; the existing Vite manifest-based initial JS/CSS budget remains part of the build. The full 390px network/Lighthouse comparison is still pending CI evidence; no reduction percentage is claimed before measurement.
+- WIRD-069: build now generates 320px-max WebP variants for all nine bundled profile avatars at quality 82, and the app requests those variants while retaining original JPEG URLs as compatibility assets. The approved OG artwork remains unchanged; its 1200×630 JPEG is generated and verified below 250KB in the build. Google Fonts uses display=optional to avoid invisible text and late font swaps. BLOCKED-OWNER: a licensed self-hosted Arabic font source still needs owner approval. Legacy OG files remain because old public URLs may already be shared.
+- WIRD-070: added install manifest, scalable icon, service worker, designed offline fallback, and a bilingual offline status banner. Cache policy is restricted to app shell and same-origin hashed static assets; auth, REST, storage, functions, realtime and other private API paths are excluded. No offline write queue or sensitive-data cache is introduced. A 390px Playwright test now covers manifest/icon, shell cache privacy, offline fallback and network recovery.
+- WIRD-071: added a provider-neutral in-memory event contract for client errors, unhandled rejections and health checks. Events contain only allowlisted kind/release/route/role/time; unknown route segments become :id, and query/hash, names, emails, payloads and stack traces are not sent or persisted. No external provider, paid SDK, endpoint or retention store is configured. BLOCKED-OWNER: provider, retention, ingestion and cost decision.
+- WIRD-072: build emits /version.json and /health.json; admin sees a compact version/SHA indicator. Static app is reported separately; Supabase and Edge Functions remain BLOCKED-OWNER because no owner-approved read-only health endpoints/credentials are available. Added a Cloudflare Pages frontend rollback runbook; database rollback is expressly excluded.
+- PR #200 remains untouched. No hosted Supabase DB, migration, auth, storage, queue, or secret changes were made.
+
+### Remaining proof gates (do not mark Passed before CI/live evidence)
+
+1. Exact-head TypeScript/build/full checks and all existing role journeys.
+2. Exact-head PWA offline/online 390px browser test and responsive/axe/Bottom Sheet suites.
+3. Build-generated WebP report and actual byte savings; 390px visual parity for avatar rendering.
+4. Lighthouse mobile before/after and production network request comparison for initial vs role chunks. Existing route-level splits are preserved; no numeric performance gain is claimed until measured.
+5. After merge, automatic Cloudflare Pages deployment, /version.json SHA parity, /health.json, OG image HTTP 200, and live 390px home/login/menu/sheet checks.
+6. Authenticated role-specific live journeys remain BLOCKED-OWNER until the six LIVE_DEMO_* secrets are provided. Monitoring provider/cost/retention and licensed local fonts remain BLOCKED-OWNER.
