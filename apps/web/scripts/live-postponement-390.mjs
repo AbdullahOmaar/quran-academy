@@ -81,6 +81,7 @@ if (missing.length) {
     const sessions = await sessionsResponse.json()
     const target = Array.isArray(sessions) ? sessions.find(row => row.id === sessionId && row.status === 'planned') : null
     if (!target) throw new Error('The owner-designated postponement session is not a planned session visible to the student account.')
+    if (!target.starts_at || new Date(target.starts_at).getTime() <= Date.now()) throw new Error('The owner-designated postponement session must be in the future.')
 
     const disclosure = page.locator('details.form-disclosure').filter({ hasText: 'طلب تأجيل حصة' }).first()
     await disclosure.locator('summary').click()
