@@ -49,7 +49,9 @@ for(const role of ['student','teacher','admin']){
     statusClass:document.querySelector('.lesson-detail-hero .status')?.className||'',
     hasMeetingUrl:[...document.querySelectorAll('a[href]')].some(a=>/meet\\.google|zoom\\.us/.test(a.href)),
     hasHiddenState:Boolean(document.querySelector('.meeting-hidden-state')),
-    hasRoleControls:Boolean(document.querySelector('.teacher-quick-actions')),\n    hasAdminReadOnly:[...document.querySelectorAll('.meeting-hidden-state')].some(el=>el.textContent.includes('عرض إداري للمتابعة فقط')||el.textContent.includes('Read-only administrative view')),\n    hasAdminAssessmentSection:document.body.innerText.includes('سجل الحضور والتقييمات')||document.body.innerText.includes('Attendance and assessment records')
+    hasRoleControls:Boolean(document.querySelector('.teacher-quick-actions')),
+    hasAdminReadOnly:[...document.querySelectorAll('.meeting-hidden-state')].some(el=>el.textContent.includes('عرض إداري للمتابعة فقط')||el.textContent.includes('Read-only administrative view')),
+    hasAdminAssessmentSection:document.body.innerText.includes('سجل الحضور والتقييمات')||document.body.innerText.includes('Attendance and assessment records')
    }));
    if(facts.width>facts.viewport+2)failures.push(role+' '+phase.key+': horizontal overflow '+facts.width);
    if(!facts.title.trim())failures.push(role+' '+phase.key+': missing lesson title');
@@ -58,7 +60,10 @@ for(const role of ['student','teacher','admin']){
    if(phase.status==='active'&&!facts.status.includes('جارية'))failures.push(role+' '+phase.key+': active state missing');
    if(phase.status==='completed'&&!facts.statusClass.includes('done'))failures.push(role+' '+phase.key+': completed state missing');
    if(role==='teacher'&&!facts.hasRoleControls)failures.push('teacher '+phase.key+': teacher workflow controls missing');
-   if(role==='student'&&facts.hasRoleControls)failures.push('student '+phase.key+': teacher controls leaked into student view');\n   if(role==='admin'&&facts.hasRoleControls)failures.push('admin '+phase.key+': teacher controls leaked into admin view');\n   if(role==='admin'&&!facts.hasAdminReadOnly)failures.push('admin '+phase.key+': read-only admin state missing');\n   if(role==='admin'&&!facts.hasAdminAssessmentSection)failures.push('admin '+phase.key+': session attendance/assessment view missing');
+    if(role==='student'&&facts.hasRoleControls)failures.push('student '+phase.key+': teacher controls leaked into student view');
+    if(role==='admin'&&facts.hasRoleControls)failures.push('admin '+phase.key+': teacher controls leaked into admin view');
+    if(role==='admin'&&!facts.hasAdminReadOnly)failures.push('admin '+phase.key+': read-only admin state missing');
+    if(role==='admin'&&!facts.hasAdminAssessmentSection)failures.push('admin '+phase.key+': session attendance/assessment view missing');
    const file=role+'-lesson-'+phase.key+'-390.png';
    await page.screenshot({path:path.join(out,file),fullPage:true});
    console.log(JSON.stringify({role,phase:phase.key,...facts,file}));
