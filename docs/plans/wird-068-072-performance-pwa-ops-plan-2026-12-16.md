@@ -129,3 +129,9 @@ Exact head `a52c2ece619984b6a654a3400717edfc0ba2d65a` passed `npm run build` and
 - The build no longer includes the Framer Motion runtime; existing drawer CSS transforms plus CSS keyframes preserve the drawer/profile-sheet transitions.
 
 The remaining `npm run check` failure is an obsolete G9 test requiring Framer Motion by name. Update the G9 contract to assert the existing drawer transition CSS, profile-sheet rise/backdrop CSS, reduced-motion support, and absence of a Framer Motion import. Keep behavior/visual expectations, not the implementation-library assertion. Then rerun full CI.
+
+## Third CI correction — Bottom Sheet implementation contract
+
+Exact head `68c2d312e6748a04c450adc688a0cfc0e5b5d3e8` has the bundle budget passing at 191.82 KiB initial JS gzip / 37.15 KiB initial CSS gzip. `npm run check` now reaches `bottom-sheet-contract.test.mjs` and fails because that test requires `AnimatePresence` around the profile editor. The editor remains portaled to `document.body`, full-width, internally scrollable and bottom-nav-clear; only its animation implementation changed to CSS keyframes.
+
+Correction: update the stale contract to require the portal, CSS rise/backdrop animation and reduced-motion behavior, not a particular animation library. Preserve every existing sheet geometry, safe-area, nav visibility, and internal-scroll assertion. Rerun all checks.
