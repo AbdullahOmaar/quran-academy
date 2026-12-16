@@ -6,18 +6,18 @@ const scriptDir=path.dirname(fileURLToPath(import.meta.url))
 const sourcePath=path.resolve(scriptDir,'../src/i18n.ts')
 
 function localeKeys(source, locale){
-  const marker=new RegExp('(?:^|\\n)\\s*'+locale+':\\s*\\{','m')
+  const marker=new RegExp('(?:^|\\n)\s*'+locale+':\s*\\{','m')
   const match=marker.exec(source)
   if(!match)throw new Error('Missing locale dictionary: '+locale)
   const start=match.index+match[0].length
   const next=locale==='ar'?'\\n  en: {':'\\n  }\\n}'
   const end=source.indexOf(next,start)
   if(end<0)throw new Error('Cannot locate end of locale dictionary: '+locale)
-  return [...source.slice(start,end).matchAll(/['"]([^'"]+)['"]\\s*:/g)].map(item=>item[1])
+  return [...source.slice(start,end).matchAll(/['"]([^'"]+)['"]\s*:/g)].map(item=>item[1])
 }
 
 export function inspectI18nSource(source){
-  const union=source.match(/export type TranslationKey\\s*=([\\s\\S]*?)export const translations/)
+  const union=source.match(/export type TranslationKey\s*=([\s\S]*?)export const translations/)
   if(!union)throw new Error('TranslationKey union or translations export is missing')
   const keys=[...union[1].matchAll(/['"]([^'"]+)['"]/g)].map(item=>item[1])
   if(!keys.length)throw new Error('TranslationKey union is empty')
