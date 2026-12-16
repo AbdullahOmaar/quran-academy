@@ -38,7 +38,7 @@ assert.ok(/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation\]
 assert.ok(standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!important'), 'shared sheet is content-sized and bottom-anchored at the top edge of the bottom navigation');
 assert.ok(standard.includes('bottom:var(--wird-bottom-nav-height)!important'), 'profile and lesson sheets rise from above the bottom navigation');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav'), 'the mobile navigation remains visible for ordinary sheets');
-assert.ok(standard.includes('.mobile-bottom-nav{') && standard.includes('z-index:1400!important'), 'persistent mobile navigation keeps its stable shell stacking level without covering drawer controls');
+assert.ok(standard.includes('.mobile-bottom-nav{') && standard.includes('position:fixed!important;z-index:2147483000!important') && standard.includes('pointer-events:auto!important;isolation:isolate!important'), 'persistent mobile navigation is a top interaction layer above the Bottom Sheet');
 assert.ok(styles.includes('body:has(#academy-drawer.sidebar.open) .mobile-bottom-nav{z-index:60!important'), 'the persistent nav yields pointer hits to an open drawer while staying above Bottom Sheets otherwise');
 assert.ok(standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!important'), 'the sheet ends at the top edge of the persistent navigation rather than extending behind its hit area');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav'), 'only the intentionally full-page editor may hide mobile navigation');
@@ -70,5 +70,5 @@ assert.ok(standard.includes('bottom:auto!important') && standard.includes('max-h
 assert.ok(standard.includes('z-index:1500!important'), 'notification popover layers above the app without changing bottom navigation');
 
 assert.ok(standard.includes('bottom:auto!important') && standard.includes('max-height:min(68dvh'), 'notification popover opens below the bell with bounded internal scrolling');
-assert.ok(standard.includes('z-index:1400!important') && standard.includes('z-index:1301!important'), 'persistent mobile navigation stays above open sheet surfaces and remains hit-testable during internal scrolling');
+assert.ok(standard.includes('z-index:2147483000!important') && standard.includes('z-index:1301!important'), 'persistent mobile navigation stays above open sheet surfaces and remains hit-testable during internal scrolling');
 assert.ok(standard.includes('z-index:1500!important'), 'notification popover layers above the app without covering the bottom navigation');
