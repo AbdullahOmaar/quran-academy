@@ -1,5 +1,15 @@
 /* Wird Academy — unified form, typography and card system */
 :root{
+  /* Component-owned type scale: preserve the Nusuk-like hierarchy without global element overrides. */
+  --wird-font-xs:9px;
+  --wird-font-sm:11px;
+  --wird-font-md:12px;
+  --wird-font-lg:14px;
+  --wird-font-xl:21px;
+  --wird-font-2xl:26px;
+  --wird-font-weight-regular:400;
+  --wird-font-weight-medium:600;
+  --wird-font-weight-bold:700;
   --ui-ink:#193d3b;
   --ui-muted:#71827a;
   --ui-border:#e6e8df;
@@ -14,7 +24,7 @@ button,input,select,textarea{font-family:Alexandria,sans-serif}
 input,select,textarea{accent-color:var(--teal)}
 /* Consistent field labels and comfortable input sizing */
 .login-card label,.admin-form label,.form-panel label,.fb-edit-panel label,.assessment-grid label,.quick-fields label{
-  gap:9px;margin-bottom:16px;color:#526b60;font-size:11px;font-weight:600;line-height:1.7
+  gap:9px;margin-bottom:16px;color:#526b60;font-size:var(--wird-font-sm);font-weight:600;line-height:1.7
 }
 .login-card input,.admin-form input,.admin-form select,.form-panel input,.form-panel textarea,
 .fb-edit-panel input,.fb-edit-panel textarea,.assessment-grid select,.quick-fields select,
@@ -49,15 +59,15 @@ input[type="checkbox"],input[type="radio"]{width:16px;height:16px;min-height:16p
 .form-hint{font-size:9px;line-height:1.9}
 .form-error{border-radius:10px;padding:10px 12px;background:#fff1ed;color:#a44f44;font-size:10px;line-height:1.8}
 /* More readable hierarchy while retaining Alexandria and the approved green/gold palette */
-.dash-title h1{font-size:26px;line-height:1.55;font-weight:700;color:#193d3b}
+.dash-title h1{font-size:var(--wird-font-2xl);line-height:1.55;font-weight:700;color:#193d3b}
 .dash-title p,.login-card>p{font-size:11px;line-height:1.9}
-.panel h3,.panel-head h3,.admin-form h3{font-size:13px;line-height:1.7;font-weight:700;color:#25483f}
+.panel h3,.panel-head h3,.admin-form h3{font-size:var(--wird-font-lg);line-height:1.7;font-weight:700;color:#25483f}
 .stat-card small,.upcoming-info span,.upcoming-info small,.today-wird small,
-.class-info small,.student-row small,.person-row small,.review-item small{font-size:9px;line-height:1.8}
-.stat-card b{font-size:21px;font-weight:700}
-.side-nav a{font-size:11px}
-.app-topbar b{font-size:13px}
-.btn{font-size:11px;min-height:40px}
+.class-info small,.student-row small,.person-row small,.review-item small{font-size:var(--wird-font-xs);line-height:1.8}
+.stat-card b{font-size:var(--wird-font-xl);font-weight:700}
+.side-nav a{font-size:var(--wird-font-sm)}
+.app-topbar b{font-size:var(--wird-font-lg)}
+.btn{font-size:var(--wird-font-sm);min-height:40px}
 .btn.small{min-height:36px}
 /* Unified cards: quiet borders, warm white surfaces and restrained elevation */
 .panel,.stat-card,.journal-card,.rating-summary,.chat-panel,.admin-chat-list,
@@ -88,7 +98,7 @@ input[type="checkbox"],input[type="radio"]{width:16px;height:16px;min-height:16p
 .request-main p,.request-main small{font-size:10px;line-height:1.9}
 .session-admin-row small{font-size:9px;line-height:1.9}
 @media(max-width:720px){
-  .dash-title h1{font-size:21px}
+  .dash-title h1{font-size:var(--wird-font-xl)}
   .panel{padding:17px;border-radius:14px}
   .fb-card,.fb-edit-panel{padding:15px;border-radius:14px}
   .login-card{border-radius:18px}
