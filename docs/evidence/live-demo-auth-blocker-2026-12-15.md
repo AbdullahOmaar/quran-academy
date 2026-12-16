@@ -139,3 +139,27 @@ Important presentation caveat: all five session rows are explicitly titled `DEMO
 5. Social/profile: use the nine published posts only if the authenticated role UI actually renders them and role visibility is verified.
 
 Data readiness: **populated enough for a read-only assignment workflow; not ready to promise a future live lesson without scheduling/owner approval**.
+
+
+## Exact live preflight refresh — 2026-12-16
+
+The current production workflow is [run 49710340706](https://github.com/AbdullahOmaar/quran-academy/actions/runs/49710340706), on deployed SHA `7a0828fa4698629c5728b7609dafc40f8b77f165`. Its overall conclusion is SUCCESS, but authenticated role steps are explicitly SKIPPED:
+
+- `Verify authenticated G3 desktop English student, teacher and admin role matrix`: SKIPPED.
+- `Verify authenticated student, teacher and admin demo at 390px`: SKIPPED.
+- `Record authenticated G3 desktop owner-secret blocker`: SUCCESS.
+
+Artifact `live-filled-demo-390` ID `16958458785` was downloaded and inspected. Its `preflight.json` records `status=blocked_owner_secrets`, `authenticatedVerification=not_run`, origin `https://wirdacademy.pages.dev`, viewport/document/body width 390, and exactly these missing owner-managed secret names:
+
+- `LIVE_DEMO_STUDENT_EMAIL`
+- `LIVE_DEMO_STUDENT_PASSWORD`
+- `LIVE_DEMO_TEACHER_EMAIL`
+- `LIVE_DEMO_TEACHER_PASSWORD`
+- `LIVE_DEMO_ADMIN_EMAIL`
+- `LIVE_DEMO_ADMIN_PASSWORD`
+
+The evidence supports the precise statement: **the workflow preflight did not start authenticated verification because all six expected Actions secrets were absent**. It does not support saying the three production logins passed, or that the eventual credentials/session will work once configured. No demo/localStorage login, account creation, password reset, credential mutation, or impersonation was attempted.
+
+Public production checks are distinct and passed: live home 390px AR/EN; public desktop English 1440px; exact deployed JS bundle path/byte parity. Local seeded role journeys are also distinct and passed in run 49710321796, but they are not authenticated production proof.
+
+Owner action: configure the six existing secrets securely in GitHub repository Settings → Secrets and variables → Actions. Do not paste passwords into chat or source control. Then rerun the existing live verification workflow. Keep authenticated role acceptance OPEN until it proves successful Supabase Auth token responses, expected account identity/role, live REST data, and role-route screenshots.
