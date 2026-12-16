@@ -9,7 +9,7 @@ const styles = readStyleSource();
 const standard = readFileSync('src/bottom-sheet-standard.css', 'utf8');
 const main = readFileSync('src/main.tsx', 'utf8');
 const plans = readFileSync('src/PlansAdmin.tsx', 'utf8');
-const sync = readFileSync('src/lib/sync.tsx', 'utf8');
+const syncPublic = readFileSync('src/lib/sync-public.ts', 'utf8');
 const liveSheetTest = readFileSync('scripts/live-home-390.mjs', 'utf8');
 const forms = app.split('<details className="form-disclosure').length - 1;
 assert.equal(forms, 12, 'all 12 remaining form disclosures, including social-profile variants, are covered');
@@ -60,7 +60,7 @@ assert.ok(main.includes("controls.length>=7?'page':'sheet'"), 'only genuinely cr
 assert.ok(main.includes('Five-field workflows still fit a bounded, internally scrollable sheet; crowded editors stay full-page.') && main.includes("controls.length>=7?'page':'sheet'"), 'five-field workflows remain bounded sheets while crowded editors retain a page surface');
 assert.ok(styles.includes('details.form-disclosure[open][data-os223-presentation="page"]'), 'full-page form presentation uses the existing OS-223 surface');
 assert.ok(publicSections.includes('loadAcademyPlans(true)') && app.includes("from './PublicSiteSections'") && app.includes('<PublicPlans'), 'public plans are loaded dynamically from active admin-managed plans in the extracted public-site module');
-assert.ok(sync.includes(".from('plans').select(") && sync.includes(".from('plans').update(row)") && sync.includes(".from('plans').insert(row)"), 'admin plan values are read and written through the canonical plans table');
+assert.ok(syncPublic.includes(".from('plans').select(") && syncPublic.includes(".from('plans').update(row)") && syncPublic.includes(".from('plans').insert(row)"), 'admin plan values are read and written through the canonical plans table');
 const subscriptionTable = plans.split('<div className="panel plan-subscriptions">')[1] || '';
 assert.equal((subscriptionTable.match(/onClick=\{\(\)=>void consume\(s\.studentId\)\}/g) || []).length, 1, 'each subscription row exposes exactly one session-deduction action');
 assert.doesNotMatch(subscriptionTable, /deducting===s\.studentId|void deduct\(s\.studentId\)/, 'duplicate session-deduction controls are not rendered');
