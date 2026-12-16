@@ -23,7 +23,7 @@ test('test-only pseudo locale can be generated from keys without adding producti
   const {keys}=inspectI18nSource(source)
   const qps=Object.fromEntries(keys.map(key=>[key,translateTestLocale('qps',key)]))
   assert.deepEqual(Object.keys(qps).sort(),[...keys].sort())
-  assert.equal(qps['nav.overview'],'［OOveerviiew］')
+  assert.equal(qps['nav.overview'],'［OOveerviieew］')
   assert.notEqual(qps['nav.overview'],translateTestLocale('en','nav.overview'))
   assert.equal(translateTestLocale('ar','nav.overview'),'نظرة عامة')
 })
