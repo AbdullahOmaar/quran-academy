@@ -1131,3 +1131,63 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
 /* WIRD-067: never dim locked achievement text through parent opacity. */
 .achievement-card.locked{opacity:1!important}
 .achievement-card.locked .achievement-icon{background:#edf2ed;color:#52645a}
+
+
+/* WIRD-063/067: stable mobile app-bar geometry — only the greeting may shrink. */
+@media(max-width:720px){
+  .app-topbar{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:8px!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  .app-topbar>div:first-of-type{
+    flex:1 1 0%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    overflow:hidden!important;
+  }
+  .app-topbar .top-actions{
+    display:flex!important;
+    flex:0 0 auto!important;
+    flex-shrink:0!important;
+    align-items:center!important;
+    gap:8px!important;
+    min-width:max-content!important;
+    white-space:nowrap!important;
+  }
+  .app-topbar .top-actions>.top-avatar-button,
+  .app-topbar .top-actions>.notification-wrap,
+  .app-topbar .top-actions>.top-translate-toggle{
+    box-sizing:border-box!important;
+    width:34px!important;
+    min-width:34px!important;
+    max-width:34px!important;
+    height:36px!important;
+    flex:0 0 34px!important;
+    flex-shrink:0!important;
+  }
+  .app-topbar .top-actions>.notification-wrap .top-icon{
+    box-sizing:border-box!important;
+    width:34px!important;
+    min-width:34px!important;
+    height:36px!important;
+    flex:0 0 34px!important;
+  }
+  .app-topbar .topbar-greeting{
+    display:flex!important;
+    flex-wrap:wrap!important;
+    align-items:center!important;
+    gap:0 4px!important;
+    min-width:0!important;
+    max-width:100%!important;
+    overflow-wrap:anywhere!important;
+  }
+  .app-topbar .topbar-greeting-name,
+  .app-topbar .topbar-username{
+    min-width:0!important;
+    overflow-wrap:anywhere!important;
+  }
+}
