@@ -172,6 +172,21 @@ export async function sendAcademyNotification(input: { recipientEmail: string | 
   if (error) throw new Error(error.message || localized(localized('تعذر إرسال الإشعار.','Could not send the notification.'),'Could not send the notification.'))
 }
 
+/** Enqueue one authenticated 15-minute reminder; the database idempotency key prevents duplicates across tabs/devices. */
+export async function enqueueAcademySessionReminder(sessionId: string): Promise<boolean> {
+  const config = readConfig()
+  if (!config) throw new Error(localized('تذكيرات الحصص غير مهيأة في هذه البيئة.','Class reminders are not configured in this environment.'))
+  const client = getClient(config)
+  const { data: { user }, error: authError } = await client.auth.getUser()
+  if (authError || !user) throw new Error(localized('سجّل الدخول لتفعيل تذكيرات الحصص.','Sign in to schedule class reminders.'))
+  const { data, error } = await client.rpc('enqueue_session_reminder', {
+    p_academy_id: config.academyId,
+    p_session_id: sessionId,
+  })
+  if (error) throw new Error(error.message || localized('تعذر جدولة تذكير الحصة.','Could not schedule the class reminder.'))
+  return data === true
+}
+
 /** A read receipt is unique per notification and authenticated account. */
 export async function markAcademyNotificationRead(notificationId: string): Promise<void> {
   const { client } = getNotificationContext()
@@ -259,6 +274,31 @@ export async function sendAcademyChatMessage(input: { studentId: string; teacher
     .select('id,sender_id,body,created_at').single()
   if (error || !data) throw new Error(error?.message || localized('تعذر إرسال الرسالة.','Could not send the message.'))
   return { id: data.id, senderId: data.sender_id, body: data.body, createdAt: data.created_at, isOwn: true }
+}
+
+/** Submit one student rating for the exact completed session; the server keeps it hidden until admin approval. */
+export async function submitAcademyTeacherReview(input: { sessionId: string; studentId: string; teacherId: string; rating: number; comment: string }): Promise<{ id: string; createdAt: string }> {
+  if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5) {
+    throw new Error(localized('اختر تقييمًا من نجمة إلى خمس نجوم.','Choose a rating from one to five stars.'))
+  }
+  const comment = input.comment.trim()
+  if (comment.length > 500) throw new Error(localized('التعليق أطول من الحد المسموح.','The review comment is too long.'))
+  const config = readConfig()
+  if (!config) throw new Error(localized('إرسال تقييم المعلم غير مهيأ في هذه البيئة.','Teacher reviews are not configured in this environment.'))
+  const client = getClient(config)
+  const { data: { user }, error: authError } = await client.auth.getUser()
+  if (authError || !user) throw new Error(localized('سجّل الدخول لإرسال تقييم المعلم.','Sign in to submit a teacher review.'))
+  const { data, error } = await client.from('teacher_reviews').insert({
+    academy_id: config.academyId,
+    student_id: input.studentId,
+    teacher_id: input.teacherId,
+    session_id: input.sessionId,
+    rating: input.rating,
+    comment,
+    is_visible: false,
+  }).select('id,created_at').single()
+  if (error || !data) throw new Error(error?.message || localized('تعذر إرسال تقييم المعلم.','Could not submit the teacher review.'))
+  return { id: data.id, createdAt: data.created_at }
 }
 
 export async function uploadAccountMedia(kind: ProfileMediaKind, file: File): Promise<string> {
