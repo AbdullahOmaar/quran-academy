@@ -56,7 +56,7 @@ assert.ok(css.includes('academy-sheet-rise'), 'sheet entrance animation exists')
 assert.ok(css.includes('env(safe-area-inset-bottom)'), 'safe-area inset is respected');
 assert.ok(css.includes('overscroll-behavior:contain'), 'sheet scroll is contained');
 assert.ok(css.includes('prefers-reduced-motion:reduce'), 'reduced-motion preference is respected');
-assert.ok(plans.includes('<details className="form-disclosure plan-editor-disclosure" open') && (plans.match(/<label(?:\\s|>)/g) || []).length >= 7 && main.includes("controls.length>=7?'page':'sheet'"), 'the crowded plan editor is promoted to a dedicated page rather than compressed into a Bottom Sheet');
+assert.ok(plans.includes('<details className="form-disclosure plan-editor-disclosure" open') && (plans.split('<label').length - 1) >= 7 && main.includes("controls.length>=7?'page':'sheet'"), 'the crowded plan editor is promoted to a dedicated page rather than compressed into a Bottom Sheet');
 assert.ok(plans.includes('<form className="panel plan-editor" onSubmit='), 'plan editor keeps native form submission inside its dedicated page surface');
 assert.ok(main.includes("controls.length>=7?'page':'sheet'"), 'crowded forms use a dedicated page while compact forms remain Bottom Sheets');
 assert.ok(main.includes('Compact forms use bounded Bottom Sheets; crowded editors become dedicated page surfaces.'), 'crowded forms leave the sheet pattern and open as dedicated page surfaces');
