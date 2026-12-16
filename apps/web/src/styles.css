@@ -442,6 +442,8 @@ body[data-theme="dark"] .compact-date{border-color:#344b42;color:#9aafa5}
 #academy-drawer.sidebar{position:fixed!important;top:0!important;bottom:0!important;left:0!important;right:auto!important;inset-inline-start:auto!important;inset-inline-end:auto!important;visibility:hidden!important;pointer-events:none!important;z-index:70!important;}
 #academy-drawer.sidebar.open{visibility:visible!important;pointer-events:auto!important;}
 #academy-drawer.sidebar-scrim{z-index:65!important;}
+/* The nav must stay above Bottom Sheets, but yield its hit area to the open drawer. */
+body:has(#academy-drawer.sidebar.open) .mobile-bottom-nav{z-index:60!important;}
 
 
 /* Use a font with complete Arabic-Indic numeral glyphs; Arial caused zero to fall back as a dot. */

@@ -149,9 +149,24 @@ try {
       form.scrollTop = form.scrollHeight;
       const scrollTop = form.scrollTop;
       const navPoint = document.elementFromPoint(navRect.left + navRect.width / 2, navRect.top + navRect.height / 2);
+      const navPointRect = navPoint?.getBoundingClientRect();
+      const navPointStyle = navPoint ? getComputedStyle(navPoint) : null;
+      const navPointInfo = navPoint ? {
+        tagName: navPoint.tagName,
+        id: navPoint.id,
+        className: typeof navPoint.className === 'string' ? navPoint.className : String(navPoint.className),
+        position: navPointStyle?.position,
+        zIndex: navPointStyle?.zIndex,
+        rect: navPointRect ? { left: navPointRect.left, top: navPointRect.top, right: navPointRect.right, bottom: navPointRect.bottom } : null
+      } : null;
+      const navRectAtScroll = nav.getBoundingClientRect();
       const navReceivesHitAfterScroll = Boolean(navPoint && (navPoint === nav || nav.contains(navPoint)));
       form.scrollTop = 0;
-      return { scrollHeight: form.scrollHeight, clientHeight: form.clientHeight, maxScrollTop, scrollTop, navReceivesHitAfterScroll };
+      return {
+        scrollHeight: form.scrollHeight, clientHeight: form.clientHeight, maxScrollTop, scrollTop,
+        navReceivesHitAfterScroll, navPointInfo,
+        navRectAtScroll: { left: navRectAtScroll.left, top: navRectAtScroll.top, right: navRectAtScroll.right, bottom: navRectAtScroll.bottom }
+      };
     });
     // Wait for the route containing block to be neutralized and the sheet-rise motion to settle.
     await page.waitForFunction(() => {
@@ -173,19 +188,53 @@ try {
       const style = getComputedStyle(form);
       return {
         viewport: innerWidth,
-        overlay: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width },
+        overlay: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height, maxAllowedHeight: innerHeight * 0.8 },
         form: { left: formRect.left, right: formRect.right, bottom: formRect.bottom, overflowY: style.overflowY, overscroll: style.overscrollBehavior, scrollHeight: form.scrollHeight, clientHeight: form.clientHeight },
         bottomNav: { top: navRect.top, bottom: navRect.bottom, visible: getComputedStyle(nav).display !== 'none' && getComputedStyle(nav).visibility !== 'hidden' },
         bottomNavReceivesHit: Boolean(navPoint && (navPoint === nav || nav.contains(navPoint)))
       };
     });
     geometry.scrollEvidence = scrollEvidence;
-    if (geometry.viewport !== 390 || Math.abs(geometry.overlay.left) > 1 || Math.abs(geometry.overlay.right - 390) > 1 || Math.abs(geometry.form.bottom - geometry.bottomNav.top) > 2 || geometry.form.overflowY !== 'auto' || geometry.form.overscroll !== 'contain' || !geometry.bottomNav.visible || !geometry.bottomNavReceivesHit || scrollEvidence.maxScrollTop <= 0 || scrollEvidence.scrollTop <= 0 || !scrollEvidence.navReceivesHitAfterScroll) {
+    if (geometry.viewport !== 390 || Math.abs(geometry.overlay.left) > 1 || Math.abs(geometry.overlay.right - 390) > 1 || geometry.overlay.height > geometry.overlay.maxAllowedHeight + 2 || Math.abs(geometry.form.bottom - geometry.bottomNav.top) > 2 || geometry.form.overflowY !== 'auto' || geometry.form.overscroll !== 'contain' || !geometry.bottomNav.visible || !geometry.bottomNavReceivesHit || scrollEvidence.maxScrollTop <= 0 || scrollEvidence.scrollTop <= 0 || !scrollEvidence.navReceivesHitAfterScroll) {
       throw new Error('Live admin Bottom Sheet violates the owner 390px contract: ' + JSON.stringify(geometry));
     }
     await page.screenshot({ path: path.join(out, 'live-admin-notifications-sheet-390.png'), fullPage: false });
     liveBottomSheet = { status: 'passed_demo_fixture_visual_only_not_authenticated_production', expectedBundle, observedBundles, geometry };
     await page.keyboard.press('Escape');
+
+    // Notifications must be a compact popover anchored below the bell, never a Bottom Sheet.
+    const bell = page.locator('.notification-wrap .top-icon').first();
+    await bell.waitFor({ state: 'visible' });
+    await bell.click();
+    const popover = page.locator('.notification-popover').first();
+    await popover.waitFor({ state: 'visible' });
+    const notificationPopover = await page.evaluate(() => {
+      const panel = document.querySelector('.notification-popover');
+      const bell = document.querySelector('.notification-wrap .top-icon');
+      const nav = document.querySelector('.mobile-bottom-nav');
+      const rect = panel.getBoundingClientRect();
+      const bellRect = bell.getBoundingClientRect();
+      const navRect = nav.getBoundingClientRect();
+      const panelStyle = getComputedStyle(panel);
+      const navPoint = document.elementFromPoint(navRect.left + navRect.width / 2, navRect.top + navRect.height / 2);
+      return {
+        panel: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height },
+        bell: { left: bellRect.left, top: bellRect.top, right: bellRect.right, bottom: bellRect.bottom },
+        nav: { top: navRect.top, bottom: navRect.bottom, visible: getComputedStyle(nav).display !== 'none' && getComputedStyle(nav).visibility !== 'hidden' },
+        position: panelStyle.position, borderRadius: panelStyle.borderRadius,
+        navReceivesHit: Boolean(navPoint && (navPoint === nav || nav.contains(navPoint)))
+      };
+    });
+    if (notificationPopover.panel.width > 320 || notificationPopover.panel.height > innerHeight * .70 ||
+        notificationPopover.panel.top < notificationPopover.bell.bottom ||
+        notificationPopover.panel.bottom >= notificationPopover.nav.top ||
+        notificationPopover.position !== 'absolute' || !notificationPopover.nav.visible ||
+        !notificationPopover.navReceivesHit) {
+      throw new Error('Live notification popover does not match compact bell-anchored 390px contract: ' + JSON.stringify(notificationPopover));
+    }
+    await page.screenshot({ path: path.join(out, 'live-notification-popover-390.png'), fullPage: false });
+    await bell.click();
+    liveBottomSheet.notificationPopover = { status: 'passed_demo_fixture_visual_only_not_authenticated_production', geometry: notificationPopover };
   }
   if (errors.length) throw new Error('Live page runtime errors: ' + JSON.stringify(errors));
   fs.writeFileSync(path.join(out, 'live-home-390.json'), JSON.stringify({ origin, status: response.status(), scriptBundles, arabic, english, login, quickAccess, liveBottomSheet, errors }, null, 2));

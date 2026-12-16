@@ -31,14 +31,19 @@ assert.ok(standard.includes('calc(80dvh - 64px)'), 'the shared form sheet cap ac
 assert.ok(standard.includes('overflow-y:auto'), 'sheet content scrolls internally');
 assert.ok(liveSheetTest.includes('liveSheetScrollProbe') && liveSheetTest.includes('form.scrollTop = form.scrollHeight') && liveSheetTest.includes('scrollTop <= 0'), 'live 390px Bottom Sheet fixture forces overflow and rejects a non-moving internal scroll container');
 assert.ok(liveSheetTest.includes('process.env.LIVE_EXPECTED_BUNDLE || new URL(builtScript[2], origin).pathname'), 'live bundle parity prefers the production bundle recorded before the demo-fixture build');
+assert.ok(liveSheetTest.includes('navPointInfo') && liveSheetTest.includes('navRectAtScroll'), 'live scroll failures record the actual nav hit target and nav geometry after scrolling');
+assert.ok(liveSheetTest.includes('maxAllowedHeight: innerHeight * 0.8') && liveSheetTest.includes('geometry.overlay.height > geometry.overlay.maxAllowedHeight'), 'live 390px verification rejects a sheet taller than eighty percent of the viewport');
 assert.ok(standard.includes('--wird-bottom-nav-height'), 'the persistent navigation height is the shared sheet clearance token');
 assert.ok(/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation\]\) \.route-transition\s*\{\s*transform:none!important;\s*\}/.test(standard), 'both sheet and full-page disclosures remove the Framer Motion transform that would redefine their fixed viewport containing block');
 assert.ok(standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!important'), 'shared sheet is content-sized and bottom-anchored at the top edge of the bottom navigation');
 assert.ok(standard.includes('bottom:var(--wird-bottom-nav-height)!important'), 'profile and lesson sheets rise from above the bottom navigation');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav'), 'the mobile navigation remains visible for ordinary sheets');
+assert.ok(standard.includes('.mobile-bottom-nav{') && standard.includes('z-index:1400!important'), 'persistent mobile navigation keeps its stable shell stacking level without covering drawer controls');
+assert.ok(styles.includes('body:has(#academy-drawer.sidebar.open) .mobile-bottom-nav{z-index:60!important'), 'the persistent nav yields pointer hits to an open drawer while staying above Bottom Sheets otherwise');
+assert.ok(standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!important'), 'the sheet ends at the top edge of the persistent navigation rather than extending behind its hit area');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav'), 'only the intentionally full-page editor may hide mobile navigation');
 assert.ok(standard.includes('.profile-edit-bottom-sheet') && standard.includes('.lesson-bottom-sheet[open]'), 'profile and lesson surfaces share the same standard');
-assert.ok(standard.includes('.notification-popover') && standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!important') && standard.includes('z-index:1301!important'), 'mobile admin notifications rise above, never over, the persistent bottom navigation');
+assert.ok(standard.includes('.notification-popover') && standard.includes('top:calc(100% + 10px)!important') && standard.includes('width:min(290px,calc(100vw - 32px))!important') && standard.includes('z-index:1500!important'), 'mobile notifications are a compact bell-anchored popover, not a Bottom Sheet');
 assert.ok(standard.includes('body:has(.lesson-bottom-sheet[open])::before') && standard.includes('box-shadow:0 -12px 40px'), 'lesson backdrop stops above the bottom navigation instead of using a full-screen spread shadow');
 assert.ok(app.includes("const attendanceSheet=<details") && app.includes("const recitationSheet=<details") && app.includes("{activeSheet==='attendance'?createPortal(attendanceSheet,document.body):attendanceSheet}") && app.includes("{activeSheet==='recitation'?createPortal(recitationSheet,document.body):recitationSheet}"), 'only the active lesson sheet is portaled; inactive summaries stay in the original action panel');
 assert.ok(styles.includes('overscroll-behavior:contain') && styles.includes('-webkit-overflow-scrolling:touch'), 'sheet scroll stays inside the sheet on mobile');
@@ -49,7 +54,8 @@ assert.ok(css.includes('overscroll-behavior:contain'), 'sheet scroll is containe
 assert.ok(css.includes('prefers-reduced-motion:reduce'), 'reduced-motion preference is respected');
 assert.ok(plans.includes('<details className="form-disclosure plan-editor-disclosure" open'), 'the crowded plan editor opens as a full-page form surface');
 assert.ok(plans.includes('<form className="panel plan-editor" onSubmit='), 'plan editor uses native form submission inside the shared form surface');
-assert.ok(main.includes("controls.length>=5?'page':'sheet'"), 'shared form policy promotes crowded forms to a page');
+assert.ok(main.includes("controls.length>=7?'page':'sheet'"), 'only genuinely crowded forms with seven or more controls become full pages');
+assert.ok(main.includes('Five-field workflows') && main.includes('Reserve the dedicated full-page editor'), 'five-field reschedule workflows remain bounded sheets while crowded editors retain a page surface');
 assert.ok(styles.includes('details.form-disclosure[open][data-os223-presentation="page"]'), 'full-page form presentation uses the existing OS-223 surface');
 assert.ok(app.includes('loadAcademyPlans(true)'), 'public plans are loaded dynamically from active admin-managed plans');
 assert.ok(sync.includes(".from('plans').select(") && sync.includes(".from('plans').update(row)") && sync.includes(".from('plans').insert(row)"), 'admin plan values are read and written through the canonical plans table');
@@ -58,3 +64,11 @@ assert.equal((subscriptionTable.match(/onClick=\{\(\)=>void consume\(s\.studentI
 assert.doesNotMatch(subscriptionTable, /deducting===s\.studentId|void deduct\(s\.studentId\)/, 'duplicate session-deduction controls are not rendered');
 assert.doesNotMatch(plans, /e instanceof Error\?e\.message/, 'plan administration does not expose raw backend errors');
 console.log('PASS: all form disclosures, the plan editor full-page surface, and admin-managed dynamic pricing follow the shared contract.');
+
+assert.ok(standard.includes('top:calc(100% + 10px)!important') && standard.includes('width:min(290px,calc(100vw - 32px))!important'), 'notifications render as a compact bell-anchored popover, not a full-width sheet');
+assert.ok(standard.includes('bottom:auto!important') && standard.includes('max-height:min(68dvh'), 'notification popover opens below the bell with a bounded internal scroll region');
+assert.ok(standard.includes('z-index:1500!important'), 'notification popover layers above the app without changing bottom navigation');
+
+assert.ok(standard.includes('bottom:auto!important') && standard.includes('max-height:min(68dvh'), 'notification popover opens below the bell with bounded internal scrolling');
+assert.ok(standard.includes('z-index:1400!important') && standard.includes('z-index:1301!important'), 'persistent mobile navigation stays above open sheet surfaces and remains hit-testable during internal scrolling');
+assert.ok(standard.includes('z-index:1500!important'), 'notification popover layers above the app without covering the bottom navigation');

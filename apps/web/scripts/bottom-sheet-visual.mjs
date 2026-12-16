@@ -101,8 +101,12 @@ try{
   const notification=page.locator('.notification-popover');
   await notification.waitFor({state:'visible'});
   const notificationGeometry=await assertSheetAboveNav(notification,'Admin notifications');
-  const notificationMetrics=await notification.evaluate(el=>({position:getComputedStyle(el).position,top:getComputedStyle(el).top,bottom:getComputedStyle(el).bottom,maxHeight:getComputedStyle(el).maxHeight,overflowY:getComputedStyle(el).overflowY,width:el.getBoundingClientRect().width}));
-  if(notificationMetrics.position!=='fixed'||Math.abs(parseFloat(notificationMetrics.bottom)-(844-notificationGeometry.bottomNav.y))>1||!['auto','scroll'].includes(notificationMetrics.overflowY)||notificationMetrics.width!==390)throw new Error('Admin notifications do not follow the mobile Bottom Sheet contract: '+JSON.stringify({notificationMetrics,notificationGeometry}));
+  const notificationMetrics=await notification.evaluate(el=>{
+    const rect=el.getBoundingClientRect();
+    const bell=document.querySelector('.notification-wrap .top-icon').getBoundingClientRect();
+    return {position:getComputedStyle(el).position,top:getComputedStyle(el).top,bottom:getComputedStyle(el).bottom,maxHeight:getComputedStyle(el).maxHeight,overflowY:getComputedStyle(el).overflowY,width:rect.width,height:rect.height,panelTop:rect.top,panelBottom:rect.bottom,bellBottom:bell.bottom};
+  });
+  if(notificationMetrics.position!=='absolute'||notificationMetrics.width>320||notificationMetrics.height>844*.70||notificationMetrics.panelTop<notificationMetrics.bellBottom||notificationMetrics.panelBottom>=notificationGeometry.bottomNav.y||!['auto','scroll'].includes(notificationMetrics.overflowY))throw new Error('Admin notifications must be a compact bell-anchored popover above the persistent nav, not a Bottom Sheet: '+JSON.stringify({notificationMetrics,notificationGeometry}));
   await page.screenshot({path:path.join(out,'admin-notifications-390.png'),fullPage:false});
   await page.goto('http://127.0.0.1:4173/admin?tab=notifications',{waitUntil:'domcontentloaded'});
   await page.locator('.app-topbar .top-actions').waitFor({state:'visible'});
