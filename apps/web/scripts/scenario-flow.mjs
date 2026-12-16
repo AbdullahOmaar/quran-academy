@@ -8,6 +8,23 @@ const context=await browser.newContext({viewport:{width:1440,height:1000}});
 const page=await context.newPage();const runtimeErrors=[];page.on('pageerror',error=>runtimeErrors.push(error.message));page.setDefaultTimeout(8000);page.setDefaultNavigationTimeout(12000);const evidence=[];
 console.log('SCENARIO START',{origin,timeoutMs:8000,navigationTimeoutMs:12000});
 const check=async(name,fn)=>{console.log('CHECK START',name);await fn();evidence.push(name);console.log('PASS',name)};
+const setSessionRelativeToAcademyNow=async(id,{days=0,minutes=0,status,duration}={})=>page.evaluate(({id,days,minutes,status,duration})=>{
+ const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');
+ const row=rows.find(item=>item.id===id);
+ if(!row)throw new Error('Scheduled session fixture missing: '+id);
+ const instant=new Date();
+ if(days)instant.setDate(instant.getDate()+days);
+ if(minutes)instant.setMinutes(instant.getMinutes()+minutes);
+ const timezone=row.academyTimezone||'Africa/Cairo';
+ const parts=new Intl.DateTimeFormat('en-GB',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(instant);
+ const values=Object.fromEntries(parts.map(part=>[part.type,part.value]));
+ row.academyTimezone=timezone;
+ row.date=values.year+'-'+values.month+'-'+values.day;
+ row.time=values.hour+':'+values.minute;
+ if(status)row.status=status;
+ if(Number.isFinite(duration))row.duration=duration;
+ localStorage.setItem('ward-sessions-v1',JSON.stringify(rows));
+},{id,days,minutes,status,duration});
 const assertFormsClosed=async(label)=>{const states=await page.locator('details.form-disclosure').evaluateAll(nodes=>nodes.map(node=>({open:node.open,summary:node.querySelector('summary')?.textContent?.trim()})));if(states.some(item=>item.open))throw new Error(label+' forms must start closed: '+JSON.stringify(states));const first=page.locator('details.form-disclosure').first();if(await first.count()){await first.locator('summary').click();if(!(await first.evaluate(node=>node.open)))throw new Error(label+' form summary did not open the form');await page.keyboard.press('Escape');if(await first.evaluate(node=>node.open))throw new Error(label+' Escape did not close the form surface');}evidence.push('Closed-by-default form disclosures '+label+' '+states.length);};
 const verifyAllBottomSheets390=async(label)=>{
  const candidates=page.locator('details.form-disclosure');
@@ -216,7 +233,8 @@ try{
   if(await page.locator('html').getAttribute('lang')!=='ar')throw new Error('Translate icon must switch the UI back to Arabic');
   const bell=header.locator('.notification-wrap .top-icon');
   await bell.waitFor();
-  if(await bell.locator('.notification-dot').count()!==1)throw new Error('Outline notification bell must retain its small gold dot');
+  if(await bell.locator('.notification-dot').count()!==0)throw new Error('Zero unread notifications must not display a badge');
+   if(await bell.getAttribute('aria-label')!=='الإشعارات')throw new Error('The notification bell must use its neutral label when the unread count is zero');
   const controlOrder=await header.locator('.top-actions').evaluate(el=>['.top-avatar-button','.notification-wrap','.top-translate-toggle'].map(sel=>[...el.children].indexOf(el.querySelector(sel))));
   if(controlOrder.some(x=>x<0)||!(controlOrder[0]<controlOrder[1]&&controlOrder[1]<controlOrder[2]))throw new Error('RTL app bar action order must be profile, notifications, Translate: '+JSON.stringify(controlOrder));
   if(await header.locator('.top-tools-trigger,.top-tools-menu').count())throw new Error('Dots menu must be removed');
@@ -248,7 +266,7 @@ try{
   await recitationSheet.waitFor();
   if(await page.locator('.quick-recitation').isVisible())throw new Error('Quick recitation form must remain closed until its Bottom Sheet is opened.');
  });
- await check('Session lifecycle blocks early start and allows start inside the configured window',async()=>{await page.evaluate(()=>{const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');const now=new Date();now.setDate(now.getDate()+2);const pad=(v)=>String(v).padStart(2,'0');const target=rows.find(s=>s.id==='session-001');if(!target)throw new Error('session-001 fixture missing');target.date=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());target.time=pad(now.getHours())+':'+pad(now.getMinutes());target.duration=45;target.status='planned';localStorage.setItem('ward-sessions-v1',JSON.stringify(rows))});await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();const start=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});if(!(await start.isDisabled()))throw new Error('A session two days in the future must not be startable');await page.evaluate(()=>{const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');const now=new Date();now.setMinutes(now.getMinutes()-5);const pad=(v)=>String(v).padStart(2,'0');const target=rows.find(s=>s.id==='session-001');target.date=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());target.time=pad(now.getHours())+':'+pad(now.getMinutes());localStorage.setItem('ward-sessions-v1',JSON.stringify(rows))});await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();const ready=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});if(await ready.isDisabled())throw new Error('Session inside the allowed start window should be startable');await ready.click();await page.getByText('الحصة جارية الآن').waitFor()});
+ await check('Session lifecycle blocks early start and allows start inside the configured window',async()=>{await setSessionRelativeToAcademyNow('session-001',{days:2,status:'planned',duration:60});await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();const start=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});if(!(await start.isDisabled()))throw new Error('A session two days in the future must not be startable');await setSessionRelativeToAcademyNow('session-001',{minutes:-5});await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();const ready=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});if(await ready.isDisabled())throw new Error('Session inside the allowed start window should be startable');await ready.click();await page.getByText('الحصة جارية الآن').waitFor()});
  await check('Quick recitation is unavailable before attendance is recorded',async()=>{const button=page.locator('.quick-recitation .quick-save-btn');if(!(await button.isDisabled()))throw new Error('Quick recitation must remain disabled before attendance is recorded.');});
  await check('Teacher records attendance',async()=>{const attendanceSheet=page.locator('.lesson-bottom-sheet').filter({hasText:'تسجيل حضور الطالب'});await attendanceSheet.locator('summary').click();await attendanceSheet.locator('select').selectOption('absent');await attendanceSheet.locator('.quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: غائب').waitFor();const recitation=page.locator('.quick-recitation .quick-save-btn');if(!(await recitation.isDisabled()))throw new Error('An absent student must not receive a quick recitation record.');await attendanceSheet.locator('select').selectOption('present');await attendanceSheet.locator('.quick-save-btn').click();await page.getByText('الحالة المسجلة حاليًا: حاضر').waitFor();await attendanceSheet.locator('summary').click();await page.waitForFunction(()=>!document.querySelector('.lesson-bottom-sheet[open]'))});
  await check('Teacher records one recitation only after attendance in an active session',async()=>{await page.locator('.lesson-bottom-sheet').filter({hasText:'تسجيل نتيجة التسميع'}).locator('summary').click();const button=page.locator('.quick-recitation .quick-save-btn');await button.click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').some(row=>row.sessionId==='session-001'&&row.student==='يوسف محمد'));if(!(await button.isDisabled()))throw new Error('Recitation must be disabled after the first saved result for this student/session');const rows=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').filter(row=>row.sessionId==='session-001'&&row.student==='يوسف محمد'));if(rows.length!==1)throw new Error('Duplicate recitation rows were created: '+rows.length)});
@@ -569,11 +587,11 @@ try{
    const scheduledId=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').find(row=>row.title==='جلسة اختبار صلاحية الجدولة')?.id);
    if(!scheduledId)throw new Error('Admin-created scheduled session is missing before teacher lifecycle proof');
    const chooseSession=async()=>{await page.locator('.teacher-quick-actions .quick-session-select select').first().selectOption(scheduledId)};
-   await page.evaluate(id=>{const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');const row=rows.find(item=>item.id===id);const now=new Date();now.setDate(now.getDate()+2);const pad=v=>String(v).padStart(2,'0');row.date=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());row.time=pad(now.getHours())+':'+pad(now.getMinutes());row.status='planned';localStorage.setItem('ward-sessions-v1',JSON.stringify(rows))},scheduledId);
+   await setSessionRelativeToAcademyNow(scheduledId,{days:2,status:'planned'});
    await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();await chooseSession();
    const early=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});
    if(!(await early.isDisabled()))throw new Error('The exact admin-created session must be blocked before its configured window');
-   await page.evaluate(id=>{const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');const row=rows.find(item=>item.id===id);const now=new Date();now.setMinutes(now.getMinutes()-5);const pad=v=>String(v).padStart(2,'0');row.date=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());row.time=pad(now.getHours())+':'+pad(now.getMinutes());localStorage.setItem('ward-sessions-v1',JSON.stringify(rows))},scheduledId);
+   await setSessionRelativeToAcademyNow(scheduledId,{minutes:-5});
    await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();await chooseSession();
    const ready=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});
    if(await ready.isDisabled())throw new Error('The exact admin-created session must be startable inside its configured window');

@@ -22,18 +22,20 @@ test('class lists link into the dedicated role-specific lesson page',()=>{
  assert.ok(app.includes('to={\`/student/session/\${s.id}\`}'));
  assert.ok(app.includes('to={\`/teacher/session/\${s.id}\`}'));
 });
-test('lesson join action is provider-specific and requires server eligibility',()=>{
+test('lesson join action uses role-aware copy and server eligibility',()=>{
  const start=app.indexOf('function SessionDetailPage');
  const end=app.indexOf('export default function App()',start);
  assert.ok(start>=0&&end>start);
  const page=app.slice(start,end);
- assert.match(app,/function meetingJoinLabel\(provider\?:'zoom'\|'meet'\)/);
+ assert.match(app,/function meetingJoinLabel\(\)/);
  assert.match(app,/function canJoinSession\(session:SessionRecord,verification:/);
  assert.match(page,/verifyAcademySessionMeetingJoin\(session\.id\)/);
- assert.match(page,/meetingJoinLabel\(meetingVerification\.provider/);
+ assert.match(page,/meetingJoinLabel\(\)/);
+assert.match(page,/meetingStateLabel\(session,meetingVerification,isAdmin\)/);
+assert.match(page,/const canJoin=!isAdmin&&canJoinSession\(session,meetingVerification\)/);
  assert.match(page,/href=\{meetingVerification\.joinUrl/);
  assert.doesNotMatch(page,/href=\{[^}]*session\.meetingUrl/);
- assert.match(page,/meeting-link-preview/);
+ assert.match(page,/meeting-provider-chip/);
  assert.match(sync,/rpc\('academy_session_meeting_join_eligibility'/);
  assert.doesNotMatch(sync,/select\('[^']*meeting_url[^']*'\)/);
  assert.match(sync,/meetingUrl:''/);
@@ -90,8 +92,8 @@ test('admin can inspect a session through a read-only nested detail route',()=>{
  const endPage=app.indexOf('function SessionDetailRoute',startPage);
  const page=app.slice(startPage,endPage);
  assert.match(page,/const isAdmin=user\.role==='admin'/);
- assert.match(page,/if\(isAdmin\|\|session\.mode==='in_person'/);
- assert.match(page,/Read-only administrative view/);
+ assert.match(page,/const canJoin=!isAdmin&&canJoinSession\(session,meetingVerification\)/);
+ assert.match(page,/Administrators can monitor meeting status but cannot join the class\./);
  assert.match(page,/سجل الحضور والتقييمات/);
  assert.match(page,/isAdmin\?<section className="lesson-detail-card"/);
  assert.ok(page.includes("to={isAdmin?'/admin?tab=sessions'"));

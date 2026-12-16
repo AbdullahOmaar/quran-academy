@@ -7,5 +7,12 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger Cloudflare Pages deploy
-        run: curl -fsS -X POST "${{ secrets.CLOUDFLARE_PAGES_DEPLOY_HOOK }}"
+      - name: Request Cloudflare Pages build (live bundle verified separately)
+        env:
+          CLOUDFLARE_PAGES_DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_PAGES_DEPLOY_HOOK }}
+        run: |
+          test -n "$CLOUDFLARE_PAGES_DEPLOY_HOOK"
+          response="$(curl -fsS -X POST "$CLOUDFLARE_PAGES_DEPLOY_HOOK")"
+          printf '%s\n' "$response"
+          printf '%s' "$response" | jq -e '.success == true and (.result.id | type == "string" and length > 0)' >/dev/null
+          echo "Cloudflare accepted the build trigger. The exact live bundle is verified by the main-branch post-deploy gate." >> "$GITHUB_STEP_SUMMARY"

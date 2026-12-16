@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+const read = (relative) => readFileSync(new URL(relative, import.meta.url), 'utf8');
+const app = read('../src/App.tsx');
+const sync = read('../src/lib/sync.tsx');
+const styles = read('../src/styles.css');
+const plansAdmin = read('../src/PlansAdmin.tsx');
+const secretPreflight = read('./live-demo-secrets-preflight.mjs');
+const authenticatedCapture = read('./live-filled-demo-390.mjs');
+
+test('session snapshots use the academy timezone, not browser UTC', () => {
+  assert.match(sync, /schema\('quran_academy'\)\.from\('academies'\)\.select\('timezone'\)/);
+  assert.match(sync, /timeZone:academyTimezone/);
+  assert.match(sync, /date:localStart\.date,time:localStart\.time/);
+  assert.match(app, /academyDateTimeEpoch/);
+  assert.match(app, /sessionStartEpoch/);
+  assert.match(sync, /return \{academyTimezone,people/);
+});
+
+test('student, teacher, admin and calendar share the same live upcoming-session rule', () => {
+  assert.match(app, /sessionEndEpoch\(session\)>now/);
+  assert.match(app, /const nextSession=getUpcomingSessions\(mySessions\)\[0\]/);
+  assert.match(app, /const nextTeacherSession=getUpcomingSessions\(mySessions\)\[0\]/);
+  assert.match(app, /const upcomingAdminSessions=getUpcomingSessions\(sessions\)/);
+  assert.match(app, /const listSessions=getUpcomingSessions\(sessions\)\.filter/);
+  assert.equal((app.match(/workspaceState=\{workspaceLoadState\}/g)||[]).length, 3, 'all role shells expose loading/error state');
+  assert.ok((app.match(/academyTimezone=\{academyTimezone\}/g)||[]).length >= 9, 'all role pages and calendars receive the academy timezone');
+});
+
+test('meeting states use understandable schedule and link copy', () => {
+  for (const label of ['الرابط يظهر قبل الحصة بـ15 دقيقة','حصة حضورية','بانتظار رابط المعلم','انضم الآن']) {
+    assert.ok(app.includes(label), 'Missing meeting state: ' + label);
+  }
+  assert.match(app, /const meetingStatus=meetingStateLabel/);
+  assert.match(app, /role!=='admin'&&canJoinSession/);
+});
+
+test('pending postponement requests are deduplicated before display and persistence', () => {
+  assert.match(app, /function dedupePostponementRequests/);
+  assert.match(app, /const myPostponements=dedupePostponementRequests/);
+  assert.match(app, /const uniquePostponements=dedupePostponementRequests/);
+  assert.match(app, /setPostponements\(rows=>dedupePostponementRequests/);
+});
+
+test('notification badge counts unread items only and does not show a zero badge', () => {
+  assert.match(app, /unreadNotificationCount=notificationSyncReady\?visibleNotifications\.filter\(n=>!n\.readBy\.includes\(user\.id\)\)\.length:0/);
+  assert.match(app, /unreadNotificationCount>0&&/);
+  assert.match(styles, /\.notification-dot\.has-count/);
+});
+
+test('workspace loading and failures are visible, friendly and retryable', () => {
+  assert.match(app, /workspaceState==='loading'/);
+  assert.match(app, /workspaceState==='error'/);
+  assert.match(app, /friendlyUiError/);
+  assert.match(app, /setSyncError\(friendlyUiError\(cause/);
+  assert.match(app, /setError\(friendlyUiError\(error,t\('login\.errorAuth'\)\)\)/);
+  assert.match(app, /إعادة المحاولة/);
+  assert.match(styles, /\.workspace-state/);
+});
+
+test('empty and not-yet-shipped features retain designed states', () => {
+  assert.match(app, /function Empty\(/);
+  assert.match(app, /PDF export coming soon/);
+  assert.match(app, /feature-coming-soon/);
+  assert.match(styles, /\.feature-coming-soon/);
+  assert.match(app, /formatDigits\(value\)/);
+});
+
+test('session forms default to a clear sixty-minute duration', () => {
+  const adminStart = app.indexOf('function AdminPage');
+  const adminEnd = app.indexOf('export default function App', adminStart);
+  const admin = app.slice(adminStart, adminEnd);
+  assert.ok(admin.includes("useState('60')"));
+  assert.ok(!admin.includes("useState('45')"));
+});
+
+test('plans remain dynamically managed by the academy admin', () => {
+  assert.match(app, /loadAcademyPlans/);
+  assert.match(plansAdmin, /saveAcademyPlan/);
+});
+
+test('authenticated 390px proof uses owner credentials and never a localStorage login shortcut', () => {
+  for (const name of [
+    'LIVE_DEMO_STUDENT_EMAIL','LIVE_DEMO_STUDENT_PASSWORD',
+    'LIVE_DEMO_TEACHER_EMAIL','LIVE_DEMO_TEACHER_PASSWORD',
+    'LIVE_DEMO_ADMIN_EMAIL','LIVE_DEMO_ADMIN_PASSWORD'
+  ]) assert.ok(secretPreflight.includes(name), 'Missing owner secret preflight: ' + name);
+  assert.match(secretPreflight, /blocked_owner_secrets/);
+  assert.match(authenticatedCapture, /No demo\/localStorage login/);
+  assert.doesNotMatch(authenticatedCapture, /localStorage\.setItem\(['"]ward-user/);
+  assert.match(authenticatedCapture, /auth\/v1\/token/);
+});
+
+test('demo upcoming classes use the academy default timezone and sixty minutes', () => {
+  const groupsStart = app.indexOf('const initialGroups');
+  const sessionsStart = app.indexOf('const initialSessions');
+  const sessionsEnd = app.indexOf('const initialAttendance', sessionsStart);
+  const groups = app.slice(groupsStart, sessionsStart);
+  const sessions = app.slice(sessionsStart, sessionsEnd);
+  assert.match(groups, /duration:60/);
+  assert.match(sessions, /academyTimezone:'Africa\/Cairo'/);
+  assert.equal([...sessions.matchAll(/duration:45/g)].length, 1, 'only the completed historical sample keeps its 45-minute duration');
+});

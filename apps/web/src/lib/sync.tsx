@@ -1000,9 +1000,10 @@ export async function updateAcademyUsername(targetUserId:string,username:string)
 }
 
 export type AcademyWorkspaceSnapshot = {
+ academyTimezone:string;
  people:Array<{id:string;authUserId:string;username:string;name:string;role:'طالب'|'معلم';email:string;active:boolean}>;
  groups:Array<{id:string;name:string;teacher:string;teacherId?:string;students:string[];studentIds:string[];capacity?:number;mode:'online'|'in_person'|'hybrid';days:string[];time:string;duration:number;meetingUrl:string;status:'active'|'paused'}>;
- sessions:Array<{id:string;title:string;student:string;studentId:string;teacher:string;teacherId:string;groupId?:string;date:string;time:string;duration:number;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}>;
+ sessions:Array<{id:string;title:string;student:string;studentId:string;teacher:string;teacherId:string;groupId?:string;date:string;time:string;duration:number;academyTimezone:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}>;
  attendance:Array<{id:string;sessionId:string;student:string;studentId:string;status:'present'|'absent'|'late'|'excused';markedAt:string}>;
  learning:Array<{id:string;studentId:string;teacherId?:string;sessionId?:string;date:string;type:string;surahFrom:number;ayahFrom:number;surahTo:number;ayahTo:number;notes:string;homework:string;approvalStatus:'pending'|'approved'|'rejected';approvedAt?:string}>;
  assessments:Array<{id:string;studentId:string;teacherId:string;learningRecordId:string;overall:number|null;memorization:number|null;tajweed:number|null;fluency:number|null;focus:number|null;strengths:string;improvement:string;homework:string;createdAt:string;approvalStatus:'pending'|'approved'|'rejected'}>;
@@ -1049,7 +1050,7 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
  const supabase=getClient(config);const {data:{user},error:authError}=await supabase.auth.getUser();
  if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
  const q=(table:string,columns:string)=>supabase.from(table).select(columns).eq('academy_id',config.academyId);
- const [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews]=await Promise.all([
+ const [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews,academy]=await Promise.all([
   supabase.rpc('academy_visible_people',{p_academy_id:config.academyId}),
   q('halaqat','id,name,teacher_id,capacity,is_active'),
   q('enrollments','id,student_id,halaqa_id,status,starts_on,ends_on'),
@@ -1057,9 +1058,18 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
   q('attendance','id,session_id,student_id,status,marked_at'),
   q('learning_records','id,student_id,teacher_id,record_type,surah_from,ayah_from,surah_to,ayah_to,notes,homework,created_at,approval_status'),
   q('recitation_assessments','id,learning_record_id,student_id,teacher_id,overall_score,memorization_score,tajweed_score,fluency_score,focus_score,strengths,improvement_notes,homework,created_at'),
-  q('teacher_reviews','id,teacher_id,student_id,session_id,rating,comment,is_visible,created_at')
+  q('teacher_reviews','id,teacher_id,student_id,session_id,rating,comment,is_visible,created_at'),
+  supabase.schema('quran_academy').from('academies').select('timezone').eq('id',config.academyId).single()
  ]);
- for(const result of [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews])if(result.error)throw new Error(result.error.message);
+ for(const result of [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews,academy])if(result.error)throw new Error(result.error.message);
+ const academyTimezone=String(academy.data?.timezone||'').trim();
+ if(!academyTimezone)throw new Error(localized('المنطقة الزمنية للأكاديمية غير مهيأة.','The academy timezone is not configured.'));
+ const academyDateTime=(value:string)=>{
+  const instant=new Date(value);if(!Number.isFinite(instant.getTime()))throw new Error(localized('موعد الحصة غير صالح.','The class time is invalid.'));
+  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:academyTimezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(instant);
+  const part=(type:string)=>parts.find(item=>item.type===type)?.value||'';
+  return {date:part('year')+'-'+part('month')+'-'+part('day'),time:part('hour')+':'+part('minute')};
+ };
  const people:AcademyWorkspaceSnapshot['people']=(directory.data||[]).map((p:any)=>({id:p.person_id,authUserId:p.user_id,username:p.username,name:p.full_name||localized('مستخدم الأكاديمية','Academy member'),role:p.role==='student'?'طالب':'معلم',email:'',active:Boolean(p.is_active)}));
  const personName=new Map(people.map(p=>[p.id,p.name]));
  const activeEnrollments=(enrollments.data||[]).filter((e:any)=>e.status==='active');
@@ -1068,15 +1078,15 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
   return {id:h.id,name:h.name,teacherId:h.teacher_id||undefined,teacher:personName.get(h.teacher_id)||localized('غير معيّن','Unassigned'),students:ids.map((id:string)=>personName.get(id)||'').filter(Boolean),studentIds:ids,capacity:h.capacity||undefined,mode:'in_person',days:[],time:'',duration:0,meetingUrl:'',status:h.is_active?'active':'paused'};
  });
  const sessionsOut:AcademyWorkspaceSnapshot['sessions']=(sessions.data||[]).map((s:any)=>{
-  const start=new Date(s.starts_at),end=new Date(s.ends_at);
-  return {id:s.id,title:s.title,studentId:s.student_id,student:personName.get(s.student_id)||localized('طالب','Student'),teacherId:s.teacher_id,teacher:personName.get(s.teacher_id)||localized('معلم','Teacher'),groupId:s.halaqa_id||undefined,date:s.starts_at.slice(0,10),time:start.toISOString().slice(11,16),duration:Math.max(1,Math.round((end.getTime()-start.getTime())/60000)),mode:s.mode,meetingUrl:'',meetingProvider:s.meeting_provider,status:s.status};
+  const start=new Date(s.starts_at),end=new Date(s.ends_at);const localStart=academyDateTime(s.starts_at);
+  return {id:s.id,title:s.title,studentId:s.student_id,student:personName.get(s.student_id)||localized('طالب','Student'),teacherId:s.teacher_id,teacher:personName.get(s.teacher_id)||localized('معلم','Teacher'),groupId:s.halaqa_id||undefined,date:localStart.date,time:localStart.time,duration:Math.max(1,Math.round((end.getTime()-start.getTime())/60000)),academyTimezone,mode:s.mode,meetingUrl:'',meetingProvider:s.meeting_provider,status:s.status};
  });
  const attendanceOut:AcademyWorkspaceSnapshot['attendance']=(attendance.data||[]).map((r:any)=>({id:r.id,sessionId:r.session_id,studentId:r.student_id,student:personName.get(r.student_id)||localized('طالب','Student'),status:r.status,markedAt:r.marked_at}));
  const learningOut:AcademyWorkspaceSnapshot['learning']=(learning.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id||undefined,date:r.created_at,type:r.record_type,surahFrom:r.surah_from,ayahFrom:r.ayah_from,surahTo:r.surah_to,ayahTo:r.ayah_to,notes:r.notes||'',homework:r.homework||'',approvalStatus:r.approval_status,approvedAt:r.approved_at||undefined}));
  const learningById=new Map(learningOut.map(record=>[record.id,record]));
  const assessmentsOut:AcademyWorkspaceSnapshot['assessments']=(assessments.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,learningRecordId:r.learning_record_id,overall:r.overall_score,memorization:r.memorization_score,tajweed:r.tajweed_score,fluency:r.fluency_score,focus:r.focus_score,strengths:r.strengths||'',improvement:r.improvement_notes||'',homework:r.homework||'',createdAt:r.created_at,approvalStatus:learningById.get(r.learning_record_id)?.approvalStatus||'pending'}));
  const teacherReviewsOut:AcademyWorkspaceSnapshot['teacherReviews']=(teacherReviews.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,sessionId:r.session_id,rating:r.rating,comment:r.comment||'',isVisible:Boolean(r.is_visible),createdAt:r.created_at}));
- return {people,groups,sessions:sessionsOut,attendance:attendanceOut,learning:learningOut,assessments:assessmentsOut,teacherReviews:teacherReviewsOut};
+ return {academyTimezone,people,groups,sessions:sessionsOut,attendance:attendanceOut,learning:learningOut,assessments:assessmentsOut,teacherReviews:teacherReviewsOut};
 }
 
 export type AcademyProfileSocial = {introVideoUrl:string;playlist:Array<{id:string;title:string;url:string;isPublished:boolean}>;posts:Array<{id:string;body:string;createdAt:string;isPublished:boolean}>};

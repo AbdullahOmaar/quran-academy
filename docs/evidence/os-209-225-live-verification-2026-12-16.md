@@ -160,3 +160,28 @@ The authoritative owner file `wird-new-tasks-2026-12-16.md` is not present in th
 ### No-mutation statement
 
 No Supabase production row, schema, migration, RLS policy, auth account, secret, pricing value, package, or billing record was changed by this evidence refresh. Preserve Nusuk as the ready-made UI/UX reference; keep forms in closed-by-default Bottom Sheets above visible mobile navigation with internal scroll; move crowded workflows to a page; keep prices/packages dynamically managed by admin; retain automatic Cloudflare Pages deployment.
+
+
+---
+
+## PR #189 merge and post-deploy exact-bundle result — 2026-12-16
+
+- PR #189 was rebased onto the post-#190 main and merged at `3b9a43063d4bb810b7597f3805cac819ac4bfd3a`.
+- Automatic Cloudflare Pages build-hook workflow run `49748623788` returned HTTP success and a build-trigger receipt. This is trigger acceptance only, not proof of a completed live deployment.
+- Post-merge TypeScript/live workflow run `49748623860` reached the deployed-home 390px step successfully for Arabic and English, then FAILED at `Verify deployed admin Bottom Sheet internal scroll at 390px` because the exact asset was not served before the 8-minute deadline.
+- Expected asset from the exact main build: `/assets/index-CW_6mVRy.js`.
+- Asset served by `https://wirdacademy.pages.dev` during the verification: `/assets/index-CgkkIuAZ.js`.
+- Consequence: the public home is reachable and passes the 390px public check, but the exact release parity and actual internal-scroll proof are NOT established. OS-223 remains OPEN; do not claim the live Bottom Sheet scroll proof passed.
+- The next batch extends the bounded exact-bundle wait to 15 minutes and keeps the hook response separate from the actual live verification gate.
+
+### Owner gates still explicitly open
+
+- `LIVE_DEMO_STUDENT_EMAIL`
+- `LIVE_DEMO_STUDENT_PASSWORD`
+- `LIVE_DEMO_TEACHER_EMAIL`
+- `LIVE_DEMO_TEACHER_PASSWORD`
+- `LIVE_DEMO_ADMIN_EMAIL`
+- `LIVE_DEMO_ADMIN_PASSWORD`
+- `OS207_WORKER_SECRET` (secure Supabase Edge Function secret store; never chat/source)
+
+No credentials, auth users, secrets, hosted schema, production rows, prices, or packages were changed. Canonical Ous/P-3A-12 task record was not discoverable in the connected workspace; no task status was fabricated or mutated.

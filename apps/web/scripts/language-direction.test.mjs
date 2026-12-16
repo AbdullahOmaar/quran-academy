@@ -62,13 +62,14 @@ test('calendar localizes numeric time and date output while retaining 24-hour ti
 
 test('Zoom and Google Meet join controls remain hidden until server verification succeeds', () => {
   const calendar = app.slice(app.indexOf('function CalendarView('), app.indexOf('\nfunction Journal(', app.indexOf('function CalendarView(')))
-  assert.match(app, /function MeetingJoinControl\(\{session\}/)
+  assert.match(app, /function MeetingJoinControl\(\{session,role\}:/)
   assert.match(app, /verifyAcademySessionMeetingJoin\(session\.id\)/)
   assert.match(app, /canJoinSession\(session,verification\)/)
-  assert.match(app, /meetingJoinLabel\(verification\.provider/)
+  assert.match(app, /meetingJoinLabel\(\)/)
+  assert.match(app, /meetingStateLabel\(session,verification,role==='admin'\)/)
   assert.match(app, /isValidMeetingUrl\(value:string,provider\?:'zoom'\|'meet'\)/)
-  assert.match(calendar, /<MeetingJoinControl session=\{s\}\/>/)
-  assert.ok(app.includes("uiText('رابط الاجتماع غير مُعد لهذه الحصة.','The meeting link is not configured for this class.')"))
+  assert.match(calendar, /<MeetingJoinControl session=\{s\} role=\{role\}\/\>/)
+  assert.ok(app.includes("uiText('بانتظار رابط المعلم','Waiting for the teacher link')") && app.includes("uiText('الرابط يظهر قبل الحصة بـ15 دقيقة','The link appears 15 minutes before class')"))
   assert.doesNotMatch(calendar, /href=\{s\.meetingUrl\}/)
   assert.match(app, /rel="noopener noreferrer"/)
 })
@@ -122,8 +123,11 @@ test('persisted language is applied before the application module mounts', () =>
 
 test('teacher and admin workflow actions expose English copy in the localization pass', () => {
   const requiredPairs = [
-    "uiText('الانضمام إلى Google Meet','Join Google Meet')",
-    "uiText('رابط الاجتماع غير مُعد لهذه الحصة.','The meeting link is not configured for this class.')",
+    "uiText('انضم الآن','Join now')",
+    "uiText('حصة حضورية','In-person class')",
+    "uiText('بانتظار رابط المعلم','Waiting for the teacher link')",
+    "uiText('الرابط يظهر قبل الحصة بـ15 دقيقة','The link appears 15 minutes before class')",
+
     "uiText('طلب تأجيل حصة','Request a class postponement')",
     "uiText('الحصة','Class')",
     "uiText('التاريخ البديل','Proposed date')",
@@ -185,7 +189,7 @@ test('teacher and admin workflow actions expose English copy in the localization
     "uiText('رابط Zoom للحلقة','Group Zoom link')",
     "uiText('إنشاء الحلقة','Create group')",
     "uiText('تحديث رابط الاجتماع','Update meeting link')",
-    "uiText('الانضمام إلى Zoom','Join Zoom')",
+    "uiText('انضم الآن','Join now')",
     "uiText('إنشاء حصة','Create class')",
     "uiText('إنشاء حصة جديدة','Create a new class')",
     "uiText('الحلقة','Group')",

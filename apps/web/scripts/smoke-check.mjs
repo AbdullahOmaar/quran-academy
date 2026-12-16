@@ -58,8 +58,8 @@ console.log('PASS: chat and Quran journal are shared across roles and persisted 
 
 assert.ok(app.includes('طلبات مراجعة الورد') && app.includes('اعتماد الورد') && app.includes('مطلوب تعديل'),'Teacher must review, approve or request changes to student journal entries')
 assert.ok(app.includes("ward-people-v1"),'Admin-created demo people must persist across reloads')
-assert.ok(app.includes("useState(dateKey(new Date()))") && app.includes("const selected=new Date(selectedDate+'T12:00:00')"),'Calendar must open on the current local date and retain a date-based selection')
-console.log('PASS: teacher journal review, persisted admin people and current-date calendar are checked.')
+assert.ok(app.includes("useState(academyTodayKey(academyTimezone))") && app.includes("const selected=new Date(selectedDate+'T12:00:00')"),'Calendar must open on the current academy-local date and retain a date-based selection')
+console.log('PASS: teacher journal review, persisted admin people and academy-local date calendar are checked.')
 
 assert.ok(app.includes("ward-attendance-v1") && app.includes('حفظ الحضور'),'Attendance records must persist and require an explicit status selection')
 assert.ok(app.includes('function saveRecitation()') && app.includes('setAssessments(rows=>'),'Quick recitation must create a shared student assessment')
@@ -75,7 +75,7 @@ console.log('PASS: shared user roster, admin operation records, login and live c
 assert.ok(app.includes("setWirdEntries(rows=>[{id,student:attendee") && app.includes("uiText('الآيات أو الجزء','Verses or Juz')"),'Teacher recitation must also update the student Quran journal with surah and ayah range')
 console.log('PASS: teacher recitation records are reflected in the student Quran journal.')
 
-assert.ok(app.includes("r.status==='approved'?'تمت الموافقة'") && app.includes("'تم الرفض'") && app.includes('const myPostponements=postponements.filter(r=>sessions.some'),'Teacher must see final postponement decisions, not only pending requests')
+assert.ok(app.includes("r.status==='approved'?'تمت الموافقة'") && app.includes("'تم الرفض'") && app.includes('const myPostponements=dedupePostponementRequests(postponements.filter(r=>sessions.some'),'Teacher must see final postponement decisions and deduplicated pending requests')
 console.log('PASS: postponement outcomes are visible to the assigned teacher.')
 
 assert.ok(app.includes("password!=='ward123'"),'All demo users must use the displayed demo password')
@@ -83,10 +83,10 @@ assert.ok(app.includes("demoUsers.some(u=>u.email.toLowerCase()===cleanEmail)"),
 assert.ok(app.includes('Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())'),'Calendar month navigation must clamp selected dates when switching to shorter months')
 console.log('PASS: demo credentials, identity uniqueness and calendar month boundaries are checked.')
 
-assert.ok(app.includes('[sessionDate,setSessionDate]=useState(dateKey(new Date()))') && app.includes('type="date" min={dateKey(new Date())} value={sessionDate}'),'Admin scheduling must default to today and prevent selecting past dates.');
+assert.ok(app.includes('[sessionDate,setSessionDate]=useState(academyTodayKey(academyTimezone||sessions.find(s=>s.academyTimezone)?.academyTimezone))') && app.includes('type="date" min={academyTodayKey(academyTimezone||sessions.find(s=>s.academyTimezone)?.academyTimezone)} value={sessionDate}'),'Admin scheduling must default to academy-local today and prevent selecting past academy dates.');
 assert.ok(app.includes('type AcademyGroup =') && app.includes("ward-groups-v1") && app.includes("tab==='groups'"),'Admin must create and manage Quran groups with teacher, roster, mode and weekdays')
 assert.ok(app.includes("personReferenceMatches(name,s.studentIds?.[index],user.id,'طالب',people)") && app.includes('participants.length>1'),'Group sessions must be visible to all enrolled students and teachers must select participants for attendance')
-assert.ok(app.includes('function isValidMeetingUrl(value:string,provider?:') && app.includes("isValidMeetingUrl(groupZoom,groupProvider)") && app.includes("isValidMeetingUrl(meetingUrl,meetingProvider)") && app.includes("meetingProviderName(session.meetingProvider)") && app.includes("function MeetingJoinControl({session}") && app.includes("<MeetingJoinControl session={s}/>") && app.includes("<MeetingJoinControl session={session}/>") && app.includes("meetingJoinLabel(verification.provider") && app.includes("verifyAcademySessionMeetingJoin(session.id)") && app.includes("canJoinSession(session,verification)") && app.includes('Google Meet URL'),'Calendar and teacher actions must validate and label the configured Zoom/Google Meet provider and keep links hidden until server verification')
+assert.ok(app.includes('function isValidMeetingUrl(value:string,provider?:') && app.includes("isValidMeetingUrl(groupZoom,groupProvider)") && app.includes("isValidMeetingUrl(meetingUrl,meetingProvider)") && app.includes("meetingProviderName(session.meetingProvider)") && app.includes("function MeetingJoinControl({session,role}:") && app.includes("<MeetingJoinControl session={s} role={role}/>") && app.includes("meetingJoinLabel()") && app.includes("meetingStateLabel(session,verification,role==='admin')") && app.includes("verifyAcademySessionMeetingJoin(session.id)") && app.includes("canJoinSession(session,verification)") && app.includes('Google Meet URL'),'Calendar and teacher actions must validate and label the configured Zoom/Google Meet provider and keep links hidden until server verification')
 assert.ok(app.includes("(['day','week','month'] as const)") && app.includes("layout==='list'"),'Calendar must support daily, weekly, monthly and list/calendar layouts')
 assert.ok(app.includes('weekStart.setDate(selected.getDate()-selected.getDay())') && app.includes('setSelectedDate(dateKey(d))'),'Calendar week navigation must cross month boundaries while preserving selected date')
 assert.ok(app.includes('التاريخ المختار لا يطابق أيام الحلقة') && app.includes('يوجد تعارض زمني مع حصة أخرى للمعلم أو أحد الطلاب المختارين.'),'Session scheduling must validate group weekdays and prevent teacher time collisions')
@@ -175,7 +175,7 @@ assert.ok(app.includes("ward-theme-v1") && app.includes("document.documentElemen
 assert.ok(design.includes(':root[data-theme="dark"]') && design.includes('--card-bg:#202923') && design.includes('--card-border:#35423c') && design.includes('.overview-v2'),'Dark theme and rebuilt overviews must use the unified graphite-green surface tokens.');
 assert.ok(app.includes("ward-reminders-v1") && !app.includes('Notification.requestPermission()') && !app.includes('Notification.permission') && app.includes('window.setInterval(check,30000)'),'Session reminders must be opt-in within the app, must not request operating-system notification permission, and must monitor upcoming sessions.');
 assert.ok(app.includes('delta<14*60*1000||delta>15*60*1000') && app.includes('ward-session-reminder:') && app.includes("session.status==='planned'"),'Reminders must target planned sessions 15 minutes before start and avoid duplicates.');
-assert.ok(app.split('<AppShell user={authenticatedUser} onLogout={logout} sessions={sessions}><Outlet/></AppShell>').length===4 || app.split('<AppShell user={authenticatedUser} onLogout={logout} sessions={sessions}><Outlet context={authenticatedUser}/></AppShell>').length===4,'Each authenticated role must mount one persistent AppShell layout with Outlet and the current sessions for reminder scheduling.');
+assert.ok((app.match(/<AppShell user=\{authenticatedUser\} onLogout=\{logout\} sessions=\{sessions\} workspaceState=\{workspaceLoadState\}/g)||[]).length===3 && app.includes('workspaceError={workspaceLoadError}') && app.includes('onRetryWorkspace={()=>setWorkspaceReloadKey(value=>value+1)}') && app.includes('<Outlet context={authenticatedUser}/></AppShell>'),'Each authenticated role must mount one persistent AppShell with current sessions, retryable workspace state and Outlet context.');
 console.log('PASS: centralized Arabic/English shell i18n, persistent dark mode and in-app-only opt-in class reminders are covered.');
 
 
@@ -212,7 +212,7 @@ assert.ok(app.includes('aria-controls="academy-drawer"')&&app.includes("aria-lab
 assert.ok(app.includes("ward-profile-media-updated")&&app.includes("accountUserId")&&app.includes("loadAccountMedia('avatar')")&&app.includes("uploadAccountMedia('avatar'")&&app.includes("صورة الملف الشخصي")&&!app.includes("loadAccountMedia('cover')")&&!app.includes("uploadAccountMedia('cover'"),'The authenticated avatar must be shared with academic role profiles using the account identity, without the retired cover media flow.');
 assert.ok(app.includes("setProfileMediaError(uiText('رفع صورة الحساب غير متاح حاليًا.") && !app.includes("setProfileMediaError(error instanceof Error?error.message"),'Unavailable profile storage must show a designed localized message, never a raw backend error.');
 assert.ok(styles.includes(".drawer-avatar-button img")&&styles.includes(".drawer-header")&&styles.includes(".drawer-logout")&&styles.includes(":root[data-theme=\"dark\"] #academy-drawer.sidebar"),'The drawer must have dedicated responsive profile, logout and dark-theme styling.');
-assert.ok(app.includes('top-translate-toggle')&&app.includes('<Languages size={20}')&&(app.includes("aria-label={uiText('الإشعارات','Notifications')}")||app.includes('aria-label="الإشعارات"'))&&app.includes('top-avatar-button')&&!app.includes('screen-menu-toggle')&&!app.includes('top-tools-trigger')&&!app.includes('top-tools-menu')&&app.includes("className={mobile?'sidebar open':'sidebar'}")&&styles.includes('.sidebar{transform:translateX(105%)'),'The app bar must preserve the account avatar, notifications, language and Nusuk menu; the drawer starts closed.');
+assert.ok(app.includes('top-translate-toggle')&&app.includes('<Languages size={20}')&&app.includes("aria-label={unreadNotificationCount?uiText('الإشعارات غير المقروءة:")&&app.includes('top-avatar-button')&&!app.includes('screen-menu-toggle')&&!app.includes('top-tools-trigger')&&!app.includes('top-tools-menu')&&app.includes("className={mobile?'sidebar open':'sidebar'}")&&styles.includes('.sidebar{transform:translateX(105%)'),'The app bar must preserve the account avatar, notifications, language and Nusuk menu; the drawer starts closed.');
 assert.ok(app.includes('لا يتيح حساب الطالب إنشاء أو تعديل تقييم أكاديمي') && !app.includes('قيّم معلمك بعد الحصة'),'Student evaluations are read-only; only teacher assessments are accepted as academic evaluations.');
 
 
@@ -276,14 +276,14 @@ console.log('PASS: past-session and overlapping teacher/student schedule validat
 
 
 // Admin approval must reject stale, past or overlapping postponement targets.
-assert.ok(app.includes("session.status!=='planned'") && app.includes('الموعد البديل يجب أن يكون في المستقبل.') && app.includes('hasScheduleConflict(sessions,{teacher:session.teacher,teacherId:session.teacherId,students,studentIds:session.studentIds,date:request.proposedDate,time:request.proposedTime,duration:session.duration},session.id)'),'Postponement approval must validate the target session, future time and teacher/student schedule conflicts.');
+assert.ok(app.includes("session.status!=='planned'") && app.includes('الموعد البديل يجب أن يكون في المستقبل.') && app.includes('hasScheduleConflict(sessions,{teacher:session.teacher,teacherId:session.teacherId,students,studentIds:session.studentIds,date:request.proposedDate,time:request.proposedTime,duration:session.duration,academyTimezone:session.academyTimezone},session.id)'),'Postponement approval must validate the target session, future academy-local time and teacher/student schedule conflicts.');
 assert.ok(app.includes('postponementError&&<small className="form-hint" role="alert">{postponementError}</small>'),'Admin must see why a postponement could not be approved.');
 console.log('PASS: postponement approval blocks stale, past and conflicting target times.');
 
 
 // Recurring group creation must not silently omit conflicts, duplicate names or create past occurrences.
 assert.ok(app.includes('اسم الحلقة مستخدم بالفعل؛ اختر اسمًا مختلفًا.') && app.includes('لم يتم إنشاء الحلقة أو أي حصة منها.'),'Group creation must reject duplicate names and report conflicts instead of silently skipping dates.');
-assert.ok(app.includes("new Date(date+'T'+group.time+':00').getTime()<=Date.now()") && app.includes('!generated.length'),'Group recurrence must skip past occurrences and refuse empty schedules.');
+assert.ok(app.includes("const academyToday=academyTodayKey(timezone)") && app.includes('new Date(Date.UTC(academyYear,academyMonth-1,academyDay+offset,12))') && app.includes('academyDateTimeEpoch(date,group.time,timezone)<=Date.now()') && app.includes('!generated.length'),'Group recurrence must iterate academy-local dates, skip past occurrences and refuse empty schedules.');
 assert.ok(app.includes("groupStudentIds.map(id=>people.find(person=>person.id===id&&person.role==='طالب'))")&&app.includes("teacherId:teacher.id")&&app.includes("studentIds:students.map(person=>person.id)"),'Group creation must resolve the selected teacher and students by stable IDs.');
 console.log('PASS: group recurrence validates roster, duplicate names, future dates and all-or-nothing conflicts.');
 
@@ -492,7 +492,7 @@ assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes
  const appSource=app;
  assert.ok(appSource.includes("function isValidMeetUrl(value:string)")&&appSource.includes("function isValidMeetingUrl(value:string,provider?:'zoom'|'meet')"),'Meeting provider validation must distinguish official Zoom and Google Meet hosts.');
  assert.ok(appSource.includes("meetingProvider?:'zoom'|'meet'")&&appSource.includes('Google Meet URL')&&appSource.includes("isValidMeetingUrl(meetingUrl,meetingProvider)"),'Teachers/admins must choose a provider and see an explicit not-configured state when no meeting link exists.');
- assert.ok(appSource.includes('function MeetingJoinControl({session}')&&appSource.includes('meetingJoinLabel(verification.provider')&&appSource.includes('canJoinSession(session,verification)')&&appSource.includes('verifyAcademySessionMeetingJoin(session.id)'),'Calendar and teacher actions must validate and label the configured provider rather than assuming Zoom.');
+ assert.ok(appSource.includes('function MeetingJoinControl({session,role}:')&&appSource.includes('meetingStateLabel(session,verification,role===\'admin\')')&&appSource.includes('meetingJoinLabel()')&&appSource.includes('canJoinSession(session,verification)')&&appSource.includes('verifyAcademySessionMeetingJoin(session.id)'),'Calendar and teacher actions must validate and label the configured provider with role-aware meeting states.');
  assert.ok(appSource.includes('meetingUrl:meetingUrl.trim(),meetingProvider}'),'The selected provider and URL must be included in the typed session.schedule command.');
  assert.ok(!appSource.includes('zoom.us/j/123456789')&&!appSource.includes('zoom.us/j/123456790'),'No fabricated Zoom demo URL may return.');
 

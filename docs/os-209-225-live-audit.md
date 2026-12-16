@@ -123,3 +123,13 @@ This proves the workflow's preflight gate was blocked by the six absent owner-ma
 - #52 remains OPEN pending owner-configured `OS207_WORKER_SECRET`, an authorized live Worker invocation/retry trace, two independent authenticated devices/sessions, and live normalized-data/storage isolation proof. The exact-head database CI pass does not close these runtime gates.
 - Ous task records / complete 67-task and 10-group breakdown were not discoverable in the connected Notion workspace search. No Ous statuses are guessed or changed.
 - No production Supabase secrets, data, migrations or Edge Function settings were changed by this verification. Automatic Pages deployment remains enabled.
+
+
+## PR #189 / main post-deploy verification addendum — 2026-12-16
+
+- PR #189 is merged to main at `3b9a43063d4bb810b7597f3805cac819ac4bfd3a`.
+- Automatic Pages hook run `49748623788` accepted the build trigger. The trigger receipt is not the deployed-release proof.
+- Main post-merge run `49748623860` passed the public homepage 390px Arabic/English check but failed the exact bundle + actual admin Bottom Sheet scroll step: expected `/assets/index-CW_6mVRy.js`, observed `/assets/index-CgkkIuAZ.js`.
+- OS-223 remains OPEN pending exact bundle parity and positive internal `scrollTop` evidence while the mobile bottom navigation remains visible/hit-testable.
+- Authenticated live role verification remains `not_run` until the six named `LIVE_DEMO_*` secrets are configured. `OS207_WORKER_SECRET` remains a separate secure runtime prerequisite.
+- Do not report OS-209..OS-225 as all closed from CI or public-home evidence. Keep each remaining authenticated/live/corpus acceptance boundary explicit.
