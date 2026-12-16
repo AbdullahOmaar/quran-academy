@@ -1,44 +1,31 @@
-# OS-223 mobile Bottom Sheet navigation hit-test — execution plan
+# OS-223 shared mobile Bottom Sheet height and navigation contract
 
 Date: 2026-12-16
 Repository: `AbdullahOmaar/quran-academy`
 Branch: `fix/os223-mobile-nav-hit-test-2026-12-16`
-Base: current main after PR #193.
+Base: main after PR #193.
 
-## Goal
+## Owner visual feedback
 
-Keep the persistent mobile bottom navigation visible and hit-testable while an admin Bottom Sheet is internally scrolled to its maximum scroll position.
+The live student "طلب تأجيل حصة" form occupied almost the entire viewport. Root cause: `FormPresentationPolicy` classified any form with five controls as a full page. The postponement form has five controls (session, date, time, reason, submit), so the intended sheet CSS was bypassed.
 
-## Confirmed live failure
+## Plan and implementation
 
-Post-merge workflow `49775097324` now successfully matched the production bundle `/assets/index-o9Bb1Xpr.js` and reached the actual scroll test. At 390px the sheet form had `scrollHeight=800`, `clientHeight=611`, and positive `scrollTop=189`; the nav was visible but `navReceivesHitAfterScroll=false`. The failure is therefore in hit-testing/layering, not bundle selection or absence of scroll overflow.
-
-## Proposed fix
-
-- Raise the persistent mobile navigation above the shared sheet/backdrop layer only while a Bottom Sheet is open; keep its normal stacking order otherwise so drawer interactions remain unchanged.
-- Add a source-contract assertion that the elevated nav rule is scoped to the open-sheet state.
-- Enrich live failure evidence with the exact element hit at the nav center and geometry after scroll, so any remaining overlay is diagnosable.
-
-## Files
-
-1. `apps/web/src/bottom-sheet-standard.css` — mobile nav stacking level.
-2. `apps/web/scripts/bottom-sheet-contract.test.mjs` — regression assertion.
-3. `apps/web/scripts/live-home-390.mjs` — diagnostic target evidence for the hit-test.
-
-## Checks
-
-- `npm run build`.
-- Full `npm run check`.
-- 390px Bottom Sheet visual geometry.
-- Exact-head post-deploy workflow on the deployed production bundle, including positive internal scroll and a successful bottom-nav hit test.
+1. Raise the full-page threshold from five to seven controls. Five-field workflows remain sheets; genuinely crowded forms (seven or more controls) keep the dedicated full-page presentation.
+2. Keep the shared sheet full-width, content-sized, capped at 80dvh, internally scrollable, and bottom-anchored immediately above the persistent mobile navigation.
+3. Keep the nav's stable shell stacking level. The sheet and backdrop stop at the nav's top edge; do not elevate the nav over unrelated drawer controls.
+4. Extend the live 390px assertion to fail if the sheet exceeds 80% of the viewport, if internal scrolling does not move, or if the nav is hidden/not hit-testable at the bottom edge.
+5. Preserve actual production-bundle parity and the existing admin live-sheet test.
 
 ## Acceptance
 
-- Bottom Sheet remains full width, content is internally scrollable, and the sheet bottom aligns with the nav top.
-- Bottom navigation stays visible and receives hit-testing before and after the form scrolls.
-- No pricing, admin plan data, database, auth, or secret changes.
-- Do not weaken or skip the live scroll assertion.
+- Five-control postponement workflow is classified as a sheet, not a full-page editor.
+- The sheet is no taller than 80dvh and its content scrolls internally.
+- The sheet bottom aligns with the nav top; the nav remains visible and receives pointer hits.
+- Forms with seven or more controls can still use the full-page surface.
+- No pricing, data, auth, secrets, or database changes.
 
-## Execution boundary
+## Verification
 
-One branch and one PR until merge and closure.
+- Full `npm run build` and `npm run check`.
+- 390px browser journey and deployed live visual/geometry verification on the exact production bundle.
