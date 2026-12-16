@@ -154,12 +154,16 @@ drop policy if exists "admins read finance ledger" on quran_academy.finance_ledg
 create policy "admins read finance ledger" on quran_academy.finance_ledger_entries
   for select to authenticated using(private.is_academy_admin(academy_id));
 drop policy if exists "admins append finance ledger" on quran_academy.finance_ledger_entries;
-create policy "admins append finance ledger" on quran_academy.finance_ledger_entries
-  for insert to authenticated with check(
-    private.is_academy_admin(academy_id) and created_by=(select auth.uid())
-  );
-revoke update,delete on quran_academy.finance_ledger_entries from anon,authenticated;
-grant select,insert on quran_academy.finance_ledger_entries to authenticated;
+revoke insert,update,delete on quran_academy.finance_ledger_entries from anon,authenticated;
+grant select on quran_academy.finance_ledger_entries to authenticated;
+create or replace function private.reject_finance_ledger_mutation()
+returns trigger language plpgsql set search_path='' as $
+begin raise exception using errcode='42501',message='finance ledger entries are immutable'; end;
+$;
+revoke all on function private.reject_finance_ledger_mutation() from public,anon,authenticated;
+drop trigger if exists finance_ledger_immutable on quran_academy.finance_ledger_entries;
+create trigger finance_ledger_immutable before update or delete on quran_academy.finance_ledger_entries
+for each row execute function private.reject_finance_ledger_mutation();
 
 create or replace function quran_academy.record_manual_finance_entry(
   p_academy_id uuid,
@@ -175,9 +179,9 @@ create or replace function quran_academy.record_manual_finance_entry(
   p_source_entry_id uuid default null
 ) returns uuid
 language plpgsql
-security invoker
+security definer
 set search_path=''
-as $$
+as $
 declare
   created_id uuid;
   source_row quran_academy.finance_ledger_entries%rowtype;
