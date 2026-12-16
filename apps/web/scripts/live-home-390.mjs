@@ -91,10 +91,13 @@ try {
     }
     quickAccess.status = 'all_three_visible_and_navigable';
   }
-  let liveBottomSheet = { status: 'skipped_not_post_deploy_main' };
-  if (process.env.GITHUB_EVENT_NAME === 'push' && process.env.GITHUB_REF === 'refs/heads/main') {
-    const expectedBundle = process.env.LIVE_EXPECTED_BUNDLE;
-    if (!expectedBundle) throw new Error('Missing exact production bundle path for post-deploy live sheet verification.');
+  let liveBottomSheet = { status: 'skipped_live_sheet_flag_not_enabled' };
+  if (process.env.LIVE_VERIFY_ADMIN_SHEET === 'true') {
+    // Derive the exact bundle from the same production build used by the preceding parity step.
+    const builtIndex = fs.readFileSync(path.resolve('dist/index.html'), 'utf8');
+    const builtScript = builtIndex.match(/<script\b[^>]*\bsrc=(["'])(.*?)\1/i);
+    if (!builtScript) throw new Error('Exact production build has no JavaScript entry bundle for live sheet verification.');
+    const expectedBundle = new URL(builtScript[2], origin).pathname;
     let observedBundles = [];
     let deployed = false;
     for (let attempt = 0; attempt < 48; attempt++) {
