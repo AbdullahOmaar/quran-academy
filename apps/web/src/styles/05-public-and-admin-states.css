@@ -41,8 +41,6 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
 :root[dir="ltr"] #academy-drawer.sidebar.open{z-index:1301!important}
 
 
-/* Keep the fixed mobile navigation from covering an expanded admin form. */
-@media(max-width:760px){body:has(.form-disclosure[open]) .mobile-bottom-nav{display:none!important}}
 
 /* Fixed OS-223 sheets must escape the dashboard's entrance transform. */
 .app-shell:has(details.form-disclosure[open][data-os223-presentation]) .dashboard-content{animation:none!important;transform:none!important}
