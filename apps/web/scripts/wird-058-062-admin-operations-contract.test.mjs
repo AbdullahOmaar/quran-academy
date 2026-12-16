@@ -73,7 +73,7 @@ test('student postponements persist to the academy and admin decisions update th
  assert.ok(coreMigration.includes('create policy "admins decide postponements"'));
  assert.ok(sync.includes("q('postponement_requests','id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at')"));
  assert.ok(postponements.includes('createAcademyPostponementRequest')&&postponements.includes('requested_by:user.id'));
- assert.ok(postponements.includes('decideAcademyPostponementRequest')&&postponements.includes("status:'pending'"));
+ assert.ok(postponements.includes('decideAcademyPostponementRequest')&&postponements.includes(".eq('status','pending')"),'admin decisions must only update a request that is still pending');
  assert.ok(postponements.includes("from('sessions').update({starts_at:new Date(proposedMs).toISOString()"));
  assert.ok(app.includes('setPostponements(snapshot.postponements)'));
  assert.ok(app.includes('onSubmit={submitPostponement}')&&app.includes('await createAcademyPostponementRequest'));
