@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
-  createLearningAssessmentError, createStudentLearningPlan, deleteHomeworkPrivateAttachment,
+  broadcastAcademyQuranPosition, createLearningAssessmentError, createStudentLearningPlan, deleteHomeworkPrivateAttachment,
   loadHomeworkPrivateAttachments, loadLearningAssessmentErrors, loadLearningAssessments, loadAcademyDailyGoalDefault, saveAcademyDailyGoalDefault,
-  loadLearningPlanDays, loadStudentLearningPlans, saveLearningPlanDay,
-  submitLearningHomework, uploadHomeworkPrivateAttachment,
-  type HomeworkPrivateAttachment, type LearningAssessment, type LearningAssessmentError,
-  type LearningPlanDay, type StudentLearningPlan,
+  loadLearningPlanDays, loadLearningSessions, loadMushafPositionCheckpoint, loadStudentLearningPlans, saveLearningPlanDay, saveMushafPositionCheckpoint,
+  subscribeAcademyQuranPosition, submitLearningHomework, uploadHomeworkPrivateAttachment,
+  type AcademyQuranPosition, type AcademyQuranRealtimeStatus, type HomeworkPrivateAttachment, type LearningAssessment, type LearningAssessmentError,
+  type LearningPlanDay, type LearningSessionSummary, type MushafPositionCheckpoint, type StudentLearningPlan,
 } from './lib/sync'
 import type { LearningHomework } from './lib/sync'
 
@@ -26,6 +26,10 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
  const [plans,setPlans]=useState<StudentLearningPlan[]>([]),[days,setDays]=useState<LearningPlanDay[]>([])
  const [assessments,setAssessments]=useState<LearningAssessment[]>([]),[errors,setErrors]=useState<LearningAssessmentError[]>([])
  const [attachments,setAttachments]=useState<HomeworkPrivateAttachment[]>([]),[selectedPlan,setSelectedPlan]=useState('')
+ const [sessions,setSessions]=useState<LearningSessionSummary[]>([]),[selectedSession,setSelectedSession]=useState('')
+ const [checkpoint,setCheckpoint]=useState<MushafPositionCheckpoint|null>(null),[livePosition,setLivePosition]=useState<AcademyQuranPosition|null>(null)
+ const [connection,setConnection]=useState<AcademyQuranRealtimeStatus|'CONNECTING'|'UNAVAILABLE'>('CONNECTING'),[checkpointLoaded,setCheckpointLoaded]=useState(false)
+ const [positionSurah,setPositionSurah]=useState('1'),[positionAyah,setPositionAyah]=useState('1'),[positionVisible,setPositionVisible]=useState(true)
  const [academyDefault,setAcademyDefault]=useState<{amount:number|null;unit:'ayah'|'page'|'juz'|'minute'|null}>({amount:null,unit:null})
  const [defaultAmount,setDefaultAmount]=useState(''),[defaultUnit,setDefaultUnit]=useState<'ayah'|'page'|'juz'|'minute'>('ayah')
  const [selectedAssignment,setSelectedAssignment]=useState(''),[selectedAssessment,setSelectedAssessment]=useState('')
@@ -45,7 +49,8 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
   setProblem('')
   try{
    const [p,a,e]=await Promise.all([loadStudentLearningPlans(user.role==='student'?user.id:undefined),loadLearningAssessments(user.role==='student'?user.id:undefined),loadLearningAssessmentErrors(user.role==='student'?user.id:undefined)])
-   setPlans(p);setAssessments(a);setErrors(e)
+   setPlans(p);setAssessments(a);setErrors(e);setSessions(sessionRows)
+   if(!selectedSession&&sessionRows[0])setSelectedSession(sessionRows[0].id)
    if(user.role==='admin'){const d=await loadAcademyDailyGoalDefault();setAcademyDefault(d);setDefaultAmount(d.amount===null?'':String(d.amount));setDefaultUnit(d.unit||'ayah');if(!amount&&d.amount!==null)setAmount(String(d.amount))}
    if(!selectedPlan&&p[0])setSelectedPlan(p[0].id)
    if(!studentId&&students[0])setStudentId(students[0].id)
@@ -54,6 +59,24 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
  }
  useEffect(()=>{void refresh()},[user.id])
  useEffect(()=>{if(selectedPlan)loadLearningPlanDays(selectedPlan).then(setDays).catch(()=>setProblem(ar('تعذر تحميل خطة الأسبوع.','Could not load this week’s plan.')));else setDays([])},[selectedPlan])
+ useEffect(()=>{
+  if(!selectedSession){setCheckpoint(null);setLivePosition(null);setCheckpointLoaded(false);return}
+  let active=true,stop:(()=>void)|undefined
+  setConnection('CONNECTING');setCheckpointLoaded(false)
+  loadMushafPositionCheckpoint(selectedSession).then(value=>{
+   if(!active)return
+   setCheckpoint(value);setCheckpointLoaded(true)
+   if(value){setPositionSurah(String(value.surahId));setPositionAyah(String(value.ayahNumber));setPositionVisible(value.isVisible)}
+  }).catch(()=>{if(active){setCheckpointLoaded(true);setProblem(ar('تعذر استعادة موضع القراءة المحفوظ.','Could not restore the saved reading position.'))}})
+  subscribeAcademyQuranPosition(selectedSession,position=>{
+   if(!active)return
+   setLivePosition(position)
+   if(position.isVisible!==undefined)setPositionVisible(position.isVisible)
+   setPositionSurah(String(position.surahId));setPositionAyah(String(position.ayahNumber))
+  },status=>{if(active)setConnection(status)}).then(unsubscribe=>{if(active)stop=unsubscribe;else unsubscribe()}).catch(()=>{if(active)setConnection('UNAVAILABLE')})
+  return()=>{active=false;stop?.()}
+ },[selectedSession])
+
  useEffect(()=>{if(selectedAssignment)loadHomeworkPrivateAttachments(selectedAssignment).then(setAttachments).catch(()=>setProblem(ar('تعذر تحميل المرفقات.','Could not load attachments.')));else setAttachments([])},[selectedAssignment])
  async function run(task:()=>Promise<void>){setBusy(true);setProblem('');setNotice('');try{await task();setNotice(ar('تم الحفظ.','Saved.'));await refresh()}catch{setProblem(ar('تعذر إكمال العملية. لم يتم تأكيد الحفظ؛ حاول مجددًا.','The action could not be completed. Save was not confirmed; please try again.'))}finally{setBusy(false)}}
  async function createPlan(e:FormEvent){
@@ -129,7 +152,14 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
    <small style={{color:'var(--muted)'}}>{ar('تحديد الكلمة غير متاح حتى اعتماد كوربس موثوق؛ الملاحظات الخاصة منفصلة عن بيانات الطالب.','Word-level references stay disabled until a verified corpus is approved; private notes are stored separately.')}</small>
   </Section>
   <Section title={ar('المصحف الداخلي ومزامنة الموضع','Licensed Mushaf & reading position')}>
-   <div style={{padding:12,borderRadius:12,background:'var(--surface,transparent)',border:'1px dashed var(--line)'}}><b>{ar('المصدر والرواية بانتظار اعتماد المالك','Source and riwayah awaiting owner approval')}</b><p style={{margin:'6px 0 0',color:'var(--muted)'}}>{ar('لن نعرض نصًا غير مرخّص أو نستبدله بموقع خارجي. حالة المصحف «قريبًا» حتى اعتماد المصدر والترخيص والرواية.','No unlicensed text or external website fallback. The reader remains “Coming soon” until source, license and riwayah are approved.')}</p></div>
+   <p style={{margin:0,color:'var(--muted)'}}>{ar('المزامنة تعرض موضع السورة والآية فقط؛ لا نص قرآني ولا كلمات تجريبية قبل اعتماد المصدر والترخيص والرواية.','Sync shows surah and ayah coordinates only; no Quran text or placeholder words before source, license and riwayah approval.')}</p>
+   <Label title={ar('الحصة','Lesson')}><select style={field} value={selectedSession} onChange={e=>setSelectedSession(e.target.value)}><option value=''>{ar('اختر حصة نشطة أو مجدولة','Choose an active or scheduled lesson')}</option>{sessions.map(item=><option key={item.id} value={item.id}>{item.title} · {new Date(item.startsAt).toLocaleString()}</option>)}</select></Label>
+   {selectedSession&&<><div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}><span className='status'>{connection==='SUBSCRIBED'?ar('المزامنة متصلة','Live sync connected'):connection==='CONNECTING'?ar('جارٍ الاتصال','Connecting'):ar('المزامنة غير متاحة لحظيًا','Live sync unavailable')}</span><span style={{fontSize:12,color:'var(--muted)'}}>{checkpoint?ar('تمت استعادة آخر موضع محفوظ','Last saved position restored'):ar('لا يوجد موضع محفوظ بعد','No saved position yet')}</span></div>
+    {user.role==='teacher'&&sessions.find(item=>item.id===selectedSession)?.status==='active'&&<div style={{display:'grid',gap:8}}><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}><Label title={ar('رقم السورة','Surah number')}><input style={field} type='number' min='1' max='114' value={positionSurah} onChange={e=>setPositionSurah(e.target.value)}/></Label><Label title={ar('رقم الآية','Ayah number')}><input style={field} type='number' min='1' max='300' value={positionAyah} onChange={e=>setPositionAyah(e.target.value)}/></Label></div><button type='button' style={primary} disabled={busy||!checkpointLoaded} onClick={()=>void run(async()=>{const session=sessions.find(item=>item.id===selectedSession)!;const seq=Math.max(checkpoint?.sequence||0,livePosition?.sequence||0)+1;const payload:AcademyQuranPosition={sessionId:selectedSession,wordId:'ayah:'+positionSurah+':'+positionAyah,surahId:Number(positionSurah),ayahNumber:Number(positionAyah),sequence:seq,sentAt:new Date().toISOString(),isVisible:positionVisible};await saveMushafPositionCheckpoint({sessionId:selectedSession,teacherId:session.teacherId,surahId:payload.surahId,ayahNumber:payload.ayahNumber,sequence:seq,isVisible:positionVisible});setCheckpoint({sessionId:selectedSession,teacherId:session.teacherId,surahId:payload.surahId,ayahNumber:payload.ayahNumber,sequence:seq,isVisible:positionVisible,updatedAt:new Date().toISOString()});try{await broadcastAcademyQuranPosition(payload);setConnection('SUBSCRIBED')}catch{setConnection('UNAVAILABLE');setNotice(ar('تم حفظ الموضع؛ سيُستأنف البث عند عودة الاتصال.','Position saved; live broadcast will resume when connection returns.'))}})}>{ar('حفظ ومزامنة الموضع','Save & sync position')}</button><button type='button' style={secondary} disabled={busy||!checkpointLoaded} onClick={()=>setPositionVisible(v=>!v)}>{positionVisible?ar('إخفاء الموضع عن الطالب','Hide position from student'):ar('كشف الموضع للطالب','Reveal position to student')}</button></div>}
+    {user.role==='student'&&<div role='status' style={{padding:12,borderRadius:12,background:'var(--surface,transparent)'}}>{(livePosition?.isVisible??checkpoint?.isVisible??true)?ar('موضع المعلم الحالي','Teacher’s current position')+': '+ar('السورة','Surah')+' '+(livePosition?.surahId??checkpoint?.surahId??'—')+' · '+ar('الآية','Ayah')+' '+(livePosition?.ayahNumber??checkpoint?.ayahNumber??'—'):ar('أخفى المعلم موضع القراءة مؤقتًا.','The teacher temporarily hid the reading position.')}</div>}
+   </>}
+   {!sessions.length&&<p style={{margin:0,color:'var(--muted)'}}>{ar('لا توجد حصص متاحة للمزامنة في نطاق حسابك.','No lessons are available for sync in your account scope.')}</p>}
+   <small style={{color:'var(--muted)'}}>{ar('عند انقطاع الاتصال يُستعاد آخر موضع محفوظ عند إعادة الاتصال. مصدر النص والرواية ما زالا قرار مالك.','After a disconnect, the last saved position is restored on reconnect. Text source and riwayah remain owner decisions.')}</small>
   </Section>
   <Section title={ar('التسميع الصوتي المساعد','Assisted audio recitation')}>
    <p style={{margin:0}}>{ar('المسار المتاح الآن: مراجعة المعلم اليدوية والتقييم الحالي. لا يُرفع صوت الطالب إلى أي مزود، ولا توجد درجة تلقائية.','Available path: existing manual teacher review. Student audio is not sent to any provider and no automatic score is produced.')}</p>
