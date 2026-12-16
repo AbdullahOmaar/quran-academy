@@ -102,7 +102,7 @@ try{
   await notification.waitFor({state:'visible'});
   const notificationGeometry=await assertSheetAboveNav(notification,'Admin notifications');
   const notificationMetrics=await notification.evaluate(el=>({position:getComputedStyle(el).position,top:getComputedStyle(el).top,bottom:getComputedStyle(el).bottom,maxHeight:getComputedStyle(el).maxHeight,overflowY:getComputedStyle(el).overflowY,width:el.getBoundingClientRect().width}));
-  if(notificationMetrics.position!=='fixed'||notificationMetrics.top!=='auto'||!['auto','scroll'].includes(notificationMetrics.overflowY)||notificationMetrics.width!==390)throw new Error('Admin notifications do not follow the mobile Bottom Sheet contract: '+JSON.stringify(notificationMetrics));
+  if(notificationMetrics.position!=='fixed'||Math.abs(parseFloat(notificationMetrics.bottom)-(844-notificationGeometry.bottomNav.y))>1||!['auto','scroll'].includes(notificationMetrics.overflowY)||notificationMetrics.width!==390)throw new Error('Admin notifications do not follow the mobile Bottom Sheet contract: '+JSON.stringify({notificationMetrics,notificationGeometry}));
   await page.screenshot({path:path.join(out,'admin-notifications-390.png'),fullPage:false});
 
   if(errors.length)throw new Error('Bottom Sheet runtime errors: '+JSON.stringify(errors));
