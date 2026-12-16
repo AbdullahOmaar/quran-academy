@@ -42,6 +42,24 @@ begin
     and tgname='audit_logs_immutable' and not tgisinternal;
   if trigger_count <> 1 then raise exception 'audit immutability trigger missing'; end if;
 
+  if not exists(select 1 from information_schema.columns
+    where table_schema='quran_academy' and table_name='audit_logs' and column_name='reason') then
+    raise exception 'audit reason column missing';
+  end if;
+  select count(*) into trigger_count from pg_trigger
+    where tgrelid='quran_academy.finance_ledger_entries'::regclass
+      and tgname='audit_sensitive_change' and not tgisinternal;
+  if trigger_count<>1 then raise exception 'finance ledger audit trigger missing'; end if;
+  select count(*) into trigger_count from pg_trigger
+    where tgrelid='quran_academy.certificate_templates'::regclass
+      and tgname='audit_sensitive_change' and not tgisinternal;
+  if trigger_count<>1 then raise exception 'certificate template audit trigger missing'; end if;
+  if not exists(select 1 from pg_constraint
+    where conrelid='quran_academy.payments'::regclass
+      and conname='payments_reversed_amount_lte_amount_check') then
+    raise exception 'payment reversal amount must not exceed original payment';
+  end if;
+
   if to_regprocedure('quran_academy.record_manual_finance_entry(uuid,text,numeric,text,text,text,text,uuid,uuid,uuid,uuid)') is null
      or to_regprocedure('quran_academy.record_manual_invoice_payment(uuid,uuid,numeric,text,text,text)') is null
      or to_regprocedure('quran_academy.reverse_manual_invoice_payment(uuid,uuid,text,text,text)') is null then
