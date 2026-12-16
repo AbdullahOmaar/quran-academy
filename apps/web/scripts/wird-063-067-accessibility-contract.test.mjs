@@ -21,7 +21,7 @@ test('WIRD-063 closes only the highest overlay and names the drawer/dialog landm
   assert.match(main,/const onFocusIn=/);
   assert.match(main,/opener\.focus\(\{preventScroll:true\}\)/);
   assert.match(main,/aria-modal','true'/);
-  assert.match(main,/const onBackdropClick=\\(event:MouseEvent\\)=>/);
+  assert.ok(main.includes('const onBackdropClick=(event:MouseEvent)=>'));
   assert.match(main,/if\\(top===target\\)target.open=false/);
 });
 
