@@ -149,6 +149,9 @@ for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-
     const photo=page.locator('.top-avatar-button');
     const bell=page.locator('.notification-wrap');
     const language=page.locator('.top-translate-toggle');
+    // The demo session is restored after the 420ms app boot gate on a fresh navigation.
+    // Wait for the actual admin shell before asserting its profile action, as for student/teacher.
+    await photo.waitFor({state:'visible',timeout:8000});
     if(!(await photo.isVisible())) failures.push('admin/390: profile photo action is missing');
     const order=await Promise.all([photo,bell,language].map(x=>x.boundingBox()));
     if(order.some(x=>!x)||!(order[0].x<order[1].x&&order[1].x<order[2].x)) failures.push('admin/390: top actions must read profile, notifications, language from left to right '+JSON.stringify(order));
