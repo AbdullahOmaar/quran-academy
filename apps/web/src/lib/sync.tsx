@@ -1170,6 +1170,7 @@ export type AcademyWorkspaceSnapshot = {
  people:Array<{id:string;authUserId:string;username:string;name:string;role:'طالب'|'معلم';email:string;active:boolean}>;
  groups:Array<{id:string;name:string;teacher:string;teacherId?:string;students:string[];studentIds:string[];capacity?:number;mode:'online'|'in_person'|'hybrid';days:string[];time:string;duration:number;meetingUrl:string;status:'active'|'paused'}>;
  sessions:Array<{id:string;title:string;student:string;studentId:string;teacher:string;teacherId:string;groupId?:string;date:string;time:string;duration:number;academyTimezone:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}>;
+ postponements:Array<{id:string;sessionId:string;student:string;studentId?:string;sessionTitle:string;originalDate:string;originalTime:string;proposedDate:string;proposedTime:string;reason:string;status:'pending'|'approved'|'rejected';reviewNote:string;createdAt:string}>;
  attendance:Array<{id:string;sessionId:string;student:string;studentId:string;status:'present'|'absent'|'late'|'excused';markedAt:string}>;
  learning:Array<{id:string;studentId:string;teacherId?:string;sessionId?:string;date:string;type:string;surahFrom:number;ayahFrom:number;surahTo:number;ayahTo:number;notes:string;homework:string;approvalStatus:'pending'|'approved'|'rejected';approvedAt?:string}>;
  assessments:Array<{id:string;studentId:string;teacherId:string;learningRecordId:string;overall:number|null;memorization:number|null;tajweed:number|null;fluency:number|null;focus:number|null;strengths:string;improvement:string;homework:string;createdAt:string;approvalStatus:'pending'|'approved'|'rejected'}>;
@@ -1182,7 +1183,7 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
  const supabase=getClient(config);const {data:{user},error:authError}=await supabase.auth.getUser();
  if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
  const q=(table:string,columns:string)=>supabase.from(table).select(columns).eq('academy_id',config.academyId);
- const [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews,academy]=await Promise.all([
+ const [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews,postponements,academy]=await Promise.all([
   supabase.rpc('academy_visible_people',{p_academy_id:config.academyId}),
   q('halaqat','id,name,teacher_id,capacity,is_active'),
   q('enrollments','id,student_id,halaqa_id,status,starts_on,ends_on'),
@@ -1191,9 +1192,10 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
   q('learning_records','id,student_id,teacher_id,record_type,surah_from,ayah_from,surah_to,ayah_to,notes,homework,created_at,approval_status'),
   q('recitation_assessments','id,learning_record_id,student_id,teacher_id,overall_score,memorization_score,tajweed_score,fluency_score,focus_score,strengths,improvement_notes,homework,created_at'),
   q('teacher_reviews','id,teacher_id,student_id,session_id,rating,comment,is_visible,created_at'),
+  q('postponement_requests','id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at'),
   supabase.schema('quran_academy').from('academies').select('timezone').eq('id',config.academyId).single()
  ]);
- for(const result of [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews,academy])if(result.error)throw new Error(result.error.message);
+ for(const result of [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews,postponements,academy])if(result.error)throw new Error(result.error.message);
  const academyTimezone=String(academy.data?.timezone||'').trim();
  if(!academyTimezone)throw new Error(localized('المنطقة الزمنية للأكاديمية غير مهيأة.','The academy timezone is not configured.'));
  const academyDateTime=(value:string)=>{
@@ -1218,7 +1220,51 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
  const learningById=new Map(learningOut.map(record=>[record.id,record]));
  const assessmentsOut:AcademyWorkspaceSnapshot['assessments']=(assessments.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,learningRecordId:r.learning_record_id,overall:r.overall_score,memorization:r.memorization_score,tajweed:r.tajweed_score,fluency:r.fluency_score,focus:r.focus_score,strengths:r.strengths||'',improvement:r.improvement_notes||'',homework:r.homework||'',createdAt:r.created_at,approvalStatus:learningById.get(r.learning_record_id)?.approvalStatus||'pending'}));
  const teacherReviewsOut:AcademyWorkspaceSnapshot['teacherReviews']=(teacherReviews.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,sessionId:r.session_id,rating:r.rating,comment:r.comment||'',isVisible:Boolean(r.is_visible),createdAt:r.created_at}));
- return {academyTimezone,people,groups,sessions:sessionsOut,attendance:attendanceOut,learning:learningOut,assessments:assessmentsOut,teacherReviews:teacherReviewsOut};
+ const sessionsById=new Map(sessionsOut.map(session=>[session.id,session]));
+ const peopleByAuthId=new Map(people.map(person=>[person.authUserId,person]));
+ const postponementsOut:AcademyWorkspaceSnapshot['postponements']=(postponements.data||[]).map((r:any)=>{
+  const session=sessionsById.get(r.session_id);
+  const student=peopleByAuthId.get(r.requested_by)||people.find(person=>person.id===session?.studentId);
+  const proposed=r.proposed_starts_at?academyDateTime(r.proposed_starts_at):{date:session?.date||'',time:session?.time||''};
+  return {id:r.id,sessionId:r.session_id,student:student?.name||localized('طالب','Student'),studentId:session?.studentId,sessionTitle:session?.title||localized('حصة','Class'),originalDate:session?.date||'',originalTime:session?.time||'',proposedDate:proposed.date,proposedTime:proposed.time,reason:r.reason||'',status:r.status,reviewNote:r.decision_note||'',createdAt:r.created_at};
+ });
+ return {academyTimezone,people,groups,sessions:sessionsOut,attendance:attendanceOut,learning:learningOut,assessments:assessmentsOut,teacherReviews:teacherReviewsOut,postponements:postponementsOut};
+}
+
+
+export async function createAcademyPostponementRequest(input:{sessionId:string;proposedDate:string;proposedTime:string;academyTimezone:string;reason:string}):Promise<{id:string;createdAt:string}>{
+ const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
+ const client=getClient(config);const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const proposedStartsAt=academyLocalDateTimeToUtc(input.proposedDate+'T'+input.proposedTime,input.academyTimezone);
+ const {data,error}=await client.from('postponement_requests').insert({academy_id:config.academyId,session_id:input.sessionId,requested_by:user.id,proposed_starts_at:proposedStartsAt,reason:input.reason.trim()}).select('id,created_at').single();
+ if(error||!data?.id)throw new Error(error?.message||localized('تعذر إرسال طلب التأجيل.','Could not submit the postponement request.'));
+ return {id:String(data.id),createdAt:String(data.created_at)};
+}
+
+export async function decideAcademyPostponementRequest(input:{id:string;decision:'approved'|'rejected';note:string}):Promise<void>{
+ const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
+ const client=getClient(config);const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('سجّل الدخول بحساب الإدارة.','Sign in with an administrator account.'));
+ const {data:request,error:requestReadError}=await client.from('postponement_requests').select('id,session_id,proposed_starts_at,status').eq('academy_id',config.academyId).eq('id',input.id).eq('status','pending').single();
+ if(requestReadError||!request)throw new Error(requestReadError?.message||localized('الطلب غير موجود أو تمت مراجعته بالفعل.','The request was not found or has already been reviewed.'));
+ let previousSession:{starts_at:string;ends_at:string}|null=null;
+ if(input.decision==='approved'){
+  if(!request.proposed_starts_at)throw new Error(localized('لا يوجد موعد بديل صالح في الطلب.','The request has no valid proposed time.'));
+  const {data:session,error:sessionReadError}=await client.from('sessions').select('starts_at,ends_at').eq('academy_id',config.academyId).eq('id',request.session_id).single();
+  if(sessionReadError||!session)throw new Error(sessionReadError?.message||localized('تعذر العثور على الحصة المرتبطة بالطلب.','Could not find the class for this request.'));
+  previousSession={starts_at:String(session.starts_at),ends_at:String(session.ends_at)};
+  const durationMs=new Date(previousSession.ends_at).getTime()-new Date(previousSession.starts_at).getTime();
+  const proposedMs=new Date(request.proposed_starts_at).getTime();
+  if(!Number.isFinite(durationMs)||durationMs<=0||!Number.isFinite(proposedMs))throw new Error(localized('بيانات توقيت الحصة غير صالحة.','The class timing data is invalid.'));
+  const {error:moveError}=await client.from('sessions').update({starts_at:new Date(proposedMs).toISOString(),ends_at:new Date(proposedMs+durationMs).toISOString()}).eq('academy_id',config.academyId).eq('id',request.session_id);
+  if(moveError)throw new Error(moveError.message||localized('تعذر تحديث موعد الحصة.','Could not update the class time.'));
+ }
+ const {data:updated,error:updateError}=await client.from('postponement_requests').update({status:input.decision,reviewed_by:user.id,reviewed_at:new Date().toISOString(),decision_note:input.note.trim()||null}).eq('academy_id',config.academyId).eq('id',input.id).eq('status','pending').select('id').maybeSingle();
+ if(updateError||!updated?.id){
+  if(previousSession)await client.from('sessions').update(previousSession).eq('academy_id',config.academyId).eq('id',request.session_id);
+  throw new Error(updateError?.message||localized('تعذر حفظ قرار الإدارة. أُعيد الموعد السابق إن أمكن.','Could not save the administrator decision. The original class time was restored if possible.'));
+ }
 }
 
 export type AcademyProfileSocial = {introVideoUrl:string;playlist:Array<{id:string;title:string;url:string;isPublished:boolean}>;posts:Array<{id:string;body:string;createdAt:string;isPublished:boolean}>};
