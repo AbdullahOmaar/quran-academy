@@ -104,9 +104,38 @@ try{
   const notificationMetrics=await notification.evaluate(el=>({position:getComputedStyle(el).position,top:getComputedStyle(el).top,bottom:getComputedStyle(el).bottom,maxHeight:getComputedStyle(el).maxHeight,overflowY:getComputedStyle(el).overflowY,width:el.getBoundingClientRect().width}));
   if(notificationMetrics.position!=='fixed'||Math.abs(parseFloat(notificationMetrics.bottom)-(844-notificationGeometry.bottomNav.y))>1||!['auto','scroll'].includes(notificationMetrics.overflowY)||notificationMetrics.width!==390)throw new Error('Admin notifications do not follow the mobile Bottom Sheet contract: '+JSON.stringify({notificationMetrics,notificationGeometry}));
   await page.screenshot({path:path.join(out,'admin-notifications-390.png'),fullPage:false});
+  // The send-notification form lives inside the animated route; verify the fixed sheet
+  // remains viewport-relative even while route transitions are active.
+  await page.goto('http://127.0.0.1:4173/admin?tab=notifications',{waitUntil:'domcontentloaded'});
+  const sendSummary=page.locator('details.form-disclosure > summary').filter({hasText:'إرسال إشعار'}).first();
+  await sendSummary.waitFor({state:'visible'});
+  await sendSummary.click();
+  const sendSheet=page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').first();
+  await sendSheet.waitFor({state:'visible'});
+  const sendForm=sendSheet.locator(':scope > form');
+  const sendFormGeometry=await assertSheetAboveNav(sendForm,'Admin send-notification form');
+  const sendMetrics=await sendSheet.evaluate(node=>{
+    const rect=node.getBoundingClientRect();
+    const form=node.querySelector(':scope > form');
+    const formRect=form.getBoundingClientRect();
+    const formStyle=getComputedStyle(form);
+    const nav=document.querySelector('.mobile-bottom-nav');
+    const navRect=nav.getBoundingClientRect();
+    const navPoint=document.elementFromPoint(navRect.left+navRect.width/2,navRect.top+navRect.height/2);
+    return {
+      overlay:{left:rect.left,right:rect.right,width:rect.width,top:rect.top,bottom:rect.bottom},
+      form:{left:formRect.left,right:formRect.right,bottom:formRect.bottom,overflowY:formStyle.overflowY,overscroll:formStyle.overscrollBehavior},
+      nav:{top:navRect.top,bottom:navRect.bottom,visible:getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden'},
+      navReceivesHit:Boolean(navPoint&&(navPoint===nav||nav.contains(navPoint)))
+    };
+  });
+  if(Math.abs(sendMetrics.overlay.left)>1||Math.abs(sendMetrics.overlay.right-390)>1||Math.abs(sendMetrics.form.left)>1||Math.abs(sendMetrics.form.right-390)>1||Math.abs(sendMetrics.form.bottom-sendMetrics.nav.top)>2||sendMetrics.form.overflowY!=='auto'||sendMetrics.form.overscroll!=='contain'||!sendMetrics.nav.visible||!sendMetrics.navReceivesHit){
+    throw new Error('Admin send-notification form violates the shared mobile Bottom Sheet contract: '+JSON.stringify(sendMetrics));
+  }
+  await page.screenshot({path:path.join(out,'admin-send-notification-form-390.png'),fullPage:false});
 
   if(errors.length)throw new Error('Bottom Sheet runtime errors: '+JSON.stringify(errors));
-  const evidence={viewport:{width:390,height:844},profileGeometry,formGeometry,lessonGeometry,notificationGeometry,notificationMetrics,formScroll:overflow,bottomNavigationVisible:true,errors};
+  const evidence={viewport:{width:390,height:844},profileGeometry,formGeometry,lessonGeometry,notificationGeometry,notificationMetrics,sendFormGeometry,sendMetrics,formScroll:overflow,bottomNavigationVisible:true,errors};
   fs.writeFileSync(path.join(out,'bottom-sheets-390.json'),JSON.stringify(evidence,null,2));
   console.log('BOTTOM SHEETS 390 PASS',evidence);
 }finally{await browser.close();}
