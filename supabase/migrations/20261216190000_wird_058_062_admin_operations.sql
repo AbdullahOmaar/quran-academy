@@ -100,7 +100,7 @@ for each row execute function private.reject_audit_log_mutation();
 -- Existing member INSERT policy allowed forged client-authored audit records.
 -- Only database triggers may append trusted row-change evidence.
 drop policy if exists "members append audit logs" on quran_academy.audit_logs;
-revoke insert,update,delete on quran_academy.audit_logs from anon,authenticated;
+revoke insert,update,delete on quran_academy.audit_logs from public,anon,authenticated;
 
 do $$
 declare table_name text;
@@ -148,7 +148,17 @@ create table if not exists quran_academy.finance_ledger_entries (
   check((entry_type='reversal')=(source_entry_id is not null))
 );
 alter table quran_academy.finance_ledger_entries add column if not exists payment_id uuid references quran_academy.payments(id);
+drop trigger if exists audit_sensitive_change on quran_academy.finance_ledger_entries;
+create trigger audit_sensitive_change after insert on quran_academy.finance_ledger_entries
+for each row execute function private.audit_sensitive_row_change();
 alter table quran_academy.payments add column if not exists reversed_amount numeric(12,2) not null default 0 check(reversed_amount>=0);
+do $$
+begin
+  if not exists(select 1 from pg_constraint where conname='payments_reversed_amount_lte_amount_check') then
+    alter table quran_academy.payments add constraint payments_reversed_amount_lte_amount_check check(reversed_amount<=amount);
+  end if;
+end;
+$$;
 create unique index if not exists finance_ledger_one_reversal_idx
   on quran_academy.finance_ledger_entries(source_entry_id)
   where source_entry_id is not null;
@@ -246,6 +256,9 @@ create table if not exists quran_academy.certificate_templates (
   updated_at timestamptz not null default now(),
   unique(academy_id,id)
 );
+drop trigger if exists audit_sensitive_change on quran_academy.certificate_templates;
+create trigger audit_sensitive_change after insert or update or delete on quran_academy.certificate_templates
+for each row execute function private.audit_sensitive_row_change();
 create unique index if not exists certificate_templates_one_default_idx
   on quran_academy.certificate_templates(academy_id) where is_default;
 alter table quran_academy.certificate_templates enable row level security;
