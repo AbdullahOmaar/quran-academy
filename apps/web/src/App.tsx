@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, type ReactNode, type FormEvent, type ChangeEvent, type Dispatch, type SetStateAction } from 'react'
 import { createPortal } from 'react-dom'
-import { signInAcademy, signOutAcademy, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, loadAcademyUsername, updateAcademyUsername, loadAcademyPlans, submitPublicInquiry, recordPublicHomeEvent, loadAcademyWorkspaceSnapshot, loadAcademyProfileSocial, createAcademyProfilePost, saveAcademyProfileIntroVideo, addAcademyProfilePlaylistVideo, deleteAcademyProfileVideo, createAcademyMember, enqueueAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications, sendAcademyNotification, markAcademyNotificationRead, loadAcademyProfileModeration, reviewAcademyProfileContent, reviewAcademyTeacherReview, requestAcademyPasswordReset, getAcademyRecoverySession, updateAcademyPassword, loadAcademyChatMessages, sendAcademyChatMessage, verifyAcademySessionMeetingJoin, academyLocalDateTimeToUtc } from './lib/sync'
+import { signInAcademy, signOutAcademy, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, loadAcademyUsername, updateAcademyUsername, loadAcademyPlans, submitPublicInquiry, recordPublicHomeEvent, loadAcademyWorkspaceSnapshot, loadAcademyProfileSocial, createAcademyProfilePost, saveAcademyProfileIntroVideo, addAcademyProfilePlaylistVideo, deleteAcademyProfileVideo, createAcademyMember, enqueueAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications, sendAcademyNotification, markAcademyNotificationRead, loadAcademyProfileModeration, reviewAcademyProfileContent, reviewAcademyTeacherReview, requestAcademyPasswordReset, getAcademyRecoverySession, updateAcademyPassword, loadAcademyChatMessages, sendAcademyChatMessage, subscribeAcademyChatMessages, verifyAcademySessionMeetingJoin, academyLocalDateTimeToUtc } from './lib/sync'
 import { Link, Navigate, Outlet, Route, Routes, useNavigate, useSearchParams, useLocation, useOutletContext } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { localizeEmptyText, readLanguage, translate, type Language } from './i18n'
@@ -704,13 +704,17 @@ function Chat({messages,setMessages,message,setMessage,contactName='الشيخ �
  useEffect(()=>{setMessagesRef.current=setMessages},[setMessages])
  useEffect(()=>{
   if(!authenticated||!studentId||!teacherId){setSyncReady(!authenticated);return}
-  let active=true,loading=false
+  let active=true,loading=false,realtimeReady=false,timer:number|undefined
+  let unsubscribe:(()=>void)|undefined
   const refresh=async()=>{if(loading||document.visibilityState==='hidden')return;loading=true;try{const rows=await loadAcademyChatMessages(studentId,teacherId);if(active){setMessagesRef.current(rows.map(row=>encodeChatMessage(row.isOwn?senderRole:senderRole==='student'?'teacher':'student',row.isOwn?senderName:contactName,row.body)));setSyncError('');setSyncReady(true)}}catch(cause){if(active){setSyncError(friendlyUiError(cause,uiText('تعذر مزامنة المحادثة.','Could not sync this conversation.')));setSyncReady(false)}}finally{loading=false}}
+  const startFallback=()=>{if(timer===undefined)timer=window.setInterval(()=>{if(!realtimeReady)void refresh()},10000)}
+  const onRealtimeStatus=(status:string)=>{if(!active)return;if(status==='SUBSCRIBED'){realtimeReady=true;if(timer!==undefined){window.clearInterval(timer);timer=undefined}setSyncReady(true)}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){realtimeReady=false;startFallback();void refresh()}}
   void refresh()
-  const timer=window.setInterval(()=>{void refresh()},10000)
+  startFallback()
+  void subscribeAcademyChatMessages(studentId,teacherId,()=>{if(active)void refresh()},onRealtimeStatus).then(stop=>{if(!active)stop();else unsubscribe=stop}).catch(()=>{if(active)startFallback()})
   const onFocus=()=>{void refresh()}
   window.addEventListener('focus',onFocus)
-  return()=>{active=false;window.clearInterval(timer);window.removeEventListener('focus',onFocus)}
+  return()=>{active=false;if(timer!==undefined)window.clearInterval(timer);unsubscribe?.();window.removeEventListener('focus',onFocus)}
  },[authenticated,studentId,teacherId,senderRole,senderName,contactName])
  async function submit(event:FormEvent){event.preventDefault();const clean=message.trim();if(!clean)return
   if(authenticated){
