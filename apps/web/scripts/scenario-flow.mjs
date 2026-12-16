@@ -291,6 +291,16 @@ try{
   ['Teacher chat','/teacher?tab=chat','15-teacher-chat-390px.png'],
   ['Teacher profile','/teacher?tab=profile','16-teacher-profile-390px.png']
  ]) await capture390Route(label,route,file);
+ await page.goto(origin+'/teacher?tab=students',{waitUntil:'domcontentloaded'});
+ await check('Student card opens the selected student profile; assessment history remains a separate action',async()=>{
+  const card=page.locator('.student-profile-card').first();
+  await card.locator('button.student-profile-summary').click();
+  await page.getByRole('heading',{name:'يوسف محمد'}).waitFor();
+  await page.getByText('بيانات الطالب').waitFor();
+  await page.getByRole('button',{name:/العودة إلى قائمة طلابي/}).click();
+  await card.getByRole('button',{name:'فتح سجل التقييم'}).click();
+  await page.getByRole('heading',{name:'تقييم الطلاب'}).waitFor();
+ });
  await page.evaluate(()=>localStorage.setItem('ward-loop1304-learning-v1',JSON.stringify({
   contests:[{id:'contest-role-scope',title:'مسابقة عزل الأدوار',description:'اختبار نطاق المشاركة',startsAt:'2026-12-01T00:00:00.000Z',endsAt:'2026-12-15T23:59:00.000Z',status:'published',scoringRule:'teacher_review'}],
   entries:[
