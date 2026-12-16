@@ -316,7 +316,7 @@ try{
   await page.getByRole('heading',{name:'يوسف محمد'}).waitFor();
   await page.getByText('بيانات الطالب').waitFor();
   await page.getByRole('button',{name:/العودة إلى قائمة طلابي/}).click();
-  await card.getByRole('button',{name:'فتح سجل التقييم'}).click();
+  await card.getByRole('button',{name:'إضافة تقييم'}).click();
   await page.getByRole('heading',{name:'تقييم الطلاب'}).waitFor();
  });
  await page.evaluate(()=>localStorage.setItem('ward-loop1304-learning-v1',JSON.stringify({
