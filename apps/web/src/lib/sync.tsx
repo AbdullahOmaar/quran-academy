@@ -333,6 +333,7 @@ export type AcademyQuranPosition = {
   ayahNumber: number
   sequence: number
   sentAt: string
+  isVisible?: boolean
 }
 export type AcademyQuranRealtimeStatus = 'SUBSCRIBED' | 'CHANNEL_ERROR' | 'TIMED_OUT' | 'CLOSED'
 
@@ -343,6 +344,7 @@ function validateQuranPosition(position: AcademyQuranPosition): void {
   if (!Number.isSafeInteger(position.ayahNumber) || position.ayahNumber < 1 || position.ayahNumber > 300) throw new Error(localized('رقم الآية غير صالح.','Invalid ayah number.'))
   if (!Number.isSafeInteger(position.sequence) || position.sequence < 1) throw new Error(localized('تسلسل المزامنة غير صالح.','Invalid sync sequence.'))
   if (!Number.isFinite(Date.parse(position.sentAt))) throw new Error(localized('وقت المزامنة غير صالح.','Invalid sync timestamp.'))
+  if (position.isVisible !== undefined && typeof position.isVisible !== 'boolean') throw new Error(localized('حالة إظهار الموضع غير صالحة.','Invalid position visibility state.'))
 }
 
 /** Subscribe to a private, session-scoped topic. RLS on realtime.messages is the authorization boundary. */
@@ -1331,5 +1333,33 @@ export async function saveAcademyDailyGoalDefault(amount:number|null,unit:Academ
  if(amount!==null&&(!Number.isInteger(amount)||amount<=0||!unit))throw new Error(localized('أدخل مقدارًا صحيحًا ووحدة.','Enter a valid amount and unit.'));
  if(amount===null&&unit!==null)throw new Error(localized('احذف المقدار والوحدة معًا.','Clear both amount and unit together.'));
  const {error}=await client.from('academies').update({default_daily_goal_amount:amount,default_daily_goal_unit:unit}).eq('id',academyId);
+ if(error)throw new Error(error.message);
+}
+
+export type LearningSessionSummary={id:string;studentId:string;teacherId:string;title:string;startsAt:string;status:string};
+export type MushafPositionCheckpoint={sessionId:string;teacherId:string;surahId:number;ayahNumber:number;sequence:number;isVisible:boolean;updatedAt:string};
+export async function loadLearningSessions():Promise<LearningSessionSummary[]>{
+ const {client,academyId}=getLearningContext();const {data,error}=await client.from('sessions')
+  .select('id,student_id,teacher_id,title,starts_at,status').eq('academy_id',academyId).in('status',['planned','active'])
+  .order('starts_at',{ascending:false}).limit(100);
+ if(error)throw new Error(error.message);
+ return (data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,title:r.title,startsAt:r.starts_at,status:r.status}));
+}
+export async function loadMushafPositionCheckpoint(sessionId:string):Promise<MushafPositionCheckpoint|null>{
+ const {client,academyId}=getLearningContext();const {data,error}=await client.from('mushaf_position_checkpoints')
+  .select('session_id,teacher_id,surah_id,ayah_number,sequence_number,is_visible,updated_at')
+  .eq('academy_id',academyId).eq('session_id',sessionId).maybeSingle();
+ if(error)throw new Error(error.message);if(!data)return null;
+ return {sessionId:data.session_id,teacherId:data.teacher_id,surahId:Number(data.surah_id),ayahNumber:Number(data.ayah_number),
+  sequence:Number(data.sequence_number),isVisible:Boolean(data.is_visible),updatedAt:data.updated_at};
+}
+export async function saveMushafPositionCheckpoint(input:{sessionId:string;teacherId:string;surahId:number;ayahNumber:number;sequence:number;isVisible:boolean}):Promise<void>{
+ const {client,academyId}=getLearningContext();const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ if(!Number.isInteger(input.surahId)||input.surahId<1||input.surahId>114||!Number.isInteger(input.ayahNumber)||input.ayahNumber<1||input.ayahNumber>300||!Number.isSafeInteger(input.sequence)||input.sequence<1)
+  throw new Error(localized('موضع القراءة غير صالح.','Invalid reading position.'));
+ const {error}=await client.from('mushaf_position_checkpoints').upsert({academy_id:academyId,session_id:input.sessionId,teacher_id:input.teacherId,
+  surah_id:input.surahId,ayah_number:input.ayahNumber,sequence_number:input.sequence,is_visible:input.isVisible,updated_by:user.id},
+  {onConflict:'academy_id,session_id'});
  if(error)throw new Error(error.message);
 }
