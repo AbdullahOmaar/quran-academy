@@ -124,7 +124,7 @@ function OverlayFocusPolicy(){
           if(!layer.hasAttribute('role'))layer.setAttribute('role','dialog');
           if(!layer.hasAttribute('aria-modal'))layer.setAttribute('aria-modal','false');
         }
-        if(layer.matches(modalSelector)){
+        if(layer.matches(modalSelector)||layer.matches('.notification-popover')){
           requestAnimationFrame(()=>{if(layer.isConnected&&getLayers().at(-1)===layer)firstTarget(layer).focus({preventScroll:true})});
         }
       }
@@ -138,8 +138,8 @@ function OverlayFocusPolicy(){
     };
     const onKeyDown=(event:KeyboardEvent)=>{
       if(event.key!=='Tab')return;
-      const top=getLayers().filter(layer=>layer.matches(modalSelector)).at(-1);
-      if(!top)return;
+      const top=getLayers().at(-1);
+      if(!top||!top.matches(modalSelector))return;
       const items=Array.from(top.querySelectorAll<HTMLElement>(focusable)).filter(visible);
       if(!items.length){event.preventDefault();top.focus();return}
       const first=items[0],last=items[items.length-1],current=document.activeElement;
@@ -147,8 +147,8 @@ function OverlayFocusPolicy(){
       else if(!event.shiftKey&&(current===last||!top.contains(current))){event.preventDefault();first.focus()}
     };
     const onFocusIn=(event:FocusEvent)=>{
-      const top=getLayers().filter(layer=>layer.matches(modalSelector)).at(-1);
-      if(top&&event.target instanceof Node&&!top.contains(event.target))firstTarget(top).focus({preventScroll:true});
+      const top=getLayers().at(-1);
+      if(top?.matches(modalSelector)&&event.target instanceof Node&&!top.contains(event.target))firstTarget(top).focus({preventScroll:true});
     };
     const observer=new MutationObserver(sync);
     observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','class','style','aria-hidden','aria-expanded']});
