@@ -3,7 +3,7 @@ import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8')
 const styles = readStyleSource()
 const i18n = readFileSync(new URL('../src/i18n.ts', import.meta.url), 'utf8')
 
