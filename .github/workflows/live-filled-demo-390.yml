@@ -10,11 +10,11 @@ jobs:
   live-filled-demo:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event.workflow_run.head_sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -24,6 +24,15 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
         working-directory: apps/web
+      - name: Build the exact deployed commit for bundle parity
+        run: npm run build
+        working-directory: apps/web
+      - name: Compare live production bundle with the exact deployed commit
+        run: node scripts/verify-live-bundle.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          GITHUB_SHA: ${{ github.event.workflow_run.head_sha }}
       - name: Verify deployed public homepage at 390px in Arabic and English
         run: node scripts/live-home-390.mjs
         working-directory: apps/web
@@ -89,6 +98,13 @@ jobs:
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-bundle-parity
+          path: apps/web/artifacts/live-bundle-parity/
+          if-no-files-found: warn
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         if: always()
         with:
