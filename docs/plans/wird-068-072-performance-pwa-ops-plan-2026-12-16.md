@@ -98,3 +98,19 @@ Base: `6722b1550df62c9cf9f9ddd4ae8d18dc378d8020` (WIRD-063..067 merged as #203)
 4. Lighthouse mobile before/after and production network request comparison for initial vs role chunks. Existing route-level splits are preserved; no numeric performance gain is claimed until measured.
 5. After merge, automatic Cloudflare Pages deployment, /version.json SHA parity, /health.json, OG image HTTP 200, and live 390px home/login/menu/sheet checks.
 6. Authenticated role-specific live journeys remain BLOCKED-OWNER until the six LIVE_DEMO_* secrets are provided. Monitoring provider/cost/retention and licensed local fonts remain BLOCKED-OWNER.
+
+## CI failure analysis and correction plan — 2026-12-16 18:22 UTC
+
+Exact PR head `41fb078d2a66145ac9625d248f1146f7417570c2`, workflow run `49870674766`, job `153679723722`:
+- `npm install` succeeded.
+- OG JPEG verification succeeded: 1200×630, 107,962 bytes.
+- Avatar optimizer succeeded: 9 images, 206,863 → 109,546 bytes (47.0% smaller).
+- TypeScript and Vite compilation succeeded (2,034 modules).
+- Build then failed in the new bundle-budget script because it assumed the Vite manifest entry key ends in `/main.tsx`; the actual build is HTML-entry based. The emitted initial JS was 837,020 bytes / 239.84 KiB gzip and initial CSS 211.50 KB / 38.27 KiB gzip. Rollup also warned that the main chunk exceeds 500 KB minified.
+
+Correction plan before edits:
+1. Retrieve/inspect the actual Vite manifest or build artifacts and use the actual HTML entry graph rather than guessing a TSX key.
+2. Map the large initial chunk to concrete eager imports in App.tsx and lazy-load only modules whose routes are not required on the home/login first paint. Do not merely raise the budget or silence Rollup warnings.
+3. Set the budget to a measured, defensible target based on a successful pre/post graph and keep a hard CI failure gate.
+4. Re-run build and full CI on the new exact head; use the actual axe/PWA/role/sheet failures to make any further corrections.
+5. No deployment or live pass until full exact-head CI is green.
