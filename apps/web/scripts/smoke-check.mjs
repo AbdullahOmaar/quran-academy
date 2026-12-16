@@ -316,7 +316,7 @@ console.log('PASS: certificate criteria and isolated print layout.');
 // Group capacity is explicit and enforced before generating any recurring sessions.
 assert.ok(app.includes('capacity?:number')&&app.includes('students.length>Number(groupCapacity)')&&app.includes('سعة الحلقة المحددة'),'Group creation must enforce its declared capacity after ID-based roster resolution.');
 assert.ok(app.includes('value={groupTeacherId}')&&app.includes('value={groupStudentIds}')&&app.includes('value={sessionStudentId}')&&app.includes('value={sessionTeacherId}'),'Admin roster selectors must submit stable IDs, not display names.');
-assert.ok(app.includes('sameTeacher=candidate.teacherId&&existing.teacherId?candidate.teacherId===existing.teacherId')&&app.includes('candidate.studentIds.some(id=>assignedIds.includes(id))'),'Schedule conflict checks must compare stable teacher/student IDs when available.');
+assert.ok(appAndSession.includes('sameTeacher=candidate.teacherId&&existing.teacherId?candidate.teacherId===existing.teacherId')&&appAndSession.includes('candidate.studentIds.some(id=>assignedIds.includes(id))'),'Schedule conflict checks must compare stable teacher/student IDs when available.');
 // Chat messages carry their actual sender and direction is based on role, not message index.
 assert.ok(app.includes('function encodeChatMessage(role:')&&app.includes('function decodeChatMessage(raw:string)')&&app.includes('data-sender-role={item.role}'),'Chat messages must persist sender identity and role metadata.');
 assert.ok(app.includes('item.role===senderRole?\'mine\':\'\'' )&&!app.includes("i%2===0?'bubble mine':'bubble'"),'Chat bubble direction must follow sender role, not alternating order.');
