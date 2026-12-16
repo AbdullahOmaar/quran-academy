@@ -51,8 +51,8 @@ test('notification badge counts unread items only and does not show a zero badge
 });
 
 test('workspace loading and failures are visible, friendly and retryable', () => {
-  assert.match(app, /workspaceLoadState==='loading'/);
-  assert.match(app, /workspaceLoadState==='error'/);
+  assert.match(app, /workspaceState==='loading'/);
+  assert.match(app, /workspaceState==='error'/);
   assert.match(app, /friendlyUiError/);
   assert.match(app, /setSyncError\(friendlyUiError\(cause/);
   assert.match(app, /setError\(friendlyUiError\(error,t\('login\.errorAuth'\)\)\)/);
