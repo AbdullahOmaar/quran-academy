@@ -15,3 +15,21 @@ test('Learning reports are scoped per role and teachers can select only assigned
   assert.match(reportSection, /assignableStudentPeople\.map\(p=>/)
   assert.doesNotMatch(reportSection, /studentPeople\.map\(p=>/)
 })
+
+test('Contest lifecycle starts as a draft unless the admin deliberately selects publish', () => {
+  assert.match(page, /useState<'draft'\|'published'>\('draft'\)/)
+  assert.match(page, /status:newContestStatus/)
+  assert.match(page, /value=\{newContestStatus\}/)
+  assert.match(page, /value='draft'/)
+  assert.match(page, /value='published'/)
+  assert.match(page, /contestStatusLabel\(c\.status\)/)
+  assert.doesNotMatch(page, /Create & publish contest/)
+})
+
+test('Contest and homework reviews use closed-by-default sheets instead of browser prompts', () => {
+  assert.match(page, /canManage&&visibleEntries\.map\(entry=><details key=\{entry\.id\} className="form-disclosure"/)
+  assert.match(page, /name="score" min="0" max="100"/)
+  assert.match(page, /className="form-disclosure"><summary>\{ar\('مراجعة التسليم','Review submission'\)\}/)
+  assert.match(page, /homeworkStatusLabel\(item\.submission\?\.status\|\|item\.status\)/)
+  assert.doesNotMatch(page, /window\.prompt/)
+})
