@@ -228,3 +228,10 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 
 - A final lower-file smoke section still bound `appSource=app` and asserted `isValidMeetUrl`, `isValidMeetingUrl`, `meetingStateLabel`, `meetingJoinLabel` and `canJoinSession` declarations in App. Point those declaration checks at the App + session-utils aggregate; retain App-only type, component, and command-call assertions.
+
+
+## CI correction — restore neighboring sync service declarations
+
+- TypeScript build exposed that the timezone extraction range accidentally removed adjacent `LearningContest` / homework/report type declarations and `getLearningContext`, and left the tail of `loadAcademyReports` truncated.
+- Restore the complete `loadAcademyReports` return tail, learning-domain exported types, and `getLearningContext` from the exact main baseline; keep the timezone implementation out of sync and retain only its import/re-export facade.
+- No business logic or query behavior is to be changed. Re-run TypeScript build and full check immediately after restoration.
