@@ -1423,3 +1423,70 @@ export async function saveMushafPositionCheckpoint(input:{sessionId:string;teach
   {onConflict:'academy_id,session_id'});
  if(error)throw new Error(error.message);
 }
+
+
+export type AcademyAuditEntry = {
+ id:number; actor_id:string|null; action:string; entity_type:string; entity_id:string|null;
+ before_data:Record<string,unknown>|null; after_data:Record<string,unknown>|null; created_at:string;
+}
+export type AcademyFinanceLedgerEntry = {
+ id:string; invoice_id:string|null; student_id:string|null; teacher_id:string|null;
+ entry_type:'manual_receipt'|'reversal'|'teacher_accrual'|'adjustment'; amount:number;
+ currency:string; reference:string; reason:string; source_entry_id:string|null; created_by:string; created_at:string;
+}
+export type AcademyCertificateTemplate = {
+ id?:string; template_name:string; title:string; body:string; footer:string; is_default:boolean;
+}
+export async function loadAcademyAuditLogs():Promise<AcademyAuditEntry[]>{
+ const {client,academyId}=getFinanceContext();
+ const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error('Sign in required');
+ const {data,error}=await client.from('audit_logs').select('id,actor_id,action,entity_type,entity_id,before_data,after_data,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(100);
+ if(error)throw new Error(error.message||'Could not load audit log');
+ return (data||[]) as AcademyAuditEntry[];
+}
+export async function loadAcademyFinanceLedger():Promise<AcademyFinanceLedgerEntry[]>{
+ const {client,academyId}=getFinanceContext();
+ const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error('Sign in required');
+ const {data,error}=await client.from('finance_ledger_entries').select('id,invoice_id,student_id,teacher_id,entry_type,amount,currency,reference,reason,source_entry_id,created_by,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(100);
+ if(error)throw new Error(error.message||'Could not load finance ledger');
+ return (data||[]) as AcademyFinanceLedgerEntry[];
+}
+export async function recordAcademyManualFinanceEntry(input:{
+ entryType:'manual_receipt'|'reversal'|'teacher_accrual'|'adjustment';amount:number;currency:string;
+ reference:string;reason:string;idempotencyKey:string;invoiceId?:string;studentId?:string;teacherId?:string;sourceEntryId?:string;
+}):Promise<string>{
+ const {client,academyId}=getFinanceContext();
+ const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error('Sign in required');
+ const {data,error}=await client.rpc('record_manual_finance_entry',{
+  p_academy_id:academyId,p_entry_type:input.entryType,p_amount:input.amount,p_currency:input.currency,
+  p_reference:input.reference,p_reason:input.reason,p_idempotency_key:input.idempotencyKey,
+  p_invoice_id:input.invoiceId||null,p_student_id:input.studentId||null,p_teacher_id:input.teacherId||null,
+  p_source_entry_id:input.sourceEntryId||null
+ });
+ if(error)throw new Error(error.message||'Could not record manual finance entry');
+ return String(data);
+}
+export async function loadAcademyCertificateTemplate():Promise<AcademyCertificateTemplate|null>{
+ const {client,academyId}=getFinanceContext();
+ const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error('Sign in required');
+ const {data,error}=await client.from('certificate_templates').select('id,template_name,title,body,footer,is_default').eq('academy_id',academyId).eq('is_default',true).maybeSingle();
+ if(error)throw new Error(error.message||'Could not load certificate template');
+ return data as AcademyCertificateTemplate|null;
+}
+export async function saveAcademyCertificateTemplate(input:AcademyCertificateTemplate):Promise<void>{
+ const {client,academyId}=getFinanceContext();
+ const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error('Sign in required');
+ const row={academy_id:academyId,template_name:input.template_name.trim(),title:input.title.trim(),body:input.body.trim(),footer:input.footer.trim(),is_default:true,updated_by:user.id,updated_at:new Date().toISOString()};
+ if(input.id){
+  const {error}=await client.from('certificate_templates').update(row).eq('academy_id',academyId).eq('id',input.id);
+  if(error)throw new Error(error.message||'Could not save certificate template');
+ }else{
+  const {error}=await client.from('certificate_templates').insert(row);
+  if(error)throw new Error(error.message||'Could not save certificate template');
+ }
+}
