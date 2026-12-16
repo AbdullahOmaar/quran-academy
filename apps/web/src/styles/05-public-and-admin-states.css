@@ -184,3 +184,24 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
 .profile-sheet-backdrop{animation:os223-backdrop-in .16s ease-out both;}
 .profile-edit-bottom-sheet{animation:os223-sheet-rise .24s cubic-bezier(.2,.7,.2,1) both;}
 @media(prefers-reduced-motion:reduce){.profile-sheet-backdrop,.profile-edit-bottom-sheet{animation:none!important;}}
+
+/* Internal Mushaf surface — ready for a verified Hafs word corpus without exposing placeholder Quran text. */
+.live-mushaf-panel{display:grid;gap:14px;min-width:0;padding:18px;border:1px solid var(--line,#e2e8e1);border-radius:18px;background:var(--card-bg,var(--paper,#fffefa));color:var(--text,var(--deep,#173d38))}
+.live-mushaf-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;min-width:0}
+.live-mushaf-kicker{margin:0 0 5px;color:var(--accent,var(--teal,#087477));font-size:12px;font-weight:750}
+.live-mushaf-header h2{margin:0;color:var(--deep,var(--text,#173d38));font-size:18px;line-height:1.45}
+.live-mushaf-connection{display:inline-flex;align-items:center;flex:0 0 auto;border-radius:999px;padding:5px 10px;background:var(--surface-soft,#f4f6f1);color:var(--muted,#68746d);font-size:12px;font-weight:700}
+.live-mushaf-connection.is-connected{background:#e7f5ed;color:#176444}
+.live-mushaf-current{margin:0;padding:12px 14px;border-radius:12px;background:var(--surface-soft,#f4f6f1);color:var(--deep,var(--text,#173d38));font-size:14px;line-height:1.8}
+.live-mushaf-empty{display:flex;align-items:flex-start;gap:12px;padding:16px;border:1px dashed var(--line,#dce4dc);border-radius:14px;background:var(--surface-soft,#f7f8f4)}
+.live-mushaf-bookmark{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:var(--accent-soft,#e8f3ed);color:var(--accent,var(--teal,#087477));font-size:24px}
+.live-mushaf-empty b{display:block;margin:0 0 5px;color:var(--deep,var(--text,#173d38));font-size:14px}
+.live-mushaf-empty p,.live-mushaf-help{margin:0;color:var(--muted,#68746d);font-size:13px;line-height:1.8}
+.live-mushaf-words{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.live-mushaf-word{min-height:42px;padding:8px 12px;border:1px solid var(--line,#dce4dc);border-radius:12px;background:var(--card-bg,var(--paper,#fffefa));color:var(--deep,var(--text,#173d38));font:inherit;font-size:19px;line-height:1.7}
+.live-mushaf-word.is-current{border-color:var(--accent,var(--teal,#087477));background:var(--accent-soft,#e8f3ed);color:var(--accent,var(--teal,#087477));box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#087477) 16%,transparent)}
+.live-mushaf-word:disabled{cursor:not-allowed;opacity:.58}
+.live-mushaf-location{margin:0;color:var(--muted,#68746d);font-size:12px}
+.live-mushaf-error{margin:0;padding:10px 12px;border-radius:10px;background:#fff3e8;color:#8b4c16;font-size:13px;line-height:1.7}
+@media(max-width:430px){.live-mushaf-panel{padding:14px}.live-mushaf-header h2{font-size:16px}.live-mushaf-empty{padding:12px}}
+@media(prefers-reduced-motion:reduce){.live-mushaf-word{transition:none!important}}
