@@ -122,8 +122,11 @@ test('persisted language is applied before the application module mounts', () =>
 
 test('teacher and admin workflow actions expose English copy in the localization pass', () => {
   const requiredPairs = [
-    "uiText('الانضمام إلى Google Meet','Join Google Meet')",
-    "uiText('رابط الاجتماع غير مُعد لهذه الحصة.','The meeting link is not configured for this class.')",
+    "uiText('انضم الآن','Join now')",
+    "uiText('حصة حضورية','In-person class')",
+    "uiText('بانتظار رابط المعلم','Waiting for the teacher link')",
+    "uiText('الرابط يظهر قبل الحصة بـ15 دقيقة','The link appears 15 minutes before class')",
+
     "uiText('طلب تأجيل حصة','Request a class postponement')",
     "uiText('الحصة','Class')",
     "uiText('التاريخ البديل','Proposed date')",
@@ -185,7 +188,7 @@ test('teacher and admin workflow actions expose English copy in the localization
     "uiText('رابط Zoom للحلقة','Group Zoom link')",
     "uiText('إنشاء الحلقة','Create group')",
     "uiText('تحديث رابط الاجتماع','Update meeting link')",
-    "uiText('الانضمام إلى Zoom','Join Zoom')",
+    "uiText('انضم الآن','Join now')",
     "uiText('إنشاء حصة','Create class')",
     "uiText('إنشاء حصة جديدة','Create a new class')",
     "uiText('الحلقة','Group')",
