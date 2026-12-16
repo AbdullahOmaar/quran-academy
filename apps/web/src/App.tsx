@@ -481,7 +481,7 @@ function StudentPage({user,sessions,academyTimezone,assessments,teacherReviews,s
   event.preventDefault();setRequestError('');
   const session=mySessions.find(s=>s.id===requestSessionId)||getUpcomingSessions(mySessions).find(s=>s.status==='planned');
   if(!session||!proposedDate||!proposedTime||!requestReason.trim())return;
-  if(academyDateTimeEpoch(proposedDate,proposedTime,session.academyTimezone)<=Date.now()){setRequestError(uiText('اختر موعدًا بديلًا في المستقبل.','Choose an alternative time in the future.'));return}
+  if(academyDateTimeEpoch(proposedDate,proposedTime,session.academyTimezone)<=Date.now()){setRequestError(uiText('اختر موعدًا بديلًا في المستقبل.','Choose an alternative date and time in the future.'));return}
   if(myPostponements.some(r=>r.sessionId===session.id&&r.status==='pending')){setRequestError(uiText('يوجد بالفعل طلب تأجيل معلق لهذه الحصة.','A reschedule request is already pending for this class.'));return}
   if(hasScheduleConflict(sessions,{teacher:session.teacher,teacherId:session.teacherId,students:[user.name],studentIds:[user.id],date:proposedDate,time:proposedTime,duration:session.duration,academyTimezone:session.academyTimezone},session.id)){setRequestError(uiText('الموعد البديل يتعارض مع حصة أخرى لك أو للمعلم.','The proposed time conflicts with another class for you or the teacher.'));return}
   const draft={id:crypto.randomUUID(),sessionId:session.id,student:user.name,studentId:user.id,sessionTitle:session.title,originalDate:session.date,originalTime:session.time,proposedDate,proposedTime,reason:requestReason.trim(),status:'pending' as const,reviewNote:'',createdAt:new Date().toISOString()};
