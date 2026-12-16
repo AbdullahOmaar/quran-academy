@@ -1,15 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const origin = (process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\\/$/, '');
+const origin = (process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '');
 const buildSha = process.env.GITHUB_SHA || 'unknown';
 const artifactDir = path.resolve('artifacts/live-bundle-parity');
 fs.mkdirSync(artifactDir, { recursive: true });
 
 function bundlesFrom(html) {
-  return [...html.matchAll(/<script\\b[^>]*\\bsrc=(["'])(.*?)\\1/gi)]
+  return [...html.matchAll(/<script\b[^>]*\bsrc=(["'])(.*?)\1/gi)]
     .map(match => match[2])
-    .filter(src => /\\.m?js(?:[?#]|$)/i.test(src))
+    .filter(src => /\.m?js(?:[?#]|$)/i.test(src))
     .map(src => new URL(src, origin).pathname);
 }
 
@@ -56,7 +56,7 @@ const result = {
   bundleParity: parity,
   assetChecks
 };
-fs.writeFileSync(path.join(artifactDir, 'summary.json'), JSON.stringify(result, null, 2) + '\\n');
+fs.writeFileSync(path.join(artifactDir, 'summary.json'), JSON.stringify(result, null, 2) + '\n');
 console.log('LIVE BUNDLE PARITY', JSON.stringify(result));
 if (!parity) {
   throw new Error('The live production bundle does not match the exact-commit build.');
