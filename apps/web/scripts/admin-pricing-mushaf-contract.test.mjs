@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs'
 const plans = readFileSync(new URL('../src/PlansAdmin.tsx', import.meta.url), 'utf8')
 const mushaf = readFileSync(new URL('../src/LiveMushafPanel.tsx', import.meta.url), 'utf8')
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+const livePostponement = readFileSync(new URL('live-postponement-390.mjs', import.meta.url), 'utf8')
+const workflow = readFileSync(new URL('../../../.github/workflows/typescript-build.yml', import.meta.url), 'utf8')
 
 test('new admin packages are drafts and the editor cannot activate public prices', () => {
   assert.match(plans, /isActive:false/)
@@ -38,4 +40,16 @@ test('approved word selection exposes accessible highlight metadata and role-awa
   assert.match(mushaf, /broadcastAcademyQuranPosition/)
   assert.match(mushaf, /subscribeAcademyQuranPosition/)
   assert.ok(app.includes(`<LiveMushafPanel sessionId={session.id} role={isTeacher?'teacher':'student'} words={[]}/>`))
+})
+
+test('live postponement proof uses owner-designated disposable session and verifies both roles', () => {
+  assert.match(livePostponement, /LIVE_DEMO_POSTPONEMENT_SESSION_ID/)
+  assert.match(livePostponement, /LIVE-CI-POSTPONEMENT-/)
+  assert.match(livePostponement, /request\.method\(\) === 'POST'/)
+  assert.match(livePostponement, /request\.method\(\) === 'GET'/)
+  assert.match(livePostponement, /request\.method\(\) === 'PATCH'/)
+  assert.match(livePostponement, /persistedAfterReload: true/)
+  assert.match(livePostponement, /scheduleMutation: 'none/)
+  assert.match(workflow, /Verify live student postponement reaches admin and persists the decision at 390px/)
+  assert.match(workflow, /LIVE_DEMO_POSTPONEMENT_SESSION_ID: \$\{\{ secrets\.LIVE_DEMO_POSTPONEMENT_SESSION_ID \}\}/)
 })
