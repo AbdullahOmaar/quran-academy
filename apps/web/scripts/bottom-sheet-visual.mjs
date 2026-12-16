@@ -49,7 +49,7 @@ try{
   await page.getByRole('button',{name:/إغلاق/}).last().click().catch(async()=>{await page.keyboard.press('Escape')});
   await page.locator('.fb-profile').waitFor({state:'visible'});
   await page.locator('.fb-tabs button').filter({hasText:'السوشيال'}).click();
-  const disclosure=page.locator('.fb-social-disclosure');
+  const disclosure=page.locator('.fb-social-disclosure').first();
   await disclosure.waitFor({state:'visible'});
   await disclosure.locator(':scope > summary').click();
   await disclosure.waitFor({state:'visible'});
