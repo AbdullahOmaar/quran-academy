@@ -45,8 +45,10 @@ test('teacher home leads with real today sessions and missing-assessment alert',
     'Teacher home must show today, missing assessments, then compact metrics')
   assert.ok(teacher.includes('todayTeacherSessions=mySessions.filter(session=>session.date===dateKey(new Date())'))
   assert.ok(teacher.slice(today, alert).includes('MeetingJoinControl'))
-  assert.ok(!teacher.slice(today, teacher.indexOf("tab==='profile'")).includes('<TeacherAvailabilityEditor'),
-    'Weekly availability must not occupy the teacher dashboard')
+  const availabilityPage = teacher.indexOf("tab==='availability'")
+  const availabilityEditor = teacher.indexOf('<TeacherAvailabilityEditor')
+  assert.ok(availabilityPage > today && availabilityEditor > availabilityPage,
+    'Weekly availability editor must live only on its dedicated page')
 })
 
 test('weekly availability is a dedicated page and assessment entry is a bounded sheet', () => {
