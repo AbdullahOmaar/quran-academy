@@ -45,7 +45,7 @@ export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
  const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
  const client=getClient(config);
  const {data,error}=activeOnly
-  ? await client.rpc('public_academy_plans',{p_academy_id:config.academyId})
+  ? await client.rpc('public_academy_plans',{p_academy_slug:config.academySlug})
   : await client.from('plans').select('id,name,description,billing_mode,price,currency,sessions_included,duration_days,services,features,is_active,is_featured,sort_order').eq('academy_id',config.academyId).order('sort_order').order('created_at');
  if(error)throw new Error(error.message);
  return (data||[]).map((p:any)=>({id:p.id,name:p.name,description:p.description||'',billingMode:p.billing_mode||'per_session',price:Number(p.price),currency:p.currency||'EGP',sessionsIncluded:p.sessions_included,durationDays:p.duration_days||30,services:Array.isArray(p.services)?p.services:[],features:Array.isArray(p.features)?p.features:[],isActive:p.is_active===undefined?true:Boolean(p.is_active),isFeatured:Boolean(p.is_featured),sortOrder:Number(p.sort_order||0)}));
