@@ -100,7 +100,7 @@ try {
     const expectedBundle = new URL(builtScript[2], origin).pathname;
     let observedBundles = [];
     let deployed = false;
-    for (let attempt = 0; attempt < 48; attempt++) {
+    for (let attempt = 0; attempt < 90; attempt++) {
       const liveIndex = await page.request.get(origin + '/?__wird_post_deploy=' + Date.now() + '-' + attempt, { timeout: 20000 });
       if (liveIndex.ok()) {
         const html = await liveIndex.text();
@@ -109,7 +109,7 @@ try {
       }
       await new Promise(resolve => setTimeout(resolve, 10000));
     }
-    if (!deployed) throw new Error('Cloudflare Pages did not publish the exact main bundle within 8 minutes: ' + JSON.stringify({ expectedBundle, observedBundles }));
+    if (!deployed) throw new Error('Cloudflare Pages did not publish the exact main bundle within 15 minutes: ' + JSON.stringify({ expectedBundle, observedBundles }));
     await page.setViewportSize({ width: 390, height: 844 });
     // This is a deployed-UI geometry fixture only, not an authenticated production session.
     // Pages is explicitly built with VITE_ACADEMY_DEMO_MODE=true; use the existing seeded admin identity.
