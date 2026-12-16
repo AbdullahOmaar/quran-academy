@@ -42,3 +42,8 @@ The live admin notification Bottom Sheet at 390×844 has a scrollable form (`scr
 - Authenticated student/teacher/admin production verification remains blocked until the six owner-managed `LIVE_DEMO_*` GitHub Actions secrets are configured. Do not ask for secret values in chat.
 - OS-207 live Worker/two-device evidence remains separately gated by `OS207_WORKER_SECRET`.
 - The next WIRD roadmap batch is not started until the OS-209..OS-225 ledger has been reconciled with actual live evidence and blockers.
+
+
+## Additional CI finding — preserve the production bundle identity
+
+The main-push TypeScript workflow records `LIVE_EXPECTED_BUNDLE` before rebuilding `dist/` with `VITE_ACADEMY_DEMO_MODE=true` for browser fixtures. The live admin-sheet script previously reread `dist/index.html` after that fixture rebuild, so it waited for a demo-only hashed bundle that could never appear on the production domain. The verifier now prefers the workflow-captured `LIVE_EXPECTED_BUNDLE` and falls back to `dist/index.html` only in the post-deploy workflow, which builds the exact production commit and does not replace it with the demo fixture.

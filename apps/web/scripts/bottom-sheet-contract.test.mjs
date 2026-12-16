@@ -30,6 +30,7 @@ assert.ok(main.includes("import './bottom-sheet-standard.css'"), 'the final shar
 assert.ok(standard.includes('calc(80dvh - 64px)'), 'the shared form sheet cap accounts for its 64px header so the complete sheet stays within 80dvh');
 assert.ok(standard.includes('overflow-y:auto'), 'sheet content scrolls internally');
 assert.ok(liveSheetTest.includes('liveSheetScrollProbe') && liveSheetTest.includes('form.scrollTop = form.scrollHeight') && liveSheetTest.includes('scrollTop <= 0'), 'live 390px Bottom Sheet fixture forces overflow and rejects a non-moving internal scroll container');
+assert.ok(liveSheetTest.includes('process.env.LIVE_EXPECTED_BUNDLE') && liveSheetTest.includes('dist-index-fallback'), 'live admin sheet compares the captured production bundle, not the later demo fixture bundle');
 assert.ok(standard.includes('--wird-bottom-nav-height'), 'the persistent navigation height is the shared sheet clearance token');
 assert.ok(/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation\]\) \.route-transition\s*\{\s*transform:none!important;\s*\}/.test(standard), 'both sheet and full-page disclosures remove the Framer Motion transform that would redefine their fixed viewport containing block');
 assert.ok(standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!important'), 'shared sheet is content-sized and bottom-anchored at the top edge of the bottom navigation');

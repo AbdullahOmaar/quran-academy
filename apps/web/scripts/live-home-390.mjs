@@ -94,10 +94,13 @@ try {
   let liveBottomSheet = { status: 'skipped_live_sheet_flag_not_enabled' };
   if (process.env.LIVE_VERIFY_ADMIN_SHEET === 'true') {
     // Derive the exact bundle from the same production build used by the preceding parity step.
-    const builtIndex = fs.readFileSync(path.resolve('dist/index.html'), 'utf8');
-    const builtScript = builtIndex.match(/<script\b[^>]*\bsrc=(["'])(.*?)\1/i);
-    if (!builtScript) throw new Error('Exact production build has no JavaScript entry bundle for live sheet verification.');
-    const expectedBundle = new URL(builtScript[2], origin).pathname;
+    const expectedBundle = process.env.LIVE_EXPECTED_BUNDLE || (() => {
+      const builtIndex = fs.readFileSync(path.resolve('dist/index.html'), 'utf8');
+      const builtScript = builtIndex.match(/<script\b[^>]*\bsrc=(["'])(.*?)\1/i);
+      if (!builtScript) throw new Error('Exact production build has no JavaScript entry bundle for live sheet verification.');
+      return new URL(builtScript[2], origin).pathname;
+    })();
+    if (!expectedBundle.startsWith('/')) throw new Error('LIVE_EXPECTED_BUNDLE must be a root-relative production asset path: ' + expectedBundle);
     let observedBundles = [];
     let deployed = false;
     for (let attempt = 0; attempt < 90; attempt++) {
@@ -229,7 +232,7 @@ try {
     if (geometry.viewport !== 390 || Math.abs(geometry.overlay.left) > 1 || Math.abs(geometry.overlay.right - 390) > 1 || Math.abs(geometry.form.bottom - geometry.bottomNav.top) > 2 || geometry.form.overflowY !== 'auto' || geometry.form.overscroll !== 'contain' || !geometry.bottomNav.visible || !geometry.bottomNavReceivesHit || scrollEvidence.maxScrollTop <= 0 || scrollEvidence.scrollTop <= 0 || !scrollEvidence.navReceivesHitAfterScroll) {
       throw new Error('Live admin Bottom Sheet violates the owner 390px contract: ' + JSON.stringify(geometry));
     }
-    liveBottomSheet = { status: 'passed_demo_fixture_visual_only_not_authenticated_production', expectedBundle, observedBundles, geometry };
+    liveBottomSheet = { status: 'passed_demo_fixture_visual_only_not_authenticated_production', expectedBundle, expectedBundleSource: process.env.LIVE_EXPECTED_BUNDLE ? 'captured-production-build' : 'dist-index-fallback', observedBundles, geometry };
     await page.keyboard.press('Escape');
   }
   if (errors.length) throw new Error('Live page runtime errors: ' + JSON.stringify(errors));
