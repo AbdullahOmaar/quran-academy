@@ -129,3 +129,10 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 - Current exact-head checks at `3ddf6914...`: GitGuardian SUCCESS, validate SUCCESS, build IN_PROGRESS. The main build has passed npm build and npm check and is executing the existing browser visual matrix. No further code change is made until this exact-head run completes.
 - Next code plan, after current CI completes: split the independent learning-service block from `sync.tsx` behind a compatibility re-export facade (preserving exports and shared client/config semantics); extract low-coupling pure UI/domain helpers and one presentational component group from `App.tsx` into role/shared modules without changing DOM or props; add typed locale dictionary parity + test-only `qps` locale + Intl wrappers; extend existing Playwright scripts with viewport/theme/language coverage and an intentional overflow negative assertion; then correct docs and release ledger. After each logical extraction, run the narrow contracts and full npm build/check on the exact head.
 - No Supabase, secrets, auth, storage, schema, RLS, or payment data changes are authorized by this plan.
+
+
+## CI correction — i18n validator parser boundary
+
+- Exact-head build run `49884620618` passed all prior contracts including the CSS modularization contract (9/9 in WIRD-068..072) but failed at the new key-parity script before comparing locales.
+- Root cause: the parser required an exact blank-line delimiter between the `TranslationKey` union and `translations` export; this is brittle to source formatting. The typed declarations themselves are intact.
+- Corrective change: parse from the union declaration up to the next `export const translations` token without requiring a particular number of blank lines, then retain strict missing/extra/duplicate checks. Rerun on the new exact head.
