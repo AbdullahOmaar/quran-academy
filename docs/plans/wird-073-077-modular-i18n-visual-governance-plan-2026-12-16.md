@@ -284,3 +284,9 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 - TypeScript build now reaches App.tsx and finds `useStoredState` imported from `lib/persisted-state.ts` but the function is not exported. The resulting implicit-any errors are downstream of that missing export.
 - Export the existing hook without changing its implementation; its typed tuple signature already declares `Dispatch<SetStateAction<T>>`. This completes the module boundary expected by the existing App import.
+
+
+## CI correction — smoke contract follows persisted-state module
+
+- TypeScript build now passes. `npm run check` reaches the smoke test and fails because the local-storage persistence hook is already extracted into `lib/persisted-state.ts`; the contract still searches App.tsx for the storage write and device-cache comment.
+- Read that module explicitly in smoke-check and assert the exact same device-cache-only/no-whole-state-sync invariant there. Keep the App-level assertion that it does not enqueue whole snapshots.
