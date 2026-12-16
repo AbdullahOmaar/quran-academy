@@ -309,7 +309,7 @@ function LoginPage({onLogin,people,authConfigured,demoMode}:{onLogin:(u:User)=>v
  const navigate=useNavigate()
  const {language,t}=useAcademyLanguage()
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[error,setError]=useState('')
- async function submit(e:FormEvent){e.preventDefault();setError('');const demo=demoUsers.find(u=>u.email===email.trim());if(demoMode&&demo&&password==='ward123'){onLogin(demo);navigate(roleHomes[demo.role]);return}if(authConfigured){try{const identity=await signInAcademy(email,password);const found:User={...identity};onLogin(found);navigate(roleHomes[found.role])}catch(error){setError(error instanceof Error?error.message:t('login.errorAuth'))}return}if(!demoMode){setError(t('login.errorSetup'));return}const person=people.find(p=>p.email===email.trim()&&p.active!==false);const found:User|undefined=person?{id:person.id,name:person.name,role:person.role==='طالب'?'student':'teacher',email:person.email,title:person.role}:undefined;if(!found||password!=='ward123'){setError(t('login.errorCredentials'));return}onLogin(found);navigate(roleHomes[found.role])}
+ async function submit(e:FormEvent){e.preventDefault();setError('');const demo=demoUsers.find(u=>u.email===email.trim());if(demoMode&&demo&&password==='ward123'){onLogin(demo);navigate(roleHomes[demo.role]);return}if(authConfigured){try{const identity=await signInAcademy(email,password);const found:User={...identity};onLogin(found);navigate(roleHomes[found.role])}catch(error){setError(friendlyUiError(error,t('login.errorAuth')))}return}if(!demoMode){setError(t('login.errorSetup'));return}const person=people.find(p=>p.email===email.trim()&&p.active!==false);const found:User|undefined=person?{id:person.id,name:person.name,role:person.role==='طالب'?'student':'teacher',email:person.email,title:person.role}:undefined;if(!found||password!=='ward123'){setError(t('login.errorCredentials'));return}onLogin(found);navigate(roleHomes[found.role])}
  return <div className="login-page" dir={language==='ar'?'rtl':'ltr'}><PublicHeader/><div className="login-shell">
    <div className="login-decoration"><span className="eyebrow">{t('login.welcomeBack')}</span><h1>{t('login.title')}</h1><p>{t('login.description')}</p><div className="login-motif"><BookOpen size={76}/><span>۞</span></div></div>
    <form className="login-card" onSubmit={submit}><span className="eyebrow">{t('login.eyebrow')}</span><h2>{t('login.heading')}</h2><p>{t('login.intro')}</p>
@@ -646,7 +646,7 @@ function Chat({messages,setMessages,message,setMessage,contactName='الشيخ �
  useEffect(()=>{
   if(!authenticated||!studentId||!teacherId){setSyncReady(!authenticated);return}
   let active=true,loading=false
-  const refresh=async()=>{if(loading||document.visibilityState==='hidden')return;loading=true;try{const rows=await loadAcademyChatMessages(studentId,teacherId);if(active){setMessagesRef.current(rows.map(row=>encodeChatMessage(row.isOwn?senderRole:senderRole==='student'?'teacher':'student',row.isOwn?senderName:contactName,row.body)));setSyncError('');setSyncReady(true)}}catch(cause){if(active){setSyncError(cause instanceof Error?cause.message:uiText('تعذر مزامنة المحادثة.','Could not sync this conversation.'));setSyncReady(false)}}finally{loading=false}}
+  const refresh=async()=>{if(loading||document.visibilityState==='hidden')return;loading=true;try{const rows=await loadAcademyChatMessages(studentId,teacherId);if(active){setMessagesRef.current(rows.map(row=>encodeChatMessage(row.isOwn?senderRole:senderRole==='student'?'teacher':'student',row.isOwn?senderName:contactName,row.body)));setSyncError('');setSyncReady(true)}}catch(cause){if(active){setSyncError(friendlyUiError(cause,uiText('تعذر مزامنة المحادثة.','Could not sync this conversation.')));setSyncReady(false)}}finally{loading=false}}
   void refresh()
   const timer=window.setInterval(()=>{void refresh()},10000)
   const onFocus=()=>{void refresh()}
@@ -657,7 +657,7 @@ function Chat({messages,setMessages,message,setMessage,contactName='الشيخ �
   if(authenticated){
    if(!studentId||!teacherId){setSyncError(uiText('لا توجد علاقة طالب ومعلم مسندة لهذه المحادثة.','This conversation has no assigned student-teacher relationship.'));return}
    try{const sent=await sendAcademyChatMessage({studentId,teacherId,body:clean});setMessages(rows=>[...rows,encodeChatMessage(senderRole,senderName,sent.body)]);setSyncError('');setSyncReady(true);setMessage('')}
-   catch(cause){setSyncError(cause instanceof Error?cause.message:uiText('تعذر إرسال الرسالة.','Could not send the message.'))}
+   catch(cause){setSyncError(friendlyUiError(cause,uiText('تعذر إرسال الرسالة.','Could not send the message.')))}
    return
   }
   setMessages(rows=>[...rows,encodeChatMessage(senderRole,senderName,clean)]);setMessage('')

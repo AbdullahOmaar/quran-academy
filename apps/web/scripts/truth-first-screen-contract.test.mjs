@@ -54,6 +54,8 @@ test('workspace loading and failures are visible, friendly and retryable', () =>
   assert.match(app, /workspaceLoadState==='loading'/);
   assert.match(app, /workspaceLoadState==='error'/);
   assert.match(app, /friendlyUiError/);
+  assert.match(app, /setSyncError\(friendlyUiError\(cause/);
+  assert.match(app, /setError\(friendlyUiError\(error,t\('login\.errorAuth'\)\)\)/);
   assert.match(app, /إعادة المحاولة/);
   assert.match(styles, /\.workspace-state/);
 });
