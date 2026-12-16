@@ -31,7 +31,7 @@ test('Contest and homework reviews use closed-by-default sheets instead of brows
   assert.match(page, /canManage&&visibleEntries\.map\(entry=><details key=\{entry\.id\} className="form-disclosure"/)
   assert.match(page, /name="score" min="0" max="100"/)
   assert.match(page, /className="form-disclosure"><summary>\{ar\('مراجعة التسليم','Review submission'\)\}/)
-  assert.match(page, /homeworkStatusLabel\(item\.submission\?\.status\|\|item\.status\)/)
+  assert.match(page, /homeworkStatusLabel\(item\.status\)/)
   assert.doesNotMatch(page, /window\.prompt/)
 })
 
