@@ -72,3 +72,12 @@ Harden the existing Wird/Nusuk-inspired application shell and shared overlay pat
 - Plan prices/packages remain sourced dynamically from the admin-managed catalogue; do not hardcode or change values.
 - Unreleased capabilities show a designed “قريبًا / Coming soon” state, never a raw runtime error.
 - Payment provider, currency defaults, refunds, production secrets, and other owner-only decisions remain untouched.
+
+## CI findings and corrective plan (2026-12-16)
+The first full 390px axe run exposed concrete accessibility defects: color-contrast violations on student/teacher/admin surfaces, bottom-navigation labels computed at 10.88px because the navigation is portalled outside the scoped app-shell typography rule, and one drawer focus-return failure.
+
+Corrective steps:
+1. Include axe node selectors and failure summaries in CI output so each contrast defect can be traced to its actual element.
+2. Set an explicit 12px minimum and readable foreground token on the portalled mobile navigation labels.
+3. Restore focus to the avatar trigger after the drawer's React state has committed closed, rather than relying only on the mutation observer timing.
+4. Re-run the exact-head full CI and 390px axe matrix; do not merge or relax WCAG/12px assertions unless every critical/serious violation is resolved.
