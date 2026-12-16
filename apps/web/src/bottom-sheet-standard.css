@@ -34,7 +34,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   body:has(details.form-disclosure[open][data-os223-presentation="sheet"])::before{
     inset:0 0 var(--wird-bottom-nav-height) 0;
   }
-  /* Preserve the nav for sheets, while the deliberately full-page editor may still take over. */
+  /* Keep the persistent navigation visible for every form sheet; long content scrolls inside. */
   body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav{
     display:grid!important;transform:none!important;opacity:1!important;pointer-events:auto!important;
   }
