@@ -7,7 +7,7 @@ const dist=path.resolve(root,'dist');
 const manifestPath=path.join(dist,'.vite','manifest.json');
 if(!fs.existsSync(manifestPath))throw new Error('Vite manifest missing; build must emit build.manifest=true');
 const manifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
-const entry=Object.entries(manifest).find(([key,value])=>value.isEntry&&(key.endsWith('/main.tsx')||value.src?.endsWith('/main.tsx')));
+const entry=Object.entries(manifest).find(([key,value])=>key==='src/main.tsx'||value.src?.endsWith('/main.tsx'))||Object.entries(manifest).find(([key,value])=>key==='index.html'&&value.isEntry);
 if(!entry)throw new Error('Could not locate the main.tsx Vite entry in the manifest');
 
 const visited=new Set();
