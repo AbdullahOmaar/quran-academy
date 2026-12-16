@@ -64,7 +64,7 @@ test('weekly availability is a dedicated page and assessment entry is a bounded 
 
 test('teacher student profile and assessment actions remain separate and profile reports use real records', () => {
   const row = section(app, 'function StudentRow(', 'function StudentProfileView(')
-  const profile = section(app, 'function StudentProfileView(', 'function TeacherQuickActions(')
+  const profile = section(app, 'function StudentProfileView(', 'function AdminPage(')
   assert.ok(row.includes('onClick={onProfile}'))
   assert.ok(row.includes('onClick={onView}'))
   assert.ok(row.includes('Add assessment'))
