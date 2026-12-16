@@ -90,3 +90,24 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   details.form-disclosure[open][data-os223-presentation="sheet"],
   details.form-disclosure[open][data-os223-presentation="sheet"]>form{scroll-behavior:auto!important}
 }
+
+
+/* Admin operations disclosures wrap their forms in a panel; keep that panel as the sheet's scroll surface. */
+details.form-disclosure[open][data-os223-presentation="sheet"]>.panel{
+  position:relative;flex:0 1 auto;width:100vw!important;max-width:none!important;min-width:0;
+  max-height:min(calc(80dvh - 48px),calc(100dvh - var(--wird-bottom-nav-height) - 48px));
+  margin:0!important;padding:18px 16px max(22px,env(safe-area-inset-bottom));
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;touch-action:pan-y;
+  border:1px solid var(--line,#e5e9e1);border-top:0;
+  border-radius:0 0 22px 22px;background:var(--paper,#fffefa);
+}
+details.form-disclosure[open][data-os223-presentation="sheet"]>.panel>.panel{
+  min-width:0;max-width:100%;margin:0 0 12px;
+}
+@media(max-width:760px){
+  details.form-disclosure[open][data-os223-presentation="sheet"]>.panel{
+    max-height:min(calc(80dvh - 48px),calc(100dvh - var(--wird-bottom-nav-height) - 48px));
+    padding-bottom:max(24px,env(safe-area-inset-bottom));
+  }
+}

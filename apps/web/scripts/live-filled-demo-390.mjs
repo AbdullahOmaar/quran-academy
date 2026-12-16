@@ -71,6 +71,27 @@ async function loginWithOwnerCredentials(role){
  await page.waitForFunction(()=>!!document.querySelector('.app-topbar .top-actions'));
  return authUser.id;
 }
+async function captureAdminOperations(){
+ const center=page.locator('.admin-operations-center');
+ await center.waitFor({state:'visible'});
+ const inspect=async()=>page.evaluate(()=>({
+  viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,
+  cards:document.querySelectorAll('.admin-operations-center .admin-ops-card').length,
+  openSheets:document.querySelectorAll('.admin-operations-center details.form-disclosure[open]').length,
+  text:(document.querySelector('.admin-operations-center')?.innerText||'').trim()
+ }));
+ const mobile=await inspect();
+ if(mobile.viewport!==390||mobile.document>390||mobile.body>390||mobile.cards!==6||mobile.openSheets!==0)
+  throw new Error('Admin operations 390px acceptance failed '+JSON.stringify(mobile));
+ await page.screenshot({path:path.join(out,'admin-operations-ar-390.png'),fullPage:true});
+ await page.setViewportSize({width:1440,height:900});
+ const desktop=await inspect();
+ if(desktop.viewport!==1440||desktop.document>1440||desktop.body>1440||desktop.cards!==6)
+  throw new Error('Admin operations 1440px acceptance failed '+JSON.stringify({...desktop,text:desktop.text.slice(0,500)}));
+ await page.screenshot({path:path.join(out,'admin-operations-ar-1440.png'),fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ return {mobile:{...mobile,text:mobile.text.slice(0,700)},desktop:{...desktop,text:desktop.text.slice(0,700)},screenshots:['admin-operations-ar-390.png','admin-operations-ar-1440.png']};
+}
 async function verifyLiveLesson(role){
  try{
   const sessionsPromise=page.waitForResponse(response=>response.url().includes('/rest/v1/sessions')&&response.request().method()==='GET',{timeout:15000});
@@ -156,12 +177,14 @@ async function verifyLiveHomework(role,authUserId){
  return {apiStatus:response.status(),apiRows:rows.length,visibleTitle,authUserVerified:true};
 }
 const lessonResults=[];
+let adminOperationsEvidence=null;
 for(const role of roles){
  const userId=await loginWithOwnerCredentials(role);
  await page.goto(origin+role.route,{waitUntil:'domcontentloaded'});
  await page.locator('.app-topbar .top-actions').waitFor();
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
  await capture(role.key+'-dashboard-ar-390');
+ if(role.key==='admin')adminOperationsEvidence=await captureAdminOperations();
  lessonResults.push(await verifyLiveLesson(role));
  await verifyLiveHomework(role,userId);
  await capture(role.key+'-learning-ar-390');
@@ -177,7 +200,7 @@ if(errors.length)throw new Error('Live filled-demo runtime errors '+JSON.stringi
 const liveLessonPassed=lessonResults.length===roles.length&&lessonResults.every(result=>result.status==='passed');
 await writeSummary({
  status:liveLessonPassed?'passed':'blocked_live_lesson_evidence',origin,viewport:390,authentication:'owner-managed Supabase accounts',
- roles:roles.map(role=>role.key),lessonEvidence:lessonResults,homeworkEvidence:'authenticated REST read + role UI rendering',
+ roles:roles.map(role=>role.key),adminOperationsEvidence,lessonEvidence:lessonResults,homeworkEvidence:'authenticated REST read + role UI rendering',
  runtimeErrors:errors,screenshots:fs.readdirSync(out).filter(file=>file.endsWith('.png'))
 });
 await browser.close();
