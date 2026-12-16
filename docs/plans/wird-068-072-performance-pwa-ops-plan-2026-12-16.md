@@ -204,3 +204,9 @@ Correction plan:
 2. If confirmed, make the scenario fixture date relative to the test runtime (active from yesterday through a future window), keeping the two distinct student records and self/assigned-student assertions unchanged.
 3. Rerun the exact-head full build and validation; do not weaken role isolation assertions.
 4. Treat PR-time live bundle mismatch as expected pre-deploy evidence only; after merge verify the actual deployed SHA and bundle on the public live origin.
+
+### Confirmed cause and exact correction
+
+The timestamps show the student learning route was opened at 18:42:24.56 and the entries assertion ran at 18:42:25.60, immediately after navigation. `LearningModulesPage` reads the demo fixture in a React `useEffect` and only then renders `.contest-entry-row`; unlike the teacher assertion, the student assertion did not wait for that async render. The hard-coded contest dates are not the cause: `visibleEntries` scopes by student ID and does not filter entries by contest date.
+
+Correction: wait for the expected student contest row to become visible (bounded 8s) and the periodic report row before reading either list. Keep exact self-only and private teacher-note assertions unchanged.
