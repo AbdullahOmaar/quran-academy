@@ -41,6 +41,7 @@ test('cloud report errors never fall back and PDF stays gated until report accep
   const reports = app.slice(start, nextFunction < 0 ? app.length : start + 20 + nextFunction)
   assert.ok(reports.includes("uiText('تصدير PDF قريبًا','PDF export coming soon')"))
   assert.ok(reports.includes('feature-coming-soon'))
+  assert.ok(reports.includes('Available after report accuracy and export scope are approved.'))
   assert.doesNotMatch(reports, /window\.print\(\)/)
   assert.doesNotMatch(reports, /report-print-only/)
   assert.ok(reports.includes('disabled={loading||Boolean(error)}'))
