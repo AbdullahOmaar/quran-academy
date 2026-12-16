@@ -41,7 +41,7 @@ begin
   end if;
 
   v_definition := lower(v_definition);
-  if position('m.academy_id = p_academy_id' in v_definition)=0
+  if position('m.academy_id=p_academy_id' in v_definition)=0
      or position('m.is_active' in v_definition)=0
      or position('m.role in' in v_definition)=0
      or position('student' in v_definition)=0
