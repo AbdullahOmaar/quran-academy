@@ -71,12 +71,68 @@ revoke all on quran_academy.homework_submission_requests from anon, authenticate
 revoke all on quran_academy.homework_review_events from anon, authenticated;
 grant select on quran_academy.homework_review_events to authenticated;
 
+create or replace function private.is_homework_assignment_teacher(
+  p_academy_id uuid,
+  p_assignment_id uuid
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1
+    from quran_academy.homework_assignments a
+    join quran_academy.teachers t
+      on t.academy_id = a.academy_id and t.id = a.teacher_id
+    join quran_academy.academy_memberships m
+      on m.academy_id = t.academy_id and m.id = t.membership_id
+    where a.academy_id = p_academy_id
+      and a.id = p_assignment_id
+      and t.is_active
+      and m.user_id = auth.uid()
+      and m.is_active
+  );
+$;
+
+drop policy if exists homework_scoped_read on quran_academy.homework_assignments;
+create policy homework_scoped_read
+  on quran_academy.homework_assignments for select to authenticated
+  using (
+    private.is_academy_admin(academy_id)
+    or private.is_student_self(academy_id, student_id)
+    or private.is_homework_assignment_teacher(academy_id, id)
+  );
+
+drop policy if exists homework_staff_update on quran_academy.homework_assignments;
+create policy homework_staff_update
+  on quran_academy.homework_assignments for update to authenticated
+  using (
+    private.is_academy_admin(academy_id)
+    or private.is_homework_assignment_teacher(academy_id, id)
+  )
+  with check (
+    private.is_academy_admin(academy_id)
+    or private.is_homework_assignment_teacher(academy_id, id)
+  );
+
+drop policy if exists homework_submission_scoped_read on quran_academy.homework_submissions;
+create policy homework_submission_scoped_read
+  on quran_academy.homework_submissions for select to authenticated
+  using (
+    private.is_academy_admin(academy_id)
+    or private.is_student_self(academy_id, student_id)
+    or private.is_homework_assignment_teacher(academy_id, assignment_id)
+  );
+
+drop policy if exists homework_review_events_scoped_read on quran_academy.homework_review_events;
 create policy homework_review_events_scoped_read
   on quran_academy.homework_review_events for select to authenticated
   using (
     private.is_academy_admin(academy_id)
     or private.is_student_self(academy_id, student_id)
-    or private.is_teacher_assigned(academy_id, student_id)
+    or private.is_homework_assignment_teacher(academy_id, assignment_id)
   );
 
 -- Writes now go through atomic, idempotent RPCs. The old direct-write policies
