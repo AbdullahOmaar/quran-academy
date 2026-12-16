@@ -67,6 +67,16 @@ values
  ('a9000000-0000-4000-8000-000000000002','a1000000-0000-4000-8000-000000000001','Draft contest',now()+interval '3 days',now()+interval '4 days','a2000000-0000-4000-8000-000000000001','draft')
 on conflict (id) do nothing;
 
+insert into quran_academy.memorization_contests(id,academy_id,title,starts_at,ends_at,created_by,status)
+values ('a9000000-0000-4000-8000-000000000003','a1000000-0000-4000-8000-000000000001','Closed review contest',now()-interval '3 days',now()-interval '1 day','a2000000-0000-4000-8000-000000000001','published')
+on conflict (id) do nothing;
+
+insert into quran_academy.memorization_contest_entries(id,academy_id,contest_id,student_id,teacher_note)
+values
+ ('ac000000-0000-4000-8000-000000000004','a1000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000003','d5000000-0000-4000-8000-000000000001','STAFF ONLY: teacher review'),
+ ('ac000000-0000-4000-8000-000000000005','a1000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000003','d6000000-0000-4000-8000-000000000001','STAFF ONLY: admin review')
+on conflict (id) do nothing;
+
 insert into quran_academy.recitation_audio(id,academy_id,title,reciter,audio_url,created_by,is_published)
 values
  ('aa000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-000000000001','Published recitation','Test reciter','https://example.invalid/published.mp3','a2000000-0000-4000-8000-000000000001',true),
@@ -251,8 +261,20 @@ begin
  where id='ab000000-0000-4000-8000-000000000001';
  get diagnostics v_rows = row_count;
  if v_rows <> 1 then raise exception 'Assigned teacher cannot update their student periodic report'; end if;
- -- Contest score mutation is deliberately excluded from direct table writes.
- -- OS-224 requires a dedicated trusted review RPC before this action is enabled.
+  perform quran_academy.review_memorization_contest_entry('ac000000-0000-4000-8000-000000000004'::uuid,95,'Teacher review');
+  if (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000004' and score=95 and teacher_note='Teacher review' and reviewed_by='a3000000-0000-4000-8000-000000000001' and reviewed_at is not null) <> 1 then
+   raise exception 'Assigned teacher could not review contest entry through the trusted RPC';
+  end if;
+  begin
+   update quran_academy.memorization_contest_entries set score=94 where id='ac000000-0000-4000-8000-000000000004';
+   raise exception 'Assigned teacher bypassed the trusted contest review RPC';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+   perform quran_academy.review_memorization_contest_entry('ac000000-0000-4000-8000-000000000005'::uuid,80,'Wrong student');
+   raise exception 'Assigned teacher reviewed an unassigned student contest entry';
+  exception when insufficient_privilege then null;
+  end;
 end $$;
 reset role;
 
@@ -276,6 +298,11 @@ begin
  if (select count(*) from quran_academy.memorization_contest_entries_safe where id in ('ac000000-0000-4000-8000-000000000001','ac000000-0000-4000-8000-000000000003')) <> 0 then
   raise exception 'Unassigned teacher can read a contest entry outside their roster';
  end if;
+  begin
+   perform quran_academy.review_memorization_contest_entry('ac000000-0000-4000-8000-000000000004'::uuid,80,'Unauthorized');
+   raise exception 'Unassigned teacher reviewed a contest entry';
+  exception when insufficient_privilege then null;
+  end;
  if (select count(*) from quran_academy.periodic_student_reports where id='ab000000-0000-4000-8000-000000000001') <> 0 then
   raise exception 'Unassigned teacher can read another teacher periodic report';
  end if;
@@ -395,6 +422,11 @@ begin
  if (select count(*) from quran_academy.periodic_student_reports where id in ('ab000000-0000-4000-8000-000000000001','ab000000-0000-4000-8000-000000000002')) <> 2 then
   raise exception 'Academy admin cannot read academy periodic reports';
  end if;
+
+  perform quran_academy.review_memorization_contest_entry('ac000000-0000-4000-8000-000000000005'::uuid,90,'Admin review');
+  if (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000005' and score=90 and teacher_note='Admin review' and reviewed_by='a2000000-0000-4000-8000-000000000001' and reviewed_at is not null) <> 1 then
+   raise exception 'Academy admin could not review contest entry through the trusted RPC';
+  end if;
 end $$;
 reset role;
 

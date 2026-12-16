@@ -1650,33 +1650,4 @@ $$;
 revoke all on function quran_academy.public_academy_plans(text) from public;
 grant execute on function quran_academy.public_academy_plans(text) to anon,authenticated;
 
--- OS-224: keep contest teacher notes behind a role-filtered view.
-begin;
-revoke select, insert, update, delete on quran_academy.memorization_contest_entries from public, anon, authenticated;
-grant select (id, academy_id, contest_id, student_id, score, reviewed_at, created_at)
-  on quran_academy.memorization_contest_entries to authenticated;
 
-create or replace view quran_academy.memorization_contest_entries_safe
-with (security_barrier = true, security_invoker = false) as
-select
-  e.id,
-  e.academy_id,
-  e.contest_id,
-  e.student_id,
-  e.score,
-  case
-    when private.is_academy_admin(e.academy_id)
-      or private.is_teacher_assigned(e.academy_id, e.student_id)
-    then e.teacher_note
-    else null
-  end as teacher_note,
-  e.reviewed_at,
-  e.created_at
-from quran_academy.memorization_contest_entries e
-where private.is_academy_admin(e.academy_id)
-   or private.is_teacher_assigned(e.academy_id, e.student_id)
-   or private.is_student_self(e.academy_id, e.student_id);
-
-revoke all on quran_academy.memorization_contest_entries_safe from public, anon;
-grant select on quran_academy.memorization_contest_entries_safe to authenticated;
-commit;
