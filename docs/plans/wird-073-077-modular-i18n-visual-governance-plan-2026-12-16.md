@@ -145,3 +145,11 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 
 - Follow-up parser review found the first CI failure was caused by over-escaped regex literals in the generated script (the validator searched for literal backslash sequences). A direct source-parser check confirmed the actual dictionaries are exactly aligned: 102 keys in Arabic and 102 in English, with no missing, extra or duplicate keys. Correct the regex escaping in the validator before relying on it.
+
+
+## WIRD-073 next extraction — App session/meeting helpers (before code change)
+
+- Extract the contiguous pure session/meeting helper block from `App.tsx` into `lib/session-utils.ts`; keep all existing types/API at the App boundary and preserve each function's exact behavior.
+- Keep React components, hooks, state, JSX, and route wiring in App.tsx. No rewrite and no UI change.
+- The extracted module may depend only on the existing sync timezone converter, existing formatter utilities and language source; it must not add a new runtime dependency.
+- Re-run TypeScript build and all session/meeting/role contracts on the exact new head. If import or behavior parity fails, revert this extraction on the same branch rather than papering over it.
