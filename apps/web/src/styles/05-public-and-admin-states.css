@@ -190,8 +190,6 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
   --wird-type-page:1.45rem;
   --wird-type-section:1.05rem;
   --wird-type-card:.95rem;
-  --wird-type-body:.875rem;
-  --wird-type-meta:.75rem;
 }
 .landing-copy h1{font-size:var(--wird-type-hero);line-height:1.3;letter-spacing:-.6px}
 .login-decoration h1{font-size:var(--wird-type-login);line-height:1.45;letter-spacing:-.35px}
@@ -200,14 +198,10 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
 .compact-card-head h2{font-size:var(--wird-type-section);line-height:1.4}
 .compact-card .compact-row b,.compact-card .compact-focus-line>b{font-size:var(--wird-type-card)}
 .student-overview .compact-focus{border-color:#d9e6dc;background:linear-gradient(145deg,#fffefa,#f4f8f2);box-shadow:0 8px 24px rgba(24,65,48,.055)}
-.student-overview .compact-focus .compact-card-head h2{font-size:1.05rem}
 .student-overview .compact-focus-line{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-items:start}
 .student-overview .compact-focus-line>b{font-size:1.15rem;line-height:1.45;color:var(--deep,#153e3d)}
-.student-overview .compact-focus-line>span{font-size:.82rem;color:var(--muted,#82908a)}
 .student-overview .compact-session-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .student-overview .compact-join{margin:0}
-.student-overview .achievement-section{margin-top:4px}
-.student-overview .achievement-section .compact-card-head h2{font-size:.95rem}
 .teacher-overview .teacher-today-card{gap:10px}
 .teacher-today-session{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line,#e5e9e5);min-width:0}
 .teacher-today-session-copy{display:grid;gap:4px;min-width:0}
@@ -229,13 +223,9 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
 .teacher-availability-page .teacher-availability-window{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;align-items:end;gap:6px}
 .teacher-availability-page .teacher-availability-window label{min-width:0;font-size:.72rem}
 .teacher-availability-page .teacher-availability-window input{min-width:0;width:100%}
-.teacher-availability-page .availability-add,.teacher-availability-page .availability-remove{min-height:36px}
 .teacher-student-assess-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid var(--line,#e5e9e5);border-radius:10px;background:var(--surface-soft,#f7f9f6);color:var(--teal,#087477);font:inherit;font-size:.78rem;font-weight:750}
 .teacher-student-report{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
-.teacher-student-report .overview-dashboard-card{padding:13px}
-.teacher-student-report .overview-dashboard-card>b{font-size:1.3rem}
 body[data-theme="dark"] .student-overview .compact-focus{background:#1a302a;border-color:#344b42}
-body[data-theme="dark"] .teacher-today-session{border-color:#344b42}
 body[data-theme="dark"] .teacher-availability-page,body[data-theme="dark"] .teacher-availability-page .teacher-availability-day{background:#1a302a;border-color:#344b42;color:#e5eee8}
 body[data-theme="dark"] .teacher-availability-link,body[data-theme="dark"] .teacher-student-assess-action{background:#1a302a;border-color:#344b42;color:#c4e5d0}
 body[data-theme="dark"] .teacher-assessment-alert{background:#342f22;border-color:#685733;color:#f1e4c6}
@@ -252,16 +242,10 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>.panel.admin-form
   .login-card h2{font-size:1.15rem}
   .student-overview .compact-focus{padding:13px}
   .student-overview .compact-stats{margin-top:0}
-  .student-overview .achievement-grid{grid-template-columns:minmax(0,1fr)}
   .teacher-today-session{align-items:flex-start;flex-direction:column}
   .teacher-today-session-actions{justify-content:flex-start;width:100%}
   .teacher-availability-page .teacher-availability-days{grid-template-columns:minmax(0,1fr)}
   .teacher-availability-page .teacher-availability-heading{flex-direction:column}
-  .teacher-student-report{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .teacher-student-report .overview-dashboard-card{padding:9px 7px}
-  .teacher-student-report .overview-dashboard-card>b{font-size:1.1rem}
-  .teacher-student-report .overview-dashboard-card>small{font-size:.65rem}
-  .teacher-student-report .overview-dashboard-card>span{font-size:.65rem}
 }
 @media(max-width:360px){
   .teacher-student-report{grid-template-columns:minmax(0,1fr)}
