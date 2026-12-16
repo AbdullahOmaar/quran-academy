@@ -8,6 +8,7 @@ const standard = readFileSync('src/bottom-sheet-standard.css', 'utf8');
 const main = readFileSync('src/main.tsx', 'utf8');
 const plans = readFileSync('src/PlansAdmin.tsx', 'utf8');
 const sync = readFileSync('src/lib/sync.tsx', 'utf8');
+const liveSheetTest = readFileSync('scripts/live-home-390.mjs', 'utf8');
 const forms = app.split('<details className="form-disclosure').length - 1;
 assert.equal(forms, 12, 'all 12 remaining form disclosures, including social-profile variants, are covered');
 const profileSheetContract = app.includes('profile-edit-bottom-sheet') && app.includes('<AnimatePresence>{editing&&');
@@ -28,6 +29,7 @@ assert.ok(main.includes("attributeFilter:['open']"), 'background scroll lock rea
 assert.ok(main.includes("import './bottom-sheet-standard.css'"), 'the final shared standard stylesheet is loaded after the existing design system');
 assert.ok(standard.includes('calc(80dvh - 64px)'), 'the shared form sheet cap accounts for its 64px header so the complete sheet stays within 80dvh');
 assert.ok(standard.includes('overflow-y:auto'), 'sheet content scrolls internally');
+assert.ok(liveSheetTest.includes('liveSheetScrollProbe') && liveSheetTest.includes('form.scrollTop = form.scrollHeight') && liveSheetTest.includes('scrollTop <= 0'), 'live 390px Bottom Sheet fixture forces overflow and rejects a non-moving internal scroll container');
 assert.ok(standard.includes('--wird-bottom-nav-height'), 'the persistent navigation height is the shared sheet clearance token');
 assert.ok(/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation\]\) \.route-transition\s*\{\s*transform:none!important;\s*\}/.test(standard), 'both sheet and full-page disclosures remove the Framer Motion transform that would redefine their fixed viewport containing block');
 assert.ok(standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!important'), 'shared sheet is content-sized and bottom-anchored at the top edge of the bottom navigation');
