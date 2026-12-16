@@ -27,7 +27,8 @@ test('upcoming-session ordering uses the canonical persisted UTC timestamps from
  assert.match(sync,/startsAt:s\.starts_at,endsAt:s\.ends_at/);
  assert.match(app,/date:sessionDate,time:sessionTime,startsAt,endsAt,duration:Number\(sessionDuration\)/);
  assert.match(app,/time:request\.proposedTime,startsAt,endsAt\}:s/);
- assert.match(sessionUtils,/sessionEndEpoch\(session\)>now/);
+ assert.match(sessionUtils,/if\(session\.status!==\'planned\'\)return false/);
+ assert.match(sessionUtils,/start>now&&end>start/);
 });
 test('class lists link into the dedicated role-specific lesson page',()=>{
  assert.ok(app.includes('to={\`/student/session/\${s.id}\`}'));
