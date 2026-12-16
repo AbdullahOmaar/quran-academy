@@ -35,9 +35,8 @@ function FormPresentationPolicy(){
         const form=details.querySelector<HTMLFormElement>(':scope > form,:scope > .panel form');
         if(form){
           const scrollSurface=(form.parentElement?.classList.contains('panel')?form.parentElement:form) as HTMLElement;
-          const controls=form.querySelectorAll('input:not([type="hidden"]),select,textarea,button[type="submit"]');
-          // Five-field workflows still fit a bounded, internally scrollable sheet; crowded editors stay full-page.
-          details.dataset.os223Presentation=controls.length>=7?'page':'sheet';
+          // Every form stays in a bounded Bottom Sheet; long forms scroll inside instead of replacing the screen.
+          details.dataset.os223Presentation='sheet';
           if(details.dataset.os223Bound!=='true'){
             details.dataset.os223Bound='true';
             let touchStartY=0;
