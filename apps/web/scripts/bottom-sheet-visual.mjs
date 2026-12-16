@@ -1,0 +1,55 @@
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const out=path.resolve('artifacts/bottom-sheets');
+fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({headless:true});
+const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});
+const page=await context.newPage();
+page.setDefaultTimeout(12000);
+const errors=[];
+page.on('pageerror',error=>errors.push(error.message));
+const assertSheetAboveNav=async(sheet,label)=>{
+  const nav=page.locator('.mobile-bottom-nav');
+  await nav.waitFor({state:'visible'});
+  const navBox=await nav.boundingBox();
+  const sheetBox=await sheet.boundingBox();
+  if(!navBox||!sheetBox)throw new Error(label+': sheet or bottom navigation has no visible geometry');
+  if(sheetBox.y+sheetBox.height>navBox.y+1)throw new Error(label+': sheet overlaps the persistent bottom navigation');
+  if(navBox.y+navBox.height>844+1)throw new Error(label+': bottom navigation is outside the viewport');
+  if(sheetBox.height>844*.8+2)throw new Error(label+': sheet exceeds the 80dvh maximum');
+  if(await nav.evaluate(el=>getComputedStyle(el).display)==='none')throw new Error(label+': bottom navigation was hidden');
+  return {sheet:{x:sheetBox.x,y:sheetBox.y,width:sheetBox.width,height:sheetBox.height},bottomNav:{x:navBox.x,y:navBox.y,width:navBox.width,height:navBox.height}};
+};
+try{
+  await page.goto('http://127.0.0.1:4173/login',{waitUntil:'domcontentloaded'});
+  const teacher=page.locator('.demo-access button').filter({hasText:'المعلم'}).first();
+  await teacher.waitFor({state:'visible'});
+  await teacher.click();
+  await page.waitForURL('**/teacher',{timeout:10000});
+  await page.goto('http://127.0.0.1:4173/teacher?tab=profile',{waitUntil:'domcontentloaded'});
+  await page.locator('.fb-profile').waitFor({state:'visible'});
+  await page.getByRole('button',{name:/تعديل الملف الشخصي/}).click();
+  const profile=page.locator('.profile-edit-bottom-sheet');
+  await profile.waitFor({state:'visible'});
+  const profileGeometry=await assertSheetAboveNav(profile,'Profile editor');
+  await page.screenshot({path:path.join(out,'profile-sheet-390.png'),fullPage:false});
+  await page.getByRole('button',{name:/إغلاق/}).last().click().catch(async()=>{await page.keyboard.press('Escape')});
+  await page.locator('.fb-profile').waitFor({state:'visible'});
+  await page.locator('.fb-tabs button').filter({hasText:'السوشيال'}).click();
+  const disclosure=page.locator('.fb-social-disclosure');
+  await disclosure.waitFor({state:'visible'});
+  await disclosure.locator(':scope > summary').click();
+  await disclosure.waitFor({state:'visible'});
+  await page.waitForFunction(()=>document.querySelector('.fb-social-disclosure')?.getAttribute('data-os223-presentation')==='sheet');
+  const form=disclosure.locator(':scope > form');
+  const formGeometry=await assertSheetAboveNav(disclosure,'Shared form sheet');
+  const overflow=await form.evaluate(el=>({overflowY:getComputedStyle(el).overflowY,maxHeight:getComputedStyle(el).maxHeight,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight}));
+  if(!['auto','scroll'].includes(overflow.overflowY))throw new Error('Shared form sheet content is not internally scrollable: '+JSON.stringify(overflow));
+  await page.screenshot({path:path.join(out,'form-sheet-390.png'),fullPage:false});
+  if(errors.length)throw new Error('Bottom Sheet runtime errors: '+JSON.stringify(errors));
+  const evidence={viewport:{width:390,height:844},profileGeometry,formGeometry,formScroll:overflow,bottomNavigationVisible:true,errors};
+  fs.writeFileSync(path.join(out,'bottom-sheets-390.json'),JSON.stringify(evidence,null,2));
+  console.log('BOTTOM SHEETS 390 PASS',evidence);
+}finally{await browser.close();}
