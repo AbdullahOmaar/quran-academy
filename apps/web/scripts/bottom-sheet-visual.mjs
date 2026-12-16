@@ -13,6 +13,19 @@ page.on('pageerror',error=>errors.push(error.message));
 const assertSheetAboveNav=async(sheet,label,header=null)=>{
   const nav=page.locator('.mobile-bottom-nav');
   await nav.waitFor({state:'visible'});
+  await page.waitForFunction(()=>{
+    const element=document.querySelector('.mobile-bottom-nav');
+    if(!element)return false;
+    const rect=element.getBoundingClientRect();
+    return rect.top>=-1&&rect.bottom<=innerHeight+1;
+  },{},{timeout:6000}).catch(async()=>{
+    const geometry=await nav.evaluate(element=>{
+      const rect=element.getBoundingClientRect();
+      const style=getComputedStyle(element);
+      return {top:rect.top,bottom:rect.bottom,height:rect.height,transform:style.transform,display:style.display,classes:element.className,viewport:innerHeight};
+    });
+    throw new Error(label+': bottom navigation did not settle inside the viewport '+JSON.stringify(geometry));
+  });
   const navBox=await nav.boundingBox();
   const sheetBox=await sheet.boundingBox();
   const headerBox=header?await header.boundingBox():null;
