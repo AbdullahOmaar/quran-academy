@@ -10,17 +10,20 @@ const page=await context.newPage();
 page.setDefaultTimeout(12000);
 const errors=[];
 page.on('pageerror',error=>errors.push(error.message));
-const assertSheetAboveNav=async(sheet,label)=>{
+const assertSheetAboveNav=async(sheet,label,header=null)=>{
   const nav=page.locator('.mobile-bottom-nav');
   await nav.waitFor({state:'visible'});
   const navBox=await nav.boundingBox();
   const sheetBox=await sheet.boundingBox();
-  if(!navBox||!sheetBox)throw new Error(label+': sheet or bottom navigation has no visible geometry');
-  if(sheetBox.y+sheetBox.height>navBox.y+1)throw new Error(label+': sheet overlaps the persistent bottom navigation');
+  const headerBox=header?await header.boundingBox():null;
+  if(!navBox||!sheetBox||(header&&!headerBox))throw new Error(label+': sheet or bottom navigation has no visible geometry');
+  const sheetTop=headerBox?headerBox.y:sheetBox.y;
+  const sheetBottom=sheetBox.y+sheetBox.height;
+  if(sheetBottom>navBox.y+1)throw new Error(label+': sheet overlaps the persistent bottom navigation');
   if(navBox.y+navBox.height>844+1)throw new Error(label+': bottom navigation is outside the viewport');
-  if(sheetBox.height>844*.8+2)throw new Error(label+': sheet exceeds the 80dvh maximum');
+  if(sheetBottom-sheetTop>844*.8+2)throw new Error(label+': sheet exceeds the 80dvh maximum');
   if(await nav.evaluate(el=>getComputedStyle(el).display)==='none')throw new Error(label+': bottom navigation was hidden');
-  return {sheet:{x:sheetBox.x,y:sheetBox.y,width:sheetBox.width,height:sheetBox.height},bottomNav:{x:navBox.x,y:navBox.y,width:navBox.width,height:navBox.height}};
+  return {sheet:{x:sheetBox.x,y:sheetTop,width:sheetBox.width,height:sheetBottom-sheetTop},bottomNav:{x:navBox.x,y:navBox.y,width:navBox.width,height:navBox.height}};
 };
 try{
   await page.goto('http://127.0.0.1:4173/login',{waitUntil:'domcontentloaded'});
@@ -44,7 +47,7 @@ try{
   await disclosure.waitFor({state:'visible'});
   await page.waitForFunction(()=>document.querySelector('.fb-social-disclosure')?.getAttribute('data-os223-presentation')==='sheet');
   const form=disclosure.locator(':scope > form');
-  const formGeometry=await assertSheetAboveNav(disclosure,'Shared form sheet');
+  const formGeometry=await assertSheetAboveNav(form,'Shared form sheet',disclosure.locator(':scope > summary'));
   const overflow=await form.evaluate(el=>({overflowY:getComputedStyle(el).overflowY,maxHeight:getComputedStyle(el).maxHeight,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight}));
   if(!['auto','scroll'].includes(overflow.overflowY))throw new Error('Shared form sheet content is not internally scrollable: '+JSON.stringify(overflow));
   await page.screenshot({path:path.join(out,'form-sheet-390.png'),fullPage:false});
