@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -12,13 +13,16 @@ function bundlesFrom(html) {
     .filter(src => /\.m?js(?:[?#]|$)/i.test(src))
     .map(src => new URL(src, origin).pathname);
 }
+function sha256(bytes) {
+  return createHash('sha256').update(bytes).digest('hex');
+}
 
-const localIndexPath = path.resolve('dist/index.html');
+const distDir = path.resolve('dist');
+const localIndexPath = path.join(distDir, 'index.html');
 if (!fs.existsSync(localIndexPath)) {
   throw new Error('The exact-commit build is missing dist/index.html.');
 }
-const localHtml = fs.readFileSync(localIndexPath, 'utf8');
-const expectedBundles = bundlesFrom(localHtml);
+const expectedBundles = bundlesFrom(fs.readFileSync(localIndexPath, 'utf8'));
 if (!expectedBundles.length) throw new Error('The local dist/index.html has no JavaScript entry bundle.');
 
 const liveIndexUrl = new URL('/', origin);
@@ -36,31 +40,52 @@ if (!liveBundles.length) throw new Error('The live production index has no JavaS
 
 const expected = [...new Set(expectedBundles)].sort();
 const observed = [...new Set(liveBundles)].sort();
-const parity = JSON.stringify(expected) === JSON.stringify(observed);
+const pathParity = JSON.stringify(expected) === JSON.stringify(observed);
 const assetChecks = [];
 for (const assetPath of observed) {
+  const localAssetPath = path.resolve(distDir, assetPath.replace(/^\/+/, ''));
+  const safeLocalPath = localAssetPath.startsWith(distDir + path.sep);
+  const localExists = safeLocalPath && fs.existsSync(localAssetPath);
+  const localHash = localExists ? sha256(fs.readFileSync(localAssetPath)) : null;
   const response = await fetch(new URL(assetPath, origin), {
     cache: 'no-store',
     headers: { 'cache-control': 'no-cache, no-store, max-age=0' }
   });
-  assetChecks.push({ asset: assetPath, status: response.status, ok: response.ok });
+  const liveBytes = response.ok ? Buffer.from(await response.arrayBuffer()) : null;
+  const liveHash = liveBytes ? sha256(liveBytes) : null;
+  assetChecks.push({
+    asset: assetPath,
+    status: response.status,
+    localExists,
+    localSha256: localHash,
+    liveSha256: liveHash,
+    contentParity: Boolean(localHash && liveHash && localHash === liveHash)
+  });
 }
+const assetsParity = assetChecks.length > 0 && assetChecks.every(asset => asset.contentParity);
 const result = {
-  status: parity && assetChecks.every(asset => asset.ok) ? 'passed' : 'failed',
+  status: pathParity && assetsParity ? 'passed' : 'failed',
   origin,
   buildSha,
   checkedAt: new Date().toISOString(),
   liveIndexHttpStatus: liveResponse.status,
+  liveIndexHeaders: {
+    etag: liveResponse.headers.get('etag'),
+    age: liveResponse.headers.get('age'),
+    cfCacheStatus: liveResponse.headers.get('cf-cache-status'),
+    cfRay: liveResponse.headers.get('cf-ray')
+  },
   expectedBundles: expected,
   liveBundles: observed,
-  bundleParity: parity,
+  pathParity,
+  assetsParity,
   assetChecks
 };
 fs.writeFileSync(path.join(artifactDir, 'summary.json'), JSON.stringify(result, null, 2) + '\n');
 console.log('LIVE BUNDLE PARITY', JSON.stringify(result));
-if (!parity) {
-  throw new Error('The live production bundle does not match the exact-commit build.');
+if (!pathParity) {
+  throw new Error('The live production bundle path does not match the exact-commit build.');
 }
-if (assetChecks.some(asset => !asset.ok)) {
-  throw new Error('At least one live production JavaScript bundle did not return HTTP 200.');
+if (!assetsParity) {
+  throw new Error('At least one live production JavaScript asset differs from the exact-commit build.');
 }
