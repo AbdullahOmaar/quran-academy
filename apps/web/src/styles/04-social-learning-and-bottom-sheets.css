@@ -231,3 +231,6 @@ body[data-theme="dark"] details.form-disclosure[open][data-os223-presentation] >
 :root[data-theme="dark"] .teacher-availability-day>b,:root[data-theme="dark"] .teacher-availability-heading>b{color:var(--wird-text,#edf2f7)}
 :root[data-theme="dark"] .availability-saved{background:#20382d;color:#c8e8d1}
 @media(max-width:390px){.teacher-availability-window{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px;gap:6px}.teacher-availability-window input{padding-inline:7px}}
+
+.teacher-availability-coming-soon{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--card-border,#e2e9e2);border-radius:12px;background:var(--card-bg,#fff)}
+.teacher-availability-coming-soon>b{font-size:12px;color:var(--card-text,#29463a)}
