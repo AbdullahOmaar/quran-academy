@@ -214,3 +214,14 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 
 - The remaining smoke contract for stable teacher/student ID conflict matching also pointed at App.tsx after its helper moved. Redirect only that implementation predicate assertion to App + session-utils; keep roster selector assertions against App.
+
+
+## Execution plan — continued modular extraction (2026-12-16)
+
+- Keep the existing PR #205 branch and its current behavior; no new branch or PR.
+- Extract the public marketing sections (plans, inquiry, FAQ) from App.tsx into a focused component module with the same props, markup, sync calls, and text. Keep HomePage and routing in App.tsx.
+- Extract the existing learning service domain block from sync.tsx into sync-learning.ts; preserve every exported type/function and keep sync.tsx as the compatibility facade. The extracted module imports only the existing timezone utility and shared sync primitives; no schema/RLS/data changes.
+- Extend the existing responsive visual-layout harness rather than replacing it; capture 360/390/768/1440 for all three roles and assert a deliberate 1px overflow fails the exact document-width guard.
+- Keep Arabic/English as production languages. Any pseudo-locale is test-only and must not appear in production selectors. Preserve the existing key-parity gate and add explicit Intl formatter tests before migrating further UI copy.
+- Update the evidence ledger only for code/tests actually present on this head. Keep authenticated live sessions and canonical OS URL as BLOCKED-OWNER.
+- Acceptance: exact-head build/check and all browser steps complete with no Skipped required gate; then automatic deployment and live 390px readback.
