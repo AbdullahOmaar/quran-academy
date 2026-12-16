@@ -29,3 +29,14 @@ The live student "طلب تأجيل حصة" form occupied almost the entire view
 
 - Full `npm run build` and `npm run check`.
 - 390px browser journey and deployed live visual/geometry verification on the exact production bundle.
+
+
+## Additional root cause from the full 390px journey
+
+The first full-suite run after the sheet/nav changes exposed a separate overlay collision: the persistent bottom navigation (z-index 1400) correctly sits above Bottom Sheets, but the mobile drawer remained at z-index 70. When the drawer's logout control was positioned behind the navigation, Playwright confirmed the nav intercepted pointer events. This is not a Bottom Sheet defect and must not be solved by lowering the nav.
+
+### Corrective plan
+
+- Keep the mobile navigation at z-index 1400 above sheets.
+- Raise the open drawer to z-index 1600 and its scrim to 1590, so drawer actions remain reachable while the drawer is open.
+- Add a contract assertion for this stacking order and rerun the full 390px student/teacher/admin journey.
