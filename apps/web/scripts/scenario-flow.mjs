@@ -257,11 +257,55 @@ try{
   ['Teacher chat','/teacher?tab=chat','15-teacher-chat-390px.png'],
   ['Teacher profile','/teacher?tab=profile','16-teacher-profile-390px.png']
  ]) await capture390Route(label,route,file);
+ await page.evaluate(()=>localStorage.setItem('ward-loop1304-learning-v1',JSON.stringify({
+  contests:[{id:'contest-role-scope',title:'مسابقة عزل الأدوار',description:'اختبار نطاق المشاركة',startsAt:'2026-12-01T00:00:00.000Z',endsAt:'2026-12-31T23:59:00.000Z',status:'published',scoringRule:'teacher_review'}],
+  entries:[
+   {id:'entry-assigned-student',contestId:'contest-role-scope',studentId:'s1',score:95,teacherNote:'ملاحظة داخلية لا تعرض للطالب'},
+   {id:'entry-unassigned-student',contestId:'contest-role-scope',studentId:'s2',score:80,teacherNote:'ملاحظة طالب آخر'}
+  ],
+  audio:[],homework:[],
+  reports:[
+   {id:'report-assigned-student',studentId:'s1',periodStart:'2026-12-01',periodEnd:'2026-12-07',generatedAt:'2026-12-08T00:00:00.000Z',attendanceRate:90,completedSessions:4,approvedRecords:3,homeworkSubmitted:2,homeworkOverdue:0,summary:{source:'fixture'}},
+   {id:'report-unassigned-student',studentId:'s2',periodStart:'2026-12-01',periodEnd:'2026-12-07',generatedAt:'2026-12-08T00:00:00.000Z',attendanceRate:80,completedSessions:3,approvedRecords:2,homeworkSubmitted:1,homeworkOverdue:1,summary:{source:'fixture'}}
+  ]
+ })));
+ await page.goto(origin+'/teacher/learning',{waitUntil:'domcontentloaded'});
+ await page.setViewportSize({width:390,height:844});
+ await check('Teacher learning entries and reports are limited to assigned students; report selector excludes unassigned students',async()=>{
+  const entries=await page.locator('.contest-entry-row').allTextContents();
+  if(entries.length!==1||!entries[0].includes('يوسف محمد')||entries[0].includes('مريم علي'))throw new Error('Teacher contest entries are not assigned-student scoped: '+JSON.stringify(entries));
+  if(await page.locator('.contest-entry-row button').count()!==1)throw new Error('Assigned teacher must receive the review action for the assigned entry only');
+  const reports=await page.locator('.periodic-report-row').allTextContents();
+  if(reports.length!==1||!reports[0].includes('يوسف محمد')||reports[0].includes('مريم علي'))throw new Error('Teacher periodic reports are not assigned-student scoped: '+JSON.stringify(reports));
+  const reportDisclosure=page.locator('details.form-disclosure').filter({hasText:'إنشاء تقرير دوري'});
+  await reportDisclosure.locator('summary').click();
+  const options=await reportDisclosure.locator('select').locator('option').allTextContents();
+  if(!options.includes('يوسف محمد')||options.includes('مريم علي'))throw new Error('Teacher report selector must include assigned students only: '+JSON.stringify(options));
+  await reportDisclosure.locator('summary').click();
+ });
+ await assert390Layout('Teacher learning role scope');
+ await page.screenshot({path:path.join(out,'teacher-learning-role-scope-390px.png'),fullPage:true});
+ await page.goto(origin+'/teacher',{waitUntil:'domcontentloaded'});
  await logout();
 
  await loginDemo('الطالب');
  await page.goto(origin+'/admin?tab=people',{waitUntil:'domcontentloaded'});await page.waitForURL('**/student');if(await page.getByRole('heading',{name:'المستخدمون'}).count())throw new Error('Student role must not render admin account management.');await page.goto(origin+'/student',{waitUntil:'domcontentloaded'});
  await page.evaluate(()=>{const journal=JSON.parse(localStorage.getItem('ward-journal-v1')||'[]');journal.push({id:'private-mary-journal',student:'مريم علي',d:'2026-12-13',s:'سورة الخصوصية',r:'آية 9',v:'ممتاز',n:'سجل خاص',h:''});localStorage.setItem('ward-journal-v1',JSON.stringify(journal));const chats=JSON.parse(localStorage.getItem('ward-chat-threads-v1')||'{}');chats.s2=['رسالة خاصة بمريم لا يجب أن يراها يوسف'];localStorage.setItem('ward-chat-threads-v1',JSON.stringify(chats))});await page.reload({waitUntil:'domcontentloaded'});
+ await page.goto(origin+'/student/learning',{waitUntil:'domcontentloaded'});
+ await page.setViewportSize({width:390,height:844});
+ await check('Student sees only their own contest entry and periodic report without staff review controls',async()=>{
+  const entries=await page.locator('.contest-entry-row').allTextContents();
+  if(entries.length!==1||!entries[0].includes('يوسف محمد')||entries[0].includes('مريم علي'))throw new Error('Student contest entries are not self-only: '+JSON.stringify(entries));
+  if(await page.locator('.contest-entry-row button').count())throw new Error('Student must not receive contest review controls');
+  if(await page.getByText('ملاحظة داخلية لا تعرض للطالب').count())throw new Error('Student can see an internal teacher note');
+  if(await page.locator('details.form-disclosure').filter({hasText:'إنشاء تقرير دوري'}).count())throw new Error('Student must not receive report creation controls');
+  if(await page.getByText('مشاركاتك').count()!==1)throw new Error('Student contest entry heading is missing');
+  const reports=await page.locator('.periodic-report-row').allTextContents();
+  if(reports.length!==1||!reports[0].includes('يوسف محمد')||reports[0].includes('مريم علي'))throw new Error('Student periodic reports are not self-only: '+JSON.stringify(reports));
+ });
+ await assert390Layout('Student learning role scope');
+ await page.screenshot({path:path.join(out,'student-learning-role-scope-390px.png'),fullPage:true});
+ await page.goto(origin+'/student',{waitUntil:'domcontentloaded'});
  await check('Student demo login and dashboard with stats-shortcuts-next order',async()=>{
   await page.getByText('أهلًا يوسف').waitFor();
   const order=await page.locator('.student-overview').evaluate(root=>['.compact-focus','.compact-stats'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
@@ -326,6 +370,23 @@ try{
   if(order.some(index=>index<0)||!(order[0]<order[1]))throw new Error('Admin overview must prioritize stats before the next item: '+JSON.stringify(order));
   if(await page.locator('.admin-overview .compact-admin-actions').count())throw new Error('Duplicate admin shortcuts must stay out of the overview; use the single operations entrypoint.');
  });
+ await page.goto(origin+'/admin/learning',{waitUntil:'domcontentloaded'});
+ await page.setViewportSize({width:390,height:844});
+ await check('Academy admin sees all contest entries and periodic reports within the academy',async()=>{
+  const entries=await page.locator('.contest-entry-row').allTextContents();
+  if(entries.length!==2||!entries.some(row=>row.includes('يوسف محمد'))||!entries.some(row=>row.includes('مريم علي')))throw new Error('Academy admin must see all academy contest entries: '+JSON.stringify(entries));
+  if(await page.locator('.contest-entry-row button').count()!==2)throw new Error('Academy admin must receive review actions for all academy entries');
+  const reports=await page.locator('.periodic-report-row').allTextContents();
+  if(reports.length!==2||!reports.some(row=>row.includes('يوسف محمد'))||!reports.some(row=>row.includes('مريم علي')))throw new Error('Academy admin must see all academy periodic reports: '+JSON.stringify(reports));
+  const reportDisclosure=page.locator('details.form-disclosure').filter({hasText:'إنشاء تقرير دوري'});
+  await reportDisclosure.locator('summary').click();
+  const options=await reportDisclosure.locator('select').locator('option').allTextContents();
+  if(!options.includes('يوسف محمد')||!options.includes('مريم علي'))throw new Error('Admin report selector must include all academy students: '+JSON.stringify(options));
+  await reportDisclosure.locator('summary').click();
+ });
+ await assert390Layout('Admin learning role scope');
+ await page.screenshot({path:path.join(out,'admin-learning-role-scope-390px.png'),fullPage:true});
+ await page.goto(origin+'/admin',{waitUntil:'domcontentloaded'});
  await page.screenshot({path:path.join(out,'09-admin-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await assert390Layout('Admin overview');
