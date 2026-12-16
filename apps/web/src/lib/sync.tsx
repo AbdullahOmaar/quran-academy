@@ -333,6 +333,7 @@ export type AcademyQuranPosition = {
   ayahNumber: number
   sequence: number
   sentAt: string
+  isVisible?: boolean
 }
 export type AcademyQuranRealtimeStatus = 'SUBSCRIBED' | 'CHANNEL_ERROR' | 'TIMED_OUT' | 'CLOSED'
 
@@ -343,6 +344,7 @@ function validateQuranPosition(position: AcademyQuranPosition): void {
   if (!Number.isSafeInteger(position.ayahNumber) || position.ayahNumber < 1 || position.ayahNumber > 300) throw new Error(localized('رقم الآية غير صالح.','Invalid ayah number.'))
   if (!Number.isSafeInteger(position.sequence) || position.sequence < 1) throw new Error(localized('تسلسل المزامنة غير صالح.','Invalid sync sequence.'))
   if (!Number.isFinite(Date.parse(position.sentAt))) throw new Error(localized('وقت المزامنة غير صالح.','Invalid sync timestamp.'))
+  if (position.isVisible !== undefined && typeof position.isVisible !== 'boolean') throw new Error(localized('حالة إظهار الموضع غير صالحة.','Invalid position visibility state.'))
 }
 
 /** Subscribe to a private, session-scoped topic. RLS on realtime.messages is the authorization boundary. */
@@ -1194,5 +1196,170 @@ export async function reviewAcademyTeacherReview(id:string,isVisible:boolean,not
  const config=readConfig();if(!config)throw new Error(localized('مراجعة تقييمات المعلمين غير مهيأة.','Teacher review moderation is not configured.'));
  const client=getClient(config);const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
  const {error}=await client.rpc('admin_set_teacher_review_visibility',{p_academy_id:config.academyId,p_review_id:id,p_is_visible:isVisible,p_note:note});
+ if(error)throw new Error(error.message);
+}
+
+
+// WIRD-048..052 learning-loop APIs. All reads/writes stay inside the academy RLS boundary.
+export type StudentLearningPlan = {
+ id:string; studentId:string; teacherId:string; learningPath:'memorization'|'revision'|'recitation';
+ dailyTargetAmount:number; dailyTargetUnit:'ayah'|'page'|'juz'|'minute'; startsOn:string; endsOn:string|null; isActive:boolean;
+};
+export type LearningPlanDay = {
+ id:string; planId:string; planDate:string; plannedAmount:number; completedAmount:number;
+ status:'planned'|'completed'|'rescheduled'|'skipped'; rescheduledTo:string|null; learnerNote:string|null;
+};
+export type LearningAssessment = {id:string;studentId:string;teacherId:string;createdAt:string;overallScore:number|null};
+export type LearningAssessmentError = {
+ id:string;assessmentId:string;surahId:number|null;ayahNumber:number|null;category:string;
+ repeatCount:number;correctionPlan:string|null;studentFeedback:string|null;createdAt:string;
+};
+export type HomeworkPrivateAttachment = {
+ id:string;assignmentId:string;studentId:string;fileName:string;mimeType:string;byteSize:number;
+ objectPath:string;signedUrl:string;createdAt:string;
+};
+export async function loadStudentLearningPlans(studentId?:string):Promise<StudentLearningPlan[]>{
+ const {client,academyId}=getLearningContext();let query=client.from('student_learning_plans')
+  .select('id,student_id,teacher_id,learning_path,daily_target_amount,daily_target_unit,starts_on,ends_on,is_active')
+  .eq('academy_id',academyId).order('starts_on',{ascending:false}).limit(300);
+ if(studentId)query=query.eq('student_id',studentId);
+ const {data,error}=await query;if(error)throw new Error(error.message);
+ return (data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,learningPath:r.learning_path,
+  dailyTargetAmount:Number(r.daily_target_amount),dailyTargetUnit:r.daily_target_unit,startsOn:r.starts_on,endsOn:r.ends_on,isActive:r.is_active}));
+}
+export async function createStudentLearningPlan(input:{studentId:string;teacherId:string;learningPath:StudentLearningPlan['learningPath'];dailyTargetAmount:number;dailyTargetUnit:StudentLearningPlan['dailyTargetUnit'];startsOn:string}):Promise<string>{
+ const {client,academyId}=getLearningContext();const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ if(!Number.isFinite(input.dailyTargetAmount)||input.dailyTargetAmount<=0)throw new Error(localized('أدخل مقدارًا يوميًا صحيحًا.','Enter a valid daily target.'));
+ const {data,error}=await client.from('student_learning_plans').insert({academy_id:academyId,student_id:input.studentId,teacher_id:input.teacherId,
+  learning_path:input.learningPath,daily_target_amount:input.dailyTargetAmount,daily_target_unit:input.dailyTargetUnit,starts_on:input.startsOn,created_by:user.id})
+  .select('id').single();
+ if(error||!data?.id)throw new Error(error?.message||localized('تعذر إنشاء الخطة.','Could not create the plan.'));
+ return data.id;
+}
+export async function loadLearningPlanDays(planId:string):Promise<LearningPlanDay[]>{
+ const {client,academyId}=getLearningContext();const {data,error}=await client.from('learning_plan_days')
+  .select('id,plan_id,plan_date,planned_amount,completed_amount,status,rescheduled_to,learner_note')
+  .eq('academy_id',academyId).eq('plan_id',planId).order('plan_date',{ascending:true}).limit(100);
+ if(error)throw new Error(error.message);
+ return (data||[]).map((r:any)=>({id:r.id,planId:r.plan_id,planDate:r.plan_date,plannedAmount:Number(r.planned_amount),
+  completedAmount:Number(r.completed_amount),status:r.status,rescheduledTo:r.rescheduled_to,learnerNote:r.learner_note}));
+}
+export async function saveLearningPlanDay(input:{planId:string;planDate:string;plannedAmount:number;completedAmount:number;status:LearningPlanDay['status'];rescheduledTo?:string|null;learnerNote?:string|null}):Promise<void>{
+ const {client,academyId}=getLearningContext();const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ if(input.completedAmount<0||input.plannedAmount<=0)throw new Error(localized('راجع مقدار المخطط والمنجز.','Check planned and completed amounts.'));
+ const {error}=await client.from('learning_plan_days').upsert({academy_id:academyId,plan_id:input.planId,plan_date:input.planDate,
+  planned_amount:input.plannedAmount,completed_amount:input.completedAmount,status:input.status,
+  rescheduled_to:input.status==='rescheduled'?(input.rescheduledTo||null):null,learner_note:input.learnerNote||null,updated_by:user.id},
+  {onConflict:'academy_id,plan_id,plan_date'});
+ if(error)throw new Error(error.message);
+}
+export async function loadLearningAssessments(studentId?:string):Promise<LearningAssessment[]>{
+ const {client,academyId}=getLearningContext();let query=client.from('recitation_assessments')
+  .select('id,student_id,teacher_id,created_at,overall_score').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(200);
+ if(studentId)query=query.eq('student_id',studentId);
+ const {data,error}=await query;if(error)throw new Error(error.message);
+ return (data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,createdAt:r.created_at,overallScore:r.overall_score===null?null:Number(r.overall_score)}));
+}
+export async function loadLearningAssessmentErrors(studentId?:string):Promise<LearningAssessmentError[]>{
+ const {client,academyId}=getLearningContext();let query=client.from('assessment_errors')
+  .select('id,assessment_id,surah_id,ayah_number,error_category,repeat_count,correction_plan,student_feedback,created_at,recitation_assessments!inner(student_id)')
+  .eq('academy_id',academyId).order('created_at',{ascending:false}).limit(300);
+ if(studentId)query=query.eq('recitation_assessments.student_id',studentId);
+ const {data,error}=await query;if(error)throw new Error(error.message);
+ return (data||[]).map((r:any)=>({id:r.id,assessmentId:r.assessment_id,surahId:r.surah_id,ayahNumber:r.ayah_number,
+  category:r.error_category,repeatCount:Number(r.repeat_count||1),correctionPlan:r.correction_plan,studentFeedback:r.student_feedback,createdAt:r.created_at}));
+}
+export async function createLearningAssessmentError(input:{assessmentId:string;surahId:number;ayahNumber:number;category:'forgetting'|'tajweed'|'articulation'|'pause'|'other';correctionPlan:string;studentFeedback:string;repeatCount:number;privateNote?:string;teacherId:string}):Promise<void>{
+ const {client,academyId}=getLearningContext();const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const {data,error}=await client.from('assessment_errors').insert({academy_id:academyId,assessment_id:input.assessmentId,
+  surah_id:input.surahId,ayah_number:input.ayahNumber,error_category:input.category,repeat_count:Math.max(1,Math.floor(input.repeatCount)),
+  correction_plan:input.correctionPlan.trim()||null,student_feedback:input.studentFeedback.trim()||null})
+  .select('id').single();
+ if(error||!data?.id)throw new Error(error?.message||localized('تعذر حفظ الخطأ.','Could not save the error.'));
+ if(input.privateNote?.trim()){
+  const {error:noteError}=await client.from('assessment_error_private_notes').insert({academy_id:academyId,assessment_error_id:data.id,
+   teacher_id:input.teacherId,author_user_id:user.id,note:input.privateNote.trim()});
+  if(noteError)throw new Error(noteError.message);
+ }
+}
+const HOMEWORK_FILE_TYPES=new Set(['audio/mpeg','audio/mp4','audio/wav','audio/webm','image/jpeg','image/png','image/webp','application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document']);
+export async function loadHomeworkPrivateAttachments(assignmentId:string):Promise<HomeworkPrivateAttachment[]>{
+ const {client,academyId}=getLearningContext();const {data,error}=await client.from('homework_attachments')
+  .select('id,assignment_id,student_id,file_name,mime_type,byte_size,object_path,created_at')
+  .eq('academy_id',academyId).eq('assignment_id',assignmentId).eq('is_active',true).order('created_at',{ascending:true});
+ if(error)throw new Error(error.message);
+ return await Promise.all((data||[]).map(async(r:any)=>{
+  const {data:signed,error:signedError}=await client.storage.from('homework-private').createSignedUrl(r.object_path,3600);
+  if(signedError||!signed?.signedUrl)throw new Error(signedError?.message||localized('تعذر فتح المرفق.','Could not open attachment.'));
+  return {id:r.id,assignmentId:r.assignment_id,studentId:r.student_id,fileName:r.file_name,mimeType:r.mime_type,
+   byteSize:Number(r.byte_size),objectPath:r.object_path,signedUrl:signed.signedUrl,createdAt:r.created_at};
+ }));
+}
+export async function uploadHomeworkPrivateAttachment(input:{assignmentId:string;studentId:string;file:File}):Promise<string>{
+ const {client,academyId}=getLearningContext();const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const file=input.file;if(!HOMEWORK_FILE_TYPES.has(file.type))throw new Error(localized('نوع الملف غير مسموح.','This file type is not allowed.'));
+ if(file.size<1||file.size>10*1024*1024)throw new Error(localized('الحد الأقصى لحجم الملف 10 ميجابايت.','Maximum file size is 10 MB.'));
+ const safeName=file.name.normalize('NFKC').replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'attachment';
+ const path=academyId+'/'+input.studentId+'/'+input.assignmentId+'/'+crypto.randomUUID()+'-'+safeName;
+ const {error:uploadError}=await client.storage.from('homework-private').upload(path,file,{upsert:false,contentType:file.type});
+ if(uploadError)throw new Error(uploadError.message);
+ const {error:rowError}=await client.from('homework_attachments').insert({academy_id:academyId,assignment_id:input.assignmentId,
+  student_id:input.studentId,object_path:path,file_name:file.name.slice(0,180),mime_type:file.type,byte_size:file.size,uploaded_by:user.id});
+ if(rowError){await client.storage.from('homework-private').remove([path]);throw new Error(rowError.message);}
+ return path;
+}
+export async function deleteHomeworkPrivateAttachment(attachmentId:string,objectPath:string):Promise<void>{
+ const {client,academyId}=getLearningContext();
+ const {error:storageError}=await client.storage.from('homework-private').remove([objectPath]);
+ if(storageError)throw new Error(storageError.message);
+ const {error}=await client.from('homework_attachments').update({is_active:false,deleted_at:new Date().toISOString()})
+  .eq('academy_id',academyId).eq('id',attachmentId);
+ if(error)throw new Error(error.message);
+}
+
+export type AcademyDailyGoalDefault={amount:number|null;unit:'ayah'|'page'|'juz'|'minute'|null};
+export async function loadAcademyDailyGoalDefault():Promise<AcademyDailyGoalDefault>{
+ const {client,academyId}=getLearningContext();const {data,error}=await client.from('academies')
+  .select('default_daily_goal_amount,default_daily_goal_unit').eq('id',academyId).single();
+ if(error)throw new Error(error.message);
+ return {amount:data.default_daily_goal_amount===null?null:Number(data.default_daily_goal_amount),unit:data.default_daily_goal_unit||null};
+}
+export async function saveAcademyDailyGoalDefault(amount:number|null,unit:AcademyDailyGoalDefault['unit']):Promise<void>{
+ const {client,academyId}=getLearningContext();
+ if(amount!==null&&(!Number.isInteger(amount)||amount<=0||!unit))throw new Error(localized('أدخل مقدارًا صحيحًا ووحدة.','Enter a valid amount and unit.'));
+ if(amount===null&&unit!==null)throw new Error(localized('احذف المقدار والوحدة معًا.','Clear both amount and unit together.'));
+ const {error}=await client.from('academies').update({default_daily_goal_amount:amount,default_daily_goal_unit:unit}).eq('id',academyId);
+ if(error)throw new Error(error.message);
+}
+
+export type LearningSessionSummary={id:string;studentId:string;teacherId:string;title:string;startsAt:string;status:string};
+export type MushafPositionCheckpoint={sessionId:string;teacherId:string;surahId:number;ayahNumber:number;sequence:number;isVisible:boolean;updatedAt:string};
+export async function loadLearningSessions():Promise<LearningSessionSummary[]>{
+ const {client,academyId}=getLearningContext();const {data,error}=await client.from('sessions')
+  .select('id,student_id,teacher_id,title,starts_at,status').eq('academy_id',academyId).in('status',['planned','active'])
+  .order('starts_at',{ascending:false}).limit(100);
+ if(error)throw new Error(error.message);
+ return (data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,title:r.title,startsAt:r.starts_at,status:r.status}));
+}
+export async function loadMushafPositionCheckpoint(sessionId:string):Promise<MushafPositionCheckpoint|null>{
+ const {client,academyId}=getLearningContext();const {data,error}=await client.from('mushaf_position_checkpoints')
+  .select('session_id,teacher_id,surah_id,ayah_number,sequence_number,is_visible,updated_at')
+  .eq('academy_id',academyId).eq('session_id',sessionId).maybeSingle();
+ if(error)throw new Error(error.message);if(!data)return null;
+ return {sessionId:data.session_id,teacherId:data.teacher_id,surahId:Number(data.surah_id),ayahNumber:Number(data.ayah_number),
+  sequence:Number(data.sequence_number),isVisible:Boolean(data.is_visible),updatedAt:data.updated_at};
+}
+export async function saveMushafPositionCheckpoint(input:{sessionId:string;teacherId:string;surahId:number;ayahNumber:number;sequence:number;isVisible:boolean}):Promise<void>{
+ const {client,academyId}=getLearningContext();const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ if(!Number.isInteger(input.surahId)||input.surahId<1||input.surahId>114||!Number.isInteger(input.ayahNumber)||input.ayahNumber<1||input.ayahNumber>300||!Number.isSafeInteger(input.sequence)||input.sequence<1)
+  throw new Error(localized('موضع القراءة غير صالح.','Invalid reading position.'));
+ const {error}=await client.from('mushaf_position_checkpoints').upsert({academy_id:academyId,session_id:input.sessionId,teacher_id:input.teacherId,
+  surah_id:input.surahId,ayah_number:input.ayahNumber,sequence_number:input.sequence,is_visible:input.isVisible,updated_by:user.id},
+  {onConflict:'academy_id,session_id'});
  if(error)throw new Error(error.message);
 }

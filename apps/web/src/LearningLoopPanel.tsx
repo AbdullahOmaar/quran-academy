@@ -1,0 +1,177 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import {
+  broadcastAcademyQuranPosition, createLearningAssessmentError, createStudentLearningPlan, deleteHomeworkPrivateAttachment,
+  loadHomeworkPrivateAttachments, loadLearningAssessmentErrors, loadLearningAssessments, loadAcademyDailyGoalDefault, saveAcademyDailyGoalDefault,
+  loadLearningPlanDays, loadLearningSessions, loadMushafPositionCheckpoint, loadStudentLearningPlans, saveLearningPlanDay, saveMushafPositionCheckpoint,
+  subscribeAcademyQuranPosition, submitLearningHomework, uploadHomeworkPrivateAttachment,
+  type AcademyQuranPosition, type AcademyQuranRealtimeStatus, type HomeworkPrivateAttachment, type LearningAssessment, type LearningAssessmentError,
+  type LearningPlanDay, type LearningSessionSummary, type MushafPositionCheckpoint, type StudentLearningPlan,
+} from './lib/sync'
+import type { LearningHomework } from './lib/sync'
+
+type Role='student'|'teacher'|'admin'
+type Person={id:string;name:string;role:'طالب'|'معلم';active?:boolean}
+type Props={user:{id:string;name:string;role:Role};people:Person[];assignedStudentIds:string[];homework:LearningHomework[];onChanged:()=>Promise<void>}
+const ar=(a:string,e:string)=>document.documentElement.lang==='en'?e:a
+const field:React.CSSProperties={width:'100%',minWidth:0,padding:'10px 12px',border:'1px solid var(--line)',borderRadius:10,background:'var(--paper,#fffefa)',color:'var(--deep,#193d3b)',font:'inherit'}
+const primary:React.CSSProperties={border:0,borderRadius:10,padding:'10px 14px',background:'var(--teal,#087477)',color:'var(--paper,#fffefa)',font:'inherit',fontWeight:700,cursor:'pointer'}
+const secondary:React.CSSProperties={border:'1px solid var(--line)',borderRadius:10,padding:'9px 12px',background:'var(--paper,#fffefa)',color:'var(--deep,#153e3d)',font:'inherit',cursor:'pointer'}
+function Section({title,children}:{title:string;children:React.ReactNode}){return <section style={{border:'1px solid var(--line)',borderRadius:16,padding:16,background:'var(--paper,#fffefa)',display:'grid',gap:12,minWidth:0}}><h2 style={{fontSize:17,margin:0}}>{title}</h2>{children}</section>}
+function Label({title,children}:{title:string;children:React.ReactNode}){return <label style={{display:'grid',gap:6,minWidth:0,fontSize:13,color:'var(--muted)'}}><span>{title}</span>{children}</label>}
+const dateKey=(date:Date)=>date.toISOString().slice(0,10)
+const addDays=(date:string,n:number)=>{const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return dateKey(d)}
+const sizeLabel=(n:number)=>n<1024*1024?Math.ceil(n/1024)+' KB':(n/1024/1024).toFixed(1)+' MB'
+const errorLabel=(kind:string)=>({forgetting:ar('نسيان','Forgetting'),tajweed:ar('تجويد','Tajweed'),articulation:ar('مخرج','Articulation'),pause:ar('وقف','Stopping'),other:ar('أخرى','Other')} as Record<string,string>)[kind]||kind
+export default function LearningLoopPanel({user,people,assignedStudentIds,homework,onChanged}:Props){
+ const [plans,setPlans]=useState<StudentLearningPlan[]>([]),[days,setDays]=useState<LearningPlanDay[]>([])
+ const [assessments,setAssessments]=useState<LearningAssessment[]>([]),[errors,setErrors]=useState<LearningAssessmentError[]>([])
+ const [attachments,setAttachments]=useState<HomeworkPrivateAttachment[]>([]),[selectedPlan,setSelectedPlan]=useState('')
+ const [sessions,setSessions]=useState<LearningSessionSummary[]>([]),[selectedSession,setSelectedSession]=useState('')
+ const [checkpoint,setCheckpoint]=useState<MushafPositionCheckpoint|null>(null),[livePosition,setLivePosition]=useState<AcademyQuranPosition|null>(null)
+ const [connection,setConnection]=useState<AcademyQuranRealtimeStatus|'CONNECTING'|'UNAVAILABLE'>('CONNECTING'),[checkpointLoaded,setCheckpointLoaded]=useState(false)
+ const [positionSurah,setPositionSurah]=useState('1'),[positionAyah,setPositionAyah]=useState('1'),[positionVisible,setPositionVisible]=useState(true)
+ const [academyDefault,setAcademyDefault]=useState<{amount:number|null;unit:'ayah'|'page'|'juz'|'minute'|null}>({amount:null,unit:null})
+ const [defaultAmount,setDefaultAmount]=useState(''),[defaultUnit,setDefaultUnit]=useState<'ayah'|'page'|'juz'|'minute'>('ayah')
+ const [selectedAssignment,setSelectedAssignment]=useState(''),[selectedAssessment,setSelectedAssessment]=useState('')
+ const [studentId,setStudentId]=useState(user.role==='student'?user.id:'')
+ const [teacherId,setTeacherId]=useState(user.role==='teacher'?user.id:'')
+ const [path,setPath]=useState<'memorization'|'revision'|'recitation'>('memorization')
+ const [amount,setAmount]=useState(''),[unit,setUnit]=useState<'ayah'|'page'|'juz'|'minute'>('ayah'),[startsOn,setStartsOn]=useState(dateKey(new Date()))
+ const [errorSurah,setErrorSurah]=useState(''),[errorAyah,setErrorAyah]=useState(''),[errorKind,setErrorKind]=useState<'forgetting'|'tajweed'|'articulation'|'pause'|'other'>('forgetting')
+ const [repeatCount,setRepeatCount]=useState('1'),[correction,setCorrection]=useState(''),[studentFeedback,setStudentFeedback]=useState(''),[privateNote,setPrivateNote]=useState('')
+ const [completed,setCompleted]=useState<Record<string,string>>({}),[reschedule,setReschedule]=useState<Record<string,string>>({})
+ const [file,setFile]=useState<File|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[problem,setProblem]=useState('')
+ const students=useMemo(()=>people.filter(p=>p.role==='طالب'&&p.active!==false&&(user.role!=='teacher'||assignedStudentIds.includes(p.id))),[people,user.role,assignedStudentIds])
+ const teachers=useMemo(()=>people.filter(p=>p.role==='معلم'&&p.active!==false),[people])
+ const visibleHomework=useMemo(()=>homework.filter(item=>user.role==='admin'||(user.role==='teacher'?assignedStudentIds.includes(item.studentId):item.studentId===user.id)),[homework,user,assignedStudentIds])
+ const selectedHomework=visibleHomework.find(item=>item.id===selectedAssignment)||null
+ async function refresh(){
+  setProblem('')
+  try{
+   const [p,a,e,sessionRows]=await Promise.all([loadStudentLearningPlans(user.role==='student'?user.id:undefined),loadLearningAssessments(user.role==='student'?user.id:undefined),loadLearningAssessmentErrors(user.role==='student'?user.id:undefined),loadLearningSessions()])
+   setPlans(p);setAssessments(a);setErrors(e);setSessions(sessionRows)
+   if(!selectedSession&&sessionRows[0])setSelectedSession(sessionRows[0].id)
+   if(user.role==='admin'){const d=await loadAcademyDailyGoalDefault();setAcademyDefault(d);setDefaultAmount(d.amount===null?'':String(d.amount));setDefaultUnit(d.unit||'ayah');if(!amount&&d.amount!==null)setAmount(String(d.amount))}
+   if(!selectedPlan&&p[0])setSelectedPlan(p[0].id)
+   if(!studentId&&students[0])setStudentId(students[0].id)
+   if(!teacherId&&teachers[0])setTeacherId(teachers[0].id)
+  }catch{setProblem(ar('تعذر تحميل مسارات التعلّم حاليًا. حاول لاحقًا.','Learning plans are temporarily unavailable. Please try again later.'))}
+ }
+ useEffect(()=>{void refresh()},[user.id])
+ useEffect(()=>{if(selectedPlan)loadLearningPlanDays(selectedPlan).then(setDays).catch(()=>setProblem(ar('تعذر تحميل خطة الأسبوع.','Could not load this week’s plan.')));else setDays([])},[selectedPlan])
+ useEffect(()=>{
+  if(!selectedSession){setCheckpoint(null);setLivePosition(null);setCheckpointLoaded(false);return}
+  let active=true,stop:(()=>void)|undefined
+  setConnection('CONNECTING');setCheckpointLoaded(false)
+  loadMushafPositionCheckpoint(selectedSession).then(value=>{
+   if(!active)return
+   setCheckpoint(value);setCheckpointLoaded(true)
+   if(value){setPositionSurah(String(value.surahId));setPositionAyah(String(value.ayahNumber));setPositionVisible(value.isVisible)}
+  }).catch(()=>{if(active){setCheckpointLoaded(true);setProblem(ar('تعذر استعادة موضع القراءة المحفوظ.','Could not restore the saved reading position.'))}})
+  subscribeAcademyQuranPosition(selectedSession,position=>{
+   if(!active)return
+   setLivePosition(position)
+   if(position.isVisible!==undefined)setPositionVisible(position.isVisible)
+   setPositionSurah(String(position.surahId));setPositionAyah(String(position.ayahNumber))
+  },status=>{if(active)setConnection(status)}).then(unsubscribe=>{if(active)stop=unsubscribe;else unsubscribe()}).catch(()=>{if(active)setConnection('UNAVAILABLE')})
+  return()=>{active=false;stop?.()}
+ },[selectedSession])
+
+ useEffect(()=>{if(selectedAssignment)loadHomeworkPrivateAttachments(selectedAssignment).then(setAttachments).catch(()=>setProblem(ar('تعذر تحميل المرفقات.','Could not load attachments.')));else setAttachments([])},[selectedAssignment])
+ async function run(task:()=>Promise<void>){setBusy(true);setProblem('');setNotice('');try{await task();setNotice(ar('تم الحفظ.','Saved.'));await refresh()}catch{setProblem(ar('تعذر إكمال العملية. لم يتم تأكيد الحفظ؛ حاول مجددًا.','The action could not be completed. Save was not confirmed; please try again.'))}finally{setBusy(false)}}
+ async function createPlan(e:FormEvent){
+  e.preventDefault();if(!studentId||!teacherId||!amount||Number(amount)<=0)return
+  await run(async()=>{
+   const planId=await createStudentLearningPlan({studentId,teacherId,learningPath:path,dailyTargetAmount:Number(amount),dailyTargetUnit:unit,startsOn})
+   for(let day=0;day<7;day++)await saveLearningPlanDay({planId,planDate:addDays(startsOn,day),plannedAmount:Number(amount),completedAmount:0,status:'planned'})
+   setSelectedPlan(planId)
+  })
+ }
+ async function saveDay(day:LearningPlanDay){
+  await run(async()=>saveLearningPlanDay({planId:day.planId,planDate:day.planDate,plannedAmount:day.plannedAmount,
+   completedAmount:Number(completed[day.id]??day.completedAmount),status:reschedule[day.id]?'rescheduled':(Number(completed[day.id]??day.completedAmount)>=day.plannedAmount?'completed':'planned'),
+   rescheduledTo:reschedule[day.id]||null,learnerNote:day.learnerNote}))
+ }
+ async function createError(e:FormEvent){
+  e.preventDefault();if(!selectedAssessment||!errorSurah||!errorAyah)return
+  const assessment=assessments.find(x=>x.id===selectedAssessment);if(!assessment)return
+  await run(async()=>{await createLearningAssessmentError({assessmentId:selectedAssessment,surahId:Number(errorSurah),ayahNumber:Number(errorAyah),category:errorKind,
+   correctionPlan:correction,studentFeedback,repeatCount:Number(repeatCount)||1,privateNote,teacherId:assessment.teacherId});setCorrection('');setStudentFeedback('');setPrivateNote('')})
+ }
+ async function uploadAndSubmit(){
+  if(!selectedHomework||!file)return
+  await run(async()=>{
+   const path=await uploadHomeworkPrivateAttachment({assignmentId:selectedHomework.id,studentId:selectedHomework.studentId,file})
+   await submitLearningHomework({assignmentId:selectedHomework.id,text:'',attachmentUrl:'private-storage://'+path,idempotencyKey:crypto.randomUUID()})
+   setFile(null);await onChanged()
+   const rows=await loadHomeworkPrivateAttachments(selectedHomework.id);setAttachments(rows)
+  })
+ }
+ async function removeAttachment(item:HomeworkPrivateAttachment){
+  await run(async()=>{await deleteHomeworkPrivateAttachment(item.id,item.objectPath);if(selectedAssignment)setAttachments(await loadHomeworkPrivateAttachments(selectedAssignment))})
+ }
+ const canManage=user.role!=='student'
+ const canRecordError=user.role==='teacher'
+ async function saveDefault(e:FormEvent){e.preventDefault();await run(async()=>{const value=defaultAmount.trim()===''?null:Number(defaultAmount);await saveAcademyDailyGoalDefault(value,value===null?null:defaultUnit);setAcademyDefault({amount:value,unit:value===null?null:defaultUnit})})}
+ return <div style={{display:'grid',gap:14,minWidth:0}}>
+  <header><h2 style={{fontSize:20,margin:0}}>{ar('حلقة التعلّم','Learning loop')}</h2><p style={{color:'var(--muted)',margin:'5px 0 0'}}>{ar('خطة واضحة، أخطاء قابلة للتصحيح، وواجبات محفوظة بأمان.','A clear plan, actionable recitation feedback and safely stored homework.')}</p></header>
+  {problem&&<p role="status" className="form-error">{problem}</p>}{notice&&<p role="status" className="quick-success">{notice}</p>}
+  <Section title={ar('خطة الحفظ والمراجعة','Memorization & revision plan')}>
+   {user.role==='admin'&&<form onSubmit={saveDefault} style={{display:'grid',gap:8,padding:12,border:'1px solid var(--line)',borderRadius:12}}><b>{ar('المقدار الافتراضي للأكاديمية','Academy default daily amount')}</b><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}><Label title={ar('المقدار (اتركه فارغًا لإلغاء الافتراضي)','Amount (leave blank to unset)')}><input style={field} type='number' min='1' step='1' value={defaultAmount} onChange={e=>setDefaultAmount(e.target.value)}/></Label><Label title={ar('الوحدة','Unit')}><select style={field} value={defaultUnit} onChange={e=>setDefaultUnit(e.target.value as typeof defaultUnit)}><option value='ayah'>{ar('آية','Ayah')}</option><option value='page'>{ar('صفحة','Page')}</option><option value='juz'>{ar('جزء','Juz')}</option><option value='minute'>{ar('دقيقة','Minute')}</option></select></Label></div><small style={{color:'var(--muted)'}}>{academyDefault.amount===null?ar('لا يوجد مقدار افتراضي معتمد حاليًا.','No academy default is currently configured.'):ar('المعتمد حاليًا','Current setting')+': '+academyDefault.amount+' '+academyDefault.unit}</small><button style={secondary} disabled={busy}>{ar('حفظ إعداد الأكاديمية','Save academy setting')}</button></form>}
+   {canManage&&<details className="form-disclosure" data-os223-presentation="sheet"><summary>{ar('إنشاء خطة لطالب','Create a student plan')}</summary><form onSubmit={createPlan} style={{display:'grid',gap:10}}>
+    <Label title={ar('الطالب','Student')}><select style={field} value={studentId} onChange={e=>setStudentId(e.target.value)} required><option value="">{ar('اختر الطالب','Choose a student')}</option>{students.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></Label>
+    {user.role==='admin'&&<Label title={ar('المعلم المسؤول','Assigned teacher')}><select style={field} value={teacherId} onChange={e=>setTeacherId(e.target.value)} required><option value="">{ar('اختر المعلم','Choose a teacher')}</option>{teachers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></Label>}
+    <Label title={ar('المسار','Learning path')}><select style={field} value={path} onChange={e=>setPath(e.target.value as typeof path)}><option value="memorization">{ar('حفظ','Memorization')}</option><option value="revision">{ar('مراجعة','Revision')}</option><option value="recitation">{ar('تسميع','Recitation')}</option></select></Label>
+    <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:8}}><Label title={ar('المقدار اليومي','Daily amount')}><input style={field} type="number" min="0.5" step="0.5" value={amount} onChange={e=>setAmount(e.target.value)} required/></Label><Label title={ar('الوحدة','Unit')}><select style={field} value={unit} onChange={e=>setUnit(e.target.value as typeof unit)}><option value="ayah">{ar('آية','Ayah')}</option><option value="page">{ar('صفحة','Page')}</option><option value="juz">{ar('جزء','Juz')}</option><option value="minute">{ar('دقيقة','Minute')}</option></select></Label></div>
+    <Label title={ar('بداية الخطة','Plan start')}><input style={field} type="date" value={startsOn} onChange={e=>setStartsOn(e.target.value)} required/></Label>
+    <button style={primary} disabled={busy}>{ar('حفظ الخطة وجدولة أسبوع','Save plan & schedule a week')}</button>
+   </form></details>}
+   {plans.length>0&&<Label title={ar('الخطة المعروضة','Selected plan')}><select style={field} value={selectedPlan} onChange={e=>setSelectedPlan(e.target.value)}>{plans.map(p=><option key={p.id} value={p.id}>{(people.find(x=>x.id===p.studentId)?.name||p.studentId)+' · '+ar(p.learningPath==='memorization'?'حفظ':p.learningPath==='revision'?'مراجعة':'تسميع',p.learningPath)+' · '+p.dailyTargetAmount+' '+p.dailyTargetUnit}</option>)}</select></Label>}
+   {days.map(day=><article key={day.id} style={{display:'grid',gap:7,padding:'10px 0',borderTop:'1px solid var(--line)'}}>
+    <div style={{display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}><b>{day.planDate}</b><span style={{fontSize:12,color:'var(--muted)'}}>{day.status==='completed'?ar('مكتمل','Completed'):day.status==='rescheduled'?ar('أعيدت جدولته','Rescheduled'):ar('مخطط','Planned')}</span></div>
+    <small>{ar('المخطط','Planned')}: {day.plannedAmount} · {ar('المنجز','Completed')}: {day.completedAmount}</small>
+    {canManage&&<div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:8}}><Label title={ar('الإنجاز الفعلي','Actual progress')}><input style={field} type="number" min="0" step="0.5" value={completed[day.id]??String(day.completedAmount)} onChange={e=>setCompleted(s=>({...s,[day.id]:e.target.value}))}/></Label><Label title={ar('إعادة الجدولة إلى (اختياري)','Reschedule to (optional)')}><input style={field} type="date" min={addDays(day.planDate,1)} value={reschedule[day.id]||''} onChange={e=>setReschedule(s=>({...s,[day.id]:e.target.value}))}/></Label></div>}
+    {canManage&&<button style={secondary} disabled={busy} onClick={()=>void saveDay(day)}>{ar('حفظ التقدم','Save progress')}</button>}
+   </article>)}
+   {!plans.length&&<p style={{margin:0,color:'var(--muted)'}}>{ar('لا توجد خطة مسجلة بعد.','No learning plan has been created yet.')}</p>}
+  </Section>
+  <Section title={ar('سجل أخطاء التسميع','Recitation error ledger')}>
+   {canRecordError&&<details className="form-disclosure" data-os223-presentation="sheet"><summary>{ar('تسجيل خطأ جديد','Record a recitation error')}</summary><form onSubmit={createError} style={{display:'grid',gap:9}}>
+    <Label title={ar('التقييم المرتبط','Related assessment')}><select style={field} value={selectedAssessment} onChange={e=>setSelectedAssessment(e.target.value)} required><option value="">{ar('اختر تقييمًا','Choose an assessment')}</option>{assessments.filter(a=>user.role==='admin'||user.role==='teacher'?user.role==='admin'||assignedStudentIds.includes(a.studentId):a.studentId===user.id).map(a=><option key={a.id} value={a.id}>{people.find(p=>p.id===a.studentId)?.name||a.studentId} · {new Date(a.createdAt).toLocaleDateString()}</option>)}</select></Label>
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}><Label title={ar('رقم السورة','Surah number')}><input style={field} type="number" min="1" max="114" value={errorSurah} onChange={e=>setErrorSurah(e.target.value)} required/></Label><Label title={ar('رقم الآية','Ayah number')}><input style={field} type="number" min="1" value={errorAyah} onChange={e=>setErrorAyah(e.target.value)} required/></Label></div>
+    <Label title={ar('نوع الخطأ','Error type')}><select style={field} value={errorKind} onChange={e=>setErrorKind(e.target.value as typeof errorKind)}><option value="forgetting">{ar('نسيان','Forgetting')}</option><option value="tajweed">{ar('تجويد','Tajweed')}</option><option value="articulation">{ar('مخرج','Articulation')}</option><option value="pause">{ar('وقف','Stopping')}</option><option value="other">{ar('أخرى','Other')}</option></select></Label>
+    <Label title={ar('عدد مرات التكرار','Repeat count')}><input style={field} type="number" min="1" step="1" value={repeatCount} onChange={e=>setRepeatCount(e.target.value)}/></Label>
+    <Label title={ar('خطة التصحيح','Correction plan')}><textarea style={field} rows={2} value={correction} onChange={e=>setCorrection(e.target.value)}/></Label>
+    <Label title={ar('ملاحظة تظهر للطالب','Student-visible feedback')}><textarea style={field} rows={2} value={studentFeedback} onChange={e=>setStudentFeedback(e.target.value)}/></Label>
+    <Label title={ar('ملاحظة خاصة بالمعلم (لا يراها الطالب)','Private teacher note (not visible to student)')}><textarea style={field} rows={2} value={privateNote} onChange={e=>setPrivateNote(e.target.value)}/></Label>
+    <button style={primary} disabled={busy}>{ar('حفظ الخطأ','Save error')}</button>
+   </form></details>}
+   {user.role==='admin'&&<div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{Object.entries(errors.reduce<Record<string,number>>((acc,item)=>{if(item.repeatCount>1)acc[item.category]=(acc[item.category]||0)+1;return acc},{})).map(([kind,count])=><span key={kind} className='status'>{errorLabel(kind)} · {count}</span>)}</div>}
+   {errors.map(item=><article key={item.id} style={{borderTop:'1px solid var(--line)',paddingTop:10,display:'grid',gap:5}}><b>{ar('السورة','Surah')} {item.surahId} · {ar('الآية','Ayah')} {item.ayahNumber} · {errorLabel(item.category)}</b><small>{ar('تكرار','Repeated')}: {item.repeatCount} · {new Date(item.createdAt).toLocaleDateString()}</small>{item.correctionPlan&&<p style={{margin:0}}>{ar('خطة التصحيح','Correction')}: {item.correctionPlan}</p>}{item.studentFeedback&&<p style={{margin:0}}>{item.studentFeedback}</p>}</article>)}
+   {!errors.length&&<p style={{margin:0,color:'var(--muted)'}}>{ar('لا توجد أخطاء مسجلة في نطاق حسابك.','No recitation errors are recorded in your account scope.')}</p>}
+   <small style={{color:'var(--muted)'}}>{ar('تحديد الكلمة غير متاح حتى اعتماد كوربس موثوق؛ الملاحظات الخاصة منفصلة عن بيانات الطالب.','Word-level references stay disabled until a verified corpus is approved; private notes are stored separately.')}</small>
+  </Section>
+  <Section title={ar('المصحف الداخلي ومزامنة الموضع','Licensed Mushaf & reading position')}>
+   <p style={{margin:0,color:'var(--muted)'}}>{ar('المزامنة تعرض موضع السورة والآية فقط؛ لا نص قرآني ولا كلمات تجريبية قبل اعتماد المصدر والترخيص والرواية.','Sync shows surah and ayah coordinates only; no Quran text or placeholder words before source, license and riwayah approval.')}</p>
+   <Label title={ar('الحصة','Lesson')}><select style={field} value={selectedSession} onChange={e=>setSelectedSession(e.target.value)}><option value=''>{ar('اختر حصة نشطة أو مجدولة','Choose an active or scheduled lesson')}</option>{sessions.map(item=><option key={item.id} value={item.id}>{item.title} · {new Date(item.startsAt).toLocaleString()}</option>)}</select></Label>
+   {selectedSession&&<><div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}><span className='status'>{connection==='SUBSCRIBED'?ar('المزامنة متصلة','Live sync connected'):connection==='CONNECTING'?ar('جارٍ الاتصال','Connecting'):ar('المزامنة غير متاحة لحظيًا','Live sync unavailable')}</span><span style={{fontSize:12,color:'var(--muted)'}}>{checkpoint?ar('تمت استعادة آخر موضع محفوظ','Last saved position restored'):ar('لا يوجد موضع محفوظ بعد','No saved position yet')}</span></div>
+    {user.role==='teacher'&&sessions.find(item=>item.id===selectedSession)?.status==='active'&&<div style={{display:'grid',gap:8}}><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}><Label title={ar('رقم السورة','Surah number')}><input style={field} type='number' min='1' max='114' value={positionSurah} onChange={e=>setPositionSurah(e.target.value)}/></Label><Label title={ar('رقم الآية','Ayah number')}><input style={field} type='number' min='1' max='300' value={positionAyah} onChange={e=>setPositionAyah(e.target.value)}/></Label></div><button type='button' style={primary} disabled={busy||!checkpointLoaded} onClick={()=>void run(async()=>{const session=sessions.find(item=>item.id===selectedSession)!;const seq=Math.max(checkpoint?.sequence||0,livePosition?.sequence||0)+1;const payload:AcademyQuranPosition={sessionId:selectedSession,wordId:'ayah:'+positionSurah+':'+positionAyah,surahId:Number(positionSurah),ayahNumber:Number(positionAyah),sequence:seq,sentAt:new Date().toISOString(),isVisible:positionVisible};await saveMushafPositionCheckpoint({sessionId:selectedSession,teacherId:session.teacherId,surahId:payload.surahId,ayahNumber:payload.ayahNumber,sequence:seq,isVisible:positionVisible});setCheckpoint({sessionId:selectedSession,teacherId:session.teacherId,surahId:payload.surahId,ayahNumber:payload.ayahNumber,sequence:seq,isVisible:positionVisible,updatedAt:new Date().toISOString()});try{await broadcastAcademyQuranPosition(payload);setConnection('SUBSCRIBED')}catch{setConnection('UNAVAILABLE');setNotice(ar('تم حفظ الموضع؛ سيُستأنف البث عند عودة الاتصال.','Position saved; live broadcast will resume when connection returns.'))}})}>{ar('حفظ ومزامنة الموضع','Save & sync position')}</button><button type='button' style={secondary} disabled={busy||!checkpointLoaded} onClick={()=>setPositionVisible(v=>!v)}>{positionVisible?ar('إخفاء الموضع عن الطالب','Hide position from student'):ar('كشف الموضع للطالب','Reveal position to student')}</button></div>}
+    {user.role==='student'&&<div role='status' style={{padding:12,borderRadius:12,background:'var(--surface,transparent)'}}>{(livePosition?.isVisible??checkpoint?.isVisible??true)?ar('موضع المعلم الحالي','Teacher’s current position')+': '+ar('السورة','Surah')+' '+(livePosition?.surahId??checkpoint?.surahId??'—')+' · '+ar('الآية','Ayah')+' '+(livePosition?.ayahNumber??checkpoint?.ayahNumber??'—'):ar('أخفى المعلم موضع القراءة مؤقتًا.','The teacher temporarily hid the reading position.')}</div>}
+   </>}
+   {!sessions.length&&<p style={{margin:0,color:'var(--muted)'}}>{ar('لا توجد حصص متاحة للمزامنة في نطاق حسابك.','No lessons are available for sync in your account scope.')}</p>}
+   <small style={{color:'var(--muted)'}}>{ar('عند انقطاع الاتصال يُستعاد آخر موضع محفوظ عند إعادة الاتصال. مصدر النص والرواية ما زالا قرار مالك.','After a disconnect, the last saved position is restored on reconnect. Text source and riwayah remain owner decisions.')}</small>
+  </Section>
+  <Section title={ar('التسميع الصوتي المساعد','Assisted audio recitation')}>
+   <p style={{margin:0}}>{ar('المسار المتاح الآن: مراجعة المعلم اليدوية والتقييم الحالي. لا يُرفع صوت الطالب إلى أي مزود، ولا توجد درجة تلقائية.','Available path: existing manual teacher review. Student audio is not sent to any provider and no automatic score is produced.')}</p>
+   <small style={{color:'var(--muted)'}}>{ar('اختيار المزود والتكلفة والموافقة والاحتفاظ بالبيانات قرارات مالك موثقة في سجل WIRD-051.','Provider, cost, consent and retention decisions are recorded as owner gates in WIRD-051.')}</small>
+  </Section>
+  <Section title={ar('مرفقات الواجبات','Homework attachments')}>
+   <Label title={ar('اختر واجبًا','Choose an assignment')}><select style={field} value={selectedAssignment} onChange={e=>setSelectedAssignment(e.target.value)}><option value="">{ar('اختر واجبًا','Choose an assignment')}</option>{visibleHomework.map(item=><option key={item.id} value={item.id}>{item.title} · {people.find(p=>p.id===item.studentId)?.name||item.studentId}</option>)}</select></Label>
+   {selectedHomework&&<><small>{ar('المرفقات خاصة بالطالب والواجب. الأنواع: صوت وصورة وPDF وDOCX. الحد الأقصى 10 ميجابايت للملف.','Attachments are private to the student and assignment. Audio, image, PDF and DOCX. 10 MB maximum per file.')}</small>
+    {attachments.map(item=><article key={item.id} style={{display:'flex',gap:8,alignItems:'center',justifyContent:'space-between',borderTop:'1px solid var(--line)',paddingTop:8,minWidth:0}}><div style={{minWidth:0,overflowWrap:'anywhere'}}><a href={item.signedUrl} target="_blank" rel="noreferrer">{item.fileName}</a><small style={{display:'block',color:'var(--muted)'}}>{sizeLabel(item.byteSize)}</small>{item.mimeType.startsWith('audio/')&&<audio controls preload="none" src={item.signedUrl} style={{width:'100%',maxWidth:240}}/>}{item.mimeType.startsWith('image/')&&<img src={item.signedUrl} alt={item.fileName} style={{display:'block',maxWidth:150,maxHeight:120,objectFit:'contain',marginTop:6}}/>}</div>{user.role==='student'&&item.studentId===user.id&&<button type="button" style={secondary} disabled={busy} onClick={()=>void removeAttachment(item)}>{ar('حذف','Delete')}</button>}</article>)}
+    {user.role==='student'&&selectedHomework.studentId===user.id&&['assigned','overdue','needs_revision'].includes(selectedHomework.status)&&<div style={{display:'grid',gap:8,borderTop:'1px solid var(--line)',paddingTop:10}}><Label title={ar('إضافة ملف','Add a file')}><input type="file" accept="audio/mpeg,audio/mp4,audio/wav,audio/webm,image/jpeg,image/png,image/webp,application/pdf,.docx" onChange={e=>setFile(e.target.files?.[0]||null)}/></Label><button type="button" style={primary} disabled={busy||!file} onClick={()=>void uploadAndSubmit()}>{ar('رفع المرفق وتسليم الواجب','Upload attachment & submit')}</button></div>}
+   </>}
+   {!selectedHomework&&<p style={{margin:0,color:'var(--muted)'}}>{ar('اختر واجبًا لعرض مرفقاته أو رفع ملف.','Choose an assignment to view or upload attachments.')}</p>}
+  </Section>
+ </div>
+}
