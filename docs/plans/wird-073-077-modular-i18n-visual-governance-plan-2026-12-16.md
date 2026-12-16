@@ -269,3 +269,9 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 
 - The lesson-detail contract concatenates App and session-utils, but its helper declaration assertions still bind to the wrong source range in the test's route slice. Assert the exported helper declarations directly against the separate `sessionUtils` source variable; keep lesson page call-site checks scoped to the route component.
+
+
+## CI correction — Bottom Sheet contract follows public section module
+
+- `npm run build` and the lesson-detail helper contract now pass. The next failure is a stale Bottom Sheet contract that still expects dynamic public plans in App.tsx.
+- Public plans and inquiry components are correctly in the existing `PublicSiteSections.tsx` module. Extend the contract's source aggregate to include that module, preserving the same assertion that prices come from active admin-managed plans and no hardcoded pricing is introduced.
