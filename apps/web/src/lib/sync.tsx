@@ -1016,6 +1016,28 @@ export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
  if(error)throw new Error(error.message);
  return (data||[]).filter((p:any)=>!activeOnly||p.is_active).map((p:any)=>({id:p.id,name:p.name,description:p.description||'',billingMode:p.billing_mode,price:Number(p.price),currency:p.currency||'EGP',sessionsIncluded:p.sessions_included,durationDays:p.duration_days||30,services:Array.isArray(p.services)?p.services:[],features:Array.isArray(p.features)?p.features:[],isActive:Boolean(p.is_active),isFeatured:Boolean(p.is_featured),sortOrder:Number(p.sort_order||0)}));
 }
+export type PublicInquiry={id:string;requestType:'placement'|'contact';fullName:string;contact:string;requestedLevel:'beginner'|'intermediate'|'advanced'|null;message:string;status:'pending'|'contacted'|'reviewed'|'closed';createdAt:string;reviewedAt:string|null};
+export async function submitPublicInquiry(input:{requestType:'placement'|'contact';fullName:string;contact:string;requestedLevel?:'beginner'|'intermediate'|'advanced';message?:string}):Promise<string>{
+ const config=readConfig();if(!config)throw new Error(localized('الخدمة غير متاحة حاليًا.','This service is temporarily unavailable.'));
+ const {data,error}=await getClient(config).rpc('submit_public_inquiry',{p_academy_id:config.academyId,p_request_type:input.requestType,p_full_name:input.fullName.trim(),p_contact:input.contact.trim(),p_requested_level:input.requestedLevel||null,p_message:(input.message||'').trim()});
+ if(error)throw new Error(error.message);return String(data);
+}
+export async function loadPublicInquiries():Promise<PublicInquiry[]>{
+ const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
+ const {data,error}=await getClient(config).from('public_inquiries').select('id,request_type,full_name,contact,requested_level,message,status,created_at,reviewed_at').eq('academy_id',config.academyId).order('created_at',{ascending:false});
+ if(error)throw new Error(error.message);
+ return (data||[]).map((row:any)=>({id:row.id,requestType:row.request_type,fullName:row.full_name,contact:row.contact,requestedLevel:row.requested_level,message:row.message||'',status:row.status,createdAt:row.created_at,reviewedAt:row.reviewed_at}));
+}
+export async function reviewPublicInquiry(id:string,status:PublicInquiry['status']):Promise<void>{
+ const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
+ const {error}=await getClient(config).from('public_inquiries').update({status,reviewed_by:(await getClient(config).auth.getUser()).data.user?.id||null,reviewed_at:new Date().toISOString()}).eq('id',id).eq('academy_id',config.academyId);
+ if(error)throw new Error(error.message);
+}
+export async function recordPublicHomeEvent(eventKey:'home_view'|'login_cta'|'placement_start'|'placement_submit'|'contact_submit'|'faq_open'|'plan_interaction'):Promise<void>{
+ if(import.meta.env.VITE_PUBLIC_HOME_ANALYTICS_ENABLED!=='true')return;
+ const config=readConfig();if(!config)return;
+ try{await getClient(config).rpc('record_public_home_event',{p_academy_id:config.academyId,p_event_key:eventKey})}catch{/* Privacy-safe aggregate metrics are optional and must never affect the visitor flow. */}
+}
 export async function saveAcademyPlan(input:Omit<AcademyPlan,'id'> & {id?:string}):Promise<void>{
  const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
  const client=getClient(config);const row={academy_id:config.academyId,name:input.name.trim(),description:input.description.trim(),billing_mode:input.billingMode,price:input.price,currency:input.currency,sessions_included:input.sessionsIncluded,duration_days:input.durationDays,services:input.services,features:input.features,is_active:input.isActive,is_featured:input.isFeatured,sort_order:input.sortOrder,updated_at:new Date().toISOString()};
