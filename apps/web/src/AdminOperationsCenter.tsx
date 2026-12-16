@@ -6,7 +6,7 @@ import {
   type AcademyFinanceLedgerEntry,type AcademyCertificateTemplate
 } from './lib/sync'
 
-type Person={id:string;name:string;email:string;phone?:string;role:'طالب'|'معلم';active?:boolean}
+type Person={id:string;authUserId?:string;name:string;email:string;phone?:string;role:'طالب'|'معلم';active?:boolean}
 type Session={id:string;title:string;date:string;time:string;status:string;student:string;teacher:string}
 type Postponement={id:string;student:string;sessionTitle:string;proposedDate:string;status:string}
 type Review={id:string;student:string;teacher:string;sessionTitle:string;isVisible?:boolean}
