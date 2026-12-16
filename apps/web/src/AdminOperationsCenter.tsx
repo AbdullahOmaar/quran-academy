@@ -10,7 +10,7 @@ type Person={id:string;authUserId?:string;name:string;email:string;phone?:string
 type Session={id:string;title:string;date:string;time:string;status:string;student:string;teacher:string}
 type Postponement={id:string;student:string;sessionTitle:string;proposedDate:string;status:string}
 type Review={id:string;student:string;teacher:string;sessionTitle:string;isVisible?:boolean}
-type Invoice={id:string;student:string;studentId?:string;amount:number;currency?:string;dueDate:string;status:string;reference?:string}
+type Invoice={id:string;student:string;studentId?:string;amount:number;currency?:string;dueDate:string;status:'unpaid'|'pending'|'paid';method:string;reference:string;createdAt:string}
 type ImportRow={row:number;name:string;email:string;phone:string;role:'طالب'|'معلم';error:string}
 type Props={
  people:Person[];sessions:Session[];postponements:Postponement[];reviews:Review[];invoices:Invoice[];
