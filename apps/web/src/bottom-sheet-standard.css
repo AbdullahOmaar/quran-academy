@@ -64,6 +64,15 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   body:has(.lesson-bottom-sheet[open]) .mobile-bottom-nav{
     display:grid!important;transform:none!important;opacity:1!important;pointer-events:auto!important;
   }
+  /* Notification surface follows the same mobile sheet edge: full-width, bounded, and above—not over—the persistent navigation. */
+  .notification-popover{
+    inset:auto 0 var(--wird-bottom-nav-height) 0!important;top:auto!important;
+    width:100vw!important;max-width:100vw!important;
+    max-height:min(80dvh,calc(100dvh - var(--wird-bottom-nav-height) - 12px))!important;
+    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;border-radius:18px 18px 0 0!important;
+    z-index:1301!important;box-shadow:0 -12px 40px rgba(22,55,46,.16)!important;
+  }
   .app-shell:has(.profile-edit-bottom-sheet) .dashboard-content{
     animation:none!important;transform:none!important;
   }
