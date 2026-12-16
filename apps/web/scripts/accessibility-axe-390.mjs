@@ -1,0 +1,92 @@
+import { chromium } from 'playwright';
+import axe from 'axe-core';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const origin=process.env.VISUAL_BASE_URL||'http://127.0.0.1:4173';
+const out=path.resolve('artifacts/accessibility-axe-390');
+fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({headless:true});
+const failures=[];
+const results=[];
+const roles=[
+  {key:'student',label:'الطالب',route:'/student'},
+  {key:'teacher',label:'المعلم',route:'/teacher'},
+  {key:'admin',label:'الأدمن',route:'/admin'}
+];
+
+async function audit(page,role,state){
+  const result=await page.evaluate(async()=>await window.axe.run(document,{
+    runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}
+  }));
+  const severe=result.violations.filter(item=>item.impact==='critical'||item.impact==='serious');
+  if(severe.length)failures.push(role+'/'+state+': '+severe.map(item=>item.id+' ('+item.nodes.length+')').join(', '));
+  const smallText=await page.evaluate(()=>{
+    const visible=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&!el.closest('[aria-hidden="true"]')};
+    return [...document.querySelectorAll('body *')].filter(el=>el.children.length===0&&el.textContent?.trim()&&visible(el)&&!['SVG','PATH'].includes(el.tagName))
+      .map(el=>({tag:el.tagName,text:el.textContent.trim().slice(0,50),size:Number.parseFloat(getComputedStyle(el).fontSize)}))
+      .filter(item=>item.size<12);
+  });
+  if(smallText.length)failures.push(role+'/'+state+': visible text below 12px: '+JSON.stringify(smallText.slice(0,12)));
+  results.push({role,state,violations:result.violations.map(item=>({id:item.id,impact:item.impact,nodes:item.nodes.length})),smallText});
+}
+
+try{
+  for(const role of roles){
+    const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+    page.setDefaultTimeout(10000);
+    try{
+      await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
+      const quick=page.locator('.demo-access button').filter({hasText:role.label}).first();
+      await quick.waitFor({state:'visible'});
+      await quick.click();
+      await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:12000});
+      await page.locator('.app-main').waitFor({state:'visible'});
+      await page.addScriptTag({content:axe.source});
+      const landmarks=await page.evaluate(()=>({
+        main:document.querySelectorAll('main,[role="main"]').length,
+        navigation:[...document.querySelectorAll('nav,[role="navigation"]')].map(el=>el.getAttribute('aria-label')||el.getAttribute('aria-labelledby')||'')
+      }));
+      if(landmarks.main!==1)failures.push(role.key+'/base: expected one main landmark, got '+landmarks.main);
+      if(landmarks.navigation.some(label=>!label.trim()))failures.push(role.key+'/base: unnamed navigation landmark');
+      await audit(page,role.key,'base');
+      await page.screenshot({path:path.join(out,role.key+'-base-390.png'),fullPage:true});
+
+      const opener=page.locator('.top-avatar-button');
+      await opener.click();
+      const drawer=page.locator('#academy-drawer.sidebar.open');
+      await drawer.waitFor({state:'visible'});
+      await page.waitForFunction(()=>document.querySelector('#academy-drawer.sidebar.open')?.contains(document.activeElement));
+      const focusInside=await drawer.evaluate(el=>el.contains(document.activeElement));
+      if(!focusInside)failures.push(role.key+'/drawer: focus did not move into the drawer');
+      await audit(page,role.key,'drawer');
+      await page.keyboard.press('Shift+Tab');
+      if(!(await drawer.evaluate(el=>el.contains(document.activeElement))))failures.push(role.key+'/drawer: Shift+Tab escaped the focus trap');
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(()=>!document.querySelector('#academy-drawer.sidebar.open'));
+      const restored=await opener.evaluate(el=>el===document.activeElement);
+      if(!restored)failures.push(role.key+'/drawer: focus did not return to the avatar trigger');
+      await page.screenshot({path:path.join(out,role.key+'-drawer-closed-390.png'),fullPage:true});
+
+      const summaries=page.locator('details.form-disclosure:visible > summary');
+      if(await summaries.count()){
+        const summary=summaries.first();
+        await summary.click();
+        const sheet=summary.locator('..');
+        await page.waitForFunction(el=>el.open,sheet);
+        await page.waitForFunction(el=>el.contains(document.activeElement),sheet);
+        await audit(page,role.key,'sheet');
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(el=>!el.open,sheet);
+        const returned=await summary.evaluate(el=>el===document.activeElement);
+        if(!returned)failures.push(role.key+'/sheet: focus did not return to the summary trigger');
+      }
+      await page.screenshot({path:path.join(out,role.key+'-final-390.png'),fullPage:true});
+    }catch(error){failures.push(role.key+': '+error.message)}
+    finally{await page.close()}
+  }
+  const summary={origin,viewport:{width:390,height:844},roles:results,failures};
+  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2));
+  if(failures.length)throw new Error('WIRD-067 accessibility acceptance failed: '+failures.join(' | '));
+  console.log('PASS: axe WCAG 2.1 A/AA and 12px text floor across student, teacher and admin at 390px.');
+}finally{await browser.close()}
