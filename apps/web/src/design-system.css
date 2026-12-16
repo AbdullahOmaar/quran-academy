@@ -1232,10 +1232,7 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 :root[data-theme="dark"] :where(input,select,textarea)::placeholder{color:var(--wird-muted)!important}
 :root[data-theme="dark"] :where(button,a,.btn,.mobile-bottom-nav a,.side-nav a):focus-visible{outline-color:var(--wird-focus)!important}
 
-/* WIRD-067: enforce a 12px floor on visible interface text while preserving heading scale and icon geometry. */
-:where(.app-shell,.public-page,.login-page) :where(*:not(h1):not(h2):not(h3):not(h4):not(h5):not(h6):not(svg):not(path):not([aria-hidden="true"])){
-  font-size:max(12px,1em)!important;
-}
+/* Typography remains component-owned: preserve the existing role and heading scale. */
 
 /* WIRD-067: the mobile navigation is portalled to body, outside the app-shell text scope. */
 .mobile-bottom-nav a,.mobile-bottom-nav a span{font-size:12px!important;line-height:1.4!important;color:#52645b!important}
