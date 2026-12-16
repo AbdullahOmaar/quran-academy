@@ -50,7 +50,7 @@ jobs:
         run: node --check scripts/live-filled-demo-390.mjs
         working-directory: apps/web
       - name: Syntax-check live desktop verification scripts
-        run: node --check scripts/live-home-desktop-english.mjs && node --check scripts/live-g3-desktop-english.mjs
+        run: node --check scripts/live-home-desktop-english.mjs && node --check scripts/live-g3-desktop-english.mjs && node --check scripts/audio-player-visual.mjs
         working-directory: apps/web
       - name: Syntax-check persistent shell navigation verification
         run: node --check scripts/persistent-shell-navigation.mjs
