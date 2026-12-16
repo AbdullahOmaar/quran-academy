@@ -36,6 +36,9 @@ jobs:
       - name: Syntax-check persistent shell navigation verification
         run: node --check scripts/persistent-shell-navigation.mjs
         working-directory: apps/web
+      - name: Syntax-check live bundle parity verifier
+        run: node --check scripts/verify-live-bundle.mjs
+        working-directory: apps/web
       - name: Build explicit demo fixture bundle for browser journeys
         run: npm run build
         working-directory: apps/web
