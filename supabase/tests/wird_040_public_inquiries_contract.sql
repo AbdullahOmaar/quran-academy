@@ -2,6 +2,9 @@
 -- admin review is role-gated; analytics stores only daily aggregate counters.
 do $$
 begin
+ if not has_schema_privilege('anon','quran_academy','USAGE') then
+  raise exception 'anon must have schema usage only for restricted public RPCs';
+ end if;
  if not exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='quran_academy' and c.relname='public_inquiries' and c.relrowsecurity) then
   raise exception 'public_inquiries must have RLS enabled';
  end if;
@@ -13,6 +16,12 @@ begin
  end if;
  if has_table_privilege('authenticated','quran_academy.public_inquiries','INSERT') then
   raise exception 'authenticated must not bypass the validated inquiry RPC';
+ end if;
+ if not has_function_privilege('anon','quran_academy.public_academy_plans(uuid)','EXECUTE') then
+  raise exception 'anon must be able to load only active public plans through the restricted RPC';
+ end if;
+ if has_table_privilege('anon','quran_academy.plans','SELECT') then
+  raise exception 'anon must not read the plans table directly';
  end if;
  if not has_function_privilege('anon','quran_academy.submit_public_inquiry(uuid,text,text,text,text,text)','EXECUTE') then
   raise exception 'anon must be able to submit validated public inquiries';
