@@ -393,6 +393,7 @@ create table if not exists quran_academy.mushaf_position_checkpoints (
   surah_id smallint not null,
   ayah_number smallint not null,
   sequence_number bigint not null check (sequence_number > 0),
+  is_visible boolean not null default true,
   updated_by uuid not null references quran_academy.profiles(id),
   updated_at timestamptz not null default statement_timestamp(),
   unique (academy_id,session_id),
