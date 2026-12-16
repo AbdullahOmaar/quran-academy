@@ -172,7 +172,8 @@ try {
       form.scrollTop = 0;
       return {
         scrollHeight: form.scrollHeight, clientHeight: form.clientHeight, maxScrollTop, scrollTop,
-        navReceivesHitAfterScroll, navPointInfo, hitStack,\n        navStyle: { position: navStyle.position, zIndex: navStyle.zIndex, pointerEvents: navStyle.pointerEvents, transform: navStyle.transform },
+        navReceivesHitAfterScroll, navPointInfo, hitStack,
+        navStyle: { position: navStyle.position, zIndex: navStyle.zIndex, pointerEvents: navStyle.pointerEvents, transform: navStyle.transform },
         navRectAtScroll: { left: navRectAtScroll.left, top: navRectAtScroll.top, right: navRectAtScroll.right, bottom: navRectAtScroll.bottom }
       };
     });
