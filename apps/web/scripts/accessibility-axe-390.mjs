@@ -20,7 +20,7 @@ async function audit(page,role,state){
     runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}
   }));
   const severe=result.violations.filter(item=>item.impact==='critical'||item.impact==='serious');
-  if(severe.length)failures.push(role+'/'+state+': '+severe.map(item=>item.id+' ('+item.nodes.length+')').join(', '));
+  if(severe.length)failures.push(role+'/'+state+': '+severe.map(item=>item.id+' ('+item.nodes.length+'): '+item.nodes.slice(0,8).map(node=>node.target.join(' ')+ ' '+(node.failureSummary||'').replace(/\\s+/g,' ').slice(0,260)).join(' || ')).join(' ; '));
   const smallText=await page.evaluate(()=>{
     const visible=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&!el.closest('[aria-hidden="true"]')};
     return [...document.querySelectorAll('body *')].filter(el=>el.children.length===0&&el.textContent?.trim()&&visible(el)&&!['SVG','PATH'].includes(el.tagName))
