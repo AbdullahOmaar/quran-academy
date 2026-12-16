@@ -193,3 +193,17 @@ body[data-theme="dark"] details.form-disclosure[open][data-os223-presentation] >
 @media(prefers-reduced-motion:reduce){.mobile-bottom-nav *{transition:none!important;animation:none!important}}
 
 
+
+
+/* Student/teacher session focus: concise live timing and clear next actions. */
+.session-countdown{display:inline-flex;align-items:center;justify-self:start;width:max-content;max-width:100%;padding:6px 10px;border-radius:999px;background:var(--surface-soft,#f2f6f1);color:var(--accent,#087477);font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
+.compact-session-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.compact-session-actions .meeting-provider-pending{margin:0}
+.teacher-assessment-alert{display:grid;gap:5px;width:100%;padding:13px 15px;border:1px solid #ead8ad;border-radius:13px;background:#fff9e9;color:#725622;text-align:start;cursor:pointer}
+.teacher-assessment-alert>span{font-size:10px;font-weight:800}
+.teacher-assessment-alert>b{font-size:12px;line-height:1.7}
+.teacher-assessment-alert>small{font-size:10px;color:#8b7141}
+:root[data-theme="dark"] .session-countdown{background:#243a32;color:#c4e4d1}
+:root[data-theme="dark"] .teacher-assessment-alert{background:#302b20;border-color:#645333;color:#f1dfb3}
+:root[data-theme="dark"] .teacher-assessment-alert>small{color:#d2bd89}
+@media(max-width:640px){.compact-session-actions{align-items:stretch;flex-direction:column}.compact-session-actions>*{width:100%;justify-content:center}.teacher-assessment-alert{padding:12px}}
