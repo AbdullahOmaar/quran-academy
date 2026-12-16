@@ -1225,7 +1225,15 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
  const postponementsOut:AcademyWorkspaceSnapshot['postponements']=(postponements.data||[]).map((r:any)=>{
   const session=sessionsById.get(r.session_id);
   const student=peopleByAuthId.get(r.requested_by)||people.find(person=>person.id===session?.studentId);
-  const proposed=r.proposed_starts_at?academyDateTime(r.proposed_starts_at):{date:session?.date||'',time:session?.time||''};
+  let proposed={date:session?.date||'',time:session?.time||''};
+  if(r.proposed_starts_at){
+   const instant=new Date(r.proposed_starts_at);
+   if(Number.isFinite(instant.getTime())){
+    const parts=new Intl.DateTimeFormat('en-CA',{timeZone:academyTimezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(instant);
+    const part=(type:string)=>parts.find(item=>item.type===type)?.value||'';
+    proposed={date:part('year')+'-'+part('month')+'-'+part('day'),time:part('hour')+':'+part('minute')};
+   }
+  }
   return {id:r.id,sessionId:r.session_id,student:student?.name||localized('طالب','Student'),studentId:session?.studentId,sessionTitle:session?.title||localized('حصة','Class'),originalDate:session?.date||'',originalTime:session?.time||'',proposedDate:proposed.date,proposedTime:proposed.time,reason:r.reason||'',status:r.status,reviewNote:r.decision_note||'',createdAt:r.created_at};
  });
  return {academyTimezone,people,groups,sessions:sessionsOut,attendance:attendanceOut,learning:learningOut,assessments:assessmentsOut,teacherReviews:teacherReviewsOut,postponements:postponementsOut};
@@ -1270,7 +1278,8 @@ export async function decideAcademyPostponementRequest(input:{id:string;decision
 
 export async function loadAcademyPostponements(
  sessions:Array<{id:string;studentId?:string;title:string;date:string;time:string}>,
- people:Array<{id:string;authUserId?:string;name:string}>
+ people:Array<{id:string;authUserId?:string;name:string}>,
+ academyTimezone:string
 ):Promise<AcademyWorkspaceSnapshot['postponements']>{
  const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
  const client=getClient(config);const {data:{user},error:authError}=await client.auth.getUser();
