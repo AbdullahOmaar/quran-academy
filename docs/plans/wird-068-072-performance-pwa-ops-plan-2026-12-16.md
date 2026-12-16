@@ -120,3 +120,12 @@ Correction plan before edits:
 At exact head `e78b1a6abad6c847d5d71b6054108c95fa3130ca`, build succeeded after removing the eager Framer Motion runtime and using CSS transitions. The next `npm run check` failure is a stale assertion in `scripts/smoke-check.mjs`: it requires a static import of `LearningModulesPage`, while the intended performance implementation already lazy-loads it. The actual source still declares `const LearningModulesPage = lazy(() => import('./LearningModulesPage'))` and renders the `learning` child route in all three authenticated role layouts.
 
 Correction: update only the stale contract to assert the lazy import plus exactly three role routes. Keep the route-scope and lazy-load assertions; do not weaken coverage. Re-run full CI on the exact new head.
+
+## Second CI correction — G9 motion contract
+
+Exact head `a52c2ece619984b6a654a3400717edfc0ba2d65a` passed `npm run build` and the new bundle budget:
+- Initial JS: 191.82 KiB gzip (from 239.84 KiB gzip before removing the eagerly imported Framer Motion runtime).
+- Initial CSS: 37.15 KiB gzip.
+- The build no longer includes the Framer Motion runtime; existing drawer CSS transforms plus CSS keyframes preserve the drawer/profile-sheet transitions.
+
+The remaining `npm run check` failure is an obsolete G9 test requiring Framer Motion by name. Update the G9 contract to assert the existing drawer transition CSS, profile-sheet rise/backdrop CSS, reduced-motion support, and absence of a Framer Motion import. Keep behavior/visual expectations, not the implementation-library assertion. Then rerun full CI.
