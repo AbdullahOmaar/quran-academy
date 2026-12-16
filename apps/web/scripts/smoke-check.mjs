@@ -344,7 +344,7 @@ assert.ok(app.includes("uiText('المستوى الأول','Level 1')")===false&
 assert.ok(app.includes("uiText('حفظ التعديلات','Save changes')")&&app.includes("uiText('السجل الأكاديمي','Academic record')")&&app.includes("uiText('الطلاب المسندون','Assigned students')"),'Academic profile controls and teacher metrics must be localized in English.');
 console.log('PASS: profile claims and visible controls are safe and bilingual.');
 
-assert.ok(app.includes("new CustomEvent('ward-local-state',{detail:{key,value}})")&&app.includes("window.addEventListener('ward-local-state',onLocalState)"),'Shared local domains must synchronize across components in the same tab, including notifications and profile state.');
+assert.ok(persistedState.includes("new CustomEvent('ward-local-state',{detail:{key,value}})")&&persistedState.includes("window.addEventListener('ward-local-state',onLocalState)"),'Shared local domains must synchronize across components in the same tab, including notifications and profile state.');
 console.log('PASS: same-tab shared state synchronization.');
 
 
