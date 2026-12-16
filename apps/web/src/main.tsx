@@ -34,7 +34,8 @@ function FormPresentationPolicy(){
         const form=details.querySelector(':scope > form');
         if(!form)return;
         const controls=form.querySelectorAll('input:not([type="hidden"]),select,textarea,button[type="submit"]');
-        details.dataset.os223Presentation=controls.length>=5?'page':'sheet';
+        // Five-field workflows (e.g. rescheduling a class) fit a bounded, internally scrollable sheet. Reserve full-page presentation for genuinely crowded editors.
+        details.dataset.os223Presentation=controls.length>=7?'page':'sheet';
         if(details.dataset.os223Bound==='true')return;
         details.dataset.os223Bound='true';
         let touchStartY=0;
