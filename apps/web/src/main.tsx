@@ -133,7 +133,7 @@ function OverlayFocusPolicy(){
         if(next.includes(layer))continue;
         const opener=restoreTargets.get(layer);
         const top=next[next.length-1];
-        if(opener?.isConnected&&(!top||!top.contains(opener)))requestAnimationFrame(()=>opener.focus({preventScroll:true}));
+        if(opener?.isConnected&&(!top||top.contains(opener)))requestAnimationFrame(()=>opener.focus({preventScroll:true}));
       }
       activeLayers=next;
     };
