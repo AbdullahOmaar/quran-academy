@@ -1199,3 +1199,40 @@ details.form-disclosure[open]>form{flex:0 1 auto}
  .public-inquiry-form{padding:13px}
  .public-inquiry-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* WIRD-065: one semantic token set for light and dark surfaces. */
+:root{
+  --wird-page:#f7f5ee;--wird-surface:#fffefa;--wird-raised:#ffffff;
+  --wird-text:#193d3b;--wird-muted:#687a70;--wird-border:#e1e7df;
+  --wird-soft:#f1f5ef;--wird-focus:#087477;--wird-field:#fffefa;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --wird-page:#111a26;--wird-surface:#182230;--wird-raised:#1d2a3a;
+  --wird-text:#edf2f7;--wird-muted:#a7b4c3;--wird-border:#304052;
+  --wird-soft:#202e3e;--wird-focus:#83c8ad;--wird-field:#202e3e;
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .app-shell,
+:root[data-theme="dark"] .app-main,
+:root[data-theme="dark"] .dashboard-content,
+:root[data-theme="dark"] .public-page,
+:root[data-theme="dark"] .login-page{
+  background:var(--wird-page)!important;color:var(--wird-text)!important;
+}
+:root[data-theme="dark"] :where(.panel,.stat-card,.journal-card,.rating-summary,.chat-panel,.admin-chat-list,.login-card,.fb-hero,.fb-card,.fb-edit-panel,.class-row,.student-row,.person-row,.review-item,.request-row,.request-card,.admin-chat-row,.admin-chat-preview,.demo-home-card,.group-card,.quick-attendance,.quick-recitation,.quick-records,.calendar-event,.notification-popover,.finance-row,.sidebar,.mobile-bottom-nav,.profile-edit-bottom-sheet,.lesson-bottom-sheet){
+  background:var(--wird-surface)!important;color:var(--wird-text)!important;border-color:var(--wird-border)!important;
+}
+:root[data-theme="dark"] :where(p,small,label,.muted,.form-hint,.top-date,.drawer-section-label,.side-nav a,.notification-item){
+  color:var(--wird-muted)!important;
+}
+:root[data-theme="dark"] :where(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  background:var(--wird-field)!important;color:var(--wird-text)!important;border-color:var(--wird-border)!important;
+}
+:root[data-theme="dark"] :where(input,select,textarea)::placeholder{color:var(--wird-muted)!important}
+:root[data-theme="dark"] :where(button,a,.btn,.mobile-bottom-nav a,.side-nav a):focus-visible{outline-color:var(--wird-focus)!important}
+
+/* WIRD-067: readable minimum text size across all visible application surfaces. */
+:where(.app-shell,.public-page,.login-page) :where(*:not(svg):not(path):not([aria-hidden="true"])){
+  font-size:max(12px,1em)!important;
+}
