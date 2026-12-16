@@ -203,3 +203,88 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
 .live-mushaf-error{margin:0;padding:10px 12px;border-radius:10px;background:#fff3e8;color:#8b4c16;font-size:13px;line-height:1.7}
 @media(max-width:430px){.live-mushaf-panel{padding:14px}.live-mushaf-header h2{font-size:16px}.live-mushaf-empty{padding:12px}}
 @media(prefers-reduced-motion:reduce){.live-mushaf-word{transition:none!important}}
+
+/* Mobile hierarchy refresh — Nusk-scale typography, scoped to page roles (never global element selectors). */
+:root{
+  --wird-type-hero:clamp(1.85rem,2.2vw,2rem);
+  --wird-type-login:clamp(1.65rem,2vw,1.8rem);
+  --wird-type-page:1.45rem;
+  --wird-type-section:1.05rem;
+  --wird-type-card:.95rem;
+  --wird-type-body:.875rem;
+  --wird-type-meta:.75rem;
+}
+.landing-copy h1{font-size:var(--wird-type-hero);line-height:1.3;letter-spacing:-.6px}
+.login-decoration h1{font-size:var(--wird-type-login);line-height:1.45;letter-spacing:-.35px}
+.login-card h2{font-size:1.25rem;line-height:1.4}
+.compact-heading h1{font-size:var(--wird-type-page);line-height:1.35}
+.compact-card-head h2{font-size:var(--wird-type-section);line-height:1.4}
+.compact-card .compact-row b,.compact-card .compact-focus-line>b{font-size:var(--wird-type-card)}
+.student-overview .compact-focus{border-color:#d9e6dc;background:linear-gradient(145deg,#fffefa,#f4f8f2);box-shadow:0 8px 24px rgba(24,65,48,.055)}
+.student-overview .compact-focus .compact-card-head h2{font-size:1.05rem}
+.student-overview .compact-focus-line{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-items:start}
+.student-overview .compact-focus-line>b{font-size:1.15rem;line-height:1.45;color:var(--deep,#153e3d)}
+.student-overview .compact-focus-line>span{font-size:.82rem;color:var(--muted,#82908a)}
+.student-overview .compact-session-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.student-overview .compact-join{margin:0}
+.student-overview .achievement-section{margin-top:4px}
+.student-overview .achievement-section .compact-card-head h2{font-size:.95rem}
+.teacher-overview .teacher-today-card{gap:10px}
+.teacher-today-session{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line,#e5e9e5);min-width:0}
+.teacher-today-session-copy{display:grid;gap:4px;min-width:0}
+.teacher-today-session-copy>b{font-size:.9rem;line-height:1.45;overflow-wrap:anywhere}
+.teacher-today-session-copy>span,.teacher-today-session-copy>small{font-size:.75rem;color:var(--muted,#748078);line-height:1.6}
+.teacher-today-session-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;flex:0 0 auto}
+.teacher-assessment-alert{display:grid;gap:5px;width:100%;padding:13px 15px;border:1px solid #ead9b6;border-inline-start:4px solid #b58c47;border-radius:13px;background:#fffaf0;color:#4b3b22;text-align:start}
+.teacher-assessment-alert>span{font-size:.78rem;font-weight:750;color:#8a6b32}
+.teacher-assessment-alert>b{font-size:.9rem;line-height:1.55}
+.teacher-assessment-alert>small{font-size:.75rem;color:#816d4d}
+.teacher-availability-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 13px;border:1px solid var(--line,#e5e9e5);border-radius:11px;background:var(--surface,#fff);color:var(--teal,#087477);font:inherit;font-size:.8rem;font-weight:700}
+.teacher-availability-page{display:grid;gap:15px;min-width:0;margin-top:14px;padding:16px;border:1px solid var(--line,#e5e9e5);border-radius:16px;background:var(--surface,#fff)}
+.teacher-availability-page .teacher-availability-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.teacher-availability-page .teacher-availability-heading b{font-size:1rem}
+.teacher-availability-page .teacher-availability-heading p{margin:5px 0 0;color:var(--muted,#748078);font-size:.8rem;line-height:1.6}
+.teacher-availability-page .teacher-availability-editor{display:grid;gap:13px}
+.teacher-availability-page .teacher-availability-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.teacher-availability-page .teacher-availability-day{min-width:0;padding:12px;border:1px solid var(--line,#e5e9e5);border-radius:12px;background:var(--surface-soft,#f7f9f6)}
+.teacher-availability-page .teacher-availability-window{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;align-items:end;gap:6px}
+.teacher-availability-page .teacher-availability-window label{min-width:0;font-size:.72rem}
+.teacher-availability-page .teacher-availability-window input{min-width:0;width:100%}
+.teacher-availability-page .availability-add,.teacher-availability-page .availability-remove{min-height:36px}
+.teacher-student-assess-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid var(--line,#e5e9e5);border-radius:10px;background:var(--surface-soft,#f7f9f6);color:var(--teal,#087477);font:inherit;font-size:.78rem;font-weight:750}
+.teacher-student-report{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+.teacher-student-report .overview-dashboard-card{padding:13px}
+.teacher-student-report .overview-dashboard-card>b{font-size:1.3rem}
+body[data-theme="dark"] .student-overview .compact-focus{background:#1a302a;border-color:#344b42}
+body[data-theme="dark"] .teacher-today-session{border-color:#344b42}
+body[data-theme="dark"] .teacher-availability-page,body[data-theme="dark"] .teacher-availability-page .teacher-availability-day{background:#1a302a;border-color:#344b42;color:#e5eee8}
+body[data-theme="dark"] .teacher-availability-link,body[data-theme="dark"] .teacher-student-assess-action{background:#1a302a;border-color:#344b42;color:#c4e5d0}
+body[data-theme="dark"] .teacher-assessment-alert{background:#342f22;border-color:#685733;color:#f1e4c6}
+details.form-disclosure[open][data-os223-presentation="sheet"]>form.admin-form,
+details.form-disclosure[open][data-os223-presentation="sheet"]>.panel.admin-form{
+  max-height:min(78dvh,calc(100dvh - var(--wird-bottom-nav-height,0px) - 44px));
+  overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding-bottom:max(24px,env(safe-area-inset-bottom));
+}
+@media(max-width:760px){
+  :root{--wird-type-hero:clamp(1.75rem,7.4vw,1.95rem);--wird-type-login:clamp(1.5rem,6.4vw,1.7rem);--wird-type-page:1.35rem;--wird-type-section:1rem;--wird-type-card:.9rem}
+  .landing-copy h1{font-size:var(--wird-type-hero)!important;line-height:1.32!important;letter-spacing:-.35px!important}
+  .login-decoration h1{font-size:var(--wird-type-login)!important;line-height:1.4!important}
+  .login-card h2{font-size:1.15rem}
+  .student-overview .compact-focus{padding:13px}
+  .student-overview .compact-stats{margin-top:0}
+  .student-overview .achievement-grid{grid-template-columns:minmax(0,1fr)}
+  .teacher-today-session{align-items:flex-start;flex-direction:column}
+  .teacher-today-session-actions{justify-content:flex-start;width:100%}
+  .teacher-availability-page .teacher-availability-days{grid-template-columns:minmax(0,1fr)}
+  .teacher-availability-page .teacher-availability-heading{flex-direction:column}
+  .teacher-student-report{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .teacher-student-report .overview-dashboard-card{padding:9px 7px}
+  .teacher-student-report .overview-dashboard-card>b{font-size:1.1rem}
+  .teacher-student-report .overview-dashboard-card>small{font-size:.65rem}
+  .teacher-student-report .overview-dashboard-card>span{font-size:.65rem}
+}
+@media(max-width:360px){
+  .teacher-student-report{grid-template-columns:minmax(0,1fr)}
+  .teacher-student-report .overview-dashboard-card{padding:12px}
+}
