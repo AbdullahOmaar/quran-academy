@@ -79,6 +79,11 @@ values
  ('ab000000-0000-4000-8000-000000000002','a1000000-0000-4000-8000-000000000001','d6000000-0000-4000-8000-000000000001',current_date-7,current_date,'a2000000-0000-4000-8000-000000000001','{"source":"contract-test"}'::jsonb)
 on conflict (id) do nothing;
 
+-- Seed a second student's contest entry before switching to authenticated role.
+insert into quran_academy.memorization_contest_entries(id,academy_id,contest_id,student_id)
+values ('ac000000-0000-4000-8000-000000000003','a1000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000001','d6000000-0000-4000-8000-000000000001')
+on conflict (id) do nothing;
+
 -- Student submission is server-validated and idempotent. A past-due assignment remains submit-able.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a5000000-0000-4000-8000-000000000001',true);
@@ -130,6 +135,9 @@ begin
  if (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000001') <> 1 then
   raise exception 'Student cannot read their own contest entry';
  end if;
+ if (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000003') <> 0 then
+  raise exception 'Student can read another student contest entry by direct identifier';
+ end if;
 end $$;
 reset role;
 
@@ -148,6 +156,10 @@ begin
  end if;
  if (select count(*) from quran_academy.periodic_student_reports where id='ab000000-0000-4000-8000-000000000002') <> 1 then
   raise exception 'Student cannot read their own periodic report';
+ end if;
+ if (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000001') <> 0
+   or (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000003') <> 1 then
+  raise exception 'Student can read another student's contest entry or cannot read their own';
  end if;
  if (select count(*) from quran_academy.memorization_contests where id='a9000000-0000-4000-8000-000000000001') <> 1
    or (select count(*) from quran_academy.memorization_contests where id='a9000000-0000-4000-8000-000000000002') <> 0 then
@@ -209,6 +221,10 @@ begin
    or (select count(*) from quran_academy.memorization_contests where id='a9000000-0000-4000-8000-000000000002') <> 0 then
   raise exception 'Assigned teacher contest visibility is not scoped correctly';
  end if;
+ if (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000001') <> 1
+   or (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000003') <> 0 then
+  raise exception 'Assigned teacher contest entries are not scoped to assigned students';
+ end if;
  if (select count(*) from quran_academy.recitation_audio where id='aa000000-0000-4000-8000-000000000001') <> 1 then
   raise exception 'Teacher cannot read published recitation audio';
  end if;
@@ -244,8 +260,8 @@ begin
   raise exception 'Unassigned teacher reviewed another teacher submission';
  exception when insufficient_privilege then null;
  end;
- if (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000001') <> 0 then
-  raise exception 'Unassigned teacher can read another teacher contest entry';
+ if (select count(*) from quran_academy.memorization_contest_entries where id in ('ac000000-0000-4000-8000-000000000001','ac000000-0000-4000-8000-000000000003')) <> 0 then
+  raise exception 'Unassigned teacher can read a contest entry outside their roster';
  end if;
  if (select count(*) from quran_academy.periodic_student_reports where id='ab000000-0000-4000-8000-000000000001') <> 0 then
   raise exception 'Unassigned teacher can read another teacher periodic report';
@@ -353,6 +369,9 @@ begin
  end if;
  if (select count(*) from quran_academy.memorization_contests where id in ('a9000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000002')) <> 2 then
   raise exception 'Academy admin cannot read draft and published contests';
+ end if;
+ if (select count(*) from quran_academy.memorization_contest_entries where id in ('ac000000-0000-4000-8000-000000000001','ac000000-0000-4000-8000-000000000003')) <> 2 then
+  raise exception 'Academy admin cannot read all academy contest entries';
  end if;
  if (select count(*) from quran_academy.recitation_audio where id in ('aa000000-0000-4000-8000-000000000001','aa000000-0000-4000-8000-000000000002')) <> 2 then
   raise exception 'Academy admin cannot read published and unpublished recitation audio';
