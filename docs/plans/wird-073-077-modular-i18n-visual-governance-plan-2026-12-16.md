@@ -136,3 +136,9 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 - Exact-head build run `49884620618` passed all prior contracts including the CSS modularization contract (9/9 in WIRD-068..072) but failed at the new key-parity script before comparing locales.
 - Root cause: the parser required an exact blank-line delimiter between the `TranslationKey` union and `translations` export; this is brittle to source formatting. The typed declarations themselves are intact.
 - Corrective change: parse from the union declaration up to the next `export const translations` token without requiring a particular number of blank lines, then retain strict missing/extra/duplicate checks. Rerun on the new exact head.
+
+
+## Follow-up parser inspection — 2026-12-16
+
+- The first correction changed the union terminator to tolerate a formatting gap, but inspection of the actual committed source shows the regex literals still contain doubled backslashes. In JavaScript regex literals those match a literal backslash, not whitespace; the parser therefore remains defective.
+- Corrective action: replace only regex-literal `\\s` / `\\s\\S` sequences with the intended single-backslash regex escapes; retain the correctly escaped strings passed to `new RegExp`. Add an assertion that the real source yields the expected key set and that actual dictionaries are parsed, then rerun exact-head CI.
