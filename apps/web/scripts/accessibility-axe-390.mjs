@@ -72,12 +72,12 @@ try{
       if(await summaries.count()){
         const summary=summaries.first();
         await summary.click();
-        const sheet=summary.locator('..');
-        await page.waitForFunction(el=>el.open,sheet);
-        await page.waitForFunction(el=>el.contains(document.activeElement),sheet);
+        const sheet=summary.locator('xpath=..');
+        await page.waitForFunction(()=>Boolean(document.querySelector('details.form-disclosure[open]')));
+        await page.waitForFunction(()=>{const el=document.querySelector('details.form-disclosure[open]');return Boolean(el&&el.contains(document.activeElement))});
         await audit(page,role.key,'sheet');
         await page.keyboard.press('Escape');
-        await page.waitForFunction(el=>!el.open,sheet);
+        await page.waitForFunction(()=>!document.querySelector('details.form-disclosure[open]'));
         const returned=await summary.evaluate(el=>el===document.activeElement);
         if(!returned)failures.push(role.key+'/sheet: focus did not return to the summary trigger');
       }
