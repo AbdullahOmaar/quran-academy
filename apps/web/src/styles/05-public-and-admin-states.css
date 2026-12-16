@@ -229,13 +229,6 @@ body[data-theme="dark"] .student-overview .compact-focus{background:#1a302a;bord
 body[data-theme="dark"] .teacher-availability-page,body[data-theme="dark"] .teacher-availability-page .teacher-availability-day{background:#1a302a;border-color:#344b42;color:#e5eee8}
 body[data-theme="dark"] .teacher-availability-link,body[data-theme="dark"] .teacher-student-assess-action{background:#1a302a;border-color:#344b42;color:#c4e5d0}
 body[data-theme="dark"] .teacher-assessment-alert{background:#342f22;border-color:#685733;color:#f1e4c6}
-details.form-disclosure[open][data-os223-presentation="sheet"]>form.admin-form,
-details.form-disclosure[open][data-os223-presentation="sheet"]>.panel.admin-form{
-  box-sizing:border-box;
-  max-height:min(78dvh,calc(100dvh - var(--wird-bottom-nav-height,0px) - 44px));
-  overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-  padding-bottom:max(24px,env(safe-area-inset-bottom));
-}
 @media(max-width:760px){
   :root{--wird-type-hero:clamp(1.75rem,7.4vw,1.95rem);--wird-type-login:clamp(1.5rem,6.4vw,1.7rem);--wird-type-page:1.35rem;--wird-type-section:1rem;--wird-type-card:.9rem}
   .landing-copy h1{font-size:var(--wird-type-hero)!important;line-height:1.32!important;letter-spacing:-.35px!important}
