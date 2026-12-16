@@ -485,7 +485,7 @@ function StudentPage({user,sessions,academyTimezone,assessments,teacherReviews,s
   if(hasScheduleConflict(sessions,{teacher:session.teacher,teacherId:session.teacherId,students:[user.name],studentIds:[user.id],date:proposedDate,time:proposedTime,duration:session.duration,academyTimezone:session.academyTimezone},session.id)){setRequestError(uiText('الموعد البديل يتعارض مع حصة أخرى لك أو للمعلم.','The proposed time conflicts with another class for you or the teacher.'));return}
   const draft={id:crypto.randomUUID(),sessionId:session.id,student:user.name,studentId:user.id,sessionTitle:session.title,originalDate:session.date,originalTime:session.time,proposedDate,proposedTime,reason:requestReason.trim(),status:'pending' as const,reviewNote:'',createdAt:new Date().toISOString()};
   try{
-   if(user.authUserId){const saved=await createAcademyPostponementRequest({sessionId:session.id,proposedDate,proposedTime,academyTimezone:session.academyTimezone,reason:requestReason.trim()});setPostponements(rows=>dedupePostponementRequests([{...draft,id:saved.id,createdAt:saved.createdAt},...rows]))}
+   if(user.authUserId){const saved=await createAcademyPostponementRequest({sessionId:session.id,proposedDate,proposedTime,academyTimezone:session.academyTimezone||academyTimezone,reason:requestReason.trim()});setPostponements(rows=>dedupePostponementRequests([{...draft,id:saved.id,createdAt:saved.createdAt},...rows]))}
    else setPostponements(rows=>dedupePostponementRequests([draft,...rows]));
    setRequestReason('');
   }catch(error){setRequestError(friendlyUiError(error,uiText('تعذر إرسال الطلب للإدارة. حاول مرة أخرى.','Could not send the request to the academy. Please try again.')))}
