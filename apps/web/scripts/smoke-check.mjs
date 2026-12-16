@@ -491,7 +491,7 @@ assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes
 
 // Zoom and Google Meet are first-class meeting providers; no fabricated links or implied provider availability.
 {
- const appSource=app;
+ const appSource=appAndSession;
  assert.ok(appSource.includes("function isValidMeetUrl(value:string)")&&appSource.includes("function isValidMeetingUrl(value:string,provider?:'zoom'|'meet')"),'Meeting provider validation must distinguish official Zoom and Google Meet hosts.');
  assert.ok(appSource.includes("meetingProvider?:'zoom'|'meet'")&&appSource.includes('Google Meet URL')&&appSource.includes("isValidMeetingUrl(meetingUrl,meetingProvider)"),'Teachers/admins must choose a provider and see an explicit not-configured state when no meeting link exists.');
  assert.ok(appSource.includes('function MeetingJoinControl({session,role}:')&&appSource.includes('meetingStateLabel(session,verification,role===\'admin\')')&&appSource.includes('meetingJoinLabel()')&&appSource.includes('canJoinSession(session,verification)')&&appSource.includes('verifyAcademySessionMeetingJoin(session.id)'),'Calendar and teacher actions must validate and label the configured provider with role-aware meeting states.');
