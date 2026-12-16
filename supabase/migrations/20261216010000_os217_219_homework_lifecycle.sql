@@ -96,6 +96,9 @@ as $
   );
 $;
 
+revoke all on function private.is_homework_assignment_teacher(uuid, uuid) from public, anon;
+grant execute on function private.is_homework_assignment_teacher(uuid, uuid) to authenticated;
+
 drop policy if exists homework_scoped_read on quran_academy.homework_assignments;
 create policy homework_scoped_read
   on quran_academy.homework_assignments for select to authenticated
@@ -489,6 +492,9 @@ as $$
   end;
 $$;
 
+revoke all on function private.can_read_homework_notification(uuid, text, uuid) from public, anon;
+grant execute on function private.can_read_homework_notification(uuid, text, uuid) to authenticated;
+
 create or replace function private.notify_homework_assignment()
 returns trigger
 language plpgsql
@@ -660,6 +666,10 @@ begin
   return new;
 end;
 $$;
+
+revoke all on function private.notify_homework_assignment() from public, anon, authenticated;
+revoke all on function private.notify_homework_submission() from public, anon, authenticated;
+revoke all on function private.notify_homework_review() from public, anon, authenticated;
 
 create trigger homework_assignment_notification_after_insert
   after insert on quran_academy.homework_assignments
