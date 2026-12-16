@@ -419,7 +419,8 @@ assert.ok(scenario.includes("top-avatar-button")&&scenario.includes("drawer-prof
 
 // Group 7 / reports: authenticated report cards must read normalized academy tables, not local arrays.
 const reportService=readFileSync('src/lib/sync.tsx','utf8');
-assert.ok(reportService.includes('loadAcademyReports')&&reportService.includes("from('sessions')")&&reportService.includes("from('attendance')")&&reportService.includes("from('recitation_assessments')")&&reportService.includes("from('invoices')")&&reportService.includes("from('payments')"),'Cloud reports must aggregate normalized academy tables.');
+const reportMigration=readFileSync('../../supabase/migrations/20261216020000_os220_221_report_provenance.sql','utf8');
+assert.ok(reportService.includes('loadAcademyReports')&&reportService.includes("rpc('academy_report_snapshot'")&&reportService.includes("from('invoices')")&&reportService.includes("from('payments')")&&reportMigration.includes('quran_academy.academy_report_snapshot')&&reportMigration.includes('quran_academy.sessions')&&reportMigration.includes('quran_academy.attendance')&&reportMigration.includes('quran_academy.recitation_assessments'),'Cloud reports must aggregate normalized academy tables through the authorized report snapshot RPC.');
 assert.ok(app.includes('loadAcademyReports()')&&app.includes('تعذر التحقق من المصدر السحابي')&&app.includes('المصدر: الجداول الموحدة'),'Authenticated reports must distinguish cloud data from local demo data and never silently label local data as cloud.');
 
 
