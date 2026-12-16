@@ -897,7 +897,7 @@ export async function joinLearningContest(contestId:string):Promise<void>{
  if(error)throw new Error(error.message);
 }
 export async function loadLearningContestEntries():Promise<Array<{id:string;contestId:string;studentId:string;score:number|null;teacherNote:string|null;reviewedAt:string|null}>>{
- const {client,academyId}=getLearningContext();const {data,error}=await client.from('memorization_contest_entries').select('id,contest_id,student_id,score,teacher_note,reviewed_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(300);if(error)throw new Error(error.message);return (data||[]).map((r:any)=>({id:r.id,contestId:r.contest_id,studentId:r.student_id,score:r.score===null?null:Number(r.score),teacherNote:r.teacher_note,reviewedAt:r.reviewed_at}));
+ const {client,academyId}=getLearningContext();const {data,error}=await client.from('memorization_contest_entries_safe').select('id,contest_id,student_id,score,teacher_note,reviewed_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(300);if(error)throw new Error(error.message);return (data||[]).map((r:any)=>({id:r.id,contestId:r.contest_id,studentId:r.student_id,score:r.score===null?null:Number(r.score),teacherNote:r.teacher_note,reviewedAt:r.reviewed_at}));
 }
 export async function reviewLearningContestEntry(id:string,score:number,note:string):Promise<void>{
  const {client}=getLearningContext();
