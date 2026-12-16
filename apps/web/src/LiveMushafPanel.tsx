@@ -24,7 +24,7 @@ const stableWordId = (word: MushafWord, riwayahCode: string) =>
   riwayahCode + ':' + String(word.surahId).padStart(3, '0') + ':' +
   String(word.ayahNumber).padStart(3, '0') + ':' + String(word.wordIndex).padStart(3, '0')
 
-/** Reader surface. Text is rendered only with an explicitly approved, checksummed Hafs corpus. */
+/** Reader surface: caller must supply a verified, licensed, riwayah-specific word corpus. Text is rendered only with an explicitly approved, checksummed Hafs corpus. */
 export default function LiveMushafPanel({ sessionId, role, words, corpus, initialWordId, onSelectWord }: Props) {
   const ids = words.map(word => word.id)
   const corpusReady = Boolean(
