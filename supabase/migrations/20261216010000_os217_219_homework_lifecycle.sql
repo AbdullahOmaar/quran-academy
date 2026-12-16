@@ -149,7 +149,8 @@ begin
 
   select * into v_request
   from quran_academy.homework_submission_requests r
-  where r.idempotency_key = p_idempotency_key;
+  where r.idempotency_key = p_idempotency_key
+  limit 1;
   if found then
     if v_request.actor_user_id <> v_actor or v_request.assignment_id <> p_assignment_id then
       raise exception 'Idempotency key is already bound to another request' using errcode = '23505';
@@ -248,7 +249,7 @@ begin
   if p_idempotency_key is null then
     raise exception 'Idempotency key is required' using errcode = '22023';
   end if;
-  if p_decision not in ('reviewed', 'needs_revision') then
+  if p_decision is null or p_decision not in ('reviewed', 'needs_revision') then
     raise exception 'Invalid review decision' using errcode = '22023';
   end if;
   if nullif(btrim(coalesce(p_feedback, '')), '') is null then
@@ -257,7 +258,8 @@ begin
 
   select * into v_event
   from quran_academy.homework_review_events e
-  where e.idempotency_key = p_idempotency_key;
+  where e.idempotency_key = p_idempotency_key
+  limit 1;
   if found then
     if v_event.actor_user_id <> v_actor or v_event.submission_id <> p_submission_id then
       raise exception 'Idempotency key is already bound to another review' using errcode = '23505';
@@ -443,6 +445,7 @@ declare
   v_sender_user_id uuid := auth.uid();
   v_teacher_user_id uuid;
 begin
+  if new.status <> 'assigned' then return new; end if;
   select m.user_id, u.email into v_recipient_user_id, v_recipient_email
   from quran_academy.students s
   join quran_academy.academy_memberships m
