@@ -104,13 +104,14 @@ jobs:
       - name: Capture deployed live homepage at 390px in Arabic and English
         run: node scripts/live-home-390.mjs
         working-directory: apps/web
-      - name: Verify deployed admin Bottom Sheet internal scroll at 390px
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Verify admin Bottom Sheet internal scroll at 390px (PR fixture or deployed main)
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         run: node scripts/live-home-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_VERIFY_ADMIN_SHEET: 'true'
+          LIVE_SHEET_FIXTURE_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
       - name: Capture authenticated live 390px demo or owner-secret blocker proof
         continue-on-error: true
         env:
