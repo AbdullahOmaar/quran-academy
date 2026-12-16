@@ -1315,3 +1315,16 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 .drawer-logout span{
   font-size:12px!important;
 }
+
+
+/* WIRD-067: exact 390px nodes from the role audit — navigation labels, drawer role, and admin state copy. */
+.compact-card-head > button,
+.mobile-bottom-nav a,
+.mobile-bottom-nav a > span,
+.drawer-role-chip,
+.admin-ops-card > p,
+.admin-ops-card .feature-coming-soon,
+.feature-coming-soon{
+  font-size:12px!important;
+  line-height:1.45;
+}
