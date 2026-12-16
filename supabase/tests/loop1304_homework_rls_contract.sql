@@ -324,7 +324,7 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000001',true);
 do $$
-declare v_rows integer;
+declare v_rows integer; v_report record;
 begin
  select count(*) into v_rows from quran_academy.homework_assignments where id in (
   'a7000000-0000-4000-8000-000000000001','a7000000-0000-4000-8000-000000000002','a7000000-0000-4000-8000-000000000003'
@@ -334,6 +334,11 @@ begin
  if v_rows <> 1 then raise exception 'Academy admin cannot read homework submissions'; end if;
  select count(*) into v_rows from quran_academy.homework_review_events where submission_id=(select submission_id from pg_temp.homework_contract_ids);
  if v_rows <> 2 then raise exception 'Academy admin cannot read immutable review history'; end if;
+ select * into v_report from quran_academy.academy_report_snapshot('a1000000-0000-4000-8000-000000000001');
+ if v_report.student_count <> 2 or v_report.teacher_count <> 2 or v_report.completed_sessions <> 0 then raise exception 'Report snapshot must count active memberships and completed sessions only'; end if;
+ if v_report.homework_assigned <> 3 or v_report.homework_submitted <> 2 or v_report.homework_awaiting_review <> 1 or v_report.homework_reviewed <> 1 then raise exception 'Report snapshot homework lifecycle counts are inconsistent'; end if;
+ if v_report.attendance_rate is not null or v_report.attendance_rate_state <> 'empty' then raise exception 'Report attendance rate must be explicitly empty when denominator is zero'; end if;
+ if v_report.period_label <> 'All time' or v_report.source_mode <> 'authenticated_cloud' or v_report.freshness_state <> 'not_available' or v_report.academy_timezone <> 'Africa/Cairo' then raise exception 'Report provenance metadata is incomplete'; end if;
  begin
   perform quran_academy.review_homework_submission(
    (select submission_id from pg_temp.homework_contract_ids),
