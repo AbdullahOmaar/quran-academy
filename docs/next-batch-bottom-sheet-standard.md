@@ -10,13 +10,15 @@ Standardize every existing Bottom Sheet so it sizes to content up to a bounded m
 ## Findings
 - Shared disclosure forms are promoted by `FormPresentationPolicy` in `apps/web/src/main.tsx` to either `sheet` or `page`.
 - Shared form sheets currently use a viewport-filling fixed wrapper; a later rule hides `.mobile-bottom-nav` for every open form.
-- The profile editor uses `.profile-edit-bottom-sheet` and its own backdrop.
+- The profile editor uses `.profile-edit-bottom-sheet` and its own backdrop; its fixed layer is now portaled outside the route shell.
+- Teacher attendance/recitation sheets also portal outside route ancestors; their mobile backdrop is separately constrained above the nav.
 - Teacher quick attendance/recitation surfaces use `.lesson-bottom-sheet`.
 - Existing bottom-sheet contract checks encode the old full-screen/hide-navigation behavior and need to assert the new shared contract instead.
 
 ## Files
 - Add `apps/web/src/bottom-sheet-standard.css`, imported after the existing stylesheets so it is the single final override for shared, profile and lesson sheets.
 - Update `apps/web/src/main.tsx` only to load the standard stylesheet.
+- Update `apps/web/src/App.tsx` to portal profile and lesson sheets to `document.body`, preventing transformed route ancestors from redefining fixed-position geometry.
 - Update `apps/web/scripts/bottom-sheet-contract.test.mjs` to assert bounded content sizing, internal scrolling, persistent nav clearance/stacking, profile and lesson coverage, safe areas, reduced motion, and preservation of crowded full-page forms.
 - Add a 390px Playwright visual check and wire it into the existing web CI workflow if its existing preview/test lifecycle supports it without new infrastructure.
 
