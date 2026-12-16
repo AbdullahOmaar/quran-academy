@@ -55,7 +55,7 @@ assert.ok(css.includes('prefers-reduced-motion:reduce'), 'reduced-motion prefere
 assert.ok(plans.includes('<details className="form-disclosure plan-editor-disclosure" open'), 'the crowded plan editor opens as a full-page form surface');
 assert.ok(plans.includes('<form className="panel plan-editor" onSubmit='), 'plan editor uses native form submission inside the shared form surface');
 assert.ok(main.includes("controls.length>=7?'page':'sheet'"), 'only genuinely crowded forms with seven or more controls become full pages');
-assert.ok(main.includes('Five-field workflows') && main.includes('Reserve the dedicated full-page editor'), 'five-field reschedule workflows remain bounded sheets while crowded editors retain a page surface');
+assert.ok(main.includes('Five-field workflows still fit a bounded, internally scrollable sheet; crowded editors stay full-page.') && main.includes("controls.length>=7?'page':'sheet'"), 'five-field workflows remain bounded sheets while crowded editors retain a page surface');
 assert.ok(styles.includes('details.form-disclosure[open][data-os223-presentation="page"]'), 'full-page form presentation uses the existing OS-223 surface');
 assert.ok(app.includes('loadAcademyPlans(true)'), 'public plans are loaded dynamically from active admin-managed plans');
 assert.ok(sync.includes(".from('plans').select(") && sync.includes(".from('plans').update(row)") && sync.includes(".from('plans').insert(row)"), 'admin plan values are read and written through the canonical plans table');
