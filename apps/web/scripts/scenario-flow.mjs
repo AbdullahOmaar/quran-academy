@@ -356,6 +356,9 @@ try{
  await page.goto(origin+'/student/learning',{waitUntil:'domcontentloaded'});
  await page.setViewportSize({width:390,height:844});
  await check('Student sees only their own contest entry and periodic report without staff review controls',async()=>{
+  // LearningModulesPage hydrates demo data in an effect after route navigation.
+  await page.locator('.contest-entry-row').first().waitFor({state:'visible',timeout:8000});
+  await page.locator('.periodic-report-row').first().waitFor({state:'visible',timeout:8000});
   const entries=await page.locator('.contest-entry-row').allTextContents();
   if(entries.length!==1||!entries[0].includes('يوسف محمد')||entries[0].includes('مريم علي'))throw new Error('Student contest entries are not self-only: '+JSON.stringify(entries));
   if(await page.locator('.contest-entry-row details.form-disclosure').count())throw new Error('Student must not receive contest review controls');
