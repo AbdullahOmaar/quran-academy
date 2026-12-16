@@ -31,8 +31,9 @@ function FormPresentationPolicy(){
     const apply=()=>{
       const sheets=Array.from(document.querySelectorAll<HTMLDetailsElement>(selector));
       sheets.forEach((details)=>{
-        const form=details.querySelector(':scope > form');
+        const form=details.querySelector<HTMLFormElement>(':scope > form,:scope > .panel form');
         if(form){
+          const scrollSurface=(form.parentElement?.classList.contains('panel')?form.parentElement:form) as HTMLElement;
           const controls=form.querySelectorAll('input:not([type="hidden"]),select,textarea,button[type="submit"]');
           // Five-field workflows still fit a bounded, internally scrollable sheet; crowded editors stay full-page.
           details.dataset.os223Presentation=controls.length>=7?'page':'sheet';
@@ -40,17 +41,17 @@ function FormPresentationPolicy(){
             details.dataset.os223Bound='true';
             let touchStartY=0;
             let touchStartScroll=0;
-            form.addEventListener('touchstart',(event)=>{
+            scrollSurface.addEventListener('touchstart',(event)=>{
               const touch=(event as TouchEvent).touches[0];
               if(!touch)return;
               touchStartY=touch.clientY;
-              touchStartScroll=form.scrollTop;
+              touchStartScroll=scrollSurface.scrollTop;
             },{passive:true});
-            form.addEventListener('touchend',(event)=>{
+            scrollSurface.addEventListener('touchend',(event)=>{
               const touch=(event as TouchEvent).changedTouches[0];
               if(!touch)return;
               const delta=touch.clientY-touchStartY;
-              if(details.dataset.os223Presentation==='sheet'&&delta>90&&touchStartScroll<=0&&form.scrollTop<=0)details.open=false;
+              if(details.dataset.os223Presentation==='sheet'&&delta>90&&touchStartScroll<=0&&scrollSurface.scrollTop<=0)details.open=false;
             },{passive:true});
           }
         }
@@ -99,7 +100,7 @@ function OverlayFocusPolicy(){
     const getLayers=()=>Array.from(document.querySelectorAll<HTMLElement>(layerSelector)).filter(visible)
       .sort((a,b)=>(Number.parseInt(getComputedStyle(a).zIndex,10)||0)-(Number.parseInt(getComputedStyle(b).zIndex,10)||0));
     const firstTarget=(layer:HTMLElement)=>{
-      const target=layer.querySelector<HTMLElement>('input:not([type="hidden"]):not([disabled]),select:not([disabled]),textarea:not([disabled]),button:not([disabled]),a[href],summary,[tabindex]:not([tabindex="-1"])');
+      const target=Array.from(layer.querySelectorAll<HTMLElement>(focusable)).find(visible);
       return target||layer;
     };
     const sync=()=>{
