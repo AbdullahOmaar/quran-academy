@@ -1232,7 +1232,7 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 :root[data-theme="dark"] :where(input,select,textarea)::placeholder{color:var(--wird-muted)!important}
 :root[data-theme="dark"] :where(button,a,.btn,.mobile-bottom-nav a,.side-nav a):focus-visible{outline-color:var(--wird-focus)!important}
 
-/* WIRD-067: readable minimum text size across all visible application surfaces. */
-:where(.app-shell,.public-page,.login-page) :where(*:not(svg):not(path):not([aria-hidden="true"])){
-  font-size:max(12px,1em)!important;
+/* WIRD-067: raise the known microcopy and helper-text tiers to the 12px readability floor without shrinking headings. */
+:where(.app-shell,.public-page,.login-page) :where(small,.eyebrow,.form-hint,.form-error,.empty span,.stat-card small,.upcoming-info small,.today-wird small,.class-info small,.student-row small,.person-row small,.review-item small,.session-admin-row small,.side-nav a,.drawer-section-label,.btn,.mobile-bottom-nav a,.topbar-username,.notification-item small,.login-card label,.admin-form label,.form-panel label,.fb-edit-panel label,.assessment-grid label,.quick-fields label){
+  font-size:max(12px,1em)!important;line-height:1.55;
 }
