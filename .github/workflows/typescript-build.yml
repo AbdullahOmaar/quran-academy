@@ -25,8 +25,27 @@ jobs:
         working-directory: apps/web
       - run: npm run build
         working-directory: apps/web
+        env:
+          VITE_ACADEMY_ID: 26262452-5822-4fa4-b469-52c9d857b3a5
+          VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co
+          VITE_SUPABASE_DB_SCHEMA: quran_academy
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
+          VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
       - run: npm run check
         working-directory: apps/web
+      - name: Compare current production bundle with this exact PR build
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: node scripts/verify-live-bundle.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          GITHUB_SHA: ${{ github.sha }}
+          VITE_ACADEMY_ID: 26262452-5822-4fa4-b469-52c9d857b3a5
+          VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co
+          VITE_SUPABASE_DB_SCHEMA: quran_academy
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
+          VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
       - name: Syntax-check authenticated live homework evidence script
         run: node --check scripts/live-filled-demo-390.mjs
         working-directory: apps/web
@@ -35,6 +54,9 @@ jobs:
         working-directory: apps/web
       - name: Syntax-check persistent shell navigation verification
         run: node --check scripts/persistent-shell-navigation.mjs
+        working-directory: apps/web
+      - name: Syntax-check live bundle parity verifier
+        run: node --check scripts/verify-live-bundle.mjs
         working-directory: apps/web
       - name: Build explicit demo fixture bundle for browser journeys
         run: npm run build
@@ -114,6 +136,7 @@ jobs:
             apps/web/artifacts/localization-matrix/
             apps/web/artifacts/profile-social/
             apps/web/artifacts/g3-desktop-english/
+            apps/web/artifacts/live-bundle-parity/
             apps/web/artifacts/homework-demo-role-visibility/
           if-no-files-found: warn
           retention-days: 14
