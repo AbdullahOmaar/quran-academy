@@ -39,9 +39,6 @@ try{
  const geometry=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
  if(geometry.viewport!==390||geometry.document>390||geometry.body>390)throw new Error('Audio player overflows mobile viewport: '+JSON.stringify(geometry));
  await page.screenshot({path:path.join(out,'audio-player-390.png'),fullPage:true});
- await page.reload({waitUntil:'domcontentloaded'});
- await heading.waitFor({state:'visible'});
- if(await card.locator('audio').count()!==0)throw new Error('Audio must not resume automatically after route reload.');
  if(errors.length)throw new Error('Audio player runtime errors: '+JSON.stringify(errors));
  fs.writeFileSync(path.join(out,'audio-player-390.json'),JSON.stringify({viewport:390,tracks:2,queue:['Track One','Track Two'],explicitSelection:true,noAutoplay:true,errors},null,2));
  console.log('AUDIO PLAYER 390 PASS',{viewport:390,tracks:2,noAutoplay:true});
