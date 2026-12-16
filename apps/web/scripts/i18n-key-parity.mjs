@@ -6,10 +6,10 @@ const scriptDir=path.dirname(fileURLToPath(import.meta.url))
 const sourcePath=path.resolve(scriptDir,'../src/i18n.ts')
 
 function localeKeys(source, locale){
-  const marker=new RegExp('(?:^|\n)\s*'+locale+':\s*\{','m')
-  const match=marker.exec(source)
-  if(!match)throw new Error('Missing locale dictionary: '+locale)
-  const start=match.index+match[0].length
+  const marker='\n  '+locale+': {'
+  const index=source.indexOf(marker,source.indexOf('export const translations'))
+  if(index<0)throw new Error('Missing locale dictionary: '+locale)
+  const start=index+marker.length
   const next=locale==='ar'?'\n  en: {':'\n  }\n}'
   const end=source.indexOf(next,start)
   if(end<0)throw new Error('Cannot locate end of locale dictionary: '+locale)
