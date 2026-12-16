@@ -55,8 +55,10 @@ test('WIRD-066 free-form input direction and English duration format are explici
   assert.match(app,/<bdi[^>]+dir="ltr"/);
 });
 
-test('WIRD-067 readable text floor and automated axe gate are wired into CI checks',()=>{
-  assert.match(design,/font-size:max\(12px,1em\)!important/);
+test('WIRD-067 keeps typography component-owned and wires the automated axe gate into CI',()=>{
+  assert.doesNotMatch(design,/font-size\s*:\s*max\(\s*12px\s*,\s*1em\s*\)\s*!important/i,'a global 12px !important floor must never override the type hierarchy');
+  assert.match(design,/\.mobile-bottom-nav a,\.mobile-bottom-nav a span\s*\{[^}]*font-size:12px!important/,'small labels may keep an explicit component-scoped size');
+  assert.match(design,/Typography remains component-owned/,'the shared design system documents component-owned typography');
   const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
   assert.ok(pkg.devDependencies['axe-core']);
   assert.ok(pkg.scripts.check.includes('wird-063-067-accessibility-contract.test.mjs'));
