@@ -32,6 +32,8 @@ assert.ok(styles.includes('body:has(details.form-disclosure[open][data-os223-pre
 assert.ok(main.includes("attributeFilter:['open','class']"), 'background scroll lock reacts to disclosure and drawer open/close state changes');
 assert.ok(main.includes("import './bottom-sheet-standard.css'"), 'the final shared standard stylesheet is loaded after the existing design system');
 assert.ok(standard.includes('calc(80dvh - 64px)'), 'the shared form sheet cap accounts for its 64px header so the complete sheet stays within 80dvh');
+const adminStates = readFileSync('src/styles/05-public-and-admin-states.css', 'utf8');
+assert.match(adminStates,/details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\]>form\.admin-form,[\s\S]*?\{\s*box-sizing:border-box;/,'admin sheet padding is included in the viewport height cap instead of expanding the overlay beyond 80dvh');
 assert.ok(standard.includes('overflow-y:auto'), 'sheet content scrolls internally');
 assert.ok(liveSheetTest.includes('liveSheetScrollProbe') && liveSheetTest.includes('form.scrollTop = form.scrollHeight') && liveSheetTest.includes('scrollTop <= 0'), 'live 390px Bottom Sheet fixture forces overflow and rejects a non-moving internal scroll container');
 assert.ok(liveSheetTest.includes('process.env.LIVE_EXPECTED_BUNDLE || new URL(builtScript[2], origin).pathname'), 'live bundle parity prefers the production bundle recorded before the demo-fixture build');
