@@ -12,7 +12,7 @@ on:
       - feat/profile-account-photo-persistence
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
-  # Let one exact-head browser matrix finish; newer commits must not mask real failures.\n  cancel-in-progress: false
+  # Let one exact-head browser matrix finish; newer commits must not mask real failures.\n  # This workflow also runs on the single active learning/UI branch for exact-head validation.\n  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-24.04
