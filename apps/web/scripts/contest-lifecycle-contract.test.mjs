@@ -27,8 +27,9 @@ test('review and completion require a closed window, valid scores, and reviewed 
 test('cancellation requires no entries and a bounded reason; terminal states stay localized', () => {
   assert.ok(app.includes("contestEntries.length>0"))
   assert.ok(app.includes("reason.trim().length<5||reason.trim().length>500"))
-  assert.ok(app.includes('A contest with entries cannot be cancelled'))
-  assert.ok(app.includes('Completed or cancelled contests are terminal'))
+  assert.ok(app.includes('Cancellation requires no entries and a 5–500 character reason.'))
+  assert.ok(app.includes('Contest completed; results are locked.'))
+  assert.ok(app.includes('Contest cancelled; it cannot be republished.'))
   assert.ok(app.includes('contestStatusLabel'))
 })
 
