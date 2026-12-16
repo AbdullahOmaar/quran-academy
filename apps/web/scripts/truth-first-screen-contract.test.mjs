@@ -21,7 +21,8 @@ test('session snapshots use the academy timezone, not browser UTC', () => {
 });
 
 test('student, teacher, admin and calendar share the same live upcoming-session rule', () => {
-  assert.match(app, /sessionEndEpoch\(session\)>now/);
+  assert.match(app, /session\.status!==\'planned\'/);
+  assert.match(app, /start>now&&end>start/);
   assert.match(app, /const nextSession=getUpcomingSessions\(mySessions\)\[0\]/);
   assert.match(app, /const nextTeacherSession=getUpcomingSessions\(mySessions\)\[0\]/);
   assert.match(app, /const upcomingAdminSessions=getUpcomingSessions\(sessions\)/);
