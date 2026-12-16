@@ -69,3 +69,57 @@ The hosted Supabase project `xcgyepborwglivrmyyto` recorded the OS-211 minimizat
 - Plans/prices remain dynamically managed through the canonical admin plans table; no financial values were altered.
 - Unreleased/blocked capabilities use safe “Coming soon”/unavailable states, not raw backend errors.
 - Automatic Cloudflare Pages deployment remains enabled.
+
+
+## Exact-head refresh — 2026-12-16 (PR #182 merge and production deployment)
+
+This addendum supersedes the older production SHA/deployment identifiers above for the current release. Historical evidence remains historical; it is not silently relabelled as current.
+
+- Current main / deployed source SHA: `7a0828fa4698629c5728b7609dafc40f8b77f165` (merge commit for PR #182).
+- PR #182 is merged and closed. No open PRs were present at the 2026-12-16 audit checkpoint.
+- Automatic Cloudflare Pages deployment: `16733ebc-1ec3-4e0e-aac7-c31528820691`; final `deploy` stage SUCCESS; commit SHA exactly matches main.
+- Live alias: https://wirdacademy.pages.dev
+- Live exact-build parity: workflow [49710340706](https://github.com/AbdullahOmaar/quran-academy/actions/runs/49710340706), artifact `live-bundle-parity` ID `16959920002`: HTTP 200; expected and served bundle `/assets/index-C5A2IfF7.js`; expected and live SHA-256 both `92e5d7d1db7588e8fd1685ba60dc67b1d246652046d8fa0c3bdc40b4f60b1e9e`; path and byte parity PASS.
+- Public live homepage 390px: artifact `live-home-390` ID `16957934732`: Arabic `lang=ar/dir=rtl`, English `lang=en/dir=ltr`, width and scroll width 390, no runtime errors. Public desktop English homepage also passed at 1440px in run `49710340706`.
+- Exact-head TypeScript build / role journey: [run 49710321796](https://github.com/AbdullahOmaar/quran-academy/actions/runs/49710321796) completed SUCCESS on the exact deployed SHA. It includes the seeded student/teacher/admin homework visibility journey, private profile social/video journey, 390px locale/theme matrix, 1440px English role matrix, and malformed teacher calendar metadata regression. Artifact `responsive-profile-visual-proof` ID `16960097324` contains 284 files.
+- Exact-head disposable PostgreSQL/schema gate: [run 49710321812](https://github.com/AbdullahOmaar/quran-academy/actions/runs/49710321812) SUCCESS, including clean ordered migrations, tenant RLS, OS-207 queue permissions, retries and concurrent claims. This is CI database evidence, not live Worker HTTP or two-device evidence.
+
+### Current item-by-item disposition (do not overstate CI as live behavior)
+
+| Item | Current evidence on / after deployed SHA | Production/live acceptance disposition |
+|---|---|---|
+| OS-209 | Meeting eligibility and assigned-role contract implemented in PR #174; role journey and exact-head CI pass. | Authenticated meeting join/eligibility not independently exercised on production. Implemented + CI tested; live role gate open. |
+| OS-210 | Profile/social persistence implemented in PR #179; exact-head 390px private posts/video playlist journey passed in run 49710321796. | The run uses the seeded local preview, not authenticated production users. Live persistence/visibility remains unverified. |
+| OS-211 | Hosted migration ledger aligned in #182; canonical hosted RPC was previously read back with six UI fields, SECURITY DEFINER, empty search_path, authenticated EXECUTE and anon denied. | Hosted schema/configuration verified. No new production user-session RPC test is claimed in this addendum. |
+| OS-212 | Malformed teacher calendar metadata regression passed in exact-head CI at 390px. | Local Playwright fixture proof; no authenticated production calendar session. |
+| OS-213 | Private live-Mushaf position transport contract implemented (PR #148). | Transport not exercised in an authenticated production reader session. Quran text is separately corpus-gated. |
+| OS-214 | Reader position synchronization/broadcast acknowledgement and cleanup contracts are implemented and covered by merged UI/transport work. | No live multi-client reader synchronization proof. |
+| OS-215 | Reader safe unavailable state implemented and covered by contract checks. | Licensed riwayah-specific Quran corpus is not approved/available; text rendering remains intentionally gated (“قريبًا”). |
+| OS-216 | Contest creation/visibility lifecycle foundations and role-safe draft defaults implemented in PRs #179/#180. | CI contract evidence only; no authenticated live contest lifecycle run. |
+| OS-217 | Homework due/overdue, academy timezone and late-submission lifecycle implemented; hosted migration recorded; seeded role visibility journey passed exact-head CI. | No authenticated production student/teacher homework workflow was run. |
+| OS-218 | Idempotent submission/review, append-only versioned teacher review and assigned-teacher authorization contracts implemented; hosted migration recorded. | No live authenticated submit/review action or production role session claimed. |
+| OS-219 | Account-addressed idempotent in-app notification contract and assignment-scope checks implemented; seeded role journey passed. | No email/push/WhatsApp delivery claimed; authenticated production notification flow not exercised. |
+| OS-220 | Report snapshot/provenance schema and contract implemented; hosted migration recorded. | No live authenticated report snapshot/provenance query proof. |
+| OS-221 | Report metrics/provenance and CSV export contract implemented; hosted migration recorded. | CI/schema contract only. PDF remains separate OS-222 gate. |
+| OS-222 | PDF export remains intentionally unavailable pending WIRD-009/010 acceptance and owner scope approval. | NOT SHIPPED / OWNER GATED; retain safe “قريبًا” state. |
+| OS-223 | Existing Nusuk/Wird UI retained; closed-by-default forms and responsive navigation checks passed; crowded plan editor remains a page; canonical admin plans source remains dynamic. | No authenticated production admin price/package edit was performed. No prices or billing values changed. |
+| OS-224 | Contest draft/publish/close/cancel lifecycle, role-scoped review and student-safe note masking implemented; hosted migration recorded; disposable PostgreSQL lifecycle/RLS checks passed. | No authenticated production contest session or cross-role live isolation test. |
+| OS-225 | Session during/after detail and per-student assessment/homework states implemented; exact-head 390px student/teacher/admin lesson journeys passed. | CI fixture only. Licensed word-level Mushaf remains gated; no authenticated production role session claimed. |
+
+### Authenticated 390px login proof boundary
+
+Run 49710340706 completed SUCCESS as a workflow, but its authenticated student/teacher/admin 390px step and authenticated desktop role matrix were explicitly SKIPPED. Artifact `live-filled-demo-390` ID `16958458785` contains `preflight.json` with:
+
+- `status=blocked_owner_secrets`
+- `authenticatedVerification=not_run`
+- origin `https://wirdacademy.pages.dev`, viewport 390, login page width/body width/document width all 390
+- missing names: `LIVE_DEMO_STUDENT_EMAIL`, `LIVE_DEMO_STUDENT_PASSWORD`, `LIVE_DEMO_TEACHER_EMAIL`, `LIVE_DEMO_TEACHER_PASSWORD`, `LIVE_DEMO_ADMIN_EMAIL`, `LIVE_DEMO_ADMIN_PASSWORD`.
+
+This proves the workflow's preflight gate was blocked by the six absent owner-managed Actions secrets. It does not prove successful logins, nor prove that no other production auth issue would appear after secrets are configured. No credentials, accounts, sessions or passwords were fabricated or changed.
+
+### Remaining owner gates / honest closeout
+
+- #36 remains OPEN pending the canonical Ous task update and owner-controlled authenticated live role verification. The 124-entry locale/theme artifact is local seeded-preview evidence: 62 AR + 62 EN, student 40 / teacher 32 / admin 52, 62 light + 62 dark, zero runtime errors, zero metric failures, correct root lang/dir, no overflow/open forms. The 42 English captures with Arabic text were inspected/classified as dynamic identities, group names, Quranic learning content and user-entered notes/homework; the mixed-language homework string is user-entered content, not a static control/label. Public live homepage checks are separate and passed.
+- #52 remains OPEN pending owner-configured `OS207_WORKER_SECRET`, an authorized live Worker invocation/retry trace, two independent authenticated devices/sessions, and live normalized-data/storage isolation proof. The exact-head database CI pass does not close these runtime gates.
+- Ous task records / complete 67-task and 10-group breakdown were not discoverable in the connected Notion workspace search. No Ous statuses are guessed or changed.
+- No production Supabase secrets, data, migrations or Edge Function settings were changed by this verification. Automatic Pages deployment remains enabled.
