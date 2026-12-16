@@ -131,7 +131,7 @@ try {
         const liveIndex = await page.request.get(origin + '/?__wird_post_deploy=' + Date.now() + '-' + attempt, { timeout: 20000 });
         if (liveIndex.ok()) {
           const html = await liveIndex.text();
-          observedBundles = [...html.matchAll(/<script\\b[^>]*\\bsrc=(["'])(.*?)\\1/gi)].map(match => new URL(match[2], origin).pathname);
+          observedBundles = [...html.matchAll(/<script\b[^>]*\bsrc=(["'])(.*?)\1/gi)].map(match => new URL(match[2], origin).pathname);
           if (observedBundles.includes(expectedBundle)) { deployed = true; break; }
         }
         await new Promise(resolve => setTimeout(resolve, 10000));
