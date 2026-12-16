@@ -1271,3 +1271,10 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 :root[data-theme="dark"] .profile-username{
   color:var(--wird-muted,#a7b4c3)!important;
 }
+
+
+/* WIRD-067: final light-theme text nodes identified by the 390px axe run. */
+:root:not([data-theme="dark"]) .achievement-card small,
+:root:not([data-theme="dark"]) .topbar-username{
+  color:#52645a!important;
+}
