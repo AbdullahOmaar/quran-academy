@@ -260,3 +260,9 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 - The all-role visual-layout loop now covers 360/390/768/1440 geometry, but its locale/theme interaction block still runs only at 390.
 - Run the same Arabic → English, light → dark profile/drawer assertions at each of the four viewports, with viewport-specific artifact names. Keep the exhaustive route-by-route localization matrix at 390 and the desktop English matrix; this adds language/theme first-screen evidence without multiplying the full route matrix fourfold.
+
+
+## CI correction — lesson detail contract follows extracted meeting helper
+
+- `npm run build` now passes. The contract suite reaches `lesson-detail-contract.test.mjs` and fails because it still expects `meetingJoinLabel` to be declared in App.tsx.
+- Update this test's source aggregate to include `lib/session-utils.ts`, preserving the same role-aware copy and server-eligibility assertions. Do not move the function back or change runtime behavior.
