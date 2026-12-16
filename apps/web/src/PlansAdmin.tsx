@@ -30,7 +30,7 @@ export default function PlansAdmin({people}:{people:Person[]}){
     <label className="plan-wide">وصف الباقة<textarea value={draft.description} onChange={e=>set('description',e.target.value)}/></label>
     <label className="plan-wide">الخدمات (كل خدمة في سطر)<textarea value={draft.services.join('\n')} onChange={e=>set('services',line(e.target.value))}/></label>
     <label className="plan-wide">المميزات (كل ميزة في سطر)<textarea value={draft.features.join('\n')} onChange={e=>set('features',line(e.target.value))}/></label>
-    <label className="plan-check"><input type="checkbox" checked={draft.isActive} disabled/> حالة النشر: {draft.isActive?'مفعّلة حاليًا':'مسودة غير منشورة'}</label><p className="plan-wide" role="note">BLOCKED-OWNER — تفعيل الأسعار وعرضها للعملاء يحتاج اعتماد عبدالله عمر، مالك المنتج.</p>
+    <label className="plan-check"><input type="checkbox" checked={draft.isActive} disabled/> حالة النشر: {draft.isActive?'مفعّلة حاليًا':'مسودة غير منشورة'}</label><p className="plan-wide" role="note">BLOCKED-OWNER — تفعيل الأسعار وعرضها للعملاء يتطلب اعتماد المالك: عبدالله عمر.</p>
     <label className="plan-check"><input type="checkbox" checked={draft.isFeatured} onChange={e=>set('isFeatured',e.target.checked)}/> باقة مميزة</label>
    </div><div className="plan-actions"><button className="btn primary" type="submit" disabled={busy||!draft.name.trim()}><Save size={16}/> {busy?'جارٍ الحفظ':'حفظ الباقة'}</button></div>
   </form></details>}
