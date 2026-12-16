@@ -111,7 +111,25 @@ function meetingStateLabel(session:SessionRecord,verification:MeetingVerificatio
 }
 function canJoinSession(session:SessionRecord,verification:MeetingVerificationState){return (session.mode==='online'||session.mode==='hybrid')&&(session.status==='planned'||session.status==='active')&&verification.verified&&verification.provider===session.meetingProvider&&Boolean(verification.joinUrl)&&isValidMeetingUrl(verification.joinUrl||'',session.meetingProvider)}
 function sessionModeLabel(mode:SessionRecord['mode']){const labels=readLanguage()==='en'?{online:'Online',hybrid:'Hybrid',in_person:'In person'}:{online:'أونلاين',hybrid:'هجين',in_person:'حضوري'};return labels[mode]??labels.in_person}
-function safeSessionText(value:unknown,fallback:string){return typeof value==='string'&&value.trim()?value.trim():fallback}
+function safeSessionText(value:unknown,fallback:string){
+ const text=typeof value==='string'?value.trim():'';
+ if(!text)return fallback;
+ if(readLanguage()!=='en'||!/[\\u0600-\\u06FF]/u.test(text))return text;
+ const english:Record<string,string>={
+  'حفظ ومراجعة سورة البقرة':'Memorization and review of Surah Al-Baqarah',
+  'مراجعة جزء عمّ':'Review of Juz Amma',
+  'تصحيح التلاوة وأحكام النون الساكنة':'Quran recitation and Noon Sakinah rules',
+  'تسميع سورة الكهف':'Recitation of Surah Al-Kahf',
+  'حفظ سورة يس':'Memorization of Surah Ya-Sin',
+  'مراجعة سورة الفاتحة وأوائل البقرة':'Review of Al-Fatihah and the beginning of Al-Baqarah',
+  'تسميع جزء تبارك':'Recitation of Juz Tabarak',
+  'إتقان مخارج الحروف':'Mastering Arabic letter articulation',
+  'مراجعة وتثبيت الحفظ':'Review and reinforcement of memorization',
+  'يوسف محمد':'Youssef Mohamed','مريم علي':'Mariam Ali','عمر خالد':'Omar Khaled','خالد سمير':'Khaled Samir','سارة محمود':'Sara Mahmoud',
+  'الشيخ أحمد عبد الرحمن':'Sheikh Ahmed Abdelrahman','الأستاذة مريم خالد':'Ms. Mariam Khaled','الشيخ حسن علي':'Sheikh Hassan Ali'
+ };
+ return english[text]||fallback;
+}
 function safeSessionTime(time:unknown,duration:unknown,missingTime:string,missingDuration:string,minuteLabel:string){const safeTime=typeof time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time)?formatTime(time):missingTime;const safeDuration=typeof duration==='number'&&Number.isFinite(duration)&&duration>0?duration+' '+minuteLabel:missingDuration;return safeTime+' · '+safeDuration}
 function safeSessionDay(date:unknown,fallback:string){return typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)?sessionDateLabel(date):fallback}
 
