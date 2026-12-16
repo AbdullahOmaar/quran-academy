@@ -188,3 +188,10 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 - The latest build passed TypeScript after removing unused imports, and bundle budgets passed (initial JS gzip 191.83 KB / 210 KB; CSS gzip 37.17 KB / 40 KB).
 - `npm run check` then failed at the existing smoke assertion because it still expected Zoom/Meet helper declarations inside `App.tsx`. Those functions were intentionally moved unchanged into `lib/session-utils.ts`.
 - Update only that source-based contract to inspect the extracted helper module for the existing provider validation/state labels, while continuing to inspect App for the actual route/component call sites. Keep the behavioral acceptance unchanged.
+
+
+## WIRD-075 viewport coverage extension (before code change)
+
+- Existing CI already captures 390px Arabic/English + light/dark across role routes, and a 1440px English role matrix; existing visual-layout only adds geometry screenshots for student/teacher at 390 and 1440, with admin at 390.
+- Extend the existing visual-layout run (same Playwright browser, same demo fixture login) to capture geometry/overflow screenshots for all three roles at 360, 390, 768 and 1440. Keep the existing 390 locale/theme checks and full localization matrix separate; no fixture is labelled as authenticated live proof.
+- Preserve the existing geometry assertions, and make sure the admin shell is hydrated before measuring.
