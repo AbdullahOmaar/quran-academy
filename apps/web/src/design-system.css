@@ -1260,3 +1260,14 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 :root:not([data-theme="dark"]) .app-shell .eyebrow{
   color:#765b2b!important;
 }
+
+
+/* WIRD-067: exact component-owned contrast corrections from the final axe nodes. */
+:root:not([data-theme="dark"]) .achievement-card > div > small,
+:root:not([data-theme="dark"]) .profile-username{
+  color:#52645a!important;
+}
+:root[data-theme="dark"] .achievement-card > div > small,
+:root[data-theme="dark"] .profile-username{
+  color:var(--wird-muted,#a7b4c3)!important;
+}
