@@ -48,3 +48,13 @@ PR #200: explicitly out of scope.
 - Compact forms remain internal-scroll Bottom Sheets above persistent bottom navigation; crowded forms remain dedicated pages.
 - Unreleased features keep a designed “قريبًا / Coming soon” state rather than raw errors.
 - Do not use public web, Browser Use, or TinyFish. Any permitted Supabase inspection is limited to the owner's narrow read-only/Allow once scope on project `xcgyepborwglivrmyyto`.
+
+
+## Exact-head CI correction — 2026-12-17
+
+The first PR #210 build exposed three extraction-boundary issues, not behavior regressions:
+- `App.tsx` retained unused `seedDate` and `seedTimestamp` imports after their fixtures moved to `academy-model.ts`; removed those imports.
+- The existing `sync-learning.ts` intentionally contains the contest/audio/homework/report service group, while the remaining learning-plan/assessment/checkpoint functions in `sync.tsx` still use the small private `getLearningContext` helper. Restored that helper locally in the facade.
+- Removed the now-unused timezone converter import from `sync.tsx`; the existing public re-export remains intact.
+
+The compatibility facade keeps the complete public API, and no schema, query, authorization, RLS, or hosted data behavior changed. Re-run the exact-head CI after this correction.
