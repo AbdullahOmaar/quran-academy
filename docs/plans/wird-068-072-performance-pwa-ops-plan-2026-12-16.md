@@ -114,3 +114,9 @@ Correction plan before edits:
 3. Set the budget to a measured, defensible target based on a successful pre/post graph and keep a hard CI failure gate.
 4. Re-run build and full CI on the new exact head; use the actual axe/PWA/role/sheet failures to make any further corrections.
 5. No deployment or live pass until full exact-head CI is green.
+
+## Follow-up CI finding — stale lazy-route assertion
+
+At exact head `e78b1a6abad6c847d5d71b6054108c95fa3130ca`, build succeeded after removing the eager Framer Motion runtime and using CSS transitions. The next `npm run check` failure is a stale assertion in `scripts/smoke-check.mjs`: it requires a static import of `LearningModulesPage`, while the intended performance implementation already lazy-loads it. The actual source still declares `const LearningModulesPage = lazy(() => import('./LearningModulesPage'))` and renders the `learning` child route in all three authenticated role layouts.
+
+Correction: update only the stale contract to assert the lazy import plus exactly three role routes. Keep the route-scope and lazy-load assertions; do not weaken coverage. Re-run full CI on the exact new head.
