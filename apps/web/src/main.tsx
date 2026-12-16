@@ -10,7 +10,7 @@ import { recordSafeMonitoringEvent } from './lib/safe-monitoring.mjs'
 class AppErrorBoundary extends Component<{children:ReactNode},{error:Error|null}> {
   state={error:null as Error|null}
   static getDerivedStateFromError(error:Error){return {error}}
-  componentDidCatch(error:Error,info:ErrorInfo){console.error('[Wird Academy render error]',error,info.componentStack)}
+  componentDidCatch(error:Error,info:ErrorInfo){recordSafeMonitoringEvent({kind:'client_error',pathname:window.location.pathname,release:document.documentElement.dataset.release||'unknown'});console.error('[Wird Academy render error]',error,info.componentStack)}
   render(){
     if(this.state.error)return <main dir="rtl" lang="ar" style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:24,background:'#f7f5ee',fontFamily:'Arial,sans-serif',color:'#263b33'}}>
       <section style={{width:'min(560px,100%)',padding:28,border:'1px solid #e5e8e1',borderRadius:18,background:'#fff',textAlign:'center',boxShadow:'0 16px 48px #172b2414'}}>
@@ -172,7 +172,8 @@ function OverlayFocusPolicy(){
 function PwaRuntime(){
   useEffect(()=>{
     const release=document.querySelector('meta[name="wird-release"]')?.getAttribute('content')||'unknown';
-    const capture=(kind:'client_error'|'unhandled_rejection'|'health_check')=>recordSafeMonitoringEvent({kind,pathname:window.location.pathname,release});
+    const capture=(kind:'client_error'|'unhandled_rejection'|'health_check')=>recordSafeMonitoringEvent({kind,pathname:window.location.pathname,release:document.documentElement.dataset.release||release});
+    fetch('/version.json',{cache:'no-store'}).then(response=>response.ok?response.json():Promise.reject()).then(data=>{if(data.sha){document.documentElement.dataset.release=String(data.sha);capture('health_check')}}).catch(()=>{});
     capture('health_check');
     const onError=()=>capture('client_error');
     const onRejection=()=>capture('unhandled_rejection');
