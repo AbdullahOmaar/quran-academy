@@ -8,6 +8,7 @@ const sync=readFileSync(new URL('../src/lib/sync.tsx',import.meta.url),'utf8');
 const migration=readFileSync(new URL('../../../supabase/migrations/20261216190000_wird_058_062_admin_operations.sql',import.meta.url),'utf8');
 const sqlTest=readFileSync(new URL('../../../supabase/tests/wird_058_062_admin_operations_contract.sql',import.meta.url),'utf8');
 const css=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
+const live=readFileSync(new URL('live-filled-demo-390.mjs',import.meta.url),'utf8');
 
 test('WIRD-058 admin operations center groups today and pending decisions with direct destinations',()=>{
  assert.ok(app.includes("import AdminOperationsCenter from './AdminOperationsCenter'"));
@@ -68,4 +69,5 @@ test('admin forms use the existing Bottom Sheet presentation and responsive surf
  assert.ok(css.includes('.admin-operations-center'));
  assert.ok(css.includes('@media(max-width:430px){.admin-ops-grid{grid-template-columns:1fr}'));
  assert.ok(css.includes('.admin-ops-tabs button'));
+ assert.ok(live.includes('captureAdminOperations')&&live.includes('width:1440,height:900')&&live.includes('admin-operations-ar-390.png')&&live.includes('admin-operations-ar-1440.png'));
 });
