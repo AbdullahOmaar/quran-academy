@@ -914,13 +914,37 @@ function AdminReports({people,sessions,attendance,assessments,invoices}:{people:
   [uiText('إجمالي المحصل','Total collected'),paid],
   [uiText('المستحقات غير المحصلة','Outstanding balance'),outstanding]
  ];
- function exportCsv(){const csv=[[uiText('المؤشر','Metric'),uiText('القيمة','Value')],...rows].map(r=>r.join(',')).join('\n');const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='wird-academy-report.csv';a.click();URL.revokeObjectURL(url)}
- return <><PageTitle eyebrow={uiText('متابعة الأداء','Performance tracking')} title={uiText('تقارير الأكاديمية','Academy reports')} desc={cloudMode?uiText('مؤشرات من سجلات الأكاديمية السحابية الموحدة.','Metrics from the unified academy cloud records.'):uiText('ملخص من البيانات المحلية، مع تصدير CSV.','A summary of local records, with CSV export.')} action={<Button onClick={exportCsv} disabled={loading||Boolean(error)}><FileDown size={16}/> {uiText('تصدير التقرير','Export report')}</Button>}/>
+ const periodLabel=cloud?.periodLabel||uiText('كل الفترات','All time');
+ const sourceLabel=cloudMode?(cloud?uiText('سجلات الأكاديمية السحابية الموثقة','Authenticated academy cloud records'):loading?uiText('جارٍ تحميل المصدر السحابي','Loading cloud source'):uiText('المصدر السحابي غير متاح','Cloud source unavailable')):uiText('بيانات محلية على هذا الجهاز','Device-local data');
+ const timezoneLabel=cloudMode?(cloud?.academyTimezone||uiText('غير مهيأة','Not configured')):uiText('توقيت الجهاز','Device timezone');
+ const formatReportTime=(value:string,timezone?:string|null)=>{try{return new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short',...(timezone?{timeZone:timezone}:{})}).format(new Date(value))}catch{return new Date(value).toLocaleString(locale)}};
+ const retrievedLabel=cloud?.retrievedAt?formatReportTime(cloud.retrievedAt,cloud.academyTimezone):cloudMode?(loading?loadingLabel:unavailableLabel):formatReportTime(localCapturedAt);
+ const freshnessLabel=cloud?uiText('إشارة حداثة البيانات غير متاحة','Freshness signal not available'):cloudMode?unavailableLabel:uiText('لقطة محلية على الجهاز','Local device snapshot');
+ const printRows=rows.slice(0,-2);
+ function exportCsv(){
+  const metadata:Array<[string,string]>=[
+   [uiText('الفترة','Period'),periodLabel],
+   [uiText('المصدر','Source'),sourceLabel],
+   [uiText('وقت الاسترجاع / الالتقاط','Retrieved / captured at'),retrievedLabel],
+   [uiText('المنطقة الزمنية','Timezone'),timezoneLabel],
+   [uiText('حداثة البيانات','Freshness'),freshnessLabel],
+   ['', '']
+  ];
+  const csv=[...metadata,[uiText('المؤشر','Metric'),uiText('القيمة','Value')],...rows].map(r=>r.join(',')).join('\n');
+  const blob=new Blob([String.fromCharCode(65279)+csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='wird-academy-report.csv';a.click();URL.revokeObjectURL(url)
+ }
+ return <><PageTitle eyebrow={uiText('متابعة الأداء','Performance tracking')} title={uiText('تقارير الأكاديمية','Academy reports')} desc={cloudMode?uiText('لقطة موحدة من سجلات الأكاديمية، دون استبدال محلي عند تعذر التحميل.','Unified academy snapshot; no local fallback when cloud loading fails.'):uiText('ملخص محلي على هذا الجهاز، وليس تقريرًا سحابيًا.','A device-local summary, not a cloud report.')} action={<div className="report-actions"><Button onClick={exportCsv} disabled={loading||Boolean(error)}><FileDown size={16}/> {uiText('تصدير CSV','Export CSV')}</Button><Button onClick={()=>window.print()} disabled={!cloudMode||!cloud||loading||Boolean(error)}>{uiText('طباعة / حفظ PDF','Print / Save PDF')}</Button></div>}/>
  {loading&&<p className="form-hint" role="status">{uiText('جارٍ تحميل التقارير السحابية…','Loading cloud reports…')}</p>}
  {error&&<p className="form-hint" role="alert">{error} {uiText('لم يتم اعتماد الأرقام المحلية كبديل.','Local figures have not been accepted as a substitute.')}</p>}
- <div className="stats-grid"><Stat icon={Users} label={uiText('الطلاب','Students')} value={String(students)} sub={uiText('حسابات الطلاب','Student accounts')}/><Stat icon={CalendarDays} label={uiText('الحصص المكتملة','Completed classes')} value={String(completed)} sub={uiText('الحصص التي انتهت فقط','Classes that have ended only')}/><Stat icon={ClipboardCheck} label={uiText('سجلات الحضور','Attendance records')} value={String(attendanceCount)} sub={uiText('للحِصص المكتملة فقط','For completed classes only')}/><Stat icon={CreditCard} label={uiText('المحصل','Collected')} value={paid.toLocaleString(readLanguage()==='en'?'en-US':'ar-EG')+' '+uiText('ج.م','EGP')} sub={uiText('مستحقات ','Outstanding ')+outstanding.toLocaleString(readLanguage()==='en'?'en-US':'ar-EG')+' '+uiText('ج.م','EGP')}/></div>
+ <div className="report-context"><span><b>{uiText('الفترة','Period')}:</b> {periodLabel}</span><span><b>{uiText('المصدر','Source')}:</b> {sourceLabel}</span><span><b>{uiText('وقت الاسترجاع / الالتقاط','Retrieved / captured')}:</b> {retrievedLabel}</span><span><b>{uiText('المنطقة الزمنية','Timezone')}:</b> {timezoneLabel}</span><span><b>{uiText('حداثة البيانات','Freshness')}:</b> {freshnessLabel}</span></div><div className="stats-grid"><Stat icon={Users} label={uiText('الطلاب النشطون','Active students')} value={String(students)} sub={uiText('عضويات نشطة فقط في السحابة','Active memberships only in cloud')}/><Stat icon={Users} label={uiText('المعلمون النشطون','Active teachers')} value={String(teachers)} sub={uiText('عضويات نشطة فقط في السحابة','Active memberships only in cloud')}/><Stat icon={CalendarDays} label={uiText('الحصص المكتملة','Completed classes')} value={String(completed)} sub={uiText('الحصص المسجلة كمكتملة فقط','Persisted completed sessions only')}/><Stat icon={ClipboardCheck} label={uiText('نسبة الحضور','Attendance rate')} value={String(attendanceRate)} sub={uiText('حاضر ومتأخر من الحضور غير المعذور','Present and late among non-excused records')}/></div>
  <Panel title={uiText('ملخص المؤشرات','Metrics summary')}><div className="report-list">{rows.map(([label,value])=><div className="finance-row" key={label}><b>{label}</b><strong>{value}</strong></div>)}</div></Panel>
- <p className="form-hint">{cloud?uiText('المصدر: الجداول الموحدة في قاعدة بيانات الأكاديمية.','Source: unified tables in the academy database.'):cloudMode?uiText('تعذر التحقق من المصدر السحابي؛ الأرقام المحلية غير معتمدة.','Cloud source could not be verified; local figures are not approved.'):uiText('المصدر: البيانات المحلية على هذا الجهاز، وليست تقريرًا سحابيًا موحدًا.','Source: local records on this device, not a unified cloud report.')}</p></>
+ {!cloudMode&&<p className="form-hint">{uiText('تصدير PDF متاح فقط بعد تحميل تقرير سحابي موثق.','PDF export is available only after an authenticated cloud report loads.')}</p>}
+ <div className="report-print-only" dir={readLanguage()==='ar'?'rtl':'ltr'}>
+  <header><h1>{uiText('تقرير الأكاديمية','Academy report')}</h1><p>{uiText('الفترة','Period')}: {periodLabel}</p><p>{uiText('المصدر','Source')}: {sourceLabel}</p><p>{uiText('وقت الاسترجاع','Retrieved at')}: {retrievedLabel}</p><p>{uiText('المنطقة الزمنية','Timezone')}: {timezoneLabel}</p><p>{uiText('حداثة البيانات','Freshness')}: {freshnessLabel}</p></header>
+  <table><thead><tr><th>{uiText('المؤشر','Metric')}</th><th>{uiText('القيمة','Value')}</th></tr></thead><tbody>{printRows.map(([label,value])=><tr key={label}><td>{label}</td><td>{value}</td></tr>)}</tbody></table>
+  <p>{uiText('لم تُضمّن المؤشرات المالية في نسخة الطباعة انتظارًا لاعتماد المالك.','Financial metrics are omitted from this print copy pending owner approval.')}</p>
+ </div></>
 }
 
 function RoleRoute({user,role,render}:{user:User|null;role:Role;render:(authenticatedUser:User)=>ReactNode}){if(!user?.id)return <Navigate to="/login" replace/>;if(user.role!==role)return <Navigate to={roleHomes[user.role]} replace/>;return <>{render(user)}</>}
