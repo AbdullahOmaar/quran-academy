@@ -765,7 +765,7 @@ function AdminPage({user,sessions,academyTimezone,setSessions,groups,setGroups,p
  useEffect(()=>{
   if(tab!=='postponements'||!user.authUserId||!isAcademyAuthConfigured())return;
   let active=true;
-  const refresh=async()=>{try{const rows=await loadAcademyPostponements(sessions,people);if(active)setPostponements(rows)}catch{/* Keep the last confirmed request list; never surface a raw backend error. */}};
+  const refresh=async()=>{try{const rows=await loadAcademyPostponements(sessions,people,academyTimezone||sessions.find(session=>session.academyTimezone)?.academyTimezone||'Africa/Cairo');if(active)setPostponements(rows)}catch{/* Keep the last confirmed request list; never surface a raw backend error. */}};
   void refresh();
   const timer=window.setInterval(()=>void refresh(),15000);
   return()=>{active=false;window.clearInterval(timer)};
