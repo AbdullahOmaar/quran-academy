@@ -200,7 +200,8 @@ function ReleaseHealth(){
   const [release,setRelease]=useState({version:'…',sha:'…'});
   useEffect(()=>{let active=true;fetch('/version.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{if(active)setRelease({version:String(data.version||'unknown'),sha:String(data.sha||'unknown')})}).catch(()=>{if(active)setRelease({version:'unknown',sha:'unavailable'})});return()=>{active=false}},[]);
   if(!location.pathname.startsWith('/admin'))return null;
-  return <aside aria-label="حالة الإصدار" style={{position:'fixed',zIndex:40,bottom:'calc(78px + env(safe-area-inset-bottom))',insetInlineStart:12,padding:'6px 9px',borderRadius:9,background:'var(--ui-surface,#fffefa)',border:'1px solid var(--ui-border,#e6e8df)',color:'var(--ui-muted,#71827a)',fontSize:10,direction:'ltr',maxWidth:'calc(100vw - 24px)'}}>v{release.version} · {release.sha.slice(0,8)} · Supabase/Functions: BLOCKED-OWNER</aside>;
+  const en=document.documentElement.lang==='en';
+  return <aside aria-label={en?'Release status':'حالة الإصدار'} style={{position:'fixed',zIndex:40,bottom:'calc(78px + env(safe-area-inset-bottom))',insetInlineStart:12,padding:'6px 9px',borderRadius:9,background:'var(--ui-surface,#fffefa)',border:'1px solid var(--ui-border,#e6e8df)',color:'var(--ui-muted,#71827a)',fontSize:10,direction:'ltr',maxWidth:'calc(100vw - 24px)'}}>{en?'Release':'الإصدار'} v{release.version} · {release.sha.slice(0,8)} · {en?'Static app OK · Supabase/Functions: BLOCKED-OWNER':'الواجهة سليمة · Supabase/Functions: BLOCKED-OWNER'}</aside>;
 }
 
 const root=document.getElementById('root')
