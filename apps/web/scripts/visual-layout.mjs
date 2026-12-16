@@ -73,12 +73,12 @@ async function login(page, role) {
   await page.locator('input[type="password"]').fill('ward123');
   await page.locator('button[type="submit"]').click();
   await page.waitForURL(role === 'student' ? '**/student' : role === 'admin' ? '**/admin' : '**/teacher', { timeout: 8000 });
-  if(role==='admin') await page.goto(origin + '/admin', { waitUntil:'domcontentloaded', timeout:15000 });
+  if(role==='admin') { await page.goto(origin + '/admin', { waitUntil:'domcontentloaded', timeout:15000 }); await page.locator('.top-avatar-button').waitFor({state:'visible',timeout:8000}); }
   else { await page.goto(origin + '/' + role + '?tab=profile', { waitUntil: 'domcontentloaded', timeout: 15000 }); await page.locator('.fb-cover').waitFor({ state: 'visible', timeout: 8000 }); }
 }
 
-for (const viewport of [{name:'mobile-390',width:390,height:844},{name:'desktop-1440',width:1440,height:1000}]) {
-  for (const role of ['student','teacher']) {
+for (const viewport of [{name:'mobile-360',width:360,height:800},{name:'mobile-390',width:390,height:844},{name:'tablet-768',width:768,height:1024},{name:'desktop-1440',width:1440,height:1000}]) {
+  for (const role of ['student','teacher','admin']) {
     const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 });
     page.setDefaultTimeout(10000);
     page.setDefaultNavigationTimeout(15000);
