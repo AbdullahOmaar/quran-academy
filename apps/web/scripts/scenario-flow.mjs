@@ -580,14 +580,14 @@ try{
    await ready.click();await page.getByText('الحصة جارية الآن').waitFor();
    for(const studentId of ['s1','s3','s5']){
     await page.locator('.teacher-quick-actions .quick-session-select select').nth(1).selectOption(studentId);
-    const attendance=page.locator('.teacher-quick-actions .lesson-bottom-sheet').filter({hasText:'تسجيل حضور الطالب'});
+    const attendance=page.locator('.lesson-bottom-sheet').filter({hasText:'تسجيل حضور الطالب'});
     await attendance.locator('summary').click();
     await attendance.locator('select').selectOption('present');
     await attendance.locator('.quick-save-btn').click();
     await attendance.getByText('الحالة المسجلة حاليًا: حاضر').waitFor();
-    const recitationSheet=page.locator('.teacher-quick-actions .lesson-bottom-sheet').filter({hasText:'تسجيل نتيجة التسميع'});
+    const recitationSheet=page.locator('.lesson-bottom-sheet').filter({hasText:'تسجيل نتيجة التسميع'});
     await recitationSheet.locator('summary').click();
-    const recitation=page.locator('.teacher-quick-actions .quick-recitation');
+    const recitation=page.locator('.quick-recitation');
     if(await recitation.locator('.quick-save-btn').isDisabled())throw new Error('Attended student '+studentId+' must be eligible for an independent recitation assessment');
     await recitation.locator('.quick-save-btn').click();
     await recitation.getByText('تم تسجيل تسميع هذا الطالب في الحصة بالفعل.').waitFor();
