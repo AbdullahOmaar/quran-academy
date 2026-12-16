@@ -15,8 +15,8 @@ Post-merge workflow `49775097324` now successfully matched the production bundle
 
 ## Proposed fix
 
-- Raise the persistent mobile navigation above the shared sheet/backdrop layer while the sheet remains content-bounded above the nav.
-- Add a source-contract assertion that nav stacking order remains above sheet surfaces.
+- Raise the persistent mobile navigation above the shared sheet/backdrop layer only while a Bottom Sheet is open; keep its normal stacking order otherwise so drawer interactions remain unchanged.
+- Add a source-contract assertion that the elevated nav rule is scoped to the open-sheet state.
 - Enrich live failure evidence with the exact element hit at the nav center and geometry after scroll, so any remaining overlay is diagnosable.
 
 ## Files
