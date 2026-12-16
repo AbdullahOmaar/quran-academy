@@ -40,3 +40,8 @@ The first full-suite run after the sheet/nav changes exposed a separate overlay 
 - Keep the mobile navigation at z-index 1400 above sheets.
 - Raise the open drawer to z-index 1600 and its scrim to 1590, so drawer actions remain reachable while the drawer is open.
 - Add a contract assertion for this stacking order and rerun the full 390px student/teacher/admin journey.
+
+
+## Stacking-context correction
+
+The first correction raised the drawer's own z-index but the 390px journey still showed the body-portaled bottom nav intercepting the logout button. The app root/animated drawer stacking context prevents relying on a larger child z-index alone. The robust rule is state-scoped: keep nav z-index 1400 normally (above sheets), but lower it to 60 only while `#academy-drawer.sidebar.open`; the drawer and scrim remain at 70/65. This preserves the required sheet/nav order and restores drawer hit-testing.
