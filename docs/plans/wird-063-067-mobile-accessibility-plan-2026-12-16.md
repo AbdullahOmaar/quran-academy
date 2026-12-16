@@ -126,3 +126,15 @@ Latest run `49863382356` passed production build and full `npm run check`, and t
 ## Fifth corrective pass — hidden navigation remains tabbable (2026-12-16)
 
 After removing the locked-card opacity, the next 390px axe run advances past the student achievement contrast error and reports one new issue: `.mobile-bottom-nav` is marked `aria-hidden=true` while its React Router links remain tabbable when scroll-direction logic hides the nav. Correct the actual interaction contract: hidden nav links receive `tabIndex=-1`, visible links return to `tabIndex=0`, and the nav must not transition to hidden while focus remains inside it. Keep the visual hide-on-scroll behavior for ordinary pointer/scroll use. Re-run full build/check and the complete axe + bottom-sheet/live matrix.
+
+
+## Sixth corrective pass — complete journey exposes app-bar control overlap (2026-12-16)
+
+Latest exact-head run `49864120735` passed the 390px axe audit, profile/shell geometry, Bottom Sheet-above-navigation checks, role shell/direction checks, and Arabic/English live homepage capture (HTTP 200, no browser errors). The full student-teacher-admin journey then failed on the teacher overview at 390px:
+`controlsOverlap:true`, while viewport/document/body widths are all 390px, all three app-bar controls are visible, owner order is correct, and heading is below the topbar. The captured screenshot shows the profile, notification and language controls crowded against the long greeting. The live demo journey is separately blocked by the six missing `LIVE_DEMO_*` owner secrets; no credentials or localStorage bypass was attempted.
+
+### Corrective plan
+1. Inspect the actual 390px app-bar flex sizing and all three controls in `App.tsx`/shared styles; keep the required profile → notifications → language order and all three visible. Give each control a non-shrinking fixed touch box and a measurable gap; let only the greeting text column shrink/wrap/ellipsis without crossing into the action group.
+2. Improve the scenario geometry diagnostic to report which control pairs overlap, preserving the overlap gate.
+3. Run the scenario journey, then full build/check/axe/390px sheet and responsive suite. Confirm no remaining overlap at student/teacher/admin and no horizontal overflow.
+4. Re-run exact-head workflow checks after the final push. Do not merge until every required CI gate is green. Keep PR #203 as the only branch; PR #200 untouched.
