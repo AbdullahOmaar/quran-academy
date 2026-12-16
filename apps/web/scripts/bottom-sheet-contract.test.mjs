@@ -39,6 +39,7 @@ assert.ok(standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!import
 assert.ok(standard.includes('bottom:var(--wird-bottom-nav-height)!important'), 'profile and lesson sheets rise from above the bottom navigation');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav'), 'the mobile navigation remains visible for ordinary sheets');
 assert.ok(standard.includes('.mobile-bottom-nav{') && standard.includes('z-index:1400!important'), 'persistent mobile navigation keeps its stable shell stacking level without covering drawer controls');
+assert.ok(styles.includes('#academy-drawer.sidebar{') && styles.includes('z-index:1600!important') && styles.includes('#academy-drawer.sidebar-scrim{z-index:1590!important'), 'an open drawer and its scrim stay above the persistent nav so logout and drawer controls remain reachable');
 assert.ok(standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!important'), 'the sheet ends at the top edge of the persistent navigation rather than extending behind its hit area');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav'), 'only the intentionally full-page editor may hide mobile navigation');
 assert.ok(standard.includes('.profile-edit-bottom-sheet') && standard.includes('.lesson-bottom-sheet[open]'), 'profile and lesson surfaces share the same standard');
