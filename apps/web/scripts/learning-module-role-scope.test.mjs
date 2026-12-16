@@ -7,8 +7,10 @@ const learningMigration = readFileSync(new URL('../../../supabase/migrations/202
 
 test('Learning contest entries are role-scoped and review actions are staff-only', () => {
   assert.match(page, /const visibleEntries=useMemo\(\(\)=>entries\.filter\(entry=>user\.role==='admin'\|\|\(user\.role==='teacher'\?assignedStudentIds\.includes\(entry\.studentId\):entry\.studentId===user\.id\)\)/)
-  assert.match(page, /visibleEntries\.map\(entry=><div className="contest-entry-row"/)
-  assert.match(page, /\{canManage&&<details className="form-disclosure"><summary>/)
+  assert.match(page, /visibleEntries\.map\(entry=>\{/)
+  assert.match(page, /reviewAllowed=user\.role==='teacher'&&contest\?\.status==='published'/)
+  assert.match(page, /className="contest-entry-row"/)
+  assert.match(page, /reviewAllowed&&<details className="form-disclosure"><summary>/)
   assert.match(page, /className="contest-entry-heading"/)
   assert.match(page, /className="contest-empty-state"/)
 })
@@ -31,8 +33,10 @@ test('Contest lifecycle starts as a draft unless the admin deliberately selects 
 })
 
 test('Contest and homework reviews use closed-by-default sheets instead of browser prompts', () => {
-  assert.match(page, /visibleEntries\.map\(entry=><div className="contest-entry-row"/)
-  assert.match(page, /\{canManage&&<details className="form-disclosure"><summary>/)
+  assert.match(page, /visibleEntries\.map\(entry=>\{/)
+  assert.match(page, /reviewAllowed=user\.role==='teacher'&&contest\?\.status==='published'/)
+  assert.match(page, /className="contest-entry-row"/)
+  assert.match(page, /reviewAllowed&&<details className="form-disclosure"><summary>/)
   assert.match(page, /name="score" min="0" max="100"/)
   assert.match(page, /className="form-disclosure"><summary>\{ar\('مراجعة التسليم','Review submission'\)\}/)
   assert.match(page, /homeworkStatusLabel\(item\.status\)/)
