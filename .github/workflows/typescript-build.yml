@@ -142,5 +142,6 @@ jobs:
             apps/web/artifacts/g3-desktop-english/
             apps/web/artifacts/live-bundle-parity/
             apps/web/artifacts/homework-demo-role-visibility/
+            apps/web/artifacts/audio-player/
           if-no-files-found: warn
           retention-days: 14
