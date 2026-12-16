@@ -50,7 +50,7 @@ jobs:
         run: node --check scripts/live-filled-demo-390.mjs
         working-directory: apps/web
       - name: Syntax-check live desktop verification scripts
-        run: node --check scripts/live-home-desktop-english.mjs && node --check scripts/live-g3-desktop-english.mjs && node --check scripts/audio-player-visual.mjs
+        run: node --check scripts/live-home-desktop-english.mjs && node --check scripts/live-g3-desktop-english.mjs && node --check scripts/audio-player-visual.mjs && node --check scripts/bottom-sheet-visual.mjs
         working-directory: apps/web
       - name: Syntax-check persistent shell navigation verification
         run: node --check scripts/persistent-shell-navigation.mjs
@@ -82,6 +82,9 @@ jobs:
         working-directory: apps/web
       - name: Capture responsive profile screenshots and assert shell geometry
         run: node scripts/visual-layout.mjs
+        working-directory: apps/web
+      - name: Verify all shared Bottom Sheets remain above persistent navigation at 390px
+        run: node scripts/bottom-sheet-visual.mjs
         working-directory: apps/web
       - name: Verify persistent role shell and directional mobile navigation at 390px
         run: node scripts/persistent-shell-navigation.mjs
@@ -143,5 +146,6 @@ jobs:
             apps/web/artifacts/live-bundle-parity/
             apps/web/artifacts/homework-demo-role-visibility/
             apps/web/artifacts/audio-player/
+            apps/web/artifacts/bottom-sheets/
           if-no-files-found: warn
           retention-days: 14
