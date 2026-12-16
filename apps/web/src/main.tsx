@@ -97,10 +97,11 @@ function OverlayFocusPolicy(){
       const rect=element.getBoundingClientRect(),style=getComputedStyle(element);
       return rect.width>0&&rect.height>0&&style.display!=='none'&&style.visibility!=='hidden'&&element.getAttribute('aria-hidden')!=='true';
     };
-    const getLayers=()=>Array.from(document.querySelectorAll<HTMLElement>(layerSelector)).filter(visible)
+    const getLayers=()=>Array.from(document.querySelectorAll(layerSelector))
+      .filter((element):element is HTMLElement=>element instanceof HTMLElement&&visible(element))
       .sort((a,b)=>(Number.parseInt(getComputedStyle(a).zIndex,10)||0)-(Number.parseInt(getComputedStyle(b).zIndex,10)||0));
     const firstTarget=(layer:HTMLElement)=>{
-      const target=Array.from(layer.querySelectorAll<HTMLElement>(focusable)).find(visible);
+      const target=Array.from(layer.querySelectorAll(focusable)).find((element):element is HTMLElement=>element instanceof HTMLElement&&visible(element));
       return target||layer;
     };
     const sync=()=>{
@@ -125,7 +126,7 @@ function OverlayFocusPolicy(){
           if(!layer.hasAttribute('aria-modal'))layer.setAttribute('aria-modal','false');
         }
         if(layer.matches(modalSelector)||layer.matches('.notification-popover')){
-          requestAnimationFrame(()=>{if(layer.isConnected&&getLayers().at(-1)===layer)firstTarget(layer).focus({preventScroll:true})});
+          requestAnimationFrame(()=>{if(layer.isConnected&&getLayers()[getLayers().length-1]===layer)firstTarget(layer).focus({preventScroll:true})});
         }
       }
       for(const layer of activeLayers){
@@ -138,16 +139,18 @@ function OverlayFocusPolicy(){
     };
     const onKeyDown=(event:KeyboardEvent)=>{
       if(event.key!=='Tab')return;
-      const top=getLayers().at(-1);
+      const layers=getLayers();
+      const top=layers[layers.length-1];
       if(!top||!top.matches(modalSelector))return;
-      const items=Array.from(top.querySelectorAll<HTMLElement>(focusable)).filter(visible);
+      const items=Array.from(top.querySelectorAll(focusable)).filter((element):element is HTMLElement=>element instanceof HTMLElement&&visible(element));
       if(!items.length){event.preventDefault();top.focus();return}
       const first=items[0],last=items[items.length-1],current=document.activeElement;
       if(event.shiftKey&&(current===first||!top.contains(current))){event.preventDefault();last.focus()}
       else if(!event.shiftKey&&(current===last||!top.contains(current))){event.preventDefault();first.focus()}
     };
     const onFocusIn=(event:FocusEvent)=>{
-      const top=getLayers().at(-1);
+      const layers=getLayers();
+      const top=layers[layers.length-1];
       if(top?.matches(modalSelector)&&event.target instanceof Node&&!top.contains(event.target))firstTarget(top).focus({preventScroll:true});
     };
     const observer=new MutationObserver(sync);
