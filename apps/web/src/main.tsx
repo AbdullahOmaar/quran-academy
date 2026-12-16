@@ -5,6 +5,7 @@ import App from './App'
 import './styles.css'
 import './design-system.css'
 import './bottom-sheet-standard.css'
+import { recordSafeMonitoringEvent } from './lib/safe-monitoring.mjs'
 
 class AppErrorBoundary extends Component<{children:ReactNode},{error:Error|null}> {
   state={error:null as Error|null}
@@ -170,6 +171,13 @@ function OverlayFocusPolicy(){
 
 function PwaRuntime(){
   useEffect(()=>{
+    const release=document.querySelector('meta[name="wird-release"]')?.getAttribute('content')||'unknown';
+    const capture=(kind:'client_error'|'unhandled_rejection'|'health_check')=>recordSafeMonitoringEvent({kind,pathname:window.location.pathname,release});
+    capture('health_check');
+    const onError=()=>capture('client_error');
+    const onRejection=()=>capture('unhandled_rejection');
+    window.addEventListener('error',onError);
+    window.addEventListener('unhandledrejection',onRejection);
     if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});
     const id='wird-offline-status';
     const update=()=>{
@@ -181,7 +189,7 @@ function PwaRuntime(){
       }else banner?.remove();
     };
     window.addEventListener('online',update);window.addEventListener('offline',update);update();
-    return()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update);document.getElementById(id)?.remove()};
+    return()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update);window.removeEventListener('error',onError);window.removeEventListener('unhandledrejection',onRejection);document.getElementById(id)?.remove()};
   },[]);
   return null;
 }
@@ -191,7 +199,7 @@ function ReleaseHealth(){
   const [release,setRelease]=useState({version:'…',sha:'…'});
   useEffect(()=>{let active=true;fetch('/version.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{if(active)setRelease({version:String(data.version||'unknown'),sha:String(data.sha||'unknown')})}).catch(()=>{if(active)setRelease({version:'unknown',sha:'unavailable'})});return()=>{active=false}},[]);
   if(!location.pathname.startsWith('/admin'))return null;
-  return <aside aria-label="حالة الإصدار" style={{position:'fixed',zIndex:40,bottom:'calc(78px + env(safe-area-inset-bottom))',insetInlineStart:12,padding:'6px 9px',borderRadius:9,background:'var(--ui-surface,#fffefa)',border:'1px solid var(--ui-border,#e6e8df)',color:'var(--ui-muted,#71827a)',fontSize:10,direction:'ltr',maxWidth:'calc(100vw - 24px)'}}>v{release.version} · {release.sha.slice(0,8)} · Supabase/Functions: owner check</aside>;
+  return <aside aria-label="حالة الإصدار" style={{position:'fixed',zIndex:40,bottom:'calc(78px + env(safe-area-inset-bottom))',insetInlineStart:12,padding:'6px 9px',borderRadius:9,background:'var(--ui-surface,#fffefa)',border:'1px solid var(--ui-border,#e6e8df)',color:'var(--ui-muted,#71827a)',fontSize:10,direction:'ltr',maxWidth:'calc(100vw - 24px)'}}>v{release.version} · {release.sha.slice(0,8)} · Supabase/Functions: BLOCKED-OWNER</aside>;
 }
 
 const root=document.getElementById('root')
