@@ -15,7 +15,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,6 +33,9 @@ jobs:
           VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
       - run: npm run check
         working-directory: apps/web
+      - name: Record exact production bundle for post-deploy visual verification
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const html=fs.readFileSync('apps/web/dist/index.html','utf8'); const match=html.match(/<script\\b[^>]*\\bsrc=([\"'])(.*?)\\1/i); if(!match) throw new Error('Production build has no JS entry bundle'); fs.appendFileSync(process.env.GITHUB_ENV, 'LIVE_EXPECTED_BUNDLE='+new URL(match[2], 'https://wirdacademy.pages.dev').pathname+'\\n');"
       - name: Compare current production bundle with this exact PR build
         if: github.event_name == 'pull_request'
         continue-on-error: true
@@ -50,7 +53,7 @@ jobs:
         run: node --check scripts/live-filled-demo-390.mjs
         working-directory: apps/web
       - name: Syntax-check live desktop verification scripts
-        run: node --check scripts/live-home-desktop-english.mjs && node --check scripts/live-g3-desktop-english.mjs
+        run: node --check scripts/live-home-desktop-english.mjs && node --check scripts/live-g3-desktop-english.mjs && node --check scripts/audio-player-visual.mjs && node --check scripts/bottom-sheet-visual.mjs
         working-directory: apps/web
       - name: Syntax-check persistent shell navigation verification
         run: node --check scripts/persistent-shell-navigation.mjs
@@ -83,6 +86,9 @@ jobs:
       - name: Capture responsive profile screenshots and assert shell geometry
         run: node scripts/visual-layout.mjs
         working-directory: apps/web
+      - name: Verify all shared Bottom Sheets remain above persistent navigation at 390px
+        run: node scripts/bottom-sheet-visual.mjs
+        working-directory: apps/web
       - name: Verify persistent role shell and directional mobile navigation at 390px
         run: node scripts/persistent-shell-navigation.mjs
         working-directory: apps/web
@@ -106,6 +112,9 @@ jobs:
       - name: Run full student-teacher-admin journey
         timeout-minutes: 12
         run: node scripts/scenario-flow.mjs
+        working-directory: apps/web
+      - name: Verify audio catalogue queue and no-autoplay at 390px
+        run: node scripts/audio-player-visual.mjs
         working-directory: apps/web
       - name: Prove seeded demo homework visibility for student, teacher and admin at 390px
         run: node scripts/homework-demo-role-visibility.mjs
@@ -139,5 +148,7 @@ jobs:
             apps/web/artifacts/g3-desktop-english/
             apps/web/artifacts/live-bundle-parity/
             apps/web/artifacts/homework-demo-role-visibility/
+            apps/web/artifacts/audio-player/
+            apps/web/artifacts/bottom-sheets/
           if-no-files-found: warn
           retention-days: 14

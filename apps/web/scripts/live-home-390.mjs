@@ -44,9 +44,103 @@ try {
     throw new Error('Live English 390px home assertion failed: ' + JSON.stringify(english));
   }
   await page.screenshot({ path: path.join(out, 'live-home-en-390.png'), fullPage: true });
+  await page.locator('.public-language-toggle').click();
+  await page.waitForFunction(() => document.documentElement.lang === 'ar' && document.documentElement.dir === 'rtl');
+
+  const loginResponse = await page.goto(origin + '/login', { waitUntil: 'networkidle', timeout: 45000 });
+  if (!loginResponse || loginResponse.status() !== 200) throw new Error('Live /login did not return HTTP 200: ' + loginResponse?.status());
+  await page.locator('.login-card').waitFor({ state: 'visible' });
+  const login = await page.evaluate(() => ({
+    lang: document.documentElement.lang, dir: document.documentElement.dir,
+    width: innerWidth, documentWidth: document.documentElement.scrollWidth,
+    bodyWidth: document.body.scrollWidth,
+    heading: document.querySelector('.login-card h2')?.textContent?.trim()
+  }));
+  if (login.width !== 390 || login.documentWidth > 390 || login.bodyWidth > 390) {
+    throw new Error('Live /login 390px geometry failed: ' + JSON.stringify(login));
+  }
+  await page.screenshot({ path: path.join(out, 'live-login-390.png'), fullPage: true });
+
+  const quickButtons = page.locator('.demo-access button');
+  const quickCount = await quickButtons.count();
+  let quickAccess = { status: quickCount === 0 ? 'not_exposed_in_production' : 'visible', count: quickCount, roles: [] };
+  if (quickCount !== 0 && quickCount !== 3) throw new Error('Expected either zero or all three quick demo buttons; found ' + quickCount);
+  if (quickCount === 3) {
+    const roles = [
+      { key: 'student', label: 'الطالب', route: '/student' },
+      { key: 'teacher', label: 'المعلم', route: '/teacher' },
+      { key: 'admin', label: 'الأدمن', route: '/admin' }
+    ];
+    for (const role of roles) {
+      await page.evaluate(() => sessionStorage.clear());
+      await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
+      const button = page.locator('.demo-access button').filter({ hasText: role.label }).first();
+      await button.waitFor({ state: 'visible' });
+      await button.click();
+      await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 12000 });
+      await page.locator('.app-topbar .top-actions').waitFor({ state: 'visible' });
+      const routeMetrics = await page.evaluate(() => ({
+        width: innerWidth, documentWidth: document.documentElement.scrollWidth,
+        bodyWidth: document.body.scrollWidth, route: location.pathname
+      }));
+      if (routeMetrics.width !== 390 || routeMetrics.documentWidth > 390 || routeMetrics.bodyWidth > 390) {
+        throw new Error('Quick demo ' + role.key + ' route overflowed at 390px: ' + JSON.stringify(routeMetrics));
+      }
+      await page.screenshot({ path: path.join(out, 'quick-access-' + role.key + '-390.png'), fullPage: true });
+      quickAccess.roles.push({ ...role, routeMetrics });
+    }
+    quickAccess.status = 'all_three_visible_and_navigable';
+  }
+  let liveBottomSheet = { status: 'skipped_not_post_deploy_main' };
+  if (process.env.GITHUB_EVENT_NAME === 'push' && process.env.GITHUB_REF === 'refs/heads/main') {
+    const expectedBundle = process.env.LIVE_EXPECTED_BUNDLE;
+    if (!expectedBundle) throw new Error('Missing exact production bundle path for post-deploy live sheet verification.');
+    let observedBundles = [];
+    let deployed = false;
+    for (let attempt = 0; attempt < 48; attempt++) {
+      const liveIndex = await page.request.get(origin + '/?__wird_post_deploy=' + Date.now() + '-' + attempt, { timeout: 20000 });
+      if (liveIndex.ok()) {
+        const html = await liveIndex.text();
+        observedBundles = [...html.matchAll(/<script\b[^>]*\bsrc=(["'])(.*?)\1/gi)].map(match => new URL(match[2], origin).pathname);
+        if (observedBundles.includes(expectedBundle)) { deployed = true; break; }
+      }
+      await new Promise(resolve => setTimeout(resolve, 10000));
+    }
+    if (!deployed) throw new Error('Cloudflare Pages did not publish the exact main bundle within 8 minutes: ' + JSON.stringify({ expectedBundle, observedBundles }));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(origin + '/admin?tab=notifications', { waitUntil: 'networkidle', timeout: 45000 });
+    await page.locator('.app-topbar .top-actions').waitFor({ state: 'visible' });
+    const sendSummary = page.locator('details.form-disclosure > summary').filter({ hasText: 'إرسال إشعار' }).first();
+    await sendSummary.waitFor({ state: 'visible' });
+    await sendSummary.click();
+    const sheet = page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').first();
+    await sheet.waitFor({ state: 'visible' });
+    const geometry = await sheet.evaluate(node => {
+      const rect = node.getBoundingClientRect();
+      const form = node.querySelector(':scope > form');
+      const formRect = form.getBoundingClientRect();
+      const nav = document.querySelector('.mobile-bottom-nav');
+      const navRect = nav.getBoundingClientRect();
+      const navPoint = document.elementFromPoint(navRect.left + navRect.width / 2, navRect.top + navRect.height / 2);
+      const style = getComputedStyle(form);
+      return {
+        viewport: innerWidth,
+        overlay: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width },
+        form: { left: formRect.left, right: formRect.right, bottom: formRect.bottom, overflowY: style.overflowY, overscroll: style.overscrollBehavior, scrollHeight: form.scrollHeight, clientHeight: form.clientHeight },
+        bottomNav: { top: navRect.top, bottom: navRect.bottom, visible: getComputedStyle(nav).display !== 'none' && getComputedStyle(nav).visibility !== 'hidden' },
+        bottomNavReceivesHit: Boolean(navPoint && (navPoint === nav || nav.contains(navPoint)))
+      };
+    });
+    if (geometry.viewport !== 390 || Math.abs(geometry.overlay.left) > 1 || Math.abs(geometry.overlay.right - 390) > 1 || Math.abs(geometry.form.bottom - geometry.bottomNav.top) > 2 || geometry.form.overflowY !== 'auto' || geometry.form.overscroll !== 'contain' || !geometry.bottomNav.visible || !geometry.bottomNavReceivesHit) {
+      throw new Error('Live admin Bottom Sheet violates the owner 390px contract: ' + JSON.stringify(geometry));
+    }
+    await page.screenshot({ path: path.join(out, 'live-admin-notifications-sheet-390.png'), fullPage: false });
+    liveBottomSheet = { status: 'passed', expectedBundle, observedBundles, geometry };
+    await page.keyboard.press('Escape');
+  }
   if (errors.length) throw new Error('Live page runtime errors: ' + JSON.stringify(errors));
-  fs.writeFileSync(path.join(out, 'live-home-390.json'), JSON.stringify({ origin, status: response.status(), scriptBundles, arabic, english, errors }, null, 2));
-  console.log('LIVE 390 PROOF PASS', { origin, status: response.status(), scriptBundles, arabic, english });
+  fs.writeFileSync(path.join(out, 'live-home-390.json'), JSON.stringify({ origin, status: response.status(), scriptBundles, arabic, english, login, quickAccess, liveBottomSheet, errors }, null, 2));
+  console.log('LIVE 390 PROOF PASS', { origin, status: response.status(), scriptBundles, arabic, english, login, quickAccess, liveBottomSheet });
 } finally {
   await page.close();
   await browser.close();
