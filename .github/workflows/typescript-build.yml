@@ -164,5 +164,7 @@ jobs:
             apps/web/artifacts/audio-player/
             apps/web/artifacts/bottom-sheets/
             apps/web/artifacts/accessibility-axe-390/
+            apps/web/artifacts/pwa-offline-390/
+            apps/web/artifacts/asset-optimization-report.json
           if-no-files-found: warn
           retention-days: 14
