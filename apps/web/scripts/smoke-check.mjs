@@ -421,7 +421,7 @@ assert.ok(scenario.includes("top-avatar-button")&&scenario.includes("drawer-prof
 const reportService=readFileSync('src/lib/sync.tsx','utf8');
 const reportMigration=readFileSync('../../supabase/migrations/20261216020000_os220_221_report_provenance.sql','utf8');
 assert.ok(reportService.includes('loadAcademyReports')&&reportService.includes("rpc('academy_report_snapshot'")&&reportService.includes("from('invoices')")&&reportService.includes("from('payments')")&&reportMigration.includes('quran_academy.academy_report_snapshot')&&reportMigration.includes('quran_academy.sessions')&&reportMigration.includes('quran_academy.attendance')&&reportMigration.includes('quran_academy.recitation_assessments'),'Cloud reports must aggregate normalized academy tables through the authorized report snapshot RPC.');
-assert.ok(app.includes('loadAcademyReports()')&&app.includes('تعذر التحقق من المصدر السحابي')&&app.includes('المصدر: الجداول الموحدة'),'Authenticated reports must distinguish cloud data from local demo data and never silently label local data as cloud.');
+assert.ok(app.includes('loadAcademyReports()')&&app.includes('المصدر السحابي غير متاح')&&app.includes('سجلات الأكاديمية السحابية الموثقة')&&app.includes('ملخص محلي على هذا الجهاز، وليس تقريرًا سحابيًا.'),'Authenticated reports must distinguish verified cloud data from device-local demo data and never silently fall back when cloud loading fails.');
 
 
 assert.ok(app.includes("catch{setError(uiText('تعذر إرسال إثبات الدفع حاليًا.")&&app.includes("catch{setPersonError(uiText('تعذر إنشاء الحساب حاليًا."),'Payment submission and account creation must use localized safe error messages.');
