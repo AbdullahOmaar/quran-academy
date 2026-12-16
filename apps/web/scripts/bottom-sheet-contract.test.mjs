@@ -37,8 +37,8 @@ assert.ok(/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation\]
 assert.ok(standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!important'), 'shared sheet is content-sized and bottom-anchored at the top edge of the bottom navigation');
 assert.ok(standard.includes('bottom:var(--wird-bottom-nav-height)!important'), 'profile and lesson sheets rise from above the bottom navigation');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav'), 'the mobile navigation remains visible for ordinary sheets');
-const sheetNavRule = standard.split('body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav{')[1]?.split('}')[0] || '';
-assert.ok(standard.includes('z-index:1200!important') && sheetNavRule.includes('z-index:1302!important'), 'mobile navigation elevates above the sheet only while it is open, preserving drawer interactions otherwise');
+assert.ok(standard.includes('.mobile-bottom-nav{\\n    z-index:1200!important'), 'persistent mobile navigation keeps its stable shell stacking level without covering drawer controls');
+assert.ok(standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!important'), 'the sheet ends at the top edge of the persistent navigation rather than extending behind its hit area');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav'), 'only the intentionally full-page editor may hide mobile navigation');
 assert.ok(standard.includes('.profile-edit-bottom-sheet') && standard.includes('.lesson-bottom-sheet[open]'), 'profile and lesson surfaces share the same standard');
 assert.ok(standard.includes('.notification-popover') && standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!important') && standard.includes('z-index:1301!important'), 'mobile admin notifications rise above, never over, the persistent bottom navigation');
@@ -52,7 +52,8 @@ assert.ok(css.includes('overscroll-behavior:contain'), 'sheet scroll is containe
 assert.ok(css.includes('prefers-reduced-motion:reduce'), 'reduced-motion preference is respected');
 assert.ok(plans.includes('<details className="form-disclosure plan-editor-disclosure" open'), 'the crowded plan editor opens as a full-page form surface');
 assert.ok(plans.includes('<form className="panel plan-editor" onSubmit='), 'plan editor uses native form submission inside the shared form surface');
-assert.ok(main.includes("controls.length>=5?'page':'sheet'"), 'shared form policy promotes crowded forms to a page');
+assert.ok(main.includes("controls.length>=7?'page':'sheet'"), 'only genuinely crowded forms with seven or more controls become full pages');
+assert.ok(main.includes('Five-field workflows') && main.includes('Reserve the dedicated full-page editor'), 'five-field reschedule workflows remain bounded sheets while crowded editors retain a page surface');
 assert.ok(styles.includes('details.form-disclosure[open][data-os223-presentation="page"]'), 'full-page form presentation uses the existing OS-223 surface');
 assert.ok(app.includes('loadAcademyPlans(true)'), 'public plans are loaded dynamically from active admin-managed plans');
 assert.ok(sync.includes(".from('plans').select(") && sync.includes(".from('plans').update(row)") && sync.includes(".from('plans').insert(row)"), 'admin plan values are read and written through the canonical plans table');
