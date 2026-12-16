@@ -21,8 +21,17 @@ const setSessionRelativeToAcademyNow=async(id,{days=0,minutes=0,status,duration}
  row.academyTimezone=timezone;
  row.date=values.year+'-'+values.month+'-'+values.day;
  row.time=values.hour+':'+values.minute;
- if(status)row.status=status;
+ const targetMs=Date.UTC(Number(values.year),Number(values.month)-1,Number(values.day),Number(values.hour),Number(values.minute));
+ const formatter=new Intl.DateTimeFormat('en-GB',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+ const partsAt=instant=>{const parts=formatter.formatToParts(new Date(instant));const value=type=>Number(parts.find(part=>part.type===type)?.value);return{year:value('year'),month:value('month'),day:value('day'),hour:value('hour'),minute:value('minute'),second:value('second')}};
+ const offsets=new Set();for(const deltaHours of [-36,-24,-12,0,12,24,36]){const instant=targetMs+deltaHours*60*60*1000;const local=partsAt(instant);offsets.add(Date.UTC(local.year,local.month-1,local.day,local.hour,local.minute,local.second)-instant)}
+ const matches=[...offsets].map(offset=>targetMs-offset).filter(instant=>{const local=partsAt(instant);return local.year===Number(values.year)&&local.month===Number(values.month)&&local.day===Number(values.day)&&local.hour===Number(values.hour)&&local.minute===Number(values.minute)&&local.second===0});
+ if(!matches.length)throw new Error('Scheduled session fixture local time is invalid in '+timezone);
+ row.startsAt=new Date(Math.min(...matches)).toISOString();
+ const storedDuration=Number.isFinite(duration)?duration:Number(row.duration)||1;
  if(Number.isFinite(duration))row.duration=duration;
+ row.endsAt=new Date(Date.parse(row.startsAt)+Math.max(1,storedDuration)*60000).toISOString();
+ if(status)row.status=status;
  localStorage.setItem('ward-sessions-v1',JSON.stringify(rows));
 },{id,days,minutes,status,duration});
 const assertFormsClosed=async(label)=>{const states=await page.locator('details.form-disclosure').evaluateAll(nodes=>nodes.map(node=>({open:node.open,summary:node.querySelector('summary')?.textContent?.trim()})));if(states.some(item=>item.open))throw new Error(label+' forms must start closed: '+JSON.stringify(states));const first=page.locator('details.form-disclosure').first();if(await first.count()){await first.locator('summary').click();if(!(await first.evaluate(node=>node.open)))throw new Error(label+' form summary did not open the form');await page.keyboard.press('Escape');if(await first.evaluate(node=>node.open))throw new Error(label+' Escape did not close the form surface');}evidence.push('Closed-by-default form disclosures '+label+' '+states.length);};
