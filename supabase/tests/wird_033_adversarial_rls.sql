@@ -61,9 +61,9 @@ BEGIN
   SELECT count(*) INTO v_count FROM quran_academy.students WHERE id=v_other_student;
   IF v_count <> 1 THEN RAISE EXCEPTION 'second student must read own row'; END IF;
   SELECT count(*) INTO v_count FROM quran_academy.students WHERE id=v_student;
-  IF v_count <> 0 THEN RAISE EXCEPTION 'second student read another student's row'; END IF;
+  IF v_count <> 0 THEN RAISE EXCEPTION 'second student read another student\'s row'; END IF;
   SELECT count(*) INTO v_count FROM quran_academy.sessions WHERE student_id=v_student;
-  IF v_count <> 0 THEN RAISE EXCEPTION 'second student read another student's session'; END IF;
+  IF v_count <> 0 THEN RAISE EXCEPTION 'second student read another student\'s session'; END IF;
 END
 $wird033$;
 
