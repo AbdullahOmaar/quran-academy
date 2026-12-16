@@ -106,14 +106,14 @@ for (const viewport of [{name:'mobile-360',width:360,height:800},{name:'mobile-3
       if (viewport.width <= 720 && Math.abs(metrics.main.left) > tolerance) failures.push(role + '/' + viewport.name + ': mobile main has horizontal offset ' + metrics.main.left);
       if (viewport.width > 1050 && Math.abs(metrics.main.right - (viewport.width - 255)) > tolerance) failures.push(role + '/' + viewport.name + ': desktop sidebar reservation is incorrect');
       await page.screenshot({ path:path.join(out, role + '-' + viewport.name + '.png'), fullPage:true });
-      if(viewport.width===390){
+      if([360,390,768,1440].includes(viewport.width)){
         await page.locator('.top-translate-toggle').click();
         await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
         await page.waitForFunction(()=>document.querySelectorAll('.mobile-bottom-nav a').length===4&&document.querySelector('.mobile-bottom-nav')?.textContent.includes('Home'));
         const english=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.mobile-bottom-nav')?.textContent||'',drawer:document.querySelector('.side-nav')?.textContent||''}));
         if(english.lang!=='en'||english.dir!=='ltr'||english.bodyDir!=='ltr') failures.push(role+'/english-390: document language and direction did not switch');
         if(!english.nav.includes('Home')||english.nav.includes('الرئيسية')||english.drawer.includes('Overview')) failures.push(role+'/english-390: four-item primary navigation was not translated or a duplicate home link remains');
-        await page.screenshot({path:path.join(out,role+'-english-390.png'),fullPage:true});
+        await page.screenshot({path:path.join(out,role+'-english-'+viewport.name+'.png'),fullPage:true});
         // Capture the profile itself in dark mode for both student and teacher at 390px.
         await page.locator('.top-avatar-button').click();
         const profileTheme=page.locator('.theme-mode-control');
@@ -122,7 +122,7 @@ for (const viewport of [{name:'mobile-360',width:360,height:800},{name:'mobile-3
         await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark'&&document.body.dataset.theme==='dark');
         // Close the drawer so the evidence shows the dark profile itself, not a drawer overlay.
         await page.locator('.close-side').click();
-        await page.screenshot({path:path.join(out,role+'-english-dark-390.png'),fullPage:true});
+        await page.screenshot({path:path.join(out,role+'-english-dark-'+viewport.name+'.png'),fullPage:true});
         await page.locator('.top-avatar-button').click();
         await page.locator('.theme-mode-control').waitFor({state:'visible'});
         await page.locator('.theme-mode-control').click();
