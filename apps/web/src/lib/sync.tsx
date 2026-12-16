@@ -1000,6 +1000,7 @@ export async function updateAcademyUsername(targetUserId:string,username:string)
 }
 
 export type AcademyWorkspaceSnapshot = {
+ academyTimezone:string;
  people:Array<{id:string;authUserId:string;username:string;name:string;role:'طالب'|'معلم';email:string;active:boolean}>;
  groups:Array<{id:string;name:string;teacher:string;teacherId?:string;students:string[];studentIds:string[];capacity?:number;mode:'online'|'in_person'|'hybrid';days:string[];time:string;duration:number;meetingUrl:string;status:'active'|'paused'}>;
  sessions:Array<{id:string;title:string;student:string;studentId:string;teacher:string;teacherId:string;groupId?:string;date:string;time:string;duration:number;academyTimezone:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}>;
@@ -1085,7 +1086,7 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
  const learningById=new Map(learningOut.map(record=>[record.id,record]));
  const assessmentsOut:AcademyWorkspaceSnapshot['assessments']=(assessments.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,learningRecordId:r.learning_record_id,overall:r.overall_score,memorization:r.memorization_score,tajweed:r.tajweed_score,fluency:r.fluency_score,focus:r.focus_score,strengths:r.strengths||'',improvement:r.improvement_notes||'',homework:r.homework||'',createdAt:r.created_at,approvalStatus:learningById.get(r.learning_record_id)?.approvalStatus||'pending'}));
  const teacherReviewsOut:AcademyWorkspaceSnapshot['teacherReviews']=(teacherReviews.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,sessionId:r.session_id,rating:r.rating,comment:r.comment||'',isVisible:Boolean(r.is_visible),createdAt:r.created_at}));
- return {people,groups,sessions:sessionsOut,attendance:attendanceOut,learning:learningOut,assessments:assessmentsOut,teacherReviews:teacherReviewsOut};
+ return {academyTimezone,people,groups,sessions:sessionsOut,attendance:attendanceOut,learning:learningOut,assessments:assessmentsOut,teacherReviews:teacherReviewsOut};
 }
 
 export type AcademyProfileSocial = {introVideoUrl:string;playlist:Array<{id:string;title:string;url:string;isPublished:boolean}>;posts:Array<{id:string;body:string;createdAt:string;isPublished:boolean}>};

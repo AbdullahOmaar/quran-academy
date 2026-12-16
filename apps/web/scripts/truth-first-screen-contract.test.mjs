@@ -6,6 +6,7 @@ const read = (relative) => readFileSync(new URL(relative, import.meta.url), 'utf
 const app = read('../src/App.tsx');
 const sync = read('../src/lib/sync.tsx');
 const styles = read('../src/styles.css');
+const plansAdmin = read('../src/PlansAdmin.tsx');
 const secretPreflight = read('./live-demo-secrets-preflight.mjs');
 const authenticatedCapture = read('./live-filled-demo-390.mjs');
 
@@ -15,6 +16,7 @@ test('session snapshots use the academy timezone, not browser UTC', () => {
   assert.match(sync, /date:localStart\.date,time:localStart\.time/);
   assert.match(app, /academyDateTimeEpoch/);
   assert.match(app, /sessionStartEpoch/);
+  assert.match(sync, /return \\{academyTimezone,people/);
 });
 
 test('student, teacher, admin and calendar share the same live upcoming-session rule', () => {
@@ -72,7 +74,7 @@ test('session forms default to a clear sixty-minute duration', () => {
 
 test('plans remain dynamically managed by the academy admin', () => {
   assert.match(app, /loadAcademyPlans/);
-  assert.match(app, /saveAcademyPlan/);
+  assert.match(plansAdmin, /saveAcademyPlan/);
 });
 
 test('authenticated 390px proof uses owner credentials and never a localStorage login shortcut', () => {
@@ -85,4 +87,15 @@ test('authenticated 390px proof uses owner credentials and never a localStorage 
   assert.match(authenticatedCapture, /No demo\/localStorage login/);
   assert.doesNotMatch(authenticatedCapture, /localStorage\.setItem\(['"]ward-user/);
   assert.match(authenticatedCapture, /auth\/v1\/token/);
+});
+
+test('demo upcoming classes use the academy default timezone and sixty minutes', () => {
+  const groupsStart = app.indexOf('const initialGroups');
+  const sessionsStart = app.indexOf('const initialSessions');
+  const sessionsEnd = app.indexOf('const initialAttendance', sessionsStart);
+  const groups = app.slice(groupsStart, sessionsStart);
+  const sessions = app.slice(sessionsStart, sessionsEnd);
+  assert.match(groups, /duration:60/);
+  assert.match(sessions, /academyTimezone:'Africa\/Cairo'/);
+  assert.equal([...sessions.matchAll(/duration:45/g)].length, 1, 'only the completed historical sample keeps its 45-minute duration');
 });
