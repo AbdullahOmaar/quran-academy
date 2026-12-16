@@ -11,7 +11,7 @@ const css=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
 const live=readFileSync(new URL('live-filled-demo-390.mjs',import.meta.url),'utf8');
 
 test('WIRD-058 admin operations center groups today and pending decisions with direct destinations',()=>{
- assert.ok(app.includes("import AdminOperationsCenter from './AdminOperationsCenter'"));
+ assert.ok(app.includes("const AdminOperationsCenter = lazy(() => import('./AdminOperationsCenter'))"));
  assert.ok(app.includes('<AdminOperationsCenter people={people} sessions={sessions}'));
  for(const key of ['todaySessions','pendingPostponements','pendingReviews','unpaid','Overdue homework','Delivery errors'])assert.ok(center.includes(key));
  for(const tab of ["onTab('sessions')","onTab('postponements')","onTab('people')","onTab('payments')"])assert.ok(center.includes(tab));
