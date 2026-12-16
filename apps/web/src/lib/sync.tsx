@@ -823,11 +823,14 @@ export type LearningHomeworkReview = {id:string;submissionVersion:number;decisio
 export type LearningHomework = {id:string;studentId:string;teacherId:string;title:string;instructions:string|null;dueAt:string;academyTimezone:string;isLate:boolean;status:string;submission?:{id:string;submissionText:string|null;attachmentUrl:string|null;submittedAt:string;status:string;feedback:string|null;version:number;reviews:LearningHomeworkReview[]}};
 export type LearningReport = {id:string;studentId:string;periodStart:string;periodEnd:string;generatedAt:string;attendanceRate:number|null;completedSessions:number;approvedRecords:number;homeworkSubmitted:number;homeworkOverdue:number;summary:Record<string,unknown>};
 export function academyLocalDateTimeToUtc(value:string,timeZone:string):string{
- const match=/^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})$/.exec(value);
+ const match=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
  if(!match)throw new Error(localized('أدخل تاريخ ووقت تسليم صالحين.','Enter a valid homework due date and time.'));
- const [,year,month,day,hour,minute]=match.map(Number) as unknown as [string,number,number,number,number,number];
+ const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]),hour=Number(match[4]),minute=Number(match[5]);
  const target={year,month,day,hour,minute,second:0};
  const targetMs=Date.UTC(year,month-1,day,hour,minute,0);
+ const normalized=new Date(targetMs);
+ if(normalized.getUTCFullYear()!==year||normalized.getUTCMonth()+1!==month||normalized.getUTCDate()!==day||hour>23||minute>59)
+  throw new Error(localized('أدخل تاريخ ووقت تسليم صالحين.','Enter a valid homework due date and time.'));
  let formatter:Intl.DateTimeFormat;
  try{formatter=new Intl.DateTimeFormat('en-GB',{timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})}
  catch{throw new Error(localized('المنطقة الزمنية للأكاديمية غير صالحة.','The academy timezone is invalid.'))}
