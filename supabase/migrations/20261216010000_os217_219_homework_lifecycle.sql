@@ -80,7 +80,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $homework_teacher$
   select exists (
     select 1
     from quran_academy.homework_assignments a
@@ -94,7 +94,7 @@ as $
       and m.user_id = auth.uid()
       and m.is_active
   );
-$;
+$homework_teacher$;
 
 revoke all on function private.is_homework_assignment_teacher(uuid, uuid) from public, anon;
 grant execute on function private.is_homework_assignment_teacher(uuid, uuid) to authenticated;
