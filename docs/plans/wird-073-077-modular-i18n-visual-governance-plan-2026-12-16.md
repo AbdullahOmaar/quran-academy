@@ -117,3 +117,15 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 - Add a batch release-record template and a WIRD-073..077 evidence ledger with separate IMPLEMENTED / TESTED / MERGED / DEPLOYED / LIVE_VERIFIED / ACCEPTED states and OS P-3A-12 reference placeholder. Never close a row from merge alone.
 - The app README correction removes public demo passwords/accounts and contradictory blanket claims about no backend; root README is added as the canonical developer entry point. Keep Supabase integration described as partial/staged where applicable.
 - WIRD-075 must reuse the existing Playwright and live verification harnesses; expand only where a concrete missing viewport/theme/locale coverage is verified. Do not label fixtures as live sessions.
+
+
+## Reinspection after interrupted Working turn — 2026-12-16
+
+- Reused the existing branch and PR #205; no duplicate branch/PR was created. PR #200 remains untouched.
+- Current branch head at reinspection: `3ddf6914fe9b6f9861d8a1dc724d0f7a6b282720`. The earlier CSS modularization is present: six ordered CSS modules, a 7-line import entry, and source-contract tests now read the ordered aggregate.
+- Exact current comparison against `main`: `App.tsx` is byte-identical (274,846 bytes / 1,247 lines) and `lib/sync.tsx` is byte-identical (121,218 bytes / 1,520 lines). Therefore the CSS work is real, but WIRD-073 is not yet complete: the two other named giant files have not been split. Do not mark WIRD-073 accepted on CSS alone.
+- `i18n.ts` currently exposes only `ar | en`; there is no test-only pseudo locale, no missing/extra key parity gate, and no shared Intl date/number/currency migration gate evidenced yet. WIRD-074 remains open.
+- Existing `localization-matrix.mjs` already covers the three role route sets at 390px and Arabic/English + light/dark on the current demo fixture; extend it rather than replacing it. The requested 360/768/1440 matrix and explicit 390px deliberate-overflow negative test still need implementation/evidence.
+- Current exact-head checks at `3ddf6914...`: GitGuardian SUCCESS, validate SUCCESS, build IN_PROGRESS. The main build has passed npm build and npm check and is executing the existing browser visual matrix. No further code change is made until this exact-head run completes.
+- Next code plan, after current CI completes: split the independent learning-service block from `sync.tsx` behind a compatibility re-export facade (preserving exports and shared client/config semantics); extract low-coupling pure UI/domain helpers and one presentational component group from `App.tsx` into role/shared modules without changing DOM or props; add typed locale dictionary parity + test-only `qps` locale + Intl wrappers; extend existing Playwright scripts with viewport/theme/language coverage and an intentional overflow negative assertion; then correct docs and release ledger. After each logical extraction, run the narrow contracts and full npm build/check on the exact head.
+- No Supabase, secrets, auth, storage, schema, RLS, or payment data changes are authorized by this plan.
