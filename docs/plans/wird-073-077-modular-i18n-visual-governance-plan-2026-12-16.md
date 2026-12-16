@@ -108,3 +108,12 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 - Root cause is a stale source-inspection test, not missing production CSS: the profile sheet animation remains in the extracted ordered stylesheet modules.
 - Minimal behavior-preserving fix: update that test to use the same ordered-source reader already added for the other CSS contracts; assert the imported aggregate contains the existing selector. Do not re-add CSS or duplicate rules.
 - Then rerun exact-head CI. If the next failures expose other source readers that assume a monolithic CSS file, update those contracts to use the ordered aggregate rather than changing runtime styling.
+
+
+## Additional implementation sequence — WIRD-074 / WIRD-077 (before code changes)
+
+- Current `i18n.ts` already has a typed `TranslationKey` union and `Record<Language, Record<TranslationKey,string>>`; preserve that source-of-truth design.
+- Add an explicit CI parity validator that compares the key union against every shipped locale object, plus negative tests proving missing and extra keys fail. Keep test-only pseudo-locale data out of production dictionaries and visible language selectors.
+- Add a batch release-record template and a WIRD-073..077 evidence ledger with separate IMPLEMENTED / TESTED / MERGED / DEPLOYED / LIVE_VERIFIED / ACCEPTED states and OS P-3A-12 reference placeholder. Never close a row from merge alone.
+- The app README correction removes public demo passwords/accounts and contradictory blanket claims about no backend; root README is added as the canonical developer entry point. Keep Supabase integration described as partial/staged where applicable.
+- WIRD-075 must reuse the existing Playwright and live verification harnesses; expand only where a concrete missing viewport/theme/locale coverage is verified. Do not label fixtures as live sessions.
