@@ -266,3 +266,6 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 - `npm run build` now passes. The contract suite reaches `lesson-detail-contract.test.mjs` and fails because it still expects `meetingJoinLabel` to be declared in App.tsx.
 - Update this test's source aggregate to include `lib/session-utils.ts`, preserving the same role-aware copy and server-eligibility assertions. Do not move the function back or change runtime behavior.
+
+
+- The lesson-detail contract concatenates App and session-utils, but its helper declaration assertions still bind to the wrong source range in the test's route slice. Assert the exported helper declarations directly against the separate `sessionUtils` source variable; keep lesson page call-site checks scoped to the route component.
