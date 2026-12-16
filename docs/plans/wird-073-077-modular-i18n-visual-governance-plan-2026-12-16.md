@@ -254,3 +254,9 @@ Scope: one PR for WIRD-073..077. No changes to PR #200.
 
 - The PR branch's intended baseline already extracts `PublicPlans`, `PublicInquirySection`, and `PublicFaq` into `PublicSiteSections.tsx` and imports them at App.tsx line 13. The previous restoration from main duplicated those components and caused import conflicts.
 - Remove only the duplicate in-App component block; retain the existing `PublicSiteSections` import and module unchanged. This preserves the dynamic admin-managed plan catalogue and public inquiry behavior while keeping App smaller.
+
+
+## WIRD-075 locale/theme coverage across all viewports (before code change)
+
+- The all-role visual-layout loop now covers 360/390/768/1440 geometry, but its locale/theme interaction block still runs only at 390.
+- Run the same Arabic → English, light → dark profile/drawer assertions at each of the four viewports, with viewport-specific artifact names. Keep the exhaustive route-by-route localization matrix at 390 and the desktop English matrix; this adds language/theme first-screen evidence without multiplying the full route matrix fourfold.
