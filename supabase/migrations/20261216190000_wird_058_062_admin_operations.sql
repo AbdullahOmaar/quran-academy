@@ -65,7 +65,8 @@ begin
 
   academy := nullif(row_data->>'academy_id','')::uuid;
   entity := nullif(row_data->>'id','')::uuid;
-  actor := coalesce(actor,nullif(row_data->>'created_by','')::uuid,nullif(row_data->>'updated_by','')::uuid);
+  if actor is null and tg_op='INSERT' then actor := nullif(row_data->>'created_by','')::uuid; end if;
+  if actor is null and tg_op='UPDATE' then actor := nullif(row_data->>'updated_by','')::uuid; end if;
   if actor is not null and academy is not null then
     insert into quran_academy.audit_logs(
       academy_id,actor_id,action,entity_type,entity_id,before_data,after_data
