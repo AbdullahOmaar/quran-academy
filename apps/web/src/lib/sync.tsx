@@ -447,7 +447,7 @@ export async function saveAcademyTeacherAvailability(expectedTeacherId: string, 
     startsLocal: slot.startsLocal.trim().slice(0, 5),
     endsLocal: slot.endsLocal.trim().slice(0, 5),
   }))
-  if (normalized.some(slot => !Number.isInteger(slot.weekday) || slot.weekday < 0 || slot.weekday > 6 || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(slot.startsLocal) || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(slot.endsLocal) || slot.endsLocal <= slot.startsLocal)) {
+  if (normalized.some(slot => !Number.isInteger(slot.weekday) || slot.weekday < 0 || slot.weekday > 6 || !/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(slot.startsLocal) || !/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(slot.endsLocal) || slot.endsLocal <= slot.startsLocal)) {
     throw new Error(localized('راجع اليوم ووقت البداية والنهاية لكل فترة.','Check the weekday, start time, and end time for every availability window.'))
   }
   if (!normalized.length) throw new Error(localized('أضف فترة توافر واحدة على الأقل حتى لا يصبح الجدول مفتوحًا بلا قيود.','Add at least one availability window so the schedule does not become unrestricted.'))
