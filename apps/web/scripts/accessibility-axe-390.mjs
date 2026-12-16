@@ -64,6 +64,7 @@ try{
       if(!(await drawer.evaluate(el=>el.contains(document.activeElement))))failures.push(role.key+'/drawer: Shift+Tab escaped the focus trap');
       await page.keyboard.press('Escape');
       await page.waitForFunction(()=>!document.querySelector('#academy-drawer.sidebar.open'));
+      await page.waitForFunction(()=>document.querySelector('.top-avatar-button')===document.activeElement,{timeout:3000});
       const restored=await opener.evaluate(el=>el===document.activeElement);
       if(!restored)failures.push(role.key+'/drawer: focus did not return to the avatar trigger');
       await page.screenshot({path:path.join(out,role.key+'-drawer-closed-390.png'),fullPage:true});
