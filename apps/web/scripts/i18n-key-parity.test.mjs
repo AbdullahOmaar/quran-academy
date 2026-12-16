@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { inspectI18nSource, validateLocaleKeys } from './i18n-key-parity.mjs'
+import { translateTestLocale } from '../src/i18n.ts'
 
 const source=fs.readFileSync(new URL('../src/i18n.ts',import.meta.url),'utf8')
 
@@ -20,7 +21,9 @@ test('missing and extra locale keys fail the CI parity validator',()=>{
 
 test('test-only pseudo locale can be generated from keys without adding production UI components',()=>{
   const {keys}=inspectI18nSource(source)
-  const qps=Object.fromEntries(keys.map(key=>[key,'⟦'+key+'⟧']))
+  const qps=Object.fromEntries(keys.map(key=>[key,translateTestLocale('qps',key)]))
   assert.deepEqual(Object.keys(qps).sort(),[...keys].sort())
-  assert.equal(qps['nav.overview'],'⟦nav.overview⟧')
+  assert.equal(qps['nav.overview'],'［OOverview］')
+  assert.notEqual(qps['nav.overview'],translateTestLocale('en','nav.overview'))
+  assert.equal(translateTestLocale('ar','nav.overview'),'نظرة عامة')
 })
