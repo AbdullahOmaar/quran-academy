@@ -11,6 +11,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    build: { manifest: true },
     define: {
       'import.meta.env.VITE_ACADEMY_DEMO_MODE': JSON.stringify(demoMode),
       'import.meta.env.VITE_ACADEMY_DEMO_ACCESS': JSON.stringify(demoAccess),
