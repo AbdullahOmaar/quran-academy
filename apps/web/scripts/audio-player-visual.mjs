@@ -32,11 +32,12 @@ try{
  await playButtons.first().click();
  const player=card.locator('section[aria-label="مشغل التلاوة"]');
  await player.locator('audio[controls]').waitFor({state:'visible'});
- await player.getByText('Track One',{exact:true}).waitFor();
+ const selectedTitle=player.locator('div').first().locator('b');
+ if((await selectedTitle.textContent())?.trim()!=='Track One')throw new Error('Initial selected audio title is not Track One.');
  await player.getByRole('button',{name:'التالي'}).click();
- await player.getByText('Track Two',{exact:true}).waitFor();
+ if((await selectedTitle.textContent())?.trim()!=='Track Two')throw new Error('Next did not select Track Two.');
  await player.getByRole('button',{name:'السابق'}).click();
- await player.getByText('Track One',{exact:true}).waitFor();
+ if((await selectedTitle.textContent())?.trim()!=='Track One')throw new Error('Previous did not restore Track One.');
 
  const geometry=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
  if(geometry.viewport!==390||geometry.document>390||geometry.body>390)throw new Error('Audio player overflows mobile viewport: '+JSON.stringify(geometry));
