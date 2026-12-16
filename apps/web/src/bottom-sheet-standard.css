@@ -35,11 +35,6 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
     inset:0 0 var(--wird-bottom-nav-height) 0;
   }
   /* Preserve the nav for sheets, while the deliberately full-page editor may still take over. */
-  /* Fixed sheet descendants must not inherit the route transition's transformed containing block. */
-  .app-shell:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .dashboard-content,
-  .app-shell:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .route-transition{
-    animation:none!important;transform:none!important;
-  }
   body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav{
     display:grid!important;transform:none!important;opacity:1!important;pointer-events:auto!important;
   }
