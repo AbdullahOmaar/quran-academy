@@ -1117,3 +1117,12 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
 @media(max-width:760px){.admin-ops-grid{grid-template-columns:1fr 1fr}.admin-ops-card{padding:13px}.admin-ops-card>b{font-size:23px}.admin-ops-card p{font-size:11px}}
 @media(max-width:430px){.admin-ops-grid{grid-template-columns:1fr}.admin-ops-tabs button{padding:9px 12px}}
 @media(prefers-reduced-motion:reduce){.admin-ops-tabs button{scroll-behavior:auto;transition:none}}
+
+/* WIRD-063: the avatar drawer is an opaque, internally scrollable top layer. */
+#academy-drawer.sidebar{background:var(--card-bg,#fffefa)!important;opacity:1!important}
+#academy-drawer .side-nav{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#academy-drawer .side-nav a{min-height:44px}
+@media(max-width:760px){
+  .dashboard-content{padding-bottom:calc(var(--wird-bottom-nav-height,68px) + 16px)!important}
+  .app-main{padding-bottom:calc(var(--wird-bottom-nav-height,68px) + 12px)!important}
+}
