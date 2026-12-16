@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const page = readFileSync(new URL('../src/LearningModulesPage.tsx', import.meta.url), 'utf8')
+const learningMigration = readFileSync(new URL('../../../../supabase/migrations/20261214050000_loop1304_learning_modules.sql', import.meta.url), 'utf8')
 
 test('Learning contest reviews are limited to the teacher assigned students', () => {
   assert.match(page, /const visibleEntries=useMemo\(\(\)=>entries\.filter\(entry=>user\.role==='admin'\|\|\(user\.role==='teacher'\?assignedStudentIds\.includes\(entry\.studentId\):entry\.studentId===user\.id\)\)/)
@@ -32,4 +33,9 @@ test('Contest and homework reviews use closed-by-default sheets instead of brows
   assert.match(page, /className="form-disclosure"><summary>\{ar\('مراجعة التسليم','Review submission'\)\}/)
   assert.match(page, /homeworkStatusLabel\(item\.submission\?\.status\|\|item\.status\)/)
   assert.doesNotMatch(page, /window\.prompt/)
+})
+
+test('Draft contests remain hidden from students at the database policy boundary', () => {
+  assert.match(learningMigration, /contest_member_read[\s\S]*status='published' or private\.is_academy_admin\(academy_id\)/)
+  assert.match(learningMigration, /contest_admin_write[\s\S]*private\.is_academy_admin\(academy_id\)/)
 })
