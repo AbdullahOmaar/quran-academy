@@ -208,8 +208,8 @@ begin
  where id='a8000000-0000-4000-8000-000000000001';
  get diagnostics v_rows = row_count;
  if v_rows <> 0 then raise exception 'Unassigned teacher can review another teacher submission'; end if;
- if (select count(*) from quran_academy.memorization_contest_entries where id='ac000000-0000-4000-8000-000000000001') <> 0 then
-  raise exception 'Unassigned teacher can read another teacher contest entry';
+ if (select count(*) from quran_academy.memorization_contest_entries where id in ('ac000000-0000-4000-8000-000000000001','ac000000-0000-4000-8000-000000000003')) <> 0 then
+  raise exception 'Unassigned teacher can read a contest entry outside their roster';
  end if;
  if (select count(*) from quran_academy.periodic_student_reports where id='ab000000-0000-4000-8000-000000000001') <> 0 then
   raise exception 'Unassigned teacher can read another teacher periodic report';
