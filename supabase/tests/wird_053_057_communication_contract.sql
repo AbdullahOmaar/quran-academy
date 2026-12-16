@@ -34,7 +34,7 @@ begin
   from pg_policies
   where schemaname='quran_academy' and tablename='profile_posts'
     and policyname='profile_posts_owner_insert';
-  if v_check is null or v_check !~ '(NOT\\s+is_published|is_published\\s*=\\s*false)' then
+  if v_check is null or v_check !~ '(NOT[[:space:]]+is_published|is_published[[:space:]]*=[[:space:]]*false)' then
     raise exception 'WIRD-056 profile posts must be created unpublished';
   end if;
 
@@ -42,7 +42,7 @@ begin
   from pg_policies
   where schemaname='quran_academy' and tablename='profile_videos'
     and policyname='profile_videos_owner_insert';
-  if v_check is null or v_check not like '%is_published = false%' then
+  if v_check is null or v_check !~ '(NOT[[:space:]]+is_published|is_published[[:space:]]*=[[:space:]]*false)' then
     raise exception 'WIRD-056 profile videos must be created unpublished';
   end if;
 
@@ -61,7 +61,7 @@ begin
   where schemaname='quran_academy' and tablename='teacher_reviews'
     and policyname='students submit completed session teacher reviews';
   if v_check is null or v_check not like '%is_student_self%'
-     or v_check !~ '(NOT\\s+is_visible|is_visible\\s*=\\s*false)' or v_check not like '%status = ''completed''%'
+     or v_check !~ '(NOT[[:space:]]+is_visible|is_visible[[:space:]]*=[[:space:]]*false)' or v_check not like '%status = ''completed''%'
      or v_check not like '%teacher_id%' then
     raise exception 'WIRD-057 reviews must be submitted by the student for the exact teacher of a completed session and remain hidden';
   end if;
