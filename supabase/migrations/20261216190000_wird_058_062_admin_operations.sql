@@ -142,6 +142,8 @@ create table if not exists quran_academy.finance_ledger_entries (
   unique(academy_id,idempotency_key),
   check((entry_type='reversal')=(source_entry_id is not null))
 );
+alter table quran_academy.finance_ledger_entries add column if not exists payment_id uuid references quran_academy.payments(id);
+alter table quran_academy.payments add column if not exists reversed_amount numeric(12,2) not null default 0 check(reversed_amount>=0);
 create unique index if not exists finance_ledger_one_reversal_idx
   on quran_academy.finance_ledger_entries(source_entry_id)
   where source_entry_id is not null;
@@ -262,6 +264,7 @@ declare
   already_recorded uuid;
   paid_total numeric(12,2);
   ledger_id uuid;
+  payment_row_id uuid;
 begin
   if not private.is_academy_admin(p_academy_id) then
     raise exception using errcode='42501',message='academy admin access required';
@@ -286,7 +289,7 @@ begin
   if invoice_row.currency is null or invoice_row.currency !~ '^[A-Z]{3} then
     raise exception using errcode='22023',message='invoice currency must be explicitly set';
   end if;
-  select coalesce(sum(amount),0) into paid_total from quran_academy.payments
+  select coalesce(sum(amount-reversed_amount),0) into paid_total from quran_academy.payments
     where academy_id=p_academy_id and invoice_id=p_invoice_id;
   if p_amount>invoice_row.amount-paid_total then
     raise exception using errcode='22023',message='manual payment exceeds invoice balance';
@@ -297,17 +300,17 @@ begin
   ) values (
     p_academy_id,p_invoice_id,p_amount,invoice_row.currency,'manual_record',
     btrim(p_reference),(select auth.uid())
-  );
+  ) returning id into payment_row_id;
   paid_total:=paid_total+p_amount;
   update quran_academy.invoices set
     status=case when paid_total>=invoice_row.amount then 'paid' else 'partially_paid' end
     where academy_id=p_academy_id and id=p_invoice_id;
 
   insert into quran_academy.finance_ledger_entries(
-    academy_id,invoice_id,student_id,entry_type,amount,currency,reference,reason,
+    academy_id,invoice_id,student_id,payment_id,entry_type,amount,currency,reference,reason,
     idempotency_key,created_by
   ) values (
-    p_academy_id,p_invoice_id,invoice_row.student_id,'manual_receipt',p_amount,
+    p_academy_id,p_invoice_id,invoice_row.student_id,payment_row_id,'manual_receipt',p_amount,
     invoice_row.currency,btrim(p_reference),btrim(p_reason),btrim(p_idempotency_key),(select auth.uid())
   ) returning id into ledger_id;
   return ledger_id;
@@ -315,5 +318,70 @@ end;
 $;
 revoke all on function quran_academy.record_manual_invoice_payment(uuid,uuid,numeric,text,text,text) from public,anon;
 grant execute on function quran_academy.record_manual_invoice_payment(uuid,uuid,numeric,text,text,text) to authenticated;
+
+create or replace function quran_academy.reverse_manual_invoice_payment(
+  p_academy_id uuid,p_source_entry_id uuid,p_reference text,p_reason text,p_idempotency_key text
+) returns uuid
+language plpgsql
+security definer
+set search_path=''
+as $
+declare
+  source_row quran_academy.finance_ledger_entries%rowtype;
+  payment_row quran_academy.payments%rowtype;
+  paid_total numeric(12,2);
+  invoice_total numeric(12,2);
+  reversal_id uuid;
+  existing_id uuid;
+begin
+  if not private.is_academy_admin(p_academy_id) then
+    raise exception using errcode='42501',message='academy admin access required';
+  end if;
+  if length(btrim(coalesce(p_reference,''))) not between 1 and 160
+     or length(btrim(coalesce(p_reason,''))) not between 1 and 500
+     or length(btrim(coalesce(p_idempotency_key,''))) not between 8 and 180 then
+    raise exception using errcode='22023',message='invalid reversal details';
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended(p_academy_id::text||':'||btrim(p_idempotency_key),0));
+  select id into existing_id from quran_academy.finance_ledger_entries
+    where academy_id=p_academy_id and idempotency_key=btrim(p_idempotency_key);
+  if existing_id is not null then return existing_id; end if;
+
+  select * into source_row from quran_academy.finance_ledger_entries
+    where id=p_source_entry_id and academy_id=p_academy_id for update;
+  if not found or source_row.entry_type<>'manual_receipt' or source_row.payment_id is null then
+    raise exception using errcode='22023',message='original manual receipt not found';
+  end if;
+  select * into payment_row from quran_academy.payments
+    where id=source_row.payment_id and academy_id=p_academy_id for update;
+  if not found or payment_row.reversed_amount<>0 then
+    raise exception using errcode='23505',message='manual receipt already reversed';
+  end if;
+
+  update quran_academy.payments set reversed_amount=amount
+    where id=payment_row.id and academy_id=p_academy_id;
+  insert into quran_academy.finance_ledger_entries(
+    academy_id,invoice_id,student_id,payment_id,entry_type,amount,currency,reference,
+    reason,source_entry_id,idempotency_key,created_by
+  ) values (
+    p_academy_id,source_row.invoice_id,source_row.student_id,payment_row.id,'reversal',
+    -source_row.amount,source_row.currency,btrim(p_reference),btrim(p_reason),
+    source_row.id,btrim(p_idempotency_key),(select auth.uid())
+  ) returning id into reversal_id;
+
+  select amount into invoice_total from quran_academy.invoices
+    where id=source_row.invoice_id and academy_id=p_academy_id for update;
+  select coalesce(sum(amount-reversed_amount),0) into paid_total
+    from quran_academy.payments where academy_id=p_academy_id and invoice_id=source_row.invoice_id;
+  update quran_academy.invoices set status=case
+    when paid_total>=invoice_total then 'paid'
+    when paid_total>0 then 'partially_paid'
+    else 'issued' end
+    where id=source_row.invoice_id and academy_id=p_academy_id;
+  return reversal_id;
+end;
+$;
+revoke all on function quran_academy.reverse_manual_invoice_payment(uuid,uuid,text,text,text) from public,anon;
+grant execute on function quran_academy.reverse_manual_invoice_payment(uuid,uuid,text,text,text) to authenticated;
 
 commit;
