@@ -42,6 +42,7 @@ assert.ok(/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation\]
 assert.ok(standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!important'), 'shared sheet is content-sized and bottom-anchored at the top edge of the bottom navigation');
 assert.ok(standard.includes('bottom:var(--wird-bottom-nav-height)!important'), 'profile and lesson sheets rise from above the bottom navigation');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav'), 'the mobile navigation remains visible for ordinary sheets');
+assert.ok(!styles.includes('body:has(.form-disclosure[open]) .mobile-bottom-nav{display:none!important}'), 'a generic open-form rule cannot hide the persistent navigation behind a Bottom Sheet');
 assert.ok(standard.includes('.mobile-bottom-nav{') && standard.includes('position:fixed!important;z-index:2147483000!important') && standard.includes('pointer-events:auto!important;isolation:isolate!important'), 'persistent mobile navigation is a top interaction layer above the Bottom Sheet');
 assert.ok(styles.includes('body:has(#academy-drawer.sidebar.open) .mobile-bottom-nav{z-index:60!important'), 'the persistent nav yields pointer hits to an open drawer while staying above Bottom Sheets otherwise');
 assert.ok(standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!important'), 'the sheet ends at the top edge of the persistent navigation rather than extending behind its hit area');
