@@ -1126,3 +1126,8 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
   .dashboard-content{padding-bottom:calc(var(--wird-bottom-nav-height,68px) + 16px)!important}
   .app-main{padding-bottom:calc(var(--wird-bottom-nav-height,68px) + 12px)!important}
 }
+
+
+/* WIRD-067: never dim locked achievement text through parent opacity. */
+.achievement-card.locked{opacity:1!important}
+.achievement-card.locked .achievement-icon{background:#edf2ed;color:#52645a}
