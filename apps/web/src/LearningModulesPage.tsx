@@ -105,7 +105,7 @@ export default function LearningModulesPage({user,people,assignedStudentIds,demo
    {visibleEntries.length>0&&<h3 className="contest-entry-heading">{user.role==='student'?ar('مشاركاتك','Your contest entries'):ar('مشاركات الطلاب','Student entries')}</h3>}
    {visibleEntries.map(entry=>{
     const contest=contests.find(c=>c.id===entry.contestId);
-    const reviewAllowed=user.role==='teacher'&&contest?.status==='published'&&Date.now()>=new Date(contest.endsAt).getTime()&&!entry.reviewedAt;
+    const reviewAllowed=(user.role==='admin'||user.role==='teacher')&&contest?.status==='published'&&Date.now()>=new Date(contest.endsAt).getTime()&&!entry.reviewedAt;
     return <div className="contest-entry-row" key={entry.id} style={{display:'flex',justifyContent:'space-between',gap:8,alignItems:'center',borderTop:'1px solid var(--line)',paddingTop:8}}>
      <span>{nameOf(entry.studentId)} · {contest?.title||''} · {entry.score===null?ar('بانتظار التقييم','Awaiting review'):entry.score+'/100'}{entry.reviewedAt?' · '+ar('تم التقييم','Reviewed'):''}{entry.teacherNote?' · '+entry.teacherNote:''}</span>
      {reviewAllowed&&<details className="form-disclosure"><summary>{ar('تقييم','Review')}</summary><form onSubmit={e=>void reviewEntry(entry,e)} style={{display:'grid',gap:9}}><Field label={ar('الدرجة من 0 إلى 100','Score from 0 to 100')}><input style={fieldStyle} type="number" name="score" min="0" max="100" step="1" defaultValue={entry.score??''} required/></Field><Field label={ar('ملاحظة المعلم','Teacher note')}><textarea style={fieldStyle} name="note" rows={2} defaultValue={entry.teacherNote||''} maxLength={1000}/></Field><button style={actionStyle} disabled={busy}>{ar('حفظ التقييم','Save review')}</button></form></details>}
