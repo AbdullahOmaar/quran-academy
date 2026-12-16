@@ -840,9 +840,14 @@ export async function recordAcademyManualInvoicePayment(input:{invoiceId:string;
 export async function submitAcademyPaymentProof(invoiceId:string,reference:string):Promise<void>{
  const {client,academyId}=getFinanceContext();const {data:{user},error:authError}=await client.auth.getUser()
  if(authError||!user)throw new Error(localized(localized('سجّل الدخول لإرسال إثبات الدفع.','Sign in to submit payment proof.'),'Sign in to submit payment proof.'))
- const {data:invoice,error}=await client.from('invoices').select('id,student_id,amount,status').eq('academy_id',academyId).eq('id',invoiceId).single()
+ const {data:invoice,error}=await client.from('invoices').select('id,student_id,amount,status,currency').eq('academy_id',academyId).eq('id',invoiceId).single()
  if(error||!invoice)throw new Error(error?.message||localized(localized('الفاتورة غير موجودة.','The invoice was not found.'),'The invoice was not found.'))
- const {error:insertError}=await client.from('payment_submissions').insert({academy_id:academyId,invoice_id:invoice.id,student_id:invoice.student_id,amount:invoice.amount,method:'manual_transfer',reference:reference.trim(),status:'pending',submitted_by:user.id})
+ const {data:payments,error:paymentsError}=await client.from('payments').select('amount,reversed_amount').eq('academy_id',academyId).eq('invoice_id',invoiceId)
+ if(paymentsError)throw new Error(paymentsError.message)
+ const paid=(payments||[]).reduce((sum:any,row:any)=>sum+Number(row.amount||0)-Number(row.reversed_amount||0),0)
+ const remaining=Math.max(0,Number(invoice.amount)-paid)
+ if(remaining<=0)throw new Error(localized(localized('الفاتورة مسددة بالفعل.','This invoice is already settled.'),'This invoice is already settled.'))
+ const {error:insertError}=await client.from('payment_submissions').insert({academy_id:academyId,invoice_id:invoice.id,student_id:invoice.student_id,amount:remaining,method:'manual_transfer',reference:reference.trim(),status:'pending',submitted_by:user.id})
  if(insertError)throw new Error(insertError.message||localized(localized('تعذر إرسال إثبات الدفع.','Could not submit payment proof.'),'Could not submit payment proof.'))
 }
 export async function reviewAcademyPaymentProof(invoiceId:string,approve:boolean):Promise<void>{
