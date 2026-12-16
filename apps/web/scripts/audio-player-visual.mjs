@@ -30,8 +30,13 @@ try{
  const playButtons=card.getByRole('button',{name:'تشغيل'});
  if(await playButtons.count()!==2)throw new Error('Expected two synthetic queue items, got '+await playButtons.count());
  await playButtons.first().click();
- await card.locator('audio[controls]').waitFor({state:'visible'});
- await card.getByText('Track One',{exact:true}).waitFor();
+ const player=card.locator('section[aria-label="مشغل التلاوة"]');
+ await player.locator('audio[controls]').waitFor({state:'visible'});
+ await player.getByText('Track One',{exact:true}).waitFor();
+ await player.getByRole('button',{name:'التالي'}).click();
+ await player.getByText('Track Two',{exact:true}).waitFor();
+ await player.getByRole('button',{name:'السابق'}).click();
+ await player.getByText('Track One',{exact:true}).waitFor();
  await card.getByRole('button',{name:'التالي'}).click();
  await card.getByText('Track Two',{exact:true}).waitFor();
  await card.getByRole('button',{name:'السابق'}).click();
