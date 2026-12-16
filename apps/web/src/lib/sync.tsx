@@ -1296,7 +1296,7 @@ export async function loadHomeworkPrivateAttachments(assignmentId:string):Promis
    byteSize:Number(r.byte_size),objectPath:r.object_path,signedUrl:signed.signedUrl,createdAt:r.created_at};
  }));
 }
-export async function uploadHomeworkPrivateAttachment(input:{assignmentId:string;studentId:string;file:File}):Promise<void>{
+export async function uploadHomeworkPrivateAttachment(input:{assignmentId:string;studentId:string;file:File}):Promise<string>{
  const {client,academyId}=getLearningContext();const {data:{user},error:authError}=await client.auth.getUser();
  if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
  const file=input.file;if(!HOMEWORK_FILE_TYPES.has(file.type))throw new Error(localized('نوع الملف غير مسموح.','This file type is not allowed.'));
@@ -1308,6 +1308,7 @@ export async function uploadHomeworkPrivateAttachment(input:{assignmentId:string
  const {error:rowError}=await client.from('homework_attachments').insert({academy_id:academyId,assignment_id:input.assignmentId,
   student_id:input.studentId,object_path:path,file_name:file.name.slice(0,180),mime_type:file.type,byte_size:file.size,uploaded_by:user.id});
  if(rowError){await client.storage.from('homework-private').remove([path]);throw new Error(rowError.message);}
+ return path;
 }
 export async function deleteHomeworkPrivateAttachment(attachmentId:string,objectPath:string):Promise<void>{
  const {client,academyId}=getLearningContext();
