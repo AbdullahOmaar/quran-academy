@@ -20,6 +20,13 @@ test('dedicated student and teacher lesson routes are nested under their persist
  assert.match(app,/personReferenceMatches\(session\.teacher/);
  assert.match(app,/personReferenceMatches\(session\.student/);
 });
+test('upcoming-session ordering uses the canonical persisted UTC timestamps from Supabase',()=>{
+ assert.match(sessionUtils,/startsAt\?:string;endsAt\?:string/);
+ assert.match(sessionUtils,/const persisted=Date\.parse\(session\.startsAt\|\|''\)/);
+ assert.match(sessionUtils,/const persisted=Date\.parse\(session\.endsAt\|\|''\)/);
+ assert.match(sync,/startsAt:s\.starts_at,endsAt:s\.ends_at/);
+ assert.match(sessionUtils,/sessionEndEpoch\(session\)>now/);
+});
 test('class lists link into the dedicated role-specific lesson page',()=>{
  assert.ok(app.includes('to={\`/student/session/\${s.id}\`}'));
  assert.ok(app.includes('to={\`/teacher/session/\${s.id}\`}'));
