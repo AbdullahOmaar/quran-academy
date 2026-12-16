@@ -6,6 +6,7 @@ const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
 const main=readFileSync(new URL('../src/main.tsx',import.meta.url),'utf8');
 const standard=readFileSync(new URL('../src/bottom-sheet-standard.css',import.meta.url),'utf8');
 const sync=readFileSync(new URL('../src/lib/sync.tsx',import.meta.url),'utf8');
+const availability=readFileSync(new URL('../src/lib/teacher-availability.ts',import.meta.url),'utf8');
 const design=readFileSync(new URL('../src/design-system.css',import.meta.url),'utf8');
 
 test('WIRD-063 closes only the highest overlay and names the drawer/dialog landmarks',()=>{
@@ -84,13 +85,13 @@ test('student receives the administration response on a postponement request',()
 
 
 test('teacher weekly availability is persisted through authenticated RLS-scoped rows',()=>{
-  assert.match(sync,/async function getTeacherAvailabilityContext\(expectedTeacherId: string\)/);
-  assert.match(sync,/membership\.role !== 'teacher'/);
-  assert.match(sync,/from\('teacher_availability'\)/);
+  assert.match(availability,/async function getTeacherAvailabilityContext\(expectedTeacherId: string\)/);
+  assert.match(availability,/membership\.role !== 'teacher'/);
+  assert.match(availability,/from\('teacher_availability'\)/);
   assert.ok(sync.includes('/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(slot.startsLocal)'),'time input validation accepts real HH:mm values');
-  assert.match(sync,/upsert\(rows, \{ onConflict: 'academy_id,teacher_id,weekday,starts_local,ends_local' \}\)/);
-  assert.match(sync,/availability windows overlap|overlap on the same day/i);
-  assert.match(sync,/Add at least one availability window/);
+  assert.match(availability,/upsert\(rows, \{ onConflict: 'academy_id,teacher_id,weekday,starts_local,ends_local' \}\)/);
+  assert.match(availability,/availability windows overlap|overlap on the same day/i);
+  assert.match(availability,/Add at least one availability window/);
   assert.ok(app.includes('function TeacherAvailabilityEditor({teacherId,enabled}:{teacherId:string;enabled:boolean})'));
   assert.ok(app.includes('<TeacherAvailabilityEditor teacherId={user.id} enabled={Boolean(user.authUserId)&&isAcademyAuthConfigured()}/>'));
   assert.ok(app.includes('teacher-availability-page')&&app.includes("tab==='availability'")&&!app.includes('teacher-availability-disclosure'),'crowded weekly availability uses its dedicated page instead of a Bottom Sheet');
