@@ -33,6 +33,9 @@ jobs:
           VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
       - run: npm run check
         working-directory: apps/web
+      - name: Record exact production bundle for post-deploy visual verification
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const html=fs.readFileSync('apps/web/dist/index.html','utf8'); const match=html.match(/<script\\b[^>]*\\bsrc=([\"'])(.*?)\\1/i); if(!match) throw new Error('Production build has no JS entry bundle'); fs.appendFileSync(process.env.GITHUB_ENV, 'LIVE_EXPECTED_BUNDLE='+new URL(match[2], 'https://wirdacademy.pages.dev').pathname+'\\n');"
       - name: Compare current production bundle with this exact PR build
         if: github.event_name == 'pull_request'
         continue-on-error: true
