@@ -456,6 +456,13 @@ function AppShell({user,onLogout,children,sessions,workspaceState,workspaceError
  useEffect(()=>{setBottomNavVisible(true);lastScrollY.current=window.scrollY},[location.pathname])
  const [mobile,setMobile]=useState(false)
  const [notificationsOpen,setNotificationsOpen]=useState(false)
+ const previousMobile=useRef(false)
+ useEffect(()=>{
+  if(previousMobile.current&&!mobile){
+   requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('.top-avatar-button')?.focus({preventScroll:true}))
+  }
+  previousMobile.current=mobile
+ },[mobile])
  useEffect(()=>{
   const onKeyDown=(event:KeyboardEvent)=>{
    if(event.key!=='Escape')return;
