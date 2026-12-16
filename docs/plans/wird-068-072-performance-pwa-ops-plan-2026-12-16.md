@@ -210,3 +210,12 @@ Correction plan:
 The timestamps show the student learning route was opened at 18:42:24.56 and the entries assertion ran at 18:42:25.60, immediately after navigation. `LearningModulesPage` reads the demo fixture in a React `useEffect` and only then renders `.contest-entry-row`; unlike the teacher assertion, the student assertion did not wait for that async render. The hard-coded contest dates are not the cause: `visibleEntries` scopes by student ID and does not filter entries by contest date.
 
 Correction: wait for the expected student contest row to become visible (bounded 8s) and the periodic report row before reading either list. Keep exact self-only and private teacher-note assertions unchanged.
+
+## Eleventh CI correction — admin learning data hydration race
+
+At exact head `be34d52877855df0336691be5fc5621bf87c77c6`, the new student waits allowed the student self-only assertions to pass. The full scenario then reached the admin learning route and failed at `Academy admin must see all academy contest entries: []`. The admin assertion also reads `LearningModulesPage` immediately after route navigation, before its demo-data `useEffect` completes.
+
+Correction plan:
+1. Add bounded waits for the expected two admin contest rows and two periodic-report rows before collecting their text.
+2. Keep the exact two-entry academy-wide assertions and review-action count unchanged.
+3. Rerun exact-head full build and validation; continue correcting only verified failures, never bypass the journey.
