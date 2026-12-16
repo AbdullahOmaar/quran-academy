@@ -11,6 +11,7 @@ const main = readFileSync('src/main.tsx', 'utf8');
 const plans = readFileSync('src/PlansAdmin.tsx', 'utf8');
 const syncPublic = readFileSync('src/lib/sync-public.ts', 'utf8');
 const liveSheetTest = readFileSync('scripts/live-home-390.mjs', 'utf8');
+const workflow = readFileSync('../../.github/workflows/typescript-build.yml', 'utf8');
 const forms = app.split('<details className="form-disclosure').length - 1;
 assert.equal(forms, 13, 'all 13 form disclosures, including teacher weekly availability, are covered');
 const profileSheetContract = app.includes('profile-edit-bottom-sheet') && app.includes('<section className="profile-edit-bottom-sheet"');
@@ -33,6 +34,7 @@ assert.ok(standard.includes('calc(80dvh - 64px)'), 'the shared form sheet cap ac
 assert.ok(standard.includes('overflow-y:auto'), 'sheet content scrolls internally');
 assert.ok(liveSheetTest.includes('liveSheetScrollProbe') && liveSheetTest.includes('form.scrollTop = form.scrollHeight') && liveSheetTest.includes('scrollTop <= 0'), 'live 390px Bottom Sheet fixture forces overflow and rejects a non-moving internal scroll container');
 assert.ok(liveSheetTest.includes('process.env.LIVE_EXPECTED_BUNDLE || new URL(builtScript[2], origin).pathname'), 'live bundle parity prefers the production bundle recorded before the demo-fixture build');
+assert.ok(workflow.includes('Record exact production bundle for post-deploy verification') && workflow.indexOf('Record exact production bundle for post-deploy verification') < workflow.indexOf('Build explicit demo fixture bundle') && workflow.includes('LIVE_EXPECTED_BUNDLE='), 'workflow records the production bundle before the demo fixture overwrites dist');
 assert.ok(liveSheetTest.includes('navPointInfo') && liveSheetTest.includes('navRectAtScroll'), 'live scroll failures record the actual nav hit target and nav geometry after scrolling');
 assert.ok(liveSheetTest.includes('maxAllowedHeight: innerHeight * 0.8') && liveSheetTest.includes('geometry.overlay.height > geometry.overlay.maxAllowedHeight'), 'live 390px verification rejects a sheet taller than eighty percent of the viewport');
 assert.ok(standard.includes('--wird-bottom-nav-height'), 'the persistent navigation height is the shared sheet clearance token');
