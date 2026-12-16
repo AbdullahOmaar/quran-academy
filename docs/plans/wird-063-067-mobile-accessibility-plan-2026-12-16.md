@@ -116,3 +116,8 @@ Exact-head run `49862463715` / job `153650672132` confirms build and preview sta
 - Teacher topbar handle `bdi.topbar-username`: `#748078` on `#fffefa`, 4.07:1.
 
 The prior generic selectors did not match the actual component-owned selectors with enough specificity. Next change is deliberately narrow: set `.achievement-card small` and `.topbar-username` to an accessible dark muted foreground in light mode, retain the existing dark theme tokens, then rerun the full exact-head build/check/390px axe matrix. The focus-return wait now passes for both student and teacher drawer states; no focus assertion was reported. No test threshold is relaxed.
+
+
+## Fourth corrective pass — composited opacity root cause (2026-12-16)
+
+Latest run `49863382356` passed production build and full `npm run check`, and the drawer focus-return assertions no longer appear. Axe still flags only the locked student achievement caption. Inspection confirms the caption is inside `.achievement-card.locked`, whose legacy `opacity:.72` composites every child foreground against white; setting the child color alone cannot achieve 4.5:1. Correct the root cause by removing opacity from the locked card and keep the visual state distinct through its existing lock/status styling and muted foreground, not translucent text. Re-run full CI; do not weaken axe.
