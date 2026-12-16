@@ -14,7 +14,7 @@ assert.equal(forms, 12, 'all 12 remaining form disclosures, including social-pro
 const profileSheetContract = app.includes('profile-edit-bottom-sheet') && app.includes('<AnimatePresence>{editing&&');
 assert.ok(profileSheetContract, 'profile editor uses its own full-width Framer Motion bottom sheet');
 assert.ok(app.includes('createPortal(<AnimatePresence>') && app.includes('document.body)'), 'profile sheet and backdrop are portaled to the viewport layer, outside transformed dashboard ancestors');
-const studentRowStart=app.slice(app.indexOf('function StudentRow('),app.indexOf('\nfunction AdminPage',app.indexOf('function StudentRow(')));
+const studentRowStart=app.slice(app.indexOf('function StudentRow('),app.indexOf('\\nfunction AdminPage',app.indexOf('function StudentRow(')));
 assert.ok(studentRowStart.includes('<button type="button" className="student-profile-summary" onClick={onProfile}') && studentRowStart.includes('className="student-profile-average"'), 'the complete student information area, including the recorded average, opens the student profile');
 assert.ok(studentRowStart.includes('<button type="button" className="plain-link" onClick={onView}'), 'assessment history remains a separate action inside the student card');
 assert.ok(app.includes('onProfile={()=>setViewedStudent(p)}') && app.includes('<StudentProfileView student={viewedStudent}'), 'student profile action opens the selected student profile rather than the teacher own profile');
@@ -30,13 +30,14 @@ assert.ok(main.includes("import './bottom-sheet-standard.css'"), 'the final shar
 assert.ok(standard.includes('calc(80dvh - 64px)'), 'the shared form sheet cap accounts for its 64px header so the complete sheet stays within 80dvh');
 assert.ok(standard.includes('overflow-y:auto'), 'sheet content scrolls internally');
 assert.ok(liveSheetTest.includes('liveSheetScrollProbe') && liveSheetTest.includes('form.scrollTop = form.scrollHeight') && liveSheetTest.includes('scrollTop <= 0'), 'live 390px Bottom Sheet fixture forces overflow and rejects a non-moving internal scroll container');
+assert.ok(liveSheetTest.includes('process.env.LIVE_EXPECTED_BUNDLE || new URL(builtScript[2], origin).pathname'), 'live bundle parity prefers the production bundle recorded before the demo-fixture build');
 assert.ok(standard.includes('--wird-bottom-nav-height'), 'the persistent navigation height is the shared sheet clearance token');
-assert.ok(/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation\]\) \.route-transition\s*\{\s*transform:none!important;\s*\}/.test(standard), 'both sheet and full-page disclosures remove the Framer Motion transform that would redefine their fixed viewport containing block');
+assert.ok(/body:has\\(details\\.form-disclosure\\[open\\]\\[data-os223-presentation\\]\\) \\.route-transition\\s*\\{\\s*transform:none!important;\\s*\\}/.test(standard), 'both sheet and full-page disclosures remove the Framer Motion transform that would redefine their fixed viewport containing block');
 assert.ok(standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!important'), 'shared sheet is content-sized and bottom-anchored at the top edge of the bottom navigation');
 assert.ok(standard.includes('bottom:var(--wird-bottom-nav-height)!important'), 'profile and lesson sheets rise from above the bottom navigation');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav'), 'the mobile navigation remains visible for ordinary sheets');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav'), 'only the intentionally full-page editor may hide mobile navigation');
-assert.ok(standard.includes('.profile-edit-bottom-sheet') && standard.includes('.lesson-bottom-sheet[open]'), 'profile and lesson surfaces share the same standard');
+assert.ok(standard.includes('.profile-edit-bottom-sheet') && standard.includes('.lesson-bottom-sheet[open]'), 'profile and lesson sheets share the same standard');
 assert.ok(standard.includes('.notification-popover') && standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!important') && standard.includes('z-index:1301!important'), 'mobile admin notifications rise above, never over, the persistent bottom navigation');
 assert.ok(standard.includes('body:has(.lesson-bottom-sheet[open])::before') && standard.includes('box-shadow:0 -12px 40px'), 'lesson backdrop stops above the bottom navigation instead of using a full-screen spread shadow');
 assert.ok(app.includes("const attendanceSheet=<details") && app.includes("const recitationSheet=<details") && app.includes("{activeSheet==='attendance'?createPortal(attendanceSheet,document.body):attendanceSheet}") && app.includes("{activeSheet==='recitation'?createPortal(recitationSheet,document.body):recitationSheet}"), 'only the active lesson sheet is portaled; inactive summaries stay in the original action panel');
@@ -53,7 +54,7 @@ assert.ok(styles.includes('details.form-disclosure[open][data-os223-presentation
 assert.ok(app.includes('loadAcademyPlans(true)'), 'public plans are loaded dynamically from active admin-managed plans');
 assert.ok(sync.includes(".from('plans').select(") && sync.includes(".from('plans').update(row)") && sync.includes(".from('plans').insert(row)"), 'admin plan values are read and written through the canonical plans table');
 const subscriptionTable = plans.split('<div className="panel plan-subscriptions">')[1] || '';
-assert.equal((subscriptionTable.match(/onClick=\{\(\)=>void consume\(s\.studentId\)\}/g) || []).length, 1, 'each subscription row exposes exactly one session-deduction action');
-assert.doesNotMatch(subscriptionTable, /deducting===s\.studentId|void deduct\(s\.studentId\)/, 'duplicate session-deduction controls are not rendered');
-assert.doesNotMatch(plans, /e instanceof Error\?e\.message/, 'plan administration does not expose raw backend errors');
+assert.equal((subscriptionTable.match(/onClick=\\{\\(\\)=>void consume\\(s\\.studentId\\)\\}/g) || []).length, 1, 'each subscription row exposes exactly one session-deduction action');
+assert.doesNotMatch(subscriptionTable, /deducting===s\\.studentId|void deduct\\(s\\.studentId\\)/, 'duplicate session-deduction controls are not rendered');
+assert.doesNotMatch(plans, /e instanceof Error\\?e\\.message/, 'plan administration does not expose raw backend errors');
 console.log('PASS: all form disclosures, the plan editor full-page surface, and admin-managed dynamic pricing follow the shared contract.');
