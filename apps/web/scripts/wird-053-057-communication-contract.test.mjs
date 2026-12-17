@@ -77,3 +77,24 @@ test('WIRD-023 chat codec preserves legacy messages and scopes read state to ser
   assert.ok(model.includes('chat:v2') && model.includes('chat:v1'));
   assert.ok(model.includes("read:current[3]==='read'"));
 });
+
+test('WIRD-024 profile videos keep unpublished rows private at the RLS boundary', () => {
+  const privacyMigration = readFileSync(new URL('../../../supabase/migrations/20261217110000_wird_024_profile_video_privacy.sql', import.meta.url), 'utf8');
+  const sqlContract = readFileSync(new URL('../../../supabase/tests/wird_053_057_communication_contract.sql', import.meta.url), 'utf8');
+  assert.ok(privacyMigration.includes('drop policy if exists profile_videos_member_read'));
+  assert.ok(privacyMigration.includes('private.is_academy_admin(academy_id)'));
+  assert.ok(privacyMigration.includes('owner_user_id=(select auth.uid())'));
+  assert.ok(privacyMigration.includes('is_published'));
+  assert.ok(privacyMigration.includes('m.is_active'));
+  assert.ok(privacyMigration.includes('revoke all on quran_academy.profile_posts,quran_academy.profile_videos from public,anon'));
+  assert.ok(sqlContract.includes('WIRD-024 profile videos must be visible only to owner/admin'));
+  assert.ok(sqlContract.includes("has_table_privilege('anon','quran_academy.profile_videos','SELECT')"));
+});
+
+test('WIRD-024 owner sees intro-video moderation state and the profile explains the private audience', () => {
+  assert.ok(sync.includes('introVideoIsPublished'));
+  assert.ok(sync.includes('introVideoIsPublished:Boolean(intro?.is_published)'));
+  assert.ok(app.includes("social.introVideoIsPublished===false"));
+  assert.ok(app.includes('المسودات وصور/فيديوهات الملف'));
+  assert.ok(app.includes('Drafts and profile videos'));
+});
