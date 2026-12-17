@@ -479,7 +479,8 @@ try{
  await page.goto(origin+'/student?tab=evaluations',{waitUntil:'domcontentloaded'});
  await check('Student sees teacher assessment and submits teacher review',async()=>{
   await page.getByRole('heading',{name:'تقييمات المعلم'}).waitFor();
-  await page.getByText('جيد جدًا').first().waitFor();
+  await page.getByText('ممتاز').first().waitFor();
+  if(await page.getByText('جيد جدًا').count())throw new Error('Student يوسف محمد must not see the separate assessment belonging to مريم علي.');
   await page.getByText('لا يتيح حساب الطالب إنشاء أو تعديل تقييم أكاديمي.').waitFor();
   if(await page.getByText('قيّم معلمك بعد الحصة').count())throw new Error('Student must not be able to create academic evaluations or rate a teacher from the evaluations workflow');
   if(await page.getByRole('button',{name:/إرسال التقييم/}).count())throw new Error('Student evaluation submission control must not exist');
