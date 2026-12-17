@@ -205,6 +205,7 @@ export type SyncedAcademyChatMessage = {
   senderId: string
   body: string
   createdAt: string
+  readAt: string | null
   isOwn: boolean
 }
 
@@ -237,14 +238,19 @@ async function getAcademyChatContext(studentId: string, teacherId: string): Prom
 
 export async function loadAcademyChatMessages(studentId: string, teacherId: string): Promise<SyncedAcademyChatMessage[]> {
   const context = await getAcademyChatContext(studentId, teacherId)
+  const { error: receiptError } = await context.client.rpc('mark_conversation_messages_read', {
+    p_academy_id: context.academyId,
+    p_conversation_id: context.conversationId,
+  })
+  if (receiptError) throw new Error(localized('تعذر تحديث حالة قراءة الرسائل.','Could not update message read status.'))
   const { data, error } = await context.client.from('messages')
-    .select('id,sender_id,body,created_at')
+    .select('id,sender_id,body,created_at,read_at')
     .eq('academy_id', context.academyId).eq('conversation_id', context.conversationId)
     .order('created_at', { ascending: true }).limit(500)
-  if (error) throw new Error(error.message || localized('تعذر تحميل رسائل المحادثة.','Could not load chat messages.'))
+  if (error) throw new Error(localized('تعذر تحميل رسائل المحادثة.','Could not load chat messages.'))
   return (data || []).map((row: any) => ({
     id: row.id, senderId: row.sender_id, body: row.body, createdAt: row.created_at,
-    isOwn: row.sender_id === context.user.id,
+    readAt: row.read_at || null, isOwn: row.sender_id === context.user.id,
   }))
 }
 
@@ -264,6 +270,12 @@ export async function subscribeAcademyChatMessages(
       table: 'messages',
       filter: `conversation_id=eq.${context.conversationId}`,
     }, () => onMessage())
+    .on('postgres_changes', {
+      event: 'UPDATE',
+      schema: 'quran_academy',
+      table: 'messages',
+      filter: `conversation_id=eq.${context.conversationId}`,
+    }, () => onMessage())
     .subscribe((status: string) => onStatus?.(status))
   return () => { void context.client.removeChannel(channel) }
 }
@@ -274,9 +286,9 @@ export async function sendAcademyChatMessage(input: { studentId: string; teacher
   const context = await getAcademyChatContext(input.studentId, input.teacherId)
   const { data, error } = await context.client.from('messages')
     .insert({ academy_id: context.academyId, conversation_id: context.conversationId, sender_id: context.user.id, body })
-    .select('id,sender_id,body,created_at').single()
-  if (error || !data) throw new Error(error?.message || localized('تعذر إرسال الرسالة.','Could not send the message.'))
-  return { id: data.id, senderId: data.sender_id, body: data.body, createdAt: data.created_at, isOwn: true }
+    .select('id,sender_id,body,created_at,read_at').single()
+  if (error || !data) throw new Error(localized('تعذر إرسال الرسالة.','Could not send the message.'))
+  return { id: data.id, senderId: data.sender_id, body: data.body, createdAt: data.created_at, readAt: data.read_at || null, isOwn: true }
 }
 
 /** Submit one student rating for the exact completed session; the server keeps it hidden until admin approval. */
