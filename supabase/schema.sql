@@ -1553,7 +1553,7 @@ with check (sender_id=(select auth.uid()) and exists (
           and m.user_id=(select auth.uid()) and m.is_active and m.role='teacher'
       )))));
 
-create or replace function quran_academy.mark_conversation_messages_read(
+create or replace function private.mark_conversation_messages_read(
   p_academy_id uuid,
   p_conversation_id uuid
 ) returns integer
@@ -1607,6 +1607,20 @@ begin
   get diagnostics v_rows = row_count;
   return v_rows;
 end;
+$$;
+
+revoke all on function private.mark_conversation_messages_read(uuid,uuid) from public, anon;
+grant execute on function private.mark_conversation_messages_read(uuid,uuid) to authenticated;
+
+create or replace function quran_academy.mark_conversation_messages_read(
+  p_academy_id uuid,
+  p_conversation_id uuid
+) returns integer
+language sql
+security invoker
+set search_path = ''
+as $$
+  select private.mark_conversation_messages_read(p_academy_id,p_conversation_id);
 $$;
 
 revoke all on function quran_academy.mark_conversation_messages_read(uuid,uuid) from public, anon;
