@@ -79,7 +79,7 @@ function DateValue({value}:{value:string}){return <bdi dir="ltr" className="date
 function normalizeArabicDigitsInTree(root:ParentNode){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node:Node|null;const arabic=document.documentElement.lang!=='en';while((node=walker.nextNode())){const parent=node.parentElement;if(!parent||parent.closest('input,textarea,select,script,style,code,pre,[contenteditable="true"],.demo-password,[data-digit-locale="western"]'))continue;const current=node.nodeValue||'';const localized=arabic?current.replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]):current.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));if(localized!==current)node.nodeValue=localized;}}
 
 
-function encodeChatMessage(role:'student'|'teacher',sender:string,text:string){return '[[chat:v1|'+role+'|'+encodeURIComponent(sender)+']]'+text}
+function encodeChatMessage(role:'student'|'teacher',sender:string,text:string,readAt:string|null=null,id?:string){const stableId=id||'local-'+crypto.randomUUID();return '[[chat:v2|'+role+'|'+encodeURIComponent(sender)+'|'+(readAt?'read':'unread')+'|'+stableId+']]'+text}
 function sessionStatusLabel(status:SessionRecord['status']){const labels=readLanguage()==='en'?{planned:'Scheduled',active:'In progress',completed:'Completed',cancelled:'Cancelled'}:{planned:'مجدولة',active:'جارية',completed:'مكتملة',cancelled:'ملغاة'};return labels[status]??labels.cancelled}
 function sessionDateLabel(date:string){return new Date(date+'T12:00:00').toLocaleDateString(readLanguage()==='en'?'en-US':'ar-EG',{day:'numeric',month:'long'})}
 function weekDayLabel(day:string){const labels:Record<string,string>={'الأحد':'Sunday','الإثنين':'Monday','الاثنين':'Monday','الثلاثاء':'Tuesday','الأربعاء':'Wednesday','الاربعاء':'Wednesday','الخميس':'Thursday','الجمعة':'Friday','السبت':'Saturday'};return labels[day]||day}
@@ -665,13 +665,18 @@ function StudentTeacherReview({session,user,review,onSubmitted}:{session:Session
 function Chat({messages,setMessages,message,setMessage,contactName='الشيخ أحمد عبد الرحمن',senderName,senderRole,studentId,teacherId,authenticated}:{messages:string[];setMessages:Dispatch<SetStateAction<string[]>>;message:string;setMessage:(v:string)=>void;contactName?:string;senderName:string;senderRole:'student'|'teacher';studentId?:string;teacherId?:string;authenticated:boolean}){
  const [syncError,setSyncError]=useState('')
  const [syncReady,setSyncReady]=useState(!authenticated)
+ const [sending,setSending]=useState(false)
+ const sendingRef=useRef(false)
+ const messageIdsRef=useRef(new Set<string>())
  const setMessagesRef=useRef(setMessages)
  useEffect(()=>{setMessagesRef.current=setMessages},[setMessages])
  useEffect(()=>{
+  if(authenticated){messageIdsRef.current.clear();setMessagesRef.current([]);setSyncReady(false);setSyncError('')}
   if(!authenticated||!studentId||!teacherId){setSyncReady(!authenticated);return}
   let active=true,loading=false,realtimeReady=false,timer:number|undefined
   let unsubscribe:(()=>void)|undefined
-  const refresh=async()=>{if(loading||document.visibilityState==='hidden')return;loading=true;try{const rows=await loadAcademyChatMessages(studentId,teacherId);if(active){setMessagesRef.current(rows.map(row=>encodeChatMessage(row.isOwn?senderRole:senderRole==='student'?'teacher':'student',row.isOwn?senderName:contactName,row.body)));setSyncError('');setSyncReady(true)}}catch(cause){if(active){setSyncError(friendlyUiError(cause,uiText('تعذر مزامنة المحادثة.','Could not sync this conversation.')));setSyncReady(false)}}finally{loading=false}}
+  messageIdsRef.current.clear()
+  const refresh=async()=>{if(loading||document.visibilityState==='hidden')return;loading=true;try{const rows=await loadAcademyChatMessages(studentId,teacherId);if(active){messageIdsRef.current=new Set(rows.map(row=>row.id));setMessagesRef.current(rows.map(row=>encodeChatMessage(row.isOwn?senderRole:senderRole==='student'?'teacher':'student',row.isOwn?senderName:contactName,row.body,row.readAt,row.id)));setSyncError('');setSyncReady(true)}}catch(cause){if(active){setSyncError(friendlyUiError(cause,uiText('تعذر مزامنة المحادثة.','Could not sync this conversation.')));setSyncReady(false)}}finally{loading=false}}
   const startFallback=()=>{if(timer===undefined)timer=window.setInterval(()=>{if(!realtimeReady)void refresh()},10000)}
   const onRealtimeStatus=(status:string)=>{if(!active)return;if(status==='SUBSCRIBED'){realtimeReady=true;if(timer!==undefined){window.clearInterval(timer);timer=undefined}setSyncReady(true)}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){realtimeReady=false;startFallback();void refresh()}}
   void refresh()
@@ -681,21 +686,26 @@ function Chat({messages,setMessages,message,setMessage,contactName='الشيخ �
   window.addEventListener('focus',onFocus)
   return()=>{active=false;if(timer!==undefined)window.clearInterval(timer);unsubscribe?.();window.removeEventListener('focus',onFocus)}
  },[authenticated,studentId,teacherId,senderRole,senderName,contactName])
- async function submit(event:FormEvent){event.preventDefault();const clean=message.trim();if(!clean)return
-  if(authenticated){
-   if(!studentId||!teacherId){setSyncError(uiText('لا توجد علاقة طالب ومعلم مسندة لهذه المحادثة.','This conversation has no assigned student-teacher relationship.'));return}
-   try{const sent=await sendAcademyChatMessage({studentId,teacherId,body:clean});setMessages(rows=>[...rows,encodeChatMessage(senderRole,senderName,sent.body)]);setSyncError('');setSyncReady(true);setMessage('')}
-   catch(cause){setSyncError(friendlyUiError(cause,uiText('تعذر إرسال الرسالة.','Could not send the message.')))}
-   return
-  }
-  setMessages(rows=>[...rows,encodeChatMessage(senderRole,senderName,clean)]);setMessage('')
+ async function submit(event:FormEvent){event.preventDefault();const clean=message.trim();if(!clean||sendingRef.current)return
+  sendingRef.current=true;setSending(true)
+  try{
+   if(authenticated){
+    if(!studentId||!teacherId)throw new Error(uiText('لا توجد علاقة طالب ومعلم مسندة لهذه المحادثة.','This conversation has no assigned student-teacher relationship.'))
+    const sent=await sendAcademyChatMessage({studentId,teacherId,body:clean})
+    if(!messageIdsRef.current.has(sent.id)){messageIdsRef.current.add(sent.id);setMessages(rows=>[...rows,encodeChatMessage(senderRole,senderName,sent.body,sent.readAt,sent.id)])}
+    setSyncError('');setSyncReady(true);setMessage('')
+   }else{
+    setMessages(rows=>[...rows,encodeChatMessage(senderRole,senderName,clean)]);setMessage('')
+   }
+  }catch(cause){setSyncError(friendlyUiError(cause,uiText('تعذر إرسال الرسالة.','Could not send the message.')))}
+  finally{sendingRef.current=false;setSending(false)}
  }
  const unavailable=authenticated&&(!studentId||!teacherId)
  return <div className="chat-panel"><div className="chat-head"><div className="user-avatar cartoon-avatar" role="img" aria-label={uiText("صورة كرتونية للمعلم","Illustrated teacher avatar")}><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#e7d9bd"/><path d="M10 44c1-10 6-15 14-15s13 5 14 15" fill="#28736b"/><circle cx="24" cy="20" r="10" fill="#f1c9a5"/><path d="M13 18c1-9 6-13 12-13 7 0 11 5 11 13-3-3-6-5-11-5-4 0-8 2-12 5" fill="#33443e"/><circle cx="20" cy="21" r="1" fill="#253a34"/><circle cx="28" cy="21" r="1" fill="#253a34"/><path d="M21 26q3 2 6 0" fill="none" stroke="#9c6252" strokeWidth="1.5" strokeLinecap="round"/></svg></div><div><b>{contactName}</b><small><i/> {authenticated?(syncReady?uiText('محادثة متزامنة مع الطرف الآخر','Cloud-synced conversation'):uiText('جارٍ التحقق من اتصال المحادثة','Checking chat connection')):uiText('محادثة محفوظة على هذا الجهاز','Conversation saved on this device')}</small></div></div>
   {syncError&&<div className="error-box chat-sync-error" role="alert">{syncError}</div>}
   {unavailable&&<div className="error-box" role="status">{uiText('لا توجد علاقة طالب ومعلم مسندة لهذه المحادثة.','This conversation has no assigned student-teacher relationship.')}</div>}
-  <div className="chat-messages" aria-label={uiText('رسائل المحادثة','Chat messages')}>{messages.length?messages.map((raw,i)=>{const item=decodeChatMessage(raw);return <div className={'bubble '+(item.role===senderRole?'mine':'')} key={i} data-sender-role={item.role}><small className="bubble-sender">{item.sender}</small><span>{item.text}</span></div>}):<Empty title={uiText('لا توجد رسائل بعد','No messages yet')} desc={uiText('ابدأ المحادثة برسالة جديدة.','Start the conversation with a new message.')}/>}</div>
-  <form className="chat-compose" onSubmit={submit}><input value={message} onChange={e=>setMessage(e.target.value)} placeholder={uiText('اكتب رسالتك هنا...','Write your message...')} aria-label={uiText('اكتب رسالة','Write a message')} maxLength={5000}/><button type="submit" aria-label={uiText('إرسال الرسالة','Send message')} disabled={!message.trim()||unavailable}><Send size={18}/></button></form>
+  <div className="chat-messages" aria-label={uiText('رسائل المحادثة','Chat messages')}>{messages.length?messages.map(raw=>{const item=decodeChatMessage(raw);return <div className={'bubble '+(item.role===senderRole?'mine':'')} key={item.id||raw} data-sender-role={item.role} data-read-state={item.read?'read':'unread'}><small className="bubble-sender">{item.sender}</small><span>{item.text}</span>{item.role===senderRole&&item.read&&<small className="bubble-read-status" role="status">{uiText('تمت القراءة','Read')}</small>}</div>}):<Empty title={uiText('لا توجد رسائل بعد','No messages yet')} desc={uiText('ابدأ المحادثة برسالة جديدة.','Start the conversation with a new message.')}/>}</div>
+  <form className="chat-compose" onSubmit={submit}><input value={message} onChange={e=>setMessage(e.target.value)} placeholder={uiText('اكتب رسالتك هنا...','Write your message...')} aria-label={uiText('اكتب رسالة','Write a message')} maxLength={5000} disabled={sending}/><button type="submit" aria-label={uiText('إرسال الرسالة','Send message')} disabled={!message.trim()||unavailable||sending}>{sending?uiText('جارٍ الإرسال…','Sending…'):<Send size={18}/>}</button></form>
  </div>
 }
 

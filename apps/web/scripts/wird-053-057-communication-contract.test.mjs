@@ -55,3 +55,25 @@ test('WIRD-057 student reviews require the exact completed session and stay hidd
 test('the database workflow runs the new post-migration security contract', () => {
   assert.ok(workflow.includes('supabase/tests/wird_053_057_communication_contract.sql'));
 });
+
+test('WIRD-023 read receipts use the existing read_at field and participant-only RPC', () => {
+  const migration = readFileSync(new URL('../../../supabase/migrations/20261217100000_wird_023_chat_read_receipts.sql', import.meta.url), 'utf8');
+  const schema = readFileSync(new URL('../../../supabase/schema.sql', import.meta.url), 'utf8');
+  assert.ok(migration.includes('mark_conversation_messages_read'));
+  assert.ok(migration.includes('private.is_student_self') && migration.includes('private.is_teacher_assigned'));
+  assert.ok(migration.includes('security invoker') && migration.includes('private.mark_conversation_messages_read'));
+  assert.ok(migration.includes('m.sender_id<>v_user_id') && migration.includes('m.read_at is null'));
+  assert.ok(migration.includes('revoke all on function') && migration.includes('to authenticated'));
+  assert.ok(schema.includes('mark_conversation_messages_read'));
+  assert.ok(sync.includes("rpc('mark_conversation_messages_read'"));
+  assert.ok(sync.includes("select('id,sender_id,body,created_at,read_at')"));
+  assert.ok(sync.includes("event: 'UPDATE'"));
+  assert.ok(app.includes('messageIdsRef.current.has(sent.id)') && app.includes('sendingRef.current'));
+  assert.ok(app.includes("item.role===senderRole&&item.read") && app.includes("key={item.id||raw}"));
+});
+
+test('WIRD-023 chat codec preserves legacy messages and scopes read state to server-backed IDs', () => {
+  const model = readFileSync(new URL('../src/lib/academy-model.ts', import.meta.url), 'utf8');
+  assert.ok(model.includes('chat:v2') && model.includes('chat:v1'));
+  assert.ok(model.includes("read:current[3]==='read'"));
+});
