@@ -125,7 +125,7 @@ const visibleEnglish=async()=>page.evaluate(()=>{
  const values=[];let node;
  while((node=walker.nextNode())){
   const el=node.parentElement;
-  if(!el||el.closest('script,style,svg,code,pre,input,textarea,select,[contenteditable="true"],[hidden],[aria-hidden="true"],.topbar-username,.drawer-username,.topbar-greeting-name,.student-profile-view-head h1'))continue;
+  if(!el||el.closest('script,style,svg,code,pre,input,textarea,select,[contenteditable="true"],[hidden],[aria-hidden="true"],.topbar-username,.drawer-username,.topbar-greeting-name,.student-profile-view-head h1,.fb-identity-main .fb-name-line h2'))continue;
   const closedDisclosure=el.closest('details:not([open])');
   if(closedDisclosure&&!el.closest('details:not([open]) summary'))continue;
   const style=getComputedStyle(el);
