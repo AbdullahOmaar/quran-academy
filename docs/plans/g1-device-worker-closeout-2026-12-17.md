@@ -61,3 +61,25 @@ Scope: one branch / one writer / one PR for #36 and #52. This plan is committed 
 - No disabling/reconfiguring automatic deploy.
 - No fabricated two-device or production Worker proof.
 - No edits to PR #200.
+
+## Implemented in this batch
+
+- The existing typed outbox and protected worker contract remain the sole queue; no second queue, browser secret, or service-role credential was added.
+- The existing authenticated `SyncIndicator` now flushes both existing outboxes, then broadcasts a data-free `ward-workspace-refresh` event. It runs immediately, every 15 seconds while visible, and on online/focus/visibility return, with an in-flight guard.
+- Each authenticated non-demo app shell listens for that event and reloads its normalized workspace snapshot through the existing RLS-scoped Supabase client. This gives two independently open devices bounded eventual refresh without treating localStorage as shared server state.
+- Added a deterministic source-contract test verifying the queue flush → refresh signal, 15-second bounded polling, focus recovery, authenticated listener, and normalized snapshot reload.
+- Existing retry tests continue to assert bounded exponential retry (1s, 2s, 4s … capped at 5 minutes), worker auth/secret-before-service-role ordering, SQL lease claim/reclaim, and retry completion RPC. These existing tests are retained, not weakened.
+- Production evidence remains distinct from source tests: this PR does not claim a real two-device write/read, nor live Worker execution. The worker endpoint is deliberately not invoked because `OS207_WORKER_SECRET` is owner-managed and absent from authorized connector context. Mark that portion `BLOCKED-OWNER`.
+- The production visual audit uses GitHub's own post-merge workflow and Cloudflare deployment metadata. Direct manual browser inspection is not used. The latest main release workflow still has an active student-teacher-admin journey step; the public home/login 390px and authenticated role journey are not yet certified complete.
+
+## Remaining acceptance checklist
+
+- [x] Plan and audit committed before code implementation.
+- [x] Cross-device refresh mechanism and deterministic contract test added.
+- [x] Existing queue retry, worker authorization, SQL lease/retry tests preserved.
+- [ ] Exact-head PR CI green.
+- [ ] Squash merge and automatic production deployment for the merge SHA.
+- [ ] Post-deploy public 390px home/login + bundle artifact verified.
+- [ ] Authenticated student/teacher/admin 390px proof; `BLOCKED-OWNER` if the six `LIVE_DEMO_*` secrets remain absent.
+- [ ] Real two-device and Worker HTTP/offline-retry proof; `BLOCKED-OWNER` for the Worker secret and owner-managed authenticated devices.
+- [ ] Update/close #36 and #52 only to the extent evidence supports; do not close owner-gated criteria.
