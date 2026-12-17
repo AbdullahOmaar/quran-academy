@@ -10,7 +10,8 @@ const model = readFileSync(new URL('../src/lib/academy-model.ts', import.meta.ur
 function roleSection(role) {
   const start = navigation.indexOf('  ' + role + ': [')
   assert.notEqual(start, -1, 'Missing role navigation: ' + role)
-  const end = navigation.indexOf('\n  ],', start)
+  let end = navigation.indexOf('\\n  ],', start)
+  if (end === -1 && role === 'admin') end = navigation.indexOf('\\n  ]\\n} as const', start)
   assert.notEqual(end, -1, 'Unclosed role navigation: ' + role)
   return navigation.slice(start, end)
 }
