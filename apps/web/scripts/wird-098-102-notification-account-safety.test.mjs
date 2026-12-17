@@ -62,7 +62,7 @@ test('WIRD-100 inbox sync has a busy state, friendly failure and explicit retry 
  assert.match(app,/setNotificationSyncBusy\(true\)/);
  assert.match(app,/setNotificationSyncBusy\(false\)/);
  assert.match(app,/Notifications could not sync\. Try again\./);
- assert.match(app,/role="status"\}\{uiText\('جارٍ مزامنة الإشعارات/);
+ assert.match(app,/role="status">\{uiText\('جارٍ مزامنة الإشعارات/);
  assert.match(app,/role="alert"><span>\{notificationSyncError\}<\/span><button type="button" disabled=\{notificationSyncBusy\}/);
  assert.match(app,/ward-notifications-updated/);
  assert.match(app,/countUnreadNotifications\(notifications,user,notificationSyncReady\)/);
