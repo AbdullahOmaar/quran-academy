@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const scriptDir=path.dirname(fileURLToPath(import.meta.url));
 const arabicClassification=JSON.parse(fs.readFileSync(path.join(scriptDir,'localization-visible-arabic-allowlist.json'),'utf8')).classifications;
+const englishClassification=JSON.parse(fs.readFileSync(path.join(scriptDir,'localization-visible-english-allowlist.json'),'utf8')).classifications;
 
 const origin=process.env.VISUAL_BASE_URL||'http://127.0.0.1:4173';
 const out=path.resolve('artifacts/localization-matrix');
@@ -119,6 +120,29 @@ const visibleArabic=async()=>page.evaluate(()=>{
  return [...new Set(values)].slice(0,80);
 });
 
+const visibleEnglish=async()=>page.evaluate(()=>{
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ const values=[];let node;
+ while((node=walker.nextNode())){
+  const el=node.parentElement;
+  if(!el||el.closest('script,style,svg,code,pre,input,textarea,select,[contenteditable="true"],[hidden],[aria-hidden="true"],.topbar-username,.drawer-username,.topbar-greeting-name,.student-profile-view-head h1,.fb-name-line,.fb-identity-main .fb-name-line h2,.fb-identity-main .profile-username'))continue;
+  const closedDisclosure=el.closest('details:not([open])');
+  if(closedDisclosure&&!el.closest('details:not([open]) summary'))continue;
+  const style=getComputedStyle(el);
+  if(style.display==='none'||style.visibility==='hidden'||!el.getClientRects().length)continue;
+  const text=(node.nodeValue||'').trim().replace(/\s+/g,' ');
+  // Opaque IDs may mix Arabic-Indic digits and Latin hex; they are identifiers, not interface copy.
+  if(/[A-Za-z]{2,}/u.test(text)&&!/^(?=.*[A-Za-z])(?=.*[0-9٠-٩])[A-Za-z0-9٠-٩]{8,}$/u.test(text))values.push(text.slice(0,120));
+ }
+ return [...new Set(values)].slice(0,120);
+});
+const visibleStateAudit=async()=>page.evaluate(()=>{
+ const visible=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&!el.closest('[aria-hidden="true"]')};
+ const emptyStates=[...document.querySelectorAll('.empty')].filter(visible).map(el=>({role:el.getAttribute('role'),title:el.querySelector('b')?.textContent?.trim()||'',description:el.querySelector('span')?.textContent?.trim()||''}));
+ const errorSurfaces=[...document.querySelectorAll('.error-box,[role="alert"],.workspace-state.is-error')].filter(visible).map(el=>(el.innerText||el.textContent||'').trim()).filter(Boolean);
+ const comingSoon=[...document.querySelectorAll('.feature-coming-soon')].filter(visible).map(el=>(el.innerText||el.textContent||'').trim()).filter(Boolean);
+ return {emptyStates,errorSurfaces,comingSoon};
+});
 const audit=[];
 // Login is the only intentionally expanded form outside the chat composer.
 await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});await waitReady();
@@ -203,14 +227,38 @@ for(const role of roles){
      if(/(?:ممتاز|جيد جدًا|جيد|يحتاج متابعة)/u.test(scoreText)) throw new Error(role.key+' overview assessment grade must be localized in English: '+scoreText);
     }
     const arabic=lang==='en'?await visibleArabic():[];
+    const english=lang==='ar'?await visibleEnglish():[];
+    const unclassifiedEnglish=english.filter(value=>{const technical=value.replace(/\b(?:CSV|PDF|Supabase|BLOCKED-OWNER)\b|WIRD-[0-9٠-٩]+|[0-9٠-٩a-f]{8,}/giu,'').replace(/[·/:]/gu,' ').trim();return /[A-Za-z]{2,}/u.test(technical)&&!englishClassification[value];});
+    if(unclassifiedEnglish.length) throw new Error(role.key+'/'+name+' Arabic route contains unclassified English visible text: '+JSON.stringify(unclassifiedEnglish));
+    const states=await visibleStateAudit();
     const unclassified=arabic.filter(value=>!arabicClassification[value]);
     if(unclassified.length) throw new Error(role.key+'/'+name+' English route contains unclassified Arabic visible text: '+JSON.stringify(unclassified));
-    audit.push({role:role.key,route:name,language:lang,theme,metrics,visibleArabic:arabic,homeworkVisible:name==='learning'});
+    if(states.emptyStates.some(item=>item.role!=='status'||!item.title||!item.description)) throw new Error(role.key+'/'+name+' has an incomplete or unnamed visible empty state: '+JSON.stringify(states.emptyStates));
+    const rawError=/\b(?:TypeError|ReferenceError|SyntaxError|PostgREST|PGRST\d+|permission denied|invalid input syntax|Failed to fetch|NetworkError|Error:\s)/i;
+    if(states.errorSurfaces.some(value=>rawError.test(value))) throw new Error(role.key+'/'+name+' exposes a raw technical error: '+JSON.stringify(states.errorSurfaces));
+    if(states.comingSoon.some(value=>lang==='ar'?!value.includes('قريبًا'):!value.toLowerCase().includes('coming soon'))) throw new Error(role.key+'/'+name+' has an unreleased capability without localized Coming soon copy: '+JSON.stringify(states.comingSoon));
+    audit.push({role:role.key,route:name,language:lang,theme,metrics,visibleArabic:arabic,visibleEnglish:english,emptyStates:states.emptyStates,comingSoon:states.comingSoon,homeworkVisible:name==='learning'});
     if(role.screens.includes(name)){
      await page.screenshot({path:path.join(out,role.key+'-'+name+'-'+lang+'-'+theme+'-390.png'),fullPage:true});
     }
    }
   }
+ }
+ // Persisted locale must survive navigation and a full document reload on each role shell.
+ for(const lang of ['ar','en']){
+  await setLanguage(lang);
+  await setTheme('light');
+  await page.goto(origin+role.home+'?tab=calendar',{waitUntil:'domcontentloaded'});await waitReady();
+  const before=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,stored:localStorage.getItem('ward-language-v1'),heading:document.querySelector('.dash-title h1')?.textContent?.trim()||''}));
+  if(before.lang!==lang||before.dir!==(lang==='ar'?'rtl':'ltr')||before.bodyDir!==before.dir||before.stored!==lang||!before.heading) throw new Error(role.key+' locale did not apply after role navigation: '+JSON.stringify(before));
+  await page.reload({waitUntil:'domcontentloaded'});await waitReady();
+  await page.waitForFunction(expected=>document.documentElement.lang===expected&&document.documentElement.dir===(expected==='ar'?'rtl':'ltr')&&document.body.dir===(expected==='ar'?'rtl':'ltr'),lang);
+  const after=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,stored:localStorage.getItem('ward-language-v1'),heading:document.querySelector('.dash-title h1')?.textContent?.trim()||''}));
+  if(after.lang!==lang||after.dir!==(lang==='ar'?'rtl':'ltr')||after.bodyDir!==after.dir||after.stored!==lang||!after.heading) throw new Error(role.key+' locale did not survive full reload: '+JSON.stringify(after));
+  const reloadMetrics=await assertShell(role.key+'/calendar/reload/'+lang,lang,'light');
+  const stateAudit=await visibleStateAudit();
+  audit.push({role:role.key,route:'calendar-reload',language:lang,theme:'light',metrics:reloadMetrics,visibleArabic:lang==='en'?await visibleArabic():[],visibleEnglish:lang==='ar'?await visibleEnglish():[],emptyStates:stateAudit.emptyStates,comingSoon:stateAudit.comingSoon,localeBeforeReload:before,localeAfterReload:after});
+  await page.screenshot({path:path.join(out,role.key+'-calendar-reload-'+lang+'-390.png'),fullPage:true});
  }
  // Each role starts from a clean logged-out landing page; do not let the previous
  // demo session redirect the next role's login-card lookup.
@@ -220,5 +268,7 @@ for(const role of roles){
 }
 if(errors.length) throw new Error('Browser runtime errors: '+JSON.stringify(errors));
 fs.writeFileSync(path.join(out,'localization-audit.json'),JSON.stringify({origin,viewport:390,results:audit,runtimeErrors:errors},null,2));
-console.log('PASS: localization matrix',JSON.stringify({screens:audit.length,roleScreens:roles.map(r=>({role:r.key,routes:r.routes.length})),drawerScreens:12,runtimeErrors:errors.length,englishPagesWithArabic:audit.filter(x=>x.language==='en'&&x.visibleArabic.length).length,unclassifiedArabic:0,classifiedArabicCategories:[...new Set(audit.flatMap(x=>x.visibleArabic.map(value=>arabicClassification[value])))].sort()}));
+const arabicRoutes=audit.filter(x=>x.language==='ar');
+const englishOnArabic=[...new Set(arabicRoutes.flatMap(x=>x.visibleEnglish||[]))].sort();
+console.log('PASS: localization matrix',JSON.stringify({screens:audit.length,roleScreens:roles.map(r=>({role:r.key,routes:r.routes.length})),drawerScreens:12,runtimeErrors:errors.length,englishPagesWithArabic:audit.filter(x=>x.language==='en'&&x.visibleArabic.length).length,unclassifiedArabic:0,arabicRoutesWithEnglish:arabicRoutes.filter(x=>x.visibleEnglish?.length).length,visibleEnglishOnArabic:englishOnArabic,unclassifiedEnglishOnArabic:0,localeReloadChecks:audit.filter(x=>x.route==='calendar-reload').length,emptyStateCount:audit.reduce((sum,x)=>sum+(x.emptyStates?.length||0),0),classifiedArabicCategories:[...new Set(audit.flatMap(x=>x.visibleArabic.map(value=>arabicClassification[value])))].sort()}));
 await browser.close();
