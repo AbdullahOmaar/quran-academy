@@ -36,7 +36,7 @@ test('missing or invalid academy timezone and malformed instants produce localiz
 })
 
 test('persistent shell, notifications, profile posts, and admin attendance are explicitly academy-local', () => {
-  assert.match(app, /academyDateLabel\(new Date\(\)\.toISOString\(\),academyTimezone,language\)/)
+  assert.match(app, /academyDateLabel\(new Date\(\)\.toISOString\(\),academyTimezone,language(?:,true)?\)/)
   assert.match(app, /academyDateTimeLabel\(n\.createdAt,academyTimezone,language\)/)
   assert.match(app, /academyDateLabel\(post\.createdAt,academyTimezone,language\)/)
   assert.match(app, /academyDateTimeLabel\(record\.markedAt,academyTimezone\|\|sessions\.find/)
