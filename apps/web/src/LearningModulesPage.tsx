@@ -61,7 +61,7 @@ export default function LearningModulesPage({user,people,assignedStudentIds,demo
   try{
    if(demo){const s=readDemo();setContests(s.contests||[]);setEntries(s.entries||[]);setAudio(s.audio||[]);setHomework((s.homework||[]).map((item:LearningHomework)=>({...item,academyTimezone:item.academyTimezone||'Africa/Cairo',isLate:Boolean(item.isLate),submission:item.submission?{...item.submission,version:item.submission.version||1,reviews:item.submission.reviews||[]}:undefined})));setReports(s.reports||[])}
    else {
-    const results=await Promise.allSettled([loadLearningContests(),loadLearningContestEntries(),loadLearningAudio(),loadLearningHomework(),loadLearningReports(),loadLearningAudioCatalogOptions()]);
+    const results=await Promise.allSettled([loadLearningContests(),loadLearningContestEntries(),loadLearningAudio(),loadLearningHomework(),loadLearningReports(),loadLearningAudioCatalogOptions()] as const);
     const [contestResult,entryResult,audioResult,homeworkResult,reportResult,optionsResult]=results;
     const failures:string[]=[];
     if(contestResult.status==='fulfilled')setContests(contestResult.value);else failures.push('contests');
