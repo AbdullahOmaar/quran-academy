@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CanvasRenderer, DEFAULTS, LAYER, QvpEngine, T, rgba, wasmUrl } from '@quran.ws/engine'
 import { useLanguage } from './i18n'
+import { readLocalMushafPosition, restoreMushafPosition, writeLocalMushafPosition } from './lib/mushaf-position-persistence.mjs'
 import {
   broadcastAcademyQuranPosition,
   loadMushafPositionCheckpoint,
@@ -167,7 +168,7 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
       })
       sequenceRef.current = sequence
       latestSequenceRef.current = sequence
-      try { localStorage.setItem(`wird-mushaf-position-v2:${sessionId}`, JSON.stringify({ pageNumber: position.pageNumber, wordId })) } catch { /* Local persistence is best-effort. */ }
+      writeLocalMushafPosition(localStorage, sessionId, { pageNumber: position.pageNumber!, wordId })
       highlightWord(wordId)
       if (connection === 'SUBSCRIBED') {
         try {
@@ -202,25 +203,25 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
     let active = true
     void (async () => {
       let initialPage = 1
-      try {
-        const local = localStorage.getItem(`wird-mushaf-position-v2:${sessionId}`)
-        if (local) {
-          const saved = JSON.parse(local) as { pageNumber?: number; wordId?: string }
-          if (Number.isSafeInteger(saved.pageNumber) && Number(saved.pageNumber) >= 1 && Number(saved.pageNumber) <= 604) initialPage = Number(saved.pageNumber)
-          if (saved.wordId && validWordId(saved.wordId)) setSelectedWordId(saved.wordId)
+      const local = readLocalMushafPosition(localStorage, sessionId)
+      if (local) {
+        initialPage = local.pageNumber
+        if (local.wordId) setSelectedWordId(local.wordId)
+      }
+      const restored = await restoreMushafPosition(sessionId, localStorage, loadMushafPositionCheckpoint)
+      if (!active) return
+      if (restored) {
+        initialPage = restored.pageNumber
+        if (restored.source === 'remote') {
+          latestSequenceRef.current = Math.max(latestSequenceRef.current, restored.sequence)
+          sequenceRef.current = Math.max(sequenceRef.current, restored.sequence)
+          setIsVisible(restored.isVisible)
+          setSelectedWordId(restored.isVisible ? restored.wordId || '' : '')
+          setCurrentWordText('')
+        } else if (restored.wordId) {
+          setSelectedWordId(restored.wordId)
         }
-      } catch { /* Continue with the first page when local storage is unavailable. */ }
-      try {
-        const checkpoint = await loadMushafPositionCheckpoint(sessionId)
-        if (!active) return
-        if (checkpoint) {
-          latestSequenceRef.current = Math.max(latestSequenceRef.current, checkpoint.sequence)
-          sequenceRef.current = Math.max(sequenceRef.current, checkpoint.sequence)
-          setIsVisible(checkpoint.isVisible)
-          if (checkpoint.pageNumber && checkpoint.pageNumber >= 1 && checkpoint.pageNumber <= 604) initialPage = checkpoint.pageNumber
-          if (checkpoint.wordId && validWordId(checkpoint.wordId)) setSelectedWordId(checkpoint.wordId)
-        }
-      } catch { /* A local saved position remains available if the cloud checkpoint is unavailable. */ }
+      }
       if (active) await loadPage(initialPage)
     })()
     return () => { active = false }
