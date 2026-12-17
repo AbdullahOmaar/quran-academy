@@ -35,6 +35,7 @@ assert.ok(main.includes("import './bottom-sheet-standard.css'"), 'the final shar
 assert.ok(standard.includes('calc(80dvh - 64px)'), 'the shared form sheet cap accounts for its 64px header so the complete sheet stays within 80dvh');
 assert.ok(standard.includes('>summary{\n    box-sizing:border-box;flex:0 0 48px;min-height:48px;\n  }'), 'the visible sheet header includes its padding in the 48px height budget');
 assert.ok(standard.includes('>form{\n    box-sizing:border-box;\n    max-height:'), 'the scrollable form includes padding and borders inside its bounded height');
+assert.ok(standard.includes('min-width:0;box-sizing:border-box;\n  max-height:min(calc(80dvh - 48px)'), 'panel-based sheets also include padding inside their height cap');
 const adminStates = readFileSync('src/styles/05-public-and-admin-states.css', 'utf8');
 assert.doesNotMatch(adminStates,/details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\]>form\.admin-form,[\s\S]*?max-height:min\(78dvh/,'admin sheets inherit the shared 80dvh cap instead of overriding it with a taller form-only limit');
 assert.ok(standard.includes('overflow-y:auto'), 'sheet content scrolls internally');
