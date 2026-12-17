@@ -130,15 +130,14 @@ test('lesson writes require a scoped worker receipt and pending retries reuse th
  assert.match(sync,/data\?\.status === 'applied' \|\| data\?\.status === 'synced'/);
  assert.match(sync,/data\?\.status === 'failed' \|\| data\?\.status === 'conflict'/);
  assert.match(actions,/type PendingAttendance=/);
- assert.match(actions,/type PendingRecitation=/);
  assert.match(actions,/targetKeyRef\.current!==pending\.targetKey/);
  assert.match(actions,/if\(attendancePending\)\{await checkAttendanceReceipt\(attendancePending\);return\}/);
- assert.match(actions,/if\(recitationPending\)\{await checkRecitationReceipt\(recitationPending\);return\}/);
  assert.match(actions,/waitForAcademyOperation\(pending\.operationId\)/);
  assert.match(actions,/تحقق مرة أخرى/);
  assert.ok(actions.indexOf("receipt.status==='applied'")<actions.indexOf('setAttendance(rows=>'));
- assert.ok(actions.indexOf("receipt.status==='applied'")<actions.indexOf('setAssessments(rows=>'));
- assert.ok(actions.indexOf("receipt.status==='applied'")<actions.indexOf('setWirdEntries(rows=>'));
+ assert.match(actions,/const canSaveRecitation=false/);
+ assert.match(actions,/تسجيل نتيجة التسميع التفصيلية قريبًا بعد اعتماد معايير التقييم/);
+ assert.doesNotMatch(actions,/enqueueAcademyOperation\('recitation\.submit'/);
 });
 
 test('lesson target changes clear pending feedback and quick access remains three fixture-only roles',()=>{
