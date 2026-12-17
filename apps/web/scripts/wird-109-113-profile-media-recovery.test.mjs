@@ -22,7 +22,7 @@ test('WIRD-109 clears the previous account avatar before any authenticated media
 test('WIRD-109 ignores stale account media responses and account-mismatched update events',()=>{
  assert.match(avatarEffect,/let active=true/);
  assert.match(avatarEffect,/if\(!active\)return/);
- assert.match(avatarEffect,/detail\?\.userId===user\.authUserId&&detail\.kind==='avatar'/);
+ assert.match(avatarEffect,/detail\?\.userId!==user\.authUserId\|\|detail\.kind!=='avatar'/);
  assert.match(avatarEffect,/active=false/);
 });
 
@@ -31,6 +31,7 @@ test('WIRD-110 refreshes signed avatar URLs before their one-hour expiry and whe
  assert.match(avatarEffect,/55\*60\*1000/);
  assert.match(avatarEffect,/document\.addEventListener\('visibilitychange',onResume\)/);
  assert.match(avatarEffect,/window\.addEventListener\('focus',onResume\)/);
+ assert.match(avatarEffect,/refreshTimer=detail\.url\?window\.setTimeout\(\(\)=>refresh\(\),55\*60\*1000\):undefined/);
  assert.match(avatarEffect,/document\.visibilityState==='visible'/);
  assert.match(avatarEffect,/if\(refreshing\)return/);
  assert.match(avatarEffect,/window\.clearTimeout\(refreshTimer\)/);
