@@ -1,4 +1,4 @@
-const CACHE_PREFIX='wird-shell-v1';
+const CACHE_PREFIX='wird-shell-v2';
 const SHELL_CACHE=CACHE_PREFIX+'-shell';
 const ASSET_CACHE=CACHE_PREFIX+'-assets';
 const SHELL=['/','/index.html','/offline.html','/manifest.webmanifest','/pwa-icon.svg'];
