@@ -14,7 +14,7 @@ test('WIRD-093 extracts visible Latin-script text from Arabic routes without hid
   assert.match(matrix, /visibleEnglish:english/)
   assert.match(matrix, /visibleEnglishOnArabic/)
   assert.match(matrix, /unclassifiedEnglish=english\.filter/)
-  assert.match(matrix, /topbar-username,\.drawer-username/)
+  assert.match(matrix, /topbar-username,\.drawer-username,\.topbar-greeting-name/)
   assert.match(matrix, /englishClassification\[value\]/)
   assert.match(matrix, /WIRD-\[0-9٠-٩\]\+/)
   assert.deepEqual(Object.keys(allowlist.classifications), [])
