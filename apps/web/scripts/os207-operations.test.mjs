@@ -122,6 +122,9 @@ test('active authenticated devices refresh normalized server state after bounded
   assert.match(indicator, /await flushLocalOutbox\(\)[\s\S]*await flushTypedOutbox\(\)[\s\S]*dispatchEvent\(new Event\('ward-workspace-refresh'\)\)/);
   assert.match(indicator, /setInterval\(\(\) => \{ void sync\(\) \}, 15000\)/);
   assert.match(indicator, /addEventListener\('focus', onOnline\)/);
-  assert.match(app, /if\(!authConfigured\|\|!user\|\|demoUser\)return;return subscribeWorkspaceRefresh\(\(\)=>setWorkspaceReloadKey\(value=>value\+1\)\)/);\n  const refresh = readFileSync(new URL('../src/lib/workspace-refresh.ts', import.meta.url), 'utf8');\n  assert.match(refresh, /WORKSPACE_REFRESH_POLL_MS = 60_000/);\n  assert.match(refresh, /addEventListener\('focus', refresh\)[\\s\\S]*addEventListener\('online', refresh\)[\\s\\S]*addEventListener\('visibilitychange', refresh\)/);
+  assert.match(app, /if\(!authConfigured\|\|!user\|\|demoUser\)return;return subscribeWorkspaceRefresh\(\(\)=>setWorkspaceReloadKey\(value=>value\+1\)\)/);
+  const refresh = readFileSync(new URL('../src/lib/workspace-refresh.ts', import.meta.url), 'utf8');
+  assert.match(refresh, /WORKSPACE_REFRESH_POLL_MS = 60_000/);
+  assert.match(refresh, /addEventListener\('focus', refresh\)[\s\S]*addEventListener\('online', refresh\)[\s\S]*addEventListener\('visibilitychange', refresh\)/);
   assert.match(app, /loadAcademyWorkspaceSnapshot\(\)/);
 });
