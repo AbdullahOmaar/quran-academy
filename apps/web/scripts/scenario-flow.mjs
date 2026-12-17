@@ -511,7 +511,7 @@ try{
  await check('Admin demo login and dashboard with stats-first compact overview',async()=>{
   await page.locator('.compact-heading h1').filter({hasText:'نظرة عامة'}).waitFor();
   const pendingValue=await page.locator('.admin-overview .compact-stats article:nth-child(3) b').textContent();
-  if(pendingValue?.trim()!=='٠')throw new Error('Pending postponements zero must render as Arabic zero ٠, received: '+pendingValue);
+  if(pendingValue?.trim()!=='١')throw new Error('One seeded pending postponement must render as Arabic one ١, received: '+pendingValue);
   const order=await page.locator('.admin-overview').evaluate(root=>['.compact-stats','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
   if(order.some(index=>index<0)||!(order[0]<order[1]))throw new Error('Admin overview must prioritize stats before the next item: '+JSON.stringify(order));
   if(await page.locator('.admin-overview .compact-admin-actions').count())throw new Error('Duplicate admin shortcuts must stay out of the overview; use the single operations entrypoint.');
