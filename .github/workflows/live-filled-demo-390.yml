@@ -1,4 +1,5 @@
 name: Live filled demo 390px verification
+# Missing owner-managed credentials are an explicit evidence blocker, not a failed deployment.
 on:
   workflow_run:
     workflows: ["Deploy wirdacademy"]
