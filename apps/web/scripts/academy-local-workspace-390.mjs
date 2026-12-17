@@ -66,6 +66,7 @@ try{
    await planTrigger.click()
    const planSheet=page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').filter({hasText:/إنشاء خطة لطالب|Create a student plan/}).first()
    if(!(await planSheet.count()))throw new Error(item.role+' learning plan Bottom Sheet did not open')
+   await page.waitForFunction(()=>{const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]'),nav=document.querySelector('.mobile-bottom-nav');return Boolean(sheet&&nav&&sheet.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top+1)},{timeout:5000})
    const sheetMetrics=await page.evaluate(()=>{
     const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]')
     const nav=document.querySelector('.mobile-bottom-nav'),form=sheet?.querySelector('form')
