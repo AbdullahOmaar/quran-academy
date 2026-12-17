@@ -65,7 +65,7 @@ for(const role of ['student','teacher','admin']){
     await page.screenshot({path:path.join(out,mushafFile),fullPage:true});
     console.log(JSON.stringify({role,mushafFile,mushafState}));
     // Close the reader before testing lesson actions; its open sheet intentionally covers the lesson content.
-    await mushaf.locator('summary').click();
+    await mushaf.locator('summary').evaluate(element=>element.click());
     await canvas.waitFor({state:'hidden',timeout:5000});
    }
    const facts=await page.evaluate(()=>({
