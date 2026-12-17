@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useState,type ChangeEvent,type FormEvent,type ReactNode} from 'react'
+import {academyDateKey} from './lib/timezone'
 import {
   createAcademyMember,isAcademyAuthConfigured,loadAcademyAuditLogs,loadAcademyFinanceLedger,
   loadAcademyCertificateTemplate,saveAcademyCertificateTemplate,recordAcademyManualInvoicePayment,
@@ -47,7 +48,7 @@ function downloadCsv(name:string,rows:string[][]){
  const csv='\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\r\n')
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const anchor=document.createElement('a');anchor.href=url;anchor.download=name;anchor.click();URL.revokeObjectURL(url)
 }
-function dateKey(timezone?:string){try{return new Intl.DateTimeFormat('en-CA',{timeZone:timezone||Intl.DateTimeFormat().resolvedOptions().timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch{return new Date().toISOString().slice(0,10)}}
+function dateKey(timezone?:string){if(!timezone)return '';try{return academyDateKey(new Date(),timezone)}catch{return ''}}
 function StateMessage({children,kind='info'}:{children:ReactNode;kind?:'info'|'error'|'success'}){return <p className={kind==='error'?'form-hint':kind==='success'?'approved-text':'form-hint'} role={kind==='error'?'alert':'status'}>{children}</p>}
 export default function AdminOperationsCenter({people,sessions,postponements,reviews,invoices,academyTimezone,onTab,onPersonCreated,onInvoicesUpdated}:Props){
  const today=dateKey(academyTimezone)
@@ -80,6 +81,7 @@ export default function AdminOperationsCenter({people,sessions,postponements,rev
   <nav className="admin-ops-tabs" aria-label={tx('أقسام مركز التشغيل','Operations sections')}>
    {(['today','audit','import','finance','certificate'] as const).map(key=><button key={key} type="button" className={active===key?'active':''} onClick={()=>setActive(key)}>{({today:tx('اليوم','Today'),audit:tx('سجل التدقيق','Audit log'),import:tx('استيراد وتصدير','Import / export'),finance:tx('الدفتر المالي','Finance ledger'),certificate:tx('قالب الشهادة','Certificate template')})[key]}</button>)}
   </nav>
+  {active==='today'&&!today&&<StateMessage>{tx('لم يصل توقيت الأكاديمية بعد؛ لن نعرض حصص اليوم حسب توقيت جهازك.','Academy timezone is not available yet; today’s classes will not use your device timezone.')}</StateMessage>}
   {active==='today'&&<div className="admin-ops-grid">
    <article className="admin-ops-card"><small>{tx('حصص اليوم','Today’s classes')}</small><b>{todaySessions.length}</b><p>{todaySessions.slice(0,3).map(s=><span key={s.id}>{s.time} · {s.title} · {s.student}</span>)}</p><button type="button" className="plain-link" onClick={()=>onTab('sessions')}>{tx('فتح الحصص','Open classes')}</button></article>
    <article className="admin-ops-card"><small>{tx('طلبات التأجيل المعلقة','Pending postponements')}</small><b>{pendingPostponements.length}</b><p>{pendingPostponements.slice(0,3).map(p=><span key={p.id}>{p.student} · {p.sessionTitle}</span>)}</p><button type="button" className="plain-link" onClick={()=>onTab('postponements')}>{tx('مراجعة الطلبات','Review requests')}</button></article>

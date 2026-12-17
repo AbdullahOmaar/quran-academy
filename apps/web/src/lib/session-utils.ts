@@ -1,11 +1,11 @@
 import { readLanguage } from '../i18n'
-import { dateKey, formatTime } from './formatters'
+import { formatTime } from './formatters'
 import { academyLocalDateTimeToUtc } from './timezone'
 
 type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;startsAt?:string;endsAt?:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}
 type PostponementRequest = {id:string;sessionId:string;student:string;studentId?:string;sessionTitle:string;originalDate:string;originalTime:string;proposedDate:string;proposedTime:string;reason:string;status:'pending'|'approved'|'rejected';reviewNote:string;createdAt:string}
 const uiText=(ar:string,en:string)=>readLanguage()==='en'?en:ar
-function sessionDateLabel(date:string){return new Date(date+'T12:00:00').toLocaleDateString(readLanguage()==='en'?'en-US':'ar-EG',{day:'numeric',month:'long'})}
+function sessionDateLabel(date:string){return new Date(date+'T12:00:00Z').toLocaleDateString(readLanguage()==='en'?'en-US':'ar-EG',{day:'numeric',month:'long',timeZone:'UTC'})}
 
 export const weekDays=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 export function isValidZoomUrl(value:string){try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password&&(url.hostname==='zoom.us'||url.hostname.endsWith('.zoom.us'))&&(url.pathname.startsWith('/j/')||url.pathname.startsWith('/my/')||url.pathname.startsWith('/s/'))}catch{return false}}
@@ -29,8 +29,8 @@ export function getUpcomingSessions(sessions:SessionRecord[],now=Date.now()){
  }).sort((a,b)=>sessionStartEpoch(a)-sessionStartEpoch(b));
 }
 export function academyTodayKey(timezone?:string){
- if(!timezone)return dateKey(new Date());
- try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=(type:string)=>parts.find(item=>item.type===type)?.value||'';return part('year')+'-'+part('month')+'-'+part('day')}catch{return dateKey(new Date())}
+ if(!timezone)return '';
+ try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=(type:string)=>parts.find(item=>item.type===type)?.value||'';const value=part('year')+'-'+part('month')+'-'+part('day');return /^\d{4}-\d{2}-\d{2}$/.test(value)?value:''}catch{return ''}
 }
 export function dedupePostponementRequests(rows:PostponementRequest[]){
  const seenIds=new Set<string>(),seenPending=new Set<string>();

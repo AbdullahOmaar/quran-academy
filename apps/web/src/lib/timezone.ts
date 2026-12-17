@@ -89,3 +89,16 @@ export function academyDateTimeLabel(value:string,timeZone:string|undefined,lang
   return localize('التوقيت غير متاح.','Timezone unavailable.')
  }
 }
+
+
+/** Format an instant as an academy-local calendar date without using the viewer's timezone. */
+export function academyDateLabel(value:string,timeZone:string|undefined,language:'ar'|'en'=readLanguage(),includeWeekday=false):string{
+ if(!timeZone)return localize('التوقيت غير مهيأ.','Timezone not configured.')
+ const instant=new Date(value)
+ if(!Number.isFinite(instant.getTime()))return localize('التاريخ غير متاح.','Date unavailable.')
+ try{
+  return new Intl.DateTimeFormat(language==='en'?'en-US':'ar-EG',{...(includeWeekday?{weekday:'long'}:{}),day:'numeric',month:includeWeekday?'long':'short',year:'numeric',timeZone}).format(instant)
+ }catch{
+  return localize('التوقيت غير متاح.','Timezone unavailable.')
+ }
+}
