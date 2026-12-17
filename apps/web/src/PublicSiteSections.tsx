@@ -83,7 +83,7 @@ export function PublicInquirySection(){
      </div>:<label>{uiText('رسالتك','Your message')}<textarea value={message} onChange={event=>setMessage(event.target.value)} minLength={3} maxLength={500} required rows={3} placeholder={uiText('اكتب كيف يمكننا مساعدتك','Tell us how we can help')}/></label>}
      {error&&<p className="form-error" role="alert">{error}</p>}
      <button className="btn primary" type="submit" disabled={busy||(requestType==='placement'&&!result)} style={{width:'100%',minHeight:46}}>{busy?uiText('جارٍ الإرسال…','Sending…'):requestType==='placement'?uiText('إرسال النتيجة وحفظ الطلب','Send result and save request'):uiText('إرسال طلب التواصل','Send contact request')}</button>
-     <small className="public-inquiry-privacy">{uiText('تُستخدم بيانات التواصل للرد على طلبك فقط.','Contact details are used only to respond to your request.')}</small>
+     <small className="public-inquiry-privacy">{uiText('تُستخدم بيانات التواصل للرد على طلبك فقط، ولا نستخدم أدوات تتبع إعلانية أو معرّفات زوار.','Contact details are used only to respond to your request. No ad trackers or visitor identifiers are used.')}</small>
     </form>
    </section>
   </>}
