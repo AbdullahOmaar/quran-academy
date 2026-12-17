@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { createOperation } from './operations.js'
 import type { AcademyOperation, AcademyOperationType } from './operations.js'
 import { readLanguage } from '../i18n'
+import { isNotificationForAccount } from './notification-badge'
 export { academyLocalDateTimeToUtc } from './timezone'
 
 type SyncState = 'not_configured' | 'waiting_for_auth' | 'pending' | 'idle' | 'synced' | 'error'
@@ -139,7 +140,8 @@ export async function loadAcademyNotifications(localUserId: string): Promise<Syn
     .order('created_at', { ascending: false })
     .limit(100)
   if (error) throw new Error(error.message || localized(localized('تعذر تحميل إشعارات الأكاديمية.','Could not load academy notifications.'),'Could not load academy notifications.'))
-  const ids = (rows || []).map((row: any) => row.id)
+  const visibleRows = (rows || []).filter((row: any) => isNotificationForAccount({ recipientUserId: row.recipient_user_id, recipientEmail: row.recipient_email }, { id: user.id, email: user.email || '' }))
+  const ids = visibleRows.map((row: any) => row.id)
   let readIds = new Set<string>()
   if (ids.length) {
     const { data: reads, error: readError } = await client.from('academy_notification_reads')
@@ -147,7 +149,7 @@ export async function loadAcademyNotifications(localUserId: string): Promise<Syn
     if (readError) throw new Error(readError.message || localized(localized('تعذر تحميل حالة قراءة الإشعارات.','Could not load notification read status.'),'Could not load notification read status.'))
     readIds = new Set((reads || []).map((row: any) => row.notification_id))
   }
-  return (rows || []).map((row: any) => ({
+  return visibleRows.map((row: any) => ({
     id: row.id,
     recipientId: row.recipient_user_id || row.recipient_email || 'all',
     href: typeof row.source_path === 'string' && row.source_path.startsWith('/') && !row.source_path.startsWith('//') ? row.source_path : undefined,
