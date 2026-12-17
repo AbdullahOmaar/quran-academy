@@ -21,6 +21,7 @@ test('WIRD-098 raw database recipients match only the authenticated account or a
  assert.equal(badge.isNotificationForAccount({recipientUserId:'other-user',recipientEmail:null},user),false);
  assert.equal(badge.isNotificationForAccount({recipientUserId:null,recipientEmail:'other@example.com'},user),false);
  assert.equal(badge.isNotificationForAccount({recipientUserId:'other-user',recipientEmail:'other@example.com'},user),false);
+ assert.equal(badge.isNotificationForAccount({recipientUserId:'other-user',recipientEmail:'student@example.com'},user),true);
 });
 
 test('WIRD-098 demo and mapped rows share the same case-insensitive recipient predicate',()=>{
@@ -43,6 +44,7 @@ test('WIRD-098 server rows are filtered before their read-receipt IDs are querie
  assert.ok(visible>=0&&ids>visible&&readQuery>ids);
  assert.match(sync,/isNotificationForAccount\(\{ recipientUserId: row\.recipient_user_id, recipientEmail: row\.recipient_email \}/);
  assert.match(sync,/return visibleRows\.map/);
+ assert.match(sync,/recipientId: row\.recipient_user_id === user\.id \? row\.recipient_user_id : row\.recipient_email\?\.toLowerCase\(\)/);
 });
 
 test('WIRD-099 server-backed read state changes only after the receipt upsert and retries the same notification',()=>{
