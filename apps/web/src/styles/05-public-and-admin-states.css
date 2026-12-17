@@ -87,7 +87,7 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
 .admin-ops-card{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
 .admin-ops-card>small{color:var(--muted);font-size:11px;font-weight:700}
 .admin-ops-card>b{font-size:26px;color:var(--deep);line-height:1.2}
-.admin-ops-card p{display:grid;gap:5px;color:#526b60;font-size:12px;line-height:1.7;margin:0;min-height:44px;overflow-wrap:anywhere}
+.admin-ops-card p{display:grid;gap:5px;color:var(--muted);font-size:12px;line-height:1.7;margin:0;min-height:44px;overflow-wrap:anywhere}
 .admin-ops-card .plain-link{align-self:flex-start;margin-top:auto}
 .admin-ops-stack{display:grid;gap:14px;min-width:0}
 .admin-ops-stack>.panel,.admin-ops-stack>.form-disclosure{min-width:0}
@@ -100,7 +100,7 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
 .certificate-template-preview h2{color:var(--deep);margin:18px 0}
 .certificate-template-preview p{white-space:pre-wrap;line-height:2.1}
 .certificate-template-preview footer{margin-top:28px;color:var(--muted)}
-@media(max-width:760px){.admin-ops-grid{grid-template-columns:1fr 1fr}.admin-ops-card{padding:13px}.admin-ops-card>b{font-size:23px}}
+@media(max-width:760px){.admin-ops-grid{grid-template-columns:1fr 1fr}.admin-ops-card{padding:13px}.admin-ops-card>b{font-size:23px}.admin-ops-card p{font-size:11px}}
 @media(max-width:430px){.admin-ops-grid{grid-template-columns:1fr}.admin-ops-tabs button{padding:9px 12px}}
 @media(prefers-reduced-motion:reduce){.admin-ops-tabs button{scroll-behavior:auto;transition:none}}
 
@@ -205,10 +205,8 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
 .teacher-overview .teacher-today-card{gap:10px}
 .teacher-today-session{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line,#e5e9e5);min-width:0}
 .teacher-today-session-copy{display:grid;gap:4px;min-width:0}
-.teacher-today-session-copy>span,.teacher-today-session-copy>small,.admin-ops-card p{color:var(--muted-strong,#5b665f)}
 .teacher-today-session-copy>b{font-size:.9rem;line-height:1.45;overflow-wrap:anywhere}
-.teacher-today-session-copy>span,.teacher-today-session-copy>small{font-size:.75rem;color:#526b60;line-height:1.6}
-.teacher-today-session-actions .session-control-btn{font-size:12px}
+.teacher-today-session-copy>span,.teacher-today-session-copy>small{font-size:.75rem;color:var(--muted,#748078);line-height:1.6}
 .teacher-today-session-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;flex:0 0 auto}
 .teacher-assessment-alert{display:grid;gap:5px;width:100%;padding:13px 15px;border:1px solid #ead9b6;border-inline-start:4px solid #b58c47;border-radius:13px;background:#fffaf0;color:#4b3b22;text-align:start}
 .teacher-assessment-alert>span{font-size:.78rem;font-weight:750;color:#8a6b32}
@@ -263,4 +261,3 @@ body[data-theme="dark"] .teacher-assessment-alert{background:#342f22;border-colo
 .live-mushaf-bookmark{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:rgba(8,116,119,.09);color:var(--teal,#087477);font-size:23px}
 .live-mushaf-empty p,.live-mushaf-help{margin:0;color:var(--muted);font-size:12px;line-height:1.75}
 @media(max-width:430px){.live-mushaf-panel{padding:14px!important}.live-mushaf-header{align-items:center}.live-mushaf-words{gap:7px;padding:10px}.live-mushaf-word{min-width:40px;font-size:1.1rem}}
-
