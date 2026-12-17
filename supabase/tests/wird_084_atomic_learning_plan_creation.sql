@@ -97,6 +97,24 @@ begin
   where plan_id=v_plan_id and academy_id='51000000-0000-4000-8000-000000000001';
   if v_count <> 7 then raise exception 'Expected exactly seven plan days after retry, found %',v_count; end if;
 
+  update quran_academy.learning_plan_days
+  set completed_amount=1,status='completed',updated_by=auth.uid()
+  where academy_id='51000000-0000-4000-8000-000000000001'
+    and plan_id=v_plan_id and plan_date=current_date;
+  v_retry := quran_academy.create_student_learning_plan_with_days(
+    '51000000-0000-4000-8000-000000000001',v_plan_id,
+    '59000000-0000-4000-8000-000000000009',
+    '56000000-0000-4000-8000-000000000006',
+    'revision',3,'ayah',current_date
+  );
+  if not exists (
+    select 1 from quran_academy.learning_plan_days
+    where plan_id=v_plan_id and plan_date=current_date
+      and completed_amount=1 and status='completed'
+  ) then
+    raise exception 'Idempotent retry must preserve learner progress already recorded on an existing day';
+  end if;
+
   begin
     perform quran_academy.create_student_learning_plan_with_days(
       '51000000-0000-4000-8000-000000000001',v_plan_id,
