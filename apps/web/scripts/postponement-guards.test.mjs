@@ -27,7 +27,7 @@ test('in-flight key scopes concurrent retries to one academy/user/session', () =
 test('client uses persistent request key and both server-side atomic RPCs', () => {
   const service = readFileSync(new URL('../src/lib/sync-postponements.ts', import.meta.url), 'utf8')
   assert.match(service, /wird-postponement-idempotency-v1/)
-  assert.match(service, /localStorage\.setItem\(storageKey,key\)/)
+  assert.match(service, /localStorage\.setItem\(storageKey,JSON\.stringify\(\{key,payload\}\)\)/)
   assert.match(service, /rpc\('create_postponement_request'/)
   assert.match(service, /rpc\('decide_postponement_request'/)
   assert.doesNotMatch(service, /\.from\('postponement_requests'\)\.insert/)
