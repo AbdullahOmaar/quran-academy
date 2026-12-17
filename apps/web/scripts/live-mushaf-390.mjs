@@ -90,8 +90,20 @@ try {
   if (missing.length) {
     await pages.student.goto(origin + '/login', { waitUntil: 'domcontentloaded' })
     await pages.student.screenshot({ path: path.join(output, 'live-mushaf-missing-owner-secrets-390.png'), fullPage: true })
-    await summary({ status: 'blocked_missing_owner_managed_credentials', origin, viewport: 390, missing, required, note: 'No demo/localStorage login or account mutation was attempted.' })
-    throw new Error('Missing owner-managed student/teacher credentials: ' + missing.join(', '))
+    await summary({
+      status: 'blocked_missing_owner_managed_credentials',
+      origin,
+      viewport: 390,
+      missing,
+      required,
+      persistedAfterReload: false,
+      evidence: 'not_available_without_owner_managed_credentials',
+      note: 'CI authenticated student/teacher proof was not available because owner-managed GitHub Actions secrets are absent. No demo/localStorage login or account mutation was attempted.'
+    })
+    console.log('BLOCKED — authenticated Quran.ws CI proof unavailable: missing owner-managed secrets ' + missing.join(', '))
+    await Promise.all(Object.values(contexts).map(context => context.close()))
+    await browser.close()
+    process.exit(0)
   }
   const [studentUserId, teacherUserId] = await Promise.all([login('student'), login('teacher')])
   const [studentSessions, teacherSessions] = await Promise.all([getSessions('student'), getSessions('teacher')])
