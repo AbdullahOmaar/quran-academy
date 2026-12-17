@@ -144,19 +144,8 @@ try{
     const create=[...el.querySelectorAll('button')].find(button=>/باقة جديدة|New plan/.test(button.textContent||''));
     return {cards:cards.length,prices:cards.map(card=>card.querySelector('.plan-price')?.textContent?.trim()||''),createActionVisible:Boolean(create),bottomNavDisplay:nav?getComputedStyle(nav).display:'missing'};
   });
-  if(planPageMetrics.cards<2||planPageMetrics.prices.some(price=>price!=='قيد التحديث')||!planPageMetrics.createActionVisible||planPageMetrics.bottomNavDisplay==='none')throw new Error('Demo package cards must remain populated with deferred pricing and a safe preview-only editor action: '+JSON.stringify(planPageMetrics));
+  if(planPageMetrics.cards!==2||planPageMetrics.prices.some(price=>price!=='قيد التحديث')||planPageMetrics.createActionVisible||planPageMetrics.bottomNavDisplay==='none')throw new Error('Demo package cards must remain read-only with deferred pricing and no create/publish action: '+JSON.stringify(planPageMetrics));
   await page.screenshot({path:path.join(out,'admin-plan-cards-390.png'),fullPage:false});
-  await page.getByRole('button',{name:/باقة جديدة/}).click();
-  const planEditor=page.locator('.plan-editor-page');
-  await planEditor.waitFor({state:'visible'});
-  const safeEditor=await planEditor.evaluate(el=>{
-    const labels=[...el.querySelectorAll('label')].map(label=>label.textContent?.trim()||'');
-    const commercialLabels=labels.filter(label=>/السعر|العملة|الفوترة|عدد الحصص|المدة بالأيام|ترتيب الظهور|نشر الباقة|باقة مميزة/.test(label));
-    const submit=el.querySelector('button[type="submit"]');
-    return {labels,commercialLabels,numberInputs:el.querySelectorAll('input[type="number"]').length,saveDisabled:submit?.disabled??false,saveText:submit?.textContent?.trim()||'',notice:el.querySelector('[role="status"]')?.textContent?.trim()||''};
-  });
-  if(safeEditor.commercialLabels.length||safeEditor.numberInputs!==0||!safeEditor.saveDisabled||!safeEditor.saveText.includes('المعاينة فقط')||!safeEditor.notice.includes('الأسعار قيد التحديث'))throw new Error('Demo package editor must expose descriptive fields only and remain non-publishable: '+JSON.stringify(safeEditor));
-  await page.screenshot({path:path.join(out,'admin-plan-preview-editor-390.png'),fullPage:false});
 
   if(errors.length)throw new Error('Bottom Sheet runtime errors: '+JSON.stringify(errors));
   const evidence={viewport:{width:390,height:844},profileGeometry,formGeometry,lessonGeometry,notificationGeometry,notificationMetrics,adminFormGeometry,adminFormMetrics,planPageMetrics,formScroll:overflow,bottomNavigationVisible:true,errors};
