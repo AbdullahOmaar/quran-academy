@@ -43,7 +43,7 @@ test('teacher home leads with real today sessions and missing-assessment alert',
   const metrics = teacher.indexOf('compact-stats', alert)
   assert.ok(today >= 0 && alert > today && metrics > alert,
     'Teacher home must show today, missing assessments, then compact metrics')
-  assert.ok(teacher.includes('todayTeacherSessions=mySessions.filter(session=>session.date===dateKey(new Date())'))
+  assert.ok(teacher.includes("teacherToday=teacherTimezone?academyDateKey(new Date(),teacherTimezone):''") && teacher.includes('todayTeacherSessions=mySessions.filter(session=>Boolean(teacherToday)&&session.date===teacherToday'))
   assert.ok(teacher.slice(today, alert).includes('MeetingJoinControl'))
   const availabilityPage = teacher.indexOf("tab==='availability'")
   const availabilityEditor = teacher.indexOf('<TeacherAvailabilityEditor')
