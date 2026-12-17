@@ -142,6 +142,7 @@ async function verifyLiveLesson(role){
   await errorTrigger.click();
   const errorSheet=page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').filter({hasText:/تسجيل خطأ تسميع|Record recitation error/}).first();
   if(!(await errorSheet.count()))throw new Error('Live teacher WIRD-026 Bottom Sheet did not open.');
+   await page.waitForFunction(()=>{const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]'),nav=document.querySelector('.mobile-bottom-nav');return Boolean(sheet&&nav&&sheet.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top+1)},{timeout:5000});
    const geometry=await page.evaluate(()=>{
     const d=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]'),n=document.querySelector('.mobile-bottom-nav'),f=d?.querySelector('form');
     if(!d||!n||!f)return null;const a=d.getBoundingClientRect(),b=n.getBoundingClientRect();
