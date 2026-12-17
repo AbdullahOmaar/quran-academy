@@ -96,17 +96,25 @@ if (missing.length) {
     await form.locator('input[type="date"]').fill(date)
     await form.locator('input[type="time"]').fill(time)
     await form.locator('textarea').fill(marker + ' — request-to-admin delivery verification')
+    await page.screenshot({ path: path.join(out, 'student-postponement-sheet-390px.png'), fullPage: false })
     const createResponsePromise = page.waitForResponse(response =>
-      response.url().includes('/rest/v1/postponement_requests') &&
+      response.url().includes('/rest/v1/rpc/create_postponement_request') &&
       response.request().method() === 'POST',
       { timeout: 20000 }
     )
     await form.getByRole('button', { name: /إرسال طلب التأجيل|Send postponement request/ }).click()
     const createResponse = await createResponsePromise
-    if (!createResponse.ok()) throw new Error('Student request insert failed: HTTP ' + createResponse.status())
+    if (!createResponse.ok()) throw new Error('Student atomic request RPC failed: HTTP ' + createResponse.status())
     const created = await createResponse.json()
-    requestId = String(Array.isArray(created) ? created[0]?.id || '' : created?.id || '')
-    if (!requestId) throw new Error('Student request insert succeeded but returned no request ID.')
+    requestId = String(Array.isArray(created) ? created[0]?.request_id || '' : created?.request_id || '')
+    if (!requestId) throw new Error('Student request RPC succeeded but returned no request ID.')
+    const originalRequest = createResponse.request()
+    const duplicateResult = await page.evaluate(async ({ url, headers, body }) => {
+      const response = await fetch(url, { method: 'POST', headers, body })
+      return { status: response.status, rows: await response.json() }
+    }, { url: originalRequest.url(), headers: originalRequest.headers(), body: originalRequest.postData() })
+    const duplicateId = String(Array.isArray(duplicateResult.rows) ? duplicateResult.rows[0]?.request_id || '' : duplicateResult.rows?.request_id || '')
+    if (duplicateResult.status < 200 || duplicateResult.status >= 300 || duplicateId !== requestId) throw new Error('Replaying the same idempotency key did not return the original request: ' + JSON.stringify({ duplicateResult, requestId }))
     await page.getByText(marker, { exact: false }).waitFor()
 
     await logout()
@@ -126,14 +134,15 @@ if (missing.length) {
     }
     const card = page.locator('.request-card').filter({ hasText: marker })
     await card.waitFor({ state: 'visible' })
+    await page.screenshot({ path: path.join(out, 'admin-postponement-pending-390px.png'), fullPage: false })
     const patchPromise = page.waitForResponse(response =>
-      response.url().includes('/rest/v1/postponement_requests') &&
-      response.request().method() === 'PATCH',
+      response.url().includes('/rest/v1/rpc/decide_postponement_request') &&
+      response.request().method() === 'POST',
       { timeout: 20000 }
     )
     await card.getByRole('button', { name: 'رفض', exact: true }).click()
     const patch = await patchPromise
-    if (!patch.ok()) throw new Error('Admin rejection persistence failed: HTTP ' + patch.status())
+    if (!patch.ok()) throw new Error('Admin atomic rejection RPC failed: HTTP ' + patch.status())
     await card.getByText('مرفوض', { exact: false }).waitFor()
     const refreshedPromise = page.waitForResponse(response =>
       response.url().includes('/rest/v1/postponement_requests') &&
@@ -146,19 +155,21 @@ if (missing.length) {
     const after = await refreshed.json()
     const finalRow = Array.isArray(after) ? after.find(row => row.id === requestId) : null
     if (finalRow?.status !== 'rejected') throw new Error('Admin decision was not persisted after reload.')
+    await page.screenshot({ path: path.join(out, 'admin-postponement-rejected-after-reload-390px.png'), fullPage: false })
     if (runtimeErrors.length) throw new Error('Browser runtime errors: ' + JSON.stringify(runtimeErrors))
 
     saveSummary({
       status: 'passed',
       origin,
       viewport: 390,
-      studentRequest: { status: createResponse.status(), requestId, sessionId, proposedDate: date, proposedTime: time },
+      studentRequest: { status: createResponse.status(), requestId, sessionId, proposedDate: date, proposedTime: time, replayedIdempotencyKeyReturnsSameRequest: duplicateId === requestId },
       adminQueue: { status: queueResponse.status(), visibleInDatabase: true, pendingBeforeDecision: persisted.status },
-      adminDecision: { status: patch.status(), decision: finalRow.status, persistedAfterReload: true },
+      adminDecision: { status: patch.status(), decision: finalRow.status, persistedAfterReload: true, atomicRpc: true },
+      screenshots: ['student-postponement-sheet-390px.png','admin-postponement-pending-390px.png','admin-postponement-rejected-after-reload-390px.png'],
       scheduleMutation: 'none — request was rejected to keep the designated demo session unchanged',
       runtimeErrors,
     })
-    console.log('LIVE POSTPONEMENT 390px PASS — student insert, admin queue visibility, persisted rejection verified.')
+    console.log('LIVE POSTPONEMENT 390px PASS — student atomic request, same-key idempotency replay, admin queue, atomic decision and reload verified.')
   } catch (error) {
     saveSummary({
       status: 'failed',
