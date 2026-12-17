@@ -13,7 +13,7 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - The existing learning loop always loaded canonical cloud records even when opened by a local presentation identity; it could render empty data or a misleading error.
 - MeetingJoinControl intentionally requires a server verification call before exposing any Zoom/Meet URL. A local fixture cannot claim a real verified meeting. No synthetic URL or fake verification is introduced.
 - Package plans and prices remain admin-managed. Local presentation package names/descriptions can be shown without assigning a price or activating a package.
-- The Bottom Sheet / Nusuk reference remains unchanged in this batch. Dense plan editor remains a dedicated page.
+- The Bottom Sheet / Nusuk reference remains unchanged in this batch. Dense plan editor remains a dedicated page. The only visual correction is the evidence-driven 12px/contrast fix for dashboard summaries.
 
 ## Files in this batch
 1. apps/web/src/lib/academy-model.ts
@@ -34,7 +34,8 @@ Renew the local presentation workspace only. It must be coherent across admin, t
    - Local presentation admin sees two package names and descriptions with “قيد التحديث” instead of a numeric price.
    - No local package assignment, activation, subscription mutation or hosted write.
    - Authenticated admin remains on canonical dynamic plans/prices.
-5. apps/web/scripts/renewable-demo-dataset.test.mjs and apps/web/package.json
+5. Existing 390px accessibility audit exposed low-contrast teacher/admin summary metadata and 9–11px action/caption text when the renewed dataset populated the dashboards. `styles/05-public-and-admin-states.css` and `styles/02-role-overviews-and-shell.css` now use readable contrast and minimum 12px text on those affected summaries/actions.
+6. apps/web/scripts/renewable-demo-dataset.test.mjs and apps/web/package.json
    - Contract checks for role counts, handles, relative Cairo dates, schedule, assessments, notes, local-only learning, notifications, and no invented prices.
 
 ## Validation
