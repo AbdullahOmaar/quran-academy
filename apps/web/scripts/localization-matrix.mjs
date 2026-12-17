@@ -129,7 +129,7 @@ const visibleEnglish=async()=>page.evaluate(()=>{
   if(closedDisclosure&&!el.closest('details:not([open]) summary'))continue;
   const style=getComputedStyle(el);
   if(style.display==='none'||style.visibility==='hidden'||!el.getClientRects().length)continue;
-  const text=(node.nodeValue||'').trim().replace(/\\s+/g,' ');
+  const text=(node.nodeValue||'').trim().replace(/\s+/g,' ');
   if(/[A-Za-z]{2,}/u.test(text))values.push(text.slice(0,120));
  }
  return [...new Set(values)].slice(0,120);
@@ -230,7 +230,7 @@ for(const role of roles){
     const unclassified=arabic.filter(value=>!arabicClassification[value]);
     if(unclassified.length) throw new Error(role.key+'/'+name+' English route contains unclassified Arabic visible text: '+JSON.stringify(unclassified));
     if(states.emptyStates.some(item=>item.role!=='status'||!item.title||!item.description)) throw new Error(role.key+'/'+name+' has an incomplete or unnamed visible empty state: '+JSON.stringify(states.emptyStates));
-    const rawError=/\\b(?:TypeError|ReferenceError|SyntaxError|PostgREST|PGRST\\d+|permission denied|invalid input syntax|Failed to fetch|NetworkError|Error:\\s)/i;
+    const rawError=/\b(?:TypeError|ReferenceError|SyntaxError|PostgREST|PGRST\d+|permission denied|invalid input syntax|Failed to fetch|NetworkError|Error:\s)/i;
     if(states.errorSurfaces.some(value=>rawError.test(value))) throw new Error(role.key+'/'+name+' exposes a raw technical error: '+JSON.stringify(states.errorSurfaces));
     if(states.comingSoon.some(value=>lang==='ar'?!value.includes('قريبًا'):!value.toLowerCase().includes('coming soon'))) throw new Error(role.key+'/'+name+' has an unreleased capability without localized Coming soon copy: '+JSON.stringify(states.comingSoon));
     audit.push({role:role.key,route:name,language:lang,theme,metrics,visibleArabic:arabic,visibleEnglish:english,emptyStates:states.emptyStates,comingSoon:states.comingSoon,homeworkVisible:name==='learning'});
