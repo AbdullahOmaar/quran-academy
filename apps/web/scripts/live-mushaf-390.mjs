@@ -7,6 +7,19 @@ const output = path.resolve('artifacts/live-mushaf-390')
 await fs.mkdir(output, { recursive: true })
 const required = ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD', 'LIVE_DEMO_MUSHAF_SESSION_ID']
 const missing = required.filter(key => !process.env[key]?.trim())
+if (missing.length) {
+  await fs.writeFile(path.join(output, 'summary.json'), JSON.stringify({
+    status: 'blocked_missing_owner_managed_credentials',
+    origin,
+    viewport: 390,
+    required,
+    missing,
+    persistedAfterReload: false,
+    note: 'BLOCKED-OWNER: authenticated two-account same-word reload proof was not run because owner-managed LIVE_DEMO_* values are missing. This is not a failed restore or a passed live proof.'
+  }, null, 2))
+  console.log('OWNER BLOCKER — authenticated Quran.ws same-word reload proof not run; missing:', missing.join(', '))
+  process.exit(0)
+}
 const browser = await chromium.launch({ headless: true })
 const contexts = { student: await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }), teacher: await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }) }
 const pages = { student: await contexts.student.newPage(), teacher: await contexts.teacher.newPage() }
