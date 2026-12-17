@@ -64,6 +64,9 @@ for(const role of ['student','teacher','admin']){
     const mushafFile=role+'-mushaf-hafs-page-390.png';
     await page.screenshot({path:path.join(out,mushafFile),fullPage:true});
     console.log(JSON.stringify({role,mushafFile,mushafState}));
+    // Close the reader before testing lesson actions; its open sheet intentionally covers the lesson content.
+    await mushaf.locator('summary').click();
+    await canvas.waitFor({state:'hidden',timeout:5000});
    }
    const facts=await page.evaluate(()=>({
     width:document.documentElement.scrollWidth,
