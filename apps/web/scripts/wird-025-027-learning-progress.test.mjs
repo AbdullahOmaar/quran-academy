@@ -22,7 +22,7 @@ test('WIRD-026 teacher records errors from the lesson page with one atomic RPC',
  const start=app.indexOf('function SessionDetailPage'),end=app.indexOf('function SessionDetailRoute',start),page=app.slice(start,end);
  assert.match(page,/SessionRecitationErrorForm session=\{session\} students=\{students\}/);
  assert.match(errorForm,/recordSessionRecitationError\(\{sessionId:session\.syncSessionIds\?\.\[studentId\]\|\|session\.id/);
- assert.match(errorForm,/data-os223-presentation="sheet"/);
+ assert.match(errorForm,/sheetOpen&&createPortal/);assert.match(errorForm,/onClick=\{\(\)=>setSheetOpen\(true\)\}/);assert.match(errorForm,/data-os223-presentation="sheet"/);
  for(const text of ['رقم السورة','رقم الآية','نوع الخطأ','ملاحظة خاصة بالمعلم'])assert.ok(errorForm.includes(text));
  assert.match(sync,/rpc\('record_session_recitation_error'/);
  assert.match(migration,/language plpgsql security invoker/);

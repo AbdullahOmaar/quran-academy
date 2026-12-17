@@ -58,12 +58,14 @@ try{
   await page.locator('.mobile-bottom-nav').waitFor({state:'visible'})
   await assertGeometry(item.role+' learning progress 390')
   await page.screenshot({path:path.join(out,item.role+'-learning-progress-390.png'),fullPage:true})
-  const planSheet=page.locator('details.form-disclosure[data-os223-presentation="sheet"]').filter({hasText:/إنشاء خطة لطالب|Create a student plan/}).first()
+  const planTrigger=page.getByRole('button',{name:/إنشاء خطة لطالب|Create a student plan/}).first()
   if(item.role==='student'){
-   if(await planSheet.count())throw new Error('Student received a staff-only learning plan creation form')
+   if(await planTrigger.count())throw new Error('Student received a staff-only learning plan creation form')
   }else{
-   if(!(await planSheet.count()))throw new Error(item.role+' learning plan Bottom Sheet is missing')
-   await planSheet.locator('summary').click()
+   if(!(await planTrigger.count()))throw new Error(item.role+' learning plan trigger is missing')
+   await planTrigger.click()
+   const planSheet=page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').filter({hasText:/إنشاء خطة لطالب|Create a student plan/}).first()
+   if(!(await planSheet.count()))throw new Error(item.role+' learning plan Bottom Sheet did not open')
    const sheetMetrics=await page.evaluate(()=>{
     const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]')
     const nav=document.querySelector('.mobile-bottom-nav'),form=sheet?.querySelector('form')

@@ -67,9 +67,11 @@ for(const role of ['student','teacher','admin']){
    const file=role+'-lesson-'+phase.key+'-390.png';
    await page.screenshot({path:path.join(out,file),fullPage:true});
    if(role==='teacher'&&phase.key==='during'){
-    const errorSheet=page.locator('details.form-disclosure[data-os223-presentation="sheet"]').filter({hasText:/تسجيل خطأ تسميع|Record recitation error/}).first();
-    if(!(await errorSheet.count()))throw new Error('Teacher lesson is missing the recitation-error Bottom Sheet.');
-    await errorSheet.locator('summary').click();
+    const errorTrigger=page.getByRole('button',{name:/تسجيل خطأ تسميع|Record recitation error/}).first();
+    if(!(await errorTrigger.count()))throw new Error('Teacher lesson is missing the WIRD-026 error trigger.');
+    await errorTrigger.click();
+    const errorSheet=page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').filter({hasText:/تسجيل خطأ تسميع|Record recitation error/}).first();
+    if(!(await errorSheet.count()))throw new Error('Teacher WIRD-026 Bottom Sheet did not open.');
     const sheetMetrics=await page.evaluate(()=>{
      const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]');
      const nav=document.querySelector('.mobile-bottom-nav'),form=sheet?.querySelector('form');
@@ -82,7 +84,7 @@ for(const role of ['student','teacher','admin']){
     const sheetFile='teacher-recitation-error-sheet-390.png';
     await page.screenshot({path:path.join(out,sheetFile),fullPage:true});
     console.log(JSON.stringify({role,phase:phase.key,sheetMetrics,sheetFile}));
-   }else if(role!=='teacher'&&await page.locator('details.form-disclosure[data-os223-presentation="sheet"]').filter({hasText:/تسجيل خطأ تسميع|Record recitation error/}).count())
+   }else if(role!=='teacher'&&await page.getByRole('button',{name:/تسجيل خطأ تسميع|Record recitation error/}).count())
     throw new Error(role+' received teacher-only recitation-error entry controls.');
    console.log(JSON.stringify({role,phase:phase.key,...facts,file}));
   }
