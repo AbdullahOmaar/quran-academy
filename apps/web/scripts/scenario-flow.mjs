@@ -362,7 +362,7 @@ try{
   const sessionSelect=form.getByLabel('الحصة المكتملة');
   await sessionSelect.waitFor();
   const studentOptions=await form.getByLabel('الطالب').locator('option').allTextContents();
-  if(!studentOptions.includes('عمر خالد'))throw new Error('Group student is missing from the evaluation roster: '+studentOptions.join(', '));
+  if(!studentOptions.includes('يوسف محمد'))throw new Error('Student attached to the selected attended/completed session is missing from the evaluation roster: '+studentOptions.join(', '));if(studentOptions.includes('عمر خالد'))throw new Error('Evaluation roster must not expose another group student who did not attend the selected completed session: '+studentOptions.join(', '));
   await form.locator('textarea').first().fill('إتقان جيد مع متابعة مخارج الحروف.');
   await form.getByRole('button',{name:/حفظ التقييم/}).click();
   await page.getByText('إتقان جيد مع متابعة مخارج الحروف.').waitFor();
