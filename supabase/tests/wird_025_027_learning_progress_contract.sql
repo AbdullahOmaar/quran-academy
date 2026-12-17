@@ -78,7 +78,7 @@ select set_config('request.jwt.claim.sub','54000000-0000-4000-8000-000000000004'
 select set_config('request.jwt.claims','{"sub":"54000000-0000-4000-8000-000000000004","role":"authenticated"}',true);
 select quran_academy.record_session_recitation_error(
  '51000000-0000-4000-8000-000000000001','63000000-0000-4000-8000-000000000013',
- 2,1,'forgetting','Fixture note for learner A',2,'Repeat the passage','Review the passage','Private teacher-only note A'
+ 2::smallint,1::smallint,'forgetting','Fixture note for learner A',2,'Repeat the passage','Review the passage','Private teacher-only note A'
 );
 reset role;
 
@@ -87,7 +87,7 @@ select set_config('request.jwt.claim.sub','6e000000-0000-4000-8000-000000000014'
 select set_config('request.jwt.claims','{"sub":"6e000000-0000-4000-8000-000000000014","role":"authenticated"}',true);
 select quran_academy.record_session_recitation_error(
  '51000000-0000-4000-8000-000000000001','72000000-0000-4000-8000-000000000018',
- 2,2,'tajweed','Fixture note for learner B',1,null,'Review tajweed','Private teacher-only note B'
+ 2::smallint,2::smallint,'tajweed','Fixture note for learner B',1,null,'Review tajweed','Private teacher-only note B'
 );
 reset role;
 
@@ -122,7 +122,7 @@ begin
   get diagnostics v_rows=row_count;
   if v_rows<>0 then raise exception 'WIRD-025 student A modified student B plan day'; end if;
   begin
-    perform quran_academy.record_session_recitation_error('51000000-0000-4000-8000-000000000001','63000000-0000-4000-8000-000000000013',2,4,'other','student forbidden attempt',1,null,null,null);
+    perform quran_academy.record_session_recitation_error('51000000-0000-4000-8000-000000000001','63000000-0000-4000-8000-000000000013',2::smallint,4::smallint,'other','student forbidden attempt',1,null,null,null);
     raise exception 'WIRD-026 student recorded a recitation error';
   exception when insufficient_privilege then null;
   end;
@@ -163,7 +163,7 @@ begin
   begin
     perform quran_academy.record_session_recitation_error(
       '51000000-0000-4000-8000-000000000001','72000000-0000-4000-8000-000000000018',
-      2,3,'other','forbidden attempt',1,null,null,null);
+      2::smallint,3::smallint,'other','forbidden attempt',1,null,null,null);
     raise exception 'WIRD-026 unassigned teacher recorded an error';
   exception when insufficient_privilege then null;
   end;
