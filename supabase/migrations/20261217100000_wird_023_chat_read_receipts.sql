@@ -1,8 +1,10 @@
 -- WIRD-023: recipient-scoped read receipts using the existing messages.read_at column.
+-- The SECURITY DEFINER implementation stays in the non-exposed private schema.
+-- The exposed quran_academy RPC is SECURITY INVOKER and delegates to that private helper.
 -- No table, column, or broad UPDATE policy is added.
 begin;
 
-create or replace function quran_academy.mark_conversation_messages_read(
+create or replace function private.mark_conversation_messages_read(
   p_academy_id uuid,
   p_conversation_id uuid
 ) returns integer
@@ -56,6 +58,20 @@ begin
   get diagnostics v_rows = row_count;
   return v_rows;
 end;
+$$;
+
+revoke all on function private.mark_conversation_messages_read(uuid,uuid) from public, anon;
+grant execute on function private.mark_conversation_messages_read(uuid,uuid) to authenticated;
+
+create or replace function quran_academy.mark_conversation_messages_read(
+  p_academy_id uuid,
+  p_conversation_id uuid
+) returns integer
+language sql
+security invoker
+set search_path = ''
+as $$
+  select private.mark_conversation_messages_read(p_academy_id,p_conversation_id);
 $$;
 
 revoke all on function quran_academy.mark_conversation_messages_read(uuid,uuid) from public, anon;
