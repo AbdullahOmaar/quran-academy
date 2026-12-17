@@ -263,3 +263,5 @@ body[data-theme="dark"] .postponement-success{background:#173628;border-color:#3
 /* Quran.ws reader stays behind the persistent mobile bottom bar. */
 .live-mushaf-sheet[open]{z-index:1100!important;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 .live-mushaf-canvas-stage{height:62dvh}
+
+.live-mushaf-canvas-stage:focus-visible{outline:2px solid var(--accent,#0c716c);outline-offset:3px;border-radius:8px}
