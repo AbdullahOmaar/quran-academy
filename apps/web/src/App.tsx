@@ -274,12 +274,48 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
  const [profileMediaError,setProfileMediaError]=useState('')
  const profilePhotoInput=useRef<HTMLInputElement>(null)
  useEffect(()=>{
-  if(!user.authUserId){setProfilePhoto(defaultAvatarFor(user.email));return}
+  // Clear the previous account's private image immediately; never show it while the next account loads.
+  setProfilePhoto(defaultAvatarFor(user.email))
+  setProfileMediaError('')
+  if(!user.authUserId)return
   let active=true
-  void loadAccountMedia('avatar').then(url=>{if(active)setProfilePhoto(url||defaultAvatarFor(user.email))}).catch(()=>{if(active)setProfileMediaError(uiText('صورة الحساب غير متاحة حاليًا. ستتوفر بعد تهيئة التخزين الآمن.','Profile photo is temporarily unavailable until secure storage is configured.'))})
-  const onProfileMedia=(event:Event)=>{const detail=(event as CustomEvent<{userId:string;kind:'avatar'|'cover';url:string}>).detail;if(detail?.userId===user.authUserId&&detail.kind==='avatar')setProfilePhoto(detail.url)}
+  let refreshing=false
+  let refreshTimer:number|undefined
+  const refresh=()=>{
+   if(refreshing)return
+   refreshing=true
+   void loadAccountMedia('avatar').then(url=>{
+    if(!active)return
+    setProfilePhoto(url||defaultAvatarFor(user.email))
+    setProfileMediaError('')
+    if(refreshTimer!==undefined)window.clearTimeout(refreshTimer)
+    refreshTimer=url?window.setTimeout(()=>refresh(),55*60*1000):undefined
+   }).catch(()=>{
+    if(active){
+     setProfilePhoto(defaultAvatarFor(user.email))
+     setProfileMediaError(uiText('صورة الحساب غير متاحة حاليًا. حاول مرة أخرى.','Profile photo is temporarily unavailable. Please try again.'))
+    }
+   }).finally(()=>{refreshing=false})
+  }
+  const onResume=()=>{if(document.visibilityState==='visible')refresh()}
+  refresh()
+  document.addEventListener('visibilitychange',onResume)
+  window.addEventListener('focus',onResume)
+  const onProfileMedia=(event:Event)=>{
+   const detail=(event as CustomEvent<{userId:string;kind:'avatar'|'cover';url:string}>).detail
+   if(detail?.userId!==user.authUserId||detail.kind!=='avatar')return
+   setProfilePhoto(detail.url)
+   if(refreshTimer!==undefined)window.clearTimeout(refreshTimer)
+   refreshTimer=detail.url?window.setTimeout(()=>refresh(),55*60*1000):undefined
+  }
   window.addEventListener('ward-profile-media-updated',onProfileMedia)
-  return()=>{active=false;window.removeEventListener('ward-profile-media-updated',onProfileMedia)}
+  return()=>{
+   active=false
+   if(refreshTimer!==undefined)window.clearTimeout(refreshTimer)
+   document.removeEventListener('visibilitychange',onResume)
+   window.removeEventListener('focus',onResume)
+   window.removeEventListener('ward-profile-media-updated',onProfileMedia)
+  }
  },[user.authUserId,user.email])
  async function saveProfilePhoto(event:ChangeEvent<HTMLInputElement>){
   const file=event.currentTarget.files?.[0]
@@ -290,7 +326,7 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
    const url=await uploadAccountMedia('avatar',file)
    setProfilePhoto(url)
    window.dispatchEvent(new CustomEvent('ward-profile-media-updated',{detail:{userId:user.authUserId,kind:'avatar',url}}))
-  }catch{setProfileMediaError(uiText('رفع صورة الحساب غير متاح حاليًا. ستتوفر الميزة بعد تهيئة التخزين الآمن.','Profile photo upload is unavailable until secure storage is configured.'))}
+  }catch{setProfileMediaError(uiText('تعذر تغيير صورة الحساب حاليًا. حاول مرة أخرى.','Could not update the profile photo. Please try again.'))}
  }
  useEffect(()=>{document.documentElement.dataset.theme=darkMode?'dark':'light';document.body.dataset.theme=darkMode?'dark':'light';try{localStorage.setItem('ward-theme-v1',darkMode?'dark':'light')}catch{}},[darkMode])
  useEffect(()=>{normalizeArabicDigitsInTree(document.body);const observer=new MutationObserver(()=>normalizeArabicDigitsInTree(document.body));const refresh=()=>normalizeArabicDigitsInTree(document.body);observer.observe(document.body,{subtree:true,childList:true,characterData:true});window.addEventListener('ward-language-updated',refresh);return ()=>{observer.disconnect();window.removeEventListener('ward-language-updated',refresh)}},[])
@@ -377,22 +413,55 @@ function AcademicProfile({role,initialName,username,userId,accountUserId,academy
  const [profileMediaError,setProfileMediaError]=useState('')
  const avatarInput=useRef<HTMLInputElement>(null)
  useEffect(()=>{
+  setProfilePhoto(defaultAvatarFor(initialName))
+  setProfileMediaError('')
+  const authenticatedAccount=/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(accountUserId)
+  if(!authenticatedAccount)return
   let active=true
-  void loadAccountMedia('avatar').then(url=>{if(active)setProfilePhoto(url||defaultAvatarFor(initialName))}).catch(()=>{})
+  let refreshing=false
+  let refreshTimer:number|undefined
+  const refresh=()=>{
+   if(refreshing)return
+   refreshing=true
+   void loadAccountMedia('avatar').then(url=>{
+    if(!active)return
+    setProfilePhoto(url||defaultAvatarFor(initialName))
+    setProfileMediaError('')
+    if(refreshTimer!==undefined)window.clearTimeout(refreshTimer)
+    refreshTimer=url?window.setTimeout(()=>refresh(),55*60*1000):undefined
+   }).catch(()=>{
+    if(active){
+     setProfilePhoto(defaultAvatarFor(initialName))
+     setProfileMediaError(uiText('صورة الحساب غير متاحة حاليًا. حاول مرة أخرى.','Profile photo is temporarily unavailable. Please try again.'))
+    }
+   }).finally(()=>{refreshing=false})
+  }
+  const onResume=()=>{if(document.visibilityState==='visible')refresh()}
+  refresh()
+  document.addEventListener('visibilitychange',onResume)
+  window.addEventListener('focus',onResume)
   const onMedia=(event:Event)=>{
    const detail=(event as CustomEvent<{userId:string;kind:'avatar'|'cover';url:string}>).detail
-   if(detail?.userId!==accountUserId)return
-   if(detail.kind==='avatar')setProfilePhoto(detail.url)
+   if(detail?.userId!==accountUserId||detail.kind!=='avatar')return
+   setProfilePhoto(detail.url)
+   if(refreshTimer!==undefined)window.clearTimeout(refreshTimer)
+   refreshTimer=detail.url?window.setTimeout(()=>refresh(),55*60*1000):undefined
   }
   window.addEventListener('ward-profile-media-updated',onMedia)
-  return()=>{active=false;window.removeEventListener('ward-profile-media-updated',onMedia)}
- },[userId,accountUserId])
+  return()=>{
+   active=false
+   if(refreshTimer!==undefined)window.clearTimeout(refreshTimer)
+   document.removeEventListener('visibilitychange',onResume)
+   window.removeEventListener('focus',onResume)
+   window.removeEventListener('ward-profile-media-updated',onMedia)
+  }
+ },[userId,accountUserId,initialName])
  async function saveAvatar(event:ChangeEvent<HTMLInputElement>){
   const file=event.currentTarget.files?.[0];event.currentTarget.value=''
   if(!file)return
   setProfileMediaError('')
   try{const url=await uploadAccountMedia('avatar',file);setProfilePhoto(url);window.dispatchEvent(new CustomEvent('ward-profile-media-updated',{detail:{userId:accountUserId,kind:'avatar',url}}))}
-  catch{setProfileMediaError(uiText('رفع صورة الحساب غير متاح حاليًا. ستتوفر بعد تهيئة التخزين الآمن.','Profile photo upload is temporarily unavailable until secure storage is configured.'))}
+  catch{setProfileMediaError(uiText('تعذر تغيير صورة الحساب حاليًا. حاول مرة أخرى.','Could not update the profile photo. Please try again.'))}
  }
 
  const bio=profile.bio===defaultBio?tr(defaultBio,student?'My Quran journey — memorization, review, and one step every day.':admin?'I manage academy operations and support the learning journey.':'Quran and Tajweed teacher, guiding students on their journey to memorization and mastery.'):profile.bio,setBio=(value:string)=>setProfile(current=>({...current,bio:value}));
