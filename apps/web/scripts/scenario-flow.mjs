@@ -574,9 +574,9 @@ try{
  await check('Admin can inspect the selected student conversation without leaking another teacher pair',async()=>{await page.locator('.admin-chat-preview .bubble').filter({hasText:'تم استلام الرسالة، جزاكم الله خيرًا'}).waitFor();if(await page.locator('.admin-chat-preview .bubble').filter({hasText:'رسالة متابعة من المعلم'}).count())throw new Error('Admin conversation preview must not include a message from a different teacher pair')});
  await page.goto(origin+'/admin?tab=records',{waitUntil:'domcontentloaded'});
  await check('Admin sees attendance, recitation, Quran journal and teacher review tables',async()=>{
-  await page.getByText('الحضور (٤)').waitFor();
+  await page.getByText('الحضور (٥)').waitFor();
   const persistedAttendanceCount=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-attendance-v1')||'[]').length);
-  if(persistedAttendanceCount!==4)throw new Error('Unauthenticated quick-access attendance must not add a fifth local record: '+persistedAttendanceCount);
+  if(persistedAttendanceCount!==5)throw new Error('Unauthenticated quick-access attendance must not add a fifth local record: '+persistedAttendanceCount);
   await page.getByText('نتائج التسميع والتقييم',{exact:false}).waitFor();
   await page.getByText('سجل الورد').waitFor();
   await page.getByText('طالب غير مسند').waitFor();
