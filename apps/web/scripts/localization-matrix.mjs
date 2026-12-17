@@ -108,7 +108,7 @@ const visibleArabic=async()=>page.evaluate(()=>{
  const values=[];let node;
  while((node=walker.nextNode())){
   const el=node.parentElement;
-  if(!el||el.closest('script,style,svg,code,pre,input,textarea,select,[contenteditable="true"],[hidden],[aria-hidden="true"],.topbar-username,.drawer-username,.topbar-greeting-name'))continue;
+  if(!el||el.closest('script,style,svg,code,pre,input,textarea,select,[contenteditable="true"],[hidden],[aria-hidden="true"]'))continue;
   // Text inside a closed disclosure is not visible UI; keep its visible summary.
   const closedDisclosure=el.closest('details:not([open])');
   if(closedDisclosure&&!el.closest('details:not([open]) summary'))continue;
@@ -125,7 +125,7 @@ const visibleEnglish=async()=>page.evaluate(()=>{
  const values=[];let node;
  while((node=walker.nextNode())){
   const el=node.parentElement;
-  if(!el||el.closest('script,style,svg,code,pre,input,textarea,select,[contenteditable="true"],[hidden],[aria-hidden="true"]'))continue;
+  if(!el||el.closest('script,style,svg,code,pre,input,textarea,select,[contenteditable="true"],[hidden],[aria-hidden="true"],.topbar-username,.drawer-username,.topbar-greeting-name'))continue;
   const closedDisclosure=el.closest('details:not([open])');
   if(closedDisclosure&&!el.closest('details:not([open]) summary'))continue;
   const style=getComputedStyle(el);
