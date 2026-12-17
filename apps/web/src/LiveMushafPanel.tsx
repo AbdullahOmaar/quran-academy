@@ -10,11 +10,11 @@ export type MushafCorpusApproval = {
   riwayahCode: QuranRiwayahCode
   sourceName: string
   sourceVersion: string
-  checksum: string
+  sourceChecksum: string
+  dataChecksum: string
   license: string
   attribution: string
   sourceUrl: string
-  integrityVerified: boolean
   approved: boolean
 }
 type Props = {
@@ -63,17 +63,33 @@ const stableWordId = (word: MushafWord, riwayahCode: string) =>
 /** Reader surface: caller must supply a verified, licensed, riwayah-specific word corpus. Text is rendered only with an explicitly approved, checksummed Hafs corpus. */
 export default function LiveMushafPanel({ sessionId, role, words, corpus, initialWordId, onSelectWord, selectedRiwayah = DEFAULT_QURAN_RIWAYAH }: Props) {
   useLanguage()
+  const [integrityVerified, setIntegrityVerified] = useState(false)
+  useEffect(() => {
+    let active = true
+    setIntegrityVerified(false)
+    if (!corpus?.dataChecksum || !/^[a-f0-9]{64}$/.test(corpus.dataChecksum) || !words.length) return
+    void (async () => {
+      try {
+        const bytes = new TextEncoder().encode(JSON.stringify(words))
+        const digest = await crypto.subtle.digest('SHA-256', bytes)
+        const actual = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+        if (active) setIntegrityVerified(actual === corpus.dataChecksum)
+      } catch {
+        if (active) setIntegrityVerified(false)
+      }
+    })()
+    return () => { active = false }
+  }, [corpus?.dataChecksum, words])
   const ids = words.map(word => word.id)
   const corpusReady = Boolean(
     corpus?.approved &&
     corpus.riwayahCode === selectedRiwayah &&
     corpus.sourceName.trim() &&
     corpus.sourceVersion.trim() &&
-    /^[a-f0-9]{64}$/.test(corpus.checksum) &&
+    /^[a-f0-9]{64}$/.test(corpus.sourceChecksum) &&\n    /^[a-f0-9]{64}$/.test(corpus.dataChecksum) &&\n    integrityVerified &&
     corpus.license.trim() &&
     corpus.attribution.trim() &&
     corpus.sourceUrl.startsWith('https://') &&
-    corpus.integrityVerified === true &&
     words.length > 0 &&
     new Set(ids).size === ids.length &&
     words.every(word =>
