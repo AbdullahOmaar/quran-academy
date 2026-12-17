@@ -50,6 +50,12 @@ const setLanguage=async(lang)=>{
   await toggle.click();
  }
  await page.waitForFunction(expected=>document.documentElement.lang===expected&&document.documentElement.dir===(expected==='ar'?'rtl':'ltr'),lang);
+ // The last role route remains mounted while switching into the next locale. Assert
+ // its visible page heading changes immediately, before navigating to the next route.
+ if(new URL(page.url()).pathname.endsWith('/learning')){
+  const heading=lang==='en'?'Contests, recitations, assignments & reports':'المسابقات والصوتيات والواجبات والتقارير';
+  await page.getByRole('heading',{name:heading,exact:true}).waitFor({state:'visible',timeout:5000});
+ }
 };
 const setTheme=async(theme)=>{
  const current=await page.locator('html').evaluate(el=>el.dataset.theme||'light');

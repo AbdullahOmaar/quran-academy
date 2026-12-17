@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLanguage } from './i18n'
 import { broadcastAcademyQuranPosition, subscribeAcademyQuranPosition, type AcademyQuranPosition, type AcademyQuranRealtimeStatus } from './lib/sync'
 
 export type MushafWord = { id: string; text: string; surahId: number; ayahNumber: number; wordIndex: number; ayahLabel?: string }
@@ -26,6 +27,7 @@ const stableWordId = (word: MushafWord, riwayahCode: string) =>
 
 /** Reader surface: caller must supply a verified, licensed, riwayah-specific word corpus. Text is rendered only with an explicitly approved, checksummed Hafs corpus. */
 export default function LiveMushafPanel({ sessionId, role, words, corpus, initialWordId, onSelectWord }: Props) {
+  useLanguage()
   const ids = words.map(word => word.id)
   const corpusReady = Boolean(
     corpus?.approved &&

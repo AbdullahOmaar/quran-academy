@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useLanguage } from './i18n'
 import {
   broadcastAcademyQuranPosition, createLearningAssessmentError, createStudentLearningPlan, deleteHomeworkPrivateAttachment,
   loadHomeworkPrivateAttachments, loadLearningAssessmentErrors, loadLearningAssessments, loadAcademyDailyGoalDefault, saveAcademyDailyGoalDefault,
@@ -23,6 +24,7 @@ const addDays=(date:string,n:number)=>{const d=new Date(date+'T12:00:00Z');d.set
 const sizeLabel=(n:number)=>n<1024*1024?Math.ceil(n/1024)+' KB':(n/1024/1024).toFixed(1)+' MB'
 const errorLabel=(kind:string)=>({forgetting:ar('نسيان','Forgetting'),tajweed:ar('تجويد','Tajweed'),articulation:ar('مخرج','Articulation'),pause:ar('وقف','Stopping'),other:ar('أخرى','Other')} as Record<string,string>)[kind]||kind
 export default function LearningLoopPanel({user,people,assignedStudentIds,homework,onChanged}:Props){
+ useLanguage()
  const [plans,setPlans]=useState<StudentLearningPlan[]>([]),[days,setDays]=useState<LearningPlanDay[]>([])
  const [assessments,setAssessments]=useState<LearningAssessment[]>([]),[errors,setErrors]=useState<LearningAssessmentError[]>([])
  const [attachments,setAttachments]=useState<HomeworkPrivateAttachment[]>([]),[selectedPlan,setSelectedPlan]=useState('')
