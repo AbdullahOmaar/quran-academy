@@ -118,7 +118,7 @@ begin
   if v_actor is null or not private.is_academy_admin(p_academy_id) then
     raise exception 'Active academy administrator required' using errcode='42501';
   end if;
-  if p_decision not in ('approved','rejected') then
+  if p_decision is null or p_decision not in ('approved','rejected') then
     raise exception 'Invalid postponement decision' using errcode='22023';
   end if;
   if length(btrim(coalesce(p_note,'')))>2000 then
@@ -168,7 +168,7 @@ $$;
 -- Prevent direct REST writes from bypassing the transactional RPC boundary.
 drop policy if exists "members request postponements" on quran_academy.postponement_requests;
 drop policy if exists "admins decide postponements" on quran_academy.postponement_requests;
-revoke insert,update on quran_academy.postponement_requests from authenticated;
+revoke insert,update on quran_academy.postponement_requests from public,anon,authenticated;
 
 revoke all on function quran_academy.create_postponement_request(uuid,uuid,timestamptz,text,uuid) from public,anon;
 revoke all on function quran_academy.decide_postponement_request(uuid,uuid,text,text) from public,anon;
