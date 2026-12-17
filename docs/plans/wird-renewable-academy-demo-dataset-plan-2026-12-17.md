@@ -64,3 +64,10 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - Re-run the full axe-core WCAG 2.1 A/AA and 12px audit at 390px for all roles, then repeat desktop 1440px verification before merge/deploy.
 
 - CI rerun must include the accessibility browser journey after the contrast/font-size remediation above.
+
+
+## CI correction — 2026-12-18
+- Exact-head CI on `b0d897410a37e2eb48aba3c192c9f19508256e40` found the production CSS gzip budget at 40,581 bytes, 81 bytes over the 40,500-byte limit. Vite compilation itself succeeded; `npm run check` was skipped because the build command stopped at the bundle-budget guard.
+- The authenticated Mushaf evidence step then failed secondarily because the build had stopped before the preview could write its owner-blocker summary. This is not a sync regression and does not change the `BLOCKED-OWNER` status.
+- Root-cause correction: remove the duplicate trailing WIRD-067 CSS overrides. The same 12px/strong-contrast rules already exist in the role-scoped base selectors earlier in this stylesheet, so removing the duplicate declarations preserves the intended UI while reducing shipped CSS. The bundle budget remains unchanged.
+- Acceptance after correction: rerun all checks on the final PR head; confirm the authenticated Mushaf step records the five missing `LIVE_DEMO_*` inputs as `BLOCKED-OWNER` rather than failing; review 390px and 1440px artifacts. No hosted writes, identities, secrets, prices, or #200 changes.
