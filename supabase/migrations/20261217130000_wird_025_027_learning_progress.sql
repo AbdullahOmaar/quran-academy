@@ -268,6 +268,12 @@ begin
   if p_error_category not in ('forgetting','tajweed','articulation','pause','other') then
     raise exception 'Invalid recitation error category' using errcode='22023';
   end if;
+  if p_surah_id is null or p_surah_id < 1 or p_surah_id > 114
+     or p_ayah_number is null or p_ayah_number < 1
+     or not exists (select 1 from quran_academy.quran_surahs q
+       where q.id=p_surah_id and p_ayah_number<=q.ayah_count) then
+    raise exception 'Invalid Quran surah or ayah reference' using errcode='22023';
+  end if;
   if nullif(btrim(coalesce(p_note,'')),'') is null then
     raise exception 'A learner-facing recitation note is required' using errcode='22023';
   end if;
@@ -343,8 +349,7 @@ language sql stable security invoker set search_path = ''
 as $$
   select h.id,h.name,e.student_id,
     (select count(*) from quran_academy.sessions s
-      join quran_academy.attendance a on a.academy_id=s.academy_id and a.session_id=s.id and a.student_id=e.student_id
-      where s.academy_id=h.academy_id and s.halaqa_id=h.id and s.student_id=e.student_id),
+      where s.academy_id=h.academy_id and s.halaqa_id=h.id and s.student_id=e.student_id and s.status<>'cancelled'),
     (select count(*) from quran_academy.sessions s
       join quran_academy.attendance a on a.academy_id=s.academy_id and a.session_id=s.id and a.student_id=e.student_id
       where s.academy_id=h.academy_id and s.halaqa_id=h.id and s.student_id=e.student_id and a.status in ('present','late')),
@@ -354,12 +359,10 @@ as $$
       where lr.academy_id=h.academy_id and lr.student_id=e.student_id and s.halaqa_id=h.id),
     (select count(*) from quran_academy.learning_plan_days d
       join quran_academy.student_learning_plans p on p.academy_id=d.academy_id and p.id=d.plan_id
-      join quran_academy.sessions s on s.academy_id=d.academy_id and s.id=d.session_id
-      where d.academy_id=h.academy_id and p.student_id=e.student_id and p.is_active and s.halaqa_id=h.id),
+      where d.academy_id=h.academy_id and p.student_id=e.student_id and p.is_active),
     (select count(*) from quran_academy.learning_plan_days d
       join quran_academy.student_learning_plans p on p.academy_id=d.academy_id and p.id=d.plan_id
-      join quran_academy.sessions s on s.academy_id=d.academy_id and s.id=d.session_id
-      where d.academy_id=h.academy_id and p.student_id=e.student_id and p.is_active and s.halaqa_id=h.id and d.status='completed'),
+      where d.academy_id=h.academy_id and p.student_id=e.student_id and p.is_active and d.status='completed'),
     (select count(*) from quran_academy.assessment_errors er
       join quran_academy.recitation_assessments ra on ra.academy_id=er.academy_id and ra.id=er.assessment_id
       join quran_academy.learning_records lr on lr.academy_id=ra.academy_id and lr.id=ra.learning_record_id

@@ -66,6 +66,24 @@ for(const role of ['student','teacher','admin']){
     if(role==='admin'&&!facts.hasAdminAssessmentSection)failures.push('admin '+phase.key+': session attendance/assessment view missing');
    const file=role+'-lesson-'+phase.key+'-390.png';
    await page.screenshot({path:path.join(out,file),fullPage:true});
+   if(role==='teacher'&&phase.key==='during'){
+    const errorSheet=page.locator('details.form-disclosure[data-os223-presentation="sheet"]').filter({hasText:/تسجيل خطأ تسميع|Record recitation error/}).first();
+    if(!(await errorSheet.count()))throw new Error('Teacher lesson is missing the recitation-error Bottom Sheet.');
+    await errorSheet.locator('summary').click();
+    const sheetMetrics=await page.evaluate(()=>{
+     const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]');
+     const nav=document.querySelector('.mobile-bottom-nav'),form=sheet?.querySelector('form');
+     if(!sheet||!nav||!form)return null;
+     const a=sheet.getBoundingClientRect(),b=nav.getBoundingClientRect();
+     return {sheetBottom:a.bottom,navTop:b.top,navDisplay:getComputedStyle(nav).display,navPointerEvents:getComputedStyle(nav).pointerEvents,formOverflow:getComputedStyle(form).overflowY,formOverscroll:getComputedStyle(form).overscrollBehavior};
+    });
+    if(!sheetMetrics||sheetMetrics.sheetBottom>sheetMetrics.navTop+1||sheetMetrics.navDisplay==='none'||sheetMetrics.navPointerEvents==='none'||sheetMetrics.formOverflow!=='auto'||!sheetMetrics.formOverscroll.includes('contain'))
+     throw new Error('Teacher recitation-error Bottom Sheet covers navigation or lacks internal scrolling: '+JSON.stringify(sheetMetrics));
+    const sheetFile='teacher-recitation-error-sheet-390.png';
+    await page.screenshot({path:path.join(out,sheetFile),fullPage:true});
+    console.log(JSON.stringify({role,phase:phase.key,sheetMetrics,sheetFile}));
+   }else if(role!=='teacher'&&await page.locator('details.form-disclosure[data-os223-presentation="sheet"]').filter({hasText:/تسجيل خطأ تسميع|Record recitation error/}).count())
+    throw new Error(role+' received teacher-only recitation-error entry controls.');
    console.log(JSON.stringify({role,phase:phase.key,...facts,file}));
   }
  }catch(e){failures.push(role+': '+e.message)}finally{await page.close()}

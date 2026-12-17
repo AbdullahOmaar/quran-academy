@@ -45,6 +45,12 @@ insert into quran_academy.learning_plan_days(
  ('51000000-0000-4000-8000-000000000001','91000000-0000-4000-8000-000000000001',current_date,2,1,'planned','54000000-0000-4000-8000-000000000004','63000000-0000-4000-8000-000000000013'),
  ('51000000-0000-4000-8000-000000000001','91000000-0000-4000-8000-000000000002',current_date,3,3,'completed','6e000000-0000-4000-8000-000000000014','72000000-0000-4000-8000-000000000018')
 on conflict (academy_id,plan_id,plan_date) do update set session_id=excluded.session_id;
+insert into quran_academy.learning_plan_days(
+ academy_id,plan_id,plan_date,planned_amount,completed_amount,status,updated_by
+) values (
+ '51000000-0000-4000-8000-000000000001','91000000-0000-4000-8000-000000000001',
+ current_date+1,2,0,'planned','54000000-0000-4000-8000-000000000004'
+) on conflict (academy_id,plan_id,plan_date) do nothing;
 
 -- A valid teacher can record an error from their own lesson; the transaction creates
 -- a session-linked learning record, assessment and learner-safe error row.
@@ -75,7 +81,7 @@ where d.academy_id=ra.academy_id and d.session_id=lr.session_id;
 set local role authenticated;
 
 do $wird025027$
-declare v_count integer; v_rows integer;
+declare v_count integer; v_rows integer; v_planned bigint; v_completed bigint;
 begin
   -- Student A sees only their own plan, plan day, error and progress row.
 
@@ -109,6 +115,12 @@ begin
   if v_count<>0 then raise exception 'WIRD-026 student A read private teacher notes'; end if;
   select count(*) into v_count from quran_academy.halaqa_learning_progress();
   if v_count<>1 then raise exception 'WIRD-027 student A must see only their own progress row, saw %',v_count; end if;
+  select planned_wird_days,completed_wird_days into v_planned,v_completed
+    from quran_academy.halaqa_learning_progress()
+    where student_id='59000000-0000-4000-8000-000000000009';
+  if v_planned<>2 or v_completed<>0 then
+    raise exception 'WIRD-027 plan progress must include unlinked daily Wird days, got planned %, completed %',v_planned,v_completed;
+  end if;
 
   -- Teacher A sees their own assigned learner only and cannot write to learner B.
 

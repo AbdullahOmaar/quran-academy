@@ -45,7 +45,7 @@ Deliver one coherent, role-scoped learning workflow:
 4. Tests/evidence:
    - Add focused Node contract tests for the session-page integration, role-specific view model, and student isolation.
    - Extend `apps/web/package.json` check script to run the new contracts.
-   - Extend the existing Playwright 390px journey to capture student, teacher and admin learning surfaces and the session error Bottom Sheet; upload actual screenshots as workflow artifacts.
+   - Extend the existing Playwright 390px journey to capture student, teacher and admin learning surfaces and the teacher session error Bottom Sheet; assert that both new forms stay above the persistent bottom navigation and scroll internally; upload the actual screenshots as workflow artifacts.
    - Update this plan with implementation details and add a closeout evidence record. No secrets or customer data in fixtures.
 
 ### Validation
@@ -66,3 +66,10 @@ Deliver one coherent, role-scoped learning workflow:
 - Do not claim a live authenticated role journey from fixtures. If owner-managed live credentials or a disposable session remain absent, record the exact `BLOCKED-OWNER` proof gap while still completing all independent work.
 - Keep Cloudflare Pages automatic production deployment enabled.
 - Source migration and RLS changes are part of this owner-approved scope; no unrelated hosted Supabase operations or data mutation.
+
+
+## 5. Review corrections before PR
+
+- Validate the surah/ayah pair against the academy's existing surah metadata; do not accept an ayah number outside that surah.
+- Count all active-plan daily Wird entries, including days that are not linked to a lesson yet; count non-cancelled lessons as the attendance denominator.
+- The local 390px role journey captures the learning dashboard and checks the plan Bottom Sheet for staff only; the lesson journey checks the teacher-only recitation-error Bottom Sheet and denies that control to student/admin.
