@@ -264,6 +264,3 @@ body[data-theme="dark"] .teacher-assessment-alert{background:#342f22;border-colo
 .live-mushaf-empty p,.live-mushaf-help{margin:0;color:var(--muted);font-size:12px;line-height:1.75}
 @media(max-width:430px){.live-mushaf-panel{padding:14px!important}.live-mushaf-header{align-items:center}.live-mushaf-words{gap:7px;padding:10px}.live-mushaf-word{min-width:40px;font-size:1.1rem}}
 
-/* WIRD-067: keep compact operational metadata readable at mobile size. */
-.teacher-overview .teacher-today-session-copy>span,.teacher-overview .teacher-today-session-copy>small{color:#526158;font-size:12px}
-.admin-ops-card p,.admin-ops-card p>span,.admin-ops-card p>small{color:#526158;font-size:12px}
