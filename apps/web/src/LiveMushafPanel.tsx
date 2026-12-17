@@ -86,7 +86,9 @@ export default function LiveMushafPanel({ sessionId, role, words, corpus, initia
     corpus.riwayahCode === selectedRiwayah &&
     corpus.sourceName.trim() &&
     corpus.sourceVersion.trim() &&
-    /^[a-f0-9]{64}$/.test(corpus.sourceChecksum) &&\n    /^[a-f0-9]{64}$/.test(corpus.dataChecksum) &&\n    integrityVerified &&
+    /^[a-f0-9]{64}$/.test(corpus.sourceChecksum) &&
+    /^[a-f0-9]{64}$/.test(corpus.dataChecksum) &&
+    integrityVerified &&
     corpus.license.trim() &&
     corpus.attribution.trim() &&
     corpus.sourceUrl.startsWith('https://') &&
