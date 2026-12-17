@@ -41,7 +41,7 @@ test('lesson pages show the shared Mushaf readiness state without exposing unver
 test('approved corpus contract supports riwayah metadata and page-aware same-page following', () => {
   assert.match(reader, /QuranRiwayahCode = 'hafs' \| 'warsh' \| 'qaloon'/);
   assert.match(reader, /DEFAULT_QURAN_RIWAYAH: QuranRiwayahCode = 'hafs'/);
-  assert.match(reader, /corpus\.riwayahCode === selectedRiwayah/);
+  assert.match(reader, /corpus\.riwayahCode === selectedRiwayah/);\n  assert.match(reader, /corpus\.integrityVerified === true/);\n  assert.match(reader, /corpus\.attribution\.trim\(\)/);\n  assert.match(reader, /corpus\.sourceUrl\.startsWith\('https:\/\/'\)/);\n  assert.match(reader, /renderTajweedWord\(word\)/);\n  assert.match(reader, /data-tajweed-rule=\{segment\.rule\}/);
   assert.match(reader, /Number\.isSafeInteger\(word\.pageNumber\)/);
   assert.match(reader, /pageNumber: word\.pageNumber/);
   assert.match(reader, /visibleWords\.map\(word/);
