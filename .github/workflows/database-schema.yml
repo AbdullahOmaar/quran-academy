@@ -123,6 +123,7 @@ jobs:
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atc "SET ROLE service_role; SELECT id FROM quran_academy.claim_offline_operations('worker-c',1,60);" | grep -E -q '^[0-9a-f-]{36}'
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/os207_operation_authorization.sql
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/wird_033_adversarial_rls.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/wird_025_027_learning_progress_contract.sql
 
       - name: Verify clean ordered migration chain
         run: |
@@ -174,6 +175,7 @@ jobs:
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -Atc "SET ROLE service_role; SELECT id FROM quran_academy.claim_offline_operations('migration-worker-c',1,60);" | grep -E -q '^[0-9a-f-]{36}'
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os207_operation_authorization.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/wird_033_adversarial_rls.sql
+          psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/wird_025_027_learning_progress_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/wird_043_047_scheduling_room_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os209_meeting_join_eligibility.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os211_visible_directory_contract.sql
