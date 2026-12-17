@@ -127,7 +127,7 @@ assert.ok(app.includes('className="topbar-greeting"')&&app.includes('className="
 const studentPage=app.slice(app.indexOf('function StudentPage('),app.indexOf('function ClassRow('));
 const studentHome=studentPage.slice(studentPage.indexOf("{tab==='home'"),studentPage.indexOf("{tab==='profile'"));
 assert.ok(studentHome.length>0&&!studentHome.includes("<small>{uiText('نسبة الحضور','Attendance rate')}</small><b>{formatDigits(attendanceRate)}٪</b>")&&!studentHome.includes("<small>{uiText('الأوراد المسجلة','Recorded Wird entries')}</small><b>{formatDigits(myWirdEntries.length)}</b>"),'Student home must not repeat attendance and Wird metrics already shown in its compact summary; profile/report views may still show them.')
-assert.ok(app.includes('calendar-today-btn') && app.includes('formatDigits(day)'),'Calendar Today control and day numbers must have consistent sizing and numeral style')
+assert.ok(app.includes('calendar-today-btn') && app.includes('formatLocaleDigits(day)'),'Calendar Today control and day numbers must have consistent sizing and numeral style')
 assert.ok(!app.includes('محادثة تجريبية') && !app.includes('7:2{i}'),'Chat must hide demo labels and fabricated message timestamps')
 assert.ok(sync.includes('return null') && !sync.includes('تم الإرسال'),'Background sync must remain active without rendering the removed sent badge')
 for(const selector of ['.calendar-today-btn','.chat-messages','.bubble','.empty','.review-item']) assert.ok(design.includes(selector),'Missing quality-pass style: '+selector)
