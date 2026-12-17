@@ -130,3 +130,5 @@ No task status is changed in Ous. No Supabase hosted mutation, auth/secret opera
 - A contract test now verifies the reverse-copy failure gate and Arabic release-status wording. These follow-up commits are on the same WIRD-093..097 branch and PR #220; a fresh exact-head CI run is required before merge.
 
 - Latest exact-head matrix rerun found one more dynamic identity node: the student profile heading (`.student-profile-view-head h1`) contains the sample account name `Youssef`. This is account data, not UI copy. The scanner excludes only that specific heading node; a regression assertion pins the selector to the two scanners. All other visible English text remains audited.
+
+- The next exact-head rerun showed that the student self-profile uses `.fb-name-line h2` for the account display name `Youssef`; the prior `.student-profile-view-head h1` selector covered a different (teacher-viewed student) profile. Added only the self-profile identity node to the English-on-Arabic scanner's account-data exclusions and pinned it with a contract assertion. No static interface text is exempted.
