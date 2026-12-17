@@ -67,3 +67,15 @@ Status meanings: READ = source/plan inspected; TESTED = an automated check or te
 - No localStorage/sessionStorage impersonation or fabricated authenticated role evidence.
 - Preserve Nusk/Wird components, Bottom Sheet geometry, persistent bottom navigation, dynamic admin-managed pricing and designed Coming Soon states.
 - PR #200 untouched; automatic deployment remains enabled.
+
+
+## Concrete coverage gap found and corrected in this PR
+
+Source/workflow inspection found that the scheduling SQL contract `wird_043_047_scheduling_room_contract.sql` existed but was not invoked by the database-schema workflow. The ordered migration path already ran WIRD-053..057 and WIRD-058..062 contracts, but the clean-schema path intentionally represents a narrower baseline and does not contain the later finance/certificate or reminder objects.
+
+Correction on this PR:
+- Run WIRD-043..047 SQL contract against the clean canonical schema (which includes the availability/series objects) and the ordered migration database.
+- Keep WIRD-053..057 and WIRD-058..062 contracts on the ordered-migration path only; do not force later-migration objects into the narrower clean-schema snapshot.
+- No schema, migration, hosted database, or production data changed. Only CI coverage wiring changed.
+
+Exact-head database workflow `49941313944` on `2888ddc1771305f26ae1b6615100849e73d404fd` was queued/in progress at evidence update time; outcome will be appended only after GitHub reports completion.
