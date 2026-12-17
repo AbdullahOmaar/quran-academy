@@ -116,6 +116,64 @@ const capture390Route=async(label,route,file)=>{
  await page.setViewportSize({width:1440,height:1000});
 };
 
+const verifyCalendarModes390=async(label,route)=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(origin+route,{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ const calendar=page.locator('.calendar-layout');
+ await calendar.waitFor({state:'visible'});
+ await check(label+' calendar day/week/month and list interactions at 390px',async()=>{
+  const groups=calendar.locator('.calendar-view-tabs');
+  if(await groups.count()!==2)throw new Error(label+' calendar must expose layout and period controls');
+  const periods=groups.nth(1);
+  await periods.getByRole('button',{name:/أسبوعي|Week/}).click();
+  await calendar.locator('.calendar-week-strip').waitFor({state:'visible'});
+  if(await calendar.locator('.calendar-grid').count())throw new Error(label+' week view retained the month grid');
+  await periods.getByRole('button',{name:/يومي|Day/}).click();
+  await calendar.locator('.calendar-day-heading').waitFor({state:'visible'});
+  if(await calendar.locator('.calendar-week-strip').count())throw new Error(label+' day view retained the week strip');
+  await periods.getByRole('button',{name:/شهري|Month/}).click();
+  const grid=calendar.locator('.calendar-grid');
+  await grid.waitFor({state:'visible'});
+  const firstDate=grid.locator('button').first();
+  await firstDate.click();
+  if(!(await firstDate.getAttribute('class')||'').includes('picked'))throw new Error(label+' month date selection did not update the selected day');
+  await periods.getByRole('button',{name:/يومي|Day/}).click();
+  await calendar.locator('.calendar-day-heading').waitFor({state:'visible'});
+  const layouts=calendar.locator('.calendar-view-tabs').first();
+  await layouts.getByRole('button',{name:/قائمة|List/}).click();
+  if(await calendar.locator('.calendar-grid').count())throw new Error(label+' list mode retained the calendar grid');
+  await layouts.getByRole('button',{name:/تقويم|Calendar/}).click();
+  await calendar.locator('.calendar-day-heading').waitFor({state:'visible'});
+  const restoredPeriods=calendar.locator('.calendar-view-tabs').nth(1);
+  await restoredPeriods.getByRole('button',{name:/شهري|Month/}).click();
+  await calendar.locator('.calendar-grid').waitFor({state:'visible'});
+  const geometry=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
+  if(geometry.viewport!==390||geometry.document>390||geometry.body>390)throw new Error(label+' calendar interaction overflowed 390px: '+JSON.stringify(geometry));
+ });
+};
+
+const verifyEmptyNotifications390=async()=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(origin+'/admin?tab=calendar',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ await page.evaluate(()=>{localStorage.setItem('ward-notifications-v1','[]');localStorage.setItem('ward-reminders-v1','disabled')});
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.locator('.notification-wrap .top-icon').waitFor({state:'visible'});
+ await check('Admin empty notification inbox has no unread dot and closes with Escape at 390px',async()=>{
+  const bell=page.locator('.notification-wrap .top-icon');
+  if(await bell.locator('.notification-dot').count())throw new Error('An empty notification inbox must not show an unread dot');
+  await bell.click();
+  const popover=page.locator('.notification-popover');
+  await popover.waitFor({state:'visible'});
+  await popover.getByText(/لا توجد إشعارات|No notifications/).waitFor({state:'visible'});
+  await page.keyboard.press('Escape');
+  await popover.waitFor({state:'detached'});
+  await page.waitForFunction(()=>document.querySelector('.notification-wrap .top-icon')===document.activeElement);
+  if(!(await bell.evaluate(element=>element===document.activeElement)))throw new Error('Closing the notification popover must restore focus to the bell');
+ });
+};
+
 const captureSchedulingMatrix=async(label,route,prefix)=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto(origin+route,{waitUntil:'domcontentloaded'});
@@ -318,6 +376,7 @@ try{
   ['Teacher chat','/teacher?tab=chat','15-teacher-chat-390px.png'],
   ['Teacher profile','/teacher?tab=profile','16-teacher-profile-390px.png']
  ]) await capture390Route(label,route,file);
+ await verifyCalendarModes390('Teacher','/teacher?tab=calendar');
  await page.goto(origin+'/teacher?tab=students',{waitUntil:'domcontentloaded'});
  await check('Student card opens the selected student profile; assessment history remains a separate action',async()=>{
   const card=page.locator('.student-profile-card').first();
@@ -436,6 +495,7 @@ try{
   ['Student chat','/student?tab=chat','23-student-chat-390px.png'],
   ['Student profile','/student?tab=profile','24-student-profile-390px.png']
  ]) await capture390Route(label,route,file);
+ await verifyCalendarModes390('Student','/student?tab=calendar');
  await logout();
 
  await loginDemo('الأدمن');
@@ -725,6 +785,8 @@ try{
   ['Admin certificates','/admin?tab=certificates','34-admin-certificates-390px.png'],
   ['Admin chats','/admin?tab=chats','35-admin-chats-390px.png']
  ]) await capture390Route(label,route,file);
+ await verifyCalendarModes390('Admin','/admin?tab=calendar');
+ await verifyEmptyNotifications390();
  // G6 calendar visual gate: capture the same calendar at 390px in English and dark mode.
  await page.setViewportSize({width:390,height:844});
  await page.locator('.top-translate-toggle').click();
