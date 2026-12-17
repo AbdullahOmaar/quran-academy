@@ -23,10 +23,10 @@ export default function SessionRecitationErrorForm({session,students}:{session:S
  }
  return <>
   <button className="btn secondary" type="button" onClick={()=>setSheetOpen(true)}>{ar('تسجيل خطأ تسميع','Record recitation error')}</button>
-  {sheetOpen&&createPortal(<details open className="form-disclosure" data-os223-presentation="sheet" onToggle={event=>{if(!event.currentTarget.open)setSheetOpen(false)}}>
+  {sheetOpen&&createPortal(<details open className="form-disclosure" data-os223-presentation="sheet">
   <summary>{ar('تسجيل خطأ تسميع','Record recitation error')}</summary>
   {message&&<p role="status" className="form-hint">{message}</p>}
-  <form onSubmit={submit} style={{display:'grid',gap:10}}>
+  <form className="assessment-sheet-form" onSubmit={submit} style={{display:'grid',gap:10}}>
    {students.length>1&&<label className="field-label">{ar('الطالب','Student')}<select value={studentId} onChange={e=>setStudentId(e.target.value)} required>{students.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
    <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8}}>
     <label className="field-label">{ar('رقم السورة','Surah number')}<input type="number" min="1" max="114" value={surah} onChange={e=>setSurah(e.target.value)} required/></label>
