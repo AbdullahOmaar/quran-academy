@@ -15,6 +15,5 @@ export function canManageLearningReports(role: LearningScopeRole): boolean;
 export function isLearningReportTargetAllowed(
   studentId: string,
   role: LearningScopeRole,
-  userId: string,
   assignedStudentIds?: readonly string[]
 ): boolean;
