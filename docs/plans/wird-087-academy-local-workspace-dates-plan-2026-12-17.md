@@ -25,7 +25,7 @@ These findings are source-backed by `App.tsx`, `AdminOperationsCenter.tsx`, `ses
 1. Extend `apps/web/src/lib/timezone.ts` with safe localized instant-date formatting (date only) alongside the existing date-time formatter; missing/invalid timezone or invalid instant must produce a localized safe label, never a raw error or browser-local fallback.
 2. Pass `academyTimezone` explicitly into each persistent `AppShell` and `AcademicProfile` instance; render the shell's current date, notification timestamps, and profile social-post dates in academy time.
 3. Render admin attendance timestamps in academy time.
-4. Make teacher "today" filtering and date-only inputs/validation that represent academy business dates use the academy-local date. Preserve ISO date-only storage and calendar-day arithmetic; do not shift date-only values through the browser timezone.
+4. Make teacher "today" filtering, the student Wird journal date, teacher recitation dates, and admin session scheduling use the academy-local date. Remove the shared helper's browser-local fallback; if timezone is missing/invalid, keep calendar views on saved date-only values, show an explicit status, and disable date-writing actions rather than guessing. Preserve ISO date-only storage and calendar-day arithmetic; do not shift date-only values through the browser timezone.
 5. Make `AdminOperationsCenter` withhold "today" matches until an academy timezone is available/valid, instead of silently substituting the viewer's zone.
 6. Keep schedule date-only labels stable by formatting the ISO calendar date as a UTC calendar date (not as an instant in the viewer's zone).
 7. Add pure tests for near-midnight date boundaries across Cairo/Los Angeles, Arabic/English labels, missing/invalid timezone, and invalid timestamps; add source contracts to prevent unzoned formatting from returning in these workspace surfaces.
@@ -37,7 +37,8 @@ These findings are source-backed by `App.tsx`, `AdminOperationsCenter.tsx`, `ses
 - `apps/web/src/lib/timezone.ts`
 - `apps/web/src/App.tsx`
 - `apps/web/src/AdminOperationsCenter.tsx`
-- `apps/web/src/lib/session-utils.ts`
+- `apps/web/src/lib/session-utils.ts` (safe academy-local today key with no device-time fallback)
+- `apps/web/scripts/smoke-check.mjs` and `apps/web/scripts/os-ux-mobile-hierarchy.test.mjs` (update existing source contracts to the corrected date behavior)
 - `apps/web/scripts/wird-087-academy-local-workspace-contract.test.mjs`
 - `apps/web/scripts/academy-local-workspace-390.mjs`
 - `apps/web/package.json`

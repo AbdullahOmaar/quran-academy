@@ -22,14 +22,18 @@ PR: [#218](https://github.com/AbdullahOmaar/quran-academy/pull/218)
 - Notification timestamps use the academy timezone.
 - Student/teacher/admin profile post dates use the academy timezone.
 - Admin attendance timestamps use the academy timezone.
-- Teacher "today" sessions are keyed to the academy-local date; if timezone is not yet available, no device-local date is substituted.
+- Teacher "today" sessions are keyed to the academy-local date; invalid/missing timezone is caught and shown as a status instead of a raw error or device-local fallback.
+- The shared academy-today helper no longer falls back to the browser date. Calendar views can show stored date-only sessions but cannot claim the current day without a valid academy timezone.
+- Student Wird journal dates and teacher recitation dates are written as academy-local ISO dates; date-writing controls are disabled when the academy timezone is unavailable.
+- Admin class scheduling is disabled with a clear status if the academy-local date cannot be resolved.
 - Admin operations "today" panel no longer silently falls back to the browser timezone; it shows an explicit configuration status.
 - Date-only schedule labels are formatted as UTC calendar dates so browser timezone cannot shift the calendar day.
 
 ## WIRD-087 validation status
 
-- Initial exact-head CI exposed one overly strict source-contract regex (the topbar formatter legitimately requests a weekday label). The assertion was corrected to allow the optional weekday argument.
-- Re-run on the updated PR head is pending; no green status, merge, or deployment is claimed until that exact head completes all required checks.
+- Exact-head CI exposed and corrected stale source contracts for the topbar weekday option and teacher academy-local "today" filtering.
+- The 390px visual regression initially exposed persisted language leaking between role runs; the test now resets language before each role and checks the 1440px English admin state.
+- Re-run on the latest PR head is pending; no green status, merge, or deployment is claimed until that exact head completes all required checks.
 - WIRD-087's own 390px all-role checks use local demo fixtures only. They do not replace authenticated production role checks.
 
 ## Proof boundaries and owner blocks
