@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { dateKey, formatDigits, formatPendingCount, formatScoreDigits, personInitial, normalizeVerseRange, normalizeJournalText, formatTime, journalDateLabel, formatIntlDate, formatIntlNumber, formatIntlCurrency } from '../src/lib/formatters.ts'
+import { dateKey, formatDigits, formatLocaleDigits, formatPendingCount, formatScoreDigits, personInitial, normalizeVerseRange, normalizeJournalText, formatTime, journalDateLabel, formatIntlDate, formatIntlNumber, formatIntlCurrency } from '../src/lib/formatters.ts'
 
 test('date keys use local calendar components and zero padding',()=>{
   assert.equal(dateKey(new Date(2026,11,4,12)), '2026-12-04')
@@ -10,6 +10,10 @@ test('Arabic digit formatting and pending zero stay consistent',()=>{
   assert.equal(formatPendingCount(0), '٠')
   assert.equal(formatPendingCount(12), '١٢')
   assert.equal(formatTime('09:05'), '٠٩:٠٥')
+})
+test('locale digit formatting uses Arabic numerals in Arabic and Western numerals in English',()=>{
+  assert.equal(formatLocaleDigits('12 · ٤', 'ar'), '١٢ · ٤')
+  assert.equal(formatLocaleDigits('12 · ٤', 'en'), '12 · 4')
 })
 test('score formatting normalizes Arabic and Persian digits to western digits',()=>{
   assert.equal(formatScoreDigits('٤٫٥'), '4٫5')

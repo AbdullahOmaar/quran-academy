@@ -8,6 +8,8 @@ const migration = readFileSync(new URL('../../../supabase/migrations/20261216020
 
 test('cloud report snapshot is admin-scoped, server-timestamped, and explicit about all-time provenance', () => {
   assert.ok(sync.includes("rpc('academy_report_snapshot',{p_academy_id:config.academyId})"))
+  assert.ok(sync.includes("const financeState: 'available'|'unavailable'=invoices.error||payments.error?'unavailable':'available'"))
+  assert.ok(sync.includes('collected:number|null; outstanding:number|null; financeState:'))
   assert.ok(sync.includes('retrievedAt:report.retrieved_at'))
   assert.ok(sync.includes("periodLabel:report.period_label"))
   assert.ok(sync.includes("sourceMode:report.source_mode"))
@@ -36,6 +38,7 @@ test('report metrics have explicit active, attendance, assessment, and homework 
 
 test('cloud report errors never fall back and PDF stays gated until report acceptance and owner export approval', () => {
   assert.ok(app.includes("if(!cloud)return loading?loadingLabel:unavailableLabel"))
+  assert.ok(app.includes("cloud.financeState!=='available'||cloud.collected===null"))
   const start = app.indexOf('function AdminReports')
   const nextFunction = app.slice(start + 20).search(/\nfunction [A-Z]/)
   const reports = app.slice(start, nextFunction < 0 ? app.length : start + 20 + nextFunction)

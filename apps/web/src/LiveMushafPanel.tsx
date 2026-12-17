@@ -33,7 +33,7 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
   const [pageLoaded, setPageLoaded] = useState(false)
   const [selectedWordId, setSelectedWordId] = useState('')
   const [currentWordText, setCurrentWordText] = useState('')
-  const [connection, setConnection] = useState<AcademyQuranRealtimeStatus | 'CONNECTING' | 'UNAVAILABLE'>('CONNECTING')
+  const [connection, setConnection] = useState<AcademyQuranRealtimeStatus | 'CONNECTING' | 'UNAVAILABLE' | 'POLLING'>('CONNECTING')
   const [error, setError] = useState('')
   const [loadingPage, setLoadingPage] = useState(false)
   const [isVisible, setIsVisible] = useState(true)
@@ -143,7 +143,7 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
 
   const chooseWord = useCallback(async (index: number) => {
     const page = pageRef.current
-    if (role !== 'teacher' || !['planned', 'active'].includes(sessionStatus) || connection !== 'SUBSCRIBED' || !page || !teacherId) return
+    if (role !== 'teacher' || !['planned', 'active'].includes(sessionStatus) || !['SUBSCRIBED', 'POLLING'].includes(connection) || !page || !teacherId) return
     const word = page.words[index]
     const key = page.wordKey(index) as string
     const wordId = `hafs:${key}`
@@ -165,7 +165,8 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
         sessionId, teacherId, surahId: position.surahId, ayahNumber: position.ayahNumber,
         pageNumber: position.pageNumber!, wordId, riwayahCode: 'hafs', sequence, isVisible,
       })
-      await broadcastAcademyQuranPosition(position)
+      if (connection === 'SUBSCRIBED') await broadcastAcademyQuranPosition(position)
+      // When Realtime is unavailable, the assigned student reads this same-session checkpoint through RLS polling.
       sequenceRef.current = sequence
       latestSequenceRef.current = sequence
       try { localStorage.setItem(`wird-mushaf-position-v2:${sessionId}`, JSON.stringify({ pageNumber: position.pageNumber, wordId })) } catch { /* Local persistence is best-effort. */ }
@@ -236,14 +237,52 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
       }
     }, status => {
       if (!active) return
-      setConnection(status)
-      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setError(uiText('تعذّر الاتصال بالمصحف الحي حاليًا.','Live Mushaf connection is temporarily unavailable.'))
-      else if (status === 'SUBSCRIBED') setError('')
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        setConnection('POLLING')
+        setError(uiText('الاتصال الفوري غير متاح؛ سيُتابَع موضع القراءة المحفوظ تلقائيًا.','Realtime is unavailable; saved reading positions will be checked automatically.'))
+      } else {
+        setConnection(status)
+        if (status === 'SUBSCRIBED') setError('')
+      }
     }).then(stop => { if (active) unsubscribe = stop; else stop() }).catch(() => {
-      if (active) setConnection('UNAVAILABLE')
+      if (active) { setConnection('POLLING'); setError(uiText('تعذّر فتح الاتصال الفوري؛ ستتم متابعة موضع القراءة المحفوظ.','Realtime could not start; saved reading positions will be checked.')) }
     })
     return () => { active = false; unsubscribe?.() }
   }, [engine, sessionId, role, loadPage, highlightWord])
+
+  // The persisted checkpoint is also polled while the student reader is open. This covers
+  // the case where the teacher's Realtime channel fails but the student's channel appears healthy.
+  useEffect(() => {
+    if (role !== 'student' || !open) return
+    let active = true
+    let running = false
+    const refreshCheckpoint = async () => {
+      if (running) return
+      running = true
+      try {
+        const checkpoint = await loadMushafPositionCheckpoint(sessionId)
+        if (!active || !checkpoint || checkpoint.sequence <= latestSequenceRef.current) return
+        latestSequenceRef.current = checkpoint.sequence
+        sequenceRef.current = Math.max(sequenceRef.current, checkpoint.sequence)
+        setIsVisible(checkpoint.isVisible)
+        if (!checkpoint.isVisible) {
+          setSelectedWordId('')
+          setCurrentWordText('')
+          return
+        }
+        if (checkpoint.pageNumber && checkpoint.pageNumber !== pageNumberRef.current) await loadPage(checkpoint.pageNumber)
+        if (active && checkpoint.wordId) {
+          setSelectedWordId(checkpoint.wordId)
+          highlightWord(checkpoint.wordId)
+        }
+      } catch {
+        if (active && connection !== 'SUBSCRIBED') setConnection('UNAVAILABLE')
+      } finally { running = false }
+    }
+    void refreshCheckpoint()
+    const timer = window.setInterval(() => void refreshCheckpoint(), 2000)
+    return () => { active = false; window.clearInterval(timer) }
+  }, [role, open, sessionId, loadPage, highlightWord, connection])
 
   useEffect(() => {
     if (!pageLoaded || !selectedWordId) return
@@ -266,7 +305,7 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
   }, [engine])
 
   async function turnPage(direction: -1 | 1) {
-    if (role !== 'teacher' || !['planned', 'active'].includes(sessionStatus) || connection !== 'SUBSCRIBED') return
+    if (role !== 'teacher' || !['planned', 'active'].includes(sessionStatus) || !['SUBSCRIBED', 'POLLING'].includes(connection)) return
     const nextPage = pageNumberRef.current + direction
     if (nextPage < 1 || nextPage > 604) return
     if (await loadPage(nextPage) && pageRef.current?.nWords > 0) await chooseWord(0)
@@ -282,9 +321,9 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
     if (hit && hit.word >= 0) void chooseWord(hit.word)
   }
 
-  const connected = connection === 'SUBSCRIBED'
+  const connected = connection === 'SUBSCRIBED' || connection === 'POLLING'
   const canTeach = role === 'teacher' && ['planned', 'active'].includes(sessionStatus) && connected
-  const statusLabel = connected ? uiText('متصل','Connected') : connection === 'CONNECTING' ? uiText('جارٍ الاتصال','Connecting') : uiText('المزامنة غير متاحة','Sync unavailable')
+  const statusLabel = connection === 'SUBSCRIBED' ? uiText('متصل','Connected') : connection === 'POLLING' ? uiText('مزامنة احتياطية','Backup sync') : connection === 'CONNECTING' ? uiText('جارٍ الاتصال','Connecting') : uiText('المزامنة غير متاحة','Sync unavailable')
 
   return <details className="lesson-bottom-sheet live-mushaf-sheet" open={open} data-riwayah="hafs">
     <summary onClick={event => { event.preventDefault(); setOpen(value => !value) }}>

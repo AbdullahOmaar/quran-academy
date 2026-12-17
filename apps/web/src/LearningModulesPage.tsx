@@ -60,8 +60,19 @@ export default function LearningModulesPage({user,people,assignedStudentIds,demo
   setLoading(true);setError('')
   try{
    if(demo){const s=readDemo();setContests(s.contests||[]);setEntries(s.entries||[]);setAudio(s.audio||[]);setHomework((s.homework||[]).map((item:LearningHomework)=>({...item,academyTimezone:item.academyTimezone||'Africa/Cairo',isLate:Boolean(item.isLate),submission:item.submission?{...item.submission,version:item.submission.version||1,reviews:item.submission.reviews||[]}:undefined})));setReports(s.reports||[])}
-   else {const [c,e,a,h,r,options]=await Promise.all([loadLearningContests(),loadLearningContestEntries(),loadLearningAudio(),loadLearningHomework(),loadLearningReports(),loadLearningAudioCatalogOptions()]);setContests(c);setEntries(e);setAudio(a);setHomework(h);setReports(r);setAudioOptions(options)}
-  }catch{setError(ar('تعذر تحميل بيانات الوحدات حاليًا. حاول لاحقًا.','Learning modules are currently unavailable. Please try again later.'))}
+   else {
+    const results=await Promise.allSettled([loadLearningContests(),loadLearningContestEntries(),loadLearningAudio(),loadLearningHomework(),loadLearningReports(),loadLearningAudioCatalogOptions()]);
+    const [contestResult,entryResult,audioResult,homeworkResult,reportResult,optionsResult]=results;
+    const failures:string[]=[];
+    if(contestResult.status==='fulfilled')setContests(contestResult.value);else failures.push('contests');
+    if(entryResult.status==='fulfilled')setEntries(entryResult.value);else failures.push('entries');
+    if(audioResult.status==='fulfilled')setAudio(audioResult.value);else failures.push('audio');
+    if(homeworkResult.status==='fulfilled')setHomework(homeworkResult.value);else failures.push('homework');
+    if(reportResult.status==='fulfilled')setReports(reportResult.value);else failures.push('reports');
+    if(optionsResult.status==='fulfilled')setAudioOptions(optionsResult.value);
+    if(failures.length)setError(ar('تعذّر تحميل بعض بيانات مسارات التعلّم. البيانات المتاحة ظاهرة؛ أعد المحاولة لتحديث الباقي.','Some learning-path data could not be loaded. Available data is shown; retry to refresh the rest.'));
+   }
+  }catch{setError(ar('تعذّر تحميل مسارات التعلّم حاليًا. البيانات المحفوظة على هذا الجهاز لم تُستخدم كبديل. حاول مرة أخرى.','Learning paths are currently unavailable. Device-local data was not used as a substitute. Please try again.'))}
   finally{setLoading(false)}
  }
  useEffect(()=>{void refresh()},[demo,user.id])
@@ -93,7 +104,7 @@ export default function LearningModulesPage({user,people,assignedStudentIds,demo
  return <div style={{display:'grid',gap:16,minWidth:0}}>
   <header><span className="eyebrow">{ar('مسارات التعلّم','Learning paths')}</span><h1 style={{margin:'6px 0'}}>{ar('المسابقات والصوتيات والواجبات والتقارير','Contests, recitations, assignments & reports')}</h1><p style={{color:'var(--muted)',margin:0}}>{ar('مساحات عمل فعلية مرتبطة بحساب الطالب والمعلم وإدارة الأكاديمية.','Working tools scoped to student, teacher and academy accounts.')}</p></header>
   <LearningLoopPanel user={user} people={people} assignedStudentIds={assignedStudentIds} homework={homework} academyTimezone={effectiveTimezone||undefined} onChanged={refresh}/>
-  {error&&<p role="alert" className="form-error">{error}</p>}{notice&&<p role="status" className="quick-success">{notice}</p>}{loading&&<p role="status">{ar('جارٍ تحميل البيانات…','Loading data…')}</p>}
+  {error&&<div role="alert" className="form-error"><span>{error}</span><button type="button" style={secondaryStyle} disabled={loading} onClick={()=>void refresh()}>{ar('إعادة المحاولة','Try again')}</button></div>}{notice&&<p role="status" className="quick-success">{notice}</p>}{loading&&<p role="status">{ar('جارٍ تحميل البيانات…','Loading data…')}</p>}
   <Card title={ar('مسابقات وتحديات الحفظ','Memorization contests & challenges')}>
    {user.role==='admin'&&<details className="form-disclosure"><summary>{ar('إنشاء مسابقة','Create contest')}</summary><form onSubmit={createContest} style={{display:'grid',gap:9}}><Field label={ar('اسم المسابقة','Contest title')}><input style={fieldStyle} value={title} onChange={e=>setTitle(e.target.value)} required maxLength={160}/></Field><Field label={ar('الوصف','Description')}><textarea style={fieldStyle} value={description} onChange={e=>setDescription(e.target.value)} rows={2}/></Field><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(145px,1fr))',gap:9}}><Field label={ar('بداية المسابقة (بتوقيت الأكاديمية)','Start (academy timezone)')}><input style={fieldStyle} type="datetime-local" value={startsAt} onChange={e=>setStartsAt(e.target.value)} required/></Field><Field label={ar('نهاية المسابقة (بتوقيت الأكاديمية)','End (academy timezone)')}><input style={fieldStyle} type="datetime-local" value={endsAt} onChange={e=>setEndsAt(e.target.value)} required/></Field></div><Field label={ar('الحالة عند الحفظ','Status on save')}><select style={fieldStyle} value={newContestStatus} onChange={e=>setNewContestStatus(e.target.value as 'draft'|'published')}><option value='draft'>{ar('مسودة — لا تظهر للطلاب','Draft — hidden from students')}</option><option value='published'>{ar('منشورة — متاحة خلال نافذة المشاركة','Published — available during the entry window')}</option></select></Field><button style={actionStyle} disabled={busy||!title.trim()||!startsAt||!endsAt||endsAt<=startsAt}>{newContestStatus==='draft'?ar('حفظ كمسودة','Save as draft'):ar('نشر المسابقة','Publish contest')}</button></form></details>}
    {contests.length?contests.map(c=>{
