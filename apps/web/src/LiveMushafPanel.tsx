@@ -67,8 +67,9 @@ export default function LiveMushafPanel({ sessionId, role, words, corpus, initia
   const visibleWords = activePage ? availableWords.filter(word => word.pageNumber === activePage) : availableWords
 
   useEffect(() => {
+    if (!corpusReady) return
     if (selectedId && !availableWords.some(word => word.id === selectedId)) setSelectedId('')
-  }, [availableWords, selectedId])
+  }, [corpusReady, availableWords, selectedId])
 
   useEffect(() => {
     if (!selectedId) return
