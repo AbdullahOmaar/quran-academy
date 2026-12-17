@@ -83,7 +83,7 @@ test('WIRD-090 saved inquiry message contains the computed result and all four a
  const result=assessment.calculatePlacementAssessment({reading:2,recitation:1,memorization:1,tajweed:2});
  const message=assessment.serializePlacementAssessment(result,'ar');
  assert.match(message,/متقدم/);
- assert.match(message,/5\/8/);
+ assert.match(message,/6\/8/);
  for(const answer of ['قراءة الحروف: أقرأ العربية بطلاقة','قراءة الآيات: أقرأ الآيات ببطء وأحتاج تصحيحًا','الحفظ: أحفظ سورًا وأجزاء متفرقة','التجويد: أطبق معظم الأحكام أثناء التلاوة'])assert.ok(message.includes(answer),answer);
  assert.ok(message.length<=500);
  assert.ok(assessment.serializePlacementAssessment(result,'en').length<=500);
