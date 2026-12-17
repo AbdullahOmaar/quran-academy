@@ -78,3 +78,10 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - The 390px Bottom Sheet visual script reached the admin plans route and timed out waiting for a “باقة جديدة / New plan” button. This is an invalid expectation in the local demo fixture: `PlansAdmin` intentionally hides create/edit actions in demo mode so no unapproved package price can be entered or published.
 - Corrected only the visual test: it now verifies the two populated demo package cards, the explicit “قيد التحديث” price label, absence of create/publish action, and visible persistent navigation. It does not change pricing behavior or enable plan writes.
 - Re-run the complete exact-head workflow before merge; no prior run is treated as green for the new commit.
+
+
+## Exact-head CI remediation — role journey and safe package preview (2026-12-18)
+- Run `50172432979` on `0afcdb80d5db1f9e132b747405a39c3e353c7bb0`: build, `npm run check`, 390px role shell checks, all shared Bottom Sheet checks, 390px live homepage, and Mushaf page rendering passed. The authenticated two-account same-word restore evidence correctly recorded `BLOCKED-OWNER` because the five owner-managed student/teacher/session secrets were absent.
+- The full scenario stopped at a brittle app-bar selector: the notification button's accessible name includes the unread count when notifications exist, so the exact selector `[aria-label="الإشعارات"]` missed a visible button. Changed the check to the stable `.notification-wrap button.top-icon` selector; no product markup or behavior changed.
+- The current branch also contains a safe demo-only package preview editor: the action is visible, but commercial fields (price, currency, billing, duration, activation) are omitted and the save action is disabled as “المعاينة فقط”. Updated the visual contract to open that editor and assert those guards, rather than incorrectly expecting the action to be absent.
+- These test-only corrections are on the same PR branch. Re-run all exact-head workflows and inspect the complete artifact before considering merge. #200 and hosted data remain untouched.
