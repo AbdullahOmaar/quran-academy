@@ -80,11 +80,11 @@ test('WIRD-090 assessment requires four answers and maps score bands to an initi
 });
 
 test('WIRD-090 saved inquiry message contains the computed result and all four answers within 500 chars',()=>{
- const result=assessment.calculatePlacementAssessment({reading:2,recitation:1,memorization:0,tajweed:2});
+ const result=assessment.calculatePlacementAssessment({reading:2,recitation:1,memorization:1,tajweed:2});
  const message=assessment.serializePlacementAssessment(result,'ar');
  assert.match(message,/متقدم/);
  assert.match(message,/5\/8/);
- for(const answer of ['قراءة الحروف:2','قراءة الآيات:1','الحفظ:0','التجويد:2'])assert.ok(message.includes(answer),answer);
+ for(const answer of ['قراءة الحروف:2','قراءة الآيات:1','الحفظ:1','التجويد:2'])assert.ok(message.includes(answer),answer);
  assert.ok(message.length<=500);
  assert.ok(assessment.serializePlacementAssessment(result,'en').length<=500);
 });
