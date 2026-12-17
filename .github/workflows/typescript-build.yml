@@ -55,7 +55,7 @@ jobs:
         run: node --check scripts/live-home-desktop-english.mjs && node --check scripts/live-g3-desktop-english.mjs && node --check scripts/audio-player-visual.mjs && node --check scripts/bottom-sheet-visual.mjs
         working-directory: apps/web
       - name: Syntax-check persistent shell navigation verification
-        run: node --check scripts/persistent-shell-navigation.mjs && node --check scripts/learning-report-timezone-390.mjs && node --check scripts/learning-activity-timezone-390.mjs && node --check scripts/academy-local-workspace-390.mjs
+        run: node --check scripts/persistent-shell-navigation.mjs && node --check scripts/learning-report-timezone-390.mjs && node --check scripts/learning-activity-timezone-390.mjs && node --check scripts/academy-local-workspace-390.mjs && node --check scripts/qps-locale-browser.mjs
         working-directory: apps/web
       - name: Syntax-check live bundle parity verifier
         run: node --check scripts/verify-live-bundle.mjs
@@ -81,6 +81,9 @@ jobs:
           done
           cat /tmp/wird-preview.log
           exit 1
+        working-directory: apps/web
+      - name: Capture test-only qps pseudo-locale browser proof at 390px and 1440px
+        run: node scripts/qps-locale-browser.mjs
         working-directory: apps/web
       - name: Verify PWA install shell, offline fallback and recovery at 390px
         run: node scripts/pwa-offline-390.mjs
@@ -185,5 +188,6 @@ jobs:
             apps/web/artifacts/pwa-offline-390/
             apps/web/artifacts/learning-report-timezone/
             apps/web/artifacts/asset-optimization-report.json
+            apps/web/artifacts/qps-locale-browser/
           if-no-files-found: warn
           retention-days: 14
