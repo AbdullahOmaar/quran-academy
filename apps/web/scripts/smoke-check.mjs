@@ -451,7 +451,8 @@ assert.ok(app.includes('person-profile-card')&&app.includes('student-profile-car
 const notificationService=readFileSync('src/lib/sync.tsx','utf8');
 assert.ok(notificationService.includes('loadAcademyNotifications')&&notificationService.includes('sendAcademyNotification')&&notificationService.includes('markAcademyNotificationRead'),'Notification persistence must expose authenticated load, send and read receipt services.');
 assert.ok(app.includes('loadAcademyNotifications(user.id)')&&app.includes('sendAcademyNotification({recipientEmail:')&&app.includes('markAcademyNotificationRead(id)')&&app.includes('ward-notifications-updated'),'The app shell, admin composer and inbox must use durable notification services for authenticated accounts.');
-assert.ok(app.includes('n.recipientId.toLowerCase()===user.email.toLowerCase()'),'Direct notification delivery must resolve recipients by authenticated account email.');
+const notificationRecipient=readFileSync('src/lib/notification-badge.ts','utf8');
+assert.ok(app.includes('filterNotificationsForAccount(notifications,user)')&&notificationRecipient.includes('recipientEmail.trim().toLowerCase()===user.email.trim().toLowerCase()'),'Direct notification delivery and unread badges must share the authenticated account recipient predicate.');
 
 // OS-207 typed outbox contract; existing finance and owner UI assertions remain intact.
 const os207Sync=readFileSync('src/lib/sync.tsx','utf8');
