@@ -33,7 +33,7 @@ Plan-first: this file is the first commit on the branch; implementation follows 
 
 ### WIRD-104 — Admin-managed plans and public prices
 - Trace canonical plan read/write, public active filtering, loading/empty/error states and the existing dedicated admin editor.
-- Fix only reproduced source defects. Preserve inactive drafts and activation on metadata edits; no hardcoded prices or shadow state.
+- Fix only reproduced source defects. Preserve inactive drafts and activation on metadata edits; allow the admin-managed currency code to be edited and render each canonical record using its own currency. No hardcoded prices or shadow state.
 - Acceptance: persisted edits appear in public active records; inactive drafts stay hidden; editor cannot activate a plan; AR/EN × light/dark at 390px; crowded editor remains a page.
 - **BLOCKED-OWNER — Abdullah Omar:** any missing price, currency, activation/publication timing or commercial-policy decision.
 
@@ -49,11 +49,12 @@ Plan-first: this file is the first commit on the branch; implementation follows 
 
 ### WIRD-107 — Lesson operation receipt/retry and target isolation (bounded)
 - Reconcile #223's closed first pass against merged main. Add a typed waiter for the existing account-scoped `offline_operations` row and distinguish applied, pending, conflict/failed, timeout, no-auth and account-switch.
-- Retain the same operation ID + session/student target for user-triggered “check again”; never enqueue a second operation for a pending save.
-- Local visible success only after applied/synced. Clear unsaved draft and feedback on session/student switch; late old receipts must not display against the new target.
-- Teacher write only; student own results read-only; admin read-only. Keep current allowlist, idempotency, RLS, worker and #148 transport.
+- Retain the same operation ID + session/student target for user-triggered attendance “check again”; never enqueue a second operation for a pending save.
+- Local attendance success only after applied/synced. Clear pending feedback on session/student switch; late old receipts must not display against the new target.
+- Teacher attendance write only; student own results read-only; admin read-only. Keep current allowlist, idempotency, RLS, worker and #148 transport.
+- Recitation scoring remains a designed “قريبًا” state until approved criteria exist; do not send repeated or invented four-dimension scores.
 - Do not implement the full OS-225 lifecycle, new session state machine, or any task-ledger/business rule absent from canonical source.
-- **BLOCKED-OWNER — Abdullah Omar:** missing canonical task ledger/business rules for the wider session start/complete lifecycle and any unapproved assessment policy.
+- **BLOCKED-OWNER — Abdullah Omar:** missing canonical task ledger/business rules for the wider session start/complete lifecycle and assessment scoring policy.
 
 ### WIRD-108 — One release evidence pass
 - Repeatable Playwright proof for impacted student/teacher/admin routes, AR/EN × light/dark, 390px Bottom Sheet geometry/internal scroll, visible persistent nav, no horizontal overflow, and a 1440px spot check.
