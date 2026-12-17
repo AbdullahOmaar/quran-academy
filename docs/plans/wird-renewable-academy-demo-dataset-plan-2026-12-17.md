@@ -85,3 +85,10 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - The full scenario stopped at a brittle app-bar selector: the notification button's accessible name includes the unread count when notifications exist, so the exact selector `[aria-label="الإشعارات"]` missed a visible button. Changed the check to the stable `.notification-wrap button.top-icon` selector; no product markup or behavior changed.
 - The current branch also contains a safe demo-only package preview editor: the action is visible, but commercial fields (price, currency, billing, duration, activation) are omitted and the save action is disabled as “المعاينة فقط”. Updated the visual contract to open that editor and assert those guards, rather than incorrectly expecting the action to be absent.
 - These test-only corrections are on the same PR branch. Re-run all exact-head workflows and inspect the complete artifact before considering merge. #200 and hosted data remain untouched.
+
+
+## Exact-head CI failure and correction — notification badge contract (2026-12-18)
+- Run `50173698756` on `eb78098943c4015490e4c6becfb962babdb010c3` passed build, `npm run check`, 390px shell/profile geometry, shared Bottom Sheets, persistent role shell, and lesson details with Quran.ws pages. The full role journey then failed at an incorrect assertion that the notification badge must always be absent.
+- The current renewable demo fixture intentionally includes unread notifications. The product correctly renders `.notification-dot.has-count` only when the account's unread count is positive and changes the accessible bell label to include that count. The test incorrectly assumed zero unread notifications for every role.
+- Corrected only the scenario test: allow zero or one badge; when absent require the neutral accessible label; when present require a non-empty badge and the localized count-bearing accessible label. This preserves and verifies the intended unread-notification behavior.
+- Same PR branch, no product logic, database, pricing, role, or #200 changes. Run the complete workflow again on the new exact head before merge.
