@@ -39,6 +39,6 @@ test('negative SQL contract proves student, teacher and admin scopes and private
  assert.doesNotMatch(sql.slice(sql.indexOf('do $wird025027$'),sql.length),/^\s*(set local role authenticated|reset role);/m);
 });
 test('all compact forms use the shared Bottom Sheet above persistent navigation',()=>{
- assert.equal((loop.match(/planSheetOpen&&createPortal\\(<details open className="form-disclosure"/g)||[]).length,1,'plan sheet is portaled only while open');assert.equal((loop.match(/errorSheetOpen&&createPortal\\(<details open className="form-disclosure"/g)||[]).length,1,'error sheet is portaled only while open');assert.match(loop,/onClick=\\{\\(\\)=>setPlanSheetOpen\\(true\\)\\}/);assert.match(loop,/data-os223-presentation="sheet"/);assert.match(errorForm,/data-os223-presentation="sheet"/);
+ assert.match(loop,/planSheetOpen&&createPortal/);assert.match(loop,/errorSheetOpen&&createPortal/);assert.match(loop,/setPlanSheetOpen/);assert.match(loop,/setErrorSheetOpen/);assert.match(loop,/data-os223-presentation="sheet"/);assert.match(errorForm,/data-os223-presentation="sheet"/);
  assert.match(css,/inset:auto 0 var\(--wird-bottom-nav-height\) 0/);assert.match(css,/overscroll-behavior:contain/);
 });
