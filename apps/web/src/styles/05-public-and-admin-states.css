@@ -85,9 +85,9 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
 .admin-ops-tabs button.active{background:var(--deep);border-color:var(--deep);color:#fff}
 .admin-ops-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .admin-ops-card{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.admin-ops-card>small{color:var(--muted);font-size:11px;font-weight:700}
+.admin-ops-card>small{color:#5f6d64;font-size:12px;font-weight:700}
 .admin-ops-card>b{font-size:26px;color:var(--deep);line-height:1.2}
-.admin-ops-card p{display:grid;gap:5px;color:var(--muted-strong,#5b665f);font-size:12px;line-height:1.7;margin:0;min-height:44px;overflow-wrap:anywhere}
+.admin-ops-card p{display:grid;gap:5px;color:#5f6d64;font-size:12px;line-height:1.7;margin:0;min-height:44px;overflow-wrap:anywhere}
 .admin-ops-card .plain-link{align-self:flex-start;margin-top:auto}
 .admin-ops-stack{display:grid;gap:14px;min-width:0}
 .admin-ops-stack>.panel,.admin-ops-stack>.form-disclosure{min-width:0}
@@ -206,7 +206,8 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
 .teacher-today-session{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line,#e5e9e5);min-width:0}
 .teacher-today-session-copy{display:grid;gap:4px;min-width:0}
 .teacher-today-session-copy>b{font-size:.9rem;line-height:1.45;overflow-wrap:anywhere}
-.teacher-today-session-copy>span,.teacher-today-session-copy>small{font-size:12px;color:var(--muted-strong,#5b665f);line-height:1.6}
+.teacher-today-session-copy>span,.teacher-today-session-copy>small{font-size:12px;color:#5f6d64;line-height:1.6}
+.teacher-today-session-actions .session-control-btn{font-size:12px;line-height:1.4}
 .teacher-today-session-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;flex:0 0 auto}
 .teacher-assessment-alert{display:grid;gap:5px;width:100%;padding:13px 15px;border:1px solid #ead9b6;border-inline-start:4px solid #b58c47;border-radius:13px;background:#fffaf0;color:#4b3b22;text-align:start}
 .teacher-assessment-alert>span{font-size:.78rem;font-weight:750;color:#8a6b32}
