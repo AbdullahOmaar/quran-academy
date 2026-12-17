@@ -29,11 +29,12 @@ test('reader requires a verified corpus and shows a safe coming-soon state witho
 
 test('lesson pages show the shared Mushaf readiness state without exposing unverified Quran text', () => {
   const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
-  assert.match(app, /import LiveMushafPanel from '\.\/LiveMushafPanel'/);
+  assert.match(app, /const LiveMushafPanel = lazy\(\(\) => import\('\.\/LiveMushafPanel'\)\)/);
+  assert.match(app, /<Suspense fallback=\{<p className="form-hint">/);
   assert.match(app, /<LiveMushafPanel sessionId=\{session\.id\} role=\{isTeacher\?'teacher':'student'\} words=\{\[\]\}\/>/);
   assert.match(reader, /caller must supply a verified, licensed, riwayah-specific word corpus/);
   assert.match(reader, /role="status"/);
-  assert.match(app, /!isAdmin&&<LiveMushafPanel/);
+  assert.match(app, /!isAdmin&&<Suspense/);
 });
 
 

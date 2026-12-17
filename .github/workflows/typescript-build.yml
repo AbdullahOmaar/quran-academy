@@ -178,6 +178,7 @@ jobs:
           name: responsive-profile-visual-proof
           path: |
             apps/web/artifacts/lesson-detail/
+            apps/web/artifacts/academy-local-workspace/
             apps/web/artifacts/profile-layout/
             apps/web/artifacts/persistent-shell/
             apps/web/artifacts/academy-scenario/

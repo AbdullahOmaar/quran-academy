@@ -51,6 +51,33 @@ try{
   if(renderedEnglish!==englishDate)throw new Error(item.role+' English topbar date differs from academy date: '+JSON.stringify({renderedEnglish,englishDate}))
   await assertGeometry(item.role+' English 390')
   await page.screenshot({path:path.join(out,item.role+'-english-390.png'),fullPage:true})
+  await page.goto(origin+item.path+'/learning',{waitUntil:'domcontentloaded'})
+  await page.getByRole('heading',{name:/المسابقات والصوتيات والواجبات والتقارير|Contests, recitations, assignments & reports/}).waitFor({state:'visible'})
+  for(const heading of [/خطة الحفظ والمراجعة|Memorization & revision plan/,/سجل أخطاء التسميع|Recitation error ledger/,/إنجاز الحلقة|Halaqa progress/])
+   await page.getByRole('heading',{name:heading}).waitFor({state:'visible'})
+  await page.locator('.mobile-bottom-nav').waitFor({state:'visible'})
+  await assertGeometry(item.role+' learning progress 390')
+  await page.screenshot({path:path.join(out,item.role+'-learning-progress-390.png'),fullPage:true})
+  const planTrigger=page.getByRole('button',{name:/إنشاء خطة لطالب|Create a student plan/}).first()
+  if(item.role==='student'){
+   if(await planTrigger.count())throw new Error('Student received a staff-only learning plan creation form')
+  }else{
+   if(!(await planTrigger.count()))throw new Error(item.role+' learning plan trigger is missing')
+   await planTrigger.click()
+   const planSheet=page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').filter({hasText:/إنشاء خطة لطالب|Create a student plan/}).first()
+   if(!(await planSheet.count()))throw new Error(item.role+' learning plan Bottom Sheet did not open')
+   await page.waitForFunction(()=>{const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]'),nav=document.querySelector('.mobile-bottom-nav');return Boolean(sheet&&nav&&sheet.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top+1)},{timeout:5000})
+   const sheetMetrics=await page.evaluate(()=>{
+    const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]')
+    const nav=document.querySelector('.mobile-bottom-nav'),form=sheet?.querySelector('form')
+    if(!sheet||!nav||!form)return null
+    const a=sheet.getBoundingClientRect(),b=nav.getBoundingClientRect()
+    return {sheetBottom:a.bottom,navTop:b.top,navDisplay:getComputedStyle(nav).display,navPointerEvents:getComputedStyle(nav).pointerEvents,formOverflow:getComputedStyle(form).overflowY,formOverscroll:getComputedStyle(form).overscrollBehavior}
+   })
+   if(!sheetMetrics||sheetMetrics.sheetBottom>sheetMetrics.navTop+1||sheetMetrics.navDisplay==='none'||sheetMetrics.navPointerEvents==='none'||sheetMetrics.formOverflow!=='auto'||!sheetMetrics.formOverscroll.includes('contain'))
+    throw new Error(item.role+' learning plan Bottom Sheet covers navigation or lacks internal scrolling: '+JSON.stringify(sheetMetrics))
+   await page.screenshot({path:path.join(out,item.role+'-learning-plan-sheet-390.png'),fullPage:true})
+  }
  }
  await page.setViewportSize({width:1440,height:1000})
  await openLoginInArabic()
