@@ -1170,9 +1170,10 @@ export type StudentLearningPlan = {
 };
 export type LearningPlanDay = {
  id:string; planId:string; planDate:string; plannedAmount:number; completedAmount:number;
- status:'planned'|'completed'|'rescheduled'|'skipped'; rescheduledTo:string|null; learnerNote:string|null;
+ status:'planned'|'completed'|'rescheduled'|'skipped'; rescheduledTo:string|null; learnerNote:string|null; sessionId:string|null; assessmentId:string|null;
 };
 export type LearningAssessment = {id:string;studentId:string;teacherId:string;createdAt:string;overallScore:number|null};
+export type HalaqaLearningProgress={halaqaId:string;halaqaName:string;studentId:string;attendanceTotal:number;attendancePresent:number;assessmentCount:number;plannedWirdDays:number;completedWirdDays:number;errorCount:number};
 export type LearningAssessmentError = {
  id:string;assessmentId:string;surahId:number|null;ayahNumber:number|null;category:string;
  repeatCount:number;correctionPlan:string|null;studentFeedback:string|null;createdAt:string;
@@ -1204,19 +1205,20 @@ export async function createStudentLearningPlan(input:{id:string;studentId:strin
 }
 export async function loadLearningPlanDays(planId:string):Promise<LearningPlanDay[]>{
  const {client,academyId}=getLearningContext();const {data,error}=await client.from('learning_plan_days')
-  .select('id,plan_id,plan_date,planned_amount,completed_amount,status,rescheduled_to,learner_note')
+  .select('id,plan_id,plan_date,planned_amount,completed_amount,status,rescheduled_to,learner_note,session_id,assessment_id')
   .eq('academy_id',academyId).eq('plan_id',planId).order('plan_date',{ascending:true}).limit(100);
  if(error)throw new Error(error.message);
  return (data||[]).map((r:any)=>({id:r.id,planId:r.plan_id,planDate:r.plan_date,plannedAmount:Number(r.planned_amount),
-  completedAmount:Number(r.completed_amount),status:r.status,rescheduledTo:r.rescheduled_to,learnerNote:r.learner_note}));
+  completedAmount:Number(r.completed_amount),status:r.status,rescheduledTo:r.rescheduled_to,learnerNote:r.learner_note,sessionId:r.session_id,assessmentId:r.assessment_id}));
 }
-export async function saveLearningPlanDay(input:{planId:string;planDate:string;plannedAmount:number;completedAmount:number;status:LearningPlanDay['status'];rescheduledTo?:string|null;learnerNote?:string|null}):Promise<void>{
+export async function saveLearningPlanDay(input:{planId:string;planDate:string;plannedAmount:number;completedAmount:number;status:LearningPlanDay['status'];rescheduledTo?:string|null;learnerNote?:string|null;sessionId?:string|null;assessmentId?:string|null}):Promise<void>{
  const {client,academyId}=getLearningContext();const {data:{user},error:authError}=await client.auth.getUser();
  if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
  if(input.completedAmount<0||input.plannedAmount<=0)throw new Error(localized('راجع مقدار المخطط والمنجز.','Check planned and completed amounts.'));
  const {error}=await client.from('learning_plan_days').upsert({academy_id:academyId,plan_id:input.planId,plan_date:input.planDate,
   planned_amount:input.plannedAmount,completed_amount:input.completedAmount,status:input.status,
-  rescheduled_to:input.status==='rescheduled'?(input.rescheduledTo||null):null,learner_note:input.learnerNote||null,updated_by:user.id},
+  rescheduled_to:input.status==='rescheduled'?(input.rescheduledTo||null):null,learner_note:input.learnerNote||null,
+  session_id:input.sessionId||null,assessment_id:input.assessmentId||null,updated_by:user.id},
   {onConflict:'academy_id,plan_id,plan_date'});
  if(error)throw new Error(error.message);
 }
@@ -1309,6 +1311,41 @@ export async function loadLearningSessions():Promise<LearningSessionSummary[]>{
   .order('starts_at',{ascending:false}).limit(100);
  if(error)throw new Error(error.message);
  return (data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,title:r.title,startsAt:r.starts_at,status:r.status}));
+}
+export async function loadLearningSessionOptions():Promise<LearningSessionSummary[]>{
+ const {client,academyId}=getLearningContext();
+ const {data,error}=await client.from('sessions').select('id,student_id,teacher_id,title,starts_at,status')
+  .eq('academy_id',academyId).neq('status','cancelled').order('starts_at',{ascending:false}).limit(300);
+ if(error)throw new Error(error.message);
+ return (data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,title:r.title,startsAt:r.starts_at,status:r.status}));
+}
+export async function loadHalaqaLearningProgress():Promise<HalaqaLearningProgress[]>{
+ const {client}=getLearningContext();
+ const {data,error}=await client.rpc('halaqa_learning_progress');
+ if(error)throw new Error(error.message);
+ return (data||[]).map((r:any)=>({halaqaId:r.halaqa_id,halaqaName:r.halaqa_name,studentId:r.student_id,
+  attendanceTotal:Number(r.attendance_total||0),attendancePresent:Number(r.attendance_present||0),
+  assessmentCount:Number(r.assessment_count||0),plannedWirdDays:Number(r.planned_wird_days||0),
+  completedWirdDays:Number(r.completed_wird_days||0),errorCount:Number(r.error_count||0)}));
+}
+export async function recordSessionRecitationError(input:{sessionId:string;surahId:number;ayahNumber:number;
+ category:'forgetting'|'tajweed'|'articulation'|'pause'|'other';note:string;repeatCount:number;
+ correctionPlan?:string;studentFeedback?:string;privateNote?:string}):Promise<string>{
+ const {client,academyId}=getLearningContext();
+ const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ if(!Number.isInteger(input.surahId)||input.surahId<1||input.surahId>114||
+    !Number.isInteger(input.ayahNumber)||input.ayahNumber<1||!input.note.trim()||
+    !Number.isInteger(input.repeatCount)||input.repeatCount<1||input.repeatCount>100)
+  throw new Error(localized('راجع السورة والآية ونوع الخطأ والملاحظة.','Check the surah, ayah, error type and note.'));
+ const {data,error}=await client.rpc('record_session_recitation_error',{
+  p_academy_id:academyId,p_session_id:input.sessionId,p_surah_id:input.surahId,p_ayah_number:input.ayahNumber,
+  p_error_category:input.category,p_note:input.note.trim(),p_repeat_count:input.repeatCount,
+  p_correction_plan:input.correctionPlan?.trim()||null,p_student_feedback:input.studentFeedback?.trim()||null,
+  p_private_note:input.privateNote?.trim()||null
+ });
+ if(error||!data)throw new Error(error?.message||localized('تعذر حفظ خطأ التسميع.','Could not save the recitation error.'));
+ return String(data);
 }
 export async function loadMushafPositionCheckpoint(sessionId:string):Promise<MushafPositionCheckpoint|null>{
  const {client,academyId}=getLearningContext();const {data,error}=await client.from('mushaf_position_checkpoints')

@@ -2475,18 +2475,27 @@ revoke all on function quran_academy.create_student_learning_plan_with_days(uuid
 grant execute on function quran_academy.create_student_learning_plan_with_days(uuid,uuid,uuid,uuid,text,numeric,text,date) to authenticated;
 
 
+
+
 -- WIRD-025..027 role-scoped lesson plans, recitation errors and halaqa progress.
 begin;
 
 -- WIRD-025: link a daily plan entry to the lesson that it supports.
 alter table quran_academy.learning_plan_days
-  add column if not exists session_id uuid;
+  add column if not exists session_id uuid,
+  add column if not exists assessment_id uuid;
 alter table quran_academy.learning_plan_days
   drop constraint if exists wird025_plan_day_session_fk;
 alter table quran_academy.learning_plan_days
   add constraint wird025_plan_day_session_fk
   foreign key (academy_id,session_id)
-  references quran_academy.sessions(academy_id,id) on delete set null;
+  references quran_academy.sessions(academy_id,id) on delete set null (session_id);
+alter table quran_academy.learning_plan_days
+  drop constraint if exists wird025_plan_day_assessment_fk;
+alter table quran_academy.learning_plan_days
+  add constraint wird025_plan_day_assessment_fk
+  foreign key (academy_id,assessment_id)
+  references quran_academy.recitation_assessments(academy_id,id) on delete set null (assessment_id);
 
 -- WIRD-026: make a recitation assessment traceable to the lesson where it was recorded.
 alter table quran_academy.learning_records
@@ -2679,22 +2688,34 @@ for each row execute function private.validate_learning_record_session();
 
 create or replace function private.validate_learning_plan_day_session()
 returns trigger language plpgsql security definer set search_path = ''
-as $$
-declare v_student uuid; v_session_student uuid;
+as $
+declare v_student uuid; v_session_student uuid; v_assessment_student uuid; v_assessment_session uuid;
 begin
-  if new.session_id is null then return new; end if;
-  select p.student_id into v_student
-  from quran_academy.student_learning_plans p
+  select p.student_id into v_student from quran_academy.student_learning_plans p
   where p.academy_id=new.academy_id and p.id=new.plan_id;
-  select s.student_id into v_session_student
-  from quran_academy.sessions s
-  where s.academy_id=new.academy_id and s.id=new.session_id;
-  if v_student is null or v_session_student is distinct from v_student then
-    raise exception 'Plan day session must belong to the plan student' using errcode='23514';
+  if v_student is null then raise exception 'Learning plan day must belong to an existing plan' using errcode='23503'; end if;
+  if new.session_id is not null then
+    select s.student_id into v_session_student from quran_academy.sessions s
+    where s.academy_id=new.academy_id and s.id=new.session_id;
+    if v_session_student is distinct from v_student then
+      raise exception 'Plan day session must belong to the plan student' using errcode='23514';
+    end if;
+  end if;
+  if new.assessment_id is not null then
+    select ra.student_id,lr.session_id into v_assessment_student,v_assessment_session
+    from quran_academy.recitation_assessments ra
+    join quran_academy.learning_records lr on lr.academy_id=ra.academy_id and lr.id=ra.learning_record_id
+    where ra.academy_id=new.academy_id and ra.id=new.assessment_id;
+    if v_assessment_student is distinct from v_student then
+      raise exception 'Plan day assessment must belong to the plan student' using errcode='23514';
+    end if;
+    if new.session_id is not null and v_assessment_session is distinct from new.session_id then
+      raise exception 'Plan day assessment must belong to the linked lesson' using errcode='23514';
+    end if;
   end if;
   return new;
 end;
-$$;
+$;
 drop trigger if exists wird025_validate_plan_day_session on quran_academy.learning_plan_days;
 create trigger wird025_validate_plan_day_session
 before insert or update of session_id,plan_id,academy_id on quran_academy.learning_plan_days

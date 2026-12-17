@@ -66,11 +66,19 @@ select quran_academy.record_session_recitation_error(
 );
 reset role;
 
+update quran_academy.learning_plan_days d
+set assessment_id=ra.id
+from quran_academy.recitation_assessments ra
+join quran_academy.learning_records lr on lr.academy_id=ra.academy_id and lr.id=ra.learning_record_id
+where d.academy_id=ra.academy_id and d.session_id=lr.session_id;
+
+set local role authenticated;
+
 do $wird025027$
 declare v_count integer; v_rows integer;
 begin
   -- Student A sees only their own plan, plan day, error and progress row.
-  set local role authenticated;
+
   perform set_config('request.jwt.claim.sub','57000000-0000-4000-8000-000000000007',true);
   perform set_config('request.jwt.claims','{"sub":"57000000-0000-4000-8000-000000000007","role":"authenticated"}',true);
   select count(*) into v_count from quran_academy.student_learning_plans;
@@ -93,10 +101,9 @@ begin
   if v_count<>0 then raise exception 'WIRD-026 student A read private teacher notes'; end if;
   select count(*) into v_count from quran_academy.halaqa_learning_progress();
   if v_count<>1 then raise exception 'WIRD-027 student A must see only their own progress row, saw %',v_count; end if;
-  reset role;
 
   -- Teacher A sees their own assigned learner only and cannot write to learner B.
-  set local role authenticated;
+
   perform set_config('request.jwt.claim.sub','54000000-0000-4000-8000-000000000004',true);
   perform set_config('request.jwt.claims','{"sub":"54000000-0000-4000-8000-000000000004","role":"authenticated"}',true);
   select count(*) into v_count from quran_academy.student_learning_plans;
@@ -107,19 +114,31 @@ begin
     where d.plan_id='91000000-0000-4000-8000-000000000002';
   get diagnostics v_rows=row_count;
   if v_rows<>0 then raise exception 'WIRD-025 teacher A modified an unassigned plan day'; end if;
-  reset role;
+  select count(*) into v_count from quran_academy.assessment_errors er
+    join quran_academy.recitation_assessments ra on ra.id=er.assessment_id and ra.academy_id=er.academy_id
+    where ra.student_id='7c000000-0000-4000-8000-000000000028';
+  if v_count<>0 then raise exception 'WIRD-026 teacher A read an unassigned student error'; end if;
+  begin
+    perform quran_academy.record_session_recitation_error(
+      '51000000-0000-4000-8000-000000000001','72000000-0000-4000-8000-000000000018',
+      2,3,'other','forbidden attempt',1,null,null,null);
+    raise exception 'WIRD-026 unassigned teacher recorded an error';
+  exception when insufficient_privilege then null;
+  end;
 
   -- Admin sees both students' plans, errors and progress.
-  set local role authenticated;
+
   perform set_config('request.jwt.claim.sub','6d000000-0000-4000-8000-000000000013',true);
   perform set_config('request.jwt.claims','{"sub":"6d000000-0000-4000-8000-000000000013","role":"authenticated"}',true);
   select count(*) into v_count from quran_academy.student_learning_plans;
   if v_count<>2 then raise exception 'WIRD-025 admin must see both plans, saw %',v_count; end if;
   select count(*) into v_count from quran_academy.assessment_errors;
   if v_count<>2 then raise exception 'WIRD-026 admin must see both errors, saw %',v_count; end if;
+  select count(*) into v_count from quran_academy.learning_plan_days where assessment_id is not null;
+  if v_count<>2 then raise exception 'WIRD-025 admin must see both lesson-linked assessment references, saw %',v_count; end if;
   select count(*) into v_count from quran_academy.halaqa_learning_progress();
   if v_count<>2 then raise exception 'WIRD-027 admin must see both progress rows, saw %',v_count; end if;
-  reset role;
+
 end
 $wird025027$;
 
