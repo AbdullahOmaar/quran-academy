@@ -20,7 +20,7 @@ test('migration and clean bootstrap schema both include the atomic request and d
 test('client retains the same idempotency key across a lost response/reload and calls only RPC writes', () => {
   assert.match(service, /wird-postponement-idempotency-v1/)
   assert.match(service, /localStorage\.getItem\(storageKey\)/)
-  assert.match(service, /localStorage\.setItem\(storageKey,key\)/)
+  assert.match(service, /localStorage\.setItem\(storageKey,JSON\.stringify\(\{key,payload\}\)\)/)
   assert.match(service, /rpc\('create_postponement_request'/)
   assert.match(service, /rpc\('decide_postponement_request'/)
   assert.doesNotMatch(service, /\.from\('postponement_requests'\)\.insert/)
