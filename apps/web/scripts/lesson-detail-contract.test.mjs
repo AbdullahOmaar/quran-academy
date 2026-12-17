@@ -76,7 +76,7 @@ test('meeting eligibility maps Auth users to exact active academy student/teache
 test('student gets teacher assessment and homework while teacher gets existing workflow controls',()=>{
  assert.match(app,/تقييم المعلم والواجب/);
  assert.match(app,/Assigned homework/);
- assert.match(app,/TeacherQuickActions teacherName=\{user\.name\}/);
+ assert.match(app,/TeacherQuickActions teacherId=\{user\.id\}/);
 });
 test('lesson page collapses to one column on mobile',()=>{
  assert.match(styles,/\.lesson-detail-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
