@@ -11,7 +11,7 @@ Close the reproducible client-code gaps in Mushaf checkpoint restore and student
 ## Source findings before implementation
 - `LiveMushafPanel.tsx` currently restores local and remote checkpoint state inline. The existing live verifier records `persistedAfterReload: false` only in the missing-owner-credentials branch; it does not represent a failed authenticated reload test. A deterministic fixture is needed to exercise remote-checkpoint precedence after local cache removal.
 - `sync-postponements.ts` inserts every submission without looking for an existing pending request. Admin approval updates the session and request in separate client operations; the session update has no compare-and-swap guard. The admin queue already refreshes every 10 seconds and on focus/visibility.
-- The postponement table has no unique pending-request constraint. Issue #221's current execution boundary excludes SQL/migration/RPC/hosted Supabase changes; therefore this batch will implement retry-safe client deduplication, active-role/own-session checks and compare-and-swap/guarded rollback, but will not claim database-atomic cross-device concurrency. A unique index + transactional RPC would require a separately authorized database change.
+- The postponement table has no idempotency key or unique pending-request guard. The latest explicit owner instruction in this conversation authorizes a repo migration and transactional RPCs for idempotent creation and atomic admin decisions, superseding the earlier no-migration boundary in Issue #221. Hosted application of that migration remains a separate owner-controlled manual action; CI will compile and behavior-contract-test the migration.
 - `App.tsx` already lazy-loads seven heavy routes. `PublicSiteSections.tsx` is still eagerly imported by the app shell; defer its public-only components so signed-in roles do not load public FAQ/inquiry/plans code.
 - Public prices already read canonical active admin-managed plan records; the crowded plan editor is already a dedicated page. No price, package, activation, or payment changes are in scope.
 
@@ -19,10 +19,10 @@ Close the reproducible client-code gaps in Mushaf checkpoint restore and student
 1. `apps/web/src/lib/mushaf-position-persistence.mjs` and adjacent declaration file: validated local cache read/write plus remote-first restore helper.
 2. `apps/web/src/LiveMushafPanel.tsx`: use the shared persistence helper; retain server checkpoint as authoritative and local fallback only when remote is absent/unavailable.
 3. `apps/web/scripts/mushaf-position-persistence.test.mjs` and `apps/web/package.json`: fixture tests for remote restore after local cache removal, local fallback, malformed values and session isolation; include in `npm run check`.
-4. `apps/web/src/lib/sync-postponements.ts`: validate active membership role; verify a student owns the requested planned session; return an existing identical pending request on retry; reject a different pending request; guard admin decisions with compare-and-swap and conditional rollback.
-5. `apps/web/src/App.tsx`: retain the existing request busy/duplicate UX and lazy-load the public-only sections.
-6. `apps/web/scripts/wird-058-062-admin-operations-contract.test.mjs`, `apps/web/scripts/admin-pricing-mushaf-contract.test.mjs`, and a focused postponement behavior fixture test: retry/idempotency, wrong-role/wrong-session denial, admin-only decisions, queue refresh and current UI contracts.
-7. `apps/web/scripts/bundle-splitting-contract.test.mjs` and `apps/web/package.json`: assert public-only modules are lazy and existing heavy routes remain lazy; build budget must stay green.
+4. `supabase/migrations/20261217190000_p3a12_atomic_postponements.sql` and `supabase/schema.sql`: add a unique request idempotency key, transaction-scoped serialization for one pending request per student/session, and SECURITY DEFINER RPCs that validate student/admin roles and atomically write the request or update both session and decision.
+5. `apps/web/src/lib/sync-postponements.ts`: persist a retry key across reload until the server acknowledges creation; call the creation and decision RPCs rather than separate REST writes; retain active-role/own-session prechecks.
+6. `apps/web/src/App.tsx`: retain the existing request busy/duplicate UX and lazy-load the public-only sections; admin queue reload continues reading persisted rows.
+7. `apps/web/scripts/postponement-guards.test.mjs`, `apps/web/scripts/bundle-splitting-contract.test.mjs`, `supabase/tests/p3a12_atomic_postponements_contract.sql`, `database-schema.yml`, and `apps/web/package.json`: assert role denial, key uniqueness, atomic transaction structure, queue refresh and lazy bundle behavior.
 8. Focused 390px screenshot verification: changed student postponement and admin queue surfaces when authenticated owner demo credentials are available; public/live 390px shell and bundle parity remain independently verifiable without credentials. Never fabricate accounts or mark the authenticated path passed when blocked.
 
 ## Tests
@@ -35,14 +35,14 @@ Close the reproducible client-code gaps in Mushaf checkpoint restore and student
 ## Acceptance criteria
 - Remote Mushaf checkpoint wins over local cache after reload; local fallback works only when remote read is unavailable/empty; malformed page/word/session data is ignored; no Quran text or word IDs are invented.
 - Student requests are tied to the authenticated active student and their own planned session; identical retries resolve to the same pending request; a different request while one is pending is rejected; admin-only decision is enforced; stale concurrent session updates cannot silently overwrite a newer schedule; queue reflects persisted rows after refresh/reload.
-- No migration, RPC, hosted Supabase mutation, secret/account/session mutation, commercial decision or pricing change.
+- No hosted Supabase mutation, secret/account/session mutation, commercial decision or pricing change. The migration is committed and tested against clean PostgreSQL; applying it to the hosted database remains opt-in via the existing owner-controlled migration workflow.
 - Public-only sections are excluded from the eager app chunk; existing lazy routes remain lazy; the initial bundle gzip budget passes and the build reports actual chunk sizes.
 - Changed 390px screens have screenshots, no horizontal overflow/runtime errors, and Bottom Sheets remain above and do not cover the persistent bottom navigation. Existing dynamic pricing and dedicated plan editor remain unchanged.
 - CI green on the exact final branch SHA; merge one PR; automatic deployment succeeds; live 390px public verification and bundle parity are recorded separately from owner-authenticated proof.
 
 ## Explicit blockers / exclusions
 - `LIVE_DEMO_*` account/session credentials: `BLOCKED-OWNER`; do not create or mutate demo/customer accounts or sessions.
-- Atomic cross-device deduplication and transactionally atomic schedule+request updates require a database unique constraint/RPC; no DB migration/RPC/hosted mutation is authorized by the current Issue #221 boundary.
+- Hosted migration application: `BLOCKED-OWNER` until the owner-authorized manual migration workflow is run with `SUPABASE_ACCESS_TOKEN_WIRD`; do not claim the live database has the RPC until verified.
 - Licensed corpus/source provenance or new Quran text/tokenization: out of scope; use only the existing verified Quran.ws assets.
 - Pricing, package activation/publication, currency and payment decisions: owner-only; unchanged.
 - PR #200: do not fetch its patch, edit, rebase, close or merge it.
