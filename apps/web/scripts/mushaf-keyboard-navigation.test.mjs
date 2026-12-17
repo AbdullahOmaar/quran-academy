@@ -22,7 +22,7 @@ test('Home and End select the first and last word', () => {
 })
 
 test('navigation clamps at page boundaries and supports first focus', () => {
-  assert.equal(getMushafKeyboardTarget(-1, 8, 'ArrowRight', 'rtl'), 7)
+  assert.equal(getMushafKeyboardTarget(-1, 8, 'ArrowRight', 'rtl'), 0)
   assert.equal(getMushafKeyboardTarget(7, 8, 'ArrowLeft', 'rtl'), 7)
   assert.equal(getMushafKeyboardTarget(0, 8, 'ArrowRight', 'rtl'), 0)
 })

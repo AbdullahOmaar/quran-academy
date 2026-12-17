@@ -9,6 +9,6 @@ export function getMushafKeyboardTarget(currentIndex, wordCount, key, direction 
     ? currentIndex
     : -1
   if (FORWARD_KEYS[direction]?.has(key)) return Math.min(current + 1, wordCount - 1)
-  if (BACKWARD_KEYS[direction]?.has(key)) return current < 0 ? wordCount - 1 : Math.max(current - 1, 0)
+  if (BACKWARD_KEYS[direction]?.has(key)) return Math.max(current - 1, 0)
   return null
 }
