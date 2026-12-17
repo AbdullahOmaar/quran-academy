@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 
 const register = readFileSync(new URL('../../../docs/research/open-quran-view-license-register-2026-12-17.md', import.meta.url), 'utf8')
 const reader = readFileSync(new URL('../src/LiveMushafPanel.tsx', import.meta.url), 'utf8')
-const sync = readFileSync(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8')
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')\nconst sync = readFileSync(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8')
 
 test('open-quran-view MIT notice is scoped to code and never treated as a data licence', () => {
   assert.match(register, /MIT; retain copyright and permission notice/)
