@@ -41,6 +41,21 @@ for(const role of ['student','teacher','admin']){
    await page.reload({waitUntil:'domcontentloaded'});
    await page.goto(origin+(role==='student'?'/student/session/session-001':role==='admin'?'/admin/session/session-001':'/teacher/session/session-001'),{waitUntil:'domcontentloaded'});
    await page.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:10000});
+   if(role!=='admin'){
+    const mushaf=page.locator('.live-mushaf-panel');
+    await mushaf.waitFor({state:'visible',timeout:10000});
+    const mushafState=await mushaf.evaluate(el=>({
+     corpusReady:el.getAttribute('data-corpus-ready'),
+     comingSoon:Boolean(el.querySelector('.feature-coming-soon')),
+     wordButtons:el.querySelectorAll('.live-mushaf-word').length,
+     bodyText:el.innerText
+    }));
+    if(mushafState.corpusReady!=='false'||!mushafState.comingSoon||mushafState.wordButtons!==0)
+     throw new Error(role+' Mushaf must remain fail-closed until its text/layout/font licences and corpus checksum are approved: '+JSON.stringify(mushafState));
+    const mushafFile=role+'-mushaf-no-source-390.png';
+    await page.screenshot({path:path.join(out,mushafFile),fullPage:true});
+    console.log(JSON.stringify({role,mushafFile,mushafState}));
+   }
    const facts=await page.evaluate(()=>({
     width:document.documentElement.scrollWidth,
     viewport:innerWidth,
