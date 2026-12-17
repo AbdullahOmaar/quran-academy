@@ -632,6 +632,39 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
   return activeTypedFlush
 }
 
+/** Wait for the trusted worker's persisted receipt; inbox acceptance is not application. */
+export async function waitForAcademyOperation(operationId: string, timeoutMs = 20000): Promise<{ status: 'applied' | 'pending' | 'failed'; message: string }> {
+  if (!operationId.trim()) throw new Error(localized('معرّف عملية المزامنة غير صالح.','The sync operation ID is invalid.'))
+  const config = readConfig()
+  if (!config) throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'))
+  const supabase = getClient(config)
+  const { data: { user }, error: authError } = await supabase.auth.getUser()
+  if (authError || !user || activeAuthUserId !== user.id) {
+    throw new Error(localized('انتهت جلسة الدخول؛ لم نؤكد حفظ العملية.','The sign-in session is unavailable; the operation was not confirmed.'))
+  }
+  const deadline = Date.now() + Math.max(1000, Math.min(timeoutMs, 30000))
+  while (Date.now() < deadline) {
+    if (activeAuthUserId !== user.id) {
+      throw new Error(localized('تغير الحساب أثناء انتظار تأكيد الحفظ.','The account changed while waiting for save confirmation.'))
+    }
+    await flushTypedOutbox()
+    const { data, error } = await supabase.from('offline_operations')
+      .select('status,last_error_message,error_message')
+      .eq('academy_id', config.academyId)
+      .eq('client_operation_id', operationId)
+      .maybeSingle()
+    if (error) throw new Error(error.message || localized('تعذر التحقق من حالة الحفظ.','Could not verify the save status.'))
+    if (data?.status === 'applied' || data?.status === 'synced') {
+      return { status: 'applied', message: localized('أكد الخادم حفظ العملية في سجلات الأكاديمية.','The server confirmed that the operation was applied to academy records.') }
+    }
+    if (data?.status === 'failed' || data?.status === 'conflict') {
+      return { status: 'failed', message: data.last_error_message || data.error_message || localized('لم تُطبق العملية؛ راجع سبب التعارض.','The operation was not applied; review the conflict.') }
+    }
+    await new Promise<void>(resolve => window.setTimeout(resolve, 1000))
+  }
+  return { status: 'pending', message: localized('وصلت العملية إلى مسار المزامنة، لكن لم يصل تأكيد التطبيق بعد. لا تعتبر محفوظة حتى يظهر التأكيد.','The operation reached the sync path, but application has not yet been confirmed. Do not treat it as saved until confirmation arrives.') }
+}
+
 /** Store the latest snapshot per local domain; repeated edits coalesce before upload. */
 export function enqueueLocalSnapshot(storageKey: string, payload: unknown): void {
   if (typeof window === 'undefined') return
