@@ -1,5 +1,5 @@
 import { readLanguage } from '../i18n'
-import { dateKey, formatTime } from './formatters'
+import { formatTime } from './formatters'
 import { academyLocalDateTimeToUtc } from './timezone'
 
 type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;startsAt?:string;endsAt?:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}

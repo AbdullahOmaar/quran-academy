@@ -17,7 +17,12 @@ const roles=[
  {role:'teacher',email:'ahmed@ward.demo',path:'/teacher'},
  {role:'admin',email:'admin@ward.demo',path:'/admin'}
 ]
-const openLoginInArabic=async()=>{\n await page.goto(origin+'/login',{waitUntil:'domcontentloaded'})\n await page.evaluate(()=>{sessionStorage.removeItem('ward-user');localStorage.setItem('ward-language-v1','ar')})\n await page.reload({waitUntil:'domcontentloaded'})\n}\nconst expectedDate=async language=>page.evaluate(language=>{
+const openLoginInArabic=async()=>{
+ await page.goto(origin+'/login',{waitUntil:'domcontentloaded'})
+ await page.evaluate(()=>{sessionStorage.removeItem('ward-user');localStorage.setItem('ward-language-v1','ar')})
+ await page.reload({waitUntil:'domcontentloaded'})
+}
+const expectedDate=async language=>page.evaluate(language=>{
  const locale=language==='en'?'en-US':'ar-EG'
  return new Intl.DateTimeFormat(locale,{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'}).format(new Date())
 },language)
@@ -28,8 +33,7 @@ const assertGeometry=async label=>{
 }
 try{
  for(const item of roles){
-  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'})
-  await page.evaluate(()=>sessionStorage.removeItem('ward-user'))
+  await openLoginInArabic()
   await page.locator('input[type="email"]').fill(item.email)
   await page.locator('input[type="password"]').fill('ward123')
   await page.locator('button[type="submit"]').click()
