@@ -20,7 +20,7 @@ function entries(section) {
     key: match[1],
     path: match[2],
     tail: match[3],
-    primaryOrder: (() => { const order = match[3].match(/primary: \\{ order: (\\d+)/); return order ? Number(order[1]) : null })()
+    primaryOrder: (() => { const marker = 'primary: { order: '; const start = match[3].indexOf(marker); return start < 0 ? null : Number(match[3].slice(start + marker.length).match(/^[0-9]+/)?.[0]) })()
   }))
 }
 
@@ -67,8 +67,8 @@ test('WIRD-099 primary links are declared on the same canonical route descriptor
   }
   assert.match(app, /roleNavigation\[user\.role\]/)
   assert.match(app, /const drawerNav=navItems\.filter\(item=>!item\.primary\)/)
-  assert.match(app, /const primaryNav=navItems\\.flatMap\\(item=>item\\.primary/)
-  assert.match(app, /sort\\(\\(a,b\\)=>a\\.order-b\\.order\\)/)
+  assert.ok(app.includes('const primaryNav=navItems.flatMap(item=>item.primary'))
+  assert.ok(app.includes('.sort((a,b)=>a.order-b.order)'))
   assert.doesNotMatch(app, /const nav= user\.role|const primaryNav=user\.role|primaryPaths/)
 })
 
