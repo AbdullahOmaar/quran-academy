@@ -13,13 +13,14 @@ async function loadActiveMembership(client: ReturnType<typeof getClient>, academ
  return data
 }
 
-function requestKeyFor(academyId:string,userId:string,sessionId:string):{key:string;storageKey:string}{
+function requestKeyFor(academyId:string,userId:string,sessionId:string,payload:string):{key:string;storageKey:string}{
  const storageKey='wird-postponement-idempotency-v1:'+academyId+':'+userId+':'+sessionId
  try{
-  const existing=localStorage.getItem(storageKey)
-  if(existing&&uuidPattern.test(existing))return {key:existing,storageKey}
+  const raw=localStorage.getItem(storageKey)
+  const existing=raw?JSON.parse(raw) as {key?:string;payload?:string}:null
+  if(existing?.key&&uuidPattern.test(existing.key)&&existing.payload===payload)return {key:existing.key,storageKey}
   const key=crypto.randomUUID()
-  localStorage.setItem(storageKey,key)
+  localStorage.setItem(storageKey,JSON.stringify({key,payload}))
   return {key,storageKey}
  }catch{return {key:crypto.randomUUID(),storageKey}}
 }
@@ -43,7 +44,7 @@ export async function createAcademyPostponementRequest(input:{sessionId:string;p
  const flightKey=postponementFlightKey(config.academyId,user.id,input.sessionId)
  const inFlight=createFlights.get(flightKey)
  if(inFlight)return inFlight
- const {key,storageKey}=requestKeyFor(config.academyId,user.id,input.sessionId)
+ const {key,storageKey}=requestKeyFor(config.academyId,user.id,input.sessionId,JSON.stringify([proposedStartsAt,reason]))
  const operation=(async()=>{
   const {data,error}=await client.rpc('create_postponement_request',{
    p_academy_id:config.academyId,p_session_id:input.sessionId,
@@ -52,7 +53,7 @@ export async function createAcademyPostponementRequest(input:{sessionId:string;p
   if(error)throw new Error(error.message||localized('تعذر إرسال طلب التأجيل. حاول مرة أخرى.','Could not submit the postponement request. Please retry.'))
   const row=Array.isArray(data)?data[0]:data
   if(!row?.request_id||!row?.request_created_at)throw new Error(localized('لم يصل تأكيد حفظ الطلب من الخادم. أعد المحاولة.','The server did not confirm the saved request. Please retry.'))
-  try{if(localStorage.getItem(storageKey)===key)localStorage.removeItem(storageKey)}catch{/* The server-side key remains authoritative if browser storage is unavailable. */}
+  try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved?.key===key)localStorage.removeItem(storageKey)}catch{/* The server-side key remains authoritative if browser storage is unavailable. */}
   return {id:String(row.request_id),createdAt:String(row.request_created_at)}
  })()
  createFlights.set(flightKey,operation)
