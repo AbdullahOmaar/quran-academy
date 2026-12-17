@@ -93,6 +93,7 @@ for(const role of ['student','teacher','admin']){
    if(role==='teacher'&&phase.key==='during'){
     const errorTrigger=page.getByRole('button',{name:/تسجيل خطأ تسميع|Record recitation error/}).first();
     if(!(await errorTrigger.count()))throw new Error('Teacher lesson is missing the WIRD-026 error trigger.');
+    await errorTrigger.evaluate(element=>element.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
     await errorTrigger.click();
     const errorSheet=page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').last();
     await errorSheet.waitFor({state:'visible',timeout:5000});
