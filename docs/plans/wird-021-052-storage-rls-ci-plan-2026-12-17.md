@@ -1,62 +1,19 @@
-# WIRD-021 / WIRD-052 — private Storage isolation CI proof
+# OS-207 workspace refresh — execution plan
 
-Repository: `AbdullahOmaar/quran-academy`
-Base SHA: `c1c23617e38d904a883da4bedf0fada5e9fb488d`
-Execution branch: `test/wird-021-052-storage-rls-ci`
-Related open gate: G1 / Issue #52 (cross-tenant and private Storage negative proof).
-PR #200 is reserved docs-only and is strictly out of scope.
+- Repository: `AbdullahOmaar/quran-academy`
+- Base: `c1c23617e38d904a883da4bedf0fada5e9fb488d`
+- Single working branch: `test/wird-021-052-storage-rls-ci`
+- Scope: refresh the authenticated workspace snapshot on focus, visible-tab return, network recovery, the existing in-app refresh event, and a bounded 60-second foreground poll.
+- This is a client read-only refresh. It uses the existing `loadAcademyWorkspaceSnapshot()` path and the authenticated Supabase client. It does not create a second queue, write local snapshots to the server, expose `OS207_WORKER_SECRET`, add a database migration, or change hosted Supabase.
+- Account/demo guards remain in the React owner component. Existing effect cleanup ignores responses from a previous user/session when the auth identity changes.
+- Event bursts are throttled to avoid duplicate requests. Polling is foreground-only; hidden tabs do not poll. Event listeners and interval are removed on unmount/account-scope change.
+- No screen, Bottom Sheet, navigation, plan, or price UI changes. Nُسك reference and existing responsive layout remain untouched.
+- Tests: deterministic Node contract tests for foreground/hidden behavior, focus/online/visibility/custom event triggers, throttling, bounded polling, and cleanup; then the complete `npm run check` and build CI.
+- Release: one PR only; merge only when required checks are green, then verify automatic Pages deployment and run the public 390px live verification.
 
-## Preflight audit
+## BLOCKED-OWNER (not part of this code batch)
 
-- Current main already defines a private `profile-media` bucket and per-auth-user folder policies for select/insert/update/delete in `supabase/schema.sql` and the ordered profile media migration.
-- Current main already defines a private `homework-private` bucket and assignment-scoped Storage object policies in `supabase/schema.sql` and the WIRD-048..052 migration.
-- The WIRD-048..052 SQL contract currently checks the normalized `homework_attachments` table policies, but does not execute Storage object RLS behavior.
-- The database CI creates only PostgreSQL/auth fixtures; it does not create the `storage.buckets` / `storage.objects` tables or `storage.foldername(name)` helper. Consequently the migrations' intentional optional-Storage branches are skipped in disposable CI.
-- Issue #52 explicitly lists cross-tenant RLS/Storage negative proof as an outstanding gate. The live hosted negative tests remain owner-authorized; this batch can safely strengthen only disposable PostgreSQL CI.
-
-## Selected implementation
-
-Add a minimal test-only Supabase Storage schema fixture and executable RLS behavior tests for both private buckets. Run the same test against:
-1. clean bootstrap `supabase/schema.sql`, and
-2. a fresh database after every ordered migration has been applied.
-
-Exercise:
-- private bucket metadata, configured byte limits and allowed MIME types;
-- profile-media user A can read/write/update/delete only their own first path segment; user B, admin, and anon cannot access A's object;
-- homework-private student can insert/read/delete only an object whose academy/student/assignment path resolves to their active assignment;
-- assigned teacher can read only assigned student homework objects; unassigned teacher cannot read them;
-- admin can read academy homework attachments;
-- another student and a different academy cannot enumerate or write the target student's object;
-- closed/cancelled assignments cannot accept new uploads;
-- no public/anonymous access and no privilege escalation by path manipulation.
-
-The test fixture models only the Storage table columns and foldername helper used by the actual policies; it is not a replacement for Supabase Storage service behavior or a production upload/download test.
-
-## Files expected
-
-- `supabase/tests/storage_schema_fixture.sql` — disposable-only storage schema/helper/grants.
-- `supabase/tests/storage_rls_behavior.sql` — seeded role/tenant/path isolation assertions.
-- `.github/workflows/database-schema.yml` — install fixture before bootstrap and ordered migrations; execute the behavior test after its role/assignment seeds in both databases.
-- `docs/evidence/wird-021-052-storage-rls-ci-2026-12-17.md` — exact-head results and honest live limitations.
-
-No production migration is added or applied. No existing RLS policy is broadened. No hosted Supabase table, bucket, object, secret, function, account, or environment is changed.
-
-## Validation
-
-- Run database schema workflow on the exact PR head: bootstrap schema + Storage RLS behavior test; complete ordered migration chain + same behavior test.
-- Run full TypeScript/build CI as repository gate; ensure the unchanged 390px responsive suite remains green.
-- Merge only if all required exact-head checks pass; if red, fix on this branch.
-- Confirm automatic Cloudflare Pages deploy for the merge SHA and run the public 390px live verification workflow. No manual deployment.
-- Update #52 and #221 with evidence and distinguish disposable Storage RLS behavior from hosted Storage API upload/download.
-
-## BLOCKED-OWNER (remain explicit)
-
-- Real hosted two-account Storage upload/download and cross-tenant negative proof still requires owner-authorized independent accounts and project access.
-- `OS207_WORKER_SECRET` and Worker HTTP invocation/retry remain separate owner blockers.
-- Six `LIVE_DEMO_*` credentials remain required for authenticated role journeys.
-- Production migration changes, including the atomic postponement migration, are not authorized by this batch.
-- WIRD-025..027, pricing/package activation, and PR #200 sharing remain owner decisions.
-
-## UI/UX and release constraints
-
-No user-facing screen or form is changed in this security/CI-only batch. Existing Nُسك reference, Bottom Sheet geometry, visible bottom navigation, dedicated crowded pages, and admin-managed dynamic pricing remain untouched. Do not introduce literal prices or package data.
+- `OS207_WORKER_SECRET` and real Worker HTTP invocation.
+- Authenticated cross-device production proof requiring independent `LIVE_DEMO_*` accounts.
+- Production application of the atomic postponement migration; no production migration is authorized by this work.
+- Owner pricing/package activation decisions and PR #200 sharing.
