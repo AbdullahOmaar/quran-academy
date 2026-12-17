@@ -21,8 +21,8 @@ test('workspace date labels use academy calendar dates across a browser midnight
   const instant = '2026-12-17T22:30:00.000Z'
   const cairo = en.academyDateLabel(instant, 'Africa/Cairo', 'en')
   const losAngeles = en.academyDateLabel(instant, 'America/Los_Angeles', 'en')
-  assert.match(cairo, /Dec 18, 2026/)
-  assert.match(losAngeles, /Dec 17, 2026/)
+  assert.match(cairo, /December 18, 2026/)
+  assert.match(losAngeles, /December 17, 2026/)
   assert.notEqual(cairo, losAngeles)
 })
 
