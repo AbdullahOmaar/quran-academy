@@ -25,7 +25,9 @@ insert into quran_academy.sessions(
  '71000000-0000-4000-8000-000000000017','WIRD-027 second student lesson','online','completed',
  now()-interval '2 days',now()-interval '2 days' + interval '30 minutes',
  '6e000000-0000-4000-8000-000000000014'
-) on conflict (id) do nothing;
+ ) on conflict (id) do update set
+  halaqa_id=excluded.halaqa_id,student_id=excluded.student_id,teacher_id=excluded.teacher_id,
+  title=excluded.title,mode=excluded.mode,status=excluded.status,starts_at=excluded.starts_at,ends_at=excluded.ends_at;
 
 insert into quran_academy.quran_surahs(id,name_ar,ayah_count)
 values (2,'البقرة',286) on conflict (id) do nothing;
