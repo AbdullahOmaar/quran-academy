@@ -9,6 +9,7 @@ test('student role is required for requests and admin role for decisions', () =>
   assert.throws(() => assertPostponementRole({ role: 'admin', is_active: true }, 'student'))
   assert.throws(() => assertPostponementRole({ role: 'student', is_active: false }, 'student'))
   assert.doesNotThrow(() => assertPostponementRole({ role: 'admin', is_active: true }, 'admin'))
+  assert.doesNotThrow(() => assertPostponementRole({ role: 'owner', is_active: true }, 'admin'))
   assert.throws(() => assertPostponementRole({ role: 'student', is_active: true }, 'admin'))
 })
 
