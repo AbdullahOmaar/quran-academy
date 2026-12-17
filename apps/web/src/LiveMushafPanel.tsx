@@ -4,13 +4,17 @@ import { broadcastAcademyQuranPosition, subscribeAcademyQuranPosition, type Acad
 
 export type QuranRiwayahCode = 'hafs' | 'warsh' | 'qaloon' | 'al-duri' | 'shuba'
 export const DEFAULT_QURAN_RIWAYAH: QuranRiwayahCode = 'hafs'
-export type MushafWord = { id: string; text: string; surahId: number; ayahNumber: number; wordIndex: number; pageNumber?: number; ayahLabel?: string }
+export type MushafTajweedRange = [start: number, end: number, rule: string]
+export type MushafWord = { id: string; text: string; surahId: number; ayahNumber: number; wordIndex: number; pageNumber?: number; ayahLabel?: string; tajweed?: MushafTajweedRange[] }
 export type MushafCorpusApproval = {
   riwayahCode: QuranRiwayahCode
   sourceName: string
   sourceVersion: string
-  checksum: string
+  sourceChecksum: string
+  dataChecksum: string
   license: string
+  attribution: string
+  sourceUrl: string
   approved: boolean
 }
 type Props = {
@@ -24,6 +28,34 @@ type Props = {
 }
 const EMPTY_WORDS: MushafWord[] = []
 const uiText = (arabic: string, english: string) => document.documentElement.lang === 'en' ? english : arabic
+const TAJWEED_RULE_TOKENS: Record<string, string> = {
+  madd_2: 'madd', madd_246: 'madd', madd_6: 'madd', madd_muttasil: 'madd', madd_munfasil: 'madd',
+  ghunnah: 'ghunnah', qalqalah: 'qalqalah', idghaam_ghunnah: 'idgham', idghaam_no_ghunnah: 'idgham',
+  ikhfa: 'ikhfa', ikhfa_shafawi: 'ikhfa', iqlab: 'iqlab',
+}
+function renderTajweedWord(word: MushafWord) {
+  const chars = Array.from(word.text)
+  const ranges = word.tajweed || []
+  if (!ranges.length) return word.text
+  const owners: (string | null)[] = Array(chars.length).fill(null)
+  for (const range of ranges) {
+    if (!Array.isArray(range) || range.length !== 3) continue
+    const [start, end, rule] = range
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || typeof rule !== 'string' || start < 0 || end <= start || end > chars.length) continue
+    for (let i = start; i < end; i++) owners[i] = rule
+  }
+  const segments: { text: string; rule: string | null }[] = []
+  for (let i = 0; i < chars.length;) {
+    const rule = owners[i]
+    let end = i + 1
+    while (end < chars.length && owners[end] === rule) end++
+    segments.push({ text: chars.slice(i, end).join(''), rule })
+    i = end
+  }
+  return segments.map((segment, index) => segment.rule
+    ? <span key={index} className={`live-mushaf-tajweed is-${TAJWEED_RULE_TOKENS[segment.rule] || 'annotated'}`} data-tajweed-rule={segment.rule}>{segment.text}</span>
+    : <span key={index}>{segment.text}</span>)
+}
 const stableWordId = (word: MushafWord, riwayahCode: string) =>
   riwayahCode + ':' + String(word.surahId).padStart(3, '0') + ':' +
   String(word.ayahNumber).padStart(3, '0') + ':' + String(word.wordIndex).padStart(3, '0')
@@ -31,14 +63,35 @@ const stableWordId = (word: MushafWord, riwayahCode: string) =>
 /** Reader surface: caller must supply a verified, licensed, riwayah-specific word corpus. Text is rendered only with an explicitly approved, checksummed Hafs corpus. */
 export default function LiveMushafPanel({ sessionId, role, words, corpus, initialWordId, onSelectWord, selectedRiwayah = DEFAULT_QURAN_RIWAYAH }: Props) {
   useLanguage()
+  const [integrityVerified, setIntegrityVerified] = useState(false)
+  useEffect(() => {
+    let active = true
+    setIntegrityVerified(false)
+    if (!corpus?.dataChecksum || !/^[a-f0-9]{64}$/.test(corpus.dataChecksum) || !words.length) return
+    void (async () => {
+      try {
+        const bytes = new TextEncoder().encode(JSON.stringify(words))
+        const digest = await crypto.subtle.digest('SHA-256', bytes)
+        const actual = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+        if (active) setIntegrityVerified(actual === corpus.dataChecksum)
+      } catch {
+        if (active) setIntegrityVerified(false)
+      }
+    })()
+    return () => { active = false }
+  }, [corpus?.dataChecksum, words])
   const ids = words.map(word => word.id)
   const corpusReady = Boolean(
     corpus?.approved &&
     corpus.riwayahCode === selectedRiwayah &&
     corpus.sourceName.trim() &&
     corpus.sourceVersion.trim() &&
-    /^[a-f0-9]{64}$/.test(corpus.checksum) &&
+    /^[a-f0-9]{64}$/.test(corpus.sourceChecksum) &&
+    /^[a-f0-9]{64}$/.test(corpus.dataChecksum) &&
+    integrityVerified &&
     corpus.license.trim() &&
+    corpus.attribution.trim() &&
+    corpus.sourceUrl.startsWith('https://') &&
     words.length > 0 &&
     new Set(ids).size === ids.length &&
     words.every(word =>
@@ -150,12 +203,13 @@ export default function LiveMushafPanel({ sessionId, role, words, corpus, initia
     </nav>}
     {role === 'student' && remoteWord && <p className="live-mushaf-current" aria-live="polite">{uiText('المعلم يقرأ الآن:','Teacher is reading:')} {remoteWord.ayahLabel || uiText('السورة','Surah')+' '+remoteWord.surahId+' · '+uiText('الآية','Ayah')+' '+remoteWord.ayahNumber}</p>}
     {corpusReady ? <div className="live-mushaf-words" aria-label={uiText('كلمات الآيات','Ayah words')}>
-      {visibleWords.map(word => <button key={word.id} type="button" disabled={role !== 'teacher' || connection !== 'SUBSCRIBED'} onClick={() => void chooseWord(word)} aria-pressed={selectedId === word.id} aria-current={selectedId === word.id ? 'true' : undefined} data-word-id={word.id} data-surah-id={word.surahId} data-ayah-number={word.ayahNumber} data-word-index={word.wordIndex} aria-label={word.ayahLabel || uiText('السورة','Surah')+' '+word.surahId+' · '+uiText('الآية','Ayah')+' '+word.ayahNumber+' · '+word.text} className={selectedId === word.id ? 'live-mushaf-word is-current' : 'live-mushaf-word'}>{word.text}</button>)}
+      {visibleWords.map(word => <button key={word.id} type="button" disabled={role !== 'teacher' || connection !== 'SUBSCRIBED'} onClick={() => void chooseWord(word)} aria-pressed={selectedId === word.id} aria-current={selectedId === word.id ? 'true' : undefined} data-word-id={word.id} data-surah-id={word.surahId} data-ayah-number={word.ayahNumber} data-word-index={word.wordIndex} aria-label={word.ayahLabel || uiText('السورة','Surah')+' '+word.surahId+' · '+uiText('الآية','Ayah')+' '+word.ayahNumber+' · '+word.text} className={selectedId === word.id ? 'live-mushaf-word is-current' : 'live-mushaf-word'}>{renderTajweedWord(word)}</button>)}
     </div> : <div className="empty live-mushaf-empty" role="status">
       <span className="live-mushaf-bookmark" aria-hidden="true">۞</span>
       <div><b>{uiText('المصحف قيد التجهيز','Mushaf setup in progress')}</b><p>{uiText('سيُفعّل تعليم الكلمة الحالية بعد اعتماد مصدر حفص موثّق ومرخّص، ومراجعة بصمته ومعرّفات كلماته. لن نعرض نصًا قرآنيًا أو كلمات تجريبية.','Word highlighting will be enabled after a verified and licensed Hafs source, checksum and stable word IDs are approved. No placeholder Quran text will be shown.')}</p></div>
     </div>}
     {selectedWord && <p className="live-mushaf-location" aria-live="polite">{selectedWord.ayahLabel || uiText('السورة','Surah')+' '+selectedWord.surahId+' · '+uiText('الآية','Ayah')+' '+selectedWord.ayahNumber}</p>}
+    {corpusReady && corpus && <p className="live-mushaf-attribution">{corpus.attribution} · <a href={corpus.sourceUrl} target="_blank" rel="noopener noreferrer">{uiText('بيانات المصحف ومصدرها','Mushaf data source')}</a> · {corpus.license}</p>}
     {error && <p role="status" className="live-mushaf-error">{error}</p>}
     {role === 'teacher' && corpusReady && <p className="live-mushaf-help">{uiText('اختيار الكلمة يرسل موضع القراءة للطالب بعد تأكيد الخادم.','Selecting a word sends the reading position after server acknowledgement.')}</p>}
   </section>

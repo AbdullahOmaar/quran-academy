@@ -42,6 +42,13 @@ test('approved corpus contract supports riwayah metadata and page-aware same-pag
   assert.match(reader, /QuranRiwayahCode = 'hafs' \| 'warsh' \| 'qaloon'/);
   assert.match(reader, /DEFAULT_QURAN_RIWAYAH: QuranRiwayahCode = 'hafs'/);
   assert.match(reader, /corpus\.riwayahCode === selectedRiwayah/);
+  assert.match(reader, /crypto\.subtle\.digest\('SHA-256'/);
+  assert.match(reader, /corpus\.dataChecksum/);
+  assert.match(reader, /corpus\.sourceChecksum/);
+  assert.match(reader, /corpus\.attribution\.trim\(\)/);
+  assert.match(reader, /corpus\.sourceUrl\.startsWith\('https:\/\/'\)/);
+  assert.match(reader, /renderTajweedWord\(word\)/);
+  assert.match(reader, /data-tajweed-rule=\{segment\.rule\}/);
   assert.match(reader, /Number\.isSafeInteger\(word\.pageNumber\)/);
   assert.match(reader, /pageNumber: word\.pageNumber/);
   assert.match(reader, /visibleWords\.map\(word/);
