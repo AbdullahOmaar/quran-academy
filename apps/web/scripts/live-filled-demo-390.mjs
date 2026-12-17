@@ -132,6 +132,25 @@ async function verifyLiveLesson(role){
    if(!completedEvidence.length)throw new Error('No completed live session currently has both attendance and a linked recitation assessment.');
   }
   await capture(role.key+'-lesson-scenario-ar-390');
+  const lesson=sessions.find(row=>row?.id&&row?.title);
+  if(!lesson)throw new Error(role.key+' has no live lesson for WIRD-026 verification.');
+  await page.goto(origin+'/'+role.key+'/session/'+lesson.id,{waitUntil:'domcontentloaded'});
+  await page.locator('.lesson-detail-hero').waitFor({state:'visible'});
+  const errorSheet=page.locator('details.form-disclosure[data-os223-presentation="sheet"]').filter({hasText:/تسجيل خطأ تسميع|Record recitation error/}).first();
+  if(role.key==='teacher'){
+   if(!(await errorSheet.count()))throw new Error('Live teacher lesson is missing the WIRD-026 error form.');
+   await errorSheet.locator('summary').click();
+   const geometry=await page.evaluate(()=>{
+    const d=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]'),n=document.querySelector('.mobile-bottom-nav'),f=d?.querySelector('form');
+    if(!d||!n||!f)return null;const a=d.getBoundingClientRect(),b=n.getBoundingClientRect();
+    return {bottom:a.bottom,navTop:b.top,nav:getComputedStyle(n).display,overflow:getComputedStyle(f).overflowY,overscroll:getComputedStyle(f).overscrollBehavior};
+   });
+   if(!geometry||geometry.bottom>geometry.navTop+1||geometry.nav==='none'||geometry.overflow!=='auto'||!geometry.overscroll.includes('contain'))
+    throw new Error('Live WIRD-026 teacher sheet failed 390px geometry: '+JSON.stringify(geometry));
+   result.recitationErrorSheet=geometry;
+   await page.screenshot({path:path.join(out,'teacher-recitation-error-sheet-live-390.png'),fullPage:true});
+  }else if(await errorSheet.count())throw new Error(role.key+' received teacher-only WIRD-026 controls.');
+  await page.screenshot({path:path.join(out,role.key+'-wird-026-lesson-live-390.png'),fullPage:true});
   return result;
  }catch(error){
   return {role:role.key,status:'blocked',route:role.lessonRoute,error:String(error?.message||error)};
@@ -143,11 +162,24 @@ async function verifyLiveHomework(role,authUserId){
   response.url().includes('/rest/v1/homework_assignments')&&response.request().method()==='GET',
   {timeout:15000}
  );
+ const progressPromise=page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/halaqa_learning_progress')&&r.request().method()==='POST',{timeout:15000});
+ const errorsPromise=page.waitForResponse(r=>r.url().includes('/rest/v1/assessment_errors')&&r.request().method()==='GET',{timeout:15000});
  await page.goto(origin+role.learning,{waitUntil:'domcontentloaded'});
  await page.getByRole('heading',{name:/المسابقات والصوتيات والواجبات والتقارير|Contests, recitations, assignments & reports/}).waitFor();
  const response=await responsePromise;
  if(!response.ok())throw new Error(role.key+' homework_assignments read failed with HTTP '+response.status());
  const rows=await response.json();
+ const [progressResponse,errorsResponse]=await Promise.all([progressPromise,errorsPromise]);
+ if(!progressResponse.ok()||!errorsResponse.ok())throw new Error(role.key+' WIRD-027/026 API read failed: progress '+progressResponse.status()+', errors '+errorsResponse.status());
+ const [progressRows,errorRows]=await Promise.all([progressResponse.json(),errorsResponse.json()]);
+ if(!Array.isArray(progressRows)||!Array.isArray(errorRows))throw new Error(role.key+' WIRD-027/026 API returned invalid data.');
+ if(role.key==='student'&&progressRows.length>1)throw new Error('Student WIRD-027 progress returned another learner row.');
+ for(const heading of [/حلقة التعلّم|Learning loop/,/خطة الحفظ والمراجعة|Memorization & revision plan/,/إنجاز الحلقة|Halaqa progress/])
+  await page.getByRole('heading',{name:heading}).waitFor({state:'visible'});
+ const planSheet=page.locator('details.form-disclosure[data-os223-presentation="sheet"]').filter({hasText:/إنشاء خطة لطالب|Create a student plan/}).first();
+ if(role.key==='student'&&await planSheet.count())throw new Error('Student received staff-only WIRD-025 controls.');
+ if(role.key!=='student'&&!(await planSheet.count()))throw new Error(role.key+' is missing WIRD-025 plan management.');
+ await page.screenshot({path:path.join(out,role.key+'-learning-progress-live-390.png'),fullPage:true});
  if(!Array.isArray(rows)||rows.length===0)
   throw new Error(role.key+' authenticated account returned no real homework_assignments rows; no local/demo fixture is accepted.');
  const visibleRows=rows.filter(row=>row?.title&&row.id);
@@ -174,7 +206,7 @@ async function verifyLiveHomework(role,authUserId){
   if(hasSubmission&&!(await page.getByRole('button',{name:/اعتماد التسليم|Approve submission/}).count()))
    throw new Error('Teacher has submitted homework data but no review action is rendered.');
  }
- return {apiStatus:response.status(),apiRows:rows.length,visibleTitle,authUserVerified:true};
+ return {apiStatus:response.status(),apiRows:rows.length,visibleTitle,authUserVerified:true,progressRows:progressRows.length,errorRows:errorRows.length};
 }
 const lessonResults=[];
 let adminOperationsEvidence=null;
