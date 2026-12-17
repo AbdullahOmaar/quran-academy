@@ -390,7 +390,7 @@ assert.ok(scenario.includes("numeralAudit.pending!=='٠'")&&scenario.includes("n
 assert.ok(scenario.includes("assessment-scores .score-value")&&scenario.includes("date-value"),'390px scenarios must inspect score fractions and date ordering.');
 console.log('PASS: finance/certificate stable IDs, isolated numeric values and consistent card date visual guards.');
 
-assert.ok(app.includes("student:attendee.name,studentId:attendee.id,status:attendanceStatus")&&app.includes("student:attendee.name,studentId:attendee.id,sessionId:session.id"),'Teacher attendance and recitation must persist the selected participant ID.');
+assert.ok(app.includes("student:attendee.name,studentId:attendee.id,status:attendanceStatus")&&app.includes("const canSaveRecitation=false")&&!app.includes("enqueueAcademyOperation('recitation.submit'"),'Teacher attendance must retain the selected participant ID; unapproved recitation scoring must not enqueue a record.');
 assert.ok(app.includes("const selectedStudent=evalParticipants.find(person=>person.id===evalStudentId)")&&app.includes("studentId:selectedStudent.id"),'Teacher assessment must bind the chosen roster person by stable ID.');
 assert.ok(app.includes("personReferenceMatches(item.student,item.studentId,student.id,'طالب',people)"),'Teacher approve/reject actions must not fall back to ambiguous display-name matching.');
 assert.ok(app.includes("function sessionStudentPeople(session:SessionRecord,people:AcademyPerson[])"),'Group participant resolution must preserve IDs and refuse ambiguous legacy names.');
