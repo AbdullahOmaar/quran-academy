@@ -610,6 +610,7 @@ function TeacherQuickActions({teacherName,teacherId,people,sessions,setSessions,
  const hasRecitation=Boolean(session&&attendee&&wirdEntries.some(entry=>entry.sessionId===session.id&&personReferenceMatches(entry.student,entry.studentId,attendee.id,'طالب',people)));
  const canSaveRecitation=Boolean(session?.status==='active'&&savedAttendance&&(savedAttendance.status==='present'||savedAttendance.status==='late')&&!hasRecitation);
  useEffect(()=>{setAttendanceStatus(savedAttendance?.status||'')},[session?.id,savedAttendance?.status]);
+ useEffect(()=>{setType('تسميع حفظ');setSurah('');setRange('');setNote('');setHomework('');setMemorization('4');setTajweed('4');setFluency('4');setFocus('4');setRecitationFeedback(null);setAttendanceFeedback(null)},[session?.id,attendeeId]);
  function updateSession(status:SessionRecord['status']){if(!session||(status==='active'&&!canStartSession(session))||(status==='completed'&&!canFinishSession(session)))return;setSessions(rows=>rows.map(item=>item.id===session.id?{...item,status}:item))}
  async function saveAttendance(){
   if(!session||!attendee||!canMarkAttendance(session)||!attendanceStatus||attendanceSaving||attendanceFeedback?.status==='pending')return;
