@@ -24,7 +24,7 @@ test('student can recover teacher position from the RLS-protected persisted chec
   assert.match(reader, /setInterval\(\(\) => void refreshCheckpoint\(\), 2000\)/);
   assert.match(reader, /loadMushafPositionCheckpoint\(sessionId\)/);
   assert.match(reader, /connection === 'POLLING'/);
-  assert.match(reader, /if \(connection === 'SUBSCRIBED'\) await broadcastAcademyQuranPosition\(position\)/);
+  assert.match(reader, /if \(connection === 'SUBSCRIBED'\) \{[\s\S]*?await broadcastAcademyQuranPosition\(position\)/);
 });
 
 test('live Mushaf proof requires the owner-designated disposable session, never an arbitrary active session', () => {
