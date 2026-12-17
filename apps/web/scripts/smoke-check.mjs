@@ -2,11 +2,14 @@ import { readFileSync, existsSync } from 'node:fs'
 import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
 const formatters=readFileSync('src/lib/formatters.ts','utf8')
-const app=readFileSync('src/App.tsx','utf8')+'\n'+formatters
+const academyModel=readFileSync('src/lib/academy-model.ts','utf8')
+const app=readFileSync('src/App.tsx','utf8')+'\n'+academyModel+'\n'+formatters
 const persistedState=readFileSync('src/lib/persisted-state.ts','utf8')
 const appAndSession=app+'\n'+readFileSync('src/lib/session-utils.ts','utf8')
 const learning=readFileSync('src/LearningModulesPage.tsx','utf8')
 const sync=readFileSync('src/lib/sync.tsx','utf8')
+const syncLearning=readFileSync('src/lib/sync-learning.ts','utf8')
+const syncServices=sync+'\\n'+syncLearning
 const schema=readFileSync('../../supabase/schema.sql','utf8')
 const inviteFunction=readFileSync('../../supabase/functions/admin-create-member/index.ts','utf8')
 const rlsMigration=readFileSync('../../supabase/migrations/20261213015000_os206_role_scoped_rls.sql','utf8')
@@ -482,12 +485,12 @@ assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes
 
 // Owner cleanup: profile is academic-only, seed dates move with the current day, certificates print alone, and retired guardian is absent from operation types.
 {
- const app=readFileSync('src/App.tsx','utf8');
+ const app=readFileSync('src/App.tsx','utf8')+'\n'+readFileSync('src/lib/academy-model.ts','utf8');
  const css=readFileSync('src/design-system.css','utf8');
  const operations=readFileSync('src/lib/operations.d.ts','utf8');
  assert.ok(!app.includes('بماذا تفكر')&&!app.includes('What are you thinking')&&!app.includes('إعجاب')&&!app.includes('Unlike')&&!app.includes('fb-post-actions'),'Profile must not contain Facebook-style composer, likes, or post actions.');
  assert.ok(app.includes("const tabs=['overview','academic','attendance','achievements','social']")&&app.includes('Academic record')&&app.includes('ward-profile-social-v1-'),'Profile navigation must retain academic sections and add account-scoped private social media.');
- assert.ok(app.includes('const seedDate=(offset:number)')&&!/date:'2026-12-(1[4-9]|20)'/.test(app),'Demo upcoming session dates must be relative, not fixed to December 14–20.');
+ assert.ok((app.includes('export const seedDate=(offset:number)')||app.includes('const seedDate=(offset:number)'))&&!/date:'2026-12-(1[4-9]|20)'/.test(app),'Demo upcoming session dates must be relative, not fixed to December 14–20.');
  assert.ok(app.includes('certificate-print-area')&&css.includes('.certificate-print-area,.certificate-print-area *{visibility:visible!important}')&&css.includes('.certificate-print-button{display:none!important}'),'Certificate print mode must isolate the certificate from the application shell.');
  assert.ok(app.includes('cartoon-avatar')&&app.includes('<svg viewBox="0 0 48 48"')&&!app.includes('{contactName.slice(0,1)}'),'Chat header must use an illustrated avatar, not a first-letter placeholder.');
  assert.ok(!operations.includes("'guardian'")&&operations.includes("export type AcademyRole = 'owner' | 'admin' | 'teacher' | 'student';"),'Typed operations must not expose the retired guardian role.');
@@ -524,18 +527,19 @@ assert.ok(app.includes("achievements.filter(item=>item.earned).length")&&app.inc
 // LOOP-1304 items 17-20: role-scoped working screens and persisted CRUD contracts.
 assert.ok(app.includes("const LearningModulesPage = lazy(() => import('./LearningModulesPage'))") && (app.match(/<Route path="learning"/g)||[]).length===3,'All three authenticated role layouts must expose a lazy-loaded nested learning-module child route.');
 for(const token of ['createContest','async function join(contest:','reviewEntry','createAudio','<audio controls','createHomework','submitHomework','reviewHomework','generateReport']) assert.ok(learning.includes(token),`Learning module workflow missing: ${token}`);
-for(const token of ['loadLearningContests','saveLearningContest','joinLearningContest','reviewLearningContestEntry','loadLearningAudio','saveLearningAudio','loadLearningHomework','saveLearningHomework','submitLearningHomework','reviewLearningHomework','loadLearningReports','generateLearningReport']) assert.ok(sync.includes(token),`Cloud learning service missing: ${token}`);
+assert.ok(sync.includes("export * from './sync-learning'"),'The sync facade must preserve the public learning-service API.');
+for(const token of ['loadLearningContests','saveLearningContest','joinLearningContest','reviewLearningContestEntry','loadLearningAudio','saveLearningAudio','loadLearningHomework','saveLearningHomework','submitLearningHomework','reviewLearningHomework','loadLearningReports','generateLearningReport']) assert.ok(syncServices.includes(token),`Cloud learning service missing: ${token}`);
 assert.ok(learning.includes("user.role==='admin'&&<details className=\"form-disclosure\"") && learning.includes("canManage&&<details className=\"form-disclosure\"") && learning.includes("<summary>{ar('إنشاء مسابقة','Create contest')}") && learning.includes("<summary>{ar('إضافة تلاوة','Add recitation')}") && !learning.includes('form-disclosure open'),'Learning creation forms must be role-scoped, named, and closed by default.');
 assert.ok(learning.includes("user.role==='student'&&c.status==='published'") && learning.includes("user.role==='student'&&['assigned','overdue','needs_revision'].includes(item.status)&&(!item.submission||item.submission.status==='needs_revision')"),'Students can join published contests and submit or resubmit assigned homework, including late and requested-revision states.');
 assert.ok(learning.includes("user.role==='teacher'?studentPeople.filter(p=>assignedStudentIds.includes(p.id)):studentPeople")&&learning.includes("const selectedTeacherId=user.role==='teacher'?user.id:assignmentTeacher")&&learning.includes("user.role==='admin'&&<Field label={ar('المعلم المسؤول','Responsible teacher')}")&&learning.includes("teacherId:selectedTeacherId"),'Teacher homework is limited to assigned students; admin homework is attributed to a selected teacher, never the admin profile.');
 assert.ok(learning.includes("user.role==='admin'||(user.role==='teacher'?h.teacherId===user.id:h.studentId===user.id)")&&app.includes("assignedStudentIds={sessions.filter(session=>session.teacherId===authenticatedUser.id"),'Homework assignments must be visible only to the signed-in student, assigned teacher, or academy admin.');
 assert.ok(learning.includes("entries.filter(entry=>user.role==='admin'||(user.role==='teacher'?assignedStudentIds.includes(entry.studentId):entry.studentId===user.id))")&&learning.includes("visibleEntries.map(entry=>{")&&learning.includes("reviewAllowed=(user.role==='admin'||user.role==='teacher')&&contest?.status==='published'")&&learning.includes('className="contest-entry-row"')&&learning.includes('className="contest-entry-heading"')&&learning.includes('reviewAllowed&&<details className="form-disclosure"><summary>')&&learning.includes('className="periodic-report-row"'),'Contest entries and periodic reports must render for the signed-in role scope; only assigned teachers can review after the entry window in a closed-by-default sheet.');
 assert.ok(learning.includes('No guardian/parent')===false && !app.includes("role:'guardian'"),'The learning workflows must not introduce a guardian/parent role.');
-assert.ok(sync.includes(".from('memorization_contests')") && sync.includes(".from('recitation_audio')") && sync.includes(".from('homework_assignments')") && sync.includes(".from('periodic_student_reports')"),'Learning workflows must use normalized academy-scoped tables, not a UI-only table.');
+assert.ok(syncServices.includes(".from('memorization_contests')") && syncServices.includes(".from('recitation_audio')") && syncServices.includes(".from('homework_assignments')") && syncServices.includes(".from('periodic_student_reports')"),'Learning workflows must use normalized academy-scoped tables, not a UI-only table.');
 console.log('PASS: LOOP-1304 learning workflows are routed by role and backed by academy-scoped persistence.');
 
 
-const liveWorkspaceSync=readFileSync('src/lib/sync.tsx','utf8');
+const liveWorkspaceSync=syncServices;
 const profileSocialMigration=readFileSync('../../supabase/migrations/20261214100000_os210_profile_social.sql','utf8');
 const groupAReviewMigration=readFileSync('../../supabase/migrations/20261215020000_group_a_review_moderation.sql','utf8');
 assert.ok(liveWorkspaceSync.includes('loadAcademyWorkspaceSnapshot')&&liveWorkspaceSync.includes("q('sessions'")&&liveWorkspaceSync.includes("q('attendance'")&&liveWorkspaceSync.includes("q('learning_records'")&&liveWorkspaceSync.includes("q('recitation_assessments'")&&liveWorkspaceSync.includes("from('homework_assignments_with_state')")&&liveWorkspaceSync.includes("from('homework_submissions')"),'Authenticated role dashboards must load normalized academic records and lifecycle-aware homework from Supabase.');

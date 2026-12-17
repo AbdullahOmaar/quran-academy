@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const app = readFileSync(new URL('../src/LearningModulesPage.tsx', import.meta.url), 'utf8')
-const sync = readFileSync(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8')
+const sync = readFileSync(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/lib/sync-learning.ts', import.meta.url), 'utf8')
 
 test('contest creation defaults to draft and publication is explicit', () => {
   assert.match(app, /useState<'draft'\|'published'>\('draft'\)/)
