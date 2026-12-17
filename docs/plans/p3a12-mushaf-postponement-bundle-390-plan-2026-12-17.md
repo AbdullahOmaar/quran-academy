@@ -23,10 +23,12 @@ Close the reproducible client-code gaps in Mushaf checkpoint restore and student
 5. `apps/web/src/lib/sync-postponements.ts`: persist a retry key across reload until the server acknowledges creation; call the creation and decision RPCs rather than separate REST writes; retain active-role/own-session prechecks.
 6. `apps/web/src/App.tsx`: retain the existing request busy/duplicate UX and lazy-load the public-only sections; admin queue reload continues reading persisted rows.
 7. `apps/web/scripts/postponement-guards.test.mjs`, `apps/web/scripts/bundle-splitting-contract.test.mjs`, `supabase/tests/p3a12_atomic_postponements_contract.sql`, `database-schema.yml`, and `apps/web/package.json`: assert role denial, key uniqueness, atomic transaction structure, queue refresh and lazy bundle behavior.
-8. Focused 390px screenshot verification: changed student postponement and admin queue surfaces when authenticated owner demo credentials are available; public/live 390px shell and bundle parity remain independently verifiable without credentials. Never fabricate accounts or mark the authenticated path passed when blocked.
+8. `apps/web/src/bottom-sheet-standard.css` and `apps/web/scripts/bottom-sheet-contract.test.mjs`: enforce border-box sizing for the visible 48px sheet header and bounded form/panel content so the sheet ends above the persistent navigation without clipping.
+
+9. `apps/web/scripts/p3a12-changed-390.mjs`, `apps/web/scripts/live-postponement-390.mjs`, `.github/workflows/typescript-build.yml`, and `.github/workflows/live-filled-demo-390.yml`: focused student/admin screenshots at 390px, same-key RPC replay, admin queue persistence after reload, and post-deploy owner-blocker handling. Never fabricate accounts or mark the authenticated path passed when blocked.
 
 ## Tests
-- `npm run check` (all existing contracts plus the new fixture tests).
+- `npm run check` (all existing contracts plus the new fixture tests and Bottom Sheet geometry contract).
 - `npm run build` (TypeScript, Vite chunks and existing gzip budget).
 - Exact-head GitHub Actions CI; inspect all jobs and skipped steps.
 - Existing `scenario-flow.mjs` plus focused 390px Playwright evidence for changed screens.
@@ -37,7 +39,7 @@ Close the reproducible client-code gaps in Mushaf checkpoint restore and student
 - Student requests are tied to the authenticated active student and their own planned session; identical retries resolve to the same pending request; a different request while one is pending is rejected; admin-only decision is enforced; stale concurrent session updates cannot silently overwrite a newer schedule; queue reflects persisted rows after refresh/reload.
 - No hosted Supabase mutation, secret/account/session mutation, commercial decision or pricing change. The migration is committed and tested against clean PostgreSQL; applying it to the hosted database remains opt-in via the existing owner-controlled migration workflow.
 - Public-only sections are excluded from the eager app chunk; existing lazy routes remain lazy; the initial bundle gzip budget passes and the build reports actual chunk sizes.
-- Changed 390px screens have screenshots, no horizontal overflow/runtime errors, and Bottom Sheets remain above and do not cover the persistent bottom navigation. Existing dynamic pricing and dedicated plan editor remain unchanged.
+- Changed 390px screens have screenshots, no horizontal overflow/runtime errors, and Bottom Sheets remain above and do not cover the persistent bottom navigation; header and form padding are included in the measured sheet height. Existing dynamic pricing and dedicated plan editor remain unchanged.
 - CI green on the exact final branch SHA; merge one PR; automatic deployment succeeds; live 390px public verification and bundle parity are recorded separately from owner-authenticated proof.
 
 ## Explicit blockers / exclusions
