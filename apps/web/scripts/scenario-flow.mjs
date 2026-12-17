@@ -154,7 +154,7 @@ const verifyEmptyNotifications390=async()=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto(origin+'/admin?tab=calendar',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
- await page.evaluate(()=>localStorage.setItem('ward-notifications-v1','[]'));
+ await page.evaluate(()=>{localStorage.setItem('ward-notifications-v1','[]');localStorage.setItem('ward-reminders-v1','disabled')});
  await page.reload({waitUntil:'domcontentloaded'});
  await page.locator('.notification-wrap .top-icon').waitFor({state:'visible'});
  await check('Admin empty notification inbox has no unread dot and closes with Escape at 390px',async()=>{
