@@ -25,9 +25,9 @@ begin
      or v_def not like '%private.is_student_self%'
      or v_def not like '%private.is_teacher_assigned%'
      or v_def not like '%v_conversation.teacher_id%'
-     or v_def not like '%m.sender_id <> v_user_id%'
-     or v_def not like '%m.read_at IS NULL%'
-     or v_def not like '%m.conversation_id = v_conversation.id%' then
+     or v_def !~* 'm\\.sender_id[[:space:]]*<>[[:space:]]*v_user_id'
+     or v_def !~* 'm\\.read_at[[:space:]]+is[[:space:]]+null'
+     or v_def !~* 'm\\.conversation_id[[:space:]]*=[[:space:]]*v_conversation\\.id' then
     raise exception 'WIRD-023 RPC must scope the exact assigned participant and update only unread incoming messages';
   end if;
   if has_function_privilege('anon',v_oid,'EXECUTE')
