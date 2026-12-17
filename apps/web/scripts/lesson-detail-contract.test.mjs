@@ -119,3 +119,39 @@ test('group session detail aggregates per-student server session IDs without a p
  assert.match(app,/const syncSessionIds=Object\.fromEntries\(studentIds\.map\(\(studentId,index\)=>\[studentId,index===0\?sessionId:crypto\.randomUUID\(\)\]\)\)/);
  assert.match(app,/enqueueAcademyOperation\('session\.schedule',syncSessionIds\[studentId\]/);
 });
+
+test('attendance and recitation only become locally visible after trusted worker application',()=>{
+ const start=app.indexOf('function TeacherQuickActions(');
+ const end=app.indexOf('function TeacherPage(',start);
+ const actions=app.slice(start,end);
+ assert.match(sync,/export async function waitForAcademyOperation/);
+ assert.match(sync,/from\('offline_operations'\)/);
+ assert.match(sync,/data\?\.status === 'applied' \|\| data\?\.status === 'synced'/);
+ assert.match(sync,/data\?\.status === 'failed' \|\| data\?\.status === 'conflict'/);
+ const attendance=actions.slice(actions.indexOf('async function saveAttendance()'),actions.indexOf('async function saveRecitation()'));
+ assert.match(attendance,/if\(!operationId\)/);
+ assert.match(attendance,/await waitForAcademyOperation\(operationId\)/);
+ assert.ok(attendance.indexOf("receipt.status!=='applied'")<attendance.indexOf('setAttendance(rows=>'));
+ const recitation=actions.slice(actions.indexOf('async function saveRecitation()'),actions.indexOf('const attendanceSheet='));
+ assert.match(recitation,/if\(!operationId\)/);
+ assert.match(recitation,/await waitForAcademyOperation\(operationId\)/);
+ assert.ok(recitation.indexOf("receipt.status!=='applied'")<recitation.indexOf('setAssessments(rows=>'));
+ assert.ok(recitation.indexOf("receipt.status!=='applied'")<recitation.indexOf('setWirdEntries(rows=>'));
+});
+test('recitation captures four independent 1-5 scores, a required teacher note, and optional homework without sample passage values',()=>{
+ const start=app.indexOf('function TeacherQuickActions(');
+ const end=app.indexOf('function TeacherPage(',start);
+ const actions=app.slice(start,end);
+ for(const field of ['memorization','tajweed','fluency','focus']) {
+  assert.match(actions,new RegExp('set'+field[0].toUpperCase()+field.slice(1)+'\\(e.target.value\\)'));
+  assert.match(actions,new RegExp(field+':scores\\.'+field));
+ }
+ assert.match(actions,/Teacher note \(required\)/);
+ assert.match(actions,/Homework \(optional\)/);
+ assert.match(actions,/!note\.trim\(\)/);
+ assert.match(actions,/required\/>/);
+ assert.match(actions,/useState\(''\),\[range,setRange\]=useState\(''\)/);
+ assert.doesNotMatch(actions,/useState\('سورة البقرة'\)|useState\('الآيات 1 – 5'\)/);
+ assert.match(actions,/homework:homework\.trim\(\)/);
+ assert.match(actions,/setRecitationFeedback\(\{status:'applied'/);
+});
