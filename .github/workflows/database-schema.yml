@@ -47,6 +47,9 @@ jobs:
           CREATE FUNCTION auth.jwt() RETURNS jsonb
           LANGUAGE sql STABLE
           AS $fn$ SELECT COALESCE(NULLIF(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $fn$;
+          GRANT USAGE ON SCHEMA auth TO anon, authenticated;
+          GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated;
+          GRANT EXECUTE ON FUNCTION auth.jwt() TO anon, authenticated;
           SQL
       - name: Apply Wird schema to clean PostgreSQL
         run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/schema.sql
