@@ -249,3 +249,15 @@ body[data-theme="dark"] details.form-disclosure[open][data-os223-presentation] >
 .postponement-success{display:block;padding:9px 11px;border:1px solid #b9d8c5;border-radius:9px;background:#eff8f1;color:#245b3d;font-size:12px;line-height:1.7}
 body[data-theme="dark"] .postponement-success{background:#173628;border-color:#35654b;color:#ccebd7}
 @media(max-width:390px){.live-mushaf-page-controls{gap:5px;padding:7px}.live-mushaf-page-controls button{padding:6px 7px;font-size:10px}}
+
+
+/* Licensed word annotations: retain the source ranges and use semantic, theme-safe tokens. */
+.live-mushaf-tajweed.is-madd{color:var(--mushaf-tajweed-madd,#a66b14)}
+.live-mushaf-tajweed.is-ghunnah{color:var(--mushaf-tajweed-ghunnah,#267b66)}
+.live-mushaf-tajweed.is-qalqalah{color:var(--mushaf-tajweed-qalqalah,#a54c62)}
+.live-mushaf-tajweed.is-idgham{color:var(--mushaf-tajweed-idgham,#6556a6)}
+.live-mushaf-tajweed.is-ikhfa{color:var(--mushaf-tajweed-ikhfa,#376d9c)}
+.live-mushaf-tajweed.is-iqlab{color:var(--mushaf-tajweed-iqlab,#287b91)}
+.live-mushaf-tajweed.is-annotated{ text-decoration:underline dotted; text-underline-offset:3px }
+.live-mushaf-attribution{margin:8px 0 0;color:var(--muted,#748078);font-size:10px;line-height:1.7}
+.live-mushaf-attribution a{color:var(--accent,#087477);text-decoration:underline;text-underline-offset:2px}
