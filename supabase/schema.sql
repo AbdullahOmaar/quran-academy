@@ -2688,7 +2688,7 @@ for each row execute function private.validate_learning_record_session();
 
 create or replace function private.validate_learning_plan_day_session()
 returns trigger language plpgsql security definer set search_path = ''
-as $
+as $$
 declare v_student uuid; v_session_student uuid; v_assessment_student uuid; v_assessment_session uuid;
 begin
   select p.student_id into v_student from quran_academy.student_learning_plans p
@@ -2715,7 +2715,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 drop trigger if exists wird025_validate_plan_day_session on quran_academy.learning_plan_days;
 create trigger wird025_validate_plan_day_session
 before insert or update of session_id,plan_id,academy_id on quran_academy.learning_plan_days
@@ -2747,6 +2747,9 @@ begin
   if v_actor is null then raise exception 'Authentication required' using errcode='42501'; end if;
   if p_error_category not in ('forgetting','tajweed','articulation','pause','other') then
     raise exception 'Invalid recitation error category' using errcode='22023';
+  end if;
+  if nullif(btrim(coalesce(p_note,'')),'') is null then
+    raise exception 'A learner-facing recitation note is required' using errcode='22023';
   end if;
   if p_repeat_count is null or p_repeat_count < 1 or p_repeat_count > 100 then
     raise exception 'Invalid recitation error repeat count' using errcode='22023';
