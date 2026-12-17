@@ -146,7 +146,7 @@ assert.ok(design.includes('margin-inline:auto !important'),'Dashboard content mu
 
 
 // Desktop navigation, real controls, student-scoped chat and Cloudflare SPA fallback.
-assert.ok(app.includes('useSearchParams()') && app.includes('<Link key={label} to={to}'),'Dashboard tabs must use client-side routing without document reloads');
+assert.ok(app.includes('useSearchParams()') && app.includes('drawerNav.map(({key,path,drawerLabel,DrawerIcon})=><Link key={key} to={path}') && app.includes('primaryNav.map(({path,label,Icon})=><Link key={path} to={path}'),'Dashboard tabs must use client-side routing without document reloads');
 assert.ok(existsSync('public/_redirects') && readFileSync('public/_redirects','utf8').includes('/* /index.html 200'),'Cloudflare Pages must rewrite deep links and refreshes to the SPA entry');
 assert.ok(app.includes("ward-chat-threads-v1") && app.includes('selectedChatMessages.map') && app.includes('chat-contact-picker'),'Chat must persist separate student threads and let teachers/admins select them');
 assert.ok(app.includes("const tabs=['overview','academic','attendance','achievements','social']")&&app.includes('ward-profile-social-v1-')&&app.includes('publishProfilePost')&&app.includes('youtubeEmbedUrl')&&!app.includes('setLiked(value=>!value)')&&!app.includes('fb-post-actions'),'Student and teacher profiles must expose account-scoped social posts, intro video and playlist without public feed actions');
