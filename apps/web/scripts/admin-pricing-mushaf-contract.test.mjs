@@ -7,6 +7,7 @@ const mushaf = readFileSync(new URL('../src/LiveMushafPanel.tsx', import.meta.ur
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 const livePostponement = readFileSync(new URL('live-postponement-390.mjs', import.meta.url), 'utf8')
 const workflow = readFileSync(new URL('../../../.github/workflows/typescript-build.yml', import.meta.url), 'utf8')
+const liveFilledWorkflow = readFileSync(new URL('../../../.github/workflows/live-filled-demo-390.yml', import.meta.url), 'utf8')
 
 test('admin can manage publication, but unapproved zero prices never reach the public homepage', () => {
   assert.match(plans, /isActive:false/)
@@ -17,6 +18,16 @@ test('admin can manage publication, but unapproved zero prices never reach the p
   assert.doesNotMatch(plans, /checked=\{draft\.isActive\} disabled/)
   assert.match(plans, /saveAcademyPlan/)
   assert.match(plans, /loadAcademyPlans/)
+})
+
+test('missing owner Mushaf credentials are recorded honestly without failing deployment verification', () => {
+  const blocker = liveFilledWorkflow.split('Record authenticated Quran.ws Mushaf owner-secret blocker')[1]?.split('      - ')[0] || ''
+  assert.match(blocker, /blocked_missing_owner_managed_credentials/)
+  assert.match(blocker, /persistedAfterReload: false/)
+  assert.match(blocker, /const missing = required\.filter/)
+  assert.match(blocker, /OWNER BLOCKER/)
+  assert.doesNotMatch(blocker, /::error::|exit 1/)
+  assert.match(workflow, /proof\.status === 'blocked_missing_owner_managed_credentials'/)
 })
 
 test('admin postponement queue refreshes in the background and exposes read failures', () => {
