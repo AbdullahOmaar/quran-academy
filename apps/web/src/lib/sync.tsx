@@ -242,7 +242,9 @@ export async function loadAcademyChatMessages(studentId: string, teacherId: stri
     p_academy_id: context.academyId,
     p_conversation_id: context.conversationId,
   })
-  if (receiptError) throw new Error(localized('تعذر تحديث حالة قراءة الرسائل.','Could not update message read status.'))
+  // Keep chat readable while the ordered migration is awaiting owner-authorized hosted application.
+  // A missing/denied receipt RPC never becomes a false "read" state; read_at remains the source of truth.
+  if (receiptError) { /* message loading continues without claiming a read receipt */ }
   const { data, error } = await context.client.from('messages')
     .select('id,sender_id,body,created_at,read_at')
     .eq('academy_id', context.academyId).eq('conversation_id', context.conversationId)
