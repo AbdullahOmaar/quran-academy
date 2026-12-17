@@ -80,6 +80,10 @@ jobs:
             *,quran_academy,*) echo "PASS: quran_academy is exposed on $SUPABASE_PROJECT_REF." ;;
             *) echo "::error::quran_academy is not exposed on $SUPABASE_PROJECT_REF (db_schema=$schemas)"; exit 1 ;;
           esac
+          case ",$normalized," in
+            *,private,*) echo "::error::private schema must not be exposed through the Data API (db_schema=$schemas)"; exit 1 ;;
+            *) echo "PASS: private schema remains unexposed on $SUPABASE_PROJECT_REF." ;;
+          esac
 
       - name: Verify tenant RLS coverage
         run: |
