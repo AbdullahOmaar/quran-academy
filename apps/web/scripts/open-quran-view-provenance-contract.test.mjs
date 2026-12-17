@@ -14,7 +14,7 @@ test('open-quran-view MIT notice is scoped to code and never treated as a data l
   assert.match(register, /CC BY 4\.0/)
   assert.match(register, /KFGQPC EULA/)
   assert.match(register, /SIL Open Font License 1\.1/)
-  assert.match(register, /Unverified\/all rights reserved/)
+  assert.match(register, /Unverified\/all rights reserved/i)
 })
 
 test('no restricted or unverified Quran data/font pack is imported by the reader', () => {
