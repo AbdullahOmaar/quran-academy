@@ -92,7 +92,8 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
    const planId=await createStudentLearningPlan({id:requestId,studentId,teacherId,learningPath:path,dailyTargetAmount:Number(amount),dailyTargetUnit:unit,startsOn})
    setSelectedPlan(planId)
   })
-  if(saved){setPendingPlanId('');setPendingPlanKey('');setPlanSheetOpen(false)}
+  if(saved){setPendingPlanId('');setPendingPlanKey('')}
+  if(saved)setPlanSheetOpen(false)
  }
  async function saveDay(day:LearningPlanDay){
   await run(async()=>saveLearningPlanDay({planId:day.planId,planDate:day.planDate,plannedAmount:day.plannedAmount,
