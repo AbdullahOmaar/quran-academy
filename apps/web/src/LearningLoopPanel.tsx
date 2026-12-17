@@ -25,7 +25,7 @@ const sizeLabel=(n:number)=>n<1024*1024?Math.ceil(n/1024)+' KB':(n/1024/1024).to
 const errorLabel=(kind:string)=>({forgetting:ar('نسيان','Forgetting'),tajweed:ar('تجويد','Tajweed'),articulation:ar('مخرج','Articulation'),pause:ar('وقف','Stopping'),other:ar('أخرى','Other')} as Record<string,string>)[kind]||kind
 export default function LearningLoopPanel({user,people,assignedStudentIds,homework,onChanged}:Props){
  useLanguage()
- const [plans,setPlans]=useState<StudentLearningPlan[]>([]),[days,setDays]=useState<LearningPlanDay[]>([])
+ const [plans,setPlans]=useState<StudentLearningPlan[]>([]),[days,setDays]=useState<LearningPlanDay[]>([]),[pendingPlanId,setPendingPlanId]=useState('')
  const [assessments,setAssessments]=useState<LearningAssessment[]>([]),[errors,setErrors]=useState<LearningAssessmentError[]>([])
  const [attachments,setAttachments]=useState<HomeworkPrivateAttachment[]>([]),[selectedPlan,setSelectedPlan]=useState('')
  const [sessions,setSessions]=useState<LearningSessionSummary[]>([]),[selectedSession,setSelectedSession]=useState('')
@@ -83,10 +83,12 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
  async function run(task:()=>Promise<void>){setBusy(true);setProblem('');setNotice('');try{await task();setNotice(ar('تم الحفظ.','Saved.'));await refresh()}catch{setProblem(ar('تعذر إكمال العملية. لم يتم تأكيد الحفظ؛ حاول مجددًا.','The action could not be completed. Save was not confirmed; please try again.'))}finally{setBusy(false)}}
  async function createPlan(e:FormEvent){
   e.preventDefault();if(!studentId||!teacherId||!amount||Number(amount)<=0)return
+  const requestId=pendingPlanId||crypto.randomUUID()
+  setPendingPlanId(requestId)
   await run(async()=>{
-   const planId=await createStudentLearningPlan({studentId,teacherId,learningPath:path,dailyTargetAmount:Number(amount),dailyTargetUnit:unit,startsOn})
-   for(let day=0;day<7;day++)await saveLearningPlanDay({planId,planDate:addDays(startsOn,day),plannedAmount:Number(amount),completedAmount:0,status:'planned'})
+   const planId=await createStudentLearningPlan({id:requestId,studentId,teacherId,learningPath:path,dailyTargetAmount:Number(amount),dailyTargetUnit:unit,startsOn})
    setSelectedPlan(planId)
+   setPendingPlanId('')
   })
  }
  async function saveDay(day:LearningPlanDay){
