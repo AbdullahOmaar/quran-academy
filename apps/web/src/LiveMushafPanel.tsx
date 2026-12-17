@@ -4,13 +4,17 @@ import { broadcastAcademyQuranPosition, subscribeAcademyQuranPosition, type Acad
 
 export type QuranRiwayahCode = 'hafs' | 'warsh' | 'qaloon' | 'al-duri' | 'shuba'
 export const DEFAULT_QURAN_RIWAYAH: QuranRiwayahCode = 'hafs'
-export type MushafTajweedRange = [start: number, end: number, rule: string]\nexport type MushafWord = { id: string; text: string; surahId: number; ayahNumber: number; wordIndex: number; pageNumber?: number; ayahLabel?: string; tajweed?: MushafTajweedRange[] }
+export type MushafTajweedRange = [start: number, end: number, rule: string]
+export type MushafWord = { id: string; text: string; surahId: number; ayahNumber: number; wordIndex: number; pageNumber?: number; ayahLabel?: string; tajweed?: MushafTajweedRange[] }
 export type MushafCorpusApproval = {
   riwayahCode: QuranRiwayahCode
   sourceName: string
   sourceVersion: string
   checksum: string
   license: string
+  attribution: string
+  sourceUrl: string
+  integrityVerified: boolean
   approved: boolean
 }
 type Props = {
@@ -67,6 +71,9 @@ export default function LiveMushafPanel({ sessionId, role, words, corpus, initia
     corpus.sourceVersion.trim() &&
     /^[a-f0-9]{64}$/.test(corpus.checksum) &&
     corpus.license.trim() &&
+    corpus.attribution.trim() &&
+    corpus.sourceUrl.startsWith('https://') &&
+    corpus.integrityVerified === true &&
     words.length > 0 &&
     new Set(ids).size === ids.length &&
     words.every(word =>
@@ -184,7 +191,8 @@ export default function LiveMushafPanel({ sessionId, role, words, corpus, initia
       <div><b>{uiText('المصحف قيد التجهيز','Mushaf setup in progress')}</b><p>{uiText('سيُفعّل تعليم الكلمة الحالية بعد اعتماد مصدر حفص موثّق ومرخّص، ومراجعة بصمته ومعرّفات كلماته. لن نعرض نصًا قرآنيًا أو كلمات تجريبية.','Word highlighting will be enabled after a verified and licensed Hafs source, checksum and stable word IDs are approved. No placeholder Quran text will be shown.')}</p></div>
     </div>}
     {selectedWord && <p className="live-mushaf-location" aria-live="polite">{selectedWord.ayahLabel || uiText('السورة','Surah')+' '+selectedWord.surahId+' · '+uiText('الآية','Ayah')+' '+selectedWord.ayahNumber}</p>}
-    {corpusReady && corpus && <p className="live-mushaf-attribution">{corpus.attribution} · <a href={corpus.sourceUrl} target="_blank" rel="noopener noreferrer">{uiText('بيانات المصحف ومصدرها','Mushaf data source')}</a> · {corpus.license}</p>}\n    {error && <p role="status" className="live-mushaf-error">{error}</p>}
+    {corpusReady && corpus && <p className="live-mushaf-attribution">{corpus.attribution} · <a href={corpus.sourceUrl} target="_blank" rel="noopener noreferrer">{uiText('بيانات المصحف ومصدرها','Mushaf data source')}</a> · {corpus.license}</p>}
+    {error && <p role="status" className="live-mushaf-error">{error}</p>}
     {role === 'teacher' && corpusReady && <p className="live-mushaf-help">{uiText('اختيار الكلمة يرسل موضع القراءة للطالب بعد تأكيد الخادم.','Selecting a word sends the reading position after server acknowledgement.')}</p>}
   </section>
 }
