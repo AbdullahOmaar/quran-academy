@@ -95,6 +95,6 @@ test('WIRD-024 owner sees intro-video moderation state and the profile explains 
   assert.ok(sync.includes('introVideoIsPublished'));
   assert.ok(sync.includes('introVideoIsPublished:Boolean(intro?.is_published)'));
   assert.ok(app.includes("social.introVideoIsPublished===false"));
-  assert.ok(app.includes('المسودات وصور/فيديوهات الملف'));
-  assert.ok(app.includes('Drafts and profile videos'));
+  assert.ok(app.includes('المسودات والمنشورات والفيديوهات'));
+  assert.ok(app.includes('Drafts, posts and videos'));
 });
