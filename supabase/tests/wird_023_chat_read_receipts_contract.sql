@@ -6,6 +6,7 @@ declare
   v_def text;
   v_wrapper_def text;
   v_config text[];
+  v_wrapper_config text[];
 begin
   if v_private_oid is null or v_public_oid is null then
     raise exception 'WIRD-023 private read receipt helper or exposed RPC is missing';
@@ -14,7 +15,8 @@ begin
   select pg_get_functiondef(v_private_oid), p.proconfig
     into v_def, v_config
   from pg_proc p where p.oid=v_private_oid;
-  select pg_get_functiondef(v_public_oid) into v_wrapper_def;
+  select pg_get_functiondef(v_public_oid), p.proconfig into v_wrapper_def, v_wrapper_config
+  from pg_proc p where p.oid=v_public_oid;
 
   if not (select prosecdef from pg_proc where oid=v_private_oid) then
     raise exception 'WIRD-023 private helper must be SECURITY DEFINER';
@@ -22,10 +24,11 @@ begin
   if (select prosecdef from pg_proc where oid=v_public_oid) then
     raise exception 'WIRD-023 exposed RPC must be SECURITY INVOKER';
   end if;
-  if v_config is null or not exists (
-    select 1 from unnest(v_config) item where item like 'search_path=%'
-  ) then
+  if v_config is null or not ('search_path=""'=any(v_config)) then
     raise exception 'WIRD-023 private helper must pin an empty search_path';
+  end if;
+  if v_wrapper_config is null or not ('search_path=""'=any(v_wrapper_config)) then
+    raise exception 'WIRD-023 exposed invoker wrapper must pin an empty search_path';
   end if;
   if v_def not like '%auth.uid()%'
      or v_def not like '%private.is_student_self%'
