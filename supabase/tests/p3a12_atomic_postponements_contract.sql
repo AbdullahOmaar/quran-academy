@@ -17,6 +17,10 @@ begin
      or not has_function_privilege('authenticated',v_decide,'EXECUTE') then
     raise exception 'Authenticated users must be able to invoke the guarded RPCs';
   end if;
+  if has_function_privilege('anon',v_create,'EXECUTE')
+     or has_function_privilege('anon',v_decide,'EXECUTE') then
+    raise exception 'Anonymous users must not invoke postponement RPCs';
+  end if;
   if has_table_privilege('authenticated','quran_academy.postponement_requests','INSERT')
      or has_table_privilege('authenticated','quran_academy.postponement_requests','UPDATE') then
     raise exception 'Direct REST writes must not bypass the atomic postponement RPCs';
