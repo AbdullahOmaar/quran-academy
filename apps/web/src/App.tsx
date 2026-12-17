@@ -17,7 +17,7 @@ const AdminOperationsCenter = lazy(() => import('./AdminOperationsCenter'))
 import { dateKey, formatDigits, formatPendingCount, formatScoreDigits, personInitial, normalizeVerseRange, normalizeJournalText, formatTime, journalDateLabel } from './lib/formatters'
 import { academyDateKey, academyDateLabel, academyDateTimeLabel } from './lib/timezone'
 import { countUnreadNotifications } from './lib/notification-badge'
-import { roleNavigation, resolveRoleNavigationLabel, type RoleNavigationIcon } from './lib/role-navigation'
+import { roleNavigation, resolveRoleNavigationLabel, type RoleNavigationIcon, type RoleNavigationItem } from './lib/role-navigation'
 import { PublicFaq, PublicInquirySection, PublicPlans } from './PublicSiteSections'
 
 const roleNavigationIcons:Record<RoleNavigationIcon,typeof LayoutDashboard>={
@@ -304,7 +304,8 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
  const unreadNotificationCount=countUnreadNotifications(notifications,user,notificationSyncReady)
 
  async function markNotificationRead(id:string){if(authNotifications){try{await markAcademyNotificationRead(id);setNotifications(rows=>rows.map(n=>n.id===id?{...n,readBy:[...n.readBy,user.id]}:n))}catch{setNotificationSyncError(uiText('تعذر تحديث حالة الإشعار حاليًا. حاول مرة أخرى لاحقًا.','Could not update the notification right now. Please try again later.'))}return}setNotifications(rows=>rows.map(n=>{const readBy=Array.isArray(n.readBy)?n.readBy:[];return n.id===id&&!readBy.includes(user.id)?{...n,readBy:[...readBy,user.id]}:n}))}
- const navItems=roleNavigation[user.role].map(item=>({
+ const roleItems:readonly RoleNavigationItem[]=roleNavigation[user.role]
+ const navItems=roleItems.map(item=>({
   key:item.key,path:item.path,
   drawerLabel:resolveRoleNavigationLabel(item.drawerLabel,language,t),
   DrawerIcon:roleNavigationIcons[item.drawerIcon],
