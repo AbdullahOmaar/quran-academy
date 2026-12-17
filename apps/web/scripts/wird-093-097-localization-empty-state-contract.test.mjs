@@ -10,7 +10,11 @@ const i18n = readFileSync(new URL('../src/i18n.ts', import.meta.url), 'utf8')
 
 test('WIRD-093 extracts visible Latin-script text from Arabic routes without hiding user content', () => {
   assert.match(matrix, /const visibleEnglish=async\(\)=>page\.evaluate/)
-  assert.match(matrix, /if\(\/\[A-Za-z\]\{2,\}\/u\.test\(text\)\)values\.push/)
+  assert.match(matrix, /if\(\/\[A-Za-z\]\{2,\}\/u\.test\(text\)&&!\/\^\(\?=.*\[A-Za-z\]\)\(\?=.*\[0-9٠-٩\]\)\[A-Za-z0-9٠-٩\]\{8,\}\$\/u\.test\(text\)\)values\.push/)
+  const opaqueIdentifier = /^(?=.*[A-Za-z])(?=.*[0-9٠-٩])[A-Za-z0-9٠-٩]{8,}$/u
+  assert.equal(opaqueIdentifier.test('٦٩٨٩aa٩f'), true)
+  assert.equal(opaqueIdentifier.test('Save'), false)
+  assert.equal(opaqueIdentifier.test('admin@ward.demo'), false)
   assert.match(matrix, /visibleEnglish:english/)
   assert.match(matrix, /visibleEnglishOnArabic/)
   assert.match(matrix, /unclassifiedEnglish=english\.filter/)
