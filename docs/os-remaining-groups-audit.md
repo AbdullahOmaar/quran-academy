@@ -134,3 +134,5 @@ No task status is changed in Ous. No Supabase hosted mutation, auth/secret opera
 - The next exact-head rerun showed that the student self-profile uses `.fb-name-line h2` for the account display name `Youssef`; the prior `.student-profile-view-head h1` selector covered a different (teacher-viewed student) profile. Added only the self-profile identity node to the English-on-Arabic scanner's account-data exclusions and pinned it with a contract assertion. No static interface text is exempted.
 
 - Tightened the student self-profile identity exclusion to the full `.fb-name-line` wrapper (display name plus adjacent account username), which is the actual identity-only container in the rendered profile header. This remains limited to account identity; profile labels, biography and other copy stay in the scanner.
+
+- The reverse-copy scan reached the admin overview and surfaced a mixed Arabic-digit/hex account identifier (`٦٩٨٩aa٩f`). The scanner now treats only 8+ character hex tokens (including Arabic-Indic digits) as opaque identifiers; ordinary English words remain failures. A contract assertion pins the narrow token pattern.
