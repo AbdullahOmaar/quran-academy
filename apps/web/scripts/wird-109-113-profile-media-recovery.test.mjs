@@ -46,6 +46,28 @@ test('WIRD-110 refresh is account-bound and stale timers are cleared on account 
  assert.match(avatarEffect,/if\(refreshTimer!==undefined\)window\.clearTimeout\(refreshTimer\)\s*document\.removeEventListener/);
 });
 
+
+const roleProfileStart=app.indexOf("const [profilePhoto,setProfilePhoto]=useState(()=>defaultAvatarFor(initialName))");
+const roleProfileEnd=app.indexOf('},[userId,accountUserId,initialName])',roleProfileStart);
+const roleProfileEffect=app.slice(roleProfileStart,roleProfileEnd);
+
+test('WIRD-112 role profile uses the same account-scoped avatar and clears stale identity on account change',()=>{
+ assert.ok(roleProfileStart>=0&&roleProfileEnd>roleProfileStart);
+ assert.match(roleProfileEffect,/setProfilePhoto\(defaultAvatarFor\(initialName\)\)/);
+ assert.match(roleProfileEffect,/const authenticatedAccount=\/\^\[0-9a-f\]\{8\}/);
+ assert.match(roleProfileEffect,/detail\?\.userId!==accountUserId\|\|detail\.kind!=='avatar'/);
+ assert.match(roleProfileEffect,/setProfileMediaError\(uiText\(/);
+ assert.match(roleProfileEffect,/active=false/);
+});
+
+test('WIRD-112 profile avatar refresh and upload events stay tied to the same account',()=>{
+ assert.match(roleProfileEffect,/loadAccountMedia\('avatar'\)/);
+ assert.match(roleProfileEffect,/document\.addEventListener\('visibilitychange',onResume\)/);
+ assert.match(roleProfileEffect,/window\.addEventListener\('focus',onResume\)/);
+ assert.match(roleProfileEffect,/refreshTimer=detail\.url\?window\.setTimeout\(\(\)=>refresh\(\),55\*60\*1000\):undefined/);
+ assert.match(roleProfileEffect,/document\.removeEventListener\('visibilitychange',onResume\)/);
+});
+
 test('WIRD-111 account media uploads retain private path, MIME allowlist and 3 MiB bound',()=>{
  assert.match(sync,/const mimeToExtension: Record<string, string>/);
  for(const mime of ['image/jpeg','image/png','image/webp','image/avif']) assert.ok(sync.includes(mime));
