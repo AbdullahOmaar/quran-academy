@@ -35,3 +35,15 @@ test('lesson pages show the shared Mushaf readiness state without exposing unver
   assert.match(reader, /role="status"/);
   assert.match(app, /!isAdmin&&<LiveMushafPanel/);
 });
+
+
+test('approved corpus contract supports riwayah metadata and page-aware same-page following', () => {
+  assert.match(reader, /QuranRiwayahCode = 'hafs' \| 'warsh' \| 'qaloon'/);
+  assert.match(reader, /DEFAULT_QURAN_RIWAYAH: QuranRiwayahCode = 'hafs'/);
+  assert.match(reader, /corpus\.riwayahCode === selectedRiwayah/);
+  assert.match(reader, /Number\.isSafeInteger\(word\.pageNumber\)/);
+  assert.match(reader, /pageNumber: word\.pageNumber/);
+  assert.match(reader, /visibleWords\.map\(word/);
+  assert.match(reader, /ward-mushaf-position-v1/);
+  assert.match(reader, /changePage\(direction: -1 \| 1\)/);
+});
