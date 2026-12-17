@@ -68,12 +68,17 @@ try {
         maxHeight: style.maxHeight,
         overflowY: style.overflowY,
         questions: node.querySelectorAll('.assessment-question').length,
+        scrollHeight: node.scrollHeight,
+        clientHeight: node.clientHeight,
+        overflowY: style.overflowY,
+        scrollTop: (() => { node.scrollTop = node.scrollHeight; const value = node.scrollTop; node.scrollTop = 0; return value; })(),
         saveDisabled: Boolean(node.querySelector('button[type="submit"]')?.disabled)
       };
     });
     if (assessmentMetrics.width !== 390 || assessmentMetrics.documentWidth > 390 ||
         assessmentMetrics.sheetWidth > 390 || assessmentMetrics.overflowY !== 'auto' ||
-        assessmentMetrics.questions !== 4 || !assessmentMetrics.saveDisabled) {
+        assessmentMetrics.questions !== 4 || assessmentMetrics.scrollHeight <= assessmentMetrics.clientHeight ||
+        assessmentMetrics.scrollTop <= 0 || !assessmentMetrics.saveDisabled) {
       throw new Error('Public placement assessment Bottom Sheet failed its 390px initial-state contract: ' + JSON.stringify(assessmentMetrics));
     }
     await page.keyboard.press('Escape');
