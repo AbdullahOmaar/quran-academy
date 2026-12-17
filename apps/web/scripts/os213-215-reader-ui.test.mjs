@@ -18,6 +18,12 @@ test('teacher chooses a real page word, persists it, then broadcasts the same st
   assert.match(reader, /page\.wordBoundsView\(index\)/)
   assert.doesNotMatch(reader, /viewToLayout\(/)
   assert.ok(reader.indexOf('await saveMushafPositionCheckpoint') < reader.indexOf('await broadcastAcademyQuranPosition(position)'))
+  assert.match(reader, /role="group" tabIndex=\{0\}[^>]*onKeyDown=\{onCanvasKeyDown\}/)
+  assert.match(reader, /aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home End Enter Space"/)
+  assert.match(reader, /getMushafKeyboardTarget\(/)
+  assert.match(reader, /role === 'teacher' && selectedWordIndexRef\.current >= 0/)
+  assert.match(reader, /aria-describedby="live-mushaf-keyboard-help"/)
+  assert.match(reader, /id="live-mushaf-keyboard-help"[^>]*aria|id="live-mushaf-keyboard-help"/)
 })
 
 test('student follows only newer teacher positions and automatically loads the shared page', () => {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CanvasRenderer, DEFAULTS, LAYER, QvpEngine, T, rgba, wasmUrl } from '@quran.ws/engine'
 import { useLanguage } from './i18n'
+import { getMushafKeyboardTarget } from './lib/mushaf-keyboard-navigation.mjs'
 import { readLocalMushafPosition, restoreMushafPosition, writeLocalMushafPosition } from './lib/mushaf-position-persistence.mjs'
 import {
   broadcastAcademyQuranPosition,
@@ -318,6 +319,29 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
     if (await loadPage(nextPage) && pageRef.current?.nWords > 0) await chooseWord(0)
   }
 
+  function onCanvasKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    const page = pageRef.current
+    if (!page || !pageLoaded) return
+    if (event.key === 'Enter' || event.key === ' ') {
+      if (role === 'teacher' && selectedWordIndexRef.current >= 0) {
+        event.preventDefault()
+        void chooseWord(selectedWordIndexRef.current)
+      }
+      return
+    }
+    const nextIndex = getMushafKeyboardTarget(
+      selectedWordIndexRef.current,
+      page.nWords,
+      event.key,
+      document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr',
+    )
+    if (nextIndex === null) return
+    event.preventDefault()
+    const key = page.wordKey(nextIndex) as string
+    const wordId = `hafs:${key}`
+    if (validWordId(wordId)) highlightWord(wordId)
+  }
+
   function onCanvasPointerDown(event: React.PointerEvent<HTMLCanvasElement>) {
     if (role !== 'teacher' || !['planned', 'active'].includes(sessionStatus) || connection !== 'SUBSCRIBED') return
     const page = pageRef.current
@@ -352,12 +376,12 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
         <button type="button" disabled={!canTeach || pageNumber >= 604 || loadingPage} onClick={() => void turnPage(1)}>{uiText('التالية','Next')}</button>
       </nav>
       {role === 'student' && <p className="live-mushaf-current" aria-live="polite">{uiText('أنت تتابع موضع معلمك مباشرة.','You are following your teacher’s position live.')}{currentWordText ? ` ${currentWordText}` : ''}</p>}
-      <div className="live-mushaf-canvas-stage" ref={stageRef} data-page={pageNumber}>
+      <div className="live-mushaf-canvas-stage" ref={stageRef} data-page={pageNumber} role="group" tabIndex={0} aria-label={uiText(`صفحة المصحف ${pageNumber} برواية حفص`, `Hafs Mushaf page ${pageNumber}`)} aria-describedby="live-mushaf-keyboard-help" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home End Enter Space" onKeyDown={onCanvasKeyDown}>
         <canvas ref={canvasRef} role="img" data-page-number={pageNumber} data-selected-word-id={selectedWordId} aria-label={uiText(`صفحة المصحف ${pageNumber} برواية حفص`,`Hafs Mushaf page ${pageNumber}`)} onPointerDown={onCanvasPointerDown} />
         {(!pageLoaded || loadingPage) && <div className="live-mushaf-loading" role="status">{uiText('جارٍ تحميل الصفحة…','Loading page…')}</div>}
       </div>
       {selectedWordId && currentWordText && <p className="live-mushaf-location" aria-live="polite">{currentWordText} · {selectedWordId.replace('hafs:', '')}</p>}
-      {role === 'teacher' && <p className="live-mushaf-help">{uiText('اضغط على كلمة في الصفحة ليظهر موضعها للطالب فورًا. التنقل بين الصفحات يحدّث موضع الطالب تلقائيًا.','Tap a word to show it to the student instantly. Page turns update the student automatically.')}</p>}
+      <p id="live-mushaf-keyboard-help" className="live-mushaf-help">{role === 'teacher' ? uiText('استخدم الأسهم للتنقل بين الكلمات، ثم Enter أو المسافة لإرسال موضع القراءة للطالب.','Use the arrow keys to move between words, then press Enter or Space to share the reading position with the student.') : uiText('استخدم الأسهم للتنقل بين الكلمات وقراءة الموضع المحدد. عرض الطالب للقراءة فقط.','Use the arrow keys to explore words and hear the selected location. Student view is read-only.')}</p>
       {error && <p role="status" className="form-hint">{error}</p>}
       <p className="live-mushaf-attribution">{uiText('بيانات حفص من Quran.ws · صفحات مجمع الملك فهد لطباعة المصحف الشريف.','Hafs data from Quran.ws · page artwork by King Fahd Glorious Qur’an Printing Complex.')} · <a href="https://quran.ws/blocks/quran-engine" target="_blank" rel="noopener noreferrer">Quran.ws</a></p>
     </div>
