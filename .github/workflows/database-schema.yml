@@ -66,6 +66,8 @@ jobs:
             END IF;
           END $wird084$;
           SQL
+      - name: Verify P-3A-12 atomic postponement RPC contract in bootstrap schema
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/p3a12_atomic_postponements_contract.sql
       - name: Verify Wird custom schema is exposed in Supabase Data API
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN_WIRD }}
@@ -198,3 +200,4 @@ jobs:
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/wird_023_chat_read_receipts_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/wird_058_062_admin_operations_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/wird_084_atomic_learning_plan_creation.sql
+          psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/p3a12_atomic_postponements_contract.sql
