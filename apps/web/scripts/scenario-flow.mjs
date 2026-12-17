@@ -166,6 +166,7 @@ const verifyEmptyNotifications390=async()=>{
   await popover.getByText(/لا توجد إشعارات|No notifications/).waitFor({state:'visible'});
   await page.keyboard.press('Escape');
   await popover.waitFor({state:'detached'});
+  await page.waitForFunction(()=>document.querySelector('.notification-wrap .top-icon')===document.activeElement);
   if(!(await bell.evaluate(element=>element===document.activeElement)))throw new Error('Closing the notification popover must restore focus to the bell');
  });
 };
