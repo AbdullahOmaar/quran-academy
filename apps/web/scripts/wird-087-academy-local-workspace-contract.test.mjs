@@ -41,7 +41,7 @@ test('persistent shell, notifications, profile posts, and admin attendance are e
   assert.match(app, /academyDateLabel\(post\.createdAt,academyTimezone,language\)/)
   assert.match(app, /academyDateTimeLabel\(record\.markedAt,academyTimezone\|\|sessions\.find/)
   assert.equal((app.match(/academyTimezone=\{academyTimezone\|\|sessions\.find\(session=>session\.academyTimezone\)\?\.academyTimezone\} workspaceState=/g)||[]).length, 3)
-  assert.match(app, /teacherToday=teacherTimezone\?academyDateKey\(new Date\(\),teacherTimezone\):''/)
+  assert.match(app, /teacherToday=\(\(\)=>\{try\{return teacherTimezone\?academyDateKey\(new Date\(\),teacherTimezone\):''\}catch\{return ''\}\}\)\(\)/)
 })
 
 test('admin today never falls back to the viewer timezone and date-only sessions remain stable', () => {
@@ -50,4 +50,6 @@ test('admin today never falls back to the viewer timezone and date-only sessions
   assert.match(operations, /active==='today'&&!today/)
   assert.match(sessions, /date\+'T12:00:00Z'/)
   assert.match(sessions, /timeZone:'UTC'/)
+  assert.match(sessions, /export function academyTodayKey\(timezone\?:string\)\{\s*if\(!timezone\)return '';[\s\S]*catch\{return ''\}\n\}/)
+  assert.doesNotMatch(sessions, /academyTodayKey\(timezone\?:string\)\{[\s\S]*?dateKey\(new Date\(\)\)/)
 })
