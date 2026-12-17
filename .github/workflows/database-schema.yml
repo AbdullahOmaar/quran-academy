@@ -118,6 +118,9 @@ jobs:
           CREATE FUNCTION auth.jwt() RETURNS jsonb
           LANGUAGE sql STABLE
           AS $fn$ SELECT COALESCE(NULLIF(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $fn$;
+          GRANT USAGE ON SCHEMA auth TO anon, authenticated;
+          GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated;
+          GRANT EXECUTE ON FUNCTION auth.jwt() TO anon, authenticated;
           SQL
           for migration in $(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | sort); do
             echo "Applying ordered migration: $migration"
