@@ -81,4 +81,10 @@ export const initialWirdEntries:WirdEntry[]=[
  {id:'wird-demo-3',student:'يوسف محمد',studentId:'s1',sessionId:'session-006',d:seedDate(-6),s:'سورة الفاتحة',r:'السورة كاملة',v:'ممتاز',n:'تم تحسين مخارج الحروف والوقف.',h:'الاستمرار على المراجعة اليومية.'}
 ];
 export type ChatSenderRole='student'|'teacher'|'unknown';
-export function decodeChatMessage(raw:string){const match=raw.match(/^\[\[chat:v1\|(student|teacher)\|([^\]]+)\]\](.*)$/s);if(!match)return {role:'unknown' as ChatSenderRole,sender:'مرسل سابق غير محدد',text:raw};try{return {role:match[1] as ChatSenderRole,sender:decodeURIComponent(match[2]),text:match[3]}}catch{return {role:'unknown' as ChatSenderRole,sender:'مرسل غير محدد',text:raw}}}
+export function decodeChatMessage(raw:string){
+ const current=raw.match(/^\[\[chat:v2\|(student|teacher)\|([^|]+)\|(read|unread)\|([^\]]+)\]\](.*)$/s);
+ if(current){try{return {role:current[1] as ChatSenderRole,sender:decodeURIComponent(current[2]),read:current[3]==='read',id:current[4],text:current[5]}}catch{return {role:'unknown' as ChatSenderRole,sender:'مرسل غير محدد',read:false,id:'',text:raw}}}
+ const legacy=raw.match(/^\[\[chat:v1\|(student|teacher)\|([^\]]+)\]\](.*)$/s);
+ if(!legacy)return {role:'unknown' as ChatSenderRole,sender:'مرسل سابق غير محدد',read:false,id:'',text:raw};
+ try{return {role:legacy[1] as ChatSenderRole,sender:decodeURIComponent(legacy[2]),read:false,id:'',text:legacy[3]}}catch{return {role:'unknown' as ChatSenderRole,sender:'مرسل غير محدد',read:false,id:'',text:raw}}
+}
