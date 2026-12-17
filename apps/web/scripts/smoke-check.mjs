@@ -122,7 +122,7 @@ assert.ok(!app.includes('className="compact-links"'),'Dashboards must not repeat
 assert.ok(styles.includes('#academy-drawer.sidebar{') && styles.includes('visibility:hidden!important') && styles.includes('#academy-drawer.sidebar.open{'),'Drawer must be hidden by default and only visible in the explicit open state')
 assert.ok(styles.includes('.overview-compact') && styles.includes('@media(max-width:720px)') && styles.includes('.compact-grid{grid-template-columns:minmax(0,1fr);'),'Compact overview must collapse into a single mobile column')
 
-assert.ok(app.includes('function formatDigits') && app.includes('{formatDigits(value)}'),'Dashboard metrics must use consistent Arabic-Indic numerals')
+assert.ok(app.includes('formatLocaleDigits(value)'),'Dashboard metrics must use the shared locale-aware number formatter')
 assert.ok(app.includes('className="topbar-greeting"')&&app.includes('className="topbar-greeting-name"')&&app.includes("user.role==='teacher'?user.name.split(' ').slice(0,2).join(' ')")&&styles.includes('.topbar-greeting{display:flex;align-items:center;gap:5px'),'Header greeting must have an explicit visual gap and preserve the teacher title plus first name without clipping.');
 const studentPage=app.slice(app.indexOf('function StudentPage('),app.indexOf('function ClassRow('));
 const studentHome=studentPage.slice(studentPage.indexOf("{tab==='home'"),studentPage.indexOf("{tab==='profile'"));
