@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback, lazy, Suspense, type ReactNod
 import { createPortal } from 'react-dom'
 import { useStoredState } from './lib/persisted-state'
 import { academyRoleLabel, decodeChatMessage, defaultAvatarFor, demoUsers, initialAssessments, initialAttendance, initialGroups, initialPeople, initialSessions, initialTeacherReviews, initialWirdEntries, loadInitialChatThreads, personReferenceMatches, roleHomes, roleNames, roleNamesEn, sessionStudentPeople, uniquePersonId, type AcademyCertificate, type AcademyGroup, type AcademyInvoice, type AcademyNotification, type AcademyPerson, type AttendanceRecord, type PostponementRequest, type Role, type SessionRecord, type TeacherAssessment, type TeacherReview, type User, type WirdEntry } from './lib/academy-model'
-import { signInAcademy, signOutAcademy, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, loadAcademyUsername, updateAcademyUsername, recordPublicHomeEvent, loadAcademyWorkspaceSnapshot, loadAcademyProfileSocial, createAcademyProfilePost, saveAcademyProfileIntroVideo, addAcademyProfilePlaylistVideo, deleteAcademyProfileVideo, createAcademyMember, enqueueAcademyOperation, waitForAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications,  sendAcademyNotification, markAcademyNotificationRead, loadAcademyProfileModeration, reviewAcademyProfileContent, reviewAcademyTeacherReview, requestAcademyPasswordReset, getAcademyRecoverySession, updateAcademyPassword, loadAcademyChatMessages, sendAcademyChatMessage, subscribeAcademyChatMessages, enqueueAcademySessionReminder, submitAcademyTeacherReview, verifyAcademySessionMeetingJoin, academyLocalDateTimeToUtc, recordSessionRecitationError } from './lib/sync'
+import { signInAcademy, signOutAcademy, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, loadAcademyUsername, updateAcademyUsername, recordPublicHomeEvent, loadAcademyWorkspaceSnapshot, loadAcademyProfileSocial, createAcademyProfilePost, saveAcademyProfileIntroVideo, addAcademyProfilePlaylistVideo, deleteAcademyProfileVideo, createAcademyMember, enqueueAcademyOperation, waitForAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications,  sendAcademyNotification, markAcademyNotificationRead, loadAcademyProfileModeration, reviewAcademyProfileContent, reviewAcademyTeacherReview, requestAcademyPasswordReset, getAcademyRecoverySession, updateAcademyPassword, loadAcademyChatMessages, sendAcademyChatMessage, subscribeAcademyChatMessages, enqueueAcademySessionReminder, submitAcademyTeacherReview, verifyAcademySessionMeetingJoin, academyLocalDateTimeToUtc } from './lib/sync'
 import { loadAcademyTeacherAvailability, saveAcademyTeacherAvailability } from './lib/teacher-availability'
 import { createAcademyPostponementRequest, decideAcademyPostponementRequest, loadAcademyPostponements } from './lib/sync-postponements'
 import { Link, Navigate, Outlet, Route, Routes, useNavigate, useSearchParams, useLocation, useOutletContext } from 'react-router-dom'
@@ -10,6 +10,7 @@ import { localizeEmptyText, readLanguage, translate, type Language } from './i18
 import { isValidMeetingUrl, meetingProviderName, academyDateTimeEpoch, sessionStartEpoch, getUpcomingSessions, academyTodayKey, dedupePostponementRequests, friendlyUiError, meetingJoinLabel, meetingStateLabel, canJoinSession, sessionModeLabel, safeSessionText, safeSessionTime, safeSessionDay, canStartSession, canFinishSession, canMarkAttendance, hasScheduleConflict, weekDays, type MeetingVerificationState } from './lib/session-utils'
 import LiveMushafPanel from './LiveMushafPanel'
 const LearningModulesPage = lazy(() => import('./LearningModulesPage'))
+const SessionRecitationErrorForm = lazy(() => import('./SessionRecitationErrorForm'))
 const PlansAdmin = lazy(() => import('./PlansAdmin'))
 const PlacementRequestsAdmin = lazy(() => import('./PlacementRequestsAdmin'))
 const HomeFunnelAdmin = lazy(() => import('./HomeFunnelAdmin'))
@@ -1157,23 +1158,6 @@ function SessionDetailPage({user,session,setSessions,assessments,setAssessments,
  const isTeacher=user.role==='teacher';
  const isAdmin=user.role==='admin';
  const [meetingVerification,setMeetingVerification]=useState<MeetingVerificationState>({verified:false,configured:null,provider:null,joinUrl:null,serverNow:null});
- const [errorStudentId,setErrorStudentId]=useState(session.studentId||session.studentIds?.[0]||'');
- const [errorSurah,setErrorSurah]=useState(''),[errorAyah,setErrorAyah]=useState(''),[errorCategory,setErrorCategory]=useState<'forgetting'|'tajweed'|'articulation'|'pause'|'other'>('forgetting');
- const [errorNote,setErrorNote]=useState(''),[errorFeedback,setErrorFeedback]=useState(''),[errorPrivateNote,setErrorPrivateNote]=useState('');
- const [errorRepeat,setErrorRepeat]=useState('1'),[errorSaving,setErrorSaving]=useState(false),[errorNotice,setErrorNotice]=useState('');
- async function saveSessionRecitationError(event:FormEvent){
-  event.preventDefault();
-  if(!isTeacher||!errorStudentId||!errorSurah||!errorAyah||!errorNote.trim()||errorSaving)return;
-  const targetSessionId=session.syncSessionIds?.[errorStudentId]||session.id;
-  setErrorSaving(true);setErrorNotice('');
-  try{
-   await recordSessionRecitationError({sessionId:targetSessionId,surahId:Number(errorSurah),ayahNumber:Number(errorAyah),
-    category:errorCategory,note:errorNote,repeatCount:Number(errorRepeat)||1,studentFeedback:errorFeedback,privateNote:errorPrivateNote});
-   setErrorNote('');setErrorFeedback('');setErrorPrivateNote('');setErrorNotice(uiText('تم تسجيل الخطأ وحفظه للحصة.','Recitation error saved to this lesson.'));
-  }catch(error){
-   setErrorNotice(friendlyUiError(error,uiText('تعذر تسجيل الخطأ. لم يتم تأكيد الحفظ.','Could not record the error. Save was not confirmed.')));
-  }finally{setErrorSaving(false)}
- }
  useEffect(()=>{
   if(session.mode==='in_person'||!isAcademyAuthConfigured()){setMeetingVerification({verified:false,configured:null,provider:null,joinUrl:null,serverNow:null});return}
   let active=true;
@@ -1201,22 +1185,7 @@ function SessionDetailPage({user,session,setSessions,assessments,setAssessments,
    </section>
    {isTeacher?<><section className="lesson-detail-card"><h2>{uiText('سجل أخطاء التسميع','Recitation error log')}</h2>
     <p className="form-hint">{uiText('سجّل الخطأ داخل الحصة المرتبطة بالطالب. الملاحظة الخاصة لا تظهر للطالب.','Record an error against this lesson and learner. Private notes are never shown to the student.')}</p>
-    {errorNotice&&<p role="status" className="form-hint">{errorNotice}</p>}
-    <details className="form-disclosure" data-os223-presentation="sheet"><summary>{uiText('تسجيل خطأ تسميع','Record recitation error')}</summary>
-     <form onSubmit={saveSessionRecitationError} style={{display:'grid',gap:10}}>
-      {students.length>1&&<label className="field-label">{uiText('الطالب','Student')}<select value={errorStudentId} onChange={e=>setErrorStudentId(e.target.value)} required>{students.map(person=><option key={person.id} value={person.id}>{person.name}</option>)}</select></label>}
-      <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8}}>
-       <label className="field-label">{uiText('رقم السورة','Surah number')}<input type="number" min="1" max="114" value={errorSurah} onChange={e=>setErrorSurah(e.target.value)} required/></label>
-       <label className="field-label">{uiText('رقم الآية','Ayah number')}<input type="number" min="1" value={errorAyah} onChange={e=>setErrorAyah(e.target.value)} required/></label>
-      </div>
-      <label className="field-label">{uiText('نوع الخطأ','Error type')}<select value={errorCategory} onChange={e=>setErrorCategory(e.target.value as typeof errorCategory)}><option value="forgetting">{uiText('نسيان','Forgetting')}</option><option value="tajweed">{uiText('تجويد','Tajweed')}</option><option value="articulation">{uiText('مخرج','Articulation')}</option><option value="pause">{uiText('وقف','Stopping')}</option><option value="other">{uiText('أخرى','Other')}</option></select></label>
-      <label className="field-label">{uiText('الملاحظة','Note')}<textarea value={errorNote} onChange={e=>setErrorNote(e.target.value)} maxLength={2000} required/></label>
-      <label className="field-label">{uiText('عدد مرات التكرار','Repeat count')}<input type="number" min="1" max="100" value={errorRepeat} onChange={e=>setErrorRepeat(e.target.value)}/></label>
-      <label className="field-label">{uiText('ملاحظة للطالب','Student feedback')}<textarea value={errorFeedback} onChange={e=>setErrorFeedback(e.target.value)} maxLength={2000}/></label>
-      <label className="field-label">{uiText('ملاحظة خاصة بالمعلم','Private teacher note')}<textarea value={errorPrivateNote} onChange={e=>setErrorPrivateNote(e.target.value)} maxLength={2000}/></label>
-      <Button type="submit" disabled={errorSaving||!errorNote.trim()||!errorSurah||!errorAyah}>{errorSaving?uiText('جارٍ الحفظ…','Saving…'):uiText('حفظ الخطأ','Save error')}</Button>
-     </form>
-    </details>
+    <Suspense fallback={<p className="form-hint">{uiText('جارٍ تجهيز النموذج…','Preparing the form…')}</p>}><SessionRecitationErrorForm session={session} students={students}/></Suspense>
    </section><section className="lesson-detail-card"><h2>{uiText('إدارة الحصة','Run the lesson')}</h2><TeacherQuickActions teacherId={user.id} people={people} sessions={[session]} setSessions={setSessions} setAssessments={setAssessments} attendance={attendance} setAttendance={setAttendance} wirdEntries={wirdEntries} setWirdEntries={setWirdEntries}/></section><section className="lesson-detail-card"><h2>{uiText('الحضور والتقييمات المسجلة','Attendance and recorded assessments')}</h2>{relatedAttendance.length?relatedAttendance.map(row=><p key={row.id}>{row.student} · {row.status}</p>):<p>{uiText('لم يسجل الحضور بعد.','Attendance has not been recorded yet.')}{' '}{formatDigits(0)}</p>}{relatedAssessments.map(row=><article className="review-item" key={row.id}><b>{row.student} · {assessmentResultLabel(row.score)}</b><p>{row.note}</p>{row.homework&&<small>{uiText('الواجب:','Homework:')} {row.homework}</small>}</article>)}</section></>:isAdmin?<section className="lesson-detail-card"><h2>{uiText('سجل الحضور والتقييمات','Attendance and assessment records')}</h2><h3>{uiText('الحضور','Attendance')}</h3>{relatedAttendance.length?relatedAttendance.map(row=><p key={row.id}>{row.student} · {row.status}</p>):<p>{uiText('لم يتم تسجيل الحضور لهذه الحصة حتى الآن.','Attendance has not been recorded for this class yet.')}</p>}<h3>{uiText('تقييمات المعلم','Teacher assessments')}</h3>{relatedAssessments.length?relatedAssessments.map(row=><article className="review-item" key={row.id}><b>{row.student} · {assessmentResultLabel(row.score)}</b><p>{row.note}</p>{row.homework&&<small>{uiText('الواجب:','Homework:')} {row.homework}</small>}</article>):<p>{uiText('لا توجد تقييمات مسجلة لهذه الحصة حتى الآن.','No assessments have been recorded for this class yet.')}</p>}</section>:<section className="lesson-detail-card"><h2>{uiText('تقييم المعلم والواجب','Teacher feedback and homework')}</h2>{latest?<><div className="assessment-scores"><span>{uiText('الحفظ','Memorization')} <ScoreValue value={latest.memorization}/></span><span>{uiText('التجويد','Tajweed')} <ScoreValue value={latest.tajweed}/></span><span>{uiText('الطلاقة','Fluency')} <ScoreValue value={latest.fluency}/></span><span>{uiText('التركيز','Focus')} <ScoreValue value={latest.focus}/></span></div><p>{latest.note}</p>{latest.homework&&<div className="student-homework-state"><b>{uiText('الواجب المطلوب','Assigned homework')}</b><p>{latest.homework}</p><span className="status pending">{uiText('بانتظار إنجازك','Waiting for you')}</span></div>}</>:<Empty title={uiText('لم يسجل المعلم تقييمًا بعد','No teacher assessment yet')} desc={uiText('سيظهر التقييم والواجب هنا بعد اعتمادهما.','Assessment and homework will appear here once recorded.')}/>}</section>}
   </div>
  </>

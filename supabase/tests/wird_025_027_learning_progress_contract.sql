@@ -52,6 +52,23 @@ insert into quran_academy.learning_plan_days(
  current_date+1,2,0,'planned','54000000-0000-4000-8000-000000000004'
 ) on conflict (academy_id,plan_id,plan_date) do nothing;
 
+-- A teacher cannot record an ayah outside the selected surah.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','54000000-0000-4000-8000-000000000004',true);
+select set_config('request.jwt.claims','{"sub":"54000000-0000-4000-8000-000000000004","role":"authenticated"}',true);
+do $wird026ayah$
+begin
+  begin
+    perform quran_academy.record_session_recitation_error(
+      '51000000-0000-4000-8000-000000000001','63000000-0000-4000-8000-000000000013',
+      2,287,'other','Invalid ayah test',1,null,null,null);
+    raise exception 'WIRD-026 accepted an ayah outside its surah';
+  exception when invalid_parameter_value then null;
+  end;
+end
+$wird026ayah$;
+reset role;
+
 -- A valid teacher can record an error from their own lesson; the transaction creates
 -- a session-linked learning record, assessment and learner-safe error row.
 set local role authenticated;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const root=new URL('../../../',import.meta.url);
 const read=path=>readFileSync(new URL(path,root),'utf8');
-const app=read('apps/web/src/App.tsx'),sync=read('apps/web/src/lib/sync.tsx'),loop=read('apps/web/src/LearningLoopPanel.tsx');
+const app=read('apps/web/src/App.tsx'),errorForm=read('apps/web/src/SessionRecitationErrorForm.tsx'),sync=read('apps/web/src/lib/sync.tsx'),loop=read('apps/web/src/LearningLoopPanel.tsx');
 const migration=read('supabase/migrations/20261217130000_wird_025_027_learning_progress.sql');
 const sql=read('supabase/tests/wird_025_027_learning_progress_contract.sql');
 const css=read('apps/web/src/bottom-sheet-standard.css');
@@ -20,11 +20,13 @@ test('WIRD-025 plan days bind only to a lesson and assessment for the same learn
 });
 test('WIRD-026 teacher records errors from the lesson page with one atomic RPC',()=>{
  const start=app.indexOf('function SessionDetailPage'),end=app.indexOf('function SessionDetailRoute',start),page=app.slice(start,end);
- assert.match(page,/recordSessionRecitationError\(\{sessionId:targetSessionId/);
- assert.match(page,/data-os223-presentation="sheet"/);
- for(const text of ['رقم السورة','رقم الآية','نوع الخطأ','ملاحظة خاصة بالمعلم'])assert.ok(page.includes(text));
+ assert.match(page,/SessionRecitationErrorForm session=\{session\} students=\{students\}/);
+ assert.match(errorForm,/recordSessionRecitationError\(\{sessionId:session\.syncSessionIds\?\.\[studentId\]\|\|session\.id/);
+ assert.match(errorForm,/data-os223-presentation="sheet"/);
+ for(const text of ['رقم السورة','رقم الآية','نوع الخطأ','ملاحظة خاصة بالمعلم'])assert.ok(errorForm.includes(text));
  assert.match(sync,/rpc\('record_session_recitation_error'/);
  assert.match(migration,/language plpgsql security invoker/);
+ assert.match(migration,/Invalid Quran surah or ayah reference/);
 });
 test('WIRD-027 progress is persisted and returned through relationship-scoped RPC',()=>{
  assert.match(sync,/rpc\('halaqa_learning_progress'/);

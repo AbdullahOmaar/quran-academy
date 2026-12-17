@@ -73,3 +73,5 @@ Deliver one coherent, role-scoped learning workflow:
 - Validate the surah/ayah pair against the academy's existing surah metadata; do not accept an ayah number outside that surah.
 - Count all active-plan daily Wird entries, including days that are not linked to a lesson yet; count non-cancelled lessons as the attendance denominator.
 - The local 390px role journey captures the learning dashboard and checks the plan Bottom Sheet for staff only; the lesson journey checks the teacher-only recitation-error Bottom Sheet and denies that control to student/admin.
+
+- The teacher lesson-error form is lazy-loaded into its own chunk to keep the initial JavaScript bundle within the existing budget; the exact PR-head build enforces that budget.
