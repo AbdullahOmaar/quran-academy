@@ -131,7 +131,8 @@ const visibleEnglish=async()=>page.evaluate(()=>{
   const style=getComputedStyle(el);
   if(style.display==='none'||style.visibility==='hidden'||!el.getClientRects().length)continue;
   const text=(node.nodeValue||'').trim().replace(/\s+/g,' ');
-  if(/[A-Za-z]{2,}/u.test(text))values.push(text.slice(0,120));
+  // Opaque IDs may mix Arabic-Indic digits and Latin hex; they are identifiers, not interface copy.
+  if(/[A-Za-z]{2,}/u.test(text)&&!/^(?=.*[A-Za-z])(?=.*[0-9٠-٩])[A-Za-z0-9٠-٩]{8,}$/u.test(text))values.push(text.slice(0,120));
  }
  return [...new Set(values)].slice(0,120);
 });
