@@ -274,7 +274,10 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
  const [profileMediaError,setProfileMediaError]=useState('')
  const profilePhotoInput=useRef<HTMLInputElement>(null)
  useEffect(()=>{
-  if(!user.authUserId){setProfilePhoto(defaultAvatarFor(user.email));return}
+  // Clear the previous account's private image immediately; never show it while the next account loads.
+  setProfilePhoto(defaultAvatarFor(user.email))
+  setProfileMediaError('')
+  if(!user.authUserId)return
   let active=true
   void loadAccountMedia('avatar').then(url=>{if(active)setProfilePhoto(url||defaultAvatarFor(user.email))}).catch(()=>{if(active)setProfileMediaError(uiText('صورة الحساب غير متاحة حاليًا. ستتوفر بعد تهيئة التخزين الآمن.','Profile photo is temporarily unavailable until secure storage is configured.'))})
   const onProfileMedia=(event:Event)=>{const detail=(event as CustomEvent<{userId:string;kind:'avatar'|'cover';url:string}>).detail;if(detail?.userId===user.authUserId&&detail.kind==='avatar')setProfilePhoto(detail.url)}
