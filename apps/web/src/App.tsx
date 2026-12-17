@@ -293,7 +293,7 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
    }).catch(()=>{
     if(active){
      setProfilePhoto(defaultAvatarFor(user.email))
-     setProfileMediaError(uiText('صورة الحساب غير متاحة حاليًا. ستتوفر بعد تهيئة التخزين الآمن.','Profile photo is temporarily unavailable until secure storage is configured.'))
+     setProfileMediaError(uiText('صورة الحساب غير متاحة حاليًا. حاول مرة أخرى.','Profile photo is temporarily unavailable. Please try again.'))
     }
    }).finally(()=>{refreshing=false})
   }
@@ -326,7 +326,7 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
    const url=await uploadAccountMedia('avatar',file)
    setProfilePhoto(url)
    window.dispatchEvent(new CustomEvent('ward-profile-media-updated',{detail:{userId:user.authUserId,kind:'avatar',url}}))
-  }catch{setProfileMediaError(uiText('رفع صورة الحساب غير متاح حاليًا. ستتوفر الميزة بعد تهيئة التخزين الآمن.','Profile photo upload is unavailable until secure storage is configured.'))}
+  }catch{setProfileMediaError(uiText('تعذر تغيير صورة الحساب حاليًا. حاول مرة أخرى.','Could not update the profile photo. Please try again.'))}
  }
  useEffect(()=>{document.documentElement.dataset.theme=darkMode?'dark':'light';document.body.dataset.theme=darkMode?'dark':'light';try{localStorage.setItem('ward-theme-v1',darkMode?'dark':'light')}catch{}},[darkMode])
  useEffect(()=>{normalizeArabicDigitsInTree(document.body);const observer=new MutationObserver(()=>normalizeArabicDigitsInTree(document.body));const refresh=()=>normalizeArabicDigitsInTree(document.body);observer.observe(document.body,{subtree:true,childList:true,characterData:true});window.addEventListener('ward-language-updated',refresh);return ()=>{observer.disconnect();window.removeEventListener('ward-language-updated',refresh)}},[])
@@ -432,7 +432,7 @@ function AcademicProfile({role,initialName,username,userId,accountUserId,academy
    }).catch(()=>{
     if(active){
      setProfilePhoto(defaultAvatarFor(initialName))
-     setProfileMediaError(uiText('صورة الحساب غير متاحة حاليًا. ستتوفر بعد تهيئة التخزين الآمن.','Profile photo is temporarily unavailable until secure storage is configured.'))
+     setProfileMediaError(uiText('صورة الحساب غير متاحة حاليًا. حاول مرة أخرى.','Profile photo is temporarily unavailable. Please try again.'))
     }
    }).finally(()=>{refreshing=false})
   }
@@ -461,7 +461,7 @@ function AcademicProfile({role,initialName,username,userId,accountUserId,academy
   if(!file)return
   setProfileMediaError('')
   try{const url=await uploadAccountMedia('avatar',file);setProfilePhoto(url);window.dispatchEvent(new CustomEvent('ward-profile-media-updated',{detail:{userId:accountUserId,kind:'avatar',url}}))}
-  catch{setProfileMediaError(uiText('رفع صورة الحساب غير متاح حاليًا. ستتوفر بعد تهيئة التخزين الآمن.','Profile photo upload is temporarily unavailable until secure storage is configured.'))}
+  catch{setProfileMediaError(uiText('تعذر تغيير صورة الحساب حاليًا. حاول مرة أخرى.','Could not update the profile photo. Please try again.'))}
  }
 
  const bio=profile.bio===defaultBio?tr(defaultBio,student?'My Quran journey — memorization, review, and one step every day.':admin?'I manage academy operations and support the learning journey.':'Quran and Tajweed teacher, guiding students on their journey to memorization and mastery.'):profile.bio,setBio=(value:string)=>setProfile(current=>({...current,bio:value}));
