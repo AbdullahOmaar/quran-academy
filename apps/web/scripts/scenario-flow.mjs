@@ -144,6 +144,9 @@ const verifyCalendarModes390=async(label,route)=>{
   await layouts.getByRole('button',{name:/قائمة|List/}).click();
   if(await calendar.locator('.calendar-grid').count())throw new Error(label+' list mode retained the calendar grid');
   await layouts.getByRole('button',{name:/تقويم|Calendar/}).click();
+  await calendar.locator('.calendar-day-heading').waitFor({state:'visible'});
+  const restoredPeriods=calendar.locator('.calendar-view-tabs').nth(1);
+  await restoredPeriods.getByRole('button',{name:/شهري|Month/}).click();
   await calendar.locator('.calendar-grid').waitFor({state:'visible'});
   const geometry=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
   if(geometry.viewport!==390||geometry.document>390||geometry.body>390)throw new Error(label+' calendar interaction overflowed 390px: '+JSON.stringify(geometry));
