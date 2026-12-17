@@ -5,7 +5,7 @@ function localize(ar:string,en:string):string{return readLanguage()==='en'?en:ar
 export type AcademyUtcDateRange={startInclusiveUtc:string;endExclusiveUtc:string}
 
 function validateDateOnly(value:string):Date{
- const match=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value)
+ const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
  if(!match)throw new Error(localize('أدخل تاريخًا صحيحًا.','Enter a valid calendar date.'))
  const date=new Date(value+'T12:00:00Z')
  if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==value)
@@ -32,7 +32,7 @@ export function academyDateKey(instant:Date,timeZone:string):string{
 }
 
 export function academyLocalDateTimeToUtc(value:string,timeZone:string):string{
- const match=/^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})$/.exec(value);
+ const match=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
  if(!match)throw new Error(localize('أدخل تاريخ ووقت تسليم صالحين.','Enter a valid homework due date and time.'));
  const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]),hour=Number(match[4]),minute=Number(match[5]);
  const target={year,month,day,hour,minute,second:0};
