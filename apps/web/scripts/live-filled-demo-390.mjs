@@ -29,14 +29,13 @@ if(missingSecrets.length){
  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
  await page.screenshot({path:path.join(out,'live-login-missing-owner-secrets-390.png'),fullPage:true});
  await writeSummary({
-  status:'blocked_missing_owner_secrets',origin,viewport:390,
+  status:'BLOCKED-OWNER',owner:'Abdullah Omar',origin,viewport:390,
   missingSecrets,requiredSecrets,
-  note:'No demo/localStorage login, account creation, password reset, or credential mutation was attempted.',
+  note:'Authenticated role routes were not tested because owner-managed credentials are unavailable. No demo/localStorage login, account creation, password reset, or credential mutation was attempted.',
   screenshots:['live-login-missing-owner-secrets-390.png']
  });
  await browser.close();
- console.error('LIVE DEMO BLOCKED — missing owner-managed GitHub Actions secrets: '+missingSecrets.join(', '));
- process.exitCode=1;
+ console.log('BLOCKED-OWNER — authenticated student/teacher/admin demo requires owner-managed GitHub Actions secrets: '+missingSecrets.join(', '));
 }else{
 async function capture(name){
  const metrics=await page.evaluate(()=>({

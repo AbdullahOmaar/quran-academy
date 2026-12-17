@@ -60,6 +60,7 @@ jobs:
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
       - name: Verify authenticated G3 desktop English student, teacher and admin role matrix
@@ -115,6 +116,7 @@ jobs:
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}
       - name: Verify live Quran.ws Hafs page and teacher-to-student word sync at 390px
         if: steps.mushaf-secrets.outputs.available == 'true'
         run: node scripts/live-mushaf-390.mjs
@@ -132,7 +134,7 @@ jobs:
           mkdir -p apps/web/artifacts/live-mushaf-390
           node --input-type=module <<'NODE'
           import fs from 'node:fs'
-          const required = ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD']
+          const required = ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD', 'LIVE_DEMO_MUSHAF_SESSION_ID']
           const missing = required.filter(name => !process.env[name]?.trim())
           if (!missing.length) throw new Error('Mushaf preflight reported missing credentials, but all required values appear present.')
           const proof = {
@@ -153,11 +155,30 @@ jobs:
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}
+      - name: Verify live student-to-admin atomic postponement, idempotency and reload at 390px
+        if: always()
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_POSTPONEMENT_SESSION_ID: ${{ secrets.LIVE_DEMO_POSTPONEMENT_SESSION_ID }}
+        run: node scripts/live-postponement-390.mjs
+        working-directory: apps/web
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: live-bundle-parity
           path: apps/web/artifacts/live-bundle-parity/
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-postponement-390
+          path: apps/web/artifacts/live-postponement-390/
           if-no-files-found: warn
           retention-days: 14
       - uses: actions/upload-artifact@v4

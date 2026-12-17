@@ -6,6 +6,7 @@ on:
       - main
       - feat/wird-learning-ops-mushaf-2026-12-16
       - feat/learning-mushaf-pricing-mobile-390
+      - fix/p3a12-mushaf-postponement-bundle-390
   pull_request:
     branches:
       - main
@@ -81,7 +82,7 @@ jobs:
         working-directory: apps/web
       # Live bundle parity is checked after the main deployment, not against the pre-merge site.
       - name: Syntax-check authenticated live homework evidence script
-        run: node --check scripts/live-filled-demo-390.mjs && node --check scripts/live-postponement-390.mjs && node --check scripts/live-mushaf-390.mjs
+        run: node --check scripts/live-filled-demo-390.mjs && node --check scripts/live-postponement-390.mjs && node --check scripts/live-mushaf-390.mjs && node --check scripts/p3a12-changed-390.mjs
         working-directory: apps/web
       - name: Syntax-check live desktop verification scripts
         run: node --check scripts/live-home-desktop-english.mjs && node --check scripts/live-g3-desktop-english.mjs && node --check scripts/audio-player-visual.mjs && node --check scripts/bottom-sheet-visual.mjs
@@ -110,6 +111,11 @@ jobs:
         working-directory: apps/web
       - name: Verify student, teacher and admin quick access at 390px
         run: node scripts/wird-091-quick-access-390.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
+      - name: Capture P-3A-12 changed student/admin postponement screens at 390px
+        run: node scripts/p3a12-changed-390.mjs
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
@@ -167,15 +173,6 @@ jobs:
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
         run: node scripts/live-filled-demo-390.mjs
         working-directory: apps/web
-      - name: Verify live student postponement reaches admin and persists the decision at 390px
-        env:
-          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
-          LIVE_DEMO_POSTPONEMENT_SESSION_ID: ${{ secrets.LIVE_DEMO_POSTPONEMENT_SESSION_ID }}
-        run: node scripts/live-postponement-390.mjs
-        working-directory: apps/web
       - name: Run full student-teacher-admin journey
         timeout-minutes: 12
         run: node scripts/scenario-flow.mjs
@@ -229,6 +226,8 @@ jobs:
         with:
           name: responsive-profile-visual-proof
           path: |
+            apps/web/artifacts/p3a12-390/
+            apps/web/artifacts/live-postponement-390/
             apps/web/artifacts/lesson-detail/
             apps/web/artifacts/live-mushaf-390/
             apps/web/artifacts/academy-local-workspace/

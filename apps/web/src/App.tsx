@@ -15,11 +15,13 @@ const PlansAdmin = lazy(() => import('./PlansAdmin'))
 const PlacementRequestsAdmin = lazy(() => import('./PlacementRequestsAdmin'))
 const HomeFunnelAdmin = lazy(() => import('./HomeFunnelAdmin'))
 const AdminOperationsCenter = lazy(() => import('./AdminOperationsCenter'))
+const PublicFaq = lazy(() => import('./PublicSiteSections').then(module => ({ default: module.PublicFaq })))
+const PublicInquirySection = lazy(() => import('./PublicSiteSections').then(module => ({ default: module.PublicInquirySection })))
+const PublicPlans = lazy(() => import('./PublicSiteSections').then(module => ({ default: module.PublicPlans })))
 import { dateKey, formatLocaleDigits, formatIntlNumber, formatPendingCount, formatScoreDigits, personInitial, normalizeVerseRange, normalizeJournalText, formatTime, journalDateLabel } from './lib/formatters'
 import { academyDateKey, academyDateLabel, academyDateTimeLabel } from './lib/timezone'
 import { countUnreadNotifications, filterNotificationsForAccount } from './lib/notification-badge'
 import { roleNavigation, resolveRoleNavigationLabel, type RoleNavigationIcon, type RoleNavigationItem } from './lib/role-navigation'
-import { PublicFaq, PublicInquirySection, PublicPlans } from './PublicSiteSections'
 
 
 import {
@@ -1017,6 +1019,7 @@ function addGroup(e:FormEvent){
   catch(error){setPostponementError(friendlyUiError(error,uiText('تعذر حفظ قرار التأجيل. لم يتم تغيير حالة الطلب.','Could not save the postponement decision. The request status was not changed.')));return}
   if(decision==='approved'&&session){const startsAt=academyLocalDateTimeToUtc(`${request.proposedDate}T${request.proposedTime}`,session.academyTimezone||'Africa/Cairo');const storedDuration=Date.parse(session.endsAt||'')-Date.parse(session.startsAt||'');const durationMs=Number.isFinite(storedDuration)&&storedDuration>0?storedDuration:Math.max(1,Number(session.duration)||1)*60000;const endsAt=new Date(Date.parse(startsAt)+durationMs).toISOString();setSessions(rows=>rows.map(s=>s.id===request.sessionId?{...s,date:request.proposedDate,time:request.proposedTime,startsAt,endsAt}:s));}
   setPostponementError('');setPostponements(rows=>rows.map(r=>r.id===request.id?{...r,status:decision,reviewNote:note}:r));
+  await refreshPostponements();
  }
  return <>
  {tab==='profile'&&<AcademicProfile role="admin" initialName={displayAccountName(user)} username={user.username} userId={user.id} accountUserId={user.authUserId||user.id} academyTimezone={academyTimezone||sessions.find(session=>session.academyTimezone)?.academyTimezone}/>}

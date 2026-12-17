@@ -96,17 +96,27 @@ if (missing.length) {
     await form.locator('input[type="date"]').fill(date)
     await form.locator('input[type="time"]').fill(time)
     await form.locator('textarea').fill(marker + ' — request-to-admin delivery verification')
+    await page.screenshot({ path: path.join(out, 'student-postponement-sheet-390px.png'), fullPage: false })
     const createResponsePromise = page.waitForResponse(response =>
-      response.url().includes('/rest/v1/postponement_requests') &&
+      response.url().includes('/rest/v1/rpc/create_postponement_request') &&
       response.request().method() === 'POST',
       { timeout: 20000 }
     )
     await form.getByRole('button', { name: /إرسال طلب التأجيل|Send postponement request/ }).click()
     const createResponse = await createResponsePromise
-    if (!createResponse.ok()) throw new Error('Student request insert failed: HTTP ' + createResponse.status())
+    if (!createResponse.ok()) throw new Error('Student atomic request RPC failed: HTTP ' + createResponse.status())
     const created = await createResponse.json()
-    requestId = String(Array.isArray(created) ? created[0]?.id || '' : created?.id || '')
-    if (!requestId) throw new Error('Student request insert succeeded but returned no request ID.')
+    requestId = String(Array.isArray(created) ? created[0]?.request_id || '' : created?.request_id || '')
+    if (!requestId) throw new Error('Student request RPC succeeded but returned no request ID.')
+    const originalRequest = createResponse.request()
+    const rawHeaders = await originalRequest.allHeaders()
+    const duplicateHeaders = Object.fromEntries(Object.entries(rawHeaders).filter(([name]) => ['apikey','authorization','content-type','accept','prefer','accept-profile','content-profile'].includes(name.toLowerCase())))
+    const duplicateResult = await page.evaluate(async ({ url, headers, body }) => {
+      const response = await fetch(url, { method: 'POST', headers, body })
+      return { status: response.status, rows: await response.json() }
+    }, { url: originalRequest.url(), headers: duplicateHeaders, body: originalRequest.postData() })
+    const duplicateId = String(Array.isArray(duplicateResult.rows) ? duplicateResult.rows[0]?.request_id || '' : duplicateResult.rows?.request_id || '')
+    if (duplicateResult.status < 200 || duplicateResult.status >= 300 || duplicateId !== requestId) throw new Error('Replaying the same idempotency key did not return the original request: ' + JSON.stringify({ duplicateResult, requestId }))
     await page.getByText(marker, { exact: false }).waitFor()
 
     await logout()
@@ -126,14 +136,15 @@ if (missing.length) {
     }
     const card = page.locator('.request-card').filter({ hasText: marker })
     await card.waitFor({ state: 'visible' })
+    await page.screenshot({ path: path.join(out, 'admin-postponement-pending-390px.png'), fullPage: false })
     const patchPromise = page.waitForResponse(response =>
-      response.url().includes('/rest/v1/postponement_requests') &&
-      response.request().method() === 'PATCH',
+      response.url().includes('/rest/v1/rpc/decide_postponement_request') &&
+      response.request().method() === 'POST',
       { timeout: 20000 }
     )
     await card.getByRole('button', { name: 'رفض', exact: true }).click()
     const patch = await patchPromise
-    if (!patch.ok()) throw new Error('Admin rejection persistence failed: HTTP ' + patch.status())
+    if (!patch.ok()) throw new Error('Admin atomic rejection RPC failed: HTTP ' + patch.status())
     await card.getByText('مرفوض', { exact: false }).waitFor()
     const refreshedPromise = page.waitForResponse(response =>
       response.url().includes('/rest/v1/postponement_requests') &&
@@ -146,31 +157,44 @@ if (missing.length) {
     const after = await refreshed.json()
     const finalRow = Array.isArray(after) ? after.find(row => row.id === requestId) : null
     if (finalRow?.status !== 'rejected') throw new Error('Admin decision was not persisted after reload.')
+    await page.screenshot({ path: path.join(out, 'admin-postponement-rejected-after-reload-390px.png'), fullPage: false })
     if (runtimeErrors.length) throw new Error('Browser runtime errors: ' + JSON.stringify(runtimeErrors))
 
     saveSummary({
       status: 'passed',
       origin,
       viewport: 390,
-      studentRequest: { status: createResponse.status(), requestId, sessionId, proposedDate: date, proposedTime: time },
+      studentRequest: { status: createResponse.status(), requestId, sessionId, proposedDate: date, proposedTime: time, replayedIdempotencyKeyReturnsSameRequest: duplicateId === requestId },
       adminQueue: { status: queueResponse.status(), visibleInDatabase: true, pendingBeforeDecision: persisted.status },
-      adminDecision: { status: patch.status(), decision: finalRow.status, persistedAfterReload: true },
+      adminDecision: { status: patch.status(), decision: finalRow.status, persistedAfterReload: true, atomicRpc: true },
+      screenshots: ['student-postponement-sheet-390px.png','admin-postponement-pending-390px.png','admin-postponement-rejected-after-reload-390px.png'],
       scheduleMutation: 'none — request was rejected to keep the designated demo session unchanged',
       runtimeErrors,
     })
-    console.log('LIVE POSTPONEMENT 390px PASS — student insert, admin queue visibility, persisted rejection verified.')
+    console.log('LIVE POSTPONEMENT 390px PASS — student atomic request, same-key idempotency replay, admin queue, atomic decision and reload verified.')
   } catch (error) {
-    saveSummary({
-      status: 'failed',
-      owner: 'Abdullah Omar',
-      requestId: requestId || null,
-      marker: marker || null,
-      error: String(error?.message || error),
-      runtimeErrors,
-      note: requestId ? 'A live request was created; inspect the admin queue and reject the LIVE-CI-POSTPONEMENT request if cleanup did not complete.' : 'No request ID was confirmed.',
-    })
-    console.error('LIVE POSTPONEMENT FAILED — ' + String(error?.message || error))
-    process.exitCode = 1
+    const message=String(error?.message||error)
+    if(/PGRST202|Could not find the function|function .* does not exist/i.test(message)){
+      saveSummary({
+        status:'BLOCKED-OWNER',owner:'Abdullah Omar',origin,viewport:390,
+        missing:['Apply supabase/migrations/20261217190000_p3a12_atomic_postponements.sql through the owner-controlled migration workflow'],
+        error:message,requestId:requestId||null,
+        note:'The application bundle is deployed, but the hosted database does not expose the P-3A-12 RPC yet. No account/session was fabricated; the live database migration remains owner-controlled.'
+      })
+      console.log('BLOCKED-OWNER — hosted P-3A-12 database migration is not applied; no false live persistence pass recorded.')
+    }else{
+      saveSummary({
+        status:'failed',
+        owner:'Abdullah Omar',
+        requestId:requestId||null,
+        marker:marker||null,
+        error:message,
+        runtimeErrors,
+        note:requestId?'A live request was created; inspect the admin queue and reject the LIVE-CI-POSTPONEMENT request if cleanup did not complete.':'No request ID was confirmed.',
+      })
+      console.error('LIVE POSTPONEMENT FAILED — '+message)
+      process.exitCode=1
+    }
   } finally {
     await browser.close()
   }

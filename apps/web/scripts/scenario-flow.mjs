@@ -71,7 +71,7 @@ const verifyAllBottomSheets390=async(label)=>{
 
 const waitForDrawerOpen=async(label)=>{await page.waitForFunction(()=>{const el=document.querySelector('#academy-drawer');if(!el?.classList.contains('open'))return false;const r=el.getBoundingClientRect();return r.width>=200&&r.left>=-1&&r.right<=innerWidth+1});const logout=page.locator('#academy-drawer .drawer-logout');await logout.waitFor({state:'visible'});const rect=await logout.boundingBox();if(!rect||rect.y+rect.height>844)throw new Error(label+' drawer sign-out must remain visible at 390px: '+JSON.stringify(rect));const nav=await page.locator('#academy-drawer .side-nav a').evaluateAll(links=>links.map(a=>{const icon=a.querySelector('svg'),r=icon?.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(a);const t=range.getBoundingClientRect();return {label:a.textContent?.trim(),iconY:r?.y,iconH:r?.height,textY:t.y,textH:t.height,drawerBg:getComputedStyle(document.querySelector('#academy-drawer')).backgroundColor,z:getComputedStyle(document.querySelector('#academy-drawer')).zIndex}}));for(const item of nav){if(item.iconY==null||Math.abs((item.iconY+item.iconH/2)-(item.textY+item.textH/2))>7)throw new Error(label+' drawer nav icon/text alignment failed: '+JSON.stringify(item));}};
 const assert390Layout=async(label)=>{
- await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(loader=>getComputedStyle(loader).display==='none'||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0')});
  const drawer=await page.locator('#academy-drawer').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,visible:getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).display!=='none'}}); if(drawer.visible&&(drawer.left < -1 || drawer.right > 390 || drawer.width > 390))throw new Error(label+' drawer clipped at 390px: '+JSON.stringify(drawer)); 
  const geometry=await page.evaluate(()=>{
   const topbar=document.querySelector('.app-topbar'),actions=topbar?.querySelector('.top-actions'),heading=document.querySelector('.compact-heading,.dash-title');
@@ -88,12 +88,12 @@ const assert390Layout=async(label)=>{
  evidence.push('PASS '+label+' 390px layout and app bar '+JSON.stringify(geometry));
 };
 
-const loginDemo=async(role)=>{console.log('LOGIN START',role);await page.setViewportSize({width:390,height:844});await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});await assertFormsClosed('login '+role);await page.locator('.login-card').waitFor({state:'visible',timeout:10000});const buttons=page.locator('.demo-access button');await buttons.first().waitFor({state:'visible',timeout:10000});const count=await buttons.count();if(count!==3)throw new Error('Development login must expose exactly three demo roles at 390px; got '+count);const roles=(await page.locator('.demo-access button > span:first-child').allTextContents()).map(x=>x.trim());if(!['الطالب','المعلم','الأدمن'].every(x=>roles.includes(x)))throw new Error('Missing demo role: '+JSON.stringify(roles));const geometry=await page.evaluate(()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth}));if(geometry.width!==390||geometry.documentWidth>390||geometry.bodyWidth>390)throw new Error('Login quick access overflows 390px: '+JSON.stringify(geometry));if(role==='المعلم')await page.screenshot({path:path.join(out,'login-demo-access-390px.png'),fullPage:true});await buttons.filter({hasText:role}).first().click();await page.waitForURL('**/'+(role==='المعلم'?'teacher':role==='الطالب'?'student':'admin'),{timeout:10000});await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});await assertFormsClosed(role+' overview');};
+const loginDemo=async(role)=>{console.log('LOGIN START',role);await page.setViewportSize({width:390,height:844});await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(l=>getComputedStyle(l).display==='none'||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0')});await assertFormsClosed('login '+role);await page.locator('.login-card').waitFor({state:'visible',timeout:10000});const buttons=page.locator('.demo-access button');await buttons.first().waitFor({state:'visible',timeout:10000});const count=await buttons.count();if(count!==3)throw new Error('Development login must expose exactly three demo roles at 390px; got '+count);const roles=(await page.locator('.demo-access button > span:first-child').allTextContents()).map(x=>x.trim());if(!['الطالب','المعلم','الأدمن'].every(x=>roles.includes(x)))throw new Error('Missing demo role: '+JSON.stringify(roles));const geometry=await page.evaluate(()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth}));if(geometry.width!==390||geometry.documentWidth>390||geometry.bodyWidth>390)throw new Error('Login quick access overflows 390px: '+JSON.stringify(geometry));if(role==='المعلم')await page.screenshot({path:path.join(out,'login-demo-access-390px.png'),fullPage:true});await buttons.filter({hasText:role}).first().click();await page.waitForURL('**/'+(role==='المعلم'?'teacher':role==='الطالب'?'student':'admin'),{timeout:10000});await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(l=>getComputedStyle(l).display==='none'||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0')});await assertFormsClosed(role+' overview');};
 const capture390Route=async(label,route,file)=>{
  console.log('CAPTURE START',label,route);
  await page.setViewportSize({width:390,height:844});
  await page.goto(origin+route,{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+ await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(l=>getComputedStyle(l).display==='none'||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0')});
  await page.locator('.app-topbar .top-actions').waitFor();
  await assert390Layout(label);
  await verifyAllBottomSheets390(label);
@@ -119,7 +119,7 @@ const capture390Route=async(label,route,file)=>{
 const verifyCalendarModes390=async(label,route)=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto(origin+route,{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(loader=>getComputedStyle(loader).display==='none'||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0')});
  const calendar=page.locator('.calendar-layout');
  await calendar.waitFor({state:'visible'});
  await check(label+' calendar day/week/month and list interactions at 390px',async()=>{
@@ -156,7 +156,7 @@ const verifyCalendarModes390=async(label,route)=>{
 const verifyEmptyNotifications390=async()=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto(origin+'/admin?tab=calendar',{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(loader=>getComputedStyle(loader).display==='none'||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0')});
  await page.evaluate(()=>{localStorage.setItem('ward-notifications-v1','[]');localStorage.setItem('ward-reminders-v1','disabled')});
  await page.reload({waitUntil:'domcontentloaded'});
  await page.locator('.notification-wrap .top-icon').waitFor({state:'visible'});
@@ -177,7 +177,7 @@ const verifyEmptyNotifications390=async()=>{
 const captureSchedulingMatrix=async(label,route,prefix)=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto(origin+route,{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+ await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(l=>getComputedStyle(l).display==='none'||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0')});
  await page.getByText('جلسة اختبار صلاحية الجدولة').first().waitFor();
  await assert390Layout(label+' scheduling');
  await page.screenshot({path:path.join(out,prefix+'-ar-390.png'),fullPage:true});
@@ -222,8 +222,8 @@ try{
  evidence.push('PASS: logged-out student chat route redirects to login without a null-user runtime error');
  console.log('PASS','Logged-out student route redirects to login without runtime error');
  await page.goto(origin,{waitUntil:'domcontentloaded'});
- await page.locator('.academy-loader').waitFor({state:'visible'});
- await page.locator('.academy-loader').waitFor({state:'hidden'});
+ 
+ await page.waitForFunction(()=>[...document.querySelectorAll('.academy-loader')].every(loader=>{const style=getComputedStyle(loader);return style.display==='none'||style.visibility==='hidden'||style.opacity==='0'}),null,{timeout:10000});
  await check('Opening loader completes and homepage is interactive',async()=>{await page.locator('.landing-copy h1').waitFor({state:'visible'});if(await page.locator('.demo-access').count())throw new Error('Public homepage must not expose demo account shortcuts')});
  await page.screenshot({path:path.join(out,'01-home-after-loader.png'),fullPage:true});
 
@@ -269,7 +269,7 @@ try{
  if(!profilePhoto||profilePhoto.startsWith('data:'))throw new Error('Demo profile must not claim a browser-local upload is a durable account photo');
  await page.evaluate(()=>localStorage.removeItem('ward-profile-photo-v1:t1'));
  await page.reload({waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(loader=>getComputedStyle(loader).display==='none'||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0')});
  await page.locator('.top-avatar-button').waitFor({state:'visible'});
  await page.locator('.top-avatar-button').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.locator('#academy-drawer .drawer-tools .theme-mode-control').waitFor({state:'visible'});
  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
@@ -324,7 +324,7 @@ try{
   await page.setViewportSize({width:1440,height:1000});
  });
  await page.goto(origin+'/teacher?tab=calendar',{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+ await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(l=>getComputedStyle(l).display==='none'||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0')});
  await check('Teacher session page contains session controls while overview stays free of forms',async()=>{
   await page.getByRole('heading',{name:'الحصص والجلسات'}).waitFor();
   await page.locator('.teacher-quick-actions').waitFor();
@@ -552,9 +552,9 @@ try{
  if(fallbackState.some(item=>item.children===0&&item.background==='none'))throw new Error('Admin profile and app bar must render a visible non-photo fallback');
  await page.evaluate(()=>localStorage.removeItem('ward-profile-photo-v1:a1'));
  await page.reload({waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(loader=>getComputedStyle(loader).display==='none'||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0')});
  await page.goto(origin+'/admin',{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(loader=>getComputedStyle(loader).display==='none'||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0')});
  await page.locator('.top-avatar-button').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.locator('#academy-drawer .close-side').waitFor({state:'visible'});
  if(await page.locator('#academy-drawer .drawer-tools .theme-mode-control').count()!==1||await page.locator('#academy-drawer .drawer-tools button').count()<2)throw new Error('Admin drawer must contain display and reminder controls');
  if((await page.locator('#academy-drawer .side-user b').textContent())?.trim()!=='مدير الأكاديمية'||(await page.locator('#academy-drawer .drawer-role-chip').textContent())?.trim()!=='الأدمن'||await page.locator('#academy-drawer .drawer-logout').count()!==1)throw new Error('Admin drawer identity, role and logout must be clear');
@@ -723,20 +723,20 @@ try{
   await check('Unassigned student cannot see the scheduled session in classes or calendar',async()=>{
    for(const route of ['/student?tab=classes','/student?tab=calendar']){
     await page.goto(origin+route,{waitUntil:'domcontentloaded'});
-    await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+    await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(l=>getComputedStyle(l).display==='none'||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0')});
     if(await page.getByText('جلسة اختبار صلاحية الجدولة').count())throw new Error('Unassigned Yusuf can see a session rostered only to s2 at '+route);
    }
   });
   await check('Journal identity is keyed by studentId, not a matching display name',async()=>{
    await page.goto(origin+'/student?tab=journal',{waitUntil:'domcontentloaded'});
-   await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+   await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(l=>getComputedStyle(l).display==='none'||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0')});
    if(await page.getByText('سورة اختبار العزل').count())throw new Error('A journal row with studentId=s2 leaked to Yusuf even though its display name matches him');
   });
   // Capture the unassigned state at 390px in both languages and both themes.
   const captureUnassignedState=async(suffix)=>{
    for(const [label,route] of [['classes','/student?tab=classes'],['calendar','/student?tab=calendar'],['journal','/student?tab=journal']]){
     await page.goto(origin+route,{waitUntil:'domcontentloaded'});
-    await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+    await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(l=>getComputedStyle(l).display==='none'||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0')});
     const g1Layout=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,menuVisible:!!document.querySelector('.top-avatar-button'),topbarBottom:document.querySelector('.app-topbar')?.getBoundingClientRect().bottom??0,headingTop:document.querySelector('h1,h2')?.getBoundingClientRect().top??0}));
     if(g1Layout.document>390||g1Layout.body>390||!g1Layout.menuVisible||g1Layout.headingTop<g1Layout.topbarBottom)throw new Error('G1 unassigned '+label+' '+suffix+' mobile shell/overflow failure: '+JSON.stringify(g1Layout));
     await page.screenshot({path:path.join(out,'41-g1-unassigned-'+label+'-'+suffix+'-390px.png'),fullPage:true});
@@ -795,7 +795,7 @@ try{
  await page.locator('.top-translate-toggle').click();
  await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr');
  await page.goto(origin+'/admin?tab=calendar',{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+ await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(l=>getComputedStyle(l).display==='none'||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0')});
  await page.locator('.calendar-layout').waitFor();
  const englishCalendar=await page.locator('.calendar-layout').innerText();
  if(!/Calendar|List|Today|Schedule for/.test(englishCalendar))throw new Error('G6 English calendar controls and schedule labels did not localize: '+englishCalendar.slice(0,500));
