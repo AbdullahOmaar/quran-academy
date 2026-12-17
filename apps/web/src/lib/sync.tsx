@@ -409,6 +409,7 @@ export type AcademyQuranPosition = {
   wordId: string
   surahId: number
   ayahNumber: number
+  pageNumber?: number
   sequence: number
   sentAt: string
   isVisible?: boolean
@@ -420,6 +421,7 @@ function validateQuranPosition(position: AcademyQuranPosition): void {
   if (typeof position.wordId !== 'string' || !position.wordId.trim() || position.wordId.length > 180) throw new Error(localized('مرجع الكلمة غير صالح.','Invalid Quran word reference.'))
   if (!Number.isSafeInteger(position.surahId) || position.surahId < 1 || position.surahId > 114) throw new Error(localized('رقم السورة غير صالح.','Invalid surah number.'))
   if (!Number.isSafeInteger(position.ayahNumber) || position.ayahNumber < 1 || position.ayahNumber > 300) throw new Error(localized('رقم الآية غير صالح.','Invalid ayah number.'))
+  if (position.pageNumber !== undefined && (!Number.isSafeInteger(position.pageNumber) || position.pageNumber < 1 || position.pageNumber > 604)) throw new Error(localized('رقم صفحة المصحف غير صالح.','Invalid Mushaf page number.'))
   if (!Number.isSafeInteger(position.sequence) || position.sequence < 1) throw new Error(localized('تسلسل المزامنة غير صالح.','Invalid sync sequence.'))
   if (!Number.isFinite(Date.parse(position.sentAt))) throw new Error(localized('وقت المزامنة غير صالح.','Invalid sync timestamp.'))
   if (position.isVisible !== undefined && typeof position.isVisible !== 'boolean') throw new Error(localized('حالة إظهار الموضع غير صالحة.','Invalid position visibility state.'))

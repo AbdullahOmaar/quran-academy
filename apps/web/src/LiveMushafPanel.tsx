@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLanguage } from './i18n'
 import { broadcastAcademyQuranPosition, subscribeAcademyQuranPosition, type AcademyQuranPosition, type AcademyQuranRealtimeStatus } from './lib/sync'
 
-export type MushafWord = { id: string; text: string; surahId: number; ayahNumber: number; wordIndex: number; ayahLabel?: string }
+export type QuranRiwayahCode = 'hafs' | 'warsh' | 'qaloon' | 'al-duri' | 'shuba'
+export const DEFAULT_QURAN_RIWAYAH: QuranRiwayahCode = 'hafs'
+export type MushafWord = { id: string; text: string; surahId: number; ayahNumber: number; wordIndex: number; pageNumber?: number; ayahLabel?: string }
 export type MushafCorpusApproval = {
-  riwayahCode: 'hafs'
+  riwayahCode: QuranRiwayahCode
   sourceName: string
   sourceVersion: string
   checksum: string
@@ -18,6 +20,7 @@ type Props = {
   corpus?: MushafCorpusApproval
   initialWordId?: string
   onSelectWord?: (word: MushafWord) => void
+  selectedRiwayah?: QuranRiwayahCode
 }
 const EMPTY_WORDS: MushafWord[] = []
 const uiText = (arabic: string, english: string) => document.documentElement.lang === 'en' ? english : arabic
@@ -26,12 +29,12 @@ const stableWordId = (word: MushafWord, riwayahCode: string) =>
   String(word.ayahNumber).padStart(3, '0') + ':' + String(word.wordIndex).padStart(3, '0')
 
 /** Reader surface: caller must supply a verified, licensed, riwayah-specific word corpus. Text is rendered only with an explicitly approved, checksummed Hafs corpus. */
-export default function LiveMushafPanel({ sessionId, role, words, corpus, initialWordId, onSelectWord }: Props) {
+export default function LiveMushafPanel({ sessionId, role, words, corpus, initialWordId, onSelectWord, selectedRiwayah = DEFAULT_QURAN_RIWAYAH }: Props) {
   useLanguage()
   const ids = words.map(word => word.id)
   const corpusReady = Boolean(
     corpus?.approved &&
-    corpus.riwayahCode === 'hafs' &&
+    corpus.riwayahCode === selectedRiwayah &&
     corpus.sourceName.trim() &&
     corpus.sourceVersion.trim() &&
     /^[a-f0-9]{64}$/.test(corpus.checksum) &&
@@ -42,11 +45,16 @@ export default function LiveMushafPanel({ sessionId, role, words, corpus, initia
       word.text.trim() &&
       word.surahId >= 1 && word.surahId <= 114 &&
       word.ayahNumber > 0 && word.wordIndex > 0 &&
-      word.id === stableWordId(word, 'hafs')
+      Number.isSafeInteger(word.pageNumber) && Number(word.pageNumber) >= 1 && Number(word.pageNumber) <= 604 &&
+      word.id === stableWordId(word, selectedRiwayah)
     )
   )
   const availableWords = corpusReady ? words : EMPTY_WORDS
-  const [selectedId, setSelectedId] = useState(initialWordId || '')
+  const positionStorageKey = `ward-mushaf-position-v1:${sessionId}:${selectedRiwayah}`
+  const [selectedId, setSelectedId] = useState(() => {
+    if (initialWordId) return initialWordId
+    try { return localStorage.getItem(positionStorageKey) || '' } catch { return '' }
+  })
   const [remotePosition, setRemotePosition] = useState<AcademyQuranPosition | null>(null)
   const [connection, setConnection] = useState<AcademyQuranRealtimeStatus | 'CONNECTING' | 'UNAVAILABLE'>('CONNECTING')
   const [error, setError] = useState('')
@@ -54,10 +62,25 @@ export default function LiveMushafPanel({ sessionId, role, words, corpus, initia
   const latestSequence = useRef(0)
   const selectedWord = useMemo(() => availableWords.find(word => word.id === selectedId) || null, [availableWords, selectedId])
   const remoteWord = useMemo(() => availableWords.find(word => word.id === remotePosition?.wordId) || null, [availableWords, remotePosition])
+  const pageNumbers = useMemo(() => [...new Set(availableWords.map(word => word.pageNumber as number))].sort((a, b) => a - b), [availableWords])
+  const activePage = selectedWord?.pageNumber || remoteWord?.pageNumber || pageNumbers[0]
+  const visibleWords = activePage ? availableWords.filter(word => word.pageNumber === activePage) : availableWords
 
   useEffect(() => {
+    if (!corpusReady) return
     if (selectedId && !availableWords.some(word => word.id === selectedId)) setSelectedId('')
-  }, [availableWords, selectedId])
+  }, [corpusReady, availableWords, selectedId])
+
+  useEffect(() => {
+    if (!selectedId) return
+    try { localStorage.setItem(positionStorageKey, selectedId) } catch { /* Position remains usable when storage is unavailable. */ }
+  }, [positionStorageKey, selectedId])
+
+  useEffect(() => {
+    if (role !== 'student' || !selectedId) return
+    const current = Array.from(document.querySelectorAll<HTMLButtonElement>('.live-mushaf-word')).find(node => node.dataset.wordId === selectedId)
+    current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [role, selectedId, activePage])
 
   useEffect(() => {
     if (!corpusReady) {
@@ -94,7 +117,7 @@ export default function LiveMushafPanel({ sessionId, role, words, corpus, initia
     setError('')
     const nextSequence = Math.max(sequence.current, latestSequence.current) + 1
     try {
-      await broadcastAcademyQuranPosition({ sessionId, wordId: word.id, surahId: word.surahId, ayahNumber: word.ayahNumber, sequence: nextSequence, sentAt: new Date().toISOString() })
+      await broadcastAcademyQuranPosition({ sessionId, wordId: word.id, surahId: word.surahId, ayahNumber: word.ayahNumber, pageNumber: word.pageNumber, sequence: nextSequence, sentAt: new Date().toISOString() })
       sequence.current = nextSequence
       setSelectedId(word.id)
       onSelectWord?.(word)
@@ -103,7 +126,14 @@ export default function LiveMushafPanel({ sessionId, role, words, corpus, initia
     }
   }
 
-  return <section className="lesson-detail-card live-mushaf-panel" aria-label={uiText('المصحف الداخلي','Internal Mushaf')} data-corpus-ready={corpusReady ? 'true' : 'false'}>
+  const changePage = (direction: -1 | 1) => {
+    if (role !== 'teacher' || !activePage) return
+    const nextPage = pageNumbers[pageNumbers.indexOf(activePage) + direction]
+    const firstWord = availableWords.find(word => word.pageNumber === nextPage)
+    if (firstWord) void chooseWord(firstWord)
+  }
+
+  return <section className="lesson-detail-card live-mushaf-panel" aria-label={uiText('المصحف الداخلي','Internal Mushaf')} data-corpus-ready={corpusReady ? 'true' : 'false'} data-riwayah={selectedRiwayah}>
     <header className="live-mushaf-header">
       <div>
         <p className="live-mushaf-kicker">وِرد · {uiText('المصحف الداخلي','Internal Mushaf')}</p>
@@ -113,9 +143,14 @@ export default function LiveMushafPanel({ sessionId, role, words, corpus, initia
         ? <span className="feature-coming-soon">{uiText('قريبًا','Coming soon')}</span>
         : <span className={connection === 'SUBSCRIBED' ? 'live-mushaf-connection is-connected' : 'live-mushaf-connection'}>{connection === 'SUBSCRIBED' ? uiText('متصل','Connected') : connection === 'CONNECTING' ? uiText('جارٍ الاتصال','Connecting') : uiText('المزامنة غير متاحة','Sync unavailable')}</span>}
     </header>
+    {corpusReady && pageNumbers.length > 1 && <nav className="live-mushaf-page-controls" aria-label={uiText('التنقل بين صفحات المصحف','Mushaf page navigation')}>
+      <button type="button" disabled={role !== 'teacher' || !pageNumbers.includes((activePage || 1) - 1)} onClick={() => changePage(-1)}>{uiText('الصفحة السابقة','Previous page')}</button>
+      <span aria-live="polite">{uiText('صفحة','Page')} {activePage} / 604</span>
+      <button type="button" disabled={role !== 'teacher' || !pageNumbers.includes((activePage || 1) + 1)} onClick={() => changePage(1)}>{uiText('الصفحة التالية','Next page')}</button>
+    </nav>}
     {role === 'student' && remoteWord && <p className="live-mushaf-current" aria-live="polite">{uiText('المعلم يقرأ الآن:','Teacher is reading:')} {remoteWord.ayahLabel || uiText('السورة','Surah')+' '+remoteWord.surahId+' · '+uiText('الآية','Ayah')+' '+remoteWord.ayahNumber}</p>}
     {corpusReady ? <div className="live-mushaf-words" aria-label={uiText('كلمات الآيات','Ayah words')}>
-      {availableWords.map(word => <button key={word.id} type="button" disabled={role !== 'teacher' || connection !== 'SUBSCRIBED'} onClick={() => void chooseWord(word)} aria-pressed={selectedId === word.id} aria-current={selectedId === word.id ? 'true' : undefined} data-word-id={word.id} data-surah-id={word.surahId} data-ayah-number={word.ayahNumber} data-word-index={word.wordIndex} aria-label={word.ayahLabel || uiText('السورة','Surah')+' '+word.surahId+' · '+uiText('الآية','Ayah')+' '+word.ayahNumber+' · '+word.text} className={selectedId === word.id ? 'live-mushaf-word is-current' : 'live-mushaf-word'}>{word.text}</button>)}
+      {visibleWords.map(word => <button key={word.id} type="button" disabled={role !== 'teacher' || connection !== 'SUBSCRIBED'} onClick={() => void chooseWord(word)} aria-pressed={selectedId === word.id} aria-current={selectedId === word.id ? 'true' : undefined} data-word-id={word.id} data-surah-id={word.surahId} data-ayah-number={word.ayahNumber} data-word-index={word.wordIndex} aria-label={word.ayahLabel || uiText('السورة','Surah')+' '+word.surahId+' · '+uiText('الآية','Ayah')+' '+word.ayahNumber+' · '+word.text} className={selectedId === word.id ? 'live-mushaf-word is-current' : 'live-mushaf-word'}>{word.text}</button>)}
     </div> : <div className="empty live-mushaf-empty" role="status">
       <span className="live-mushaf-bookmark" aria-hidden="true">۞</span>
       <div><b>{uiText('المصحف قيد التجهيز','Mushaf setup in progress')}</b><p>{uiText('سيُفعّل تعليم الكلمة الحالية بعد اعتماد مصدر حفص موثّق ومرخّص، ومراجعة بصمته ومعرّفات كلماته. لن نعرض نصًا قرآنيًا أو كلمات تجريبية.','Word highlighting will be enabled after a verified and licensed Hafs source, checksum and stable word IDs are approved. No placeholder Quran text will be shown.')}</p></div>

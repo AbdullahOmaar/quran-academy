@@ -239,3 +239,13 @@ body[data-theme="dark"] details.form-disclosure[open][data-os223-presentation] >
 
 .teacher-availability-coming-soon{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--card-border,#e2e9e2);border-radius:12px;background:var(--card-bg,#fff)}
 .teacher-availability-coming-soon>b{font-size:12px;color:var(--card-text,#29463a)}
+
+
+/* Owner-approved Mushaf page navigation; only verified corpus pages are rendered. */
+.live-mushaf-page-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0;padding:8px 10px;border:1px solid var(--card-border,#e5e9e2);border-radius:10px;background:var(--surface-soft,#f5f7f3)}
+.live-mushaf-page-controls button{min-height:34px;padding:7px 10px;border:1px solid var(--line,#dfe7e1);border-radius:8px;background:var(--surface,#fff);color:var(--text,#29463a);font:inherit;font-size:11px}
+.live-mushaf-page-controls button:disabled{opacity:.45;cursor:not-allowed}
+.live-mushaf-page-controls span{font-size:11px;font-weight:700;white-space:nowrap}
+.postponement-success{display:block;padding:9px 11px;border:1px solid #b9d8c5;border-radius:9px;background:#eff8f1;color:#245b3d;font-size:12px;line-height:1.7}
+body[data-theme="dark"] .postponement-success{background:#173628;border-color:#35654b;color:#ccebd7}
+@media(max-width:390px){.live-mushaf-page-controls{gap:5px;padding:7px}.live-mushaf-page-controls button{padding:6px 7px;font-size:10px}}
