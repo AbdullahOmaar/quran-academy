@@ -59,3 +59,24 @@ Do not update Ous task statuses from this audit. Each task needs its canonical O
 ## 5. Permanent UI/UX reference
 
 Before every UI task, inspect Nusuk's current interface and record the specific pattern being reused: app-bar hierarchy, outline icon style, cards, spacing, color behavior, dark mode, navigation/drawer and interaction states. Preserve Wird's colors and brand identity. No invented visual patterns or generic redesigns.
+
+
+## 6. WIRD-088..092 remediation batch — 2026-12-17
+
+Source of scope: this repository's residual audit, the merged WIRD-028..077 closeout in PR [#211](https://github.com/AbdullahOmaar/quran-academy/pull/211), and the specific live-check defects supplied in the owner directive. This is a new remediation batch; it does not reopen or rewrite the earlier closeout.
+
+Execution branch: `feat/wird-088-092-assessment-notifications-live390`  
+Base: `main` at `33515a6d6a79903ec9fbdf3078d1a46bddde64ad`  
+Plan-first commit: `eabc868e5f7ad3868fe841a6e3ade26e3cc83727` — [implementation plan](./wird-088-092-plan.md).  
+Detailed evidence ledger: [WIRD-088..092 evidence](./evidence/wird-088-092-2026-12-17.md).
+
+| Task | Scope and current implementation | Verification state |
+|---|---|---|
+| WIRD-088 | Centralized the planned/active upcoming-session boundary predicate in `session-utils.ts`; added deterministic start/end and academy-timezone boundary tests. | IMPLEMENTED; exact-head test/CI pending. |
+| WIRD-089 | Centralized account-scoped unread counting in `notification-badge.ts`; the UI badge remains conditional on a positive count. Added empty/all-read/unread/not-ready tests. | IMPLEMENTED; exact-head test/CI pending. |
+| WIRD-090 | Replaced the descriptive level dropdown with four scored questions, visible initial result, and explicit save action in the shared scrollable Bottom Sheet. Saves the result and all four answer values in the existing `public_inquiries.message` (500-character field) and `requested_level`; no migration or self-registration. | IMPLEMENTED; exact-head build/test/390px visual pending. |
+| WIRD-091 | Added a repeatable Playwright test for student, teacher, and admin quick access at 390px, with per-role screenshots and overflow assertions; wired it into the TypeScript build workflow artifact. | IMPLEMENTED; CI screenshots pending. Authenticated live proof remains BLOCKED-OWNER until the six existing owner-managed `LIVE_DEMO_*` secrets are available. |
+| WIRD-092 | This audit entry and the detailed evidence ledger track implementation, test, merge, deploy, live and owner-blocker states separately. | IN PROGRESS until exact-head CI, merge, automatic deployment and live 390px readback are recorded. |
+
+**Ous reference:** `P-3A-12` is linked to the evidence ledger above. Its canonical Ous record URL was not discoverable in the connected workspace; do not invent a URL or mutate the external task status.  
+**Isolation:** PR #200 remains untouched. No hosted database, auth accounts, credentials, secrets, plan prices, or deployment settings are changed by this batch.

@@ -19,14 +19,15 @@ export function academyDateTimeEpoch(date:string,time:string,timezone?:string){
 }
 export function sessionStartEpoch(session:SessionRecord){const persisted=Date.parse(session.startsAt||'');return Number.isFinite(persisted)?persisted:academyDateTimeEpoch(session.date,session.time,session.academyTimezone)}
 export function sessionEndEpoch(session:SessionRecord){const persisted=Date.parse(session.endsAt||'');if(Number.isFinite(persisted))return persisted;const start=sessionStartEpoch(session);return Number.isFinite(start)?start+Math.max(0,Number(session.duration)||0)*60000:Number.NaN}
+export function isUpcomingSessionAt(session:Pick<SessionRecord,'status'>,start:number,end:number,now:number){
+ if(session.status!=='planned'&&session.status!=='active')return false;
+ if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return false;
+ // A planned class is upcoming only before its start; an active class remains visible until its end.
+ return session.status==='planned'?start>now:start<=now&&end>now;
+}
 export function getUpcomingSessions(sessions:SessionRecord[],now=Date.now()){
- return sessions.filter(session=>{
-  // Keep an in-progress class visible to its assigned students and teacher until it ends.
-  if(session.status!=='planned'&&session.status!=='active')return false;
-  const start=sessionStartEpoch(session),end=sessionEndEpoch(session);
-  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return false;
-  return session.status==='planned'?start>now:start<=now&&end>now;
- }).sort((a,b)=>sessionStartEpoch(a)-sessionStartEpoch(b));
+ return sessions.filter(session=>isUpcomingSessionAt(session,sessionStartEpoch(session),sessionEndEpoch(session),now))
+  .sort((a,b)=>sessionStartEpoch(a)-sessionStartEpoch(b));
 }
 export function academyTodayKey(timezone?:string){
  if(!timezone)return '';

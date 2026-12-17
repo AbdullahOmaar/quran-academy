@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { loadAcademyPlans, recordPublicHomeEvent, submitPublicInquiry } from './lib/sync'
 import { readLanguage } from './i18n'
+import { calculatePlacementAssessment, placementLevelLabel, placementQuestions, serializePlacementAssessment, type PlacementAnswers } from './lib/placement-assessment'
 
 function uiText(ar:string,en:string){return readLanguage()==='en'?en:ar}
 function languageLocale(){return readLanguage()==='ar'?'ar-EG':'en-US'}
@@ -14,21 +15,79 @@ export function PublicPlans(){
  </div></section>
 }
 export function PublicInquirySection(){
+ const language=readLanguage();
  const [requestType,setRequestType]=useState<'placement'|'contact'>('placement');
- const [name,setName]=useState(''),[contact,setContact]=useState(''),[level,setLevel]=useState<'beginner'|'intermediate'|'advanced'>('beginner'),[message,setMessage]=useState('');
- const [busy,setBusy]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState(false);
- async function submit(event:FormEvent){event.preventDefault();setBusy(true);setError('');setSuccess(false);try{await submitPublicInquiry({requestType,fullName:name,contact,requestedLevel:requestType==='placement'?level:undefined,message});await recordPublicHomeEvent(requestType==='placement'?'placement_submit':'contact_submit');setSuccess(true);setName('');setContact('');setMessage('')}catch{setError(uiText('تعذّر إرسال الطلب حاليًا. راجع البيانات وحاول مرة أخرى.','We could not send your request. Check the details and try again.'))}finally{setBusy(false)}}
- return <section id="placement-request" className="level-assessment-section public-inquiry-section"><div><span className="eyebrow">{uiText('ابدأ رحلتك','Start your journey')}</span><h2>{requestType==='placement'?uiText('نحدد نقطة البداية المناسبة لك','Find your best starting point'):uiText('اطلب التواصل مع الأكاديمية','Contact the academy')}</h2><p>{requestType==='placement'?uiText('اختر وصفًا مبدئيًا لمستواك، وسيراجع فريق الأكاديمية طلبك قبل تحديد المسار المناسب.','Choose an initial description of your level. The academy team will review your request before recommending a path.'):uiText('اترك وسيلة تواصل ورسالتك، وسيصل الطلب إلى إدارة الأكاديمية للمراجعة.','Share your contact details and message for the academy team to review.')}</p><p className="public-inquiry-note">{uiText('الاختيار المبدئي ليس نتيجة اختبار أو تحديدًا نهائيًا للمستوى.','This initial choice is not a test result or a final level assignment.')}</p></div>
- <form className="level-assessment-control public-inquiry-form" onSubmit={submit}>
-  <label>{uiText('نوع الطلب','Request type')}<select value={requestType} onChange={event=>{const next=event.target.value as 'placement'|'contact';setRequestType(next);setError('');void recordPublicHomeEvent(next==='placement'?'placement_start':'contact_submit')}}><option value="placement">{uiText('طلب تحديد مستوى','Level assessment request')}</option><option value="contact">{uiText('طلب تواصل','Contact request')}</option></select></label>
-  <label>{uiText('الاسم','Name')}<input value={name} onChange={event=>setName(event.target.value)} minLength={2} maxLength={100} required autoComplete="name" placeholder={uiText('اكتب اسمك','Your name')}/></label>
-  <label>{uiText('رقم الهاتف أو البريد الإلكتروني','Phone number or email')}<input value={contact} onChange={event=>setContact(event.target.value)} minLength={6} maxLength={120} required autoComplete="email" placeholder={uiText('وسيلة التواصل المناسبة','Your preferred contact')}/></label>
-  {requestType==='placement'?<label>{uiText('مستواك في القراءة والحفظ','Your reading and memorization level')}<select value={level} onChange={event=>setLevel(event.target.value as typeof level)}><option value="beginner">{uiText('أحتاج تأسيسًا في القراءة','I need help with reading basics')}</option><option value="intermediate">{uiText('أقرأ وأحفظ وأحتاج ضبطًا ومراجعة','I can read and memorize, and need refinement')}</option><option value="advanced">{uiText('متقن وأبحث عن تثبيت ومتابعة','I am proficient and want mastery follow-up')}</option></select></label>:<label>{uiText('رسالتك','Your message')}<textarea value={message} onChange={event=>setMessage(event.target.value)} minLength={3} maxLength={500} required rows={3} placeholder={uiText('اكتب كيف يمكننا مساعدتك','Tell us how we can help')}/></label>}
-  {error&&<p className="form-error" role="alert">{error}</p>}{success&&<p className="form-success" role="status">{uiText('وصل طلبك إلى إدارة الأكاديمية للمراجعة.','Your request has been sent to the academy team for review.')}</p>}
-  <button className="btn primary" type="submit" disabled={busy}>{busy?uiText('جارٍ الإرسال…','Sending…'):requestType==='placement'?uiText('إرسال طلب تحديد المستوى','Send level request'):uiText('إرسال طلب التواصل','Send contact request')}</button>
-  <small className="public-inquiry-privacy">{uiText('تُستخدم بيانات التواصل للرد على طلبك فقط، ولا نستخدم أدوات تتبع إعلانية أو معرّفات زوار.','Contact details are used only to respond to your request. No ad trackers or visitor identifiers are used.')}</small>
- </form>
-</section>
+ const [name,setName]=useState(''),[contact,setContact]=useState(''),[message,setMessage]=useState('');
+ const [answers,setAnswers]=useState<PlacementAnswers>({});
+ const [sheetOpen,setSheetOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState(false);
+ const result=calculatePlacementAssessment(answers);
+ function openForm(type:'placement'|'contact'){
+  setRequestType(type);setAnswers({});setMessage('');setError('');setSuccess(false);setSheetOpen(true);
+  if(type==='placement')void recordPublicHomeEvent('placement_start').catch(()=>{});
+ }
+ function closeForm(){setSheetOpen(false);setError('')}
+ useEffect(()=>{
+  if(!sheetOpen)return;
+  const onKeyDown=(event:KeyboardEvent)=>{if(event.key==='Escape')closeForm()};
+  window.addEventListener('keydown',onKeyDown);
+  return()=>window.removeEventListener('keydown',onKeyDown);
+ },[sheetOpen]);
+ async function submit(event:FormEvent){
+  event.preventDefault();setError('');
+  if(requestType==='placement'&&!result){setError(uiText('أجب عن الأسئلة الأربعة أولًا.','Answer all four questions first.'));return}
+  setBusy(true);
+  try{
+   const input=requestType==='placement'&&result
+    ?{requestType:'placement' as const,fullName:name,contact,requestedLevel:result.level,message:serializePlacementAssessment(result,language)}
+    :{requestType:'contact' as const,fullName:name,contact,message};
+   await submitPublicInquiry(input);
+   void recordPublicHomeEvent(requestType==='placement'?'placement_submit':'contact_submit').catch(()=>{});
+   setSuccess(true);setSheetOpen(false);setName('');setContact('');setMessage('');setAnswers({});
+  }catch{
+   setError(uiText('تعذّر إرسال الطلب حاليًا. راجع البيانات وحاول مرة أخرى.','We could not send your request. Check the details and try again.'));
+  }finally{setBusy(false)}
+ }
+ return <section id="placement-request" className="level-assessment-section public-inquiry-section">
+  <div className="level-assessment-copy" style={{gridColumn:'1 / -1',display:'grid',gap:12}}>
+   <span className="eyebrow">{uiText('ابدأ رحلتك','Start your journey')}</span>
+   <h2>{uiText('اعرف نقطة البداية المناسبة لك','Find your best starting point')}</h2>
+   <p>{uiText('جاوب عن أسئلة قصيرة في القراءة والتلاوة والحفظ والتجويد. هتظهر لك نتيجة مبدئية وتقدر تبعتها للأكاديمية للمراجعة.','Answer a few short questions about reading, recitation, memorization and Tajweed. You will see an initial result and can send it to the academy for review.')}</p>
+   <p className="public-inquiry-note">{uiText('النتيجة إرشادية وليست تحديدًا نهائيًا للمستوى؛ فريق الأكاديمية يراجع الطلب قبل اعتماد المسار.','This is a guidance result, not a final placement. The academy team reviews each request before confirming a learning path.')}</p>
+   <div className="level-assessment-actions" style={{display:'grid',gap:10,maxWidth:360}}>
+    <button className="btn primary" type="button" onClick={()=>openForm('placement')}>{uiText('ابدأ تقييم المستوى','Start level assessment')}</button>
+    <button className="btn outline" type="button" onClick={()=>openForm('contact')}>{uiText('اطلب التواصل','Request contact')}</button>
+   </div>
+   {success&&<p className="form-success" role="status">{uiText('وصل طلبك إلى إدارة الأكاديمية للمراجعة.','Your request has been sent to the academy team for review.')}</p>}
+  </div>
+  {sheetOpen&&<>
+   <button className="profile-sheet-backdrop public-assessment-backdrop" type="button" aria-label={uiText('إغلاق النموذج','Close form')} onClick={closeForm}/>
+   <section className="profile-edit-bottom-sheet public-assessment-sheet" role="dialog" aria-modal="true" aria-labelledby="public-assessment-title" dir={language==='ar'?'rtl':'ltr'}>
+    <div className="profile-sheet-grabber"/>
+    <header className="profile-sheet-heading"><b id="public-assessment-title">{requestType==='placement'?uiText('تقييم تحديد المستوى','Level assessment'):uiText('طلب تواصل مع الأكاديمية','Contact the academy')}</b><button type="button" onClick={closeForm} aria-label={uiText('إغلاق','Close')}>×</button></header>
+    <form className="level-assessment-control public-inquiry-form" onSubmit={submit}>
+     <label>{uiText('الاسم','Name')}<input value={name} onChange={event=>setName(event.target.value)} minLength={2} maxLength={100} required autoComplete="name" placeholder={uiText('اكتب اسمك','Your name')}/></label>
+     <label>{uiText('رقم الهاتف أو البريد الإلكتروني','Phone number or email')}<input value={contact} onChange={event=>setContact(event.target.value)} minLength={6} maxLength={120} required autoComplete="email" placeholder={uiText('وسيلة التواصل المناسبة','Your preferred contact')}/></label>
+     {requestType==='placement'?<div className="assessment-questions" style={{display:'grid',gap:12}}>
+      {placementQuestions.map((question,index)=><fieldset className="assessment-question" key={question.id} style={{minWidth:0,margin:0,padding:13,border:'1px solid var(--line,#e4e9e1)',borderRadius:13,background:'var(--paper,#fffefa)'}}>
+       <legend style={{padding:'0 5px',color:'var(--deep,#193d3b)',fontSize:12,fontWeight:800}}>{index+1}. {language==='ar'?question.titleAr:question.titleEn}</legend>
+       <div className="assessment-options" style={{display:'grid',gap:8}}>{question.options.map(option=><label key={option.value} style={{display:'flex',alignItems:'center',gap:9,minWidth:0,padding:'9px 10px',border:'1px solid '+(answers[question.id]===option.value?'#83ad9a':'#e6ebe4'),borderRadius:10,background:answers[question.id]===option.value?'#eef6f0':'#fffefa',cursor:'pointer'}}>
+        <input type="radio" name={'placement-'+question.id} value={option.value} checked={answers[question.id]===option.value} onChange={()=>setAnswers(current=>({...current,[question.id]:option.value as 0|1|2}))} style={{width:17,height:17,minHeight:17,flex:'0 0 17px',margin:0}}/>
+        <span>{language==='ar'?option.labelAr:option.labelEn}</span>
+       </label>)}</div>
+      </fieldset>)}
+      {result&&<div className="level-assessment-result" role="status" aria-live="polite">
+       <b>{uiText('نتيجتك المبدئية: ','Your initial result: ')}{placementLevelLabel(result.level,language)}</b>
+       <p>{uiText('مجموع الإجابات: ','Score: ')}{result.score}/8</p>
+       <small>{uiText('تقدر تحفظ النتيجة بإرسالها للأكاديمية، وسيتم مراجعتها قبل تحديد المستوى النهائي.','Save this result by sending it to the academy. It will be reviewed before final placement.')}</small>
+      </div>}
+     </div>:<label>{uiText('رسالتك','Your message')}<textarea value={message} onChange={event=>setMessage(event.target.value)} minLength={3} maxLength={500} required rows={3} placeholder={uiText('اكتب كيف يمكننا مساعدتك','Tell us how we can help')}/></label>}
+     {error&&<p className="form-error" role="alert">{error}</p>}
+     <button className="btn primary" type="submit" disabled={busy||(requestType==='placement'&&!result)} style={{width:'100%',minHeight:46}}>{busy?uiText('جارٍ الإرسال…','Sending…'):requestType==='placement'?uiText('إرسال النتيجة وحفظ الطلب','Send result and save request'):uiText('إرسال طلب التواصل','Send contact request')}</button>
+     <small className="public-inquiry-privacy">{uiText('تُستخدم بيانات التواصل للرد على طلبك فقط، ولا نستخدم أدوات تتبع إعلانية أو معرّفات زوار.','Contact details are used only to respond to your request. No ad trackers or visitor identifiers are used.')}</small>
+    </form>
+   </section>
+  </>}
+ </section>
 }
 export function PublicFaq(){
  const items=[

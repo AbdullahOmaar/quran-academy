@@ -16,6 +16,7 @@ const HomeFunnelAdmin = lazy(() => import('./HomeFunnelAdmin'))
 const AdminOperationsCenter = lazy(() => import('./AdminOperationsCenter'))
 import { dateKey, formatDigits, formatPendingCount, formatScoreDigits, personInitial, normalizeVerseRange, normalizeJournalText, formatTime, journalDateLabel } from './lib/formatters'
 import { academyDateKey, academyDateLabel, academyDateTimeLabel } from './lib/timezone'
+import { countUnreadNotifications } from './lib/notification-badge'
 import { PublicFaq, PublicInquirySection, PublicPlans } from './PublicSiteSections'
 import {
   BookOpen, ArrowLeft, CalendarDays, Check, CheckCircle2, Search,
@@ -291,7 +292,7 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
  }
  function toggleReminders(){if(remindersEnabled){setRemindersEnabled(false);try{localStorage.setItem('ward-reminders-v1','disabled')}catch{};return}void enableReminders()}
   const visibleNotifications=notifications.filter(n=>n.recipientId==='all'||n.recipientId===user.id||n.recipientId.toLowerCase()===user.email.toLowerCase()).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))
- const unreadNotificationCount=notificationSyncReady?visibleNotifications.filter(n=>!n.readBy.includes(user.id)).length:0
+ const unreadNotificationCount=countUnreadNotifications(notifications,user,notificationSyncReady)
 
  async function markNotificationRead(id:string){if(authNotifications){try{await markAcademyNotificationRead(id);setNotifications(rows=>rows.map(n=>n.id===id?{...n,readBy:[...n.readBy,user.id]}:n))}catch{setNotificationSyncError(uiText('تعذر تحديث حالة الإشعار حاليًا. حاول مرة أخرى لاحقًا.','Could not update the notification right now. Please try again later.'))}return}setNotifications(rows=>rows.map(n=>{const readBy=Array.isArray(n.readBy)?n.readBy:[];return n.id===id&&!readBy.includes(user.id)?{...n,readBy:[...readBy,user.id]}:n}))}
  const nav= user.role==='student'
