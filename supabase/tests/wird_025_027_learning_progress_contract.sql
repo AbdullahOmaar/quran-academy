@@ -63,7 +63,7 @@ begin
   begin
     perform quran_academy.record_session_recitation_error(
       '51000000-0000-4000-8000-000000000001','63000000-0000-4000-8000-000000000013',
-      2,287,'other','Invalid ayah test',1,null,null,null);
+      2::smallint,287::smallint,'other','Invalid ayah test',1,null,null,null);
     raise exception 'WIRD-026 accepted an ayah outside its surah';
   exception when invalid_parameter_value then null;
   end;
