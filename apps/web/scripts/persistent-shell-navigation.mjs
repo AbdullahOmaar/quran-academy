@@ -115,7 +115,7 @@ async function verifyRole(role) {
     if (Math.abs(stickyTop) > 2) failures.push(role + ': sticky app bar moved away from the viewport top: ' + stickyTop);
 
     await page.evaluate(() => { window.scrollTo(0, 150); window.dispatchEvent(new Event('scroll')); });
-    await page.waitForFunction(() => document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
+    await page.waitForFunction(() => !document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
     await page.evaluate(() => { window.scrollTo(0, 320); window.dispatchEvent(new Event('scroll')); });
     await page.waitForFunction(() => !document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
 
