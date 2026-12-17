@@ -61,3 +61,5 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - The teacher's upcoming-session helper text used low-contrast muted color (3.33:1) and rendered at 12px-equivalent; it now uses a stronger muted token fallback and an explicit 12px size.
 - Admin operations card descriptions used low-contrast muted text (3.28:1) and were reduced to 11px on mobile; they now use the stronger muted token fallback and remain at least 12px.
 - Re-run the full axe-core WCAG 2.1 A/AA and 12px audit at 390px for all roles, then repeat desktop 1440px verification before merge/deploy.
+
+- CI rerun must include the accessibility browser journey after the contrast/font-size remediation above.
