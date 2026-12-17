@@ -292,7 +292,7 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
     if(delta<14*60*1000||delta>15*60*1000)continue
     const key=`ward-session-reminder:${user.id}:${session.id}`
     if(authNotifications&&user.role!=='admin'){
-     void enqueueAcademySessionReminder(session.id).then(created=>{if(active&&created)window.dispatchEvent(new Event('ward-notifications-updated'))}).then(created=>{if(active){setReminderSyncError('');if(created)window.dispatchEvent(new Event('ward-notifications-updated'))}}).catch(()=>{if(active)setReminderSyncError(uiText('تعذر جدولة تذكير الحصة حاليًا. ستظل إشعارات الأكاديمية متاحة.','Could not schedule this class reminder. Academy notifications remain available.'))})
+     void enqueueAcademySessionReminder(session.id).then(created=>{if(active){setReminderSyncError('');if(created)window.dispatchEvent(new Event('ward-notifications-updated'))}}).catch(()=>{if(active)setReminderSyncError(uiText('تعذر جدولة تذكير الحصة حاليًا. ستظل إشعارات الأكاديمية متاحة.','Could not schedule this class reminder. Academy notifications remain available.'))})
      continue
     }
     if(reminderClaims.current.has(key))continue
