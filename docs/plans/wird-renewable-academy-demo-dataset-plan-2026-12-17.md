@@ -46,7 +46,7 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 
 ## Acceptance and boundaries
 - Exactly one admin, two teachers, six students, with fake identities only.
-- Today has a completed session, a near-start schedule entry and an evening schedule entry; tomorrow has two; last week has four completed sessions. All default sessions and groups are 60 minutes.
+- Today has a completed session, a near-start schedule entry and an evening schedule entry; tomorrow has two; last week has four completed sessions. All groups and newly scheduled sessions default to 60 minutes; the already-completed morning historical sample retains its recorded 45-minute duration.
 - Each completed session has a teacher assessment, four numeric dimensions, notes and homework.
 - Local weekly memorization plan has partial progress; recitation error log, pending postponement, notifications and six chat threads are populated.
 - Profile posts have relative dates. Playlist contains public educational resources; a teacher-owned intro video remains absent rather than misrepresenting someone else’s video.

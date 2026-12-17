@@ -17,7 +17,8 @@ test('renewable schedule is relative to Cairo and includes required session coun
  const sessions=model.slice(model.indexOf('export const initialSessions:'),model.indexOf('export const seedTimestamp'))
  assert.equal((sessions.match(/status:'completed'/g)||[]).length,5)
  assert.equal((sessions.match(/date:seedDate\(1\)/g)||[]).length,2)
- assert.equal((sessions.match(/duration:60/g)||[]).length,9)
+ assert.equal((sessions.match(/duration:60/g)||[]).length,8)
+ assert.equal((sessions.match(/duration:45/g)||[]).length,1,'only the completed morning historical sample retains 45 minutes')
  assert.ok(sessions.includes("date:seedDate(0)")&&sessions.includes("time:'23:59'"))
 })
 test('every completed fixture session has a teacher assessment and notes',()=>{
