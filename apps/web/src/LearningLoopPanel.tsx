@@ -80,17 +80,17 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
  },[selectedSession])
 
  useEffect(()=>{if(selectedAssignment)loadHomeworkPrivateAttachments(selectedAssignment).then(setAttachments).catch(()=>setProblem(ar('تعذر تحميل المرفقات.','Could not load attachments.')));else setAttachments([])},[selectedAssignment])
- async function run(task:()=>Promise<void>){setBusy(true);setProblem('');setNotice('');try{await task();setNotice(ar('تم الحفظ.','Saved.'));await refresh()}catch{setProblem(ar('تعذر إكمال العملية. لم يتم تأكيد الحفظ؛ حاول مجددًا.','The action could not be completed. Save was not confirmed; please try again.'))}finally{setBusy(false)}}
+ async function run(task:()=>Promise<void>):Promise<boolean>{setBusy(true);setProblem('');setNotice('');try{await task();setNotice(ar('تم الحفظ.','Saved.'));await refresh();return true}catch{setProblem(ar('تعذر إكمال العملية. لم يتم تأكيد الحفظ؛ حاول مجددًا.','The action could not be completed. Save was not confirmed; please try again.'));return false}finally{setBusy(false)}}
  async function createPlan(e:FormEvent){
   e.preventDefault();if(!studentId||!teacherId||!amount||Number(amount)<=0)return
   const requestKey=JSON.stringify({studentId,teacherId,path,amount:Number(amount),unit,startsOn})
   const requestId=pendingPlanId&&pendingPlanKey===requestKey?pendingPlanId:crypto.randomUUID()
   setPendingPlanId(requestId);setPendingPlanKey(requestKey)
-  await run(async()=>{
+  const saved=await run(async()=>{
    const planId=await createStudentLearningPlan({id:requestId,studentId,teacherId,learningPath:path,dailyTargetAmount:Number(amount),dailyTargetUnit:unit,startsOn})
    setSelectedPlan(planId)
-   setPendingPlanId('');setPendingPlanKey('')
   })
+  if(saved){setPendingPlanId('');setPendingPlanKey('')}
  }
  async function saveDay(day:LearningPlanDay){
   await run(async()=>saveLearningPlanDay({planId:day.planId,planDate:day.planDate,plannedAmount:day.plannedAmount,
