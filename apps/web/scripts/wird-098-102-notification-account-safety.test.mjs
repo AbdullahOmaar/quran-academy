@@ -20,6 +20,7 @@ test('WIRD-098 raw database recipients match only the authenticated account or a
  assert.equal(badge.isNotificationForAccount({recipientUserId:null,recipientEmail:null},user),true);
  assert.equal(badge.isNotificationForAccount({recipientUserId:'other-user',recipientEmail:null},user),false);
  assert.equal(badge.isNotificationForAccount({recipientUserId:null,recipientEmail:'other@example.com'},user),false);
+ assert.equal(badge.isNotificationForAccount({recipientUserId:null,recipientEmail:''},{id:'no-email',email:''}),false);
  assert.equal(badge.isNotificationForAccount({recipientUserId:'other-user',recipientEmail:'other@example.com'},user),false);
  assert.equal(badge.isNotificationForAccount({recipientUserId:'other-user',recipientEmail:'student@example.com'},user),true);
 });
