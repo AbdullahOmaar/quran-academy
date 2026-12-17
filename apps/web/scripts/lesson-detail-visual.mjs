@@ -71,7 +71,7 @@ for(const role of ['student','teacher','admin']){
     if(!(await errorTrigger.count()))throw new Error('Teacher lesson is missing the WIRD-026 error trigger.');
     await errorTrigger.click();
     const errorSheet=page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').filter({hasText:/تسجيل خطأ تسميع|Record recitation error/}).first();
-    if(!(await errorSheet.count()))throw new Error('Teacher WIRD-026 Bottom Sheet did not open.');
+    await errorSheet.waitFor({state:'visible',timeout:5000});
     const sheetMetrics=await page.evaluate(()=>{
      const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]');
      const nav=document.querySelector('.mobile-bottom-nav'),form=sheet?.querySelector('form');
