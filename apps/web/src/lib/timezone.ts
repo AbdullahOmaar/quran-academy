@@ -77,3 +77,15 @@ export function academyLocalDateRangeToUtc(startDate:string,endDate:string,timeZ
   endExclusiveUtc:academyLocalDayStartUtc(addAcademyCalendarDays(endDate,1),timeZone)
  }
 }
+
+/** Format a persisted instant in the academy timezone, never the viewer's implicit local zone. */
+export function academyDateTimeLabel(value:string,timeZone:string|undefined,language:'ar'|'en'=readLanguage()):string{
+ if(!timeZone)return localize('التوقيت غير مهيأ.','Timezone not configured.')
+ const instant=new Date(value)
+ if(!Number.isFinite(instant.getTime()))return localize('التاريخ غير متاح.','Date unavailable.')
+ try{
+  return new Intl.DateTimeFormat(language==='en'?'en-US':'ar-EG',{dateStyle:'medium',timeStyle:'short',timeZone}).format(instant)
+ }catch{
+  return localize('التوقيت غير متاح.','Timezone unavailable.')
+ }
+}
