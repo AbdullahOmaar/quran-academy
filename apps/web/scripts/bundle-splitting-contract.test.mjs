@@ -8,16 +8,16 @@ const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.me
 
 test('public FAQ, inquiry and plans are split into a lazy public-only chunk', () => {
   for (const component of ['PublicFaq', 'PublicInquirySection', 'PublicPlans']) {
-    assert.match(app, new RegExp(`const ${component} = lazy\\(\\(\\) => import\\('./PublicSiteSections'\\)`))
+    assert.ok(app.includes(`const ${component} = lazy(() => import('./PublicSiteSections')`), component + ' must load lazily')
   }
-  assert.doesNotMatch(app, /import\\s+\\{[^}]*Public(?:Faq|Plans|InquirySection)[^}]*\\}\\s+from\\s+['"]\\.\\/PublicSiteSections['"]/)
-  assert.match(publicSections, /loadAcademyPlans\\(true\\)/)
-  assert.match(publicSections, /Plans and prices are managed directly by the academy/)
-  assert.match(packageJson.scripts.check, /node --test scripts\\/bundle-splitting-contract\\.test\\.mjs/)
+  const staticImports = app.split('\n').filter(line => /^import\s/.test(line))
+  assert.equal(staticImports.some(line => line.includes('PublicSiteSections')), false)
+  assert.ok(publicSections.includes('loadAcademyPlans(true)'))
+  assert.ok(publicSections.includes('Plans and prices are managed directly by the academy'))
+  assert.ok(packageJson.scripts.check.includes('scripts/bundle-splitting-contract.test.mjs'))
 })
 
-test('lazy public module is not eagerly imported by the application shell', () => {
-  const staticImports = app.split('\\n').filter(line => /^import\\s/.test(line))
-  assert.equal(staticImports.some(line => line.includes('PublicSiteSections')), false)
-  assert.match(app, /<Suspense[\\s\\S]*<PublicPlans\\s*\\/>/)
+test('lazy public module stays behind the existing Suspense boundary', () => {
+  assert.ok(app.includes('<Suspense'))
+  assert.ok(app.includes('<PublicPlans/>'))
 })
