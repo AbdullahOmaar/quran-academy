@@ -301,7 +301,13 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
   refresh()
   document.addEventListener('visibilitychange',onResume)
   window.addEventListener('focus',onResume)
-  const onProfileMedia=(event:Event)=>{const detail=(event as CustomEvent<{userId:string;kind:'avatar'|'cover';url:string}>).detail;if(detail?.userId===user.authUserId&&detail.kind==='avatar')setProfilePhoto(detail.url)}
+  const onProfileMedia=(event:Event)=>{
+   const detail=(event as CustomEvent<{userId:string;kind:'avatar'|'cover';url:string}>).detail
+   if(detail?.userId!==user.authUserId||detail.kind!=='avatar')return
+   setProfilePhoto(detail.url)
+   if(refreshTimer!==undefined)window.clearTimeout(refreshTimer)
+   refreshTimer=detail.url?window.setTimeout(()=>refresh(),55*60*1000):undefined
+  }
   window.addEventListener('ward-profile-media-updated',onProfileMedia)
   return()=>{
    active=false
