@@ -205,6 +205,7 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
 .teacher-overview .teacher-today-card{gap:10px}
 .teacher-today-session{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line,#e5e9e5);min-width:0}
 .teacher-today-session-copy{display:grid;gap:4px;min-width:0}
+.teacher-today-session-copy>span,.teacher-today-session-copy>small,.admin-ops-card p{color:var(--muted-strong,#5b665f)}
 .teacher-today-session-copy>b{font-size:.9rem;line-height:1.45;overflow-wrap:anywhere}
 .teacher-today-session-copy>span,.teacher-today-session-copy>small{font-size:12px;color:#5f6d64;line-height:1.6}
 .teacher-today-session-actions .session-control-btn{font-size:12px;line-height:1.4}
