@@ -66,11 +66,14 @@ test('live postponement proof uses owner-designated disposable session and verif
   assert.match(livePostponement, /LIVE-CI-POSTPONEMENT-/)
   assert.match(livePostponement, /request\(\)\.method\(\) === 'POST'/)
   assert.match(livePostponement, /request\(\)\.method\(\) === 'GET'/)
-  assert.match(livePostponement, /request\(\)\.method\(\) === 'PATCH'/)
+  assert.match(livePostponement, /rpc\/decide_postponement_request/)
+  assert.match(livePostponement, /rpc\/create_postponement_request/)
+  assert.match(livePostponement, /replayedIdempotencyKeyReturnsSameRequest: duplicateId === requestId/)
+  assert.match(livePostponement, /status:'BLOCKED-OWNER'/)
   assert.match(livePostponement, /persistedAfterReload: true/)
   assert.match(livePostponement, /scheduleMutation: 'none/)
-  assert.match(workflow, /Verify live student postponement reaches admin and persists the decision at 390px/)
-  assert.match(workflow, /LIVE_DEMO_POSTPONEMENT_SESSION_ID: \$\{\{ secrets\.LIVE_DEMO_POSTPONEMENT_SESSION_ID \}\}/)
+  assert.match(liveFilledWorkflow, /Verify live student-to-admin atomic postponement, idempotency and reload at 390px/)
+  assert.match(liveFilledWorkflow, /LIVE_DEMO_POSTPONEMENT_SESSION_ID: \$\{\{ secrets\.LIVE_DEMO_POSTPONEMENT_SESSION_ID \}\}/)
 })
 
 test('public plans stay dynamic and the crowded admin editor is a dedicated page',()=>{
