@@ -67,8 +67,8 @@ test('WIRD-099 primary links are declared on the same canonical route descriptor
   }
   assert.match(app, /roleNavigation\[user\.role\]/)
   assert.match(app, /const drawerNav=navItems\.filter\(item=>!item\.primary\)/)
-  assert.match(app, /const primaryNav=navItems
-  assert.match(app, /sort\\(\\(a,b\\)=>a\\.order-b\\.order\\)/)\.flatMap\(item=>item\.primary/)
+  assert.match(app, /const primaryNav=navItems\\.flatMap\\(item=>item\\.primary/)
+  assert.match(app, /sort\\(\\(a,b\\)=>a\\.order-b\\.order\\)/)
   assert.doesNotMatch(app, /const nav= user\.role|const primaryNav=user\.role|primaryPaths/)
 })
 
