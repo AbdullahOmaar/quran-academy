@@ -483,7 +483,7 @@ try{
  await page.goto(origin+'/student?tab=journal',{waitUntil:'domcontentloaded'});await page.locator('.journal-card').first().waitFor();if(await page.getByText('سورة الخصوصية').count())throw new Error('Student can see another student private journal record');
  await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});if(await page.getByText('رسالة خاصة بمريم لا يجب أن يراها يوسف').count())throw new Error('Student can see another student private chat thread');
  await page.goto(origin+'/student?tab=classes',{waitUntil:'domcontentloaded'});
- await check('Student sees completed assigned session',async()=>{await page.getByText('الحصص السابقة').waitFor();await page.getByText('حفظ ومراجعة سورة البقرة').first().waitFor()});
+ await check('Student sees completed assigned session',async()=>{await page.getByText('الحصص السابقة').waitFor();await page.getByText('مراجعة سورة البقرة وإتقان المدود').first().waitFor()});
  await page.goto(origin+'/student?tab=evaluations',{waitUntil:'domcontentloaded'});
  await check('Student sees teacher assessment and submits teacher review',async()=>{
   await page.getByRole('heading',{name:'تقييمات المعلم'}).waitFor();
