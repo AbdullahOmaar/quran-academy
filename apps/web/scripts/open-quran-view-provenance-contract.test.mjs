@@ -9,7 +9,7 @@ const sync = readFileSync(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8
 
 test('open-quran-view MIT notice is scoped to code and never treated as a data licence', () => {
   assert.match(register, /MIT; retain copyright and permission notice/)
-  assert.match(register, /explicitly excludes Quran text/i)
+  assert.match(register, /excludes Quran text, page layout/i)
   assert.match(register, /CC BY 3\.0 plus Tanzil terms/)
   assert.match(register, /CC BY 4\.0/)
   assert.match(register, /KFGQPC EULA/)
