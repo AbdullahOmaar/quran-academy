@@ -591,8 +591,8 @@ try{
   // exercises the supported in-person session mode while preserving the real group roster.
   await scheduleForm.getByLabel('نوع الحصة').selectOption('in_person');
   await scheduleForm.getByLabel('عنوان الحصة').fill('جلسة اختبار صلاحية الجدولة');
-  // Group Noor meets Monday/Wednesday; select the next Monday and preserve its configured teacher/roster.
-  const futureDate=new Date();const daysUntilMonday=(8-futureDate.getDay())%7||7;futureDate.setDate(futureDate.getDate()+daysUntilMonday);
+  // Group Noor meets Sunday/Tuesday/Thursday; select the next Tuesday and preserve its configured teacher/roster.
+  const futureDate=new Date();const daysUntilTuesday=(2-futureDate.getDay()+7)%7||7;futureDate.setDate(futureDate.getDate()+daysUntilTuesday);
   const dateValue=`${futureDate.getFullYear()}-${String(futureDate.getMonth()+1).padStart(2,'0')}-${String(futureDate.getDate()).padStart(2,'0')}`;
   await scheduleForm.getByLabel('التاريخ').fill(dateValue);
   await scheduleForm.getByLabel('الوقت').fill('22:30');
