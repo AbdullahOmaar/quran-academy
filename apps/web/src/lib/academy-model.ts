@@ -60,7 +60,7 @@ export const initialSessions:SessionRecord[]=[
  {id:'session-008',title:'إتقان مخارج الحروف',student:'خالد سمير',studentId:'s5',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',groupId:'group-noor',groupName:'حلقة النور',date:seedDate(4),time:'19:00',duration:60,academyTimezone:'Africa/Cairo',mode:'online',meetingUrl:'',status:'planned'},
  {id:'session-009',title:'مراجعة وتثبيت الحفظ',student:'سارة محمود',studentId:'s4',students:['يوسف محمد','سارة محمود','مريم علي'],studentIds:['s1','s4','s2'],teacher:'الشيخ حسن علي',teacherId:'t3',groupId:'group-itqan',groupName:'حلقة الإتقان',date:seedDate(6),time:'16:00',duration:60,academyTimezone:'Africa/Cairo',mode:'in_person',meetingUrl:'',status:'planned'}
 ];
-export const seedTimestamp=(offset:number,time='19:05')=>new Date(seedDate(offset)+'T'+time+':00').toISOString();
+export const seedTimestamp=(offset:number,time='19:05')=>new Date(seedDate(offset)+'T'+time+':00+02:00').toISOString();
 export const initialAttendance:AttendanceRecord[]=[
  {id:'att-001',sessionId:'session-006',student:'يوسف محمد',studentId:'s1',status:'present',markedAt:seedTimestamp(-2)},
  {id:'att-002',sessionId:'session-006',student:'عمر خالد',studentId:'s3',status:'present',markedAt:seedTimestamp(-2)},

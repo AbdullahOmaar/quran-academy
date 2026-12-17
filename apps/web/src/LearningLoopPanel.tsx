@@ -11,10 +11,11 @@ import {
   type LearningPlanDay, type LearningSessionSummary, type HalaqaLearningProgress, type MushafPositionCheckpoint, type StudentLearningPlan,
 } from './lib/sync'
 import type { LearningHomework } from './lib/sync'
+import { seedDate, seedTimestamp } from './lib/academy-model'
 
 type Role='student'|'teacher'|'admin'
 type Person={id:string;name:string;role:'طالب'|'معلم';active?:boolean}
-type Props={user:{id:string;name:string;role:Role};people:Person[];assignedStudentIds:string[];homework:LearningHomework[];academyTimezone?:string;onChanged:()=>Promise<void>}
+type Props={user:{id:string;name:string;role:Role};people:Person[];assignedStudentIds:string[];homework:LearningHomework[];academyTimezone?:string;demo?:boolean;onChanged:()=>Promise<void>}
 const ar=(a:string,e:string)=>document.documentElement.lang==='en'?e:a
 const field:React.CSSProperties={width:'100%',minWidth:0,padding:'10px 12px',border:'1px solid var(--line)',borderRadius:10,background:'var(--paper,#fffefa)',color:'var(--deep,#193d3b)',font:'inherit'}
 const primary:React.CSSProperties={border:0,borderRadius:10,padding:'10px 14px',background:'var(--teal,#087477)',color:'var(--paper,#fffefa)',font:'inherit',fontWeight:700,cursor:'pointer'}
@@ -22,8 +23,26 @@ const secondary:React.CSSProperties={border:'1px solid var(--line)',borderRadius
 function Section({title,children}:{title:string;children:React.ReactNode}){return <section style={{border:'1px solid var(--line)',borderRadius:16,padding:16,background:'var(--paper,#fffefa)',display:'grid',gap:12,minWidth:0}}><h2 style={{fontSize:17,margin:0}}>{title}</h2>{children}</section>}
 function Label({title,children}:{title:string;children:React.ReactNode}){return <label style={{display:'grid',gap:6,minWidth:0,fontSize:13,color:'var(--muted)'}}><span>{title}</span>{children}</label>}
 const sizeLabel=(n:number)=>n<1024*1024?Math.ceil(n/1024)+' KB':(n/1024/1024).toFixed(1)+' MB'
+const DEMO_LEARNING_STORE='ward-learning-loop-v2'
+function readDemoLearning(){
+ const seed=()=>{
+  const planId='learning-plan-youssef',assessmentId='learning-assessment-youssef',sessionId='session-today-done'
+  return {
+   plans:[{id:planId,studentId:'s1',teacherId:'t1',learningPath:'memorization' as const,dailyTargetAmount:5,dailyTargetUnit:'ayah' as const,startsOn:seedDate(-3),endsOn:null,isActive:true}],
+   days:Array.from({length:7},(_,i)=>({id:'learning-day-'+i,planId,planDate:seedDate(i-3),plannedAmount:5,completedAmount:i===0?5:i===1?3:0,status:(i===0?'completed':'planned') as 'completed'|'planned',rescheduledTo:null,learnerNote:i===1?'أتممت ثلاث آيات وسأكمل الباقي بعد المراجعة.':null,sessionId:i===3?sessionId:null,assessmentId:i===3?assessmentId:null})),
+   assessments:[{id:assessmentId,studentId:'s1',teacherId:'t1',createdAt:seedTimestamp(0,'10:00'),overallScore:94}],
+   errors:[{id:'learning-error-1',assessmentId,surahId:2,ayahNumber:4,category:'tajweed',repeatCount:2,correctionPlan:'إعادة موضع المد الطبيعي مع العدّ بهدوء، ثم التسميع دون استعجال.',studentFeedback:'لاحظت الفرق بعد التكرار.',createdAt:seedTimestamp(0,'10:05')},{id:'learning-error-2',assessmentId,surahId:2,ayahNumber:5,category:'pause',repeatCount:1,correctionPlan:'الوقف على رأس الآية ثم البدء بما بعدها.',studentFeedback:'سأراجع موضع الوقف قبل الحصة القادمة.',createdAt:seedTimestamp(0,'10:06')}],
+   sessions:[{id:sessionId,studentId:'s1',teacherId:'t1',title:'مراجعة سورة البقرة وإتقان المدود',startsAt:seedTimestamp(0,'09:00'),status:'completed'}],
+   sessionOptions:[{id:sessionId,studentId:'s1',teacherId:'t1',title:'مراجعة سورة البقرة وإتقان المدود',startsAt:seedTimestamp(0,'09:00'),status:'completed'}],
+   progress:[{halaqaId:'group-noor',halaqaName:'حلقة النور',studentId:'s1',attendanceTotal:5,attendancePresent:5,assessmentCount:5,plannedWirdDays:7,completedWirdDays:2,errorCount:2}]
+  }
+ }
+ try{const raw=localStorage.getItem(DEMO_LEARNING_STORE);if(raw){const saved=JSON.parse(raw);if(saved?.version===2&&saved.data)return saved.data}}catch{}
+ const data=seed();try{localStorage.setItem(DEMO_LEARNING_STORE,JSON.stringify({version:2,data}))}catch{}return data
+}
+function writeDemoLearning(data:unknown){try{localStorage.setItem(DEMO_LEARNING_STORE,JSON.stringify({version:2,data}))}catch{}}
 const errorLabel=(kind:string)=>({forgetting:ar('نسيان','Forgetting'),tajweed:ar('تجويد','Tajweed'),articulation:ar('مخرج','Articulation'),pause:ar('وقف','Stopping'),other:ar('أخرى','Other')} as Record<string,string>)[kind]||kind
-export default function LearningLoopPanel({user,people,assignedStudentIds,homework,academyTimezone,onChanged}:Props){
+export default function LearningLoopPanel({user,people,assignedStudentIds,homework,academyTimezone,demo=false,onChanged}:Props){
  useLanguage()
  const [plans,setPlans]=useState<StudentLearningPlan[]>([]),[days,setDays]=useState<LearningPlanDay[]>([]),[pendingPlanId,setPendingPlanId]=useState(''),[pendingPlanKey,setPendingPlanKey]=useState('')
  const [planSheetOpen,setPlanSheetOpen]=useState(false),[errorSheetOpen,setErrorSheetOpen]=useState(false)
@@ -51,6 +70,7 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
  async function refresh(){
   setProblem('')
   try{
+   if(demo){const data=readDemoLearning();setPlans(data.plans);setDays(data.days);setAssessments(data.assessments);setErrors(data.errors);setSessions(data.sessions);setSessionOptions(data.sessionOptions);setProgress(data.progress);if(!selectedSession&&data.sessions[0])setSelectedSession(data.sessions[0].id);if(!selectedPlan&&data.plans[0])setSelectedPlan(data.plans[0].id);if(!selectedAssessment&&data.assessments[0])setSelectedAssessment(data.assessments[0].id);if(!studentId&&students[0])setStudentId(students[0].id);if(!teacherId&&teachers[0])setTeacherId(teachers[0].id);setAcademyDefault({amount:5,unit:'ayah'});setDefaultAmount('5');setDefaultUnit('ayah');return}
    const [p,a,e,sessionRows,optionRows,progressRows]=await Promise.all([loadStudentLearningPlans(user.role==='student'?user.id:undefined),loadLearningAssessments(user.role==='student'?user.id:undefined),loadLearningAssessmentErrors(user.role==='student'?user.id:undefined),loadLearningSessions(),loadLearningSessionOptions(),loadHalaqaLearningProgress()])
    setPlans(p);setAssessments(a);setErrors(e);setSessions(sessionRows);setSessionOptions(optionRows);setProgress(progressRows)
    if(!selectedSession&&sessionRows[0])setSelectedSession(sessionRows[0].id)
@@ -60,10 +80,11 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
    if(!teacherId&&teachers[0])setTeacherId(teachers[0].id)
   }catch{setProblem(ar('تعذر تحميل مسارات التعلّم حاليًا. حاول لاحقًا.','Learning plans are temporarily unavailable. Please try again later.'))}
  }
- useEffect(()=>{void refresh()},[user.id])
+ useEffect(()=>{void refresh()},[user.id,demo])
  useEffect(()=>{if(academyTimezone&&!startDateTouched)setStartsOn(academyDateKey(new Date(),academyTimezone))},[academyTimezone,startDateTouched])
- useEffect(()=>{if(selectedPlan)loadLearningPlanDays(selectedPlan).then(setDays).catch(()=>setProblem(ar('تعذر تحميل خطة الأسبوع.','Could not load this week’s plan.')));else setDays([])},[selectedPlan])
+ useEffect(()=>{if(!selectedPlan){setDays([]);return}if(demo){setDays(readDemoLearning().days.filter((day:LearningPlanDay)=>day.planId===selectedPlan));return}loadLearningPlanDays(selectedPlan).then(setDays).catch(()=>setProblem(ar('تعذر تحميل خطة الأسبوع.','Could not load this week’s plan.')))},[selectedPlan,demo])
  useEffect(()=>{
+  if(demo){setCheckpoint(null);setLivePosition(null);setCheckpointLoaded(true);setConnection('UNAVAILABLE');return}
   if(!selectedSession){setCheckpoint(null);setLivePosition(null);setCheckpointLoaded(false);return}
   let active=true,stop:(()=>void)|undefined
   setConnection('CONNECTING');setCheckpointLoaded(false)
@@ -79,9 +100,9 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
    setPositionSurah(String(position.surahId));setPositionAyah(String(position.ayahNumber))
   },status=>{if(active)setConnection(status)}).then(unsubscribe=>{if(active)stop=unsubscribe;else unsubscribe()}).catch(()=>{if(active)setConnection('UNAVAILABLE')})
   return()=>{active=false;stop?.()}
- },[selectedSession])
+ },[selectedSession,demo])
 
- useEffect(()=>{if(selectedAssignment)loadHomeworkPrivateAttachments(selectedAssignment).then(setAttachments).catch(()=>setProblem(ar('تعذر تحميل المرفقات.','Could not load attachments.')));else setAttachments([])},[selectedAssignment])
+ useEffect(()=>{if(demo||!selectedAssignment){setAttachments([]);return}loadHomeworkPrivateAttachments(selectedAssignment).then(setAttachments).catch(()=>setProblem(ar('تعذر تحميل المرفقات.','Could not load attachments.')))},[selectedAssignment,demo])
  async function run(task:()=>Promise<void>):Promise<boolean>{setBusy(true);setProblem('');setNotice('');try{await task();setNotice(ar('تم الحفظ.','Saved.'));await refresh();return true}catch{setProblem(ar('تعذر إكمال العملية. لم يتم تأكيد الحفظ؛ حاول مجددًا.','The action could not be completed. Save was not confirmed; please try again.'));return false}finally{setBusy(false)}}
  async function createPlan(e:FormEvent){
   e.preventDefault();if(!studentId||!teacherId||!amount||Number(amount)<=0)return
@@ -89,6 +110,7 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
   const requestId=pendingPlanId&&pendingPlanKey===requestKey?pendingPlanId:crypto.randomUUID()
   setPendingPlanId(requestId);setPendingPlanKey(requestKey)
   const saved=await run(async()=>{
+   if(demo){const data=readDemoLearning(),planId='local-plan-'+requestId;const nextPlan={id:planId,studentId,teacherId,learningPath:path,dailyTargetAmount:Number(amount),dailyTargetUnit:unit,startsOn,endsOn:null,isActive:true};const nextDays=Array.from({length:7},(_,i)=>({id:planId+'-day-'+i,planId,planDate:seedDate(i),plannedAmount:Number(amount),completedAmount:0,status:'planned' as const,rescheduledTo:null,learnerNote:null,sessionId:null,assessmentId:null}));writeDemoLearning({...data,plans:[nextPlan,...data.plans],days:[...data.days,...nextDays]});setSelectedPlan(planId);return}
    const planId=await createStudentLearningPlan({id:requestId,studentId,teacherId,learningPath:path,dailyTargetAmount:Number(amount),dailyTargetUnit:unit,startsOn})
    setSelectedPlan(planId)
   })
@@ -96,15 +118,12 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
   if(saved)setPlanSheetOpen(false)
  }
  async function saveDay(day:LearningPlanDay){
-  await run(async()=>saveLearningPlanDay({planId:day.planId,planDate:day.planDate,plannedAmount:day.plannedAmount,
-   completedAmount:Number(completed[day.id]??day.completedAmount),status:reschedule[day.id]?'rescheduled':(Number(completed[day.id]??day.completedAmount)>=day.plannedAmount?'completed':'planned'),
-   rescheduledTo:reschedule[day.id]||null,learnerNote:day.learnerNote,
-   sessionId:dayLinks[day.id]?dayLinks[day.id].sessionId||null:day.sessionId,assessmentId:dayLinks[day.id]?dayLinks[day.id].assessmentId||null:day.assessmentId}))
+  await run(async()=>{if(demo){const data=readDemoLearning();const next=data.days.map((row:LearningPlanDay)=>row.id===day.id?{...row,completedAmount:Number(completed[day.id]??day.completedAmount),status:reschedule[day.id]?'rescheduled':(Number(completed[day.id]??day.completedAmount)>=day.plannedAmount?'completed':'planned'),rescheduledTo:reschedule[day.id]||null,sessionId:dayLinks[day.id]?dayLinks[day.id].sessionId||null:day.sessionId,assessmentId:dayLinks[day.id]?dayLinks[day.id].assessmentId||null:day.assessmentId}:row);writeDemoLearning({...data,days:next});return}await saveLearningPlanDay({planId:day.planId,planDate:day.planDate,plannedAmount:day.plannedAmount,completedAmount:Number(completed[day.id]??day.completedAmount),status:reschedule[day.id]?'rescheduled':(Number(completed[day.id]??day.completedAmount)>=day.plannedAmount?'completed':'planned'),rescheduledTo:reschedule[day.id]||null,learnerNote:day.learnerNote,sessionId:dayLinks[day.id]?dayLinks[day.id].sessionId||null:day.sessionId,assessmentId:dayLinks[day.id]?dayLinks[day.id].assessmentId||null:day.assessmentId})})
  }
  async function createError(e:FormEvent){
   e.preventDefault();if(!selectedAssessment||!errorSurah||!errorAyah)return
   const assessment=assessments.find(x=>x.id===selectedAssessment);if(!assessment)return
-  const saved=await run(async()=>{await createLearningAssessmentError({assessmentId:selectedAssessment,surahId:Number(errorSurah),ayahNumber:Number(errorAyah),category:errorKind,
+  const saved=await run(async()=>{if(demo){const data=readDemoLearning();const next={id:'local-error-'+crypto.randomUUID(),assessmentId:selectedAssessment,surahId:Number(errorSurah),ayahNumber:Number(errorAyah),category:errorKind,repeatCount:Number(repeatCount)||1,correctionPlan:correction||null,studentFeedback:studentFeedback||null,createdAt:new Date().toISOString()};writeDemoLearning({...data,errors:[next,...data.errors]});setCorrection('');setStudentFeedback('');setPrivateNote('');return}await createLearningAssessmentError({assessmentId:selectedAssessment,surahId:Number(errorSurah),ayahNumber:Number(errorAyah),category:errorKind,
    correctionPlan:correction,studentFeedback,repeatCount:Number(repeatCount)||1,privateNote,teacherId:assessment.teacherId});setCorrection('');setStudentFeedback('');setPrivateNote('')})
   if(saved)setErrorSheetOpen(false)
  }

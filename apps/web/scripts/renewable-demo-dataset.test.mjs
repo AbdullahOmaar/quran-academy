@@ -1,0 +1,50 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const model=readFileSync('src/lib/academy-model.ts','utf8')
+const app=readFileSync('src/App.tsx','utf8')
+const loop=readFileSync('src/LearningLoopPanel.tsx','utf8')
+const plans=readFileSync('src/PlansAdmin.tsx','utf8')
+test('renewable role fixture has exactly one admin, two teachers and six students',()=>{
+ const users=model.slice(model.indexOf('export const demoUsers:'),model.indexOf('export const defaultAvatars'))
+ assert.equal((users.match(/role:'admin'/g)||[]).length,1)
+ assert.equal((users.match(/role:'teacher'/g)||[]).length,2)
+ assert.equal((users.match(/role:'student'/g)||[]).length,6)
+ for(const handle of ['youssef.m','maryam.a','omar.k','sara.m','khaled.s','layla.a','ahmed.hafs','nour.bayan','wird.admin'])assert.ok(users.includes('username:\''+handle+'\''),'missing clean handle '+handle)
+})
+test('renewable schedule is relative to Cairo and includes required session counts',()=>{
+ assert.ok(model.includes("timeZone:'Africa/Cairo'"))
+ const sessions=model.slice(model.indexOf('export const initialSessions:'),model.indexOf('export const seedTimestamp'))
+ assert.equal((sessions.match(/status:'completed'/g)||[]).length,5)
+ assert.equal((sessions.match(/date:seedDate\(1\)/g)||[]).length,2)
+ assert.equal((sessions.match(/duration:60/g)||[]).length,9)
+ assert.ok(sessions.includes("date:seedDate(0)")&&sessions.includes("time:'23:59'"))
+})
+test('every completed fixture session has a teacher assessment and notes',()=>{
+ const sessions=model.slice(model.indexOf('export const initialSessions:'),model.indexOf('export const seedTimestamp'))
+ const assessments=model.slice(model.indexOf('export const initialAssessments:'),model.indexOf('export const initialTeacherReviews'))
+ for(const id of ['session-today-done','session-lastweek-1','session-lastweek-2','session-lastweek-3','session-lastweek-4'])assert.ok(assessments.includes("sessionId:'"+id+"'"),'missing assessment for '+id)
+ assert.equal((assessments.match(/note:'/g)||[]).length,5)
+})
+test('local demo has postponement, notifications, six chat threads and does not write hosted data',()=>{
+ assert.ok(model.includes('initialPostponements')&&model.includes("status:'pending'"))
+ assert.equal((model.match(/recipientId:'s[1-6]'/g)||[]).length,3)
+ const chat=model.slice(model.indexOf('export function loadInitialChatThreads'),model.indexOf('export const initialGroups'))
+ for(let i=1;i<=6;i++)assert.ok(chat.includes('s'+i+':'),'missing chat for s'+i)
+ assert.ok(app.includes('demoUser?initialPostponements:[]'))
+ assert.ok(app.includes('initialNotifications.filter(item=>item.recipientId===user.id)'))
+ assert.ok(loop.includes('if(demo){const data=readDemoLearning()'))
+ assert.ok(loop.includes("setConnection('UNAVAILABLE')"),'fixture must not claim realtime Mushaf sync')
+})
+test('demo package names/descriptions do not invent or publish prices',()=>{
+ assert.ok(plans.includes('presentationPlans'))
+ assert.ok(plans.includes("demo?'قيد التحديث'"))
+ assert.ok(plans.includes('if(demo)return'))
+ assert.ok(app.includes('demo={user.email.endsWith(\'@ward.demo\')}'))
+})
+test('customer-facing quick access copy does not expose DEMO terminology',()=>{
+ assert.ok(!app.includes('حسابات الدخول التجريبية'))
+ assert.ok(!app.includes('دخول سريع للتجربة'))
+ assert.ok(!app.includes('Demo sign-in accounts'))
+ assert.ok(!app.includes('Quick demo access'))
+})
