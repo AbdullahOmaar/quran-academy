@@ -279,10 +279,37 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
   setProfileMediaError('')
   if(!user.authUserId)return
   let active=true
-  void loadAccountMedia('avatar').then(url=>{if(active)setProfilePhoto(url||defaultAvatarFor(user.email))}).catch(()=>{if(active)setProfileMediaError(uiText('صورة الحساب غير متاحة حاليًا. ستتوفر بعد تهيئة التخزين الآمن.','Profile photo is temporarily unavailable until secure storage is configured.'))})
+  let refreshing=false
+  let refreshTimer:number|undefined
+  const refresh=()=>{
+   if(refreshing)return
+   refreshing=true
+   void loadAccountMedia('avatar').then(url=>{
+    if(!active)return
+    setProfilePhoto(url||defaultAvatarFor(user.email))
+    setProfileMediaError('')
+    if(refreshTimer!==undefined)window.clearTimeout(refreshTimer)
+    refreshTimer=url?window.setTimeout(()=>refresh(),55*60*1000):undefined
+   }).catch(()=>{
+    if(active){
+     setProfilePhoto(defaultAvatarFor(user.email))
+     setProfileMediaError(uiText('صورة الحساب غير متاحة حاليًا. ستتوفر بعد تهيئة التخزين الآمن.','Profile photo is temporarily unavailable until secure storage is configured.'))
+    }
+   }).finally(()=>{refreshing=false})
+  }
+  const onResume=()=>{if(document.visibilityState==='visible')refresh()}
+  refresh()
+  document.addEventListener('visibilitychange',onResume)
+  window.addEventListener('focus',onResume)
   const onProfileMedia=(event:Event)=>{const detail=(event as CustomEvent<{userId:string;kind:'avatar'|'cover';url:string}>).detail;if(detail?.userId===user.authUserId&&detail.kind==='avatar')setProfilePhoto(detail.url)}
   window.addEventListener('ward-profile-media-updated',onProfileMedia)
-  return()=>{active=false;window.removeEventListener('ward-profile-media-updated',onProfileMedia)}
+  return()=>{
+   active=false
+   if(refreshTimer!==undefined)window.clearTimeout(refreshTimer)
+   document.removeEventListener('visibilitychange',onResume)
+   window.removeEventListener('focus',onResume)
+   window.removeEventListener('ward-profile-media-updated',onProfileMedia)
+  }
  },[user.authUserId,user.email])
  async function saveProfilePhoto(event:ChangeEvent<HTMLInputElement>){
   const file=event.currentTarget.files?.[0]
