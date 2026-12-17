@@ -100,7 +100,7 @@ test('WIRD-090 UI submits a question result through the existing inquiry contrac
  assert.match(ui,/إرسال النتيجة وحفظ الطلب/);
  assert.match(ui,/role="dialog" aria-modal="true"/);
  assert.match(ui,/profile-edit-bottom-sheet public-assessment-sheet/);
- assert.match(sync,/p_message:input\.message\?\?' '/);
+ assert.match(sync,/p_message:input\.message\?\?''/);
  assert.match(migration,/message text not null default '' check\(char_length\(message\)<=500\)/);
  assert.match(styles,/\.public-assessment-sheet/);
  assert.match(styles,/overflow-y:auto/);
