@@ -783,18 +783,33 @@ export async function signOutAcademy(): Promise<void> {
 }
 
 export function SyncIndicator() {
-  // Keep background synchronization mounted without rendering a status badge.
+  // Keep queue delivery and normalized workspace refresh mounted without rendering a badge.
   useEffect(() => {
-    const sync = async () => { await flushLocalOutbox(); await flushTypedOutbox() }
+    let syncing = false
+    const sync = async () => {
+      if (syncing || document.visibilityState !== 'visible') return
+      syncing = true
+      try {
+        await flushLocalOutbox()
+        await flushTypedOutbox()
+        // Other authenticated devices refresh their normalized workspace snapshot
+        // through this signal; the event carries no data and cannot bypass RLS.
+        window.dispatchEvent(new Event('ward-workspace-refresh'))
+      } finally {
+        syncing = false
+      }
+    }
     void sync()
     const timer = window.setInterval(() => { void sync() }, 15000)
     const onOnline = () => { void sync() }
     const onVisibility = () => { if (document.visibilityState === 'visible') void sync() }
     window.addEventListener('online', onOnline)
+    window.addEventListener('focus', onOnline)
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       window.clearInterval(timer)
       window.removeEventListener('online', onOnline)
+      window.removeEventListener('focus', onOnline)
       document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [])

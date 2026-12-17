@@ -114,3 +114,14 @@ test('scheduled reminders stay inside the app and operations expose no retired r
   assert.match(app, /setNotifications\(rows=>\[\{id:key,recipientId:user.id,title,body,createdAt:new Date\(\)\.toISOString\(\),readBy:\[\]\}/, 'Session reminders must be added to the in-app notification center');
   assert.doesNotMatch(operations, /role\s*===\s*['"]guardian['"]/, 'Retired guardian role must not remain in typed-operation runtime rules');
 });
+
+test('active authenticated devices refresh normalized server state after bounded sync polling', () => {
+  const sync = readFileSync(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  const indicator = sync.slice(sync.indexOf('export function SyncIndicator'), sync.indexOf('export type SyncedAcademyInvoice'));
+  assert.match(indicator, /await flushLocalOutbox\(\)[\s\S]*await flushTypedOutbox\(\)[\s\S]*dispatchEvent\(new Event\('ward-workspace-refresh'\)\)/);
+  assert.match(indicator, /setInterval\(\(\) => \{ void sync\(\) \}, 15000\)/);
+  assert.match(indicator, /addEventListener\('focus', onOnline\)/);
+  assert.match(app, /if\(!authConfigured\|\|!user\|\|demoUser\)return;const refresh=\(\)=>setWorkspaceReloadKey\(value=>value\+1\);window\.addEventListener\('ward-workspace-refresh',refresh\)/);
+  assert.match(app, /loadAcademyWorkspaceSnapshot\(\)/);
+});
