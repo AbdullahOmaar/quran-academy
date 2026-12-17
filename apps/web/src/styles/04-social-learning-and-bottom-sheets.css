@@ -1,5 +1,8 @@
 /* Private academic-profile social media: account-scoped posts and curated video media. */
 .fb-social-stack{display:grid;gap:14px;min-width:0}
+.fb-social-privacy-note{display:grid;gap:4px;padding:11px 13px;border:1px solid #e4e9df;border-radius:11px;background:#f7f9f5;color:#607368;font-size:10px;line-height:1.8}
+.fb-social-privacy-note b{color:#365448;font-size:10px}
+.fb-social-privacy-note span{overflow-wrap:anywhere}
 .fb-social-section{min-width:0}
 .fb-social-form{display:grid;gap:9px;margin-top:14px;padding:13px;border:1px solid #e7ece7;border-radius:12px;background:#f8faf8}
 .fb-social-form label{font-size:10px;font-weight:700;color:#486258}
@@ -24,6 +27,8 @@
 .fb-social-video-title b{font-size:11px;color:#29453d}
 .fb-social-remove{width:32px;height:32px;flex:0 0 32px;border:1px solid #e6e9e3;border-radius:9px;background:transparent;color:#718078;display:grid;place-items:center}
 body[data-theme="dark"] .fb-social-form{background:#142820;border-color:#344b42}
+body[data-theme="dark"] .fb-social-privacy-note{background:#142820;border-color:#344b42;color:#c2d2c7}
+body[data-theme="dark"] .fb-social-privacy-note b{color:#e5eee8}
 body[data-theme="dark"] .fb-social-form label,body[data-theme="dark"] .fb-social-post-head b,body[data-theme="dark"] .fb-social-video-title b,body[data-theme="dark"] .fb-social-empty b{color:#e5eee8}
 body[data-theme="dark"] .fb-social-form input,body[data-theme="dark"] .fb-social-form textarea{background:#1a302a;border-color:#42594e;color:#e5eee8}
 body[data-theme="dark"] .fb-social-post,body[data-theme="dark"] .fb-social-video{border-color:#344b42}
