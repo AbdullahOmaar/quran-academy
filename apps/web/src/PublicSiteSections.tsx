@@ -23,7 +23,7 @@ export function PublicInquirySection(){
  const result=calculatePlacementAssessment(answers);
  function openForm(type:'placement'|'contact'){
   setRequestType(type);setAnswers({});setMessage('');setError('');setSuccess(false);setSheetOpen(true);
-  void recordPublicHomeEvent(type==='placement'?'placement_start':'contact_submit').catch(()=>{});
+  if(type==='placement')void recordPublicHomeEvent('placement_start').catch(()=>{});
  }
  function closeForm(){setSheetOpen(false);setError('')}
  useEffect(()=>{
@@ -57,7 +57,7 @@ export function PublicInquirySection(){
     <button className="btn primary" type="button" onClick={()=>openForm('placement')}>{uiText('ابدأ تقييم المستوى','Start level assessment')}</button>
     <button className="btn outline" type="button" onClick={()=>openForm('contact')}>{uiText('اطلب التواصل','Request contact')}</button>
    </div>
-   {success&&<p className="form-success" role="status">{uiText('وصل طلبك ونتيجة التقييم إلى إدارة الأكاديمية للمراجعة.','Your request and assessment result have been sent to the academy team for review.')}</p>}
+   {success&&<p className="form-success" role="status">{uiText('وصل طلبك ونتيجة التقييم إلى إدارة الأكاديمية للمراجعة.','Your request has been sent to the academy team for review.')}</p>}
   </div>
   {sheetOpen&&<>
    <button className="profile-sheet-backdrop public-assessment-backdrop" type="button" aria-label={uiText('إغلاق النموذج','Close form')} onClick={closeForm}/>
