@@ -1,65 +1,75 @@
-# WIRD-083 — surface audit and clean-schema parity plan
+# WIRD-083 — interactive calendar and notification acceptance plan
 
 Date: 2026-12-17
 Base: `main` at `b0fa7058e19e942d3e57d6892e40502bcd7e10f7`
 Branch: `fix/wird-083-schema-parity`
-Status: implementation plan, written before application/schema edits.
+Status: corrected audit plan, before implementation.
 
-## Confirmed defect
+## Audit correction: schema baseline is intentional
 
-The ordered migration `20261216180000_wird_053_057_chat_reminders_privacy_reviews.sql` contains the WIRD-053..057 guarantees for session reminders, profile-content privacy/moderation, and teacher reviews. The canonical clean schema `supabase/schema.sql` does not contain these definitions:
-- server-side `enqueue_session_reminder` and its participant/time-window/idempotency rules;
-- owner-only unpublished profile-post/video insert policies and publication guard triggers;
-- the strict `students submit completed session teacher reviews` policy, scoped read policy, and duplicate-review trigger.
+The first pass noticed that `supabase/schema.sql` does not contain objects added by WIRD-053..057. Follow-up inspection of `supabase/README.md` and `.github/workflows/migrate.yml` establishes that this is intentional layering:
+- `schema.sql` is the canonical clean-install bootstrap copy used by CI, not the fully migrated latest schema.
+- Versioned SQL in `supabase/migrations/` is applied after bootstrap.
+- The migration workflow is deliberately manual/opt-in during project transfer.
+- `database-schema.yml` validates both the bootstrap and a separate clean ordered migration chain; the WIRD-053..057 contract is run after that migration chain.
 
-Instead, `schema.sql` retains the older `students submit teacher reviews` insert policy, which checks only that the row's student belongs to the authenticated user and academy. It does not bind the review to that student's exact completed session and assigned teacher. The migration chain replaces this policy with the stricter rule.
+Therefore the absence of WIRD-053..057 objects from the bootstrap alone is not a confirmed defect. No schema change will be made on that assumption. No hosted Supabase operation is authorized or needed.
 
-The database workflow runs the WIRD-053..057 SQL contract after the ordered migration chain, but does not run it in the clean-`schema.sql` phase. Thus the two supported schema-construction paths are not held to the same WIRD-053..057 contract.
+## Confirmed gap: calendar interaction acceptance coverage
 
-This is a source/migration parity defect. It is not evidence that the currently hosted production database is misconfigured; no hosted database has been queried or changed.
+The calendar component implements day/week/month and list/calendar modes, but the existing browser scenario only captures the calendar route in the responsive matrix; it does not actually click through and assert all view transitions, selected-day behavior, or the list/calendar switch. Existing source-contract tests prove the control names and month-boundary clamp, but are not a browser behavior test.
 
-## Scope
+The notification popover is geometrically checked at 390px by `bottom-sheet-visual.mjs`, and the unread dot is source-checked, but the end-to-end role scenario does not assert the empty-inbox state and bell open/close behavior.
 
-### WIRD-083 — clean-schema parity for WIRD-053..057
-1. Bring the canonical `supabase/schema.sql` forward to include the existing WIRD-053..057 definitions, preserving the migration's semantics and object names.
-2. Ensure the legacy permissive teacher-review insert policy is dropped and replaced by the strict completed-session/assigned-teacher/student-self/hidden-on-submit rule in the clean schema.
-3. Add the existing `supabase/tests/wird_053_057_communication_contract.sql` to the clean-schema workflow phase as well as keeping it in the ordered-migration phase.
-4. Extend source contract coverage only where needed to assert clean-schema parity; do not duplicate or redesign existing UI or policies.
+This is a verification gap, not a claim that a runtime defect has already been reproduced.
 
-## Audited surfaces and current disposition
+## WIRD-083 scope
 
-- Admin scheduling / group creation: source has academy-local date minimum, stable teacher/student IDs, future recurrence generation, all-or-nothing conflict rejection, and provider URL validation. Existing smoke and scenario checks cover the key contract. No new runtime defect confirmed in this source pass.
-- Teacher per-student assessment: source links evaluations to a selected completed session and requires the student to be present/late; the scenario verifies the assigned roster and completion/attendance flow. The separate public teacher-rating path is covered by WIRD-057 and is included in the schema-parity defect above.
-- Student/teacher profile and social/playlist: existing profile route, account-scoped social state, YouTube URL normalization, unpublished cloud submission, admin moderation, and 390px profile-social script exist. No new independent runtime defect confirmed from source review.
-- Notifications: zero-unread badge is conditional; empty and sync-error copy are localized; authenticated reminder path uses server idempotency in the migration. The missing clean-schema definitions are included in WIRD-083.
-- Calendar day/week/month/list: all four layouts and academy-local date selection exist; month-end clamping and mobile overflow safeguards have source contracts. Existing scenario captures role calendar pages, but no additional behavioral defect was confirmed.
-- Meeting link: client uses server verification and provider/role/time state; it does not link directly to the raw session URL. Dedicated SQL and lesson-detail contracts exist. No new runtime defect confirmed.
+1. Add Playwright behavior checks to `apps/web/scripts/scenario-flow.mjs` at 390px for student, teacher and admin calendar routes:
+   - switch month → week → day → month;
+   - assert the corresponding calendar surface is present and the other view surfaces are absent;
+   - select a visible month date and verify day view follows the selected date;
+   - switch calendar/list and assert the active mode changes without route loss or horizontal overflow.
+2. Add an admin notification empty-state interaction check:
+   - with no notifications, the bell has no unread dot;
+   - opening the bell shows the designed empty state, not a raw error;
+   - Escape closes the popover and restores focus/normal navigation.
+3. Reuse existing calendar, notification and Bottom Sheet implementations. Do not change product behavior unless a new failing assertion reproduces a specific bug.
+4. Preserve the existing separate visual contract that checks social profile forms, admin notification form and notification popover against the 390px bottom navigation geometry.
+
+## Already audited; no new defect confirmed
+
+- Admin scheduling/group creation: academy-local date minimum, stable teacher/student IDs, future recurrence generation, all-or-nothing conflict rejection and provider URL validation are present. Scenario flow exercises actual group/session creation and meeting-provider input validation.
+- Teacher assessment per student: the form selects a completed session and student participant; source contract requires attendance present/late, and scenario flow verifies the assigned roster and session-linked assessment workflow.
+- Student/teacher profile/social/playlist: existing 390px `profile-social.mjs` covers posts, intro video, playlist and invalid URL rejection. The shared `FormPresentationPolicy` assigns each compact profile disclosure to the full-width Bottom Sheet; the dedicated `bottom-sheet-visual.mjs` verifies it remains above the bottom navigation with internal scrolling.
+- Notifications: unread dot is conditional on actual unread count; authenticated reminder RPC enforces assigned participant, reminder window and idempotency in the versioned migration. Bottom-sheet visual checks the bell popover geometry and admin notification form.
+- Calendar: all three calendar views, list mode, academy-local date selection, month-end clamping and mobile overflow guards exist. WIRD-083 adds the missing browser interaction assertions.
+- Meeting link: client displays the join link only after server verification; provider and eligibility are enforced by the OS-209 migration and SQL contract. Scenario flow avoids inventing meeting URLs.
 
 ## Files expected to change
 
-- `supabase/schema.sql`
-- `.github/workflows/database-schema.yml`
-- `apps/web/scripts/wird-053-057-communication-contract.test.mjs` only if a source-parity assertion is useful
+- `apps/web/scripts/scenario-flow.mjs`
 - `docs/plans/wird-083-surface-audit-and-schema-parity-plan-2026-12-17.md`
-- `docs/evidence/wird-083-schema-parity-evidence-2026-12-17.md`
+- `docs/evidence/wird-083-interactive-calendar-notifications-evidence-2026-12-17.md`
 
-No application UI rewrite, price/package change, hosted database operation, secret edit, deployment-setting change, or PR #200 change is in scope.
+No database migration, schema change, UI rewrite, price/package change, account/secret change, hosted data change, or deployment configuration change is planned.
 
 ## Validation and acceptance
 
-1. Run the clean PostgreSQL schema phase and execute `supabase/tests/wird_053_057_communication_contract.sql` against it.
-2. Run the ordered migration chain and the same WIRD-053..057 contract against that database.
-3. Keep the existing schema table-count and RLS checks intact; update expected values only if an actual table change is required (none is planned).
-4. Run the full web build and `npm run check`.
-5. Require all applicable CI checks green on the exact PR head SHA; skipped or missing jobs do not count as passed.
-6. After merge, verify the existing automatic Cloudflare Pages deployment and the deployed asset/version. Run the 390px live checks available without owner credentials; report authenticated G3 checks as blocked rather than passed.
+1. `node --check scripts/scenario-flow.mjs`.
+2. Run the existing full Playwright scenario in the PR build workflow against the local demo fixture.
+3. The new checks pass at 390px for all three roles and assert no horizontal overflow.
+4. Existing `npm run check`, TypeScript build, responsive matrix, accessibility, Bottom Sheet visual, profile-social visual and other PR CI jobs remain green on the exact PR head.
+5. Merge only after exact-head CI is fully green; no skipped job is counted as passed.
+6. Verify the automatic Cloudflare Pages deployment for the merge SHA and post-deploy bundle parity. The available live 390px workflow is used; authenticated production roles remain blocked if owner-managed credentials are absent.
 
-## Constraints
+## Owner and environment gates
 
-- Canonical repository only: `AbdullahOmaar/quran-academy`.
+- Do not use Supabase hosted API or change hosted schema/data/secrets. The project transfer remains manual/owner-controlled.
+- Authenticated production role evidence requires the six owner-managed `LIVE_DEMO_*` secrets.
+- OS-207 Worker HTTP proof requires `OS207_WORKER_SECRET`.
+- Keep G1, #36 and #52 open until their independent operational acceptance evidence exists.
 - Do not touch PR #200.
-- Do not close G1, #36, or #52.
-- No Supabase hosted API, SQL, migration deployment, data writes, secret changes, or account changes. The only database execution is disposable PostgreSQL in GitHub Actions.
-- Do not use public web, Browser Use, or TinyFish.
-- Preserve automatic push deployment; do not disable it.
-- Keep one branch and one PR through merge/closure.
+- Do not use public web, Browser Use or TinyFish.
+- Preserve automatic Cloudflare Pages deployment.
+- One branch and one PR only if WIRD-083 implementation is completed and CI validates it.
