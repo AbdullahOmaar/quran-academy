@@ -47,9 +47,25 @@ jobs:
           CREATE FUNCTION auth.jwt() RETURNS jsonb
           LANGUAGE sql STABLE
           AS $fn$ SELECT COALESCE(NULLIF(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $fn$;
+          GRANT USAGE ON SCHEMA auth TO anon, authenticated;
+          GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated;
+          GRANT EXECUTE ON FUNCTION auth.jwt() TO anon, authenticated;
           SQL
       - name: Apply Wird schema to clean PostgreSQL
         run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/schema.sql
+      - name: Verify WIRD-084 atomic plan RPC is present in clean bootstrap schema
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          DO $wird084$
+          BEGIN
+            IF to_regprocedure('quran_academy.create_student_learning_plan_with_days(uuid,uuid,uuid,uuid,text,numeric,text,date)') IS NULL THEN
+              RAISE EXCEPTION 'WIRD-084 atomic learning-plan RPC is missing from supabase/schema.sql';
+            END IF;
+            IF (SELECT prosecdef FROM pg_proc WHERE oid=to_regprocedure('quran_academy.create_student_learning_plan_with_days(uuid,uuid,uuid,uuid,text,numeric,text,date)')) THEN
+              RAISE EXCEPTION 'WIRD-084 RPC must remain SECURITY INVOKER in the bootstrap schema';
+            END IF;
+          END $wird084$;
+          SQL
       - name: Verify Wird custom schema is exposed in Supabase Data API
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN_WIRD }}
@@ -115,6 +131,9 @@ jobs:
           CREATE FUNCTION auth.jwt() RETURNS jsonb
           LANGUAGE sql STABLE
           AS $fn$ SELECT COALESCE(NULLIF(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $fn$;
+          GRANT USAGE ON SCHEMA auth TO anon, authenticated;
+          GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated;
+          GRANT EXECUTE ON FUNCTION auth.jwt() TO anon, authenticated;
           SQL
           for migration in $(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | sort); do
             echo "Applying ordered migration: $migration"
@@ -159,3 +178,4 @@ jobs:
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os224_contest_lifecycle_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/wird_053_057_communication_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/wird_058_062_admin_operations_contract.sql
+          psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/wird_084_atomic_learning_plan_creation.sql

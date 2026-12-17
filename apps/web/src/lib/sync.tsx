@@ -1118,15 +1118,17 @@ export async function loadStudentLearningPlans(studentId?:string):Promise<Studen
  return (data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,learningPath:r.learning_path,
   dailyTargetAmount:Number(r.daily_target_amount),dailyTargetUnit:r.daily_target_unit,startsOn:r.starts_on,endsOn:r.ends_on,isActive:r.is_active}));
 }
-export async function createStudentLearningPlan(input:{studentId:string;teacherId:string;learningPath:StudentLearningPlan['learningPath'];dailyTargetAmount:number;dailyTargetUnit:StudentLearningPlan['dailyTargetUnit'];startsOn:string}):Promise<string>{
- const {client,academyId}=getLearningContext();const {data:{user},error:authError}=await client.auth.getUser();
- if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+export async function createStudentLearningPlan(input:{id:string;studentId:string;teacherId:string;learningPath:StudentLearningPlan['learningPath'];dailyTargetAmount:number;dailyTargetUnit:StudentLearningPlan['dailyTargetUnit'];startsOn:string}):Promise<string>{
+ const {client,academyId}=getLearningContext();
+ if(!input.id)throw new Error(localized('تعذر تجهيز معرّف الخطة.','Could not prepare a plan request ID.'));
  if(!Number.isFinite(input.dailyTargetAmount)||input.dailyTargetAmount<=0)throw new Error(localized('أدخل مقدارًا يوميًا صحيحًا.','Enter a valid daily target.'));
- const {data,error}=await client.from('student_learning_plans').insert({academy_id:academyId,student_id:input.studentId,teacher_id:input.teacherId,
-  learning_path:input.learningPath,daily_target_amount:input.dailyTargetAmount,daily_target_unit:input.dailyTargetUnit,starts_on:input.startsOn,created_by:user.id})
-  .select('id').single();
- if(error||!data?.id)throw new Error(error?.message||localized('تعذر إنشاء الخطة.','Could not create the plan.'));
- return data.id;
+ const {data,error}=await client.rpc('create_student_learning_plan_with_days',{
+  p_academy_id:academyId,p_plan_id:input.id,p_student_id:input.studentId,p_teacher_id:input.teacherId,
+  p_learning_path:input.learningPath,p_daily_target_amount:input.dailyTargetAmount,
+  p_daily_target_unit:input.dailyTargetUnit,p_starts_on:input.startsOn
+ });
+ if(error||!data)throw new Error(error?.message||localized('تعذر إنشاء الخطة وأيامها.','Could not create the plan and its days.'));
+ return data as string;
 }
 export async function loadLearningPlanDays(planId:string):Promise<LearningPlanDay[]>{
  const {client,academyId}=getLearningContext();const {data,error}=await client.from('learning_plan_days')
