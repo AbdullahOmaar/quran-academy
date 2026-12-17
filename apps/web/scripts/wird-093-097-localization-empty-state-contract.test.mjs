@@ -21,6 +21,8 @@ test('WIRD-093 extracts visible Latin-script text from Arabic routes without hid
   assert.match(englishScanner, /fb-name-line/)
   assert.match(englishScanner, /fb-identity-main \.fb-name-line h2/)
   assert.match(englishScanner, /fb-identity-main \.profile-username/)
+  assert.match(englishScanner, /Opaque IDs may mix Arabic-Indic digits and Latin hex/)
+  assert.match(englishScanner, /\[A-Za-z0-9٠-٩\]\{8,\}/)
   const arabicScanner = matrix.split('const visibleArabic=async()=>page.evaluate(()=>{')[1].split('const visibleEnglish=async()=>page.evaluate(()=>{')[0]
   assert.doesNotMatch(arabicScanner, /topbar-greeting-name|student-profile-view-head h1/)
   assert.match(englishScanner, /student-profile-view-head h1/)
