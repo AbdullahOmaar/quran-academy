@@ -40,5 +40,35 @@ try {
 } catch {}
 </script>
 </head>
-<body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+<body>
+<div id="root"></div>
+<script>
+// Never leave a visitor on an empty shell when the application bundle fails to boot.
+(() => {
+  const root = document.getElementById('root');
+  if (!root) return;
+  window.setTimeout(() => {
+    if (root.childElementCount || root.dataset.bootFallback === 'shown') return;
+    root.dataset.bootFallback = 'shown';
+    const en = document.documentElement.lang === 'en';
+    root.innerHTML = en
+      ? '<main dir="ltr" style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#f7f5ee;color:#173e35;font:16px/1.8 Arial,sans-serif"><section style="width:min(520px,100%);padding:28px;text-align:center;background:#fffefa;border:1px solid #e6e8df;border-radius:20px"><h1>Wird Academy could not finish loading</h1><p>The app files may be out of date or could not be reached. Clear the saved app files and try again.</p><button id="wird-boot-retry" type="button" style="border:0;border-radius:999px;padding:13px 22px;background:#174f43;color:#fff;font-weight:700;cursor:pointer">Clear saved files and retry</button></section></main>'
+      : '<main dir="rtl" lang="ar" style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#f7f5ee;color:#173e35;font:16px/1.9 Arial,sans-serif"><section style="width:min(520px,100%);padding:28px;text-align:center;background:#fffefa;border:1px solid #e6e8df;border-radius:20px"><h1>تعذّر تحميل وِرد أكاديمي</h1><p>قد تكون ملفات التطبيق المخزنة قديمة أو تعذّر الوصول إليها. امسح النسخة المحفوظة وحاول مرة أخرى.</p><button id="wird-boot-retry" type="button" style="border:0;border-radius:999px;padding:13px 22px;background:#174f43;color:#fff;font-weight:700;cursor:pointer">تنظيف الملفات وإعادة المحاولة</button></section></main>';
+    document.getElementById('wird-boot-retry')?.addEventListener('click', async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      button.textContent = en ? 'Cleaning saved files…' : 'جارٍ تنظيف الملفات…';
+      try {
+        const registrations = await navigator.serviceWorker?.getRegistrations() || [];
+        await Promise.all(registrations.map(registration => registration.unregister()));
+        const keys = await window.caches?.keys() || [];
+        await Promise.all(keys.filter(key => key.startsWith('wird-')).map(key => window.caches.delete(key)));
+      } catch {}
+      window.location.reload();
+    });
+  }, 12000);
+})();
+</script>
+<script type="module" src="/src/main.tsx"></script>
+</body>
 </html>
