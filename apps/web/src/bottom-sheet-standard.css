@@ -26,7 +26,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
     z-index:2147483001!important;transform:none!important;overflow:hidden!important;
   }
   details.form-disclosure[open][data-os223-presentation="sheet"]>summary{
-    box-sizing:border-box;flex:0 0 48px;min-height:48px;
+    box-sizing:border-box;
   }
   details.form-disclosure[open][data-os223-presentation="sheet"]>form{
     max-height:min(calc(80dvh - 64px),calc(100dvh - var(--wird-bottom-nav-height) - 64px));
