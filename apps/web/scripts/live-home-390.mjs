@@ -37,7 +37,7 @@ try {
       documentWidth: document.documentElement.scrollWidth,
       services: document.querySelectorAll('.public-service-grid > article').length,
       faqItems: document.querySelectorAll('.public-faq-list details').length,
-      inquiryFormVisible: Boolean(document.querySelector('.public-inquiry-form') && getComputedStyle(document.querySelector('.public-inquiry-form')).display !== 'none'),
+      inquiryCtaVisible: Boolean(document.querySelector('.level-assessment-actions button') && getComputedStyle(document.querySelector('.level-assessment-actions button')).display !== 'none'),
       plansSectionVisible: Boolean(document.querySelector('.public-plans-section')),
       planCards: document.querySelectorAll('.public-plan-card').length,
       designedPlanFallback: Boolean(document.querySelector('.public-plans-empty')),
@@ -45,10 +45,40 @@ try {
     }));
     if (homeSections.width !== 390 || homeSections.documentWidth > 390 ||
         homeSections.services !== 4 || homeSections.faqItems < 5 ||
-        !homeSections.inquiryFormVisible || !homeSections.plansSectionVisible ||
+        !homeSections.inquiryCtaVisible || !homeSections.plansSectionVisible ||
         !(homeSections.planCards > 0 || homeSections.designedPlanFallback) || !homeSections.trustCopyVisible) {
       throw new Error('Live homepage WIRD-038..042 390px sections failed: ' + JSON.stringify(homeSections));
     }
+  }
+  let placementSheet = { status: 'not_asserted_until_post_deploy' };
+  if (process.env.LIVE_VERIFY_ADMIN_SHEET === 'true') {
+    const startAssessment = page.locator('.level-assessment-actions button.primary').first();
+    await startAssessment.waitFor({ state: 'visible' });
+    await startAssessment.click();
+    const assessment = page.locator('.public-assessment-sheet[role="dialog"]');
+    await assessment.waitFor({ state: 'visible' });
+    const assessmentMetrics = await assessment.evaluate(node => {
+      const rect = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      return {
+        width: innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        sheetWidth: rect.width,
+        sheetHeight: rect.height,
+        maxHeight: style.maxHeight,
+        overflowY: style.overflowY,
+        questions: node.querySelectorAll('.assessment-question').length,
+        saveDisabled: Boolean(node.querySelector('button[type="submit"]')?.disabled)
+      };
+    });
+    if (assessmentMetrics.width !== 390 || assessmentMetrics.documentWidth > 390 ||
+        assessmentMetrics.sheetWidth > 390 || assessmentMetrics.overflowY !== 'auto' ||
+        assessmentMetrics.questions !== 4 || !assessmentMetrics.saveDisabled) {
+      throw new Error('Public placement assessment Bottom Sheet failed its 390px initial-state contract: ' + JSON.stringify(assessmentMetrics));
+    }
+    await page.keyboard.press('Escape');
+    await assessment.waitFor({ state: 'hidden' });
+    placementSheet = { status: 'passed_four_questions_result_gated_until_complete', geometry: assessmentMetrics };
   }
 
   await page.locator('.public-language-toggle').click();
@@ -274,7 +304,7 @@ try {
     liveBottomSheet.notificationPopover = { status: 'passed_demo_fixture_visual_only_not_authenticated_production', geometry: notificationPopover };
   }
   if (errors.length) throw new Error('Live page runtime errors: ' + JSON.stringify(errors));
-  fs.writeFileSync(path.join(out, 'live-home-390.json'), JSON.stringify({ origin, status: response.status(), scriptBundles, arabic, english, homeSections, login, quickAccess, liveBottomSheet, errors }, null, 2));
+  fs.writeFileSync(path.join(out, 'live-home-390.json'), JSON.stringify({ origin, status: response.status(), scriptBundles, arabic, english, homeSections, placementSheet, login, quickAccess, liveBottomSheet, errors }, null, 2));
   console.log('LIVE 390 PROOF PASS', { origin, status: response.status(), scriptBundles, arabic, english, homeSections, login, quickAccess, liveBottomSheet });
 } finally {
   await page.close();
