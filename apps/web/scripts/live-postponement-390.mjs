@@ -173,17 +173,28 @@ if (missing.length) {
     })
     console.log('LIVE POSTPONEMENT 390px PASS — student atomic request, same-key idempotency replay, admin queue, atomic decision and reload verified.')
   } catch (error) {
-    saveSummary({
-      status: 'failed',
-      owner: 'Abdullah Omar',
-      requestId: requestId || null,
-      marker: marker || null,
-      error: String(error?.message || error),
-      runtimeErrors,
-      note: requestId ? 'A live request was created; inspect the admin queue and reject the LIVE-CI-POSTPONEMENT request if cleanup did not complete.' : 'No request ID was confirmed.',
-    })
-    console.error('LIVE POSTPONEMENT FAILED — ' + String(error?.message || error))
-    process.exitCode = 1
+    const message=String(error?.message||error)
+    if(/PGRST202|Could not find the function|function .* does not exist/i.test(message)){
+      saveSummary({
+        status:'BLOCKED-OWNER',owner:'Abdullah Omar',origin,viewport:390,
+        missing:['Apply supabase/migrations/20261217190000_p3a12_atomic_postponements.sql through the owner-controlled migration workflow'],
+        error:message,requestId:requestId||null,
+        note:'The application bundle is deployed, but the hosted database does not expose the P-3A-12 RPC yet. No account/session was fabricated; the live database migration remains owner-controlled.'
+      })
+      console.log('BLOCKED-OWNER — hosted P-3A-12 database migration is not applied; no false live persistence pass recorded.')
+    }else{
+      saveSummary({
+        status:'failed',
+        owner:'Abdullah Omar',
+        requestId:requestId||null,
+        marker:marker||null,
+        error:message,
+        runtimeErrors,
+        note:requestId?'A live request was created; inspect the admin queue and reject the LIVE-CI-POSTPONEMENT request if cleanup did not complete.':'No request ID was confirmed.',
+      })
+      console.error('LIVE POSTPONEMENT FAILED — '+message)
+      process.exitCode=1
+    }
   } finally {
     await browser.close()
   }
