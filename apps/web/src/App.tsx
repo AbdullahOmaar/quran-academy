@@ -16,7 +16,7 @@ const HomeFunnelAdmin = lazy(() => import('./HomeFunnelAdmin'))
 const AdminOperationsCenter = lazy(() => import('./AdminOperationsCenter'))
 import { dateKey, formatDigits, formatPendingCount, formatScoreDigits, personInitial, normalizeVerseRange, normalizeJournalText, formatTime, journalDateLabel } from './lib/formatters'
 import { academyDateKey, academyDateLabel, academyDateTimeLabel } from './lib/timezone'
-import { countUnreadNotifications } from './lib/notification-badge'
+import { countUnreadNotifications, filterNotificationsForAccount } from './lib/notification-badge'
 import { PublicFaq, PublicInquirySection, PublicPlans } from './PublicSiteSections'
 import {
   BookOpen, ArrowLeft, CalendarDays, Check, CheckCircle2, Search,
@@ -229,8 +229,29 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
  const authNotifications=isAcademyAuthConfigured()&&Boolean(user.authUserId)
  const [notifications,setNotifications]=useStoredState<AcademyNotification[]>(authNotifications?`ward-notifications-auth-${user.authUserId||user.id}`:'ward-notifications-v1',[])
  const [notificationSyncError,setNotificationSyncError]=useState('')
+ const [notificationReadError,setNotificationReadError]=useState('')
+ const [notificationReadRetryId,setNotificationReadRetryId]=useState<string|null>(null)
+ const [reminderSyncError,setReminderSyncError]=useState('')
  const [notificationSyncReady,setNotificationSyncReady]=useState(!authNotifications)
- useEffect(()=>{if(!authNotifications){setNotificationSyncReady(true);return}let active=true;const refresh=()=>{setNotificationSyncReady(false);void loadAcademyNotifications(user.id).then(rows=>{if(active){setNotifications(rows);setNotificationSyncError('');setNotificationSyncReady(true)}}).catch(()=>{if(active){setNotificationSyncError(uiText('تعذرت مزامنة الإشعارات حاليًا. حاول مرة أخرى لاحقًا.','Notifications are temporarily unavailable. Please try again later.'));setNotificationSyncReady(false)}})};refresh();const listener=()=>refresh();window.addEventListener('ward-notifications-updated',listener);return()=>{active=false;window.removeEventListener('ward-notifications-updated',listener)}},[authNotifications,user.authUserId,user.id])
+ const [notificationSyncBusy,setNotificationSyncBusy]=useState(false)
+ useEffect(()=>{
+  if(!authNotifications){setNotificationSyncReady(true);setNotificationSyncBusy(false);setNotificationSyncError('');setNotificationReadError('');setNotificationReadRetryId(null);return}
+  let active=true
+  const refresh=()=>{
+   setNotificationSyncBusy(true)
+   setNotificationSyncReady(false)
+   setNotificationSyncError('')
+   void loadAcademyNotifications(user.id).then(rows=>{
+    if(active){setNotifications(rows);setNotificationSyncError('');setNotificationSyncReady(true)}
+   }).catch(()=>{
+    if(active){setNotificationSyncError(uiText('تعذرت مزامنة الإشعارات حاليًا. حاول مرة أخرى.','Notifications could not sync. Try again.'));setNotificationSyncReady(false)}
+   }).finally(()=>{if(active)setNotificationSyncBusy(false)})
+  }
+  refresh()
+  const listener=()=>refresh()
+  window.addEventListener('ward-notifications-updated',listener)
+  return()=>{active=false;window.removeEventListener('ward-notifications-updated',listener)}
+ },[authNotifications,user.authUserId,user.id])
  const {language,setLanguage,t}=useAcademyLanguage()
  const [darkMode,setDarkMode]=useState(()=>{try{return localStorage.getItem('ward-theme-v1')==='dark'}catch{return false}})
  const [remindersEnabled,setRemindersEnabled]=useState(()=>{try{return localStorage.getItem('ward-reminders-v1')==='enabled'}catch{return false}})
@@ -271,7 +292,7 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
     if(delta<14*60*1000||delta>15*60*1000)continue
     const key=`ward-session-reminder:${user.id}:${session.id}`
     if(authNotifications&&user.role!=='admin'){
-     void enqueueAcademySessionReminder(session.id).then(created=>{if(active&&created)window.dispatchEvent(new Event('ward-notifications-updated'))}).catch(()=>{if(active)setNotificationSyncError(uiText('تعذر جدولة تذكير الحصة حاليًا. ستظل إشعارات الأكاديمية متاحة.','Could not schedule this class reminder. Academy notifications remain available.'))})
+     void enqueueAcademySessionReminder(session.id).then(created=>{if(active&&created)window.dispatchEvent(new Event('ward-notifications-updated'))}).then(created=>{if(active){setReminderSyncError('');if(created)window.dispatchEvent(new Event('ward-notifications-updated'))}}).catch(()=>{if(active)setReminderSyncError(uiText('تعذر جدولة تذكير الحصة حاليًا. ستظل إشعارات الأكاديمية متاحة.','Could not schedule this class reminder. Academy notifications remain available.'))})
      continue
     }
     if(reminderClaims.current.has(key))continue
@@ -291,10 +312,26 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
   try{localStorage.setItem('ward-reminders-v1','enabled')}catch{}
  }
  function toggleReminders(){if(remindersEnabled){setRemindersEnabled(false);try{localStorage.setItem('ward-reminders-v1','disabled')}catch{};return}void enableReminders()}
-  const visibleNotifications=notifications.filter(n=>n.recipientId==='all'||n.recipientId===user.id||n.recipientId.toLowerCase()===user.email.toLowerCase()).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))
+  const visibleNotifications=filterNotificationsForAccount(notifications,user).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))
  const unreadNotificationCount=countUnreadNotifications(notifications,user,notificationSyncReady)
 
- async function markNotificationRead(id:string){if(authNotifications){try{await markAcademyNotificationRead(id);setNotifications(rows=>rows.map(n=>n.id===id?{...n,readBy:[...n.readBy,user.id]}:n))}catch{setNotificationSyncError(uiText('تعذر تحديث حالة الإشعار حاليًا. حاول مرة أخرى لاحقًا.','Could not update the notification right now. Please try again later.'))}return}setNotifications(rows=>rows.map(n=>{const readBy=Array.isArray(n.readBy)?n.readBy:[];return n.id===id&&!readBy.includes(user.id)?{...n,readBy:[...readBy,user.id]}:n}))}
+ async function markNotificationRead(id:string){
+  if(authNotifications){
+   try{
+    await markAcademyNotificationRead(id)
+    setNotifications(rows=>rows.map(n=>n.id===id?{...n,readBy:Array.from(new Set([...(n.readBy||[]),user.id]))}:n))
+    setNotificationReadError('')
+    setNotificationReadRetryId(null)
+   }catch{
+    setNotificationReadError(uiText('تعذر تحديث حالة الإشعار. حاول مرة أخرى.','Could not update the notification status. Try again.'))
+    setNotificationReadRetryId(id)
+   }
+   return
+  }
+  setNotifications(rows=>rows.map(n=>{const readBy=Array.isArray(n.readBy)?n.readBy:[];return n.id===id&&!readBy.includes(user.id)?{...n,readBy:[...readBy,user.id]}:n}))
+  setNotificationReadError('')
+  setNotificationReadRetryId(null)
+ }
  const nav= user.role==='student'
  ? [['/student',t('nav.overview'),LayoutDashboard],['/student?tab=calendar',t('nav.calendar'),CalendarDays],['/student?tab=classes',t('nav.classes'),BookOpen],['/student?tab=journal',t('nav.journal'),BookMarked],['/student?tab=evaluations',t('nav.evaluations'),Star],['/student?tab=payments',t('nav.payments'),CreditCard],['/student?tab=certificates',t('nav.certificates'),Award],['/student?tab=chat',t('nav.chat'),MessageCircle],['/student/learning',uiText('مسارات التعلّم','Learning paths'),ClipboardList]] as const
  : user.role==='teacher'
