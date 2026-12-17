@@ -68,6 +68,11 @@ test('public plans stay dynamic and the crowded admin editor is a dedicated page
  assert.match(plans,/saveAcademyPlan/);
  assert.match(plans,/className="plan-editor-page"/);
  assert.doesNotMatch(plans,/plan-editor-disclosure|<details[^>]*plan-editor/);
+ assert.match(plans,/رمز ISO/);
+ assert.match(plans,/set\('currency',e\.target\.value\.trim\(\)\.toUpperCase\(\)\)/);
+ assert.match(plans,/style:'currency',currency:plan\.currency\|\|'EGP'/);
+ assert.match(plans,/style:'currency',currency:p\.currency\|\|'EGP'/);
+ assert.doesNotMatch(plans,/plan\.price\.toLocaleString\('ar-EG'\)\} ج\.م/);
  assert.match(plans,/isActive:draft\.id\?draft\.isActive:false/);
  assert.match(plans,/checked=\{draft\.isActive\} disabled/);
 });
