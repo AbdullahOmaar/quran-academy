@@ -55,8 +55,8 @@ jobs:
         run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/schema.sql
       - name: Verify WIRD-084 atomic plan RPC is present in clean bootstrap schema
         run: |
-          psql -h localhost -U postgres -d wird_schema -v ON_ERROR_STOP=1 <<'SQL'
-          DO $
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          DO $wird084$
           BEGIN
             IF to_regprocedure('quran_academy.create_student_learning_plan_with_days(uuid,uuid,uuid,uuid,text,numeric,text,date)') IS NULL THEN
               RAISE EXCEPTION 'WIRD-084 atomic learning-plan RPC is missing from supabase/schema.sql';
@@ -64,7 +64,7 @@ jobs:
             IF (SELECT prosecdef FROM pg_proc WHERE oid=to_regprocedure('quran_academy.create_student_learning_plan_with_days(uuid,uuid,uuid,uuid,text,numeric,text,date)')) THEN
               RAISE EXCEPTION 'WIRD-084 RPC must remain SECURITY INVOKER in the bootstrap schema';
             END IF;
-          END $;
+          END $wird084$;
           SQL
       - name: Verify Wird custom schema is exposed in Supabase Data API
         env:
