@@ -634,6 +634,60 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
   return activeTypedFlush
 }
 
+/** Read the existing worker receipt for one operation; local enqueue is never success. */
+export type AcademyOperationReceipt = {
+  status: 'applied' | 'pending' | 'failed'
+  message: string
+}
+
+export async function waitForAcademyOperation(operationId: string, timeoutMs = 20000): Promise<AcademyOperationReceipt> {
+  const pending = (message = localized('العملية لم يصلها تأكيد التطبيق بعد. يمكنك التحقق مرة أخرى بنفس العملية.','Application is not confirmed yet. You can check again using the same operation.')): AcademyOperationReceipt => ({ status: 'pending', message })
+  const failed = (message: string): AcademyOperationReceipt => ({ status: 'failed', message })
+  if (!operationId.trim()) return failed(localized('معرّف العملية غير صالح؛ لم يتم تأكيد الحفظ.','The operation ID is invalid; save was not confirmed.'))
+  const config = readConfig()
+  if (!config) return failed(localized('المزامنة السحابية غير مهيأة؛ لم يتم تأكيد الحفظ.','Cloud sync is not configured; save was not confirmed.'))
+  const supabase = getClient(config)
+  let user: any = null
+  try {
+    const auth = await supabase.auth.getUser()
+    user = auth.data?.user || null
+    if (auth.error || !user || activeAuthUserId !== user.id) {
+      return failed(localized('سجّل الدخول بحساب أكاديمية حقيقي؛ لم يتم تأكيد الحفظ.','Sign in with a real academy account; save was not confirmed.'))
+    }
+  } catch {
+    return failed(localized('تعذّر التحقق من جلسة الدخول؛ لم يتم تأكيد الحفظ.','Could not verify the sign-in session; save was not confirmed.'))
+  }
+  const deadline = Date.now() + Math.max(1000, Math.min(timeoutMs, 30000))
+  while (Date.now() < deadline) {
+    if (activeAuthUserId !== user.id) {
+      return failed(localized('تغيّر الحساب أثناء التحقق؛ لم يتم تأكيد الحفظ.','The account changed during verification; save was not confirmed.'))
+    }
+    try {
+      await flushTypedOutbox()
+      const { data, error } = await supabase.from('offline_operations')
+        .select('status,last_error_message,error_message')
+        .eq('academy_id', config.academyId)
+        .eq('client_operation_id', operationId)
+        .eq('created_by', user.id)
+        .maybeSingle()
+      if (activeAuthUserId !== user.id) {
+        return failed(localized('تغيّر الحساب أثناء التحقق؛ لم يتم تأكيد الحفظ.','The account changed during verification; save was not confirmed.'))
+      }
+      if (error) return pending()
+      if (data?.status === 'applied' || data?.status === 'synced') {
+        return { status: 'applied', message: localized('أكد الخادم حفظ العملية في سجلات الأكاديمية.','The server confirmed the operation was applied to academy records.') }
+      }
+      if (data?.status === 'failed' || data?.status === 'conflict') {
+        return failed(localized('الخادم لم يعتمد العملية. راجع البيانات أو الصلاحيات قبل محاولة جديدة.','The server did not apply this operation. Review the details or permissions before trying again.'))
+      }
+    } catch {
+      return pending()
+    }
+    await new Promise<void>(resolve => window.setTimeout(resolve, 1000))
+  }
+  return pending()
+}
+
 /** Store the latest snapshot per local domain; repeated edits coalesce before upload. */
 export function enqueueLocalSnapshot(storageKey: string, payload: unknown): void {
   if (typeof window === 'undefined') return

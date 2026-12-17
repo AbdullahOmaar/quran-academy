@@ -53,3 +53,26 @@ test('live postponement proof uses owner-designated disposable session and verif
   assert.match(workflow, /Verify live student postponement reaches admin and persists the decision at 390px/)
   assert.match(workflow, /LIVE_DEMO_POSTPONEMENT_SESSION_ID: \$\{\{ secrets\.LIVE_DEMO_POSTPONEMENT_SESSION_ID \}\}/)
 })
+
+
+test('public plans stay dynamic and the crowded admin editor is a dedicated page',()=>{
+ const publicSite=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
+ const publicSync=readFileSync(new URL('../src/lib/sync-public.ts',import.meta.url),'utf8');
+ assert.match(publicSite,/loadAcademyPlans\(true\)/);
+ assert.match(publicSite,/plan\.price\.toLocaleString/);
+ assert.match(publicSite,/plan\.currency/);
+ assert.match(publicSite,/Plans and prices are managed directly by the academy\./);
+ assert.match(publicSite,/Plans are being updated|Plans coming soon/);
+ assert.match(publicSync,/public_academy_plans/);
+ assert.match(plans,/loadAcademyPlans\(\)/);
+ assert.match(plans,/saveAcademyPlan/);
+ assert.match(plans,/className="plan-editor-page"/);
+ assert.doesNotMatch(plans,/plan-editor-disclosure|<details[^>]*plan-editor/);
+ assert.match(plans,/رمز ISO/);
+ assert.match(plans,/set\('currency',e\.target\.value\.trim\(\)\.toUpperCase\(\)\)/);
+ assert.match(plans,/style:'currency',currency:plan\.currency\|\|'EGP'/);
+ assert.match(plans,/style:'currency',currency:p\.currency\|\|'EGP'/);
+ assert.doesNotMatch(plans,/plan\.price\.toLocaleString\('ar-EG'\)\} ج\.م/);
+ assert.match(plans,/isActive:draft\.id\?draft\.isActive:false/);
+ assert.match(plans,/checked=\{draft\.isActive\} disabled/);
+});

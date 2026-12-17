@@ -79,8 +79,9 @@ assert.ok(app.includes('selectedChatMessages.map((raw,index)') && app.includes('
 assert.ok(app.includes("people.find(p=>p.email===email.trim()&&p.active!==false)"),'Accounts created by admin must be eligible for demo login')
 console.log('PASS: shared user roster, admin operation records, login and live chat preview are checked.')
 
-assert.ok(app.includes("setWirdEntries(rows=>[{id,student:attendee") && app.includes("uiText('الآيات أو الجزء','Verses or Juz')"),'Teacher recitation must also update the student Quran journal with surah and ayah range')
-console.log('PASS: teacher recitation records are reflected in the student Quran journal.')
+assert.ok(app.includes("const canSaveRecitation=false") && app.includes("تسجيل نتيجة التسميع التفصيلية قريبًا بعد اعتماد معايير التقييم") && !app.includes("enqueueAcademyOperation('recitation.submit'"),'Unapproved recitation scoring must remain a designed coming-soon state and must not submit invented scores')
+assert.ok(app.includes('waitForAcademyOperation(pending.operationId)') && app.includes("receipt.status==='applied'"),'Teacher attendance is visible as saved only after the exact worker receipt is applied')
+console.log('PASS: recitation scoring remains owner-gated and attendance requires an applied worker receipt.')
 
 assert.ok(app.includes("r.status==='approved'?'تمت الموافقة'") && app.includes("'تم الرفض'") && app.includes('const myPostponements=dedupePostponementRequests(postponements.filter(r=>sessions.some'),'Teacher must see final postponement decisions and deduplicated pending requests')
 console.log('PASS: postponement outcomes are visible to the assigned teacher.')
@@ -107,7 +108,7 @@ console.log('PASS: provider URL validation/edit propagation, recurring group ses
 assert.ok(styles.includes('Mobile overflow guard: calendar and session surfaces') && styles.includes('grid-template-columns:repeat(7,minmax(0,1fr))') && styles.includes('.calendar-event-info{flex:1 1 calc(100% - 42px);overflow-wrap:anywhere}') && styles.includes('.session-admin-row{align-items:flex-start;flex-wrap:wrap}'),'Calendar and session screens must stay within mobile viewport without horizontal overflow')
 console.log('PASS: mobile calendar and session overflow safeguards are present.')
 assert.ok(app.includes('overview-compact') && app.includes('compact-stats') && app.includes('overview-dashboard-grid') && !app.includes('compact-admin-actions'),'Student, teacher and admin overviews must use the rewritten compact dashboard structure')
-assert.ok(app.includes("title={uiText('الحصص والجلسات','Classes and sessions')}") && app.includes('<TeacherQuickActions teacherName={user.name} teacherId={user.id} people={people} sessions={mySessions}'),'Teacher attendance/recitation controls must be rendered on the dedicated session page')
+assert.ok(app.includes("title={uiText('الحصص والجلسات','Classes and sessions')}") && app.includes('<TeacherQuickActions teacherId={user.id} people={people} sessions={mySessions}'),'Teacher attendance/recitation controls must be rendered on the dedicated session page')
 assert.ok(app.includes('teacher-stable-link')&&app.includes("window.location.origin+'/teacher?tab=calendar'")&&app.includes('رابط داخلي يتطلب تسجيل الدخول'),'Teacher permanent link must remain an authenticated portal deep link, not a public teacher profile.');
 assert.ok(app.includes('quick-session-timer')&&app.includes('Elapsed time')&&app.includes('Time to start'),'Teacher session page must show a live elapsed/countdown timer.');
 assert.ok(app.includes('post.isPublished===false')&&app.includes('video.isPublished===false')&&app.includes('إرسال للمراجعة'),'New cloud social posts and videos must show a pending-review state to their owner.');
@@ -241,11 +242,10 @@ assert.ok(scenario.includes("41-g1-unassigned-")&&scenario.includes("['classes',
 console.log('PASS: G1-59 stable-ID roster and journal isolation, including negative unassigned-user evidence.');
 
 
-// Quick recitation must be attendance-gated, active-session-only, session-linked and idempotent.
-assert.ok(app.includes("session?.status==='active'&&savedAttendance&&(savedAttendance.status==='present'||savedAttendance.status==='late')&&!hasRecitation"),'Quick recitation must require an active session, present/late attendance and no existing recitation for the same student/session.');
-assert.ok(app.includes("sessionId:session.id,d:today,s:surah.trim()") && app.includes("sessionId:session.id,sessionTitle:session.title+' — '+type"),'Quick recitation journal and assessment records must link back to the session.');
-assert.ok(app.includes('disabled={!canSaveRecitation||!academyTodayKey(session?.academyTimezone||sessions.find(item=>item.academyTimezone)?.academyTimezone)}') && app.includes('تم تسجيل تسميع هذا الطالب في الحصة بالفعل.'),'Quick recitation UI must disable repeat submissions and block date writes without a valid academy timezone.');
-console.log('PASS: active-session attendance gate and one-recitation-per-student/session regression guards.');
+// Recitation scoring stays disabled until the owner approves the assessment policy.
+assert.ok(app.includes('const canSaveRecitation=false; // BLOCKED-OWNER: assessment scoring policy is not approved.'),'Unapproved recitation scoring must remain blocked.');
+assert.ok(app.includes('تسجيل نتيجة التسميع التفصيلية قريبًا بعد اعتماد معايير التقييم') && app.includes('disabled={!canSaveRecitation||recitationSaving}') && !app.includes("enqueueAcademyOperation('recitation.submit'"),'Recitation UI must show a designed coming-soon state and must not submit invented scores.');
+console.log('PASS: recitation scoring remains owner-gated and no unapproved score is submitted.');
 
 
 // No cross-teacher assessment leakage in assigned-student summaries or empty review queue.
@@ -311,7 +311,7 @@ console.log('PASS: student postponement request validation.');
 // Session lifecycle handlers and controls enforce real schedule windows.
 assert.ok(appAndSession.includes('function canStartSession(session')&&appAndSession.includes('function canFinishSession(session')&&appAndSession.includes('function canMarkAttendance(session'),'Session start, finish and attendance require time-window helpers.');
 assert.ok(app.includes("status==='completed'&&!canFinishSession(session)")&&app.includes('!canMarkAttendance(session)'),'Lifecycle handlers must reject out-of-window transitions.');
-assert.ok(app.includes('disabled={!canStartSession(session)}')&&app.includes('disabled={!attendanceStatus||!canMarkAttendance(session)}'),'Time-gated controls must be disabled outside their allowed window.');
+assert.ok(app.includes('disabled={!canStartSession(session)}')&&/disabled=\{!attendanceStatus\|\|!canMarkAttendance\(session\)(\|\|attendanceSaving)?\}/.test(app),'Time-gated controls must be disabled outside their allowed window.');
 console.log('PASS: session lifecycle time-window enforcement.');
 // Profile edits survive navigation and reload in this browser; cover uploads remain temporary.
 assert.ok(app.includes('ward-profile-v1-${role}-${userId}')&&app.includes('setProfile(current=>({...current,name:value}))')&&app.includes('setProfile(current=>({...current,bio:value}))'),'Profile name and bio must persist in per-role local profile storage.');
@@ -390,7 +390,7 @@ assert.ok(scenario.includes("numeralAudit.pending!=='٠'")&&scenario.includes("n
 assert.ok(scenario.includes("assessment-scores .score-value")&&scenario.includes("date-value"),'390px scenarios must inspect score fractions and date ordering.');
 console.log('PASS: finance/certificate stable IDs, isolated numeric values and consistent card date visual guards.');
 
-assert.ok(app.includes("student:attendee.name,studentId:attendee.id,status:attendanceStatus")&&app.includes("student:attendee.name,studentId:attendee.id,sessionId:session.id"),'Teacher attendance and recitation must persist the selected participant ID.');
+assert.ok(app.includes("student:attendee.name,studentId:attendee.id,status:attendanceStatus")&&app.includes("const canSaveRecitation=false")&&!app.includes("enqueueAcademyOperation('recitation.submit'"),'Teacher attendance must retain the selected participant ID; unapproved recitation scoring must not enqueue a record.');
 assert.ok(app.includes("const selectedStudent=evalParticipants.find(person=>person.id===evalStudentId)")&&app.includes("studentId:selectedStudent.id"),'Teacher assessment must bind the chosen roster person by stable ID.');
 assert.ok(app.includes("personReferenceMatches(item.student,item.studentId,student.id,'طالب',people)"),'Teacher approve/reject actions must not fall back to ambiguous display-name matching.');
 assert.ok(app.includes("function sessionStudentPeople(session:SessionRecord,people:AcademyPerson[])"),'Group participant resolution must preserve IDs and refuse ambiguous legacy names.');

@@ -76,7 +76,7 @@ test('meeting eligibility maps Auth users to exact active academy student/teache
 test('student gets teacher assessment and homework while teacher gets existing workflow controls',()=>{
  assert.match(app,/تقييم المعلم والواجب/);
  assert.match(app,/Assigned homework/);
- assert.match(app,/TeacherQuickActions teacherName=\{user\.name\}/);
+ assert.match(app,/TeacherQuickActions teacherId=\{user\.id\}/);
 });
 test('lesson page collapses to one column on mobile',()=>{
  assert.match(styles,/\.lesson-detail-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
@@ -118,4 +118,37 @@ test('group session detail aggregates per-student server session IDs without a p
  assert.match(page,/sessionIds\.has\(a\.sessionId\)/);
  assert.match(app,/const syncSessionIds=Object\.fromEntries\(studentIds\.map\(\(studentId,index\)=>\[studentId,index===0\?sessionId:crypto\.randomUUID\(\)\]\)\)/);
  assert.match(app,/enqueueAcademyOperation\('session\.schedule',syncSessionIds\[studentId\]/);
+});
+
+
+test('lesson writes require a scoped worker receipt and pending retries reuse the same operation ID',()=>{
+ const start=app.indexOf('function TeacherQuickActions(');
+ const end=app.indexOf('function TeacherPage(',start);
+ const actions=app.slice(start,end);
+ assert.match(sync,/export async function waitForAcademyOperation/);
+ assert.match(sync,/\.eq\('created_by', user\.id\)/);
+ assert.match(sync,/data\?\.status === 'applied' \|\| data\?\.status === 'synced'/);
+ assert.match(sync,/data\?\.status === 'failed' \|\| data\?\.status === 'conflict'/);
+ assert.match(actions,/type PendingAttendance=/);
+ assert.match(actions,/targetKeyRef\.current!==pending\.targetKey/);
+ assert.match(actions,/if\(attendancePending\)\{await checkAttendanceReceipt\(attendancePending\);return\}/);
+ assert.match(actions,/waitForAcademyOperation\(pending\.operationId\)/);
+ assert.match(actions,/تحقق مرة أخرى/);
+ assert.ok(actions.indexOf("receipt.status==='applied'")<actions.indexOf('setAttendance(rows=>'));
+ assert.match(actions,/const canSaveRecitation=false/);
+ assert.match(actions,/تسجيل نتيجة التسميع التفصيلية قريبًا بعد اعتماد معايير التقييم/);
+ assert.doesNotMatch(actions,/enqueueAcademyOperation\('recitation\.submit'/);
+});
+
+test('lesson target changes clear pending feedback and quick access remains three fixture-only roles',()=>{
+ const start=app.indexOf('function TeacherQuickActions(');
+ const end=app.indexOf('function TeacherPage(',start);
+ const actions=app.slice(start,end);
+ assert.match(actions,/setAttendancePending\(null\);setRecitationPending\(null\);setAttendanceFeedback\(null\);setRecitationFeedback\(null\)/);
+ assert.match(actions,/setAttendancePending\(pending\)/);
+ assert.match(actions,/const canSaveRecitation=false/);
+ assert.match(actions,/سجّل الدخول بحساب أكاديمي حقيقي/);
+ const scenario=readFileSync(new URL('./scenario-flow.mjs',import.meta.url),'utf8');
+ assert.match(scenario,/count!==3/);
+ assert.match(scenario,/\['الطالب','المعلم','الأدمن'\]/);
 });
