@@ -102,6 +102,7 @@ jobs:
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/wird_040_public_inquiries_contract.sql
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/wird_043_047_scheduling_room_contract.sql
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/wird_048_052_learning_loop_contract.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/wird_023_chat_read_receipts_contract.sql
 
       - name: Verify OS-207 queue permissions, retry and concurrent claims
         run: |
@@ -177,5 +178,6 @@ jobs:
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os220_221_report_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os224_contest_lifecycle_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/wird_053_057_communication_contract.sql
+          psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/wird_023_chat_read_receipts_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/wird_058_062_admin_operations_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/wird_084_atomic_learning_plan_creation.sql
