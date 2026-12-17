@@ -1,25 +1,31 @@
 -- WIRD-023: secure participant-only chat read receipt contract.
 do $$
 declare
-  v_oid oid := to_regprocedure('quran_academy.mark_conversation_messages_read(uuid,uuid)');
+  v_private_oid oid := to_regprocedure('private.mark_conversation_messages_read(uuid,uuid)');
+  v_public_oid oid := to_regprocedure('quran_academy.mark_conversation_messages_read(uuid,uuid)');
   v_def text;
+  v_wrapper_def text;
   v_config text[];
 begin
-  if v_oid is null then
-    raise exception 'WIRD-023 chat read receipt RPC is missing';
+  if v_private_oid is null or v_public_oid is null then
+    raise exception 'WIRD-023 private read receipt helper or exposed RPC is missing';
   end if;
 
-  select pg_get_functiondef(v_oid), p.proconfig
+  select pg_get_functiondef(v_private_oid), p.proconfig
     into v_def, v_config
-  from pg_proc p where p.oid=v_oid;
+  from pg_proc p where p.oid=v_private_oid;
+  select pg_get_functiondef(v_public_oid) into v_wrapper_def;
 
-  if not (select prosecdef from pg_proc where oid=v_oid) then
-    raise exception 'WIRD-023 read receipt RPC must be SECURITY DEFINER';
+  if not (select prosecdef from pg_proc where oid=v_private_oid) then
+    raise exception 'WIRD-023 private helper must be SECURITY DEFINER';
+  end if;
+  if (select prosecdef from pg_proc where oid=v_public_oid) then
+    raise exception 'WIRD-023 exposed RPC must be SECURITY INVOKER';
   end if;
   if v_config is null or not exists (
     select 1 from unnest(v_config) item where item like 'search_path=%'
   ) then
-    raise exception 'WIRD-023 read receipt RPC must pin an empty search_path';
+    raise exception 'WIRD-023 private helper must pin an empty search_path';
   end if;
   if v_def not like '%auth.uid()%'
      or v_def not like '%private.is_student_self%'
@@ -28,11 +34,16 @@ begin
      or v_def !~* 'm\.sender_id[[:space:]]*<>[[:space:]]*v_user_id'
      or v_def !~* 'm\.read_at[[:space:]]+is[[:space:]]+null'
      or v_def !~* 'm\.conversation_id[[:space:]]*=[[:space:]]*v_conversation\.id' then
-    raise exception 'WIRD-023 RPC must scope the exact assigned participant and update only unread incoming messages';
+    raise exception 'WIRD-023 private helper must scope the exact assigned participant and update only unread incoming messages';
   end if;
-  if has_function_privilege('anon',v_oid,'EXECUTE')
-     or not has_function_privilege('authenticated',v_oid,'EXECUTE') then
-    raise exception 'WIRD-023 RPC must be executable only by authenticated callers';
+  if v_wrapper_def not like '%private.mark_conversation_messages_read%' then
+    raise exception 'WIRD-023 exposed invoker RPC must delegate to the private helper';
+  end if;
+  if has_function_privilege('anon',v_private_oid,'EXECUTE')
+     or has_function_privilege('anon',v_public_oid,'EXECUTE')
+     or not has_function_privilege('authenticated',v_private_oid,'EXECUTE')
+     or not has_function_privilege('authenticated',v_public_oid,'EXECUTE') then
+    raise exception 'WIRD-023 helper and RPC must be executable by authenticated callers only';
   end if;
   if exists (
     select 1 from pg_policies
