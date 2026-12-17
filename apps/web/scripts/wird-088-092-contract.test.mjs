@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import ts from 'typescript';
+
+const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
+const compile=async(source,replacements=[])=>{
+ let executable=source;
+ for(const [from,to] of replacements){assert.ok(executable.includes(from),'Expected runtime stub target: '+from);executable=executable.replace(from,to)}
+ const js=ts.transpile(executable,{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext});
+ return import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+};
+const sessionSource=read('../src/lib/session-utils.ts');
+const sessions=await compile(sessionSource,[
+ ["import { readLanguage } from '../i18n'","const readLanguage=()=>'en'"],
+ ["import { formatTime } from './formatters'","const formatTime=value=>value"],
+ ["import { academyLocalDateTimeToUtc } from './timezone'","const academyLocalDateTimeToUtc=value=>new Date(value+':00Z').toISOString()"]
+]);
+const timezone=await compile(read('../src/lib/timezone.ts'),[
+ ["import { readLanguage } from '../i18n'","const readLanguage=()=>'en'"]
+]);
+const badge=await compile(read('../src/lib/notification-badge.ts'));
+const assessment=await compile(read('../src/lib/placement-assessment.ts'));
+
+test('WIRD-088 planned sessions switch off at the exact academy-local start boundary',()=>{
+ const start=Date.parse('2026-12-18T09:00:00.000Z'),end=start+60*60*1000;
+ assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,end,start-1),true);
+ assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,end,start),false);
+ assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,end,start+1),false);
+});
+
+test('WIRD-088 active sessions remain visible through end-minus-one but not at the exact end',()=>{
+ const start=100000,end=160000;
+ assert.equal(sessions.isUpcomingSessionAt({status:'active'},start,end,start-1),false);
+ assert.equal(sessions.isUpcomingSessionAt({status:'active'},start,end,start),true);
+ assert.equal(sessions.isUpcomingSessionAt({status:'active'},start,end,end-1),true);
+ assert.equal(sessions.isUpcomingSessionAt({status:'active'},start,end,end),false);
+ assert.equal(sessions.isUpcomingSessionAt({status:'active'},start,end,end+1),false);
+ assert.equal(sessions.isUpcomingSessionAt({status:'completed'},start,end,start+1),false);
+ assert.equal(sessions.isUpcomingSessionAt({status:'cancelled'},start,end,start+1),false);
+ assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,end,start-1),true);
+ assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,start,start-1),false);
+ assert.equal(sessions.isUpcomingSessionAt({status:'planned'},NaN,end,start-1),false);
+});
+
+test('WIRD-088 start boundary is derived from the academy timezone, not the viewer timezone',()=>{
+ const academyStart=timezone.academyLocalDateTimeToUtc('2026-12-18T00:30','Africa/Cairo');
+ assert.equal(academyStart,'2026-12-17T22:30:00.000Z');
+ const start=Date.parse(academyStart),end=start+60*60*1000;
+ assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,end,start-1),true);
+ assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,end,start),false);
+});
+
+test('WIRD-089 notification badge is zero for empty, all-read, irrelevant, and not-ready states',()=>{
+ const user={id:'student-1',email:'student@example.com'};
+ assert.equal(badge.countUnreadNotifications([],user,true),0);
+ assert.equal(badge.countUnreadNotifications([{recipientId:'student-1',readBy:['student-1']}],user,true),0);
+ assert.equal(badge.countUnreadNotifications([{recipientId:'other@example.com',readBy:[]}],user,true),0);
+ assert.equal(badge.countUnreadNotifications([{recipientId:'student-1',readBy:[]}],user,false),0);
+});
+
+test('WIRD-089 badge counts only actual unread notifications for the current account',()=>{
+ const user={id:'student-1',email:'student@example.com'};
+ const rows=[
+  {recipientId:'student-1',readBy:[]},
+  {recipientId:'all',readBy:[]},
+  {recipientId:'student@example.com',readBy:[]},
+  {recipientId:'student-1',readBy:['student-1']},
+  {recipientId:'other@example.com',readBy:[]}
+ ];
+ assert.equal(badge.countUnreadNotifications(rows,user,true),3);
+});
+
+test('WIRD-090 assessment requires four answers and maps score bands to an initial level',()=>{
+ assert.equal(assessment.calculatePlacementAssessment({reading:2,recitation:2,memorization:2}),null);
+ assert.equal(assessment.calculatePlacementAssessment({reading:0,recitation:0,memorization:0,tajweed:0}).level,'beginner');
+ assert.equal(assessment.calculatePlacementAssessment({reading:1,recitation:1,memorization:1,tajweed:1}).level,'intermediate');
+ assert.equal(assessment.calculatePlacementAssessment({reading:2,recitation:2,memorization:1,tajweed:1}).level,'advanced');
+ assert.throws(()=>assessment.calculatePlacementAssessment({reading:3,recitation:0,memorization:0,tajweed:0}),/Invalid placement answer/);
+});
+
+test('WIRD-090 saved inquiry message contains the computed result and all four answers within 500 chars',()=>{
+ const result=assessment.calculatePlacementAssessment({reading:2,recitation:1,memorization:0,tajweed:2});
+ const message=assessment.serializePlacementAssessment(result,'ar');
+ assert.match(message,/متقدم/);
+ assert.match(message,/5\/8/);
+ for(const answer of ['قراءة الحروف:2','قراءة الآيات:1','الحفظ:0','التجويد:2'])assert.ok(message.includes(answer),answer);
+ assert.ok(message.length<=500);
+ assert.ok(assessment.serializePlacementAssessment(result,'en').length<=500);
+});
+
+test('WIRD-090 UI submits a question result through the existing inquiry contract in a scrollable bottom sheet',()=>{
+ const ui=read('../src/PublicSiteSections.tsx');
+ const sync=read('../src/lib/sync-public.ts');
+ const migration=read('../../../supabase/migrations/20261216120000_wird_040_public_inquiries_and_home_metrics.sql');
+ const styles=read('../src/styles/05-public-and-admin-states.css');
+ assert.match(ui,/calculatePlacementAssessment\(answers\)/);
+ assert.match(ui,/serializePlacementAssessment\(result,language\)/);
+ assert.match(ui,/requestedLevel:result\.level/);
+ assert.match(ui,/إرسال النتيجة وحفظ الطلب/);
+ assert.match(ui,/role="dialog" aria-modal="true"/);
+ assert.match(ui,/profile-edit-bottom-sheet public-assessment-sheet/);
+ assert.match(sync,/p_message:input\.message\?\?' '/);
+ assert.match(migration,/message text not null default '' check\(char_length\(message\)<=500\)/);
+ assert.match(styles,/\.public-assessment-sheet/);
+ assert.match(styles,/overflow-y:auto/);
+ assert.match(styles,/body:has\(\.mobile-bottom-nav\) \.public-assessment-sheet/);
+});
+
+test('WIRD-089 App renders a badge only when the shared actual unread count is positive',()=>{
+ const app=read('../src/App.tsx');
+ assert.match(app,/countUnreadNotifications\(notifications,user,notificationSyncReady\)/);
+ assert.match(app,/unreadNotificationCount>0&&/);
+});
+
+test('WIRD-091 repeatable quick-access proof covers student, teacher, and admin at 390px',()=>{
+ const script=read('./wird-091-quick-access-390.mjs');
+ for(const role of ['student','teacher','admin'])assert.ok(script.includes(role),role);
+ assert.match(script,/width:390/);
+ assert.match(script,/document\.documentElement\.scrollWidth/);
+ assert.match(script,/page\.screenshot/);
+});
