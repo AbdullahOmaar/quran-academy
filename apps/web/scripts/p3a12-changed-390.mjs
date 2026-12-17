@@ -37,6 +37,12 @@ try{
  await sheet.waitFor({state:'visible'})
  await sheet.locator(':scope > summary').click()
  await page.waitForFunction(el=>el.open&&Boolean(el.dataset.os223Presentation),await sheet.elementHandle())
+ // Wait for the 280ms sheet-rise animation to finish before asserting final viewport geometry.
+ await page.waitForFunction(el=>{
+  const form=el.querySelector(':scope > form'),nav=document.querySelector('.mobile-bottom-nav')
+  if(!form||!nav)return false
+  return Math.abs(form.getBoundingClientRect().bottom-nav.getBoundingClientRect().top)<=2
+ },await sheet.elementHandle(),{timeout:1500})
  const geometry=await sheet.evaluate(node=>{
   const r=node.getBoundingClientRect(),form=node.querySelector(':scope > form'),fr=form?.getBoundingClientRect(),nav=document.querySelector('.mobile-bottom-nav')?.getBoundingClientRect()
   return {presentation:node.dataset.os223Presentation,overlay:{left:r.left,right:r.right,top:r.top,bottom:r.bottom},form:fr?{left:fr.left,right:fr.right,top:fr.top,bottom:fr.bottom,scrollHeight:form.scrollHeight,clientHeight:form.clientHeight,overflowY:getComputedStyle(form).overflowY}:null,bottomNavTop:nav?.top}
