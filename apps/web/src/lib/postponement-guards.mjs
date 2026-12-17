@@ -1,5 +1,6 @@
 export function assertPostponementRole(membership, expectedRole) {
-  if (!membership || membership.is_active !== true || membership.role !== expectedRole) {
+  const allowedRole = expectedRole === 'admin' ? ['admin', 'owner'].includes(membership?.role) : membership?.role === expectedRole
+  if (!membership || membership.is_active !== true || !allowedRole) {
     throw new Error('An active ' + expectedRole + ' academy membership is required.')
   }
 }
