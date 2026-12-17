@@ -112,11 +112,11 @@ jobs:
       - name: Verify student, teacher and admin quick access at 390px
         run: node scripts/wird-091-quick-access-390.mjs
         working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
       - name: Capture P-3A-12 changed student/admin postponement screens at 390px
         run: node scripts/p3a12-changed-390.mjs
         working-directory: apps/web
-        env:
-          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
         env:
           LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
       - name: Verify notification popover, locale/theme and persistent navigation at 390px
