@@ -379,7 +379,7 @@ assert.ok(app.includes('setSessions(rows=>{const next=rows.map(row=>{const names
 assert.ok(app.includes("personReferenceMatches(s.student,s.studentId,user.id,'طالب',people)")&&app.includes("personReferenceMatches(s.teacher,s.teacherId,user.id,'معلم',people)")&&app.includes("personReferenceMatches(entry.student,entry.studentId,user.id,'طالب',people)"),'Student and teacher record visibility must compare stable person IDs.');
 console.log('PASS: stable person IDs, safe unique-name migration and ID-scoped student/teacher records.');
 
-assert.ok(scenario.includes("const shouldCheckPendingZero=['المعلم','الأدمن','Teacher overview','Admin overview'].includes(label)")&&scenario.includes("numeralAudit.pending!=='٠'")&&scenario.includes("numeralAudit.zeroContent!=='none'"),'The actual teacher/admin 390px overview screenshot labels must assert plain Arabic zero without a badge.');
+assert.ok(scenario.includes("const expectedPendingCount=label==='Admin overview'?'١':'٠'")&&scenario.includes("numeralAudit.pending!==expectedPendingCount")&&scenario.includes("expectedPendingCount==='٠'")&&scenario.includes("numeralAudit.zeroContent!=='none'"),'The actual teacher/admin 390px overview labels must assert fixture-matched Arabic pending counts and zero styling only when the count is zero.');
 console.log('PASS: teacher/admin overview non-circular zero-state visual assertions are active for the real scenario labels.');
 
 assert.ok(app.includes("type AcademyInvoice = {id:string;student:string;studentId?:string;")&&app.includes("type AcademyCertificate = {id:string;student:string;studentId?:string;"),'Invoices and certificates must carry stable student IDs.');
@@ -387,7 +387,7 @@ assert.ok(app.includes("const mine=invoices.filter(i=>i.studentId?i.studentId===
 assert.ok(app.includes("studentId,amount:value,dueDate,currency:currency.trim().toUpperCase(),status:'unpaid'")&&app.includes("studentId,issuedAt:dateKey(new Date())"),'New invoices must persist the selected student ID and explicitly selected currency; certificates must persist student ID.');
 assert.ok(app.includes("const eligibleAssessments=assessments.filter(a=>personReferenceMatches(a.student,a.studentId,studentId,'طالب',people)")&&app.includes("const eligibleSessions=sessions.filter(s=>s.status==='completed'&&personReferenceMatches(s.student,s.studentId,studentId,'طالب',people)"),'Certificate eligibility must match the same student ID and completed-session IDs.');
 assert.ok(app.includes("function NumericValue")&&app.includes("function DateValue")&&app.includes("numeric-ltr ${className}"),'Numeric and date values must use isolated reusable components.');
-assert.ok(scenario.includes("numeralAudit.pending!=='٠'")&&scenario.includes("numeralAudit.zeroContent!=='none'"),'390px scenarios must reject non-zero or badge-style pending counters.');
+assert.ok(scenario.includes("numeralAudit.pending!==expectedPendingCount")&&scenario.includes("expectedPendingCount==='٠'")&&scenario.includes("numeralAudit.zeroContent!=='none'"),'390px scenarios must match role-specific pending fixture counts and reject badge-style zero counters.');
 assert.ok(scenario.includes("assessment-scores .score-value")&&scenario.includes("date-value"),'390px scenarios must inspect score fractions and date ordering.');
 console.log('PASS: finance/certificate stable IDs, isolated numeric values and consistent card date visual guards.');
 
