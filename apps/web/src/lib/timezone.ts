@@ -2,6 +2,35 @@ import { readLanguage } from '../i18n'
 
 function localize(ar:string,en:string):string{return readLanguage()==='en'?en:ar}
 
+export type AcademyUtcDateRange={startInclusiveUtc:string;endExclusiveUtc:string}
+
+function validateDateOnly(value:string):Date{
+ const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+ if(!match)throw new Error(localize('أدخل تاريخًا صحيحًا.','Enter a valid calendar date.'))
+ const date=new Date(value+'T12:00:00Z')
+ if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==value)
+  throw new Error(localize('أدخل تاريخًا صحيحًا.','Enter a valid calendar date.'))
+ return date
+}
+
+export function addAcademyCalendarDays(value:string,days:number):string{
+ const date=validateDateOnly(value)
+ if(!Number.isInteger(days))throw new Error(localize('عدد الأيام غير صالح.','The day offset is invalid.'))
+ date.setUTCDate(date.getUTCDate()+days)
+ return date.toISOString().slice(0,10)
+}
+
+export function academyDateKey(instant:Date,timeZone:string):string{
+ if(!Number.isFinite(instant.getTime()))throw new Error(localize('التاريخ الحالي غير صالح.','The current date is invalid.'))
+ try{
+  const parts=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(instant)
+  const value=(type:Intl.DateTimeFormatPartTypes)=>parts.find(part=>part.type===type)?.value||''
+  return value('year')+'-'+value('month')+'-'+value('day')
+ }catch{
+  throw new Error(localize('المنطقة الزمنية للأكاديمية غير صالحة.','The academy timezone is invalid.'))
+ }
+}
+
 export function academyLocalDateTimeToUtc(value:string,timeZone:string):string{
  const match=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
  if(!match)throw new Error(localize('أدخل تاريخ ووقت تسليم صالحين.','Enter a valid homework due date and time.'));
@@ -23,4 +52,28 @@ export function academyLocalDateTimeToUtc(value:string,timeZone:string):string{
  const matches=[...offsets].map(offset=>targetMs-offset).filter(instant=>{const local=partsAt(instant);return local.year===target.year&&local.month===target.month&&local.day===target.day&&local.hour===target.hour&&local.minute===target.minute&&local.second===0});
  if(!matches.length)throw new Error(localize('الوقت المختار غير موجود في توقيت الأكاديمية بسبب تغيير التوقيت الصيفي. اختر وقتًا آخر.','That local time does not exist in the academy timezone because of a daylight-saving change. Choose another time.'));
  return new Date(Math.min(...matches)).toISOString();
+}
+
+/** First valid instant belonging to a local calendar day, even when DST skips midnight. */
+function academyLocalDayStartUtc(date:string,timeZone:string):string{
+ validateDateOnly(date)
+ try{new Intl.DateTimeFormat('en-US',{timeZone}).format(new Date())}
+ catch{throw new Error(localize('المنطقة الزمنية للأكاديمية غير صالحة.','The academy timezone is invalid.'))}
+ for(let minute=0;minute<360;minute++){
+  const hour=String(Math.floor(minute/60)).padStart(2,'0')
+  const part=String(minute%60).padStart(2,'0')
+  try{return academyLocalDateTimeToUtc(date+'T'+hour+':'+part,timeZone)}
+  catch{/* A local midnight can be skipped by a daylight-saving transition. Try the next minute. */}
+ }
+ throw new Error(localize('تعذر تحديد بداية هذا اليوم في توقيت الأكاديمية.','Could not resolve the start of this academy-local day.'))
+}
+
+/** Convert inclusive date-picker values to a UTC [start, end) interval in academy time. */
+export function academyLocalDateRangeToUtc(startDate:string,endDate:string,timeZone:string):AcademyUtcDateRange{
+ validateDateOnly(startDate);validateDateOnly(endDate)
+ if(endDate<startDate)throw new Error(localize('تاريخ نهاية الفترة يسبق بدايتها.','The report end date is before its start date.'))
+ return {
+  startInclusiveUtc:academyLocalDayStartUtc(startDate,timeZone),
+  endExclusiveUtc:academyLocalDayStartUtc(addAcademyCalendarDays(endDate,1),timeZone)
+ }
 }

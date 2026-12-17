@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useLanguage } from './i18n'
+import { academyDateKey, addAcademyCalendarDays } from './lib/timezone'
 import {
   broadcastAcademyQuranPosition, createLearningAssessmentError, createStudentLearningPlan, deleteHomeworkPrivateAttachment,
   loadHomeworkPrivateAttachments, loadLearningAssessmentErrors, loadLearningAssessments, loadAcademyDailyGoalDefault, saveAcademyDailyGoalDefault,
@@ -12,18 +13,16 @@ import type { LearningHomework } from './lib/sync'
 
 type Role='student'|'teacher'|'admin'
 type Person={id:string;name:string;role:'طالب'|'معلم';active?:boolean}
-type Props={user:{id:string;name:string;role:Role};people:Person[];assignedStudentIds:string[];homework:LearningHomework[];onChanged:()=>Promise<void>}
+type Props={user:{id:string;name:string;role:Role};people:Person[];assignedStudentIds:string[];homework:LearningHomework[];academyTimezone?:string;onChanged:()=>Promise<void>}
 const ar=(a:string,e:string)=>document.documentElement.lang==='en'?e:a
 const field:React.CSSProperties={width:'100%',minWidth:0,padding:'10px 12px',border:'1px solid var(--line)',borderRadius:10,background:'var(--paper,#fffefa)',color:'var(--deep,#193d3b)',font:'inherit'}
 const primary:React.CSSProperties={border:0,borderRadius:10,padding:'10px 14px',background:'var(--teal,#087477)',color:'var(--paper,#fffefa)',font:'inherit',fontWeight:700,cursor:'pointer'}
 const secondary:React.CSSProperties={border:'1px solid var(--line)',borderRadius:10,padding:'9px 12px',background:'var(--paper,#fffefa)',color:'var(--deep,#153e3d)',font:'inherit',cursor:'pointer'}
 function Section({title,children}:{title:string;children:React.ReactNode}){return <section style={{border:'1px solid var(--line)',borderRadius:16,padding:16,background:'var(--paper,#fffefa)',display:'grid',gap:12,minWidth:0}}><h2 style={{fontSize:17,margin:0}}>{title}</h2>{children}</section>}
 function Label({title,children}:{title:string;children:React.ReactNode}){return <label style={{display:'grid',gap:6,minWidth:0,fontSize:13,color:'var(--muted)'}}><span>{title}</span>{children}</label>}
-const dateKey=(date:Date)=>date.toISOString().slice(0,10)
-const addDays=(date:string,n:number)=>{const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return dateKey(d)}
 const sizeLabel=(n:number)=>n<1024*1024?Math.ceil(n/1024)+' KB':(n/1024/1024).toFixed(1)+' MB'
 const errorLabel=(kind:string)=>({forgetting:ar('نسيان','Forgetting'),tajweed:ar('تجويد','Tajweed'),articulation:ar('مخرج','Articulation'),pause:ar('وقف','Stopping'),other:ar('أخرى','Other')} as Record<string,string>)[kind]||kind
-export default function LearningLoopPanel({user,people,assignedStudentIds,homework,onChanged}:Props){
+export default function LearningLoopPanel({user,people,assignedStudentIds,homework,academyTimezone,onChanged}:Props){
  useLanguage()
  const [plans,setPlans]=useState<StudentLearningPlan[]>([]),[days,setDays]=useState<LearningPlanDay[]>([]),[pendingPlanId,setPendingPlanId]=useState(''),[pendingPlanKey,setPendingPlanKey]=useState('')
  const [assessments,setAssessments]=useState<LearningAssessment[]>([]),[errors,setErrors]=useState<LearningAssessmentError[]>([])
@@ -38,7 +37,7 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
  const [studentId,setStudentId]=useState(user.role==='student'?user.id:'')
  const [teacherId,setTeacherId]=useState(user.role==='teacher'?user.id:'')
  const [path,setPath]=useState<'memorization'|'revision'|'recitation'>('memorization')
- const [amount,setAmount]=useState(''),[unit,setUnit]=useState<'ayah'|'page'|'juz'|'minute'>('ayah'),[startsOn,setStartsOn]=useState(dateKey(new Date()))
+ const [amount,setAmount]=useState(''),[unit,setUnit]=useState<'ayah'|'page'|'juz'|'minute'>('ayah'),[startsOn,setStartsOn]=useState(''),[startDateTouched,setStartDateTouched]=useState(false)
  const [errorSurah,setErrorSurah]=useState(''),[errorAyah,setErrorAyah]=useState(''),[errorKind,setErrorKind]=useState<'forgetting'|'tajweed'|'articulation'|'pause'|'other'>('forgetting')
  const [repeatCount,setRepeatCount]=useState('1'),[correction,setCorrection]=useState(''),[studentFeedback,setStudentFeedback]=useState(''),[privateNote,setPrivateNote]=useState('')
  const [completed,setCompleted]=useState<Record<string,string>>({}),[reschedule,setReschedule]=useState<Record<string,string>>({})
@@ -60,6 +59,7 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
   }catch{setProblem(ar('تعذر تحميل مسارات التعلّم حاليًا. حاول لاحقًا.','Learning plans are temporarily unavailable. Please try again later.'))}
  }
  useEffect(()=>{void refresh()},[user.id])
+ useEffect(()=>{if(academyTimezone&&!startDateTouched)setStartsOn(academyDateKey(new Date(),academyTimezone))},[academyTimezone,startDateTouched])
  useEffect(()=>{if(selectedPlan)loadLearningPlanDays(selectedPlan).then(setDays).catch(()=>setProblem(ar('تعذر تحميل خطة الأسبوع.','Could not load this week’s plan.')));else setDays([])},[selectedPlan])
  useEffect(()=>{
   if(!selectedSession){setCheckpoint(null);setLivePosition(null);setCheckpointLoaded(false);return}
@@ -128,14 +128,15 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
     {user.role==='admin'&&<Label title={ar('المعلم المسؤول','Assigned teacher')}><select style={field} value={teacherId} onChange={e=>setTeacherId(e.target.value)} required><option value="">{ar('اختر المعلم','Choose a teacher')}</option>{teachers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></Label>}
     <Label title={ar('المسار','Learning path')}><select style={field} value={path} onChange={e=>setPath(e.target.value as typeof path)}><option value="memorization">{ar('حفظ','Memorization')}</option><option value="revision">{ar('مراجعة','Revision')}</option><option value="recitation">{ar('تسميع','Recitation')}</option></select></Label>
     <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:8}}><Label title={ar('المقدار اليومي','Daily amount')}><input style={field} type="number" min="0.5" step="0.5" value={amount} onChange={e=>setAmount(e.target.value)} required/></Label><Label title={ar('الوحدة','Unit')}><select style={field} value={unit} onChange={e=>setUnit(e.target.value as typeof unit)}><option value="ayah">{ar('آية','Ayah')}</option><option value="page">{ar('صفحة','Page')}</option><option value="juz">{ar('جزء','Juz')}</option><option value="minute">{ar('دقيقة','Minute')}</option></select></Label></div>
-    <Label title={ar('بداية الخطة','Plan start')}><input style={field} type="date" value={startsOn} onChange={e=>setStartsOn(e.target.value)} required/></Label>
-    <button style={primary} disabled={busy}>{ar('حفظ الخطة وجدولة أسبوع','Save plan & schedule a week')}</button>
+    {!academyTimezone&&<small role="status" style={{color:'var(--muted)'}}>{ar('جارٍ تحميل توقيت الأكاديمية لتحديد بداية الخطة.','Waiting for the academy timezone to set the plan start date.')}</small>}
+    <Label title={ar('بداية الخطة','Plan start')}><input style={field} type="date" value={startsOn} onChange={e=>{setStartDateTouched(true);setStartsOn(e.target.value)}} required/></Label>
+    <button style={primary} disabled={busy||!academyTimezone||!startsOn}>{ar('حفظ الخطة وجدولة أسبوع','Save plan & schedule a week')}</button>
    </form></details>}
    {plans.length>0&&<Label title={ar('الخطة المعروضة','Selected plan')}><select style={field} value={selectedPlan} onChange={e=>setSelectedPlan(e.target.value)}>{plans.map(p=><option key={p.id} value={p.id}>{(people.find(x=>x.id===p.studentId)?.name||p.studentId)+' · '+ar(p.learningPath==='memorization'?'حفظ':p.learningPath==='revision'?'مراجعة':'تسميع',p.learningPath)+' · '+p.dailyTargetAmount+' '+p.dailyTargetUnit}</option>)}</select></Label>}
    {days.map(day=><article key={day.id} style={{display:'grid',gap:7,padding:'10px 0',borderTop:'1px solid var(--line)'}}>
     <div style={{display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}><b>{day.planDate}</b><span style={{fontSize:12,color:'var(--muted)'}}>{day.status==='completed'?ar('مكتمل','Completed'):day.status==='rescheduled'?ar('أعيدت جدولته','Rescheduled'):ar('مخطط','Planned')}</span></div>
     <small>{ar('المخطط','Planned')}: {day.plannedAmount} · {ar('المنجز','Completed')}: {day.completedAmount}</small>
-    {canManage&&<div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:8}}><Label title={ar('الإنجاز الفعلي','Actual progress')}><input style={field} type="number" min="0" step="0.5" value={completed[day.id]??String(day.completedAmount)} onChange={e=>setCompleted(s=>({...s,[day.id]:e.target.value}))}/></Label><Label title={ar('إعادة الجدولة إلى (اختياري)','Reschedule to (optional)')}><input style={field} type="date" min={addDays(day.planDate,1)} value={reschedule[day.id]||''} onChange={e=>setReschedule(s=>({...s,[day.id]:e.target.value}))}/></Label></div>}
+    {canManage&&<div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:8}}><Label title={ar('الإنجاز الفعلي','Actual progress')}><input style={field} type="number" min="0" step="0.5" value={completed[day.id]??String(day.completedAmount)} onChange={e=>setCompleted(s=>({...s,[day.id]:e.target.value}))}/></Label><Label title={ar('إعادة الجدولة إلى (اختياري)','Reschedule to (optional)')}><input style={field} type="date" min={addAcademyCalendarDays(day.planDate,1)} value={reschedule[day.id]||''} onChange={e=>setReschedule(s=>({...s,[day.id]:e.target.value}))}/></Label></div>}
     {canManage&&<button style={secondary} disabled={busy} onClick={()=>void saveDay(day)}>{ar('حفظ التقدم','Save progress')}</button>}
    </article>)}
    {!plans.length&&<p style={{margin:0,color:'var(--muted)'}}>{ar('لا توجد خطة مسجلة بعد.','No learning plan has been created yet.')}</p>}
