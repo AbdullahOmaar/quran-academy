@@ -1,15 +1,27 @@
 import { getClient, localized, readConfig, type AcademyWorkspaceSnapshot } from './sync'
 import { academyLocalDateTimeToUtc } from './timezone'
-import { assertPostponementRole, assertStudentOwnsPlannedSession, isSamePendingPostponement, postponementFlightKey } from './postponement-guards.mjs'
+import { assertPostponementRole, assertStudentOwnsPlannedSession, postponementFlightKey } from './postponement-guards.mjs'
 
 type CreatedPostponement = { id: string; createdAt: string }
 const createFlights = new Map<string, Promise<CreatedPostponement>>()
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 async function loadActiveMembership(client: ReturnType<typeof getClient>, academyId: string, userId: string) {
  const {data,error}=await client.from('academy_memberships').select('id,role,is_active')
   .eq('academy_id',academyId).eq('user_id',userId).eq('is_active',true).maybeSingle()
  if(error||!data)throw new Error(error?.message||localized('حسابك ليس عضوًا نشطًا في الأكاديمية.','Your account is not an active academy member.'))
  return data
+}
+
+function requestKeyFor(academyId:string,userId:string,sessionId:string):{key:string;storageKey:string}{
+ const storageKey='wird-postponement-idempotency-v1:'+academyId+':'+userId+':'+sessionId
+ try{
+  const existing=localStorage.getItem(storageKey)
+  if(existing&&uuidPattern.test(existing))return {key:existing,storageKey}
+  const key=crypto.randomUUID()
+  localStorage.setItem(storageKey,key)
+  return {key,storageKey}
+ }catch{return {key:crypto.randomUUID(),storageKey}}
 }
 
 export async function createAcademyPostponementRequest(input:{sessionId:string;proposedDate:string;proposedTime:string;academyTimezone:string;reason:string}):Promise<CreatedPostponement>{
@@ -28,29 +40,24 @@ export async function createAcademyPostponementRequest(input:{sessionId:string;p
  const proposedStartsAt=academyLocalDateTimeToUtc(input.proposedDate+'T'+input.proposedTime,input.academyTimezone)
  const reason=input.reason.trim()
  if(!reason)throw new Error(localized('اكتب سبب طلب التأجيل.','Enter a reason for the postponement request.'))
- const key=postponementFlightKey(config.academyId,user.id,input.sessionId)
- const inFlight=createFlights.get(key)
+ const flightKey=postponementFlightKey(config.academyId,user.id,input.sessionId)
+ const inFlight=createFlights.get(flightKey)
  if(inFlight)return inFlight
+ const {key,storageKey}=requestKeyFor(config.academyId,user.id,input.sessionId)
  const operation=(async()=>{
-  const {data:existing,error:existingError}=await client.from('postponement_requests')
-   .select('id,created_at,proposed_starts_at,reason').eq('academy_id',config.academyId)
-   .eq('session_id',input.sessionId).eq('requested_by',user.id).eq('status','pending')
-   .order('created_at',{ascending:false}).limit(1).maybeSingle()
-  if(existingError)throw new Error(existingError.message||localized('تعذر التحقق من طلب التأجيل السابق.','Could not check the previous postponement request.'))
-  if(existing){
-   if(isSamePendingPostponement(existing,proposedStartsAt,reason))return {id:String(existing.id),createdAt:String(existing.created_at)}
-   throw new Error(localized('يوجد طلب تأجيل معلق لهذه الحصة بالفعل. انتظر قرار الإدارة أو حدّث الصفحة.','A postponement request is already pending for this class. Wait for the administrator or refresh the page.'))
-  }
-  const {data,error}=await client.from('postponement_requests').insert({
-   academy_id:config.academyId,session_id:input.sessionId,requested_by:user.id,
-   proposed_starts_at:proposedStartsAt,reason,
-  }).select('id,created_at').single()
-  if(error||!data?.id)throw new Error(error?.message||localized('تعذر إرسال طلب التأجيل.','Could not submit the postponement request.'))
-  return {id:String(data.id),createdAt:String(data.created_at)}
+  const {data,error}=await client.rpc('create_postponement_request',{
+   p_academy_id:config.academyId,p_session_id:input.sessionId,
+   p_proposed_starts_at:proposedStartsAt,p_reason:reason,p_client_request_key:key,
+  })
+  if(error)throw new Error(error.message||localized('تعذر إرسال طلب التأجيل. حاول مرة أخرى.','Could not submit the postponement request. Please retry.'))
+  const row=Array.isArray(data)?data[0]:data
+  if(!row?.request_id||!row?.request_created_at)throw new Error(localized('لم يصل تأكيد حفظ الطلب من الخادم. أعد المحاولة.','The server did not confirm the saved request. Please retry.'))
+  try{if(localStorage.getItem(storageKey)===key)localStorage.removeItem(storageKey)}catch{/* The server-side key remains authoritative if browser storage is unavailable. */}
+  return {id:String(row.request_id),createdAt:String(row.request_created_at)}
  })()
- createFlights.set(key,operation)
+ createFlights.set(flightKey,operation)
  try{return await operation}
- finally{if(createFlights.get(key)===operation)createFlights.delete(key)}
+ finally{if(createFlights.get(flightKey)===operation)createFlights.delete(flightKey)}
 }
 
 export async function decideAcademyPostponementRequest(input:{id:string;decision:'approved'|'rejected';note:string}):Promise<void>{
@@ -60,40 +67,10 @@ export async function decideAcademyPostponementRequest(input:{id:string;decision
  const membership=await loadActiveMembership(client,config.academyId,user.id)
  try{assertPostponementRole(membership,'admin')}catch{throw new Error(localized('اعتماد طلبات التأجيل متاح لإدارة الأكاديمية فقط.','Only an active academy administrator can decide postponement requests.'))}
  if(input.decision!=='approved'&&input.decision!=='rejected')throw new Error(localized('قرار التأجيل غير صالح.','Invalid postponement decision.'))
- const {data:request,error:requestReadError}=await client.from('postponement_requests')
-  .select('id,session_id,proposed_starts_at,status').eq('academy_id',config.academyId)
-  .eq('id',input.id).eq('status','pending').single()
- if(requestReadError||!request)throw new Error(requestReadError?.message||localized('الطلب غير موجود أو تمت مراجعته بالفعل.','The request was not found or has already been reviewed.'))
- let previousSession:{starts_at:string;ends_at:string}|null=null
- let proposedStartsAt=''
- if(input.decision==='approved'){
-  if(!request.proposed_starts_at)throw new Error(localized('لا يوجد موعد بديل صالح في الطلب.','The request has no valid proposed time.'))
-  const {data:session,error:sessionReadError}=await client.from('sessions').select('starts_at,ends_at')
-   .eq('academy_id',config.academyId).eq('id',request.session_id).single()
-  if(sessionReadError||!session)throw new Error(sessionReadError?.message||localized('تعذر العثور على الحصة المرتبطة بالطلب.','Could not find the class for this request.'))
-  previousSession={starts_at:String(session.starts_at),ends_at:String(session.ends_at)}
-  const durationMs=new Date(previousSession.ends_at).getTime()-new Date(previousSession.starts_at).getTime()
-  const proposedMs=new Date(request.proposed_starts_at).getTime()
-  if(!Number.isFinite(durationMs)||durationMs<=0||!Number.isFinite(proposedMs))throw new Error(localized('بيانات توقيت الحصة غير صالحة.','The class timing data is invalid.'))
-  proposedStartsAt=new Date(proposedMs).toISOString()
-  const {data:moved,error:moveError}=await client.from('sessions').update({
-   starts_at:proposedStartsAt,ends_at:new Date(proposedMs+durationMs).toISOString(),
-  }).eq('academy_id',config.academyId).eq('id',request.session_id)
-   .eq('starts_at',previousSession.starts_at).select('id').maybeSingle()
-  if(moveError||!moved?.id)throw new Error(moveError?.message||localized('تغيّر موعد الحصة أثناء المراجعة. حدّث القائمة وحاول مرة أخرى.','The class schedule changed during review. Refresh the queue and try again.'))
- }
- const {data:updated,error:updateError}=await client.from('postponement_requests').update({
-  status:input.decision,reviewed_by:user.id,reviewed_at:new Date().toISOString(),decision_note:input.note.trim()||null,
- }).eq('academy_id',config.academyId).eq('id',input.id).eq('status','pending').select('id').maybeSingle()
- if(updateError||!updated?.id){
-  if(previousSession&&proposedStartsAt){
-   const {data:rolledBack,error:rollbackError}=await client.from('sessions').update(previousSession)
-    .eq('academy_id',config.academyId).eq('id',request.session_id).eq('starts_at',proposedStartsAt)
-    .select('id').maybeSingle()
-   if(rollbackError||!rolledBack?.id)throw new Error(localized('تعذر حفظ القرار، وتغيّر الموعد بالتزامن؛ حدّث الحصة وراجع حالتها قبل إعادة المحاولة.','The decision was not saved and the class changed concurrently. Refresh and verify the schedule before retrying.'))
-  }
-  throw new Error(updateError?.message||localized('تعذر حفظ قرار الإدارة. لم يتم اعتماد الطلب.','Could not save the administrator decision.'))
- }
+ const {data,error}=await client.rpc('decide_postponement_request',{
+  p_academy_id:config.academyId,p_request_id:input.id,p_decision:input.decision,p_note:input.note.trim()||null,
+ })
+ if(error||data!==input.decision)throw new Error(error?.message||localized('تعذر حفظ قرار الإدارة ذريًا. لم يتم تغيير موعد الحصة.','The administrator decision could not be saved atomically. The class schedule was not changed.'))
 }
 
 export async function loadAcademyPostponements(
