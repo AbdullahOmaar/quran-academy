@@ -61,6 +61,7 @@ test('WIRD-023 read receipts use the existing read_at field and participant-only
   const schema = readFileSync(new URL('../../../supabase/schema.sql', import.meta.url), 'utf8');
   assert.ok(migration.includes('mark_conversation_messages_read'));
   assert.ok(migration.includes('private.is_student_self') && migration.includes('private.is_teacher_assigned'));
+  assert.ok(migration.includes('security invoker') && migration.includes('private.mark_conversation_messages_read'));
   assert.ok(migration.includes('m.sender_id<>v_user_id') && migration.includes('m.read_at is null'));
   assert.ok(migration.includes('revoke all on function') && migration.includes('to authenticated'));
   assert.ok(schema.includes('mark_conversation_messages_read'));
