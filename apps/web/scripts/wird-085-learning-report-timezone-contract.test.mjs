@@ -33,8 +33,8 @@ test('report query bounds are inclusive-start/exclusive-end in the academy timez
   assert.match(sync, /from\('academies'\)\.select\('timezone'\)/)
   assert.match(sync, /academyLocalDateRangeToUtc\(periodStart,periodEnd,academy\.timezone\)/)
   for (const field of ['starts_at', 'created_at', 'submitted_at']) {
-    assert.match(sync, new RegExp('\\.gte\\(\\'' + field + '\\',startInclusiveUtc\\)'))
-    assert.match(sync, new RegExp('\\.lt\\(\\'' + field + '\\',endExclusiveUtc\\)'))
+    assert.ok(sync.includes(".gte('" + field + "',startInclusiveUtc)"))
+    assert.ok(sync.includes(".lt('" + field + "',endExclusiveUtc)"))
   }
   assert.match(sync, /new Date\(r\.due_at\)<new Date\(endExclusiveUtc\)/)
   assert.match(timezone, /export function academyLocalDateRangeToUtc/)
