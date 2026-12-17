@@ -19,7 +19,7 @@
 .compact-row>div{display:grid;gap:3px;min-width:0}
 .compact-row b,.compact-row small{overflow-wrap:anywhere}
 .compact-row b{font-size:13px}
-.compact-row small{font-size:12px;color:#5f6d64}
+.compact-row small{font-size:12px;color:#526b60}
 .compact-row .status{flex:0 0 auto}
 .compact-links{display:flex;gap:8px;flex-wrap:wrap}
 .compact-links button,.compact-admin-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;border:1px solid var(--line,#e5e9e5);border-radius:10px;background:var(--surface,#fff);color:inherit;font:inherit;font-size:12px;cursor:pointer}
