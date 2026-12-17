@@ -18,6 +18,7 @@ export function isNotificationForAccount(
   if(recipientUserId===null&&recipientEmail===null)return true;
   return recipientUserId===user.id||(
    typeof recipientEmail==='string'&&
+   user.email.trim().length>0&&
    recipientEmail.trim().toLowerCase()===user.email.trim().toLowerCase()
   );
  }
