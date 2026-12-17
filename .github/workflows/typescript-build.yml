@@ -82,6 +82,11 @@ jobs:
           cat /tmp/wird-preview.log
           exit 1
         working-directory: apps/web
+      - name: Verify student, teacher and admin quick access at 390px
+        run: node scripts/wird-091-quick-access-390.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
       - name: Verify PWA install shell, offline fallback and recovery at 390px
         run: node scripts/pwa-offline-390.mjs
         working-directory: apps/web
@@ -171,6 +176,7 @@ jobs:
             apps/web/artifacts/profile-layout/
             apps/web/artifacts/persistent-shell/
             apps/web/artifacts/academy-scenario/
+            apps/web/artifacts/wird-091/
             apps/web/artifacts/teacher-calendar/
             apps/web/artifacts/live-390/
             apps/web/artifacts/live-filled-demo-390/
