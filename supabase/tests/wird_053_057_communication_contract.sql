@@ -90,5 +90,42 @@ begin
      ) then
     raise exception 'WIRD-053 messages table is not in the Supabase Realtime publication';
   end if;
+  -- WIRD-024: unpublished profile videos must be private at the database boundary.
+  select qual into v_using
+  from pg_policies
+  where schemaname='quran_academy' and tablename='profile_videos'
+    and policyname='profile_videos_member_read';
+  if v_using is null
+     or v_using not like '%is_published%'
+     or v_using not like '%is_academy_admin%'
+     or v_using not like '%owner_user_id%'
+     or v_using not like '%academy_memberships%'
+     or v_using not like '%is_active%' then
+    raise exception 'WIRD-024 profile videos must be visible only to owner/admin or active same-academy members after publication';
+  end if;
+
+  select qual into v_using
+  from pg_policies
+  where schemaname='quran_academy' and tablename='profile_posts'
+    and policyname='profile_posts_member_read';
+  if v_using is null
+     or v_using not like '%is_published%'
+     or v_using not like '%is_academy_admin%'
+     or v_using not like '%owner_user_id%'
+     or v_using not like '%academy_memberships%'
+     or v_using not like '%is_active%' then
+    raise exception 'WIRD-024 profile posts must preserve the same owner/admin or active same-academy published audience';
+  end if;
+
+  if has_table_privilege('anon','quran_academy.profile_posts','SELECT')
+     or has_table_privilege('anon','quran_academy.profile_videos','SELECT') then
+    raise exception 'WIRD-024 profile posts and videos must not be publicly selectable';
+  end if;
+
+  if not (select relrowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace
+          where n.nspname='quran_academy' and c.relname='profile_videos') then
+    raise exception 'WIRD-024 profile videos must retain row-level security';
+  end if;
+
 end;
-$$;
+$;
