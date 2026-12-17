@@ -17,7 +17,7 @@ UI reference: `docs/ui-ux-reference-nusuk.md`.
 
 ## One consolidated implementation batch
 
-1. Add a narrowly scoped SECURITY DEFINER RPC over the existing `messages.read_at` column. It must require `auth.uid()`, verify the exact conversation and academy, allow only the assigned student or the exact assigned teacher, mark only incoming messages, never change sender identity, and return the affected-row count. Revoke PUBLIC/anon and grant EXECUTE only to authenticated.
+1. Add a narrowly scoped SECURITY DEFINER implementation over the existing `messages.read_at` column inside the non-exposed `private` schema, behind an exposed `quran_academy` SECURITY INVOKER RPC wrapper. It must require `auth.uid()`, verify the exact conversation and academy, allow only the assigned student or the exact assigned teacher, mark only incoming messages, never change sender identity, and return the affected-row count. Revoke PUBLIC/anon and grant EXECUTE only to authenticated on both functions.
 2. Keep `supabase/schema.sql` in parity with the ordered migration. Add a database contract that verifies function signature, SECURITY DEFINER/search_path, grants, role predicates, incoming-only update, and absence of a broad messages UPDATE policy.
 3. Extend the existing chat read helper to select `read_at`, invoke the RPC on opening/refreshing the exact conversation, and expose read state for the sender's own messages only.
 4. Subscribe to both INSERT and UPDATE on the same authenticated conversation channel. An incoming INSERT refreshes and marks it read; the sender receives the read_at UPDATE. Keep polling/focus fallback and channel cleanup.
