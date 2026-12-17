@@ -30,7 +30,11 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
     height:auto!important;max-height:calc(100dvh - var(--wird-bottom-nav-height))!important;
     width:100vw!important;max-width:100vw!important;
   }
+  details.form-disclosure[open][data-os223-presentation="sheet"]>summary{
+    box-sizing:border-box;flex:0 0 48px;min-height:48px;
+  }
   details.form-disclosure[open][data-os223-presentation="sheet"]>form{
+    box-sizing:border-box;
     max-height:min(calc(80dvh - 64px),calc(100dvh - var(--wird-bottom-nav-height) - 64px));
     padding-bottom:22px;
   }
