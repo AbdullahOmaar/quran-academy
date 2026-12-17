@@ -13,6 +13,9 @@ test('WIRD-093 extracts visible Latin-script text from Arabic routes without hid
   assert.match(matrix, /if\(\/\[A-Za-z\]\{2,\}\/u\.test\(text\)\)values\.push/)
   assert.match(matrix, /visibleEnglish:english/)
   assert.match(matrix, /visibleEnglishOnArabic/)
+  assert.match(matrix, /unclassifiedEnglish=english\.filter/)
+  assert.match(matrix, /topbar-username,\.drawer-username/)
+  assert.match(matrix, /englishClassification\[value\]/)
   assert.deepEqual(Object.keys(allowlist.classifications), [])
   assert.match(allowlist.purpose, /static interface labels must be translated/)
 })
@@ -42,6 +45,8 @@ test('WIRD-096 rejects raw backend/runtime errors and requires designed Coming s
   assert.match(matrix, /feature-coming-soon/)
   assert.match(matrix, /Coming soon copy/)
   assert.match(app, /friendlyUiError/)
+  const releaseShell = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8')
+  assert.match(releaseShell, /الواجهة سليمة · Supabase\/الوظائف: بانتظار قرار المالك/)
 })
 
 test('WIRD-097 preserves the existing 390px role, theme, drawer, and shell acceptance matrix', () => {
