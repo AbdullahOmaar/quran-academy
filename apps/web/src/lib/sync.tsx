@@ -151,7 +151,7 @@ export async function loadAcademyNotifications(localUserId: string): Promise<Syn
   }
   return visibleRows.map((row: any) => ({
     id: row.id,
-    recipientId: row.recipient_user_id || row.recipient_email || 'all',
+    recipientId: row.recipient_user_id === user.id ? row.recipient_user_id : row.recipient_email?.toLowerCase() === (user.email || '').toLowerCase() ? row.recipient_email : row.recipient_user_id || row.recipient_email || 'all',
     href: typeof row.source_path === 'string' && row.source_path.startsWith('/') && !row.source_path.startsWith('//') ? row.source_path : undefined,
     title: row.title,
     body: row.body,
