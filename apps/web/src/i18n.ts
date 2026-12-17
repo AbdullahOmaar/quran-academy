@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 export type Language = 'ar' | 'en'
 export type TranslationKey =
   | 'theme.light' | 'theme.dark' | 'language.ar' | 'language.en'
@@ -83,6 +84,17 @@ export function translate(language: Language, key: TranslationKey): string {
 
 export function readLanguage(): Language {
   try { return localStorage.getItem('ward-language-v1') === 'en' ? 'en' : 'ar' } catch { return 'ar' }
+}
+
+const subscribeLanguage = (onStoreChange: () => void) => {
+  if (typeof window === 'undefined') return () => {}
+  window.addEventListener('ward-language-updated', onStoreChange)
+  return () => window.removeEventListener('ward-language-updated', onStoreChange)
+}
+
+/** Subscribe UI surfaces that read the active locale outside App's private language hook. */
+export function useLanguage(): Language {
+  return useSyncExternalStore(subscribeLanguage, readLanguage, () => 'ar')
 }
 
 

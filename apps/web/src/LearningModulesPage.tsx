@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useLanguage } from './i18n'
 import LearningLoopPanel from './LearningLoopPanel'
 import {
   academyLocalDateTimeToUtc, generateLearningReport, joinLearningContest, loadLearningAudio, loadLearningAudioCatalogOptions, loadLearningContestEntries,
@@ -27,6 +28,7 @@ const secondaryStyle={border:'1px solid var(--line)',borderRadius:10,padding:'9p
 function Field({label,children}:{label:string;children:React.ReactNode}){return <label style={{display:'grid',gap:6,minWidth:0,fontSize:13,color:'var(--muted)'}}><span>{label}</span>{children}</label>}
 function Card({title,children}:{title:string;children:React.ReactNode}){return <section style={{border:'1px solid var(--line)',borderRadius:16,padding:16,background:'var(--paper,#fffefa)',minWidth:0,display:'grid',gap:12}}><h2 style={{fontSize:17,margin:0}}>{title}</h2>{children}</section>}
 export default function LearningModulesPage({user,people,assignedStudentIds,demo}:Props){
+ useLanguage()
  const [contests,setContests]=useState<LearningContest[]>([])
  const [entries,setEntries]=useState<Entry[]>([])
  const [audio,setAudio]=useState<LearningAudio[]>([])
