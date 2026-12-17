@@ -20,6 +20,14 @@ import { countUnreadNotifications } from './lib/notification-badge'
 import { roleNavigation, resolveRoleNavigationLabel, type RoleNavigationIcon, type RoleNavigationItem } from './lib/role-navigation'
 import { PublicFaq, PublicInquirySection, PublicPlans } from './PublicSiteSections'
 
+
+import {
+  BookOpen, ArrowLeft, CalendarDays, Check, CheckCircle2, Search,
+  Clock3, GraduationCap, LogOut, MessageCircle, Plus, ShieldCheck,
+  Star, Users, X, Bell, BookMarked, ClipboardList, UserRound, Send, CircleAlert, ClipboardCheck,
+  CalendarClock, LayoutDashboard, UserPlus, Eye, MoreHorizontal, Camera, Play, Save, Video, CreditCard, Award, Printer, FileDown, BellRing, Languages, Moon, Sun
+} from 'lucide-react'
+
 const roleNavigationIcons:Record<RoleNavigationIcon,typeof LayoutDashboard>={
  dashboard:LayoutDashboard,calendar:CalendarDays,classes:BookOpen,journal:BookMarked,evaluations:Star,
  payments:CreditCard,certificates:Award,chat:MessageCircle,learning:ClipboardList,students:Users,
@@ -27,12 +35,6 @@ const roleNavigationIcons:Record<RoleNavigationIcon,typeof LayoutDashboard>={
  placement:ClipboardCheck,homeMetrics:FileDown,groups:Users,sessions:CalendarClock,records:ClipboardList,
  notifications:BellRing,reports:FileDown
 }
-import {
-  BookOpen, ArrowLeft, CalendarDays, Check, CheckCircle2, Search,
-  Clock3, GraduationCap, LogOut, MessageCircle, Plus, ShieldCheck,
-  Star, Users, X, Bell, BookMarked, ClipboardList, UserRound, Send, CircleAlert, ClipboardCheck,
-  CalendarClock, LayoutDashboard, UserPlus, Eye, MoreHorizontal, Camera, Play, Save, Video, CreditCard, Award, Printer, FileDown, BellRing, Languages, Moon, Sun
-} from 'lucide-react'
 
 type ProfileSocialPost={id:string;body:string;createdAt:string;isPublished?:boolean}
 type ProfileSocialVideo={id:string;title:string;url:string;isPublished?:boolean}
