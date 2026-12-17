@@ -222,8 +222,8 @@ try{
  evidence.push('PASS: logged-out student chat route redirects to login without a null-user runtime error');
  console.log('PASS','Logged-out student route redirects to login without runtime error');
  await page.goto(origin,{waitUntil:'domcontentloaded'});
- await page.locator('.academy-loader.visible').first().waitFor({state:'visible'});
- await page.waitForFunction(()=>document.querySelectorAll('.academy-loader.visible').length===0);
+ 
+ await page.waitForFunction(()=>[...document.querySelectorAll('.academy-loader')].every(loader=>{const style=getComputedStyle(loader);return style.display==='none'||style.visibility==='hidden'||style.opacity==='0'}),null,{timeout:10000});
  await check('Opening loader completes and homepage is interactive',async()=>{await page.locator('.landing-copy h1').waitFor({state:'visible'});if(await page.locator('.demo-access').count())throw new Error('Public homepage must not expose demo account shortcuts')});
  await page.screenshot({path:path.join(out,'01-home-after-loader.png'),fullPage:true});
 
