@@ -1560,7 +1560,7 @@ create or replace function quran_academy.mark_conversation_messages_read(
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_user_id uuid := auth.uid();
   v_conversation quran_academy.conversations%rowtype;
@@ -1607,7 +1607,7 @@ begin
   get diagnostics v_rows = row_count;
   return v_rows;
 end;
-$;
+$$;
 
 revoke all on function quran_academy.mark_conversation_messages_read(uuid,uuid) from public, anon;
 grant execute on function quran_academy.mark_conversation_messages_read(uuid,uuid) to authenticated;
