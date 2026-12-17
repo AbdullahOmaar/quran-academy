@@ -45,5 +45,5 @@ test('approved corpus contract supports riwayah metadata and page-aware same-pag
   assert.match(reader, /pageNumber: word\.pageNumber/);
   assert.match(reader, /visibleWords\.map\(word/);
   assert.match(reader, /ward-mushaf-position-v1/);
-  assert.match(reader, /changePage\(direction: -1 \| 1\)/);
+  assert.match(reader, /changePage = \(direction: -1 \| 1\)/);
 });
