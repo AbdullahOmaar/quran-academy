@@ -20,7 +20,7 @@ export function canManageLearningReports(role) {
   return role === 'admin' || role === 'teacher';
 }
 
-export function isLearningReportTargetAllowed(studentId, role, userId, assignedStudentIds = []) {
+export function isLearningReportTargetAllowed(studentId, role, assignedStudentIds = []) {
   if (!studentId || !canManageLearningReports(role)) return false;
-  return role === 'admin' || (role === 'teacher' && assignedStudentIds.includes(studentId) && studentId !== userId);
+  return role === 'admin' || (role === 'teacher' && assignedStudentIds.includes(studentId));
 }
