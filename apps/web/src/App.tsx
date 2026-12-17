@@ -1020,6 +1020,7 @@ export default function App(){
  const [workspaceLoadState,setWorkspaceLoadState]=useState<'idle'|'loading'|'ready'|'error'>('idle')
  const [workspaceLoadError,setWorkspaceLoadError]=useState('')
  const [workspaceReloadKey,setWorkspaceReloadKey]=useState(0)
+ useEffect(()=>{if(!authConfigured||!user||demoUser)return;const refresh=()=>setWorkspaceReloadKey(value=>value+1);window.addEventListener('ward-workspace-refresh',refresh);return()=>window.removeEventListener('ward-workspace-refresh',refresh)},[authConfigured,demoUser,user?.authUserId,user?.id])
  const [academyTimezone,setAcademyTimezone]=useState<string|undefined>(undefined)
  useEffect(()=>{setPostponements(rows=>dedupePostponementRequests(rows))},[setPostponements])
  const [chatThreads,setChatThreads]=useStoredState<Record<string,string[]>>(authConfigured&&!demoUser?`ward-chat-threads-auth-${authScope}`:'ward-chat-threads-v1',demoUser?loadInitialChatThreads():{})
