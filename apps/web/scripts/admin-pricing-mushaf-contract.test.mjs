@@ -8,15 +8,24 @@ const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 const livePostponement = readFileSync(new URL('live-postponement-390.mjs', import.meta.url), 'utf8')
 const workflow = readFileSync(new URL('../../../.github/workflows/typescript-build.yml', import.meta.url), 'utf8')
 
-test('new admin packages are drafts and the editor cannot activate public prices', () => {
+test('admin can manage publication, but unapproved zero prices never reach the public homepage', () => {
   assert.match(plans, /isActive:false/)
-  assert.match(plans, /isActive:draft\.id\?draft\.isActive:false/)
-  assert.match(plans, /checked=\{draft\.isActive\} disabled/)
-  assert.match(plans, /اعتماد المالك/)
-  assert.doesNotMatch(plans, /onChange=\{e=>set\('isActive',e\.target\.checked\)\}/)
+  assert.match(plans, /isActive:draft\.isActive/)
+  assert.match(plans, /checked=\{draft\.isActive\} onChange=\{e=>set\('isActive',e\.target\.checked\)\}/)
+  assert.match(plans, /draft\.price<=0/)
+  assert.match(plans, /السعر الذي اعتمده المالك/)
+  assert.doesNotMatch(plans, /checked=\{draft\.isActive\} disabled/)
   assert.match(plans, /saveAcademyPlan/)
   assert.match(plans, /loadAcademyPlans/)
 })
+
+test('admin postponement queue refreshes in the background and exposes read failures', () => {
+  assert.match(app, /const refreshPostponements=useCallback/);
+  assert.match(app, /setInterval\(\(\)=>void refresh\(\),10000\)/);
+  assert.match(app, /visibilitychange/);
+  assert.match(app, /postponementLoadError/);
+  assert.match(app, /تحديث الطلبات/);
+});
 
 test('lesson reader renders real licensed QVP page assets and never invents Quran text', () => {
   assert.match(mushaf, /QvpEngine\.init\(bytes\)/)
@@ -71,6 +80,8 @@ test('public plans stay dynamic and the crowded admin editor is a dedicated page
  assert.match(plans,/style:'currency',currency:plan\.currency\|\|'EGP'/);
  assert.match(plans,/style:'currency',currency:p\.currency\|\|'EGP'/);
  assert.doesNotMatch(plans,/plan\.price\.toLocaleString\('ar-EG'\)\} ج\.م/);
- assert.match(plans,/isActive:draft\.id\?draft\.isActive:false/);
- assert.match(plans,/checked=\{draft\.isActive\} disabled/);
+ assert.match(plans,/isActive:draft\.isActive/);
+ assert.match(plans,/checked=\{draft\.isActive\} onChange=/);
+ assert.match(plans,/draft\.price<=0/);
+ assert.match(publicSync,/activeOnly\?plans\.filter\(plan=>plan\.price>0/);
 });

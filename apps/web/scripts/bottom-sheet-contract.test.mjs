@@ -18,6 +18,7 @@ assert.ok(app.includes('teacher-availability-page') && !app.includes('teacher-av
 const profileSheetContract = app.includes('profile-edit-bottom-sheet') && app.includes('<section className="profile-edit-bottom-sheet"');
 assert.ok(profileSheetContract && styles.includes('.profile-edit-bottom-sheet{animation:os223-sheet-rise') && styles.includes('.profile-sheet-backdrop{animation:os223-backdrop-in'), 'profile editor uses its own full-width CSS-animated bottom sheet');
 assert.ok(app.includes('createPortal(<>') && app.includes('document.body)'), 'profile sheet and backdrop are portaled to the viewport layer, outside transformed dashboard ancestors');
+assert.ok(publicSections.includes('createPortal(<>') && publicSections.includes('document.body)'), 'public inquiry Bottom Sheet and backdrop are portaled to the viewport layer, outside transformed homepage ancestors');
 const studentRowStart=app.slice(app.indexOf('function StudentRow('),app.indexOf('\nfunction AdminPage',app.indexOf('function StudentRow(')));
 assert.ok(studentRowStart.includes('<button type="button" className="student-profile-summary" onClick={onProfile}') && studentRowStart.includes('className="student-profile-average"'), 'the complete student information area, including the recorded average, opens the student profile');
 assert.ok(studentRowStart.includes('<button type="button" className="teacher-student-assess-action" onClick={onView}') && studentRowStart.includes('Add assessment'), 'adding an assessment remains a separate explicit action from opening the student profile');

@@ -79,7 +79,7 @@ test('student postponements persist to the academy and admin decisions update th
  assert.ok(app.includes('onSubmit={submitPostponement}')&&app.includes('await createAcademyPostponementRequest'));
  assert.ok(app.includes('await decideAcademyPostponementRequest'));
  assert.ok(postponements.includes('loadAcademyPostponements')&&postponements.includes("from('postponement_requests')"));
- assert.ok(app.includes("tab!=='postponements'")&&app.includes('window.setInterval(()=>void refresh(),15000)'), 'the open admin queue refreshes persisted requests without requiring a page reload');
+ assert.ok(app.includes('const refreshPostponements=useCallback')&&app.includes('window.setInterval(()=>void refresh(),10000)')&&app.includes('postponementLoadError')&&app.includes('تحديث الطلبات')&&!app.includes("tab!=='postponements'"), 'the admin queue refreshes persisted requests every ten seconds and exposes retryable read failures');
  assert.ok(app.includes('The request status was not changed'));
 });
 

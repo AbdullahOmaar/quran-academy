@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { loadAcademyPlans, recordPublicHomeEvent, submitPublicInquiry } from './lib/sync'
 import { readLanguage } from './i18n'
 import { calculatePlacementAssessment, placementLevelLabel, placementQuestions, serializePlacementAssessment, type PlacementAnswers } from './lib/placement-assessment'
@@ -59,7 +60,7 @@ export function PublicInquirySection(){
    </div>
    {success&&<p className="form-success" role="status">{uiText('وصل طلبك إلى إدارة الأكاديمية للمراجعة.','Your request has been sent to the academy team for review.')}</p>}
   </div>
-  {sheetOpen&&<>
+  {sheetOpen&&createPortal(<>
    <button className="profile-sheet-backdrop public-assessment-backdrop" type="button" aria-label={uiText('إغلاق النموذج','Close form')} onClick={closeForm}/>
    <section className="profile-edit-bottom-sheet public-assessment-sheet" role="dialog" aria-modal="true" aria-labelledby="public-assessment-title" dir={language==='ar'?'rtl':'ltr'}>
     <div className="profile-sheet-grabber"/>
@@ -86,7 +87,7 @@ export function PublicInquirySection(){
      <small className="public-inquiry-privacy">{uiText('تُستخدم بيانات التواصل للرد على طلبك فقط، ولا نستخدم أدوات تتبع إعلانية أو معرّفات زوار.','Contact details are used only to respond to your request. No ad trackers or visitor identifiers are used.')}</small>
     </form>
    </section>
-  </>}
+  </>,document.body)}
  </section>
 }
 export function PublicFaq(){
