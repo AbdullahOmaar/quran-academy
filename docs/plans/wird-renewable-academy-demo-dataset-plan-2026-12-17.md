@@ -92,3 +92,9 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - The current renewable demo fixture intentionally includes unread notifications. The product correctly renders `.notification-dot.has-count` only when the account's unread count is positive and changes the accessible bell label to include that count. The test incorrectly assumed zero unread notifications for every role.
 - Corrected only the scenario test: allow zero or one badge; when absent require the neutral accessible label; when present require a non-empty badge and the localized count-bearing accessible label. This preserves and verifies the intended unread-notification behavior.
 - Same PR branch, no product logic, database, pricing, role, or #200 changes. Run the complete workflow again on the new exact head before merge.
+
+
+## Exact-head CI failure and correction — stale session fixture ID (2026-12-18)
+- Run `50175206305` on `0b21fe81fb4a0749c9a996f1900db206fdfe4013` passed build, `npm run check`, the owner-blocker evidence gate, 390px quick access/postponement/notifications/PWA/learning/timezone/role date checks, WCAG audit, profile geometry, Bottom Sheets, persistent role shell, Quran.ws lesson pages, and deployed homepage checks. The full role journey failed because its lifecycle helper still searched for legacy ID `session-001`, which does not exist in the renewed dataset.
+- The current source of truth is `src/lib/academy-model.ts`; its real seeded completed session is `session-today-done` for يوسف محمد. Updated all 12 references in the scenario flow to target that real renewable fixture ID, including lifecycle and no-unauthenticated-write assertions. No data model or product behavior changed.
+- Same PR branch; rerun complete exact-head CI before merge. #200 and hosted data remain untouched.
