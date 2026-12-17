@@ -45,7 +45,7 @@ export const roleNavigation = {
     { key: 'learning', path: '/student/learning', drawerLabel: copy('مسارات التعلّم', 'Learning paths'), drawerIcon: 'learning', primary: { order: 2, label: copy('التعلّم', 'Learning'), icon: 'journal' } }
   ],
   teacher: [
-    { key: 'overview', path: '/teacher', drawerLabel: translated('nav.overview'), drawerIcon: 'dashboard', primary: { label: copy('الرئيسية', 'Home'), icon: 'dashboard' } },
+    { key: 'overview', path: '/teacher', drawerLabel: translated('nav.overview'), drawerIcon: 'dashboard', primary: { order: 0, label: copy('الرئيسية', 'Home'), icon: 'dashboard' } },
     { key: 'calendar', path: '/teacher?tab=calendar', drawerLabel: translated('nav.calendar'), drawerIcon: 'calendar', primary: { order: 1, label: copy('الجدول', 'Schedule'), icon: 'calendar' } },
     { key: 'students', path: '/teacher?tab=students', drawerLabel: translated('nav.students'), drawerIcon: 'students', primary: { order: 2, label: copy('الطلاب', 'Students'), icon: 'students' } },
     { key: 'student-evaluations', path: '/teacher?tab=student-evaluations', drawerLabel: translated('nav.studentEvaluations'), drawerIcon: 'studentEvaluations' },
@@ -55,7 +55,7 @@ export const roleNavigation = {
     { key: 'learning', path: '/teacher/learning', drawerLabel: copy('مسارات التعلّم', 'Learning paths'), drawerIcon: 'learning' }
   ],
   admin: [
-    { key: 'overview', path: '/admin', drawerLabel: translated('nav.overview'), drawerIcon: 'dashboard', primary: { label: copy('الرئيسية', 'Home'), icon: 'dashboard' } },
+    { key: 'overview', path: '/admin', drawerLabel: translated('nav.overview'), drawerIcon: 'dashboard', primary: { order: 0, label: copy('الرئيسية', 'Home'), icon: 'dashboard' } },
     { key: 'plans', path: '/admin?tab=plans', drawerLabel: copy('الباقات والاشتراكات', 'Plans & subscriptions'), drawerIcon: 'plans', primary: { order: 3, label: copy('الباقات', 'Plans'), icon: 'plans' } },
     { key: 'placement', path: '/admin?tab=placement', drawerLabel: copy('طلبات تحديد المستوى', 'Placement requests'), drawerIcon: 'placement' },
     { key: 'home-metrics', path: '/admin?tab=home-metrics', drawerLabel: copy('قياس رحلة الهوم', 'Home funnel'), drawerIcon: 'homeMetrics' },
