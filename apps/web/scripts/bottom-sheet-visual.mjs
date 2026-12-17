@@ -136,31 +136,15 @@ try{
   await page.screenshot({path:path.join(out,'admin-notification-form-sheet-390.png'),fullPage:false});
   await page.goto('http://127.0.0.1:4173/admin?tab=plans',{waitUntil:'domcontentloaded'});
   await page.locator('.app-topbar .top-actions').waitFor({state:'visible'});
-  const createPlan=page.getByRole('button',{name:/باقة جديدة|New plan/}).first();
-  await createPlan.waitFor({state:'visible'});
-  await createPlan.click();
-  const planPage=page.locator('.plan-editor-page');
-  await planPage.waitFor({state:'visible'});
-  await page.waitForFunction(()=>{
-    const editor=document.querySelector('.plan-editor-page');
-    const form=editor?.querySelector(':scope > form.plan-editor');
-    const route=document.querySelector('.route-transition');
+  const planCards=page.locator('.plan-card');
+  await planCards.first().waitFor({state:'visible'});
+  const planPageMetrics=await page.locator('.plans-admin').evaluate(el=>{
     const nav=document.querySelector('.mobile-bottom-nav');
-    if(!editor||!form||!route||!nav)return false;
-    const rect=editor.getBoundingClientRect();
-    return getComputedStyle(route).transform==='none'&&rect.width<=390&&getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden';
-  },{},{timeout:6000});
-  const planPageMetrics=await planPage.evaluate(el=>{
-    const rect=el.getBoundingClientRect();
-    const form=el.querySelector(':scope > form.plan-editor');
-    const formRect=form.getBoundingClientRect();
-    const route=el.closest('.route-transition');
-    const nav=document.querySelector('.mobile-bottom-nav');
-    const navRect=nav.getBoundingClientRect();
-    return {position:getComputedStyle(el).position,top:rect.top,bottom:rect.bottom,width:rect.width,formWidth:formRect.width,routeTransform:route?getComputedStyle(route).transform:'missing',bottomNavDisplay:nav?getComputedStyle(nav).display:'missing',bottomNavTop:navRect.top,editorIsDedicatedPage:el.tagName.toLowerCase()!=='details'&&!el.querySelector('details.plan-editor-disclosure')};
+    const cards=[...el.querySelectorAll('.plan-card')];
+    return {cards:cards.length,prices:cards.map(card=>card.querySelector('.plan-price')?.textContent?.trim()||''),createActionVisible:[...el.querySelectorAll('button')].some(button=>/باقة جديدة|New plan/.test(button.textContent||'')),bottomNavDisplay:nav?getComputedStyle(nav).display:'missing'};
   });
-  if(planPageMetrics.position==='fixed'||planPageMetrics.width>390||planPageMetrics.formWidth>390||planPageMetrics.routeTransform!=='none'||planPageMetrics.bottomNavDisplay==='none'||!planPageMetrics.editorIsDedicatedPage)throw new Error('Crowded admin plan editor is not an in-flow dedicated page while preserving the app shell: '+JSON.stringify(planPageMetrics));
-  await page.screenshot({path:path.join(out,'admin-plan-editor-page-390.png'),fullPage:false});
+  if(planPageMetrics.cards<2||planPageMetrics.prices.some(price=>price!=='قيد التحديث')||planPageMetrics.createActionVisible||planPageMetrics.bottomNavDisplay==='none')throw new Error('Demo package cards must remain populated with owner-approved pricing deferred; do not expose a create/publish action in the demo fixture: '+JSON.stringify(planPageMetrics));
+  await page.screenshot({path:path.join(out,'admin-plan-cards-390.png'),fullPage:false});
 
   if(errors.length)throw new Error('Bottom Sheet runtime errors: '+JSON.stringify(errors));
   const evidence={viewport:{width:390,height:844},profileGeometry,formGeometry,lessonGeometry,notificationGeometry,notificationMetrics,adminFormGeometry,adminFormMetrics,planPageMetrics,formScroll:overflow,bottomNavigationVisible:true,errors};
