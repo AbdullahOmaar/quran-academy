@@ -311,7 +311,7 @@ console.log('PASS: student postponement request validation.');
 // Session lifecycle handlers and controls enforce real schedule windows.
 assert.ok(appAndSession.includes('function canStartSession(session')&&appAndSession.includes('function canFinishSession(session')&&appAndSession.includes('function canMarkAttendance(session'),'Session start, finish and attendance require time-window helpers.');
 assert.ok(app.includes("status==='completed'&&!canFinishSession(session)")&&app.includes('!canMarkAttendance(session)'),'Lifecycle handlers must reject out-of-window transitions.');
-assert.ok(app.includes('disabled={!canStartSession(session)}')&&app.includes('disabled={!attendanceStatus||!canMarkAttendance(session)}'),'Time-gated controls must be disabled outside their allowed window.');
+assert.ok(app.includes('disabled={!canStartSession(session)}')&&/disabled=\{!attendanceStatus\|\|!canMarkAttendance\(session\)(\|\|attendanceSaving)?\}/.test(app),'Time-gated controls must be disabled outside their allowed window.');
 console.log('PASS: session lifecycle time-window enforcement.');
 // Profile edits survive navigation and reload in this browser; cover uploads remain temporary.
 assert.ok(app.includes('ward-profile-v1-${role}-${userId}')&&app.includes('setProfile(current=>({...current,name:value}))')&&app.includes('setProfile(current=>({...current,bio:value}))'),'Profile name and bio must persist in per-role local profile storage.');
