@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const read = (relative) => readFileSync(new URL(relative, import.meta.url), 'utf8');
-const app = read('../src/App.tsx')+'\\n'+read('../src/lib/academy-model.ts')+'\\n'+read('../src/lib/session-utils.ts')+'\\n'+read('../src/PublicSiteSections.tsx');
+const app = read('../src/App.tsx')+'\n'+read('../src/lib/academy-model.ts')+'\n'+read('../src/lib/session-utils.ts')+'\n'+read('../src/PublicSiteSections.tsx');
 const sync = read('../src/lib/sync.tsx');
 const styles = readStyleSource();
 const plansAdmin = read('../src/PlansAdmin.tsx');
@@ -12,24 +12,24 @@ const secretPreflight = read('./live-demo-secrets-preflight.mjs');
 const authenticatedCapture = read('./live-filled-demo-390.mjs');
 
 test('session snapshots use the academy timezone, not browser UTC', () => {
-  assert.match(sync, /schema\\('quran_academy'\\)\\.from\\('academies'\\)\\.select\\('timezone'\\)/);
+  assert.match(sync, /schema\('quran_academy'\)\.from\('academies'\)\.select\('timezone'\)/);
   assert.match(sync, /timeZone:academyTimezone/);
-  assert.match(sync, /date:localStart\\.date,time:localStart\\.time/);
+  assert.match(sync, /date:localStart\.date,time:localStart\.time/);
   assert.match(app, /academyDateTimeEpoch/);
   assert.match(app, /sessionStartEpoch/);
-  assert.match(sync, /return \\{academyTimezone,people/);
+  assert.match(sync, /return \{academyTimezone,people/);
 });
 
 test('student, teacher, admin and calendar share the same live upcoming-session rule', () => {
-  assert.match(app, /session\\.status!==\\'planned\\'/);
-  assert.match(app, /session\\.status!=='planned'&&session\\.status!=='active'/, 'active sessions remain visible to assigned learners until the session ends');
-  assert.match(app, /session\\.status==='planned'\\?start>now:start<=now&&end>now/);
-  assert.match(app, /const nextSession=getUpcomingSessions\\(mySessions\\)\\[0\\]/);
-  assert.match(app, /const nextTeacherSession=getUpcomingSessions\\(mySessions\\)\\[0\\]/);
-  assert.match(app, /const upcomingAdminSessions=getUpcomingSessions\\(sessions\\)/);
-  assert.match(app, /const listSessions=getUpcomingSessions\\(sessions\\)\\.filter/);
-  assert.equal((app.match(/workspaceState=\\{workspaceLoadState\\}/g)||[]).length, 3, 'all role shells expose loading/error state');
-  assert.ok((app.match(/academyTimezone=\\{academyTimezone\\}/g)||[]).length >= 9, 'all role pages and calendars receive the academy timezone');
+  assert.match(app, /session\.status!==\'planned\'/);
+  assert.match(app, /session\.status!=='planned'&&session\.status!=='active'/, 'active sessions remain visible to assigned learners until the session ends');
+  assert.match(app, /session\.status==='planned'\?start>now:start<=now&&end>now/);
+  assert.match(app, /const nextSession=getUpcomingSessions\(mySessions\)\[0\]/);
+  assert.match(app, /const nextTeacherSession=getUpcomingSessions\(mySessions\)\[0\]/);
+  assert.match(app, /const upcomingAdminSessions=getUpcomingSessions\(sessions\)/);
+  assert.match(app, /const listSessions=getUpcomingSessions\(sessions\)\.filter/);
+  assert.equal((app.match(/workspaceState=\{workspaceLoadState\}/g)||[]).length, 3, 'all role shells expose loading/error state');
+  assert.ok((app.match(/academyTimezone=\{academyTimezone\}/g)||[]).length >= 9, 'all role pages and calendars receive the academy timezone');
 });
 
 test('meeting states use understandable schedule and link copy', () => {
@@ -44,31 +44,31 @@ test('pending postponement requests are deduplicated before display and persiste
   assert.match(app, /function dedupePostponementRequests/);
   assert.match(app, /const myPostponements=dedupePostponementRequests/);
   assert.match(app, /const uniquePostponements=dedupePostponementRequests/);
-  assert.match(app, /setPostponements\\(rows=>dedupePostponementRequests/);
+  assert.match(app, /setPostponements\(rows=>dedupePostponementRequests/);
 });
 
 test('notification badge counts unread items only and does not show a zero badge', () => {
-  assert.match(app, /unreadNotificationCount=notificationSyncReady\\?visibleNotifications\\.filter\\(n=>!n\\.readBy\\.includes\\(user\\.id\\)\\)\\.length:0/);
+  assert.match(app, /unreadNotificationCount=notificationSyncReady\?visibleNotifications\.filter\(n=>!n\.readBy\.includes\(user\.id\)\)\.length:0/);
   assert.match(app, /unreadNotificationCount>0&&/);
-  assert.match(styles, /\\.notification-dot\\.has-count/);
+  assert.match(styles, /\.notification-dot\.has-count/);
 });
 
 test('workspace loading and failures are visible, friendly and retryable', () => {
   assert.match(app, /workspaceState==='loading'/);
   assert.match(app, /workspaceState==='error'/);
   assert.match(app, /friendlyUiError/);
-  assert.match(app, /setSyncError\\(friendlyUiError\\(cause/);
-  assert.match(app, /setError\\(friendlyUiError\\(error,t\\('login\\.errorAuth'\\)\\)\\)/);
+  assert.match(app, /setSyncError\(friendlyUiError\(cause/);
+  assert.match(app, /setError\(friendlyUiError\(error,t\('login\.errorAuth'\)\)\)/);
   assert.match(app, /إعادة المحاولة/);
-  assert.match(styles, /\\.workspace-state/);
+  assert.match(styles, /\.workspace-state/);
 });
 
 test('empty and not-yet-shipped features retain designed states', () => {
-  assert.match(app, /function Empty\\(/);
+  assert.match(app, /function Empty\(/);
   assert.match(app, /PDF export coming soon/);
   assert.match(app, /feature-coming-soon/);
-  assert.match(styles, /\\.feature-coming-soon/);
-  assert.match(app, /formatDigits\\(value\\)/);
+  assert.match(styles, /\.feature-coming-soon/);
+  assert.match(app, /formatDigits\(value\)/);
 });
 
 test('session forms default to a clear sixty-minute duration', () => {
@@ -91,9 +91,9 @@ test('authenticated 390px proof uses owner credentials and never a localStorage 
     'LIVE_DEMO_ADMIN_EMAIL','LIVE_DEMO_ADMIN_PASSWORD'
   ]) assert.ok(secretPreflight.includes(name), 'Missing owner secret preflight: ' + name);
   assert.match(secretPreflight, /blocked_owner_secrets/);
-  assert.match(authenticatedCapture, /No demo\\/localStorage login/);
-  assert.doesNotMatch(authenticatedCapture, /localStorage\\.setItem\\(['"]ward-user/);
-  assert.match(authenticatedCapture, /auth\\/v1\\/token/);
+  assert.match(authenticatedCapture, /No demo\/localStorage login/);
+  assert.doesNotMatch(authenticatedCapture, /localStorage\.setItem\(['"]ward-user/);
+  assert.match(authenticatedCapture, /auth\/v1\/token/);
 });
 
 test('demo upcoming classes use the academy default timezone and sixty minutes', () => {
@@ -103,6 +103,6 @@ test('demo upcoming classes use the academy default timezone and sixty minutes',
   const groups = app.slice(groupsStart, sessionsStart);
   const sessions = app.slice(sessionsStart, sessionsEnd);
   assert.match(groups, /duration:60/);
-  assert.match(sessions, /academyTimezone:'Africa\\/Cairo'/);
+  assert.match(sessions, /academyTimezone:'Africa\/Cairo'/);
   assert.equal([...sessions.matchAll(/duration:45/g)].length, 1, 'only the completed historical sample keeps its 45-minute duration');
 });
