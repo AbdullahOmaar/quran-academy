@@ -79,3 +79,5 @@ Deliver one coherent, role-scoped learning workflow:
 - Lazy-load the existing session Mushaf panel as well, so the WIRD-026 lesson form does not push the established initial JavaScript budget over its limit.
 
 - The lesson-level WIRD-026 entry form opens from an in-page button into a viewport portal, matching the plan and error-ledger sheets; browser checks use the visible trigger and inspect the open sheet at 390px.
+
+- Explicitly constrain the portal sheet's fixed box to the viewport area above the navigation; the browser acceptance check measures the actual bottom edge against the navigation top, not just CSS declarations.
