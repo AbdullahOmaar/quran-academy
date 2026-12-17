@@ -235,7 +235,10 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
  const [notificationSyncReady,setNotificationSyncReady]=useState(!authNotifications)
  const [notificationSyncBusy,setNotificationSyncBusy]=useState(false)
  useEffect(()=>{
-  if(!authNotifications){setNotificationSyncReady(true);setNotificationSyncBusy(false);setNotificationSyncError('');setNotificationReadError('');setNotificationReadRetryId(null);return}
+  if(!authNotifications){setNotificationSyncReady(true);setNotificationSyncBusy(false);setNotificationSyncError('');setNotificationReadError('');setNotificationReadRetryId(null);setReminderSyncError('');return}
+  setNotificationReadError('')
+  setNotificationReadRetryId(null)
+  setReminderSyncError('')
   let active=true
   const refresh=()=>{
    setNotificationSyncBusy(true)
