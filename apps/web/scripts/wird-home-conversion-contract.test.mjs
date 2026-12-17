@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 const app=read('../src/App.tsx')+'\n'+read('../src/PublicSiteSections.tsx');
+const roleNavigation=read('../src/lib/role-navigation.ts');
 const sync=read('../src/lib/sync.tsx')+'\n'+read('../src/lib/sync-public.ts');
 const plans=read('../src/PlansAdmin.tsx');
 const inquiries=read('../src/PlacementRequestsAdmin.tsx');
@@ -33,7 +34,7 @@ test('placement and contact requests are submitted for admin review',()=>{
  assert.match(migration,/reviewed_by uuid/);
  assert.match(inquiries,/reviewPublicInquiry/);
  assert.match(app,/tab==='placement'/);
- assert.match(app,/طلبات تحديد المستوى/);
+ assert.match(roleNavigation,/طلبات تحديد المستوى/);
 });
 
 test('homepage FAQ and contact route contain only factual, configured-safe copy',()=>{
