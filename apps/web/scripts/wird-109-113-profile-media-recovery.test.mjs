@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
+const app=read('../src/App.tsx');
+const sync=read('../src/lib/sync.tsx');
+
+const avatarEffectStart=app.indexOf('// Clear the previous account\'s private image immediately');
+const avatarEffectEnd=app.indexOf('},[user.authUserId,user.email])',avatarEffectStart);
+const avatarEffect=app.slice(avatarEffectStart,avatarEffectEnd);
+
+test('WIRD-109 clears the previous account avatar before any authenticated media read',()=>{
+ assert.ok(avatarEffectStart>=0);
+ const reset=avatarEffect.indexOf('setProfilePhoto(defaultAvatarFor(user.email))');
+ const authGuard=avatarEffect.indexOf('if(!user.authUserId)return');
+ const load=avatarEffect.indexOf("loadAccountMedia('avatar')");
+ assert.ok(reset>=0&&authGuard>reset&&load>authGuard);
+ assert.match(avatarEffect,/setProfileMediaError\(''\)/);
+});
+
+test('WIRD-109 ignores stale account media responses and account-mismatched update events',()=>{
+ assert.match(avatarEffect,/let active=true/);
+ assert.match(avatarEffect,/if\(!active\)return/);
+ assert.match(avatarEffect,/detail\?\.userId===user\.authUserId&&detail\.kind==='avatar'/);
+ assert.match(avatarEffect,/active=false/);
+});
+
+test('WIRD-110 refreshes signed avatar URLs before their one-hour expiry and when the tab resumes',()=>{
+ assert.match(sync,/createSignedUrl\(path, 60 \* 60\)/);
+ assert.match(avatarEffect,/55\*60\*1000/);
+ assert.match(avatarEffect,/document\.addEventListener\('visibilitychange',onResume\)/);
+ assert.match(avatarEffect,/window\.addEventListener\('focus',onResume\)/);
+ assert.match(avatarEffect,/document\.visibilityState==='visible'/);
+ assert.match(avatarEffect,/if\(refreshing\)return/);
+ assert.match(avatarEffect,/window\.clearTimeout\(refreshTimer\)/);
+ assert.match(avatarEffect,/document\.removeEventListener\('visibilitychange',onResume\)/);
+ assert.match(avatarEffect,/window\.removeEventListener\('focus',onResume\)/);
+});
+
+test('WIRD-110 refresh is account-bound and stale timers are cleared on account changes',()=>{
+ assert.match(sync,/const \{ data: \{ user \}, error: authError \} = await supabase\.auth\.getUser\(\)/);
+ assert.match(sync,/\.eq\('id', user\.id\)/);
+ assert.match(avatarEffect,/if\(refreshTimer!==undefined\)window\.clearTimeout\(refreshTimer\)/);
+ assert.match(avatarEffect,/if\(refreshTimer!==undefined\)window\.clearTimeout\(refreshTimer\)\s*document\.removeEventListener/);
+});
+
+test('WIRD-111 account media uploads retain private path, MIME allowlist and 3 MiB bound',()=>{
+ assert.match(sync,/const mimeToExtension: Record<string, string>/);
+ for(const mime of ['image/jpeg','image/png','image/webp','image/avif']) assert.ok(sync.includes(mime));
+ assert.match(sync,/file\.size <= 0 \|\| file\.size > 3 \* 1024 \* 1024/);
+ assert.match(sync,/const path = `\$\{user\.id\}\/\$\{kind\}\.\$\{extension\}`/);
+ assert.match(sync,/\.from\('profile-media'\)/);
+ assert.match(sync,/\.update\(\{ \[column\]: path, updated_at: new Date\(\)\.toISOString\(\) \}\)/);
+});
+
+test('WIRD-111 upload never returns a display URL before the profile path is persisted',()=>{
+ const start=sync.indexOf('export async function uploadAccountMedia');
+ const end=sync.indexOf('async function resolveAcademyIdentity',start);
+ const upload=sync.slice(start,end);
+ const objectUpload=upload.indexOf('.upload(path, file');
+ const profileWrite=upload.indexOf(".update({ [column]: path",objectUpload);
+ const signedUrl=upload.indexOf('.createSignedUrl(path, 60 * 60)',profileWrite);
+ const returned=upload.indexOf('return data.signedUrl',signedUrl);
+ assert.ok(objectUpload>=0&&profileWrite>objectUpload&&signedUrl>profileWrite&&returned>signedUrl);
+ assert.match(upload,/if \(profileError\) throw new Error/);
+ assert.match(upload,/if \(signedError \|\| !data\?\.signedUrl\) throw new Error/);
+});
