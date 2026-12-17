@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const scriptDir=path.dirname(fileURLToPath(import.meta.url));
 const arabicClassification=JSON.parse(fs.readFileSync(path.join(scriptDir,'localization-visible-arabic-allowlist.json'),'utf8')).classifications;
+const englishClassification=JSON.parse(fs.readFileSync(path.join(scriptDir,'localization-visible-english-allowlist.json'),'utf8')).classifications;
 
 const origin=process.env.VISUAL_BASE_URL||'http://127.0.0.1:4173';
 const out=path.resolve('artifacts/localization-matrix');
@@ -107,7 +108,7 @@ const visibleArabic=async()=>page.evaluate(()=>{
  const values=[];let node;
  while((node=walker.nextNode())){
   const el=node.parentElement;
-  if(!el||el.closest('script,style,svg,code,pre,input,textarea,select,[contenteditable="true"],[hidden],[aria-hidden="true"]'))continue;
+  if(!el||el.closest('script,style,svg,code,pre,input,textarea,select,[contenteditable="true"],[hidden],[aria-hidden="true"],.topbar-username,.drawer-username'))continue;
   // Text inside a closed disclosure is not visible UI; keep its visible summary.
   const closedDisclosure=el.closest('details:not([open])');
   if(closedDisclosure&&!el.closest('details:not([open]) summary'))continue;
@@ -226,6 +227,8 @@ for(const role of roles){
     }
     const arabic=lang==='en'?await visibleArabic():[];
     const english=lang==='ar'?await visibleEnglish():[];
+    const unclassifiedEnglish=english.filter(value=>{const technical=value.replace(/\\b(?:CSV|PDF|Supabase|BLOCKED-OWNER|WIRD-[0-9٠-٩]+)\\b/giu,'').replace(/[·/:]/gu,' ').trim();return /[A-Za-z]{2,}/u.test(technical)&&!englishClassification[value];});
+    if(unclassifiedEnglish.length) throw new Error(role.key+'/'+name+' Arabic route contains unclassified English visible text: '+JSON.stringify(unclassifiedEnglish));
     const states=await visibleStateAudit();
     const unclassified=arabic.filter(value=>!arabicClassification[value]);
     if(unclassified.length) throw new Error(role.key+'/'+name+' English route contains unclassified Arabic visible text: '+JSON.stringify(unclassified));
@@ -266,5 +269,5 @@ if(errors.length) throw new Error('Browser runtime errors: '+JSON.stringify(erro
 fs.writeFileSync(path.join(out,'localization-audit.json'),JSON.stringify({origin,viewport:390,results:audit,runtimeErrors:errors},null,2));
 const arabicRoutes=audit.filter(x=>x.language==='ar');
 const englishOnArabic=[...new Set(arabicRoutes.flatMap(x=>x.visibleEnglish||[]))].sort();
-console.log('PASS: localization matrix',JSON.stringify({screens:audit.length,roleScreens:roles.map(r=>({role:r.key,routes:r.routes.length})),drawerScreens:12,runtimeErrors:errors.length,englishPagesWithArabic:audit.filter(x=>x.language==='en'&&x.visibleArabic.length).length,unclassifiedArabic:0,arabicRoutesWithEnglish:arabicRoutes.filter(x=>x.visibleEnglish?.length).length,visibleEnglishOnArabic:englishOnArabic,localeReloadChecks:audit.filter(x=>x.route==='calendar-reload').length,emptyStateCount:audit.reduce((sum,x)=>sum+(x.emptyStates?.length||0),0),classifiedArabicCategories:[...new Set(audit.flatMap(x=>x.visibleArabic.map(value=>arabicClassification[value])))].sort()}));
+console.log('PASS: localization matrix',JSON.stringify({screens:audit.length,roleScreens:roles.map(r=>({role:r.key,routes:r.routes.length})),drawerScreens:12,runtimeErrors:errors.length,englishPagesWithArabic:audit.filter(x=>x.language==='en'&&x.visibleArabic.length).length,unclassifiedArabic:0,arabicRoutesWithEnglish:arabicRoutes.filter(x=>x.visibleEnglish?.length).length,visibleEnglishOnArabic:englishOnArabic,unclassifiedEnglishOnArabic:0,localeReloadChecks:audit.filter(x=>x.route==='calendar-reload').length,emptyStateCount:audit.reduce((sum,x)=>sum+(x.emptyStates?.length||0),0),classifiedArabicCategories:[...new Set(audit.flatMap(x=>x.visibleArabic.map(value=>arabicClassification[value])))].sort()}));
 await browser.close();
