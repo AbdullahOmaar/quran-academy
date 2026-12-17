@@ -44,7 +44,11 @@ export function placementLevelLabel(level:PlacementLevel,language:'ar'|'en'='ar'
 export function serializePlacementAssessment(result:PlacementAssessmentResult,language:'ar'|'en'='ar'):string{
  const ids:PlacementQuestionId[]=['reading','recitation','memorization','tajweed'];
  const names=language==='ar'?['قراءة الحروف','قراءة الآيات','الحفظ','التجويد']:['Reading','Recitation','Memorization','Tajweed'];
- const answers=ids.map((id,index)=>names[index]+':'+result.answers[id]).join('، ');
+ const answers=ids.map((id,index)=>{
+  const question=placementQuestions.find(item=>item.id===id)!;
+  const option=question.options.find(item=>item.value===result.answers[id])!;
+  return names[index]+': '+(language==='ar'?option.labelAr:option.labelEn);
+ }).join(language==='ar'?'؛ ': '; ');
  const label=placementLevelLabel(result.level,language);
  return language==='ar'
   ? 'نتيجة تقييم ذاتي: '+label+' ('+result.score+'/8). الإجابات: '+answers+'.'
