@@ -28,7 +28,7 @@ These WIRD labels are provisional internal sequencing labels only. The canonical
 - No broad polling loop or new storage mechanism.
 
 ### WIRD-111 — truthful upload outcomes
-- Audit existing avatar and cover upload flows and their UI states.
+- Audit the existing avatar upload path and its UI states. The current profile route has no cover upload/load call site; do not add a cover UI without a source-backed existing flow or owner approval.
 - Preserve current private paths, MIME allowlist and 3 MiB limit.
 - Never display success if profile-path persistence or signed-URL creation fails.
 - Clean up an orphaned uploaded object only if the existing API and Storage policy safely permit it; otherwise record the exact limitation without broadening permissions.
