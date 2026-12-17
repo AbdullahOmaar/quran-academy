@@ -60,6 +60,7 @@ jobs:
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
       - name: Verify authenticated G3 desktop English student, teacher and admin role matrix
