@@ -15,6 +15,10 @@ test('WIRD-093 extracts visible Latin-script text from Arabic routes without hid
   assert.match(matrix, /visibleEnglishOnArabic/)
   assert.match(matrix, /unclassifiedEnglish=english\.filter/)
   assert.match(matrix, /topbar-username,\.drawer-username,\.topbar-greeting-name/)
+  const englishScanner = matrix.split('const visibleEnglish=async()=>page.evaluate(()=>{')[1].split('const visibleStateAudit=async()=>page.evaluate(()=>{')[0]
+  assert.match(englishScanner, /topbar-username,\.drawer-username,\.topbar-greeting-name/)
+  const arabicScanner = matrix.split('const visibleArabic=async()=>page.evaluate(()=>{')[1].split('const visibleEnglish=async()=>page.evaluate(()=>{')[0]
+  assert.doesNotMatch(arabicScanner, /topbar-greeting-name/)
   assert.match(matrix, /englishClassification\[value\]/)
   assert.match(matrix, /WIRD-\[0-9٠-٩\]\+/)
   assert.deepEqual(Object.keys(allowlist.classifications), [])
