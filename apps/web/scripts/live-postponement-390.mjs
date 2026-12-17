@@ -109,10 +109,12 @@ if (missing.length) {
     requestId = String(Array.isArray(created) ? created[0]?.request_id || '' : created?.request_id || '')
     if (!requestId) throw new Error('Student request RPC succeeded but returned no request ID.')
     const originalRequest = createResponse.request()
+    const rawHeaders = await originalRequest.allHeaders()
+    const duplicateHeaders = Object.fromEntries(Object.entries(rawHeaders).filter(([name]) => ['apikey','authorization','content-type','accept','prefer','accept-profile','content-profile'].includes(name.toLowerCase())))
     const duplicateResult = await page.evaluate(async ({ url, headers, body }) => {
       const response = await fetch(url, { method: 'POST', headers, body })
       return { status: response.status, rows: await response.json() }
-    }, { url: originalRequest.url(), headers: originalRequest.headers(), body: originalRequest.postData() })
+    }, { url: originalRequest.url(), headers: duplicateHeaders, body: originalRequest.postData() })
     const duplicateId = String(Array.isArray(duplicateResult.rows) ? duplicateResult.rows[0]?.request_id || '' : duplicateResult.rows?.request_id || '')
     if (duplicateResult.status < 200 || duplicateResult.status >= 300 || duplicateId !== requestId) throw new Error('Replaying the same idempotency key did not return the original request: ' + JSON.stringify({ duplicateResult, requestId }))
     await page.getByText(marker, { exact: false }).waitFor()
