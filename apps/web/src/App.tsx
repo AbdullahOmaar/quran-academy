@@ -413,16 +413,49 @@ function AcademicProfile({role,initialName,username,userId,accountUserId,academy
  const [profileMediaError,setProfileMediaError]=useState('')
  const avatarInput=useRef<HTMLInputElement>(null)
  useEffect(()=>{
+  setProfilePhoto(defaultAvatarFor(initialName))
+  setProfileMediaError('')
+  const authenticatedAccount=/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(accountUserId)
+  if(!authenticatedAccount)return
   let active=true
-  void loadAccountMedia('avatar').then(url=>{if(active)setProfilePhoto(url||defaultAvatarFor(initialName))}).catch(()=>{})
+  let refreshing=false
+  let refreshTimer:number|undefined
+  const refresh=()=>{
+   if(refreshing)return
+   refreshing=true
+   void loadAccountMedia('avatar').then(url=>{
+    if(!active)return
+    setProfilePhoto(url||defaultAvatarFor(initialName))
+    setProfileMediaError('')
+    if(refreshTimer!==undefined)window.clearTimeout(refreshTimer)
+    refreshTimer=url?window.setTimeout(()=>refresh(),55*60*1000):undefined
+   }).catch(()=>{
+    if(active){
+     setProfilePhoto(defaultAvatarFor(initialName))
+     setProfileMediaError(uiText('صورة الحساب غير متاحة حاليًا. ستتوفر بعد تهيئة التخزين الآمن.','Profile photo is temporarily unavailable until secure storage is configured.'))
+    }
+   }).finally(()=>{refreshing=false})
+  }
+  const onResume=()=>{if(document.visibilityState==='visible')refresh()}
+  refresh()
+  document.addEventListener('visibilitychange',onResume)
+  window.addEventListener('focus',onResume)
   const onMedia=(event:Event)=>{
    const detail=(event as CustomEvent<{userId:string;kind:'avatar'|'cover';url:string}>).detail
-   if(detail?.userId!==accountUserId)return
-   if(detail.kind==='avatar')setProfilePhoto(detail.url)
+   if(detail?.userId!==accountUserId||detail.kind!=='avatar')return
+   setProfilePhoto(detail.url)
+   if(refreshTimer!==undefined)window.clearTimeout(refreshTimer)
+   refreshTimer=detail.url?window.setTimeout(()=>refresh(),55*60*1000):undefined
   }
   window.addEventListener('ward-profile-media-updated',onMedia)
-  return()=>{active=false;window.removeEventListener('ward-profile-media-updated',onMedia)}
- },[userId,accountUserId])
+  return()=>{
+   active=false
+   if(refreshTimer!==undefined)window.clearTimeout(refreshTimer)
+   document.removeEventListener('visibilitychange',onResume)
+   window.removeEventListener('focus',onResume)
+   window.removeEventListener('ward-profile-media-updated',onMedia)
+  }
+ },[userId,accountUserId,initialName])
  async function saveAvatar(event:ChangeEvent<HTMLInputElement>){
   const file=event.currentTarget.files?.[0];event.currentTarget.value=''
   if(!file)return
