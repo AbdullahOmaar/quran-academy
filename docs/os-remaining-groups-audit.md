@@ -136,3 +136,40 @@ No task status is changed in Ous. No Supabase hosted mutation, auth/secret opera
 - Tightened the student self-profile identity exclusion to the full `.fb-name-line` wrapper (display name plus adjacent account username), which is the actual identity-only container in the rendered profile header. This remains limited to account identity; profile labels, biography and other copy stay in the scanner.
 
 - The reverse-copy scan reached the admin overview and surfaced a mixed Arabic-digit/hex account identifier (`٦٩٨٩aa٩f`). The scanner now treats only 8+ character hex tokens (including Arabic-Indic digits) as opaque identifiers; ordinary English words remain failures. A contract assertion pins the narrow token pattern.
+
+
+## 9. WIRD-093..097 — exact release closeout (2026-12-17)
+
+This addendum supersedes the earlier pending statements in section 8; historical review notes above remain unchanged.
+
+- PR #220: merged by squash; closed with `merged=true`.
+- Execution branch: `feat/wird-093-097-g7-localization-empty-states-390`.
+- Exact PR head: `bb2bf2ca2eb8606f72e008c8d9ea4490333a14cd`.
+- Exact-head CI: TypeScript build run `49994637948` SUCCESS; Validate run `49994637872` SUCCESS; GitGuardian Security Checks SUCCESS on the same exact head.
+- Responsive artifact: `responsive-profile-visual-proof`, ID `17089138456`; includes the Arabic/English × light/dark role matrix and full visual evidence.
+- Squash merge/main SHA: `d4512ce202afe050d593a527e9e5ac969d35634e`.
+- Automatic Cloudflare Pages hook workflow `49996296064` SUCCESS; Cloudflare accepted build trigger receipt `561d97eb-3838-4b26-8c0a-8e1557149263`. No manual deployment or automation-setting change.
+- Post-deploy live verification run `49996316097` SUCCESS.
+- Exact live bundle: `/assets/index-BFI97TSG.js`; HTTP 200; local/live SHA-256 both `165bd75f6310a022fc94ec92c409e3cce13aefc47680d9409f396c3308f89dc3`; path and byte parity PASS.
+- Public live 390px artifact `live-home-390` ID `17088348381`: Arabic RTL and English LTR; viewport/document/body widths 390px; four services, five FAQ entries, inquiry CTA and plans section; no runtime errors.
+- All three public quick-access routes were visible and navigable at 390px (student, teacher, admin); these screenshots are seeded/demo preview, not authenticated production role sessions.
+- Admin notification Bottom Sheet: height bounded to `675.2px`, internal form scroll reached `scrollTop=175`, bottom navigation remained visible at y=776..844 and received pointer hits before and after scrolling.
+- Public desktop English homepage passed at 1440px; artifact `live-home-desktop-english` ID `17089196948`.
+- Authenticated live student/teacher/admin verification: `BLOCKED-OWNER`; the six `LIVE_DEMO_*` Actions secrets are absent and the corresponding authenticated steps were explicitly SKIPPED. No authenticated role proof is claimed.
+- Main post-merge TypeScript push workflow `49996296083` was still running its final role/localization matrix at the time this addendum was written; the exact PR-head gates and separate live verification above are complete.
+
+## 10. Next repo-derived implementation batch — WIRD-098..102
+
+Plan-first commit: `b3cb54c4327ae6c00e6d88854052d68eb2fe3349`  
+Plan: [WIRD-098..102 account-scoped notification integrity and recovery](./plans/wird-098-102-notification-account-safety-plan-2026-12-17.md)  
+Branch: `feat/wird-098-102-notification-account-safety-390`  
+Base: `d4512ce202afe050d593a527e9e5ac969d35634e`.
+
+Scope is derived from the repository's Group 5 notification implementation, `docs/os-19-notifications-status.md`, and the OS-219 account-addressed notification audit. It is a client/service hardening slice; it does not invent push/email/WhatsApp delivery, new schema, or a new notification policy:
+- WIRD-098: one shared recipient predicate for authenticated user ID, case-insensitive email and academy-wide broadcast; filter server rows before reading receipts.
+- WIRD-099: preserve recipient-scoped, idempotent read receipts; retry the exact failed read rather than imply a successful local update.
+- WIRD-100: explicit inbox sync busy/error/retry state; unread badge remains zero until the source is ready.
+- WIRD-101: separate reminder-enqueue failures from inbox-load/read failures so retry actions match the operation they retry.
+- WIRD-102: responsive/accessibility regression coverage for student, teacher and admin at 390px across Arabic/English and light/dark; retain existing popover, navigation and Nusuk/Wird component patterns.
+
+No Ous task status is changed: canonical task records/complete 67-task breakdown remain unavailable in the repository audit and are not guessed. No hosted Supabase mutation, secret operation, auth account mutation, payment, certificate, monitoring-provider selection, plan-price activation, or Quran corpus change is part of this batch. Owner-only gates remain `BLOCKED-OWNER` and do not block this code/test work. PR #200 remains untouched.

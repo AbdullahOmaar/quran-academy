@@ -3,6 +3,7 @@ import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
 const formatters=readFileSync('src/lib/formatters.ts','utf8')
 const academyModel=readFileSync('src/lib/academy-model.ts','utf8')
+const roleNavigation=readFileSync('src/lib/role-navigation.ts','utf8')
 const app=readFileSync('src/App.tsx','utf8')+'\n'+academyModel+'\n'+formatters
 const persistedState=readFileSync('src/lib/persisted-state.ts','utf8')
 const appAndSession=app+'\n'+readFileSync('src/lib/session-utils.ts','utf8')
@@ -146,7 +147,7 @@ assert.ok(design.includes('margin-inline:auto !important'),'Dashboard content mu
 
 
 // Desktop navigation, real controls, student-scoped chat and Cloudflare SPA fallback.
-assert.ok(app.includes('useSearchParams()') && app.includes('<Link key={label} to={to}'),'Dashboard tabs must use client-side routing without document reloads');
+assert.ok(app.includes('useSearchParams()') && app.includes('drawerNav.map(({key,path,drawerLabel,DrawerIcon})=><Link key={key} to={path}') && app.includes('primaryNav.map(({path,label,Icon})=><Link key={path} to={path}'),'Dashboard tabs must use client-side routing without document reloads');
 assert.ok(existsSync('public/_redirects') && readFileSync('public/_redirects','utf8').includes('/* /index.html 200'),'Cloudflare Pages must rewrite deep links and refreshes to the SPA entry');
 assert.ok(app.includes("ward-chat-threads-v1") && app.includes('selectedChatMessages.map') && app.includes('chat-contact-picker'),'Chat must persist separate student threads and let teachers/admins select them');
 assert.ok(app.includes("const tabs=['overview','academic','attendance','achievements','social']")&&app.includes('ward-profile-social-v1-')&&app.includes('publishProfilePost')&&app.includes('youtubeEmbedUrl')&&!app.includes('setLiked(value=>!value)')&&!app.includes('fb-post-actions'),'Student and teacher profiles must expose account-scoped social posts, intro video and playlist without public feed actions');
@@ -261,7 +262,7 @@ assert.ok(app.includes("<Empty title={uiText('لا يوجد مستخدمون ب�
 
 
 // Role navigation must expose all implemented role pages, and reminders must be stoppable.
-for(const route of ["/student?tab=payments","/student?tab=certificates","/teacher?tab=student-evaluations","/teacher?tab=postponements","/admin?tab=groups","/admin?tab=calendar","/admin?tab=notifications","/admin?tab=reports","/admin?tab=payments","/admin?tab=certificates"]) assert.ok(app.includes(route),'Missing role navigation entry: '+route);
+for(const route of ["/student?tab=payments","/student?tab=certificates","/teacher?tab=student-evaluations","/teacher?tab=postponements","/admin?tab=groups","/admin?tab=calendar","/admin?tab=notifications","/admin?tab=reports","/admin?tab=payments","/admin?tab=certificates"]) assert.ok(roleNavigation.includes(route),'Missing role navigation entry: '+route);
 assert.ok(app.includes("function toggleReminders(){if(remindersEnabled){setRemindersEnabled(false);try{localStorage.setItem('ward-reminders-v1','disabled')}catch{};return}void enableReminders()}") && app.includes('onClick={toggleReminders}'),'Reminder toggle must persist the disabled state and stop the interval.');
 console.log('PASS: all implemented role pages are reachable from the drawer and reminder stop is functional.');
 
@@ -450,7 +451,8 @@ assert.ok(app.includes('person-profile-card')&&app.includes('student-profile-car
 const notificationService=readFileSync('src/lib/sync.tsx','utf8');
 assert.ok(notificationService.includes('loadAcademyNotifications')&&notificationService.includes('sendAcademyNotification')&&notificationService.includes('markAcademyNotificationRead'),'Notification persistence must expose authenticated load, send and read receipt services.');
 assert.ok(app.includes('loadAcademyNotifications(user.id)')&&app.includes('sendAcademyNotification({recipientEmail:')&&app.includes('markAcademyNotificationRead(id)')&&app.includes('ward-notifications-updated'),'The app shell, admin composer and inbox must use durable notification services for authenticated accounts.');
-assert.ok(app.includes('n.recipientId.toLowerCase()===user.email.toLowerCase()'),'Direct notification delivery must resolve recipients by authenticated account email.');
+const notificationRecipient=readFileSync('src/lib/notification-badge.ts','utf8');
+assert.ok(app.includes('filterNotificationsForAccount(notifications,user)')&&notificationRecipient.includes('recipientEmail.trim().toLowerCase()===user.email.trim().toLowerCase()'),'Direct notification delivery and unread badges must share the authenticated account recipient predicate.');
 
 // OS-207 typed outbox contract; existing finance and owner UI assertions remain intact.
 const os207Sync=readFileSync('src/lib/sync.tsx','utf8');

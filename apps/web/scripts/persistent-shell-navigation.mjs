@@ -66,6 +66,48 @@ async function verifyRole(role) {
     if (initial.bottomNavPosition !== 'fixed') failures.push(role + ': bottom bar must be fixed to the viewport');
     if (initial.width > initial.viewport) failures.push(role + ': shell has horizontal overflow at 390px');
 
+    stage = 'verify canonical navigation surfaces';
+    const expectedPrimary = {
+      student: ['/student', '/student?tab=classes', '/student/learning', '/student?tab=chat'],
+      teacher: ['/teacher', '/teacher?tab=calendar', '/teacher?tab=students', '/teacher?tab=chat'],
+      admin: ['/admin', '/admin?tab=people', '/admin?tab=sessions', '/admin?tab=plans']
+    }[role];
+    const expectedAll = {
+      student: ['/student', '/student?tab=calendar', '/student?tab=classes', '/student?tab=journal', '/student?tab=evaluations', '/student?tab=payments', '/student?tab=certificates', '/student?tab=chat', '/student/learning'],
+      teacher: ['/teacher', '/teacher?tab=calendar', '/teacher?tab=students', '/teacher?tab=student-evaluations', '/teacher?tab=postponements', '/teacher?tab=reviews', '/teacher?tab=chat', '/teacher/learning'],
+      admin: ['/admin', '/admin?tab=plans', '/admin?tab=placement', '/admin?tab=home-metrics', '/admin?tab=people', '/admin?tab=groups', '/admin?tab=calendar', '/admin?tab=sessions', '/admin?tab=postponements', '/admin?tab=records', '/admin?tab=notifications', '/admin?tab=reports', '/admin?tab=payments', '/admin?tab=certificates', '/admin?tab=chats', '/admin/learning']
+    }[role];
+    const navigation = await page.evaluate(() => ({
+      primary: Array.from(document.querySelectorAll('.mobile-bottom-nav a')).map(el => el.getAttribute('href')),
+      drawer: Array.from(document.querySelectorAll('#academy-drawer .side-nav > a')).map(el => el.getAttribute('href'))
+    }));
+    const expectedDrawer = expectedAll.filter(path => !expectedPrimary.includes(path));
+    if (JSON.stringify(navigation.primary) !== JSON.stringify(expectedPrimary))
+      failures.push(role + ': primary destinations/order drifted: ' + JSON.stringify(navigation.primary));
+    if (JSON.stringify(navigation.drawer) !== JSON.stringify(expectedDrawer))
+      failures.push(role + ': drawer destinations/order drifted: ' + JSON.stringify(navigation.drawer));
+    if (new Set(navigation.primary).size !== navigation.primary.length || new Set(navigation.drawer).size !== navigation.drawer.length)
+      failures.push(role + ': duplicate navigation destination detected');
+    if (navigation.primary.some(path => navigation.drawer.includes(path)))
+      failures.push(role + ': a primary destination is duplicated in the drawer');
+
+    stage = 'verify drawer close interactions';
+    const avatarButton = page.locator('.top-avatar-button');
+    await avatarButton.click();
+    await page.waitForFunction(() => document.querySelector('#academy-drawer')?.classList.contains('open'));
+    if (await avatarButton.getAttribute('aria-expanded') !== 'true')
+      failures.push(role + ': avatar does not expose expanded drawer state');
+    await page.locator('#academy-drawer .close-side').click();
+    await page.waitForFunction(() => !document.querySelector('#academy-drawer')?.classList.contains('open'));
+    await avatarButton.click();
+    await page.waitForFunction(() => document.querySelector('#academy-drawer')?.classList.contains('open'));
+    await page.locator('.sidebar-scrim').evaluate(el => el.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await page.waitForFunction(() => !document.querySelector('#academy-drawer')?.classList.contains('open'));
+    await avatarButton.click();
+    await page.waitForFunction(() => document.querySelector('#academy-drawer')?.classList.contains('open'));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('#academy-drawer')?.classList.contains('open'));
+
     await page.evaluate(() => { window.scrollTo(0, 320); window.dispatchEvent(new Event('scroll')); });
     await page.waitForFunction(() => window.scrollY >= 300);
     await page.waitForFunction(() => !document.querySelector('.mobile-bottom-nav')?.classList.contains('is-hidden'));
