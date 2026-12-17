@@ -19,6 +19,20 @@ test('live position payload is stable-reference based and validated', () => {
   assert.match(sync, /payload\.sessionId !== sessionId/);
 });
 
+test('student can recover teacher position from the RLS-protected persisted checkpoint when realtime is unavailable', () => {
+  const reader = readFileSync(new URL('../src/LiveMushafPanel.tsx', import.meta.url), 'utf8');
+  assert.match(reader, /setInterval\(\(\) => void refreshCheckpoint\(\), 2000\)/);
+  assert.match(reader, /loadMushafPositionCheckpoint\(sessionId\)/);
+  assert.match(reader, /connection === 'POLLING'/);
+  assert.match(reader, /if \(connection === 'SUBSCRIBED'\) \{[\s\S]*?await broadcastAcademyQuranPosition\(position\)/);
+});
+
+test('live Mushaf proof requires the owner-designated disposable session, never an arbitrary active session', () => {
+  const liveProof = readFileSync(new URL('./live-mushaf-390.mjs', import.meta.url), 'utf8');
+  assert.match(liveProof, /'LIVE_DEMO_MUSHAF_SESSION_ID'/);
+  assert.match(liveProof, /requestedSessionId\s*\?\s*shared\.find/);
+});
+
 test('broadcast requires an authenticated user and a server acknowledgement', () => {
   assert.match(sync, /supabase\.auth\.getUser\(\)/);
   assert.match(sync, /result === 'ok'/);

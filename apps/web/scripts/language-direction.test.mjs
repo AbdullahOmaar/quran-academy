@@ -57,7 +57,7 @@ test('calendar controls, dates, and weekday labels follow the selected language'
 test('calendar localizes numeric time and date output while retaining 24-hour time values', () => {
   const calendar = app.slice(app.indexOf('function CalendarView('), app.indexOf('\nfunction Journal(', app.indexOf('function CalendarView(')))
   assert.match(calendar, /digits\(s\.time\)/)
-  assert.match(calendar, /language==='en'\?String\(value\):formatDigits\(value\)/)
+  assert.match(calendar, /formatLocaleDigits\(value,language\)/)
   assert.match(calendar, /formatCalendarSessionDate/)
 })
 

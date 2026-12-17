@@ -19,7 +19,7 @@ test('student dashboard records and metrics are derived from the signed-in stude
   assert.match(app, /const myAssessments=assessments\.filter\(a=>personReferenceMatches\(a\.student,a\.studentId,user\.id,'طالب',people\)\)/)
   assert.match(app, /const myWirdEntries=wirdEntries\.filter\(entry=>personReferenceMatches\(entry\.student,entry\.studentId,user\.id,'طالب',people\)\)/)
   assert.match(app, /const myAttendance=attendance\.filter\(a=>personReferenceMatches\(a\.student,a\.studentId,user\.id,'طالب',people\)\)/)
-  assert.match(app, /formatDigits\(attendanceRate\)/)
+  assert.match(app, /formatLocaleDigits\(attendanceRate\)/)
 })
 
 test('teacher roster, metrics, and chat contacts are limited to assigned students', () => {
@@ -31,7 +31,7 @@ test('teacher roster, metrics, and chat contacts are limited to assigned student
   assert.match(app, /contactName=\{chatTeacher\?\.name\|\|'المعلم المسؤول'\}/)
   assert.match(app, /const activeChatStudent=myStudents\.find\(p=>p\.id===selectedChatStudentId\)\|\|myStudents\[0\]/)
   assert.match(app, /\{myStudents\.map\(p=><option key=\{p\.id\} value=\{p\.id\}>\{p\.name\}<\/option>\)\}/)
-  assert.match(app, /formatDigits\(myStudents\.length\)/)
+  assert.match(app, /formatLocaleDigits\(myStudents\.length\)/)
 })
 
 test('chat composer stays directly available and authenticated chat cache is account-scoped', () => {

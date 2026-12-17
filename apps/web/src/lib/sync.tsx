@@ -953,7 +953,7 @@ export type AcademyReportSnapshot = {
  studentCount:number; teacherCount:number; completedSessions:number;
  completedAttendance:number; attendedRecords:number; attendanceRate:number|null; assessments:number;
  homeworkAssigned:number; homeworkSubmitted:number; homeworkAwaitingReview:number; homeworkReviewed:number; homeworkNeedsRevision:number; homeworkOverdue:number;
- collected:number; outstanding:number; academyTimezone:string|null; retrievedAt:string; periodLabel:string;
+ collected:number|null; outstanding:number|null; financeState:'available'|'unavailable'; academyTimezone:string|null; retrievedAt:string; periodLabel:string;
  sourceMode:'authenticated_cloud'; freshnessState:'not_available';
  metricStates:{students:string;teachers:string;sessions:string;attendance:string;attendanceRate:string;assessments:string;homeworkAssigned:string;homeworkSubmitted:string;homeworkAwaitingReview:string;homeworkReviewed:string;homeworkNeedsRevision:string;homeworkOverdue:string};
 }
@@ -967,15 +967,19 @@ export async function loadAcademyReports():Promise<AcademyReportSnapshot>{
   supabase.from('invoices').select('id,amount,status').eq('academy_id',config.academyId),
   supabase.from('payments').select('invoice_id,amount').eq('academy_id',config.academyId)
  ]);
- for(const result of [snapshotResult,invoices,payments])if(result.error)throw new Error(result.error.message||localized(localized('تعذر تحميل بيانات التقارير.','Could not load report data.'),'Could not load report data.'));
+ if(snapshotResult.error)throw new Error(snapshotResult.error.message||localized(localized('تعذر تحميل التقرير الأكاديمي.','Could not load the academic report.'),'Could not load the academic report.'));
  const report=Array.isArray(snapshotResult.data)?snapshotResult.data[0]:snapshotResult.data;
  if(!report)throw new Error(localized('لم تُرجع قاعدة البيانات لقطة تقرير صالحة.','The database did not return a valid report snapshot.'));
- // Preserve the existing finance calculation; this workstream does not redefine financial rules.
- const paidByInvoice=new Map<string,number>();
- let collected=0;
- for(const row of payments.data||[]){const amount=Number(row.amount)||0;collected+=amount;paidByInvoice.set(row.invoice_id,(paidByInvoice.get(row.invoice_id)||0)+amount)}
- let outstanding=0;
- for(const row of invoices.data||[]){if(row.status==='draft'||row.status==='void'||row.status==='paid')continue;outstanding+=Math.max(0,Number(row.amount||0)-(paidByInvoice.get(row.id)||0))}
+ const financeState: 'available'|'unavailable'=invoices.error||payments.error?'unavailable':'available';
+ let collected:number|null=null;
+ let outstanding:number|null=null;
+ if(financeState==='available'){
+  const paidByInvoice=new Map<string,number>();
+  collected=0;
+  for(const row of payments.data||[]){const amount=Number(row.amount)||0;collected+=amount;paidByInvoice.set(row.invoice_id,(paidByInvoice.get(row.invoice_id)||0)+amount)}
+  outstanding=0;
+  for(const row of invoices.data||[]){if(row.status==='draft'||row.status==='void'||row.status==='paid')continue;outstanding+=Math.max(0,Number(row.amount||0)-(paidByInvoice.get(row.id)||0))}
+ }
  return {
   studentCount:Number(report.student_count||0),teacherCount:Number(report.teacher_count||0),
   completedSessions:Number(report.completed_sessions||0),completedAttendance:Number(report.completed_attendance||0),
@@ -983,7 +987,7 @@ export async function loadAcademyReports():Promise<AcademyReportSnapshot>{
   assessments:Number(report.assessments||0),homeworkAssigned:Number(report.homework_assigned||0),
   homeworkSubmitted:Number(report.homework_submitted||0),homeworkAwaitingReview:Number(report.homework_awaiting_review||0),
   homeworkReviewed:Number(report.homework_reviewed||0),homeworkNeedsRevision:Number(report.homework_needs_revision||0),
-  homeworkOverdue:Number(report.homework_overdue||0),collected,outstanding,
+  homeworkOverdue:Number(report.homework_overdue||0),collected,outstanding,financeState,
   academyTimezone:report.academy_timezone||null,retrievedAt:report.retrieved_at,
   periodLabel:report.period_label,sourceMode:report.source_mode,freshnessState:report.freshness_state,
   metricStates:{

@@ -71,7 +71,7 @@ test('empty and not-yet-shipped features retain designed states', () => {
   assert.match(app, /PDF export coming soon/);
   assert.match(app, /feature-coming-soon/);
   assert.match(styles, /\.feature-coming-soon/);
-  assert.match(app, /formatDigits\(value\)/);
+  assert.match(app, /formatLocaleDigits\(value\)/);
 });
 
 test('session forms default to a clear sixty-minute duration', () => {

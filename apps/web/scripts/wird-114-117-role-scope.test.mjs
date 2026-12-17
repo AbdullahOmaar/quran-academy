@@ -115,5 +115,5 @@ test('WIRD-117 preserves existing closed form surfaces and safe localized empty 
   assert.doesNotMatch(page, /window\.prompt/);
   assert.match(page, /لا توجد مسابقات متاحة في نطاقك حاليًا/);
   assert.match(page, /لا توجد تقارير بعد/);
-  assert.match(page, /تعذر تحميل بيانات الوحدات حاليًا/);
+  assert.match(page, /تعذّر تحميل مسارات التعلّم حاليًا/);
 });
