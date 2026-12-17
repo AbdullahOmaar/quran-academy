@@ -3,6 +3,7 @@ import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
 const formatters=readFileSync('src/lib/formatters.ts','utf8')
 const academyModel=readFileSync('src/lib/academy-model.ts','utf8')
+const roleNavigation=readFileSync('src/lib/role-navigation.ts','utf8')
 const app=readFileSync('src/App.tsx','utf8')+'\n'+academyModel+'\n'+formatters
 const persistedState=readFileSync('src/lib/persisted-state.ts','utf8')
 const appAndSession=app+'\n'+readFileSync('src/lib/session-utils.ts','utf8')
@@ -261,7 +262,7 @@ assert.ok(app.includes("<Empty title={uiText('لا يوجد مستخدمون ب�
 
 
 // Role navigation must expose all implemented role pages, and reminders must be stoppable.
-for(const route of ["/student?tab=payments","/student?tab=certificates","/teacher?tab=student-evaluations","/teacher?tab=postponements","/admin?tab=groups","/admin?tab=calendar","/admin?tab=notifications","/admin?tab=reports","/admin?tab=payments","/admin?tab=certificates"]) assert.ok(app.includes(route),'Missing role navigation entry: '+route);
+for(const route of ["/student?tab=payments","/student?tab=certificates","/teacher?tab=student-evaluations","/teacher?tab=postponements","/admin?tab=groups","/admin?tab=calendar","/admin?tab=notifications","/admin?tab=reports","/admin?tab=payments","/admin?tab=certificates"]) assert.ok(roleNavigation.includes(route),'Missing role navigation entry: '+route);
 assert.ok(app.includes("function toggleReminders(){if(remindersEnabled){setRemindersEnabled(false);try{localStorage.setItem('ward-reminders-v1','disabled')}catch{};return}void enableReminders()}") && app.includes('onClick={toggleReminders}'),'Reminder toggle must persist the disabled state and stop the interval.');
 console.log('PASS: all implemented role pages are reachable from the drawer and reminder stop is functional.');
 
