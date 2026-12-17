@@ -63,7 +63,6 @@ jobs:
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
           LIVE_DEMO_MUSHAF_SESSION_ID: ${{ secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}
-          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}
       - name: Stop authenticated Mushaf preview
         if: always()
         run: if [ -f /tmp/wird-mushaf-preview.pid ]; then kill "$(cat /tmp/wird-mushaf-preview.pid)" 2>/dev/null || true; fi
