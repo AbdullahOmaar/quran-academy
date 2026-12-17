@@ -93,7 +93,7 @@ test('WIRD-090 UI submits a question result through the existing inquiry contrac
  const ui=read('../src/PublicSiteSections.tsx');
  const sync=read('../src/lib/sync-public.ts');
  const migration=read('../../../supabase/migrations/20261216120000_wird_040_public_inquiries_and_home_metrics.sql');
- const sheetStyles=read('../src/styles/04-social-learning-and-bottom-sheets.css');
+ const sheetStyles=read('../src/bottom-sheet-standard.css');
  assert.match(ui,/calculatePlacementAssessment\(answers\)/);
  assert.match(ui,/serializePlacementAssessment\(result,language\)/);
  assert.match(ui,/requestedLevel:result\.level/);
