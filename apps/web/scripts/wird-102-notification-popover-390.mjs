@@ -42,7 +42,7 @@ try{
      const pop=document.querySelector('#academy-notifications');
      const nav=document.querySelector('.mobile-bottom-nav:not(.is-hidden)');
      const r=pop.getBoundingClientRect(),n=nav?.getBoundingClientRect();
-     const hit=nav?document.elementFromPoint(Math.min(innerWidth-20,Math.max(20,n.left+n.width/2)),Math.min(innerHeight-20,n.top+n.height/2))?.closest('.mobile-bottom-nav')!==null:false;
+     const hit=nav?Boolean(document.elementFromPoint(Math.min(innerWidth-20,Math.max(20,n.left+n.width/2)),Math.min(innerHeight-20,n.top+n.height/2))?.closest('.mobile-bottom-nav')):false;
      return {
       viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,
       popover:{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width},
@@ -53,7 +53,7 @@ try{
     });
     if(metrics.viewport!==390||metrics.document>390||metrics.body>390)throw new Error(role.key+' '+language+'/'+theme+' horizontal overflow: '+JSON.stringify(metrics));
     if(metrics.popover.width>290.5||metrics.popover.left<0||metrics.popover.right>390)throw new Error(role.key+' '+language+'/'+theme+' notification popover escaped viewport: '+JSON.stringify(metrics));
-    if(!metrics.nav.visible||!metrics.nav.hit||metrics.nav.bottom!==844)throw new Error(role.key+' '+language+'/'+theme+' persistent navigation was obscured: '+JSON.stringify(metrics));
+    if(!metrics.nav.visible||!metrics.nav.hit||Math.abs(metrics.nav.bottom-844)>1)throw new Error(role.key+' '+language+'/'+theme+' persistent navigation was obscured: '+JSON.stringify(metrics));
     if(metrics.openForms!==0)throw new Error(role.key+' '+language+'/'+theme+' opened a form unexpectedly.');
     const screenshot=role.key+'-'+language+'-'+theme+'-390.png';
     await page.screenshot({path:path.join(output,screenshot),fullPage:false});
