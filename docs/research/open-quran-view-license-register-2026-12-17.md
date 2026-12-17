@@ -7,9 +7,9 @@ Package metadata: `open-quran-view@1.0.0-rc.5`
 
 ## Executive decision
 
-**Do not vendor the full reader package or its data packs as one MIT-licensed dependency.** The upstream `LICENSE` explicitly limits MIT to software source code and excludes Quran text, page layout, tajweed annotations and fonts. Each data/font layer must retain its own terms.
+**The previous `open-quran-view` package and its data packs remain excluded. A separate Quran.ws engine/data release is now approved after auditing its exact npm artifact and the full Hafs data archive.** The engine source is MIT; Quran.ws original data is CC BY 4.0 with an attribution waiver inside a product; the KFGQPC page material retains the Complex's own published permission, reproduced in the pinned archive notice. These are distinct rights layers, not a package-wide MIT inference.
 
-The existing academy reader is retained. The safe no-text «قريبًا» state remains active until the selected corpus's text, page coordinates and font each pass the rights gate. The current lesson route passes no word data; this audit does not introduce Quran text, a font binary, or page-layout data.
+The academy reader now uses the audited Quran.ws engine and same-origin Hafs page assets. The old `open-quran-view` data/font sources remain excluded. The new integration includes no TTF/WOFF font, optional ornament archive or letter-layer pack.
 
 ## Itemised register
 
@@ -39,11 +39,38 @@ The existing academy reader is retained. The safe no-text «قريبًا» state
 
 ## Required owner/legal input
 
-- `BLOCKED-SOURCE-LICENSE`: attach the full applicable King Fahd Complex EULA for `hafs-3.0.zip`, the printed layout/DOCX and KFGQPC Hafs V30 TTF; confirm that use in a hosted commercial learning application and the intended unmodified distribution are permitted.
+- `BLOCKED-SOURCE-LICENSE` remains applicable only to the separate `open-quran-view` `hafs-3.0.zip` and KFGQPC Hafs V30 TTF; neither is imported. The Quran.ws data release used here carries its own full KFGQPC website/software permission notice.
 - `BLOCKED-SOURCE-LICENSE`: confirm the exact Tanzil terms/required attribution for redistribution of the copied text, beyond the CC BY 3.0 licence reference.
 - `BLOCKED-OWNER`: confirm the academy's preferred display font. The KFGQPC default is restricted; Amiri, Scheherazade New and Noto Naskh Arabic are OFL alternatives.
-- `BLOCKED-SOURCE-INGESTION`: no approved 604-page pack has been copied into this repository. Do not mark the corpus integrated or live.
+- Quran.ws data is fetched at build time from the immutable, pinned release, SHA-256 verified before extraction, and served from the academy origin. No runtime request to a Quran.ws website/CDN is used.
 
 ## Current implementation boundary
 
-The current app's `LiveMushafPanel` and private same-session teacher/student transport remain in place. The panel continues to reject absent/unverified corpus data and displays a designed «قريبًا» state. No Quran text, page map, tajweed annotations, restricted font, or unverified decorative font is introduced by this PR.
+The app's `LiveMushafPanel` now renders the pinned 604-page Hafs QVP corpus through the Quran.ws WASM/Canvas engine. Page vectors and word sidecars are hosted under `/quran/hafs/` on the academy origin. The reader synchronizes stable `hafs:surah:ayah:word` IDs over private, session-scoped Realtime and persists page/word checkpoints. It does not import the old open-quran-view text, Tanzil text pack, tajweed annotations, TTF/WOFF fonts, or optional ornaments.
+
+
+## Owner-approved Quran.ws engine and Hafs data (2026-12-17)
+
+Owner approval: use Quran.ws for the embedded internal Mushaf. The exact package and data artifacts were inspected before integration.
+
+| Layer | Exact source/version | Hash / source pin | Rights and use decision |
+|---|---|---|---|
+| Browser engine | npm `@quran.ws/engine@0.11.0`; package `license: MIT`; source `quran-ws/quran-engine` | npm `gitHead` `3b65c408c4e97c8ad852379669a29c41fb121503`; npm `dist.integrity` `sha512-qwMN/7TnX4ZVFY1UB/sNpn1eWrhZqR7sGPTyQxm4my7g7xdbLavLr7p9kDn4bT4ozfkEu6sN1HYCgMRN2eJnKw==` | The exact published `package.json` and `LICENSE` at the npm gitHead were inspected. `web/` code is MIT. The package license also states Quran.ws original data/content is CC BY 4.0 with a permanent worldwide waiver of attribution for use inside a product. |
+| Hafs page corpus | GitHub release `quran-engine-pages-hafs-kfgqpc@0.8.0`, tag `data-v0.8.0` | Release commit `073da15151f77569716bd47792f21fb442fe1502`; archive SHA-256 `025b4b5dd008b35e23e1f409482283068783eb4e40909ea748770b3c28a79b3e` | Downloaded bytes matched the GitHub release digest. `VERSION.json` identifies 604 Hafs pages, source `quran-ws/quran-svg-elements@v2.0.1`, generated 2026-12-16 20:59:55Z. |
+| Source edition | King Fahd Complex Madani Mushaf v4 / 1441 AH, Hafs | Recorded in the release `VERSION.json` and `NOTICE.txt` | The archive's full KFGQPC notice grants free use of its digital Mushaf material in websites and software worldwide. The separate commercial printing/import restriction remains in force; this app does not print Mushafs. |
+| Included assets | `.qvp` page vectors, `.words.json` sidecars, `atlas.qva` | Every included file is SHA-256 checked against the release `VERSION.json` manifest at build time | Only these files are extracted. `.qvl` letter layers, `ornaments.qvo`, surah-name fonts, and all TTF/WOFF assets are excluded. The QVP page vectors render the actual printed page without a web font. |
+
+### Runtime and integrity controls
+
+- `apps/web/package.json` pins `@quran.ws/engine` to exact version `0.11.0`; `pnpm-lock.yaml` records the exact npm SHA-512 integrity above.
+- The installed package's `LICENSE` SHA-256 is `85b0528e245cdb0ccd9480a4d4c33a7865694cd99cca85a247bc90e96df623cc`; the installed `web/qvp_ffi.wasm` SHA-256 is `e9c088ff68de26bbcd8e13984aa0d1e5f0abeae3b10392655b124cb093bbfeac`; the installed full CC BY 4.0 text SHA-256 is `d557539df68e771cc1eedcc91d13f70fca930e508d11eedcafa4b15db49e3744`.
+- The extracted KFGQPC `NOTICE.txt` SHA-256 is `316b698f77e8eff7b6611ee9b500d6cfcb4c55a7dfcf2fb899e96b93f032728d`.
+- The generated `VERSION.json` manifest SHA-256 is `a754467ef942219a222df5c3a6e59e15351b2f639e6f65942b2b20aa27cff785`; the build rechecks it before trusting an already extracted corpus.
+- `apps/web/scripts/sync-quran-ws-data.mjs` downloads the immutable `data-v0.8.0` archive during build, checks the archive SHA-256 before extraction, validates `VERSION.json` and the KFGQPC website/software grant, checks all 604 page/word pairs and every included file hash, then copies only approved assets into `public/quran/hafs/`. It also copies the engine and CC BY notices into `public/licenses/`.
+- The browser fetches only `/quran/hafs/NNN.qvp` and `/quran/hafs/NNN.words.json` from the academy origin. No Quran.ws website or CDN is called at runtime.
+- The engine smoke test loads the real pages 001, 002 and 604, verifies engine version `0.11.0`, and checks every page-local word key against the actual Arabic text sidecar.
+- Quran.ws states that its content is supplied AS IS and can be corrected over time; the academy remains responsible for verifying published Quran text against an authorized printed Mushaf and tracking upstream corrections.
+
+### Superseded source decision boundary
+
+This approval applies only to the exact Quran.ws engine npm artifact and `quran-engine-pages-hafs-kfgqpc@0.8.0` release listed above. It does not approve the distinct `open-quran-view` data pack, Tanzil/cpfair text or tajweed packs, KFGQPC V30 TTF, unknown surah-name fonts, or ornament/letter-layer assets. Those remain excluded unless separately audited.

@@ -1,57 +1,55 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 
-const reader = readFileSync(new URL('../src/LiveMushafPanel.tsx', import.meta.url), 'utf8');
+const reader = readFileSync(new URL('../src/LiveMushafPanel.tsx', import.meta.url), 'utf8')
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+const sheetStyles = readFileSync(new URL('../src/styles/04-social-learning-and-bottom-sheets.css', import.meta.url), 'utf8')
 
-test('teacher reader selects verified word IDs and broadcasts position', () => {
-  assert.match(reader, /role: 'teacher' \| 'student'/);
-  assert.match(reader, /broadcastAcademyQuranPosition\(\{ sessionId, wordId: word\.id/);
-  assert.match(reader, /onClick=\{\(\) => void chooseWord\(word\)\}/);
-  assert.match(reader, /role !== 'teacher'/);
-});
+test('teacher chooses a real page word, persists it, then broadcasts the same stable Quran.ws word key', () => {
+  assert.match(reader, /role: 'teacher' \\| 'student'/)
+  assert.match(reader, /const wordId = `hafs:\$\{key\}`/)
+  assert.match(reader, /await saveMushafPositionCheckpoint/)
+  assert.match(reader, /await broadcastAcademyQuranPosition\(position\)/)
+  assert.match(reader, /role !== 'teacher'/)
+  assert.match(reader, /!\['planned', 'active'\]\.includes\(sessionStatus\)/)
+  assert.match(reader, /const canTeach = role === 'teacher' && \[\s*'planned', 'active'\s*\]\.includes\(sessionStatus\)/)
+  assert.match(reader, /page\.hitTestView\(event\.clientX - rect\.left, event\.clientY - rect\.top/)
+  assert.match(reader, /page\.wordBoundsView\(index\)/)
+  assert.doesNotMatch(reader, /viewToLayout\(/)
+  assert.ok(reader.indexOf('await saveMushafPositionCheckpoint') < reader.indexOf('await broadcastAcademyQuranPosition(position)'))
+})
 
-test('student reader follows only newer teacher positions', () => {
-  assert.match(reader, /position\.sequence <= latestSequence\.current/);
-  assert.match(reader, /if \(role === 'student'\) setSelectedId\(position\.wordId\)/);
-  assert.match(reader, /remoteWord &&/);
-});
+test('student follows only newer teacher positions and automatically loads the shared page', () => {
+  assert.match(reader, /position\.sequence <= latestSequenceRef\.current/)
+  assert.match(reader, /position\.pageNumber !== pageNumberRef\.current/)
+  assert.match(reader, /if \(role === 'student'\)/)
+  assert.match(reader, /highlightWord\(position\.wordId\)/)
+  assert.match(reader, /position\.isVisible === false/)
+})
 
-test('reader requires a verified corpus and shows a safe coming-soon state without raw transport errors', () => {
-  assert.match(reader, /caller must supply a verified, licensed, riwayah-specific word corpus/);
-  assert.match(reader, /feature-coming-soon/);
-  assert.match(reader, /role="status"/);
-  assert.match(reader, /connection !== 'SUBSCRIBED'/);
-  assert.doesNotMatch(reader, /cause\.message|message \|\|/);
-  assert.doesNotMatch(reader, /role="alert"/);
-  assert.ok(reader.indexOf('await broadcastAcademyQuranPosition') < reader.indexOf('onSelectWord?.(word)'), 'the selected word is committed to the parent only after server acknowledgement');
-});
+test('reader uses the pinned QVP engine and same-origin verified page vectors and word sidecars', () => {
+  assert.match(reader, /QvpEngine\.init\(bytes\)/)
+  assert.match(reader, /fetch\(`\/quran\/hafs\/\$\{file\}\.qvp`/)
+  assert.match(reader, /fetch\(`\/quran\/hafs\/\$\{file\}\.words\.json`/)
+  assert.match(reader, /page\.buildPaths\(\)/)
+  assert.match(reader, /page\.wordKey\(index\)/)
+  assert.match(reader, /page\.highlight\(T\.word\(index\)/)
+  assert.match(reader, /page\.nWords/)
+  assert.doesNotMatch(reader, /quran\.ws\/api|cdn\.quran\.ws/)
+})
 
-test('lesson pages show the shared Mushaf readiness state without exposing unverified Quran text', () => {
-  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
-  assert.match(app, /const LiveMushafPanel = lazy\(\(\) => import\('\.\/LiveMushafPanel'\)\)/);
-  assert.match(app, /<Suspense fallback=\{<p className="form-hint">/);
-  assert.match(app, /<LiveMushafPanel sessionId=\{session\.id\} role=\{isTeacher\?'teacher':'student'\} words=\{\[\]\}\/>/);
-  assert.match(reader, /caller must supply a verified, licensed, riwayah-specific word corpus/);
-  assert.match(reader, /role="status"/);
-  assert.match(app, /!isAdmin&&<Suspense/);
-});
+test('the reader is a Nusuk-style bottom sheet that remains behind the mobile bottom bar', () => {
+  assert.match(reader, /lesson-bottom-sheet live-mushaf-sheet/)
+  assert.match(reader, /افتح المصحف الداخلي/)
+  assert.match(sheetStyles, /\.live-mushaf-sheet\[open\]\{z-index:1100!important/)
+  assert.match(sheetStyles, /\.mobile-bottom-nav\{position:fixed;z-index:1200/)
+  assert.match(sheetStyles, /padding-bottom:calc\(82px \+ env\(safe-area-inset-bottom\)\)/)
+})
 
-
-test('approved corpus contract supports riwayah metadata and page-aware same-page following', () => {
-  assert.match(reader, /QuranRiwayahCode = 'hafs' \| 'warsh' \| 'qaloon'/);
-  assert.match(reader, /DEFAULT_QURAN_RIWAYAH: QuranRiwayahCode = 'hafs'/);
-  assert.match(reader, /corpus\.riwayahCode === selectedRiwayah/);
-  assert.match(reader, /crypto\.subtle\.digest\('SHA-256'/);
-  assert.match(reader, /corpus\.dataChecksum/);
-  assert.match(reader, /corpus\.sourceChecksum/);
-  assert.match(reader, /corpus\.attribution\.trim\(\)/);
-  assert.match(reader, /corpus\.sourceUrl\.startsWith\('https:\/\/'\)/);
-  assert.match(reader, /renderTajweedWord\(word\)/);
-  assert.match(reader, /data-tajweed-rule=\{segment\.rule\}/);
-  assert.match(reader, /Number\.isSafeInteger\(word\.pageNumber\)/);
-  assert.match(reader, /pageNumber: word\.pageNumber/);
-  assert.match(reader, /visibleWords\.map\(word/);
-  assert.match(reader, /ward-mushaf-position-v1/);
-  assert.match(reader, /changePage = \(direction: -1 \| 1\)/);
-});
+test('lesson pages lazy-load the reader with exact session, teacher and status context', () => {
+  assert.match(app, /const LiveMushafPanel = lazy\(\(\) => import\('\.\/LiveMushafPanel'\)\)/)
+  assert.match(app, /<Suspense fallback=\{<p className="form-hint">/)
+  assert.match(app, /<LiveMushafPanel sessionId=\{session\.id\} teacherId=\{session\.teacherId\} role=\{isTeacher\?'teacher':'student'\} sessionStatus=\{session\.status\}\/>/)
+  assert.match(app, /!isAdmin&&<Suspense/)
+})
