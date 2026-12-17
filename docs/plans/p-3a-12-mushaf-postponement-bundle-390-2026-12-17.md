@@ -28,7 +28,7 @@ Close four owner-requested gaps as one release batch while reusing the existing 
 2. Student postponement idempotency and atomic admin decision
    - `apps/web/src/lib/sync-postponements.ts`, relevant student/admin form call sites, focused tests and live script.
    - Create one stable idempotency key per user submission and reuse it on retries; preserve the pending request as a persisted database row and refresh it after reload.
-   - Admin decision must be a single database transaction that locks/claims the pending request, updates the associated session only for approval, and records the final decision exactly once. First inspect whether an approved existing RPC already provides this contract. If none exists, this requires a narrowly scoped transactional database function/migration; do not emulate atomicity with sequential client writes or compensating rollback.
+   - Admin decision must be a single database transaction that locks/claims the pending request, updates the associated session only for approval, and records the final decision exactly once. First inspect whether an approved existing RPC already provides this contract. No matching RPC was found in the inspected app code/schema references. Issue #221 prohibits Supabase changes; therefore do not create/apply a migration or emulate atomicity with sequential client writes or compensating rollback. If no approved RPC exists, keep this subtask explicitly BLOCKED-OWNER pending separate narrow database authorization.
    - Do not touch hosted data, RLS, secrets or customer sessions. Use only a designated disposable demo session for authenticated live proof.
 
 3. Initial bundle reduction
