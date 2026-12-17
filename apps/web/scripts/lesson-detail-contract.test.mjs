@@ -146,7 +146,7 @@ test('lesson target changes clear pending feedback and quick access remains thre
  const actions=app.slice(start,end);
  assert.match(actions,/setAttendancePending\(null\);setRecitationPending\(null\);setAttendanceFeedback\(null\);setRecitationFeedback\(null\)/);
  assert.match(actions,/setAttendancePending\(pending\)/);
- assert.match(actions,/setRecitationPending\(pending\)/);
+ assert.match(actions,/const canSaveRecitation=false/);
  assert.match(actions,/سجّل الدخول بحساب أكاديمي حقيقي/);
  const scenario=readFileSync(new URL('./scenario-flow.mjs',import.meta.url),'utf8');
  assert.match(scenario,/count!==3/);
