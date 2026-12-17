@@ -165,14 +165,20 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
         sessionId, teacherId, surahId: position.surahId, ayahNumber: position.ayahNumber,
         pageNumber: position.pageNumber!, wordId, riwayahCode: 'hafs', sequence, isVisible,
       })
-      if (connection === 'SUBSCRIBED') await broadcastAcademyQuranPosition(position)
-      // When Realtime is unavailable, the assigned student reads this same-session checkpoint through RLS polling.
       sequenceRef.current = sequence
       latestSequenceRef.current = sequence
       try { localStorage.setItem(`wird-mushaf-position-v2:${sessionId}`, JSON.stringify({ pageNumber: position.pageNumber, wordId })) } catch { /* Local persistence is best-effort. */ }
       highlightWord(wordId)
+      if (connection === 'SUBSCRIBED') {
+        try {
+          await broadcastAcademyQuranPosition(position)
+        } catch {
+          setConnection('POLLING')
+          setError(uiText('تم حفظ الموضع، لكن الاتصال الفوري غير متاح؛ سيتابعه الطالب بالمزامنة الاحتياطية.','Position saved; realtime is unavailable, so the student will receive it through backup sync.'))
+        }
+      }
     } catch {
-      setError(uiText('لم يتم تأكيد حفظ ومزامنة موضع القراءة. حاول مجددًا.','The reading position was not confirmed as saved and synced. Please retry.'))
+      setError(uiText('لم يتم تأكيد حفظ موضع القراءة. حاول مجددًا.','The reading position was not confirmed as saved. Please retry.'))
     }
   }, [role, sessionStatus, connection, teacherId, sessionId, isVisible, highlightWord])
 
