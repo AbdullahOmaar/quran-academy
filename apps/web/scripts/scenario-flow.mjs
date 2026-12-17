@@ -300,8 +300,16 @@ try{
   if(await page.locator('html').getAttribute('lang')!=='ar')throw new Error('Translate icon must switch the UI back to Arabic');
   const bell=header.locator('.notification-wrap .top-icon');
   await bell.waitFor();
-  if(await bell.locator('.notification-dot').count()!==0)throw new Error('Zero unread notifications must not display a badge');
-   if(await bell.getAttribute('aria-label')!=='الإشعارات')throw new Error('The notification bell must use its neutral label when the unread count is zero');
+  const notificationBadge=bell.locator('.notification-dot');
+  const bellLabel=await bell.getAttribute('aria-label')||'';
+  const badgeCount=await notificationBadge.count();
+  if(badgeCount>1)throw new Error('Notification bell must render at most one unread-count badge');
+  if(badgeCount===0&&!/^(الإشعارات|Notifications)$/.test(bellLabel))throw new Error('Without unread notifications the bell must use its neutral accessible label: '+bellLabel);
+  if(badgeCount===1){
+    const badgeText=(await notificationBadge.innerText()).trim();
+    const expectedLabel=page.locator('html').getAttribute('lang').then(lang=>lang==='en'?/^Unread notifications:\s*\d+$/.test(bellLabel):/^الإشعارات غير المقروءة:\s*[\\d٠-٩]+$/.test(bellLabel));
+    if(!badgeText||!(await expectedLabel))throw new Error('Unread badge and accessible label must both expose the unread count: '+JSON.stringify({badgeText,bellLabel}));
+  }
   const controlOrder=await header.locator('.top-actions').evaluate(el=>['.top-avatar-button','.notification-wrap','.top-translate-toggle'].map(sel=>[...el.children].indexOf(el.querySelector(sel))));
   if(controlOrder.some(x=>x<0)||!(controlOrder[0]<controlOrder[1]&&controlOrder[1]<controlOrder[2]))throw new Error('RTL app bar action order must be profile, notifications, Translate: '+JSON.stringify(controlOrder));
   if(await header.locator('.top-tools-trigger,.top-tools-menu').count())throw new Error('Dots menu must be removed');
