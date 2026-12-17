@@ -21,6 +21,7 @@ for(const item of roles){
  await page.goto(origin+item.route+'?tab=profile',{waitUntil:'domcontentloaded'});
  await page.getByRole('button',{name:/السوشيال|Social/}).click();
  await page.getByText('المنشورات',{exact:true}).waitFor();
+ await page.locator('.fb-social-privacy-note').getByText(/المسودات والمنشورات والفيديوهات|Drafts, posts and videos/).waitFor();
  if(await page.locator('.fb-social-disclosure[open]').count()!==0)throw new Error(item.role+' social forms must be closed by default');
  await page.screenshot({path:path.join(out,item.role+'-social-390px.png'),fullPage:true});
  await page.locator('.fb-social-section').nth(0).locator('.fb-social-disclosure summary').click();
