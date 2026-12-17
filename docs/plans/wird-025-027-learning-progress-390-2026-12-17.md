@@ -75,3 +75,5 @@ Deliver one coherent, role-scoped learning workflow:
 - The local 390px role journey captures the learning dashboard and checks the plan Bottom Sheet for staff only; the lesson journey checks the teacher-only recitation-error Bottom Sheet and denies that control to student/admin.
 
 - The teacher lesson-error form is lazy-loaded into its own chunk to keep the initial JavaScript bundle within the existing budget; the exact PR-head build enforces that budget.
+
+- Lazy-load the existing session Mushaf panel as well, so the WIRD-026 lesson form does not push the established initial JavaScript budget over its limit.
