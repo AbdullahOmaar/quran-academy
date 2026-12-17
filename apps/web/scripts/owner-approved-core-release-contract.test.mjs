@@ -22,7 +22,9 @@ test('student postponement success is shown only after the authenticated server 
 test('admin postponement queue is backed by persisted requests and refreshed while open', () => {
   assert.match(postponements, /from\('postponement_requests'\)/);
   assert.match(postponements, /\.eq\('academy_id',config\.academyId\)/);
-  assert.match(app, /window\.setInterval\(\(\)=>void refresh\(\),15000\)/);
+  assert.match(app, /const refreshPostponements=useCallback/);
+  assert.match(app, /window\.setInterval\(\(\)=>void refresh\(\),10000\)/);
+  assert.match(app, /postponementLoadError/);
 });
 
 test('admin reports, pricing, chat, notifications and meeting links use existing server-backed services', () => {
