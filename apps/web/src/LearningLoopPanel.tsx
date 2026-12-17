@@ -26,6 +26,7 @@ const errorLabel=(kind:string)=>({forgetting:ar('نسيان','Forgetting'),tajwe
 export default function LearningLoopPanel({user,people,assignedStudentIds,homework,academyTimezone,onChanged}:Props){
  useLanguage()
  const [plans,setPlans]=useState<StudentLearningPlan[]>([]),[days,setDays]=useState<LearningPlanDay[]>([]),[pendingPlanId,setPendingPlanId]=useState(''),[pendingPlanKey,setPendingPlanKey]=useState('')
+ const [planSheetOpen,setPlanSheetOpen]=useState(false),[errorSheetOpen,setErrorSheetOpen]=useState(false)
  const [assessments,setAssessments]=useState<LearningAssessment[]>([]),[errors,setErrors]=useState<LearningAssessmentError[]>([])
  const [attachments,setAttachments]=useState<HomeworkPrivateAttachment[]>([]),[selectedPlan,setSelectedPlan]=useState('')
  const [sessions,setSessions]=useState<LearningSessionSummary[]>([]),[sessionOptions,setSessionOptions]=useState<LearningSessionSummary[]>([]),[progress,setProgress]=useState<HalaqaLearningProgress[]>([]),[selectedSession,setSelectedSession]=useState('')
@@ -91,7 +92,7 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
    const planId=await createStudentLearningPlan({id:requestId,studentId,teacherId,learningPath:path,dailyTargetAmount:Number(amount),dailyTargetUnit:unit,startsOn})
    setSelectedPlan(planId)
   })
-  if(saved){setPendingPlanId('');setPendingPlanKey('')}
+  if(saved){setPendingPlanId('');setPendingPlanKey('');setPlanSheetOpen(false)}
  }
  async function saveDay(day:LearningPlanDay){
   await run(async()=>saveLearningPlanDay({planId:day.planId,planDate:day.planDate,plannedAmount:day.plannedAmount,
@@ -102,8 +103,9 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
  async function createError(e:FormEvent){
   e.preventDefault();if(!selectedAssessment||!errorSurah||!errorAyah)return
   const assessment=assessments.find(x=>x.id===selectedAssessment);if(!assessment)return
-  await run(async()=>{await createLearningAssessmentError({assessmentId:selectedAssessment,surahId:Number(errorSurah),ayahNumber:Number(errorAyah),category:errorKind,
+  const saved=await run(async()=>{await createLearningAssessmentError({assessmentId:selectedAssessment,surahId:Number(errorSurah),ayahNumber:Number(errorAyah),category:errorKind,
    correctionPlan:correction,studentFeedback,repeatCount:Number(repeatCount)||1,privateNote,teacherId:assessment.teacherId});setCorrection('');setStudentFeedback('');setPrivateNote('')})
+  if(saved)setErrorSheetOpen(false)
  }
  async function uploadAndSubmit(){
   if(!selectedHomework||!file)return
@@ -127,7 +129,8 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
   {problem&&<p role="status" className="form-error">{problem}</p>}{notice&&<p role="status" className="quick-success">{notice}</p>}
   <Section title={ar('خطة الحفظ والمراجعة','Memorization & revision plan')}>
    {user.role==='admin'&&<form onSubmit={saveDefault} style={{display:'grid',gap:8,padding:12,border:'1px solid var(--line)',borderRadius:12}}><b>{ar('المقدار الافتراضي للأكاديمية','Academy default daily amount')}</b><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}><Label title={ar('المقدار (اتركه فارغًا لإلغاء الافتراضي)','Amount (leave blank to unset)')}><input style={field} type='number' min='1' step='1' value={defaultAmount} onChange={e=>setDefaultAmount(e.target.value)}/></Label><Label title={ar('الوحدة','Unit')}><select style={field} value={defaultUnit} onChange={e=>setDefaultUnit(e.target.value as typeof defaultUnit)}><option value='ayah'>{ar('آية','Ayah')}</option><option value='page'>{ar('صفحة','Page')}</option><option value='juz'>{ar('جزء','Juz')}</option><option value='minute'>{ar('دقيقة','Minute')}</option></select></Label></div><small style={{color:'var(--muted)'}}>{academyDefault.amount===null?ar('لا يوجد مقدار افتراضي معتمد حاليًا.','No academy default is currently configured.'):ar('المعتمد حاليًا','Current setting')+': '+academyDefault.amount+' '+academyDefault.unit}</small><button style={secondary} disabled={busy}>{ar('حفظ إعداد الأكاديمية','Save academy setting')}</button></form>}
-   {canManage&&createPortal(<details className="form-disclosure" data-os223-presentation="sheet"><summary>{ar('إنشاء خطة لطالب','Create a student plan')}</summary><form onSubmit={createPlan} style={{display:'grid',gap:10}}>
+   {canManage&&<button type="button" style={secondary} onClick={()=>setPlanSheetOpen(true)}>{ar('إنشاء خطة لطالب','Create a student plan')}</button>}
+   {canManage&&planSheetOpen&&createPortal(<details open className="form-disclosure" data-os223-presentation="sheet" onToggle={event=>{if(!event.currentTarget.open)setPlanSheetOpen(false)}}><summary>{ar('إنشاء خطة لطالب','Create a student plan')}</summary><form onSubmit={createPlan} style={{display:'grid',gap:10}}>
     <Label title={ar('الطالب','Student')}><select style={field} value={studentId} onChange={e=>setStudentId(e.target.value)} required><option value="">{ar('اختر الطالب','Choose a student')}</option>{students.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></Label>
     {user.role==='admin'&&<Label title={ar('المعلم المسؤول','Assigned teacher')}><select style={field} value={teacherId} onChange={e=>setTeacherId(e.target.value)} required><option value="">{ar('اختر المعلم','Choose a teacher')}</option>{teachers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></Label>}
     <Label title={ar('المسار','Learning path')}><select style={field} value={path} onChange={e=>setPath(e.target.value as typeof path)}><option value="memorization">{ar('حفظ','Memorization')}</option><option value="revision">{ar('مراجعة','Revision')}</option><option value="recitation">{ar('تسميع','Recitation')}</option></select></Label>
@@ -152,7 +155,8 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
    {!plans.length&&<p style={{margin:0,color:'var(--muted)'}}>{ar('لا توجد خطة مسجلة بعد.','No learning plan has been created yet.')}</p>}
   </Section>
   <Section title={ar('سجل أخطاء التسميع','Recitation error ledger')}>
-   {canRecordError&&createPortal(<details className="form-disclosure" data-os223-presentation="sheet"><summary>{ar('تسجيل خطأ جديد','Record a recitation error')}</summary><form onSubmit={createError} style={{display:'grid',gap:9}}>
+   {canRecordError&&<button type="button" style={secondary} onClick={()=>setErrorSheetOpen(true)}>{ar('تسجيل خطأ جديد','Record a recitation error')}</button>}
+   {canRecordError&&errorSheetOpen&&createPortal(<details open className="form-disclosure" data-os223-presentation="sheet" onToggle={event=>{if(!event.currentTarget.open)setErrorSheetOpen(false)}}><summary>{ar('تسجيل خطأ جديد','Record a recitation error')}</summary><form onSubmit={createError} style={{display:'grid',gap:9}}>
     <Label title={ar('التقييم المرتبط','Related assessment')}><select style={field} value={selectedAssessment} onChange={e=>setSelectedAssessment(e.target.value)} required><option value="">{ar('اختر تقييمًا','Choose an assessment')}</option>{assessments.filter(a=>user.role==='admin'||user.role==='teacher'?user.role==='admin'||assignedStudentIds.includes(a.studentId):a.studentId===user.id).map(a=><option key={a.id} value={a.id}>{people.find(p=>p.id===a.studentId)?.name||a.studentId} · {academyDateTimeLabel(a.createdAt,academyTimezone)}</option>)}</select></Label>
     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}><Label title={ar('رقم السورة','Surah number')}><input style={field} type="number" min="1" max="114" value={errorSurah} onChange={e=>setErrorSurah(e.target.value)} required/></Label><Label title={ar('رقم الآية','Ayah number')}><input style={field} type="number" min="1" value={errorAyah} onChange={e=>setErrorAyah(e.target.value)} required/></Label></div>
     <Label title={ar('نوع الخطأ','Error type')}><select style={field} value={errorKind} onChange={e=>setErrorKind(e.target.value as typeof errorKind)}><option value="forgetting">{ar('نسيان','Forgetting')}</option><option value="tajweed">{ar('تجويد','Tajweed')}</option><option value="articulation">{ar('مخرج','Articulation')}</option><option value="pause">{ar('وقف','Stopping')}</option><option value="other">{ar('أخرى','Other')}</option></select></Label>
