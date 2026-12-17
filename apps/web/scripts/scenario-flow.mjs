@@ -676,24 +676,24 @@ try{
    const ready=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});
    if(await ready.isDisabled())throw new Error('The exact admin-created session must be startable inside its configured window');
    await ready.click();await page.getByText('الحصة جارية الآن').waitFor();
+   const before=await page.evaluate(id=>({attendance:JSON.parse(localStorage.getItem('ward-attendance-v1')||'[]').filter(row=>row.sessionId===id).length,wird:JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').filter(row=>row.sessionId===id).length}),scheduledId);
    for(const studentId of ['s1','s3','s5']){
     await page.locator('.teacher-quick-actions .quick-session-select select').nth(1).selectOption(studentId);
     const attendance=page.locator('.lesson-bottom-sheet').filter({hasText:'تسجيل حضور الطالب'});
     await attendance.locator('summary').click();
     await attendance.locator('select').selectOption('present');
     await attendance.locator('.quick-save-btn').click();
-    await attendance.getByText('الحالة المسجلة حاليًا: حاضر').waitFor();
+    await attendance.getByText('سجّل الدخول بحساب أكاديمي حقيقي').waitFor();
+    if(await attendance.getByText('الحالة المسجلة حاليًا: حاضر').count())throw new Error('Quick-access fixture must not show attendance as saved for '+studentId);
     const recitationSheet=page.locator('.lesson-bottom-sheet').filter({hasText:'تسجيل نتيجة التسميع'});
     await recitationSheet.locator('summary').click();
     const recitation=page.locator('.quick-recitation');
-    if(await recitation.locator('.quick-save-btn').isDisabled())throw new Error('Attended student '+studentId+' must be eligible for an independent recitation assessment');
-    await recitation.locator('.quick-save-btn').click();
-    await recitation.getByText('تم تسجيل تسميع هذا الطالب في الحصة بالفعل.').waitFor();
-    evidence.push('G1 exact scheduled session: independent present attendance and recitation saved for '+studentId);
+    if(!(await recitation.locator('.quick-save-btn').isDisabled()))throw new Error('Unauthenticated attendance must not unlock recitation for '+studentId);
+    evidence.push('Fixture-only: no attendance or recitation success claimed for unauthenticated quick-access student '+studentId);
    }
    const records=await page.evaluate(id=>({attendance:JSON.parse(localStorage.getItem('ward-attendance-v1')||'[]').filter(row=>row.sessionId===id),assessments:JSON.parse(localStorage.getItem('ward-assessments-v1')||'[]').filter(row=>row.sessionId===id),wird:JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').filter(row=>row.sessionId===id)}),scheduledId);
-   if(records.attendance.length!==3||records.assessments.length!==3||records.wird.length!==3||new Set(records.attendance.map(row=>row.studentId)).size!==3||new Set(records.assessments.map(row=>row.studentId)).size!==3||new Set(records.wird.map(row=>row.studentId)).size!==3)throw new Error('Expected three distinct attendance, assessment and journal records for the same scheduled session: '+JSON.stringify(records));
-   evidence.push('G1 exact scheduled session lifecycle record counts '+JSON.stringify({sessionId:scheduledId,attendance:records.attendance.length,assessments:records.assessments.length,recitation:records.wird.length,studentIds:records.attendance.map(row=>row.studentId)}));
+   if(records.attendance.length!==before.attendance||records.wird.length!==before.wird)throw new Error('Unauthenticated quick-access lesson writes must not mutate local records: '+JSON.stringify({before,records}));
+   evidence.push('BLOCKED-OWNER G1/#36/#52: authenticated role-to-role lesson write proof is not claimed from demo quick access; fixture writes remained unchanged '+JSON.stringify({sessionId:scheduledId,attendance:records.attendance.length,recitation:records.wird.length}));
   });
   await logout();
   await loginDemo('الطالب');
