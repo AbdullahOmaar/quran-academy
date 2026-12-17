@@ -25,7 +25,7 @@ type Props = {
 const EMPTY_WORDS: MushafWord[] = []
 const uiText = (arabic: string, english: string) => document.documentElement.lang === 'en' ? english : arabic
 const TAJWEED_RULE_TOKENS: Record<string, string> = {
-  madd_2: 'madd', madd_246: 'madd', madd_6: 'madd', madd_muttasil: 'madd', madd_munfasil: 'madd', madd_6: 'madd',
+  madd_2: 'madd', madd_246: 'madd', madd_6: 'madd', madd_muttasil: 'madd', madd_munfasil: 'madd',
   ghunnah: 'ghunnah', qalqalah: 'qalqalah', idghaam_ghunnah: 'idgham', idghaam_no_ghunnah: 'idgham',
   ikhfa: 'ikhfa', ikhfa_shafawi: 'ikhfa', iqlab: 'iqlab',
 }
