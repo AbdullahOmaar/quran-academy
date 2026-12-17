@@ -63,6 +63,8 @@
     "يوسف محمد، سارة محمود، مريم علي": "sample_student_names",
     "يوسف محمد، عمر خالد": "sample_student_names",
     "يوسف محمد، عمر خالد، خالد سمير": "sample_student_names",
-    "٪": "localized_numeric_symbol"
+    "٪": "localized_numeric_symbol",
+    "تسميع ومراجعة الورد اليومي": "sample_quran_learning_title",
+    "أداء متقن وتسلسل جيد. يحتاج إلى تثبيت مقدار المد في موضعين.": "sample_recitation_feedback"
   }
 }
