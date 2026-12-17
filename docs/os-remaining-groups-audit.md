@@ -80,3 +80,40 @@ Detailed evidence ledger: [WIRD-088..092 evidence](./evidence/wird-088-092-2026-
 
 **Ous reference:** `P-3A-12` is linked to the evidence ledger above. Its canonical Ous record URL was not discoverable in the connected workspace; do not invent a URL or mutate the external task status.  
 **Isolation:** PR #200 remains untouched. No hosted database, auth accounts, credentials, secrets, plan prices, or deployment settings are changed by this batch.
+
+
+## 7. WIRD-088..092 — exact release closeout (2026-12-17)
+
+This section supersedes the earlier pending labels in section 6. Historical entries above are retained as they were written at the time.
+
+- Execution PR #219: merged by squash; PR closed with `merged=true`.
+- Execution branch: `feat/wird-088-092-assessment-notifications-live390`.
+- Exact PR head: `e8b0a5b8544fdda641f33776d51e811e11a8e835`.
+- Merge/main SHA: `1209a69f9914508f100e4fed85b2ce5477539014`.
+- Exact-head checks: `build=success` (run 49982718773), `validate=success` (run 49982719069), and `GitGuardian Security Checks=success` (same validation run). The build run completed all steps successfully; the earlier in-progress browser matrix subsequently completed.
+- Cloudflare Pages project: `wird-academy-demo`; source repo `AbdullahOmaar/quran-academy`; production branch `main`; automatic deployments remain enabled.
+- Automatic production deployment: `9458df14-4534-4d4d-8b93-48e0794c814a`; build and deploy stages SUCCESS; exact trigger commit equals merge SHA.
+- Live verification workflow: [run 49984603778](https://github.com/AbdullahOmaar/quran-academy/actions/runs/49984603778), SUCCESS on exact merge SHA.
+- Exact bundle parity: `/assets/index-BE9idBbU.js`; live HTTP 200; local/live SHA-256 both `81f7a5b511f116d52257395cecbbc720fc1e7238e1eb2f3b2d6cadae19c56f67`; path and byte parity PASS.
+- Public live 390px: HTTP 200; Arabic RTL and English LTR; viewport/document scroll width 390px in both languages; four services, five FAQ entries, inquiry CTA and plans section visible; login route 390px; all three quick-access entries visible and navigable.
+- Bottom Sheet / notification popover: deployed demo-fixture visual proof passed at 390px; bottom navigation received a pointer hit and sheet internal-scroll evidence was captured. This is visual-fixture evidence, not authenticated production role access.
+- Public desktop English homepage: HTTP 200 at 1440px; document/body width 1440; `lang=en`, `dir=ltr`.
+- Artifacts: `live-home-390` ID 17083982243; `live-bundle-parity` ID 17083987301; `live-filled-demo-390` ID 17084905400; `live-home-desktop-english` ID 17084730766.
+- Authenticated student/teacher/admin live verification: BLOCKED-OWNER; six `LIVE_DEMO_*` secrets absent. The workflow explicitly skipped authenticated role checks and recorded the blocker. No fixture login is represented as authenticated proof.
+- Post-merge main TypeScript workflow run 49984580265 was still running the full seeded browser matrix at this audit update; it is separate from the completed exact-head PR checks and successful live-deployment verification.
+
+## 8. Next execution batch — WIRD-093..097
+
+Plan-first commit: `8ea21fe59f486a13a587384888763e1f9169f964`  
+Plan: [WIRD-093..097 G7 localization and empty-state acceptance](./plans/wird-093-097-g7-localization-empty-states-plan-2026-12-17.md)  
+Branch: `feat/wird-093-097-g7-localization-empty-states-390`  
+Base: `1209a69f9914508f100e4fed85b2ce5477539014`.
+
+This batch closes a documented G7 acceptance-coverage gap without waiting for owner-only operational gates:
+- WIRD-093: reverse audit of visible English/Latin interface text on Arabic routes, with a reviewed exception allowlist for names, brand/technical identifiers, URLs and user content.
+- WIRD-094: locale persistence and correct `lang/dir` after navigation and full reload for all three roles.
+- WIRD-095: role-appropriate, bilingual empty-state acceptance across student, teacher and admin surfaces.
+- WIRD-096: localized, safe loading/recoverable-error/unreleased states; no raw backend errors.
+- WIRD-097: 390px Arabic/English × light/dark screenshot and geometry evidence, including Bottom Sheet internal scrolling and persistent navigation.
+
+No task status is changed in Ous. No Supabase hosted mutation, auth/secret operation, price activation, payment, certificate, monitoring-provider choice, or Quran corpus selection is part of this batch. The six `LIVE_DEMO_*` secrets, `OS207_WORKER_SECRET`, WIRD-048/051, WIRD-061, WIRD-062, WIRD-071 and plan-price activation remain BLOCKED-OWNER and do not stop the G7 work. PR #200 remains untouched.
