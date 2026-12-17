@@ -34,8 +34,8 @@ try{
  const end=await dates.nth(1).inputValue()
  if(start!==academyWeekStart||end!==academyToday)throw new Error('Report period did not use academy-local dates: '+JSON.stringify({start,end,academyWeekStart,academyToday,browserTimezone:await page.evaluate(()=>Intl.DateTimeFormat().resolvedOptions().timeZone)}))
  await report.locator(':scope > summary').click() // Close the native disclosure before opening another Bottom Sheet.
- const plan=page.locator('details.form-disclosure').filter({hasText:/إنشاء خطة لطالب|Create a student plan/}).first()
- await plan.locator(':scope > summary').click()
+ await page.getByRole('button',{name:/إنشاء خطة لطالب|Create a student plan/}).click()
+ const plan=page.locator('details.form-disclosure[open]').filter({hasText:/إنشاء خطة لطالب|Create a student plan/}).first()
  const planDate=plan.locator('input[type="date"]')
  await planDate.waitFor({state:'visible'})
  const startOn=await planDate.inputValue()
