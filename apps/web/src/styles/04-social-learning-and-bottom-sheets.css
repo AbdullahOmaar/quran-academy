@@ -136,19 +136,6 @@ details.form-disclosure[open][data-os223-presentation="page"] > form::before{
   border-radius:24px 24px 0 0;
  }
 }
-/* Keep the persistent mobile navigation visible while a Bottom Sheet is open. */
-@media(max-width:760px){
-  :root{--wird-bottom-nav-height:68px}
-  details.form-disclosure[open][data-os223-presentation]{
-    inset:0 0 calc(var(--wird-bottom-nav-height,68px) + env(safe-area-inset-bottom)) 0;
-    height:calc(100dvh - var(--wird-bottom-nav-height,68px) - env(safe-area-inset-bottom));
-    max-height:calc(100dvh - var(--wird-bottom-nav-height,68px) - env(safe-area-inset-bottom));
-  }
-  body:has(details.form-disclosure[open][data-os223-presentation])::before{
-    inset:0 0 calc(var(--wird-bottom-nav-height,68px) + env(safe-area-inset-bottom)) 0;
-    z-index:1190;
-  }
-}
 @media(prefers-reduced-motion:reduce){details.form-disclosure[open][data-os223-presentation]{animation:none}body:has(details.form-disclosure[open][data-os223-presentation])::before{animation:none}}
 
 
@@ -200,6 +187,8 @@ body[data-theme="dark"] details.form-disclosure[open][data-os223-presentation] >
  .mobile-bottom-nav a.selected{background:rgba(15,117,111,.12);color:var(--accent,#087477);font-weight:800}
  .mobile-bottom-nav{transition:transform .22s ease,opacity .18s ease;will-change:transform}
  .mobile-bottom-nav.is-hidden{transform:translate3d(0,calc(100% + env(safe-area-inset-bottom)),0);opacity:0;pointer-events:none}
+ details.form-disclosure[open][data-os223-presentation]{inset:0 0 calc(68px + env(safe-area-inset-bottom)) 0;height:auto;max-height:none}
+ body:has(details.form-disclosure[open][data-os223-presentation])::before{inset:0 0 calc(68px + env(safe-area-inset-bottom)) 0;z-index:1190}
  .dashboard-content{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
  .notification-wrap{position:static}
  .notification-popover{position:fixed!important;inset:64px 0 auto!important;width:100vw!important;max-width:none!important;max-height:calc(100dvh - 64px - env(safe-area-inset-bottom))!important;overflow:auto!important;border-radius:0 0 18px 18px!important;z-index:1400!important;margin:0!important}
