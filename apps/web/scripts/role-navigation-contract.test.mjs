@@ -27,7 +27,7 @@ function entries(section) {
 const expected = {
   student: {
     paths: ['/student', '/student?tab=calendar', '/student?tab=classes', '/student?tab=journal', '/student?tab=evaluations', '/student?tab=payments', '/student?tab=certificates', '/student?tab=chat', '/student/learning'],
-    primary: ['/student', '/student?tab=classes', '/student?tab=chat', '/student/learning']
+    primary: ['/student', '/student?tab=classes', '/student/learning', '/student?tab=chat']
   },
   teacher: {
     paths: ['/teacher', '/teacher?tab=calendar', '/teacher?tab=students', '/teacher?tab=student-evaluations', '/teacher?tab=postponements', '/teacher?tab=reviews', '/teacher?tab=chat', '/teacher/learning'],
@@ -35,7 +35,7 @@ const expected = {
   },
   admin: {
     paths: ['/admin', '/admin?tab=plans', '/admin?tab=placement', '/admin?tab=home-metrics', '/admin?tab=people', '/admin?tab=groups', '/admin?tab=calendar', '/admin?tab=sessions', '/admin?tab=postponements', '/admin?tab=records', '/admin?tab=notifications', '/admin?tab=reports', '/admin?tab=payments', '/admin?tab=certificates', '/admin?tab=chats', '/admin/learning'],
-    primary: ['/admin', '/admin?tab=plans', '/admin?tab=people', '/admin?tab=sessions']
+    primary: ['/admin', '/admin?tab=people', '/admin?tab=sessions', '/admin?tab=plans']
   }
 }
 
