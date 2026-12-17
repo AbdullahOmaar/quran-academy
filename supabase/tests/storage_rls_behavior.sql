@@ -63,8 +63,10 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO storage.objects(bucket_id,name,owner_id) VALUES
  ('profile-media','57000000-0000-4000-8000-000000000007/avatar.png','57000000-0000-4000-8000-000000000007'),
  ('profile-media','7a000000-0000-4000-8000-000000000026/avatar.png','7a000000-0000-4000-8000-000000000026'),
+ ('profile-media','57000000-0000-4000-8000-000000000007/delete-me.png','57000000-0000-4000-8000-000000000007'),
  ('homework-private','51000000-0000-4000-8000-000000000001/59000000-0000-4000-8000-000000000009/9c000000-0000-4000-8000-000000000012/answer.pdf','57000000-0000-4000-8000-000000000007'),
  ('homework-private','51000000-0000-4000-8000-000000000001/7c000000-0000-4000-8000-000000000028/9d000000-0000-4000-8000-000000000013/answer.pdf','7a000000-0000-4000-8000-000000000026'),
+ ('homework-private','51000000-0000-4000-8000-000000000001/59000000-0000-4000-8000-000000000009/9c000000-0000-4000-8000-000000000012/delete-me.pdf','57000000-0000-4000-8000-000000000007'),
  ('homework-private','94000000-0000-4000-8000-000000000004/98000000-0000-4000-8000-000000000008/9f000000-0000-4000-8000-000000000015/answer.pdf','91000000-0000-4000-8000-000000000001')
 ON CONFLICT (bucket_id,name) DO NOTHING;
 
@@ -111,10 +113,15 @@ BEGIN
     RAISE EXCEPTION 'profile owner must not insert into another account folder';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
+  UPDATE storage.objects
+  SET name='57000000-0000-4000-8000-000000000007/renamed-avatar.png'
+  WHERE bucket_id='profile-media' AND name='57000000-0000-4000-8000-000000000007/avatar.png';
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows<>1 THEN RAISE EXCEPTION 'profile owner must update an object inside their own folder'; END IF;
   BEGIN
     UPDATE storage.objects
     SET name='7a000000-0000-4000-8000-000000000026/renamed-avatar.png'
-    WHERE bucket_id='profile-media' AND name='57000000-0000-4000-8000-000000000007/avatar.png';
+    WHERE bucket_id='profile-media' AND name='57000000-0000-4000-8000-000000000007/renamed-avatar.png';
     RAISE EXCEPTION 'profile owner must not move an object into another account folder';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
@@ -152,6 +159,22 @@ BEGIN
     RAISE EXCEPTION 'student must not upload into another academy path';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
+  DELETE FROM storage.objects
+  WHERE bucket_id='profile-media' AND name='57000000-0000-4000-8000-000000000007/delete-me.png';
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows<>1 THEN RAISE EXCEPTION 'profile owner must delete their own object'; END IF;
+  DELETE FROM storage.objects
+  WHERE bucket_id='profile-media' AND name='7a000000-0000-4000-8000-000000000026/avatar.png';
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows<>0 THEN RAISE EXCEPTION 'profile owner deleted another account object'; END IF;
+  DELETE FROM storage.objects
+  WHERE bucket_id='homework-private' AND name='51000000-0000-4000-8000-000000000001/59000000-0000-4000-8000-000000000009/9c000000-0000-4000-8000-000000000012/delete-me.pdf';
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows<>1 THEN RAISE EXCEPTION 'student must delete own homework attachment'; END IF;
+  DELETE FROM storage.objects
+  WHERE bucket_id='homework-private' AND name='51000000-0000-4000-8000-000000000001/7c000000-0000-4000-8000-000000000028/9d000000-0000-4000-8000-000000000013/answer.pdf';
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows<>0 THEN RAISE EXCEPTION 'student deleted another student homework attachment'; END IF;
 END
 $student_a$;
 RESET ROLE;
@@ -198,7 +221,7 @@ BEGIN
     AND name LIKE '94000000-0000-4000-8000-000000000004/%';
   IF v_count<>0 THEN RAISE EXCEPTION 'academy admin read another academy attachment'; END IF;
   SELECT count(*) INTO v_count FROM storage.objects
-  WHERE bucket_id='profile-media' AND name='57000000-0000-4000-8000-000000000007/avatar.png';
+  WHERE bucket_id='profile-media' AND name='57000000-0000-4000-8000-000000000007/renamed-avatar.png';
   IF v_count<>0 THEN RAISE EXCEPTION 'academy admin must not bypass per-account profile media folder privacy'; END IF;
 END
 $academy_admin$;
