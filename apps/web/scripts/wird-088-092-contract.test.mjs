@@ -94,6 +94,7 @@ test('WIRD-090 UI submits a question result through the existing inquiry contrac
  const sync=read('../src/lib/sync-public.ts');
  const migration=read('../../../supabase/migrations/20261216120000_wird_040_public_inquiries_and_home_metrics.sql');
  const styles=read('../src/styles/05-public-and-admin-states.css');
+ const sheetStyles=read('../src/styles/04-social-learning-and-bottom-sheets.css');
  assert.match(ui,/calculatePlacementAssessment\(answers\)/);
  assert.match(ui,/serializePlacementAssessment\(result,language\)/);
  assert.match(ui,/requestedLevel:result\.level/);
@@ -103,7 +104,7 @@ test('WIRD-090 UI submits a question result through the existing inquiry contrac
  assert.match(sync,/p_message:input\.message\?\?''/);
  assert.match(migration,/message text not null default '' check\(char_length\(message\)<=500\)/);
  assert.match(styles,/\.public-assessment-sheet/);
- assert.match(styles,/overflow-y:auto/);
+ assert.match(sheetStyles,/\.profile-edit-bottom-sheet\{[^}]*overflow-y:auto/);
  assert.match(styles,/body:has\(\.mobile-bottom-nav\) \.public-assessment-sheet/);
 });
 
