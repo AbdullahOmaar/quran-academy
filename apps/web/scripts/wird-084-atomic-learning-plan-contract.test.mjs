@@ -29,6 +29,6 @@ test('database RPC creates seven initial days with RLS and idempotent identity',
   assert.ok(migration.includes('from public, anon'), 'public and anonymous execution is revoked')
   assert.ok(sqlTest.includes('WIRD-084 injected day-three failure'), 'SQL integration test injects a mid-batch failure')
   assert.ok(sqlTest.includes('Failed seven-day creation left a parent plan or partial days behind'), 'SQL integration test proves rollback')
-  assert.ok(sqlTest.includes('exactly seven days after retry'), 'SQL integration test proves retry does not duplicate days')
+  assert.ok(sqlTest.includes('Expected exactly seven plan days after retry'), 'SQL integration test proves retry does not duplicate days')
   assert.ok(sqlTest.includes('Unassigned teacher must not create a student learning plan'), 'SQL integration test proves assignment RLS remains active')
 })
