@@ -654,10 +654,10 @@ function TeacherQuickActions({teacherName,teacherId,people,sessions,setSessions,
  const [attendanceSaving,setAttendanceSaving]=useState(false),[recitationSaving,setRecitationSaving]=useState(false);
  const [attendanceFeedback,setAttendanceFeedback]=useState<{status:'pending'|'failed'|'applied';message:string}|null>(null);
  const [recitationFeedback,setRecitationFeedback]=useState<{status:'pending'|'failed'|'applied';message:string}|null>(null);
- useEffect(()=>{setActiveSheet(null);setAttendancePending(null);setRecitationPending(null);setAttendanceFeedback(null);setRecitationFeedback(null);setNote('')},[session?.id,attendeeId]);
  useEffect(()=>{if(session&&!participants.some(person=>person.id===attendeeId))setAttendeeId(participants[0]?.id||'')},[session?.id,participants.map(person=>person.id).join('|'),attendeeId]);
  const [attendanceStatus,setAttendanceStatus]=useState<AttendanceRecord['status']|''>('');
  const [type,setType]=useState('تسميع حفظ'),[result,setResult]=useState('جيد جدًا'),[surah,setSurah]=useState('سورة البقرة'),[range,setRange]=useState('الآيات 1 – 5'),[note,setNote]=useState('');
+ useEffect(()=>{setActiveSheet(null);setAttendancePending(null);setRecitationPending(null);setAttendanceFeedback(null);setRecitationFeedback(null);setNote('')},[session?.id,attendeeId]);
  const savedAttendance=session&&attendee?attendance.find(a=>a.sessionId===session.id&&personReferenceMatches(a.student,a.studentId,attendee.id,'طالب',people)):undefined;
  const hasRecitation=Boolean(session&&attendee&&wirdEntries.some(entry=>entry.sessionId===session.id&&personReferenceMatches(entry.student,entry.studentId,attendee.id,'طالب',people)));
  const canSaveRecitation=Boolean(session?.status==='active'&&savedAttendance&&(savedAttendance.status==='present'||savedAttendance.status==='late')&&!hasRecitation);
