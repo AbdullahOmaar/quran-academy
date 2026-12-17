@@ -100,7 +100,7 @@ This section supersedes the earlier pending labels in section 6. Historical entr
 - Public desktop English homepage: HTTP 200 at 1440px; document/body width 1440; `lang=en`, `dir=ltr`.
 - Artifacts: `live-home-390` ID 17083982243; `live-bundle-parity` ID 17083987301; `live-filled-demo-390` ID 17084905400; `live-home-desktop-english` ID 17084730766.
 - Authenticated student/teacher/admin live verification: BLOCKED-OWNER; six `LIVE_DEMO_*` secrets absent. The workflow explicitly skipped authenticated role checks and recorded the blocker. No fixture login is represented as authenticated proof.
-- Post-merge main TypeScript workflow run 49984580265 was still running the full seeded browser matrix at this audit update; it is separate from the completed exact-head PR checks and successful live-deployment verification.
+- Post-merge main TypeScript workflow run 49984580265 completed SUCCESS on the merge SHA; the full seeded student/teacher/admin journey and 390px localization matrix both passed. Artifact: 17083829584.
 
 ## 8. Next execution batch — WIRD-093..097
 
@@ -117,3 +117,14 @@ This batch closes a documented G7 acceptance-coverage gap without waiting for ow
 - WIRD-097: 390px Arabic/English × light/dark screenshot and geometry evidence, including Bottom Sheet internal scrolling and persistent navigation.
 
 No task status is changed in Ous. No Supabase hosted mutation, auth/secret operation, price activation, payment, certificate, monitoring-provider choice, or Quran corpus selection is part of this batch. The six `LIVE_DEMO_*` secrets, `OS207_WORKER_SECRET`, WIRD-048/051, WIRD-061, WIRD-062, WIRD-071 and plan-price activation remain BLOCKED-OWNER and do not stop the G7 work. PR #200 remains untouched.
+
+
+### WIRD-093..097 — first exact-head evidence and review corrections
+
+- First full PR build run 49985519244 completed SUCCESS on `4a02b18ad432866026d7a0b17cd83b24f10b5e2c`; Validate and GitGuardian also completed SUCCESS on that exact head.
+- Artifact `responsive-profile-visual-proof`: 17084284652 (31 routes × Arabic/English × light/dark plus six reload checks; 130 result records total).
+- 390px matrix: all 130 records had viewport/document/body widths exactly 390px; no horizontal overflow, no expanded forms; all three role shells passed; 58 visible empty states had status semantics, title and description; six locale reload checks passed.
+- Existing English-mode Arabic scan remained green, including Quran/user-authored demo content classified by the pre-existing reviewed Arabic allowlist.
+- The new reverse scan surfaced eight distinct Latin-containing visible strings on Arabic pages. Review classified `admin`, `ahmed`, and `youssef` as the explicit demo usernames shown in LTR username elements (not UI labels); `CSV`, `PDF`, `Supabase`, `BLOCKED-OWNER`, and `WIRD-٠٥١` as approved format/product/status/task identifiers. The remaining accidental English word was `Functions` in the admin release-status badge.
+- Follow-up implementation localizes that badge to `الواجهة سليمة · Supabase/الوظائف: بانتظار قرار المالك`, excludes only the two explicit username elements from the copy scan, strips only the approved identifier tokens, and now FAILS on any remaining unclassified English text on Arabic routes. The English allowlist remains empty; no ordinary English UI copy is allowlisted.
+- A contract test now verifies the reverse-copy failure gate and Arabic release-status wording. These follow-up commits are on the same WIRD-093..097 branch and PR #220; a fresh exact-head CI run is required before merge.
