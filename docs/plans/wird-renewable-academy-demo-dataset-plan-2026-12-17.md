@@ -71,3 +71,10 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - The authenticated Mushaf evidence step then failed secondarily because the build had stopped before the preview could write its owner-blocker summary. This is not a sync regression and does not change the `BLOCKED-OWNER` status.
 - Root-cause correction: remove the duplicate trailing WIRD-067 CSS overrides. The same 12px/strong-contrast rules already exist in the role-scoped base selectors earlier in this stylesheet, so removing the duplicate declarations preserves the intended UI while reducing shipped CSS. The bundle budget remains unchanged.
 - Acceptance after correction: rerun all checks on the final PR head; confirm the authenticated Mushaf step records the five missing `LIVE_DEMO_*` inputs as `BLOCKED-OWNER` rather than failing; review 390px and 1440px artifacts. No hosted writes, identities, secrets, prices, or #200 changes.
+
+
+## CI remediation — demo pricing guard vs visual selector
+- Exact-head run `50171787215` passed `npm run build`, `npm run check`, quick access, date/local learning, accessibility, and profile geometry checks.
+- The 390px Bottom Sheet visual script reached the admin plans route and timed out waiting for a “باقة جديدة / New plan” button. This is an invalid expectation in the local demo fixture: `PlansAdmin` intentionally hides create/edit actions in demo mode so no unapproved package price can be entered or published.
+- Corrected only the visual test: it now verifies the two populated demo package cards, the explicit “قيد التحديث” price label, absence of create/publish action, and visible persistent navigation. It does not change pricing behavior or enable plan writes.
+- Re-run the complete exact-head workflow before merge; no prior run is treated as green for the new commit.
