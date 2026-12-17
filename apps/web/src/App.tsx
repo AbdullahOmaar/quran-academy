@@ -671,6 +671,7 @@ function Chat({messages,setMessages,message,setMessage,contactName='الشيخ �
  const setMessagesRef=useRef(setMessages)
  useEffect(()=>{setMessagesRef.current=setMessages},[setMessages])
  useEffect(()=>{
+  if(authenticated){messageIdsRef.current.clear();setMessagesRef.current([]);setSyncReady(false);setSyncError('')}
   if(!authenticated||!studentId||!teacherId){setSyncReady(!authenticated);return}
   let active=true,loading=false,realtimeReady=false,timer:number|undefined
   let unsubscribe:(()=>void)|undefined
