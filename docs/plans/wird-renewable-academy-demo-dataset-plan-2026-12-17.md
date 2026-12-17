@@ -55,3 +55,9 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - No visible “DEMO/تجريبي” label in quick-access copy. No Auth creation, role changes, hosted Supabase writes, migrations, secrets, worker or pricing decisions.
 - PR #200 remains untouched. No Bottom Sheet, font, Nusuk UI, deploy automation or Supabase changes in this batch.
 - Step 1 real Mushaf teacher↔student sync proof remains BLOCKED-OWNER on missing LIVE_DEMO_* credentials and designated session. Continue steps 2 and 3 independently.
+
+
+## QA remediation found during 390px axe pass
+- The teacher's upcoming-session helper text used low-contrast muted color (3.33:1) and rendered at 12px-equivalent; it now uses a stronger muted token fallback and an explicit 12px size.
+- Admin operations card descriptions used low-contrast muted text (3.28:1) and were reduced to 11px on mobile; they now use the stronger muted token fallback and remain at least 12px.
+- Re-run the full axe-core WCAG 2.1 A/AA and 12px audit at 390px for all roles, then repeat desktop 1440px verification before merge/deploy.
