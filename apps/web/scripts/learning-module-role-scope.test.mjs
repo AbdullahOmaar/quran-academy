@@ -3,12 +3,16 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const page = readFileSync(new URL('../src/LearningModulesPage.tsx', import.meta.url), 'utf8')
+const scope = readFileSync(new URL('../src/lib/learning-scope.mjs', import.meta.url), 'utf8')
 const sync = readFileSync(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/lib/sync-learning.ts', import.meta.url), 'utf8')
 const learningMigration = readFileSync(new URL('../../../supabase/migrations/20261214050000_loop1304_learning_modules.sql', import.meta.url), 'utf8')
 const contestLifecycleMigration = readFileSync(new URL('../../../supabase/migrations/20261216030000_os224_contest_lifecycle.sql', import.meta.url), 'utf8')
 
 test('Learning contest entries are role-scoped and review actions are staff-only', () => {
-  assert.match(page, /const visibleEntries=useMemo\(\(\)=>entries\.filter\(entry=>user\.role==='admin'\|\|\(user\.role==='teacher'\?assignedStudentIds\.includes\(entry\.studentId\):entry\.studentId===user\.id\)\)/)
+  assert.match(page, /filterLearningRowsByRole\(entries,user,assignedStudentIds\)/)
+  assert.match(scope, /if \(user\.role === 'admin'\)/)
+  assert.match(scope, /if \(user\.role === 'teacher'\)/)
+  assert.match(scope, /return rows\.filter\(row => row\.studentId === user\.id\)/)
   assert.match(page, /visibleEntries\.map\(entry=>\{/)
   assert.match(page, /reviewAllowed=\(user\.role==='admin'\|\|user\.role==='teacher'\)&&contest\?\.status==='published'/)
   assert.match(page, /className="contest-entry-row"/)
@@ -27,7 +31,10 @@ test('Contest internal notes are masked on the server for students', () => {
 })
 
 test('Learning reports are scoped per role and teachers can select only assigned students', () => {
-  assert.match(page, /const myReports=useMemo\(\(\)=>reports\.filter\(r=>user\.role==='admin'\|\|\(user\.role==='teacher'\?assignedStudentIds\.includes\(r\.studentId\):r\.studentId===user\.id\)\)/)
+  assert.match(page, /filterLearningRowsByRole\(reports,user,assignedStudentIds\)/)
+  assert.match(page, /isLearningReportTargetAllowed\(reportStudent,user\.role,assignedStudentIds\)/)
+  assert.match(page, /assignableLearningStudents\(studentPeople,user\.role,assignedStudentIds\)/)
+  assert.match(page, /setReportStudent\(''\)/)
   const reportSection = page.slice(page.indexOf("<Card title={ar('التقارير الدورية'"))
   assert.match(reportSection, /assignableStudentPeople\.map\(p=>/)
   assert.doesNotMatch(reportSection, /studentPeople\.map\(p=>/)
