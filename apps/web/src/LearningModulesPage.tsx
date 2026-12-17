@@ -47,8 +47,8 @@ export default function LearningModulesPage({user,people,assignedStudentIds,demo
  const [periodStart,setPeriodStart]=useState(''),[periodEnd,setPeriodEnd]=useState(''),[periodTouched,setPeriodTouched]=useState(false),[reportStudent,setReportStudent]=useState('')
  const effectiveTimezone=academyTimezone||(demo?'Africa/Cairo':'')
  useEffect(()=>{if(!effectiveTimezone||periodTouched)return;const today=academyDateKey(new Date(),effectiveTimezone);setPeriodEnd(today);setPeriodStart(addAcademyCalendarDays(today,-7))},[effectiveTimezone,periodTouched])
- const studentPeople=people.filter(p=>p.role==='طالب'&&p.active!==false)
- const teacherPeople=people.filter(p=>p.role==='معلم'&&p.active!==false)
+ const studentPeople=useMemo(()=>people.filter(p=>p.role==='طالب'&&p.active!==false),[people])
+ const teacherPeople=useMemo(()=>people.filter(p=>p.role==='معلم'&&p.active!==false),[people])
  const assignableStudentPeople=useMemo(()=>assignableLearningStudents(studentPeople,user.role,assignedStudentIds),[studentPeople,user.role,assignedStudentIds])
  // homework_assignments.teacher_id references a teacher row, never the admin auth/profile id.
  const selectedTeacherId=user.role==='teacher'?user.id:assignmentTeacher
