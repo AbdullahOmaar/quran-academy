@@ -33,6 +33,10 @@ This is a reproducible design-level defect in the write path, not an owner-secre
 
 This plan file is committed before implementation.
 
+## Additional retry audit
+
+A post-write refresh failure must not clear the idempotency key: the RPC may have committed even when the follow-up read fails. The UI keeps the same request UUID until the write plus refresh path reports success, so retrying cannot create a duplicate plan after an ambiguous client outcome. The frontend contract asserts this ordering.
+
 ## Validation
 
 - Run the new SQL test only after the clean ordered migration chain in the disposable PostgreSQL CI database; do not add the new RPC assertion to the bootstrap-only phase.
