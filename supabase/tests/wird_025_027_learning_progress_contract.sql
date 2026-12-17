@@ -7,6 +7,11 @@ insert into quran_academy.halaqat(id,academy_id,name,teacher_id,is_active)
 values ('82000000-0000-4000-8000-000000000003','51000000-0000-4000-8000-000000000001',
   'WIRD-027 second teacher group','71000000-0000-4000-8000-000000000017',true)
 on conflict (id) do nothing;
+-- Student A is enrolled in teacher A's halaqa; student B is moved to teacher B below.
+insert into quran_academy.enrollments(id,academy_id,student_id,halaqa_id,starts_on,status)
+values ('75000000-0000-4000-8000-000000000031','51000000-0000-4000-8000-000000000001',
+ '59000000-0000-4000-8000-000000000009','73000000-0000-4000-8000-000000000019',current_date,'active')
+on conflict (id) do update set halaqa_id=excluded.halaqa_id,status='active';
 update quran_academy.enrollments
 set halaqa_id='82000000-0000-4000-8000-000000000003'
 where academy_id='51000000-0000-4000-8000-000000000001'
