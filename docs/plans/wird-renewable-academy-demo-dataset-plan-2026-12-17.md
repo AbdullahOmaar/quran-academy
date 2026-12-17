@@ -122,3 +122,9 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - Build on prior head afd47eda678cac82ace920c814b485e021f5f173 passed production build, type/check, Quran.ws fixture verification, mobile responsive checks, accessibility, shared Bottom Sheets, and full teacher/student role journeys. Admin journey correctly rendered one pending postponement from canonical fixture `postpone-pending-1` (Mariam Ali), while the scenario incorrectly asserted zero.
 - Updated only the admin scenario assertion from Arabic zero (٠) to Arabic one (١), matching the seeded pending request. No product code or fixture changed. Re-run full CI on the new exact head; do not merge until all required checks pass.
 - Authenticated student/teacher Quran sync remains `BLOCKED-OWNER` because required LIVE_DEMO_* credentials/session identifier are absent. The CI correctly records this as a blocker, not a pass. PR #200 and production Supabase data remain untouched.
+
+
+## Exact-head CI correction — role-specific pending count (2026-12-18)
+- Run `50181420554` on PR head `2ae1565029e983d6f73e07e5775ce9dd4df2b8a4` passed production build, `npm run check`, accessibility, responsive shell, Bottom Sheets, Quran.ws rendering and all preceding teacher/student journey checks. The admin overview then correctly displayed one pending postponement (`١`) from `postpone-pending-1`, but the shared numeral audit incorrectly required zero for every role.
+- Updated only the scenario assertion: admin overview expects Arabic-Indic one (`١`); teacher overview continues to expect zero (`٠`) and retains the zero-glyph styling checks. No product code, fixture, authorization, hosted data, pricing, secrets, deployment settings, or PR #200 changes.
+- Re-run exact-head CI and full role journey on the same PR branch before merge. Authenticated two-account Quran sync remains `BLOCKED-OWNER` on missing owner-managed credentials.
