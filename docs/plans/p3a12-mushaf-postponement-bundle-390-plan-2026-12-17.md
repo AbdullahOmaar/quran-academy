@@ -23,7 +23,7 @@ Close the reproducible client-code gaps in Mushaf checkpoint restore and student
 5. `apps/web/src/lib/sync-postponements.ts`: persist a retry key across reload until the server acknowledges creation; call the creation and decision RPCs rather than separate REST writes; retain active-role/own-session prechecks.
 6. `apps/web/src/App.tsx`: retain the existing request busy/duplicate UX and lazy-load the public-only sections; admin queue reload continues reading persisted rows.
 7. `apps/web/scripts/postponement-guards.test.mjs`, `apps/web/scripts/bundle-splitting-contract.test.mjs`, `supabase/tests/p3a12_atomic_postponements_contract.sql`, `database-schema.yml`, and `apps/web/package.json`: assert role denial, key uniqueness, atomic transaction structure, queue refresh and lazy bundle behavior.
-8. `apps/web/src/bottom-sheet-standard.css` and `apps/web/scripts/bottom-sheet-contract.test.mjs`: enforce border-box sizing for the visible 48px sheet header and bounded form/panel content so the sheet ends above the persistent navigation without clipping.
+8. `apps/web/src/bottom-sheet-standard.css` and `apps/web/scripts/bottom-sheet-contract.test.mjs`: enforce border-box sizing for the visible 48px sheet header so the form begins at the correct offset and ends above the persistent navigation without clipping.
 
 9. `apps/web/scripts/p3a12-changed-390.mjs`, `apps/web/scripts/live-postponement-390.mjs`, `.github/workflows/typescript-build.yml`, and `.github/workflows/live-filled-demo-390.yml`: focused student/admin screenshots at 390px, same-key RPC replay, admin queue persistence after reload, and post-deploy owner-blocker handling. Never fabricate accounts or mark the authenticated path passed when blocked.
 
