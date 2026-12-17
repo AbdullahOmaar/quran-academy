@@ -48,16 +48,16 @@ export function PublicInquirySection(){
   }finally{setBusy(false)}
  }
  return <section id="placement-request" className="level-assessment-section public-inquiry-section">
-  <div className="level-assessment-copy">
+  <div className="level-assessment-copy" style={{gridColumn:'1 / -1',display:'grid',gap:12}}>
    <span className="eyebrow">{uiText('ابدأ رحلتك','Start your journey')}</span>
    <h2>{uiText('اعرف نقطة البداية المناسبة لك','Find your best starting point')}</h2>
    <p>{uiText('جاوب عن أسئلة قصيرة في القراءة والتلاوة والحفظ والتجويد. هتظهر لك نتيجة مبدئية وتقدر تبعتها للأكاديمية للمراجعة.','Answer a few short questions about reading, recitation, memorization and Tajweed. You will see an initial result and can send it to the academy for review.')}</p>
    <p className="public-inquiry-note">{uiText('النتيجة إرشادية وليست تحديدًا نهائيًا للمستوى؛ فريق الأكاديمية يراجع الطلب قبل اعتماد المسار.','This is a guidance result, not a final placement. The academy team reviews each request before confirming a learning path.')}</p>
-   <div className="level-assessment-actions">
+   <div className="level-assessment-actions" style={{display:'grid',gap:10,maxWidth:360}}>
     <button className="btn primary" type="button" onClick={()=>openForm('placement')}>{uiText('ابدأ تقييم المستوى','Start level assessment')}</button>
     <button className="btn outline" type="button" onClick={()=>openForm('contact')}>{uiText('اطلب التواصل','Request contact')}</button>
    </div>
-   {success&&<p className="form-success" role="status">{uiText('وصل طلبك ونتيجة التقييم إلى إدارة الأكاديمية للمراجعة.','Your request has been sent to the academy team for review.')}</p>}
+   {success&&<p className="form-success" role="status">{uiText('وصل طلبك إلى إدارة الأكاديمية للمراجعة.','Your request has been sent to the academy team for review.')}</p>}
   </div>
   {sheetOpen&&<>
    <button className="profile-sheet-backdrop public-assessment-backdrop" type="button" aria-label={uiText('إغلاق النموذج','Close form')} onClick={closeForm}/>
@@ -67,11 +67,11 @@ export function PublicInquirySection(){
     <form className="level-assessment-control public-inquiry-form" onSubmit={submit}>
      <label>{uiText('الاسم','Name')}<input value={name} onChange={event=>setName(event.target.value)} minLength={2} maxLength={100} required autoComplete="name" placeholder={uiText('اكتب اسمك','Your name')}/></label>
      <label>{uiText('رقم الهاتف أو البريد الإلكتروني','Phone number or email')}<input value={contact} onChange={event=>setContact(event.target.value)} minLength={6} maxLength={120} required autoComplete="email" placeholder={uiText('وسيلة التواصل المناسبة','Your preferred contact')}/></label>
-     {requestType==='placement'?<div className="assessment-questions">
-      {placementQuestions.map((question,index)=><fieldset className="assessment-question" key={question.id}>
-       <legend>{index+1}. {language==='ar'?question.titleAr:question.titleEn}</legend>
-       <div className="assessment-options">{question.options.map(option=><label key={option.value}>
-        <input type="radio" name={'placement-'+question.id} value={option.value} checked={answers[question.id]===option.value} onChange={()=>setAnswers(current=>({...current,[question.id]:option.value as 0|1|2}))}/>
+     {requestType==='placement'?<div className="assessment-questions" style={{display:'grid',gap:12}}>
+      {placementQuestions.map((question,index)=><fieldset className="assessment-question" key={question.id} style={{minWidth:0,margin:0,padding:13,border:'1px solid var(--line,#e4e9e1)',borderRadius:13,background:'var(--paper,#fffefa)'}}>
+       <legend style={{padding:'0 5px',color:'var(--deep,#193d3b)',fontSize:12,fontWeight:800}}>{index+1}. {language==='ar'?question.titleAr:question.titleEn}</legend>
+       <div className="assessment-options" style={{display:'grid',gap:8}}>{question.options.map(option=><label key={option.value} style={{display:'flex',alignItems:'center',gap:9,minWidth:0,padding:'9px 10px',border:'1px solid '+(answers[question.id]===option.value?'#83ad9a':'#e6ebe4'),borderRadius:10,background:answers[question.id]===option.value?'#eef6f0':'#fffefa',cursor:'pointer'}}>
+        <input type="radio" name={'placement-'+question.id} value={option.value} checked={answers[question.id]===option.value} onChange={()=>setAnswers(current=>({...current,[question.id]:option.value as 0|1|2}))} style={{width:17,height:17,minHeight:17,flex:'0 0 17px',margin:0}}/>
         <span>{language==='ar'?option.labelAr:option.labelEn}</span>
        </label>)}</div>
       </fieldset>)}
@@ -82,7 +82,7 @@ export function PublicInquirySection(){
       </div>}
      </div>:<label>{uiText('رسالتك','Your message')}<textarea value={message} onChange={event=>setMessage(event.target.value)} minLength={3} maxLength={500} required rows={3} placeholder={uiText('اكتب كيف يمكننا مساعدتك','Tell us how we can help')}/></label>}
      {error&&<p className="form-error" role="alert">{error}</p>}
-     <button className="btn primary" type="submit" disabled={busy||(requestType==='placement'&&!result)}>{busy?uiText('جارٍ الإرسال…','Sending…'):requestType==='placement'?uiText('إرسال النتيجة وحفظ الطلب','Send result and save request'):uiText('إرسال طلب التواصل','Send contact request')}</button>
+     <button className="btn primary" type="submit" disabled={busy||(requestType==='placement'&&!result)} style={{width:'100%',minHeight:46}}>{busy?uiText('جارٍ الإرسال…','Sending…'):requestType==='placement'?uiText('إرسال النتيجة وحفظ الطلب','Send result and save request'):uiText('إرسال طلب التواصل','Send contact request')}</button>
      <small className="public-inquiry-privacy">{uiText('تُستخدم بيانات التواصل للرد على طلبك فقط.','Contact details are used only to respond to your request.')}</small>
     </form>
    </section>
