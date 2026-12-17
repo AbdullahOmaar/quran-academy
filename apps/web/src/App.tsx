@@ -661,7 +661,7 @@ function TeacherQuickActions({teacherName,teacherId,people,sessions,setSessions,
  const savedAttendance=session&&attendee?attendance.find(a=>a.sessionId===session.id&&personReferenceMatches(a.student,a.studentId,attendee.id,'طالب',people)):undefined;
  const hasRecitation=Boolean(session&&attendee&&wirdEntries.some(entry=>entry.sessionId===session.id&&personReferenceMatches(entry.student,entry.studentId,attendee.id,'طالب',people)));
  const canSaveRecitation=Boolean(session?.status==='active'&&savedAttendance&&(savedAttendance.status==='present'||savedAttendance.status==='late')&&!hasRecitation);
- useEffect(()=>{setAttendanceStatus(savedAttendance?.status||'')},[session?.id,savedAttendance?.status]);
+ useEffect(()=>{setAttendanceStatus(savedAttendance?.status||'')},[session?.id,attendeeId,savedAttendance?.status]);
  function updateSession(status:SessionRecord['status']){if(!session||(status==='active'&&!canStartSession(session))||(status==='completed'&&!canFinishSession(session)))return;setSessions(rows=>rows.map(item=>item.id===session.id?{...item,status}:item))}
  async function checkAttendanceReceipt(pending=attendancePending){
   if(!pending||pending.targetKey!==targetKeyRef.current||attendanceSaving)return;
