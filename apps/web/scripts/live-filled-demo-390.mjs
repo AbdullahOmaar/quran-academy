@@ -174,7 +174,7 @@ async function verifyLiveHomework(role,authUserId){
  const [progressRows,errorRows]=await Promise.all([progressResponse.json(),errorsResponse.json()]);
  if(!Array.isArray(progressRows)||!Array.isArray(errorRows))throw new Error(role.key+' WIRD-027/026 API returned invalid data.');
  if(role.key==='student'&&progressRows.length>1)throw new Error('Student WIRD-027 progress returned another learner row.');
- for(const heading of [/حلقة التعلّم|Learning loop/,/خطة الحفظ والمراجعة|Memorization & revision plan/,/إنجاز الحلقة|Halaqa progress/])
+ for(const heading of [/مسارات التعلّم|Learning paths/,/خطة الحفظ والمراجعة|Memorization & revision plan/,/إنجاز الحلقة|Halaqa progress/])
   await page.getByRole('heading',{name:heading}).waitFor({state:'visible'});
  const planSheet=page.locator('details.form-disclosure[data-os223-presentation="sheet"]').filter({hasText:/إنشاء خطة لطالب|Create a student plan/}).first();
  if(role.key==='student'&&await planSheet.count())throw new Error('Student received staff-only WIRD-025 controls.');

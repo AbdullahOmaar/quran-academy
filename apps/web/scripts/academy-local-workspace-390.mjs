@@ -52,7 +52,7 @@ try{
   await assertGeometry(item.role+' English 390')
   await page.screenshot({path:path.join(out,item.role+'-english-390.png'),fullPage:true})
   await page.goto(origin+item.path+'/learning',{waitUntil:'domcontentloaded'})
-  await page.getByRole('heading',{name:/حلقة التعلّم|Learning loop/}).waitFor({state:'visible'})
+  await page.getByRole('heading',{name:/مسارات التعلّم|Learning paths/}).waitFor({state:'visible'})
   for(const heading of [/خطة الحفظ والمراجعة|Memorization & revision plan/,/إنجاز الحلقة|Halaqa progress/])
    await page.getByRole('heading',{name:heading}).waitFor({state:'visible'})
   await page.locator('.mobile-bottom-nav').waitFor({state:'visible'})
