@@ -1,4 +1,4 @@
-import { academyLocalDateTimeToUtc } from './timezone'
+import { academyLocalDateRangeToUtc, academyLocalDateTimeToUtc } from './timezone'
 import { getClient, localized, readConfig } from './sync'
 
 // LOOP-1304 learning modules: all reads/writes stay tenant-scoped and are
@@ -115,17 +115,21 @@ export async function loadLearningReports():Promise<LearningReport[]>{
 }
 export async function generateLearningReport(studentId:string,periodStart:string,periodEnd:string):Promise<void>{
  const {client,academyId}=getLearningContext();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const {data:academy,error:timezoneError}=await client.from('academies').select('timezone').eq('id',academyId).single();
+ if(timezoneError)throw new Error(timezoneError.message||localized('تعذر تحميل توقيت الأكاديمية.','Could not load the academy timezone.'));
+ if(!academy?.timezone)throw new Error(localized('المنطقة الزمنية للأكاديمية غير مهيأة.','The academy timezone is not configured.'));
+ const {startInclusiveUtc,endExclusiveUtc}=academyLocalDateRangeToUtc(periodStart,periodEnd,academy.timezone);
  const [{data:sessions,error:sessionError},{data:attendance,error:attendanceError},{data:records,error:recordError},{data:assignments,error:assignmentError},{data:submissions,error:submissionError}]=await Promise.all([
-  client.from('sessions').select('id,approval_status').eq('academy_id',academyId).eq('student_id',studentId).gte('starts_at',periodStart).lte('starts_at',periodEnd+'T23:59:59.999Z'),
+  client.from('sessions').select('id,status').eq('academy_id',academyId).eq('student_id',studentId).gte('starts_at',startInclusiveUtc).lt('starts_at',endExclusiveUtc),
   client.from('attendance').select('session_id,status').eq('academy_id',academyId).eq('student_id',studentId),
-  client.from('learning_records').select('id,status').eq('academy_id',academyId).eq('student_id',studentId).gte('created_at',periodStart).lte('created_at',periodEnd+'T23:59:59.999Z'),
-  client.from('homework_assignments').select('id,due_at,status').eq('academy_id',academyId).eq('student_id',studentId).gte('created_at',periodStart).lte('created_at',periodEnd+'T23:59:59.999Z'),
-  client.from('homework_submissions').select('id,assignment_id,submitted_at').eq('academy_id',academyId).eq('student_id',studentId).gte('submitted_at',periodStart).lte('submitted_at',periodEnd+'T23:59:59.999Z')
+  client.from('learning_records').select('id,approval_status').eq('academy_id',academyId).eq('student_id',studentId).gte('created_at',startInclusiveUtc).lt('created_at',endExclusiveUtc),
+  client.from('homework_assignments').select('id,due_at,status').eq('academy_id',academyId).eq('student_id',studentId).gte('created_at',startInclusiveUtc).lt('created_at',endExclusiveUtc),
+  client.from('homework_submissions').select('id,assignment_id,submitted_at').eq('academy_id',academyId).eq('student_id',studentId).gte('submitted_at',startInclusiveUtc).lt('submitted_at',endExclusiveUtc)
  ]);
  for(const result of [sessionError,attendanceError,recordError,assignmentError,submissionError])if(result)throw new Error(result.message);
  const completed=(sessions||[]).filter((r:any)=>r.status==='completed');const completedIds=new Set(completed.map((r:any)=>r.id));
  const attended=(attendance||[]).filter((r:any)=>completedIds.has(r.session_id));const present=attended.filter((r:any)=>['present','late'].includes(r.status)).length;
- const submittedIds=new Set((submissions||[]).map((r:any)=>r.assignment_id));const overdue=(assignments||[]).filter((r:any)=>r.status==='assigned'&&new Date(r.due_at)<new Date(periodEnd+'T23:59:59.999Z')&&!submittedIds.has(r.id)).length;
+ const submittedIds=new Set((submissions||[]).map((r:any)=>r.assignment_id));const overdue=(assignments||[]).filter((r:any)=>r.status==='assigned'&&new Date(r.due_at)<new Date(endExclusiveUtc)&&!submittedIds.has(r.id)).length;
  const payload={academy_id:academyId,student_id:studentId,period_start:periodStart,period_end:periodEnd,generated_by:user.id,summary:{attendanceTotal:attended.length,attendancePresent:present,recordCount:(records||[]).length},attendance_rate:attended.length?Math.round(present/attended.length*10000)/100:null,completed_sessions:completed.length,approved_records:(records||[]).filter((r:any)=>r.approval_status==='approved').length,homework_submitted:(submissions||[]).length,homework_overdue:overdue,generated_at:new Date().toISOString()};
  const {error}=await client.from('periodic_student_reports').upsert(payload,{onConflict:'academy_id,student_id,period_start,period_end'});if(error)throw new Error(error.message);
 }
