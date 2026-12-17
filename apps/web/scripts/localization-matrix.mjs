@@ -227,7 +227,7 @@ for(const role of roles){
     }
     const arabic=lang==='en'?await visibleArabic():[];
     const english=lang==='ar'?await visibleEnglish():[];
-    const unclassifiedEnglish=english.filter(value=>{const technical=value.replace(/\\b(?:CSV|PDF|Supabase|BLOCKED-OWNER|WIRD-[0-9٠-٩]+)\\b/giu,'').replace(/[·/:]/gu,' ').trim();return /[A-Za-z]{2,}/u.test(technical)&&!englishClassification[value];});
+    const unclassifiedEnglish=english.filter(value=>{const technical=value.replace(/\b(?:CSV|PDF|Supabase|BLOCKED-OWNER|WIRD-[0-9٠-٩]+)\b/giu,'').replace(/[·/:]/gu,' ').trim();return /[A-Za-z]{2,}/u.test(technical)&&!englishClassification[value];});
     if(unclassifiedEnglish.length) throw new Error(role.key+'/'+name+' Arabic route contains unclassified English visible text: '+JSON.stringify(unclassifiedEnglish));
     const states=await visibleStateAudit();
     const unclassified=arabic.filter(value=>!arabicClassification[value]);
