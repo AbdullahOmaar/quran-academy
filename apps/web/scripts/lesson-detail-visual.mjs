@@ -42,19 +42,31 @@ for(const role of ['student','teacher','admin']){
    await page.goto(origin+(role==='student'?'/student/session/session-001':role==='admin'?'/admin/session/session-001':'/teacher/session/session-001'),{waitUntil:'domcontentloaded'});
    await page.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:10000});
    if(role!=='admin'){
-    const mushaf=page.locator('.live-mushaf-panel');
-    await mushaf.waitFor({state:'visible',timeout:10000});
-    const mushafState=await mushaf.evaluate(el=>({
-     corpusReady:el.getAttribute('data-corpus-ready'),
-     comingSoon:Boolean(el.querySelector('.feature-coming-soon')),
-     wordButtons:el.querySelectorAll('.live-mushaf-word').length,
-     bodyText:el.innerText
-    }));
-    if(mushafState.corpusReady!=='false'||!mushafState.comingSoon||mushafState.wordButtons!==0)
-     throw new Error(role+' Mushaf must remain fail-closed until its text/layout/font licences and corpus checksum are approved: '+JSON.stringify(mushafState));
-    const mushafFile=role+'-mushaf-no-source-390.png';
+    const mushaf=page.locator('.live-mushaf-sheet');
+    await mushaf.waitFor({state:'attached',timeout:10000});
+    await mushaf.locator('summary').click();
+    const canvas=mushaf.locator('canvas');
+    await canvas.waitFor({state:'visible',timeout:15000});
+    await page.waitForFunction(()=>{
+     const canvas=document.querySelector('.live-mushaf-sheet canvas');
+     if(!canvas||canvas.width<100||canvas.height<100)return false;
+     try{return JSON.parse(canvas.dataset.wordHitpoints||'[]').length>0}catch{return false}
+    },null,{timeout:15000});
+    const mushafState=await canvas.evaluate(canvas=>{
+     const context=canvas.getContext('2d');if(!context)return null;
+     const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;let inkPixels=0;
+     for(let i=0;i<pixels.length;i+=4)if(pixels[i+3]>0&&(pixels[i]<245||pixels[i+1]<245||pixels[i+2]<245))inkPixels++;
+     return {pageNumber:Number(canvas.dataset.pageNumber),selectedWordId:canvas.dataset.selectedWordId||'',
+      wordHitpoints:JSON.parse(canvas.dataset.wordHitpoints||'[]').length,inkPixels,width:canvas.width,height:canvas.height};
+    });
+    if(!mushafState||mushafState.pageNumber<1||mushafState.pageNumber>604||mushafState.wordHitpoints<1||mushafState.inkPixels<1000)
+     throw new Error(role+' Quran.ws page did not render actual Hafs page ink/text at 390px: '+JSON.stringify(mushafState));
+    const mushafFile=role+'-mushaf-hafs-page-390.png';
     await page.screenshot({path:path.join(out,mushafFile),fullPage:true});
     console.log(JSON.stringify({role,mushafFile,mushafState}));
+    // Close the reader before testing lesson actions; its open sheet intentionally covers the lesson content.
+    await mushaf.locator('summary').evaluate(element=>element.click());
+    await canvas.waitFor({state:'hidden',timeout:5000});
    }
    const facts=await page.evaluate(()=>({
     width:document.documentElement.scrollWidth,
@@ -84,6 +96,7 @@ for(const role of ['student','teacher','admin']){
    if(role==='teacher'&&phase.key==='during'){
     const errorTrigger=page.getByRole('button',{name:/تسجيل خطأ تسميع|Record recitation error/}).first();
     if(!(await errorTrigger.count()))throw new Error('Teacher lesson is missing the WIRD-026 error trigger.');
+    await errorTrigger.evaluate(element=>element.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
     await errorTrigger.click();
     const errorSheet=page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').last();
     await errorSheet.waitFor({state:'visible',timeout:5000});

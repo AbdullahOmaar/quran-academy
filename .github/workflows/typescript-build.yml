@@ -33,6 +33,38 @@ jobs:
           VITE_SUPABASE_DB_SCHEMA: quran_academy
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
           VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
+      - name: Install Playwright for authenticated Mushaf verification
+        run: npm install --no-save playwright
+        working-directory: apps/web
+      - name: Install Chromium for authenticated Mushaf verification
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: Preview the exact production-configured PR bundle for authenticated Mushaf verification
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4174 > /tmp/wird-mushaf-preview.log 2>&1 &
+          echo $! > /tmp/wird-mushaf-preview.pid
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4174/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/wird-mushaf-preview.log
+          exit 1
+        working-directory: apps/web
+      - name: Verify real student-teacher Quran.ws page and word sync at 390px before merge
+        id: live-mushaf
+        continue-on-error: true
+        run: node scripts/live-mushaf-390.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4174
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}
+      - name: Stop authenticated Mushaf preview
+        if: always()
+        run: if [ -f /tmp/wird-mushaf-preview.pid ]; then kill "$(cat /tmp/wird-mushaf-preview.pid)" 2>/dev/null || true; fi
       - name: Record exact production bundle for post-deploy verification
         run: |
           node --input-type=module <<'NODE'
@@ -49,7 +81,7 @@ jobs:
         working-directory: apps/web
       # Live bundle parity is checked after the main deployment, not against the pre-merge site.
       - name: Syntax-check authenticated live homework evidence script
-        run: node --check scripts/live-filled-demo-390.mjs && node --check scripts/live-postponement-390.mjs
+        run: node --check scripts/live-filled-demo-390.mjs && node --check scripts/live-postponement-390.mjs && node --check scripts/live-mushaf-390.mjs
         working-directory: apps/web
       - name: Syntax-check live desktop verification scripts
         run: node --check scripts/live-home-desktop-english.mjs && node --check scripts/live-g3-desktop-english.mjs && node --check scripts/audio-player-visual.mjs && node --check scripts/bottom-sheet-visual.mjs
@@ -66,12 +98,6 @@ jobs:
         env:
           VITE_ACADEMY_DEMO_MODE: 'true'
           VITE_ACADEMY_DEMO_ACCESS: 'true'
-      - name: Install Playwright
-        run: npm install --no-save playwright
-        working-directory: apps/web
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
-        working-directory: apps/web
       - name: Start local preview
         run: |
           npm run preview -- --host 127.0.0.1 > /tmp/wird-preview.log 2>&1 &
@@ -116,7 +142,7 @@ jobs:
       - name: Verify persistent role shell and directional mobile navigation at 390px
         run: node scripts/persistent-shell-navigation.mjs
         working-directory: apps/web
-      - name: Capture student and teacher lesson detail screenshots at 390px
+      - name: Capture student/teacher lesson details with actual Quran.ws Mushaf pages at 390px
         run: node scripts/lesson-detail-visual.mjs
         working-directory: apps/web
       - name: Capture deployed live homepage at 390px in Arabic and English
@@ -172,12 +198,37 @@ jobs:
       - name: Verify malformed teacher calendar metadata at 390px
         run: node scripts/teacher-calendar-metadata.mjs
         working-directory: apps/web
+      - name: Require real authenticated Quran.ws screenshots and persisted same-word restore
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs'
+          const dir = 'apps/web/artifacts/live-mushaf-390'
+          const file = `${dir}/summary.json`
+          if (!fs.existsSync(file)) throw new Error('Quran.ws evidence summary is missing; neither an authenticated pass nor an explicit owner-secret blocker was recorded.')
+          const proof = JSON.parse(fs.readFileSync(file, 'utf8'))
+          if (proof.status === 'blocked_missing_owner_managed_credentials') {
+            const required = ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD']
+            if (!Array.isArray(proof.missing) || required.some(name => !proof.missing.includes(name)) || proof.persistedAfterReload !== false) {
+              throw new Error(`Invalid owner-secret blocker evidence: ${JSON.stringify(proof)}`)
+            }
+            console.log('OWNER BLOCKER — authenticated Quran.ws CI proof unavailable because owner-managed LIVE_DEMO_* secrets are missing. This is not an authenticated pass; the real student/teacher sync and server-restore proof remains outstanding.')
+          } else if (proof.status === 'passed' && proof.persistedAfterReload === true) {
+            for (const name of ['teacher-hafs-quran-page-390.png', 'student-hafs-quran-page-390.png']) {
+              if (!fs.existsSync(`${dir}/${name}`) || fs.statSync(`${dir}/${name}`).size < 10000) throw new Error(`Missing real Quran page screenshot: ${name}`)
+            }
+            console.log('PASS: real Hafs page screenshots exist for both roles and the same word restored from the server checkpoint.')
+          } else {
+            throw new Error(`Authenticated Mushaf verification failed; credentials were present or failure was not a missing-secret blocker: ${JSON.stringify(proof)}`)
+          }
+          NODE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: responsive-profile-visual-proof
           path: |
             apps/web/artifacts/lesson-detail/
+            apps/web/artifacts/live-mushaf-390/
             apps/web/artifacts/academy-local-workspace/
             apps/web/artifacts/profile-layout/
             apps/web/artifacts/persistent-shell/

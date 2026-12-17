@@ -100,7 +100,7 @@ details.form-disclosure[open][data-os223-presentation]{
   animation:os223-sheet-rise .34s cubic-bezier(.22,.78,.2,1) both;
 }
 body:has(details.form-disclosure[open][data-os223-presentation])::before{
-  content:"";position:fixed;inset:0;z-index:1299;pointer-events:none;
+  content:"";position:fixed;inset:0;z-index:1190;pointer-events:none;
   background:rgba(16,35,31,.42);backdrop-filter:blur(3px);
   animation:os223-backdrop-in .18s ease-out both;
 }
@@ -259,3 +259,7 @@ body[data-theme="dark"] .postponement-success{background:#173628;border-color:#3
 .live-mushaf-tajweed.is-ikhfa{color:var(--mushaf-tajweed-ikhfa,#376d9c)}
 .live-mushaf-tajweed.is-iqlab{color:var(--mushaf-tajweed-iqlab,#287b91)}
 .live-mushaf-attribution{margin:8px 0 0;color:var(--muted,#748078);font-size:10px;line-height:1.7}
+
+/* Quran.ws reader stays behind the persistent mobile bottom bar. */
+.live-mushaf-sheet[open]{z-index:1100!important;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+.live-mushaf-canvas-stage{height:62dvh}

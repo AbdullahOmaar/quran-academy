@@ -18,28 +18,27 @@ test('new admin packages are drafts and the editor cannot activate public prices
   assert.match(plans, /loadAcademyPlans/)
 })
 
-test('lesson reader remains corpus-gated and never invents Quran text or word segmentation', () => {
-  assert.match(mushaf, /corpus\?\.approved/)
-  assert.match(mushaf, /sourceName/)
-  assert.match(mushaf, /sourceVersion/)
-  assert.match(mushaf, /checksum/)
-  assert.match(mushaf, /license/)
-  assert.match(mushaf, /\^\[a-f0-9\]\{64\}\$/)
-  assert.match(mushaf, /words\.length/)
-  assert.match(mushaf, /قريبًا/)
-  assert.match(mushaf, /No placeholder Quran text/)
-  assert.doesNotMatch(mushaf, /split\(\s*['"]\s*['"]\s*\)/)
+test('lesson reader renders real licensed QVP page assets and never invents Quran text', () => {
+  assert.match(mushaf, /QvpEngine\.init\(bytes\)/)
+  assert.match(mushaf, /page\.buildPaths\(\)/)
+  assert.match(mushaf, /page\.wordKey\(index\)/)
+  assert.match(mushaf, /words\[key\]\?\.rasm_uthmani/)
+  assert.match(mushaf, /page\.nWords/)
+  assert.match(mushaf, /fetch\(`\/quran\/hafs\/\$\{file\}\.qvp`/)
+  assert.match(mushaf, /fetch\(`\/quran\/hafs\/\$\{file\}\.words\.json`/)
+  assert.doesNotMatch(mushaf, /split\(\s*['\"]\s*['\"]\s*\)/)
+  assert.doesNotMatch(mushaf, /placeholder Quran text|fake Quran|sample Quran/i)
 })
 
-test('approved word selection exposes accessible highlight metadata and role-aware live sync', () => {
-  assert.match(mushaf, /aria-pressed=\{selectedId === word\.id\}/)
-  assert.match(mushaf, /aria-current=\{selectedId === word\.id \? 'true' : undefined\}/)
-  assert.match(mushaf, /data-word-id=\{word\.id\}/)
-  assert.match(mushaf, /data-surah-id=\{word\.surahId\}/)
-  assert.match(mushaf, /data-ayah-number=\{word\.ayahNumber\}/)
-  assert.match(mushaf, /broadcastAcademyQuranPosition/)
-  assert.match(mushaf, /subscribeAcademyQuranPosition/)
-  assert.ok(app.includes(`<LiveMushafPanel sessionId={session.id} role={isTeacher?'teacher':'student'} words={[]}/>`))
+test('word selection is accessible, role-aware and persisted before realtime acknowledgement', () => {
+  assert.match(mushaf, /role="img"[^>]*aria-label=/)
+  assert.match(mushaf, /aria-live="polite"/)
+  assert.match(mushaf, /selectedWordId/)
+  assert.match(mushaf, /role !== 'teacher'/)
+  assert.match(mushaf, /await saveMushafPositionCheckpoint/)
+  assert.match(mushaf, /await broadcastAcademyQuranPosition\(position\)/)
+  assert.ok(mushaf.indexOf('await saveMushafPositionCheckpoint') < mushaf.indexOf('await broadcastAcademyQuranPosition(position)'))
+  assert.match(app, /<LiveMushafPanel sessionId=\{session\.id\} teacherId=\{session\.teacherId\} role=\{isTeacher\?'teacher':'student'\} sessionStatus=\{session\.status\}\/>/)
 })
 
 test('live postponement proof uses owner-designated disposable session and verifies both roles', () => {
@@ -54,7 +53,6 @@ test('live postponement proof uses owner-designated disposable session and verif
   assert.match(workflow, /LIVE_DEMO_POSTPONEMENT_SESSION_ID: \$\{\{ secrets\.LIVE_DEMO_POSTPONEMENT_SESSION_ID \}\}/)
 })
 
-
 test('public plans stay dynamic and the crowded admin editor is a dedicated page',()=>{
  const publicSite=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
  const publicSync=readFileSync(new URL('../src/lib/sync-public.ts',import.meta.url),'utf8');
@@ -66,7 +64,7 @@ test('public plans stay dynamic and the crowded admin editor is a dedicated page
  assert.match(publicSync,/public_academy_plans/);
  assert.match(plans,/loadAcademyPlans\(\)/);
  assert.match(plans,/saveAcademyPlan/);
- assert.match(plans,/className="plan-editor-page"/);
+ assert.match(plans,/className=\"plan-editor-page\"/);
  assert.doesNotMatch(plans,/plan-editor-disclosure|<details[^>]*plan-editor/);
  assert.match(plans,/رمز ISO/);
  assert.match(plans,/set\('currency',e\.target\.value\.trim\(\)\.toUpperCase\(\)\)/);

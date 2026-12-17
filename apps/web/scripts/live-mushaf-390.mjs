@@ -1,0 +1,154 @@
+import { chromium } from 'playwright'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+
+const origin = (process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '')
+const output = path.resolve('artifacts/live-mushaf-390')
+await fs.mkdir(output, { recursive: true })
+const required = ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD']
+const missing = required.filter(key => !process.env[key]?.trim())
+const browser = await chromium.launch({ headless: true })
+const contexts = { student: await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }), teacher: await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }) }
+const pages = { student: await contexts.student.newPage(), teacher: await contexts.teacher.newPage() }
+const errors = { student: [], teacher: [] }
+for (const role of ['student', 'teacher']) pages[role].on('pageerror', error => errors[role].push(error.message))
+
+async function summary(value) { await fs.writeFile(path.join(output, 'summary.json'), JSON.stringify(value, null, 2)) }
+async function login(role) {
+  const page = pages[role]
+  const email = process.env[`LIVE_DEMO_${role.toUpperCase()}_EMAIL`]?.trim()
+  const password = process.env[`LIVE_DEMO_${role.toUpperCase()}_PASSWORD`]
+  await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' })
+  await page.locator('.login-card input[type="email"]').fill(email)
+  await page.locator('.login-card input[type="password"]').fill(password)
+  const authResponsePromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST' && response.status() === 200, { timeout: 15000 })
+  await page.locator('.login-card button[type="submit"]').click()
+  const auth = await (await authResponsePromise).json()
+  if (!auth?.user?.id || String(auth.user.email || '').toLowerCase() !== email.toLowerCase()) throw new Error(`${role} login did not return the expected authenticated user`)
+  await page.waitForURL(url => url.pathname === `/${role}` || url.pathname.startsWith(`/${role}/`), { timeout: 15000 })
+  return auth.user.id
+}
+async function getSessions(role) {
+  const page = pages[role]
+  const responsePromise = page.waitForResponse(response => response.url().includes('/rest/v1/sessions') && response.request().method() === 'GET', { timeout: 15000 })
+  await page.goto(origin + (role === 'student' ? '/student?tab=classes' : '/teacher?tab=calendar'), { waitUntil: 'domcontentloaded' })
+  const response = await responsePromise
+  if (!response.ok()) throw new Error(`${role} sessions API returned HTTP ${response.status()}`)
+  const rows = await response.json()
+  if (!Array.isArray(rows)) throw new Error(`${role} sessions API did not return a row array`)
+  return rows
+}
+async function openReader(role, sessionId) {
+  const page = pages[role]
+  await page.goto(`${origin}/${role}/session/${sessionId}`, { waitUntil: 'domcontentloaded' })
+  await page.locator('.lesson-detail-hero').waitFor({ state: 'visible', timeout: 15000 })
+  const sheet = page.locator('.live-mushaf-sheet')
+  await sheet.waitFor({ state: 'attached', timeout: 10000 })
+  await sheet.locator('summary').click()
+  const canvas = sheet.locator('canvas')
+  await canvas.waitFor({ state: 'visible', timeout: 15000 })
+  await page.waitForFunction(() => {
+    const element = document.querySelector('.live-mushaf-sheet canvas')
+    if (!element || element.width < 100 || element.height < 100) return false
+    try {
+      const points = JSON.parse(element.dataset.wordHitpoints || '[]')
+      const data = element.getContext('2d')?.getImageData(0, 0, element.width, element.height).data
+      if (!data || points.length < 2) return false
+      let ink = 0
+      for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 0 && (data[i] < 245 || data[i + 1] < 245 || data[i + 2] < 245)) ink++
+      return ink > 1000
+    } catch { return false }
+  }, null, { timeout: 20000 })
+  const geometry = await sheet.evaluate(element => {
+    const nav = document.querySelector('.mobile-bottom-nav')
+    return { sheetZ: Number(getComputedStyle(element).zIndex), navZ: nav ? Number(getComputedStyle(nav).zIndex) : null, navVisible: !!nav && getComputedStyle(nav).display !== 'none' }
+  })
+  if (geometry.navVisible && !(geometry.sheetZ < geometry.navZ)) throw new Error(`${role} Mushaf sheet is not behind the mobile bottom bar: ${JSON.stringify(geometry)}`)
+  return { sheet, canvas, geometry }
+}
+async function canvasState(canvas) {
+  return canvas.evaluate(element => {
+    const context = element.getContext('2d')
+    if (!context) return null
+    const pixels = context.getImageData(0, 0, element.width, element.height).data
+    let inkPixels = 0
+    for (let i = 0; i < pixels.length; i += 4) if (pixels[i + 3] > 0 && (pixels[i] < 245 || pixels[i + 1] < 245 || pixels[i + 2] < 245)) inkPixels++
+    return { pageNumber: Number(element.dataset.pageNumber), selectedWordId: element.dataset.selectedWordId || '', wordHitpoints: JSON.parse(element.dataset.wordHitpoints || '[]').length, inkPixels, width: element.width, height: element.height }
+  })
+}
+async function capture(role, canvas, name) {
+  const page = pages[role]
+  const state = await canvasState(canvas)
+  const metrics = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth, body: document.body.scrollWidth }))
+  if (!state || state.pageNumber < 1 || state.pageNumber > 604 || state.wordHitpoints < 1 || state.inkPixels < 1000) throw new Error(`${role} actual Hafs page content is missing: ${JSON.stringify(state)}`)
+  if (metrics.viewport !== 390 || metrics.document > 390 || metrics.body > 390) throw new Error(`${role} Mushaf overflows 390px: ${JSON.stringify(metrics)}`)
+  await page.screenshot({ path: path.join(output, name), fullPage: true })
+  return { ...state, ...metrics, screenshot: name }
+}
+
+try {
+  if (missing.length) {
+    await pages.student.goto(origin + '/login', { waitUntil: 'domcontentloaded' })
+    await pages.student.screenshot({ path: path.join(output, 'live-mushaf-missing-owner-secrets-390.png'), fullPage: true })
+    await summary({
+      status: 'blocked_missing_owner_managed_credentials',
+      origin,
+      viewport: 390,
+      missing,
+      required,
+      persistedAfterReload: false,
+      evidence: 'not_available_without_owner_managed_credentials',
+      note: 'CI authenticated student/teacher proof was not available because owner-managed GitHub Actions secrets are absent. No demo/localStorage login or account mutation was attempted.'
+    })
+    console.log('BLOCKED — authenticated Quran.ws CI proof unavailable: missing owner-managed secrets ' + missing.join(', '))
+    await Promise.all(Object.values(contexts).map(context => context.close()))
+    await browser.close()
+    process.exit(0)
+  }
+  const [studentUserId, teacherUserId] = await Promise.all([login('student'), login('teacher')])
+  const [studentSessions, teacherSessions] = await Promise.all([getSessions('student'), getSessions('teacher')])
+  const requestedSessionId = process.env.LIVE_DEMO_MUSHAF_SESSION_ID?.trim()
+  const shared = studentSessions.filter(studentSession => teacherSessions.some(teacherSession => teacherSession.id === studentSession.id))
+  const session = requestedSessionId
+    ? shared.find(row => row.id === requestedSessionId && ['planned', 'active'].includes(row.status))
+    : shared.find(row => ['planned', 'active'].includes(row.status))
+  if (!session) throw new Error(`No shared planned/active teacher/student session was visible to both authenticated roles${requestedSessionId ? ' for LIVE_DEMO_MUSHAF_SESSION_ID' : ''}; no session was created or modified.`)
+  if (!session.teacher_id || !session.student_id) throw new Error('Shared active session is missing its assigned teacher/student IDs')
+
+  let student = await openReader('student', session.id)
+  let teacher = await openReader('teacher', session.id)
+  const before = await canvasState(teacher.canvas)
+  const hitpoints = await teacher.canvas.evaluate(element => JSON.parse(element.dataset.wordHitpoints || '[]'))
+  const target = hitpoints.find(point => point.id && point.id !== before.selectedWordId)
+  if (!target) throw new Error('No unselected Quran.ws word hitpoint was available for the live sync test')
+  const box = await teacher.canvas.boundingBox()
+  if (!box) throw new Error('Teacher Mushaf canvas has no visible bounding box')
+  await pages.teacher.mouse.click(box.x + target.x, box.y + target.y)
+  await pages.teacher.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 12000 })
+  await pages.student.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 12000 })
+
+  // Remove local cache first so this proves the server-side checkpoint restores the position.
+  await pages.teacher.evaluate(id => localStorage.removeItem(`wird-mushaf-position-v2:${id}`), session.id)
+  await pages.student.evaluate(id => localStorage.removeItem(`wird-mushaf-position-v2:${id}`), session.id)
+  // Reload both roles: the highlighted page/word must come back from the saved checkpoint.
+  teacher = await openReader('teacher', session.id)
+  await pages.teacher.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 15000 })
+  student = await openReader('student', session.id)
+  await pages.student.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 15000 })
+
+  const teacherEvidence = await capture('teacher', teacher.canvas, 'teacher-hafs-quran-page-390.png')
+  const studentEvidence = await capture('student', student.canvas, 'student-hafs-quran-page-390.png')
+  if (teacherEvidence.pageNumber !== studentEvidence.pageNumber || teacherEvidence.selectedWordId !== studentEvidence.selectedWordId || teacherEvidence.selectedWordId !== target.id) {
+    throw new Error('Teacher/student Quran page or selected word diverged: ' + JSON.stringify({ teacherEvidence, studentEvidence, expected: target.id }))
+  }
+  if (errors.student.length || errors.teacher.length) throw new Error('Browser runtime errors: ' + JSON.stringify(errors))
+  await summary({ status: 'passed', origin, viewport: 390, authentication: 'owner-managed Supabase student and teacher accounts', studentUserId, teacherUserId, sessionId: session.id, sharedLessonStatus: session.status, persistedAfterReload: true, pageNumber: teacherEvidence.pageNumber, selectedWordId: teacherEvidence.selectedWordId, teacher: teacherEvidence, student: studentEvidence, runtimeErrors: errors, note: 'Both roles rendered the actual same-origin Hafs page vectors; teacher word selection was persisted and reached the student over the private session channel.' })
+  console.log('LIVE QURAN.WS MUSHAF 390px PASS — teacher and student show the same Hafs page and word')
+} catch (error) {
+  await summary({ status: 'failed_or_blocked', origin, viewport: 390, error: String(error?.stack || error), runtimeErrors: errors })
+  console.error('LIVE QURAN.WS MUSHAF 390px FAILED: ' + String(error?.message || error))
+  process.exitCode = 1
+} finally {
+  await Promise.all(Object.values(contexts).map(context => context.close()))
+  await browser.close()
+}

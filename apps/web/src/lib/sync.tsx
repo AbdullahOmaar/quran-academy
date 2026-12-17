@@ -1304,7 +1304,7 @@ export async function saveAcademyDailyGoalDefault(amount:number|null,unit:Academ
 }
 
 export type LearningSessionSummary={id:string;studentId:string;teacherId:string;title:string;startsAt:string;status:string};
-export type MushafPositionCheckpoint={sessionId:string;teacherId:string;surahId:number;ayahNumber:number;sequence:number;isVisible:boolean;updatedAt:string};
+export type MushafPositionCheckpoint={sessionId:string;teacherId:string;surahId:number;ayahNumber:number;pageNumber?:number;wordId?:string;riwayahCode?:'hafs';sequence:number;isVisible:boolean;updatedAt:string};
 export async function loadLearningSessions():Promise<LearningSessionSummary[]>{
  const {client,academyId}=getLearningContext();const {data,error}=await client.from('sessions')
   .select('id,student_id,teacher_id,title,starts_at,status').eq('academy_id',academyId).in('status',['planned','active'])
@@ -1349,19 +1349,24 @@ export async function recordSessionRecitationError(input:{sessionId:string;surah
 }
 export async function loadMushafPositionCheckpoint(sessionId:string):Promise<MushafPositionCheckpoint|null>{
  const {client,academyId}=getLearningContext();const {data,error}=await client.from('mushaf_position_checkpoints')
-  .select('session_id,teacher_id,surah_id,ayah_number,sequence_number,is_visible,updated_at')
+  .select('session_id,teacher_id,surah_id,ayah_number,page_number,word_id,riwayah_code,sequence_number,is_visible,updated_at')
   .eq('academy_id',academyId).eq('session_id',sessionId).maybeSingle();
  if(error)throw new Error(error.message);if(!data)return null;
  return {sessionId:data.session_id,teacherId:data.teacher_id,surahId:Number(data.surah_id),ayahNumber:Number(data.ayah_number),
+  pageNumber:data.page_number===null?undefined:Number(data.page_number),wordId:data.word_id||undefined,riwayahCode:data.riwayah_code==='hafs'?'hafs':undefined,
   sequence:Number(data.sequence_number),isVisible:Boolean(data.is_visible),updatedAt:data.updated_at};
 }
-export async function saveMushafPositionCheckpoint(input:{sessionId:string;teacherId:string;surahId:number;ayahNumber:number;sequence:number;isVisible:boolean}):Promise<void>{
+export async function saveMushafPositionCheckpoint(input:{sessionId:string;teacherId:string;surahId:number;ayahNumber:number;pageNumber?:number;wordId?:string;riwayahCode?:'hafs';sequence:number;isVisible:boolean}):Promise<void>{
  const {client,academyId}=getLearningContext();const {data:{user},error:authError}=await client.auth.getUser();
  if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
- if(!Number.isInteger(input.surahId)||input.surahId<1||input.surahId>114||!Number.isInteger(input.ayahNumber)||input.ayahNumber<1||input.ayahNumber>300||!Number.isSafeInteger(input.sequence)||input.sequence<1)
+ if(!Number.isInteger(input.surahId)||input.surahId<1||input.surahId>114||!Number.isInteger(input.ayahNumber)||input.ayahNumber<1||input.ayahNumber>300||!Number.isSafeInteger(input.sequence)||input.sequence<1||
+    (input.pageNumber!==undefined&&(!Number.isInteger(input.pageNumber)||input.pageNumber<1||input.pageNumber>604))||
+    (input.wordId!==undefined&&!/^hafs:(?:[1-9]|[1-9]\d|10\d|11[0-4]):[1-9]\d{0,2}:[1-9]\d{0,2}$/.test(input.wordId))||
+    (input.riwayahCode!==undefined&&input.riwayahCode!=='hafs'))
   throw new Error(localized('موضع القراءة غير صالح.','Invalid reading position.'));
  const {error}=await client.from('mushaf_position_checkpoints').upsert({academy_id:academyId,session_id:input.sessionId,teacher_id:input.teacherId,
-  surah_id:input.surahId,ayah_number:input.ayahNumber,sequence_number:input.sequence,is_visible:input.isVisible,updated_by:user.id},
+  surah_id:input.surahId,ayah_number:input.ayahNumber,page_number:input.pageNumber??null,word_id:input.wordId??null,riwayah_code:input.riwayahCode??'hafs',
+  sequence_number:input.sequence,is_visible:input.isVisible,updated_by:user.id},
   {onConflict:'academy_id,session_id'});
  if(error)throw new Error(error.message);
 }
