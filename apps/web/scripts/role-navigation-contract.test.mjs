@@ -19,7 +19,8 @@ function entries(section) {
   return [...section.matchAll(/\{ key: '([^']+)', path: '([^']+)'([^\n]*)\}/g)].map(match => ({
     key: match[1],
     path: match[2],
-    tail: match[3]
+    tail: match[3],
+    primaryOrder: (() => { const order = match[3].match(/primary: \\{ order: (\\d+)/); return order ? Number(order[1]) : null })()
   }))
 }
 
@@ -58,13 +59,16 @@ test('WIRD-098 has one canonical ordered destination list per supported role', (
 test('WIRD-099 primary links are declared on the same canonical route descriptor', () => {
   for (const role of ['student', 'teacher', 'admin']) {
     const rows = entries(roleSection(role))
-    const primary = rows.filter(row => row.tail.includes('primary:')).map(row => row.path)
+    const primaryRows = rows.filter(row => row.primaryOrder !== null).sort((a, b) => a.primaryOrder - b.primaryOrder)
+    const primary = primaryRows.map(row => row.path)
+    assert.deepEqual(primaryRows.map(row => row.primaryOrder), [0, 1, 2, 3], role + ' primary order must be contiguous')
     assert.deepEqual(primary, expected[role].primary, role + ' primary navigation drifted from the inspected baseline')
     for (const path of primary) assert.equal(rows.filter(row => row.path === path).length, 1)
   }
   assert.match(app, /roleNavigation\[user\.role\]/)
   assert.match(app, /const drawerNav=navItems\.filter\(item=>!item\.primary\)/)
-  assert.match(app, /const primaryNav=navItems\.flatMap\(item=>item\.primary/)
+  assert.match(app, /const primaryNav=navItems
+  assert.match(app, /sort\\(\\(a,b\\)=>a\\.order-b\\.order\\)/)\.flatMap\(item=>item\.primary/)
   assert.doesNotMatch(app, /const nav= user\.role|const primaryNav=user\.role|primaryPaths/)
 })
 
@@ -86,7 +90,7 @@ test('WIRD-101 app shell renders the same drawer and four primary links with rol
   assert.match(app, /function RoleRoute\(\{user,role,render\}/)
   assert.match(app, /if\(user\.role!==role\)return <Navigate to=\{roleHomes\[user\.role\]\} replace\/>/)
   for (const role of ['student', 'teacher', 'admin']) {
-    const primary = entries(roleSection(role)).filter(row => row.tail.includes('primary:'))
+    const primary = entries(roleSection(role)).filter(row => row.primaryOrder !== null)
     assert.equal(primary.length, 4, role + ' must retain exactly four primary destinations')
   }
 })
