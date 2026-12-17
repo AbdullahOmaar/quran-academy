@@ -311,7 +311,7 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
   key:item.key,path:item.path,
   drawerLabel:resolveRoleNavigationLabel(item.drawerLabel,language,t),
   DrawerIcon:roleNavigationIcons[item.drawerIcon],
-  primary:item.primary?{label:resolveRoleNavigationLabel(item.primary.label,language,t),Icon:roleNavigationIcons[item.primary.icon]}:null
+  primary:item.primary?{order:item.primary.order,label:resolveRoleNavigationLabel(item.primary.label,language,t),Icon:roleNavigationIcons[item.primary.icon]}:null
  }))
  const drawerNav=navItems.filter(item=>!item.primary)
  const primaryNav=navItems.flatMap(item=>item.primary?[{path:item.path,order:item.primary.order,label:item.primary.label,Icon:item.primary.Icon}]:[]).sort((a,b)=>a.order-b.order)
