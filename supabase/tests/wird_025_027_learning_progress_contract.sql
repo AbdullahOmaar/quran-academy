@@ -93,6 +93,14 @@ begin
     where id='91000000-0000-4000-8000-000000000002';
   get diagnostics v_rows=row_count;
   if v_rows<>0 then raise exception 'WIRD-025 student A modified student B plan'; end if;
+  update quran_academy.learning_plan_days set completed_amount=99 where plan_id='91000000-0000-4000-8000-000000000002';
+  get diagnostics v_rows=row_count;
+  if v_rows<>0 then raise exception 'WIRD-025 student A modified student B plan day'; end if;
+  begin
+    perform quran_academy.record_session_recitation_error('51000000-0000-4000-8000-000000000001','63000000-0000-4000-8000-000000000013',2,4,'other','student forbidden attempt',1,null,null,null);
+    raise exception 'WIRD-026 student recorded a recitation error';
+  exception when insufficient_privilege then null;
+  end;
   select count(*) into v_count from quran_academy.assessment_errors er
     join quran_academy.recitation_assessments ra on ra.id=er.assessment_id and ra.academy_id=er.academy_id
     where ra.student_id='7c000000-0000-4000-8000-000000000028';
@@ -114,6 +122,9 @@ begin
     where d.plan_id='91000000-0000-4000-8000-000000000002';
   get diagnostics v_rows=row_count;
   if v_rows<>0 then raise exception 'WIRD-025 teacher A modified an unassigned plan day'; end if;
+  update quran_academy.student_learning_plans set daily_target_amount=99 where id='91000000-0000-4000-8000-000000000002';
+  get diagnostics v_rows=row_count;
+  if v_rows<>0 then raise exception 'WIRD-025 teacher A modified an unassigned plan'; end if;
   select count(*) into v_count from quran_academy.assessment_errors er
     join quran_academy.recitation_assessments ra on ra.id=er.assessment_id and ra.academy_id=er.academy_id
     where ra.student_id='7c000000-0000-4000-8000-000000000028';

@@ -15,7 +15,8 @@ test('WIRD-025 plan days bind only to a lesson and assessment for the same learn
  assert.match(migration,/Plan day session must belong to the plan student/);
  assert.match(migration,/Plan day assessment must belong to the plan student/);
  assert.match(migration,/Plan day assessment must belong to the linked lesson/);
- assert.match(loop,/Linked lesson/);assert.match(loop,/Linked assessment/);
+ assert.ok(migration.includes('as $')&&migration.includes('A learner-facing recitation note is required'));
+ assert.match(loop,/Linked lesson/);assert.match(loop,/Linked assessment/);assert.match(loop,/Today’s Wird/);
 });
 test('WIRD-026 teacher records errors from the lesson page with one atomic RPC',()=>{
  const start=app.indexOf('function SessionDetailPage'),end=app.indexOf('function SessionDetailRoute',start),page=app.slice(start,end);
@@ -32,7 +33,7 @@ test('WIRD-027 progress is persisted and returned through relationship-scoped RP
  assert.match(loop,/إنجاز الحلقة/);assert.match(loop,/completedWirdDays/);assert.match(loop,/errorCount/);
 });
 test('negative SQL contract proves student, teacher and admin scopes and private-note isolation',()=>{
- for(const text of ['student A read student B plan','student A read student B recitation errors','student A read private teacher notes','teacher A read an unassigned student error','unassigned teacher recorded an error','admin must see both errors'])assert.ok(sql.includes(text));
+ for(const text of ['student A read student B plan','student A read student B plan days','student A modified student B plan day','student recorded a recitation error','student A read student B recitation errors','student A read private teacher notes','teacher A read an unassigned student error','teacher A modified an unassigned plan','unassigned teacher recorded an error','admin must see both errors'])assert.ok(sql.includes(text));
  assert.doesNotMatch(sql.slice(sql.indexOf('do $wird025027$'),sql.length),/^\s*(set local role authenticated|reset role);/m);
 });
 test('all compact forms use the shared Bottom Sheet above persistent navigation',()=>{

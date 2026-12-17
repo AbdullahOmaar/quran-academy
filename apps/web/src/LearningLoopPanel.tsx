@@ -96,7 +96,7 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
   await run(async()=>saveLearningPlanDay({planId:day.planId,planDate:day.planDate,plannedAmount:day.plannedAmount,
    completedAmount:Number(completed[day.id]??day.completedAmount),status:reschedule[day.id]?'rescheduled':(Number(completed[day.id]??day.completedAmount)>=day.plannedAmount?'completed':'planned'),
    rescheduledTo:reschedule[day.id]||null,learnerNote:day.learnerNote,
-   sessionId:dayLinks[day.id]?.sessionId||day.sessionId,assessmentId:dayLinks[day.id]?.assessmentId||day.assessmentId}))
+   sessionId:dayLinks[day.id]?dayLinks[day.id].sessionId||null:day.sessionId,assessmentId:dayLinks[day.id]?dayLinks[day.id].assessmentId||null:day.assessmentId}))
  }
  async function createError(e:FormEvent){
   e.preventDefault();if(!selectedAssessment||!errorSurah||!errorAyah)return
@@ -117,6 +117,7 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
   await run(async()=>{await deleteHomeworkPrivateAttachment(item.id,item.objectPath);if(selectedAssignment)setAttachments(await loadHomeworkPrivateAttachments(selectedAssignment))})
  }
  const selectedPlanRecord=plans.find(item=>item.id===selectedPlan)||null
+ const todayKey=academyTimezone?academyDateKey(new Date(),academyTimezone):''
  const canManage=user.role!=='student'
  const canRecordError=user.role==='teacher'
  async function saveDefault(e:FormEvent){e.preventDefault();await run(async()=>{const value=defaultAmount.trim()===''?null:Number(defaultAmount);await saveAcademyDailyGoalDefault(value,value===null?null:defaultUnit);setAcademyDefault({amount:value,unit:value===null?null:defaultUnit})})}
@@ -136,14 +137,15 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
    </form></details>}
    {plans.length>0&&<Label title={ar('الخطة المعروضة','Selected plan')}><select style={field} value={selectedPlan} onChange={e=>setSelectedPlan(e.target.value)}>{plans.map(p=><option key={p.id} value={p.id}>{(people.find(x=>x.id===p.studentId)?.name||p.studentId)+' · '+ar(p.learningPath==='memorization'?'حفظ':p.learningPath==='revision'?'مراجعة':'تسميع',p.learningPath)+' · '+p.dailyTargetAmount+' '+p.dailyTargetUnit}</option>)}</select></Label>}
    {days.map(day=><article key={day.id} style={{display:'grid',gap:7,padding:'10px 0',borderTop:'1px solid var(--line)'}}>
-    <div style={{display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}><b>{day.planDate}</b><span style={{fontSize:12,color:'var(--muted)'}}>{day.status==='completed'?ar('مكتمل','Completed'):day.status==='rescheduled'?ar('أعيدت جدولته','Rescheduled'):ar('مخطط','Planned')}</span></div>
+    <div style={{display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}><b>{day.planDate===todayKey?ar('ورد اليوم','Today’s Wird')+' · ':''}{day.planDate}</b><span style={{fontSize:12,color:'var(--muted)'}}>{day.status==='completed'?ar('مكتمل','Completed'):day.status==='rescheduled'?ar('أعيدت جدولته','Rescheduled'):ar('مخطط','Planned')}</span></div>
     <small>{ar('المخطط','Planned')}: {day.plannedAmount} · {ar('المنجز','Completed')}: {day.completedAmount}</small>
     {canManage&&<div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:8}}><Label title={ar('الإنجاز الفعلي','Actual progress')}><input style={field} type="number" min="0" step="0.5" value={completed[day.id]??String(day.completedAmount)} onChange={e=>setCompleted(s=>({...s,[day.id]:e.target.value}))}/></Label><Label title={ar('إعادة الجدولة إلى (اختياري)','Reschedule to (optional)')}><input style={field} type="date" min={addAcademyCalendarDays(day.planDate,1)} value={reschedule[day.id]||''} onChange={e=>setReschedule(s=>({...s,[day.id]:e.target.value}))}/></Label></div>}
     {canManage&&<div style={{display:'grid',gap:8}}>
-     <Label title={ar('الحصة المرتبطة (اختياري)','Linked lesson (optional)')}><select style={field} value={dayLinks[day.id]?.sessionId??day.sessionId??''} onChange={e=>setDayLinks(s=>({...s,[day.id]:{sessionId:e.target.value,assessmentId:s[day.id]?.assessmentId??day.assessmentId??''}}))}><option value=''>{ar('بدون حصة مرتبطة','No linked lesson')}</option>{sessionOptions.filter(item=>item.studentId===selectedPlanRecord?.studentId).map(item=><option key={item.id} value={item.id}>{item.title} · {academyDateTimeLabel(item.startsAt,academyTimezone)}</option>)}</select></Label>
+     <Label title={ar('الحصة المرتبطة (اختياري)','Linked lesson (optional)')}><select style={field} value={dayLinks[day.id]?.sessionId??day.sessionId??''} onChange={e=>setDayLinks(s=>({...s,[day.id]:{sessionId:e.target.value,assessmentId:''}}))}><option value=''>{ar('بدون حصة مرتبطة','No linked lesson')}</option>{sessionOptions.filter(item=>item.studentId===selectedPlanRecord?.studentId).map(item=><option key={item.id} value={item.id}>{item.title} · {academyDateTimeLabel(item.startsAt,academyTimezone)}</option>)}</select></Label>
      <Label title={ar('التقييم المرتبط (اختياري)','Linked assessment (optional)')}><select style={field} value={dayLinks[day.id]?.assessmentId??day.assessmentId??''} onChange={e=>setDayLinks(s=>({...s,[day.id]:{sessionId:s[day.id]?.sessionId??day.sessionId??'',assessmentId:e.target.value}}))}><option value=''>{ar('بدون تقييم مرتبط','No linked assessment')}</option>{assessments.filter(item=>item.studentId===selectedPlanRecord?.studentId).map(item=><option key={item.id} value={item.id}>{academyDateTimeLabel(item.createdAt,academyTimezone)} · {item.overallScore===null?ar('غير مُقيّم','Not scored'):item.overallScore+'/5'}</option>)}</select></Label>
     </div>}
-    {!canManage&&(day.sessionId||day.assessmentId)&&<small style={{color:'var(--muted)'}}>{ar('مرتبط بحصة/تقييم مسجل','Linked to a recorded lesson/assessment')}</small>}
+    {day.sessionId&&<small style={{color:'var(--muted)'}}>{ar('الحصة المرتبطة','Linked lesson')}: {sessions.find(item=>item.id===day.sessionId)?.title||ar('حصة مسجلة','Recorded lesson')}</small>}
+    {day.assessmentId&&<small style={{color:'var(--muted)'}}>{ar('التقييم المرتبط','Linked assessment')}: {(()=>{const item=assessments.find(value=>value.id===day.assessmentId);return !item?ar('تقييم مسجل','Recorded assessment'):item.overallScore===null?ar('بانتظار التقييم','Awaiting score'):item.overallScore+'/5'})()}</small>}
     {canManage&&<button style={secondary} disabled={busy} onClick={()=>void saveDay(day)}>{ar('حفظ التقدم','Save progress')}</button>}
    </article>)}
    {!plans.length&&<p style={{margin:0,color:'var(--muted)'}}>{ar('لا توجد خطة مسجلة بعد.','No learning plan has been created yet.')}</p>}
