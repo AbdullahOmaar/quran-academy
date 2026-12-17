@@ -66,7 +66,7 @@ assert.ok(plans.includes('<form className="panel plan-editor" onSubmit='), 'plan
 assert.ok(main.includes("controls.length>=7?'page':'sheet'"), 'crowded forms use a dedicated page while compact forms remain Bottom Sheets');
 assert.ok(main.includes('Compact forms use bounded Bottom Sheets; crowded editors become dedicated page surfaces.'), 'crowded forms leave the sheet pattern and open as dedicated page surfaces');
 assert.ok(styles.includes('details.form-disclosure[open][data-os223-presentation="page"]'), 'full-page form presentation uses the existing OS-223 surface');
-assert.ok(publicSections.includes('loadAcademyPlans(true)') && app.includes("from './PublicSiteSections'") && app.includes('<PublicPlans'), 'public plans are loaded dynamically from active admin-managed plans in the extracted public-site module');
+assert.ok(publicSections.includes('loadAcademyPlans(true)') && app.includes("import('./PublicSiteSections')") && app.includes('<PublicPlans'), 'public plans are loaded dynamically from active admin-managed plans in the extracted public-site module');
 assert.ok(syncPublic.includes(".from('plans').select(") && syncPublic.includes(".from('plans').update(row)") && syncPublic.includes(".from('plans').insert(row)"), 'admin plan values are read and written through the canonical plans table');
 const subscriptionTable = plans.split('<div className="panel plan-subscriptions">')[1] || '';
 assert.equal((subscriptionTable.match(/onClick=\{\(\)=>void consume\(s\.studentId\)\}/g) || []).length, 1, 'each subscription row exposes exactly one session-deduction action');
