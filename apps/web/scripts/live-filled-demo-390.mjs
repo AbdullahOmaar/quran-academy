@@ -136,6 +136,7 @@ async function verifyLiveLesson(role){
   if(!lesson)throw new Error(role.key+' has no live lesson for WIRD-026 verification.');
   await page.goto(origin+'/'+role.key+'/session/'+lesson.id,{waitUntil:'domcontentloaded'});
   await page.locator('.lesson-detail-hero').waitFor({state:'visible'});
+  if(role.key==='teacher'){
   const errorTrigger=page.getByRole('button',{name:/تسجيل خطأ تسميع|Record recitation error/}).first();
   if(!(await errorTrigger.count()))throw new Error('Live teacher lesson is missing the WIRD-026 error trigger.');
   await errorTrigger.click();
