@@ -354,8 +354,13 @@ try{
  await page.reload({waitUntil:'domcontentloaded'});
  await page.goto(origin+'/teacher?tab=student-evaluations',{waitUntil:'domcontentloaded'});
  await check('Teacher journal reviews are limited to assigned students and assessments are linked to attended completed sessions',async()=>{
-  const evaluationDisclosure=page.locator('details.form-disclosure').first();
-  if(await evaluationDisclosure.getAttribute('open')===null)await evaluationDisclosure.locator('summary').click();
+  const evaluationEntry=page.getByRole('button',{name:'تقييم طالب'}).first();
+  await evaluationEntry.waitFor({state:'visible'});
+  await evaluationEntry.click();
+  const evaluationEditor=page.locator('.assessment-editor-page');
+  await evaluationEditor.waitFor({state:'visible'});
+  const editorPresentation=await evaluationEditor.evaluate(element=>({position:getComputedStyle(element).position,height:element.getBoundingClientRect().height,viewport:innerHeight}));
+  if(editorPresentation.position==='fixed'||editorPresentation.height<editorPresentation.viewport-2)throw new Error('Crowded teacher assessment must open as a dedicated page, not a modal or compact sheet: '+JSON.stringify(editorPresentation));
   await page.getByRole('heading',{name:'تقييم طالب بعد الحصة'}).waitFor();
   if(await page.getByText('طالب غير مسند').count())throw new Error('Teacher can see a pending journal entry from a student outside their assigned roster');
   const form=page.locator('form.admin-form');
