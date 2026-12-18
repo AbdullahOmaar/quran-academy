@@ -13,6 +13,7 @@ const desktopJourney = readFileSync('scripts/live-g3-desktop-english.mjs', 'utf8
 const lessonJourney = readFileSync('scripts/live-lesson-assessment-e2e.mjs', 'utf8');
 const liveRoleMatrix = readFileSync('scripts/live-role-screen-matrix.mjs', 'utf8');
 const profileRecordsCss = readFileSync('src/styles/profile-records.css', 'utf8');
+const profileAcademicComponent = readFileSync('src/components/ProfileAcademicPanel.tsx', 'utf8');
 
 assert.ok(app.includes("from './WirdMushafMark'"), 'the shared Mushaf identity is integrated in the application shell');
 assert.ok(app.includes('<span className="brand-symbol"><BookOpen size={25}/><i/></span>'), 'the brand symbol returns to the approved pre-267 BookOpen mark');
@@ -38,7 +39,7 @@ assert.ok(!app.includes('WirdMushafMark size="brand"') && !app.includes('WirdMus
 assert.ok(app.includes('<AcademicProfile role="student"') && app.includes('readOnly') && !app.includes('StudentProfileView'), 'teacher student cards open the full read-only profile and the intermediate page is removed');
 assert.ok(app.includes('onClick={()=>setSelectedPerson(p)}') && app.includes('admin-member-profile-back'), 'admin member cards open the same real profile directly');
 assert.ok(app.includes('loadAcademyProfileSocial(accountUserId)') && app.includes('fb-social-playlist'), 'the real profile loads account-scoped posts, introduction video and playlist');
-assert.ok(app.includes('function ProfileAcademicPanel') && app.includes('assessments.slice(0,8)') && app.includes('attendance.slice(0,12)'), 'the real profile shows actual academic records and attendance rather than an intermediate summary');
+assert.ok(app.includes("lazy(()=>import('./components/ProfileAcademicPanel'))") && profileAcademicComponent.includes('assessments.slice(0,8)') && profileAcademicComponent.includes('attendance.slice(0,12)'), 'the real profile shows actual academic records and attendance rather than an intermediate summary');
 assert.ok(app.includes("import('./styles/profile-records.css')") && profileRecordsCss.includes('.fb-profile.is-read-only') && profileRecordsCss.includes('.fb-profile-records'), 'member profile-only styles are loaded on demand, preserving the homepage initial CSS budget');
 assert.ok(liveRoleMatrix.includes('teacher-member-profile-') && liveRoleMatrix.includes('admin-member-profile-') && liveRoleMatrix.includes('student-card-to-real-profile') && liveRoleMatrix.includes('member-card-to-real-profile'), 'post-deploy live screenshots verify direct teacher and admin profile navigation at both viewport sizes');
 console.log('PASS: Wird Mushaf identity, green/gold tokens, dark mode, loader and Bottom Sheet contracts.');
