@@ -70,7 +70,7 @@ test('production pricing remains sourced from admin-managed records; demo admin 
 test('compact mobile sheets scroll internally and remain above the persistent navigation boundary', () => {
   assert.match(bottomSheet, /overflow-y:auto/);
   assert.match(bottomSheet, /overscroll-behavior:contain/);
-  assert.match(bottomSheet, /inset:auto 0 var\(--wird-bottom-nav-height\) 0!important/);
+  assert.match(bottomSheet, /inset:auto 0 calc\(var\(--wird-bottom-nav-height\) \+ 2px\) 0!important/);
   assert.match(bottomSheet, /body:has\(details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\]\) \.mobile-bottom-nav/);
   assert.match(bottomSheet, /z-index:2147483000!important/);
   assert.match(bottomSheet, /\.notification-popover/);
