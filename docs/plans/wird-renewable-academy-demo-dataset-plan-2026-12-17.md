@@ -208,3 +208,9 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - Run `50197092829` passed 41/45 steps and failed on the English teacher assessments route for the exact rendered mixed-language assignment `Review verses 1–5 مع تسجيل موضعي المد.`.
 - The content combines a translated title prefix with the existing Arabic assignment suffix; it is sample assignment content rather than a UI label. Add the exact rendered string to the existing allowlist as `sample_assignment_content`, without changing the language matrix or its strict checks.
 - No product/data/auth/pricing/secrets/deploy changes; PR #200 remains untouched.
+
+
+## Exact-head CI correction — teacher learning route student/group identity (2026-12-18)
+- Build run `50198733379` passed the three-role journey and all earlier checks, then the English teacher learning route reported the exact visible content `يوسف محمد · حلقة النور` as unclassified Arabic.
+- This is a student identity plus group name in the learning activity context, not an interface label. Classify this exact composite as `sample_student_assignment`; keep all localization scanner checks strict.
+- Quran.ws authenticated sync remains an explicit owner blocker because `LIVE_DEMO_*` credentials are absent; the workflow records that honestly. No credentials or accounts are fabricated. No product, hosted data, pricing, permissions, deployment config, or PR #200 changes.
