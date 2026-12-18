@@ -190,9 +190,14 @@ async function verifyNotifications(role){
  return geometry;
 }
 async function verifyAdminPlans(identity){
- await page.goto(origin+'/admin?tab=plans',{waitUntil:'domcontentloaded'});
+ // Keep the authenticated SPA session alive; a hard reload can drop the in-memory demo/auth snapshot.
+ await navigateWithinAuthenticatedApp('/admin?tab=plans');
+ await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:15000});
  const root=page.locator('.plans-admin');
- await root.waitFor({state:'visible',timeout:15000});
+ await root.waitFor({state:'visible',timeout:15000}).catch(async error=>{
+  const state=await page.evaluate(()=>({path:location.pathname+location.search,heading:document.querySelector('h1')?.textContent||'',body:document.body.innerText.slice(0,1200)}));
+  throw new Error('Admin plans route did not mount after in-app navigation: '+JSON.stringify(state)+'; '+error.message);
+ });
  await root.locator('.plan-grid').waitFor({state:'visible'});
  await page.waitForFunction(()=>{const grid=document.querySelector('.plans-admin .plan-grid');return Boolean(grid&&!grid.innerText.includes('جارٍ تحميل'))});
  const demoNote=await root.getByText(/الأسعار قيد التحديث|prices are being updated/i).count();
