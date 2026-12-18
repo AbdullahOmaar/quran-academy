@@ -272,3 +272,13 @@ body[data-theme="dark"] .side-nav a{color:#b7c9bf}
 }
 
 
+
+/* Wird identity for role drawer and next-action card. */
+.sidebar .side-user{background:rgba(255,255,255,.07);border-color:rgba(239,229,204,.18)}
+.sidebar .side-user b,.sidebar .side-user small,.sidebar .side-user-details{color:#f2f5ee}
+.drawer-header,.drawer-tools{border-color:rgba(239,229,204,.18)}
+.side-nav a.selected{background:rgba(215,185,121,.16);color:#f0dba9;border-inline-start:3px solid #d7b979}
+.side-nav a.selected svg{color:#e0c48a}
+.compact-focus{background:#104638;color:#f4f5ec;border-color:#1d5a4a}
+.compact-focus .compact-card-head h2,.compact-focus .compact-focus-line b,.compact-focus p,.compact-focus small{color:#f4f5ec}
+.compact-focus .plain-link,.compact-focus .compact-join{color:#e5c98e}
