@@ -59,7 +59,7 @@ async function routesFor(page, role) {
   const hrefs = await drawer.locator('.side-nav a').evaluateAll(nodes => nodes.filter(node => {
     const rect = node.getBoundingClientRect(), style = getComputedStyle(node);
     return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility === 'visible';
-  }).map(node => ({ href: node.href, label: (node.innerText || node.getAttribute('aria-label') || '').trim() })));
+  })).map(node => ({ href: node.href, label: (node.innerText || node.getAttribute('aria-label') || '').trim() }));
   await page.locator('button.sidebar-scrim').click();
   await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'));
   const seen = new Set();
@@ -114,6 +114,69 @@ try {
         if (viewport.width === 390 && (!metrics.bottomNav?.visible || metrics.bottomNav.bottom > viewport.height + 1)) {
           throw new Error(role.key + ' persistent bottom navigation is missing/outside viewport at 390px.');
         }
+      }
+      if (role.key === 'teacher') {
+        await page.goto(origin + '/teacher?tab=students', { waitUntil: 'domcontentloaded' });
+        await ready(page);
+        const card = page.locator('.student-profile-card').first();
+        await card.waitFor({ state: 'visible' });
+        const expectedName = (await card.locator('.student-profile-main b').textContent())?.trim() || '';
+        await card.locator('.student-profile-summary').click();
+        await page.locator('.fb-profile').waitFor({ state: 'visible' });
+        const profileName = (await page.locator('.fb-profile .fb-name-line h2').first().textContent())?.trim() || '';
+        if (!expectedName || profileName !== expectedName) throw new Error('Teacher student card did not open the selected real profile: ' + JSON.stringify({ expectedName, profileName }));
+        if (await page.locator('.student-profile-view').count()) throw new Error('Obsolete intermediate student profile page is still present.');
+        if (await page.locator('.fb-profile .fb-profile-actions:visible').count()) throw new Error('A teacher viewing a student profile must not receive the member edit actions.');
+        for (const [tabIndex, tabName] of [[1, 'academic'], [2, 'attendance'], [4, 'social']]) {
+          await page.locator('.fb-profile .fb-tabs button').nth(tabIndex).click();
+          if (tabName === 'academic') await page.locator('.fb-profile-record-section').first().waitFor({ state: 'visible' });
+          if (tabName === 'attendance') await page.locator('.fb-profile-records').waitFor({ state: 'visible' });
+          if (tabName === 'social') {
+            await page.locator('.fb-social-section').first().waitFor({ state: 'visible' });
+            if (await page.locator('.fb-social-section').count() < 3) throw new Error('Student profile must expose posts, introduction video and playlist sections.');
+          }
+          const screenshot = 'teacher-member-profile-' + tabName + '-' + viewport.name + '.png';
+          await page.screenshot({ path: path.join(output, screenshot), fullPage: true });
+          const item = { role: 'teacher', action: 'student-card-to-real-profile', profileName, tab: tabName, viewport: viewport.name, screenshot, intermediatePageRemoved: true, readOnly: true };
+          evidence.push(item);
+          fs.writeFileSync(path.join(output, screenshot.replace('.png', '.json')), JSON.stringify(item, null, 2) + '\n');
+          console.log('LIVE MEMBER PROFILE ' + JSON.stringify(item));
+        }
+        await page.locator('.teacher-member-profile-back').click();
+        if (await page.locator('.fb-profile').count()) throw new Error('Teacher profile back action did not return to the student list.');
+        if (!(await card.getByRole('button', { name: /إضافة تقييم|Add assessment/ }).isVisible())) throw new Error('Independent Add assessment action disappeared from the student card.');
+      }
+      if (role.key === 'admin') {
+        await page.goto(origin + '/admin?tab=people', { waitUntil: 'domcontentloaded' });
+        await ready(page);
+        const card = page.locator('.person-profile-card').first();
+        await card.waitFor({ state: 'visible' });
+        const expectedName = (await card.locator('.person-profile-main b').textContent())?.trim() || '';
+        await card.locator('.person-profile-summary').click();
+        await page.locator('.fb-profile').waitFor({ state: 'visible' });
+        const profileName = (await page.locator('.fb-profile .fb-name-line h2').first().textContent())?.trim() || '';
+        if (!expectedName || profileName !== expectedName) throw new Error('Admin member card did not open the selected real profile: ' + JSON.stringify({ expectedName, profileName }));
+        if (await page.locator('.student-profile-view').count()) throw new Error('Obsolete intermediate student profile page is still present.');
+        if (await page.locator('.fb-profile .fb-profile-actions:visible').count()) throw new Error('Admin member profile must be read-only.');
+        for (const [tabIndex, tabName] of [[1, 'academic'], [2, 'attendance'], [4, 'social']]) {
+          await page.locator('.fb-profile .fb-tabs button').nth(tabIndex).click();
+          if (tabName === 'academic') await page.locator('.fb-profile-record-section').first().waitFor({ state: 'visible' });
+          if (tabName === 'attendance') await page.locator('.fb-profile-records').waitFor({ state: 'visible' });
+          if (tabName === 'social') {
+            await page.locator('.fb-social-section').first().waitFor({ state: 'visible' });
+            if (await page.locator('.fb-social-section').count() < 3) throw new Error('Member profile must expose posts, introduction video and playlist sections.');
+          }
+          const screenshot = 'admin-member-profile-' + tabName + '-' + viewport.name + '.png';
+          await page.screenshot({ path: path.join(output, screenshot), fullPage: true });
+          const item = { role: 'admin', action: 'member-card-to-real-profile', profileName, tab: tabName, viewport: viewport.name, screenshot, intermediatePageRemoved: true, readOnly: true };
+          evidence.push(item);
+          fs.writeFileSync(path.join(output, screenshot.replace('.png', '.json')), JSON.stringify(item, null, 2) + '\n');
+          console.log('LIVE MEMBER PROFILE ' + JSON.stringify(item));
+        }
+        await page.locator('.admin-member-profile-back').click();
+        if (await page.locator('.fb-profile').count()) throw new Error('Admin profile back action did not return to the members list.');
+        await card.locator('.person-profile-actions-disclosure > summary').click();
+        if (!(await card.locator('.person-email').isVisible())) throw new Error('Separate admin account actions disappeared after opening the profile.');
       }
       await page.locator('.top-avatar-button').click();
       await page.locator('#academy-drawer .drawer-logout').click();

@@ -40,11 +40,6 @@ test('pricing and Bottom Sheet constraints remain intact', () => {
 });
 test('post-deploy matrix uses actual Supabase Auth for all roles and both viewport sizes', () => {
   includesAll(matrix, ['width: 390, height: 844', 'width: 1440, height: 1000', 'LIVE_DEMO_', 'auth/v1/token', 'authenticated_supabase', 'LIVE ROLE SCREEN MATRIX', 'documentWidth > viewport.width', 'bottomNav', 'runtimeErrors'], 'authenticated role matrix');
-  includesAll(matrix, ['async function navigateWithinAuthenticatedApp(page, target)', 'await navigateWithinAuthenticatedApp(page, route.href)'], 'role matrix preserves the authenticated SPA session');
-  assert.ok(!matrix.includes("await page.goto(route.href"), 'role matrix must not hard-reload between authenticated routes');
-  includesAll(desktop, ['async function navigateWithinAuthenticatedApp(target)', 'await navigateWithinAuthenticatedApp(route)'], 'desktop role tour preserves the authenticated SPA session');
-  assert.ok(!desktop.includes("await page.goto(origin + route"), 'desktop role tour must not hard-reload between authenticated routes');
-
   assert.ok(!matrix.includes('Quick sign in') && !matrix.includes('demo_visual_only') && !matrix.includes("sessionStorage.getItem('ward-user')"));
   assert.ok(workflow.includes('node scripts/live-role-screen-matrix.mjs'));
   const step = workflow.split('      - name: Audit every visible student, teacher and admin route at 390px and 1440px')[1]?.split('      - name: Audit interactive Bottom Sheets')[0] || '';

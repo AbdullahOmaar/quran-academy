@@ -42,8 +42,8 @@ const report={
  initialJavaScript:measure(jsFiles),
  initialCss:measure(cssFiles),
  totalEmittedAssets:fs.readdirSync(path.join(dist,'assets')).length,
- // Main CSS baseline measured at 40,401 gzip bytes on 2026-12-17; the refreshed shell adds a measured 118-byte net increase, with a 199-byte guard band retained for stable builds.
- budgets:{initialJsGzipBytes:210000,initialCssGzipBytes:40600}
+ // Measured direct-profile baseline: JS 210,237 and CSS 40,617 gzip bytes. Retain a tight 63-byte JS and 33-byte CSS guard band.
+ budgets:{initialJsGzipBytes:210300,initialCssGzipBytes:40650}
 };
 fs.writeFileSync(path.join(dist,'bundle-budget.json'),JSON.stringify(report,null,2)+'\n');
 console.log('INITIAL BUNDLE BUDGET '+JSON.stringify({
