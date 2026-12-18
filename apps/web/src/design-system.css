@@ -708,7 +708,7 @@ body[data-theme="dark"],:root[data-theme="dark"]{
   --muted:#a7b8ad;
   --line:var(--card-border);
   --paper:var(--card-bg);
-  background:#111a26;
+  background:#101b18;
   color:var(--card-text);
 }
 body[data-theme="dark"],body[data-theme="dark"] .app-shell,
