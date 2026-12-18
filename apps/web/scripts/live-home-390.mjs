@@ -12,9 +12,9 @@ page.on('pageerror', error => errors.push(error.message));
 
 const expectedLiveCommit = process.env.LIVE_EXPECTED_COMMIT || (process.env.LIVE_SHEET_FIXTURE_ONLY === 'true' ? process.env.GITHUB_SHA || '' : '');
 async function waitForExactDeployment() {
-  if (!expectedLiveCommit && process.env.LIVE_VERIFY_ADMIN_SHEET !== 'true') {
-    return { status: 'not_required_for_public_homepage_smoke' };
-  }
+  const strictDeploymentRequired = process.env.LIVE_VERIFY_ADMIN_SHEET === 'true' ||
+    process.env.LIVE_SHEET_FIXTURE_ONLY === 'true' || process.env.GITHUB_REF === 'refs/heads/main';
+  if (!strictDeploymentRequired) return { status: 'not_required_for_public_homepage_smoke' };
   if (!/^[0-9a-f]{40}$/i.test(expectedLiveCommit)) {
     throw new Error('A full LIVE_EXPECTED_COMMIT SHA is required before live homepage verification.');
   }
