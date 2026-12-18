@@ -33,10 +33,19 @@ async function login(role) {
   const email = process.env[`LIVE_DEMO_${role.toUpperCase()}_EMAIL`]?.trim()
   const password = process.env[`LIVE_DEMO_${role.toUpperCase()}_PASSWORD`]
   await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' })
-  await page.locator('.login-card input[type="email"]').fill(email)
-  await page.locator('.login-card input[type="password"]').fill(password)
-  const authResponsePromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST', { timeout: 15000 })
-  await page.locator('.login-card button[type="submit"]').click()
+  // React may hydrate after DOMContentLoaded; wait until the real form is interactive.
+  await page.locator('#root > *').first().waitFor({ state: 'visible', timeout: 15000 })
+  await page.locator('.login-card').waitFor({ state: 'visible', timeout: 15000 })
+  const emailInput = page.locator('.login-card input[type="email"]')
+  const passwordInput = page.locator('.login-card input[type="password"]')
+  const submitButton = page.locator('.login-card button[type="submit"]')
+  await emailInput.waitFor({ state: 'visible' })
+  await passwordInput.waitFor({ state: 'visible' })
+  await submitButton.waitFor({ state: 'visible' })
+  await emailInput.fill(email)
+  await passwordInput.fill(password)
+  const authResponsePromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST', { timeout: 20000 })
+  await submitButton.click()
   const authResponse = await authResponsePromise
   if (authResponse.status() !== 200) throw new Error(`${role} Supabase Auth returned HTTP ${authResponse.status()}; credentials are not logged.`)
   const auth = await authResponse.json()
