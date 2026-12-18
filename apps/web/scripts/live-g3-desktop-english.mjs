@@ -33,6 +33,18 @@ const waitReady = () => page.waitForFunction(() => {
   return !loader || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0';
 });
 
+async function navigateWithinAuthenticatedApp(target) {
+  const url = new URL(target, origin);
+  const path = url.pathname + url.search + url.hash;
+  await page.evaluate(nextPath => {
+    window.history.pushState({}, '', nextPath);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
+  }, path);
+  await page.waitForFunction(nextPath =>
+    window.location.pathname + window.location.search + window.location.hash === nextPath,
+    path, { timeout: 5000 }
+  );
+}
 async function waitDrawerFullyOpen() {
   await page.locator('#academy-drawer.sidebar').waitFor({ state: 'attached', timeout: 15000 });
   await page.locator('#academy-drawer.sidebar.open').waitFor({ state: 'visible', timeout: 15000 });
@@ -243,7 +255,7 @@ for (const role of roles) {
   authenticationModes.add(identity?.mode || 'authenticated');
   await setEnglish();
   for (const [name, route] of role.routes) {
-    await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
+    await navigateWithinAuthenticatedApp(route);
     await waitReady();
     const metrics = await assertDesktop(role.key + '/' + name, role.route);
     evidence.push({ role: role.key, route: name, ...metrics });
