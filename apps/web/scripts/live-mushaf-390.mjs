@@ -34,9 +34,11 @@ async function login(role) {
   await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' })
   await page.locator('.login-card input[type="email"]').fill(email)
   await page.locator('.login-card input[type="password"]').fill(password)
-  const authResponsePromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST' && response.status() === 200, { timeout: 15000 })
+  const authResponsePromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST', { timeout: 15000 })
   await page.locator('.login-card button[type="submit"]').click()
-  const auth = await (await authResponsePromise).json()
+  const authResponse = await authResponsePromise
+  if (authResponse.status() !== 200) throw new Error(`${role} Supabase Auth returned HTTP ${authResponse.status()}; credentials are not logged.`)
+  const auth = await authResponse.json()
   if (!auth?.user?.id || String(auth.user.email || '').toLowerCase() !== email.toLowerCase()) throw new Error(`${role} login did not return the expected authenticated user`)
   await page.waitForURL(url => url.pathname === `/${role}` || url.pathname.startsWith(`/${role}/`), { timeout: 15000 })
   return auth.user.id
