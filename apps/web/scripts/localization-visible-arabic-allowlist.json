@@ -118,6 +118,14 @@
     "الأستاذة نورهان محمود": "person_name",
     "مسار نور البيان": "sample_group_name",
     "مريم علي، سارة محمود، ليلى أحمد": "sample_student_names",
-    "لدي ارتباط عائلي طارئ، وأستطيع حضور الموعد المقترح غدًا.": "sample_postponement_reason"
+    "لدي ارتباط عائلي طارئ، وأستطيع حضور الموعد المقترح غدًا.": "sample_postponement_reason",
+    "الآيات 1–5": "sample_quran_learning_title",
+    "جزء عمّ": "sample_quran_learning_title",
+    "سورة النبأ": "sample_quran_learning_title",
+    "سورة الملك": "sample_quran_learning_title",
+    "الآيات 1–10": "sample_quran_learning_title",
+    "نور البيان": "sample_quran_learning_title",
+    "الحروف المتشابهة": "sample_quran_learning_title",
+    "تحسن تدريجي في التمييز بين الضاد والظاء.": "sample_recitation_feedback"
   }
 }
