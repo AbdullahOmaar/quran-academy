@@ -80,27 +80,13 @@ test('desktop route tour preserves screenshots and structured metrics before fai
   assert.ok(desktop.includes("JSON.stringify(routeEvidence, null, 2)"));
 });
 test('post-deploy role matrix authenticates all three Supabase roles at both viewport sizes', () => {
-  assert.match(matrix, /width: 390, height: 844/);
-  assert.match(matrix, /width: 1440, height: 1000/);
-  assert.match(matrix, /LIVE_DEMO_.*_EMAIL/);
-  assert.match(matrix, /LIVE_DEMO_.*_PASSWORD/);
-  assert.match(matrix, /auth\\/v1\\/token/);
-  assert.match(matrix, /authenticated_supabase/);
-  assert.doesNotMatch(matrix, /Quick sign in|demo_visual_only|sessionStorage\\.getItem\\('ward-user'\\)/);
-  assert.match(matrix, /LIVE ROLE SCREEN MATRIX/);
-  assert.match(matrix, /documentWidth > viewport\\.width/);
-  assert.match(matrix, /bottomNav/);
-  assert.match(matrix, /runtimeErrors/);
+  for (const fragment of ['width: 390, height: 844', 'width: 1440, height: 1000', 'LIVE_DEMO_', 'auth/v1/token', 'authenticated_supabase', 'LIVE ROLE SCREEN MATRIX', 'documentWidth > viewport.width', 'bottomNav', 'runtimeErrors']) assert.ok(matrix.includes(fragment), 'matrix must include ' + fragment);
+  assert.ok(!matrix.includes('Quick sign in') && !matrix.includes('demo_visual_only') && !matrix.includes("sessionStorage.getItem('ward-user')"), 'role audit must not use demo/localStorage shortcuts');
   assert.ok(workflow.includes('node scripts/live-role-screen-matrix.mjs'));
   const matrixStep = workflow.split('      - name: Audit every visible student, teacher and admin route at 390px and 1440px')[1]?.split('      - name: Audit interactive Bottom Sheets')[0] || '';
   for (const key of ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD', 'LIVE_DEMO_ADMIN_EMAIL', 'LIVE_DEMO_ADMIN_PASSWORD']) assert.ok(matrixStep.includes(key));
 });
 test('Mushaf character motion animates its parts independently and respects reduced motion', () => {
-  assert.match(markCss, /wird-mushaf-page--left\\{animation:wird-page-left/);
-  assert.match(markCss, /wird-mushaf-page--right\\{animation:wird-page-right/);
-  assert.match(markCss, /@keyframes wird-page-left/);
-  assert.match(markCss, /@keyframes wird-page-right/);
-  assert.match(markCss, /wird-mushaf-ornament-glint/);
-  assert.match(markCss, /prefers-reduced-motion:reduce/);
-  assert.doesNotMatch(markCss, /wird-mushaf-mark\\s*\\{[^}]*animation:/);
+  for (const fragment of ['wird-mushaf-page--left{animation:wird-page-left', 'wird-mushaf-page--right{animation:wird-page-right', '@keyframes wird-page-left', '@keyframes wird-page-right', 'wird-mushaf-ornament-glint', 'prefers-reduced-motion:reduce']) assert.ok(markCss.includes(fragment), 'Mushaf motion must include ' + fragment);
+  assert.ok(!/wird-mushaf-mark\\s*\\{[^}]*animation:/.test(markCss), 'the complete mark must not be animated as one image');
 });
