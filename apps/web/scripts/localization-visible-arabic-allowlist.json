@@ -111,6 +111,10 @@
     "عمر خالد — تسميع ومراجعة الورد اليومي": "sample_student_assignment",
     "يوسف محمد — حفظ سورة آل عمران": "sample_student_assignment",
     "Review verses 1–5 مع تسجيل موضعي المد.": "sample_assignment_content",
-    "يوسف محمد · حلقة النور": "sample_student_assignment"
+    "يوسف محمد · حلقة النور": "sample_student_assignment",
+    "ل": "avatar_initial",
+    "ليلى أحمد": "person_name",
+    "ن": "avatar_initial",
+    "الأستاذة نورهان محمود": "person_name"
   }
 }
