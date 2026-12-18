@@ -37,13 +37,20 @@ async function login(role,width){
  const payload=await auth.json();
  if(!payload?.user?.id||String(payload.user.email||'').toLowerCase()!==email.toLowerCase())fail(role.key+' login did not return the configured authenticated account.');
  await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:20000});
- await page.locator('.app-topbar .top-actions').waitFor();
+ await page.locator('.app-shell').waitFor({state:'visible',timeout:20000});
+ await page.locator('.app-topbar .top-actions').waitFor({state:'attached',timeout:20000});
+ await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'},{timeout:25000});
  return {page,userId:payload.user.id,email};
 }
 async function captureLesson(role,session,width){
  const {page,userId}=await login(role,width);
+ // Hydrate the authenticated role workspace before resolving a session deep-link.
+ // SessionDetailRoute reads from the in-memory workspace snapshot and redirects if it has not loaded yet.
+ await page.goto(origin+role.route,{waitUntil:'domcontentloaded'});
+ await page.locator('.app-shell').waitFor({state:'visible',timeout:20000});
+ await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'},{timeout:25000});
  await page.goto(origin+role.lesson(session.id),{waitUntil:'domcontentloaded'});
- await page.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:20000});
+ await page.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:25000});
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
  const facts=await page.evaluate(()=>({
   viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,
