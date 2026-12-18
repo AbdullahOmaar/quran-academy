@@ -143,14 +143,19 @@ try{
  await teacherAuth.page.close();
  // A real authenticated write is performed once, at 390px; 1440px repeats the UI/read verification only.
  for(const width of [390,1440]){
-  const saved=await saveTeacherAssessment(session,width);
+  const teacherResult=width===390?await saveTeacherAssessment(session,width):await captureLesson(roles[1],session,width);
+  if(width===1440){
+   const teacherFile='teacher-lesson-'+width+'.png';
+   await teacherResult.page.screenshot({path:path.join(out,teacherFile),fullPage:true});
+   evidence.screenshots.push(teacherFile);
+  }
   for(const role of [roles[0],roles[2]]){
    const result=await captureLesson(role,session,width);
    evidence.roles.push({role:role.key,width,userId:result.userId,...result.facts,screenshot:result.file});
    await result.page.close();
   }
-  evidence.roles.push({role:'teacher',width,userId:saved.userId,screenshot:'teacher-lesson-'+width+'.png',assessmentApplied:width===390});
-  await saved.page.close();
+  evidence.roles.push({role:'teacher',width,userId:teacherResult.userId,screenshot:'teacher-lesson-'+width+'.png',assessmentApplied:width===390});
+  await teacherResult.page.close();
  }
  if(evidence.runtimeErrors.length)fail('Browser runtime errors: '+JSON.stringify(evidence.runtimeErrors));
  evidence.status='passed';
