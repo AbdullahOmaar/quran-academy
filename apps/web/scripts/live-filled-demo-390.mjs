@@ -54,14 +54,63 @@ async function loginWithOwnerCredentials(role){
  const password=process.env['LIVE_DEMO_'+role.key.toUpperCase()+'_PASSWORD'];
  if(!email||!password)throw new Error('Missing owner-managed credentials for '+role.key);
  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
- await page.locator('.login-card input[type="email"]').fill(email);
- await page.locator('.login-card input[type="password"]').fill(password);
+ // The static document can fire DOMContentLoaded before React hydrates the form.
+ // Wait for the mounted app and interactive controls before filling or submitting.
+ await page.locator('#root > *').first().waitFor({state:'visible',timeout:15000});
+ await page.locator('.login-card').waitFor({state:'visible',timeout:15000});
+ const emailInput=page.locator('.login-card input[type="email"]');
+ const passwordInput=page.locator('.login-card input[type="password"]');
+ const submitButton=page.locator('.login-card button[type="submit"]');
+ await emailInput.waitFor({state:'visible'});
+ await passwordInput.waitFor({state:'visible'});
+ await submitButton.waitFor({state:'visible'});
+ await emailInput.fill(email);
+ await passwordInput.fill(password);
+ const formState=await page.locator('.login-card').evaluate(form=>{
+  const element=form instanceof HTMLFormElement?form:form.querySelector('form');
+  const email=form.querySelector('input[type="email"]');
+  const password=form.querySelector('input[type="password"]');
+  const submit=form.querySelector('button[type="submit"]');
+  return {
+   formFound:element instanceof HTMLFormElement,
+   valid:element instanceof HTMLFormElement?element.checkValidity():false,
+   emailValuePresent:email instanceof HTMLInputElement&&Boolean(email.value.trim()),
+   passwordValuePresent:password instanceof HTMLInputElement&&Boolean(password.value),
+   submitDisabled:submit instanceof HTMLButtonElement?submit.disabled:null
+  };
+ });
+ if(!formState.formFound||!formState.valid||!formState.emailValuePresent||!formState.passwordValuePresent||formState.submitDisabled)
+  throw new Error(role.key+' login form was not ready for submission: '+JSON.stringify(formState));
+ const authRequests=[];
+ const failedRequests=[];
+ const onRequest=request=>{
+  if(request.url().includes('/auth/v1/token')&&request.method()==='POST')
+   authRequests.push({url:request.url().split('?')[0],method:request.method()});
+ };
+ const onRequestFailed=request=>{
+  if(request.url().includes('/auth/v1/token'))
+   failedRequests.push({url:request.url().split('?')[0],error:request.failure()?.errorText||'request failed'});
+ };
+ page.on('request',onRequest);
+ page.on('requestfailed',onRequestFailed);
  const authResponsePromise=page.waitForResponse(response=>
-  response.url().includes('/auth/v1/token')&&response.request().method()==='POST'&&response.status()===200,
-  {timeout:15000}
- );
- await page.locator('.login-card button[type="submit"]').click();
+  response.url().includes('/auth/v1/token')&&response.request().method()==='POST',
+  {timeout:20000}
+ ).catch(()=>null);
+ await submitButton.click();
  const authResponse=await authResponsePromise;
+ page.off('request',onRequest);
+ page.off('requestfailed',onRequestFailed);
+ if(!authResponse){
+  const currentRoute=new URL(page.url()).pathname;
+  const feedback=(await page.locator('.login-card').innerText().catch(()=>'' )).replace(/\\s+/g,' ').trim().slice(0,500);
+  throw new Error(role.key+' login sent no observable Supabase token response within 20s. '+JSON.stringify({currentRoute,formState,authRequests,failedRequests,visibleFeedback:feedback}));
+ }
+ if(!authResponse.ok()){
+  const authFailure=await authResponse.json().catch(()=>({}));
+  const reason=authFailure.msg||authFailure.message||authFailure.error_description||authFailure.error||'Supabase Auth rejected the configured credentials.';
+  throw new Error(role.key+' Supabase Auth rejected credentials: HTTP '+authResponse.status()+' '+String(reason).slice(0,240));
+ }
  const authPayload=await authResponse.json();
  const authUser=authPayload?.user;
  if(!authUser?.id||String(authUser.email||'').toLowerCase()!==email.toLowerCase())
@@ -90,6 +139,49 @@ async function captureAdminOperations(){
  await page.screenshot({path:path.join(out,'admin-operations-ar-1440.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  return {mobile:{...mobile,text:mobile.text.slice(0,700)},desktop:{...desktop,text:desktop.text.slice(0,700)},screenshots:['admin-operations-ar-390.png','admin-operations-ar-1440.png']};
+}
+async function verifyNotifications(role){
+ const trigger=page.locator('.notification-wrap > button.top-icon');
+ await trigger.waitFor({state:'visible'});
+ await trigger.click();
+ const popover=page.locator('.notification-popover');
+ await popover.waitFor({state:'visible',timeout:5000});
+ const geometry=await page.evaluate(()=>{
+  const trigger=document.querySelector('.notification-wrap > button.top-icon');
+  const wrap=document.querySelector('.notification-wrap');
+  const popover=document.querySelector('.notification-popover');
+  const nav=document.querySelector('.mobile-bottom-nav');
+  if(!trigger||!wrap||!popover)return null;
+  const a=trigger.getBoundingClientRect(),b=popover.getBoundingClientRect(),w=wrap.getBoundingClientRect(),n=nav?.getBoundingClientRect();
+  return {position:getComputedStyle(popover).position,top:b.top,bottom:b.bottom,left:b.left,right:b.right,width:b.width,triggerBottom:a.bottom,wrapTop:w.top,viewport:innerWidth,navDisplay:nav?getComputedStyle(nav).display:null,navTop:n?.top};
+ });
+ if(!geometry||geometry.position!=='absolute'||geometry.top<geometry.triggerBottom-1||geometry.width>292||geometry.left<0||geometry.right>391||geometry.bottom>innerHeight+1||geometry.navDisplay==='none')
+  throw new Error(role.key+' notification popover is not a compact anchored surface: '+JSON.stringify(geometry));
+ await page.screenshot({path:path.join(out,role.key+'-notifications-ar-390.png'),fullPage:true});
+ await popover.locator('button').filter({hasText:/إغلاق|Close/}).first().click().catch(async()=>{
+  await trigger.click();
+ });
+ return geometry;
+}
+async function verifyAdminPlans(){
+ await page.goto(origin+'/admin?tab=plans',{waitUntil:'domcontentloaded'});
+ const root=page.locator('.plans-admin');
+ await root.waitFor({state:'visible',timeout:15000});
+ await root.locator('.plan-grid').waitFor({state:'visible'});
+ await page.waitForFunction(()=>{const grid=document.querySelector('.plans-admin .plan-grid');return Boolean(grid&&!grid.innerText.includes('جارٍ تحميل'))});
+ const demoNote=await root.getByText(/الأسعار قيد التحديث|prices are being updated/i).count();
+ if(demoNote)throw new Error('Admin plans screen is in presentation/demo mode; live pricing cannot be verified.');
+ const cards=root.locator('.plan-card');
+ const count=await cards.count();
+ const plans=await cards.evaluateAll(nodes=>nodes.map(node=>({
+  name:node.querySelector('h2')?.textContent?.trim()||'',
+  price:node.querySelector('.plan-price')?.textContent?.trim()||'',
+  status:node.querySelector('.plan-status')?.textContent?.trim()||''
+ })));
+ if(count&&plans.some(plan=>!plan.name||!plan.price||/قيد التحديث|updating/i.test(plan.price)))
+  throw new Error('Admin plans contains a missing or placeholder price: '+JSON.stringify(plans));
+ await page.screenshot({path:path.join(out,'admin-plans-live-ar-390.png'),fullPage:true});
+ return {status:count?'plans_rendered':'no_plans_configured',count,plans};
 }
 async function verifyLiveLesson(role){
  try{
@@ -217,12 +309,16 @@ async function verifyLiveHomework(role,authUserId){
 }
 const lessonResults=[];
 let adminOperationsEvidence=null;
+const notificationEvidence=[];
+let adminPlansEvidence=null;
 for(const role of roles){
  const userId=await loginWithOwnerCredentials(role);
  await page.goto(origin+role.route,{waitUntil:'domcontentloaded'});
  await page.locator('.app-topbar .top-actions').waitFor();
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
  await capture(role.key+'-dashboard-ar-390');
+ notificationEvidence.push({role:role.key,...await verifyNotifications(role)});
+ if(role.key==='admin')adminPlansEvidence=await verifyAdminPlans();
  if(role.key==='admin')adminOperationsEvidence=await captureAdminOperations();
  lessonResults.push(await verifyLiveLesson(role));
  await verifyLiveHomework(role,userId);
@@ -239,7 +335,7 @@ if(errors.length)throw new Error('Live filled-demo runtime errors '+JSON.stringi
 const liveLessonPassed=lessonResults.length===roles.length&&lessonResults.every(result=>result.status==='passed');
 await writeSummary({
  status:liveLessonPassed?'passed':'blocked_live_lesson_evidence',origin,viewport:390,authentication:'owner-managed Supabase accounts',
- roles:roles.map(role=>role.key),adminOperationsEvidence,lessonEvidence:lessonResults,homeworkEvidence:'authenticated REST read + role UI rendering',
+ roles:roles.map(role=>role.key),adminOperationsEvidence,notificationEvidence,adminPlansEvidence,lessonEvidence:lessonResults,homeworkEvidence:'authenticated REST read + role UI rendering',
  runtimeErrors:errors,screenshots:fs.readdirSync(out).filter(file=>file.endsWith('.png'))
 });
 await browser.close();
