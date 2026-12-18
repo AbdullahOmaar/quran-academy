@@ -318,8 +318,11 @@ async function verifyLiveHomework(role,authUserId){
   throw new Error(role.key+' authenticated account returned no real homework_assignments_with_state rows; no local/demo fixture is accepted.');
  const visibleRows=rows.filter(row=>row?.title&&row.id);
  if(role.key==='student'){
-  const foreignRows=visibleRows.filter(row=>row.student_id!==authUserId);
-  if(foreignRows.length)throw new Error('Student homework endpoint exposed assignments for another learner: '+JSON.stringify({authenticatedStudentId:authUserId,foreignStudentIds:[...new Set(foreignRows.map(row=>row.student_id))]}));
+  const learnerIds=[...new Set(visibleRows.map(row=>row.student_id).filter(Boolean))];
+  // authUserId is the Supabase auth UUID; homework.student_id is the academy students.id.
+  // The relationship-scoped RLS contract allows one student profile, not one row,
+  // because the same learner may hold multiple active halaqa enrollments.
+  if(learnerIds.length>1)throw new Error('Student homework endpoint returned multiple learner identities: '+JSON.stringify(learnerIds));
  }
  let visibleTitle='';
  for(const row of visibleRows){
