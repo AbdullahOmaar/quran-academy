@@ -87,6 +87,6 @@ test('post-deploy role matrix authenticates all three Supabase roles at both vie
   for (const key of ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD', 'LIVE_DEMO_ADMIN_EMAIL', 'LIVE_DEMO_ADMIN_PASSWORD']) assert.ok(matrixStep.includes(key));
 });
 test('Mushaf character motion animates its parts independently and respects reduced motion', () => {
-  for (const fragment of ['wird-mushaf-page--left{animation:wird-page-left', 'wird-mushaf-page--right{animation:wird-page-right', '@keyframes wird-page-left', '@keyframes wird-page-right', 'wird-mushaf-ornament-glint', 'prefers-reduced-motion:reduce']) assert.ok(markCss.includes(fragment), 'Mushaf motion must include ' + fragment);
+  for (const fragment of ['wird-mushaf-page--left{transform-origin:right center;animation:wird-page-left', 'wird-mushaf-page--right{transform-origin:left center;animation:wird-page-right', '@keyframes wird-page-left', '@keyframes wird-page-right', 'wird-mushaf-ornament-glint', 'prefers-reduced-motion:reduce']) assert.ok(markCss.includes(fragment), 'Mushaf motion must include ' + fragment);
   assert.ok(!/wird-mushaf-mark\\s*\\{[^}]*animation:/.test(markCss), 'the complete mark must not be animated as one image');
 });
