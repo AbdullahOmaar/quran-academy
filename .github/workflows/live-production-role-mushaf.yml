@@ -1,0 +1,79 @@
+name: Live production role and Mushaf verification
+on:
+  workflow_run:
+    workflows: ["Deploy wirdacademy"]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: wird-live-production-qa-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+jobs:
+  live-production-qa:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install application dependencies
+        run: npm install
+        working-directory: apps/web
+      - name: Install Playwright and Chromium
+        run: npm install --no-save playwright && npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: Wait for exact production commit and bundle, capture home and login
+        run: node scripts/live-production-readiness.mjs
+        working-directory: apps/web
+        env:
+          CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+      - name: Capture authenticated student, teacher and admin at 390px
+        run: node scripts/live-filled-demo-390.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+      - name: Capture authenticated student, teacher and admin at 1440px
+        run: node scripts/live-g3-desktop-english.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+      - name: Prove same Quran word sync across independent teacher and student sessions
+        run: node scripts/live-mushaf-390.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}
+      - name: Upload exact live role and Mushaf screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-production-role-mushaf-${{ github.event.workflow_run.head_sha }}
+          path: |
+            apps/web/artifacts/live-production-readiness/
+            apps/web/artifacts/live-filled-demo-390/
+            apps/web/artifacts/g3-live-desktop-english/
+            apps/web/artifacts/live-mushaf-390/
+          if-no-files-found: warn
+          retention-days: 30
