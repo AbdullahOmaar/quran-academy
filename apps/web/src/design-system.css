@@ -278,7 +278,7 @@ body{font-size:14px;line-height:1.8}
 .review-item{min-width:0;padding:14px;border:1px solid #edf0e9;border-radius:12px;margin:9px 0;background:#fffefa}
 .review-item p{font-size:12px;line-height:1.85;overflow-wrap:anywhere}
 .request-card,.class-row,.student-row,.person-row{min-width:0}
-.request-main h3{font-size:13px;line-height:1.8}
+
 .request-main p,.request-main small{font-size:11px;line-height:1.85}
 .session-join-link{font-size:11px;line-height:1.6}
 .app-topbar{min-width:0;gap:12px}.app-topbar>div:first-of-type{min-width:0}
@@ -892,7 +892,7 @@ body[data-theme="dark"] .footer{background:#111713!important}
 body[data-theme="dark"] .brand,body[data-theme="dark"] .brand b,
 body[data-theme="dark"] .app-topbar b{color:var(--card-text)}
 body[data-theme="dark"] .brand small{color:var(--gold)}
-body[data-theme="dark"] .empty b{color:var(--card-text)!important}
+
 body[data-theme="dark"] .sync-ok{background:#263b30!important;color:#a6dec0!important;border-color:#3d5948!important}
 body[data-theme="dark"] .sync-pending{background:#3b3424!important;color:#e7ca8a!important;border-color:#5c4d2d!important}
 body[data-theme="dark"] .sync-error{background:#402b29!important;color:#edb2a9!important;border-color:#60403b!important}
