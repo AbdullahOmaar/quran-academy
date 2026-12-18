@@ -186,7 +186,7 @@ async function assertDesktop(label) {
       appBarControls: controls.filter(Boolean).length,
       appBarOrder: !!order,
       drawerOpen,
-      navContainsOverview: nav.includes('Overview'),
+      navContainsRoleHome: navLinks.some(link => new URL(link.href).pathname === location.pathname),
       navLinksVisible,
       openForms: document.querySelectorAll('details.form-disclosure[open]').length,
       main: main ? { left: main.left, right: main.right, width: main.width } : null
@@ -195,7 +195,7 @@ async function assertDesktop(label) {
   if (metrics.width !== 1440 || metrics.documentWidth > 1440 || metrics.bodyWidth > 1440 ||
       metrics.lang !== 'en' || metrics.dir !== 'ltr' || metrics.bodyDir !== 'ltr' ||
       metrics.appBarControls !== 3 || !metrics.appBarOrder || !metrics.drawerOpen ||
-      !metrics.navContainsOverview || metrics.navLinksVisible < 1 || metrics.openForms !== 0 || !metrics.main ||
+      !metrics.navContainsRoleHome || metrics.navLinksVisible < 1 || metrics.openForms !== 0 || !metrics.main ||
       metrics.main.left < 0 || metrics.main.right > 1441) {
     throw new Error(label + ' live desktop English contract failed: ' + JSON.stringify(metrics));
   }
