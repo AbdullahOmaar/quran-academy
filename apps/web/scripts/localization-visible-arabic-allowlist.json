@@ -117,6 +117,7 @@
     "ن": "avatar_initial",
     "الأستاذة نورهان محمود": "person_name",
     "مسار نور البيان": "sample_group_name",
-    "مريم علي، سارة محمود، ليلى أحمد": "sample_student_names"
+    "مريم علي، سارة محمود، ليلى أحمد": "sample_student_names",
+    "لدي ارتباط عائلي طارئ، وأستطيع حضور الموعد المقترح غدًا.": "sample_postponement_reason"
   }
 }
