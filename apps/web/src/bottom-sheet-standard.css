@@ -48,7 +48,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
     transform:none!important;opacity:1!important;pointer-events:auto!important;
   }
   .profile-sheet-backdrop{inset:0 0 var(--wird-bottom-nav-height) 0!important;z-index:1299!important}
-  details.form-disclosure[open][data-os223-presentation=sheet],.profile-edit-bottom-sheet,.lesson-bottom-sheet[open]{translate:0 -2px}
+  details[open][data-os223-presentation=sheet],.profile-edit-bottom-sheet,.lesson-bottom-sheet[open]{translate:0 -2px}
   .profile-edit-bottom-sheet{
     z-index:1301!important;
     max-height:min(80dvh,calc(100dvh - var(--wird-bottom-nav-height) - 12px));
