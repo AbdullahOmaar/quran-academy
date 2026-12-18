@@ -9,8 +9,17 @@ export default defineConfig(({ mode }) => {
   const demoMode = env.VITE_ACADEMY_DEMO_MODE ?? 'true';
   const demoAccess = env.VITE_ACADEMY_DEMO_ACCESS ?? 'true';
 
+  const sourceCommit = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || 'local';
   return {
-    plugins: [react()],
+    plugins: [
+      react(),
+      {
+        name: 'wird-source-commit-fingerprint',
+        transformIndexHtml() {
+          return [{ tag: 'meta', attrs: { name: 'wird-build-commit', content: sourceCommit }, injectTo: 'head' }];
+        },
+      },
+    ],
     build: { manifest: true },
     define: {
       'import.meta.env.VITE_ACADEMY_DEMO_MODE': JSON.stringify(demoMode),

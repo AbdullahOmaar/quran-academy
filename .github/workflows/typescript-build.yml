@@ -67,17 +67,11 @@ jobs:
       - name: Stop authenticated Mushaf preview
         if: always()
         run: if [ -f /tmp/wird-mushaf-preview.pid ]; then kill "$(cat /tmp/wird-mushaf-preview.pid)" 2>/dev/null || true; fi
-      - name: Record exact production bundle for post-deploy verification
+      - name: Record exact source commit for post-deploy verification
         run: |
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs'
-          const html = fs.readFileSync('dist/index.html', 'utf8')
-          const match = html.match(/<script\b[^>]*\bsrc=(["'])(.*?)\1/i)
-          if (!match) throw new Error('Production build has no JavaScript entry bundle.')
-          const bundle = new URL(match[2], 'https://wirdacademy.pages.dev').pathname
-          fs.appendFileSync(process.env.GITHUB_ENV, 'LIVE_EXPECTED_BUNDLE=' + bundle + '\n')
-          console.log('Recorded production bundle:', bundle)
-          NODE
+          test -n "$GITHUB_SHA"
+          echo "LIVE_EXPECTED_COMMIT=$GITHUB_SHA" >> "$GITHUB_ENV"
+          echo "Recorded source commit for live HTML fingerprint: $GITHUB_SHA"
         working-directory: apps/web
       - run: npm run check
         working-directory: apps/web

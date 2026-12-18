@@ -149,30 +149,33 @@ try {
   }
   let liveBottomSheet = { status: 'skipped_live_sheet_flag_not_enabled' };
   if (process.env.LIVE_VERIFY_ADMIN_SHEET === 'true') {
-    // Workflow records LIVE_EXPECTED_BUNDLE from the production-configured build
-    // before building the demo fixture; prefer it over the fixture's overwritten dist.
-    const builtIndex = fs.readFileSync(path.resolve('dist/index.html'), 'utf8');
-    const builtScript = builtIndex.match(/<script\b[^>]*\bsrc=(["'])(.*?)\1/i);
-    if (!builtScript) throw new Error('Exact production build has no JavaScript entry bundle for live sheet verification.');
+    // Pages and GitHub validation builds may emit different Vite asset hashes.
+    // Verify the immutable source SHA embedded in the HTML, then fetch the JS entry
+    // referenced by that same HTML. This keeps deployment parity strict without
+    // assuming two independent build environments produce identical filenames.
     const fixtureOnly = process.env.LIVE_SHEET_FIXTURE_ONLY === 'true';
-    const expectedBundle = fixtureOnly ? new URL(builtScript[2], origin).pathname : (process.env.LIVE_EXPECTED_BUNDLE || new URL(builtScript[2], origin).pathname);
-    let observedBundles = [];
-    let deployed = fixtureOnly;
-    if (fixtureOnly) {
-      // PR validation uses the deterministic local preview; it makes no production-live claim.
-      observedBundles = [expectedBundle];
-    } else {
-      for (let attempt = 0; attempt < 90; attempt++) {
-        const liveIndex = await page.request.get(origin + '/?__wird_post_deploy=' + Date.now() + '-' + attempt, { timeout: 20000 });
-        if (liveIndex.ok()) {
-          const html = await liveIndex.text();
-          observedBundles = [...html.matchAll(/<script\b[^>]*\bsrc=(["'])(.*?)\1/gi)].map(match => new URL(match[2], origin).pathname);
-          if (observedBundles.includes(expectedBundle)) { deployed = true; break; }
-        }
-        await new Promise(resolve => setTimeout(resolve, 10000));
-      }
-      if (!deployed) throw new Error('Cloudflare Pages did not publish the exact main bundle within 15 minutes: ' + JSON.stringify({ expectedBundle, observedBundles }));
+    const expectedCommit = process.env.LIVE_EXPECTED_COMMIT || (fixtureOnly ? process.env.GITHUB_SHA : '');
+    if (!/^[0-9a-f]{40}$/i.test(expectedCommit || '')) {
+      throw new Error('A full source commit SHA is required for strict live deployment verification.');
     }
+    let observedBundles = [];
+    let observedCommit = '';
+    let deployed = false;
+    for (let attempt = 0; attempt < (fixtureOnly ? 1 : 90); attempt++) {
+      const liveIndex = await page.request.get(origin + '/?__wird_post_deploy=' + Date.now() + '-' + attempt, { timeout: 20000 });
+      if (liveIndex.ok()) {
+        const html = await liveIndex.text();
+        const commitMatch = html.match(/<meta\b[^>]*\bname=["']wird-build-commit["'][^>]*\bcontent=["']([0-9a-f]{40})["']/i);
+        observedCommit = commitMatch?.[1] || '';
+        observedBundles = [...html.matchAll(/<script\b[^>]*\bsrc=(["'])(.*?)\1/gi)].map(match => new URL(match[2], origin).pathname);
+        if (observedCommit === expectedCommit && observedBundles.length) {
+          const asset = await page.request.get(origin + observedBundles[0], { timeout: 20000 });
+          if (asset.ok()) { deployed = true; break; }
+        }
+      }
+      if (!fixtureOnly) await new Promise(resolve => setTimeout(resolve, 10000));
+    }
+    if (!deployed) throw new Error('Cloudflare Pages did not serve the exact source commit and its referenced JS entry within the verification window: ' + JSON.stringify({ expectedCommit, observedCommit, observedBundles, fixtureOnly }));
     await page.setViewportSize({ width: 390, height: 844 });
     // This is a deployed-UI geometry fixture only, not an authenticated production session.
     // Pages is explicitly built with VITE_ACADEMY_DEMO_MODE=true; use the existing seeded admin identity.
@@ -270,7 +273,7 @@ try {
       throw new Error('Live admin Bottom Sheet violates the owner 390px contract: ' + JSON.stringify(geometry));
     }
     await page.screenshot({ path: path.join(out, 'live-admin-notifications-sheet-390.png'), fullPage: false });
-    liveBottomSheet = { status: 'passed_demo_fixture_visual_only_not_authenticated_production', expectedBundle, observedBundles, geometry };
+    liveBottomSheet = { status: fixtureOnly ? 'passed_local_fixture_source_commit_and_scroll' : 'passed_deployed_source_commit_and_scroll', expectedCommit, observedCommit, observedBundles, geometry };
     await page.keyboard.press('Escape');
 
     // Notifications must be a compact popover anchored below the bell, never a Bottom Sheet.
