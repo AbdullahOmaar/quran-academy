@@ -1078,7 +1078,6 @@ function AdminReports({people,sessions,attendance,assessments,invoices,demoSessi
  const [cloud,setCloud]=useState<Awaited<ReturnType<typeof loadAcademyReports>>|null>(null);
  const [localCapturedAt]=useState(()=>new Date().toISOString());
  const [error,setError]=useState('');
- const demoSession=isLocalDemoUser(user);
  const cloudMode=isAcademyAuthConfigured()&&!demoSession;
  const [loading,setLoading]=useState(cloudMode);
  useEffect(()=>{if(!cloudMode)return;let active=true;void loadAcademyReports().then(data=>{if(active){setCloud(data);setError('')}}).catch(()=>{if(active)setError(uiText('تعذر تحميل التقرير السحابي حاليًا.','The cloud report is currently unavailable.'))} ).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[cloudMode]);
