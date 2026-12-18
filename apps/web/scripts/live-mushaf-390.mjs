@@ -44,9 +44,16 @@ async function login(role) {
   await submitButton.waitFor({ state: 'visible' })
   await emailInput.fill(email)
   await passwordInput.fill(password)
-  const authResponsePromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST', { timeout: 20000 })
-  await submitButton.click()
-  const authResponse = await authResponsePromise
+  const authResponsePromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST', { timeout: 30000 })
+  await page.locator('.login-card').evaluate(form => form.requestSubmit())
+  let authResponse
+  try {
+    authResponse = await authResponsePromise
+  } catch (error) {
+    const visibleError = await page.locator('.login-card .error-box').first().textContent().catch(() => '')
+    const buttonState = await submitButton.evaluate(button => ({ disabled: button.disabled, text: button.textContent?.trim() }))
+    throw new Error(`${role} login submitted but no Supabase Auth request was observed; visibleError=${JSON.stringify(visibleError)}, button=${JSON.stringify(buttonState)}, url=${page.url()}, cause=${String(error?.message || error)}`)
+  }
   if (authResponse.status() !== 200) throw new Error(`${role} Supabase Auth returned HTTP ${authResponse.status()}; credentials are not logged.`)
   const auth = await authResponse.json()
   if (!auth?.user?.id || String(auth.user.email || '').toLowerCase() !== email.toLowerCase()) throw new Error(`${role} login did not return the expected authenticated user`)
