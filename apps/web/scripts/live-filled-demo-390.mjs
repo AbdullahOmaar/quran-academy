@@ -60,7 +60,7 @@ async function loginWithOwnerCredentials(role){
  await page.locator('.login-card').waitFor({state:'visible',timeout:15000});
  const quickSelector=role.key==='student'?'button[aria-label*="دخول سريع كـ الطالب"],button[aria-label*="Quick sign in as Student"]':role.key==='teacher'?'button[aria-label*="دخول سريع كـ المعلم"],button[aria-label*="Quick sign in as Teacher"]':'button[aria-label*="دخول سريع كـ الأدمن"],button[aria-label*="Quick sign in as Admin"]';
  const quickRoleButton=page.locator(quickSelector).first();
- if(await quickRoleButton.isVisible().catch(()=>false)){
+ if((!email||!password)&&await quickRoleButton.isVisible().catch(()=>false)){
   await quickRoleButton.click();
   await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:10000});
   const demoIdentity=await page.evaluate(()=>{try{return JSON.parse(sessionStorage.getItem('ward-user')||'null')}catch{return null}});
