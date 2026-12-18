@@ -82,9 +82,9 @@ assert.ok(app.includes('selectedChatMessages.map((raw,index)') && app.includes('
 assert.ok(app.includes("people.find(p=>p.email===email.trim()&&p.active!==false)"),'Accounts created by admin must be eligible for demo login')
 console.log('PASS: shared user roster, admin operation records, login and live chat preview are checked.')
 
-assert.ok(app.includes("const canSaveRecitation=false") && app.includes("تسجيل نتيجة التسميع التفصيلية قريبًا بعد اعتماد معايير التقييم") && !app.includes("enqueueAcademyOperation('recitation.submit'"),'Unapproved recitation scoring must remain a designed coming-soon state and must not submit invented scores')
+assert.ok(app.includes("enqueueAcademyOperation('recitation.submit'") && app.includes('memorizationScore') && app.includes('tajweedScore') && app.includes('fluencyScore') && app.includes('focusScore') && app.includes("receipt.status==='applied'"),'Recitation assessment must submit the four existing score dimensions and show saved state only after an applied worker receipt')
 assert.ok(app.includes('waitForAcademyOperation(pending.operationId)') && app.includes("receipt.status==='applied'"),'Teacher attendance is visible as saved only after the exact worker receipt is applied')
-console.log('PASS: recitation scoring remains owner-gated and attendance requires an applied worker receipt.')
+console.log('PASS: recitation scoring uses the existing four-dimension model and both lesson writes require applied worker receipts.')
 
 assert.ok(app.includes("request.status==='approved'?uiText('تمت الموافقة','Approved')") && app.includes("uiText('مرفوض','Rejected')") && app.includes("language==='en'?'Current time:'") && app.includes("language==='en'?'Proposed time:'") && app.includes("language==='en'?'Reason:'") && app.includes('const myPostponements=dedupePostponementRequests(postponements.filter(r=>sessions.some'),'Teacher must see localized final postponement decisions and deduplicated pending requests')
 console.log('PASS: postponement outcomes are visible to the assigned teacher.')
