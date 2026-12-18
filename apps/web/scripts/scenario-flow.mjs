@@ -398,7 +398,7 @@ try{
   await page.getByText('بيانات الطالب').waitFor();
   await page.getByRole('button',{name:/العودة إلى قائمة طلابي/}).click();
   await card.getByRole('button',{name:'إضافة تقييم'}).click();
-  await page.locator('details.form-disclosure[open] .assessment-sheet-form').waitFor();
+  const assessmentPage=page.locator('.assessment-editor-page');await assessmentPage.waitFor({state:'visible'});await assessmentPage.locator('.assessment-sheet-form').waitFor({state:'visible'});const assessmentGeometry=await assessmentPage.evaluate(el=>{const r=el.getBoundingClientRect(),style=getComputedStyle(el);return {top:r.top,bottom:r.bottom,position:style.position,display:style.display}});if(assessmentGeometry.position==='fixed'||assessmentGeometry.display==='none'||assessmentGeometry.bottom<=assessmentGeometry.top)throw new Error('Crowded teacher assessment editor must open as a normal page, not a fixed Bottom Sheet: '+JSON.stringify(assessmentGeometry));
  });
  await page.evaluate(()=>localStorage.setItem('ward-loop1304-learning-v1',JSON.stringify({
   contests:[{id:'contest-role-scope',title:'مسابقة عزل الأدوار',description:'اختبار نطاق المشاركة',startsAt:'2026-12-01T00:00:00.000Z',endsAt:'2026-12-15T23:59:00.000Z',status:'published',scoringRule:'teacher_review'}],
