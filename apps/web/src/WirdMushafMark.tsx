@@ -5,8 +5,8 @@ type MarkSize = 'brand' | 'hero' | 'loader'
 export function WirdMushafMark({ size = 'hero' }: { size?: MarkSize }) {
   return (
     <span className={`wird-mushaf-mark wird-mushaf-mark--${size}`} aria-hidden="true">
-      <svg viewBox="0 0 120 96" focusable="false" role="presentation">
-        <path className="wird-mushaf-cover" d="M10 22 Q36 9 60 23 Q84 9 110 22 L110 82 Q84 68 60 83 Q36 68 10 82 Z" />
+      <svg viewBox="0 0 120 96" width="100%" height="100%" focusable="false" role="presentation">
+        <path fill="#104638" stroke="#c6a56b" strokeWidth="3" d="M10 22 Q36 9 60 23 Q84 9 110 22 L110 82 Q84 68 60 83 Q36 68 10 82 Z" />
         <path className="wird-mushaf-page wird-mushaf-page--left" d="M17 27 Q39 17 57 29 L57 75 Q37 64 17 75 Z" />
         <path className="wird-mushaf-page wird-mushaf-page--right" d="M63 29 Q81 17 103 27 L103 75 Q83 64 63 75 Z" />
         <path className="wird-mushaf-page-line" d="M60 25 V81" />
