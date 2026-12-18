@@ -181,6 +181,8 @@ for(const role of roles){
     await page.goto(origin+route,{waitUntil:'domcontentloaded'});await waitReady();
     await setTheme(theme);
     const metrics=await assertShell(role.key+'/'+name+'/'+lang+'/'+theme,lang,theme);
+    const localeState=await page.evaluate(()=>({document:document.documentElement.lang,body:document.body.lang,stored:localStorage.getItem('ward-language-v1')}));
+    if(localeState.document!==lang||localeState.body!==lang||localeState.stored!==lang) throw new Error(role.key+'/'+name+' locale state diverged before content audit: '+JSON.stringify(localeState));
     if(name==='learning'){
      const expected=lang==='ar'?['مراجعة سورة الملك','تسميع الآيات ١–٥']:['Review Surah Al-Mulk','Recitation: verses 1–5'];
      for(const title of expected) if(await page.getByText(title,{exact:true}).count()===0) throw new Error(role.key+' learning homework fixture is not visible: '+title);
