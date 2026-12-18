@@ -212,11 +212,11 @@ for(const role of roles){
     if(lang==='en'&&name==='overview'&&role.key==='admin'){
      const dashboard=page.locator('.admin-overview');
      await dashboard.waitFor({state:'visible'});
-     // Session titles and student names are owner-authored data, not UI copy.
-     // Exclude only the dynamic session summary from the static-label assertion.
+     // Session titles, student names and postponement records are owner-authored data, not UI copy.
+     // Exclude dynamic record rows while keeping every static dashboard label under strict localization checks.
      const dashboardText=await dashboard.evaluate(el=>{
       const clone=el.cloneNode(true);
-      clone.querySelectorAll('.compact-focus-line').forEach(node=>node.remove());
+      clone.querySelectorAll('.compact-focus-line, .compact-row').forEach(node=>node.remove());
       return clone.innerText;
      });
      if(/[\u0600-\u06FF]/u.test(dashboardText)) throw new Error('Admin overview contains Arabic static UI text in English mode: '+dashboardText.slice(0,500));
