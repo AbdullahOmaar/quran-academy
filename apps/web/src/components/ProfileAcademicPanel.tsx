@@ -27,16 +27,16 @@ type Props = {
 export default function ProfileAcademicPanel({active,role,data,academyTimezone,language,bio,t}:Props) {
  const date=(value:string)=>academyDateLabel(value,academyTimezone,language)
  const time=(session:SessionRecord)=>safeSessionTime(session.time,session.duration,t('الوقت غير محدد','Time not set'),t('المدة غير محددة','Duration not set'),t('دقيقة','min'))
- const assessments=(data.assessments||[]).slice().sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime()).slice(0,8)
- const sessions=(data.sessions||[]).slice().sort((a,b)=>(b.date+' '+b.time).localeCompare(a.date+' '+a.time)).slice(0,8)
- const attendance=(data.attendance||[]).slice().sort((a,b)=>new Date(b.markedAt).getTime()-new Date(a.markedAt).getTime()).slice(0,12)
- const reviews=(data.teacherReviews||[]).filter(item=>item.isVisible!==false).slice(0,8)
- const certificates=data.certificates||[]
+ const assessments=(Array.isArray(data.assessments)?data.assessments:[]).slice().sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime()).slice(0,8)
+ const sessions=(Array.isArray(data.sessions)?data.sessions:[]).slice().sort((a,b)=>(b.date+' '+b.time).localeCompare(a.date+' '+a.time)).slice(0,8)
+ const attendance=(Array.isArray(data.attendance)?data.attendance:[]).slice().sort((a,b)=>new Date(b.markedAt).getTime()-new Date(a.markedAt).getTime()).slice(0,12)
+ const reviews=(Array.isArray(data.teacherReviews)?data.teacherReviews:[]).filter(item=>item.isVisible!==false).slice(0,8)
+ const certificates=Array.isArray(data.certificates)?data.certificates:[]
  const attendanceLabel=(status:AttendanceRecord['status'])=>status==='present'?t('حاضر','Present'):status==='late'?t('متأخر','Late'):status==='excused'?t('بعذر','Excused'):t('غائب','Absent')
  const statusLabel=(status:SessionRecord['status'])=>status==='completed'?t('مكتملة','Completed'):status==='cancelled'?t('ملغاة','Cancelled'):t('مجدولة','Scheduled')
- const sessionRows=sessions.map(item=>({id:item.id,title:item.title,meta:date(item.date)+' · '+time(item),detail:role==='student'?item.teacher:(item.students||[item.student]).join('، '),score:statusLabel(item.status)}))
- const assessmentRows=assessments.map(item=>({id:item.id,title:item.sessionTitle||t('تقييم تلاوة','Recitation assessment'),meta:date(item.date)+' · '+item.teacher,detail:[item.note,item.homework?t('الواجب: ','Homework: ')+item.homework:null,[[t('الحفظ','Mem.'),item.memorization],[t('التجويد','Tajweed'),item.tajweed],[t('الطلاقة','Fluency'),item.fluency],[t('التركيز','Focus'),item.focus]].map(([label,value])=>label+' '+formatLocaleDigits(value as number,language)+'/5').join(' · ')].filter(Boolean).join(' · '),score:formatScoreDigits(item.score)+'/5'}))
- const reviewRows=reviews.map(item=>({id:item.id,title:item.student,meta:date(item.date)+' · '+item.sessionTitle,detail:item.comment||'',score:formatLocaleDigits(item.rating,language)+'/5 ★'}))
+ const sessionRows=sessions.map(item=>({id:item.id,title:item.title,meta:date(item.date)+' · '+time(item),detail:role==='student'?item.teacher:(Array.isArray(item.students)?item.students:[item.student]).filter(Boolean).join('، '),score:statusLabel(item.status)}))
+ const assessmentRows=assessments.map(item=>({id:item.id,title:item.sessionTitle||t('تقييم تلاوة','Recitation assessment'),meta:date(item.date)+' · '+item.teacher,detail:[item.note,item.homework?t('الواجب: ','Homework: ')+item.homework:null,[[t('الحفظ','Mem.'),item.memorization],[t('التجويد','Tajweed'),item.tajweed],[t('الطلاقة','Fluency'),item.fluency],[t('التركيز','Focus'),item.focus]].map(([label,value])=>label+' '+formatLocaleDigits(Number(value)||0,language)+'/5').join(' · ')].filter(Boolean).join(' · '),score:formatScoreDigits(item.score||'0')+'/5'}))
+ const reviewRows=reviews.map(item=>({id:item.id,title:item.student,meta:date(item.date)+' · '+item.sessionTitle,detail:item.comment||'',score:formatLocaleDigits(Number(item.rating)||0,language)+'/5 ★'}))
  const attendanceRows=attendance.map(item=>({id:item.id,title:sessions.find(session=>session.id===item.sessionId)?.title||t('حصة مسجلة','Recorded class'),meta:date(item.markedAt),detail:attendanceLabel(item.status),score:''}))
  const certificateRows=certificates.map(item=>({id:item.id,title:item.title,meta:date(item.issuedAt),detail:item.code,score:t('صادرة','Issued')}))
  const rows=active==='academic'?(role==='student'?[...assessmentRows,...sessionRows]:role==='teacher'?[...reviewRows,...sessionRows]:[]):active==='attendance'?(role==='student'?attendanceRows:sessionRows):active==='achievements'?certificateRows:[]
