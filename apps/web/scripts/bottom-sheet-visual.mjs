@@ -32,7 +32,7 @@ const assertSheetAboveNav=async(sheet,label,header=null)=>{
   if(!navBox||!sheetBox||(header&&!headerBox))throw new Error(label+': sheet or bottom navigation has no visible geometry');
   const sheetTop=headerBox?headerBox.y:sheetBox.y;
   const sheetBottom=sheetBox.y+sheetBox.height;
-  if(sheetBottom>navBox.y+2){
+  if(sheetBottom>navBox.y-1){
     const computed=await sheet.evaluate(el=>({position:getComputedStyle(el).position,bottom:getComputedStyle(el).bottom,maxHeight:getComputedStyle(el).maxHeight,transform:getComputedStyle(el).transform}));
     throw new Error(label+': sheet overlaps the persistent bottom navigation '+JSON.stringify({sheetBox,headerBox,navBox,computed}));
   }
@@ -55,7 +55,7 @@ try{
   await page.waitForFunction(()=>{
     const sheet=document.querySelector('.profile-edit-bottom-sheet');
     const nav=document.querySelector('.mobile-bottom-nav');
-    return Boolean(sheet&&nav&&sheet.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top+1);
+    return Boolean(sheet&&nav&&sheet.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top-1);
   },{},{timeout:6000});
   const profileGeometry=await assertSheetAboveNav(profile,'Profile editor');
   await page.screenshot({path:path.join(out,'profile-sheet-390.png'),fullPage:false});
@@ -72,7 +72,7 @@ try{
     const sheet=document.querySelector('.fb-social-disclosure');
     const form=sheet?.querySelector(':scope > form');
     const nav=document.querySelector('.mobile-bottom-nav');
-    return Boolean(form&&nav&&form.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top+1);
+    return Boolean(form&&nav&&form.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top-1);
   },{},{timeout:6000});
   const formGeometry=await assertSheetAboveNav(form,'Shared form sheet',disclosure.locator(':scope > summary'));
   const overflow=await form.evaluate(el=>({overflowY:getComputedStyle(el).overflowY,maxHeight:getComputedStyle(el).maxHeight,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight}));
@@ -88,7 +88,7 @@ try{
     const sheet=document.querySelector('.lesson-bottom-sheet[open]');
     const body=sheet?.querySelector('.lesson-sheet-body');
     const nav=document.querySelector('.mobile-bottom-nav');
-    return Boolean(body&&nav&&body.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top+1);
+    return Boolean(body&&nav&&body.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top-1);
   },{},{timeout:6000});
   const lessonGeometry=await assertSheetAboveNav(lessonBody,'Lesson quick action',lesson.locator(':scope > summary'));
   await page.screenshot({path:path.join(out,'lesson-sheet-390.png'),fullPage:false});
@@ -120,7 +120,7 @@ try{
     const form=sheet?.querySelector(':scope > form');
     const nav=document.querySelector('.mobile-bottom-nav');
     const route=document.querySelector('.route-transition');
-    return Boolean(sheet&&form&&nav&&route&&getComputedStyle(route).transform==='none'&&Math.abs(form.getBoundingClientRect().bottom-nav.getBoundingClientRect().top)<=2);
+    return Boolean(sheet&&form&&nav&&route&&getComputedStyle(route).transform==='none'&&Math.abs(form.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top-1);
   },{},{timeout:6000});
   const adminFormGeometry=await assertSheetAboveNav(adminForm,'Admin notification form');
   const adminFormMetrics=await adminFormSheet.evaluate(el=>{
