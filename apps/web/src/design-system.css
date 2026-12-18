@@ -1339,3 +1339,133 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 /* WIRD-067: sidebar identity and brand metadata must meet the same mobile readability floor. */
 .sidebar small{font-size:12px!important;line-height:1.45}
 
+
+
+/* Nusuk-informed role shell refresh — Wird brand tokens remain authoritative. */
+:root{
+  --wird-shell-bg:#f6f7f3;
+  --wird-shell-surface:#fffefa;
+  --wird-shell-surface-soft:#f0f4ef;
+  --wird-shell-ink:#193d3b;
+  --wird-shell-muted:#71827a;
+  --wird-shell-line:#e3e9e2;
+  --wird-shell-gold:#c6a56b;
+  --wird-shell-focus:#087477;
+  --wird-shell-shadow:0 10px 30px rgba(25,61,59,.055);
+}
+body:not([data-theme="dark"]){background:var(--wird-shell-bg);color:var(--wird-shell-ink)}
+.app-topbar{
+  min-height:72px;
+  background:var(--wird-shell-surface);
+  border-bottom:1px solid var(--wird-shell-line);
+  box-shadow:0 3px 16px rgba(25,61,59,.025);
+}
+.app-topbar .top-actions{gap:13px}
+.app-topbar .top-avatar-button{
+  width:40px;height:40px;min-width:40px;
+  border:2px solid #e8eee8;
+  border-radius:50%;
+  background:var(--wird-shell-surface-soft);
+  box-shadow:0 0 0 3px #fffefa;
+}
+.app-topbar .top-icon,
+.app-topbar .top-translate-toggle{
+  display:grid;place-items:center;
+  width:40px;height:40px;min-width:40px;
+  border:1px solid transparent;border-radius:12px;
+  color:#60766c;background:transparent;
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease;
+}
+.app-topbar .top-icon:hover,
+.app-topbar .top-translate-toggle:hover{
+  color:var(--wird-shell-focus);
+  background:var(--wird-shell-surface-soft);
+  border-color:var(--wird-shell-line);
+}
+.app-topbar .notification-wrap .notification-dot{
+  border:2px solid var(--wird-shell-surface);
+  background:var(--wird-shell-gold);
+}
+#academy-drawer.sidebar{
+  background:var(--wird-shell-surface);
+  border-color:var(--wird-shell-line);
+  box-shadow:20px 0 54px rgba(19,54,47,.13);
+}
+#academy-drawer .side-brand{border-color:var(--wird-shell-line)}
+#academy-drawer .side-user{
+  margin:14px 0 18px;padding:14px 12px;
+  border:1px solid var(--wird-shell-line);
+  border-radius:16px;background:linear-gradient(135deg,#f7f8f3,#eef4ef);
+}
+#academy-drawer .drawer-avatar-button{
+  width:48px;height:48px;min-width:48px;
+  border:2px solid #fff;border-radius:50%;
+  box-shadow:0 0 0 1px #dce6dd;
+}
+#academy-drawer .drawer-role-chip{
+  display:inline-flex;align-items:center;
+  margin-top:7px;padding:4px 8px;
+  border:1px solid #e7dfcc;border-radius:7px;
+  background:#faf7ef;color:#927747;
+}
+#academy-drawer .drawer-section-label{
+  color:#9a8a69;letter-spacing:.02em;
+}
+#academy-drawer .side-nav{gap:4px}
+#academy-drawer .side-nav a{
+  min-height:46px;height:auto;
+  border:1px solid transparent;border-radius:11px;
+  color:#687b72;font-weight:500;
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease;
+}
+#academy-drawer .side-nav a.selected{
+  border-color:#dce9df;
+  background:#edf4ee;color:#087477;font-weight:700;
+  box-shadow:inset 3px 0 0 var(--wird-shell-gold);
+}
+#academy-drawer .side-nav a:hover:not(.selected){
+  background:#f5f7f2;border-color:#edf0e9;color:var(--wird-shell-ink);
+}
+#academy-drawer .drawer-tools{
+  border-color:var(--wird-shell-line);
+}
+#academy-drawer .drawer-tools>button{
+  min-height:44px;background:#f5f7f2;color:#60776c;
+}
+#academy-drawer .side-bottom .drawer-logout{
+  min-height:44px;padding:11px 12px;border-radius:11px;
+  background:#fbf2ef;color:#9a5e50;
+}
+.dashboard-content{background:transparent}
+.dash-title{gap:16px}
+.dash-title h1{letter-spacing:0;color:var(--wird-shell-ink)}
+.dash-title p{color:var(--wird-shell-muted)}
+.stat-card,.panel,.compact-stats article,.compact-card{
+  border-color:var(--wird-shell-line);
+  box-shadow:var(--wird-shell-shadow);
+}
+.stat-card,.panel{
+  background:var(--wird-shell-surface);
+  border-radius:16px;
+}
+.stat-icon{border-radius:12px}
+.panel-head{padding-bottom:12px;border-bottom:1px solid #edf0e9}
+.panel h3,.panel-head h3{color:var(--wird-shell-ink)}
+.status.pending{background:#faf4e7;color:#94733e}
+.status.done{background:#edf4ee;color:#4d8067}
+:where(.app-topbar button,#academy-drawer button,#academy-drawer a):focus-visible{
+  outline:3px solid rgba(8,116,119,.24);outline-offset:2px;
+}
+@media(max-width:720px){
+  .app-topbar{min-height:62px}
+  .app-topbar .top-actions{gap:7px}
+  .app-topbar .top-avatar-button,
+  .app-topbar .top-icon,
+  .app-topbar .top-translate-toggle{width:36px;height:36px;min-width:36px}
+  #academy-drawer .side-user{margin:8px 0 12px;padding:11px}
+  .dashboard-content{padding-top:16px}
+  .stat-card,.panel{border-radius:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-topbar .top-icon,.app-topbar .top-translate-toggle,#academy-drawer .side-nav a{transition:none}
+}
