@@ -196,3 +196,9 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - Run `50193832991` passed 41/45 steps, including build, check, all three roles, responsive 390px shell, Bottom Sheets, and the previous localized routes. The English student learning route then exposed four Arabic strings from the seeded recitation-correction fixture: two correction plans and two learner feedback notes.
 - Source audit found these strings in `LearningLoopPanel.tsx` alongside learner progress notes and one additional correction note. They are intentionally Arabic instructional/sample content, not interface chrome. Add the complete fixture's visible content to the existing allowlist with semantic sample-feedback/assignment classifications, keeping the strict unclassified-content failure intact.
 - No product code, seed values, UI copy, scanner logic, auth, hosted data, pricing, secrets, deployment settings, or PR #200 changes. Re-run complete exact-head CI.
+
+
+## Exact-head CI correction — teacher calendar combined student/session labels (2026-12-18)
+- Run `50195473533` passed 41/45 steps, including the full three-role journey and earlier localization routes. The English teacher calendar exposed five combined labels containing a student name plus Arabic lesson title (for example `يوسف محمد — مراجعة سورة البقرة وإتقان المدود`).
+- These are seeded schedule/event content, not UI labels. The standalone student names and standalone lesson titles are already classified; the composed event labels need exact entries in the same allowlist so the strict matrix can recognize them.
+- Add only the five observed combined labels as `sample_student_assignment`. Do not weaken the scanner or change product copy/fixtures/permissions/data/pricing/secrets/deployment. PR #200 remains untouched.
