@@ -100,6 +100,12 @@ for(const role of ['student','teacher','admin']){
     await errorTrigger.click();
     const errorSurface=page.locator('details.form-disclosure[open][data-os223-presentation]').last();
     await errorSurface.waitFor({state:'visible',timeout:5000});
+    // Wait for the page/sheet entrance animation to finish before measuring geometry.
+    await page.waitForFunction(()=>{
+     const surface=document.querySelector('details.form-disclosure[open][data-os223-presentation]');
+     return Boolean(surface&&surface.getAnimations({subtree:true}).every(animation=>animation.playState==='finished'));
+    },null,{timeout:6000});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const errorTitle=await errorSurface.locator('summary').innerText();
     if(!/تسجيل خطأ تسميع|Record recitation error/.test(errorTitle))throw new Error('Opened recitation-error surface has the wrong title: '+errorTitle);
     const surfaceMetrics=await errorSurface.evaluate(element=>{
