@@ -9,6 +9,8 @@ const base = readFileSync('src/styles/00-base-and-public.css', 'utf8');
 const shell = readFileSync('src/styles/02-role-overviews-and-shell.css', 'utf8');
 const sheet = readFileSync('src/bottom-sheet-standard.css', 'utf8');
 const plans = readFileSync('src/PlansAdmin.tsx', 'utf8');
+const desktopJourney = readFileSync('scripts/live-g3-desktop-english.mjs', 'utf8');
+const lessonJourney = readFileSync('scripts/live-lesson-assessment-e2e.mjs', 'utf8');
 
 assert.ok(app.includes("from './WirdMushafMark'"), 'the shared Mushaf identity is integrated in the application shell');
 assert.ok(app.includes('<WirdMushafMark size="brand"/>') && app.includes('<WirdMushafMark size="hero"/>'), 'brand and public/login identity use the same Mushaf mark');
@@ -25,5 +27,7 @@ assert.ok(shell.includes('.sidebar .side-user{background:rgba(255,255,255,.07)')
 assert.ok(design.includes('.compact-focus{') && design.includes('.mobile-bottom-nav a.selected'), 'role overviews and active navigation share the new semantic palette');
 assert.ok(sheet.includes('calc(var(--wird-bottom-nav-height) + 2px)') && sheet.includes('overflow-y:auto'), 'the visual refresh retains the 2px nav clearance and internal Bottom Sheet scrolling contract');
 assert.ok(plans.includes('loadAcademyPlans') && plans.includes('demo'), 'the dynamic admin-managed plans implementation remains in place');
+assert.ok(desktopJourney.includes("page.locator('.app-shell').waitFor({ state: 'visible', timeout: 20000 })") && desktopJourney.includes("drawer.waitFor({ state: 'attached', timeout: 20000 })"), 'the live desktop role tour waits for the authenticated shell and drawer to mount before asserting geometry');
+assert.ok(lessonJourney.includes('!isDemoSession(row)') && lessonJourney.includes("blocked_owner_missing_real_lesson") && lessonJourney.includes('BLOCKED-OWNER'), 'a demo-only session list is explicitly owner-blocked instead of being mistaken for a real lesson');
 assert.ok(!design.includes('animation:') || markCss.includes('prefers-reduced-motion'), 'motion remains guarded by reduced-motion support');
 console.log('PASS: Wird Mushaf identity, green/gold tokens, dark mode, loader and Bottom Sheet contracts.');
