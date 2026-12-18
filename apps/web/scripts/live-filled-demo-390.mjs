@@ -349,9 +349,17 @@ async function verifyLiveHomework(role,authUserId){
    if(!submitted)throw new Error('Student account has no assignment with a verifiable submission state.');
   }
  }else if(role.key==='teacher'){
-  const hasSubmission=visibleRows.some(row=>['submitted','reviewed'].includes(row.lifecycle_status));
-  if(hasSubmission&&!(await page.getByRole('button',{name:/اعتماد التسليم|Approve submission/}).count()))
-   throw new Error('Teacher has submitted homework data but no review action is rendered.');
+  const submittedRows=visibleRows.filter(row=>row.lifecycle_status==='submitted');
+  if(submittedRows.length){
+   const reviewDisclosure=page.locator('#homework-'+submittedRows[0].id+' details.form-disclosure').first();
+   if(!(await reviewDisclosure.count()))throw new Error('Teacher submitted homework card has no review disclosure.');
+   await reviewDisclosure.locator('summary').click();
+   const approve=reviewDisclosure.getByRole('button',{name:/اعتماد التسليم|Approve submission/});
+   const requestRevision=reviewDisclosure.getByRole('button',{name:/طلب تعديل|Request revision/});
+   if(!(await approve.isVisible())||!(await requestRevision.isVisible()))
+    throw new Error('Teacher review disclosure opened but approve/revision actions are not visible.');
+   await reviewDisclosure.locator('summary').click();
+  }
  }
  return {apiStatus:response.status(),apiRows:rows.length,visibleTitle,authUserVerified:true,progressRows:progressRows.length,errorRows:errorRows.length};
 }
