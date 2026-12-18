@@ -122,7 +122,7 @@ test('post-deploy 390px homepage waits for the exact Pages commit and entry asse
   assert.ok(waitIndex >= 0 && navigationIndex > waitIndex, 'exact deployment readiness must precede browser navigation');
   assert.match(liveHome, /LIVE_EXPECTED_COMMIT/);
   assert.match(liveHome, /wird-build-commit/);
-  assert.match(liveHome, /html\\.match\\(\\/<meta\\\\b/);
+  assert.ok(liveHome.includes('html.match(/<meta\\b'));
   assert.match(liveHome, /cache: 'no-store'/);
   assert.match(liveHome, /method: 'HEAD'/);
   assert.match(liveHome, /Cloudflare Pages did not serve the exact expected commit/);
