@@ -282,3 +282,9 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - Authenticated Mushaf verification had all four student/teacher email/password environment variables present, but its browser wait filtered only HTTP 200 responses and timed out after 15 seconds. That hid whether Supabase Auth returned a non-200 response.
 - Change the verifier to wait for any `/auth/v1/token` POST, then report only the HTTP status if it is not 200. Never log request bodies, email, password, token, or response payload. This makes the next exact-head CI run diagnostic without weakening authentication checks.
 - Owner credentials are not requested again or modified. No account/data changes, no migrations, no deployment changes, and no PR #200 changes.
+
+
+## Exact-head CI correction — seeded group and roster identity in English route (2026-12-18)
+- The admin English `groups` route exposed two seeded data values to the strict Arabic-fragment scanner: the group name `مسار نور البيان` and roster names `مريم علي، سارة محمود، ليلى أحمد`.
+- Classify these exact seeded values as `sample_group_name` and `sample_student_names` in the reviewed allowlist. Do not relax the generic scanner or exempt UI controls/labels.
+- No production records or app UI changed; no auth, permissions, secrets, pricing, migrations, deployment settings, or PR #200 changes.
