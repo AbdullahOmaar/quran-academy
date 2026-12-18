@@ -154,8 +154,12 @@ async function setEnglish() {
 
 async function assertDesktop(label, roleHomeRoute) {
   await waitReady();
-  // The drawer is intentionally closed by default; open it using the real avatar control.
-  await page.locator('.top-avatar-button').click();
+  // Route changes can preserve an already-open drawer. Do not click through its scrim.
+  const drawer = page.locator('#academy-drawer.sidebar');
+  const drawerAlreadyOpen = await drawer.evaluate(element =>
+    element.classList.contains('open') && element.getAttribute('aria-hidden') === 'false'
+  );
+  if (!drawerAlreadyOpen) await page.locator('.top-avatar-button').click();
   await page.locator('#academy-drawer.sidebar.open').waitFor({ state: 'visible' });
   await page.locator('#academy-drawer .side-nav a').first().waitFor({ state: 'visible' });
   const metrics = await page.evaluate(expectedHomeRoute => {
@@ -205,7 +209,8 @@ async function assertDesktop(label, roleHomeRoute) {
       metrics.main.left < 0 || metrics.main.right > 1441) {
     throw new Error(label + ' live desktop English contract failed: ' + JSON.stringify(metrics));
   }
-  await page.locator('.top-avatar-button').click();
+  // Close through the real scrim; the scrim correctly intercepts clicks behind the drawer.
+  await page.locator('button.sidebar-scrim').click();
   await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'));
   return metrics;
 }
