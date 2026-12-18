@@ -64,8 +64,8 @@ test('desktop role tour preserves route screenshot and structured metrics before
 });
 
 test('desktop role tour opens the drawer idempotently and closes it through the scrim', () => {
-  assert.match(desktop, /const drawerAlreadyOpen = await drawer\\.evaluate/);
-  assert.match(desktop, /if \\(!drawerAlreadyOpen\\) await page\\.locator\\('\.top-avatar-button'\\)\\.click\\(\\)/);
-  assert.match(desktop, /button\\.sidebar-scrim/);
-  assert.doesNotMatch(desktop, /await page\\.locator\\('\.top-avatar-button'\\)\\.click\\(\\);\\s*await page\\.waitForFunction/);
+  assert.ok(desktop.includes("const drawerAlreadyOpen = await drawer.evaluate"));
+  assert.ok(desktop.includes("if (!drawerAlreadyOpen) await page.locator('.top-avatar-button').click()"));
+  assert.ok(desktop.includes("button.sidebar-scrim"));
+  assert.ok(!desktop.includes("await page.locator('.top-avatar-button').click();\\n  await page.waitForFunction"));
 });
