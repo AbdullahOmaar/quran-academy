@@ -33,7 +33,7 @@ jobs:
         env:
           CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
-      - name: Capture authenticated student, teacher and admin at 390px
+      - name: Capture student, teacher and admin demo-mode visuals at 390px
         id: roles_390
         continue-on-error: true
         run: node scripts/live-filled-demo-390.mjs
@@ -46,7 +46,7 @@ jobs:
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
-      - name: Capture authenticated student, teacher and admin at 1440px
+      - name: Capture student, teacher and admin demo-mode visuals at 1440px
         id: roles_1440
         continue-on-error: true
         run: node scripts/live-g3-desktop-english.mjs
@@ -82,7 +82,6 @@ jobs:
         env:
           ROLE_390_OUTCOME: ${{ steps.roles_390.outcome }}
           ROLE_1440_OUTCOME: ${{ steps.roles_1440.outcome }}
-          MUSHAF_OUTCOME: ${{ steps.mushaf_sync.outcome }}
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
