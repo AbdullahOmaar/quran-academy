@@ -62,6 +62,18 @@ test('new home sections reuse the existing responsive design system',()=>{
  assert.match(css,/@media\(max-width:760px\)/);
 });
 
+test('demo-only role sessions never masquerade as authenticated inquiry or report data',()=>{
+ assert.match(sync,/export function isAcademyDemoSession\(\): boolean/);
+ assert.match(sync,/!identity\.authUserId/);
+ assert.match(sync,/identity\.email\.toLowerCase\(\)\.endsWith\('@ward\.demo'\)/);
+ assert.match(inquiries,/const demoSession=isAcademyDemoSession\(\)/);
+ assert.match(inquiries,/if\(demoSession\)\{setRows\(\[\]\);setError\(''\);setLoading\(false\);return\}/);
+ assert.match(inquiries,/طلبات التواصل الحقيقية تظهر عند الدخول بحساب إدارة موثّق/);
+ assert.match(app,/const demoSession=isAcademyDemoSession\(\)/);
+ assert.match(app,/const cloudMode=isAcademyAuthConfigured\(\)&&!demoSession/);
+ assert.match(app,/Local demo data — not real records/);
+});
+
 test('admin inquiry failure never masquerades as a successfully empty request list',()=>{
  assert.match(inquiries,/catch\{setError\('تعذّر تحميل طلبات التواصل وتحديد المستوى حاليًا\. حاول مجددًا\.'\)\}/);
  assert.match(inquiries,/error\?<div className="panel public-inquiry-load-error">/);
