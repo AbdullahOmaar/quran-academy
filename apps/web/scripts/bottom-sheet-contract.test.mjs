@@ -12,6 +12,7 @@ const plans = readFileSync('src/PlansAdmin.tsx', 'utf8');
 const syncPublic = readFileSync('src/lib/sync-public.ts', 'utf8');
 const liveSheetTest = readFileSync('scripts/live-home-390.mjs', 'utf8');
 const workflow = readFileSync('../../.github/workflows/typescript-build.yml', 'utf8');
+const liveRoleWorkflow = readFileSync('../../.github/workflows/live-production-role-mushaf.yml', 'utf8');
 const forms = app.split('<details className="form-disclosure').length - 1;
 assert.equal(forms, 11, '11 compact form disclosures remain Bottom Sheets; crowded editors use dedicated pages');
 assert.ok(app.includes('teacher-availability-page') && !app.includes('teacher-availability-disclosure'), 'teacher weekly availability must stay on its dedicated page instead of a crowded sheet');
@@ -79,6 +80,7 @@ const subscriptionTable = plans.split('<div className="panel plan-subscriptions"
 assert.equal((subscriptionTable.match(/onClick=\{\(\)=>void consume\(s\.studentId\)\}/g) || []).length, 1, 'each subscription row exposes exactly one session-deduction action');
 assert.doesNotMatch(subscriptionTable, /deducting===s\.studentId|void deduct\(s\.studentId\)/, 'duplicate session-deduction controls are not rendered');
 assert.doesNotMatch(plans, /e instanceof Error\?e\.message/, 'plan administration does not expose raw backend errors');
+assert.ok(liveRoleWorkflow.includes('Audit interactive Bottom Sheets across student, teacher and admin at 390px and 1440px') && liveRoleWorkflow.includes('run: node scripts/role-bottom-sheet-matrix.mjs') && liveRoleWorkflow.includes('apps/web/artifacts/role-bottom-sheet-matrix/'), 'post-deploy production QA runs and uploads the interactive Bottom Sheet matrix for all roles and both viewports');
 console.log('PASS: compact forms use bounded Bottom Sheets, crowded editors use dedicated pages, and admin-managed pricing remains data-driven.');
 
 assert.ok(standard.includes('top:calc(100% + 10px)!important') && standard.includes('width:min(290px,calc(100vw - 32px))!important'), 'notifications render as a compact bell-anchored popover, not a full-width sheet');
