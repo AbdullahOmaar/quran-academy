@@ -24,16 +24,6 @@ jobs:
       - name: Install application dependencies
         run: npm install
         working-directory: apps/web
-      - name: Build exact deployed commit and record expected release
-        run: npm run build
-        working-directory: apps/web
-        env:
-          CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
-          VITE_ACADEMY_ID: 26262452-5822-4fa4-b469-52c9d857b3a5
-          VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co
-          VITE_SUPABASE_DB_SCHEMA: quran_academy
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - name: Install Playwright and Chromium
         run: npm install --no-save playwright && npx playwright install --with-deps chromium
         working-directory: apps/web
