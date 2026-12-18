@@ -8,7 +8,7 @@ const publicSections = readFileSync('src/PublicSiteSections.tsx', 'utf8');
 const styles = readStyleSource();
 const learning = readFileSync('src/LearningModulesPage.tsx', 'utf8');
 const bottomSheets = app.split('<details className="form-disclosure').length - 1;
-assert.equal(bottomSheets, 12, 'all compact form disclosures remain covered; weekly availability is a dedicated page');
+assert.equal(bottomSheets, 11, 'all compact form disclosures remain covered; weekly availability and crowded editors are dedicated pages');
 assert.ok(app.includes("tab==='availability'") && app.includes('teacher-availability-page'), 'weekly availability is intentionally a dedicated page rather than a thirteenth form disclosure');
 assert.ok(app.includes("const top=layers[layers.length-1]") && app.includes("if(top.matches('.notification-popover')){setNotificationsOpen(false);return}") && app.includes("if(top.matches('details.form-disclosure[open]')){(top as HTMLDetailsElement).open=false;return}"), 'Escape closes only the highest active overlay');
 assert.ok(!app.includes('محادثة تجريبية') && !app.includes('Demo conversation'), 'chat has no demo-facing label');

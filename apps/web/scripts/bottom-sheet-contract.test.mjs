@@ -13,7 +13,7 @@ const syncPublic = readFileSync('src/lib/sync-public.ts', 'utf8');
 const liveSheetTest = readFileSync('scripts/live-home-390.mjs', 'utf8');
 const workflow = readFileSync('../../.github/workflows/typescript-build.yml', 'utf8');
 const forms = app.split('<details className="form-disclosure').length - 1;
-assert.equal(forms, 12, '12 compact form disclosures remain Bottom Sheets; the crowded teacher availability editor is a dedicated page');
+assert.equal(forms, 11, '11 compact form disclosures remain Bottom Sheets; crowded editors use dedicated pages');
 assert.ok(app.includes('teacher-availability-page') && !app.includes('teacher-availability-disclosure'), 'teacher weekly availability must stay on its dedicated page instead of a crowded sheet');
 const profileSheetContract = app.includes('profile-edit-bottom-sheet') && app.includes('<section className="profile-edit-bottom-sheet"');
 assert.ok(profileSheetContract && styles.includes('.profile-edit-bottom-sheet{animation:os223-sheet-rise') && styles.includes('.profile-sheet-backdrop{animation:os223-backdrop-in'), 'profile editor uses its own full-width CSS-animated bottom sheet');
@@ -37,6 +37,7 @@ assert.ok(standard.includes('>summary{\n    box-sizing:border-box;\n  }'), 'the 
 const adminStates = readFileSync('src/styles/05-public-and-admin-states.css', 'utf8');
 assert.doesNotMatch(adminStates,/details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\]>form\.admin-form,[\s\S]*?max-height:min\(78dvh/,'admin sheets inherit the shared 80dvh cap instead of overriding it with a taller form-only limit');
 assert.ok(standard.includes('overflow-y:auto'), 'sheet content scrolls internally');
+assert.ok(standard.includes('details.form-disclosure[open][data-os223-presentation="sheet"]>.panel') && standard.includes('max-width:680px!important'), 'panel-backed Bottom Sheets remain bounded on desktop and full-width on mobile');
 assert.ok(liveSheetTest.includes('liveSheetScrollProbe') && liveSheetTest.includes('form.scrollTop = form.scrollHeight') && liveSheetTest.includes('scrollTop <= 0'), 'live 390px Bottom Sheet fixture forces overflow and rejects a non-moving internal scroll container');
 assert.ok(liveSheetTest.includes('process.env.LIVE_EXPECTED_COMMIT') && liveSheetTest.includes('observedCommit === expectedCommit') && liveSheetTest.includes('asset.ok()'), 'live deployment verification requires the exact source commit embedded in HTML and a successfully served referenced JS asset');
 assert.ok(!liveSheetTest.includes('LIVE_EXPECTED_BUNDLE') && !liveSheetTest.includes('observedBundles.includes(expectedBundle)'), 'live verification does not compare Vite asset hashes across independent build environments');

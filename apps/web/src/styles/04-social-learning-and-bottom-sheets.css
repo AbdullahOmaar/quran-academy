@@ -104,7 +104,6 @@ body:has(details.form-disclosure[open][data-os223-presentation])::before{
   background:rgba(16,35,31,.42);backdrop-filter:blur(3px);
   animation:os223-backdrop-in .18s ease-out both;
 }
-details.form-disclosure[open][data-os223-presentation] > summary{display:none!important}
 details.form-disclosure[open][data-os223-presentation="sheet"] > form{
   position:relative;flex:0 1 auto;width:100vw!important;max-width:none!important;min-width:0;
   max-height:min(88dvh,900px);margin:0!important;
@@ -139,10 +138,6 @@ details.form-disclosure[open][data-os223-presentation="page"] > form::before{
 @media(prefers-reduced-motion:reduce){details.form-disclosure[open][data-os223-presentation]{animation:none}body:has(details.form-disclosure[open][data-os223-presentation])::before{animation:none}}
 
 
-/* Keep a visible native disclosure header as the close affordance while a sheet/page is open. */
-details.form-disclosure[open][data-os223-presentation]{
-  flex-direction:column;align-items:stretch;justify-content:flex-end;
-}
 details.form-disclosure[open][data-os223-presentation] > summary{
   display:flex!important;flex:0 0 48px;width:100vw!important;max-width:100vw!important;min-height:48px;margin:0!important;
   padding:11px 18px;border:1px solid #e5e9e1;border-bottom:0;border-radius:18px 18px 0 0;
@@ -265,3 +260,5 @@ body[data-theme="dark"] .postponement-success{background:#173628;border-color:#3
 .live-mushaf-canvas-stage{height:62dvh}
 
 .live-mushaf-canvas-stage:focus-visible{outline:2px solid var(--accent,#0c716c);outline-offset:3px;border-radius:8px}
+
+@media(max-width:760px){details.form-disclosure[open][data-os223-presentation="sheet"]{bottom:calc(86px + env(safe-area-inset-bottom));height:auto}}

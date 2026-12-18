@@ -61,3 +61,13 @@ test('new home sections reuse the existing responsive design system',()=>{
  assert.match(css,/\.public-faq-list/);
  assert.match(css,/@media\(max-width:760px\)/);
 });
+
+test('admin inquiry failure never masquerades as a successfully empty request list',()=>{
+ assert.match(inquiries,/catch\{setError\('تعذّر تحميل طلبات التواصل وتحديد المستوى حاليًا\. حاول مجددًا\.'\)\}/);
+ assert.match(inquiries,/error\?<div className="panel public-inquiry-load-error">/);
+ assert.match(inquiries,/\/div>:loading\?<p role="status">جارٍ تحميل الطلبات…<\/p>:rows\.length===0\?/);
+ assert.match(inquiries,/<p className="form-error" role="alert">\{error\}<\/p>/);
+ assert.match(inquiries,/إعادة المحاولة/);
+ assert.match(inquiries,/onClick=\{\(\)=>void refresh\(\)\}/);
+ assert.doesNotMatch(inquiries,/!error&&rows\.length===0/);
+});

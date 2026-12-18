@@ -56,7 +56,8 @@ test('weekly availability is a dedicated page and assessment entry is a bounded 
   assert.ok(teacher.includes("tab==='availability'"))
   assert.ok(teacher.includes('<TeacherAvailabilityEditor teacherId={user.id}'))
   assert.ok(teacher.includes('assessment-sheet-form'))
-  assert.ok(main.includes("form.classList.contains('assessment-sheet-form')?'sheet'"))
+  assert.ok(main.includes("details.dataset.os223Presentation=controls.length>=7?'page':'sheet'"),
+    'Compact assessment forms use the shared Bottom Sheet policy; crowded editors become dedicated pages')
   assert.ok(sheets.includes('details.form-disclosure[open][data-os223-presentation="sheet"]'))
   assert.ok(sheets.includes('calc(var(--wird-bottom-nav-height) + 2px)') && sheets.includes('max-height:min(80dvh,calc(100dvh - var(--wird-bottom-nav-height) - 12px))'))
   assert.ok(sheets.includes('.mobile-bottom-nav{') && sheets.includes('display:grid!important'))
