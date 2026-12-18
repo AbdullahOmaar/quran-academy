@@ -1,17 +1,18 @@
 # PR #240 CI finalization plan
 
 **PR:** #240 — `feat/wird-renewable-academy-demo-dataset`
-**Inspected head:** `d921920beffa589841dc94466bf5acd573166aa8`
+**Inspected head before fixes:** `d921920beffa589841dc94466bf5acd573166aa8`
 **Base:** `main`
 
 ## Goal
 
-Finish the exact-head validation for the renewable demo dataset without weakening localization, bypassing the real Quran.ws proof, or changing hosted data.
+Finish exact-head validation for the renewable demo dataset without weakening localization, bypassing the authenticated Quran.ws contract, or changing hosted data.
 
 ## Findings
 
 1. The 390px localization matrix fails on the English admin-members route because the renewed demo dataset adds two Arabic person names and two avatar initials that are not yet classified. These are data/identity values, not interface labels.
-2. The authenticated Mushaf script already knows how to select a shared planned/active session when no explicit session ID is supplied. However, its preflight incorrectly treats `LIVE_DEMO_MUSHAF_SESSION_ID` as mandatory. The only missing value reported by CI is this session selector; student and teacher login credentials are present.
+2. The authenticated Mushaf verifier reports exactly one missing owner-managed value: `LIVE_DEMO_MUSHAF_SESSION_ID`. The other student/teacher login values are present.
+3. The existing realtime contract test explicitly requires an owner-designated disposable session and rejects choosing an arbitrary active session. The session selector must remain mandatory; no automatic session selection is permitted.
 
 ## Planned changes
 
@@ -19,22 +20,20 @@ Finish the exact-head validation for the renewable demo dataset without weakenin
   - Add only `ل` and `ن` as `avatar_initial`.
   - Add only `ليلى أحمد` and `الأستاذة نورهان محمود` as `person_name`.
   - Keep all UI localization assertions strict; do not add a wildcard or broad exception.
-- `apps/web/scripts/live-mushaf-390.mjs`
-  - Require the four student/teacher login values.
-  - Make the explicit session ID an optional selector; when absent, use the existing read-only shared planned/active session selection.
-  - Never create or update a session, account, role, or database record.
-- `.github/workflows/typescript-build.yml`
-  - Align the final evidence guard with the four required login values.
-  - Treat the session ID as optional, while still requiring authenticated page screenshots and same-word server restore for a pass.
-  - Preserve a real failure if authenticated session selection, Quran page rendering, word sync, or persisted restore fails.
+- Keep `LIVE_DEMO_MUSHAF_SESSION_ID` mandatory in `apps/web/scripts/live-mushaf-390.mjs`.
+  - The designated session must be shared by the authenticated student and teacher and be planned/active.
+  - Never substitute an arbitrary session; never create or update a session, account, role, or database record.
+- Keep the final workflow evidence guard aligned with the five required owner-managed values.
+  - A missing designated session ID must remain an explicit `BLOCKED-OWNER` proof state, not an authenticated pass.
 
 ## Verification
 
 - Run syntax checks and `npm run check`.
-- Re-run all CI on the new exact PR head: `validate`, `validate-schema`, GitGuardian, and the full TypeScript/browser build.
-- Require the full student/teacher/admin journey, 390px Arabic/English light/dark route matrix, 1440px desktop role matrix, teacher calendar metadata, and authenticated Quran.ws proof to complete successfully.
+- Re-run all CI on the exact final PR head: `validate`, `validate-schema`, GitGuardian, and the full TypeScript/browser build.
+- Require the full student/teacher/admin journey, 390px Arabic/English light/dark route matrix, 1440px desktop role matrix, and teacher calendar metadata to complete successfully.
+- Require authenticated Quran.ws screenshots and same-word server restore for a live-proof pass. If the designated session selector remains unavailable, record the exact `BLOCKED-OWNER` proof and do not claim live sync success.
 - Upload screenshot artifacts; inspect mobile and desktop captures before merge.
 
 ## Acceptance
 
-Merge #240 only when every required check on the exact latest head is green, with no skipped role matrix or desktop checks and no owner blocker. Then verify Cloudflare Pages auto-deploy and the live 390px/1440px site independently.
+Merge #240 only when every required check on the exact latest head is green, with no skipped role matrix or desktop checks. The authenticated Quran.ws result must be reported separately as either a real pass or a genuine owner blocker. Then verify Cloudflare Pages auto-deploy and the live 390px/1440px site independently.
