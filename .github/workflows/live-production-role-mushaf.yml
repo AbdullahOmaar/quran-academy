@@ -82,7 +82,7 @@ jobs:
           import fs from 'node:fs';
           let mushafEvidence = null;
           try {
-            mushafEvidence = JSON.parse(fs.readFileSync('artifacts/live-mushaf-390/summary.json', 'utf8'));
+            mushafEvidence = JSON.parse(fs.readFileSync('apps/web/artifacts/live-mushaf-390/summary.json', 'utf8'));
           } catch {}
           // A green process exit is not proof: the Mushaf script exits zero when
           // owner-managed session credentials are absent. Require a persisted PASS summary.
@@ -98,8 +98,8 @@ jobs:
           };
           const passed = Object.values(outcomes).every(value => value === 'success');
           const summary = { status: passed ? 'passed' : 'BLOCKED-OWNER-or-failed', outcomes };
-          fs.mkdirSync('artifacts/live-production-readiness', { recursive: true });
-          fs.writeFileSync('artifacts/live-production-readiness/role-mushaf-outcomes.json', JSON.stringify(summary, null, 2) + '\\n');
+          fs.mkdirSync('apps/web/artifacts/live-production-readiness', { recursive: true });
+          fs.writeFileSync('apps/web/artifacts/live-production-readiness/role-mushaf-outcomes.json', JSON.stringify(summary, null, 2) + '\\n');
           console.log('LIVE ROLE/MUSHAF OUTCOMES ' + JSON.stringify(summary));
           if (!passed) process.exitCode = 1;
           NODE
