@@ -62,3 +62,8 @@ test('desktop role tour preserves route screenshot and structured metrics before
   assert.ok(desktop.includes("LIVE DESKTOP ROLE METRICS"));
   assert.ok(desktop.includes("JSON.stringify(routeEvidence, null, 2)"));
 });
+
+test('desktop role audit closes an already-open drawer through the scrim', () => {
+  assert.ok(desktop.includes("await page.locator('.sidebar-scrim').click()"));
+  assert.ok(!desktop.includes("await page.locator('.top-avatar-button').click();\\n  await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'))"));
+});
