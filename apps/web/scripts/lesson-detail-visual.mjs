@@ -98,22 +98,30 @@ for(const role of ['student','teacher','admin']){
     if(!(await errorTrigger.count()))throw new Error('Teacher lesson is missing the WIRD-026 error trigger.');
     await errorTrigger.evaluate(element=>element.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
     await errorTrigger.click();
-    const errorSheet=page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').last();
-    await errorSheet.waitFor({state:'visible',timeout:5000});
-    const errorSheetTitle=await errorSheet.locator('summary').innerText();
-    if(!/تسجيل خطأ تسميع|Record recitation error/.test(errorSheetTitle))throw new Error('Opened Bottom Sheet is not the WIRD-026 recitation-error form: '+errorSheetTitle);
-    const sheetMetrics=await page.evaluate(()=>{
-     const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]');
-     const nav=document.querySelector('.mobile-bottom-nav'),form=sheet?.querySelector('form');
-     if(!sheet||!nav||!form)return null;
-     const a=sheet.getBoundingClientRect(),b=nav.getBoundingClientRect();
-     return {sheetBottom:a.bottom,navTop:b.top,navDisplay:getComputedStyle(nav).display,navPointerEvents:getComputedStyle(nav).pointerEvents,formOverflow:getComputedStyle(form).overflowY,formOverscroll:getComputedStyle(form).overscrollBehavior};
+    const errorSurface=page.locator('details.form-disclosure[open][data-os223-presentation]').last();
+    await errorSurface.waitFor({state:'visible',timeout:5000});
+    const errorTitle=await errorSurface.locator('summary').innerText();
+    if(!/تسجيل خطأ تسميع|Record recitation error/.test(errorTitle))throw new Error('Opened recitation-error surface has the wrong title: '+errorTitle);
+    const surfaceMetrics=await errorSurface.evaluate(element=>{
+     const form=element.querySelector(':scope > form'),nav=document.querySelector('.mobile-bottom-nav'),summary=element.querySelector(':scope > summary');
+     if(!form||!nav||!summary)return null;
+     const rect=element.getBoundingClientRect(),formRect=form.getBoundingClientRect(),navRect=nav.getBoundingClientRect(),summaryRect=summary.getBoundingClientRect();
+     const controls=form.querySelectorAll('input:not([type="hidden"]),select,textarea,button[type="submit"]').length;
+     return {presentation:element.dataset.os223Presentation,expectedPresentation:controls>=7?'page':'sheet',controls,
+      surface:{top:rect.top,bottom:rect.bottom},form:{top:formRect.top,bottom:formRect.bottom,overflow:getComputedStyle(form).overflowY,overscroll:getComputedStyle(form).overscrollBehavior},
+      summary:{top:summaryRect.top,bottom:summaryRect.bottom},nav:{display:getComputedStyle(nav).display,pointerEvents:getComputedStyle(nav).pointerEvents,top:navRect.top,bottom:navRect.bottom},viewport:{width:innerWidth,height:innerHeight}};
     });
-    if(!sheetMetrics||sheetMetrics.sheetBottom>sheetMetrics.navTop+1||sheetMetrics.navDisplay==='none'||sheetMetrics.navPointerEvents==='none'||sheetMetrics.formOverflow!=='auto'||!sheetMetrics.formOverscroll.includes('contain'))
-     throw new Error('Teacher recitation-error Bottom Sheet covers navigation or lacks internal scrolling: '+JSON.stringify(sheetMetrics));
-    const sheetFile='teacher-recitation-error-sheet-390.png';
-    await page.screenshot({path:path.join(out,sheetFile),fullPage:true});
-    console.log(JSON.stringify({role,phase:phase.key,sheetMetrics,sheetFile}));
+    if(!surfaceMetrics||surfaceMetrics.presentation!==surfaceMetrics.expectedPresentation)
+     throw new Error('Recitation-error form does not follow the shared compact-vs-crowded presentation policy: '+JSON.stringify(surfaceMetrics));
+    if(surfaceMetrics.form.overflow!=='auto'||!surfaceMetrics.form.overscroll.includes('contain'))
+     throw new Error('Recitation-error content must scroll inside its surface: '+JSON.stringify(surfaceMetrics));
+    if(surfaceMetrics.presentation==='sheet'&&(surfaceMetrics.nav.display==='none'||surfaceMetrics.nav.pointerEvents==='none'||surfaceMetrics.surface.bottom>surfaceMetrics.nav.top+1))
+     throw new Error('Compact recitation-error Bottom Sheet covers or disables persistent navigation: '+JSON.stringify(surfaceMetrics));
+    if(surfaceMetrics.presentation==='page'&&(surfaceMetrics.nav.display!=='none'||surfaceMetrics.summary.top<0||surfaceMetrics.form.bottom>surfaceMetrics.viewport.height+1))
+     throw new Error('Crowded recitation-error editor must use the dedicated full-page presentation: '+JSON.stringify(surfaceMetrics));
+    const surfaceFile='teacher-recitation-error-'+surfaceMetrics.presentation+'-390.png';
+    await page.screenshot({path:path.join(out,surfaceFile),fullPage:true});
+    console.log(JSON.stringify({role,phase:phase.key,surfaceMetrics,surfaceFile}));
    }else if(role!=='teacher'&&await page.getByRole('button',{name:/تسجيل خطأ تسميع|Record recitation error/}).count())
     throw new Error(role+' received teacher-only recitation-error entry controls.');
    console.log(JSON.stringify({role,phase:phase.key,...facts,file}));
