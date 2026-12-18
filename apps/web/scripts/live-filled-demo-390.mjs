@@ -337,10 +337,9 @@ for(const role of roles){
  const identity=await loginWithOwnerCredentials(role);
  const userId=identity.id;
  roleAuthenticationEvidence.push({role:role.key,mode:identity.demo?'demo_mode_visual_only':'authenticated_supabase'});
- await page.goto(origin+role.route,{waitUntil:'domcontentloaded'});
- await page.locator('#root > *').first().waitFor({state:'visible',timeout:20000});
- await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'},{timeout:25000});
- await page.locator('.app-topbar .top-actions').waitFor({state:'attached',timeout:15000});
+ // loginWithOwnerCredentials already returned only after the authenticated role shell mounted.
+ // Do not hard-reload the dashboard: keep the in-memory authenticated workspace and session snapshot.
+ await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:15000});
  await capture(role.key+'-dashboard-ar-390');
  notificationEvidence.push({role:role.key,...await verifyNotifications(role)});
  if(role.key==='admin')adminPlansEvidence=await verifyAdminPlans(identity);
