@@ -16,7 +16,7 @@ assert.ok(app.includes("from './WirdMushafMark'"), 'the shared Mushaf identity i
 assert.ok(app.includes('<WirdMushafMark size="brand"/>') && app.includes('<WirdMushafMark size="hero"/>'), 'brand and public/login identity use the same Mushaf mark');
 assert.ok(app.includes('<WirdMushafLoader') && app.includes("Preparing the reader"), 'workspace and reader loading use the lightweight Mushaf loader');
 assert.ok(!app.includes('aria-hidden="true">👋'), 'the app bar does not use decorative emoji');
-assert.ok(mark.includes('<svg viewBox="0 0 120 96"') && mark.includes('wird-mushaf-cover') && mark.includes('wird-mushaf-page'), 'the identity is a self-contained SVG Mushaf, not a raster or video');
+assert.ok(mark.includes('<svg viewBox="0 0 120 96"') && mark.includes('fill="#104638"') && mark.includes('stroke="#c6a56b"') && mark.includes('wird-mushaf-page'), 'the identity is a self-contained SVG Mushaf, not a raster or video');
 assert.doesNotMatch(mark, /<video|https?:\/\//, 'the Mushaf identity has no video or remote asset dependency');
 assert.ok(markCss.includes('@keyframes wird-page-breathe-left') && markCss.includes('@keyframes wird-loading-dot'), 'the page and loader motion are intentionally subtle');
 assert.ok(markCss.includes('prefers-reduced-motion:reduce') && markCss.includes('animation:none!important'), 'reduced-motion disables the decorative movement');
