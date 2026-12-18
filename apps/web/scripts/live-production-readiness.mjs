@@ -61,7 +61,7 @@ try {
           const section = document.querySelector('.public-plans-section');
           if (!section) return false;
           const text = section.innerText || '';
-          return !text.includes('جارٍ تحميل الباقات') && !text.includes('Loading plans');
+          return !text.includes('جار تحميل الباقات') && !text.includes('جارٍ تحميل الباقات') && !text.includes('Loading plans');
         }, null, { timeout: 20000 });
       }
       const planEvidence = route === '/' ? await page.locator('.public-plans-section').evaluate(section => {
