@@ -40,5 +40,5 @@ test('negative SQL contract proves student, teacher and admin scopes and private
 });
 test('all compact forms use the shared Bottom Sheet above persistent navigation',()=>{
  assert.match(loop,/planSheetOpen&&createPortal/);assert.match(loop,/errorSheetOpen&&createPortal/);assert.match(loop,/setPlanSheetOpen/);assert.match(loop,/setErrorSheetOpen/);assert.equal((loop.match(/className="assessment-sheet-form"/g)||[]).length,2,'plan and recitation error forms explicitly remain Bottom Sheets regardless of field count');assert.match(loop,/data-os223-presentation="sheet"/);assert.match(errorForm,/data-os223-presentation="sheet"/);
- assert.match(css,/position:fixed!important;inset:auto 0 var\(--wird-bottom-nav-height\) 0!important/);assert.match(css,/z-index:2147483001!important/);assert.match(css,/overscroll-behavior:contain/);
+ assert.match(css,/position:fixed!important;inset:auto 0 calc\(var\(--wird-bottom-nav-height\) \+ 2px\) 0!important/);assert.match(css,/z-index:2147483001!important/);assert.match(css,/overscroll-behavior:contain/);
 });
