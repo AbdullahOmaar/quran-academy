@@ -23,7 +23,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   details.form-disclosure[open][data-os223-presentation="sheet"]{
     position:fixed!important;inset:auto 0 var(--wird-bottom-nav-height) 0!important;
     height:auto!important;min-height:0!important;max-height:calc(100dvh - var(--wird-bottom-nav-height))!important;
-    z-index:2147483001!important;transform:none!important;overflow:hidden!important;margin-bottom:2px!important;
+    z-index:2147483001!important;transform:none!important;overflow:hidden!important;
   }
   details.form-disclosure[open][data-os223-presentation="sheet"]>summary{
     box-sizing:border-box;
@@ -48,8 +48,9 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
     transform:none!important;opacity:1!important;pointer-events:auto!important;
   }
   .profile-sheet-backdrop{inset:0 0 var(--wird-bottom-nav-height) 0!important;z-index:1299!important}
+  :is(details.form-disclosure[open][data-os223-presentation="sheet"],.profile-edit-bottom-sheet,.lesson-bottom-sheet[open]){margin-bottom:2px!important}
   .profile-edit-bottom-sheet{
-    z-index:1301!important;bottom:var(--wird-bottom-nav-height)!important;margin-bottom:2px!important;
+    z-index:1301!important;bottom:var(--wird-bottom-nav-height)!important;
     max-height:min(80dvh,calc(100dvh - var(--wird-bottom-nav-height) - 12px));
   }
   body:has(.lesson-bottom-sheet[open])::before{
