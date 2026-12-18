@@ -64,7 +64,8 @@ test('WIRD-096 rejects raw backend/runtime errors and requires designed Coming s
   assert.match(matrix, /Coming soon copy/)
   assert.match(app, /friendlyUiError/)
   const releaseShell = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8')
-  assert.match(releaseShell, /الواجهة سليمة · Supabase\/الوظائف: بانتظار قرار المالك/)
+  assert.match(releaseShell, /en\?'Static app OK':'الواجهة سليمة'/)
+  assert.doesNotMatch(releaseShell, /Supabase Functions: BLOCKED-OWNER|Supabase\/الوظائف: بانتظار قرار المالك/)
 })
 
 test('WIRD-097 preserves the existing 390px role, theme, drawer, and shell acceptance matrix', () => {
