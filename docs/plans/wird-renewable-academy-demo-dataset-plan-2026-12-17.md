@@ -248,3 +248,13 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - Existing authenticated admin editing path and stored plan prices remain authoritative and unchanged.
 - Worker secret generation and setting are silent with respect to secret value; only existence/status is logged.
 - Owner-managed live credentials already configured are not requested again. Any remaining account/session or owner-only access limitation is recorded as `BLOCKED-OWNER` without fabricating credentials.
+
+
+## Execution evidence — public plans and OS207 secret (2026-12-18)
+- Applied Supabase migration version `20261218013804` (`public_academy_plans_anon_schema_access`) to `xcgyepborwglivrmyyto`.
+- Read-back confirmed the RPC's existing ACL was already explicitly `anon=X` and `authenticated=X`; only schema USAGE was missing. The migration grants schema USAGE to `anon` and explicitly grants EXECUTE on the one RPC. No table privileges, RLS changes, or plan data writes.
+- Executed the function inside `SET LOCAL ROLE anon`; it returned exactly the three active admin-managed rows (8 / USD 40, 12 / USD 55 featured, 16 / USD 70). Direct anon SELECT on the plans table remains absent.
+- Updated the clean bootstrap schema and added SQL contract coverage for the RPC-only boundary.
+- Workflow run `50202870774` completed SUCCESS. Its secure Supabase Management API check found `OS207_WORKER_SECRET` already present, so it did not rotate or overwrite it. The name is verified present; no secret value was retrieved or printed.
+- Real authenticated HTTP invocation of the OS207 worker and queue processing is still not proven by that existence check; keep that distinct from secret presence.
+- Supabase security advisors also reported the expected warning that this intentionally public `SECURITY DEFINER` RPC is executable by anon. The function body was inspected: empty search_path, schema-qualified table references, active-only rows and selected catalogue columns. Unrelated advisor findings were not changed.
