@@ -294,3 +294,9 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - The admin postponements English route exposed hardcoded Arabic labels: pending status `طلب جديد`, current/proposed time labels, and `السبب:`. These were real untranslated UI strings.
 - Replace those labels in the admin route with the existing bilingual `uiText()` helper. Classify only the seeded postponement reason sentence as sample data; keep the labels themselves under the strict localization check.
 - No postponement decisions, session dates, user data, auth, pricing, secrets, migrations, deployment settings, or PR #200 changes.
+
+
+## Exact-head CI correction — smoke assertion for bilingual teacher postponement status (2026-12-18)
+- `npm run check` failed because `smoke-check.mjs` still expected the old raw Arabic string ternary for teacher postponement outcomes. The actual route now uses `uiText()` for status labels and language-specific English/Arabic labels for current time, proposed time, and reason.
+- Update the smoke contract to assert the current bilingual implementation and retain deduplicated teacher-scoped postponement coverage. No product behavior changed in this correction.
+- No data, auth, roles, prices, secrets, migrations, deployment settings, or PR #200 changes.
