@@ -106,7 +106,7 @@ test('post-deploy live audit discovers every visible same-role destination at 39
   assert.match(matrix, /same-role/);
   assert.match(matrix, /LIVE ROLE SCREEN MATRIX/);
   assert.match(matrix, /documentWidth > viewport\.width/);
-  assert.match(matrix, /bottomNav\.visible/);
+  assert.match(matrix, /bottomNav\?\.visible/);
   assert.match(matrix, /runtimeErrors/);
   assert.match(matrix, /demo_visual_only/);
   const liveWorkflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8');
