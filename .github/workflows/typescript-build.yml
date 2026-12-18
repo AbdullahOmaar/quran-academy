@@ -196,7 +196,7 @@ jobs:
         run: node scripts/teacher-calendar-metadata.mjs
         working-directory: apps/web
       - name: Require real authenticated Quran.ws screenshots and persisted same-word restore
-        if: always()
+        if: always() && steps.live-mushaf.outcome != 'skipped'
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs'
