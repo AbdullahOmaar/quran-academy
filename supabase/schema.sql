@@ -2077,6 +2077,7 @@ as $$
  where a.slug=p_academy_slug and p.is_active order by p.sort_order,p.created_at;
 $$;
 revoke all on function quran_academy.public_academy_plans(text) from public;
+grant usage on schema quran_academy to anon;
 grant execute on function quran_academy.public_academy_plans(text) to anon,authenticated;
 
 
