@@ -88,7 +88,8 @@ test('every literal Arabic Empty title and description has an English pair', () 
 })
 
 test('Empty renders copy from the active language and preserves Arabic as the source language', () => {
-  assert.match(app, /const description=localizeEmptyText\(language,desc\.trim\(\)\)\|\|localizeEmptyText\(language,fallback\)\|\|fallback/)
+  assert.match(app, /const description=desc\.trim\(\)\|\|fallback/)
+  assert.match(app, /const fallback=language==='en'\?'More details will appear here when available\.'/)
   assert.match(app, /localizeEmptyText\(language,title\)/)
   assert.match(app, /localizeEmptyText\(language,desc\.trim\(\)\)/)
   assert.match(i18n, /language === 'en' \? \(emptyStateEnglish\[value\] \?\? value\) : value/)
