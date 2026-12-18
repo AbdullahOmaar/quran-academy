@@ -220,3 +220,9 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - Build run `50200369888` passed the full build/check, the three-role journey, all 390px Bottom Sheet geometry/scroll checks, accessibility checks, and role-route captures up to the strict localization matrix. The Arabic admin sessions route then flagged `Google Meet` and `Zoom`.
 - These are provider brand names in the meeting-provider selector, not untranslated interface instructions. Classify only these two exact names as `brand_name` in the English-fragment allowlist; do not loosen the scanner or translate/alter provider identifiers.
 - All other Arabic/English route checks remain strict. No production data, auth, permissions, pricing, secrets, deployment settings, or PR #200 changes. Re-run the complete workflow on the same PR branch.
+
+
+## Exact-head CI correction — align localization contract test with allowed provider brands (2026-12-18)
+- The follow-up `npm run check` correctly caught a stale contract assertion: it required the Arabic-route English allowlist to be empty, while the documented allowlist policy explicitly permits product/provider brand names. The only two entries are `Google Meet` and `Zoom`, both classified `brand_name` and both visible in the meeting-provider selector.
+- Update the contract to require exactly these two provider-brand entries and assert their `brand_name` category. This preserves the rule that static interface labels must be translated and prevents arbitrary English text from being allowlisted.
+- No app UI, product behavior, data, auth, pricing, secrets, deployment settings, or PR #200 changes.
