@@ -276,3 +276,9 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - The current build workflow correctly maps `LIVE_DEMO_MUSHAF_SESSION_ID` from GitHub Actions secrets into the authenticated Mushaf check. The live script reads it through `process.env.LIVE_DEMO_MUSHAF_SESSION_ID?.trim()` and scopes the check to that session when supplied.
 - The realtime contract test was stale: it searched for a quoted string literal instead of the environment property access, causing OS-213..215 validation to fail despite the workflow wiring being present. Update the assertion to match the actual property access and retain the exact owner-session filtering assertion.
 - No live credentials were requested or modified. No data, auth, migration, deployment settings, or PR #200 changes.
+
+
+## Exact-head CI diagnostic — distinguish Supabase login rejection from missing response (2026-12-18)
+- Authenticated Mushaf verification had all four student/teacher email/password environment variables present, but its browser wait filtered only HTTP 200 responses and timed out after 15 seconds. That hid whether Supabase Auth returned a non-200 response.
+- Change the verifier to wait for any `/auth/v1/token` POST, then report only the HTTP status if it is not 200. Never log request bodies, email, password, token, or response payload. This makes the next exact-head CI run diagnostic without weakening authentication checks.
+- Owner credentials are not requested again or modified. No account/data changes, no migrations, no deployment changes, and no PR #200 changes.
