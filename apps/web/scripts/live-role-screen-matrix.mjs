@@ -97,7 +97,7 @@ for (const viewport of viewports) {
           main: rect ? { left: rect.left, right: rect.right, width: rect.width, height: rect.height } : null,
           visibleTextLength: visibleText.length,
           bottomNav: nav ? { visible: getComputedStyle(nav).display !== 'none' && getComputedStyle(nav).visibility !== 'hidden', top: navRect?.top, bottom: navRect?.bottom } : null,
-          openSheets: document.querySelectorAll('details.form-disclosure[open], .profile-edit-bottom-sheet:visible').length,
+          openSheets: document.querySelectorAll('details.form-disclosure[open], .profile-edit-bottom-sheet').length,
           alerts
         };
       });
