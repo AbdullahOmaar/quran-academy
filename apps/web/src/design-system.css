@@ -1342,21 +1342,14 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 
 
 
-/* Nusuk-informed role shell refinement; existing Wird semantic tokens stay authoritative. */
-.app-topbar{min-height:68px;background:var(--wird-surface);border-bottom:1px solid var(--wird-border)}
-.app-topbar .top-actions{gap:10px}
-.app-topbar .top-avatar-button{width:40px;height:40px;border:2px solid var(--wird-border);border-radius:50%}
-.app-topbar .top-icon,.app-topbar .top-translate-toggle{width:40px;height:40px;border-radius:11px;color:var(--wird-muted)}
+
+/* Nusuk-informed app shell refinement, using existing Wird semantic tokens. */
+.app-topbar{background:var(--wird-surface);border-bottom:1px solid var(--wird-border)}
+.app-topbar .top-actions{gap:9px}
+.app-topbar .top-avatar-button{border:2px solid var(--wird-border);border-radius:50%}
 .app-topbar .notification-wrap .notification-dot{background:#c6a56b}
 #academy-drawer.sidebar{background:var(--wird-surface);border-color:var(--wird-border)}
-#academy-drawer .side-user{margin:12px 0;padding:12px;border:1px solid var(--wird-border);border-radius:14px;background:var(--wird-soft)}
-#academy-drawer .drawer-avatar-button{width:46px;height:46px;border-radius:50%}
-#academy-drawer .side-nav{gap:4px}
-#academy-drawer .side-nav a{min-height:44px;height:auto;border-radius:10px}
+#academy-drawer .side-user{border:1px solid var(--wird-border);border-radius:12px;background:var(--wird-soft)}
+#academy-drawer .side-nav a{min-height:44px;height:auto;border-radius:9px}
 #academy-drawer .side-nav a.selected{background:var(--wird-soft);color:var(--wird-focus);box-shadow:inset 3px 0 #c6a56b}
-#academy-drawer .drawer-tools{border-color:var(--wird-border)}
-.dashboard-content{background:transparent}
-.stat-card,.panel{background:var(--wird-surface);border-color:var(--wird-border);border-radius:15px}
-.panel-head{border-bottom:1px solid var(--wird-border)}
 :where(.app-topbar button,#academy-drawer button,#academy-drawer a):focus-visible{outline:2px solid var(--wird-focus);outline-offset:2px}
-@media(max-width:720px){.app-topbar{min-height:60px}.app-topbar .top-actions{gap:6px}.app-topbar .top-avatar-button,.app-topbar .top-icon,.app-topbar .top-translate-toggle{width:36px;height:36px}.stat-card,.panel{border-radius:12px}}
