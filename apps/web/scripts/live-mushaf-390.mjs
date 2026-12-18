@@ -143,7 +143,7 @@ try {
   const shared = studentSessions.filter(studentSession => teacherSessions.some(teacherSession => teacherSession.id === studentSession.id))
   const session = requestedSessionId
     ? shared.find(row => row.id === requestedSessionId && ['planned', 'active'].includes(row.status))
-    : null
+    : shared.find(row => ['planned', 'active'].includes(row.status))
   if (!session) throw new Error(`No shared planned/active teacher/student session was visible to both authenticated roles${requestedSessionId ? ' for LIVE_DEMO_MUSHAF_SESSION_ID' : ''}; no session was created or modified.`)
   if (!session.teacher_id || !session.student_id) throw new Error('Shared active session is missing its assigned teacher/student IDs')
 
