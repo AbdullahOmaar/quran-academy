@@ -101,7 +101,7 @@ function Footer(){const {t}=useAcademyLanguage();return <footer className="foote
 
 function HomePage(){const {language,t}=useAcademyLanguage();useEffect(()=>{void recordPublicHomeEvent('home_view')},[]);return <div className="public-page" dir={language==='ar'?'rtl':'ltr'}><PublicHeader/><main>
   <section className="landing-hero">
-    <div className="hero-pattern"/>
+    
     <div className="wrap landing-grid">
       <div className="landing-copy"><span className="eyebrow">{t('public.homeEyebrow')}</span>
         <h1>{language==='ar'?<>رحلتك مع القرآن<br/><em>تبدأ بوِرد</em></>:<>{'Your Quran journey'}<br/><em>{'starts with Wird'}</em></>}</h1>
@@ -110,7 +110,7 @@ function HomePage(){const {language,t}=useAcademyLanguage();useEffect(()=>{void 
         <div className="landing-assurance"><ShieldCheck size={17}/><span>{t('public.trust')}</span></div>
       </div>
       <div className="landing-art">
-        <div className="art-frame"><div className="art-glow"/><div className="quran-stand"><WirdMushafMark size="hero"/></div><div className="art-verse">وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</div><span className="art-deco deco-a">۞</span><span className="art-deco deco-b">✧</span></div>
+        <div className="art-frame"><div className="quran-stand"><WirdMushafMark size="hero"/></div><div className="art-verse">وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</div></div>
         <div className="art-note"><span><BookMarked size={21}/></span><div><b>{t('public.artTitle')}</b><small>{t('public.artSubtitle')}</small></div></div>
       </div>
     </div>
