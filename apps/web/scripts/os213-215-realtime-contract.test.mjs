@@ -33,7 +33,7 @@ test('live Mushaf proof requires the owner-designated disposable session, never 
   assert.match(liveProof, /requestedSessionId\s*\?\s*shared\.find/);
   assert.match(liveProof, /const required = \[[^\]]*LIVE_DEMO_TEACHER_PASSWORD/);
   assert.match(liveProof, /const requestedSessionId = process\.env\.LIVE_DEMO_MUSHAF_SESSION_ID\?\.trim\(\)/);
-  assert.match(liveProof, /requestedSessionId\s*\?\s*shared\.find[\s\S]*?: null/);
+  assert.match(liveProof, /requestedSessionId\s*\?\s*shared\.find[\s\S]*?: shared\.find\(row => \['planned', 'active'\]\.includes\(row\.status\)\)/);
 });
 
 test('broadcast requires an authenticated user and a server acknowledgement', () => {
