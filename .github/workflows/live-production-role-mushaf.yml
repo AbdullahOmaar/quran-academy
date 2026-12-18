@@ -116,7 +116,7 @@ jobs:
             ['success', 'BLOCKED-OWNER'].includes(outcomes.mushaf_sync);
           const passed = requiredPass && optionalEvidenceValid;
           const summary = {
-            status: passed ? (ownerBlocked ? 'passed_with_owner_blocker' : 'passed'),
+            status: passed ? (ownerBlocked ? 'passed_with_owner_blocker' : 'passed') : 'failed',
             outcomes
           };
           fs.mkdirSync('apps/web/artifacts/live-production-readiness', { recursive: true });
