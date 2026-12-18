@@ -26,7 +26,7 @@ body[data-theme="dark"] .overview-dashboard-card>b{color:var(--card-text,#e7f0e9
 body[data-theme="dark"] .overview-dashboard-card>small,body[data-theme="dark"] .overview-dashboard-card>span{color:var(--card-muted,#a8b9af)}
 
 /* User cards reveal profile details on press; the closed card stays general-info only. */
-.person-profile-card,.student-profile-card{display:block;min-width:0;margin:0 0 12px;border:1px solid var(--card-border,#e8eae4);border-radius:15px;background:var(--card-bg,#fff);overflow:hidden;transition:border-color .18s ease,box-shadow .18s ease}
+.person-profile-card,.student-profile-card{display:block;min-width:0;margin:0 0 12px;border:1px solid var(--card-border,#e8eae4);border-radius:15px;background:var(--card-bg,#fff);overflow:hidden}
 .person-profile-summary,.student-profile-card>summary,.student-profile-summary{display:flex;align-items:center;gap:13px;min-height:72px;padding:14px 16px;cursor:pointer;list-style:none}
 .person-profile-summary{width:100%;border:0;background:transparent;color:inherit;text-align:inherit;font:inherit}
 .student-profile-summary{width:100%;border:0;background:transparent;text-align:inherit;color:inherit;font:inherit;flex-wrap:wrap;min-height:112px}
