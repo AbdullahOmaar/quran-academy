@@ -23,7 +23,8 @@ test('post-deploy Mushaf status requires an explicit persisted PASS summary', ()
   assert.match(workflow, /mushafEvidence\?\.status === 'passed'/);
   assert.match(workflow, /mushafEvidence\?\.status === 'blocked_missing_owner_managed_credentials'/);
   assert.match(workflow, /'failed_or_no_evidence'/);
-  assert.match(workflow, /adminPricingOutcome/);\n  assert.match(workflow, /passed_with_owner_blocker/);\n  assert.match(workflow, /requiredPass && optionalEvidenceValid/);
+  assert.match(workflow, /adminPricingOutcome/);
+  assert.match(workflow, /passed_with_owner_blocker/);\n  assert.match(workflow, /requiredPass && optionalEvidenceValid/);
   assert.doesNotMatch(workflow, /process\.env\.MUSHAF_OUTCOME\s*\|\|/);
 });
 
