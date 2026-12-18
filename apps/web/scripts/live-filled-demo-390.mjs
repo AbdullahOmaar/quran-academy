@@ -273,7 +273,7 @@ async function verifyLiveLesson(role,identity){
 async function verifyLiveHomework(role,authUserId){
  if(!authUserId)throw new Error(role.key+' is missing a verified Supabase user id.');
  const responsePromise=page.waitForResponse(response=>
-  response.url().includes('/rest/v1/homework_assignments')&&response.request().method()==='GET',
+  response.url().includes('/rest/v1/homework_assignments_with_state')&&response.request().method()==='GET',
   {timeout:15000}
  );
  const progressPromise=page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/halaqa_learning_progress')&&r.request().method()==='POST',{timeout:15000});
@@ -284,7 +284,7 @@ async function verifyLiveHomework(role,authUserId){
  await page.locator('body').waitFor({state:'visible',timeout:15000});
  await page.waitForFunction(()=>document.body.innerText.trim().length>80,{timeout:15000});
  const response=await responsePromise;
- if(!response.ok())throw new Error(role.key+' homework_assignments read failed with HTTP '+response.status());
+ if(!response.ok())throw new Error(role.key+' homework_assignments_with_state read failed with HTTP '+response.status());
  const rows=await response.json();
  const [progressResponse,errorsResponse]=await Promise.all([progressPromise,errorsPromise]);
  if(!progressResponse.ok()||!errorsResponse.ok())throw new Error(role.key+' WIRD-027/026 API read failed: progress '+progressResponse.status()+', errors '+errorsResponse.status());
@@ -303,7 +303,7 @@ async function verifyLiveHomework(role,authUserId){
  }
  await page.screenshot({path:path.join(out,role.key+'-learning-progress-live-390.png'),fullPage:true});
  if(!Array.isArray(rows)||rows.length===0)
-  throw new Error(role.key+' authenticated account returned no real homework_assignments rows; no local/demo fixture is accepted.');
+  throw new Error(role.key+' authenticated account returned no real homework_assignments_with_state rows; no local/demo fixture is accepted.');
  const visibleRows=rows.filter(row=>row?.title&&row.id);
  let visibleTitle='';
  for(const row of visibleRows){
@@ -314,17 +314,17 @@ async function verifyLiveHomework(role,authUserId){
  const openForms=await page.locator('details.form-disclosure[open]').count();
  if(openForms)throw new Error(role.key+' learning screen opened a form by default.');
  if(role.key==='student'){
-  const unsubmitted=visibleRows.find(row=>!(row.homework_submissions||[]).length);
+  const unsubmitted=visibleRows.find(row=>['assigned','overdue','needs_revision'].includes(row.lifecycle_status));
   if(unsubmitted){
    const answer=page.locator('textarea[placeholder*="اكتب إجابتك"], textarea[placeholder*="Write your answer"]');
    if(!(await answer.count())||!(await answer.first().isVisible()))
     throw new Error('Student assignment is present, but the real homework answer field is not visible.');
   }else{
-   const submitted=visibleRows.some(row=>(row.homework_submissions||[]).length>0);
+   const submitted=visibleRows.some(row=>['submitted','reviewed'].includes(row.lifecycle_status));
    if(!submitted)throw new Error('Student account has no assignment with a verifiable submission state.');
   }
  }else if(role.key==='teacher'){
-  const hasSubmission=visibleRows.some(row=>(row.homework_submissions||[]).length>0);
+  const hasSubmission=visibleRows.some(row=>['submitted','reviewed'].includes(row.lifecycle_status));
   if(hasSubmission&&!(await page.getByRole('button',{name:/اعتماد التسليم|Approve submission/}).count()))
    throw new Error('Teacher has submitted homework data but no review action is rendered.');
  }
