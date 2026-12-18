@@ -5,8 +5,8 @@ import path from 'node:path'
 const origin = (process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '')
 const output = path.resolve('artifacts/live-mushaf-390')
 await fs.mkdir(output, { recursive: true })
-// The session selector is optional: when absent, use the first shared planned/active session.
-const required = ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD']
+// A dedicated disposable session is required: never mutate an arbitrary real lesson during a sync proof.
+const required = ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD', 'LIVE_DEMO_MUSHAF_SESSION_ID']
 const missing = required.filter(key => !process.env[key]?.trim())
 if (missing.length) {
   await fs.writeFile(path.join(output, 'summary.json'), JSON.stringify({
@@ -143,7 +143,7 @@ try {
   const shared = studentSessions.filter(studentSession => teacherSessions.some(teacherSession => teacherSession.id === studentSession.id))
   const session = requestedSessionId
     ? shared.find(row => row.id === requestedSessionId && ['planned', 'active'].includes(row.status))
-    : shared.find(row => ['planned', 'active'].includes(row.status))
+    : null
   if (!session) throw new Error(`No shared planned/active teacher/student session was visible to both authenticated roles${requestedSessionId ? ' for LIVE_DEMO_MUSHAF_SESSION_ID' : ''}; no session was created or modified.`)
   if (!session.teacher_id || !session.student_id) throw new Error('Shared active session is missing its assigned teacher/student IDs')
 
