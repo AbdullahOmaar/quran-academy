@@ -270,3 +270,9 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - The 390px admin role journey and all route captures passed. The final English-mode localization audit failed because two real Arabic owner-authored values in the pending-postponements list (student name and session title) were scanned as static UI labels.
 - Update the audit clone to exclude both dynamic session summary rows and `.compact-row` postponement records before scanning static labels. Keep the actual page unchanged and keep strict localization checks for all static dashboard labels and all other route content.
 - No product data, UI behavior, roles, auth, prices, secrets, production settings, or PR #200 changes.
+
+
+## Exact-head CI correction — owner Mushaf session selector contract (2026-12-18)
+- The current build workflow correctly maps `LIVE_DEMO_MUSHAF_SESSION_ID` from GitHub Actions secrets into the authenticated Mushaf check. The live script reads it through `process.env.LIVE_DEMO_MUSHAF_SESSION_ID?.trim()` and scopes the check to that session when supplied.
+- The realtime contract test was stale: it searched for a quoted string literal instead of the environment property access, causing OS-213..215 validation to fail despite the workflow wiring being present. Update the assertion to match the actual property access and retain the exact owner-session filtering assertion.
+- No live credentials were requested or modified. No data, auth, migration, deployment settings, or PR #200 changes.
