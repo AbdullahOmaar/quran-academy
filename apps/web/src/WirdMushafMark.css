@@ -5,8 +5,6 @@
 .wird-mushaf-cover{fill:#104638;stroke:#c6a56b;stroke-width:3}
 .wird-mushaf-page{fill:#f8f5e9;stroke:#c6a56b;stroke-width:1.4;animation:wird-page 5s ease-in-out infinite alternate}
 .wird-mushaf-loader{display:inline-flex;align-items:center;gap:9px}
-.wird-mushaf-loader-label{font-size:11px;font-weight:600}
-.wird-mushaf-loader-dots i{display:inline-block;width:4px;height:4px;margin-inline:2px;border-radius:50%;background:#c6a56b;animation:wird-dot 1s infinite}
+.wird-mushaf-loader-dots i{display:inline-block;width:4px;height:4px;margin-inline:2px;border-radius:50%;background:#c6a56b}
 @keyframes wird-page{to{transform:rotateY(2deg)}}
-@keyframes wird-dot{50%{opacity:.3;transform:translateY(-2px)}}
-@media(prefers-reduced-motion:reduce){.wird-mushaf-mark *,.wird-mushaf-loader-dots i{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.wird-mushaf-mark *{animation:none!important}}
