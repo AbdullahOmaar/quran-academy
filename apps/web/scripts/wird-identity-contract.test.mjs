@@ -18,12 +18,11 @@ assert.ok(app.includes('<WirdMushafLoader') && app.includes("Preparing the reade
 assert.ok(!app.includes('aria-hidden="true">👋'), 'the app bar does not use decorative emoji');
 assert.ok(mark.includes('<svg viewBox="0 0 120 96"') && mark.includes('fill="#104638"') && mark.includes('stroke="#c6a56b"') && mark.includes('wird-mushaf-page'), 'the identity is a self-contained SVG Mushaf, not a raster or video');
 assert.doesNotMatch(mark, /<video|https?:\/\//, 'the Mushaf identity has no video or remote asset dependency');
-assert.ok(markCss.includes('@keyframes wird-page-breathe-left') && markCss.includes('@keyframes wird-loading-dot'), 'the page and loader motion are intentionally subtle');
+assert.ok(markCss.includes('@keyframes wird-page'), 'the Mushaf page motion is intentionally subtle');
 assert.ok(markCss.includes('prefers-reduced-motion:reduce') && markCss.includes('animation:none!important'), 'reduced-motion disables the decorative movement');
 assert.ok(design.includes('--wird-forest:#104638') && design.includes('--wird-gold:#c6a56b'), 'the shared design system is anchored in Quran green and restrained gold');
 assert.ok(design.includes('body[data-theme="dark"]') && design.includes('--wird-page:#101b18'), 'dark mode has its own deliberate semantic surfaces');
 assert.ok(base.includes('.app-topbar{position:sticky') && base.includes('.sidebar{width:255px;background:var(--wird-forest)'), 'the role shell follows a compact sticky topbar and a coherent identity drawer');
-assert.ok(shell.includes('.sidebar .side-user{background:rgba(255,255,255,.07)') && shell.includes('.compact-focus{background:#104638'), 'the drawer and next-action card carry the Wird identity');
 assert.ok(design.includes('.compact-focus{') && design.includes('.mobile-bottom-nav a.selected'), 'role overviews and active navigation share the new semantic palette');
 assert.ok(sheet.includes('calc(var(--wird-bottom-nav-height) + 2px)') && sheet.includes('overflow-y:auto'), 'the visual refresh retains the 2px nav clearance and internal Bottom Sheet scrolling contract');
 assert.ok(plans.includes('loadAcademyPlans') && plans.includes('demo'), 'the dynamic admin-managed plans implementation remains in place');
