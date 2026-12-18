@@ -57,8 +57,8 @@ test('each role keeps its own canonical home route for the drawer', () => {
 });
 
 test('desktop role tour preserves route screenshot and structured metrics before any failing assertion', () => {
-  assert.match(desktop, /const evidenceName = label\\.replaceAll\\('\\/', '- '\)/);
-  assert.match(desktop, /await page\\.screenshot\\(\\{ path: path\\.join\\(out, screenshot\\), fullPage: true \\}\\)/);
-  assert.match(desktop, /LIVE DESKTOP ROLE METRICS/);
-  assert.match(desktop, /JSON\\.stringify\\(routeEvidence, null, 2\\)/);
+  assert.ok(desktop.includes("const evidenceName = label.replaceAll('/', '-')"));
+  assert.ok(desktop.includes("await page.screenshot({ path: path.join(out, screenshot), fullPage: true })"));
+  assert.ok(desktop.includes("LIVE DESKTOP ROLE METRICS"));
+  assert.ok(desktop.includes("JSON.stringify(routeEvidence, null, 2)"));
 });
