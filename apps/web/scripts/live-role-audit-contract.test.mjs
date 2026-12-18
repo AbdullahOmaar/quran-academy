@@ -69,7 +69,7 @@ test('compact mobile sheets scroll internally and remain above the persistent na
 });
 test('each role keeps its own canonical home route for the drawer', () => {
   for (const role of ['student', 'teacher', 'admin']) {
-    assert.match(navigation, new RegExp(role + ': \\\\['));
+    assert.ok(navigation.includes(role + ': ['));
     assert.match(navigation, new RegExp("key: 'overview', path: '/" + role + "'"));
   }
 });
