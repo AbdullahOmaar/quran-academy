@@ -80,10 +80,19 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
+          let mushafEvidence = null;
+          try {
+            mushafEvidence = JSON.parse(fs.readFileSync('artifacts/live-mushaf-390/summary.json', 'utf8'));
+          } catch {}
+          const mushafOutcome = mushafEvidence?.status === 'passed'
+            ? 'success'
+            : mushafEvidence?.status === 'blocked_missing_owner_managed_credentials'
+              ? 'BLOCKED-OWNER'
+              : process.env.MUSHAF_OUTCOME || 'not_run';
           const outcomes = {
             roles_390: process.env.ROLE_390_OUTCOME || 'not_run',
             roles_1440: process.env.ROLE_1440_OUTCOME || 'not_run',
-            mushaf_sync: process.env.MUSHAF_OUTCOME || 'not_run'
+            mushaf_sync: mushafOutcome
           };
           const passed = Object.values(outcomes).every(value => value === 'success');
           const summary = { status: passed ? 'passed' : 'BLOCKED-OWNER-or-failed', outcomes };
