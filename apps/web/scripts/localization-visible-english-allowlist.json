@@ -4,15 +4,12 @@
     "baseCommit": "1209a69f9914508f100e4fed85b2ce5477539014",
     "batch": "WIRD-093..097",
     "viewport": 390,
-    "roles": [
-      "student",
-      "teacher",
-      "admin"
-    ],
+    "roles": ["student", "teacher", "admin"],
     "language": "ar"
   },
   "classifications": {
     "Google Meet": "brand_name",
+    "Supabase": "brand_name",
     "Zoom": "brand_name"
   }
 }
