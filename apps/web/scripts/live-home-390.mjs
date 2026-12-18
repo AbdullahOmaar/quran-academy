@@ -165,9 +165,9 @@ try {
       const liveIndex = await page.request.get(origin + '/?__wird_post_deploy=' + Date.now() + '-' + attempt, { timeout: 20000 });
       if (liveIndex.ok()) {
         const html = await liveIndex.text();
-        const commitMatch = html.match(/<meta\\b[^>]*\\bname=["']wird-build-commit["'][^>]*\\bcontent=["']([0-9a-f]{40})["']/i);
+        const commitMatch = html.match(/<meta\b[^>]*\bname=["']wird-build-commit["'][^>]*\bcontent=["']([0-9a-f]{40})["']/i);
         observedCommit = commitMatch?.[1] || '';
-        observedBundles = [...html.matchAll(/<script\\b[^>]*\\bsrc=(["'])(.*?)\\1/gi)].map(match => new URL(match[2], origin).pathname);
+        observedBundles = [...html.matchAll(/<script\b[^>]*\bsrc=(["'])(.*?)\1/gi)].map(match => new URL(match[2], origin).pathname);
         if (observedCommit === expectedCommit && observedBundles.length) {
           const asset = await page.request.get(origin + observedBundles[0], { timeout: 20000 });
           if (asset.ok()) { deployed = true; break; }
