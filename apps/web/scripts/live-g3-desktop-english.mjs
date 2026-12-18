@@ -152,13 +152,13 @@ async function setEnglish() {
   );
 }
 
-async function assertDesktop(label) {
+async function assertDesktop(label, roleHomeRoute) {
   await waitReady();
   // The drawer is intentionally closed by default; open it using the real avatar control.
   await page.locator('.top-avatar-button').click();
   await page.locator('#academy-drawer.sidebar.open').waitFor({ state: 'visible' });
   await page.locator('#academy-drawer .side-nav a').first().waitFor({ state: 'visible' });
-  const metrics = await page.evaluate(() => {
+  const metrics = await page.evaluate(expectedHomeRoute => {
     const root = document.documentElement;
     const top = document.querySelector('.app-topbar');
     const controls = ['.top-avatar-button', '.notification-wrap button', '.top-translate-toggle'].map(selector => top?.querySelector(selector));
@@ -186,16 +186,16 @@ async function assertDesktop(label) {
       appBarControls: controls.filter(Boolean).length,
       appBarOrder: !!order,
       drawerOpen,
-      navContainsOverview: nav.includes('Overview'),
+      navContainsRoleHome: navLinks.some(link => new URL(link.href).pathname === expectedHomeRoute),
       navLinksVisible,
       openForms: document.querySelectorAll('details.form-disclosure[open]').length,
       main: main ? { left: main.left, right: main.right, width: main.width } : null
     };
-  });
+  }, roleHomeRoute);
   if (metrics.width !== 1440 || metrics.documentWidth > 1440 || metrics.bodyWidth > 1440 ||
       metrics.lang !== 'en' || metrics.dir !== 'ltr' || metrics.bodyDir !== 'ltr' ||
       metrics.appBarControls !== 3 || !metrics.appBarOrder || !metrics.drawerOpen ||
-      !metrics.navContainsOverview || metrics.navLinksVisible < 1 || metrics.openForms !== 0 || !metrics.main ||
+      !metrics.navContainsRoleHome || metrics.navLinksVisible < 1 || metrics.openForms !== 0 || !metrics.main ||
       metrics.main.left < 0 || metrics.main.right > 1441) {
     throw new Error(label + ' live desktop English contract failed: ' + JSON.stringify(metrics));
   }
@@ -213,7 +213,7 @@ for (const role of roles) {
   for (const [name, route] of role.routes) {
     await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
     await waitReady();
-    const metrics = await assertDesktop(role.key + '/' + name);
+    const metrics = await assertDesktop(role.key + '/' + name, role.route);
     const screenshot = role.key + '-' + name + '-en-desktop-1440.png';
     await page.screenshot({ path: path.join(out, screenshot), fullPage: true });
     evidence.push({ role: role.key, route: name, screenshot, ...metrics });

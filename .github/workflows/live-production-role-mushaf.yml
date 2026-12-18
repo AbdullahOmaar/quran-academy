@@ -81,23 +81,41 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           let mushafEvidence = null;
+          let role390Evidence = null;
           try {
-            mushafEvidence = JSON.parse(fs.readFileSync('artifacts/live-mushaf-390/summary.json', 'utf8'));
+            mushafEvidence = JSON.parse(fs.readFileSync('apps/web/artifacts/live-mushaf-390/summary.json', 'utf8'));
           } catch {}
+          try {
+            role390Evidence = JSON.parse(fs.readFileSync('apps/web/artifacts/live-filled-demo-390/summary.json', 'utf8'));
+          } catch {}
+          // A zero exit code is not proof. Only a persisted same-word restore summary is PASS.
           const mushafOutcome = mushafEvidence?.status === 'passed'
             ? 'success'
             : mushafEvidence?.status === 'blocked_missing_owner_managed_credentials'
               ? 'BLOCKED-OWNER'
-              : process.env.MUSHAF_OUTCOME || 'not_run';
+              : 'failed_or_no_evidence';
+          const adminPricingOutcome = role390Evidence?.adminPlansEvidence?.status === 'live_admin_managed_prices'
+            ? 'success'
+            : role390Evidence?.adminPlansEvidence?.status === 'demo_mode_presentation_only'
+              ? 'BLOCKED-OWNER'
+              : 'failed_or_no_evidence';
           const outcomes = {
             roles_390: process.env.ROLE_390_OUTCOME || 'not_run',
             roles_1440: process.env.ROLE_1440_OUTCOME || 'not_run',
+            admin_pricing_edit: adminPricingOutcome,
             mushaf_sync: mushafOutcome
           };
-          const passed = Object.values(outcomes).every(value => value === 'success');
-          const summary = { status: passed ? 'passed' : 'BLOCKED-OWNER-or-failed', outcomes };
-          fs.mkdirSync('artifacts/live-production-readiness', { recursive: true });
-          fs.writeFileSync('artifacts/live-production-readiness/role-mushaf-outcomes.json', JSON.stringify(summary, null, 2) + '\\n');
+          const requiredPass = outcomes.roles_390 === 'success' && outcomes.roles_1440 === 'success';
+          const ownerBlocked = outcomes.admin_pricing_edit === 'BLOCKED-OWNER' || outcomes.mushaf_sync === 'BLOCKED-OWNER';
+          const optionalEvidenceValid = ['success', 'BLOCKED-OWNER'].includes(outcomes.admin_pricing_edit) &&
+            ['success', 'BLOCKED-OWNER'].includes(outcomes.mushaf_sync);
+          const passed = requiredPass && optionalEvidenceValid;
+          const summary = {
+            status: passed ? (ownerBlocked ? 'passed_with_owner_blocker' : 'passed') : 'failed',
+            outcomes
+          };
+          fs.mkdirSync('apps/web/artifacts/live-production-readiness', { recursive: true });
+          fs.writeFileSync('apps/web/artifacts/live-production-readiness/role-mushaf-outcomes.json', JSON.stringify(summary, null, 2) + '\n');
           console.log('LIVE ROLE/MUSHAF OUTCOMES ' + JSON.stringify(summary));
           if (!passed) process.exitCode = 1;
           NODE
