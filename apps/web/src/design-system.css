@@ -1339,5 +1339,5 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 /* WIRD-067: sidebar identity and brand metadata must meet the same mobile readability floor. */
 .sidebar small{font-size:12px!important;line-height:1.45}
 
-:root:not([data-theme="dark"]) :is(.admin-ops-card p span,.admin-ops-card>small,.compact-focus-line>span,.overview-dashboard-card>span){color:#52645a!important}
+:root:not([data-theme=dark]) .admin-ops-card :is(p span,small),:root:not([data-theme=dark]) :is(.compact-focus-line,.overview-dashboard-card)>span{color:#52645a!important}
 
