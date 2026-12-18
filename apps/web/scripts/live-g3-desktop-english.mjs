@@ -33,6 +33,16 @@ const waitReady = () => page.waitForFunction(() => {
   return !loader || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0';
 });
 
+async function waitDrawerFullyOpen() {
+  await page.locator('#academy-drawer.sidebar.open').waitFor({ state: 'visible' });
+  await page.waitForFunction(() => {
+    const drawer = document.querySelector('#academy-drawer.sidebar.open');
+    if (!drawer) return false;
+    const rect = drawer.getBoundingClientRect();
+    return rect.width >= 240 && rect.left >= -1 && rect.right <= window.innerWidth + 1;
+  }, null, { timeout: 7000 });
+}
+
 async function login(role) {
   const email = process.env['LIVE_DEMO_' + role.key.toUpperCase() + '_EMAIL']?.trim() || '';
   const password = process.env['LIVE_DEMO_' + role.key.toUpperCase() + '_PASSWORD'] || '';
@@ -160,7 +170,7 @@ async function assertDesktop(label, roleHomeRoute) {
     element.classList.contains('open') && element.getAttribute('aria-hidden') === 'false'
   );
   if (!drawerAlreadyOpen) await page.locator('.top-avatar-button').click();
-  await page.locator('#academy-drawer.sidebar.open').waitFor({ state: 'visible' });
+  await waitDrawerFullyOpen();
   await page.locator('#academy-drawer .side-nav a').first().waitFor({ state: 'visible' });
   const metrics = await page.evaluate(expectedHomeRoute => {
     const root = document.documentElement;
@@ -179,6 +189,9 @@ async function assertDesktop(label, roleHomeRoute) {
       return rect.width > 0 && rect.height > 0 && style.visibility === 'visible' && style.display !== 'none';
     }).length;
     const drawerOpen = !!drawer?.classList.contains('open') && drawer.getAttribute('aria-hidden') === 'false';
+    const drawerRect = drawer?.getBoundingClientRect();
+    const drawerFullyInViewport = !!drawerRect && drawerRect.width >= 240 &&
+      drawerRect.left >= -1 && drawerRect.right <= innerWidth + 1;
     const main = document.querySelector('.app-main')?.getBoundingClientRect();
     return {
       width: innerWidth,
@@ -190,6 +203,8 @@ async function assertDesktop(label, roleHomeRoute) {
       appBarControls: controls.filter(Boolean).length,
       appBarOrder: !!order,
       drawerOpen,
+      drawerFullyInViewport,
+      drawerBounds: drawerRect ? { left: drawerRect.left, right: drawerRect.right, width: drawerRect.width } : null,
       navContainsRoleHome: navLinks.some(link => new URL(link.href).pathname === expectedHomeRoute),
       navLinksVisible,
       openForms: document.querySelectorAll('details.form-disclosure[open]').length,
@@ -204,7 +219,7 @@ async function assertDesktop(label, roleHomeRoute) {
   console.log('LIVE DESKTOP ROLE METRICS ' + JSON.stringify(routeEvidence));
   if (metrics.width !== 1440 || metrics.documentWidth > 1440 || metrics.bodyWidth > 1440 ||
       metrics.lang !== 'en' || metrics.dir !== 'ltr' || metrics.bodyDir !== 'ltr' ||
-      metrics.appBarControls !== 3 || !metrics.appBarOrder || !metrics.drawerOpen ||
+      metrics.appBarControls !== 3 || !metrics.appBarOrder || !metrics.drawerOpen || !metrics.drawerFullyInViewport ||
       !metrics.navContainsRoleHome || metrics.navLinksVisible < 1 || metrics.openForms !== 0 || !metrics.main ||
       metrics.main.left < 0 || metrics.main.right > 1441) {
     throw new Error(label + ' live desktop English contract failed: ' + JSON.stringify(metrics));
@@ -228,7 +243,7 @@ for (const role of roles) {
     evidence.push({ role: role.key, route: name, ...metrics });
   }
   await page.locator('.top-avatar-button').click();
-  await page.locator('#academy-drawer.sidebar.open').waitFor({ state: 'visible' });
+  await waitDrawerFullyOpen();
   await page.locator('#academy-drawer .drawer-logout').click();
   await page.waitForURL(url => url.pathname === '/login', { timeout: 15000 });
 }
