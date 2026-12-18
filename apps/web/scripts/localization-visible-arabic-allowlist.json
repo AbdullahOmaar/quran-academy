@@ -93,6 +93,9 @@
     "شرح واضح وتصحيح دقيق مع تشجيع مستمر.": "sample_teacher_review",
     "متابعة ممتازة وخطة مراجعة واضحة.": "sample_teacher_review",
     "أسلوب هادئ وتدرج مناسب في نور البيان.": "sample_teacher_review",
-    "مراجعة الآيات ١–٥ مع تسجيل موضعي المد.": "sample_assignment_content"
+    "مراجعة الآيات ١–٥ مع تسجيل موضعي المد.": "sample_assignment_content",
+    "مراجعة الآيات 1–5 مع تسجيل موضعي المد.": "sample_assignment_content",
+    "تكرار الآيات 1–5 ثلاث مرات.": "sample_assignment_content",
+    "مراجعة الآيات 6–10.": "sample_assignment_content"
   }
 }
