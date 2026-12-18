@@ -88,5 +88,6 @@ test('post-deploy role matrix authenticates all three Supabase roles at both vie
 });
 test('Mushaf character motion animates its parts independently and respects reduced motion', () => {
   for (const fragment of ['wird-mushaf-page--left{transform-origin:right center;animation:wird-page-left', 'wird-mushaf-page--right{transform-origin:left center;animation:wird-page-right', '@keyframes wird-page-left', '@keyframes wird-page-right', 'wird-mushaf-ornament-glint', 'prefers-reduced-motion:reduce']) assert.ok(markCss.includes(fragment), 'Mushaf motion must include ' + fragment);
-  assert.ok(!/wird-mushaf-mark\\s*\\{[^}]*animation:/.test(markCss), 'the complete mark must not be animated as one image');
+  const markRule = markCss.split('.wird-mushaf-mark{')[1]?.split('}')[0] || '';
+  assert.ok(!markRule.includes('animation:'), 'the complete mark must not be animated as one image');
 });
