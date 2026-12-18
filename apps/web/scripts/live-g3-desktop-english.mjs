@@ -154,6 +154,10 @@ async function setEnglish() {
 
 async function assertDesktop(label) {
   await waitReady();
+  // The drawer is intentionally closed by default; open it using the real avatar control.
+  await page.locator('.top-avatar-button').click();
+  await page.locator('#academy-drawer.sidebar.open').waitFor({ state: 'visible' });
+  await page.locator('#academy-drawer .side-nav a').first().waitFor({ state: 'visible' });
   const metrics = await page.evaluate(() => {
     const root = document.documentElement;
     const top = document.querySelector('.app-topbar');
@@ -161,8 +165,16 @@ async function assertDesktop(label) {
     const order = controls.every(Boolean) &&
       (controls[0].compareDocumentPosition(controls[1]) & Node.DOCUMENT_POSITION_FOLLOWING) &&
       (controls[1].compareDocumentPosition(controls[2]) & Node.DOCUMENT_POSITION_FOLLOWING);
-    const navElement = document.querySelector('.side-nav');
+    const drawer = document.querySelector('#academy-drawer.sidebar');
+    const navElement = drawer?.querySelector('.side-nav');
     const nav = navElement?.textContent || '';
+    const navLinks = [...(navElement?.querySelectorAll('a') || [])];
+    const navLinksVisible = navLinks.filter(link => {
+      const rect = link.getBoundingClientRect();
+      const style = getComputedStyle(link);
+      return rect.width > 0 && rect.height > 0 && style.visibility === 'visible' && style.display !== 'none';
+    }).length;
+    const drawerOpen = !!drawer?.classList.contains('open') && drawer.getAttribute('aria-hidden') === 'false';
     const main = document.querySelector('.app-main')?.getBoundingClientRect();
     return {
       width: innerWidth,
@@ -173,19 +185,22 @@ async function assertDesktop(label) {
       bodyDir: document.body.dir,
       appBarControls: controls.filter(Boolean).length,
       appBarOrder: !!order,
+      drawerOpen,
       navContainsOverview: nav.includes('Overview'),
-      screenMenu: !!document.querySelector('.dashboard-content .screen-menu-toggle'),
+      navLinksVisible,
       openForms: document.querySelectorAll('details.form-disclosure[open]').length,
       main: main ? { left: main.left, right: main.right, width: main.width } : null
     };
   });
   if (metrics.width !== 1440 || metrics.documentWidth > 1440 || metrics.bodyWidth > 1440 ||
       metrics.lang !== 'en' || metrics.dir !== 'ltr' || metrics.bodyDir !== 'ltr' ||
-      metrics.appBarControls !== 3 || !metrics.appBarOrder || !metrics.navContainsOverview ||
-      !metrics.screenMenu || metrics.openForms !== 0 || !metrics.main ||
+      metrics.appBarControls !== 3 || !metrics.appBarOrder || !metrics.drawerOpen ||
+      !metrics.navContainsOverview || metrics.navLinksVisible < 1 || metrics.openForms !== 0 || !metrics.main ||
       metrics.main.left < 0 || metrics.main.right > 1441) {
     throw new Error(label + ' live desktop English contract failed: ' + JSON.stringify(metrics));
   }
+  await page.locator('.top-avatar-button').click();
+  await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'));
   return metrics;
 }
 
@@ -203,7 +218,8 @@ for (const role of roles) {
     await page.screenshot({ path: path.join(out, screenshot), fullPage: true });
     evidence.push({ role: role.key, route: name, screenshot, ...metrics });
   }
-  await page.locator('.screen-menu-toggle').click();
+  await page.locator('.top-avatar-button').click();
+  await page.locator('#academy-drawer.sidebar.open').waitFor({ state: 'visible' });
   await page.locator('#academy-drawer .drawer-logout').click();
   await page.waitForURL(url => url.pathname === '/login', { timeout: 15000 });
 }
