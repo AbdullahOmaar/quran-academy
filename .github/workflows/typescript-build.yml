@@ -163,7 +163,6 @@ jobs:
           LIVE_VERIFY_ADMIN_SHEET: 'true'
           LIVE_SHEET_FIXTURE_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
       - name: Capture authenticated live 390px demo or owner-secret blocker proof
-        continue-on-error: true
         env:
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
