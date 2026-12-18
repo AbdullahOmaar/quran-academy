@@ -192,6 +192,12 @@ async function assertDesktop(label, roleHomeRoute) {
       main: main ? { left: main.left, right: main.right, width: main.width } : null
     };
   }, roleHomeRoute);
+  const evidenceName = label.replaceAll('/', '-');
+  const screenshot = evidenceName + '-en-desktop-1440.png';
+  await page.screenshot({ path: path.join(out, screenshot), fullPage: true });
+  const routeEvidence = { label, screenshot, ...metrics };
+  fs.writeFileSync(path.join(out, evidenceName + '.json'), JSON.stringify(routeEvidence, null, 2) + '\\n');
+  console.log('LIVE DESKTOP ROLE METRICS ' + JSON.stringify(routeEvidence));
   if (metrics.width !== 1440 || metrics.documentWidth > 1440 || metrics.bodyWidth > 1440 ||
       metrics.lang !== 'en' || metrics.dir !== 'ltr' || metrics.bodyDir !== 'ltr' ||
       metrics.appBarControls !== 3 || !metrics.appBarOrder || !metrics.drawerOpen ||
@@ -214,9 +220,7 @@ for (const role of roles) {
     await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
     await waitReady();
     const metrics = await assertDesktop(role.key + '/' + name, role.route);
-    const screenshot = role.key + '-' + name + '-en-desktop-1440.png';
-    await page.screenshot({ path: path.join(out, screenshot), fullPage: true });
-    evidence.push({ role: role.key, route: name, screenshot, ...metrics });
+    evidence.push({ role: role.key, route: name, ...metrics });
   }
   await page.locator('.top-avatar-button').click();
   await page.locator('#academy-drawer.sidebar.open').waitFor({ state: 'visible' });
