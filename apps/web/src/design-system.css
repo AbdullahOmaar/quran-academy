@@ -1343,8 +1343,5 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 
 
 
-/* Demo-only admin inbox state: clear provenance, no false empty/error treatment. */
-.public-inquiry-demo-state{display:grid;gap:10px;padding:18px;border:1px solid var(--wird-border,#e1e7df);border-radius:16px;background:var(--wird-surface,#fffefa)}
-.public-inquiry-demo-state p{margin:0;color:var(--wird-muted,#687a70);font-size:13px;line-height:1.8}
-.public-inquiry-demo-state .feature-coming-soon{justify-self:start}
-:root[data-theme="dark"] .public-inquiry-demo-state{background:var(--wird-surface,#182230);border-color:var(--wird-border,#304052)}
+/* Demo inbox provenance; visual treatment reuses the existing panel system. */
+.public-inquiry-demo-state{display:grid;gap:10px;padding:18px}
