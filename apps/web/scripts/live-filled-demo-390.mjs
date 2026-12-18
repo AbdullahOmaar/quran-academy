@@ -239,7 +239,7 @@ async function verifyLiveLesson(role,identity){
   const sessions=await sessionsResponse.json();
   if(!Array.isArray(sessions))throw new Error('Supabase sessions response was not an array.');
   const roleScopedSessions=sessions.filter(row=>role.key==='student'?row.student_id===identity.id:role.key==='teacher'?row.teacher_id===identity.id:true);
-  const isDemoSession=row=>/(?:\\bDEMO\\b|لا تمثل حصة فعلية|not a real class)/i.test(String(row?.title||''));
+  const isDemoSession=row=>/(?:DEMO|حصة تجريبية|لا تمثل حصة فعلية|not a real class)/i.test(String(row?.title||''));
   const demoSessions=roleScopedSessions.filter(isDemoSession);
   const realSessions=roleScopedSessions.filter(row=>row?.id&&row?.title&&!isDemoSession(row));
   if(!realSessions.length){
