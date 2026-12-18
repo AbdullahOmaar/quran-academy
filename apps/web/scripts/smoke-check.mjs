@@ -82,9 +82,9 @@ assert.ok(app.includes('selectedChatMessages.map((raw,index)') && app.includes('
 assert.ok(app.includes("people.find(p=>p.email===email.trim()&&p.active!==false)"),'Accounts created by admin must be eligible for demo login')
 console.log('PASS: shared user roster, admin operation records, login and live chat preview are checked.')
 
-assert.ok(app.includes("const canSaveRecitation=false") && app.includes("تسجيل نتيجة التسميع التفصيلية قريبًا بعد اعتماد معايير التقييم") && !app.includes("enqueueAcademyOperation('recitation.submit'"),'Unapproved recitation scoring must remain a designed coming-soon state and must not submit invented scores')
+assert.ok(app.includes("enqueueAcademyOperation('recitation.submit'") && app.includes('memorizationScore') && app.includes('tajweedScore') && app.includes('fluencyScore') && app.includes('focusScore') && app.includes("receipt.status==='applied'"),'Recitation assessment must submit the four existing score dimensions and show saved state only after an applied worker receipt')
 assert.ok(app.includes('waitForAcademyOperation(pending.operationId)') && app.includes("receipt.status==='applied'"),'Teacher attendance is visible as saved only after the exact worker receipt is applied')
-console.log('PASS: recitation scoring remains owner-gated and attendance requires an applied worker receipt.')
+console.log('PASS: recitation scoring uses the existing four-dimension model and both lesson writes require applied worker receipts.')
 
 assert.ok(app.includes("request.status==='approved'?uiText('تمت الموافقة','Approved')") && app.includes("uiText('مرفوض','Rejected')") && app.includes("language==='en'?'Current time:'") && app.includes("language==='en'?'Proposed time:'") && app.includes("language==='en'?'Reason:'") && app.includes('const myPostponements=dedupePostponementRequests(postponements.filter(r=>sessions.some'),'Teacher must see localized final postponement decisions and deduplicated pending requests')
 console.log('PASS: postponement outcomes are visible to the assigned teacher.')
@@ -245,10 +245,11 @@ assert.ok(scenario.includes("41-g1-unassigned-")&&scenario.includes("['classes',
 console.log('PASS: G1-59 stable-ID roster and journal isolation, including negative unassigned-user evidence.');
 
 
-// Recitation scoring stays disabled until the owner approves the assessment policy.
-assert.ok(app.includes('const canSaveRecitation=false; // BLOCKED-OWNER: assessment scoring policy is not approved.'),'Unapproved recitation scoring must remain blocked.');
-assert.ok(app.includes('تسجيل نتيجة التسميع التفصيلية قريبًا بعد اعتماد معايير التقييم') && app.includes('disabled={!canSaveRecitation||recitationSaving}') && !app.includes("enqueueAcademyOperation('recitation.submit'"),'Recitation UI must show a designed coming-soon state and must not submit invented scores.');
-console.log('PASS: recitation scoring remains owner-gated and no unapproved score is submitted.');
+// Recitation scoring uses the four existing 1–5 dimensions and the existing trusted operation.
+assert.ok(app.includes('const canSaveRecitation=Boolean('),'Recitation scoring must be enabled only when the existing fields are valid.');
+assert.ok(app.includes("enqueueAcademyOperation('recitation.submit'") && ['memorizationScore','tajweedScore','fluencyScore','focusScore'].every(field=>app.includes(field)),'Recitation UI must submit the existing four-dimension assessment model.');
+assert.ok(app.includes('receipt.status===\'applied\'') && app.includes('setAssessments(rows=>[pending.assessment'),'Recitation results must be shown only after the trusted worker confirms applied.');
+console.log('PASS: recitation scoring uses existing fields and persists only after an applied worker receipt.');
 
 
 // No cross-teacher assessment leakage in assigned-student summaries or empty review queue.
@@ -393,7 +394,7 @@ assert.ok(scenario.includes("numeralAudit.pending!==expectedPendingCount")&&scen
 assert.ok(scenario.includes("assessment-scores .score-value")&&scenario.includes("date-value"),'390px scenarios must inspect score fractions and date ordering.');
 console.log('PASS: finance/certificate stable IDs, isolated numeric values and consistent card date visual guards.');
 
-assert.ok(app.includes("student:attendee.name,studentId:attendee.id,status:attendanceStatus")&&app.includes("const canSaveRecitation=false")&&!app.includes("enqueueAcademyOperation('recitation.submit'"),'Teacher attendance must retain the selected participant ID; unapproved recitation scoring must not enqueue a record.');
+assert.ok(app.includes("student:attendee.name,studentId:attendee.id,status:attendanceStatus")&&app.includes("const canSaveRecitation=Boolean(")&&app.includes("enqueueAcademyOperation('recitation.submit'"),'Teacher attendance must retain the selected participant ID; recitation submission must use the enabled existing assessment operation.');
 assert.ok(app.includes("const selectedStudent=evalParticipants.find(person=>person.id===evalStudentId)")&&app.includes("studentId:selectedStudent.id"),'Teacher assessment must bind the chosen roster person by stable ID.');
 assert.ok(app.includes("personReferenceMatches(item.student,item.studentId,student.id,'طالب',people)"),'Teacher approve/reject actions must not fall back to ambiguous display-name matching.');
 assert.ok(app.includes("function sessionStudentPeople(session:SessionRecord,people:AcademyPerson[])"),'Group participant resolution must preserve IDs and refuse ambiguous legacy names.');

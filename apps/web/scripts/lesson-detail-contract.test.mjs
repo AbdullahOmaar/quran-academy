@@ -149,9 +149,14 @@ test('lesson writes require a scoped worker receipt and pending retries reuse th
  assert.match(actions,/waitForAcademyOperation\(pending\.operationId\)/);
  assert.match(actions,/تحقق مرة أخرى/);
  assert.ok(actions.indexOf("receipt.status==='applied'")<actions.indexOf('setAttendance(rows=>'));
- assert.match(actions,/const canSaveRecitation=false/);
- assert.match(actions,/تسجيل نتيجة التسميع التفصيلية قريبًا بعد اعتماد معايير التقييم/);
- assert.doesNotMatch(actions,/enqueueAcademyOperation\('recitation\.submit'/);
+ assert.match(actions,/const canSaveRecitation=Boolean\(/);
+ assert.match(actions,/enqueueAcademyOperation\('recitation\.submit'/);
+ assert.match(actions,/memorizationScore:Number\(memorization\)/);
+ assert.match(actions,/tajweedScore:Number\(tajweed\)/);
+ assert.match(actions,/fluencyScore:Number\(fluency\)/);
+ assert.match(actions,/focusScore:Number\(focus\)/);
+ assert.match(actions,/await checkRecitationReceipt\(pending\)/);
+ assert.match(actions,/receipt\.status==='applied'/);
 });
 
 test('lesson target changes clear pending feedback and quick access remains three fixture-only roles',()=>{
@@ -160,7 +165,7 @@ test('lesson target changes clear pending feedback and quick access remains thre
  const actions=app.slice(start,end);
  assert.match(actions,/setAttendancePending\(null\);setRecitationPending\(null\);setAttendanceFeedback\(null\);setRecitationFeedback\(null\)/);
  assert.match(actions,/setAttendancePending\(pending\)/);
- assert.match(actions,/const canSaveRecitation=false/);
+ assert.match(actions,/const canSaveRecitation=Boolean\(/);
  assert.match(actions,/سجّل الدخول بحساب أكاديمي حقيقي/);
  const scenario=readFileSync(new URL('./scenario-flow.mjs',import.meta.url),'utf8');
  assert.match(scenario,/count!==3/);
