@@ -43,6 +43,9 @@ for(const viewport of viewports){
     const summary=sheet.locator(':scope > summary');
     if(!(await sheet.evaluate(el=>el.open)))await summary.click();
     await page.waitForFunction(({index})=>{const el=document.querySelectorAll('details.form-disclosure')[index];return Boolean(el?.open&&el.dataset.os223Presentation)}, {index:candidate.index},{timeout:6000});
+    // Measure the settled sheet, not the independent parent/child rise animations mid-flight.
+    await page.waitForFunction(index=>{const el=document.querySelectorAll('details.form-disclosure')[index];return Boolean(el&&el.getAnimations({subtree:true}).every(animation=>animation.playState!=='running'))},candidate.index,{timeout:6000});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const metrics=await sheet.evaluate(el=>{
      const form=el.querySelector(':scope > form,:scope > .panel form');
      const surface=form?.parentElement?.classList.contains('panel')?form.parentElement:form;
