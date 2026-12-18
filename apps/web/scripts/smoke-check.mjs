@@ -84,7 +84,7 @@ assert.ok(app.includes("const canSaveRecitation=false") && app.includes("تسج�
 assert.ok(app.includes('waitForAcademyOperation(pending.operationId)') && app.includes("receipt.status==='applied'"),'Teacher attendance is visible as saved only after the exact worker receipt is applied')
 console.log('PASS: recitation scoring remains owner-gated and attendance requires an applied worker receipt.')
 
-assert.ok(app.includes("r.status==='approved'?'تمت الموافقة'") && app.includes("'تم الرفض'") && app.includes('const myPostponements=dedupePostponementRequests(postponements.filter(r=>sessions.some'),'Teacher must see final postponement decisions and deduplicated pending requests')
+assert.ok(app.includes("request.status==='approved'?uiText('تمت الموافقة','Approved')") && app.includes("uiText('مرفوض','Rejected')") && app.includes("language==='en'?'Current time:'") && app.includes("language==='en'?'Proposed time:'") && app.includes("language==='en'?'Reason:'") && app.includes('const myPostponements=dedupePostponementRequests(postponements.filter(r=>sessions.some'),'Teacher must see localized final postponement decisions and deduplicated pending requests')
 console.log('PASS: postponement outcomes are visible to the assigned teacher.')
 
 assert.ok(app.includes("password!=='ward123'"),'All demo users must use the displayed demo password')
