@@ -35,3 +35,30 @@
 
 ## Current blocker / evidence boundary
 A public HTML fetch confirms the production URL is reachable, but it does not provide interactive role-flow inspection or viewport screenshots. Browser-based inspection is required before claiming the sweep is complete or implementing speculative UI changes. The browser automation path requested for screenshot capture was declined by the user in this session; do not retry that same approval-gated path. Continue only with independently available, authorized read-only evidence, and clearly record any unverified routes.
+
+
+## Evidence collected after the initial plan — 2026-12-18
+
+### Exact live deployment and role screenshots
+
+- Post-deploy workflow run `50292541253` completed successfully for the exact `e2479bb300209614506603ed37da5c66f82b6f98` commit.
+- Production readiness summary confirms `expectedSha === deployedSha`, bundle `/assets/index-gd9Gz4tJ.js` returned HTTP 200, and no homepage/login runtime errors.
+- The public homepage returned three currently active, admin-managed plans: 40 USD, 55 USD, and 70 USD. This proves public display is dynamic, but not that an admin edit was saved during this run.
+- The production role-screen matrix captured 48 visible role routes across student, teacher, and admin at 390px and 1440px. It passed viewport/document-width checks and had no runtime errors. The route tour explicitly uses `demo_visual_only`; it is not authenticated data/permissions proof.
+- Screenshot archive: workflow artifact `live-production-role-mushaf-e2479bb300209614506603ed37da5c66f82b6f98`, artifact ID `17225316017`. It contains home/login, student/teacher/admin mobile and desktop screenshots, plus route-level JSON evidence.
+- The same workflow explicitly recorded `admin_pricing_edit=BLOCKED-OWNER` because the production UI is demo presentation mode; `mushaf_sync=BLOCKED-OWNER` because `LIVE_DEMO_MUSHAF_SESSION_ID` is missing. Neither is a pass or a product failure.
+
+### Root cause found in the failed live Bottom Sheet workflow
+
+- Post-deploy workflow run `50292541387` failed at `live-home-390.mjs` before reaching the Bottom Sheet assertions.
+- The failure was `locator.waitFor: Timeout 30000ms` waiting for `.landing-copy h1`; the run did not produce a homepage screenshot or Bottom Sheet result.
+- A separate exact-commit readiness workflow subsequently verified the correct deployed SHA and captured the homepage successfully. The current live-home script checks the exact commit only after its initial homepage selector and content checks. This ordering allows the workflow-run trigger to race Cloudflare Pages propagation.
+- Fix: make `live-home-390.mjs` wait for the exact expected deployed commit and its referenced JavaScript entry before navigating/asserting the homepage; use a cache-busted request and actionable last-observation diagnostics. This is a CI ordering/race correction, not evidence of a broken public hero or Bottom Sheet.
+- Existing local exact-head Bottom Sheet visual checks passed on the base workflow. The live admin Bottom Sheet remains unverified until the corrected post-deploy script completes.
+
+### Remaining scope and boundaries
+
+- Inspect and fix only reproducible defects from the route screenshots or live test evidence; current role matrix shows no overflow/runtime defects.
+- Keep public plan prices dynamic; admin-side persisted edits remain blocked on an authenticated owner admin session. Do not write production pricing data during this batch.
+- Do not claim Quran cross-device sync; the independent same-word reload test was not run.
+- The original browser-automation path remains unused. Existing GitHub Actions evidence is the authorized read-only visual path.
