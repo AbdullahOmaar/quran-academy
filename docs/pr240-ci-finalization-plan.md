@@ -60,3 +60,8 @@ Merge #240 only when every required check on the exact latest head is green, wit
 
 
 - The next English admin learning route reached one additional exact seeded assignment composite, `مريم علي · مسار نور البيان`. It is classified as `sample_student_assignment` only; static interface localization checks remain unchanged.
+
+
+## Admin release footer polish (2026-12-18)
+
+- The CI screenshots exposed the technical `BLOCKED-OWNER` marker in the admin release footer. The footer now shows only the release version and short SHA; owner-only blockers remain in CI evidence/docs and are not rendered as user-facing errors.
