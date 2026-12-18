@@ -113,6 +113,9 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>.panel>.panel{
   }
 }
 
+/* Desktop sheets stay bounded even when a form is wrapped by a panel. */
+@media(min-width:721px){details.form-disclosure[open][data-os223-presentation="sheet"]>.panel{width:min(100vw,680px)!important;max-width:680px!important;margin-inline:auto!important}}
+
 /* WIRD-063..067: overlay, drawer, safe-area and touch-target hardening. */
 @media(max-width:760px){
   :root{--wird-bottom-nav-height:calc(68px + env(safe-area-inset-bottom,0px))}

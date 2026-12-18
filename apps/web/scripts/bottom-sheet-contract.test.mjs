@@ -37,6 +37,7 @@ assert.ok(standard.includes('>summary{\n    box-sizing:border-box;\n  }'), 'the 
 const adminStates = readFileSync('src/styles/05-public-and-admin-states.css', 'utf8');
 assert.doesNotMatch(adminStates,/details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\]>form\.admin-form,[\s\S]*?max-height:min\(78dvh/,'admin sheets inherit the shared 80dvh cap instead of overriding it with a taller form-only limit');
 assert.ok(standard.includes('overflow-y:auto'), 'sheet content scrolls internally');
+assert.ok(standard.includes('details.form-disclosure[open][data-os223-presentation="sheet"]>.panel{') && standard.includes('max-width:680px!important'), 'desktop Bottom Sheet panels remain bounded even when their forms are nested');
 assert.ok(liveSheetTest.includes('liveSheetScrollProbe') && liveSheetTest.includes('form.scrollTop = form.scrollHeight') && liveSheetTest.includes('scrollTop <= 0'), 'live 390px Bottom Sheet fixture forces overflow and rejects a non-moving internal scroll container');
 assert.ok(liveSheetTest.includes('process.env.LIVE_EXPECTED_COMMIT') && liveSheetTest.includes('observedCommit === expectedCommit') && liveSheetTest.includes('asset.ok()'), 'live deployment verification requires the exact source commit embedded in HTML and a successfully served referenced JS asset');
 assert.ok(!liveSheetTest.includes('LIVE_EXPECTED_BUNDLE') && !liveSheetTest.includes('observedBundles.includes(expectedBundle)'), 'live verification does not compare Vite asset hashes across independent build environments');
