@@ -1343,5 +1343,3 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 
 
 
-/* Demo inbox provenance; visual treatment reuses the existing panel system. */
-.public-inquiry-demo-state{display:grid;gap:10px;padding:18px}
