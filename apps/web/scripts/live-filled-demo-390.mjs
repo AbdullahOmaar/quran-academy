@@ -305,6 +305,8 @@ async function verifyLiveHomework(role,authUserId){
  if(role.key==='student'&&new Set(progressRows.map(row=>row?.student_id).filter(Boolean)).size>1)throw new Error('Student WIRD-027 progress returned another learner identity: '+JSON.stringify([...new Set(progressRows.map(row=>row?.student_id).filter(Boolean))]));
  const learningContent=await page.locator('body').innerText();
  if(learningContent.trim().length<80)throw new Error(role.key+' learning route rendered no meaningful content after authenticated API reads.');
+ const openForms=await page.locator('details.form-disclosure[open]').count();
+ if(openForms)throw new Error(role.key+' learning screen opened a form by default.');
  const planTrigger=page.getByRole('button',{name:/إنشاء خطة لطالب|Create a student plan/}).first();
  if(role.key==='student'&&await planTrigger.count())throw new Error('Student received staff-only WIRD-025 controls.');
  if(role.key!=='student'){
@@ -336,8 +338,6 @@ async function verifyLiveHomework(role,authUserId){
   }
  }
  if(!visibleTitle)throw new Error(role.key+' API returned '+visibleRows.length+' scoped homework rows but no matching card rendered after the learning loader settled: '+JSON.stringify({studentId:authUserId,returnedStudentIds:[...new Set(visibleRows.map(row=>row.student_id))],visibleText:(await page.locator('body').innerText()).slice(-1800)}));
- const openForms=await page.locator('details.form-disclosure[open]').count();
- if(openForms)throw new Error(role.key+' learning screen opened a form by default.');
  if(role.key==='student'){
   const unsubmitted=visibleRows.find(row=>['assigned','overdue','needs_revision'].includes(row.lifecycle_status));
   if(unsubmitted){
