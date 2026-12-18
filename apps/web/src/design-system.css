@@ -1537,7 +1537,7 @@ body[data-theme="dark"] .mobile-bottom-nav{background:var(--wird-surface)!import
   .art-frame{border-radius:42% 42% 16px 16px}
   .art-verse{font-size:22px}
   .art-note{right:0;bottom:0;padding:10px 12px}
-  .login-shell{width:min(100% - 28px,480px);margin:20px auto 36px;display:flex;flex-direction:column;gap:20px}
+  .login-shell{width:min(calc(100% - 28px),480px);margin:20px auto 36px;display:flex;flex-direction:column;gap:20px}
   .login-decoration{text-align:center}
   .login-decoration h1{font-size:27px;margin:8px 0}
   .login-decoration p{font-size:12px;line-height:1.9;margin-inline:auto}
