@@ -58,7 +58,7 @@ test('weekly availability is a dedicated page and assessment entry is a bounded 
   assert.ok(teacher.includes('assessment-sheet-form'))
   assert.ok(main.includes("form.classList.contains('assessment-sheet-form')?'sheet'"))
   assert.ok(sheets.includes('details.form-disclosure[open][data-os223-presentation="sheet"]'))
-  assert.ok(sheets.includes('translate:0 -2px') && sheets.includes('max-height:min(80dvh,calc(100dvh - var(--wird-bottom-nav-height) - 12px))'))
+  assert.ok(sheets.includes('calc(var(--wird-bottom-nav-height) + 2px)') && sheets.includes('max-height:min(80dvh,calc(100dvh - var(--wird-bottom-nav-height) - 12px))'))
   assert.ok(sheets.includes('.mobile-bottom-nav{') && sheets.includes('display:grid!important'))
 })
 
