@@ -120,7 +120,7 @@ try{
     const form=sheet?.querySelector(':scope > form');
     const nav=document.querySelector('.mobile-bottom-nav');
     const route=document.querySelector('.route-transition');
-    return Boolean(sheet&&form&&nav&&route&&getComputedStyle(route).transform==='none'&&form.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top-1;
+    return Boolean(sheet&&form&&nav&&route&&getComputedStyle(route).transform==='none'&&form.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top-1);
   },{},{timeout:6000});
   const adminFormGeometry=await assertSheetAboveNav(adminForm,'Admin notification form');
   const adminFormMetrics=await adminFormSheet.evaluate(el=>{
