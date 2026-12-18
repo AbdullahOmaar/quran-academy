@@ -65,7 +65,7 @@ for(const viewport of viewports){
     if(metrics.presentation==='sheet'){
      if(!metrics.scrollSurface||!['auto','scroll'].includes(metrics.scrollSurface.overflowY))throw new Error(role.key+' '+route+' '+candidate.title+' is not internally scrollable: '+JSON.stringify(metrics));
      if(viewport.width===390){
-      if(!metrics.nav?.visible||metrics.nav.bottom>viewport.height+1||metrics.scrollSurface.bottom>metrics.nav.top+1)throw new Error(role.key+' '+route+' '+candidate.title+' overlaps or hides persistent bottom navigation: '+JSON.stringify(metrics));
+      const navClearance=metrics.nav.top-metrics.scrollSurface.bottom; if(!metrics.nav?.visible||metrics.nav.bottom>viewport.height+1||navClearance<2)throw new Error(role.key+' '+route+' '+candidate.title+' must preserve at least 2px above persistent bottom navigation: '+JSON.stringify({...metrics,navClearance}));
      }else if(metrics.scrollSurface.width>682||metrics.scrollSurface.left<0||metrics.scrollSurface.right>viewport.width+1||metrics.scrollSurface.bottom>viewport.height+1){
       throw new Error(role.key+' '+route+' '+candidate.title+' desktop sheet is outside its bounded viewport: '+JSON.stringify(metrics));
      }
