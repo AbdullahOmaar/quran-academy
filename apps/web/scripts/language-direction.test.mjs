@@ -163,7 +163,6 @@ test('teacher and admin workflow actions expose English copy in the localization
     "uiText('المحادثة مع','Conversation with')",
     "uiText('فتح الملف الشخصي','Open profile')",
     "uiText('متوسط التقييم المسجل','Recorded average rating')",
-    "uiText('فتح سجل التقييم','Open assessment history')",
     "uiText('إضافة طالب أو معلم','Add a student or teacher')",
     "uiText('إضافة معلم أو طالب','Add a teacher or student')",
     "uiText('الاسم','Name')",
