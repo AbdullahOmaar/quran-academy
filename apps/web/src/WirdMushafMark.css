@@ -2,6 +2,5 @@
 .wird-mushaf-mark--hero{width:144px;height:116px}
 .wird-mushaf-mark--loader{width:44px;height:36px}
 .wird-mushaf-page{fill:#f8f5e9;stroke:#c6a56b;stroke-width:1.4;animation:wird-page 5s ease-in-out infinite alternate}
-.wird-mushaf-loader{display:inline-flex;align-items:center;gap:9px}
 @keyframes wird-page{to{transform:rotateY(2deg)}}
 @media(prefers-reduced-motion:reduce){.wird-mushaf-mark *{animation:none!important}}
