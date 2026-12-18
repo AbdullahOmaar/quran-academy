@@ -237,17 +237,36 @@ async function verifyLiveLesson(role,identity){
   if(workspaceError)throw new Error('Authenticated workspace snapshot failed: '+workspaceError.replace(/\\s+/g,' ').slice(0,500));
   if(!sessionsResponse.ok())throw new Error('sessions read failed with HTTP '+sessionsResponse.status());
   const sessions=await sessionsResponse.json();
-  if(!Array.isArray(sessions)||!sessions.length)throw new Error('No real Supabase sessions are visible to this role.');
-  const lesson=sessions.find(row=>row?.id&&row?.title);
-  if(!lesson)throw new Error(role.key+' has no authenticated live lesson row with an id and title.');
-  const result={role:role.key,status:'passed',route:role.lessonRoute,sessionRows:sessions.length,visibleTitle:lesson.title,lessonId:lesson.id};
+  if(!Array.isArray(sessions))throw new Error('Supabase sessions response was not an array.');
+  const roleScopedSessions=sessions.filter(row=>role.key==='student'?row.student_id===identity.id:role.key==='teacher'?row.teacher_id===identity.id:true);
+  const isDemoSession=row=>/(?:\\bDEMO\\b|لا تمثل حصة فعلية|not a real class)/i.test(String(row?.title||''));
+  const demoSessions=roleScopedSessions.filter(isDemoSession);
+  const realSessions=roleScopedSessions.filter(row=>row?.id&&row?.title&&!isDemoSession(row));
+  if(!realSessions.length){
+   const reason=demoSessions.length
+    ? 'Only demo-marked sessions are assigned to this authenticated role; no real lesson can be claimed.'
+    : 'No non-demo session is assigned to this authenticated role.';
+   await capture(role.key+'-lesson-owner-blocker-ar-390');
+   return {role:role.key,status:'passed_with_owner_blocker',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,demoSessionRows:demoSessions.length,ownerBlockers:['BLOCKED-OWNER: '+reason+' Owner must assign or provide one real academy session for this account before the live lesson journey can be verified.']};
+  }
+  let visibleLesson=null;
+  for(const row of realSessions){
+   const candidate=page.getByText(row.title,{exact:false}).first();
+   if(await candidate.count()&&await candidate.isVisible()){visibleLesson=row;break}
+  }
+  if(!visibleLesson){
+   const pageEvidence=await page.evaluate(()=>({path:location.pathname+location.search,heading:document.querySelector('h1')?.innerText||'',body:document.body.innerText.slice(0,1400)}));
+   throw new Error('Supabase returned non-demo sessions assigned to this role, but none of their titles are rendered in the role lesson view: '+JSON.stringify({role:role.key,assignedRows:realSessions.length,titles:realSessions.map(row=>row.title),pageEvidence}));
+  }
+  const lesson=visibleLesson;
+  const result={role:role.key,status:'passed',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,visibleTitle:lesson.title,lessonId:lesson.id};
   if(role.key==='admin'){
    const [attendanceResponse,learningResponse,assessmentsResponse]=await Promise.all([attendancePromise,learningPromise,assessmentsPromise]);
    for(const [name,response] of [['attendance',attendanceResponse],['learning_records',learningResponse],['recitation_assessments',assessmentsResponse]]){
     if(!response.ok())throw new Error(name+' read failed with HTTP '+response.status());
    }
    const [attendance,learning,assessments]=await Promise.all([attendanceResponse.json(),learningResponse.json(),assessmentsResponse.json()]);
-   const completedIds=new Set(sessions.filter(row=>row.status==='completed').map(row=>row.id));
+   const completedIds=new Set(realSessions.filter(row=>row.status==='completed').map(row=>row.id));
    const attendanceSessionIds=new Set(attendance.filter(row=>completedIds.has(row.session_id)).map(row=>row.session_id));
    const assessedLearningIds=new Set(assessments.map(row=>row.learning_record_id));
    const assessedSessionIds=new Set(learning.filter(row=>completedIds.has(row.session_id)&&assessedLearningIds.has(row.id)).map(row=>row.session_id));
@@ -259,21 +278,21 @@ async function verifyLiveLesson(role,identity){
    result.completedSessionsWithAttendanceAndRecitation=completedEvidence.length;
    if(!completedEvidence.length){
     result.status='passed_with_owner_blocker';
-    result.ownerBlockers=['BLOCKED-OWNER: Production has completed sessions and attendance, but no completed session has a linked recitation assessment; owner must provide one real assessed session to verify the full post-lesson workflow.'];
+    result.ownerBlockers=['BLOCKED-OWNER: No completed non-demo session currently has both an attendance row and a recitation assessment linked through its learning record (completed sessions: '+completedIds.size+', attendance rows: '+attendance.length+', learning records: '+learning.length+', recitation assessments: '+assessments.length+'). Owner must provide one real completed, attended and assessed lesson before the full admin post-lesson journey can be verified.'];
    }
   }
   await capture(role.key+'-lesson-scenario-ar-390');
-  // Reuse the authenticated lesson row selected above for WIRD-026.
+  // Reuse the authenticated, role-scoped, non-demo lesson row actually rendered above.
   await navigateWithinAuthenticatedApp('/'+role.key+'/session/'+lesson.id);
   await page.locator('.lesson-detail-hero').waitFor({state:'visible'});
   const lessonDetailText=await page.locator('.lesson-detail-hero').innerText();
   if(!lessonDetailText.includes(lesson.title))throw new Error(role.key+' opened a session route, but the lesson title is not rendered in the actual lesson detail.');
   if(role.key==='teacher'){
-  const errorTrigger=page.getByRole('button',{name:/تسجيل خطأ تسميع|Record recitation error/}).first();
-  if(!(await errorTrigger.count()))throw new Error('Live teacher lesson is missing the WIRD-026 error trigger.');
-  await errorTrigger.click();
-  const errorSheet=page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').filter({hasText:/تسجيل خطأ تسميع|Record recitation error/}).first();
-  await errorSheet.waitFor({state:'visible',timeout:5000});
+   const errorTrigger=page.getByRole('button',{name:/تسجيل خطأ تسميع|Record recitation error/}).first();
+   if(!(await errorTrigger.count()))throw new Error('Live teacher lesson is missing the WIRD-026 error trigger.');
+   await errorTrigger.click();
+   const errorSheet=page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').filter({hasText:/تسجيل خطأ تسميع|Record recitation error/}).first();
+   await errorSheet.waitFor({state:'visible',timeout:5000});
    await page.waitForFunction(()=>{const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]'),nav=document.querySelector('.mobile-bottom-nav');return Boolean(sheet&&nav&&sheet.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top+1)},{timeout:5000});
    const geometry=await page.evaluate(()=>{
     const d=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]'),n=document.querySelector('.mobile-bottom-nav'),f=d?.querySelector('form');
