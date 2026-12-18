@@ -140,6 +140,9 @@ jobs:
       - name: Verify all shared Bottom Sheets remain above persistent navigation at 390px
         run: node scripts/bottom-sheet-visual.mjs
         working-directory: apps/web
+      - name: Audit student, teacher and admin form sheets at 390px and 1440px
+        run: node scripts/role-bottom-sheet-matrix.mjs
+        working-directory: apps/web
       - name: Verify persistent role shell and directional mobile navigation at 390px
         run: node scripts/persistent-shell-navigation.mjs
         working-directory: apps/web
@@ -246,6 +249,7 @@ jobs:
             apps/web/artifacts/homework-demo-role-visibility/
             apps/web/artifacts/audio-player/
             apps/web/artifacts/bottom-sheets/
+            apps/web/artifacts/role-bottom-sheet-matrix/
             apps/web/artifacts/accessibility-axe-390/
             apps/web/artifacts/pwa-offline-390/
             apps/web/artifacts/learning-report-timezone/

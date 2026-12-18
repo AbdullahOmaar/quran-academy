@@ -13,7 +13,7 @@ const syncPublic = readFileSync('src/lib/sync-public.ts', 'utf8');
 const liveSheetTest = readFileSync('scripts/live-home-390.mjs', 'utf8');
 const workflow = readFileSync('../../.github/workflows/typescript-build.yml', 'utf8');
 const forms = app.split('<details className="form-disclosure').length - 1;
-assert.equal(forms, 12, '12 compact form disclosures remain Bottom Sheets; the crowded teacher availability editor is a dedicated page');
+assert.equal(forms, 11, '11 compact form disclosures remain Bottom Sheets; crowded editors use dedicated pages');
 assert.ok(app.includes('teacher-availability-page') && !app.includes('teacher-availability-disclosure'), 'teacher weekly availability must stay on its dedicated page instead of a crowded sheet');
 const profileSheetContract = app.includes('profile-edit-bottom-sheet') && app.includes('<section className="profile-edit-bottom-sheet"');
 assert.ok(profileSheetContract && styles.includes('.profile-edit-bottom-sheet{animation:os223-sheet-rise') && styles.includes('.profile-sheet-backdrop{animation:os223-backdrop-in'), 'profile editor uses its own full-width CSS-animated bottom sheet');
