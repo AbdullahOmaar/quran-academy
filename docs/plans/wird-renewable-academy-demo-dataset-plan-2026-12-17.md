@@ -226,3 +226,25 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - The follow-up `npm run check` correctly caught a stale contract assertion: it required the Arabic-route English allowlist to be empty, while the documented allowlist policy explicitly permits product/provider brand names. The only two entries are `Google Meet` and `Zoom`, both classified `brand_name` and both visible in the meeting-provider selector.
 - Update the contract to require exactly these two provider-brand entries and assert their `brand_name` category. This preserves the rule that static interface labels must be translated and prevents arbitrary English text from being allowlisted.
 - No app UI, product behavior, data, auth, pricing, secrets, deployment settings, or PR #200 changes.
+
+
+## Owner urgent add-on — public plans schema access + OS207 worker secret bootstrap (2026-12-18)
+
+### Inspection findings (read-only)
+- Supabase project `xcgyepborwglivrmyyto` is `ACTIVE_HEALTHY`; the correct connected account is the Wird account.
+- `quran_academy.public_academy_plans(text)` returns only active plan fields for the requested academy slug. It is `SECURITY DEFINER` with an empty `search_path`, and every referenced table is schema-qualified. Its ACL already grants EXECUTE to `anon` and `authenticated`; the missing privilege is schema USAGE for `anon`.
+- Existing active admin-managed plans for slug `wird-academy` are 8 sessions / USD 40, 12 / USD 55 (featured), and 16 / USD 70; all descriptions specify 45-minute sessions. Do not hardcode or rewrite these values.
+
+### Implementation plan
+1. Add a migration containing only idempotent `GRANT USAGE ON SCHEMA quran_academy TO anon` and explicit `GRANT EXECUTE ON FUNCTION quran_academy.public_academy_plans(text) TO anon`. No table grants, no RLS changes, no data writes, no other roles.
+2. Apply the migration to project `xcgyepborwglivrmyyto`, then execute the RPC under `SET ROLE anon` and verify the three admin-managed rows are returned.
+3. Add a manual GitHub Actions workflow that uses the existing `SUPABASE_ACCESS_TOKEN_WIRD` only in-process, generates a cryptographically random `OS207_WORKER_SECRET` during the run, masks it, POSTs it to the Supabase project secrets endpoint, and verifies only the secret name is present. Never print or artifact the value.
+4. Run the owner-secret workflow and verify the secret name exists in Supabase without reading or displaying its value.
+5. Keep all changes on this one PR branch; exact-head CI must be green before merge. After merge verify Cloudflare Pages deployment, live homepage and plan list as anonymous visitor at 390px, then capture actual screenshots.
+6. Follow with role tours at 390/1440 and Nusuk-referenced UI/UX redesign only after PR #240 is merged and closed; one branch at a time. Keep PR #200 untouched.
+
+### Acceptance / guardrails
+- Anonymous call returns only active public plans for `wird-academy`; no direct anon table access.
+- Existing authenticated admin editing path and stored plan prices remain authoritative and unchanged.
+- Worker secret generation and setting are silent with respect to secret value; only existence/status is logged.
+- Owner-managed live credentials already configured are not requested again. Any remaining account/session or owner-only access limitation is recorded as `BLOCKED-OWNER` without fabricating credentials.
