@@ -50,7 +50,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   .profile-sheet-backdrop{inset:0 0 var(--wird-bottom-nav-height) 0!important;z-index:1299!important}
   :is(.profile-edit-bottom-sheet,.lesson-bottom-sheet[open]){bottom:calc(var(--wird-bottom-nav-height) + 2px)!important}
   .profile-edit-bottom-sheet{
-    z-index:1301!important;bottom:var(--wird-bottom-nav-height)!important;
+    z-index:1301!important;
     max-height:min(80dvh,calc(100dvh - var(--wird-bottom-nav-height) - 12px));
   }
   body:has(.lesson-bottom-sheet[open])::before{
