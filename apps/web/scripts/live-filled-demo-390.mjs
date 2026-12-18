@@ -317,12 +317,22 @@ async function verifyLiveHomework(role,authUserId){
  if(!Array.isArray(rows)||rows.length===0)
   throw new Error(role.key+' authenticated account returned no real homework_assignments_with_state rows; no local/demo fixture is accepted.');
  const visibleRows=rows.filter(row=>row?.title&&row.id);
+ if(role.key==='student'){
+  const foreignRows=visibleRows.filter(row=>row.student_id!==authUserId);
+  if(foreignRows.length)throw new Error('Student homework endpoint exposed assignments for another learner: '+JSON.stringify({authenticatedStudentId:authUserId,foreignStudentIds:[...new Set(foreignRows.map(row=>row.student_id))]}));
+ }
  let visibleTitle='';
  for(const row of visibleRows){
-  const candidate=page.getByText(row.title,{exact:true}).first();
-  if(await candidate.count()&&await candidate.isVisible()){visibleTitle=row.title;break}
+  const card=page.locator('#homework-'+row.id);
+  // loadLearningHomework resolves assignments, submissions and review history together;
+  // wait for React's state commit instead of racing the first PostgREST response.
+  await card.waitFor({state:'visible',timeout:12000}).catch(()=>{});
+  if(await card.isVisible().catch(()=>false)){
+   visibleTitle=(await card.locator('b').first().innerText()).trim();
+   if(visibleTitle)break;
+  }
  }
- if(!visibleTitle)throw new Error(role.key+' API returned homework rows but none were rendered in this role UI; verify role scoping and homework list rendering.');
+ if(!visibleTitle)throw new Error(role.key+' API returned '+visibleRows.length+' scoped homework rows but no matching card rendered after the learning loader settled: '+JSON.stringify({studentId:authUserId,returnedStudentIds:[...new Set(visibleRows.map(row=>row.student_id))],visibleText:(await page.locator('body').innerText()).slice(-1800)}));
  const openForms=await page.locator('details.form-disclosure[open]').count();
  if(openForms)throw new Error(role.key+' learning screen opened a form by default.');
  if(role.key==='student'){
