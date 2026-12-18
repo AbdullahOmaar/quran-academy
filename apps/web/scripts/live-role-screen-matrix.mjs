@@ -40,6 +40,18 @@ async function ready(page) {
     return !loader || getComputedStyle(loader).display === 'none' || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0';
   }, null, { timeout: 20000 }).catch(() => {});
 }
+async function navigateWithinAuthenticatedApp(page, target) {
+  const url = new URL(target, origin);
+  const path = url.pathname + url.search + url.hash;
+  await page.evaluate(nextPath => {
+    window.history.pushState({}, '', nextPath);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
+  }, path);
+  await page.waitForFunction(nextPath =>
+    window.location.pathname + window.location.search + window.location.hash === nextPath,
+    path, { timeout: 5000 }
+  );
+}
 async function routesFor(page, role) {
   await page.locator('.top-avatar-button').click();
   const drawer = page.locator('#academy-drawer.sidebar.open');
@@ -47,7 +59,7 @@ async function routesFor(page, role) {
   const hrefs = await drawer.locator('.side-nav a').evaluateAll(nodes => nodes.filter(node => {
     const rect = node.getBoundingClientRect(), style = getComputedStyle(node);
     return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility === 'visible';
-  }).map(node => ({ href: node.href, label: (node.innerText || node.getAttribute('aria-label') || '').trim() }));
+  }).map(node => ({ href: node.href, label: (node.innerText || node.getAttribute('aria-label') || '').trim() })));
   await page.locator('button.sidebar-scrim').click();
   await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'));
   const seen = new Set();
@@ -71,7 +83,7 @@ try {
       if (!routes.length) throw new Error(role.key + ' has no visible same-role destinations.');
       for (let index = 0; index < routes.length; index++) {
         const route = routes[index];
-        await page.goto(route.href, { waitUntil: 'domcontentloaded' });
+        await navigateWithinAuthenticatedApp(page, route.href);
         await ready(page);
         const metrics = await page.evaluate(() => {
           const root = document.documentElement;
