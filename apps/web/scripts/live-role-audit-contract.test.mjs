@@ -122,7 +122,7 @@ test('post-deploy 390px homepage waits for the exact Pages commit and entry asse
   assert.ok(waitIndex >= 0 && navigationIndex > waitIndex, 'exact deployment readiness must precede browser navigation');
   assert.match(liveHome, /LIVE_EXPECTED_COMMIT/);
   assert.match(liveHome, /LIVE_SHEET_FIXTURE_ONLY === 'true'/);
-  assert.match(liveHome, /GITHUB_REF === 'refs\\/heads\\/main'/);
+  assert.ok(liveHome.includes("process.env.GITHUB_REF === 'refs/heads/main'"));
   assert.match(liveHome, /not_required_for_public_homepage_smoke/);
   assert.match(liveHome, /wird-build-commit/);
   assert.ok(liveHome.includes('html.match(/<meta\\b'));
