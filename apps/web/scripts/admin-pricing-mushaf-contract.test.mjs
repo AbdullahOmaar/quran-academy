@@ -99,3 +99,14 @@ test('public plans stay dynamic and the crowded admin editor is a dedicated page
  assert.match(plans,/draft\.price<=0/);
  assert.match(publicSync,/activeOnly\?plans\.filter\(plan=>plan\.price>0/);
 });
+
+
+test('anonymous visitors can execute only the public active-plans RPC, not read the plans table',()=>{
+ const migration=readFileSync(new URL('../../../supabase/migrations/20261218013804_public_academy_plans_anon_schema_access.sql',import.meta.url),'utf8');
+ const schema=readFileSync(new URL('../../../supabase/schema.sql',import.meta.url),'utf8');
+ assert.match(migration,/grant usage on schema quran_academy to anon/i);
+ assert.match(migration,/grant execute on function quran_academy\.public_academy_plans\(text\) to anon/i);
+ assert.doesNotMatch(migration,/grant\s+(select|insert|update|delete|all)|to\s+public|to\s+authenticated/i);
+ assert.match(schema,/grant usage on schema quran_academy to anon/i);
+ assert.match(schema,/grant execute on function quran_academy\.public_academy_plans\(text\) to anon,authenticated/i);
+});
