@@ -296,7 +296,10 @@ async function verifyLiveHomework(role,authUserId){
  if(!response.ok())throw new Error(role.key+' homework_assignments_with_state read failed with HTTP '+response.status());
  const rows=await response.json();
  const [progressResponse,errorsResponse]=await Promise.all([progressPromise,errorsPromise]);
- if(!progressResponse.ok()||!errorsResponse.ok())throw new Error(role.key+' WIRD-027/026 API read failed: progress '+progressResponse.status()+', errors '+errorsResponse.status());
+ if(!progressResponse.ok()||!errorsResponse.ok()){
+  const [progressBody,errorsBody]=await Promise.all([progressResponse.text(),errorsResponse.text()]);
+  throw new Error(role.key+' WIRD-027/026 API read failed: progress '+progressResponse.status()+' '+progressBody.slice(0,500)+', errors '+errorsResponse.status()+' '+errorsBody.slice(0,500));
+ }
  const [progressRows,errorRows]=await Promise.all([progressResponse.json(),errorsResponse.json()]);
  if(!Array.isArray(progressRows)||!Array.isArray(errorRows))throw new Error(role.key+' WIRD-027/026 API returned invalid data.');
  if(role.key==='student'&&progressRows.length>1)throw new Error('Student WIRD-027 progress returned another learner row.');
