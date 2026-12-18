@@ -121,6 +121,8 @@ test('post-deploy 390px homepage waits for the exact Pages commit and entry asse
   const navigationIndex = liveHome.indexOf('await page.goto(origin +');
   assert.ok(waitIndex >= 0 && navigationIndex > waitIndex, 'exact deployment readiness must precede browser navigation');
   assert.match(liveHome, /LIVE_EXPECTED_COMMIT/);
+  assert.match(liveHome, /LIVE_SHEET_FIXTURE_ONLY === 'true'/);
+  assert.match(liveHome, /not_required_for_public_homepage_smoke/);
   assert.match(liveHome, /wird-build-commit/);
   assert.ok(liveHome.includes('html.match(/<meta\\b'));
   assert.match(liveHome, /cache: 'no-store'/);
