@@ -65,6 +65,14 @@
     "يوسف محمد، عمر خالد، خالد سمير": "sample_student_names",
     "٪": "localized_numeric_symbol",
     "تسميع ومراجعة الورد اليومي": "sample_quran_learning_title",
-    "أداء متقن وتسلسل جيد. يحتاج إلى تثبيت مقدار المد في موضعين.": "sample_recitation_feedback"
+    "أداء متقن وتسلسل جيد. يحتاج إلى تثبيت مقدار المد في موضعين.": "sample_recitation_feedback",
+    "مراجعة سورة البقرة وإتقان المدود": "sample_quran_learning_title",
+    "نور البيان وتأسيس القراءة": "sample_quran_learning_title",
+    "حفظ سورة آل عمران": "sample_quran_learning_title",
+    "مراجعة الحروف والكلمات": "sample_quran_learning_title",
+    "تسميع سورة الفاتحة وأوائل البقرة": "sample_quran_learning_title",
+    "تسميع جزء عمّ": "sample_quran_learning_title",
+    "مراجعة سورة الملك": "sample_quran_learning_title",
+    "تأسيس القراءة — الحروف المتشابهة": "sample_quran_learning_title"
   }
 }
