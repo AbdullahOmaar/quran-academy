@@ -146,6 +146,8 @@ async function loginWithOwnerCredentials(role){
  return {id:authUser.id,demo:false,role:role.key};
 }
 async function captureAdminOperations(){
+ // Admin plans are inspected first; return to the operations home tab before asserting its dashboard.
+ await navigateWithinAuthenticatedApp('/admin?tab=home');
  const center=page.locator('.admin-operations-center');
  await center.waitFor({state:'visible'});
  const inspect=async()=>page.evaluate(()=>({
