@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const desktop = readFileSync(new URL('./live-g3-desktop-english.mjs', import.meta.url), 'utf8');
 const workflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8');
 const filledDemoWorkflow = readFileSync(new URL('../../../.github/workflows/live-filled-demo-390.yml', import.meta.url), 'utf8');
+const buildWorkflow = readFileSync(new URL('../../../.github/workflows/typescript-build.yml', import.meta.url), 'utf8');
 const plans = readFileSync(new URL('../src/PlansAdmin.tsx', import.meta.url), 'utf8');
 const publicSite = readFileSync(new URL('../src/PublicSiteSections.tsx', import.meta.url), 'utf8');
 const bottomSheet = readFileSync(new URL('../src/bottom-sheet-standard.css', import.meta.url), 'utf8');
@@ -25,6 +26,16 @@ test('desktop role drawer evidence waits until the complete drawer is inside the
   assert.match(desktop, /drawerFullyInViewport/);
   assert.match(desktop, /!metrics\.drawerFullyInViewport/);
   assert.match(desktop, /await waitDrawerFullyOpen\(\)/);
+});
+
+
+test('exact-head CI runs the live desktop drawer geometry contract and uploads its screenshots', () => {
+  const step = buildWorkflow
+    .split('      - name: Verify full desktop drawer geometry for student, teacher and admin at 1440px')[1]
+    ?.split('      - name: Verify malformed teacher calendar metadata at 390px')[0] || '';
+  assert.ok(step.includes('node scripts/live-g3-desktop-english.mjs'));
+  assert.ok(step.includes('LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173'));
+  assert.ok(buildWorkflow.includes('apps/web/artifacts/g3-live-desktop-english/'));
 });
 
 test('post-deploy home and Bottom Sheet verification receives the exact deployed commit SHA', () => {
