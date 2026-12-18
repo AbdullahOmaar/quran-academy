@@ -177,7 +177,7 @@ async function verifyNotifications(role){
  });
  return geometry;
 }
-async function verifyAdminPlans(){
+async function verifyAdminPlans(identity){
  await page.goto(origin+'/admin?tab=plans',{waitUntil:'domcontentloaded'});
  const root=page.locator('.plans-admin');
  await root.waitFor({state:'visible',timeout:15000});
@@ -192,6 +192,10 @@ async function verifyAdminPlans(){
   price:node.querySelector('.plan-price')?.textContent?.trim()||'',
   status:node.querySelector('.plan-status')?.textContent?.trim()||''
  })));
+ if(identity?.demo){
+  await page.screenshot({path:path.join(out,'admin-plans-demo-mode-390.png'),fullPage:true});
+  return {status:'demo_mode_presentation_only',count,plans,note:'Production VITE_ACADEMY_DEMO_MODE=true; these are non-persistent presentation fixtures, not live admin-managed prices.'};
+ }
  if(count&&plans.some(plan=>!plan.name||!plan.price||/قيد التحديث|updating/i.test(plan.price)))
   throw new Error('Admin plans contains a missing or placeholder price: '+JSON.stringify(plans));
  await page.screenshot({path:path.join(out,'admin-plans-live-ar-390.png'),fullPage:true});
@@ -327,15 +331,17 @@ let adminOperationsEvidence=null;
 const notificationEvidence=[];
 let adminPlansEvidence=null;
 const homeworkEvidenceByRole=[];
+const roleAuthenticationEvidence=[];
 for(const role of roles){
  const identity=await loginWithOwnerCredentials(role);
  const userId=identity.id;
+ roleAuthenticationEvidence.push({role:role.key,mode:identity.demo?'demo_mode_visual_only':'authenticated_supabase'});
  await page.goto(origin+role.route,{waitUntil:'domcontentloaded'});
  await page.locator('.app-topbar .top-actions').waitFor();
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
  await capture(role.key+'-dashboard-ar-390');
  notificationEvidence.push({role:role.key,...await verifyNotifications(role)});
- if(role.key==='admin')adminPlansEvidence=await verifyAdminPlans();
+ if(role.key==='admin')adminPlansEvidence=await verifyAdminPlans(identity);
  if(role.key==='admin')adminOperationsEvidence=identity.demo?{status:'demo_mode_visual_only'}:await captureAdminOperations();
  lessonResults.push(await verifyLiveLesson(role,identity));
  if(identity.demo)homeworkEvidenceByRole.push({role:role.key,status:'demo_mode_visual_only'});
@@ -354,7 +360,8 @@ const liveLessonPassed=lessonResults.length===roles.length&&lessonResults.every(
 const authenticatedLivePassed=liveLessonPassed&&lessonResults.every(result=>result.status==='passed');
 await writeSummary({
  status:authenticatedLivePassed?'passed':liveLessonPassed?'visual_demo_only':'blocked_live_lesson_evidence',origin,viewport:390,authentication:authenticatedLivePassed?'owner-managed Supabase accounts':'production demo-mode session; visual role tour only',
- roles:roles.map(role=>role.key),adminOperationsEvidence,notificationEvidence,adminPlansEvidence,lessonEvidence:lessonResults,homeworkEvidence:homeworkEvidenceByRole,
+ roles:roles.map(role=>role.key),roleAuthenticationEvidence,adminOperationsEvidence,notificationEvidence,adminPlansEvidence,lessonEvidence:lessonResults,homeworkEvidence:homeworkEvidenceByRole,
+ ownerBlockers:roleAuthenticationEvidence.some(item=>item.mode==='demo_mode_visual_only')?['BLOCKED-OWNER: Production VITE_ACADEMY_DEMO_MODE=true; admin plan editing and authenticated server-side role data are not available in the public demo session.']:[],
  runtimeErrors:errors,screenshots:fs.readdirSync(out).filter(file=>file.endsWith('.png'))
 });
 await browser.close();
