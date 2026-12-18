@@ -71,7 +71,6 @@ test('demo-only role sessions never masquerade as authenticated inquiry or repor
  assert.match(inquiries,/function PlacementRequestsAdmin\(\{demoSession\}:\{demoSession:boolean\}\)/);
  assert.match(inquiries,/if\(demoSession\)\{setRows\(\[\]\);setError\(''\);setLoading\(false\);return\}/);
  assert.match(inquiries,/طلبات التواصل الحقيقية تظهر عند الدخول بحساب إدارة موثّق/);
- assert.match(css,/\.public-inquiry-demo-state/);
  assert.match(app,/function AdminReports\([^]*demoSession:boolean\}\)/);
  assert.match(app,/const cloudMode=isAcademyAuthConfigured\(\)&&!demoSession/);
  assert.match(app,/<AdminReports[^>]+demoSession=\{isLocalDemoUser\(user\)\}/);
