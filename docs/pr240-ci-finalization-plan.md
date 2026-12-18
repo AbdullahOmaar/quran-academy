@@ -51,3 +51,9 @@ Merge #240 only when every required check on the exact latest head is green, wit
 - The exact 390px English admin postponements route surfaced four static labels that were already wrapped in the generic `uiText` helper but still rendered Arabic during the browser matrix. The fix is scoped to the `AdminPage` reactive locale state for those four labels; the Arabic sample reason remains classified only as `sample_postponement_reason`.
 - The browser matrix now asserts that `documentElement.lang`, `body.lang`, and `ward-language-v1` storage all match the requested locale before scanning visible copy. This is an additional consistency assertion, not a relaxed allowlist.
 - Authenticated Quran.ws proof reached the explicit owner-blocker branch. The four account login secrets are present; the only missing value is `LIVE_DEMO_MUSHAF_SESSION_ID`. The CI finalizer correctly records `BLOCKED-OWNER` and does not fabricate or select a session. No secret values were exposed.
+
+
+## Latest matrix data-classification finding (2026-12-18)
+
+- After the admin postponements labels were switched to `AdminPage`'s reactive locale state, the 390px English matrix passed that route and advanced to admin records.
+- The next failure was exact Arabic sample learning data only: Quran verse-range/title fragments (`الآيات 1–5`, `الآيات 1–10`, `جزء عمّ`, `سورة النبأ`, `سورة الملك`, `نور البيان`, `الحروف المتشابهة`) and one sample recitation feedback sentence (`تحسن تدريجي في التمييز بين الضاد والظاء.`). These are user-facing content records, not static UI labels; classify only these exact values.
