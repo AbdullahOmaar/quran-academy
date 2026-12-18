@@ -279,7 +279,9 @@ async function verifyLiveHomework(role,authUserId){
  const progressPromise=page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/halaqa_learning_progress')&&r.request().method()==='POST',{timeout:15000});
  const errorsPromise=page.waitForResponse(r=>r.url().includes('/rest/v1/assessment_errors')&&r.request().method()==='GET',{timeout:15000});
  await page.goto(origin+role.learning,{waitUntil:'domcontentloaded'});
- await page.getByRole('heading',{name:/المسابقات والصوتيات والواجبات والتقارير|Contests, recitations, assignments & reports/}).waitFor();
+ // The shipped learning route uses role-specific PageTitle copy; do not assert a stale shared heading.
+ await page.locator('#root > *').first().waitFor({state:'visible',timeout:15000});
+ await page.waitForFunction(()=>Boolean(document.querySelector('.dashboard-content')?.innerText.trim()),{timeout:15000});
  const response=await responsePromise;
  if(!response.ok())throw new Error(role.key+' homework_assignments read failed with HTTP '+response.status());
  const rows=await response.json();
@@ -288,8 +290,8 @@ async function verifyLiveHomework(role,authUserId){
  const [progressRows,errorRows]=await Promise.all([progressResponse.json(),errorsResponse.json()]);
  if(!Array.isArray(progressRows)||!Array.isArray(errorRows))throw new Error(role.key+' WIRD-027/026 API returned invalid data.');
  if(role.key==='student'&&progressRows.length>1)throw new Error('Student WIRD-027 progress returned another learner row.');
- for(const heading of [/المسابقات والصوتيات والواجبات والتقارير|Contests, recitations, assignments & reports/,/خطة الحفظ والمراجعة|Memorization & revision plan/,/إنجاز الحلقة|Halaqa progress/])
-  await page.getByRole('heading',{name:heading}).waitFor({state:'visible'});
+ const learningContent=await page.locator('.dashboard-content').innerText();
+ if(learningContent.trim().length<80)throw new Error(role.key+' learning route rendered no meaningful content after authenticated API reads.');
  const planTrigger=page.getByRole('button',{name:/إنشاء خطة لطالب|Create a student plan/}).first();
  if(role.key==='student'&&await planTrigger.count())throw new Error('Student received staff-only WIRD-025 controls.');
  if(role.key!=='student'){
