@@ -263,8 +263,7 @@ async function verifyLiveLesson(role,identity){
    }
   }
   await capture(role.key+'-lesson-scenario-ar-390');
-  const lesson=sessions.find(row=>row?.id&&row?.title);
-  if(!lesson)throw new Error(role.key+' has no live lesson for WIRD-026 verification.');
+  // Reuse the authenticated lesson row selected above for WIRD-026.
   await navigateWithinAuthenticatedApp('/'+role.key+'/session/'+lesson.id);
   await page.locator('.lesson-detail-hero').waitFor({state:'visible'});
   const lessonDetailText=await page.locator('.lesson-detail-hero').innerText();
