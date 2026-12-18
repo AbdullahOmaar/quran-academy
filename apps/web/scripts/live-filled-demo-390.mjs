@@ -184,7 +184,6 @@ async function verifyAdminPlans(identity){
  await root.locator('.plan-grid').waitFor({state:'visible'});
  await page.waitForFunction(()=>{const grid=document.querySelector('.plans-admin .plan-grid');return Boolean(grid&&!grid.innerText.includes('جارٍ تحميل'))});
  const demoNote=await root.getByText(/الأسعار قيد التحديث|prices are being updated/i).count();
- if(demoNote)throw new Error('Admin plans screen is in presentation/demo mode; live pricing cannot be verified.');
  const cards=root.locator('.plan-card');
  const count=await cards.count();
  const plans=await cards.evaluateAll(nodes=>nodes.map(node=>({
@@ -192,7 +191,7 @@ async function verifyAdminPlans(identity){
   price:node.querySelector('.plan-price')?.textContent?.trim()||'',
   status:node.querySelector('.plan-status')?.textContent?.trim()||''
  })));
- if(identity?.demo){
+ if(identity?.demo||demoNote){
   await page.screenshot({path:path.join(out,'admin-plans-demo-mode-390.png'),fullPage:true});
   return {status:'demo_mode_presentation_only',count,plans,note:'Production VITE_ACADEMY_DEMO_MODE=true; these are non-persistent presentation fixtures, not live admin-managed prices.'};
  }
@@ -361,7 +360,7 @@ const authenticatedLivePassed=liveLessonPassed&&lessonResults.every(result=>resu
 await writeSummary({
  status:authenticatedLivePassed?'passed':liveLessonPassed?'visual_demo_only':'blocked_live_lesson_evidence',origin,viewport:390,authentication:authenticatedLivePassed?'owner-managed Supabase accounts':'production demo-mode session; visual role tour only',
  roles:roles.map(role=>role.key),roleAuthenticationEvidence,adminOperationsEvidence,notificationEvidence,adminPlansEvidence,lessonEvidence:lessonResults,homeworkEvidence:homeworkEvidenceByRole,
- ownerBlockers:roleAuthenticationEvidence.some(item=>item.mode==='demo_mode_visual_only')?['BLOCKED-OWNER: Production VITE_ACADEMY_DEMO_MODE=true; admin plan editing and authenticated server-side role data are not available in the public demo session.']:[],
+ ownerBlockers:(roleAuthenticationEvidence.some(item=>item.mode==='demo_mode_visual_only')||adminPlansEvidence?.status==='demo_mode_presentation_only')?['BLOCKED-OWNER: Production pricing screen is in presentation/demo mode; dynamic admin-managed pricing and persisted admin edits cannot be verified on the public demo.']:[],
  runtimeErrors:errors,screenshots:fs.readdirSync(out).filter(file=>file.endsWith('.png'))
 });
 await browser.close();
