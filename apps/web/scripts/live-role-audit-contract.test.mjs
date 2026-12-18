@@ -97,3 +97,19 @@ test('desktop role tour opens the drawer idempotently and closes it through the 
   assert.ok(desktop.includes("button.sidebar-scrim"));
   assert.ok(!desktop.includes("await page.locator('.top-avatar-button').click();\\n  await page.waitForFunction"));
 });
+
+test('post-deploy live audit discovers every visible same-role destination at 390px and 1440px', () => {
+  const matrix = readFileSync(new URL('./live-role-screen-matrix.mjs', import.meta.url), 'utf8');
+  assert.match(matrix, /width: 390, height: 844/);
+  assert.match(matrix, /width: 1440, height: 1000/);
+  assert.match(matrix, /\.side-nav a/);
+  assert.match(matrix, /same-role/);
+  assert.match(matrix, /LIVE ROLE SCREEN MATRIX/);
+  assert.match(matrix, /documentWidth > viewport\.width/);
+  assert.match(matrix, /bottomNav\.visible/);
+  assert.match(matrix, /runtimeErrors/);
+  assert.match(matrix, /demo_visual_only/);
+  const liveWorkflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8');
+  assert.ok(liveWorkflow.includes('node scripts/live-role-screen-matrix.mjs'));
+  assert.ok(liveWorkflow.includes('apps/web/artifacts/live-role-screen-matrix/'));
+});
