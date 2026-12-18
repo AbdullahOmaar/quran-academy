@@ -230,6 +230,11 @@ async function verifyLiveLesson(role,identity){
   await page.locator('.app-topbar .top-actions').waitFor();
   await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
   const sessionsResponse=await sessionsPromise;
+  // The sessions request is one of several parallel workspace queries; wait until the complete snapshot is committed to React state before checking rendered role data.
+  await page.locator('.workspace-state').waitFor({state:'visible',timeout:3000}).catch(()=>{});
+  await page.locator('.workspace-state:not(.is-error)').waitFor({state:'hidden',timeout:30000});
+  const workspaceError=await page.locator('.workspace-state.is-error').innerText().catch(()=>'');
+  if(workspaceError)throw new Error('Authenticated workspace snapshot failed: '+workspaceError.replace(/\\s+/g,' ').slice(0,500));
   if(!sessionsResponse.ok())throw new Error('sessions read failed with HTTP '+sessionsResponse.status());
   const sessions=await sessionsResponse.json();
   if(!Array.isArray(sessions)||!sessions.length)throw new Error('No real Supabase sessions are visible to this role.');
