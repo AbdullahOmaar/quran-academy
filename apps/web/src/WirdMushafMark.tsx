@@ -22,7 +22,7 @@ export function WirdMushafLoader({ label, compact = false }: { label: string; co
     <div className={compact ? 'wird-mushaf-loader is-compact' : 'wird-mushaf-loader'} role="status" aria-live="polite">
       <WirdMushafMark size="loader" />
       <span className="wird-mushaf-loader-label">{label}</span>
-      <span className="wird-mushaf-loader-dots" aria-hidden="true"><i /><i /><i /></span>
+      <span className="wird-mushaf-loader-dots" aria-hidden="true">…</span>
     </div>
   )
 }
