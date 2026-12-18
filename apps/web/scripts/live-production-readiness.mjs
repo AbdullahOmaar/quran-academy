@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
-const origin = (process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\\/$/, '');
+const origin = (process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '');
 const expectedSha = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || '';
 if (!/^[0-9a-f]{40}$/i.test(expectedSha)) throw new Error('Expected an exact 40-character production commit SHA.');
 const output = path.resolve('artifacts/live-production-readiness');
@@ -19,7 +19,7 @@ while (Date.now() < deadline) {
     ]);
     const html = htmlResponse.ok ? await htmlResponse.text() : '';
     const version = versionResponse.ok ? await versionResponse.json() : null;
-    const actualEntry = html.match(/<script\\b[^>]*\\bsrc=(["'])(.*?)\\1/i)?.[2];
+    const actualEntry = html.match(/<script\b[^>]*\bsrc=(["'])(.*?)\1/i)?.[2];
     const actualBundle = actualEntry ? new URL(actualEntry, origin).pathname : null;
     const assetResponse = actualBundle ? await fetch(new URL(actualBundle, origin), { method: 'HEAD', cache: 'no-store' }) : null;
     lastObservation = {
@@ -83,7 +83,7 @@ try {
     screenshots,
     runtimeErrors: errors
   };
-  fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify(summary, null, 2) + '\\n');
+  fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
   console.log('LIVE PRODUCTION EXACT-COMMIT READINESS PASS ' + JSON.stringify(summary));
 } finally {
   await browser.close();
