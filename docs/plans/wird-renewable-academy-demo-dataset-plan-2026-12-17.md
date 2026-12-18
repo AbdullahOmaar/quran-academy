@@ -258,3 +258,9 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - Workflow run `50202870774` completed SUCCESS. Its secure Supabase Management API check found `OS207_WORKER_SECRET` already present, so it did not rotate or overwrite it. The name is verified present; no secret value was retrieved or printed.
 - Real authenticated HTTP invocation of the OS207 worker and queue processing is still not proven by that existence check; keep that distinct from secret presence.
 - Supabase security advisors also reported the expected warning that this intentionally public `SECURITY DEFINER` RPC is executable by anon. The function body was inspected: empty search_path, schema-qualified table references, active-only rows and selected catalogue columns. Unrelated advisor findings were not changed.
+
+
+## Exact-head CI correction — localize learning goal unit (2026-12-18)
+- Full student/teacher/admin route journey and prior 390px checks passed. The final Arabic localization matrix exposed a mixed-language admin learning label: `المعتمد حاليًا: ٥ ayah`.
+- Fix the actual UI: render the daily-goal unit through the existing bilingual `ar()` helper, mapping ayah/page/juz/minute to Arabic and English labels. Do not add this dynamic value to any localization allowlist.
+- No data, role, pricing, auth, secrets, migrations, deployment configuration, or PR #200 changes. Re-run all exact-head CI checks.
