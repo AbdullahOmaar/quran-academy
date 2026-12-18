@@ -287,6 +287,15 @@ async function verifyLiveLesson(role,identity){
 }
 async function verifyLiveHomework(role,authUserId){
  if(!authUserId)throw new Error(role.key+' is missing a verified Supabase user id.');
+ const homeworkApiResponses=[];
+ const recordHomeworkResponse=async response=>{
+  const url=response.url();
+  if(!url.includes('/rest/v1/homework_'))return;
+  const item={path:new URL(url).pathname,status:response.status()};
+  if(!response.ok())item.body=(await response.text().catch(()=>'' )).slice(0,500);
+  homeworkApiResponses.push(item);
+ };
+ page.on('response',recordHomeworkResponse);
  const responsePromise=page.waitForResponse(response=>
   response.url().includes('/rest/v1/homework_assignments_with_state')&&response.request().method()==='GET',
   {timeout:15000}
@@ -344,7 +353,11 @@ async function verifyLiveHomework(role,authUserId){
    if(visibleTitle)break;
   }
  }
- if(!visibleTitle)throw new Error(role.key+' API returned '+visibleRows.length+' scoped homework rows but no matching card rendered after the learning loader settled: '+JSON.stringify({studentId:authUserId,returnedStudentIds:[...new Set(visibleRows.map(row=>row.student_id))],visibleText:(await page.locator('body').innerText()).slice(-1800)}));
+ if(!visibleTitle){
+  const appPeople=await page.evaluate(authId=>{try{return JSON.parse(localStorage.getItem('ward-people-auth-'+authId)||'[]').map(person=>({id:person.id,role:person.role}))}catch{return []}},authUserId);
+  page.off('response',recordHomeworkResponse);
+  throw new Error(role.key+' API returned '+visibleRows.length+' scoped homework rows but no matching card rendered after the learning loader settled: '+JSON.stringify({authUserId,returnedStudentIds:[...new Set(visibleRows.map(row=>row.student_id))],appPeople,homeworkApiResponses,visibleText:(await page.locator('body').innerText()).slice(-1800)}));
+ }
  if(role.key==='student'){
   const unsubmitted=visibleRows.find(row=>['assigned','overdue','needs_revision'].includes(row.lifecycle_status));
   if(unsubmitted){
@@ -368,7 +381,8 @@ async function verifyLiveHomework(role,authUserId){
    await reviewDisclosure.locator('summary').click();
   }
  }
- return {apiStatus:response.status(),apiRows:rows.length,visibleTitle,authUserVerified:true,progressRows:progressRows.length,errorRows:errorRows.length};
+ page.off('response',recordHomeworkResponse);
+ return {apiStatus:response.status(),apiRows:rows.length,visibleTitle,authUserVerified:true,progressRows:progressRows.length,errorRows:errorRows.length,homeworkApiResponses};
 }
 const lessonResults=[];
 let adminOperationsEvidence=null;
