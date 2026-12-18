@@ -115,6 +115,8 @@
     "ل": "avatar_initial",
     "ليلى أحمد": "person_name",
     "ن": "avatar_initial",
-    "الأستاذة نورهان محمود": "person_name"
+    "الأستاذة نورهان محمود": "person_name",
+    "مسار نور البيان": "sample_group_name",
+    "مريم علي، سارة محمود، ليلى أحمد": "sample_student_names"
   }
 }
