@@ -302,7 +302,7 @@ async function verifyLiveHomework(role,authUserId){
  }
  const [progressRows,errorRows]=await Promise.all([progressResponse.json(),errorsResponse.json()]);
  if(!Array.isArray(progressRows)||!Array.isArray(errorRows))throw new Error(role.key+' WIRD-027/026 API returned invalid data.');
- if(role.key==='student'&&progressRows.length>1)throw new Error('Student WIRD-027 progress returned another learner row.');
+ if(role.key==='student'&&new Set(progressRows.map(row=>row?.student_id).filter(Boolean)).size>1)throw new Error('Student WIRD-027 progress returned another learner identity: '+JSON.stringify([...new Set(progressRows.map(row=>row?.student_id).filter(Boolean))]));
  const learningContent=await page.locator('body').innerText();
  if(learningContent.trim().length<80)throw new Error(role.key+' learning route rendered no meaningful content after authenticated API reads.');
  const planTrigger=page.getByRole('button',{name:/إنشاء خطة لطالب|Create a student plan/}).first();
