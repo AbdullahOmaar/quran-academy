@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+const profileAcademic = readFileSync(new URL('../src/components/ProfileAcademicPanel.tsx', import.meta.url), 'utf8')
 const styles = readFileSync(new URL('../src/styles/05-public-and-admin-states.css', import.meta.url), 'utf8')
 const main = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8')
 const sheets = readFileSync(new URL('../src/bottom-sheet-standard.css', import.meta.url), 'utf8')
@@ -75,7 +76,7 @@ test('teacher and admin member cards open the real read-only profile; assessment
   assert.ok(admin.includes('onClick={()=>setSelectedPerson(p)}') && admin.includes('admin-member-profile-back'))
   assert.ok(admin.includes('AcademicProfile role={selectedPerson.role==='))
   assert.ok(app.includes('loadAcademyProfileSocial(accountUserId)') && app.includes('fb-social-playlist'))
-  assert.ok(app.includes('function ProfileAcademicPanel') && app.includes('academicData?:ProfileAcademicData'))
+  assert.ok(app.includes("lazy(()=>import('./components/ProfileAcademicPanel'))") && profileAcademic.includes('assessments.slice(0,8)') && profileAcademic.includes('attendance.slice(0,12)'))
   assert.ok(teacher.includes('academicData={{sessions:mySessions.filter') && admin.includes('academicData={selectedPerson.role==='))
   assert.doesNotMatch(app, /function StudentProfileView/)
 })
