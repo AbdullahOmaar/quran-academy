@@ -10,7 +10,7 @@ const bottomSheet = readFileSync(new URL('../src/bottom-sheet-standard.css', imp
 const navigation = readFileSync(new URL('../src/lib/role-navigation.ts', import.meta.url), 'utf8');
 
 test('desktop role tour validates the actual role-home route, not a translated display label', () => {
-  assert.match(desktop, /navContainsRoleHome:\s*navLinks\.some\(link => new URL\(link\.href\)\.pathname === location\.pathname\)/);
+  assert.match(desktop, /navContainsRoleHome:\s*navLinks\.some\(link => new URL\(link\.href\)\.pathname === expectedHomeRoute\)/);
   assert.match(desktop, /!metrics\.navContainsRoleHome/);
   assert.doesNotMatch(desktop, /navContainsOverview|nav\.includes\('Overview'\)/);
   assert.match(desktop, /academy-drawer\.sidebar\.open/);
