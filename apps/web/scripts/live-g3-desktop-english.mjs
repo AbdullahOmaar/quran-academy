@@ -72,7 +72,7 @@ async function login(role) {
         ? 'button[aria-label*="دخول سريع كـ المعلم"],button[aria-label*="Quick sign in as Teacher"]'
         : 'button[aria-label*="دخول سريع كـ الأدمن"],button[aria-label*="Quick sign in as Admin"]';
     const quickRoleButton = page.locator(quickSelector).first();
-    if (await quickRoleButton.isVisible().catch(() => false)) {
+    if ((!email || !password) && await quickRoleButton.isVisible().catch(() => false)) {
       await quickRoleButton.click();
       await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 10000 });
       const demoIdentity = await page.evaluate(() => { try { return JSON.parse(sessionStorage.getItem('ward-user') || 'null'); } catch { return null; } });
@@ -144,7 +144,7 @@ async function login(role) {
     await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 15000 });
     await page.locator('.app-topbar .top-actions').waitFor();
     await waitReady();
-    return { mode: 'authenticated', userId: authUser.id };
+    return { mode: 'authenticated', userId: payload.user.id };
   } finally {
     page.off('request', onRequest);
     page.off('requestfailed', onRequestFailed);
