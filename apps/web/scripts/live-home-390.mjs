@@ -26,8 +26,8 @@ async function waitForExactDeployment() {
         headers: { 'cache-control': 'no-cache, no-store, max-age=0', pragma: 'no-cache' }
       });
       const html = response.ok ? await response.text() : '';
-      const commit = html.match(/<meta\\b[^>]*\\bname=["']wird-build-commit["'][^>]*\\bcontent=["']([0-9a-f]{40})["']/i)?.[1] || '';
-      const bundle = html.match(/<script\\b[^>]*\\bsrc=(["'])(.*?)\\1/i)?.[2] || '';
+      const commit = html.match(/<meta\b[^>]*\bname=["']wird-build-commit["'][^>]*\bcontent=["']([0-9a-f]{40})["']/i)?.[1] || '';
+      const bundle = html.match(/<script\b[^>]*\bsrc=(["'])(.*?)\1/i)?.[2] || '';
       let assetStatus = null;
       if (response.ok && commit === expectedLiveCommit && bundle) {
         const assetUrl = new URL(bundle, origin);
