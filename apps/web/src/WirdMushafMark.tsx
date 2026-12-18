@@ -1,0 +1,28 @@
+import './WirdMushafMark.css'
+
+type MarkSize = 'brand' | 'hero' | 'loader'
+
+export function WirdMushafMark({ size = 'hero' }: { size?: MarkSize }) {
+  return (
+    <span className={`wird-mushaf-mark wird-mushaf-mark--${size}`} aria-hidden="true">
+      <svg viewBox="0 0 120 96" width="100%" height="100%" focusable="false" role="presentation">
+        <path fill="#104638" stroke="#c6a56b" strokeWidth="3" d="M10 22 Q36 9 60 23 Q84 9 110 22 L110 82 Q84 68 60 83 Q36 68 10 82 Z" />
+        <path className="wird-mushaf-page wird-mushaf-page--left" d="M17 27 Q39 17 57 29 L57 75 Q37 64 17 75 Z" />
+        <path className="wird-mushaf-page wird-mushaf-page--right" d="M63 29 Q81 17 103 27 L103 75 Q83 64 63 75 Z" />
+        <path className="wird-mushaf-page-line" d="M60 25 V81" />
+        <path className="wird-mushaf-ornament" d="M27 37 Q39 31 49 37 M27 45 Q39 39 49 45 M71 37 Q81 31 93 37 M71 45 Q81 39 93 45" />
+        <path className="wird-mushaf-base" d="M8 86 Q34 75 60 88 Q86 75 112 86" />
+      </svg>
+    </span>
+  )
+}
+
+export function WirdMushafLoader({ label, compact = false }: { label: string; compact?: boolean }) {
+  return (
+    <div className={compact ? 'wird-mushaf-loader is-compact' : 'wird-mushaf-loader'} style={{ display: 'inline-flex', alignItems: 'center', gap: 9 }} role="status" aria-live="polite">
+      <WirdMushafMark size="loader" />
+      <span className="wird-mushaf-loader-label">{label}</span>
+      <span className="wird-mushaf-loader-dots" aria-hidden="true">…</span>
+    </div>
+  )
+}

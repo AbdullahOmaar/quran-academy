@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const app = readFileSync('src/App.tsx', 'utf8');
+const mark = readFileSync('src/WirdMushafMark.tsx', 'utf8');
+const markCss = readFileSync('src/WirdMushafMark.css', 'utf8');
+const design = readFileSync('src/design-system.css', 'utf8');
+const base = readFileSync('src/styles/00-base-and-public.css', 'utf8');
+const shell = readFileSync('src/styles/02-role-overviews-and-shell.css', 'utf8');
+const sheet = readFileSync('src/bottom-sheet-standard.css', 'utf8');
+const plans = readFileSync('src/PlansAdmin.tsx', 'utf8');
+const desktopJourney = readFileSync('scripts/live-g3-desktop-english.mjs', 'utf8');
+const lessonJourney = readFileSync('scripts/live-lesson-assessment-e2e.mjs', 'utf8');
+
+assert.ok(app.includes("from './WirdMushafMark'"), 'the shared Mushaf identity is integrated in the application shell');
+assert.ok(app.includes('<WirdMushafMark size="brand"/>') && app.includes('<WirdMushafMark size="hero"/>'), 'brand and public/login identity use the same Mushaf mark');
+assert.ok(app.includes('<WirdMushafLoader') && app.includes("Preparing the reader"), 'workspace and reader loading use the lightweight Mushaf loader');
+assert.ok(!app.includes('aria-hidden="true">👋'), 'the app bar does not use decorative emoji');
+assert.ok(mark.includes('<svg viewBox="0 0 120 96"') && mark.includes('fill="#104638"') && mark.includes('stroke="#c6a56b"') && mark.includes('wird-mushaf-page'), 'the identity is a self-contained SVG Mushaf, not a raster or video');
+assert.doesNotMatch(mark, /<video|https?:\/\//, 'the Mushaf identity has no video or remote asset dependency');
+assert.ok(markCss.includes('@keyframes wird-page'), 'the Mushaf page motion is intentionally subtle');
+assert.ok(markCss.includes('prefers-reduced-motion:reduce') && markCss.includes('animation:none!important'), 'reduced-motion disables the decorative movement');
+assert.ok(design.includes('--wird-forest:#104638') && design.includes('--wird-gold:#c6a56b'), 'the shared design system is anchored in Quran green and restrained gold');
+assert.ok(design.includes('body[data-theme="dark"]') && design.includes('--wird-page:#101b18'), 'dark mode has its own deliberate semantic surfaces');
+assert.ok(base.includes('.app-topbar{position:sticky') && base.includes('.sidebar{width:255px;background:var(--wird-forest)'), 'the role shell follows a compact sticky topbar and a coherent identity drawer');
+assert.ok(sheet.includes('calc(var(--wird-bottom-nav-height) + 2px)') && sheet.includes('overflow-y:auto'), 'the visual refresh retains the 2px nav clearance and internal Bottom Sheet scrolling contract');
+assert.ok(plans.includes('loadAcademyPlans') && plans.includes('demo'), 'the dynamic admin-managed plans implementation remains in place');
+assert.ok(desktopJourney.includes("page.locator('.app-shell').waitFor({ state: 'visible', timeout: 20000 })") && desktopJourney.includes("drawer.waitFor({ state: 'attached', timeout: 20000 })"), 'the live desktop role tour waits for the authenticated shell and drawer to mount before asserting geometry');
+assert.ok(lessonJourney.includes('!isDemoSession(row)') && lessonJourney.includes("blocked_owner_missing_real_lesson") && lessonJourney.includes('BLOCKED-OWNER'), 'a demo-only session list is explicitly owner-blocked instead of being mistaken for a real lesson');
+assert.ok(!design.includes('animation:') || markCss.includes('prefers-reduced-motion'), 'motion remains guarded by reduced-motion support');
+console.log('PASS: Wird Mushaf identity, green/gold tokens, dark mode, loader and Bottom Sheet contracts.');
