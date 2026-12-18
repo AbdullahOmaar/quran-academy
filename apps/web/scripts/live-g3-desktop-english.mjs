@@ -52,18 +52,46 @@ async function login(role) {
   page.on('requestfailed', onRequestFailed);
   try {
     await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
-    await page.locator('.login-card input[type="email"]').fill(email);
-    await page.locator('.login-card input[type="password"]').fill(password);
+    // The document can reach DOMContentLoaded before React has hydrated the login form.
+    // Wait for the mounted app and interactive controls before filling or clicking.
+    await page.locator('#root > *').first().waitFor({ state: 'visible', timeout: 15000 });
+    await page.locator('.login-card').waitFor({ state: 'visible', timeout: 15000 });
+    const emailInput = page.locator('.login-card input[type="email"]');
+    const passwordInput = page.locator('.login-card input[type="password"]');
+    const submitButton = page.locator('.login-card button[type="submit"]');
+    await emailInput.waitFor({ state: 'visible' });
+    await passwordInput.waitFor({ state: 'visible' });
+    await submitButton.waitFor({ state: 'visible' });
+    await emailInput.fill(email);
+    await passwordInput.fill(password);
+    const formState = await page.locator('.login-card').evaluate(form => {
+      const element = form instanceof HTMLFormElement ? form : form.querySelector('form');
+      const email = form.querySelector('input[type="email"]');
+      const password = form.querySelector('input[type="password"]');
+      const submit = form.querySelector('button[type="submit"]');
+      return {
+        formFound: element instanceof HTMLFormElement,
+        valid: element instanceof HTMLFormElement ? element.checkValidity() : false,
+        emailValid: email instanceof HTMLInputElement ? email.validity.valid : false,
+        emailValuePresent: email instanceof HTMLInputElement && Boolean(email.value.trim()),
+        passwordValuePresent: password instanceof HTMLInputElement && Boolean(password.value),
+        submitDisabled: submit instanceof HTMLButtonElement ? submit.disabled : null
+      };
+    });
+    if (!formState.formFound || !formState.valid || !formState.emailValuePresent ||
+        !formState.passwordValuePresent || formState.submitDisabled) {
+      throw new Error(role.key + ' login form was not ready for submission: ' + JSON.stringify(formState));
+    }
     const authResponsePromise = page.waitForResponse(response =>
       response.url().includes('/auth/v1/token') && response.request().method() === 'POST',
       { timeout: 20000 }
     ).catch(() => null);
-    await page.locator('.login-card button[type="submit"]').click();
+    await submitButton.click();
     const authResponse = await authResponsePromise;
     if (!authResponse) {
       const visibleErrors = await page.locator('[role="alert"], .login-error, .error-message').allTextContents().catch(() => []);
       throw new Error(role.key + ' login sent no observable Supabase token response within 20s. ' +
-        JSON.stringify({ authRequests, failedRequests, visibleErrors: visibleErrors.map(value => value.trim()).filter(Boolean) }));
+        JSON.stringify({ formState, authRequests, failedRequests, visibleErrors: visibleErrors.map(value => value.trim()).filter(Boolean) }));
     }
     if (!authResponse.ok()) {
       let authError = {};
