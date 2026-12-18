@@ -197,12 +197,12 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
 .compact-heading h1{font-size:var(--wird-type-page);line-height:1.35}
 .compact-card-head h2{font-size:var(--wird-type-section);line-height:1.4}
 .compact-card .compact-row b,.compact-card .compact-focus-line>b{font-size:var(--wird-type-card)}
-.student-overview .compact-focus{border-color:var(--wird-border,#e1e7df);border-inline-start:3px solid #c6a56b;background:var(--wird-surface,#fffefa)}
+.student-overview .compact-focus{border-inline-start:3px solid #c6a56b;background:var(--wird-surface,#fffefa)}
 .student-overview .compact-focus-line{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-items:start}
 .student-overview .compact-focus-line>b{font-size:1.15rem;line-height:1.45;color:var(--deep,#153e3d)}
 .student-overview .compact-session-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .student-overview .compact-join{margin:0}
-.teacher-overview .teacher-today-card{gap:10px;border-color:var(--wird-border,#e1e7df);border-inline-start:3px solid #c6a56b;background:var(--wird-surface,#fffefa)}
+.teacher-overview .teacher-today-card{gap:10px;border-inline-start:3px solid #c6a56b;background:var(--wird-surface,#fffefa)}
 .teacher-today-session{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line,#e5e9e5);min-width:0}
 .teacher-today-session-copy{display:grid;gap:4px;min-width:0}
 .teacher-today-session-copy>b{font-size:.9rem;line-height:1.45;overflow-wrap:anywhere}
