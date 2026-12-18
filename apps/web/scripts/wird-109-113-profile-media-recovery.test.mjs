@@ -48,13 +48,14 @@ test('WIRD-110 refresh is account-bound and stale timers are cleared on account 
 
 
 const roleProfileStart=app.indexOf("const [profilePhoto,setProfilePhoto]=useState(()=>defaultAvatarFor(initialName))");
-const roleProfileEnd=app.indexOf('},[userId,accountUserId,initialName])',roleProfileStart);
+const roleProfileEnd=app.indexOf('},[userId,accountUserId,initialName,readOnly])',roleProfileStart);
 const roleProfileEffect=app.slice(roleProfileStart,roleProfileEnd);
 
 test('WIRD-112 role profile uses the same account-scoped avatar and clears stale identity on account change',()=>{
  assert.ok(roleProfileStart>=0&&roleProfileEnd>roleProfileStart);
  assert.match(roleProfileEffect,/setProfilePhoto\(defaultAvatarFor\(initialName\)\)/);
  assert.match(roleProfileEffect,/const authenticatedAccount=\/\^\[0-9a-f\]\{8\}/);
+ assert.match(roleProfileEffect,/if\(readOnly\|\|!authenticatedAccount\)return/);
  assert.match(roleProfileEffect,/detail\?\.userId!==accountUserId\|\|detail\.kind!=='avatar'/);
  assert.match(roleProfileEffect,/setProfileMediaError\(uiText\(/);
  assert.match(roleProfileEffect,/active=false/);
