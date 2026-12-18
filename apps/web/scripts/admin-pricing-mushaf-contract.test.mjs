@@ -122,5 +122,5 @@ test('production role screenshots are labelled as demo visuals and never imply a
   assert.match(productionLiveWorkflow, /mushafEvidence\?\.status === 'passed'/)
   assert.match(productionLiveWorkflow, /blocked_missing_owner_managed_credentials/)
   assert.match(productionLiveWorkflow, /demo_mode_presentation_only/)
-  assert.match(productionLiveWorkflow, /passed_with_owner_blocker/)
+  assert.match(productionLiveWorkflow, /passed_with_owner_blocker/)\n  assert.match(productionLiveWorkflow, /: 'failed'/)
 })
