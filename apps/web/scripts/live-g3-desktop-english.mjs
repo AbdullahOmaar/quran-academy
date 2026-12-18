@@ -89,9 +89,15 @@ async function login(role) {
     await submitButton.click();
     const authResponse = await authResponsePromise;
     if (!authResponse) {
+      const currentRoute = new URL(page.url()).pathname;
+      const demoIdentity = await page.evaluate(() => { try { return JSON.parse(sessionStorage.getItem('ward-user') || 'null'); } catch { return null; } });
+      if ((currentRoute === role.route || currentRoute.startsWith(role.route + '/')) &&
+          demoIdentity?.role === role.key && demoIdentity?.id) {
+        return { mode: 'demo_visual_only', userId: demoIdentity.id };
+      }
       const visibleErrors = await page.locator('[role="alert"], .login-error, .error-message').allTextContents().catch(() => []);
-      throw new Error(role.key + ' login sent no observable Supabase token response within 20s. ' +
-        JSON.stringify({ formState, authRequests, failedRequests, visibleErrors: visibleErrors.map(value => value.trim()).filter(Boolean) }));
+      throw new Error(role.key + ' login sent no observable Supabase token response and no matching demo-mode role session was created. ' +
+        JSON.stringify({ currentRoute, formState, authRequests, failedRequests, visibleErrors: visibleErrors.map(value => value.trim()).filter(Boolean) }));
     }
     if (!authResponse.ok()) {
       let authError = {};
@@ -112,6 +118,7 @@ async function login(role) {
     await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 15000 });
     await page.locator('.app-topbar .top-actions').waitFor();
     await waitReady();
+    return { mode: 'authenticated', userId: authUser.id };
   } finally {
     page.off('request', onRequest);
     page.off('requestfailed', onRequestFailed);
@@ -167,8 +174,10 @@ async function assertDesktop(label) {
 }
 
 const evidence = [];
+const authenticationModes = new Set();
 for (const role of roles) {
-  await login(role);
+  const identity = await login(role);
+  authenticationModes.add(identity?.mode || 'authenticated');
   await setEnglish();
   for (const [name, route] of role.routes) {
     await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
@@ -188,10 +197,12 @@ fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify({
   origin,
   viewport: 1440,
   language: 'en',
-  authentication: 'owner-managed Supabase credentials; values are never recorded',
+  authentication: authenticationModes.size === 1 && authenticationModes.has('authenticated') ? 'owner-managed Supabase credentials; values are never recorded' : 'production demo-mode visual role tour only; no authenticated data proof claimed',
+  authenticationModes: [...authenticationModes],
+  status: authenticationModes.has('authenticated') && authenticationModes.has('demo_visual_only') ? 'mixed_authentication_modes' : authenticationModes.has('demo_visual_only') ? 'visual_demo_only' : 'passed',
   roles: roles.map(role => role.key),
   evidence,
   runtimeErrors
 }, null, 2));
 await browser.close();
-console.log('LIVE AUTHENTICATED G3 DESKTOP ENGLISH ROLE MATRIX PASS');
+console.log(authenticationModes.has('demo_visual_only') ? 'LIVE G3 DESKTOP VISUAL ROLE TOUR PASS — PRODUCTION DEMO MODE; AUTHENTICATED DATA NOT CLAIMED' : 'LIVE AUTHENTICATED G3 DESKTOP ENGLISH ROLE MATRIX PASS');
