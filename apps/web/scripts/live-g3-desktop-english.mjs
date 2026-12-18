@@ -36,22 +36,58 @@ const waitReady = () => page.waitForFunction(() => {
 async function login(role) {
   const email = process.env['LIVE_DEMO_' + role.key.toUpperCase() + '_EMAIL'].trim();
   const password = process.env['LIVE_DEMO_' + role.key.toUpperCase() + '_PASSWORD'];
-  await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
-  await page.locator('.login-card input[type="email"]').fill(email);
-  await page.locator('.login-card input[type="password"]').fill(password);
-  const authResponsePromise = page.waitForResponse(response =>
-    response.url().includes('/auth/v1/token') && response.request().method() === 'POST' && response.status() === 200,
-    { timeout: 20000 }
-  );
-  await page.locator('.login-card button[type="submit"]').click();
-  const authResponse = await authResponsePromise;
-  const payload = await authResponse.json();
-  if (!payload?.user?.id || String(payload.user.email || '').toLowerCase() !== email.toLowerCase()) {
-    throw new Error(role.key + ' login did not return the expected authenticated Supabase user.');
+  const authRequests = [];
+  const failedRequests = [];
+  const onRequest = request => {
+    if (request.url().includes('/auth/v1/token') && request.method() === 'POST') {
+      authRequests.push({ url: request.url().split('?')[0], method: request.method() });
+    }
+  };
+  const onRequestFailed = request => {
+    if (request.url().includes('/auth/v1/token')) {
+      failedRequests.push({ url: request.url().split('?')[0], error: request.failure()?.errorText || 'request failed' });
+    }
+  };
+  page.on('request', onRequest);
+  page.on('requestfailed', onRequestFailed);
+  try {
+    await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
+    await page.locator('.login-card input[type="email"]').fill(email);
+    await page.locator('.login-card input[type="password"]').fill(password);
+    const authResponsePromise = page.waitForResponse(response =>
+      response.url().includes('/auth/v1/token') && response.request().method() === 'POST',
+      { timeout: 20000 }
+    ).catch(() => null);
+    await page.locator('.login-card button[type="submit"]').click();
+    const authResponse = await authResponsePromise;
+    if (!authResponse) {
+      const visibleErrors = await page.locator('[role="alert"], .login-error, .error-message').allTextContents().catch(() => []);
+      throw new Error(role.key + ' login sent no observable Supabase token response within 20s. ' +
+        JSON.stringify({ authRequests, failedRequests, visibleErrors: visibleErrors.map(value => value.trim()).filter(Boolean) }));
+    }
+    if (!authResponse.ok()) {
+      let authError = {};
+      try {
+        const body = await authResponse.json();
+        authError = {
+          code: body.error || body.code || null,
+          message: body.error_description || body.msg || body.message || null
+        };
+      } catch {}
+      throw new Error(role.key + ' Supabase authentication returned HTTP ' + authResponse.status() +
+        ': ' + JSON.stringify({ ...authError, authRequests, failedRequests }));
+    }
+    const payload = await authResponse.json();
+    if (!payload?.user?.id || String(payload.user.email || '').toLowerCase() !== email.toLowerCase()) {
+      throw new Error(role.key + ' login returned HTTP 200 but not the expected authenticated Supabase user.');
+    }
+    await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 15000 });
+    await page.locator('.app-topbar .top-actions').waitFor();
+    await waitReady();
+  } finally {
+    page.off('request', onRequest);
+    page.off('requestfailed', onRequestFailed);
   }
-  await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'));
-  await page.locator('.app-topbar .top-actions').waitFor();
-  await waitReady();
 }
 
 async function setEnglish() {
