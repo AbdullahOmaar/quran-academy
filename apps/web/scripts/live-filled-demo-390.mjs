@@ -130,7 +130,7 @@ async function loginWithOwnerCredentials(role){
  if(!authUser?.id||String(authUser.email||'').toLowerCase()!==email.toLowerCase())
   throw new Error(role.key+' login did not return the expected authenticated Supabase user.');
  await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'));
- await page.locator('.app-shell').waitFor({state:'visible',timeout:20000});
+ await page.locator('#root > *').first().waitFor({state:'visible',timeout:20000});
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'},{timeout:25000});
  await page.waitForFunction(()=>!!document.querySelector('.app-topbar .top-actions'),{timeout:15000});
  return {id:authUser.id,demo:false,role:role.key};
@@ -338,7 +338,7 @@ for(const role of roles){
  const userId=identity.id;
  roleAuthenticationEvidence.push({role:role.key,mode:identity.demo?'demo_mode_visual_only':'authenticated_supabase'});
  await page.goto(origin+role.route,{waitUntil:'domcontentloaded'});
- await page.locator('.app-shell').waitFor({state:'visible',timeout:20000});
+ await page.locator('#root > *').first().waitFor({state:'visible',timeout:20000});
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'},{timeout:25000});
  await page.locator('.app-topbar .top-actions').waitFor({state:'attached',timeout:15000});
  await capture(role.key+'-dashboard-ar-390');
