@@ -5,7 +5,8 @@ import path from 'node:path'
 const origin = (process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '')
 const output = path.resolve('artifacts/live-mushaf-390')
 await fs.mkdir(output, { recursive: true })
-const required = ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD', 'LIVE_DEMO_MUSHAF_SESSION_ID']
+// The session selector is optional: when absent, use the first shared planned/active session.
+const required = ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD']
 const missing = required.filter(key => !process.env[key]?.trim())
 if (missing.length) {
   await fs.writeFile(path.join(output, 'summary.json'), JSON.stringify({
