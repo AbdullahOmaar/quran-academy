@@ -46,6 +46,10 @@ assert.ok(liveSheetTest.includes('maxAllowedHeight: innerHeight * 0.8') && liveS
 assert.ok(standard.includes('--wird-bottom-nav-height'), 'the persistent navigation height is the shared sheet clearance token');
 assert.ok(/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation\]\) \.route-transition\s*\{\s*transform:none!important;\s*\}/.test(standard), 'both sheet and full-page disclosures remove route transitions that would redefine their fixed viewport containing block');
 assert.ok(standard.includes('inset:auto 0 var(--wird-bottom-nav-height) 0!important'), 'shared sheet is content-sized and bottom-anchored at the top edge of the bottom navigation');
+assert.ok(standard.includes('margin-bottom:2px!important'), 'all mobile Bottom Sheets preserve a physical clearance from the persistent navigation despite fractional browser geometry');
+const bottomSheetVisual = readFileSync('scripts/bottom-sheet-visual.mjs', 'utf8');
+assert.ok(bottomSheetVisual.includes('sheetBottom>navBox.y-1'), 'visual geometry rejects any sheet that touches or overlaps the navigation edge');
+assert.ok(bottomSheetVisual.includes('getBoundingClientRect().top-1'), 'profile, form and lesson sheets must clear the navigation by at least one pixel');
 assert.ok(standard.includes('bottom:var(--wird-bottom-nav-height)!important'), 'profile and lesson sheets rise from above the bottom navigation');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav'), 'the mobile navigation remains visible for ordinary sheets');
 assert.ok(!styles.includes('body:has(.form-disclosure[open]) .mobile-bottom-nav{display:none!important}'), 'a generic open-form rule cannot hide the persistent navigation behind a Bottom Sheet');
