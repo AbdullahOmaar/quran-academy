@@ -1,3 +1,4 @@
+import '../styles/profile-records.css'
 import { BookOpen } from 'lucide-react'
 import type { AcademyCertificate, AcademyPerson, AttendanceRecord, SessionRecord, TeacherAssessment, TeacherReview } from '../lib/academy-model'
 import { academyDateLabel } from '../lib/timezone'
