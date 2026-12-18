@@ -264,3 +264,9 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - Full student/teacher/admin route journey and prior 390px checks passed. The final Arabic localization matrix exposed a mixed-language admin learning label: `المعتمد حاليًا: ٥ ayah`.
 - Fix the actual UI: render the daily-goal unit through the existing bilingual `ar()` helper, mapping ayah/page/juz/minute to Arabic and English labels. Do not add this dynamic value to any localization allowlist.
 - No data, role, pricing, auth, secrets, migrations, deployment configuration, or PR #200 changes. Re-run all exact-head CI checks.
+
+
+## Exact-head CI correction — distinguish owner-authored records from English UI copy (2026-12-18)
+- The 390px admin role journey and all route captures passed. The final English-mode localization audit failed because two real Arabic owner-authored values in the pending-postponements list (student name and session title) were scanned as static UI labels.
+- Update the audit clone to exclude both dynamic session summary rows and `.compact-row` postponement records before scanning static labels. Keep the actual page unchanged and keep strict localization checks for all static dashboard labels and all other route content.
+- No product data, UI behavior, roles, auth, prices, secrets, production settings, or PR #200 changes.
