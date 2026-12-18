@@ -40,6 +40,18 @@ async function ready(page) {
     return !loader || getComputedStyle(loader).display === 'none' || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0';
   }, null, { timeout: 20000 }).catch(() => {});
 }
+async function navigateWithinAuthenticatedApp(page, target) {
+  const url = new URL(target, origin);
+  const path = url.pathname + url.search + url.hash;
+  await page.evaluate(nextPath => {
+    window.history.pushState({}, '', nextPath);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
+  }, path);
+  await page.waitForFunction(nextPath =>
+    window.location.pathname + window.location.search + window.location.hash === nextPath,
+    path, { timeout: 5000 }
+  );
+}
 async function routesFor(page, role) {
   await page.locator('.top-avatar-button').click();
   const drawer = page.locator('#academy-drawer.sidebar.open');
@@ -71,7 +83,7 @@ try {
       if (!routes.length) throw new Error(role.key + ' has no visible same-role destinations.');
       for (let index = 0; index < routes.length; index++) {
         const route = routes[index];
-        await page.goto(route.href, { waitUntil: 'domcontentloaded' });
+        await navigateWithinAuthenticatedApp(page, route.href);
         await ready(page);
         const metrics = await page.evaluate(() => {
           const root = document.documentElement;
