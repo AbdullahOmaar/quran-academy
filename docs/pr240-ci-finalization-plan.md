@@ -57,3 +57,6 @@ Merge #240 only when every required check on the exact latest head is green, wit
 
 - After the admin postponements labels were switched to `AdminPage`'s reactive locale state, the 390px English matrix passed that route and advanced to admin records.
 - The next failure was exact Arabic sample learning data only: Quran verse-range/title fragments (`الآيات 1–5`, `الآيات 1–10`, `جزء عمّ`, `سورة النبأ`, `سورة الملك`, `نور البيان`, `الحروف المتشابهة`) and one sample recitation feedback sentence (`تحسن تدريجي في التمييز بين الضاد والظاء.`). These are user-facing content records, not static UI labels; classify only these exact values.
+
+
+- The next English admin learning route reached one additional exact seeded assignment composite, `مريم علي · مسار نور البيان`. It is classified as `sample_student_assignment` only; static interface localization checks remain unchanged.
