@@ -67,6 +67,23 @@ export function isAcademyDemoMode(): boolean {
   return import.meta.env.VITE_ACADEMY_DEMO_MODE?.trim() === 'true'
 }
 
+/** True only for the seeded, unauthenticated demo identity in an explicitly demo-enabled build. */
+export function isAcademyDemoSession(): boolean {
+  if (!isAcademyDemoMode() || typeof window === 'undefined') return false
+  try {
+    const identity = JSON.parse(window.sessionStorage.getItem('ward-user') || 'null')
+    return Boolean(
+      identity &&
+      !identity.authUserId &&
+      typeof identity.email === 'string' &&
+      identity.email.toLowerCase().endsWith('@ward.demo') &&
+      ['student', 'teacher', 'admin'].includes(identity.role)
+    )
+  } catch {
+    return false
+  }
+}
+
 type ProfileMediaKind = 'avatar' | 'cover'
 let mediaClient: any = null
 
