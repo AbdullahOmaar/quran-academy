@@ -152,7 +152,7 @@ try {
         const card = page.locator('.person-profile-card').first();
         await card.waitFor({ state: 'visible' });
         const expectedName = (await card.locator('.person-profile-main b').textContent())?.trim() || '';
-        await card.locator('.person-profile-summary').click();
+        await card.locator('button.person-profile-summary').click();
         await page.locator('.fb-profile').waitFor({ state: 'visible' });
         const profileName = (await page.locator('.fb-profile .fb-name-line h2').first().textContent())?.trim() || '';
         if (!expectedName || profileName !== expectedName) throw new Error('Admin member card did not open the selected real profile: ' + JSON.stringify({ expectedName, profileName }));
