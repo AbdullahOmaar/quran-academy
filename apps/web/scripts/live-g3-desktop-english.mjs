@@ -168,6 +168,10 @@ async function assertDesktop(label, roleHomeRoute) {
   await waitReady();
   // Route changes can preserve an already-open drawer. Do not click through its scrim.
   const drawer = page.locator('#academy-drawer.sidebar');
+  // React may still be mounting after DOMContentLoaded on a cold production visit.
+  await page.locator('.app-shell').waitFor({ state: 'visible', timeout: 20000 });
+  await page.locator('.app-topbar .top-actions').waitFor({ state: 'visible', timeout: 20000 });
+  await drawer.waitFor({ state: 'attached', timeout: 20000 });
   const drawerAlreadyOpen = await drawer.evaluate(element =>
     element.classList.contains('open') && element.getAttribute('aria-hidden') === 'false'
   );
