@@ -1,0 +1,104 @@
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const origin=process.env.VISUAL_BASE_URL||'http://127.0.0.1:4173';
+const out=path.resolve('artifacts/role-bottom-sheet-matrix');
+fs.mkdirSync(out,{recursive:true});
+const roles=[
+ {key:'student',label:'الطالب',routes:['/student?tab=profile','/student?tab=calendar','/student?tab=payments','/student/learning']},
+ {key:'teacher',label:'المعلم',routes:['/teacher?tab=profile','/teacher?tab=calendar','/teacher?tab=student-evaluations','/teacher?tab=reviews','/teacher/learning']},
+ {key:'admin',label:'الأدمن',routes:['/admin?tab=people','/admin?tab=groups','/admin?tab=calendar','/admin?tab=sessions','/admin?tab=postponements','/admin?tab=notifications','/admin?tab=plans','/admin?tab=payments','/admin?tab=certificates','/admin/learning']}
+];
+const viewports=[{name:'mobile-390',width:390,height:844},{name:'desktop-1440',width:1440,height:1000}];
+const browser=await chromium.launch({headless:true});
+const evidence=[],runtimeErrors=[];
+async function ready(page){
+ await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:12000});
+ await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'},null,{timeout:12000});
+}
+async function login(page,role){
+ await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
+ const quick=page.locator('.demo-access button').filter({hasText:role.label}).first();
+ await quick.waitFor({state:'visible',timeout:10000});await quick.click();
+ await page.waitForURL(url=>url.pathname===(role.key==='student'?'/student':role.key==='teacher'?'/teacher':'/admin'),{timeout:10000});
+ await ready(page);
+}
+for(const viewport of viewports){
+ const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
+ const page=await context.newPage();page.setDefaultTimeout(9000);page.setDefaultNavigationTimeout(12000);
+ page.on('pageerror',e=>runtimeErrors.push({viewport:viewport.name,message:e.message}));
+ for(const role of roles){
+  await login(page,role);
+  for(const route of role.routes){
+   await page.goto(origin+route,{waitUntil:'domcontentloaded'});await ready(page);
+   const candidates=await page.locator('details.form-disclosure').evaluateAll(nodes=>nodes.map((node,index)=>{
+    const form=node.querySelector(':scope > form,:scope > .panel form');
+    const summary=node.querySelector(':scope > summary');
+    const visible=Boolean(summary&&summary.getBoundingClientRect().width&&getComputedStyle(summary).visibility==='visible');
+    return form&&visible?{index,title:summary.textContent?.trim()||'Form'}:null;
+   }).filter(Boolean));
+   for(const candidate of candidates){
+    const sheet=page.locator('details.form-disclosure').nth(candidate.index);
+    const summary=sheet.locator(':scope > summary');
+    if(!(await sheet.evaluate(el=>el.open)))await summary.click();
+    await page.waitForFunction(({index})=>{const el=document.querySelectorAll('details.form-disclosure')[index];return Boolean(el?.open&&el.dataset.os223Presentation)}, {index:candidate.index},{timeout:6000});
+    const metrics=await sheet.evaluate(el=>{
+     const form=el.querySelector(':scope > form,:scope > .panel form');
+     const surface=form?.parentElement?.classList.contains('panel')?form.parentElement:form;
+     const sr=el.querySelector(':scope > summary')?.getBoundingClientRect();
+     const fr=form?.getBoundingClientRect(),rr=el.getBoundingClientRect(),ur=surface?.getBoundingClientRect();
+     const nav=document.querySelector('.mobile-bottom-nav'),nr=nav?.getBoundingClientRect();
+     const cs=surface?getComputedStyle(surface):null,controls=form?.querySelectorAll('input:not([type="hidden"]),select,textarea,button[type="submit"]').length||0;
+     return {presentation:el.dataset.os223Presentation,expectedPresentation:controls>=7?'page':'sheet',controls,
+      overlay:{left:rr.left,right:rr.right,top:rr.top,bottom:rr.bottom,width:rr.width,height:rr.height},
+      summary:sr?{top:sr.top,bottom:sr.bottom,height:sr.height}:null,
+      form:fr?{left:fr.left,right:fr.right,top:fr.top,bottom:fr.bottom,width:fr.width,height:fr.height}:null,
+      scrollSurface:ur?{left:ur.left,right:ur.right,top:ur.top,bottom:ur.bottom,width:ur.width,height:ur.height,scrollHeight:surface.scrollHeight,clientHeight:surface.clientHeight,overflowY:cs.overflowY,maxHeight:cs.maxHeight}:null,
+      nav:nr?{visible:getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden',top:nr.top,bottom:nr.bottom}:null,
+      routeTransform:getComputedStyle(el.closest('.route-transition')||document.body).transform,viewport:{width:innerWidth,height:innerHeight}};
+    });
+    if(metrics.presentation!==metrics.expectedPresentation)throw new Error(role.key+' '+route+' '+candidate.title+' presentation mismatch: '+JSON.stringify(metrics));
+    if(metrics.presentation==='sheet'){
+     if(!metrics.scrollSurface||!['auto','scroll'].includes(metrics.scrollSurface.overflowY))throw new Error(role.key+' '+route+' '+candidate.title+' is not internally scrollable: '+JSON.stringify(metrics));
+     if(viewport.width===390){
+      if(!metrics.nav?.visible||metrics.nav.bottom>viewport.height+1||metrics.scrollSurface.bottom>metrics.nav.top+1)throw new Error(role.key+' '+route+' '+candidate.title+' overlaps or hides persistent bottom navigation: '+JSON.stringify(metrics));
+     }else if(metrics.scrollSurface.width>682||metrics.scrollSurface.left<0||metrics.scrollSurface.right>viewport.width+1||metrics.scrollSurface.bottom>viewport.height+1){
+      throw new Error(role.key+' '+route+' '+candidate.title+' desktop sheet is outside its bounded viewport: '+JSON.stringify(metrics));
+     }
+    }else{
+     if(viewport.width===390&&metrics.nav?.visible)throw new Error(role.key+' '+route+' '+candidate.title+' crowded page must replace the bottom navigation instead of overlaying it: '+JSON.stringify(metrics));
+     if(!metrics.form||metrics.form.left<0||metrics.form.right>viewport.width+1||metrics.form.bottom>viewport.height+1)throw new Error(role.key+' '+route+' '+candidate.title+' full-page editor escapes viewport: '+JSON.stringify(metrics));
+    }
+    const filename=role.key+'-'+viewport.name+'-'+String(evidence.length).padStart(3,'0')+'.png';
+    await page.screenshot({path:path.join(out,filename),fullPage:false});
+    evidence.push({role:role.key,route,title:candidate.title,viewport:viewport.name,screenshot:filename,...metrics});
+    await summary.click();
+    await page.waitForFunction(index=>!document.querySelectorAll('details.form-disclosure')[index]?.open,candidate.index,{timeout:4000});
+   }
+  }
+  if(role.key==='teacher'){
+   await page.goto(origin+'/teacher?tab=student-evaluations',{waitUntil:'domcontentloaded'});await ready(page);
+   await page.getByRole('button',{name:/تقييم طالب|Assess a student/}).click();
+   const editor=page.locator('.assessment-editor-page');
+   await editor.waitFor({state:'visible',timeout:6000});
+   const metrics=await editor.evaluate(el=>{
+    const form=el.querySelector('form'),nav=document.querySelector('.mobile-bottom-nav'),nr=nav?.getBoundingClientRect(),fr=form?.getBoundingClientRect();
+    return {editor:{top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,position:getComputedStyle(el).position},form:{top:fr?.top,bottom:fr?.bottom,position:form?getComputedStyle(form).position:'missing',overflowY:form?getComputedStyle(form).overflowY:'missing'},nav:{visible:Boolean(nav&&getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden'),top:nr?.top},dialogCount:document.querySelectorAll('[role="dialog"][aria-modal="true"]').length,documentHeight:document.documentElement.scrollHeight,viewport:{width:innerWidth,height:innerHeight}};
+   });
+   if(metrics.editor.position==='fixed'||metrics.form.position==='fixed'||metrics.dialogCount)throw new Error('teacher crowded assessment editor must be a normal page, not a modal overlay: '+JSON.stringify(metrics));
+   if(viewport.width===390&&!metrics.nav.visible)throw new Error('teacher assessment page unexpectedly hides persistent bottom navigation: '+JSON.stringify(metrics));
+   const filename='teacher-assessment-page-'+viewport.name+'.png';
+   await page.screenshot({path:path.join(out,filename),fullPage:false});
+   evidence.push({role:'teacher',route:'/teacher?tab=student-evaluations',title:'تقييم طالب — صفحة كاملة',viewport:viewport.name,screenshot:filename,...metrics});
+  }
+  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});await page.locator('.login-card').waitFor({state:'visible',timeout:10000});
+ }
+ await context.close();
+}
+await browser.close();
+if(runtimeErrors.length)throw new Error('Bottom Sheet role matrix runtime errors: '+JSON.stringify(runtimeErrors));
+const summary={status:'passed',origin,roles:roles.map(r=>r.key),viewports,evidenceCount:evidence.length,evidence,runtimeErrors,
+ constraints:{mobileNavigation:'must remain visible below every sheet; only crowded full-page forms may replace it',desktop:'sheet width is bounded and content scrolls internally',prices:'not changed; remain admin-managed'}};
+fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
+console.log('PASS role Bottom Sheet matrix',JSON.stringify({evidenceCount:evidence.length,runtimeErrors:0,viewports:viewports.map(v=>v.name)}));
