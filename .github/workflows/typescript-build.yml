@@ -34,6 +34,8 @@ jobs:
           VITE_SUPABASE_DB_SCHEMA: quran_academy
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
           VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
+          VITE_ACADEMY_DEMO_MODE: 'false'
+          VITE_ACADEMY_DEMO_ACCESS: 'false'
       - name: Install Playwright for authenticated Mushaf verification
         run: npm install --no-save playwright
         working-directory: apps/web
@@ -53,7 +55,6 @@ jobs:
         working-directory: apps/web
       - name: Verify real student-teacher Quran.ws page and word sync at 390px before merge
         id: live-mushaf
-        continue-on-error: true
         run: node scripts/live-mushaf-390.mjs
         working-directory: apps/web
         env:
@@ -163,7 +164,6 @@ jobs:
           LIVE_VERIFY_ADMIN_SHEET: 'true'
           LIVE_SHEET_FIXTURE_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
       - name: Capture authenticated live 390px demo or owner-secret blocker proof
-        continue-on-error: true
         env:
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}

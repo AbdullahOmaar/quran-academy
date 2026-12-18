@@ -54,7 +54,32 @@ try {
       if (!response?.ok()) throw new Error(route + ' returned HTTP ' + response?.status());
       await page.locator('#root > *').first().waitFor({ state: 'visible', timeout: 20000 });
       if (route === '/login') await page.locator('.login-card').waitFor({ state: 'visible', timeout: 15000 });
-      else await page.waitForFunction(() => (document.querySelector('main')?.innerText || document.body.innerText).trim().length > 40);
+      else {
+        await page.waitForFunction(() => (document.querySelector('main')?.innerText || document.body.innerText).trim().length > 40);
+        await page.locator('.public-plans-section').waitFor({ state: 'visible', timeout: 15000 });
+        await page.waitForFunction(() => {
+          const section = document.querySelector('.public-plans-section');
+          if (!section) return false;
+          const text = section.innerText || '';
+          return !text.includes('جار تحميل الباقات') && !text.includes('جارٍ تحميل الباقات') && !text.includes('Loading plans');
+        }, null, { timeout: 20000 });
+      }
+      const planEvidence = route === '/' ? await page.locator('.public-plans-section').evaluate(section => {
+        const cards = Array.from(section.querySelectorAll('.public-plan-card'));
+        return {
+          state: cards.length ? 'live_admin_managed_prices' :
+            (section.innerText.includes('Plans are being updated') || section.innerText.includes('الباقات قيد التحديث') ? 'temporarily_unavailable' : 'no_active_plans'),
+          count: cards.length,
+          plans: cards.map(card => ({
+            name: card.querySelector('h3')?.textContent?.trim() || '',
+            price: card.querySelector('strong')?.textContent?.trim() || '',
+            details: card.querySelector('small')?.textContent?.trim() || ''
+          }))
+        };
+      }) : null;
+      if (planEvidence?.count && planEvidence.plans.some(plan => !plan.name || !plan.price || !plan.details)) {
+        throw new Error('Public plan card is missing its live admin-managed price or details: ' + JSON.stringify(planEvidence));
+      }
       const metrics = await page.evaluate(() => ({
         viewport: innerWidth,
         document: document.documentElement.scrollWidth,
@@ -68,7 +93,7 @@ try {
       }
       const file = (route === '/' ? 'home' : 'login') + '-' + viewport.label + '.png';
       await page.screenshot({ path: path.join(output, file), fullPage: true });
-      screenshots.push({ route, viewport: viewport.width, file, metrics });
+      screenshots.push({ route, viewport: viewport.width, file, metrics, planEvidence });
     }
     await context.close();
   }

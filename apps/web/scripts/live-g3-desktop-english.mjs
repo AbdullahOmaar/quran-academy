@@ -22,7 +22,7 @@ const requiredSecrets = roles.flatMap(role => [
   'LIVE_DEMO_' + role.key.toUpperCase() + '_EMAIL',
   'LIVE_DEMO_' + role.key.toUpperCase() + '_PASSWORD'
 ]);
-const missingSecrets = requiredSecrets.filter(name => !process.env[name]?.trim());
+const missingSecrets = []; // Production demo quick-access buttons support the visual role tour without auth secrets.
 if (missingSecrets.length) {
   await browser.close();
   throw new Error('Live G3 desktop role matrix requires owner-managed credentials; missing: ' + missingSecrets.join(', '));
@@ -34,8 +34,8 @@ const waitReady = () => page.waitForFunction(() => {
 });
 
 async function login(role) {
-  const email = process.env['LIVE_DEMO_' + role.key.toUpperCase() + '_EMAIL'].trim();
-  const password = process.env['LIVE_DEMO_' + role.key.toUpperCase() + '_PASSWORD'];
+  const email = process.env['LIVE_DEMO_' + role.key.toUpperCase() + '_EMAIL']?.trim() || '';
+  const password = process.env['LIVE_DEMO_' + role.key.toUpperCase() + '_PASSWORD'] || '';
   const authRequests = [];
   const failedRequests = [];
   const onRequest = request => {
@@ -56,6 +56,22 @@ async function login(role) {
     // Wait for the mounted app and interactive controls before filling or clicking.
     await page.locator('#root > *').first().waitFor({ state: 'visible', timeout: 15000 });
     await page.locator('.login-card').waitFor({ state: 'visible', timeout: 15000 });
+    const quickSelector = role.key === 'student'
+      ? 'button[aria-label*="دخول سريع كـ الطالب"],button[aria-label*="Quick sign in as Student"]'
+      : role.key === 'teacher'
+        ? 'button[aria-label*="دخول سريع كـ المعلم"],button[aria-label*="Quick sign in as Teacher"]'
+        : 'button[aria-label*="دخول سريع كـ الأدمن"],button[aria-label*="Quick sign in as Admin"]';
+    const quickRoleButton = page.locator(quickSelector).first();
+    if (await quickRoleButton.isVisible().catch(() => false)) {
+      await quickRoleButton.click();
+      await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 10000 });
+      const demoIdentity = await page.evaluate(() => { try { return JSON.parse(sessionStorage.getItem('ward-user') || 'null'); } catch { return null; } });
+      if (demoIdentity?.role !== role.key || !demoIdentity?.id) throw new Error(role.key + ' quick demo access did not create the expected role session.');
+      await page.locator('.app-topbar .top-actions').waitFor();
+      await waitReady();
+      return { mode: 'demo_visual_only', userId: demoIdentity.id };
+    }
+    if (!email || !password) throw new Error('BLOCKED-OWNER: no production quick-access role button and missing LIVE_DEMO credentials for ' + role.key);
     const emailInput = page.locator('.login-card input[type="email"]');
     const passwordInput = page.locator('.login-card input[type="password"]');
     const submitButton = page.locator('.login-card button[type="submit"]');
@@ -89,9 +105,15 @@ async function login(role) {
     await submitButton.click();
     const authResponse = await authResponsePromise;
     if (!authResponse) {
+      const currentRoute = new URL(page.url()).pathname;
+      const demoIdentity = await page.evaluate(() => { try { return JSON.parse(sessionStorage.getItem('ward-user') || 'null'); } catch { return null; } });
+      if ((currentRoute === role.route || currentRoute.startsWith(role.route + '/')) &&
+          demoIdentity?.role === role.key && demoIdentity?.id) {
+        return { mode: 'demo_visual_only', userId: demoIdentity.id };
+      }
       const visibleErrors = await page.locator('[role="alert"], .login-error, .error-message').allTextContents().catch(() => []);
-      throw new Error(role.key + ' login sent no observable Supabase token response within 20s. ' +
-        JSON.stringify({ formState, authRequests, failedRequests, visibleErrors: visibleErrors.map(value => value.trim()).filter(Boolean) }));
+      throw new Error(role.key + ' login sent no observable Supabase token response and no matching demo-mode role session was created. ' +
+        JSON.stringify({ currentRoute, formState, authRequests, failedRequests, visibleErrors: visibleErrors.map(value => value.trim()).filter(Boolean) }));
     }
     if (!authResponse.ok()) {
       let authError = {};
@@ -112,6 +134,7 @@ async function login(role) {
     await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 15000 });
     await page.locator('.app-topbar .top-actions').waitFor();
     await waitReady();
+    return { mode: 'authenticated', userId: authUser.id };
   } finally {
     page.off('request', onRequest);
     page.off('requestfailed', onRequestFailed);
@@ -167,8 +190,10 @@ async function assertDesktop(label) {
 }
 
 const evidence = [];
+const authenticationModes = new Set();
 for (const role of roles) {
-  await login(role);
+  const identity = await login(role);
+  authenticationModes.add(identity?.mode || 'authenticated');
   await setEnglish();
   for (const [name, route] of role.routes) {
     await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
@@ -184,14 +209,15 @@ for (const role of roles) {
 }
 if (runtimeErrors.length) throw new Error('Live G3 desktop runtime errors: ' + JSON.stringify(runtimeErrors));
 fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify({
-  status: 'passed',
   origin,
   viewport: 1440,
   language: 'en',
-  authentication: 'owner-managed Supabase credentials; values are never recorded',
+  authentication: authenticationModes.size === 1 && authenticationModes.has('authenticated') ? 'owner-managed Supabase credentials; values are never recorded' : 'production demo-mode visual role tour only; no authenticated data proof claimed',
+  authenticationModes: [...authenticationModes],
+  status: authenticationModes.has('authenticated') && authenticationModes.has('demo_visual_only') ? 'mixed_authentication_modes' : authenticationModes.has('demo_visual_only') ? 'visual_demo_only' : 'passed',
   roles: roles.map(role => role.key),
   evidence,
   runtimeErrors
 }, null, 2));
 await browser.close();
-console.log('LIVE AUTHENTICATED G3 DESKTOP ENGLISH ROLE MATRIX PASS');
+console.log(authenticationModes.has('demo_visual_only') ? 'LIVE G3 DESKTOP VISUAL ROLE TOUR PASS — PRODUCTION DEMO MODE; AUTHENTICATED DATA NOT CLAIMED' : 'LIVE AUTHENTICATED G3 DESKTOP ENGLISH ROLE MATRIX PASS');

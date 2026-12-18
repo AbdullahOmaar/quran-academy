@@ -5,7 +5,7 @@ import path from 'node:path'
 const origin = (process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '')
 const output = path.resolve('artifacts/live-mushaf-390')
 await fs.mkdir(output, { recursive: true })
-// The session selector is optional: when absent, use the first shared planned/active session.
+// A dedicated disposable session is required: never mutate an arbitrary real lesson during a sync proof.
 const required = ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD', 'LIVE_DEMO_MUSHAF_SESSION_ID']
 const missing = required.filter(key => !process.env[key]?.trim())
 if (missing.length) {
@@ -33,11 +33,27 @@ async function login(role) {
   const email = process.env[`LIVE_DEMO_${role.toUpperCase()}_EMAIL`]?.trim()
   const password = process.env[`LIVE_DEMO_${role.toUpperCase()}_PASSWORD`]
   await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' })
-  await page.locator('.login-card input[type="email"]').fill(email)
-  await page.locator('.login-card input[type="password"]').fill(password)
-  const authResponsePromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST', { timeout: 15000 })
-  await page.locator('.login-card button[type="submit"]').click()
-  const authResponse = await authResponsePromise
+  // React may hydrate after DOMContentLoaded; wait until the real form is interactive.
+  await page.locator('#root > *').first().waitFor({ state: 'visible', timeout: 15000 })
+  await page.locator('.login-card').waitFor({ state: 'visible', timeout: 15000 })
+  const emailInput = page.locator('.login-card input[type="email"]')
+  const passwordInput = page.locator('.login-card input[type="password"]')
+  const submitButton = page.locator('.login-card button[type="submit"]')
+  await emailInput.waitFor({ state: 'visible' })
+  await passwordInput.waitFor({ state: 'visible' })
+  await submitButton.waitFor({ state: 'visible' })
+  await emailInput.fill(email)
+  await passwordInput.fill(password)
+  const authResponsePromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST', { timeout: 30000 })
+  await page.locator('.login-card').evaluate(form => form.requestSubmit())
+  let authResponse
+  try {
+    authResponse = await authResponsePromise
+  } catch (error) {
+    const visibleError = await page.locator('.login-card .error-box').first().textContent().catch(() => '')
+    const buttonState = await submitButton.evaluate(button => ({ disabled: button.disabled, text: button.textContent?.trim() }))
+    throw new Error(`${role} login submitted but no Supabase Auth request was observed; visibleError=${JSON.stringify(visibleError)}, button=${JSON.stringify(buttonState)}, url=${page.url()}, cause=${String(error?.message || error)}`)
+  }
   if (authResponse.status() !== 200) throw new Error(`${role} Supabase Auth returned HTTP ${authResponse.status()}; credentials are not logged.`)
   const auth = await authResponse.json()
   if (!auth?.user?.id || String(auth.user.email || '').toLowerCase() !== email.toLowerCase()) throw new Error(`${role} login did not return the expected authenticated user`)
