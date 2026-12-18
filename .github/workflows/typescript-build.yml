@@ -92,6 +92,7 @@ jobs:
         run: npm run build
         working-directory: apps/web
         env:
+          # This second build is a local-only seeded demo fixture; keep Auth unconfigured so ward.demo quick access remains local.
           VITE_ACADEMY_DEMO_MODE: 'true'
           VITE_ACADEMY_DEMO_ACCESS: 'true'
       - name: Start local preview

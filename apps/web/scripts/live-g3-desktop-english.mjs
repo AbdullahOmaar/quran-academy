@@ -34,7 +34,8 @@ const waitReady = () => page.waitForFunction(() => {
 });
 
 async function waitDrawerFullyOpen() {
-  await page.locator('#academy-drawer.sidebar.open').waitFor({ state: 'visible' });
+  await page.locator('#academy-drawer.sidebar').waitFor({ state: 'attached', timeout: 15000 });
+  await page.locator('#academy-drawer.sidebar.open').waitFor({ state: 'visible', timeout: 15000 });
   await page.waitForFunction(() => {
     const drawer = document.querySelector('#academy-drawer.sidebar.open');
     if (!drawer) return false;
@@ -142,8 +143,9 @@ async function login(role) {
       throw new Error(role.key + ' login returned HTTP 200 but not the expected authenticated Supabase user.');
     }
     await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 15000 });
-    await page.locator('.app-topbar .top-actions').waitFor();
+    await page.locator('#root > *').first().waitFor({ state: 'visible', timeout: 20000 });
     await waitReady();
+    await page.locator('.app-topbar .top-actions').waitFor({ state: 'attached', timeout: 15000 });
     return { mode: 'authenticated', userId: payload.user.id };
   } finally {
     page.off('request', onRequest);

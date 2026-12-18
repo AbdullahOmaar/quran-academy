@@ -54,6 +54,29 @@ async function existingAssetsAreVerified() {
   } catch { return false }
 }
 
+async function fetchArchiveWithRetry() {
+  const maxAttempts = 5
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const response = await fetch(ARCHIVE_URL, {
+        redirect: 'follow',
+        signal: AbortSignal.timeout(20_000),
+      })
+      if (response.ok) return response
+      if (![429, 500, 502, 503, 504].includes(response.status)) {
+        throw new Error(`Quran.ws data download failed: HTTP ${response.status}`)
+      }
+      if (attempt === maxAttempts) throw new Error(`Quran.ws data download failed after ${maxAttempts} attempts: HTTP ${response.status}`)
+      console.warn(`Quran.ws archive request returned HTTP ${response.status}; retrying attempt ${attempt + 1}/${maxAttempts}`)
+    } catch (error) {
+      if (attempt === maxAttempts) throw new Error(`Quran.ws archive request failed after ${maxAttempts} attempts`, { cause: error })
+      console.warn(`Quran.ws archive request failed on attempt ${attempt}/${maxAttempts}; retrying: ${error?.message || error}`)
+    }
+    await new Promise(resolve => setTimeout(resolve, Math.min(1_000 * (2 ** (attempt - 1)), 8_000)))
+  }
+  throw new Error('Quran.ws archive retry loop ended unexpectedly')
+}
+
 async function main() {
   await verifyInstalledEngine()
   if (await existingAssetsAreVerified()) {
@@ -62,8 +85,7 @@ async function main() {
   }
   const work = await mkdtemp(join(tmpdir(), 'wird-quran-ws-'))
   try {
-    const response = await fetch(ARCHIVE_URL, { redirect: 'follow' })
-    if (!response.ok) throw new Error(`Quran.ws data download failed: HTTP ${response.status}`)
+    const response = await fetchArchiveWithRetry()
     const archive = Buffer.from(await response.arrayBuffer())
     const archiveHash = hash(archive)
     if (archiveHash !== ARCHIVE_SHA256) throw new Error(`Quran.ws archive SHA-256 mismatch: ${archiveHash}`)
