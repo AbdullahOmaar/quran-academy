@@ -314,6 +314,8 @@ async function verifyLiveHomework(role,authUserId){
   await planTrigger.click();
   const planSheet=page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').filter({hasText:/إنشاء خطة لطالب|Create a student plan/}).first();
   if(!(await planSheet.count()))throw new Error(role.key+' WIRD-025 Bottom Sheet did not open.');
+  await planSheet.locator(':scope > summary').click();
+  await page.waitForFunction(()=>document.querySelectorAll('details.form-disclosure[open]').length===0,{timeout:6000});
  }
  await page.screenshot({path:path.join(out,role.key+'-learning-progress-live-390.png'),fullPage:true});
  if(!Array.isArray(rows)||rows.length===0)
