@@ -288,3 +288,9 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - The admin English `groups` route exposed two seeded data values to the strict Arabic-fragment scanner: the group name `مسار نور البيان` and roster names `مريم علي، سارة محمود، ليلى أحمد`.
 - Classify these exact seeded values as `sample_group_name` and `sample_student_names` in the reviewed allowlist. Do not relax the generic scanner or exempt UI controls/labels.
 - No production records or app UI changed; no auth, permissions, secrets, pricing, migrations, deployment settings, or PR #200 changes.
+
+
+## Exact-head CI correction — admin postponement English copy (2026-12-18)
+- The admin postponements English route exposed hardcoded Arabic labels: pending status `طلب جديد`, current/proposed time labels, and `السبب:`. These were real untranslated UI strings.
+- Replace those labels in the admin route with the existing bilingual `uiText()` helper. Classify only the seeded postponement reason sentence as sample data; keep the labels themselves under the strict localization check.
+- No postponement decisions, session dates, user data, auth, pricing, secrets, migrations, deployment settings, or PR #200 changes.
