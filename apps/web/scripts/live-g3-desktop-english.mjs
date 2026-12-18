@@ -143,7 +143,7 @@ async function login(role) {
       throw new Error(role.key + ' login returned HTTP 200 but not the expected authenticated Supabase user.');
     }
     await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 15000 });
-    await page.locator('.app-shell').waitFor({ state: 'visible', timeout: 20000 });
+    await page.locator('#root > *').first().waitFor({ state: 'visible', timeout: 20000 });
     await waitReady();
     await page.locator('.app-topbar .top-actions').waitFor({ state: 'attached', timeout: 15000 });
     return { mode: 'authenticated', userId: payload.user.id };
