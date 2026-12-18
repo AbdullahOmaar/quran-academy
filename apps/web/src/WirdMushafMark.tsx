@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import './WirdMushafMark.css'
 
 type MarkSize = 'brand' | 'hero' | 'loader'
