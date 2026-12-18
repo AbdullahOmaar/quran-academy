@@ -104,6 +104,11 @@
     "تدريب مخرج القاف والكاف ببطء ثم قراءة الكلمات في سياقها.": "sample_recitation_feedback",
     "أحتاج إلى تكرار التدريب قبل الحصة.": "sample_recitation_feedback",
     "أتممت ثلاث آيات وسأكمل الباقي بعد المراجعة.": "sample_assignment_content",
-    "أنجزت نصف الورد وسأكمل بعد تدريب الحروف.": "sample_assignment_content"
+    "أنجزت نصف الورد وسأكمل بعد تدريب الحروف.": "sample_assignment_content",
+    "يوسف محمد — تسميع سورة الفاتحة وأوائل البقرة": "sample_student_assignment",
+    "عمر خالد — مراجعة سورة الملك": "sample_student_assignment",
+    "يوسف محمد — مراجعة سورة البقرة وإتقان المدود": "sample_student_assignment",
+    "عمر خالد — تسميع ومراجعة الورد اليومي": "sample_student_assignment",
+    "يوسف محمد — حفظ سورة آل عمران": "sample_student_assignment"
   }
 }
