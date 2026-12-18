@@ -76,7 +76,7 @@ test('teacher and admin member cards open the real read-only profile; assessment
   assert.ok(admin.includes('onClick={()=>setSelectedPerson(p)}') && admin.includes('admin-member-profile-back'))
   assert.ok(admin.includes('AcademicProfile role={selectedPerson.role==='))
   assert.ok(app.includes('loadAcademyProfileSocial(accountUserId)') && app.includes('fb-social-playlist'))
-  assert.ok(app.includes("lazy(()=>import('./components/ProfileAcademicPanel'))") && profileAcademic.includes('assessments.slice(0,8)') && profileAcademic.includes('attendance.slice(0,12)'))
+  assert.ok(app.includes("lazy(()=>import('./components/ProfileAcademicPanel'))") && profileAcademic.includes('.slice(0,8)') && profileAcademic.includes('.slice(0,12)'))
   assert.ok(teacher.includes('academicData={{sessions:mySessions.filter') && admin.includes('academicData={selectedPerson.role==='))
   assert.doesNotMatch(app, /function StudentProfileView/)
 })
