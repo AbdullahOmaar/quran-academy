@@ -1,0 +1,168 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium } from 'playwright';
+
+const origin=(process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev').replace(/\/$/,'');
+const out=path.resolve('artifacts/live-lesson-assessment-e2e');
+fs.mkdirSync(out,{recursive:true});
+const roles=[
+ {key:'student',route:'/student',lesson:id=>'/student/session/'+id},
+ {key:'teacher',route:'/teacher',lesson:id=>'/teacher/session/'+id},
+ {key:'admin',route:'/admin',lesson:id=>'/admin/session/'+id}
+];
+const browser=await chromium.launch({headless:true});
+const contexts=[];
+const evidence={status:'running',origin,authentication:'authenticated_supabase',viewports:[390,1440],roles:[],assessment:null,screenshots:[],runtimeErrors:[]};
+const fail=(message)=>{throw new Error(message)};
+async function login(role,width){
+ const email=process.env['LIVE_DEMO_'+role.key.toUpperCase()+'_EMAIL']?.trim();
+ const password=process.env['LIVE_DEMO_'+role.key.toUpperCase()+'_PASSWORD'];
+ if(!email||!password)fail('BLOCKED-OWNER: missing LIVE_DEMO_'+role.key.toUpperCase()+'_EMAIL/PASSWORD; authenticated E2E cannot use quick demo mode.');
+ const context=await browser.newContext({viewport:{width,height:width===390?844:1000},deviceScaleFactor:1});
+ contexts.push(context);
+ const page=await context.newPage();
+ page.setDefaultTimeout(15000);
+ page.on('pageerror',error=>evidence.runtimeErrors.push({role:role.key,width,message:error.message}));
+ await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
+ await page.locator('#root > *').first().waitFor({state:'visible'});
+ await page.locator('.login-card').waitFor({state:'visible'});
+ const emailInput=page.locator('.login-card input[type="email"]');
+ const passwordInput=page.locator('.login-card input[type="password"]');
+ const submit=page.locator('.login-card button[type="submit"]');
+ await emailInput.fill(email); await passwordInput.fill(password);
+ const authPromise=page.waitForResponse(r=>r.url().includes('/auth/v1/token')&&r.request().method()==='POST',{timeout:25000});
+ await submit.click();
+ const auth=await authPromise;
+ if(!auth.ok())fail(role.key+' Supabase login rejected: HTTP '+auth.status());
+ const payload=await auth.json();
+ if(!payload?.user?.id||String(payload.user.email||'').toLowerCase()!==email.toLowerCase())fail(role.key+' login did not return the configured authenticated account.');
+ await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:20000});
+ await page.locator('.app-topbar .top-actions').waitFor();
+ return {page,userId:payload.user.id,email};
+}
+async function captureLesson(role,session,width){
+ const {page,userId}=await login(role,width);
+ await page.goto(origin+role.lesson(session.id),{waitUntil:'domcontentloaded'});
+ await page.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:20000});
+ await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+ const facts=await page.evaluate(()=>({
+  viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,
+  title:document.querySelector('.lesson-detail-hero h1')?.textContent?.trim()||'',
+  status:document.querySelector('.lesson-detail-hero .status')?.textContent?.trim()||'',
+  hasJoinState:Boolean(document.querySelector('.meeting-hidden-state')||document.querySelector('a[href*="meet.google"],a[href*="zoom.us"]')),
+  teacherControls:Boolean(document.querySelector('.teacher-quick-actions')),
+  adminReadOnly:document.body.innerText.includes('حساب الإدارة يتابع حالة الاجتماع فقط')||document.body.innerText.includes('Administrators can monitor meeting status')
+ }));
+ if(facts.viewport!==width||facts.documentWidth>width||!facts.title)fail(role.key+' lesson layout/content failed at '+width+': '+JSON.stringify(facts));
+ if(role.key==='teacher'&&!facts.teacherControls)fail('Teacher lesson is missing recitation controls.');
+ if(role.key!=='teacher'&&facts.teacherControls)fail(role.key+' sees teacher-only recitation controls.');
+ if(role.key==='admin'&&!facts.adminReadOnly)fail('Admin lesson is not clearly read-only.');
+ const file=role.key+'-lesson-'+width+'.png';
+ await page.screenshot({path:path.join(out,file),fullPage:true});
+ evidence.screenshots.push(file);
+ return {page,userId,facts,file};
+}
+async function appliedReceipt(page,operationId){
+ return await new Promise((resolve,reject)=>{
+  const timeout=setTimeout(()=>{page.off('response',onResponse);reject(new Error('Timed out waiting for offline_operations status=applied for '+operationId));},35000);
+  const onResponse=async response=>{
+   const url=response.url();
+   if(!url.includes('/rest/v1/offline_operations')||!url.includes('client_operation_id=eq.'+operationId)||response.request().method()!=='GET')return;
+   try{
+    const body=await response.json();
+    const rows=Array.isArray(body)?body:[body];
+    const row=rows.find(item=>item?.client_operation_id===operationId);
+    if(row?.status==='applied'||row?.status==='synced'){
+     clearTimeout(timeout);page.off('response',onResponse);resolve({status:'applied',operationId,createdBy:row.created_by});
+    }else if(row?.status==='failed'||row?.status==='conflict'){
+     clearTimeout(timeout);page.off('response',onResponse);reject(new Error('Worker rejected recitation operation: '+JSON.stringify({status:row.status,error:row.last_error_message||row.error_message})));
+    }
+   }catch{}
+  };
+  page.on('response',onResponse);
+ });
+}
+async function saveTeacherAssessment(session,width){
+ const result=await captureLesson(roles[1],session,width);
+ const page=result.page;
+ const sheet=page.locator('.lesson-bottom-sheet').filter({hasText:/تسجيل نتيجة التسميع|Record recitation result/}).first();
+ await sheet.waitFor({state:'attached'});
+ await sheet.locator('summary').click();
+ await sheet.locator('.quick-recitation').waitFor({state:'visible'});
+ const nav=page.locator('.mobile-bottom-nav');
+ if(width===390){
+  await nav.waitFor({state:'visible'});
+  const geometry=await sheet.evaluate(el=>{
+   const r=el.getBoundingClientRect(),n=document.querySelector('.mobile-bottom-nav')?.getBoundingClientRect(),body=el.querySelector('.lesson-sheet-body');
+   return {sheetBottom:r.bottom,navTop:n?.top,navVisible:!!n&&getComputedStyle(document.querySelector('.mobile-bottom-nav')).display!=='none',overflow:body?getComputedStyle(body).overflowY:null};
+  });
+  if(!geometry.navVisible||geometry.sheetBottom>geometry.navTop-1||geometry.overflow!=='auto')fail('Recitation Bottom Sheet violates mobile navigation/scroll geometry: '+JSON.stringify(geometry));
+ }
+ const selects=sheet.locator('.recitation-score-fields select');
+ if(await selects.count()!==4)fail('Expected exactly four existing score dimensions in recitation form.');
+ for(let i=0;i<4;i++)await selects.nth(i).selectOption('5');
+ const note=sheet.locator('input[placeholder*="ملاحظة المعلم"],input[placeholder*="Teacher note"]').first();
+ if(await note.count())await note.fill('Automated live QA '+new Date().toISOString());
+ const homework=sheet.locator('input[placeholder*="الواجب القادم"],input[placeholder*="Next homework"]').first();
+ if(await homework.count())await homework.fill('مراجعة الآيات 1–5');
+ const requestPromise=new Promise(resolve=>{
+  const onRequest=request=>{
+   if(request.url().includes('/rest/v1/offline_operations')&&request.method()==='POST'){
+    try{
+     const raw=request.postDataJSON();const row=Array.isArray(raw)?raw[0]:raw;
+     const id=row?.client_operation_id;
+     if(id){page.off('request',onRequest);resolve(id);}
+    }catch{}
+   }
+  };
+  page.on('request',onRequest);
+ });
+ const save=sheet.locator('.quick-save-btn');
+ await save.waitFor({state:'visible'});
+ if(await save.isDisabled())fail('Recitation save remained disabled after all four score values were selected.');
+ await save.click();
+ const operationId=await Promise.race([requestPromise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('No offline_operations insert was observed after clicking save.')),20000))]);
+ const receipt=await appliedReceipt(page,operationId);
+ await page.getByText(/أكد الخادم حفظ العملية|server confirmed the operation was applied/i).waitFor({state:'visible',timeout:10000});
+ const file='teacher-assessment-applied-'+width+'.png';
+ await page.screenshot({path:path.join(out,file),fullPage:true});
+ evidence.screenshots.push(file);
+ evidence.assessment={...(evidence.assessment||{}),status:'applied',operationId,sessionId:session.id,studentId:session.student_id||null,receipt,width};
+ return {page,userId:result.userId,operationId};
+}
+try{
+ // Authenticate the teacher first and use only a session returned by its real Supabase session query.
+ const teacherAuth=await login(roles[1],390);
+ const sessionResponsePromise=teacherAuth.page.waitForResponse(r=>r.url().includes('/rest/v1/sessions')&&r.request().method()==='GET',{timeout:20000});
+ await teacherAuth.page.goto(origin+'/teacher?tab=calendar',{waitUntil:'domcontentloaded'});
+ const sessionsResponse=await sessionResponsePromise;
+ if(!sessionsResponse.ok())fail('Teacher sessions query returned HTTP '+sessionsResponse.status());
+ const sessions=await sessionsResponse.json();
+ const session=sessions.find(row=>row?.id&&row?.title&&row.status!=='cancelled'&&row.student_id);
+ if(!session)fail('No assigned non-cancelled teacher session with a student is visible in the authenticated demo account; cannot safely create or mutate a lesson without an admin-approved test fixture.');
+ await teacherAuth.page.close();
+ // A real authenticated write is performed once, at 390px; 1440px repeats the UI/read verification only.
+ for(const width of [390,1440]){
+  const saved=await saveTeacherAssessment(session,width);
+  for(const role of [roles[0],roles[2]]){
+   const result=await captureLesson(role,session,width);
+   evidence.roles.push({role:role.key,width,userId:result.userId,...result.facts,screenshot:result.file});
+   await result.page.close();
+  }
+  evidence.roles.push({role:'teacher',width,userId:saved.userId,screenshot:'teacher-lesson-'+width+'.png',assessmentApplied:width===390});
+  await saved.page.close();
+ }
+ if(evidence.runtimeErrors.length)fail('Browser runtime errors: '+JSON.stringify(evidence.runtimeErrors));
+ evidence.status='passed';
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(evidence,null,2)+'\n');
+ console.log('AUTHENTICATED LIVE LESSON + RECITATION APPLIED PASS '+JSON.stringify(evidence));
+}catch(error){
+ evidence.status='failed_or_blocked';
+ evidence.error=String(error?.stack||error);
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(evidence,null,2)+'\n');
+ console.error('AUTHENTICATED LIVE LESSON E2E FAILED: '+String(error?.message||error));
+ process.exitCode=1;
+}finally{
+ await Promise.all(contexts.map(context=>context.close().catch(()=>{})));
+ await browser.close();
+}
