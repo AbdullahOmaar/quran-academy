@@ -73,6 +73,26 @@
     "تسميع سورة الفاتحة وأوائل البقرة": "sample_quran_learning_title",
     "تسميع جزء عمّ": "sample_quran_learning_title",
     "مراجعة سورة الملك": "sample_quran_learning_title",
-    "تأسيس القراءة — الحروف المتشابهة": "sample_quran_learning_title"
+    "تأسيس القراءة — الحروف المتشابهة": "sample_quran_learning_title",
+    "حفظ ثابت، مع تنبيه على الغنة في موضع واحد.": "sample_recitation_feedback",
+    "تكرار الآيات ١–٥ ثلاث مرات.": "sample_assignment_content",
+    "تحسن واضح في الوقف والابتداء، مع مراجعة مخارج القاف والكاف.": "sample_recitation_feedback",
+    "مراجعة سورة النبأ وتحديد مواضع الوقف.": "sample_assignment_content",
+    "الربط بين الآيات جيد؛ يحتاج إلى تثبيت خواتيم الآيات.": "sample_recitation_feedback",
+    "مراجعة آخر خمس آيات من سورة الملك.": "sample_assignment_content",
+    "تمييز الحروف يتحسن بالتدريج؛ نعيد تدريب الضاد والظاء.": "sample_recitation_feedback",
+    "قراءة الكلمات المحددة عشر دقائق يوميًا.": "sample_assignment_content",
+    "تلاوة مستقرة مع ضبط أحكام المد.": "sample_recitation_feedback",
+    "مراجعة الآيات ٦–١٠.": "sample_assignment_content",
+    "تحسن في مخارج الحروف والوقف.": "sample_recitation_feedback",
+    "تثبيت مواضع المد.": "sample_assignment_content",
+    "قراءة واضحة مع مراجعة الغنة.": "sample_recitation_feedback",
+    "إعادة تسميع آخر عشر آيات.": "sample_assignment_content",
+    "يحتاج إلى ربط خواتيم الآيات.": "sample_recitation_feedback",
+    "تدريب قراءة يومي لمدة عشر دقائق.": "sample_assignment_content",
+    "شرح واضح وتصحيح دقيق مع تشجيع مستمر.": "sample_teacher_review",
+    "متابعة ممتازة وخطة مراجعة واضحة.": "sample_teacher_review",
+    "أسلوب هادئ وتدرج مناسب في نور البيان.": "sample_teacher_review",
+    "مراجعة الآيات ١–٥ مع تسجيل موضعي المد.": "sample_assignment_content"
   }
 }
