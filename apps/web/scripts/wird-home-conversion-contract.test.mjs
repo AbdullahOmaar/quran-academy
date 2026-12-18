@@ -66,11 +66,14 @@ test('demo-only role sessions never masquerade as authenticated inquiry or repor
  assert.match(sync,/export function isAcademyDemoSession\(\): boolean/);
  assert.match(sync,/!identity\.authUserId/);
  assert.match(sync,/identity\.email\.toLowerCase\(\)\.endsWith\('@ward\.demo'\)/);
- assert.match(inquiries,/const demoSession=isAcademyDemoSession\(\)/);
+ assert.match(app,/function isLocalDemoUser\(user:User\|null\|undefined\):boolean/);
+ assert.match(app,/<PlacementRequestsAdmin demoSession=\{isLocalDemoUser\(user\)\}\/?>/);
+ assert.match(inquiries,/function PlacementRequestsAdmin\(\{demoSession\}:\{demoSession:boolean\}\)/);
  assert.match(inquiries,/if\(demoSession\)\{setRows\(\[\]\);setError\(''\);setLoading\(false\);return\}/);
  assert.match(inquiries,/طلبات التواصل الحقيقية تظهر عند الدخول بحساب إدارة موثّق/);
- assert.match(app,/const demoSession=isAcademyDemoSession\(\)/);
+ assert.match(app,/const demoSession=isLocalDemoUser\(user\)/);
  assert.match(app,/const cloudMode=isAcademyAuthConfigured\(\)&&!demoSession/);
+ assert.match(app,/<AdminReports[^>]+demoSession=\{isLocalDemoUser\(user\)\}/);
  assert.match(app,/Local demo data — not real records/);
 });
 
