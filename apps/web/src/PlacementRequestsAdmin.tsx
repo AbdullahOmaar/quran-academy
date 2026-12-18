@@ -1,10 +1,9 @@
 import {useCallback,useEffect,useState} from 'react';
 import {CheckCircle2,Clock3,RefreshCw} from 'lucide-react';
-import {isAcademyDemoSession,loadPublicInquiries,reviewPublicInquiry,type PublicInquiry} from './lib/sync';
+import {loadPublicInquiries,reviewPublicInquiry,type PublicInquiry} from './lib/sync';
 
 const statusLabel:Record<PublicInquiry['status'],string>={pending:'بانتظار المراجعة',contacted:'تم التواصل',reviewed:'تمت المراجعة',closed:'مغلق'};
-export default function PlacementRequestsAdmin(){
- const demoSession=isAcademyDemoSession();
+export default function PlacementRequestsAdmin({demoSession}:{demoSession:boolean}){
  const [rows,setRows]=useState<PublicInquiry[]>([]);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const refresh=useCallback(async()=>{if(demoSession){setRows([]);setError('');setLoading(false);return}setLoading(true);setError('');try{setRows(await loadPublicInquiries())}catch{setError('تعذّر تحميل طلبات التواصل وتحديد المستوى حاليًا. حاول مجددًا.')}finally{setLoading(false)}},[demoSession]);
