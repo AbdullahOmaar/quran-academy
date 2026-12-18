@@ -50,7 +50,7 @@ assert.ok(standard.includes('translate:0 -2px'), 'all mobile Bottom Sheets prese
 const bottomSheetVisual = readFileSync('scripts/bottom-sheet-visual.mjs', 'utf8');
 assert.ok(bottomSheetVisual.includes('sheetBottom>navBox.y-1'), 'visual geometry rejects any sheet that touches or overlaps the navigation edge');
 assert.ok(bottomSheetVisual.includes('getBoundingClientRect().top-1'), 'profile, form and lesson sheets must clear the navigation by at least one pixel');
-assert.ok(standard.includes('bottom:var(--wird-bottom-nav-height)!important'), 'profile and lesson sheets rise from above the bottom navigation');
+assert.ok(/\.profile-edit-bottom-sheet\s*\{[\s\S]*?max-height:min\(80dvh,calc\(100dvh - var\(--wird-bottom-nav-height\) - 12px\)\)/.test(standard) && standard.includes('.lesson-bottom-sheet[open]'), 'profile and lesson sheets retain viewport sizing above the persistent navigation');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav'), 'the mobile navigation remains visible for ordinary sheets');
 assert.ok(!styles.includes('body:has(.form-disclosure[open]) .mobile-bottom-nav{display:none!important}'), 'a generic open-form rule cannot hide the persistent navigation behind a Bottom Sheet');
 assert.ok(standard.includes('.mobile-bottom-nav{') && standard.includes('position:fixed!important;z-index:2147483000!important') && standard.includes('pointer-events:auto!important;isolation:isolate!important'), 'persistent mobile navigation is a top interaction layer above the Bottom Sheet');
