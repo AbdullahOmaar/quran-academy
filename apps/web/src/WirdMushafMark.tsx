@@ -19,7 +19,7 @@ export function WirdMushafMark({ size = 'hero' }: { size?: MarkSize }) {
 
 export function WirdMushafLoader({ label, compact = false }: { label: string; compact?: boolean }) {
   return (
-    <div className={compact ? 'wird-mushaf-loader is-compact' : 'wird-mushaf-loader'} role="status" aria-live="polite">
+    <div className={compact ? 'wird-mushaf-loader is-compact' : 'wird-mushaf-loader'} style={{ display: 'inline-flex', alignItems: 'center', gap: 9 }} role="status" aria-live="polite">
       <WirdMushafMark size="loader" />
       <span className="wird-mushaf-loader-label">{label}</span>
       <span className="wird-mushaf-loader-dots" aria-hidden="true">…</span>
