@@ -47,7 +47,7 @@ async function routesFor(page, role) {
   const hrefs = await drawer.locator('.side-nav a').evaluateAll(nodes => nodes.filter(node => {
     const rect = node.getBoundingClientRect(), style = getComputedStyle(node);
     return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility === 'visible';
-  }).map(node => ({ href: node.href, label: (node.innerText || node.getAttribute('aria-label') || '').trim() }));
+  }).map(node => ({ href: node.href, label: (node.innerText || node.getAttribute('aria-label') || '').trim() })));
   await page.locator('button.sidebar-scrim').click();
   await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'));
   const seen = new Set();
