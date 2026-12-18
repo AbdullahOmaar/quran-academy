@@ -193,7 +193,6 @@ for (const role of roles) {
 }
 if (runtimeErrors.length) throw new Error('Live G3 desktop runtime errors: ' + JSON.stringify(runtimeErrors));
 fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify({
-  status: 'passed',
   origin,
   viewport: 1440,
   language: 'en',
