@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const desktop = readFileSync(new URL('./live-g3-desktop-english.mjs', import.meta.url), 'utf8');
+const liveHome = readFileSync(new URL('./live-home-390.mjs', import.meta.url), 'utf8');
 const workflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8');
 const filledDemoWorkflow = readFileSync(new URL('../../../.github/workflows/live-filled-demo-390.yml', import.meta.url), 'utf8');
 const buildWorkflow = readFileSync(new URL('../../../.github/workflows/typescript-build.yml', import.meta.url), 'utf8');
@@ -112,4 +113,17 @@ test('post-deploy live audit discovers every visible same-role destination at 39
   const liveWorkflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8');
   assert.ok(liveWorkflow.includes('node scripts/live-role-screen-matrix.mjs'));
   assert.ok(liveWorkflow.includes('apps/web/artifacts/live-role-screen-matrix/'));
+});
+
+
+test('post-deploy 390px homepage waits for the exact Pages commit and entry asset before DOM assertions', () => {
+  const waitIndex = liveHome.indexOf('const deployment = await waitForExactDeployment()');
+  const navigationIndex = liveHome.indexOf('await page.goto(origin +');
+  assert.ok(waitIndex >= 0 && navigationIndex > waitIndex, 'exact deployment readiness must precede browser navigation');
+  assert.match(liveHome, /LIVE_EXPECTED_COMMIT/);
+  assert.match(liveHome, /wird-build-commit/);
+  assert.match(liveHome, /cache: 'no-store'/);
+  assert.match(liveHome, /method: 'HEAD'/);
+  assert.match(liveHome, /Cloudflare Pages did not serve the exact expected commit/);
+  assert.match(liveHome, /#root > \*.*waitFor/);
 });
