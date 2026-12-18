@@ -10,6 +10,7 @@ const migration=readFileSync(new URL('../../../supabase/migrations/2026121600163
 const migrationTest=readFileSync(new URL('../../../supabase/tests/os209_meeting_join_eligibility.sql',import.meta.url),'utf8');
 const schemaWorkflow=readFileSync(new URL('../../../.github/workflows/database-schema.yml',import.meta.url),'utf8');
 const recitationForm=readFileSync(new URL('../src/SessionRecitationErrorForm.tsx',import.meta.url),'utf8');
+const main=readFileSync(new URL('../src/main.tsx',import.meta.url),'utf8');
 
 test('dedicated student and teacher lesson routes are nested under their persistent role shells',()=>{
  for (const role of ['student','teacher']) {
@@ -87,7 +88,7 @@ test('lesson page collapses to one column on mobile',()=>{
 test('recitation-error editor follows the shared compact Bottom Sheet vs crowded full-page policy',()=>{
  assert.match(recitationForm,/data-os223-presentation=\{students\.length>1\?'page':'sheet'\}/);
  assert.match(recitationForm,/students\.length>1&&<label/);
- assert.match(app,/details\.dataset\.os223Presentation=controls\.length>=7\?'page':'sheet'/);
+ assert.match(main,/details\.dataset\.os223Presentation=controls\.length>=7\?'page':'sheet'/);
 });
 
 test('teacher attendance and recitation forms are separate closed-by-default Bottom Sheets',()=>{
