@@ -86,7 +86,6 @@ test('post-deploy role matrix authenticates all three Supabase roles at both vie
   assert.match(matrix, /LIVE_DEMO_.*_PASSWORD/);
   assert.match(matrix, /auth\\/v1\\/token/);
   assert.match(matrix, /authenticated_supabase/);
-  assert.match(matrix, /demo_visual_only/ === false ? /x/ : /x/); // intentionally asserts no demo-mode shortcut below
   assert.doesNotMatch(matrix, /Quick sign in|demo_visual_only|sessionStorage\\.getItem\\('ward-user'\\)/);
   assert.match(matrix, /LIVE ROLE SCREEN MATRIX/);
   assert.match(matrix, /documentWidth > viewport\\.width/);
