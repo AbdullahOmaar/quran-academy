@@ -29,7 +29,7 @@ test('student can recover teacher position from the RLS-protected persisted chec
 
 test('live Mushaf proof requires the owner-designated disposable session, never an arbitrary active session', () => {
   const liveProof = readFileSync(new URL('./live-mushaf-390.mjs', import.meta.url), 'utf8');
-  assert.match(liveProof, /'LIVE_DEMO_MUSHAF_SESSION_ID'/);
+  assert.match(liveProof, /process\.env\.LIVE_DEMO_MUSHAF_SESSION_ID\?\.trim\(\)/);
   assert.match(liveProof, /requestedSessionId\s*\?\s*shared\.find/);
 });
 
