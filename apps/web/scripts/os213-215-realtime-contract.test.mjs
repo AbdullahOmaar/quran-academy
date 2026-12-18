@@ -31,6 +31,8 @@ test('live Mushaf proof requires the owner-designated disposable session, never 
   const liveProof = readFileSync(new URL('./live-mushaf-390.mjs', import.meta.url), 'utf8');
   assert.match(liveProof, /process\.env\.LIVE_DEMO_MUSHAF_SESSION_ID\?\.trim\(\)/);
   assert.match(liveProof, /requestedSessionId\s*\?\s*shared\.find/);
+  assert.match(liveProof, /const required = \[[^\]]*LIVE_DEMO_MUSHAF_SESSION_ID/);
+  assert.match(liveProof, /requestedSessionId\s*\?\s*shared\.find[\s\S]*?: null/);
 });
 
 test('broadcast requires an authenticated user and a server acknowledgement', () => {
