@@ -34,12 +34,6 @@ jobs:
           VITE_SUPABASE_DB_SCHEMA: quran_academy
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
           VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
-      - name: Compare live production bundle with the exact deployed commit
-        run: node scripts/verify-live-bundle.mjs
-        working-directory: apps/web
-        env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
-          GITHUB_SHA: ${{ github.event.workflow_run.head_sha }}
       - name: Verify deployed public homepage and admin Bottom Sheet at 390px
         run: node scripts/live-home-390.mjs
         working-directory: apps/web
@@ -47,6 +41,12 @@ jobs:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           LIVE_EXPECTED_COMMIT: ${{ github.event.workflow_run.head_sha }}
           LIVE_VERIFY_ADMIN_SHEET: 'true'
+      - name: Compare live production bundle with the exact deployed commit
+        run: node scripts/verify-live-bundle.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          GITHUB_SHA: ${{ github.event.workflow_run.head_sha }}
       - name: Verify public desktop English homepage
         run: node scripts/live-home-desktop-english.mjs
         working-directory: apps/web
