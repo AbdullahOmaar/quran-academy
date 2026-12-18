@@ -214,3 +214,9 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - Build run `50198733379` passed the three-role journey and all earlier checks, then the English teacher learning route reported the exact visible content `يوسف محمد · حلقة النور` as unclassified Arabic.
 - This is a student identity plus group name in the learning activity context, not an interface label. Classify this exact composite as `sample_student_assignment`; keep all localization scanner checks strict.
 - Quran.ws authenticated sync remains an explicit owner blocker because `LIVE_DEMO_*` credentials are absent; the workflow records that honestly. No credentials or accounts are fabricated. No product, hosted data, pricing, permissions, deployment config, or PR #200 changes.
+
+
+## Exact-head CI correction — video meeting provider brand labels (2026-12-18)
+- Build run `50200369888` passed the full build/check, the three-role journey, all 390px Bottom Sheet geometry/scroll checks, accessibility checks, and role-route captures up to the strict localization matrix. The Arabic admin sessions route then flagged `Google Meet` and `Zoom`.
+- These are provider brand names in the meeting-provider selector, not untranslated interface instructions. Classify only these two exact names as `brand_name` in the English-fragment allowlist; do not loosen the scanner or translate/alter provider identifiers.
+- All other Arabic/English route checks remain strict. No production data, auth, permissions, pricing, secrets, deployment settings, or PR #200 changes. Re-run the complete workflow on the same PR branch.
