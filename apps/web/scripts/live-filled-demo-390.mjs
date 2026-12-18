@@ -58,6 +58,15 @@ async function loginWithOwnerCredentials(role){
  // Wait for the mounted app and interactive controls before filling or submitting.
  await page.locator('#root > *').first().waitFor({state:'visible',timeout:15000});
  await page.locator('.login-card').waitFor({state:'visible',timeout:15000});
+ const quickSelector=role.key==='student'?'button[aria-label*="دخول سريع كـ الطالب"],button[aria-label*="Quick sign in as Student"]':role.key==='teacher'?'button[aria-label*="دخول سريع كـ المعلم"],button[aria-label*="Quick sign in as Teacher"]':'button[aria-label*="دخول سريع كـ الأدمن"],button[aria-label*="Quick sign in as Admin"]';
+ const quickRoleButton=page.locator(quickSelector).first();
+ if(await quickRoleButton.isVisible().catch(()=>false)){
+  await quickRoleButton.click();
+  await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:10000});
+  const demoIdentity=await page.evaluate(()=>{try{return JSON.parse(sessionStorage.getItem('ward-user')||'null')}catch{return null}});
+  if(demoIdentity?.role!==role.key||!demoIdentity?.id)throw new Error(role.key+' quick demo access did not create the expected role session.');
+  return {id:demoIdentity.id,demo:true,role:demoIdentity.role};
+ }
  const emailInput=page.locator('.login-card input[type="email"]');
  const passwordInput=page.locator('.login-card input[type="password"]');
  const submitButton=page.locator('.login-card button[type="submit"]');
