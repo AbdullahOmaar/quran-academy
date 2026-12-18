@@ -115,7 +115,7 @@ for(const role of ['student','teacher','admin']){
      throw new Error('Recitation-error form does not follow the shared compact-vs-crowded presentation policy: '+JSON.stringify(surfaceMetrics));
     if(surfaceMetrics.form.overflow!=='auto'||!surfaceMetrics.form.overscroll.includes('contain'))
      throw new Error('Recitation-error content must scroll inside its surface: '+JSON.stringify(surfaceMetrics));
-    if(surfaceMetrics.presentation==='sheet'&&(surfaceMetrics.nav.display==='none'||surfaceMetrics.nav.pointerEvents==='none'||surfaceMetrics.surface.bottom>surfaceMetrics.nav.top+1))
+    if(surfaceMetrics.presentation==='sheet'&&(surfaceMetrics.nav.display==='none'||surfaceMetrics.nav.pointerEvents==='none'||surfaceMetrics.surfaceMetrics.form.bottom>surfaceMetrics.nav.top+1))
      throw new Error('Compact recitation-error Bottom Sheet covers or disables persistent navigation: '+JSON.stringify(surfaceMetrics));
     if(surfaceMetrics.presentation==='page'&&(surfaceMetrics.nav.display!=='none'||surfaceMetrics.summary.top<0||surfaceMetrics.form.bottom>surfaceMetrics.viewport.height+1))
      throw new Error('Crowded recitation-error editor must use the dedicated full-page presentation: '+JSON.stringify(surfaceMetrics));

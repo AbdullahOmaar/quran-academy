@@ -265,3 +265,6 @@ body[data-theme="dark"] .postponement-success{background:#173628;border-color:#3
 .live-mushaf-canvas-stage{height:62dvh}
 
 .live-mushaf-canvas-stage:focus-visible{outline:2px solid var(--accent,#0c716c);outline-offset:3px;border-radius:8px}
+
+/* Compact mobile sheets stop above the persistent bottom navigation. */
+@media(max-width:760px){details.form-disclosure[open][data-os223-presentation="sheet"]{inset:0 0 calc(86px + env(safe-area-inset-bottom));height:auto;max-height:calc(100dvh - 86px - env(safe-area-inset-bottom))}}
