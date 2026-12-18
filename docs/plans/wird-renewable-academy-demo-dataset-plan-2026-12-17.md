@@ -202,3 +202,9 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - Run `50195473533` passed 41/45 steps, including the full three-role journey and earlier localization routes. The English teacher calendar exposed five combined labels containing a student name plus Arabic lesson title (for example `يوسف محمد — مراجعة سورة البقرة وإتقان المدود`).
 - These are seeded schedule/event content, not UI labels. The standalone student names and standalone lesson titles are already classified; the composed event labels need exact entries in the same allowlist so the strict matrix can recognize them.
 - Add only the five observed combined labels as `sample_student_assignment`. Do not weaken the scanner or change product copy/fixtures/permissions/data/pricing/secrets/deployment. PR #200 remains untouched.
+
+
+## Exact-head CI correction — mixed-language sample assignment rendered in teacher assessment (2026-12-18)
+- Run `50197092829` passed 41/45 steps and failed on the English teacher assessments route for the exact rendered mixed-language assignment `Review verses 1–5 مع تسجيل موضعي المد.`.
+- The content combines a translated title prefix with the existing Arabic assignment suffix; it is sample assignment content rather than a UI label. Add the exact rendered string to the existing allowlist as `sample_assignment_content`, without changing the language matrix or its strict checks.
+- No product/data/auth/pricing/secrets/deploy changes; PR #200 remains untouched.
