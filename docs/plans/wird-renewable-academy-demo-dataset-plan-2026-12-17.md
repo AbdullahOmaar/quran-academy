@@ -190,3 +190,9 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 ## Exact-head CI correction — keep the admin contrast fix inside the CSS budget (2026-12-18)
 - Run `50194516961` failed during `npm run build` after Vite emitted the bundle: CSS gzip was 40,512 bytes against the strict 40,500-byte budget. The authenticated Mushaf summary check also failed only because the build-budget step stopped the workflow before the verification summary was written; owner credentials remain separately blocked.
 - The contrast correction itself is needed, but its appended selector block added 12 compressed bytes beyond the budget. Planned correction: remove the redundant long appended block and incorporate the admin summary selector into the existing WIRD-067 light-theme contrast selector group, preserving the same dark-text contrast and avoiding unrelated CSS growth. Keep the 40,500-byte budget unchanged.
+
+
+## Exact-head CI correction — classify the complete learner learning-loop fixture (2026-12-18)
+- Run `50193832991` passed 41/45 steps, including build, check, all three roles, responsive 390px shell, Bottom Sheets, and the previous localized routes. The English student learning route then exposed four Arabic strings from the seeded recitation-correction fixture: two correction plans and two learner feedback notes.
+- Source audit found these strings in `LearningLoopPanel.tsx` alongside learner progress notes and one additional correction note. They are intentionally Arabic instructional/sample content, not interface chrome. Add the complete fixture's visible content to the existing allowlist with semantic sample-feedback/assignment classifications, keeping the strict unclassified-content failure intact.
+- No product code, seed values, UI copy, scanner logic, auth, hosted data, pricing, secrets, deployment settings, or PR #200 changes. Re-run complete exact-head CI.
