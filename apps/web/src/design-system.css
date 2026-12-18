@@ -1263,6 +1263,7 @@ details.form-disclosure[open]>form{flex:0 1 auto}
   .overview-dashboard-card > span,
   .overview-dashboard-card > small,
   .admin-ops-card > small,
+  .admin-ops-card > p,
   article[aria-label] > div > small,
   article[aria-label] > small,
   article:nth-child(3) > small
@@ -1338,9 +1339,3 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 /* WIRD-067: sidebar identity and brand metadata must meet the same mobile readability floor. */
 .sidebar small{font-size:12px!important;line-height:1.45}
 
-
-/* WIRD-067: enforce the audited light-theme contrast on admin operations sample summaries. */
-:root:not([data-theme="dark"]) .app-shell .admin-ops-card > p,
-:root:not([data-theme="dark"]) .app-shell .admin-ops-card > p span{
-  color:#526b60!important;
-}
