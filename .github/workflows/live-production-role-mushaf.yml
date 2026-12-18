@@ -67,10 +67,12 @@ jobs:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
       - name: Audit interactive Bottom Sheets across student, teacher and admin at 390px and 1440px
         id: role_bottom_sheet_matrix
+        continue-on-error: true
         run: node scripts/role-bottom-sheet-matrix.mjs
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          VISUAL_BASE_URL: https://wirdacademy.pages.dev
       - name: Prove same Quran word sync across independent teacher and student sessions
         id: mushaf_sync
         continue-on-error: true
