@@ -167,3 +167,9 @@ Renew the local presentation workspace only. It must be coherent across admin, t
 - Run `50190822415` on head `0648dcdeb81888ff9e2cd779a22e2a8e59d131ac` passed the full role journey and earlier localization routes, then reached the student evaluations route and found two homework strings still unclassified: `مراجعة الآيات 1–5 مع تسجيل موضعي المد.` and `تكرار الآيات 1–5 ثلاث مرات.`.
 - These are the same canonical Arabic sample homework entries already present in the source data, but English locale number formatting converts their digits to Western numerals; the allowlist previously contained only Arabic-Indic variants.
 - Planned narrow correction: classify the exact rendered Western-digit variants as `sample_assignment_content`, along with the known remaining Arabic homework range variant if present. Keep the scanner and all UI translation checks intact. No product code, data fixture, auth, hosted data, pricing, secrets, deployment, or PR #200 changes. Re-run full exact-head CI.
+
+
+## Exact-head CI correction — normalize Latin-digit variants in sample assignments (2026-12-18)
+- Build run `50190822415` on the renewed dataset head passed 41 of 45 steps and failed only in the 390px English localization matrix at the student evaluations route. Exact unclassified fragments: `مراجعة الآيات 1–5 مع تسجيل موضعي المد.` and `تكرار الآيات 1–5 ثلاث مرات.`.
+- These are the same Arabic sample assignment strings already classified when rendered with Eastern Arabic numerals (`١–٥`); this route renders their numeric spans with Latin digits. The UI language and translation checks remain separate and continue to run.
+- Planned narrow correction: add these two exact rendered variants to the existing allowlist as `sample_assignment_content`. No scanner relaxation, UI-copy suppression, product code, fixtures, auth, hosted data, prices, secrets, deployment configuration, or PR #200 changes. Re-run complete CI on the new exact head.
