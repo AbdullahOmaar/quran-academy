@@ -245,10 +245,11 @@ assert.ok(scenario.includes("41-g1-unassigned-")&&scenario.includes("['classes',
 console.log('PASS: G1-59 stable-ID roster and journal isolation, including negative unassigned-user evidence.');
 
 
-// Recitation scoring stays disabled until the owner approves the assessment policy.
-assert.ok(app.includes('const canSaveRecitation=false; // BLOCKED-OWNER: assessment scoring policy is not approved.'),'Unapproved recitation scoring must remain blocked.');
-assert.ok(app.includes('تسجيل نتيجة التسميع التفصيلية قريبًا بعد اعتماد معايير التقييم') && app.includes('disabled={!canSaveRecitation||recitationSaving}') && !app.includes("enqueueAcademyOperation('recitation.submit'"),'Recitation UI must show a designed coming-soon state and must not submit invented scores.');
-console.log('PASS: recitation scoring remains owner-gated and no unapproved score is submitted.');
+// Recitation scoring uses the four existing 1–5 dimensions and the existing trusted operation.
+assert.ok(app.includes('const canSaveRecitation=Boolean('),'Recitation scoring must be enabled only when the existing fields are valid.');
+assert.ok(app.includes("enqueueAcademyOperation('recitation.submit'") && ['memorizationScore','tajweedScore','fluencyScore','focusScore'].every(field=>app.includes(field)),'Recitation UI must submit the existing four-dimension assessment model.');
+assert.ok(app.includes('receipt.status===\'applied\'') && app.includes('setAssessments(rows=>[pending.assessment'),'Recitation results must be shown only after the trusted worker confirms applied.');
+console.log('PASS: recitation scoring uses existing fields and persists only after an applied worker receipt.');
 
 
 // No cross-teacher assessment leakage in assigned-student summaries or empty review queue.
