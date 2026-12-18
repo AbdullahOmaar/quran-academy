@@ -67,6 +67,7 @@ console.log('PASS: chat and Quran journal are shared across roles and persisted 
 assert.ok(app.includes('طلبات مراجعة الورد') && app.includes('اعتماد الورد') && app.includes('مطلوب تعديل'),'Teacher must review, approve or request changes to student journal entries')
 assert.ok(app.includes("ward-people-v1"),'Admin-created demo people must persist across reloads')
 assert.ok(app.includes("useState(today||sessions[0]?.date||'')") && app.includes("const selectedDateValue=selectedDate||sessions[0]?.date||''") && app.includes("disabled={!today}"),'Calendar must use academy-local today when configured, otherwise show saved date-only sessions without substituting device time')
+assert.match(app,/useEffect\(\(\)=>\{if\(!selectedDate\)\{if\(today\)setSelectedDate\(today\);else if\(sessions\[0\]\?\.date\)setSelectedDate\(sessions\[0\]\.date\)\}\},\[today,sessions,selectedDate\]\)/,'Calendar default date initializes only once and never overwrites a teacher-selected date');
 console.log('PASS: teacher journal review, persisted admin people and academy-local date calendar are checked.')
 
 assert.ok(app.includes("ward-attendance-v1") && app.includes('حفظ الحضور'),'Attendance records must persist and require an explicit status selection')
