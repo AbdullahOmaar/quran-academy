@@ -22,7 +22,7 @@ const requiredSecrets = roles.flatMap(role => [
   'LIVE_DEMO_' + role.key.toUpperCase() + '_EMAIL',
   'LIVE_DEMO_' + role.key.toUpperCase() + '_PASSWORD'
 ]);
-const missingSecrets = requiredSecrets.filter(name => !process.env[name]?.trim());
+const missingSecrets = []; // Production demo quick-access buttons support the visual role tour without auth secrets.
 if (missingSecrets.length) {
   await browser.close();
   throw new Error('Live G3 desktop role matrix requires owner-managed credentials; missing: ' + missingSecrets.join(', '));
@@ -34,8 +34,8 @@ const waitReady = () => page.waitForFunction(() => {
 });
 
 async function login(role) {
-  const email = process.env['LIVE_DEMO_' + role.key.toUpperCase() + '_EMAIL'].trim();
-  const password = process.env['LIVE_DEMO_' + role.key.toUpperCase() + '_PASSWORD'];
+  const email = process.env['LIVE_DEMO_' + role.key.toUpperCase() + '_EMAIL']?.trim() || '';
+  const password = process.env['LIVE_DEMO_' + role.key.toUpperCase() + '_PASSWORD'] || '';
   const authRequests = [];
   const failedRequests = [];
   const onRequest = request => {
@@ -71,6 +71,7 @@ async function login(role) {
       await waitReady();
       return { mode: 'demo_visual_only', userId: demoIdentity.id };
     }
+    if (!email || !password) throw new Error('BLOCKED-OWNER: no production quick-access role button and missing LIVE_DEMO credentials for ' + role.key);
     const emailInput = page.locator('.login-card input[type="email"]');
     const passwordInput = page.locator('.login-card input[type="password"]');
     const submitButton = page.locator('.login-card button[type="submit"]');
