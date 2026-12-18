@@ -108,7 +108,6 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>.panel>.panel{
 }
 @media(max-width:760px){
   details.form-disclosure[open][data-os223-presentation="sheet"]>.panel{
-    max-height:min(calc(80dvh - 48px),calc(100dvh - var(--wird-bottom-nav-height) - 48px));
     padding-bottom:max(24px,env(safe-area-inset-bottom));
   }
 }
