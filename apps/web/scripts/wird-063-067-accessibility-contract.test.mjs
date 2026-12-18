@@ -100,5 +100,5 @@ test('teacher weekly availability is persisted through authenticated RLS-scoped 
 
 
 test('WIRD-067 exact-head axe contrast correction covers all admin muted summary nodes in light theme',()=>{
-  assert.match(design,/:root:not\(\[data-theme=dark\]\) \.admin-ops-card :is\(p span,small\),:root:not\(\[data-theme=dark\]\) :is\(\.compact-focus-line,\.overview-dashboard-card\)>span\{color:#52645a!important\}/);
+  assert.match(design,/:root:not\(\[data-theme=dark\]\)\{--muted:#52645a\}/);
 });
