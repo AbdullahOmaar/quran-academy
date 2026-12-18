@@ -205,7 +205,7 @@ jobs:
           if (!fs.existsSync(file)) throw new Error('Quran.ws evidence summary is missing; neither an authenticated pass nor an explicit owner-secret blocker was recorded.')
           const proof = JSON.parse(fs.readFileSync(file, 'utf8'))
           if (proof.status === 'blocked_missing_owner_managed_credentials') {
-            const required = ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD', 'LIVE_DEMO_MUSHAF_SESSION_ID']
+            const required = ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD']
             if (!Array.isArray(proof.required) || required.some(name => !proof.required.includes(name)) ||
                 !Array.isArray(proof.missing) || proof.missing.length === 0 ||
                 proof.missing.some(name => !required.includes(name)) || proof.persistedAfterReload !== false) {
