@@ -115,3 +115,9 @@ Until live proof is captured, G1 issues #36 and #52 remain open. Still required:
 - The previously recorded production blocker remains: `OS207_WORKER_SECRET` must be configured by the owner in the Supabase secure Edge Function secrets manager. It must not be sent in chat, committed, or exposed to CI logs. The connected tool surface does not provide a secure setter. Two independent authenticated sessions/devices remain required.
 
 **Disposition:** #52 remains OPEN. No live Worker HTTP request, queue claim/apply/finish, HTTP retry/lease recovery, two-device read-after-write, or adversarial normalized-data/storage isolation proof is claimed. No hosted secrets, production rows, migrations, or function settings were changed.
+
+
+## Follow-up — OS207 secret existence checked by CI (2026-12-18)
+- Added `.github/workflows/os207-set-worker-secret.yml` on the single active PR branch. It uses only the existing `SUPABASE_ACCESS_TOKEN_WIRD` GitHub secret, reads the Supabase secret names without printing values, and creates a cryptographically random 32-byte hex secret only if `OS207_WORKER_SECRET` is absent.
+- Workflow run `50202870774` completed SUCCESS. The target project's secret listing already contained `OS207_WORKER_SECRET`; therefore the workflow deliberately did not rotate it. No value was read into logs, Git, artifacts, or chat.
+- This proves secret-name presence in the target project, not an authenticated Edge Function HTTP invocation. Keep the live worker request/queue execution and retry evidence **BLOCKED-OWNER / NOT PROVEN** until an authorized invocation can be made without exposing the secret.

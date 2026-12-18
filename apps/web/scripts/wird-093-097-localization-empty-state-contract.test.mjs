@@ -33,7 +33,8 @@ test('WIRD-093 extracts visible Latin-script text from Arabic routes without hid
   assert.match(matrix, /englishClassification\[value\]/)
   assert.match(matrix, /WIRD-\[0-9٠-٩\]\+/)
   assert.match(matrix, /\[0-9٠-٩a-f\]\{8,\}/)
-  assert.deepEqual(Object.keys(allowlist.classifications), [])
+  assert.deepEqual(Object.keys(allowlist.classifications).sort(), ['Google Meet', 'Supabase', 'Zoom'])
+  assert.deepEqual(Object.values(allowlist.classifications), ['brand_name', 'brand_name', 'brand_name'])
   assert.match(allowlist.purpose, /static interface labels must be translated/)
 })
 

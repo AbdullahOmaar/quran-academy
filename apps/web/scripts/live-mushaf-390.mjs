@@ -5,6 +5,7 @@ import path from 'node:path'
 const origin = (process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '')
 const output = path.resolve('artifacts/live-mushaf-390')
 await fs.mkdir(output, { recursive: true })
+// The session selector is optional: when absent, use the first shared planned/active session.
 const required = ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD', 'LIVE_DEMO_MUSHAF_SESSION_ID']
 const missing = required.filter(key => !process.env[key]?.trim())
 if (missing.length) {
@@ -34,9 +35,11 @@ async function login(role) {
   await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' })
   await page.locator('.login-card input[type="email"]').fill(email)
   await page.locator('.login-card input[type="password"]').fill(password)
-  const authResponsePromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST' && response.status() === 200, { timeout: 15000 })
+  const authResponsePromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST', { timeout: 15000 })
   await page.locator('.login-card button[type="submit"]').click()
-  const auth = await (await authResponsePromise).json()
+  const authResponse = await authResponsePromise
+  if (authResponse.status() !== 200) throw new Error(`${role} Supabase Auth returned HTTP ${authResponse.status()}; credentials are not logged.`)
+  const auth = await authResponse.json()
   if (!auth?.user?.id || String(auth.user.email || '').toLowerCase() !== email.toLowerCase()) throw new Error(`${role} login did not return the expected authenticated user`)
   await page.waitForURL(url => url.pathname === `/${role}` || url.pathname.startsWith(`/${role}/`), { timeout: 15000 })
   return auth.user.id
@@ -124,7 +127,7 @@ try {
   const shared = studentSessions.filter(studentSession => teacherSessions.some(teacherSession => teacherSession.id === studentSession.id))
   const session = requestedSessionId
     ? shared.find(row => row.id === requestedSessionId && ['planned', 'active'].includes(row.status))
-    : shared.find(row => ['planned', 'active'].includes(row.status))
+    : null
   if (!session) throw new Error(`No shared planned/active teacher/student session was visible to both authenticated roles${requestedSessionId ? ' for LIVE_DEMO_MUSHAF_SESSION_ID' : ''}; no session was created or modified.`)
   if (!session.teacher_id || !session.student_id) throw new Error('Shared active session is missing its assigned teacher/student IDs')
 

@@ -7,5 +7,9 @@
     "roles": ["student", "teacher", "admin"],
     "language": "ar"
   },
-  "classifications": {}
+  "classifications": {
+    "Google Meet": "brand_name",
+    "Supabase": "brand_name",
+    "Zoom": "brand_name"
+  }
 }

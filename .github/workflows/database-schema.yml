@@ -53,6 +53,8 @@ jobs:
           SQL
       - name: Apply Wird schema to clean PostgreSQL
         run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/schema.sql
+      - name: Verify anonymous public plans access stays RPC-only
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/public_academy_plans_anon_access_contract.sql
       - name: Verify WIRD-084 atomic plan RPC is present in clean bootstrap schema
         run: |
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
@@ -173,6 +175,7 @@ jobs:
           ")
           echo "quran_academy base table count after migrations: $table_count"
           test "$table_count" = "55"
+          psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/public_academy_plans_anon_access_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os19_notifications_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/demo_api_privileges_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os20_finance_contract.sql
