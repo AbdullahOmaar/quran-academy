@@ -19,6 +19,7 @@ const rlsContract=readFileSync('../../supabase/tests/os206_rls_contract.sql','ut
 const styles=readStyleSource()
 const design=readFileSync('src/design-system.css','utf8')
 const entry=readFileSync('src/main.tsx','utf8')
+assert.ok(entry.includes("en?'Static app OK':'الواجهة سليمة'") && !entry.includes('Supabase Functions: BLOCKED-OWNER') && !entry.includes('Supabase/الوظائف: بانتظار قرار المالك'),'Admin release badge must show public-safe app status without exposing owner-only backend blockers.')
 const scenario=readFileSync('scripts/scenario-flow.mjs','utf8')
 const localizationMatrix=readFileSync('scripts/localization-matrix.mjs','utf8')
 assert.ok(localizationMatrix.includes('if(/[\\u0600-\\u06FF]/u.test(text))') && /[\u0600-\u06FF]/u.test('سورة') && !/[\u0600-\u06FF]/u.test('Welcome 2026'),'Localization audit must detect Arabic Unicode text without classifying ordinary English or digits.')
