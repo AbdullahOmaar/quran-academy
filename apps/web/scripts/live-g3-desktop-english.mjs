@@ -205,7 +205,8 @@ async function assertDesktop(label, roleHomeRoute) {
       metrics.main.left < 0 || metrics.main.right > 1441) {
     throw new Error(label + ' live desktop English contract failed: ' + JSON.stringify(metrics));
   }
-  await page.locator('.top-avatar-button').click();
+  // The drawer is already open and its scrim covers the avatar; close through the scrim.
+  await page.locator('.sidebar-scrim').click();
   await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'));
   return metrics;
 }
