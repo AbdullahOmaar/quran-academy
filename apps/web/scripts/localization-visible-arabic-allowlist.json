@@ -96,6 +96,14 @@
     "مراجعة الآيات ١–٥ مع تسجيل موضعي المد.": "sample_assignment_content",
     "مراجعة الآيات 1–5 مع تسجيل موضعي المد.": "sample_assignment_content",
     "تكرار الآيات 1–5 ثلاث مرات.": "sample_assignment_content",
-    "مراجعة الآيات 6–10.": "sample_assignment_content"
+    "مراجعة الآيات 6–10.": "sample_assignment_content",
+    "إعادة موضع المد الطبيعي مع العدّ بهدوء، ثم التسميع دون استعجال.": "sample_recitation_correction",
+    "لاحظت الفرق بعد التكرار.": "sample_student_feedback",
+    "الوقف على رأس الآية ثم البدء بما بعدها.": "sample_recitation_correction",
+    "سأراجع موضع الوقف قبل الحصة القادمة.": "sample_student_feedback",
+    "تدريب مخرج القاف والكاف ببطء ثم قراءة الكلمات في سياقها.": "sample_recitation_correction",
+    "أحتاج إلى تكرار التدريب قبل الحصة.": "sample_student_feedback",
+    "أتممت ثلاث آيات وسأكمل الباقي بعد المراجعة.": "sample_student_learning_note",
+    "أنجزت نصف الورد وسأكمل بعد تدريب الحروف.": "sample_student_learning_note"
   }
 }
