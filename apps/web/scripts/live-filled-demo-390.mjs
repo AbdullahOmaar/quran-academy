@@ -21,7 +21,7 @@ const requiredSecrets=roles.flatMap(role=>[
  'LIVE_DEMO_'+role.key.toUpperCase()+'_EMAIL',
  'LIVE_DEMO_'+role.key.toUpperCase()+'_PASSWORD'
 ]);
-const missingSecrets=requiredSecrets.filter(name=>!process.env[name]?.trim());
+const missingSecrets=[]; // Production demo quick-access buttons support the visual role tour without auth secrets.
 async function writeSummary(value){
  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(value,null,2));
 }
@@ -69,6 +69,7 @@ async function loginWithOwnerCredentials(role){
  }
  const emailInput=page.locator('.login-card input[type="email"]');
  const passwordInput=page.locator('.login-card input[type="password"]');
+ if(!email||!password)throw new Error('BLOCKED-OWNER: no production quick-access role button and missing LIVE_DEMO credentials for '+role.key);
  const submitButton=page.locator('.login-card button[type="submit"]');
  await emailInput.waitFor({state:'visible'});
  await passwordInput.waitFor({state:'visible'});
