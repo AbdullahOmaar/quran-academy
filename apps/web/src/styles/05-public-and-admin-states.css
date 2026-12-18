@@ -206,7 +206,7 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
 .teacher-today-session{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line,#e5e9e5);min-width:0}
 .teacher-today-session-copy{display:grid;gap:4px;min-width:0}
 .teacher-today-session-copy>b{font-size:.9rem;line-height:1.45;overflow-wrap:anywhere}
-.teacher-today-session-copy>span,.teacher-today-session-copy>small{font-size:.75rem;color:#5e7469;line-height:1.6}
+.teacher-today-session-copy>span,.teacher-today-session-copy>small{line-height:1.6}
 .teacher-today-session-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;flex:0 0 auto}
 .teacher-assessment-alert{display:grid;gap:5px;width:100%;padding:13px 15px;border:1px solid #ead9b6;border-inline-start:4px solid #b58c47;border-radius:13px;background:#fffaf0;color:#4b3b22;text-align:start}
 .teacher-assessment-alert>span{font-size:.78rem;font-weight:750;color:#8a6b32}
