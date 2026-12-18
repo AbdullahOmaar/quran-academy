@@ -110,3 +110,17 @@ test('anonymous visitors can execute only the public active-plans RPC, not read 
  assert.match(schema,/grant usage on schema quran_academy to anon/i);
  assert.match(schema,/grant execute on function quran_academy\.public_academy_plans\(text\) to anon,authenticated/i);
 });
+
+
+const productionLiveWorkflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8')
+
+test('production role screenshots are labelled as demo visuals and never imply authenticated role proof', () => {
+  assert.match(productionLiveWorkflow, /Capture student, teacher and admin demo-mode visuals at 390px/)
+  assert.match(productionLiveWorkflow, /Capture student, teacher and admin demo-mode visuals at 1440px/)
+  assert.doesNotMatch(productionLiveWorkflow, /Capture authenticated student, teacher and admin/)
+  assert.doesNotMatch(productionLiveWorkflow, /MUSHAF_OUTCOME:/)
+  assert.match(productionLiveWorkflow, /mushafEvidence\?\.status === 'passed'/)
+  assert.match(productionLiveWorkflow, /blocked_missing_owner_managed_credentials/)
+  assert.match(productionLiveWorkflow, /demo_mode_presentation_only/)
+  assert.match(productionLiveWorkflow, /passed_with_owner_blocker/)
+})
