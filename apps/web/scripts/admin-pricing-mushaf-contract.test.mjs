@@ -125,3 +125,11 @@ test('production role screenshots are labelled as demo visuals and never imply a
   assert.match(productionLiveWorkflow, /passed_with_owner_blocker/)
   assert.match(productionLiveWorkflow, /: 'failed'/)
 })
+
+
+test('production Bottom Sheet audit must pass against the live origin before the live QA workflow can pass',()=>{
+ assert.match(productionLiveWorkflow,/VISUAL_BASE_URL: https:\/\/wirdacademy\.pages\.dev/);
+ assert.match(productionLiveWorkflow,/SHEETS_OUTCOME: \$\{\{ steps\.role_bottom_sheet_matrix\.outcome \}\}/);
+ assert.match(productionLiveWorkflow,/bottom_sheets: process\.env\.SHEETS_OUTCOME \|\| 'not_run'/);
+ assert.match(productionLiveWorkflow,/outcomes\.bottom_sheets === 'success'/);
+});
