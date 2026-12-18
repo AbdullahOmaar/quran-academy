@@ -12,6 +12,16 @@ page.setDefaultTimeout(12000);
 page.setDefaultNavigationTimeout(20000);
 const errors=[];
 page.on('pageerror',e=>errors.push(e.message));
+// Preserve the authenticated React workspace while changing role routes. A full document
+// reload resets App's in-memory user before restoreAcademySession completes, so RoleRoute
+// redirects to /login and the learning API requests never start.
+async function navigateWithinAuthenticatedApp(target){
+ await page.evaluate(path=>{
+  window.history.pushState({},'',path);
+  window.dispatchEvent(new PopStateEvent('popstate',{state:null}));
+ },target);
+ await page.waitForFunction(path=>window.location.pathname+window.location.search===path,target,{timeout:5000});
+}
 const roles=[
  {key:'student',label:'الطالب',route:'/student',learning:'/student/learning',lessonRoute:'/student?tab=classes'},
  {key:'teacher',label:'المعلم',route:'/teacher',learning:'/teacher/learning',lessonRoute:'/teacher?tab=calendar'},
@@ -209,7 +219,7 @@ async function verifyLiveLesson(role,identity){
   const attendancePromise=role.key==='admin'?page.waitForResponse(response=>response.url().includes('/rest/v1/attendance')&&response.request().method()==='GET',{timeout:15000}):null;
   const learningPromise=role.key==='admin'?page.waitForResponse(response=>response.url().includes('/rest/v1/learning_records')&&response.request().method()==='GET',{timeout:15000}):null;
   const assessmentsPromise=role.key==='admin'?page.waitForResponse(response=>response.url().includes('/rest/v1/recitation_assessments')&&response.request().method()==='GET',{timeout:15000}):null;
-  await page.goto(origin+role.lessonRoute,{waitUntil:'domcontentloaded'});
+  await navigateWithinAuthenticatedApp(role.lessonRoute);
   await page.locator('.app-topbar .top-actions').waitFor();
   await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
   const sessionsResponse=await sessionsPromise;
@@ -245,7 +255,7 @@ async function verifyLiveLesson(role,identity){
   await capture(role.key+'-lesson-scenario-ar-390');
   const lesson=sessions.find(row=>row?.id&&row?.title);
   if(!lesson)throw new Error(role.key+' has no live lesson for WIRD-026 verification.');
-  await page.goto(origin+'/'+role.key+'/session/'+lesson.id,{waitUntil:'domcontentloaded'});
+  await navigateWithinAuthenticatedApp('/'+role.key+'/session/'+lesson.id);
   await page.locator('.lesson-detail-hero').waitFor({state:'visible'});
   if(role.key==='teacher'){
   const errorTrigger=page.getByRole('button',{name:/تسجيل خطأ تسميع|Record recitation error/}).first();
@@ -278,11 +288,10 @@ async function verifyLiveHomework(role,authUserId){
  );
  const progressPromise=page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/halaqa_learning_progress')&&r.request().method()==='POST',{timeout:15000});
  const errorsPromise=page.waitForResponse(r=>r.url().includes('/rest/v1/assessment_errors')&&r.request().method()==='GET',{timeout:15000});
- await page.goto(origin+role.learning,{waitUntil:'domcontentloaded'});
+ await navigateWithinAuthenticatedApp(role.learning);
  // The shipped learning route uses role-specific PageTitle copy; do not assert a stale shared heading.
  await page.locator('#root > *').first().waitFor({state:'visible',timeout:15000});
- await page.locator('body').waitFor({state:'visible',timeout:15000});
- await page.waitForFunction(()=>document.body.innerText.trim().length>80,{timeout:15000});
+ await page.getByRole('heading',{name:/المسابقات والصوتيات والواجبات والتقارير|Contests, recitations, assignments & reports/}).waitFor({state:'visible',timeout:15000});
  const response=await responsePromise;
  if(!response.ok())throw new Error(role.key+' homework_assignments_with_state read failed with HTTP '+response.status());
  const rows=await response.json();
@@ -351,7 +360,7 @@ for(const role of roles){
  if(identity.demo)homeworkEvidenceByRole.push({role:role.key,status:'demo_mode_visual_only'});
  else {await verifyLiveHomework(role,userId);homeworkEvidenceByRole.push({role:role.key,status:'authenticated_live_rest_and_ui_pass'});}
  await capture(role.key+'-learning-ar-390');
- await page.goto(origin+role.route+'?tab=profile',{waitUntil:'domcontentloaded'});
+ await navigateWithinAuthenticatedApp(role.route+'?tab=profile');
  await page.getByRole('button',{name:/السوشيال|Social/}).click();
  await page.getByText('المنشورات',{exact:true}).waitFor();
  await capture(role.key+'-profile-social-ar-390');
