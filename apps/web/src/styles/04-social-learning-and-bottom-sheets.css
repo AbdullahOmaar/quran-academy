@@ -265,3 +265,24 @@ body[data-theme="dark"] .postponement-success{background:#173628;border-color:#3
 .live-mushaf-canvas-stage{height:62dvh}
 
 .live-mushaf-canvas-stage:focus-visible{outline:2px solid var(--accent,#0c716c);outline-offset:3px;border-radius:8px}
+
+/* 2026-12-18 live QA: keep mobile notifications compact and reserve the persistent nav below sheets. */
+@media(max-width:760px){
+ .notification-wrap{position:relative!important}
+ .notification-popover{
+  position:absolute!important;top:calc(100% + 8px)!important;inset-inline-end:0!important;inset-inline-start:auto!important;
+  width:min(292px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;
+  max-height:min(65dvh,520px)!important;overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;border-radius:16px!important;z-index:1400!important;margin:0!important;
+ }
+ details.form-disclosure[open][data-os223-presentation="sheet"]{
+  inset:0 0 calc(76px + env(safe-area-inset-bottom))!important;
+  height:calc(100dvh - 76px - env(safe-area-inset-bottom))!important;
+  max-height:calc(100dvh - 76px - env(safe-area-inset-bottom))!important;
+ }
+ details.form-disclosure[open][data-os223-presentation="sheet"] > form{
+  max-height:min(88dvh,calc(100% - 8px))!important;
+  margin:0!important;overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch;
+ }
+}
