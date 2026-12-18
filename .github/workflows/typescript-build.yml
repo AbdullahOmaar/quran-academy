@@ -53,7 +53,6 @@ jobs:
         working-directory: apps/web
       - name: Verify real student-teacher Quran.ws page and word sync at 390px before merge
         id: live-mushaf
-        continue-on-error: true
         run: node scripts/live-mushaf-390.mjs
         working-directory: apps/web
         env:
