@@ -4,3 +4,11 @@
 @import './styles/03-forms-and-language.css';
 @import './styles/04-social-learning-and-bottom-sheets.css';
 @import './styles/05-public-and-admin-states.css';
+
+/* Crowded teacher assessment editor is a normal page surface, not a modal layer. */
+.assessment-editor-page{width:100%;min-width:0;display:grid;gap:14px;grid-column:1/-1;padding:clamp(14px,2vw,24px);border:1px solid var(--line,#e5e9e1);border-radius:18px;background:var(--paper,#fffefa)}
+.assessment-editor-page__header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.assessment-editor-page__header h2{margin:0;font-size:clamp(18px,2vw,24px)}
+.assessment-editor-page>.assessment-sheet-form{width:100%;max-width:760px;margin:0 auto;max-height:none;overflow:visible}
+.assessment-editor-entry{min-width:0;grid-column:1/-1}
+@media(max-width:760px){.assessment-editor-page{padding:12px;border-radius:14px}.assessment-editor-page>.assessment-sheet-form{padding:0;border:0;box-shadow:none}}
