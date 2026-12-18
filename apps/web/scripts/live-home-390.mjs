@@ -10,10 +10,49 @@ const page = await browser.newPage({ viewport: { width: 390, height: 844 }, devi
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 
+const expectedLiveCommit = process.env.LIVE_EXPECTED_COMMIT || '';
+async function waitForExactDeployment() {
+  if (!/^[0-9a-f]{40}$/i.test(expectedLiveCommit)) {
+    throw new Error('A full LIVE_EXPECTED_COMMIT SHA is required before live homepage verification.');
+  }
+  const deadline = Date.now() + 10 * 60 * 1000;
+  let lastObservation = null;
+  while (Date.now() < deadline) {
+    try {
+      const liveUrl = new URL('/', origin);
+      liveUrl.searchParams.set('__wird_home_readiness', expectedLiveCommit + '-' + Date.now());
+      const response = await fetch(liveUrl, {
+        cache: 'no-store',
+        headers: { 'cache-control': 'no-cache, no-store, max-age=0', pragma: 'no-cache' }
+      });
+      const html = response.ok ? await response.text() : '';
+      const commit = html.match(/<meta\\b[^>]*\\bname=["']wird-build-commit["'][^>]*\\bcontent=["']([0-9a-f]{40})["']/i)?.[1] || '';
+      const bundle = html.match(/<script\\b[^>]*\\bsrc=(["'])(.*?)\\1/i)?.[2] || '';
+      let assetStatus = null;
+      if (response.ok && commit === expectedLiveCommit && bundle) {
+        const assetUrl = new URL(bundle, origin);
+        const asset = await fetch(assetUrl, { method: 'HEAD', cache: 'no-store', headers: { 'cache-control': 'no-cache, no-store, max-age=0' } });
+        assetStatus = asset.status;
+        if (asset.ok) return { expectedCommit: expectedLiveCommit, observedCommit: commit, bundle: assetUrl.pathname, assetStatus };
+      }
+      lastObservation = { htmlStatus: response.status, observedCommit: commit || null, bundle: bundle || null, assetStatus };
+    } catch (error) {
+      lastObservation = { error: String(error?.message || error) };
+    }
+    await new Promise(resolve => setTimeout(resolve, 10000));
+  }
+  throw new Error('Cloudflare Pages did not serve the exact expected commit and its JavaScript entry before live homepage inspection: ' + JSON.stringify({ expectedCommit: expectedLiveCommit, lastObservation }));
+}
+
 try {
-  const response = await page.goto(origin, { waitUntil: 'networkidle', timeout: 45000 });
+  // The workflow_run trigger can fire before Cloudflare Pages has propagated the
+  // deployment. Do not inspect selectors against a previous/empty HTML response.
+  const deployment = await waitForExactDeployment();
+  const response = await page.goto(origin + '/?__wird_home_visual=' + Date.now(), { waitUntil: 'domcontentloaded', timeout: 45000 });
   if (!response || response.status() !== 200) throw new Error('Live homepage did not return HTTP 200: ' + response?.status());
-  await page.locator('.landing-copy h1').waitFor({ state: 'visible' });
+  await page.locator('#root > *').first().waitFor({ state: 'visible', timeout: 20000 });
+  await page.waitForFunction(() => (document.querySelector('main')?.innerText || document.body.innerText).trim().length > 40, null, { timeout: 20000 });
+  await page.locator('.landing-copy h1').waitFor({ state: 'visible', timeout: 20000 });
   await page.waitForFunction(() => document.documentElement.lang === 'ar' && document.documentElement.dir === 'rtl');
   const scriptBundles = await page.evaluate(() => [...document.querySelectorAll('script[src]')].map(script => new URL(script.src, location.href).pathname.split('/').pop()).filter(Boolean));
   if (!scriptBundles.length || scriptBundles.includes('index-ixRdXVeg.js')) {
@@ -312,8 +351,8 @@ try {
     liveBottomSheet.notificationPopover = { status: 'passed_demo_fixture_visual_only_not_authenticated_production', geometry: notificationPopover };
   }
   if (errors.length) throw new Error('Live page runtime errors: ' + JSON.stringify(errors));
-  fs.writeFileSync(path.join(out, 'live-home-390.json'), JSON.stringify({ origin, status: response.status(), scriptBundles, arabic, english, homeSections, placementSheet, login, quickAccess, liveBottomSheet, errors }, null, 2));
-  console.log('LIVE 390 PROOF PASS', { origin, status: response.status(), scriptBundles, arabic, english, homeSections, login, quickAccess, liveBottomSheet });
+  fs.writeFileSync(path.join(out, 'live-home-390.json'), JSON.stringify({ origin, status: response.status(), deployment, scriptBundles, arabic, english, homeSections, placementSheet, login, quickAccess, liveBottomSheet, errors }, null, 2));
+  console.log('LIVE 390 PROOF PASS', { origin, status: response.status(), deployment, scriptBundles, arabic, english, homeSections, login, quickAccess, liveBottomSheet });
 } finally {
   await page.close();
   await browser.close();
