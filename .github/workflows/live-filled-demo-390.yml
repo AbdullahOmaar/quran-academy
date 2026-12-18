@@ -45,6 +45,7 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_EXPECTED_COMMIT: ${{ github.event.workflow_run.head_sha }}
           LIVE_VERIFY_ADMIN_SHEET: 'true'
       - name: Verify public desktop English homepage
         run: node scripts/live-home-desktop-english.mjs
