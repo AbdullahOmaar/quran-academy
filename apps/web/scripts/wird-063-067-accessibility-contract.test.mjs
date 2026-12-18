@@ -37,7 +37,7 @@ test('WIRD-064 persistent navigation reserves safe-area space and touch targets'
   assert.match(standard,/--wird-bottom-nav-height:calc\(68px \+ env\(safe-area-inset-bottom,0px\)\)/);
   assert.match(standard,/\.app-main\{padding-bottom:calc\(var\(--wird-bottom-nav-height\) \+ 12px\)/);
   assert.match(standard,/\.mobile-bottom-nav a\{min-width:44px!important;min-height:48px!important\}/);
-  assert.match(standard,/inset:auto 0 var\(--wird-bottom-nav-height\) 0!important/);
+  assert.match(standard,/inset:auto 0 calc\(var\(--wird-bottom-nav-height\) \+ 2px\) 0!important/);
   assert.match(standard,/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\]\) \.mobile-bottom-nav/);
 });
 
