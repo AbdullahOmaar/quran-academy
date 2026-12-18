@@ -141,9 +141,17 @@ try{
  const sessionsResponse=await sessionResponsePromise;
  if(!sessionsResponse.ok())fail('Teacher sessions query returned HTTP '+sessionsResponse.status());
  const sessions=await sessionsResponse.json();
- const session=sessions.find(row=>row?.id&&row?.title&&row.status!=='cancelled'&&row.student_id);
- if(!session)fail('No assigned non-cancelled teacher session with a student is visible in the authenticated demo account; cannot safely create or mutate a lesson without an admin-approved test fixture.');
+ const isDemoSession=row=>/(?:\\bDEMO\\b|حصة تجريبية|لا تمثل حصة فعلية|not a real class)/i.test(String(row?.title||''));
+ const session=sessions.find(row=>row?.id&&row?.title&&row.status!=='cancelled'&&row.student_id&&!isDemoSession(row));
  await teacherAuth.page.close();
+ if(!session){
+  evidence.status='blocked_owner_missing_real_lesson';
+  evidence.ownerBlocker='BLOCKED-OWNER: the authenticated teacher account has no assigned non-demo lesson with a student. The owner must assign one real academy lesson to the authenticated student and teacher accounts before recitation write/readback can be tested.';
+  evidence.sessionRowsObserved=sessions.length;
+  evidence.nonDemoSessionRows=0;
+  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(evidence,null,2)+'\\n');
+  console.log(evidence.ownerBlocker);
+ }else{
  // A real authenticated write is performed once, at 390px; 1440px repeats the UI/read verification only.
  for(const width of [390,1440]){
   const teacherResult=width===390?await saveTeacherAssessment(session,width):await captureLesson(roles[1],session,width);
@@ -164,6 +172,7 @@ try{
  evidence.status='passed';
  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(evidence,null,2)+'\n');
  console.log('AUTHENTICATED LIVE LESSON + RECITATION APPLIED PASS '+JSON.stringify(evidence));
+ }
 }catch(error){
  evidence.status='failed_or_blocked';
  evidence.error=String(error?.stack||error);
