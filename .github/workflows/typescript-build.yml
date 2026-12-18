@@ -186,6 +186,11 @@ jobs:
       - name: Capture desktop English role matrix at 1440px
         run: node scripts/g3-desktop-english.mjs
         working-directory: apps/web
+      - name: Verify full desktop drawer geometry for student, teacher and admin at 1440px
+        run: node scripts/live-g3-desktop-english.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
       - name: Verify malformed teacher calendar metadata at 390px
         run: node scripts/teacher-calendar-metadata.mjs
         working-directory: apps/web
@@ -236,6 +241,7 @@ jobs:
             apps/web/artifacts/localization-matrix/
             apps/web/artifacts/profile-social/
             apps/web/artifacts/g3-desktop-english/
+            apps/web/artifacts/g3-live-desktop-english/
             apps/web/artifacts/live-bundle-parity/
             apps/web/artifacts/homework-demo-role-visibility/
             apps/web/artifacts/audio-player/
