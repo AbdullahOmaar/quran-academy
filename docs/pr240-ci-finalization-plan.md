@@ -37,3 +37,10 @@ Finish exact-head validation for the renewable demo dataset without weakening lo
 ## Acceptance
 
 Merge #240 only when every required check on the exact latest head is green, with no skipped role matrix or desktop checks. The authenticated Quran.ws result must be reported separately as either a real pass or a genuine owner blocker. Then verify Cloudflare Pages auto-deploy and the live 390px/1440px site independently.
+
+
+## Latest exact-head CI observation (2026-12-18 02:27Z)
+
+- The English admin/groups localization matrix surfaced two additional exact seeded-data fragments: `مسار نور البيان` (`sample_group_name`) and `مريم علي، سارة محمود، ليلى أحمد` (`sample_student_names`). They are data values, not UI labels; classify only these exact strings while keeping static UI localization assertions strict.
+- The authenticated Mushaf proof has all four student/teacher login values available but lacks `LIVE_DEMO_MUSHAF_SESSION_ID`. This remains a genuine `BLOCKED-OWNER` until the owner-designated disposable session ID is supplied to GitHub Actions. Do not make the selector optional and do not choose an arbitrary active session.
+- The earlier CI attempt also showed the 1440px role matrix and malformed-calendar check as skipped after the localization failure. The next exact-head run must execute both and finish successfully before merge.
