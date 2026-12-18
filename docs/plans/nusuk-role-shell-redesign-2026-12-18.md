@@ -1,0 +1,5 @@
+دفعة واحدة على البرانش feat/nusuk-role-shell-redesign-2026-12-18.
+الهدف: (1) معالجة عدم إرسال طلب Auth بعد الدخول الحي بتأكيد اكتمال mount للنموذج، وصحة form قبل الضغط، وتسجيل diagnostics آمنة؛ لا تغيير في شروط نجاح تسجيل الدخول. (2) إعادة ضبط طبقة العرض الحالية للأدوار الثلاثة وفق مرجع نُسك الذي تمت مراجعته اليوم: app bar مدمج، إجراءات outline، صورة الحساب/الإشعار/اللغة، drawer منظم، أسطح هادئة وحدود دقيقة ولمسة ذهبية وظيفية مع الحفاظ على ألوان وِرد وهوية الخط.
+الملفات: apps/web/scripts/live-g3-desktop-english.mjs وapps/web/src/design-system.css فقط.
+التصميم: tokens semantic للورق/السطح/النص/الحدود/التركيز/الذهب، تسلسل wireframe: topbar → drawer identity/navigation/preferences → page heading → summary cards → content panels؛ 390px عمود واحد و1440px شبكة قائمة. لا تغيير عقود بيانات أو أسعار أو سلوك Bottom Sheets.
+الفحوص: npm run check + npm run build، exact-head CI، role matrix student/teacher/admin، responsive screenshots 390/1440، a11y، bundle parity، live deployment. معيار القبول: لا overflow، controls مرتبة، drawer يعمل، كل الأدوار مصادق عليها عند توافر الحسابات، لا skipped يحتسب pass، وBottom nav يبقى ظاهرًا فوقه sheets.
