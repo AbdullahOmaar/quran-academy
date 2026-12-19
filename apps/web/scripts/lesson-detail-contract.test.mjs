@@ -12,6 +12,7 @@ const schemaWorkflow=readFileSync(new URL('../../../.github/workflows/database-s
 const recitationForm=readFileSync(new URL('../src/SessionRecitationErrorForm.tsx',import.meta.url),'utf8');
 const liveClassProof=readFileSync(new URL('./live-real-class-390.mjs',import.meta.url),'utf8');
 const liveFilledProof=readFileSync(new URL('./live-filled-demo-390.mjs',import.meta.url),'utf8');
+const liveProofWorkflow=readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml',import.meta.url),'utf8');
 const recitationVisual=readFileSync(new URL('./lesson-detail-visual.mjs',import.meta.url),'utf8');
 const main=readFileSync(new URL('../src/main.tsx',import.meta.url),'utf8');
 
@@ -188,4 +189,11 @@ test('live class scheduling reports form validation and auth state instead of a 
  assert.match(liveClassProof,/form-error/);
  assert.match(liveClassProof,/Admin scheduling form rejected/);
  assert.match(liveClassProof,/scheduleFormDiagnostics/);
+});
+
+test('live production proof can run from this PR against the currently deployed base commit',()=>{
+ assert.match(liveProofWorkflow,/pull_request:/);
+ assert.match(liveProofWorkflow,/github\.head_ref === 'fix\/live-class-and-mushaf-evidence-2026-12-19'/);
+ assert.match(liveProofWorkflow,/github\.event\.pull_request\.base\.sha/);
+ assert.match(liveProofWorkflow,/github\.event\.pull_request\.head\.sha/);
 });
