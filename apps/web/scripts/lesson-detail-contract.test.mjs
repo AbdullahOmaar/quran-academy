@@ -315,5 +315,5 @@ test('local session lifecycle is never exposed to authenticated or non-demo acto
  assert.match(actions,/role="status"/);
  assert.match(app,/function isLocalDemoUser\(user:User\|null\|undefined\):boolean/);
  assert.match(app,/!user\.authUserId/);
- assert.match(app,/user\.email\.toLowerCase\(\)\.endsWith\('@ward\.demo'\)/);
+ assert.match(app,/user\.email\.toLowerCase\(\)\.endsWith\('@ward\.demo'\s*\)/);
 });
