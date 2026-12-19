@@ -615,7 +615,7 @@ function MeetingJoinControl({session,role,presentation='inline'}:{session:Sessio
  const remaining=sessionStartEpoch(session)-900000-serverNow;
  const showCountdown=role!=='admin'&&verification.configured===true&&(session.status==='planned'||session.status==='active')&&Number.isFinite(serverNow)&&remaining>0;
  const allowed=role!=='admin'&&canJoinSession(session,verification);
- const label=session.mode==='in_person'?meetingStateLabel(session,verification,role==='admin'):role==='admin'?uiText('متابعة حالة الاجتماع فقط','Meeting status only'):meetingStateLabel(session,verification,false);
+ const label=session.mode==='in_person'?meetingStateLabel(session,verification,role==='admin'):role==='admin'?uiText('حساب الإدارة يتابع حالة الاجتماع فقط','Administrators can monitor meeting status but cannot join the class.'):meetingStateLabel(session,verification,false);
  const seconds=Math.max(0,Math.ceil(remaining/1000));
  const countdown=formatLocaleDigits([Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(value=>String(value).padStart(2,'0')).join(':'));
  const statusText=presentation==='card'?<b>{label}</b>:<span className="meeting-status-label">{label}</span>;
