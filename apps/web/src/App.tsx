@@ -845,7 +845,7 @@ function TeacherQuickActions({actor,people,sessions,setSessions,setAssessments,a
   </>:<Empty title={uiText('لا توجد حصص مسندة','No assigned classes')} desc={uiText('أنشئ حصة من لوحة الإدارة لتظهر هنا.','Create a class from the admin dashboard to see it here.')}/>}
  </div>
 }
-function TeacherPage({user,sessions,academyTimezone,assessments,teacherReviews,setAssessments,postponements,chatThreads,setChatThreads,wirdEntries,setWirdEntries,attendance,setAttendance,people}:{user:User;sessions:SessionRecord[];academyTimezone?:string;assessments:TeacherAssessment[];teacherReviews:TeacherReview[];setAssessments:Dispatch<SetStateAction<TeacherAssessment[]>>;postponements:PostponementRequest[];chatThreads:Record<string,string[]>;setChatThreads:Dispatch<SetStateAction<Record<string,string[]>>>;wirdEntries:WirdEntry[];setWirdEntries:Dispatch<SetStateAction<WirdEntry[]>>;attendance:AttendanceRecord[];people:AcademyPerson[]}) {
+function TeacherPage({user,sessions,academyTimezone,assessments,teacherReviews,setAssessments,postponements,chatThreads,setChatThreads,wirdEntries,setWirdEntries,attendance,people}:{user:User;sessions:SessionRecord[];academyTimezone?:string;assessments:TeacherAssessment[];teacherReviews:TeacherReview[];setAssessments:Dispatch<SetStateAction<TeacherAssessment[]>>;postponements:PostponementRequest[];chatThreads:Record<string,string[]>;setChatThreads:Dispatch<SetStateAction<Record<string,string[]>>>;wirdEntries:WirdEntry[];setWirdEntries:Dispatch<SetStateAction<WirdEntry[]>>;attendance:AttendanceRecord[];people:AcademyPerson[]}) {
  useAcademyLanguage()
 
  const [searchParams,setSearchParams]=useSearchParams()
