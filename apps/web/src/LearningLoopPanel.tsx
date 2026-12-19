@@ -188,7 +188,7 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
     <button style={primary} disabled={busy}>{ar('حفظ الخطأ','Save error')}</button>
    </form></details>,document.body)}
   </Section>
-  <ErrorNotebookDailyExercise user={user} people={people} assignedStudentIds={assignedStudentIds} assessments={assessments} errors={errors} demo={demo}/>
+  <ErrorNotebookDailyExercise user={user} people={people} assignedStudentIds={assignedStudentIds} assessments={assessments} errors={errors} sessions={sessionOptions} demo={demo}/>
   <Section title={ar('إنجاز الحلقة','Halaqa progress')}>
    <p style={{margin:0,color:'var(--muted)'}}>{ar('الحضور والتقييمات والأوراد وأخطاء التسميع من السجلات المحفوظة. الطالب يرى إنجازه وحده.','Attendance, assessments, daily Wird and recitation errors from persisted records. Students see only their own progress.')}</p>
    {progress.length?<div style={{display:'grid',gap:10}}>{progress.map(row=><article key={row.halaqaId+'-'+row.studentId} style={{borderTop:'1px solid var(--line)',paddingTop:10,display:'grid',gap:6}}>
