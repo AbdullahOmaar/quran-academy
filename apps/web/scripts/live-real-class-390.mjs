@@ -542,9 +542,10 @@ try{
  await profile.waitFor({state:'visible',timeout:20000});
  await profile.getByRole('button',{name:/الحضور|Attendance/}).click();
  const attendanceRecords=profile.locator('.fb-profile-records');
- await attendanceRecords.getByText(/حاضر|Present/).first().waitFor({state:'visible',timeout:20000});
- const attendanceText=await attendanceRecords.innerText();
- if(!attendanceText.includes(title)||!(/حاضر|Present/.test(attendanceText)))throw new Error('Student profile does not show the teacher-recorded attendance for the scheduled class: '+attendanceText);
+ const scheduledAttendance=attendanceRecords.getByRole('article').filter({hasText:title});
+ await scheduledAttendance.getByText(/حاضر|Present/).waitFor({state:'visible',timeout:20000});
+ const attendanceText=await scheduledAttendance.innerText();
+ if(!(/حاضر|Present/.test(attendanceText)))throw new Error('Student profile does not show the teacher-recorded attendance for the scheduled class: '+attendanceText);
  await pages.student.screenshot({path:path.join(output,'student-attendance-profile-390.png'),fullPage:true});
 
  await profile.getByRole('button',{name:/السجل الأكاديمي|Academic record/}).click();
