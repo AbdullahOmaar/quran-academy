@@ -19,6 +19,18 @@ const label=(kind:string)=>({forgetting:ar('نسيان','Forgetting'),tajweed:ar
 const DEMO_KEY='ward-learning-loop-v2'
 function readDemo(){try{return JSON.parse(localStorage.getItem(DEMO_KEY)||'{}')}catch{return {}}}
 function writeDemo(data:any){try{localStorage.setItem(DEMO_KEY,JSON.stringify({...data,version:2}))}catch{}}
+function readDemoWithSeed(){
+ const data=readDemo()
+ if(!Array.isArray(data.dailyExercises))data.dailyExercises=[{
+  id:'demo-daily-exercise-youssef',studentId:'s1',teacherId:'t1',assessmentId:'learning-assessment-youssef',
+  assessmentErrorId:'learning-error-1',title:ar('مراجعة موضع المد','Review the madd point'),
+  instructions:ar('راجع السورة 2، الآية 4. كرر الموضع ثلاث مرات بهدوء، ثم أعد التسميع مع تطبيق خطة التصحيح.','Review surah 2, ayah 4. Repeat the marked passage three times calmly, then recite it again using the correction plan.'),
+  status:'approved',createdAt:new Date().toISOString(),approvedAt:new Date().toISOString()
+ }]
+ if(!Array.isArray(data.dailyExerciseCompletions))data.dailyExerciseCompletions=[]
+ writeDemo(data)
+ return data
+}
 function id(){return crypto.randomUUID()}
 export default function ErrorNotebookDailyExercise({user,people,assignedStudentIds,assessments,errors,demo=false}:Props){
  useLanguage()
@@ -48,7 +60,7 @@ export default function ErrorNotebookDailyExercise({user,people,assignedStudentI
  async function refresh(){
   setProblem('')
   try{
-   if(demo){const data=readDemo(),rows=(data.dailyExercises||[]) as DailyLearningExercise[],done=(data.dailyExerciseCompletions||[]) as DailyExerciseCompletion[]
+   if(demo){const data=readDemoWithSeed(),rows=(data.dailyExercises||[]) as DailyLearningExercise[],done=(data.dailyExerciseCompletions||[]) as DailyExerciseCompletion[]
     const visible=rows.filter(x=>user.role==='admin'||(user.role==='teacher'?assignedStudentIds.includes(x.studentId):x.studentId===user.id&&x.status==='approved'))
     const visibleIds=new Set(visible.map(x=>x.id));setExercises(visible);setCompletions(done.filter(x=>visibleIds.has(x.exerciseId)));return}
    const rows=await loadDailyLearningExercises(user.role==='student'?user.id:undefined)
@@ -74,12 +86,12 @@ export default function ErrorNotebookDailyExercise({user,people,assignedStudentI
   setBusy(true);setProblem('');setMessage('')
   try{
    let savedId=editingId
-   if(demo){const data=readDemo();const rows=(data.dailyExercises||[]) as DailyLearningExercise[]
+   if(demo){const data=readDemoWithSeed();const rows=(data.dailyExercises||[]) as DailyLearningExercise[]
     const now=new Date().toISOString();savedId=savedId||'local-exercise-'+id()
     const row:DailyLearningExercise={id:savedId,studentId,teacherId:selectedAssessment.teacherId,assessmentId:selectedAssessment.id,assessmentErrorId:errorId,title:title.trim(),instructions:instructions.trim(),status:'draft',createdAt:now,approvedAt:null}
     writeDemo({...data,dailyExercises:[row,...rows.filter(x=>x.id!==savedId)]})
    }else savedId=await saveDailyLearningExercise({id:editingId||undefined,studentId,teacherId:selectedAssessment.teacherId,assessmentId:selectedAssessment.id,assessmentErrorId:errorId,title:title.trim(),instructions:instructions.trim()})
-   if(approve){if(demo){const data=readDemo();writeDemo({...data,dailyExercises:(data.dailyExercises||[]).map((x:DailyLearningExercise)=>x.id===savedId?{...x,status:'approved',approvedAt:new Date().toISOString()}:x)})}else await approveDailyLearningExercise(savedId)}
+   if(approve){if(demo){const data=readDemoWithSeed();writeDemo({...data,dailyExercises:(data.dailyExercises||[]).map((x:DailyLearningExercise)=>x.id===savedId?{...x,status:'approved',approvedAt:new Date().toISOString()}:x)})}else await approveDailyLearningExercise(savedId)}
    await refresh();setEditingId(savedId);setMessage(approve?ar('تم اعتماد التمرين وإتاحته للطالب.','Exercise approved and shared with the student.'):ar('تم حفظ المسودة.','Draft saved.'))
    if(approve)setSheet(false)
   }catch{setProblem(ar('لم يتم تأكيد حفظ التمرين. راجع الاتصال والصلاحية ثم حاول مجددًا.','Exercise save was not confirmed. Check access and connection, then try again.'))}
@@ -88,7 +100,7 @@ export default function ErrorNotebookDailyExercise({user,people,assignedStudentI
  async function complete(item:DailyLearningExercise){
   setBusy(true);setProblem('');setMessage('')
   try{
-   if(demo){const data=readDemo(),rows=(data.dailyExerciseCompletions||[]) as DailyExerciseCompletion[],next:DailyExerciseCompletion={id:'local-completion-'+id(),exerciseId:item.id,studentId:user.id,note:(completionNotes[item.id]||'').trim(),completedAt:new Date().toISOString()}
+   if(demo){const data=readDemoWithSeed(),rows=(data.dailyExerciseCompletions||[]) as DailyExerciseCompletion[],next:DailyExerciseCompletion={id:'local-completion-'+id(),exerciseId:item.id,studentId:user.id,note:(completionNotes[item.id]||'').trim(),completedAt:new Date().toISOString()}
     writeDemo({...data,dailyExerciseCompletions:[next,...rows.filter(x=>x.exerciseId!==item.id||x.studentId!==user.id)]})
    }else await completeDailyLearningExercise({exerciseId:item.id,studentId:user.id,note:completionNotes[item.id]||''})
    await refresh();setMessage(ar('سجلنا إنجاز التمرين. أحسنت.','Practice completion recorded. Well done.'))
@@ -135,7 +147,7 @@ export default function ErrorNotebookDailyExercise({user,people,assignedStudentI
   </section>
   {sheet&&createPortal(<details open className="form-disclosure" data-os223-presentation="sheet" onToggle={e=>{if(!e.currentTarget.open)setSheet(false)}}><summary>{ar('تحضير تمرين يومي','Prepare daily exercise')}</summary>
    <form className="assessment-sheet-form" onSubmit={e=>{e.preventDefault();void saveDraft(false)}} style={{display:'grid',gap:10}}>
-    {user.role==='admin'&&<label style={{display:'grid',gap:6}}>{ar('الطالب','Student')}<select style={field} value={studentId} onChange={e=>setStudentId(e.target.value)} required>{students.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
+    {user.role==='admin'&&<label style={{display:'grid',gap:6}}>{ar('الطالب','Student')}<select style={field} value={studentId} onChange={e=>{setStudentId(e.target.value);const next=scopedAssessments.find(a=>a.studentId===e.target.value);setAssessmentId(next?.id||'');const nextError=scopedErrors.find(row=>row.assessmentId===next?.id);setErrorId(nextError?.id||'')}} required>{students.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
     <label style={{display:'grid',gap:6}}>{ar('التقييم','Assessment')}<select style={field} value={assessmentId||selectedAssessment?.id||''} onChange={e=>{setAssessmentId(e.target.value);const next=scopedErrors.find(x=>x.assessmentId===e.target.value);setErrorId(next?.id||'')}} required>{scopedAssessments.filter(a=>user.role==='admin'||a.studentId===studentId||user.role==='teacher'&&assignedStudentIds.includes(a.studentId)).map(a=><option key={a.id} value={a.id}>{people.find(p=>p.id===a.studentId)?.name||a.studentId} · {academyDateTimeLabel(a.createdAt)}</option>)}</select></label>
     <label style={{display:'grid',gap:6}}>{ar('الخطأ المرتبط','Linked error')}<select style={field} value={errorId} onChange={e=>setErrorId(e.target.value)} required>{candidateErrors.map(e=><option key={e.id} value={e.id}>{ar('سورة','Surah')} {e.surahId} · {ar('آية','Ayah')} {e.ayahNumber} · {label(e.category)}</option>)}</select></label>
     <label style={{display:'grid',gap:6}}>{ar('عنوان التمرين','Exercise title')}<input style={field} value={title} maxLength={120} onChange={e=>setTitle(e.target.value)} required/></label>
