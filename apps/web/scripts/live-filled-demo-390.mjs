@@ -360,7 +360,22 @@ async function verifyLiveLesson(role,identity){
   await navigateWithinAuthenticatedApp('/'+role.key+'/session/'+lesson.id);
   await page.locator('.lesson-detail-hero').waitFor({state:'visible'});
   const lessonDetailText=await page.locator('.lesson-detail-hero').innerText();
-  if(!lessonDetailText.includes(lesson.title))throw new Error(role.key+' opened a session route, but the lesson title is not rendered in the actual lesson detail.');
+  const renderedTitle=(await page.locator('.lesson-detail-hero h1').innerText()).trim();
+  const knownEnglishTitles={
+   'حفظ ومراجعة سورة البقرة':'Memorization and review of Surah Al-Baqarah',
+   'مراجعة جزء عمّ':'Review of Juz Amma',
+   'تصحيح التلاوة وأحكام النون الساكنة':'Quran recitation and Noon Sakinah rules',
+   'تسميع سورة الكهف':'Recitation of Surah Al-Kahf',
+   'حفظ سورة يس':'Memorization of Surah Ya-Sin',
+   'مراجعة سورة الفاتحة وأوائل البقرة':'Review of Al-Fatihah and the beginning of Al-Baqarah',
+   'تسميع جزء تبارك':'Recitation of Juz Tabarak',
+   'إتقان مخارج الحروف':'Mastering Arabic letter articulation',
+   'مراجعة وتثبيت الحفظ':'Review and reinforcement of memorization'
+  };
+  const normalizeTitle=value=>String(value||'').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670\\u0640]/gu,'').replace(/\\s+/g,' ').trim();
+  const expectedTitles=[lesson.title,knownEnglishTitles[lesson.title]].filter(Boolean).map(normalizeTitle);
+  if(!renderedTitle||!expectedTitles.includes(normalizeTitle(renderedTitle)))
+   throw new Error(role.key+' opened a session route, but its rendered title does not match the authenticated session row: '+JSON.stringify({sessionId:lesson.id,expected:expectedTitles,renderedTitle,hero:lessonDetailText.slice(0,600),route:page.url()}));
   if(role.key==='teacher'){
    const errorTrigger=page.getByRole('button',{name:/تسجيل خطأ تسميع|Record recitation error/}).first();
    // SessionRecitationErrorForm is lazy-loaded inside the lesson route; wait for its trigger instead of racing the Suspense boundary.
