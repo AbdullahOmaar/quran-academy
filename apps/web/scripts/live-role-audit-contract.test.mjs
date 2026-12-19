@@ -41,7 +41,7 @@ test('post-deploy checks require exact commit and persisted owner-blocker eviden
   const deployedCommitConcurrency = 'wird-live-production-qa-${{ github.event.workflow_run.head_sha }}';
   const pullRequestConcurrency = 'wird-live-production-qa-${{ github.event_name == \'pull_request\' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}';
   assert.ok(workflow.includes(`group: ${pullRequestConcurrency}`), 'pull-request role proof must serialize on its exact head SHA');
-  assert.ok(workflow.includes(deployedCommitConcurrency) && filledDemoWorkflow.includes(`group: ${deployedCommitConcurrency}`), 'post-deploy authenticated role workflows must serialize on the same deployed commit to avoid shared-account refresh races');
+  assert.ok(workflow.includes('github.event.workflow_run.head_sha') && filledDemoWorkflow.includes(`group: ${deployedCommitConcurrency}`), 'post-deploy authenticated role workflows must serialize on the same deployed commit to avoid shared-account refresh races');
   includesAll(workflow, ['apps/web/artifacts/live-mushaf-390/summary.json', 'apps/web/artifacts/live-production-readiness', "mushafEvidence?.status === 'passed'", "mushafEvidence?.status === 'blocked_missing_owner_managed_credentials'", 'failed_or_no_evidence', 'adminPricingOutcome', 'passed_with_owner_blocker', 'requiredPass && optionalEvidenceValid'], 'Mushaf evidence contract');
   assert.ok(!workflow.includes('process.env.MUSHAF_OUTCOME'));
 });
