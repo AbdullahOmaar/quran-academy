@@ -11,13 +11,7 @@
   --wird-font-weight-medium:600;
   --wird-font-weight-bold:700;
   --ui-ink:#193d3b;
-  --ui-text:#29463f;
   --ui-muted:#71827a;
-  --ui-subtle:#8a9990;
-  --ui-gold:#b89a60;
-  --ui-paper:#fbfaf5;
-  --ui-card-radius:16px;
-  --ui-card-gap:16px;
   --ui-border:#e6e8df;
   --ui-surface:#fffefa;
   --ui-soft:#f4f6f0;
@@ -25,16 +19,7 @@
   --ui-shadow:0 8px 24px rgba(29,61,51,.055);
 }
 html{font-family:Alexandria,sans-serif;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
-body{color:var(--ui-text);background:var(--ui-paper)}
-/* Nusuk-derived hierarchy: quieter supporting copy, clear section rhythm, and fewer dense stacked surfaces. */
-.dash-title{margin-bottom:18px}
-.dash-title h1{letter-spacing:-.02em}
-.dash-title p{max-width:68ch;color:var(--ui-muted);font-size:12px;line-height:1.9}
-.panel,.fb-card{border-radius:var(--ui-card-radius)}
-.panel>p,.panel .muted,.fb-card>p{color:var(--ui-muted)}
-.panel-head{margin-bottom:var(--ui-card-gap)}
-.stat-card small,.student-row small,.person-row small{color:var(--ui-muted)}
-:focus-visible{outline:2px solid var(--ui-focus);outline-offset:3px}
+body{color:var(--ui-ink)}
 button,input,select,textarea{font-family:Alexandria,sans-serif}
 input,select,textarea{accent-color:var(--teal)}
 /* Consistent field labels and comfortable input sizing */

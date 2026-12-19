@@ -51,7 +51,7 @@ test('post-deploy matrix uses actual Supabase Auth for all roles and both viewpo
   includesAll(step, ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD', 'LIVE_DEMO_ADMIN_EMAIL', 'LIVE_DEMO_ADMIN_PASSWORD'], 'GitHub Actions role secrets');
 });
 test('Mushaf cover, leaves, spine, bookmark and ornament move independently with reduced-motion support', () => {
-  includesAll(markCss, ['.wird-mushaf-cover{transform-origin:60px 52px;animation:wird-cover-breathe', '.wird-mushaf-page--left{transform-origin:right center;animation:wird-page-left', '.wird-mushaf-page--right{transform-origin:left center;animation:wird-page-right', '.wird-mushaf-spine{fill:none', '.wird-mushaf-bookmark{fill:#c6a56b', '.wird-mushaf-base{transform-origin:60px 82px', '@keyframes wird-page-left', '@keyframes wird-page-right', 'wird-mushaf-ornament-glint', 'prefers-reduced-motion:reduce'], 'part-based Mushaf motion');
+  includesAll(markCss, ['.wird-mushaf-cover{transform-origin:60px 52px;animation:wird-page-left', '.wird-mushaf-page--left{transform-origin:right center;animation:wird-page-left', '.wird-mushaf-page--right{transform-origin:left center;animation:wird-page-right', '.wird-mushaf-spine{transform-origin:60px 52px;animation:wird-page-right', '.wird-mushaf-bookmark{transform-origin:94px 16px;animation:wird-page-left', 'wird-mushaf-ornament-glint', 'prefers-reduced-motion:reduce'], 'part-based Mushaf motion');
   const markRule = markCss.split('.wird-mushaf-mark{')[1]?.split('}')[0] || '';
   assert.ok(!markRule.includes('animation:'), 'the complete mark must not be animated as one image');
   assert.ok(liveHome.includes('LIVE_EXPECTED_COMMIT'));

@@ -1,17 +1,12 @@
 .wird-mushaf-mark{display:inline-grid;place-items:center;width:30px;height:25px}
 .wird-mushaf-mark--hero{width:144px;height:116px}
 .wird-mushaf-page{fill:#f8f5e9;stroke:#c6a56b;stroke-width:1.4}
-.wird-mushaf-cover{transform-origin:60px 52px;animation:wird-cover-breathe 6.4s ease-in-out infinite}
-.wird-mushaf-spine{fill:none;stroke:#c6a56b;stroke-width:1.5;transform-origin:60px 52px;animation:wird-spine-sway 5.4s ease-in-out infinite alternate}
-.wird-mushaf-bookmark{fill:#c6a56b;transform-origin:94px 16px;animation:wird-bookmark-sway 3.8s ease-in-out infinite alternate}
+.wird-mushaf-cover{transform-origin:60px 52px;animation:wird-page-left 6s ease-in-out infinite alternate}
+.wird-mushaf-spine{transform-origin:60px 52px;animation:wird-page-right 5s ease-in-out infinite alternate}
+.wird-mushaf-bookmark{transform-origin:94px 16px;animation:wird-page-left 3.8s ease-in-out infinite alternate}
 .wird-mushaf-page--left{transform-origin:right center;animation:wird-page-left 5s ease-in-out infinite alternate}
 .wird-mushaf-page--right{transform-origin:left center;animation:wird-page-right 5s ease-in-out infinite alternate}
 .wird-mushaf-ornament{fill:none;stroke:#c6a56b;stroke-width:1.15;animation:wird-mushaf-ornament-glint 5s ease-in-out infinite alternate}
-.wird-mushaf-base{transform-origin:60px 82px;animation:wird-base-settle 4.8s ease-in-out infinite alternate}
-@keyframes wird-cover-breathe{50%{transform:translateY(-1px) scale(1.008)}}
-@keyframes wird-spine-sway{to{transform:scaleY(.96)}}
-@keyframes wird-bookmark-sway{to{transform:rotate(4deg)}}
-@keyframes wird-base-settle{to{transform:translateY(1px)}}
 @keyframes wird-page-left{to{transform:rotateY(-5deg)}}
 @keyframes wird-page-right{to{transform:rotateY(5deg)}}
 @keyframes wird-mushaf-ornament-glint{to{opacity:.7}}
