@@ -55,29 +55,22 @@ Deno.serve(async (request: Request) => {
     .map((row: { academy_id: string }) => row.academy_id))]
   if (!academyIds.length) return json({ error: "An active academy membership is required." }, 403)
 
-  let limit = 20
-  try {
-    const body = await request.json()
-    if (body && Number.isInteger(body.limit)) limit = Math.max(1, Math.min(50, body.limit))
-  } catch {
-    // The bounded default batch is used for an empty or malformed body.
-  }
-
   const { data: pending, error: queueError } = await userClient
     .from("offline_operations")
-    .select("id,status,next_attempt_at,lease_expires_at")
+    .select("id,status,next_attempt_at,lease_expires_at,created_at")
     .eq("created_by", callerId)
     .in("academy_id", academyIds)
     .in("status", ["queued", "retrying", "processing"])
+    .order("created_at", { ascending: true })
     .limit(20)
   if (queueError) return json({ error: "Could not verify the caller's queued operation." }, 500)
   const now = Date.now()
-  const hasReadyOperation = (pending || []).some(row =>
-    row.status === "queued" ||
-    (row.status === "retrying" && (!row.next_attempt_at || Date.parse(row.next_attempt_at) <= now)) ||
+  const readyOperation = (pending || []).find(row =>
+    ((row.status === "queued" || row.status === "retrying") &&
+      (!row.next_attempt_at || Date.parse(row.next_attempt_at) <= now)) ||
     (row.status === "processing" && Boolean(row.lease_expires_at) && Date.parse(row.lease_expires_at) <= now)
   )
-  if (!hasReadyOperation) return json({ status: "idle", claimed: 0, applied: 0, conflicts: 0, retrying: 0 })
+  if (!readyOperation) return json({ status: "idle", claimed: 0, applied: 0, conflicts: 0, retrying: 0 })
 
   const workerSecret = Deno.env.get("OS207_WORKER_SECRET")
   if (!workerSecret || new TextEncoder().encode(workerSecret).byteLength < 32) {
@@ -93,7 +86,7 @@ Deno.serve(async (request: Request) => {
         apikey: publishableKey,
         "x-os207-worker-secret": workerSecret,
       },
-      body: JSON.stringify({ limit }),
+      body: JSON.stringify({ operationIds: [readyOperation.id] }),
     })
   } catch {
     return json({ error: "The trusted worker could not be reached; queued operations remain pending." }, 502)
