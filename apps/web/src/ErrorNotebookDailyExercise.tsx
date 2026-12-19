@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useLanguage } from './i18n'
 import { academyDateTimeLabel } from './lib/timezone'
+import { seedDate } from './lib/academy-model'
 import {
   approveDailyLearningExercise, completeDailyLearningExercise, loadDailyExerciseCompletions,
   loadDailyLearningExercises, saveDailyLearningExercise,
@@ -18,7 +19,7 @@ const field:React.CSSProperties={width:'100%',minWidth:0,padding:'10px 12px',bor
 const label=(kind:string)=>({forgetting:ar('نسيان','Forgetting'),tajweed:ar('تجويد','Tajweed'),articulation:ar('مخرج','Articulation'),pause:ar('وقف','Stopping'),other:ar('أخرى','Other')} as Record<string,string>)[kind]||kind
 const DEMO_KEY='ward-learning-loop-v2'
 function readDemo(){try{return JSON.parse(localStorage.getItem(DEMO_KEY)||'{}')}catch{return {}}}
-function writeDemo(data:any){try{localStorage.setItem(DEMO_KEY,JSON.stringify({...data,version:2}))}catch{}}
+function writeDemo(data:any){try{localStorage.setItem(DEMO_KEY,JSON.stringify({...data,version:2,today:data.today||seedDate(0)}))}catch{}}
 function readDemoWithSeed(){
  const data=readDemo()
  if(!Array.isArray(data.dailyExercises))data.dailyExercises=[{
@@ -60,14 +61,14 @@ export default function ErrorNotebookDailyExercise({user,people,assignedStudentI
  async function refresh(){
   setProblem('')
   try{
-   if(demo){const data=readDemoWithSeed(),rows=(data.dailyExercises||[]) as DailyLearningExercise[],done=(data.dailyExerciseCompletions||[]) as DailyExerciseCompletion[]
+   if(demo){const data=readDemo();if(!Array.isArray(data.plans)||!Array.isArray(data.errors)||!Array.isArray(data.assessments)){setExercises([]);setCompletions([]);return}const seeded=readDemoWithSeed(),rows=(seeded.dailyExercises||[]) as DailyLearningExercise[],done=(seeded.dailyExerciseCompletions||[]) as DailyExerciseCompletion[]
     const visible=rows.filter(x=>user.role==='admin'||(user.role==='teacher'?assignedStudentIds.includes(x.studentId):x.studentId===user.id&&x.status==='approved'))
     const visibleIds=new Set(visible.map(x=>x.id));setExercises(visible);setCompletions(done.filter(x=>visibleIds.has(x.exerciseId)));return}
    const rows=await loadDailyLearningExercises(user.role==='student'?user.id:undefined)
    setExercises(rows);setCompletions(await loadDailyExerciseCompletions(rows.map(x=>x.id)))
   }catch{setProblem(ar('تعذر تحميل دفتر الأخطاء والتمرين اليومي. حاول لاحقًا.','The error notebook and daily exercise are temporarily unavailable. Please try again.'))}
  }
- useEffect(()=>{void refresh()},[user.id,demo])
+ useEffect(()=>{void refresh()},[user.id,demo,assessments.length,errors.length])
  function openDraft(){
   const assessment=scopedAssessments.find(a=>user.role==='admin'||user.role==='teacher'&&(!studentId||a.studentId===studentId))
   const related=scopedErrors.filter(e=>e.assessmentId===assessment?.id)
