@@ -343,7 +343,9 @@ async function verifyLiveHomework(role,authUserId){
  page.on('request',recordHomeworkRequest);
  page.on('requestfailed',recordHomeworkRequestFailure);
  page.on('response',recordHomeworkResponse);
- const responsePromise=page.waitForResponse(response=>
+ // Admin learning has no learner/teacher homework feed. Progress and assessment
+ // API checks remain mandatory for every role; homework reads are role-scoped.
+ const responsePromise=role.key==='admin'?Promise.resolve(null):page.waitForResponse(response=>
   response.url().includes('/rest/v1/homework_assignments_with_state')&&
   response.request().method()==='GET'&&response.ok()&&requestAuthSubject(response.request())===authUserId,
   {timeout:20000}
@@ -359,8 +361,8 @@ async function verifyLiveHomework(role,authUserId){
   const matching=homeworkApiResponses.filter(item=>item.authUserId===authUserId);
   throw new Error(role.key+' did not receive a successful homework_assignments_with_state response for the authenticated Supabase user. Matching authenticated responses: '+JSON.stringify(matching)+'; all homework responses: '+JSON.stringify(homeworkApiResponses)+'; requests: '+JSON.stringify(homeworkApiRequests)+'; failed requests: '+JSON.stringify(homeworkRequestFailures)+'; '+String(error?.message||error));
  }
- if(!response.ok())throw new Error(role.key+' homework_assignments_with_state read failed with HTTP '+response.status());
- const rows=await response.json();
+ if(response&&!response.ok())throw new Error(role.key+' homework_assignments_with_state read failed with HTTP '+response.status());
+ const rows=response?await response.json():[];
  const [progressResponse,errorsResponse]=await Promise.all([progressPromise,errorsPromise]);
  if(!progressResponse.ok()||!errorsResponse.ok()){
   const [progressBody,errorsBody]=await Promise.all([progressResponse.text(),errorsResponse.text()]);
@@ -384,7 +386,7 @@ async function verifyLiveHomework(role,authUserId){
   await page.waitForFunction(()=>document.querySelectorAll('details.form-disclosure[open]').length===0,{timeout:6000});
  }
  await page.screenshot({path:path.join(out,role.key+'-learning-progress-live-390.png'),fullPage:true});
- if(!Array.isArray(rows)||rows.length===0)
+ if(role.key!=='admin'&&(!Array.isArray(rows)||rows.length===0))
   throw new Error(role.key+' authenticated account returned no real homework_assignments_with_state rows; no local/demo fixture is accepted.');
  const visibleRows=rows.filter(row=>row?.title&&row.id);
  if(role.key==='student'){
@@ -405,7 +407,7 @@ async function verifyLiveHomework(role,authUserId){
    if(visibleTitle)break;
   }
  }
- if(!visibleTitle){
+ if(role.key!=='admin'&&!visibleTitle){
   const appPeople=await page.evaluate(authId=>{try{return JSON.parse(localStorage.getItem('ward-people-auth-'+authId)||'[]').map(person=>({id:person.id,role:person.role}))}catch{return []}},authUserId);
   page.off('response',recordHomeworkResponse);
   throw new Error(role.key+' API returned '+visibleRows.length+' scoped homework rows but no matching card rendered after the learning loader settled: '+JSON.stringify({authUserId,returnedStudentIds:[...new Set(visibleRows.map(row=>row.student_id))],appPeople,homeworkApiResponses,visibleText:(await page.locator('body').innerText()).slice(-1800)}));
@@ -436,7 +438,7 @@ async function verifyLiveHomework(role,authUserId){
  page.off('request',recordHomeworkRequest);
  page.off('requestfailed',recordHomeworkRequestFailure);
  page.off('response',recordHomeworkResponse);
- return {apiStatus:response.status(),apiRows:rows.length,visibleTitle,authUserVerified:true,progressRows:progressRows.length,errorRows:errorsResponse.status(),homeworkApiResponses,homeworkApiRequests};
+ return {apiStatus:response?.status()??'not_applicable_admin_role',apiRows:rows.length,visibleTitle,authUserVerified:true,progressRows:progressRows.length,errorRows:errorsResponse.status(),homeworkApiResponses,homeworkApiRequests};
 }
 const lessonResults=[];
 let adminOperationsEvidence=null;
