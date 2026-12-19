@@ -759,14 +759,14 @@ try{
    if(visible!==1)throw new Error('Teacher roster must resolve exactly one admin-created scheduled session: '+visible);
   });
   await captureSchedulingMatrix('Teacher','/teacher?tab=calendar','39-teacher-scheduled-session');
-  await check('Exact admin-created session blocks early start, starts in-window, and records each assigned student independently',async()=>{
+  await check('Demo fixture blocks early start, starts in-window, and keeps unauthenticated attendance/recitation writes blocked',async()=>{
    const scheduledId=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').find(row=>row.title==='جلسة اختبار صلاحية الجدولة')?.id);
-   if(!scheduledId)throw new Error('Admin-created scheduled session is missing before demo-fixture lifecycle proof');
+   if(!scheduledId)throw new Error('Demo schedule fixture is missing before teacher lifecycle proof');
    const chooseSession=async()=>{await page.locator('.teacher-quick-actions .quick-session-select select').first().selectOption(scheduledId)};
    await setSessionRelativeToAcademyNow(scheduledId,{days:2,status:'planned'});
    await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();await chooseSession();
    const early=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});
-   if(!(await early.isDisabled()))throw new Error('The exact admin-created session must be blocked before its configured window');
+   if(!(await early.isDisabled()))throw new Error('The demo schedule fixture must be blocked before its configured window');
    await setSessionRelativeToAcademyNow(scheduledId,{minutes:-5});
    await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();await chooseSession();
    const ready=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});
