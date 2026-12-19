@@ -262,7 +262,7 @@ assert.ok(app.includes("entries.length?entries.map((x,i)=>") && app.includes("'W
 assert.ok(app.includes("chats.length?<div className=\"admin-chat-list\"") && app.includes("'No conversations yet'"),'Admin chat must show a designed empty state.');
 assert.ok(app.includes("setNotificationSyncError(uiText('تعذرت مزامنة الإشعارات حاليًا.") && !app.includes("setNotificationSyncError(error instanceof Error?error.message"),'Notification sync failures must not expose raw backend errors.');
 console.log('PASS: teacher student progress and journal review empty state remain teacher-scoped.');
-assert.ok(app.includes("people.length?people.map(p=><article className=\"person-profile-card\"") && app.includes("'No users yet'"),'Admin users must show a designed empty state.');
+assert.ok(app.includes("people.length?people.map(p=><article className=\"person-profile-card person-profile-card--interactive\"") && app.includes("'No users yet'"),'Admin users must show a designed empty state.');
 assert.ok(app.includes("groups.length?groups.map(g=><article className=\"group-card\"") && app.includes("'No groups yet'"),'Admin groups must show a designed empty state.');
 assert.ok(app.includes("<Empty title={uiText('لا يوجد مستخدمون بعد','No users yet')}") && app.includes("<Empty title={uiText('لا توجد حلقات بعد','No groups yet')}") ,'Admin empty states must use the shared accessible Empty component rather than inline placeholder text.');
 
