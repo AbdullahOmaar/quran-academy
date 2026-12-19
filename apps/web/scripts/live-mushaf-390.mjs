@@ -70,13 +70,19 @@ async function getSessions(role) {
   if (!Array.isArray(rows)) throw new Error(`${role} sessions API did not return a row array`)
   return rows
 }
+async function canvasVisible(sheet) {
+  await sheet.locator('canvas').waitFor({ state: 'visible', timeout: 15000 })
+  if (!(await sheet.evaluate(element => element.open))) throw new Error('Mushaf Bottom Sheet did not open through its keyboard-accessible summary')
+}
 async function openReader(role, sessionId) {
   const page = pages[role]
   await page.goto(`${origin}/${role}/session/${sessionId}`, { waitUntil: 'domcontentloaded' })
   await page.locator('.lesson-detail-hero').waitFor({ state: 'visible', timeout: 15000 })
   const sheet = page.locator('.live-mushaf-sheet')
   await sheet.waitFor({ state: 'attached', timeout: 10000 })
-  await sheet.locator('summary').click()
+  const readerSummary = sheet.locator(':scope > summary')
+  if (!(await sheet.evaluate(element => element.open))) await readerSummary.press('Enter')
+  await canvasVisible(sheet)
   const canvas = sheet.locator('canvas')
   await canvas.waitFor({ state: 'visible', timeout: 15000 })
   await page.waitForFunction(() => {
