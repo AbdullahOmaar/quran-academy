@@ -110,7 +110,7 @@ jobs:
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
       - name: Schedule a fresh authenticated class and prove teacher/student attendance, assessment and homework
         id: live_real_class
-        if: always() && steps.wait_live.outcome == 'success' && (github.event_name != 'pull_request' || steps.pr_preview.outcome == 'success')
+        if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'workflow_run'
         continue-on-error: true
         run: node scripts/live-real-class-390.mjs
         working-directory: apps/web
@@ -137,7 +137,7 @@ jobs:
       - name: Run authenticated live lesson and recitation assessment at 390px and 1440px
         id: live_lesson_assessment
         continue-on-error: true
-        if: always() && steps.wait_live.outcome == 'success' && steps.live_real_class.outcome == 'success' && (github.event_name != 'pull_request' || steps.pr_preview.outcome == 'success')
+        if: always() && steps.wait_live.outcome == 'success' && steps.live_real_class.outcome == 'success' && github.event_name == 'workflow_run'
         run: node scripts/live-lesson-assessment-e2e.mjs
         working-directory: apps/web
         env:
@@ -151,7 +151,7 @@ jobs:
           LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id }}
       - name: Prove same Quran word sync across independent teacher and student sessions
         id: mushaf_sync
-        if: always() && steps.wait_live.outcome == 'success' && steps.live_real_class.outcome == 'success' && (github.event_name != 'pull_request' || steps.pr_preview.outcome == 'success')
+        if: always() && steps.wait_live.outcome == 'success' && steps.live_real_class.outcome == 'success' && github.event_name == 'workflow_run'
         continue-on-error: true
         run: node scripts/live-mushaf-390.mjs
         working-directory: apps/web
@@ -165,6 +165,7 @@ jobs:
       - name: Evaluate independent live evidence outcomes
         if: always()
         env:
+          EVENT_NAME: ${{ github.event_name }}
           ROLE_390_OUTCOME: ${{ steps.roles_390.outcome }}
           ROLE_1440_OUTCOME: ${{ steps.roles_1440.outcome }}
           LIVE_LESSON_ASSESSMENT_OUTCOME: ${{ steps.live_lesson_assessment.outcome }}
@@ -202,28 +203,30 @@ jobs:
             : role390Evidence?.adminPlansEvidence?.status === 'demo_mode_presentation_only'
               ? 'BLOCKED-OWNER'
               : 'failed_or_no_evidence';
+          const preDeploy = process.env.EVENT_NAME === 'pull_request';
           const outcomes = {
             roles_390: process.env.ROLE_390_OUTCOME || 'not_run',
             roles_1440: process.env.ROLE_1440_OUTCOME || 'not_run',
-            live_lesson_assessment: process.env.LIVE_LESSON_ASSESSMENT_OUTCOME || 'not_run',
+            live_lesson_assessment: preDeploy ? 'deferred_until_deploy' : (process.env.LIVE_LESSON_ASSESSMENT_OUTCOME || 'not_run'),
             role_screen_matrix: process.env.ROLE_SCREEN_MATRIX_OUTCOME || 'not_run',
             bottom_sheets: process.env.SHEETS_OUTCOME || 'not_run',
-            real_class: process.env.LIVE_REAL_CLASS_OUTCOME || 'not_run',
+            real_class: preDeploy ? 'deferred_until_deploy' : (process.env.LIVE_REAL_CLASS_OUTCOME || 'not_run'),
             authenticated_role_sessions: authOutcome,
             admin_pricing_edit: adminPricingOutcome,
-            mushaf_sync: mushafOutcome
+            mushaf_sync: preDeploy ? 'deferred_until_deploy' : mushafOutcome
           };
           const requiredPass = outcomes.roles_390 === 'success' && outcomes.roles_1440 === 'success' &&
-            outcomes.real_class === 'success' && outcomes.live_lesson_assessment === 'success' &&
-            outcomes.mushaf_sync === 'success' && outcomes.role_screen_matrix === 'success' &&
-            outcomes.bottom_sheets === 'success' && outcomes.authenticated_role_sessions === 'success';
+            outcomes.role_screen_matrix === 'success' && outcomes.bottom_sheets === 'success' &&
+            outcomes.authenticated_role_sessions === 'success' &&
+            (preDeploy || (outcomes.real_class === 'success' && outcomes.live_lesson_assessment === 'success' && outcomes.mushaf_sync === 'success'));
           const ownerBlocked = outcomes.admin_pricing_edit === 'BLOCKED-OWNER' || outcomes.mushaf_sync === 'BLOCKED-OWNER' || outcomes.authenticated_role_sessions === 'BLOCKED-OWNER';
           const optionalEvidenceValid = ['success', 'BLOCKED-OWNER'].includes(outcomes.admin_pricing_edit) &&
-            ['success', 'BLOCKED-OWNER'].includes(outcomes.mushaf_sync) &&
+            (preDeploy || ['success', 'BLOCKED-OWNER'].includes(outcomes.mushaf_sync)) &&
             ['success', 'BLOCKED-OWNER'].includes(outcomes.authenticated_role_sessions);
           const passed = requiredPass && optionalEvidenceValid;
           const summary = {
-            status: passed ? (ownerBlocked ? 'passed_with_owner_blocker' : 'passed') : 'failed',
+            status: passed ? (preDeploy ? 'passed_predeploy' : ownerBlocked ? 'passed_with_owner_blocker' : 'passed') : 'failed',
+            deployment_phase: preDeploy ? 'predeploy' : 'postdeploy',
             outcomes
           };
           fs.mkdirSync('apps/web/artifacts/live-production-readiness', { recursive: true });
