@@ -135,6 +135,10 @@ begin
     join quran_academy.recitation_assessments ra on ra.id=er.assessment_id and ra.academy_id=er.academy_id
     where ra.student_id='7c000000-0000-4000-8000-000000000028';
   if v_count<>0 then raise exception 'WIRD-026 student A read student B recitation errors'; end if;
+  select count(*) into v_count from quran_academy.assessment_errors er
+    join quran_academy.recitation_assessments ra on ra.id=er.assessment_id and ra.academy_id=er.academy_id
+    where ra.student_id='59000000-0000-4000-8000-000000000009';
+  if v_count<>1 then raise exception 'WIRD-026 student A must see their learner-safe error row, saw %',v_count; end if;
   select count(*) into v_count from quran_academy.assessment_error_private_notes;
   if v_count<>0 then raise exception 'WIRD-026 student A read private teacher notes'; end if;
   select count(*) into v_count from quran_academy.halaqa_learning_progress();
@@ -165,6 +169,11 @@ begin
     join quran_academy.recitation_assessments ra on ra.id=er.assessment_id and ra.academy_id=er.academy_id
     where ra.student_id='7c000000-0000-4000-8000-000000000028';
   if v_count<>0 then raise exception 'WIRD-026 teacher A read an unassigned student error'; end if;
+  select count(*) into v_count from quran_academy.assessment_error_private_notes;
+  if v_count<>1 then raise exception 'WIRD-026 assigned teacher A must see only their private note, saw %',v_count; end if;
+  select count(*) into v_count from quran_academy.assessment_error_private_notes
+    where note='Private teacher-only note B';
+  if v_count<>0 then raise exception 'WIRD-026 teacher A read another teacher private note'; end if;
   begin
     perform quran_academy.record_session_recitation_error(
       '51000000-0000-4000-8000-000000000001','72000000-0000-4000-8000-000000000018',
@@ -181,6 +190,8 @@ begin
   if v_count<>2 then raise exception 'WIRD-025 admin must see both plans, saw %',v_count; end if;
   select count(*) into v_count from quran_academy.assessment_errors;
   if v_count<>2 then raise exception 'WIRD-026 admin must see both errors, saw %',v_count; end if;
+  select count(*) into v_count from quran_academy.assessment_error_private_notes;
+  if v_count<>2 then raise exception 'WIRD-026 admin must see both teacher-private notes, saw %',v_count; end if;
   select count(*) into v_count from quran_academy.learning_plan_days where assessment_id is not null;
   if v_count<>2 then raise exception 'WIRD-025 admin must see both lesson-linked assessment references, saw %',v_count; end if;
   select count(*) into v_count from quran_academy.halaqa_learning_progress();
