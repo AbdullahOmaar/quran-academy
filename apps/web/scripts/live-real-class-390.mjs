@@ -337,6 +337,7 @@ try{
   },{key:sessionsStorageKey,expected:title},{timeout:20000});
   const createdSnapshot=await createdHandle.jsonValue();
   created=JSON.parse(createdSnapshot);
+  if(created?.status==='rejected')throw new Error('Admin scheduling form rejected: '+JSON.stringify(created.errors||[]));
  }catch(error){
   scheduleFormDiagnostics=await pages.admin.evaluate(({key,expected})=>{
    const form=[...document.querySelectorAll('form.admin-form')].find(node=>/إنشاء حصة جديدة|Create a new class/.test(node.innerText||''));
