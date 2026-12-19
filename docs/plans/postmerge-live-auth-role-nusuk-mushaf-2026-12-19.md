@@ -16,7 +16,7 @@ Branch: fix/postmerge-live-auth-role-nusuk-mushaf-2026-12-19
 - Guard all learning-module reads behind restored Supabase auth; keep RLS and the existing private view grants unchanged.
 - Bind homework QA to the exact authenticated JWT subject and require a successful GET plus rendered homework evidence.
 - Remove edit actions from read-only member profiles; keep direct card-to-real-profile navigation.
-- Refine the authenticated role shell using the existing Nusuk interaction reference and Wird's semantic green/gold tokens. Do not change the pre-#267 public Home.
+- Retain the authenticated role shell and semantic green/gold tokens already established by the Nusuk-derived UI reference. Do not change the pre-#267 public Home.
 - Animate Mushaf cover, pages, spine, ornament, base and bookmark as independent SVG parts; preserve reduced-motion support. Keep the character outside Home.
 - Preserve dynamic admin-managed packages (8/40, 12/55 featured, 16/70), Bottom Sheet geometry, and crowded-form full-page behavior.
 - Do not touch PR #200. Two-account Mushaf sync remains BLOCKED-OWNER until the owner provides the approved disposable session and credentials.

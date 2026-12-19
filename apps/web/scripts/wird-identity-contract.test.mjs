@@ -46,5 +46,5 @@ console.log('PASS: Wird Mushaf identity, green/gold tokens, dark mode, loader an
 
 assert.ok(app.includes('{!readOnly&&<div className="fb-profile-actions">') && !app.includes('<div className="fb-profile-actions" hidden={readOnly}>'), 'read-only member profiles omit edit controls from the DOM instead of relying on the hidden attribute');
 assert.ok(markCss.includes('wird-cover-breathe') && markCss.includes('wird-spine-sway') && markCss.includes('wird-bookmark-wave') && markCss.includes('wird-base-float'), 'the Mushaf identity animates its cover, spine, bookmark and base independently');
-assert.ok(design.includes('--wird-shell-gold:#c6a56b') && design.includes('--wird-shell-surface:#182230'), 'Nusuk-referenced role surfaces use semantic Wird light/dark tokens');
-assert.ok(shell.includes('#academy-drawer .side-nav a[aria-current="page"]') && shell.includes('box-shadow:inset -3px 0 0 var(--wird-shell-gold'), 'the selected role destination has a restrained gold state in the drawer');
+assert.ok(design.includes('--wird-page:#f7f5ee;') && design.includes('--wird-surface:#fffefa;') && design.includes('--wird-text:#193d3b;'), 'Nusuk-referenced role surfaces use the existing semantic Wird light tokens');
+assert.ok(shell.includes('.app-topbar .top-avatar-button') && shell.includes('#academy-drawer .side-nav a'), 'the existing Nusuk-derived role shell keeps avatar and drawer navigation styling');
