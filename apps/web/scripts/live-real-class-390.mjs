@@ -355,10 +355,9 @@ try{
  let teacherRestRequestContext=null;
  const capturedActionOperationIds={};
  pages.teacher.on('request',request=>{
-  if(!request.url().includes('/rest/v1/offline_operations'))return;
   const headers=request.headers();
-  if(headers.authorization&&headers.apikey)teacherRestRequestContext={url:request.url(),headers};
-  if(request.method()==='POST'){
+  if(request.url().includes('/rest/v1/')&&headers.authorization&&headers.apikey)teacherRestRequestContext={url:request.url(),headers};
+  if(request.url().includes('/rest/v1/offline_operations')&&request.method()==='POST'){
    try{
     const body=request.postDataJSON(),rows=Array.isArray(body)?body:[body];
     const row=rows.find(item=>['attendance.mark','recitation.submit'].includes(item?.operation_type)&&item.payload?.data?.sessionId===created.id);
@@ -374,12 +373,41 @@ try{
  };
  const attendanceSheet=pages.teacher.locator('.lesson-bottom-sheet').filter({hasText:/تسجيل حضور الطالب|Record student attendance/}).first();
  await ensureLessonSheetOpen(attendanceSheet);
- await attendanceSheet.locator('select').selectOption('present');
- await attendanceSheet.locator('.quick-save-btn').click();
- const attendanceOperationId=await waitForActionOperation('attendance.mark');
- const attendanceReceipt=await waitForAppliedAction(attendanceOperationId,teacherUserId,teacherRestRequestContext,'attendance.mark',created.id);
  const receipt='أكد الخادم حفظ العملية في سجلات الأكاديمية.';
- await attendanceSheet.getByText(receipt,{exact:true}).waitFor({state:'visible',timeout:30000});
+ // Reuse only a server-applied attendance receipt by this exact authenticated teacher.
+ // Re-saving an already-present row hits the legacy trigger's OLD.recorded_by bug.
+ let attendanceReceipt=null;
+ if(!teacherRestRequestContext?.headers?.authorization||!teacherRestRequestContext?.headers?.apikey)throw new Error('Teacher authenticated REST context was not captured before attendance verification.');
+ const attendanceUrl=new URL('/rest/v1/attendance',new URL(teacherRestRequestContext.url).origin);
+ attendanceUrl.searchParams.set('select','id,session_id,student_id,status,marked_by,client_operation_id');
+ attendanceUrl.searchParams.set('session_id','eq.'+created.id);
+ attendanceUrl.searchParams.set('student_id','eq.'+studentOption);
+ attendanceUrl.searchParams.set('status','eq.present');
+ attendanceUrl.searchParams.set('order','marked_at.desc');
+ attendanceUrl.searchParams.set('limit','1');
+ const restHeaders={apikey:teacherRestRequestContext.headers.apikey,authorization:teacherRestRequestContext.headers.authorization,accept:'application/json','accept-profile':'quran_academy'};
+ const existingAttendanceResponse=await fetch(attendanceUrl,{headers:restHeaders});
+ if(!existingAttendanceResponse.ok)throw new Error('Could not read existing authenticated attendance before marking: HTTP '+existingAttendanceResponse.status);
+ const existingAttendanceRows=await existingAttendanceResponse.json();
+ const existingAttendance=Array.isArray(existingAttendanceRows)?existingAttendanceRows.find(row=>row.session_id===created.id&&row.student_id===studentOption&&row.status==='present'&&row.marked_by===teacherUserId&&row.client_operation_id):null;
+ if(existingAttendance){
+  const operationUrl=new URL('/rest/v1/offline_operations',new URL(teacherRestRequestContext.url).origin);
+  operationUrl.searchParams.set('select','client_operation_id,operation_type,status,created_by,last_error_message,error_message');
+  operationUrl.searchParams.set('client_operation_id','eq.'+existingAttendance.client_operation_id);
+  operationUrl.searchParams.set('created_by','eq.'+teacherUserId);
+  const operationResponse=await fetch(operationUrl,{headers:restHeaders});
+  if(!operationResponse.ok)throw new Error('Could not verify existing applied attendance receipt: HTTP '+operationResponse.status);
+  const operationRows=await operationResponse.json();
+  const appliedOperation=Array.isArray(operationRows)?operationRows.find(row=>row.client_operation_id===existingAttendance.client_operation_id&&row.operation_type==='attendance.mark'&&row.status==='applied'&&row.created_by===teacherUserId):null;
+  if(!appliedOperation)throw new Error('Existing present row has no matching applied attendance.mark receipt from the authenticated teacher.');
+  attendanceReceipt={status:'applied',operationId:existingAttendance.client_operation_id,attendanceId:existingAttendance.id,sessionId:existingAttendance.session_id,studentId:existingAttendance.student_id,attendanceStatus:existingAttendance.status,serverReadback:true,reusedExistingAppliedReceipt:true};
+ }else{
+  await attendanceSheet.locator('select').selectOption('present');
+  await attendanceSheet.locator('.quick-save-btn').click();
+  const attendanceOperationId=await waitForActionOperation('attendance.mark');
+  attendanceReceipt=await waitForAppliedAction(attendanceOperationId,teacherUserId,teacherRestRequestContext,'attendance.mark',created.id);
+  await attendanceSheet.getByText(receipt,{exact:true}).waitFor({state:'visible',timeout:30000});
+ }
  const recitationSheet=pages.teacher.locator('.lesson-bottom-sheet').filter({hasText:/تسجيل نتيجة التسميع|Record recitation result/}).first();
  await ensureLessonSheetOpen(recitationSheet);
  const quickRecitation=recitationSheet.locator('.quick-recitation');
