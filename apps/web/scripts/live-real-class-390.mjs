@@ -20,7 +20,7 @@ const summary=async value=>fs.writeFile(path.join(output,'summary.json'),JSON.st
 const route=async(page,target)=>page.evaluate(path=>{history.pushState({},'',path);dispatchEvent(new PopStateEvent('popstate',{state:null}))},target);
 async function ensureLessonSheetOpen(sheet){
  const body=sheet.locator('.lesson-sheet-body');
- if(!(await body.isVisible().catch(()=>false)))await sheet.locator(':scope > summary').click();
+ if(!(await sheet.evaluate(element=>element.open)))await sheet.locator(':scope > summary').click();
  await body.waitFor({state:'visible',timeout:15000});
  if(!(await sheet.evaluate(element=>element.open)))throw new Error('Lesson Bottom Sheet did not open through its interactive summary.');
 }
