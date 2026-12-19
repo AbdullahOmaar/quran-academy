@@ -243,11 +243,11 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
     {user.role==='student'&&<div role='status' style={{padding:12,borderRadius:12,background:'var(--surface,transparent)'}}>{(livePosition?.isVisible??checkpoint?.isVisible??true)?ar('موضع المعلم الحالي','Teacher’s current position')+': '+ar('السورة','Surah')+' '+(livePosition?.surahId??checkpoint?.surahId??'—')+' · '+ar('الآية','Ayah')+' '+(livePosition?.ayahNumber??checkpoint?.ayahNumber??'—'):ar('أخفى المعلم موضع القراءة مؤقتًا.','The teacher temporarily hid the reading position.')}</div>}
    </>}
    {!sessions.length&&<p style={{margin:0,color:'var(--muted)'}}>{ar('لا توجد حصص متاحة للمزامنة في نطاق حسابك.','No lessons are available for sync in your account scope.')}</p>}
-   <small style={{color:'var(--muted)'}}>{ar('عند انقطاع الاتصال يُستعاد آخر موضع محفوظ عند إعادة الاتصال. مصدر النص والرواية ما زالا قرار مالك.','After a disconnect, the last saved position is restored on reconnect. Text source and riwayah remain owner decisions.')}</small>
+   <small style={{color:'var(--muted)'}}>{ar('عند انقطاع الاتصال يُستعاد آخر موضع محفوظ عند إعادة الاتصال.','After a disconnect, the last saved position is restored on reconnect.')}</small>
   </Section>
   <Section title={ar('التسميع الصوتي المساعد','Assisted audio recitation')}>
    <p style={{margin:0}}>{ar('المسار المتاح الآن: مراجعة المعلم اليدوية والتقييم الحالي. لا يُرفع صوت الطالب إلى أي مزود، ولا توجد درجة تلقائية.','Available path: existing manual teacher review. Student audio is not sent to any provider and no automatic score is produced.')}</p>
-   <small style={{color:'var(--muted)'}}>{ar('اختيار المزود والتكلفة والموافقة والاحتفاظ بالبيانات قرارات مالك موثقة في سجل WIRD-051.','Provider, cost, consent and retention decisions are recorded as owner gates in WIRD-051.')}</small>
+
   </Section>
   <Section title={ar('مرفقات الواجبات','Homework attachments')}>
    <Label title={ar('اختر واجبًا','Choose an assignment')}><select style={field} value={selectedAssignment} onChange={e=>setSelectedAssignment(e.target.value)}><option value="">{ar('اختر واجبًا','Choose an assignment')}</option>{visibleHomework.map(item=><option key={item.id} value={item.id}>{item.title} · {people.find(p=>p.id===item.studentId)?.name||item.studentId}</option>)}</select></Label>
