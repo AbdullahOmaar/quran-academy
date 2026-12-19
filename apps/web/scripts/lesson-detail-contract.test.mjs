@@ -265,3 +265,7 @@ test('public plans leave loading state after a bounded wait and the language con
  assert.match(liveHomeProof,/plansLoading/);
  assert.match(liveHomeProof,/جارٍ تحميل الباقات\|Loading plans/);
 });
+
+test('meeting status labels respect the 12px minimum readable text size',()=>{
+ assert.match(styles,/\.meeting-state-card \.meeting-hidden-state small\{[^}]*font-size:12px/);
+});
