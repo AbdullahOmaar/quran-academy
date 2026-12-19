@@ -85,25 +85,45 @@ async function captureLesson(role,session,width){
  evidence.screenshots.push(file);
  return {page,userId,facts,file};
 }
-async function appliedReceipt(page,operationId){
- return await new Promise((resolve,reject)=>{
-  const timeout=setTimeout(()=>{page.off('response',onResponse);reject(new Error('Timed out waiting for offline_operations status=applied for '+operationId));},35000);
-  const onResponse=async response=>{
-   const url=response.url();
-   if(!url.includes('/rest/v1/offline_operations')||!url.includes('client_operation_id=eq.'+operationId)||response.request().method()!=='GET')return;
-   try{
-    const body=await response.json();
-    const rows=Array.isArray(body)?body:[body];
-    const row=rows.find(item=>item?.client_operation_id===operationId);
-    if(row?.status==='applied'||row?.status==='synced'){
-     clearTimeout(timeout);page.off('response',onResponse);resolve({status:'applied',operationId,createdBy:row.created_by});
-    }else if(row?.status==='failed'||row?.status==='conflict'){
-     clearTimeout(timeout);page.off('response',onResponse);reject(new Error('Worker rejected recitation operation: '+JSON.stringify({status:row.status,error:row.last_error_message||row.error_message})));
-    }
-   }catch{}
-  };
-  page.on('response',onResponse);
- });
+async function appliedReceipt(operationId,actorUserId,requestContext,session,homeworkText){
+ if(!requestContext?.url||!requestContext?.headers?.authorization||!requestContext?.headers?.apikey)fail('Cannot verify recitation worker receipt: authenticated Supabase request context was not captured.');
+ const sourceUrl=new URL(requestContext.url);
+ const headers={apikey:requestContext.headers.apikey,authorization:requestContext.headers.authorization,accept:'application/json','accept-profile':'quran_academy'};
+ const operationUrl=new URL('/rest/v1/offline_operations',sourceUrl.origin);
+ operationUrl.searchParams.set('select','client_operation_id,operation_type,status,last_error_message,error_message,created_by');
+ operationUrl.searchParams.set('client_operation_id','eq.'+operationId);
+ operationUrl.searchParams.set('created_by','eq.'+actorUserId);
+ operationUrl.searchParams.set('operation_type','eq.recitation.submit');
+ const deadline=Date.now()+90000;
+ let lastStatus='not_read';
+ while(Date.now()<deadline){
+  const response=await fetch(operationUrl,{headers});
+  if(!response.ok)fail('Could not read recitation worker receipt: HTTP '+response.status);
+  const rows=await response.json();
+  const row=Array.isArray(rows)?rows.find(item=>item.client_operation_id===operationId&&item.operation_type==='recitation.submit'):null;
+  if(row?.status==='failed'||row?.status==='conflict')fail('Recitation was not applied: '+JSON.stringify({status:row.status,error:row.last_error_message||row.error_message||null}));
+  if(row?.status==='applied'){
+   const readRows=async(table,select)=>{
+    const url=new URL('/rest/v1/'+table,sourceUrl.origin);
+    url.searchParams.set('select',select);
+    url.searchParams.set('client_operation_id','eq.'+operationId);
+    const result=await fetch(url,{headers});
+    if(!result.ok)fail('Recitation applied but '+table+' readback failed: HTTP '+result.status);
+    return await result.json();
+   };
+   const learning=await readRows('learning_records','id,session_id,student_id,teacher_id,homework,client_operation_id');
+   const record=Array.isArray(learning)?learning.find(item=>item.session_id===session.id&&item.student_id===session.student_id):null;
+   if(!record?.id)fail('Recitation receipt is applied but the normalized session-linked learning record is missing.');
+   const assessments=await readRows('recitation_assessments','id,learning_record_id,memorization_score,tajweed_score,fluency_score,focus_score,homework,client_operation_id');
+   const assessment=Array.isArray(assessments)?assessments.find(item=>item.learning_record_id===record.id):null;
+   if(!assessment?.id)fail('Recitation receipt is applied but the normalized assessment row is missing.');
+   if(record.homework!==homeworkText||assessment.homework!==homeworkText)fail('Applied recitation did not persist identical homework on the linked learning record and assessment.');
+   return {status:'applied',operationId,sessionId:record.session_id,studentId:record.student_id,teacherId:record.teacher_id,learningRecordId:record.id,assessmentId:assessment.id,homework:homeworkText,scores:{memorization:assessment.memorization_score,tajweed:assessment.tajweed_score,fluency:assessment.fluency_score,focus:assessment.focus_score},serverReadback:true};
+  }
+  lastStatus=row?.status||'missing';
+  await new Promise(resolve=>setTimeout(resolve,1000));
+ }
+ fail('Timed out waiting for recitation.submit to reach applied; last status='+lastStatus);
 }
 async function saveTeacherAssessment(session,width){
  const result=await captureLesson(roles[1],session,width);
@@ -128,15 +148,16 @@ async function saveTeacherAssessment(session,width){
  for(let i=0;i<4;i++)await selects.nth(i).selectOption('5');
  const note=sheet.locator('input[placeholder*="ملاحظة المعلم"],input[placeholder*="Teacher note"]').first();
  if(await note.count())await note.fill('Automated live QA '+new Date().toISOString());
+ const homeworkText='مراجعة الآيات 1–5';
  const homework=sheet.locator('input[placeholder*="الواجب القادم"],input[placeholder*="Next homework"]').first();
- if(await homework.count())await homework.fill('مراجعة الآيات 1–5');
+ if(await homework.count())await homework.fill(homeworkText);
  const requestPromise=new Promise(resolve=>{
   const onRequest=request=>{
    if(request.url().includes('/rest/v1/offline_operations')&&request.method()==='POST'){
     try{
      const raw=request.postDataJSON();const row=Array.isArray(raw)?raw[0]:raw;
      const id=row?.client_operation_id;
-     if(id){page.off('request',onRequest);resolve(id);}
+     if(id){page.off('request',onRequest);resolve({operationId:id,url:request.url(),headers:request.headers()});}
     }catch{}
    }
   };
@@ -146,8 +167,9 @@ async function saveTeacherAssessment(session,width){
  await save.waitFor({state:'visible'});
  if(await save.isDisabled())fail('Recitation save remained disabled after all four score values were selected.');
  await save.click();
- const operationId=await Promise.race([requestPromise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('No offline_operations insert was observed after clicking save.')),20000))]);
- const receipt=await appliedReceipt(page,operationId);
+ const requestContext=await Promise.race([requestPromise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('No offline_operations insert was observed after clicking save.')),20000))]);
+ const operationId=requestContext.operationId;
+ const receipt=await appliedReceipt(operationId,result.userId,requestContext,session,homeworkText);
  await page.getByText(/أكد الخادم حفظ العملية|server confirmed the operation was applied/i).waitFor({state:'visible',timeout:10000});
  const file='teacher-assessment-applied-'+width+'.png';
  await page.screenshot({path:path.join(out,file),fullPage:true});
