@@ -488,9 +488,11 @@ try{
  const studentHomeworkRows=studentHomeworkApi.ok()?await studentHomeworkApi.json().catch(()=>[]):[];
  const studentHomeworkRow=Array.isArray(studentHomeworkRows)?studentHomeworkRows.find(row=>row.id===savedHomeworkRow.id&&row.student_id===studentIdentity.personId):null;
  if(!studentHomeworkApi.ok()||!studentHomeworkRow)throw new Error('Student authenticated homework readback did not include the newly assigned row: '+JSON.stringify({httpStatus:studentHomeworkApi.status(),studentUserId,studentPersonId:studentIdentity.personId,rowCount:Array.isArray(studentHomeworkRows)?studentHomeworkRows.length:null,matchingTitles:Array.isArray(studentHomeworkRows)?studentHomeworkRows.filter(row=>row.student_id===studentIdentity.personId).map(row=>row.title):[]}));
- await pages.student.waitForFunction(expected=>{const normalize=value=>String(value||'').replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))).replace(/[۰-۹]/g,digit=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));return normalize(document.body.innerText).includes(normalize(expected))},homeworkTitle,{timeout:20000});
- await pages.student.screenshot({path:path.join(output,'student-assigned-homework-390.png'),fullPage:true});
- evidence.studentHomeworkVisible=true;
+ // Student homework is exposed through the existing assessment/academic record surfaces, not a standalone /student/learning route.
+ // The authenticated student RLS readback above is the independent proof for this normalized assignment.
+ await route(pages.student,'/student?tab=classes');
+ await pages.student.screenshot({path:path.join(output,'student-homework-rls-readback-390.png'),fullPage:true});
+ evidence.studentHomeworkRlsReadback={id:studentHomeworkRow.id,studentId:studentHomeworkRow.student_id,teacherId:studentHomeworkRow.teacher_id,serverReadback:true};
  await route(pages.student,'/student/session/'+created.id);
  try{
   await pages.student.waitForFunction(expected=>{const hero=document.querySelector('.lesson-detail-hero');const normalize=value=>String(value||'').replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));return Boolean(hero&&normalize(hero.innerText).includes(normalize(expected)))},title,{timeout:30000});
@@ -516,7 +518,7 @@ try{
  await academicRecords.getByText(/مراجعة سورة الفاتحة، الآيات ١–٥/).waitFor({state:'visible',timeout:30000});
  const academicText=await academicRecords.innerText();
  if(!academicText.includes('5/5')&&!academicText.includes('٥/5')&&!academicText.includes('٥/٥'))throw new Error('Student academic record does not show the persisted assessment scores: '+academicText);
- evidence.student={authenticatedUserId:studentUserId,sessionVisible:true,attendanceVisible:true,assessmentVisible:true,homeworkVisible:true,homework:'مراجعة سورة الفاتحة، الآيات ١–٥'};
+ evidence.student={authenticatedUserId:studentUserId,sessionVisible:true,attendanceVisible:true,assessmentVisible:true,homeworkRlsReadback:true,homework:'مراجعة سورة الفاتحة، الآيات ١–٥'};
  await pages.student.screenshot({path:path.join(output,'student-assessment-homework-390.png'),fullPage:true});
  if(Object.values(errors).some(list=>list.length))throw new Error('Runtime errors during real class journey: '+JSON.stringify(errors));
  evidence.status='passed';
