@@ -10,6 +10,7 @@ const livePostponement = readFileSync(new URL('live-postponement-390.mjs', impor
 const workflow = readFileSync(new URL('../../../.github/workflows/typescript-build.yml', import.meta.url), 'utf8')
 const liveFilledWorkflow = readFileSync(new URL('../../../.github/workflows/live-filled-demo-390.yml', import.meta.url), 'utf8')
 const liveFilledScript = readFileSync(new URL('live-filled-demo-390.mjs', import.meta.url), 'utf8')
+const liveRealClass = readFileSync(new URL('live-real-class-390.mjs', import.meta.url), 'utf8')
 
 test('admin can manage publication, but unapproved zero prices never reach the public homepage', () => {
   assert.match(plans, /isActive:false/)
@@ -31,14 +32,16 @@ test('admin learning API permission gaps are reported as owner blockers without 
   assert.match(liveFilledScript, /no migration or privilege change was attempted/i);
 });
 
-test('missing owner Mushaf credentials are recorded honestly without failing deployment verification', () => {
-  const blocker = liveFilledWorkflow.split('Record authenticated Quran.ws Mushaf owner-secret blocker')[1]?.split('      - ')[0] || ''
-  assert.match(blocker, /blocked_missing_owner_managed_credentials/)
-  assert.match(blocker, /persistedAfterReload: false/)
-  assert.match(blocker, /const missing = required\.filter/)
-  assert.match(blocker, /OWNER BLOCKER/)
-  assert.doesNotMatch(blocker, /::error::|exit 1/)
-  assert.match(workflow, /proof\.status === 'blocked_missing_owner_managed_credentials'/)
+test('production Mushaf proof uses a newly scheduled authenticated class and requires persisted same-word restore', () => {
+  assert.match(liveRealClass, /إنشاء حصة جديدة/);
+  assert.match(liveRealClass, /تسجيل حضور الطالب/);
+  assert.match(liveRealClass, /تسجيل نتيجة التسميع/);
+  assert.match(liveRealClass, /الواجب القادم/);
+  assert.ok(workflow.includes('LIVE_DEMO_MUSHAF_SESSION_ID=$(cat artifacts/live-real-class-390/session-id.txt)'));
+  assert.ok(workflow.includes('Verify the same Quran word syncs across two real accounts on production'));
+  assert.ok(workflow.includes("proof.status !== 'passed'"));
+  assert.ok(workflow.includes('proof.persistedAfterReload !== true'));
+  assert.ok(workflow.includes('Capture deployed production role screens at 1440px'));
 })
 
 test('admin postponement queue refreshes in the background and exposes read failures', () => {

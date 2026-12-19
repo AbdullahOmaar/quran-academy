@@ -77,7 +77,7 @@ jobs:
         working-directory: apps/web
       # Live bundle parity is checked after the main deployment, not against the pre-merge site.
       - name: Syntax-check authenticated live homework evidence script
-        run: node --check scripts/live-filled-demo-390.mjs && node --check scripts/live-postponement-390.mjs && node --check scripts/live-mushaf-390.mjs && node --check scripts/p3a12-changed-390.mjs
+        run: node --check scripts/live-filled-demo-390.mjs && node --check scripts/live-postponement-390.mjs && node --check scripts/live-mushaf-390.mjs && node --check scripts/live-real-class-390.mjs && node --check scripts/p3a12-changed-390.mjs
         working-directory: apps/web
       - name: Syntax-check live desktop verification scripts
         run: node --check scripts/live-home-desktop-english.mjs && node --check scripts/live-g3-desktop-english.mjs && node --check scripts/live-role-screen-matrix.mjs && node --check scripts/audio-player-visual.mjs && node --check scripts/bottom-sheet-visual.mjs
@@ -161,6 +161,29 @@ jobs:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_VERIFY_ADMIN_SHEET: 'true'
           LIVE_SHEET_FIXTURE_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
+      - name: Create a real authenticated class and prove attendance, assessment and homework
+        env:
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+        run: |
+          node scripts/live-real-class-390.mjs
+          test -s artifacts/live-real-class-390/session-id.txt
+          echo "LIVE_DEMO_MUSHAF_SESSION_ID=$(cat artifacts/live-real-class-390/session-id.txt)" >> "$GITHUB_ENV"
+        working-directory: apps/web
+      - name: Verify the same Quran word syncs across two real accounts on production
+        id: live-mushaf
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+        run: node scripts/live-mushaf-390.mjs
+        working-directory: apps/web
       - name: Capture authenticated live 390px demo or owner-secret blocker proof
         env:
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
@@ -194,6 +217,17 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
+      - name: Capture deployed production role screens at 1440px
+        run: node scripts/live-g3-desktop-english.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
       - name: Verify malformed teacher calendar metadata at 390px
         run: node scripts/teacher-calendar-metadata.mjs
         working-directory: apps/web
@@ -204,24 +238,15 @@ jobs:
           import fs from 'node:fs'
           const dir = 'apps/web/artifacts/live-mushaf-390'
           const file = `${dir}/summary.json`
-          if (!fs.existsSync(file)) throw new Error('Quran.ws evidence summary is missing; neither an authenticated pass nor an explicit owner-secret blocker was recorded.')
+          if (!fs.existsSync(file)) throw new Error('Production Quran.ws evidence summary is missing.')
           const proof = JSON.parse(fs.readFileSync(file, 'utf8'))
-          if (proof.status === 'blocked_missing_owner_managed_credentials') {
-            const required = ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD', 'LIVE_DEMO_MUSHAF_SESSION_ID']
-            if (!Array.isArray(proof.required) || required.some(name => !proof.required.includes(name)) ||
-                !Array.isArray(proof.missing) || proof.missing.length === 0 ||
-                proof.missing.some(name => !required.includes(name)) || proof.persistedAfterReload !== false) {
-              throw new Error(`Invalid owner-secret blocker evidence: ${JSON.stringify(proof)}`)
-            }
-            console.log('OWNER BLOCKER — authenticated Quran.ws CI proof unavailable because owner-managed LIVE_DEMO_* secrets are missing. This is not an authenticated pass; the real student/teacher sync and server-restore proof remains outstanding.')
-          } else if (proof.status === 'passed' && proof.persistedAfterReload === true) {
-            for (const name of ['teacher-hafs-quran-page-390.png', 'student-hafs-quran-page-390.png']) {
-              if (!fs.existsSync(`${dir}/${name}`) || fs.statSync(`${dir}/${name}`).size < 10000) throw new Error(`Missing real Quran page screenshot: ${name}`)
-            }
-            console.log('PASS: real Hafs page screenshots exist for both roles and the same word restored from the server checkpoint.')
-          } else {
-            throw new Error(`Authenticated Mushaf verification failed; credentials were present or failure was not a missing-secret blocker: ${JSON.stringify(proof)}`)
+          if (proof.status !== 'passed' || proof.persistedAfterReload !== true || !proof.sessionId) {
+            throw new Error(`Production two-account Quran.ws proof did not pass: ${JSON.stringify(proof)}`)
           }
+          for (const name of ['teacher-hafs-quran-page-390.png', 'student-hafs-quran-page-390.png']) {
+            if (!fs.existsSync(`${dir}/${name}`) || fs.statSync(`${dir}/${name}`).size < 10000) throw new Error(`Missing real Quran page screenshot: ${name}`)
+          }
+          console.log('PASS: production teacher/student accounts show the same Quran word after a full reload from the server checkpoint.')
           NODE
       - uses: actions/upload-artifact@v4
         if: always()
@@ -241,6 +266,7 @@ jobs:
             apps/web/artifacts/teacher-calendar/
             apps/web/artifacts/live-390/
             apps/web/artifacts/live-filled-demo-390/
+            apps/web/artifacts/live-real-class-390/
             apps/web/artifacts/localization-matrix/
             apps/web/artifacts/profile-social/
             apps/web/artifacts/g3-desktop-english/
