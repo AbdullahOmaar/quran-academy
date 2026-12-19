@@ -60,7 +60,7 @@ try{
   await page.screenshot({path:path.join(out,item.role+'-learning-progress-390.png'),fullPage:true})
   const planTrigger=page.getByRole('button',{name:/إنشاء خطة لطالب|Create a student plan/}).first()
   if(item.role==='student'){
-   const practice=page.getByRole('heading',{name:/التمرين اليومي|Daily practice/}).locator('..').locator('..')
+   const practice=page.getByRole('heading',{name:/التمرين اليومي|Daily practice/}).locator('..').locator('..').locator('..')
    await practice.getByRole('button',{name:/أتممت التمرين|Mark as completed/}).first().waitFor({state:'visible'})
   }else{
    const practice=page.getByRole('heading',{name:/التمرين اليومي|Daily practice/}).locator('..').locator('..')
@@ -109,6 +109,11 @@ try{
  if((await page.locator('.top-date').innerText()).trim()!==desktopDate)throw new Error('1440px admin academy date mismatch')
  await assertGeometry('admin desktop 1440')
  await page.screenshot({path:path.join(out,'admin-english-1440.png'),fullPage:true})
+ await page.goto(origin+'/admin/learning',{waitUntil:'domcontentloaded'})
+ await page.getByRole('heading',{name:/دفتر أخطاء التسميع|Recitation error notebook/}).waitFor({state:'visible'})
+ await page.getByRole('heading',{name:/التمرين اليومي|Daily practice/}).waitFor({state:'visible'})
+ await assertGeometry('admin learning desktop 1440')
+ await page.screenshot({path:path.join(out,'admin-learning-english-1440.png'),fullPage:true})
  if(errors.length)throw new Error('Browser page errors: '+errors.join(' | '))
  console.log('PASS WIRD-087 academy-local workspace date matrix: student/teacher/admin at 390px Arabic+English; admin at 1440px; browser timezone America/Los_Angeles.')
 }finally{
