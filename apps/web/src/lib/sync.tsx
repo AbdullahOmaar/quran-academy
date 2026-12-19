@@ -626,19 +626,25 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
     let items = readTypedOutbox()
     const owned = items.filter(item => item.authUserId === user.id)
     const hadOwnedOperations = owned.length > 0
+    let needsWorkerKick = false
     for (const item of owned) {
       // Never continue an old account's queue after a sign-out or account switch.
       if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
       if (item.nextAttemptAt && Date.parse(item.nextAttemptAt) > Date.now()) continue
       const operation = item.operation
       const lookup = () => supabase.from('offline_operations')
-        .select('status,last_error_message,error_message')
+        .select('status,last_error_message,error_message,next_attempt_at,lease_expires_at')
         .eq('academy_id', config.academyId)
         .eq('client_operation_id', operation.id)
         .maybeSingle()
       let { data: existing, error: lookupError } = await lookup()
       if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
       if (lookupError) return { state: 'error' as const, message: lookupError.message }
+      const workerReady = (row: any) =>
+        row?.status === 'queued' ||
+        (row?.status === 'retrying' && (!row.next_attempt_at || Date.parse(row.next_attempt_at) <= Date.now())) ||
+        (row?.status === 'processing' && Boolean(row.lease_expires_at) && Date.parse(row.lease_expires_at) <= Date.now())
+      if (workerReady(existing)) needsWorkerKick = true
 
       if (!existing) {
         if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
@@ -668,6 +674,7 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
         lookupError = lookupAfterInsert.error
         if (lookupError) return { state: 'error' as const, message: lookupError.message }
         if (!existing) return { state: 'error' as const, message: localized(localized('لم يظهر أمر المزامنة ضمن حسابك؛ أوقفنا الإرسال لحماية عزل الحسابات.','The sync operation was not visible under your account. Sending was stopped to protect account isolation.'),'The sync operation was not visible under your account. Sending was stopped to protect account isolation.') }
+        if (workerReady(existing)) needsWorkerKick = true
       }
 
       if (existing?.status === 'applied' || existing?.status === 'synced') {
@@ -682,6 +689,48 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
         item.nextAttemptAt = new Date(Date.now() + 15000).toISOString()
         item.lastError = undefined
       }
+      writeTypedOutbox(items)
+    }
+
+    if (needsWorkerKick && items.some(item => item.authUserId === user.id)) {
+      if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
+      // The browser never receives the worker secret. This authenticated Edge Function
+      // checks the caller's active membership and own queued operation, then invokes
+      // the secret-protected worker from the server.
+      try {
+        await supabase.functions.invoke('trigger-offline-operations', { body: { limit: 20 } })
+      } catch {
+        // Keep the operation pending. A later flush retries; queue insertion is not success.
+      }
+      if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
+
+      const refreshedItems: PendingTypedOperation[] = []
+      for (const item of items.filter(current => current.authUserId === user.id)) {
+        const { data: latest, error: refreshError } = await supabase.from('offline_operations')
+          .select('status,last_error_message,error_message,next_attempt_at,lease_expires_at')
+          .eq('academy_id', config.academyId)
+          .eq('client_operation_id', item.operation.id)
+          .maybeSingle()
+        if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
+        if (refreshError) return { state: 'error' as const, message: refreshError.message }
+        if (!latest) return { state: 'error' as const, message: localized('اختفى أمر المزامنة من سجل الأكاديمية؛ لم يتم تأكيد الحفظ.','The sync operation disappeared from the academy record; save was not confirmed.') }
+        if (latest.status === 'applied' || latest.status === 'synced') continue
+        if (latest.status === 'conflict' || latest.status === 'failed') {
+          item.accepted = true
+          item.lastError = latest.last_error_message || latest.error_message || localized('تعذر تطبيق العملية؛ تحتاج مراجعة.','The operation could not be applied and needs review.')
+          item.nextAttemptAt = undefined
+        } else {
+          item.accepted = true
+          item.lastError = undefined
+          item.nextAttemptAt = latest.status === 'retrying' && latest.next_attempt_at
+            ? latest.next_attempt_at
+            : latest.status === 'processing' && latest.lease_expires_at
+              ? latest.lease_expires_at
+              : new Date(Date.now() + 15000).toISOString()
+        }
+        refreshedItems.push(item)
+      }
+      items = items.filter(item => item.authUserId !== user.id).concat(refreshedItems)
       writeTypedOutbox(items)
     }
 

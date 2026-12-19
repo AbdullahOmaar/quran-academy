@@ -38,3 +38,27 @@ test('worker claims, applies, and finishes failed operations through trusted RPC
   assert.match(worker, /rpc\('finish_offline_operation'/);
   assert.match(worker, /p_outcome: 'retrying'/);
 });
+
+
+const trigger = await readFile(new URL('../../../supabase/functions/trigger-offline-operations/index.ts', import.meta.url), 'utf8');
+
+test('authenticated trigger verifies JWT, active membership and own queued operation before reading the worker secret', () => {
+  const auth = trigger.indexOf('userClient.auth.getUser()');
+  const membership = trigger.indexOf('.from("academy_memberships")');
+  const queue = trigger.indexOf('.from("offline_operations")');
+  const secret = trigger.indexOf('Deno.env.get("OS207_WORKER_SECRET")');
+  const worker = trigger.indexOf('/functions/v1/process-offline-operations');
+  assert.ok(auth >= 0 && auth < membership && membership < queue && queue < secret && secret < worker);
+  assert.match(trigger, /Authorization: authorization/);
+  assert.match(trigger, /\.eq\("is_active", true\)/);
+  assert.match(trigger, /\.eq\("created_by", callerId\)/);
+  assert.match(trigger, /\.in\("status", \["queued", "retrying"\]\)/);
+});
+
+test('authenticated trigger keeps the worker secret server-side and invokes only the secret-protected worker', () => {
+  assert.match(trigger, /"x-os207-worker-secret": workerSecret/);
+  assert.match(trigger, /apikey: publishableKey/);
+  assert.doesNotMatch(trigger, /SUPABASE_SERVICE_ROLE_KEY|console\.(log|info|warn).*workerSecret/);
+  assert.match(trigger, /byteLength < 32/);
+  assert.match(trigger, /Access-Control-Allow-Methods/);
+});
