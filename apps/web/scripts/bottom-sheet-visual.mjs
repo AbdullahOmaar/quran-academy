@@ -79,6 +79,10 @@ try{
   if(!['auto','scroll'].includes(overflow.overflowY))throw new Error('Shared form sheet content is not internally scrollable: '+JSON.stringify(overflow));
   await page.screenshot({path:path.join(out,'form-sheet-390.png'),fullPage:false});
   await page.goto('http://127.0.0.1:4173/teacher?tab=calendar',{waitUntil:'domcontentloaded'});
+  const canonicalLessonLink=page.locator('.class-row .session-control-btn').first();
+  await canonicalLessonLink.waitFor({state:'visible',timeout:10000});
+  await canonicalLessonLink.click();
+  await page.waitForURL(url=>url.pathname.startsWith('/teacher/session/'),{timeout:10000});
   const lesson=page.locator('.lesson-bottom-sheet').filter({hasText:'تسجيل حضور الطالب'});
   await lesson.waitFor({state:'visible'});
   await lesson.locator(':scope > summary').click();
