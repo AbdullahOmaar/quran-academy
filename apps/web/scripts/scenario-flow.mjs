@@ -439,11 +439,20 @@ try{
  await page.setViewportSize({width:390,height:844});
  await check('Teacher learning entries and reports are limited to assigned students; report selector excludes unassigned students',async()=>{
   // LearningModulesPage hydrates its demo fixture in a React effect after navigation; secondary cards start collapsed.
+  await page.waitForFunction(()=>!document.body.innerText.includes('جارٍ تحميل البيانات'),null,{timeout:15000});
   const contestCard=page.locator('.learning-module-card').filter({hasText:/مسابقات وتحديات الحفظ|Memorization contests & challenges/}).first();
-  await contestCard.getByRole('button').click();
+  const contestToggle=contestCard.getByRole('button').first();
+  await contestToggle.waitFor({state:'visible'});
+  if(await contestToggle.getAttribute('aria-expanded')!=='true')await contestToggle.click();
+  await page.waitForFunction(()=>document.querySelector('.learning-module-card button[aria-expanded="true"]')!==null);
   const reportCard=page.locator('.learning-module-card').filter({hasText:/التقارير الدورية|Periodic progress reports/}).first();
-  await reportCard.getByRole('button').click();
-  await page.locator('.contest-entry-row').first().waitFor({state:'visible',timeout:8000});
+  const reportToggle=reportCard.getByRole('button').first();
+  await reportToggle.waitFor({state:'visible'});
+  if(await reportToggle.getAttribute('aria-expanded')!=='true')await reportToggle.click();
+  await page.locator('.contest-entry-row').first().waitFor({state:'visible',timeout:12000}).catch(async()=>{
+   const state=await page.evaluate(()=>({loading:document.body.innerText.includes('جارٍ تحميل البيانات'),learningStore:localStorage.getItem('ward-loop1304-learning-v1'),session:sessionStorage.getItem('ward-user'),visible:document.body.innerText.slice(-1600)}));
+   throw new Error('Learning fixture did not render a role-scoped contest entry after data hydration: '+JSON.stringify(state));
+  });
   const entries=await page.locator('.contest-entry-row').allTextContents();
   if(entries.length!==1||!entries[0].includes('يوسف محمد')||entries[0].includes('مريم علي'))throw new Error('Teacher contest entries are not assigned-student scoped: '+JSON.stringify(entries));
   if(await page.locator('.contest-entry-row details.form-disclosure').count()!==1)throw new Error('Assigned teacher must receive the review action for the assigned entry only');
@@ -468,11 +477,20 @@ try{
  await page.setViewportSize({width:390,height:844});
  await check('Student sees only their own contest entry and periodic report without staff review controls',async()=>{
   // LearningModulesPage hydrates demo data in an effect after route navigation; secondary cards start collapsed.
+  await page.waitForFunction(()=>!document.body.innerText.includes('جارٍ تحميل البيانات'),null,{timeout:15000});
   const contestCard=page.locator('.learning-module-card').filter({hasText:/مسابقات وتحديات الحفظ|Memorization contests & challenges/}).first();
-  await contestCard.getByRole('button').click();
+  const contestToggle=contestCard.getByRole('button').first();
+  await contestToggle.waitFor({state:'visible'});
+  if(await contestToggle.getAttribute('aria-expanded')!=='true')await contestToggle.click();
+  await page.waitForFunction(()=>document.querySelector('.learning-module-card button[aria-expanded="true"]')!==null);
   const reportCard=page.locator('.learning-module-card').filter({hasText:/التقارير الدورية|Periodic progress reports/}).first();
-  await reportCard.getByRole('button').click();
-  await page.locator('.contest-entry-row').first().waitFor({state:'visible',timeout:8000});
+  const reportToggle=reportCard.getByRole('button').first();
+  await reportToggle.waitFor({state:'visible'});
+  if(await reportToggle.getAttribute('aria-expanded')!=='true')await reportToggle.click();
+  await page.locator('.contest-entry-row').first().waitFor({state:'visible',timeout:12000}).catch(async()=>{
+   const state=await page.evaluate(()=>({loading:document.body.innerText.includes('جارٍ تحميل البيانات'),learningStore:localStorage.getItem('ward-loop1304-learning-v1'),session:sessionStorage.getItem('ward-user'),visible:document.body.innerText.slice(-1600)}));
+   throw new Error('Learning fixture did not render a role-scoped contest entry after data hydration: '+JSON.stringify(state));
+  });
   await page.locator('.periodic-report-row').first().waitFor({state:'visible',timeout:8000});
   const entries=await page.locator('.contest-entry-row').allTextContents();
   if(entries.length!==1||!entries[0].includes('يوسف محمد')||entries[0].includes('مريم علي'))throw new Error('Student contest entries are not self-only: '+JSON.stringify(entries));
