@@ -138,7 +138,7 @@ const visibleEnglish=async()=>page.evaluate(()=>{
 });
 const visibleStateAudit=async()=>page.evaluate(()=>{
  const visible=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&!el.closest('[aria-hidden="true"]')};
- const emptyStates=[...document.querySelectorAll('.empty')].filter(visible).map(el=>({role:el.getAttribute('role'),title:el.querySelector('b')?.textContent?.trim()||'',description:el.querySelector('span')?.textContent?.trim()||''}));
+ const emptyStates=[...document.querySelectorAll('.empty')].filter(visible).map(el=>({role:el.getAttribute('role'),title:el.querySelector('b')?.textContent?.trim()||'',description:el.querySelector(':scope > span:last-child')?.textContent?.trim()||''}));
  const errorSurfaces=[...document.querySelectorAll('.error-box,[role="alert"],.workspace-state.is-error')].filter(visible).map(el=>(el.innerText||el.textContent||'').trim()).filter(Boolean);
  const comingSoon=[...document.querySelectorAll('.feature-coming-soon')].filter(visible).map(el=>(el.innerText||el.textContent||'').trim()).filter(Boolean);
  return {emptyStates,errorSurfaces,comingSoon};
