@@ -332,6 +332,21 @@ try{
  await pages.admin.screenshot({path:path.join(output,'admin-session-scheduled-390.png'),fullPage:true});
  // Verify the server-created session is visible in the assigned teacher's authenticated roster.
  const teacherUserId=teacherIdentity.userId;
+ let teacherRestRequestContext=null;
+ const capturedActionOperationIds={};
+ // Attach before navigating to the lesson: an existing applied attendance row means
+ // no later write request will occur from which to recover the teacher's JWT headers.
+ pages.teacher.on('request',request=>{
+  const headers=request.headers();
+  if(request.url().includes('/rest/v1/')&&headers.authorization&&headers.apikey)teacherRestRequestContext={url:request.url(),headers};
+  if(request.url().includes('/rest/v1/offline_operations')&&request.method()==='POST'){
+   try{
+    const body=request.postDataJSON(),rows=Array.isArray(body)?body:[body];
+    const row=rows.find(item=>['attendance.mark','recitation.submit'].includes(item?.operation_type)&&item.payload?.data?.sessionId===created.id);
+    if(row?.client_operation_id)capturedActionOperationIds[row.operation_type]=row.client_operation_id;
+   }catch{}
+  }
+ });
  await waitForRoleSession(pages.teacher,'teacher',title);
  await route(pages.teacher,'/teacher/session/'+created.id);
  try{
@@ -352,19 +367,6 @@ try{
   await start.first().click();
  }
  await quick.getByText(/الحصة جارية الآن|Class in progress/).waitFor({state:'visible',timeout:10000});
- let teacherRestRequestContext=null;
- const capturedActionOperationIds={};
- pages.teacher.on('request',request=>{
-  const headers=request.headers();
-  if(request.url().includes('/rest/v1/')&&headers.authorization&&headers.apikey)teacherRestRequestContext={url:request.url(),headers};
-  if(request.url().includes('/rest/v1/offline_operations')&&request.method()==='POST'){
-   try{
-    const body=request.postDataJSON(),rows=Array.isArray(body)?body:[body];
-    const row=rows.find(item=>['attendance.mark','recitation.submit'].includes(item?.operation_type)&&item.payload?.data?.sessionId===created.id);
-    if(row?.client_operation_id)capturedActionOperationIds[row.operation_type]=row.client_operation_id;
-   }catch{}
-  }
- });
  const waitForActionOperation=async kind=>{
   const deadline=Date.now()+20000;
   while(!capturedActionOperationIds[kind]&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,100));
