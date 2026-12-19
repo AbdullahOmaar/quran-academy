@@ -133,8 +133,14 @@ test('admin can inspect a session through a read-only nested detail route',()=>{
  const endPage=app.indexOf('function SessionDetailRoute',startPage);
  const page=app.slice(startPage,endPage);
  assert.match(page,/const isAdmin=user\.role==='admin'/);
- assert.match(page,/const canJoin=!isAdmin&&canJoinSession\(session,meetingVerification\)/);
- assert.match(page,/Administrators can monitor meeting status but cannot join the class\./);
+ assert.ok(page.includes('<MeetingJoinControl session={session} role={user.role} presentation="card"/>'));
+ const meetingStart=app.indexOf('function MeetingJoinControl');
+ const meetingEnd=app.indexOf('function CalendarView',meetingStart);
+ const meeting=app.slice(meetingStart,meetingEnd);
+ assert.match(meeting,/allowed=role!=='admin'&&canJoinSession\(session,verification\)/);
+ assert.match(meeting,/role==='admin'\?<small>\{label\}<\/small>/);
+ assert.match(meeting,/Meeting status only/);
+ assert.match(meeting,/متابعة حالة الاجتماع فقط/);
  assert.match(page,/سجل الحضور والتقييمات/);
  assert.match(page,/isAdmin\?<section className="lesson-detail-card"/);
  assert.ok(page.includes("to={isAdmin?'/admin?tab=sessions'"));
