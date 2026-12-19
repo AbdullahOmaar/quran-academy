@@ -249,7 +249,7 @@ test('live homework assignment is explicitly tied to the same session as its rec
 test('authenticated lesson lifecycle never reports local-only start/finish as saved',()=>{
  assert.match(app,/serverBacked\?:boolean/);
  assert.match(app,/if\(!session\|\|!canSimulateLifecycle/);
- assert.match(app,/const canSimulateLifecycle=Boolean\(assignedTeacher&&isLocalDemoUser\(actor\)&&!serverBacked\)/);
+ assert.match(app,/const canSimulateLifecycle=Boolean\(session&&actor\.role==='teacher'&&personReferenceMatches\(session\.teacher,session\.teacherId,actor\.id,'معلم',people\)&&isLocalDemoUser\(actor\)&&!serverBacked\)/);
  assert.match(app,/quick-lifecycle-coming-soon/);
  assert.equal((app.match(/serverBacked=\{Boolean\(user\.authUserId\)&&isAcademyAuthConfigured\(\)\}/g)||[]).length,2);
  assert.doesNotMatch(app,/serverBacked=\{isAcademyAuthConfigured\(\)&&!isAcademyDemoMode\(\)\}/);
@@ -289,10 +289,9 @@ test('every Start/End entry point is bound to a typed assigned teacher actor and
  const actions=app.slice(start,end);
  assert.match(actions,/\{actor,people,sessions/);
  assert.match(actions,/actor:User/);
- assert.match(actions,/const teacherId=actor\.id/);
  assert.match(actions,/actor\.role==='teacher'\?sessions\.filter/);
- assert.match(actions,/const assignedTeacher=Boolean\(session&&actor\.role==='teacher'&&personReferenceMatches\(session\.teacher,session\.teacherId,actor\.id,'معلم',people\)\)/);
- assert.match(actions,/const canSimulateLifecycle=Boolean\(assignedTeacher&&isLocalDemoUser\(actor\)&&!serverBacked\)/);
+ assert.match(actions,/sessions\.filter\(s=>personReferenceMatches\(s\.teacher,s\.teacherId,actor\.id,'معلم',people\)/);
+ assert.match(actions,/const canSimulateLifecycle=Boolean\(session&&actor\.role==='teacher'&&personReferenceMatches\(session\.teacher,session\.teacherId,actor\.id,'معلم',people\)&&isLocalDemoUser\(actor\)&&!serverBacked\)/);
  assert.match(actions,/if\(!session\|\|!canSimulateLifecycle/);
  assert.match(actions,/status==='active'&&!canStartSession\(session\)/);
  assert.match(actions,/status==='completed'&&!canFinishSession\(session\)/);
