@@ -75,13 +75,14 @@ export async function saveLearningAudio(input:{title:string;reciter:string;surah
 }
 export async function loadLearningHomework():Promise<LearningHomework[]>{
  const {client,academyId}=getLearningContext();
- const {data:assignments,error:assignmentError}=await client.from('homework_assignments_with_state').select('id,student_id,teacher_id,title,instructions,due_at,lifecycle_status,academy_timezone,is_late').eq('academy_id',academyId).order('due_at',{ascending:true}).limit(300);
+ const {data:assignments,error:assignmentError}=await client.from('homework_assignments_with_state').select('id,student_id,teacher_id,title,instructions,due_at,lifecycle_status,academy_timezone,is_late,submission_id,submission_text,attachment_url,submitted_at,submission_status,submission_feedback,submission_version').eq('academy_id',academyId).order('due_at',{ascending:true}).limit(300);
  if(assignmentError)throw new Error(assignmentError.message);
  const assignmentIds=(assignments||[]).map((row:any)=>row.id);
  if(!assignmentIds.length)return [];
- const {data:submissions,error:submissionError}=await client.from('homework_submissions').select('id,assignment_id,submission_text,attachment_url,submitted_at,status,feedback,submission_version').eq('academy_id',academyId).in('assignment_id',assignmentIds);
- if(submissionError)throw new Error(submissionError.message);
- const submissionIds=(submissions||[]).map((row:any)=>row.id);
+ // Submission details are returned by the RLS-scoped lifecycle view. Avoid a second
+ // base-table read that can fall back to the anonymous PostgREST role during auth restore.
+ const submissions=(assignments||[]).filter((row:any)=>row.submission_id).map((row:any)=>({id:row.submission_id,assignment_id:row.id,submission_text:row.submission_text,attachment_url:row.attachment_url,submitted_at:row.submitted_at,status:row.submission_status,feedback:row.submission_feedback,submission_version:row.submission_version}));
+ const submissionIds=submissions.map((row:any)=>row.id);
  const {data:reviews,error:reviewError}=submissionIds.length
   ?await client.from('homework_review_events').select('id,submission_id,submission_version,decision,feedback,created_at').eq('academy_id',academyId).in('submission_id',submissionIds).order('created_at',{ascending:false})
   :{data:[],error:null};
