@@ -92,7 +92,7 @@ input[type="checkbox"],input[type="radio"]{width:16px;height:16px;min-height:16p
 .fb-edit-panel{padding:20px;background:#fffefa}
 .fb-edit-panel label{font-size:11px}
 .fb-edit-panel input,.fb-edit-panel textarea{font-size:12px}
-.fb-profile .btn,.fb-profile button{font-family:Alexandria,sans-serif}
+.fb-profile .btn{font-family:Alexandria,sans-serif}
 .request-card{gap:16px}
 .request-main h3{font-size:13px;line-height:1.8}
 .request-main p,.request-main small{font-size:10px;line-height:1.9}
