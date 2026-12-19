@@ -251,7 +251,7 @@ test('attendance can be recorded in the scheduled pre-start window and recitatio
  assert.match(app,/attendanceAllowsRecitation=savedAttendance\?\.status==='present'\|\|savedAttendance\?\.status==='late'/);
 });
 test('meeting countdown uses server time plus monotonic elapsed time and keeps hidden URL out of the DOM',()=>{
- assert.match(app,/serverReceivedAt=useRef<number\|null>\(null\)/);
+ assert.match(app,/serverReceivedAt=useRef\(0\)/);
  assert.match(app,/performance\.now\(\)/);
  assert.match(app,/verification\.serverNow/);
  assert.match(app,/meeting-link-preview/);
