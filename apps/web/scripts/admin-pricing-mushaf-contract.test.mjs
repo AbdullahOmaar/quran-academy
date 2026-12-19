@@ -23,7 +23,7 @@ test('admin can manage publication, but unapproved zero prices never reach the p
 })
 
 test('admin learning API permission gaps are reported as owner blockers without bypassing database security', () => {
-  assert.match(liveFilledScript, /permissionBlocked=\/42501\|permission denied for/);
+  assert.match(liveFilledScript, /const permissionBlocked=\/42501\|permission denied for \(\?:function\|table\)/i);
   assert.match(liveFilledScript, /role\.key==='admin'&&permissionBlocked/);
   assert.match(liveFilledScript, /status:'BLOCKED-OWNER',apiStatus:'permission_denied'/);
   assert.match(liveFilledScript, /homeworkEvidenceAllowed/);
