@@ -28,7 +28,14 @@ test('WIRD-026 teacher records errors from the lesson page with one atomic RPC',
  assert.match(migration,/language plpgsql security invoker/);
  assert.match(migration,/Invalid Quran surah or ayah reference/);
 });
-test('WIRD-027 progress is persisted and returned through relationship-scoped RPC',()=>{
+test('WIRD-027 progress and WIRD-026 error reads wait for the authenticated session before private PostgREST requests',()=>{
+ const progress=sync.slice(sync.indexOf('export async function loadHalaqaLearningProgress'),sync.indexOf('export async function recordSessionRecitationError'));
+ const errors=sync.slice(sync.indexOf('export async function loadLearningAssessmentErrors'),sync.indexOf('export async function createLearningAssessmentError'));
+ for(const reader of [progress,errors]){
+  assert.match(reader,/await waitForAcademyAuthSession\(\)/);
+  assert.match(reader,/client\.auth\.getUser\(\)/);
+  assert.match(reader,/if\(authError\|\|!user\)/);
+ }
  assert.match(sync,/rpc\('halaqa_learning_progress'/);
  assert.match(migration,/language sql stable security invoker/);
  assert.match(migration,/private\.can_read_student\(h\.academy_id,e\.student_id\)/);
