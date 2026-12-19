@@ -35,24 +35,35 @@ async function login(role){
  await page.locator('.login-card input[type="password"]').fill(password);
  // The workspace's authoritative directory RPC returns person_id and user_id together.
  // Match the exact authenticated subject; never assume the first visible student/teacher row is this account.
- const personPromise=role==='admin'?null:page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/academy_visible_people')&&r.request().method()==='POST',{timeout:25000});
- const authPromise=page.waitForResponse(r=>r.url().includes('/auth/v1/token')&&r.request().method()==='POST',{timeout:30000});
- await page.locator('.login-card button[type="submit"]').click();
+ const personPromise=role==='admin'?null:page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/academy_visible_people')&&r.request().method()==='POST',{timeout:45000}).catch(()=>null);
+ const authRequests=[],failedAuthRequests=[];
+ const onRequest=request=>{if(request.url().includes('/auth/v1/token')&&request.method()==='POST')authRequests.push(request.url().split('?')[0])};
+ const onRequestFailed=request=>{if(request.url().includes('/auth/v1/token'))failedAuthRequests.push(request.failure()?.errorText||'request failed')};
+ page.on('request',onRequest);page.on('requestfailed',onRequestFailed);
+ const authPromise=page.waitForResponse(r=>r.url().includes('/auth/v1/token')&&r.request().method()==='POST',{timeout:30000}).catch(()=>null);
+ await page.locator('.login-card').evaluate(card=>{const form=card instanceof HTMLFormElement?card:card.querySelector('form');if(!(form instanceof HTMLFormElement))throw new Error('Authenticated login form was not found.');form.requestSubmit()});
  const response=await authPromise;
+ page.off('request',onRequest);page.off('requestfailed',onRequestFailed);
+ if(!response){
+  const visibleError=await page.locator('.login-card .error-box').first().textContent().catch(()=>'');
+  const formState=await page.locator('.login-card').evaluate(form=>({emailPresent:Boolean(form.querySelector('input[type="email"]')?.value),passwordPresent:Boolean(form.querySelector('input[type="password"]')?.value),submitDisabled:Boolean(form.querySelector('button[type="submit"]')?.disabled)}));
+  throw new Error(role+' login sent no observable Supabase Auth response: '+JSON.stringify({url:page.url(),authRequests,failedAuthRequests,visibleError,formState}));
+ }
  if(!response.ok())throw new Error(role+' Supabase login failed: HTTP '+response.status());
  const auth=await response.json();
  if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==email.toLowerCase())throw new Error(role+' login did not return the expected authenticated identity');
+ await page.waitForURL(url=>url.pathname===('/'+role)||url.pathname.startsWith('/'+role+'/'),{timeout:20000});
+ await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:20000});
  let personId=null;
  if(personPromise){
+  await page.evaluate(()=>window.dispatchEvent(new Event('ward-workspace-refresh')));
   const personResponse=await personPromise;
-  if(!personResponse.ok())throw new Error(role+' authenticated academy directory lookup failed: HTTP '+personResponse.status());
+  if(!personResponse?.ok())throw new Error(role+' authenticated academy directory lookup did not return a successful RPC response; cannot safely schedule a class for a different account.');
   const body=await personResponse.json();
   const person=Array.isArray(body)?body.find(row=>row?.user_id===auth.user.id&&row?.role===role):null;
   if(!person?.person_id)throw new Error(role+' authenticated identity is missing from academy_visible_people; cannot safely schedule a class for a different account.');
   personId=person.person_id;
  }
- await page.waitForURL(url=>url.pathname===('/'+role)||url.pathname.startsWith('/'+role+'/'),{timeout:20000});
- await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:20000});
  return {userId:auth.user.id,personId};
 }
 async function waitForWorkspaceReady(page,role,expectLoading=false){
@@ -434,18 +445,15 @@ try{
  const quick=pages.teacher.locator('.teacher-quick-actions');
  await quick.waitFor({state:'visible'});
  const start=quick.locator('.quick-start-btn');
- if(await start.count()&&/بدء الحصة|Start class/.test(await start.first().innerText())){
-  // The form stores minute precision; wait for the scheduled start window instead of racing it.
-  const scheduledStartEpoch=Date.parse(created.startsAt||'');
-  const startWaitMs=Number.isFinite(scheduledStartEpoch)?Math.max(150000,Math.min(15*60*1000,scheduledStartEpoch-Date.now()+120000)):150000;
-  evidence.teacherStartWaitMs=startWaitMs;
-  await pages.teacher.waitForFunction(()=>{
-   const button=document.querySelector('.teacher-quick-actions .quick-start-btn');
-   return Boolean(button&&!button.disabled);
-  },null,{timeout:startWaitMs});
-  await start.first().click();
- }
- await quick.getByText(/الحصة جارية الآن|Class in progress/).waitFor({state:'visible',timeout:10000});
+ const lifecycleNotice=quick.locator('.feature-coming-soon').first();
+ await lifecycleNotice.waitFor({state:'visible',timeout:10000}).catch(async error=>{
+  const diagnostic=await quick.evaluate(node=>({text:node.innerText||'',html:node.innerHTML.slice(0,1600)}));
+  throw new Error('Teacher lifecycle action has no visible unavailable-state notice: '+JSON.stringify(diagnostic)+'; '+error.message);
+ });
+ if(await start.count())throw new Error('Authenticated teacher still exposes a local-only session start action.');
+ evidence.teacherStartAction='coming_soon';
+ evidence.teacherStarted=false;
+ evidence.teacherLifecycleStatus=created.status;
  const waitForActionOperation=async kind=>{
   const deadline=Date.now()+20000;
   while(!capturedActionOperationIds[kind]&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,100));
@@ -507,7 +515,7 @@ try{
  const recitationOperationId=await waitForActionOperation('recitation.submit');
  const recitationReceipt=await waitForAppliedAction(recitationOperationId,teacherUserId,teacherRestRequestContext,'recitation.submit',created.id);
  await quickRecitation.getByText(receipt,{exact:true}).waitFor({state:'visible',timeout:30000});
- evidence.teacher={authenticatedUserId:teacherUserId,sessionVisible:true,started:true,attendance:{...attendanceReceipt},assessment:{...recitationReceipt,memorization:5,tajweed:5,fluency:4,focus:5,homework:'مراجعة سورة الفاتحة، الآيات ١–٥'}};
+ evidence.teacher={authenticatedUserId:teacherUserId,sessionVisible:true,started:false,lifecycleStatus:created.status,startAction:'coming_soon',attendance:{...attendanceReceipt},assessment:{...recitationReceipt,memorization:5,tajweed:5,fluency:4,focus:5,homework:'مراجعة سورة الفاتحة، الآيات ١–٥'}};
  // The recitation note is not a homework assignment. Create a separate normalized assignment through the existing teacher learning UI.
  const homeworkTitle='واجب متابعة سورة الفاتحة — '+created.id+' — '+randomUUID();
  const due=academyLocalParts(new Date(Date.now()+24*60*60*1000));

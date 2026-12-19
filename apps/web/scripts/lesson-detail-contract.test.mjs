@@ -12,6 +12,8 @@ const schemaWorkflow=readFileSync(new URL('../../../.github/workflows/database-s
 const recitationForm=readFileSync(new URL('../src/SessionRecitationErrorForm.tsx',import.meta.url),'utf8');
 const liveClassProof=readFileSync(new URL('./live-real-class-390.mjs',import.meta.url),'utf8');
 const liveLessonAssessmentProof=readFileSync(new URL('./live-lesson-assessment-e2e.mjs',import.meta.url),'utf8');
+const publicSite=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
+const liveHomeProof=readFileSync(new URL('./live-home-390.mjs',import.meta.url),'utf8');
 const liveFilledProof=readFileSync(new URL('./live-filled-demo-390.mjs',import.meta.url),'utf8');
 const liveProofWorkflow=readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml',import.meta.url),'utf8');
 const recitationVisual=readFileSync(new URL('./lesson-detail-visual.mjs',import.meta.url),'utf8');
@@ -41,19 +43,19 @@ test('class lists link into the dedicated role-specific lesson page',()=>{
  assert.ok(app.includes('to={\`/teacher/session/\${s.id}\`}'));
 });
 test('lesson join action uses role-aware copy and server eligibility',()=>{
- const start=app.indexOf('function SessionDetailPage');
- const end=app.indexOf('export default function App()',start);
+ const start=app.indexOf('function MeetingJoinControl');
+ const end=app.indexOf('function CalendarView',start);
  assert.ok(start>=0&&end>start);
- const page=app.slice(start,end);
+ const component=app.slice(start,end);
  assert.match(sessionUtils,/export function meetingJoinLabel\(\)/);
  assert.match(sessionUtils,/export function canJoinSession\(session:SessionRecord,verification:/);
- assert.match(page,/verifyAcademySessionMeetingJoin\(session\.id\)/);
- assert.match(page,/meetingJoinLabel\(\)/);
-assert.match(page,/meetingStateLabel\(session,meetingVerification,isAdmin\)/);
-assert.match(page,/const canJoin=!isAdmin&&canJoinSession\(session,meetingVerification\)/);
- assert.match(page,/href=\{meetingVerification\.joinUrl/);
- assert.doesNotMatch(page,/href=\{[^}]*session\.meetingUrl/);
- assert.match(page,/meeting-provider-chip/);
+ assert.match(component,/verifyAcademySessionMeetingJoin\(session\.id\)/);
+ assert.match(component,/meetingJoinLabel\(\)/);
+ assert.match(component,/role==='admin'/);
+ assert.match(component,/canJoinSession\(session,verification\)/);
+ assert.match(component,/href=\{verification\.joinUrl/);
+ assert.doesNotMatch(component,/href=\{[^}]*session\.meetingUrl/);
+ assert.match(component,/meeting-provider-chip/);
  assert.match(sync,/rpc\('academy_session_meeting_join_eligibility'/);
  assert.doesNotMatch(sync,/select\('[^']*meeting_url[^']*'\)/);
  assert.match(sync,/meetingUrl:''/);
@@ -131,8 +133,15 @@ test('admin can inspect a session through a read-only nested detail route',()=>{
  const endPage=app.indexOf('function SessionDetailRoute',startPage);
  const page=app.slice(startPage,endPage);
  assert.match(page,/const isAdmin=user\.role==='admin'/);
- assert.match(page,/const canJoin=!isAdmin&&canJoinSession\(session,meetingVerification\)/);
- assert.match(page,/Administrators can monitor meeting status but cannot join the class\./);
+ assert.ok(page.includes('<MeetingJoinControl session={session} role={user.role} presentation="card"/>'));
+ const meetingStart=app.indexOf('function MeetingJoinControl');
+ const meetingEnd=app.indexOf('function CalendarView',meetingStart);
+ const meeting=app.slice(meetingStart,meetingEnd);
+ assert.match(meeting,/allowed=role!=='admin'&&canJoinSession\(session,verification\)/);
+ assert.match(meeting,/role==='admin'\?statusText/);
+ assert.match(meeting,/presentation==='card'\?<b>\{label\}<\/b>/);
+ assert.match(meeting,/Meeting status only/);
+ assert.match(meeting,/متابعة حالة الاجتماع فقط/);
  assert.match(page,/سجل الحضور والتقييمات/);
  assert.match(page,/isAdmin\?<section className="lesson-detail-card"/);
  assert.ok(page.includes("to={isAdmin?'/admin?tab=sessions'"));
@@ -195,13 +204,20 @@ test('live class scheduling reports form validation and auth state instead of a 
 
 test('live production proof can run from this PR against the currently deployed base commit',()=>{
  assert.match(liveProofWorkflow,/pull_request:/);
- assert.ok(liveProofWorkflow.includes("github.head_ref == 'fix/live-class-and-mushaf-evidence-2026-12-19'"));
- assert.ok(liveProofWorkflow.includes("github.head_ref == 'fix/wird-homework-session-evidence-2026-12-19'"));
  assert.match(liveProofWorkflow,/workflows:\s*\["Live filled demo 390px verification"\]/);
  assert.doesNotMatch(liveProofWorkflow,/workflows:\s*\["Deploy wirdacademy"\]/);
  assert.match(liveProofWorkflow,/github\.event\.pull_request\.base\.sha/);
  assert.match(liveProofWorkflow,/ref: \$\{\{ github\.event_name == 'pull_request'/);
  assert.match(liveProofWorkflow,/github\.event\.pull_request\.head\.sha/);
+ assert.ok(liveProofWorkflow.includes("if: (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feat/wird-session-demo-experience-2026-12-19') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')"));
+ assert.match(liveProofWorkflow,/name: Build PR preview for candidate live role proofs/);
+ assert.ok(liveProofWorkflow.includes('npm run preview -- --host 127.0.0.1 --port 4173 --strictPort'));
+ assert.ok(liveProofWorkflow.includes('http://127.0.0.1:4173'));
+ assert.ok(liveProofWorkflow.includes('steps.pr_preview.outcome'));
+ assert.ok(liveProofWorkflow.includes("if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'workflow_run'"));
+ assert.ok(liveProofWorkflow.includes("preDeploy ? 'passed_predeploy'"));
+ assert.ok(liveProofWorkflow.includes("deferred_until_deploy"));
+ assert.doesNotMatch(liveProofWorkflow,/github\.head_ref/);
 });
 
 test('recitation defaults and live assessment use a surah seeded in the Quran catalogue',()=>{
@@ -226,4 +242,38 @@ test('live homework assignment is explicitly tied to the same session as its rec
  assert.match(liveClassProof,/homeworkAssignment=\{[^\n]*sessionId:created\.id/);
  assert.match(liveClassProof,/studentHomeworkRlsReadback=\{[^\n]*sessionId:created\.id/);
  assert.match(liveClassProof,/learningRecordId:evidence\.teacher\.assessment\.learningRecordId/);
+});
+
+test('authenticated lesson lifecycle never reports local-only start/finish as saved',()=>{
+ assert.match(app,/serverBacked\?:boolean/);
+ assert.match(app,/if\(serverBacked\|\|!session/);
+ assert.match(app,/quick-lifecycle-coming-soon/);
+ assert.match(app,/serverBacked=\{isAcademyAuthConfigured\(\)&&!isAcademyDemoMode\(\)\}/);
+ assert.match(liveClassProof,/teacherStartAction='coming_soon'/);
+ assert.match(liveClassProof,/teacherStarted=false/);
+ assert.doesNotMatch(liveClassProof,/quick\.getByText\(\/الحصة جارية الآن\|Class in progress\//);
+});
+test('attendance can be recorded in the scheduled pre-start window and recitation requires applied attendance',()=>{
+ assert.match(sessionUtils,/session\.status!=='active'&&session\.status!=='planned'/);
+ assert.match(sessionUtils,/now>=start-15\*60\*1000&&now<=end/);
+ assert.match(app,/attendanceAllowsRecitation=savedAttendance\?\.status==='present'\|\|savedAttendance\?\.status==='late'/);
+});
+test('meeting countdown uses server time plus monotonic elapsed time and keeps hidden URL out of the DOM',()=>{
+ assert.match(app,/serverReceivedAt=useRef\(0\)/);
+ assert.match(app,/performance\.now\(\)/);
+ assert.match(app,/verification\.serverNow/);
+ assert.match(app,/meeting-link-preview/);
+ assert.match(app,/presentation="card"/);
+  assert.match(app,/const statusText=presentation==='card'\?<b>\{label\}<\/b>/);
+ assert.match(app,/data-server-verified=\{allowed\?'true':'false'\}/);
+});
+test('public plans leave loading state after a bounded wait and the language control is icon-only',()=>{
+ assert.match(publicSite,/setTimeout\(\(\)=>\{if\(active&&!settled\)\{setLoading\(false\);setUnavailable\(true\)\}\},8000\)/);
+ assert.match(app,/className="public-language-toggle"[\s\S]*?<Languages size=\{18\}/);
+ assert.match(liveHomeProof,/plansLoading/);
+ assert.match(liveHomeProof,/جارٍ تحميل الباقات\|Loading plans/);
+});
+
+test('meeting status labels respect the 12px minimum readable text size',()=>{
+ assert.match(styles,/\.meeting-state-card \.meeting-hidden-state small\{[^}]*font-size:12px/);
 });

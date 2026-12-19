@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   live-production-qa:
-    if: (github.event_name == 'pull_request' && (github.head_ref == 'fix/live-class-and-mushaf-evidence-2026-12-19' || github.head_ref == 'fix/wird-homework-session-evidence-2026-12-19')) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feat/wird-session-demo-experience-2026-12-19') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -37,6 +37,30 @@ jobs:
         env:
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+      - name: Build PR preview for candidate live role proofs
+        id: pr_preview
+        if: github.event_name == 'pull_request'
+        run: |
+          npm run build
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/wird-pr-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              echo "PR preview ready at http://127.0.0.1:4173"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/wird-pr-preview.log
+          exit 1
+        working-directory: apps/web
+        env:
+          VITE_ACADEMY_ID: 26262452-5822-4fa4-b469-52c9d857b3a5
+          VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co
+          VITE_SUPABASE_DB_SCHEMA: quran_academy
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
+          VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
+          VITE_ACADEMY_DEMO_MODE: 'false'
+          VITE_ACADEMY_DEMO_ACCESS: 'false'
       - name: Capture student, teacher and admin demo-mode visuals at 390px
         id: roles_390
         continue-on-error: true
@@ -94,12 +118,12 @@ jobs:
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
       - name: Schedule a fresh authenticated class and prove teacher/student attendance, assessment and homework
         id: live_real_class
-        if: always() && steps.wait_live.outcome == 'success'
+        if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'workflow_run'
         continue-on-error: true
         run: node scripts/live-real-class-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
@@ -121,11 +145,11 @@ jobs:
       - name: Run authenticated live lesson and recitation assessment at 390px and 1440px
         id: live_lesson_assessment
         continue-on-error: true
-        if: always() && steps.wait_live.outcome == 'success' && steps.live_real_class.outcome == 'success'
+        if: always() && steps.wait_live.outcome == 'success' && steps.live_real_class.outcome == 'success' && github.event_name == 'workflow_run'
         run: node scripts/live-lesson-assessment-e2e.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
@@ -135,12 +159,12 @@ jobs:
           LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id }}
       - name: Prove same Quran word sync across independent teacher and student sessions
         id: mushaf_sync
-        if: always() && steps.wait_live.outcome == 'success' && steps.live_real_class.outcome == 'success'
+        if: always() && steps.wait_live.outcome == 'success' && steps.live_real_class.outcome == 'success' && github.event_name == 'workflow_run'
         continue-on-error: true
         run: node scripts/live-mushaf-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
@@ -149,6 +173,8 @@ jobs:
       - name: Evaluate independent live evidence outcomes
         if: always()
         env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_PREVIEW_OUTCOME: ${{ steps.pr_preview.outcome }}
           ROLE_390_OUTCOME: ${{ steps.roles_390.outcome }}
           ROLE_1440_OUTCOME: ${{ steps.roles_1440.outcome }}
           LIVE_LESSON_ASSESSMENT_OUTCOME: ${{ steps.live_lesson_assessment.outcome }}
@@ -186,28 +212,30 @@ jobs:
             : role390Evidence?.adminPlansEvidence?.status === 'demo_mode_presentation_only'
               ? 'BLOCKED-OWNER'
               : 'failed_or_no_evidence';
+          const preDeploy = process.env.EVENT_NAME === 'pull_request';
           const outcomes = {
             roles_390: process.env.ROLE_390_OUTCOME || 'not_run',
             roles_1440: process.env.ROLE_1440_OUTCOME || 'not_run',
-            live_lesson_assessment: process.env.LIVE_LESSON_ASSESSMENT_OUTCOME || 'not_run',
+            live_lesson_assessment: preDeploy ? 'deferred_until_deploy' : (process.env.LIVE_LESSON_ASSESSMENT_OUTCOME || 'not_run'),
             role_screen_matrix: process.env.ROLE_SCREEN_MATRIX_OUTCOME || 'not_run',
             bottom_sheets: process.env.SHEETS_OUTCOME || 'not_run',
-            real_class: process.env.LIVE_REAL_CLASS_OUTCOME || 'not_run',
+            real_class: preDeploy ? 'deferred_until_deploy' : (process.env.LIVE_REAL_CLASS_OUTCOME || 'not_run'),
             authenticated_role_sessions: authOutcome,
             admin_pricing_edit: adminPricingOutcome,
-            mushaf_sync: mushafOutcome
+            mushaf_sync: preDeploy ? 'deferred_until_deploy' : mushafOutcome
           };
           const requiredPass = outcomes.roles_390 === 'success' && outcomes.roles_1440 === 'success' &&
-            outcomes.real_class === 'success' && outcomes.live_lesson_assessment === 'success' &&
-            outcomes.mushaf_sync === 'success' && outcomes.role_screen_matrix === 'success' &&
-            outcomes.bottom_sheets === 'success' && outcomes.authenticated_role_sessions === 'success';
+            outcomes.role_screen_matrix === 'success' && outcomes.bottom_sheets === 'success' &&
+            outcomes.authenticated_role_sessions === 'success' &&
+            (preDeploy || (outcomes.real_class === 'success' && outcomes.live_lesson_assessment === 'success' && outcomes.mushaf_sync === 'success'));
           const ownerBlocked = outcomes.admin_pricing_edit === 'BLOCKED-OWNER' || outcomes.mushaf_sync === 'BLOCKED-OWNER' || outcomes.authenticated_role_sessions === 'BLOCKED-OWNER';
           const optionalEvidenceValid = ['success', 'BLOCKED-OWNER'].includes(outcomes.admin_pricing_edit) &&
-            ['success', 'BLOCKED-OWNER'].includes(outcomes.mushaf_sync) &&
+            (preDeploy || ['success', 'BLOCKED-OWNER'].includes(outcomes.mushaf_sync)) &&
             ['success', 'BLOCKED-OWNER'].includes(outcomes.authenticated_role_sessions);
           const passed = requiredPass && optionalEvidenceValid;
           const summary = {
-            status: passed ? (ownerBlocked ? 'passed_with_owner_blocker' : 'passed') : 'failed',
+            status: passed ? (preDeploy ? 'passed_predeploy' : ownerBlocked ? 'passed_with_owner_blocker' : 'passed') : 'failed',
+            deployment_phase: preDeploy ? 'predeploy' : 'postdeploy',
             outcomes
           };
           fs.mkdirSync('apps/web/artifacts/live-production-readiness', { recursive: true });

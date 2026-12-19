@@ -62,7 +62,7 @@ assert.match(meetingTest, /unassigned teacher must not learn meeting details/);
 assert.match(meetingTest, /unrelated student must not learn meeting details/);
 assert.match(meetingTest, /admin must not receive student\/teacher meeting details/);
 assert.match(sync, /rpc\('academy_session_meeting_join_eligibility'/);
-assert.match(app, /href=\{meetingVerification\.joinUrl/);
+assert.match(app, /href=\{verification\.joinUrl/);
 assert.doesNotMatch(app, /href=\{[^}]*session\.meetingUrl/, 'The UI must never expose the raw session URL without server verification');
 
 const workerSecretCheck = worker.indexOf("Deno.env.get('OS207_WORKER_SECRET')");
