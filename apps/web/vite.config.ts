@@ -4,10 +4,11 @@ import react from '@vitejs/plugin-react';
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
 
-  // Owner-approved development phase: make the three seeded demo roles visible
-  // on the deployed login page unless an environment explicitly disables them.
-  const demoMode = env.VITE_ACADEMY_DEMO_MODE ?? 'true';
-  const demoAccess = env.VITE_ACADEMY_DEMO_ACCESS ?? 'true';
+  // Owner-approved development phase: the public preview must expose the three
+  // seeded, local-only demo roles on /login, even if the Pages environment has
+  // stale false values. These identities never authenticate to Supabase.
+  const demoMode = 'true';
+  const demoAccess = 'true';
 
   const sourceCommit = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || 'local';
   return {
