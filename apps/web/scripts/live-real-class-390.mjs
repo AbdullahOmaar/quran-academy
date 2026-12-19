@@ -504,7 +504,8 @@ try{
  const studentUserId=studentIdentity.userId;
  // Refresh the independent student's server snapshot after the teacher's applied assessment and admin scheduling.
  await refreshRoleWorkspace('student',studentIdentity,created.id);
- await waitForRoleSession(pages.student,'student',title);
+ await route(pages.student,'/student/session/'+created.id);
+ await pages.student.waitForFunction(expected=>{const normalize=value=>String(value||'').replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))).replace(/[۰-۹]/g,digit=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));return normalize(document.body.innerText).includes(normalize(expected))},title,{timeout:20000});
  const studentHomeworkResponse=pages.student.waitForResponse(response=>response.url().includes('/rest/v1/homework_assignments_with_state')&&response.request().method()==='GET',{timeout:30000});
  await route(pages.student,'/student/learning');
  const studentHomeworkApi=await studentHomeworkResponse;
