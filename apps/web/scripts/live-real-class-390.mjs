@@ -77,10 +77,26 @@ try{
  const teacherSelect=form.getByLabel('المعلم');
  await pages.admin.screenshot({path:path.join(output,'admin-scheduling-form-390.png'),fullPage:true});
  try{
-  await pages.admin.waitForFunction(()=>{const f=document.querySelector('form.admin-form');if(!f)return false;const labels=[...f.querySelectorAll('label')];const student=labels.find(x=>x.textContent.includes('الطالب'))?.querySelector('select');const teacher=labels.find(x=>x.textContent.includes('المعلم'))?.querySelector('select');return Boolean(student&&teacher&&student.options.length>1&&teacher.options.length>1)},null,{timeout:30000});
+  // The first admin form on the page is not guaranteed to be the scheduling form.
+  // Scope readiness to the exact form selected above instead of document.querySelector('form.admin-form').
+  await pages.admin.waitForFunction(()=>[...document.querySelectorAll('form.admin-form')].some(f=>{
+   const isScheduleForm=/إنشاء حصة جديدة|Create a new class/.test(f.innerText||'');
+   if(!isScheduleForm)return false;
+   const labels=[...f.querySelectorAll('label')];
+   const student=labels.find(x=>/الطالب|Student/.test(x.textContent||''))?.querySelector('select');
+   const teacher=labels.find(x=>/المعلم|Teacher/.test(x.textContent||''))?.querySelector('select');
+   return Boolean(student&&teacher&&student.options.length>1&&teacher.options.length>1);
+  }),null,{timeout:45000});
  }catch(error){
-  const options=await Promise.all([studentSelect.locator('option').allTextContents(),teacherSelect.locator('option').allTextContents()]);
-  throw new Error('Authenticated admin roster did not load students and teachers: '+JSON.stringify({options})+'; '+error.message);
+  const diagnostic=await pages.admin.evaluate(()=>({
+   url:location.href,
+   title:document.title,
+   forms:[...document.querySelectorAll('form.admin-form')].map(f=>({text:(f.innerText||'').slice(0,700),selects:[...f.querySelectorAll('select')].map(s=>({label:s.labels?.[0]?.innerText||'',options:[...s.options].map(o=>({value:o.value,text:o.textContent})).slice(0,12)}))})),
+   bodyText:(document.body.innerText||'').slice(0,2200),
+   authCacheKeys:Object.keys(localStorage).filter(key=>key.includes('-auth-'))
+  }));
+  await fs.writeFile(path.join(output,'failure-diagnostic.json'),JSON.stringify({error:String(error?.stack||error),diagnostic},null,2));
+  throw new Error('Authenticated admin scheduling roster did not become ready: '+JSON.stringify(diagnostic)+'; '+error.message);
  }
  const studentOption=await studentSelect.locator('option').evaluateAll(options=>options.find(option=>option.value)?.value||'');
  const teacherOption=await teacherSelect.locator('option').evaluateAll(options=>options.find(option=>option.value)?.value||'');
