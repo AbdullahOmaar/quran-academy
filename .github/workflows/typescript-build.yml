@@ -234,6 +234,7 @@ jobs:
             apps/web/artifacts/live-postponement-390/
             apps/web/artifacts/lesson-detail/
             apps/web/artifacts/live-mushaf-390/
+            apps/web/artifacts/live-real-class-390/
             apps/web/artifacts/academy-local-workspace/
             apps/web/artifacts/profile-layout/
             apps/web/artifacts/persistent-shell/

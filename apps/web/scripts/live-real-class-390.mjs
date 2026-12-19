@@ -41,9 +41,30 @@ function academyLocalParts(instant,timezone='Africa/Cairo'){
  const value=type=>parts.find(part=>part.type===type)?.value||'';
  return {date:value('year')+'-'+value('month')+'-'+value('day'),time:value('hour')+':'+value('minute')};
 }
+async function waitForAppliedSchedule(page,operationId,timeoutMs=60000){
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{page.off('response',onResponse);reject(new Error('Timed out waiting for trusted worker receipt status=applied for session.schedule operation '+operationId));},timeoutMs);
+  const onResponse=async response=>{
+   const url=response.url();
+   if(!url.includes('/rest/v1/offline_operations')||!url.includes('client_operation_id=eq.'+operationId)||response.request().method()!=='GET')return;
+   try{
+    const payload=await response.json();
+    const rows=Array.isArray(payload)?payload:[payload];
+    const row=rows.find(item=>item?.client_operation_id===operationId);
+    if(row?.status==='applied'||row?.status==='synced'){clearTimeout(timer);page.off('response',onResponse);resolve({status:'applied',operationId});}
+    else if(row?.status==='failed'||row?.status==='conflict'){clearTimeout(timer);page.off('response',onResponse);reject(new Error('Trusted worker did not apply the scheduled class: '+JSON.stringify({status:row.status,error:row.last_error_message||row.error_message||null})));}
+   }catch{}
+  };
+  page.on('response',onResponse);
+ });
+}
 async function waitForRoleSession(page,role,title){
  await route(page,'/'+role+(role==='student'?'?tab=classes':'?tab=calendar'));
- await page.waitForFunction(expected=>document.body.innerText.includes(expected),title,{timeout:30000});
+ try{await page.waitForFunction(expected=>document.body.innerText.includes(expected),title,{timeout:45000});}
+ catch(error){
+  const diagnostic=await page.evaluate(()=>({url:location.href,bodyText:(document.body.innerText||'').slice(0,1800),sessionCacheKeys:Object.keys(localStorage).filter(key=>key.startsWith('ward-sessions-auth-')),outbox:(()=>{try{return JSON.parse(localStorage.getItem('ward-typed-outbox-v1')||'[]').map(item=>({type:item.operation?.type,entityId:item.operation?.entityId,accepted:item.accepted,attempts:item.attempts,lastError:item.lastError||null}))}catch{return[]}})()}));
+  throw new Error(role+' did not receive the admin-scheduled class after worker confirmation: '+JSON.stringify(diagnostic)+'; '+error.message);
+ }
 }
 try{
  const [adminUserId]=await Promise.all([login('admin')]);
@@ -89,10 +110,14 @@ try{
  },{key:sessionsStorageKey,expected:title},{timeout:20000});
  const created=await pages.admin.evaluate(({key,expected})=>JSON.parse(localStorage.getItem(key)||'[]').find(row=>row.title===expected),{key:sessionsStorageKey,expected:title});
  if(!created?.id||created.studentId!==studentOption||created.teacherId!==teacherOption||created.mode!=='in_person'||created.status!=='planned')throw new Error('Admin session did not preserve the selected student, teacher and schedule: '+JSON.stringify(created));
+ const scheduleOperationId=await pages.admin.evaluate(({sessionId,userId})=>{try{return (JSON.parse(localStorage.getItem('ward-typed-outbox-v1')||'[]').find(item=>item.authUserId===userId&&item.operation?.type==='session.schedule'&&item.operation?.entityId===sessionId)||{}).operation?.id||null}catch{return null}},{sessionId:created.id,userId:adminUserId});
+ if(!scheduleOperationId)throw new Error('Admin class exists only in the local cache; no authenticated session.schedule operation was queued.');
+ evidence.admin={authenticatedUserId:adminUserId,scheduled:true,sessionId:created.id,scheduleOperationId,title:created.title,studentId:studentOption,studentName:(studentName||'').trim(),teacherId:teacherOption,teacherName:(teacherName||'').trim(),startsAt:created.startsAt,endsAt:created.endsAt,duration:created.duration,mode:created.mode,status:created.status};
+ // Do not count a local draft as a real class: wait for the trusted worker's applied receipt.
+ evidence.admin.scheduleReceipt=await waitForAppliedSchedule(pages.admin,scheduleOperationId);
  await fs.writeFile(path.join(output,'session-id.txt'),created.id+'\n');
- // Pass this exact disposable class into the following two-account Mushaf proof.
+ // Pass this exact worker-applied disposable class into the following two-account Mushaf proof.
  if(process.env.GITHUB_ENV)await fs.appendFile(process.env.GITHUB_ENV,'LIVE_DEMO_MUSHAF_SESSION_ID='+created.id+'\n');
- evidence.admin={authenticatedUserId:adminUserId,scheduled:true,sessionId:created.id,title:created.title,studentId:studentOption,studentName:(studentName||'').trim(),teacherId:teacherOption,teacherName:(teacherName||'').trim(),startsAt:created.startsAt,endsAt:created.endsAt,duration:created.duration,mode:created.mode,status:created.status};
  await pages.admin.screenshot({path:path.join(output,'admin-session-scheduled-390.png'),fullPage:true});
  // Verify the server-created session is visible in the assigned teacher's authenticated roster.
  const teacherUserId=await login('teacher');
