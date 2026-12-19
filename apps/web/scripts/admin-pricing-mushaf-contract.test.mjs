@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const plans = readFileSync(new URL('../src/PlansAdmin.tsx', import.meta.url), 'utf8')
+const sheetStyles = readFileSync(new URL('../src/styles/04-social-learning-and-bottom-sheets.css', import.meta.url), 'utf8')
 const mushaf = readFileSync(new URL('../src/LiveMushafPanel.tsx', import.meta.url), 'utf8')
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 const livePostponement = readFileSync(new URL('live-postponement-390.mjs', import.meta.url), 'utf8')
@@ -85,7 +86,7 @@ test('live postponement proof uses owner-designated disposable session and verif
   assert.match(liveFilledWorkflow, /LIVE_DEMO_POSTPONEMENT_SESSION_ID: \$\{\{ secrets\.LIVE_DEMO_POSTPONEMENT_SESSION_ID \}\}/)
 })
 
-test('public plans stay dynamic and the crowded admin editor is a dedicated page',()=>{
+test('public plans stay dynamic and the admin editor uses an internally scrolling Bottom Sheet',()=>{
  const publicSite=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
  const publicSync=readFileSync(new URL('../src/lib/sync-public.ts',import.meta.url),'utf8');
  assert.match(publicSite,/loadAcademyPlans\(true\)/);
