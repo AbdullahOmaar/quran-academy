@@ -35,8 +35,9 @@ function FormPresentationPolicy(){
         const form=details.querySelector<HTMLFormElement>(':scope > form,:scope > .panel form');
         if(form){
           const scrollSurface=(form.parentElement?.classList.contains('panel')?form.parentElement:form) as HTMLElement;
-          // Every form opens as a Bottom Sheet; longer forms scroll inside it instead of covering the app with a full-screen editor.
-          details.dataset.os223Presentation='sheet';
+          const controls=form.querySelectorAll('input:not([type="hidden"]),select,textarea,button[type="submit"]');
+          // Compact forms open as Bottom Sheets; crowded forms move to a dedicated page instead of overflowing the sheet.
+          details.dataset.os223Presentation=controls.length>=7?'page':'sheet';
           if(details.dataset.os223Bound!=='true'){
             details.dataset.os223Bound='true';
             let touchStartY=0;
