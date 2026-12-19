@@ -116,7 +116,7 @@ for(const viewport of viewports){
    }
   }
   if(role.key==='teacher'){
-   await page.goto(origin+'/teacher?tab=student-evaluations',{waitUntil:'domcontentloaded'});await ready(page);
+   await navigateWithinAuthenticatedApp(page,'/teacher?tab=student-evaluations');
    await page.getByRole('button',{name:/تقييم طالب|Assess a student/}).click();
    const editor=page.locator('.assessment-editor-page');
    await editor.waitFor({state:'visible',timeout:6000});
