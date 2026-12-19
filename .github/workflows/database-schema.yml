@@ -51,8 +51,12 @@ jobs:
           GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated;
           GRANT EXECUTE ON FUNCTION auth.jwt() TO anon, authenticated;
           SQL
+      - name: Prepare disposable Storage schema for clean schema policy tests
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/storage_rls_fixture.sql
       - name: Apply Wird schema to clean PostgreSQL
         run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/schema.sql
+      - name: Verify profile-media Storage RLS in clean schema
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/profile_media_storage_rls.sql
       - name: Verify anonymous public plans access stays RPC-only
         run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/public_academy_plans_anon_access_contract.sql
       - name: Verify WIRD-084 atomic plan RPC is present in clean bootstrap schema
@@ -159,6 +163,7 @@ jobs:
           GRANT USAGE ON SCHEMA realtime TO authenticated;
           GRANT SELECT, INSERT ON realtime.messages TO authenticated;
           SQL
+          psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/storage_rls_fixture.sql
           for migration in $(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | sort); do
             echo "Applying ordered migration: $migration"
             psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f "$migration"
@@ -175,6 +180,7 @@ jobs:
           ")
           echo "quran_academy base table count after migrations: $table_count"
           test "$table_count" = "55"
+          psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/profile_media_storage_rls.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/public_academy_plans_anon_access_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/os19_notifications_contract.sql
           psql -h localhost -U postgres -d wird_migrations -v ON_ERROR_STOP=1 -f supabase/tests/demo_api_privileges_contract.sql
