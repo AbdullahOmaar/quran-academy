@@ -2,13 +2,13 @@
 
 **Base:** `af60b6df679843f95db10d59ff356d00321c32d3` (main)
 **Working branch:** `feat/wird-nusuk-foundation-session-identity-2026-12-20`
-**Scope:** one consolidated implementation branch. Structural/access-control work plus one screenshot-informed internal visual sample; the sample awaits owner approval before visual rollout.
+**Scope:** one consolidated implementation branch. Structural/access-control work plus a first-screen scaffold; screenshot-informed visual implementation and owner approval remain blocked until the original image assets are actually accessible.
 
 ## Owner constraints carried into this batch
 
 - Keep the approved public landing/home unchanged.
 - Reuse the current app, role shell, route architecture, design system, icons, motion library, forms and Bottom Sheet implementation. No parallel page, duplicate component or new UI framework.
-- Use the owner-provided Nusuk screenshots as the visual reference. Implement one limited internal screen sample; do not roll it out until the owner approves.
+- Owner reports four original Nusuk screenshot files were uploaded, but they are not present in the currently accessible conversation or Library file index. Do not claim to have inspected them or infer visual details. Prepare the existing lesson-detail screen as the sample candidate; implement screenshot-specific visual changes only after the original images can be opened and compared.
 - Keep every short form in a closed-by-default Bottom Sheet; the sheet rises from the bottom, spans the viewport, scrolls internally, and ends at least 2px above the persistent bottom navigation. Crowded forms remain dedicated pages.
 - Dynamic admin-managed plans/prices remain the only source of truth. Do not change amounts, billing, services or payment data.
 - Unready capabilities use the designed «قريبًا» state, never raw errors.
@@ -48,7 +48,7 @@
 4. **Bottom Sheet foundation:** codify existing behavior in a single contract document and strengthen tests for closed-by-default state, full-width layout, bottom anchoring, >=2px nav clearance, internal scroll, body lock, and full-page fallback for crowded forms. Preserve current implementation.
 5. **P2 session identity hardening:** pass the authenticated actor object into every `TeacherQuickActions` instance, rather than a naked ID. Centralize the local action gate: actor must be role=teacher, match the session's assigned teacher through the existing identity resolver, be an explicitly recognized local demo identity, and satisfy the existing status/time predicate. Authenticated/server-backed sessions continue to show «قريبًا». Remove the separate ClassRow Start/End mutations so class cards only navigate to the canonical lesson detail. Admin, student, unassigned teacher, mismatched identity, invalid status/time, and non-demo local identities must not expose or execute Start/End.
 6. **Tests:** extend the existing lesson/session contract suite with positive and negative actor/assignment cases and verify every current Start/End entrypoint uses the same gate. Keep the existing live class and role journey tests unchanged unless a source-proven failure requires a narrow correction.
-7. **Sample-screen scaffold:** apply the Nusuk-informed quiet surfaces, rounded cards, restrained gold separator and existing semantic palette to the existing role-aware SessionDetailPage only. Preserve the shared shell/navigation and all role behavior; gather 390/1440 Arabic/English light/dark screenshots for approval.
+7. **Sample-screen scaffold:** reserve the existing lesson-detail screen as the sample candidate without screenshot-derived styling. Once image bytes are accessible, inspect light/dark and home/services references, document the extracted tokens, apply the design to this one internal screen only, capture 390px and 1440px web/mobile evidence, and wait for explicit owner approval before extending to other screens. Until then keep the existing baseline tokens and visual design intact. The intended future sample will reuse existing components and must not alter the public landing/home.\n\n8. ** rounded cards, restrained gold separator and existing semantic palette to the existing role-aware SessionDetailPage only. Preserve the shared shell/navigation and all role behavior; gather 390/1440 Arabic/English light/dark screenshots for approval.
 
 ## Files expected to change
 - `docs/plans/wird-nusuk-foundation-session-identity-2026-12-20.md` (this plan and audit record)
