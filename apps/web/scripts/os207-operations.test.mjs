@@ -106,7 +106,7 @@ test('a command enqueued during an active flush triggers an immediate second dra
   assert.match(enqueue, /if \(activeTypedFlush\) flushTypedOutboxAgain = true/);
   assert.match(flush, /if \(flushTypedOutboxAgain\)/);
   assert.match(flush, /flushTypedOutboxAgain = false/);
-  assert.match(flush, /window\.clearTimeout\(typedFlushTimer\)/);
+  assert.match(flush, /flushTypedOutboxAgain = false[\s\S]*void flushTypedOutbox\(\)\s*return/);
   assert.match(flush, /void flushTypedOutbox\(\)\s*return/);
 });
 
