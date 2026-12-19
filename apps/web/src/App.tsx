@@ -519,9 +519,9 @@ function StudentPage({user,sessions,academyTimezone,assessments,teacherReviews,s
  useEffect(()=>{if(!chatTeachers.some(person=>person.id===selectedChatTeacherId))setSelectedChatTeacherId(chatTeachers[0]?.id||'')},[chatTeachers.map(person=>person.id).join('|'),selectedChatTeacherId])
  const nextSession=getUpcomingSessions(mySessions)[0]
  const completedSessions=mySessions.filter(s=>s.status==='completed')
- const myAssessments=assessments.filter(a=>a.studentId===user.id&&a.sessionId)
+ const myAssessments=assessments.filter(a=>a.studentId===user.id)
  const myWirdEntries=wirdEntries.filter(entry=>personReferenceMatches(entry.student,entry.studentId,user.id,'طالب',people))
- const myAttendance=attendance.filter(a=>a.studentId===user.id&&a.sessionId)
+ const myAttendance=attendance.filter(a=>a.studentId===user.id)
  const attendanceRate=myAttendance.length?Math.round(myAttendance.filter(a=>a.status==='present'||a.status==='late').length/myAttendance.length*100):0
  const myPostponements=dedupePostponementRequests(postponements.filter(r=>personReferenceMatches(r.student,r.studentId,user.id,'طالب',people)))
  const achievements=[
