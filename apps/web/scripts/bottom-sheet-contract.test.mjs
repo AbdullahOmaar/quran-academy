@@ -86,7 +86,7 @@ assert.ok(css.includes('prefers-reduced-motion:reduce'), 'reduced-motion prefere
 assert.ok(plans.includes('className="plan-editor-page"') && plans.includes('className="panel plan-editor"') && (plans.split('<label').length - 1) >= 7 && !plans.includes('plan-editor-disclosure'), 'the crowded plan editor is a dedicated page rather than a Bottom Sheet');
 assert.ok(plans.includes('<form className="panel plan-editor" onSubmit='), 'plan editor keeps native form submission inside its dedicated page surface');
 assert.ok(main.includes("controls.length>=7?'page':'sheet'"), 'crowded forms use a dedicated page while compact forms remain Bottom Sheets');
-assert.ok(main.includes('Compact forms use bounded Bottom Sheets; crowded editors become dedicated page surfaces.'), 'crowded forms leave the sheet pattern and open as dedicated page surfaces');
+assert.ok(main.includes('Compact forms use bounded Bottom Sheets; crowded editors become dedicated page surfaces.'), 'Compact forms use bounded Bottom Sheets; crowded editors become dedicated page surfaces.');
 assert.ok(styles.includes('details.form-disclosure[open][data-os223-presentation="page"]'), 'full-page form presentation uses the existing OS-223 surface');
 assert.ok(publicSections.includes('loadAcademyPlans(true)') && app.includes("import('./PublicSiteSections')") && app.includes('<PublicPlans'), 'public plans are loaded dynamically from active admin-managed plans in the extracted public-site module');
 assert.ok(syncPublic.includes(".from('plans').select(") && syncPublic.includes(".from('plans').update(row)") && syncPublic.includes(".from('plans').insert(row)"), 'admin plan values are read and written through the canonical plans table');
