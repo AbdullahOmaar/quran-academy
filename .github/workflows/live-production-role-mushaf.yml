@@ -181,9 +181,9 @@ jobs:
             mushaf_sync: mushafOutcome
           };
           const requiredPass = outcomes.roles_390 === 'success' && outcomes.roles_1440 === 'success' &&
-            outcomes.real_class === 'success' && outcomes.mushaf_sync === 'success' &&
-            outcomes.role_screen_matrix === 'success' && outcomes.bottom_sheets === 'success' &&
-            outcomes.authenticated_role_sessions === 'success';
+            outcomes.real_class === 'success' && outcomes.live_lesson_assessment === 'success' &&
+            outcomes.mushaf_sync === 'success' && outcomes.role_screen_matrix === 'success' &&
+            outcomes.bottom_sheets === 'success' && outcomes.authenticated_role_sessions === 'success';
           const ownerBlocked = outcomes.admin_pricing_edit === 'BLOCKED-OWNER' || outcomes.mushaf_sync === 'BLOCKED-OWNER' || outcomes.authenticated_role_sessions === 'BLOCKED-OWNER';
           const optionalEvidenceValid = ['success', 'BLOCKED-OWNER'].includes(outcomes.admin_pricing_edit) &&
             ['success', 'BLOCKED-OWNER'].includes(outcomes.mushaf_sync) &&
