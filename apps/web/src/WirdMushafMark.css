@@ -1,38 +1,17 @@
-.wird-mushaf-mark{display:inline-grid;place-items:center;width:30px;height:25px}
+.wird-mushaf-mark{display:inline-grid;place-items:center;width:30px;height:25px;isolation:isolate}
 .wird-mushaf-mark--hero{width:144px;height:116px}
-.wird-mushaf-cover{animation:wird-float 7s ease-in-out infinite}
-.wird-mushaf-page--left{transform-origin:right center;animation:wird-left 5s ease-in-out infinite}
-.wird-mushaf-page--right{transform-origin:left center;animation:wird-right 5s ease-in-out -2.5s infinite}
-.wird-mushaf-spine{transform-origin:60px 50px;animation:wird-spine 7s ease-in-out -1.5s infinite}
-.wird-mushaf-ornament{animation:wird-float 6s infinite}
-.wird-mushaf-base{animation:wird-float 7s ease-in-out -3.5s infinite}
-.wird-mushaf-bookmark{transform-box:fill-box;transform-origin:top;animation:wird-bookmark 4.5s ease-in-out infinite}
-@keyframes wird-float{50%{transform:translateY(-1px)}}
-@keyframes wird-left{50%{transform:rotateY(-7deg)}}
-@keyframes wird-right{50%{transform:rotateY(7deg)}}
-@keyframes wird-spine{50%{transform:rotate(1deg)}}
-@keyframes wird-bookmark{50%{transform:rotate(2deg)}}
-@media(prefers-reduced-motion:reduce){.wird-mushaf-mark *{animation:none!important}}
-
-
-/* Living Mushaf identity: animate its own leaves and binding, never the whole character. */
-.wird-mushaf-mark{isolation:isolate;overflow:visible}
-.wird-mushaf-mark svg{overflow:visible;transform-style:preserve-3d}
 .wird-mushaf-cover{fill:#104638!important;stroke:#c6a56b!important;stroke-width:3.2}
-.wird-mushaf-page{stroke:#c6a56b!important;stroke-width:1.55}
-.wird-mushaf-page--left{transform-origin:57px 50px;animation:wird-page-left 5.8s cubic-bezier(.42,0,.3,1) infinite}
-.wird-mushaf-page--right{transform-origin:63px 50px;animation:wird-page-right 5.8s cubic-bezier(.42,0,.3,1) -2.9s infinite}
-.wird-mushaf-spine{stroke:#d8bd86!important;transform-origin:60px 50px;animation:wird-binding-breathe 4.8s ease-in-out infinite}
-.wird-mushaf-ornament{stroke:#b99150!important;animation:wird-ornament-glint 6s ease-in-out infinite}
-.wird-mushaf-base{stroke:#c6a56b!important;animation:wird-base-settle 6.4s ease-in-out infinite}
-.wird-mushaf-bookmark{fill:#d8bd86!important;stroke:#8b6b3e!important;animation:wird-bookmark-sway 4.2s ease-in-out infinite}
-.wird-mushaf-loader .wird-mushaf-mark{filter:drop-shadow(0 3px 5px rgba(16,70,56,.12))}
-@keyframes wird-page-left{0%,100%{transform:rotateY(0deg)}48%{transform:rotateY(-10deg)}}
-@keyframes wird-page-right{0%,100%{transform:rotateY(0deg)}48%{transform:rotateY(10deg)}}
-@keyframes wird-binding-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.035)}}
-@keyframes wird-ornament-glint{0%,100%{opacity:.82;stroke-width:1.15}50%{opacity:1;stroke-width:1.55}}
-@keyframes wird-base-settle{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2px)}}
-@keyframes wird-bookmark-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg)}}
-@media(prefers-reduced-motion:reduce){
- .wird-mushaf-mark *{animation:none!important;transition:none!important}
-}
+.wird-mushaf-page{stroke:#c6a56b!important;stroke-width:1.5}
+.wird-mushaf-page--left{transform-origin:57px 50px;animation:wird-left 5.8s ease-in-out infinite}
+.wird-mushaf-page--right{transform-origin:63px 50px;animation:wird-right 5.8s ease-in-out -2.9s infinite}
+.wird-mushaf-spine{stroke:#d8bd86!important;transform-origin:60px 50px;animation:wird-spine 4.8s ease-in-out infinite}
+.wird-mushaf-ornament{stroke:#b99150!important;animation:wird-ornament 6s ease-in-out infinite}
+.wird-mushaf-base{stroke:#c6a56b!important;animation:wird-base 6.4s ease-in-out infinite}
+.wird-mushaf-bookmark{fill:#d8bd86!important;stroke:#8b6b3e!important;transform-box:fill-box;transform-origin:top;animation:wird-bookmark 4.2s ease-in-out infinite}
+@keyframes wird-left{50%{transform:rotateY(-10deg)}}
+@keyframes wird-right{50%{transform:rotateY(10deg)}}
+@keyframes wird-spine{50%{transform:scaleY(1.035)}}
+@keyframes wird-ornament{50%{opacity:1;stroke-width:1.5}}
+@keyframes wird-base{50%{transform:translateY(-1px)}}
+@keyframes wird-bookmark{50%{transform:rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.wird-mushaf-mark *{animation:none!important;transition:none!important}}
