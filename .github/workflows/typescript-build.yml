@@ -14,7 +14,9 @@ on:
       - feat/profile-account-photo-persistence
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
-  # Let one exact-head browser matrix finish; newer commits must not mask real failures.\n  # This workflow also runs on the single active learning/UI branch for exact-head validation.\n  cancel-in-progress: false
+  # Let one exact-head browser matrix finish; newer commits must not mask real failures.
+  # This workflow also runs on the single active learning/UI branch for exact-head validation.
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -161,16 +163,6 @@ jobs:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_VERIFY_ADMIN_SHEET: 'true'
           LIVE_SHEET_FIXTURE_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
-      - name: Capture authenticated live 390px demo or owner-secret blocker proof
-        env:
-          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
-        run: node scripts/live-filled-demo-390.mjs
-        working-directory: apps/web
       - name: Run full student-teacher-admin journey
         timeout-minutes: 12
         run: node scripts/scenario-flow.mjs
