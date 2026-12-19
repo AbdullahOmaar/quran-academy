@@ -573,7 +573,15 @@ try{
  await page.goto(origin+'/admin/learning',{waitUntil:'domcontentloaded'});
  await page.setViewportSize({width:390,height:844});
  await check('Academy admin sees all contest entries and periodic reports within the academy',async()=>{
-  // The admin route also hydrates the demo learning fixture asynchronously.
+  // Learning cards are collapsed by default for every role; expand both sections before asserting their scoped rows.
+  const adminContestCard=page.locator('.learning-module-card').filter({hasText:/مسابقات وتحديات الحفظ|Memorization contests & challenges/}).first();
+  const adminContestToggle=adminContestCard.getByRole('button').first();
+  await adminContestToggle.waitFor({state:'visible'});
+  if(await adminContestToggle.getAttribute('aria-expanded')!=='true')await adminContestToggle.click();
+  const adminReportCard=page.locator('.learning-module-card').filter({hasText:/التقارير الدورية|Periodic progress reports/}).first();
+  const adminReportToggle=adminReportCard.getByRole('button').first();
+  await adminReportToggle.waitFor({state:'visible'});
+  if(await adminReportToggle.getAttribute('aria-expanded')!=='true')await adminReportToggle.click();
   await page.locator('.contest-entry-row').first().waitFor({state:'visible',timeout:8000});
   await page.locator('.contest-entry-row').nth(1).waitFor({state:'visible',timeout:8000});
   await page.locator('.periodic-report-row').first().waitFor({state:'visible',timeout:8000});
