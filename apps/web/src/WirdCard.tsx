@@ -1,7 +1,7 @@
-import { readLanguage } from '../i18n'
-import { formatLocaleDigits } from '../lib/formatters'
-import { getDailyWirdBuckets } from '../lib/daily-wird.js'
-import type { WirdEntry } from '../lib/academy-model'
+import { readLanguage } from './i18n'
+import { formatLocaleDigits } from './lib/formatters'
+import { getDailyWirdBuckets } from './lib/daily-wird.js'
+import type { WirdEntry } from './lib/academy-model'
 
 export default function DailyWirdCard({ entries }: { entries: WirdEntry[] }) {
   const english = readLanguage() === 'en'
