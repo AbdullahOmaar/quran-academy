@@ -36,8 +36,8 @@ function FormPresentationPolicy(){
         if(form){
           const scrollSurface=(form.parentElement?.classList.contains('panel')?form.parentElement:form) as HTMLElement;
           const controls=form.querySelectorAll('input:not([type="hidden"]),select,textarea,button[type="submit"]');
-          // Compact forms use bounded Bottom Sheets; crowded editors become dedicated page surfaces.
-          details.dataset.os223Presentation=controls.length>=7?'page':'sheet';
+          // Every form opens as a Bottom Sheet; longer forms scroll inside it instead of covering the app with a full-screen editor.
+          details.dataset.os223Presentation='sheet';
           if(details.dataset.os223Bound!=='true'){
             details.dataset.os223Bound='true';
             let touchStartY=0;
