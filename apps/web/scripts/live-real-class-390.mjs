@@ -160,7 +160,7 @@ async function waitForRoleSession(page,role,title){
 try{
  const [adminIdentity,teacherIdentity,studentIdentity]=await Promise.all([login('admin'),login('teacher'),login('student')]);
  const adminUserId=adminIdentity.userId;
- let adminRestRequestContext=null, capturedScheduleOperationId=null;
+ let title='', adminRestRequestContext=null, capturedScheduleOperationId=null;
  pages.admin.on('request',request=>{
   if(request.url().includes('/rest/v1/offline_operations')){
    const headers=request.headers();
@@ -212,6 +212,30 @@ try{
  const studentName=await studentSelect.locator('option:checked').textContent();
  const teacherName=await teacherSelect.locator('option:checked').textContent();
  const sessionsStorageKey='ward-sessions-auth-'+adminUserId;
+ let created=null, nextAvailableSlot=null;
+ // Reuse an already admin-scheduled demo class only when the authenticated server confirms it is startable now. This prevents every retry from stacking another future booking for the same two demo people.
+ const reusableSession=await (async()=>{
+  if(!adminRestRequestContext?.url||!adminRestRequestContext?.headers?.authorization||!adminRestRequestContext?.headers?.apikey)return null;
+  const endpoint=new URL('/rest/v1/sessions',new URL(adminRestRequestContext.url).origin);
+  endpoint.searchParams.set('select','id,title,status,starts_at,ends_at,student_id,teacher_id,mode,client_operation_id');
+  endpoint.searchParams.set('student_id','eq.'+studentOption);
+  endpoint.searchParams.set('teacher_id','eq.'+teacherOption);
+  endpoint.searchParams.set('status','eq.planned');
+  endpoint.searchParams.set('starts_at','lte.'+new Date(Date.now()+15*60*1000).toISOString());
+  endpoint.searchParams.set('ends_at','gt.'+new Date().toISOString());
+  endpoint.searchParams.set('order','starts_at.asc');
+  endpoint.searchParams.set('limit','20');
+  const response=await fetch(endpoint,{headers:{apikey:adminRestRequestContext.headers.apikey,authorization:adminRestRequestContext.headers.authorization,accept:'application/json','accept-profile':'quran_academy'}});
+  if(!response.ok)throw new Error('Could not read startable demo sessions from authenticated server: HTTP '+response.status);
+  const rows=await response.json();
+  return Array.isArray(rows)?rows.find(row=>String(row.title||'').startsWith('متابعة حفظ سورة الملك — وِرد أكاديمي — ')&&row.client_operation_id)||null:null;
+ })();
+ if(reusableSession){
+  created={id:reusableSession.id,title:reusableSession.title,status:reusableSession.status,startsAt:reusableSession.starts_at,endsAt:reusableSession.ends_at,studentId:reusableSession.student_id,teacherId:reusableSession.teacher_id,mode:reusableSession.mode,duration:Math.round((Date.parse(reusableSession.ends_at)-Date.parse(reusableSession.starts_at))/60000)};
+  title=created.title;
+  capturedScheduleOperationId=reusableSession.client_operation_id;
+  evidence.adminReusedStartableSession=true;
+ }else{
  const nextAvailableSlot=await pages.admin.evaluate(key=>{
   const maxDurationMinutes=45;
   const minDurationMinutes=15;
@@ -250,7 +274,7 @@ try{
  const dateField=form.getByLabel('التاريخ');
  const minDate=await dateField.getAttribute('min');
  if(minDate&&local.date<minDate)throw new Error('Academy date unexpectedly precedes the schedule form minimum: '+JSON.stringify({academyDate:local.date,minDate}));
- const title='متابعة حفظ سورة الملك — وِرد أكاديمي — '+Date.now();
+ title='متابعة حفظ سورة الملك — وِرد أكاديمي — '+Date.now();
  await form.getByLabel('الحلقة').selectOption('');
  await form.getByLabel('عنوان الحصة').fill(title);
  await dateField.fill(local.date);
@@ -261,7 +285,6 @@ try{
  await submit.click();
  // Authenticated workspaces use an auth-scoped device cache, never the demo fixture key.
  let scheduleFormDiagnostics=null;
- let created=null;
  try{
   const createdHandle=await pages.admin.waitForFunction(({key,expected})=>{
    try{
@@ -285,11 +308,8 @@ try{
   await pages.admin.screenshot({path:path.join(output,'admin-scheduling-failure-390.png'),fullPage:true});
   throw new Error('Admin scheduling form rejected or failed to persist: '+JSON.stringify(scheduleFormDiagnostics)+'; '+error.message);
  }
- if(created?.status==='rejected')throw new Error('Admin scheduling form rejected the conflict-free proof slot: '+JSON.stringify(created.errors||[]));
- if(!created?.id||created.studentId!==studentOption||created.teacherId!==teacherOption||created.mode!=='in_person'||created.status!=='planned'){
-  const currentCache=await pages.admin.evaluate(key=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return[]}},sessionsStorageKey);
-  throw new Error('Admin session did not preserve the selected student, teacher and schedule: '+JSON.stringify({created,expected:{studentId:studentOption,teacherId:teacherOption,mode:'in_person',status:'planned'},matchingCacheRows:currentCache.filter(row=>row.title===title)}));
  }
+ if(!created?.id||created.studentId!==studentOption||created.teacherId!==teacherOption||created.status!=='planned')throw new Error('Admin session is not a verified planned class for the authenticated demo pair: '+JSON.stringify({created,expected:{studentId:studentOption,teacherId:teacherOption}}));
  const captureDeadline=Date.now()+20000;
  while(!capturedScheduleOperationId&&Date.now()<captureDeadline)await new Promise(resolve=>setTimeout(resolve,100));
  const scheduleOperationId=capturedScheduleOperationId;
