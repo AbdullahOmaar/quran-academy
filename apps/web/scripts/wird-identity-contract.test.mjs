@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const app = readFileSync('src/App.tsx', 'utf8');
+const academyModel = readFileSync('src/lib/academy-model.ts', 'utf8');
 const mark = readFileSync('src/WirdMushafMark.tsx', 'utf8');
 const markCss = readFileSync('src/WirdMushafMark.css', 'utf8');
 const design = readFileSync('src/design-system.css', 'utf8');
@@ -18,6 +19,8 @@ const profileRecordsCss = readFileSync('src/styles/profile-records.css', 'utf8')
 const profileAcademicComponent = readFileSync('src/components/ProfileAcademicPanel.tsx', 'utf8');
 
 assert.ok(app.includes("from './WirdMushafMark'"), 'the shared Mushaf identity is integrated in the application shell');
+assert.ok(academyModel.includes('person.id===id&&person.role===role&&person.authUserId===targetId') && academyModel.includes('matches[0].authUserId===targetId'), 'session person IDs resolve to the authenticated Supabase identity for teacher and student access');
+assert.ok(app.includes('person.id===user.id||person.authUserId===user.id'), 'authenticated workspace hydration reuses the directory person instead of creating a duplicate auth-ID person');
 assert.ok(app.includes('<span className="brand-symbol"><BookOpen size={25}/><i/></span>'), 'the brand symbol returns to the approved pre-267 BookOpen mark');
 assert.ok(app.includes('<div className="hero-pattern"/>') && app.includes('<div className="art-glow"/>') && app.includes('<BookOpen size={105} strokeWidth={1}/>'), 'the public homepage restores its approved pre-267 Quran art and hero composition');
 assert.ok(app.includes('<div className="login-motif"><BookOpen size={76}/><span>۞</span></div>'), 'the login illustration returns to its approved pre-267 motif');
