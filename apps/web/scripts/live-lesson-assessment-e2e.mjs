@@ -143,7 +143,8 @@ try{
  const sessions=await sessionsResponse.json();
  const isDemoSession=row=>/(?:\bDEMO\b|حصة تجريبية|لا تمثل حصة فعلية|not a real class)/i.test(String(row?.title||''));
  const requestedSessionId=process.env.LIVE_DEMO_MUSHAF_SESSION_ID?.trim();
- const session=sessions.find(row=>row?.id&&row?.title&&row.status!=='cancelled'&&row.student_id&&!isDemoSession(row)&&(!requestedSessionId||row.id===requestedSessionId));
+ if(!requestedSessionId)fail('The freshly applied real-class session ID was not passed from the scheduling proof; refusing to inspect an unrelated older lesson.');
+ const session=sessions.find(row=>row?.id===requestedSessionId&&row?.title&&row.status!=='cancelled'&&row.student_id&&!isDemoSession(row));
  await teacherAuth.page.close();
  if(!session){
   evidence.status='blocked_owner_missing_real_lesson';
