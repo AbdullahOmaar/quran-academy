@@ -28,6 +28,7 @@ jobs:
         run: npm install --no-save playwright && npx playwright install --with-deps chromium
         working-directory: apps/web
       - name: Wait for exact production commit and bundle, capture home and login
+        id: wait_live
         run: node scripts/live-production-readiness.mjs
         working-directory: apps/web
         env:
@@ -61,6 +62,8 @@ jobs:
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
       - name: Run authenticated live lesson and recitation assessment at 390px and 1440px
         id: live_lesson_assessment
+        continue-on-error: true
+        if: always() && steps.wait_live.outcome == 'success'
         run: node scripts/live-lesson-assessment-e2e.mjs
         working-directory: apps/web
         env:
@@ -73,6 +76,8 @@ jobs:
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
       - name: Audit every visible student, teacher and admin route at 390px and 1440px
         id: role_screen_matrix
+        continue-on-error: true
+        if: always() && steps.wait_live.outcome == 'success'
         run: node scripts/live-role-screen-matrix.mjs
         working-directory: apps/web
         env:
@@ -85,14 +90,22 @@ jobs:
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
       - name: Audit interactive Bottom Sheets across student, teacher and admin at 390px and 1440px
         id: role_bottom_sheet_matrix
+        if: always() && steps.wait_live.outcome == 'success'
         continue-on-error: true
         run: node scripts/role-bottom-sheet-matrix.mjs
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
       - name: Prove same Quran word sync across independent teacher and student sessions
         id: mushaf_sync
+        if: always() && steps.wait_live.outcome == 'success'
         continue-on-error: true
         run: node scripts/live-mushaf-390.mjs
         working-directory: apps/web
@@ -108,12 +121,16 @@ jobs:
         env:
           ROLE_390_OUTCOME: ${{ steps.roles_390.outcome }}
           ROLE_1440_OUTCOME: ${{ steps.roles_1440.outcome }}
+          LIVE_LESSON_ASSESSMENT_OUTCOME: ${{ steps.live_lesson_assessment.outcome }}
+          ROLE_SCREEN_MATRIX_OUTCOME: ${{ steps.role_screen_matrix.outcome }}
           SHEETS_OUTCOME: ${{ steps.role_bottom_sheet_matrix.outcome }}
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           let mushafEvidence = null;
           let role390Evidence = null;
+          let roleScreenEvidence = null;
+          let sheetEvidence = null;
           try {
             mushafEvidence = JSON.parse(fs.readFileSync('apps/web/artifacts/live-mushaf-390/summary.json', 'utf8'));
           } catch {}
@@ -121,6 +138,13 @@ jobs:
             role390Evidence = JSON.parse(fs.readFileSync('apps/web/artifacts/live-filled-demo-390/summary.json', 'utf8'));
           } catch {}
           // A zero exit code is not proof. Only a persisted same-word restore summary is PASS.
+          try { roleScreenEvidence = JSON.parse(fs.readFileSync('apps/web/artifacts/live-role-screen-matrix/summary.json', 'utf8')); } catch {}
+          try { sheetEvidence = JSON.parse(fs.readFileSync('apps/web/artifacts/role-bottom-sheet-matrix/summary.json', 'utf8')); } catch {}
+          const authOutcome = roleScreenEvidence?.authentication === 'BLOCKED-OWNER' || sheetEvidence?.authentication === 'BLOCKED-OWNER'
+            ? 'BLOCKED-OWNER'
+            : roleScreenEvidence?.authentication === 'authenticated_supabase' && sheetEvidence?.authentication === 'authenticated_supabase'
+              ? 'success'
+              : 'failed_or_no_evidence';
           const mushafOutcome = mushafEvidence?.status === 'passed'
             ? 'success'
             : mushafEvidence?.status === 'blocked_missing_owner_managed_credentials'
@@ -134,14 +158,20 @@ jobs:
           const outcomes = {
             roles_390: process.env.ROLE_390_OUTCOME || 'not_run',
             roles_1440: process.env.ROLE_1440_OUTCOME || 'not_run',
+            live_lesson_assessment: process.env.LIVE_LESSON_ASSESSMENT_OUTCOME || 'not_run',
+            role_screen_matrix: process.env.ROLE_SCREEN_MATRIX_OUTCOME || 'not_run',
             bottom_sheets: process.env.SHEETS_OUTCOME || 'not_run',
+            authenticated_role_sessions: authOutcome,
             admin_pricing_edit: adminPricingOutcome,
             mushaf_sync: mushafOutcome
           };
-          const requiredPass = outcomes.roles_390 === 'success' && outcomes.roles_1440 === 'success' && outcomes.bottom_sheets === 'success';
-          const ownerBlocked = outcomes.admin_pricing_edit === 'BLOCKED-OWNER' || outcomes.mushaf_sync === 'BLOCKED-OWNER';
+          const requiredPass = outcomes.roles_390 === 'success' && outcomes.roles_1440 === 'success' &&
+            outcomes.live_lesson_assessment === 'success' && outcomes.role_screen_matrix === 'success' &&
+            outcomes.bottom_sheets === 'success' && ['success', 'BLOCKED-OWNER'].includes(outcomes.authenticated_role_sessions);
+          const ownerBlocked = outcomes.admin_pricing_edit === 'BLOCKED-OWNER' || outcomes.mushaf_sync === 'BLOCKED-OWNER' || outcomes.authenticated_role_sessions === 'BLOCKED-OWNER';
           const optionalEvidenceValid = ['success', 'BLOCKED-OWNER'].includes(outcomes.admin_pricing_edit) &&
-            ['success', 'BLOCKED-OWNER'].includes(outcomes.mushaf_sync);
+            ['success', 'BLOCKED-OWNER'].includes(outcomes.mushaf_sync) &&
+            ['success', 'BLOCKED-OWNER'].includes(outcomes.authenticated_role_sessions);
           const passed = requiredPass && optionalEvidenceValid;
           const summary = {
             status: passed ? (ownerBlocked ? 'passed_with_owner_blocker' : 'passed') : 'failed',
