@@ -11,6 +11,5 @@
 @keyframes wird-left{50%{transform:rotateY(-7deg)}}
 @keyframes wird-right{50%{transform:rotateY(7deg)}}
 @keyframes wird-spine{50%{transform:rotateZ(1deg)}}
-@keyframes wird-right{50%{transform:rotateY(7deg)}}
 @keyframes wird-bookmark{50%{transform:rotate(2deg)}}
 @media(prefers-reduced-motion:reduce){.wird-mushaf-mark *{animation:none!important}}
