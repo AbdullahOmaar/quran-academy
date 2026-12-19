@@ -12,7 +12,7 @@ import { Link, Navigate, Outlet, Route, Routes, useNavigate, useSearchParams, us
 import { localizeEmptyText, readLanguage, translate, type Language } from './i18n'
 import { isValidMeetingUrl, meetingProviderName, academyDateTimeEpoch, sessionStartEpoch, getUpcomingSessions, academyTodayKey, dedupePostponementRequests, friendlyUiError, meetingJoinLabel, meetingStateLabel, canJoinSession, sessionModeLabel, safeSessionText, safeSessionTime, safeSessionDay, canStartSession, canFinishSession, canMarkAttendance, hasScheduleConflict, weekDays, type MeetingVerificationState } from './lib/session-utils'
 const LiveMushafPanel = lazy(() => import('./LiveMushafPanel'))
-const DailyWirdCard=lazy(()=>import('./components/DailyWirdCard'))
+const WirdCard=lazy(()=>import('./WirdCard'))
 const LearningModulesPage = lazy(() => import('./LearningModulesPage'))
 const SessionRecitationErrorForm = lazy(() => import('./SessionRecitationErrorForm'))
 const PlansAdmin = lazy(() => import('./PlansAdmin'))
