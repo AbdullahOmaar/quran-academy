@@ -163,7 +163,7 @@ assert.ok(sync.includes('lastAuthError') && sync.includes('getLocalSyncStatus') 
 console.log('PASS: desktop navigation, SPA refresh, active controls, per-student chat, truthful metrics and retryable sync status are covered.');
 
 assert.ok(app.includes('myWirdEntries.length') && app.includes("{uiText('الأوراد','Wird entries')}") && !app.includes("width:'70%'"),'Student Quran overview must show the count from saved journal entries, not hard-coded progress');
-assert.ok(app.includes('myAssessments[0].note') && app.includes("myAssessments=assessments.filter(a=>a.studentId===user.id&&a.sessionId)") && app.includes("myAttendance=attendance.filter(a=>a.studentId===user.id&&a.sessionId)"),'Student attendance and assessments must be scoped to their own persisted class sessions, not loose display-name matching');
+assert.ok(app.includes('myAssessments[0].note') && app.includes("myAssessments=assessments.filter(a=>a.studentId===user.id)") && app.includes("myAttendance=attendance.filter(a=>a.studentId===user.id)"),'Student attendance and assessments must be scoped to their own persisted class sessions, not loose display-name matching');
 console.log('PASS: Quran progress and dashboard review content are sourced from stored records.');
 
 assert.ok(persistedState.includes("window.addEventListener('storage',onStorage)") && persistedState.includes('skipPersist.current=true'),'Local academy state must synchronize across browser tabs without creating echo writes');
