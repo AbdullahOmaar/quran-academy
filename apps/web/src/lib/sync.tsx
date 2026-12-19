@@ -748,10 +748,6 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
     activeTypedFlush = null
     if (flushTypedOutboxAgain) {
       flushTypedOutboxAgain = false
-      if (typeof window !== 'undefined' && typedFlushTimer !== null) {
-        window.clearTimeout(typedFlushTimer)
-        typedFlushTimer = null
-      }
       void flushTypedOutbox()
       return
     }
