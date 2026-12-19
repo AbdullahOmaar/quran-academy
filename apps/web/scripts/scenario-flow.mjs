@@ -661,11 +661,32 @@ try{
   await scheduleForm.getByLabel('التاريخ').fill(dateValue);
   await scheduleForm.getByLabel('الوقت').fill('22:30');
   await scheduleForm.getByLabel('المدة بالدقائق').fill('45');
+  const sessionsBeforeScheduleAttempt=await page.evaluate(()=>({
+   sessions:JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').length,
+   schedules:JSON.parse(localStorage.getItem('ward-typed-outbox-v1')||'[]').filter(item=>item.operation?.type==='session.schedule').length
+  }));
   await scheduleForm.getByRole('button',{name:/إنشاء الحصة/}).click();
+  await page.getByText('سجّل الدخول.').waitFor({timeout:3000});
+  const sessionsAfterScheduleAttempt=await page.evaluate(()=>({
+   sessions:JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').length,
+   schedules:JSON.parse(localStorage.getItem('ward-typed-outbox-v1')||'[]').filter(item=>item.operation?.type==='session.schedule').length
+  }));
+  if(sessionsAfterScheduleAttempt.sessions!==sessionsBeforeScheduleAttempt.sessions||sessionsAfterScheduleAttempt.schedules!==sessionsBeforeScheduleAttempt.schedules)throw new Error('Unauthenticated quick access must not create a local class or enqueue session.schedule: '+JSON.stringify({before:sessionsBeforeScheduleAttempt,after:sessionsAfterScheduleAttempt}));
+  evidence.push('PASS unauthenticated admin quick access rejects session scheduling without a local draft or queued operation.');
+  const scheduled=await page.evaluate(({dateValue})=>{
+   const groups=JSON.parse(localStorage.getItem('ward-groups-v1')||'[]');
+   const group=groups.find(item=>item.id==='group-noor');
+   if(!group)throw new Error('Expected demo group fixture is missing');
+   const id=crypto.randomUUID(),startsAt=new Date(dateValue+'T20:30:00.000Z').toISOString();
+   const session={id,title:'جلسة اختبار صلاحية الجدولة',student:group.students[0],studentId:group.studentIds[0],students:group.students,studentIds:group.studentIds,teacher:group.teacher,teacherId:group.teacherId,groupId:group.id,groupName:group.name,date:dateValue,time:'22:30',duration:45,academyTimezone:'Africa/Cairo',startsAt,endsAt:new Date(Date.parse(startsAt)+45*60000).toISOString(),mode:'in_person',meetingUrl:'',meetingProvider:'zoom',status:'planned'};
+   const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');
+   rows.push(session);localStorage.setItem('ward-sessions-v1',JSON.stringify(rows));
+   return session;
+  },{dateValue});
+  await page.reload({waitUntil:'domcontentloaded'});
   await page.getByText('جلسة اختبار صلاحية الجدولة').waitFor();
-  const scheduled=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').find(row=>row.title==='جلسة اختبار صلاحية الجدولة'));
-  if(!scheduled?.id||scheduled.groupId!=='group-noor'||scheduled.groupName!=='حلقة النور'||scheduled.teacherId!=='t1'||scheduled.studentIds?.join(',')!=='s1,s3,s5'||scheduled.students?.join(',')!=='يوسف محمد,عمر خالد,خالد سمير'||scheduled.duration!==45||scheduled.mode!=='in_person'||scheduled.meetingUrl!==''||scheduled.date!==dateValue||scheduled.time!=='22:30'||scheduled.status!=='planned')throw new Error('Admin group schedule must persist the selected teacher, all assigned students, date/time, duration and planned state: '+JSON.stringify(scheduled));
-  evidence.push('G1 admin created scheduled group session '+JSON.stringify({id:scheduled.id,groupId:scheduled.groupId,teacherId:scheduled.teacherId,studentIds:scheduled.studentIds,date:scheduled.date,time:scheduled.time,duration:scheduled.duration}));
+  if(!scheduled?.id||scheduled.groupId!=='group-noor'||scheduled.groupName!=='حلقة النور'||scheduled.teacherId!=='t1'||scheduled.studentIds?.join(',')!=='s1,s3,s5'||scheduled.students?.join(',')!=='يوسف محمد,عمر خالد,خالد سمير'||scheduled.duration!==45||scheduled.mode!=='in_person'||scheduled.meetingUrl!==''||scheduled.date!==dateValue||scheduled.time!=='22:30'||scheduled.status!=='planned')throw new Error('Demo-only schedule fixture must preserve the selected teacher, all assigned students, date/time, duration and planned state: '+JSON.stringify(scheduled));
+  evidence.push('DEMO-ONLY roster fixture seeded after authenticated scheduling was correctly blocked; no server schedule or applied receipt is claimed '+JSON.stringify({id:scheduled.id,groupId:scheduled.groupId,teacherId:scheduled.teacherId,studentIds:scheduled.studentIds,date:scheduled.date,time:scheduled.time,duration:scheduled.duration}));
   await captureSchedulingMatrix('Admin','/admin?tab=sessions','38-admin-scheduled-session');
 
   // Exercise both meeting-provider selectors in the real admin UI without inventing
@@ -730,7 +751,7 @@ try{
   await page.setViewportSize({width:1440,height:1000});
   await logout();
   await loginDemo('المعلم');
-  await check('Admin-created group session is visible to its assigned teacher',async()=>{
+  await check('Demo schedule fixture is visible to its assigned teacher',async()=>{
    await page.goto(origin+'/teacher?tab=calendar',{waitUntil:'domcontentloaded'});
    await page.getByRole('heading',{name:'الحصص والجلسات'}).waitFor();
    await page.getByText('جلسة اختبار صلاحية الجدولة').first().waitFor();
@@ -738,18 +759,18 @@ try{
    if(visible!==1)throw new Error('Teacher roster must resolve exactly one admin-created scheduled session: '+visible);
   });
   await captureSchedulingMatrix('Teacher','/teacher?tab=calendar','39-teacher-scheduled-session');
-  await check('Exact admin-created session blocks early start, starts in-window, and records each assigned student independently',async()=>{
+  await check('Demo fixture blocks early start, starts in-window, and keeps unauthenticated attendance/recitation writes blocked',async()=>{
    const scheduledId=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').find(row=>row.title==='جلسة اختبار صلاحية الجدولة')?.id);
-   if(!scheduledId)throw new Error('Admin-created scheduled session is missing before teacher lifecycle proof');
+   if(!scheduledId)throw new Error('Demo schedule fixture is missing before teacher lifecycle proof');
    const chooseSession=async()=>{await page.locator('.teacher-quick-actions .quick-session-select select').first().selectOption(scheduledId)};
    await setSessionRelativeToAcademyNow(scheduledId,{days:2,status:'planned'});
    await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();await chooseSession();
    const early=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});
-   if(!(await early.isDisabled()))throw new Error('The exact admin-created session must be blocked before its configured window');
+   if(!(await early.isDisabled()))throw new Error('The demo schedule fixture must be blocked before its configured window');
    await setSessionRelativeToAcademyNow(scheduledId,{minutes:-5});
    await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();await chooseSession();
    const ready=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});
-   if(await ready.isDisabled())throw new Error('The exact admin-created session must be startable inside its configured window');
+   if(await ready.isDisabled())throw new Error('The demo schedule fixture must be startable inside its configured window');
    await ready.click();await page.getByText('الحصة جارية الآن').waitFor();
    const before=await page.evaluate(id=>({attendance:JSON.parse(localStorage.getItem('ward-attendance-v1')||'[]').filter(row=>row.sessionId===id).length,wird:JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').filter(row=>row.sessionId===id).length}),scheduledId);
    for(const studentId of ['s1','s3','s5']){
@@ -772,7 +793,7 @@ try{
   });
   await logout();
   await loginDemo('الطالب');
-  await check('Admin-created group session is visible to the assigned student',async()=>{
+  await check('Demo schedule fixture is visible to the assigned student',async()=>{
    await page.goto(origin+'/student?tab=classes',{waitUntil:'domcontentloaded'});
    await page.getByText('جلسة اختبار صلاحية الجدولة').first().waitFor();
    const visible=await page.evaluate(title=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').filter(row=>row.title===title&&row.studentIds?.includes('s1')).length,'جلسة اختبار صلاحية الجدولة');
