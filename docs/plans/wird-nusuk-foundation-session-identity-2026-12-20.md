@@ -56,6 +56,7 @@
 - `apps/web/src/design-system.css` (additive semantic token foundation only)
 - `apps/web/src/App.tsx` (typed actor boundary and unified lifecycle gate only)
 - `apps/web/scripts/lesson-detail-contract.test.mjs` (session actor/identity contract coverage)
+- `.github/workflows/live-production-role-mushaf.yml` (add this PR branch to the existing QA-only allowlist so live-production-qa is exercised; deployment workflows and auto-deploy triggers are untouched)
 - `apps/web/scripts/bottom-sheet-contract.test.mjs` (only if existing assertions need additive coverage; no behavior relaxation)
 
 ## Acceptance and evidence
