@@ -1,11 +1,13 @@
 .wird-mushaf-mark{display:inline-grid;place-items:center;width:30px;height:25px;isolation:isolate}
 .wird-mushaf-mark--hero{width:144px;height:116px}
+.wird-mushaf-cover{animation:wird-float 7s ease-in-out infinite}
 .wird-mushaf-page--left{transform-origin:57px 50px;animation:wird-left 5.8s ease-in-out infinite}
 .wird-mushaf-page--right{transform-origin:63px 50px;animation:wird-right 5.8s ease-in-out -2.9s infinite}
 .wird-mushaf-spine{stroke:#d8bd86!important;transform-origin:60px 50px;animation:wird-spine 4.8s ease-in-out infinite}
 .wird-mushaf-ornament{stroke:#b99150!important;animation:wird-ornament 6s ease-in-out infinite}
 .wird-mushaf-base{stroke:#c6a56b!important;animation:wird-base 6.4s ease-in-out infinite}
 .wird-mushaf-bookmark{fill:#d8bd86!important;stroke:#8b6b3e!important;transform-box:fill-box;transform-origin:top;animation:wird-bookmark 4.2s ease-in-out infinite}
+@keyframes wird-float{50%{transform:translateY(-1px)}}
 @keyframes wird-left{50%{transform:rotateY(-10deg)}}
 @keyframes wird-right{50%{transform:rotateY(10deg)}}
 @keyframes wird-spine{50%{transform:scaleY(1.035)}}
