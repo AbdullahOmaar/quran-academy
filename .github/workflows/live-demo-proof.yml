@@ -39,6 +39,21 @@ jobs:
           node --check scripts/live-g3-desktop-english.mjs
           node --check scripts/live-role-screen-matrix.mjs
         working-directory: apps/web
+      - name: Wait for Cloudflare Pages to serve this exact main commit
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          for attempt in {1..60}; do
+            html="$(curl -fsS https://wirdacademy.pages.dev/ || true)"
+            if printf '%s' "$html" | grep -Fq "$EXPECTED_COMMIT"; then
+              echo "Cloudflare Pages serves expected commit $EXPECTED_COMMIT"
+              exit 0
+            fi
+            echo "Waiting for Cloudflare Pages deployment of $EXPECTED_COMMIT ($attempt/60)"
+            sleep 5
+          done
+          echo "Cloudflare Pages did not expose expected commit $EXPECTED_COMMIT within 5 minutes."
+          exit 1
       - name: Schedule a real class and prove teacher attendance, assessment and student homework at 390px
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
