@@ -4,6 +4,7 @@ import { createOperation } from './operations.js'
 import type { AcademyOperation, AcademyOperationType } from './operations.js'
 import { readLanguage } from '../i18n'
 import { isNotificationForAccount } from './notification-badge'
+import { DEFAULT_ACADEMY_TIMEZONE } from './timezone'
 export { academyLocalDateTimeToUtc } from './timezone'
 
 type SyncState = 'not_configured' | 'waiting_for_auth' | 'pending' | 'idle' | 'synced' | 'error'
@@ -1110,8 +1111,7 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
   supabase.schema('quran_academy').from('academies').select('timezone').eq('id',config.academyId).single()
  ]);
  for(const result of [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews,postponements,academy])if(result.error)throw new Error(result.error.message);
- const academyTimezone=String(academy.data?.timezone||'').trim();
- if(!academyTimezone)throw new Error(localized('المنطقة الزمنية للأكاديمية غير مهيأة.','The academy timezone is not configured.'));
+ const academyTimezone=String(academy.data?.timezone||'').trim()||DEFAULT_ACADEMY_TIMEZONE;
  const academyDateTime=(value:string)=>{
   const instant=new Date(value);if(!Number.isFinite(instant.getTime()))throw new Error(localized('موعد الحصة غير صالح.','The class time is invalid.'));
   const parts=new Intl.DateTimeFormat('en-CA',{timeZone:academyTimezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(instant);
