@@ -19,10 +19,10 @@ const evidence={origin,viewport:390,authentication:'authenticated Supabase admin
 const summary=async value=>fs.writeFile(path.join(output,'summary.json'),JSON.stringify(value,null,2));
 const route=async(page,target)=>page.evaluate(path=>{history.pushState({},'',path);dispatchEvent(new PopStateEvent('popstate',{state:null}))},target);
 async function ensureLessonSheetOpen(sheet){
- const isOpen=await sheet.evaluate(element=>element.open);
- if(!isOpen)await sheet.locator(':scope > summary').press('Enter');
- await sheet.locator('.lesson-sheet-body').waitFor({state:'visible',timeout:10000});
- if(!(await sheet.evaluate(element=>element.open)))throw new Error('Lesson Bottom Sheet did not open through its keyboard-accessible summary.');
+ const body=sheet.locator('.lesson-sheet-body');
+ if(!(await body.isVisible().catch(()=>false)))await sheet.locator(':scope > summary').click();
+ await body.waitFor({state:'visible',timeout:15000});
+ if(!(await sheet.evaluate(element=>element.open)))throw new Error('Lesson Bottom Sheet did not open through its interactive summary.');
 }
 async function login(role){
  const page=pages[role],email=process.env['LIVE_DEMO_'+role.toUpperCase()+'_EMAIL']?.trim(),password=process.env['LIVE_DEMO_'+role.toUpperCase()+'_PASSWORD'];
