@@ -26,7 +26,7 @@ Branch: fix/live-role-matrix-followthrough-2026-12-19
 - Run syntax checks and targeted contracts for the changed Playwright scripts/workflow.
 - Trigger the normal automatic Cloudflare Pages deployment through the PR merge; do not disable automatic deploy.
 - Require exact deployed commit/bundle parity.
-- Require successful live 390px and 1440px student/teacher/admin route matrices, direct read-only member profiles, account actions after return, and Bottom Sheet geometry/scroll checks.
+- Require successful live 390px and 1440px student/teacher/admin UI route matrices, direct read-only member profiles, account actions after return, and Bottom Sheet geometry/scroll checks. Authenticated role proof is separately PASS only with owner-managed credentials; otherwise persist `BLOCKED-OWNER` and never claim an authenticated pass.
 - Require live lesson/recitation assessment evidence; if the two-account session identifier is absent, record `BLOCKED-OWNER` with a persisted summary and screenshot, never PASS.
 - Require the workflow outcome summary to match every step outcome; no skipped required check may be represented as success.
 - Keep all work on this single branch until its PR is merged and closed.
