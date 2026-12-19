@@ -271,7 +271,7 @@ test('role route headings, descriptions, placeholders, and accessibility labels 
     "uiText('اكتب رسالتك هنا...','Write your message...')",
     "uiText('اكتب رسالة','Write a message')",
     "uiText('إرسال الرسالة','Send message')",
-    "uiText('إجراءات الحصة وتسجيل الحضور والتسميع','Class actions, attendance, and recitation')",
+    "uiText('إدارة الحصة','Run the lesson')",
     "uiText('حصصي المسندة','My assigned classes')",
     "uiText('قائمة الطلاب','Student list')",
     "uiText('طلابي','My students')",
