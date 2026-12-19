@@ -81,6 +81,7 @@ test('private learning reads wait for restored Supabase auth and live proof matc
 });
 
 test('post-deploy role, Bottom Sheet and lesson checks run independently and all required outcomes gate success', () => {
+  includesAll(matrix, ['const state = document.querySelector(\'.workspace-state\')', 'Authenticated workspace failed to load:', '&& !state'], 'role tour waits for authenticated workspace hydration before inspecting people');
   includesAll(matrix, ['const restoredCard = page.locator(\'.person-profile-card\').first()', "await accountActions.waitFor({ state: 'visible', timeout: 5000 })", "details?.open && details.querySelector('.person-username-editor') && details.querySelector('.person-actions')", 'accountActions.evaluate(element => element.open)'], 'admin profile return rehydrates available account actions without requiring private email data');
   includesAll(bottomSheetMatrix, ["authenticationModes[role.key]='authenticated_supabase'", "authenticationModes[role.key]='BLOCKED-OWNER'", "response.url().includes('/auth/v1/token')", "await logout(page)"], 'live Bottom Sheet matrix separates authenticated proof from UI-only fallback');
   assert.ok(bottomSheetMatrix.includes('.demo-access button') && bottomSheetMatrix.includes('UI-only Bottom Sheet checks continue'), 'missing owner credentials must be explicit while allowing UI geometry coverage');
