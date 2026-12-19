@@ -196,6 +196,9 @@ test('live class scheduling reports form validation and auth state instead of a 
 test('live production proof can run from this PR against the currently deployed base commit',()=>{
  assert.match(liveProofWorkflow,/pull_request:/);
  assert.ok(liveProofWorkflow.includes("github.head_ref == 'fix/live-class-and-mushaf-evidence-2026-12-19'"));
+ assert.ok(liveProofWorkflow.includes("github.head_ref == 'fix/wird-homework-session-evidence-2026-12-19'"));
+ assert.match(liveProofWorkflow,/workflows:\s*\["Live filled demo 390px verification"\]/);
+ assert.doesNotMatch(liveProofWorkflow,/workflows:\s*\["Deploy wirdacademy"\]/);
  assert.match(liveProofWorkflow,/github\.event\.pull_request\.base\.sha/);
  assert.match(liveProofWorkflow,/ref: \$\{\{ github\.event_name == 'pull_request'/);
  assert.match(liveProofWorkflow,/github\.event\.pull_request\.head\.sha/);
@@ -214,4 +217,13 @@ test('admin lesson detail proves read-only meeting status without a join link',(
  assert.match(liveAssessment,/meeting-state-card \.meeting-hidden-state/);
  assert.match(liveAssessment,/!document\.querySelector\('\.meeting-state-card a\.session-join-link'\)/);
  assert.match(liveAssessment,/role\.key==='admin'&&!facts\.adminReadOnly/);
+});
+
+test('live homework assignment is explicitly tied to the same session as its recitation assessment',()=>{
+ assert.match(liveClassProof,/const homeworkTitle='واجب متابعة سورة الفاتحة — '\+created\.id\+' — '\+randomUUID\(\)/);
+ assert.match(liveClassProof,/savedHomeworkRow\.title\.includes\(created\.id\)/);
+ assert.match(liveClassProof,/readHomeworkAssignment\(studentRestRequestContext,\{id:savedHomeworkRow\.id,title:homeworkTitle/);
+ assert.match(liveClassProof,/homeworkAssignment=\{[^\n]*sessionId:created\.id/);
+ assert.match(liveClassProof,/studentHomeworkRlsReadback=\{[^\n]*sessionId:created\.id/);
+ assert.match(liveClassProof,/learningRecordId:evidence\.teacher\.assessment\.learningRecordId/);
 });

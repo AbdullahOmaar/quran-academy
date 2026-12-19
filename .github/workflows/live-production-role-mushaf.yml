@@ -1,7 +1,8 @@
 name: Live production role and Mushaf verification
 on:
   workflow_run:
-    workflows: ["Deploy wirdacademy"]
+    workflows: ["Live filled demo 390px verification"]
+    branches: [main]
     types: [completed]
   pull_request:
     branches: [main]
@@ -13,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   live-production-qa:
-    if: (github.event_name == 'pull_request' && github.head_ref == 'fix/live-class-and-mushaf-evidence-2026-12-19') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    if: (github.event_name == 'pull_request' && (github.head_ref == 'fix/live-class-and-mushaf-evidence-2026-12-19' || github.head_ref == 'fix/wird-homework-session-evidence-2026-12-19')) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
