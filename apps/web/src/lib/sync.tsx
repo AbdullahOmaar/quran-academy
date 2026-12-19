@@ -31,6 +31,7 @@ let activeTypedFlush: Promise<{ state: SyncState; message: string }> | null = nu
 let lastAuthError: string | null = null
 let activeAuthUserId: string | null = null
 let typedFlushTimer: number | null = null
+let flushTypedOutboxAgain = false
 
 function scheduleTypedOutboxFlush(delayMs = 15000): void {
   if (typeof window === 'undefined' || typedFlushTimer !== null) return
@@ -594,35 +595,16 @@ function writeTypedOutbox(items: PendingTypedOperation[]): void {
 /** Queue a versioned command with a stable operation ID. Requires a real signed-in account. */
 export function enqueueAcademyOperation<T>(type: AcademyOperationType, entityId: string, data: T): string | null {
   if (!activeAuthUserId || !readConfig() || typeof window === 'undefined') return null
-  const ownerUserId = activeAuthUserId
   const operation = createOperation({ type, entityId, data }) as AcademyOperation
   const items = readTypedOutbox()
   if (!items.some(item => item.operation.id === operation.id)) {
-    items.push({ operation, authUserId: ownerUserId, accepted: false, attempts: 0 })
+    items.push({ operation, authUserId: activeAuthUserId, accepted: false, attempts: 0 })
     writeTypedOutbox(items)
   }
   window.dispatchEvent(new CustomEvent('ward-typed-outbox'))
-  // Persist first, then attempt delivery. The queue row is never treated as applied.
-  // If a flush started before this operation was enqueued, it may have already
-  // captured an older outbox snapshot. Drain this new operation immediately after
-  // that flush instead of leaving it behind an unrelated retry timer.
-  const inFlight = activeTypedFlush
-  if (inFlight) {
-    const flushNewOperation = () => {
-      const queued = readTypedOutbox().find(item =>
-        item.operation.id === operation.id && item.authUserId === ownerUserId
-      )
-      if (!queued || queued.attempts > 0 || queued.nextAttemptAt || activeAuthUserId !== ownerUserId) return
-      if (typedFlushTimer !== null) {
-        window.clearTimeout(typedFlushTimer)
-        typedFlushTimer = null
-      }
-      void flushTypedOutbox()
-    }
-    void inFlight.then(flushNewOperation, flushNewOperation)
-  } else {
-    void flushTypedOutbox()
-  }
+  // A running flush may have already captured its outbox snapshot.
+  if (activeTypedFlush) flushTypedOutboxAgain = true
+  else void flushTypedOutbox()
   return operation.id
 }
 
@@ -764,6 +746,15 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
       : { state: 'idle' as const, message: localized(localized('لا توجد عمليات معلقة لإرسالها؛ هذا لا يؤكد أن كل بيانات الأكاديمية متزامنة.','There are no pending operations to send. This does not confirm that all academy data is synchronized.'),'There are no pending operations to send. This does not confirm that all academy data is synchronized.') }
   })().finally(() => {
     activeTypedFlush = null
+    if (flushTypedOutboxAgain) {
+      flushTypedOutboxAgain = false
+      if (typeof window !== 'undefined' && typedFlushTimer !== null) {
+        window.clearTimeout(typedFlushTimer)
+        typedFlushTimer = null
+      }
+      void flushTypedOutbox()
+      return
+    }
     const pending = readTypedOutbox().filter(item => item.authUserId === activeAuthUserId)
     const retryable = pending.filter(item => !item.accepted || !item.lastError || Boolean(item.nextAttemptAt))
     if (retryable.length) {
