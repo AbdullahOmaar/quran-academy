@@ -347,7 +347,6 @@ body{font-size:14px;line-height:1.8}
   inset-inline:auto;
   transform:none;
 }
-.app-main>.app-topbar{flex:0 0 auto;width:100%;min-width:0;max-width:none}
 .app-main>.dashboard-content{
   box-sizing:border-box;
   display:block;
