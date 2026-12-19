@@ -511,9 +511,6 @@ body{font-size:14px;line-height:1.8}
 }
 .loader-track{background:rgba(23,75,69,.15)}
 .loader-track i{background:#c6a56b}
-@media(prefers-reduced-motion:reduce){
-  .loader-halo,.loader-track i{animation:none}
-}
 
 
 /* Wird signature loader — transparent page-through treatment */
