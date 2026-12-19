@@ -7,6 +7,7 @@ on:
       - feat/wird-learning-ops-mushaf-2026-12-16
       - feat/learning-mushaf-pricing-mobile-390
       - fix/p3a12-mushaf-postponement-bundle-390
+      - fix/production-qa-yaml-selectors-2026-12-19
   pull_request:
     branches:
       - main
