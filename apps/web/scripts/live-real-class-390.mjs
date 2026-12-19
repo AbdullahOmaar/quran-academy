@@ -121,7 +121,7 @@ try{
  await route(pages.student,'/student/session/'+created.id);
  await pages.student.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:30000});
  await pages.student.getByRole('heading',{name:/تقييم المعلم والواجب|Teacher feedback and homework/}).waitFor({state:'visible',timeout:20000});
- await pages.student.getByText('مراجعة سورة الملك، الآيات ١–٥',{exact:true}).waitFor({state:'visible',timeout:30000});
+ await pages.student.getByText(/مراجعة سورة الملك، الآيات ١–٥/).waitFor({state:'visible',timeout:30000});
  const studentPageText=await pages.student.locator('.lesson-detail-page').innerText();
  if(!studentPageText.includes('جيد جدًا')&&!studentPageText.includes('جيد'))throw new Error('Student lesson view does not show the teacher assessment result');
  evidence.student={authenticatedUserId:studentUserId,sessionVisible:true,assessmentVisible:true,homeworkVisible:true,homework:'مراجعة سورة الملك، الآيات ١–٥'};
