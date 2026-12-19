@@ -178,9 +178,8 @@ jobs:
       - name: Verify audio catalogue queue and no-autoplay at 390px
         run: node scripts/audio-player-visual.mjs
         working-directory: apps/web
-      - name: Prove seeded demo homework visibility for student, teacher and admin at 390px
-        run: node scripts/homework-demo-role-visibility.mjs
-        working-directory: apps/web
+      # The removed seeded-homework script used an orphaned storage key and a non-existent /learning route.
+      # Real class, recitation, assessment and homework flows are exercised by the authenticated lesson and role journeys.
       - name: Verify private profile social posts and video playlist at 390px
         run: node scripts/profile-social.mjs
         working-directory: apps/web

@@ -9,6 +9,7 @@ const workflow = read('../../../.github/workflows/live-production-role-mushaf.ym
 const filledDemoWorkflow = read('../../../.github/workflows/live-filled-demo-390.yml');
 const buildWorkflow = read('../../../.github/workflows/typescript-build.yml');
 const plans = read('../src/PlansAdmin.tsx');
+const app = read('../src/App.tsx');
 const publicSite = read('../src/PublicSiteSections.tsx');
 const bottomSheet = read('../src/bottom-sheet-standard.css');
 const navigation = read('../src/lib/role-navigation.ts');
@@ -43,6 +44,8 @@ test('post-deploy checks require exact commit and persisted owner-blocker eviden
 test('pricing and Bottom Sheet constraints remain intact', () => {
   includesAll(publicSite, ['loadAcademyPlans(true)'], 'public dynamic pricing');
   includesAll(plans, ['loadAcademyPlans()', 'saveAcademyPlan', 'if(demo)return', 'قيد التحديث', 'تعذر حفظ الباقة حاليًا'], 'admin pricing');
+  includesAll(app, ["function isLocalDemoUser(user:User|null|undefined):boolean", "!user.authUserId", "<PlansAdmin people={people} demo={isLocalDemoUser(user)}/>"] , 'only local fixture identities use presentation-only plan mode');
+  assert.ok(!app.includes("<PlansAdmin people={people} demo={user.email.endsWith('@ward.demo')}/>") , 'authenticated Supabase demo accounts must retain real admin plan editing');
   includesAll(bottomSheet, ['overflow-y:auto', 'overscroll-behavior:contain', 'calc(var(--wird-bottom-nav-height) + 2px)', 'body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav', 'z-index:2147483000!important'], 'Bottom Sheet contract');
 });
 test('post-deploy matrix uses actual Supabase Auth for all roles and both viewport sizes', () => {
@@ -70,7 +73,8 @@ test('private learning reads wait for restored Supabase auth and live proof matc
   includesAll(syncClient, ['export async function waitForAcademyAuthSession', 'supabase.auth.getSession()', 'supabase.auth.onAuthStateChange'], 'auth restoration guard');
   includesAll(learningPage, ['await waitForAcademyAuthSession()', 'Promise.allSettled([loadLearningContests()'], 'learning route waits before parallel reads');
   includesAll(syncLearning, ['waitForAcademyAuthSession', 'await waitForAcademyAuthSession();'], 'standalone homework loader guard');
-  includesAll(filledDemo, ['function requestAuthSubject(request)', "Buffer.from(payload,'base64url')", 'requestAuthSubject(response.request())===authUserId', 'Matching authenticated responses'], 'live homework proof binds response to authenticated account');
+  includesAll(syncLearning, ['await waitForAcademyAuthSession()', 'client.auth.getUser()', 'Your authenticated account could not be restored before loading homework'], 'homework read verifies the restored authenticated Supabase user before PostgREST');
+  includesAll(filledDemo, ['function requestAuthSubject(request)', "Buffer.from(payload,'base64url')", 'requestAuthSubject(item.request())===authUserId', 'homework_assignments_with_state', 'no authenticated homework_assignments_with_state request'], 'live homework proof binds request and response diagnostics to the authenticated account');
 });
 
 test('post-deploy role, Bottom Sheet and lesson checks run independently and all required outcomes gate success', () => {

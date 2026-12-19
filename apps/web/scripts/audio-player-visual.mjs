@@ -26,6 +26,8 @@ try{
  await heading.waitFor({state:'visible'});
  const card=page.locator('section').filter({has:heading}).first();
  if(await card.locator('audio').count()!==0)throw new Error('Audio must not autoplay or create a player before the learner explicitly selects a track.');
+ const cardToggle=card.getByRole('button').first();
+ if(await cardToggle.getAttribute('aria-expanded')!=='true')await cardToggle.click();
  if(await card.locator('details.form-disclosure[open]').count())throw new Error('Audio catalogue form must start closed.');
  const playButtons=card.getByRole('button',{name:'تشغيل'});
  if(await playButtons.count()!==2)throw new Error('Expected two synthetic queue items, got '+await playButtons.count());

@@ -74,8 +74,14 @@ export async function saveLearningAudio(input:{title:string;reciter:string;surah
  const {error}=await client.from('recitation_audio').insert({academy_id:academyId,title:input.title.trim(),reciter:input.reciter.trim(),surah_id:input.surahId,riwayah_code:input.riwayahCode,audio_url:url.toString(),duration_seconds:input.durationSeconds,source_name:input.sourceName.trim(),license_note:input.licenseNote.trim(),is_published:input.isPublished,created_by:user.id});if(error)throw new Error(error.message);
 }
 export async function loadLearningHomework():Promise<LearningHomework[]>{
- const {client,academyId}=getLearningContext();
+ // Resolve and verify the caller's JWT before creating the private PostgREST query.
+ // This avoids issuing the view read while Supabase Auth is still restoring the session.
+ const config=readConfig();if(!config)throw new Error(localized('المزامنة التعليمية غير مهيأة في هذه البيئة.','Learning sync is not configured in this environment.'));
+ const client=getClient(config);
  await waitForAcademyAuthSession();
+ const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('تعذر استعادة حسابك قبل تحميل الواجبات. سجّل الدخول مجددًا.','Your authenticated account could not be restored before loading homework. Sign in again.'));
+ const academyId=config.academyId;
  const {data:assignments,error:assignmentError}=await client.from('homework_assignments_with_state').select('id,student_id,teacher_id,title,instructions,due_at,lifecycle_status,academy_timezone,is_late,submission_id,submission_text,attachment_url,submitted_at,submission_status,submission_feedback,submission_version').eq('academy_id',academyId).order('due_at',{ascending:true}).limit(300);
  if(assignmentError)throw new Error(assignmentError.message);
  const assignmentIds=(assignments||[]).map((row:any)=>row.id);

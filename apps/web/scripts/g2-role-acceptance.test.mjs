@@ -53,8 +53,13 @@ test('G2 server policy contracts retain student, teacher and conversation bounda
   assert.ok(operationSql.includes('Teacher one must read only their own conversation messages'), 'Message isolation must be tested under authenticated role')
 })
 
-test('G2 dashboard summaries use role-scoped source records and keep admin metrics visible', () => {
-  assert.ok(app.includes('overview-dashboard-grid'), 'Admin data-backed dashboard grid is missing')
-  for (const token of ["people.filter(p=>p.role==='طالب')","people.filter(p=>p.role==='معلم')","groups.filter(g=>g.status==='active')","sessions.filter(s=>s.status==='completed')"]) assert.ok(app.includes(token), 'Admin dashboard metric must derive from records: '+token)
+test('G2 dashboard summaries use role-scoped source records and keep the compact admin overview useful', () => {
+  const adminStart=app.indexOf('admin-next-session')
+  const adminEnd=app.indexOf("{tab==='people'&&",adminStart)
+  const adminOverview=app.slice(adminStart,adminEnd)
+  assert.ok(adminStart>=0&&adminEnd>adminStart&&adminOverview.includes('compact-stats'), 'Admin compact data-backed overview is missing')
+  for (const token of ['people.length','upcomingAdminSessions.length',"uniquePostponements.filter(r=>r.status==='pending')"]) assert.ok(adminOverview.includes(token), 'Admin compact summary must derive from live records: '+token)
+  assert.ok(adminOverview.indexOf('admin-next-session')<adminOverview.indexOf('compact-stats'), 'The next class must lead the compact admin overview')
+  assert.ok(app.includes('overview-dashboard-grid'), 'Student/teacher role dashboard metrics remain available')
   assert.ok(app.includes('admin-overview'), 'Admin overview route surface is missing')
 })

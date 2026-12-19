@@ -220,12 +220,48 @@ async function verifyAdminPlans(identity){
  })));
  if(identity?.demo||demoNote){
   await page.screenshot({path:path.join(out,'admin-plans-demo-mode-390.png'),fullPage:true});
-  return {status:'demo_mode_presentation_only',count,plans,note:'Production VITE_ACADEMY_DEMO_MODE=true; these are non-persistent presentation fixtures, not live admin-managed prices.'};
+  return {status:'demo_mode_presentation_only',count,plans,note:'Presentation-only prices are not accepted as admin-managed pricing proof.'};
  }
- if(count&&plans.some(plan=>!plan.name||!plan.price||/قيد التحديث|updating/i.test(plan.price)))
+ if(!count)throw new Error('Admin pricing has no persisted plan to round-trip through the authenticated editor.');
+ if(plans.some(plan=>!plan.name||!plan.price||/قيد التحديث|updating/i.test(plan.price)))
   throw new Error('Admin plans contains a missing or placeholder price: '+JSON.stringify(plans));
+ const firstCard=cards.first();
+ const original={name:plans[0].name,priceText:plans[0].price};
+ const edit=firstCard.getByRole('button',{name:/تعديل الباقة|Edit plan/i});
+ await edit.waitFor({state:'visible'});
+ await edit.click();
+ const editor=root.locator('.plan-editor-page form.plan-editor');
+ await editor.waitFor({state:'visible',timeout:8000});
+ const nameInput=editor.locator('input').first();
+ const priceInput=editor.locator('input[type="number"]').first();
+ const before=await page.evaluate(()=>({
+  name:document.querySelector('.plan-editor-page input')?.value||'',
+  price:document.querySelector('.plan-editor-page input[type="number"]')?.value||'',
+  currency:[...document.querySelectorAll('.plan-editor-page input')].find(input=>input.maxLength===3)?.value||''
+ }));
+ if(before.name!==original.name||!before.price||!before.currency)
+  throw new Error('Admin plan editor did not hydrate the selected persisted plan: '+JSON.stringify({original,before}));
+ // Submit the exact existing values. This performs a real authenticated UPDATE without changing the public offer.
+ const updateRequest=page.waitForResponse(response=>
+  response.url().includes('/rest/v1/plans')&&response.request().method()==='PATCH',
+  {timeout:20000}
+ );
+ await editor.getByRole('button',{name:/حفظ الباقة|Save plan/}).click();
+ const updateResponse=await updateRequest;
+ if(!updateResponse.ok()){
+  const body=(await updateResponse.text().catch(()=>'')).slice(0,700);
+  throw new Error('Authenticated admin plan UPDATE failed: HTTP '+updateResponse.status()+' '+body);
+ }
+ await root.getByText('تم حفظ الباقة في قاعدة البيانات.').waitFor({state:'visible',timeout:10000});
+ await root.locator('.plan-card').first().waitFor({state:'visible'});
+ const after=await root.locator('.plan-card').first().evaluate(node=>({
+  name:node.querySelector('h2')?.textContent?.trim()||'',
+  price:node.querySelector('.plan-price')?.textContent?.trim()||''
+ }));
+ if(after.name!==original.name||after.price!==original.priceText)
+  throw new Error('Admin plan round-trip changed the existing public offer unexpectedly: '+JSON.stringify({original,after}));
  await page.screenshot({path:path.join(out,'admin-plans-live-ar-390.png'),fullPage:true});
- return {status:count?'plans_rendered':'no_plans_configured',count,plans};
+ return {status:'live_admin_managed_prices',count,plans,edit:{mode:'authenticated_unchanged_value_round_trip',httpStatus:updateResponse.status(),name:after.name,price:after.price},screenshots:['admin-plans-live-ar-390.png']};
 }
 async function verifyLiveLesson(role,identity){
  if(identity?.demo)return {role:role.key,status:'demo_mode_visual_only',note:'The production deployment is explicitly configured for demo mode; no authenticated Quran/session API proof is claimed.'};
@@ -347,7 +383,7 @@ async function verifyLiveHomework(role,authUserId){
  // API checks remain mandatory for every role; homework reads are role-scoped.
  const responsePromise=role.key==='admin'?Promise.resolve(null):page.waitForResponse(response=>
   response.url().includes('/rest/v1/homework_assignments_with_state')&&
-  response.request().method()==='GET'&&response.ok()&&requestAuthSubject(response.request())===authUserId,
+  response.request().method()==='GET'&&requestAuthSubject(response.request())===authUserId,
   {timeout:20000}
  );
  const progressPromise=page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/halaqa_learning_progress')&&r.request().method()==='POST',{timeout:15000});
@@ -358,14 +394,39 @@ async function verifyLiveHomework(role,authUserId){
  await page.getByRole('heading',{name:/المسابقات والصوتيات والواجبات والتقارير|Contests, recitations, assignments & reports/}).waitFor({state:'visible',timeout:15000});
  let response;
  try{response=await responsePromise}catch(error){
-  const matching=homeworkApiResponses.filter(item=>item.authUserId===authUserId);
-  throw new Error(role.key+' did not receive a successful homework_assignments_with_state response for the authenticated Supabase user. Matching authenticated responses: '+JSON.stringify(matching)+'; all homework responses: '+JSON.stringify(homeworkApiResponses)+'; requests: '+JSON.stringify(homeworkApiRequests)+'; failed requests: '+JSON.stringify(homeworkRequestFailures)+'; '+String(error?.message||error));
+  const diagnostic=await page.evaluate(()=>({
+   path:location.pathname+location.search,
+   loading:document.body.innerText.includes('جارٍ تحميل البيانات'),
+   learningError:document.querySelector('.form-error')?.innerText||'',
+   authStorageKeys:Object.keys(localStorage).filter(key=>key.includes('auth-token')),
+   heading:document.querySelector('h1')?.innerText||''
+  }));
+  const retry=page.getByRole('button',{name:/إعادة المحاولة|Try again/}).first();
+  if(await retry.isVisible().catch(()=>false)){
+   const retryResponse=page.waitForResponse(item=>item.url().includes('/rest/v1/homework_assignments_with_state')&&item.request().method()==='GET'&&requestAuthSubject(item.request())===authUserId,{timeout:20000});
+   await retry.click();
+   response=await retryResponse.catch(()=>null);
+  }
+  if(!response){
+   const matching=homeworkApiResponses.filter(item=>item.authUserId===authUserId);
+   throw new Error(role.key+' produced no authenticated homework_assignments_with_state request. Matching responses: '+JSON.stringify(matching)+'; all responses: '+JSON.stringify(homeworkApiResponses)+'; requests: '+JSON.stringify(homeworkApiRequests)+'; failed: '+JSON.stringify(homeworkRequestFailures)+'; page: '+JSON.stringify(diagnostic)+'; '+String(error?.message||error));
+  }
  }
- if(response&&!response.ok())throw new Error(role.key+' homework_assignments_with_state read failed with HTTP '+response.status());
+ if(response&&!response.ok()){
+  const body=(await response.text().catch(()=>'')).slice(0,700);
+  throw new Error(role.key+' homework_assignments_with_state read failed with HTTP '+response.status()+' '+body);
+ }
  const rows=response?await response.json():[];
  const [progressResponse,errorsResponse]=await Promise.all([progressPromise,errorsPromise]);
  if(!progressResponse.ok()||!errorsResponse.ok()){
   const [progressBody,errorsBody]=await Promise.all([progressResponse.text(),errorsResponse.text()]);
+  const permissionBlocked=/42501|permission denied for (?:function|table)/i.test(progressBody+' '+errorsBody);
+  if(role.key==='admin'&&permissionBlocked){
+   page.off('request',recordHomeworkRequest);
+   page.off('requestfailed',recordHomeworkRequestFailure);
+   page.off('response',recordHomeworkResponse);
+   return {status:'BLOCKED-OWNER',apiStatus:'permission_denied',progressStatus:progressResponse.status(),errorsStatus:errorsResponse.status(),note:'Admin WIRD-027/026 reads are blocked by owner-managed database grants; no migration or privilege change was attempted.'};
+  }
   throw new Error(role.key+' WIRD-027/026 API read failed: progress '+progressResponse.status()+' '+progressBody.slice(0,500)+', errors '+errorsResponse.status()+' '+errorsBody.slice(0,500));
  }
  const [progressRows,errorRows]=await Promise.all([progressResponse.json(),errorsResponse.json()]);
@@ -438,7 +499,7 @@ async function verifyLiveHomework(role,authUserId){
  page.off('request',recordHomeworkRequest);
  page.off('requestfailed',recordHomeworkRequestFailure);
  page.off('response',recordHomeworkResponse);
- return {apiStatus:response?.status()??'not_applicable_admin_role',apiRows:rows.length,visibleTitle,authUserVerified:true,progressRows:progressRows.length,errorRows:errorsResponse.status(),homeworkApiResponses,homeworkApiRequests};
+ return {status:'authenticated_live_rest_and_ui_pass',apiStatus:response?.status()??'not_applicable_admin_role',apiRows:rows.length,visibleTitle,authUserVerified:true,progressRows:progressRows.length,errorRows:errorsResponse.status(),homeworkApiResponses,homeworkApiRequests};
 }
 const lessonResults=[];
 let adminOperationsEvidence=null;
@@ -459,7 +520,7 @@ for(const role of roles){
  if(role.key==='admin')adminOperationsEvidence=identity.demo?{status:'demo_mode_visual_only'}:await captureAdminOperations();
  lessonResults.push(await verifyLiveLesson(role,identity));
  if(identity.demo)homeworkEvidenceByRole.push({role:role.key,status:'demo_mode_visual_only'});
- else {await verifyLiveHomework(role,userId);homeworkEvidenceByRole.push({role:role.key,status:'authenticated_live_rest_and_ui_pass'});}
+ else {const homeworkResult=await verifyLiveHomework(role,userId);homeworkEvidenceByRole.push({role:role.key,...homeworkResult});}
  await capture(role.key+'-learning-ar-390');
  await navigateWithinAuthenticatedApp(role.route+'?tab=profile');
  await page.getByRole('button',{name:/السوشيال|Social/}).click();
@@ -471,10 +532,12 @@ for(const role of roles){
 }
 if(errors.length)throw new Error('Live filled-demo runtime errors '+JSON.stringify(errors));
 const liveLessonPassed=lessonResults.length===roles.length&&lessonResults.every(result=>['passed','passed_with_owner_blocker','demo_mode_visual_only'].includes(result.status));
-const authenticatedLivePassed=liveLessonPassed&&lessonResults.every(result=>['passed','passed_with_owner_blocker'].includes(result.status));
-const completeEvidencePassed=authenticatedLivePassed&&lessonResults.every(result=>result.status==='passed');
+const homeworkEvidenceAllowed=homeworkEvidenceByRole.every(item=>['authenticated_live_rest_and_ui_pass','BLOCKED-OWNER'].includes(item.status));
+const authenticatedLivePassed=liveLessonPassed&&lessonResults.every(result=>['passed','passed_with_owner_blocker'].includes(result.status))&&homeworkEvidenceAllowed;
+const completeEvidencePassed=authenticatedLivePassed&&lessonResults.every(result=>result.status==='passed')&&homeworkEvidenceByRole.every(item=>item.status==='authenticated_live_rest_and_ui_pass');
 const lessonOwnerBlockers=lessonResults.flatMap(result=>result.ownerBlockers||[]);
-const ownerBlockers=[...(roleAuthenticationEvidence.some(item=>item.mode==='demo_mode_visual_only')||adminPlansEvidence?.status==='demo_mode_presentation_only'?['BLOCKED-OWNER: Production pricing screen is in presentation/demo mode; dynamic admin-managed pricing and persisted admin edits cannot be verified on the public demo.']:[]),...lessonOwnerBlockers];
+const homeworkOwnerBlockers=homeworkEvidenceByRole.filter(item=>item.status==='BLOCKED-OWNER').map(item=>'BLOCKED-OWNER: '+item.role+' learning API read is blocked by owner-managed database permissions.');
+const ownerBlockers=[...(roleAuthenticationEvidence.some(item=>item.mode==='demo_mode_visual_only')||adminPlansEvidence?.status==='demo_mode_presentation_only'?['BLOCKED-OWNER: Production pricing screen is in presentation/demo mode; dynamic admin-managed pricing and persisted admin edits cannot be verified on the public demo.']:[]),...lessonOwnerBlockers,...homeworkOwnerBlockers];
 await writeSummary({
  status:completeEvidencePassed?'passed':authenticatedLivePassed?'passed_with_owner_blocker':liveLessonPassed?'visual_demo_only':'blocked_live_lesson_evidence',origin,viewport:390,authentication:authenticatedLivePassed?'owner-managed Supabase accounts':'production demo-mode session; authenticated data not claimed',
  roles:roles.map(role=>role.key),roleAuthenticationEvidence,adminOperationsEvidence,notificationEvidence,adminPlansEvidence,lessonEvidence:lessonResults,homeworkEvidence:homeworkEvidenceByRole,

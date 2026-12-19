@@ -101,7 +101,9 @@ const capture390Route=async(label,route,file)=>{
  if(route==='/teacher?tab=student-evaluations'){const assessmentEntry=page.getByRole('button',{name:/تقييم طالب|Assess a student/}).first();await assessmentEntry.waitFor({state:'visible'});await assessmentEntry.click();await page.locator('.assessment-editor-page .assessment-grid select').first().waitFor({state:'visible'});const opts=await page.locator('.assessment-editor-page .assessment-grid select').first().locator('option').allTextContents();if(!opts.includes('5/5')||!opts.some(v=>/[1-5]\/5/.test(v)))throw new Error('Teacher assessment form must display clear 5/5 score fractions: '+JSON.stringify(opts));}if(route==='/student?tab=evaluations'){const scores=await page.locator('.assessment-scores .score-value').evaluateAll(els=>els.map(el=>({text:el.textContent?.trim(),font:getComputedStyle(el).fontFamily,size:parseFloat(getComputedStyle(el).fontSize),dir:getComputedStyle(el).direction,bidi:getComputedStyle(el).unicodeBidi})));if(scores.some(value=>!/^[1-5]\/5$/.test(value.text||'')||!value.font.includes('DejaVu Sans')||value.size<12||value.dir!=='ltr'||value.bidi!=='isolate'))throw new Error('Student evaluation score fractions must use clear western 5/5 numerals and LTR isolation: '+JSON.stringify(scores));const dates=await page.locator('.review-item .date-value').allTextContents();if(dates.some(value=>!/^[٠-٩]{2}\/[٠-٩]{2}\/[٠-٩]{4}$/.test(value.trim())))throw new Error('Student evaluation dates must share dd/mm/yyyy order: '+JSON.stringify(dates));}if(route==='/teacher?tab=reviews'||route==='/teacher?tab=student-evaluations'){const dates=await page.locator('.review-item .date-value').allTextContents();if(dates.some(value=>!/^[٠-٩]{2}\/[٠-٩]{2}\/[٠-٩]{4}$/.test(value.trim())))throw new Error('Teacher review/assessment cards must use the single dd/mm/yyyy date order: '+JSON.stringify(dates));const fractions=await page.locator('.assessment-scores .score-value').evaluateAll(els=>els.map(el=>({text:el.textContent?.trim(),font:getComputedStyle(el).fontFamily,size:parseFloat(getComputedStyle(el).fontSize),dir:getComputedStyle(el).direction,bidi:getComputedStyle(el).unicodeBidi})));if(fractions.some(value=>!/^[1-5]\/5$/.test(value.text||'')||!value.font.includes('DejaVu Sans')||value.size<12||value.dir!=='ltr'||value.bidi!=='isolate'))throw new Error('Assessment fractions must use clear western 5/5 numerals and left-to-right isolation: '+JSON.stringify(fractions));}if(route==='/admin?tab=people'){
  const firstPersonCard=page.locator('.person-profile-card').first();
  const expectedName=(await firstPersonCard.locator('.person-profile-main b').textContent())?.trim()||'';
- await firstPersonCard.locator('button.person-profile-summary').click();
+ // Wait for the Framer Motion route transition to settle before hitting the overlaid full-card button.
+ await page.waitForTimeout(400);
+ await firstPersonCard.locator('button.person-profile-card-hit').click({force:true,position:{x:18,y:18}});
  await page.locator('.fb-profile').waitFor({state:'visible'});
  const profileName=(await page.locator('.fb-profile .fb-name-line h2').first().textContent())?.trim()||'';
  if(!expectedName||profileName!==expectedName)throw new Error('Admin member card must open the selected member profile directly: '+JSON.stringify({expectedName,profileName}));
@@ -408,7 +410,7 @@ try{
  await page.goto(origin+'/teacher?tab=students',{waitUntil:'domcontentloaded'});
  await check('Student card opens the real academic and social profile; assessment remains a separate action',async()=>{
   const card=page.locator('.student-profile-card').first();
-  await card.locator('.student-profile-average').click();
+  await card.locator('.student-profile-card-hit').click();
   await page.locator('.fb-profile').waitFor({state:'visible'});
   await page.getByRole('heading',{name:'يوسف محمد'}).waitFor();
   if(await page.locator('.student-profile-view').count())throw new Error('The obsolete intermediate student profile page must be removed.');
@@ -438,8 +440,21 @@ try{
  await page.goto(origin+'/teacher/learning',{waitUntil:'domcontentloaded'});
  await page.setViewportSize({width:390,height:844});
  await check('Teacher learning entries and reports are limited to assigned students; report selector excludes unassigned students',async()=>{
-  // LearningModulesPage hydrates its demo fixture in a React effect after navigation.
-  await page.locator('.contest-entry-row').first().waitFor({state:'visible',timeout:8000});
+  // LearningModulesPage hydrates its demo fixture in a React effect after navigation; secondary cards start collapsed.
+  await page.waitForFunction(()=>!document.body.innerText.includes('جارٍ تحميل البيانات'),null,{timeout:15000});
+  const contestCard=page.locator('.learning-module-card').filter({hasText:/مسابقات وتحديات الحفظ|Memorization contests & challenges/}).first();
+  const contestToggle=contestCard.getByRole('button').first();
+  await contestToggle.waitFor({state:'visible'});
+  if(await contestToggle.getAttribute('aria-expanded')!=='true')await contestToggle.click();
+  await page.waitForFunction(()=>document.querySelector('.learning-module-card button[aria-expanded="true"]')!==null);
+  const reportCard=page.locator('.learning-module-card').filter({hasText:/التقارير الدورية|Periodic progress reports/}).first();
+  const reportToggle=reportCard.getByRole('button').first();
+  await reportToggle.waitFor({state:'visible'});
+  if(await reportToggle.getAttribute('aria-expanded')!=='true')await reportToggle.click();
+  await page.locator('.contest-entry-row').first().waitFor({state:'visible',timeout:12000}).catch(async()=>{
+   const state=await page.evaluate(()=>({loading:document.body.innerText.includes('جارٍ تحميل البيانات'),learningStore:localStorage.getItem('ward-loop1304-learning-v1'),session:sessionStorage.getItem('ward-user'),visible:document.body.innerText.slice(-1600)}));
+   throw new Error('Learning fixture did not render a role-scoped contest entry after data hydration: '+JSON.stringify(state));
+  });
   const entries=await page.locator('.contest-entry-row').allTextContents();
   if(entries.length!==1||!entries[0].includes('يوسف محمد')||entries[0].includes('مريم علي'))throw new Error('Teacher contest entries are not assigned-student scoped: '+JSON.stringify(entries));
   if(await page.locator('.contest-entry-row details.form-disclosure').count()!==1)throw new Error('Assigned teacher must receive the review action for the assigned entry only');
@@ -463,8 +478,21 @@ try{
  await page.goto(origin+'/student/learning',{waitUntil:'domcontentloaded'});
  await page.setViewportSize({width:390,height:844});
  await check('Student sees only their own contest entry and periodic report without staff review controls',async()=>{
-  // LearningModulesPage hydrates demo data in an effect after route navigation.
-  await page.locator('.contest-entry-row').first().waitFor({state:'visible',timeout:8000});
+  // LearningModulesPage hydrates demo data in an effect after route navigation; secondary cards start collapsed.
+  await page.waitForFunction(()=>!document.body.innerText.includes('جارٍ تحميل البيانات'),null,{timeout:15000});
+  const contestCard=page.locator('.learning-module-card').filter({hasText:/مسابقات وتحديات الحفظ|Memorization contests & challenges/}).first();
+  const contestToggle=contestCard.getByRole('button').first();
+  await contestToggle.waitFor({state:'visible'});
+  if(await contestToggle.getAttribute('aria-expanded')!=='true')await contestToggle.click();
+  await page.waitForFunction(()=>document.querySelector('.learning-module-card button[aria-expanded="true"]')!==null);
+  const reportCard=page.locator('.learning-module-card').filter({hasText:/التقارير الدورية|Periodic progress reports/}).first();
+  const reportToggle=reportCard.getByRole('button').first();
+  await reportToggle.waitFor({state:'visible'});
+  if(await reportToggle.getAttribute('aria-expanded')!=='true')await reportToggle.click();
+  await page.locator('.contest-entry-row').first().waitFor({state:'visible',timeout:12000}).catch(async()=>{
+   const state=await page.evaluate(()=>({loading:document.body.innerText.includes('جارٍ تحميل البيانات'),learningStore:localStorage.getItem('ward-loop1304-learning-v1'),session:sessionStorage.getItem('ward-user'),visible:document.body.innerText.slice(-1600)}));
+   throw new Error('Learning fixture did not render a role-scoped contest entry after data hydration: '+JSON.stringify(state));
+  });
   await page.locator('.periodic-report-row').first().waitFor({state:'visible',timeout:8000});
   const entries=await page.locator('.contest-entry-row').allTextContents();
   if(entries.length!==1||!entries[0].includes('يوسف محمد')||entries[0].includes('مريم علي'))throw new Error('Student contest entries are not self-only: '+JSON.stringify(entries));
@@ -536,18 +564,26 @@ try{
  await logout();
 
  await loginDemo('الأدمن');
- await check('Admin demo login and dashboard with stats-first compact overview',async()=>{
+ await check('Admin demo login and dashboard with next-class-first compact overview',async()=>{
   await page.locator('.compact-heading h1').filter({hasText:'نظرة عامة'}).waitFor();
   const pendingValue=await page.locator('.admin-overview .compact-stats article:nth-child(3) b').textContent();
   if(pendingValue?.trim()!=='١')throw new Error('One seeded pending postponement must render as Arabic one ١, received: '+pendingValue);
-  const order=await page.locator('.admin-overview').evaluate(root=>['.compact-stats','.compact-focus'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
-  if(order.some(index=>index<0)||!(order[0]<order[1]))throw new Error('Admin overview must prioritize stats before the next item: '+JSON.stringify(order));
+  const order=await page.locator('.admin-overview').evaluate(root=>['.compact-focus.admin-next-session','.compact-stats'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
+  if(order.some(index=>index<0)||!(order[0]<order[1]))throw new Error('Admin overview must prioritize the next class before secondary statistics: '+JSON.stringify(order));
   if(await page.locator('.admin-overview .compact-admin-actions').count())throw new Error('Duplicate admin shortcuts must stay out of the overview; use the single operations entrypoint.');
  });
  await page.goto(origin+'/admin/learning',{waitUntil:'domcontentloaded'});
  await page.setViewportSize({width:390,height:844});
  await check('Academy admin sees all contest entries and periodic reports within the academy',async()=>{
-  // The admin route also hydrates the demo learning fixture asynchronously.
+  // Learning cards are collapsed by default for every role; expand both sections before asserting their scoped rows.
+  const adminContestCard=page.locator('.learning-module-card').filter({hasText:/مسابقات وتحديات الحفظ|Memorization contests & challenges/}).first();
+  const adminContestToggle=adminContestCard.getByRole('button').first();
+  await adminContestToggle.waitFor({state:'visible'});
+  if(await adminContestToggle.getAttribute('aria-expanded')!=='true')await adminContestToggle.click();
+  const adminReportCard=page.locator('.learning-module-card').filter({hasText:/التقارير الدورية|Periodic progress reports/}).first();
+  const adminReportToggle=adminReportCard.getByRole('button').first();
+  await adminReportToggle.waitFor({state:'visible'});
+  if(await adminReportToggle.getAttribute('aria-expanded')!=='true')await adminReportToggle.click();
   await page.locator('.contest-entry-row').first().waitFor({state:'visible',timeout:8000});
   await page.locator('.contest-entry-row').nth(1).waitFor({state:'visible',timeout:8000});
   await page.locator('.periodic-report-row').first().waitFor({state:'visible',timeout:8000});

@@ -1288,7 +1288,12 @@ export async function loadLearningAssessments(studentId?:string):Promise<Learnin
  return (data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,createdAt:r.created_at,overallScore:r.overall_score===null?null:Number(r.overall_score)}));
 }
 export async function loadLearningAssessmentErrors(studentId?:string):Promise<LearningAssessmentError[]>{
- const {client,academyId}=getLearningContext();let query=client.from('assessment_errors')
+ const {client,academyId}=getLearningContext();
+ // Private PostgREST reads must not race Supabase's persisted-session restoration.
+ await waitForAcademyAuthSession();
+ const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('تعذر استعادة حسابك قبل تحميل أخطاء التسميع. سجّل الدخول مجددًا.','Your authenticated account could not be restored before loading recitation errors. Sign in again.'));
+ let query=client.from('assessment_errors')
   .select('id,assessment_id,surah_id,ayah_number,error_category,repeat_count,correction_plan,student_feedback,created_at,recitation_assessments!inner(student_id)')
   .eq('academy_id',academyId).order('created_at',{ascending:false}).limit(300);
  if(studentId)query=query.eq('recitation_assessments.student_id',studentId);
@@ -1379,6 +1384,10 @@ export async function loadLearningSessionOptions():Promise<LearningSessionSummar
 }
 export async function loadHalaqaLearningProgress():Promise<HalaqaLearningProgress[]>{
  const {client}=getLearningContext();
+ // This security-invoker RPC is private to authenticated academy members.
+ await waitForAcademyAuthSession();
+ const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('تعذر استعادة حسابك قبل تحميل تقدم الحلقة. سجّل الدخول مجددًا.','Your authenticated account could not be restored before loading halaqa progress. Sign in again.'));
  const {data,error}=await client.rpc('halaqa_learning_progress');
  if(error)throw new Error(error.message);
  return (data||[]).map((r:any)=>({halaqaId:r.halaqa_id,halaqaName:r.halaqa_name,studentId:r.student_id,

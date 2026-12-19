@@ -262,7 +262,7 @@ assert.ok(app.includes("entries.length?entries.map((x,i)=>") && app.includes("'W
 assert.ok(app.includes("chats.length?<div className=\"admin-chat-list\"") && app.includes("'No conversations yet'"),'Admin chat must show a designed empty state.');
 assert.ok(app.includes("setNotificationSyncError(uiText('تعذرت مزامنة الإشعارات حاليًا.") && !app.includes("setNotificationSyncError(error instanceof Error?error.message"),'Notification sync failures must not expose raw backend errors.');
 console.log('PASS: teacher student progress and journal review empty state remain teacher-scoped.');
-assert.ok(app.includes("people.length?people.map(p=><article className=\"person-profile-card\"") && app.includes("'No users yet'"),'Admin users must show a designed empty state.');
+assert.ok(app.includes("people.length?people.map(p=><article className=\"person-profile-card person-profile-card--interactive\"") && app.includes("'No users yet'"),'Admin users must show a designed empty state.');
 assert.ok(app.includes("groups.length?groups.map(g=><article className=\"group-card\"") && app.includes("'No groups yet'"),'Admin groups must show a designed empty state.');
 assert.ok(app.includes("<Empty title={uiText('لا يوجد مستخدمون بعد','No users yet')}") && app.includes("<Empty title={uiText('لا توجد حلقات بعد','No groups yet')}") ,'Admin empty states must use the shared accessible Empty component rather than inline placeholder text.');
 
@@ -449,7 +449,7 @@ assert.ok(app.indexOf('className="top-actions"')<app.indexOf('className="top-ava
 
 // Owner UX directive: every screen form is a closed-by-default disclosure.
 assert.ok((app.match(/<details className="form-disclosure"><summary>[^<]+<\/summary><form/g)||[]).length>=8&&!app.includes('إظهار النموذج')&&app.includes('<form className="login-card" onSubmit={submit}>')&&app.includes('<form className="chat-compose"')&&styles.includes('.form-disclosure>summary')&&styles.includes('.form-disclosure[open][data-os223-presentation]'),'Named forms are closed by default; the teacher availability editor is a dedicated page, while login and chat remain open.');
-assert.ok((app.match(/overview-dashboard-grid/g)||[]).length>=3&&styles.includes('.overview-dashboard-card'),'Student, teacher and admin overview pages must render real, spaced dashboard metric cards.');
+assert.ok((app.match(/overview-dashboard-grid/g)||[]).length>=2&&styles.includes('.overview-compact')&&app.includes('admin-next-session')&&app.includes('<Button onClick={()=>setTab(\'people\')}>')&&app.includes('compact-stats'),'Student and teacher retain dashboard metric grids while the admin overview uses a compact next-class-first layout with one primary action.');
 assert.ok(!app.includes('overview-profile-card')&&app.includes('drawer-profile-link')&&app.includes('roleHomes[user.role]}?tab=profile'),'Duplicate general-information cards are removed; the drawer identity card is the profile entrypoint.');
 assert.ok(app.includes('person-profile-card')&&app.includes('student-profile-card')&&styles.includes('.person-profile-summary{width:100%')&&app.includes('person-profile-actions-disclosure')&&styles.includes('.student-profile-summary{width:100%'),'Teacher and admin member cards must provide direct profile entry while keeping separate account actions.');
 assert.ok(app.includes('onClick={()=>setSelectedPerson(p)}')&&app.includes('AcademicProfile role={selectedPerson.role===')&&!app.includes('StudentProfileView'),'Admin member cards open the real profile directly; the intermediate page is removed.');

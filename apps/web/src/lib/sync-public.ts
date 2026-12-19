@@ -1,4 +1,4 @@
-import { getClient, localized, readConfig } from './sync'
+import { getClient, localized, readConfig, waitForAcademyAuthSession } from './sync'
 
 export type PublicInquiry={id:string;requestType:'placement'|'contact';fullName:string;contact:string;requestedLevel:'beginner'|'intermediate'|'advanced'|null;message:string;status:'pending'|'contacted'|'reviewed'|'closed';reviewedBy:string|null;reviewedAt:string|null;createdAt:string};
 export type PublicHomeDailyEvent={eventDate:string;eventKey:'home_view'|'login_cta'|'placement_start'|'placement_submit'|'contact_submit'|'faq_open'|'plan_interaction';eventCount:number};
@@ -44,6 +44,7 @@ export type AcademyPlan = {id:string;name:string;description:string;billingMode:
 export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
  const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
  const client=getClient(config);
+ if(!activeOnly){await waitForAcademyAuthSession();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول لإدارة الباقات.','Sign in to manage academy plans.'));}
  const {data,error}=activeOnly
   ? await client.rpc('public_academy_plans',{p_academy_slug:'wird-academy'})
   : await client.from('plans').select('id,name,description,billing_mode,price,currency,sessions_included,duration_days,services,features,is_active,is_featured,sort_order').eq('academy_id',config.academyId).order('sort_order').order('created_at');
@@ -54,7 +55,7 @@ export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
 }
 export async function saveAcademyPlan(input:Omit<AcademyPlan,'id'> & {id?:string}):Promise<void>{
  const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
- const client=getClient(config);const row={academy_id:config.academyId,name:input.name.trim(),description:input.description.trim(),billing_mode:input.billingMode,price:input.price,currency:input.currency,sessions_included:input.sessionsIncluded,duration_days:input.durationDays,services:input.services,features:input.features,is_active:input.isActive,is_featured:input.isFeatured,sort_order:input.sortOrder,updated_at:new Date().toISOString()};
+ const client=getClient(config);await waitForAcademyAuthSession();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول لإدارة الباقات.','Sign in to manage academy plans.'));const row={academy_id:config.academyId,name:input.name.trim(),description:input.description.trim(),billing_mode:input.billingMode,price:input.price,currency:input.currency,sessions_included:input.sessionsIncluded,duration_days:input.durationDays,services:input.services,features:input.features,is_active:input.isActive,is_featured:input.isFeatured,sort_order:input.sortOrder,updated_at:new Date().toISOString()};
  const {error}=input.id?await client.from('plans').update(row).eq('id',input.id).eq('academy_id',config.academyId):await client.from('plans').insert(row);
  if(error)throw new Error(error.message);
 }
@@ -70,7 +71,7 @@ export async function consumeAcademySession(studentId:string,sessionId?:string):
 }
 export async function loadAcademySubscriptions():Promise<Array<{id:string;studentId:string;planId:string;planName:string;studentName:string;status:string;startsOn:string;endsOn:string|null;sessionsRemaining:number|null;sessionsTotal:number|null}>>{
  const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
- const client=getClient(config);const [subs,students,plans]=await Promise.all([
+ const client=getClient(config);await waitForAcademyAuthSession();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول لعرض الاشتراكات.','Sign in to view academy subscriptions.'));const [subs,students,plans]=await Promise.all([
   client.from('subscriptions').select('id,student_id,plan_id,status,starts_on,ends_on,sessions_remaining,sessions_total').eq('academy_id',config.academyId).order('created_at',{ascending:false}),
   client.from('students').select('id,membership_id').eq('academy_id',config.academyId),
   client.from('plans').select('id,name').eq('academy_id',config.academyId)

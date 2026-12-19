@@ -3,11 +3,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const plans = readFileSync(new URL('../src/PlansAdmin.tsx', import.meta.url), 'utf8')
+const sheetStyles = readFileSync(new URL('../src/styles/04-social-learning-and-bottom-sheets.css', import.meta.url), 'utf8')
 const mushaf = readFileSync(new URL('../src/LiveMushafPanel.tsx', import.meta.url), 'utf8')
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 const livePostponement = readFileSync(new URL('live-postponement-390.mjs', import.meta.url), 'utf8')
 const workflow = readFileSync(new URL('../../../.github/workflows/typescript-build.yml', import.meta.url), 'utf8')
 const liveFilledWorkflow = readFileSync(new URL('../../../.github/workflows/live-filled-demo-390.yml', import.meta.url), 'utf8')
+const liveFilledScript = readFileSync(new URL('live-filled-demo-390.mjs', import.meta.url), 'utf8')
 
 test('admin can manage publication, but unapproved zero prices never reach the public homepage', () => {
   assert.match(plans, /isActive:false/)
@@ -19,6 +21,15 @@ test('admin can manage publication, but unapproved zero prices never reach the p
   assert.match(plans, /saveAcademyPlan/)
   assert.match(plans, /loadAcademyPlans/)
 })
+
+test('admin learning API permission gaps are reported as owner blockers without bypassing database security', () => {
+  assert.match(liveFilledScript, /const permissionBlocked=\/42501\|permission denied for \(\?:function\|table\)/i);
+  assert.match(liveFilledScript, /role\.key==='admin'&&permissionBlocked/);
+  assert.match(liveFilledScript, /status:'BLOCKED-OWNER',apiStatus:'permission_denied'/);
+  assert.match(liveFilledScript, /homeworkEvidenceAllowed/);
+  assert.match(liveFilledScript, /homeworkOwnerBlockers/);
+  assert.match(liveFilledScript, /no migration or privilege change was attempted/i);
+});
 
 test('missing owner Mushaf credentials are recorded honestly without failing deployment verification', () => {
   const blocker = liveFilledWorkflow.split('Record authenticated Quran.ws Mushaf owner-secret blocker')[1]?.split('      - ')[0] || ''
@@ -76,7 +87,7 @@ test('live postponement proof uses owner-designated disposable session and verif
   assert.match(liveFilledWorkflow, /LIVE_DEMO_POSTPONEMENT_SESSION_ID: \$\{\{ secrets\.LIVE_DEMO_POSTPONEMENT_SESSION_ID \}\}/)
 })
 
-test('public plans stay dynamic and the crowded admin editor is a dedicated page',()=>{
+test('public plans stay dynamic and the admin editor uses an internally scrolling Bottom Sheet',()=>{
  const publicSite=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
  const publicSync=readFileSync(new URL('../src/lib/sync-public.ts',import.meta.url),'utf8');
  assert.match(publicSite,/loadAcademyPlans\(true\)/);
