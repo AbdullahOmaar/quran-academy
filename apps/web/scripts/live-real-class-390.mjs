@@ -113,6 +113,7 @@ try{
  const recitationSheet=pages.teacher.locator('.lesson-bottom-sheet').filter({hasText:/تسجيل نتيجة التسميع|Record recitation result/}).first();
  await recitationSheet.locator('summary').click();
  const quickRecitation=recitationSheet.locator('.quick-recitation');
+ await quickRecitation.locator('label').filter({hasText:'النتيجة'}).locator('select').selectOption({label:'جيد جدًا'});
  for(const [label,value] of [['الحفظ','5'],['التجويد','5'],['الطلاقة','4'],['التركيز','5']]){
   await quickRecitation.locator('label').filter({hasText:label}).locator('select').selectOption(value);
  }
