@@ -71,9 +71,9 @@ test('private learning reads wait for restored Supabase auth and live proof matc
 
 test('post-deploy role, Bottom Sheet and lesson checks run independently and all required outcomes gate success', () => {
   includesAll(matrix, ['const restoredCard = page.locator(\'.person-profile-card\').first()', "await accountEmail.waitFor({ state: 'visible', timeout: 5000 })", 'accountActions.evaluate(element => element.open)'], 'admin profile return rehydrates account actions before asserting');
-  includesAll(bottomSheetMatrix, ['LIVE_DEMO_${role.key.toUpperCase()}_EMAIL', 'LIVE_DEMO_${role.key.toUpperCase()}_PASSWORD', "response.url().includes('/auth/v1/token')", "await logout(page)"], 'live Bottom Sheet matrix uses real Supabase role sessions');
-  assert.ok(!bottomSheetMatrix.includes('.demo-access button'), 'live Bottom Sheet evidence must not depend on demo quick access');
-  includesAll(workflow, ["id: wait_live", "if: always() && steps.wait_live.outcome == 'success'", 'LIVE_LESSON_ASSESSMENT_OUTCOME', 'ROLE_SCREEN_MATRIX_OUTCOME', "outcomes.live_lesson_assessment === 'success'", "outcomes.role_screen_matrix === 'success'", "outcomes.bottom_sheets === 'success'"], 'independent live outcomes gate');
+  includesAll(bottomSheetMatrix, ["authenticationModes[role.key]='authenticated_supabase'", "authenticationModes[role.key]='BLOCKED-OWNER'", "response.url().includes('/auth/v1/token')", "await logout(page)"], 'live Bottom Sheet matrix separates authenticated proof from UI-only fallback');
+  assert.ok(bottomSheetMatrix.includes('.demo-access button') && bottomSheetMatrix.includes('UI-only Bottom Sheet checks continue'), 'missing owner credentials must be explicit while allowing UI geometry coverage');
+  includesAll(workflow, ["id: wait_live", "if: always() && steps.wait_live.outcome == 'success'", 'LIVE_LESSON_ASSESSMENT_OUTCOME', 'ROLE_SCREEN_MATRIX_OUTCOME', "outcomes.live_lesson_assessment === 'success'", "outcomes.role_screen_matrix === 'success'", "outcomes.bottom_sheets === 'success'", "outcomes.authenticated_role_sessions === 'BLOCKED-OWNER'"], 'independent live outcomes gate');
   const sheetsStep = workflow.split('      - name: Audit interactive Bottom Sheets')[1]?.split('      - name: Prove same Quran word sync')[0] || '';
   includesAll(sheetsStep, ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_ADMIN_EMAIL'], 'Bottom Sheet workflow role credentials');
 });
