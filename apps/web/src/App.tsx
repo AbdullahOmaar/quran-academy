@@ -1029,18 +1029,9 @@ function addGroup(e:FormEvent){
    const students=group?.students?.length?group.students:[student.name];
    const studentIds=group?.studentIds?.length?group.studentIds:[student.id];
    if(hasScheduleConflict(sessions,{teacher:teacher.name,teacherId:teacher.id,students,studentIds,date:sessionDate,time:sessionTime,duration:Number(sessionDuration),academyTimezone:academyTimezone||sessions.find(s=>s.academyTimezone)?.academyTimezone})){setSessionError(uiText('يوجد تعارض زمني مع حصة أخرى للمعلم أو أحد الطلاب المختارين.','The schedule conflicts with another class for the teacher or a selected student.'));return}
-   const sessionId=crypto.randomUUID();const syncSessionIds=Object.fromEntries(studentIds.map((studentId,index)=>[studentId,index===0?sessionId:crypto.randomUUID()]));const sessionTimezone=academyTimezone||sessions.find(s=>s.academyTimezone)?.academyTimezone;const startsAt=sessionTimezone?academyLocalDateTimeToUtc(sessionDate+'T'+sessionTime,sessionTimezone):new Date(sessionDate+'T'+sessionTime+':00').toISOString();const endsAt=new Date(new Date(startsAt).getTime()+Number(sessionDuration)*60000).toISOString();try{
-    const identity=await restoreAcademySession();
-    if(!identity||identity.role!=='admin'||identity.authUserId!==user?.authUserId)throw new Error('Admin identity required');
-   }catch{
-    setSessionError(uiText('تعذر تأكيد جلسة الإدارة؛ لم يتم إنشاء الحصة. سجّل الدخول مرة أخرى وحاول.','Could not verify the admin session; the class was not created. Sign in again and retry.'));
-    return;
-   }
-   const operationIds=studentIds.map(studentId=>enqueueAcademyOperation('session.schedule',syncSessionIds[studentId],{studentId,teacherId:teacher.id,title:sessionTitle.trim(),startsAt,endsAt,mode:sessionMode,meetingUrl:meetingUrl.trim(),meetingProvider}));
-   if(operationIds.some(operationId=>!operationId)){
-    setSessionError(uiText('لم يتم إرسال الحصة إلى الأكاديمية؛ لم تُحفظ. أعد تسجيل الدخول وحاول مرة أخرى.','The class was not sent to the academy and was not saved. Sign in again and retry.'));
-    return;
-   }
+   const sessionId=crypto.randomUUID();const syncSessionIds=Object.fromEntries(studentIds.map((studentId,index)=>[studentId,index===0?sessionId:crypto.randomUUID()]));const sessionTimezone=academyTimezone||sessions.find(s=>s.academyTimezone)?.academyTimezone;const startsAt=sessionTimezone?academyLocalDateTimeToUtc(sessionDate+'T'+sessionTime,sessionTimezone):new Date(sessionDate+'T'+sessionTime+':00').toISOString();const endsAt=new Date(new Date(startsAt).getTime()+Number(sessionDuration)*60000).toISOString();const identity=await restoreAcademySession().catch(()=>null);
+   if(!identity||identity.role!=='admin'){setSessionError(uiText('سجّل الدخول مجددًا.','Sign in again.'));return}
+   if(!studentIds.every(studentId=>enqueueAcademyOperation('session.schedule',syncSessionIds[studentId],{studentId,teacherId:teacher.id,title:sessionTitle.trim(),startsAt,endsAt,mode:sessionMode,meetingUrl:meetingUrl.trim(),meetingProvider}))){setSessionError(uiText('تعذر حفظ الحصة.','Could not save class.'));return}
    setSessions(rows=>[...rows,{id:sessionId,syncSessionIds,title:sessionTitle.trim(),student:students[0],studentId:studentIds[0],students,studentIds,teacher:teacher.name,teacherId:teacher.id,groupId:group?.id,groupName:group?.name,date:sessionDate,time:sessionTime,startsAt,endsAt,duration:Number(sessionDuration),academyTimezone:sessionTimezone,mode:sessionMode,meetingUrl:meetingUrl.trim(),meetingProvider,status:'planned'}]);
    setSessionTitle('');setMeetingUrl('');setMeetingProvider('zoom');setSessionError('');
   }
