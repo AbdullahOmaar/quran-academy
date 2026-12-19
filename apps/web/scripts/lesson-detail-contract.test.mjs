@@ -183,3 +183,9 @@ test('lesson target changes clear pending feedback and quick access remains thre
  assert.match(scenario,/count!==3/);
  assert.match(scenario,/\['الطالب','المعلم','الأدمن'\]/);
 });
+
+test('live class scheduling reports form validation and auth state instead of a silent storage timeout',()=>{
+ assert.match(liveClassProof,/form-error/);
+ assert.match(liveClassProof,/Admin scheduling form rejected/);
+ assert.match(liveClassProof,/scheduleFormDiagnostics/);
+});
