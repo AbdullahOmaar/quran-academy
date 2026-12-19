@@ -85,7 +85,7 @@ test('meeting eligibility maps Auth users to exact active academy student/teache
 test('student gets teacher assessment and homework while teacher gets existing workflow controls',()=>{
  assert.match(app,/تقييم المعلم والواجب/);
  assert.match(app,/Assigned homework/);
- assert.match(app,/TeacherQuickActions teacherId=\{user\.id\}/);
+ assert.match(app,/TeacherQuickActions actor=\{user\}/);
 });
 test('lesson page collapses to one column on mobile',()=>{
  assert.match(styles,/\.lesson-detail-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
@@ -316,4 +316,16 @@ test('local session lifecycle is never exposed to authenticated or non-demo acto
  assert.match(app,/function isLocalDemoUser\(user:User\|null\|undefined\):boolean/);
  assert.match(app,/!user\.authUserId/);
  assert.match(app,/user\.email\.toLowerCase\(\)\.endsWith\('@ward\.demo'\s*\)/);
+});
+
+
+test('teacher class cards route to the canonical lesson screen and cannot mutate lifecycle directly',()=>{
+ const start=app.indexOf('function TeacherPage(');
+ const end=app.indexOf('function AdminPage',start);
+ const teacherPage=app.slice(start,end);
+ assert.match(teacherPage,/to=\{\`\/teacher\/session\/\$\{s\.id\}\`\}/);
+ assert.doesNotMatch(teacherPage,/setSessions\(rows=>rows\.map\(x=>x\.id===s\.id\?\{\.\.\.x,status:'active'\}/);
+ assert.doesNotMatch(teacherPage,/setSessions\(rows=>rows\.map\(x=>x\.id===s\.id\?\{\.\.\.x,status:'completed'\}/);
+ assert.doesNotMatch(teacherPage,/session-control-btn finish/);
+ assert.equal((app.match(/<TeacherQuickActions actor=\{user\}/g)||[]).length,2,'both existing shared component surfaces pass the full actor');
 });
