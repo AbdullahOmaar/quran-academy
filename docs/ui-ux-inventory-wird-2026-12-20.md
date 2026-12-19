@@ -1,0 +1,137 @@
+# Wird internal UI inventory and first-screen scaffold
+
+**Status:** structural inventory only — not a visual approval.
+**Visual reference:** original Nusuk screenshots are still awaited from the owner. No final visual choices are inferred here.
+**Public surface:** public landing/home, login entry and public site sections are out of this redesign scope and must remain unchanged.
+
+## 1. Current route and screen ownership
+
+The route source is the existing React Router tree in `apps/web/src/App.tsx`. Authenticated routes are nested under role-specific `AppShell` instances and `RoleRoute` / `RoleOutlet`. The same lesson route is nested under each role, but content remains role-gated by `SessionDetailPage`.
+
+| Area | Current route / tab | Screen owner | Access intent |
+|---|---|---|---|
+| Student | `/student` | StudentPage overview | Student home |
+| Student | `/student?tab=calendar` | StudentPage calendar | Own schedule |
+| Student | `/student?tab=classes` | StudentPage classes | Own classes |
+| Student | `/student?tab=journal` | StudentPage journal | Own Wird records |
+| Student | `/student?tab=evaluations` | StudentPage evaluations | Own results |
+| Student | `/student?tab=payments` | StudentPage payments | Own payment records |
+| Student | `/student?tab=certificates` | StudentPage certificates | Own certificates |
+| Student | `/student?tab=chat` | StudentPage chat | Account-scoped teacher conversation |
+| Student | `/student/learning` | LearningModulesPage | Student learning |
+| Student | `/student/session/:sessionId` | SessionDetailPage | Assigned student only |
+| Teacher | `/teacher` | TeacherPage overview | Teacher home |
+| Teacher | `/teacher?tab=calendar` | TeacherPage calendar | Assigned schedule |
+| Teacher | `/teacher?tab=students` | TeacherPage students | Assigned students |
+| Teacher | `/teacher?tab=student-evaluations` | TeacherPage evaluations | Teacher assessment workflow |
+| Teacher | `/teacher?tab=postponements` | TeacherPage postponements | Reschedule requests |
+| Teacher | `/teacher?tab=reviews` | TeacherPage reviews | Teacher review workflow |
+| Teacher | `/teacher?tab=chat` | TeacherPage chat | Account-scoped conversations |
+| Teacher | `/teacher/learning` | LearningModulesPage | Teacher learning tools |
+| Teacher | `/teacher/session/:sessionId` | SessionDetailPage | Assigned teacher only |
+| Admin | `/admin` | AdminPage overview | Admin home |
+| Admin | `/admin?tab=plans` | PlansAdmin | Admin-managed dynamic plans/prices |
+| Admin | `/admin?tab=placement` | PlacementRequestsAdmin | Placement requests |
+| Admin | `/admin?tab=home-metrics` | HomeFunnelAdmin | Public funnel metrics |
+| Admin | `/admin?tab=people` | AdminPage people | Member administration |
+| Admin | `/admin?tab=groups` | AdminPage groups | Group administration |
+| Admin | `/admin?tab=calendar` | AdminPage calendar | Academy schedule |
+| Admin | `/admin?tab=sessions` | AdminPage sessions | Session operations, no teacher lifecycle writes |
+| Admin | `/admin?tab=postponements` | AdminPage postponements | Reschedule decisions |
+| Admin | `/admin?tab=records` | AdminPage records | Records review |
+| Admin | `/admin?tab=notifications` | AdminPage notifications | Academy notifications |
+| Admin | `/admin?tab=reports` | AdminPage reports | Reports |
+| Admin | `/admin?tab=payments` | AdminPage payments | Payment administration |
+| Admin | `/admin?tab=certificates` | AdminPage certificates | Certificate administration |
+| Admin | `/admin?tab=chats` | AdminPage chats | Chat oversight |
+| Admin | `/admin/learning` | LearningModulesPage | Admin learning oversight |
+| Admin | `/admin/session/:sessionId` | SessionDetailPage | Read-only session detail |
+
+Drawer and persistent bottom navigation are both derived from `apps/web/src/lib/role-navigation.ts`. A route path must have one canonical descriptor; drawer labels and primary-bar labels may differ without duplicating the destination.
+
+## 2. Shared component inventory
+
+| Layer | Existing source | Reuse rule |
+|---|---|---|
+| Root application / routing | `App.tsx` | Extend current routes and role shells only |
+| Role shell / app bar / drawer / bottom nav | `App.tsx`, `02-role-overviews-and-shell.css` | One shell per authenticated role; drawer remains profile-led |
+| Role navigation data | `lib/role-navigation.ts` | Single route descriptor for drawer and bottom bar |
+| UI tokens and common fields/cards | `design-system.css` | Add semantic tokens; don't append parallel global styling |
+| Role overview / cards | `02-role-overviews-and-shell.css`, `App.tsx` | Keep public home separate; don't clone role pages |
+| Bottom Sheet | `bottom-sheet-standard.css`, existing disclosure/portal components | Use the shared sheet pattern, not another modal system |
+| Profile editor | `App.tsx`, existing profile sheet | Reuse existing profile flow |
+| Academic profile | `components/ProfileAcademicPanel.tsx` | One academic profile surface |
+| Session details | `SessionDetailPage` in `App.tsx` | Shared route; content filtered by actor role and assignment |
+| Teacher class actions | `TeacherQuickActions` in `App.tsx` | One teacher-only action surface |
+| Meeting eligibility | `MeetingJoinControl`, `lib/sync.tsx`, server RPC | Keep join URL server-verified; no URL before eligibility |
+| Icons | `lucide-react` | Existing outline icon set |
+| Motion | `framer-motion` plus existing CSS transitions | Reuse existing dependency; respect reduced motion |
+| Language | `i18n.ts`, `role-navigation.ts` | Central dictionary and RTL/LTR shell |
+| Quran mark / reader | `WirdMushafMark.tsx`, `LiveMushafPanel` | Reuse; no parallel Mushaf component |
+| Dynamic plans | `PlansAdmin.tsx`, `sync-public.ts`, public plan RPC | Existing admin-managed source only; no hardcoded prices |
+
+## 3. Screen anatomy scaffold — not a visual design
+
+This is the first internal screen's *structural* scaffold only. It deliberately does not specify final colors, typography sizes, card radius, shadows, density, illustration, icon sizing or visual treatments. Those are waiting for the Nusuk screenshots.
+
+```text
+Existing AppShell
+├── Existing app bar (identity / notification / language controls)
+├── Existing role navigation (drawer + persistent bottom bar)
+└── Existing route content
+    ├── Screen heading slot
+    │   ├── Screen title
+    │   └── Optional concise context / date
+    ├── Primary context slot
+    │   └── The one item that answers “what needs attention now?”
+    ├── Primary action slot
+    │   └── One next action; no duplicate entry point elsewhere
+    ├── Supporting content slot
+    │   └── Existing role-owned records / lists / states
+    └── Secondary actions slot
+        └── Existing actions only; no parallel workflows
+```
+
+Scaffold constraints:
+- Use the current route's existing screen owner; do not add a duplicate route or new navigation item.
+- The same action must have one canonical entry point. If it belongs to a detail screen, other screens link to that detail rather than duplicating the action.
+- Show one primary action for the screen. Secondary actions remain contextual and subordinate.
+- Use real records and the existing loading/empty/error/«قريبًا» states; do not add invented sample business data.
+- At 390px, content is a single readable column and never under the persistent navigation. At 1440px, use existing content bounds and grid primitives only after visual reference is approved.
+- Keep Arabic RTL and English LTR, light and dark themes.
+- Do not redesign the public landing/home in this phase.
+
+## 4. Bottom Sheet interaction contract
+
+Short forms:
+- Closed by default.
+- Trigger name clearly describes the form/action.
+- Opens from the bottom, full viewport width.
+- Backdrop is separate from the sheet and the body is locked while open.
+- Sheet ends at least 2px above the persistent bottom navigation; the navigation remains visible and interactive.
+- Long form content scrolls inside the sheet with contained overscroll.
+- Escape/close path and focus behavior must remain keyboard/screen-reader accessible.
+- No route-transition ancestor may redefine the fixed viewport containing block.
+
+Crowded forms:
+- Use a dedicated page instead of forcing a long or complex editor into a sheet.
+- Page navigation must retain a clear return path and preserve draft state where already supported.
+
+Existing contract sources:
+- `apps/web/src/bottom-sheet-standard.css`
+- `apps/web/scripts/bottom-sheet-contract.test.mjs`
+- `apps/web/scripts/scenario-flow.mjs`
+- `apps/web/scripts/role-bottom-sheet-matrix.mjs`
+
+## 5. Navigation and one-entry-point rules
+
+- `role-navigation.ts` remains the single canonical list of destinations for drawer and bottom bar.
+- Do not add a second route for an existing action.
+- Do not expose the same mutation from both a list card and a profile card. Cards may navigate to the canonical profile/detail; mutation controls stay on their owner screen.
+- Student sees own data; teacher sees assigned students/sessions; admin remains read-only in lesson detail for teacher/student lifecycle actions.
+- Do not add a parent/guardian role or new global menu item.
+- Do not alter the approved public home or public header.
+
+## 6. Visual approval gate
+
+The original Nusuk screenshots are not present in the project assets inspected for this batch. Once the owner re-uploads them, compare one representative internal screen at 390px and 1440px before choosing final typography, palette nuance, card geometry, spacing density, icon treatment, shadows, or motion. Until then, this scaffold is **not visually approved**.
