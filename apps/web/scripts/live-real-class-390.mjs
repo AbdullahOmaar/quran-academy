@@ -104,11 +104,18 @@ async function waitForRoleSession(page,role,title){
 try{
  const [adminIdentity,teacherIdentity,studentIdentity]=await Promise.all([login('admin'),login('teacher'),login('student')]);
  const adminUserId=adminIdentity.userId;
- let adminRestRequestContext=null;
+ let adminRestRequestContext=null, capturedScheduleOperationId=null;
  pages.admin.on('request',request=>{
   if(request.url().includes('/rest/v1/offline_operations')){
    const headers=request.headers();
    if(headers.authorization&&headers.apikey)adminRestRequestContext={url:request.url(),headers};
+   if(request.method()==='POST'){
+    try{
+     const body=request.postDataJSON(),rows=Array.isArray(body)?body:[body];
+     const row=rows.find(item=>item?.operation_type==='session.schedule'&&item.payload?.data?.title===title);
+     if(row?.client_operation_id)capturedScheduleOperationId=row.client_operation_id;
+    }catch{}
+   }
   }
  });
  await route(pages.admin,'/admin?tab=sessions');
@@ -169,8 +176,10 @@ try{
  },{key:sessionsStorageKey,expected:title},{timeout:20000});
  const created=await pages.admin.evaluate(({key,expected})=>JSON.parse(localStorage.getItem(key)||'[]').find(row=>row.title===expected),{key:sessionsStorageKey,expected:title});
  if(!created?.id||created.studentId!==studentOption||created.teacherId!==teacherOption||created.mode!=='in_person'||created.status!=='planned')throw new Error('Admin session did not preserve the selected student, teacher and schedule: '+JSON.stringify(created));
- const scheduleOperationId=await pages.admin.evaluate(({sessionId,userId})=>{try{return (JSON.parse(localStorage.getItem('ward-typed-outbox-v1')||'[]').find(item=>item.authUserId===userId&&item.operation?.type==='session.schedule'&&item.operation?.entityId===sessionId)||{}).operation?.id||null}catch{return null}},{sessionId:created.id,userId:adminUserId});
- if(!scheduleOperationId)throw new Error('Admin class exists only in the local cache; no authenticated session.schedule operation was queued.');
+ const captureDeadline=Date.now()+20000;
+ while(!capturedScheduleOperationId&&Date.now()<captureDeadline)await new Promise(resolve=>setTimeout(resolve,100));
+ const scheduleOperationId=capturedScheduleOperationId;
+ if(!scheduleOperationId)throw new Error('Admin class exists in the local cache but no authenticated session.schedule POST was observed.');
  evidence.admin={authenticatedUserId:adminUserId,scheduled:true,sessionId:created.id,scheduleOperationId,title:created.title,studentId:studentOption,studentName:(studentName||'').trim(),teacherId:teacherOption,teacherName:(teacherName||'').trim(),startsAt:created.startsAt,endsAt:created.endsAt,duration:created.duration,mode:created.mode,status:created.status};
  // Do not count a local draft as a real class: wait for the trusted worker's applied receipt.
  evidence.admin.scheduleReceipt=await waitForAppliedSchedule(pages.admin,scheduleOperationId,adminUserId,adminRestRequestContext);
