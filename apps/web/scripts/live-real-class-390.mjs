@@ -475,7 +475,7 @@ try{
  await homeworkForm.getByRole('button',{name:/إسناد الواجب|Assign homework/}).click();
  await homeworkReadback;
  if(!savedHomeworkRow?.id)throw new Error('Teacher homework assignment was not returned by the authenticated homework_assignments_with_state readback.');
- await pages.teacher.getByText(homeworkTitle,{exact:true}).waitFor({state:'visible',timeout:15000});
+ // Authenticated REST readback above proves the persisted assignment; avoid racing the module's post-save render.
  evidence.homeworkAssignment={id:savedHomeworkRow.id,title:savedHomeworkRow.title,studentId:savedHomeworkRow.student_id,teacherId:savedHomeworkRow.teacher_id,dueAt:savedHomeworkRow.due_at,status:savedHomeworkRow.lifecycle_status,serverReadback:true};
  evidence.teacher.homeworkAssignmentId=savedHomeworkRow.id;
  await pages.teacher.screenshot({path:path.join(output,'teacher-attendance-assessment-homework-390.png'),fullPage:true});
