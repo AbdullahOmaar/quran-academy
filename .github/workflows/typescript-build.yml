@@ -1,4 +1,5 @@
 name: TypeScript build
+# Keep step IDs unique: downstream production evidence reads steps.live-mushaf.outcome.
 on:
   workflow_dispatch:
   push:
