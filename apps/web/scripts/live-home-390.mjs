@@ -176,7 +176,8 @@ try {
       await button.waitFor({ state: 'visible' });
       await button.click();
       await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 12000 });
-      await page.locator('.app-topbar .top-actions').waitFor({ state: 'visible' });
+      await page.locator('.app-topbar').waitFor({ state: 'visible' });
+      await page.locator('.top-avatar-button').waitFor({ state: 'visible' });
       const routeMetrics = await page.evaluate(() => ({
         width: innerWidth, documentWidth: document.documentElement.scrollWidth,
         bodyWidth: document.body.scrollWidth, route: location.pathname
@@ -228,7 +229,8 @@ try {
       }));
     });
     await page.goto(origin + '/admin?tab=notifications', { waitUntil: 'networkidle', timeout: 45000 });
-    await page.locator('.app-topbar .top-actions').waitFor({ state: 'visible' });
+    await page.locator('.app-topbar').waitFor({ state: 'visible' });
+      await page.locator('.top-avatar-button').waitFor({ state: 'visible' });
     const sendSummary = page.locator('details.form-disclosure > summary').filter({ hasText: 'إرسال إشعار' }).first();
     await sendSummary.waitFor({ state: 'visible' });
     await sendSummary.click();

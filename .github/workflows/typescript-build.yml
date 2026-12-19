@@ -7,6 +7,7 @@ on:
       - feat/wird-learning-ops-mushaf-2026-12-16
       - feat/learning-mushaf-pricing-mobile-390
       - fix/p3a12-mushaf-postponement-bundle-390
+      - fix/production-qa-yaml-selectors-2026-12-19
   pull_request:
     branches:
       - main
@@ -14,7 +15,9 @@ on:
       - feat/profile-account-photo-persistence
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
-  # Let one exact-head browser matrix finish; newer commits must not mask real failures.\n  # This workflow also runs on the single active learning/UI branch for exact-head validation.\n  cancel-in-progress: false
+  # Let one exact-head browser matrix finish; newer commits must not mask real failures.
+  # This workflow also runs on the single active learning/UI branch for exact-head validation.
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-24.04

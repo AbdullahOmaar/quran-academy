@@ -41,7 +41,8 @@ async function login(page, role) {
 }
 async function ready(page) {
   await page.locator('.app-shell').waitFor({ state: 'visible', timeout: 20000 });
-  await page.locator('.app-topbar .top-actions').waitFor({ state: 'visible', timeout: 20000 });
+  await page.locator('.app-topbar').waitFor({ state: 'visible', timeout: 20000 });
+  await page.locator('.top-avatar-button').waitFor({ state: 'visible', timeout: 10000 });
   await page.waitForFunction(() => {
     const loader = document.querySelector('.academy-loader');
     return !loader || getComputedStyle(loader).display === 'none' || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0';
@@ -128,7 +129,9 @@ try {
         const card = page.locator('.student-profile-card').first();
         await card.waitFor({ state: 'visible' });
         const expectedName = (await card.locator('.student-profile-main b').textContent())?.trim() || '';
-        await card.locator('.student-profile-summary').click();
+        const profileEntry = card.locator('button.student-profile-card-hit');
+        await profileEntry.waitFor({ state: 'visible', timeout: 10000 });
+        await profileEntry.click({ force: true, position: { x: 18, y: 18 } });
         await page.locator('.fb-profile').waitFor({ state: 'visible' });
         const profileName = (await page.locator('.fb-profile .fb-name-line h2').first().textContent())?.trim() || '';
         if (!expectedName || profileName !== expectedName) throw new Error('Teacher student card did not open the selected real profile: ' + JSON.stringify({ expectedName, profileName }));
