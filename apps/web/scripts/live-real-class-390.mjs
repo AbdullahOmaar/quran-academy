@@ -241,8 +241,12 @@ try{
  const teacherUserId=teacherIdentity.userId;
  await waitForRoleSession(pages.teacher,'teacher',title);
  await route(pages.teacher,'/teacher/session/'+created.id);
- await pages.teacher.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:30000});
- if(!(await pages.teacher.locator('.lesson-detail-hero').innerText()).includes(title))throw new Error('Teacher cannot open the admin-scheduled class');
+ try{
+  await pages.teacher.waitForFunction(expected=>{const hero=document.querySelector('.lesson-detail-hero');return Boolean(hero&&(hero.innerText||'').includes(expected))},title,{timeout:30000});
+ }catch(error){
+  const diagnostic=await pages.teacher.evaluate(()=>({url:location.href,language:localStorage.getItem('ward-language-v1')||'ar',hero:document.querySelector('.lesson-detail-hero')?.innerText||'',bodyText:(document.body.innerText||'').slice(0,1600)}));
+  throw new Error('Teacher cannot open the admin-scheduled class: '+JSON.stringify(diagnostic)+'; '+error.message);
+ }
  const quick=pages.teacher.locator('.teacher-quick-actions');
  await quick.waitFor({state:'visible'});
  const start=quick.locator('.quick-start-btn');
@@ -335,8 +339,12 @@ try{
  const studentUserId=studentIdentity.userId;
  await waitForRoleSession(pages.student,'student',title);
  await route(pages.student,'/student/session/'+created.id);
- await pages.student.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:30000});
- if(!(await pages.student.locator('.lesson-detail-hero').innerText()).includes(title))throw new Error('Student cannot open the admin-scheduled class');
+ try{
+  await pages.student.waitForFunction(expected=>{const hero=document.querySelector('.lesson-detail-hero');return Boolean(hero&&(hero.innerText||'').includes(expected))},title,{timeout:30000});
+ }catch(error){
+  const diagnostic=await pages.student.evaluate(()=>({url:location.href,language:localStorage.getItem('ward-language-v1')||'ar',hero:document.querySelector('.lesson-detail-hero')?.innerText||'',bodyText:(document.body.innerText||'').slice(0,1600)}));
+  throw new Error('Student cannot open the admin-scheduled class: '+JSON.stringify(diagnostic)+'; '+error.message);
+ }
 
  // The student can independently see the teacher-recorded attendance and assessment
  // in the profile's academic record, even though the lesson detail is a read-only view.
