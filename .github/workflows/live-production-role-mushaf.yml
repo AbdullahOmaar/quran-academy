@@ -3,21 +3,23 @@ on:
   workflow_run:
     workflows: ["Deploy wirdacademy"]
     types: [completed]
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: wird-live-production-qa-${{ github.event.workflow_run.head_sha }}
+  group: wird-live-production-qa-${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
   cancel-in-progress: false
 jobs:
   live-production-qa:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    if: (github.event_name == 'pull_request' && github.head_ref == 'fix/live-class-and-mushaf-evidence-2026-12-19') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -32,7 +34,7 @@ jobs:
         run: node scripts/live-production-readiness.mjs
         working-directory: apps/web
         env:
-          CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
+          CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
       - name: Capture student, teacher and admin demo-mode visuals at 390px
         id: roles_390
@@ -215,7 +217,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: live-production-role-mushaf-${{ github.event.workflow_run.head_sha }}
+          name: live-production-role-mushaf-${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
           path: |
             apps/web/artifacts/live-production-readiness/
             apps/web/artifacts/live-filled-demo-390/
