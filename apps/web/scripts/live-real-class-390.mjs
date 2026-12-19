@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
 
 const origin=(process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev').replace(/\/$/,'');
 const output=path.resolve('artifacts/live-real-class-390');
@@ -333,7 +334,7 @@ try{
  const dateField=form.getByLabel('التاريخ');
  const minDate=await dateField.getAttribute('min');
  if(minDate&&local.date<minDate)throw new Error('Academy date unexpectedly precedes the schedule form minimum: '+JSON.stringify({academyDate:local.date,minDate}));
- title='متابعة حفظ سورة الفاتحة — وِرد أكاديمي — '+Date.now();
+ title='متابعة حفظ سورة الفاتحة — وِرد أكاديمي — '+randomUUID();
  await form.getByLabel('الحلقة').selectOption('');
  await form.getByLabel('عنوان الحصة').fill(title);
  await dateField.fill(local.date);
@@ -471,7 +472,7 @@ try{
  await quickRecitation.getByText(receipt,{exact:true}).waitFor({state:'visible',timeout:30000});
  evidence.teacher={authenticatedUserId:teacherUserId,sessionVisible:true,started:true,attendance:{...attendanceReceipt},assessment:{...recitationReceipt,memorization:5,tajweed:5,fluency:4,focus:5,homework:'مراجعة سورة الفاتحة، الآيات ١–٥'}};
  // The recitation note is not a homework assignment. Create a separate normalized assignment through the existing teacher learning UI.
- const homeworkTitle='واجب متابعة سورة الفاتحة — '+Date.now();
+ const homeworkTitle='واجب متابعة سورة الفاتحة — '+randomUUID();
  const due=academyLocalParts(new Date(Date.now()+24*60*60*1000));
  const dueAtLocal=due.date+'T'+due.time;
  // Keep the authenticated SPA session alive; a full document reload here races Supabase auth restoration.
