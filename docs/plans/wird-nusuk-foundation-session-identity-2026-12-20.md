@@ -2,13 +2,13 @@
 
 **Base:** `af60b6df679843f95db10d59ff356d00321c32d3` (main)
 **Working branch:** `feat/wird-nusuk-foundation-session-identity-2026-12-20`
-**Scope:** one consolidated implementation branch. This is a structural/access-control pass only; no visual approval is implied without the owner re-uploading the Nusuk screenshots.
+**Scope:** one consolidated implementation branch. Structural/access-control work plus one screenshot-informed internal visual sample; the sample awaits owner approval before visual rollout.
 
 ## Owner constraints carried into this batch
 
 - Keep the approved public landing/home unchanged.
 - Reuse the current app, role shell, route architecture, design system, icons, motion library, forms and Bottom Sheet implementation. No parallel page, duplicate component or new UI framework.
-- Do not guess the final visual styling. The sample screen is structural scaffolding only until the original Nusuk screenshots arrive.
+- Use the owner-provided Nusuk screenshots as the visual reference. Implement one limited internal screen sample; do not roll it out until the owner approves.
 - Keep every short form in a closed-by-default Bottom Sheet; the sheet rises from the bottom, spans the viewport, scrolls internally, and ends at least 2px above the persistent bottom navigation. Crowded forms remain dedicated pages.
 - Dynamic admin-managed plans/prices remain the only source of truth. Do not change amounts, billing, services or payment data.
 - Unready capabilities use the designed «قريبًا» state, never raw errors.
@@ -43,12 +43,12 @@
 ## Written implementation plan
 
 1. **Screen/component inventory:** record the current route/screen ownership, shared shell, navigation source, reusable components, design styles and existing contract tests. Keep this as a source map, not a speculative visual redesign.
-2. **Token foundation:** inventory and freeze the existing semantic color and typography tokens in the design contract. Map the intended spacing, radius, elevation, motion and layer scales in documentation only. Do not add runtime CSS aliases until the owner-supplied screenshots establish the visual sample and the bundle budget can absorb them; keep all rendered values unchanged.
+2. **Token foundation:** reuse the existing semantic color/type tokens and record spacing/radius/elevation/motion/layer scales in the contract. Do not duplicate token layers. The first sample is deliberately CSS-light and limited to existing lesson-detail selectors to protect bundle budgets.
 3. **Navigation foundation:** document and test that role navigation remains sourced from `role-navigation.ts`, with the current persistent shell and single-entry route ownership. No route duplication and no public-home edits.
 4. **Bottom Sheet foundation:** codify existing behavior in a single contract document and strengthen tests for closed-by-default state, full-width layout, bottom anchoring, >=2px nav clearance, internal scroll, body lock, and full-page fallback for crowded forms. Preserve current implementation.
 5. **P2 session identity hardening:** pass the authenticated actor object into every `TeacherQuickActions` instance, rather than a naked ID. Centralize the local action gate: actor must be role=teacher, match the session's assigned teacher through the existing identity resolver, be an explicitly recognized local demo identity, and satisfy the existing status/time predicate. Authenticated/server-backed sessions continue to show «قريبًا». Remove the separate ClassRow Start/End mutations so class cards only navigate to the canonical lesson detail. Admin, student, unassigned teacher, mismatched identity, invalid status/time, and non-demo local identities must not expose or execute Start/End.
 6. **Tests:** extend the existing lesson/session contract suite with positive and negative actor/assignment cases and verify every current Start/End entrypoint uses the same gate. Keep the existing live class and role journey tests unchanged unless a source-proven failure requires a narrow correction.
-7. **Sample-screen scaffold:** prepare a reusable, non-approved internal-screen composition contract using existing shell primitives only. It may define component slots/regions and responsive constraints; it must not choose final colors, font sizing, card geometry or visual treatments beyond current tokens until the owner supplies Nusuk screenshots.
+7. **Sample-screen scaffold:** apply the Nusuk-informed quiet surfaces, rounded cards, restrained gold separator and existing semantic palette to the existing role-aware SessionDetailPage only. Preserve the shared shell/navigation and all role behavior; gather 390/1440 Arabic/English light/dark screenshots for approval.
 
 ## Files expected to change
 - `docs/plans/wird-nusuk-foundation-session-identity-2026-12-20.md` (this plan and audit record)
@@ -67,8 +67,8 @@
 - Existing Bottom Sheet and role navigation contracts pass; no skipped check is counted as passed.
 - Session tests prove the actor/assignment gate, authenticated/non-demo denial, and absence of raw ClassRow lifecycle mutations; the existing browser journey exercises the assigned local demo teacher inside the allowed window.
 - No Supabase migration, database write, RLS/grant change, deployment workflow change, price change or public landing change.
-- A sample screen is explicitly marked **structural / not visually approved** pending original Nusuk screenshots.
+- The SessionDetailPage is the only Nusuk visual sample and remains pending owner approval; no other internal screen or public surface is redesigned.
 - CI and live-production QA are evaluated on the exact pushed head. No merge/deploy claim is made until separate evidence exists.
 
 ## Deferred visual acceptance
-Original Nusuk screenshots are not present in the project files inspected before this branch. The owner has been asked to re-upload them. Until received, visual sample approval and final UI styling are blocked by design; structural work and non-visual tests proceed.
+Owner-provided original Nusuk screenshots arrived in this conversation. The first sample now uses their green/gold, quiet-surface and rounded-card direction on the existing SessionDetailPage only. Approval and wider rollout remain blocked until the owner reviews 390/1440 screenshots. The public landing/home stays unchanged.
