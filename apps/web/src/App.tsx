@@ -520,7 +520,7 @@ function StudentPage({user,sessions,academyTimezone,assessments,teacherReviews,s
  const nextSession=getUpcomingSessions(mySessions)[0]
  const completedSessions=mySessions.filter(s=>s.status==='completed')
  const myAssessments=assessments.filter(a=>a.studentId===user.id)
- const myWirdEntries=wirdEntries.filter(entry=>personReferenceMatches(entry.student,entry.studentId,user.id,'طالب',people))
+ const myWirdEntries=wirdEntries.filter(entry=>entry.studentId===user.id)
  const myAttendance=attendance.filter(a=>a.studentId===user.id)
  const attendanceRate=myAttendance.length?Math.round(myAttendance.filter(a=>a.status==='present'||a.status==='late').length/myAttendance.length*100):0
  const myPostponements=dedupePostponementRequests(postponements.filter(r=>personReferenceMatches(r.student,r.studentId,user.id,'طالب',people)))
