@@ -542,14 +542,14 @@ try{
  await profile.waitFor({state:'visible',timeout:20000});
  await profile.getByRole('button',{name:/الحضور|Attendance/}).click();
  const attendanceRecords=profile.locator('.fb-profile-records');
- await attendanceRecords.getByText(/حاضر|Present/).waitFor({state:'visible',timeout:20000});
+ await attendanceRecords.getByText(/حاضر|Present/).first().waitFor({state:'visible',timeout:20000});
  const attendanceText=await attendanceRecords.innerText();
  if(!attendanceText.includes(title)||!(/حاضر|Present/.test(attendanceText)))throw new Error('Student profile does not show the teacher-recorded attendance for the scheduled class: '+attendanceText);
  await pages.student.screenshot({path:path.join(output,'student-attendance-profile-390.png'),fullPage:true});
 
  await profile.getByRole('button',{name:/السجل الأكاديمي|Academic record/}).click();
  const academicRecords=profile.locator('.fb-profile-records');
- await academicRecords.getByText(/مراجعة سورة الفاتحة، الآيات ١–٥/).waitFor({state:'visible',timeout:30000});
+ await academicRecords.getByText(/مراجعة سورة الفاتحة، الآيات ١–٥/).first().waitFor({state:'visible',timeout:30000});
  const academicText=await academicRecords.innerText();
  if(!academicText.includes('5/5')&&!academicText.includes('٥/5')&&!academicText.includes('٥/٥'))throw new Error('Student academic record does not show the persisted assessment scores: '+academicText);
  evidence.student={authenticatedUserId:studentUserId,sessionVisible:true,attendanceVisible:true,assessmentVisible:true,homeworkRlsReadback:true,homework:'مراجعة سورة الفاتحة، الآيات ١–٥'};
