@@ -603,7 +603,7 @@ function TeacherAvailabilityEditor({teacherId,enabled}:{teacherId:string;enabled
 }
 function MeetingJoinControl({session,role,presentation='inline'}:{session:SessionRecord;role?:User['role'];presentation?:'inline'|'card'}){
  const [verification,setVerification]=useState<MeetingVerificationState>({verified:false,configured:null,provider:null,joinUrl:null,serverNow:null});
- const [tick,setTick]=useState(0),serverReceivedAt=useRef(0);
+ const [,setTick]=useState(0),serverReceivedAt=useRef(0);
  useEffect(()=>{
   if(session.mode==='in_person'||!isAcademyAuthConfigured())return;
   let active=true;
