@@ -189,9 +189,19 @@ try {
         await restoredCard.waitFor({ state: 'visible', timeout: 10000 });
         const accountActions = restoredCard.locator('.person-profile-actions-disclosure');
         await accountActions.locator(':scope > summary').click();
-        const accountEmail = restoredCard.locator('.person-email');
-        await accountEmail.waitFor({ state: 'visible', timeout: 5000 });
+        await accountActions.waitFor({ state: 'visible', timeout: 5000 });
+        await page.waitForFunction(() => {
+          const details = document.querySelector('.person-profile-card .person-profile-actions-disclosure');
+          return Boolean(details?.open && details.querySelector('.person-username-editor') && details.querySelector('.person-actions'));
+        }, null, { timeout: 5000 });
+        await restoredCard.locator('.person-username-editor').waitFor({ state: 'visible', timeout: 5000 });
+        const independentActions = restoredCard.locator('.person-actions button');
+        if (await independentActions.count() < 2) throw new Error('Admin account actions must retain separate enable/disable and copy-email controls.');
+        await independentActions.first().waitFor({ state: 'visible', timeout: 5000 });
         if (!(await accountActions.evaluate(element => element.open))) throw new Error('Admin account actions disclosure did not remain open after returning from the profile.');
+        // The scoped academy directory intentionally omits email addresses; an empty
+        // .person-email node is not a visibility contract. Verify the controls that are
+        // actually available without widening the directory RPC or exposing PII.
       }
       await page.locator('.top-avatar-button').click();
       await page.locator('#academy-drawer .drawer-logout').click();

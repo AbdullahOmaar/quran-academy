@@ -321,6 +321,18 @@ async function verifyLiveLesson(role,identity){
 async function verifyLiveHomework(role,authUserId){
  if(!authUserId)throw new Error(role.key+' is missing a verified Supabase user id.');
  const homeworkApiResponses=[];
+ const homeworkApiRequests=[];
+ const homeworkRequestFailures=[];
+ const recordHomeworkRequest=request=>{
+  const url=request.url();
+  if(!url.includes('/rest/v1/homework_'))return;
+  homeworkApiRequests.push({path:new URL(url).pathname,method:request.method(),authUserId:requestAuthSubject(request)});
+ };
+ const recordHomeworkRequestFailure=request=>{
+  const url=request.url();
+  if(!url.includes('/rest/v1/homework_'))return;
+  homeworkRequestFailures.push({path:new URL(url).pathname,method:request.method(),authUserId:requestAuthSubject(request),error:request.failure()?.errorText||'request failed'});
+ };
  const recordHomeworkResponse=async response=>{
   const url=response.url();
   if(!url.includes('/rest/v1/homework_'))return;
@@ -328,6 +340,8 @@ async function verifyLiveHomework(role,authUserId){
   if(!response.ok())item.body=(await response.text().catch(()=>'' )).slice(0,500);
   homeworkApiResponses.push(item);
  };
+ page.on('request',recordHomeworkRequest);
+ page.on('requestfailed',recordHomeworkRequestFailure);
  page.on('response',recordHomeworkResponse);
  const responsePromise=page.waitForResponse(response=>
   response.url().includes('/rest/v1/homework_assignments_with_state')&&
@@ -343,7 +357,7 @@ async function verifyLiveHomework(role,authUserId){
  let response;
  try{response=await responsePromise}catch(error){
   const matching=homeworkApiResponses.filter(item=>item.authUserId===authUserId);
-  throw new Error(role.key+' did not receive a successful homework_assignments_with_state response for the authenticated Supabase user. Matching authenticated responses: '+JSON.stringify(matching)+'; '+String(error?.message||error));
+  throw new Error(role.key+' did not receive a successful homework_assignments_with_state response for the authenticated Supabase user. Matching authenticated responses: '+JSON.stringify(matching)+'; all homework responses: '+JSON.stringify(homeworkApiResponses)+'; requests: '+JSON.stringify(homeworkApiRequests)+'; failed requests: '+JSON.stringify(homeworkRequestFailures)+'; '+String(error?.message||error));
  }
  if(!response.ok())throw new Error(role.key+' homework_assignments_with_state read failed with HTTP '+response.status());
  const rows=await response.json();
@@ -419,8 +433,10 @@ async function verifyLiveHomework(role,authUserId){
    await reviewDisclosure.locator('summary').click();
   }
  }
+ page.off('request',recordHomeworkRequest);
+ page.off('requestfailed',recordHomeworkRequestFailure);
  page.off('response',recordHomeworkResponse);
- return {apiStatus:response.status(),apiRows:rows.length,visibleTitle,authUserVerified:true,progressRows:progressRows.length,errorRows:errorRows.length,homeworkApiResponses};
+ return {apiStatus:response.status(),apiRows:rows.length,visibleTitle,authUserVerified:true,progressRows:progressRows.length,errorRows:errorsResponse.status(),homeworkApiResponses,homeworkApiRequests};
 }
 const lessonResults=[];
 let adminOperationsEvidence=null;

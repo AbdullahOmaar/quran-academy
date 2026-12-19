@@ -17,6 +17,16 @@ async function ready(page){
  await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:12000});
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'},null,{timeout:12000});
 }
+async function navigateWithinAuthenticatedApp(page,target){
+ const url=new URL(target,origin);
+ const path=url.pathname+url.search+url.hash;
+ await page.evaluate(nextPath=>{
+  window.history.pushState({},'',nextPath);
+  window.dispatchEvent(new PopStateEvent('popstate',{state:null}));
+ },path);
+ await page.waitForFunction(nextPath=>window.location.pathname+window.location.search+window.location.hash===nextPath,path,{timeout:5000});
+ await ready(page);
+}
 async function login(page,role){
  const email=process.env[`LIVE_DEMO_${role.key.toUpperCase()}_EMAIL`]?.trim();
  const password=process.env[`LIVE_DEMO_${role.key.toUpperCase()}_PASSWORD`];
@@ -56,7 +66,7 @@ for(const viewport of viewports){
  for(const role of roles){
   await login(page,role);
   for(const route of role.routes){
-   await page.goto(origin+route,{waitUntil:'domcontentloaded'});await ready(page);
+   await navigateWithinAuthenticatedApp(page,route);
    const candidates=await page.locator('details.form-disclosure').evaluateAll(nodes=>nodes.map((node,index)=>{
     const form=node.querySelector(':scope > form,:scope > .panel form');
     const summary=node.querySelector(':scope > summary');
