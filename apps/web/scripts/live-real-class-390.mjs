@@ -253,6 +253,26 @@ try{
   await start.first().click();
  }
  await quick.getByText(/الحصة جارية الآن|Class in progress/).waitFor({state:'visible',timeout:10000});
+ let teacherRestRequestContext=null;
+ const capturedActionOperationIds={};
+ pages.teacher.on('request',request=>{
+  if(!request.url().includes('/rest/v1/offline_operations'))return;
+  const headers=request.headers();
+  if(headers.authorization&&headers.apikey)teacherRestRequestContext={url:request.url(),headers};
+  if(request.method()==='POST'){
+   try{
+    const body=request.postDataJSON(),rows=Array.isArray(body)?body:[body];
+    const row=rows.find(item=>['attendance.mark','recitation.submit'].includes(item?.operation_type)&&item.payload?.data?.sessionId===created.id);
+    if(row?.client_operation_id)capturedActionOperationIds[row.operation_type]=row.client_operation_id;
+   }catch{}
+  }
+ });
+ const waitForActionOperation=async kind=>{
+  const deadline=Date.now()+20000;
+  while(!capturedActionOperationIds[kind]&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,100));
+  if(!capturedActionOperationIds[kind])throw new Error('No authenticated '+kind+' operation POST was observed for the newly scheduled session.');
+  return capturedActionOperationIds[kind];
+ };
  const attendanceSheet=pages.teacher.locator('.lesson-bottom-sheet').filter({hasText:/تسجيل حضور الطالب|Record student attendance/}).first();
  await attendanceSheet.locator('summary').click();
  await attendanceSheet.locator('select').selectOption('present');
