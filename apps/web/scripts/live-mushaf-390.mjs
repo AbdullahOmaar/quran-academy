@@ -70,10 +70,12 @@ async function getSessions(role) {
   const responsePromise = page.waitForResponse(response => response.url().includes('/rest/v1/sessions') && response.request().method() === 'GET', { timeout: 30000 })
   await route(page, role === 'student' ? '/student?tab=classes' : '/teacher?tab=calendar')
   await page.evaluate(() => window.dispatchEvent(new Event('ward-workspace-refresh')))
+  await page.waitForFunction(() => Boolean(document.querySelector('.workspace-state')), null, { timeout: 15000 })
   const response = await responsePromise
   if (!response.ok()) throw new Error(`${role} sessions API returned HTTP ${response.status()}`)
   const rows = await response.json()
   if (!Array.isArray(rows)) throw new Error(`${role} sessions API did not return a row array`)
+  await page.waitForFunction(() => !document.querySelector('.workspace-state'), null, { timeout: 60000 })
   return rows
 }
 async function canvasVisible(sheet) {
@@ -82,6 +84,8 @@ async function canvasVisible(sheet) {
 }
 async function openReader(role, sessionId) {
   const page = pages[role]
+  const refreshedSessions = await getSessions(role)
+  if (!refreshedSessions.some(row => row.id === sessionId)) throw new Error(`${role} authenticated session refresh did not include ${sessionId}`)
   await route(page, `/${role}/session/${sessionId}`)
   await page.locator('.lesson-detail-hero').waitFor({ state: 'visible', timeout: 20000 })
   const sheet = page.locator('.live-mushaf-sheet')
@@ -167,9 +171,18 @@ try {
   if (!target) throw new Error('No unselected Quran.ws word hitpoint was available for the live sync test')
   const box = await teacher.canvas.boundingBox()
   if (!box) throw new Error('Teacher Mushaf canvas has no visible bounding box')
-  await pages.teacher.mouse.click(box.x + target.x, box.y + target.y)
-  await pages.teacher.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 12000 })
-  await pages.student.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 12000 })
+  const teacherCanvasSize = await teacher.canvas.evaluate(element => ({ width: element.width, height: element.height, rect: element.getBoundingClientRect().toJSON() }))
+  const clickX = box.x + target.x * box.width / teacherCanvasSize.width
+  const clickY = box.y + target.y * box.height / teacherCanvasSize.height
+  await pages.teacher.mouse.click(clickX, clickY)
+  await pages.teacher.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 25000 }).catch(async error => {
+    const state = await canvasState(teacher.canvas).catch(() => null)
+    throw new Error(`Teacher did not select target Quran word after scaled hitpoint click: ${JSON.stringify({ target, clickX, clickY, before, state, error: error.message })}`)
+  })
+  await pages.student.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 30000 }).catch(async error => {
+    const state = await canvasState(student.canvas).catch(() => null)
+    throw new Error(`Student did not receive teacher's selected Quran word: ${JSON.stringify({ target, teacher: await canvasState(teacher.canvas).catch(() => null), student: state, error: error.message })}`)
+  })
 
   // Remove local cache first so this proves the server-side checkpoint restores the position.
   await pages.teacher.evaluate(id => localStorage.removeItem(`wird-mushaf-position-v2:${id}`), session.id)
