@@ -85,13 +85,13 @@ The current CSS already owns the semantic light/dark palette and type scale. The
 | Quranic typography | Amiri for Quranic text; Alexandria remains the interface family |
 | Existing elevation / fields | `--ui-shadow`, `--field-bg`, `--field-border`, `--field-focus`, `--field-ring`, `--field-disabled` |
 
-Dark values are defined under `:root[data-theme="dark"]`; light values are defined on `:root` in `design-system.css`. The semantic palette and type scale are already implemented. A dedicated spacing/radius/motion/layer token scale is not yet centralized; it is documented as a future contract only and will be finalized after the Nusuk screenshot comparison.
+Dark values are defined under `:root[data-theme="dark"]`; light values are defined on `:root` in `design-system.css`. The semantic palette and type scale are already implemented and the Nusuk references confirm the green/gold direction. A dedicated spacing/radius/motion/layer token scale is not yet centralized; it remains documented only until the sample is approved.
 
-**Bundle gate:** a first additive CSS-token prototype caused the exact-head build to exceed the existing CSS gzip budget by 333 bytes. That runtime CSS addition was reverted; no budget was increased. Keep the token contract here until the visual sample can justify a minimal implementation that stays inside the current budgets.
+**Bundle gate:** a first additive CSS-token prototype caused the existing CSS gzip budget to be exceeded by 333 bytes. That runtime CSS addition was reverted; no budget was increased. The sample reuses existing semantic tokens and adds only screen-scoped selectors.
 
 ## 4. Screen anatomy scaffold — not a visual design
 
-This is the first internal screen's *structural* scaffold only. It deliberately does not specify final colors, typography sizes, card radius, shadows, density, illustration, icon sizing or visual treatments. Those are waiting for the Nusuk screenshots.
+This is the first internal screen's limited visual sample. It applies quiet semantic surfaces, rounded cards and a restrained gold separator, while preserving current typography, icon assets, app shell and behavior.
 
 **Chosen sample surface:** the existing `SessionDetailPage` / `.lesson-detail-page`, because it already expresses the same domain screen for student, assigned teacher and read-only admin without introducing a new route. Its current hero, details/meeting region and role-specific body are the structural source; the sample work will refine that one existing surface first after screenshot comparison, not build a parallel screen.
 
@@ -156,4 +156,4 @@ Existing contract sources:
 
 ## 7. Visual approval gate
 
-The original Nusuk screenshots are not present in the project assets inspected for this batch. Once the owner re-uploads them, compare one representative internal screen at 390px and 1440px before choosing final typography, palette nuance, card geometry, spacing density, icon treatment, shadows, or motion. Until then, this scaffold is **not visually approved**.
+The original Nusuk screenshots were supplied in this conversation. Compare the sample at 390px and 1440px in Arabic/English and light/dark, then request owner approval before extending this design system to any other internal screen. This sample is **not yet approved for rollout**.
