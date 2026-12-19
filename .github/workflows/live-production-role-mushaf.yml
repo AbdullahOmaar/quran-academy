@@ -37,6 +37,22 @@ jobs:
         env:
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+      - name: Build PR preview for candidate live role proofs
+        id: pr_preview
+        if: github.event_name == 'pull_request'
+        run: |
+          npm run build
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/wird-pr-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              echo "PR preview ready at http://127.0.0.1:4173"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/wird-pr-preview.log
+          exit 1
+        working-directory: apps/web
       - name: Capture student, teacher and admin demo-mode visuals at 390px
         id: roles_390
         continue-on-error: true
@@ -94,12 +110,12 @@ jobs:
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
       - name: Schedule a fresh authenticated class and prove teacher/student attendance, assessment and homework
         id: live_real_class
-        if: always() && steps.wait_live.outcome == 'success'
+        if: always() && steps.wait_live.outcome == 'success' && (github.event_name != 'pull_request' || steps.pr_preview.outcome == 'success')
         continue-on-error: true
         run: node scripts/live-real-class-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
@@ -121,11 +137,11 @@ jobs:
       - name: Run authenticated live lesson and recitation assessment at 390px and 1440px
         id: live_lesson_assessment
         continue-on-error: true
-        if: always() && steps.wait_live.outcome == 'success' && steps.live_real_class.outcome == 'success'
+        if: always() && steps.wait_live.outcome == 'success' && steps.live_real_class.outcome == 'success' && (github.event_name != 'pull_request' || steps.pr_preview.outcome == 'success')
         run: node scripts/live-lesson-assessment-e2e.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
@@ -135,12 +151,12 @@ jobs:
           LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id }}
       - name: Prove same Quran word sync across independent teacher and student sessions
         id: mushaf_sync
-        if: always() && steps.wait_live.outcome == 'success' && steps.live_real_class.outcome == 'success'
+        if: always() && steps.wait_live.outcome == 'success' && steps.live_real_class.outcome == 'success' && (github.event_name != 'pull_request' || steps.pr_preview.outcome == 'success')
         continue-on-error: true
         run: node scripts/live-mushaf-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
