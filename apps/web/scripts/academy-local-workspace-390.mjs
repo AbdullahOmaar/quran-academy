@@ -13,8 +13,8 @@ const errors=[]
 page.on('pageerror',error=>errors.push(error.message))
 page.setDefaultTimeout(12000)
 const roles=[
- {role:'student',email:'youssef@ward.demo',path:'/student'},
  {role:'teacher',email:'ahmed@ward.demo',path:'/teacher'},
+ {role:'student',email:'youssef@ward.demo',path:'/student'},
  {role:'admin',email:'admin@ward.demo',path:'/admin'}
 ]
 const openLoginInArabic=async()=>{
@@ -60,8 +60,11 @@ try{
   await page.screenshot({path:path.join(out,item.role+'-learning-progress-390.png'),fullPage:true})
   const planTrigger=page.getByRole('button',{name:/إنشاء خطة لطالب|Create a student plan/}).first()
   if(item.role==='student'){
-   const practice=page.getByRole('heading',{name:/التمرين اليومي|Daily practice/}).locator('..').locator('..').locator('..')
-   await practice.getByRole('button',{name:/أتممت التمرين|Mark as completed/}).first().waitFor({state:'visible'})
+   const practice=page.getByRole('heading',{name:/التمرين اليومي|Daily practice/}).locator('..').locator('..').locator('..').locator('..')
+   const completeButton=practice.getByRole('button',{name:/أتممت التمرين|Mark as completed/}).first()
+   await completeButton.waitFor({state:'visible'})
+   await completeButton.click()
+   await practice.getByText(/مكتمل|Completed/).first().waitFor({state:'visible'})
   }else{
    const practice=page.getByRole('heading',{name:/التمرين اليومي|Daily practice/}).locator('..').locator('..')
    const trigger=practice.getByRole('button',{name:/تحضير تمرين من أحدث تقييم|Prepare from latest assessment/})
@@ -71,9 +74,13 @@ try{
     const exerciseSheet=page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').filter({hasText:/تحضير تمرين يومي|Prepare daily exercise/}).first()
     await exerciseSheet.waitFor({state:'visible'})
     await page.waitForFunction(()=>{const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]'),nav=document.querySelector('.mobile-bottom-nav');return Boolean(sheet&&nav&&sheet.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top+1)})
-    await exerciseSheet.getByRole('button',{name:/اعتماد وإرسال للطالب|Approve & share with student/}).waitFor({state:'visible'})
+    await exerciseSheet.getByLabel(/عنوان التمرين|Exercise title/).fill('Daily review from latest evaluation')
+    await exerciseSheet.getByLabel(/خطوات التمرين|Practice instructions/).fill('Review the marked ayah three times, then recite again using the correction note.')
+    const exerciseMetrics=await page.evaluate(()=>{const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]'),nav=document.querySelector('.mobile-bottom-nav'),form=sheet?.querySelector('form');if(!sheet||!nav||!form)return null;return {bottom:sheet.getBoundingClientRect().bottom,navTop:nav.getBoundingClientRect().top,overflow:getComputedStyle(form).overflowY,overscroll:getComputedStyle(form).overscrollBehavior}})
+    if(!exerciseMetrics||exerciseMetrics.bottom>exerciseMetrics.navTop+1||exerciseMetrics.overflow!=='auto'||!exerciseMetrics.overscroll.includes('contain'))throw new Error('Daily exercise sheet geometry or internal scrolling failed: '+JSON.stringify(exerciseMetrics))
     await page.screenshot({path:path.join(out,'teacher-daily-exercise-sheet-390.png'),fullPage:true})
-    await exerciseSheet.locator('summary').click()
+    await exerciseSheet.getByRole('button',{name:/اعتماد وإرسال للطالب|Approve & share with student/}).click()
+    await exerciseSheet.waitFor({state:'hidden'})
    }
   }
   if(item.role==='student'){
