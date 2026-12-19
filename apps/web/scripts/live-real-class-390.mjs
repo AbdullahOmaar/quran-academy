@@ -185,8 +185,27 @@ try{
    }catch{}
   }
  });
+ let adminAcademyTimezoneResponse=null;
+ pages.admin.on('response',response=>{
+  if(response.url().includes('/rest/v1/academies?')&&response.request().method()==='GET'){
+   adminAcademyTimezoneResponse={status:response.status(),url:response.url()};
+  }
+ });
  const [adminIdentity,teacherIdentity,studentIdentity]=await Promise.all([login('admin'),login('teacher'),login('student')]);
  const adminUserId=adminIdentity.userId;
+ // Login's top bar can render before the authenticated workspace snapshot finishes.
+ // Scheduling before the academies.timezone read resolves makes App.tsx fall back to
+ // the browser timezone, shifting Cairo wall time into a future UTC instant.
+ const timezoneDeadline=Date.now()+60000;
+ while(!adminAcademyTimezoneResponse&&Date.now()<timezoneDeadline)await new Promise(resolve=>setTimeout(resolve,100));
+ if(!adminAcademyTimezoneResponse||adminAcademyTimezoneResponse.status<200||adminAcademyTimezoneResponse.status>=300){
+  throw new Error('Admin academy timezone did not load successfully before scheduling: '+JSON.stringify(adminAcademyTimezoneResponse));
+ }
+ await pages.admin.waitForFunction(()=>{
+  const state=document.querySelector('.workspace-state');
+  if(state?.classList.contains('is-error'))throw new Error('Authenticated admin workspace failed to load: '+(state.innerText||'').slice(0,500));
+  return !state;
+ },null,{timeout:60000});
  await route(pages.admin,'/admin?tab=sessions');
  const disclosure=pages.admin.locator('details.form-disclosure').first();
  await disclosure.locator(':scope > summary').click();
