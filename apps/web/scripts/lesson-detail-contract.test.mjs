@@ -138,7 +138,8 @@ test('admin can inspect a session through a read-only nested detail route',()=>{
  const meetingEnd=app.indexOf('function CalendarView',meetingStart);
  const meeting=app.slice(meetingStart,meetingEnd);
  assert.match(meeting,/allowed=role!=='admin'&&canJoinSession\(session,verification\)/);
- assert.match(meeting,/role==='admin'\?<small>\{label\}<\/small>/);
+ assert.match(meeting,/role==='admin'\?statusText/);
+ assert.match(meeting,/presentation==='card'\?<b>\{label\}<\/b>/);
  assert.match(meeting,/Meeting status only/);
  assert.match(meeting,/متابعة حالة الاجتماع فقط/);
  assert.match(page,/سجل الحضور والتقييمات/);
