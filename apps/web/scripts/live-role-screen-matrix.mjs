@@ -116,7 +116,7 @@ try {
         }
       }
       if (role.key === 'teacher') {
-        await page.goto(origin + '/teacher?tab=students', { waitUntil: 'domcontentloaded' });
+        await navigateWithinAuthenticatedApp(page, '/teacher?tab=students');
         await ready(page);
         const card = page.locator('.student-profile-card').first();
         await card.waitFor({ state: 'visible' });
@@ -147,7 +147,7 @@ try {
         if (!(await card.getByRole('button', { name: /إضافة تقييم|Add assessment/ }).isVisible())) throw new Error('Independent Add assessment action disappeared from the student card.');
       }
       if (role.key === 'admin') {
-        await page.goto(origin + '/admin?tab=people', { waitUntil: 'domcontentloaded' });
+        await navigateWithinAuthenticatedApp(page, '/admin?tab=people');
         await ready(page);
         const card = page.locator('.person-profile-card').first();
         await card.waitFor({ state: 'visible' });
