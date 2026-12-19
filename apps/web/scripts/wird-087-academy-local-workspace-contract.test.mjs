@@ -8,6 +8,7 @@ const timezoneSource = read('../src/lib/timezone.ts')
 const app = read('../src/App.tsx')
 const operations = read('../src/AdminOperationsCenter.tsx')
 const sessions = read('../src/lib/session-utils.ts')
+const sync = read('../src/lib/sync.tsx')
 
 const runtimeFor = async language => {
   const executable = timezoneSource.replace("import { readLanguage } from '../i18n'", `const readLanguage = () => '${language}'`)
@@ -33,6 +34,12 @@ test('missing or invalid academy timezone and malformed instants produce localiz
   assert.equal(en.academyDateLabel('not-a-date', 'Africa/Cairo', 'en'), 'Date unavailable.')
   assert.equal(ar.academyDateLabel(instant, undefined, 'ar'), 'التوقيت غير مهيأ.')
   assert.equal(ar.academyDateLabel(instant, 'Not/A_Timezone', 'ar'), 'التوقيت غير متاح.')
+})
+
+test('the configured Egypt academy has a safe Cairo fallback when its timezone row is empty', () => {
+  assert.ok(timezoneSource.includes("DEFAULT_ACADEMY_TIMEZONE='Africa/Cairo'"))
+  assert.ok(sync.includes("academyTimezone=String(academy.data?.timezone||'').trim()||DEFAULT_ACADEMY_TIMEZONE"))
+  assert.ok(!sync.includes("if(!academyTimezone)throw"))
 })
 
 test('persistent shell, notifications, profile posts, and admin attendance are explicitly academy-local', () => {

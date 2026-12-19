@@ -7,7 +7,7 @@ const sheetStyles = readFileSync(new URL('../src/styles/04-social-learning-and-b
 const mushaf = readFileSync(new URL('../src/LiveMushafPanel.tsx', import.meta.url), 'utf8')
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 const livePostponement = readFileSync(new URL('live-postponement-390.mjs', import.meta.url), 'utf8')
-const workflow = readFileSync(new URL('../../../.github/workflows/typescript-build.yml', import.meta.url), 'utf8')
+const workflow = readFileSync(new URL('../../../.github/workflows/live-demo-proof.yml', import.meta.url), 'utf8')
 const liveFilledWorkflow = readFileSync(new URL('../../../.github/workflows/live-filled-demo-390.yml', import.meta.url), 'utf8')
 const liveFilledScript = readFileSync(new URL('live-filled-demo-390.mjs', import.meta.url), 'utf8')
 const liveRealClass = readFileSync(new URL('live-real-class-390.mjs', import.meta.url), 'utf8')
@@ -32,16 +32,17 @@ test('admin learning API permission gaps are reported as owner blockers without 
   assert.match(liveFilledScript, /no migration or privilege change was attempted/i);
 });
 
-test('production Mushaf proof uses a newly scheduled authenticated class and requires persisted same-word restore', () => {
+test('production proof creates a real class and requires two-account Mushaf restore plus responsive screenshots', () => {
   assert.match(liveRealClass, /إنشاء حصة جديدة/);
   assert.match(liveRealClass, /تسجيل حضور الطالب/);
   assert.match(liveRealClass, /تسجيل نتيجة التسميع/);
   assert.match(liveRealClass, /الواجب القادم/);
   assert.ok(workflow.includes('LIVE_DEMO_MUSHAF_SESSION_ID=$(cat artifacts/live-real-class-390/session-id.txt)'));
-  assert.ok(workflow.includes('Verify the same Quran word syncs across two real accounts on production'));
-  assert.ok(workflow.includes("proof.status !== 'passed'"));
-  assert.ok(workflow.includes('proof.persistedAfterReload !== true'));
-  assert.ok(workflow.includes('Capture deployed production role screens at 1440px'));
+  assert.ok(workflow.includes('Prove same-word Quran Mushaf synchronization across student and teacher accounts'));
+  assert.ok(workflow.includes("mushaf.status !== 'passed'"));
+  assert.ok(workflow.includes('mushaf.persistedAfterReload !== true'));
+  assert.ok(workflow.includes('Verify actionable member cards and simplified role pages at 390px'));
+  assert.ok(workflow.includes('Capture actual production student, teacher and admin screens at 1440px'));
 })
 
 test('admin postponement queue refreshes in the background and exposes read failures', () => {

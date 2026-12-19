@@ -37,7 +37,23 @@ jobs:
           node --check scripts/live-filled-demo-390.mjs
           node --check scripts/live-home-390.mjs
           node --check scripts/live-g3-desktop-english.mjs
+          node --check scripts/live-role-screen-matrix.mjs
         working-directory: apps/web
+      - name: Wait for Cloudflare Pages to serve this exact main commit
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          for attempt in {1..60}; do
+            html="$(curl -fsS https://wirdacademy.pages.dev/ || true)"
+            if printf '%s' "$html" | grep -Fq "$EXPECTED_COMMIT"; then
+              echo "Cloudflare Pages serves expected commit $EXPECTED_COMMIT"
+              exit 0
+            fi
+            echo "Waiting for Cloudflare Pages deployment of $EXPECTED_COMMIT ($attempt/60)"
+            sleep 5
+          done
+          echo "Cloudflare Pages did not expose expected commit $EXPECTED_COMMIT within 5 minutes."
+          exit 1
       - name: Schedule a real class and prove teacher attendance, assessment and student homework at 390px
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
@@ -72,6 +88,17 @@ jobs:
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
         run: node scripts/live-filled-demo-390.mjs
         working-directory: apps/web
+      - name: Verify actionable member cards and simplified role pages at 390px
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+        run: node scripts/live-role-screen-matrix.mjs
+        working-directory: apps/web
       - name: Capture actual production homepage at 390px
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
@@ -99,11 +126,15 @@ jobs:
           const lesson = read('apps/web/artifacts/live-real-class-390/summary.json')
           const mushaf = read('apps/web/artifacts/live-mushaf-390/summary.json')
           const roles = read('apps/web/artifacts/live-filled-demo-390/summary.json')
+          const matrix = read('apps/web/artifacts/live-role-screen-matrix/summary.json')
           if (lesson.status !== 'passed' || !lesson.sessionId || !lesson.teacher?.attendance?.serverReceipt || !lesson.teacher?.assessment?.serverReceipt || !lesson.student?.homeworkVisible) {
             throw new Error('Authenticated real-class evidence is incomplete: ' + JSON.stringify(lesson))
           }
           if (mushaf.status !== 'passed' || mushaf.persistedAfterReload !== true || !mushaf.sessionId || mushaf.selectedWordId !== mushaf.teacher?.selectedWordId || mushaf.selectedWordId !== mushaf.student?.selectedWordId) {
             throw new Error('Two-account Mushaf persistence proof is incomplete: ' + JSON.stringify(mushaf))
+          }
+          if (matrix.status !== 'passed' || matrix.authentication !== 'authenticated_supabase' || matrix.runtimeErrors?.length) {
+            throw new Error('Live 390px role/card matrix failed: ' + JSON.stringify(matrix))
           }
           if (roles.authentication !== 'owner-managed Supabase accounts' || !roles.roleAuthenticationEvidence?.every(item => item.mode === 'authenticated_supabase')) {
             throw new Error('Live role audit did not use authenticated Supabase accounts: ' + JSON.stringify(roles.roleAuthenticationEvidence))
@@ -125,6 +156,7 @@ jobs:
             apps/web/artifacts/live-real-class-390/
             apps/web/artifacts/live-mushaf-390/
             apps/web/artifacts/live-filled-demo-390/
+            apps/web/artifacts/live-role-screen-matrix/
             apps/web/artifacts/live-390/
             apps/web/artifacts/g3-live-desktop-english/
           if-no-files-found: warn
