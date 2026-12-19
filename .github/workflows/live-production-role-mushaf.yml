@@ -209,6 +209,7 @@ jobs:
             apps/web/artifacts/live-role-screen-matrix/
             apps/web/artifacts/role-bottom-sheet-matrix/
             apps/web/artifacts/live-mushaf-390/
+            apps/web/artifacts/live-real-class-390/
             apps/web/artifacts/live-lesson-assessment-e2e/
           if-no-files-found: warn
           retention-days: 30
