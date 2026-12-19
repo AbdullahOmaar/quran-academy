@@ -26,8 +26,9 @@ async function login(role){
  await page.locator('.login-card').waitFor({state:'visible',timeout:20000});
  await page.locator('.login-card input[type="email"]').fill(email);
  await page.locator('.login-card input[type="password"]').fill(password);
- const personTable=role==='student'?'students':role==='teacher'?'teachers':null;
- const personPromise=personTable?page.waitForResponse(r=>r.url().includes('/rest/v1/'+personTable)&&r.request().method()==='GET',{timeout:25000}):null;
+ // The workspace's authoritative directory RPC returns person_id and user_id together.
+ // Match the exact authenticated subject; never assume the first visible student/teacher row is this account.
+ const personPromise=role==='admin'?null:page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/academy_visible_people')&&r.request().method()==='POST',{timeout:25000});
  const authPromise=page.waitForResponse(r=>r.url().includes('/auth/v1/token')&&r.request().method()==='POST',{timeout:30000});
  await page.locator('.login-card button[type="submit"]').click();
  const response=await authPromise;
@@ -37,11 +38,11 @@ async function login(role){
  let personId=null;
  if(personPromise){
   const personResponse=await personPromise;
-  if(!personResponse.ok())throw new Error(role+' authenticated role profile lookup failed: HTTP '+personResponse.status());
+  if(!personResponse.ok())throw new Error(role+' authenticated academy directory lookup failed: HTTP '+personResponse.status());
   const body=await personResponse.json();
-  const person=Array.isArray(body)?body[0]:body;
-  if(!person?.id)throw new Error(role+' account has no linked academy person ID; cannot safely schedule a class for a different account.');
-  personId=person.id;
+  const person=Array.isArray(body)?body.find(row=>row?.user_id===auth.user.id&&row?.role===role):null;
+  if(!person?.person_id)throw new Error(role+' authenticated identity is missing from academy_visible_people; cannot safely schedule a class for a different account.');
+  personId=person.person_id;
  }
  await page.waitForURL(url=>url.pathname===('/'+role)||url.pathname.startsWith('/'+role+'/'),{timeout:20000});
  await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:20000});
