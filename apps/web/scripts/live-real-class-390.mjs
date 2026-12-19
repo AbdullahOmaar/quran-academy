@@ -41,7 +41,7 @@ async function login(role){
  const onRequestFailed=request=>{if(request.url().includes('/auth/v1/token'))failedAuthRequests.push(request.failure()?.errorText||'request failed')};
  page.on('request',onRequest);page.on('requestfailed',onRequestFailed);
  const authPromise=page.waitForResponse(r=>r.url().includes('/auth/v1/token')&&r.request().method()==='POST',{timeout:30000}).catch(()=>null);
- await page.locator('.login-card').evaluate(form=>form.requestSubmit());
+ await page.locator('.login-card').evaluate(card=>{const form=card instanceof HTMLFormElement?card:card.querySelector('form');if(!(form instanceof HTMLFormElement))throw new Error('Authenticated login form was not found.');form.requestSubmit()});
  const response=await authPromise;
  page.off('request',onRequest);page.off('requestfailed',onRequestFailed);
  if(!response){
