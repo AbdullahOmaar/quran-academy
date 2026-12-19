@@ -18,6 +18,12 @@ for(const page of Object.values(pages)){page.setDefaultTimeout(15000);page.setDe
 const evidence={origin,viewport:390,authentication:'authenticated Supabase admin, teacher and student accounts'};
 const summary=async value=>fs.writeFile(path.join(output,'summary.json'),JSON.stringify(value,null,2));
 const route=async(page,target)=>page.evaluate(path=>{history.pushState({},'',path);dispatchEvent(new PopStateEvent('popstate',{state:null}))},target);
+async function ensureLessonSheetOpen(sheet){
+ const isOpen=await sheet.evaluate(element=>element.open);
+ if(!isOpen)await sheet.locator(':scope > summary').press('Enter');
+ await sheet.locator('.lesson-sheet-body').waitFor({state:'visible',timeout:10000});
+ if(!(await sheet.evaluate(element=>element.open)))throw new Error('Lesson Bottom Sheet did not open through its keyboard-accessible summary.');
+}
 async function login(role){
  const page=pages[role],email=process.env['LIVE_DEMO_'+role.toUpperCase()+'_EMAIL']?.trim(),password=process.env['LIVE_DEMO_'+role.toUpperCase()+'_PASSWORD'];
  if(!email||!password)throw new Error('Missing LIVE_DEMO credentials for '+role);
@@ -325,7 +331,7 @@ try{
   return capturedActionOperationIds[kind];
  };
  const attendanceSheet=pages.teacher.locator('.lesson-bottom-sheet').filter({hasText:/تسجيل حضور الطالب|Record student attendance/}).first();
- await attendanceSheet.locator('summary').click();
+ await ensureLessonSheetOpen(attendanceSheet);
  await attendanceSheet.locator('select').selectOption('present');
  await attendanceSheet.locator('.quick-save-btn').click();
  const attendanceOperationId=await waitForActionOperation('attendance.mark');
@@ -333,7 +339,7 @@ try{
  const receipt='أكد الخادم حفظ العملية في سجلات الأكاديمية.';
  await attendanceSheet.getByText(receipt,{exact:true}).waitFor({state:'visible',timeout:30000});
  const recitationSheet=pages.teacher.locator('.lesson-bottom-sheet').filter({hasText:/تسجيل نتيجة التسميع|Record recitation result/}).first();
- await recitationSheet.locator('summary').click();
+ await ensureLessonSheetOpen(recitationSheet);
  const quickRecitation=recitationSheet.locator('.quick-recitation');
  await quickRecitation.locator('label').filter({hasText:'النتيجة'}).locator('select').selectOption({label:'جيد جدًا'});
  for(const [label,value] of [['الحفظ','5'],['التجويد','5'],['الطلاقة','4'],['التركيز','5']]){
