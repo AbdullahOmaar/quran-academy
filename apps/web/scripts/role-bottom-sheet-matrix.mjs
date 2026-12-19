@@ -18,11 +18,30 @@ async function ready(page){
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'},null,{timeout:12000});
 }
 async function login(page,role){
+ const email=process.env[`LIVE_DEMO_${role.key.toUpperCase()}_EMAIL`]?.trim();
+ const password=process.env[`LIVE_DEMO_${role.key.toUpperCase()}_PASSWORD`];
+ if(!email||!password)throw new Error('Missing owner-managed Supabase test credentials for '+role.key+'; live Bottom Sheet evidence cannot use demo quick access.');
  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
- const quick=page.locator('.demo-access button').filter({hasText:role.label}).first();
- await quick.waitFor({state:'visible',timeout:10000});await quick.click();
- await page.waitForURL(url=>url.pathname===(role.key==='student'?'/student':role.key==='teacher'?'/teacher':'/admin'),{timeout:10000});
+ await page.locator('.login-card').waitFor({state:'visible',timeout:15000});
+ const emailInput=page.locator('.login-card input[type="email"]');
+ const passwordInput=page.locator('.login-card input[type="password"]');
+ await emailInput.fill(email);await passwordInput.fill(password);
+ const authResponsePromise=page.waitForResponse(response=>response.url().includes('/auth/v1/token')&&response.request().method()==='POST',{timeout:30000});
+ await page.locator('.login-card').evaluate(form=>form.requestSubmit());
+ const authResponse=await authResponsePromise;
+ if(authResponse.status()!==200)throw new Error(role.key+' Supabase Auth returned HTTP '+authResponse.status()+'; credentials are not logged.');
+ const auth=await authResponse.json();
+ if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==email.toLowerCase())throw new Error(role.key+' login did not return the expected authenticated user.');
+ const expectedPath=role.key==='student'?'/student':role.key==='teacher'?'/teacher':'/admin';
+ await page.waitForURL(url=>url.pathname===expectedPath,{timeout:15000});
  await ready(page);
+}
+async function logout(page){
+ await page.locator('.top-avatar-button').click();
+ await page.locator('#academy-drawer .drawer-logout').waitFor({state:'visible',timeout:8000});
+ await page.locator('#academy-drawer .drawer-logout').click();
+ await page.waitForURL(url=>url.pathname==='/login',{timeout:15000});
+ await page.locator('.login-card').waitFor({state:'visible',timeout:10000});
 }
 for(const viewport of viewports){
  const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
@@ -95,7 +114,7 @@ for(const viewport of viewports){
    await page.screenshot({path:path.join(out,filename),fullPage:false});
    evidence.push({role:'teacher',route:'/teacher?tab=student-evaluations',title:'تقييم طالب — صفحة كاملة',viewport:viewport.name,screenshot:filename,...metrics});
   }
-  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});await page.locator('.login-card').waitFor({state:'visible',timeout:10000});
+  await logout(page);
  }
  await context.close();
 }
