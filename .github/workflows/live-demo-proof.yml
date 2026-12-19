@@ -1,0 +1,131 @@
+name: Wird authenticated production demo proof
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wird-authenticated-production-demo-proof
+  cancel-in-progress: false
+
+jobs:
+  live-demo-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install app dependencies
+        run: npm install
+        working-directory: apps/web
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: Syntax-check authenticated production proof scripts
+        run: |
+          node --check scripts/live-real-class-390.mjs
+          node --check scripts/live-mushaf-390.mjs
+          node --check scripts/live-filled-demo-390.mjs
+          node --check scripts/live-home-390.mjs
+          node --check scripts/live-g3-desktop-english.mjs
+        working-directory: apps/web
+      - name: Schedule a real class and prove teacher attendance, assessment and student homework at 390px
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+        run: |
+          node scripts/live-real-class-390.mjs
+          test -s artifacts/live-real-class-390/session-id.txt
+          echo "LIVE_DEMO_MUSHAF_SESSION_ID=$(cat artifacts/live-real-class-390/session-id.txt)" >> "$GITHUB_ENV"
+        working-directory: apps/web
+      - name: Prove same-word Quran Mushaf synchronization across student and teacher accounts
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+        run: node scripts/live-mushaf-390.mjs
+        working-directory: apps/web
+      - name: Verify authenticated live role, class and homework records at 390px
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+        run: node scripts/live-filled-demo-390.mjs
+        working-directory: apps/web
+      - name: Capture actual production homepage at 390px
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+        run: node scripts/live-home-390.mjs
+        working-directory: apps/web
+      - name: Capture actual production student, teacher and admin screens at 1440px
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+        run: node scripts/live-g3-desktop-english.mjs
+        working-directory: apps/web
+      - name: Require authenticated class, homework and two-account Mushaf evidence
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs'
+          const read = path => {
+            if (!fs.existsSync(path)) throw new Error('Missing required evidence: ' + path)
+            return JSON.parse(fs.readFileSync(path, 'utf8'))
+          }
+          const lesson = read('apps/web/artifacts/live-real-class-390/summary.json')
+          const mushaf = read('apps/web/artifacts/live-mushaf-390/summary.json')
+          const roles = read('apps/web/artifacts/live-filled-demo-390/summary.json')
+          if (lesson.status !== 'passed' || !lesson.sessionId || !lesson.teacher?.attendance?.serverReceipt || !lesson.teacher?.assessment?.serverReceipt || !lesson.student?.homeworkVisible) {
+            throw new Error('Authenticated real-class evidence is incomplete: ' + JSON.stringify(lesson))
+          }
+          if (mushaf.status !== 'passed' || mushaf.persistedAfterReload !== true || !mushaf.sessionId || mushaf.selectedWordId !== mushaf.teacher?.selectedWordId || mushaf.selectedWordId !== mushaf.student?.selectedWordId) {
+            throw new Error('Two-account Mushaf persistence proof is incomplete: ' + JSON.stringify(mushaf))
+          }
+          if (roles.authentication !== 'owner-managed Supabase accounts' || !roles.roleAuthenticationEvidence?.every(item => item.mode === 'authenticated_supabase')) {
+            throw new Error('Live role audit did not use authenticated Supabase accounts: ' + JSON.stringify(roles.roleAuthenticationEvidence))
+          }
+          if (!roles.lessonEvidence?.every(item => item.status === 'passed') || !roles.homeworkEvidence?.every(item => item.status === 'authenticated_live_rest_and_ui_pass')) {
+            throw new Error('Role-scoped live class/homework records are incomplete: ' + JSON.stringify({lessonEvidence:roles.lessonEvidence,homeworkEvidence:roles.homeworkEvidence}))
+          }
+          for (const dir of ['apps/web/artifacts/live-real-class-390','apps/web/artifacts/live-mushaf-390','apps/web/artifacts/live-390','apps/web/artifacts/g3-live-desktop-english']) {
+            const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(name => name.endsWith('.png')) : []
+            if (!files.length) throw new Error('Missing live screenshot set in ' + dir)
+          }
+          console.log('PASS: real admin-scheduled class, teacher attendance and assessment/homework, student visibility, and same-word Mushaf restore across two authenticated accounts.')
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wird-production-live-proof
+          path: |
+            apps/web/artifacts/live-real-class-390/
+            apps/web/artifacts/live-mushaf-390/
+            apps/web/artifacts/live-filled-demo-390/
+            apps/web/artifacts/live-390/
+            apps/web/artifacts/g3-live-desktop-english/
+          if-no-files-found: warn
+          retention-days: 14
