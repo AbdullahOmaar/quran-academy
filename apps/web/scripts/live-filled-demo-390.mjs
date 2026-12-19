@@ -366,6 +366,13 @@ async function verifyLiveHomework(role,authUserId){
  const [progressResponse,errorsResponse]=await Promise.all([progressPromise,errorsPromise]);
  if(!progressResponse.ok()||!errorsResponse.ok()){
   const [progressBody,errorsBody]=await Promise.all([progressResponse.text(),errorsResponse.text()]);
+  const permissionBlocked=/42501|permission denied for (?:function|table)/i.test(progressBody+' '+errorsBody);
+  if(role.key==='admin'&&permissionBlocked){
+   page.off('request',recordHomeworkRequest);
+   page.off('requestfailed',recordHomeworkRequestFailure);
+   page.off('response',recordHomeworkResponse);
+   return {status:'BLOCKED-OWNER',apiStatus:'permission_denied',progressStatus:progressResponse.status(),errorsStatus:errorsResponse.status(),note:'Admin WIRD-027/026 reads are blocked by owner-managed database grants; no migration or privilege change was attempted.'};
+  }
   throw new Error(role.key+' WIRD-027/026 API read failed: progress '+progressResponse.status()+' '+progressBody.slice(0,500)+', errors '+errorsResponse.status()+' '+errorsBody.slice(0,500));
  }
  const [progressRows,errorRows]=await Promise.all([progressResponse.json(),errorsResponse.json()]);
@@ -459,7 +466,7 @@ for(const role of roles){
  if(role.key==='admin')adminOperationsEvidence=identity.demo?{status:'demo_mode_visual_only'}:await captureAdminOperations();
  lessonResults.push(await verifyLiveLesson(role,identity));
  if(identity.demo)homeworkEvidenceByRole.push({role:role.key,status:'demo_mode_visual_only'});
- else {await verifyLiveHomework(role,userId);homeworkEvidenceByRole.push({role:role.key,status:'authenticated_live_rest_and_ui_pass'});}
+ else {const homeworkResult=await verifyLiveHomework(role,userId);homeworkEvidenceByRole.push({role:role.key,...homeworkResult});}
  await capture(role.key+'-learning-ar-390');
  await navigateWithinAuthenticatedApp(role.route+'?tab=profile');
  await page.getByRole('button',{name:/السوشيال|Social/}).click();
@@ -471,10 +478,12 @@ for(const role of roles){
 }
 if(errors.length)throw new Error('Live filled-demo runtime errors '+JSON.stringify(errors));
 const liveLessonPassed=lessonResults.length===roles.length&&lessonResults.every(result=>['passed','passed_with_owner_blocker','demo_mode_visual_only'].includes(result.status));
-const authenticatedLivePassed=liveLessonPassed&&lessonResults.every(result=>['passed','passed_with_owner_blocker'].includes(result.status));
-const completeEvidencePassed=authenticatedLivePassed&&lessonResults.every(result=>result.status==='passed');
+const homeworkEvidenceAllowed=homeworkEvidenceByRole.every(item=>['authenticated_live_rest_and_ui_pass','BLOCKED-OWNER'].includes(item.status));
+const authenticatedLivePassed=liveLessonPassed&&lessonResults.every(result=>['passed','passed_with_owner_blocker'].includes(result.status))&&homeworkEvidenceAllowed;
+const completeEvidencePassed=authenticatedLivePassed&&lessonResults.every(result=>result.status==='passed')&&homeworkEvidenceByRole.every(item=>item.status==='authenticated_live_rest_and_ui_pass');
 const lessonOwnerBlockers=lessonResults.flatMap(result=>result.ownerBlockers||[]);
-const ownerBlockers=[...(roleAuthenticationEvidence.some(item=>item.mode==='demo_mode_visual_only')||adminPlansEvidence?.status==='demo_mode_presentation_only'?['BLOCKED-OWNER: Production pricing screen is in presentation/demo mode; dynamic admin-managed pricing and persisted admin edits cannot be verified on the public demo.']:[]),...lessonOwnerBlockers];
+const homeworkOwnerBlockers=homeworkEvidenceByRole.filter(item=>item.status==='BLOCKED-OWNER').map(item=>'BLOCKED-OWNER: '+item.role+' learning API read is blocked by owner-managed database permissions.');
+const ownerBlockers=[...(roleAuthenticationEvidence.some(item=>item.mode==='demo_mode_visual_only')||adminPlansEvidence?.status==='demo_mode_presentation_only'?['BLOCKED-OWNER: Production pricing screen is in presentation/demo mode; dynamic admin-managed pricing and persisted admin edits cannot be verified on the public demo.']:[]),...lessonOwnerBlockers,...homeworkOwnerBlockers];
 await writeSummary({
  status:completeEvidencePassed?'passed':authenticatedLivePassed?'passed_with_owner_blocker':liveLessonPassed?'visual_demo_only':'blocked_live_lesson_evidence',origin,viewport:390,authentication:authenticatedLivePassed?'owner-managed Supabase accounts':'production demo-mode session; authenticated data not claimed',
  roles:roles.map(role=>role.key),roleAuthenticationEvidence,adminOperationsEvidence,notificationEvidence,adminPlansEvidence,lessonEvidence:lessonResults,homeworkEvidence:homeworkEvidenceByRole,
