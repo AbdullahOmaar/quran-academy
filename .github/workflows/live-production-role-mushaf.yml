@@ -174,6 +174,7 @@ jobs:
         if: always()
         env:
           EVENT_NAME: ${{ github.event_name }}
+          PR_PREVIEW_OUTCOME: ${{ steps.pr_preview.outcome }}
           ROLE_390_OUTCOME: ${{ steps.roles_390.outcome }}
           ROLE_1440_OUTCOME: ${{ steps.roles_1440.outcome }}
           LIVE_LESSON_ASSESSMENT_OUTCOME: ${{ steps.live_lesson_assessment.outcome }}
