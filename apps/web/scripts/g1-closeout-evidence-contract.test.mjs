@@ -10,6 +10,7 @@ const migration = read('../../../supabase/migrations/20261214020000_os209_meetin
 const authorization = read('../../../supabase/tests/os207_operation_authorization.sql');
 const worker = read('../../../supabase/functions/process-offline-operations/index.ts');
 const workerAuthContract = read('./os207-worker-auth-contract.test.mjs');
+const learningPanel = read('../src/LearningLoopPanel.tsx');
 
 test('390px localization matrix keeps all 31 student, teacher and admin routes in AR/EN × light/dark', () => {
   const roleDefinition = matrix.slice(matrix.indexOf('const roles=['), matrix.indexOf('const waitReady='));
@@ -46,4 +47,11 @@ test('worker validates the owner-managed secret before reading service-role cred
   assert.match(worker, /byteLength < 32/);
   assert.match(worker, /return json\(\{ error: 'Unauthorized' \}, 401\)/);
   assert.match(workerAuthContract, /service-role credential lookup must follow worker-secret authentication/);
+});
+
+
+test('customer learning UI never exposes owner-only provider, cost, consent, retention or source governance notes', () => {
+  assert.doesNotMatch(learningPanel, /WIRD-051|Provider, cost, consent and retention|اختيار المزود والتكلفة والموافقة والاحتفاظ بالبيانات|Text source and riwayah remain owner decisions|مصدر النص والرواية ما زالا قرار مالك/);
+  assert.match(learningPanel, /Student audio is not sent to any provider/);
+  assert.match(learningPanel, /last saved position is restored on reconnect/);
 });
