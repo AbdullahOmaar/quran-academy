@@ -735,8 +735,7 @@ function Chat({messages,setMessages,message,setMessage,contactName='الشيخ �
 
 
 function TeacherQuickActions({actor,people,sessions,setSessions,setAssessments,attendance,setAttendance,wirdEntries,setWirdEntries,serverBacked=false}:{actor:User;people:AcademyPerson[];sessions:SessionRecord[];setSessions:Dispatch<SetStateAction<SessionRecord[]>>;setAssessments:Dispatch<SetStateAction<TeacherAssessment[]>>;attendance:AttendanceRecord[];setAttendance:Dispatch<SetStateAction<AttendanceRecord[]>>;wirdEntries:WirdEntry[];setWirdEntries:Dispatch<SetStateAction<WirdEntry[]>>;serverBacked?:boolean}){
- const teacherId=actor.id;
- const available=actor.role==='teacher'?sessions.filter(s=>personReferenceMatches(s.teacher,s.teacherId,teacherId,'معلم',people)&&s.status!=='cancelled').sort((a,b)=>((a.status==='completed'?1:0)-(b.status==='completed'?1:0))||(a.date+a.time).localeCompare(b.date+b.time)):[];
+ const available=sessions.filter(s=>personReferenceMatches(s.teacher,s.teacherId,actor.id,'معلم',people)&&s.status!=='cancelled').sort((a,b)=>((a.status==='completed'?1:0)-(b.status==='completed'?1:0))||(a.date+a.time).localeCompare(b.date+b.time));
  const [sessionId,setSessionId]=useState(available[0]?.id||'');
  const [clockNow,setClockNow]=useState(Date.now());
  useEffect(()=>{const timer=window.setInterval(()=>setClockNow(Date.now()),1000);return()=>window.clearInterval(timer)},[]);
@@ -767,8 +766,7 @@ function TeacherQuickActions({actor,people,sessions,setSessions,setAssessments,a
  const attendanceAllowsRecitation=savedAttendance?.status==='present'||savedAttendance?.status==='late';
  const canSaveRecitation=Boolean(session&&attendee&&session.status!=='cancelled'&&attendanceAllowsRecitation&&[memorization,tajweed,fluency,focus].every(value=>/^[1-5]$/.test(value))&&surah.trim()&&range.trim());
  useEffect(()=>{setAttendanceStatus(savedAttendance?.status||'')},[session?.id,attendeeId,savedAttendance?.status]);
- const assignedTeacher=Boolean(session&&actor.role==='teacher'&&personReferenceMatches(session.teacher,session.teacherId,actor.id,'معلم',people));
- const canSimulateLifecycle=Boolean(assignedTeacher&&isLocalDemoUser(actor)&&!serverBacked);
+ const canSimulateLifecycle=Boolean(session&&actor.role==='teacher'&&personReferenceMatches(session.teacher,session.teacherId,actor.id,'معلم',people)&&isLocalDemoUser(actor)&&!serverBacked);
  function updateSession(status:SessionRecord['status']){if(!session||!canSimulateLifecycle||(status==='active'&&!canStartSession(session))||(status==='completed'&&!canFinishSession(session)))return;setSessions(rows=>rows.map(item=>item.id===session.id?{...item,status}:item))}
  async function checkAttendanceReceipt(pending=attendancePending){
   if(!pending||pending.targetKey!==targetKeyRef.current||attendanceSaving)return;
