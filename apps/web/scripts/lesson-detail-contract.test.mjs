@@ -215,7 +215,7 @@ test('live production proof can run from this PR against the currently deployed 
  assert.ok(liveProofWorkflow.includes('http://127.0.0.1:4173'));
  assert.ok(liveProofWorkflow.includes('steps.pr_preview.outcome'));
  assert.ok(liveProofWorkflow.includes("if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'workflow_run'"));
- assert.ok(liveProofWorkflow.includes("status: passed_predeploy"));
+ assert.ok(liveProofWorkflow.includes("preDeploy ? 'passed_predeploy'"));
  assert.ok(liveProofWorkflow.includes("deferred_until_deploy"));
  assert.doesNotMatch(liveProofWorkflow,/github\.head_ref/);
 });
