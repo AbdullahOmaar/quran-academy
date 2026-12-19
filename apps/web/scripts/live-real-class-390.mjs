@@ -479,14 +479,19 @@ try{
  evidence.homeworkAssignment={id:savedHomeworkRow.id,title:savedHomeworkRow.title,studentId:savedHomeworkRow.student_id,teacherId:savedHomeworkRow.teacher_id,dueAt:savedHomeworkRow.due_at,status:savedHomeworkRow.lifecycle_status,serverReadback:true};
  evidence.teacher.homeworkAssignmentId=savedHomeworkRow.id;
  await pages.teacher.screenshot({path:path.join(output,'teacher-attendance-assessment-homework-390.png'),fullPage:true});
- // The student must see the same server-linked class and the teacher's saved assessment/homework.
- // Preserve the independent student's authenticated SPA session while opening assigned homework.
- await route(pages.student,'/student/learning');
- await pages.student.getByText(homeworkTitle,{exact:true}).waitFor({state:'visible',timeout:30000});
- await pages.student.screenshot({path:path.join(output,'student-assigned-homework-390.png'),fullPage:true});
- evidence.studentHomeworkVisible=true;
+ // Reconfirm the independent student's authenticated SPA session, then verify the RLS-scoped view and visible assignment.
  const studentUserId=studentIdentity.userId;
  await waitForRoleSession(pages.student,'student',title);
+ const studentHomeworkResponse=pages.student.waitForResponse(response=>response.url().includes('/rest/v1/homework_assignments_with_state')&&response.request().method()==='GET',{timeout:30000});
+ await route(pages.student,'/student/learning');
+ const studentHomeworkApi=await studentHomeworkResponse;
+ const studentHomeworkRows=studentHomeworkApi.ok()?await studentHomeworkApi.json().catch(()=>[]):[];
+ const studentHomeworkRow=Array.isArray(studentHomeworkRows)?studentHomeworkRows.find(row=>row.id===savedHomeworkRow.id&&row.student_id===studentIdentity.personId):null;
+ if(!studentHomeworkApi.ok()||!studentHomeworkRow)throw new Error('Student authenticated homework readback did not include the newly assigned row: '+JSON.stringify({httpStatus:studentHomeworkApi.status(),studentUserId,studentPersonId:studentIdentity.personId,rowCount:Array.isArray(studentHomeworkRows)?studentHomeworkRows.length:null,matchingTitles:Array.isArray(studentHomeworkRows)?studentHomeworkRows.filter(row=>row.student_id===studentIdentity.personId).map(row=>row.title):[]}));
+ try{await pages.student.getByText(homeworkTitle,{exact:true}).waitFor({state:'visible',timeout:15000});}
+ catch(error){const diagnostic=await pages.student.evaluate(()=>({url:location.href,bodyText:(document.body.innerText||'').slice(0,2400),learningCards:document.querySelectorAll('.learning-module-card').length,documentWidth:document.documentElement.scrollWidth}));throw new Error('Student RLS readback includes the assignment but the learning UI did not render it: '+JSON.stringify(diagnostic)+'; '+error.message);}
+ await pages.student.screenshot({path:path.join(output,'student-assigned-homework-390.png'),fullPage:true});
+ evidence.studentHomeworkVisible=true;
  await route(pages.student,'/student/session/'+created.id);
  try{
   await pages.student.waitForFunction(expected=>{const hero=document.querySelector('.lesson-detail-hero');const normalize=value=>String(value||'').replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));return Boolean(hero&&normalize(hero.innerText).includes(normalize(expected)))},title,{timeout:30000});
