@@ -58,8 +58,16 @@ on conflict (id) do nothing;
 insert into quran_academy.homework_assignments(id,academy_id,student_id,teacher_id,title,instructions,due_at,status)
 values
  ('a7000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001','c3000000-0000-4000-8000-000000000001','Assigned homework','Read and recite the assigned verses.',now()+interval '2 days','assigned'),
- ('a7000000-0000-4000-8000-000000000003','a1000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001','c3000000-0000-4000-8000-000000000001','Late homework','Submit after the due time.',now()-interval '1 day','assigned')
+ ('a7000000-0000-4000-8000-000000000003','a1000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001','c3000000-0000-4000-8000-000000000001','Late homework','Submit after the due time.',now()-interval '1 day','assigned'),
+ ('a7000000-0000-4000-8000-000000000005','a1000000-0000-4000-8000-000000000001','d6000000-0000-4000-8000-000000000001','c3000000-0000-4000-8000-000000000001','Other student homework','Private storage isolation fixture.',now()+interval '2 days','assigned')
 on conflict (id) do nothing;
+
+-- Storage objects are seeded by the database owner; authenticated roles below must
+-- see only the assignment/student scope permitted by the bucket policies.
+insert into storage.objects(bucket_id,name,owner_id) values
+ ('homework-private','a1000000-0000-4000-8000-000000000001/d5000000-0000-4000-8000-000000000001/a7000000-0000-4000-8000-000000000001/answer.pdf','a5000000-0000-4000-8000-000000000001'),
+ ('homework-private','a1000000-0000-4000-8000-000000000001/d6000000-0000-4000-8000-000000000001/a7000000-0000-4000-8000-000000000005/answer.pdf','a6000000-0000-4000-8000-000000000001')
+on conflict do nothing;
 
 insert into quran_academy.memorization_contests(id,academy_id,title,starts_at,ends_at,created_by,status)
 values
@@ -120,6 +128,22 @@ begin
  if (select count(*) from quran_academy.homework_assignments where id='a7000000-0000-4000-8000-000000000001') <> 1 then
   raise exception 'Assigned student cannot read their homework assignment';
  end if;
+ if (select count(*) from storage.objects where bucket_id='homework-private') <> 1 then
+  raise exception 'Student A must read only their own homework-private attachment';
+ end if;
+ insert into storage.objects(bucket_id,name,owner_id)
+ values ('homework-private','a1000000-0000-4000-8000-000000000001/d5000000-0000-4000-8000-000000000001/a7000000-0000-4000-8000-000000000001/student-upload.pdf','a5000000-0000-4000-8000-000000000001');
+ begin
+  insert into storage.objects(bucket_id,name,owner_id)
+  values ('homework-private','a1000000-0000-4000-8000-000000000001/d6000000-0000-4000-8000-000000000001/a7000000-0000-4000-8000-000000000005/forged.pdf','a5000000-0000-4000-8000-000000000001');
+  raise exception 'Student A uploaded an attachment into another student homework folder';
+ exception when insufficient_privilege then null;
+ end;
+ delete from storage.objects
+  where bucket_id='homework-private'
+    and name='a1000000-0000-4000-8000-000000000001/d6000000-0000-4000-8000-000000000001/a7000000-0000-4000-8000-000000000005/answer.pdf';
+ get diagnostics v_rows=row_count;
+ if v_rows<>0 then raise exception 'Student A deleted another student homework attachment'; end if;
  select submission_id into v_submission_id
  from quran_academy.submit_homework_assignment(
   'a7000000-0000-4000-8000-000000000001','I completed the recitation.',null,
@@ -172,6 +196,9 @@ declare v_rows integer;
 begin
  select count(*) into v_rows from quran_academy.homework_assignments where id='a7000000-0000-4000-8000-000000000001';
  if v_rows <> 0 then raise exception 'Unrelated student can read another student homework'; end if;
+ if (select count(*) from storage.objects where bucket_id='homework-private') <> 1 then
+  raise exception 'Student B must read only their own homework-private attachment';
+ end if;
  select count(*) into v_rows from quran_academy.homework_submissions where id=(select submission_id from pg_temp.homework_contract_ids);
  if v_rows <> 0 then raise exception 'Unrelated student can read another student submission'; end if;
  if (select count(*) from quran_academy.periodic_student_reports where id='ab000000-0000-4000-8000-000000000001') <> 0 then
@@ -221,6 +248,15 @@ begin
  if v_rows <> 1 then raise exception 'Assigned teacher cannot read their student homework'; end if;
  select count(*) into v_rows from quran_academy.homework_submissions where id=(select submission_id from pg_temp.homework_contract_ids);
  if v_rows <> 1 then raise exception 'Assigned teacher cannot read their student submission'; end if;
+ if (select count(*) from storage.objects where bucket_id='homework-private') <> 2 then
+  raise exception 'Assigned teacher must read only the assigned student homework attachments';
+ end if;
+ begin
+  insert into storage.objects(bucket_id,name,owner_id)
+  values ('homework-private','a1000000-0000-4000-8000-000000000001/d5000000-0000-4000-8000-000000000001/a7000000-0000-4000-8000-000000000001/teacher-upload.pdf','a3000000-0000-4000-8000-000000000001');
+  raise exception 'Teacher inserted a student-only homework attachment';
+ exception when insufficient_privilege then null;
+ end;
  insert into quran_academy.homework_assignments(id,academy_id,student_id,teacher_id,title,due_at,status)
  values ('a7000000-0000-4000-8000-000000000002','a1000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001','c3000000-0000-4000-8000-000000000001','Teacher-created homework',now()+interval '3 days','assigned');
  v_event_id:=quran_academy.review_homework_submission(
@@ -286,6 +322,9 @@ declare v_rows integer;
 begin
  select count(*) into v_rows from quran_academy.homework_assignments where id='a7000000-0000-4000-8000-000000000001';
  if v_rows <> 0 then raise exception 'Unassigned teacher can read another teacher homework'; end if;
+ if (select count(*) from storage.objects where bucket_id='homework-private') <> 0 then
+  raise exception 'Unassigned teacher can read homework-private attachments outside their roster';
+ end if;
  begin
   perform quran_academy.review_homework_submission(
    (select submission_id from pg_temp.homework_contract_ids),
@@ -386,6 +425,9 @@ begin
   'a7000000-0000-4000-8000-000000000001','a7000000-0000-4000-8000-000000000002','a7000000-0000-4000-8000-000000000003'
  );
  if v_rows <> 3 then raise exception 'Academy admin cannot read all academy homework assignments'; end if;
+ if (select count(*) from storage.objects where bucket_id='homework-private') <> 3 then
+  raise exception 'Academy admin must read both students homework-private attachments and the student upload';
+ end if;
  select count(*) into v_rows from quran_academy.homework_submissions where id=(select submission_id from pg_temp.homework_contract_ids);
  if v_rows <> 1 then raise exception 'Academy admin cannot read homework submissions'; end if;
  select count(*) into v_rows from quran_academy.homework_review_events where submission_id=(select submission_id from pg_temp.homework_contract_ids);
