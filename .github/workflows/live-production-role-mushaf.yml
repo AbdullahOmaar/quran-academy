@@ -103,9 +103,23 @@ jobs:
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+      - name: Schedule a fresh authenticated class and prove teacher/student attendance, assessment and homework
+        id: live_real_class
+        if: always() && steps.wait_live.outcome == 'success'
+        continue-on-error: true
+        run: node scripts/live-real-class-390.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
       - name: Prove same Quran word sync across independent teacher and student sessions
         id: mushaf_sync
-        if: always() && steps.wait_live.outcome == 'success'
+        if: always() && steps.wait_live.outcome == 'success' && steps.live_real_class.outcome == 'success'
         continue-on-error: true
         run: node scripts/live-mushaf-390.mjs
         working-directory: apps/web
@@ -115,7 +129,6 @@ jobs:
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}
       - name: Evaluate independent live evidence outcomes
         if: always()
         env:
@@ -124,6 +137,7 @@ jobs:
           LIVE_LESSON_ASSESSMENT_OUTCOME: ${{ steps.live_lesson_assessment.outcome }}
           ROLE_SCREEN_MATRIX_OUTCOME: ${{ steps.role_screen_matrix.outcome }}
           SHEETS_OUTCOME: ${{ steps.role_bottom_sheet_matrix.outcome }}
+          LIVE_REAL_CLASS_OUTCOME: ${{ steps.live_real_class.outcome }}
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
@@ -161,12 +175,13 @@ jobs:
             live_lesson_assessment: process.env.LIVE_LESSON_ASSESSMENT_OUTCOME || 'not_run',
             role_screen_matrix: process.env.ROLE_SCREEN_MATRIX_OUTCOME || 'not_run',
             bottom_sheets: process.env.SHEETS_OUTCOME || 'not_run',
+            real_class: process.env.LIVE_REAL_CLASS_OUTCOME || 'not_run',
             authenticated_role_sessions: authOutcome,
             admin_pricing_edit: adminPricingOutcome,
             mushaf_sync: mushafOutcome
           };
           const requiredPass = outcomes.roles_390 === 'success' && outcomes.roles_1440 === 'success' &&
-            outcomes.live_lesson_assessment === 'success' && outcomes.role_screen_matrix === 'success' &&
+            outcomes.real_class === 'success' && outcomes.role_screen_matrix === 'success' &&
             outcomes.bottom_sheets === 'success' && ['success', 'BLOCKED-OWNER'].includes(outcomes.authenticated_role_sessions);
           const ownerBlocked = outcomes.admin_pricing_edit === 'BLOCKED-OWNER' || outcomes.mushaf_sync === 'BLOCKED-OWNER' || outcomes.authenticated_role_sessions === 'BLOCKED-OWNER';
           const optionalEvidenceValid = ['success', 'BLOCKED-OWNER'].includes(outcomes.admin_pricing_edit) &&
