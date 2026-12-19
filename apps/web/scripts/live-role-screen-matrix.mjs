@@ -164,7 +164,7 @@ try {
         if (!(await profileEntry.getAttribute('aria-label'))?.includes(expectedName)) {
           throw new Error('Admin member card full-surface action must identify the selected member: ' + JSON.stringify({ expectedName, label: await profileEntry.getAttribute('aria-label') }));
         }
-        await profileEntry.click();
+        await profileEntry.click({position:{x:18,y:18}});
         await page.locator('.fb-profile').waitFor({ state: 'visible' });
         const profileName = (await page.locator('.fb-profile .fb-name-line h2').first().textContent())?.trim() || '';
         if (!expectedName || profileName !== expectedName) throw new Error('Admin member card did not open the selected real profile: ' + JSON.stringify({ expectedName, profileName }));
