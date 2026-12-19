@@ -94,6 +94,53 @@ async function waitForAppliedSchedule(page,operationId,adminUserId,requestContex
  }
  throw new Error('Timed out waiting for trusted worker receipt status=applied for session.schedule operation '+operationId+'; last status='+lastStatus);
 }
+async function waitForAppliedAction(operationId,actorUserId,requestContext,kind,sessionId,timeoutMs=60000){
+ if(!requestContext?.url||!requestContext?.headers?.authorization||!requestContext?.headers?.apikey)throw new Error('Cannot verify '+kind+' receipt: authenticated teacher Supabase context was not captured.');
+ const sourceUrl=new URL(requestContext.url);
+ const headers={apikey:requestContext.headers.apikey,authorization:requestContext.headers.authorization,accept:'application/json','accept-profile':'quran_academy'};
+ const operationUrl=new URL('/rest/v1/offline_operations',sourceUrl.origin);
+ operationUrl.searchParams.set('select','client_operation_id,operation_type,status,last_error_message,error_message,created_by');
+ operationUrl.searchParams.set('client_operation_id','eq.'+operationId);
+ operationUrl.searchParams.set('created_by','eq.'+actorUserId);
+ const deadline=Date.now()+timeoutMs;
+ let lastStatus='not_read';
+ while(Date.now()<deadline){
+  const response=await fetch(operationUrl,{headers});
+  if(!response.ok)throw new Error('Could not read '+kind+' worker receipt: HTTP '+response.status);
+  const rows=await response.json();
+  const row=Array.isArray(rows)?rows.find(item=>item.client_operation_id===operationId&&item.operation_type===kind):null;
+  if(row?.status==='failed'||row?.status==='conflict')throw new Error(kind+' was not applied: '+JSON.stringify({status:row.status,error:row.last_error_message||row.error_message||null}));
+  if(row?.status==='applied'||row?.status==='synced'){
+   const readRows=async(table,select)=>{
+    const url=new URL('/rest/v1/'+table,sourceUrl.origin);
+    url.searchParams.set('select',select);
+    url.searchParams.set('client_operation_id','eq.'+operationId);
+    const result=await fetch(url,{headers});
+    if(!result.ok)throw new Error(kind+' applied but '+table+' readback failed: HTTP '+result.status);
+    return await result.json();
+   };
+   if(kind==='attendance.mark'){
+    const attendance=await readRows('attendance','id,session_id,student_id,status,client_operation_id');
+    const saved=Array.isArray(attendance)?attendance.find(item=>item.session_id===sessionId&&item.status==='present'):null;
+    if(!saved?.id)throw new Error('Attendance worker receipt is applied but the normalized present row is missing.');
+    return {status:'applied',operationId,attendanceId:saved.id,sessionId:saved.session_id,studentId:saved.student_id,attendanceStatus:saved.status,serverReadback:true};
+   }
+   if(kind==='recitation.submit'){
+    const learning=await readRows('learning_records','id,session_id,student_id,teacher_id,client_operation_id');
+    const record=Array.isArray(learning)?learning.find(item=>item.session_id===sessionId):null;
+    if(!record?.id)throw new Error('Recitation worker receipt is applied but the normalized learning record is missing.');
+    const assessments=await readRows('recitation_assessments','id,learning_record_id,memorization_score,tajweed_score,fluency_score,focus_score,client_operation_id');
+    const assessment=Array.isArray(assessments)?assessments.find(item=>item.learning_record_id===record.id):null;
+    if(!assessment?.id)throw new Error('Recitation worker receipt is applied but its normalized assessment row is missing.');
+    return {status:'applied',operationId,learningRecordId:record.id,assessmentId:assessment.id,sessionId:record.session_id,scores:{memorization:assessment.memorization_score,tajweed:assessment.tajweed_score,fluency:assessment.fluency_score,focus:assessment.focus_score},serverReadback:true};
+   }
+   throw new Error('Unsupported live action proof type: '+kind);
+  }
+  lastStatus=row?.status||'missing';
+  await new Promise(resolve=>setTimeout(resolve,1000));
+ }
+ throw new Error('Timed out waiting for '+kind+' operation '+operationId+' to reach applied; last status='+lastStatus);
+}
 async function waitForRoleSession(page,role,title){
  await route(page,'/'+role+(role==='student'?'?tab=classes':'?tab=calendar'));
  try{await page.waitForFunction(expected=>document.body.innerText.includes(expected),title,{timeout:45000});}
@@ -210,6 +257,8 @@ try{
  await attendanceSheet.locator('summary').click();
  await attendanceSheet.locator('select').selectOption('present');
  await attendanceSheet.locator('.quick-save-btn').click();
+ const attendanceOperationId=await waitForActionOperation('attendance.mark');
+ const attendanceReceipt=await waitForAppliedAction(attendanceOperationId,teacherUserId,teacherRestRequestContext,'attendance.mark',created.id);
  const receipt='أكد الخادم حفظ العملية في سجلات الأكاديمية.';
  await attendanceSheet.getByText(receipt,{exact:true}).waitFor({state:'visible',timeout:30000});
  const recitationSheet=pages.teacher.locator('.lesson-bottom-sheet').filter({hasText:/تسجيل نتيجة التسميع|Record recitation result/}).first();
@@ -224,8 +273,10 @@ try{
  await quickRecitation.locator('input[placeholder*="ملاحظة المعلم"]').fill('أداء ثابت مع تطبيق أحكام التجويد.');
  await quickRecitation.locator('input[placeholder*="الواجب القادم"]').fill('مراجعة سورة الملك، الآيات ١–٥.');
  await quickRecitation.getByRole('button',{name:/حفظ نتيجة التسميع|Save recitation result/}).click();
+ const recitationOperationId=await waitForActionOperation('recitation.submit');
+ const recitationReceipt=await waitForAppliedAction(recitationOperationId,teacherUserId,teacherRestRequestContext,'recitation.submit',created.id);
  await quickRecitation.getByText(receipt,{exact:true}).waitFor({state:'visible',timeout:30000});
- evidence.teacher={authenticatedUserId:teacherUserId,sessionVisible:true,started:true,attendance:{status:'present',serverReceipt:receipt},assessment:{memorization:5,tajweed:5,fluency:4,focus:5,homework:'مراجعة سورة الملك، الآيات ١–٥',serverReceipt:receipt}};
+ evidence.teacher={authenticatedUserId:teacherUserId,sessionVisible:true,started:true,attendance:{...attendanceReceipt},assessment:{...recitationReceipt,memorization:5,tajweed:5,fluency:4,focus:5,homework:'مراجعة سورة الملك، الآيات ١–٥'}};
  // The recitation note is not a homework assignment. Create a separate normalized assignment through the existing teacher learning UI.
  const homeworkTitle='واجب متابعة سورة الملك — '+Date.now();
  const due=academyLocalParts(new Date(Date.now()+24*60*60*1000));
