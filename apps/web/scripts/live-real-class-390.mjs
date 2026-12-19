@@ -430,6 +430,9 @@ try{
   attendanceReceipt=await waitForAppliedAction(attendanceOperationId,teacherUserId,teacherRestRequestContext,'attendance.mark',created.id);
   await attendanceSheet.getByText(receipt,{exact:true}).waitFor({state:'visible',timeout:30000});
  }
+ // The attendance sheet is portaled above the page while open. Close it through its keyboard-accessible summary before opening the recitation sheet; otherwise the first sheet correctly intercepts pointer events intended for the second.
+ if(await attendanceSheet.evaluate(element=>element.open))await attendanceSheet.locator(':scope > summary').press('Enter');
+ await pages.teacher.waitForFunction(()=>![...document.querySelectorAll('.lesson-bottom-sheet')].some(element=>element.open),null,{timeout:15000});
  const recitationSheet=pages.teacher.locator('.lesson-bottom-sheet').filter({hasText:/تسجيل نتيجة التسميع|Record recitation result/}).first();
  await ensureLessonSheetOpen(recitationSheet);
  const quickRecitation=recitationSheet.locator('.quick-recitation');
