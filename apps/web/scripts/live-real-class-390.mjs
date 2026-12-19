@@ -175,11 +175,26 @@ try{
  await waitForRoleSession(pages.student,'student',title);
  await route(pages.student,'/student/session/'+created.id);
  await pages.student.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:30000});
- await pages.student.getByRole('heading',{name:/تقييم المعلم والواجب|Teacher feedback and homework/}).waitFor({state:'visible',timeout:20000});
- await pages.student.getByText(/مراجعة سورة الملك، الآيات ١–٥/).waitFor({state:'visible',timeout:30000});
- const studentPageText=await pages.student.locator('.lesson-detail-page').innerText();
- if(!studentPageText.includes('جيد جدًا')&&!studentPageText.includes('جيد'))throw new Error('Student lesson view does not show the teacher assessment result');
- evidence.student={authenticatedUserId:studentUserId,sessionVisible:true,assessmentVisible:true,homeworkVisible:true,homework:'مراجعة سورة الملك، الآيات ١–٥'};
+ if(!(await pages.student.locator('.lesson-detail-hero').innerText()).includes(title))throw new Error('Student cannot open the admin-scheduled class');
+
+ // The student can independently see the teacher-recorded attendance and assessment
+ // in the profile's academic record, even though the lesson detail is a read-only view.
+ await route(pages.student,'/student?tab=profile');
+ const profile=pages.student.locator('.fb-profile');
+ await profile.waitFor({state:'visible',timeout:20000});
+ await profile.getByRole('button',{name:/الحضور|Attendance/}).click();
+ const attendanceRecords=profile.locator('.fb-profile-records');
+ await attendanceRecords.getByText(/حاضر|Present/).waitFor({state:'visible',timeout:20000});
+ const attendanceText=await attendanceRecords.innerText();
+ if(!attendanceText.includes(title)||!(/حاضر|Present/.test(attendanceText)))throw new Error('Student profile does not show the teacher-recorded attendance for the scheduled class: '+attendanceText);
+ await pages.student.screenshot({path:path.join(output,'student-attendance-profile-390.png'),fullPage:true});
+
+ await profile.getByRole('button',{name:/السجل الأكاديمي|Academic record/}).click();
+ const academicRecords=profile.locator('.fb-profile-records');
+ await academicRecords.getByText(/مراجعة سورة الملك، الآيات ١–٥/).waitFor({state:'visible',timeout:30000});
+ const academicText=await academicRecords.innerText();
+ if(!academicText.includes('5/5')&&!academicText.includes('٥/٥'))throw new Error('Student academic record does not show the persisted assessment scores: '+academicText);
+ evidence.student={authenticatedUserId:studentUserId,sessionVisible:true,attendanceVisible:true,assessmentVisible:true,homeworkVisible:true,homework:'مراجعة سورة الملك، الآيات ١–٥'};
  await pages.student.screenshot({path:path.join(output,'student-assessment-homework-390.png'),fullPage:true});
  if(Object.values(errors).some(list=>list.length))throw new Error('Runtime errors during real class journey: '+JSON.stringify(errors));
  evidence.status='passed';
