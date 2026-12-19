@@ -99,6 +99,17 @@ test('typed outbox dispatches on enqueue and keeps retryable commands scheduled'
   assert.match(source, /void flushTypedOutbox\(\)\s*return identity/);
 });
 
+test('a command enqueued during an active flush triggers an immediate second drain', () => {
+  const source = readFileSync(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8');
+  const enqueue = source.slice(source.indexOf('export function enqueueAcademyOperation'), source.indexOf('export function flushTypedOutbox'));
+  const flush = source.slice(source.indexOf('export function flushTypedOutbox'), source.indexOf('/** Store the latest snapshot'));
+  assert.match(enqueue, /if \(activeTypedFlush\) flushTypedOutboxAgain = true/);
+  assert.match(flush, /if \(flushTypedOutboxAgain\)/);
+  assert.match(flush, /flushTypedOutboxAgain = false/);
+  assert.match(flush, /flushTypedOutboxAgain = false[\s\S]*void flushTypedOutbox\(\)\s*return/);
+  assert.match(flush, /void flushTypedOutbox\(\)\s*return/);
+});
+
 test('typed outbox aborts in-flight delivery when the active account changes', () => {
   const source = readFileSync(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8');
   const flush = source.slice(source.indexOf('export function flushTypedOutbox'), source.indexOf('/** Store the latest snapshot'));

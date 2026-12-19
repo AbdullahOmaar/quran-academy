@@ -203,7 +203,7 @@ test('teacher and admin workflow actions expose English copy in the localization
     "uiText('نوع الحصة','Class type')",
     "uiText('رابط Google Meet','Google Meet URL')",
     "uiText('إنشاء الحصة','Create class')",
-    "uiText('تُضاف الحصة لكل طلاب الحلقة وتظهر في تقويمهم وتقويم المحفّظ. يجب أن يوافق التاريخ أحد أيام الحلقة، ويُستخدم رابط المنصة المختارة للحصص الأونلاين والهجينة.','The class is added to every group member’s calendar and the teacher’s calendar. The date must match a group day. The selected provider link is used for online and hybrid classes.')",
+    "uiText('تظهر الحصة في تقويم الطلاب والمحفّظ. اختر يومًا من أيام الحلقة.','Classes appear on the group and teacher calendars. Choose a group day.')",
     "uiText('إلغاء','Cancel')",
     "uiText('موافقة وتحديث الموعد','Approve and update schedule')",
     "uiText('رفض','Reject')",

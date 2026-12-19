@@ -26,15 +26,27 @@ async function login(role){
  await page.locator('.login-card').waitFor({state:'visible',timeout:20000});
  await page.locator('.login-card input[type="email"]').fill(email);
  await page.locator('.login-card input[type="password"]').fill(password);
+ // The workspace's authoritative directory RPC returns person_id and user_id together.
+ // Match the exact authenticated subject; never assume the first visible student/teacher row is this account.
+ const personPromise=role==='admin'?null:page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/academy_visible_people')&&r.request().method()==='POST',{timeout:25000});
  const authPromise=page.waitForResponse(r=>r.url().includes('/auth/v1/token')&&r.request().method()==='POST',{timeout:30000});
  await page.locator('.login-card button[type="submit"]').click();
  const response=await authPromise;
  if(!response.ok())throw new Error(role+' Supabase login failed: HTTP '+response.status());
  const auth=await response.json();
  if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==email.toLowerCase())throw new Error(role+' login did not return the expected authenticated identity');
+ let personId=null;
+ if(personPromise){
+  const personResponse=await personPromise;
+  if(!personResponse.ok())throw new Error(role+' authenticated academy directory lookup failed: HTTP '+personResponse.status());
+  const body=await personResponse.json();
+  const person=Array.isArray(body)?body.find(row=>row?.user_id===auth.user.id&&row?.role===role):null;
+  if(!person?.person_id)throw new Error(role+' authenticated identity is missing from academy_visible_people; cannot safely schedule a class for a different account.');
+  personId=person.person_id;
+ }
  await page.waitForURL(url=>url.pathname===('/'+role)||url.pathname.startsWith('/'+role+'/'),{timeout:20000});
  await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:20000});
- return auth.user.id;
+ return {userId:auth.user.id,personId};
 }
 function academyLocalParts(instant,timezone='Africa/Cairo'){
  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(instant);
@@ -63,7 +75,7 @@ async function waitForAppliedSchedule(page,operationId,adminUserId,requestContex
   if(!response.ok)throw new Error('Could not read trusted worker receipt: Supabase REST HTTP '+response.status);
   const rows=await response.json();
   const row=Array.isArray(rows)?rows.find(item=>item.client_operation_id===operationId):null;
-  if(row?.status==='applied'||row?.status==='synced'){
+  if(row?.status==='applied'){
    const sessionUrl=new URL('/rest/v1/sessions',sourceUrl.origin);
    sessionUrl.searchParams.set('select','id,student_id,teacher_id,title,status,client_operation_id');
    sessionUrl.searchParams.set('client_operation_id','eq.'+operationId);
@@ -82,6 +94,55 @@ async function waitForAppliedSchedule(page,operationId,adminUserId,requestContex
  }
  throw new Error('Timed out waiting for trusted worker receipt status=applied for session.schedule operation '+operationId+'; last status='+lastStatus);
 }
+async function waitForAppliedAction(operationId,actorUserId,requestContext,kind,sessionId,timeoutMs=60000){
+ if(!requestContext?.url||!requestContext?.headers?.authorization||!requestContext?.headers?.apikey)throw new Error('Cannot verify '+kind+' receipt: authenticated teacher Supabase context was not captured.');
+ const sourceUrl=new URL(requestContext.url);
+ const headers={apikey:requestContext.headers.apikey,authorization:requestContext.headers.authorization,accept:'application/json','accept-profile':'quran_academy'};
+ const operationUrl=new URL('/rest/v1/offline_operations',sourceUrl.origin);
+ operationUrl.searchParams.set('select','client_operation_id,operation_type,status,last_error_message,error_message,created_by');
+ operationUrl.searchParams.set('client_operation_id','eq.'+operationId);
+ operationUrl.searchParams.set('created_by','eq.'+actorUserId);
+ const deadline=Date.now()+timeoutMs;
+ let lastStatus='not_read';
+ while(Date.now()<deadline){
+  const response=await fetch(operationUrl,{headers});
+  if(!response.ok)throw new Error('Could not read '+kind+' worker receipt: HTTP '+response.status);
+  const rows=await response.json();
+  const row=Array.isArray(rows)?rows.find(item=>item.client_operation_id===operationId&&item.operation_type===kind):null;
+  if(row?.status==='failed'||row?.status==='conflict')throw new Error(kind+' was not applied: '+JSON.stringify({status:row.status,error:row.last_error_message||row.error_message||null}));
+  if(row?.status==='applied'){
+   const readRows=async(table,select)=>{
+    const url=new URL('/rest/v1/'+table,sourceUrl.origin);
+    url.searchParams.set('select',select);
+    url.searchParams.set('client_operation_id','eq.'+operationId);
+    const result=await fetch(url,{headers});
+    if(!result.ok)throw new Error(kind+' applied but '+table+' readback failed: HTTP '+result.status);
+    return await result.json();
+   };
+   if(kind==='attendance.mark'){
+    const attendance=await readRows('attendance','id,session_id,student_id,status,client_operation_id');
+    const saved=Array.isArray(attendance)?attendance.find(item=>item.session_id===sessionId&&item.status==='present'):null;
+    if(!saved?.id)throw new Error('Attendance worker receipt is applied but the normalized present row is missing.');
+    return {status:'applied',operationId,attendanceId:saved.id,sessionId:saved.session_id,studentId:saved.student_id,attendanceStatus:saved.status,serverReadback:true};
+   }
+   if(kind==='recitation.submit'){
+    const learning=await readRows('learning_records','id,session_id,student_id,teacher_id,homework,client_operation_id');
+    const record=Array.isArray(learning)?learning.find(item=>item.session_id===sessionId):null;
+    if(!record?.id)throw new Error('Recitation worker receipt is applied but the normalized learning record is missing.');
+    const assessments=await readRows('recitation_assessments','id,learning_record_id,memorization_score,tajweed_score,fluency_score,focus_score,homework,client_operation_id');
+    const assessment=Array.isArray(assessments)?assessments.find(item=>item.learning_record_id===record.id):null;
+    if(!assessment?.id)throw new Error('Recitation worker receipt is applied but its normalized assessment row is missing.');
+    const homeworkText='مراجعة سورة الملك، الآيات ١–٥';
+    if(record.homework!==homeworkText||assessment.homework!==homeworkText)throw new Error('Applied recitation must persist the homework text on the same session-linked learning record and assessment.');
+    return {status:'applied',operationId,learningRecordId:record.id,assessmentId:assessment.id,sessionId:record.session_id,homework:{text:record.homework,sessionId:record.session_id,learningRecordId:record.id,assessmentId:assessment.id,linkedToSession:true},scores:{memorization:assessment.memorization_score,tajweed:assessment.tajweed_score,fluency:assessment.fluency_score,focus:assessment.focus_score},serverReadback:true};
+   }
+   throw new Error('Unsupported live action proof type: '+kind);
+  }
+  lastStatus=row?.status||'missing';
+  await new Promise(resolve=>setTimeout(resolve,1000));
+ }
+ throw new Error('Timed out waiting for '+kind+' operation '+operationId+' to reach applied; last status='+lastStatus);
+}
 async function waitForRoleSession(page,role,title){
  await route(page,'/'+role+(role==='student'?'?tab=classes':'?tab=calendar'));
  try{await page.waitForFunction(expected=>document.body.innerText.includes(expected),title,{timeout:45000});}
@@ -91,12 +152,20 @@ async function waitForRoleSession(page,role,title){
  }
 }
 try{
- const [adminUserId]=await Promise.all([login('admin')]);
- let adminRestRequestContext=null;
+ const [adminIdentity,teacherIdentity,studentIdentity]=await Promise.all([login('admin'),login('teacher'),login('student')]);
+ const adminUserId=adminIdentity.userId;
+ let adminRestRequestContext=null, capturedScheduleOperationId=null;
  pages.admin.on('request',request=>{
   if(request.url().includes('/rest/v1/offline_operations')){
    const headers=request.headers();
    if(headers.authorization&&headers.apikey)adminRestRequestContext={url:request.url(),headers};
+   if(request.method()==='POST'){
+    try{
+     const body=request.postDataJSON(),rows=Array.isArray(body)?body:[body];
+     const row=rows.find(item=>item?.operation_type==='session.schedule'&&item.payload?.data?.title===title);
+     if(row?.client_operation_id)capturedScheduleOperationId=row.client_operation_id;
+    }catch{}
+   }
   }
  });
  await route(pages.admin,'/admin?tab=sessions');
@@ -129,9 +198,9 @@ try{
   await fs.writeFile(path.join(output,'failure-diagnostic.json'),JSON.stringify({error:String(error?.stack||error),diagnostic},null,2));
   throw new Error('Authenticated admin scheduling roster did not become ready: '+JSON.stringify(diagnostic)+'; '+error.message);
  }
- const studentOption=await studentSelect.locator('option').evaluateAll(options=>options.find(option=>option.value)?.value||'');
- const teacherOption=await teacherSelect.locator('option').evaluateAll(options=>options.find(option=>option.value)?.value||'');
- if(!studentOption||!teacherOption)throw new Error('Admin scheduling form has no active student or teacher option');
+ const studentOption=await studentSelect.locator('option').evaluateAll((options,expected)=>options.find(option=>option.value===expected)?.value||'',studentIdentity.personId);
+ const teacherOption=await teacherSelect.locator('option').evaluateAll((options,expected)=>options.find(option=>option.value===expected)?.value||'',teacherIdentity.personId);
+ if(!studentOption||!teacherOption)throw new Error('Admin scheduling roster does not contain the exact authenticated demo student/teacher identities: '+JSON.stringify({studentPersonId:studentIdentity.personId,teacherPersonId:teacherIdentity.personId}));
  await studentSelect.selectOption(studentOption);
  await teacherSelect.selectOption(teacherOption);
  const studentName=await studentSelect.locator('option:checked').textContent();
@@ -141,7 +210,7 @@ try{
  const dateField=form.getByLabel('التاريخ');
  const minDate=await dateField.getAttribute('min');
  if(minDate&&local.date<minDate)throw new Error('Academy date unexpectedly precedes the schedule form minimum: '+JSON.stringify({academyDate:local.date,minDate}));
- const title='متابعة حفظ سورة الملك — وِرد أكاديمي';
+ const title='متابعة حفظ سورة الملك — وِرد أكاديمي — '+Date.now();
  await form.getByLabel('الحلقة').selectOption('');
  await form.getByLabel('عنوان الحصة').fill(title);
  await dateField.fill(local.date);
@@ -157,8 +226,10 @@ try{
  },{key:sessionsStorageKey,expected:title},{timeout:20000});
  const created=await pages.admin.evaluate(({key,expected})=>JSON.parse(localStorage.getItem(key)||'[]').find(row=>row.title===expected),{key:sessionsStorageKey,expected:title});
  if(!created?.id||created.studentId!==studentOption||created.teacherId!==teacherOption||created.mode!=='in_person'||created.status!=='planned')throw new Error('Admin session did not preserve the selected student, teacher and schedule: '+JSON.stringify(created));
- const scheduleOperationId=await pages.admin.evaluate(({sessionId,userId})=>{try{return (JSON.parse(localStorage.getItem('ward-typed-outbox-v1')||'[]').find(item=>item.authUserId===userId&&item.operation?.type==='session.schedule'&&item.operation?.entityId===sessionId)||{}).operation?.id||null}catch{return null}},{sessionId:created.id,userId:adminUserId});
- if(!scheduleOperationId)throw new Error('Admin class exists only in the local cache; no authenticated session.schedule operation was queued.');
+ const captureDeadline=Date.now()+20000;
+ while(!capturedScheduleOperationId&&Date.now()<captureDeadline)await new Promise(resolve=>setTimeout(resolve,100));
+ const scheduleOperationId=capturedScheduleOperationId;
+ if(!scheduleOperationId)throw new Error('Admin class exists in the local cache but no authenticated session.schedule POST was observed.');
  evidence.admin={authenticatedUserId:adminUserId,scheduled:true,sessionId:created.id,scheduleOperationId,title:created.title,studentId:studentOption,studentName:(studentName||'').trim(),teacherId:teacherOption,teacherName:(teacherName||'').trim(),startsAt:created.startsAt,endsAt:created.endsAt,duration:created.duration,mode:created.mode,status:created.status};
  // Do not count a local draft as a real class: wait for the trusted worker's applied receipt.
  evidence.admin.scheduleReceipt=await waitForAppliedSchedule(pages.admin,scheduleOperationId,adminUserId,adminRestRequestContext);
@@ -167,7 +238,7 @@ try{
  if(process.env.GITHUB_ENV)await fs.appendFile(process.env.GITHUB_ENV,'LIVE_DEMO_MUSHAF_SESSION_ID='+created.id+'\n');
  await pages.admin.screenshot({path:path.join(output,'admin-session-scheduled-390.png'),fullPage:true});
  // Verify the server-created session is visible in the assigned teacher's authenticated roster.
- const teacherUserId=await login('teacher');
+ const teacherUserId=teacherIdentity.userId;
  await waitForRoleSession(pages.teacher,'teacher',title);
  await route(pages.teacher,'/teacher/session/'+created.id);
  await pages.teacher.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:30000});
@@ -176,14 +247,40 @@ try{
  await quick.waitFor({state:'visible'});
  const start=quick.locator('.quick-start-btn');
  if(await start.count()&&/بدء الحصة|Start class/.test(await start.first().innerText())){
-  if(await start.first().isDisabled())throw new Error('The newly scheduled class is not within the teacher start window');
+  // The form stores minute precision; wait for the scheduled start window instead of racing it.
+  await pages.teacher.waitForFunction(()=>{
+   const button=document.querySelector('.teacher-quick-actions .quick-start-btn');
+   return Boolean(button&&!button.disabled);
+  },null,{timeout:150000});
   await start.first().click();
  }
  await quick.getByText(/الحصة جارية الآن|Class in progress/).waitFor({state:'visible',timeout:10000});
+ let teacherRestRequestContext=null;
+ const capturedActionOperationIds={};
+ pages.teacher.on('request',request=>{
+  if(!request.url().includes('/rest/v1/offline_operations'))return;
+  const headers=request.headers();
+  if(headers.authorization&&headers.apikey)teacherRestRequestContext={url:request.url(),headers};
+  if(request.method()==='POST'){
+   try{
+    const body=request.postDataJSON(),rows=Array.isArray(body)?body:[body];
+    const row=rows.find(item=>['attendance.mark','recitation.submit'].includes(item?.operation_type)&&item.payload?.data?.sessionId===created.id);
+    if(row?.client_operation_id)capturedActionOperationIds[row.operation_type]=row.client_operation_id;
+   }catch{}
+  }
+ });
+ const waitForActionOperation=async kind=>{
+  const deadline=Date.now()+20000;
+  while(!capturedActionOperationIds[kind]&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,100));
+  if(!capturedActionOperationIds[kind])throw new Error('No authenticated '+kind+' operation POST was observed for the newly scheduled session.');
+  return capturedActionOperationIds[kind];
+ };
  const attendanceSheet=pages.teacher.locator('.lesson-bottom-sheet').filter({hasText:/تسجيل حضور الطالب|Record student attendance/}).first();
  await attendanceSheet.locator('summary').click();
  await attendanceSheet.locator('select').selectOption('present');
  await attendanceSheet.locator('.quick-save-btn').click();
+ const attendanceOperationId=await waitForActionOperation('attendance.mark');
+ const attendanceReceipt=await waitForAppliedAction(attendanceOperationId,teacherUserId,teacherRestRequestContext,'attendance.mark',created.id);
  const receipt='أكد الخادم حفظ العملية في سجلات الأكاديمية.';
  await attendanceSheet.getByText(receipt,{exact:true}).waitFor({state:'visible',timeout:30000});
  const recitationSheet=pages.teacher.locator('.lesson-bottom-sheet').filter({hasText:/تسجيل نتيجة التسميع|Record recitation result/}).first();
@@ -198,11 +295,44 @@ try{
  await quickRecitation.locator('input[placeholder*="ملاحظة المعلم"]').fill('أداء ثابت مع تطبيق أحكام التجويد.');
  await quickRecitation.locator('input[placeholder*="الواجب القادم"]').fill('مراجعة سورة الملك، الآيات ١–٥.');
  await quickRecitation.getByRole('button',{name:/حفظ نتيجة التسميع|Save recitation result/}).click();
+ const recitationOperationId=await waitForActionOperation('recitation.submit');
+ const recitationReceipt=await waitForAppliedAction(recitationOperationId,teacherUserId,teacherRestRequestContext,'recitation.submit',created.id);
  await quickRecitation.getByText(receipt,{exact:true}).waitFor({state:'visible',timeout:30000});
- evidence.teacher={authenticatedUserId:teacherUserId,sessionVisible:true,started:true,attendance:{status:'present',serverReceipt:receipt},assessment:{memorization:5,tajweed:5,fluency:4,focus:5,homework:'مراجعة سورة الملك، الآيات ١–٥',serverReceipt:receipt}};
+ evidence.teacher={authenticatedUserId:teacherUserId,sessionVisible:true,started:true,attendance:{...attendanceReceipt},assessment:{...recitationReceipt,memorization:5,tajweed:5,fluency:4,focus:5,homework:'مراجعة سورة الملك، الآيات ١–٥'}};
+ // The recitation note is not a homework assignment. Create a separate normalized assignment through the existing teacher learning UI.
+ const homeworkTitle='واجب متابعة سورة الملك — '+Date.now();
+ const due=academyLocalParts(new Date(Date.now()+24*60*60*1000));
+ const dueAtLocal=due.date+'T'+due.time;
+ await pages.teacher.goto(origin+'/teacher/learning',{waitUntil:'domcontentloaded'});
+ const homeworkCard=pages.teacher.locator('.learning-module-card').filter({hasText:/الواجبات ومواعيد التسليم|Assignments & due dates/}).first();
+ await homeworkCard.waitFor({state:'visible',timeout:25000});
+ const homeworkDisclosure=homeworkCard.locator('details.form-disclosure').first();
+ if(await homeworkDisclosure.getAttribute('open')===null)await homeworkDisclosure.locator('summary').click();
+ const homeworkForm=homeworkDisclosure.locator('form');
+ await homeworkForm.getByLabel('عنوان الواجب').fill(homeworkTitle);
+ await homeworkForm.getByLabel('الطالب').selectOption(studentIdentity.personId);
+ await homeworkForm.getByLabel('تعليمات الواجب').fill('مراجعة سورة الملك، الآيات ١–٥ استعدادًا للحصة القادمة.');
+ await homeworkForm.getByLabel('موعد التسليم (بتوقيت الأكاديمية)').fill(dueAtLocal);
+ let savedHomeworkRow=null;
+ const homeworkReadback=pages.teacher.waitForResponse(async response=>{
+  if(!response.url().includes('/rest/v1/homework_assignments_with_state')||response.request().method()!=='GET'||!response.ok())return false;
+  const rows=await response.json().catch(()=>[]);
+  savedHomeworkRow=Array.isArray(rows)?rows.find(row=>row.title===homeworkTitle&&row.student_id===studentIdentity.personId&&row.teacher_id===teacherIdentity.personId):null;
+  return Boolean(savedHomeworkRow?.id);
+ },{timeout:30000});
+ await homeworkForm.getByRole('button',{name:/إسناد الواجب|Assign homework/}).click();
+ await homeworkReadback;
+ if(!savedHomeworkRow?.id)throw new Error('Teacher homework assignment was not returned by the authenticated homework_assignments_with_state readback.');
+ await pages.teacher.getByText(homeworkTitle,{exact:true}).waitFor({state:'visible',timeout:15000});
+ evidence.homeworkAssignment={id:savedHomeworkRow.id,title:savedHomeworkRow.title,studentId:savedHomeworkRow.student_id,teacherId:savedHomeworkRow.teacher_id,dueAt:savedHomeworkRow.due_at,status:savedHomeworkRow.lifecycle_status,serverReadback:true};
+ evidence.teacher.homeworkAssignmentId=savedHomeworkRow.id;
  await pages.teacher.screenshot({path:path.join(output,'teacher-attendance-assessment-homework-390.png'),fullPage:true});
  // The student must see the same server-linked class and the teacher's saved assessment/homework.
- const studentUserId=await login('student');
+ await pages.student.goto(origin+'/student/learning',{waitUntil:'domcontentloaded'});
+ await pages.student.getByText(homeworkTitle,{exact:true}).waitFor({state:'visible',timeout:30000});
+ await pages.student.screenshot({path:path.join(output,'student-assigned-homework-390.png'),fullPage:true});
+ evidence.studentHomeworkVisible=true;
+ const studentUserId=studentIdentity.userId;
  await waitForRoleSession(pages.student,'student',title);
  await route(pages.student,'/student/session/'+created.id);
  await pages.student.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:30000});

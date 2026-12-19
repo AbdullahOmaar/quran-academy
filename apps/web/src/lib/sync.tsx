@@ -31,6 +31,7 @@ let activeTypedFlush: Promise<{ state: SyncState; message: string }> | null = nu
 let lastAuthError: string | null = null
 let activeAuthUserId: string | null = null
 let typedFlushTimer: number | null = null
+let flushTypedOutboxAgain = false
 
 function scheduleTypedOutboxFlush(delayMs = 15000): void {
   if (typeof window === 'undefined' || typedFlushTimer !== null) return
@@ -601,8 +602,9 @@ export function enqueueAcademyOperation<T>(type: AcademyOperationType, entityId:
     writeTypedOutbox(items)
   }
   window.dispatchEvent(new CustomEvent('ward-typed-outbox'))
-  // Persist first, then attempt delivery. The queue row is never treated as applied.
-  void flushTypedOutbox()
+  // A running flush may have already captured its outbox snapshot.
+  if (activeTypedFlush) flushTypedOutboxAgain = true
+  else void flushTypedOutbox()
   return operation.id
 }
 
@@ -744,6 +746,11 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
       : { state: 'idle' as const, message: localized(localized('لا توجد عمليات معلقة لإرسالها؛ هذا لا يؤكد أن كل بيانات الأكاديمية متزامنة.','There are no pending operations to send. This does not confirm that all academy data is synchronized.'),'There are no pending operations to send. This does not confirm that all academy data is synchronized.') }
   })().finally(() => {
     activeTypedFlush = null
+    if (flushTypedOutboxAgain) {
+      flushTypedOutboxAgain = false
+      void flushTypedOutbox()
+      return
+    }
     const pending = readTypedOutbox().filter(item => item.authUserId === activeAuthUserId)
     const retryable = pending.filter(item => !item.accepted || !item.lastError || Boolean(item.nextAttemptAt))
     if (retryable.length) {
