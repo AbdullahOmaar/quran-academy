@@ -225,8 +225,39 @@ try{
  await quickRecitation.getByRole('button',{name:/حفظ نتيجة التسميع|Save recitation result/}).click();
  await quickRecitation.getByText(receipt,{exact:true}).waitFor({state:'visible',timeout:30000});
  evidence.teacher={authenticatedUserId:teacherUserId,sessionVisible:true,started:true,attendance:{status:'present',serverReceipt:receipt},assessment:{memorization:5,tajweed:5,fluency:4,focus:5,homework:'مراجعة سورة الملك، الآيات ١–٥',serverReceipt:receipt}};
+ // The recitation note is not a homework assignment. Create a separate normalized assignment through the existing teacher learning UI.
+ const homeworkTitle='واجب متابعة سورة الملك — '+Date.now();
+ const due=academyLocalParts(new Date(Date.now()+24*60*60*1000));
+ const dueAtLocal=due.date+'T'+due.time;
+ await pages.teacher.goto(origin+'/teacher/learning',{waitUntil:'domcontentloaded'});
+ const homeworkCard=pages.teacher.locator('.learning-module-card').filter({hasText:/الواجبات ومواعيد التسليم|Assignments & due dates/}).first();
+ await homeworkCard.waitFor({state:'visible',timeout:25000});
+ const homeworkDisclosure=homeworkCard.locator('details.form-disclosure').first();
+ if(await homeworkDisclosure.getAttribute('open')===null)await homeworkDisclosure.locator('summary').click();
+ const homeworkForm=homeworkDisclosure.locator('form');
+ await homeworkForm.getByLabel('عنوان الواجب').fill(homeworkTitle);
+ await homeworkForm.getByLabel('الطالب').selectOption(studentIdentity.personId);
+ await homeworkForm.getByLabel('تعليمات الواجب').fill('مراجعة سورة الملك، الآيات ١–٥ استعدادًا للحصة القادمة.');
+ await homeworkForm.getByLabel('موعد التسليم (بتوقيت الأكاديمية)').fill(dueAtLocal);
+ let savedHomeworkRow=null;
+ const homeworkReadback=pages.teacher.waitForResponse(async response=>{
+  if(!response.url().includes('/rest/v1/homework_assignments_with_state')||response.request().method()!=='GET'||!response.ok())return false;
+  const rows=await response.json().catch(()=>[]);
+  savedHomeworkRow=Array.isArray(rows)?rows.find(row=>row.title===homeworkTitle&&row.student_id===studentIdentity.personId&&row.teacher_id===teacherIdentity.personId):null;
+  return Boolean(savedHomeworkRow?.id);
+ },{timeout:30000});
+ await homeworkForm.getByRole('button',{name:/إسناد الواجب|Assign homework/}).click();
+ await homeworkReadback;
+ if(!savedHomeworkRow?.id)throw new Error('Teacher homework assignment was not returned by the authenticated homework_assignments_with_state readback.');
+ await pages.teacher.getByText(homeworkTitle,{exact:true}).waitFor({state:'visible',timeout:15000});
+ evidence.homeworkAssignment={id:savedHomeworkRow.id,title:savedHomeworkRow.title,studentId:savedHomeworkRow.student_id,teacherId:savedHomeworkRow.teacher_id,dueAt:savedHomeworkRow.due_at,status:savedHomeworkRow.lifecycle_status,serverReadback:true};
+ evidence.teacher.homeworkAssignmentId=savedHomeworkRow.id;
  await pages.teacher.screenshot({path:path.join(output,'teacher-attendance-assessment-homework-390.png'),fullPage:true});
  // The student must see the same server-linked class and the teacher's saved assessment/homework.
+ await pages.student.goto(origin+'/student/learning',{waitUntil:'domcontentloaded'});
+ await pages.student.getByText(homeworkTitle,{exact:true}).waitFor({state:'visible',timeout:30000});
+ await pages.student.screenshot({path:path.join(output,'student-assigned-homework-390.png'),fullPage:true});
+ evidence.studentHomeworkVisible=true;
  const studentUserId=studentIdentity.userId;
  await waitForRoleSession(pages.student,'student',title);
  await route(pages.student,'/student/session/'+created.id);
