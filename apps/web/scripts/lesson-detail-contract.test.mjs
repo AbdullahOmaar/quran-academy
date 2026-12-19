@@ -297,7 +297,7 @@ test('every Start/End entry point is bound to a typed assigned teacher actor and
  assert.match(actions,/status==='completed'&&!canFinishSession\(session\)/);
  assert.match(actions,/session\.status==='planned'&&\(canSimulateLifecycle\?/);
  assert.match(actions,/session\.status==='active'&&\(canSimulateLifecycle\?/);
- assert.equal((app.match(/<TeacherQuickActions actor=\{user\}/g)||[]).length,2,'both teacher entry points pass the full actor object');
+ assert.equal((app.match(/<TeacherQuickActions actor=\{user\}/g)||[]).length,1,'only the canonical teacher lesson detail owns session actions');
  assert.doesNotMatch(app,/TeacherQuickActions teacherId=/,'a bare teacher ID must not be an authorization boundary');
  const pageStart=app.indexOf('function SessionDetailPage');
  const pageEnd=app.indexOf('function SessionDetailRoute',pageStart);
@@ -326,5 +326,18 @@ test('teacher class cards route to the canonical lesson screen and cannot mutate
  assert.doesNotMatch(teacherPage,/setSessions\(rows=>rows\.map\(x=>x\.id===s\.id\?\{\.\.\.x,status:'active'\}/);
  assert.doesNotMatch(teacherPage,/setSessions\(rows=>rows\.map\(x=>x\.id===s\.id\?\{\.\.\.x,status:'completed'\}/);
  assert.doesNotMatch(teacherPage,/session-control-btn finish/);
- assert.equal((app.match(/<TeacherQuickActions actor=\{user\}/g)||[]).length,2,'both existing shared component surfaces pass the full actor');
+ assert.equal((app.match(/<TeacherQuickActions actor=\{user\}/g)||[]).length,1,'session actions exist only on the canonical lesson detail');
+});
+
+
+test('teacher calendar is navigation-only and session actions have one canonical entry point',()=>{
+ const start=app.indexOf('function TeacherPage(');
+ const end=app.indexOf('function AdminPage',start);
+ const teacherPage=app.slice(start,end);
+ const calendarStart=teacherPage.indexOf("{tab==='calendar'");
+ const calendarEnd=teacherPage.indexOf("{tab==='students'",calendarStart);
+ const calendar=teacherPage.slice(calendarStart,calendarEnd);
+ assert.ok(calendar.includes('to={` /teacher/session/${s.id}`}'.replace('` /','`/')));
+ assert.doesNotMatch(calendar,/TeacherQuickActions|quick-start-btn|setSessions\(rows=>rows\.map/);
+ assert.equal((app.match(/<TeacherQuickActions actor=\{user\}/g)||[]).length,1);
 });
