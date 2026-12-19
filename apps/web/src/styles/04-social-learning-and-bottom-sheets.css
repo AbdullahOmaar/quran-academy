@@ -262,3 +262,16 @@ body[data-theme="dark"] .postponement-success{background:#173628;border-color:#3
 .live-mushaf-canvas-stage:focus-visible{outline:2px solid var(--accent,#0c716c);outline-offset:3px;border-radius:8px}
 
 @media(max-width:760px){details.form-disclosure[open][data-os223-presentation="sheet"]{bottom:calc(86px + env(safe-area-inset-bottom));height:auto}}
+
+/* Whole member cards open the real profile; action controls remain above the hit target. */
+.student-profile-card--interactive,.person-profile-card--interactive{position:relative;isolation:isolate;cursor:pointer}
+.student-profile-card-hit,.person-profile-card-hit{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;min-height:100%;margin:0;padding:0;border:0;border-radius:inherit;background:transparent;opacity:0;cursor:pointer}
+.student-profile-summary[aria-hidden="true"],.person-profile-summary[aria-hidden="true"]{position:relative;z-index:0;pointer-events:none}
+.student-profile-details,.person-profile-actions-disclosure{position:relative;z-index:2}
+.student-profile-card--interactive:has(.student-profile-card-hit:focus-visible),.person-profile-card--interactive:has(.person-profile-card-hit:focus-visible){outline:3px solid var(--accent,#087477);outline-offset:3px}
+.student-profile-card-hit:focus-visible,.person-profile-card-hit:focus-visible{outline:0}
+.admin-home-primary-action,.admin-operations-toggle{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:44px;padding:10px 14px;border:1px solid var(--accent,#087477);border-radius:12px;background:var(--accent,#087477);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.admin-operations-toggle{background:var(--surface,#fffefa);color:var(--accent,#087477);border-color:var(--line,#e3e9e2)}
+.admin-home-primary-action:focus-visible,.admin-operations-toggle:focus-visible{outline:3px solid var(--accent,#087477);outline-offset:3px}
+.learning-module-card>button:focus-visible{outline:2px solid var(--accent,#087477);outline-offset:4px;border-radius:8px}
+
