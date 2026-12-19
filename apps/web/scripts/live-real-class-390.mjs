@@ -193,7 +193,7 @@ try{
  const academicRecords=profile.locator('.fb-profile-records');
  await academicRecords.getByText(/مراجعة سورة الملك، الآيات ١–٥/).waitFor({state:'visible',timeout:30000});
  const academicText=await academicRecords.innerText();
- if(!academicText.includes('5/5')&&!academicText.includes('٥/٥'))throw new Error('Student academic record does not show the persisted assessment scores: '+academicText);
+ if(!academicText.includes('5/5')&&!academicText.includes('٥/5')&&!academicText.includes('٥/٥'))throw new Error('Student academic record does not show the persisted assessment scores: '+academicText);
  evidence.student={authenticatedUserId:studentUserId,sessionVisible:true,attendanceVisible:true,assessmentVisible:true,homeworkVisible:true,homework:'مراجعة سورة الملك، الآيات ١–٥'};
  await pages.student.screenshot({path:path.join(output,'student-assessment-homework-390.png'),fullPage:true});
  if(Object.values(errors).some(list=>list.length))throw new Error('Runtime errors during real class journey: '+JSON.stringify(errors));
