@@ -149,6 +149,7 @@ Existing contract sources:
 - `role-navigation.ts` remains the single canonical list of destinations for drawer and bottom bar.
 - Do not add a second route for an existing action.
 - Do not expose the same mutation from both a list card and a profile card. Cards may navigate to the canonical profile/detail; mutation controls stay on their owner screen.
+- Teacher class cards are navigation-only and open the canonical `/teacher/session/:sessionId` detail. No raw Start/End mutations remain on list rows. The two existing `TeacherQuickActions` placements share the same actor/assignment gate; do not add another independent lifecycle control.
 - Student sees own data; teacher sees assigned students/sessions; admin remains read-only in lesson detail for teacher/student lifecycle actions.
 - Do not add a parent/guardian role or new global menu item.
 - Do not alter the approved public home or public header.
