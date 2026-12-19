@@ -1270,18 +1270,7 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 
 
 
-/* Nusuk interaction language, scoped to signed-in workspace; public home is untouched. */
-.app-shell{--nusuk-g:#104638;--nusuk-gold:#c6a56b}
-.app-shell .app-topbar{background:var(--wird-surface,#fffefa)!important;border-bottom:1px solid var(--wird-border,#e5e9df)!important;box-shadow:0 4px 16px #1046380c}
-.app-shell .top-avatar-button{border:1px solid #c6a56b80!important;box-shadow:0 0 0 3px #c6a56b1f}
-.app-shell .notification-wrap button,.app-shell .top-translate-toggle{color:var(--nusuk-g)!important}
-.app-shell .notification-dot{background:var(--nusuk-gold)!important}
-.app-shell .sidebar{background:var(--wird-surface,#fffefa)!important;border-inline-end:1px solid var(--wird-border,#e5e9df)!important}
-.app-shell .side-nav a{border-radius:12px!important;transition:background .18s,color .18s}
-.app-shell .side-nav a.selected,.app-shell .side-nav a[aria-current=page]{background:#10463812!important;color:var(--nusuk-g)!important;border-inline-start:3px solid var(--nusuk-gold)!important}
-.app-shell :is(.compact-card,.compact-stats article,.fb-card,.overview-dashboard-card,.person-profile-summary,.student-profile-summary){border-radius:15px!important;border-color:var(--wird-border,#e5e9df)!important;box-shadow:0 4px 16px #1046380b!important}
-.app-shell :is(button,a,[role=button]):focus-visible{outline:2px solid var(--nusuk-gold)!important;outline-offset:3px}
-:root[data-theme=dark] .app-shell .app-topbar{background:var(--wird-surface,#182230)!important;border-color:var(--wird-border,#304052)!important}
-:root[data-theme=dark] .app-shell .side-nav a.selected,:root[data-theme=dark] .app-shell .side-nav a[aria-current=page]{background:#183f33!important;color:#ead9b6!important;border-inline-start-color:var(--nusuk-gold)!important}
-@media(max-width:720px){.app-shell :is(.compact-card,.fb-card){border-radius:13px!important}}
-@media(prefers-reduced-motion:reduce){.app-shell .side-nav a{transition:none!important}}
+/* Restrained Nusuk accents, authenticated shell only. */
+.app-shell .app-topbar{border-bottom:1px solid var(--wird-border,#e5e9df)!important;box-shadow:0 3px 14px #1046380c}
+.app-shell .side-nav a.selected,.app-shell .side-nav a[aria-current=page]{border-inline-start:3px solid #c6a56b!important}
+:root[data-theme=dark] .app-shell .side-nav a.selected{background:#183f33!important;color:#ead9b6!important}
