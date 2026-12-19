@@ -199,6 +199,7 @@ test('live production proof can run from this PR against the currently deployed 
  assert.match(liveProofWorkflow,/pull_request:/);
  assert.ok(liveProofWorkflow.includes("github.head_ref == 'fix/live-class-and-mushaf-evidence-2026-12-19'"));
  assert.ok(liveProofWorkflow.includes("github.head_ref == 'fix/wird-homework-session-evidence-2026-12-19'"));
+ assert.ok(liveProofWorkflow.includes("github.head_ref == 'feat/wird-session-demo-experience-2026-12-19'"));
  assert.match(liveProofWorkflow,/workflows:\s*\["Live filled demo 390px verification"\]/);
  assert.doesNotMatch(liveProofWorkflow,/workflows:\s*\["Deploy wirdacademy"\]/);
  assert.match(liveProofWorkflow,/github\.event\.pull_request\.base\.sha/);
