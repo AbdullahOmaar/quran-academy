@@ -377,7 +377,6 @@ body{font-size:14px;line-height:1.8}
     margin:0 !important;
     padding:0 !important;
   }
-  .app-main>.app-topbar{width:100%;max-width:100%;min-width:0;margin:0;box-sizing:border-box}
   .app-main>.dashboard-content{
     width:100%;
     max-width:1500px;
