@@ -1030,8 +1030,8 @@ function addGroup(e:FormEvent){
    const studentIds=group?.studentIds?.length?group.studentIds:[student.id];
    if(hasScheduleConflict(sessions,{teacher:teacher.name,teacherId:teacher.id,students,studentIds,date:sessionDate,time:sessionTime,duration:Number(sessionDuration),academyTimezone:academyTimezone||sessions.find(s=>s.academyTimezone)?.academyTimezone})){setSessionError(uiText('يوجد تعارض زمني مع حصة أخرى للمعلم أو أحد الطلاب المختارين.','The schedule conflicts with another class for the teacher or a selected student.'));return}
    const sessionId=crypto.randomUUID();const syncSessionIds=Object.fromEntries(studentIds.map((studentId,index)=>[studentId,index===0?sessionId:crypto.randomUUID()]));const sessionTimezone=academyTimezone||sessions.find(s=>s.academyTimezone)?.academyTimezone;const startsAt=sessionTimezone?academyLocalDateTimeToUtc(sessionDate+'T'+sessionTime,sessionTimezone):new Date(sessionDate+'T'+sessionTime+':00').toISOString();const endsAt=new Date(new Date(startsAt).getTime()+Number(sessionDuration)*60000).toISOString();try{
-    const identity=await ensureAcademyAuthIdentity();
-    if(identity.role!=='admin')throw new Error('Admin identity required');
+    const authUserId=await ensureAcademyAuthIdentity();
+    if(user?.role!=='admin'||authUserId!==user.authUserId)throw new Error('Admin identity required');
    }catch{
     setSessionError(uiText('تعذر تأكيد جلسة الإدارة؛ لم يتم إنشاء الحصة. سجّل الدخول مرة أخرى وحاول.','Could not verify the admin session; the class was not created. Sign in again and retry.'));
     return;
