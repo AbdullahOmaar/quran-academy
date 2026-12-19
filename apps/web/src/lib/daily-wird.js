@@ -1,7 +1,7 @@
 export function getDailyWirdBuckets(entries, now = new Date()) {
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   const approved = (Array.isArray(entries) ? entries : []).filter(entry => {
-    if (entry?.approvalStatus !== 'approved') return false;
+    if (entry?.a !== 'approved') return false;
     const date = Date.parse(entry.d || '');
     return Number.isFinite(date) && date <= now.getTime() + 86400000;
   });
