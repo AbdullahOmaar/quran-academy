@@ -212,8 +212,9 @@ try{
  const studentName=await studentSelect.locator('option:checked').textContent();
  const teacherName=await teacherSelect.locator('option:checked').textContent();
  const sessionsStorageKey='ward-sessions-auth-'+adminUserId;
- const nextAvailableStart=await pages.admin.evaluate(key=>{
-  const durationMs=45*60*1000;
+ const nextAvailableSlot=await pages.admin.evaluate(key=>{
+  const maxDurationMinutes=45;
+  const minDurationMinutes=15;
   const padMs=2*60*1000;
   let rows=[];
   try{rows=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
@@ -224,15 +225,27 @@ try{
    return {start,end:Number.isFinite(end)?end:fallback};
   }).filter(row=>Number.isFinite(row.start)&&Number.isFinite(row.end)&&row.end>row.start).sort((a,b)=>a.start-b.start);
   let candidate=Date.now()+padMs;
+  let durationMinutes=maxDurationMinutes;
   for(const interval of intervals){
-   if(candidate+durationMs<=interval.start)break;
-   if(candidate<interval.end&&candidate+durationMs>interval.start)candidate=interval.end+padMs;
+   if(interval.end<=candidate)continue;
+   if(candidate>=interval.start&&candidate<interval.end){
+    candidate=interval.end+padMs;
+    continue;
+   }
+   if(candidate<interval.start&&candidate+durationMinutes*60000>interval.start){
+    const availableMinutes=Math.floor((interval.start-candidate-padMs)/300000)*5;
+    if(availableMinutes>=minDurationMinutes){
+     durationMinutes=Math.min(maxDurationMinutes,availableMinutes);
+     break;
+    }
+    candidate=interval.end+padMs;
+   }
   }
-  return candidate;
+  return {startsAt:candidate,durationMinutes};
  },sessionsStorageKey);
- // Find the nearest 45-minute free window. This keeps the demo class startable
- // immediately while respecting already scheduled non-cancelled sessions.
- const now=new Date(nextAvailableStart);
+ // Prefer the immediate free window. If a 45-minute class would overlap the next
+ // existing class, use the longest 5-minute increment (minimum 15) that still fits.
+ const now=new Date(nextAvailableSlot.startsAt);
  const local=academyLocalParts(now);
  const dateField=form.getByLabel('التاريخ');
  const minDate=await dateField.getAttribute('min');
@@ -242,7 +255,7 @@ try{
  await form.getByLabel('عنوان الحصة').fill(title);
  await dateField.fill(local.date);
  await form.getByLabel('الوقت').fill(local.time);
- await form.getByLabel('المدة بالدقائق').fill('45');
+ await form.getByLabel('المدة بالدقائق').fill(String(nextAvailableSlot.durationMinutes));
  await form.getByLabel('نوع الحصة').selectOption('in_person');
  const submit=form.getByRole('button',{name:/إنشاء الحصة|Create class/});
  await submit.click();
@@ -281,7 +294,7 @@ try{
  while(!capturedScheduleOperationId&&Date.now()<captureDeadline)await new Promise(resolve=>setTimeout(resolve,100));
  const scheduleOperationId=capturedScheduleOperationId;
  if(!scheduleOperationId)throw new Error('Admin class exists in the local cache but no authenticated session.schedule POST was observed.');
- evidence.admin={authenticatedUserId:adminUserId,scheduled:true,sessionId:created.id,scheduleOperationId,title:created.title,studentId:studentOption,studentName:(studentName||'').trim(),teacherId:teacherOption,teacherName:(teacherName||'').trim(),startsAt:created.startsAt,endsAt:created.endsAt,duration:created.duration,mode:created.mode,status:created.status};
+ evidence.admin={authenticatedUserId:adminUserId,scheduled:true,sessionId:created.id,scheduleOperationId,title:created.title,studentId:studentOption,studentName:(studentName||'').trim(),teacherId:teacherOption,teacherName:(teacherName||'').trim(),startsAt:created.startsAt,endsAt:created.endsAt,duration:created.duration,requestedSlot:nextAvailableSlot,mode:created.mode,status:created.status};
  // Do not count a local draft as a real class: wait for the trusted worker's applied receipt.
  evidence.admin.scheduleReceipt=await waitForAppliedSchedule(pages.admin,scheduleOperationId,adminUserId,adminRestRequestContext);
  await fs.writeFile(path.join(output,'session-id.txt'),created.id+'\n');
