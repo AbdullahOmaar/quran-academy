@@ -186,7 +186,6 @@ create table quran_academy.learning_records (
  unique (academy_id,client_operation_id),
  foreign key (academy_id,student_id) references quran_academy.students(academy_id,id),
  foreign key (academy_id,teacher_id) references quran_academy.teachers(academy_id,id),
- foreign key (academy_id,session_id) references quran_academy.sessions(academy_id,id) on delete set null (session_id),
  foreign key (surah_from,ayah_from) references quran_academy.quran_ayahs(surah_id,ayah_number),
  foreign key (surah_to,ayah_to) references quran_academy.quran_ayahs(surah_id,ayah_number),
  check ((approval_status='approved' and approved_by is not null and approved_at is not null) or approval_status<>'approved')
@@ -255,6 +254,11 @@ create table quran_academy.sessions (
 );
 
 -- Include the existing homework assignment foundation in clean-schema validation.
+alter table quran_academy.learning_records
+  add constraint learning_records_session_fk
+  foreign key (academy_id,session_id)
+  references quran_academy.sessions(academy_id,id) on delete set null (session_id);
+
 create table quran_academy.homework_assignments (
  id uuid primary key default gen_random_uuid(),
  academy_id uuid not null references quran_academy.academies(id) on delete cascade,
