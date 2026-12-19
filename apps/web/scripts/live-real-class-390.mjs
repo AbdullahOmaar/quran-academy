@@ -454,9 +454,10 @@ try{
  const homeworkTitle='واجب متابعة سورة الفاتحة — '+Date.now();
  const due=academyLocalParts(new Date(Date.now()+24*60*60*1000));
  const dueAtLocal=due.date+'T'+due.time;
- await pages.teacher.goto(origin+'/teacher/learning',{waitUntil:'domcontentloaded'});
- const homeworkCard=pages.teacher.locator('.learning-module-card').filter({hasText:/الواجبات ومواعيد التسليم|Assignments & due dates/}).first();
- await homeworkCard.waitFor({state:'visible',timeout:25000});
+ // Keep the authenticated SPA session alive; a full document reload here races Supabase auth restoration.
+ await route(pages.teacher,'/teacher/learning');
+ const homeworkCard=pages.teacher.locator('.learning-module-card').filter({has:pages.teacher.getByRole('heading',{name:/الواجبات ومواعيد التسليم|Assignments & due dates/})}).first();
+ await homeworkCard.waitFor({state:'visible',timeout:30000});
  const homeworkDisclosure=homeworkCard.locator('details.form-disclosure').first();
  if(await homeworkDisclosure.getAttribute('open')===null)await homeworkDisclosure.locator('summary').click();
  const homeworkForm=homeworkDisclosure.locator('form');
@@ -479,7 +480,8 @@ try{
  evidence.teacher.homeworkAssignmentId=savedHomeworkRow.id;
  await pages.teacher.screenshot({path:path.join(output,'teacher-attendance-assessment-homework-390.png'),fullPage:true});
  // The student must see the same server-linked class and the teacher's saved assessment/homework.
- await pages.student.goto(origin+'/student/learning',{waitUntil:'domcontentloaded'});
+ // Preserve the independent student's authenticated SPA session while opening assigned homework.
+ await route(pages.student,'/student/learning');
  await pages.student.getByText(homeworkTitle,{exact:true}).waitFor({state:'visible',timeout:30000});
  await pages.student.screenshot({path:path.join(output,'student-assigned-homework-390.png'),fullPage:true});
  evidence.studentHomeworkVisible=true;
