@@ -162,16 +162,14 @@ try{
  const adminUserId=adminIdentity.userId;
  let title='', adminRestRequestContext=null, capturedScheduleOperationId=null;
  pages.admin.on('request',request=>{
-  if(request.url().includes('/rest/v1/offline_operations')){
-   const headers=request.headers();
-   if(headers.authorization&&headers.apikey)adminRestRequestContext={url:request.url(),headers};
-   if(request.method()==='POST'){
-    try{
-     const body=request.postDataJSON(),rows=Array.isArray(body)?body:[body];
-     const row=rows.find(item=>item?.operation_type==='session.schedule'&&item.payload?.data?.title===title);
-     if(row?.client_operation_id)capturedScheduleOperationId=row.client_operation_id;
-    }catch{}
-   }
+  const headers=request.headers();
+  if(request.url().includes('/rest/v1/')&&headers.authorization&&headers.apikey)adminRestRequestContext={url:request.url(),headers};
+  if(request.url().includes('/rest/v1/offline_operations')&&request.method()==='POST'){
+   try{
+    const body=request.postDataJSON(),rows=Array.isArray(body)?body:[body];
+    const row=rows.find(item=>item?.operation_type==='session.schedule'&&item.payload?.data?.title===title);
+    if(row?.client_operation_id)capturedScheduleOperationId=row.client_operation_id;
+   }catch{}
   }
  });
  await route(pages.admin,'/admin?tab=sessions');
