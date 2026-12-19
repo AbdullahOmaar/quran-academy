@@ -82,12 +82,16 @@ try{
  await form.getByLabel('نوع الحصة').selectOption('in_person');
  const submit=form.getByRole('button',{name:/إنشاء الحصة|Create class/});
  await submit.click();
- const session=await pages.admin.waitForFunction(expected=>{
-  try{return JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').find(row=>row.title===expected&&row.id)}catch{return false}
- },title,{timeout:15000});
- const created=await pages.admin.evaluate(expected=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').find(row=>row.title===expected),title);
+ // Authenticated workspaces use an auth-scoped device cache, never the demo fixture key.
+ const sessionsStorageKey='ward-sessions-auth-'+adminUserId;
+ await pages.admin.waitForFunction(({key,expected})=>{
+  try{return JSON.parse(localStorage.getItem(key)||'[]').find(row=>row.title===expected&&row.id)}catch{return false}
+ },{key:sessionsStorageKey,expected:title},{timeout:20000});
+ const created=await pages.admin.evaluate(({key,expected})=>JSON.parse(localStorage.getItem(key)||'[]').find(row=>row.title===expected),{key:sessionsStorageKey,expected:title});
  if(!created?.id||created.studentId!==studentOption||created.teacherId!==teacherOption||created.mode!=='in_person'||created.status!=='planned')throw new Error('Admin session did not preserve the selected student, teacher and schedule: '+JSON.stringify(created));
  await fs.writeFile(path.join(output,'session-id.txt'),created.id+'\n');
+ // Pass this exact disposable class into the following two-account Mushaf proof.
+ if(process.env.GITHUB_ENV)await fs.appendFile(process.env.GITHUB_ENV,'LIVE_DEMO_MUSHAF_SESSION_ID='+created.id+'\n');
  evidence.admin={authenticatedUserId:adminUserId,scheduled:true,sessionId:created.id,title:created.title,studentId:studentOption,studentName:(studentName||'').trim(),teacherId:teacherOption,teacherName:(teacherName||'').trim(),startsAt:created.startsAt,endsAt:created.endsAt,duration:created.duration,mode:created.mode,status:created.status};
  await pages.admin.screenshot({path:path.join(output,'admin-session-scheduled-390.png'),fullPage:true});
  // Verify the server-created session is visible in the assigned teacher's authenticated roster.
