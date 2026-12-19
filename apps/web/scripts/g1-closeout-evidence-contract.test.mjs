@@ -11,6 +11,11 @@ const authorization = read('../../../supabase/tests/os207_operation_authorizatio
 const worker = read('../../../supabase/functions/process-offline-operations/index.ts');
 const workerAuthContract = read('./os207-worker-auth-contract.test.mjs');
 const learningPanel = read('../src/LearningLoopPanel.tsx');
+const databaseWorkflow = read('../../../.github/workflows/database-schema.yml');
+const storageFixture = read('../../../supabase/tests/storage_rls_fixture.sql');
+const profileMediaRls = read('../../../supabase/tests/profile_media_storage_rls.sql');
+const homeworkRls = read('../../../supabase/tests/loop1304_homework_rls_contract.sql');
+const learningRls = read('../../../supabase/tests/wird_025_027_learning_progress_contract.sql');
 
 test('390px localization matrix keeps all 31 student, teacher and admin routes in AR/EN × light/dark', () => {
   const roleDefinition = matrix.slice(matrix.indexOf('const roles=['), matrix.indexOf('const waitReady='));
@@ -54,4 +59,27 @@ test('customer learning UI never exposes owner-only provider, cost, consent, ret
   assert.doesNotMatch(learningPanel, /WIRD-051|Provider, cost, consent and retention|اختيار المزود والتكلفة والموافقة والاحتفاظ بالبيانات|Text source and riwayah remain owner decisions|مصدر النص والرواية ما زالا قرار مالك/);
   assert.match(learningPanel, /Student audio is not sent to any provider/);
   assert.match(learningPanel, /last saved position is restored on reconnect/);
+});
+
+
+test('profile-media and homework-private Storage policies have behavioral disposable-Postgres coverage', () => {
+  assert.match(storageFixture, /create schema if not exists storage/);
+  assert.match(storageFixture, /create table if not exists storage\.objects/);
+  assert.match(storageFixture, /create or replace function storage\.foldername/);
+  assert.ok(databaseWorkflow.indexOf('storage_rls_fixture.sql') < databaseWorkflow.indexOf('Apply Wird schema to clean PostgreSQL'));
+  assert.equal((databaseWorkflow.match(/profile_media_storage_rls\.sql/g) ?? []).length, 2, 'profile-media RLS must run against clean schema and ordered migrations');
+  assert.match(profileMediaRls, /user A must read only their own folder/);
+  assert.match(profileMediaRls, /user A inserted an object into user B folder/);
+  assert.match(homeworkRls, /Student A must read only their own homework-private attachment/);
+  assert.match(homeworkRls, /Assigned teacher must read only the assigned student homework attachments/);
+  assert.match(homeworkRls, /Unassigned teacher can read homework-private attachments outside their roster/);
+  assert.match(homeworkRls, /Academy admin must read both students homework-private attachments/);
+});
+
+test('recitation error private-note RLS is behaviorally scoped for student, assigned teacher and admin', () => {
+  assert.match(learningRls, /student A must see their learner-safe error row/);
+  assert.match(learningRls, /student A read private teacher notes/);
+  assert.match(learningRls, /assigned teacher A must see only their private note/);
+  assert.match(learningRls, /teacher A read another teacher private note/);
+  assert.match(learningRls, /admin must see both teacher-private notes/);
 });
