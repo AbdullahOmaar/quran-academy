@@ -188,7 +188,11 @@ try{
  await quick.waitFor({state:'visible'});
  const start=quick.locator('.quick-start-btn');
  if(await start.count()&&/بدء الحصة|Start class/.test(await start.first().innerText())){
-  if(await start.first().isDisabled())throw new Error('The newly scheduled class is not within the teacher start window');
+  // The form stores minute precision; wait for the scheduled start window instead of racing it.
+  await pages.teacher.waitForFunction(()=>{
+   const button=document.querySelector('.teacher-quick-actions .quick-start-btn');
+   return Boolean(button&&!button.disabled);
+  },null,{timeout:150000});
   await start.first().click();
  }
  await quick.getByText(/الحصة جارية الآن|Class in progress/).waitFor({state:'visible',timeout:10000});
