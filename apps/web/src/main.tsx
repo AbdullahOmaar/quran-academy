@@ -35,7 +35,6 @@ function FormPresentationPolicy(){
         const form=details.querySelector<HTMLFormElement>(':scope > form,:scope > .panel form');
         if(form){
           const scrollSurface=(form.parentElement?.classList.contains('panel')?form.parentElement:form) as HTMLElement;
-          const controls=form.querySelectorAll('input:not([type="hidden"]),select,textarea,button[type="submit"]');
           // Every form opens as a Bottom Sheet; longer forms scroll inside it instead of covering the app with a full-screen editor.
           details.dataset.os223Presentation='sheet';
           if(details.dataset.os223Bound!=='true'){
