@@ -438,7 +438,11 @@ try{
  await page.goto(origin+'/teacher/learning',{waitUntil:'domcontentloaded'});
  await page.setViewportSize({width:390,height:844});
  await check('Teacher learning entries and reports are limited to assigned students; report selector excludes unassigned students',async()=>{
-  // LearningModulesPage hydrates its demo fixture in a React effect after navigation.
+  // LearningModulesPage hydrates its demo fixture in a React effect after navigation; secondary cards start collapsed.
+  const contestCard=page.locator('.learning-module-card').filter({hasText:/مسابقات وتحديات الحفظ|Memorization contests & challenges/}).first();
+  await contestCard.getByRole('button').click();
+  const reportCard=page.locator('.learning-module-card').filter({hasText:/التقارير الدورية|Periodic progress reports/}).first();
+  await reportCard.getByRole('button').click();
   await page.locator('.contest-entry-row').first().waitFor({state:'visible',timeout:8000});
   const entries=await page.locator('.contest-entry-row').allTextContents();
   if(entries.length!==1||!entries[0].includes('يوسف محمد')||entries[0].includes('مريم علي'))throw new Error('Teacher contest entries are not assigned-student scoped: '+JSON.stringify(entries));
@@ -463,7 +467,11 @@ try{
  await page.goto(origin+'/student/learning',{waitUntil:'domcontentloaded'});
  await page.setViewportSize({width:390,height:844});
  await check('Student sees only their own contest entry and periodic report without staff review controls',async()=>{
-  // LearningModulesPage hydrates demo data in an effect after route navigation.
+  // LearningModulesPage hydrates demo data in an effect after route navigation; secondary cards start collapsed.
+  const contestCard=page.locator('.learning-module-card').filter({hasText:/مسابقات وتحديات الحفظ|Memorization contests & challenges/}).first();
+  await contestCard.getByRole('button').click();
+  const reportCard=page.locator('.learning-module-card').filter({hasText:/التقارير الدورية|Periodic progress reports/}).first();
+  await reportCard.getByRole('button').click();
   await page.locator('.contest-entry-row').first().waitFor({state:'visible',timeout:8000});
   await page.locator('.periodic-report-row').first().waitFor({state:'visible',timeout:8000});
   const entries=await page.locator('.contest-entry-row').allTextContents();
