@@ -3117,9 +3117,12 @@ begin
   if not found or v_error_assessment_id is distinct from new.assessment_id then
     raise exception 'Daily exercise error must belong to its source assessment' using errcode='23514';
   end if;
+  if new.status='approved' and new.approved_by is distinct from (select auth.uid()) then
+    raise exception 'Daily exercise approval must be attributed to the authenticated staff member' using errcode='42501';
+  end if;
   return new;
 end;
-$$;
+$;
 revoke all on function private.validate_daily_learning_exercise() from public,anon,authenticated;
 drop trigger if exists wird_daily_exercise_source_guard on quran_academy.daily_learning_exercises;
 create trigger wird_daily_exercise_source_guard
