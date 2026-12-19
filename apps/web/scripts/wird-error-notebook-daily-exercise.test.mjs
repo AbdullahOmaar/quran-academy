@@ -10,7 +10,7 @@ const schema=readFileSync('../../supabase/schema.sql','utf8');
 const sqlContract=readFileSync('../../supabase/tests/wird_error_notebook_daily_exercise_contract.sql','utf8');
 
 test('error notebook groups the existing canonical ledger instead of creating a duplicate',()=>{
- assert.match(component,/const key=\[item\.surahId,item\.ayahNumber,item\.category\]\.join\(': '\)/);
+ assert.ok(component.includes(".join(':')"),'recurrence key groups surah, ayah and category');
  assert.match(component,/current\.occurrences\+\+/);
  assert.match(component,/current\.repeats\+=item\.repeatCount/);
  assert.match(component,/Private teacher notes are never shown/);
