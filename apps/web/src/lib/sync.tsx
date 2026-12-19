@@ -738,7 +738,7 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
     if (remaining.some(item => item.lastError)) {
       return { state: 'error' as const, message: localized(localized('توجد عملية لم تُطبق؛ راجع سبب التعارض قبل إعادة المحاولة.','An operation was not applied. Review the conflict before retrying.'),'An operation was not applied. Review the conflict before retrying.') }
     }
-    if (remaining.length) return { state: 'pending' as const, message: localized(localized('تم استلام العمليات في الطابور؛ في انتظار تأكيد تطبيقها على سجلات الأكاديمية.','The operations were accepted into the queue and are waiting for confirmation that they were applied to academy records.'),'The operations were accepted into the queue and are waiting for confirmation that they were applied to academy records.') }
+    if (remaining.length) return { state: 'pending' as const, message: localized('العمليات في انتظار تأكيد الخادم.','Operations are waiting for server confirmation.') }
     return hadOwnedOperations
       ? { state: 'synced' as const, message: localized(localized('أكدت المعالجة الخلفية تطبيق كل العمليات التي كانت معلقة على هذا الجهاز.','The background processor confirmed that all operations pending on this device were applied.'),'The background processor confirmed that all operations pending on this device were applied.') }
       : { state: 'idle' as const, message: localized(localized('لا توجد عمليات معلقة لإرسالها؛ هذا لا يؤكد أن كل بيانات الأكاديمية متزامنة.','There are no pending operations to send. This does not confirm that all academy data is synchronized.'),'There are no pending operations to send. This does not confirm that all academy data is synchronized.') }
