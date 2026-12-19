@@ -68,9 +68,10 @@ async function waitForWorkspaceReady(page,role,expectLoading=false){
 }
 async function refreshRoleWorkspace(role,expectedIdentity,expectedSessionId){
  const page=pages[role];
- const sessionsReadback=page.waitForResponse(response=>response.url().includes('/rest/v1/sessions?')&&response.request().method()==='GET',{timeout:60000});
  const identity=await login(role);
  if(identity.userId!==expectedIdentity.userId||identity.personId!==expectedIdentity.personId)throw new Error(role+' re-authentication changed the verified academy identity.');
+ const sessionsReadback=page.waitForResponse(response=>response.url().includes('/rest/v1/sessions?')&&response.request().method()==='GET',{timeout:60000});
+ await page.evaluate(()=>window.dispatchEvent(new Event('ward-workspace-refresh')));
  const response=await sessionsReadback;
  if(!response.ok())throw new Error(role+' refreshed session query returned HTTP '+response.status());
  const rows=await response.json();
