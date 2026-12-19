@@ -1,18 +1,17 @@
 export function getDailyWirdBuckets(entries, now = new Date()) {
-  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-  const approved = (Array.isArray(entries) ? entries : []).filter(entry => {
-    if (entry?.a !== 'approved') return false;
-    const date = Date.parse(entry.d || '');
-    return Number.isFinite(date) && date <= now.getTime() + 86400000;
-  });
-  const ageDays = entry => {
-    const date = new Date(entry.d);
-    return Math.max(0, Math.floor((today - Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())) / 86400000));
+  const day = date => {
+    const value = new Date(date);
+    return Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate());
   };
-  const newest = (a, b) => Date.parse(b.d) - Date.parse(a.d);
+  const today = day(now);
+  const approved = (Array.isArray(entries) ? entries : []).filter(entry =>
+    entry?.a === 'approved' && Number.isFinite(Date.parse(entry.d || '')) && Date.parse(entry.d) <= now.getTime() + 86400000
+  );
+  const age = entry => Math.max(0, Math.floor((today - day(entry.d)) / 86400000));
+  const recent = (a, b) => Date.parse(b.d) - Date.parse(a.d);
   return {
-    fresh: approved.filter(entry => entry.r === 'memorization' && ageDays(entry) <= 7).sort(newest),
-    near: approved.filter(entry => entry.r === 'revision' && ageDays(entry) <= 30).sort(newest),
-    far: approved.filter(entry => entry.r === 'revision' && ageDays(entry) > 30).sort(newest)
+    fresh: approved.filter(entry => entry.r === 'memorization' && age(entry) <= 7).sort(recent),
+    near: approved.filter(entry => entry.r === 'revision' && age(entry) <= 30).sort(recent),
+    far: approved.filter(entry => entry.r === 'revision' && age(entry) > 30).sort(recent)
   };
 }
