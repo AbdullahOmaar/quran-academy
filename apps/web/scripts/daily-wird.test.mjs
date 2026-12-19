@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { getDailyWirdBuckets } from '../src/lib/daily-wird.js';
 
 const now = new Date('2026-12-19T12:00:00.000Z');
-const row = (id, r, d, approvalStatus = 'approved') => ({ id, r, d, approvalStatus });
+const row = (id, r, d, a = 'approved') => ({ id, r, d, a });
 test('daily Wird groups only approved memorization and revision records by recency', () => {
   const result = getDailyWirdBuckets([
     row('new', 'memorization', '2026-12-18T10:00:00.000Z'),
