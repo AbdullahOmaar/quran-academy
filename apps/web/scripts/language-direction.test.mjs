@@ -224,7 +224,7 @@ test('teacher and admin workflow actions expose English copy in the localization
     "uiText('تاريخ الاستحقاق','Due date')",
     "uiText('تأكيد الاستلام','Confirm receipt')",
     "uiText('رفض الإثبات وإعادة الإرسال','Reject proof and request resubmission')",
-    "uiText('لا يوجد تكامل مع بوابة دفع أو خصم بنكي. تأكيد الاستلام إجراء إداري يدوي فقط.','There is no payment-gateway or bank-debit integration. Receipt confirmation is an administrative action only.')",
+    "uiText('لا يوجد دفع إلكتروني؛ تأكيد الاستلام يدوي من الإدارة.','No online payment; the admin confirms receipts manually.')",
     "uiText('إصدار شهادة','Issue certificate')",
     "uiText('عنوان الإنجاز','Achievement title')",
     "uiText('إصدار الشهادة','Issue certificate')",
