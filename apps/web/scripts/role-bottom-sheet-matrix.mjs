@@ -74,12 +74,17 @@ for(const viewport of viewports){
     return form&&visible?{index,title:summary.textContent?.trim()||'Form'}:null;
    }).filter(Boolean));
    for(const candidate of candidates){
-    const sheet=page.locator('details.form-disclosure').nth(candidate.index);
+    // Resolve each disclosure by its visible summary text. The live app can rerender
+    // disclosure nodes after a form closes, so a previously captured NodeList index
+    // may point at a different form on the next iteration.
+    const sheet=page.locator('details.form-disclosure').filter({has:page.locator('summary').getByText(candidate.title,{exact:true})}).first();
+    await sheet.waitFor({state:'attached',timeout:5000});
+    const sheetHandle=await sheet.elementHandle();
     const summary=sheet.locator(':scope > summary');
     if(!(await sheet.evaluate(el=>el.open)))await summary.click();
-    await page.waitForFunction(({index})=>{const el=document.querySelectorAll('details.form-disclosure')[index];return Boolean(el?.open&&el.dataset.os223Presentation)}, {index:candidate.index},{timeout:15000}).catch(async error=>{const state=await sheet.evaluate(el=>({open:el.open,presentation:el.dataset.os223Presentation,html:el.outerHTML.slice(0,1800),url:location.href}));throw new Error('Bottom Sheet presentation policy did not settle within 15s for '+role.key+' '+route+' '+candidate.title+': '+JSON.stringify(state)+'; '+error.message)});
+    await page.waitForFunction(el=>Boolean(el?.isConnected&&el.open&&el.dataset.os223Presentation),sheetHandle,{timeout:15000}).catch(async error=>{const state=await sheet.evaluate(el=>({open:el.open,presentation:el.dataset.os223Presentation,html:el.outerHTML.slice(0,1800),url:location.href}));throw new Error('Bottom Sheet presentation policy did not settle within 15s for '+role.key+' '+route+' '+candidate.title+': '+JSON.stringify(state)+'; '+error.message)});
     // Measure the settled sheet, not the independent parent/child rise animations mid-flight.
-    await page.waitForFunction(index=>{const el=document.querySelectorAll('details.form-disclosure')[index];return Boolean(el&&el.getAnimations({subtree:true}).every(animation=>animation.playState!=='running'))},candidate.index,{timeout:12000});
+    await page.waitForFunction(el=>Boolean(el?.isConnected&&el.getAnimations({subtree:true}).every(animation=>animation.playState!=='running')),sheetHandle,{timeout:12000});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const metrics=await sheet.evaluate(el=>{
      const form=el.querySelector(':scope > form,:scope > .panel form');
@@ -112,7 +117,7 @@ for(const viewport of viewports){
     await page.screenshot({path:path.join(out,filename),fullPage:false});
     evidence.push({role:role.key,route,title:candidate.title,viewport:viewport.name,screenshot:filename,...metrics});
     await summary.click();
-    await page.waitForFunction(index=>!document.querySelectorAll('details.form-disclosure')[index]?.open,candidate.index,{timeout:4000});
+    await page.waitForFunction(el=>Boolean(el?.isConnected&&!el.open),sheetHandle,{timeout:4000});
    }
   }
   if(role.key==='teacher'){
