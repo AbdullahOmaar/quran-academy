@@ -1015,7 +1015,7 @@ function addGroup(e:FormEvent){
   function updateGroupMeetingLink(groupId:string,value:string){const group=groups.find(g=>g.id===groupId);const url=value.trim();if(url&&!isValidMeetingUrl(url,group?.meetingProvider))return;setGroups(rows=>rows.map(g=>g.id===groupId?{...g,meetingUrl:url}:g));setSessions(rows=>rows.map(s=>s.groupId===groupId&&s.status!=='completed'&&s.status!=='cancelled'?{...s,meetingUrl:url}:s))}
   async function addSession(e:FormEvent){
    e.preventDefault();
-   if(user.authUserId&&workspaceLoadState!=='ready'){setSessionError(uiText('جارٍ تحميل بيانات الأكاديمية؛ انتظر اكتمال التحميل ثم أعد المحاولة.','Academy data is still loading. Wait for it to finish, then try again.'));return}
+   if(user.authUserId&&workspaceLoadState!=='ready')return
    if(!adminToday){setSessionError(uiText('الوقت غير متاح.','Unavailable.'));return}
    const group=groups.find(item=>item.id===selectedGroupId);
    const student=people.find(person=>person.id===sessionStudentId&&person.role==='طالب');
