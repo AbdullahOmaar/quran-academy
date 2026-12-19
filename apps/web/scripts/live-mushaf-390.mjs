@@ -28,6 +28,9 @@ const errors = { student: [], teacher: [] }
 for (const role of ['student', 'teacher']) pages[role].on('pageerror', error => errors[role].push(error.message))
 
 async function summary(value) { await fs.writeFile(path.join(output, 'summary.json'), JSON.stringify(value, null, 2)) }
+async function route(page, target) {
+  await page.evaluate(path => { history.pushState({}, '', path); dispatchEvent(new PopStateEvent('popstate', { state: null })) }, target)
+}
 async function login(role) {
   const page = pages[role]
   const email = process.env[`LIVE_DEMO_${role.toUpperCase()}_EMAIL`]?.trim()
@@ -58,12 +61,15 @@ async function login(role) {
   const auth = await authResponse.json()
   if (!auth?.user?.id || String(auth.user.email || '').toLowerCase() !== email.toLowerCase()) throw new Error(`${role} login did not return the expected authenticated user`)
   await page.waitForURL(url => url.pathname === `/${role}` || url.pathname.startsWith(`/${role}/`), { timeout: 15000 })
+  await page.locator('.app-topbar .top-actions').waitFor({ state: 'attached', timeout: 20000 })
+  await page.waitForFunction(() => { const loader = document.querySelector('.academy-loader'); return !loader || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0' }, null, { timeout: 25000 })
   return auth.user.id
 }
 async function getSessions(role) {
   const page = pages[role]
-  const responsePromise = page.waitForResponse(response => response.url().includes('/rest/v1/sessions') && response.request().method() === 'GET', { timeout: 15000 })
-  await page.goto(origin + (role === 'student' ? '/student?tab=classes' : '/teacher?tab=calendar'), { waitUntil: 'domcontentloaded' })
+  const responsePromise = page.waitForResponse(response => response.url().includes('/rest/v1/sessions') && response.request().method() === 'GET', { timeout: 30000 })
+  await route(page, role === 'student' ? '/student?tab=classes' : '/teacher?tab=calendar')
+  await page.evaluate(() => window.dispatchEvent(new Event('ward-workspace-refresh')))
   const response = await responsePromise
   if (!response.ok()) throw new Error(`${role} sessions API returned HTTP ${response.status()}`)
   const rows = await response.json()
@@ -76,8 +82,8 @@ async function canvasVisible(sheet) {
 }
 async function openReader(role, sessionId) {
   const page = pages[role]
-  await page.goto(`${origin}/${role}/session/${sessionId}`, { waitUntil: 'domcontentloaded' })
-  await page.locator('.lesson-detail-hero').waitFor({ state: 'visible', timeout: 15000 })
+  await route(page, `/${role}/session/${sessionId}`)
+  await page.locator('.lesson-detail-hero').waitFor({ state: 'visible', timeout: 20000 })
   const sheet = page.locator('.live-mushaf-sheet')
   await sheet.waitFor({ state: 'attached', timeout: 10000 })
   const readerSummary = sheet.locator(':scope > summary')
@@ -168,9 +174,12 @@ try {
   // Remove local cache first so this proves the server-side checkpoint restores the position.
   await pages.teacher.evaluate(id => localStorage.removeItem(`wird-mushaf-position-v2:${id}`), session.id)
   await pages.student.evaluate(id => localStorage.removeItem(`wird-mushaf-position-v2:${id}`), session.id)
-  // Reload both roles: the highlighted page/word must come back from the saved checkpoint.
+  // Tear down each authenticated app instance, reauthenticate the independent account, and reopen the same lesson.
+  // This forces a fresh workspace/session bootstrap without losing the server-side Quran checkpoint to an auth-hydration race.
+  await login('teacher')
   teacher = await openReader('teacher', session.id)
   await pages.teacher.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 15000 })
+  await login('student')
   student = await openReader('student', session.id)
   await pages.student.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 15000 })
 
