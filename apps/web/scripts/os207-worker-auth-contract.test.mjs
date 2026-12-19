@@ -39,6 +39,15 @@ test('worker claims, applies, and finishes failed operations through trusted RPC
   assert.match(worker, /p_outcome: 'retrying'/);
 });
 
+test('targeted worker claims only requested operation IDs with an atomic compare-and-set lease', () => {
+  assert.match(worker, /Object\.prototype\.hasOwnProperty\.call\(body, 'operationIds'\)/);
+  assert.match(worker, /\.eq\('id', operationId\)/);
+  assert.match(worker, /\.eq\('status', operation\.status\)/);
+  assert.match(worker, /\.eq\('attempt_count', operation\.attempt_count\)/);
+  assert.match(worker, /operationIds\.some\(id => typeof id !== 'string'/);
+  assert.match(worker, /claimed = batch \?\? \[\]/);
+});
+
 
 const trigger = await readFile(new URL('../../../supabase/functions/trigger-offline-operations/index.ts', import.meta.url), 'utf8');
 
@@ -53,6 +62,8 @@ test('authenticated trigger verifies JWT, active membership and own queued opera
   assert.match(trigger, /\.eq\("is_active", true\)/);
   assert.match(trigger, /\.eq\("created_by", callerId\)/);
   assert.match(trigger, /\.in\("status", \["queued", "retrying", "processing"\]\)/);
+  assert.match(trigger, /\.order\("created_at", \{ ascending: true \}\)/);
+  assert.match(trigger, /JSON\.stringify\(\{ operationIds: \[readyOperation\.id\] \}\)/);
 });
 
 test('authenticated trigger keeps the worker secret server-side and invokes only the secret-protected worker', () => {
