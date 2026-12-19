@@ -602,7 +602,26 @@ export function enqueueAcademyOperation<T>(type: AcademyOperationType, entityId:
   }
   window.dispatchEvent(new CustomEvent('ward-typed-outbox'))
   // Persist first, then attempt delivery. The queue row is never treated as applied.
-  void flushTypedOutbox()
+  // If a flush started before this operation was enqueued, it may have already
+  // captured an older outbox snapshot. Drain this new operation immediately after
+  // that flush instead of leaving it behind an unrelated retry timer.
+  const inFlight = activeTypedFlush
+  if (inFlight) {
+    const flushNewOperation = () => {
+      const queued = readTypedOutbox().find(item =>
+        item.operation.id === operation.id && item.authUserId === activeAuthUserId
+      )
+      if (!queued || queued.attempts > 0 || queued.nextAttemptAt || activeAuthUserId !== operation.authUserId) return
+      if (typedFlushTimer !== null) {
+        window.clearTimeout(typedFlushTimer)
+        typedFlushTimer = null
+      }
+      void flushTypedOutbox()
+    }
+    void inFlight.then(flushNewOperation, flushNewOperation)
+  } else {
+    void flushTypedOutbox()
+  }
   return operation.id
 }
 
