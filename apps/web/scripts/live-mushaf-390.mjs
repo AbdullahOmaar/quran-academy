@@ -95,6 +95,7 @@ async function openReader(role, sessionId) {
   await canvasVisible(sheet)
   const canvas = sheet.locator('canvas')
   await canvas.waitFor({ state: 'visible', timeout: 15000 })
+  await page.locator('.live-mushaf-connection.is-connected').waitFor({ state: 'visible', timeout: 20000 })
   await page.waitForFunction(() => {
     const element = document.querySelector('.live-mushaf-sheet canvas')
     if (!element || element.width < 100 || element.height < 100) return false
@@ -167,22 +168,20 @@ try {
   let teacher = await openReader('teacher', session.id)
   const before = await canvasState(teacher.canvas)
   const hitpoints = await teacher.canvas.evaluate(element => JSON.parse(element.dataset.wordHitpoints || '[]'))
-  const target = hitpoints.find(point => point.id && point.id !== before.selectedWordId)
-  if (!target) throw new Error('No unselected Quran.ws word hitpoint was available for the live sync test')
-  await teacher.canvas.scrollIntoViewIfNeeded()
-  const box = await teacher.canvas.boundingBox()
-  if (!box) throw new Error('Teacher Mushaf canvas has no visible bounding box after scrolling it into view')
-  const teacherCanvasSize = await teacher.canvas.evaluate(element => ({ width: element.width, height: element.height, rect: element.getBoundingClientRect().toJSON() }))
-  const clickX = box.x + target.x * box.width / teacherCanvasSize.width
-  const clickY = box.y + target.y * box.height / teacherCanvasSize.height
-  await pages.teacher.mouse.click(clickX, clickY)
-  await pages.teacher.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 25000 }).catch(async error => {
-    const state = await canvasState(teacher.canvas).catch(() => null)
-    throw new Error(`Teacher did not select target Quran word after scaled hitpoint click: ${JSON.stringify({ target, clickX, clickY, before, state, error: error.message })}`)
-  })
+  const target = hitpoints[0]
+  if (!target || target.id === before.selectedWordId) throw new Error('First Quran word is unavailable as a fresh teacher selection target: ' + JSON.stringify({ before, hitpoints }))
+  const stage = pages.teacher.locator('.live-mushaf-canvas-stage')
+  await stage.scrollIntoViewIfNeeded()
+  await stage.focus()
+  await stage.press('Home')
+  await pages.teacher.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 12000 })
+  await stage.press('Enter')
   await pages.student.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 30000 }).catch(async error => {
     const state = await canvasState(student.canvas).catch(() => null)
-    throw new Error(`Student did not receive teacher's selected Quran word: ${JSON.stringify({ target, teacher: await canvasState(teacher.canvas).catch(() => null), student: state, error: error.message })}`)
+    const teacherState = await canvasState(teacher.canvas).catch(() => null)
+    const status = await pages.teacher.locator('.live-mushaf-connection').textContent().catch(() => '')
+    const hint = await pages.teacher.locator('.live-mushaf-sheet .form-hint').textContent().catch(() => '')
+    throw new Error(`Student did not receive teacher's keyboard-selected Quran word: ${JSON.stringify({ target, teacher: teacherState, student: state, status, hint, error: error.message })}`)
   })
 
   // Remove local cache first so this proves the server-side checkpoint restores the position.
