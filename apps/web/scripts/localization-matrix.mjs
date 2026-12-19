@@ -184,6 +184,11 @@ for(const role of roles){
     const localeState=await page.evaluate(()=>({document:document.documentElement.lang,body:document.body.lang,stored:localStorage.getItem('ward-language-v1')}));
     if(localeState.document!==lang||localeState.body!==lang||localeState.stored!==lang) throw new Error(role.key+'/'+name+' locale state diverged before content audit: '+JSON.stringify(localeState));
     if(name==='learning'){
+     if(role.key==='admin'){
+      const homeworkModule=page.locator('.learning-module-card').filter({has:page.getByRole('heading',{name:/الواجبات ومواعيد التسليم|Assignments & due dates/})}).first();
+      const homeworkToggle=homeworkModule.getByRole('button').first();
+      if(await homeworkToggle.getAttribute('aria-expanded')!=='true') await homeworkToggle.click();
+     }
      const expected=lang==='ar'?['مراجعة سورة الملك','تسميع الآيات ١–٥']:['Review Surah Al-Mulk','Recitation: verses 1–5'];
      for(const title of expected) if(await page.getByText(title,{exact:true}).count()===0) throw new Error(role.key+' learning homework fixture is not visible: '+title);
      if(role.key==='student'){
