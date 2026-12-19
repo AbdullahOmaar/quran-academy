@@ -1269,88 +1269,19 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 .sidebar small{font-size:12px!important;line-height:1.45}
 
 
-/* Nusuk-inspired refinement — authenticated workspace only; public home remains unchanged. */
-.app-shell{
-  --wird-nusuk-green:#104638;
-  --wird-nusuk-green-deep:#0b352c;
-  --wird-nusuk-gold:#c6a56b;
-  --wird-nusuk-gold-soft:#ead9b6;
-}
-.app-shell .app-topbar{
-  background:var(--wird-surface,#fffefa)!important;
-  border-bottom:1px solid color-mix(in srgb,var(--wird-border,#e5e9e2) 82%,transparent)!important;
-  box-shadow:0 4px 18px rgba(16,70,56,.045)!important;
-  backdrop-filter:saturate(1.15) blur(14px);
-}
-.app-shell .app-topbar .top-avatar-button{
-  border:1px solid color-mix(in srgb,var(--wird-nusuk-gold) 48%,var(--wird-border,#e5e9e2))!important;
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--wird-nusuk-gold) 12%,transparent);
-}
-.app-shell .app-topbar .notification-wrap button,
-.app-shell .app-topbar .top-translate-toggle{
-  color:var(--wird-nusuk-green)!important;
-}
-.app-shell .app-topbar .notification-dot{
-  background:var(--wird-nusuk-gold)!important;
-  box-shadow:0 0 0 2px var(--wird-surface,#fffefa);
-}
-.app-shell .sidebar,
-.app-shell #academy-drawer.sidebar{
-  background:var(--wird-surface,#fffefa)!important;
-  border-inline-end:1px solid var(--wird-border,#e5e9e2)!important;
-}
-.app-shell .side-nav a{
-  border-radius:12px!important;
-  margin-block:2px!important;
-  transition:background .18s ease,color .18s ease,border-color .18s ease!important;
-}
-.app-shell .side-nav a.selected,
-.app-shell .side-nav a[aria-current="page"]{
-  background:color-mix(in srgb,var(--wird-nusuk-green) 10%,var(--wird-surface,#fffefa))!important;
-  color:var(--wird-nusuk-green)!important;
-  border-inline-start:3px solid var(--wird-nusuk-gold)!important;
-}
-.app-shell .compact-card,
-.app-shell .compact-stats article,
-.app-shell .fb-card,
-.app-shell .overview-dashboard-card,
-.app-shell .person-profile-summary,
-.app-shell .student-profile-summary{
-  border-radius:16px!important;
-  border-color:var(--wird-border,#e5e9e2)!important;
-  box-shadow:0 5px 18px rgba(16,70,56,.045)!important;
-}
-.app-shell .compact-card,
-.app-shell .fb-card,
-.app-shell .overview-dashboard-card{
-  transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;
-}
-.app-shell .compact-card:hover,
-.app-shell .overview-dashboard-card:hover{
-  border-color:color-mix(in srgb,var(--wird-nusuk-gold) 55%,var(--wird-border,#e5e9e2))!important;
-  box-shadow:0 9px 24px rgba(16,70,56,.075)!important;
-}
-.app-shell :is(button,a,[role="button"]):focus-visible{
-  outline:2px solid var(--wird-nusuk-gold)!important;
-  outline-offset:3px;
-}
-:root[data-theme="dark"] .app-shell .app-topbar{
-  background:var(--wird-surface,#10251f)!important;
-  border-color:var(--wird-border,#29463a)!important;
-  box-shadow:0 5px 20px rgba(0,0,0,.18)!important;
-}
-:root[data-theme="dark"] .app-shell .side-nav a.selected,
-:root[data-theme="dark"] .app-shell .side-nav a[aria-current="page"]{
-  background:#183f33!important;color:#e7d4a9!important;
-  border-inline-start-color:var(--wird-nusuk-gold)!important;
-}
-:root[data-theme="dark"] .app-shell .app-topbar .top-avatar-button{
-  border-color:#806d48!important;box-shadow:0 0 0 3px rgba(198,165,107,.12);
-}
-@media(max-width:720px){
-  .app-shell .compact-card,.app-shell .fb-card{border-radius:14px!important}
-}
-@media(prefers-reduced-motion:reduce){
-  .app-shell .compact-card,.app-shell .fb-card,.app-shell .overview-dashboard-card,
-  .app-shell .side-nav a{transition:none!important}
-}
+
+/* Nusuk interaction language, scoped to signed-in workspace; public home is untouched. */
+.app-shell{--nusuk-g:#104638;--nusuk-gold:#c6a56b}
+.app-shell .app-topbar{background:var(--wird-surface,#fffefa)!important;border-bottom:1px solid var(--wird-border,#e5e9df)!important;box-shadow:0 4px 16px #1046380c}
+.app-shell .top-avatar-button{border:1px solid #c6a56b80!important;box-shadow:0 0 0 3px #c6a56b1f}
+.app-shell .notification-wrap button,.app-shell .top-translate-toggle{color:var(--nusuk-g)!important}
+.app-shell .notification-dot{background:var(--nusuk-gold)!important}
+.app-shell .sidebar{background:var(--wird-surface,#fffefa)!important;border-inline-end:1px solid var(--wird-border,#e5e9df)!important}
+.app-shell .side-nav a{border-radius:12px!important;transition:background .18s,color .18s}
+.app-shell .side-nav a.selected,.app-shell .side-nav a[aria-current=page]{background:#10463812!important;color:var(--nusuk-g)!important;border-inline-start:3px solid var(--nusuk-gold)!important}
+.app-shell :is(.compact-card,.compact-stats article,.fb-card,.overview-dashboard-card,.person-profile-summary,.student-profile-summary){border-radius:15px!important;border-color:var(--wird-border,#e5e9df)!important;box-shadow:0 4px 16px #1046380b!important}
+.app-shell :is(button,a,[role=button]):focus-visible{outline:2px solid var(--nusuk-gold)!important;outline-offset:3px}
+:root[data-theme=dark] .app-shell .app-topbar{background:var(--wird-surface,#182230)!important;border-color:var(--wird-border,#304052)!important}
+:root[data-theme=dark] .app-shell .side-nav a.selected,:root[data-theme=dark] .app-shell .side-nav a[aria-current=page]{background:#183f33!important;color:#ead9b6!important;border-inline-start-color:var(--nusuk-gold)!important}
+@media(max-width:720px){.app-shell :is(.compact-card,.fb-card){border-radius:13px!important}}
+@media(prefers-reduced-motion:reduce){.app-shell .side-nav a{transition:none!important}}
