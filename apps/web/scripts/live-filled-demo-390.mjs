@@ -135,7 +135,7 @@ async function loginWithOwnerCredentials(role){
   if((currentRoute===role.route||currentRoute.startsWith(role.route+'/'))&&demoIdentity?.role===role.key&&demoIdentity?.id){
    return {id:demoIdentity.id,demo:true,role:demoIdentity.role};
   }
-  const feedback=(await page.locator('.login-card').innerText().catch(()=>'' )).replace(/\\s+/g,' ').trim().slice(0,500);
+  const feedback=(await page.locator('.login-card').innerText().catch(()=>'' )).replace(/\s+/g,' ').trim().slice(0,500);
   throw new Error(role.key+' login sent no observable Supabase token response and no matching demo-mode role session was created. '+JSON.stringify({currentRoute,formState,authRequests,failedRequests,visibleFeedback:feedback}));
  }
  if(!authResponse.ok()){
