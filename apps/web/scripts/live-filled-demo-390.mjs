@@ -135,7 +135,7 @@ async function loginWithOwnerCredentials(role){
   if((currentRoute===role.route||currentRoute.startsWith(role.route+'/'))&&demoIdentity?.role===role.key&&demoIdentity?.id){
    return {id:demoIdentity.id,demo:true,role:demoIdentity.role};
   }
-  const feedback=(await page.locator('.login-card').innerText().catch(()=>'' )).replace(/\\s+/g,' ').trim().slice(0,500);
+  const feedback=(await page.locator('.login-card').innerText().catch(()=>'' )).replace(/\s+/g,' ').trim().slice(0,500);
   throw new Error(role.key+' login sent no observable Supabase token response and no matching demo-mode role session was created. '+JSON.stringify({currentRoute,formState,authRequests,failedRequests,visibleFeedback:feedback}));
  }
  if(!authResponse.ok()){
@@ -239,8 +239,14 @@ async function verifyAdminPlans(identity){
   price:document.querySelector('.plan-editor-page input[type="number"]')?.value||'',
   currency:[...document.querySelectorAll('.plan-editor-page input')].find(input=>input.maxLength===3)?.value||''
  }));
- if(before.name!==original.name||!before.price||!before.currency)
-  throw new Error('Admin plan editor did not hydrate the selected persisted plan: '+JSON.stringify({original,before}));
+ const normalizeDigits=value=>String(value).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+ const normalizeName=value=>normalizeDigits(value).normalize('NFKC').replace(/\s+/g,' ').trim();
+ const normalizePrice=value=>Number(normalizeDigits(value).replace(/٬/g,'').replace(/٫/g,'.').replace(/[^0-9.-]/g,''));
+ const originalPrice=normalizePrice(original.priceText);
+ const editorPrice=normalizePrice(before.price);
+ if(normalizeName(before.name)!==normalizeName(original.name)||!before.price||!before.currency||
+    !Number.isFinite(originalPrice)||!Number.isFinite(editorPrice)||Math.abs(originalPrice-editorPrice)>0.001)
+  throw new Error('Admin plan editor did not hydrate the selected persisted plan after locale normalization: '+JSON.stringify({original,before,originalPrice,editorPrice}));
  // Submit the exact existing values. This performs a real authenticated UPDATE without changing the public offer.
  const updateRequest=page.waitForResponse(response=>
   response.url().includes('/rest/v1/plans')&&response.request().method()==='PATCH',

@@ -54,7 +54,13 @@ try{
  await form.waitFor({state:'visible'});
  const studentSelect=form.getByLabel('الطالب');
  const teacherSelect=form.getByLabel('المعلم');
- await pages.admin.waitForFunction(()=>{const f=document.querySelector('form.admin-form');return Boolean(f&&[...f.querySelectorAll('select')].some(s=>s.options.length>1))});
+ await pages.admin.screenshot({path:path.join(output,'admin-scheduling-form-390.png'),fullPage:true});
+ try{
+  await pages.admin.waitForFunction(()=>{const f=document.querySelector('form.admin-form');if(!f)return false;const labels=[...f.querySelectorAll('label')];const student=labels.find(x=>x.textContent.includes('الطالب'))?.querySelector('select');const teacher=labels.find(x=>x.textContent.includes('المعلم'))?.querySelector('select');return Boolean(student&&teacher&&student.options.length>0&&teacher.options.length>0)},null,{timeout:30000});
+ }catch(error){
+  const options=await Promise.all([studentSelect.locator('option').allTextContents(),teacherSelect.locator('option').allTextContents()]);
+  throw new Error('Authenticated admin roster did not load students and teachers: '+JSON.stringify({options})+'; '+error.message);
+ }
  const studentOption=await studentSelect.locator('option').evaluateAll(options=>options.find(option=>option.value)?.value||'');
  const teacherOption=await teacherSelect.locator('option').evaluateAll(options=>options.find(option=>option.value)?.value||'');
  if(!studentOption||!teacherOption)throw new Error('Admin scheduling form has no active student or teacher option');
@@ -68,6 +74,7 @@ try{
  const minDate=await dateField.getAttribute('min');
  if(minDate&&local.date<minDate)throw new Error('Academy date unexpectedly precedes the schedule form minimum: '+JSON.stringify({academyDate:local.date,minDate}));
  const title='متابعة حفظ سورة الملك — وِرد أكاديمي';
+ await form.getByLabel('الحلقة').selectOption('');
  await form.getByLabel('عنوان الحصة').fill(title);
  await dateField.fill(local.date);
  await form.getByLabel('الوقت').fill(local.time);
@@ -106,9 +113,12 @@ try{
  const recitationSheet=pages.teacher.locator('.lesson-bottom-sheet').filter({hasText:/تسجيل نتيجة التسميع|Record recitation result/}).first();
  await recitationSheet.locator('summary').click();
  const quickRecitation=recitationSheet.locator('.quick-recitation');
+ await quickRecitation.locator('label').filter({hasText:'النتيجة'}).locator('select').selectOption({label:'جيد جدًا'});
  for(const [label,value] of [['الحفظ','5'],['التجويد','5'],['الطلاقة','4'],['التركيز','5']]){
   await quickRecitation.locator('label').filter({hasText:label}).locator('select').selectOption(value);
  }
+ await quickRecitation.locator('label').filter({hasText:'السورة'}).locator('input').fill('سورة الملك');
+ await quickRecitation.locator('label').filter({hasText:'الآيات'}).locator('input').fill('١–٥');
  await quickRecitation.locator('input[placeholder*="ملاحظة المعلم"]').fill('أداء ثابت مع تطبيق أحكام التجويد.');
  await quickRecitation.locator('input[placeholder*="الواجب القادم"]').fill('مراجعة سورة الملك، الآيات ١–٥.');
  await quickRecitation.getByRole('button',{name:/حفظ نتيجة التسميع|Save recitation result/}).click();
