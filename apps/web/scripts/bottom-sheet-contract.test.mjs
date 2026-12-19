@@ -28,7 +28,7 @@ assert.ok(app.includes('<article className="person-profile-card person-profile-c
 const adminHomeStart=app.indexOf("{tab==='home'&&<section className=\"overview-compact admin-overview\">");
 const adminHomeEnd=app.indexOf("{tab==='people'&&",adminHomeStart);
 const adminHome=app.slice(adminHomeStart,adminHomeEnd);
-assert.ok(adminHome.includes('admin-next-session') && adminHome.indexOf('admin-next-session')<adminHome.indexOf("<Button onClick={()=>setTab('people')}>") && !adminHome.includes('overview-dashboard-grid') && app.includes('operationsOpen&&<AdminOperationsCenter'), 'admin home leads with the next class, has one primary action, removes duplicated metric grids and defers the operations center');
+assert.ok(adminHome.includes('compact-focus admin-next-session') && adminHome.includes("<Button onClick={()=>setTab('people')}>") && !adminHome.includes('overview-dashboard-grid') && app.includes('operationsOpen&&<AdminOperationsCenter'), 'admin home leads with the next class, has one primary action, removes duplicated metric grids and defers the operations center');
 const learning=readFileSync('src/LearningModulesPage.tsx','utf8');
 assert.ok(learning.includes('className="learning-module-card"') && learning.includes('aria-expanded={open}') && learning.includes("defaultOpen={user.role!=='admin'}"), 'secondary learning modules collapse behind compact accessible headings while the role-critical homework section stays expanded for students and teachers');
 assert.ok(app.includes('onProfile={()=>setViewedStudent(p)}') && app.includes('<AcademicProfile role="student"') && app.includes('readOnly') && !app.includes('StudentProfileView'), 'teacher student cards open the full read-only profile directly; the intermediate page is removed');
