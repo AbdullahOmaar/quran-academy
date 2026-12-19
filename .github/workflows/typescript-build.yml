@@ -178,7 +178,7 @@ jobs:
           echo "LIVE_DEMO_MUSHAF_SESSION_ID=$(cat artifacts/live-real-class-390/session-id.txt)" >> "$GITHUB_ENV"
         working-directory: apps/web
       - name: Verify the same Quran word syncs across two real accounts on production
-        id: live-mushaf
+        id: live-mushaf-production
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
