@@ -1,0 +1,72 @@
+# Wird — internal Nusuk foundation and session identity hardening
+
+**Base:** `af60b6df679843f95db10d59ff356d00321c32d3` (main)
+**Working branch:** `feat/wird-nusuk-foundation-session-identity-2026-12-20`
+**Scope:** one consolidated implementation branch. This is a structural/access-control pass only; no visual approval is implied without the owner re-uploading the Nusuk screenshots.
+
+## Owner constraints carried into this batch
+
+- Keep the approved public landing/home unchanged.
+- Reuse the current app, role shell, route architecture, design system, icons, motion library, forms and Bottom Sheet implementation. No parallel page, duplicate component or new UI framework.
+- Do not guess the final visual styling. The sample screen is structural scaffolding only until the original Nusuk screenshots arrive.
+- Keep every short form in a closed-by-default Bottom Sheet; the sheet rises from the bottom, spans the viewport, scrolls internally, and ends at least 2px above the persistent bottom navigation. Crowded forms remain dedicated pages.
+- Dynamic admin-managed plans/prices remain the only source of truth. Do not change amounts, billing, services or payment data.
+- Unready capabilities use the designed «قريبًا» state, never raw errors.
+- Do not touch PR #200, reopen/close PR #301, alter deployment automation, or apply Supabase migrations / hosted data changes.
+- No more than one active working branch.
+
+## Audit — current implementation, before edits
+
+### App shell, routes and screens
+- `apps/web/src/App.tsx` is the current route composition and shared role shell entrypoint. It already contains `AppShell`, `SessionDetailPage`, `TeacherQuickActions`, `MeetingJoinControl`, and the student/teacher/admin route trees.
+- `apps/web/src/lib/role-navigation.ts` is the centralized role navigation source; `role-navigation-contract.test.mjs` protects its route/role mapping.
+- `apps/web/src/components/ProfileAcademicPanel.tsx` is lazy-loaded for the existing academic profile; do not create a second profile page.
+- Existing role-specific screens include overview/home, profile, calendar/classes/sessions, learning modules, journal/recitation, evaluations, chat, students/people/groups, notifications, payments, certificates, reports, plans, placement and admin operations. Exact access is role-navigation/route-driven; admin remains read-only on lesson details.
+- `apps/web/src/PublicSiteSections.tsx` and public route components are explicitly out of scope; do not change public landing/home.
+
+### Existing design and interaction primitives
+- `apps/web/src/design-system.css`: existing Alexandria UI typography, Amiri Quranic text, green/gold identity, semantic field/card styling, dark-mode tokens, reduced-motion handling and focus treatment.
+- `apps/web/src/styles/02-role-overviews-and-shell.css`: current responsive overview, drawer and persistent bottom navigation behavior. It contains historical override layers; avoid appending a competing redesign cascade.
+- `apps/web/src/bottom-sheet-standard.css`: shared sheet positioning, full-width viewport overlay, internal scrolling, body lock, backdrop and persistent-nav clearance.
+- Existing forms use `details.form-disclosure`, `profile-edit-bottom-sheet`, and `lesson-bottom-sheet`; crowded editors are already pages.
+- Dependencies already include `lucide-react` and `framer-motion`; do not install a parallel component framework or add dependencies.
+- `apps/web/scripts/bottom-sheet-contract.test.mjs`, `scenario-flow.mjs`, and `role-bottom-sheet-matrix.mjs` cover sheet behavior and geometry.
+
+### Session identity / lifecycle audit
+- `SessionDetailPage` already checks that the signed-in person is assigned to the session; the admin view is read-only.
+- `TeacherQuickActions` currently receives only a `teacherId` string, filters sessions by assigned teacher identity, and exposes Start/End only for the teacher surface.
+- `updateSession` blocks server-backed sessions and checks only the time/status helpers before mutating local React state. The component boundary does not independently bind the action to a typed actor role and verified teacher identity.
+- The offline operation allowlist currently has no server-authoritative session start/complete operation; the sessions table does not grant teachers direct UPDATE. Authenticated Start/End must remain «قريبًا». No direct REST update, new RPC, RLS/grant widening, migration, or hosted change is authorized in this batch.
+- Unauthenticated local fixture simulation may remain available only to the explicitly recognized local demo teacher identity, and only for a session assigned to that teacher.
+- Existing time predicates are `canStartSession` and `canFinishSession`; these remain necessary but are not authorization checks.
+
+## Written implementation plan
+
+1. **Screen/component inventory:** record the current route/screen ownership, shared shell, navigation source, reusable components, design styles and existing contract tests. Keep this as a source map, not a speculative visual redesign.
+2. **Token foundation:** add a compact, named token layer to the existing design system using the current approved values and existing Alexandria/Amiri roles. Include semantic color, typography, spacing, radius, elevation, motion and layer tokens. Do not change public CSS or introduce a new visual palette. Keep existing rendered values unchanged pending screenshot comparison.
+3. **Navigation foundation:** document and test that role navigation remains sourced from `role-navigation.ts`, with the current persistent shell and single-entry route ownership. No route duplication and no public-home edits.
+4. **Bottom Sheet foundation:** codify existing behavior in a single contract document and strengthen tests for closed-by-default state, full-width layout, bottom anchoring, >=2px nav clearance, internal scroll, body lock, and full-page fallback for crowded forms. Preserve current implementation.
+5. **P2 session identity hardening:** pass the authenticated actor object into `TeacherQuickActions`, rather than a naked ID. Centralize the local action gate: actor must be role=teacher, match the session's assigned teacher through the existing identity resolver, be an explicitly recognized local demo identity, and satisfy the existing status/time predicate. Authenticated/server-backed sessions continue to show «قريبًا». Admin, student, unassigned teacher, mismatched identity, invalid status/time, and non-demo local identities must not expose or execute Start/End.
+6. **Tests:** extend the existing lesson/session contract suite with positive and negative actor/assignment cases and verify every current Start/End entrypoint uses the same gate. Keep the existing live class and role journey tests unchanged unless a source-proven failure requires a narrow correction.
+7. **Sample-screen scaffold:** prepare a reusable, non-approved internal-screen composition contract using existing shell primitives only. It may define component slots/regions and responsive constraints; it must not choose final colors, font sizing, card geometry or visual treatments beyond current tokens until the owner supplies Nusuk screenshots.
+
+## Files expected to change
+- `docs/plans/wird-nusuk-foundation-session-identity-2026-12-20.md` (this plan and audit record)
+- `docs/ui-ux-inventory-wird-2026-12-20.md` (screen/component/route inventory and sample scaffold contract)
+- `apps/web/src/design-system.css` (additive semantic token foundation only)
+- `apps/web/src/App.tsx` (typed actor boundary and unified lifecycle gate only)
+- `apps/web/scripts/lesson-detail-contract.test.mjs` (session actor/identity contract coverage)
+- `apps/web/scripts/bottom-sheet-contract.test.mjs` (only if existing assertions need additive coverage; no behavior relaxation)
+
+## Acceptance and evidence
+- Exact base and exact PR head are recorded; one branch only.
+- Existing public landing/home source is unchanged.
+- TypeScript build and the complete `npm run check` pass.
+- Existing Bottom Sheet and role navigation contracts pass; no skipped check is counted as passed.
+- Session tests prove assigned local demo teacher success inside the allowed window and denial for admin, student, unassigned teacher, wrong identity, authenticated actor and invalid schedule/status.
+- No Supabase migration, database write, RLS/grant change, deployment workflow change, price change or public landing change.
+- A sample screen is explicitly marked **structural / not visually approved** pending original Nusuk screenshots.
+- CI and live-production QA are evaluated on the exact pushed head. No merge/deploy claim is made until separate evidence exists.
+
+## Deferred visual acceptance
+Original Nusuk screenshots are not present in the project files inspected before this branch. The owner has been asked to re-upload them. Until received, visual sample approval and final UI styling are blocked by design; structural work and non-visual tests proceed.
