@@ -1,17 +1,17 @@
 .wird-mushaf-mark{display:inline-grid;place-items:center;width:30px;height:25px}
 .wird-mushaf-mark--hero{width:144px;height:116px}
-.wird-mushaf-cover{transform-origin:60px 52px;animation:wird-cover 7s ease-in-out infinite}
+.wird-mushaf-cover{animation:wird-float 7s ease-in-out infinite}
 .wird-mushaf-page--left{transform-origin:right center;animation:wird-left 5s ease-in-out infinite}
 .wird-mushaf-page--right{transform-origin:left center;animation:wird-right 5s ease-in-out -2.5s infinite}
 .wird-mushaf-spine{transform-origin:60px 50px;animation:wird-spine 7s ease-in-out infinite}
 .wird-mushaf-ornament{animation:wird-glint 5s ease-in-out infinite}
-.wird-mushaf-base{animation:wird-base 6s ease-in-out infinite}
+.wird-mushaf-base{animation:wird-float 6s ease-in-out infinite}
 .wird-mushaf-bookmark{transform-origin:94px 17px;animation:wird-bookmark 4s ease-in-out infinite}
-@keyframes wird-cover{50%{transform:translateY(-1px)}}
+@keyframes wird-float{50%{transform:translateY(-1px)}}
 @keyframes wird-left{50%{transform:rotateY(-7deg)}}
 @keyframes wird-right{50%{transform:rotateY(7deg)}}
 @keyframes wird-spine{50%{transform:skewX(.8deg)}}
 @keyframes wird-glint{50%{opacity:.6}}
-@keyframes wird-base{50%{transform:translateY(1px)}}
-@keyframes wird-bookmark{45%{transform:rotate(-5deg)}70%{transform:rotate(2deg)}}
+
+@keyframes wird-bookmark{50%{transform:rotate(-4deg)}}
 @media(prefers-reduced-motion:reduce){.wird-mushaf-mark *{animation:none!important}}
