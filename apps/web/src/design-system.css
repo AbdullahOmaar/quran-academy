@@ -1205,7 +1205,6 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 
 
 /* WIRD-067: exact component-owned contrast corrections from the final axe nodes. */
-:root:not([data-theme="dark"]) .achievement-card > div > small,
 :root:not([data-theme="dark"]) .profile-username{
   color:#52645a!important;
 }
