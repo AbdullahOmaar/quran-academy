@@ -56,6 +56,7 @@
 - `apps/web/src/App.tsx` (typed actor boundary and unified lifecycle gate only)
 - `apps/web/scripts/lesson-detail-contract.test.mjs` (session actor/identity and no-bypass contract coverage)
 - `apps/web/scripts/smoke-check.mjs` (update the source contract to the full actor prop)
+- `apps/web/scripts/language-direction.test.mjs` (keep the canonical End class English label covered after removing the duplicate row action)
 - `.github/workflows/live-production-role-mushaf.yml` (QA-only branch allowlist so live-production-qa is exercised; deployment workflows and auto-deploy triggers are untouched)
 - `apps/web/scripts/bottom-sheet-contract.test.mjs` (only if existing assertions need additive coverage; no behavior relaxation)
 
