@@ -3,12 +3,14 @@
 .wird-mushaf-cover{animation:wird-float 7s ease-in-out infinite}
 .wird-mushaf-page--left{transform-origin:right center;animation:wird-left 5s ease-in-out infinite}
 .wird-mushaf-page--right{transform-origin:left center;animation:wird-right 5s ease-in-out -2.5s infinite}
-.wird-mushaf-spine{animation:wird-float 7s ease-in-out -1.5s infinite}
+.wird-mushaf-spine{transform-origin:60px 50px;animation:wird-spine 7s ease-in-out -1.5s infinite}
 .wird-mushaf-ornament{animation:wird-float 6s infinite}
-.wird-mushaf-base{animation:wird-float 7s ease-in-out infinite}
+.wird-mushaf-base{animation:wird-float 7s ease-in-out -3.5s infinite}
 .wird-mushaf-bookmark{transform-box:fill-box;transform-origin:top center;animation:wird-bookmark 4.5s ease-in-out infinite}
 @keyframes wird-float{50%{transform:translateY(-1px)}}
 @keyframes wird-left{50%{transform:rotateY(-7deg)}}
+@keyframes wird-right{50%{transform:rotateY(7deg)}}
+@keyframes wird-spine{50%{transform:rotateZ(1deg)}}
 @keyframes wird-right{50%{transform:rotateY(7deg)}}
 @keyframes wird-bookmark{50%{transform:rotate(2deg)}}
 @media(prefers-reduced-motion:reduce){.wird-mushaf-mark *{animation:none!important}}
