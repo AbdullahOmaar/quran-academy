@@ -1,5 +1,5 @@
 import { academyLocalDateRangeToUtc, academyLocalDateTimeToUtc } from './timezone'
-import { getClient, localized, readConfig } from './sync'
+import { getClient, localized, readConfig, waitForAcademyAuthSession } from './sync'
 
 // LOOP-1304 learning modules: all reads/writes stay tenant-scoped and are
 // additionally constrained by the database's authenticated RLS policies.
@@ -75,6 +75,7 @@ export async function saveLearningAudio(input:{title:string;reciter:string;surah
 }
 export async function loadLearningHomework():Promise<LearningHomework[]>{
  const {client,academyId}=getLearningContext();
+ await waitForAcademyAuthSession();
  const {data:assignments,error:assignmentError}=await client.from('homework_assignments_with_state').select('id,student_id,teacher_id,title,instructions,due_at,lifecycle_status,academy_timezone,is_late,submission_id,submission_text,attachment_url,submitted_at,submission_status,submission_feedback,submission_version').eq('academy_id',academyId).order('due_at',{ascending:true}).limit(300);
  if(assignmentError)throw new Error(assignmentError.message);
  const assignmentIds=(assignments||[]).map((row:any)=>row.id);

@@ -272,3 +272,18 @@ body[data-theme="dark"] .side-nav a{color:#b7c9bf}
 }
 
 
+
+/* Nusuk reference refinement: calm service shell, clear identity, restrained gold selection. */
+.app-topbar{background:var(--wird-shell-surface,#fffefa);border-bottom:1px solid var(--wird-shell-border,#e6e8df);box-shadow:0 4px 18px rgba(29,61,51,.035)}
+.app-topbar .top-avatar-button{border:1.5px solid var(--wird-shell-gold,#c6a56b);box-shadow:0 0 0 2px color-mix(in srgb,var(--wird-shell-gold,#c6a56b) 13%,transparent)}
+.app-topbar .notification-wrap>button,.app-topbar .top-translate-toggle{border:1px solid transparent;border-radius:11px;color:var(--wird-shell-ink,#193d3b);transition:background-color .18s ease,border-color .18s ease}
+.app-topbar .notification-wrap>button:hover,.app-topbar .top-translate-toggle:hover{background:var(--wird-shell-paper,#f7f8f4);border-color:var(--wird-shell-border,#e6e8df)}
+#academy-drawer .drawer-header{border-bottom-color:var(--wird-shell-border,#e6e8df)}
+#academy-drawer .side-user{border-color:var(--wird-shell-border,#e6e8df);background:var(--wird-shell-paper,#f7f8f4)}
+#academy-drawer .side-nav a{min-height:46px;border-radius:12px;transition:background-color .18s ease,border-color .18s ease,color .18s ease}
+#academy-drawer .side-nav a.active,#academy-drawer .side-nav a[aria-current="page"]{background:var(--wird-shell-paper,#f7f8f4);border-color:var(--wird-shell-border,#e6e8df);color:var(--wird-shell-ink,#193d3b);box-shadow:inset -3px 0 0 var(--wird-shell-gold,#c6a56b)}
+#academy-drawer .drawer-tools>button{border:1px solid var(--wird-shell-border,#e6e8df);background:var(--wird-shell-paper,#f7f8f4)}
+body[data-theme="dark"] .app-topbar{background:var(--wird-shell-surface);border-bottom-color:var(--wird-shell-border);box-shadow:0 4px 18px rgba(0,0,0,.16)}
+body[data-theme="dark"] .app-topbar .top-translate-toggle,body[data-theme="dark"] .app-topbar .notification-wrap>button{color:var(--wird-shell-ink)}
+body[data-theme="dark"] .app-topbar .notification-wrap>button:hover,body[data-theme="dark"] .app-topbar .top-translate-toggle:hover{background:#22313d;border-color:var(--wird-shell-border)}
+@media(prefers-reduced-motion:reduce){.app-topbar .notification-wrap>button,.app-topbar .top-translate-toggle,#academy-drawer .side-nav a{transition:none}}

@@ -11,6 +11,14 @@ const page=await context.newPage();
 page.setDefaultTimeout(12000);
 page.setDefaultNavigationTimeout(20000);
 const errors=[];
+function requestAuthSubject(request){
+ const headers=request.headers();
+ const authorization=headers.authorization||headers.Authorization||'';
+ const token=authorization.replace(/^Bearer\\s+/i,'');
+ const payload=token.split('.')[1];
+ if(!payload)return null;
+ try{return JSON.parse(Buffer.from(payload,'base64url').toString('utf8')).sub||null}catch{return null}
+}
 page.on('pageerror',e=>errors.push(e.message));
 // Preserve the authenticated React workspace while changing role routes. A full document
 // reload resets App's in-memory user before restoreAcademySession completes, so RoleRoute
@@ -316,14 +324,15 @@ async function verifyLiveHomework(role,authUserId){
  const recordHomeworkResponse=async response=>{
   const url=response.url();
   if(!url.includes('/rest/v1/homework_'))return;
-  const item={path:new URL(url).pathname,status:response.status()};
+  const item={path:new URL(url).pathname,status:response.status(),authUserId:requestAuthSubject(response.request())};
   if(!response.ok())item.body=(await response.text().catch(()=>'' )).slice(0,500);
   homeworkApiResponses.push(item);
  };
  page.on('response',recordHomeworkResponse);
  const responsePromise=page.waitForResponse(response=>
-  response.url().includes('/rest/v1/homework_assignments_with_state')&&response.request().method()==='GET',
-  {timeout:15000}
+  response.url().includes('/rest/v1/homework_assignments_with_state')&&
+  response.request().method()==='GET'&&response.ok()&&requestAuthSubject(response.request())===authUserId,
+  {timeout:20000}
  );
  const progressPromise=page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/halaqa_learning_progress')&&r.request().method()==='POST',{timeout:15000});
  const errorsPromise=page.waitForResponse(r=>r.url().includes('/rest/v1/assessment_errors')&&r.request().method()==='GET',{timeout:15000});
@@ -331,7 +340,11 @@ async function verifyLiveHomework(role,authUserId){
  // The shipped learning route uses role-specific PageTitle copy; do not assert a stale shared heading.
  await page.locator('#root > *').first().waitFor({state:'visible',timeout:15000});
  await page.getByRole('heading',{name:/المسابقات والصوتيات والواجبات والتقارير|Contests, recitations, assignments & reports/}).waitFor({state:'visible',timeout:15000});
- const response=await responsePromise;
+ let response;
+ try{response=await responsePromise}catch(error){
+  const matching=homeworkApiResponses.filter(item=>item.authUserId===authUserId);
+  throw new Error(role.key+' did not receive a successful homework_assignments_with_state response for the authenticated Supabase user. Matching authenticated responses: '+JSON.stringify(matching)+'; '+String(error?.message||error));
+ }
  if(!response.ok())throw new Error(role.key+' homework_assignments_with_state read failed with HTTP '+response.status());
  const rows=await response.json();
  const [progressResponse,errorsResponse]=await Promise.all([progressPromise,errorsPromise]);

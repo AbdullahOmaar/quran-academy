@@ -1343,3 +1343,23 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 
 
 
+
+/* Semantic shell tokens for the Nusuk-referenced authenticated workspace. */
+:root{
+  --wird-shell-paper:#f7f8f4;
+  --wird-shell-surface:#fffefa;
+  --wird-shell-ink:#193d3b;
+  --wird-shell-muted:#71827a;
+  --wird-shell-border:#e6e8df;
+  --wird-shell-gold:#c6a56b;
+  --wird-shell-focus:#087477;
+}
+body[data-theme="dark"]{
+  --wird-shell-paper:#111a26;
+  --wird-shell-surface:#182230;
+  --wird-shell-ink:#e7eee9;
+  --wird-shell-muted:#a3b2ad;
+  --wird-shell-border:#34434f;
+  --wird-shell-gold:#d2b176;
+  --wird-shell-focus:#75b7ad;
+}

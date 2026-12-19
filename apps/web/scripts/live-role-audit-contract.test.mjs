@@ -14,6 +14,10 @@ const bottomSheet = read('../src/bottom-sheet-standard.css');
 const navigation = read('../src/lib/role-navigation.ts');
 const matrix = read('./live-role-screen-matrix.mjs');
 const markCss = read('../src/WirdMushafMark.css');
+const filledDemo = read('./live-filled-demo-390.mjs');
+const learningPage = read('../src/LearningModulesPage.tsx');
+const syncClient = read('../src/lib/sync.tsx');
+const syncLearning = read('../src/lib/sync-learning.ts');
 
 function includesAll(source, fragments, message) {
   for (const fragment of fragments) assert.ok(source.includes(fragment), message + ': ' + fragment);
@@ -55,4 +59,11 @@ test('Mushaf cover, leaves, spine, bookmark and ornament move independently with
   const markRule = markCss.split('.wird-mushaf-mark{')[1]?.split('}')[0] || '';
   assert.ok(!markRule.includes('animation:'), 'the complete mark must not be animated as one image');
   assert.ok(liveHome.includes('LIVE_EXPECTED_COMMIT'));
+});
+
+test('private learning reads wait for restored Supabase auth and live proof matches the JWT subject', () => {
+  includesAll(syncClient, ['export async function waitForAcademyAuthSession', 'supabase.auth.getSession()', 'supabase.auth.onAuthStateChange'], 'auth restoration guard');
+  includesAll(learningPage, ['await waitForAcademyAuthSession()', 'Promise.allSettled([loadLearningContests()'], 'learning route waits before parallel reads');
+  includesAll(syncLearning, ['waitForAcademyAuthSession', 'await waitForAcademyAuthSession();'], 'standalone homework loader guard');
+  includesAll(filledDemo, ['function requestAuthSubject(request)', "Buffer.from(payload,'base64url')", 'requestAuthSubject(response.request())===authUserId', 'Matching authenticated responses'], 'live homework proof binds response to authenticated account');
 });
