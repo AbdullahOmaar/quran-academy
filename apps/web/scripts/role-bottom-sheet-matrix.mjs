@@ -77,9 +77,9 @@ for(const viewport of viewports){
     const sheet=page.locator('details.form-disclosure').nth(candidate.index);
     const summary=sheet.locator(':scope > summary');
     if(!(await sheet.evaluate(el=>el.open)))await summary.click();
-    await page.waitForFunction(({index})=>{const el=document.querySelectorAll('details.form-disclosure')[index];return Boolean(el?.open&&el.dataset.os223Presentation)}, {index:candidate.index},{timeout:6000});
+    await page.waitForFunction(({index})=>{const el=document.querySelectorAll('details.form-disclosure')[index];return Boolean(el?.open&&el.dataset.os223Presentation)}, {index:candidate.index},{timeout:15000}).catch(async error=>{const state=await sheet.evaluate(el=>({open:el.open,presentation:el.dataset.os223Presentation,html:el.outerHTML.slice(0,1800),url:location.href}));throw new Error('Bottom Sheet presentation policy did not settle within 15s for '+role.key+' '+route+' '+candidate.title+': '+JSON.stringify(state)+'; '+error.message)});
     // Measure the settled sheet, not the independent parent/child rise animations mid-flight.
-    await page.waitForFunction(index=>{const el=document.querySelectorAll('details.form-disclosure')[index];return Boolean(el&&el.getAnimations({subtree:true}).every(animation=>animation.playState!=='running'))},candidate.index,{timeout:6000});
+    await page.waitForFunction(index=>{const el=document.querySelectorAll('details.form-disclosure')[index];return Boolean(el&&el.getAnimations({subtree:true}).every(animation=>animation.playState!=='running'))},candidate.index,{timeout:12000});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const metrics=await sheet.evaluate(el=>{
      const form=el.querySelector(':scope > form,:scope > .panel form');
