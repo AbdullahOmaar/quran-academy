@@ -41,22 +41,46 @@ function academyLocalParts(instant,timezone='Africa/Cairo'){
  const value=type=>parts.find(part=>part.type===type)?.value||'';
  return {date:value('year')+'-'+value('month')+'-'+value('day'),time:value('hour')+':'+value('minute')};
 }
-async function waitForAppliedSchedule(page,operationId,timeoutMs=60000){
- return new Promise((resolve,reject)=>{
-  const timer=setTimeout(()=>{page.off('response',onResponse);reject(new Error('Timed out waiting for trusted worker receipt status=applied for session.schedule operation '+operationId));},timeoutMs);
-  const onResponse=async response=>{
-   const url=response.url();
-   if(!url.includes('/rest/v1/offline_operations')||!url.includes('client_operation_id=eq.'+operationId)||response.request().method()!=='GET')return;
-   try{
-    const payload=await response.json();
-    const rows=Array.isArray(payload)?payload:[payload];
-    const row=rows.find(item=>item?.client_operation_id===operationId);
-    if(row?.status==='applied'||row?.status==='synced'){clearTimeout(timer);page.off('response',onResponse);resolve({status:'applied',operationId});}
-    else if(row?.status==='failed'||row?.status==='conflict'){clearTimeout(timer);page.off('response',onResponse);reject(new Error('Trusted worker did not apply the scheduled class: '+JSON.stringify({status:row.status,error:row.last_error_message||row.error_message||null})));}
-   }catch{}
-  };
-  page.on('response',onResponse);
- });
+async function waitForAppliedSchedule(page,operationId,adminUserId,requestContext,timeoutMs=60000){
+ if(!requestContext?.url||!requestContext?.headers?.authorization||!requestContext?.headers?.apikey){
+  throw new Error('Cannot verify trusted worker receipt: authenticated Supabase request context was not captured.');
+ }
+ const sourceUrl=new URL(requestContext.url);
+ const endpoint=new URL('/rest/v1/offline_operations',sourceUrl.origin);
+ endpoint.searchParams.set('select','client_operation_id,status,last_error_message,error_message,created_by');
+ endpoint.searchParams.set('client_operation_id','eq.'+operationId);
+ endpoint.searchParams.set('created_by','eq.'+adminUserId);
+ const headers={
+  apikey:requestContext.headers.apikey,
+  authorization:requestContext.headers.authorization,
+  accept:'application/json',
+  'accept-profile':'quran_academy'
+ };
+ const deadline=Date.now()+timeoutMs;
+ let lastStatus='not_read';
+ while(Date.now()<deadline){
+  const response=await fetch(endpoint,{method:'GET',headers});
+  if(!response.ok)throw new Error('Could not read trusted worker receipt: Supabase REST HTTP '+response.status);
+  const rows=await response.json();
+  const row=Array.isArray(rows)?rows.find(item=>item.client_operation_id===operationId):null;
+  if(row?.status==='applied'||row?.status==='synced'){
+   const sessionUrl=new URL('/rest/v1/sessions',sourceUrl.origin);
+   sessionUrl.searchParams.set('select','id,student_id,teacher_id,title,status,client_operation_id');
+   sessionUrl.searchParams.set('client_operation_id','eq.'+operationId);
+   const sessionResponse=await fetch(sessionUrl,{method:'GET',headers});
+   if(!sessionResponse.ok)throw new Error('Worker receipt is applied but session readback failed: HTTP '+sessionResponse.status);
+   const sessions=await sessionResponse.json();
+   const saved=Array.isArray(sessions)?sessions.find(item=>item.client_operation_id===operationId):null;
+   if(!saved?.id)throw new Error('Worker reported applied but the normalized session row is missing.');
+   return {status:'applied',operationId,sessionId:saved.id,sessionStatus:saved.status,serverReadback:true};
+  }
+  if(row?.status==='failed'||row?.status==='conflict'){
+   throw new Error('Trusted worker did not apply the scheduled class: '+JSON.stringify({status:row.status,error:row.last_error_message||row.error_message||null}));
+  }
+  lastStatus=row?.status||'missing';
+  await new Promise(resolve=>setTimeout(resolve,1000));
+ }
+ throw new Error('Timed out waiting for trusted worker receipt status=applied for session.schedule operation '+operationId+'; last status='+lastStatus);
 }
 async function waitForRoleSession(page,role,title){
  await route(page,'/'+role+(role==='student'?'?tab=classes':'?tab=calendar'));
@@ -68,6 +92,13 @@ async function waitForRoleSession(page,role,title){
 }
 try{
  const [adminUserId]=await Promise.all([login('admin')]);
+ let adminRestRequestContext=null;
+ pages.admin.on('request',request=>{
+  if(request.url().includes('/rest/v1/offline_operations')){
+   const headers=request.headers();
+   if(headers.authorization&&headers.apikey)adminRestRequestContext={url:request.url(),headers};
+  }
+ });
  await route(pages.admin,'/admin?tab=sessions');
  const disclosure=pages.admin.locator('details.form-disclosure').first();
  await disclosure.locator(':scope > summary').click();
@@ -130,7 +161,7 @@ try{
  if(!scheduleOperationId)throw new Error('Admin class exists only in the local cache; no authenticated session.schedule operation was queued.');
  evidence.admin={authenticatedUserId:adminUserId,scheduled:true,sessionId:created.id,scheduleOperationId,title:created.title,studentId:studentOption,studentName:(studentName||'').trim(),teacherId:teacherOption,teacherName:(teacherName||'').trim(),startsAt:created.startsAt,endsAt:created.endsAt,duration:created.duration,mode:created.mode,status:created.status};
  // Do not count a local draft as a real class: wait for the trusted worker's applied receipt.
- evidence.admin.scheduleReceipt=await waitForAppliedSchedule(pages.admin,scheduleOperationId);
+ evidence.admin.scheduleReceipt=await waitForAppliedSchedule(pages.admin,scheduleOperationId,adminUserId,adminRestRequestContext);
  await fs.writeFile(path.join(output,'session-id.txt'),created.id+'\n');
  // Pass this exact worker-applied disposable class into the following two-account Mushaf proof.
  if(process.env.GITHUB_ENV)await fs.appendFile(process.env.GITHUB_ENV,'LIVE_DEMO_MUSHAF_SESSION_ID='+created.id+'\n');
