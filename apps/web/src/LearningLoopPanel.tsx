@@ -12,6 +12,7 @@ import {
 } from './lib/sync'
 import type { LearningHomework } from './lib/sync'
 import { seedDate, seedTimestamp } from './lib/academy-model'
+import ErrorNotebookDailyExercise from './ErrorNotebookDailyExercise'
 
 type Role='student'|'teacher'|'admin'
 type Person={id:string;name:string;role:'طالب'|'معلم';active?:boolean}
@@ -186,11 +187,8 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
     <Label title={ar('ملاحظة خاصة بالمعلم (لا يراها الطالب)','Private teacher note (not visible to student)')}><textarea style={field} rows={2} value={privateNote} onChange={e=>setPrivateNote(e.target.value)}/></Label>
     <button style={primary} disabled={busy}>{ar('حفظ الخطأ','Save error')}</button>
    </form></details>,document.body)}
-   {user.role==='admin'&&<div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{Object.entries(errors.reduce<Record<string,number>>((acc,item)=>{if(item.repeatCount>1)acc[item.category]=(acc[item.category]||0)+1;return acc},{})).map(([kind,count])=><span key={kind} className='status'>{errorLabel(kind)} · {count}</span>)}</div>}
-   {errors.map(item=><article key={item.id} style={{borderTop:'1px solid var(--line)',paddingTop:10,display:'grid',gap:5}}><b>{ar('السورة','Surah')} {item.surahId} · {ar('الآية','Ayah')} {item.ayahNumber} · {errorLabel(item.category)}</b><small>{ar('تكرار','Repeated')}: {item.repeatCount} · {academyDateTimeLabel(item.createdAt,academyTimezone)}</small>{item.correctionPlan&&<p style={{margin:0}}>{ar('خطة التصحيح','Correction')}: {item.correctionPlan}</p>}{item.studentFeedback&&<p style={{margin:0}}>{item.studentFeedback}</p>}</article>)}
-   {!errors.length&&<p style={{margin:0,color:'var(--muted)'}}>{ar('لا توجد أخطاء مسجلة في نطاق حسابك.','No recitation errors are recorded in your account scope.')}</p>}
-   <small style={{color:'var(--muted)'}}>{ar('تحديد الكلمة غير متاح حتى اعتماد كوربس موثوق؛ الملاحظات الخاصة منفصلة عن بيانات الطالب.','Word-level references stay disabled until a verified corpus is approved; private notes are stored separately.')}</small>
   </Section>
+  <ErrorNotebookDailyExercise user={user} people={people} assignedStudentIds={assignedStudentIds} assessments={assessments} errors={errors} demo={demo}/>
   <Section title={ar('إنجاز الحلقة','Halaqa progress')}>
    <p style={{margin:0,color:'var(--muted)'}}>{ar('الحضور والتقييمات والأوراد وأخطاء التسميع من السجلات المحفوظة. الطالب يرى إنجازه وحده.','Attendance, assessments, daily Wird and recitation errors from persisted records. Students see only their own progress.')}</p>
    {progress.length?<div style={{display:'grid',gap:10}}>{progress.map(row=><article key={row.halaqaId+'-'+row.studentId} style={{borderTop:'1px solid var(--line)',paddingTop:10,display:'grid',gap:6}}>
