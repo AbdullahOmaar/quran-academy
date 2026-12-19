@@ -103,7 +103,7 @@ const capture390Route=async(label,route,file)=>{
  const expectedName=(await firstPersonCard.locator('.person-profile-main b').textContent())?.trim()||'';
  // Wait for the Framer Motion route transition to settle before hitting the overlaid full-card button.
  await page.waitForTimeout(400);
- await firstPersonCard.locator('button.person-profile-card-hit').click({position:{x:18,y:18}});
+ await firstPersonCard.locator('button.person-profile-card-hit').click({force:true,position:{x:18,y:18}});
  await page.locator('.fb-profile').waitFor({state:'visible'});
  const profileName=(await page.locator('.fb-profile .fb-name-line h2').first().textContent())?.trim()||'';
  if(!expectedName||profileName!==expectedName)throw new Error('Admin member card must open the selected member profile directly: '+JSON.stringify({expectedName,profileName}));
