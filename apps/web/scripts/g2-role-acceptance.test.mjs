@@ -26,9 +26,9 @@ test('G2 exposes only the three supported authenticated role routes', () => {
 test('G2 student overview data is scoped to the signed-in student identity', () => {
   for (const token of [
     "const mySessions=sessions.filter(s=>personReferenceMatches(s.student,s.studentId,user.id,'طالب',people)",
-    "const myAssessments=assessments.filter(a=>personReferenceMatches(a.student,a.studentId,user.id,'طالب',people)",
+    "const myAssessments=assessments.filter(a=>a.studentId===user.id&&mySessions.some(session=>session.id===a.sessionId)",
     "const myWirdEntries=wirdEntries.filter(entry=>personReferenceMatches(entry.student,entry.studentId,user.id,'طالب',people)",
-    "const myAttendance=attendance.filter(a=>personReferenceMatches(a.student,a.studentId,user.id,'طالب',people)",
+    "const myAttendance=attendance.filter(a=>a.studentId===user.id&&mySessions.some(session=>session.id===a.sessionId)",
   ]) assert.ok(app.includes(token), 'Student dashboard must derive metrics from own records: '+token)
 })
 
