@@ -6,12 +6,12 @@ import { seedDate } from './lib/academy-model'
 import {
   approveDailyLearningExercise, completeDailyLearningExercise, loadDailyExerciseCompletions,
   loadDailyLearningExercises, saveDailyLearningExercise,
-  type DailyExerciseCompletion, type DailyLearningExercise, type LearningAssessment, type LearningAssessmentError
+  type DailyExerciseCompletion, type DailyLearningExercise, type LearningAssessment, type LearningAssessmentError, type LearningSessionSummary
 } from './lib/sync'
 
 type Role='student'|'teacher'|'admin'
 type Person={id:string;name:string;role:'طالب'|'معلم';active?:boolean}
-type Props={user:{id:string;name:string;role:Role};people:Person[];assignedStudentIds:string[];assessments:LearningAssessment[];errors:LearningAssessmentError[];demo?:boolean}
+type Props={user:{id:string;name:string;role:Role};people:Person[];assignedStudentIds:string[];assessments:LearningAssessment[];errors:LearningAssessmentError[];sessions:LearningSessionSummary[];demo?:boolean}
 const ar=(a:string,e:string)=>document.documentElement.lang==='en'?e:a
 const button:React.CSSProperties={border:0,borderRadius:10,padding:'10px 14px',background:'var(--teal,#087477)',color:'var(--paper,#fffefa)',font:'inherit',fontWeight:700,cursor:'pointer'}
 const secondary:React.CSSProperties={border:'1px solid var(--line)',borderRadius:10,padding:'9px 12px',background:'var(--paper,#fffefa)',color:'var(--deep,#153e3d)',font:'inherit',cursor:'pointer'}
@@ -33,7 +33,7 @@ function readDemoWithSeed(){
  return data
 }
 function id(){return crypto.randomUUID()}
-export default function ErrorNotebookDailyExercise({user,people,assignedStudentIds,assessments,errors,demo=false}:Props){
+export default function ErrorNotebookDailyExercise({user,people,assignedStudentIds,assessments,errors,sessions,demo=false}:Props){
  useLanguage()
  const [exercises,setExercises]=useState<DailyLearningExercise[]>([])
  const [completions,setCompletions]=useState<DailyExerciseCompletion[]>([])
@@ -140,7 +140,7 @@ export default function ErrorNotebookDailyExercise({user,people,assignedStudentI
   <section className="compact-card" style={{display:'grid',gap:10}}>
    <header className="compact-card-head"><div><h2>{ar('ملخص الجلسات والتقييمات','Session & assessment summary')}</h2><p>{ar('التقييم والأخطاء والتمرين المرتبط في مكان واحد.','Assessment, recurring errors and the linked practice in one place.')}</p></div></header>
    {reportAssessments.map(assessment=>{const related=scopedErrors.filter(e=>e.assessmentId===assessment.id),exercise=exercises.find(x=>x.assessmentId===assessment.id);return <article key={assessment.id} style={{borderTop:'1px solid var(--line)',paddingTop:9,display:'grid',gap:5}}>
-    <b>{people.find(p=>p.id===assessment.studentId)?.name||ar('الطالب','Student')} · {academyDateTimeLabel(assessment.createdAt)}</b>
+    <b>{people.find(p=>p.id===assessment.studentId)?.name||ar('الطالب','Student')} · {sessions.find(s=>s.id===assessment.sessionId)?.title||ar('جلسة مسجلة','Recorded session')} · {academyDateTimeLabel(assessment.createdAt)}</b>
     <small>{ar('التقييم','Assessment')}: {assessment.overallScore===null?ar('غير مُقيّم','Not scored'):assessment.overallScore+'/5'} · {ar('الأخطاء المرتبطة','Linked errors')}: {related.length}</small>
     {exercise&&<small>{ar('التمرين','Exercise')}: {exercise.title} · {exercise.status==='approved'?ar('معتمد','Approved'):ar('مسودة','Draft')}</small>}
    </article>})}
