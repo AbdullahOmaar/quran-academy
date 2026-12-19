@@ -6,7 +6,7 @@ import LearningLoopPanel from './LearningLoopPanel'
 import {
   academyLocalDateTimeToUtc, generateLearningReport, joinLearningContest, loadLearningAudio, loadLearningAudioCatalogOptions, loadLearningContestEntries,
   loadLearningContests, loadLearningHomework, loadLearningReports, reviewLearningContestEntry,
-  reviewLearningHomework, saveLearningAudio, saveLearningContest, saveLearningHomework,
+  reviewLearningHomework, saveLearningAudio, saveLearningContest, saveLearningHomework, waitForAcademyAuthSession,
   setLearningContestStatus, submitLearningHomework,
   type LearningAudio, type LearningAudioCatalogOptions, type LearningContest, type LearningHomework, type LearningReport,
 } from './lib/sync'
@@ -61,6 +61,7 @@ export default function LearningModulesPage({user,people,assignedStudentIds,demo
   try{
    if(demo){const s=readDemo();setContests(s.contests||[]);setEntries(s.entries||[]);setAudio(s.audio||[]);setHomework((s.homework||[]).map((item:LearningHomework)=>({...item,academyTimezone:item.academyTimezone||'Africa/Cairo',isLate:Boolean(item.isLate),submission:item.submission?{...item.submission,version:item.submission.version||1,reviews:item.submission.reviews||[]}:undefined})));setReports(s.reports||[])}
    else {
+    await waitForAcademyAuthSession()
     const results=await Promise.allSettled([loadLearningContests(),loadLearningContestEntries(),loadLearningAudio(),loadLearningHomework(),loadLearningReports(),loadLearningAudioCatalogOptions()] as const);
     const [contestResult,entryResult,audioResult,homeworkResult,reportResult,optionsResult]=results;
     const failures:string[]=[];

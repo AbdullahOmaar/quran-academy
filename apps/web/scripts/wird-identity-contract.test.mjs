@@ -24,7 +24,7 @@ assert.ok(app.includes('<WirdMushafLoader') && app.includes("Preparing the reade
 assert.ok(app.includes('aria-hidden="true">👋'), 'the pre-267 app-bar greeting treatment is restored');
 assert.ok(mark.includes('<svg viewBox="0 0 120 96"') && mark.includes('fill="#104638"') && mark.includes('stroke="#c6a56b"') && mark.includes('wird-mushaf-page'), 'the identity is a self-contained SVG Mushaf, not a raster or video');
 assert.doesNotMatch(mark, /<video|https?:\/\//, 'the Mushaf identity has no video or remote asset dependency');
-assert.ok(markCss.includes('@keyframes wird-page'), 'the Mushaf page motion is intentionally subtle');
+assert.ok(markCss.includes('@keyframes wird-left'), 'the Mushaf page motion is intentionally subtle');
 assert.ok(markCss.includes('prefers-reduced-motion:reduce') && markCss.includes('animation:none!important'), 'reduced-motion disables the decorative movement');
 assert.ok(design.includes('--card-bg:#fffefa;') && design.includes('--card-bg:#182230;'), 'the shared color tokens return to their exact pre-267 light and dark values');
 assert.ok(design.includes('body[data-theme="dark"]') && design.includes('background:#111a26'), 'the pre-267 dark surface palette is restored');
@@ -43,3 +43,8 @@ assert.ok(app.includes("lazy(()=>import('./components/ProfileAcademicPanel'))") 
 assert.ok(profileAcademicComponent.includes("import '../styles/profile-records.css'") && profileRecordsCss.includes('.fb-profile.is-read-only') && profileRecordsCss.includes('.fb-profile-records') && profileAcademicComponent.includes('fb-achievement-celebration') && profileRecordsCss.includes('.fb-achievement-celebration'), 'member profile-only styles are loaded on demand, preserving the homepage initial CSS budget');
 assert.ok(liveRoleMatrix.includes('teacher-member-profile-') && liveRoleMatrix.includes('admin-member-profile-') && liveRoleMatrix.includes('student-card-to-real-profile') && liveRoleMatrix.includes('member-card-to-real-profile'), 'post-deploy live screenshots verify direct teacher and admin profile navigation at both viewport sizes');
 console.log('PASS: Wird Mushaf identity, green/gold tokens, dark mode, loader and Bottom Sheet contracts.');
+
+assert.ok(app.includes('{!readOnly&&<div className="fb-profile-actions">') && !app.includes('<div className="fb-profile-actions" hidden={readOnly}>'), 'read-only member profiles omit edit controls from the DOM instead of relying on the hidden attribute');
+assert.ok(markCss.includes('wird-float') && markCss.includes('wird-spine') && markCss.includes('wird-left') && markCss.includes('wird-right'), 'the Mushaf cover, spine and both pages move independently');
+assert.ok(design.includes('--ui-ink:#193d3b;') && design.includes('--ui-surface:#fffefa;') && design.includes('--ui-muted:#71827a;'), 'Nusuk-referenced role surfaces use the existing semantic Wird tokens');
+assert.ok(shell.includes('.app-topbar .top-avatar-button') && shell.includes('#academy-drawer .side-nav a'), 'the existing Nusuk-derived role shell keeps avatar and drawer navigation styling');

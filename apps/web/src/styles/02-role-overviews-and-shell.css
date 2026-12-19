@@ -165,7 +165,6 @@ body:has(#academy-drawer.sidebar.open) .mobile-bottom-nav{z-index:60!important;}
 .top-avatar-button{overflow:hidden;display:grid;place-items:center;padding:0}
 .fb-avatar{overflow:hidden;display:grid;place-items:center}
 .fb-post-avatar{overflow:hidden;display:grid;place-items:center}
-@media(max-width:640px){.score-value{font-size:13px!important}}
 
 
 /* The navigation control stays inside the screen; the top bar is reserved for profile, notifications and language. */
@@ -270,5 +269,3 @@ body[data-theme="dark"] .side-nav a{color:#b7c9bf}
  .app-topbar .notification-wrap,.app-topbar .top-translate-toggle{width:34px!important;height:34px!important;min-width:34px!important;flex:0 0 34px!important}
  .app-topbar>div:first-of-type{min-width:0!important;flex:1 1 auto!important}
 }
-
-

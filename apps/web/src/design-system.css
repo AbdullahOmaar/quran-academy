@@ -92,7 +92,6 @@ input[type="checkbox"],input[type="radio"]{width:16px;height:16px;min-height:16p
 .fb-edit-panel{padding:20px;background:#fffefa}
 .fb-edit-panel label{font-size:11px}
 .fb-edit-panel input,.fb-edit-panel textarea{font-size:12px}
-.fb-profile .btn,.fb-profile button{font-family:Alexandria,sans-serif}
 .request-card{gap:16px}
 .request-main h3{font-size:13px;line-height:1.8}
 .request-main p,.request-main small{font-size:10px;line-height:1.9}
@@ -324,79 +323,11 @@ body{font-size:14px;line-height:1.8}
 @media(prefers-reduced-motion:reduce){.calendar-grid button,.chat-panel,.bubble{transition:none!important}}
 
 
-/* Canonical shared shell geometry: reserve the fixed sidebar at the parent. */
-.app-shell{
-  box-sizing:border-box;
-  width:100%;
-  max-width:100%;
-  min-width:0;
-  padding-inline-start:255px !important;
-  margin:0;
-  overflow-x:clip;
-}
-.app-shell>.sidebar{right:0;left:auto}
-.app-shell>.app-main{
-  box-sizing:border-box;
-  display:flex;
-  flex-direction:column;
-  width:auto !important;
-  max-width:none !important;
-  min-width:0;
-  margin:0 !important;
-  padding:0 !important;
-  position:relative;
-  inset-inline:auto;
-  transform:none;
-}
-.app-main>.app-topbar{flex:0 0 auto;width:100%;min-width:0;max-width:none}
-.app-main>.dashboard-content{
-  box-sizing:border-box;
-  display:block;
-  flex:1 1 auto;
-  width:100%;
-  min-width:0;
-  max-width:1500px;
-  margin-inline:auto !important;
-}
-@media(max-width:1050px){
-  .app-shell{padding-inline-start:225px !important}
-}
-@media(max-width:720px){
-  .app-shell{
-    display:block;
-    width:100%;
-    max-width:100%;
-    min-width:0;
-    padding-inline-start:0 !important;
-    overflow-x:clip;
-  }
-  .app-shell>.app-main{
-    display:flex;
-    width:100% !important;
-    max-width:100% !important;
-    min-width:0;
-    margin:0 !important;
-    padding:0 !important;
-  }
-  .app-main>.app-topbar{width:100%;max-width:100%;min-width:0;margin:0;box-sizing:border-box}
-  .app-main>.dashboard-content{
-    width:100%;
-    max-width:1500px;
-    min-width:0;
-    margin-inline:auto !important;
-    padding-inline:clamp(10px,3.5vw,16px);
-  }
-}
-@media(max-width:390px){
-  .app-main>.dashboard-content{padding-inline:10px}
-}
-
 /* Root layout correction: the fixed RTL sidebar is reserved by app-main only. */
 .app-shell{
   display:block!important;
   box-sizing:border-box;
   width:100%;
-  max-width:100%;
   min-width:0;
   padding:0!important;
   margin:0;
@@ -438,7 +369,7 @@ body{font-size:14px;line-height:1.8}
   .app-shell>.app-main{margin-right:225px!important}
 }
 @media(max-width:720px){
-  .app-shell{display:block!important;width:100%;max-width:100%;min-width:0;padding:0!important;overflow-x:clip}
+  .app-shell{display:block!important;width:100%;min-width:0;padding:0!important;overflow-x:clip}
   .app-shell>.sidebar{width:min(285px,86vw);height:100dvh}
   .app-shell>.app-main{
     display:flex;
@@ -512,9 +443,6 @@ body{font-size:14px;line-height:1.8}
 }
 .loader-track{background:rgba(23,75,69,.15)}
 .loader-track i{background:#c6a56b}
-@media(prefers-reduced-motion:reduce){
-  .loader-halo,.loader-track i{animation:none}
-}
 
 
 /* Wird signature loader — transparent page-through treatment */
@@ -1339,7 +1267,3 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 
 /* WIRD-067: sidebar identity and brand metadata must meet the same mobile readability floor. */
 .sidebar small{font-size:12px!important;line-height:1.45}
-
-
-
-

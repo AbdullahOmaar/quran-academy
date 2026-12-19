@@ -14,6 +14,10 @@ const bottomSheet = read('../src/bottom-sheet-standard.css');
 const navigation = read('../src/lib/role-navigation.ts');
 const matrix = read('./live-role-screen-matrix.mjs');
 const markCss = read('../src/WirdMushafMark.css');
+const filledDemo = read('./live-filled-demo-390.mjs');
+const learningPage = read('../src/LearningModulesPage.tsx');
+const syncClient = read('../src/lib/sync.tsx');
+const syncLearning = read('../src/lib/sync-learning.ts');
 
 function includesAll(source, fragments, message) {
   for (const fragment of fragments) assert.ok(source.includes(fragment), message + ': ' + fragment);
@@ -50,9 +54,16 @@ test('post-deploy matrix uses actual Supabase Auth for all roles and both viewpo
   const step = workflow.split('      - name: Audit every visible student, teacher and admin route at 390px and 1440px')[1]?.split('      - name: Audit interactive Bottom Sheets')[0] || '';
   includesAll(step, ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD', 'LIVE_DEMO_ADMIN_EMAIL', 'LIVE_DEMO_ADMIN_PASSWORD'], 'GitHub Actions role secrets');
 });
-test('Mushaf cover, leaves, spine, bookmark and ornament move independently with reduced-motion support', () => {
-  includesAll(markCss, ['.wird-mushaf-page--left{transform-origin:right center;animation:wird-page-left', '.wird-mushaf-page--right{transform-origin:left center;animation:wird-page-right', 'wird-mushaf-ornament-glint', 'prefers-reduced-motion:reduce'], 'part-based Mushaf motion');
+test('Mushaf cover, leaves and spine move independently with reduced-motion support', () => {
+  includesAll(markCss, ['.wird-mushaf-cover{animation:wird-float', '.wird-mushaf-page--left{transform-origin:right center;animation:wird-left', '.wird-mushaf-page--right{transform-origin:left center;animation:wird-right', '.wird-mushaf-spine{transform-origin:60px 50px;animation:wird-spine', 'prefers-reduced-motion:reduce'], 'part-based Mushaf motion');
   const markRule = markCss.split('.wird-mushaf-mark{')[1]?.split('}')[0] || '';
   assert.ok(!markRule.includes('animation:'), 'the complete mark must not be animated as one image');
   assert.ok(liveHome.includes('LIVE_EXPECTED_COMMIT'));
+});
+
+test('private learning reads wait for restored Supabase auth and live proof matches the JWT subject', () => {
+  includesAll(syncClient, ['export async function waitForAcademyAuthSession', 'supabase.auth.getSession()', 'supabase.auth.onAuthStateChange'], 'auth restoration guard');
+  includesAll(learningPage, ['await waitForAcademyAuthSession()', 'Promise.allSettled([loadLearningContests()'], 'learning route waits before parallel reads');
+  includesAll(syncLearning, ['waitForAcademyAuthSession', 'await waitForAcademyAuthSession();'], 'standalone homework loader guard');
+  includesAll(filledDemo, ['function requestAuthSubject(request)', "Buffer.from(payload,'base64url')", 'requestAuthSubject(response.request())===authUserId', 'Matching authenticated responses'], 'live homework proof binds response to authenticated account');
 });

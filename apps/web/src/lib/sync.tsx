@@ -421,6 +421,43 @@ export function getClient(config: SyncConfig): any {
   return client
 }
 
+/**
+ * Learning screens can mount while the persisted Supabase session is still
+ * being restored. Never let their private PostgREST reads fall back to anon.
+ */
+export async function waitForAcademyAuthSession(timeoutMs = 12000): Promise<void> {
+  const config = readConfig()
+  if (!config) throw new Error(localized('المزامنة التعليمية غير مهيأة في هذه البيئة.','Learning sync is not configured in this environment.'))
+  const supabase = getClient(config)
+  const current = await supabase.auth.getSession()
+  if (current.error) throw current.error
+  if (current.data.session?.access_token) return
+  await new Promise<void>((resolve, reject) => {
+    let subscription: { unsubscribe: () => void } | null = null
+    let timeoutId: number | undefined
+    let settled = false
+    const finish = (error?: Error) => {
+      if (settled) return
+      settled = true
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId)
+      subscription?.unsubscribe()
+      if (error) reject(error); else resolve()
+    }
+    timeoutId = window.setTimeout(() => finish(new Error(localized(
+      'تعذر استعادة جلسة الدخول. سجّل الدخول مرة أخرى ثم أعد المحاولة.',
+      'Your sign-in session could not be restored. Sign in again and retry.'
+    ))), timeoutMs)
+    const authState = supabase.auth.onAuthStateChange((_event: string, session: any) => {
+      if (session?.access_token) finish()
+    })
+    subscription = authState.data.subscription
+    void supabase.auth.getSession().then(({ data, error }: any) => {
+      if (error) finish(error)
+      else if (data.session?.access_token) finish()
+    }).catch((error: unknown) => finish(error instanceof Error ? error : new Error(String(error))))
+  })
+}
+
 export type AcademyQuranPosition = {
   sessionId: string
   wordId: string
