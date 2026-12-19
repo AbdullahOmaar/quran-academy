@@ -712,7 +712,7 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
           .eq('client_operation_id', item.operation.id)
           .maybeSingle()
         if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
-        if (refreshError) return { state: 'error' as const, message: refreshError.message }
+        if (refreshError) return { state: 'error' as const, message: localized('تعذّر تأكيد حالة المزامنة حاليًا؛ لم يتم تأكيد الحفظ.','Could not confirm sync status right now; save is not confirmed.') }
         if (!latest) return { state: 'error' as const, message: localized('اختفى أمر المزامنة من سجل الأكاديمية؛ لم يتم تأكيد الحفظ.','The sync operation disappeared from the academy record; save was not confirmed.') }
         if (latest.status === 'applied' || latest.status === 'synced') continue
         if (latest.status === 'conflict' || latest.status === 'failed') {
