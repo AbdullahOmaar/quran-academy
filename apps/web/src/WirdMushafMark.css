@@ -4,7 +4,6 @@
 .wird-mushaf-page--left{transform-origin:right center;animation:wird-left 5s ease-in-out infinite}
 .wird-mushaf-page--right{transform-origin:left center;animation:wird-right 5s ease-in-out -2.5s infinite}
 .wird-mushaf-spine{transform-origin:60px 50px;animation:wird-spine 7s ease-in-out infinite}
-.wird-mushaf-base{animation:wird-float 6s ease-in-out infinite}
 .wird-mushaf-bookmark{transform-origin:94px 17px;animation:wird-bookmark 4s ease-in-out infinite}
 @keyframes wird-float{50%{transform:translateY(-1px)}}
 @keyframes wird-left{50%{transform:rotateY(-7deg)}}
