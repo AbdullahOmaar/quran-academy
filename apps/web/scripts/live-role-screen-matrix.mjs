@@ -174,9 +174,17 @@ try {
           console.log('LIVE MEMBER PROFILE ' + JSON.stringify(item));
         }
         await page.locator('.admin-member-profile-back').click();
+        await page.locator('.admin-member-profile').waitFor({ state: 'detached', timeout: 10000 });
         if (await page.locator('.fb-profile').count()) throw new Error('Admin profile back action did not return to the members list.');
-        await card.locator('.person-profile-actions-disclosure > summary').click();
-        if (!(await card.locator('.person-email').isVisible())) throw new Error('Separate admin account actions disappeared after opening the profile.');
+        // Returning from the real profile remounts the account list. Reacquire the card
+        // and wait for the native details disclosure to expose its email before asserting.
+        const restoredCard = page.locator('.person-profile-card').first();
+        await restoredCard.waitFor({ state: 'visible', timeout: 10000 });
+        const accountActions = restoredCard.locator('.person-profile-actions-disclosure');
+        await accountActions.locator(':scope > summary').click();
+        const accountEmail = restoredCard.locator('.person-email');
+        await accountEmail.waitFor({ state: 'visible', timeout: 5000 });
+        if (!(await accountActions.evaluate(element => element.open))) throw new Error('Admin account actions disclosure did not remain open after returning from the profile.');
       }
       await page.locator('.top-avatar-button').click();
       await page.locator('#academy-drawer .drawer-logout').click();
