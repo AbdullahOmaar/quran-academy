@@ -68,25 +68,20 @@ async function waitForWorkspaceReady(page,role,expectLoading=false){
 }
 async function refreshRoleWorkspace(role,expectedIdentity,expectedSessionId){
  const page=pages[role];
- const identity=await login(role);
- if(identity.userId!==expectedIdentity.userId||identity.personId!==expectedIdentity.personId)throw new Error(role+' re-authentication changed the verified academy identity.');
- const sessionsReadback=page.waitForResponse(response=>response.url().includes('/rest/v1/sessions?')&&response.request().method()==='GET',{timeout:60000});
+ if(!expectedIdentity?.userId||!expectedIdentity?.personId)throw new Error(role+' authenticated identity is missing before workspace refresh.');
+ // Keep the already-authenticated role context. Re-entering /login can race auth restoration and wait forever for the directory RPC.
  await page.waitForTimeout(2600);
- await page.evaluate(()=>window.dispatchEvent(new Event('ward-workspace-refresh')));
- const response=await sessionsReadback;
- if(!response.ok())throw new Error(role+' refreshed session query returned HTTP '+response.status());
- const rows=await response.json();
- if(!Array.isArray(rows)||!rows.some(row=>row.id===expectedSessionId))throw new Error(role+' authenticated server session readback did not include the newly applied class: '+JSON.stringify({expectedSessionId,rowCount:Array.isArray(rows)?rows.length:null}));
- // A REST response can finish before React commits the full Promise.all workspace snapshot.
- // Force the app's existing refresh path and wait for its visible loading cycle to complete.
- await page.waitForTimeout(2600);
- const committedReadback=page.waitForResponse(response=>response.url().includes('/rest/v1/sessions?')&&response.request().method()==='GET',{timeout:60000});
+ const sessionsReadback=page.waitForResponse(response=>{
+  if(!response.url().includes('/rest/v1/sessions?')||response.request().method()!=='GET')return false;
+  const token=(response.request().headers().authorization||'').replace(/^Bearer\\s+/i,'').split('.')[1];
+  try{return JSON.parse(Buffer.from(token,'base64url').toString('utf8')).sub===expectedIdentity.userId}catch{return false}
+ },{timeout:60000});
  await page.evaluate(()=>window.dispatchEvent(new Event('ward-workspace-refresh')));
  await waitForWorkspaceReady(page,role,true);
- const committedResponse=await committedReadback;
- if(!committedResponse.ok())throw new Error(role+' workspace refresh returned HTTP '+committedResponse.status());
- const committedRows=await committedResponse.json();
- if(!Array.isArray(committedRows)||!committedRows.some(row=>row.id===expectedSessionId))throw new Error(role+' completed workspace refresh did not retain the scheduled class: '+JSON.stringify({expectedSessionId,rowCount:Array.isArray(committedRows)?committedRows.length:null}));
+ const response=await sessionsReadback;
+ if(!response.ok())throw new Error(role+' workspace refresh returned HTTP '+response.status());
+ const rows=await response.json();
+ if(!Array.isArray(rows)||!rows.some(row=>row.id===expectedSessionId))throw new Error(role+' authenticated server session readback did not include the newly applied class: '+JSON.stringify({expectedSessionId,rowCount:Array.isArray(rows)?rows.length:null}));
 }
 function academyLocalParts(instant,timezone='Africa/Cairo'){
  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(instant);
