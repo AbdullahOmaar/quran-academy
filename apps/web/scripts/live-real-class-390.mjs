@@ -126,13 +126,15 @@ async function waitForAppliedAction(operationId,actorUserId,requestContext,kind,
     return {status:'applied',operationId,attendanceId:saved.id,sessionId:saved.session_id,studentId:saved.student_id,attendanceStatus:saved.status,serverReadback:true};
    }
    if(kind==='recitation.submit'){
-    const learning=await readRows('learning_records','id,session_id,student_id,teacher_id,client_operation_id');
+    const learning=await readRows('learning_records','id,session_id,student_id,teacher_id,homework,client_operation_id');
     const record=Array.isArray(learning)?learning.find(item=>item.session_id===sessionId):null;
     if(!record?.id)throw new Error('Recitation worker receipt is applied but the normalized learning record is missing.');
-    const assessments=await readRows('recitation_assessments','id,learning_record_id,memorization_score,tajweed_score,fluency_score,focus_score,client_operation_id');
+    const assessments=await readRows('recitation_assessments','id,learning_record_id,memorization_score,tajweed_score,fluency_score,focus_score,homework,client_operation_id');
     const assessment=Array.isArray(assessments)?assessments.find(item=>item.learning_record_id===record.id):null;
     if(!assessment?.id)throw new Error('Recitation worker receipt is applied but its normalized assessment row is missing.');
-    return {status:'applied',operationId,learningRecordId:record.id,assessmentId:assessment.id,sessionId:record.session_id,scores:{memorization:assessment.memorization_score,tajweed:assessment.tajweed_score,fluency:assessment.fluency_score,focus:assessment.focus_score},serverReadback:true};
+    const homeworkText='مراجعة سورة الملك، الآيات ١–٥';
+    if(record.homework!==homeworkText||assessment.homework!==homeworkText)throw new Error('Applied recitation must persist the homework text on the same session-linked learning record and assessment.');
+    return {status:'applied',operationId,learningRecordId:record.id,assessmentId:assessment.id,sessionId:record.session_id,homework:{text:record.homework,sessionId:record.session_id,learningRecordId:record.id,assessmentId:assessment.id,linkedToSession:true},scores:{memorization:assessment.memorization_score,tajweed:assessment.tajweed_score,fluency:assessment.fluency_score,focus:assessment.focus_score},serverReadback:true};
    }
    throw new Error('Unsupported live action proof type: '+kind);
   }
