@@ -248,7 +248,8 @@ test('live homework assignment is explicitly tied to the same session as its rec
 
 test('authenticated lesson lifecycle never reports local-only start/finish as saved',()=>{
  assert.match(app,/serverBacked\?:boolean/);
- assert.match(app,/if\(serverBacked\|\|!session/);
+ assert.match(app,/if\(!session\|\|!canSimulateLifecycle/);
+ assert.match(app,/const canSimulateLifecycle=Boolean\(assignedTeacher&&isLocalDemoUser\(actor\)&&!serverBacked\)/);
  assert.match(app,/quick-lifecycle-coming-soon/);
  assert.equal((app.match(/serverBacked=\{Boolean\(user\.authUserId\)&&isAcademyAuthConfigured\(\)\}/g)||[]).length,2);
  assert.doesNotMatch(app,/serverBacked=\{isAcademyAuthConfigured\(\)&&!isAcademyDemoMode\(\)\}/);
@@ -279,4 +280,40 @@ test('public plans leave loading state after a bounded wait and the language con
 
 test('meeting status labels respect the 12px minimum readable text size',()=>{
  assert.match(styles,/\.meeting-state-card \.meeting-hidden-state small\{[^}]*font-size:12px/);
+});
+
+
+test('every Start/End entry point is bound to a typed assigned teacher actor and local demo identity',()=>{
+ const start=app.indexOf('function TeacherQuickActions(');
+ const end=app.indexOf('function TeacherPage(',start);
+ const actions=app.slice(start,end);
+ assert.match(actions,/\{actor,people,sessions/);
+ assert.match(actions,/actor:User/);
+ assert.match(actions,/const teacherId=actor\.id/);
+ assert.match(actions,/actor\.role==='teacher'\?sessions\.filter/);
+ assert.match(actions,/const assignedTeacher=Boolean\(session&&actor\.role==='teacher'&&personReferenceMatches\(session\.teacher,session\.teacherId,actor\.id,'معلم',people\)\)/);
+ assert.match(actions,/const canSimulateLifecycle=Boolean\(assignedTeacher&&isLocalDemoUser\(actor\)&&!serverBacked\)/);
+ assert.match(actions,/if\(!session\|\|!canSimulateLifecycle/);
+ assert.match(actions,/status==='active'&&!canStartSession\(session\)/);
+ assert.match(actions,/status==='completed'&&!canFinishSession\(session\)/);
+ assert.match(actions,/session\.status==='planned'&&\(canSimulateLifecycle\?/);
+ assert.match(actions,/session\.status==='active'&&\(canSimulateLifecycle\?/);
+ assert.equal((app.match(/<TeacherQuickActions actor=\{user\}/g)||[]).length,2,'both teacher entry points pass the full actor object');
+ assert.doesNotMatch(app,/TeacherQuickActions teacherId=/,'a bare teacher ID must not be an authorization boundary');
+ const pageStart=app.indexOf('function SessionDetailPage');
+ const pageEnd=app.indexOf('function SessionDetailRoute',pageStart);
+ const page=app.slice(pageStart,pageEnd);
+ assert.match(page,/isTeacher\?<><section/);
+ assert.match(page,/isAdmin\?<section className="lesson-detail-card"/);
+ assert.doesNotMatch(page,/isAdmin\?<[\s\S]*?TeacherQuickActions/);
+});
+
+test('local session lifecycle is never exposed to authenticated or non-demo actors',()=>{
+ const actions=app.slice(app.indexOf('function TeacherQuickActions('),app.indexOf('function TeacherPage('));
+ assert.match(actions,/isLocalDemoUser\(actor\)&&!serverBacked/);
+ assert.match(actions,/feature-coming-soon quick-lifecycle-coming-soon/);
+ assert.match(actions,/role="status"/);
+ assert.match(app,/function isLocalDemoUser\(user:User\|null\|undefined\):boolean/);
+ assert.match(app,/!user\.authUserId/);
+ assert.match(app,/user\.email\.toLowerCase\(\)\.endsWith\('@ward\.demo'\)/);
 });
