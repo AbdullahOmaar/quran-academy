@@ -250,7 +250,8 @@ test('meeting countdown uses server time plus monotonic elapsed time and keeps h
  assert.match(app,/verification\.serverNow/);
  assert.match(app,/meeting-link-preview/);
  assert.match(app,/presentation="card"/);
- assert.match(app,/if\(role==='admin'\)return <div className="meeting-hidden-state"/);
+ assert.match(app,/role==='admin'\?<small>\{label\}<\/small>/);
+ assert.match(app,/data-server-verified=\{allowed\?'true':'false'\}/);
 });
 test('public plans leave loading state after a bounded wait and the language control is icon-only',()=>{
  assert.match(publicSite,/setTimeout\(\(\)=>\{if\(active&&!settled\)\{setLoading\(false\);setUnavailable\(true\)\}\},8000\)/);
