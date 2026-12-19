@@ -377,10 +377,13 @@ try{
  const start=quick.locator('.quick-start-btn');
  if(await start.count()&&/بدء الحصة|Start class/.test(await start.first().innerText())){
   // The form stores minute precision; wait for the scheduled start window instead of racing it.
+  const scheduledStartEpoch=Date.parse(created.startsAt||'');
+  const startWaitMs=Number.isFinite(scheduledStartEpoch)?Math.max(150000,Math.min(15*60*1000,scheduledStartEpoch-Date.now()+120000)):150000;
+  evidence.teacherStartWaitMs=startWaitMs;
   await pages.teacher.waitForFunction(()=>{
    const button=document.querySelector('.teacher-quick-actions .quick-start-btn');
    return Boolean(button&&!button.disabled);
-  },null,{timeout:150000});
+  },null,{timeout:startWaitMs});
   await start.first().click();
  }
  await quick.getByText(/الحصة جارية الآن|Class in progress/).waitFor({state:'visible',timeout:10000});
