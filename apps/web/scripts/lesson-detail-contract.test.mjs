@@ -208,3 +208,10 @@ test('recitation defaults and live assessment use a surah seeded in the Quran ca
  assert.match(liveLessonAssessmentProof,/fill\('الفاتحة'\)/);
  assert.match(liveLessonAssessmentProof,/fill\('الآيات ١–٥'\)/);
 });
+
+test('admin lesson detail proves read-only meeting status without a join link',()=>{
+ const liveAssessment=readFileSync(new URL('./live-lesson-assessment-e2e.mjs',import.meta.url),'utf8');
+ assert.match(liveAssessment,/meeting-state-card \.meeting-hidden-state/);
+ assert.match(liveAssessment,/!document\.querySelector\('\.meeting-state-card a\.session-join-link'\)/);
+ assert.match(liveAssessment,/role\.key==='admin'&&!facts\.adminReadOnly/);
+});

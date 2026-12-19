@@ -74,7 +74,7 @@ async function captureLesson(role,session,width){
   status:document.querySelector('.lesson-detail-hero .status')?.textContent?.trim()||'',
   hasJoinState:Boolean(document.querySelector('.meeting-hidden-state')||document.querySelector('a[href*="meet.google"],a[href*="zoom.us"]')),
   teacherControls:Boolean(document.querySelector('.teacher-quick-actions')),
-  adminReadOnly:document.body.innerText.includes('حساب الإدارة يتابع حالة الاجتماع فقط')||document.body.innerText.includes('Administrators can monitor meeting status')
+  adminReadOnly:Boolean(document.querySelector('.meeting-state-card .meeting-hidden-state'))&&!document.querySelector('.meeting-state-card a.session-join-link')
  }));
  if(facts.viewport!==width||facts.documentWidth>width||!facts.title)fail(role.key+' lesson layout/content failed at '+width+': '+JSON.stringify(facts));
  if(role.key==='teacher'&&!facts.teacherControls)fail('Teacher lesson is missing recitation controls.');
