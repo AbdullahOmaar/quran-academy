@@ -203,13 +203,13 @@ test('live class scheduling reports form validation and auth state instead of a 
 
 test('live production proof can run from this PR against the currently deployed base commit',()=>{
  assert.match(liveProofWorkflow,/pull_request:/);
- assert.ok(liveProofWorkflow.includes("github.head_ref == 'fix/live-class-and-mushaf-evidence-2026-12-19'"));
- assert.ok(liveProofWorkflow.includes("github.head_ref == 'fix/wird-homework-session-evidence-2026-12-19'"));
  assert.match(liveProofWorkflow,/workflows:\s*\["Live filled demo 390px verification"\]/);
  assert.doesNotMatch(liveProofWorkflow,/workflows:\s*\["Deploy wirdacademy"\]/);
  assert.match(liveProofWorkflow,/github\.event\.pull_request\.base\.sha/);
  assert.match(liveProofWorkflow,/ref: \$\{\{ github\.event_name == 'pull_request'/);
  assert.match(liveProofWorkflow,/github\.event\.pull_request\.head\.sha/);
+ assert.match(liveProofWorkflow,/if: github\.event_name == 'workflow_run'.*head_branch == 'main'/);
+ assert.doesNotMatch(liveProofWorkflow,/github\.head_ref/);
 });
 
 test('recitation defaults and live assessment use a surah seeded in the Quran catalogue',()=>{
