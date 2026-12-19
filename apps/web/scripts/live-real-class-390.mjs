@@ -206,21 +206,27 @@ try{
  const studentName=await studentSelect.locator('option:checked').textContent();
  const teacherName=await teacherSelect.locator('option:checked').textContent();
  const sessionsStorageKey='ward-sessions-auth-'+adminUserId;
- const latestScheduledEnd=await pages.admin.evaluate(key=>{
-  try{
-   const rows=JSON.parse(localStorage.getItem(key)||'[]');
-   return rows.filter(row=>row&&row.status!=='cancelled'&&row.status!=='completed').reduce((latest,row)=>{
-    const end=Date.parse(row.endsAt||'');
-    const start=Date.parse(row.startsAt||'');
-    const fallback=Number.isFinite(start)?start+Math.max(1,Number(row.duration)||45)*60000:0;
-    const candidate=Number.isFinite(end)?end:fallback;
-    return Number.isFinite(candidate)?Math.max(latest,candidate):latest;
-   },0);
-  }catch{return 0}
+ const nextAvailableStart=await pages.admin.evaluate(key=>{
+  const durationMs=45*60*1000;
+  const padMs=2*60*1000;
+  let rows=[];
+  try{rows=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+  const intervals=rows.filter(row=>row&&row.status!=='cancelled'&&row.status!=='completed').map(row=>{
+   const start=Date.parse(row.startsAt||'');
+   const end=Date.parse(row.endsAt||'');
+   const fallback=Number.isFinite(start)?start+Math.max(1,Number(row.duration)||45)*60000:NaN;
+   return {start,end:Number.isFinite(end)?end:fallback};
+  }).filter(row=>Number.isFinite(row.start)&&Number.isFinite(row.end)&&row.end>row.start).sort((a,b)=>a.start-b.start);
+  let candidate=Date.now()+padMs;
+  for(const interval of intervals){
+   if(candidate+durationMs<=interval.start)break;
+   if(candidate<interval.end&&candidate+durationMs>interval.start)candidate=interval.end+padMs;
+  }
+  return candidate;
  },sessionsStorageKey);
- // Pick a slot after every existing non-cancelled session so reruns cannot
- // collide with the live academy timetable or the previous proof attempt.
- const now=new Date(Math.max(Date.now()+2*60*1000,latestScheduledEnd+60*60*1000));
+ // Find the nearest 45-minute free window. This keeps the demo class startable
+ // immediately while respecting already scheduled non-cancelled sessions.
+ const now=new Date(nextAvailableStart);
  const local=academyLocalParts(now);
  const dateField=form.getByLabel('التاريخ');
  const minDate=await dateField.getAttribute('min');
