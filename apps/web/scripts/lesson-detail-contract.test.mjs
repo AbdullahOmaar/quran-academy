@@ -337,7 +337,7 @@ test('teacher calendar is navigation-only and session actions have one canonical
  const calendarStart=teacherPage.indexOf("{tab==='calendar'");
  const calendarEnd=teacherPage.indexOf("{tab==='students'",calendarStart);
  const calendar=teacherPage.slice(calendarStart,calendarEnd);
- assert.ok(calendar.includes('to={` /teacher/session/${s.id}`}'.replace('` /','`/')));
+ assert.match(calendar,/to=\{\`\/teacher\/session\/\$\{s\.id\}\`\}/);
  assert.doesNotMatch(calendar,/TeacherQuickActions|quick-start-btn|setSessions\(rows=>rows\.map/);
  assert.equal((app.match(/<TeacherQuickActions actor=\{user\}/g)||[]).length,1);
 });
