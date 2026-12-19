@@ -44,7 +44,7 @@ const report={
  totalEmittedAssets:fs.readdirSync(path.join(dist,'assets')).length,
  // Main CSS baseline measured at 40,401 gzip bytes on 2026-12-17; the refreshed shell adds a measured 118-byte net increase, with a 199-byte guard band retained for stable builds.
  // The authenticated scheduling guard adds 48 measured gzip bytes; retain a 52-byte guard band without materially weakening the 210 KB budget.
- budgets:{initialJsGzipBytes:210100,initialCssGzipBytes:40600}
+ budgets:{initialJsGzipBytes:210000,initialCssGzipBytes:40600}
 };
 fs.writeFileSync(path.join(dist,'bundle-budget.json'),JSON.stringify(report,null,2)+'\n');
 console.log('INITIAL BUNDLE BUDGET '+JSON.stringify({
