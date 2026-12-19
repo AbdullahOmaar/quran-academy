@@ -8,6 +8,7 @@ const standard=readFileSync(new URL('../src/bottom-sheet-standard.css',import.me
 const sync=readFileSync(new URL('../src/lib/sync.tsx',import.meta.url),'utf8');
 const availability=readFileSync(new URL('../src/lib/teacher-availability.ts',import.meta.url),'utf8');
 const design=readFileSync(new URL('../src/design-system.css',import.meta.url),'utf8');
+const base=readFileSync(new URL('../src/styles/00-base-and-public.css',import.meta.url),'utf8');
 
 test('WIRD-063 closes only the highest overlay and names the drawer/dialog landmarks',()=>{
   assert.match(app,/const layers=Array\.from\(document\.querySelectorAll<HTMLElement>\('#academy-drawer\.sidebar\.open,\.notification-popover,details\.form-disclosure\[open\],\.profile-edit-bottom-sheet,\.lesson-bottom-sheet\[open\]'\)\)/);
@@ -101,4 +102,9 @@ test('teacher weekly availability is persisted through authenticated RLS-scoped 
 
 test('WIRD-067 exact-head axe contrast correction covers all admin muted summary nodes in light theme',()=>{
   assert.match(design,/\.admin-ops-card > p > span/);
+});
+
+test('WIRD-067 light-theme muted source tokens retain AA contrast headroom',()=>{
+  assert.match(base,/--muted:#435349/);
+  assert.match(design,/:root\{--muted:#435349\}/);
 });
