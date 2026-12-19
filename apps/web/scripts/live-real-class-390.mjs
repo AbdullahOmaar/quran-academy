@@ -222,15 +222,18 @@ try{
  // Authenticated workspaces use an auth-scoped device cache, never the demo fixture key.
  const sessionsStorageKey='ward-sessions-auth-'+adminUserId;
  let scheduleFormDiagnostics=null;
+ let created=null;
  try{
-  await pages.admin.waitForFunction(({key,expected})=>{
+  const createdHandle=await pages.admin.waitForFunction(({key,expected})=>{
    try{
     const row=JSON.parse(localStorage.getItem(key)||'[]').find(item=>item.title===expected&&item.id);
-    if(row)return {status:'local-session-created',sessionId:row.id};
+    if(row)return JSON.stringify(row);
    }catch{}
    const errors=[...document.querySelectorAll('form.admin-form .form-error')].map(node=>(node.innerText||'').trim()).filter(Boolean);
-   return errors.length?{status:'rejected',errors}:null;
+   return errors.length?JSON.stringify({status:'rejected',errors}):false;
   },{key:sessionsStorageKey,expected:title},{timeout:20000});
+  const createdSnapshot=await createdHandle.jsonValue();
+  created=JSON.parse(createdSnapshot);
  }catch(error){
   scheduleFormDiagnostics=await pages.admin.evaluate(({key,expected})=>{
    const form=[...document.querySelectorAll('form.admin-form')].find(node=>/إنشاء حصة جديدة|Create a new class/.test(node.innerText||''));
@@ -243,8 +246,10 @@ try{
   await pages.admin.screenshot({path:path.join(output,'admin-scheduling-failure-390.png'),fullPage:true});
   throw new Error('Admin scheduling form rejected or failed to persist: '+JSON.stringify(scheduleFormDiagnostics)+'; '+error.message);
  }
- const created=await pages.admin.evaluate(({key,expected})=>JSON.parse(localStorage.getItem(key)||'[]').find(row=>row.title===expected),{key:sessionsStorageKey,expected:title});
- if(!created?.id||created.studentId!==studentOption||created.teacherId!==teacherOption||created.mode!=='in_person'||created.status!=='planned')throw new Error('Admin session did not preserve the selected student, teacher and schedule: '+JSON.stringify(created));
+ if(!created?.id||created.studentId!==studentOption||created.teacherId!==teacherOption||created.mode!=='in_person'||created.status!=='planned'){
+  const currentCache=await pages.admin.evaluate(key=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return[]}},sessionsStorageKey);
+  throw new Error('Admin session did not preserve the selected student, teacher and schedule: '+JSON.stringify({created,expected:{studentId:studentOption,teacherId:teacherOption,mode:'in_person',status:'planned'},matchingCacheRows:currentCache.filter(row=>row.title===title)}));
+ }
  const captureDeadline=Date.now()+20000;
  while(!capturedScheduleOperationId&&Date.now()<captureDeadline)await new Promise(resolve=>setTimeout(resolve,100));
  const scheduleOperationId=capturedScheduleOperationId;
