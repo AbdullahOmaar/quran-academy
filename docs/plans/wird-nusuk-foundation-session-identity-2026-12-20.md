@@ -43,7 +43,7 @@
 ## Written implementation plan
 
 1. **Screen/component inventory:** record the current route/screen ownership, shared shell, navigation source, reusable components, design styles and existing contract tests. Keep this as a source map, not a speculative visual redesign.
-2. **Token foundation:** add a compact, named token layer to the existing design system using the current approved values and existing Alexandria/Amiri roles. Include semantic color, typography, spacing, radius, elevation, motion and layer tokens. Do not change public CSS or introduce a new visual palette. Keep existing rendered values unchanged pending screenshot comparison.
+2. **Token foundation:** inventory and freeze the existing semantic color and typography tokens in the design contract. Map the intended spacing, radius, elevation, motion and layer scales in documentation only. Do not add runtime CSS aliases until the owner-supplied screenshots establish the visual sample and the bundle budget can absorb them; keep all rendered values unchanged.
 3. **Navigation foundation:** document and test that role navigation remains sourced from `role-navigation.ts`, with the current persistent shell and single-entry route ownership. No route duplication and no public-home edits.
 4. **Bottom Sheet foundation:** codify existing behavior in a single contract document and strengthen tests for closed-by-default state, full-width layout, bottom anchoring, >=2px nav clearance, internal scroll, body lock, and full-page fallback for crowded forms. Preserve current implementation.
 5. **P2 session identity hardening:** pass the authenticated actor object into `TeacherQuickActions`, rather than a naked ID. Centralize the local action gate: actor must be role=teacher, match the session's assigned teacher through the existing identity resolver, be an explicitly recognized local demo identity, and satisfy the existing status/time predicate. Authenticated/server-backed sessions continue to show «قريبًا». Admin, student, unassigned teacher, mismatched identity, invalid status/time, and non-demo local identities must not expose or execute Start/End.
@@ -53,16 +53,16 @@
 ## Files expected to change
 - `docs/plans/wird-nusuk-foundation-session-identity-2026-12-20.md` (this plan and audit record)
 - `docs/ui-ux-inventory-wird-2026-12-20.md` (screen/component/route inventory and sample scaffold contract)
-- `apps/web/src/design-system.css` (additive semantic token foundation only)
 - `apps/web/src/App.tsx` (typed actor boundary and unified lifecycle gate only)
 - `apps/web/scripts/lesson-detail-contract.test.mjs` (session actor/identity contract coverage)
+- `.github/workflows/live-production-role-mushaf.yml` (QA-only branch allowlist so live-production-qa is exercised; deployment workflows and auto-deploy triggers are untouched)
 - `.github/workflows/live-production-role-mushaf.yml` (add this PR branch to the existing QA-only allowlist so live-production-qa is exercised; deployment workflows and auto-deploy triggers are untouched)
 - `apps/web/scripts/bottom-sheet-contract.test.mjs` (only if existing assertions need additive coverage; no behavior relaxation)
 
 ## Acceptance and evidence
 - Exact base and exact PR head are recorded; one branch only.
 - Existing public landing/home source is unchanged.
-- TypeScript build and the complete `npm run check` pass.
+- TypeScript build and the complete `npm run check` pass; no bundle budget is raised.
 - Existing Bottom Sheet and role navigation contracts pass; no skipped check is counted as passed.
 - Session tests prove assigned local demo teacher success inside the allowed window and denial for admin, student, unassigned teacher, wrong identity, authenticated actor and invalid schedule/status.
 - No Supabase migration, database write, RLS/grant change, deployment workflow change, price change or public landing change.
