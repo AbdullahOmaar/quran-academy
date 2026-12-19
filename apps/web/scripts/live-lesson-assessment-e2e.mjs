@@ -132,6 +132,10 @@ async function saveTeacherAssessment(session,width){
  await sheet.waitFor({state:'attached'});
  await sheet.locator('summary').click();
  await sheet.locator('.quick-recitation').waitFor({state:'visible'});
+ const surahInput=sheet.getByLabel(/السورة|Surah/).first();
+ await surahInput.fill('الفاتحة');
+ const verseInput=sheet.getByLabel(/الآيات|Verses/).first();
+ await verseInput.fill('الآيات ١–٥');
  const nav=page.locator('.mobile-bottom-nav');
  if(width===390){
   await nav.waitFor({state:'visible'});

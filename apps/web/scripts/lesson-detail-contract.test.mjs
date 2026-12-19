@@ -11,6 +11,7 @@ const migrationTest=readFileSync(new URL('../../../supabase/tests/os209_meeting_
 const schemaWorkflow=readFileSync(new URL('../../../.github/workflows/database-schema.yml',import.meta.url),'utf8');
 const recitationForm=readFileSync(new URL('../src/SessionRecitationErrorForm.tsx',import.meta.url),'utf8');
 const liveClassProof=readFileSync(new URL('./live-real-class-390.mjs',import.meta.url),'utf8');
+const liveLessonAssessmentProof=readFileSync(new URL('./live-lesson-assessment-e2e.mjs',import.meta.url),'utf8');
 const liveFilledProof=readFileSync(new URL('./live-filled-demo-390.mjs',import.meta.url),'utf8');
 const liveProofWorkflow=readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml',import.meta.url),'utf8');
 const recitationVisual=readFileSync(new URL('./lesson-detail-visual.mjs',import.meta.url),'utf8');
@@ -198,4 +199,12 @@ test('live production proof can run from this PR against the currently deployed 
  assert.match(liveProofWorkflow,/github\.event\.pull_request\.base\.sha/);
  assert.match(liveProofWorkflow,/ref: \$\{\{ github\.event_name == 'pull_request'/);
  assert.match(liveProofWorkflow,/github\.event\.pull_request\.head\.sha/);
+});
+
+test('recitation defaults and live assessment use a surah seeded in the Quran catalogue',()=>{
+ assert.equal((app.match(/useState\('سورة الفاتحة'\)/g)||[]).length,2);
+ assert.doesNotMatch(app,/useState\('سورة البقرة'\)/);
+ assert.match(liveLessonAssessmentProof,/getByLabel\(\/السورة\|Surah\/\)/);
+ assert.match(liveLessonAssessmentProof,/fill\('الفاتحة'\)/);
+ assert.match(liveLessonAssessmentProof,/fill\('الآيات ١–٥'\)/);
 });
