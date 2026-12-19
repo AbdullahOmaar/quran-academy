@@ -9,6 +9,7 @@ const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 const livePostponement = readFileSync(new URL('live-postponement-390.mjs', import.meta.url), 'utf8')
 const workflow = readFileSync(new URL('../../../.github/workflows/typescript-build.yml', import.meta.url), 'utf8')
 const liveFilledWorkflow = readFileSync(new URL('../../../.github/workflows/live-filled-demo-390.yml', import.meta.url), 'utf8')
+const liveFilledScript = readFileSync(new URL('live-filled-demo-390.mjs', import.meta.url), 'utf8')
 
 test('admin can manage publication, but unapproved zero prices never reach the public homepage', () => {
   assert.match(plans, /isActive:false/)
@@ -22,12 +23,12 @@ test('admin can manage publication, but unapproved zero prices never reach the p
 })
 
 test('admin learning API permission gaps are reported as owner blockers without bypassing database security', () => {
-  assert.match(liveFilledWorkflow, /permissionBlocked=\/42501\|permission denied for/);
-  assert.match(liveFilledWorkflow, /role\.key==='admin'&&permissionBlocked/);
-  assert.match(liveFilledWorkflow, /status:'BLOCKED-OWNER',apiStatus:'permission_denied'/);
-  assert.match(liveFilledWorkflow, /homeworkEvidenceAllowed/);
-  assert.match(liveFilledWorkflow, /homeworkOwnerBlockers/);
-  assert.match(liveFilledWorkflow, /no migration or privilege change was attempted/i);
+  assert.match(liveFilledScript, /permissionBlocked=\/42501\|permission denied for/);
+  assert.match(liveFilledScript, /role\.key==='admin'&&permissionBlocked/);
+  assert.match(liveFilledScript, /status:'BLOCKED-OWNER',apiStatus:'permission_denied'/);
+  assert.match(liveFilledScript, /homeworkEvidenceAllowed/);
+  assert.match(liveFilledScript, /homeworkOwnerBlockers/);
+  assert.match(liveFilledScript, /no migration or privilege change was attempted/i);
 });
 
 test('missing owner Mushaf credentials are recorded honestly without failing deployment verification', () => {
