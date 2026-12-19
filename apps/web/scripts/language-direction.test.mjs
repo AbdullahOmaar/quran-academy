@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8')
+const adminOperations = readFileSync(new URL('../src/AdminOperationsCenter.tsx', import.meta.url), 'utf8')
 const styles = readStyleSource()
 const i18n = readFileSync(new URL('../src/i18n.ts', import.meta.url), 'utf8')
 
@@ -107,10 +108,11 @@ test('student, teacher, and admin overview dashboards localize visible copy in E
     ["الحصص القادمة","Upcoming classes"], ["نسبة الحضور","Attendance rate"],
     ["مساحة المعلم","Teacher space"], ["طلابك المرتبطون بحصص","Students assigned to your classes"],
     ["إدارة الأكاديمية","Academy administration"], ["نظرة عامة","Overview"],
-    ["الفواتير غير المسددة","Unpaid invoices"], ["يحتاج متابعة","Needs attention"]
+    ["يحتاج متابعة","Needs attention"]
   ]) {
     assert.ok(app.includes("uiText('" + pair[0] + "','" + pair[1] + "')"), "Missing dashboard translation pair: " + pair.join(" / "))
   }
+  assert.ok(adminOperations.includes("tx('فواتير غير مسددة','Unpaid invoices')"), 'Unpaid invoice copy remains translated in the dedicated operations center, not duplicated on the compact overview')
 })
 
 
