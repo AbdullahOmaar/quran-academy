@@ -20,6 +20,15 @@ test('admin can manage publication, but unapproved zero prices never reach the p
   assert.match(plans, /loadAcademyPlans/)
 })
 
+test('admin learning API permission gaps are reported as owner blockers without bypassing database security', () => {
+  assert.match(liveFilledWorkflow, /permissionBlocked=\/42501\|permission denied for/);
+  assert.match(liveFilledWorkflow, /role\.key==='admin'&&permissionBlocked/);
+  assert.match(liveFilledWorkflow, /status:'BLOCKED-OWNER',apiStatus:'permission_denied'/);
+  assert.match(liveFilledWorkflow, /homeworkEvidenceAllowed/);
+  assert.match(liveFilledWorkflow, /homeworkOwnerBlockers/);
+  assert.match(liveFilledWorkflow, /no migration or privilege change was attempted/i);
+});
+
 test('missing owner Mushaf credentials are recorded honestly without failing deployment verification', () => {
   const blocker = liveFilledWorkflow.split('Record authenticated Quran.ws Mushaf owner-secret blocker')[1]?.split('      - ')[0] || ''
   assert.match(blocker, /blocked_missing_owner_managed_credentials/)
