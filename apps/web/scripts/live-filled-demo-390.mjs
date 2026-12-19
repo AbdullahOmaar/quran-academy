@@ -372,7 +372,7 @@ async function verifyLiveLesson(role,identity){
    'إتقان مخارج الحروف':'Mastering Arabic letter articulation',
    'مراجعة وتثبيت الحفظ':'Review and reinforcement of memorization'
   };
-  const normalizeTitle=value=>String(value||'').normalize('NFKC').replace(/\s+/g,' ').trim();
+  const normalizeTitle=value=>String(value||'').normalize('NFKC').replace(/[٠-٩]/g,digit=>'٠١٢٣٤٥٦٧٨٩'.indexOf(digit).toString()).replace(/\s+/g,' ').trim();
   const expectedTitles=[lesson.title,knownEnglishTitles[lesson.title]].filter(Boolean).map(normalizeTitle);
   if(!renderedTitle||!expectedTitles.includes(normalizeTitle(renderedTitle)))
    throw new Error(role.key+' opened a session route, but its rendered title does not match the authenticated session row: '+JSON.stringify({sessionId:lesson.id,expected:expectedTitles,renderedTitle,hero:lessonDetailText.slice(0,600),route:page.url()}));
