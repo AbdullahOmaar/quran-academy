@@ -169,8 +169,9 @@ try {
   const hitpoints = await teacher.canvas.evaluate(element => JSON.parse(element.dataset.wordHitpoints || '[]'))
   const target = hitpoints.find(point => point.id && point.id !== before.selectedWordId)
   if (!target) throw new Error('No unselected Quran.ws word hitpoint was available for the live sync test')
+  await teacher.canvas.scrollIntoViewIfNeeded()
   const box = await teacher.canvas.boundingBox()
-  if (!box) throw new Error('Teacher Mushaf canvas has no visible bounding box')
+  if (!box) throw new Error('Teacher Mushaf canvas has no visible bounding box after scrolling it into view')
   const teacherCanvasSize = await teacher.canvas.evaluate(element => ({ width: element.width, height: element.height, rect: element.getBoundingClientRect().toJSON() }))
   const clickX = box.x + target.x * box.width / teacherCanvasSize.width
   const clickY = box.y + target.y * box.height / teacherCanvasSize.height
