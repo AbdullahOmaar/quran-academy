@@ -53,6 +53,14 @@ jobs:
           cat /tmp/wird-pr-preview.log
           exit 1
         working-directory: apps/web
+        env:
+          VITE_ACADEMY_ID: 26262452-5822-4fa4-b469-52c9d857b3a5
+          VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co
+          VITE_SUPABASE_DB_SCHEMA: quran_academy
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
+          VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
+          VITE_ACADEMY_DEMO_MODE: 'false'
+          VITE_ACADEMY_DEMO_ACCESS: 'false'
       - name: Capture student, teacher and admin demo-mode visuals at 390px
         id: roles_390
         continue-on-error: true
@@ -115,7 +123,7 @@ jobs:
         run: node scripts/live-real-class-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
@@ -141,7 +149,7 @@ jobs:
         run: node scripts/live-lesson-assessment-e2e.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
@@ -156,7 +164,7 @@ jobs:
         run: node scripts/live-mushaf-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
