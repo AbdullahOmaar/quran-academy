@@ -42,10 +42,13 @@ async function login(role,width){
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'},{timeout:25000});
  return {page,userId:payload.user.id,email};
 }
+async function route(page,target){
+ await page.evaluate(path=>{history.pushState({},'',path);dispatchEvent(new PopStateEvent('popstate',{state:null}))},target);
+}
 async function captureLesson(role,session,width){
  const {page,userId}=await login(role,width);
- // login() returns after the authenticated role workspace is ready; keep its in-memory session snapshot.
- await page.goto(origin+role.lesson(session.id),{waitUntil:'domcontentloaded'});
+ // Keep the authenticated SPA session alive. A full document navigation races Supabase auth restoration.
+ await route(page,role.lesson(session.id));
  await page.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:25000});
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
  const facts=await page.evaluate(()=>({
