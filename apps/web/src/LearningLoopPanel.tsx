@@ -175,7 +175,7 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
    </article>)}
    {!plans.length&&<p style={{margin:0,color:'var(--muted)'}}>{ar('لا توجد خطة مسجلة بعد.','No learning plan has been created yet.')}</p>}
   </Section>
-  <Section title={ar('سجل أخطاء التسميع','Recitation error ledger')}>
+  <Section title={ar('تسجيل أخطاء التسميع','Record recitation errors')}>
    {canRecordError&&<button type="button" style={secondary} onClick={()=>setErrorSheetOpen(true)}>{ar('تسجيل خطأ جديد','Record a recitation error')}</button>}
    {canRecordError&&errorSheetOpen&&createPortal(<details open className="form-disclosure" data-os223-presentation="sheet" onToggle={event=>{if(!event.currentTarget.open)setErrorSheetOpen(false)}}><summary>{ar('تسجيل خطأ جديد','Record a recitation error')}</summary><form className="assessment-sheet-form" onSubmit={createError} style={{display:'grid',gap:9}}>
     <Label title={ar('التقييم المرتبط','Related assessment')}><select style={field} value={selectedAssessment} onChange={e=>setSelectedAssessment(e.target.value)} required><option value="">{ar('اختر تقييمًا','Choose an assessment')}</option>{assessments.filter(a=>user.role==='admin'||user.role==='teacher'?user.role==='admin'||assignedStudentIds.includes(a.studentId):a.studentId===user.id).map(a=><option key={a.id} value={a.id}>{people.find(p=>p.id===a.studentId)?.name||a.studentId} · {academyDateTimeLabel(a.createdAt,academyTimezone)}</option>)}</select></Label>
