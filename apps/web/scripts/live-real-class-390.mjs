@@ -56,7 +56,7 @@ try{
  const teacherSelect=form.getByLabel('المعلم');
  await pages.admin.screenshot({path:path.join(output,'admin-scheduling-form-390.png'),fullPage:true});
  try{
-  await pages.admin.waitForFunction(()=>{const f=document.querySelector('form.admin-form');if(!f)return false;const labels=[...f.querySelectorAll('label')];const student=labels.find(x=>x.textContent.includes('الطالب'))?.querySelector('select');const teacher=labels.find(x=>x.textContent.includes('المعلم'))?.querySelector('select');return Boolean(student&&teacher&&student.options.length>0&&teacher.options.length>0)},null,{timeout:30000});
+  await pages.admin.waitForFunction(()=>{const f=document.querySelector('form.admin-form');if(!f)return false;const labels=[...f.querySelectorAll('label')];const student=labels.find(x=>x.textContent.includes('الطالب'))?.querySelector('select');const teacher=labels.find(x=>x.textContent.includes('المعلم'))?.querySelector('select');return Boolean(student&&teacher&&student.options.length>1&&teacher.options.length>1)},null,{timeout:30000});
  }catch(error){
   const options=await Promise.all([studentSelect.locator('option').allTextContents(),teacherSelect.locator('option').allTextContents()]);
   throw new Error('Authenticated admin roster did not load students and teachers: '+JSON.stringify({options})+'; '+error.message);
