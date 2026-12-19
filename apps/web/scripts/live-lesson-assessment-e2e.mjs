@@ -142,7 +142,8 @@ try{
  if(!sessionsResponse.ok())fail('Teacher sessions query returned HTTP '+sessionsResponse.status());
  const sessions=await sessionsResponse.json();
  const isDemoSession=row=>/(?:\bDEMO\b|حصة تجريبية|لا تمثل حصة فعلية|not a real class)/i.test(String(row?.title||''));
- const session=sessions.find(row=>row?.id&&row?.title&&row.status!=='cancelled'&&row.student_id&&!isDemoSession(row));
+ const requestedSessionId=process.env.LIVE_DEMO_MUSHAF_SESSION_ID?.trim();
+ const session=sessions.find(row=>row?.id&&row?.title&&row.status!=='cancelled'&&row.student_id&&!isDemoSession(row)&&(!requestedSessionId||row.id===requestedSessionId));
  await teacherAuth.page.close();
  if(!session){
   evidence.status='blocked_owner_missing_real_lesson';
