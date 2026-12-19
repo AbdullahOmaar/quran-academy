@@ -75,7 +75,7 @@ async function waitForAppliedSchedule(page,operationId,adminUserId,requestContex
   if(!response.ok)throw new Error('Could not read trusted worker receipt: Supabase REST HTTP '+response.status);
   const rows=await response.json();
   const row=Array.isArray(rows)?rows.find(item=>item.client_operation_id===operationId):null;
-  if(row?.status==='applied'||row?.status==='synced'){
+  if(row?.status==='applied'){
    const sessionUrl=new URL('/rest/v1/sessions',sourceUrl.origin);
    sessionUrl.searchParams.set('select','id,student_id,teacher_id,title,status,client_operation_id');
    sessionUrl.searchParams.set('client_operation_id','eq.'+operationId);
@@ -110,7 +110,7 @@ async function waitForAppliedAction(operationId,actorUserId,requestContext,kind,
   const rows=await response.json();
   const row=Array.isArray(rows)?rows.find(item=>item.client_operation_id===operationId&&item.operation_type===kind):null;
   if(row?.status==='failed'||row?.status==='conflict')throw new Error(kind+' was not applied: '+JSON.stringify({status:row.status,error:row.last_error_message||row.error_message||null}));
-  if(row?.status==='applied'||row?.status==='synced'){
+  if(row?.status==='applied'){
    const readRows=async(table,select)=>{
     const url=new URL('/rest/v1/'+table,sourceUrl.origin);
     url.searchParams.set('select',select);
