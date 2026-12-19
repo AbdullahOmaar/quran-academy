@@ -386,9 +386,6 @@ body{font-size:14px;line-height:1.8}
     padding-inline:clamp(10px,3.5vw,16px);
   }
 }
-@media(max-width:390px){
-  .app-main>.dashboard-content{padding-inline:10px}
-}
 
 /* Root layout correction: the fixed RTL sidebar is reserved by app-main only. */
 .app-shell{
