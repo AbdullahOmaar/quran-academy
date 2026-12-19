@@ -320,11 +320,12 @@ async function verifyLiveLesson(role,identity){
    const candidate=page.getByText(row.title,{exact:false}).first();
    if(await candidate.count()&&await candidate.isVisible()){visibleLesson=row;break}
   }
-  // The calendar opens on today's date, which can legitimately have no lesson even when
-  // RLS returns assigned sessions on other dates. Verify a real assigned session by its
-  // authenticated detail route instead of requiring its title on the default calendar day.
-  const lesson=visibleLesson||realSessions[0];
-  const result={role:role.key,status:'passed',route:role.lessonRoute,calendarVisibleTitle:Boolean(visibleLesson),sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,visibleTitle:lesson.title,lessonId:lesson.id};
+  if(!visibleLesson){
+   const pageEvidence=await page.evaluate(()=>({path:location.pathname+location.search,heading:document.querySelector('h1')?.innerText||'',body:document.body.innerText.slice(0,1400)}));
+   throw new Error('Assigned non-demo session is not visible after selecting its scheduled date/session: '+JSON.stringify({role:role.key,assignedRows:realSessions.length,titles:realSessions.map(row=>row.title),pageEvidence}));
+  }
+  const lesson=visibleLesson;
+  const result={role:role.key,status:'passed',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,visibleTitle:lesson.title,lessonId:lesson.id};
   if(role.key==='admin'){
    const [attendanceResponse,learningResponse,assessmentsResponse]=await Promise.all([attendancePromise,learningPromise,assessmentsPromise]);
    for(const [name,response] of [['attendance',attendanceResponse],['learning_records',learningResponse],['recitation_assessments',assessmentsResponse]]){
