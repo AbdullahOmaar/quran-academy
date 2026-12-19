@@ -13,3 +13,26 @@
 @keyframes wird-spine{50%{transform:rotate(1deg)}}
 @keyframes wird-bookmark{50%{transform:rotate(2deg)}}
 @media(prefers-reduced-motion:reduce){.wird-mushaf-mark *{animation:none!important}}
+
+
+/* Living Mushaf identity: animate its own leaves and binding, never the whole character. */
+.wird-mushaf-mark{isolation:isolate;overflow:visible}
+.wird-mushaf-mark svg{overflow:visible;transform-style:preserve-3d}
+.wird-mushaf-cover{fill:#104638!important;stroke:#c6a56b!important;stroke-width:3.2}
+.wird-mushaf-page{stroke:#c6a56b!important;stroke-width:1.55}
+.wird-mushaf-page--left{transform-origin:57px 50px;animation:wird-page-left 5.8s cubic-bezier(.42,0,.3,1) infinite}
+.wird-mushaf-page--right{transform-origin:63px 50px;animation:wird-page-right 5.8s cubic-bezier(.42,0,.3,1) -2.9s infinite}
+.wird-mushaf-spine{stroke:#d8bd86!important;transform-origin:60px 50px;animation:wird-binding-breathe 4.8s ease-in-out infinite}
+.wird-mushaf-ornament{stroke:#b99150!important;animation:wird-ornament-glint 6s ease-in-out infinite}
+.wird-mushaf-base{stroke:#c6a56b!important;animation:wird-base-settle 6.4s ease-in-out infinite}
+.wird-mushaf-bookmark{fill:#d8bd86!important;stroke:#8b6b3e!important;animation:wird-bookmark-sway 4.2s ease-in-out infinite}
+.wird-mushaf-loader .wird-mushaf-mark{filter:drop-shadow(0 3px 5px rgba(16,70,56,.12))}
+@keyframes wird-page-left{0%,100%{transform:rotateY(0deg)}48%{transform:rotateY(-10deg)}}
+@keyframes wird-page-right{0%,100%{transform:rotateY(0deg)}48%{transform:rotateY(10deg)}}
+@keyframes wird-binding-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.035)}}
+@keyframes wird-ornament-glint{0%,100%{opacity:.82;stroke-width:1.15}50%{opacity:1;stroke-width:1.55}}
+@keyframes wird-base-settle{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2px)}}
+@keyframes wird-bookmark-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){
+ .wird-mushaf-mark *{animation:none!important;transition:none!important}
+}
