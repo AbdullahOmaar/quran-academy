@@ -18,6 +18,50 @@
   --ui-focus:#087477;
   --ui-shadow:0 8px 24px rgba(29,61,51,.055);
 }
+
+/* WIRD-NUSUK foundation tokens — aliases of the existing approved system.
+   Additive only: visual values and component behavior remain unchanged pending
+   owner-supplied Nusuk screenshots and sample-screen approval. */
+:root{
+  /* Brand and semantic surfaces: aliases keep one source of truth. */
+  --wird-color-brand:var(--wird-text,#193d3b);
+  --wird-color-action:var(--wird-focus,#087477);
+  --wird-color-page:var(--wird-page,#f7f5ee);
+  --wird-color-surface:var(--wird-surface,#fffefa);
+  --wird-color-raised:var(--wird-raised,#fff);
+  --wird-color-muted:var(--wird-muted,#687a70);
+  --wird-color-border:var(--wird-border,#e1e7df);
+  --wird-color-soft:var(--wird-soft,#f1f5ef);
+  --wird-color-focus:var(--wird-focus,#087477);
+  /* Existing font roles; Quranic text remains distinct from interface copy. */
+  --wird-font-ui:"Alexandria",sans-serif;
+  --wird-font-quran:"Amiri",serif;
+  --wird-font-size-caption:var(--wird-font-xs,12px);
+  --wird-font-size-body:var(--wird-font-md,12px);
+  --wird-font-size-title:var(--wird-font-xl,21px);
+  --wird-font-size-display:var(--wird-font-2xl,26px);
+  /* Spacing rhythm for future component work; no current layout is retuned here. */
+  --wird-space-1:4px;
+  --wird-space-2:8px;
+  --wird-space-3:12px;
+  --wird-space-4:16px;
+  --wird-space-5:20px;
+  --wird-space-6:24px;
+  --wird-space-8:32px;
+  --wird-space-10:40px;
+  /* Component geometry aliases reflect current shipped controls and cards. */
+  --wird-radius-control:11px;
+  --wird-radius-card:15px;
+  --wird-radius-panel:16px;
+  --wird-radius-sheet:16px;
+  --wird-elevation-card:var(--ui-shadow,0 8px 24px rgba(29,61,51,.055));
+  --wird-motion-fast:180ms ease;
+  --wird-motion-shell:240ms ease;
+  --wird-layer-drawer:70;
+  --wird-layer-sheet:1301;
+  --wird-layer-bottom-nav:2147483000;
+  --wird-layer-sheet-overlay:2147483001;
+}
 html{font-family:Alexandria,sans-serif;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
 body{color:var(--ui-ink)}
 button,input,select,textarea{font-family:Alexandria,sans-serif}
