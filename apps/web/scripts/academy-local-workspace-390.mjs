@@ -60,13 +60,13 @@ try{
   await page.screenshot({path:path.join(out,item.role+'-learning-progress-390.png'),fullPage:true})
   const planTrigger=page.getByRole('button',{name:/إنشاء خطة لطالب|Create a student plan/}).first()
   if(item.role==='student'){
-   const practice=page.getByRole('heading',{name:/التمرين اليومي|Daily practice/}).locator('..').locator('..').locator('..').locator('..')
+   const practice=page.getByRole('heading',{name:/التمرين اليومي|Daily practice/}).locator('..').locator('..').locator('..')
    const completeButton=practice.getByRole('button',{name:/أتممت التمرين|Mark as completed/}).first()
    await completeButton.waitFor({state:'visible'})
    await completeButton.click()
    await practice.getByText(/مكتمل|Completed/).first().waitFor({state:'visible'})
   }else{
-   const practice=page.getByRole('heading',{name:/التمرين اليومي|Daily practice/}).locator('..').locator('..')
+   const practice=page.getByRole('heading',{name:/التمرين اليومي|Daily practice/}).locator('..').locator('..').locator('..')
    const trigger=practice.getByRole('button',{name:/تحضير تمرين من أحدث تقييم|Prepare from latest assessment/})
    await trigger.waitFor({state:'visible'})
    if(item.role==='teacher'){
