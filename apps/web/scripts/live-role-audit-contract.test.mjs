@@ -13,6 +13,7 @@ const publicSite = read('../src/PublicSiteSections.tsx');
 const bottomSheet = read('../src/bottom-sheet-standard.css');
 const navigation = read('../src/lib/role-navigation.ts');
 const matrix = read('./live-role-screen-matrix.mjs');
+const bottomSheetMatrix = read('./role-bottom-sheet-matrix.mjs');
 const markCss = read('../src/WirdMushafMark.css');
 const filledDemo = read('./live-filled-demo-390.mjs');
 const learningPage = read('../src/LearningModulesPage.tsx');
@@ -66,4 +67,13 @@ test('private learning reads wait for restored Supabase auth and live proof matc
   includesAll(learningPage, ['await waitForAcademyAuthSession()', 'Promise.allSettled([loadLearningContests()'], 'learning route waits before parallel reads');
   includesAll(syncLearning, ['waitForAcademyAuthSession', 'await waitForAcademyAuthSession();'], 'standalone homework loader guard');
   includesAll(filledDemo, ['function requestAuthSubject(request)', "Buffer.from(payload,'base64url')", 'requestAuthSubject(response.request())===authUserId', 'Matching authenticated responses'], 'live homework proof binds response to authenticated account');
+});
+
+test('post-deploy role, Bottom Sheet and lesson checks run independently and all required outcomes gate success', () => {
+  includesAll(matrix, ['const restoredCard = page.locator(\'.person-profile-card\').first()', "await accountEmail.waitFor({ state: 'visible', timeout: 5000 })", 'accountActions.evaluate(element => element.open)'], 'admin profile return rehydrates account actions before asserting');
+  includesAll(bottomSheetMatrix, ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_ADMIN_EMAIL', "response.url().includes('/auth/v1/token')", "await logout(page)"], 'live Bottom Sheet matrix uses real Supabase role sessions');
+  assert.ok(!bottomSheetMatrix.includes('.demo-access button'), 'live Bottom Sheet evidence must not depend on demo quick access');
+  includesAll(workflow, ["id: wait_live", "if: always() && steps.wait_live.outcome == 'success'", 'LIVE_LESSON_ASSESSMENT_OUTCOME', 'ROLE_SCREEN_MATRIX_OUTCOME', "outcomes.live_lesson_assessment === 'success'", "outcomes.role_screen_matrix === 'success'", "outcomes.bottom_sheets === 'success'"], 'independent live outcomes gate');
+  const sheetsStep = workflow.split('      - name: Audit interactive Bottom Sheets')[1]?.split('      - name: Prove same Quran word sync')[0] || '';
+  includesAll(sheetsStep, ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_ADMIN_EMAIL'], 'Bottom Sheet workflow role credentials');
 });
