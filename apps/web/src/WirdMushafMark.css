@@ -1,15 +1,12 @@
 .wird-mushaf-mark{display:inline-grid;place-items:center;width:30px;height:25px}
 .wird-mushaf-mark--hero{width:144px;height:116px}
-.wird-mushaf-cover{fill:#104638;stroke:#c6a56b;stroke-width:3;transform-origin:60px 52px;animation:wird-cover 7s ease-in-out infinite}
-.wird-mushaf-page{fill:#f8f5e9;stroke:#c6a56b;stroke-width:1.4;transform-box:fill-box}
+.wird-mushaf-cover{transform-origin:60px 52px;animation:wird-cover 7s ease-in-out infinite}
 .wird-mushaf-page--left{transform-origin:right center;animation:wird-left 5s ease-in-out infinite}
 .wird-mushaf-page--right{transform-origin:left center;animation:wird-right 5s ease-in-out -2.5s infinite}
-.wird-mushaf-spine{stroke:#c6a56b;stroke-width:2.2;transform-origin:60px 50px;animation:wird-spine 7s ease-in-out infinite}
-.wird-mushaf-ornament{fill:none;stroke:#c6a56b;stroke-width:1.15;animation:wird-glint 5s ease-in-out infinite}
-.wird-mushaf-base{fill:none;stroke:#c6a56b;stroke-width:2;animation:wird-base 6s ease-in-out infinite}
-.wird-mushaf-bookmark{fill:#d4b77d;stroke:#8d6b3f;stroke-width:.8;transform-origin:94px 17px;animation:wird-bookmark 4s ease-in-out infinite}
-.wird-mushaf-loader{display:flex;align-items:center;gap:9px}
-.wird-mushaf-loader-label{font-size:12px;line-height:1.7;color:var(--muted,#71827a)}
+.wird-mushaf-spine{transform-origin:60px 50px;animation:wird-spine 7s ease-in-out infinite}
+.wird-mushaf-ornament{animation:wird-glint 5s ease-in-out infinite}
+.wird-mushaf-base{animation:wird-base 6s ease-in-out infinite}
+.wird-mushaf-bookmark{transform-origin:94px 17px;animation:wird-bookmark 4s ease-in-out infinite}
 @keyframes wird-cover{50%{transform:translateY(-1px)}}
 @keyframes wird-left{50%{transform:rotateY(-7deg)}}
 @keyframes wird-right{50%{transform:rotateY(7deg)}}
