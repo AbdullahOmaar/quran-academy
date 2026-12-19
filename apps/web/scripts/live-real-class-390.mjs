@@ -26,15 +26,26 @@ async function login(role){
  await page.locator('.login-card').waitFor({state:'visible',timeout:20000});
  await page.locator('.login-card input[type="email"]').fill(email);
  await page.locator('.login-card input[type="password"]').fill(password);
+ const personTable=role==='student'?'students':role==='teacher'?'teachers':null;
+ const personPromise=personTable?page.waitForResponse(r=>r.url().includes('/rest/v1/'+personTable)&&r.request().method()==='GET',{timeout:25000}):null;
  const authPromise=page.waitForResponse(r=>r.url().includes('/auth/v1/token')&&r.request().method()==='POST',{timeout:30000});
  await page.locator('.login-card button[type="submit"]').click();
  const response=await authPromise;
  if(!response.ok())throw new Error(role+' Supabase login failed: HTTP '+response.status());
  const auth=await response.json();
  if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==email.toLowerCase())throw new Error(role+' login did not return the expected authenticated identity');
+ let personId=null;
+ if(personPromise){
+  const personResponse=await personPromise;
+  if(!personResponse.ok())throw new Error(role+' authenticated role profile lookup failed: HTTP '+personResponse.status());
+  const body=await personResponse.json();
+  const person=Array.isArray(body)?body[0]:body;
+  if(!person?.id)throw new Error(role+' account has no linked academy person ID; cannot safely schedule a class for a different account.');
+  personId=person.id;
+ }
  await page.waitForURL(url=>url.pathname===('/'+role)||url.pathname.startsWith('/'+role+'/'),{timeout:20000});
  await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:20000});
- return auth.user.id;
+ return {userId:auth.user.id,personId};
 }
 function academyLocalParts(instant,timezone='Africa/Cairo'){
  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(instant);
@@ -91,7 +102,8 @@ async function waitForRoleSession(page,role,title){
  }
 }
 try{
- const [adminUserId]=await Promise.all([login('admin')]);
+ const [adminIdentity,teacherIdentity,studentIdentity]=await Promise.all([login('admin'),login('teacher'),login('student')]);
+ const adminUserId=adminIdentity.userId;
  let adminRestRequestContext=null;
  pages.admin.on('request',request=>{
   if(request.url().includes('/rest/v1/offline_operations')){
@@ -129,9 +141,9 @@ try{
   await fs.writeFile(path.join(output,'failure-diagnostic.json'),JSON.stringify({error:String(error?.stack||error),diagnostic},null,2));
   throw new Error('Authenticated admin scheduling roster did not become ready: '+JSON.stringify(diagnostic)+'; '+error.message);
  }
- const studentOption=await studentSelect.locator('option').evaluateAll(options=>options.find(option=>option.value)?.value||'');
- const teacherOption=await teacherSelect.locator('option').evaluateAll(options=>options.find(option=>option.value)?.value||'');
- if(!studentOption||!teacherOption)throw new Error('Admin scheduling form has no active student or teacher option');
+ const studentOption=await studentSelect.locator('option').evaluateAll((options,expected)=>options.find(option=>option.value===expected)?.value||'',studentIdentity.personId);
+ const teacherOption=await teacherSelect.locator('option').evaluateAll((options,expected)=>options.find(option=>option.value===expected)?.value||'',teacherIdentity.personId);
+ if(!studentOption||!teacherOption)throw new Error('Admin scheduling roster does not contain the exact authenticated demo student/teacher identities: '+JSON.stringify({studentPersonId:studentIdentity.personId,teacherPersonId:teacherIdentity.personId}));
  await studentSelect.selectOption(studentOption);
  await teacherSelect.selectOption(teacherOption);
  const studentName=await studentSelect.locator('option:checked').textContent();
@@ -167,7 +179,7 @@ try{
  if(process.env.GITHUB_ENV)await fs.appendFile(process.env.GITHUB_ENV,'LIVE_DEMO_MUSHAF_SESSION_ID='+created.id+'\n');
  await pages.admin.screenshot({path:path.join(output,'admin-session-scheduled-390.png'),fullPage:true});
  // Verify the server-created session is visible in the assigned teacher's authenticated roster.
- const teacherUserId=await login('teacher');
+ const teacherUserId=teacherIdentity.userId;
  await waitForRoleSession(pages.teacher,'teacher',title);
  await route(pages.teacher,'/teacher/session/'+created.id);
  await pages.teacher.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:30000});
@@ -202,7 +214,7 @@ try{
  evidence.teacher={authenticatedUserId:teacherUserId,sessionVisible:true,started:true,attendance:{status:'present',serverReceipt:receipt},assessment:{memorization:5,tajweed:5,fluency:4,focus:5,homework:'مراجعة سورة الملك، الآيات ١–٥',serverReceipt:receipt}};
  await pages.teacher.screenshot({path:path.join(output,'teacher-attendance-assessment-homework-390.png'),fullPage:true});
  // The student must see the same server-linked class and the teacher's saved assessment/homework.
- const studentUserId=await login('student');
+ const studentUserId=studentIdentity.userId;
  await waitForRoleSession(pages.student,'student',title);
  await route(pages.student,'/student/session/'+created.id);
  await pages.student.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:30000});
