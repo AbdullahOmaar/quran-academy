@@ -140,7 +140,7 @@ test('admin can inspect a session through a read-only nested detail route',()=>{
  assert.match(meeting,/allowed=role!=='admin'&&canJoinSession\(session,verification\)/);
  assert.match(meeting,/role==='admin'\?statusText/);
  assert.match(meeting,/presentation==='card'\?<b>\{label\}<\/b>/);
- assert.match(meeting,/Administrators can monitor meeting status but cannot join the class\./);
+ assert.match(meeting,/Meeting status only/);
  assert.match(meeting,/متابعة حالة الاجتماع فقط/);
  assert.match(page,/سجل الحضور والتقييمات/);
  assert.match(page,/isAdmin\?<section className="lesson-detail-card"/);
