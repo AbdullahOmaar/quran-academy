@@ -112,7 +112,7 @@ jobs:
           const evidence = JSON.parse(fs.readFileSync('apps/web/artifacts/live-real-class-390/summary.json', 'utf8'));
           const sessionId = evidence?.sessionId;
           if (!/^[0-9a-f-]{36}$/i.test(sessionId || '')) throw new Error('Fresh applied live class session ID is missing from evidence.');
-          fs.appendFileSync(process.env.GITHUB_ENV, `LIVE_DEMO_MUSHAF_SESSION_ID=${sessionId}\\n`);
+          fs.appendFileSync(process.env.GITHUB_ENV, `LIVE_DEMO_MUSHAF_SESSION_ID=${sessionId}\n`);
           NODE
       - name: Run authenticated live lesson and recitation assessment at 390px and 1440px
         id: live_lesson_assessment
