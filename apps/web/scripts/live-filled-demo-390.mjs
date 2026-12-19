@@ -312,7 +312,15 @@ async function verifyLiveLesson(role,identity){
    if(startAt){
     const day=new Intl.NumberFormat('ar-EG',{useGrouping:false}).format(Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'numeric'}).format(new Date(startAt))));
     const dayButton=page.locator('.calendar-grid button').filter({hasText:day}).first();
-    if(await dayButton.count()){await dayButton.click();await page.waitForFunction(day=>document.querySelector('.calendar-day-heading')?.innerText.includes(day),day,{timeout:12000});}
+    if(await dayButton.count()){
+     await dayButton.click();
+     // Selecting a date in the month grid does not switch the calendar to day view.
+     // Switch explicitly before waiting for the day heading; otherwise the selector
+     // waits for an element that cannot exist in month view.
+     const dayView=page.locator('.calendar-view-tabs button').filter({hasText:/يومي|Day/}).first();
+     if(await dayView.count()&&!(await dayView.evaluate(node=>node.classList.contains('active'))))await dayView.click();
+     await page.locator('.calendar-day-heading').waitFor({state:'visible',timeout:12000});
+    }
    }
   }
   const visibleText=await page.locator('body').innerText();
