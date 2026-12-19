@@ -18,6 +18,7 @@ const bottomSheetMatrix = read('./role-bottom-sheet-matrix.mjs');
 const markCss = read('../src/WirdMushafMark.css');
 const filledDemo = read('./live-filled-demo-390.mjs');
 const liveLesson = read('./live-lesson-assessment-e2e.mjs');
+const liveRealClass = read('./live-real-class-390.mjs');
 const learningPage = read('../src/LearningModulesPage.tsx');
 const syncClient = read('../src/lib/sync.tsx');
 const syncLearning = read('../src/lib/sync-learning.ts');
@@ -85,6 +86,7 @@ test('post-deploy role, Bottom Sheet and lesson checks run independently and all
   includesAll(workflow, ["id: wait_live", "if: always() && steps.wait_live.outcome == 'success'", 'LIVE_LESSON_ASSESSMENT_OUTCOME', 'LIVE_REAL_CLASS_OUTCOME', "steps.live_real_class.outcome == 'success'", "outcomes.real_class === 'success'", "outcomes.live_lesson_assessment === 'success'", "outcomes.mushaf_sync === 'success'", "outcomes.role_screen_matrix === 'success'", "outcomes.bottom_sheets === 'success'", "outcomes.authenticated_role_sessions === 'success'"], 'strict independent live outcomes gate');
   assert.ok(workflow.indexOf('Schedule a fresh authenticated class') < workflow.indexOf('Run authenticated live lesson and recitation assessment') && workflow.indexOf('Run authenticated live lesson and recitation assessment') < workflow.indexOf('Prove same Quran word sync'), 'lesson detail assessment and Mushaf checks must consume the freshly scheduled real class');
   includesAll(liveLesson, ['const requestedSessionId=process.env.LIVE_DEMO_MUSHAF_SESSION_ID?.trim()', "if(!requestedSessionId)fail(", 'row?.id===requestedSessionId'], 'live lesson evidence is pinned to the newly scheduled class ID');
+  includesAll(liveRealClass, ['async function waitForAppliedAction', "kind==='attendance.mark'", "kind==='recitation.submit'", 'attendanceOperationId', 'recitationOperationId', 'serverReadback:true'], 'live class requires separate applied worker receipts and normalized attendance/assessment rows');
   const sheetsStep = workflow.split('      - name: Audit interactive Bottom Sheets')[1]?.split('      - name: Prove same Quran word sync')[0] || '';
   includesAll(sheetsStep, ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_ADMIN_EMAIL'], 'Bottom Sheet workflow role credentials');
 });
