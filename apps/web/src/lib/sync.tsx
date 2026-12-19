@@ -1341,7 +1341,7 @@ export async function saveLearningPlanDay(input:{planId:string;planDate:string;p
 }
 export async function loadLearningAssessments(studentId?:string):Promise<LearningAssessment[]>{
  const {client,academyId}=getLearningContext();let query=client.from('recitation_assessments')
-  .select('id,student_id,teacher_id,created_at,overall_score,learning_records!inner(session_id)').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(200);
+  .select('id,student_id,teacher_id,created_at,overall_score,learning_records(session_id)').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(200);
  if(studentId)query=query.eq('student_id',studentId);
  const {data,error}=await query;if(error)throw new Error(error.message);
  return (data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,createdAt:r.created_at,overallScore:r.overall_score===null?null:Number(r.overall_score),sessionId:r.learning_records?.session_id||null}));
