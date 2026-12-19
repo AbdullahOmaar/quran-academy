@@ -35,24 +35,25 @@ async function login(role){
  await page.locator('.login-card input[type="password"]').fill(password);
  // The workspace's authoritative directory RPC returns person_id and user_id together.
  // Match the exact authenticated subject; never assume the first visible student/teacher row is this account.
- const personPromise=role==='admin'?null:page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/academy_visible_people')&&r.request().method()==='POST',{timeout:25000});
+ const personPromise=role==='admin'?null:page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/academy_visible_people')&&r.request().method()==='POST',{timeout:45000}).catch(()=>null);
  const authPromise=page.waitForResponse(r=>r.url().includes('/auth/v1/token')&&r.request().method()==='POST',{timeout:30000});
  await page.locator('.login-card button[type="submit"]').click();
  const response=await authPromise;
  if(!response.ok())throw new Error(role+' Supabase login failed: HTTP '+response.status());
  const auth=await response.json();
  if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==email.toLowerCase())throw new Error(role+' login did not return the expected authenticated identity');
+ await page.waitForURL(url=>url.pathname===('/'+role)||url.pathname.startsWith('/'+role+'/'),{timeout:20000});
+ await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:20000});
  let personId=null;
  if(personPromise){
+  await page.evaluate(()=>window.dispatchEvent(new Event('ward-workspace-refresh')));
   const personResponse=await personPromise;
-  if(!personResponse.ok())throw new Error(role+' authenticated academy directory lookup failed: HTTP '+personResponse.status());
+  if(!personResponse?.ok())throw new Error(role+' authenticated academy directory lookup did not return a successful RPC response; cannot safely schedule a class for a different account.');
   const body=await personResponse.json();
   const person=Array.isArray(body)?body.find(row=>row?.user_id===auth.user.id&&row?.role===role):null;
   if(!person?.person_id)throw new Error(role+' authenticated identity is missing from academy_visible_people; cannot safely schedule a class for a different account.');
   personId=person.person_id;
  }
- await page.waitForURL(url=>url.pathname===('/'+role)||url.pathname.startsWith('/'+role+'/'),{timeout:20000});
- await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:20000});
  return {userId:auth.user.id,personId};
 }
 async function waitForWorkspaceReady(page,role,expectLoading=false){
