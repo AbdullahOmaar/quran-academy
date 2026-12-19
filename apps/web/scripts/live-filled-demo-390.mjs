@@ -240,7 +240,7 @@ async function verifyAdminPlans(identity){
   currency:[...document.querySelectorAll('.plan-editor-page input')].find(input=>input.maxLength===3)?.value||''
  }));
  const normalizeDigits=value=>String(value).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
- const normalizeName=value=>normalizeDigits(value).normalize('NFKC').replace(/\\s+/g,' ').trim();
+ const normalizeName=value=>normalizeDigits(value).normalize('NFKC').replace(/\s+/g,' ').trim();
  const normalizePrice=value=>Number(normalizeDigits(value).replace(/٬/g,'').replace(/٫/g,'.').replace(/[^0-9.-]/g,''));
  const originalPrice=normalizePrice(original.priceText);
  const editorPrice=normalizePrice(before.price);
