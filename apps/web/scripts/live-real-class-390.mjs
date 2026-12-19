@@ -129,6 +129,29 @@ async function waitForAppliedSchedule(page,operationId,adminUserId,requestContex
  }
  throw new Error('Timed out waiting for trusted worker receipt status=applied for session.schedule operation '+operationId+'; last status='+lastStatus);
 }
+async function readHomeworkAssignment(requestContext,filters,timeoutMs=60000){
+ if(!requestContext?.url||!requestContext?.headers?.authorization||!requestContext?.headers?.apikey)throw new Error('Cannot verify homework assignment: authenticated Supabase request context was not captured.');
+ const sourceUrl=new URL(requestContext.url);
+ const url=new URL('/rest/v1/homework_assignments_with_state',sourceUrl.origin);
+ url.searchParams.set('select','id,title,student_id,teacher_id,due_at,lifecycle_status');
+ if(filters.id)url.searchParams.set('id','eq.'+filters.id);
+ if(filters.title)url.searchParams.set('title','eq.'+filters.title);
+ if(filters.studentId)url.searchParams.set('student_id','eq.'+filters.studentId);
+ if(filters.teacherId)url.searchParams.set('teacher_id','eq.'+filters.teacherId);
+ const headers={apikey:requestContext.headers.apikey,authorization:requestContext.headers.authorization,accept:'application/json','accept-profile':'quran_academy'};
+ const deadline=Date.now()+timeoutMs;
+ let lastCount=0;
+ while(Date.now()<deadline){
+  const response=await fetch(url,{headers});
+  if(!response.ok)throw new Error('Authenticated homework readback failed: HTTP '+response.status);
+  const rows=await response.json();
+  lastCount=Array.isArray(rows)?rows.length:0;
+  const row=Array.isArray(rows)?rows.find(item=>(!filters.id||item.id===filters.id)&&(!filters.title||item.title===filters.title)&&(!filters.studentId||item.student_id===filters.studentId)&&(!filters.teacherId||item.teacher_id===filters.teacherId)):null;
+  if(row?.id)return row;
+  await new Promise(resolve=>setTimeout(resolve,1000));
+ }
+ throw new Error('Timed out waiting for authenticated homework_assignments_with_state readback: '+JSON.stringify({...filters,lastVisibleRowCount:lastCount}));
+}
 async function waitForAppliedAction(operationId,actorUserId,requestContext,kind,sessionId,timeoutMs=60000){
  if(!requestContext?.url||!requestContext?.headers?.authorization||!requestContext?.headers?.apikey)throw new Error('Cannot verify '+kind+' receipt: authenticated teacher Supabase context was not captured.');
  const sourceUrl=new URL(requestContext.url);
@@ -500,16 +523,8 @@ try{
  await homeworkForm.getByLabel('الطالب').selectOption(studentIdentity.personId);
  await homeworkForm.getByLabel('تعليمات الواجب').fill('مراجعة سورة الفاتحة، الآيات ١–٥ استعدادًا للحصة القادمة.');
  await homeworkForm.getByLabel('موعد التسليم (بتوقيت الأكاديمية)').fill(dueAtLocal);
- let savedHomeworkRow=null;
- const homeworkReadback=pages.teacher.waitForResponse(async response=>{
-  if(!response.url().includes('/rest/v1/homework_assignments_with_state')||response.request().method()!=='GET'||!response.ok())return false;
-  const rows=await response.json().catch(()=>[]);
-  savedHomeworkRow=Array.isArray(rows)?rows.find(row=>row.title===homeworkTitle&&row.student_id===studentIdentity.personId&&row.teacher_id===teacherIdentity.personId):null;
-  return Boolean(savedHomeworkRow?.id);
- },{timeout:30000});
  await homeworkForm.getByRole('button',{name:/إسناد الواجب|Assign homework/}).click();
- await homeworkReadback;
- if(!savedHomeworkRow?.id)throw new Error('Teacher homework assignment was not returned by the authenticated homework_assignments_with_state readback.');
+ const savedHomeworkRow=await readHomeworkAssignment(teacherRestRequestContext,{title:homeworkTitle,studentId:studentIdentity.personId,teacherId:teacherIdentity.personId});
  // Authenticated REST readback above proves the persisted assignment; avoid racing the module's post-save render.
  evidence.homeworkAssignment={id:savedHomeworkRow.id,title:savedHomeworkRow.title,studentId:savedHomeworkRow.student_id,teacherId:savedHomeworkRow.teacher_id,dueAt:savedHomeworkRow.due_at,status:savedHomeworkRow.lifecycle_status,serverReadback:true};
  evidence.teacher.homeworkAssignmentId=savedHomeworkRow.id;
@@ -520,12 +535,8 @@ try{
  await refreshRoleWorkspace('student',studentIdentity,created.id);
  await route(pages.student,'/student/session/'+created.id);
  await pages.student.waitForFunction(expected=>{const normalize=value=>String(value||'').replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))).replace(/[۰-۹]/g,digit=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));return normalize(document.body.innerText).includes(normalize(expected))},title,{timeout:20000});
- const studentHomeworkResponse=pages.student.waitForResponse(response=>response.url().includes('/rest/v1/homework_assignments_with_state')&&response.request().method()==='GET',{timeout:30000});
  await route(pages.student,'/student/learning');
- const studentHomeworkApi=await studentHomeworkResponse;
- const studentHomeworkRows=studentHomeworkApi.ok()?await studentHomeworkApi.json().catch(()=>[]):[];
- const studentHomeworkRow=Array.isArray(studentHomeworkRows)?studentHomeworkRows.find(row=>row.id===savedHomeworkRow.id&&row.student_id===studentIdentity.personId):null;
- if(!studentHomeworkApi.ok()||!studentHomeworkRow)throw new Error('Student authenticated homework readback did not include the newly assigned row: '+JSON.stringify({httpStatus:studentHomeworkApi.status(),studentUserId,studentPersonId:studentIdentity.personId,rowCount:Array.isArray(studentHomeworkRows)?studentHomeworkRows.length:null,matchingTitles:Array.isArray(studentHomeworkRows)?studentHomeworkRows.filter(row=>row.student_id===studentIdentity.personId).map(row=>row.title):[]}));
+ const studentHomeworkRow=await readHomeworkAssignment(studentRestRequestContext,{id:savedHomeworkRow.id,studentId:studentIdentity.personId,teacherId:teacherIdentity.personId});
  // Student homework is exposed through the existing assessment/academic record surfaces, not a standalone /student/learning route.
  // The authenticated student RLS readback above is the independent proof for this normalized assignment.
  await route(pages.student,'/student?tab=classes');
