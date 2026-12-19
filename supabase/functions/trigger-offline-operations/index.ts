@@ -29,8 +29,7 @@ Deno.serve(async (request: Request) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")
   const publishableKey = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY")
-  const workerSecret = Deno.env.get("OS207_WORKER_SECRET")
-  if (!supabaseUrl || !publishableKey || !workerSecret || new TextEncoder().encode(workerSecret).byteLength < 32) {
+  if (!supabaseUrl || !publishableKey) {
     return json({ error: "Trusted queue processing is not configured on the server." }, 503)
   }
 
@@ -66,13 +65,24 @@ Deno.serve(async (request: Request) => {
 
   const { data: pending, error: queueError } = await userClient
     .from("offline_operations")
-    .select("id")
+    .select("id,status,next_attempt_at,lease_expires_at")
     .eq("created_by", callerId)
     .in("academy_id", academyIds)
-    .in("status", ["queued", "retrying"])
-    .limit(1)
+    .in("status", ["queued", "retrying", "processing"])
+    .limit(20)
   if (queueError) return json({ error: "Could not verify the caller's queued operation." }, 500)
-  if (!pending?.length) return json({ status: "idle", claimed: 0, applied: 0, conflicts: 0, retrying: 0 })
+  const now = Date.now()
+  const hasReadyOperation = (pending || []).some(row =>
+    row.status === "queued" ||
+    (row.status === "retrying" && (!row.next_attempt_at || Date.parse(row.next_attempt_at) <= now)) ||
+    (row.status === "processing" && Boolean(row.lease_expires_at) && Date.parse(row.lease_expires_at) <= now)
+  )
+  if (!hasReadyOperation) return json({ status: "idle", claimed: 0, applied: 0, conflicts: 0, retrying: 0 })
+
+  const workerSecret = Deno.env.get("OS207_WORKER_SECRET")
+  if (!workerSecret || new TextEncoder().encode(workerSecret).byteLength < 32) {
+    return json({ error: "Trusted queue processing is not configured on the server." }, 503)
+  }
 
   let workerResponse: Response
   try {

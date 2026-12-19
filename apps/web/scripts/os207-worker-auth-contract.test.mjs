@@ -52,7 +52,7 @@ test('authenticated trigger verifies JWT, active membership and own queued opera
   assert.match(trigger, /Authorization: authorization/);
   assert.match(trigger, /\.eq\("is_active", true\)/);
   assert.match(trigger, /\.eq\("created_by", callerId\)/);
-  assert.match(trigger, /\.in\("status", \["queued", "retrying"\]\)/);
+  assert.match(trigger, /\.in\("status", \["queued", "retrying", "processing"\]\)/);
 });
 
 test('authenticated trigger keeps the worker secret server-side and invokes only the secret-protected worker', () => {
