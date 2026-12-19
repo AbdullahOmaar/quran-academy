@@ -215,3 +215,12 @@ test('admin lesson detail proves read-only meeting status without a join link',(
  assert.match(liveAssessment,/!document\.querySelector\('\.meeting-state-card a\.session-join-link'\)/);
  assert.match(liveAssessment,/role\.key==='admin'&&!facts\.adminReadOnly/);
 });
+
+test('live homework assignment is explicitly tied to the same session as its recitation assessment',()=>{
+ assert.match(liveClassProof,/const homeworkTitle='واجب متابعة سورة الفاتحة — '\+created\.id\+' — '\+randomUUID\(\)/);
+ assert.match(liveClassProof,/savedHomeworkRow\.title\.includes\(created\.id\)/);
+ assert.match(liveClassProof,/readHomeworkAssignment\(studentRestRequestContext,\{id:savedHomeworkRow\.id,title:homeworkTitle/);
+ assert.match(liveClassProof,/homeworkAssignment=\{[^\n]*sessionId:created\.id/);
+ assert.match(liveClassProof,/studentHomeworkRlsReadback=\{[^\n]*sessionId:created\.id/);
+ assert.match(liveClassProof,/learningRecordId:evidence\.teacher\.assessment\.learningRecordId/);
+});

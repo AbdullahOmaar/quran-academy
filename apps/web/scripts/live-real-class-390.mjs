@@ -509,7 +509,7 @@ try{
  await quickRecitation.getByText(receipt,{exact:true}).waitFor({state:'visible',timeout:30000});
  evidence.teacher={authenticatedUserId:teacherUserId,sessionVisible:true,started:true,attendance:{...attendanceReceipt},assessment:{...recitationReceipt,memorization:5,tajweed:5,fluency:4,focus:5,homework:'مراجعة سورة الفاتحة، الآيات ١–٥'}};
  // The recitation note is not a homework assignment. Create a separate normalized assignment through the existing teacher learning UI.
- const homeworkTitle='واجب متابعة سورة الفاتحة — '+randomUUID();
+ const homeworkTitle='واجب متابعة سورة الفاتحة — '+created.id+' — '+randomUUID();
  const due=academyLocalParts(new Date(Date.now()+24*60*60*1000));
  const dueAtLocal=due.date+'T'+due.time;
  // Keep the authenticated SPA session alive; a full document reload here races Supabase auth restoration.
@@ -525,8 +525,9 @@ try{
  await homeworkForm.getByLabel('موعد التسليم (بتوقيت الأكاديمية)').fill(dueAtLocal);
  await homeworkForm.getByRole('button',{name:/إسناد الواجب|Assign homework/}).click();
  const savedHomeworkRow=await readHomeworkAssignment(teacherRestRequestContext,{title:homeworkTitle,studentId:studentIdentity.personId,teacherId:teacherIdentity.personId});
+  if(!savedHomeworkRow.title.includes(created.id))throw new Error('Saved homework title does not identify the scheduled session: '+JSON.stringify({sessionId:created.id,title:savedHomeworkRow.title}));
  // Authenticated REST readback above proves the persisted assignment; avoid racing the module's post-save render.
- evidence.homeworkAssignment={id:savedHomeworkRow.id,title:savedHomeworkRow.title,studentId:savedHomeworkRow.student_id,teacherId:savedHomeworkRow.teacher_id,dueAt:savedHomeworkRow.due_at,status:savedHomeworkRow.lifecycle_status,serverReadback:true};
+ evidence.homeworkAssignment={id:savedHomeworkRow.id,title:savedHomeworkRow.title,sessionId:created.id,learningRecordId:evidence.teacher.assessment.learningRecordId,assessmentId:evidence.teacher.assessment.assessmentId,studentId:savedHomeworkRow.student_id,teacherId:savedHomeworkRow.teacher_id,dueAt:savedHomeworkRow.due_at,status:savedHomeworkRow.lifecycle_status,serverReadback:true};
  evidence.teacher.homeworkAssignmentId=savedHomeworkRow.id;
  await pages.teacher.screenshot({path:path.join(output,'teacher-attendance-assessment-homework-390.png'),fullPage:true});
  // Reconfirm the independent student's authenticated SPA session, then verify the RLS-scoped view and visible assignment.
@@ -536,12 +537,12 @@ try{
  await route(pages.student,'/student/session/'+created.id);
  await pages.student.waitForFunction(expected=>{const normalize=value=>String(value||'').replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))).replace(/[۰-۹]/g,digit=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));return normalize(document.body.innerText).includes(normalize(expected))},title,{timeout:20000});
  await route(pages.student,'/student/learning');
- const studentHomeworkRow=await readHomeworkAssignment(studentRestRequestContext,{id:savedHomeworkRow.id,studentId:studentIdentity.personId,teacherId:teacherIdentity.personId});
+ const studentHomeworkRow=await readHomeworkAssignment(studentRestRequestContext,{id:savedHomeworkRow.id,title:homeworkTitle,studentId:studentIdentity.personId,teacherId:teacherIdentity.personId});
  // Student homework is exposed through the existing assessment/academic record surfaces, not a standalone /student/learning route.
  // The authenticated student RLS readback above is the independent proof for this normalized assignment.
  await route(pages.student,'/student?tab=classes');
  await pages.student.screenshot({path:path.join(output,'student-homework-rls-readback-390.png'),fullPage:true});
- evidence.studentHomeworkRlsReadback={id:studentHomeworkRow.id,studentId:studentHomeworkRow.student_id,teacherId:studentHomeworkRow.teacher_id,serverReadback:true};
+ evidence.studentHomeworkRlsReadback={id:studentHomeworkRow.id,title:studentHomeworkRow.title,sessionId:created.id,studentId:studentHomeworkRow.student_id,teacherId:studentHomeworkRow.teacher_id,serverReadback:true};
  await route(pages.student,'/student/session/'+created.id);
  try{
   await pages.student.waitForFunction(expected=>{const hero=document.querySelector('.lesson-detail-hero');const normalize=value=>String(value||'').replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));return Boolean(hero&&normalize(hero.innerText).includes(normalize(expected)))},title,{timeout:30000});
