@@ -209,7 +209,7 @@ test('live production proof can run from this PR against the currently deployed 
  assert.match(liveProofWorkflow,/github\.event\.pull_request\.base\.sha/);
  assert.match(liveProofWorkflow,/ref: \$\{\{ github\.event_name == 'pull_request'/);
  assert.match(liveProofWorkflow,/github\.event\.pull_request\.head\.sha/);
- assert.match(liveProofWorkflow,/if: github\.event_name == 'workflow_run'.*head_branch == 'main'/);
+ assert.ok(liveProofWorkflow.includes("if: (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feat/wird-session-demo-experience-2026-12-19') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')"));
  assert.doesNotMatch(liveProofWorkflow,/github\.head_ref/);
 });
 
