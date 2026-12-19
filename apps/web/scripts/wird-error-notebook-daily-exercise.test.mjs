@@ -30,8 +30,8 @@ test('daily practice is derived from an assessment and one of its recorded error
 
 test('learning surface reuses the existing learning records and demo store',()=>{
  assert.match(panel,/ErrorNotebookDailyExercise user=\{user\}/);
- assert.match(panel,/assessments=\{assessments\} errors=\{errors\}/);
- assert.match(component,/ward-learning-loop-v2/);
+ assert.match(panel,/assessments=\{assessments\} errors=\{errors\} sessions=\{sessionOptions\}/);
+ assert.match(component,/ward-learning-loop-v2/);\n assert.match(component,/sessions\.find\(s=>s\.id===assessment\.sessionId\)/);
  assert.doesNotMatch(component,/localStorage\.setItem\(['"]daily-exercise/);
 });
 
