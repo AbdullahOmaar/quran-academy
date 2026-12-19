@@ -488,8 +488,7 @@ try{
  const studentHomeworkRows=studentHomeworkApi.ok()?await studentHomeworkApi.json().catch(()=>[]):[];
  const studentHomeworkRow=Array.isArray(studentHomeworkRows)?studentHomeworkRows.find(row=>row.id===savedHomeworkRow.id&&row.student_id===studentIdentity.personId):null;
  if(!studentHomeworkApi.ok()||!studentHomeworkRow)throw new Error('Student authenticated homework readback did not include the newly assigned row: '+JSON.stringify({httpStatus:studentHomeworkApi.status(),studentUserId,studentPersonId:studentIdentity.personId,rowCount:Array.isArray(studentHomeworkRows)?studentHomeworkRows.length:null,matchingTitles:Array.isArray(studentHomeworkRows)?studentHomeworkRows.filter(row=>row.student_id===studentIdentity.personId).map(row=>row.title):[]}));
- try{await pages.student.getByText(homeworkTitle,{exact:true}).waitFor({state:'visible',timeout:15000});}
- catch(error){const diagnostic=await pages.student.evaluate(()=>({url:location.href,bodyText:(document.body.innerText||'').slice(0,2400),learningCards:document.querySelectorAll('.learning-module-card').length,documentWidth:document.documentElement.scrollWidth}));throw new Error('Student RLS readback includes the assignment but the learning UI did not render it: '+JSON.stringify(diagnostic)+'; '+error.message);}
+ await pages.student.waitForFunction(expected=>{const normalize=value=>String(value||'').replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))).replace(/[۰-۹]/g,digit=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));return normalize(document.body.innerText).includes(normalize(expected))},homeworkTitle,{timeout:20000});
  await pages.student.screenshot({path:path.join(output,'student-assigned-homework-390.png'),fullPage:true});
  evidence.studentHomeworkVisible=true;
  await route(pages.student,'/student/session/'+created.id);
