@@ -55,12 +55,16 @@ async function login(role){
  await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:20000});
  return {userId:auth.user.id,personId};
 }
-async function waitForWorkspaceReady(page,role){
+async function waitForWorkspaceReady(page,role,expectLoading=false){
+ if(expectLoading){
+  await page.waitForFunction(()=>Boolean(document.querySelector('.workspace-state')),null,{timeout:15000})
+   .catch(error=>{throw new Error(role+' workspace refresh event did not enter the loading state: '+error.message)});
+ }
  await page.waitForFunction(()=>{
   const state=document.querySelector('.workspace-state');
   if(state?.classList.contains('is-error'))throw new Error((state.innerText||'').slice(0,500));
   return !state;
- },null,{timeout:60000}).catch(error=>{throw new Error(role+' authenticated workspace did not refresh after sign-in: '+error.message)});
+ },null,{timeout:60000}).catch(error=>{throw new Error(role+' authenticated workspace did not finish refreshing: '+error.message)});
 }
 async function refreshRoleWorkspace(role,expectedIdentity,expectedSessionId){
  const page=pages[role];
@@ -71,7 +75,16 @@ async function refreshRoleWorkspace(role,expectedIdentity,expectedSessionId){
  if(!response.ok())throw new Error(role+' refreshed session query returned HTTP '+response.status());
  const rows=await response.json();
  if(!Array.isArray(rows)||!rows.some(row=>row.id===expectedSessionId))throw new Error(role+' authenticated server session readback did not include the newly applied class: '+JSON.stringify({expectedSessionId,rowCount:Array.isArray(rows)?rows.length:null}));
- await waitForWorkspaceReady(page,role);
+ // A REST response can finish before React commits the full Promise.all workspace snapshot.
+ // Force the app's existing refresh path and wait for its visible loading cycle to complete.
+ await page.waitForTimeout(2600);
+ const committedReadback=page.waitForResponse(response=>response.url().includes('/rest/v1/sessions?')&&response.request().method()==='GET',{timeout:60000});
+ await page.evaluate(()=>window.dispatchEvent(new Event('ward-workspace-refresh')));
+ await waitForWorkspaceReady(page,role,true);
+ const committedResponse=await committedReadback;
+ if(!committedResponse.ok())throw new Error(role+' workspace refresh returned HTTP '+committedResponse.status());
+ const committedRows=await committedResponse.json();
+ if(!Array.isArray(committedRows)||!committedRows.some(row=>row.id===expectedSessionId))throw new Error(role+' completed workspace refresh did not retain the scheduled class: '+JSON.stringify({expectedSessionId,rowCount:Array.isArray(committedRows)?committedRows.length:null}));
 }
 function academyLocalParts(instant,timezone='Africa/Cairo'){
  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(instant);
