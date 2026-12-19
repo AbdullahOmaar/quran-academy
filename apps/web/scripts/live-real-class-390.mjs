@@ -151,7 +151,7 @@ async function waitForAppliedAction(operationId,actorUserId,requestContext,kind,
 }
 async function waitForRoleSession(page,role,title){
  await route(page,'/'+role+(role==='student'?'?tab=classes':'?tab=calendar'));
- try{await page.waitForFunction(expected=>document.body.innerText.includes(expected),title,{timeout:45000});}
+ try{await page.waitForFunction(expected=>{const normalize=value=>String(value||'').replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))).replace(/[۰-۹]/g,digit=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));return normalize(document.body.innerText).includes(normalize(expected))},title,{timeout:45000});}
  catch(error){
   const diagnostic=await page.evaluate(()=>({url:location.href,bodyText:(document.body.innerText||'').slice(0,1800),sessionCacheKeys:Object.keys(localStorage).filter(key=>key.startsWith('ward-sessions-auth-')),outbox:(()=>{try{return JSON.parse(localStorage.getItem('ward-typed-outbox-v1')||'[]').map(item=>({type:item.operation?.type,entityId:item.operation?.entityId,accepted:item.accepted,attempts:item.attempts,lastError:item.lastError||null}))}catch{return[]}})()}));
   throw new Error(role+' did not receive the admin-scheduled class after worker confirmation: '+JSON.stringify(diagnostic)+'; '+error.message);
