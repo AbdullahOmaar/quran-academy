@@ -221,9 +221,28 @@ try{
  await submit.click();
  // Authenticated workspaces use an auth-scoped device cache, never the demo fixture key.
  const sessionsStorageKey='ward-sessions-auth-'+adminUserId;
- await pages.admin.waitForFunction(({key,expected})=>{
-  try{return JSON.parse(localStorage.getItem(key)||'[]').find(row=>row.title===expected&&row.id)}catch{return false}
- },{key:sessionsStorageKey,expected:title},{timeout:20000});
+ let scheduleFormDiagnostics=null;
+ try{
+  await pages.admin.waitForFunction(({key,expected})=>{
+   try{
+    const row=JSON.parse(localStorage.getItem(key)||'[]').find(item=>item.title===expected&&item.id);
+    if(row)return {status:'local-session-created',sessionId:row.id};
+   }catch{}
+   const errors=[...document.querySelectorAll('form.admin-form .form-error')].map(node=>(node.innerText||'').trim()).filter(Boolean);
+   return errors.length?{status:'rejected',errors}:null;
+  },{key:sessionsStorageKey,expected:title},{timeout:20000});
+ }catch(error){
+  scheduleFormDiagnostics=await pages.admin.evaluate(({key,expected})=>{
+   const form=[...document.querySelectorAll('form.admin-form')].find(node=>/إنشاء حصة جديدة|Create a new class/.test(node.innerText||''));
+   const field=label=>{const item=[...(form?.querySelectorAll('label')||[])].find(node=>new RegExp(label).test(node.innerText||''));const control=item?.querySelector('input,select');return control?{value:control.value,disabled:control.disabled,required:control.required,min:control.min||null,options:control.tagName==='SELECT'?[...control.options].map(option=>({value:option.value,text:option.textContent,selected:option.selected})):undefined}:null};
+   const keys=Object.keys(localStorage).filter(name=>name.startsWith('ward-sessions-auth-'));
+   let typedOutbox=[];try{typedOutbox=JSON.parse(localStorage.getItem('ward-typed-outbox-v1')||'[]').map(item=>({type:item.operation?.type,entityId:item.operation?.entityId,authUserId:item.authUserId,accepted:item.accepted,attempts:item.attempts,lastError:item.lastError||null})).slice(-8)}catch{}
+   return {expectedTitle:expected,formErrors:[...(form?.querySelectorAll('.form-error')||[])].map(node=>(node.innerText||'').trim()),submitDisabled:Boolean(form?.querySelector('button[type=submit]')?.disabled),fields:{title:field('عنوان الحصة|Class title'),student:field('الطالب|Student'),teacher:field('المعلم|Teacher'),date:field('التاريخ|Date'),time:field('الوقت|Time'),duration:field('المدة|Duration'),mode:field('نوع الحصة|Class type')},adminTimezoneHint:form?.querySelector('small.form-hint')?.innerText||null,sessionStorageKeys:keys,sessionRows:keys.map(name=>({key:name,count:(()=>{try{return JSON.parse(localStorage.getItem(name)||'[]').length}catch{return -1}})()})),typedOutbox,bodyTail:(document.body.innerText||'').slice(-1400)};
+  },{key:sessionsStorageKey,expected:title});
+  await fs.writeFile(path.join(output,'failure-diagnostic.json'),JSON.stringify({error:String(error?.stack||error),scheduleFormDiagnostics},null,2));
+  await pages.admin.screenshot({path:path.join(output,'admin-scheduling-failure-390.png'),fullPage:true});
+  throw new Error('Admin scheduling form rejected or failed to persist: '+JSON.stringify(scheduleFormDiagnostics)+'; '+error.message);
+ }
  const created=await pages.admin.evaluate(({key,expected})=>JSON.parse(localStorage.getItem(key)||'[]').find(row=>row.title===expected),{key:sessionsStorageKey,expected:title});
  if(!created?.id||created.studentId!==studentOption||created.teacherId!==teacherOption||created.mode!=='in_person'||created.status!=='planned')throw new Error('Admin session did not preserve the selected student, teacher and schedule: '+JSON.stringify(created));
  const captureDeadline=Date.now()+20000;
