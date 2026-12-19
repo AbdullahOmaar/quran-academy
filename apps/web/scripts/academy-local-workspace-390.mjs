@@ -53,12 +53,29 @@ try{
   await page.screenshot({path:path.join(out,item.role+'-english-390.png'),fullPage:true})
   await page.goto(origin+item.path+'/learning',{waitUntil:'domcontentloaded'})
   await page.getByRole('heading',{name:/المسابقات والصوتيات والواجبات والتقارير|Contests, recitations, assignments & reports/}).waitFor({state:'visible'})
-  for(const heading of [/خطة الحفظ والمراجعة|Memorization & revision plan/,/سجل أخطاء التسميع|Recitation error ledger/,/إنجاز الحلقة|Halaqa progress/])
+  for(const heading of [/خطة الحفظ والمراجعة|Memorization & revision plan/,/دفتر أخطاء التسميع|Recitation error notebook/,/التمرين اليومي|Daily practice/,/إنجاز الحلقة|Halaqa progress/])
    await page.getByRole('heading',{name:heading}).waitFor({state:'visible'})
   await page.locator('.mobile-bottom-nav').waitFor({state:'visible'})
   await assertGeometry(item.role+' learning progress 390')
   await page.screenshot({path:path.join(out,item.role+'-learning-progress-390.png'),fullPage:true})
   const planTrigger=page.getByRole('button',{name:/إنشاء خطة لطالب|Create a student plan/}).first()
+  if(item.role==='student'){
+   const practice=page.getByRole('heading',{name:/التمرين اليومي|Daily practice/}).locator('..').locator('..')
+   await practice.getByRole('button',{name:/أتممت التمرين|Mark as completed/}).first().waitFor({state:'visible'})
+  }else{
+   const practice=page.getByRole('heading',{name:/التمرين اليومي|Daily practice/}).locator('..').locator('..')
+   const trigger=practice.getByRole('button',{name:/تحضير تمرين من أحدث تقييم|Prepare from latest assessment/})
+   await trigger.waitFor({state:'visible'})
+   if(item.role==='teacher'){
+    await trigger.click()
+    const exerciseSheet=page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').filter({hasText:/تحضير تمرين يومي|Prepare daily exercise/}).first()
+    await exerciseSheet.waitFor({state:'visible'})
+    await page.waitForFunction(()=>{const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]'),nav=document.querySelector('.mobile-bottom-nav');return Boolean(sheet&&nav&&sheet.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top+1)})
+    await exerciseSheet.getByRole('button',{name:/اعتماد وإرسال للطالب|Approve & share with student/}).waitFor({state:'visible'})
+    await page.screenshot({path:path.join(out,'teacher-daily-exercise-sheet-390.png'),fullPage:true})
+    await exerciseSheet.locator('summary').click()
+   }
+  }
   if(item.role==='student'){
    if(await planTrigger.count())throw new Error('Student received a staff-only learning plan creation form')
   }else{
