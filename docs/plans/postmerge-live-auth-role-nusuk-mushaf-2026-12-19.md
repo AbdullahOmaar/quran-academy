@@ -17,7 +17,7 @@ Branch: fix/postmerge-live-auth-role-nusuk-mushaf-2026-12-19
 - Bind homework QA to the exact authenticated JWT subject and require a successful GET plus rendered homework evidence.
 - Remove edit actions from read-only member profiles; keep direct card-to-real-profile navigation.
 - Retain the authenticated role shell and semantic green/gold tokens already established by the Nusuk-derived UI reference. Do not change the pre-#267 public Home.
-- Animate Mushaf cover, pages, spine, ornament, base and bookmark as independent SVG parts; preserve reduced-motion support. Keep the character outside Home.
+- Animate Mushaf cover, pages, spine, ornament, base and bookmark as independent SVG parts; preserve reduced-motion support within the existing initial CSS budget. Keep the character outside Home.
 - Preserve dynamic admin-managed packages (8/40, 12/55 featured, 16/70), Bottom Sheet geometry, and crowded-form full-page behavior.
 - Do not touch PR #200. Two-account Mushaf sync remains BLOCKED-OWNER until the owner provides the approved disposable session and credentials.
 
