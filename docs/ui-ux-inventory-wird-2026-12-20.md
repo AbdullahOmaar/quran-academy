@@ -1,7 +1,7 @@
 # Wird internal UI inventory and first-screen scaffold
 
-**Status:** structural inventory only — not a visual approval.
-**Visual reference:** original Nusuk screenshots are still awaited from the owner. No final visual choices are inferred here.
+**Status:** first visual sample implemented on the existing lesson-detail screen; owner approval is pending.
+**Visual reference:** owner-provided original Nusuk assets: logo/brand, standalone service/home references, dark mobile home, light home/services collage. The internal UI borrows the restrained green/gold palette, quiet surfaces, rounded service cards, outlined icon language, and clear fixed navigation hierarchy. No public landing changes.
 **Public surface:** public landing/home, login entry and public site sections are out of this redesign scope and must remain unchanged.
 
 ## 1. Current route and screen ownership
