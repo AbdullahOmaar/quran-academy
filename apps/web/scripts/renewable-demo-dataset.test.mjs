@@ -41,7 +41,10 @@ test('demo package names/descriptions do not invent or publish prices',()=>{
  assert.ok(plans.includes('presentationPlans'))
  assert.ok(plans.includes("demo?'قيد التحديث'"))
  assert.ok(plans.includes('if(demo)return'))
- assert.ok(app.includes('demo={user.email.endsWith(\'@ward.demo\')}'))
+ assert.ok(app.includes('function isLocalDemoUser(user:User|null|undefined):boolean'))
+ assert.ok(app.includes('!user.authUserId'))
+ assert.ok(app.includes('demo={isLocalDemoUser(user)}'))
+ assert.ok(!app.includes('demo={user.email.endsWith(\'@ward.demo\')}'))
 })
 test('customer-facing quick access copy does not expose DEMO terminology',()=>{
  assert.ok(!app.includes('حسابات الدخول التجريبية'))
