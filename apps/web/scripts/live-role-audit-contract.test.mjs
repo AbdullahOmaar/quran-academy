@@ -35,6 +35,8 @@ test('desktop drawer CI captures 1440px evidence', () => {
 });
 test('post-deploy checks require exact commit and persisted owner-blocker evidence', () => {
   assert.ok(filledDemoWorkflow.includes('LIVE_EXPECTED_COMMIT: ${{ github.event.workflow_run.head_sha }}'));
+  const sharedLiveConcurrency = 'wird-live-production-qa-${{ github.event.workflow_run.head_sha }}';
+  assert.ok(workflow.includes(`group: ${sharedLiveConcurrency}`) && filledDemoWorkflow.includes(`group: ${sharedLiveConcurrency}`), 'live authenticated role workflows must serialize on the deployed commit to avoid shared-account refresh races');
   includesAll(workflow, ['apps/web/artifacts/live-mushaf-390/summary.json', 'apps/web/artifacts/live-production-readiness', "mushafEvidence?.status === 'passed'", "mushafEvidence?.status === 'blocked_missing_owner_managed_credentials'", 'failed_or_no_evidence', 'adminPricingOutcome', 'passed_with_owner_blocker', 'requiredPass && optionalEvidenceValid'], 'Mushaf evidence contract');
   assert.ok(!workflow.includes('process.env.MUSHAF_OUTCOME'));
 });
@@ -46,6 +48,8 @@ test('pricing and Bottom Sheet constraints remain intact', () => {
 test('post-deploy matrix uses actual Supabase Auth for all roles and both viewport sizes', () => {
   includesAll(matrix, ['width: 390, height: 844', 'width: 1440, height: 1000', 'LIVE_DEMO_', 'auth/v1/token', 'authenticated_supabase', 'LIVE ROLE SCREEN MATRIX', 'documentWidth > viewport.width', 'bottomNav', 'runtimeErrors'], 'authenticated role matrix');
   includesAll(matrix, ['async function navigateWithinAuthenticatedApp(page, target)', 'await navigateWithinAuthenticatedApp(page, route.href)'], 'role matrix preserves the authenticated SPA session');
+  includesAll(bottomSheetMatrix, ["await navigateWithinAuthenticatedApp(page,'/teacher?tab=student-evaluations')"], 'teacher assessment sheet audit preserves the authenticated SPA session');
+  assert.ok(!bottomSheetMatrix.includes("await page.goto(origin+'/teacher?tab=student-evaluations'"), 'teacher assessment sheet audit must not hard-reload the authenticated session');
   assert.ok(!matrix.includes("await page.goto(route.href"), 'role matrix must not hard-reload between authenticated routes');
   includesAll(desktop, ['async function navigateWithinAuthenticatedApp(target)', 'await navigateWithinAuthenticatedApp(route)'], 'desktop role tour preserves the authenticated SPA session');
   assert.ok(!desktop.includes("await page.goto(origin + route"), 'desktop role tour must not hard-reload between authenticated routes');
