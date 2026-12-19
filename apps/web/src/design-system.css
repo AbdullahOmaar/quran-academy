@@ -327,7 +327,6 @@ body{font-size:14px;line-height:1.8}
 .app-shell{
   box-sizing:border-box;
   width:100%;
-  max-width:100%;
   min-width:0;
   padding-inline-start:255px !important;
   margin:0;
@@ -363,7 +362,6 @@ body{font-size:14px;line-height:1.8}
   .app-shell{
     display:block;
     width:100%;
-    max-width:100%;
     min-width:0;
     padding-inline-start:0 !important;
     overflow-x:clip;
@@ -390,7 +388,6 @@ body{font-size:14px;line-height:1.8}
   display:block!important;
   box-sizing:border-box;
   width:100%;
-  max-width:100%;
   min-width:0;
   padding:0!important;
   margin:0;
@@ -432,7 +429,7 @@ body{font-size:14px;line-height:1.8}
   .app-shell>.app-main{margin-right:225px!important}
 }
 @media(max-width:720px){
-  .app-shell{display:block!important;width:100%;max-width:100%;min-width:0;padding:0!important;overflow-x:clip}
+  .app-shell{display:block!important;width:100%;min-width:0;padding:0!important;overflow-x:clip}
   .app-shell>.sidebar{width:min(285px,86vw);height:100dvh}
   .app-shell>.app-main{
     display:flex;
