@@ -45,6 +45,6 @@ assert.ok(liveRoleMatrix.includes('teacher-member-profile-') && liveRoleMatrix.i
 console.log('PASS: Wird Mushaf identity, green/gold tokens, dark mode, loader and Bottom Sheet contracts.');
 
 assert.ok(app.includes('{!readOnly&&<div className="fb-profile-actions">') && !app.includes('<div className="fb-profile-actions" hidden={readOnly}>'), 'read-only member profiles omit edit controls from the DOM instead of relying on the hidden attribute');
-assert.ok(markCss.includes('wird-float') && markCss.includes('wird-spine') && markCss.includes('wird-bookmark'), 'the Mushaf identity animates its cover, spine, bookmark and base independently');
-assert.ok(design.includes('--wird-page:#f7f5ee;') && design.includes('--wird-surface:#fffefa;') && design.includes('--wird-text:#193d3b;'), 'Nusuk-referenced role surfaces use the existing semantic Wird light tokens');
+assert.ok(markCss.includes('wird-float') && markCss.includes('wird-spine') && markCss.includes('wird-left') && markCss.includes('wird-right'), 'the Mushaf cover, spine and both pages move independently');
+assert.ok(design.includes('--ui-ink:#193d3b;') && design.includes('--ui-surface:#fffefa;') && design.includes('--ui-muted:#71827a;'), 'Nusuk-referenced role surfaces use the existing semantic Wird tokens');
 assert.ok(shell.includes('.app-topbar .top-avatar-button') && shell.includes('#academy-drawer .side-nav a'), 'the existing Nusuk-derived role shell keeps avatar and drawer navigation styling');
