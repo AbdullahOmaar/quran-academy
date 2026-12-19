@@ -77,7 +77,7 @@ for(const role of ['student','teacher','admin']){
     hasMeetingUrl:[...document.querySelectorAll('a[href]')].some(a=>/meet\\.google|zoom\\.us/.test(a.href)),
     hasHiddenState:Boolean(document.querySelector('.meeting-hidden-state')),
     hasRoleControls:Boolean(document.querySelector('.teacher-quick-actions')),
-    hasAdminReadOnly:[...document.querySelectorAll('.meeting-hidden-state')].some(el=>el.textContent.includes('حساب الإدارة يتابع حالة الاجتماع فقط')||el.textContent.includes('Administrators can monitor meeting status but cannot join the class.')),
+    hasAdminReadOnly:[...document.querySelectorAll('.meeting-hidden-state')].some(el=>el.textContent.includes('متابعة حالة الاجتماع فقط')||el.textContent.includes('Meeting status only')),
     hasAdminAssessmentSection:document.body.innerText.includes('سجل الحضور والتقييمات')||document.body.innerText.includes('Attendance and assessment records')
    }));
    if(facts.width>facts.viewport+2)failures.push(role+' '+phase.key+': horizontal overflow '+facts.width);
