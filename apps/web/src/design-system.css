@@ -1270,5 +1270,5 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 
 
 
-/* WIRD-067: keep compact 12px helper text above WCAG AA contrast on light cards. */
-:root,body[data-theme="light"]{--muted:#5f6f65;--card-muted:#5f6f65;--ui-muted:#5f6f65}
+/* WIRD-067 */
+:root{--muted:#5f6f65}
