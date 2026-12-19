@@ -158,9 +158,22 @@ async function waitForRoleSession(page,role,title){
  }
 }
 try{
- let title='', adminRestRequestContext=null, capturedScheduleOperationId=null;
- // Attach before login: the authenticated workspace snapshot can fetch and cache
+ let title='', adminRestRequestContext=null, capturedScheduleOperationId=null, created=null;
+ let teacherRestRequestContext=null;
+ const capturedActionOperationIds={};
+ // Attach both role listeners before login: workspace hydration can fetch and cache
  // all REST rows during login, leaving no later request from which to recover JWT headers.
+ pages.teacher.on('request',request=>{
+  const headers=request.headers();
+  if(request.url().includes('/rest/v1/')&&headers.authorization&&headers.apikey)teacherRestRequestContext={url:request.url(),headers};
+  if(request.url().includes('/rest/v1/offline_operations')&&request.method()==='POST'){
+   try{
+    const body=request.postDataJSON(),rows=Array.isArray(body)?body:[body];
+    const row=rows.find(item=>created?.id&&['attendance.mark','recitation.submit'].includes(item?.operation_type)&&item.payload?.data?.sessionId===created.id);
+    if(row?.client_operation_id)capturedActionOperationIds[row.operation_type]=row.client_operation_id;
+   }catch{}
+  }
+ });
  pages.admin.on('request',request=>{
   const headers=request.headers();
   if(request.url().includes('/rest/v1/')&&headers.authorization&&headers.apikey)adminRestRequestContext={url:request.url(),headers};
@@ -212,7 +225,7 @@ try{
  const studentName=await studentSelect.locator('option:checked').textContent();
  const teacherName=await teacherSelect.locator('option:checked').textContent();
  const sessionsStorageKey='ward-sessions-auth-'+adminUserId;
- let created=null, nextAvailableSlot=null;
+ let nextAvailableSlot=null;
  let reuseProbe={contextCaptured:false,selectedStudentId:studentOption,selectedTeacherId:teacherOption,serverRows:0,matchingDemoRows:0};
  // Reuse an already admin-scheduled demo class only when the authenticated server confirms it is startable now. This prevents every retry from stacking another future booking for the same two demo people.
  const reusableSession=await (async()=>{
@@ -332,21 +345,6 @@ try{
  await pages.admin.screenshot({path:path.join(output,'admin-session-scheduled-390.png'),fullPage:true});
  // Verify the server-created session is visible in the assigned teacher's authenticated roster.
  const teacherUserId=teacherIdentity.userId;
- let teacherRestRequestContext=null;
- const capturedActionOperationIds={};
- // Attach before navigating to the lesson: an existing applied attendance row means
- // no later write request will occur from which to recover the teacher's JWT headers.
- pages.teacher.on('request',request=>{
-  const headers=request.headers();
-  if(request.url().includes('/rest/v1/')&&headers.authorization&&headers.apikey)teacherRestRequestContext={url:request.url(),headers};
-  if(request.url().includes('/rest/v1/offline_operations')&&request.method()==='POST'){
-   try{
-    const body=request.postDataJSON(),rows=Array.isArray(body)?body:[body];
-    const row=rows.find(item=>['attendance.mark','recitation.submit'].includes(item?.operation_type)&&item.payload?.data?.sessionId===created.id);
-    if(row?.client_operation_id)capturedActionOperationIds[row.operation_type]=row.client_operation_id;
-   }catch{}
-  }
- });
  await waitForRoleSession(pages.teacher,'teacher',title);
  await route(pages.teacher,'/teacher/session/'+created.id);
  try{
