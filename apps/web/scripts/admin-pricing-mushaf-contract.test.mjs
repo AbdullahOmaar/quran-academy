@@ -37,11 +37,11 @@ test('production Mushaf proof uses a newly scheduled authenticated class and req
   assert.match(liveRealClass, /حفظ الحضور/);
   assert.match(liveRealClass, /حفظ نتيجة التسميع/);
   assert.match(liveRealClass, /الواجب القادم/);
-  assert.match(workflow, /LIVE_DEMO_MUSHAF_SESSION_ID=\\$\\(cat artifacts\\/live-real-class-390\\/session-id\\.txt\\)/);
-  assert.match(workflow, /Verify the same Quran word syncs across two real accounts on production/);
-  assert.match(workflow, /proof\\.status !== 'passed'/);
-  assert.match(workflow, /proof\\.persistedAfterReload !== true/);
-  assert.match(workflow, /Capture deployed production role screens at 1440px/);
+  assert.ok(workflow.includes('LIVE_DEMO_MUSHAF_SESSION_ID=$(cat artifacts/live-real-class-390/session-id.txt)'));
+  assert.ok(workflow.includes('Verify the same Quran word syncs across two real accounts on production'));
+  assert.ok(workflow.includes("proof.status !== 'passed'"));
+  assert.ok(workflow.includes('proof.persistedAfterReload !== true'));
+  assert.ok(workflow.includes('Capture deployed production role screens at 1440px'));
 })
 
 test('admin postponement queue refreshes in the background and exposes read failures', () => {
