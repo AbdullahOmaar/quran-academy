@@ -594,10 +594,11 @@ function writeTypedOutbox(items: PendingTypedOperation[]): void {
 /** Queue a versioned command with a stable operation ID. Requires a real signed-in account. */
 export function enqueueAcademyOperation<T>(type: AcademyOperationType, entityId: string, data: T): string | null {
   if (!activeAuthUserId || !readConfig() || typeof window === 'undefined') return null
+  const ownerUserId = activeAuthUserId
   const operation = createOperation({ type, entityId, data }) as AcademyOperation
   const items = readTypedOutbox()
   if (!items.some(item => item.operation.id === operation.id)) {
-    items.push({ operation, authUserId: activeAuthUserId, accepted: false, attempts: 0 })
+    items.push({ operation, authUserId: ownerUserId, accepted: false, attempts: 0 })
     writeTypedOutbox(items)
   }
   window.dispatchEvent(new CustomEvent('ward-typed-outbox'))
@@ -609,9 +610,9 @@ export function enqueueAcademyOperation<T>(type: AcademyOperationType, entityId:
   if (inFlight) {
     const flushNewOperation = () => {
       const queued = readTypedOutbox().find(item =>
-        item.operation.id === operation.id && item.authUserId === activeAuthUserId
+        item.operation.id === operation.id && item.authUserId === ownerUserId
       )
-      if (!queued || queued.attempts > 0 || queued.nextAttemptAt || activeAuthUserId !== operation.authUserId) return
+      if (!queued || queued.attempts > 0 || queued.nextAttemptAt || activeAuthUserId !== ownerUserId) return
       if (typedFlushTimer !== null) {
         window.clearTimeout(typedFlushTimer)
         typedFlushTimer = null
