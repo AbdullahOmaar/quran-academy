@@ -459,16 +459,6 @@ export async function waitForAcademyAuthSession(timeoutMs = 12000): Promise<void
   })
 }
 
-/** Refresh the active user ID from the current Supabase session before queuing writes. */
-export async function ensureAcademyAuthIdentity(): Promise<string> {
-  const config = readConfig()
-  if (!config) throw new Error(localized('المزامنة التعليمية غير مهيأة.','Academy sync is not configured.'))
-  const { data: { user }, error } = await getClient(config).auth.getUser()
-  if (error || !user) throw new Error(localized('سجّل الدخول بحساب أكاديمي حقيقي.','Sign in with a real academy account.'))
-  activeAuthUserId = user.id
-  return user.id
-}
-
 export type AcademyQuranPosition = {
   sessionId: string
   wordId: string
