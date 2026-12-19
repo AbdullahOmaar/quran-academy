@@ -34,7 +34,7 @@
 
 ### Session identity / lifecycle audit
 - `SessionDetailPage` already checks that the signed-in person is assigned to the session; the admin view is read-only.
-- `TeacherQuickActions` currently receives only a `teacherId` string, filters sessions by assigned teacher identity, and exposes Start/End only for the teacher surface.
+- `TeacherQuickActions` originally received only a `teacherId` string. The teacher calendar's class rows also had separate raw Start/End buttons that changed local state directly, bypassing the shared component guard.
 - `updateSession` blocks server-backed sessions and checks only the time/status helpers before mutating local React state. The component boundary does not independently bind the action to a typed actor role and verified teacher identity.
 - The offline operation allowlist currently has no server-authoritative session start/complete operation; the sessions table does not grant teachers direct UPDATE. Authenticated Start/End must remain «قريبًا». No direct REST update, new RPC, RLS/grant widening, migration, or hosted change is authorized in this batch.
 - Unauthenticated local fixture simulation may remain available only to the explicitly recognized local demo teacher identity, and only for a session assigned to that teacher.
@@ -46,7 +46,7 @@
 2. **Token foundation:** inventory and freeze the existing semantic color and typography tokens in the design contract. Map the intended spacing, radius, elevation, motion and layer scales in documentation only. Do not add runtime CSS aliases until the owner-supplied screenshots establish the visual sample and the bundle budget can absorb them; keep all rendered values unchanged.
 3. **Navigation foundation:** document and test that role navigation remains sourced from `role-navigation.ts`, with the current persistent shell and single-entry route ownership. No route duplication and no public-home edits.
 4. **Bottom Sheet foundation:** codify existing behavior in a single contract document and strengthen tests for closed-by-default state, full-width layout, bottom anchoring, >=2px nav clearance, internal scroll, body lock, and full-page fallback for crowded forms. Preserve current implementation.
-5. **P2 session identity hardening:** pass the authenticated actor object into `TeacherQuickActions`, rather than a naked ID. Centralize the local action gate: actor must be role=teacher, match the session's assigned teacher through the existing identity resolver, be an explicitly recognized local demo identity, and satisfy the existing status/time predicate. Authenticated/server-backed sessions continue to show «قريبًا». Admin, student, unassigned teacher, mismatched identity, invalid status/time, and non-demo local identities must not expose or execute Start/End.
+5. **P2 session identity hardening:** pass the authenticated actor object into every `TeacherQuickActions` instance, rather than a naked ID. Centralize the local action gate: actor must be role=teacher, match the session's assigned teacher through the existing identity resolver, be an explicitly recognized local demo identity, and satisfy the existing status/time predicate. Authenticated/server-backed sessions continue to show «قريبًا». Remove the separate ClassRow Start/End mutations so class cards only navigate to the canonical lesson detail. Admin, student, unassigned teacher, mismatched identity, invalid status/time, and non-demo local identities must not expose or execute Start/End.
 6. **Tests:** extend the existing lesson/session contract suite with positive and negative actor/assignment cases and verify every current Start/End entrypoint uses the same gate. Keep the existing live class and role journey tests unchanged unless a source-proven failure requires a narrow correction.
 7. **Sample-screen scaffold:** prepare a reusable, non-approved internal-screen composition contract using existing shell primitives only. It may define component slots/regions and responsive constraints; it must not choose final colors, font sizing, card geometry or visual treatments beyond current tokens until the owner supplies Nusuk screenshots.
 
@@ -54,7 +54,8 @@
 - `docs/plans/wird-nusuk-foundation-session-identity-2026-12-20.md` (this plan and audit record)
 - `docs/ui-ux-inventory-wird-2026-12-20.md` (screen/component/route inventory and sample scaffold contract)
 - `apps/web/src/App.tsx` (typed actor boundary and unified lifecycle gate only)
-- `apps/web/scripts/lesson-detail-contract.test.mjs` (session actor/identity contract coverage)
+- `apps/web/scripts/lesson-detail-contract.test.mjs` (session actor/identity and no-bypass contract coverage)
+- `apps/web/scripts/smoke-check.mjs` (update the source contract to the full actor prop)
 - `.github/workflows/live-production-role-mushaf.yml` (QA-only branch allowlist so live-production-qa is exercised; deployment workflows and auto-deploy triggers are untouched)
 - `apps/web/scripts/bottom-sheet-contract.test.mjs` (only if existing assertions need additive coverage; no behavior relaxation)
 
@@ -63,7 +64,7 @@
 - Existing public landing/home source is unchanged.
 - TypeScript build and the complete `npm run check` pass; no bundle budget is raised.
 - Existing Bottom Sheet and role navigation contracts pass; no skipped check is counted as passed.
-- Session tests prove assigned local demo teacher success inside the allowed window and denial for admin, student, unassigned teacher, wrong identity, authenticated actor and invalid schedule/status.
+- Session tests prove the actor/assignment gate, authenticated/non-demo denial, and absence of raw ClassRow lifecycle mutations; the existing browser journey exercises the assigned local demo teacher inside the allowed window.
 - No Supabase migration, database write, RLS/grant change, deployment workflow change, price change or public landing change.
 - A sample screen is explicitly marked **structural / not visually approved** pending original Nusuk screenshots.
 - CI and live-production QA are evaluated on the exact pushed head. No merge/deploy claim is made until separate evidence exists.
