@@ -262,3 +262,6 @@ body[data-theme="dark"] .postponement-success{background:#173628;border-color:#3
 .live-mushaf-canvas-stage:focus-visible{outline:2px solid var(--accent,#0c716c);outline-offset:3px;border-radius:8px}
 
 @media(max-width:760px){details.form-disclosure[open][data-os223-presentation="sheet"]{bottom:calc(86px + env(safe-area-inset-bottom));height:auto}}
+.quick-lifecycle-coming-soon{display:block;padding:10px 12px;border:1px dashed var(--card-border,#dfe7df);border-radius:10px;background:var(--surface-soft,#f4f7f2);color:var(--muted,#718078);font-size:11px;line-height:1.7;text-align:center}
+.meeting-inline-preview{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;max-width:100%}
+.meeting-inline-preview .meeting-link-preview{max-width:150px;margin:0;padding:4px 12px;font-size:12px}

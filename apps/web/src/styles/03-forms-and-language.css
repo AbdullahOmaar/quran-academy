@@ -138,7 +138,7 @@ body[data-theme="dark"] .person-profile-details,body[data-theme="dark"] .student
 
 
 .public-header-actions{display:flex;align-items:center;gap:10px}
-.public-language-toggle{min-width:40px;height:36px;padding:0 10px;border:1px solid var(--card-border,#dfe7df);border-radius:10px;background:var(--card-bg,#fffefa);color:var(--card-text,#315d43);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.public-language-toggle{display:inline-grid;place-items:center;width:40px;min-width:40px;height:36px;padding:0;border:1px solid var(--card-border,#dfe7df);border-radius:10px;background:var(--card-bg,#fffefa);color:var(--card-text,#315d43);cursor:pointer}
 .public-language-toggle:focus-visible{outline:2px solid #477e70;outline-offset:3px}
 :root[dir="ltr"] .public-header-actions{direction:ltr}
 :root[dir="ltr"] .landing-copy,:root[dir="ltr"] .login-decoration,:root[dir="ltr"] .login-card{text-align:left}

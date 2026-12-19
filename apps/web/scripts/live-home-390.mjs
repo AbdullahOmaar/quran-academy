@@ -56,6 +56,12 @@ try {
   await page.locator('#root > *').first().waitFor({ state: 'visible', timeout: 20000 });
   await page.waitForFunction(() => (document.querySelector('main')?.innerText || document.body.innerText).trim().length > 40, null, { timeout: 20000 });
   await page.locator('.landing-copy h1').waitFor({ state: 'visible', timeout: 20000 });
+  await page.locator('.public-plans-section').waitFor({ state: 'visible', timeout: 20000 });
+  await page.waitForFunction(() => {
+    const section = document.querySelector('.public-plans-section');
+    const loading = section?.querySelector('.public-plans-empty[role="status"]');
+    return Boolean(section) && (!loading || !/جارٍ تحميل الباقات|Loading plans/.test(loading.textContent || ''));
+  }, null, { timeout: 15000 });
   await page.waitForFunction(() => document.documentElement.lang === 'ar' && document.documentElement.dir === 'rtl');
   const scriptBundles = await page.evaluate(() => [...document.querySelectorAll('script[src]')].map(script => new URL(script.src, location.href).pathname.split('/').pop()).filter(Boolean));
   if (!scriptBundles.length || scriptBundles.includes('index-ixRdXVeg.js')) {
@@ -81,10 +87,13 @@ try {
       faqItems: document.querySelectorAll('.public-faq-list details').length,
       inquiryCtaVisible: Boolean(document.querySelector('.level-assessment-actions button') && getComputedStyle(document.querySelector('.level-assessment-actions button')).display !== 'none'),
       plansSectionVisible: Boolean(document.querySelector('.public-plans-section')),
+      plansLoading: Boolean(document.querySelector('.public-plans-empty[role="status"]')),
+      plansState: document.querySelectorAll('.public-plan-card').length ? 'published' : 'empty_or_unavailable',
       planCards: document.querySelectorAll('.public-plan-card').length,
       designedPlanFallback: Boolean(document.querySelector('.public-plans-empty')),
       trustCopyVisible: Boolean(document.querySelector('.landing-assurance')?.textContent?.trim())
     }));
+    if (homeSections.plansLoading) throw new Error('Public plans remained in loading state after the bounded load window: ' + JSON.stringify(homeSections));
     if (homeSections.width !== 390 || homeSections.documentWidth > 390 ||
         homeSections.services !== 4 || homeSections.faqItems < 5 ||
         !homeSections.inquiryCtaVisible || !homeSections.plansSectionVisible ||

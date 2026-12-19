@@ -434,18 +434,12 @@ try{
  const quick=pages.teacher.locator('.teacher-quick-actions');
  await quick.waitFor({state:'visible'});
  const start=quick.locator('.quick-start-btn');
- if(await start.count()&&/بدء الحصة|Start class/.test(await start.first().innerText())){
-  // The form stores minute precision; wait for the scheduled start window instead of racing it.
-  const scheduledStartEpoch=Date.parse(created.startsAt||'');
-  const startWaitMs=Number.isFinite(scheduledStartEpoch)?Math.max(150000,Math.min(15*60*1000,scheduledStartEpoch-Date.now()+120000)):150000;
-  evidence.teacherStartWaitMs=startWaitMs;
-  await pages.teacher.waitForFunction(()=>{
-   const button=document.querySelector('.teacher-quick-actions .quick-start-btn');
-   return Boolean(button&&!button.disabled);
-  },null,{timeout:startWaitMs});
-  await start.first().click();
- }
- await quick.getByText(/الحصة جارية الآن|Class in progress/).waitFor({state:'visible',timeout:10000});
+ const lifecycleComingSoon=quick.locator('.quick-lifecycle-coming-soon');
+ await lifecycleComingSoon.waitFor({state:'visible',timeout:10000});
+ if(await start.count())throw new Error('Authenticated teacher still exposes a local-only session start action.');
+ evidence.teacherStartAction='coming_soon';
+ evidence.teacherStarted=false;
+ evidence.teacherLifecycleStatus=created.status;
  const waitForActionOperation=async kind=>{
   const deadline=Date.now()+20000;
   while(!capturedActionOperationIds[kind]&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,100));
@@ -507,7 +501,7 @@ try{
  const recitationOperationId=await waitForActionOperation('recitation.submit');
  const recitationReceipt=await waitForAppliedAction(recitationOperationId,teacherUserId,teacherRestRequestContext,'recitation.submit',created.id);
  await quickRecitation.getByText(receipt,{exact:true}).waitFor({state:'visible',timeout:30000});
- evidence.teacher={authenticatedUserId:teacherUserId,sessionVisible:true,started:true,attendance:{...attendanceReceipt},assessment:{...recitationReceipt,memorization:5,tajweed:5,fluency:4,focus:5,homework:'مراجعة سورة الفاتحة، الآيات ١–٥'}};
+ evidence.teacher={authenticatedUserId:teacherUserId,sessionVisible:true,started:false,lifecycleStatus:created.status,startAction:'coming_soon',attendance:{...attendanceReceipt},assessment:{...recitationReceipt,memorization:5,tajweed:5,fluency:4,focus:5,homework:'مراجعة سورة الفاتحة، الآيات ١–٥'}};
  // The recitation note is not a homework assignment. Create a separate normalized assignment through the existing teacher learning UI.
  const homeworkTitle='واجب متابعة سورة الفاتحة — '+created.id+' — '+randomUUID();
  const due=academyLocalParts(new Date(Date.now()+24*60*60*1000));
