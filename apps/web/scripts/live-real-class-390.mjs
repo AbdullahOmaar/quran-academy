@@ -15,7 +15,11 @@ const pages={admin:await contexts.admin.newPage(),teacher:await contexts.teacher
 const errors={admin:[],teacher:[],student:[]};
 for(const role of Object.keys(pages))pages[role].on('pageerror',error=>errors[role].push(error.message));
 for(const page of Object.values(pages)){page.setDefaultTimeout(15000);page.setDefaultNavigationTimeout(25000)}
-const evidence={origin,viewport:390,authentication:'authenticated Supabase admin, teacher and student accounts'};\nlet academyTimezone='';\nlet resolveTimezone;\nconst timezoneReady=new Promise(resolve=>{resolveTimezone=resolve});\npages.admin.on('response',async response=>{if(response.request().method()==='GET'&&response.url().includes('/rest/v1/academies')){try{const rows=await response.json();const timezone=Array.isArray(rows)?rows[0]?.timezone:rows?.timezone;if(timezone){academyTimezone=String(timezone);resolveTimezone(academyTimezone)}}catch{}}});
+const evidence={origin,viewport:390,authentication:'authenticated Supabase admin, teacher and student accounts'};
+let academyTimezone='';
+let resolveTimezone;
+const timezoneReady=new Promise(resolve=>{resolveTimezone=resolve});
+pages.admin.on('response',async response=>{if(response.request().method()==='GET'&&response.url().includes('/rest/v1/academies')){try{const rows=await response.json();const timezone=Array.isArray(rows)?rows[0]?.timezone:rows?.timezone;if(timezone){academyTimezone=String(timezone);resolveTimezone(academyTimezone)}}catch{}}});
 const summary=async value=>fs.writeFile(path.join(output,'summary.json'),JSON.stringify(value,null,2));
 const route=async(page,target)=>page.evaluate(path=>{history.pushState({},'',path);dispatchEvent(new PopStateEvent('popstate',{state:null}))},target);
 async function login(role){
@@ -67,7 +71,8 @@ try{
  const dateField=form.getByLabel('التاريخ');
  const minDate=await dateField.getAttribute('min');
  if(minDate&&local.date<minDate)throw new Error('Academy date unexpectedly precedes the schedule form minimum: '+JSON.stringify({academyDate:local.date,minDate}));
- const title='متابعة حفظ سورة الملك — وِرد أكاديمي';\n await form.getByLabel('الحلقة').selectOption('');
+ const title='متابعة حفظ سورة الملك — وِرد أكاديمي';
+ await form.getByLabel('الحلقة').selectOption('');
  await form.getByLabel('عنوان الحصة').fill(title);
  await dateField.fill(local.date);
  await form.getByLabel('الوقت').fill(local.time);
@@ -109,7 +114,9 @@ try{
  for(const [label,value] of [['الحفظ','5'],['التجويد','5'],['الطلاقة','4'],['التركيز','5']]){
   await quickRecitation.locator('label').filter({hasText:label}).locator('select').selectOption(value);
  }
- await quickRecitation.locator('label').filter({hasText:'السورة'}).locator('input').fill('سورة الملك');\n await quickRecitation.locator('label').filter({hasText:'الآيات'}).locator('input').fill('١–٥');\n await quickRecitation.locator('input[placeholder*="ملاحظة المعلم"]').fill('أداء ثابت مع تطبيق أحكام التجويد.');
+ await quickRecitation.locator('label').filter({hasText:'السورة'}).locator('input').fill('سورة الملك');
+ await quickRecitation.locator('label').filter({hasText:'الآيات'}).locator('input').fill('١–٥');
+ await quickRecitation.locator('input[placeholder*="ملاحظة المعلم"]').fill('أداء ثابت مع تطبيق أحكام التجويد.');
  await quickRecitation.locator('input[placeholder*="الواجب القادم"]').fill('مراجعة سورة الملك، الآيات ١–٥.');
  await quickRecitation.getByRole('button',{name:/حفظ نتيجة التسميع|Save recitation result/}).click();
  await quickRecitation.getByText(receipt,{exact:true}).waitFor({state:'visible',timeout:30000});
