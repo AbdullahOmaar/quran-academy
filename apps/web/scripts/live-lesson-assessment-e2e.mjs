@@ -45,9 +45,26 @@ async function login(role,width){
 async function route(page,target){
  await page.evaluate(path=>{history.pushState({},'',path);dispatchEvent(new PopStateEvent('popstate',{state:null}))},target);
 }
+async function ensureSessionLoaded(page,role,userId,sessionId){
+ await page.waitForTimeout(1200);
+ const responsePromise=page.waitForResponse(response=>{
+  if(!response.url().includes('/rest/v1/sessions?')||response.request().method()!=='GET')return false;
+  const token=(response.request().headers().authorization||'').split(' ').pop();
+  try{return JSON.parse(Buffer.from(token.split('.')[1],'base64url').toString('utf8')).sub===userId}catch{return false}
+ },{timeout:60000});
+ await page.evaluate(()=>window.dispatchEvent(new Event('ward-workspace-refresh')));
+ await page.waitForFunction(()=>Boolean(document.querySelector('.workspace-state')),null,{timeout:15000})
+  .catch(error=>{throw new Error(role+' workspace refresh did not enter loading state: '+error.message)});
+ const response=await responsePromise;
+ if(!response.ok())throw new Error(role+' authenticated sessions refresh returned HTTP '+response.status());
+ const rows=await response.json();
+ if(!Array.isArray(rows)||!rows.some(row=>row.id===sessionId))throw new Error(role+' authenticated sessions readback omitted the applied class: '+JSON.stringify({sessionId,rowCount:Array.isArray(rows)?rows.length:null}));
+ await page.waitForFunction(()=>!document.querySelector('.workspace-state'),null,{timeout:60000});
+}
 async function captureLesson(role,session,width){
  const {page,userId}=await login(role,width);
- // Keep the authenticated SPA session alive. A full document navigation races Supabase auth restoration.
+ // Refresh the authenticated workspace and verify the session is in this account's RLS readback before routing.
+ await ensureSessionLoaded(page,role,userId,session.id);
  await route(page,role.lesson(session.id));
  await page.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:25000});
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
