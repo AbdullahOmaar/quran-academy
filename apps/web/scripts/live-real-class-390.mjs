@@ -267,6 +267,10 @@ try{
   }
   return {startsAt:candidate,durationMinutes};
  },sessionsStorageKey);
+ // Never create another future booking as a substitute for an immediately startable class.
+ // If the current timetable has no startable slot, fail with evidence instead of stacking retries.
+ const delayMs=nextAvailableSlot.startsAt-Date.now();
+ if(delayMs>15*60*1000)throw new Error('No currently startable demo class was found and the next conflict-free slot is '+Math.round(delayMs/60000)+' minutes away; refusing to create another future booking. Reuse probe: '+JSON.stringify({restContextCaptured:Boolean(adminRestRequestContext?.headers?.authorization&&adminRestRequestContext?.headers?.apikey),selectedStudentId:studentOption,selectedTeacherId:teacherOption,slot:nextAvailableSlot}));
  // Prefer the immediate free window. If a 45-minute class would overlap the next
  // existing class, use the longest 5-minute increment (minimum 15) that still fits.
  const now=new Date(nextAvailableSlot.startsAt);
