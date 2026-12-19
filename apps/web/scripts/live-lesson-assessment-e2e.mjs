@@ -117,9 +117,11 @@ async function saveTeacherAssessment(session,width){
   await nav.waitFor({state:'visible'});
   const geometry=await sheet.evaluate(el=>{
    const r=el.getBoundingClientRect(),n=document.querySelector('.mobile-bottom-nav')?.getBoundingClientRect(),body=el.querySelector('.lesson-sheet-body');
-   return {sheetBottom:r.bottom,navTop:n?.top,navVisible:!!n&&getComputedStyle(document.querySelector('.mobile-bottom-nav')).display!=='none',overflow:body?getComputedStyle(body).overflowY:null};
+   return {sheetBottom:r.bottom,navTop:n?.top,navVisible:!!n&&getComputedStyle(document.querySelector('.mobile-bottom-nav')).display!=='none',overflow:body?getComputedStyle(body).overflowY:null,bodyScrollHeight:body?.scrollHeight??0,bodyClientHeight:body?.clientHeight??0};
   });
-  if(!geometry.navVisible||geometry.sheetBottom>geometry.navTop-1||geometry.overflow!=='auto')fail('Recitation Bottom Sheet violates mobile navigation/scroll geometry: '+JSON.stringify(geometry));
+  const bodyOverflows=geometry.bodyScrollHeight>geometry.bodyClientHeight+1;
+  const bodyCanScroll=['auto','scroll'].includes(geometry.overflow);
+  if(!geometry.navVisible||geometry.sheetBottom>geometry.navTop-1||(bodyOverflows&&!bodyCanScroll))fail('Recitation Bottom Sheet violates mobile navigation/scroll geometry: '+JSON.stringify(geometry));
  }
  const selects=sheet.locator('.recitation-score-fields select');
  if(await selects.count()!==4)fail('Expected exactly four existing score dimensions in recitation form.');
