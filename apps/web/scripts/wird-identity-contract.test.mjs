@@ -9,6 +9,8 @@ const base = readFileSync('src/styles/00-base-and-public.css', 'utf8');
 const shell = readFileSync('src/styles/02-role-overviews-and-shell.css', 'utf8');
 const sheet = readFileSync('src/bottom-sheet-standard.css', 'utf8');
 const plans = readFileSync('src/PlansAdmin.tsx', 'utf8');
+const publicSections = readFileSync('src/PublicSiteSections.tsx', 'utf8');
+const publicSync = readFileSync('src/lib/sync-public.ts', 'utf8');
 const desktopJourney = readFileSync('scripts/live-g3-desktop-english.mjs', 'utf8');
 const lessonJourney = readFileSync('scripts/live-lesson-assessment-e2e.mjs', 'utf8');
 const liveRoleMatrix = readFileSync('scripts/live-role-screen-matrix.mjs', 'utf8');
@@ -42,9 +44,13 @@ assert.ok(app.includes('loadAcademyProfileSocial(accountUserId)') && app.include
 assert.ok(app.includes("lazy(()=>import('./components/ProfileAcademicPanel'))") && profileAcademicComponent.includes('.slice(0,8)') && profileAcademicComponent.includes('.slice(0,12)'), 'the real profile shows actual academic records and attendance rather than an intermediate summary');
 assert.ok(profileAcademicComponent.includes("import '../styles/profile-records.css'") && profileRecordsCss.includes('.fb-profile.is-read-only') && profileRecordsCss.includes('.fb-profile-records') && profileAcademicComponent.includes('fb-achievement-celebration') && profileRecordsCss.includes('.fb-achievement-celebration'), 'member profile-only styles are loaded on demand, preserving the homepage initial CSS budget');
 assert.ok(liveRoleMatrix.includes('teacher-member-profile-') && liveRoleMatrix.includes('admin-member-profile-') && liveRoleMatrix.includes('student-card-to-real-profile') && liveRoleMatrix.includes('member-card-to-real-profile'), 'post-deploy live screenshots verify direct teacher and admin profile navigation at both viewport sizes');
-console.log('PASS: Wird Mushaf identity, green/gold tokens, dark mode, loader and Bottom Sheet contracts.');
+assert.ok(publicSections.includes('loadAcademyPlans(true)'), 'the public homepage reads active plans from the dynamic public catalogue, not a hard-coded price list');
+assert.ok(publicSync.includes("rpc('public_academy_plans'") && publicSync.includes('plan.price>0') && publicSync.includes('/^[A-Z]{3}$/'), 'public plans use the academy RPC and reject unpriced or invalid-currency draft rows');
+assert.ok(plans.includes('price:0') && plans.includes("demo?'قيد التحديث'") && plans.includes('لا يمكن نشر باقة بسعر صفر'), 'zero-price admin drafts and demo presentation rows are not represented as published free plans');
+assert.doesNotMatch(publicSections, /(?:price|USD)\s*[:=]\s*(?:0|80|150|220)\b/, 'public plan presentation contains no hard-coded anomalous price values');
+console.log('PASS: Wird identity, independent reduced-motion-safe parts, direct real profiles, Nusuk shell and dynamic admin-managed pricing contracts.');
 
-assert.ok(app.includes('{!readOnly&&<div className="fb-profile-actions">') && !app.includes('<div className="fb-profile-actions" hidden={readOnly}>'), 'read-only member profiles omit edit controls from the DOM instead of relying on the hidden attribute');
+assert.ok(app.includes('{!readOnly&&<div className="fb-profile-actions">') && !app.includes('<div className="fb-profile-actions" hidden={readOnly}'), 'read-only member profiles omit edit controls from the DOM instead of relying on the hidden attribute');
 assert.ok(markCss.includes('wird-float') && markCss.includes('wird-spine') && markCss.includes('wird-left') && markCss.includes('wird-right'), 'the Mushaf cover, spine and both pages move independently');
 assert.ok(design.includes('--ui-ink:#193d3b;') && design.includes('--ui-surface:#fffefa;') && design.includes('--ui-muted:#71827a;'), 'Nusuk-referenced role surfaces use the existing semantic Wird tokens');
 assert.ok(shell.includes('.app-topbar .top-avatar-button') && shell.includes('#academy-drawer .side-nav a'), 'the existing Nusuk-derived role shell keeps avatar and drawer navigation styling');
