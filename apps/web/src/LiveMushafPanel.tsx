@@ -343,7 +343,7 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
   }
 
   function onCanvasPointerDown(event: React.PointerEvent<HTMLCanvasElement>) {
-    if (role !== 'teacher' || !['planned', 'active'].includes(sessionStatus) || connection !== 'SUBSCRIBED') return
+    if (role !== 'teacher' || !['planned', 'active'].includes(sessionStatus) || !['SUBSCRIBED', 'POLLING'].includes(connection)) return
     const page = pageRef.current
     const canvas = canvasRef.current
     if (!page || !canvas) return
