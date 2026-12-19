@@ -1192,7 +1192,7 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
  const assessmentsOut:AcademyWorkspaceSnapshot['assessments']=(assessments.data||[]).map((r:any)=>{
   const learningRecord=learningById.get(r.learning_record_id);
   const session=learningRecord?.sessionId?sessionsById.get(learningRecord.sessionId):undefined;
-  return {id:r.id,studentId:r.student_id,teacherId:r.teacher_id,learningRecordId:r.learning_record_id,sessionId:learningRecord?.sessionId,sessionTitle:session?.title||localized('تقييم تلاوة','Recitation assessment'),overall:r.overall_score,memorization:r.memorization_score,tajweed:r.tajweed_score,fluency:r.fluency_score,focus:r.focus_score,strengths:r.strengths||'',improvement:r.improvement_notes||'',homework:r.homework||'',createdAt:r.created_at,approvalStatus:learningRecord?.approvalStatus||'pending'};
+  return {id:r.id,studentId:r.student_id,teacherId:r.teacher_id,learningRecordId:r.learning_record_id,sessionId:learningRecord?.sessionId,sessionTitle:session?.title,overall:r.overall_score,memorization:r.memorization_score,tajweed:r.tajweed_score,fluency:r.fluency_score,focus:r.focus_score,strengths:r.strengths||'',improvement:r.improvement_notes||'',homework:r.homework||'',createdAt:r.created_at,approvalStatus:learningRecord?.approvalStatus||'pending'};
  });
  const teacherReviewsOut:AcademyWorkspaceSnapshot['teacherReviews']=(teacherReviews.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,sessionId:r.session_id,rating:r.rating,comment:r.comment||'',isVisible:Boolean(r.is_visible),createdAt:r.created_at}));
  const peopleByAuthId=new Map(people.map(person=>[person.authUserId,person]));
