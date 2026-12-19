@@ -138,7 +138,7 @@ async function waitForAppliedAction(operationId,actorUserId,requestContext,kind,
     const assessments=await readRows('recitation_assessments','id,learning_record_id,memorization_score,tajweed_score,fluency_score,focus_score,homework,client_operation_id');
     const assessment=Array.isArray(assessments)?assessments.find(item=>item.learning_record_id===record.id):null;
     if(!assessment?.id)throw new Error('Recitation worker receipt is applied but its normalized assessment row is missing.');
-    const homeworkText='مراجعة سورة الملك، الآيات ١–٥';
+    const homeworkText='مراجعة سورة الفاتحة، الآيات ١–٥';
     if(record.homework!==homeworkText||assessment.homework!==homeworkText)throw new Error('Applied recitation must persist the homework text on the same session-linked learning record and assessment.');
     return {status:'applied',operationId,learningRecordId:record.id,assessmentId:assessment.id,sessionId:record.session_id,homework:{text:record.homework,sessionId:record.session_id,learningRecordId:record.id,assessmentId:assessment.id,linkedToSession:true},scores:{memorization:assessment.memorization_score,tajweed:assessment.tajweed_score,fluency:assessment.fluency_score,focus:assessment.focus_score},serverReadback:true};
    }
@@ -262,7 +262,7 @@ try{
   if(!response.ok)throw new Error('Could not read startable demo sessions from authenticated server: HTTP '+response.status);
   const rows=await response.json();
   reuseProbe.serverRows=Array.isArray(rows)?rows.length:0;
-  const demoRows=Array.isArray(rows)?rows.filter(row=>String(row.title||'').startsWith('متابعة حفظ سورة الملك — وِرد أكاديمي — ')&&row.client_operation_id):[];
+  const demoRows=Array.isArray(rows)?rows.filter(row=>String(row.title||'').startsWith('متابعة حفظ سورة الفاتحة — وِرد أكاديمي — ')&&row.client_operation_id):[];
   reuseProbe.matchingDemoRows=demoRows.length;
   return demoRows.find(row=>row.student_id===studentOption&&row.teacher_id===teacherOption)||null;
  })();
@@ -315,7 +315,7 @@ try{
  const dateField=form.getByLabel('التاريخ');
  const minDate=await dateField.getAttribute('min');
  if(minDate&&local.date<minDate)throw new Error('Academy date unexpectedly precedes the schedule form minimum: '+JSON.stringify({academyDate:local.date,minDate}));
- title='متابعة حفظ سورة الملك — وِرد أكاديمي — '+Date.now();
+ title='متابعة حفظ سورة الفاتحة — وِرد أكاديمي — '+Date.now();
  await form.getByLabel('الحلقة').selectOption('');
  await form.getByLabel('عنوان الحصة').fill(title);
  await dateField.fill(local.date);
@@ -440,17 +440,17 @@ try{
  for(const [label,value] of [['الحفظ','5'],['التجويد','5'],['الطلاقة','4'],['التركيز','5']]){
   await quickRecitation.locator('label').filter({hasText:label}).locator('select').selectOption(value);
  }
- await quickRecitation.locator('label').filter({hasText:'السورة'}).locator('input').fill('سورة الملك');
+ await quickRecitation.locator('label').filter({hasText:'السورة'}).locator('input').fill('سورة الفاتحة');
  await quickRecitation.locator('label').filter({hasText:'الآيات'}).locator('input').fill('١–٥');
  await quickRecitation.locator('input[placeholder*="ملاحظة المعلم"]').fill('أداء ثابت مع تطبيق أحكام التجويد.');
- await quickRecitation.locator('input[placeholder*="الواجب القادم"]').fill('مراجعة سورة الملك، الآيات ١–٥.');
+ await quickRecitation.locator('input[placeholder*="الواجب القادم"]').fill('مراجعة سورة الفاتحة، الآيات ١–٥.');
  await quickRecitation.getByRole('button',{name:/حفظ نتيجة التسميع|Save recitation result/}).click();
  const recitationOperationId=await waitForActionOperation('recitation.submit');
  const recitationReceipt=await waitForAppliedAction(recitationOperationId,teacherUserId,teacherRestRequestContext,'recitation.submit',created.id);
  await quickRecitation.getByText(receipt,{exact:true}).waitFor({state:'visible',timeout:30000});
- evidence.teacher={authenticatedUserId:teacherUserId,sessionVisible:true,started:true,attendance:{...attendanceReceipt},assessment:{...recitationReceipt,memorization:5,tajweed:5,fluency:4,focus:5,homework:'مراجعة سورة الملك، الآيات ١–٥'}};
+ evidence.teacher={authenticatedUserId:teacherUserId,sessionVisible:true,started:true,attendance:{...attendanceReceipt},assessment:{...recitationReceipt,memorization:5,tajweed:5,fluency:4,focus:5,homework:'مراجعة سورة الفاتحة، الآيات ١–٥'}};
  // The recitation note is not a homework assignment. Create a separate normalized assignment through the existing teacher learning UI.
- const homeworkTitle='واجب متابعة سورة الملك — '+Date.now();
+ const homeworkTitle='واجب متابعة سورة الفاتحة — '+Date.now();
  const due=academyLocalParts(new Date(Date.now()+24*60*60*1000));
  const dueAtLocal=due.date+'T'+due.time;
  await pages.teacher.goto(origin+'/teacher/learning',{waitUntil:'domcontentloaded'});
@@ -461,7 +461,7 @@ try{
  const homeworkForm=homeworkDisclosure.locator('form');
  await homeworkForm.getByLabel('عنوان الواجب').fill(homeworkTitle);
  await homeworkForm.getByLabel('الطالب').selectOption(studentIdentity.personId);
- await homeworkForm.getByLabel('تعليمات الواجب').fill('مراجعة سورة الملك، الآيات ١–٥ استعدادًا للحصة القادمة.');
+ await homeworkForm.getByLabel('تعليمات الواجب').fill('مراجعة سورة الفاتحة، الآيات ١–٥ استعدادًا للحصة القادمة.');
  await homeworkForm.getByLabel('موعد التسليم (بتوقيت الأكاديمية)').fill(dueAtLocal);
  let savedHomeworkRow=null;
  const homeworkReadback=pages.teacher.waitForResponse(async response=>{
@@ -506,10 +506,10 @@ try{
 
  await profile.getByRole('button',{name:/السجل الأكاديمي|Academic record/}).click();
  const academicRecords=profile.locator('.fb-profile-records');
- await academicRecords.getByText(/مراجعة سورة الملك، الآيات ١–٥/).waitFor({state:'visible',timeout:30000});
+ await academicRecords.getByText(/مراجعة سورة الفاتحة، الآيات ١–٥/).waitFor({state:'visible',timeout:30000});
  const academicText=await academicRecords.innerText();
  if(!academicText.includes('5/5')&&!academicText.includes('٥/5')&&!academicText.includes('٥/٥'))throw new Error('Student academic record does not show the persisted assessment scores: '+academicText);
- evidence.student={authenticatedUserId:studentUserId,sessionVisible:true,attendanceVisible:true,assessmentVisible:true,homeworkVisible:true,homework:'مراجعة سورة الملك، الآيات ١–٥'};
+ evidence.student={authenticatedUserId:studentUserId,sessionVisible:true,attendanceVisible:true,assessmentVisible:true,homeworkVisible:true,homework:'مراجعة سورة الفاتحة، الآيات ١–٥'};
  await pages.student.screenshot({path:path.join(output,'student-assessment-homework-390.png'),fullPage:true});
  if(Object.values(errors).some(list=>list.length))throw new Error('Runtime errors during real class journey: '+JSON.stringify(errors));
  evidence.status='passed';
