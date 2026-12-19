@@ -199,7 +199,6 @@ test('live production proof can run from this PR against the currently deployed 
  assert.match(liveProofWorkflow,/pull_request:/);
  assert.ok(liveProofWorkflow.includes("github.head_ref == 'fix/live-class-and-mushaf-evidence-2026-12-19'"));
  assert.ok(liveProofWorkflow.includes("github.head_ref == 'fix/wird-homework-session-evidence-2026-12-19'"));
- assert.ok(liveProofWorkflow.includes("github.head_ref == 'feat/wird-session-demo-experience-2026-12-19'"));
  assert.match(liveProofWorkflow,/workflows:\s*\["Live filled demo 390px verification"\]/);
  assert.doesNotMatch(liveProofWorkflow,/workflows:\s*\["Deploy wirdacademy"\]/);
  assert.match(liveProofWorkflow,/github\.event\.pull_request\.base\.sha/);
@@ -235,7 +234,7 @@ test('authenticated lesson lifecycle never reports local-only start/finish as sa
  assert.match(app,/serverBacked\?:boolean/);
  assert.match(app,/if\(serverBacked\|\|!session/);
  assert.match(app,/quick-lifecycle-coming-soon/);
- assert.match(app,/serverBacked=\{isAcademyAuthConfigured\(\)\}/);
+ assert.match(app,/serverBacked=\{isAcademyAuthConfigured\(\)&&!isAcademyDemoMode\(\)\}/);
  assert.match(liveClassProof,/teacherStartAction='coming_soon'/);
  assert.match(liveClassProof,/teacherStarted=false/);
  assert.doesNotMatch(liveClassProof,/quick\.getByText\(\/الحصة جارية الآن\|Class in progress\//);
