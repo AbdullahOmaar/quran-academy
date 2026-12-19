@@ -262,7 +262,7 @@ try{
   if(!response.ok)throw new Error('Could not read startable demo sessions from authenticated server: HTTP '+response.status);
   const rows=await response.json();
   reuseProbe.serverRows=Array.isArray(rows)?rows.length:0;
-  const demoRows=Array.isArray(rows)?rows.filter(row=>String(row.title||'').startsWith('متابعة حفظ سورة الفاتحة — وِرد أكاديمي — ')&&row.client_operation_id):[];
+  const demoRows=Array.isArray(rows)?rows.filter(row=>String(row.title||'').startsWith('متابعة حفظ سورة ')&&String(row.title||'').includes(' — وِرد أكاديمي — ')&&row.client_operation_id):[];
   reuseProbe.matchingDemoRows=demoRows.length;
   return demoRows.find(row=>row.student_id===studentOption&&row.teacher_id===teacherOption)||null;
  })();
