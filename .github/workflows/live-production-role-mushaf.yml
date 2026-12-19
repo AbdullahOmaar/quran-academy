@@ -1,7 +1,8 @@
 name: Live production role and Mushaf verification
 on:
   workflow_run:
-    workflows: ["Deploy wirdacademy"]
+    workflows: ["Live filled demo 390px verification"]
+    branches: [main]
     types: [completed]
   pull_request:
     branches: [main]
