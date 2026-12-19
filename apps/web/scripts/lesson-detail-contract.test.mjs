@@ -293,6 +293,7 @@ test('every Start/End entry point is bound to a typed assigned teacher actor and
  assert.match(actions,/sessions\.filter\(s=>personReferenceMatches\(s\.teacher,s\.teacherId,actor\.id,'معلم',people\)/);
  assert.match(actions,/const canSimulateLifecycle=Boolean\(session&&actor\.role==='teacher'&&personReferenceMatches\(session\.teacher,session\.teacherId,actor\.id,'معلم',people\)&&isLocalDemoUser\(actor\)&&!serverBacked\)/);
  assert.match(actions,/if\(!session\|\|!canSimulateLifecycle/);
+ assert.match(actions,/teacherId:actor\.id,sessionId:session\.id/);
  assert.match(actions,/status==='active'&&!canStartSession\(session\)/);
  assert.match(actions,/status==='completed'&&!canFinishSession\(session\)/);
  assert.match(actions,/session\.status==='planned'&&\(canSimulateLifecycle\?/);
