@@ -165,7 +165,6 @@ body:has(#academy-drawer.sidebar.open) .mobile-bottom-nav{z-index:60!important;}
 .top-avatar-button{overflow:hidden;display:grid;place-items:center;padding:0}
 .fb-avatar{overflow:hidden;display:grid;place-items:center}
 .fb-post-avatar{overflow:hidden;display:grid;place-items:center}
-@media(max-width:640px){.score-value{font-size:13px!important}}
 
 
 /* The navigation control stays inside the screen; the top bar is reserved for profile, notifications and language. */
