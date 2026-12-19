@@ -302,6 +302,19 @@ async function verifyLiveLesson(role,identity){
    await capture(role.key+'-lesson-owner-blocker-ar-390');
    return {role:role.key,status:'passed_with_owner_blocker',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,demoSessionRows:demoSessions.length,ownerBlockers:['BLOCKED-OWNER: '+reason+' Owner must assign or provide one real academy session for this account before the live lesson journey can be verified.']};
   }
+  if(role.key==='teacher'&&realSessions.length){
+   const selector=page.locator('.teacher-quick-actions .quick-session-select select').first();
+   await selector.selectOption(realSessions[0].id);
+   await page.waitForFunction(id=>document.querySelector('.teacher-quick-actions .quick-session-select select')?.value===id,realSessions[0].id);
+  }
+  if(role.key==='student'&&realSessions.length){
+   const startAt=realSessions[0].starts_at||realSessions[0].start_at;
+   if(startAt){
+    const day=new Intl.NumberFormat('ar-EG',{useGrouping:false}).format(Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'numeric'}).format(new Date(startAt))));
+    const dayButton=page.locator('.calendar-grid button').filter({hasText:day}).first();
+    if(await dayButton.count()){await dayButton.click();await page.waitForFunction(()=>document.querySelector('.calendar-day-heading')?.innerText.includes('حصة'));}
+   }
+  }
   let visibleLesson=null;
   for(const row of realSessions){
    const candidate=page.getByText(row.title,{exact:false}).first();
