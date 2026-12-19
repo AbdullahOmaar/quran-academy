@@ -68,6 +68,7 @@ try{
  const minDate=await dateField.getAttribute('min');
  if(minDate&&local.date<minDate)throw new Error('Academy date unexpectedly precedes the schedule form minimum: '+JSON.stringify({academyDate:local.date,minDate}));
  const title='متابعة حفظ سورة الملك — وِرد أكاديمي';
+ await form.getByLabel('الحلقة').selectOption('');
  await form.getByLabel('عنوان الحصة').fill(title);
  await dateField.fill(local.date);
  await form.getByLabel('الوقت').fill(local.time);
