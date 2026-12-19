@@ -186,6 +186,23 @@ try {
     throw new Error(`Student did not receive teacher's keyboard-selected Quran word: ${JSON.stringify({ target, teacher: teacherState, student: state, status, hint, error: error.message })}`)
   })
 
+  // Disconnect only the student browser context while the teacher advances the persisted checkpoint.
+  await contexts.student.setOffline(true)
+  const offlineHitpoints = await teacher.canvas.evaluate(element => JSON.parse(element.dataset.wordHitpoints || '[]'))
+  const offlineTargetIndex = offlineHitpoints.findIndex(point => point.id !== target.id)
+  const offlineTarget = offlineTargetIndex >= 0 ? offlineHitpoints[offlineTargetIndex] : null
+  if (!offlineTarget) throw new Error('No second Quran word is available for offline reconnect proof')
+  await stage.press('Home')
+  for (let index = 0; index < offlineTargetIndex; index++) await stage.press('ArrowLeft')
+  await pages.teacher.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, offlineTarget.id, { timeout: 12000 })
+  await stage.press('Enter')
+  await pages.student.waitForTimeout(1200)
+  const studentOfflineState = await canvasState(student.canvas)
+  if (studentOfflineState.selectedWordId === offlineTarget.id) throw new Error('Student received a live update while its browser context was offline')
+  await contexts.student.setOffline(false)
+  await pages.student.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, offlineTarget.id, { timeout: 30000 })
+  const reconnectState = await canvasState(student.canvas)
+  if (reconnectState.selectedWordId !== offlineTarget.id) throw new Error('Student did not recover the newer server checkpoint after reconnect: ' + JSON.stringify(reconnectState))
   // Remove local cache first so this proves the server-side checkpoint restores the position.
   await pages.teacher.evaluate(id => localStorage.removeItem(`wird-mushaf-position-v2:${id}`), session.id)
   await pages.student.evaluate(id => localStorage.removeItem(`wird-mushaf-position-v2:${id}`), session.id)
@@ -193,18 +210,18 @@ try {
   // This forces a fresh workspace/session bootstrap without losing the server-side Quran checkpoint to an auth-hydration race.
   await login('teacher')
   teacher = await openReader('teacher', session.id)
-  await pages.teacher.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 15000 })
+  await pages.teacher.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, offlineTarget.id, { timeout: 15000 })
   await login('student')
   student = await openReader('student', session.id)
-  await pages.student.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 15000 })
+  await pages.student.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, offlineTarget.id, { timeout: 15000 })
 
   const teacherEvidence = await capture('teacher', teacher.canvas, 'teacher-hafs-quran-page-390.png')
   const studentEvidence = await capture('student', student.canvas, 'student-hafs-quran-page-390.png')
-  if (teacherEvidence.pageNumber !== studentEvidence.pageNumber || teacherEvidence.selectedWordId !== studentEvidence.selectedWordId || teacherEvidence.selectedWordId !== target.id) {
+  if (teacherEvidence.pageNumber !== studentEvidence.pageNumber || teacherEvidence.selectedWordId !== studentEvidence.selectedWordId || teacherEvidence.selectedWordId !== offlineTarget.id) {
     throw new Error('Teacher/student Quran page or selected word diverged: ' + JSON.stringify({ teacherEvidence, studentEvidence, expected: target.id }))
   }
   if (errors.student.length || errors.teacher.length) throw new Error('Browser runtime errors: ' + JSON.stringify(errors))
-  await summary({ status: 'passed', origin, viewport: 390, authentication: 'owner-managed Supabase student and teacher accounts', studentUserId, teacherUserId, sessionId: session.id, sharedLessonStatus: session.status, persistedAfterReload: true, pageNumber: teacherEvidence.pageNumber, selectedWordId: teacherEvidence.selectedWordId, teacher: teacherEvidence, student: studentEvidence, runtimeErrors: errors, note: 'Both roles rendered the actual same-origin Hafs page vectors; teacher word selection was persisted and reached the student over the private session channel.' })
+  await summary({ status: 'passed', origin, viewport: 390, authentication: 'owner-managed Supabase student and teacher accounts', studentUserId, teacherUserId, sessionId: session.id, sharedLessonStatus: session.status, persistedAfterReload: true, pageNumber: teacherEvidence.pageNumber, selectedWordId: teacherEvidence.selectedWordId, offlineReconnect: { studentWentOffline: true, teacherAdvancedCheckpoint: true, studentRecoveredAfterReconnect: reconnectState.selectedWordId }, teacher: teacherEvidence, student: studentEvidence, runtimeErrors: errors, note: 'Both roles rendered the actual same-origin Hafs page vectors; teacher word selection was persisted and reached the student over the private session channel.' })
   console.log('LIVE QURAN.WS MUSHAF 390px PASS — teacher and student show the same Hafs page and word')
 } catch (error) {
   await summary({ status: 'failed_or_blocked', origin, viewport: 390, error: String(error?.stack || error), runtimeErrors: errors })

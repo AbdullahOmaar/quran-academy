@@ -508,7 +508,7 @@ try{
  await page.goto(origin+'/student',{waitUntil:'domcontentloaded'});
  await check('Student demo login and dashboard with stats-shortcuts-next order',async()=>{
   await page.getByText('أهلًا يوسف').waitFor();
-  const order=await page.locator('.student-overview').evaluate(root=>['.compact-focus','.compact-stats'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
+  const order=await page.locator('.student-overview').evaluate(root=>['.compact-focus','.compact-stats'].map(selector=>[...root.children].findIndex(child=>child.matches(selector))));
   if(order.some(index=>index<0)||!(order[0]<order[1])||await page.locator('.student-overview .compact-links').count())throw new Error('Student overview must show next class before stats and no duplicate shortcut destinations: '+JSON.stringify(order));
  });
  await page.screenshot({path:path.join(out,'06-student-overview-desktop.png'),fullPage:true});

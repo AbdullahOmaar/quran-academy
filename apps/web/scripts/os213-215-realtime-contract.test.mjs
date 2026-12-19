@@ -48,3 +48,12 @@ test('live Mushaf sync proof selects a fresh word even when a prior run already 
  assert.match(liveProof,/for \(let index = 0; index < targetIndex; index\+\+\) await stage\.press\('ArrowLeft'\)/);
  assert.match(liveProof,/No different Quran word is available for a repeatable teacher sync proof/);
 });
+
+test('two-account live proof disconnects only the student, advances teacher checkpoint, then verifies recovery', () => {
+  const liveProof = readFileSync(new URL('./live-mushaf-390.mjs', import.meta.url), 'utf8');
+  assert.match(liveProof, /contexts\.student\.setOffline\(true\)/);
+  assert.match(liveProof, /contexts\.student\.setOffline\(false\)/);
+  assert.match(liveProof, /studentOfflineState\.selectedWordId === offlineTarget\.id/);
+  assert.match(liveProof, /student did not recover the newer server checkpoint after reconnect/i);
+  assert.match(liveProof, /offlineReconnect: \{ studentWentOffline: true/);
+});
