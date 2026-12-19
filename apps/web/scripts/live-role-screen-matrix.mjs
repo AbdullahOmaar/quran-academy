@@ -159,7 +159,12 @@ try {
         const card = page.locator('.person-profile-card').first();
         await card.waitFor({ state: 'visible' });
         const expectedName = (await card.locator('.person-profile-main b').textContent())?.trim() || '';
-        await card.locator('button.person-profile-summary').click();
+        const profileEntry = card.locator('button.person-profile-card-hit');
+        await profileEntry.waitFor({ state: 'visible' });
+        if (!(await profileEntry.getAttribute('aria-label'))?.includes(expectedName)) {
+          throw new Error('Admin member card full-surface action must identify the selected member: ' + JSON.stringify({ expectedName, label: await profileEntry.getAttribute('aria-label') }));
+        }
+        await profileEntry.click();
         await page.locator('.fb-profile').waitFor({ state: 'visible' });
         const profileName = (await page.locator('.fb-profile .fb-name-line h2').first().textContent())?.trim() || '';
         if (!expectedName || profileName !== expectedName) throw new Error('Admin member card did not open the selected real profile: ' + JSON.stringify({ expectedName, profileName }));
