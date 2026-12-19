@@ -34,8 +34,8 @@ test('admin learning API permission gaps are reported as owner blockers without 
 
 test('production Mushaf proof uses a newly scheduled authenticated class and requires persisted same-word restore', () => {
   assert.match(liveRealClass, /إنشاء حصة جديدة/);
-  assert.match(liveRealClass, /حفظ الحضور/);
-  assert.match(liveRealClass, /حفظ نتيجة التسميع/);
+  assert.match(liveRealClass, /تسجيل حضور الطالب/);
+  assert.match(liveRealClass, /تسجيل نتيجة التسميع/);
   assert.match(liveRealClass, /الواجب القادم/);
   assert.ok(workflow.includes('LIVE_DEMO_MUSHAF_SESSION_ID=$(cat artifacts/live-real-class-390/session-id.txt)'));
   assert.ok(workflow.includes('Verify the same Quran word syncs across two real accounts on production'));
