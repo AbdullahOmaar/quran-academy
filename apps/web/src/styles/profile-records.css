@@ -1,0 +1,29 @@
+.fb-profile-records{display:grid;gap:14px;min-width:0}
+.fb-profile-record-section{display:grid;gap:10px;min-width:0}
+.fb-profile-record-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fb-profile-record-heading h4{margin:0;font-size:13px;color:var(--card-text,#263b32)}
+.fb-profile-record-heading>span{font-size:10px;color:var(--card-muted,#829087)}
+.fb-profile-record-card{display:grid;gap:8px;min-width:0;padding:13px 14px;border:1px solid var(--card-border,#e8eae4);border-radius:13px;background:var(--card-bg,#fff)}
+.fb-profile-record-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.fb-profile-record-head>b{font-size:12px;color:var(--card-text,#263b32);overflow-wrap:anywhere}
+.fb-profile-record-meta{font-size:10px;color:var(--card-muted,#829087)}
+.fb-profile-record-card p{margin:0;font-size:11px;line-height:1.8;color:var(--card-text,#263b32);overflow-wrap:anywhere}
+.fb-profile-record-homework{padding:8px 10px;border-radius:9px;background:var(--card-soft,#f7f9f6)}
+.fb-profile-subscore-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.fb-profile-subscore{display:grid;gap:4px;min-width:0;padding:8px;border-radius:9px;background:var(--card-soft,#f7f9f6);text-align:center}
+.fb-profile-subscore small{font-size:9px;color:var(--card-muted,#829087)}
+.fb-profile-subscore bdi{font-size:11px;font-weight:800;color:var(--card-text,#263b32)}
+.fb-profile-session-card .status{flex:none}
+@media(max-width:420px){.fb-profile-subscore-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fb-profile-record-card{padding:11px}}
+
+/* Read-only member profiles share the real profile view without exposing owner edit actions. */
+.fb-profile.is-read-only .fb-profile-actions,
+.fb-profile.is-read-only .fb-avatar-edit,
+.fb-profile.is-read-only .fb-social-remove,
+.fb-profile.is-read-only .fb-social-disclosure,
+.fb-profile.is-read-only .fb-avatar-wrap input{display:none!important}
+.empty .wird-mushaf-mark{width:38px;height:30px}
+
+.admin-member-profile-back,.teacher-member-profile-back{display:inline-flex;margin:0 0 14px;min-height:40px;align-items:center}
+
+.fb-achievement-celebration{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--card-soft,#f7f9f6);color:var(--card-text,#263b32);font-size:12px}.fb-achievement-celebration .wird-mushaf-mark{width:36px;height:28px;flex:none}

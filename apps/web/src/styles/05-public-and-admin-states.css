@@ -224,7 +224,6 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
 .teacher-availability-page .teacher-availability-window label{min-width:0;font-size:.72rem}
 .teacher-availability-page .teacher-availability-window input{min-width:0;width:100%}
 .teacher-student-assess-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid var(--line,#e5e9e5);border-radius:10px;background:var(--surface-soft,#f7f9f6);color:var(--teal,#087477);font:inherit;font-size:.78rem;font-weight:750}
-.teacher-student-report{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
 body[data-theme="dark"] .student-overview .compact-focus{background:#1a302a;border-color:#344b42}
 body[data-theme="dark"] .teacher-availability-page,body[data-theme="dark"] .teacher-availability-page .teacher-availability-day{background:#1a302a;border-color:#344b42;color:#e5eee8}
 body[data-theme="dark"] .teacher-availability-link,body[data-theme="dark"] .teacher-student-assess-action{background:#1a302a;border-color:#344b42;color:#c4e5d0}
@@ -242,8 +241,6 @@ body[data-theme="dark"] .teacher-assessment-alert{background:#342f22;border-colo
   .teacher-availability-page .teacher-availability-heading{flex-direction:column}
 }
 @media(max-width:360px){
-  .teacher-student-report{grid-template-columns:minmax(0,1fr)}
-  .teacher-student-report .overview-dashboard-card{padding:12px}
 }
 
 

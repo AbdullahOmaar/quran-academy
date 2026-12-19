@@ -668,13 +668,13 @@ body[data-theme="dark"] .top-menu-item>span,body[data-theme="dark"] .top-menu-it
    One token source controls every shared card in light and dark modes. */
 :root,body[data-theme="light"]{
   color-scheme:light;
-  --card-bg:#ffffff;
+  --card-bg:#fffefa;
   --card-bg-raised:#ffffff;
-  --card-border:#e1e8e1;
-  --card-text:#173e35;
+  --card-border:#e5e9e2;
+  --card-text:#203b35;
   --card-muted:#718078;
-  --card-soft:#f4f7f3;
-  --card-hover:#edf4ef;
+  --card-soft:#f5f7f3;
+  --card-hover:#f8faf7;
   --card-shadow:0 5px 18px rgba(26,52,43,.045);
   --card-shadow-hover:0 12px 28px rgba(26,52,43,.085);
   --ui-ink:var(--card-text);
@@ -683,17 +683,16 @@ body[data-theme="dark"] .top-menu-item>span,body[data-theme="dark"] .top-menu-it
   --ui-surface:var(--card-bg);
   --ui-soft:var(--card-soft);
   --ui-shadow:var(--card-shadow);
-  --wird-forest:#104638;--wird-gold:#c6a56b;--wird-page:#f4f7f3;
 }
 body[data-theme="dark"],:root[data-theme="dark"]{
   color-scheme:dark;
-  --card-bg:#192a25;
-  --card-bg-raised:#20342d;
-  --card-border:#344a40;
-  --card-text:#edf4ee;
-  --card-muted:#a7b8ad;
-  --card-soft:#21362e;
-  --card-hover:#29453a;
+  --card-bg:#182230;
+  --card-bg-raised:#1d2a3a;
+  --card-border:#304052;
+  --card-text:#edf2f7;
+  --card-muted:#a7b4c3;
+  --card-soft:#202e3e;
+  --card-hover:#253447;
   --card-shadow:0 8px 24px rgba(0,0,0,.18);
   --card-shadow-hover:0 14px 32px rgba(0,0,0,.28);
   --ui-ink:var(--card-text);
@@ -702,19 +701,18 @@ body[data-theme="dark"],:root[data-theme="dark"]{
   --ui-surface:var(--card-bg);
   --ui-soft:var(--card-soft);
   --ui-shadow:var(--card-shadow);
-  --wird-forest:#0b382f;--wird-gold:#d7b979;--wird-page:#101b18;
-  --teal:#66bea8;
-  --gold:#d7b979;
-  --muted:#a7b8ad;
+  --teal:#79cbb8;
+  --gold:#d6b779;
+  --muted:#a7b4c3;
   --line:var(--card-border);
   --paper:var(--card-bg);
-  background:#101b18;
+  background:#111a26;
   color:var(--card-text);
 }
 body[data-theme="dark"],body[data-theme="dark"] .app-shell,
 body[data-theme="dark"] .app-main,body[data-theme="dark"] .dashboard-content,
 body[data-theme="dark"] .public-page,body[data-theme="dark"] .login-page{
-  background:#101b18!important;color:var(--card-text)!important;
+  background:#111a26!important;color:var(--card-text)!important;
 }
 :where(.panel,.stat-card,.journal-card,.rating-summary,.chat-panel,.admin-chat-list,
 .login-card,.fb-hero,.fb-card,.fb-edit-panel,.class-row,.student-row,.person-row,
@@ -820,7 +818,7 @@ body[data-theme="dark"] .unread-notification{background:#233447!important}
 body[data-theme="dark"] .empty b{color:var(--card-text)!important}
 body[data-theme="dark"] .top-tools-popover{background:var(--card-bg-raised)!important;color:var(--card-text)!important;border-color:var(--card-border)!important}
 body[data-theme="dark"] .top-menu-item:hover,body[data-theme="dark"] .top-menu-item:focus-visible{background:var(--card-hover)!important}
-body[data-theme="dark"] .landing-hero{background:#0b382f!important}
+body[data-theme="dark"] .landing-hero{background:linear-gradient(115deg,#172434,#1c3040 58%,#182636)!important}
 body[data-theme="dark"] .demo-home-section,body[data-theme="dark"] .landing-bottom{background:#151f2d!important;border-color:var(--card-border)!important}
 body[data-theme="dark"] .footer{background:#0c131d!important}
 @media(max-width:720px){
@@ -1341,3 +1339,7 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 
 /* WIRD-067: sidebar identity and brand metadata must meet the same mobile readability floor. */
 .sidebar small{font-size:12px!important;line-height:1.45}
+
+
+
+

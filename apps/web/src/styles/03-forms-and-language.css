@@ -26,20 +26,14 @@ body[data-theme="dark"] .overview-dashboard-card>b{color:var(--card-text,#e7f0e9
 body[data-theme="dark"] .overview-dashboard-card>small,body[data-theme="dark"] .overview-dashboard-card>span{color:var(--card-muted,#a8b9af)}
 
 /* User cards reveal profile details on press; the closed card stays general-info only. */
-.person-profile-card,.student-profile-card{display:block;min-width:0;margin:0 0 12px;border:1px solid var(--card-border,#e8eae4);border-radius:15px;background:var(--card-bg,#fff);overflow:hidden;transition:border-color .18s ease,box-shadow .18s ease}
-.person-profile-card[open],.student-profile-card[open]{border-color:var(--accent,#4d8d77);box-shadow:0 8px 22px rgba(28,55,43,.08)}
+.person-profile-card,.student-profile-card{display:block;min-width:0;margin:0 0 12px;border:1px solid var(--card-border,#e8eae4);border-radius:15px;background:var(--card-bg,#fff);overflow:hidden}
 .person-profile-summary,.student-profile-card>summary,.student-profile-summary{display:flex;align-items:center;gap:13px;min-height:72px;padding:14px 16px;cursor:pointer;list-style:none}
+.person-profile-summary{width:100%;border:0;background:transparent;color:inherit;text-align:inherit;font:inherit}
 .student-profile-summary{width:100%;border:0;background:transparent;text-align:inherit;color:inherit;font:inherit;flex-wrap:wrap;min-height:112px}
 .student-profile-average{display:flex;align-items:center;gap:8px;flex:0 0 100%;padding-top:10px;border-top:1px solid var(--card-border,#e8eae4)}
 .student-profile-average>span{font-size:10px;color:var(--card-muted,#829087)}
 .student-profile-average>b{font-size:12px;color:var(--card-text,#263b32)}
-.student-profile-summary:focus-visible{outline:3px solid var(--accent,#4d8d77);outline-offset:-3px}
-.student-profile-view{display:grid;gap:14px;min-width:0}
-.student-profile-view-head{display:flex;align-items:center;gap:16px;padding:20px}
-.student-profile-view-head h1{margin:4px 0;font-size:22px;color:var(--card-text,#263b32)}
-.student-profile-view-head p,.student-profile-view .fb-card p{color:var(--card-muted,#829087);overflow-wrap:anywhere}
-.student-profile-view .fb-card{padding:18px;border:1px solid var(--card-border,#e8eae4);border-radius:16px;background:var(--card-bg,#fff)}
-.person-profile-summary::-webkit-details-marker,.student-profile-card>summary::-webkit-details-marker{display:none}
+.person-profile-summary:focus-visible,.student-profile-summary:focus-visible{outline:3px solid var(--accent,#4d8d77);outline-offset:-3px}
 .person-profile-main,.student-profile-main{display:flex;flex:1;flex-direction:column;gap:5px;min-width:0}
 .person-profile-main>b,.student-profile-main>b{font-size:13px;color:var(--card-text,#263b32)}
 .person-profile-main>small,.student-profile-main>small{font-size:10px;color:var(--card-muted,#829087)}
@@ -197,5 +191,7 @@ body[data-theme="dark"] .admin-chat-row .chat-contact-avatar{background:#29463d;
 .admin-global-search-results>button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--text);cursor:pointer}
 .admin-global-search-results>button span{min-width:0;display:grid;gap:3px}.admin-global-search-results>button b,.admin-global-search-results>button small{overflow-wrap:anywhere}.admin-global-search-results>button small{color:var(--muted)}.admin-global-search-results>button em{font-style:normal;font-size:11px;color:var(--muted);white-space:nowrap}.admin-global-search-results>p{margin:4px 2px;color:var(--muted);font-size:13px}
 @media(max-width:640px){.fb-cover.academic-profile-banner{height:auto;min-height:88px;padding:16px}.academic-profile-banner b{font-size:16px}.admin-global-search{padding:12px}}
+
+
 
 

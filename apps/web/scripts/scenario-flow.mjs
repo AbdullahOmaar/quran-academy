@@ -99,8 +99,23 @@ const capture390Route=async(label,route,file)=>{
  await verifyAllBottomSheets390(label);
  if(route==='/student?tab=journal'){const date=page.locator('.journal-card-top .journal-date').first();await date.waitFor();const geometry=await date.evaluate(el=>{const r=el.getBoundingClientRect();return {dir:el.getAttribute('dir'),text:el.textContent?.trim(),width:r.width,scrollWidth:el.scrollWidth}});if(geometry.dir!==null||geometry.text!=='ورد مسجل'||geometry.width<1||geometry.scrollWidth>geometry.width+1||/[0-9٠-٩]/.test(geometry.text))throw new Error('Student journal must hide raw dates and show the localized entry label: '+JSON.stringify(geometry));const journalDisclosure=page.locator('details.form-disclosure').first();if(await journalDisclosure.getAttribute('open')===null)await journalDisclosure.locator('summary').click();const verse=page.getByLabel('الآيات أو الجزء');await verse.fill('الآيات ٥-١');await verse.blur();if(await verse.inputValue()!=='الآيات من ١ إلى ٥')throw new Error('Verse range input must normalize to an unambiguous Arabic phrase: '+await verse.inputValue());const firstRange=await page.locator('.journal-card h3 small').first().innerText();const verseNode=page.locator('.journal-card h3 small .verse-range').first();const verseVisual=await verseNode.evaluate(el=>({dir:el.getAttribute('dir'),text:el.textContent?.trim(),display:getComputedStyle(el).display,unicodeBidi:getComputedStyle(el).unicodeBidi}));if(/[0-9]/.test(firstRange)||!firstRange.includes('من ١ إلى ٥')||!verseVisual.text?.includes('من ١ إلى ٥'))throw new Error('Journal card verse range must read naturally in ascending order: '+JSON.stringify({firstRange,verseVisual}));const homework=await page.locator('.homework').first().innerText();if(/[0-9]/.test(homework))throw new Error('Journal homework must not show Western digits: '+homework);}
  if(route==='/teacher?tab=student-evaluations'){const assessmentEntry=page.getByRole('button',{name:/تقييم طالب|Assess a student/}).first();await assessmentEntry.waitFor({state:'visible'});await assessmentEntry.click();await page.locator('.assessment-editor-page .assessment-grid select').first().waitFor({state:'visible'});const opts=await page.locator('.assessment-editor-page .assessment-grid select').first().locator('option').allTextContents();if(!opts.includes('5/5')||!opts.some(v=>/[1-5]\/5/.test(v)))throw new Error('Teacher assessment form must display clear 5/5 score fractions: '+JSON.stringify(opts));}if(route==='/student?tab=evaluations'){const scores=await page.locator('.assessment-scores .score-value').evaluateAll(els=>els.map(el=>({text:el.textContent?.trim(),font:getComputedStyle(el).fontFamily,size:parseFloat(getComputedStyle(el).fontSize),dir:getComputedStyle(el).direction,bidi:getComputedStyle(el).unicodeBidi})));if(scores.some(value=>!/^[1-5]\/5$/.test(value.text||'')||!value.font.includes('DejaVu Sans')||value.size<12||value.dir!=='ltr'||value.bidi!=='isolate'))throw new Error('Student evaluation score fractions must use clear western 5/5 numerals and LTR isolation: '+JSON.stringify(scores));const dates=await page.locator('.review-item .date-value').allTextContents();if(dates.some(value=>!/^[٠-٩]{2}\/[٠-٩]{2}\/[٠-٩]{4}$/.test(value.trim())))throw new Error('Student evaluation dates must share dd/mm/yyyy order: '+JSON.stringify(dates));}if(route==='/teacher?tab=reviews'||route==='/teacher?tab=student-evaluations'){const dates=await page.locator('.review-item .date-value').allTextContents();if(dates.some(value=>!/^[٠-٩]{2}\/[٠-٩]{2}\/[٠-٩]{4}$/.test(value.trim())))throw new Error('Teacher review/assessment cards must use the single dd/mm/yyyy date order: '+JSON.stringify(dates));const fractions=await page.locator('.assessment-scores .score-value').evaluateAll(els=>els.map(el=>({text:el.textContent?.trim(),font:getComputedStyle(el).fontFamily,size:parseFloat(getComputedStyle(el).fontSize),dir:getComputedStyle(el).direction,bidi:getComputedStyle(el).unicodeBidi})));if(fractions.some(value=>!/^[1-5]\/5$/.test(value.text||'')||!value.font.includes('DejaVu Sans')||value.size<12||value.dir!=='ltr'||value.bidi!=='isolate'))throw new Error('Assessment fractions must use clear western 5/5 numerals and left-to-right isolation: '+JSON.stringify(fractions));}if(route==='/admin?tab=people'){
- const firstPersonCard=page.locator('details.person-profile-card').first();
- if(await firstPersonCard.getAttribute('open')===null)await firstPersonCard.locator('summary').click();
+ const firstPersonCard=page.locator('.person-profile-card').first();
+ const expectedName=(await firstPersonCard.locator('.person-profile-main b').textContent())?.trim()||'';
+ await firstPersonCard.locator('button.person-profile-summary').click();
+ await page.locator('.fb-profile').waitFor({state:'visible'});
+ const profileName=(await page.locator('.fb-profile .fb-name-line h2').first().textContent())?.trim()||'';
+ if(!expectedName||profileName!==expectedName)throw new Error('Admin member card must open the selected member profile directly: '+JSON.stringify({expectedName,profileName}));
+ if(await page.locator('.student-profile-view').count())throw new Error('Obsolete intermediate student profile page must not exist.');
+ await page.locator('.fb-profile .fb-tabs button').filter({hasText:/السجل الأكاديمي|Academic record/}).first().click();
+ await page.locator('.fb-profile-record-section').first().waitFor({state:'visible'});
+ await page.locator('.fb-profile .fb-tabs button').filter({hasText:/الحضور|Attendance/}).first().click();
+ await page.locator('.fb-profile-records').waitFor({state:'visible'});
+ await page.locator('.fb-profile .fb-tabs button').filter({hasText:/السوشيال|Social/}).first().click();
+ await page.locator('.fb-social-section').first().waitFor({state:'visible'});
+ if(await page.locator('.fb-social-section').count()<2)throw new Error('Member profile must include social posts and video playlist sections.');
+ await page.locator('.admin-member-profile-back').click();
+ const actionsDisclosure=firstPersonCard.locator('.person-profile-actions-disclosure');
+ await actionsDisclosure.locator('summary').click();
  const email=firstPersonCard.locator('.person-email');
  await email.waitFor();
  const geometry=await email.evaluate(el=>{
@@ -108,8 +123,8 @@ const capture390Route=async(label,route,file)=>{
   const rect=el.getBoundingClientRect(),cardRect=card?.getBoundingClientRect(),buttonRect=button?.getBoundingClientRect(),iconRect=icon?.getBoundingClientRect();
   return {dir:el.getAttribute('dir'),emailWidth:rect.width,emailScroll:el.scrollWidth,cardWidth:cardRect?.width,summaryDisplay:summary?getComputedStyle(summary).display:'',detailsDisplay:details?getComputedStyle(details).display:'',actionCount:actions?.querySelectorAll('button').length,actionWidth:actions?.clientWidth,buttonHeight:buttonRect?.height,iconHeight:iconRect?.height,buttonLeft:buttonRect?.left,buttonRight:buttonRect?.right,iconLeft:iconRect?.left,iconRight:iconRect?.right,cardLeft:cardRect?.left,cardRight:cardRect?.right,overlap:!!(buttonRect&&iconRect&&buttonRect.left<iconRect.right&&buttonRect.right>iconRect.left&&buttonRect.top<iconRect.bottom&&buttonRect.bottom>iconRect.top)};
  });
- if(geometry.dir!=='ltr'||geometry.emailWidth<=0||geometry.emailScroll>geometry.emailWidth+1||geometry.cardWidth>390||geometry.summaryDisplay!=='flex'||geometry.detailsDisplay!=='flex'||geometry.actionCount!==2||!geometry.actionWidth||geometry.overlap||geometry.buttonHeight<34||geometry.iconHeight<34||geometry.buttonLeft<geometry.cardLeft||geometry.buttonRight>geometry.cardRight||geometry.iconLeft<geometry.cardLeft||geometry.iconRight>geometry.cardRight)throw new Error('Admin profile card must keep readable LTR email and separated, touch-sized actions within the 390px card: '+JSON.stringify(geometry));
- const initials=await page.locator('.person-profile-summary .user-avatar').allTextContents();
+ if(geometry.dir!=='ltr'||geometry.emailWidth<=0||geometry.emailScroll>geometry.emailWidth+1||geometry.cardWidth>390||geometry.summaryDisplay!=='flex'||geometry.detailsDisplay!=='flex'||geometry.actionCount!==2||!geometry.actionWidth||geometry.overlap||geometry.buttonHeight<34||geometry.iconHeight<34||geometry.buttonLeft<geometry.cardLeft||geometry.buttonRight>geometry.cardRight||geometry.iconLeft<geometry.cardLeft||geometry.iconRight>geometry.cardRight)throw new Error('Admin member card must keep readable LTR email and separated, touch-sized actions within the 390px card: '+JSON.stringify(geometry));
+ const initials=await firstPersonCard.locator('.person-profile-summary .user-avatar').allTextContents();
  if(initials.includes('ا'))throw new Error('Admin account avatar must use the person name, not the honorific: '+JSON.stringify(initials));
 }await page.screenshot({path:path.join(out,file),fullPage:true,timeout:10000});
  evidence.push('390px screenshot '+label+' '+route);console.log('CAPTURE PASS',label,route,file);
@@ -391,11 +406,19 @@ try{
  ]) await capture390Route(label,route,file);
  await verifyCalendarModes390('Teacher','/teacher?tab=calendar');
  await page.goto(origin+'/teacher?tab=students',{waitUntil:'domcontentloaded'});
- await check('Student card opens the selected student profile; assessment history remains a separate action',async()=>{
+ await check('Student card opens the real academic and social profile; assessment remains a separate action',async()=>{
   const card=page.locator('.student-profile-card').first();
   await card.locator('.student-profile-average').click();
+  await page.locator('.fb-profile').waitFor({state:'visible'});
   await page.getByRole('heading',{name:'يوسف محمد'}).waitFor();
-  await page.getByText('بيانات الطالب').waitFor();
+  if(await page.locator('.student-profile-view').count())throw new Error('The obsolete intermediate student profile page must be removed.');
+  await page.locator('.fb-profile .fb-tabs button').filter({hasText:/السجل الأكاديمي|Academic record/}).click();
+  await page.locator('.fb-profile-record-section').first().waitFor({state:'visible'});
+  await page.locator('.fb-profile .fb-tabs button').filter({hasText:/الحضور|Attendance/}).click();
+  await page.locator('.fb-profile-records').waitFor({state:'visible'});
+  await page.locator('.fb-profile .fb-tabs button').filter({hasText:/السوشيال|Social/}).click();
+  await page.locator('.fb-social-section').first().waitFor({state:'visible'});
+  if(await page.locator('.fb-social-section').count()<2)throw new Error('Student profile must include posts, introduction video and playlist sections.');
   await page.getByRole('button',{name:/العودة إلى قائمة طلابي/}).click();
   await card.getByRole('button',{name:'إضافة تقييم'}).click();
   const assessmentPage=page.locator('.assessment-editor-page');await assessmentPage.waitFor({state:'visible'});await assessmentPage.locator('.assessment-sheet-form').waitFor({state:'visible'});const assessmentGeometry=await assessmentPage.evaluate(el=>{const r=el.getBoundingClientRect(),style=getComputedStyle(el);return {top:r.top,bottom:r.bottom,position:style.position,display:style.display}});if(assessmentGeometry.position==='fixed'||assessmentGeometry.display==='none'||assessmentGeometry.bottom<=assessmentGeometry.top)throw new Error('Crowded teacher assessment editor must open as a normal page, not a fixed Bottom Sheet: '+JSON.stringify(assessmentGeometry));

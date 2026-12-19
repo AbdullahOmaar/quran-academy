@@ -88,9 +88,10 @@ test('every literal Arabic Empty title and description has an English pair', () 
 })
 
 test('Empty renders copy from the active language and preserves Arabic as the source language', () => {
-  assert.match(app, /function Empty\(\{title,desc\}:[^}]+\}\)\{const \{language\}=useAcademyLanguage\(\);return/)
+  assert.match(app, /const description=desc\.trim\(\)\|\|fallback/)
+  assert.match(app, /const fallback=language==='en'\?'More details will appear here when available\.'/)
   assert.match(app, /localizeEmptyText\(language,title\)/)
-  assert.match(app, /localizeEmptyText\(language,desc\)/)
+  assert.match(app, /const description=desc\.trim\(\)\|\|fallback/)
   assert.match(i18n, /language === 'en' \? \(emptyStateEnglish\[value\] \?\? value\) : value/)
 })
 
@@ -163,7 +164,6 @@ test('teacher and admin workflow actions expose English copy in the localization
     "uiText('المحادثة مع','Conversation with')",
     "uiText('فتح الملف الشخصي','Open profile')",
     "uiText('متوسط التقييم المسجل','Recorded average rating')",
-    "uiText('فتح سجل التقييم','Open assessment history')",
     "uiText('إضافة طالب أو معلم','Add a student or teacher')",
     "uiText('إضافة معلم أو طالب','Add a teacher or student')",
     "uiText('الاسم','Name')",

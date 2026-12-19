@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+const profileAcademic = readFileSync(new URL('../src/components/ProfileAcademicPanel.tsx', import.meta.url), 'utf8')
 const styles = readFileSync(new URL('../src/styles/05-public-and-admin-states.css', import.meta.url), 'utf8')
 const main = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8')
 const sheets = readFileSync(new URL('../src/bottom-sheet-standard.css', import.meta.url), 'utf8')
@@ -63,13 +64,19 @@ test('weekly availability is a dedicated page and assessment entry is a bounded 
   assert.ok(sheets.includes('.mobile-bottom-nav{') && sheets.includes('display:grid!important'))
 })
 
-test('teacher student profile and assessment actions remain separate and profile reports use real records', () => {
-  const row = section(app, 'function StudentRow(', 'function StudentProfileView(')
-  const profile = section(app, 'function StudentProfileView(', 'function AdminPage(')
+test('teacher and admin member cards open the real read-only profile; assessment stays separate', () => {
+  const teacher = section(app, 'function TeacherPage(', 'function StudentRow(')
+  const row = section(app, 'function StudentRow(', 'function AdminPage(')
+  const admin = section(app, 'function AdminPage(', 'function useAcademyInvoices(')
   assert.ok(row.includes('onClick={onProfile}'))
   assert.ok(row.includes('onClick={onView}'))
   assert.ok(row.includes('Add assessment'))
-  assert.ok(profile.includes('attendance.filter(record=>personReferenceMatches'))
-  assert.ok(profile.includes('sessions.filter(session=>personReferenceMatches'))
-  assert.ok(profile.includes('teacher-student-report'))
+  assert.ok(teacher.includes('<AcademicProfile role="student"') && teacher.includes('readOnly'))
+  assert.ok(teacher.includes('sessionStudentPeople(session,people)') && teacher.includes('attendance.filter(record=>personReferenceMatches'))
+  assert.ok(admin.includes('onClick={()=>setSelectedPerson(p)}') && admin.includes('admin-member-profile-back'))
+  assert.ok(admin.includes('AcademicProfile role={selectedPerson.role==='))
+  assert.ok(app.includes('loadAcademyProfileSocial(accountUserId)') && app.includes('fb-social-playlist'))
+  assert.ok(app.includes("lazy(()=>import('./components/ProfileAcademicPanel'))") && profileAcademic.includes('.slice(0,8)') && profileAcademic.includes('.slice(0,12)'))
+  assert.ok(teacher.includes('academicData={{sessions:mySessions.filter') && admin.includes('academicData={selectedPerson.role==='))
+  assert.doesNotMatch(app, /function StudentProfileView/)
 })
