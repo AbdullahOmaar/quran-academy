@@ -235,6 +235,8 @@ for(const role of roles){
     }
     const arabic=lang==='en'?await visibleArabic():[];
     const english=lang==='ar'?await visibleEnglish():[];
+    const ownerOnlyGovernance=[...arabic,...english].filter(value=>/WIRD-051|Provider, cost, consent and retention|اختيار المزود والتكلفة والموافقة والاحتفاظ بالبيانات|Text source and riwayah remain owner decisions|مصدر النص والرواية ما زالا قرار مالك/i.test(value));
+    if(ownerOnlyGovernance.length)throw new Error(role.key+'/'+name+' exposes owner-only governance copy in customer UI: '+JSON.stringify(ownerOnlyGovernance));
     const unclassifiedEnglish=english.filter(value=>{const technical=value.replace(/\b(?:CSV|PDF|Supabase|BLOCKED-OWNER)\b|WIRD-[0-9٠-٩]+|[0-9٠-٩a-f]{8,}/giu,'').replace(/[·/:]/gu,' ').trim();return /[A-Za-z]{2,}/u.test(technical)&&!englishClassification[value];});
     if(unclassifiedEnglish.length) throw new Error(role.key+'/'+name+' Arabic route contains unclassified English visible text: '+JSON.stringify(unclassifiedEnglish));
     const states=await visibleStateAudit();
