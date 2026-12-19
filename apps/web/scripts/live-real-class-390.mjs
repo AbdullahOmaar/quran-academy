@@ -66,8 +66,10 @@ try{
  await teacherSelect.selectOption(teacherOption);
  const studentName=await studentSelect.locator('option:checked').textContent();
  const teacherName=await teacherSelect.locator('option:checked').textContent();
+ academyTimezone=await Promise.race([timezoneReady,new Promise(resolve=>setTimeout(()=>resolve(''),15000))]);
+ if(!academyTimezone)throw new Error('The authenticated academy workspace did not expose its configured timezone; no guessed schedule was created');
  const now=new Date(Date.now()+2*60*1000);
- const local=academyLocalParts(now);
+ const local=academyLocalParts(now,academyTimezone);
  const dateField=form.getByLabel('التاريخ');
  const minDate=await dateField.getAttribute('min');
  if(minDate&&local.date<minDate)throw new Error('Academy date unexpectedly precedes the schedule form minimum: '+JSON.stringify({academyDate:local.date,minDate}));
