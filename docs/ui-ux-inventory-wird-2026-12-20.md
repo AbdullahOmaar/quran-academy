@@ -70,7 +70,26 @@ Drawer and persistent bottom navigation are both derived from `apps/web/src/lib/
 | Quran mark / reader | `WirdMushafMark.tsx`, `LiveMushafPanel` | Reuse; no parallel Mushaf component |
 | Dynamic plans | `PlansAdmin.tsx`, `sync-public.ts`, public plan RPC | Existing admin-managed source only; no hardcoded prices |
 
-## 3. Screen anatomy scaffold — not a visual design
+## 3. Existing token inventory and planned token contract
+
+The current CSS already owns the semantic light/dark palette and type scale. These are the source tokens to reuse, not duplicate:
+
+| Token family | Existing values / source |
+|---|---|
+| Light surfaces | `--wird-page: #f7f5ee`, `--wird-surface: #fffefa`, `--wird-raised: #ffffff`, `--wird-soft: #f1f5ef`, `--wird-field: #fffefa` |
+| Light text and controls | `--wird-text: #193d3b`, `--wird-muted: #687a70`, `--wird-border: #e1e7df`, `--wird-focus: #087477` |
+| Dark surfaces | `--wird-page: #111a26`, `--wird-surface: #182230`, `--wird-raised: #1d2a3a`, `--wird-soft: #202e3e`, `--wird-field: #202e3e` |
+| Dark text and controls | `--wird-text: #edf2f7`, `--wird-muted: #a7b4c3`, `--wird-border: #304052`, `--wird-focus: #83c8ad` |
+| UI typography | Alexandria; `--wird-font-xs: 12px`, `--wird-font-sm: 12px`, `--wird-font-md: 12px`, `--wird-font-lg: 14px`, `--wird-font-xl: 21px`, `--wird-font-2xl: 26px` |
+| Weights | `--wird-font-weight-regular: 400`, `--wird-font-weight-medium: 600`, `--wird-font-weight-bold: 700` |
+| Quranic typography | Amiri for Quranic text; Alexandria remains the interface family |
+| Existing elevation / fields | `--ui-shadow`, `--field-bg`, `--field-border`, `--field-focus`, `--field-ring`, `--field-disabled` |
+
+Dark values are defined under `:root[data-theme="dark"]`; light values are defined on `:root` in `design-system.css`. The semantic palette and type scale are already implemented. A dedicated spacing/radius/motion/layer token scale is not yet centralized; it is documented as a future contract only and will be finalized after the Nusuk screenshot comparison.
+
+**Bundle gate:** a first additive CSS-token prototype caused the exact-head build to exceed the existing CSS gzip budget by 333 bytes. That runtime CSS addition was reverted; no budget was increased. Keep the token contract here until the visual sample can justify a minimal implementation that stays inside the current budgets.
+
+## 4. Screen anatomy scaffold — not a visual design
 
 This is the first internal screen's *structural* scaffold only. It deliberately does not specify final colors, typography sizes, card radius, shadows, density, illustration, icon sizing or visual treatments. Those are waiting for the Nusuk screenshots.
 
@@ -103,7 +122,7 @@ Scaffold constraints:
 - Keep Arabic RTL and English LTR, light and dark themes.
 - Do not redesign the public landing/home in this phase.
 
-## 4. Bottom Sheet interaction contract
+## 5. Bottom Sheet interaction contract
 
 Short forms:
 - Closed by default.
@@ -125,7 +144,7 @@ Existing contract sources:
 - `apps/web/scripts/scenario-flow.mjs`
 - `apps/web/scripts/role-bottom-sheet-matrix.mjs`
 
-## 5. Navigation and one-entry-point rules
+## 6. Navigation and one-entry-point rules
 
 - `role-navigation.ts` remains the single canonical list of destinations for drawer and bottom bar.
 - Do not add a second route for an existing action.
@@ -134,6 +153,6 @@ Existing contract sources:
 - Do not add a parent/guardian role or new global menu item.
 - Do not alter the approved public home or public header.
 
-## 6. Visual approval gate
+## 7. Visual approval gate
 
 The original Nusuk screenshots are not present in the project assets inspected for this batch. Once the owner re-uploads them, compare one representative internal screen at 390px and 1440px before choosing final typography, palette nuance, card geometry, spacing density, icon treatment, shadows, or motion. Until then, this scaffold is **not visually approved**.
