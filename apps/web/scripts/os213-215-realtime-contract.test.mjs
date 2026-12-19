@@ -41,3 +41,10 @@ test('broadcast requires an authenticated user and a server acknowledgement', ()
   assert.match(sync, /result === 'ok'/);
   assert.match(sync, /removeChannel\(channel\)/);
 });
+
+test('live Mushaf sync proof selects a fresh word even when a prior run already persisted the first word',()=>{
+ const liveProof=readFileSync(new URL('./live-mushaf-390.mjs',import.meta.url),'utf8');
+ assert.match(liveProof,/const targetIndex = hitpoints\.findIndex\(point => point\.id !== before\.selectedWordId\)/);
+ assert.match(liveProof,/for \(let index = 0; index < targetIndex; index\+\+\) await stage\.press\('ArrowLeft'\)/);
+ assert.match(liveProof,/No different Quran word is available for a repeatable teacher sync proof/);
+});

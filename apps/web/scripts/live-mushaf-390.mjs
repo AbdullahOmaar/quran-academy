@@ -168,12 +168,14 @@ try {
   let teacher = await openReader('teacher', session.id)
   const before = await canvasState(teacher.canvas)
   const hitpoints = await teacher.canvas.evaluate(element => JSON.parse(element.dataset.wordHitpoints || '[]'))
-  const target = hitpoints[0]
-  if (!target || target.id === before.selectedWordId) throw new Error('First Quran word is unavailable as a fresh teacher selection target: ' + JSON.stringify({ before, hitpoints }))
+  const targetIndex = hitpoints.findIndex(point => point.id !== before.selectedWordId)
+  const target = targetIndex >= 0 ? hitpoints[targetIndex] : null
+  if (!target) throw new Error('No different Quran word is available for a repeatable teacher sync proof: ' + JSON.stringify({ before, hitpoints }))
   const stage = pages.teacher.locator('.live-mushaf-canvas-stage')
   await stage.scrollIntoViewIfNeeded()
   await stage.focus()
   await stage.press('Home')
+  for (let index = 0; index < targetIndex; index++) await stage.press('ArrowLeft')
   await pages.teacher.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 12000 })
   await stage.press('Enter')
   await pages.student.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 30000 }).catch(async error => {
