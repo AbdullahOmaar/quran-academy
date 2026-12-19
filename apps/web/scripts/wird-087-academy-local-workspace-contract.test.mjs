@@ -37,9 +37,9 @@ test('missing or invalid academy timezone and malformed instants produce localiz
 })
 
 test('the configured Egypt academy has a safe Cairo fallback when its timezone row is empty', () => {
-  assert.match(timezoneSource, /DEFAULT_ACADEMY_TIMEZONE='Africa\\/Cairo'/)
-  assert.match(sync, /academyTimezone=String\\(academy\\.data\\?\\.timezone\\|\\|''\\)\\.trim\\(\\)\\|\\|DEFAULT_ACADEMY_TIMEZONE/)
-  assert.doesNotMatch(sync, /if\\(!academyTimezone\\)throw/)
+  assert.ok(timezoneSource.includes("DEFAULT_ACADEMY_TIMEZONE='Africa/Cairo'"))
+  assert.ok(sync.includes("academyTimezone=String(academy.data?.timezone||'').trim()||DEFAULT_ACADEMY_TIMEZONE"))
+  assert.ok(!sync.includes("if(!academyTimezone)throw"))
 })
 
 test('persistent shell, notifications, profile posts, and admin attendance are explicitly academy-local', () => {
