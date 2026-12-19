@@ -115,6 +115,7 @@ jobs:
           const sessionId = evidence?.sessionId;
           if (!/^[0-9a-f-]{36}$/i.test(sessionId || '')) throw new Error('Fresh applied live class session ID is missing from evidence.');
           fs.appendFileSync(process.env.GITHUB_ENV, `LIVE_DEMO_MUSHAF_SESSION_ID=${sessionId}\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `session_id=${sessionId}\n`);
           NODE
       - name: Run authenticated live lesson and recitation assessment at 390px and 1440px
         id: live_lesson_assessment
@@ -130,7 +131,7 @@ jobs:
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
-          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ env.LIVE_DEMO_MUSHAF_SESSION_ID }}
+          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id }}
       - name: Prove same Quran word sync across independent teacher and student sessions
         id: mushaf_sync
         if: always() && steps.wait_live.outcome == 'success' && steps.live_real_class.outcome == 'success'
@@ -143,7 +144,7 @@ jobs:
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ env.LIVE_DEMO_MUSHAF_SESSION_ID }}
+          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id }}
       - name: Evaluate independent live evidence outcomes
         if: always()
         env:
