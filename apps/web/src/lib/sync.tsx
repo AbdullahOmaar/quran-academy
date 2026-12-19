@@ -459,17 +459,14 @@ export async function waitForAcademyAuthSession(timeoutMs = 12000): Promise<void
   })
 }
 
-/** Resolve the signed-in Supabase identity before any authenticated write is queued. */
-export async function ensureAcademyAuthIdentity(): Promise<AcademyAuthIdentity> {
+/** Refresh the active user ID from the current Supabase session before queuing writes. */
+export async function ensureAcademyAuthIdentity(): Promise<string> {
   const config = readConfig()
-  if (!config) throw new Error(localized('المزامنة التعليمية غير مهيأة في هذه البيئة.','Learning sync is not configured in this environment.'))
-  const supabase = getClient(config)
-  const { data: { user }, error } = await supabase.auth.getUser()
-  if (error || !user) throw new Error(localized('سجّل الدخول بحساب أكاديمي حقيقي قبل حفظ الحصة.','Sign in with a real academy account before saving the class.'))
-  const identity = await resolveAcademyIdentity(supabase, user, config)
-  activeAuthUserId = identity.authUserId
-  lastAuthError = null
-  return identity
+  if (!config) throw new Error(localized('المزامنة التعليمية غير مهيأة.','Academy sync is not configured.'))
+  const { data: { user }, error } = await getClient(config).auth.getUser()
+  if (error || !user) throw new Error(localized('سجّل الدخول بحساب أكاديمي حقيقي.','Sign in with a real academy account.'))
+  activeAuthUserId = user.id
+  return user.id
 }
 
 export type AcademyQuranPosition = {
