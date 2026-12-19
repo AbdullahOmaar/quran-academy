@@ -23,7 +23,7 @@ export function isUpcomingSessionAt(session:Pick<SessionRecord,'status'>,start:n
  if(session.status!=='planned'&&session.status!=='active')return false;
  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return false;
  // Keep a scheduled class visible throughout its booked window, even if the teacher's active status has not reached the student's refreshed snapshot yet.
- return session.status==='planned'?now<end:start<=now&&end>now;
+ return end>now&&(session.status==='planned'||start<=now);
 }
 export function getUpcomingSessions(sessions:SessionRecord[],now=Date.now()){
  return sessions.filter(session=>isUpcomingSessionAt(session,sessionStartEpoch(session),sessionEndEpoch(session),now))
