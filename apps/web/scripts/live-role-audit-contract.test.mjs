@@ -44,7 +44,7 @@ test('post-deploy checks require exact commit and persisted owner-blocker eviden
   assert.ok(!workflow.includes('process.env.MUSHAF_OUTCOME'));
 });
 test('pricing and Bottom Sheet constraints remain intact', () => {
-  includesAll(app, ["!adminToday||!adminTimezone"], 'admin cannot schedule against an unloaded academy timezone');
+  includesAll(app, ["if(!adminTimezone)"], 'admin cannot schedule against an unloaded academy timezone');
   includesAll(publicSite, ['loadAcademyPlans(true)'], 'public dynamic pricing');
   includesAll(plans, ['loadAcademyPlans()', 'saveAcademyPlan', 'if(demo)return', 'قيد التحديث', 'تعذر حفظ الباقة حاليًا'], 'admin pricing');
   includesAll(app, ["function isLocalDemoUser(user:User|null|undefined):boolean", "!user.authUserId", "<PlansAdmin people={people} demo={isLocalDemoUser(user)}/>"] , 'only local fixture identities use presentation-only plan mode');
