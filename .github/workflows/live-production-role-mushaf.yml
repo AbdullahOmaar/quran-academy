@@ -115,7 +115,7 @@ jobs:
         run: node scripts/live-real-class-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
@@ -141,7 +141,7 @@ jobs:
         run: node scripts/live-lesson-assessment-e2e.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
@@ -156,7 +156,7 @@ jobs:
         run: node scripts/live-mushaf-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
