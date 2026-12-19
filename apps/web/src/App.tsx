@@ -1226,7 +1226,7 @@ function SessionDetailPage({user,session,setSessions,assessments,setAssessments,
  const latest=relatedAssessments[0];
  if(!mine)return <Empty title={uiText('الحصة غير متاحة لحسابك','This class is not available to your account')} desc={uiText('تأكد من أنك مرتبط بهذه الحصة.','Confirm that you are assigned to this class.')}/>;
  return <>
-  <div className="lesson-detail-page">
+  <div className="lesson-detail-page nusuk-sample">
    <Link className="lesson-back-link" to={isAdmin?'/admin?tab=sessions':isTeacher?'/teacher?tab=calendar':'/student?tab=classes'}><ArrowLeft size={16}/>{uiText('العودة للحصص','Back to classes')}</Link>
    <header className="lesson-detail-hero"><span className="eyebrow">{isAdmin?uiText('مساحة الإدارة','Administration workspace'):isTeacher?uiText('مساحة المعلم','Teacher workspace'):uiText('مساحة الطالب','Student workspace')}</span><h1>{safeSessionText(session.title,uiText('الحصة','Class'))}</h1><p>{sessionDateLabel(session.date)} · {formatTime(session.time)} · {formatLocaleDigits(session.duration)} {uiText('دقيقة','min')}</p><span className={`status ${session.status==='completed'?'done':session.status==='active'?'pending':''}`}>{sessionStatusLabel(session.status)}</span></header>
    {!isAdmin&&<Suspense fallback={<WirdMushafLoader label={uiText('جارٍ تجهيز المصحف…','Preparing the reader…')} compact/>}><LiveMushafPanel sessionId={session.id} teacherId={session.teacherId} role={isTeacher?'teacher':'student'} sessionStatus={session.status}/></Suspense>}
