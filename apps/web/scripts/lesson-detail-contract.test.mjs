@@ -251,7 +251,7 @@ test('authenticated lesson lifecycle never reports local-only start/finish as sa
  assert.match(app,/if\(!session\|\|!canSimulateLifecycle/);
  assert.match(app,/const canSimulateLifecycle=Boolean\(session&&actor\.role==='teacher'&&personReferenceMatches\(session\.teacher,session\.teacherId,actor\.id,'معلم',people\)&&isLocalDemoUser\(actor\)&&!serverBacked\)/);
  assert.match(app,/quick-lifecycle-coming-soon/);
- assert.equal((app.match(/serverBacked=\{Boolean\(user\.authUserId\)&&isAcademyAuthConfigured\(\)\}/g)||[]).length,2);
+ assert.equal((app.match(/serverBacked=\{Boolean\(user\.authUserId\)&&isAcademyAuthConfigured\(\)\}/g)||[]).length,1,'only the canonical lesson detail supplies the server-backed mode');
  assert.doesNotMatch(app,/serverBacked=\{isAcademyAuthConfigured\(\)&&!isAcademyDemoMode\(\)\}/);
  assert.match(liveClassProof,/teacherStartAction='coming_soon'/);
  assert.match(liveClassProof,/teacherStarted=false/);
