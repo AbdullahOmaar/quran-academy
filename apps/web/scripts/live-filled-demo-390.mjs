@@ -303,6 +303,9 @@ async function verifyLiveLesson(role,identity){
    return {role:role.key,status:'passed_with_owner_blocker',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,demoSessionRows:demoSessions.length,ownerBlockers:['BLOCKED-OWNER: '+reason+' Owner must assign or provide one real academy session for this account before the live lesson journey can be verified.']};
   }
   if(role.key==='teacher'&&realSessions.length){
+   // Session lifecycle, attendance and recitation are owned only by the canonical lesson detail route.
+   await navigateWithinAuthenticatedApp('/teacher/session/'+encodeURIComponent(realSessions[0].id));
+   await page.locator('.lesson-detail-page').waitFor({state:'visible',timeout:12000});
    const selector=page.locator('.teacher-quick-actions .quick-session-select select').first();
    await selector.selectOption(realSessions[0].id);
    await page.waitForFunction(id=>document.querySelector('.teacher-quick-actions .quick-session-select select')?.value===id,realSessions[0].id);
