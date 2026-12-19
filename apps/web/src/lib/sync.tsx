@@ -1289,7 +1289,7 @@ export type LearningPlanDay = {
  id:string; planId:string; planDate:string; plannedAmount:number; completedAmount:number;
  status:'planned'|'completed'|'rescheduled'|'skipped'; rescheduledTo:string|null; learnerNote:string|null; sessionId:string|null; assessmentId:string|null;
 };
-export type LearningAssessment = {id:string;studentId:string;teacherId:string;createdAt:string;overallScore:number|null};
+export type LearningAssessment = {id:string;studentId:string;teacherId:string;createdAt:string;overallScore:number|null;sessionId?:string|null};
 export type HalaqaLearningProgress={halaqaId:string;halaqaName:string;studentId:string;attendanceTotal:number;attendancePresent:number;assessmentCount:number;plannedWirdDays:number;completedWirdDays:number;errorCount:number};
 export type LearningAssessmentError = {
  id:string;assessmentId:string;surahId:number|null;ayahNumber:number|null;category:string;
@@ -1341,10 +1341,10 @@ export async function saveLearningPlanDay(input:{planId:string;planDate:string;p
 }
 export async function loadLearningAssessments(studentId?:string):Promise<LearningAssessment[]>{
  const {client,academyId}=getLearningContext();let query=client.from('recitation_assessments')
-  .select('id,student_id,teacher_id,created_at,overall_score').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(200);
+  .select('id,student_id,teacher_id,created_at,overall_score,learning_records!inner(session_id)').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(200);
  if(studentId)query=query.eq('student_id',studentId);
  const {data,error}=await query;if(error)throw new Error(error.message);
- return (data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,createdAt:r.created_at,overallScore:r.overall_score===null?null:Number(r.overall_score)}));
+ return (data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,createdAt:r.created_at,overallScore:r.overall_score===null?null:Number(r.overall_score),sessionId:r.learning_records?.session_id||null}));
 }
 export async function loadLearningAssessmentErrors(studentId?:string):Promise<LearningAssessmentError[]>{
  const {client,academyId}=getLearningContext();
