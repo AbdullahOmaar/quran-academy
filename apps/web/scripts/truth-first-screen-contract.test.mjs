@@ -37,7 +37,7 @@ test('meeting states use understandable schedule and link copy', () => {
   for (const label of ['الرابط يظهر قبل الحصة بـ15 دقيقة','حصة حضورية','بانتظار رابط المعلم','انضم الآن']) {
     assert.ok(app.includes(label), 'Missing meeting state: ' + label);
   }
-  assert.match(app, /const meetingStatus=meetingStateLabel/);
+  assert.match(app, /const label=session\.mode==='in_person'\?meetingStateLabel\(session,verification,role==='admin'\):role==='admin'\?uiText\('متابعة حالة الاجتماع فقط','Meeting status only'\):meetingStateLabel\(session,verification,false\)/);
   assert.match(app, /role!=='admin'&&canJoinSession/);
 });
 
