@@ -194,6 +194,10 @@ try {
           const details = document.querySelector('.person-profile-card .person-profile-actions-disclosure');
           return Boolean(details?.open && details.querySelector('.person-username-editor') && details.querySelector('.person-actions'));
         }, null, { timeout: 5000 });
+        await restoredCard.locator('.person-username-editor').waitFor({ state: 'visible', timeout: 5000 });
+        const independentActions = restoredCard.locator('.person-actions button');
+        if (await independentActions.count() < 2) throw new Error('Admin account actions must retain separate enable/disable and copy-email controls.');
+        await independentActions.first().waitFor({ state: 'visible', timeout: 5000 });
         if (!(await accountActions.evaluate(element => element.open))) throw new Error('Admin account actions disclosure did not remain open after returning from the profile.');
         // The scoped academy directory intentionally omits email addresses; an empty
         // .person-email node is not a visibility contract. Verify the controls that are
