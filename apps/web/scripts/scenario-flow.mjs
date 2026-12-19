@@ -408,7 +408,7 @@ try{
  await page.goto(origin+'/teacher?tab=students',{waitUntil:'domcontentloaded'});
  await check('Student card opens the real academic and social profile; assessment remains a separate action',async()=>{
   const card=page.locator('.student-profile-card').first();
-  await card.locator('.student-profile-average').click();
+  await card.locator('.student-profile-card-hit').click();
   await page.locator('.fb-profile').waitFor({state:'visible'});
   await page.getByRole('heading',{name:'يوسف محمد'}).waitFor();
   if(await page.locator('.student-profile-view').count())throw new Error('The obsolete intermediate student profile page must be removed.');
