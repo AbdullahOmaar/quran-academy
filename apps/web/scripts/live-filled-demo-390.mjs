@@ -312,14 +312,11 @@ async function verifyLiveLesson(role,identity){
    if(startAt){
     const day=new Intl.NumberFormat('ar-EG',{useGrouping:false}).format(Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'numeric'}).format(new Date(startAt))));
     const dayButton=page.locator('.calendar-grid button').filter({hasText:day}).first();
-    if(await dayButton.count()){await dayButton.click();await page.waitForFunction(()=>document.querySelector('.calendar-day-heading')?.innerText.includes('حصة'));}
+    if(await dayButton.count()){await dayButton.click();await page.waitForFunction(day=>document.querySelector('.calendar-day-heading')?.innerText.includes(day),day,{timeout:12000});}
    }
   }
-  let visibleLesson=null;
-  for(const row of realSessions){
-   const candidate=page.getByText(row.title,{exact:false}).first();
-   if(await candidate.count()&&await candidate.isVisible()){visibleLesson=row;break}
-  }
+  const visibleText=await page.locator('body').innerText();
+  const visibleLesson=realSessions.find(row=>visibleText.includes(row.title))||null;
   if(!visibleLesson){
    const pageEvidence=await page.evaluate(()=>({path:location.pathname+location.search,heading:document.querySelector('h1')?.innerText||'',body:document.body.innerText.slice(0,1400)}));
    throw new Error('Assigned non-demo session is not visible after selecting its scheduled date/session: '+JSON.stringify({role:role.key,assignedRows:realSessions.length,titles:realSessions.map(row=>row.title),pageEvidence}));
