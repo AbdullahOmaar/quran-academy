@@ -1374,6 +1374,65 @@ export async function createLearningAssessmentError(input:{assessmentId:string;s
   if(noteError)throw new Error(noteError.message);
  }
 }
+export type DailyLearningExercise={id:string;studentId:string;teacherId:string;assessmentId:string;assessmentErrorId:string;title:string;instructions:string;status:'draft'|'approved';createdAt:string;approvedAt:string|null};
+export type DailyExerciseCompletion={id:string;exerciseId:string;studentId:string;note:string|null;completedAt:string};
+export async function loadDailyLearningExercises(studentId?:string):Promise<DailyLearningExercise[]>{
+ const {client,academyId}=getLearningContext();await waitForAcademyAuthSession();
+ const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('سجّل الدخول لعرض التمرين اليومي.','Sign in to view daily practice.'));
+ let query=client.from('daily_learning_exercises').select('id,student_id,teacher_id,assessment_id,assessment_error_id,title,instructions,status,created_at,approved_at')
+  .eq('academy_id',academyId).order('created_at',{ascending:false}).limit(100);
+ if(studentId)query=query.eq('student_id',studentId);
+ const {data,error}=await query;if(error)throw new Error(error.message);
+ return (data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,assessmentId:r.assessment_id,assessmentErrorId:r.assessment_error_id,
+  title:r.title,instructions:r.instructions,status:r.status,createdAt:r.created_at,approvedAt:r.approved_at}));
+}
+export async function loadDailyExerciseCompletions(exerciseIds:string[]):Promise<DailyExerciseCompletion[]>{
+ if(!exerciseIds.length)return [];
+ const {client,academyId}=getLearningContext();await waitForAcademyAuthSession();
+ const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('سجّل الدخول لعرض إنجاز التمرين.','Sign in to view practice completion.'));
+ const {data,error}=await client.from('daily_exercise_completions').select('id,exercise_id,student_id,note,completed_at')
+  .eq('academy_id',academyId).in('exercise_id',exerciseIds).order('completed_at',{ascending:false});
+ if(error)throw new Error(error.message);
+ return (data||[]).map((r:any)=>({id:r.id,exerciseId:r.exercise_id,studentId:r.student_id,note:r.note,completedAt:r.completed_at}));
+}
+export async function saveDailyLearningExercise(input:{id?:string;studentId:string;teacherId:string;assessmentId:string;assessmentErrorId:string;title:string;instructions:string}):Promise<string>{
+ const {client,academyId}=getLearningContext();await waitForAcademyAuthSession();
+ const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const title=input.title.trim(),instructions=input.instructions.trim();
+ if(!input.studentId||!input.teacherId||!input.assessmentId||!input.assessmentErrorId||!title||title.length>120||!instructions||instructions.length>1200)
+  throw new Error(localized('راجع عنوان التمرين وخطواته والتقييم والخطأ المرتبط.','Check the exercise title, instructions, assessment and linked error.'));
+ const values={academy_id:academyId,student_id:input.studentId,teacher_id:input.teacherId,assessment_id:input.assessmentId,
+  assessment_error_id:input.assessmentErrorId,title,instructions,status:'draft',approved_by:null,approved_at:null};
+ if(input.id){
+  const {data,error}=await client.from('daily_learning_exercises').update(values).eq('academy_id',academyId).eq('id',input.id).select('id').single();
+  if(error||!data?.id)throw new Error(error?.message||localized('تعذر تحديث مسودة التمرين.','Could not update the exercise draft.'));
+  return String(data.id);
+ }
+ const {data,error}=await client.from('daily_learning_exercises').insert({...values,created_by:user.id}).select('id').single();
+ if(error||!data?.id)throw new Error(error?.message||localized('تعذر حفظ مسودة التمرين.','Could not save the exercise draft.'));
+ return String(data.id);
+}
+export async function approveDailyLearningExercise(exerciseId:string):Promise<void>{
+ const {client,academyId}=getLearningContext();await waitForAcademyAuthSession();
+ const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('سجّل الدخول لاعتماد التمرين.','Sign in to approve the exercise.'));
+ const {data,error}=await client.from('daily_learning_exercises').update({status:'approved',approved_by:user.id,approved_at:new Date().toISOString()})
+  .eq('academy_id',academyId).eq('id',exerciseId).eq('status','draft').select('id').single();
+ if(error||!data?.id)throw new Error(error?.message||localized('تعذر اعتماد التمرين أو أنه لم يعد مسودة.','Could not approve the exercise or it is no longer a draft.'));
+}
+export async function completeDailyLearningExercise(input:{exerciseId:string;studentId:string;note:string}):Promise<void>{
+ const {client,academyId}=getLearningContext();await waitForAcademyAuthSession();
+ const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user)throw new Error(localized('سجّل الدخول لتسجيل إنجاز التمرين.','Sign in to record practice completion.'));
+ const note=input.note.trim();if(note.length>500)throw new Error(localized('الملاحظة أطول من الحد المسموح.','The note exceeds the allowed length.'));
+ const {error}=await client.from('daily_exercise_completions').upsert({academy_id:academyId,exercise_id:input.exerciseId,student_id:input.studentId,
+  note:note||null,completed_at:new Date().toISOString()},{onConflict:'academy_id,exercise_id,student_id'});
+ if(error)throw new Error(error.message||localized('تعذر تسجيل إنجاز التمرين.','Could not record practice completion.'));
+}
+
 const HOMEWORK_FILE_TYPES=new Set(['audio/mpeg','audio/mp4','audio/wav','audio/webm','image/jpeg','image/png','image/webp','application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document']);
 export async function loadHomeworkPrivateAttachments(assignmentId:string):Promise<HomeworkPrivateAttachment[]>{
  const {client,academyId}=getLearningContext();const {data,error}=await client.from('homework_attachments')
