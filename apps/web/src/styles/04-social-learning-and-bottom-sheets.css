@@ -64,7 +64,7 @@ body[data-theme="dark"] .feature-coming-soon{background:#263b32;border-color:#40
 .lesson-detail-hero p{margin:0;color:var(--muted,#7b8a80);font-size:13px}
 .lesson-detail-hero .status{justify-self:start}
 .lesson-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
-.lesson-detail-card{min-width:0;padding:20px;border:1px solid var(--card-border,#e5e9e2);border-radius:18px;background:var(--card-bg,#fff);color:var(--card-text,#29463a)}
+.lesson-detail-card{min-width:0;padding:20px;border:1px solid var(--card-border,#e5e9e2);border-radius:18px;background:var(--card-bg,#fff);color:var(--card-text)}
 .lesson-detail-card h2{margin:0 0 16px;font-size:15px}
 .lesson-detail-card dl{display:grid;gap:12px;margin:0}
 .lesson-detail-card dl>div{display:flex;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid var(--card-border,#edf0eb)}
