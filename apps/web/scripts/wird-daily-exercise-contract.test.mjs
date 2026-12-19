@@ -1,0 +1,17 @@
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const panel=readFileSync('src/LearningLoopPanel.tsx','utf8');
+const service=readFileSync('src/lib/sync-learning.ts','utf8');
+const app=readFileSync('src/App.tsx','utf8');
+assert.match(panel,/errors\.filter\(item=>assessments\.some\(assessment=>assessment\.id===item\.assessmentId&&assessment\.studentId===exerciseTargetId\)\)/);
+assert.match(panel,/item\.repeatCount>1/);
+assert.match(panel,/exerciseSource\.correctionPlan/);
+assert.match(panel,/saveLearningHomework\(\{studentId:exerciseStudentId,teacherId:user\.id,title:exerciseTitle,instructions:exerciseInstructions,dueAtLocal:exerciseDue\}\)/);
+assert.match(panel,/const key='ward-loop1304-learning-v1'/);
+assert.match(panel,/existingDailyExercise/);
+assert.match(panel,/#homework-/);
+assert.match(panel,/data-os223-presentation="sheet"/);
+assert.match(service,/export async function saveLearningHomework/);
+assert.match(service,/academyLocalDateTimeToUtc\(input\.dueAtLocal,academy\?\.timezone\|\|'UTC'\)/);
+assert.match(app,/serverBacked=\{Boolean\(user\.authUserId\)&&isAcademyAuthConfigured\(\)\}/);
+console.log('WIRD daily practice derivation, teacher approval and existing homework submission contracts passed');

@@ -250,7 +250,8 @@ test('authenticated lesson lifecycle never reports local-only start/finish as sa
  assert.match(app,/serverBacked\?:boolean/);
  assert.match(app,/if\(serverBacked\|\|!session/);
  assert.match(app,/quick-lifecycle-coming-soon/);
- assert.match(app,/serverBacked=\{isAcademyAuthConfigured\(\)&&!isAcademyDemoMode\(\)\}/);
+ assert.equal((app.match(/serverBacked=\{Boolean\(user\.authUserId\)&&isAcademyAuthConfigured\(\)\}/g)||[]).length,2);
+ assert.doesNotMatch(app,/serverBacked=\{isAcademyAuthConfigured\(\)&&!isAcademyDemoMode\(\)\}/);
  assert.match(liveClassProof,/teacherStartAction='coming_soon'/);
  assert.match(liveClassProof,/teacherStarted=false/);
  assert.doesNotMatch(liveClassProof,/quick\.getByText\(\/الحصة جارية الآن\|Class in progress\//);

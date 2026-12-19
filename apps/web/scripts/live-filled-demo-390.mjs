@@ -302,14 +302,32 @@ async function verifyLiveLesson(role,identity){
    await capture(role.key+'-lesson-owner-blocker-ar-390');
    return {role:role.key,status:'passed_with_owner_blocker',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,demoSessionRows:demoSessions.length,ownerBlockers:['BLOCKED-OWNER: '+reason+' Owner must assign or provide one real academy session for this account before the live lesson journey can be verified.']};
   }
-  let visibleLesson=null;
-  for(const row of realSessions){
-   const candidate=page.getByText(row.title,{exact:false}).first();
-   if(await candidate.count()&&await candidate.isVisible()){visibleLesson=row;break}
+  if(role.key==='teacher'&&realSessions.length){
+   const selector=page.locator('.teacher-quick-actions .quick-session-select select').first();
+   await selector.selectOption(realSessions[0].id);
+   await page.waitForFunction(id=>document.querySelector('.teacher-quick-actions .quick-session-select select')?.value===id,realSessions[0].id);
   }
+  if(role.key==='student'&&realSessions.length){
+   const startAt=realSessions[0].starts_at||realSessions[0].start_at;
+   if(startAt){
+    const day=new Intl.NumberFormat('ar-EG',{useGrouping:false}).format(Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'numeric'}).format(new Date(startAt))));
+    const dayButton=page.locator('.calendar-grid button').filter({hasText:day}).first();
+    if(await dayButton.count()){
+     await dayButton.click();
+     // Selecting a date in the month grid does not switch the calendar to day view.
+     // Switch explicitly before waiting for the day heading; otherwise the selector
+     // waits for an element that cannot exist in month view.
+     const dayView=page.locator('.calendar-view-tabs button').filter({hasText:/يومي|Day/}).first();
+     if(await dayView.count()&&!(await dayView.evaluate(node=>node.classList.contains('active'))))await dayView.click();
+     await page.locator('.calendar-day-heading').waitFor({state:'visible',timeout:12000});
+    }
+   }
+  }
+  const visibleText=await page.locator('body').innerText();
+  const visibleLesson=realSessions.find(row=>visibleText.includes(row.title))||null;
   if(!visibleLesson){
    const pageEvidence=await page.evaluate(()=>({path:location.pathname+location.search,heading:document.querySelector('h1')?.innerText||'',body:document.body.innerText.slice(0,1400)}));
-   throw new Error('Supabase returned non-demo sessions assigned to this role, but none of their titles are rendered in the role lesson view: '+JSON.stringify({role:role.key,assignedRows:realSessions.length,titles:realSessions.map(row=>row.title),pageEvidence}));
+   throw new Error('Assigned non-demo session is not visible after selecting its scheduled date/session: '+JSON.stringify({role:role.key,assignedRows:realSessions.length,titles:realSessions.map(row=>row.title),pageEvidence}));
   }
   const lesson=visibleLesson;
   const result={role:role.key,status:'passed',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,visibleTitle:lesson.title,lessonId:lesson.id};
@@ -342,7 +360,22 @@ async function verifyLiveLesson(role,identity){
   await navigateWithinAuthenticatedApp('/'+role.key+'/session/'+lesson.id);
   await page.locator('.lesson-detail-hero').waitFor({state:'visible'});
   const lessonDetailText=await page.locator('.lesson-detail-hero').innerText();
-  if(!lessonDetailText.includes(lesson.title))throw new Error(role.key+' opened a session route, but the lesson title is not rendered in the actual lesson detail.');
+  const renderedTitle=(await page.locator('.lesson-detail-hero h1').innerText()).trim();
+  const knownEnglishTitles={
+   'حفظ ومراجعة سورة البقرة':'Memorization and review of Surah Al-Baqarah',
+   'مراجعة جزء عمّ':'Review of Juz Amma',
+   'تصحيح التلاوة وأحكام النون الساكنة':'Quran recitation and Noon Sakinah rules',
+   'تسميع سورة الكهف':'Recitation of Surah Al-Kahf',
+   'حفظ سورة يس':'Memorization of Surah Ya-Sin',
+   'مراجعة سورة الفاتحة وأوائل البقرة':'Review of Al-Fatihah and the beginning of Al-Baqarah',
+   'تسميع جزء تبارك':'Recitation of Juz Tabarak',
+   'إتقان مخارج الحروف':'Mastering Arabic letter articulation',
+   'مراجعة وتثبيت الحفظ':'Review and reinforcement of memorization'
+  };
+  const normalizeTitle=value=>String(value||'').normalize('NFKC').replace(/[٠-٩]/g,digit=>'٠١٢٣٤٥٦٧٨٩'.indexOf(digit).toString()).replace(/\s+/g,' ').trim();
+  const expectedTitles=[lesson.title,knownEnglishTitles[lesson.title]].filter(Boolean).map(normalizeTitle);
+  if(!renderedTitle||!expectedTitles.includes(normalizeTitle(renderedTitle)))
+   throw new Error(role.key+' opened a session route, but its rendered title does not match the authenticated session row: '+JSON.stringify({sessionId:lesson.id,expected:expectedTitles,renderedTitle,hero:lessonDetailText.slice(0,600),route:page.url()}));
   if(role.key==='teacher'){
    const errorTrigger=page.getByRole('button',{name:/تسجيل خطأ تسميع|Record recitation error/}).first();
    // SessionRecitationErrorForm is lazy-loaded inside the lesson route; wait for its trigger instead of racing the Suspense boundary.
