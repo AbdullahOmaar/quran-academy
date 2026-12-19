@@ -73,8 +73,8 @@ async function refreshRoleWorkspace(role,expectedIdentity,expectedSessionId){
  await page.waitForTimeout(2600);
  const sessionsReadback=page.waitForResponse(response=>{
   if(!response.url().includes('/rest/v1/sessions?')||response.request().method()!=='GET')return false;
-  const token=(response.request().headers().authorization||'').replace(/^Bearer\\s+/i,'').split('.')[1];
-  try{return JSON.parse(Buffer.from(token,'base64url').toString('utf8')).sub===expectedIdentity.userId}catch{return false}
+  const token=(response.request().headers().authorization||'').split(' ').pop();
+  try{return JSON.parse(Buffer.from(token.split('.')[1],'base64url').toString('utf8')).sub===expectedIdentity.userId}catch{return false}
  },{timeout:60000});
  await page.evaluate(()=>window.dispatchEvent(new Event('ward-workspace-refresh')));
  await waitForWorkspaceReady(page,role,true);
