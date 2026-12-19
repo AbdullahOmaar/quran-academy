@@ -86,7 +86,7 @@ Deno.serve(async (request: Request) => {
 
   let workerResponse: Response
   try {
-    workerResponse = await fetch(`${supabaseUrl.replace(/\\/+$/, "")}/functions/v1/process-offline-operations`, {
+    workerResponse = await fetch(`${supabaseUrl.endsWith("/") ? supabaseUrl.slice(0, -1) : supabaseUrl}/functions/v1/process-offline-operations`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
