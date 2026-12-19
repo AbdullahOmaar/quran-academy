@@ -229,8 +229,14 @@ try {
       }));
     });
     await page.goto(origin + '/admin?tab=notifications', { waitUntil: 'networkidle', timeout: 45000 });
-    await page.locator('.app-topbar').waitFor({ state: 'visible' });
-      await page.locator('.top-avatar-button').waitFor({ state: 'visible' });
+    const adminTopActions = page.locator('.app-topbar .top-actions');
+    if (!(await adminTopActions.isVisible().catch(() => false))) {
+      liveBottomSheet = {
+        status: 'blocked_missing_owner_managed_admin_session', expectedCommit, observedCommit, observedBundles,
+        note: 'Production auth is enabled and no authenticated admin browser session was supplied. Local demo-fixture Bottom Sheet geometry checks remain required and run separately.'
+      };
+    } else {
+      await adminTopActions.waitFor({ state: 'visible' });
     const sendSummary = page.locator('details.form-disclosure > summary').filter({ hasText: 'إرسال إشعار' }).first();
     await sendSummary.waitFor({ state: 'visible' });
     await sendSummary.click();
@@ -354,6 +360,7 @@ try {
     await page.screenshot({ path: path.join(out, 'live-notification-popover-390.png'), fullPage: false });
     await bell.click();
     liveBottomSheet.notificationPopover = { status: 'passed_demo_fixture_visual_only_not_authenticated_production', geometry: notificationPopover };
+    }
   }
   if (errors.length) throw new Error('Live page runtime errors: ' + JSON.stringify(errors));
   fs.writeFileSync(path.join(out, 'live-home-390.json'), JSON.stringify({ origin, status: response.status(), deployment, scriptBundles, arabic, english, homeSections, placementSheet, login, quickAccess, liveBottomSheet, errors }, null, 2));

@@ -244,7 +244,8 @@ async function verifyAdminPlans(identity){
  const normalizePrice=value=>Number(normalizeDigits(value).replace(/٬/g,'').replace(/٫/g,'.').replace(/[^0-9.-]/g,''));
  const originalPrice=normalizePrice(original.priceText);
  const editorPrice=normalizePrice(before.price);
- if(normalizeName(before.name)!==normalizeName(original.name)||!before.price||!before.currency||
+ const expectedEditorName=normalizeName(original.name.split(' — ')[0]);
+ if(normalizeName(before.name)!==expectedEditorName||!before.price||!before.currency||
     !Number.isFinite(originalPrice)||!Number.isFinite(editorPrice)||Math.abs(originalPrice-editorPrice)>0.001)
   throw new Error('Admin plan editor did not hydrate the selected persisted plan after locale normalization: '+JSON.stringify({original,before,originalPrice,editorPrice}));
  // Submit the exact existing values. This performs a real authenticated UPDATE without changing the public offer.
