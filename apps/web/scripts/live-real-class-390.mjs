@@ -54,6 +54,7 @@ try{
  await form.waitFor({state:'visible'});
  const studentSelect=form.getByLabel('الطالب');
  const teacherSelect=form.getByLabel('المعلم');
+ await pages.admin.screenshot({path:path.join(output,'admin-scheduling-form-390.png'),fullPage:true});
  await pages.admin.waitForFunction(()=>{const f=document.querySelector('form.admin-form');if(!f)return false;const labels=[...f.querySelectorAll('label')];const student=labels.find(x=>x.textContent.includes('الطالب'))?.querySelector('select');const teacher=labels.find(x=>x.textContent.includes('المعلم'))?.querySelector('select');return Boolean(student&&teacher&&student.options.length>0&&teacher.options.length>0)},null,{timeout:30000});
  const studentOption=await studentSelect.locator('option').evaluateAll(options=>options.find(option=>option.value)?.value||'');
  const teacherOption=await teacherSelect.locator('option').evaluateAll(options=>options.find(option=>option.value)?.value||'');
