@@ -6,7 +6,7 @@ import {
   broadcastAcademyQuranPosition, createLearningAssessmentError, createStudentLearningPlan, deleteHomeworkPrivateAttachment,
   loadHomeworkPrivateAttachments, loadLearningAssessmentErrors, loadLearningAssessments, loadAcademyDailyGoalDefault, saveAcademyDailyGoalDefault,
   loadLearningPlanDays, loadLearningSessions, loadLearningSessionOptions, loadHalaqaLearningProgress, loadMushafPositionCheckpoint, loadStudentLearningPlans, saveLearningPlanDay, saveMushafPositionCheckpoint,
-  subscribeAcademyQuranPosition, submitLearningHomework, uploadHomeworkPrivateAttachment,
+  subscribeAcademyQuranPosition, submitLearningHomework, uploadHomeworkPrivateAttachment, saveLearningHomework, academyLocalDateTimeToUtc,
   type AcademyQuranPosition, type AcademyQuranRealtimeStatus, type HomeworkPrivateAttachment, type LearningAssessment, type LearningAssessmentError,
   type LearningPlanDay, type LearningSessionSummary, type HalaqaLearningProgress, type MushafPositionCheckpoint, type StudentLearningPlan,
 } from './lib/sync'
@@ -46,6 +46,7 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
  useLanguage()
  const [plans,setPlans]=useState<StudentLearningPlan[]>([]),[days,setDays]=useState<LearningPlanDay[]>([]),[pendingPlanId,setPendingPlanId]=useState(''),[pendingPlanKey,setPendingPlanKey]=useState('')
  const [planSheetOpen,setPlanSheetOpen]=useState(false),[errorSheetOpen,setErrorSheetOpen]=useState(false)
+ const [exerciseSheetOpen,setExerciseSheetOpen]=useState(false),[exerciseStudentId,setExerciseStudentId]=useState(''),[exerciseTitle,setExerciseTitle]=useState(''),[exerciseInstructions,setExerciseInstructions]=useState(''),[exerciseDue,setExerciseDue]=useState('')
  const [assessments,setAssessments]=useState<LearningAssessment[]>([]),[errors,setErrors]=useState<LearningAssessmentError[]>([])
  const [attachments,setAttachments]=useState<HomeworkPrivateAttachment[]>([]),[selectedPlan,setSelectedPlan]=useState('')
  const [sessions,setSessions]=useState<LearningSessionSummary[]>([]),[sessionOptions,setSessionOptions]=useState<LearningSessionSummary[]>([]),[progress,setProgress]=useState<HalaqaLearningProgress[]>([]),[selectedSession,setSelectedSession]=useState('')
@@ -143,10 +144,41 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
  const todayKey=academyTimezone?academyDateKey(new Date(),academyTimezone):''
  const canManage=user.role!=='student'
  const canRecordError=user.role==='teacher'
+ const exerciseTargetId=user.role==='student'?user.id:(exerciseStudentId||selectedPlanRecord?.studentId||students[0]?.id||'')
+ const exerciseSource=errors.filter(item=>assessments.some(assessment=>assessment.id===item.assessmentId&&assessment.studentId===exerciseTargetId)).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0]||null
+ const existingDailyExercise=visibleHomework.filter(item=>item.studentId===exerciseTargetId&&(item.title.startsWith('تمرين اليوم')||item.title.startsWith('Daily practice'))).sort((a,b)=>b.dueAt.localeCompare(a.dueAt))[0]||null
+ function openExerciseApproval(){
+  if(!exerciseSource||user.role!=='teacher')return
+  const place=ar('السورة','Surah')+' '+exerciseSource.surahId+' · '+ar('الآية','Ayah')+' '+exerciseSource.ayahNumber
+  setExerciseTitle(ar('تمرين اليوم: ','Daily practice: ')+place)
+  setExerciseInstructions([ar('راجع الموضع المحدد في آخر تقييم.','Review the passage identified in the latest assessment.'),exerciseSource.correctionPlan||ar('أعد تسميع الموضع بتركيز وسجّل ملاحظتك.','Recite the passage carefully and note your progress.'),exerciseSource.repeatCount>1?ar('الخطأ متكرر؛ أعد التدريب ثلاث مرات بهدوء.','This issue has recurred; practise the passage three times calmly.'):null].filter(Boolean).join(' '))
+  setExerciseStudentId(exerciseTargetId)
+  setExerciseDue('')
+  setExerciseSheetOpen(true)
+ }
+ async function approveDailyExercise(e:FormEvent){
+  e.preventDefault()
+  if(!exerciseStudentId||!exerciseTitle.trim()||!exerciseDue||user.role!=='teacher')return
+  await run(async()=>{
+   const timezone=academyTimezone||'UTC'
+   if(demo){
+    const key='ward-loop1304-learning-v1'
+    let store:{homework?:LearningHomework[]}={}
+    try{store=JSON.parse(localStorage.getItem(key)||'{}')}catch{store={}}
+    const item:LearningHomework={id:crypto.randomUUID(),studentId:exerciseStudentId,teacherId:user.id,title:exerciseTitle.trim(),instructions:exerciseInstructions.trim(),dueAt:academyLocalDateTimeToUtc(exerciseDue,timezone),academyTimezone:timezone,isLate:false,status:'assigned'}
+    localStorage.setItem(key,JSON.stringify({...store,homework:[item,...(store.homework||[])]}))
+   }else await saveLearningHomework({studentId:exerciseStudentId,teacherId:user.id,title:exerciseTitle,instructions:exerciseInstructions,dueAtLocal:exerciseDue})
+   setExerciseSheetOpen(false)
+   await onChanged()
+  })
+ }
  async function saveDefault(e:FormEvent){e.preventDefault();await run(async()=>{const value=defaultAmount.trim()===''?null:Number(defaultAmount);await saveAcademyDailyGoalDefault(value,value===null?null:defaultUnit);setAcademyDefault({amount:value,unit:value===null?null:defaultUnit})})}
  return <div style={{display:'grid',gap:14,minWidth:0}}>
   <header><h2 style={{fontSize:20,margin:0}}>{ar('حلقة التعلّم','Learning loop')}</h2><p style={{color:'var(--muted)',margin:'5px 0 0'}}>{ar('خطة واضحة، أخطاء قابلة للتصحيح، وواجبات محفوظة بأمان.','A clear plan, actionable recitation feedback and safely stored homework.')}</p></header>
   {problem&&<p role="status" className="form-error">{problem}</p>}{notice&&<p role="status" className="quick-success">{notice}</p>}
+  <Section title={ar('تمرين اليوم','Daily practice')}>
+   {user.role==='student'&&existingDailyExercise?<article style={{display:'grid',gap:7}}><b>{existingDailyExercise.title}</b>{existingDailyExercise.instructions&&<p style={{margin:0}}>{existingDailyExercise.instructions}</p>}<span className="status">{existingDailyExercise.status==='reviewed'?ar('اعتمده المعلم','Teacher approved'):existingDailyExercise.status==='needs_revision'?ar('مطلوب تعديل','Revision requested'):existingDailyExercise.status==='submitted'?ar('تم التسليم','Submitted'):ar('بانتظار إنجازك','Awaiting your practice')}</span><a className="plain-link" href={'#homework-'+existingDailyExercise.id}>{ar('افتح التمرين وسجّل إنجازك','Open the exercise and submit your work')}</a></article>:user.role==='student'?<p style={{margin:0,color:'var(--muted)'}}>{ar('لم يعتمد المعلم تمرينًا جديدًا بعد. سيظهر هنا بعد إسناده.','Your teacher has not approved a new practice task yet. It will appear here once assigned.')}</p>:user.role==='teacher'?<><p style={{margin:0,color:'var(--muted)'}}>{exerciseSource?ar('اقتراح مبني على أحدث خطأ مسجل للطالب؛ راجعه وعدّل نصه قبل إسناده.','Suggested from the learner latest recorded recitation error. Review and edit it before assigning.'):ar('لا يوجد خطأ مرتبط بتقييم حديث لهذا الطالب. سجّل التقييم والخطأ أولًا ليظهر اقتراح محدد.','No recent assessment-linked error is available for this learner yet. Record an assessment and error to generate a focused suggestion.')}</p><Label title={ar('الطالب','Student')}><select style={field} value={exerciseStudentId||exerciseTargetId} onChange={e=>setExerciseStudentId(e.target.value)}><option value="">{ar('اختر الطالب','Choose a student')}</option>{students.map(person=><option key={person.id} value={person.id}>{person.name}</option>)}</select></Label>{exerciseSource&&<><b>{ar('الموضع المقترح','Suggested passage')}: {ar('السورة','Surah')} {exerciseSource.surahId} · {ar('الآية','Ayah')} {exerciseSource.ayahNumber}</b><small>{ar('عدد مرات التكرار','Recorded repetitions')}: {exerciseSource.repeatCount}</small><button type="button" style={secondary} disabled={busy} onClick={openExerciseApproval}>{ar('مراجعة التمرين واعتماده','Review & approve exercise')}</button></>}{exerciseSheetOpen&&createPortal(<details open className="form-disclosure" data-os223-presentation="sheet" onToggle={event=>{if(!event.currentTarget.open)setExerciseSheetOpen(false)}}><summary>{ar('مراجعة التمرين اليومي','Review daily practice')}</summary><form className="assessment-sheet-form" onSubmit={approveDailyExercise} style={{display:'grid',gap:9}}><Label title={ar('عنوان التمرين','Exercise title')}><input style={field} value={exerciseTitle} onChange={e=>setExerciseTitle(e.target.value)} required maxLength={160}/></Label><Label title={ar('تعليمات التمرين','Practice instructions')}><textarea style={field} rows={3} value={exerciseInstructions} onChange={e=>setExerciseInstructions(e.target.value)} required/></Label><Label title={ar('موعد التسليم (بتوقيت الأكاديمية)','Due date (academy timezone)')}><input style={field} type="datetime-local" value={exerciseDue} onChange={e=>setExerciseDue(e.target.value)} required/></Label><button style={primary} disabled={busy||!exerciseStudentId||!exerciseDue}>{ar('اعتماد وإسناد التمرين','Approve & assign practice')}</button></form></details>,document.body)}</>:<p style={{margin:0,color:'var(--muted)'}}>{ar('تظهر اقتراحات التمارين بعد وجود تقييمات وأخطاء مسجلة.','Practice suggestions appear after assessments and recitation errors are recorded.')}</p>}
+  </Section>
   <Section title={ar('خطة الحفظ والمراجعة','Memorization & revision plan')}>
    {user.role==='admin'&&<form onSubmit={saveDefault} style={{display:'grid',gap:8,padding:12,border:'1px solid var(--line)',borderRadius:12}}><b>{ar('المقدار الافتراضي للأكاديمية','Academy default daily amount')}</b><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}><Label title={ar('المقدار (اتركه فارغًا لإلغاء الافتراضي)','Amount (leave blank to unset)')}><input style={field} type='number' min='1' step='1' value={defaultAmount} onChange={e=>setDefaultAmount(e.target.value)}/></Label><Label title={ar('الوحدة','Unit')}><select style={field} value={defaultUnit} onChange={e=>setDefaultUnit(e.target.value as typeof defaultUnit)}><option value='ayah'>{ar('آية','Ayah')}</option><option value='page'>{ar('صفحة','Page')}</option><option value='juz'>{ar('جزء','Juz')}</option><option value='minute'>{ar('دقيقة','Minute')}</option></select></Label></div><small style={{color:'var(--muted)'}}>{academyDefault.amount===null?ar('لا يوجد مقدار افتراضي معتمد حاليًا.','No academy default is currently configured.'):ar('المعتمد حاليًا','Current setting')+': '+academyDefault.amount+' '+ar(({ayah:'آية',page:'صفحة',juz:'جزء',minute:'دقيقة'} as const)[academyDefault.unit||'ayah'],({ayah:'Ayah',page:'Page',juz:'Juz',minute:'Minute'} as const)[academyDefault.unit||'ayah'])}</small><button style={secondary} disabled={busy}>{ar('حفظ إعداد الأكاديمية','Save academy setting')}</button></form>}
    {canManage&&<button type="button" style={secondary} onClick={()=>setPlanSheetOpen(true)}>{ar('إنشاء خطة لطالب','Create a student plan')}</button>}
