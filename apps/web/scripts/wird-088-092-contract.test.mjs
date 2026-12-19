@@ -22,11 +22,13 @@ const timezone=await compile(read('../src/lib/timezone.ts'),[
 const badge=await compile(read('../src/lib/notification-badge.ts'));
 const assessment=await compile(read('../src/lib/placement-assessment.ts'));
 
-test('WIRD-088 planned sessions switch off at the exact academy-local start boundary',()=>{
+test('WIRD-088 planned sessions stay visible throughout their booked window',()=>{
  const start=Date.parse('2026-12-18T09:00:00.000Z'),end=start+60*60*1000;
  assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,end,start-1),true);
- assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,end,start),false);
- assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,end,start+1),false);
+ assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,end,start),true);
+ assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,end,start+1),true);
+ assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,end,end-1),true);
+ assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,end,end),false);
 });
 
 test('WIRD-088 active sessions remain visible through end-minus-one but not at the exact end',()=>{
@@ -48,7 +50,9 @@ test('WIRD-088 start boundary is derived from the academy timezone, not the view
  assert.equal(academyStart,'2026-12-17T22:30:00.000Z');
  const start=Date.parse(academyStart),end=start+60*60*1000;
  assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,end,start-1),true);
- assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,end,start),false);
+ assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,end,start),true);
+ assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,end,end-1),true);
+ assert.equal(sessions.isUpcomingSessionAt({status:'planned'},start,end,end),false);
 });
 
 test('WIRD-089 notification badge is zero for empty, all-read, irrelevant, and not-ready states',()=>{

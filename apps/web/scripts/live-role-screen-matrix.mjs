@@ -45,8 +45,10 @@ async function ready(page) {
   await page.locator('.top-avatar-button').waitFor({ state: 'visible', timeout: 10000 });
   await page.waitForFunction(() => {
     const loader = document.querySelector('.academy-loader');
-    return !loader || getComputedStyle(loader).display === 'none' || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0';
-  }, null, { timeout: 20000 }).catch(() => {});
+    const state = document.querySelector('.workspace-state');
+    if (state?.classList.contains('is-error')) throw new Error('Authenticated workspace failed to load: ' + (state.innerText || '').slice(0, 300));
+    return (!loader || getComputedStyle(loader).display === 'none' || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0') && !state;
+  }, null, { timeout: 60000 });
 }
 async function navigateWithinAuthenticatedApp(page, target) {
   const url = new URL(target, origin);

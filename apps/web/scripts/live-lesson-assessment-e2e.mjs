@@ -42,10 +42,30 @@ async function login(role,width){
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'},{timeout:25000});
  return {page,userId:payload.user.id,email};
 }
+async function route(page,target){
+ await page.evaluate(path=>{history.pushState({},'',path);dispatchEvent(new PopStateEvent('popstate',{state:null}))},target);
+}
+async function ensureSessionLoaded(page,role,userId,sessionId){
+ await page.waitForTimeout(1200);
+ const responsePromise=page.waitForResponse(response=>{
+  if(!response.url().includes('/rest/v1/sessions?')||response.request().method()!=='GET')return false;
+  const token=(response.request().headers().authorization||'').split(' ').pop();
+  try{return JSON.parse(Buffer.from(token.split('.')[1],'base64url').toString('utf8')).sub===userId}catch{return false}
+ },{timeout:60000});
+ await page.evaluate(()=>window.dispatchEvent(new Event('ward-workspace-refresh')));
+ await page.waitForFunction(()=>Boolean(document.querySelector('.workspace-state')),null,{timeout:15000})
+  .catch(error=>{throw new Error(role+' workspace refresh did not enter loading state: '+error.message)});
+ const response=await responsePromise;
+ if(!response.ok())throw new Error(role+' authenticated sessions refresh returned HTTP '+response.status());
+ const rows=await response.json();
+ if(!Array.isArray(rows)||!rows.some(row=>row.id===sessionId))throw new Error(role+' authenticated sessions readback omitted the applied class: '+JSON.stringify({sessionId,rowCount:Array.isArray(rows)?rows.length:null}));
+ await page.waitForFunction(()=>!document.querySelector('.workspace-state'),null,{timeout:60000});
+}
 async function captureLesson(role,session,width){
  const {page,userId}=await login(role,width);
- // login() returns after the authenticated role workspace is ready; keep its in-memory session snapshot.
- await page.goto(origin+role.lesson(session.id),{waitUntil:'domcontentloaded'});
+ // Refresh the authenticated workspace and verify the session is in this account's RLS readback before routing.
+ await ensureSessionLoaded(page,role,userId,session.id);
+ await route(page,role.lesson(session.id));
  await page.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:25000});
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
  const facts=await page.evaluate(()=>({
@@ -54,7 +74,7 @@ async function captureLesson(role,session,width){
   status:document.querySelector('.lesson-detail-hero .status')?.textContent?.trim()||'',
   hasJoinState:Boolean(document.querySelector('.meeting-hidden-state')||document.querySelector('a[href*="meet.google"],a[href*="zoom.us"]')),
   teacherControls:Boolean(document.querySelector('.teacher-quick-actions')),
-  adminReadOnly:document.body.innerText.includes('حساب الإدارة يتابع حالة الاجتماع فقط')||document.body.innerText.includes('Administrators can monitor meeting status')
+  adminReadOnly:Boolean(document.querySelector('.meeting-state-card .meeting-hidden-state'))&&!document.querySelector('.meeting-state-card a.session-join-link')
  }));
  if(facts.viewport!==width||facts.documentWidth>width||!facts.title)fail(role.key+' lesson layout/content failed at '+width+': '+JSON.stringify(facts));
  if(role.key==='teacher'&&!facts.teacherControls)fail('Teacher lesson is missing recitation controls.');
@@ -65,25 +85,45 @@ async function captureLesson(role,session,width){
  evidence.screenshots.push(file);
  return {page,userId,facts,file};
 }
-async function appliedReceipt(page,operationId){
- return await new Promise((resolve,reject)=>{
-  const timeout=setTimeout(()=>{page.off('response',onResponse);reject(new Error('Timed out waiting for offline_operations status=applied for '+operationId));},35000);
-  const onResponse=async response=>{
-   const url=response.url();
-   if(!url.includes('/rest/v1/offline_operations')||!url.includes('client_operation_id=eq.'+operationId)||response.request().method()!=='GET')return;
-   try{
-    const body=await response.json();
-    const rows=Array.isArray(body)?body:[body];
-    const row=rows.find(item=>item?.client_operation_id===operationId);
-    if(row?.status==='applied'||row?.status==='synced'){
-     clearTimeout(timeout);page.off('response',onResponse);resolve({status:'applied',operationId,createdBy:row.created_by});
-    }else if(row?.status==='failed'||row?.status==='conflict'){
-     clearTimeout(timeout);page.off('response',onResponse);reject(new Error('Worker rejected recitation operation: '+JSON.stringify({status:row.status,error:row.last_error_message||row.error_message})));
-    }
-   }catch{}
-  };
-  page.on('response',onResponse);
- });
+async function appliedReceipt(operationId,actorUserId,requestContext,session,homeworkText){
+ if(!requestContext?.url||!requestContext?.headers?.authorization||!requestContext?.headers?.apikey)fail('Cannot verify recitation worker receipt: authenticated Supabase request context was not captured.');
+ const sourceUrl=new URL(requestContext.url);
+ const headers={apikey:requestContext.headers.apikey,authorization:requestContext.headers.authorization,accept:'application/json','accept-profile':'quran_academy'};
+ const operationUrl=new URL('/rest/v1/offline_operations',sourceUrl.origin);
+ operationUrl.searchParams.set('select','client_operation_id,operation_type,status,last_error_message,error_message,created_by');
+ operationUrl.searchParams.set('client_operation_id','eq.'+operationId);
+ operationUrl.searchParams.set('created_by','eq.'+actorUserId);
+ operationUrl.searchParams.set('operation_type','eq.recitation.submit');
+ const deadline=Date.now()+90000;
+ let lastStatus='not_read';
+ while(Date.now()<deadline){
+  const response=await fetch(operationUrl,{headers});
+  if(!response.ok)fail('Could not read recitation worker receipt: HTTP '+response.status);
+  const rows=await response.json();
+  const row=Array.isArray(rows)?rows.find(item=>item.client_operation_id===operationId&&item.operation_type==='recitation.submit'):null;
+  if(row?.status==='failed'||row?.status==='conflict')fail('Recitation was not applied: '+JSON.stringify({status:row.status,error:row.last_error_message||row.error_message||null}));
+  if(row?.status==='applied'){
+   const readRows=async(table,select)=>{
+    const url=new URL('/rest/v1/'+table,sourceUrl.origin);
+    url.searchParams.set('select',select);
+    url.searchParams.set('client_operation_id','eq.'+operationId);
+    const result=await fetch(url,{headers});
+    if(!result.ok)fail('Recitation applied but '+table+' readback failed: HTTP '+result.status);
+    return await result.json();
+   };
+   const learning=await readRows('learning_records','id,session_id,student_id,teacher_id,homework,client_operation_id');
+   const record=Array.isArray(learning)?learning.find(item=>item.session_id===session.id&&item.student_id===session.student_id):null;
+   if(!record?.id)fail('Recitation receipt is applied but the normalized session-linked learning record is missing.');
+   const assessments=await readRows('recitation_assessments','id,learning_record_id,memorization_score,tajweed_score,fluency_score,focus_score,homework,client_operation_id');
+   const assessment=Array.isArray(assessments)?assessments.find(item=>item.learning_record_id===record.id):null;
+   if(!assessment?.id)fail('Recitation receipt is applied but the normalized assessment row is missing.');
+   if(record.homework!==homeworkText||assessment.homework!==homeworkText)fail('Applied recitation did not persist identical homework on the linked learning record and assessment.');
+   return {status:'applied',operationId,sessionId:record.session_id,studentId:record.student_id,teacherId:record.teacher_id,learningRecordId:record.id,assessmentId:assessment.id,homework:homeworkText,scores:{memorization:assessment.memorization_score,tajweed:assessment.tajweed_score,fluency:assessment.fluency_score,focus:assessment.focus_score},serverReadback:true};
+  }
+  lastStatus=row?.status||'missing';
+  await new Promise(resolve=>setTimeout(resolve,1000));
+ }
+ fail('Timed out waiting for recitation.submit to reach applied; last status='+lastStatus);
 }
 async function saveTeacherAssessment(session,width){
  const result=await captureLesson(roles[1],session,width);
@@ -92,29 +132,36 @@ async function saveTeacherAssessment(session,width){
  await sheet.waitFor({state:'attached'});
  await sheet.locator('summary').click();
  await sheet.locator('.quick-recitation').waitFor({state:'visible'});
+ const surahInput=sheet.getByLabel(/السورة|Surah/).first();
+ await surahInput.fill('الفاتحة');
+ const verseInput=sheet.getByLabel(/الآيات|Verses/).first();
+ await verseInput.fill('الآيات ١–٥');
  const nav=page.locator('.mobile-bottom-nav');
  if(width===390){
   await nav.waitFor({state:'visible'});
   const geometry=await sheet.evaluate(el=>{
    const r=el.getBoundingClientRect(),n=document.querySelector('.mobile-bottom-nav')?.getBoundingClientRect(),body=el.querySelector('.lesson-sheet-body');
-   return {sheetBottom:r.bottom,navTop:n?.top,navVisible:!!n&&getComputedStyle(document.querySelector('.mobile-bottom-nav')).display!=='none',overflow:body?getComputedStyle(body).overflowY:null};
+   return {sheetBottom:r.bottom,navTop:n?.top,navVisible:!!n&&getComputedStyle(document.querySelector('.mobile-bottom-nav')).display!=='none',overflow:body?getComputedStyle(body).overflowY:null,bodyScrollHeight:body?.scrollHeight??0,bodyClientHeight:body?.clientHeight??0};
   });
-  if(!geometry.navVisible||geometry.sheetBottom>geometry.navTop-1||geometry.overflow!=='auto')fail('Recitation Bottom Sheet violates mobile navigation/scroll geometry: '+JSON.stringify(geometry));
+  const bodyOverflows=geometry.bodyScrollHeight>geometry.bodyClientHeight+1;
+  const bodyCanScroll=['auto','scroll'].includes(geometry.overflow);
+  if(!geometry.navVisible||geometry.sheetBottom>geometry.navTop-1||(bodyOverflows&&!bodyCanScroll))fail('Recitation Bottom Sheet violates mobile navigation/scroll geometry: '+JSON.stringify(geometry));
  }
  const selects=sheet.locator('.recitation-score-fields select');
  if(await selects.count()!==4)fail('Expected exactly four existing score dimensions in recitation form.');
  for(let i=0;i<4;i++)await selects.nth(i).selectOption('5');
  const note=sheet.locator('input[placeholder*="ملاحظة المعلم"],input[placeholder*="Teacher note"]').first();
  if(await note.count())await note.fill('Automated live QA '+new Date().toISOString());
+ const homeworkText='مراجعة الآيات 1–5';
  const homework=sheet.locator('input[placeholder*="الواجب القادم"],input[placeholder*="Next homework"]').first();
- if(await homework.count())await homework.fill('مراجعة الآيات 1–5');
+ if(await homework.count())await homework.fill(homeworkText);
  const requestPromise=new Promise(resolve=>{
   const onRequest=request=>{
    if(request.url().includes('/rest/v1/offline_operations')&&request.method()==='POST'){
     try{
      const raw=request.postDataJSON();const row=Array.isArray(raw)?raw[0]:raw;
      const id=row?.client_operation_id;
-     if(id){page.off('request',onRequest);resolve(id);}
+     if(id){page.off('request',onRequest);resolve({operationId:id,url:request.url(),headers:request.headers()});}
     }catch{}
    }
   };
@@ -124,8 +171,9 @@ async function saveTeacherAssessment(session,width){
  await save.waitFor({state:'visible'});
  if(await save.isDisabled())fail('Recitation save remained disabled after all four score values were selected.');
  await save.click();
- const operationId=await Promise.race([requestPromise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('No offline_operations insert was observed after clicking save.')),20000))]);
- const receipt=await appliedReceipt(page,operationId);
+ const requestContext=await Promise.race([requestPromise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('No offline_operations insert was observed after clicking save.')),20000))]);
+ const operationId=requestContext.operationId;
+ const receipt=await appliedReceipt(operationId,result.userId,requestContext,session,homeworkText);
  await page.getByText(/أكد الخادم حفظ العملية|server confirmed the operation was applied/i).waitFor({state:'visible',timeout:10000});
  const file='teacher-assessment-applied-'+width+'.png';
  await page.screenshot({path:path.join(out,file),fullPage:true});

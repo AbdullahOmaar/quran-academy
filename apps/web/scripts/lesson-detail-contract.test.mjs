@@ -11,7 +11,9 @@ const migrationTest=readFileSync(new URL('../../../supabase/tests/os209_meeting_
 const schemaWorkflow=readFileSync(new URL('../../../.github/workflows/database-schema.yml',import.meta.url),'utf8');
 const recitationForm=readFileSync(new URL('../src/SessionRecitationErrorForm.tsx',import.meta.url),'utf8');
 const liveClassProof=readFileSync(new URL('./live-real-class-390.mjs',import.meta.url),'utf8');
+const liveLessonAssessmentProof=readFileSync(new URL('./live-lesson-assessment-e2e.mjs',import.meta.url),'utf8');
 const liveFilledProof=readFileSync(new URL('./live-filled-demo-390.mjs',import.meta.url),'utf8');
+const liveProofWorkflow=readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml',import.meta.url),'utf8');
 const recitationVisual=readFileSync(new URL('./lesson-detail-visual.mjs',import.meta.url),'utf8');
 const main=readFileSync(new URL('../src/main.tsx',import.meta.url),'utf8');
 
@@ -32,7 +34,7 @@ test('upcoming-session ordering uses the canonical persisted UTC timestamps from
  assert.match(sync,/startsAt:s\.starts_at,endsAt:s\.ends_at/);
  assert.match(app,/date:sessionDate,time:sessionTime,startsAt,endsAt,duration:Number\(sessionDuration\)/);
  assert.match(app,/time:request\.proposedTime,startsAt,endsAt\}:s/);
- assert.match(sessionUtils,/session\.status==='planned'\?start>now:start<=now&&end>now/);
+ assert.match(sessionUtils,/return end>now&&\(session\.status==='planned'\|\|start<=now\)/);
 });
 test('class lists link into the dedicated role-specific lesson page',()=>{
  assert.ok(app.includes('to={\`/student/session/\${s.id}\`}'));
@@ -182,4 +184,34 @@ test('lesson target changes clear pending feedback and quick access remains thre
  const scenario=readFileSync(new URL('./scenario-flow.mjs',import.meta.url),'utf8');
  assert.match(scenario,/count!==3/);
  assert.match(scenario,/\['الطالب','المعلم','الأدمن'\]/);
+});
+
+test('live class scheduling reports form validation and auth state instead of a silent storage timeout',()=>{
+ assert.match(liveClassProof,/form-error/);
+ assert.match(liveClassProof,/Admin scheduling form rejected/);
+ assert.match(liveClassProof,/scheduleFormDiagnostics/);
+ assert.match(liveClassProof,/replace\(\/\[٠-٩\]\/g/);
+});
+
+test('live production proof can run from this PR against the currently deployed base commit',()=>{
+ assert.match(liveProofWorkflow,/pull_request:/);
+ assert.ok(liveProofWorkflow.includes("github.head_ref == 'fix/live-class-and-mushaf-evidence-2026-12-19'"));
+ assert.match(liveProofWorkflow,/github\.event\.pull_request\.base\.sha/);
+ assert.match(liveProofWorkflow,/ref: \$\{\{ github\.event_name == 'pull_request'/);
+ assert.match(liveProofWorkflow,/github\.event\.pull_request\.head\.sha/);
+});
+
+test('recitation defaults and live assessment use a surah seeded in the Quran catalogue',()=>{
+ assert.equal((app.match(/useState\('سورة الفاتحة'\)/g)||[]).length,2);
+ assert.doesNotMatch(app,/useState\('سورة البقرة'\)/);
+ assert.match(liveLessonAssessmentProof,/getByLabel\(\/السورة\|Surah\/\)/);
+ assert.match(liveLessonAssessmentProof,/fill\('الفاتحة'\)/);
+ assert.match(liveLessonAssessmentProof,/fill\('الآيات ١–٥'\)/);
+});
+
+test('admin lesson detail proves read-only meeting status without a join link',()=>{
+ const liveAssessment=readFileSync(new URL('./live-lesson-assessment-e2e.mjs',import.meta.url),'utf8');
+ assert.match(liveAssessment,/meeting-state-card \.meeting-hidden-state/);
+ assert.match(liveAssessment,/!document\.querySelector\('\.meeting-state-card a\.session-join-link'\)/);
+ assert.match(liveAssessment,/role\.key==='admin'&&!facts\.adminReadOnly/);
 });

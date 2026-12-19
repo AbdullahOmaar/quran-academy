@@ -1144,7 +1144,7 @@ export type AcademyWorkspaceSnapshot = {
  postponements:Array<{id:string;sessionId:string;student:string;studentId?:string;sessionTitle:string;originalDate:string;originalTime:string;proposedDate:string;proposedTime:string;reason:string;status:'pending'|'approved'|'rejected';reviewNote:string;createdAt:string}>;
  attendance:Array<{id:string;sessionId:string;student:string;studentId:string;status:'present'|'absent'|'late'|'excused';markedAt:string}>;
  learning:Array<{id:string;studentId:string;teacherId?:string;sessionId?:string;date:string;type:string;surahFrom:number;ayahFrom:number;surahTo:number;ayahTo:number;notes:string;homework:string;approvalStatus:'pending'|'approved'|'rejected';approvedAt?:string}>;
- assessments:Array<{id:string;studentId:string;teacherId:string;learningRecordId:string;overall:number|null;memorization:number|null;tajweed:number|null;fluency:number|null;focus:number|null;strengths:string;improvement:string;homework:string;createdAt:string;approvalStatus:'pending'|'approved'|'rejected'}>;
+ assessments:Array<{id:string;studentId:string;teacherId:string;learningRecordId:string;sessionId?:string;overall:number|null;memorization:number|null;tajweed:number|null;fluency:number|null;focus:number|null;strengths:string;improvement:string;homework:string;createdAt:string;approvalStatus:'pending'|'approved'|'rejected'}>;
  teacherReviews:Array<{id:string;studentId:string;teacherId:string;sessionId:string;rating:number;comment:string;isVisible:boolean;createdAt:string}>;
 };
 export * from './sync-public'
@@ -1160,7 +1160,7 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
   q('enrollments','id,student_id,halaqa_id,status,starts_on,ends_on'),
   q('sessions','id,halaqa_id,student_id,teacher_id,title,mode,status,starts_at,ends_at,meeting_provider'),
   q('attendance','id,session_id,student_id,status,marked_at'),
-  q('learning_records','id,student_id,teacher_id,record_type,surah_from,ayah_from,surah_to,ayah_to,notes,homework,created_at,approval_status'),
+  q('learning_records','id,student_id,teacher_id,session_id,record_type,surah_from,ayah_from,surah_to,ayah_to,notes,homework,created_at,approval_status'),
   q('recitation_assessments','id,learning_record_id,student_id,teacher_id,overall_score,memorization_score,tajweed_score,fluency_score,focus_score,strengths,improvement_notes,homework,created_at'),
   q('teacher_reviews','id,teacher_id,student_id,session_id,rating,comment,is_visible,created_at'),
   q('postponement_requests','id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at'),
@@ -1186,11 +1186,14 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
   return {id:s.id,title:s.title,studentId:s.student_id,student:personName.get(s.student_id)||localized('طالب','Student'),teacherId:s.teacher_id,teacher:personName.get(s.teacher_id)||localized('معلم','Teacher'),groupId:s.halaqa_id||undefined,date:localStart.date,time:localStart.time,startsAt:s.starts_at,endsAt:s.ends_at,duration:Math.max(1,Math.round((end.getTime()-start.getTime())/60000)),academyTimezone,mode:s.mode,meetingUrl:'',meetingProvider:s.meeting_provider,status:s.status};
  });
  const attendanceOut:AcademyWorkspaceSnapshot['attendance']=(attendance.data||[]).map((r:any)=>({id:r.id,sessionId:r.session_id,studentId:r.student_id,student:personName.get(r.student_id)||localized('طالب','Student'),status:r.status,markedAt:r.marked_at}));
- const learningOut:AcademyWorkspaceSnapshot['learning']=(learning.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id||undefined,date:r.created_at,type:r.record_type,surahFrom:r.surah_from,ayahFrom:r.ayah_from,surahTo:r.surah_to,ayahTo:r.ayah_to,notes:r.notes||'',homework:r.homework||'',approvalStatus:r.approval_status,approvedAt:r.approved_at||undefined}));
+ const learningOut:AcademyWorkspaceSnapshot['learning']=(learning.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id||undefined,sessionId:r.session_id||undefined,date:r.created_at,type:r.record_type,surahFrom:r.surah_from,ayahFrom:r.ayah_from,surahTo:r.surah_to,ayahTo:r.ayah_to,notes:r.notes||'',homework:r.homework||'',approvalStatus:r.approval_status,approvedAt:r.approved_at||undefined}));
  const learningById=new Map(learningOut.map(record=>[record.id,record]));
- const assessmentsOut:AcademyWorkspaceSnapshot['assessments']=(assessments.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,learningRecordId:r.learning_record_id,overall:r.overall_score,memorization:r.memorization_score,tajweed:r.tajweed_score,fluency:r.fluency_score,focus:r.focus_score,strengths:r.strengths||'',improvement:r.improvement_notes||'',homework:r.homework||'',createdAt:r.created_at,approvalStatus:learningById.get(r.learning_record_id)?.approvalStatus||'pending'}));
- const teacherReviewsOut:AcademyWorkspaceSnapshot['teacherReviews']=(teacherReviews.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,sessionId:r.session_id,rating:r.rating,comment:r.comment||'',isVisible:Boolean(r.is_visible),createdAt:r.created_at}));
  const sessionsById=new Map(sessionsOut.map(session=>[session.id,session]));
+ const assessmentsOut:AcademyWorkspaceSnapshot['assessments']=(assessments.data||[]).map((r:any)=>{
+  const learningRecord=learningById.get(r.learning_record_id);
+  return {id:r.id,studentId:r.student_id,teacherId:r.teacher_id,learningRecordId:r.learning_record_id,sessionId:learningRecord?.sessionId,overall:r.overall_score,memorization:r.memorization_score,tajweed:r.tajweed_score,fluency:r.fluency_score,focus:r.focus_score,strengths:r.strengths||'',improvement:r.improvement_notes||'',homework:r.homework||'',createdAt:r.created_at,approvalStatus:learningRecord?.approvalStatus||'pending'};
+ });
+ const teacherReviewsOut:AcademyWorkspaceSnapshot['teacherReviews']=(teacherReviews.data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,sessionId:r.session_id,rating:r.rating,comment:r.comment||'',isVisible:Boolean(r.is_visible),createdAt:r.created_at}));
  const peopleByAuthId=new Map(people.map(person=>[person.authUserId,person]));
  const postponementsOut:AcademyWorkspaceSnapshot['postponements']=(postponements.data||[]).map((r:any)=>{
   const session=sessionsById.get(r.session_id);

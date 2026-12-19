@@ -3,21 +3,23 @@ on:
   workflow_run:
     workflows: ["Deploy wirdacademy"]
     types: [completed]
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: wird-live-production-qa-${{ github.event.workflow_run.head_sha }}
+  group: wird-live-production-qa-shared-accounts
   cancel-in-progress: false
 jobs:
   live-production-qa:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    if: (github.event_name == 'pull_request' && github.head_ref == 'fix/live-class-and-mushaf-evidence-2026-12-19') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -32,7 +34,7 @@ jobs:
         run: node scripts/live-production-readiness.mjs
         working-directory: apps/web
         env:
-          CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
+          CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
       - name: Capture student, teacher and admin demo-mode visuals at 390px
         id: roles_390
@@ -113,6 +115,7 @@ jobs:
           const sessionId = evidence?.sessionId;
           if (!/^[0-9a-f-]{36}$/i.test(sessionId || '')) throw new Error('Fresh applied live class session ID is missing from evidence.');
           fs.appendFileSync(process.env.GITHUB_ENV, `LIVE_DEMO_MUSHAF_SESSION_ID=${sessionId}\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `session_id=${sessionId}\n`);
           NODE
       - name: Run authenticated live lesson and recitation assessment at 390px and 1440px
         id: live_lesson_assessment
@@ -128,7 +131,7 @@ jobs:
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
-          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ env.LIVE_DEMO_MUSHAF_SESSION_ID }}
+          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id }}
       - name: Prove same Quran word sync across independent teacher and student sessions
         id: mushaf_sync
         if: always() && steps.wait_live.outcome == 'success' && steps.live_real_class.outcome == 'success'
@@ -141,7 +144,7 @@ jobs:
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ env.LIVE_DEMO_MUSHAF_SESSION_ID }}
+          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id }}
       - name: Evaluate independent live evidence outcomes
         if: always()
         env:
@@ -215,7 +218,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: live-production-role-mushaf-${{ github.event.workflow_run.head_sha }}
+          name: live-production-role-mushaf-${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
           path: |
             apps/web/artifacts/live-production-readiness/
             apps/web/artifacts/live-filled-demo-390/

@@ -167,6 +167,7 @@ create table quran_academy.learning_records (
  academy_id uuid not null references quran_academy.academies(id) on delete cascade,
  student_id uuid not null,
  teacher_id uuid,
+ session_id uuid,
  record_type quran_academy.learning_record_type not null,
  riwayah_code text not null references quran_academy.riwayat(code),
  surah_from smallint not null references quran_academy.quran_surahs(id),
@@ -253,6 +254,11 @@ create table quran_academy.sessions (
 );
 
 -- Include the existing homework assignment foundation in clean-schema validation.
+alter table quran_academy.learning_records
+  add constraint learning_records_session_fk
+  foreign key (academy_id,session_id)
+  references quran_academy.sessions(academy_id,id) on delete set null (session_id);
+
 create table quran_academy.homework_assignments (
  id uuid primary key default gen_random_uuid(),
  academy_id uuid not null references quran_academy.academies(id) on delete cascade,
@@ -641,6 +647,7 @@ create index on quran_academy.sessions(academy_id,starts_at);
 create index on quran_academy.sessions(academy_id,teacher_id,starts_at);
 create index on quran_academy.sessions(academy_id,student_id,starts_at);
 create index on quran_academy.learning_records(academy_id,student_id,created_at desc);
+create index on quran_academy.learning_records(academy_id,session_id,student_id) where session_id is not null;
 create index on quran_academy.recitation_assessments(academy_id,student_id,created_at desc);
 create index on quran_academy.postponement_requests(academy_id,status,created_at desc);
 create index on quran_academy.messages(academy_id,conversation_id,created_at);
@@ -979,11 +986,11 @@ begin
       end if;
 
       insert into quran_academy.learning_records (
-        id, academy_id, student_id, teacher_id, record_type, riwayah_code,
+        id, academy_id, student_id, teacher_id, session_id, record_type, riwayah_code,
         surah_from, ayah_from, surah_to, ayah_to, notes, homework,
         recorded_by, approval_status, client_operation_id
       ) values (
-        v_entity_id, v_op.academy_id, v_session.student_id, v_session.teacher_id,
+        v_entity_id, v_op.academy_id, v_session.student_id, v_session.teacher_id, v_session.id,
         (v_data->>'recordType')::quran_academy.learning_record_type,
         v_data->>'riwayahCode', v_surah_id, v_ayah_from, v_surah_id, v_ayah_to,
         nullif(v_data->>'notes',''), nullif(v_data->>'homework',''),

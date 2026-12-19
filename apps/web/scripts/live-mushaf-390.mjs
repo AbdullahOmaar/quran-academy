@@ -28,6 +28,9 @@ const errors = { student: [], teacher: [] }
 for (const role of ['student', 'teacher']) pages[role].on('pageerror', error => errors[role].push(error.message))
 
 async function summary(value) { await fs.writeFile(path.join(output, 'summary.json'), JSON.stringify(value, null, 2)) }
+async function route(page, target) {
+  await page.evaluate(path => { history.pushState({}, '', path); dispatchEvent(new PopStateEvent('popstate', { state: null })) }, target)
+}
 async function login(role) {
   const page = pages[role]
   const email = process.env[`LIVE_DEMO_${role.toUpperCase()}_EMAIL`]?.trim()
@@ -58,27 +61,41 @@ async function login(role) {
   const auth = await authResponse.json()
   if (!auth?.user?.id || String(auth.user.email || '').toLowerCase() !== email.toLowerCase()) throw new Error(`${role} login did not return the expected authenticated user`)
   await page.waitForURL(url => url.pathname === `/${role}` || url.pathname.startsWith(`/${role}/`), { timeout: 15000 })
+  await page.locator('.app-topbar .top-actions').waitFor({ state: 'attached', timeout: 20000 })
+  await page.waitForFunction(() => { const loader = document.querySelector('.academy-loader'); return !loader || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0' }, null, { timeout: 25000 })
   return auth.user.id
 }
 async function getSessions(role) {
   const page = pages[role]
-  const responsePromise = page.waitForResponse(response => response.url().includes('/rest/v1/sessions') && response.request().method() === 'GET', { timeout: 15000 })
-  await page.goto(origin + (role === 'student' ? '/student?tab=classes' : '/teacher?tab=calendar'), { waitUntil: 'domcontentloaded' })
+  const responsePromise = page.waitForResponse(response => response.url().includes('/rest/v1/sessions') && response.request().method() === 'GET', { timeout: 30000 })
+  await route(page, role === 'student' ? '/student?tab=classes' : '/teacher?tab=calendar')
+  await page.evaluate(() => window.dispatchEvent(new Event('ward-workspace-refresh')))
+  await page.waitForFunction(() => Boolean(document.querySelector('.workspace-state')), null, { timeout: 15000 })
   const response = await responsePromise
   if (!response.ok()) throw new Error(`${role} sessions API returned HTTP ${response.status()}`)
   const rows = await response.json()
   if (!Array.isArray(rows)) throw new Error(`${role} sessions API did not return a row array`)
+  await page.waitForFunction(() => !document.querySelector('.workspace-state'), null, { timeout: 60000 })
   return rows
+}
+async function canvasVisible(sheet) {
+  await sheet.locator('canvas').waitFor({ state: 'visible', timeout: 15000 })
+  if (!(await sheet.evaluate(element => element.open))) throw new Error('Mushaf Bottom Sheet did not open through its keyboard-accessible summary')
 }
 async function openReader(role, sessionId) {
   const page = pages[role]
-  await page.goto(`${origin}/${role}/session/${sessionId}`, { waitUntil: 'domcontentloaded' })
-  await page.locator('.lesson-detail-hero').waitFor({ state: 'visible', timeout: 15000 })
+  const refreshedSessions = await getSessions(role)
+  if (!refreshedSessions.some(row => row.id === sessionId)) throw new Error(`${role} authenticated session refresh did not include ${sessionId}`)
+  await route(page, `/${role}/session/${sessionId}`)
+  await page.locator('.lesson-detail-hero').waitFor({ state: 'visible', timeout: 20000 })
   const sheet = page.locator('.live-mushaf-sheet')
   await sheet.waitFor({ state: 'attached', timeout: 10000 })
-  await sheet.locator('summary').click()
+  const readerSummary = sheet.locator(':scope > summary')
+  if (!(await sheet.evaluate(element => element.open))) await readerSummary.press('Enter')
+  await canvasVisible(sheet)
   const canvas = sheet.locator('canvas')
   await canvas.waitFor({ state: 'visible', timeout: 15000 })
+  await page.locator('.live-mushaf-connection.is-connected').waitFor({ state: 'visible', timeout: 20000 })
   await page.waitForFunction(() => {
     const element = document.querySelector('.live-mushaf-sheet canvas')
     if (!element || element.width < 100 || element.height < 100) return false
@@ -151,20 +168,33 @@ try {
   let teacher = await openReader('teacher', session.id)
   const before = await canvasState(teacher.canvas)
   const hitpoints = await teacher.canvas.evaluate(element => JSON.parse(element.dataset.wordHitpoints || '[]'))
-  const target = hitpoints.find(point => point.id && point.id !== before.selectedWordId)
-  if (!target) throw new Error('No unselected Quran.ws word hitpoint was available for the live sync test')
-  const box = await teacher.canvas.boundingBox()
-  if (!box) throw new Error('Teacher Mushaf canvas has no visible bounding box')
-  await pages.teacher.mouse.click(box.x + target.x, box.y + target.y)
+  const targetIndex = hitpoints.findIndex(point => point.id !== before.selectedWordId)
+  const target = targetIndex >= 0 ? hitpoints[targetIndex] : null
+  if (!target) throw new Error('No different Quran word is available for a repeatable teacher sync proof: ' + JSON.stringify({ before, hitpoints }))
+  const stage = pages.teacher.locator('.live-mushaf-canvas-stage')
+  await stage.scrollIntoViewIfNeeded()
+  await stage.focus()
+  await stage.press('Home')
+  for (let index = 0; index < targetIndex; index++) await stage.press('ArrowLeft')
   await pages.teacher.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 12000 })
-  await pages.student.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 12000 })
+  await stage.press('Enter')
+  await pages.student.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 30000 }).catch(async error => {
+    const state = await canvasState(student.canvas).catch(() => null)
+    const teacherState = await canvasState(teacher.canvas).catch(() => null)
+    const status = await pages.teacher.locator('.live-mushaf-connection').textContent().catch(() => '')
+    const hint = await pages.teacher.locator('.live-mushaf-sheet .form-hint').textContent().catch(() => '')
+    throw new Error(`Student did not receive teacher's keyboard-selected Quran word: ${JSON.stringify({ target, teacher: teacherState, student: state, status, hint, error: error.message })}`)
+  })
 
   // Remove local cache first so this proves the server-side checkpoint restores the position.
   await pages.teacher.evaluate(id => localStorage.removeItem(`wird-mushaf-position-v2:${id}`), session.id)
   await pages.student.evaluate(id => localStorage.removeItem(`wird-mushaf-position-v2:${id}`), session.id)
-  // Reload both roles: the highlighted page/word must come back from the saved checkpoint.
+  // Tear down each authenticated app instance, reauthenticate the independent account, and reopen the same lesson.
+  // This forces a fresh workspace/session bootstrap without losing the server-side Quran checkpoint to an auth-hydration race.
+  await login('teacher')
   teacher = await openReader('teacher', session.id)
   await pages.teacher.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 15000 })
+  await login('student')
   student = await openReader('student', session.id)
   await pages.student.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, target.id, { timeout: 15000 })
 

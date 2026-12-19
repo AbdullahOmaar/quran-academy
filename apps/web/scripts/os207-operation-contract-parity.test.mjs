@@ -7,6 +7,8 @@ const contract = read('../src/lib/operations.d.ts');
 const runtime = read('../src/lib/operations.js');
 const migration = read('../../../supabase/migrations/20261213010000_wird_quran_academy.sql');
 const worker = read('../../../supabase/functions/process-offline-operations/index.ts');
+const recitationLinkMigration = read('../../../supabase/migrations/20261219160000_wird_028_link_recitation_to_session.sql');
+const bootstrapSchema = read('../../../supabase/schema.sql');
 
 const expected = ['session.schedule', 'attendance.mark', 'recitation.submit'];
 
@@ -45,4 +47,12 @@ test('worker claims and applies only through the trusted database RPCs', () => {
   assert.match(worker, /crypto\.subtle\.digest\('SHA-256'/, 'secret comparison must not use direct string equality');
   assert.match(worker, /return json\(\{ error: 'Unauthorized' \}, 401\)/, 'missing or invalid worker secret must be rejected');
   assert.doesNotMatch(worker, /VITE_.*SERVICE_ROLE|SUPABASE_SERVICE_ROLE_KEY\s*=\s*['\"]/);
+});
+
+test('applied recitation operations persist the exact session relationship in migration and bootstrap schema', () => {
+  assert.match(recitationLinkMigration, /student_id, teacher_id, session_id, record_type/);
+  assert.match(recitationLinkMigration, /v_session\.teacher_id, v_session\.id/);
+  assert.match(bootstrapSchema, /session_id uuid,[\s\S]*?record_type quran_academy\.learning_record_type/);
+  assert.match(bootstrapSchema, /v_session\.teacher_id, v_session\.id/);
+  assert.match(bootstrapSchema, /learning_records\(academy_id,session_id,student_id\)/);
 });
