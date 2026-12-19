@@ -36,9 +36,19 @@ async function login(role){
  // The workspace's authoritative directory RPC returns person_id and user_id together.
  // Match the exact authenticated subject; never assume the first visible student/teacher row is this account.
  const personPromise=role==='admin'?null:page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/academy_visible_people')&&r.request().method()==='POST',{timeout:45000}).catch(()=>null);
- const authPromise=page.waitForResponse(r=>r.url().includes('/auth/v1/token')&&r.request().method()==='POST',{timeout:30000});
- await page.locator('.login-card button[type="submit"]').click();
+ const authRequests=[],failedAuthRequests=[];
+ const onRequest=request=>{if(request.url().includes('/auth/v1/token')&&request.method()==='POST')authRequests.push(request.url().split('?')[0])};
+ const onRequestFailed=request=>{if(request.url().includes('/auth/v1/token'))failedAuthRequests.push(request.failure()?.errorText||'request failed')};
+ page.on('request',onRequest);page.on('requestfailed',onRequestFailed);
+ const authPromise=page.waitForResponse(r=>r.url().includes('/auth/v1/token')&&r.request().method()==='POST',{timeout:30000}).catch(()=>null);
+ await page.locator('.login-card').evaluate(form=>form.requestSubmit());
  const response=await authPromise;
+ page.off('request',onRequest);page.off('requestfailed',onRequestFailed);
+ if(!response){
+  const visibleError=await page.locator('.login-card .error-box').first().textContent().catch(()=>'');
+  const formState=await page.locator('.login-card').evaluate(form=>({emailPresent:Boolean(form.querySelector('input[type="email"]')?.value),passwordPresent:Boolean(form.querySelector('input[type="password"]')?.value),submitDisabled:Boolean(form.querySelector('button[type="submit"]')?.disabled)}));
+  throw new Error(role+' login sent no observable Supabase Auth response: '+JSON.stringify({url:page.url(),authRequests,failedAuthRequests,visibleError,formState}));
+ }
  if(!response.ok())throw new Error(role+' Supabase login failed: HTTP '+response.status());
  const auth=await response.json();
  if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==email.toLowerCase())throw new Error(role+' login did not return the expected authenticated identity');
