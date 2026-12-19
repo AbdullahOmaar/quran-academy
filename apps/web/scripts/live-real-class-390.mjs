@@ -281,7 +281,7 @@ try{
  await waitForRoleSession(pages.teacher,'teacher',title);
  await route(pages.teacher,'/teacher/session/'+created.id);
  try{
-  await pages.teacher.waitForFunction(expected=>{const hero=document.querySelector('.lesson-detail-hero');return Boolean(hero&&(hero.innerText||'').includes(expected))},title,{timeout:30000});
+  await pages.teacher.waitForFunction(expected=>{const hero=document.querySelector('.lesson-detail-hero');const normalize=value=>String(value||'').replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));return Boolean(hero&&normalize(hero.innerText).includes(normalize(expected)))},title,{timeout:30000});
  }catch(error){
   const diagnostic=await pages.teacher.evaluate(()=>({url:location.href,language:localStorage.getItem('ward-language-v1')||'ar',hero:document.querySelector('.lesson-detail-hero')?.innerText||'',bodyText:(document.body.innerText||'').slice(0,1600)}));
   throw new Error('Teacher cannot open the admin-scheduled class: '+JSON.stringify(diagnostic)+'; '+error.message);
@@ -379,7 +379,7 @@ try{
  await waitForRoleSession(pages.student,'student',title);
  await route(pages.student,'/student/session/'+created.id);
  try{
-  await pages.student.waitForFunction(expected=>{const hero=document.querySelector('.lesson-detail-hero');return Boolean(hero&&(hero.innerText||'').includes(expected))},title,{timeout:30000});
+  await pages.student.waitForFunction(expected=>{const hero=document.querySelector('.lesson-detail-hero');const normalize=value=>String(value||'').replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));return Boolean(hero&&normalize(hero.innerText).includes(normalize(expected)))},title,{timeout:30000});
  }catch(error){
   const diagnostic=await pages.student.evaluate(()=>({url:location.href,language:localStorage.getItem('ward-language-v1')||'ar',hero:document.querySelector('.lesson-detail-hero')?.innerText||'',bodyText:(document.body.innerText||'').slice(0,1600)}));
   throw new Error('Student cannot open the admin-scheduled class: '+JSON.stringify(diagnostic)+'; '+error.message);
