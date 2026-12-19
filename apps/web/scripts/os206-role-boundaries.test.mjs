@@ -17,7 +17,7 @@ test('the app surface exposes only student, teacher, and admin role journeys', (
 test('student dashboard records and metrics are derived from the signed-in student identity', () => {
   assert.match(app, /const mySessions=sessions\.filter\(s=>personReferenceMatches\(s\.student,s\.studentId,user\.id,'طالب',people\)/)
   assert.match(app, /const myAssessments=assessments\.filter\(a=>a.studentId===user.id\)/)
-  assert.match(app, /const myWirdEntries=wirdEntries\.filter\(entry=>personReferenceMatches\(entry\.student,entry\.studentId,user\.id,'طالب',people\)\)/)
+  assert.match(app, /const myWirdEntries=wirdEntries\.filter\(entry=>entry.studentId===user.id\)/)
   assert.match(app, /const myAttendance=attendance\.filter\(a=>a.studentId===user.id\)/)
   assert.match(app, /formatLocaleDigits\(attendanceRate\)/)
 })
