@@ -213,23 +213,28 @@ try{
  const teacherName=await teacherSelect.locator('option:checked').textContent();
  const sessionsStorageKey='ward-sessions-auth-'+adminUserId;
  let created=null, nextAvailableSlot=null;
+ let reuseProbe={contextCaptured:false,selectedStudentId:studentOption,selectedTeacherId:teacherOption,serverRows:0,matchingDemoRows:0};
  // Reuse an already admin-scheduled demo class only when the authenticated server confirms it is startable now. This prevents every retry from stacking another future booking for the same two demo people.
  const reusableSession=await (async()=>{
-  if(!adminRestRequestContext?.url||!adminRestRequestContext?.headers?.authorization||!adminRestRequestContext?.headers?.apikey)return null;
+  if(!adminRestRequestContext?.url||!adminRestRequestContext?.headers?.authorization||!adminRestRequestContext?.headers?.apikey){reuseProbe.reason='admin REST auth context was not captured before the workspace loaded';return null;}
+  reuseProbe.contextCaptured=true;
   const endpoint=new URL('/rest/v1/sessions',new URL(adminRestRequestContext.url).origin);
   endpoint.searchParams.set('select','id,title,status,starts_at,ends_at,student_id,teacher_id,mode,client_operation_id');
-  endpoint.searchParams.set('student_id','eq.'+studentOption);
-  endpoint.searchParams.set('teacher_id','eq.'+teacherOption);
   endpoint.searchParams.set('status','eq.planned');
   endpoint.searchParams.set('starts_at','lte.'+new Date(Date.now()+15*60*1000).toISOString());
   endpoint.searchParams.set('ends_at','gt.'+new Date().toISOString());
   endpoint.searchParams.set('order','starts_at.asc');
-  endpoint.searchParams.set('limit','20');
+  endpoint.searchParams.set('limit','100');
   const response=await fetch(endpoint,{headers:{apikey:adminRestRequestContext.headers.apikey,authorization:adminRestRequestContext.headers.authorization,accept:'application/json','accept-profile':'quran_academy'}});
+  reuseProbe.httpStatus=response.status;
   if(!response.ok)throw new Error('Could not read startable demo sessions from authenticated server: HTTP '+response.status);
   const rows=await response.json();
-  return Array.isArray(rows)?rows.find(row=>String(row.title||'').startsWith('متابعة حفظ سورة الملك — وِرد أكاديمي — ')&&row.client_operation_id)||null:null;
+  reuseProbe.serverRows=Array.isArray(rows)?rows.length:0;
+  const demoRows=Array.isArray(rows)?rows.filter(row=>String(row.title||'').startsWith('متابعة حفظ سورة الملك — وِرد أكاديمي — ')&&row.client_operation_id):[];
+  reuseProbe.matchingDemoRows=demoRows.length;
+  return demoRows.find(row=>row.student_id===studentOption&&row.teacher_id===teacherOption)||null;
  })();
+ evidence.adminReuseProbe=reuseProbe;
  if(reusableSession){
   created={id:reusableSession.id,title:reusableSession.title,status:reusableSession.status,startsAt:reusableSession.starts_at,endsAt:reusableSession.ends_at,studentId:reusableSession.student_id,teacherId:reusableSession.teacher_id,mode:reusableSession.mode,duration:Math.round((Date.parse(reusableSession.ends_at)-Date.parse(reusableSession.starts_at))/60000)};
   title=created.title;
@@ -270,7 +275,7 @@ try{
  // Never create another future booking as a substitute for an immediately startable class.
  // If the current timetable has no startable slot, fail with evidence instead of stacking retries.
  const delayMs=nextAvailableSlot.startsAt-Date.now();
- if(delayMs>15*60*1000)throw new Error('No currently startable demo class was found and the next conflict-free slot is '+Math.round(delayMs/60000)+' minutes away; refusing to create another future booking. Reuse probe: '+JSON.stringify({restContextCaptured:Boolean(adminRestRequestContext?.headers?.authorization&&adminRestRequestContext?.headers?.apikey),selectedStudentId:studentOption,selectedTeacherId:teacherOption,slot:nextAvailableSlot}));
+ if(delayMs>15*60*1000)throw new Error('No currently startable demo class was found and the next conflict-free slot is '+Math.round(delayMs/60000)+' minutes away; refusing to create another future booking. Reuse probe: '+JSON.stringify({reuseProbe,slot:nextAvailableSlot}));
  // Prefer the immediate free window. If a 45-minute class would overlap the next
  // existing class, use the longest 5-minute increment (minimum 15) that still fits.
  const now=new Date(nextAvailableSlot.startsAt);
