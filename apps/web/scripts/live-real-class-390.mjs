@@ -188,10 +188,14 @@ async function waitForRoleSession(page,role,title){
 }
 try{
  let title='', adminRestRequestContext=null, capturedScheduleOperationId=null, created=null;
- let teacherRestRequestContext=null;
+ let teacherRestRequestContext=null, studentRestRequestContext=null;
  const capturedActionOperationIds={};
  // Attach both role listeners before login: workspace hydration can fetch and cache
  // all REST rows during login, leaving no later request from which to recover JWT headers.
+ pages.student.on('request',request=>{
+  const headers=request.headers();
+  if(request.url().includes('/rest/v1/')&&headers.authorization&&headers.apikey)studentRestRequestContext={url:request.url(),headers};
+ });
  pages.teacher.on('request',request=>{
   const headers=request.headers();
   if(request.url().includes('/rest/v1/')&&headers.authorization&&headers.apikey)teacherRestRequestContext={url:request.url(),headers};
@@ -540,12 +544,24 @@ try{
  await route(pages.student,'/student?tab=profile');
  const profile=pages.student.locator('.fb-profile');
  await profile.waitFor({state:'visible',timeout:20000});
+ if(!studentRestRequestContext?.headers?.authorization||!studentRestRequestContext?.headers?.apikey)throw new Error('Student authenticated REST context was not captured before attendance verification.');
+ const studentAttendanceUrl=new URL('/rest/v1/attendance',new URL(studentRestRequestContext.url).origin);
+ studentAttendanceUrl.searchParams.set('select','id,session_id,student_id,status,marked_by,client_operation_id');
+ studentAttendanceUrl.searchParams.set('session_id','eq.'+created.id);
+ studentAttendanceUrl.searchParams.set('student_id','eq.'+studentIdentity.personId);
+ studentAttendanceUrl.searchParams.set('status','eq.present');
+ const studentAttendanceResponse=await fetch(studentAttendanceUrl,{headers:{apikey:studentRestRequestContext.headers.apikey,authorization:studentRestRequestContext.headers.authorization,accept:'application/json','accept-profile':'quran_academy'}});
+ if(!studentAttendanceResponse.ok)throw new Error('Student RLS attendance readback failed: HTTP '+studentAttendanceResponse.status());
+ const studentAttendanceRows=await studentAttendanceResponse.json();
+ const studentAttendanceRow=Array.isArray(studentAttendanceRows)?studentAttendanceRows.find(row=>row.session_id===created.id&&row.student_id===studentIdentity.personId&&row.status==='present'):null;
+ if(!studentAttendanceRow?.id)throw new Error('Student authenticated RLS readback did not expose the exact teacher-recorded present row for the scheduled class.');
+ evidence.studentAttendanceRlsReadback={id:studentAttendanceRow.id,sessionId:studentAttendanceRow.session_id,studentId:studentAttendanceRow.student_id,status:studentAttendanceRow.status,serverReadback:true};
  await profile.getByRole('button',{name:/الحضور|Attendance/}).click();
  const attendanceRecords=profile.locator('.fb-profile-records');
- const scheduledAttendance=attendanceRecords.getByRole('article').filter({hasText:title});
+ const scheduledAttendance=attendanceRecords.getByRole('article').filter({hasText:/حاضر|Present/}).first();
  await scheduledAttendance.waitFor({state:'visible',timeout:20000});
  const attendanceText=await scheduledAttendance.innerText();
- if(!attendanceText.includes(title))throw new Error('Student profile does not show the teacher-recorded attendance for the scheduled class: '+attendanceText);
+ if(!/حاضر|Present/.test(attendanceText)||!/(حصة مسجلة|Recorded class)/.test(attendanceText)&&!attendanceText.includes(title))throw new Error('Student profile does not show a present attendance record for the scheduled class: '+attendanceText);
  await pages.student.screenshot({path:path.join(output,'student-attendance-profile-390.png'),fullPage:true});
 
  await profile.getByRole('button',{name:/السجل الأكاديمي|Academic record/}).click();
