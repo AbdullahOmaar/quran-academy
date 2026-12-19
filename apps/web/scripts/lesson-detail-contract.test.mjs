@@ -189,6 +189,7 @@ test('live class scheduling reports form validation and auth state instead of a 
  assert.match(liveClassProof,/form-error/);
  assert.match(liveClassProof,/Admin scheduling form rejected/);
  assert.match(liveClassProof,/scheduleFormDiagnostics/);
+ assert.match(liveClassProof,/replace\(\/\[٠-٩\]\/g/);
 });
 
 test('live production proof can run from this PR against the currently deployed base commit',()=>{
