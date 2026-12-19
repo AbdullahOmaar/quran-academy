@@ -1,7 +1,7 @@
 # Wird internal UI inventory and first-screen scaffold
 
-**Status:** first visual sample implemented on the existing lesson-detail screen; owner approval is pending.
-**Visual reference:** owner-provided original Nusuk assets: logo/brand, standalone service/home references, dark mobile home, light home/services collage. The internal UI borrows the restrained green/gold palette, quiet surfaces, rounded service cards, outlined icon language, and clear fixed navigation hierarchy. No public landing changes.
+**Status:** screen/component inventory and structural scaffold recorded. Visual sample implementation and owner approval are pending; no screenshot-derived styling is claimed.
+**Visual reference:** owner reports four original Nusuk screenshots (`nusuk-1.png`, `nusuk-2.png`, `nusuk-3.jpg`, `nusuk-app-combined.jpg`) were uploaded in chat, but the actual image assets are not present in the currently accessible conversation or Library file index. Do not infer the screenshot palette, typeface, card geometry, spacing, or dark/light treatment until the image bytes are accessible. Existing app tokens are only the current baseline, not a claim of Nusuk visual fidelity.
 **Public surface:** public landing/home, login entry and public site sections are out of this redesign scope and must remain unchanged.
 
 ## 1. Current route and screen ownership
@@ -70,9 +70,9 @@ Drawer and persistent bottom navigation are both derived from `apps/web/src/lib/
 | Quran mark / reader | `WirdMushafMark.tsx`, `LiveMushafPanel` | Reuse; no parallel Mushaf component |
 | Dynamic plans | `PlansAdmin.tsx`, `sync-public.ts`, public plan RPC | Existing admin-managed source only; no hardcoded prices |
 
-## 3. Existing token inventory and planned token contract
+## 3. Existing token inventory (baseline only; not screenshot-approved)
 
-The current CSS already owns the semantic light/dark palette and type scale. These are the source tokens to reuse, not duplicate:
+The current CSS already owns semantic light/dark palette and type scale. Preserve these existing tokens while waiting for the actual reference images; any values below describe the current app, not the final Nusuk target:
 
 | Token family | Existing values / source |
 |---|---|
