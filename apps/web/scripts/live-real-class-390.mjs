@@ -158,9 +158,9 @@ async function waitForRoleSession(page,role,title){
  }
 }
 try{
- const [adminIdentity,teacherIdentity,studentIdentity]=await Promise.all([login('admin'),login('teacher'),login('student')]);
- const adminUserId=adminIdentity.userId;
  let title='', adminRestRequestContext=null, capturedScheduleOperationId=null;
+ // Attach before login: the authenticated workspace snapshot can fetch and cache
+ // all REST rows during login, leaving no later request from which to recover JWT headers.
  pages.admin.on('request',request=>{
   const headers=request.headers();
   if(request.url().includes('/rest/v1/')&&headers.authorization&&headers.apikey)adminRestRequestContext={url:request.url(),headers};
@@ -172,6 +172,8 @@ try{
    }catch{}
   }
  });
+ const [adminIdentity,teacherIdentity,studentIdentity]=await Promise.all([login('admin'),login('teacher'),login('student')]);
+ const adminUserId=adminIdentity.userId;
  await route(pages.admin,'/admin?tab=sessions');
  const disclosure=pages.admin.locator('details.form-disclosure').first();
  await disclosure.locator(':scope > summary').click();
