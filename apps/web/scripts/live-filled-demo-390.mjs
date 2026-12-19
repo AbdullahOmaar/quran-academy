@@ -345,20 +345,34 @@ async function verifyLiveLesson(role,identity){
   if(!lessonDetailText.includes(lesson.title))throw new Error(role.key+' opened a session route, but the lesson title is not rendered in the actual lesson detail.');
   if(role.key==='teacher'){
    const errorTrigger=page.getByRole('button',{name:/تسجيل خطأ تسميع|Record recitation error/}).first();
-   if(!(await errorTrigger.count()))throw new Error('Live teacher lesson is missing the WIRD-026 error trigger.');
+   // SessionRecitationErrorForm is lazy-loaded inside the lesson route; wait for its trigger instead of racing the Suspense boundary.
+   await errorTrigger.waitFor({state:'visible',timeout:15000});
    await errorTrigger.click();
-   const errorSheet=page.locator('details.form-disclosure[open][data-os223-presentation="sheet"]').filter({hasText:/تسجيل خطأ تسميع|Record recitation error/}).first();
-   await errorSheet.waitFor({state:'visible',timeout:5000});
-   await page.waitForFunction(()=>{const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]'),nav=document.querySelector('.mobile-bottom-nav');return Boolean(sheet&&nav&&sheet.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top+1)},{timeout:5000});
-   const geometry=await page.evaluate(()=>{
-    const d=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]'),n=document.querySelector('.mobile-bottom-nav'),f=d?.querySelector('form');
-    if(!d||!n||!f)return null;const a=d.getBoundingClientRect(),b=n.getBoundingClientRect();
-    return {bottom:a.bottom,navTop:b.top,nav:getComputedStyle(n).display,overflow:getComputedStyle(f).overflowY,overscroll:getComputedStyle(f).overscrollBehavior};
-   });
-   if(!geometry||geometry.bottom>geometry.navTop+1||geometry.nav==='none'||geometry.overflow!=='auto'||!geometry.overscroll.includes('contain'))
-    throw new Error('Live WIRD-026 teacher sheet failed 390px geometry: '+JSON.stringify(geometry));
-   result.recitationErrorSheet=geometry;
-   await page.screenshot({path:path.join(out,'teacher-recitation-error-sheet-live-390.png'),fullPage:true});
+   const errorSurface=page.locator('details.form-disclosure[open][data-os223-presentation]').filter({hasText:/تسجيل خطأ تسميع|Record recitation error/}).first();
+   await errorSurface.waitFor({state:'visible',timeout:10000});
+   const presentation=await errorSurface.getAttribute('data-os223-presentation');
+   if(presentation==='sheet'){
+    await page.waitForFunction(()=>{const sheet=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]'),nav=document.querySelector('.mobile-bottom-nav');return Boolean(sheet&&nav&&sheet.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top+1)},{timeout:5000});
+    const geometry=await page.evaluate(()=>{
+     const d=document.querySelector('details.form-disclosure[open][data-os223-presentation="sheet"]'),n=document.querySelector('.mobile-bottom-nav'),f=d?.querySelector('form');
+     if(!d||!n||!f)return null;const a=d.getBoundingClientRect(),b=n.getBoundingClientRect();
+     return {presentation:'sheet',bottom:a.bottom,navTop:b.top,nav:getComputedStyle(n).display,overflow:getComputedStyle(f).overflowY,overscroll:getComputedStyle(f).overscrollBehavior};
+    });
+    if(!geometry||geometry.bottom>geometry.navTop+1||geometry.nav==='none'||geometry.overflow!=='auto'||!geometry.overscroll.includes('contain'))
+     throw new Error('Live WIRD-026 Bottom Sheet failed 390px geometry: '+JSON.stringify(geometry));
+    result.recitationErrorSheet=geometry;
+    await page.screenshot({path:path.join(out,'teacher-recitation-error-sheet-live-390.png'),fullPage:true});
+   }else if(presentation==='page'){
+    const geometry=await page.evaluate(()=>{
+     const d=document.querySelector('details.form-disclosure[open][data-os223-presentation="page"]'),f=d?.querySelector('form'),summary=d?.querySelector('summary');
+     if(!d||!f||!summary)return null;const rect=d.getBoundingClientRect();
+     return {presentation:'page',position:getComputedStyle(d).position,height:rect.height,viewportHeight:innerHeight,overflow:getComputedStyle(f).overflowY,summaryHeight:summary.getBoundingClientRect().height};
+    });
+    if(!geometry||geometry.position!=='fixed'||geometry.height<geometry.viewportHeight-1||geometry.overflow!=='auto')
+     throw new Error('Live WIRD-026 dedicated page failed 390px geometry: '+JSON.stringify(geometry));
+    result.recitationErrorPage=geometry;
+    await page.screenshot({path:path.join(out,'teacher-recitation-error-page-live-390.png'),fullPage:true});
+   }else throw new Error('Live WIRD-026 editor has an unknown presentation mode: '+String(presentation));
   }else if(await page.getByRole('button',{name:/تسجيل خطأ تسميع|Record recitation error/}).count())throw new Error(role.key+' received teacher-only WIRD-026 controls.');
   await page.screenshot({path:path.join(out,role.key+'-wird-026-lesson-live-390.png'),fullPage:true});
   return result;

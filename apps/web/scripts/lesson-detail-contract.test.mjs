@@ -10,6 +10,8 @@ const migration=readFileSync(new URL('../../../supabase/migrations/2026121600163
 const migrationTest=readFileSync(new URL('../../../supabase/tests/os209_meeting_join_eligibility.sql',import.meta.url),'utf8');
 const schemaWorkflow=readFileSync(new URL('../../../.github/workflows/database-schema.yml',import.meta.url),'utf8');
 const recitationForm=readFileSync(new URL('../src/SessionRecitationErrorForm.tsx',import.meta.url),'utf8');
+const liveClassProof=readFileSync(new URL('./live-real-class-390.mjs',import.meta.url),'utf8');
+const liveFilledProof=readFileSync(new URL('./live-filled-demo-390.mjs',import.meta.url),'utf8');
 const recitationVisual=readFileSync(new URL('./lesson-detail-visual.mjs',import.meta.url),'utf8');
 const main=readFileSync(new URL('../src/main.tsx',import.meta.url),'utf8');
 
@@ -92,6 +94,16 @@ test('recitation-error editor follows the shared compact Bottom Sheet vs crowded
  assert.match(main,/details\.dataset\.os223Presentation=controls\.length>=7\?'page':'sheet'/);
 });
 
+test('authenticated live lesson proof waits for the exact teacher and student lesson title and records diagnostics',()=>{
+ assert.match(liveClassProof,/waitForFunction\(expected=>\{const hero=document\.querySelector\('\.lesson-detail-hero'\)/);
+ assert.match(liveClassProof,/Teacher cannot open the admin-scheduled class:/);
+ assert.match(liveClassProof,/Student cannot open the admin-scheduled class:/);
+});
+test('live WIRD-026 verification waits for its lazy trigger and accepts the approved sheet or crowded-page presentation',()=>{
+ assert.match(liveFilledProof,/errorTrigger\.waitFor\(\{state:'visible',timeout:15000\}\)/);
+ assert.match(liveFilledProof,/presentation==='sheet'/);
+ assert.match(liveFilledProof,/presentation==='page'/);
+});
 test('compact recitation-error sheet checks the measured form bottom without a duplicated metrics path',()=>{
  assert.ok(recitationVisual.includes('surfaceMetrics.form.bottom>surfaceMetrics.nav.top+1'));
  assert.ok(!recitationVisual.includes('surfaceMetrics.surfaceMetrics'));
