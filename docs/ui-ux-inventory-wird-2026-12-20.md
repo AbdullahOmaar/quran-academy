@@ -74,6 +74,8 @@ Drawer and persistent bottom navigation are both derived from `apps/web/src/lib/
 
 This is the first internal screen's *structural* scaffold only. It deliberately does not specify final colors, typography sizes, card radius, shadows, density, illustration, icon sizing or visual treatments. Those are waiting for the Nusuk screenshots.
 
+**Chosen sample surface:** the existing `SessionDetailPage` / `.lesson-detail-page`, because it already expresses the same domain screen for student, assigned teacher and read-only admin without introducing a new route. Its current hero, details/meeting region and role-specific body are the structural source; the sample work will refine that one existing surface first after screenshot comparison, not build a parallel screen.
+
 ```text
 Existing AppShell
 ├── Existing app bar (identity / notification / language controls)
