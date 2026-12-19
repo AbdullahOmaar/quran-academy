@@ -13,6 +13,7 @@ const publicSite = read('../src/PublicSiteSections.tsx');
 const bottomSheet = read('../src/bottom-sheet-standard.css');
 const navigation = read('../src/lib/role-navigation.ts');
 const matrix = read('./live-role-screen-matrix.mjs');
+const filledDemo = read('./live-filled-demo-390.mjs');
 const markCss = read('../src/WirdMushafMark.css');
 
 function includesAll(source, fragments, message) {
@@ -49,6 +50,10 @@ test('post-deploy matrix uses actual Supabase Auth for all roles and both viewpo
   assert.ok(workflow.includes('node scripts/live-role-screen-matrix.mjs'));
   const step = workflow.split('      - name: Audit every visible student, teacher and admin route at 390px and 1440px')[1]?.split('      - name: Audit interactive Bottom Sheets')[0] || '';
   includesAll(step, ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD', 'LIVE_DEMO_ADMIN_EMAIL', 'LIVE_DEMO_ADMIN_PASSWORD'], 'GitHub Actions role secrets');
+});
+test('live homework evidence waits for the authenticated Supabase request, not transient anon hydration', () => {
+  includesAll(filledDemo, ['hasAuthenticatedBearer', 'request.headers().authorization', 'hasAuthenticatedBearer(response.request())', 'hasAuthenticatedBearer(r.request())'], 'authenticated homework evidence');
+  assert.ok(filledDemo.includes('response.ok()'), 'homework evidence must be a successful authenticated read');
 });
 test('Mushaf cover, leaves, spine, bookmark and ornament move independently with reduced-motion support', () => {
   includesAll(markCss, ['.wird-mushaf-page--left{transform-origin:right center;animation:wird-page-left', '.wird-mushaf-page--right{transform-origin:left center;animation:wird-page-right', 'wird-mushaf-ornament-glint', 'prefers-reduced-motion:reduce'], 'part-based Mushaf motion');

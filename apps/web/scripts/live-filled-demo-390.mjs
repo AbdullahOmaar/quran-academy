@@ -313,20 +313,23 @@ async function verifyLiveLesson(role,identity){
 async function verifyLiveHomework(role,authUserId){
  if(!authUserId)throw new Error(role.key+' is missing a verified Supabase user id.');
  const homeworkApiResponses=[];
+ const hasAuthenticatedBearer=request=>/^Bearer\s+\S+/i.test(request.headers().authorization||'');
  const recordHomeworkResponse=async response=>{
   const url=response.url();
   if(!url.includes('/rest/v1/homework_'))return;
-  const item={path:new URL(url).pathname,status:response.status()};
+  const item={path:new URL(url).pathname,status:response.status(),authenticated:hasAuthenticatedBearer(response.request())};
   if(!response.ok())item.body=(await response.text().catch(()=>'' )).slice(0,500);
   homeworkApiResponses.push(item);
  };
  page.on('response',recordHomeworkResponse);
+ // Initial route hydration may issue anonymous requests before Supabase restores the
+ // persisted session. Evidence must come from the authenticated request, never that 401.
  const responsePromise=page.waitForResponse(response=>
-  response.url().includes('/rest/v1/homework_assignments_with_state')&&response.request().method()==='GET',
-  {timeout:15000}
+  response.url().includes('/rest/v1/homework_assignments_with_state')&&response.request().method()==='GET'&&hasAuthenticatedBearer(response.request())&&response.ok(),
+  {timeout:20000}
  );
- const progressPromise=page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/halaqa_learning_progress')&&r.request().method()==='POST',{timeout:15000});
- const errorsPromise=page.waitForResponse(r=>r.url().includes('/rest/v1/assessment_errors')&&r.request().method()==='GET',{timeout:15000});
+ const progressPromise=page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/halaqa_learning_progress')&&r.request().method()==='POST'&&hasAuthenticatedBearer(r.request())&&r.ok(),{timeout:20000});
+ const errorsPromise=page.waitForResponse(r=>r.url().includes('/rest/v1/assessment_errors')&&r.request().method()==='GET'&&hasAuthenticatedBearer(r.request())&&r.ok(),{timeout:20000});
  await navigateWithinAuthenticatedApp(role.learning);
  // The shipped learning route uses role-specific PageTitle copy; do not assert a stale shared heading.
  await page.locator('#root > *').first().waitFor({state:'visible',timeout:15000});

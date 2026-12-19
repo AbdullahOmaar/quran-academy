@@ -50,9 +50,12 @@ test('WIRD-061 invoice settlement is manual, idempotent, currency-explicit and r
  assert.ok(migration.includes('reverse_manual_invoice_payment'));
  assert.ok(migration.includes('reversed_amount=amount'));
  assert.ok(migration.includes('finance_ledger_immutable'));
- assert.ok(sync.includes("select('invoice_id,amount,reversed_amount,currency')"));
+ assert.ok(sync.includes("select('invoice_id,amount,currency')"));
+ assert.ok(!sync.includes("select('invoice_id,amount,reversed_amount,currency')")&&!sync.includes("select('amount,reversed_amount')"),'browser reads must match the currently deployed payments schema until the owner-approved migration is applied');
  assert.ok(sync.includes('record_manual_invoice_payment'));
  assert.ok(sync.includes('reverse_manual_invoice_payment'));
+ assert.ok(center.includes('ledgerAvailable')&&center.includes('Coming soon')&&center.includes('owner approves the database update'),'migration-dependent finance actions must stay behind a designed owner-gated state');
+ assert.ok(center.includes('auditAvailable')&&center.includes('templateAvailable'),'audit and certificate tools must not expose raw missing-schema failures');
  assert.ok(center.includes('currencyTotals'));
  assert.ok(center.includes('Teacher accrual and session-credit consumption policies'));
  assert.ok(!sync.includes("currency:'EGP'"));
