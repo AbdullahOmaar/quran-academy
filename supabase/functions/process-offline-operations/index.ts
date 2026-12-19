@@ -45,23 +45,70 @@ Deno.serve(async (request: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const workerId = crypto.randomUUID();
-  let limit = 20;
+  const now = Date.now();
+  let body: Record<string, unknown> = {};
   try {
-    const body = await request.json().catch(() => ({}));
-    if (Number.isInteger(body?.limit)) limit = Math.max(1, Math.min(50, body.limit));
+    const parsed = await request.json().catch(() => ({}));
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) body = parsed;
   } catch {
-    // Empty body is valid; the bounded default batch is used.
+    // Empty body keeps the legacy bounded batch mode.
   }
 
-  const { data: claimed, error: claimError } = await supabase.rpc('claim_offline_operations', {
-    p_worker_id: workerId,
-    p_limit: limit,
-    p_lease_seconds: 90,
-  });
-  if (claimError) return json({ error: 'Queue claim failed', code: claimError.code }, 503);
+  let claimed: Array<{ id: string }> = [];
+  if (Object.prototype.hasOwnProperty.call(body, 'operationIds')) {
+    const operationIds = body.operationIds;
+    if (!Array.isArray(operationIds) || operationIds.length < 1 || operationIds.length > 50 ||
+      operationIds.some(id => typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))) {
+      return json({ error: 'Invalid targeted operation IDs' }, 400);
+    }
+
+    for (const operationId of [...new Set(operationIds as string[])]) {
+      const { data: operation, error: readError } = await supabase.from('offline_operations')
+        .select('id,status,next_attempt_at,lease_expires_at,attempt_count')
+        .eq('id', operationId)
+        .maybeSingle();
+      if (readError) return json({ error: 'Targeted queue lookup failed' }, 503);
+      if (!operation) continue;
+
+      const nextAttemptAt = Date.parse(operation.next_attempt_at);
+      const leaseExpiresAt = operation.lease_expires_at ? Date.parse(operation.lease_expires_at) : 0;
+      const ready = ((operation.status === 'queued' || operation.status === 'retrying') &&
+        Number.isFinite(nextAttemptAt) && nextAttemptAt <= now) ||
+        (operation.status === 'processing' && Number.isFinite(leaseExpiresAt) && leaseExpiresAt <= now);
+      if (!ready) continue;
+
+      const timestamp = new Date(now).toISOString();
+      const { data: lease, error: leaseError } = await supabase.from('offline_operations')
+        .update({
+          status: 'processing',
+          claimed_by: workerId,
+          lease_expires_at: new Date(now + 90000).toISOString(),
+          attempt_count: operation.attempt_count + 1,
+          last_attempt_at: timestamp,
+          updated_at: timestamp,
+        })
+        .eq('id', operationId)
+        .eq('status', operation.status)
+        .eq('attempt_count', operation.attempt_count)
+        .select('id')
+        .maybeSingle();
+      if (leaseError) return json({ error: 'Targeted queue claim failed' }, 503);
+      if (lease) claimed.push(lease);
+    }
+  } else {
+    let limit = 20;
+    if (Number.isInteger(body.limit)) limit = Math.max(1, Math.min(50, Number(body.limit)));
+    const { data: batch, error: claimError } = await supabase.rpc('claim_offline_operations', {
+      p_worker_id: workerId,
+      p_limit: limit,
+      p_lease_seconds: 90,
+    });
+    if (claimError) return json({ error: 'Queue claim failed', code: claimError.code }, 503);
+    claimed = batch ?? [];
+  }
 
   const results: Array<{ id: string; status: string }> = [];
-  for (const operation of claimed ?? []) {
+  for (const operation of claimed) {
     const { data: outcome, error: applyError } = await supabase.rpc('apply_claimed_academy_operation', {
       p_operation_id: operation.id,
       p_worker_id: workerId,

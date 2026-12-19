@@ -38,3 +38,38 @@ test('worker claims, applies, and finishes failed operations through trusted RPC
   assert.match(worker, /rpc\('finish_offline_operation'/);
   assert.match(worker, /p_outcome: 'retrying'/);
 });
+
+test('targeted worker claims only requested operation IDs with an atomic compare-and-set lease', () => {
+  assert.match(worker, /Object\.prototype\.hasOwnProperty\.call\(body, 'operationIds'\)/);
+  assert.match(worker, /\.eq\('id', operationId\)/);
+  assert.match(worker, /\.eq\('status', operation\.status\)/);
+  assert.match(worker, /\.eq\('attempt_count', operation\.attempt_count\)/);
+  assert.match(worker, /operationIds\.some\(id => typeof id !== 'string'/);
+  assert.match(worker, /claimed = batch \?\? \[\]/);
+});
+
+
+const trigger = await readFile(new URL('../../../supabase/functions/trigger-offline-operations/index.ts', import.meta.url), 'utf8');
+
+test('authenticated trigger verifies JWT, active membership and own queued operation before reading the worker secret', () => {
+  const auth = trigger.indexOf('userClient.auth.getUser()');
+  const membership = trigger.indexOf('.from("academy_memberships")');
+  const queue = trigger.indexOf('.from("offline_operations")');
+  const secret = trigger.indexOf('Deno.env.get("OS207_WORKER_SECRET")');
+  const worker = trigger.indexOf('/functions/v1/process-offline-operations');
+  assert.ok(auth >= 0 && auth < membership && membership < queue && queue < secret && secret < worker);
+  assert.match(trigger, /Authorization: authorization/);
+  assert.match(trigger, /\.eq\("is_active", true\)/);
+  assert.match(trigger, /\.eq\("created_by", callerId\)/);
+  assert.match(trigger, /\.in\("status", \["queued", "retrying", "processing"\]\)/);
+  assert.match(trigger, /\.order\("created_at", \{ ascending: true \}\)/);
+  assert.match(trigger, /JSON\.stringify\(\{ operationIds: \[readyOperation\.id\] \}\)/);
+});
+
+test('authenticated trigger keeps the worker secret server-side and invokes only the secret-protected worker', () => {
+  assert.match(trigger, /"x-os207-worker-secret": workerSecret/);
+  assert.match(trigger, /apikey: publishableKey/);
+  assert.doesNotMatch(trigger, /SUPABASE_SERVICE_ROLE_KEY|console\.(log|info|warn).*workerSecret/);
+  assert.match(trigger, /byteLength < 32/);
+  assert.match(trigger, /Access-Control-Allow-Methods/);
+});

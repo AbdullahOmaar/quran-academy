@@ -128,3 +128,14 @@ test('active authenticated devices refresh normalized server state after bounded
   assert.match(refresh, /addEventListener\('focus', refresh\)[\s\S]*addEventListener\('online', refresh\)[\s\S]*addEventListener\('visibilitychange', refresh\)/);
   assert.match(app, /loadAcademyWorkspaceSnapshot\(\)/);
 });
+
+
+test('typed outbox invokes the authenticated worker kick and re-reads authoritative queue status', () => {
+  const source = readFileSync(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8');
+  const flush = source.slice(source.indexOf('export function flushTypedOutbox'), source.indexOf('/** Store the latest snapshot'));
+  assert.match(flush, /needsWorkerKick/);
+  assert.match(flush, /supabase\.functions\.invoke\('trigger-offline-operations'/);
+  assert.match(flush, /\.select\('status,last_error_message,error_message,next_attempt_at,lease_expires_at'\)/);
+  assert.match(flush, /latest\.status === 'applied' \|\| latest\.status === 'synced'/);
+  assert.match(flush, /status: 'pending'/);
+});

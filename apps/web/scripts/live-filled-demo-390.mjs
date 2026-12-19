@@ -157,6 +157,7 @@ async function captureAdminOperations(){
  // Admin plans are inspected first; return to the operations home tab before asserting its dashboard.
  await navigateWithinAuthenticatedApp('/admin?tab=home');
  const center=page.locator('.admin-operations-center');
+ if(!(await center.isVisible())) await page.getByRole('button',{name:/مركز التشغيل|Operations center/}).click();
  await center.waitFor({state:'visible'});
  const inspect=async()=>page.evaluate(()=>({
   viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,
