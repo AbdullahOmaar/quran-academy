@@ -434,8 +434,11 @@ try{
  const quick=pages.teacher.locator('.teacher-quick-actions');
  await quick.waitFor({state:'visible'});
  const start=quick.locator('.quick-start-btn');
- const lifecycleComingSoon=quick.locator('.quick-lifecycle-coming-soon');
- await lifecycleComingSoon.waitFor({state:'visible',timeout:10000});
+ const lifecycleNotice=quick.locator('.feature-coming-soon').first();
+ await lifecycleNotice.waitFor({state:'visible',timeout:10000}).catch(async error=>{
+  const diagnostic=await quick.evaluate(node=>({text:node.innerText||'',html:node.innerHTML.slice(0,1600)}));
+  throw new Error('Teacher lifecycle action has no visible unavailable-state notice: '+JSON.stringify(diagnostic)+'; '+error.message);
+ });
  if(await start.count())throw new Error('Authenticated teacher still exposes a local-only session start action.');
  evidence.teacherStartAction='coming_soon';
  evidence.teacherStarted=false;
