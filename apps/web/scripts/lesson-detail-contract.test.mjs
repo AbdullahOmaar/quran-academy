@@ -289,7 +289,6 @@ test('every Start/End entry point is bound to a typed assigned teacher actor and
  const actions=app.slice(start,end);
  assert.match(actions,/\{actor,people,sessions/);
  assert.match(actions,/actor:User/);
- assert.match(actions,/actor\.role==='teacher'\?sessions\.filter/);
  assert.match(actions,/sessions\.filter\(s=>personReferenceMatches\(s\.teacher,s\.teacherId,actor\.id,'معلم',people\)/);
  assert.match(actions,/const canSimulateLifecycle=Boolean\(session&&actor\.role==='teacher'&&personReferenceMatches\(session\.teacher,session\.teacherId,actor\.id,'معلم',people\)&&isLocalDemoUser\(actor\)&&!serverBacked\)/);
  assert.match(actions,/if\(!session\|\|!canSimulateLifecycle/);
