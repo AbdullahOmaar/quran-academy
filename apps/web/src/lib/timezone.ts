@@ -1,5 +1,8 @@
 import { readLanguage } from '../i18n'
 
+// The current single-academy production tenant operates in Egypt; use Cairo only when its row has no timezone.
+export const DEFAULT_ACADEMY_TIMEZONE='Africa/Cairo'
+
 function localize(ar:string,en:string):string{return readLanguage()==='en'?en:ar}
 
 export type AcademyUtcDateRange={startInclusiveUtc:string;endExclusiveUtc:string}
