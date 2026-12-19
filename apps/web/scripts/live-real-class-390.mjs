@@ -205,7 +205,22 @@ try{
  await teacherSelect.selectOption(teacherOption);
  const studentName=await studentSelect.locator('option:checked').textContent();
  const teacherName=await teacherSelect.locator('option:checked').textContent();
- const now=new Date(Date.now()+2*60*1000);
+ const sessionsStorageKey='ward-sessions-auth-'+adminUserId;
+ const latestScheduledEnd=await pages.admin.evaluate(key=>{
+  try{
+   const rows=JSON.parse(localStorage.getItem(key)||'[]');
+   return rows.filter(row=>row&&row.status!=='cancelled'&&row.status!=='completed').reduce((latest,row)=>{
+    const end=Date.parse(row.endsAt||'');
+    const start=Date.parse(row.startsAt||'');
+    const fallback=Number.isFinite(start)?start+Math.max(1,Number(row.duration)||45)*60000:0;
+    const candidate=Number.isFinite(end)?end:fallback;
+    return Number.isFinite(candidate)?Math.max(latest,candidate):latest;
+   },0);
+  }catch{return 0}
+ },sessionsStorageKey);
+ // Pick a slot after every existing non-cancelled session so reruns cannot
+ // collide with the live academy timetable or the previous proof attempt.
+ const now=new Date(Math.max(Date.now()+2*60*1000,latestScheduledEnd+60*60*1000));
  const local=academyLocalParts(now);
  const dateField=form.getByLabel('التاريخ');
  const minDate=await dateField.getAttribute('min');
@@ -220,7 +235,6 @@ try{
  const submit=form.getByRole('button',{name:/إنشاء الحصة|Create class/});
  await submit.click();
  // Authenticated workspaces use an auth-scoped device cache, never the demo fixture key.
- const sessionsStorageKey='ward-sessions-auth-'+adminUserId;
  let scheduleFormDiagnostics=null;
  let created=null;
  try{
@@ -246,6 +260,7 @@ try{
   await pages.admin.screenshot({path:path.join(output,'admin-scheduling-failure-390.png'),fullPage:true});
   throw new Error('Admin scheduling form rejected or failed to persist: '+JSON.stringify(scheduleFormDiagnostics)+'; '+error.message);
  }
+ if(created?.status==='rejected')throw new Error('Admin scheduling form rejected the conflict-free proof slot: '+JSON.stringify(created.errors||[]));
  if(!created?.id||created.studentId!==studentOption||created.teacherId!==teacherOption||created.mode!=='in_person'||created.status!=='planned'){
   const currentCache=await pages.admin.evaluate(key=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return[]}},sessionsStorageKey);
   throw new Error('Admin session did not preserve the selected student, teacher and schedule: '+JSON.stringify({created,expected:{studentId:studentOption,teacherId:teacherOption,mode:'in_person',status:'planned'},matchingCacheRows:currentCache.filter(row=>row.title===title)}));
