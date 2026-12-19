@@ -445,7 +445,7 @@ async function verifyLiveHomework(role,authUserId){
  page.off('request',recordHomeworkRequest);
  page.off('requestfailed',recordHomeworkRequestFailure);
  page.off('response',recordHomeworkResponse);
- return {apiStatus:response?.status()??'not_applicable_admin_role',apiRows:rows.length,visibleTitle,authUserVerified:true,progressRows:progressRows.length,errorRows:errorsResponse.status(),homeworkApiResponses,homeworkApiRequests};
+ return {status:'authenticated_live_rest_and_ui_pass',apiStatus:response?.status()??'not_applicable_admin_role',apiRows:rows.length,visibleTitle,authUserVerified:true,progressRows:progressRows.length,errorRows:errorsResponse.status(),homeworkApiResponses,homeworkApiRequests};
 }
 const lessonResults=[];
 let adminOperationsEvidence=null;
