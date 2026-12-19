@@ -61,6 +61,17 @@ async function waitForWorkspaceReady(page,role){
   return !state;
  },null,{timeout:60000}).catch(error=>{throw new Error(role+' authenticated workspace did not refresh after sign-in: '+error.message)});
 }
+async function refreshRoleWorkspace(role,expectedIdentity,expectedSessionId){
+ const page=pages[role];
+ const sessionsReadback=page.waitForResponse(response=>response.url().includes('/rest/v1/sessions?')&&response.request().method()==='GET',{timeout:60000});
+ const identity=await login(role);
+ if(identity.userId!==expectedIdentity.userId||identity.personId!==expectedIdentity.personId)throw new Error(role+' re-authentication changed the verified academy identity.');
+ const response=await sessionsReadback;
+ if(!response.ok())throw new Error(role+' refreshed session query returned HTTP '+response.status());
+ const rows=await response.json();
+ if(!Array.isArray(rows)||!rows.some(row=>row.id===expectedSessionId))throw new Error(role+' authenticated server session readback did not include the newly applied class: '+JSON.stringify({expectedSessionId,rowCount:Array.isArray(rows)?rows.length:null}));
+ await waitForWorkspaceReady(page,role);
+}
 function academyLocalParts(instant,timezone='Africa/Cairo'){
  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(instant);
  const value=type=>parts.find(part=>part.type===type)?.value||'';
@@ -373,9 +384,7 @@ try{
  // Verify the server-created session is visible in the assigned teacher's authenticated roster.
  const teacherUserId=teacherIdentity.userId;
  // Admin scheduling happens in a separate authenticated context; refresh the teacher's workspace snapshot before checking the new row.
- const refreshedTeacher=await login('teacher');
- if(refreshedTeacher.userId!==teacherIdentity.userId||refreshedTeacher.personId!==teacherIdentity.personId)throw new Error('Teacher re-authentication changed the verified academy identity.');
- await waitForWorkspaceReady(pages.teacher,'teacher');
+ await refreshRoleWorkspace('teacher',teacherIdentity,created.id);
  await waitForRoleSession(pages.teacher,'teacher',title);
  await route(pages.teacher,'/teacher/session/'+created.id);
  try{
@@ -493,9 +502,7 @@ try{
  // Reconfirm the independent student's authenticated SPA session, then verify the RLS-scoped view and visible assignment.
  const studentUserId=studentIdentity.userId;
  // Refresh the independent student's server snapshot after the teacher's applied assessment and admin scheduling.
- const refreshedStudent=await login('student');
- if(refreshedStudent.userId!==studentIdentity.userId||refreshedStudent.personId!==studentIdentity.personId)throw new Error('Student re-authentication changed the verified academy identity.');
- await waitForWorkspaceReady(pages.student,'student');
+ await refreshRoleWorkspace('student',studentIdentity,created.id);
  await waitForRoleSession(pages.student,'student',title);
  const studentHomeworkResponse=pages.student.waitForResponse(response=>response.url().includes('/rest/v1/homework_assignments_with_state')&&response.request().method()==='GET',{timeout:30000});
  await route(pages.student,'/student/learning');
