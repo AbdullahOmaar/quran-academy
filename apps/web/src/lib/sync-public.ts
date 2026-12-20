@@ -29,8 +29,8 @@ async function plansRpc(c:ReturnType<typeof getClient>){
  let r:any;
  for(let i=0;i<3;i++){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
-  try{r=await c.rpc('public_academy_plans',{p_academy_slug:'wird-academy'}).abortSignal(controller.signal)}catch(error){r={error:{name:(error as any).name}}}finally{clearTimeout(timer)}
-  if(!r.error||!(r.error.code==='57014'||r.error.status>=500||r.error.name==='AbortError'))return r;
+  try{r=await c.rpc('public_academy_plans',{p_academy_slug:'wird-academy'}).abortSignal(controller.signal)}catch(error){r={error:{code:'FETCH_ERROR',name:(error as any).name}}}finally{clearTimeout(timer)}
+  if(!r.error||!(r.error.code==='57014'||r.error.status>=500||r.error.name==='AbortError'||r.error.code==='FETCH_ERROR'))return r;
   if(i<2)await new Promise(x=>setTimeout(x,500*(i+1)));
  }
  return r;

@@ -158,7 +158,9 @@ test('public catalogue aborts hung RPC requests and retries transient failures a
  assert.match(publicSync,/i<3/);
  assert.match(publicSync,/r\.error\.code==='57014'/);
  assert.match(publicSync,/r\.error\.status>=500/);
+ assert.match(publicSync,/r\.error\.code==='FETCH_ERROR'/);
  assert.match(publicSync,/r\.error\.name==='AbortError'/);
+ assert.match(publicSync,/r\.error\.code==='FETCH_ERROR'/);
  assert.match(publicSync,/setTimeout\(x,500\*\(i\+1\)\)/);
  const publicSections=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
  assert.match(publicSections,/reloadToken/);

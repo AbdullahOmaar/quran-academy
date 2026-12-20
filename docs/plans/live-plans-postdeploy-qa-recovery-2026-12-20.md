@@ -105,3 +105,7 @@ The live production probe confirmed the first `public_academy_plans` request cou
 
 ## Retry contract updated to match bounded abortable RPC
 The latest CI log shows the public-plan resilience test still asserted the removed `Promise.race` timeout. The implementation now uses Supabase `abortSignal` with an AbortController, a 10-second per-attempt timeout, and at most three attempts for SQLSTATE 57014, HTTP 5xx, or AbortError, with bounded 500/1000ms backoff. Update the source contract to assert those actual safety properties instead of the old Promise.race implementation.
+
+
+## Cold retry simulation root cause — 2026-12-20
+The latest live-production log proved the real admin-managed plans request succeeds on production at both widths with exactly three cards (8/$40, 12/$55, 16/$70), but the dedicated cold-start failure simulation aborted its first preview request with `net::ERR_FAILED`. The code's catch converted that thrown fetch failure into an error object with only `name`, while the retry predicate recognized SQLSTATE 57014, HTTP 5xx, and AbortError only. Add an explicit `FETCH_ERROR` marker in the catch and treat it as retryable, retaining the 10-second abort, maximum three total calls, and 500ms/1000ms backoff. The production plan values were verified; this fix specifically closes the cold transient failure path.
