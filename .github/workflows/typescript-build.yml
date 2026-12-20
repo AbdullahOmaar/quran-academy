@@ -142,6 +142,11 @@ jobs:
         timeout-minutes: 12
         run: node scripts/scenario-flow.mjs
         working-directory: apps/web
+      - name: Verify recitation error to daily exercise and review at 390px
+        run: node scripts/wird-daily-exercise-e2e.mjs
+        working-directory: apps/web
+        env:
+          VISUAL_BASE_URL: http://127.0.0.1:4173
       - name: Verify audio catalogue queue and no-autoplay at 390px
         run: node scripts/audio-player-visual.mjs
         working-directory: apps/web

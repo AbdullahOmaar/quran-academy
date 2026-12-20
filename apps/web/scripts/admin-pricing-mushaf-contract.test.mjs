@@ -11,6 +11,7 @@ const workflow = readFileSync(new URL('../../../.github/workflows/live-demo-proo
 const liveFilledWorkflow = readFileSync(new URL('../../../.github/workflows/live-filled-demo-390.yml', import.meta.url), 'utf8')
 const liveFilledScript = readFileSync(new URL('live-filled-demo-390.mjs', import.meta.url), 'utf8')
 const liveRealClass = readFileSync(new URL('live-real-class-390.mjs', import.meta.url), 'utf8')
+const liveMushaf = readFileSync(new URL('live-mushaf-390.mjs', import.meta.url), 'utf8')
 const triggerOfflineOperations = readFileSync(new URL('../../../supabase/functions/trigger-offline-operations/index.ts', import.meta.url), 'utf8')
 
 test('admin can manage publication, but unapproved zero prices never reach the public homepage', () => {
@@ -333,4 +334,17 @@ test('trusted offline-operation kick allows the exact PR preview origin without 
   assert.match(triggerOfflineOperations, /from\("academy_memberships"\)/)
   assert.match(triggerOfflineOperations, /OS207_WORKER_SECRET/)
   assert.doesNotMatch(triggerOfflineOperations, /"Access-Control-Allow-Origin":\s*"\*"/)
+})
+
+test('live Mushaf captures each authenticated role sessions snapshot during the single workspace refresh', () => {
+  assert.match(liveMushaf, /const sessionsPromise = page\.waitForResponse/)
+  assert.ok(liveMushaf.includes('requestAuthSubject(sessionsResponse.request()) !== auth.user.id'), 'validate the captured initial sessions response against the authenticated JWT subject')
+  assert.match(liveMushaf, /const \[personResponse, sessionsResponse\] = await Promise\.all/)
+  assert.match(liveMushaf, /return \{ userId: auth\.user\.id, personId: person\.person_id, sessions \}/)
+  assert.match(liveMushaf, /return identity\.sessions/)
+  assert.equal((liveMushaf.match(/new Event\\('ward-workspace-refresh'\\)/g) || []).length, 0, 'consume the first auth-triggered bootstrap; never dispatch a second throttled refresh')
+  assert.ok(liveMushaf.indexOf('const sessionsPromise = page.waitForResponse') < liveMushaf.indexOf('const authResponse = await waitForSupabaseAuthSuccess'), 'arm the sessions response waiter before login submission')
+  assert.match(liveMushaf, /same Hafs page and word/)
+  assert.match(liveMushaf, /offlineReconnect/)
+  assert.match(liveMushaf, /authoritativeCheckpointReadback/)
 })
