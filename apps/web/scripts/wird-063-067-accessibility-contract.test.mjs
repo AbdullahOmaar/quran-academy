@@ -8,6 +8,7 @@ const standard=readFileSync(new URL('../src/bottom-sheet-standard.css',import.me
 const sync=readFileSync(new URL('../src/lib/sync.tsx',import.meta.url),'utf8');
 const availability=readFileSync(new URL('../src/lib/teacher-availability.ts',import.meta.url),'utf8');
 const design=readFileSync(new URL('../src/design-system.css',import.meta.url),'utf8');
+const nusukTheme=readFileSync(new URL('../public/internal-nusuk-theme.css',import.meta.url),'utf8');
 const base=readFileSync(new URL('../src/styles/00-base-and-public.css',import.meta.url),'utf8');
 
 test('WIRD-063 closes only the highest overlay and names the drawer/dialog landmarks',()=>{
@@ -63,7 +64,7 @@ test('WIRD-067 keeps typography component-owned and wires the automated axe gate
   assert.match(design,/\.mobile-bottom-nav a,\.mobile-bottom-nav a span\s*\{[^}]*font-size:12px!important/,'small labels may keep an explicit component-scoped size');
   assert.match(design,/Typography remains component-owned/,'the shared design system documents component-owned typography');
   for(const token of ['--wird-font-xs:12px','--wird-font-sm:12px','--wird-font-md:12px','--wird-font-lg:14px','--wird-font-xl:21px','--wird-font-2xl:26px'])assert.ok(design.includes(token),'missing typography token '+token);
-  assert.match(design,/#root \.app-shell small\\{font-size:12px!important;line-height:1\\.4!important\\}/,'all small text inside the authenticated shell inherits the shared 12px readability floor');
+  assert.match(nusukTheme,/#root \.app-shell small\\{font-size:12px!important;line-height:1\\.4!important\\}/,'all small text inside the authenticated shell inherits the shared 12px readability floor');
   for(const selector of ['.app-topbar .top-date','.app-topbar .topbar-username'])assert.ok(design.includes(selector),'missing component-owned mobile font rule '+selector);
   const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
   assert.ok(pkg.devDependencies['axe-core']);
