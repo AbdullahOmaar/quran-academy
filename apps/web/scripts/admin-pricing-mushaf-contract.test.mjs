@@ -181,7 +181,7 @@ test('production QA proves admin-managed packages on exact live production at mo
   const plansProof=readFileSync(new URL('live-public-plans-390-1440.mjs',import.meta.url),'utf8');
   assert.ok(productionLiveWorkflow.includes('Verify live admin-managed package cards and capture 390px/1440px'));
   assert.ok(productionLiveWorkflow.includes('id: public_plans'));
-  assert.ok(productionLiveWorkflow.includes("if: always() && steps.wait_live.outcome == 'success'"));
+  assert.ok(productionLiveWorkflow.includes("if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'workflow_run'"));
   assert.ok(productionLiveWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}"));
   assert.doesNotMatch(productionLiveWorkflow,/Verify candidate preview admin-managed packages with repeated loads/);
   assert.doesNotMatch(productionLiveWorkflow,/PR_PUBLIC_PLANS_OUTCOME|pr_public_plans/);
@@ -281,4 +281,19 @@ test('public prices survive transient RPC failures using only a short-lived cach
  assert.ok(nusukTheme.includes(':root[data-theme="dark"] body[data-theme="dark"] #root .app-shell .compact-stats article :is(small,span,p,label){color:#c8cbcc!important}'),'dark Nusuk stat captions use the contrast-safe palette');
  assert.match(productionLiveWorkflow,/Verify public plans remain visible during transient RPC failures/);
  assert.match(productionLiveWorkflow,/PUBLIC_PLANS_CACHE_OUTCOME/);
+});
+
+
+test('PR preview and its visual matrices still run when the pre-existing production plans endpoint is unhealthy',()=>{
+  assert.match(productionLiveWorkflow,/id: public_plans\n        if: always\(\) && steps\.wait_live\.outcome == 'success' && github\.event_name == 'workflow_run'/);
+  assert.match(productionLiveWorkflow,/id: pr_preview\n        if: always\(\) && steps\.wait_live\.outcome == 'success' && github\.event_name == 'pull_request'/);
+  assert.match(productionLiveWorkflow,/id: public_plans_cache\n        if: always\(\) && steps\.wait_live\.outcome == 'success' && \(github\.event_name == 'workflow_run' \|\| steps\.pr_preview\.outcome == 'success'\)/);
+  for (const id of ['roles_390','roles_1440','role_screen_matrix','role_bottom_sheet_matrix']) {
+    const step=productionLiveWorkflow.match(new RegExp('id: '+id+'\\n([\\s\\S]*?)(?=\\n      - name:)'))?.[1]||'';
+    assert.match(step,/github\.event_name == 'workflow_run' \|\| steps\.pr_preview\.outcome == 'success'/,id+' follows the correct preview/production server');
+  }
+  for (const id of ['nusuk_reference_assets','nusuk_theme_matrix']) {
+    const step=productionLiveWorkflow.match(new RegExp('id: '+id+'\\n([\\s\\S]*?)(?=\\n      - name:)'))?.[1]||'';
+    assert.match(step,/steps\.pr_preview\.outcome == 'success'/,id+' requires the candidate preview');
+  }
 });
