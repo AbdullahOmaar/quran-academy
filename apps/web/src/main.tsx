@@ -204,9 +204,5 @@ function ReleaseHealth(){
   return <aside aria-label={en?'Release status':'حالة الإصدار'} style={{position:'fixed',zIndex:40,bottom:'calc(78px + env(safe-area-inset-bottom))',insetInlineStart:12,padding:'6px 9px',borderRadius:9,background:'var(--ui-surface,#fffefa)',border:'1px solid var(--ui-border,#e6e8df)',color:'var(--ui-muted,#71827a)',fontSize:12,direction:'ltr',maxWidth:'calc(100vw - 24px)'}}>{en?'Release':'الإصدار'} v{release.version} · {release.sha.slice(0,8)} · {en?'Static app OK':'الواجهة سليمة'}</aside>;
 }
 
-async function mountWirdApp(){
- if(/^\/(student|teacher|admin)(\/|$)/.test(window.location.pathname))await import('./internal-nusuk-theme.css');
- const root=document.getElementById('root');
- if(root)ReactDOM.createRoot(root).render(<React.StrictMode><AppErrorBoundary><BrowserRouter><PwaRuntime/><ReleaseHealth/><FormPresentationPolicy/><OverlayFocusPolicy/><App/></BrowserRouter></AppErrorBoundary></React.StrictMode>);
-}
-void mountWirdApp();
+const root=document.getElementById('root')
+if(root)ReactDOM.createRoot(root).render(<React.StrictMode><AppErrorBoundary><BrowserRouter><PwaRuntime/><ReleaseHealth/><FormPresentationPolicy/><OverlayFocusPolicy/><App/></BrowserRouter></AppErrorBoundary></React.StrictMode>)
