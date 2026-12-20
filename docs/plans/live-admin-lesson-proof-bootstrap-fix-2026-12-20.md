@@ -48,3 +48,12 @@ Make the post-deploy 390px authenticated lesson proof reliably capture the admin
 3. Run the full local/static checks available in CI.
 4. Open one PR from this branch, wait for all exact-head checks, merge only when green.
 5. Verify automatic Pages deployment and post-deploy production proofs before starting another branch.
+
+
+## Implementation update
+- Added a page-level response observer before role login. It records authenticated GET responses for `sessions`, `attendance`, `learning_records`, and `recitation_assessments`, keyed by the JWT subject.
+- Admin lesson proof now reuses the exact workspace-bootstrap responses for the authenticated admin identity instead of registering new waiters after a `pushState` route change.
+- Student/teacher route flow, expected table set, HTTP success checks, lesson identity checks, and owner-blocker behavior remain unchanged.
+- Added a regression contract to `g1-closeout-evidence-contract.test.mjs` to require response capture before login and identity-scoped bootstrap lookup.
+- No application runtime code, Supabase schema, policies, hosted data, or owner-managed secrets were changed.
+- Pending: exact-head CI and a new post-deploy live 390px run; the fix is not considered proven until those results are available.
