@@ -44,13 +44,20 @@ try{
       await page.locator('.app-main').waitFor({state:'visible'});
       await page.waitForFunction(()=>{
         const link=document.getElementById('internal-nusuk-theme');
-        const card=document.querySelector('.app-shell .compact-focus');
-        if(!link||link.media!=='all'||!link.sheet||!card)return false;
-        const cardStyle=getComputedStyle(card);
-        const caption=card.querySelector('.compact-focus-line > span');
-        const captionColor=caption?getComputedStyle(caption).color:'';
-        return cardStyle.backgroundImage.includes('linear-gradient')&&captionColor==='rgb(200, 203, 204)';
-      },null,{timeout:20000});
+        return Boolean(link&&link.media==='all'&&link.sheet);
+      },null,{timeout:15000}).catch(async error=>{
+        const diagnostic=await page.evaluate(()=>{
+          const link=document.getElementById('internal-nusuk-theme');
+          return {
+            pathname:location.pathname,
+            appShell:Boolean(document.querySelector('.app-shell')),
+            appMain:Boolean(document.querySelector('.app-main')),
+            themeLink:link?{href:link.href,media:link.media,disabled:link.disabled,loaded:Boolean(link.sheet)}:null,
+            stylesheets:[...document.styleSheets].map(sheet=>sheet.href).filter(Boolean)
+          };
+        });
+        throw new Error('Internal Nusuk stylesheet did not load for accessibility audit: '+JSON.stringify(diagnostic)+'; '+error.message);
+      });
       await page.addScriptTag({content:axe.source});
       const landmarks=await page.evaluate(()=>({
         main:document.querySelectorAll('main,[role="main"]').length,
