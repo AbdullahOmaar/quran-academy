@@ -83,11 +83,16 @@ The current CSS already owns semantic light/dark palette and type scale. Preserv
 | UI typography | Alexandria; `--wird-font-xs: 12px`, `--wird-font-sm: 12px`, `--wird-font-md: 12px`, `--wird-font-lg: 14px`, `--wird-font-xl: 21px`, `--wird-font-2xl: 26px` |
 | Weights | `--wird-font-weight-regular: 400`, `--wird-font-weight-medium: 600`, `--wird-font-weight-bold: 700` |
 | Quranic typography | Amiri for Quranic text; Alexandria remains the interface family |
-| Existing elevation / fields | `--ui-shadow`, `--field-bg`, `--field-border`, `--field-focus`, `--field-ring`, `--field-disabled` |
+| Spacing | `--wird-space-1..6`, `--wird-space-8` (4px rhythm, through 32px) |
+| Radius | `--wird-radius-sm..2xl`, `--wird-radius-pill` |
+| Elevation | `--wird-elevation-1..3`; existing `--ui-shadow` remains the current component baseline |
+| Motion | `--wird-motion-fast: 120ms`, `--wird-motion-normal: 180ms`, `--wird-motion-slow: 240ms` |
+| Layers | `--wird-z-sheet-backdrop`, `--wird-z-profile-sheet`, `--wird-z-bottom-nav`, `--wird-z-form-sheet`, `--wird-z-notification-popover` |
+| Existing fields | `--field-bg`, `--field-border`, `--field-focus`, `--field-ring`, `--field-disabled` |
 
-Dark values are defined under `:root[data-theme="dark"]`; light values are defined on `:root` in `design-system.css`. The semantic palette and type scale are already implemented and the Nusuk references confirm the green/gold direction. A dedicated spacing/radius/motion/layer token scale is not yet centralized; it remains documented only until the sample is approved.
+Dark values are defined under `:root[data-theme="dark"]`; light values are defined on `:root` in `design-system.css`. The spacing/radius/elevation/motion primitives are structural scales only; they do not assert screenshot fidelity. Bottom Sheet stacking tokens preserve the current numeric order exactly. The actual palette/type/card/spacing target must be extracted from the original Nusuk screenshots before visual rollout.
 
-**Bundle gate:** a first additive CSS-token prototype caused the existing CSS gzip budget to be exceeded by 333 bytes. That runtime CSS addition was reverted; no budget was increased. The sample reuses existing semantic tokens and adds only screen-scoped selectors.
+**Bundle gate:** previous work recorded a 333-byte CSS gzip overage from an earlier prototype; budgets remain unchanged. The current structural token addition must pass the existing production build/budget gates. If it fails, reduce or consolidate CSS at source rather than raising the budget or skipping the check.
 
 ## 4. Screen anatomy scaffold — not a visual design
 
