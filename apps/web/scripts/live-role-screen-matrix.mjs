@@ -5,6 +5,7 @@ import path from 'node:path';
 const origin = (process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '');
 const output = path.resolve('artifacts/live-role-screen-matrix');
 fs.mkdirSync(output, { recursive: true });
+const visualDemoOnly = process.env.VISUAL_DEMO_ONLY === 'true';
 const roles = ['student', 'teacher', 'admin'].map(key => ({
   key,
   route: '/' + key,
@@ -21,7 +22,7 @@ const runtimeErrors = [];
 async function login(page, role) {
   await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
   await page.locator('.login-card').waitFor({ state: 'visible', timeout: 20000 });
-  if (role.email && role.password) {
+  if (!visualDemoOnly && role.email && role.password) {
     await page.locator('.login-card input[type="email"]').fill(role.email);
     await page.locator('.login-card input[type="password"]').fill(role.password);
     const authPromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST', { timeout: 30000 });
