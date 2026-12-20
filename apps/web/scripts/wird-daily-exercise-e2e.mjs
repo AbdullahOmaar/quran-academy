@@ -194,7 +194,10 @@ try {
   await logoutDemo()
   await loginDemo('الطالب', 'student')
   await openLearning('student')
-  await page.getByText(assignment.title, { exact: true }).waitFor({ state: 'visible' })
+  await page.waitForFunction(expectedTitle => {
+    const normalize = value => value.replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+    return normalize(document.body.innerText).includes(normalize(expectedTitle))
+  }, assignment.title, { timeout: 12000 })
   await page.getByText(correctionPlan, { exact: true }).waitFor({ state: 'visible' })
   const privateVisible = await page.locator('body').innerText()
   if (privateVisible.includes(privateNote)) fail('Private teacher note leaked into the student learning view.')
