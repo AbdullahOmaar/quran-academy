@@ -82,3 +82,6 @@ The current workflow build includes the new authenticated-workspace theme overri
 2. Serve that stylesheet as a separate static asset and gate its `<link>` to `/student`, `/teacher`, and `/admin` in the document head before React mounts; do not request it for `/` or `/login`. This avoids adding the loader to the budgeted initial JavaScript bundle.
 3. Keep all selectors scoped to `.app-shell`, preserve the current tokens/visual treatment, and avoid increasing the bundle budget.
 4. Re-run the full build and visual/theme matrix to prove the public landing remains unchanged and internal role screens receive the stylesheet.
+
+## Contrast correction plan (written before the follow-up edit)
+The live PR preview theme matrix now measures text against its nearest opaque ancestor surface. It found the calendar week strip still inherits muted text at 3.82:1 and a selected day with a white label on a near-white surface. Correct only the shared calendar week-strip controls inside .app-shell using the existing light/dark semantic tokens: readable muted weekday labels, primary date text, and a selected surface/border that retains visible keyboard/focus semantics. Re-run both theme modes at 390/1440; do not weaken the 4.5:1 assertion or change public homepage CSS.
