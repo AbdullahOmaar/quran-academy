@@ -7,7 +7,7 @@ Branch: `feat/nusuk-internal-ui-parity-2026-12-20`
 
 ## Objective
 
-Bring every **internal** Wird screen (student, teacher, admin) into a measured, evidence-led visual and interaction match with the current Nusuk reference. Nusuk is the primary UI/UX reference. Reuse the existing application shell, components, styles, and motion patterns; do not rebuild the product or introduce a new visual direction.
+Bring every **internal** Wird screen (student, teacher, admin) into a measured, evidence-led visual and interaction match with the current Nusuk reference. Nusuk is the primary UI/UX reference, including its measured palette and visual language for this batch. Reuse the existing application shell, components, styles, and motion patterns; do not rebuild the product or introduce a new visual direction. Preserve Wird's product language, Quran content, routes, and data behavior; do not copy Nusuk logos or proprietary artwork.
 
 **Landing page is frozen**: do not edit its markup, styles, copy, assets, routing, or behavior in this batch.
 
@@ -37,7 +37,7 @@ Bring every **internal** Wird screen (student, teacher, admin) into a measured, 
 
 ## Owner-mandated starting measurements
 
-Treat these as the initial measured baseline from 390px reference screenshots. Record actual reference values and actual app computed values before changing them; if a verified source screenshot disproves a starting value, document the discrepancy and use the measured source value.
+Treat these as the owner's mandatory starting measurements from 390px reference screenshots. Record actual reference values and actual app computed values before changing them; if a verified source screenshot disproves a starting value, document the discrepancy and use the measured source value.
 
 ### Layout and components
 - 390px viewport: page side padding 20px; card gap 12px.
@@ -63,7 +63,7 @@ Treat these as the initial measured baseline from 390px reference screenshots. R
 - Light: cream background starting references `#feedcd` / `#ffefd1`; white cards; gold headings/icons; dark text.
 - Validate all text, icons, borders, overlays, disabled states, and focus indicators in both themes. Do not assume a single token value applies to every surface.
 
-## Scope and sequence
+## Existing repository references to extend, not duplicate\n\n- `docs/ui-ux-reference-nusuk.md` is the canonical permanent Nusuk contract; this branch adds the 20 Dec owner correction that the measured Nusuk palette now governs internal visual parity.\n- `docs/ui-ux-inventory-wird-2026-12-20.md` is an earlier structural route/component inventory. Revalidate it against the current router and role navigation, then extend it with the complete screenshot matrix and computed-style measurements. Its prior status explicitly says it is not screenshot-derived and must not be treated as a visual match.\n- `docs/plans/nusuk-internal-roles-chat-redesign-2026-12-20.md` is an earlier plan from a different branch/base. Reuse only still-valid inspection findings; this branch and this plan are the active owner-approved work.\n\n## Scope and sequence
 
 1. **Inventory and baseline capture**
    - Enumerate all internal routes and route variants for student, teacher, and admin from the router and role navigation.
