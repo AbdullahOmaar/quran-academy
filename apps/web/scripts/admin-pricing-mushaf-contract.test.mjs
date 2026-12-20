@@ -313,6 +313,7 @@ test('public prices survive transient RPC failures using only a short-lived cach
  assert.ok(nusukTheme.includes('.app-shell :is(.compact-stats article,.stat-card) :is(small,span,p,label){color:var(--card-muted)!important}'),'base/light Nusuk stat captions use the contrast-safe palette');
  assert.ok(nusukTheme.includes('.app-shell :is(.calendar-grid>b,.calendar-week-strip button small,.assessment-scores span,.empty span,.stat-card>div>span){color:var(--card-muted)!important}'),'Nusuk weekday labels, assessment chips, stat captions, and empty-state descriptions use accessible light/dark tokens');
  assert.ok(nusukTheme.includes('.app-shell .empty span{color:var(--card-muted)!important}'),'Nusuk empty-state descriptions use accessible light/dark tokens');
+ assert.ok(nusukTheme.includes('.app-shell .admin-chat-row small{color:var(--card-muted)!important}'),'Nusuk admin chat preview captions use accessible light/dark tokens');
  assert.match(productionLiveWorkflow,/Verify public plans remain visible during transient RPC failures/);
  assert.match(productionLiveWorkflow,/PUBLIC_PLANS_CACHE_OUTCOME/);
 });
