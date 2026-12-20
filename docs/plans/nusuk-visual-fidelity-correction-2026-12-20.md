@@ -181,3 +181,7 @@ The latest 390px axe audit found internal small labels rendered at 10px (student
 
 ## Third contrast correction — assessment score chips (2026-12-20)
 The exact authenticated student evaluation route at 390px exposed four score chips with foreground `#587767` on `#F0F5EF`, contrast **4.474:1**. Corrected only the internal score-chip text to the existing theme token `--card-muted` (light `#625A50`, dark `#C8CBCC`); retained the original chip surface and did not lower the 4.5:1 threshold. The regression contract now asserts this scoped rule.
+
+
+## Fourth contrast correction — empty-state descriptions (2026-12-20)
+The exact 390px student invoices empty state exposed `.empty span` using tertiary `#84948B` on white, contrast **3.19:1**. The internal workspace now uses `--card-muted` for empty-state descriptions in both themes. The rule is scoped under `.app-shell`, leaving public landing empty states unchanged; the contract test locks this behavior.
