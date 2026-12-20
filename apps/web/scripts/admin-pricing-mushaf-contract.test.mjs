@@ -186,7 +186,7 @@ test('production QA proves admin-managed packages on exact live production at mo
   assert.doesNotMatch(productionLiveWorkflow,/Verify candidate preview admin-managed packages with repeated loads/);
   assert.doesNotMatch(productionLiveWorkflow,/PR_PUBLIC_PLANS_OUTCOME|pr_public_plans/);
   assert.ok(productionLiveWorkflow.includes("public_plans: process.env.PUBLIC_PLANS_OUTCOME || 'not_run'"));
-  assert.match(productionLiveWorkflow,/authProofValid && outcomes\.public_plans === 'success'/);
+  assert.match(productionLiveWorkflow,/authProofValid && \(preDeploy \? outcomes\.public_plans_cache === 'success' : outcomes\.public_plans === 'success' && outcomes\.public_plans_cache === 'success'\)/);
   assert.ok(productionLiveWorkflow.includes('PUBLIC_PLANS_OUTCOME: ${{ steps.public_plans.outcome }}'));
   assert.ok(productionLiveWorkflow.includes('apps/web/artifacts/live-public-plans/'));
   assert.match(plansProof,/public-plan-card/);
