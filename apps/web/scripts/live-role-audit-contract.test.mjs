@@ -102,6 +102,16 @@ test('post-deploy role, Bottom Sheet and lesson checks run independently and all
 });
 
 
+
+test('workspace refresh uses the local Auth session instead of revalidating /user', () => {
+  const snapshotStart = syncClient.indexOf('export async function loadAcademyWorkspaceSnapshot');
+  const snapshotEnd = syncClient.indexOf('export type AcademyProfileSocial', snapshotStart);
+  const snapshotSource = syncClient.slice(snapshotStart, snapshotEnd);
+  assert.ok(snapshotSource.includes('supabase.auth.getSession()'), 'workspace refresh reads the locally stored session');
+  assert.ok(!snapshotSource.includes('supabase.auth.getUser()'), 'workspace refresh must not add an Auth network request on every refresh');
+  assert.ok(snapshotSource.includes("supabase.rpc('academy_visible_people'"), 'the server-side visibility RPC remains the source of visible people');
+});
+
 test('idle sync ticks avoid Auth lookups and full workspace refreshes', () => {
   const flushStart = syncClient.indexOf('export function flushTypedOutbox()');
   const flushEnd = syncClient.indexOf('/** Read the existing worker receipt', flushStart);
