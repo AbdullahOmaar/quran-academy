@@ -15,12 +15,12 @@ page.on('pageerror',error=>errors.push(error.message));
 
 async function waitForPlans(){
  await page.waitForFunction(()=>document.querySelectorAll('.public-plan-card').length===3,{timeout:45000});
- const cards=await page.locator('.public-plan-card').evaluateAll(nodes=>nodes.map(node=>(node.innerText||'').replace(/\\s+/g,' ').trim()));
+ const cards=await page.locator('.public-plan-card').evaluateAll(nodes=>nodes.map(node=>(node.innerText||'').replace(/\s+/g,' ').trim()));
  const all=cards.join(' | ');
  const required=[
-  {name:'باقة الأساس',sessions:/8\\s*حصة|٨\\s*حصة/,price:/40|٤٠/},
-  {name:'باقة التقدم',sessions:/12\\s*حصة|١٢\\s*حصة/,price:/55|٥٥/},
-  {name:'باقة الإتقان',sessions:/16\\s*حصة|١٦\\s*حصة/,price:/70|٧٠/}
+  {name:'باقة الأساس',sessions:/8\s*حصة|٨\s*حصة/,price:/40|٤٠/},
+  {name:'باقة التقدم',sessions:/12\s*حصة|١٢\s*حصة/,price:/55|٥٥/},
+  {name:'باقة الإتقان',sessions:/16\s*حصة|١٦\s*حصة/,price:/70|٧٠/}
  ];
  for(const item of required){
   const card=cards.find(text=>text.includes(item.name));
@@ -52,10 +52,10 @@ try{
  const mobile=await capture(390,844,'live-home-plans-390.png');
  const desktop=await capture(1440,900,'live-home-plans-1440.png');
  const summary={status:'passed',origin,expectedSha:expectedSha||null,version,mobile,desktop,pageErrors:errors};
- fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\\n');
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
  console.log('LIVE ADMIN-MANAGED PLANS PASS '+JSON.stringify(summary));
 }catch(error){
- fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed',origin,expectedSha:expectedSha||null,error:error.message,pageErrors:errors},null,2)+'\\n');
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed',origin,expectedSha:expectedSha||null,error:error.message,pageErrors:errors},null,2)+'\n');
  console.error('LIVE ADMIN-MANAGED PLANS FAIL '+error.message);
  process.exitCode=1;
 }finally{
