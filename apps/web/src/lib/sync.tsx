@@ -642,17 +642,15 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
     const config = readConfig()
     if (!config) return { state: 'not_configured' as const, message: localized(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'),'Cloud sync is not configured.') }
     const pendingBeforeAuth = readTypedOutbox()
-    const idle = () => ({ state: 'idle' as const, message: localized('لا توجد عمليات معلقة لإرسالها؛ هذا لا يؤكد أن كل بيانات الأكاديمية متزامنة.','There are no pending operations to send. This does not confirm that all academy data is synchronized.') })
-    const waitingForAuth = () => ({ state: 'waiting_for_auth' as const, message: localized('سجّل الدخول بحساب أكاديمي حقيقي لإرسال العمليات.','Sign in with a real academy account to send operations.') })
-    if (!activeAuthUserId) return pendingBeforeAuth.length ? waitingForAuth() : idle()
-    // Idle queue checks must not call Auth every 15 seconds. The account-bound
-    // outbox is the source of truth for whether a server lookup is needed.
-    if (!pendingBeforeAuth.some(item => item.authUserId === activeAuthUserId)) return idle()
+    const idle = { state: 'idle' as const, message: localized('لا توجد عمليات معلقة؛ هذا لا يؤكد اكتمال المزامنة.','No pending operations; sync is not confirmed.') }
+    const waitingForAuth = { state: 'waiting_for_auth' as const, message: localized('سجّل الدخول لإرسال العمليات.','Sign in to send operations.') }
+    if (!activeAuthUserId) return pendingBeforeAuth.length ? waitingForAuth : idle
+    if (!pendingBeforeAuth.some(item => item.authUserId === activeAuthUserId)) return idle
 
     const supabase = getClient(config)
     const { data: { user }, error: authError } = await supabase.auth.getUser()
     if (authError) return { state: 'error' as const, message: authError.message }
-    if (!user) return waitingForAuth()
+    if (!user) return waitingForAuth
     // A flush belongs to the account that started it. Abort if logout or account
     // switching happened while getUser() was resolving.
     if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
@@ -775,7 +773,7 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
     if (remaining.length) return { state: 'pending' as const, message: localized('العمليات في انتظار تأكيد الخادم.','Operations are waiting for server confirmation.') }
     return hadOwnedOperations
       ? { state: 'synced' as const, message: localized(localized('أكدت المعالجة الخلفية تطبيق كل العمليات التي كانت معلقة على هذا الجهاز.','The background processor confirmed that all operations pending on this device were applied.'),'The background processor confirmed that all operations pending on this device were applied.') }
-      : idle()
+      : idle
   })().finally(() => {
     activeTypedFlush = null
     if (flushTypedOutboxAgain) {
@@ -925,7 +923,7 @@ export async function signInAcademy(email: string, password: string): Promise<Ac
   const supabase = getClient(config)
   // Password grants are stateful: never retry automatically after a timeout or canceled response.
   const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
-  if (error && isTransientSupabaseFailure(error)) throw new Error(localized('خدمة الدخول غير متاحة مؤقتًا.','The sign-in service is temporarily unavailable.'))
+  if (error && isTransientSupabaseFailure(error)) throw new Error(localized('تعذر تسجيل الدخول مؤقتًا. حاول لاحقًا.','Sign-in is temporarily unavailable. Try again later.'))
   if (error || !data.user) throw new Error(localized('البريد الإلكتروني أو كلمة المرور غير صحيحة.','The email or password is incorrect.'))
   let identity: AcademyAuthIdentity
   try {
