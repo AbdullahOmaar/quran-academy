@@ -59,3 +59,10 @@ Make the post-deploy 390px authenticated lesson proof reliably capture the admin
 - The first PR check showed `live-production-qa` was skipped because the branch was absent from the workflow's explicit PR allowlist; the workflow allowlist is now included in this batch so that gate must actually run.
 - No application runtime code, Supabase schema, policies, hosted data, or owner-managed secrets were changed.
 - Pending: exact-head CI and a new post-deploy live 390px run; the fix is not considered proven until those results are available.
+
+
+## Follow-up after exact-head CI 2dac0222
+- The exact-head live QA run exposed a second, distinct harness assumption: the admin bootstrap emitted authenticated 200 responses for `sessions`, `attendance`, and `learning_records`, but did not issue a `recitation_assessments` GET during the admin dashboard bootstrap.
+- The failure was not a missing assessment record or an HTTP/RLS rejection; the request was never made in that bootstrap. The dedicated `live-lesson-assessment-e2e.mjs` later passed with authenticated admin/student/teacher sessions and server readback for the applied assessment.
+- Corrective plan: keep the 390px role journey strict for authenticated session + attendance + learning-record bootstrap evidence, and let the dedicated lesson/assessment E2E own the recitation-assessment assertion after it opens the lesson context. Do not require an endpoint to have been called by an unrelated dashboard bootstrap.
+- Acceptance remains strict overall: the dedicated lesson/assessment step must pass, and all outcomes are still aggregated as required release gates. No app runtime, schema, permissions, secrets, or hosted data changes.
