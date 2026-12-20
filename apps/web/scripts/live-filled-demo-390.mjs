@@ -123,8 +123,7 @@ async function loginWithOwnerCredentials(role){
  };
  page.on('request',onRequest);
  page.on('requestfailed',onRequestFailed);
- const authResponsePromise=page.waitForResponse(response=>
-  response.url().includes('/auth/v1/token')&&response.request().method()==='POST',
+ const authResponsePromise=page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST' && response.status() === 200,
   {timeout:60000}
  ).catch(()=>null);
  await page.locator('.login-card').evaluate(card=>{
