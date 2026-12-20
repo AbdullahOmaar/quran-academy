@@ -60,6 +60,7 @@ async function inspectSheet(sheet, name, requireInternalScroll = false) {
     const navPoint = navRect ? document.elementFromPoint(Math.min(innerWidth - 12, navRect.right - 12), navRect.top + Math.min(24, navRect.height / 2)) : null
     return {
       width: innerWidth, documentWidth: document.documentElement.scrollWidth,
+      presentation: element.dataset.os223Presentation,
       sheet: { left: rect.left, right: rect.right, width: rect.width, bottom: rect.bottom },
       form: form && style ? { left: formRect.left, right: formRect.right, width: formRect.width, bottom: formRect.bottom, scrollHeight: form.scrollHeight, clientHeight: form.clientHeight, overflowY: style.overflowY, overscroll: style.overscrollBehavior } : null,
       nav: nav && navRect ? { visible: getComputedStyle(nav).display !== 'none' && getComputedStyle(nav).visibility !== 'hidden', top: navRect.top, bottom: navRect.bottom, hit: !!navPoint && (navPoint === nav || nav.contains(navPoint)) } : null,
@@ -69,7 +70,13 @@ async function inspectSheet(sheet, name, requireInternalScroll = false) {
   if (metrics.width !== 390 || metrics.documentWidth > 390) fail(name + ' caused horizontal overflow: ' + JSON.stringify(metrics))
   if (Math.abs(metrics.sheet.left) > 1 || Math.abs(metrics.sheet.right - 390) > 1 || Math.abs(metrics.sheet.width - 390) > 1) fail(name + ' is not full-width: ' + JSON.stringify(metrics))
   if (!metrics.form || Math.abs(metrics.form.left) > 1 || Math.abs(metrics.form.right - 390) > 1 || metrics.form.overflowY !== 'auto' || metrics.form.overscroll !== 'contain') fail(name + ' does not use the shared internally-scrollable sheet form: ' + JSON.stringify(metrics))
-  if (!metrics.nav?.visible || !metrics.nav.hit || Math.abs(metrics.form.bottom - metrics.nav.top) > 2) fail(name + ' obscures or blocks the persistent bottom navigation: ' + JSON.stringify(metrics))
+  if (metrics.presentation === 'page') {
+    // Crowded forms intentionally become dedicated page surfaces; the page
+    // owns the viewport and the persistent tab bar is hidden by policy.
+    if (metrics.nav?.visible) fail(name + ' should use the dedicated page presentation for a crowded form: ' + JSON.stringify(metrics))
+  } else if (!metrics.nav?.visible || !metrics.nav.hit || Math.abs(metrics.form.bottom - metrics.nav.top) > 2) {
+    fail(name + ' obscures or blocks the persistent bottom navigation: ' + JSON.stringify(metrics))
+  }
   if (requireInternalScroll && metrics.form.scrollHeight <= metrics.form.clientHeight + 8) fail(name + ' did not expose an internal scroll area for its long form: ' + JSON.stringify(metrics))
   const filename = name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-390.png'
   await page.screenshot({ path: path.join(output, filename), fullPage: false })
