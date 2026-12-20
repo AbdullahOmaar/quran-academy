@@ -182,8 +182,8 @@ test('post-deploy production QA proves dynamic admin-managed packages at mobile 
 
 
 test('internal workspace uses separate Nusuk-like light and dark surface systems without touching public landing',()=>{
- const design=readFileSync(new URL('../src/internal-nusuk-theme.css',import.meta.url),'utf8');
- const entry=readFileSync(new URL('../src/main.tsx',import.meta.url),'utf8');
+ const design=readFileSync(new URL('../public/internal-nusuk-theme.css',import.meta.url),'utf8');
+ const entry=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.match(design,/\.app-shell\{[\s\S]*--card-bg:#fff/);
  assert.match(design,/:root\[data-theme="dark"\] \.app-shell\{[\s\S]*--card-bg:#1f2421/);
  assert.match(design,/--card-text:#f8f6f0/);
@@ -193,8 +193,9 @@ test('internal workspace uses separate Nusuk-like light and dark surface systems
  assert.match(design,/\.app-shell :is\(\.panel,[\s\S]*\.compact-card/);
  assert.match(design,/:root\[data-theme="dark"\] \.app-shell \.mobile-bottom-nav a\.selected/);
  assert.doesNotMatch(design,/\.public-page.*--card-bg/);
- assert.match(entry,/^\/(student|teacher|admin)/m);
- assert.match(entry,/await import\('\.\/internal-nusuk-theme\.css'\)/);
+ assert.match(entry,/href="\/internal-nusuk-theme\.css" media="not all"/);
+ assert.match(entry,/^\\\/(student\|teacher\|admin)/m);
+ assert.match(entry,/\.media='all'/);
 });
 
 
