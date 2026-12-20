@@ -96,13 +96,22 @@ Deno.serve(async (request: Request) => {
     return json({ error: "Trusted queue processing is not configured on the server." }, 503)
   }
 
+  let secretKeys: Record<string, string> = {}
+  try {
+    secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}")
+  } catch {
+    return json({ error: "Trusted worker secret API key is not configured on the server." }, 503)
+  }
+  const workerApiKey = secretKeys.default
+  if (!workerApiKey) return json({ error: "Trusted worker secret API key is not configured on the server." }, 503)
+
   let workerResponse: Response
   try {
     workerResponse = await fetch(`${supabaseUrl.endsWith("/") ? supabaseUrl.slice(0, -1) : supabaseUrl}/functions/v1/process-offline-operations`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        apikey: publishableKey,
+        apikey: workerApiKey,
         "x-os207-worker-secret": workerSecret,
       },
       body: JSON.stringify({ operationIds: readyOperations.map(operation => operation.id) }),

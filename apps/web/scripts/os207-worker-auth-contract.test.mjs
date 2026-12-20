@@ -19,10 +19,11 @@ test('worker fails closed when its configured secret is absent or shorter than 3
   assert.match(worker, /return json\(\{ error: 'Worker configuration is incomplete' \}, 503\)/);
 });
 
-test('worker authenticates the dedicated header before accessing service-role credentials', () => {
+test('worker validates the secret API key and then the dedicated OS207 worker secret before database access', () => {
+  assert.match(worker, /withSupabase\(\{ auth: "secret" \}/);
   const auth = position("request.headers.get('x-os207-worker-secret')");
-  const serviceRole = position("Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')");
-  assert.ok(auth < serviceRole, 'service-role credential lookup must follow worker-secret authentication');
+  const database = position("context.supabaseAdmin.schema('quran_academy')");
+  assert.ok(auth < database, 'OS207 worker-secret authentication must precede privileged database access');
   assert.match(worker, /return json\(\{ error: 'Unauthorized' \}, 401\)/);
 });
 
@@ -68,7 +69,7 @@ test('authenticated trigger verifies JWT, active membership and own queued opera
 
 test('authenticated trigger keeps the worker secret server-side and invokes only the secret-protected worker', () => {
   assert.match(trigger, /"x-os207-worker-secret": workerSecret/);
-  assert.match(trigger, /apikey: publishableKey/);
+  assert.match(trigger, /apikey: workerApiKey/);
   assert.doesNotMatch(trigger, /SUPABASE_SERVICE_ROLE_KEY|console\.(log|info|warn).*workerSecret/);
   assert.match(trigger, /byteLength < 32/);
   assert.match(trigger, /Access-Control-Allow-Methods/);

@@ -1,4 +1,4 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
+import { withSupabase } from "npm:@supabase/server";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
@@ -24,7 +24,7 @@ async function matchesWorkerSecret(expected: string, supplied: string): Promise<
   return mismatch === 0;
 }
 
-Deno.serve(async (request: Request) => {
+Deno.serve(withSupabase({ auth: "secret" }, async (request: Request, context) => {
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
   const workerSecret = Deno.env.get('OS207_WORKER_SECRET');
@@ -36,14 +36,7 @@ Deno.serve(async (request: Request) => {
     return json({ error: 'Unauthorized' }, 401);
   }
 
-  const supabaseUrl = Deno.env.get('SUPABASE_URL');
-  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (!supabaseUrl || !serviceRoleKey) return json({ error: 'Worker configuration is incomplete' }, 503);
-
-  const supabase = createClient(supabaseUrl, serviceRoleKey, {
-    db: { schema: 'quran_academy' },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const supabase = context.supabaseAdmin.schema('quran_academy');
   const workerId = crypto.randomUUID();
   const now = Date.now();
   let body: Record<string, unknown> = {};
@@ -136,4 +129,4 @@ Deno.serve(async (request: Request) => {
     retrying: results.filter(item => item.status === 'retrying').length,
     results,
   });
-});
+}));
