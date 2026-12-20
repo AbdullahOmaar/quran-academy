@@ -16,7 +16,7 @@ const schema=readFileSync('../../supabase/schema.sql','utf8')
 const inviteFunction=readFileSync('../../supabase/functions/admin-create-member/index.ts','utf8')
 const rlsMigration=readFileSync('../../supabase/migrations/20261213015000_os206_role_scoped_rls.sql','utf8')
 const rlsContract=readFileSync('../../supabase/tests/os206_rls_contract.sql','utf8')
-const styles=readStyleSource()
+const styles=readStyleSource()\nconst internalNusukTheme=readFileSync('public/internal-nusuk-theme.css','utf8')
 const design=readFileSync('src/design-system.css','utf8')
 const entry=readFileSync('src/main.tsx','utf8')
 assert.ok(entry.includes("en?'Static app OK':'الواجهة سليمة'") && !entry.includes('Supabase Functions: BLOCKED-OWNER') && !entry.includes('Supabase/الوظائف: بانتظار قرار المالك'),'Admin release badge must show public-safe app status without exposing owner-only backend blockers.')
@@ -158,7 +158,7 @@ assert.ok(existsSync('public/_redirects') && readFileSync('public/_redirects','u
 assert.ok(app.includes("ward-chat-threads-v1") && app.includes('selectedChatMessages.map') && app.includes('chat-contact-picker'),'Chat must persist separate student threads and let teachers/admins select them');
 assert.ok(app.includes("const tabs=['overview','academic','attendance','achievements','social']")&&app.includes('ward-profile-social-v1-')&&app.includes('publishProfilePost')&&app.includes('youtubeEmbedUrl')&&!app.includes('setLiked(value=>!value)')&&!app.includes('fb-post-actions'),'Student and teacher profiles must expose account-scoped social posts, intro video and playlist without public feed actions');
 assert.ok(app.includes('aria-expanded={notificationsOpen}') && app.includes('notification-popover'),'The notification control must open a real status panel');
-assert.ok(app.includes('unreadNotificationCount>0&&<i className="notification-dot"')&&styles.includes('.app-shell .notification-wrap .notification-dot{'),'A gold unread dot must appear only for real unread notifications, without rendering a count badge.');
+assert.ok(app.includes('unreadNotificationCount>0&&<i className="notification-dot"')&&internalNusukTheme.includes('.app-shell .notification-wrap .notification-dot{'),'A gold unread dot must appear only for real unread notifications, without rendering a count badge.');
 assert.ok(!app.includes('42% من الخطة') && !app.includes('18 طالبًا نشطًا') && !app.includes("p.name==='يوسف محمد'?'42%':p.name==='مريم علي'?'68%':'35%'") ,'Profile and student metrics must not present invented progress values');
 assert.ok(sync.includes('lastAuthError') && sync.includes('getLocalSyncStatus') && sync.includes('enqueueLocalSnapshot') && sync.includes("window.setInterval(() => { void sync() }, 15000)"),'Sync must track auth failures, queue local snapshots and retry in the background');
 console.log('PASS: desktop navigation, SPA refresh, active controls, per-student chat, truthful metrics and retryable sync status are covered.');
