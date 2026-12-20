@@ -264,8 +264,7 @@ body[data-theme="dark"] .postponement-success{background:#173628;border-color:#3
 @media(max-width:760px){details.form-disclosure[open][data-os223-presentation="sheet"]{bottom:calc(86px + env(safe-area-inset-bottom));height:auto}}
 
 @media(max-width:760px){
- details.form-disclosure[open][data-os223-presentation="sheet"]{inset:auto 0 calc(64px + env(safe-area-inset-bottom,0px))!important;height:auto!important;z-index:1180!important}
- body:has(details.form-disclosure[open][data-os223-presentation])::before{z-index:1170!important}
+ details.form-disclosure[open][data-os223-presentation="sheet"]{inset:auto 0 calc(64px + env(safe-area-inset-bottom,0px))!important;height:auto!important;z-index:1199!important}
  details.form-disclosure[open][data-os223-presentation="sheet"]>form{max-height:calc(min(88dvh,900px) - 112px - env(safe-area-inset-bottom,0px))!important;overflow-y:auto!important}
- .lesson-bottom-sheet[open]{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;z-index:1180!important;max-height:calc(85dvh - 64px - env(safe-area-inset-bottom,0px))!important}
+ .lesson-bottom-sheet[open]{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;z-index:1199!important}
 }
