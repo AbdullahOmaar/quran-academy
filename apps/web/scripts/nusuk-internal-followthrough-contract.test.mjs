@@ -7,6 +7,7 @@ const app = read('../src/App.tsx');
 const roleStyles = read('../src/styles/02-role-overviews-and-shell.css');
 const chatStyles = read('../src/styles/01-calendar-and-operations.css');
 const sheets = read('../src/bottom-sheet-standard.css');
+const socialStyles = read('../src/styles/04-social-learning-and-bottom-sheets.css');
 const main = read('../src/main.tsx');
 const plans = read('../src/PlansAdmin.tsx');
 const publicSections = read('../src/PublicSiteSections.tsx');
@@ -56,10 +57,11 @@ test('shared Bottom Sheets remain full-width, animated, internally scrollable an
     'overscroll-behavior:contain',
     'calc(var(--wird-bottom-nav-height) + 2px)',
     'body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav',
-    'translate3d(0,100%,0)'
+    'calc(var(--wird-bottom-nav-height) + 2px)'
   ]) assert.ok(sheets.includes(fragment), 'Bottom Sheet contract: ' + fragment);
   assert.ok(main.includes("import './bottom-sheet-standard.css'"));
-  assert.ok(app.includes('data-os223-presentation'));
+  assert.ok(socialStyles.includes('translate3d(0,100%,0)'));
+  assert.ok(main.includes("details.dataset.os223Presentation=controls.length>=7?'page':'sheet'"));
 });
 
 test('admin catalogue remains the only package source and no financial values are edited', () => {
