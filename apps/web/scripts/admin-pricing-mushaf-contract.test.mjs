@@ -294,7 +294,7 @@ test('live production role and package checks run independently of the optional 
     assert.match(step,/if: always\(\) && steps\.wait_live\.outcome == 'success'/,id+' must inspect the deployed production origin regardless of preview status');
   }
   assert.doesNotMatch(productionLiveWorkflow,/if:.*steps\.pr_preview\.outcome/);
-  assert.match(productionLiveWorkflow,/id: public_plans[\s\S]*?VITE_SUPABASE_URL: \$\{\{ https:\\/\\/xcgyepborwglivrmyyto\\.supabase\\.co \}\}/);
+  assert.ok(productionLiveWorkflow.includes('VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co'));
   assert.match(productionLiveWorkflow,/id: public_plans_cache[\s\S]*?VITE_SUPABASE_PUBLISHABLE_KEY:/);
 });
 

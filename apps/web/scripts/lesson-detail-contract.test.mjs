@@ -214,7 +214,7 @@ test('live production proof runs authenticated evidence against the deployed bas
   assert.doesNotMatch(liveProofWorkflow,/LIVE_VISUAL_BASE_URL: \$\{\{/);
   assert.doesNotMatch(liveProofWorkflow,/if:.*steps\.pr_preview\.outcome/);
   assert.ok(liveProofWorkflow.includes('cancel-in-progress: false'));
-  assert.match(liveProofWorkflow,/id: public_plans[\s\S]*?VITE_SUPABASE_URL: \$\{\{ https:\\/\\/xcgyepborwglivrmyyto\\.supabase\\.co \}\}/);
+  assert.ok(liveProofWorkflow.includes('VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co'));
   assert.match(liveProofWorkflow,/id: public_plans_cache[\s\S]*?VITE_SUPABASE_PUBLISHABLE_KEY:/);
  assert.doesNotMatch(liveProofWorkflow,/VISUAL_DEMO_ONLY: \$\{\{/);
  assert.doesNotMatch(liveProofWorkflow,/deferred_until_deploy|BLOCKED-OWNER/);
