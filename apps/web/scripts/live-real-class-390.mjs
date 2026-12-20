@@ -607,9 +607,10 @@ try{
   homeworkTitle='واجب متابعة سورة الفاتحة — '+created.id+' — '+randomUUID();
   const due=academyLocalParts(new Date(Date.now()+24*60*60*1000));
   const dueAtLocal=due.date+'T'+due.time;
-  const homeworkDisclosure=homeworkCard.locator('details.form-disclosure').first();
-  if(await homeworkDisclosure.getAttribute('open')===null)await homeworkDisclosure.locator('summary').click();
-  const homeworkForm=homeworkDisclosure.locator('form');
+  await homeworkCard.getByRole('button',{name:/إسناد واجب|Assign homework/}).click();
+  const homeworkDisclosure=pages.teacher.locator('details.form-disclosure[data-os223-presentation="sheet"][open]').filter({hasText:/إسناد واجب|Assign homework/}).last();
+  await homeworkDisclosure.waitFor({state:'visible',timeout:10000});
+  const homeworkForm=homeworkDisclosure.locator(':scope > form');
   await homeworkForm.getByLabel('عنوان الواجب').fill(homeworkTitle);
   await homeworkForm.getByLabel('الطالب').selectOption(studentIdentity.personId);
   await homeworkForm.getByLabel('تعليمات الواجب').fill('مراجعة سورة الفاتحة، الآيات ١–٥ استعدادًا للحصة القادمة.');
