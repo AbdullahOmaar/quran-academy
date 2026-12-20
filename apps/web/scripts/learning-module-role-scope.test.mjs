@@ -56,7 +56,7 @@ test('Contest and homework reviews use closed-by-default sheets instead of brows
   assert.match(page, /className="contest-entry-row"/)
   assert.match(page, /reviewAllowed&&<details className="form-disclosure"><summary>/)
   assert.match(page, /name="score" min="0" max="100"/)
-  assert.match(page, /className="form-disclosure"><summary>\{ar\('مراجعة التسليم','Review submission'\)\}/)
+  assert.match(page, /reviewSheetId===item\\.id&&createPortal\\(<details open className="form-disclosure" data-os223-presentation="sheet">[\\s\\S]*?\\{ar\\('مراجعة التسليم','Review submission'\\)\\}/)
   assert.match(page, /homeworkStatusLabel\(item\.status\)/)
   assert.doesNotMatch(page, /window\.prompt/)
 })
