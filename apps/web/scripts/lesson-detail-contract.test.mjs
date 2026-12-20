@@ -272,7 +272,9 @@ test('meeting countdown uses server time plus monotonic elapsed time and keeps h
  assert.match(app,/data-server-verified=\{allowed\?'true':'false'\}/);
 });
 test('public plans leave loading state after a bounded wait and the language control is icon-only',()=>{
- assert.match(publicSite,/setTimeout\(\(\)=>\{if\(active&&!settled\)\{setLoading\(false\);setUnavailable\(true\)\}\},8000\)/);
+ assert.match(publicSite,/setTimeout\(\(\)=>\{if\(active&&!settled\)\{setLoading\(false\);setUnavailable\(true\)\}\},20000\)/);
+ assert.match(publicSite,/reloadToken/);
+ assert.match(publicSite,/Try again/);
  assert.match(app,/className="public-language-toggle"[\s\S]*?<Languages size=\{18\}/);
  assert.match(liveHomeProof,/plansLoading/);
  assert.match(liveHomeProof,/جارٍ تحميل الباقات\|Loading plans/);
