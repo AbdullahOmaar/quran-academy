@@ -1,3 +1,4 @@
+import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import { chromium } from 'playwright'
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -47,20 +48,11 @@ async function login(role) {
   await submitButton.waitFor({ state: 'visible' })
   await emailInput.fill(email)
   await passwordInput.fill(password)
-  const authResponsePromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST' && response.status() === 200, { timeout: 30000 })
   const personPromise = page.waitForResponse(response =>
     response.url().includes('/rest/v1/rpc/academy_visible_people') && response.request().method() === 'POST',
     { timeout: 45000 }
   ).catch(() => null)
-  await page.locator('.login-card').evaluate(form => form.requestSubmit())
-  let authResponse
-  try {
-    authResponse = await authResponsePromise
-  } catch (error) {
-    const visibleError = await page.locator('.login-card .error-box').first().textContent().catch(() => '')
-    const buttonState = await submitButton.evaluate(button => ({ disabled: button.disabled, text: button.textContent?.trim() }))
-    throw new Error(`${role} login submitted but no Supabase Auth request was observed; visibleError=${JSON.stringify(visibleError)}, button=${JSON.stringify(buttonState)}, url=${page.url()}, cause=${String(error?.message || error)}`)
-  }
+  const authResponse = await waitForSupabaseAuthSuccess(page,()=>page.locator('.login-card').evaluate(form=>form.requestSubmit()),{role,timeoutMs:30000,maxAttempts:3})
   if (authResponse.status() !== 200) throw new Error(`${role} Supabase Auth returned HTTP ${authResponse.status()}; credentials are not logged.`)
   const auth = await authResponse.json()
   if (!auth?.user?.id || String(auth.user.email || '').toLowerCase() !== email.toLowerCase()) throw new Error(`${role} login did not return the expected authenticated user`)
