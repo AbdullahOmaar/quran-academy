@@ -131,57 +131,61 @@ async function inspect(page,theme,width){
 async function validateMetrics(metrics,theme,viewport,role,site){
  const item={site,theme,viewport:viewport.name,role:role.key,metrics};
  if(metrics.rootTheme!==theme||metrics.bodyTheme!==theme||metrics.documentWidth>viewport.width||metrics.bodyWidth>viewport.width||metrics.alerts.some(x=>/supabase|postgres|stack trace|exception|internal server error/i.test(x)))throw new Error('Theme/responsive/raw-error check failed: '+JSON.stringify(item));
- const expectedShell=theme==='dark'?'rgb(26, 29, 34)':'rgb(254, 237, 205)';
- if(metrics.shellBackground!==expectedShell)throw new Error('Nusuk shell surface mismatch: '+JSON.stringify({item,expectedShell}));
- if(metrics.topbarBackground!=='rgb(26, 29, 34)'||metrics.topbarGreetingColor!=='rgb(248, 246, 240)'||metrics.topbarUsernameColor!=='rgb(248, 246, 240)'||metrics.topbarGreetingContrast<4.5||(viewport.width===390&&metrics.selectedNavColor&&(metrics.selectedNavContrast<4.5||metrics.selectedNavLabelContrast<4.5)))throw new Error('Nusuk app bar / selected navigation contrast mismatch: '+JSON.stringify(item));
  if(viewport.width===390&&!metrics.navVisible)throw new Error('Persistent bottom navigation missing in '+theme+' theme.');
- if(viewport.width===390&&metrics.selectedNavLabelColor&&metrics.selectedNavLabelColor!==(theme==='dark'?'rgb(208, 170, 118)':'rgb(116, 86, 47)'))throw new Error('Nusuk selected navigation label color mismatch: '+JSON.stringify(item));
- if(metrics.topTranslateColor!=='rgb(180, 146, 100)'||metrics.bellColor!=='rgb(180, 146, 100)')throw new Error('Nusuk app-bar icons must use measured gold: '+JSON.stringify(item));
- if(theme==='dark'){
-  const brightCard=metrics.cards.find(card=>card.luminance!==null&&card.luminance>.18);
-  if(brightCard)throw new Error('Dark workspace contains a light/white card surface: '+JSON.stringify({item,brightCard}));
-  const lowContrast=metrics.cards.flatMap(card=>card.texts.filter(t=>t.contrast>0&&t.contrast<4.5).map(t=>({card:card.selector,...t})));
-  if(lowContrast.length)throw new Error('Dark workspace text contrast below 4.5:1: '+JSON.stringify({item,lowContrast:lowContrast.slice(0,12)}));
- }
- if(theme==='light'){
-  const darkCard=metrics.cards.find(card=>card.luminance!==null&&card.luminance<.78&&!String(card.selector).includes('app-topbar'));
-  if(darkCard)throw new Error('Light workspace contains an unintended dark card: '+JSON.stringify({item,darkCard}));
-  const lowContrast=metrics.cards.flatMap(card=>card.texts.filter(t=>t.contrast>0&&t.contrast<4.5).map(t=>({card:card.selector,...t})));
-  if(lowContrast.length)throw new Error('Light workspace text contrast below 4.5:1: '+JSON.stringify({item,lowContrast:lowContrast.slice(0,12)}));
- }
- if(site==='candidate'&&viewport.width===390){
-  const g=metrics.geometry||{},bad=[];
-  const check=(name,actual,min,max)=>{if(actual!==null&&actual!==undefined&&(actual<min||actual>max))bad.push({name,actual,expected:min===max?min:[min,max]});};
-  const px=value=>value?Number.parseFloat(value):null;
-  check('page side padding',px(g.content?.paddingInlineStart),19.5,20.5);
-  check('card gap',px(g.overview?.gap),11.5,12.5);
-  check('hero card radius',px(g.heroCard?.borderRadius),19.5,20.5);
-  check('hero card padding',px(g.heroCard?.padding),19.5,20.5);
-  check('regular card radius',px(g.regularCard?.borderRadius),15.5,16.5);
-  check('regular card padding',px(g.regularCard?.padding),15.5,16.5);
-  check('app bar height',px(g.appBar?.height),55.5,56.5);
-  check('profile avatar width',px(g.avatar?.width),39.5,40.5);
-  check('profile avatar height',px(g.avatar?.height),39.5,40.5);
-  check('app bar action gap',px(g.topActions?.gap),15.5,16.5);
-  check('bottom bar height',px(g.bottomNav?.height),63.5,88);
-  check('bottom nav icon',px(g.bottomNavIcon?.width),23.5,24.5);
-  check('bottom nav label',px(g.bottomNavLabel?.fontSize),11.5,12.5);
-  check('bell touch target width',px(g.appBarBell?.width),43.5,44.5);
-  check('bell touch target height',px(g.appBarBell?.height),43.5,44.5);
-  check('translate touch target width',px(g.appBarTranslate?.width),43.5,44.5);
-  check('translate touch target height',px(g.appBarTranslate?.height),43.5,44.5);
-  check('primary button height',px(g.primaryButton?.height),44,48);
-  check('primary button font size',px(g.primaryButton?.fontSize),15.5,16.5);
-  check('notification dot',px(g.notificationDot?.width),7.5,8.5);
-  check('card icon size',px(g.cardIcon?.width),32,36);
-  check('card icon stroke',px(g.cardIconGlyph?.strokeWidth),1.4,1.6);
-  check('pagination dot',px(g.paginationDot?.width),7.5,8.5);
-  check('hero title font',px(g.heroTitle?.fontSize),28,32);
-  check('card title font',px(g.cardTitle?.fontSize),19.5,20.5);
-  check('section title font',px(g.sectionTitle?.fontSize),17.5,18.5);
-  check('body copy font',px(g.bodyCopy?.fontSize),15,16);
-  check('secondary copy font',px(g.secondaryCopy?.fontSize),13,14);
-  if(bad.length)throw new Error('Nusuk 390px geometry/type mismatch: '+JSON.stringify({site,role:role.key,theme,route:metrics.width,bad,geometry:g}));
+ // The baseline is intentionally the pre-redesign production UI. Apply new Nusuk
+ // acceptance targets to the candidate only; baseline remains the measured comparator.
+ if(site==='candidate'){
+  const expectedShell=theme==='dark'?'rgb(26, 29, 34)':'rgb(254, 237, 205)';
+  if(metrics.shellBackground!==expectedShell)throw new Error('Nusuk shell surface mismatch: '+JSON.stringify({item,expectedShell}));
+  if(metrics.topbarBackground!=='rgb(26, 29, 34)'||metrics.topbarGreetingColor!=='rgb(248, 246, 240)'||metrics.topbarUsernameColor!=='rgb(248, 246, 240)'||metrics.topbarGreetingContrast<4.5||(viewport.width===390&&metrics.selectedNavColor&&(metrics.selectedNavContrast<4.5||metrics.selectedNavLabelContrast<4.5)))throw new Error('Nusuk app bar / selected navigation contrast mismatch: '+JSON.stringify(item));
+  if(viewport.width===390&&metrics.selectedNavLabelColor&&metrics.selectedNavLabelColor!==(theme==='dark'?'rgb(208, 170, 118)':'rgb(116, 86, 47)'))throw new Error('Nusuk selected navigation label color mismatch: '+JSON.stringify(item));
+  if(metrics.topTranslateColor!=='rgb(180, 146, 100)'||metrics.bellColor!=='rgb(180, 146, 100)')throw new Error('Nusuk app-bar icons must use measured gold: '+JSON.stringify(item));
+  if(theme==='dark'){
+   const brightCard=metrics.cards.find(card=>card.luminance!==null&&card.luminance>.18);
+   if(brightCard)throw new Error('Dark workspace contains a light/white card surface: '+JSON.stringify({item,brightCard}));
+   const lowContrast=metrics.cards.flatMap(card=>card.texts.filter(t=>t.contrast>0&&t.contrast<4.5).map(t=>({card:card.selector,...t})));
+   if(lowContrast.length)throw new Error('Dark workspace text contrast below 4.5:1: '+JSON.stringify({item,lowContrast:lowContrast.slice(0,12)}));
+  }
+  if(theme==='light'){
+   const darkCard=metrics.cards.find(card=>card.luminance!==null&&card.luminance<.78&&!String(card.selector).includes('app-topbar'));
+   if(darkCard)throw new Error('Light workspace contains an unintended dark card: '+JSON.stringify({item,darkCard}));
+   const lowContrast=metrics.cards.flatMap(card=>card.texts.filter(t=>t.contrast>0&&t.contrast<4.5).map(t=>({card:card.selector,...t})));
+   if(lowContrast.length)throw new Error('Light workspace text contrast below 4.5:1: '+JSON.stringify({item,lowContrast:lowContrast.slice(0,12)}));
+  }
+  if(viewport.width===390){
+   const g=metrics.geometry||{},bad=[];
+   const check=(name,actual,min,max)=>{if(actual!==null&&actual!==undefined&&(actual<min||actual>max))bad.push({name,actual,expected:min===max?min:[min,max]});};
+   const px=value=>value?Number.parseFloat(value):null;
+   check('page side padding',px(g.content?.paddingInlineStart),19.5,20.5);
+   check('card gap',px(g.overview?.gap),11.5,12.5);
+   check('hero card radius',px(g.heroCard?.borderRadius),19.5,20.5);
+   check('hero card padding',px(g.heroCard?.padding),19.5,20.5);
+   check('regular card radius',px(g.regularCard?.borderRadius),15.5,16.5);
+   check('regular card padding',px(g.regularCard?.padding),15.5,16.5);
+   check('app bar height',px(g.appBar?.height),55.5,56.5);
+   check('profile avatar width',px(g.avatar?.width),39.5,40.5);
+   check('profile avatar height',px(g.avatar?.height),39.5,40.5);
+   check('app bar action gap',px(g.topActions?.gap),15.5,16.5);
+   check('bottom bar height',px(g.bottomNav?.height),63.5,88);
+   check('bottom nav icon',px(g.bottomNavIcon?.width),23.5,24.5);
+   check('bottom nav label',px(g.bottomNavLabel?.fontSize),11.5,12.5);
+   check('bell touch target width',px(g.appBarBell?.width),43.5,44.5);
+   check('bell touch target height',px(g.appBarBell?.height),43.5,44.5);
+   check('translate touch target width',px(g.appBarTranslate?.width),43.5,44.5);
+   check('translate touch target height',px(g.appBarTranslate?.height),43.5,44.5);
+   check('primary button height',px(g.primaryButton?.height),44,48);
+   check('primary button font size',px(g.primaryButton?.fontSize),15.5,16.5);
+   check('notification dot',px(g.notificationDot?.width),7.5,8.5);
+   check('card icon size',px(g.cardIcon?.width),32,36);
+   check('card icon stroke',px(g.cardIconGlyph?.strokeWidth),1.4,1.6);
+   check('pagination dot',px(g.paginationDot?.width),7.5,8.5);
+   check('hero title font',px(g.heroTitle?.fontSize),28,32);
+   check('card title font',px(g.cardTitle?.fontSize),19.5,20.5);
+   check('section title font',px(g.sectionTitle?.fontSize),17.5,18.5);
+   check('body copy font',px(g.bodyCopy?.fontSize),15,16);
+   check('secondary copy font',px(g.secondaryCopy?.fontSize),13,14);
+   if(bad.length)throw new Error('Nusuk 390px geometry/type mismatch: '+JSON.stringify({site,role:role.key,theme,route:metrics.width,bad,geometry:g}));
+  }
  }
 }
 async function captureComparison(baselinePath,candidatePath,filename,role,theme,routeLabel){
