@@ -167,3 +167,6 @@ The latest 390px axe audit found internal small labels rendered at 10px (student
 
 
 - Follow-up exact-head test log clarified the shared 12px rule is in `public/internal-nusuk-theme.css`, not `src/design-system.css`. The assertion now reads the correct route-only theme asset; the typography rule itself was already present and unchanged.
+
+
+- The follow-up contract run confirmed the rule was read from the correct file but the newly authored regular expression was over-escaped and therefore matched literal backslashes. Replaced that brittle pattern with an exact literal `includes` assertion; the runtime rule remains unchanged.
