@@ -255,3 +255,8 @@
 :root[data-theme="dark"] .mobile-bottom-nav a,:root[data-theme="dark"] .mobile-bottom-nav a span{color:#c8cbcc!important}
 :root[data-theme="dark"] .mobile-bottom-nav a.selected,:root[data-theme="dark"] .mobile-bottom-nav a.selected svg{color:#c8a070!important}
 :root[data-theme="dark"] .mobile-bottom-nav a.selected span{color:#d0aa76!important}
+
+
+/* Override legacy role-specific green username selectors on the dark Nusuk utility bar. */
+:root:not([data-theme="dark"]) .app-shell .app-topbar :is(.topbar-username,.topbar-greeting,bdi),
+:root[data-theme="dark"] .app-shell .app-topbar :is(.topbar-username,.topbar-greeting,bdi){color:#f8f6f0!important}
