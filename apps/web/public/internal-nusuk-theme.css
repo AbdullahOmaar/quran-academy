@@ -260,3 +260,7 @@
 /* Override legacy role-specific green username selectors on the dark Nusuk utility bar. */
 :root:not([data-theme="dark"]) .app-shell .app-topbar :is(.topbar-username,.topbar-greeting,bdi),
 :root[data-theme="dark"] .app-shell .app-topbar :is(.topbar-username,.topbar-greeting,bdi){color:#f8f6f0!important}
+
+
+/* The core design system sets body[data-theme=dark] .app-shell later; win intentionally. */
+:root[data-theme="dark"] body[data-theme="dark"] #root .app-shell{background:#1a1e22!important}
