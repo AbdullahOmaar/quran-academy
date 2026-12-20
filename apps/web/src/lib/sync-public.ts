@@ -45,10 +45,9 @@ const PUBLIC_PLANS_CACHE_PREFIX='wird:public-plans:v1:';
 const PUBLIC_PLANS_CACHE_MAX_AGE_MS=86400000;
 type PublicPlansCacheSnapshot={plans:AcademyPlan[];savedAt:number};
 export function readCachedPublicPlansSnapshot(academyId?:string):PublicPlansCacheSnapshot{
- const id=academyId||readConfig()?.academyId;if(!id||typeof window==='undefined')return {plans:[],savedAt:0};
  try{
-  const cached=JSON.parse(window.localStorage.getItem(PUBLIC_PLANS_CACHE_PREFIX+id)||'null'),savedAt=Number(cached?.savedAt);
-  return savedAt>0&&Date.now()>=savedAt&&Date.now()-savedAt<=PUBLIC_PLANS_CACHE_MAX_AGE_MS&&Array.isArray(cached?.plans)?cached:{plans:[],savedAt:0};
+  const {plans,savedAt}=JSON.parse(window.localStorage.getItem(PUBLIC_PLANS_CACHE_PREFIX+(academyId||readConfig()?.academyId))||'{}');
+  return savedAt>0&&Date.now()-savedAt<=PUBLIC_PLANS_CACHE_MAX_AGE_MS&&Array.isArray(plans)?{plans,savedAt}:{plans:[],savedAt:0};
  }catch{return {plans:[],savedAt:0}}
 }
 function writeCachedPublicPlans(academyId:string,plans:AcademyPlan[]):void{
