@@ -301,10 +301,12 @@ test('live production role and package checks run independently of the optional 
 
 test('public plans cache proof seeds the browser with the actual live Supabase RPC response',()=>{
   const proof=readFileSync(new URL('./live-public-plans-390-1440.mjs',import.meta.url),'utf8');
-  assert.ok(proof.includes('VITE_SUPABASE_PUBLISHABLE_KEY'));
   assert.ok(proof.includes('/rest/v1/rpc/public_academy_plans'));
-  assert.ok(proof.includes("p_academy_slug:'wird-academy'"));
+  assert.ok(proof.includes('async function primeLivePlans()'));
+  assert.ok(proof.includes("page.goto(origin+'/?plans-live-seed=production'"));
+  assert.ok(proof.includes('if(response.ok()&&!liveSeed)'));
   assert.ok(proof.includes("route.fulfill({status:liveSeed.status"));
   assert.ok(proof.includes('rpcTransport.seeded!==1'));
+  assert.doesNotMatch(proof,/fetchLiveManagedPlans|const supabaseUrl=process\\.env/);
   assert.ok(proof.includes('rpcTransport.blocked<5'));
 });
