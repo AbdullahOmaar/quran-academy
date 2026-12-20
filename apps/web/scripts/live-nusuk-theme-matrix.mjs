@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const origin=(process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev').replace(/\/$/,'');
+const origin=(process.env.VISUAL_BASE_URL || process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev').replace(/\/$/,'');
 const out=path.resolve('artifacts/nusuk-theme-matrix');
 fs.mkdirSync(out,{recursive:true});
 const roles=['student','teacher','admin'].map(key=>({key,route:'/'+key,label:key==='student'?'الطالب':key==='teacher'?'المعلم':'الأدمن'}));

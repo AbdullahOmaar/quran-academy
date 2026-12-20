@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const origin=process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev';
+const origin=process.env.VISUAL_BASE_URL || process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev';
 const out=path.resolve('artifacts/live-filled-demo-390');
 fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true});

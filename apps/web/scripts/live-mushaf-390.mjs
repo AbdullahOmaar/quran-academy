@@ -2,7 +2,7 @@ import { chromium } from 'playwright'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
-const origin = (process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '')
+const origin = (process.env.VISUAL_BASE_URL || process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '')
 const output = path.resolve('artifacts/live-mushaf-390')
 await fs.mkdir(output, { recursive: true })
 // A dedicated disposable session is required: never mutate an arbitrary real lesson during a sync proof.
