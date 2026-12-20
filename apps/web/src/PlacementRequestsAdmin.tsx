@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useState} from 'react';
 import {CheckCircle2,Clock3,RefreshCw} from 'lucide-react';
-import {loadPublicInquiries,reviewPublicInquiry,type PublicInquiry} from './lib/sync';
+import {loadPublicInquiries,reviewPublicInquiry,type PublicInquiry} from './lib/sync-public-admin';
 
 const statusLabel:Record<PublicInquiry['status'],string>={pending:'بانتظار المراجعة',contacted:'تم التواصل',reviewed:'تمت المراجعة',closed:'مغلق'};
 export default function PlacementRequestsAdmin({demoSession}:{demoSession:boolean}){

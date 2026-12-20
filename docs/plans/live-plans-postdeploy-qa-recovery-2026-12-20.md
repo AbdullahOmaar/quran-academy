@@ -47,3 +47,7 @@ The latest exact-head build failed the existing initial JavaScript gzip budget b
 3. Keep the strict 210000-byte budget unchanged; do not raise or bypass it.
 4. Update the contract test to assert loader-owned cache fallback and the public loading/retry state.
 5. Re-run exact-head build, validate and live production QA; review the 390/1440 role/Nusuk/Bottom Sheet artifacts and repeated live package proof before merge.
+
+
+## Admin-only public service split — bundle-budget recovery
+The duplicate homepage cache hydration removal reduced the candidate bundle only slightly. Source tracing showed `loadPublicInquiries`, `reviewPublicInquiry`, and `loadPublicHomeEvents` are used only by lazy-loaded admin panels, but were exported through the shared `sync` facade and carried in the public entry graph. Move those three admin-only readers/reviewers and their types into `sync-public-admin.ts`; update only `PlacementRequestsAdmin` and `HomeFunnelAdmin` to import that module directly. Keep `submitPublicInquiry`, `recordPublicHomeEvent`, and dynamic `loadAcademyPlans` in the public module. Update the source contracts. Do not change route behavior, public landing, admin data semantics, Supabase schema, or the 210000-byte budget. Re-run check/build/validate and full visual/live QA on the resulting exact HEAD.

@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import {BarChart3,ShieldCheck} from 'lucide-react';
-import {loadPublicHomeEvents,type PublicHomeDailyEvent} from './lib/sync';
+import {loadPublicHomeEvents,type PublicHomeDailyEvent} from './lib/sync-public-admin';
 
 const labels:Record<PublicHomeDailyEvent['eventKey'],string>={home_view:'زيارات الهوم',login_cta:'ضغط دخول الأكاديمية',placement_start:'بدء تحديد المستوى',placement_submit:'إرسال طلب تحديد المستوى',contact_submit:'طلبات التواصل',faq_open:'فتح الأسئلة الشائعة',plan_interaction:'التفاعل مع الباقات'};
 export default function HomeFunnelAdmin(){
