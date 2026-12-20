@@ -12,23 +12,7 @@ const page=await context.newPage();
 page.setDefaultTimeout(12000);
 page.setDefaultNavigationTimeout(20000);
 const errors=[];
-function requestAuthSubject(request){
- const headers=request.headers();
- const authorization=headers.authorization||headers.Authorization||'';
- const token=authorization.replace(/^Bearer\s+/i,'');
- const payload=token.split('.')[1];
- if(!payload)return null;
- try{return JSON.parse(Buffer.from(payload,'base64url').toString('utf8')).sub||null}catch{return null}
-}
 page.on('pageerror',e=>errors.push(e.message));
-const workspaceResponses=[];
-page.on('response',response=>{
- const table=new URL(response.url()).pathname.split('/').at(-1);
- if(!['sessions','attendance','learning_records','recitation_assessments'].includes(table)||response.request().method()!=='GET')return;
- const authUserId=requestAuthSubject(response.request());
- if(!authUserId)return;
- workspaceResponses.push({table,authUserId,status:response.status(),response});
-});
 // Preserve the authenticated React workspace while changing role routes. A full document
 // reload resets App's in-memory user before restoreAcademySession completes, so RoleRoute
 // redirects to /login and the learning API requests never start.
@@ -268,19 +252,6 @@ async function verifyLiveLesson(role,identity){
  if(identity?.demo)return {role:role.key,status:'demo_mode_visual_only',note:'The production deployment is explicitly configured for demo mode; no authenticated Quran/session API proof is claimed.'};
  try{
   const sessionsPromise=page.waitForResponse(response=>response.url().includes('/rest/v1/sessions')&&response.request().method()==='GET',{timeout:15000});
-  const getBootstrapResponse=table=>{
-   const entry=workspaceResponses.findLast(item=>item.table===table&&item.authUserId===identity.id);
-   if(!entry)throw new Error('Authenticated admin bootstrap did not emit '+table+' GET response for this account. Captured: '+workspaceResponses.filter(item=>item.authUserId===identity.id).map(item=>item.table+':'+item.status).join(', '));
-   return entry.response;
-  };
-  // The workspace snapshot is fetched during authenticated app bootstrap. Reuse
-  // those captured responses; route changes intentionally use pushState and do not refetch it.
-  const adminWorkspaceResponses=role.key==='admin'?{
-   // Attendance is independently asserted by live-lesson-assessment-e2e.mjs
-   // against the exact applied class and server readback. The admin dashboard
-   // bootstrap does not guarantee an attendance GET for every account/route.
-   learning_records:getBootstrapResponse('learning_records')
-  }:null;
   await navigateWithinAuthenticatedApp(role.lessonRoute);
   await page.locator('.app-topbar .top-actions').waitFor();
   await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
@@ -337,17 +308,7 @@ async function verifyLiveLesson(role,identity){
   }
   const lesson=visibleLesson;
   const result={role:role.key,status:'passed',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,visibleTitle:lesson.title,lessonId:lesson.id};
-  if(role.key==='admin'){
-   const {learning_records:learningResponse}=adminWorkspaceResponses;
-   if(!learningResponse.ok())throw new Error('learning_records read failed with HTTP '+learningResponse.status());
-   const learning=await learningResponse.json();
-   // The admin dashboard bootstrap provides the persisted learning-record snapshot.
-   // The dedicated authenticated lesson/assessment E2E owns attendance and assessment
-   // server-readback proof for the exact class, avoiding an assumption that every
-   // admin dashboard bootstrap issues an attendance GET.
-   result.realSessions=realSessions.length;
-   result.learningRecords=learning.length;
-  }
+  // Admin learning-record, attendance, and assessment persistence are asserted by the dedicated authenticated lesson E2E against the exact applied class; the admin dashboard bootstrap is not required to issue those table GETs.
   await capture(role.key+'-lesson-scenario-ar-390');
   // Reuse the authenticated, role-scoped, non-demo lesson row actually rendered above.
   await navigateWithinAuthenticatedApp('/'+role.key+'/session/'+lesson.id);
