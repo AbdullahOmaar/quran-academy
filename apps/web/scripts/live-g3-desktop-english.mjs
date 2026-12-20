@@ -1,3 +1,4 @@
+import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -122,11 +123,7 @@ async function login(role) {
         !formState.passwordValuePresent || formState.submitDisabled) {
       throw new Error(role.key + ' login form was not ready for submission: ' + JSON.stringify(formState));
     }
-    const authResponsePromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST' && response.status() === 200,
-      { timeout: 20000 }
-    ).catch(() => null);
-    await submitButton.click();
-    const authResponse = await authResponsePromise;
+    const authResponse = await waitForSupabaseAuthSuccess(page,()=>submitButton.click(),{role:role.key,timeoutMs:30000,maxAttempts:3});
     if (!authResponse) {
       const currentRoute = new URL(page.url()).pathname;
       const demoIdentity = await page.evaluate(() => { try { return JSON.parse(sessionStorage.getItem('ward-user') || 'null'); } catch { return null; } });
