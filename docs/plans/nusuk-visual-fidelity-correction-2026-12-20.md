@@ -102,3 +102,46 @@ The light screenshot's canvas is near-white (`#FCFCFC`); the internal app uses t
 - Kept the theme stylesheet scoped to `.app-shell`; the public landing has no matching selector and remains unchanged.
 
 The next strict contrast pass isolated journal-card metadata and status labels (2.8:1–4.1:1) against white/pale surfaces. Add scoped semantic overrides for journal metadata to the existing muted token and positive status text to the existing teal token; preserve the current card backgrounds and strict WCAG AA threshold.
+
+## Owner re-review addendum — full Nusuk visual alignment + plan stability
+Date: 2026-12-20
+Starting candidate: `ca3ec6ff909d0313aadeb31cdf732d635e07b6e9`
+Scope: PR #307 only; keep the same branch and writer.
+
+### Source availability
+- The owner's Google Drive file was attempted through the connected browser, but the Browser Use account returned `insufficient_credits`; the Drive file itself therefore remains uninspected.
+- The two designer case studies were successfully captured by the PR workflow. Original source assets are available in `apps/web/artifacts/nusuk-reference-comparison/`, including `michele-05.png`, `michele-06.png`, and the contact sheet.
+- Use the fourth phone in Michele Sabty's `michele-05.png` as the strongest direct final-UI reference. Do not treat the case-study portfolio chrome as app UI.
+
+### Direct 390px comparison — current gap
+Reference: Michele Sabty final dark app screen, fourth phone in `michele-05.png`.
+Candidate baseline: `live-role-screen-matrix/student-mobile-390-00.png` from the current pre-redesign artifact.
+Observed mismatch:
+1. Candidate is a vertically stacked set of white, heavily outlined rounded cards with a cream canvas and prominent green headings. The final Nusuk screen is an immersive charcoal surface with restrained raised graphite surfaces, a photographic hero, compact paired service tiles, fine outline icons and minimal gold highlights.
+2. Candidate's selected bottom navigation is a large pale-green filled tile; the reference uses a quiet dark navigation rail with fine outline icons and a small warm-gold active accent.
+3. Candidate's app bar and heading/card hierarchy are more dense and card-led; the reference has a compact utility header and gives the featured journey area the visual lead.
+4. Candidate's light palette currently reads green/cream first; Nusuk's final dark mode reads graphite/neutral first and muted gold second. Palette resemblance alone is not acceptance.
+5. The current PR screenshot is demo UI only. It is not authenticated-user evidence and is not owner visual acceptance.
+
+### Concrete implementation pass
+1. Redesign the authenticated shell and all existing role routes using the source-proven Nusuk tokens: dark canvas approximately `#1A1E22`, raised cards approximately `#3C4044` / `#484C50`, warm gold approximately `#C8A070`, bright primary text and readable secondary text. Keep a restrained light variant based on the original light app reference; avoid a green-dominant or cream-card template.
+2. Rework the existing dashboard visual hierarchy without changing business behavior: next-class/today-class/next-session remains first; make it the featured surface, simplify surrounding stat/service groupings, reduce redundant borders, align icon sizes/strokes and remove the oversized filled selected-nav tile.
+3. Apply the same tokens and component rules to student, teacher, admin, chat, profile, learning, calendar, assessment and operations routes; preserve role-specific four-item navigation and the visible bottom bar.
+4. Preserve all existing interactions, role routing, dynamic data, language direction and accessibility. Bottom Sheets must rise from above the persistent bottom bar, scroll internally, and never cover/hide the bar.
+5. Keep all styles scoped to `.app-shell`; public landing, public header, public packages and `/login` presentation remain frozen.
+6. Produce a direct side-by-side 390px comparison using the captured designer source and the new candidate screenshot. Record the reference asset, route, viewport, and measured visual tokens. Capture 1440px as a responsive cross-check.
+7. Keep the WCAG AA 4.5:1 text-contrast assertion strict; do not silence or weaken the matrix. The latest failed run identified journal metadata/status text; the follow-up at `ca3ec6ff909d0313aadeb31cdf732d635e07b6e9` adds scoped semantic text colors and must be re-tested on its exact head.
+
+### Public plans reliability pass
+- Keep `public_academy_plans('wird-academy')` as the only public source; do not add literal prices or database fallbacks.
+- Replace the single 350ms retry with bounded exponential retry for transient PostgreSQL statement-timeout `57014` responses, preserving non-transient errors immediately.
+- Ensure the public component remains loading during the bounded retry window and exposes a deliberate retry action after a final failure; never show stale or fabricated prices.
+- Test repeated loads and require all three admin-managed rows (8 / USD 40, 12 / USD 55, 16 / USD 70) to remain visible at 390px and 1440px. No Supabase writes, migrations, grants, or price changes.
+
+### Acceptance gates before merge
+- Current exact-head `npm run check`, `npm run build`, validate, Mushaf, reference capture, all-route light/dark theme matrix, Bottom Sheet matrix and PR `live-production-qa` green.
+- Every role route captured at 390px and 1440px in both themes, no horizontal overflow, no raw runtime errors, and no text contrast below 4.5:1.
+- Side-by-side 390px reference comparison reviewed before merge; theme matrix success alone is not proof of full visual fidelity.
+- Public plan test demonstrates repeated stable loads and exact three admin-managed plans without hardcoded prices.
+- After merge: automatic deploy, verify deployed SHA and bundle, then personally open the live homepage, plans, `/login`, and role screens at 390px; verify 1440px homepage/plans too.
+- PR #305 remains open/unmerged/unpublished pending owner decision. PR #200 remains untouched.
