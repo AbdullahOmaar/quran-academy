@@ -47,7 +47,7 @@ async function login(role) {
   await submitButton.waitFor({ state: 'visible' })
   await emailInput.fill(email)
   await passwordInput.fill(password)
-  const authResponsePromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST', { timeout: 30000 })
+  const authResponsePromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST' && response.status() === 200, { timeout: 30000 })
   const personPromise = page.waitForResponse(response =>
     response.url().includes('/rest/v1/rpc/academy_visible_people') && response.request().method() === 'POST',
     { timeout: 45000 }
