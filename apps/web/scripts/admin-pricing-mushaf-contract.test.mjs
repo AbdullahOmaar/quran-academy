@@ -195,7 +195,7 @@ test('internal workspace uses separate Nusuk-like light and dark surface systems
  assert.doesNotMatch(design,/\.public-page.*--card-bg/);
  assert.match(entry,/href="\/internal-nusuk-theme\.css"/);
  assert.match(entry,/media="not all"/);
- assert.match(entry,/student\\|teacher\\|admin/);
+ assert.match(entry,/student\|teacher\|admin/);
  assert.match(entry,/document\.querySelector\('\.app-shell'\)/);
  assert.match(entry,/\.media='all'/);
 });
