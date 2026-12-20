@@ -66,3 +66,11 @@ Make the post-deploy 390px authenticated lesson proof reliably capture the admin
 - The failure was not a missing assessment record or an HTTP/RLS rejection; the request was never made in that bootstrap. The dedicated `live-lesson-assessment-e2e.mjs` later passed with authenticated admin/student/teacher sessions and server readback for the applied assessment.
 - Corrective plan: keep the 390px role journey strict for authenticated session + attendance + learning-record bootstrap evidence, and let the dedicated lesson/assessment E2E own the recitation-assessment assertion after it opens the lesson context. Do not require an endpoint to have been called by an unrelated dashboard bootstrap.
 - Acceptance remains strict overall: the dedicated lesson/assessment step must pass, and all outcomes are still aggregated as required release gates. No app runtime, schema, permissions, secrets, or hosted data changes.
+
+
+## Follow-up after live-production-qa run 50643162049
+- The 390px role script's artifact (`live-filled-demo-390/summary.json`) shows student and teacher lesson rows passed, while the admin role was blocked because its dashboard bootstrap did not emit an authenticated `attendance` GET. The captured admin lesson blocker is explicit: `Authenticated admin bootstrap did not emit attendance GET response for this account`.
+- The same run's dedicated `live-lesson-assessment-e2e.mjs` passed authenticated student/teacher/admin lesson verification, applied assessment, and server readback (`serverReadback: true`); the separate Mushaf sync passed at 390px.
+- Root cause: the role-journey harness coupled its admin dashboard bootstrap proof to an attendance request that is not guaranteed on that route/account. Attendance and assessment proof already belongs to the dedicated authenticated lesson/assessment E2E, which runs independently and proves server readback for the exact applied class.
+- Corrected `live-filled-demo-390.mjs` to retain the authenticated admin `learning_records` bootstrap check while removing only the dashboard-bootstrap attendance GET assumption. It does not weaken the dedicated attendance/assessment E2E or its server-readback requirement.
+- Pending: exact-head rerun of live QA and completion of build. No merge or deployment is authorized until all required exact-head checks are green with no skipped steps.
