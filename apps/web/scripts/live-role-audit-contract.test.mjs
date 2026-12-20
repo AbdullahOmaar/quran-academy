@@ -41,7 +41,8 @@ test('desktop drawer CI captures 1440px evidence', () => {
 test('live production checks require exact commit and fail-closed authenticated evidence', () => {
   assert.ok(filledDemoWorkflow.includes('LIVE_EXPECTED_COMMIT: ${{ github.event.workflow_run.head_sha }}'));
   const sharedAccountConcurrency = 'wird-live-production-qa-shared-accounts';
-  assert.ok([workflow, filledDemoWorkflow, osMushafWorkflow, manualDemoWorkflow].every(source => source.includes(`group: ${sharedAccountConcurrency}`)), 'all workflows using shared demo identities must serialize globally');
+  assert.ok([workflow, filledDemoWorkflow, manualDemoWorkflow].every(source => source.includes(`group: ${sharedAccountConcurrency}`)), 'all browser workflows using shared demo identities must serialize globally');
+  assert.ok(!osMushafWorkflow.includes('concurrency:'), 'static OS Mushaf build and contract checks must not occupy the shared live-account lock');
   assert.ok(workflow.includes('cancel-in-progress: false'), 'never cancel an in-flight shared-account write');
   assert.doesNotMatch(workflow,/if:.*steps\.pr_preview\.outcome/);
   includesAll(workflow, ['apps/web/artifacts/live-mushaf-390/summary.json', 'apps/web/artifacts/live-production-readiness', "mushafEvidence?.status === 'passed'", 'failed_or_no_evidence', 'adminPricingOutcome', 'requiredPass'], 'Mushaf evidence contract');
