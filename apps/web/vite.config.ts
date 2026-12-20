@@ -21,6 +21,10 @@ export default defineConfig(({ mode }) => {
         },
       },
     ],
+    // Keep the Quran.ws wrapper out of dependency prebundling: its wasmUrl is
+    // resolved relative to web/index.mjs and must continue to point at web/qvp_ffi.wasm
+    // in the Vite dev fixture as well as in the production build.
+    optimizeDeps: { exclude: ['@quran.ws/engine'] },
     build: { manifest: true },
     define: {
       'import.meta.env.VITE_ACADEMY_DEMO_MODE': JSON.stringify(demoMode),
