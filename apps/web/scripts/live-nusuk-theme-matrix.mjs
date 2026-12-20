@@ -102,12 +102,12 @@ try{
      fs.writeFileSync(path.join(out,screenshot.replace('.png','.json')),JSON.stringify(item,null,2)+'\n');
      if(metrics.rootTheme!==theme||metrics.bodyTheme!==theme||metrics.documentWidth>viewport.width||metrics.bodyWidth>viewport.width||metrics.alerts.some(x=>/supabase|postgres|stack trace|exception|internal server error/i.test(x)))throw new Error('Theme/responsive/raw-error check failed: '+JSON.stringify(item));
      if(theme==='dark'){
-      if(metrics.shellBackground!=='rgb(12, 13, 12)')throw new Error('Dark workspace page must use Nusuk charcoal, got '+metrics.shellBackground);
+      if(metrics.shellBackground!=='rgb(26, 30, 34)')throw new Error('Dark workspace page must use measured Nusuk charcoal, got '+metrics.shellBackground);
       const brightCard=metrics.cards.find(card=>card.luminance!==null&&card.luminance>.18);
       if(brightCard)throw new Error('Dark workspace contains a light/white card surface: '+JSON.stringify(brightCard));
       const lowContrast=metrics.cards.flatMap(card=>card.texts.filter(t=>t.contrast>0&&t.contrast<4.5).map(t=>({card:card.selector,...t})));
       if(lowContrast.length)throw new Error('Dark workspace text contrast below 4.5:1: '+JSON.stringify(lowContrast.slice(0,12)));
-      if(metrics.topTranslateColor!=='rgb(232, 203, 153)'||metrics.bellColor!=='rgb(232, 203, 153)'||metrics.selectedNavColor!=='rgb(232, 203, 153)')throw new Error('Dark Nusuk app-bar icons must be sand-gold: '+JSON.stringify({translate:metrics.topTranslateColor,bell:metrics.bellColor}));
+      if(metrics.topTranslateColor!=='rgb(200, 160, 112)'||metrics.bellColor!=='rgb(200, 160, 112)'||metrics.selectedNavColor!=='rgb(200, 160, 112)')throw new Error('Dark Nusuk app-bar icons must use the measured gold: '+JSON.stringify({translate:metrics.topTranslateColor,bell:metrics.bellColor}));
       if(viewport.width===390&&!metrics.navVisible)throw new Error('Persistent bottom navigation missing in dark theme.');
      }
      if(theme==='light'){
