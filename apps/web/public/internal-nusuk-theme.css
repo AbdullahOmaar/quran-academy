@@ -162,3 +162,6 @@ html body .mobile-bottom-nav a.selected span{color:#74562f!important}
 
 /* Fidelity pass 05 — enforce AA contrast on calendar weekday labels in light theme. */
 html body #root .app-shell .calendar-week-strip button small{color:#625a50!important}
+
+/* Fidelity pass 07 — keep profile subscore labels above WCAG AA on the pale score surface. */
+#root .app-shell .fb-profile-subscore small{color:#52645a!important}
