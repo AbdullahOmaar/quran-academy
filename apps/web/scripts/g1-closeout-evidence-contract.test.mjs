@@ -43,8 +43,8 @@ test('worker validates the secret API key and owner-managed worker secret before
   const header = worker.indexOf("request.headers.get('x-os207-worker-secret')");
   const database = worker.indexOf("context.supabaseAdmin.schema('quran_academy')");
   assert.ok(secret >= 0 && header > secret && database > header);
-  assert.match(worker, /withSupabase\(\{ auth: "secret" \}/);
+  assert.ok(worker.includes('withSupabase({ auth: "secret" }'));
   assert.match(worker, /byteLength < 32/);
   assert.match(worker, /return json\(\{ error: 'Unauthorized' \}, 401\)/);
-  assert.match(workerAuthContract, /withSupabase\(\{ auth: "secret" \}/);
+  assert.ok(workerAuthContract.includes('withSupabase({ auth: "secret" }'));
 });
