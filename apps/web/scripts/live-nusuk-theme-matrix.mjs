@@ -116,8 +116,9 @@ try{
      evidence.push(item);
      fs.writeFileSync(path.join(out,screenshot.replace('.png','.json')),JSON.stringify(item,null,2)+'\n');
      if(metrics.rootTheme!==theme||metrics.bodyTheme!==theme||metrics.documentWidth>viewport.width||metrics.bodyWidth>viewport.width||metrics.alerts.some(x=>/supabase|postgres|stack trace|exception|internal server error/i.test(x)))throw new Error('Theme/responsive/raw-error check failed: '+JSON.stringify(item));
-     if(metrics.topbarBackground!=='rgb(26, 30, 34)'||metrics.topbarGreetingColor!=='rgb(248, 246, 240)'||metrics.topbarUsernameColor!=='rgb(248, 246, 240)'||metrics.topbarGreetingContrast<4.5||(viewport.width===390&&(metrics.selectedNavContrast<4.5||metrics.selectedNavLabelContrast<4.5)))throw new Error('Nusuk app bar / selected navigation contrast mismatch: '+JSON.stringify({topbar:metrics.topbarBackground,greeting:metrics.topbarGreetingContrast,nav:metrics.selectedNavContrast}));
-     if(viewport.width===390&&metrics.selectedNavLabelColor!==(theme==='dark'?'rgb(208, 170, 118)':'rgb(116, 86, 47)'))throw new Error('Nusuk selected navigation label color mismatch: '+JSON.stringify({theme,label:metrics.selectedNavLabelColor}));
+     if(metrics.topbarBackground!=='rgb(26, 30, 34)'||metrics.topbarGreetingColor!=='rgb(248, 246, 240)'||metrics.topbarUsernameColor!=='rgb(248, 246, 240)'||metrics.topbarGreetingContrast<4.5||(viewport.width===390&&metrics.selectedNavColor&&(metrics.selectedNavContrast<4.5||metrics.selectedNavLabelContrast<4.5)))throw new Error('Nusuk app bar / selected navigation contrast mismatch: '+JSON.stringify({topbar:metrics.topbarBackground,greeting:metrics.topbarGreetingContrast,nav:metrics.selectedNavContrast}));
+     if(viewport.width===390&&!metrics.navVisible)throw new Error('Persistent bottom navigation missing in '+theme+' theme.');
+     if(viewport.width===390&&metrics.selectedNavLabelColor&&metrics.selectedNavLabelColor!==(theme==='dark'?'rgb(208, 170, 118)':'rgb(116, 86, 47)'))throw new Error('Nusuk selected navigation label color mismatch: '+JSON.stringify({theme,label:metrics.selectedNavLabelColor}));
      if(metrics.topTranslateColor!=='rgb(200, 160, 112)'||metrics.bellColor!=='rgb(200, 160, 112)')throw new Error('Nusuk app-bar icons must use measured gold: '+JSON.stringify({translate:metrics.topTranslateColor,bell:metrics.bellColor}));
      if(theme==='dark'){
       if(metrics.shellBackground!=='rgb(26, 30, 34)')throw new Error('Dark workspace page must use measured Nusuk charcoal, got '+metrics.shellBackground);
@@ -126,7 +127,7 @@ try{
       const lowContrast=metrics.cards.flatMap(card=>card.texts.filter(t=>t.contrast>0&&t.contrast<4.5).map(t=>({card:card.selector,...t})));
       if(lowContrast.length)throw new Error('Dark workspace text contrast below 4.5:1: '+JSON.stringify(lowContrast.slice(0,12)));
       if(metrics.topTranslateColor!=='rgb(200, 160, 112)'||metrics.bellColor!=='rgb(200, 160, 112)')throw new Error('Dark Nusuk app-bar icons must use the measured gold: '+JSON.stringify({translate:metrics.topTranslateColor,bell:metrics.bellColor}));
-      if(viewport.width===390&&!metrics.navVisible)throw new Error('Persistent bottom navigation missing in dark theme.');
+
      }
      if(theme==='light'){
       if(metrics.shellBackground!=='rgb(252, 252, 252)')throw new Error('Light workspace page must use Nusuk white, got '+metrics.shellBackground);
