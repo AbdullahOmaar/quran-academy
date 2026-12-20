@@ -262,3 +262,25 @@ body[data-theme="dark"] .postponement-success{background:#173628;border-color:#3
 .live-mushaf-canvas-stage:focus-visible{outline:2px solid var(--accent,#0c716c);outline-offset:3px;border-radius:8px}
 
 @media(max-width:760px){details.form-disclosure[open][data-os223-presentation="sheet"]{bottom:calc(86px + env(safe-area-inset-bottom));height:auto}}
+
+/* Keep persistent mobile navigation visible and clickable above OS-223 overlays.
+   The form surface ends at the nav edge; crowded page-mode forms scroll in the
+   remaining viewport instead of covering the navigation. */
+@media(max-width:760px){
+  :root{--os223-mobile-nav-height:calc(66px + env(safe-area-inset-bottom))}
+  details.form-disclosure[open][data-os223-presentation]{
+    inset:0 0 var(--os223-mobile-nav-height)!important;
+    height:calc(100dvh - var(--os223-mobile-nav-height))!important;
+    max-height:calc(100dvh - var(--os223-mobile-nav-height))!important;
+  }
+  details.form-disclosure[open][data-os223-presentation="page"] > form{
+    height:calc(100dvh - var(--os223-mobile-nav-height) - 56px)!important;
+    max-height:calc(100dvh - var(--os223-mobile-nav-height) - 56px)!important;
+  }
+  body:has(details.form-disclosure[open][data-os223-presentation]) .mobile-bottom-nav{
+    z-index:1400!important;
+    transform:translate3d(0,0,0)!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+  }
+}
