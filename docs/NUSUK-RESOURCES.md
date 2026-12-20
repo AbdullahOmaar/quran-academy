@@ -15,7 +15,7 @@ Scope: authenticated student, teacher, admin and chat screens only. The approved
 The original embedded case-study images are captured unchanged by the PR visual workflow in `apps/web/artifacts/nusuk-reference-comparison/`. The most useful screen comparison is Michele Sabty's `michele-05.png`: it shows the original light homepage, a wireframe, an early dark UI and the final dark UX/UI screen. Use the fourth phone as the final dark-theme visual reference; use the first phone as the light/original home reference. The surrounding portfolio page chrome is not part of the app palette.
 
 ## Pixel-sampled UI reference
-Samples were taken from the embedded final-screen image, which is a downscaled/compressed case-study image; treat them as visual reference samples, not original Figma token exports.
+The Michele case-study images are downscaled/compressed portfolio exports, not original Figma token exports. Use them to understand hierarchy, tone, and interaction. The current implementation targets below are the owner's measured 390px values, not claims that every hex was extracted from the compressed case-study crop.
 
 | Use | Reference value | Evidence |
 |---|---|---|
