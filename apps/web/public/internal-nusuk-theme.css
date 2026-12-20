@@ -67,6 +67,7 @@ body:has(.app-shell){--wird-bottom-nav-height:calc(64px + env(safe-area-inset-bo
 .app-shell .calendar-week-strip button{color:var(--card-muted)!important}
 .app-shell .calendar-grid>b,.app-shell .calendar-week-strip button small{color:var(--card-muted)!important}
 .app-shell .assessment-scores span{color:var(--card-muted)!important}
+.app-shell .empty span{color:var(--card-muted)!important}
 .app-shell .calendar-week-strip button :is(span,strong,b){color:var(--card-text)!important}
 .app-shell .calendar-week-strip button.picked{background:var(--card-hover)!important;color:var(--card-text)!important;border-color:var(--gold)!important}
 .app-shell .calendar-event{border-color:var(--card-border)!important}
