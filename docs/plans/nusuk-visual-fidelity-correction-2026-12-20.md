@@ -87,3 +87,16 @@ The current workflow build includes the new authenticated-workspace theme overri
 The live PR preview theme matrix now measures text against its nearest opaque ancestor surface. It found the calendar week strip still inherits muted text at 3.82:1 and a selected day with a white label on a near-white surface. Correct only the shared calendar week-strip controls inside .app-shell using the existing light/dark semantic tokens: readable muted weekday labels, primary date text, and a selected surface/border that retains visible keyboard/focus semantics. Re-run both theme modes at 390/1440; do not weaken the 4.5:1 assertion or change public homepage CSS.
 
 The next preview run isolated one remaining light-mode label: the earned-achievement state uses the legacy accent green at 4.44:1 against its pale earned surface. Extend the same scoped token correction to that state label; retain the matrix's strict 4.5:1 threshold.
+
+## Actual reference capture and measured comparison
+The PR workflow successfully downloaded the original embedded images from both case studies unchanged. The contact sheet is `apps/web/artifacts/nusuk-reference-comparison/nusuk-reference-contact-sheet-1440.png`; the most useful direct comparison asset is Michele Sabty's `michele-05.png` (first phone = light original homepage; fourth phone = final dark UX/UI).
+Pixel sampling of the fourth phone corrected the earlier palette assumption: the dark application canvas is approximately `#1A1E22`, with visibly lighter neutral cards around `#3C4044` and raised surfaces around `#484C50`. The gold accent sampled from the interface is approximately `#C8A070`. The `#0C0D0C` value belongs to a published icon palette and is not the right full-screen dark canvas; it was too black and has been replaced.
+The light screenshot's canvas is near-white (`#FCFCFC`); the internal app uses the warmer `#FEFBF7` surface requested by the owner, white cards and dark text.
+
+### Current implementation deltas now addressed
+- Replaced the too-black dark canvas and near-black cards with the measured Nusuk charcoal canvas and visibly lifted neutral card surfaces.
+- Kept bright primary text and stronger secondary text on dark cards; the visual matrix measures text against the nearest opaque surface, not an unrelated parent card.
+- Applied the measured muted gold to dark app-bar icons, unread dot and selected bottom-nav state; light selection uses the sand surface.
+- Changed the app-bar unread count pill into one gold dot while keeping the count in the accessible label.
+- Darkened the earned achievement label and calendar/status labels where contrast was below 4.5:1.
+- Kept the theme stylesheet scoped to `.app-shell`; the public landing has no matching selector and remains unchanged.
