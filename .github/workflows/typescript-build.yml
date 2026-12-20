@@ -74,9 +74,9 @@ jobs:
         working-directory: apps/web
       - name: Start local preview
         run: |
-          npm run preview -- --host 127.0.0.1 > /tmp/wird-preview.log 2>&1 &
+          npm run preview -- --host 127.0.0.1 --port 4175 > /tmp/wird-preview.log 2>&1 &
           for i in {1..30}; do
-            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            if curl -fsS http://127.0.0.1:4175/ >/dev/null; then exit 0; fi
             sleep 1
           done
           cat /tmp/wird-preview.log
@@ -86,12 +86,12 @@ jobs:
         run: node scripts/wird-091-quick-access-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
+          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4175
       - name: Start explicit development-only role fixture for postponement visual proof
         run: |
-          npm run dev -- --host 127.0.0.1 --port 4174 > /tmp/wird-dev-fixture.log 2>&1 &
+          npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/wird-dev-fixture.log 2>&1 &
           for i in {1..30}; do
-            if curl -fsS http://127.0.0.1:4174/login >/dev/null; then exit 0; fi
+            if curl -fsS http://127.0.0.1:4173/login >/dev/null; then exit 0; fi
             sleep 1
           done
           cat /tmp/wird-dev-fixture.log
@@ -104,7 +104,7 @@ jobs:
         run: node scripts/p3a12-changed-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4174
+          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
       - name: Verify notification popover, locale/theme and persistent navigation at 390px
         run: node scripts/wird-102-notification-popover-390.mjs
         working-directory: apps/web
@@ -113,6 +113,8 @@ jobs:
       - name: Verify PWA install shell, offline fallback and recovery at 390px
         run: node scripts/pwa-offline-390.mjs
         working-directory: apps/web
+        env:
+          PWA_TEST_BASE_URL: http://127.0.0.1:4175
       - name: Verify academy-local learning report and plan dates at 390px
         run: node scripts/learning-report-timezone-390.mjs
         working-directory: apps/web
