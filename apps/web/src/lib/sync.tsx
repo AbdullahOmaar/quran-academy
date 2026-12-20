@@ -437,10 +437,8 @@ async function resolveAcademyIdentity(supabase: any, authUser: { id: string; ema
   }
 }
 
-const supabaseFetchWithTimeout: typeof fetch = (input, init = {}) => {
-  const timeout = AbortSignal.timeout(10000)
-  return fetch(input, { ...init, signal: init.signal ? AbortSignal.any([init.signal, timeout]) : timeout })
-}
+const supabaseFetchWithTimeout: typeof fetch = (input, init = {}) =>
+  fetch(input, { ...init, signal: init.signal || AbortSignal.timeout(10000) })
 
 export function getClient(config: SyncConfig): any {
   if (!client) {
@@ -648,7 +646,7 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
     const config = readConfig()
     if (!config) return { state: 'not_configured' as const, message: localized(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'),'Cloud sync is not configured.') }
     const supabase = getClient(config)
-    const { data: { user }, error: authError } = await withTransientSupabaseRetry(() => supabase.auth.getUser())
+    const { data: { user }, error: authError } = await supabase.auth.getUser()
     if (authError) return { state: 'error' as const, message: authError.message }
     if (!user) return { state: 'waiting_for_auth' as const, message: localized(localized('سجّل الدخول بحساب أكاديمي حقيقي لإرسال العمليات.','Sign in with a real academy account to send operations.'),'Sign in with a real academy account to send operations.') }
     // A flush belongs to the account that started it. Abort if logout or account
@@ -935,7 +933,6 @@ export async function signInAcademy(email: string, password: string): Promise<Ac
   lastAuthError = null
   // Keep login/navigation independent from network-bound outbox delivery.
   // SyncIndicator retries the queue after the authenticated workspace mounts.
-  void flushLocalOutbox().catch(() => undefined)
   void flushTypedOutbox().catch(() => undefined)
   return identity
 }
