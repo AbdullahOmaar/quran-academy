@@ -42,7 +42,15 @@ try{
       await quick.click();
       await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:12000});
       await page.locator('.app-main').waitFor({state:'visible'});
-      await page.waitForFunction(()=>{const link=document.getElementById('internal-nusuk-theme');return Boolean(link&&link.media==='all'&&link.sheet)},null,{timeout:15000});
+      await page.waitForFunction(()=>{
+        const link=document.getElementById('internal-nusuk-theme');
+        const card=document.querySelector('.app-shell .compact-focus');
+        if(!link||link.media!=='all'||!link.sheet||!card)return false;
+        const cardStyle=getComputedStyle(card);
+        const caption=card.querySelector('.compact-focus-line > span');
+        const captionColor=caption?getComputedStyle(caption).color:'';
+        return cardStyle.backgroundImage.includes('linear-gradient')&&captionColor==='rgb(200, 203, 204)';
+      },null,{timeout:20000});
       await page.addScriptTag({content:axe.source});
       const landmarks=await page.evaluate(()=>({
         main:document.querySelectorAll('main,[role="main"]').length,
