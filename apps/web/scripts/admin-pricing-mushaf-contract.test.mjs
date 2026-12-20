@@ -185,11 +185,11 @@ test('internal workspace uses separate Nusuk-like light and dark surface systems
  const design=readFileSync(new URL('../public/internal-nusuk-theme.css',import.meta.url),'utf8');
  const entry=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.match(design,/\.app-shell\{[\s\S]*--card-bg:#fff/);
- assert.match(design,/:root\[data-theme="dark"\] \.app-shell\{[\s\S]*--card-bg:#1f2421/);
+ assert.match(design,/:root\[data-theme="dark"\] \.app-shell\{[\s\S]*--card-bg:#3c4044/);
  assert.match(design,/--card-text:#f8f6f0/);
  assert.match(design,/--card-muted:#c4cbc4/);
- assert.match(design,/--gold:#e8cb99/);
- assert.match(design,/background:#0c0d0c!important/);
+ assert.match(design,/--gold:#c8a070/);
+ assert.match(design,/background:#1a1e22!important/);
  assert.match(design,/\.app-shell :is\(\.panel,[\s\S]*\.compact-card/);
  assert.match(design,/:root\[data-theme="dark"\] \.app-shell \.mobile-bottom-nav a\.selected/);
  assert.doesNotMatch(design,/\.public-page.*--card-bg/);
