@@ -1,0 +1,40 @@
+# Live public plans and post-deploy QA recovery — 2026-12-20
+
+## Goal
+Restore a reliable post-deploy QA path for the Nusuk internal batch and harden the public admin-managed plan catalogue against transient PostgREST statement timeouts, without changing the approved homepage design, package rows/prices, Supabase schema, or deployment controls.
+
+## Inspected state
+- Base: `main` at `0074ac5283b3823d2945c722a4e2ae5d6270a5a3` (merged #306).
+- Cloudflare Pages production deployment `d38881dd-b719-4d19-a231-e82dc9eb632c` completed successfully for that exact commit.
+- The post-deploy QA workflow run failed before a job was created. The workflow source contains a duplicated `VISUAL_DEMO_ONLY` key in the `role_bottom_sheet_matrix` environment map.
+- Supabase logs include intermittent PostgREST 500 / SQLSTATE 57014 timeout responses, followed by HTTP 200 responses.
+- Read-only DB inspection confirms the three active admin-managed plans (8/$40, 12/$55, 16/$70), existing lookup/order indexes, and a fast query plan; no DB write or migration is justified.
+- Production browser automation is currently blocked by exhausted external browser credits; no screenshots will be fabricated.
+
+## Planned files
+1. `.github/workflows/live-production-role-mushaf.yml`
+   - Remove duplicate environment key.
+   - Add this follow-up branch to the PR pre-deploy allowlist so the exact PR preview runs the full demo-only role/Bottom Sheet matrix.
+   - Preserve post-deploy authenticated checks and the owner-managed credential blocker semantics.
+2. `apps/web/src/lib/sync-public.ts`
+   - Add one bounded retry for transient public plans RPC timeout (SQLSTATE 57014 / transient gateway failure) only; preserve the same RPC and admin-managed source.
+3. `apps/web/src/PublicSiteSections.tsx`
+   - Keep the approved homepage markup/design and dynamic cards.
+   - Make the loading-to-unavailable timeout explicit and resilient while a bounded retry is in progress; never hardcode prices or hide the admin source.
+4. `apps/web/scripts/admin-pricing-mushaf-contract.test.mjs`
+   - Add contracts for bounded transient retry, dynamic plan source, and workflow YAML guard against duplicate demo-only environment entries.
+5. This plan document.
+
+## Checks
+- `npm run check`
+- `npm run build` (including existing CSS gzip budget)
+- Workflow syntax validation and PR live-production-qa on this exact branch/head.
+- After merge: Cloudflare Pages deployment commit parity, live-production-qa post-deploy, then actual 390px/1440px browser screenshots and dynamic plan card verification.
+
+## Acceptance
+- PR pre-deploy live-production-qa is green on exact head.
+- Production post-deploy live-production-qa is green on deployed main commit.
+- Public plans continue to be fetched from `quran_academy.public_academy_plans('wird-academy')`, with no hardcoded package/price fallback.
+- All three admin-managed plans render from live RPC data.
+- No Supabase migration, table grant, package write, environment change, or deployment-control change.
+- PR #305 remains open and unmerged pending owner decision; PR #200 remains untouched.
