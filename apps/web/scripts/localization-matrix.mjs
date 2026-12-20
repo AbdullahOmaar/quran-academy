@@ -192,17 +192,31 @@ for(const role of roles){
      const expected=lang==='ar'?['مراجعة سورة الملك','تسميع الآيات ١–٥']:['Review Surah Al-Mulk','Recitation: verses 1–5'];
      for(const title of expected) if(await page.getByText(title,{exact:true}).count()===0) throw new Error(role.key+' learning homework fixture is not visible: '+title);
      if(role.key==='student'){
-      const answer=page.locator('textarea[placeholder*="اكتب إجابتك"], textarea[placeholder*="Write your answer"]');
-      if(await answer.count()===0) throw new Error('Student must have a visible answer field for assigned homework.');
+      const pendingCard=page.locator('article').filter({hasText:expected[0]}).first();
+      const openSubmission=pendingCard.getByRole('button',{name:/تسليم الواجب|Submit assignment|تسليم متأخر|Submit late assignment/});
+      if(!(await openSubmission.isVisible())) throw new Error('Student must see the assignment action before opening its answer form.');
+      if(await page.locator('details.form-disclosure[open]').count()) throw new Error('Student homework answer form must be closed by default.');
+      await openSubmission.click();
+      const submissionSheet=page.locator('details.form-disclosure[data-os223-presentation="sheet"][open]').last();
+      await submissionSheet.waitFor({state:'visible'});
+      const answer=submissionSheet.locator('textarea');
+      if(!(await answer.isVisible())) throw new Error('Student must see the answer field after opening the homework Bottom Sheet.');
+      const submit=submissionSheet.getByRole('button',{name:/إرسال الواجب|Submit assignment/});
+      if(!(await submit.isVisible())) throw new Error('Student must see the submit action inside the homework Bottom Sheet.');
+      await submissionSheet.locator(':scope > summary').click();
      }else if(role.key==='teacher'){
-      const submittedCard=page.locator('article').filter({hasText:expected[1]});
-      const reviewSheet=submittedCard.locator('details.form-disclosure').filter({hasText:/مراجعة التسليم|Review submission/});
-      if(await reviewSheet.count()!==1) throw new Error('Teacher must have a homework review Bottom Sheet for submitted work.');
-      if(await reviewSheet.evaluate(el=>el.open)) throw new Error('Teacher homework review sheet must be collapsed by default.');
-      await reviewSheet.locator('summary').click();
+      const submittedCard=page.locator('article').filter({hasText:expected[1]}).first();
+      const openReview=submittedCard.getByRole('button',{name:/مراجعة التسليم|Review submission/});
+      if(!(await openReview.isVisible())) throw new Error('Teacher must see the review action for submitted work.');
+      if(await page.locator('details.form-disclosure[open]').count()) throw new Error('Teacher homework review form must be closed by default.');
+      await openReview.click();
+      const reviewSheet=page.locator('details.form-disclosure[data-os223-presentation="sheet"][open]').last();
+      await reviewSheet.waitFor({state:'visible'});
+      const feedback=reviewSheet.locator('textarea');
+      if(!(await feedback.isVisible())) throw new Error('Teacher must see the review feedback field after opening its Bottom Sheet.');
       const review=reviewSheet.getByRole('button',{name:/اعتماد التسليم|Approve submission/});
       if(!(await review.isVisible())) throw new Error('Teacher must see the approval action after opening the review sheet.');
-      await reviewSheet.locator('summary').click();
+      await reviewSheet.locator(':scope > summary').click();
      }else{
       const submittedCard=page.locator('article').filter({hasText:expected[1]});
       if(await submittedCard.locator('details.form-disclosure').filter({hasText:/مراجعة التسليم|Review submission/}).count()) throw new Error('Admin must not receive teacher homework review controls.');
