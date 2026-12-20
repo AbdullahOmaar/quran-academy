@@ -14,14 +14,13 @@ Bring every **internal** Wird screen (student, teacher, admin) into a measured, 
 ## Research sources and evidence
 
 ### Nusuk product/reference
-- Apple App Store official listing (Ministry of Hajj and Umrah): https://apps.apple.com/sa/app/nusuk-%D9%86%D8%B3%D9%83/id6469515422
-- Google Play official listing (Ministry of Hajj and Umra), includes current product screenshots: https://play.google.com/store/apps/details?id=com.moh.nusukapp
+- Apple App Store official listing (Ministry of Hajj and Umrah): https://apps.apple.com/us/app/nusuk-%D9%86%D8%B3%D9%83/id6469515422 — current screenshot gallery is the primary shipped-product visual reference.
+- Google Play official listing (Ministry of Hajj and Umra), includes current product screenshots: https://play.google.com/store/apps/details?id=com.moh.nusukapp — use as a second platform check for the current release, not as a substitute for the iOS screenshot dimensions.
 - AKQA case study, “Nusuk — A spiritual companion”: https://www.akqa.com/work/nusuk/a-spiritual-companion/
   - Use the published “guiding light” concept, the end-to-end companion approach, and the visual language described in the official agency case study as context—not as permission to invent screens that are not in the references.
 - Michele Sabty, “Nusuk Mobile App” project write-up: https://www.michelesabty.com/work-nusuk
   - The author identifies her Experience Designer role at AKQA and documents user interviews, journey mapping, personas, experience principles, and the design process. Use as a secondary process/design source.
-- Jorge Rabasco research note: searches for “Jorge Rabasco” with “Nusuk” and “AKQA” did **not** produce a verifiable Nusuk case study or contribution. A public profile found for a Jorge Rabasco identifies a Product Designer at Paradigma Digital, but does not substantiate a Nusuk connection: https://es.linkedin.com/in/jorgerabasco
-  - Do not attribute Nusuk screens, decisions, or authorship to Jorge Rabasco unless the owner supplies a verifiable project link. Keep this source marked unverified.
+- Jorge Rabasco — verified project page: https://www.jorgerabasco.es/work/nusuk (also resolves at https://jorgerabasco.es/work/nusuk). The page identifies his role as Lead Product Designer on Nusuk (2023), describes UX, visual identity, design-system work, the Faith / My Journey / Nusuk Pass / Community & Services structure, and 400+ designed screens. Treat it as the designer’s own case-study account, not as a Ministry or AKQA statement. Its images are captured unchanged by the existing reference-asset workflow.
 
 ### Inspection and token tooling
 - Design Token Extractor (Chrome Web Store): https://chromewebstore.google.com/detail/design-token-extractor/iibemocnockckccgcihcmjkciicfoclh
@@ -67,7 +66,7 @@ Treat these as the owner's mandatory starting measurements from 390px reference 
 
 1. **Inventory and baseline capture**
    - Enumerate all internal routes and route variants for student, teacher, and admin from the router and role navigation.
-   - Capture the current official Nusuk App Store and Google Play screenshots as reference evidence.
+   - Capture the current official Nusuk App Store and Google Play screenshots as reference evidence. Preserve original assets and record their exact source URLs; do not use store artwork, marketing banners, or portfolio page chrome as UI surface samples.
    - Capture every internal Wird route at 390px and 1440px in Arabic/RTL and English/LTR, in light and dark themes.
    - Keep the landing page out of scope and capture it only as a no-change regression reference.
    - Produce a route × role × viewport × language × theme inventory so no internal screen is silently omitted.
