@@ -187,7 +187,7 @@ test('internal workspace uses separate Nusuk-like light and dark surface systems
  assert.match(design,/\.app-shell\{[\s\S]*--card-bg:#fff/);
  assert.match(design,/:root\[data-theme="dark"\] \.app-shell\{[\s\S]*--card-bg:#3c4044/);
  assert.match(design,/--card-text:#f8f6f0/);
- assert.match(design,/--card-muted:#c4cbc4/);
+ assert.match(design,/--card-muted:#c8cbcc/);
  assert.match(design,/--gold:#c8a070/);
  assert.match(design,/background:#1a1e22!important/);
  assert.match(design,/\.app-shell :is\(\.panel,[\s\S]*\.compact-card/);
