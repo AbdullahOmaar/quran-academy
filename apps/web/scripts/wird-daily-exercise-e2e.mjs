@@ -97,7 +97,7 @@ try {
   // Move the test clock eight days forward so the newly recorded error is latest.
   await page.evaluate(() => {
     const NativeDate = Date
-    const offset = 12 * 24 * 60 * 60 * 1000
+    const offset = 13 * 24 * 60 * 60 * 1000
     class FutureDate extends NativeDate {
       constructor(...args) { super(...(args.length ? args : [NativeDate.now() + offset])) }
       static now() { return NativeDate.now() + offset }
