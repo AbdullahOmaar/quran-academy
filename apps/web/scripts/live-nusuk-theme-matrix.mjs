@@ -1,3 +1,4 @@
+import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,13 +38,11 @@ async function login(page,role){
  page.on('request',onRequest);
  page.on('response',onResponse);
  page.on('requestfailed',onFailed);
- const authResponsePromise=page.waitForResponse(response=>response.url().includes('/auth/v1/token')&&response.request().method()==='POST'&&response.status()===200,{timeout:60000}).catch(()=>null);
- await page.locator('.login-card').evaluate(card=>{
+ const authResponse=await waitForSupabaseAuthSuccess(page,()=>page.locator('.login-card').evaluate(card=>{
   const form=card instanceof HTMLFormElement?card:card.querySelector('form');
   if(!(form instanceof HTMLFormElement))throw new Error('Authenticated Nusuk login form was not found.');
   form.requestSubmit();
- });
- const authResponse=await authResponsePromise;
+ }),{role:role.key,timeoutMs:30000,maxAttempts:3});
  page.off('request',onRequest);
  page.off('response',onResponse);
  page.off('requestfailed',onFailed);
