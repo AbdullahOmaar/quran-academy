@@ -252,6 +252,11 @@ test('public prices survive transient RPC failures using only a short-lived cach
  assert.match(publicSync,/PUBLIC_PLANS_CACHE_MAX_AGE_MS/);
  assert.match(publicSync,/window\.localStorage/);
  assert.match(publicSync,/readCachedPublicPlansSnapshot/);
+ const adminSync=readFileSync(new URL('../src/lib/sync-public-admin.ts',import.meta.url),'utf8');
+ const plansAdmin=readFileSync(new URL('../src/PlansAdmin.tsx',import.meta.url),'utf8');
+ assert.match(adminSync,/export async function saveAcademyPlan/);
+ assert.match(adminSync,/export async function assignAcademyPlan/);
+ assert.match(plansAdmin,/from '\.\/lib\/sync-public-admin'/);
  assert.match(publicSync,/if\(cached\.length\)return cached/);
  assert.match(publicSync,/attempt<3/);
  assert.match(publicSync,/500,502,503,504/);

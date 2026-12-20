@@ -71,3 +71,7 @@ The first retry implementation compiled but exact `npm run build` reported initi
 
 ## Final retry-loop byte reduction
 The compact retry still measured 210027 gzip bytes, 27 bytes over the unchanged 210000-byte budget. Reuse a local `rpc` closure for both initial and retry calls to avoid duplicating the RPC expression in the entry bundle. Preserve all retry semantics and re-run exact-head build.
+
+
+## Initial-bundle service ownership split
+The exact build log after the retry compaction measured 210036 gzip bytes, 36 bytes over the unchanged budget. Code search confirms `saveAcademyPlan`, `assignAcademyPlan`, `consumeAcademySession`, and `loadAcademySubscriptions` are referenced only by the lazy-loaded `PlansAdmin` component. Move these admin-only plan CRUD/subscription functions from `sync-public.ts` to `sync-public-admin.ts`; keep the `AcademyPlan` type and public `loadAcademyPlans` in the public module. Import the admin actions directly in `PlansAdmin`, and import the public reader/type directly from `sync-public`. Do not re-export the admin actions through the shared sync facade. This removes admin-only code from the public initial bundle without changing route behavior or database semantics. Re-run the unchanged gzip budget and all CI/visual/live proofs.
