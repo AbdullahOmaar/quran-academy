@@ -284,3 +284,9 @@
 
 /* Dark Nusuk stat captions: cover nested labels as well as direct small children. */
 :root[data-theme="dark"] body[data-theme="dark"] #root .app-shell .compact-stats article :is(small,span,p,label){color:#c8cbcc!important}
+
+
+/* Final 390px axe correction: override the later shared role stylesheet with the same Nusuk muted ink. */
+:root:not([data-theme="dark"]) body #root .app-shell .compact-focus .compact-focus-line > span:nth-child(2){color:#4f5b53!important}
+:root:not([data-theme="dark"]) body #root .app-shell .overview-compact > .compact-stats > article:nth-child(3) > small{color:#4f5b53!important}
+:root:not([data-theme="dark"]) body #root .app-shell article:nth-child(3) > small:nth-child(3){color:#4f5b53!important}
