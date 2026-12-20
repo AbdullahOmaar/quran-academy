@@ -37,8 +37,8 @@ body:has(.app-shell){--wird-bottom-nav-height:calc(64px + env(safe-area-inset-bo
 .app-shell .compact-grid{gap:12px!important}
 .app-shell .compact-heading h1,.app-shell .dash-title h1{font-size:30px!important;line-height:1.35!important;font-weight:650!important;color:var(--card-text)!important}
 .app-shell .compact-heading p,.app-shell .dash-title p{font-size:15px!important;line-height:1.65!important;color:var(--card-muted)!important}
-.app-shell :is(.compact-card-head h2,.panel h3,.panel-head h3,.admin-form h3){font-size:20px!important;line-height:1.45!important;font-weight:600!important;color:var(--card-text)!important}
-.app-shell :is(.compact-heading h2,.section-title,.panel-head h2){font-size:18px!important;color:var(--card-text)!important}
+.app-shell :is(.compact-card-head h2,.panel h3,.admin-form h3){font-size:20px!important;line-height:1.45!important;font-weight:600!important;color:var(--card-text)!important}
+.app-shell :is(.compact-heading h2,.section-title,.panel-head h2,.panel-head h3){font-size:18px!important;line-height:1.45!important;color:var(--card-text)!important}
 .app-shell :is(.compact-card p,.panel p,.overview-dashboard-card p,.journal-card p){font-size:15px!important;line-height:1.75!important;color:var(--card-muted)!important}
 .app-shell :is(.compact-card small,.panel small,.overview-dashboard-card small,.journal-card small,.compact-row small){font-size:13px!important;line-height:1.55!important;color:var(--card-muted)!important}
 #root .app-shell small{font-size:12px!important;line-height:1.4!important}
