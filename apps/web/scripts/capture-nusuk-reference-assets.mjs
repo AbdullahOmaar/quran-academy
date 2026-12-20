@@ -24,7 +24,7 @@ for(const asset of assets){
  const bytes=Buffer.from(await response.arrayBuffer());
  if(bytes.length<1000)throw new Error(asset.name+' reference image is unexpectedly small: '+bytes.length);
  const type=response.headers.get('content-type')||'image/png';
- const ext=type.includes('jpeg')||type.includes('jpg')?'jpg':'png';
+ const ext=type.includes('webp')?'webp':type.includes('jpeg')||type.includes('jpg')?'jpg':'png';
  const file=asset.name+'.'+ext;
  fs.writeFileSync(path.join(out,file),bytes);
  captured.push({...asset,file,bytes:bytes.length,type,data:'data:'+type+';base64,'+bytes.toString('base64')});
