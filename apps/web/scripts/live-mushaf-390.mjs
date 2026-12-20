@@ -123,10 +123,36 @@ async function canvasVisible(sheet) {
 }
 async function openReader(role, sessionId) {
   const page = pages[role]
-  const refreshedSessions = await getSessions(role)
-  if (!refreshedSessions.some(row => row.id === sessionId)) throw new Error(`${role} authenticated session refresh did not include ${sessionId}`)
+  const identity = identities[role]
+  if (!identity?.userId) throw new Error(`${role} has no authenticated identity for the lesson bootstrap.`)
+  // Login's first workspace bootstrap can finish before a class created by the preceding
+  // live-class proof is committed to the app's in-memory workspace. Explicitly refresh
+  // after login and wait for the exact RLS-scoped session row before opening the route.
+  const sessionsPromise = page.waitForResponse(response =>
+    safeRequestPath(response.request()) === '/rest/v1/sessions' &&
+    response.request().method() === 'GET' &&
+    requestAuthSubject(response.request()) === identity.userId,
+    { timeout: 60000 }
+  )
+  await page.evaluate(() => window.dispatchEvent(new Event('ward-workspace-refresh')))
+  await page.locator('.workspace-state').waitFor({ state: 'visible', timeout: 15000 })
+  const sessionsResponse = await sessionsPromise
+  if (!sessionsResponse.ok()) throw new Error(`${role} authenticated sessions refresh returned HTTP ${sessionsResponse.status()}.`)
+  const refreshedSessions = await sessionsResponse.json()
+  if (!Array.isArray(refreshedSessions) || !refreshedSessions.some(row => row.id === sessionId)) {
+    throw new Error(`${role} authenticated sessions refresh did not include the exact class ${sessionId}; rows=${Array.isArray(refreshedSessions) ? refreshedSessions.length : 'invalid'}`)
+  }
+  await page.locator('.workspace-state').waitFor({ state: 'hidden', timeout: 60000 })
   await route(page, `/${role}/session/${sessionId}`)
-  await page.locator('.lesson-detail-hero').waitFor({ state: 'visible', timeout: 20000 })
+  await page.locator('.lesson-detail-hero').waitFor({ state: 'visible', timeout: 25000 }).catch(async error => {
+    const diagnostic = await page.evaluate(() => ({
+      url: location.pathname + location.search,
+      workspaceState: document.querySelector('.workspace-state')?.innerText || '',
+      hero: document.querySelector('.lesson-detail-hero')?.innerText || '',
+      body: (document.body.innerText || '').slice(0, 1200)
+    }))
+    throw new Error(`${role} lesson route did not render after authenticated session refresh: ${JSON.stringify(diagnostic)}; ${error.message}`)
+  })
   const sheet = page.locator('.live-mushaf-sheet')
   await sheet.waitFor({ state: 'attached', timeout: 10000 })
   const readerSummary = sheet.locator(':scope > summary')
