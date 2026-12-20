@@ -49,6 +49,7 @@ body:has(.app-shell){--wird-bottom-nav-height:calc(64px + env(safe-area-inset-bo
 .app-shell .compact-focus .compact-focus-line>b{font-size:16px!important;line-height:1.5!important}
 .app-shell .compact-focus .compact-session-actions{gap:8px!important}
 .app-shell .compact-stats small{color:var(--card-muted)!important;font-size:13px!important}
+:root[data-theme="light"] body[data-theme="light"] #root .app-shell .compact-stats article :is(small,span,p,label){color:#52645a!important}
 :root[data-theme="dark"] body[data-theme="dark"] #root .app-shell .compact-stats article :is(small,span,p,label){color:#c8cbcc!important}
 .app-shell .compact-stats b{color:var(--card-text)!important;font-size:20px!important}
 .app-shell .achievement-section{padding:16px!important}
