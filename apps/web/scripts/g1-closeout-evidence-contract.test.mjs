@@ -10,6 +10,7 @@ const migration = read('../../../supabase/migrations/20261214020000_os209_meetin
 const authorization = read('../../../supabase/tests/os207_operation_authorization.sql');
 const worker = read('../../../supabase/functions/process-offline-operations/index.ts');
 const workerAuthContract = read('./os207-worker-auth-contract.test.mjs');
+const liveLessonAssessment = read('./live-lesson-assessment-e2e.mjs');
 
 test('390px localization matrix keeps all 31 student, teacher and admin routes in AR/EN × light/dark', () => {
   const roleDefinition = matrix.slice(matrix.indexOf('const roles=['), matrix.indexOf('const waitReady='));
@@ -62,6 +63,8 @@ test('live admin lesson proof captures authenticated workspace bootstrap respons
   assert.match(lessonProof, /workspaceResponses\.findLast\(item=>item\.table===table&&item\.authUserId===identity\.id\)/);
   assert.match(lessonProof, /getBootstrapResponse\('attendance'\)/);
   assert.match(lessonProof, /getBootstrapResponse\('learning_records'\)/);
-  assert.match(lessonProof, /getBootstrapResponse\('recitation_assessments'\)/);
+  assert.doesNotMatch(lessonProof, /getBootstrapResponse\('recitation_assessments'\)/);
   assert.doesNotMatch(lessonProof, /waitForResponse\(response=>response\.url\(\)\.includes\('\/rest\/v1\/(?:attendance|learning_records|recitation_assessments)'\)/);
+  assert.match(liveLessonAssessment, /readRows\('recitation_assessments'/, 'dedicated authenticated lesson E2E owns persisted assessment readback');
+  assert.match(liveLessonAssessment, /serverReadback:true/);
 });
