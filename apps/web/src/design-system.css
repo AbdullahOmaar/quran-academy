@@ -305,7 +305,7 @@ body{font-size:14px;line-height:1.8}
  .calendar-controls button{min-width:31px;height:31px;padding:0 8px}
  .calendar-controls button.calendar-today-btn{min-width:53px;font-size:10px}
  .calendar-day-heading>b{font-size:12px}.calendar-day-heading>span{font-size:10px}
- .chat-messages{height:clamp(220px,44vh,380px);max-height:52vh;padding:13px;gap:10px}
+ .chat-messages{height:clamp(250px,48vh,420px);max-height:58vh;padding:13px;gap:10px}
  .bubble{max-width:88%;padding:10px 12px;font-size:12px}
  .chat-compose{padding:10px;gap:8px}.chat-compose input{font-size:12px}
  .chat-compose button{width:42px;height:42px;flex-basis:42px}

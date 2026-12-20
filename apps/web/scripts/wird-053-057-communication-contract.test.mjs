@@ -124,6 +124,7 @@ test('WIRD-058 live role matrix proves the chat composer stays fixed above the p
   assert.ok(matrix.includes("const chatRoute = '/' + role.key + '?tab=chat'"));
   assert.ok(matrix.includes("getComputedStyle(composer).position"));
   assert.ok(matrix.includes('panelComposerClearance'));
+  assert.ok(matrix.includes('viewport.width === 390 && chatGeometry.panelComposerClearance > 48'));
   assert.ok(matrix.includes('messagesOverflowY !== \'auto\''));
   assert.ok(matrix.includes('expectedClearance < -1 || expectedClearance > 2'));
 });
