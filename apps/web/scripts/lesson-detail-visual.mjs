@@ -47,11 +47,26 @@ for(const role of ['student','teacher','admin']){
     await mushaf.locator('summary').click();
     const canvas=mushaf.locator('canvas');
     await canvas.waitFor({state:'visible',timeout:15000});
-    await page.waitForFunction(()=>{
-     const canvas=document.querySelector('.live-mushaf-sheet canvas');
-     if(!canvas||canvas.width<100||canvas.height<100)return false;
-     try{return JSON.parse(canvas.dataset.wordHitpoints||'[]').length>0}catch{return false}
-    },null,{timeout:15000});
+    try {
+     await page.waitForFunction(()=>{
+      const canvas=document.querySelector('.live-mushaf-sheet canvas');
+      if(!canvas||canvas.width<100||canvas.height<100)return false;
+      try{return JSON.parse(canvas.dataset.wordHitpoints||'[]').length>0}catch{return false}
+     },null,{timeout:15000});
+    } catch(error) {
+     const diagnostic=await page.evaluate(()=>{
+      const canvas=document.querySelector('.live-mushaf-sheet canvas');
+      const stage=document.querySelector('.live-mushaf-canvas-stage');
+      return {
+       sheetOpen:document.querySelector('.live-mushaf-sheet')?.open,
+       canvas:canvas?{width:canvas.width,height:canvas.height,wordHitpoints:canvas.dataset.wordHitpoints||'',rect:(()=>{const r=canvas.getBoundingClientRect();return {width:r.width,height:r.height}})()}:null,
+       stage:stage?{rect:(()=>{const r=stage.getBoundingClientRect();return {width:r.width,height:r.height}})(),page:stage.dataset.page}:null,
+       status:[...document.querySelectorAll('.live-mushaf-sheet [role="status"]')].map(el=>el.textContent?.trim()).filter(Boolean),
+       loading:Boolean(document.querySelector('.live-mushaf-loading')),
+      };
+     });
+     throw new Error(role+' Quran.ws canvas did not draw a verified page: '+JSON.stringify(diagnostic)+'; '+error.message);
+    }
     const mushafState=await canvas.evaluate(canvas=>{
      const context=canvas.getContext('2d');if(!context)return null;
      const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;let inkPixels=0;
