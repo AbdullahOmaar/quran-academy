@@ -81,6 +81,14 @@ async function login(role) {
     response.url().includes('/rest/v1/rpc/academy_visible_people') && response.request().method() === 'POST',
     { timeout: 45000 }
   ).catch(() => null)
+  // Arm the sessions waiter before submitting the login form. The app's first authenticated
+  // workspace bootstrap performs both RLS-scoped reads; waiting until after login and
+  // dispatching a second refresh races the app's refresh throttle and can time out.
+  const sessionsPromise = page.waitForResponse(response =>
+    safeRequestPath(response.request()) === '/rest/v1/sessions' &&
+    response.request().method() === 'GET',
+    { timeout: 60000 }
+  )
   const authResponse = await waitForSupabaseAuthSuccess(page,()=>page.locator('.login-card').evaluate(form=>form.requestSubmit()),{role,timeoutMs:30000,maxAttempts:3})
   if (authResponse.status() !== 200) throw new Error(`${role} Supabase Auth returned HTTP ${authResponse.status()}; credentials are not logged.`)
   const auth = await authResponse.json()
@@ -88,17 +96,11 @@ async function login(role) {
   await page.waitForURL(url => url.pathname === `/${role}` || url.pathname.startsWith(`/${role}/`), { timeout: 60000 })
   await page.locator('.app-topbar .top-actions').waitFor({ state: 'attached', timeout: 20000 })
   await page.waitForFunction(() => { const loader = document.querySelector('.academy-loader'); return !loader || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0' }, null, { timeout: 25000 })
-  // Capture the authenticated role's sessions response during this same workspace refresh.
-  // Do not dispatch a second refresh immediately afterward: the app deliberately throttles
-  // closely spaced refresh events, and the duplicate request is not guaranteed to exist.
-  const sessionsPromise = page.waitForResponse(response =>
-    safeRequestPath(response.request()) === '/rest/v1/sessions' &&
-    response.request().method() === 'GET' &&
-    requestAuthSubject(response.request()) === auth.user.id,
-    { timeout: 60000 }
-  )
-  await page.evaluate(() => window.dispatchEvent(new Event('ward-workspace-refresh')))
+  // Consume the sessions response from the first auth-triggered workspace bootstrap.
   const [personResponse, sessionsResponse] = await Promise.all([personPromise, sessionsPromise])
+  if (requestAuthSubject(sessionsResponse.request()) !== auth.user.id) {
+    throw new Error(`${role} initial sessions bootstrap was not scoped to the authenticated Supabase subject; safe network evidence: ${JSON.stringify(networkEvents[role].slice(-12))}`)
+  }
   if (!personResponse?.ok()) throw new Error(`${role} authenticated academy directory lookup failed; refusing to infer a person from list order.`)
   if (!sessionsResponse.ok()) throw new Error(`${role} authenticated sessions read returned HTTP ${sessionsResponse.status()}.`)
   const directory = await personResponse.json()
