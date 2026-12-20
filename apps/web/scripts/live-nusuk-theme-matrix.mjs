@@ -59,7 +59,7 @@ async function inspect(page,theme,width){
   const lum=value=>{const c=rgb(value);if(!c)return null;const v=c.map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
   const ratio=(a,b)=>{const x=lum(a),y=lum(b);if(x===null||y===null)return 0;return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
   const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'};
-  const selectors='.panel,.compact-card,.compact-stats article,.overview-dashboard-card,.chat-panel,.admin-chat-list,.overview-profile-card,.person-profile-card,.student-profile-card,.stat-card,.journal-card,.request-card,.review-item';
+  const selectors='.app-topbar,.panel,.compact-card,.compact-stats article,.overview-dashboard-card,.chat-panel,.admin-chat-list,.overview-profile-card,.person-profile-card,.student-profile-card,.stat-card,.journal-card,.request-card,.review-item';
   const cards=[...document.querySelectorAll(selectors)].filter(visible).slice(0,30).map(el=>{
    const s=getComputedStyle(el),bg=s.backgroundColor;
    const textBackground=node=>{let current=node;while(current&&current!==el.parentElement){const value=getComputedStyle(current).backgroundColor;if(value!=='transparent'&&!(value.startsWith('rgba')&&Number(value.match(/[\d.]+/g)?.[3])===0))return value;current=current.parentElement}return bg};
@@ -74,12 +74,18 @@ async function inspect(page,theme,width){
   const bell=document.querySelector('.app-topbar .notification-wrap .top-icon');
   const activeNav=document.querySelector('.mobile-bottom-nav a.selected');
   const nav=document.querySelector('.mobile-bottom-nav'),navStyle=nav?getComputedStyle(nav):null;
+  const topbar=document.querySelector('.app-topbar'),topbarStyle=topbar?getComputedStyle(topbar):null;
+  const topbarGreeting=document.querySelector('.app-topbar .topbar-greeting');
+  const topbarGreetingColor=topbarGreeting?getComputedStyle(topbarGreeting).color:null;
   const raw=[...document.querySelectorAll('[role="alert"],.error-message,.login-error')].filter(visible).map(e=>(e.innerText||'').trim()).filter(Boolean);
   return {theme,width,rootTheme,bodyTheme,shellBackground:shellStyle?.backgroundColor||null,
    shellColor:shellStyle?.color||null,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
-   cards,topTranslateColor:topIcon?getComputedStyle(topIcon).color:null,bellColor:bell?getComputedStyle(bell).color:null,
-   selectedNavColor:activeNav?getComputedStyle(activeNav).color:null,navBackground:navStyle?.backgroundColor||null,
-   navVisible:nav?visible(nav):false,alerts:raw};
+   cards,topbarBackground:topbarStyle?.backgroundColor||null,topbarGreetingColor,
+   topbarGreetingContrast:topbarGreetingColor&&topbarStyle?ratio(topbarGreetingColor,topbarStyle.backgroundColor):0,
+   topTranslateColor:topIcon?getComputedStyle(topIcon).color:null,bellColor:bell?getComputedStyle(bell).color:null,
+   selectedNavColor:activeNav?getComputedStyle(activeNav).color:null,
+   selectedNavContrast:activeNav&&navStyle?ratio(getComputedStyle(activeNav).color,navStyle.backgroundColor):0,
+   navBackground:navStyle?.backgroundColor||null,navVisible:nav?visible(nav):false,alerts:raw};
  },{theme,width});
 }
 try{
@@ -104,18 +110,20 @@ try{
      evidence.push(item);
      fs.writeFileSync(path.join(out,screenshot.replace('.png','.json')),JSON.stringify(item,null,2)+'\n');
      if(metrics.rootTheme!==theme||metrics.bodyTheme!==theme||metrics.documentWidth>viewport.width||metrics.bodyWidth>viewport.width||metrics.alerts.some(x=>/supabase|postgres|stack trace|exception|internal server error/i.test(x)))throw new Error('Theme/responsive/raw-error check failed: '+JSON.stringify(item));
+     if(metrics.topbarBackground!=='rgb(26, 30, 34)'||metrics.topbarGreetingContrast<4.5||metrics.selectedNavContrast<4.5)throw new Error('Nusuk app bar / selected navigation contrast mismatch: '+JSON.stringify({topbar:metrics.topbarBackground,greeting:metrics.topbarGreetingContrast,nav:metrics.selectedNavContrast}));
+     if(metrics.topTranslateColor!=='rgb(200, 160, 112)'||metrics.bellColor!=='rgb(200, 160, 112)')throw new Error('Nusuk app-bar icons must use measured gold: '+JSON.stringify({translate:metrics.topTranslateColor,bell:metrics.bellColor}));
      if(theme==='dark'){
       if(metrics.shellBackground!=='rgb(26, 30, 34)')throw new Error('Dark workspace page must use measured Nusuk charcoal, got '+metrics.shellBackground);
       const brightCard=metrics.cards.find(card=>card.luminance!==null&&card.luminance>.18);
       if(brightCard)throw new Error('Dark workspace contains a light/white card surface: '+JSON.stringify(brightCard));
       const lowContrast=metrics.cards.flatMap(card=>card.texts.filter(t=>t.contrast>0&&t.contrast<4.5).map(t=>({card:card.selector,...t})));
       if(lowContrast.length)throw new Error('Dark workspace text contrast below 4.5:1: '+JSON.stringify(lowContrast.slice(0,12)));
-      if(metrics.topTranslateColor!=='rgb(200, 160, 112)'||metrics.bellColor!=='rgb(200, 160, 112)'||metrics.selectedNavColor!=='rgb(200, 160, 112)')throw new Error('Dark Nusuk app-bar icons must use the measured gold: '+JSON.stringify({translate:metrics.topTranslateColor,bell:metrics.bellColor}));
+      if(metrics.topTranslateColor!=='rgb(200, 160, 112)'||metrics.bellColor!=='rgb(200, 160, 112)')throw new Error('Dark Nusuk app-bar icons must use the measured gold: '+JSON.stringify({translate:metrics.topTranslateColor,bell:metrics.bellColor}));
       if(viewport.width===390&&!metrics.navVisible)throw new Error('Persistent bottom navigation missing in dark theme.');
      }
      if(theme==='light'){
       if(metrics.shellBackground!=='rgb(252, 252, 252)')throw new Error('Light workspace page must use Nusuk white, got '+metrics.shellBackground);
-      const darkCard=metrics.cards.find(card=>card.luminance!==null&&card.luminance<.88);
+      const darkCard=metrics.cards.find(card=>card.luminance!==null&&card.luminance<.88&&!String(card.selector).includes('app-topbar'));
       if(darkCard)throw new Error('Light workspace contains an unintended dark card: '+JSON.stringify(darkCard));
       const lowContrast=metrics.cards.flatMap(card=>card.texts.filter(t=>t.contrast>0&&t.contrast<4.5).map(t=>({card:card.selector,...t})));
       if(lowContrast.length)throw new Error('Light workspace text contrast below 4.5:1: '+JSON.stringify(lowContrast.slice(0,12)));
