@@ -158,6 +158,9 @@ test('public catalogue aborts hung RPC requests and retries transient failures a
  assert.match(publicSync,/i<3/);
  assert.match(publicSync,/r\.error\.code==='57014'/);
  assert.match(publicSync,/r\.error\.status>=500/);
+ assert.ok(publicSync.includes("transportFailure=status===0"),'status-0 Supabase transport errors are retried');
+ assert.ok(publicSync.includes("name==='FetchError'"),'Supabase FetchError results are retried');
+ assert.ok(publicSync.includes('failed to fetch|fetch failed|networkerror|net::err_failed'),'browser transport failure messages are recognized');
  assert.match(publicSync,/r\.error\.code==='FETCH_ERROR'/);
  assert.match(publicSync,/r\.error\.name==='AbortError'/);
  assert.match(publicSync,/r\.error\.code==='FETCH_ERROR'/);
@@ -276,6 +279,8 @@ test('public prices survive transient RPC failures using only a short-lived cach
  assert.match(livePlans,/VERIFY_PUBLIC_PLANS_CACHE/);
  assert.match(livePlans,/rpcTransport\.blocked/);
  assert.match(livePlans,/cachedFallback/);
+ assert.match(livePlans,/successfulRpcResponses=network\.responses\.filter\(response=>response\.status>=200&&response\.status<300\)/);
+ assert.match(livePlans,/!network\.failures\.length\|\|!successfulRpcResponses\.length\|\|rpcTransport\.requests<6/);
  assert.doesNotMatch(livePlans,/public-plans-stale-note/);
  const nusukTheme=readFileSync(new URL('../public/internal-nusuk-theme.css',import.meta.url),'utf8');
  assert.ok(nusukTheme.includes(':root[data-theme="dark"] body[data-theme="dark"] #root .app-shell .compact-stats article :is(small,span,p,label){color:#c8cbcc!important}'),'dark Nusuk stat captions use the contrast-safe palette');
