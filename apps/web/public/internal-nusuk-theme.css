@@ -268,3 +268,8 @@
 
 /* Keep the compact-focus calendar link readable on its raised dark surface (WCAG AA). */
 :root[data-theme="dark"] .app-shell .compact-focus .compact-card-head{background:#30363a!important;border-color:#42484d!important}
+
+
+/* Exact 390px axe evidence: lift two muted dashboard labels above WCAG AA 4.5:1. */
+.app-shell .compact-focus .compact-focus-line > span:nth-child(2){color:#59635c!important}
+.app-shell .overview-compact > .compact-stats > article:nth-child(3) > small{color:#59635c!important}
