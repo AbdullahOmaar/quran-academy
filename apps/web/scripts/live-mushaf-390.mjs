@@ -48,6 +48,10 @@ async function login(role) {
   await emailInput.fill(email)
   await passwordInput.fill(password)
   const authResponsePromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST', { timeout: 30000 })
+  const personPromise = page.waitForResponse(response =>
+    response.url().includes('/rest/v1/rpc/academy_visible_people') && response.request().method() === 'POST',
+    { timeout: 45000 }
+  ).catch(() => null)
   await page.locator('.login-card').evaluate(form => form.requestSubmit())
   let authResponse
   try {
@@ -60,10 +64,17 @@ async function login(role) {
   if (authResponse.status() !== 200) throw new Error(`${role} Supabase Auth returned HTTP ${authResponse.status()}; credentials are not logged.`)
   const auth = await authResponse.json()
   if (!auth?.user?.id || String(auth.user.email || '').toLowerCase() !== email.toLowerCase()) throw new Error(`${role} login did not return the expected authenticated user`)
-  await page.waitForURL(url => url.pathname === `/${role}` || url.pathname.startsWith(`/${role}/`), { timeout: 15000 })
+  await page.waitForURL(url => url.pathname === `/${role}` || url.pathname.startsWith(`/${role}/`), { timeout: 20000 })
   await page.locator('.app-topbar .top-actions').waitFor({ state: 'attached', timeout: 20000 })
   await page.waitForFunction(() => { const loader = document.querySelector('.academy-loader'); return !loader || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0' }, null, { timeout: 25000 })
-  return auth.user.id
+  // Resolve the authenticated Supabase subject to its exact academy person record.
+  await page.evaluate(() => window.dispatchEvent(new Event('ward-workspace-refresh')))
+  const personResponse = await personPromise
+  if (!personResponse?.ok()) throw new Error(`${role} authenticated academy directory lookup failed; refusing to infer a person from list order.`)
+  const directory = await personResponse.json()
+  const person = Array.isArray(directory) ? directory.find(row => row?.user_id === auth.user.id && row?.role === role) : null
+  if (!person?.person_id) throw new Error(`${role} authenticated account is not mapped to an active academy person.`)
+  return { userId: auth.user.id, personId: person.person_id }
 }
 async function getSessions(role) {
   const page = pages[role]
@@ -154,14 +165,17 @@ try {
     await browser.close()
     process.exit(0)
   }
-  const [studentUserId, teacherUserId] = await Promise.all([login('student'), login('teacher')])
+  const [studentIdentity, teacherIdentity] = await Promise.all([login('student'), login('teacher')])
+  const studentUserId = studentIdentity.userId
+  const teacherUserId = teacherIdentity.userId
   const [studentSessions, teacherSessions] = await Promise.all([getSessions('student'), getSessions('teacher')])
   const requestedSessionId = process.env.LIVE_DEMO_MUSHAF_SESSION_ID?.trim()
   const shared = studentSessions.filter(studentSession => teacherSessions.some(teacherSession => teacherSession.id === studentSession.id))
   const session = requestedSessionId
-    ? shared.find(row => row.id === requestedSessionId && ['planned', 'active'].includes(row.status))
+    ? shared.find(row => row.id === requestedSessionId && ['planned', 'active'].includes(row.status) &&
+      row.teacher_id === teacherIdentity.personId && row.student_id === studentIdentity.personId)
     : null
-  if (!session) throw new Error(`No shared planned/active teacher/student session was visible to both authenticated roles${requestedSessionId ? ' for LIVE_DEMO_MUSHAF_SESSION_ID' : ''}; no session was created or modified.`)
+  if (!session) throw new Error(`No shared planned/active session matched the exact authenticated teacher/student directory identities${requestedSessionId ? ' for LIVE_DEMO_MUSHAF_SESSION_ID' : ''}; no session was created or modified.`)
   if (!session.teacher_id || !session.student_id) throw new Error('Shared active session is missing its assigned teacher/student IDs')
 
   let student = await openReader('student', session.id)
