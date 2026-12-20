@@ -270,29 +270,14 @@ body[data-theme="dark"] .side-nav a{color:#b7c9bf}
  .app-topbar>div:first-of-type{min-width:0!important;flex:1 1 auto!important}
 }
 
-
-/* WIRD-REDESIGN-01: Nusuk-derived hierarchy using the existing Wird semantic palette. */
-.app-shell .dashboard-content{max-width:1440px;padding-inline:clamp(12px,2.2vw,34px)}
+/* WIRD-REDESIGN-01: compact Nusuk hierarchy on authenticated role pages. */
+.app-shell .dashboard-content{max-width:1440px;padding-inline:clamp(12px,2vw,30px)}
 .app-shell .overview-compact{gap:16px}
-.app-shell .compact-heading{align-items:flex-end;gap:16px}
-.app-shell .compact-heading h1{color:var(--wird-workspace-text,var(--ui-ink));font-size:clamp(23px,2.2vw,30px);line-height:1.35;letter-spacing:-.025em}
-.app-shell .compact-heading p{max-width:58ch;color:var(--wird-workspace-muted,var(--ui-muted));font-size:13px;line-height:1.8}
-.app-shell .compact-card,.app-shell .compact-stats article,.app-shell .overview-dashboard-card,.app-shell .admin-global-search{background:var(--wird-workspace-surface,var(--ui-surface))!important;color:var(--wird-workspace-text,var(--ui-ink));border:1px solid var(--wird-workspace-border,var(--ui-border));border-radius:16px;box-shadow:var(--ui-shadow,0 8px 24px rgba(29,61,51,.055))}
-.app-shell .compact-card{padding:18px}
-.app-shell .compact-focus{padding:20px;border-inline-start:3px solid var(--wird-workspace-accent,var(--gold))}
-.app-shell .compact-card-head{margin-bottom:12px}
-.app-shell .compact-card-head h2,.app-shell .compact-focus-line>b{color:var(--wird-workspace-text,var(--ui-ink));font-size:15px;font-weight:700}
-.app-shell .compact-card p,.app-shell .compact-card>small,.app-shell .compact-row small,.app-shell .compact-stats small,.app-shell .overview-dashboard-card>span,.app-shell .compact-focus-line>span{color:var(--wird-workspace-muted,var(--ui-muted))}
-.app-shell .compact-focus-line{gap:12px 16px}
-.app-shell .compact-focus-line>span{line-height:1.7}
-.app-shell .compact-stats{gap:12px}
-.app-shell .compact-stats article{min-height:84px;padding:14px;gap:7px}
-.app-shell .compact-stats b,.app-shell .overview-dashboard-card>b{color:var(--wird-workspace-text,var(--ui-ink));font-size:23px;line-height:1.2}
-.app-shell .overview-dashboard-grid{gap:12px}
-.app-shell .overview-dashboard-card{padding:16px}
-.app-shell .compact-row{border-top-color:var(--wird-workspace-border,var(--ui-border))}
-.app-shell .teacher-today-session{padding:12px;border:1px solid var(--wird-workspace-border,var(--ui-border));border-radius:14px;background:var(--wird-workspace-soft,var(--ui-soft))}
-.app-shell .admin-global-search{padding:14px}
-.app-shell .admin-global-search input{background:var(--wird-workspace-raised);color:var(--wird-workspace-text);border-color:var(--wird-workspace-border)}
-.app-shell .compact-links button,.app-shell .compact-admin-actions button{min-height:42px;border:1px solid var(--wird-workspace-border);border-radius:12px;background:var(--wird-workspace-raised);color:var(--wird-workspace-text)}
-@media(max-width:720px){.app-shell .dashboard-content{padding-inline:12px}.app-shell .overview-compact{gap:12px}.app-shell .compact-heading{align-items:flex-start}.app-shell .compact-heading h1{font-size:23px}.app-shell .compact-heading p{font-size:12px}.app-shell .compact-card{padding:14px;border-radius:15px}.app-shell .compact-focus{padding:15px}.app-shell .compact-stats{gap:7px}.app-shell .compact-stats article{min-height:76px;padding:10px 9px;border-radius:13px}.app-shell .compact-stats small{font-size:10px;line-height:1.45}.app-shell .compact-stats b{font-size:20px}.app-shell .overview-dashboard-card{padding:12px;border-radius:14px}.app-shell .teacher-today-session{padding:11px}}
+.app-shell .compact-heading{align-items:flex-end;gap:14px}
+.app-shell .compact-card,.app-shell .compact-stats article,.app-shell .overview-dashboard-card{border-radius:16px;box-shadow:var(--ui-shadow);border:1px solid var(--card-border);background:var(--card-bg)}
+.app-shell .compact-card{padding:17px}
+.app-shell .compact-focus{padding:19px;border-inline-start:3px solid #c6a56b}
+.app-shell .compact-stats{gap:10px}
+.app-shell .compact-stats article{padding:13px}
+.app-shell .compact-row{border-top-color:var(--card-border)}
+@media(max-width:720px){.app-shell .dashboard-content{padding-inline:12px}.app-shell .overview-compact{gap:12px}.app-shell .compact-heading{align-items:flex-start}.app-shell .compact-card{padding:14px;border-radius:14px}.app-shell .compact-focus{padding:15px}.app-shell .compact-stats{gap:7px}.app-shell .compact-stats article{padding:10px 9px}}

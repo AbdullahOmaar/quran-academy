@@ -215,22 +215,14 @@ body[data-theme="dark"] .top-tool.active{background:#315d4a;border-color:#6aa58a
 }
 
 
-/* WIRD-REDESIGN-02: Muse-like conversation and fixed composer above role navigation. */
-.chat-workspace{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:calc(100dvh - 142px);padding-bottom:calc(var(--wird-bottom-nav-height,0px) + 88px)}
-.chat-workspace .chat-panel{display:flex;flex:1 1 auto;flex-direction:column;width:min(100%,1000px);max-width:1000px;min-width:0;min-height:300px;max-height:calc(100dvh - 280px);margin-inline:auto;overflow:hidden;border:1px solid var(--wird-workspace-border,var(--ui-border));border-radius:18px;background:var(--wird-workspace-surface,var(--ui-surface));box-shadow:var(--ui-shadow,0 8px 24px rgba(29,61,51,.055))}
-.chat-workspace .chat-head{flex:0 0 auto;padding:14px 18px;border-bottom:1px solid var(--wird-workspace-border,var(--ui-border));background:var(--wird-workspace-surface,var(--ui-surface))}
-.chat-workspace .chat-head b{color:var(--wird-workspace-text,var(--ui-ink));font-size:13px}
-.chat-workspace .chat-head small,.chat-workspace .bubble small{color:var(--wird-workspace-muted,var(--ui-muted));font-size:10px}
-.chat-workspace .chat-messages{flex:1 1 auto;height:auto;min-height:150px;max-height:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:18px clamp(12px,2vw,24px) 26px;background:var(--wird-workspace-page,var(--ui-soft));scroll-padding-block:18px}
-.chat-workspace .bubble{max-width:min(78%,680px);padding:12px 15px;border:1px solid var(--wird-workspace-border,var(--ui-border));border-radius:18px 18px 18px 5px;background:var(--wird-workspace-surface,var(--ui-surface));color:var(--wird-workspace-text,var(--ui-ink));box-shadow:0 3px 12px rgba(25,61,59,.035);font-size:12px;line-height:1.9}
-.chat-workspace .bubble.mine{border-color:var(--wird-workspace-border,var(--ui-border));border-radius:18px 18px 5px 18px;background:var(--wird-workspace-soft,var(--ui-soft))}
-.chat-workspace .chat-compose{position:fixed;inset-inline:0;bottom:var(--wird-bottom-nav-height,0px);z-index:120;display:flex;align-items:center;gap:10px;width:100%;max-width:none;margin:0;padding:11px max(14px,calc((100vw - 1000px)/2));border-top:1px solid var(--wird-workspace-border,var(--ui-border));background:var(--wird-workspace-surface,var(--ui-surface));box-shadow:0 -8px 28px rgba(19,48,39,.08)}
-.chat-workspace .chat-compose input{flex:1 1 auto;min-width:0;min-height:48px;border:1px solid var(--wird-workspace-border,var(--ui-border));border-radius:999px;background:var(--wird-workspace-raised,#fff);color:var(--wird-workspace-text,var(--ui-ink));font-size:13px}
-.chat-workspace .chat-compose button{flex:0 0 48px;width:48px;height:48px;min-height:48px;border-radius:50%}
-.chat-contact-picker{color:var(--wird-workspace-text,var(--ui-ink))}
-.chat-contact-picker select{border-color:var(--wird-workspace-border,var(--ui-border));background:var(--wird-workspace-surface,var(--ui-surface));color:var(--wird-workspace-text,var(--ui-ink))}
-.top-avatar-button{padding:0;border:0;font:inherit;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
-.top-avatar-button:hover{transform:translateY(-1px);box-shadow:0 0 0 3px rgba(8,116,119,.12)}
-.top-avatar-button:focus-visible{outline:3px solid var(--ui-focus,#087477);outline-offset:3px}
-@media(max-width:720px){.chat-workspace{min-height:calc(100dvh - 125px);padding-bottom:calc(var(--wird-bottom-nav-height,0px) + 88px)}.chat-workspace .chat-panel{min-height:260px;max-height:calc(100dvh - 350px);border-radius:16px}.chat-workspace .chat-head{padding:12px 14px}.chat-workspace .chat-messages{min-height:130px;padding:14px 11px 22px}.chat-workspace .bubble{max-width:88%;padding:10px 12px}.chat-workspace .chat-compose{gap:8px;padding:10px 12px}.chat-workspace .chat-compose input{min-height:48px;padding-inline:16px}.chat-workspace .chat-compose button{flex-basis:46px;width:46px;height:46px;min-height:46px}}
-@media(prefers-reduced-motion:reduce){.top-avatar-button{transition:none}}
+/* WIRD-REDESIGN-02: persistent Muse-like composer; message history is the scroll region. */
+.chat-workspace{display:flex;flex-direction:column;min-width:0;min-height:calc(100dvh - 142px);padding-bottom:calc(var(--wird-bottom-nav-height,68px) + 78px)}
+.chat-workspace .chat-panel{display:flex;flex:1 1 auto;flex-direction:column;width:min(100%,1000px);min-width:0;min-height:280px;max-height:calc(100dvh - 270px);margin-inline:auto;overflow:hidden}
+.chat-workspace .chat-head{flex:0 0 auto}
+.chat-workspace .chat-messages{flex:1 1 auto;height:auto;min-height:140px;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+.chat-workspace .chat-compose{position:fixed;inset-inline:0;bottom:var(--wird-bottom-nav-height,68px);z-index:120;display:flex;align-items:center;gap:9px;width:100%;max-width:none;margin:0;padding:10px max(12px,calc((100vw - 1000px)/2));border-top:1px solid var(--card-border);background:var(--card-bg);box-shadow:0 -5px 16px rgba(25,55,43,.08)}
+.chat-workspace .chat-compose input{flex:1 1 auto;min-width:0;min-height:48px;border-radius:999px;background:var(--card-bg-raised);color:var(--card-text)}
+.chat-workspace .chat-compose button{flex:0 0 46px;width:46px;height:46px;min-height:46px;border-radius:50%}
+.chat-workspace .bubble{max-width:min(80%,680px);line-height:1.9}
+.chat-workspace .bubble.mine{border-radius:18px 18px 5px 18px}
+@media(max-width:720px){.chat-workspace{min-height:calc(100dvh - 125px);padding-bottom:calc(var(--wird-bottom-nav-height,68px) + 78px)}.chat-workspace .chat-panel{min-height:250px;max-height:calc(100dvh - 340px)}.chat-workspace .chat-messages{min-height:120px;padding:14px 11px 22px}.chat-workspace .bubble{max-width:88%;padding:10px 12px}.chat-workspace .chat-compose{gap:8px;padding:9px 12px}}
