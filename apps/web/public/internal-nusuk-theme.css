@@ -174,3 +174,7 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
 /* Dark calendar copy must retain accessible contrast on the Nusuk charcoal surface. */
 :root[data-theme="dark"] #root .app-shell .panel :is(.calendar-grid>b,.calendar-week-strip button small,.calendar-day-heading>span,.calendar-event-info>small,.calendar-event-info>span){color:#c8cbcc!important}
 :root[data-theme="dark"] #root .app-shell .panel .calendar-event-info :is(.time,.duration,.meta){color:#c8cbcc!important}
+/* Keep the student calendar session-time label readable in dark mode. */
+:root[data-theme="dark"] #root .app-shell .panel [style*="8, 116, 119"],
+:root[data-theme="dark"] #root .app-shell .panel .calendar-event-info :is(.time,.duration,.meta),
+:root[data-theme="dark"] #root .app-shell .panel :is(.calendar-event-time,.event-time,.calendar-time){color:#c8cbcc!important}
