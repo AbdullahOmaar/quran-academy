@@ -48,3 +48,20 @@ test('worker validates the secret API key and owner-managed worker secret before
   assert.match(worker, /return json\(\{ error: 'Unauthorized' \}, 401\)/);
   assert.ok(workerAuthContract.includes("assert.match(worker, /withSupabase"));
 });
+
+
+test('live admin lesson proof captures authenticated workspace bootstrap responses before route-only navigation', () => {
+  const liveLessonProof = read('./live-filled-demo-390.mjs');
+  const responseListener = liveLessonProof.indexOf("page.on('response',response=>");
+  const login = liveLessonProof.indexOf('async function loginWithOwnerCredentials');
+  const verify = liveLessonProof.indexOf('async function verifyLiveLesson');
+  assert.ok(responseListener >= 0 && responseListener < login, 'capture REST responses before any authenticated role login');
+  assert.ok(login >= 0 && verify > login);
+  assert.match(liveLessonProof, /workspaceResponses\.push\(\{table,authUserId,status:response\.status\(\),response\}\)/);
+  const lessonProof = liveLessonProof.slice(verify, liveLessonProof.indexOf('async function ', verify + 10));
+  assert.match(lessonProof, /workspaceResponses\.findLast\(item=>item\.table===table&&item\.authUserId===identity\.id\)/);
+  assert.match(lessonProof, /getBootstrapResponse\('attendance'\)/);
+  assert.match(lessonProof, /getBootstrapResponse\('learning_records'\)/);
+  assert.match(lessonProof, /getBootstrapResponse\('recitation_assessments'\)/);
+  assert.doesNotMatch(lessonProof, /waitForResponse\(response=>response\.url\(\)\.includes\('\/rest\/v1\/(?:attendance|learning_records|recitation_assessments)'\)/);
+});
