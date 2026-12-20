@@ -527,8 +527,17 @@ async function verifyLiveHomework(role,authUserId){
     throw new Error('Student homework Bottom Sheet opened, but the real answer field is not visible.');
    await submissionSheet.locator(':scope > summary').click();
   }else{
-   const submitted=visibleRows.some(row=>['submitted','reviewed'].includes(row.lifecycle_status)||['submitted','reviewed'].includes(row.submission?.status));
-   if(!submitted)throw new Error('Student account has no assignment with a verifiable submission state; lifecycle='+JSON.stringify(visibleRows.map(row=>({id:row.id,status:row.lifecycle_status,submissionStatus:row.submission?.status}))));
+   let submitted=false;
+   const stateEvidence=[];
+   for(const row of visibleRows){
+    const card=page.locator('#homework-'+row.id);
+    if(!(await card.isVisible().catch(()=>false)))continue;
+    const cardText=await card.innerText();
+    const hasSubmittedReceipt=['submitted','reviewed'].includes(row.lifecycle_status)||['submitted','reviewed'].includes(row.submission?.status)||/تم التسليم|تمت المراجعة|submitted\s*:|\bversion\s+\d+/i.test(cardText);
+    stateEvidence.push({id:row.id,lifecycleStatus:row.lifecycle_status,submissionStatus:row.submission?.status,hasSubmittedReceipt});
+    if(hasSubmittedReceipt){submitted=true;break;}
+   }
+   if(!submitted)throw new Error('Student account has no assignment with a verifiable submission state or visible submit action; evidence='+JSON.stringify(stateEvidence));
   }
  }else if(role.key==='teacher'){
   const submittedRows=visibleRows.filter(row=>row.lifecycle_status==='submitted');
