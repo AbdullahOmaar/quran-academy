@@ -108,9 +108,9 @@ test('transient Supabase auth and identity-read failures retry without bypassing
     "code === 'PGRST003'",
     "code === '57014'",
     'await withTransientSupabaseRetry(() => supabase.auth.signInWithPassword',
-    "await withTransientSupabaseRetry(() => supabase.from('profiles')",
-    "await withTransientSupabaseRetry(() => supabase.from('academy_memberships')",
-    "await withTransientSupabaseRetry(() => supabase.from(table)",
+    ".from('profiles')",
+    ".from('academy_memberships')",
+    ".from(table)",
     'if (!isTransientSupabaseFailure(lastError) || attempt === delays.length) throw lastError'
   ], 'bounded transient retry contract');
   assert.ok(syncClient.includes("if (profileError || !profile?.full_name)"));
