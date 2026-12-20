@@ -222,6 +222,7 @@ test('internal workspace uses owner-measured Nusuk light/dark surfaces and geome
  assert.match(design,/font-size:16px!important/);
  assert.match(design,/\.app-shell \.notification-wrap \.notification-dot\{/);
  assert.match(design,/\.app-shell \.compact-focus \.compact-card-head/);
+ assert.match(design,/\.app-shell :is\(\.compact-stats article,\.stat-card\) :is\(small,span,p,label\)\{color:var\(--card-muted\)!important\}/);
  assert.match(design,/\.app-shell :is\(\.panel,[\s\S]*\.compact-card/);
  assert.match(design,/:root\[data-theme="dark"\] \.mobile-bottom-nav a\.selected/);
  assert.doesNotMatch(design,/\.public-page.*--card-bg/);
