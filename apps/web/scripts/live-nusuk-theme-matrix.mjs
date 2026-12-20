@@ -213,11 +213,3 @@ try{
  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed',baselineOrigin,candidateOrigin,evidence,runtimeErrors,error:String(error?.stack||error)},null,2)+'\n');
  throw error;
 }finally{await browser.close()}
-if(runtimeErrors.length)throw new Error('Browser runtime errors: '+JSON.stringify(runtimeErrors));
- const summary={status:'passed',origin,themes,viewports,roles:roles.map(x=>x.key),routeCount:evidence.length,evidence,runtimeErrors,authentication:'authenticated_supabase'};
- fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
- console.log('NUSUK THEME MATRIX PASS '+JSON.stringify({routeCount:evidence.length,themes,viewports}));
-}catch(error){
- fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed',origin,evidence,runtimeErrors,error:String(error?.stack||error)},null,2)+'\n');
- throw error;
-}finally{await browser.close()}
