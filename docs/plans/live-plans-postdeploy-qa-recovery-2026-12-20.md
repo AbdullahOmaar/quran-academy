@@ -86,3 +86,8 @@ The exact build log after the retry compaction measured 210036 gzip bytes, 36 by
 
 ## Admin-reader import correction
 The next exact build exposed one TypeScript reference left in `loadAcademyPlans(false)`: `waitForAcademyAuthSession` remains required for the admin-authenticated plan reader. Restore that import while keeping the four admin-only CRUD/subscription functions in `sync-public-admin.ts` and the public plan reader in `sync-public.ts`.
+
+
+## Follow-up validate diagnosis — 2026-12-20
+- The narrowed retry change brought the initial JavaScript bundle below the existing gzip cap; CI advanced to `npm run check`.
+- The next exact-head failure was `bottom-sheet-contract.test.mjs:93`: the test still searched for canonical admin plan table reads/writes in `sync-public.ts`. Those admin-only methods had already been correctly extracted into `sync-public-admin.ts`; update the contract to inspect that module. This is a stale source-path assertion, not a data/schema failure.
