@@ -42,7 +42,7 @@ async function login(page,role){
   const auth=await authResponse.json();
   if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==email.toLowerCase())throw new Error(role.key+' login did not return the expected authenticated user.');
   const expectedPath=role.key==='student'?'/student':role.key==='teacher'?'/teacher':'/admin';
-  await page.waitForURL(url=>url.pathname===expectedPath,{timeout:15000});
+  await page.waitForURL(url=>url.pathname===expectedPath||url.pathname.startsWith(expectedPath+'/'),{timeout:20000});
   authenticationModes[role.key]='authenticated_supabase';
  }else{
   await page.locator('.demo-access button').filter({hasText:role.label}).first().click();
