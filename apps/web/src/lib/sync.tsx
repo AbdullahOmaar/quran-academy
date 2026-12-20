@@ -725,7 +725,7 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
     }
 
     const userItems = items.filter(item => item.authUserId === user.id)
-    if (needsWorkerKick && userItems.length) {
+    if (needsWorkerKick) {
       if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
       // The browser never receives the worker secret. This authenticated Edge Function
       // checks the caller's active membership and own queued operation, then invokes
