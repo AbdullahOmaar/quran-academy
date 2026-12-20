@@ -26,7 +26,7 @@ test('student and teacher chat use a verified contact avatar or the accessible i
 test('all authenticated homework surfaces hide only the leading internal DEMO bullet', () => {
   assert.ok(app.includes("const visibleHomeworkTitle=(title:string)=>title.replace(/^\s*DEMO\s*•\s*/i,'')"));
   for (const fragment of ['visibleHomeworkTitle(a.homework)','visibleHomeworkTitle(entry.h)','visibleHomeworkTitle(row.homework)','visibleHomeworkTitle(latest.homework)']) assert.ok(app.includes(fragment), 'homework display sanitization: ' + fragment);
-  const strip = title => title.replace(/^\\s*DEMO\\s*•\\s*/i, '');
+  const strip = title => title.replace(/^\s*DEMO\s*•\s*/i, '');
   assert.equal(strip('DEMO • واجب مراجعة الفاتحة'), 'واجب مراجعة الفاتحة');
   assert.equal(strip('Demo lesson'), 'Demo lesson');
 });
