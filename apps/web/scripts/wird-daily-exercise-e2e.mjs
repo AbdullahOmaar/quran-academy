@@ -156,7 +156,7 @@ try {
   await page.waitForFunction(() => {
     const section = [...document.querySelectorAll('section')].find(item => item.querySelector('h2')?.textContent?.trim() === 'تمرين اليوم')
     const normalized = (section?.innerText || '').replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
-    return /السورة\\s*2/.test(normalized) && /الآية\\s*6/.test(normalized)
+    return /السورة\s*2/.test(normalized) && /الآية\s*6/.test(normalized)
   }, null, { timeout: 12000 }).catch(async error => {
     const diagnostic = await page.evaluate(() => {
       const section = [...document.querySelectorAll('section')].find(item => item.querySelector('h2')?.textContent?.trim() === 'تمرين اليوم')
