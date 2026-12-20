@@ -54,11 +54,15 @@ Close the single post-deploy failure from #311 and add the missing distinct end-
    - Add contracts for the new E2E entry point and for role-scoped assessment-error derivation and existing homework lifecycle reuse.
    - Do not introduce an unapproved “one exercise per day” uniqueness rule or a new data model.
 
-4. `apps/web/package.json` and `.github/workflows/typescript-build.yml`
+4. `apps/web/src/LearningModulesPage.tsx`
+   - Convert the existing short teacher assignment, student submission and teacher review forms in the homework lifecycle to named, closed-by-default shared Bottom Sheets.
+   - Keep the homework cards and read-only feedback visible in the page; the forms open from explicit action buttons, stay full-width above the persistent bottom navigation, and scroll internally. No new UI kit or page redesign.
+
+5. `apps/web/package.json` and `.github/workflows/typescript-build.yml`
    - Include the new E2E in the required full-check/build workflow after local preview is ready.
    - Preserve the existing seeded student→teacher→admin journey, WCAG audit, locale/theme matrix, desktop checks and artifact upload.
 
-5. `docs/evidence/g1-learning-exercise-2026-12-20.md`
+6. `docs/evidence/g1-learning-exercise-2026-12-20.md`
    - Record exact-head results, fixture-vs-production distinctions, live Mushaf evidence and any remaining owner gate after actual CI artifacts are inspected.
 
 ## Validation gates
