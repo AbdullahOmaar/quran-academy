@@ -785,7 +785,7 @@ try{
    if(!scheduledId)throw new Error('Demo schedule fixture is missing before teacher lifecycle proof');
    const chooseSession=async()=>{await page.locator('.teacher-quick-actions .quick-session-select select').first().selectOption(scheduledId)};
    await setSessionRelativeToAcademyNow(scheduledId,{days:2,status:'planned'});
-   await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();await chooseSession();
+   await page.goto(origin+'/teacher/session/'+scheduledId,{waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();await chooseSession();
    const early=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});
    if(!(await early.isDisabled()))throw new Error('The demo schedule fixture must be blocked before its configured window');
    await setSessionRelativeToAcademyNow(scheduledId,{minutes:-5});
