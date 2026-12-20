@@ -189,3 +189,7 @@ The exact 390px student invoices empty state exposed `.empty span` using tertiar
 
 ## Fifth contrast correction — admin stat captions (2026-12-20)
 The authenticated admin 390px route exposed `.stat-card > div > span` using tertiary `#84948B` on white (contrast **3.19:1**). Added that selector to the existing scoped `--card-muted` contrast rule so the stat caption inherits the same light/dark token without altering the card surface or public landing.
+
+
+## Sixth contrast correction — internal empty-state headings (2026-12-20)
+The authenticated admin chat empty state still exposed its heading with computed foreground `rgb(140,153,146)` on white (contrast **2.96:1**) despite the description rule. Added a shell-scoped primary-token rule for `.empty b` while keeping descriptions on `--card-muted`; both remain theme-aware and public landing is unaffected.
