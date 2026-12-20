@@ -143,3 +143,12 @@ The first CI run caught the existing initial-CSS gzip budget (40,600 bytes): the
 - Original owner-supplied Nusuk screenshots are not mounted in the current workspace. The official public listing was inspected; screenshot-perfect comparison to the private set cannot be claimed until those exact assets are available.
 - This batch does not need Supabase writes or migrations. Do not invoke Supabase or consume any "Allow once" approval; if a future task needs access, ask only for the narrow card(s) on project `xcgyepborwglivrmyyto`.
 - No change to owner-controlled financial data or deployment controls.
+
+
+## 2026-12-20 03:38 EET — root-cause correction plan (before edit)
+
+The exact-head CI evidence on `7c55d4002e0e7b53875de9a36f6a394f0e5f04e3` showed student chat composer clearance +30.23px but teacher clearance -25.77px at 390px. The teacher route alone renders a 56px contact selector before the same chat panel. The fixed composer itself is correctly positioned at y=711..776 above the bottom navigation (top=776); the panel extends to y=736.77 because the teacher selector consumes 56px of the fixed-height message region.
+
+**Single targeted fix:** at mobile widths only, reduce the teacher chat message region from the existing 260px to 204px when the contact selector exists. Do not alter student chat, desktop chat, message persistence, realtime, auth, routes, bottom navigation, or public pages.
+
+**Acceptance:** rerun the existing authenticated student/teacher live role matrix and require panelComposerClearance >= -1px, fixed composer, message overflow auto, and bottom clearance 0..2px at 390px and 1440px. Run the complete build/check and bottom-sheet matrix; preserve CSS budget 40,600 (must remain below the cap). No skipped check counts as passed. Merge only on exact-head green checks.

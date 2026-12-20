@@ -222,3 +222,8 @@ body[data-theme="dark"] .top-tool.active{background:#315d4a;border-color:#6aa58a
 @media(min-width:761px){.chat-workspace .chat-compose{bottom:0}}
 /* The animated dashboard is the fixed composer's containing block; remove it on chat routes. */
 body:has(.chat-workspace) .dashboard-content{animation:none!important;transform:none!important}
+/* Teacher chat has one extra contact selector above the conversation. Reduce only
+   its mobile message viewport by that selector's 56px row so the panel clears
+   the fixed composer exactly like the student chat; desktop geometry is unchanged. */
+@media(max-width:720px){.chat-workspace:has(.chat-contact-picker) .chat-messages{height:204px}}
+
