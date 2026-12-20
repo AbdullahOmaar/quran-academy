@@ -379,7 +379,7 @@ function isTransientSupabaseFailure(error: any): boolean {
 }
 
 async function withTransientSupabaseRetry(operation: () => PromiseLike<any>): Promise<any> {
-  const delays = [350, 900, 1800]
+  const delays = [350]
   for (let attempt = 0; ; attempt++) {
     try {
       const result: any = await operation()
@@ -644,9 +644,8 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
     const pendingBeforeAuth = readTypedOutbox()
     const idle = { state: 'idle' as const, message: localized('لا توجد عمليات معلقة؛ المزامنة غير مؤكدة.','No pending work; sync unconfirmed.') }
     const waitingForAuth = { state: 'waiting_for_auth' as const, message: localized('سجّل الدخول أولًا.','Sign in first.') }
-    if (!activeAuthUserId || !pendingBeforeAuth.some(item => item.authUserId === activeAuthUserId)) {
-      return !activeAuthUserId && pendingBeforeAuth.length ? waitingForAuth : idle
-    }
+    if (!activeAuthUserId) return pendingBeforeAuth.length ? waitingForAuth : idle
+    if (!pendingBeforeAuth.some(item => item.authUserId === activeAuthUserId)) return idle
 
     const supabase = getClient(config)
     const { data: { user }, error: authError } = await supabase.auth.getUser()

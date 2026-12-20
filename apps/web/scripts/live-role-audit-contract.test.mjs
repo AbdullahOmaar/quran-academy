@@ -106,7 +106,7 @@ test('idle sync ticks avoid Auth lookups and full workspace refreshes', () => {
   const flushStart = syncClient.indexOf('export function flushTypedOutbox()');
   const flushEnd = syncClient.indexOf('/** Read the existing worker receipt', flushStart);
   const flushSource = syncClient.slice(flushStart, flushEnd);
-  const idleGuard = flushSource.indexOf('if (!activeAuthUserId || !pendingBeforeAuth.some(item => item.authUserId === activeAuthUserId))');
+  const idleGuard = flushSource.indexOf('if (!pendingBeforeAuth.some(item => item.authUserId === activeAuthUserId)) return idle');
   const authLookup = flushSource.indexOf('supabase.auth.getUser()');
   assert.ok(idleGuard >= 0 && authLookup > idleGuard, 'an empty account-scoped outbox must return before calling Supabase Auth');
 
