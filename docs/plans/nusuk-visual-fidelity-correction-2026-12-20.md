@@ -100,3 +100,5 @@ The light screenshot's canvas is near-white (`#FCFCFC`); the internal app uses t
 - Changed the app-bar unread count pill into one gold dot while keeping the count in the accessible label.
 - Darkened the earned achievement label and calendar/status labels where contrast was below 4.5:1.
 - Kept the theme stylesheet scoped to `.app-shell`; the public landing has no matching selector and remains unchanged.
+
+The next strict contrast pass isolated journal-card metadata and status labels (2.8:1–4.1:1) against white/pale surfaces. Add scoped semantic overrides for journal metadata to the existing muted token and positive status text to the existing teal token; preserve the current card backgrounds and strict WCAG AA threshold.
