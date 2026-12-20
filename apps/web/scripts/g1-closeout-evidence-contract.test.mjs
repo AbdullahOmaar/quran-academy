@@ -51,20 +51,16 @@ test('worker validates the secret API key and owner-managed worker secret before
 });
 
 
-test('live admin lesson proof captures authenticated workspace bootstrap responses before route-only navigation', () => {
+test('live admin lesson proof does not depend on optional dashboard bootstrap tables', () => {
   const liveLessonProof = read('./live-filled-demo-390.mjs');
-  const responseListener = liveLessonProof.indexOf("page.on('response',response=>");
-  const login = liveLessonProof.indexOf('async function loginWithOwnerCredentials');
   const verify = liveLessonProof.indexOf('async function verifyLiveLesson');
-  assert.ok(responseListener >= 0 && responseListener < login, 'capture REST responses before any authenticated role login');
-  assert.ok(login >= 0 && verify > login);
-  assert.match(liveLessonProof, /workspaceResponses\.push\(\{table,authUserId,status:response\.status\(\),response\}\)/);
+  assert.ok(verify >= 0);
   const lessonProof = liveLessonProof.slice(verify, liveLessonProof.indexOf('async function ', verify + 10));
-  assert.match(lessonProof, /workspaceResponses\.findLast\(item=>item\.table===table&&item\.authUserId===identity\.id\)/);
-  assert.doesNotMatch(lessonProof, /getBootstrapResponse\('attendance'\)/, 'admin dashboard bootstrap is not the attendance evidence source');
-  assert.match(lessonProof, /getBootstrapResponse\('learning_records'\)/);
-  assert.doesNotMatch(lessonProof, /getBootstrapResponse\('recitation_assessments'\)/);
-  assert.doesNotMatch(lessonProof, /waitForResponse\(response=>response\.url\(\)\.includes\('\/rest\/v1\/(?:attendance|learning_records|recitation_assessments)'\)/);
+  assert.doesNotMatch(liveLessonProof, /workspaceResponses|requestAuthSubject|getBootstrapResponse/);
+  assert.doesNotMatch(lessonProof, /learning_records|recitation_assessments|attendance/);
+  assert.match(lessonProof, /sessionsPromise/);
+  assert.match(lessonProof, /realSessions\.find\(row=>visibleText\.includes\(row\.title\)\)/);
+  assert.match(liveLessonAssessment, /readRows\('learning_records'/, 'dedicated authenticated lesson E2E owns persisted learning-record readback');
   assert.match(liveLessonAssessment, /readRows\('recitation_assessments'/, 'dedicated authenticated lesson E2E owns persisted assessment readback');
   assert.match(liveLessonAssessment, /serverReadback:true/);
 });
