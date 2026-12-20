@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs'
 
 const sync = readFileSync(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/lib/sync-learning.ts', import.meta.url), 'utf8')
 const page = readFileSync(new URL('../src/LearningModulesPage.tsx', import.meta.url), 'utf8')
+const liveFilled = readFileSync(new URL('live-filled-demo-390.mjs', import.meta.url), 'utf8')
+const liveClass = readFileSync(new URL('live-real-class-390.mjs', import.meta.url), 'utf8')
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 const migration = readFileSync(new URL('../../../supabase/migrations/20261216010000_os217_219_homework_lifecycle.sql', import.meta.url), 'utf8')
 
@@ -41,6 +43,10 @@ test('teacher reviews are atomic, append-only, version-bound, and require feedba
   assert.ok(page.includes("user.role==='teacher'&&item.submission.status==='submitted'&&<>"))
   assert.ok(page.includes('reviewSheetId===item.id&&createPortal'))
   assert.ok(page.includes('data-os223-presentation="sheet"'))
+  assert.ok(liveFilled.includes('details.form-disclosure[data-os223-presentation="sheet"][open]'))
+  assert.ok(liveClass.includes('details.form-disclosure[data-os223-presentation="sheet"][open]'))
+  assert.doesNotMatch(liveFilled,/homework-[^ ]+ details\\.form-disclosure/)
+  assert.doesNotMatch(liveClass,/homeworkCard\\.locator\\('details\\.form-disclosure'\\)/)
   assert.ok(page.includes("if(!note)"))
   assert.ok(page.includes('review.submissionVersion'))
 })
