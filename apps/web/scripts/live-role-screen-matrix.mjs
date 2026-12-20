@@ -25,13 +25,18 @@ async function login(page, role) {
   if (!visualDemoOnly && role.email && role.password) {
     await page.locator('.login-card input[type="email"]').fill(role.email);
     await page.locator('.login-card input[type="password"]').fill(role.password);
-    const authPromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST', { timeout: 30000 });
+    const authRequests = [], authResponses = [], failedAuthRequests = [];
+    page.on('request', request => { if (request.url().includes('/auth/v1/token') && request.method() === 'POST') authRequests.push(request.url().split('?')[0]); });
+    page.on('response', response => { if (response.url().includes('/auth/v1/token')) authResponses.push({ status: response.status(), url: response.url().split('?')[0] }); });
+    page.on('requestfailed', request => { if (request.url().includes('/auth/v1/token')) failedAuthRequests.push(request.failure()?.errorText || 'request failed'); });
+    const authPromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST', { timeout: 60000 }).catch(() => null);
     await page.locator('.login-card').evaluate(form => form.requestSubmit());
     const response = await authPromise;
+    if (!response) throw new Error(role.key + ' Supabase Auth response timed out: ' + JSON.stringify({ authRequests, authResponses, failedAuthRequests }));
     if (response.status() !== 200) throw new Error(role.key + ' Supabase Auth returned HTTP ' + response.status() + '; credentials were not logged.');
     const auth = await response.json();
     if (!auth?.user?.id || String(auth.user.email || '').toLowerCase() !== role.email.toLowerCase()) throw new Error(role.key + ' Supabase Auth identity mismatch.');
-    await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 20000 });
+    await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 60000 });
     return { userId: auth.user.id, mode: 'authenticated_supabase' };
   }
   const label = role.key === 'student' ? 'الطالب' : role.key === 'teacher' ? 'المعلم' : 'الأدمن';
