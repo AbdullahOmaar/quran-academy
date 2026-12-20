@@ -218,4 +218,18 @@ body:has(.chat-workspace) .dashboard-content{animation:none!important;transform:
    its mobile message viewport by that selector's 56px row so the panel clears
    the fixed composer exactly like the student chat; desktop geometry is unchanged. */
 @media(max-width:720px){.chat-workspace:has(.chat-contact-picker) .chat-messages{height:calc(clamp(250px,48vh,420px) - 56px)}}
+/* Muse-inspired conversation rhythm; existing fixed composer and nav geometry remain authoritative. */
+.chat-workspace .chat-panel{border-color:var(--card-border);border-radius:16px;background:var(--card-bg);box-shadow:var(--ui-shadow)}
+.chat-workspace .chat-head{min-height:68px;background:var(--card-bg);border-color:var(--card-border)}
+.chat-workspace .chat-head>div:last-child{min-width:0}
+.chat-workspace .chat-head b{color:var(--card-text);font-size:13px}
+.chat-workspace .chat-head small{color:var(--card-muted);line-height:1.55}
+.chat-workspace .chat-messages{background:var(--card-soft);scrollbar-gutter:stable}
+.chat-workspace .bubble{border-color:var(--card-border);background:var(--card-bg);color:var(--card-text);box-shadow:0 2px 8px rgba(20,45,34,.035)}
+.chat-workspace .bubble.mine{background:var(--card-raised);border-color:var(--card-border)}
+.chat-workspace .chat-compose{padding-bottom:max(12px,env(safe-area-inset-bottom));box-shadow:0 -5px 18px rgba(20,45,34,.045)}
+.chat-workspace .chat-compose input{background:var(--card-soft);border-color:var(--card-border);color:var(--card-text)}
+.chat-workspace .chat-compose input:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+@media(max-width:720px){.chat-workspace .chat-head{padding:12px 14px}.chat-workspace .chat-messages{padding:14px 12px}.chat-workspace .bubble{max-width:88%}}
+@media(prefers-reduced-motion:reduce){.chat-workspace .bubble{transition:none}}
 
