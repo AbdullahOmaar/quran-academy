@@ -111,7 +111,7 @@ try{
       if(viewport.width===390&&!metrics.navVisible)throw new Error('Persistent bottom navigation missing in dark theme.');
      }
      if(theme==='light'){
-      if(metrics.shellBackground!=='rgb(254, 251, 247)')throw new Error('Light workspace page must use warm cream, got '+metrics.shellBackground);
+      if(metrics.shellBackground!=='rgb(252, 252, 252)')throw new Error('Light workspace page must use Nusuk white, got '+metrics.shellBackground);
       const darkCard=metrics.cards.find(card=>card.luminance!==null&&card.luminance<.88);
       if(darkCard)throw new Error('Light workspace contains an unintended dark card: '+JSON.stringify(darkCard));
       const lowContrast=metrics.cards.flatMap(card=>card.texts.filter(t=>t.contrast>0&&t.contrast<4.5).map(t=>({card:card.selector,...t})));
