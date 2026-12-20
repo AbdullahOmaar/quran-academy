@@ -19,7 +19,7 @@ test('student and teacher chat use a verified contact avatar or a neutral outlin
   assert.ok(app.includes('className="chat-head"'));
   assert.ok(app.includes('{contactAvatar?<img src={contactAvatar} alt=""/>:<UserRound size={21}/>}'));
   assert.doesNotMatch(app, /chat-head[^\n]*cartoon-avatar/);
-  assert.ok(app.includes('Conversation synced') && app.includes('Local demo conversation'));
+  assert.ok(app.includes('Conversation synced') && app.includes('Local conversation'));
   assert.ok(app.includes('className="chat-sync-state"'));
   assert.ok(!app.includes('is-online') && !app.includes('Online now'), 'chat must not invent presence');
 });
