@@ -51,7 +51,7 @@ jobs:
         run: node --check scripts/live-filled-demo-390.mjs && node --check scripts/live-real-class-390.mjs && node --check scripts/live-postponement-390.mjs && node --check scripts/live-mushaf-390.mjs && node --check scripts/p3a12-changed-390.mjs
         working-directory: apps/web
       - name: Syntax-check live desktop verification scripts
-        run: node --check scripts/live-home-desktop-english.mjs && node --check scripts/live-g3-desktop-english.mjs && node --check scripts/live-role-screen-matrix.mjs && node --check scripts/live-nusuk-theme-matrix.mjs && node --check scripts/audio-player-visual.mjs && node --check scripts/bottom-sheet-visual.mjs
+        run: node --check scripts/live-home-desktop-english.mjs && node --check scripts/live-g3-desktop-english.mjs && node --check scripts/live-role-screen-matrix.mjs && node --check scripts/live-nusuk-theme-matrix.mjs && node --check scripts/capture-nusuk-reference-assets.mjs && node --check scripts/audio-player-visual.mjs && node --check scripts/bottom-sheet-visual.mjs
         working-directory: apps/web
       - name: Syntax-check persistent shell navigation verification
         run: node --check scripts/persistent-shell-navigation.mjs && node --check scripts/learning-report-timezone-390.mjs && node --check scripts/learning-activity-timezone-390.mjs && node --check scripts/academy-local-workspace-390.mjs
