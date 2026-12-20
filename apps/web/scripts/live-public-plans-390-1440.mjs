@@ -8,7 +8,7 @@ const verifyCacheFallback=process.env.VERIFY_PUBLIC_PLANS_CACHE==='true';
 const out=path.resolve('artifacts/live-public-plans');
 fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
-const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,serviceWorkers:'block'});
 page.setDefaultTimeout(12000);
 page.setDefaultNavigationTimeout(30000);
 const errors=[];
