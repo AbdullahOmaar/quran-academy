@@ -131,7 +131,7 @@ body:has(.app-shell){--wird-bottom-nav-height:calc(64px + env(safe-area-inset-bo
 }
 @media(prefers-reduced-motion:reduce){.app-shell *,.mobile-bottom-nav *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
-/* Fidelity pass 04 — override older mobile utility rules without changing public landing. */
+
 :root:not([data-theme="dark"]) #root .app-shell .app-topbar .topbar-greeting .topbar-username{color:#f8f6f0!important}
 :root body .mobile-bottom-nav a.selected{background:transparent!important;color:#74562f!important;font-weight:700!important}
 :root body .mobile-bottom-nav a.selected svg{color:#b49264!important}
@@ -148,7 +148,7 @@ body:has(.app-shell){--wird-bottom-nav-height:calc(64px + env(safe-area-inset-bo
 #root .app-shell :is(.compact-card small,.panel small,.overview-dashboard-card small,.journal-card small,.compact-row small){font-size:13px!important;line-height:1.55!important}
 :root[data-theme="dark"] #root .app-shell :is(.compact-card small,.panel small,.overview-dashboard-card small,.journal-card small,.compact-row small){font-size:13px!important;line-height:1.55!important}
 
-/* High-specificity corrections for the portal nav and calendar metadata. */
+
 html body .mobile-bottom-nav a.selected{background:transparent!important;color:#74562f!important;font-weight:700!important}
 html body .mobile-bottom-nav a.selected svg{color:#b49264!important}
 html body .mobile-bottom-nav a.selected span{color:#74562f!important}
@@ -161,8 +161,8 @@ html body .mobile-bottom-nav a.selected span{color:#74562f!important}
 #root .app-shell .panel .calendar-event-info>small{color:#625a50!important}
 
 
-/* Fidelity pass 05 — enforce AA contrast on calendar weekday labels in light theme. */
+
 html body #root .app-shell .calendar-week-strip button small{color:#625a50!important}
 
-/* Fidelity pass 07 — keep profile subscore labels above WCAG AA on the pale score surface. */
+
 #root .app-shell .fb-profile-subscore small{color:#52645a!important}
