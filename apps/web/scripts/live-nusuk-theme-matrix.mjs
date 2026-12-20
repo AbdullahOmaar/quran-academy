@@ -1,0 +1,134 @@
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const origin=(process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev').replace(/\/$/,'');
+const out=path.resolve('artifacts/nusuk-theme-matrix');
+fs.mkdirSync(out,{recursive:true});
+const roles=['student','teacher','admin'].map(key=>({key,route:'/'+key,label:key==='student'?'الطالب':key==='teacher'?'المعلم':'الأدمن'}));
+const viewports=[{name:'390',width:390,height:844},{name:'1440',width:1440,height:1000}];
+const themes=['light','dark'];
+const browser=await chromium.launch({headless:true});
+const evidence=[],runtimeErrors=[];
+
+async function ready(page){
+ await page.locator('.app-shell').waitFor({state:'visible',timeout:20000});
+ await page.locator('.app-topbar').waitFor({state:'visible',timeout:20000});
+ await page.locator('.top-avatar-button').waitFor({state:'visible',timeout:10000});
+ await page.waitForFunction(()=>{
+  const loader=document.querySelector('.academy-loader'),state=document.querySelector('.workspace-state');
+  if(state?.classList.contains('is-error'))throw new Error('Workspace failed: '+(state.innerText||'').slice(0,200));
+  return (!loader||getComputedStyle(loader).display==='none'||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0')&&!state;
+ },null,{timeout:60000});
+}
+async function login(page,role){
+ await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
+ await page.locator('.login-card').waitFor({state:'visible',timeout:20000});
+ const button=page.locator('.demo-access button').filter({hasText:role.label}).first();
+ await button.waitFor({state:'visible',timeout:15000});
+ await button.click();
+ await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:20000});
+ await ready(page);
+}
+async function routesFor(page,role){
+ await page.locator('.top-avatar-button').click();
+ const drawer=page.locator('#academy-drawer.sidebar.open');
+ await drawer.waitFor({state:'visible',timeout:10000});
+ const hrefs=await drawer.locator('.side-nav a').evaluateAll(nodes=>nodes.filter(node=>{
+  const r=node.getBoundingClientRect(),s=getComputedStyle(node);
+  return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility==='visible';
+ }).map(node=>({href:node.href,label:(node.innerText||'').trim()})));
+ await page.locator('button.sidebar-scrim').click();
+ await page.waitForFunction(()=>!document.querySelector('#academy-drawer.sidebar.open'));
+ const seen=new Set();
+ return [{href:origin+role.route,label:'Role home'},...hrefs].filter(item=>{
+  const u=new URL(item.href,origin),key=u.pathname+u.search+u.hash;
+  if(u.origin!==new URL(origin).origin||!(u.pathname===role.route||u.pathname.startsWith(role.route+'/'))||seen.has(key))return false;
+  seen.add(key);return true;
+ });
+}
+async function navigate(page,target){
+ const u=new URL(target,origin),path=u.pathname+u.search+u.hash;
+ await page.evaluate(p=>{history.pushState({},'',p);dispatchEvent(new PopStateEvent('popstate',{state:null}))},path);
+ await page.waitForFunction(p=>location.pathname+location.search+location.hash===p,path,{timeout:5000});
+ await ready(page);
+}
+async function inspect(page,theme,width){
+ return page.evaluate(({theme,width})=>{
+  const rgb=value=>{const m=value.match(/[\\d.]+/g);return m?.length>=3?m.slice(0,3).map(Number):null};
+  const lum=value=>{const c=rgb(value);if(!c)return null;const v=c.map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+  const ratio=(a,b)=>{const x=lum(a),y=lum(b);if(x===null||y===null)return 0;return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+  const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'};
+  const selectors='.panel,.compact-card,.compact-stats article,.overview-dashboard-card,.chat-panel,.admin-chat-list,.overview-profile-card,.person-profile-card,.student-profile-card,.stat-card,.journal-card,.request-card,.review-item';
+  const cards=[...document.querySelectorAll(selectors)].filter(visible).slice(0,30).map(el=>{
+   const s=getComputedStyle(el),bg=s.backgroundColor;
+   const texts=[...el.querySelectorAll('h1,h2,h3,h4,b,strong,p,small,span,label,button')].filter(visible).slice(0,60).map(node=>{
+    const color=getComputedStyle(node).color;return {text:(node.textContent||'').trim().slice(0,40),color,contrast:ratio(color,bg)};
+   }).filter(x=>x.text);
+   return {selector:el.className?.toString().slice(0,60)||el.tagName,background:bg,luminance:lum(bg),texts};
+  });
+  const shell=document.querySelector('.app-shell'),shellStyle=shell?getComputedStyle(shell):null;
+  const rootTheme=document.documentElement.dataset.theme,bodyTheme=document.body.dataset.theme;
+  const topIcon=document.querySelector('.app-topbar .top-translate-toggle');
+  const bell=document.querySelector('.app-topbar .notification-wrap .top-icon');
+  const activeNav=document.querySelector('.mobile-bottom-nav a.selected');
+  const nav=document.querySelector('.mobile-bottom-nav'),navStyle=nav?getComputedStyle(nav):null;
+  const raw=[...document.querySelectorAll('[role="alert"],.error-message,.login-error')].filter(visible).map(e=>(e.innerText||'').trim()).filter(Boolean);
+  return {theme,width,rootTheme,bodyTheme,shellBackground:shellStyle?.backgroundColor||null,
+   shellColor:shellStyle?.color||null,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
+   cards,topTranslateColor:topIcon?getComputedStyle(topIcon).color:null,bellColor:bell?getComputedStyle(bell).color:null,
+   selectedNavColor:activeNav?getComputedStyle(activeNav).color:null,navBackground:navStyle?.backgroundColor||null,
+   navVisible:nav?visible(nav):false,alerts:raw};
+ },{theme,width});
+}
+try{
+ for(const viewport of viewports){
+  for(const theme of themes){
+   for(const role of roles){
+    const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
+    await context.addInitScript(value=>{try{localStorage.setItem('ward-theme-v1',value)}catch{}},theme);
+    const page=await context.newPage();page.setDefaultTimeout(15000);
+    page.on('pageerror',e=>runtimeErrors.push({theme,role:role.key,viewport:viewport.name,message:e.message}));
+    await login(page,role);
+    const routes=await routesFor(page,role);
+    for(let index=0;index<routes.length;index++){
+     const route=routes[index];await navigate(page,route.href);
+     const metrics=await inspect(page,theme,viewport.width);
+     const screenshot=role.key+'-'+theme+'-'+viewport.name+'-'+String(index).padStart(2,'0')+'.png';
+     await page.screenshot({path:path.join(out,screenshot),fullPage:true});
+     const item={role:role.key,theme,viewport:viewport.name,route:route.href,label:route.label,screenshot,authentication:'demo_ui_only_BLOCKED_OWNER',...metrics};
+     evidence.push(item);
+     fs.writeFileSync(path.join(out,screenshot.replace('.png','.json')),JSON.stringify(item,null,2)+'\\n');
+     if(metrics.rootTheme!==theme||metrics.bodyTheme!==theme||metrics.documentWidth>viewport.width||metrics.bodyWidth>viewport.width||metrics.alerts.some(x=>/supabase|postgres|stack trace|exception|internal server error/i.test(x)))throw new Error('Theme/responsive/raw-error check failed: '+JSON.stringify(item));
+     if(theme==='dark'){
+      if(metrics.shellBackground!=='rgb(12, 13, 12)')throw new Error('Dark workspace page must use Nusuk charcoal, got '+metrics.shellBackground);
+      const brightCard=metrics.cards.find(card=>card.luminance!==null&&card.luminance>.18);
+      if(brightCard)throw new Error('Dark workspace contains a light/white card surface: '+JSON.stringify(brightCard));
+      const lowContrast=metrics.cards.flatMap(card=>card.texts.filter(t=>t.contrast>0&&t.contrast<4.5).map(t=>({card:card.selector,...t})));
+      if(lowContrast.length)throw new Error('Dark workspace text contrast below 4.5:1: '+JSON.stringify(lowContrast.slice(0,12)));
+      if(metrics.topTranslateColor!=='rgb(232, 203, 153)'||metrics.bellColor!=='rgb(232, 203, 153)')throw new Error('Dark Nusuk app-bar icons must be sand-gold: '+JSON.stringify({translate:metrics.topTranslateColor,bell:metrics.bellColor}));
+      if(viewport.width===390&&!metrics.navVisible)throw new Error('Persistent bottom navigation missing in dark theme.');
+     }
+     if(theme==='light'){
+      if(metrics.shellBackground!=='rgb(254, 251, 247)')throw new Error('Light workspace page must use warm cream, got '+metrics.shellBackground);
+      const darkCard=metrics.cards.find(card=>card.luminance!==null&&card.luminance<.88);
+      if(darkCard)throw new Error('Light workspace contains an unintended dark card: '+JSON.stringify(darkCard));
+      const lowContrast=metrics.cards.flatMap(card=>card.texts.filter(t=>t.contrast>0&&t.contrast<4.5).map(t=>({card:card.selector,...t})));
+      if(lowContrast.length)throw new Error('Light workspace text contrast below 4.5:1: '+JSON.stringify(lowContrast.slice(0,12)));
+     }
+    }
+    await page.locator('.top-avatar-button').click();
+    await page.locator('#academy-drawer .drawer-logout').click();
+    await page.waitForURL(url=>url.pathname==='/login',{timeout:15000});
+    await context.close();
+   }
+  }
+ }
+ if(runtimeErrors.length)throw new Error('Browser runtime errors: '+JSON.stringify(runtimeErrors));
+ const summary={status:'passed',origin,themes,viewports,roles:roles.map(x=>x.key),routeCount:evidence.length,evidence,runtimeErrors,authentication:'BLOCKED-OWNER demo UI only; no authenticated role proof'};
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\\n');
+ console.log('NUSUK THEME MATRIX PASS '+JSON.stringify({routeCount:evidence.length,themes,viewports}));
+}catch(error){
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed',origin,evidence,runtimeErrors,error:String(error?.stack||error)},null,2)+'\\n');
+ throw error;
+}finally{await browser.close()}
