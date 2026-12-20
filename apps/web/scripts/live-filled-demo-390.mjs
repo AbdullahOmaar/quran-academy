@@ -21,6 +21,14 @@ function requestAuthSubject(request){
  try{return JSON.parse(Buffer.from(payload,'base64url').toString('utf8')).sub||null}catch{return null}
 }
 page.on('pageerror',e=>errors.push(e.message));
+const workspaceResponses=[];
+page.on('response',response=>{
+ const table=new URL(response.url()).pathname.match(/^\\/rest\\/v1\\/(sessions|attendance|learning_records|recitation_assessments)$/)?.[1];
+ if(!table||response.request().method()!=='GET')return;
+ const authUserId=requestAuthSubject(response.request());
+ if(!authUserId)return;
+ workspaceResponses.push({table,authUserId,status:response.status(),response});
+});
 // Preserve the authenticated React workspace while changing role routes. A full document
 // reload resets App's in-memory user before restoreAcademySession completes, so RoleRoute
 // redirects to /login and the learning API requests never start.
@@ -260,9 +268,18 @@ async function verifyLiveLesson(role,identity){
  if(identity?.demo)return {role:role.key,status:'demo_mode_visual_only',note:'The production deployment is explicitly configured for demo mode; no authenticated Quran/session API proof is claimed.'};
  try{
   const sessionsPromise=page.waitForResponse(response=>response.url().includes('/rest/v1/sessions')&&response.request().method()==='GET',{timeout:15000});
-  const attendancePromise=role.key==='admin'?page.waitForResponse(response=>response.url().includes('/rest/v1/attendance')&&response.request().method()==='GET',{timeout:15000}):null;
-  const learningPromise=role.key==='admin'?page.waitForResponse(response=>response.url().includes('/rest/v1/learning_records')&&response.request().method()==='GET',{timeout:15000}):null;
-  const assessmentsPromise=role.key==='admin'?page.waitForResponse(response=>response.url().includes('/rest/v1/recitation_assessments')&&response.request().method()==='GET',{timeout:15000}):null;
+  const getBootstrapResponse=table=>{
+   const entry=workspaceResponses.findLast(item=>item.table===table&&item.authUserId===identity.id);
+   if(!entry)throw new Error('Authenticated admin bootstrap did not emit '+table+' GET response for this account. Captured: '+workspaceResponses.filter(item=>item.authUserId===identity.id).map(item=>item.table+':'+item.status).join(', '));
+   return entry.response;
+  };
+  // The workspace snapshot is fetched during authenticated app bootstrap. Reuse
+  // those captured responses; route changes intentionally use pushState and do not refetch it.
+  const adminWorkspaceResponses=role.key==='admin'?{
+   attendance:getBootstrapResponse('attendance'),
+   learning_records:getBootstrapResponse('learning_records'),
+   recitation_assessments:getBootstrapResponse('recitation_assessments')
+  }:null;
   await navigateWithinAuthenticatedApp(role.lessonRoute);
   await page.locator('.app-topbar .top-actions').waitFor();
   await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
@@ -320,7 +337,7 @@ async function verifyLiveLesson(role,identity){
   const lesson=visibleLesson;
   const result={role:role.key,status:'passed',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,visibleTitle:lesson.title,lessonId:lesson.id};
   if(role.key==='admin'){
-   const [attendanceResponse,learningResponse,assessmentsResponse]=await Promise.all([attendancePromise,learningPromise,assessmentsPromise]);
+   const {attendance:attendanceResponse,learning_records:learningResponse,recitation_assessments:assessmentsResponse}=adminWorkspaceResponses;
    for(const [name,response] of [['attendance',attendanceResponse],['learning_records',learningResponse],['recitation_assessments',assessmentsResponse]]){
     if(!response.ok())throw new Error(name+' read failed with HTTP '+response.status());
    }
