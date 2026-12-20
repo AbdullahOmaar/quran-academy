@@ -145,3 +145,5 @@ Observed mismatch:
 - Public plan test demonstrates repeated stable loads and exact three admin-managed plans without hardcoded prices.
 - After merge: automatic deploy, verify deployed SHA and bundle, then personally open the live homepage, plans, `/login`, and role screens at 390px; verify 1440px homepage/plans too.
 - PR #305 remains open/unmerged/unpublished pending owner decision. PR #200 remains untouched.
+
+The latest 390px axe audit also exercises the root-path demo fixture before it has an internal role URL, so it does not request the route-gated stylesheet. The earned-achievement small text therefore retains its original 4.47:1 color. Put the same scoped achievement-only contrast correction in the existing shared role stylesheet as well, ensuring all internal entry paths pass while leaving public landing selectors untouched.
