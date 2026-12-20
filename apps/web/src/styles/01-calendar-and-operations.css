@@ -220,3 +220,5 @@ body[data-theme="dark"] .top-tool.active{background:#315d4a;border-color:#6aa58a
 .chat-workspace .chat-messages{overflow-y:auto}
 .chat-workspace .chat-compose{position:fixed;inset-inline:0;bottom:var(--wird-bottom-nav-height,68px);z-index:120;margin:0;border-top:1px solid var(--card-border);background:var(--card-bg)}
 @media(min-width:761px){.chat-workspace .chat-compose{bottom:0}}
+/* Fixed descendants must use the viewport, not the animated route's content-height containing block. */
+body:has(.chat-workspace) .route-transition{transform:none!important}
