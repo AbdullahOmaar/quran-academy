@@ -1,3 +1,4 @@
+import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,9 +30,7 @@ async function login(page, role) {
     page.on('request', request => { if (request.url().includes('/auth/v1/token') && request.method() === 'POST') authRequests.push(request.url().split('?')[0]); });
     page.on('response', response => { if (response.url().includes('/auth/v1/token')) authResponses.push({ status: response.status(), url: response.url().split('?')[0] }); });
     page.on('requestfailed', request => { if (request.url().includes('/auth/v1/token')) failedAuthRequests.push(request.failure()?.errorText || 'request failed'); });
-    const authPromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST' && response.status() === 200, { timeout: 60000 }).catch(() => null);
-    await page.locator('.login-card').evaluate(form => form.requestSubmit());
-    const response = await authPromise;
+    const response = await waitForSupabaseAuthSuccess(page,()=>page.locator('.login-card').evaluate(form=>form.requestSubmit()),{role:role.key,timeoutMs:30000,maxAttempts:3});
     if (!response) throw new Error(role.key + ' Supabase Auth response timed out: ' + JSON.stringify({ authRequests, authResponses, failedAuthRequests }));
     if (response.status() !== 200) throw new Error(role.key + ' Supabase Auth returned HTTP ' + response.status() + '; credentials were not logged.');
     const auth = await response.json();
