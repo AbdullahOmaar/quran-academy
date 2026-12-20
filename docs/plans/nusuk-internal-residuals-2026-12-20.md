@@ -122,3 +122,8 @@ A real production postponement create/review test requires `LIVE_DEMO_POSTPONEME
 The student postponement disclosure is already covered by the shared presentation policy in `main.tsx`: it counts four form controls and tags it as `data-os223-presentation="sheet"`. The shared Bottom Sheet stylesheet then supplies the fixed bottom anchor, internal scrolling, and 2px navigation clearance. This is not a reproduced defect; do not replace or duplicate it. The existing live role Bottom Sheet matrix remains the source of geometry evidence. The next batch will preserve this path and only add a focused student-postponement sheet assertion if the current matrix does not already cover it.
 
 The only confirmed public-facing defect in this inspection is production exposure of the quick-access account section. The implementation change will gate this fixture UI behind `import.meta.env.DEV` in addition to the existing demo flag. No production auth flow or public home source will change.
+
+
+## Follow-up inspection and verified regression
+
+The first complete CI pass exposed a real Mushaf canvas lifecycle defect in the student and teacher lesson visual journey: the reader is mounted while its Bottom Sheet is closed, so the initial canvas draw can run against a zero-sized stage. The open transition was relying only on ResizeObserver to repaint. Added an explicit animation-frame redraw when the sheet becomes visible and the verified page is loaded. This preserves the existing Quran.ws assets, page/word validation, and all accessibility/role checks; it does not bypass or weaken the actual-page rendering assertion. The full build and live QA must rerun on this new exact head.
