@@ -164,3 +164,6 @@ The latest 390px axe audit found internal small labels rendered at 10px (student
 ## Shared typography contract follow-through — 2026-12-20
 - The 12px CSS budget reduction removed redundant `small` selectors because `#root .app-shell small` already owns that floor for every authenticated small-text node. The exact-head test still asserted the old duplicate selectors, so it failed with `missing component-owned mobile font rule .side-user-details small`; no runtime or visual assertion failed.
 - Updated the contract to assert the shared 12px shell rule and retain the explicit top-date/topbar selectors for non-`small` metadata. No typography floor or visual acceptance condition is weakened.
+
+
+- Follow-up exact-head test log clarified the shared 12px rule is in `public/internal-nusuk-theme.css`, not `src/design-system.css`. The assertion now reads the correct route-only theme asset; the typography rule itself was already present and unchanged.
