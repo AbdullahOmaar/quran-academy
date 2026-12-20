@@ -71,7 +71,7 @@ async function capture(name){
 async function loginWithOwnerCredentials(role){
  const email=process.env['LIVE_DEMO_'+role.key.toUpperCase()+'_EMAIL']?.trim();
  const password=process.env['LIVE_DEMO_'+role.key.toUpperCase()+'_PASSWORD'];
- if(!email||!password)throw new Error('Missing owner-managed credentials for '+role.key);
+ // PR visual audits must use demo quick access only; never attempt owner credentials pre-deploy.
  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
  // The static document can fire DOMContentLoaded before React hydrates the form.
  // Wait for the mounted app and interactive controls before filling or submitting.
@@ -79,13 +79,14 @@ async function loginWithOwnerCredentials(role){
  await page.locator('.login-card').waitFor({state:'visible',timeout:15000});
  const quickSelector=role.key==='student'?'button[aria-label*="دخول سريع كـ الطالب"],button[aria-label*="Quick sign in as Student"]':role.key==='teacher'?'button[aria-label*="دخول سريع كـ المعلم"],button[aria-label*="Quick sign in as Teacher"]':'button[aria-label*="دخول سريع كـ الأدمن"],button[aria-label*="Quick sign in as Admin"]';
  const quickRoleButton=page.locator(quickSelector).first();
- if((!email||!password)&&await quickRoleButton.isVisible().catch(()=>false)){
+ if((visualDemoOnly||!email||!password)&&await quickRoleButton.isVisible().catch(()=>false)){
   await quickRoleButton.click();
   await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:10000});
   const demoIdentity=await page.evaluate(()=>{try{return JSON.parse(sessionStorage.getItem('ward-user')||'null')}catch{return null}});
   if(demoIdentity?.role!==role.key||!demoIdentity?.id)throw new Error(role.key+' quick demo access did not create the expected role session.');
   return {id:demoIdentity.id,demo:true,role:demoIdentity.role};
  }
+ if(visualDemoOnly)throw new Error('BLOCKED-OWNER: PR visual-only mode requires the role quick-access button; authenticated credentials are never used in this mode.');
  const emailInput=page.locator('.login-card input[type="email"]');
  const passwordInput=page.locator('.login-card input[type="password"]');
  if(!email||!password)throw new Error('BLOCKED-OWNER: no production quick-access role button and missing LIVE_DEMO credentials for '+role.key);
