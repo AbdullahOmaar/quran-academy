@@ -30,7 +30,7 @@ const identities = { student: null, teacher: null }
 const networkEvents = { student: [], teacher: [] }
 function requestAuthSubject(request) {
   const authorization = request.headers().authorization || ''
-  const token = authorization.replace(/^Bearer\\s+/i, '')
+  const token = authorization.replace(/^Bearer\s+/i, '')
   const payload = token.split('.')[1]
   if (!payload) return null
   try { return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')).sub || null } catch { return null }
