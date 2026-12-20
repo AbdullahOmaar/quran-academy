@@ -384,7 +384,7 @@ async function withTransientSupabaseRetry(operation: () => PromiseLike<any>): Pr
   for (let attempt = 0; attempt <= delays.length; attempt++) {
     try {
       const result: any = await operation()
-      if (!result?.error) return result as T
+      if (!result?.error) return result
       lastError = result.error
       if (!isTransientSupabaseFailure(lastError) || attempt === delays.length) throw lastError
     } catch (error) {
