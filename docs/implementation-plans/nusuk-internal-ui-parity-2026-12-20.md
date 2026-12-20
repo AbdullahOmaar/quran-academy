@@ -1,0 +1,125 @@
+# Nusuk internal UI parity — audit and implementation plan
+
+Date: 2026-12-20
+Repository: `AbdullahOmaar/quran-academy`
+Base: merge commit `aff8671117d44539cf807b5daa1682cae66ed6ed`
+Branch: `feat/nusuk-internal-ui-parity-2026-12-20`
+
+## Objective
+
+Bring every **internal** Wird screen (student, teacher, admin) into a measured, evidence-led visual and interaction match with the current Nusuk reference. Nusuk is the primary UI/UX reference. Reuse the existing application shell, components, styles, and motion patterns; do not rebuild the product or introduce a new visual direction.
+
+**Landing page is frozen**: do not edit its markup, styles, copy, assets, routing, or behavior in this batch.
+
+## Research sources and evidence
+
+### Nusuk product/reference
+- Apple App Store official listing (Ministry of Hajj and Umrah): https://apps.apple.com/sa/app/nusuk-%D9%86%D8%B3%D9%83/id6469515422
+- Google Play official listing (Ministry of Hajj and Umra), includes current product screenshots: https://play.google.com/store/apps/details?id=com.moh.nusukapp
+- AKQA case study, “Nusuk — A spiritual companion”: https://www.akqa.com/work/nusuk/a-spiritual-companion/
+  - Use the published “guiding light” concept, the end-to-end companion approach, and the visual language described in the official agency case study as context—not as permission to invent screens that are not in the references.
+- Michele Sabty, “Nusuk Mobile App” project write-up: https://www.michelesabty.com/work-nusuk
+  - The author identifies her Experience Designer role at AKQA and documents user interviews, journey mapping, personas, experience principles, and the design process. Use as a secondary process/design source.
+- Jorge Rabasco research note: searches for “Jorge Rabasco” with “Nusuk” and “AKQA” did **not** produce a verifiable Nusuk case study or contribution. A public profile found for a Jorge Rabasco identifies a Product Designer at Paradigma Digital, but does not substantiate a Nusuk connection: https://es.linkedin.com/in/jorgerabasco
+  - Do not attribute Nusuk screens, decisions, or authorship to Jorge Rabasco unless the owner supplies a verifiable project link. Keep this source marked unverified.
+
+### Inspection and token tooling
+- Design Token Extractor (Chrome Web Store): https://chromewebstore.google.com/detail/design-token-extractor/iibemocnockckccgcihcmjkciicfoclh
+  - Use to inventory rendered colors, spacing, typography, shadows, and contrast from reference and app pages; manually validate extracted values.
+- Tokens Studio docs: https://docs.tokens.studio/
+  - Use as a token organization/reference workflow, not a requirement to introduce a plugin dependency.
+- Style Dictionary design tokens docs: https://www.styledictionary.org/info/tokens/
+  - Use to structure platform-agnostic semantic tokens and avoid scattered hard-coded visual values.
+- Figma Dev Mode guide: https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode-in-Figma
+  - Use for inspecting layout, spacing, typography, assets, and component properties when a Figma source is available. Do not assume private Figma access.
+- Playwright computed CSS assertions: https://playwright.dev/docs/api/class-locatorassertions#locator-assertions-to-have-css
+  - Use `toHaveCSS` / `getComputedStyle` to validate actual rendered values, not just source declarations.
+
+## Owner-mandated starting measurements
+
+Treat these as the initial measured baseline from 390px reference screenshots. Record actual reference values and actual app computed values before changing them; if a verified source screenshot disproves a starting value, document the discrepancy and use the measured source value.
+
+### Layout and components
+- 390px viewport: page side padding 20px; card gap 12px.
+- Hero card: radius 20px, padding 20px.
+- Regular card: radius 16px, padding 16px.
+- Gold line icon: 32–36px, approximately 1.5px stroke.
+- Primary button: 44–48px height, pill radius, 24px horizontal padding, 16px medium text.
+- App-bar icon: 24px; touch target 40–44px; profile image 40px circular.
+- App bar height approximately 56px; icon size 24px; inter-icon gap 16px.
+- Bottom bar: approximately 64px plus safe-area inset; 24px icon above 12px label. Active icon/label white or gold; inactive gray.
+- Pagination dots: 8px; active dot gold.
+
+### Type scale
+- Hero 28–32px.
+- Card title 20px.
+- Section title 18px.
+- Body 15–16px.
+- Secondary 13–14px.
+- Bottom navigation label 12px.
+
+### Themes
+- Dark: background `#1a1d22`; surfaces `#23262b` and `#2a2b2d`; white text; gold line icons `#b49264`.
+- Light: cream background starting references `#feedcd` / `#ffefd1`; white cards; gold headings/icons; dark text.
+- Validate all text, icons, borders, overlays, disabled states, and focus indicators in both themes. Do not assume a single token value applies to every surface.
+
+## Scope and sequence
+
+1. **Inventory and baseline capture**
+   - Enumerate all internal routes and route variants for student, teacher, and admin from the router and role navigation.
+   - Capture the current official Nusuk App Store and Google Play screenshots as reference evidence.
+   - Capture every internal Wird route at 390px and 1440px in Arabic/RTL and English/LTR, in light and dark themes.
+   - Keep the landing page out of scope and capture it only as a no-change regression reference.
+   - Produce a route × role × viewport × language × theme inventory so no internal screen is silently omitted.
+
+2. **Measured comparison**
+   - Place 390px Wird screenshots side-by-side with the closest corresponding official Nusuk reference screenshots. Use the same route/state and crop where possible.
+   - Also compare 1440px Wird layouts against the same reference principles, without pretending the native mobile screenshots are desktop references.
+   - Record computed CSS for page padding, card spacing/radii, typography, icon dimensions/stroke, button dimensions, app bar, bottom bar, safe-area offsets, and sheet geometry.
+   - Record each mismatch with screenshot, route, theme, viewport, measured current value, target value, and severity.
+   - No “Nusuk-matched” claim without actual 390px live side-by-side evidence.
+
+3. **Token and component audit**
+   - Map existing CSS variables/tokens and shared components before edits.
+   - Consolidate only verified reusable values into semantic tokens (light/dark, surface, text, accent, border, radius, spacing, typography, elevation).
+   - Prefer existing app shell/components and adjust them once centrally. Avoid per-screen overrides where a shared component is responsible.
+   - Preserve Arabic RTL and English LTR behavior across app shell, drawer, cards, dialogs/sheets, and navigation.
+
+4. **Implementation order**
+   - Shared app bar and profile drawer.
+   - Persistent bottom navigation and safe-area layout.
+   - Typography, icons, buttons, card primitives, surfaces, and theme tokens.
+   - Role dashboards and internal route-specific components.
+   - Bottom Sheets and dedicated pages for crowded forms.
+   - Package cards and admin-controlled package presentation, without hard-coding prices or package contents.
+   - Motion and transitions only where the existing interaction model supports them.
+
+5. **Interaction and product constraints**
+   - Reuse Nusuk-like patterns and the current app's existing implementation; no from-scratch redesign.
+   - Bottom Sheets are full-width, rise from below the persistent bottom bar, never cover or disable it, and scroll internally. If a form is too crowded, use a dedicated page.
+   - Forms stay collapsed until the user explicitly opens them, except login and the chat composer.
+   - Packages and prices remain dynamically controlled by admin settings; do not bake current prices into components.
+   - Keep the development quick-entry demo access visible as directed by the owner; PR #305 was closed without merging for this reason.
+   - Do not touch deferred PR #200.
+   - Supabase access is restricted to the explicitly approved “Allow once” card-only operation on project `xcgyepborwglivrmyyto`; no URL/env/secrets/migrations/RLS changes.
+   - Features not yet released must use a designed “قريبًا” state, not raw error or broken controls.
+   - Owner explicitly excludes Boss from publishing; leave automatic deployment enabled and do not change deployment settings.
+
+6. **Verification and release**
+   - Add/adjust Playwright assertions against computed CSS for both themes and viewports.
+   - Verify all role routes at 390px and 1440px, Arabic/English, light/dark.
+   - Verify Bottom Sheet opening/closing, scroll containment, bottom-nav visibility/hit target, and dedicated-page fallback for crowded forms.
+   - Verify package display remains admin-driven and quick entry remains visible.
+   - Run the full CI suite; no skipped required steps and no unresolved review threads.
+   - Deploy through the repository's existing automatic deployment flow; verify the deployed commit and production bundle.
+   - Capture production screenshots at 390px and 1440px and attach before/after 390px comparisons for each changed internal screen.
+   - Do not declare completion until all required checks are green and the live production evidence is attached.
+
+## Out of scope / prohibited
+- No landing page changes.
+- No parallel branches; this branch remains the only active implementation branch until its PR is merged and closed.
+- No new visual design system unrelated to Nusuk.
+- No direct writes to `main`.
+- No disabling automatic deployment.
+- No Supabase changes outside the narrowly approved card-only Allow once operation.
+- No claiming Jorge Rabasco authored or designed Nusuk without verifiable evidence.
