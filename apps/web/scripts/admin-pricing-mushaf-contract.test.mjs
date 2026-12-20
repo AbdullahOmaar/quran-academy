@@ -149,15 +149,17 @@ test('production Bottom Sheet audit must pass against the live origin before the
  assert.match(productionLiveWorkflow,/outcomes\.bottom_sheets === 'success'/);
 });
 
-test('public catalogue retries only a transient statement timeout and remains RPC/admin managed',()=>{
+test('public catalogue aborts hung RPC requests and retries transient failures at most twice',()=>{
  const publicSync=readFileSync(new URL('../src/lib/sync-public.ts',import.meta.url),'utf8');
  assert.match(publicSync,/async function plansRpc/);
- assert.match(publicSync,/r\.error&&r\.error\.code==='57014'/);
- assert.match(publicSync,/Promise\.race/);
- assert.match(publicSync,/setTimeout\(\(\)=>reject\(Error\('timeout'\)\),10000\)/);
+ assert.match(publicSync,/new AbortController\(\)/);
+ assert.match(publicSync,/setTimeout\(\(\)=>controller\.abort\(\),10000\)/);
+ assert.match(publicSync,/abortSignal\(controller\.signal\)/);
+ assert.match(publicSync,/i<3/);
+ assert.match(publicSync,/r\.error\.code==='57014'/);
  assert.match(publicSync,/r\.error\.status>=500/);
- assert.ok(publicSync.includes('await new Promise(x=>setTimeout(x,500))'),'public RPC retry waits once for 500ms');
- assert.match(publicSync,/catch\{await new Promise\(x=>setTimeout\(x,500\)\);return request\(\)\}/);
+ assert.match(publicSync,/r\.error\.name==='AbortError'/);
+ assert.match(publicSync,/setTimeout\(x,500\*\(i\+1\)\)/);
  const publicSections=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
  assert.match(publicSections,/reloadToken/);
  assert.match(publicSections,/45000/);
