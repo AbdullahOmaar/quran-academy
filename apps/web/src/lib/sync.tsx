@@ -642,12 +642,9 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
     const config = readConfig()
     if (!config) return { state: 'not_configured' as const, message: localized(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'),'Cloud sync is not configured.') }
     const pendingBeforeAuth = readTypedOutbox()
-    const idle = () => ({ state: 'idle' as const, message: localized(localized('لا توجد عمليات معلقة لإرسالها؛ هذا لا يؤكد أن كل بيانات الأكاديمية متزامنة.','There are no pending operations to send. This does not confirm that all academy data is synchronized.'),'There are no pending operations to send. This does not confirm that all academy data is synchronized.') })
-    if (!activeAuthUserId) {
-      return pendingBeforeAuth.length
-        ? { state: 'waiting_for_auth' as const, message: localized(localized('سجّل الدخول بحساب أكاديمي حقيقي لإرسال العمليات.','Sign in with a real academy account to send operations.'),'Sign in with a real academy account to send operations.') }
-        : idle()
-    }
+    const idle = () => ({ state: 'idle' as const, message: localized('لا توجد عمليات معلقة لإرسالها؛ هذا لا يؤكد أن كل بيانات الأكاديمية متزامنة.','There are no pending operations to send. This does not confirm that all academy data is synchronized.') })
+    const waitingForAuth = () => ({ state: 'waiting_for_auth' as const, message: localized('سجّل الدخول بحساب أكاديمي حقيقي لإرسال العمليات.','Sign in with a real academy account to send operations.') })
+    if (!activeAuthUserId) return pendingBeforeAuth.length ? waitingForAuth() : idle()
     // Idle queue checks must not call Auth every 15 seconds. The account-bound
     // outbox is the source of truth for whether a server lookup is needed.
     if (!pendingBeforeAuth.some(item => item.authUserId === activeAuthUserId)) return idle()
@@ -655,7 +652,7 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
     const supabase = getClient(config)
     const { data: { user }, error: authError } = await supabase.auth.getUser()
     if (authError) return { state: 'error' as const, message: authError.message }
-    if (!user) return { state: 'waiting_for_auth' as const, message: localized(localized('سجّل الدخول بحساب أكاديمي حقيقي لإرسال العمليات.','Sign in with a real academy account to send operations.'),'Sign in with a real academy account to send operations.') }
+    if (!user) return waitingForAuth()
     // A flush belongs to the account that started it. Abort if logout or account
     // switching happened while getUser() was resolving.
     if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
@@ -928,13 +925,8 @@ export async function signInAcademy(email: string, password: string): Promise<Ac
   const supabase = getClient(config)
   // Password grants are stateful: never retry automatically after a timeout or canceled response.
   const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
-  if (error) {
-    if (isTransientSupabaseFailure(error)) {
-      throw new Error(localized('خدمة تسجيل الدخول غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل.','The sign-in service is temporarily unavailable. Please try again shortly.'))
-    }
-    throw new Error(localized('البريد الإلكتروني أو كلمة المرور غير صحيحة.','The email or password is incorrect.'))
-  }
-  if (!data.user) throw new Error(localized('البريد الإلكتروني أو كلمة المرور غير صحيحة.','The email or password is incorrect.'))
+  if (error && isTransientSupabaseFailure(error)) throw new Error(localized('خدمة الدخول غير متاحة مؤقتًا.','The sign-in service is temporarily unavailable.'))
+  if (error || !data.user) throw new Error(localized('البريد الإلكتروني أو كلمة المرور غير صحيحة.','The email or password is incorrect.'))
   let identity: AcademyAuthIdentity
   try {
     identity = await resolveAcademyIdentity(supabase, data.user, config)
