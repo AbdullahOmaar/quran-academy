@@ -27,7 +27,7 @@ function writeCachedPublicPlans(academyId:string,plans:AcademyPlan[]):void{
 }
 async function plansRpc(c:ReturnType<typeof getClient>){
  const rpc=()=>c.rpc('public_academy_plans',{p_academy_slug:'wird-academy'});let r=await rpc();
- for(let i=0;r.error&&i<2&&(r.error.code==='57014'||Number((r.error as any).status)>=500);i++){await new Promise(x=>setTimeout(x,500*(i+1)));r=await rpc()}
+ if(r.error&&r.error.code==='57014'){await new Promise(x=>setTimeout(x,500));r=await rpc()}
  return r;
 }
 export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
