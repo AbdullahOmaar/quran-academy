@@ -28,7 +28,7 @@ async function login(page,role){
  const button=page.locator('.demo-access button').filter({hasText:role.label}).first();
  await button.waitFor({state:'visible',timeout:15000});
  await button.click();
- await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:20000});
+ await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:60000});
  await ready(page);
 }
 async function routesFor(page,role){

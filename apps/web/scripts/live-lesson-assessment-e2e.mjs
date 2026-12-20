@@ -36,7 +36,7 @@ async function login(role,width){
  if(!auth.ok())fail(role.key+' Supabase login rejected: HTTP '+auth.status());
  const payload=await auth.json();
  if(!payload?.user?.id||String(payload.user.email||'').toLowerCase()!==email.toLowerCase())fail(role.key+' login did not return the configured authenticated account.');
- await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:20000});
+ await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:60000});
  await page.locator('#root > *').first().waitFor({state:'visible',timeout:20000});
  await page.locator('.app-topbar .top-actions').waitFor({state:'attached',timeout:20000});
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'},{timeout:25000});

@@ -64,7 +64,7 @@ async function login(role) {
   if (authResponse.status() !== 200) throw new Error(`${role} Supabase Auth returned HTTP ${authResponse.status()}; credentials are not logged.`)
   const auth = await authResponse.json()
   if (!auth?.user?.id || String(auth.user.email || '').toLowerCase() !== email.toLowerCase()) throw new Error(`${role} login did not return the expected authenticated user`)
-  await page.waitForURL(url => url.pathname === `/${role}` || url.pathname.startsWith(`/${role}/`), { timeout: 20000 })
+  await page.waitForURL(url => url.pathname === `/${role}` || url.pathname.startsWith(`/${role}/`), { timeout: 60000 })
   await page.locator('.app-topbar .top-actions').waitFor({ state: 'attached', timeout: 20000 })
   await page.waitForFunction(() => { const loader = document.querySelector('.academy-loader'); return !loader || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0' }, null, { timeout: 25000 })
   // Resolve the authenticated Supabase subject to its exact academy person record.

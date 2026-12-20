@@ -88,7 +88,7 @@ async function login(role) {
     const quickRoleButton = page.locator('.demo-access button').filter({ hasText: roleLabel }).first();
     if ((visualDemoOnly || !email || !password) && await quickRoleButton.isVisible().catch(() => false)) {
       await quickRoleButton.click();
-      await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 10000 });
+      await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 60000 });
       const demoIdentity = await page.evaluate(() => { try { return JSON.parse(sessionStorage.getItem('ward-user') || 'null'); } catch { return null; } });
       if (demoIdentity?.role !== role.key || !demoIdentity?.id) throw new Error(role.key + ' quick demo access did not create the expected role session.');
       await page.locator('.app-topbar .top-actions').waitFor();

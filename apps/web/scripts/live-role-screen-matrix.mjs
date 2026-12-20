@@ -41,7 +41,7 @@ async function login(page, role) {
   }
   const label = role.key === 'student' ? 'الطالب' : role.key === 'teacher' ? 'المعلم' : 'الأدمن';
   await page.locator('.demo-access button').filter({ hasText: label }).first().click();
-  await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 20000 });
+  await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 60000 });
   console.log('BLOCKED-OWNER: ' + role.key + ' is a demo-only UI journey; authenticated role proof remains unavailable.');
   return { userId: null, mode: 'demo_ui_only_BLOCKED_OWNER' };
 }

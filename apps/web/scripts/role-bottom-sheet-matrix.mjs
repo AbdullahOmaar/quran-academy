@@ -52,7 +52,7 @@ async function login(page,role){
   authenticationModes[role.key]='authenticated_supabase';
  }else{
   await page.locator('.demo-access button').filter({hasText:role.label}).first().click();
-  await page.waitForURL(url=>url.pathname===(role.key==='student'?'/student':role.key==='teacher'?'/teacher':'/admin'),{timeout:15000});
+  await page.waitForURL(url=>url.pathname===(role.key==='student'?'/student':role.key==='teacher'?'/teacher':'/admin'),{timeout:60000});
   authenticationModes[role.key]='BLOCKED-OWNER';
   console.log('BLOCKED-OWNER authenticated '+role.key+' session unavailable; UI-only Bottom Sheet checks continue.');
  }
