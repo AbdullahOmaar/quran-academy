@@ -122,3 +122,10 @@ Treat these as the owner's mandatory starting measurements from 390px reference 
 - No disabling automatic deployment.
 - No Supabase changes outside the narrowly approved card-only Allow once operation.
 - No claiming Jorge Rabasco authored or designed Nusuk without verifiable evidence.
+
+
+## CI diagnosis and correction — 2026-12-20
+
+The first exact-head comparison run exposed a validation-order defect, not a proven visual mismatch: the script applied the new owner palette/geometry acceptance thresholds to the *production baseline* before it compared the candidate. The measured baseline is intentionally older (`#FCFCFC` light shell, 62px app bar, 12px side padding), so failing the baseline against the new `#FEEDCD` / 56px / 20px targets is expected and cannot judge the candidate. Keep responsive/raw-error checks on both baseline and candidate; apply the new palette, contrast, and 390px geometry acceptance gates only to the candidate. Continue to capture all three panels (official Nusuk reference, production baseline, candidate) and report baseline-to-candidate deltas without asserting baseline must already match the target.
+
+A separate earlier test failure was an incorrect physical left-to-right assertion for RTL app-bar controls. The measured positions prove the correct RTL order: profile at x=140, bell at x=80, language at x=20; the assertion now follows document direction and requires profile > bell > language in RTL. No visual change to the public landing is in scope.
