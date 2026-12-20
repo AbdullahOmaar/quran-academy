@@ -12,6 +12,14 @@ const page=await context.newPage();
 page.setDefaultTimeout(12000);
 page.setDefaultNavigationTimeout(20000);
 const errors=[];
+function requestAuthSubject(request){
+ const headers=request.headers();
+ const authorization=headers.authorization||headers.Authorization||'';
+ const token=authorization.replace(/^Bearer\\s+/i,'');
+ const payload=token.split('.')[1];
+ if(!payload)return null;
+ try{return JSON.parse(Buffer.from(payload,'base64url').toString('utf8')).sub||null}catch{return null}
+}
 page.on('pageerror',e=>errors.push(e.message));
 // Preserve the authenticated React workspace while changing role routes. A full document
 // reload resets App's in-memory user before restoreAcademySession completes, so RoleRoute
