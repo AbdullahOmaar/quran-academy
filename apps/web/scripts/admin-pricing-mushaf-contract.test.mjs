@@ -372,3 +372,12 @@ test('live Mushaf captures each authenticated role sessions snapshot during the 
   assert.match(liveMushaf, /offlineReconnect/)
   assert.match(liveMushaf, /authoritativeCheckpointReadback/)
 })
+
+
+test('mobile Bottom Sheets scroll internally and stay above the persistent bottom navigation',()=>{
+ assert.match(sheetStyles,/details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\]\{[\s\S]*?inset:auto 0 calc\(64px \+ env\(safe-area-inset-bottom,0px\)\)!important/);
+ assert.match(sheetStyles,/details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\] > form\{[\s\S]*?overflow-y:auto!important/);
+ assert.match(sheetStyles,/\.lesson-bottom-sheet\[open\]\{[\s\S]*?bottom:calc\(64px \+ env\(safe-area-inset-bottom,0px\)\)!important/);
+ assert.match(sheetStyles,/\.mobile-bottom-nav\{position:fixed;z-index:1200/);
+ assert.match(sheetStyles,/z-index:1180!important/);
+});
