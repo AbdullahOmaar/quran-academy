@@ -173,6 +173,10 @@ test('live production QA workflow has one demo-only guard per role audit and all
 test('post-deploy production QA proves dynamic admin-managed packages at mobile and desktop',()=>{
  const plansProof=readFileSync(new URL('live-public-plans-390-1440.mjs',import.meta.url),'utf8');
  assert.match(productionLiveWorkflow,/Verify live admin-managed package cards and capture 390px\/1440px/);
+ assert.match(productionLiveWorkflow,/Verify candidate preview admin-managed packages with repeated loads/);
+ assert.match(productionLiveWorkflow,/PR_PUBLIC_PLANS_OUTCOME: \$\{\{ steps\.pr_public_plans\.outcome \}\}/);
+ assert.match(productionLiveWorkflow,/preDeploy \? \(process\.env\.PR_PUBLIC_PLANS_OUTCOME \|\| 'not_run'\)/);
+ assert.match(productionLiveWorkflow,/authProofValid && outcomes\.public_plans === 'success'/);
  assert.match(productionLiveWorkflow,/PUBLIC_PLANS_OUTCOME: \$\{\{ steps\.public_plans\.outcome \}\}/);
  assert.match(productionLiveWorkflow,/outcomes\.public_plans === 'success'/);
  assert.match(productionLiveWorkflow,/apps\/web\/artifacts\/live-public-plans\//);
