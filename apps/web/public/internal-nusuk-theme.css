@@ -36,3 +36,7 @@
 
 :root:not([data-theme="dark"]) .app-shell :is(.calendar-grid>b,.calendar-week-strip button small,.calendar-day-heading>span,.calendar-event-info>small){color:#52645a!important}
 :root:not([data-theme="dark"]) .app-shell .calendar-event .status{color:#42634b!important}
+
+.app-shell .calendar-week-strip button{color:var(--card-muted)!important}
+.app-shell .calendar-week-strip button :is(span,strong,b){color:var(--card-text)!important}
+.app-shell .calendar-week-strip button.picked{background:var(--card-hover)!important;color:var(--card-text)!important;border-color:var(--gold)!important}
