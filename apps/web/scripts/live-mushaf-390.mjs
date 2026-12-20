@@ -26,7 +26,36 @@ const browser = await chromium.launch({ headless: true })
 const contexts = { student: await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }), teacher: await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }) }
 const pages = { student: await contexts.student.newPage(), teacher: await contexts.teacher.newPage() }
 const errors = { student: [], teacher: [] }
-for (const role of ['student', 'teacher']) pages[role].on('pageerror', error => errors[role].push(error.message))
+const identities = { student: null, teacher: null }
+const networkEvents = { student: [], teacher: [] }
+function requestAuthSubject(request) {
+  const authorization = request.headers().authorization || ''
+  const token = authorization.replace(/^Bearer\\s+/i, '')
+  const payload = token.split('.')[1]
+  if (!payload) return null
+  try { return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')).sub || null } catch { return null }
+}
+function safeRequestPath(request) {
+  try { return new URL(request.url()).pathname } catch { return '' }
+}
+for (const role of ['student', 'teacher']) {
+  pages[role].on('pageerror', error => errors[role].push(error.message))
+  pages[role].on('request', request => {
+    if (safeRequestPath(request) === '/rest/v1/sessions') {
+      networkEvents[role].push({ event: 'request', method: request.method(), path: '/rest/v1/sessions', subject: requestAuthSubject(request) })
+    }
+  })
+  pages[role].on('response', response => {
+    if (safeRequestPath(response.request()) === '/rest/v1/sessions') {
+      networkEvents[role].push({ event: 'response', method: response.request().method(), path: '/rest/v1/sessions', status: response.status(), subject: requestAuthSubject(response.request()) })
+    }
+  })
+  pages[role].on('requestfailed', request => {
+    if (safeRequestPath(request) === '/rest/v1/sessions') {
+      networkEvents[role].push({ event: 'requestfailed', method: request.method(), path: '/rest/v1/sessions', subject: requestAuthSubject(request), failure: request.failure()?.errorText || 'unknown' })
+    }
+  })
+}
 
 async function summary(value) { await fs.writeFile(path.join(output, 'summary.json'), JSON.stringify(value, null, 2)) }
 async function route(page, target) {
@@ -59,27 +88,32 @@ async function login(role) {
   await page.waitForURL(url => url.pathname === `/${role}` || url.pathname.startsWith(`/${role}/`), { timeout: 60000 })
   await page.locator('.app-topbar .top-actions').waitFor({ state: 'attached', timeout: 20000 })
   await page.waitForFunction(() => { const loader = document.querySelector('.academy-loader'); return !loader || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0' }, null, { timeout: 25000 })
-  // Resolve the authenticated Supabase subject to its exact academy person record.
+  // Capture the authenticated role's sessions response during this same workspace refresh.
+  // Do not dispatch a second refresh immediately afterward: the app deliberately throttles
+  // closely spaced refresh events, and the duplicate request is not guaranteed to exist.
+  const sessionsPromise = page.waitForResponse(response =>
+    safeRequestPath(response.request()) === '/rest/v1/sessions' &&
+    response.request().method() === 'GET' &&
+    requestAuthSubject(response.request()) === auth.user.id,
+    { timeout: 60000 }
+  )
   await page.evaluate(() => window.dispatchEvent(new Event('ward-workspace-refresh')))
-  const personResponse = await personPromise
+  const [personResponse, sessionsResponse] = await Promise.all([personPromise, sessionsPromise])
   if (!personResponse?.ok()) throw new Error(`${role} authenticated academy directory lookup failed; refusing to infer a person from list order.`)
+  if (!sessionsResponse.ok()) throw new Error(`${role} authenticated sessions read returned HTTP ${sessionsResponse.status()}.`)
   const directory = await personResponse.json()
   const person = Array.isArray(directory) ? directory.find(row => row?.user_id === auth.user.id && row?.role === role) : null
   if (!person?.person_id) throw new Error(`${role} authenticated account is not mapped to an active academy person.`)
-  return { userId: auth.user.id, personId: person.person_id }
+  const sessions = await sessionsResponse.json()
+  if (!Array.isArray(sessions)) throw new Error(`${role} authenticated sessions response was not a row array.`)
+  return { userId: auth.user.id, personId: person.person_id, sessions }
 }
 async function getSessions(role) {
-  const page = pages[role]
-  const responsePromise = page.waitForResponse(response => response.url().includes('/rest/v1/sessions') && response.request().method() === 'GET', { timeout: 30000 })
-  await route(page, role === 'student' ? '/student?tab=classes' : '/teacher?tab=calendar')
-  await page.evaluate(() => window.dispatchEvent(new Event('ward-workspace-refresh')))
-  await page.waitForFunction(() => Boolean(document.querySelector('.workspace-state')), null, { timeout: 15000 })
-  const response = await responsePromise
-  if (!response.ok()) throw new Error(`${role} sessions API returned HTTP ${response.status()}`)
-  const rows = await response.json()
-  if (!Array.isArray(rows)) throw new Error(`${role} sessions API did not return a row array`)
-  await page.waitForFunction(() => !document.querySelector('.workspace-state'), null, { timeout: 60000 })
-  return rows
+  const identity = identities[role]
+  if (!identity?.userId || !Array.isArray(identity.sessions)) {
+    throw new Error(`${role} has no captured authenticated sessions snapshot; network evidence: ${JSON.stringify(networkEvents[role].slice(-12))}`)
+  }
+  return identity.sessions
 }
 async function canvasVisible(sheet) {
   await sheet.locator('canvas').waitFor({ state: 'visible', timeout: 15000 })
@@ -180,6 +214,8 @@ try {
     process.exit(0)
   }
   const [studentIdentity, teacherIdentity] = await Promise.all([login('student'), login('teacher')])
+  identities.student = studentIdentity
+  identities.teacher = teacherIdentity
   const studentUserId = studentIdentity.userId
   const teacherUserId = teacherIdentity.userId
   const [studentSessions, teacherSessions] = await Promise.all([getSessions('student'), getSessions('teacher')])
@@ -254,7 +290,7 @@ try {
   await summary({ status: 'passed', origin, viewport: 390, authentication: 'owner-managed Supabase student and teacher accounts', studentUserId, teacherUserId, sessionId: session.id, sharedLessonStatus: session.status, persistedAfterReload: true, authoritativeCheckpointReadback: { teacher: teacherRestore.checkpoint, student: studentRestore.checkpoint }, pageNumber: teacherEvidence.pageNumber, selectedWordId: teacherEvidence.selectedWordId, offlineReconnect: { studentWentOffline: true, teacherAdvancedCheckpoint: true, studentRecoveredAfterReconnect: reconnectState.selectedWordId }, teacher: teacherEvidence, student: studentEvidence, runtimeErrors: errors, note: 'Both roles rendered the actual same-origin Hafs page vectors; teacher word selection was persisted and reached the student over the private session channel.' })
   console.log('LIVE QURAN.WS MUSHAF 390px PASS — teacher and student show the same Hafs page and word')
 } catch (error) {
-  await summary({ status: 'failed_or_blocked', origin, viewport: 390, error: String(error?.stack || error), runtimeErrors: errors })
+  await summary({ status: 'failed_or_blocked', origin, viewport: 390, error: String(error?.stack || error), runtimeErrors: errors, safeSessionNetworkEvents: networkEvents })
   console.error('LIVE QURAN.WS MUSHAF 390px FAILED: ' + String(error?.message || error))
   process.exitCode = 1
 } finally {
