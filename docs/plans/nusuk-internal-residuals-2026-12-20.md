@@ -127,3 +127,7 @@ The only confirmed public-facing defect in this inspection is production exposur
 ## Follow-up inspection and verified regression
 
 The first complete CI pass exposed a real Mushaf canvas lifecycle defect in the student and teacher lesson visual journey: the reader is mounted while its Bottom Sheet is closed, so the initial canvas draw can run against a zero-sized stage. The open transition was relying only on ResizeObserver to repaint. Added an explicit animation-frame redraw when the sheet becomes visible and the verified page is loaded. This preserves the existing Quran.ws assets, page/word validation, and all accessibility/role checks; it does not bypass or weaken the actual-page rendering assertion. The full build and live QA must rerun on this new exact head.
+
+## Quran engine development-server root cause
+
+The follow-up diagnostics isolated the root cause: the dev fixture's canvas stage was visible, but the component reported “Mushaf engine is currently unavailable.” The pinned package exports wasmUrl relative to its own web/index.mjs; Vite's dependency prebundle moved that module without preserving the sibling qvp_ffi.wasm path in the dev server. The Vite dev config now excludes @quran.ws/engine from dependency prebundling so the wrapper and its sibling WASM resolve together. This changes dev-server resolution only, not the production bundle or the CSS budget. The full browser test still requires actual page ink and word hitpoints.
