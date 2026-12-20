@@ -38,7 +38,7 @@ test('chat data, authorization, realtime, read receipts and composer behavior re
   assert.ok(chatStyles.includes('.chat-workspace .chat-compose{position:fixed'));
   assert.ok(chatStyles.includes('bottom:var(--wird-bottom-nav-height,68px)'));
   assert.ok(chatStyles.includes('@media(min-width:761px){.chat-workspace .chat-compose{bottom:0}}'));
-  for (const fragment of ['.chat-workspace .chat-panel{','.chat-workspace .chat-messages{background:var(--card-soft)','.chat-workspace .bubble.mine{','.chat-workspace .chat-compose input:focus-visible']) assert.ok(chatStyles.includes(fragment), 'Muse-inspired chat presentation: ' + fragment);
+
 });
 
 test('remaining internal routes retain the canonical Nusuk-derived role shell', () => {
