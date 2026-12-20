@@ -5,6 +5,7 @@ const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 const app=read('../src/App.tsx')+'\n'+read('../src/PublicSiteSections.tsx');
 const roleNavigation=read('../src/lib/role-navigation.ts');
 const sync=read('../src/lib/sync.tsx')+'\n'+read('../src/lib/sync-public.ts');
+const syncAdmin=read('../src/lib/sync-public-admin.ts');
 const plans=read('../src/PlansAdmin.tsx');
 const inquiries=read('../src/PlacementRequestsAdmin.tsx');
 const funnel=read('../src/HomeFunnelAdmin.tsx');
@@ -46,8 +47,9 @@ test('homepage FAQ and contact route contain only factual, configured-safe copy'
 });
 
 test('funnel metrics are aggregate-only and disabled unless owner enables them',()=>{
- assert.match(sync,/VITE_PUBLIC_HOME_ANALYTICS_ENABLED!=='true'/);\n assert.match(syncAdmin,/VITE_PUBLIC_HOME_ANALYTICS_ENABLED!=='true'/);
- assert.match(sync,/rpc\('record_public_home_event'/);
+ assert.match(sync,/VITE_PUBLIC_HOME_ANALYTICS_ENABLED!=='true'/);
+ assert.match(syncAdmin,/VITE_PUBLIC_HOME_ANALYTICS_ENABLED!=='true'/);
+ assert.match(syncAdmin,/rpc\('record_public_home_event'/);
  assert.match(migration,/public_home_daily_events/);
  assert.match(migration,/event_count bigint/);
  assert.doesNotMatch(migration,/visitor_id|session_id|ip_address|user_agent/i);
