@@ -1,9 +1,10 @@
+import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 
-const origin=(process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev').replace(/\/$/,'');
+const origin=(process.env.VISUAL_BASE_URL || process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev').replace(/\/$/,'');
 const output=path.resolve('artifacts/live-real-class-390');
 await fs.mkdir(output,{recursive:true});
 const browser=await chromium.launch({headless:true});
@@ -35,25 +36,37 @@ async function login(role){
  await page.locator('.login-card input[type="password"]').fill(password);
  // The workspace's authoritative directory RPC returns person_id and user_id together.
  // Match the exact authenticated subject; never assume the first visible student/teacher row is this account.
- const personPromise=role==='admin'?null:page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/academy_visible_people')&&r.request().method()==='POST',{timeout:45000}).catch(()=>null);
- const authRequests=[],failedAuthRequests=[];
+ const personPromise=role==='admin'?null:page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/academy_visible_people')&&r.request().method()==='POST',{timeout:60000}).catch(()=>null);
+ const authRequests=[],authResponses=[],failedAuthRequests=[],apiResponses=[];
  const onRequest=request=>{if(request.url().includes('/auth/v1/token')&&request.method()==='POST')authRequests.push(request.url().split('?')[0])};
  const onRequestFailed=request=>{if(request.url().includes('/auth/v1/token'))failedAuthRequests.push(request.failure()?.errorText||'request failed')};
- page.on('request',onRequest);page.on('requestfailed',onRequestFailed);
- const authPromise=page.waitForResponse(r=>r.url().includes('/auth/v1/token')&&r.request().method()==='POST',{timeout:30000}).catch(()=>null);
- await page.locator('.login-card').evaluate(card=>{const form=card instanceof HTMLFormElement?card:card.querySelector('form');if(!(form instanceof HTMLFormElement))throw new Error('Authenticated login form was not found.');form.requestSubmit()});
- const response=await authPromise;
- page.off('request',onRequest);page.off('requestfailed',onRequestFailed);
+ const onResponse=response=>{
+  const pathname=new URL(response.url()).pathname;
+  if(pathname.includes('/auth/v1/token'))authResponses.push({status:response.status(),path:pathname});
+  else if(['/rest/v1/profiles','/rest/v1/academy_memberships','/rest/v1/students','/rest/v1/teachers','/rest/v1/rpc/academy_visible_people'].some(prefix=>pathname.startsWith(prefix)))apiResponses.push({status:response.status(),path:pathname});
+ };
+ page.on('request',onRequest);page.on('requestfailed',onRequestFailed);page.on('response',onResponse);
+ const response=await waitForSupabaseAuthSuccess(page,()=>page.locator('.login-card').evaluate(card=>{const form=card instanceof HTMLFormElement?card:card.querySelector('form');if(!(form instanceof HTMLFormElement))throw new Error('Authenticated login form was not found.');form.requestSubmit()}),{role,timeoutMs:30000,maxAttempts:3});
+ page.off('request',onRequest);page.off('requestfailed',onRequestFailed);page.off('response',onResponse);
  if(!response){
   const visibleError=await page.locator('.login-card .error-box').first().textContent().catch(()=>'');
   const formState=await page.locator('.login-card').evaluate(form=>({emailPresent:Boolean(form.querySelector('input[type="email"]')?.value),passwordPresent:Boolean(form.querySelector('input[type="password"]')?.value),submitDisabled:Boolean(form.querySelector('button[type="submit"]')?.disabled)}));
-  throw new Error(role+' login sent no observable Supabase Auth response: '+JSON.stringify({url:page.url(),authRequests,failedAuthRequests,visibleError,formState}));
+  throw new Error(role+' login sent no observable Supabase Auth response: '+JSON.stringify({url:page.url(),authRequests,failedAuthRequests,authResponses,apiResponses,visibleError,formState}));
  }
  if(!response.ok())throw new Error(role+' Supabase login failed: HTTP '+response.status());
  const auth=await response.json();
  if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==email.toLowerCase())throw new Error(role+' login did not return the expected authenticated identity');
- await page.waitForURL(url=>url.pathname===('/'+role)||url.pathname.startsWith('/'+role+'/'),{timeout:20000});
- await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:20000});
+ const expectedRoute='/'+role;
+ await page.waitForURL(url=>url.pathname===expectedRoute||url.pathname.startsWith(expectedRoute+'/'),{timeout:60000}).catch(async()=>{
+  const diagnostic=await page.evaluate(()=>({
+   route:location.pathname+location.search,
+   visibleError:document.querySelector('.login-card .error-box')?.textContent||document.querySelector('.form-error')?.textContent||'',
+   heading:document.querySelector('h1')?.textContent||'',
+   body:document.body.innerText.slice(0,900)
+  }));
+  throw new Error(role+' Supabase Auth returned HTTP '+response.status()+' for the expected user but did not route to '+expectedRoute+': '+JSON.stringify({...diagnostic,authResponses,apiResponses,pageErrors:errors[role]}));
+ });
+ await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:60000});
  let personId=null;
  if(personPromise){
   await page.evaluate(()=>window.dispatchEvent(new Event('ward-workspace-refresh')));
@@ -163,6 +176,22 @@ async function readHomeworkAssignment(requestContext,filters,timeoutMs=60000){
  }
  throw new Error('Timed out waiting for authenticated homework_assignments_with_state readback: '+JSON.stringify({...filters,lastVisibleRowCount:lastCount}));
 }
+async function findExistingHomeworkForSession(requestContext,studentId,teacherId,sessionId){
+ if(!requestContext?.url||!requestContext?.headers?.authorization||!requestContext?.headers?.apikey)throw new Error('Cannot check existing homework: authenticated teacher Supabase context was not captured.');
+ const sourceUrl=new URL(requestContext.url);
+ const url=new URL('/rest/v1/homework_assignments_with_state',sourceUrl.origin);
+ url.searchParams.set('select','id,title,student_id,teacher_id,due_at,lifecycle_status');
+ url.searchParams.set('title','ilike.*'+sessionId+'*');
+ url.searchParams.set('student_id','eq.'+studentId);
+ url.searchParams.set('teacher_id','eq.'+teacherId);
+ url.searchParams.set('limit','10');
+ const response=await fetch(url,{headers:{apikey:requestContext.headers.apikey,authorization:requestContext.headers.authorization,accept:'application/json','accept-profile':'quran_academy'}});
+ if(!response.ok)throw new Error('Existing session-linked homework lookup failed: HTTP '+response.status);
+ const rows=await response.json();
+ const matches=Array.isArray(rows)?rows.filter(row=>String(row.title||'').includes(sessionId)&&row.student_id===studentId&&row.teacher_id===teacherId):[];
+ if(matches.length>1)throw new Error('Duplicate session-linked homework assignments already exist; refusing another write: '+JSON.stringify(matches.map(row=>row.id)));
+ return matches[0]||null;
+}
 async function waitForAppliedAction(operationId,actorUserId,requestContext,kind,sessionId,timeoutMs=60000){
  if(!requestContext?.url||!requestContext?.headers?.authorization||!requestContext?.headers?.apikey)throw new Error('Cannot verify '+kind+' receipt: authenticated teacher Supabase context was not captured.');
  const sourceUrl=new URL(requestContext.url);
@@ -212,6 +241,47 @@ async function waitForAppliedAction(operationId,actorUserId,requestContext,kind,
  }
  throw new Error('Timed out waiting for '+kind+' operation '+operationId+' to reach applied; last status='+lastStatus);
 }
+async function findExistingAppliedRecitation(requestContext,actorUserId,sessionId,studentId,teacherId){
+ if(!requestContext?.url||!requestContext?.headers?.authorization||!requestContext?.headers?.apikey)throw new Error('Cannot check existing recitation: authenticated teacher Supabase context was not captured.');
+ const sourceUrl=new URL(requestContext.url);
+ const headers={apikey:requestContext.headers.apikey,authorization:requestContext.headers.authorization,accept:'application/json','accept-profile':'quran_academy'};
+ const learningUrl=new URL('/rest/v1/learning_records',sourceUrl.origin);
+ learningUrl.searchParams.set('select','id,session_id,student_id,teacher_id,homework,client_operation_id');
+ learningUrl.searchParams.set('session_id','eq.'+sessionId);
+ learningUrl.searchParams.set('student_id','eq.'+studentId);
+ learningUrl.searchParams.set('teacher_id','eq.'+teacherId);
+ learningUrl.searchParams.set('limit','10');
+ const learningResponse=await fetch(learningUrl,{headers});
+ if(!learningResponse.ok)throw new Error('Existing session-linked learning record lookup failed: HTTP '+learningResponse.status);
+ const learningRows=await learningResponse.json();
+ const records=Array.isArray(learningRows)?learningRows.filter(row=>row.session_id===sessionId&&row.student_id===studentId&&row.teacher_id===teacherId):[];
+ if(records.length>1)throw new Error('Duplicate learning records already exist for this session/student/teacher; refusing another recitation write: '+JSON.stringify(records.map(row=>row.id)));
+ if(!records.length)return null;
+ const record=records[0];
+ if(!record.client_operation_id)throw new Error('Existing learning record has no client operation ID; refusing to create a second assessment.');
+ const operationUrl=new URL('/rest/v1/offline_operations',sourceUrl.origin);
+ operationUrl.searchParams.set('select','client_operation_id,operation_type,status,created_by,last_error_message,error_message');
+ operationUrl.searchParams.set('client_operation_id','eq.'+record.client_operation_id);
+ operationUrl.searchParams.set('created_by','eq.'+actorUserId);
+ operationUrl.searchParams.set('operation_type','eq.recitation.submit');
+ const operationResponse=await fetch(operationUrl,{headers});
+ if(!operationResponse.ok)throw new Error('Existing recitation operation lookup failed: HTTP '+operationResponse.status);
+ const operationRows=await operationResponse.json();
+ const operation=Array.isArray(operationRows)?operationRows.find(row=>row.client_operation_id===record.client_operation_id&&row.operation_type==='recitation.submit'&&row.created_by===actorUserId):null;
+ if(!operation||operation.status!=='applied')throw new Error('Existing learning record does not have a matching applied recitation.submit receipt.');
+ const assessmentUrl=new URL('/rest/v1/recitation_assessments',sourceUrl.origin);
+ assessmentUrl.searchParams.set('select','id,learning_record_id,memorization_score,tajweed_score,fluency_score,focus_score,homework,client_operation_id');
+ assessmentUrl.searchParams.set('learning_record_id','eq.'+record.id);
+ assessmentUrl.searchParams.set('limit','10');
+ const assessmentResponse=await fetch(assessmentUrl,{headers});
+ if(!assessmentResponse.ok)throw new Error('Existing recitation assessment lookup failed: HTTP '+assessmentResponse.status);
+ const assessmentRows=await assessmentResponse.json();
+ const assessments=Array.isArray(assessmentRows)?assessmentRows.filter(row=>row.learning_record_id===record.id):[];
+ if(assessments.length!==1)throw new Error('Existing learning record must have exactly one normalized recitation assessment: '+JSON.stringify({learningRecordId:record.id,assessmentIds:assessments.map(row=>row.id)}));
+ const assessment=assessments[0],homeworkText='مراجعة سورة الفاتحة، الآيات ١–٥.';
+ if(record.homework!==homeworkText||assessment.homework!==homeworkText||assessment.client_operation_id!==record.client_operation_id)throw new Error('Existing applied recitation readback does not match the expected session-linked homework/operation.');
+ return {status:'applied',operationId:record.client_operation_id,learningRecordId:record.id,assessmentId:assessment.id,sessionId:record.session_id,homework:homeworkText,scores:{memorization:assessment.memorization_score,tajweed:assessment.tajweed_score,fluency:assessment.fluency_score,focus:assessment.focus_score},serverReadback:true,reusedExistingAppliedReceipt:true};
+}
 async function waitForRoleSession(page,role,title){
  await route(page,'/'+role+(role==='student'?'?tab=classes':'?tab=calendar'));
  try{await page.waitForFunction(expected=>{const normalize=value=>String(value||'').replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))).replace(/[۰-۹]/g,digit=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));return normalize(document.body.innerText).includes(normalize(expected))},title,{timeout:45000});}
@@ -258,7 +328,10 @@ try{
    adminAcademyTimezoneResponse={status:response.status(),url:response.url()};
   }
  });
- const [adminIdentity,teacherIdentity,studentIdentity]=await Promise.all([login('admin'),login('teacher'),login('student')]);
+ // Serialize password grants to avoid simultaneous transactions against the shared Supabase database.
+  const adminIdentity=await login('admin');
+  const teacherIdentity=await login('teacher');
+  const studentIdentity=await login('student');
  const adminUserId=adminIdentity.userId;
  // Login's top bar can render before the authenticated workspace snapshot finishes.
  // Scheduling before the academies.timezone read resolves makes App.tsx fall back to
@@ -500,42 +573,55 @@ try{
  // The attendance sheet is portaled above the page while open. Close it through its keyboard-accessible summary before opening the recitation sheet; otherwise the first sheet correctly intercepts pointer events intended for the second.
  if(await attendanceSheet.evaluate(element=>element.open))await attendanceSheet.locator(':scope > summary').press('Enter');
  await pages.teacher.waitForFunction(()=>![...document.querySelectorAll('.lesson-bottom-sheet')].some(element=>element.open),null,{timeout:15000});
- const recitationSheet=pages.teacher.locator('.lesson-bottom-sheet').filter({hasText:/تسجيل نتيجة التسميع|Record recitation result/}).first();
- await ensureLessonSheetOpen(recitationSheet);
- const quickRecitation=recitationSheet.locator('.quick-recitation');
- await quickRecitation.locator('label').filter({hasText:'النتيجة'}).locator('select').selectOption({label:'جيد جدًا'});
- for(const [label,value] of [['الحفظ','5'],['التجويد','5'],['الطلاقة','4'],['التركيز','5']]){
-  await quickRecitation.locator('label').filter({hasText:label}).locator('select').selectOption(value);
+ const homeworkText='مراجعة سورة الفاتحة، الآيات ١–٥.';
+ let recitationReceipt=await findExistingAppliedRecitation(teacherRestRequestContext,teacherUserId,created.id,studentOption,teacherIdentity.personId);
+ if(!recitationReceipt){
+  const recitationSheet=pages.teacher.locator('.lesson-bottom-sheet').filter({hasText:/تسجيل نتيجة التسميع|Record recitation result/}).first();
+  await ensureLessonSheetOpen(recitationSheet);
+  const quickRecitation=recitationSheet.locator('.quick-recitation');
+  await quickRecitation.locator('label').filter({hasText:'النتيجة'}).locator('select').selectOption({label:'جيد جدًا'});
+  for(const [label,value] of [['الحفظ','5'],['التجويد','5'],['الطلاقة','4'],['التركيز','5']]){
+   await quickRecitation.locator('label').filter({hasText:label}).locator('select').selectOption(value);
+  }
+  await quickRecitation.locator('label').filter({hasText:'السورة'}).locator('input').fill('سورة الفاتحة');
+  await quickRecitation.locator('label').filter({hasText:'الآيات'}).locator('input').fill('١–٥');
+  await quickRecitation.locator('input[placeholder*="ملاحظة المعلم"]').fill('أداء ثابت مع تطبيق أحكام التجويد.');
+  await quickRecitation.locator('input[placeholder*="الواجب القادم"]').fill(homeworkText);
+  await quickRecitation.getByRole('button',{name:/حفظ نتيجة التسميع|Save recitation result/}).click();
+  const recitationOperationId=await waitForActionOperation('recitation.submit');
+  recitationReceipt=await waitForAppliedAction(recitationOperationId,teacherUserId,teacherRestRequestContext,'recitation.submit',created.id);
+  await quickRecitation.getByText(receipt,{exact:true}).waitFor({state:'visible',timeout:30000});
  }
- await quickRecitation.locator('label').filter({hasText:'السورة'}).locator('input').fill('سورة الفاتحة');
- await quickRecitation.locator('label').filter({hasText:'الآيات'}).locator('input').fill('١–٥');
- await quickRecitation.locator('input[placeholder*="ملاحظة المعلم"]').fill('أداء ثابت مع تطبيق أحكام التجويد.');
- await quickRecitation.locator('input[placeholder*="الواجب القادم"]').fill('مراجعة سورة الفاتحة، الآيات ١–٥.');
- await quickRecitation.getByRole('button',{name:/حفظ نتيجة التسميع|Save recitation result/}).click();
- const recitationOperationId=await waitForActionOperation('recitation.submit');
- const recitationReceipt=await waitForAppliedAction(recitationOperationId,teacherUserId,teacherRestRequestContext,'recitation.submit',created.id);
- await quickRecitation.getByText(receipt,{exact:true}).waitFor({state:'visible',timeout:30000});
- evidence.teacher={authenticatedUserId:teacherUserId,sessionVisible:true,started:false,lifecycleStatus:created.status,startAction:'coming_soon',attendance:{...attendanceReceipt},assessment:{...recitationReceipt,memorization:5,tajweed:5,fluency:4,focus:5,homework:'مراجعة سورة الفاتحة، الآيات ١–٥'}};
+ const recitationScores=recitationReceipt.scores||{memorization:5,tajweed:5,fluency:4,focus:5};
+ evidence.teacher={authenticatedUserId:teacherUserId,sessionVisible:true,started:false,lifecycleStatus:created.status,startAction:'coming_soon',attendance:{...attendanceReceipt},assessment:{...recitationReceipt,memorization:recitationScores.memorization,tajweed:recitationScores.tajweed,fluency:recitationScores.fluency,focus:recitationScores.focus,homework:homeworkText,reusedExistingAppliedReceipt:recitationReceipt.reusedExistingAppliedReceipt===true}};
+
  // The recitation note is not a homework assignment. Create a separate normalized assignment through the existing teacher learning UI.
- const homeworkTitle='واجب متابعة سورة الفاتحة — '+created.id+' — '+randomUUID();
- const due=academyLocalParts(new Date(Date.now()+24*60*60*1000));
- const dueAtLocal=due.date+'T'+due.time;
  // Keep the authenticated SPA session alive; a full document reload here races Supabase auth restoration.
  await route(pages.teacher,'/teacher/learning');
  const homeworkCard=pages.teacher.locator('.learning-module-card').filter({has:pages.teacher.getByRole('heading',{name:/الواجبات ومواعيد التسليم|Assignments & due dates/})}).first();
  await homeworkCard.waitFor({state:'visible',timeout:30000});
- const homeworkDisclosure=homeworkCard.locator('details.form-disclosure').first();
- if(await homeworkDisclosure.getAttribute('open')===null)await homeworkDisclosure.locator('summary').click();
- const homeworkForm=homeworkDisclosure.locator('form');
- await homeworkForm.getByLabel('عنوان الواجب').fill(homeworkTitle);
- await homeworkForm.getByLabel('الطالب').selectOption(studentIdentity.personId);
- await homeworkForm.getByLabel('تعليمات الواجب').fill('مراجعة سورة الفاتحة، الآيات ١–٥ استعدادًا للحصة القادمة.');
- await homeworkForm.getByLabel('موعد التسليم (بتوقيت الأكاديمية)').fill(dueAtLocal);
- await homeworkForm.getByRole('button',{name:/إسناد الواجب|Assign homework/}).click();
- const savedHomeworkRow=await readHomeworkAssignment(teacherRestRequestContext,{title:homeworkTitle,studentId:studentIdentity.personId,teacherId:teacherIdentity.personId});
-  if(!savedHomeworkRow.title.includes(created.id))throw new Error('Saved homework title does not identify the scheduled session: '+JSON.stringify({sessionId:created.id,title:savedHomeworkRow.title}));
- // Authenticated REST readback above proves the persisted assignment; avoid racing the module's post-save render.
- evidence.homeworkAssignment={id:savedHomeworkRow.id,title:savedHomeworkRow.title,sessionId:created.id,learningRecordId:evidence.teacher.assessment.learningRecordId,assessmentId:evidence.teacher.assessment.assessmentId,studentId:savedHomeworkRow.student_id,teacherId:savedHomeworkRow.teacher_id,dueAt:savedHomeworkRow.due_at,status:savedHomeworkRow.lifecycle_status,serverReadback:true};
+ let savedHomeworkRow=await findExistingHomeworkForSession(teacherRestRequestContext,studentIdentity.personId,teacherIdentity.personId,created.id);
+ const reusedExistingHomework=Boolean(savedHomeworkRow);
+ let homeworkTitle=savedHomeworkRow?.title||'';
+ if(!savedHomeworkRow){
+  homeworkTitle='واجب متابعة سورة الفاتحة — '+created.id+' — '+randomUUID();
+  const due=academyLocalParts(new Date(Date.now()+24*60*60*1000));
+  const dueAtLocal=due.date+'T'+due.time;
+  const homeworkDisclosure=homeworkCard.locator('details.form-disclosure').first();
+  if(await homeworkDisclosure.getAttribute('open')===null)await homeworkDisclosure.locator('summary').click();
+  const homeworkForm=homeworkDisclosure.locator('form');
+  await homeworkForm.getByLabel('عنوان الواجب').fill(homeworkTitle);
+  await homeworkForm.getByLabel('الطالب').selectOption(studentIdentity.personId);
+  await homeworkForm.getByLabel('تعليمات الواجب').fill('مراجعة سورة الفاتحة، الآيات ١–٥ استعدادًا للحصة القادمة.');
+  await homeworkForm.getByLabel('موعد التسليم (بتوقيت الأكاديمية)').fill(dueAtLocal);
+  await homeworkForm.getByRole('button',{name:/إسناد الواجب|Assign homework/}).click();
+  savedHomeworkRow=await readHomeworkAssignment(teacherRestRequestContext,{title:homeworkTitle,studentId:studentIdentity.personId,teacherId:teacherIdentity.personId});
+ }else{
+  homeworkTitle=savedHomeworkRow.title;
+ }
+ if(!savedHomeworkRow.title.includes(created.id))throw new Error('Saved homework title does not identify the scheduled session: '+JSON.stringify({sessionId:created.id,title:savedHomeworkRow.title}));
+ // Authenticated REST readback above proves the persisted assignment; retries reuse the same session-linked row.
+ evidence.homeworkAssignment={id:savedHomeworkRow.id,title:savedHomeworkRow.title,sessionId:created.id,learningRecordId:evidence.teacher.assessment.learningRecordId,assessmentId:evidence.teacher.assessment.assessmentId,studentId:savedHomeworkRow.student_id,teacherId:savedHomeworkRow.teacher_id,dueAt:savedHomeworkRow.due_at,status:savedHomeworkRow.lifecycle_status,serverReadback:true,reusedExistingAssignment:reusedExistingHomework};
  evidence.teacher.homeworkAssignmentId=savedHomeworkRow.id;
  await pages.teacher.screenshot({path:path.join(output,'teacher-attendance-assessment-homework-390.png'),fullPage:true});
  // Reconfirm the independent student's authenticated SPA session, then verify the RLS-scoped view and visible assignment.

@@ -42,7 +42,22 @@ try{
       await quick.click();
       await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:12000});
       await page.locator('.app-main').waitFor({state:'visible'});
-      await page.waitForFunction(()=>{const link=document.getElementById('internal-nusuk-theme');return Boolean(link&&link.media==='all'&&link.sheet)},null,{timeout:15000});
+      await page.waitForFunction(()=>{
+        const link=document.getElementById('internal-nusuk-theme');
+        return Boolean(link&&link.media==='all'&&link.sheet);
+      },null,{timeout:15000}).catch(async error=>{
+        const diagnostic=await page.evaluate(()=>{
+          const link=document.getElementById('internal-nusuk-theme');
+          return {
+            pathname:location.pathname,
+            appShell:Boolean(document.querySelector('.app-shell')),
+            appMain:Boolean(document.querySelector('.app-main')),
+            themeLink:link?{href:link.href,media:link.media,disabled:link.disabled,loaded:Boolean(link.sheet)}:null,
+            stylesheets:[...document.styleSheets].map(sheet=>sheet.href).filter(Boolean)
+          };
+        });
+        throw new Error('Internal Nusuk stylesheet did not load for accessibility audit: '+JSON.stringify(diagnostic)+'; '+error.message);
+      });
       await page.addScriptTag({content:axe.source});
       const landmarks=await page.evaluate(()=>({
         main:document.querySelectorAll('main,[role="main"]').length,

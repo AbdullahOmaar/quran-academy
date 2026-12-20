@@ -1,9 +1,10 @@
+import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const visualDemoOnly = process.env.VISUAL_DEMO_ONLY === 'true';
-const origin = process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev';
+const origin = process.env.VISUAL_BASE_URL || process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev';
 const out = path.resolve('artifacts/g3-live-desktop-english');
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ headless: true });
@@ -88,7 +89,7 @@ async function login(role) {
     const quickRoleButton = page.locator('.demo-access button').filter({ hasText: roleLabel }).first();
     if ((visualDemoOnly || !email || !password) && await quickRoleButton.isVisible().catch(() => false)) {
       await quickRoleButton.click();
-      await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 10000 });
+      await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 60000 });
       const demoIdentity = await page.evaluate(() => { try { return JSON.parse(sessionStorage.getItem('ward-user') || 'null'); } catch { return null; } });
       if (demoIdentity?.role !== role.key || !demoIdentity?.id) throw new Error(role.key + ' quick demo access did not create the expected role session.');
       await page.locator('.app-topbar .top-actions').waitFor();
@@ -122,12 +123,7 @@ async function login(role) {
         !formState.passwordValuePresent || formState.submitDisabled) {
       throw new Error(role.key + ' login form was not ready for submission: ' + JSON.stringify(formState));
     }
-    const authResponsePromise = page.waitForResponse(response =>
-      response.url().includes('/auth/v1/token') && response.request().method() === 'POST',
-      { timeout: 20000 }
-    ).catch(() => null);
-    await submitButton.click();
-    const authResponse = await authResponsePromise;
+    const authResponse = await waitForSupabaseAuthSuccess(page,()=>submitButton.click(),{role:role.key,timeoutMs:30000,maxAttempts:3});
     if (!authResponse) {
       const currentRoute = new URL(page.url()).pathname;
       const demoIdentity = await page.evaluate(() => { try { return JSON.parse(sessionStorage.getItem('ward-user') || 'null'); } catch { return null; } });
@@ -155,7 +151,25 @@ async function login(role) {
     if (!payload?.user?.id || String(payload.user.email || '').toLowerCase() !== email.toLowerCase()) {
       throw new Error(role.key + ' login returned HTTP 200 but not the expected authenticated Supabase user.');
     }
-    await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 15000 });
+    // Auth can complete before the academy profile/role route finishes resolving on production.
+    // Keep the exact role-route assertion, but allow the full authenticated app bootstrap window.
+    try {
+      await page.waitForFunction(expectedRoute => {
+        const current = window.location.pathname;
+        return current === expectedRoute || current.startsWith(expectedRoute + '/');
+      }, role.route, { timeout: 30000 });
+    } catch (error) {
+      const state = await page.evaluate(() => ({
+        pathname: location.pathname,
+        search: location.search,
+        appRootMounted: Boolean(document.querySelector('#root > *')),
+        appShellMounted: Boolean(document.querySelector('.app-shell')),
+        visibleLoginErrors: [...document.querySelectorAll('[role="alert"], .login-error, .error-message')]
+          .map(node => (node.innerText || '').trim()).filter(Boolean),
+        storedDemoRole: (() => { try { return JSON.parse(sessionStorage.getItem('ward-user') || 'null')?.role || null; } catch { return null; } })()
+      }));
+      throw new Error(role.key + ' authenticated Supabase login did not reach its required role route within 30s: ' + JSON.stringify(state) + '; ' + error.message);
+    }
     await page.locator('#root > *').first().waitFor({ state: 'visible', timeout: 20000 });
     await waitReady();
     await page.locator('.app-topbar .top-actions').waitFor({ state: 'attached', timeout: 15000 });

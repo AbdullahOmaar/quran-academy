@@ -202,32 +202,40 @@ test('live class scheduling reports form validation and auth state instead of a 
  assert.match(liveClassProof,/replace\(\/\[٠-٩\]\/g/);
 });
 
-test('live production proof can run from this PR against the currently deployed base commit',()=>{
+test('live production proof runs authenticated evidence against the deployed base before and after merge',()=>{
  assert.match(liveProofWorkflow,/pull_request:/);
- assert.match(liveProofWorkflow,/workflows:\s*\["Live filled demo 390px verification"\]/);
- assert.doesNotMatch(liveProofWorkflow,/workflows:\s*\["Deploy wirdacademy"\]/);
  assert.match(liveProofWorkflow,/github\.event\.pull_request\.base\.sha/);
  assert.match(liveProofWorkflow,/ref: \$\{\{ github\.event_name == 'pull_request'/);
- assert.match(liveProofWorkflow,/github\.event\.pull_request\.head\.sha/);
- assert.match(liveProofWorkflow,/github\.event\.pull_request\.head\.ref == 'feat\/wird-session-demo-experience-2026-12-19'/);
- assert.match(liveProofWorkflow,/github\.event\.pull_request\.head\.ref == 'feat\/wird-triple-daily-student-home-reconnect-2026-12-19'/);
- assert.match(liveProofWorkflow,/github\.event\.workflow_run\.conclusion == 'success' && github\.event\.workflow_run\.head_branch == 'main'/);
  assert.match(liveProofWorkflow,/name: Build PR preview for candidate live role proofs/);
  assert.ok(liveProofWorkflow.includes('npm run preview -- --host 127.0.0.1 --port 4173 --strictPort'));
- assert.ok(liveProofWorkflow.includes('http://127.0.0.1:4173'));
- assert.ok(liveProofWorkflow.includes('steps.pr_preview.outcome'));
- assert.ok(liveProofWorkflow.includes("if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'workflow_run'"));
- assert.ok(liveProofWorkflow.includes("preDeploy ? 'passed_predeploy'"));
- assert.ok(liveProofWorkflow.includes("deferred_until_deploy"));
- assert.doesNotMatch(liveProofWorkflow,/github\.head_ref/);
+ assert.ok(liveProofWorkflow.includes('https://wirdacademy.pages.dev'));
+  assert.ok(liveProofWorkflow.includes('LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev'));
+  assert.ok(liveProofWorkflow.includes('VISUAL_BASE_URL: https://wirdacademy.pages.dev'));
+  assert.doesNotMatch(liveProofWorkflow,/LIVE_VISUAL_BASE_URL: \$\{\{/);
+  assert.doesNotMatch(liveProofWorkflow,/if:.*steps\.pr_preview\.outcome/);
+  assert.ok(liveProofWorkflow.includes('cancel-in-progress: false'));
+  assert.ok(liveProofWorkflow.includes('VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co'));
+  assert.match(liveProofWorkflow,/id: public_plans_cache[\s\S]*?VITE_SUPABASE_PUBLISHABLE_KEY:/);
+ assert.doesNotMatch(liveProofWorkflow,/VISUAL_DEMO_ONLY: \$\{\{/);
+ assert.doesNotMatch(liveProofWorkflow,/deferred_until_deploy|BLOCKED-OWNER/);
+ for(const id of ['public_plans','roles_390','roles_1440','role_screen_matrix','nusuk_theme_matrix','role_bottom_sheet_matrix','live_real_class','live_class_retry','live_lesson_assessment','mushaf_sync'])assert.match(liveProofWorkflow,new RegExp('id: '+id));
+  assert.ok(liveProofWorkflow.includes("if: always() && steps.wait_live.outcome == 'success'"));
+  assert.ok(liveProofWorkflow.includes("LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id || secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}"));
+  assert.ok(liveProofWorkflow.includes("LIVE_REAL_CLASS_OUTCOME: ${{ steps.live_class_retry.outcome }}"));
+  assert.doesNotMatch(liveProofWorkflow,/if:.*steps\.live_class_retry\.outcome == 'success'/);
 });
 
-test('recitation defaults and live assessment use a surah seeded in the Quran catalogue',()=>{
+test('live lesson assessment reads the applied same-session scores without a second write',()=>{
  assert.equal((app.match(/useState\('سورة الفاتحة'\)/g)||[]).length,2);
  assert.doesNotMatch(app,/useState\('سورة البقرة'\)/);
- assert.match(liveLessonAssessmentProof,/getByLabel\(\/السورة\|Surah\/\)/);
- assert.match(liveLessonAssessmentProof,/fill\('الفاتحة'\)/);
- assert.match(liveLessonAssessmentProof,/fill\('الآيات ١–٥'\)/);
+ assert.match(liveLessonAssessmentProof,/classProofPath/);
+ assert.match(liveLessonAssessmentProof,/assessment\.sessionId!==session\.id/);
+ assert.match(liveLessonAssessmentProof,/assessment\.operationId/);
+ assert.match(liveLessonAssessmentProof,/assessment\.learningRecordId/);
+ assert.match(liveLessonAssessmentProof,/assessment\.assessmentId/);
+ assert.match(liveLessonAssessmentProof,/selects\.count\(\)!==4/);
+ assert.match(liveLessonAssessmentProof,/write:'none'/);
+ assert.doesNotMatch(liveLessonAssessmentProof,/Save recitation result/);
 });
 
 test('admin lesson detail proves read-only meeting status without a join link',()=>{
@@ -237,13 +245,16 @@ test('admin lesson detail proves read-only meeting status without a join link',(
  assert.match(liveAssessment,/role\.key==='admin'&&!facts\.adminReadOnly/);
 });
 
-test('live homework assignment is explicitly tied to the same session as its recitation assessment',()=>{
- assert.match(liveClassProof,/const homeworkTitle='واجب متابعة سورة الفاتحة — '\+created\.id\+' — '\+randomUUID\(\)/);
+test('live homework assignment is session-linked and retries reuse the persisted assignment',()=>{
+ assert.match(liveClassProof,/homeworkTitle='واجب متابعة سورة الفاتحة — '\+created\.id\+' — '\+randomUUID\(\)/);
+ assert.match(liveClassProof,/findExistingHomeworkForSession\(teacherRestRequestContext,studentIdentity\.personId,teacherIdentity\.personId,created\.id\)/);
  assert.match(liveClassProof,/savedHomeworkRow\.title\.includes\(created\.id\)/);
  assert.match(liveClassProof,/readHomeworkAssignment\(studentRestRequestContext,\{id:savedHomeworkRow\.id,title:homeworkTitle/);
  assert.match(liveClassProof,/homeworkAssignment=\{[^\n]*sessionId:created\.id/);
  assert.match(liveClassProof,/studentHomeworkRlsReadback=\{[^\n]*sessionId:created\.id/);
  assert.match(liveClassProof,/learningRecordId:evidence\.teacher\.assessment\.learningRecordId/);
+ assert.match(liveClassProof,/reusedExistingAssignment:reusedExistingHomework/);
+ assert.match(liveClassProof,/findExistingAppliedRecitation/);
 });
 
 test('authenticated lesson lifecycle never reports local-only start/finish as saved',()=>{

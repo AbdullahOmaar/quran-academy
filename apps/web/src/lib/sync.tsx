@@ -368,21 +368,45 @@ export async function uploadAccountMedia(kind: ProfileMediaKind, file: File): Pr
   return data.signedUrl
 }
 
+function isTransientSupabaseFailure(error: any): boolean {
+  const status = Number(error?.status ?? error?.statusCode ?? error?.cause?.status)
+  const code = String(error?.code ?? error?.cause?.code ?? '').toUpperCase()
+  const name = error?.name ?? error?.cause?.name
+  const message = String(error?.message ?? error?.cause?.message ?? error ?? '')
+  return ['AbortError', 'TimeoutError'].includes(name) || [408, 425, 429, 500, 502, 503, 504].includes(status)
+    || ['PGRST003', '57014'].includes(code)
+    || /timeout|timed out|temporarily unavailable|failed to fetch|fetch failed|network error|socket hang up|context deadline exceeded|context canceled/i.test(message)
+}
+
+async function withTransientSupabaseRetry(operation: () => PromiseLike<any>): Promise<any> {
+  const delays = [350]
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const result: any = await operation()
+      if (!result?.error) return result
+      if (!isTransientSupabaseFailure(result.error) || attempt === delays.length) throw result.error
+    } catch (error) {
+      if (!isTransientSupabaseFailure(error) || attempt === delays.length) throw error
+    }
+    await new Promise(resolve => setTimeout(resolve, delays[attempt]))
+  }
+}
+
 async function resolveAcademyIdentity(supabase: any, authUser: { id: string; email?: string | null }, config: SyncConfig): Promise<AcademyAuthIdentity> {
-  const { data: profile, error: profileError } = await supabase
+  const { data: profile, error: profileError } = await withTransientSupabaseRetry(() => supabase
     .from('profiles')
     .select('id,full_name')
     .eq('id', authUser.id)
-    .maybeSingle()
+    .maybeSingle())
   if (profileError || !profile?.full_name) throw new Error(localized(localized('تعذر تحميل ملف الحساب الأكاديمي.','Could not load the academy account profile.'),'Could not load the academy account profile.'))
 
-  const { data: membership, error: membershipError } = await supabase
+  const { data: membership, error: membershipError } = await withTransientSupabaseRetry(() => supabase
     .from('academy_memberships')
     .select('id,role,is_active')
     .eq('academy_id', config.academyId)
     .eq('user_id', authUser.id)
     .eq('is_active', true)
-    .maybeSingle()
+    .maybeSingle())
   if (membershipError || !membership?.id || !membership.is_active) throw new Error(localized(localized('هذا الحساب غير مرتبط بعضوية نشطة في الأكاديمية.','This account is not linked to an active academy membership.'),'This account is not linked to an active academy membership.'))
 
   const role = membership.role === 'owner' || membership.role === 'admin' ? 'admin' : membership.role
@@ -393,12 +417,12 @@ async function resolveAcademyIdentity(supabase: any, authUser: { id: string; ema
   let personId = authUser.id
   if (role === 'student' || role === 'teacher') {
     const table = role === 'student' ? 'students' : 'teachers'
-    const { data: person, error: personError } = await supabase
+    const { data: person, error: personError } = await withTransientSupabaseRetry(() => supabase
       .from(table)
       .select('id')
       .eq('academy_id', config.academyId)
       .eq('membership_id', membership.id)
-      .maybeSingle()
+      .maybeSingle())
     if (personError || !person?.id) throw new Error(localized(localized('ملف الدور الأكاديمي غير مكتمل؛ تواصل مع إدارة الأكاديمية.','The academy role profile is incomplete. Contact the academy administration.'),'The academy role profile is incomplete. Contact the academy administration.'))
     personId = person.id
   }
@@ -617,10 +641,16 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
   activeTypedFlush = (async () => {
     const config = readConfig()
     if (!config) return { state: 'not_configured' as const, message: localized(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'),'Cloud sync is not configured.') }
+    const pendingBeforeAuth = readTypedOutbox()
+    const idle = { state: 'idle' as const, message: localized('لا توجد عمليات معلقة؛ المزامنة غير مؤكدة.','No pending work; sync unconfirmed.') }
+    const waitingForAuth = { state: 'waiting_for_auth' as const, message: localized('سجّل الدخول أولًا.','Sign in first.') }
+    if (!activeAuthUserId) return pendingBeforeAuth.length ? waitingForAuth : idle
+    if (!pendingBeforeAuth.some(item => item.authUserId === activeAuthUserId)) return idle
+
     const supabase = getClient(config)
     const { data: { user }, error: authError } = await supabase.auth.getUser()
     if (authError) return { state: 'error' as const, message: authError.message }
-    if (!user) return { state: 'waiting_for_auth' as const, message: localized(localized('سجّل الدخول بحساب أكاديمي حقيقي لإرسال العمليات.','Sign in with a real academy account to send operations.'),'Sign in with a real academy account to send operations.') }
+    if (!user) return waitingForAuth
     // A flush belongs to the account that started it. Abort if logout or account
     // switching happened while getUser() was resolving.
     if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
@@ -694,20 +724,20 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
       writeTypedOutbox(items)
     }
 
-    if (needsWorkerKick && items.some(item => item.authUserId === user.id)) {
+    if (needsWorkerKick) {
       if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
       // The browser never receives the worker secret. This authenticated Edge Function
       // checks the caller's active membership and own queued operation, then invokes
       // the secret-protected worker from the server.
       try {
-        await supabase.functions.invoke('trigger-offline-operations', { body: { limit: 20 } })
+        await supabase.functions.invoke('trigger-offline-operations', { body: { clientOperationIds: owned.map(item => item.operation.id) } })
       } catch {
         // Keep the operation pending. A later flush retries; queue insertion is not success.
       }
       if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
 
       const refreshedItems: PendingTypedOperation[] = []
-      for (const item of items.filter(current => current.authUserId === user.id)) {
+      for (const item of owned) {
         const { data: latest, error: refreshError } = await supabase.from('offline_operations')
           .select('status,last_error_message,error_message,next_attempt_at,lease_expires_at')
           .eq('academy_id', config.academyId)
@@ -743,7 +773,7 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
     if (remaining.length) return { state: 'pending' as const, message: localized('العمليات في انتظار تأكيد الخادم.','Operations are waiting for server confirmation.') }
     return hadOwnedOperations
       ? { state: 'synced' as const, message: localized(localized('أكدت المعالجة الخلفية تطبيق كل العمليات التي كانت معلقة على هذا الجهاز.','The background processor confirmed that all operations pending on this device were applied.'),'The background processor confirmed that all operations pending on this device were applied.') }
-      : { state: 'idle' as const, message: localized(localized('لا توجد عمليات معلقة لإرسالها؛ هذا لا يؤكد أن كل بيانات الأكاديمية متزامنة.','There are no pending operations to send. This does not confirm that all academy data is synchronized.'),'There are no pending operations to send. This does not confirm that all academy data is synchronized.') }
+      : idle
   })().finally(() => {
     activeTypedFlush = null
     if (flushTypedOutboxAgain) {
@@ -891,7 +921,9 @@ export async function signInAcademy(email: string, password: string): Promise<Ac
   const config = readConfig()
   if (!config) throw new Error(localized('تسجيل الدخول الأكاديمي الحقيقي غير مهيأ على هذه البيئة.','Real academy sign-in is not configured in this environment.'))
   const supabase = getClient(config)
+  // Password grants are stateful: never retry automatically after a timeout or canceled response.
   const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+  if (error && isTransientSupabaseFailure(error)) throw new Error(localized('تعذر تسجيل الدخول مؤقتًا.','Sign-in unavailable.'))
   if (error || !data.user) throw new Error(localized('البريد الإلكتروني أو كلمة المرور غير صحيحة.','The email or password is incorrect.'))
   let identity: AcademyAuthIdentity
   try {
@@ -903,8 +935,7 @@ export async function signInAcademy(email: string, password: string): Promise<Ac
   }
   activeAuthUserId = identity.authUserId
   lastAuthError = null
-  await flushLocalOutbox()
-  await flushTypedOutbox()
+  // SyncIndicator starts the outbox after the authenticated workspace mounts, avoiding a login-time request burst.
   return identity
 }
 
@@ -940,12 +971,14 @@ export async function restoreAcademySession(): Promise<AcademyAuthIdentity | nul
   const config = readConfig()
   if (!config) return null
   const supabase = getClient(config)
-  const { data, error } = await supabase.auth.getUser()
+  const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+  if (sessionError || !session?.user) return null
+  const { data, error } = await withTransientSupabaseRetry(() => supabase.auth.getUser())
   if (error || !data.user) return null
   try {
     const identity = await resolveAcademyIdentity(supabase, data.user, config)
     activeAuthUserId = identity.authUserId
-    void flushTypedOutbox()
+    // SyncIndicator owns the post-restore outbox flush after the workspace mounts.
     return identity
   } catch {
     activeAuthUserId = null
@@ -974,10 +1007,10 @@ export function SyncIndicator() {
       syncing = true
       try {
         await flushLocalOutbox()
-        await flushTypedOutbox()
-        // Other authenticated devices refresh their normalized workspace snapshot
-        // through this signal; the event carries no data and cannot bypass RLS.
-        window.dispatchEvent(new Event('ward-workspace-refresh'))
+        const typed = await flushTypedOutbox()
+        // Refresh this tab after a real worker-applied change, not on an idle queue
+        // check. Other devices retain the bounded 60-second refresh and focus refresh.
+        if (typed.state === 'synced') window.dispatchEvent(new Event('ward-workspace-refresh'))
       } finally {
         syncing = false
       }
@@ -1012,11 +1045,9 @@ export async function loadAcademyFinance(people:Array<{id:string;name:string}>):
  const {client,academyId}=getFinanceContext()
  const {data:{user},error:authError}=await client.auth.getUser()
  if(authError||!user)throw new Error(localized(localized('سجّل الدخول لعرض الفواتير.','Sign in to view invoices.'),'Sign in to view invoices.'))
- const [{data:invoices,error},{data:proofs,error:proofError},{data:payments,error:paymentsError}]=await Promise.all([
-  client.from('invoices').select('id,student_id,amount,currency,due_on,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(500),
-  client.from('payment_submissions').select('id,invoice_id,amount,method,reference,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(1000),
-  client.from('payments').select('invoice_id,amount,reversed_amount,currency').eq('academy_id',academyId).limit(2000)
- ])
+ const {data:invoices,error}=await client.from('invoices').select('id,student_id,amount,currency,due_on,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(500);
+ const {data:proofs,error:proofError}=await client.from('payment_submissions').select('id,invoice_id,amount,method,reference,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(1000);
+ const {data:payments,error:paymentsError}=await client.from('payments').select('invoice_id,amount,reversed_amount,currency').eq('academy_id',academyId).limit(2000);
  if(error)throw new Error(error.message||localized(localized('تعذر تحميل الفواتير.','Could not load invoices.'),'Could not load invoices.'))
  if(proofError)throw new Error(proofError.message||localized(localized('تعذر تحميل إثباتات الدفع.','Could not load payment proofs.'),'Could not load payment proofs.'))
  if(paymentsError)throw new Error(paymentsError.message||localized(localized('تعذر تحميل المدفوعات المسجلة.','Could not load recorded payments.'),'Could not load recorded payments.'))
@@ -1151,21 +1182,19 @@ export * from './sync-public'
 
 export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSnapshot>{
  const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
- const supabase=getClient(config);const {data:{user},error:authError}=await supabase.auth.getUser();
- if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
+ const supabase=getClient(config);const {data:{session}}=await supabase.auth.getSession();
+ if(!session)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
  const q=(table:string,columns:string)=>supabase.from(table).select(columns).eq('academy_id',config.academyId);
- const [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews,postponements,academy]=await Promise.all([
-  supabase.rpc('academy_visible_people',{p_academy_id:config.academyId}),
-  q('halaqat','id,name,teacher_id,capacity,is_active'),
-  q('enrollments','id,student_id,halaqa_id,status,starts_on,ends_on'),
-  q('sessions','id,halaqa_id,student_id,teacher_id,title,mode,status,starts_at,ends_at,meeting_provider'),
-  q('attendance','id,session_id,student_id,status,marked_at'),
-  q('learning_records','id,student_id,teacher_id,session_id,record_type,surah_from,ayah_from,surah_to,ayah_to,notes,homework,created_at,approval_status'),
-  q('recitation_assessments','id,learning_record_id,student_id,teacher_id,overall_score,memorization_score,tajweed_score,fluency_score,focus_score,strengths,improvement_notes,homework,created_at'),
-  q('teacher_reviews','id,teacher_id,student_id,session_id,rating,comment,is_visible,created_at'),
-  q('postponement_requests','id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at'),
-  supabase.schema('quran_academy').from('academies').select('timezone').eq('id',config.academyId).single()
- ]);
+ const directory=await supabase.rpc('academy_visible_people',{p_academy_id:config.academyId});
+ const halaqat=await q('halaqat','id,name,teacher_id,capacity,is_active');
+ const enrollments=await q('enrollments','id,student_id,halaqa_id,status,starts_on,ends_on');
+ const sessions=await q('sessions','id,halaqa_id,student_id,teacher_id,title,mode,status,starts_at,ends_at,meeting_provider');
+ const attendance=await q('attendance','id,session_id,student_id,status,marked_at');
+ const learning=await q('learning_records','id,student_id,teacher_id,session_id,record_type,surah_from,ayah_from,surah_to,ayah_to,notes,homework,created_at,approval_status');
+ const assessments=await q('recitation_assessments','id,learning_record_id,student_id,teacher_id,overall_score,memorization_score,tajweed_score,fluency_score,focus_score,strengths,improvement_notes,homework,created_at');
+ const teacherReviews=await q('teacher_reviews','id,teacher_id,student_id,session_id,rating,comment,is_visible,created_at');
+ const postponements=await q('postponement_requests','id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at');
+ const academy=await supabase.schema('quran_academy').from('academies').select('timezone').eq('id',config.academyId).single();
  for(const result of [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews,postponements,academy])if(result.error)throw new Error(result.error.message);
  const academyTimezone=String(academy.data?.timezone||'').trim()||DEFAULT_ACADEMY_TIMEZONE;
  const academyDateTime=(value:string)=>{

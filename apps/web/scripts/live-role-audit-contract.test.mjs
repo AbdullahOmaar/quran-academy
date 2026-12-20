@@ -7,6 +7,8 @@ const desktop = read('./live-g3-desktop-english.mjs');
 const liveHome = read('./live-home-390.mjs');
 const workflow = read('../../../.github/workflows/live-production-role-mushaf.yml');
 const filledDemoWorkflow = read('../../../.github/workflows/live-filled-demo-390.yml');
+const osMushafWorkflow = read('../../../.github/workflows/os213-215-live-mushaf.yml');
+const manualDemoWorkflow = read('../../../.github/workflows/live-demo-proof.yml');
 const buildWorkflow = read('../../../.github/workflows/typescript-build.yml');
 const plans = read('../src/PlansAdmin.tsx');
 const app = read('../src/App.tsx');
@@ -36,11 +38,15 @@ test('desktop drawer CI captures 1440px evidence', () => {
   includesAll(step, ['node scripts/live-g3-desktop-english.mjs', 'LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173'], 'desktop CI step');
   assert.ok(buildWorkflow.includes('apps/web/artifacts/g3-live-desktop-english/'));
 });
-test('post-deploy checks require exact commit and persisted owner-blocker evidence', () => {
+test('live production checks require exact commit and fail-closed authenticated evidence', () => {
   assert.ok(filledDemoWorkflow.includes('LIVE_EXPECTED_COMMIT: ${{ github.event.workflow_run.head_sha }}'));
   const sharedAccountConcurrency = 'wird-live-production-qa-shared-accounts';
-  assert.ok(workflow.includes(`group: ${sharedAccountConcurrency}`) && filledDemoWorkflow.includes(`group: ${sharedAccountConcurrency}`), 'all live authenticated role workflows must serialize globally because they share demo accounts');
-  includesAll(workflow, ['apps/web/artifacts/live-mushaf-390/summary.json', 'apps/web/artifacts/live-production-readiness', "mushafEvidence?.status === 'passed'", "mushafEvidence?.status === 'blocked_missing_owner_managed_credentials'", 'failed_or_no_evidence', 'adminPricingOutcome', 'passed_with_owner_blocker', 'requiredPass && optionalEvidenceValid'], 'Mushaf evidence contract');
+  assert.ok([workflow, filledDemoWorkflow, manualDemoWorkflow].every(source => source.includes(`group: ${sharedAccountConcurrency}`)), 'all browser workflows using shared demo identities must serialize globally');
+  assert.ok(!osMushafWorkflow.includes('concurrency:'), 'static OS Mushaf build and contract checks must not occupy the shared live-account lock');
+  assert.ok(workflow.includes('cancel-in-progress: false'), 'never cancel an in-flight shared-account write');
+  assert.doesNotMatch(workflow,/if:.*steps\.pr_preview\.outcome/);
+  includesAll(workflow, ['apps/web/artifacts/live-mushaf-390/summary.json', 'apps/web/artifacts/live-production-readiness', "mushafEvidence?.status === 'passed'", 'failed_or_no_evidence', 'adminPricingOutcome', 'requiredPass'], 'Mushaf evidence contract');
+  assert.ok(!workflow.includes('optionalEvidenceValid') && !workflow.includes('BLOCKED-OWNER') && !workflow.includes('deferred_until_deploy'), 'all live evidence must be mandatory and fully proven');
   assert.ok(!workflow.includes('process.env.MUSHAF_OUTCOME'));
 });
 test('pricing and Bottom Sheet constraints remain intact', () => {
@@ -85,11 +91,60 @@ test('post-deploy role, Bottom Sheet and lesson checks run independently and all
   includesAll(matrix, ['const restoredCard = page.locator(\'.person-profile-card\').first()', "await accountActions.waitFor({ state: 'visible', timeout: 5000 })", "details?.open && details.querySelector('.person-username-editor') && details.querySelector('.person-actions')", 'accountActions.evaluate(element => element.open)'], 'admin profile return rehydrates available account actions without requiring private email data');
   includesAll(bottomSheetMatrix, ["authenticationModes[role.key]='authenticated_supabase'", "authenticationModes[role.key]='BLOCKED-OWNER'", "response.url().includes('/auth/v1/token')", "await logout(page)"], 'live Bottom Sheet matrix separates authenticated proof from UI-only fallback');
   assert.ok(bottomSheetMatrix.includes('.demo-access button') && bottomSheetMatrix.includes('UI-only Bottom Sheet checks continue'), 'missing owner credentials must be explicit while allowing UI geometry coverage');
-  includesAll(workflow, ["id: wait_live", "if: always() && steps.wait_live.outcome == 'success'", 'LIVE_LESSON_ASSESSMENT_OUTCOME', 'LIVE_REAL_CLASS_OUTCOME', "steps.live_real_class.outcome == 'success'", "outcomes.real_class === 'success'", "outcomes.live_lesson_assessment === 'success'", "outcomes.mushaf_sync === 'success'", "outcomes.role_screen_matrix === 'success'", "outcomes.bottom_sheets === 'success'", "outcomes.authenticated_role_sessions === 'success'"], 'strict independent live outcomes gate');
-  assert.ok(workflow.indexOf('Schedule a fresh authenticated class') < workflow.indexOf('Run authenticated live lesson and recitation assessment') && workflow.indexOf('Run authenticated live lesson and recitation assessment') < workflow.indexOf('Prove same Quran word sync'), 'lesson detail assessment and Mushaf checks must consume the freshly scheduled real class');
-  includesAll(workflow, ['id: live_session_id', "evidence?.sessionId", 'LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id }}'], 'downstream live lesson and Mushaf proofs are pinned to the exact fresh class');
+  includesAll(workflow, ["id: wait_live", "if: always() && steps.wait_live.outcome == 'success'", 'LIVE_LESSON_ASSESSMENT_OUTCOME', 'LIVE_REAL_CLASS_OUTCOME', "outcomes.real_class === 'success'", "outcomes.live_lesson_assessment === 'success'", "outcomes.mushaf_sync === 'success'", "outcomes.role_screen_matrix === 'success'", "outcomes.bottom_sheets === 'success'", "outcomes.authenticated_role_sessions === 'success'"], 'strict independent live outcomes gate');
+  assert.ok(workflow.indexOf('Schedule or reuse one authenticated class') < workflow.indexOf('Repeat live class proof and assert idempotent reuse') && workflow.indexOf('Repeat live class proof and assert idempotent reuse') < workflow.indexOf('Verify authenticated live lesson and already-applied assessment') && workflow.indexOf('Verify authenticated live lesson and already-applied assessment') < workflow.indexOf('Prove same Quran word sync'), 'read-only lesson assessment and Mushaf checks must consume the same authenticated class');
+  assert.ok(workflow.includes('name: Repeat live class proof and assert idempotent reuse without duplicate rows'));
+  includesAll(workflow, ['id: live_class_retry', "if: always() && steps.wait_live.outcome == 'success'", "const baseline = first.status === 'passed' ? first : second", "retry.adminReusedStartableSession === true", "retry.teacher?.attendance?.reusedExistingAppliedReceipt === true", "retry.teacher?.assessment?.reusedExistingAppliedReceipt === true", "retry.homeworkAssignment?.reusedExistingAssignment === true", 'id: live_session_id', "idempotency?.status !== 'passed'", "evidence?.status !== 'passed'", "fs.appendFileSync(process.env.GITHUB_OUTPUT, `session_id=${sessionId}\\n`)", 'LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id || secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}'], 'downstream live lesson and Mushaf proofs are pinned after a complete, idempotently reused applied class and cannot be skipped');
   includesAll(liveLesson, ['const requestedSessionId=process.env.LIVE_DEMO_MUSHAF_SESSION_ID?.trim()', "if(!requestedSessionId)fail(", 'row?.id===requestedSessionId'], 'live lesson evidence is pinned to the newly scheduled class ID');
-  includesAll(liveRealClass, ['سورة الفاتحة', "startsWith('متابعة حفظ سورة ')", "includes(' — وِرد أكاديمي — ')", 'async function waitForAppliedAction', "kind==='attendance.mark'", "kind==='recitation.submit'", 'attendanceOperationId', 'recitationOperationId', 'serverReadback:true', 'reusableSession', 'reuseProbe', 'reuseProbe.serverRows', 'reuseProbe.matchingDemoRows', "pages.admin.on('request',request=>", 'Attach both role listeners before login:', "pages.teacher.on('request',request=>", "if(!(await sheet.evaluate(element=>element.open)))await sheet.locator(':scope > summary').click()", "request.url().includes('/rest/v1/')", "request.url().includes('/rest/v1/offline_operations')", "endpoint.searchParams.set('starts_at','lte.'", 'capturedScheduleOperationId=reusableSession.client_operation_id', 'nextAvailableSlot', 'delayMs>15*60*1000', 'refusing to create another future booking', 'adminAcademyTimezoneResponse', "response.url().includes('/rest/v1/academies?')", "await pages.admin.waitForFunction(()=>{", "state?.classList.contains('is-error')", 'return !state;', 'reusedExistingAppliedReceipt:true', "row.marked_by===teacherUserId", 'existingAttendance.client_operation_id', "await attendanceSheet.locator(':scope > summary').press('Enter')", 'attendance sheet is portaled above the page while open', 'Attach both role listeners before login:', "pages.teacher.on('request',request=>", "pages.admin.on('request',request=>", "await Promise.all([login('admin'),login('teacher'),login('student')])", "await waitForRoleSession(pages.teacher,'teacher',title);", 'maxDurationMinutes=45', 'minDurationMinutes=15', 'candidate+durationMinutes*60000>interval.start'], 'live class requires separate applied worker receipts, normalized attendance/assessment rows, reuse of an already-applied startable demo class, and a conflict-free fallback slot');
+  includesAll(liveRealClass, ['سورة الفاتحة', "startsWith('متابعة حفظ سورة ')", "includes(' — وِرد أكاديمي — ')", 'async function waitForAppliedAction', "kind==='attendance.mark'", "kind==='recitation.submit'", 'attendanceOperationId', 'recitationOperationId', 'serverReadback:true', 'reusableSession', 'reuseProbe', 'reuseProbe.serverRows', 'reuseProbe.matchingDemoRows', "pages.admin.on('request',request=>", 'Attach both role listeners before login:', "pages.teacher.on('request',request=>", "if(!(await sheet.evaluate(element=>element.open)))await sheet.locator(':scope > summary').click()", "request.url().includes('/rest/v1/')", "request.url().includes('/rest/v1/offline_operations')", "endpoint.searchParams.set('starts_at','lte.'", 'capturedScheduleOperationId=reusableSession.client_operation_id', 'nextAvailableSlot', 'delayMs>15*60*1000', 'refusing to create another future booking', 'adminAcademyTimezoneResponse', "response.url().includes('/rest/v1/academies?')", "await pages.admin.waitForFunction(()=>{", "state?.classList.contains('is-error')", 'return !state;', 'reusedExistingAppliedReceipt:true', "row.marked_by===teacherUserId", 'existingAttendance.client_operation_id', "await attendanceSheet.locator(':scope > summary').press('Enter')", 'attendance sheet is portaled above the page while open', 'Attach both role listeners before login:', "pages.teacher.on('request',request=>", "pages.admin.on('request',request=>", "const adminIdentity=await login('admin');", "const teacherIdentity=await login('teacher');", "const studentIdentity=await login('student');", "await waitForRoleSession(pages.teacher,'teacher',title);", 'maxDurationMinutes=45', 'minDurationMinutes=15', 'candidate+durationMinutes*60000>interval.start'], 'live class requires separate applied worker receipts, normalized attendance/assessment rows, reuse of an already-applied startable demo class, and a conflict-free fallback slot');
   const sheetsStep = workflow.split('      - name: Audit interactive Bottom Sheets')[1]?.split('      - name: Prove same Quran word sync')[0] || '';
   includesAll(sheetsStep, ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_ADMIN_EMAIL'], 'Bottom Sheet workflow role credentials');
+});
+
+
+
+test('workspace refresh uses the local Auth session instead of revalidating /user', () => {
+  const snapshotStart = syncClient.indexOf('export async function loadAcademyWorkspaceSnapshot');
+  const snapshotEnd = syncClient.indexOf('export type AcademyProfileSocial', snapshotStart);
+  const snapshotSource = syncClient.slice(snapshotStart, snapshotEnd);
+  assert.ok(snapshotSource.includes('supabase.auth.getSession()'), 'workspace refresh reads the locally stored session');
+  assert.ok(!snapshotSource.includes('supabase.auth.getUser()'), 'workspace refresh must not add an Auth network request on every refresh');
+  assert.ok(snapshotSource.includes("supabase.rpc('academy_visible_people'"), 'the server-side visibility RPC remains the source of visible people');
+});
+
+test('idle sync ticks avoid Auth lookups and full workspace refreshes', () => {
+  const flushStart = syncClient.indexOf('export function flushTypedOutbox()');
+  const flushEnd = syncClient.indexOf('/** Read the existing worker receipt', flushStart);
+  const flushSource = syncClient.slice(flushStart, flushEnd);
+  const idleGuard = flushSource.indexOf('if (!pendingBeforeAuth.some(item => item.authUserId === activeAuthUserId)) return idle');
+  const authLookup = flushSource.indexOf('supabase.auth.getUser()');
+  assert.ok(idleGuard >= 0 && authLookup > idleGuard, 'an empty account-scoped outbox must return before calling Supabase Auth');
+
+  const indicatorStart = syncClient.indexOf('export function SyncIndicator()');
+  const indicatorSource = syncClient.slice(indicatorStart);
+  assert.ok(indicatorSource.includes("if (typed.state === 'synced') window.dispatchEvent(new Event('ward-workspace-refresh'))"), 'workspace refresh is emitted only after a worker-confirmed application');
+  assert.ok(indicatorSource.includes('window.setInterval(() => { void sync() }, 15000)'), 'outbox delivery retains its bounded retry cadence');
+});
+
+test('transient Supabase identity reads retry; password-grant sign-in is never retried automatically', () => {
+  includesAll(syncClient, [
+    'function isTransientSupabaseFailure',
+    'async function withTransientSupabaseRetry',
+    "['PGRST003', '57014'].includes(code)",
+    ".from('profiles')",
+    ".from('academy_memberships')",
+    ".from(table)",
+    'if (!isTransientSupabaseFailure(result.error) || attempt === delays.length) throw result.error'
+  ], 'bounded transient identity-read retry contract');
+  const signInStart = syncClient.indexOf('export async function signInAcademy');
+  const signInEnd = syncClient.indexOf('export type AcademyMemberInvite', signInStart);
+  const signInSource = syncClient.slice(signInStart, signInEnd);
+  assert.ok(signInSource.includes('supabase.auth.signInWithPassword({ email: email.trim(), password })'));
+  assert.ok(!signInSource.includes('withTransientSupabaseRetry'), 'password-grant requests must not be replayed after a canceled response');
+  assert.ok(signInSource.includes('isTransientSupabaseFailure(error)') && signInSource.includes('Sign-in unavailable.'));
+  assert.ok(!syncClient.includes('supabaseFetchWithTimeout') && !syncClient.includes('AbortSignal.timeout(10000)'));
+  assert.ok(syncClient.includes('await withTransientSupabaseRetry(() => supabase.auth.getUser())'), 'read-only session identity validation retains bounded recovery');
+  assert.ok(syncClient.includes("if (profileError || !profile?.full_name)"));
+  assert.ok(syncClient.includes("if (membershipError || !membership?.id || !membership.is_active)"));
+  assert.ok(syncClient.includes("if (personError || !person?.id)"));
 });

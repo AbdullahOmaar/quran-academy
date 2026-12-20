@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: wird-authenticated-production-demo-proof
+  group: wird-live-production-qa-shared-accounts
   cancel-in-progress: false
 
 jobs:

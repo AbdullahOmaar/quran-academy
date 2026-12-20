@@ -10,9 +10,6 @@ on:
 permissions:
   contents: read
   pull-requests: read
-concurrency:
-  group: os213-215-live-mushaf-${{ github.ref }}-${{ github.sha }}
-  cancel-in-progress: false
 jobs:
   validate:
     runs-on: ubuntu-24.04

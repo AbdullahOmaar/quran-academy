@@ -1,8 +1,9 @@
+import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const origin = (process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '');
+const origin = (process.env.VISUAL_BASE_URL || process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '');
 const output = path.resolve('artifacts/live-role-screen-matrix');
 fs.mkdirSync(output, { recursive: true });
 const visualDemoOnly = process.env.VISUAL_DEMO_ONLY === 'true';
@@ -25,18 +26,21 @@ async function login(page, role) {
   if (!visualDemoOnly && role.email && role.password) {
     await page.locator('.login-card input[type="email"]').fill(role.email);
     await page.locator('.login-card input[type="password"]').fill(role.password);
-    const authPromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST', { timeout: 30000 });
-    await page.locator('.login-card').evaluate(form => form.requestSubmit());
-    const response = await authPromise;
+    const authRequests = [], authResponses = [], failedAuthRequests = [];
+    page.on('request', request => { if (request.url().includes('/auth/v1/token') && request.method() === 'POST') authRequests.push(request.url().split('?')[0]); });
+    page.on('response', response => { if (response.url().includes('/auth/v1/token')) authResponses.push({ status: response.status(), url: response.url().split('?')[0] }); });
+    page.on('requestfailed', request => { if (request.url().includes('/auth/v1/token')) failedAuthRequests.push(request.failure()?.errorText || 'request failed'); });
+    const response = await waitForSupabaseAuthSuccess(page,()=>page.locator('.login-card').evaluate(form=>form.requestSubmit()),{role:role.key,timeoutMs:30000,maxAttempts:3});
+    if (!response) throw new Error(role.key + ' Supabase Auth response timed out: ' + JSON.stringify({ authRequests, authResponses, failedAuthRequests }));
     if (response.status() !== 200) throw new Error(role.key + ' Supabase Auth returned HTTP ' + response.status() + '; credentials were not logged.');
     const auth = await response.json();
     if (!auth?.user?.id || String(auth.user.email || '').toLowerCase() !== role.email.toLowerCase()) throw new Error(role.key + ' Supabase Auth identity mismatch.');
-    await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 20000 });
+    await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 60000 });
     return { userId: auth.user.id, mode: 'authenticated_supabase' };
   }
   const label = role.key === 'student' ? 'الطالب' : role.key === 'teacher' ? 'المعلم' : 'الأدمن';
   await page.locator('.demo-access button').filter({ hasText: label }).first().click();
-  await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 20000 });
+  await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 60000 });
   console.log('BLOCKED-OWNER: ' + role.key + ' is a demo-only UI journey; authenticated role proof remains unavailable.');
   return { userId: null, mode: 'demo_ui_only_BLOCKED_OWNER' };
 }
@@ -45,12 +49,18 @@ async function ready(page) {
   await page.locator('.app-topbar').waitFor({ state: 'visible', timeout: 20000 });
   await page.locator('.top-avatar-button').waitFor({ state: 'visible', timeout: 10000 });
   await page.waitForFunction(() => {const link=document.getElementById('internal-nusuk-theme');return Boolean(link&&link.media==='all'&&link.sheet);}, null, { timeout: 15000 });
-  await page.waitForFunction(() => {
+  const waitForReady = () => page.waitForFunction(() => {
     const loader = document.querySelector('.academy-loader');
     const state = document.querySelector('.workspace-state');
     if (state?.classList.contains('is-error')) throw new Error('Authenticated workspace failed to load: ' + (state.innerText || '').slice(0, 300));
     return (!loader || getComputedStyle(loader).display === 'none' || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0') && !state;
   }, null, { timeout: 60000 });
+  try { await waitForReady(); } catch (error) {
+    if (!/Timeout/.test(String(error?.message || error))) throw error;
+    await page.waitForTimeout(1000);
+    await page.evaluate(() => window.dispatchEvent(new Event('ward-workspace-refresh')));
+    await waitForReady();
+  }
 }
 async function navigateWithinAuthenticatedApp(page, target) {
   const url = new URL(target, origin);

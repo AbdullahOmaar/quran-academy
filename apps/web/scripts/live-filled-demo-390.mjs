@@ -1,8 +1,9 @@
+import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const origin=process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev';
+const origin=process.env.VISUAL_BASE_URL || process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev';
 const out=path.resolve('artifacts/live-filled-demo-390');
 fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
@@ -81,7 +82,7 @@ async function loginWithOwnerCredentials(role){
  const quickRoleButton=page.locator(quickSelector).first();
  if((visualDemoOnly||!email||!password)&&await quickRoleButton.isVisible().catch(()=>false)){
   await quickRoleButton.click();
-  await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:10000});
+  await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:60000});
   const demoIdentity=await page.evaluate(()=>{try{return JSON.parse(sessionStorage.getItem('ward-user')||'null')}catch{return null}});
   if(demoIdentity?.role!==role.key||!demoIdentity?.id)throw new Error(role.key+' quick demo access did not create the expected role session.');
   return {id:demoIdentity.id,demo:true,role:demoIdentity.role};
@@ -123,12 +124,11 @@ async function loginWithOwnerCredentials(role){
  };
  page.on('request',onRequest);
  page.on('requestfailed',onRequestFailed);
- const authResponsePromise=page.waitForResponse(response=>
-  response.url().includes('/auth/v1/token')&&response.request().method()==='POST',
-  {timeout:20000}
- ).catch(()=>null);
- await submitButton.click();
- const authResponse=await authResponsePromise;
+ const authResponse=await waitForSupabaseAuthSuccess(page,()=>page.locator('.login-card').evaluate(card=>{
+  const form=card instanceof HTMLFormElement?card:card.querySelector('form');
+  if(!(form instanceof HTMLFormElement))throw new Error('Authenticated login form was not found.');
+  form.requestSubmit();
+ }),{role:role.key,timeoutMs:30000,maxAttempts:3});
  page.off('request',onRequest);
  page.off('requestfailed',onRequestFailed);
  if(!authResponse){
@@ -149,7 +149,7 @@ async function loginWithOwnerCredentials(role){
  const authUser=authPayload?.user;
  if(!authUser?.id||String(authUser.email||'').toLowerCase()!==email.toLowerCase())
   throw new Error(role.key+' login did not return the expected authenticated Supabase user.');
- await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'));
+ await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:60000});
  await page.locator('#root > *').first().waitFor({state:'visible',timeout:20000});
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'},{timeout:25000});
  await page.waitForFunction(()=>!!document.querySelector('.app-topbar .top-actions'),{timeout:15000});

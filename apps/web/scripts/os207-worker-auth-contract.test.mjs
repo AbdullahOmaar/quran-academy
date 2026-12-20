@@ -19,10 +19,11 @@ test('worker fails closed when its configured secret is absent or shorter than 3
   assert.match(worker, /return json\(\{ error: 'Worker configuration is incomplete' \}, 503\)/);
 });
 
-test('worker authenticates the dedicated header before accessing service-role credentials', () => {
+test('worker validates the secret API key and then the dedicated OS207 worker secret before database access', () => {
+  assert.match(worker, /withSupabase\(\{ auth: "secret" \}/);
   const auth = position("request.headers.get('x-os207-worker-secret')");
-  const serviceRole = position("Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')");
-  assert.ok(auth < serviceRole, 'service-role credential lookup must follow worker-secret authentication');
+  const database = position("context.supabaseAdmin.schema('quran_academy')");
+  assert.ok(auth < database, 'OS207 worker-secret authentication must precede privileged database access');
   assert.match(worker, /return json\(\{ error: 'Unauthorized' \}, 401\)/);
 });
 
@@ -39,13 +40,12 @@ test('worker claims, applies, and finishes failed operations through trusted RPC
   assert.match(worker, /p_outcome: 'retrying'/);
 });
 
-test('targeted worker claims only requested operation IDs with an atomic compare-and-set lease', () => {
-  assert.match(worker, /Object\.prototype\.hasOwnProperty\.call\(body, 'operationIds'\)/);
-  assert.match(worker, /\.eq\('id', operationId\)/);
-  assert.match(worker, /\.eq\('status', operation\.status\)/);
-  assert.match(worker, /\.eq\('attempt_count', operation\.attempt_count\)/);
-  assert.match(worker, /operationIds\.some\(id => typeof id !== 'string'/);
-  assert.match(worker, /claimed = batch \?\? \[\]/);
+test('worker drains bounded batches through the atomic SECURITY DEFINER claim RPC, without direct table writes', () => {
+  assert.match(worker, /rpc\('claim_offline_operations'/);
+  assert.match(worker, /p_limit: limit/);
+  assert.match(worker, /p_lease_seconds: 90/);
+  assert.match(worker, /const claimed: Array<\{ id: string \}> = batch \?\? \[\]/);
+  assert.doesNotMatch(worker, /\.from\('offline_operations'\)/);
 });
 
 
@@ -63,13 +63,26 @@ test('authenticated trigger verifies JWT, active membership and own queued opera
   assert.match(trigger, /\.eq\("created_by", callerId\)/);
   assert.match(trigger, /\.in\("status", \["queued", "retrying", "processing"\]\)/);
   assert.match(trigger, /\.order\("created_at", \{ ascending: true \}\)/);
-  assert.match(trigger, /JSON\.stringify\(\{ operationIds: \[readyOperation\.id\] \}\)/);
+  assert.match(trigger, /JSON\.stringify\(\{ limit: 50 \}\)/);
 });
 
 test('authenticated trigger keeps the worker secret server-side and invokes only the secret-protected worker', () => {
   assert.match(trigger, /"x-os207-worker-secret": workerSecret/);
-  assert.match(trigger, /apikey: publishableKey/);
+  assert.match(trigger, /apikey: workerApiKey/);
   assert.doesNotMatch(trigger, /SUPABASE_SERVICE_ROLE_KEY|console\.(log|info|warn).*workerSecret/);
   assert.match(trigger, /byteLength < 32/);
   assert.match(trigger, /Access-Control-Allow-Methods/);
+});
+
+
+test('authenticated trigger dispatches only caller-owned requested operations and the browser supplies those IDs', async () => {
+  assert.match(trigger, /hasClientOperationIds/);
+  assert.match(trigger, /clientOperationIds\.some\(\(id: unknown\) => typeof id !== "string"/);
+  assert.match(trigger, /\.in\("client_operation_id", \[\.\.\.new Set\(clientOperationIds\)\]\)/);
+  assert.match(trigger, /\.eq\("created_by", callerId\)/);
+  assert.match(trigger, /JSON\.stringify\(\{ limit: 50 \}\)/);
+  const sync = await readFile(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8');
+  assert.match(sync, /const owned = items\.filter\(item => item\.authUserId === user\.id\)/);
+  assert.match(sync, /owned\.map\(item => item\.operation\.id\)/);
+  assert.match(sync, /clientOperationIds: owned\.map\(item => item\.operation\.id\)/);
 });

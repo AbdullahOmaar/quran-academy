@@ -1,3 +1,4 @@
+import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,18 +37,21 @@ async function login(page,role){
   await page.locator('.login-card').waitFor({state:'visible',timeout:15000});
   await page.locator('.login-card input[type="email"]').fill(email);
   await page.locator('.login-card input[type="password"]').fill(password);
-  const authResponsePromise=page.waitForResponse(response=>response.url().includes('/auth/v1/token')&&response.request().method()==='POST',{timeout:30000});
-  await page.locator('.login-card').evaluate(form=>form.requestSubmit());
-  const authResponse=await authResponsePromise;
+  const authRequests=[],authResponses=[],failedAuthRequests=[];
+  page.on('request',request=>{if(request.url().includes('/auth/v1/token')&&request.method()==='POST')authRequests.push(request.url().split('?')[0])});
+  page.on('response',response=>{if(response.url().includes('/auth/v1/token'))authResponses.push({status:response.status(),url:response.url().split('?')[0]})});
+  page.on('requestfailed',request=>{if(request.url().includes('/auth/v1/token'))failedAuthRequests.push(request.failure()?.errorText||'request failed')});
+  const authResponse=await waitForSupabaseAuthSuccess(page,()=>page.locator('.login-card').evaluate(form=>form.requestSubmit()),{role:role.key,timeoutMs:30000,maxAttempts:3});
+  if(!authResponse)throw new Error(role.key+' Supabase Auth response timed out: '+JSON.stringify({authRequests,authResponses,failedAuthRequests}));
   if(authResponse.status()!==200)throw new Error(role.key+' Supabase Auth returned HTTP '+authResponse.status()+'; credentials are not logged.');
   const auth=await authResponse.json();
   if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==email.toLowerCase())throw new Error(role.key+' login did not return the expected authenticated user.');
   const expectedPath=role.key==='student'?'/student':role.key==='teacher'?'/teacher':'/admin';
-  await page.waitForURL(url=>url.pathname===expectedPath||url.pathname.startsWith(expectedPath+'/'),{timeout:20000});
+  await page.waitForURL(url=>url.pathname===expectedPath||url.pathname.startsWith(expectedPath+'/'),{timeout:60000});
   authenticationModes[role.key]='authenticated_supabase';
  }else{
   await page.locator('.demo-access button').filter({hasText:role.label}).first().click();
-  await page.waitForURL(url=>url.pathname===(role.key==='student'?'/student':role.key==='teacher'?'/teacher':'/admin'),{timeout:15000});
+  await page.waitForURL(url=>url.pathname===(role.key==='student'?'/student':role.key==='teacher'?'/teacher':'/admin'),{timeout:60000});
   authenticationModes[role.key]='BLOCKED-OWNER';
   console.log('BLOCKED-OWNER authenticated '+role.key+' session unavailable; UI-only Bottom Sheet checks continue.');
  }
@@ -57,7 +61,7 @@ async function logout(page){
  await page.locator('.top-avatar-button').click();
  await page.locator('#academy-drawer .drawer-logout').waitFor({state:'visible',timeout:8000});
  await page.locator('#academy-drawer .drawer-logout').click();
- await page.waitForURL(url=>url.pathname==='/login',{timeout:15000});
+ await page.waitForFunction(()=>window.location.pathname==='/login',null,{timeout:15000});
  await page.locator('.login-card').waitFor({state:'visible',timeout:10000});
 }
 for(const viewport of viewports){

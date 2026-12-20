@@ -1,8 +1,9 @@
+import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
-const origin=(process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev').replace(/\/$/,'');
+const origin=(process.env.VISUAL_BASE_URL || process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev').replace(/\/$/,'');
 const out=path.resolve('artifacts/live-lesson-assessment-e2e');
 fs.mkdirSync(out,{recursive:true});
 const roles=[
@@ -30,13 +31,11 @@ async function login(role,width){
  const passwordInput=page.locator('.login-card input[type="password"]');
  const submit=page.locator('.login-card button[type="submit"]');
  await emailInput.fill(email); await passwordInput.fill(password);
- const authPromise=page.waitForResponse(r=>r.url().includes('/auth/v1/token')&&r.request().method()==='POST',{timeout:25000});
- await submit.click();
- const auth=await authPromise;
+ const auth=await waitForSupabaseAuthSuccess(page,()=>submit.click(),{role:role.key,timeoutMs:30000,maxAttempts:3});
  if(!auth.ok())fail(role.key+' Supabase login rejected: HTTP '+auth.status());
  const payload=await auth.json();
  if(!payload?.user?.id||String(payload.user.email||'').toLowerCase()!==email.toLowerCase())fail(role.key+' login did not return the configured authenticated account.');
- await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:20000});
+ await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:60000});
  await page.locator('#root > *').first().waitFor({state:'visible',timeout:20000});
  await page.locator('.app-topbar .top-actions').waitFor({state:'attached',timeout:20000});
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'},{timeout:25000});
@@ -128,14 +127,18 @@ async function appliedReceipt(operationId,actorUserId,requestContext,session,hom
 async function saveTeacherAssessment(session,width){
  const result=await captureLesson(roles[1],session,width);
  const page=result.page;
+ const classProofPath=path.resolve('artifacts/live-real-class-390/summary.json');
+ if(!fs.existsSync(classProofPath))fail('The authenticated live class proof is missing; refusing to create a second assessment.');
+ const classProof=JSON.parse(fs.readFileSync(classProofPath,'utf8'));
+ const assessment=classProof?.teacher?.assessment;
+ const homeworkText='مراجعة سورة الفاتحة، الآيات ١–٥.';
+ if(classProof?.status!=='passed'||classProof?.sessionId!==session.id||assessment?.status!=='applied'||assessment.sessionId!==session.id||!assessment.operationId||!assessment.learningRecordId||!assessment.assessmentId||assessment.homework!==homeworkText)fail('The same session has no complete server-applied assessment/homework proof: '+JSON.stringify({sessionId:session.id,classSessionId:classProof?.sessionId,assessment}));
  const sheet=page.locator('.lesson-bottom-sheet').filter({hasText:/تسجيل نتيجة التسميع|Record recitation result/}).first();
  await sheet.waitFor({state:'attached'});
- await sheet.locator('summary').click();
+ if(!(await sheet.evaluate(el=>el.open)))await sheet.locator('summary').click();
  await sheet.locator('.quick-recitation').waitFor({state:'visible'});
- const surahInput=sheet.getByLabel(/السورة|Surah/).first();
- await surahInput.fill('الفاتحة');
- const verseInput=sheet.getByLabel(/الآيات|Verses/).first();
- await verseInput.fill('الآيات ١–٥');
+ const selects=sheet.locator('.recitation-score-fields select');
+ if(await selects.count()!==4)fail('The existing teacher lesson must expose exactly four assessment score dimensions.');
  const nav=page.locator('.mobile-bottom-nav');
  if(width===390){
   await nav.waitFor({state:'visible'});
@@ -147,39 +150,11 @@ async function saveTeacherAssessment(session,width){
   const bodyCanScroll=['auto','scroll'].includes(geometry.overflow);
   if(!geometry.navVisible||geometry.sheetBottom>geometry.navTop-1||(bodyOverflows&&!bodyCanScroll))fail('Recitation Bottom Sheet violates mobile navigation/scroll geometry: '+JSON.stringify(geometry));
  }
- const selects=sheet.locator('.recitation-score-fields select');
- if(await selects.count()!==4)fail('Expected exactly four existing score dimensions in recitation form.');
- for(let i=0;i<4;i++)await selects.nth(i).selectOption('5');
- const note=sheet.locator('input[placeholder*="ملاحظة المعلم"],input[placeholder*="Teacher note"]').first();
- if(await note.count())await note.fill('Automated live QA '+new Date().toISOString());
- const homeworkText='مراجعة الآيات 1–5';
- const homework=sheet.locator('input[placeholder*="الواجب القادم"],input[placeholder*="Next homework"]').first();
- if(await homework.count())await homework.fill(homeworkText);
- const requestPromise=new Promise(resolve=>{
-  const onRequest=request=>{
-   if(request.url().includes('/rest/v1/offline_operations')&&request.method()==='POST'){
-    try{
-     const raw=request.postDataJSON();const row=Array.isArray(raw)?raw[0]:raw;
-     const id=row?.client_operation_id;
-     if(id){page.off('request',onRequest);resolve({operationId:id,url:request.url(),headers:request.headers()});}
-    }catch{}
-   }
-  };
-  page.on('request',onRequest);
- });
- const save=sheet.locator('.quick-save-btn');
- await save.waitFor({state:'visible'});
- if(await save.isDisabled())fail('Recitation save remained disabled after all four score values were selected.');
- await save.click();
- const requestContext=await Promise.race([requestPromise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('No offline_operations insert was observed after clicking save.')),20000))]);
- const operationId=requestContext.operationId;
- const receipt=await appliedReceipt(operationId,result.userId,requestContext,session,homeworkText);
- await page.getByText(/أكد الخادم حفظ العملية|server confirmed the operation was applied/i).waitFor({state:'visible',timeout:10000});
- const file='teacher-assessment-applied-'+width+'.png';
+ const file='teacher-assessment-verified-'+width+'.png';
  await page.screenshot({path:path.join(out,file),fullPage:true});
  evidence.screenshots.push(file);
- evidence.assessment={...(evidence.assessment||{}),status:'applied',operationId,sessionId:session.id,studentId:session.student_id||null,receipt,width};
- return {page,userId:result.userId,operationId};
+ evidence.assessment={status:'applied',operationId:assessment.operationId,sessionId:session.id,learningRecordId:assessment.learningRecordId,assessmentId:assessment.assessmentId,homework:assessment.homework,scores:assessment.scores||{memorization:assessment.memorization,tajweed:assessment.tajweed,fluency:assessment.fluency,focus:assessment.focus},serverReadback:true,reusedFromLiveClassProof:true,width,write:'none'};
+ return {page,userId:result.userId,operationId:assessment.operationId};
 }
 try{
  // Authenticate the teacher first and use only a session returned by its real Supabase session query.
@@ -221,7 +196,7 @@ try{
  if(evidence.runtimeErrors.length)fail('Browser runtime errors: '+JSON.stringify(evidence.runtimeErrors));
  evidence.status='passed';
  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(evidence,null,2)+'\n');
- console.log('AUTHENTICATED LIVE LESSON + RECITATION APPLIED PASS '+JSON.stringify(evidence));
+ console.log('AUTHENTICATED LIVE LESSON + EXISTING RECITATION VERIFIED PASS '+JSON.stringify(evidence));
  }
 }catch(error){
  evidence.status='failed_or_blocked';

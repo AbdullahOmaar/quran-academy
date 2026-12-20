@@ -1,18 +1,11 @@
 import { createClient } from "npm:@supabase/supabase-js@2.95.0"
 
-const allowedOrigin = Deno.env.get("APP_ORIGIN") || "https://wirdacademy.pages.dev"
-const corsHeaders = {
-  "Access-Control-Allow-Origin": allowedOrigin,
+const configuredOrigin = Deno.env.get("APP_ORIGIN") || "https://wirdacademy.pages.dev"
+const allowedOrigins = new Set([configuredOrigin, "http://127.0.0.1:4173"])
+const baseCorsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
-}
-
-function json(body: Record<string, unknown>, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
-  })
 }
 
 /**
@@ -21,6 +14,22 @@ function json(body: Record<string, unknown>, status = 200) {
  * remains server-side and is never returned to the browser.
  */
 Deno.serve(async (request: Request) => {
+  const origin = request.headers.get("Origin")
+  const originAllowed = !origin || allowedOrigins.has(origin)
+  const corsHeaders = {
+    ...baseCorsHeaders,
+    "Access-Control-Allow-Origin": origin && originAllowed ? origin : configuredOrigin,
+  }
+  const json = (body: Record<string, unknown>, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    })
+  if (origin && !originAllowed) {
+    return request.method === "OPTIONS"
+      ? new Response("Origin not allowed.", { status: 403, headers: corsHeaders })
+      : json({ error: "Origin not allowed." }, 403)
+  }
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders })
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405)
 
@@ -55,27 +64,46 @@ Deno.serve(async (request: Request) => {
     .map((row: { academy_id: string }) => row.academy_id))]
   if (!academyIds.length) return json({ error: "An active academy membership is required." }, 403)
 
-  const { data: pending, error: queueError } = await userClient
+  const body = await request.json().catch(() => ({}))
+  const hasClientOperationIds = Object.prototype.hasOwnProperty.call(body || {}, "clientOperationIds")
+  const clientOperationIds = hasClientOperationIds ? body.clientOperationIds : []
+  if (hasClientOperationIds && (
+    !Array.isArray(clientOperationIds) || clientOperationIds.length < 1 || clientOperationIds.length > 50 ||
+    clientOperationIds.some((id: unknown) => typeof id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))
+  )) return json({ error: "Invalid client operation IDs." }, 400)
+
+  let pendingQuery = userClient
     .from("offline_operations")
-    .select("id,status,next_attempt_at,lease_expires_at,created_at")
+    .select("id,client_operation_id,status,next_attempt_at,lease_expires_at,created_at")
     .eq("created_by", callerId)
     .in("academy_id", academyIds)
     .in("status", ["queued", "retrying", "processing"])
+  if (hasClientOperationIds) pendingQuery = pendingQuery.in("client_operation_id", [...new Set(clientOperationIds)])
+  const { data: pending, error: queueError } = await pendingQuery
     .order("created_at", { ascending: true })
-    .limit(20)
+    .limit(hasClientOperationIds ? 50 : 20)
   if (queueError) return json({ error: "Could not verify the caller's queued operation." }, 500)
   const now = Date.now()
-  const readyOperation = (pending || []).find(row =>
+  const readyOperations = (pending || []).filter(row =>
     ((row.status === "queued" || row.status === "retrying") &&
       (!row.next_attempt_at || Date.parse(row.next_attempt_at) <= now)) ||
     (row.status === "processing" && Boolean(row.lease_expires_at) && Date.parse(row.lease_expires_at) <= now)
   )
-  if (!readyOperation) return json({ status: "idle", claimed: 0, applied: 0, conflicts: 0, retrying: 0 })
+  if (!readyOperations.length) return json({ status: "idle", claimed: 0, applied: 0, conflicts: 0, retrying: 0 })
 
   const workerSecret = Deno.env.get("OS207_WORKER_SECRET")
   if (!workerSecret || new TextEncoder().encode(workerSecret).byteLength < 32) {
     return json({ error: "Trusted queue processing is not configured on the server." }, 503)
   }
+
+  let secretKeys: Record<string, string> = {}
+  try {
+    secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}")
+  } catch {
+    return json({ error: "Trusted worker secret API key is not configured on the server." }, 503)
+  }
+  const workerApiKey = secretKeys.default
+  if (!workerApiKey) return json({ error: "Trusted worker secret API key is not configured on the server." }, 503)
 
   let workerResponse: Response
   try {
@@ -83,10 +111,10 @@ Deno.serve(async (request: Request) => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        apikey: publishableKey,
+        apikey: workerApiKey,
         "x-os207-worker-secret": workerSecret,
       },
-      body: JSON.stringify({ operationIds: [readyOperation.id] }),
+      body: JSON.stringify({ limit: 50 }),
     })
   } catch {
     return json({ error: "The trusted worker could not be reached; queued operations remain pending." }, 502)

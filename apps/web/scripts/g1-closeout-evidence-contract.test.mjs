@@ -38,12 +38,13 @@ test('disposable PostgreSQL authorization test retains positive, unassigned and 
   assert.match(authorization, /withdrawn enrollment must not authorize teacher scheduling/);
 });
 
-test('worker validates the owner-managed secret before reading service-role credentials', () => {
+test('worker validates the secret API key and owner-managed worker secret before privileged database access', () => {
   const secret = worker.indexOf("Deno.env.get('OS207_WORKER_SECRET')");
   const header = worker.indexOf("request.headers.get('x-os207-worker-secret')");
-  const serviceRole = worker.indexOf("Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')");
-  assert.ok(secret >= 0 && header > secret && serviceRole > header);
+  const database = worker.indexOf("context.supabaseAdmin.schema('quran_academy')");
+  assert.ok(secret >= 0 && header > secret && database > header);
+  assert.ok(worker.includes('withSupabase({ auth: "secret" }'));
   assert.match(worker, /byteLength < 32/);
   assert.match(worker, /return json\(\{ error: 'Unauthorized' \}, 401\)/);
-  assert.match(workerAuthContract, /service-role credential lookup must follow worker-secret authentication/);
+  assert.ok(workerAuthContract.includes("assert.match(worker, /withSupabase"));
 });

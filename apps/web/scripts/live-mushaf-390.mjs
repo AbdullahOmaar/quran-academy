@@ -1,8 +1,9 @@
+import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import { chromium } from 'playwright'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
-const origin = (process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '')
+const origin = (process.env.VISUAL_BASE_URL || process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '')
 const output = path.resolve('artifacts/live-mushaf-390')
 await fs.mkdir(output, { recursive: true })
 // A dedicated disposable session is required: never mutate an arbitrary real lesson during a sync proof.
@@ -19,7 +20,7 @@ if (missing.length) {
     note: 'BLOCKED-OWNER: authenticated two-account same-word reload proof was not run because owner-managed LIVE_DEMO_* values are missing. This is not a failed restore or a passed live proof.'
   }, null, 2))
   console.log('OWNER BLOCKER — authenticated Quran.ws same-word reload proof not run; missing:', missing.join(', '))
-  process.exit(0)
+  process.exit(1)
 }
 const browser = await chromium.launch({ headless: true })
 const contexts = { student: await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }), teacher: await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }) }
@@ -47,23 +48,25 @@ async function login(role) {
   await submitButton.waitFor({ state: 'visible' })
   await emailInput.fill(email)
   await passwordInput.fill(password)
-  const authResponsePromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST', { timeout: 30000 })
-  await page.locator('.login-card').evaluate(form => form.requestSubmit())
-  let authResponse
-  try {
-    authResponse = await authResponsePromise
-  } catch (error) {
-    const visibleError = await page.locator('.login-card .error-box').first().textContent().catch(() => '')
-    const buttonState = await submitButton.evaluate(button => ({ disabled: button.disabled, text: button.textContent?.trim() }))
-    throw new Error(`${role} login submitted but no Supabase Auth request was observed; visibleError=${JSON.stringify(visibleError)}, button=${JSON.stringify(buttonState)}, url=${page.url()}, cause=${String(error?.message || error)}`)
-  }
+  const personPromise = page.waitForResponse(response =>
+    response.url().includes('/rest/v1/rpc/academy_visible_people') && response.request().method() === 'POST',
+    { timeout: 45000 }
+  ).catch(() => null)
+  const authResponse = await waitForSupabaseAuthSuccess(page,()=>page.locator('.login-card').evaluate(form=>form.requestSubmit()),{role,timeoutMs:30000,maxAttempts:3})
   if (authResponse.status() !== 200) throw new Error(`${role} Supabase Auth returned HTTP ${authResponse.status()}; credentials are not logged.`)
   const auth = await authResponse.json()
   if (!auth?.user?.id || String(auth.user.email || '').toLowerCase() !== email.toLowerCase()) throw new Error(`${role} login did not return the expected authenticated user`)
-  await page.waitForURL(url => url.pathname === `/${role}` || url.pathname.startsWith(`/${role}/`), { timeout: 15000 })
+  await page.waitForURL(url => url.pathname === `/${role}` || url.pathname.startsWith(`/${role}/`), { timeout: 60000 })
   await page.locator('.app-topbar .top-actions').waitFor({ state: 'attached', timeout: 20000 })
   await page.waitForFunction(() => { const loader = document.querySelector('.academy-loader'); return !loader || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0' }, null, { timeout: 25000 })
-  return auth.user.id
+  // Resolve the authenticated Supabase subject to its exact academy person record.
+  await page.evaluate(() => window.dispatchEvent(new Event('ward-workspace-refresh')))
+  const personResponse = await personPromise
+  if (!personResponse?.ok()) throw new Error(`${role} authenticated academy directory lookup failed; refusing to infer a person from list order.`)
+  const directory = await personResponse.json()
+  const person = Array.isArray(directory) ? directory.find(row => row?.user_id === auth.user.id && row?.role === role) : null
+  if (!person?.person_id) throw new Error(`${role} authenticated account is not mapped to an active academy person.`)
+  return { userId: auth.user.id, personId: person.person_id }
 }
 async function getSessions(role) {
   const page = pages[role]
@@ -125,6 +128,28 @@ async function canvasState(canvas) {
     return { pageNumber: Number(element.dataset.pageNumber), selectedWordId: element.dataset.selectedWordId || '', wordHitpoints: JSON.parse(element.dataset.wordHitpoints || '[]').length, inkPixels, width: element.width, height: element.height }
   })
 }
+async function readCheckpointAfterReopen(role, sessionId, expectedWordId) {
+  const page = pages[role]
+  const responsePromise = page.waitForResponse(response =>
+    response.url().includes('/rest/v1/mushaf_position_checkpoints') && response.request().method() === 'GET',
+    { timeout: 30000 }
+  )
+  const reader = await openReader(role, sessionId)
+  const response = await responsePromise
+  if (!response.ok()) throw new Error(`${role} authoritative Mushaf checkpoint readback returned HTTP ${response.status()}`)
+  const rows = await response.json()
+  const row = Array.isArray(rows) ? rows.find(item => item.session_id === sessionId) : null
+  if (!row || row.word_id !== expectedWordId || Number(row.sequence_number) < 1 ||
+      Number(row.page_number) !== (await canvasState(reader.canvas)).pageNumber) {
+    throw new Error(`${role} reopened lesson did not restore the expected server checkpoint: ${JSON.stringify({
+      expectedWordId, checkpointFound: Boolean(row),
+      savedWordId: row?.word_id || null, sequence: row?.sequence_number ?? null,
+      pageNumber: row?.page_number ?? null
+    })}`)
+  }
+  return { reader, checkpoint: { wordId: row.word_id, sequence: Number(row.sequence_number), pageNumber: Number(row.page_number), updatedAt: row.updated_at } }
+}
+
 async function capture(role, canvas, name) {
   const page = pages[role]
   const state = await canvasState(canvas)
@@ -154,14 +179,17 @@ try {
     await browser.close()
     process.exit(0)
   }
-  const [studentUserId, teacherUserId] = await Promise.all([login('student'), login('teacher')])
+  const [studentIdentity, teacherIdentity] = await Promise.all([login('student'), login('teacher')])
+  const studentUserId = studentIdentity.userId
+  const teacherUserId = teacherIdentity.userId
   const [studentSessions, teacherSessions] = await Promise.all([getSessions('student'), getSessions('teacher')])
   const requestedSessionId = process.env.LIVE_DEMO_MUSHAF_SESSION_ID?.trim()
   const shared = studentSessions.filter(studentSession => teacherSessions.some(teacherSession => teacherSession.id === studentSession.id))
   const session = requestedSessionId
-    ? shared.find(row => row.id === requestedSessionId && ['planned', 'active'].includes(row.status))
+    ? shared.find(row => row.id === requestedSessionId && ['planned', 'active'].includes(row.status) &&
+      row.teacher_id === teacherIdentity.personId && row.student_id === studentIdentity.personId)
     : null
-  if (!session) throw new Error(`No shared planned/active teacher/student session was visible to both authenticated roles${requestedSessionId ? ' for LIVE_DEMO_MUSHAF_SESSION_ID' : ''}; no session was created or modified.`)
+  if (!session) throw new Error(`No shared planned/active session matched the exact authenticated teacher/student directory identities${requestedSessionId ? ' for LIVE_DEMO_MUSHAF_SESSION_ID' : ''}; no session was created or modified.`)
   if (!session.teacher_id || !session.student_id) throw new Error('Shared active session is missing its assigned teacher/student IDs')
 
   let student = await openReader('student', session.id)
@@ -209,10 +237,12 @@ try {
   // Tear down each authenticated app instance, reauthenticate the independent account, and reopen the same lesson.
   // This forces a fresh workspace/session bootstrap without losing the server-side Quran checkpoint to an auth-hydration race.
   await login('teacher')
-  teacher = await openReader('teacher', session.id)
+  const teacherRestore = await readCheckpointAfterReopen('teacher', session.id, offlineTarget.id)
+  teacher = teacherRestore.reader
   await pages.teacher.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, offlineTarget.id, { timeout: 15000 })
   await login('student')
-  student = await openReader('student', session.id)
+  const studentRestore = await readCheckpointAfterReopen('student', session.id, offlineTarget.id)
+  student = studentRestore.reader
   await pages.student.waitForFunction(expected => document.querySelector('.live-mushaf-sheet canvas')?.dataset.selectedWordId === expected, offlineTarget.id, { timeout: 15000 })
 
   const teacherEvidence = await capture('teacher', teacher.canvas, 'teacher-hafs-quran-page-390.png')
@@ -221,7 +251,7 @@ try {
     throw new Error('Teacher/student Quran page or selected word diverged: ' + JSON.stringify({ teacherEvidence, studentEvidence, expected: target.id }))
   }
   if (errors.student.length || errors.teacher.length) throw new Error('Browser runtime errors: ' + JSON.stringify(errors))
-  await summary({ status: 'passed', origin, viewport: 390, authentication: 'owner-managed Supabase student and teacher accounts', studentUserId, teacherUserId, sessionId: session.id, sharedLessonStatus: session.status, persistedAfterReload: true, pageNumber: teacherEvidence.pageNumber, selectedWordId: teacherEvidence.selectedWordId, offlineReconnect: { studentWentOffline: true, teacherAdvancedCheckpoint: true, studentRecoveredAfterReconnect: reconnectState.selectedWordId }, teacher: teacherEvidence, student: studentEvidence, runtimeErrors: errors, note: 'Both roles rendered the actual same-origin Hafs page vectors; teacher word selection was persisted and reached the student over the private session channel.' })
+  await summary({ status: 'passed', origin, viewport: 390, authentication: 'owner-managed Supabase student and teacher accounts', studentUserId, teacherUserId, sessionId: session.id, sharedLessonStatus: session.status, persistedAfterReload: true, authoritativeCheckpointReadback: { teacher: teacherRestore.checkpoint, student: studentRestore.checkpoint }, pageNumber: teacherEvidence.pageNumber, selectedWordId: teacherEvidence.selectedWordId, offlineReconnect: { studentWentOffline: true, teacherAdvancedCheckpoint: true, studentRecoveredAfterReconnect: reconnectState.selectedWordId }, teacher: teacherEvidence, student: studentEvidence, runtimeErrors: errors, note: 'Both roles rendered the actual same-origin Hafs page vectors; teacher word selection was persisted and reached the student over the private session channel.' })
   console.log('LIVE QURAN.WS MUSHAF 390px PASS — teacher and student show the same Hafs page and word')
 } catch (error) {
   await summary({ status: 'failed_or_blocked', origin, viewport: 390, error: String(error?.stack || error), runtimeErrors: errors })
