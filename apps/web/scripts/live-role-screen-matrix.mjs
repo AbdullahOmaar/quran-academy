@@ -163,7 +163,7 @@ try {
         await page.screenshot({ path: path.join(output, screenshot), fullPage: true });
         const item = { role: role.key, userId: auth.userId, authentication: auth.mode, route: chatRoute, action: 'fixed-chat-composer', viewport: viewport.name, screenshot, ...chatGeometry };
         evidence.push(item);
-        fs.writeFileSync(path.join(output, screenshot.replace('.png', '.json')), JSON.stringify(item, null, 2) + '\\n');
+        fs.writeFileSync(path.join(output, screenshot.replace('.png', '.json')), JSON.stringify(item, null, 2) + String.fromCharCode(10));
         console.log('LIVE CHAT COMPOSER ' + JSON.stringify(item));
       }
       if (role.key === 'teacher') {
