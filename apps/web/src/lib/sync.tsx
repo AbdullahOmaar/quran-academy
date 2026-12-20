@@ -730,12 +730,7 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
       // checks the caller's active membership and own queued operation, then invokes
       // the secret-protected worker from the server.
       try {
-        const clientOperationIds = items
-          .filter(item => item.authUserId === user.id && item.accepted)
-          .map(item => item.operation.id)
-        if (clientOperationIds.length) {
-          await supabase.functions.invoke('trigger-offline-operations', { body: { clientOperationIds } })
-        }
+        await supabase.functions.invoke('trigger-offline-operations', { body: { clientOperationIds: items.filter(item => item.authUserId === user.id && item.accepted).map(item => item.operation.id) } })
       } catch {
         // Keep the operation pending. A later flush retries; queue insertion is not success.
       }

@@ -84,5 +84,5 @@ test('authenticated trigger dispatches only caller-owned requested operations an
   assert.match(trigger, /readyOperations\.map\(operation => operation\.id\)/);
   const sync = await readFile(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8');
   assert.match(sync, /filter\(item => item\.authUserId === user\.id && item\.accepted\)/);
-  assert.match(sync, /body: \{ clientOperationIds \}/);
+  assert.match(sync, /body: \{ clientOperationIds: items\.filter\(item => item\.authUserId === user\.id && item\.accepted\)\.map\(item => item\.operation\.id\) \}/);
 });
