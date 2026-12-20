@@ -73,6 +73,7 @@ body:has(.app-shell){--wird-bottom-nav-height:calc(64px + env(safe-area-inset-bo
 .app-shell :is(.chat-messages,.chat-panel){background:var(--card-bg)!important}
 .app-shell .bubble{background:var(--card-soft)!important;color:var(--card-text)!important;border-color:var(--card-border)!important}
 .app-shell .bubble.mine{background:var(--card-hover)!important;border-color:var(--card-border)!important}
+.app-shell .admin-chat-row small{color:var(--card-muted)!important}
 .app-shell :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--wird-field)!important;color:var(--card-text)!important;border-color:var(--card-border)!important}
 .app-shell :is(input,select,textarea)::placeholder{color:var(--card-muted)!important}
 .app-shell :is(button,a,.btn,.side-nav a):focus-visible{outline:2px solid var(--gold)!important;outline-offset:2px!important}
