@@ -201,24 +201,33 @@ test('production QA proves admin-managed packages on exact live production at mo
 });
 
 
-test('internal workspace uses separate Nusuk-like light and dark surface systems without touching public landing',()=>{
+test('internal workspace uses owner-measured Nusuk light/dark surfaces and geometry without touching public landing',()=>{
  const design=readFileSync(new URL('../public/internal-nusuk-theme.css',import.meta.url),'utf8');
  const entry=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.match(design,/\.app-shell\{[\s\S]*--card-bg:#fff/);
- assert.match(design,/:root\[data-theme="dark"\] \.app-shell\{[\s\S]*--card-bg:#3c4044/);
+ assert.match(design,/:root\[data-theme="dark"\] \.app-shell\{[\s\S]*--card-bg:#23262b/);
+ assert.match(design,/--card-bg-raised:#2a2b2d/);
  assert.match(design,/--card-text:#f8f6f0/);
  assert.match(design,/--card-muted:#c8cbcc/);
- assert.match(design,/--gold:#c8a070/);
- assert.match(design,/background:#1a1e22!important/);
- assert.match(design,/\.app-shell small\{font-size:12px!important/);
+ assert.match(design,/--gold:#b49264/);
+ assert.match(design,/background:#1a1d22!important/);
+ assert.match(design,/background:#feedcd!important/);
+ assert.match(design,/padding:20px!important/);
+ assert.match(design,/border-radius:20px!important/);
+ assert.match(design,/height:56px!important/);
+ assert.match(design,/width:40px!important;height:40px!important/);
+ assert.match(design,/height:calc\(64px \+ env\(safe-area-inset-bottom,0px\)\)!important/);
+ assert.match(design,/width:24px!important;height:24px!important/);
+ assert.match(design,/min-height:46px!important/);
+ assert.match(design,/font-size:16px!important/);
+ assert.match(design,/\.app-shell \.notification-wrap \.notification-dot\{/);
  assert.match(design,/\.app-shell \.compact-card-head/);
  assert.match(design,/\.app-shell :is\(\.panel,[\s\S]*\.compact-card/);
- assert.match(design,/:root\[data-theme="dark"\] \.app-shell \.mobile-bottom-nav a\.selected/);
+ assert.match(design,/:root\[data-theme="dark"\] \.mobile-bottom-nav a\.selected/);
  assert.doesNotMatch(design,/\.public-page.*--card-bg/);
- assert.match(design,/Nusuk fidelity pass 02/);
- assert.match(design,/background:linear-gradient\(135deg,#1a1e22/);
+ assert.match(design,/Nusuk fidelity pass 03/);
  assert.match(design,/\.mobile-bottom-nav a\.selected\{[\s\S]*background:transparent!important/);
- assert.match(design,/:root\[data-theme="dark"\] \.mobile-bottom-nav\{[\s\S]*background:#1a1e22!important/);
+ assert.match(design,/:root\[data-theme="dark"\] \.mobile-bottom-nav\{[\s\S]*background:#1a1d22!important/);
  assert.match(entry,/href="\/internal-nusuk-theme\.css"/);
  assert.match(entry,/media="not all"/);
  assert.match(entry,/student\|teacher\|admin/);
