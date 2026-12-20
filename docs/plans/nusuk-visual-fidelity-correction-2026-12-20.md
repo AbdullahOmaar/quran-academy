@@ -147,3 +147,5 @@ Observed mismatch:
 - PR #305 remains open/unmerged/unpublished pending owner decision. PR #200 remains untouched.
 
 The latest 390px axe audit also exercises the root-path demo fixture before it has an internal role URL, so it does not request the route-gated stylesheet. The earned-achievement small text therefore retains its original 4.47:1 color. Put the same scoped achievement-only contrast correction in the existing shared role stylesheet as well, ensuring all internal entry paths pass while leaving public landing selectors untouched.
+
+Bundle-budget refinement: rather than duplicate the achievement override into the initial stylesheet, keep the contrast rule in the route-only internal theme asset and enable that link when either the URL is an internal role route or the app shell appears after demo/auth entry. This keeps public landing requests unchanged and preserves the 40,600-byte initial CSS budget.
