@@ -207,7 +207,7 @@ console.log('PASS: logical sidebar alignment and responsive card grid regression
 // Profile entrypoint and pinned chat composer regressions.
 assert.ok(app.includes('className="top-avatar top-avatar-button"')&&app.includes('setMobile(value=>!value)')&&app.includes('className="side-user-details drawer-profile-link" to={`${roleHomes[user.role]}?tab=profile`}')&&!app.includes('className="top-avatar top-avatar-button" to=')&&!app.includes('<header className="app-topbar"><button className="mobile-toggle"'),'The app-bar avatar must open the drawer, and the drawer user card must navigate to the active role profile.');
 assert.ok(!app.includes("['/student?tab=profile'") && !app.includes("['/teacher?tab=profile'"),'Student and teacher profile entrypoints must be consolidated into the top-bar avatar.');
-assert.ok(app.includes('className="chat-workspace"') && styles.includes('.chat-workspace .chat-compose{position:sticky;bottom:0') && styles.includes('.chat-workspace .chat-messages{flex:1 1 auto'),'Chat composer must stay visible at the bottom while messages scroll.');
+assert.ok(app.includes('className="chat-workspace"') && styles.includes('.chat-workspace .chat-compose{position:fixed') && styles.includes('bottom:var(--wird-bottom-nav-height,68px)') && styles.includes('.chat-workspace .chat-messages{overflow-y:auto') && styles.includes('padding-bottom:calc(var(--wird-bottom-nav-height,68px) + 78px)'),'Chat composer must stay fixed above persistent navigation while messages scroll.');
 console.log('PASS: role-specific profile entrypoint and bottom-pinned student/teacher chat composer are covered.');
 
 // OS-206: real account authentication must be resolved from Supabase Auth and academy membership, never user-editable metadata.
