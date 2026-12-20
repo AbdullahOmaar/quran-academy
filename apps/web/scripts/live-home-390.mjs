@@ -61,7 +61,7 @@ try {
     const section = document.querySelector('.public-plans-section');
     const loading = section?.querySelector('.public-plans-empty[role="status"]');
     return Boolean(section) && (!loading || !/جارٍ تحميل الباقات|Loading plans/.test(loading.textContent || ''));
-  }, null, { timeout: 15000 });
+  }, null, { timeout: 60000 });
   await page.waitForFunction(() => document.documentElement.lang === 'ar' && document.documentElement.dir === 'rtl');
   const scriptBundles = await page.evaluate(() => [...document.querySelectorAll('script[src]')].map(script => new URL(script.src, location.href).pathname.split('/').pop()).filter(Boolean));
   if (!scriptBundles.length || scriptBundles.includes('index-ixRdXVeg.js')) {

@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   live-production-qa:
-    if: (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'feat/wird-session-demo-experience-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-triple-daily-student-home-reconnect-2026-12-19' || github.event.pull_request.head.ref == 'fix/wird-authenticated-teacher-lifecycle-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-nusuk-foundation-session-identity-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-roles-chat-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-followthrough-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-plans-postdeploy-qa-2026-12-20')) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    if: (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'feat/wird-session-demo-experience-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-triple-daily-student-home-reconnect-2026-12-19' || github.event.pull_request.head.ref == 'fix/wird-authenticated-teacher-lifecycle-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-nusuk-foundation-session-identity-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-roles-chat-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-followthrough-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-plans-postdeploy-qa-2026-12-20' || github.event.pull_request.head.ref == 'fix/postdeploy-live-proof-2026-12-20')) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -127,16 +127,16 @@ jobs:
           LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Capture original Nusuk case-study assets for direct visual comparison
         id: nusuk_reference_assets
-        if: always() && steps.wait_live.outcome == 'success' && steps.pr_preview.outcome == 'success' && github.event_name == 'pull_request'
+        if: always() && steps.wait_live.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
         run: node scripts/capture-nusuk-reference-assets.mjs
         working-directory: apps/web
       - name: Compare Nusuk light/dark theme on every internal role route at 390px and 1440px
         id: nusuk_theme_matrix
-        if: always() && steps.wait_live.outcome == 'success' && steps.pr_preview.outcome == 'success' && github.event_name == 'pull_request'
+        if: always() && steps.wait_live.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
         run: node scripts/live-nusuk-theme-matrix.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: 'true'
       - name: Audit interactive Bottom Sheets across student, teacher and admin at 390px and 1440px
         id: role_bottom_sheet_matrix
