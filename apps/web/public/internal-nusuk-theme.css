@@ -234,3 +234,12 @@
 .app-shell .app-topbar :is(.top-translate-toggle,.notification-wrap .top-icon){color:#c8a070!important}
 .app-shell .top-avatar-button{border:1px solid #c8a070!important;background:#30363a!important}
 .app-shell .notification-wrap .notification-dot{background:#c8a070!important;box-shadow:0 0 0 2px #1a1e22!important}
+
+
+/* WCAG AA correction from the 390px axe run; internal shell only. */
+.app-shell .app-topbar .topbar-username,
+.app-shell .app-topbar .topbar-greeting{color:#f8f6f0!important}
+.app-shell .compact-focus .compact-focus-line span{color:#62676b!important}
+:root[data-theme="dark"] .app-shell .compact-focus .compact-focus-line span{color:#c8cbcc!important}
+.app-shell .compact-stats small{color:#59635c!important}
+:root[data-theme="dark"] .app-shell .compact-stats small{color:#c8cbcc!important}
