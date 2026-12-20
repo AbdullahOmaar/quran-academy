@@ -306,6 +306,14 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
     return () => observer.disconnect()
   }, [drawPage, pageLoaded])
 
+  // The sheet is mounted while closed, so its first canvas draw can see a zero-sized
+  // stage. Repaint on the visibility transition instead of relying only on ResizeObserver.
+  useEffect(() => {
+    if (!open || !pageLoaded) return
+    const frame = requestAnimationFrame(() => drawPage())
+    return () => cancelAnimationFrame(frame)
+  }, [open, pageLoaded, drawPage])
+
   useEffect(() => () => {
     activePageLoadRef.current++
     pageRef.current?.free?.()
