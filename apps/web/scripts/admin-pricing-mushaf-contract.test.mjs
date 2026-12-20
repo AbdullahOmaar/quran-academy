@@ -152,7 +152,7 @@ test('production Bottom Sheet audit must pass against the live origin before the
 test('public catalogue retries only a transient statement timeout and remains RPC/admin managed',()=>{
  const publicSync=readFileSync(new URL('../src/lib/sync-public.ts',import.meta.url),'utf8');
  assert.match(publicSync,/async function plansRpc/);
- assert.match(publicSync,/r\.error\?\.code==='57014'/);
+ assert.ok(publicSync.includes("if(r.error?.code==='57014')"));
  assert.match(publicSync,/setTimeout\(resolve,350\)/);
  assert.match(publicSync,/rpc\('public_academy_plans',\{p_academy_slug:'wird-academy'\}\)/);
  assert.doesNotMatch(publicSync,/price\s*:\s*(40|55|70)/);
@@ -178,4 +178,18 @@ test('post-deploy production QA proves dynamic admin-managed packages at mobile 
  assert.match(plansProof,/live-home-plans-390\.png/);
  assert.match(plansProof,/live-home-plans-1440\.png/);
  assert.match(plansProof,/version\.sha/);
+});
+
+
+test('internal workspace uses separate Nusuk-like light and dark surface systems without touching public landing',()=>{
+ const design=readFileSync(new URL('../src/design-system.css',import.meta.url),'utf8');
+ assert.match(design,/\.app-shell\{[\s\S]*--card-bg:#fff/);
+ assert.match(design,/:root\[data-theme="dark"\] \.app-shell\{[\s\S]*--card-bg:#1f2421/);
+ assert.match(design,/--card-text:#f8f6f0/);
+ assert.match(design,/--card-muted:#c4cbc4/);
+ assert.match(design,/--gold:#e8cb99/);
+ assert.match(design,/background:#0c0d0c!important/);
+ assert.match(design,/\.app-shell :is\(\.panel,[\s\S]*\.compact-card/);
+ assert.match(design,/:root\[data-theme="dark"\] \.app-shell \.mobile-bottom-nav a\.selected/);
+ assert.doesNotMatch(design,/\.public-page.*--card-bg/);
 });
