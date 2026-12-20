@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 
+const visualDemoOnly = process.env.VISUAL_DEMO_ONLY === 'true';
 const origin = process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev';
 const out = path.resolve('artifacts/g3-live-desktop-english');
 fs.mkdirSync(out, { recursive: true });
@@ -79,13 +80,9 @@ async function login(role) {
     // Wait for the mounted app and interactive controls before filling or clicking.
     await page.locator('#root > *').first().waitFor({ state: 'visible', timeout: 15000 });
     await page.locator('.login-card').waitFor({ state: 'visible', timeout: 15000 });
-    const quickSelector = role.key === 'student'
-      ? 'button[aria-label*="دخول سريع كـ الطالب"],button[aria-label*="Quick sign in as Student"]'
-      : role.key === 'teacher'
-        ? 'button[aria-label*="دخول سريع كـ المعلم"],button[aria-label*="Quick sign in as Teacher"]'
-        : 'button[aria-label*="دخول سريع كـ الأدمن"],button[aria-label*="Quick sign in as Admin"]';
-    const quickRoleButton = page.locator(quickSelector).first();
-    if ((!email || !password) && await quickRoleButton.isVisible().catch(() => false)) {
+    const roleLabel = role.key === 'student' ? 'الطالب' : role.key === 'teacher' ? 'المعلم' : 'الأدمن';
+    const quickRoleButton = page.locator('.demo-access button').filter({ hasText: roleLabel }).first();
+    if ((visualDemoOnly || !email || !password) && await quickRoleButton.isVisible().catch(() => false)) {
       await quickRoleButton.click();
       await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 10000 });
       const demoIdentity = await page.evaluate(() => { try { return JSON.parse(sessionStorage.getItem('ward-user') || 'null'); } catch { return null; } });
