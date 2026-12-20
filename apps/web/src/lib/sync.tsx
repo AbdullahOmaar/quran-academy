@@ -369,32 +369,27 @@ export async function uploadAccountMedia(kind: ProfileMediaKind, file: File): Pr
 }
 
 function isTransientSupabaseFailure(error: any): boolean {
-  const status = Number(error?.status ?? error?.statusCode ?? error?.cause?.status ?? 0)
+  const status = Number(error?.status ?? error?.statusCode ?? error?.cause?.status)
   const code = String(error?.code ?? error?.cause?.code ?? '').toUpperCase()
   const name = error?.name ?? error?.cause?.name
   const message = String(error?.message ?? error?.cause?.message ?? error ?? '')
-  return (name === 'AbortError' || name === 'TimeoutError') || [408, 425, 429, 500, 502, 503, 504].includes(status)
-    || code === 'PGRST003'
-    || code === '57014'
-    || /context deadline exceeded|context canceled|connection.*timeout|timed out|temporarily unavailable|failed to fetch|fetch failed|network error|socket hang up/i.test(message)
+  return ['AbortError', 'TimeoutError'].includes(name) || [408, 425, 429, 500, 502, 503, 504].includes(status)
+    || ['PGRST003', '57014'].includes(code)
+    || /timeout|timed out|temporarily unavailable|failed to fetch|fetch failed|network error|socket hang up|context deadline exceeded|context canceled/i.test(message)
 }
 
 async function withTransientSupabaseRetry(operation: () => PromiseLike<any>): Promise<any> {
   const delays = [350, 900, 1800]
-  let lastError: any = null
-  for (let attempt = 0; attempt <= delays.length; attempt++) {
+  for (let attempt = 0; ; attempt++) {
     try {
       const result: any = await operation()
       if (!result?.error) return result
-      lastError = result.error
-      if (!isTransientSupabaseFailure(lastError) || attempt === delays.length) throw lastError
+      if (!isTransientSupabaseFailure(result.error) || attempt === delays.length) throw result.error
     } catch (error) {
-      lastError = error
       if (!isTransientSupabaseFailure(error) || attempt === delays.length) throw error
     }
     await new Promise(resolve => setTimeout(resolve, delays[attempt]))
   }
-  throw lastError || new Error('Supabase request failed after bounded transient retries.')
 }
 
 async function resolveAcademyIdentity(supabase: any, authUser: { id: string; email?: string | null }, config: SyncConfig): Promise<AcademyAuthIdentity> {
