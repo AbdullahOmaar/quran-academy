@@ -178,3 +178,6 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
 :root[data-theme="dark"] #root .app-shell .panel [style*="8, 116, 119"],
 :root[data-theme="dark"] #root .app-shell .panel .calendar-event-info :is(.time,.duration,.meta),
 :root[data-theme="dark"] #root .app-shell .panel :is(.calendar-event-time,.event-time,.calendar-time){color:#c8cbcc!important}
+
+/* Dark Nusuk score chips must keep light text on graphite, not legacy pale green. */
+:root[data-theme="dark"] #root .app-shell .assessment-scores span{background:#2a2f33!important;color:#c8cbcc!important;border:1px solid #555b60!important}
