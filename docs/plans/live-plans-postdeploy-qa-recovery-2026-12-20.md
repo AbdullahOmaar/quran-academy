@@ -38,3 +38,12 @@ Restore a reliable post-deploy QA path for the Nusuk internal batch and harden t
 - All three admin-managed plans render from live RPC data.
 - No Supabase migration, table grant, package write, environment change, or deployment-control change.
 - PR #305 remains open and unmerged pending owner decision; PR #200 remains untouched.
+
+
+## Exact-head bundle recovery plan — 2026-12-20
+The latest exact-head build failed the existing initial JavaScript gzip budget by 199 bytes (`210199` vs `210000`). The public plans loader already owns the short-lived admin-managed cache and returns those cached rows after transient RPC failure. The homepage component redundantly hydrates and rechecks the same cache before and after the loader, adding avoidable code to the initial entry.
+1. Remove only the duplicate render-level cache hydration/stale-state branch from `PublicPlans`; retain the 45-second deliberate loading/unavailable state and retry action.
+2. Keep the cache, one bounded retry of the same admin-managed `public_academy_plans` RPC, and fallback to confirmed cached rows inside `loadAcademyPlans(true)`.
+3. Keep the strict 210000-byte budget unchanged; do not raise or bypass it.
+4. Update the contract test to assert loader-owned cache fallback and the public loading/retry state.
+5. Re-run exact-head build, validate and live production QA; review the 390/1440 role/Nusuk/Bottom Sheet artifacts and repeated live package proof before merge.

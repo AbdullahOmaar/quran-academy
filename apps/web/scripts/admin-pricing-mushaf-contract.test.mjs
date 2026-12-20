@@ -253,9 +253,9 @@ test('public prices survive transient RPC failures using only a short-lived cach
  assert.match(publicSync,/window\.localStorage/);
  assert.match(publicSync,/readCachedPublicPlansSnapshot/);
  assert.match(publicSync,/if\(cached\.length\)return cached/);
- assert.match(publicSite,/readCachedPublicPlansSnapshot/);
- assert.match(publicSite,/public-plans-stale-note/);
+ assert.match(publicSite,/loadAcademyPlans\(true\)/);
  assert.match(publicSite,/45000/);
+ assert.match(publicSite,/Plans are being updated/);
  assert.match(livePlans,/VERIFY_PUBLIC_PLANS_CACHE/);
  assert.match(livePlans,/rpcTransport\.blocked/);
  assert.match(productionLiveWorkflow,/Verify public plans remain visible during transient RPC failures/);
