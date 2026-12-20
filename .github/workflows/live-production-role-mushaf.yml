@@ -114,7 +114,6 @@ jobs:
         id: role_screen_matrix
         if: always() && steps.wait_live.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
         continue-on-error: true
-        if: always() && steps.wait_live.outcome == 'success'
         run: node scripts/live-role-screen-matrix.mjs
         working-directory: apps/web
         env:
@@ -130,14 +129,12 @@ jobs:
         id: nusuk_reference_assets
         if: always() && steps.wait_live.outcome == 'success' && steps.pr_preview.outcome == 'success' && github.event_name == 'pull_request'
         continue-on-error: true
-        if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'pull_request'
         run: node scripts/capture-nusuk-reference-assets.mjs
         working-directory: apps/web
       - name: Compare Nusuk light/dark theme on every internal role route at 390px and 1440px
         id: nusuk_theme_matrix
         if: always() && steps.wait_live.outcome == 'success' && steps.pr_preview.outcome == 'success' && github.event_name == 'pull_request'
         continue-on-error: true
-        if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'pull_request'
         run: node scripts/live-nusuk-theme-matrix.mjs
         working-directory: apps/web
         env:
