@@ -11,7 +11,7 @@ permissions:
   actions: read
 concurrency:
   group: wird-live-production-qa-shared-accounts
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   live-production-qa:
     if: (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'feat/wird-session-demo-experience-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-triple-daily-student-home-reconnect-2026-12-19' || github.event.pull_request.head.ref == 'fix/wird-authenticated-teacher-lifecycle-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-nusuk-foundation-session-identity-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-roles-chat-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-followthrough-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-plans-postdeploy-qa-2026-12-20' || github.event.pull_request.head.ref == 'fix/postdeploy-live-proof-2026-12-20' || github.event.pull_request.head.ref == 'feat/live-mushaf-two-account-class-proof-2026-12-20')) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
@@ -46,6 +46,8 @@ jobs:
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - name: Build PR preview for candidate live role proofs
         id: pr_preview
         if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'pull_request'
@@ -72,24 +74,26 @@ jobs:
           VITE_ACADEMY_DEMO_ACCESS: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
       - name: Verify public plans remain visible during transient RPC failures
         id: public_plans_cache
-        if: always() && steps.wait_live.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
+        if: always() && steps.wait_live.outcome == 'success'
         run: node scripts/live-public-plans-390-1440.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VERIFY_PUBLIC_PLANS_CACHE: 'true'
           VERIFY_PUBLIC_PLANS_COLD_RETRY: 'true'
           VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co
           VITE_SUPABASE_DB_SCHEMA: quran_academy
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
-      - name: Capture student, teacher and admin demo-mode visuals at 390px
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      - name: Capture authenticated student, teacher and admin visuals at 390px
         id: roles_390
-        if: always() && steps.wait_live.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
+        if: always() && steps.wait_live.outcome == 'success'
         run: node scripts/live-filled-demo-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_DEMO_ONLY: 'false'
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
@@ -97,13 +101,13 @@ jobs:
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
-      - name: Capture student, teacher and admin demo-mode visuals at 1440px
+      - name: Capture authenticated student, teacher and admin visuals at 1440px
         id: roles_1440
-        if: always() && steps.wait_live.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
+        if: always() && steps.wait_live.outcome == 'success'
         run: node scripts/live-g3-desktop-english.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_DEMO_ONLY: 'false'
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
@@ -113,11 +117,11 @@ jobs:
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
       - name: Audit every visible student, teacher and admin route at 390px and 1440px
         id: role_screen_matrix
-        if: always() && steps.wait_live.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
+        if: always() && steps.wait_live.outcome == 'success'
         run: node scripts/live-role-screen-matrix.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_DEMO_ONLY: 'false'
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
@@ -127,16 +131,16 @@ jobs:
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
       - name: Capture original Nusuk case-study assets for direct visual comparison
         id: nusuk_reference_assets
-        if: always() && steps.wait_live.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
+        if: always() && steps.wait_live.outcome == 'success'
         run: node scripts/capture-nusuk-reference-assets.mjs
         working-directory: apps/web
       - name: Compare Nusuk light/dark theme on every internal role route at 390px and 1440px
         id: nusuk_theme_matrix
-        if: always() && steps.wait_live.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
+        if: always() && steps.wait_live.outcome == 'success'
         run: node scripts/live-nusuk-theme-matrix.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_DEMO_ONLY: 'false'
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
@@ -146,11 +150,11 @@ jobs:
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
       - name: Audit interactive Bottom Sheets across student, teacher and admin at 390px and 1440px
         id: role_bottom_sheet_matrix
-        if: always() && steps.wait_live.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
+        if: always() && steps.wait_live.outcome == 'success'
         run: node scripts/role-bottom-sheet-matrix.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_DEMO_ONLY: 'false'
           VISUAL_BASE_URL: https://wirdacademy.pages.dev
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
@@ -161,12 +165,12 @@ jobs:
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
       - name: Schedule or reuse one authenticated class and prove teacher/student attendance, assessment and homework
         id: live_real_class
-        if: always() && steps.wait_live.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
+        if: always() && steps.wait_live.outcome == 'success'
         continue-on-error: true
         run: node scripts/live-real-class-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_DEMO_ONLY: 'false'
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
@@ -217,7 +221,7 @@ jobs:
           NODE
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_DEMO_ONLY: 'false'
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
@@ -228,11 +232,11 @@ jobs:
       - name: Verify authenticated live lesson and already-applied assessment at 390px and 1440px (read-only)
         id: live_lesson_assessment
         continue-on-error: true
-        if: always() && steps.wait_live.outcome == 'success' && steps.live_class_retry.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
+        if: always() && steps.wait_live.outcome == 'success' && steps.live_class_retry.outcome == 'success'
         run: node scripts/live-lesson-assessment-e2e.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_DEMO_ONLY: 'false'
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
@@ -243,12 +247,12 @@ jobs:
           LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id }}
       - name: Prove same Quran word sync across independent teacher and student sessions
         id: mushaf_sync
-        if: always() && steps.wait_live.outcome == 'success' && steps.live_class_retry.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
+        if: always() && steps.wait_live.outcome == 'success' && steps.live_class_retry.outcome == 'success'
         continue-on-error: true
         run: node scripts/live-mushaf-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_DEMO_ONLY: 'false'
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}

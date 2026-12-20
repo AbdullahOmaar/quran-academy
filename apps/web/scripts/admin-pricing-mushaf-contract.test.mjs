@@ -129,23 +129,19 @@ test('anonymous visitors can execute only the public active-plans RPC, not read 
 
 const productionLiveWorkflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8')
 
-test('production role screenshots are labelled as demo visuals and never imply authenticated role proof', () => {
-  assert.match(productionLiveWorkflow, /Capture student, teacher and admin demo-mode visuals at 390px/)
-  assert.match(productionLiveWorkflow, /Capture student, teacher and admin demo-mode visuals at 1440px/)
-  assert.doesNotMatch(productionLiveWorkflow, /Capture authenticated student, teacher and admin/)
+test('production role screenshots use authenticated demo accounts and never claim demo-only proof', () => {
+  assert.match(productionLiveWorkflow, /Capture authenticated student, teacher and admin visuals at 390px/)
+  assert.match(productionLiveWorkflow, /Capture authenticated student, teacher and admin visuals at 1440px/)
+  assert.doesNotMatch(productionLiveWorkflow, /Capture student, teacher and admin demo-mode visuals/)
   assert.doesNotMatch(productionLiveWorkflow, /MUSHAF_OUTCOME:/)
+  assert.match(productionLiveWorkflow, /VISUAL_DEMO_ONLY: 'false'/)
+  assert.match(productionLiveWorkflow, /LIVE_DEMO_STUDENT_EMAIL: \$\{\{ secrets\.LIVE_DEMO_STUDENT_EMAIL \}\}/)
+  assert.match(productionLiveWorkflow, /LIVE_DEMO_TEACHER_EMAIL: \$\{\{ secrets\.LIVE_DEMO_TEACHER_EMAIL \}\}/)
+  assert.match(productionLiveWorkflow, /LIVE_DEMO_ADMIN_EMAIL: \$\{\{ secrets\.LIVE_DEMO_ADMIN_EMAIL \}\}/)
   assert.match(productionLiveWorkflow, /mushafEvidence\?\.status === 'passed'/)
   assert.doesNotMatch(productionLiveWorkflow, /blocked_missing_owner_managed_credentials|demo_mode_presentation_only|passed_with_owner_blocker|BLOCKED-OWNER|optionalEvidenceValid/)
   assert.match(productionLiveWorkflow, /: 'failed'/)
 })
-
-
-test('production Bottom Sheet audit must pass against the live origin before the live QA workflow can pass',()=>{
- assert.match(productionLiveWorkflow,/VISUAL_BASE_URL: https:\/\/wirdacademy\.pages\.dev/);
- assert.match(productionLiveWorkflow,/SHEETS_OUTCOME: \$\{\{ steps\.role_bottom_sheet_matrix\.outcome \}\}/);
- assert.match(productionLiveWorkflow,/bottom_sheets: process\.env\.SHEETS_OUTCOME \|\| 'not_run'/);
- assert.match(productionLiveWorkflow,/outcomes\.bottom_sheets === 'success'/);
-});
 
 test('public catalogue aborts hung RPC requests and retries transient failures at most twice',()=>{
  const publicSync=readFileSync(new URL('../src/lib/sync-public.ts',import.meta.url),'utf8');
@@ -171,12 +167,12 @@ test('public catalogue aborts hung RPC requests and retries transient failures a
  assert.doesNotMatch(publicSync,/price\s*:\s*(40|55|70)/);
 });
 
-test('live production QA workflow has one demo-only guard per role audit and allows this follow-up PR',()=>{
- const roleSheets=productionLiveWorkflow.match(/id: role_bottom_sheet_matrix([\s\S]*?)\n      - name: Schedule or reuse one authenticated class/)?.[1]||'';
- assert.ok(productionLiveWorkflow.includes('id: role_bottom_sheet_matrix') && productionLiveWorkflow.includes("VISUAL_DEMO_ONLY: 'false'"),'authenticated role sheets must run in non-fixture mode');
- assert.match(productionLiveWorkflow,/fix\/live-plans-postdeploy-qa-2026-12-20/);
-  assert.equal((roleSheets.match(/VISUAL_DEMO_ONLY: 'false'/g)||[]).length,1,'role Bottom Sheet matrix must use authenticated Supabase sessions, not demo fixtures');
-  assert.doesNotMatch(roleSheets,/VISUAL_DEMO_ONLY: \$\{\{/);
+test('live production QA authenticates every role audit and allows this follow-up PR',()=>{
+  const roleSheets=productionLiveWorkflow.match(/id: role_bottom_sheet_matrix([\s\S]*?)\n      - name: Schedule or reuse one authenticated class/)?.[1]||'';
+  assert.equal((roleSheets.match(/VISUAL_DEMO_ONLY: 'false'/g)||[]).length,1);
+  assert.match(productionLiveWorkflow,/fix\/live-plans-postdeploy-qa-2026-12-20/);
+  assert.doesNotMatch(productionLiveWorkflow,/VISUAL_DEMO_ONLY: \$\{\{/);
+  assert.match(productionLiveWorkflow,/LIVE_DEMO_STUDENT_EMAIL: \$\{\{ secrets\.LIVE_DEMO_STUDENT_EMAIL \}\}/);
 });
 
 test('production QA proves admin-managed packages on exact live production at mobile and desktop',()=>{
@@ -288,19 +284,18 @@ test('public prices survive transient RPC failures using only a short-lived cach
 });
 
 
-test('PR preview and its visual matrices still run when the pre-existing production plans endpoint is unhealthy',()=>{
-   assert.match(productionLiveWorkflow,/id: public_plans\n        if: always\(\) && steps\.wait_live\.outcome == 'success'/);
+test('live production role and package checks run independently of the optional PR preview',()=>{
+  assert.match(productionLiveWorkflow,/id: public_plans\n        if: always\(\) && steps\.wait_live\.outcome == 'success'/);
   assert.match(productionLiveWorkflow,/id: pr_preview\n        if: always\(\) && steps\.wait_live\.outcome == 'success' && github\.event_name == 'pull_request'/);
-  assert.match(productionLiveWorkflow,/id: public_plans_cache\n        if: always\(\) && steps\.wait_live\.outcome == 'success' && \(github\.event_name == 'workflow_run' \|\| steps\.pr_preview\.outcome == 'success'\)/);
-   assert.match(productionLiveWorkflow,/outcomes\.public_plans === 'success' && outcomes\.public_plans_cache === 'success'/);
-  for (const id of ['roles_390','roles_1440','role_screen_matrix','role_bottom_sheet_matrix']) {
+  assert.match(productionLiveWorkflow,/id: public_plans_cache\n        if: always\(\) && steps\.wait_live\.outcome == 'success'/);
+  assert.match(productionLiveWorkflow,/outcomes\.public_plans === 'success' && outcomes\.public_plans_cache === 'success'/);
+  for (const id of ['roles_390','roles_1440','role_screen_matrix','role_bottom_sheet_matrix','nusuk_reference_assets','nusuk_theme_matrix','live_real_class']) {
     const step=productionLiveWorkflow.match(new RegExp('id: '+id+'\\n([\\s\\S]*?)(?=\\n      - name:)'))?.[1]||'';
-    assert.match(step,/github\.event_name == 'workflow_run' \|\| steps\.pr_preview\.outcome == 'success'/,id+' follows the correct preview/production server');
+    assert.match(step,/if: always\(\) && steps\.wait_live\.outcome == 'success'/,id+' must inspect the deployed production origin regardless of preview status');
   }
-  for (const id of ['nusuk_reference_assets','nusuk_theme_matrix']) {
-    const step=productionLiveWorkflow.match(new RegExp('id: '+id+'\\n([\\s\\S]*?)(?=\\n      - name:)'))?.[1]||'';
-    assert.match(step,/steps\.pr_preview\.outcome == 'success'/,id+' requires the candidate preview');
-  }
+  assert.doesNotMatch(productionLiveWorkflow,/if:.*steps\.pr_preview\.outcome/);
+  assert.match(productionLiveWorkflow,/id: public_plans[\s\S]*?VITE_SUPABASE_URL: \$\{\{ secrets\.VITE_SUPABASE_URL \}\}/);
+  assert.match(productionLiveWorkflow,/id: public_plans_cache[\s\S]*?VITE_SUPABASE_PUBLISHABLE_KEY: \$\{\{ secrets\.VITE_SUPABASE_PUBLISHABLE_KEY \}\}/);
 });
 
 

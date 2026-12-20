@@ -36,10 +36,12 @@ test('desktop drawer CI captures 1440px evidence', () => {
   includesAll(step, ['node scripts/live-g3-desktop-english.mjs', 'LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173'], 'desktop CI step');
   assert.ok(buildWorkflow.includes('apps/web/artifacts/g3-live-desktop-english/'));
 });
-test('post-deploy checks require exact commit and persisted owner-blocker evidence', () => {
+test('live production checks require exact commit and fail-closed authenticated evidence', () => {
   assert.ok(filledDemoWorkflow.includes('LIVE_EXPECTED_COMMIT: ${{ github.event.workflow_run.head_sha }}'));
   const sharedAccountConcurrency = 'wird-live-production-qa-shared-accounts';
   assert.ok(workflow.includes(`group: ${sharedAccountConcurrency}`) && filledDemoWorkflow.includes(`group: ${sharedAccountConcurrency}`), 'all live authenticated role workflows must serialize globally because they share demo accounts');
+  assert.ok(workflow.includes('cancel-in-progress: false'), 'never cancel an in-flight shared-account write');
+  assert.doesNotMatch(workflow,/if:.*steps\.pr_preview\.outcome/);
   includesAll(workflow, ['apps/web/artifacts/live-mushaf-390/summary.json', 'apps/web/artifacts/live-production-readiness', "mushafEvidence?.status === 'passed'", 'failed_or_no_evidence', 'adminPricingOutcome', 'requiredPass'], 'Mushaf evidence contract');
   assert.ok(!workflow.includes('optionalEvidenceValid') && !workflow.includes('BLOCKED-OWNER') && !workflow.includes('deferred_until_deploy'), 'all live evidence must be mandatory and fully proven');
   assert.ok(!workflow.includes('process.env.MUSHAF_OUTCOME'));
@@ -87,7 +89,7 @@ test('post-deploy role, Bottom Sheet and lesson checks run independently and all
   includesAll(bottomSheetMatrix, ["authenticationModes[role.key]='authenticated_supabase'", "authenticationModes[role.key]='BLOCKED-OWNER'", "response.url().includes('/auth/v1/token')", "await logout(page)"], 'live Bottom Sheet matrix separates authenticated proof from UI-only fallback');
   assert.ok(bottomSheetMatrix.includes('.demo-access button') && bottomSheetMatrix.includes('UI-only Bottom Sheet checks continue'), 'missing owner credentials must be explicit while allowing UI geometry coverage');
   includesAll(workflow, ["id: wait_live", "if: always() && steps.wait_live.outcome == 'success'", 'LIVE_LESSON_ASSESSMENT_OUTCOME', 'LIVE_REAL_CLASS_OUTCOME', "steps.live_class_retry.outcome == 'success'", "outcomes.real_class === 'success'", "outcomes.live_lesson_assessment === 'success'", "outcomes.mushaf_sync === 'success'", "outcomes.role_screen_matrix === 'success'", "outcomes.bottom_sheets === 'success'", "outcomes.authenticated_role_sessions === 'success'"], 'strict independent live outcomes gate');
-  assert.ok(workflow.indexOf('Schedule or reuse one authenticated class') < workflow.indexOf('Verify authenticated live lesson and already-applied assessment') && workflow.indexOf('Verify authenticated live lesson and already-applied assessment') < workflow.indexOf('Prove same Quran word sync'), 'read-only lesson assessment and Mushaf checks must consume the same authenticated class');
+  assert.ok(workflow.indexOf('Schedule or reuse one authenticated class') < workflow.indexOf('Repeat live class proof and assert idempotent reuse') && workflow.indexOf('Repeat live class proof and assert idempotent reuse') < workflow.indexOf('Verify authenticated live lesson and already-applied assessment') && workflow.indexOf('Verify authenticated live lesson and already-applied assessment') < workflow.indexOf('Prove same Quran word sync'), 'read-only lesson assessment and Mushaf checks must consume the same authenticated class');
   assert.ok(workflow.includes('name: Repeat live class proof and assert idempotent reuse without duplicate rows'));
   includesAll(workflow, ['id: live_session_id', "evidence?.sessionId", 'LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id }}'], 'downstream live lesson and Mushaf proofs are pinned to the exact fresh class');
   includesAll(liveLesson, ['const requestedSessionId=process.env.LIVE_DEMO_MUSHAF_SESSION_ID?.trim()', "if(!requestedSessionId)fail(", 'row?.id===requestedSessionId'], 'live lesson evidence is pinned to the newly scheduled class ID');

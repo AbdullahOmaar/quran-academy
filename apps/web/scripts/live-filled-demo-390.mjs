@@ -127,7 +127,11 @@ async function loginWithOwnerCredentials(role){
   response.url().includes('/auth/v1/token')&&response.request().method()==='POST',
   {timeout:20000}
  ).catch(()=>null);
- await submitButton.click();
+ await page.locator('.login-card').evaluate(card=>{
+  const form=card instanceof HTMLFormElement?card:card.querySelector('form');
+  if(!(form instanceof HTMLFormElement))throw new Error('Authenticated login form was not found.');
+  form.requestSubmit();
+ });
  const authResponse=await authResponsePromise;
  page.off('request',onRequest);
  page.off('requestfailed',onRequestFailed);

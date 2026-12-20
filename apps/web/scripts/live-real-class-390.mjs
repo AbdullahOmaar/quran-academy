@@ -52,7 +52,16 @@ async function login(role){
  if(!response.ok())throw new Error(role+' Supabase login failed: HTTP '+response.status());
  const auth=await response.json();
  if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==email.toLowerCase())throw new Error(role+' login did not return the expected authenticated identity');
- await page.waitForURL(url=>url.pathname===('/'+role)||url.pathname.startsWith('/'+role+'/'),{timeout:20000});
+ const expectedRoute='/'+role;
+ await page.waitForURL(url=>url.pathname===expectedRoute||url.pathname.startsWith(expectedRoute+'/'),{timeout:20000}).catch(async()=>{
+  const diagnostic=await page.evaluate(()=>({
+   route:location.pathname+location.search,
+   visibleError:document.querySelector('.login-card .error-box')?.textContent||document.querySelector('.form-error')?.textContent||'',
+   heading:document.querySelector('h1')?.textContent||'',
+   body:document.body.innerText.slice(0,900)
+  }));
+  throw new Error(role+' Supabase Auth returned HTTP '+response.status()+' for the expected user but did not route to '+expectedRoute+': '+JSON.stringify(diagnostic));
+ });
  await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:20000});
  let personId=null;
  if(personPromise){
