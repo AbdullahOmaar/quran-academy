@@ -36,7 +36,7 @@ jobs:
         working-directory: apps/web
         env:
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
-          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_DEMO_ONLY: 'false'
       - name: Verify live admin-managed package cards and capture 390px/1440px
         id: public_plans
@@ -44,7 +44,7 @@ jobs:
         run: node scripts/live-public-plans-390-1440.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
       - name: Build PR preview for candidate live role proofs
         id: pr_preview
