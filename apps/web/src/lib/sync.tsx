@@ -378,7 +378,7 @@ function isTransientSupabaseFailure(error: any): boolean {
     || /context deadline exceeded|context canceled|connection.*timeout|timed out|temporarily unavailable|failed to fetch|fetch failed|network error|socket hang up/i.test(message)
 }
 
-async function withTransientSupabaseRetry<T>(operation: () => Promise<T>): Promise<T> {
+async function withTransientSupabaseRetry<T>(operation: () => PromiseLike<T>): Promise<T> {
   const delays = [350, 900, 1800]
   let lastError: any = null
   for (let attempt = 0; attempt <= delays.length; attempt++) {
