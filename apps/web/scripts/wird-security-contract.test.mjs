@@ -66,10 +66,11 @@ assert.match(app, /href=\{verification\.joinUrl/);
 assert.doesNotMatch(app, /href=\{[^}]*session\.meetingUrl/, 'The UI must never expose the raw session URL without server verification');
 
 const workerSecretCheck = worker.indexOf("Deno.env.get('OS207_WORKER_SECRET')");
-const workerClientCreation = worker.indexOf('createClient(supabaseUrl, serviceRoleKey');
+const workerPrivilegedAccess = worker.indexOf("context.supabaseAdmin.schema('quran_academy')");
 assert.ok(worker.indexOf("if (request.method !== 'POST')") < workerSecretCheck, 'Worker rejects non-POST before credentials');
 assert.ok(workerSecretCheck >= 0 && worker.indexOf('byteLength < 32', workerSecretCheck) > workerSecretCheck, 'Worker requires a 32-byte minimum secret');
-assert.ok(worker.indexOf('matchesWorkerSecret(workerSecret, suppliedSecret)') < workerClientCreation, 'Worker authenticates its secret before creating the service-role client');
+assert.ok(worker.indexOf('matchesWorkerSecret(workerSecret, suppliedSecret)') < workerPrivilegedAccess, 'Worker authenticates its dedicated secret before accessing privileged Supabase context');
+assert.ok(worker.includes('withSupabase({ auth: "secret" }'), 'Worker validates the Supabase secret API key through the supported server wrapper');
 assert.match(worker, /request\.headers\.get\('x-os207-worker-secret'\)/);
 assert.match(worker, /crypto\.subtle\.digest\('SHA-256'/);
 
