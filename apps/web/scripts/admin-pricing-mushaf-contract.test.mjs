@@ -148,3 +148,19 @@ test('production Bottom Sheet audit must pass against the live origin before the
  assert.match(productionLiveWorkflow,/bottom_sheets: process\.env\.SHEETS_OUTCOME \|\| 'not_run'/);
  assert.match(productionLiveWorkflow,/outcomes\.bottom_sheets === 'success'/);
 });
+
+test('public catalogue retries only a transient statement timeout and remains RPC/admin managed',()=>{
+ const publicSync=readFileSync(new URL('../src/lib/sync-public.ts',import.meta.url),'utf8');
+ assert.match(publicSync,/for\(let attempt=0;attempt<2;attempt\+\+\)/);
+ assert.match(publicSync,/error\.code!=='57014'/);
+ assert.match(publicSync,/setTimeout\(resolve,350\)/);
+ assert.match(publicSync,/rpc\('public_academy_plans',\{p_academy_slug:'wird-academy'\}\)/);
+ assert.doesNotMatch(publicSync,/price\s*:\s*(40|55|70)/);
+});
+
+test('live production QA workflow has one demo-only guard per role audit and allows this follow-up PR',()=>{
+ const roleSheets=productionLiveWorkflow.match(/id: role_bottom_sheet_matrix([\s\S]*?)\n      - name: Schedule a fresh authenticated class/)?.[1]||'';
+ assert.equal((roleSheets.match(/VISUAL_DEMO_ONLY:/g)||[]).length,1);
+ assert.match(productionLiveWorkflow,/fix\/live-plans-postdeploy-qa-2026-12-20/);
+ assert.match(productionLiveWorkflow,/VISUAL_DEMO_ONLY: \$\{\{ github\.event_name == 'pull_request' && 'true' \|\| 'false' \}\}/);
+});
