@@ -49,7 +49,7 @@ test('homepage FAQ and contact route contain only factual, configured-safe copy'
 test('funnel metrics are aggregate-only and disabled unless owner enables them',()=>{
  assert.match(sync,/VITE_PUBLIC_HOME_ANALYTICS_ENABLED!=='true'/);
  assert.match(syncAdmin,/VITE_PUBLIC_HOME_ANALYTICS_ENABLED!=='true'/);
- assert.match(syncAdmin,/rpc\('record_public_home_event'/);
+ assert.match(sync,/rpc\('record_public_home_event'/);
  assert.match(migration,/public_home_daily_events/);
  assert.match(migration,/event_count bigint/);
  assert.doesNotMatch(migration,/visitor_id|session_id|ip_address|user_agent/i);
