@@ -219,8 +219,10 @@ test('live production proof runs authenticated evidence against the deployed bas
  assert.doesNotMatch(liveProofWorkflow,/VISUAL_DEMO_ONLY: \$\{\{/);
  assert.doesNotMatch(liveProofWorkflow,/deferred_until_deploy|BLOCKED-OWNER/);
  for(const id of ['public_plans','roles_390','roles_1440','role_screen_matrix','nusuk_theme_matrix','role_bottom_sheet_matrix','live_real_class','live_class_retry','live_lesson_assessment','mushaf_sync'])assert.match(liveProofWorkflow,new RegExp('id: '+id));
- assert.ok(liveProofWorkflow.includes("steps.live_class_retry.outcome == 'success'"));
- assert.ok(liveProofWorkflow.includes("LIVE_REAL_CLASS_OUTCOME: \${{ steps.live_class_retry.outcome }}"));
+  assert.ok(liveProofWorkflow.includes("if: always() && steps.wait_live.outcome == 'success'"));
+  assert.ok(liveProofWorkflow.includes("LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id || secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}"));
+  assert.ok(liveProofWorkflow.includes("LIVE_REAL_CLASS_OUTCOME: ${{ steps.live_class_retry.outcome }}"));
+  assert.doesNotMatch(liveProofWorkflow,/if:.*steps\.live_class_retry\.outcome == 'success'/);
 });
 
 test('live lesson assessment reads the applied same-session scores without a second write',()=>{
