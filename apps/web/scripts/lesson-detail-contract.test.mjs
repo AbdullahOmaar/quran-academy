@@ -209,7 +209,7 @@ test('live production proof runs authenticated evidence against the deployed bas
  assert.match(liveProofWorkflow,/name: Build PR preview for candidate live role proofs/);
  assert.ok(liveProofWorkflow.includes('npm run preview -- --host 127.0.0.1 --port 4173 --strictPort'));
  assert.ok(liveProofWorkflow.includes('https://wirdacademy.pages.dev'));
- assert.doesNotMatch(liveProofWorkflow,/LIVE_VISUAL_BASE_URL: \$\{\{/);
+ assert.match(liveProofWorkflow,/LIVE_VISUAL_BASE_URL: \$\{\{ github\.event_name == 'pull_request' && 'http:\/\/127\.0\.0\.1:4173' \|\| 'https:\/\/wirdacademy\.pages\.dev' \}\}/);
  assert.doesNotMatch(liveProofWorkflow,/VISUAL_DEMO_ONLY: \$\{\{/);
  assert.doesNotMatch(liveProofWorkflow,/deferred_until_deploy|BLOCKED-OWNER/);
  for(const id of ['public_plans','roles_390','roles_1440','role_screen_matrix','nusuk_theme_matrix','role_bottom_sheet_matrix','live_real_class','live_class_retry','live_lesson_assessment','mushaf_sync'])assert.match(liveProofWorkflow,new RegExp('id: '+id));
