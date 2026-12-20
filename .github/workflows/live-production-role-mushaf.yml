@@ -40,7 +40,7 @@ jobs:
           VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
       - name: Verify live admin-managed package cards and capture 390px/1440px
         id: public_plans
-        if: always() && steps.wait_live.outcome == 'success'
+        if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'workflow_run'
         run: node scripts/live-public-plans-390-1440.mjs
         working-directory: apps/web
         env:
@@ -48,7 +48,7 @@ jobs:
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
       - name: Build PR preview for candidate live role proofs
         id: pr_preview
-        if: github.event_name == 'pull_request'
+        if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'pull_request'
         run: |
           npm run build
           npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/wird-pr-preview.log 2>&1 &
@@ -82,6 +82,7 @@ jobs:
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
       - name: Capture student, teacher and admin demo-mode visuals at 390px
         id: roles_390
+        if: always() && steps.wait_live.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
         continue-on-error: true
         run: node scripts/live-filled-demo-390.mjs
         working-directory: apps/web
@@ -96,6 +97,7 @@ jobs:
           LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Capture student, teacher and admin demo-mode visuals at 1440px
         id: roles_1440
+        if: always() && steps.wait_live.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
         continue-on-error: true
         run: node scripts/live-g3-desktop-english.mjs
         working-directory: apps/web
@@ -110,6 +112,7 @@ jobs:
           LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Audit every visible student, teacher and admin route at 390px and 1440px
         id: role_screen_matrix
+        if: always() && steps.wait_live.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
         continue-on-error: true
         if: always() && steps.wait_live.outcome == 'success'
         run: node scripts/live-role-screen-matrix.mjs
@@ -125,12 +128,14 @@ jobs:
           LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Capture original Nusuk case-study assets for direct visual comparison
         id: nusuk_reference_assets
+        if: always() && steps.wait_live.outcome == 'success' && steps.pr_preview.outcome == 'success' && github.event_name == 'pull_request'
         continue-on-error: true
         if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'pull_request'
         run: node scripts/capture-nusuk-reference-assets.mjs
         working-directory: apps/web
       - name: Compare Nusuk light/dark theme on every internal role route at 390px and 1440px
         id: nusuk_theme_matrix
+        if: always() && steps.wait_live.outcome == 'success' && steps.pr_preview.outcome == 'success' && github.event_name == 'pull_request'
         continue-on-error: true
         if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'pull_request'
         run: node scripts/live-nusuk-theme-matrix.mjs
@@ -140,7 +145,7 @@ jobs:
           VISUAL_DEMO_ONLY: 'true'
       - name: Audit interactive Bottom Sheets across student, teacher and admin at 390px and 1440px
         id: role_bottom_sheet_matrix
-        if: always() && steps.wait_live.outcome == 'success'
+        if: always() && steps.wait_live.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
         continue-on-error: true
         run: node scripts/role-bottom-sheet-matrix.mjs
         working-directory: apps/web
