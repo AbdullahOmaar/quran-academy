@@ -23,13 +23,37 @@ async function ready(page){
  },null,{timeout:60000});
 }
 async function login(page,role){
+ const email=process.env[`LIVE_DEMO_${role.key.toUpperCase()}_EMAIL`]?.trim();
+ const password=process.env[`LIVE_DEMO_${role.key.toUpperCase()}_PASSWORD`];
+ if(!email||!password)throw new Error('BLOCKED-OWNER: authenticated Nusuk theme proof requires LIVE_DEMO_'+role.key.toUpperCase()+'_EMAIL and _PASSWORD.');
  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
  await page.locator('.login-card').waitFor({state:'visible',timeout:20000});
- const button=page.locator('.demo-access button').filter({hasText:role.label}).first();
- await button.waitFor({state:'visible',timeout:15000});
- await button.click();
+ await page.locator('.login-card input[type="email"]').fill(email);
+ await page.locator('.login-card input[type="password"]').fill(password);
+ const authRequests=[],authResponses=[],failedAuthRequests=[];
+ const onRequest=request=>{if(request.url().includes('/auth/v1/token')&&request.method()==='POST')authRequests.push(request.url().split('?')[0]);};
+ const onResponse=response=>{if(response.url().includes('/auth/v1/token'))authResponses.push({status:response.status(),url:response.url().split('?')[0]});};
+ const onFailed=request=>{if(request.url().includes('/auth/v1/token'))failedAuthRequests.push(request.failure()?.errorText||'request failed');};
+ page.on('request',onRequest);
+ page.on('response',onResponse);
+ page.on('requestfailed',onFailed);
+ const authResponsePromise=page.waitForResponse(response=>response.url().includes('/auth/v1/token')&&response.request().method()==='POST'&&response.status()===200,{timeout:60000}).catch(()=>null);
+ await page.locator('.login-card').evaluate(card=>{
+  const form=card instanceof HTMLFormElement?card:card.querySelector('form');
+  if(!(form instanceof HTMLFormElement))throw new Error('Authenticated Nusuk login form was not found.');
+  form.requestSubmit();
+ });
+ const authResponse=await authResponsePromise;
+ page.off('request',onRequest);
+ page.off('response',onResponse);
+ page.off('requestfailed',onFailed);
+ if(!authResponse)throw new Error(role.key+' authenticated Nusuk login received no successful Supabase Auth response: '+JSON.stringify({authRequests,authResponses,failedAuthRequests}));
+ const authPayload=await authResponse.json();
+ const authUser=authPayload?.user;
+ if(!authUser?.id||String(authUser.email||'').toLowerCase()!==email.toLowerCase())throw new Error(role.key+' Nusuk login did not return the configured authenticated Supabase user.');
  await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:60000});
  await ready(page);
+ return {userId:authUser.id,mode:'authenticated_supabase'};
 }
 async function routesFor(page,role){
  await page.locator('.top-avatar-button').click();
@@ -112,7 +136,7 @@ try{
      const viewportScreenshot=viewport.width===390?role.key+'-'+theme+'-'+viewport.name+'-'+String(index).padStart(2,'0')+'-viewport.png':null;
      await page.screenshot({path:path.join(out,screenshot),fullPage:true});
      if(viewportScreenshot)await page.screenshot({path:path.join(out,viewportScreenshot),fullPage:false});
-     const item={role:role.key,theme,viewport:viewport.name,route:route.href,label:route.label,screenshot,viewportScreenshot,authentication:'demo_ui_only_BLOCKED_OWNER',...metrics};
+     const item={role:role.key,theme,viewport:viewport.name,route:route.href,label:route.label,screenshot,viewportScreenshot,authentication:'authenticated_supabase',...metrics};
      evidence.push(item);
      fs.writeFileSync(path.join(out,screenshot.replace('.png','.json')),JSON.stringify(item,null,2)+'\n');
      if(metrics.rootTheme!==theme||metrics.bodyTheme!==theme||metrics.documentWidth>viewport.width||metrics.bodyWidth>viewport.width||metrics.alerts.some(x=>/supabase|postgres|stack trace|exception|internal server error/i.test(x)))throw new Error('Theme/responsive/raw-error check failed: '+JSON.stringify(item));
@@ -147,7 +171,7 @@ try{
   }
  }
  if(runtimeErrors.length)throw new Error('Browser runtime errors: '+JSON.stringify(runtimeErrors));
- const summary={status:'passed',origin,themes,viewports,roles:roles.map(x=>x.key),routeCount:evidence.length,evidence,runtimeErrors,authentication:'BLOCKED-OWNER demo UI only; no authenticated role proof'};
+ const summary={status:'passed',origin,themes,viewports,roles:roles.map(x=>x.key),routeCount:evidence.length,evidence,runtimeErrors,authentication:'authenticated_supabase'};
  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
  console.log('NUSUK THEME MATRIX PASS '+JSON.stringify({routeCount:evidence.length,themes,viewports}));
 }catch(error){
