@@ -127,3 +127,14 @@ The latest live-production log proved the real admin-managed plans request succe
 
 ## Public plans retry contract alignment — 2026-12-20
 - Exact `npm run check` logs found two stale contract assertions still looking for nested `r.error.code/status/name` after `plansRpc` had correctly normalized those fields into local `code/status/name` variables. Updated only the test expectations to match the normalized predicate; retry behavior and the 10s timeout / 3 attempts / 500ms-1000ms backoff are unchanged.
+
+
+## Deterministic live-Supabase cache seed — 2026-12-20
+### Exact failure evidence
+- The strict PR preview cache test on `b3a20043eb3f4aff46f6c4adcd38bb5dc9ac115c` made the deliberate first cold-RPC abort, then both application retries ended with `net::ERR_ABORTED`; no HTTP response was observed and the page showed the designed `الباقات قيد التحديث` state. The script waited 75 seconds for three cards and timed out before a successful response could seed local cache.
+- This was not a package-value mismatch or an RLS/data error. A read-only query against the exact project `xcgyepborwglivrmyyto` and the existing `public_academy_plans('wird-academy')` RPC returned the three current admin-managed rows: 8 / 40 USD, 12 / 55 USD, 16 / 70 USD. The workflow's existing public publishable key matches the project's active publishable key.
+### One-shot correction
+- Keep the deliberate first browser RPC failure. Before launching the browser test, make one read-only Node fetch to the same Supabase RPC using only the project's public publishable key in the `apikey` header and the existing `quran_academy` schema headers.
+- Feed that exact live RPC response to the browser's first retry once, via Playwright route fulfillment; this lets the app's real cache writer persist actual admin-managed rows. Then abort all subsequent browser RPC refreshes and require the three cards to remain visible on repeated 390px and 1440px loads.
+- Assert the seed came from the live RPC (HTTP 200 and three returned rows); do not hardcode package names, prices, or row data into the browser fixture. No database write, schema change, key rotation, env URL change, or migration. Keep the 10-second app RPC timeout and retry/backoff unchanged.
+- Re-run validate, build, live-production-qa, all strict visual matrices, and the exact-head package cache proof before merge.
