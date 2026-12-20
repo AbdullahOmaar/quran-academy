@@ -178,3 +178,6 @@
  .app-shell .compact-stats article{padding:9px 7px!important}
  .mobile-bottom-nav{height:68px!important}
 }
+
+.app-shell :is(.overview-dashboard-card,.compact-card) :is(p,small,span,label){color:var(--card-muted)!important}
+.app-shell :is(.overview-dashboard-card,.compact-card) :is(.badge,.status,.rating,.positive){color:var(--teal)!important}
