@@ -1,3 +1,5 @@
+> **Superseded implementation targets (2026-12-20):** This earlier correction note documented a compressed case-study sample of `#1A1E22` / `#3C4044` / `#484C50` / `#C8A070`. The owner has since supplied measured 390px acceptance targets for the current pass: dark canvas `#1A1D22`, surfaces `#23262B` and `#2A2B2D`, gold `#B49264`; light page `#FEEDCD` / `#FFEFD1` with white cards. Follow `docs/NUSUK-RESOURCES.md` and `docs/implementation-plans/nusuk-internal-ui-parity-2026-12-20.md` for the current source hierarchy, measurements, and acceptance checks. The earlier palette remains historical evidence only.
+
 # Nusuk visual fidelity correction — owner-directed plan
 Date: 2026-12-20
 Base: main @ 0074ac5283b3823d2945c722a4e2ae5d6270a5a3
