@@ -131,7 +131,7 @@ test('transient Supabase identity reads retry; password-grant sign-in is never r
   const signInSource = syncClient.slice(signInStart, signInEnd);
   assert.ok(signInSource.includes('supabase.auth.signInWithPassword({ email: email.trim(), password })'));
   assert.ok(!signInSource.includes('withTransientSupabaseRetry'), 'password-grant requests must not be replayed after a canceled response');
-  assert.ok(signInSource.includes('isTransientSupabaseFailure(error)') && signInSource.includes('Sign-in is temporarily unavailable.'));
+  assert.ok(signInSource.includes('isTransientSupabaseFailure(error)') && signInSource.includes('Sign-in unavailable.'));
   assert.ok(!syncClient.includes('supabaseFetchWithTimeout') && !syncClient.includes('AbortSignal.timeout(10000)'));
   assert.ok(syncClient.includes('await withTransientSupabaseRetry(() => supabase.auth.getUser())'), 'read-only session identity validation retains bounded recovery');
   assert.ok(syncClient.includes("if (profileError || !profile?.full_name)"));

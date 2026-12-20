@@ -923,7 +923,7 @@ export async function signInAcademy(email: string, password: string): Promise<Ac
   const supabase = getClient(config)
   // Password grants are stateful: never retry automatically after a timeout or canceled response.
   const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
-  if (error && isTransientSupabaseFailure(error)) throw new Error(localized('تعذر تسجيل الدخول مؤقتًا.','Sign-in is temporarily unavailable.'))
+  if (error && isTransientSupabaseFailure(error)) throw new Error(localized('تعذر تسجيل الدخول مؤقتًا.','Sign-in unavailable.'))
   if (error || !data.user) throw new Error(localized('البريد الإلكتروني أو كلمة المرور غير صحيحة.','The email or password is incorrect.'))
   let identity: AcademyAuthIdentity
   try {
