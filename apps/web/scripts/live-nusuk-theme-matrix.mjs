@@ -94,10 +94,13 @@ try{
     const routes=await routesFor(page,role);
     for(let index=0;index<routes.length;index++){
      const route=routes[index];await navigate(page,route.href);
+     await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(100);
      const metrics=await inspect(page,theme,viewport.width);
      const screenshot=role.key+'-'+theme+'-'+viewport.name+'-'+String(index).padStart(2,'0')+'.png';
+     const viewportScreenshot=viewport.width===390?role.key+'-'+theme+'-'+viewport.name+'-'+String(index).padStart(2,'0')+'-viewport.png':null;
      await page.screenshot({path:path.join(out,screenshot),fullPage:true});
-     const item={role:role.key,theme,viewport:viewport.name,route:route.href,label:route.label,screenshot,authentication:'demo_ui_only_BLOCKED_OWNER',...metrics};
+     if(viewportScreenshot)await page.screenshot({path:path.join(out,viewportScreenshot),fullPage:false});
+     const item={role:role.key,theme,viewport:viewport.name,route:route.href,label:route.label,screenshot,viewportScreenshot,authentication:'demo_ui_only_BLOCKED_OWNER',...metrics};
      evidence.push(item);
      fs.writeFileSync(path.join(out,screenshot.replace('.png','.json')),JSON.stringify(item,null,2)+'\n');
      if(metrics.rootTheme!==theme||metrics.bodyTheme!==theme||metrics.documentWidth>viewport.width||metrics.bodyWidth>viewport.width||metrics.alerts.some(x=>/supabase|postgres|stack trace|exception|internal server error/i.test(x)))throw new Error('Theme/responsive/raw-error check failed: '+JSON.stringify(item));
