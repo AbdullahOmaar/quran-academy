@@ -101,3 +101,7 @@ The next exact build exposed one TypeScript reference left in `loadAcademyPlans(
 
 ## Abortable live plans retry — 2026-12-20
 The live production probe confirmed the first `public_academy_plans` request could remain pending without an HTTP response. A `Promise.race` timeout alone leaves the underlying fetch running and only permits one retry. Replace it with an `AbortController` attached through Supabase PostgREST's `abortSignal`, a 10-second per-request cap, and at most two retries with 500ms/1000ms backoff for statement timeout, HTTP 5xx, or AbortError. This bounds the cold first load to approximately 31.5 seconds, within the existing 45-second UI loading state, and prevents abandoned requests from continuing after timeout. Preserve admin-managed data, cache fallback, and the strict bundle cap.
+
+
+## Retry contract updated to match bounded abortable RPC
+The latest CI log shows the public-plan resilience test still asserted the removed `Promise.race` timeout. The implementation now uses Supabase `abortSignal` with an AbortController, a 10-second per-attempt timeout, and at most three attempts for SQLSTATE 57014, HTTP 5xx, or AbortError, with bounded 500/1000ms backoff. Update the source contract to assert those actual safety properties instead of the old Promise.race implementation.

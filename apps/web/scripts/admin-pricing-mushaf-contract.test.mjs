@@ -263,7 +263,10 @@ test('public prices survive transient RPC failures using only a short-lived cach
  assert.match(adminSync,/export async function assignAcademyPlan/);
  assert.match(plansAdmin,/from '\.\/lib\/sync-public-admin'/);
  assert.match(publicSync,/if\(cached\.length\)return cached/);
- assert.match(publicSync,/Promise\.race/);
+ assert.match(publicSync,/new AbortController\(\)/);
+ assert.match(publicSync,/\.abortSignal\(controller\.signal\)/);
+ assert.match(publicSync,/for\(let i=0;i<3;i\+\+\)/);
+ assert.match(publicSync,/setTimeout\(x,500\*\(i\+1\)\)/);
  assert.match(publicSync,/r\.error\.status>=500/);
  assert.match(publicSite,/loadAcademyPlans\(true\)/);
  assert.match(publicSite,/45000/);
