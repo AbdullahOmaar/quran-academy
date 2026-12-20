@@ -152,8 +152,8 @@ test('production Bottom Sheet audit must pass against the live origin before the
 test('public catalogue retries only a transient statement timeout and remains RPC/admin managed',()=>{
  const publicSync=readFileSync(new URL('../src/lib/sync-public.ts',import.meta.url),'utf8');
  assert.match(publicSync,/async function plansRpc/);
- assert.match(publicSync,/result\.error\?\.code==='57014'/);
- assert.match(publicSync,/if\(result\.error\?\.code==='57014'\)/);
+ assert.match(publicSync,/r\.error&&r\.error\.code==='57014'/);
+ assert.match(publicSync,/if\(r\.error&&r\.error\.code==='57014'\)/);
  assert.match(publicSync,/setTimeout\(resolve,500\)/);
  const publicSections=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
  assert.match(publicSections,/reloadToken/);
@@ -258,8 +258,8 @@ test('public prices survive transient RPC failures using only a short-lived cach
  assert.match(adminSync,/export async function assignAcademyPlan/);
  assert.match(plansAdmin,/from '\.\/lib\/sync-public-admin'/);
  assert.match(publicSync,/if\(cached\.length\)return cached/);
- assert.match(publicSync,/attempt<3/);
- assert.match(publicSync,/500,502,503,504/);
+ assert.match(publicSync,/if\(r\.error&&r\.error\.code==='57014'\)/);
+ assert.doesNotMatch(publicSync,/Number\(\(r\.error as any\)\.status\)>=500/);
  assert.match(publicSite,/loadAcademyPlans\(true\)/);
  assert.match(publicSite,/45000/);
  assert.match(publicSite,/Plans are being updated/);
@@ -268,7 +268,7 @@ test('public prices survive transient RPC failures using only a short-lived cach
  assert.match(livePlans,/cachedFallback/);
  assert.doesNotMatch(livePlans,/public-plans-stale-note/);
  const nusukTheme=readFileSync(new URL('../public/internal-nusuk-theme.css',import.meta.url),'utf8');
- assert.match(nusukTheme,/:root\\[data-theme="dark"\\] body\\[data-theme="dark"\\] #root \\.app-shell \\.compact-stats article>small\\{color:#c8cbcc!important\\}/);
+ assert.match(nusukTheme,/:root\\[data-theme="dark"\\] body\\[data-theme="dark"\\] #root \\.app-shell \\.compact-stats article :is\\(small,span,p,label\\)\\{color:#c8cbcc!important\\}/);
  assert.match(productionLiveWorkflow,/Verify public plans remain visible during transient RPC failures/);
  assert.match(productionLiveWorkflow,/PUBLIC_PLANS_CACHE_OUTCOME/);
 });
