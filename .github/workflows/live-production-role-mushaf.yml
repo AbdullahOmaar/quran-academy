@@ -79,6 +79,9 @@ jobs:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VERIFY_PUBLIC_PLANS_CACHE: 'true'
           VERIFY_PUBLIC_PLANS_COLD_RETRY: 'true'
+          VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co
+          VITE_SUPABASE_DB_SCHEMA: quran_academy
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
       - name: Capture student, teacher and admin demo-mode visuals at 390px
         id: roles_390
