@@ -42,10 +42,14 @@ export async function loadPublicHomeEvents():Promise<PublicHomeDailyEvent[]>{
 
 export type AcademyPlan = {id:string;name:string;description:string;billingMode:'monthly'|'per_session';price:number;currency:string;sessionsIncluded:number|null;durationDays:number;services:string[];features:string[];isActive:boolean;isFeatured:boolean;sortOrder:number};
 async function loadPublicPlansRpc(client:ReturnType<typeof getClient>){
- const result=await client.rpc('public_academy_plans',{p_academy_slug:'wird-academy'});
- if(result.error?.code!=='57014')return result;
- await new Promise(resolve=>setTimeout(resolve,350));
- return client.rpc('public_academy_plans',{p_academy_slug:'wird-academy'});
+ let result=await client.rpc('public_academy_plans',{p_academy_slug:'wird-academy'});
+ for(let attempt=0;attempt<3;attempt++){
+  const transientTimeout=result.error?.code==='57014'||result.status===500;
+  if(!transientTimeout||attempt===2)break;
+  await new Promise(resolve=>setTimeout(resolve,350*(attempt+1)));
+  result=await client.rpc('public_academy_plans',{p_academy_slug:'wird-academy'});
+ }
+ return result;
 }
 export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
  const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
