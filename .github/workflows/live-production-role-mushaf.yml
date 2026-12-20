@@ -293,7 +293,8 @@ jobs:
             apps/web/artifacts/live-filled-demo-390/
             apps/web/artifacts/g3-live-desktop-english/
             apps/web/artifacts/live-role-screen-matrix/
-            apps/web/artifacts/nusuk-theme-matrix/\n            apps/web/artifacts/nusuk-reference-comparison/
+            apps/web/artifacts/nusuk-theme-matrix/
+            apps/web/artifacts/nusuk-reference-comparison/
             apps/web/artifacts/role-bottom-sheet-matrix/
             apps/web/artifacts/live-mushaf-390/
             apps/web/artifacts/live-real-class-390/
