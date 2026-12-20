@@ -262,7 +262,7 @@ body{font-size:14px;line-height:1.8}
 .chat-panel{display:flex;flex-direction:column;min-width:0;max-width:100%;border-radius:16px}
 .chat-head{min-width:0;padding:15px 18px;background:#fffefa}
 .chat-head b{font-size:13px;line-height:1.7}.chat-head small{font-size:10px;line-height:1.6}
-.chat-messages{height:clamp(280px,45vh,480px);min-height:220px;max-height:62vh;min-width:0;padding:clamp(14px,3vw,22px);gap:12px;overscroll-behavior:contain}
+.chat-messages{height:clamp(280px,45vh,480px);min-height:220px;max-height:62vh;min-width:0;padding:clamp(14px,3vw,22px);gap:12px;overscroll-behavior:contain;overflow-y:auto}
 .bubble{max-width:min(78%,620px);padding:12px 15px;border-radius:15px 15px 15px 5px;font-size:13px;line-height:1.9;overflow-wrap:anywhere;word-break:normal}
 .bubble.mine{border-radius:15px 15px 5px 15px}
 .chat-compose{position:relative;align-items:center;min-width:0;gap:9px;padding:12px;background:#fff}

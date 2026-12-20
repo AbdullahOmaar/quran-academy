@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   live-production-qa:
-    if: (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'feat/wird-session-demo-experience-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-triple-daily-student-home-reconnect-2026-12-19' || github.event.pull_request.head.ref == 'fix/wird-authenticated-teacher-lifecycle-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-nusuk-foundation-session-identity-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-roles-chat-2026-12-20')) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    if: (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'feat/wird-session-demo-experience-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-triple-daily-student-home-reconnect-2026-12-19' || github.event.pull_request.head.ref == 'fix/wird-authenticated-teacher-lifecycle-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-nusuk-foundation-session-identity-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-roles-chat-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-residuals-2026-12-20')) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -37,6 +37,7 @@ jobs:
         env:
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_EXPECT_NO_DEMO_ACCESS: ${{ github.event_name == 'workflow_run' }}
       - name: Build PR preview for candidate live role proofs
         id: pr_preview
         if: github.event_name == 'pull_request'
@@ -61,6 +62,12 @@ jobs:
           VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
           VITE_ACADEMY_DEMO_MODE: 'false'
           VITE_ACADEMY_DEMO_ACCESS: 'false'
+      - name: Verify PR preview login hides development accounts
+        if: github.event_name == 'pull_request'
+        run: node scripts/login-production-privacy-390-1440.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
       - name: Capture student, teacher and admin demo-mode visuals at 390px
         id: roles_390
         continue-on-error: true

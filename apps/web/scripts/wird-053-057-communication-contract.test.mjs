@@ -101,9 +101,10 @@ test('WIRD-024 owner sees intro-video moderation state and the profile explains 
 
 test('WIRD-058 chat uses a fixed bottom composer while only the message history scrolls', () => {
   const chatStyles = readFileSync(new URL('../src/styles/01-calendar-and-operations.css', import.meta.url), 'utf8');
+  const messageStyles = readFileSync(new URL('../src/design-system.css', import.meta.url), 'utf8');
   assert.match(chatStyles, /\.chat-workspace \.chat-compose\{[\s\S]*?position:fixed/);
   assert.ok(chatStyles.includes('bottom:var(--wird-bottom-nav-height,68px)'));
-  assert.match(chatStyles, /\.chat-workspace \.chat-messages\{[\s\S]*?overflow-y:auto/);
+  assert.match(messageStyles, /\.chat-messages\{[\s\S]*?overflow-y:auto/);
   assert.ok(chatStyles.includes('padding-bottom:calc(var(--wird-bottom-nav-height,68px) + 78px)'));
   assert.ok(chatStyles.includes('@media(min-width:761px){.chat-workspace .chat-compose{bottom:0}}'));
   assert.doesNotMatch(chatStyles, /\.chat-workspace \.chat-compose\{[^}]*position:sticky/);

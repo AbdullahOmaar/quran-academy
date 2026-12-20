@@ -147,7 +147,7 @@ function LoginPage({onLogin,people,authConfigured,demoMode}:{onLogin:(u:User)=>v
     {error&&<div className="error-box"><CircleAlert size={16}/>{error}</div>}
     <Button type="submit">{t('login.submit')} <ArrowLeft size={17}/></Button>
     <div className="login-rule"><ShieldCheck size={15}/> {t('login.noSelfSignup')}</div>
-    {demoMode&&import.meta.env.VITE_ACADEMY_DEMO_ACCESS?.trim()==='true'&&<section className="demo-access" aria-label={uiText('حسابات الدخول السريع','Quick sign-in accounts')}>
+    {import.meta.env.DEV&&demoMode&&import.meta.env.VITE_ACADEMY_DEMO_ACCESS?.trim()==='true'&&<section className="demo-access" aria-label={uiText('حسابات الدخول السريع','Quick sign-in accounts')}>
      <b>{uiText('دخول سريع','Quick access')}</b>
      <label className="demo-access-picker">{uiText('اختيار الطالب','Choose student')}<select value={quickStudentId} onChange={event=>setQuickStudentId(event.target.value)}>{demoUsers.map(demo=>demo.role==='student'?<option key={demo.id} value={demo.id}>{demo.name} · @{demo.username}</option>:null)}</select></label>
      <label className="demo-access-picker">{uiText('اختيار المعلم','Choose teacher')}<select value={quickTeacherId} onChange={event=>setQuickTeacherId(event.target.value)}>{demoUsers.map(demo=>demo.role==='teacher'?<option key={demo.id} value={demo.id}>{demo.name} · @{demo.username}</option>:null)}</select></label>

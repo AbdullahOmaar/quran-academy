@@ -60,7 +60,7 @@ jobs:
         run: node --check scripts/verify-live-bundle.mjs && node --check scripts/live-production-readiness.mjs
         working-directory: apps/web
       - name: Build explicit demo fixture bundle for browser journeys
-        run: npm run build
+        run: npm run build -- --mode development
         working-directory: apps/web
         env:
           # This second build is a local-only seeded demo fixture; keep Auth unconfigured so ward.demo quick access remains local.
@@ -82,16 +82,29 @@ jobs:
           cat /tmp/wird-preview.log
           exit 1
         working-directory: apps/web
-      - name: Verify student, teacher and admin quick access at 390px
+      - name: Verify production login hides demo quick access at 390px
         run: node scripts/wird-091-quick-access-390.mjs
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
+      - name: Start explicit development-only role fixture for postponement visual proof
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 4174 > /tmp/wird-dev-fixture.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4174/login >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/wird-dev-fixture.log
+          exit 1
+        working-directory: apps/web
+        env:
+          VITE_ACADEMY_DEMO_MODE: 'true'
+          VITE_ACADEMY_DEMO_ACCESS: 'true'
       - name: Capture P-3A-12 changed student/admin postponement screens at 390px
         run: node scripts/p3a12-changed-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
+          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4174
       - name: Verify notification popover, locale/theme and persistent navigation at 390px
         run: node scripts/wird-102-notification-popover-390.mjs
         working-directory: apps/web

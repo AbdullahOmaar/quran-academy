@@ -51,15 +51,16 @@ try {
     const page = await context.newPage();
     page.on('pageerror', error => errors.push({ viewport: viewport.label, message: error.message }));
     for (const route of ['/', '/login']) {
+      let loginQuickAccessCount = 0;
       const response = await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
       if (!response?.ok()) throw new Error(route + ' returned HTTP ' + response?.status());
       await page.locator('#root > *').first().waitFor({ state: 'visible', timeout: 20000 });
       if (route === '/login') {
         await page.locator('.login-card').waitFor({ state: 'visible', timeout: 15000 });
-        const quick = page.locator('.demo-access');
-        await quick.waitFor({ state: 'visible', timeout: 15000 });
-        const quickButtons = quick.locator('button');
-        if (await quickButtons.count() !== 3) throw new Error('Live /login must show exactly three quick demo roles (admin, teacher, student).');
+        loginQuickAccessCount = await page.locator('.demo-access').count();
+        if (process.env.LIVE_EXPECT_NO_DEMO_ACCESS === 'true' && loginQuickAccessCount !== 0) {
+          throw new Error('Production /login must not expose development quick-access accounts.');
+        }
       }
       else {
         await page.waitForFunction(() => (document.querySelector('main')?.innerText || document.body.innerText).trim().length > 40);
@@ -101,26 +102,11 @@ try {
       const file = (route === '/' ? 'home' : 'login') + '-' + viewport.label + '.png';
       await page.screenshot({ path: path.join(output, file), fullPage: true });
       screenshots.push({ route, viewport: viewport.width, file, metrics, planEvidence });
-      if (route === '/login') {
-        quickAccess.push({ viewport: viewport.width, visible: true, roleButtons: 3 });
-        if (viewport.width === 390) {
-          const roles = [
-            { key: 'admin', route: '/admin', label: /دخول سريع كـ الأدمن|Quick sign in as Admin/ },
-            { key: 'teacher', route: '/teacher', label: /دخول سريع كـ المعلم|Quick sign in as Teacher/ },
-            { key: 'student', route: '/student', label: /دخول سريع كـ الطالب|Quick sign in as Student/ }
-          ];
-          for (const role of roles) {
-            await page.getByRole('button', { name: role.label }).click();
-            await page.waitForURL(url => url.pathname === role.route, { timeout: 15000 });
-            await page.locator('.app-topbar .top-actions').waitFor({ state: 'visible', timeout: 15000 });
-            quickAccess.push({ viewport: 390, role: role.key, status: 'passed', route: role.route });
-            await page.locator('.top-avatar-button').click();
-            await page.locator('#academy-drawer .drawer-logout').click();
-            await page.waitForURL(url => url.pathname === '/login', { timeout: 15000 });
-            await page.locator('.demo-access').waitFor({ state: 'visible', timeout: 10000 });
-          }
-        }
-      }
+      if (route === '/login') quickAccess.push({
+        viewport: viewport.width,
+        visible: loginQuickAccessCount > 0,
+        roleButtons: loginQuickAccessCount ? await page.locator('.demo-access button').count() : 0
+      });
     }
     await context.close();
   }

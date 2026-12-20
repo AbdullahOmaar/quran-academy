@@ -115,10 +115,10 @@ test('WIRD-089 App renders a badge only when the shared actual unread count is p
  assert.match(app,/unreadNotificationCount>0&&/);
 });
 
-test('WIRD-091 repeatable quick-access proof covers student, teacher, and admin at 390px',()=>{
+test('WIRD-091 production login proof hides demo quick access at 390px and retains real authentication',()=>{
  const script=read('./wird-091-quick-access-390.mjs');
- for(const role of ['student','teacher','admin'])assert.ok(script.includes(role),role);
- assert.match(script,/width:390/);
- assert.match(script,/document\.documentElement\.scrollWidth/);
- assert.match(script,/page\.screenshot/);
-});
+ for(const contract of ["page.locator('.demo-access')","quickAccessVisible","quickAccessButtons!==0","page.locator('form.login-card')","viewport:390","production login isolation assertion failed"]){
+  assert.ok(script.includes(contract),`Missing production login proof contract: ${contract}`);
+ }
+ assert.ok(!script.includes("path:'/student'")&&!script.includes("path:'/teacher'")&&!script.includes("path:'/admin'"),'Production login proof must not depend on development-only role shortcuts.');
+});;

@@ -209,7 +209,7 @@ body[data-theme="dark"] .top-tool.active{background:#315d4a;border-color:#6aa58a
 
 /* WIRD-REDESIGN-02: fixed Muse-like composer above persistent role navigation. */
 .chat-workspace{padding-bottom:calc(var(--wird-bottom-nav-height,68px) + 78px)}
-.chat-workspace .chat-messages{overflow-y:auto}
+
 .chat-workspace .chat-compose{position:fixed;inset-inline:0;bottom:var(--wird-bottom-nav-height,68px);z-index:120;margin:0;border-top:1px solid var(--card-border);background:var(--card-bg)}
 @media(min-width:761px){.chat-workspace .chat-compose{bottom:0}}
 /* The animated dashboard is the fixed composer's containing block; remove it on chat routes. */
