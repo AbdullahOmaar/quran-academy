@@ -177,3 +177,7 @@ The latest 390px axe audit found internal small labels rendered at 10px (student
 ## Strict visual CI gate — 2026-12-20
 - Review of the workflow evaluator found the six visual evidence steps (`roles_390`, `roles_1440`, `role_screen_matrix`, `nusuk_reference_assets`, `nusuk_theme_matrix`, `role_bottom_sheet_matrix`) had `continue-on-error: true`. GitHub could therefore report their step outcome as successful even when the underlying Playwright process failed, allowing the final evaluator to misclassify a failed visual run as green.
 - Removed `continue-on-error` from all six visual acceptance steps. Each still runs under its existing `always()` / correct-server condition, so diagnostics and remaining screenshot steps continue, but any visual failure now makes the job fail and blocks merge. No visual assertions were weakened; no owner-authentication, Supabase, pricing, landing-page, #305, or #200 changes.
+
+
+## Third contrast correction — assessment score chips (2026-12-20)
+The exact authenticated student evaluation route at 390px exposed four score chips with foreground `#587767` on `#F0F5EF`, contrast **4.474:1**. Corrected only the internal score-chip text to the existing theme token `--card-muted` (light `#625A50`, dark `#C8CBCC`); retained the original chip surface and did not lower the 4.5:1 threshold. The regression contract now asserts this scoped rule.
