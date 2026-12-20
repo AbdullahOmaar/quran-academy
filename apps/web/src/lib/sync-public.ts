@@ -42,12 +42,11 @@ export async function loadPublicHomeEvents():Promise<PublicHomeDailyEvent[]>{
 
 export type AcademyPlan = {id:string;name:string;description:string;billingMode:'monthly'|'per_session';price:number;currency:string;sessionsIncluded:number|null;durationDays:number;services:string[];features:string[];isActive:boolean;isFeatured:boolean;sortOrder:number};
 async function loadPublicPlansRpc(client:ReturnType<typeof getClient>){
- let result=await client.rpc('public_academy_plans',{p_academy_slug:'wird-academy'});
- for(let attempt=0;attempt<3;attempt++){
-  const transientTimeout=result.error?.code==='57014'||result.status===500;
-  if(!transientTimeout||attempt===2)break;
-  await new Promise(resolve=>setTimeout(resolve,350*(attempt+1)));
-  result=await client.rpc('public_academy_plans',{p_academy_slug:'wird-academy'});
+ const rpc=()=>client.rpc('public_academy_plans',{p_academy_slug:'wird-academy'});
+ let result=await rpc();
+ for(let n=0;n<2&&result.error&&(result.error.code==='57014'||result.status===500);n++){
+  await new Promise(resolve=>setTimeout(resolve,350));
+  result=await rpc();
  }
  return result;
 }
