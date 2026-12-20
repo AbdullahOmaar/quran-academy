@@ -1272,28 +1272,7 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 /* WIRD-067 */
 :root{--muted:#435349}
 
-
-/* WIRD-REDESIGN-01: one semantic surface contract for authenticated workspaces. */
-.app-shell{
-  --wird-workspace-page:var(--wird-page,#f7f5ee);
-  --wird-workspace-surface:var(--wird-surface,#fffefa);
-  --wird-workspace-raised:var(--wird-raised,#fff);
-  --wird-workspace-text:var(--wird-text,#193d3b);
-  --wird-workspace-muted:var(--wird-muted,#687a70);
-  --wird-workspace-border:var(--wird-border,#e1e7df);
-  --wird-workspace-soft:var(--wird-soft,#f1f5ef);
-  --wird-workspace-accent:var(--gold,#c6a56b);
-}
-.app-shell .app-main,
-.app-shell .dashboard-content{
-  color:var(--wird-workspace-text);
-}
-.app-shell .app-topbar{
-  background:var(--wird-workspace-surface);
-  border-bottom-color:var(--wird-workspace-border);
-  box-shadow:0 2px 14px rgba(25,61,59,.025);
-}
-.app-shell .app-topbar .top-date,
-.app-shell .compact-heading p{
-  color:var(--wird-workspace-muted);
-}
+/* WIRD-REDESIGN-01: shared authenticated workspace tokens. */
+.app-shell{--wird-workspace-page:var(--ui-soft,#f4f6f0);--wird-workspace-surface:var(--ui-surface,#fffefa);--wird-workspace-raised:#fff;--wird-workspace-text:var(--ui-ink,#193d3b);--wird-workspace-muted:var(--ui-muted,#71827a);--wird-workspace-border:var(--ui-border,#e6e8df);--wird-workspace-soft:var(--ui-soft,#f4f6f0);--wird-workspace-accent:var(--gold,#c6a56b);color:var(--wird-workspace-text)}
+.app-shell .app-topbar{background:var(--wird-workspace-surface);border-bottom-color:var(--wird-workspace-border);box-shadow:0 2px 14px rgba(25,61,59,.025)}
+.app-shell .app-topbar .top-date,.app-shell .compact-heading p{color:var(--wird-workspace-muted)}
