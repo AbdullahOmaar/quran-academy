@@ -50,7 +50,6 @@ type ProfileAcademicData={sessions?:SessionRecord[];attendance?:AttendanceRecord
 
 function youtubeEmbedUrl(value:string){try{const url=new URL(value);if(url.protocol!=='https:')return '';let id='';if(url.hostname==='youtu.be')id=url.pathname.split('/').filter(Boolean)[0]||'';else if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(url.hostname)){if(url.pathname==='/watch')id=url.searchParams.get('v')||'';else if(url.pathname.startsWith('/embed/'))id=url.pathname.split('/')[2]||''}return /^[A-Za-z0-9_-]{11}$/.test(id)?'https://www.youtube-nocookie.com/embed/'+id:''}catch{return ''}}
 function uiText(ar:string,en:string){return readLanguage()==='en'?en:ar}
-function visibleHomeworkTitle(title:string){return title.replace(/^\s*DEMO\s*•\s*/i,'')}
 function displayAccountName(user:User){return readLanguage()==='en'&&user.role==='admin'&&user.name==='مدير الأكاديمية'?'Academy Admin':user.name}
 
 // A seeded local identity is display-only demo context; cloud authorization still requires Supabase auth.
