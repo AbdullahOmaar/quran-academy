@@ -51,9 +51,9 @@ async function capture(width,height,file){
   await page.goto(origin+'/?plans-proof='+width+'-'+sample,{waitUntil:'domcontentloaded'});
   const cards=await waitForPlans();
   const expectFallback=verifyCacheFallback&&blockPublicPlansRpc;
-  if(expectFallback)await page.locator('.public-plans-stale-note').waitFor({state:'visible',timeout:12000});
-  const staleFallback=await page.locator('.public-plans-stale-note').isVisible().catch(()=>false);
-  repeatedLoads.push({sample,cards,staleFallback,rpcBlocked:rpcTransport.blocked});
+  const cachedFallback=expectFallback&&cards.length===3;
+  if(expectFallback&&!cachedFallback)throw new Error('Cached admin-managed plan cards disappeared after a blocked RPC refresh: '+JSON.stringify({width,sample,cards,rpcTransport}));
+  repeatedLoads.push({sample,cards,cachedFallback,rpcBlocked:rpcTransport.blocked});
  }
  const cards=repeatedLoads[repeatedLoads.length-1].cards;
  const metrics=await page.evaluate(()=>({

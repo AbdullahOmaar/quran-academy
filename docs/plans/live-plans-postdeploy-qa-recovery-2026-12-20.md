@@ -55,3 +55,11 @@ The duplicate homepage cache hydration removal reduced the candidate bundle only
 
 ## Final bundle-byte adjustment
 The latest exact-head build measured 210008 gzip bytes, eight bytes above the unchanged 210000-byte budget. Consolidate the RPC rejection and transient-cache fallback into one `try/catch` in `loadAcademyPlans(true)`, preserving the same RPC, retry, and cached admin-managed rows. Keep the strict budget unchanged and rerun the exact-head build/validate/live QA.
+
+
+## Exact-head live recovery — 2026-12-20, 3426095
+The exact production readiness artifact confirms a real intermittent first-load miss: at 390px the production home captured `temporarily_unavailable` with zero plan cards, while the 1440px capture returned all three live admin-managed USD plans. The same artifact confirms the exact values remain 8/$40, 12/$55, and 16/$70 when the RPC succeeds. The preview cache proof's failure was a test-only mismatch: it waited for `.public-plans-stale-note`, which the current loader does not render; the visible cards were present after the deliberately aborted refresh. Replace that stale-note requirement with a direct three-card persistence assertion.
+
+The Nusuk route matrix captured the specific contrast defect on the student home: the `الأوراد` caption rendered as `rgb(89,99,92)` on `rgb(42,47,51)` (2.16:1). Add a highest-specificity dark-theme rule for the compact-stat caption using the measured light graphite text `#c8cbcc`.
+
+Increase the same public admin-managed RPC's bounded retry from two total attempts to three total attempts for SQLSTATE 57014 and transient HTTP 500/502/503/504 only, with short 500ms/1000ms backoff. Preserve the one RPC, admin-managed source, cache age, and fallback. No package rows/prices, schema, grants, env values, or deployment controls change. Keep the 210000-byte gzip budget unchanged and re-run validate/build/live QA plus screenshot artifacts.

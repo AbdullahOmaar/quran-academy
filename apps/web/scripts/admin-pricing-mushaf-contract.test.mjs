@@ -253,11 +253,17 @@ test('public prices survive transient RPC failures using only a short-lived cach
  assert.match(publicSync,/window\.localStorage/);
  assert.match(publicSync,/readCachedPublicPlansSnapshot/);
  assert.match(publicSync,/if\(cached\.length\)return cached/);
+ assert.match(publicSync,/attempt<3/);
+ assert.match(publicSync,/500,502,503,504/);
  assert.match(publicSite,/loadAcademyPlans\(true\)/);
  assert.match(publicSite,/45000/);
  assert.match(publicSite,/Plans are being updated/);
  assert.match(livePlans,/VERIFY_PUBLIC_PLANS_CACHE/);
  assert.match(livePlans,/rpcTransport\.blocked/);
+ assert.match(livePlans,/cachedFallback/);
+ assert.doesNotMatch(livePlans,/public-plans-stale-note/);
+ const nusukTheme=readFileSync(new URL('../public/internal-nusuk-theme.css',import.meta.url),'utf8');
+ assert.match(nusukTheme,/:root\\[data-theme="dark"\\] body\\[data-theme="dark"\\] #root \\.app-shell \\.compact-stats article>small\\{color:#c8cbcc!important\\}/);
  assert.match(productionLiveWorkflow,/Verify public plans remain visible during transient RPC failures/);
  assert.match(productionLiveWorkflow,/PUBLIC_PLANS_CACHE_OUTCOME/);
 });

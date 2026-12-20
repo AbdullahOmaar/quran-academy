@@ -277,3 +277,7 @@
 
 /* Dark Nusuk score chips must keep light text on graphite, not legacy pale green. */
 :root[data-theme="dark"] .app-shell .assessment-scores span{background:#2a2f33!important;color:#c8cbcc!important;border:1px solid #555b60!important}
+
+
+/* Exact Nusuk matrix finding: keep the compact-stat caption readable on graphite cards. */
+:root[data-theme="dark"] body[data-theme="dark"] #root .app-shell .compact-stats article>small{color:#c8cbcc!important}

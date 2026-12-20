@@ -26,8 +26,13 @@ function writeCachedPublicPlans(academyId:string,plans:AcademyPlan[]):void{
  try{window.localStorage.setItem(PUBLIC_PLANS_CACHE_PREFIX+academyId,JSON.stringify({savedAt:Date.now(),plans}))}catch{}
 }
 async function plansRpc(c:ReturnType<typeof getClient>){
- let result=await c.rpc('public_academy_plans',{p_academy_slug:'wird-academy'});
- if(result.error?.code==='57014'){await new Promise(resolve=>setTimeout(resolve,500));result=await c.rpc('public_academy_plans',{p_academy_slug:'wird-academy'})}
+ let result:any;
+ for(let attempt=0;attempt<3;attempt++){
+  result=await c.rpc('public_academy_plans',{p_academy_slug:'wird-academy'});
+  const error=result.error as {code?:string;status?:number}|null;
+  if(!error||!(error.code==='57014'||[500,502,503,504].includes(Number(error.status)))||attempt===2)return result;
+  await new Promise(resolve=>setTimeout(resolve,attempt?1000:500));
+ }
  return result;
 }
 export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
