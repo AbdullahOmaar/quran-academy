@@ -108,6 +108,7 @@ Dark mode: tune page, raised surfaces, borders, text, selected state and input c
 - `apps/web/src/styles/02-role-overviews-and-shell.css` — role overview/card hierarchy and internal shell surfaces.
 - `apps/web/src/styles/01-calendar-and-operations.css` — chat workspace geometry, scroll region and fixed composer.
 - `apps/web/scripts/` — add/update focused contract tests and visual checks only where needed.
+- `.github/workflows/live-production-role-mushaf.yml` — allow this branch through the existing PR-preview QA gate; no production deployment behavior is changed.
 - This plan/evidence document.
 
 Explicitly out of scope: public landing/home JSX and CSS, login/public funnel, Supabase schema/migrations/RLS, authentication/session identity, package data/values, Quran content, automatic deployment configuration, PR #200, and any publishing action by Boss.
