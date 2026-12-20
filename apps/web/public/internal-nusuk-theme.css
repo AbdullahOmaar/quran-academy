@@ -40,3 +40,5 @@
 .app-shell .calendar-week-strip button{color:var(--card-muted)!important}
 .app-shell .calendar-week-strip button :is(span,strong,b){color:var(--card-text)!important}
 .app-shell .calendar-week-strip button.picked{background:var(--card-hover)!important;color:var(--card-text)!important;border-color:var(--gold)!important}
+:root[data-theme="dark"] .app-shell :is(.calendar-grid>b,.calendar-week-strip button small,.calendar-day-heading>span,.calendar-event-info>small){color:#c4cbc4!important}
+:root[data-theme="dark"] .app-shell .calendar-event .status{background:#33483a!important;color:#f8f6f0!important;border-color:#516b56!important}
