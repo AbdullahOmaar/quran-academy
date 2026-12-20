@@ -7,7 +7,7 @@ export async function submitPublicInquiry(input:{requestType:'placement'|'contac
  if(typeof data!=='string')throw new Error('The inquiry service returned no request identifier.');
  return data;
 }
-export async function recordPublicHomeEvent(eventKey:PublicHomeDailyEvent['eventKey']):Promise<void>{
+export async function recordPublicHomeEvent(eventKey:'home_view'|'login_cta'|'placement_start'|'placement_submit'|'contact_submit'|'faq_open'|'plan_interaction'):Promise<void>{
  if(import.meta.env.VITE_PUBLIC_HOME_ANALYTICS_ENABLED!=='true')return;
  const config=readConfig();if(!config)return;
  const {error}=await getClient(config).rpc('record_public_home_event',{p_academy_id:config.academyId,p_event_key:eventKey});
