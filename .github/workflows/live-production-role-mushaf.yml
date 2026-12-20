@@ -280,16 +280,10 @@ jobs:
           // A zero exit code is not proof. Only a persisted same-word restore summary is PASS.
           try { roleScreenEvidence = JSON.parse(fs.readFileSync('apps/web/artifacts/live-role-screen-matrix/summary.json', 'utf8')); } catch {}
           try { sheetEvidence = JSON.parse(fs.readFileSync('apps/web/artifacts/role-bottom-sheet-matrix/summary.json', 'utf8')); } catch {}
-          const authOutcome = roleScreenEvidence?.authentication === 'BLOCKED-OWNER' || sheetEvidence?.authentication === 'BLOCKED-OWNER'
-            ? 'BLOCKED-OWNER'
-            : roleScreenEvidence?.authentication === 'authenticated_supabase' && sheetEvidence?.authentication === 'authenticated_supabase'
-              ? 'success'
-              : 'failed_or_no_evidence';
-          const mushafOutcome = mushafEvidence?.status === 'passed'
-            ? 'success'
-            : mushafEvidence?.status === 'blocked_missing_owner_managed_credentials'
-              ? 'BLOCKED-OWNER'
-              : 'failed_or_no_evidence';
+          const authOutcome = roleScreenEvidence?.authentication === 'authenticated_supabase' &&
+            sheetEvidence?.authentication === 'authenticated_supabase'
+              ? 'success' : 'failed_or_no_evidence';
+          const mushafOutcome = mushafEvidence?.status === 'passed' ? 'success' : 'failed_or_no_evidence';
           const adminPlansRouteVerified = Array.isArray(roleScreenEvidence?.evidence) && roleScreenEvidence.evidence.some(item => item.role === 'admin' && item.authentication === 'authenticated_supabase' && String(item.route || '').includes('/admin?tab=plans'));
           const adminPricingOutcome = process.env.PUBLIC_PLANS_OUTCOME === 'success' && adminPlansRouteVerified ? 'success' : role390Evidence?.adminPlansEvidence?.status === 'live_admin_managed_prices' ? 'success' : 'failed_or_no_evidence';
           const preDeploy = process.env.EVENT_NAME === 'pull_request';
@@ -313,8 +307,6 @@ jobs:
             outcomes.role_screen_matrix === 'success' && outcomes.nusuk_theme_matrix === 'success' && outcomes.nusuk_reference_assets === 'success' && outcomes.bottom_sheets === 'success' &&
             authProofValid && outcomes.admin_pricing_edit === 'success' && outcomes.public_plans === 'success' && outcomes.public_plans_cache === 'success' &&
             outcomes.real_class === 'success' && outcomes.live_lesson_assessment === 'success' && outcomes.mushaf_sync === 'success';
-          const ownerBlocked = outcomes.admin_pricing_edit === 'BLOCKED-OWNER' || outcomes.mushaf_sync === 'BLOCKED-OWNER' || outcomes.authenticated_role_sessions === 'BLOCKED-OWNER';
-          const optionalEvidenceValid = outcomes.admin_pricing_edit === 'success' && outcomes.mushaf_sync === 'success' && outcomes.authenticated_role_sessions === 'success';
           const passed = requiredPass && optionalEvidenceValid;
           const summary = {
             status: passed ? (preDeploy ? 'passed_predeploy' : 'passed') : 'failed',
