@@ -281,3 +281,6 @@
 
 /* Exact Nusuk matrix finding: keep the compact-stat caption readable on graphite cards. */
 :root[data-theme="dark"] body[data-theme="dark"] #root .app-shell .compact-stats article>small{color:#c8cbcc!important}
+
+/* Dark Nusuk stat captions: cover nested labels as well as direct small children. */
+:root[data-theme="dark"] body[data-theme="dark"] #root .app-shell .compact-stats article :is(small,span,p,label){color:#c8cbcc!important}
