@@ -101,6 +101,21 @@ test('post-deploy role, Bottom Sheet and lesson checks run independently and all
   includesAll(sheetsStep, ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_ADMIN_EMAIL'], 'Bottom Sheet workflow role credentials');
 });
 
+
+test('idle sync ticks avoid Auth lookups and full workspace refreshes', () => {
+  const flushStart = syncClient.indexOf('export function flushTypedOutbox()');
+  const flushEnd = syncClient.indexOf('/** Read the existing worker receipt', flushStart);
+  const flushSource = syncClient.slice(flushStart, flushEnd);
+  const idleGuard = flushSource.indexOf('if (!pendingBeforeAuth.some(item => item.authUserId === activeAuthUserId)) return idle()');
+  const authLookup = flushSource.indexOf('supabase.auth.getUser()');
+  assert.ok(idleGuard >= 0 && authLookup > idleGuard, 'an empty account-scoped outbox must return before calling Supabase Auth');
+
+  const indicatorStart = syncClient.indexOf('export function SyncIndicator()');
+  const indicatorSource = syncClient.slice(indicatorStart);
+  assert.ok(indicatorSource.includes("if (typed.state === 'synced') window.dispatchEvent(new Event('ward-workspace-refresh'))"), 'workspace refresh is emitted only after a worker-confirmed application');
+  assert.ok(indicatorSource.includes('window.setInterval(() => { void sync() }, 15000)'), 'outbox delivery retains its bounded retry cadence');
+});
+
 test('transient Supabase identity reads retry; password-grant sign-in is never retried automatically', () => {
   includesAll(syncClient, [
     'function isTransientSupabaseFailure',

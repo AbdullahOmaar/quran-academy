@@ -641,6 +641,17 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
   activeTypedFlush = (async () => {
     const config = readConfig()
     if (!config) return { state: 'not_configured' as const, message: localized(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'),'Cloud sync is not configured.') }
+    const pendingBeforeAuth = readTypedOutbox()
+    const idle = () => ({ state: 'idle' as const, message: localized(localized('لا توجد عمليات معلقة لإرسالها؛ هذا لا يؤكد أن كل بيانات الأكاديمية متزامنة.','There are no pending operations to send. This does not confirm that all academy data is synchronized.'),'There are no pending operations to send. This does not confirm that all academy data is synchronized.') })
+    if (!activeAuthUserId) {
+      return pendingBeforeAuth.length
+        ? { state: 'waiting_for_auth' as const, message: localized(localized('سجّل الدخول بحساب أكاديمي حقيقي لإرسال العمليات.','Sign in with a real academy account to send operations.'),'Sign in with a real academy account to send operations.') }
+        : idle()
+    }
+    // Idle queue checks must not call Auth every 15 seconds. The account-bound
+    // outbox is the source of truth for whether a server lookup is needed.
+    if (!pendingBeforeAuth.some(item => item.authUserId === activeAuthUserId)) return idle()
+
     const supabase = getClient(config)
     const { data: { user }, error: authError } = await supabase.auth.getUser()
     if (authError) return { state: 'error' as const, message: authError.message }
@@ -1004,10 +1015,10 @@ export function SyncIndicator() {
       syncing = true
       try {
         await flushLocalOutbox()
-        await flushTypedOutbox()
-        // Other authenticated devices refresh their normalized workspace snapshot
-        // through this signal; the event carries no data and cannot bypass RLS.
-        window.dispatchEvent(new Event('ward-workspace-refresh'))
+        const typed = await flushTypedOutbox()
+        // Refresh this tab after a real worker-applied change, not on an idle queue
+        // check. Other devices retain the bounded 60-second refresh and focus refresh.
+        if (typed.state === 'synced') window.dispatchEvent(new Event('ward-workspace-refresh'))
       } finally {
         syncing = false
       }
