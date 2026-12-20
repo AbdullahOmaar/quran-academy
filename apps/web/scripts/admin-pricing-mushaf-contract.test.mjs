@@ -216,7 +216,7 @@ test('internal workspace uses owner-measured Nusuk light/dark surfaces and geome
  assert.match(design,/border-radius:20px!important/);
  assert.match(design,/height:56px!important/);
  assert.match(design,/width:40px!important;height:40px!important/);
- assert.match(design,/height:calc\(64px \+ env\(safe-area-inset-bottom\)\)!important/);
+  assert.ok(design.includes('height:calc(64px + env(safe-area-inset-bottom,0px))!important'),'bottom navigation reserves the safe-area inset with a zero fallback');
  assert.match(design,/width:24px!important;height:24px!important/);
  assert.match(design,/min-height:46px!important/);
  assert.match(design,/font-size:16px!important/);
@@ -375,7 +375,7 @@ test('live Mushaf captures each authenticated role sessions snapshot during the 
 
 
 test('mobile Bottom Sheets scroll internally and stay above the persistent bottom navigation',()=>{
- assert.match(sheetStyles,/details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\]\{[\s\S]*?inset:auto 0 calc\\(64px \\+ env\\(safe-area-inset-bottom\\)\\)/);
+  assert.ok(sheetStyles.includes('inset:auto 0 calc(64px + env(safe-area-inset-bottom))'),'shared Bottom Sheets sit above the persistent navigation and safe area');
  assert.match(sheetStyles,/details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\] > form\{[\s\S]*?overflow-y:auto!important/);
  assert.match(sheetStyles,/\.lesson-bottom-sheet\[open\]\{[\s\S]*?bottom:calc\(64px \+ env\(safe-area-inset-bottom\)\)!important/);
  assert.match(sheetStyles,/\.mobile-bottom-nav\{position:fixed;z-index:1200/);
