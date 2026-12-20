@@ -437,15 +437,11 @@ async function resolveAcademyIdentity(supabase: any, authUser: { id: string; ema
   }
 }
 
-const supabaseFetchWithTimeout: typeof fetch = (input, init = {}) =>
-  fetch(input, { ...init, signal: init.signal || AbortSignal.timeout(10000) })
-
 export function getClient(config: SyncConfig): any {
   if (!client) {
     client = createClient(config.url, config.publishableKey, {
       db: { schema: config.schema },
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-      global: { fetch: supabaseFetchWithTimeout },
     })
   }
   return client
@@ -919,8 +915,15 @@ export async function signInAcademy(email: string, password: string): Promise<Ac
   const config = readConfig()
   if (!config) throw new Error(localized('تسجيل الدخول الأكاديمي الحقيقي غير مهيأ على هذه البيئة.','Real academy sign-in is not configured in this environment.'))
   const supabase = getClient(config)
-  const { data, error } = await withTransientSupabaseRetry(() => supabase.auth.signInWithPassword({ email: email.trim(), password }))
-  if (error || !data.user) throw new Error(localized('البريد الإلكتروني أو كلمة المرور غير صحيحة.','The email or password is incorrect.'))
+  // Password grants are stateful: never retry automatically after a timeout or canceled response.
+  const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+  if (error) {
+    if (isTransientSupabaseFailure(error)) {
+      throw new Error(localized('خدمة تسجيل الدخول غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل.','The sign-in service is temporarily unavailable. Please try again shortly.'))
+    }
+    throw new Error(localized('البريد الإلكتروني أو كلمة المرور غير صحيحة.','The email or password is incorrect.'))
+  }
+  if (!data.user) throw new Error(localized('البريد الإلكتروني أو كلمة المرور غير صحيحة.','The email or password is incorrect.'))
   let identity: AcademyAuthIdentity
   try {
     identity = await resolveAcademyIdentity(supabase, data.user, config)
