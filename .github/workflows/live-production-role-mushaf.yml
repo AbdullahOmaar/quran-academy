@@ -11,7 +11,7 @@ permissions:
   actions: read
 concurrency:
   group: wird-live-production-qa-shared-accounts
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   live-production-qa:
     if: (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'feat/wird-session-demo-experience-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-triple-daily-student-home-reconnect-2026-12-19' || github.event.pull_request.head.ref == 'fix/wird-authenticated-teacher-lifecycle-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-nusuk-foundation-session-identity-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-roles-chat-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-followthrough-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-plans-postdeploy-qa-2026-12-20' || github.event.pull_request.head.ref == 'fix/postdeploy-live-proof-2026-12-20' || github.event.pull_request.head.ref == 'feat/live-mushaf-two-account-class-proof-2026-12-20')) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
@@ -138,6 +138,12 @@ jobs:
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_DEMO_ONLY: 'false'
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
       - name: Audit interactive Bottom Sheets across student, teacher and admin at 390px and 1440px
         id: role_bottom_sheet_matrix
         if: always() && steps.wait_live.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
