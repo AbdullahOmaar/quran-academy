@@ -26,14 +26,9 @@ function writeCachedPublicPlans(academyId:string,plans:AcademyPlan[]):void{
  try{window.localStorage.setItem(PUBLIC_PLANS_CACHE_PREFIX+academyId,JSON.stringify({savedAt:Date.now(),plans}))}catch{}
 }
 async function plansRpc(c:ReturnType<typeof getClient>){
- let result:any;
- for(let attempt=0;attempt<3;attempt++){
-  result=await c.rpc('public_academy_plans',{p_academy_slug:'wird-academy'});
-  const error=result.error as {code?:string;status?:number}|null;
-  if(!error||!(error.code==='57014'||[500,502,503,504].includes(Number(error.status)))||attempt===2)return result;
-  await new Promise(resolve=>setTimeout(resolve,attempt?1000:500));
- }
- return result;
+ let r=await c.rpc('public_academy_plans',{p_academy_slug:'wird-academy'});
+ for(let i=0;r.error&&i<2&&(r.error.code==='57014'||Number((r.error as any).status)>=500);i++){await new Promise(x=>setTimeout(x,500*(i+1)));r=await c.rpc('public_academy_plans',{p_academy_slug:'wird-academy'})}
+ return r;
 }
 export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
  const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));

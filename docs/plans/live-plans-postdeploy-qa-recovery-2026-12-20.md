@@ -63,3 +63,7 @@ The exact production readiness artifact confirms a real intermittent first-load 
 The Nusuk route matrix captured the specific contrast defect on the student home: the `الأوراد` caption rendered as `rgb(89,99,92)` on `rgb(42,47,51)` (2.16:1). Add a highest-specificity dark-theme rule for the compact-stat caption using the measured light graphite text `#c8cbcc`.
 
 Increase the same public admin-managed RPC's bounded retry from two total attempts to three total attempts for SQLSTATE 57014 and transient HTTP 500/502/503/504 only, with short 500ms/1000ms backoff. Preserve the one RPC, admin-managed source, cache age, and fallback. No package rows/prices, schema, grants, env values, or deployment controls change. Keep the 210000-byte gzip budget unchanged and re-run validate/build/live QA plus screenshot artifacts.
+
+
+## Bundle budget regression from expanded retry loop
+The first retry implementation compiled but exact `npm run build` reported initial JavaScript gzip `210040` against the unchanged `210000` byte budget (40 bytes over). This is a real budget failure, not a test failure. Compact the retry loop while preserving three total attempts, the same admin-managed RPC, 500ms then 1000ms backoff, SQLSTATE 57014, and HTTP 5xx handling. Keep the budget unchanged.
