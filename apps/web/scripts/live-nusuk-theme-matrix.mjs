@@ -3,7 +3,9 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const origin=(process.env.VISUAL_BASE_URL || process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev').replace(/\/$/,'');
+const baselineOrigin=(process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev').replace(/\/$/,'');
+const candidateOrigin=(process.env.VISUAL_BASE_URL||baselineOrigin).replace(/\/$/,'');
+const origins=[{key:'baseline',origin:baselineOrigin},{key:'candidate',origin:candidateOrigin}].filter((item,index,array)=>array.findIndex(other=>other.origin===item.origin)===index);
 const out=path.resolve('artifacts/nusuk-theme-matrix');
 fs.mkdirSync(out,{recursive:true});
 const roles=['student','teacher','admin'].map(key=>({key,route:'/'+key,label:key==='student'?'الطالب':key==='teacher'?'المعلم':'الأدمن'}));
@@ -29,11 +31,11 @@ async function ready(page){
   await waitForReady();
  }
 }
-async function login(page,role){
+async function login(page,role,siteOrigin){
  const email=process.env[`LIVE_DEMO_${role.key.toUpperCase()}_EMAIL`]?.trim();
  const password=process.env[`LIVE_DEMO_${role.key.toUpperCase()}_PASSWORD`];
  if(!email||!password)throw new Error('BLOCKED-OWNER: authenticated Nusuk theme proof requires LIVE_DEMO_'+role.key.toUpperCase()+'_EMAIL and _PASSWORD.');
- await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
+ await page.goto(siteOrigin+'/login',{waitUntil:'domcontentloaded'});
  await page.locator('.login-card').waitFor({state:'visible',timeout:20000});
  await page.locator('.login-card input[type="email"]').fill(email);
  await page.locator('.login-card input[type="password"]').fill(password);
@@ -60,7 +62,7 @@ async function login(page,role){
  await ready(page);
  return {userId:authUser.id,mode:'authenticated_supabase'};
 }
-async function routesFor(page,role){
+async function routesFor(page,role,siteOrigin){
  await page.locator('.top-avatar-button').click();
  const drawer=page.locator('#academy-drawer.sidebar.open');
  await drawer.waitFor({state:'visible',timeout:10000});
@@ -71,9 +73,9 @@ async function routesFor(page,role){
  await page.locator('button.sidebar-scrim').click();
  await page.waitForFunction(()=>!document.querySelector('#academy-drawer.sidebar.open'));
  const seen=new Set();
- return [{href:origin+role.route,label:'Role home'},...hrefs].filter(item=>{
-  const u=new URL(item.href,origin),key=u.pathname+u.search+u.hash;
-  if(u.origin!==new URL(origin).origin||!(u.pathname===role.route||u.pathname.startsWith(role.route+'/'))||seen.has(key))return false;
+ return [{href:siteOrigin+role.route,label:'Role home'},...hrefs].filter(item=>{
+  const u=new URL(item.href,siteOrigin),key=u.pathname+u.search+u.hash;
+  if(u.origin!==new URL(siteOrigin).origin||!(u.pathname===role.route||u.pathname.startsWith(role.route+'/'))||seen.has(key))return false;
   seen.add(key);return true;
  });
 }
@@ -123,59 +125,95 @@ async function inspect(page,theme,width){
    navBackground:navStyle?.backgroundColor||null,navVisible:nav?visible(nav):false,alerts:raw};
  },{theme,width});
 }
+async function validateMetrics(metrics,theme,viewport,role,site){
+ const item={site,theme,viewport:viewport.name,role:role.key,metrics};
+ if(metrics.rootTheme!==theme||metrics.bodyTheme!==theme||metrics.documentWidth>viewport.width||metrics.bodyWidth>viewport.width||metrics.alerts.some(x=>/supabase|postgres|stack trace|exception|internal server error/i.test(x)))throw new Error('Theme/responsive/raw-error check failed: '+JSON.stringify(item));
+ if(metrics.shellBackground!==(theme==='dark'?'rgb(26, 30, 34)':'rgb(252, 252, 252)'))throw new Error('Nusuk shell surface mismatch: '+JSON.stringify(item));
+ if(metrics.topbarBackground!=='rgb(26, 30, 34)'||metrics.topbarGreetingColor!=='rgb(248, 246, 240)'||metrics.topbarUsernameColor!=='rgb(248, 246, 240)'||metrics.topbarGreetingContrast<4.5||(viewport.width===390&&metrics.selectedNavColor&&(metrics.selectedNavContrast<4.5||metrics.selectedNavLabelContrast<4.5)))throw new Error('Nusuk app bar / selected navigation contrast mismatch: '+JSON.stringify(item));
+ if(viewport.width===390&&!metrics.navVisible)throw new Error('Persistent bottom navigation missing in '+theme+' theme.');
+ if(viewport.width===390&&metrics.selectedNavLabelColor&&metrics.selectedNavLabelColor!==(theme==='dark'?'rgb(208, 170, 118)':'rgb(116, 86, 47)'))throw new Error('Nusuk selected navigation label color mismatch: '+JSON.stringify(item));
+ if(metrics.topTranslateColor!=='rgb(200, 160, 112)'||metrics.bellColor!=='rgb(200, 160, 112)')throw new Error('Nusuk app-bar icons must use measured gold: '+JSON.stringify(item));
+ if(theme==='dark'){
+  const brightCard=metrics.cards.find(card=>card.luminance!==null&&card.luminance>.18);
+  if(brightCard)throw new Error('Dark workspace contains a light/white card surface: '+JSON.stringify({item,brightCard}));
+  const lowContrast=metrics.cards.flatMap(card=>card.texts.filter(t=>t.contrast>0&&t.contrast<4.5).map(t=>({card:card.selector,...t})));
+  if(lowContrast.length)throw new Error('Dark workspace text contrast below 4.5:1: '+JSON.stringify({item,lowContrast:lowContrast.slice(0,12)}));
+ }
+ if(theme==='light'){
+  const darkCard=metrics.cards.find(card=>card.luminance!==null&&card.luminance<.88&&!String(card.selector).includes('app-topbar'));
+  if(darkCard)throw new Error('Light workspace contains an unintended dark card: '+JSON.stringify({item,darkCard}));
+  const lowContrast=metrics.cards.flatMap(card=>card.texts.filter(t=>t.contrast>0&&t.contrast<4.5).map(t=>({card:card.selector,...t})));
+  if(lowContrast.length)throw new Error('Light workspace text contrast below 4.5:1: '+JSON.stringify({item,lowContrast:lowContrast.slice(0,12)}));
+ }
+}
+async function captureComparison(baselinePath,candidatePath,filename,role,theme,routeLabel){
+ const baseline=fs.readFileSync(baselinePath).toString('base64'),candidate=fs.readFileSync(candidatePath).toString('base64');
+ const page=await browser.newPage({viewport:{width:820,height:900},deviceScaleFactor:1});
+ await page.setContent('<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;padding:10px;background:#ece8df;color:#252729;font:12px Arial,sans-serif}.meta{display:flex;justify-content:space-between;gap:8px;padding:0 4px 8px;font-weight:700}.grid{display:grid;grid-template-columns:390px 390px;gap:10px}.pane{background:#fff;border:1px solid #d9d2c5;border-radius:8px;padding:5px}.pane img{display:block;width:100%;height:auto}.caption{padding:4px 2px;color:#5b625b;font-size:11px}</style></head><body><div class="meta"><span>'+role+' · '+theme+' · '+routeLabel+'</span><span>390px live baseline ← → candidate</span></div><main class="grid"><section class="pane"><div class="caption">PRODUCTION BASELINE</div><img src="data:image/png;base64,'+baseline+'" /></section><section class="pane"><div class="caption">PR CANDIDATE</div><img src="data:image/png;base64,'+candidate+'" /></section></main></body></html>',{waitUntil:'load'});
+ await page.waitForFunction(()=>[...document.images].every(image=>image.complete&&image.naturalWidth>0));
+ await page.screenshot({path:path.join(out,filename),fullPage:true});
+ await page.close();
+}
 try{
+ let comparisonCount=0;
  for(const viewport of viewports){
   for(const theme of themes){
    for(const role of roles){
-    const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
-    await context.addInitScript(value=>{try{localStorage.setItem('ward-theme-v1',value)}catch{}},theme);
-    const page=await context.newPage();page.setDefaultTimeout(15000);
-    page.on('pageerror',e=>runtimeErrors.push({theme,role:role.key,viewport:viewport.name,message:e.message}));
-    await login(page,role);
-    const routes=await routesFor(page,role);
-    for(let index=0;index<routes.length;index++){
-     const route=routes[index];await navigate(page,route.href);
-     await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(100);
-     const metrics=await inspect(page,theme,viewport.width);
-     const screenshot=role.key+'-'+theme+'-'+viewport.name+'-'+String(index).padStart(2,'0')+'.png';
-     const viewportScreenshot=viewport.width===390?role.key+'-'+theme+'-'+viewport.name+'-'+String(index).padStart(2,'0')+'-viewport.png':null;
-     await page.screenshot({path:path.join(out,screenshot),fullPage:true});
-     if(viewportScreenshot)await page.screenshot({path:path.join(out,viewportScreenshot),fullPage:false});
-     const item={role:role.key,theme,viewport:viewport.name,route:route.href,label:route.label,screenshot,viewportScreenshot,authentication:'authenticated_supabase',...metrics};
-     evidence.push(item);
-     fs.writeFileSync(path.join(out,screenshot.replace('.png','.json')),JSON.stringify(item,null,2)+'\n');
-     if(metrics.rootTheme!==theme||metrics.bodyTheme!==theme||metrics.documentWidth>viewport.width||metrics.bodyWidth>viewport.width||metrics.alerts.some(x=>/supabase|postgres|stack trace|exception|internal server error/i.test(x)))throw new Error('Theme/responsive/raw-error check failed: '+JSON.stringify(item));
-     if(metrics.rootTheme!==theme||metrics.bodyTheme!==theme)throw new Error('Theme toggle did not apply to document root/body: '+JSON.stringify({expected:theme,root:metrics.rootTheme,body:metrics.bodyTheme}));
-     if(metrics.shellBackground!==(theme==='dark'?'rgb(26, 30, 34)':'rgb(252, 252, 252)'))throw new Error('Nusuk shell surface mismatch: '+JSON.stringify({theme,shell:metrics.shellBackground}));
-     if(metrics.topbarBackground!=='rgb(26, 30, 34)'||metrics.topbarGreetingColor!=='rgb(248, 246, 240)'||metrics.topbarUsernameColor!=='rgb(248, 246, 240)'||metrics.topbarGreetingContrast<4.5||(viewport.width===390&&metrics.selectedNavColor&&(metrics.selectedNavContrast<4.5||metrics.selectedNavLabelContrast<4.5)))throw new Error('Nusuk app bar / selected navigation contrast mismatch: '+JSON.stringify({topbar:metrics.topbarBackground,greeting:metrics.topbarGreetingContrast,nav:metrics.selectedNavContrast}));
-     if(viewport.width===390&&!metrics.navVisible)throw new Error('Persistent bottom navigation missing in '+theme+' theme.');
-     if(viewport.width===390&&metrics.selectedNavLabelColor&&metrics.selectedNavLabelColor!==(theme==='dark'?'rgb(208, 170, 118)':'rgb(116, 86, 47)'))throw new Error('Nusuk selected navigation label color mismatch: '+JSON.stringify({theme,label:metrics.selectedNavLabelColor}));
-     if(metrics.topTranslateColor!=='rgb(200, 160, 112)'||metrics.bellColor!=='rgb(200, 160, 112)')throw new Error('Nusuk app-bar icons must use measured gold: '+JSON.stringify({translate:metrics.topTranslateColor,bell:metrics.bellColor}));
-     if(theme==='dark'){
-      if(metrics.shellBackground!=='rgb(26, 30, 34)')throw new Error('Dark workspace page must use measured Nusuk charcoal, got '+metrics.shellBackground);
-      const brightCard=metrics.cards.find(card=>card.luminance!==null&&card.luminance>.18);
-      if(brightCard)throw new Error('Dark workspace contains a light/white card surface: '+JSON.stringify(brightCard));
-      const lowContrast=metrics.cards.flatMap(card=>card.texts.filter(t=>t.contrast>0&&t.contrast<4.5).map(t=>({card:card.selector,...t})));
-      if(lowContrast.length)throw new Error('Dark workspace text contrast below 4.5:1: '+JSON.stringify(lowContrast.slice(0,12)));
-      if(metrics.topTranslateColor!=='rgb(200, 160, 112)'||metrics.bellColor!=='rgb(200, 160, 112)')throw new Error('Dark Nusuk app-bar icons must use the measured gold: '+JSON.stringify({translate:metrics.topTranslateColor,bell:metrics.bellColor}));
-
+    const sites=[];
+    for(const site of origins){
+     const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
+     await context.addInitScript(value=>{try{localStorage.setItem('ward-theme-v1',value)}catch{}},theme);
+     const page=await context.newPage();page.setDefaultTimeout(15000);
+     page.on('pageerror',e=>runtimeErrors.push({site:site.key,theme,role:role.key,viewport:viewport.name,message:e.message}));
+     const auth=await login(page,role,site.origin);
+     const routes=await routesFor(page,role,site.origin);
+     sites.push({...site,context,page,auth,routes});
+    }
+    const routeMap=new Map();
+    for(const site of sites)for(const route of site.routes){const u=new URL(route.href,site.origin);const key=u.pathname+u.search+u.hash;if(!routeMap.has(key))routeMap.set(key,{path:key,label:route.label});}
+    const routeList=[...routeMap.values()];
+    for(let index=0;index<routeList.length;index++){
+     const route=routeList[index],captured={};
+     for(const site of sites){
+      const page=site.page;
+      const matching=site.routes.find(item=>{const u=new URL(item.href,site.origin);return u.pathname+u.search+u.hash===route.path;});
+      if(!matching)throw new Error('A route exists on one comparison side but is missing on '+site.key+': '+route.path);
+      await navigate(page,matching.href,site.origin);
+      await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(100);
+      const metrics=await inspect(page,theme,viewport.width);
+      await validateMetrics(metrics,theme,viewport,role,site.key);
+      const screenshot=site.key+'-'+role.key+'-'+theme+'-'+viewport.name+'-'+String(index).padStart(2,'0')+'.png';
+      const viewportScreenshot=viewport.width===390?site.key+'-'+role.key+'-'+theme+'-'+viewport.name+'-'+String(index).padStart(2,'0')+'-viewport.png':null;
+      await page.screenshot({path:path.join(out,screenshot),fullPage:true});
+      if(viewportScreenshot)await page.screenshot({path:path.join(out,viewportScreenshot),fullPage:false});
+      const item={site:site.key,origin:site.origin,role:role.key,theme,viewport:viewport.name,route:site.origin+route.path,label:matching.label,screenshot,viewportScreenshot,authentication:'authenticated_supabase',...metrics};
+      evidence.push(item);
+      fs.writeFileSync(path.join(out,screenshot.replace('.png','.json')),JSON.stringify(item,null,2)+'\n');
+      captured[site.key]=viewportScreenshot||screenshot;
      }
-     if(theme==='light'){
-      if(metrics.shellBackground!=='rgb(252, 252, 252)')throw new Error('Light workspace page must use Nusuk white, got '+metrics.shellBackground);
-      const darkCard=metrics.cards.find(card=>card.luminance!==null&&card.luminance<.88&&!String(card.selector).includes('app-topbar'));
-      if(darkCard)throw new Error('Light workspace contains an unintended dark card: '+JSON.stringify(darkCard));
-      const lowContrast=metrics.cards.flatMap(card=>card.texts.filter(t=>t.contrast>0&&t.contrast<4.5).map(t=>({card:card.selector,...t})));
-      if(lowContrast.length)throw new Error('Light workspace text contrast below 4.5:1: '+JSON.stringify(lowContrast.slice(0,12)));
+     if(viewport.width===390&&captured.baseline&&captured.candidate){
+      await captureComparison(path.join(out,captured.baseline),path.join(out,captured.candidate),role.key+'-'+theme+'-390-'+String(index).padStart(2,'0')+'-side-by-side.png',role.key,theme,route.label);
+      comparisonCount++;
      }
     }
-    await page.locator('.top-avatar-button').click();
-    await page.locator('#academy-drawer .drawer-logout').click();
-    await page.waitForFunction(()=>window.location.pathname==='/login',null,{timeout:15000});
-    await context.close();
+    for(const site of sites){
+     await site.page.locator('.top-avatar-button').click();
+     await site.page.locator('#academy-drawer .drawer-logout').click();
+     await site.page.waitForFunction(()=>window.location.pathname==='/login',null,{timeout:15000});
+     await site.context.close();
+    }
    }
   }
  }
  if(runtimeErrors.length)throw new Error('Browser runtime errors: '+JSON.stringify(runtimeErrors));
+ const summary={status:'passed',baselineOrigin,candidateOrigin,themes,viewports,roles:roles.map(x=>x.key),routeCount:evidence.length,comparisonCount,evidence,runtimeErrors,authentication:'authenticated_supabase'};
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
+ console.log('NUSUK THEME MATRIX PASS '+JSON.stringify({routeCount:evidence.length,comparisonCount,themes,viewports,baselineOrigin,candidateOrigin}));
+}catch(error){
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed',baselineOrigin,candidateOrigin,evidence,runtimeErrors,error:String(error?.stack||error)},null,2)+'\n');
+ throw error;
+}finally{await browser.close()}
+if(runtimeErrors.length)throw new Error('Browser runtime errors: '+JSON.stringify(runtimeErrors));
  const summary={status:'passed',origin,themes,viewports,roles:roles.map(x=>x.key),routeCount:evidence.length,evidence,runtimeErrors,authentication:'authenticated_supabase'};
  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
  console.log('NUSUK THEME MATRIX PASS '+JSON.stringify({routeCount:evidence.length,themes,viewports}));
