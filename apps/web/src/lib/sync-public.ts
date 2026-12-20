@@ -41,7 +41,7 @@ export async function loadPublicHomeEvents():Promise<PublicHomeDailyEvent[]>{
 }
 
 export type AcademyPlan = {id:string;name:string;description:string;billingMode:'monthly'|'per_session';price:number;currency:string;sessionsIncluded:number|null;durationDays:number;services:string[];features:string[];isActive:boolean;isFeatured:boolean;sortOrder:number};
-async function loadPublicPlansRpc(c:ReturnType<typeof getClient>){
+async function plansRpc(c:ReturnType<typeof getClient>){
  let r=await c.rpc('public_academy_plans',{p_academy_slug:'wird-academy'});
  if(r.error?.code==='57014'){await new Promise(x=>setTimeout(x,350));r=await c.rpc('public_academy_plans',{p_academy_slug:'wird-academy'})}
  return r;
@@ -51,7 +51,7 @@ export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
  const client=getClient(config);
  if(!activeOnly){await waitForAcademyAuthSession();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول لإدارة الباقات.','Sign in to manage academy plans.'));}
  const {data,error}=activeOnly
-  ? await loadPublicPlansRpc(client)
+  ? await plansRpc(client)
   : await client.from('plans').select('id,name,description,billing_mode,price,currency,sessions_included,duration_days,services,features,is_active,is_featured,sort_order').eq('academy_id',config.academyId).order('sort_order').order('created_at');
  if(error)throw new Error(error.message);
  const plans:AcademyPlan[]=(data||[]).map((p:any)=>({id:p.id,name:p.name,description:p.description||'',billingMode:p.billing_mode||'per_session',price:Number(p.price),currency:p.currency||'EGP',sessionsIncluded:p.sessions_included,durationDays:p.duration_days||30,services:Array.isArray(p.services)?p.services:[],features:Array.isArray(p.features)?p.features:[],isActive:p.is_active===undefined?true:Boolean(p.is_active),isFeatured:Boolean(p.is_featured),sortOrder:Number(p.sort_order||0)}));
