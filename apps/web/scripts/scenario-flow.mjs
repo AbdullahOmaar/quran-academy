@@ -350,19 +350,41 @@ try{
  });
  await page.goto(origin+'/teacher?tab=calendar',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(l=>getComputedStyle(l).display==='none'||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0')});
- await check('Teacher session page contains session controls while overview stays free of forms',async()=>{
+ await check('Teacher calendar exposes one canonical lesson-detail entry and no duplicated lifecycle forms',async()=>{
   await page.getByRole('heading',{name:'الحصص والجلسات'}).waitFor();
+  const lessonLinks=page.locator('a[href^="/teacher/session/"]');
+  await lessonLinks.first().waitFor({state:'visible'});
+  if(await page.locator('.teacher-quick-actions').count())throw new Error('Teacher lifecycle actions must not be duplicated on the calendar screen.');
+  if(await page.locator('.quick-start-btn,.quick-finish-btn').count())throw new Error('Start/finish actions must live only on the canonical lesson detail screen.');
+ });
+ await check('Canonical lesson detail owns the lifecycle and closed-by-default attendance/recitation sheets',async()=>{
+  await setSessionRelativeToAcademyNow('session-today-done',{days:2,status:'planned',duration:60});
+  await page.goto(origin+'/teacher/session/session-today-done',{waitUntil:'domcontentloaded'});
   await page.locator('.teacher-quick-actions').waitFor();
+  await page.screenshot({path:path.join(out,'teacher-lesson-detail-1440.png'),fullPage:true});
   await page.locator('.lesson-bottom-sheet').first().waitFor();
   const recitationSheet=page.locator('.lesson-bottom-sheet').filter({hasText:'تسجيل نتيجة التسميع'});
   await recitationSheet.waitFor();
   if(await page.locator('.quick-recitation').isVisible())throw new Error('Quick recitation form must remain closed until its Bottom Sheet is opened.');
  });
- await check('Session lifecycle is safely gated for authenticated and local sessions',async()=>{const select=page.locator('.teacher-quick-actions .quick-session-select select').first();await setSessionRelativeToAcademyNow('session-today-done',{days:2,status:'planned',duration:60});await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();await select.selectOption('session-today-done');await page.waitForFunction(()=>document.querySelector('.teacher-quick-actions .quick-session-select select')?.value==='session-today-done');const soon=page.locator('.teacher-quick-actions .quick-lifecycle-coming-soon');const start=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});if(await soon.isVisible()){if(await start.count())throw new Error('Server-backed lesson must not expose a local start button');}else{if(await start.count()!==1||!(await start.isDisabled()))throw new Error('The selected session two days in the future must not be startable.');await setSessionRelativeToAcademyNow('session-today-done',{minutes:-5});await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();await select.selectOption('session-today-done');await page.waitForFunction(()=>document.querySelector('.teacher-quick-actions .quick-session-select select')?.value==='session-today-done');const ready=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});if(await ready.count()!==1||await ready.isDisabled())throw new Error('The selected session inside the allowed start window should be startable.');await ready.click();await page.getByText('الحصة جارية الآن').waitFor()}});
+ await check('Session lifecycle is safely gated by actor assignment and schedule state',async()=>{
+  const soon=page.locator('.teacher-quick-actions .quick-lifecycle-coming-soon');
+  const start=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});
+  if(await soon.isVisible()){if(await start.count())throw new Error('Server-backed lesson must not expose a local start button');}
+  else if(await start.count()!==1||!(await start.isDisabled()))throw new Error('The selected session two days in the future must not be startable.');
+  await setSessionRelativeToAcademyNow('session-today-done',{minutes:-5});
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.locator('.teacher-quick-actions').waitFor();
+  const ready=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});
+  if(await page.locator('.teacher-quick-actions .quick-lifecycle-coming-soon').isVisible())return;
+  if(await ready.count()!==1||await ready.isDisabled())throw new Error('The assigned local demo teacher should start only an eligible lesson.');
+  await ready.click();
+  await page.getByText('الحصة جارية الآن').waitFor();
+ });
  await check('Quick recitation is unavailable before attendance is recorded',async()=>{const button=page.locator('.quick-recitation .quick-save-btn');if(!(await button.isDisabled()))throw new Error('Quick recitation must remain disabled before attendance is recorded.');});
  await check('Quick-access teacher cannot fake a server attendance save without cloud authentication',async()=>{const attendanceSheet=page.locator('.lesson-bottom-sheet').filter({hasText:'تسجيل حضور الطالب'});const baseline=await page.evaluate(()=>({attendance:JSON.parse(localStorage.getItem('ward-attendance-v1')||'[]').filter(x=>x.sessionId==='session-today-done'&&x.student==='يوسف محمد').length,journal:JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').filter(x=>x.sessionId==='session-today-done'&&x.student==='يوسف محمد').length}));await page.evaluate(value=>sessionStorage.setItem('wird-lesson-quick-baseline',JSON.stringify(value)),baseline);await attendanceSheet.locator('summary').click();await attendanceSheet.locator('select').selectOption('absent');await attendanceSheet.locator('.quick-save-btn').click();await attendanceSheet.getByText('سجّل الدخول بحساب أكاديمي حقيقي').waitFor();let counts=await page.evaluate(()=>({attendance:JSON.parse(localStorage.getItem('ward-attendance-v1')||'[]').filter(x=>x.sessionId==='session-today-done'&&x.student==='يوسف محمد').length,journal:JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').filter(x=>x.sessionId==='session-today-done'&&x.student==='يوسف محمد').length}));if(counts.attendance!==baseline.attendance||counts.journal!==baseline.journal)throw new Error('Unauthenticated demo attendance must not mutate local records: '+JSON.stringify({baseline,counts}));const recitation=page.locator('.quick-recitation .quick-save-btn');if(!(await recitation.isDisabled()))throw new Error('An absent, unpersisted student must not receive a recitation action.');await attendanceSheet.locator('select').selectOption('present');await attendanceSheet.locator('.quick-save-btn').click();await attendanceSheet.getByText('سجّل الدخول بحساب أكاديمي حقيقي').waitFor();counts=await page.evaluate(()=>({attendance:JSON.parse(localStorage.getItem('ward-attendance-v1')||'[]').filter(x=>x.sessionId==='session-today-done'&&x.student==='يوسف محمد').length,journal:JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').filter(x=>x.sessionId==='session-today-done'&&x.student==='يوسف محمد').length}));if(counts.attendance!==baseline.attendance||counts.journal!==baseline.journal)throw new Error('Unauthenticated demo present attendance must not mutate local records: '+JSON.stringify({baseline,counts}));await attendanceSheet.locator('summary').click();await page.waitForFunction(()=>!document.querySelector('.lesson-bottom-sheet[open]'))});
  await check('Quick-access teacher cannot record recitation before authenticated attendance is applied',async()=>{await page.locator('.lesson-bottom-sheet').filter({hasText:'تسجيل نتيجة التسميع'}).locator('summary').click();const button=page.locator('.quick-recitation .quick-save-btn');if(!(await button.isDisabled()))throw new Error('Recitation must stay disabled because the quick-access attendance write was not authenticated or applied.');const counts=await page.evaluate(()=>({baseline:JSON.parse(sessionStorage.getItem('wird-lesson-quick-baseline')||'{}'),attendance:JSON.parse(localStorage.getItem('ward-attendance-v1')||'[]').filter(row=>row.sessionId==='session-today-done'&&row.student==='يوسف محمد').length,journal:JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').filter(row=>row.sessionId==='session-today-done'&&row.student==='يوسف محمد').length}));if(counts.attendance!==counts.baseline.attendance||counts.journal!==counts.baseline.journal)throw new Error('Unauthenticated lesson actions must not create local records: '+JSON.stringify(counts))});
- await check('Teacher finish stays gated when server-backed',async()=>{const openSheet=page.locator('.lesson-bottom-sheet[open] summary');if(await openSheet.count())await openSheet.first().click();await page.waitForFunction(()=>!document.querySelector('.lesson-bottom-sheet[open]'));if(await page.locator('.teacher-quick-actions .quick-lifecycle-coming-soon').isVisible())return;await page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'إنهاء الحصة'}).click();await page.getByText('الحصة مكتملة').waitFor()});
+ await check('Teacher finish stays gated when server-backed',async()=>{const openSheet=page.locator('.lesson-bottom-sheet[open] summary');if(await openSheet.count())await openSheet.first().click();await page.waitForFunction(()=>!document.querySelector('.lesson-bottom-sheet[open]'));if(await page.locator('.teacher-quick-actions .quick-lifecycle-coming-soon').isVisible())return;const finish=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'إنهاء الحصة'});if(await finish.count()!==1||await finish.isDisabled())throw new Error('Only the assigned local demo teacher may finish the active lesson.');await finish.click();await page.getByText('الحصة مكتملة').waitFor()});
  await page.evaluate(()=>{
   const rows=JSON.parse(localStorage.getItem('ward-journal-v1')||'[]');
   rows.push({id:'unassigned-review-test',student:'طالب غير مسند',d:'13 ديسمبر 2026',s:'سورة الاختبار',r:'آية 1',v:'بانتظار تقييم المعلم',n:'سجل عزل اختباري',h:''});
@@ -764,7 +786,7 @@ try{
    if(!scheduledId)throw new Error('Demo schedule fixture is missing before teacher lifecycle proof');
    const chooseSession=async()=>{await page.locator('.teacher-quick-actions .quick-session-select select').first().selectOption(scheduledId)};
    await setSessionRelativeToAcademyNow(scheduledId,{days:2,status:'planned'});
-   await page.reload({waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();await chooseSession();
+   await page.goto(origin+'/teacher/session/'+scheduledId,{waitUntil:'domcontentloaded'});await page.locator('.teacher-quick-actions').waitFor();await chooseSession();
    const early=page.locator('.teacher-quick-actions .quick-start-btn').filter({hasText:'بدء الحصة'});
    if(!(await early.isDisabled()))throw new Error('The demo schedule fixture must be blocked before its configured window');
    await setSessionRelativeToAcademyNow(scheduledId,{minutes:-5});
@@ -781,10 +803,14 @@ try{
     await attendance.locator('.quick-save-btn').click();
     await attendance.getByText('سجّل الدخول بحساب أكاديمي حقيقي').waitFor();
     if(await attendance.getByText('الحالة المسجلة حاليًا: حاضر').count())throw new Error('Quick-access fixture must not show attendance as saved for '+studentId);
+    await attendance.locator('summary').click();
+    await page.waitForFunction(()=>!document.querySelector('.lesson-bottom-sheet[open]'));
     const recitationSheet=page.locator('.lesson-bottom-sheet').filter({hasText:'تسجيل نتيجة التسميع'});
     await recitationSheet.locator('summary').click();
     const recitation=page.locator('.quick-recitation');
     if(!(await recitation.locator('.quick-save-btn').isDisabled()))throw new Error('Unauthenticated attendance must not unlock recitation for '+studentId);
+    await recitationSheet.locator('summary').click();
+    await page.waitForFunction(()=>!document.querySelector('.lesson-bottom-sheet[open]'));
     evidence.push('Fixture-only: no attendance or recitation success claimed for unauthenticated quick-access student '+studentId);
    }
    const records=await page.evaluate(id=>({attendance:JSON.parse(localStorage.getItem('ward-attendance-v1')||'[]').filter(row=>row.sessionId===id),assessments:JSON.parse(localStorage.getItem('ward-assessments-v1')||'[]').filter(row=>row.sessionId===id),wird:JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').filter(row=>row.sessionId===id)}),scheduledId);
