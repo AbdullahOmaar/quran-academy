@@ -15,10 +15,12 @@ const publicSections = read('../src/PublicSiteSections.tsx');
 test('student and teacher chat use a verified contact avatar or a neutral outline fallback', () => {
   assert.ok(app.includes('defaultAvatars, demoUsers'));
   assert.ok(app.includes('const contactAvatar=defaultAvatars[contactName]'));
-  assert.ok(app.includes('className="chat-contact-avatar"'));
+  assert.ok(app.includes('className="user-avatar chat-contact-avatar"'));
+  assert.ok(app.includes('className="chat-head"'));
   assert.ok(app.includes('{contactAvatar?<img src={contactAvatar} alt=""/>:<UserRound size={21}/>}'));
   assert.doesNotMatch(app, /chat-head[^\n]*cartoon-avatar/);
   assert.ok(app.includes('Conversation synced') && app.includes('Local demo conversation'));
+  assert.ok(app.includes('className="chat-sync-state"'));
   assert.ok(!app.includes('is-online') && !app.includes('Online now'), 'chat must not invent presence');
 });
 
@@ -38,16 +40,13 @@ test('chat data, authorization, realtime, read receipts and composer behavior re
   assert.ok(chatStyles.includes('@media(min-width:761px){.chat-workspace .chat-compose{bottom:0}}'));
 });
 
-test('internal routes receive scoped Nusuk-derived hierarchy in both themes', () => {
+test('remaining internal routes retain the canonical Nusuk-derived role shell', () => {
   for (const fragment of [
-    '.app-shell .dash-title{',
-    '.app-shell .dashboard-content .panel{',
-    '.app-shell .chat-conversation-head{',
-    'var(--card-bg)',
-    'var(--card-border)',
-    'var(--card-muted)',
-    '@media(max-width:720px)'
-  ]) assert.ok(roleStyles.includes(fragment), 'internal visual contract: ' + fragment);
+    '.app-shell .compact-card,.app-shell .compact-stats article,.app-shell .overview-dashboard-card',
+    '.app-shell .compact-focus',
+    'background:var(--card-bg)',
+    'border:1px solid var(--card-border)'
+  ]) assert.ok(roleStyles.includes(fragment), 'internal role shell contract: ' + fragment);
   assert.ok(!roleStyles.includes('.public-page .dash-title'), 'public pages must not inherit authenticated workspace styles');
 });
 
