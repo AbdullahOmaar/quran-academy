@@ -42,57 +42,34 @@ export async function loadPublicHomeEvents():Promise<PublicHomeDailyEvent[]>{
 
 export type AcademyPlan = {id:string;name:string;description:string;billingMode:'monthly'|'per_session';price:number;currency:string;sessionsIncluded:number|null;durationDays:number;services:string[];features:string[];isActive:boolean;isFeatured:boolean;sortOrder:number};
 const PUBLIC_PLANS_CACHE_PREFIX='wird:public-plans:v1:';
-const PUBLIC_PLANS_CACHE_MAX_AGE_MS=24*60*60*1000;
+const PUBLIC_PLANS_CACHE_MAX_AGE_MS=86400000;
 type PublicPlansCacheSnapshot={plans:AcademyPlan[];savedAt:number};
-function isCachedPublicPlan(value:any):value is AcademyPlan{
- return Boolean(value&&typeof value.id==='string'&&typeof value.name==='string'&&Number.isFinite(value.price)&&value.price>0&&typeof value.currency==='string'&&/^[A-Z]{3}$/.test(value.currency)&&Number.isFinite(value.durationDays)&&Array.isArray(value.services)&&Array.isArray(value.features));
-}
 export function readCachedPublicPlansSnapshot(academyId?:string):PublicPlansCacheSnapshot{
- const id=academyId||readConfig()?.academyId;
- if(!id||typeof window==='undefined')return {plans:[],savedAt:0};
- const key=PUBLIC_PLANS_CACHE_PREFIX+id;
+ const id=academyId||readConfig()?.academyId;if(!id||typeof window==='undefined')return {plans:[],savedAt:0};
  try{
-  const raw=window.localStorage.getItem(key);if(!raw)return {plans:[],savedAt:0};
-  const parsed=JSON.parse(raw),savedAt=Number(parsed?.savedAt);
-  if(!Number.isFinite(savedAt)||savedAt<=0||savedAt>Date.now()+60000||Date.now()-savedAt>PUBLIC_PLANS_CACHE_MAX_AGE_MS||!Array.isArray(parsed?.plans)){
-   window.localStorage.removeItem(key);return {plans:[],savedAt:0};
-  }
-  return {plans:parsed.plans.filter(isCachedPublicPlan),savedAt};
+  const cached=JSON.parse(window.localStorage.getItem(PUBLIC_PLANS_CACHE_PREFIX+id)||'null'),savedAt=Number(cached?.savedAt);
+  if(!Number.isFinite(savedAt)||savedAt<=0||Date.now()-savedAt>PUBLIC_PLANS_CACHE_MAX_AGE_MS||!Array.isArray(cached?.plans))return {plans:[],savedAt:0};
+  return {plans:cached.plans.filter((p:any)=>p&&typeof p.id==='string'&&typeof p.name==='string'&&Number(p.price)>0&&/^[A-Z]{3}$/.test(p.currency)&&Array.isArray(p.services)&&Array.isArray(p.features)),savedAt};
  }catch{return {plans:[],savedAt:0}}
 }
-export function readCachedPublicPlans(academyId?:string):AcademyPlan[]{return readCachedPublicPlansSnapshot(academyId).plans}
 function writeCachedPublicPlans(academyId:string,plans:AcademyPlan[]):void{
  if(typeof window==='undefined')return;
- try{
-  const previous=readCachedPublicPlansSnapshot(academyId).savedAt;
-  window.localStorage.setItem(PUBLIC_PLANS_CACHE_PREFIX+academyId,JSON.stringify({savedAt:Math.max(Date.now(),previous+1),plans}));
- }catch{}
+ try{window.localStorage.setItem(PUBLIC_PLANS_CACHE_PREFIX+academyId,JSON.stringify({savedAt:Date.now(),plans}))}catch{}
 }
 async function plansRpc(c:ReturnType<typeof getClient>){
- const retryDelays=[500];
- for(let attempt=0;;attempt++){
-  const result=await c.rpc('public_academy_plans',{p_academy_slug:'wird-academy'});
-  if(!result.error||result.error.code!=='57014'||attempt>=retryDelays.length)return result;
-  await new Promise(resolve=>setTimeout(resolve,retryDelays[attempt]));
- }
+ let result=await c.rpc('public_academy_plans',{p_academy_slug:'wird-academy'});
+ if(result.error?.code==='57014'){await new Promise(resolve=>setTimeout(resolve,500));result=await c.rpc('public_academy_plans',{p_academy_slug:'wird-academy'})}
+ return result;
 }
 export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
  const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
  const client=getClient(config);
  let data:any[]|null=null;
  if(activeOnly){
+  const cached=readCachedPublicPlansSnapshot(config.academyId).plans;
   let result:any;
-  try{result=await plansRpc(client)}
-  catch(error){
-   const cached=readCachedPublicPlansSnapshot(config.academyId).plans;
-   if(cached.length)return cached;
-   throw error;
-  }
-  if(result.error){
-   const cached=readCachedPublicPlansSnapshot(config.academyId).plans;
-   if(cached.length)return cached;
-   throw new Error(result.error.message);
-  }
+  try{result=await plansRpc(client)}catch(error){if(cached.length)return cached;throw error}
+  if(result.error){if(cached.length)return cached;throw new Error(result.error.message)}
   data=result.data||[];
  }else{
   await waitForAcademyAuthSession();
