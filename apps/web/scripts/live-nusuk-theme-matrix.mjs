@@ -79,10 +79,12 @@ async function inspect(page,theme,width){
   const topbar=document.querySelector('.app-topbar'),topbarStyle=topbar?getComputedStyle(topbar):null;
   const topbarGreeting=document.querySelector('.app-topbar .topbar-greeting');
   const topbarGreetingColor=topbarGreeting?getComputedStyle(topbarGreeting).color:null;
+  const topbarUsername=document.querySelector('.app-topbar .topbar-username,.app-topbar bdi');
+  const topbarUsernameColor=topbarUsername?getComputedStyle(topbarUsername).color:null;
   const raw=[...document.querySelectorAll('[role="alert"],.error-message,.login-error')].filter(visible).map(e=>(e.innerText||'').trim()).filter(Boolean);
   return {theme,width,rootTheme,bodyTheme,shellBackground:shellStyle?.backgroundColor||null,
    shellColor:shellStyle?.color||null,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
-   cards,topbarBackground:topbarStyle?.backgroundColor||null,topbarGreetingColor,
+   cards,topbarBackground:topbarStyle?.backgroundColor||null,topbarGreetingColor,topbarUsernameColor,
    topbarGreetingContrast:topbarGreetingColor&&topbarStyle?ratio(topbarGreetingColor,topbarStyle.backgroundColor):0,
    topTranslateColor:topIcon?getComputedStyle(topIcon).color:null,bellColor:bell?getComputedStyle(bell).color:null,
    selectedNavColor:activeNav?getComputedStyle(activeNav).color:null,
@@ -114,7 +116,7 @@ try{
      evidence.push(item);
      fs.writeFileSync(path.join(out,screenshot.replace('.png','.json')),JSON.stringify(item,null,2)+'\n');
      if(metrics.rootTheme!==theme||metrics.bodyTheme!==theme||metrics.documentWidth>viewport.width||metrics.bodyWidth>viewport.width||metrics.alerts.some(x=>/supabase|postgres|stack trace|exception|internal server error/i.test(x)))throw new Error('Theme/responsive/raw-error check failed: '+JSON.stringify(item));
-     if(metrics.topbarBackground!=='rgb(26, 30, 34)'||metrics.topbarGreetingContrast<4.5||(viewport.width===390&&(metrics.selectedNavContrast<4.5||metrics.selectedNavLabelContrast<4.5)))throw new Error('Nusuk app bar / selected navigation contrast mismatch: '+JSON.stringify({topbar:metrics.topbarBackground,greeting:metrics.topbarGreetingContrast,nav:metrics.selectedNavContrast}));
+     if(metrics.topbarBackground!=='rgb(26, 30, 34)'||metrics.topbarGreetingColor!=='rgb(248, 246, 240)'||metrics.topbarUsernameColor!=='rgb(248, 246, 240)'||metrics.topbarGreetingContrast<4.5||(viewport.width===390&&(metrics.selectedNavContrast<4.5||metrics.selectedNavLabelContrast<4.5)))throw new Error('Nusuk app bar / selected navigation contrast mismatch: '+JSON.stringify({topbar:metrics.topbarBackground,greeting:metrics.topbarGreetingContrast,nav:metrics.selectedNavContrast}));
      if(viewport.width===390&&metrics.selectedNavLabelColor!==(theme==='dark'?'rgb(208, 170, 118)':'rgb(116, 86, 47)'))throw new Error('Nusuk selected navigation label color mismatch: '+JSON.stringify({theme,label:metrics.selectedNavLabelColor}));
      if(metrics.topTranslateColor!=='rgb(200, 160, 112)'||metrics.bellColor!=='rgb(200, 160, 112)')throw new Error('Nusuk app-bar icons must use measured gold: '+JSON.stringify({translate:metrics.topTranslateColor,bell:metrics.bellColor}));
      if(theme==='dark'){
