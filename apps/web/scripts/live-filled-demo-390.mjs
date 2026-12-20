@@ -15,7 +15,7 @@ const errors=[];
 function requestAuthSubject(request){
  const headers=request.headers();
  const authorization=headers.authorization||headers.Authorization||'';
- const token=authorization.replace(/^Bearer\\s+/i,'');
+ const token=authorization.replace(/^Bearer\s+/i,'');
  const payload=token.split('.')[1];
  if(!payload)return null;
  try{return JSON.parse(Buffer.from(payload,'base64url').toString('utf8')).sub||null}catch{return null}
@@ -259,19 +259,29 @@ async function verifyAdminPlans(identity){
 async function verifyLiveLesson(role,identity){
  if(identity?.demo)return {role:role.key,status:'demo_mode_visual_only',note:'The production deployment is explicitly configured for demo mode; no authenticated Quran/session API proof is claimed.'};
  try{
-  const sessionsPromise=page.waitForResponse(response=>response.url().includes('/rest/v1/sessions')&&response.request().method()==='GET',{timeout:15000});
-  await navigateWithinAuthenticatedApp(role.lessonRoute);
-  await page.locator('.app-topbar .top-actions').waitFor();
-  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
+  if(!identity?.id)throw new Error(role.key+' is missing a verified authenticated user id for the sessions refresh.');
+  // The login bootstrap may already have fetched sessions before this proof starts.
+  // Install a subject-scoped waiter, explicitly refresh the authenticated workspace,
+  // and only then navigate to the role's lesson route.
+  const sessionsPromise=page.waitForResponse(response=>
+   response.url().includes('/rest/v1/sessions?')&&
+   response.request().method()==='GET'&&
+   requestAuthSubject(response.request())===identity.id,
+   {timeout:60000}
+  );
+  await page.evaluate(()=>window.dispatchEvent(new Event('ward-workspace-refresh')));
+  await page.locator('.workspace-state').waitFor({state:'visible',timeout:15000});
   const sessionsResponse=await sessionsPromise;
-  // The sessions request is one of several parallel workspace queries; wait until the complete snapshot is committed to React state before checking rendered role data.
-  await page.locator('.workspace-state').waitFor({state:'visible',timeout:3000}).catch(()=>{});
-  await page.locator('.workspace-state:not(.is-error)').waitFor({state:'hidden',timeout:30000});
-  const workspaceError=await page.locator('.workspace-state.is-error').innerText().catch(()=>'');
-  if(workspaceError)throw new Error('Authenticated workspace snapshot failed: '+workspaceError.replace(/\\s+/g,' ').slice(0,500));
   if(!sessionsResponse.ok())throw new Error('sessions read failed with HTTP '+sessionsResponse.status());
   const sessions=await sessionsResponse.json();
   if(!Array.isArray(sessions))throw new Error('Supabase sessions response was not an array.');
+  // Wait for the full refreshed workspace snapshot to commit before route assertions.
+  await page.locator('.workspace-state').waitFor({state:'hidden',timeout:60000});
+  const workspaceError=await page.locator('.workspace-state.is-error').innerText().catch(()=>'');
+  if(workspaceError)throw new Error('Authenticated workspace snapshot failed: '+workspaceError.replace(/\\s+/g,' ').slice(0,500));
+  await navigateWithinAuthenticatedApp(role.lessonRoute);
+  await page.locator('.app-topbar .top-actions').waitFor();
+  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
   // The authenticated REST response is already RLS-scoped. session.student_id and teacher_id are academy person IDs, not auth user IDs.
   const roleScopedSessions=sessions;
   const isDemoSession=row=>/(?:DEMO|حصة تجريبية|لا تمثل حصة فعلية|not a real class)/i.test(String(row?.title||''));

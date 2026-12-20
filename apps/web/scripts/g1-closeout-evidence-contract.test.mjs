@@ -59,6 +59,13 @@ test('live admin lesson proof does not depend on optional dashboard bootstrap ta
   assert.doesNotMatch(liveLessonProof, /workspaceResponses|getBootstrapResponse/);
   assert.doesNotMatch(lessonProof, /learning_records|recitation_assessments/);
   assert.match(lessonProof, /sessionsPromise/);
+  const waiter = lessonProof.indexOf('const sessionsPromise=page.waitForResponse');
+  const refresh = lessonProof.indexOf("new Event('ward-workspace-refresh')");
+  const route = lessonProof.indexOf('await navigateWithinAuthenticatedApp(role.lessonRoute)');
+  assert.ok(waiter >= 0 && refresh > waiter && route > refresh, 'register the fresh sessions waiter, refresh workspace, then navigate to lesson');
+  assert.match(lessonProof, /requestAuthSubject\(response\.request\(\)\)===identity\.id/, 'sessions readback must be scoped to the authenticated role identity');
+  assert.match(lessonProof, /workspace-state.*visible/, 'wait for the refreshed workspace loading state');
+  assert.match(lessonProof, /workspace-state.*hidden/, 'wait for the refreshed workspace snapshot to settle');
   assert.match(lessonProof, /realSessions\.find\(row=>visibleText\.includes\(row\.title\)\)/);
   assert.match(liveLessonAssessment, /readRows\('learning_records'/, 'dedicated authenticated lesson E2E owns persisted learning-record readback');
   assert.match(liveLessonAssessment, /readRows\('recitation_assessments'/, 'dedicated authenticated lesson E2E owns persisted assessment readback');
