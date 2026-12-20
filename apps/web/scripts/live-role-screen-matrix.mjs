@@ -44,6 +44,7 @@ async function ready(page) {
   await page.locator('.app-shell').waitFor({ state: 'visible', timeout: 20000 });
   await page.locator('.app-topbar').waitFor({ state: 'visible', timeout: 20000 });
   await page.locator('.top-avatar-button').waitFor({ state: 'visible', timeout: 10000 });
+  await page.waitForFunction(() => {const link=document.getElementById('internal-nusuk-theme');return Boolean(link&&link.media==='all'&&link.sheet);}, null, { timeout: 15000 });
   await page.waitForFunction(() => {
     const loader = document.querySelector('.academy-loader');
     const state = document.querySelector('.workspace-state');

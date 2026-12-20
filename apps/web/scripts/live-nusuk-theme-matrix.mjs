@@ -15,6 +15,7 @@ async function ready(page){
  await page.locator('.app-shell').waitFor({state:'visible',timeout:20000});
  await page.locator('.app-topbar').waitFor({state:'visible',timeout:20000});
  await page.locator('.top-avatar-button').waitFor({state:'visible',timeout:10000});
+ await page.waitForFunction(()=>{const link=document.getElementById('internal-nusuk-theme');return Boolean(link&&link.media==='all'&&link.sheet)},null,{timeout:15000});
  await page.waitForFunction(()=>{
   const loader=document.querySelector('.academy-loader'),state=document.querySelector('.workspace-state');
   if(state?.classList.contains('is-error'))throw new Error('Workspace failed: '+(state.innerText||'').slice(0,200));
@@ -73,6 +74,7 @@ async function inspect(page,theme,width){
   const topIcon=document.querySelector('.app-topbar .top-translate-toggle');
   const bell=document.querySelector('.app-topbar .notification-wrap .top-icon');
   const activeNav=document.querySelector('.mobile-bottom-nav a.selected');
+  const activeNavLabel=activeNav?.querySelector('span');
   const nav=document.querySelector('.mobile-bottom-nav'),navStyle=nav?getComputedStyle(nav):null;
   const topbar=document.querySelector('.app-topbar'),topbarStyle=topbar?getComputedStyle(topbar):null;
   const topbarGreeting=document.querySelector('.app-topbar .topbar-greeting');
@@ -85,6 +87,8 @@ async function inspect(page,theme,width){
    topTranslateColor:topIcon?getComputedStyle(topIcon).color:null,bellColor:bell?getComputedStyle(bell).color:null,
    selectedNavColor:activeNav?getComputedStyle(activeNav).color:null,
    selectedNavContrast:activeNav&&navStyle?ratio(getComputedStyle(activeNav).color,navStyle.backgroundColor):0,
+   selectedNavLabelColor:activeNavLabel?getComputedStyle(activeNavLabel).color:null,
+   selectedNavLabelContrast:activeNavLabel&&navStyle?ratio(getComputedStyle(activeNavLabel).color,navStyle.backgroundColor):0,
    navBackground:navStyle?.backgroundColor||null,navVisible:nav?visible(nav):false,alerts:raw};
  },{theme,width});
 }
@@ -111,6 +115,7 @@ try{
      fs.writeFileSync(path.join(out,screenshot.replace('.png','.json')),JSON.stringify(item,null,2)+'\n');
      if(metrics.rootTheme!==theme||metrics.bodyTheme!==theme||metrics.documentWidth>viewport.width||metrics.bodyWidth>viewport.width||metrics.alerts.some(x=>/supabase|postgres|stack trace|exception|internal server error/i.test(x)))throw new Error('Theme/responsive/raw-error check failed: '+JSON.stringify(item));
      if(metrics.topbarBackground!=='rgb(26, 30, 34)'||metrics.topbarGreetingContrast<4.5||(viewport.width===390&&metrics.selectedNavContrast<4.5))throw new Error('Nusuk app bar / selected navigation contrast mismatch: '+JSON.stringify({topbar:metrics.topbarBackground,greeting:metrics.topbarGreetingContrast,nav:metrics.selectedNavContrast}));
+     if(viewport.width===390&&metrics.selectedNavLabelColor!==(theme==='dark'?'rgb(208, 170, 118)':'rgb(116, 86, 47)'))throw new Error('Nusuk selected navigation label color mismatch: '+JSON.stringify({theme,label:metrics.selectedNavLabelColor}));
      if(metrics.topTranslateColor!=='rgb(200, 160, 112)'||metrics.bellColor!=='rgb(200, 160, 112)')throw new Error('Nusuk app-bar icons must use measured gold: '+JSON.stringify({translate:metrics.topTranslateColor,bell:metrics.bellColor}));
      if(theme==='dark'){
       if(metrics.shellBackground!=='rgb(26, 30, 34)')throw new Error('Dark workspace page must use measured Nusuk charcoal, got '+metrics.shellBackground);
