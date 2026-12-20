@@ -85,3 +85,5 @@ The current workflow build includes the new authenticated-workspace theme overri
 
 ## Contrast correction plan (written before the follow-up edit)
 The live PR preview theme matrix now measures text against its nearest opaque ancestor surface. It found the calendar week strip still inherits muted text at 3.82:1 and a selected day with a white label on a near-white surface. Correct only the shared calendar week-strip controls inside .app-shell using the existing light/dark semantic tokens: readable muted weekday labels, primary date text, and a selected surface/border that retains visible keyboard/focus semantics. Re-run both theme modes at 390/1440; do not weaken the 4.5:1 assertion or change public homepage CSS.
+
+The next preview run isolated one remaining light-mode label: the earned-achievement state uses the legacy accent green at 4.44:1 against its pale earned surface. Extend the same scoped token correction to that state label; retain the matrix's strict 4.5:1 threshold.
