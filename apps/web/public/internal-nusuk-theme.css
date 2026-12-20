@@ -264,3 +264,7 @@
 
 /* The core design system sets body[data-theme=dark] .app-shell later; win intentionally. */
 :root[data-theme="dark"] body[data-theme="dark"] #root .app-shell{background:#1a1e22!important}
+
+
+/* Keep the compact-focus calendar link readable on its raised dark surface (WCAG AA). */
+:root[data-theme="dark"] .app-shell .compact-focus .compact-card-head{background:#30363a!important;border-color:#42484d!important}

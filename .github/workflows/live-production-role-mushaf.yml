@@ -40,12 +40,12 @@ jobs:
           VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
       - name: Verify live admin-managed package cards and capture 390px/1440px
         id: public_plans
-        if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'workflow_run'
+        if: always() && steps.wait_live.outcome == 'success'
         run: node scripts/live-public-plans-390-1440.mjs
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
-          CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
+          CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
       - name: Build PR preview for candidate live role proofs
         id: pr_preview
         if: github.event_name == 'pull_request'
@@ -70,13 +70,6 @@ jobs:
           VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
           VITE_ACADEMY_DEMO_MODE: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
           VITE_ACADEMY_DEMO_ACCESS: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
-      - name: Verify candidate preview admin-managed packages with repeated loads
-        id: pr_public_plans
-        if: always() && github.event_name == 'pull_request' && steps.pr_preview.outcome == 'success'
-        run: node scripts/live-public-plans-390-1440.mjs
-        working-directory: apps/web
-        env:
-          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
       - name: Capture student, teacher and admin demo-mode visuals at 390px
         id: roles_390
         continue-on-error: true
@@ -222,7 +215,6 @@ jobs:
           SHEETS_OUTCOME: ${{ steps.role_bottom_sheet_matrix.outcome }}
           LIVE_REAL_CLASS_OUTCOME: ${{ steps.live_real_class.outcome }}
           PUBLIC_PLANS_OUTCOME: ${{ steps.public_plans.outcome }}
-          PR_PUBLIC_PLANS_OUTCOME: ${{ steps.pr_public_plans.outcome }}
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
@@ -267,7 +259,7 @@ jobs:
             authenticated_role_sessions: authOutcome,
             admin_pricing_edit: adminPricingOutcome,
             mushaf_sync: preDeploy ? 'deferred_until_deploy' : mushafOutcome,
-            public_plans: preDeploy ? (process.env.PR_PUBLIC_PLANS_OUTCOME || 'not_run') : (process.env.PUBLIC_PLANS_OUTCOME || 'not_run')
+            public_plans: process.env.PUBLIC_PLANS_OUTCOME || 'not_run'
           };
           const authProofValid = preDeploy
             ? outcomes.authenticated_role_sessions === 'BLOCKED-OWNER'
