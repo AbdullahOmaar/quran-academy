@@ -208,7 +208,7 @@
 :root[data-theme="dark"] .mobile-bottom-nav a.selected{color:#c8a070!important}
 :root[data-theme="dark"] .mobile-bottom-nav a.selected svg{color:#c8a070!important}
 :root[data-theme="dark"] .mobile-bottom-nav a.selected span{color:#d0aa76!important}
-.app-shell small{font-size:12px!important;line-height:1.4}
+:root .app-shell small{font-size:12px!important;line-height:1.4!important}
 .app-shell .compact-card-head{background:var(--card-bg)!important;color:var(--card-text)!important;border-color:var(--card-border)!important}
 .app-shell .compact-card-head h2{color:var(--card-text)!important}
 :root[data-theme="dark"] .app-shell .compact-card-head{background:var(--card-bg-raised)!important}
