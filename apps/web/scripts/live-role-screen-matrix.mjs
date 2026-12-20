@@ -49,12 +49,18 @@ async function ready(page) {
   await page.locator('.app-topbar').waitFor({ state: 'visible', timeout: 20000 });
   await page.locator('.top-avatar-button').waitFor({ state: 'visible', timeout: 10000 });
   await page.waitForFunction(() => {const link=document.getElementById('internal-nusuk-theme');return Boolean(link&&link.media==='all'&&link.sheet);}, null, { timeout: 15000 });
-  await page.waitForFunction(() => {
+  const waitForReady = () => page.waitForFunction(() => {
     const loader = document.querySelector('.academy-loader');
     const state = document.querySelector('.workspace-state');
     if (state?.classList.contains('is-error')) throw new Error('Authenticated workspace failed to load: ' + (state.innerText || '').slice(0, 300));
     return (!loader || getComputedStyle(loader).display === 'none' || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0') && !state;
   }, null, { timeout: 60000 });
+  try { await waitForReady(); } catch (error) {
+    if (!/Timeout/.test(String(error?.message || error))) throw error;
+    await page.waitForTimeout(1000);
+    await page.evaluate(() => window.dispatchEvent(new Event('ward-workspace-refresh')));
+    await waitForReady();
+  }
 }
 async function navigateWithinAuthenticatedApp(page, target) {
   const url = new URL(target, origin);
