@@ -271,10 +271,6 @@ body[data-theme="dark"] .side-nav a{color:#b7c9bf}
 }
 
 /* WIRD-REDESIGN-01: compact Nusuk hierarchy on authenticated role pages. */
-.app-shell .dashboard-content{max-width:1440px;padding-inline:clamp(12px,2vw,30px)}
-.app-shell .overview-compact{gap:16px}
 .app-shell .compact-card,.app-shell .compact-stats article,.app-shell .overview-dashboard-card{border:1px solid var(--card-border);border-radius:16px;background:var(--card-bg);box-shadow:var(--ui-shadow)}
 .app-shell .compact-card{padding:17px}
 .app-shell .compact-focus{padding:19px;border-inline-start:3px solid #c6a56b}
-.app-shell .compact-row{border-top-color:var(--card-border)}
-@media(max-width:720px){.app-shell .dashboard-content{padding-inline:12px}.app-shell .compact-card{padding:14px}.app-shell .compact-focus{padding:15px}}
