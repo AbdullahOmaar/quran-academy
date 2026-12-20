@@ -172,22 +172,23 @@ test('live production QA workflow has one demo-only guard per role audit and all
 
 test('production QA proves admin-managed packages on exact live production at mobile and desktop',()=>{
   const plansProof=readFileSync(new URL('live-public-plans-390-1440.mjs',import.meta.url),'utf8');
-  assert.match(productionLiveWorkflow,/Verify live admin-managed package cards and capture 390px\\/1440px/);
-  assert.match(productionLiveWorkflow,/id: public_plans[\\s\\S]*?if: always\\(\\) && steps\\.wait_live\\.outcome == 'success'/);
-  assert.match(productionLiveWorkflow,/CF_PAGES_COMMIT_SHA: \\$\\{\\{ github\\.event_name == 'pull_request' && github\\.event\\.pull_request\\.base\\.sha \\|\\| github\\.event\\.workflow_run\\.head_sha \\}\\}/);
+  assert.ok(productionLiveWorkflow.includes('Verify live admin-managed package cards and capture 390px/1440px'));
+  assert.ok(productionLiveWorkflow.includes('id: public_plans'));
+  assert.ok(productionLiveWorkflow.includes("if: always() && steps.wait_live.outcome == 'success'"));
+  assert.ok(productionLiveWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}"));
   assert.doesNotMatch(productionLiveWorkflow,/Verify candidate preview admin-managed packages with repeated loads/);
   assert.doesNotMatch(productionLiveWorkflow,/PR_PUBLIC_PLANS_OUTCOME|pr_public_plans/);
-  assert.match(productionLiveWorkflow,/public_plans: process\\.env\\.PUBLIC_PLANS_OUTCOME \\|\\| 'not_run'/);
-  assert.match(productionLiveWorkflow,/authProofValid && outcomes\\.public_plans === 'success'/);
-  assert.match(productionLiveWorkflow,/PUBLIC_PLANS_OUTCOME: \\$\\{\\{ steps\\.public_plans\\.outcome \\}\\}/);
-  assert.match(productionLiveWorkflow,/apps\\/web\\/artifacts\\/live-public-plans\\//);
+  assert.ok(productionLiveWorkflow.includes("public_plans: process.env.PUBLIC_PLANS_OUTCOME || 'not_run'"));
+  assert.match(productionLiveWorkflow,/authProofValid && outcomes\.public_plans === 'success'/);
+  assert.ok(productionLiveWorkflow.includes('PUBLIC_PLANS_OUTCOME: ${{ steps.public_plans.outcome }}'));
+  assert.ok(productionLiveWorkflow.includes('apps/web/artifacts/live-public-plans/'));
   assert.match(plansProof,/public-plan-card/);
   assert.match(plansProof,/باقة الأساس/);
   assert.match(plansProof,/باقة التقدم/);
   assert.match(plansProof,/باقة الإتقان/);
-  assert.match(plansProof,/live-home-plans-390\\.png/);
-  assert.match(plansProof,/live-home-plans-1440\\.png/);
-  assert.match(plansProof,/version\\.sha/);
+  assert.ok(plansProof.includes('live-home-plans-390.png'));
+  assert.ok(plansProof.includes('live-home-plans-1440.png'));
+  assert.match(plansProof,/version\.sha/);
   assert.match(plansProof,/repeatedLoads/);
   assert.match(plansProof,/sample<=3/);
 });
