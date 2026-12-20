@@ -105,6 +105,7 @@ test('WIRD-058 chat uses a fixed bottom composer while only the message history 
   assert.ok(chatStyles.includes('bottom:var(--wird-bottom-nav-height,68px)'));
   assert.match(chatStyles, /\.chat-workspace \.chat-messages\{[\s\S]*?overflow-y:auto/);
   assert.ok(chatStyles.includes('padding-bottom:calc(var(--wird-bottom-nav-height,68px) + 78px)'));
+  assert.ok(chatStyles.includes('@media(min-width:761px){.chat-workspace .chat-compose{bottom:0}}'));
   assert.doesNotMatch(chatStyles, /\.chat-workspace \.chat-compose\{[^}]*position:sticky/);
 });
 
