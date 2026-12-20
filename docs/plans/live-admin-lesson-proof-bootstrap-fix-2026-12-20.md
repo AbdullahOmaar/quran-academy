@@ -22,7 +22,8 @@ The implementation will verify this hypothesis and make the admin proof observe 
 Make the post-deploy 390px authenticated lesson proof reliably capture the admin workspace bootstrap and independently verify student, teacher, and admin evidence for the same real non-demo lesson.
 
 ## Scope and files
-- `apps/web/scripts/live-filled-demo-390.mjs`: adjust only the admin lesson proof navigation/response-observation sequence so its API listeners are registered before a fresh authenticated app bootstrap.
+- `apps/web/scripts/live-filled-demo-390.mjs`: observe the authenticated workspace bootstrap responses before route-only navigation and reuse the current admin identity's responses.
+- `.github/workflows/live-production-role-mushaf.yml`: include this fix branch in the pre-merge live QA allowlist so the required production/preview proof is executed rather than skipped.
 - This plan file: record the exact hypothesis, scope, and acceptance criteria.
 - No React/application runtime code, SQL, migrations, RLS policies, Edge Functions, secrets, credentials, or hosted data changes.
 
@@ -55,5 +56,6 @@ Make the post-deploy 390px authenticated lesson proof reliably capture the admin
 - Admin lesson proof now reuses the exact workspace-bootstrap responses for the authenticated admin identity instead of registering new waiters after a `pushState` route change.
 - Student/teacher route flow, expected table set, HTTP success checks, lesson identity checks, and owner-blocker behavior remain unchanged.
 - Added a regression contract to `g1-closeout-evidence-contract.test.mjs` to require response capture before login and identity-scoped bootstrap lookup.
+- The first PR check showed `live-production-qa` was skipped because the branch was absent from the workflow's explicit PR allowlist; the workflow allowlist is now included in this batch so that gate must actually run.
 - No application runtime code, Supabase schema, policies, hosted data, or owner-managed secrets were changed.
 - Pending: exact-head CI and a new post-deploy live 390px run; the fix is not considered proven until those results are available.
