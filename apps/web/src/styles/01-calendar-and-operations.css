@@ -216,9 +216,6 @@ body[data-theme="dark"] .top-tool.active{background:#315d4a;border-color:#6aa58a
 
 
 /* WIRD-REDESIGN-02: fixed Muse-like composer above persistent role navigation. */
-.chat-workspace{display:flex;flex-direction:column;min-width:0;min-height:calc(100dvh - 142px);padding-bottom:calc(var(--wird-bottom-nav-height,68px) + 78px)}
-.chat-workspace .chat-panel{display:flex;flex:1 1 auto;flex-direction:column;min-height:280px;max-height:calc(100dvh - 270px);overflow:hidden}
-.chat-workspace .chat-messages{flex:1 1 auto;overflow-y:auto}
-.chat-workspace .chat-compose{position:fixed;inset-inline:0;bottom:var(--wird-bottom-nav-height,68px);z-index:120;display:flex;gap:9px;margin:0;padding:10px 12px;border-top:1px solid var(--card-border);background:var(--card-bg)}
-.chat-workspace .chat-compose input{flex:1;min-width:0}
-@media(max-width:720px){.chat-workspace .chat-panel{max-height:calc(100dvh - 340px)}.chat-workspace .chat-messages{min-height:120px;padding:14px 11px 22px}}
+.chat-workspace{padding-bottom:calc(var(--wird-bottom-nav-height,68px) + 78px)}
+.chat-workspace .chat-messages{overflow-y:auto}
+.chat-workspace .chat-compose{position:fixed;inset-inline:0;bottom:var(--wird-bottom-nav-height,68px);z-index:120;margin:0;border-top:1px solid var(--card-border);background:var(--card-bg)}
