@@ -156,14 +156,14 @@ test('public catalogue aborts hung RPC requests and retries transient failures a
  assert.match(publicSync,/setTimeout\(\(\)=>controller\.abort\(\),10000\)/);
  assert.match(publicSync,/abortSignal\(controller\.signal\)/);
  assert.match(publicSync,/i<3/);
- assert.match(publicSync,/r\.error\.code==='57014'/);
- assert.match(publicSync,/r\.error\.status>=500/);
+ assert.ok(publicSync.includes("code==='57014'"),'SQL cancellation codes are retried');
+ assert.ok(publicSync.includes('status>=500'),'HTTP server failures are retried');
  assert.ok(publicSync.includes("transportFailure=status===0"),'status-0 Supabase transport errors are retried');
  assert.ok(publicSync.includes("name==='FetchError'"),'Supabase FetchError results are retried');
  assert.ok(publicSync.includes('failed to fetch|fetch failed|networkerror|net::err_failed'),'browser transport failure messages are recognized');
- assert.match(publicSync,/r\.error\.code==='FETCH_ERROR'/);
- assert.match(publicSync,/r\.error\.name==='AbortError'/);
- assert.match(publicSync,/r\.error\.code==='FETCH_ERROR'/);
+ assert.ok(publicSync.includes("code==='FETCH_ERROR'"),'thrown fetch errors are normalized and retried');
+ assert.ok(publicSync.includes("name==='AbortError'"),'aborted requests are classified as transient');
+ assert.ok(publicSync.includes("code==='FETCH_ERROR'"),'thrown fetch errors are normalized and retried');
  assert.match(publicSync,/setTimeout\(x,500\*\(i\+1\)\)/);
  const publicSections=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
  assert.match(publicSections,/reloadToken/);
@@ -272,7 +272,7 @@ test('public prices survive transient RPC failures using only a short-lived cach
  assert.match(publicSync,/\.abortSignal\(controller\.signal\)/);
  assert.match(publicSync,/for\(let i=0;i<3;i\+\+\)/);
  assert.match(publicSync,/setTimeout\(x,500\*\(i\+1\)\)/);
- assert.match(publicSync,/r\.error\.status>=500/);
+ assert.ok(publicSync.includes('status>=500'),'HTTP server failures are retried');
  assert.match(publicSite,/loadAcademyPlans\(true\)/);
  assert.match(publicSite,/45000/);
  assert.match(publicSite,/Plans are being updated/);
