@@ -55,7 +55,7 @@ async function navigate(page,target){
 }
 async function inspect(page,theme,width){
  return page.evaluate(({theme,width})=>{
-  const rgb=value=>{const m=value.match(/[\d.]+/g);return m?.length>=3?m.slice(0,3).map(Number):null};
+  const rgb=value=>{if(!value||value==='transparent')return null;const m=value.match(/[\d.]+/g);if(!m||m.length<3||(value.startsWith('rgba')&&Number(m[3])===0))return null;return m.slice(0,3).map(Number)};
   const lum=value=>{const c=rgb(value);if(!c)return null;const v=c.map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
   const ratio=(a,b)=>{const x=lum(a),y=lum(b);if(x===null||y===null)return 0;return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
   const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'};
@@ -106,7 +106,7 @@ try{
       if(brightCard)throw new Error('Dark workspace contains a light/white card surface: '+JSON.stringify(brightCard));
       const lowContrast=metrics.cards.flatMap(card=>card.texts.filter(t=>t.contrast>0&&t.contrast<4.5).map(t=>({card:card.selector,...t})));
       if(lowContrast.length)throw new Error('Dark workspace text contrast below 4.5:1: '+JSON.stringify(lowContrast.slice(0,12)));
-      if(metrics.topTranslateColor!=='rgb(232, 203, 153)'||metrics.bellColor!=='rgb(232, 203, 153)')throw new Error('Dark Nusuk app-bar icons must be sand-gold: '+JSON.stringify({translate:metrics.topTranslateColor,bell:metrics.bellColor}));
+      if(metrics.topTranslateColor!=='rgb(232, 203, 153)'||metrics.bellColor!=='rgb(232, 203, 153)'||metrics.selectedNavColor!=='rgb(232, 203, 153)')throw new Error('Dark Nusuk app-bar icons must be sand-gold: '+JSON.stringify({translate:metrics.topTranslateColor,bell:metrics.bellColor}));
       if(viewport.width===390&&!metrics.navVisible)throw new Error('Persistent bottom navigation missing in dark theme.');
      }
      if(theme==='light'){
