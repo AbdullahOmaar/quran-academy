@@ -145,3 +145,15 @@ body:has(.app-shell){--wird-bottom-nav-height:calc(64px + env(safe-area-inset-bo
 #root .app-shell .achievement-icon svg{width:24px!important;height:24px!important;stroke-width:1.5!important}
 #root .app-shell :is(.compact-card small,.panel small,.overview-dashboard-card small,.journal-card small,.compact-row small){font-size:13px!important;line-height:1.55!important}
 :root[data-theme="dark"] #root .app-shell :is(.compact-card small,.panel small,.overview-dashboard-card small,.journal-card small,.compact-row small){font-size:13px!important;line-height:1.55!important}
+
+/* High-specificity corrections for the portal nav and calendar metadata. */
+html body .mobile-bottom-nav a.selected{background:transparent!important;color:#74562f!important;font-weight:700!important}
+html body .mobile-bottom-nav a.selected svg{color:#b49264!important}
+html body .mobile-bottom-nav a.selected span{color:#74562f!important}
+:root[data-theme="dark"] html body .mobile-bottom-nav a.selected{background:transparent!important;color:#b49264!important}
+:root[data-theme="dark"] html body .mobile-bottom-nav a.selected svg{color:#b49264!important}
+:root[data-theme="dark"] html body .mobile-bottom-nav a.selected span{color:#d0aa76!important}
+#root .app-shell .panel .calendar-grid>b,
+#root .app-shell .panel .calendar-week-strip button small,
+#root .app-shell .panel .calendar-day-heading>span,
+#root .app-shell .panel .calendar-event-info>small{color:#625a50!important}
