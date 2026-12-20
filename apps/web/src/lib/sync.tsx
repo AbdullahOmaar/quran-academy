@@ -368,21 +368,49 @@ export async function uploadAccountMedia(kind: ProfileMediaKind, file: File): Pr
   return data.signedUrl
 }
 
+function isTransientSupabaseFailure(error: any): boolean {
+  const status = Number(error?.status ?? error?.statusCode ?? error?.cause?.status ?? 0)
+  const code = String(error?.code ?? error?.cause?.code ?? '').toUpperCase()
+  const message = String(error?.message ?? error?.cause?.message ?? error ?? '')
+  return [408, 425, 429, 500, 502, 503, 504].includes(status)
+    || code === 'PGRST003'
+    || code === '57014'
+    || /context deadline exceeded|context canceled|connection.*timeout|timed out|temporarily unavailable|failed to fetch|fetch failed|network error|socket hang up/i.test(message)
+}
+
+async function withTransientSupabaseRetry<T>(operation: () => Promise<T>): Promise<T> {
+  const delays = [350, 900, 1800]
+  let lastError: any = null
+  for (let attempt = 0; attempt <= delays.length; attempt++) {
+    try {
+      const result: any = await operation()
+      if (!result?.error) return result as T
+      lastError = result.error
+      if (!isTransientSupabaseFailure(lastError) || attempt === delays.length) throw lastError
+    } catch (error) {
+      lastError = error
+      if (!isTransientSupabaseFailure(error) || attempt === delays.length) throw error
+    }
+    await new Promise(resolve => setTimeout(resolve, delays[attempt]))
+  }
+  throw lastError || new Error('Supabase request failed after bounded transient retries.')
+}
+
 async function resolveAcademyIdentity(supabase: any, authUser: { id: string; email?: string | null }, config: SyncConfig): Promise<AcademyAuthIdentity> {
-  const { data: profile, error: profileError } = await supabase
+  const { data: profile, error: profileError } = await withTransientSupabaseRetry(() => supabase
     .from('profiles')
     .select('id,full_name')
     .eq('id', authUser.id)
-    .maybeSingle()
+    .maybeSingle())
   if (profileError || !profile?.full_name) throw new Error(localized(localized('تعذر تحميل ملف الحساب الأكاديمي.','Could not load the academy account profile.'),'Could not load the academy account profile.'))
 
-  const { data: membership, error: membershipError } = await supabase
+  const { data: membership, error: membershipError } = await withTransientSupabaseRetry(() => supabase
     .from('academy_memberships')
     .select('id,role,is_active')
     .eq('academy_id', config.academyId)
     .eq('user_id', authUser.id)
     .eq('is_active', true)
-    .maybeSingle()
+    .maybeSingle())
   if (membershipError || !membership?.id || !membership.is_active) throw new Error(localized(localized('هذا الحساب غير مرتبط بعضوية نشطة في الأكاديمية.','This account is not linked to an active academy membership.'),'This account is not linked to an active academy membership.'))
 
   const role = membership.role === 'owner' || membership.role === 'admin' ? 'admin' : membership.role
@@ -393,12 +421,12 @@ async function resolveAcademyIdentity(supabase: any, authUser: { id: string; ema
   let personId = authUser.id
   if (role === 'student' || role === 'teacher') {
     const table = role === 'student' ? 'students' : 'teachers'
-    const { data: person, error: personError } = await supabase
+    const { data: person, error: personError } = await withTransientSupabaseRetry(() => supabase
       .from(table)
       .select('id')
       .eq('academy_id', config.academyId)
       .eq('membership_id', membership.id)
-      .maybeSingle()
+      .maybeSingle())
     if (personError || !person?.id) throw new Error(localized(localized('ملف الدور الأكاديمي غير مكتمل؛ تواصل مع إدارة الأكاديمية.','The academy role profile is incomplete. Contact the academy administration.'),'The academy role profile is incomplete. Contact the academy administration.'))
     personId = person.id
   }
@@ -891,7 +919,7 @@ export async function signInAcademy(email: string, password: string): Promise<Ac
   const config = readConfig()
   if (!config) throw new Error(localized('تسجيل الدخول الأكاديمي الحقيقي غير مهيأ على هذه البيئة.','Real academy sign-in is not configured in this environment.'))
   const supabase = getClient(config)
-  const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+  const { data, error } = await withTransientSupabaseRetry(() => supabase.auth.signInWithPassword({ email: email.trim(), password }))
   if (error || !data.user) throw new Error(localized('البريد الإلكتروني أو كلمة المرور غير صحيحة.','The email or password is incorrect.'))
   let identity: AcademyAuthIdentity
   try {
