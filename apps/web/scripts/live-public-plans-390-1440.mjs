@@ -14,7 +14,7 @@ const errors=[];
 page.on('pageerror',error=>errors.push(error.message));
 
 async function waitForPlans(){
- await page.waitForFunction(()=>document.querySelectorAll('.public-plan-card').length===3,{timeout:45000});
+ await page.waitForFunction(()=>document.querySelectorAll('.public-plan-card').length===3,null,{timeout:45000});
  const cards=await page.locator('.public-plan-card').evaluateAll(nodes=>nodes.map(node=>(node.innerText||'').replace(/\s+/g,' ').trim()));
  const all=cards.join(' | ');
  const required=[
