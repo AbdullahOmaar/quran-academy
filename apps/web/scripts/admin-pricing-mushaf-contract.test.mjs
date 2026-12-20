@@ -233,7 +233,12 @@ test('Nusuk role visual matrix audits both themes, every role route, and readabl
  assert.match(matrix,/contrast<4\.5/);
  assert.match(matrix,/brightCard/);
  assert.match(matrix,/Dark workspace contains a light\/white card surface/);
- assert.match(matrix,/authentication:'demo_ui_only_BLOCKED_OWNER'/);
+ assert.match(matrix,/LIVE_DEMO_\\$\\{role\\.key\\.toUpperCase\\(\\)\\}_EMAIL/);
+ assert.match(matrix,/response\\.status\\(\\)===200/);
+ assert.match(matrix,/authUser\\?\\.id/);
+ assert.match(matrix,/mode:'authenticated_supabase'/);
+ assert.match(matrix,/authentication:'authenticated_supabase'/);
+ assert.doesNotMatch(matrix,/demo_ui_only_BLOCKED_OWNER/);
 });
 
 
