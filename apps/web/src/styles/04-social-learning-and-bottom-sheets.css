@@ -57,20 +57,18 @@ body[data-theme="dark"] .feature-coming-soon{background:#263b32;border-color:#40
 
 /* Phase 1 lesson detail: reuse existing shell, create a clear dedicated reading surface. */
 .lesson-detail-page{display:grid;gap:16px;max-width:1120px;margin:0 auto}
-body:has(.lesson-detail-page) .app-topbar,body:has(.lesson-detail-page) .mobile-bottom-nav{background:#07513e;color:#f6f0df}
-
 .lesson-back-link{display:inline-flex;align-items:center;gap:8px;width:max-content;color:var(--accent,#087477);font-size:12px;font-weight:800;padding:8px 0}
-.lesson-detail-hero{display:grid;gap:9px;padding:24px;border:1px solid #c9a66b;border-inline-start:4px solid #c9a66b;border-radius:22px;background:linear-gradient(135deg,#07513e,#0b6b50);box-shadow:0 6px 18px rgba(13,54,41,.10)}
-.lesson-detail-hero h1{margin:0;font-size:clamp(22px,4vw,30px);line-height:1.4;color:#f6f0df}
-.lesson-detail-hero p{margin:0;color:#dce8df;font-size:13px}
+.lesson-detail-hero{display:grid;gap:9px;padding:24px;border:1px solid var(--card-border,#e5e9e2);border-radius:18px;background:var(--card-bg,#fff)}
+.lesson-detail-hero h1{margin:0;font-size:clamp(22px,4vw,30px);line-height:1.4;color:var(--card-text,#21463c)}
+.lesson-detail-hero p{margin:0;color:var(--muted,#7b8a80);font-size:13px}
 .lesson-detail-hero .status{justify-self:start}
 .lesson-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
-.lesson-detail-card{min-width:0;padding:20px;border:1px solid #e7dcc5;border-radius:18px;background:var(--card-bg,#fffefa);box-shadow:0 6px 18px rgba(29,61,51,.055)}
-.lesson-detail-card h2{margin:0 0 16px;font-size:15px;color:var(--ui-ink,#193d3b)}
+.lesson-detail-card{min-width:0;padding:20px;border:1px solid var(--card-border,#e5e9e2);border-radius:16px;background:var(--card-bg,#fff);color:var(--card-text,#29463a)}
+.lesson-detail-card h2{margin:0 0 16px;font-size:15px}
 .lesson-detail-card dl{display:grid;gap:12px;margin:0}
 .lesson-detail-card dl>div{display:flex;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid var(--card-border,#edf0eb)}
-.lesson-detail-card dt{font-size:12px;color:#9a8766}
-.lesson-detail-card dd{margin:0;font-size:12px;font-weight:700;text-align:end;color:var(--ui-ink,#193d3b)}
+.lesson-detail-card dt{font-size:12px;color:var(--muted,#7b8a80)}
+.lesson-detail-card dd{margin:0;font-size:12px;font-weight:700;text-align:end}
 .meeting-hidden-state{min-height:150px;display:grid;align-content:center;justify-items:center;gap:10px;padding:20px;text-align:center;border:1px dashed var(--card-border,#cbd9ce);border-radius:13px;background:var(--surface-soft,#f4f7f2);color:var(--accent,#477b68)}
 .meeting-hidden-state b{font-size:13px;line-height:1.7}
 .meeting-hidden-state p{max-width:34rem;margin:0;color:var(--muted,#7b8a80);font-size:11px;line-height:1.8}
