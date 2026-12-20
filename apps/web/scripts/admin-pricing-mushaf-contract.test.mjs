@@ -173,7 +173,7 @@ test('public catalogue aborts hung RPC requests and retries transient failures a
 
 test('live production QA workflow has one demo-only guard per role audit and allows this follow-up PR',()=>{
  const roleSheets=productionLiveWorkflow.match(/id: role_bottom_sheet_matrix([\s\S]*?)\n      - name: Schedule a fresh authenticated class/)?.[1]||'';
- assert.equal((roleSheets.match(/VISUAL_DEMO_ONLY:/g)||[]).length,1);
+ assert.equal((roleSheets.match(/VISUAL_DEMO_ONLY: 'false'/g)||[]).length,1,'authenticated role sheets must run in non-fixture mode');
  assert.match(productionLiveWorkflow,/fix\/live-plans-postdeploy-qa-2026-12-20/);
  assert.match(productionLiveWorkflow,/VISUAL_DEMO_ONLY: \$\{\{ github\.event_name == 'pull_request' && 'true' \|\| 'false' \}\}/);
 });
