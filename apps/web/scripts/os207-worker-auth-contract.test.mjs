@@ -63,7 +63,7 @@ test('authenticated trigger verifies JWT, active membership and own queued opera
   assert.match(trigger, /\.eq\("created_by", callerId\)/);
   assert.match(trigger, /\.in\("status", \["queued", "retrying", "processing"\]\)/);
   assert.match(trigger, /\.order\("created_at", \{ ascending: true \}\)/);
-  assert.match(trigger, /JSON\.stringify\(\{ operationIds: \[readyOperation\.id\] \}\)/);
+  assert.match(trigger, /JSON\.stringify\(\{ operationIds: readyOperations\.map\(operation => operation\.id\) \}\)/);
 });
 
 test('authenticated trigger keeps the worker secret server-side and invokes only the secret-protected worker', () => {
@@ -72,4 +72,16 @@ test('authenticated trigger keeps the worker secret server-side and invokes only
   assert.doesNotMatch(trigger, /SUPABASE_SERVICE_ROLE_KEY|console\.(log|info|warn).*workerSecret/);
   assert.match(trigger, /byteLength < 32/);
   assert.match(trigger, /Access-Control-Allow-Methods/);
+});
+
+
+test('authenticated trigger dispatches only caller-owned requested operations and the browser supplies those IDs', async () => {
+  assert.match(trigger, /hasClientOperationIds/);
+  assert.match(trigger, /clientOperationIds\.some\(\(id: unknown\) => typeof id !== "string"/);
+  assert.match(trigger, /\.in\("client_operation_id", \[\.\.\.new Set\(clientOperationIds\)\]\)/);
+  assert.match(trigger, /\.eq\("created_by", callerId\)/);
+  assert.match(trigger, /readyOperations\.map\(operation => operation\.id\)/);
+  const sync = await readFile(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8');
+  assert.match(sync, /filter\(item => item\.authUserId === user\.id && item\.accepted\)/);
+  assert.match(sync, /body: \{ clientOperationIds \}/);
 });

@@ -64,22 +64,32 @@ Deno.serve(async (request: Request) => {
     .map((row: { academy_id: string }) => row.academy_id))]
   if (!academyIds.length) return json({ error: "An active academy membership is required." }, 403)
 
-  const { data: pending, error: queueError } = await userClient
+  const body = await request.json().catch(() => ({}))
+  const hasClientOperationIds = Object.prototype.hasOwnProperty.call(body || {}, "clientOperationIds")
+  const clientOperationIds = hasClientOperationIds ? body.clientOperationIds : []
+  if (hasClientOperationIds && (
+    !Array.isArray(clientOperationIds) || clientOperationIds.length < 1 || clientOperationIds.length > 50 ||
+    clientOperationIds.some((id: unknown) => typeof id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))
+  )) return json({ error: "Invalid client operation IDs." }, 400)
+
+  let pendingQuery = userClient
     .from("offline_operations")
-    .select("id,status,next_attempt_at,lease_expires_at,created_at")
+    .select("id,client_operation_id,status,next_attempt_at,lease_expires_at,created_at")
     .eq("created_by", callerId)
     .in("academy_id", academyIds)
     .in("status", ["queued", "retrying", "processing"])
+  if (hasClientOperationIds) pendingQuery = pendingQuery.in("client_operation_id", [...new Set(clientOperationIds)])
+  const { data: pending, error: queueError } = await pendingQuery
     .order("created_at", { ascending: true })
-    .limit(20)
+    .limit(hasClientOperationIds ? 50 : 20)
   if (queueError) return json({ error: "Could not verify the caller's queued operation." }, 500)
   const now = Date.now()
-  const readyOperation = (pending || []).find(row =>
+  const readyOperations = (pending || []).filter(row =>
     ((row.status === "queued" || row.status === "retrying") &&
       (!row.next_attempt_at || Date.parse(row.next_attempt_at) <= now)) ||
     (row.status === "processing" && Boolean(row.lease_expires_at) && Date.parse(row.lease_expires_at) <= now)
   )
-  if (!readyOperation) return json({ status: "idle", claimed: 0, applied: 0, conflicts: 0, retrying: 0 })
+  if (!readyOperations.length) return json({ status: "idle", claimed: 0, applied: 0, conflicts: 0, retrying: 0 })
 
   const workerSecret = Deno.env.get("OS207_WORKER_SECRET")
   if (!workerSecret || new TextEncoder().encode(workerSecret).byteLength < 32) {
@@ -95,7 +105,7 @@ Deno.serve(async (request: Request) => {
         apikey: publishableKey,
         "x-os207-worker-secret": workerSecret,
       },
-      body: JSON.stringify({ operationIds: [readyOperation.id] }),
+      body: JSON.stringify({ operationIds: readyOperations.map(operation => operation.id) }),
     })
   } catch {
     return json({ error: "The trusted worker could not be reached; queued operations remain pending." }, 502)
