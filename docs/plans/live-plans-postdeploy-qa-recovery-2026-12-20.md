@@ -67,3 +67,7 @@ Increase the same public admin-managed RPC's bounded retry from two total attemp
 
 ## Bundle budget regression from expanded retry loop
 The first retry implementation compiled but exact `npm run build` reported initial JavaScript gzip `210040` against the unchanged `210000` byte budget (40 bytes over). This is a real budget failure, not a test failure. Compact the retry loop while preserving three total attempts, the same admin-managed RPC, 500ms then 1000ms backoff, SQLSTATE 57014, and HTTP 5xx handling. Keep the budget unchanged.
+
+
+## Final retry-loop byte reduction
+The compact retry still measured 210027 gzip bytes, 27 bytes over the unchanged 210000-byte budget. Reuse a local `rpc` closure for both initial and retry calls to avoid duplicating the RPC expression in the entry bundle. Preserve all retry semantics and re-run exact-head build.
