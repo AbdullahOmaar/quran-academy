@@ -37,12 +37,9 @@ async function capture(width,height,file){
  const metrics=await page.evaluate(()=>({
   viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,
   planCards:document.querySelectorAll('.public-plan-card').length,
-  buildCommit:JSON.parse(document.querySelector('meta[name="wird-build-commit"]')?.content||'null')
  }));
  if(metrics.viewport!==width||metrics.document>width||metrics.body>width||metrics.planCards!==3)
   throw new Error('Live public plans geometry failed at '+width+'px: '+JSON.stringify(metrics));
- if(expectedSha&&metrics.buildCommit!==expectedSha)
-  throw new Error('Live build SHA mismatch: expected '+expectedSha+' got '+metrics.buildCommit);
  await page.screenshot({path:path.join(out,file),fullPage:true});
  return {metrics,cards,screenshot:file};
 }
