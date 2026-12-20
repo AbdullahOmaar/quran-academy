@@ -170,3 +170,8 @@ The latest 390px axe audit found internal small labels rendered at 10px (student
 
 
 - The follow-up contract run confirmed the rule was read from the correct file but the newly authored regular expression was over-escaped and therefore matched literal backslashes. Replaced that brittle pattern with an exact literal `includes` assertion; the runtime rule remains unchanged.
+
+
+## Strict visual CI gate — 2026-12-20
+- Review of the workflow evaluator found the six visual evidence steps (`roles_390`, `roles_1440`, `role_screen_matrix`, `nusuk_reference_assets`, `nusuk_theme_matrix`, `role_bottom_sheet_matrix`) had `continue-on-error: true`. GitHub could therefore report their step outcome as successful even when the underlying Playwright process failed, allowing the final evaluator to misclassify a failed visual run as green.
+- Removed `continue-on-error` from all six visual acceptance steps. Each still runs under its existing `always()` / correct-server condition, so diagnostics and remaining screenshot steps continue, but any visual failure now makes the job fail and blocks merge. No visual assertions were weakened; no owner-authentication, Supabase, pricing, landing-page, #305, or #200 changes.
