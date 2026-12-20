@@ -113,7 +113,7 @@ test('WIRD-058 internal role surfaces consume the shared Nusuk-derived light and
   const roleStyles = readFileSync(new URL('../src/styles/02-role-overviews-and-shell.css', import.meta.url), 'utf8');
   assert.ok(designSystem.includes('--card-bg-raised:'));
   assert.ok(designSystem.includes('body[data-theme=\"dark\"]'));
-  assert.ok(roleStyles.includes('.app-shell .overview-compact{'));
+  assert.ok(roleStyles.includes('.app-shell .compact-card,.app-shell .compact-stats article'));
   assert.ok(roleStyles.includes('background:var(--card-bg)'));
   assert.ok(roleStyles.includes('border-inline-start:3px solid #c6a56b'));
 });
