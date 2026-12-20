@@ -1,3 +1,4 @@
+import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -45,9 +46,7 @@ async function login(role){
   else if(['/rest/v1/profiles','/rest/v1/academy_memberships','/rest/v1/students','/rest/v1/teachers','/rest/v1/rpc/academy_visible_people'].some(prefix=>pathname.startsWith(prefix)))apiResponses.push({status:response.status(),path:pathname});
  };
  page.on('request',onRequest);page.on('requestfailed',onRequestFailed);page.on('response',onResponse);
- const authPromise=page.waitForResponse(r => r.url().includes('/auth/v1/token') && r.request().method() === 'POST' && r.status() === 200,{timeout:60000}).catch(()=>null);
- await page.locator('.login-card').evaluate(card=>{const form=card instanceof HTMLFormElement?card:card.querySelector('form');if(!(form instanceof HTMLFormElement))throw new Error('Authenticated login form was not found.');form.requestSubmit()});
- const response=await authPromise;
+ const response=await waitForSupabaseAuthSuccess(page,()=>page.locator('.login-card').evaluate(card=>{const form=card instanceof HTMLFormElement?card:card.querySelector('form');if(!(form instanceof HTMLFormElement))throw new Error('Authenticated login form was not found.');form.requestSubmit()}),{role,timeoutMs:30000,maxAttempts:3});
  page.off('request',onRequest);page.off('requestfailed',onRequestFailed);page.off('response',onResponse);
  if(!response){
   const visibleError=await page.locator('.login-card .error-box').first().textContent().catch(()=>'');
