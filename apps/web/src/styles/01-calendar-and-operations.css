@@ -87,9 +87,7 @@ table{max-width:100%;border-collapse:collapse}
  .calendar-layout{overflow-x:clip}
  .chat-panel{overflow:hidden}
  .chat-messages{width:100%;min-width:0}
- .chat-compose{width:100%;min-width:0}
- .chat-compose input{width:100%;min-width:0}
- .admin-chat-preview{margin-inline:0}
+   .admin-chat-preview{margin-inline:0}
  .admin-preview-messages{width:100%;max-width:100%;min-width:0;overflow-x:hidden}
  .table-wrap,.table-responsive,.records-table-wrap{width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}
  table{width:100%;min-width:0}
