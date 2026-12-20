@@ -85,12 +85,12 @@ The current CSS already owns semantic light/dark palette and type scale. Preserv
 | Quranic typography | Amiri for Quranic text; Alexandria remains the interface family |
 | Spacing | `--wird-space-1..6`, `--wird-space-8` (4px rhythm, through 32px) |
 | Radius | `--wird-radius-sm..2xl`, `--wird-radius-pill` |
-| Elevation | `--wird-elevation-1..3`; existing `--ui-shadow` remains the current component baseline |
-| Motion | `--wird-motion-fast: 120ms`, `--wird-motion-normal: 180ms`, `--wird-motion-slow: 240ms` |
-| Layers | `--wird-z-sheet-backdrop`, `--wird-z-profile-sheet`, `--wird-z-bottom-nav`, `--wird-z-form-sheet`, `--wird-z-notification-popover` |
+| Elevation | Existing `--ui-shadow` and card-shadow tokens remain the current baseline; no duplicate elevation layer added |
+| Motion | Existing component transitions and `prefers-reduced-motion` rules remain the source of truth; no duplicate timing layer added |
+| Layers | Existing Bottom Sheet, profile sheet, notification, and mobile-nav z-index values remain unchanged and are protected by contract tests |
 | Existing fields | `--field-bg`, `--field-border`, `--field-focus`, `--field-ring`, `--field-disabled` |
 
-Dark values are defined under `:root[data-theme="dark"]`; light values are defined on `:root` in `design-system.css`. The spacing/radius/elevation/motion primitives are structural scales only; they do not assert screenshot fidelity. Bottom Sheet stacking tokens preserve the current numeric order exactly. The actual palette/type/card/spacing target must be extracted from the original Nusuk screenshots before visual rollout.
+Dark values are defined under `:root[data-theme="dark"]`; light values are defined on `:root` in `design-system.css`. The spacing/radius primitives are structural scales only; they do not assert screenshot fidelity. Existing elevation, motion, and stacking values are preserved rather than duplicated because CSS budget is constrained. The actual palette/type/card/spacing target must be extracted from the original Nusuk screenshots before visual rollout.
 
 **Bundle gate:** previous work recorded a 333-byte CSS gzip overage from an earlier prototype; budgets remain unchanged. The current structural token addition must pass the existing production build/budget gates. If it fails, reduce or consolidate CSS at source rather than raising the budget or skipping the check.
 
