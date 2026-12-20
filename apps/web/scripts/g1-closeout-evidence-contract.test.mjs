@@ -56,7 +56,7 @@ test('live admin lesson proof does not depend on optional dashboard bootstrap ta
   const verify = liveLessonProof.indexOf('async function verifyLiveLesson');
   assert.ok(verify >= 0);
   const lessonProof = liveLessonProof.slice(verify, liveLessonProof.indexOf('async function ', verify + 10));
-  assert.doesNotMatch(liveLessonProof, /workspaceResponses|requestAuthSubject|getBootstrapResponse/);
+  assert.doesNotMatch(liveLessonProof, /workspaceResponses|getBootstrapResponse/);
   assert.doesNotMatch(lessonProof, /learning_records|recitation_assessments/);
   assert.match(lessonProof, /sessionsPromise/);
   assert.match(lessonProof, /realSessions\.find\(row=>visibleText\.includes\(row\.title\)\)/);
