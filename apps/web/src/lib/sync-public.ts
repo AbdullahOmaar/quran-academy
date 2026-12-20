@@ -1,4 +1,4 @@
-import { getClient, localized, readConfig } from './sync'
+import { getClient, localized, readConfig, waitForAcademyAuthSession } from './sync'
 
 export async function submitPublicInquiry(input:{requestType:'placement'|'contact';fullName:string;contact:string;requestedLevel?:'beginner'|'intermediate'|'advanced';message?:string}):Promise<string>{
  const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));

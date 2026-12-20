@@ -82,3 +82,7 @@ The exact build log after the retry compaction measured 210036 gzip bytes, 36 by
 - `validate` failed two source-contract assertions because they expected the removed `result.error` and `attempt<3` implementation. Align the assertions with the actual single bounded retry and explicitly reject generic 5xx retries.
 - The role/theme matrix measured the dark `الأوراد` caption at `2.166:1` (`#59635c` over `#2a2f33`). Add a highest-specificity dark-only rule for all text nodes inside compact-stat articles, retaining the Nusuk graphite surfaces and leaving light mode untouched.
 - The live plan matrix confirmed all three admin-managed plans at both 390px and 1440px; cache continuity needs its separate transient-failure check. No public landing layout, hardcoded prices, Supabase schema/data/permissions, env vars, deployment controls, #305, or #200 are changed.
+
+
+## Admin-reader import correction
+The next exact build exposed one TypeScript reference left in `loadAcademyPlans(false)`: `waitForAcademyAuthSession` remains required for the admin-authenticated plan reader. Restore that import while keeping the four admin-only CRUD/subscription functions in `sync-public-admin.ts` and the public plan reader in `sync-public.ts`.
