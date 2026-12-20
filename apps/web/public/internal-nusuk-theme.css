@@ -54,3 +54,127 @@
 :root[data-theme="dark"] .app-shell .journal-card .status.done{background:#3b4b42!important;color:#f8f6f0!important;border-color:#607568!important}
 :root[data-theme="dark"] .app-shell .journal-card .homework{background:#2a2f33!important;color:#c8cbcc!important;border-color:#555b60!important}
 :root[data-theme="dark"] .app-shell .journal-card .homework b{color:#d0aa76!important}
+
+
+/* Nusuk fidelity pass 02 — authenticated workspace only; public pages stay frozen. */
+:root:not([data-theme="dark"]) .app-shell{
+ --card-bg:#fff;--card-bg-raised:#fff;--card-border:#e9e6df;
+ --card-text:#252729;--card-muted:#62676b;--card-soft:#f4f2ee;
+ --card-hover:#eee7dc;--gold:#c8a070;--gold-ink:#74562f;--teal:#80613f;--accent:#80613f;
+ --ui-ink:var(--card-text);--ui-muted:var(--card-muted);
+ --ui-border:var(--card-border);--ui-surface:var(--card-bg);
+ --ui-soft:var(--card-soft);background:#fcfcfc!important;color:var(--card-text)!important
+}
+:root[data-theme="dark"] .app-shell{
+ --card-bg:#3c4044;--card-bg-raised:#484c50;--card-border:#555b60;
+ --card-text:#f8f6f0;--card-muted:#c8cbcc;--card-soft:#2a2f33;
+ --card-hover:#454a4e;--gold:#c8a070;--gold-ink:#d0aa76;--teal:#8cb99a;--accent:#d0aa76;
+ --ui-ink:var(--card-text);--ui-muted:var(--card-muted);
+ --ui-border:var(--card-border);--ui-surface:var(--card-bg);
+ --ui-soft:var(--card-soft);background:#1a1e22!important;color:var(--card-text)!important
+}
+/* Quiet, neutral surfaces replace the previous green-heavy outlined-card treatment. */
+.app-shell :is(.panel,.stat-card,.journal-card,.rating-summary,.chat-panel,.admin-chat-list,
+.login-card,.fb-hero,.fb-card,.fb-edit-panel,.class-row,.student-row,.person-row,
+.review-item,.request-row,.request-card,.admin-chat-row,.admin-chat-preview,.demo-home-card,
+.group-card,.quick-attendance,.quick-recitation,.quick-records,.calendar-event,
+.notification-popover,.finance-row,.compact-card,.compact-stats article,
+.overview-dashboard-card,.overview-profile-card){
+ border-color:var(--card-border)!important;box-shadow:none!important
+}
+.app-shell :is(.panel,.journal-card,.rating-summary,.chat-panel,.admin-chat-list,.fb-card,
+.fb-edit-panel,.compact-card,.compact-stats article,.overview-dashboard-card){
+ border-radius:14px!important
+}
+.app-shell .compact-card{padding:16px!important;background:var(--card-bg)!important}
+.app-shell .compact-card-head h2{font-size:13px!important;font-weight:650!important;letter-spacing:0!important}
+.app-shell .compact-heading{margin:0 0 12px!important}
+.app-shell .compact-heading .eyebrow,.app-shell .dash-title .eyebrow{color:var(--gold-ink)!important}
+.app-shell .compact-heading h1,.app-shell .dash-title h1{color:var(--card-text)!important;font-weight:650!important}
+.app-shell .compact-heading p{color:var(--card-muted)!important}
+/* The next class / today's classes stays first and becomes the single featured surface. */
+.app-shell .compact-focus{
+ padding:19px!important;border:1px solid #343a3e!important;border-inline-start:1px solid #343a3e!important;
+ border-radius:18px!important;background:linear-gradient(135deg,#1a1e22 0%,#30363a 100%)!important;
+ color:#f8f6f0!important;box-shadow:none!important
+}
+.app-shell .compact-focus :is(h2,b,strong,.plain-link){color:#f8f6f0!important}
+.app-shell .compact-focus .compact-card-head .plain-link{color:#d0aa76!important}
+.app-shell .compact-focus :is(p,small,span){color:#d2d4d4!important}
+.app-shell .compact-focus .compact-focus-line>b{font-size:16px!important;line-height:1.5!important}
+.app-shell .compact-focus .compact-focus-line span{color:#c8cbcc!important}
+.app-shell .compact-focus .compact-session-actions{gap:8px!important}
+.app-shell .compact-focus :is(.compact-join,.session-control-btn,.btn.primary){
+ background:#c8a070!important;border-color:#c8a070!important;color:#1a1e22!important;
+ border-radius:9px!important;font-weight:700!important
+}
+:root[data-theme="dark"] .app-shell .compact-focus{background:#3c4044!important;border-color:#555b60!important}
+:root[data-theme="dark"] .app-shell .compact-focus :is(h2,b,strong,.plain-link){color:#f8f6f0!important}
+/* Stats read as compact service tiles, not a second grid of heavy cards. */
+.app-shell .compact-stats{gap:8px!important}
+.app-shell .compact-stats article{
+ background:var(--card-soft)!important;border:1px solid var(--card-border)!important;
+ border-radius:12px!important;padding:11px 10px!important;box-shadow:none!important
+}
+.app-shell .compact-stats small{color:var(--card-muted)!important;font-size:10px!important}
+.app-shell .compact-stats b{color:var(--card-text)!important;font-size:20px!important}
+.app-shell .achievement-section{padding:17px!important}
+.app-shell .achievement-grid{gap:0!important}
+.app-shell .achievement-card{
+ background:transparent!important;border:0!important;border-bottom:1px solid var(--card-border)!important;
+ border-radius:0!important;box-shadow:none!important;padding:12px 2px!important
+}
+.app-shell .achievement-card:last-child{border-bottom:0!important}
+.app-shell .achievement-icon{
+ display:grid!important;place-items:center!important;width:34px!important;height:34px!important;
+ border:1px solid var(--gold)!important;border-radius:50%!important;background:transparent!important;color:var(--gold-ink)!important
+}
+.app-shell .achievement-state{color:var(--gold-ink)!important;font-weight:650!important}
+:root[data-theme="dark"] .app-shell .achievement-icon,
+:root[data-theme="dark"] .app-shell .achievement-state{color:#d0aa76!important}
+.app-shell .journal-card{background:var(--card-bg)!important;border:1px solid var(--card-border)!important}
+.app-shell .journal-card :is(p,small,span,label){color:var(--card-muted)!important}
+.app-shell .journal-card :is(.status,.rating,.positive){color:var(--teal)!important}
+.app-shell .teacher-today-session{border-color:var(--card-border)!important}
+.app-shell .teacher-today-session-copy>span,.app-shell .teacher-today-session-copy>small{color:var(--card-muted)!important}
+.app-shell .app-topbar{
+ background:var(--card-bg)!important;border-bottom:1px solid var(--card-border)!important;box-shadow:none!important
+}
+.app-shell .topbar-greeting{color:var(--card-text)!important;font-size:12px!important;font-weight:650!important}
+.app-shell .top-date{color:var(--card-muted)!important;font-size:10px!important}
+.app-shell .app-topbar :is(.top-translate-toggle,.notification-wrap .top-icon){color:var(--gold-ink)!important}
+:root[data-theme="dark"] .app-shell .app-topbar :is(.top-translate-toggle,.notification-wrap .top-icon){color:#d0aa76!important}
+.app-shell .notification-wrap .notification-dot{background:var(--gold)!important;box-shadow:0 0 0 2px var(--card-bg)!important}
+.app-shell .top-avatar-button{border:1px solid var(--card-border)!important;background:var(--card-soft)!important}
+/* The bottom navigation is portaled to body, so it must be styled outside .app-shell. */
+.mobile-bottom-nav{
+ background:#fcfcfc!important;border-top:1px solid #e9e6df!important;box-shadow:0 -4px 18px rgba(20,24,28,.045)!important
+}
+.mobile-bottom-nav a{background:transparent!important;color:#666b70!important;border-radius:0!important;border:0!important;box-shadow:none!important}
+.mobile-bottom-nav a svg{stroke-width:1.55!important}
+.mobile-bottom-nav a.selected{background:transparent!important;color:#74562f!important;font-weight:700!important;box-shadow:none!important}
+.mobile-bottom-nav a.selected :is(svg,span){color:#74562f!important}
+:root[data-theme="dark"] .mobile-bottom-nav{
+ background:#1a1e22!important;border-top-color:#42484d!important;box-shadow:0 -4px 18px rgba(0,0,0,.24)!important
+}
+:root[data-theme="dark"] .mobile-bottom-nav a{color:#c8cbcc!important;background:transparent!important}
+:root[data-theme="dark"] .mobile-bottom-nav a.selected,
+:root[data-theme="dark"] .mobile-bottom-nav a.selected :is(svg,span){color:#d0aa76!important}
+.app-shell .side-nav a.selected,.app-shell .side-nav a:hover{
+ background:transparent!important;border-color:transparent!important;border-inline-start:2px solid var(--gold)!important;color:var(--gold-ink)!important
+}
+:root[data-theme="dark"] #academy-drawer.sidebar{background:#3c4044!important}
+:root[data-theme="dark"] #academy-drawer .side-user,
+:root[data-theme="dark"] #academy-drawer .side-nav a.selected,
+:root[data-theme="dark"] #academy-drawer .drawer-tools>button{background:#2a2f33!important}
+.app-shell .btn.primary{
+ background:#c8a070!important;border-color:#c8a070!important;color:#1a1e22!important;border-radius:9px!important;font-weight:700!important
+}
+.app-shell .btn.outline{border-color:var(--gold)!important;color:var(--gold-ink)!important;border-radius:9px!important}
+:root[data-theme="dark"] .app-shell .btn.outline{color:#d0aa76!important}
+@media(max-width:720px){
+ .app-shell .compact-focus{padding:15px!important;border-radius:16px!important}
+ .app-shell .compact-card{padding:14px!important}
+ .app-shell .compact-stats article{padding:9px 7px!important}
+ .mobile-bottom-nav{height:68px!important}
+}

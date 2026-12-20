@@ -32,8 +32,13 @@ async function waitForPlans(){
 
 async function capture(width,height,file){
  await page.setViewportSize({width,height});
- await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
- const cards=await waitForPlans();
+ const repeatedLoads=[];
+ for(let sample=1;sample<=3;sample++){
+  await page.goto(origin+'/?plans-proof='+sample,{waitUntil:'domcontentloaded'});
+  const cards=await waitForPlans();
+  repeatedLoads.push({sample,cards});
+ }
+ const cards=repeatedLoads[repeatedLoads.length-1].cards;
  const metrics=await page.evaluate(()=>({
   viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,
   planCards:document.querySelectorAll('.public-plan-card').length,
@@ -41,7 +46,7 @@ async function capture(width,height,file){
  if(metrics.viewport!==width||metrics.document>width||metrics.body>width||metrics.planCards!==3)
   throw new Error('Live public plans geometry failed at '+width+'px: '+JSON.stringify(metrics));
  await page.screenshot({path:path.join(out,file),fullPage:true});
- return {metrics,cards,screenshot:file};
+ return {metrics,cards,repeatedLoads,screenshot:file};
 }
 
 try{
