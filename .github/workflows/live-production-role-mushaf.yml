@@ -222,6 +222,8 @@ jobs:
               baselineSessionId:baseline.sessionId, retrySessionId:retry.sessionId
             }));
           }
+          // Downstream pinning must consume the exact retry evidence that passed all reuse assertions.
+          fs.writeFileSync(dir + 'summary.json', JSON.stringify(retry, null, 2) + '\\n');
           fs.writeFileSync(dir + 'idempotency-proof.json', JSON.stringify({
             status:'passed', sessionId:retry.sessionId, checks,
             attempts:{first:first.status,second:second.status,third:third.status},
