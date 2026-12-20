@@ -1180,7 +1180,7 @@ export * from './sync-public'
 
 export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSnapshot>{
  const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
- const supabase=getClient(config);const {data:{session},error:authError}=await supabase.auth.getSession();
+ const supabase=getClient(config);const {data:{session}}=await supabase.auth.getSession();
  if(!session)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
  const q=(table:string,columns:string)=>supabase.from(table).select(columns).eq('academy_id',config.academyId);
  const directory=await supabase.rpc('academy_visible_people',{p_academy_id:config.academyId});
