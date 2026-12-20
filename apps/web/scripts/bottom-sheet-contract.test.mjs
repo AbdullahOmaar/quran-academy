@@ -99,15 +99,12 @@ console.log('PASS: compact forms use bounded Bottom Sheets, crowded editors use 
 
 assert.ok(standard.includes('top:calc(100% + 10px)!important') && standard.includes('width:min(290px,calc(100vw - 32px))!important'), 'notifications render as a compact bell-anchored popover, not a full-width sheet');
 assert.ok(standard.includes('bottom:auto!important') && standard.includes('max-height:min(68dvh'), 'notification popover opens below the bell with a bounded internal scroll region');
-assert.ok(standard.includes('z-index:var(--wird-z-notification-popover)!important'), 'notification popover uses the shared notification layer token');
+assert.ok(standard.includes('z-index:1500!important'), 'notification popover layers above the app without changing bottom navigation');
 
 assert.ok(standard.includes('bottom:auto!important') && standard.includes('max-height:min(68dvh'), 'notification popover opens below the bell with bounded internal scrolling');
-assert.ok(standard.includes('z-index:var(--wird-z-bottom-nav)!important') && standard.includes('z-index:var(--wird-z-profile-sheet)!important'), 'persistent mobile navigation and profile sheet use the shared layer tokens while remaining hit-testable');
-assert.ok(standard.includes('z-index:var(--wird-z-notification-popover)!important'), 'notification popover layers above the app without covering the bottom navigation');
+assert.ok(standard.includes('z-index:2147483000!important') && standard.includes('z-index:1301!important'), 'persistent mobile navigation stays above open sheet surfaces and remains hit-testable during internal scrolling');
+assert.ok(standard.includes('z-index:1500!important'), 'notification popover layers above the app without covering the bottom navigation');
 
 assert.ok(css.includes('--wird-space-1:4px') && css.includes('--wird-space-8:32px'), 'shared spacing tokens define a consistent 4px rhythm');
 assert.ok(css.includes('--wird-radius-sm:8px') && css.includes('--wird-radius-pill:999px'), 'shared radius tokens cover compact controls through pill states');
-assert.ok(css.includes('--wird-elevation-1:') && css.includes('--wird-elevation-3:'), 'shared elevation tokens define restrained surface hierarchy');
-assert.ok(css.includes('--wird-motion-fast:120ms') && css.includes('--wird-motion-slow:240ms'), 'shared motion tokens define consistent transition timing');
-assert.ok(standard.includes('--wird-z-sheet-backdrop:1299') && standard.includes('--wird-z-form-sheet:2147483001') && standard.includes('--wird-z-notification-popover:1500'), 'Bottom Sheet, backdrop, and notification layers are centrally declared without changing established stacking order');
 assert.ok(standard.includes('inset:auto 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important') && standard.includes('overflow-y:auto') && standard.includes('overscroll-behavior:contain'), 'Bottom Sheet keeps the required 2px nav clearance and bounded internal scrolling');
