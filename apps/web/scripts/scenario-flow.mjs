@@ -361,6 +361,7 @@ try{
   await setSessionRelativeToAcademyNow('session-today-done',{days:2,status:'planned',duration:60});
   await page.goto(origin+'/teacher/session/session-today-done',{waitUntil:'domcontentloaded'});
   await page.locator('.teacher-quick-actions').waitFor();
+  await page.screenshot({path:path.join(out,'teacher-lesson-detail-1440.png'),fullPage:true});
   await page.locator('.lesson-bottom-sheet').first().waitFor();
   const recitationSheet=page.locator('.lesson-bottom-sheet').filter({hasText:'تسجيل نتيجة التسميع'});
   await recitationSheet.waitFor();
