@@ -1181,15 +1181,13 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
  const supabase=getClient(config);const {data:{user},error:authError}=await supabase.auth.getUser();
  if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
  const q=(table:string,columns:string)=>supabase.from(table).select(columns).eq('academy_id',config.academyId);
- const [directory,halaqat]=await Promise.all([
+ const [directory,halaqat,enrollments]=await Promise.all([
   supabase.rpc('academy_visible_people',{p_academy_id:config.academyId}),
-  q('halaqat','id,name,teacher_id,capacity,is_active')
+  q('halaqat','id,name,teacher_id,capacity,is_active'),
+  q('enrollments','id,student_id,halaqa_id,status,starts_on,ends_on')
  ]);
- const [enrollments,sessions]=await Promise.all([
-  q('enrollments','id,student_id,halaqa_id,status,starts_on,ends_on'),
-  q('sessions','id,halaqa_id,student_id,teacher_id,title,mode,status,starts_at,ends_at,meeting_provider')
- ]);
- const [attendance,learning]=await Promise.all([
+ const [sessions,attendance,learning]=await Promise.all([
+  q('sessions','id,halaqa_id,student_id,teacher_id,title,mode,status,starts_at,ends_at,meeting_provider'),
   q('attendance','id,session_id,student_id,status,marked_at'),
   q('learning_records','id,student_id,teacher_id,session_id,record_type,surah_from,ayah_from,surah_to,ayah_to,notes,homework,created_at,approval_status')
  ]);

@@ -96,7 +96,10 @@ test('typed outbox dispatches on enqueue and keeps retryable commands scheduled'
   const enqueue = source.slice(source.indexOf('export function enqueueAcademyOperation'), source.indexOf('export function flushTypedOutbox'));
   assert.match(enqueue, /void flushTypedOutbox\(\)/);
   assert.match(source, /scheduleTypedOutboxFlush\(Math\.min\(300000,/);
-  assert.match(source, /void flushTypedOutbox\(\)\s*return identity/);
+  const signIn = source.slice(source.indexOf('export async function signInAcademy'), source.indexOf('export type AcademyMemberInvite'));
+  const indicator = source.slice(source.indexOf('export function SyncIndicator'), source.indexOf('export type SyncedAcademyInvoice'));
+  assert.doesNotMatch(signIn, /flushTypedOutbox/);
+  assert.match(indicator, /await flushTypedOutbox\(\)/);
 });
 
 test('a command enqueued during an active flush triggers an immediate second drain', () => {

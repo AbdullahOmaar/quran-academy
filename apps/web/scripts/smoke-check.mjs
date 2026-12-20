@@ -557,7 +557,7 @@ assert.ok(liveWorkspaceSync.includes('loadAcademyWorkspaceSnapshot')&&liveWorksp
 const workspaceSnapshotStart=liveWorkspaceSync.indexOf('export async function loadAcademyWorkspaceSnapshot');
 const workspaceSnapshotEnd=liveWorkspaceSync.indexOf('export type AcademyProfileSocial',workspaceSnapshotStart);
 const workspaceSnapshotSource=liveWorkspaceSync.slice(workspaceSnapshotStart,workspaceSnapshotEnd);
-assert.ok(['const [directory,halaqat]=await Promise.all','const [enrollments,sessions]=await Promise.all','const [attendance,learning]=await Promise.all','const [assessments,teacherReviews]=await Promise.all','const [postponements,academy]=await Promise.all'].every(fragment=>workspaceSnapshotSource.includes(fragment)),'Authenticated workspace reads must be batched to at most two concurrent PostgREST requests to protect the connection pool.');
+assert.ok(['const [directory,halaqat,enrollments]=await Promise.all','const [sessions,attendance,learning]=await Promise.all','const [assessments,teacherReviews]=await Promise.all','const [postponements,academy]=await Promise.all'].every(fragment=>workspaceSnapshotSource.includes(fragment)),'Authenticated workspace reads must be batched to at most three concurrent PostgREST requests to protect the connection pool.');
 const financeStart=liveWorkspaceSync.indexOf('export async function loadAcademyFinance');
 const financeEnd=liveWorkspaceSync.indexOf('export async function createAcademyInvoice',financeStart);
 const financeSource=liveWorkspaceSync.slice(financeStart,financeEnd);
