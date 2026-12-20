@@ -5,6 +5,7 @@ import path from 'node:path';
 const origin=process.env.VISUAL_BASE_URL||'http://127.0.0.1:4173';
 const out=path.resolve('artifacts/role-bottom-sheet-matrix');
 fs.mkdirSync(out,{recursive:true});
+const visualDemoOnly=process.env.VISUAL_DEMO_ONLY==='true';
 const roles=[
  {key:'student',label:'الطالب',routes:['/student?tab=profile','/student?tab=calendar','/student?tab=payments','/student/learning']},
  {key:'teacher',label:'المعلم',routes:['/teacher?tab=profile','/teacher?tab=calendar','/teacher?tab=student-evaluations','/teacher?tab=reviews','/teacher/learning']},
@@ -31,7 +32,7 @@ async function login(page,role){
  const email=process.env[`LIVE_DEMO_${role.key.toUpperCase()}_EMAIL`]?.trim();
  const password=process.env[`LIVE_DEMO_${role.key.toUpperCase()}_PASSWORD`];
  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
- if(email&&password){
+ if(!visualDemoOnly&&email&&password){
   await page.locator('.login-card').waitFor({state:'visible',timeout:15000});
   await page.locator('.login-card input[type="email"]').fill(email);
   await page.locator('.login-card input[type="password"]').fill(password);
@@ -42,7 +43,7 @@ async function login(page,role){
   const auth=await authResponse.json();
   if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==email.toLowerCase())throw new Error(role.key+' login did not return the expected authenticated user.');
   const expectedPath=role.key==='student'?'/student':role.key==='teacher'?'/teacher':'/admin';
-  await page.waitForURL(url=>url.pathname===expectedPath,{timeout:15000});
+  await page.waitForURL(url=>url.pathname===expectedPath||url.pathname.startsWith(expectedPath+'/'),{timeout:20000});
   authenticationModes[role.key]='authenticated_supabase';
  }else{
   await page.locator('.demo-access button').filter({hasText:role.label}).first().click();

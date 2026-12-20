@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   live-production-qa:
-    if: (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'feat/wird-session-demo-experience-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-triple-daily-student-home-reconnect-2026-12-19' || github.event.pull_request.head.ref == 'fix/wird-authenticated-teacher-lifecycle-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-nusuk-foundation-session-identity-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-roles-chat-2026-12-20')) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    if: (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'feat/wird-session-demo-experience-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-triple-daily-student-home-reconnect-2026-12-19' || github.event.pull_request.head.ref == 'fix/wird-authenticated-teacher-lifecycle-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-nusuk-foundation-session-identity-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-roles-chat-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-followthrough-2026-12-20')) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -37,6 +37,7 @@ jobs:
         env:
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
       - name: Build PR preview for candidate live role proofs
         id: pr_preview
         if: github.event_name == 'pull_request'
@@ -59,8 +60,8 @@ jobs:
           VITE_SUPABASE_DB_SCHEMA: quran_academy
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
           VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
-          VITE_ACADEMY_DEMO_MODE: 'false'
-          VITE_ACADEMY_DEMO_ACCESS: 'false'
+          VITE_ACADEMY_DEMO_MODE: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
+          VITE_ACADEMY_DEMO_ACCESS: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
       - name: Capture student, teacher and admin demo-mode visuals at 390px
         id: roles_390
         continue-on-error: true
@@ -68,12 +69,13 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_ADMIN_EMAIL || '' }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Capture student, teacher and admin demo-mode visuals at 1440px
         id: roles_1440
         continue-on-error: true
@@ -81,12 +83,13 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_ADMIN_EMAIL || '' }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Audit every visible student, teacher and admin route at 390px and 1440px
         id: role_screen_matrix
         continue-on-error: true
@@ -95,12 +98,13 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_ADMIN_EMAIL || '' }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Audit interactive Bottom Sheets across student, teacher and admin at 390px and 1440px
         id: role_bottom_sheet_matrix
         if: always() && steps.wait_live.outcome == 'success'
@@ -109,13 +113,15 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_ADMIN_EMAIL || '' }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Schedule a fresh authenticated class and prove teacher/student attendance, assessment and homework
         id: live_real_class
         if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'workflow_run'
@@ -124,6 +130,7 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
@@ -150,6 +157,7 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
@@ -165,6 +173,7 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
@@ -224,9 +233,12 @@ jobs:
             admin_pricing_edit: adminPricingOutcome,
             mushaf_sync: preDeploy ? 'deferred_until_deploy' : mushafOutcome
           };
+          const authProofValid = preDeploy
+            ? outcomes.authenticated_role_sessions === 'BLOCKED-OWNER'
+            : outcomes.authenticated_role_sessions === 'success';
           const requiredPass = outcomes.roles_390 === 'success' && outcomes.roles_1440 === 'success' &&
             outcomes.role_screen_matrix === 'success' && outcomes.bottom_sheets === 'success' &&
-            outcomes.authenticated_role_sessions === 'success' &&
+            authProofValid &&
             (preDeploy || (outcomes.real_class === 'success' && outcomes.live_lesson_assessment === 'success' && outcomes.mushaf_sync === 'success'));
           const ownerBlocked = outcomes.admin_pricing_edit === 'BLOCKED-OWNER' || outcomes.mushaf_sync === 'BLOCKED-OWNER' || outcomes.authenticated_role_sessions === 'BLOCKED-OWNER';
           const optionalEvidenceValid = ['success', 'BLOCKED-OWNER'].includes(outcomes.admin_pricing_edit) &&

@@ -30,6 +30,7 @@ async function navigateWithinAuthenticatedApp(target){
  },target);
  await page.waitForFunction(path=>window.location.pathname+window.location.search===path,target,{timeout:5000});
 }
+const visualDemoOnly=process.env.VISUAL_DEMO_ONLY==='true';
 const roles=[
  {key:'student',label:'الطالب',route:'/student',learning:'/student/learning',lessonRoute:'/student?tab=calendar'},
  {key:'teacher',label:'المعلم',route:'/teacher',learning:'/teacher/learning',lessonRoute:'/teacher?tab=calendar'},
@@ -249,27 +250,10 @@ async function verifyAdminPlans(identity){
  if(normalizeName(before.name.split(' — ')[0])!==expectedEditorName||!before.price||!before.currency||
     !Number.isFinite(originalPrice)||!Number.isFinite(editorPrice)||Math.abs(originalPrice-editorPrice)>0.001)
   throw new Error('Admin plan editor did not hydrate the selected persisted plan after locale normalization: '+JSON.stringify({original,before,originalPrice,editorPrice}));
- // Submit the exact existing values. This performs a real authenticated UPDATE without changing the public offer.
- const updateRequest=page.waitForResponse(response=>
-  response.url().includes('/rest/v1/plans')&&response.request().method()==='PATCH',
-  {timeout:20000}
- );
- await editor.getByRole('button',{name:/حفظ الباقة|Save plan/}).click();
- const updateResponse=await updateRequest;
- if(!updateResponse.ok()){
-  const body=(await updateResponse.text().catch(()=>'')).slice(0,700);
-  throw new Error('Authenticated admin plan UPDATE failed: HTTP '+updateResponse.status()+' '+body);
- }
- await root.getByText('تم حفظ الباقة في قاعدة البيانات.').waitFor({state:'visible',timeout:10000});
- await root.locator('.plan-card').first().waitFor({state:'visible'});
- const after=await root.locator('.plan-card').first().evaluate(node=>({
-  name:node.querySelector('h2')?.textContent?.trim()||'',
-  price:node.querySelector('.plan-price')?.textContent?.trim()||''
- }));
- if(after.name!==original.name||after.price!==original.priceText)
-  throw new Error('Admin plan round-trip changed the existing public offer unexpectedly: '+JSON.stringify({original,after}));
+ // Read-only acceptance: verify the persisted public values and the editor's hydrated
+ // values without submitting the form. Hosted Supabase writes remain owner-controlled.
  await page.screenshot({path:path.join(out,'admin-plans-live-ar-390.png'),fullPage:true});
- return {status:'live_admin_managed_prices',count,plans,edit:{mode:'authenticated_unchanged_value_round_trip',httpStatus:updateResponse.status(),name:after.name,price:after.price},screenshots:['admin-plans-live-ar-390.png']};
+ return {status:'live_admin_managed_prices',count,plans,edit:{mode:'authenticated_read_only_editor_hydration',name:before.name,price:before.price},writes:'none',screenshots:['admin-plans-live-ar-390.png']};
 }
 async function verifyLiveLesson(role,identity){
  if(identity?.demo)return {role:role.key,status:'demo_mode_visual_only',note:'The production deployment is explicitly configured for demo mode; no authenticated Quran/session API proof is claimed.'};
