@@ -371,9 +371,9 @@ export async function uploadAccountMedia(kind: ProfileMediaKind, file: File): Pr
 function isTransientSupabaseFailure(error: any): boolean {
   const status = Number(error?.status ?? error?.statusCode ?? error?.cause?.status ?? 0)
   const code = String(error?.code ?? error?.cause?.code ?? '').toUpperCase()
-  const name = String(error?.name ?? error?.cause?.name ?? '')
+  const name = error?.name ?? error?.cause?.name
   const message = String(error?.message ?? error?.cause?.message ?? error ?? '')
-  return ['AbortError', 'TimeoutError'].includes(name) || [408, 425, 429, 500, 502, 503, 504].includes(status)
+  return (name === 'AbortError' || name === 'TimeoutError') || [408, 425, 429, 500, 502, 503, 504].includes(status)
     || code === 'PGRST003'
     || code === '57014'
     || /context deadline exceeded|context canceled|connection.*timeout|timed out|temporarily unavailable|failed to fetch|fetch failed|network error|socket hang up/i.test(message)
@@ -442,27 +442,9 @@ async function resolveAcademyIdentity(supabase: any, authUser: { id: string; ema
   }
 }
 
-const SUPABASE_REQUEST_TIMEOUT_MS = 10000
-
-const supabaseFetchWithTimeout: typeof fetch = async (input, init = {}) => {
-  const controller = new AbortController()
-  const sourceSignal = init.signal ?? (
-    typeof Request !== 'undefined' && input instanceof Request ? input.signal : undefined
-  )
-  const abortFromSource = () => controller.abort(sourceSignal?.reason)
-  if (sourceSignal?.aborted) abortFromSource()
-  else sourceSignal?.addEventListener('abort', abortFromSource, { once: true })
-  const timeoutId = setTimeout(() => {
-    const timeoutError = new Error(`Supabase request timed out after ${SUPABASE_REQUEST_TIMEOUT_MS}ms`)
-    timeoutError.name = 'TimeoutError'
-    controller.abort(timeoutError)
-  }, SUPABASE_REQUEST_TIMEOUT_MS)
-  try {
-    return await fetch(input, { ...init, signal: controller.signal })
-  } finally {
-    clearTimeout(timeoutId)
-    sourceSignal?.removeEventListener('abort', abortFromSource)
-  }
+const supabaseFetchWithTimeout: typeof fetch = (input, init = {}) => {
+  const timeout = AbortSignal.timeout(10000)
+  return fetch(input, { ...init, signal: init.signal ? AbortSignal.any([init.signal, timeout]) : timeout })
 }
 
 export function getClient(config: SyncConfig): any {
