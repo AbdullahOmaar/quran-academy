@@ -58,11 +58,15 @@ Close the single post-deploy failure from #311 and add the missing distinct end-
    - Convert the existing short teacher assignment, student submission and teacher review forms in the homework lifecycle to named, closed-by-default shared Bottom Sheets.
    - Keep the homework cards and read-only feedback visible in the page; the forms open from explicit action buttons, stay full-width above the persistent bottom navigation, and scroll internally. No new UI kit or page redesign.
 
-5. `apps/web/package.json` and `.github/workflows/typescript-build.yml`
+5. `apps/web/scripts/live-real-class-390.mjs` and `apps/web/scripts/live-filled-demo-390.mjs`
+   - Keep the authenticated production/PR-preview evidence aligned with the shared homework Bottom Sheet: teacher assignment, student submission field, and teacher review controls are opened through their explicit card actions and asserted inside the portal sheet.
+   - Do not treat a hidden closed-sheet form as missing functionality or query for the old inline `details` markup.
+
+6. `apps/web/package.json` and `.github/workflows/typescript-build.yml`
    - Include the new E2E in the required full-check/build workflow after local preview is ready.
    - Preserve the existing seeded student→teacher→admin journey, WCAG audit, locale/theme matrix, desktop checks and artifact upload.
 
-6. `docs/evidence/g1-learning-exercise-2026-12-20.md`
+7. `docs/evidence/g1-learning-exercise-2026-12-20.md`
    - Record exact-head results, fixture-vs-production distinctions, live Mushaf evidence and any remaining owner gate after actual CI artifacts are inspected.
 
 ## Validation gates
