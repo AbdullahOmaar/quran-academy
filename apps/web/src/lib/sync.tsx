@@ -642,8 +642,8 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
     const config = readConfig()
     if (!config) return { state: 'not_configured' as const, message: localized(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'),'Cloud sync is not configured.') }
     const pendingBeforeAuth = readTypedOutbox()
-    const idle = { state: 'idle' as const, message: localized('لا توجد عمليات معلقة؛ هذا لا يؤكد اكتمال المزامنة.','No pending operations; sync is not confirmed.') }
-    const waitingForAuth = { state: 'waiting_for_auth' as const, message: localized('سجّل الدخول لإرسال العمليات.','Sign in to send operations.') }
+    const idle = { state: 'idle' as const, message: localized('لا توجد عمليات معلقة؛ المزامنة غير مؤكدة.','No pending operations; sync is unconfirmed.') }
+    const waitingForAuth = { state: 'waiting_for_auth' as const, message: localized('سجّل الدخول للمزامنة.','Sign in to sync.') }
     if (!activeAuthUserId) return pendingBeforeAuth.length ? waitingForAuth : idle
     if (!pendingBeforeAuth.some(item => item.authUserId === activeAuthUserId)) return idle
 
