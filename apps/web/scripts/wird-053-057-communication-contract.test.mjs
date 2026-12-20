@@ -117,3 +117,12 @@ test('WIRD-058 internal role surfaces consume the shared Nusuk-derived light and
   assert.ok(roleStyles.includes('background:var(--wird-workspace-surface,var(--wird-surface))!important'));
   assert.ok(roleStyles.includes('border-inline-start:3px solid var(--wird-workspace-accent,var(--gold))'));
 });
+
+test('WIRD-058 live role matrix proves the chat composer stays fixed above the persistent navigation at both viewports', () => {
+  const matrix = readFileSync(new URL('./live-role-screen-matrix.mjs', import.meta.url), 'utf8');
+  assert.ok(matrix.includes("const chatRoute = '/' + role.key + '?tab=chat'"));
+  assert.ok(matrix.includes("getComputedStyle(composer).position"));
+  assert.ok(matrix.includes('panelComposerClearance'));
+  assert.ok(matrix.includes('messagesOverflowY !== \'auto\''));
+  assert.ok(matrix.includes('bottomClearance < -1 || expectedClearance > 2'));
+});
