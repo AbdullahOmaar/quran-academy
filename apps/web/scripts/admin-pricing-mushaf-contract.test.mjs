@@ -164,3 +164,18 @@ test('live production QA workflow has one demo-only guard per role audit and all
  assert.match(productionLiveWorkflow,/fix\/live-plans-postdeploy-qa-2026-12-20/);
  assert.match(productionLiveWorkflow,/VISUAL_DEMO_ONLY: \$\{\{ github\.event_name == 'pull_request' && 'true' \|\| 'false' \}\}/);
 });
+
+test('post-deploy production QA proves dynamic admin-managed packages at mobile and desktop',()=>{
+ const plansProof=readFileSync(new URL('live-public-plans-390-1440.mjs',import.meta.url),'utf8');
+ assert.match(productionLiveWorkflow,/Verify live admin-managed package cards and capture 390px\/1440px/);
+ assert.match(productionLiveWorkflow,/PUBLIC_PLANS_OUTCOME: \$\{\{ steps\.public_plans\.outcome \}\}/);
+ assert.match(productionLiveWorkflow,/outcomes\.public_plans === 'success'/);
+ assert.match(productionLiveWorkflow,/apps\/web\/artifacts\/live-public-plans\//);
+ assert.match(plansProof,/public-plan-card/);
+ assert.match(plansProof,/باقة الأساس/);
+ assert.match(plansProof,/باقة التقدم/);
+ assert.match(plansProof,/باقة الإتقان/);
+ assert.match(plansProof,/live-home-plans-390\.png/);
+ assert.match(plansProof,/live-home-plans-1440\.png/);
+ assert.match(plansProof,/version\.sha/);
+});
