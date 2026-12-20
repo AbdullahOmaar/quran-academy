@@ -566,5 +566,5 @@ assert.ok(liveWorkspaceSync.includes('loadAcademyProfileModeration')&&liveWorksp
 assert.ok(app.includes("r.isVisible!==false&&personReferenceMatches(r.teacher")&&app.includes('moderateTeacherReview')&&app.includes('moderateProfileItem'),'Teachers only see approved ratings and admins have explicit review actions.');
 
 
-const visibleDirectoryMigration=readFileSync('../../supabase/migrations/20261214110000_os211_visible_academy_directory.sql','utf8');
-assert.ok(liveWorkspaceSync.includes("rpc('academy_visible_people'")&&visibleDirectoryMigration.includes('private.is_teacher_assigned')&&visibleDirectoryMigration.includes('private.is_student_self'),'Directory hydration must return only profiles visible to the authenticated student, teacher or admin role.');
+const visibleDirectoryMigration=readFileSync('../../supabase/migrations/20261220104500_os211_directory_query_plan.sql','utf8');
+assert.ok(liveWorkspaceSync.includes("rpc('academy_visible_people'")&&visibleDirectoryMigration.includes('actor as materialized')&&visibleDirectoryMigration.includes('x.student_id=a.student_id')&&visibleDirectoryMigration.includes('e.status=\'active\'')&&visibleDirectoryMigration.includes('private.is_academy_admin'),'Directory hydration must use one actor-scoped query with the same student/teacher assignment rules and no per-row helper scans.');
