@@ -802,10 +802,14 @@ try{
     await attendance.locator('.quick-save-btn').click();
     await attendance.getByText('سجّل الدخول بحساب أكاديمي حقيقي').waitFor();
     if(await attendance.getByText('الحالة المسجلة حاليًا: حاضر').count())throw new Error('Quick-access fixture must not show attendance as saved for '+studentId);
+    await attendance.locator('summary').click();
+    await page.waitForFunction(()=>!document.querySelector('.lesson-bottom-sheet[open]'));
     const recitationSheet=page.locator('.lesson-bottom-sheet').filter({hasText:'تسجيل نتيجة التسميع'});
     await recitationSheet.locator('summary').click();
     const recitation=page.locator('.quick-recitation');
     if(!(await recitation.locator('.quick-save-btn').isDisabled()))throw new Error('Unauthenticated attendance must not unlock recitation for '+studentId);
+    await recitationSheet.locator('summary').click();
+    await page.waitForFunction(()=>!document.querySelector('.lesson-bottom-sheet[open]'));
     evidence.push('Fixture-only: no attendance or recitation success claimed for unauthenticated quick-access student '+studentId);
    }
    const records=await page.evaluate(id=>({attendance:JSON.parse(localStorage.getItem('ward-attendance-v1')||'[]').filter(row=>row.sessionId===id),assessments:JSON.parse(localStorage.getItem('ward-assessments-v1')||'[]').filter(row=>row.sessionId===id),wird:JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').filter(row=>row.sessionId===id)}),scheduledId);
