@@ -43,3 +43,6 @@
 :root[data-theme="dark"] .app-shell :is(.calendar-grid>b,.calendar-week-strip button small,.calendar-day-heading>span,.calendar-event-info>small){color:#c4cbc4!important}
 :root[data-theme="dark"] .app-shell .calendar-event .status{background:#3b4b42!important;color:#f8f6f0!important;border-color:#607568!important}
 .app-shell .achievement-card.earned .achievement-state{color:var(--accent)!important}
+
+.app-shell .journal-card :is(p,small,span,label){color:var(--card-muted)!important}
+.app-shell .journal-card :is(.status,.rating,.positive){color:var(--teal)!important}
