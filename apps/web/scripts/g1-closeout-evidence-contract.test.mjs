@@ -46,5 +46,5 @@ test('worker validates the secret API key and owner-managed worker secret before
   assert.ok(worker.includes('withSupabase({ auth: "secret" }'));
   assert.match(worker, /byteLength < 32/);
   assert.match(worker, /return json\(\{ error: 'Unauthorized' \}, 401\)/);
-  assert.ok(workerAuthContract.includes('withSupabase({ auth: "secret" }'));
+  assert.ok(workerAuthContract.includes("assert.match(worker, /withSupabase"));
 });
