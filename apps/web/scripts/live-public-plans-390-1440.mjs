@@ -1,0 +1,66 @@
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const origin=process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev';
+const expectedSha=process.env.CF_PAGES_COMMIT_SHA||'';
+const out=path.resolve('artifacts/live-public-plans');
+fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({headless:true});
+const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+page.setDefaultTimeout(12000);
+page.setDefaultNavigationTimeout(30000);
+const errors=[];
+page.on('pageerror',error=>errors.push(error.message));
+
+async function waitForPlans(){
+ await page.waitForFunction(()=>document.querySelectorAll('.public-plan-card').length===3,{timeout:45000});
+ const cards=await page.locator('.public-plan-card').evaluateAll(nodes=>nodes.map(node=>(node.innerText||'').replace(/\\s+/g,' ').trim()));
+ const all=cards.join(' | ');
+ const required=[
+  {name:'باقة الأساس',sessions:/8\\s*حصة|٨\\s*حصة/,price:/40|٤٠/},
+  {name:'باقة التقدم',sessions:/12\\s*حصة|١٢\\s*حصة/,price:/55|٥٥/},
+  {name:'باقة الإتقان',sessions:/16\\s*حصة|١٦\\s*حصة/,price:/70|٧٠/}
+ ];
+ for(const item of required){
+  const card=cards.find(text=>text.includes(item.name));
+  if(!card||!item.sessions.test(card)||!item.price.test(card)||!card.includes('USD'))
+   throw new Error('Live admin-managed package mismatch for '+item.name+': '+JSON.stringify(cards));
+ }
+ return cards;
+}
+
+async function capture(width,height,file){
+ await page.setViewportSize({width,height});
+ await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+ const cards=await waitForPlans();
+ const metrics=await page.evaluate(()=>({
+  viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,
+  planCards:document.querySelectorAll('.public-plan-card').length,
+  buildCommit:JSON.parse(document.querySelector('meta[name="wird-build-commit"]')?.content||'null')
+ }));
+ if(metrics.viewport!==width||metrics.document>width||metrics.body>width||metrics.planCards!==3)
+  throw new Error('Live public plans geometry failed at '+width+'px: '+JSON.stringify(metrics));
+ if(expectedSha&&metrics.buildCommit!==expectedSha)
+  throw new Error('Live build SHA mismatch: expected '+expectedSha+' got '+metrics.buildCommit);
+ await page.screenshot({path:path.join(out,file),fullPage:true});
+ return {metrics,cards,screenshot:file};
+}
+
+try{
+ const versionResponse=await page.request.get(origin+'/version.json');
+ if(!versionResponse.ok())throw new Error('Could not read live /version.json: HTTP '+versionResponse.status());
+ const version=await versionResponse.json();
+ if(expectedSha&&version.sha!==expectedSha)throw new Error('Live /version.json SHA mismatch: expected '+expectedSha+' got '+version.sha);
+ const mobile=await capture(390,844,'live-home-plans-390.png');
+ const desktop=await capture(1440,900,'live-home-plans-1440.png');
+ const summary={status:'passed',origin,expectedSha:expectedSha||null,version,mobile,desktop,pageErrors:errors};
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\\n');
+ console.log('LIVE ADMIN-MANAGED PLANS PASS '+JSON.stringify(summary));
+}catch(error){
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed',origin,expectedSha:expectedSha||null,error:error.message,pageErrors:errors},null,2)+'\\n');
+ console.error('LIVE ADMIN-MANAGED PLANS FAIL '+error.message);
+ process.exitCode=1;
+}finally{
+ await browser.close();
+}
