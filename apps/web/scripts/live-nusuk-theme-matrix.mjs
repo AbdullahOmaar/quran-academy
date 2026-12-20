@@ -55,7 +55,7 @@ async function navigate(page,target){
 }
 async function inspect(page,theme,width){
  return page.evaluate(({theme,width})=>{
-  const rgb=value=>{const m=value.match(/[\\d.]+/g);return m?.length>=3?m.slice(0,3).map(Number):null};
+  const rgb=value=>{const m=value.match(/[\d.]+/g);return m?.length>=3?m.slice(0,3).map(Number):null};
   const lum=value=>{const c=rgb(value);if(!c)return null;const v=c.map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
   const ratio=(a,b)=>{const x=lum(a),y=lum(b);if(x===null||y===null)return 0;return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
   const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'};
@@ -98,7 +98,7 @@ try{
      await page.screenshot({path:path.join(out,screenshot),fullPage:true});
      const item={role:role.key,theme,viewport:viewport.name,route:route.href,label:route.label,screenshot,authentication:'demo_ui_only_BLOCKED_OWNER',...metrics};
      evidence.push(item);
-     fs.writeFileSync(path.join(out,screenshot.replace('.png','.json')),JSON.stringify(item,null,2)+'\\n');
+     fs.writeFileSync(path.join(out,screenshot.replace('.png','.json')),JSON.stringify(item,null,2)+'\n');
      if(metrics.rootTheme!==theme||metrics.bodyTheme!==theme||metrics.documentWidth>viewport.width||metrics.bodyWidth>viewport.width||metrics.alerts.some(x=>/supabase|postgres|stack trace|exception|internal server error/i.test(x)))throw new Error('Theme/responsive/raw-error check failed: '+JSON.stringify(item));
      if(theme==='dark'){
       if(metrics.shellBackground!=='rgb(12, 13, 12)')throw new Error('Dark workspace page must use Nusuk charcoal, got '+metrics.shellBackground);
@@ -126,9 +126,9 @@ try{
  }
  if(runtimeErrors.length)throw new Error('Browser runtime errors: '+JSON.stringify(runtimeErrors));
  const summary={status:'passed',origin,themes,viewports,roles:roles.map(x=>x.key),routeCount:evidence.length,evidence,runtimeErrors,authentication:'BLOCKED-OWNER demo UI only; no authenticated role proof'};
- fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\\n');
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
  console.log('NUSUK THEME MATRIX PASS '+JSON.stringify({routeCount:evidence.length,themes,viewports}));
 }catch(error){
- fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed',origin,evidence,runtimeErrors,error:String(error?.stack||error)},null,2)+'\\n');
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed',origin,evidence,runtimeErrors,error:String(error?.stack||error)},null,2)+'\n');
  throw error;
 }finally{await browser.close()}
