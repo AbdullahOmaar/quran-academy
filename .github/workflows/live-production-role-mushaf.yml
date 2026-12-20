@@ -78,6 +78,7 @@ jobs:
         env:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VERIFY_PUBLIC_PLANS_CACHE: 'true'
+          VERIFY_PUBLIC_PLANS_COLD_RETRY: 'true'
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
       - name: Capture student, teacher and admin demo-mode visuals at 390px
         id: roles_390
