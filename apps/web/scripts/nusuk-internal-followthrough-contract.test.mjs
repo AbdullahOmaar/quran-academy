@@ -23,6 +23,14 @@ test('student and teacher chat use a verified contact avatar or the accessible i
   assert.ok(!app.includes('is-online') && !app.includes('Online now'), 'chat must not invent presence');
 });
 
+test('all authenticated homework surfaces hide only the leading internal DEMO bullet', () => {
+  assert.ok(app.includes("const visibleHomeworkTitle=(title:string)=>title.replace(/^\\s*DEMO\\s*•\\s*/i,'')"));
+  for (const fragment of ['visibleHomeworkTitle(a.homework)','visibleHomeworkTitle(entry.h)','visibleHomeworkTitle(row.homework)','visibleHomeworkTitle(latest.homework)']) assert.ok(app.includes(fragment), 'homework display sanitization: ' + fragment);
+  const strip = title => title.replace(/^\\s*DEMO\\s*•\\s*/i, '');
+  assert.equal(strip('DEMO • واجب مراجعة الفاتحة'), 'واجب مراجعة الفاتحة');
+  assert.equal(strip('Demo lesson'), 'Demo lesson');
+});
+
 test('chat data, authorization, realtime, read receipts and composer behavior remain unchanged', () => {
   for (const fragment of [
     'loadAcademyChatMessages(studentId,teacherId)',
