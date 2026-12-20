@@ -193,3 +193,15 @@ test('internal workspace uses separate Nusuk-like light and dark surface systems
  assert.match(design,/:root\[data-theme="dark"\] \.app-shell \.mobile-bottom-nav a\.selected/);
  assert.doesNotMatch(design,/\.public-page.*--card-bg/);
 });
+
+
+test('Nusuk role visual matrix audits both themes, every role route, and readable contrast at 390/1440',()=>{
+ const matrix=readFileSync(new URL('live-nusuk-theme-matrix.mjs',import.meta.url),'utf8');
+ assert.match(matrix,/themes=\['light','dark'\]/);
+ assert.match(matrix,/width:390/);
+ assert.match(matrix,/width:1440/);
+ assert.match(matrix,/contrast<4\.5/);
+ assert.match(matrix,/brightCard/);
+ assert.match(matrix,/dark workspace contains a light\/white card surface/);
+ assert.match(matrix,/authentication:'demo_ui_only_BLOCKED_OWNER'/);
+});
