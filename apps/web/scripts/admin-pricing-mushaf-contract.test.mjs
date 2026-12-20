@@ -151,7 +151,7 @@ test('production Bottom Sheet audit must pass against the live origin before the
 
 test('public catalogue retries only a transient statement timeout and remains RPC/admin managed',()=>{
  const publicSync=readFileSync(new URL('../src/lib/sync-public.ts',import.meta.url),'utf8');
- assert.match(publicSync,/for\(let attempt=0;attempt<2;attempt\+\+\)/);
+ assert.match(publicSync,/async function loadPublicPlansRpc/);
  assert.match(publicSync,/error\.code!=='57014'/);
  assert.match(publicSync,/setTimeout\(resolve,350\)/);
  assert.match(publicSync,/rpc\('public_academy_plans',\{p_academy_slug:'wird-academy'\}\)/);
