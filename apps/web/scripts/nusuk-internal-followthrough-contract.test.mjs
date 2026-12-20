@@ -15,7 +15,7 @@ const publicSections = read('../src/PublicSiteSections.tsx');
 test('student and teacher chat use a verified contact avatar or the accessible illustrated fallback', () => {
   assert.ok(app.includes('defaultAvatars, demoUsers'));
   assert.ok(app.includes('const contactAvatar=defaultAvatars[contactName]'));
-  assert.ok(app.includes('className="user-avatar chat-contact-avatar"'));
+  assert.ok(app.includes('className="user-avatar cartoon-avatar chat-contact-avatar"'));
   assert.ok(app.includes('className="chat-head"'));
   assert.ok(app.includes('{contactAvatar?<img src={contactAvatar} alt=""/>:<svg viewBox="0 0 48 48" aria-hidden="true">'));
   assert.ok(app.includes('Conversation synced') && app.includes('Conversation saved on this device'));
