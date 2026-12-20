@@ -646,7 +646,7 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
     const config = readConfig()
     if (!config) return { state: 'not_configured' as const, message: localized(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'),'Cloud sync is not configured.') }
     const supabase = getClient(config)
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
+    const { data: { user }, error: authError } = await withTransientSupabaseRetry(() => supabase.auth.getUser())
     if (authError) return { state: 'error' as const, message: authError.message }
     if (!user) return { state: 'waiting_for_auth' as const, message: localized(localized('سجّل الدخول بحساب أكاديمي حقيقي لإرسال العمليات.','Sign in with a real academy account to send operations.'),'Sign in with a real academy account to send operations.') }
     // A flush belongs to the account that started it. Abort if logout or account
@@ -931,8 +931,10 @@ export async function signInAcademy(email: string, password: string): Promise<Ac
   }
   activeAuthUserId = identity.authUserId
   lastAuthError = null
-  await flushLocalOutbox()
-  await flushTypedOutbox()
+  // Keep login/navigation independent from network-bound outbox delivery.
+  // SyncIndicator retries the queue after the authenticated workspace mounts.
+  void flushLocalOutbox().catch(() => undefined)
+  void flushTypedOutbox().catch(() => undefined)
   return identity
 }
 
@@ -968,7 +970,7 @@ export async function restoreAcademySession(): Promise<AcademyAuthIdentity | nul
   const config = readConfig()
   if (!config) return null
   const supabase = getClient(config)
-  const { data, error } = await supabase.auth.getUser()
+  const { data, error } = await withTransientSupabaseRetry(() => supabase.auth.getUser())
   if (error || !data.user) return null
   try {
     const identity = await resolveAcademyIdentity(supabase, data.user, config)
