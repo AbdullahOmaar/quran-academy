@@ -324,7 +324,10 @@ try{
    adminAcademyTimezoneResponse={status:response.status(),url:response.url()};
   }
  });
- const [adminIdentity,teacherIdentity,studentIdentity]=await Promise.all([login('admin'),login('teacher'),login('student')]);
+ // Serialize password grants to avoid simultaneous transactions against the shared Supabase database.
+  const adminIdentity=await login('admin');
+  const teacherIdentity=await login('teacher');
+  const studentIdentity=await login('student');
  const adminUserId=adminIdentity.userId;
  // Login's top bar can render before the authenticated workspace snapshot finishes.
  // Scheduling before the academies.timezone read resolves makes App.tsx fall back to

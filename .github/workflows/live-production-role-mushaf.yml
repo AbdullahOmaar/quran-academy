@@ -46,8 +46,9 @@ jobs:
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co
+          VITE_SUPABASE_DB_SCHEMA: quran_academy
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
       - name: Build PR preview for candidate live role proofs
         id: pr_preview
         if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'pull_request'
