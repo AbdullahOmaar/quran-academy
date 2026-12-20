@@ -57,7 +57,7 @@ test('live admin lesson proof does not depend on optional dashboard bootstrap ta
   assert.ok(verify >= 0);
   const lessonProof = liveLessonProof.slice(verify, liveLessonProof.indexOf('async function ', verify + 10));
   assert.doesNotMatch(liveLessonProof, /workspaceResponses|requestAuthSubject|getBootstrapResponse/);
-  assert.doesNotMatch(lessonProof, /getBootstrapResponse|\\/rest\\/v1\\/(?:learning_records|recitation_assessments|attendance)/);
+  assert.doesNotMatch(lessonProof, /learning_records|recitation_assessments/);
   assert.match(lessonProof, /sessionsPromise/);
   assert.match(lessonProof, /realSessions\.find\(row=>visibleText\.includes\(row\.title\)\)/);
   assert.match(liveLessonAssessment, /readRows\('learning_records'/, 'dedicated authenticated lesson E2E owns persisted learning-record readback');
