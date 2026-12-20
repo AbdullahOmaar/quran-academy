@@ -100,3 +100,20 @@ test('post-deploy role, Bottom Sheet and lesson checks run independently and all
   const sheetsStep = workflow.split('      - name: Audit interactive Bottom Sheets')[1]?.split('      - name: Prove same Quran word sync')[0] || '';
   includesAll(sheetsStep, ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_ADMIN_EMAIL'], 'Bottom Sheet workflow role credentials');
 });
+
+test('transient Supabase auth and identity-read failures retry without bypassing account validation', () => {
+  includesAll(syncClient, [
+    'function isTransientSupabaseFailure',
+    'async function withTransientSupabaseRetry',
+    "code === 'PGRST003'",
+    "code === '57014'",
+    'await withTransientSupabaseRetry(() => supabase.auth.signInWithPassword',
+    "await withTransientSupabaseRetry(() => supabase.from('profiles')",
+    "await withTransientSupabaseRetry(() => supabase.from('academy_memberships')",
+    "await withTransientSupabaseRetry(() => supabase.from(table)",
+    'if (!isTransientSupabaseFailure(lastError) || attempt === delays.length) throw lastError'
+  ], 'bounded transient retry contract');
+  assert.ok(syncClient.includes("if (profileError || !profile?.full_name)"));
+  assert.ok(syncClient.includes("if (membershipError || !membership?.id || !membership.is_active)"));
+  assert.ok(syncClient.includes("if (personError || !person?.id)"));
+});
