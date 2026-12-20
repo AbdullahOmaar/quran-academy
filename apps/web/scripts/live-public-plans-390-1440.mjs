@@ -31,7 +31,6 @@ const corsHeaders={
  'access-control-allow-headers':'apikey, authorization, content-type, x-client-info, content-profile, accept-profile, prefer',
  'access-control-max-age':'86400'
 };
-let liveSeedDelivered=false;
 async function installLivePlansRoute(){
  await page.route('**/rest/v1/rpc/public_academy_plans*',async route=>{
   const method=route.request().method();
