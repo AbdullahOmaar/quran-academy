@@ -1,3 +1,4 @@
+import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
@@ -30,9 +31,7 @@ async function login(role,width){
  const passwordInput=page.locator('.login-card input[type="password"]');
  const submit=page.locator('.login-card button[type="submit"]');
  await emailInput.fill(email); await passwordInput.fill(password);
- const authPromise=page.waitForResponse(r => r.url().includes('/auth/v1/token') && r.request().method() === 'POST' && r.status() === 200,{timeout:25000});
- await submit.click();
- const auth=await authPromise;
+ const auth=await waitForSupabaseAuthSuccess(page,()=>submit.click(),{role:role.key,timeoutMs:30000,maxAttempts:3});
  if(!auth.ok())fail(role.key+' Supabase login rejected: HTTP '+auth.status());
  const payload=await auth.json();
  if(!payload?.user?.id||String(payload.user.email||'').toLowerCase()!==email.toLowerCase())fail(role.key+' login did not return the configured authenticated account.');
