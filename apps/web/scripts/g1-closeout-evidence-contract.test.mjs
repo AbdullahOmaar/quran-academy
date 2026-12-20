@@ -61,7 +61,7 @@ test('live admin lesson proof captures authenticated workspace bootstrap respons
   assert.match(liveLessonProof, /workspaceResponses\.push\(\{table,authUserId,status:response\.status\(\),response\}\)/);
   const lessonProof = liveLessonProof.slice(verify, liveLessonProof.indexOf('async function ', verify + 10));
   assert.match(lessonProof, /workspaceResponses\.findLast\(item=>item\.table===table&&item\.authUserId===identity\.id\)/);
-  assert.match(lessonProof, /getBootstrapResponse\('attendance'\)/);
+  assert.doesNotMatch(lessonProof, /getBootstrapResponse\('attendance'\)/, 'admin dashboard bootstrap is not the attendance evidence source');
   assert.match(lessonProof, /getBootstrapResponse\('learning_records'\)/);
   assert.doesNotMatch(lessonProof, /getBootstrapResponse\('recitation_assessments'\)/);
   assert.doesNotMatch(lessonProof, /waitForResponse\(response=>response\.url\(\)\.includes\('\/rest\/v1\/(?:attendance|learning_records|recitation_assessments)'\)/);
