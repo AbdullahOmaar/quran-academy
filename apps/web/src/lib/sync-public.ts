@@ -37,8 +37,7 @@ export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
  if(activeOnly){
   const cached=readCachedPublicPlansSnapshot(config.academyId).plans;
   let result:any;
-  try{result=await plansRpc(client)}catch(error){if(cached.length)return cached;throw error}
-  if(result.error){if(cached.length)return cached;throw new Error(result.error.message)}
+  try{result=await plansRpc(client);if(result.error)throw new Error(result.error.message)}catch(error){if(cached.length)return cached;throw error}
   data=result.data||[];
  }else{
   await waitForAcademyAuthSession();
