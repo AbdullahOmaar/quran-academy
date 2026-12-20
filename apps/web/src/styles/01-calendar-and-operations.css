@@ -52,8 +52,6 @@
 html,body,#root{width:100%;max-width:100%;min-width:0;margin:0}
 body{overflow-x:hidden}
 .app-shell{width:100%;max-width:100%;min-width:0;overflow-x:clip}
-.app-main{min-width:0}
-.dashboard-content{min-width:0}
 .panel,.fb-profile,.fb-hero,.fb-card,.fb-edit-panel,.form-panel,
 .profile-large,.calendar-layout,.chat-panel,.admin-chat-preview,
 .demo-home-grid,.demo-home-card,.settings-grid,.records-table-wrap{
@@ -73,7 +71,6 @@ table{max-width:100%;border-collapse:collapse}
   width:100%;max-width:100%;min-width:0;
   grid-template-columns:minmax(0,1fr);
  }
- .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .panel,.stat-card,.fb-profile,.fb-hero,.fb-card,.fb-edit-panel,
  .form-panel,.profile-large,.chat-panel,.admin-chat-preview,
  .demo-home-card,.request-card,.class-row,.student-row,.person-row,
@@ -89,10 +86,7 @@ table{max-width:100%;border-collapse:collapse}
  .fb-card,.fb-edit-panel{overflow:hidden}
  .calendar-layout{overflow-x:clip}
  .chat-panel{overflow:hidden}
- .chat-messages{width:100%;max-width:100%;min-width:0}
- .chat-compose{width:100%;max-width:100%;min-width:0}
- .chat-compose input{width:100%;max-width:100%;min-width:0}
- .admin-chat-preview{margin-inline:0}
+   .admin-chat-preview{margin-inline:0}
  .admin-preview-messages{width:100%;max-width:100%;min-width:0;overflow-x:hidden}
  .table-wrap,.table-responsive,.records-table-wrap{width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}
  table{width:100%;min-width:0}
@@ -109,7 +103,6 @@ table{max-width:100%;border-collapse:collapse}
  .request-card,.class-row,.student-row,.person-row{overflow-wrap:anywhere}
 }
 @media(max-width:390px){
- .dashboard-content{padding-inline:9px}
  .stats-grid{gap:7px}
  .stat-card{padding:10px;gap:8px}
  .panel{padding:12px}
@@ -186,7 +179,6 @@ body[data-theme="dark"] .top-tool.active{background:#315d4a;border-color:#6aa58a
 
 /* Root-cause layout fix: anchor the app column to the sidebar using logical
    properties so RTL/LTR direction changes cannot leave a stale physical offset. */
-.app-shell{width:100%;max-width:100%;min-width:0;overflow-x:clip}
 .sidebar{inset-block:0;inset-inline-start:0;inset-inline-end:auto}
 .app-main{width:auto;min-width:0;max-width:none;margin-inline-start:255px;margin-inline-end:0}
 .dashboard-content{width:100%;min-width:0;max-width:1500px;margin-inline:auto;box-sizing:border-box}
@@ -215,16 +207,15 @@ body[data-theme="dark"] .top-tool.active{background:#315d4a;border-color:#6aa58a
 }
 
 
-/* Chat workspace: keep the composer visible while the conversation scrolls. */
-.chat-workspace{display:flex;flex-direction:column;min-width:0;min-height:calc(100dvh - 142px)}
-.chat-workspace .chat-panel{display:flex;flex:1 1 auto;flex-direction:column;width:100%;max-width:none;min-height:320px;max-height:calc(100dvh - 190px)}
-.chat-workspace .chat-head{flex:0 0 auto}
-.chat-workspace .chat-messages{flex:1 1 auto;height:auto;min-height:150px;max-height:none;overflow-y:auto;overscroll-behavior:contain}
-.chat-workspace .chat-compose{position:sticky;bottom:0;z-index:6;flex:0 0 auto;background:#fff;box-shadow:0 -5px 16px rgba(25,55,43,.035)}
-.top-avatar-button{padding:0;border:0;font:inherit;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
-.top-avatar-button:hover{transform:translateY(-1px);box-shadow:0 0 0 3px rgba(8,116,119,.12)}
-.top-avatar-button:focus-visible{outline:3px solid #087477;outline-offset:3px}
-@media(max-width:720px){.chat-workspace{min-height:calc(100dvh - 125px)}.chat-workspace .chat-panel{max-height:calc(100dvh - 170px);min-height:300px}.chat-workspace .chat-messages{min-height:130px}.chat-workspace .chat-compose{padding:10px}}
-@media(prefers-reduced-motion:reduce){.top-avatar-button{transition:none}}
-
+/* WIRD-REDESIGN-02: fixed Muse-like composer above persistent role navigation. */
+.chat-workspace{padding-bottom:calc(var(--wird-bottom-nav-height,68px) + 78px)}
+.chat-workspace .chat-messages{overflow-y:auto}
+.chat-workspace .chat-compose{position:fixed;inset-inline:0;bottom:var(--wird-bottom-nav-height,68px);z-index:120;margin:0;border-top:1px solid var(--card-border);background:var(--card-bg)}
+@media(min-width:761px){.chat-workspace .chat-compose{bottom:0}}
+/* The animated dashboard is the fixed composer's containing block; remove it on chat routes. */
+body:has(.chat-workspace) .dashboard-content{animation:none!important;transform:none!important}
+/* Teacher chat has one extra contact selector above the conversation. Reduce only
+   its mobile message viewport by that selector's 56px row so the panel clears
+   the fixed composer exactly like the student chat; desktop geometry is unchanged. */
+@media(max-width:720px){.chat-workspace:has(.chat-contact-picker) .chat-messages{height:calc(clamp(250px,48vh,420px) - 56px)}}
 

@@ -125,6 +125,48 @@ try {
           throw new Error(role.key + ' persistent bottom navigation is missing/outside viewport at 390px.');
         }
       }
+      if (role.key === 'student' || role.key === 'teacher') {
+        const chatRoute = '/' + role.key + '?tab=chat';
+        await navigateWithinAuthenticatedApp(page, chatRoute);
+        await ready(page);
+        await page.locator('.chat-workspace .chat-panel').waitFor({ state: 'visible', timeout: 12000 });
+        await page.locator('.chat-workspace .chat-compose').waitFor({ state: 'visible', timeout: 12000 });
+        const chatGeometry = await page.evaluate(() => {
+          const composer = document.querySelector('.chat-workspace .chat-compose');
+          const messages = document.querySelector('.chat-workspace .chat-messages');
+          const panel = document.querySelector('.chat-workspace .chat-panel');
+          const nav = document.querySelector('.mobile-bottom-nav');
+          const composerRect = composer?.getBoundingClientRect();
+          const panelRect = panel?.getBoundingClientRect();
+          const navRect = nav?.getBoundingClientRect();
+          const navVisible = Boolean(nav && getComputedStyle(nav).display !== 'none' && getComputedStyle(nav).visibility !== 'hidden');
+          return {
+            position: composer ? getComputedStyle(composer).position : null,
+            viewport: innerWidth,
+            composer: composerRect ? { left: composerRect.left, right: composerRect.right, top: composerRect.top, bottom: composerRect.bottom, width: composerRect.width } : null,
+            panelBottom: panelRect?.bottom ?? null,
+            panelComposerClearance: composerRect && panelRect ? composerRect.top - panelRect.bottom : null,
+            navVisible,
+            navTop: navVisible ? navRect?.top ?? null : null,
+            bottomClearance: composerRect ? (navVisible ? (navRect?.top ?? innerHeight) - composerRect.bottom : innerHeight - composerRect.bottom) : null,
+            messagesOverflowY: messages ? getComputedStyle(messages).overflowY : null
+          };
+        });
+        const expectedClearance = chatGeometry.bottomClearance;
+        if (chatGeometry.position !== 'fixed' || chatGeometry.viewport !== viewport.width ||
+            !chatGeometry.composer || chatGeometry.composer.left < -1 || chatGeometry.composer.right > viewport.width + 1 ||
+            chatGeometry.messagesOverflowY !== 'auto' || expectedClearance < -1 || expectedClearance > 2 ||
+            chatGeometry.panelComposerClearance < -1 ||
+            (viewport.width === 390 && chatGeometry.panelComposerClearance > 48)) {
+          throw new Error(role.key + ' Muse-style fixed chat composer geometry failed at ' + viewport.name + ': ' + JSON.stringify(chatGeometry));
+        }
+        const screenshot = role.key + '-chat-fixed-composer-' + viewport.name + '.png';
+        await page.screenshot({ path: path.join(output, screenshot), fullPage: true });
+        const item = { role: role.key, userId: auth.userId, authentication: auth.mode, route: chatRoute, action: 'fixed-chat-composer', viewport: viewport.name, screenshot, ...chatGeometry };
+        evidence.push(item);
+        fs.writeFileSync(path.join(output, screenshot.replace('.png', '.json')), JSON.stringify(item, null, 2) + String.fromCharCode(10));
+        console.log('LIVE CHAT COMPOSER ' + JSON.stringify(item));
+      }
       if (role.key === 'teacher') {
         await navigateWithinAuthenticatedApp(page, '/teacher?tab=students');
         await ready(page);
