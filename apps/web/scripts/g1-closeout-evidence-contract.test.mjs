@@ -63,7 +63,7 @@ test('live admin lesson proof does not depend on optional dashboard bootstrap ta
   const refresh = lessonProof.indexOf("new Event('ward-workspace-refresh')");
   const route = lessonProof.indexOf('await navigateWithinAuthenticatedApp(role.lessonRoute)');
   assert.ok(waiter >= 0 && refresh > waiter && route > refresh, 'register the fresh sessions waiter, refresh workspace, then navigate to lesson');
-  assert.match(lessonProof, /requestAuthSubject\\(response\\.request\\(\\)\\)===identity\\.id/, 'sessions readback must be scoped to the authenticated role identity');
+  assert.match(lessonProof, /requestAuthSubject\(response\.request\(\)\)===identity\.id/, 'sessions readback must be scoped to the authenticated role identity');
   assert.match(lessonProof, /workspace-state.*visible/, 'wait for the refreshed workspace loading state');
   assert.match(lessonProof, /workspace-state.*hidden/, 'wait for the refreshed workspace snapshot to settle');
   assert.match(lessonProof, /realSessions\.find\(row=>visibleText\.includes\(row\.title\)\)/);
