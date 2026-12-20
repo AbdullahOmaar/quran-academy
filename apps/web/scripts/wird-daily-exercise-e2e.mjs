@@ -46,6 +46,10 @@ async function openLearning(role) {
 async function inspectSheet(sheet, name, requireInternalScroll = false) {
   await sheet.waitFor({ state: 'visible' })
   await page.waitForFunction(element => element.open, await sheet.elementHandle())
+  // OS-223 animates the portal disclosure from below the viewport. Wait for the
+  // entrance animation to finish before measuring its final fixed geometry; an
+  // immediate measurement observes the intentional off-screen start frame.
+  await page.waitForFunction(element => element.getAnimations({ subtree: true }).every(animation => animation.playState === 'finished'), await sheet.elementHandle(), { timeout: 5000 })
   const metrics = await sheet.evaluate(element => {
     const form = element.querySelector(':scope > form')
     const nav = document.querySelector('.mobile-bottom-nav')
