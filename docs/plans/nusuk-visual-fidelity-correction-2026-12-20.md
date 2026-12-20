@@ -75,3 +75,10 @@ Known implementation mismatch from source inspection:
 - Keep only this branch/PR as the active writer until merged and closed.
 - Preserve dynamic admin-managed plans, shared Bottom Sheets, internal scrolling, visible bottom navigation, and designed `قريبًا` states.
 - No merge until visual side-by-side evidence and all required CI gates are green.
+
+## Bundle-budget recovery plan (written before the CSS split)
+The current workflow build includes the new authenticated-workspace theme overrides in the initial public CSS bundle. This makes the unchanged public landing pay the transfer cost for styles that apply only under `.app-shell`. The measured initial CSS gzip is above the existing 40,600-byte budget.
+1. Preserve the existing global `design-system.css` baseline and extract only the appended `.app-shell` Nusuk theme overrides into a separate internal stylesheet.
+2. Load that stylesheet before React mounts only on `/student`, `/teacher`, and `/admin` routes; do not load it for `/` or `/login`.
+3. Keep all selectors scoped to `.app-shell`, preserve the current tokens/visual treatment, and avoid increasing the bundle budget.
+4. Re-run the full build and visual/theme matrix to prove the public landing remains unchanged and internal role screens receive the stylesheet.
