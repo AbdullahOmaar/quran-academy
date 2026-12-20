@@ -64,7 +64,7 @@ body:has(.app-shell){--wird-bottom-nav-height:calc(64px + env(safe-area-inset-bo
 .app-shell .journal-card .homework{background:var(--card-soft)!important;color:var(--card-muted)!important;border-color:var(--card-border)!important}
 .app-shell .journal-card .homework b{color:var(--gold-ink)!important}
 .app-shell .calendar-week-strip button{color:var(--card-muted)!important}
-.app-shell :is(.calendar-grid>b,.calendar-week-strip button small,.assessment-scores span,.empty span){color:var(--card-muted)!important}
+.app-shell :is(.calendar-grid>b,.calendar-week-strip button small,.assessment-scores span,.empty span,.stat-card>div>span){color:var(--card-muted)!important}
 .app-shell .empty span{color:var(--card-muted)!important}
 .app-shell .calendar-week-strip button :is(span,strong,b){color:var(--card-text)!important}
 .app-shell .calendar-week-strip button.picked{background:var(--card-hover)!important;color:var(--card-text)!important;border-color:var(--gold)!important}
