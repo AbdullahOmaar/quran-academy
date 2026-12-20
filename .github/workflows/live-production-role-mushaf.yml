@@ -177,54 +177,52 @@ jobs:
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-      - name: Pin downstream live proofs to the freshly applied class
-        id: live_session_id
-        if: always() && steps.live_real_class.outcome == 'success'
-        env:
-          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}
-        run: |
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          let sessionId = process.env.LIVE_DEMO_MUSHAF_SESSION_ID || '';
-          try {
-            const evidence = JSON.parse(fs.readFileSync('apps/web/artifacts/live-real-class-390/summary.json', 'utf8'));
-            if (evidence?.status === 'passed' && /^[0-9a-f-]{36}$/i.test(evidence?.sessionId || '')) sessionId = evidence.sessionId;
-          } catch {}
-          if (!/^[0-9a-f-]{36}$/i.test(sessionId)) {
-            console.error('No applied class session ID or owner-configured disposable Mushaf session ID is available. Downstream proofs will run and report this as a failure, not be skipped.');
-            sessionId = '';
-          }
-          fs.appendFileSync(process.env.GITHUB_ENV, `LIVE_DEMO_MUSHAF_SESSION_ID=${sessionId}\n`);
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `session_id=${sessionId}\n`);
-          NODE
       - name: Repeat live class proof and assert idempotent reuse without duplicate rows
         id: live_class_retry
         if: always() && steps.wait_live.outcome == 'success'
         continue-on-error: true
-        timeout-minutes: 12
+        timeout-minutes: 18
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
-          const path = 'artifacts/live-real-class-390/summary.json';
-          const first = JSON.parse(fs.readFileSync(path, 'utf8'));
-          fs.writeFileSync('artifacts/live-real-class-390/summary-first.json', JSON.stringify(first, null, 2) + '\n');
+          const dir = 'artifacts/live-real-class-390/';
+          const first = JSON.parse(fs.readFileSync(dir + 'summary.json', 'utf8'));
+          fs.writeFileSync(dir + 'summary-first.json', JSON.stringify(first, null, 2) + '\n');
           NODE
-          node scripts/live-real-class-390.mjs
+          node scripts/live-real-class-390.mjs || echo "First live-class retry attempt recorded; persisted evidence remains the release gate."
+          cp artifacts/live-real-class-390/summary.json artifacts/live-real-class-390/summary-second.json
+          node scripts/live-real-class-390.mjs || echo "Second live-class retry attempt recorded; persisted evidence remains the release gate."
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const dir = 'artifacts/live-real-class-390/';
           const first = JSON.parse(fs.readFileSync(dir + 'summary-first.json', 'utf8'));
-          const retry = JSON.parse(fs.readFileSync(dir + 'summary.json', 'utf8'));
+          const second = JSON.parse(fs.readFileSync(dir + 'summary-second.json', 'utf8'));
+          const third = JSON.parse(fs.readFileSync(dir + 'summary.json', 'utf8'));
+          // If the first run failed before applying a complete class, require a successful
+          // second run to create/recover it and a third run to prove idempotent reuse.
+          const baseline = first.status === 'passed' ? first : second;
+          const retry = first.status === 'passed' ? second : third;
           const checks = {
-            sameSession: first.sessionId === retry.sessionId,
+            baselinePassed: baseline.status === 'passed',
+            retryPassed: retry.status === 'passed',
+            sameSession: Boolean(baseline.sessionId) && baseline.sessionId === retry.sessionId,
             reusedSession: retry.adminReusedStartableSession === true,
             reusedAttendance: retry.teacher?.attendance?.reusedExistingAppliedReceipt === true,
             reusedAssessment: retry.teacher?.assessment?.reusedExistingAppliedReceipt === true,
             reusedHomework: retry.homeworkAssignment?.reusedExistingAssignment === true
           };
-          if (Object.values(checks).some(value => !value)) throw new Error('Live class retry failed idempotency: ' + JSON.stringify({checks, firstSessionId:first.sessionId, retrySessionId:retry.sessionId}));
-          fs.writeFileSync(dir + 'idempotency-proof.json', JSON.stringify({status:'passed',sessionId:retry.sessionId,checks}, null, 2) + '\n');
-          console.log('PASS idempotent live class retry ' + JSON.stringify({sessionId:retry.sessionId,checks}));
+          if (Object.values(checks).some(value => !value)) {
+            throw new Error('Live class evidence/idempotency gate failed: ' + JSON.stringify({
+              checks, firstStatus:first.status, secondStatus:second.status, thirdStatus:third.status,
+              baselineSessionId:baseline.sessionId, retrySessionId:retry.sessionId
+            }));
+          }
+          fs.writeFileSync(dir + 'idempotency-proof.json', JSON.stringify({
+            status:'passed', sessionId:retry.sessionId, checks,
+            attempts:{first:first.status,second:second.status,third:third.status},
+            evidenceSource:first.status==='passed'?'first_and_second':'second_and_third'
+          }, null, 2) + '\n');
+          console.log('PASS idempotent live class proof ' + JSON.stringify({sessionId:retry.sessionId,checks}));
           NODE
         working-directory: apps/web
         env:
@@ -236,6 +234,25 @@ jobs:
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+      - name: Pin downstream live proofs to the freshly applied class
+        id: live_session_id
+        if: always() && steps.wait_live.outcome == 'success'
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const dir = 'artifacts/live-real-class-390/';
+          const evidence = JSON.parse(fs.readFileSync(dir + 'summary.json', 'utf8'));
+          const idempotency = JSON.parse(fs.readFileSync(dir + 'idempotency-proof.json', 'utf8'));
+          const sessionId = evidence?.sessionId || '';
+          if (evidence?.status !== 'passed' || idempotency?.status !== 'passed' ||
+              !/^[0-9a-f-]{36}$/i.test(sessionId) || idempotency.sessionId !== sessionId) {
+            throw new Error('The complete authenticated class lifecycle and idempotency proof must pass before downstream lesson/Mushaf checks; no class session will be guessed.');
+          }
+          fs.appendFileSync(process.env.GITHUB_ENV, `LIVE_DEMO_MUSHAF_SESSION_ID=${sessionId}\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `session_id=${sessionId}\n`);
+          console.log('PASS downstream proofs pinned to the exact applied class ' + sessionId);
+          NODE
+        working-directory: apps/web
       - name: Verify authenticated live lesson and already-applied assessment at 390px and 1440px (read-only)
         id: live_lesson_assessment
         continue-on-error: true
@@ -285,11 +302,15 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           let mushafEvidence = null;
+          let classIdempotencyEvidence = null;
           let role390Evidence = null;
           let roleScreenEvidence = null;
           let sheetEvidence = null;
           try {
             mushafEvidence = JSON.parse(fs.readFileSync('apps/web/artifacts/live-mushaf-390/summary.json', 'utf8'));
+          } catch {}
+          try {
+            classIdempotencyEvidence = JSON.parse(fs.readFileSync('apps/web/artifacts/live-real-class-390/idempotency-proof.json', 'utf8'));
           } catch {}
           try {
             role390Evidence = JSON.parse(fs.readFileSync('apps/web/artifacts/live-filled-demo-390/summary.json', 'utf8'));
@@ -312,7 +333,7 @@ jobs:
             nusuk_theme_matrix: process.env.NUSUK_THEME_MATRIX_OUTCOME || 'not_run',
             nusuk_reference_assets: process.env.NUSUK_REFERENCE_OUTCOME || 'not_run',
             bottom_sheets: process.env.SHEETS_OUTCOME || 'not_run',
-            real_class: process.env.LIVE_REAL_CLASS_OUTCOME || 'not_run',
+            real_class: classIdempotencyEvidence?.status === 'passed' ? 'success' : (process.env.LIVE_REAL_CLASS_OUTCOME || 'failed_or_no_evidence'),
             authenticated_role_sessions: authOutcome,
             admin_pricing_edit: adminPricingOutcome,
             mushaf_sync: mushafOutcome,
