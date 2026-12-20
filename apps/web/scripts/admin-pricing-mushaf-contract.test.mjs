@@ -303,3 +303,14 @@ test('PR preview and its visual matrices still run when the pre-existing product
     assert.match(step,/steps\.pr_preview\.outcome == 'success'/,id+' requires the candidate preview');
   }
 });
+
+
+test('public plans cache proof seeds the browser with the actual live Supabase RPC response',()=>{
+  const proof=readFileSync(new URL('./live-public-plans-390-1440.mjs',import.meta.url),'utf8');
+  assert.ok(proof.includes('VITE_SUPABASE_PUBLISHABLE_KEY'));
+  assert.ok(proof.includes('/rest/v1/rpc/public_academy_plans'));
+  assert.ok(proof.includes("p_academy_slug:'wird-academy'"));
+  assert.ok(proof.includes("route.fulfill({status:liveSeed.status"));
+  assert.ok(proof.includes('rpcTransport.seeded!==1'));
+  assert.ok(proof.includes('rpcTransport.blocked<5'));
+});
