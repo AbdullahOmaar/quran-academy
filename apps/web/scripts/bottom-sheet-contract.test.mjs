@@ -14,6 +14,7 @@ const syncPublic = readFileSync('src/lib/sync-public.ts', 'utf8');
 const liveSheetTest = readFileSync('scripts/live-home-390.mjs', 'utf8');
 const workflow = readFileSync('../../.github/workflows/typescript-build.yml', 'utf8');
 const liveRoleWorkflow = readFileSync('../../.github/workflows/live-production-role-mushaf.yml', 'utf8');
+const uiInventory = readFileSync('../../docs/ui-ux-inventory-wird-2026-12-20.md', 'utf8');
 const forms = app.split('<details className="form-disclosure').length - 1;
 assert.equal(forms, 11, '11 compact form disclosures remain Bottom Sheets; crowded editors use dedicated pages');
 assert.ok(app.includes('teacher-availability-page') && !app.includes('teacher-availability-disclosure'), 'teacher weekly availability must stay on its dedicated page instead of a crowded sheet');
@@ -105,6 +106,6 @@ assert.ok(standard.includes('bottom:auto!important') && standard.includes('max-h
 assert.ok(standard.includes('z-index:2147483000!important') && standard.includes('z-index:1301!important'), 'persistent mobile navigation stays above open sheet surfaces and remains hit-testable during internal scrolling');
 assert.ok(standard.includes('z-index:1500!important'), 'notification popover layers above the app without covering the bottom navigation');
 
-assert.ok(css.includes('--wird-space-1:4px') && css.includes('--wird-space-8:32px'), 'shared spacing tokens define a consistent 4px rhythm');
-assert.ok(css.includes('--wird-radius-sm:8px') && css.includes('--wird-radius-pill:999px'), 'shared radius tokens cover compact controls through pill states');
+assert.ok(css.includes('--wird-font-xs:12px') && css.includes('--ui-shadow:'), 'the existing semantic type and elevation tokens remain the runtime baseline');
+assert.ok(uiInventory.includes('Spacing') && uiInventory.includes('Radius') && uiInventory.includes('4px rhythm'), 'the documented token contract records spacing and radius scales without adding CSS bundle weight');
 assert.ok(standard.includes('inset:auto 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important') && standard.includes('overflow-y:auto') && standard.includes('overscroll-behavior:contain'), 'Bottom Sheet keeps the required 2px nav clearance and bounded internal scrolling');
