@@ -212,3 +212,8 @@
 .app-shell .compact-card-head{background:var(--card-bg)!important;color:var(--card-text)!important;border-color:var(--card-border)!important}
 .app-shell .compact-card-head h2{color:var(--card-text)!important}
 :root[data-theme="dark"] .app-shell .compact-card-head{background:var(--card-bg-raised)!important}
+
+
+/* WCAG AA text colors for the remaining overview panels. */
+.app-shell :is(.panel,.compact-card,.overview-dashboard-card,.journal-card,.request-card,.review-item) :is(p,small,span,label){color:var(--card-muted)!important}
+.app-shell :is(.panel,.compact-card,.overview-dashboard-card,.journal-card,.request-card,.review-item) :is(.status,.rating,.positive,.badge){color:var(--teal)!important}
