@@ -208,3 +208,16 @@ test('Nusuk role visual matrix audits both themes, every role route, and readabl
  assert.match(matrix,/Dark workspace contains a light\/white card surface/);
  assert.match(matrix,/authentication:'demo_ui_only_BLOCKED_OWNER'/);
 });
+
+
+test('Nusuk source comparison captures original case-study assets unchanged',()=>{
+ const capture=readFileSync(new URL('capture-nusuk-reference-assets.mjs',import.meta.url),'utf8');
+ assert.match(capture,/jorgerabasco\.es\/work\/nusuk/);
+ assert.match(capture,/michelesabty\.com\/work-nusuk/);
+ assert.match(capture,/jorge-screen-02/);
+ assert.match(capture,/michele-01/);
+ assert.match(capture,/nusuk-reference-contact-sheet-1440\.png/);
+ assert.match(productionLiveWorkflow,/Capture original Nusuk case-study assets for direct visual comparison/);
+ assert.match(productionLiveWorkflow,/outcomes\.nusuk_reference_assets === 'success'/);
+ assert.match(productionLiveWorkflow,/apps\/web\/artifacts\/nusuk-reference-comparison\//);
+});
