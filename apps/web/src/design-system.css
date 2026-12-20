@@ -1183,7 +1183,7 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 
 
 /* WIRD-067 second pass: readable foregrounds for audited light-theme captions. */
-:root:not([data-theme="dark"]) .app-shell :is(
+:root:not([data-theme="dark"]) #root .app-shell :is(
   .compact-focus-line > span,
   .compact-feedback,
   .achievement-count,
