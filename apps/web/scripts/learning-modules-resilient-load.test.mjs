@@ -12,3 +12,13 @@ test('learning modules settle independent sources and keep successful sections a
   assert.match(page, /تعذّر تحميل بعض بيانات مسارات التعلّم/)
   assert.match(page, /onClick=\{\(\)=>void refresh\(\)\}/)
 })
+
+
+test('homework titles hide only the internal leading DEMO bullet', () => {
+  assert.ok(page.includes("const visibleHomeworkTitle=(title:string)=>title.replace(/^\\s*DEMO\\s*•\\s*/i,'')"))
+  assert.ok(page.includes('<b>{visibleHomeworkTitle(item.title)}</b>'))
+  const strip = (title) => title.replace(/^\s*DEMO\s*•\s*/i, '')
+  assert.equal(strip('DEMO • واجب مراجعة الفاتحة'), 'واجب مراجعة الفاتحة')
+  assert.equal(strip('واجب مراجعة الفاتحة'), 'واجب مراجعة الفاتحة')
+  assert.equal(strip('Demo lesson'), 'Demo lesson')
+})

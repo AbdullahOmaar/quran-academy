@@ -530,6 +530,9 @@ async function verifyLiveHomework(role,authUserId){
    if(visibleTitle)break;
   }
  }
+ if(role.key!=='admin'&&/^\s*DEMO\s*•/i.test(visibleTitle)){
+  throw new Error(role.key+' homework title exposes the internal DEMO marker: '+visibleTitle);
+ }
  if(role.key!=='admin'&&!visibleTitle){
   const appPeople=await page.evaluate(authId=>{try{return JSON.parse(localStorage.getItem('ward-people-auth-'+authId)||'[]').map(person=>({id:person.id,role:person.role}))}catch{return []}},authUserId);
   page.off('response',recordHomeworkResponse);
