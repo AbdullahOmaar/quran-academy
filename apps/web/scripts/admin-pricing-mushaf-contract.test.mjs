@@ -175,7 +175,8 @@ test('live production QA workflow has one demo-only guard per role audit and all
  const roleSheets=productionLiveWorkflow.match(/id: role_bottom_sheet_matrix([\s\S]*?)\n      - name: Schedule a fresh authenticated class/)?.[1]||'';
  assert.ok(productionLiveWorkflow.includes('id: role_bottom_sheet_matrix') && productionLiveWorkflow.includes("VISUAL_DEMO_ONLY: 'false'"),'authenticated role sheets must run in non-fixture mode');
  assert.match(productionLiveWorkflow,/fix\/live-plans-postdeploy-qa-2026-12-20/);
- assert.match(productionLiveWorkflow,/VISUAL_DEMO_ONLY: \$\{\{ github\.event_name == 'pull_request' && 'true' \|\| 'false' \}\}/);
+  assert.equal((roleSheets.match(/VISUAL_DEMO_ONLY: 'false'/g)||[]).length,1,'role Bottom Sheet matrix must use authenticated Supabase sessions, not demo fixtures');
+  assert.doesNotMatch(roleSheets,/VISUAL_DEMO_ONLY: \$\{\{/);
 });
 
 test('production QA proves admin-managed packages on exact live production at mobile and desktop',()=>{
