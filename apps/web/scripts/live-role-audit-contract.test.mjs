@@ -101,17 +101,24 @@ test('post-deploy role, Bottom Sheet and lesson checks run independently and all
   includesAll(sheetsStep, ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_ADMIN_EMAIL'], 'Bottom Sheet workflow role credentials');
 });
 
-test('transient Supabase auth and identity-read failures retry without bypassing account validation', () => {
+test('transient Supabase identity reads retry; password-grant sign-in is never retried automatically', () => {
   includesAll(syncClient, [
     'function isTransientSupabaseFailure',
     'async function withTransientSupabaseRetry',
     "['PGRST003', '57014'].includes(code)",
-    'await withTransientSupabaseRetry(() => supabase.auth.signInWithPassword',
     ".from('profiles')",
     ".from('academy_memberships')",
     ".from(table)",
     'if (!isTransientSupabaseFailure(result.error) || attempt === delays.length) throw result.error'
-  ], 'bounded transient retry contract');
+  ], 'bounded transient identity-read retry contract');
+  const signInStart = syncClient.indexOf('export async function signInAcademy');
+  const signInEnd = syncClient.indexOf('export type AcademyMemberInvite', signInStart);
+  const signInSource = syncClient.slice(signInStart, signInEnd);
+  assert.ok(signInSource.includes('supabase.auth.signInWithPassword({ email: email.trim(), password })'));
+  assert.ok(!signInSource.includes('withTransientSupabaseRetry'), 'password-grant requests must not be replayed after a canceled response');
+  assert.ok(signInSource.includes('isTransientSupabaseFailure(error)') && signInSource.includes('The sign-in service is temporarily unavailable.'));
+  assert.ok(!syncClient.includes('supabaseFetchWithTimeout') && !syncClient.includes('AbortSignal.timeout(10000)'));
+  assert.ok(syncClient.includes('await withTransientSupabaseRetry(() => supabase.auth.getUser())'), 'read-only session identity validation retains bounded recovery');
   assert.ok(syncClient.includes("if (profileError || !profile?.full_name)"));
   assert.ok(syncClient.includes("if (membershipError || !membership?.id || !membership.is_active)"));
   assert.ok(syncClient.includes("if (personError || !person?.id)"));
