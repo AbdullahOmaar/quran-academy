@@ -102,20 +102,20 @@ test('WIRD-024 owner sees intro-video moderation state and the profile explains 
 test('WIRD-058 chat uses a fixed bottom composer while only the message history scrolls', () => {
   const chatStyles = readFileSync(new URL('../src/styles/01-calendar-and-operations.css', import.meta.url), 'utf8');
   assert.match(chatStyles, /\.chat-workspace \.chat-compose\{[\s\S]*?position:fixed/);
-  assert.ok(chatStyles.includes('bottom:var(--wird-bottom-nav-height,0px)'));
+  assert.ok(chatStyles.includes('bottom:var(--wird-bottom-nav-height,68px)'));
   assert.match(chatStyles, /\.chat-workspace \.chat-messages\{[\s\S]*?overflow-y:auto/);
-  assert.ok(chatStyles.includes('padding-bottom:calc(var(--wird-bottom-nav-height,0px) + 88px)'));
+  assert.ok(chatStyles.includes('padding-bottom:calc(var(--wird-bottom-nav-height,68px) + 78px)'));
   assert.doesNotMatch(chatStyles, /\.chat-workspace \.chat-compose\{[^}]*position:sticky/);
 });
 
 test('WIRD-058 internal role surfaces consume the shared Nusuk-derived light and dark tokens', () => {
   const designSystem = readFileSync(new URL('../src/design-system.css', import.meta.url), 'utf8');
   const roleStyles = readFileSync(new URL('../src/styles/02-role-overviews-and-shell.css', import.meta.url), 'utf8');
-  assert.ok(designSystem.includes('--wird-workspace-surface:var(--wird-surface'));
-  assert.ok(designSystem.includes('--wird-workspace-text:var(--wird-text'));
+  assert.ok(designSystem.includes('--card-bg-raised:'));
+  assert.ok(designSystem.includes('body[data-theme=\"dark\"]'));
   assert.ok(roleStyles.includes('.app-shell .overview-compact{'));
-  assert.ok(roleStyles.includes('background:var(--wird-workspace-surface,var(--wird-surface))!important'));
-  assert.ok(roleStyles.includes('border-inline-start:3px solid var(--wird-workspace-accent,var(--gold))'));
+  assert.ok(roleStyles.includes('background:var(--card-bg)'));
+  assert.ok(roleStyles.includes('border-inline-start:3px solid #c6a56b'));
 });
 
 test('WIRD-058 live role matrix proves the chat composer stays fixed above the persistent navigation at both viewports', () => {

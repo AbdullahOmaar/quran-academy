@@ -47,11 +47,11 @@ Reuse the existing semantic token values rather than minting new colors:
 
 | Role | Light | Dark | Use |
 |---|---|---|---|
-| Page | `--wird-page` (#f7f5ee baseline) | `--wird-page` (#111a26 baseline) | quiet workspace canvas |
-| Surface | `--wird-surface` (#fffefa) | `--wird-surface` (#182230) | main panels and cards |
-| Raised | `--wird-raised` (#ffffff) | `--wird-raised` (#1d2a3a) | active sheet, focused card |
-| Text | `--wird-text` (#193d3b) | `--wird-text` (#edf2f7) | headings and primary copy |
-| Muted | `--wird-muted` (#687a70) | `--wird-muted` (#a7b4c3) | secondary copy |
+| Page | `--page-bg` (existing light canvas token) | `--page-bg` (existing dark canvas token) | quiet workspace canvas |
+| Surface | `--card-bg` (existing light surface token) | `--card-bg` (existing dark surface token) | main panels and cards |
+| Raised | `--card-bg-raised` (existing light raised token) | `--card-bg-raised` (existing dark raised token) | active sheet, focused card |
+| Text | `--card-text` (existing light text token) | `--card-text` (existing dark text token) | headings and primary copy |
+| Muted | `--card-muted` (existing light muted token) | `--card-muted` (existing dark muted token) | secondary copy |
 | Accent | existing Wird teal/green and gold tokens | semantic dark equivalents | primary action / small purposeful highlight |
 
 Typography: Alexandria for all interface text; Amiri only for Quranic text and the existing Quran-specific treatment. Do not add another font download or change the approved type identity.
@@ -114,6 +114,8 @@ Dark mode: tune page, raised surfaces, borders, text, selected state and input c
 Explicitly out of scope: public landing/home JSX and CSS, login/public funnel, Supabase schema/migrations/RLS, authentication/session identity, package data/values, Quran content, automatic deployment configuration, PR #200, and any publishing action by Boss.
 
 ## Validation and evidence
+
+The first CI run caught the existing initial-CSS gzip budget (40,600 bytes): the initial redesign additions raised it above the hard cap. CSS was reduced on this same branch without changing the budget or skipping checks; the exact final head must still prove it is back under the cap.
 
 1. Before first application-code edit, preserve this plan on the single branch.
 2. Run targeted contracts: `role-navigation-contract`, `ui-sweep-contract`, `os-ux-mobile-hierarchy`, `responsive-geometry`, `bottom-sheet-contract`, `admin-pricing-mushaf-contract`, `wird-053-057-communication-contract`, and localization/empty-state contracts.
