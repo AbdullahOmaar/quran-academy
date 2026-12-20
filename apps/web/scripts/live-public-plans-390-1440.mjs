@@ -23,7 +23,7 @@ async function fetchLiveManagedPlans(){
  if(!supabaseUrl||!publishableKey)throw new Error('Missing public Supabase URL or publishable key for live plans seed.');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
  try{
-  const response=await fetch(supabaseUrl.replace(/\\/$/,'')+'/rest/v1/rpc/public_academy_plans',{
+  const response=await fetch(supabaseUrl.replace(/\/+$/,'')+'/rest/v1/rpc/public_academy_plans',{
    method:'POST',
    headers:{apikey:publishableKey,'content-type':'application/json','content-profile':supabaseSchema,'accept-profile':supabaseSchema},
    body:JSON.stringify({p_academy_slug:'wird-academy'}),
@@ -47,7 +47,7 @@ page.on('console',message=>{if(message.type()==='error')network.consoleErrors.pu
 page.on('request',request=>{if(request.url().includes('/rpc/public_academy_plans')){const h=request.headers();network.requests.push({method:request.method(),url:request.url(),origin:h.origin||null,contentProfile:h['content-profile']||null,acceptProfile:h['accept-profile']||null,contentType:h['content-type']||null});}});
 page.on('requestfailed',request=>{if(request.url().includes('/rpc/public_academy_plans'))network.failures.push({method:request.method(),url:request.url(),failure:request.failure()?.errorText||'unknown'});});
 page.on('response',async response=>{if(response.url().includes('/rpc/public_academy_plans')){const h=await response.allHeaders();let body='';try{body=(await response.text()).slice(0,1200)}catch{}network.responses.push({method:response.request().method(),url:response.url(),status:response.status(),allowOrigin:h['access-control-allow-origin']||null,allowMethods:h['access-control-allow-methods']||null,allowHeaders:h['access-control-allow-headers']||null,contentType:h['content-type']||null,body});}});
-const liveSeed=await fetchLiveManagedPlans();
+let liveSeed=null;
 const corsHeaders={
  'access-control-allow-origin':'*',
  'access-control-allow-methods':'POST, OPTIONS',
@@ -55,20 +55,23 @@ const corsHeaders={
  'access-control-max-age':'86400'
 };
 let liveSeedDelivered=false;
-await page.route('**/rest/v1/rpc/public_academy_plans*',async route=>{
- const method=route.request().method();
- if(method==='OPTIONS')return route.fulfill({status:204,headers:corsHeaders});
- if(method!=='POST')return route.continue();
- rpcTransport.requests++;
- if(failFirstPlansRpc){failFirstPlansRpc=false;rpcTransport.blocked++;return route.abort('failed')}
- if(!liveSeedDelivered){
-  liveSeedDelivered=true;
-  rpcTransport.seeded++;
-  return route.fulfill({status:liveSeed.status,contentType:'application/json',headers:corsHeaders,body:JSON.stringify(liveSeed.data)});
- }
- if(blockPublicPlansRpc){rpcTransport.blocked++;return route.abort('failed')}
- return route.continue();
-});
+async function installLivePlansRoute(){
+ liveSeed=await fetchLiveManagedPlans();
+ await page.route('**/rest/v1/rpc/public_academy_plans*',async route=>{
+  const method=route.request().method();
+  if(method==='OPTIONS')return route.fulfill({status:204,headers:corsHeaders});
+  if(method!=='POST')return route.continue();
+  rpcTransport.requests++;
+  if(failFirstPlansRpc){failFirstPlansRpc=false;rpcTransport.blocked++;return route.abort('failed')}
+  if(!liveSeedDelivered){
+   liveSeedDelivered=true;
+   rpcTransport.seeded++;
+   return route.fulfill({status:liveSeed.status,contentType:'application/json',headers:corsHeaders,body:JSON.stringify(liveSeed.data)});
+  }
+  if(blockPublicPlansRpc){rpcTransport.blocked++;return route.abort('failed')}
+  return route.continue();
+ });
+}
 
 async function waitForPlans(){
  await page.waitForFunction(()=>document.querySelectorAll('.public-plan-card').length===3,null,{timeout:75000});
@@ -111,6 +114,7 @@ async function capture(width,height,file){
 }
 
 try{
+ await installLivePlansRoute();
  const versionResponse=await page.request.get(origin+'/version.json');
  if(!versionResponse.ok())throw new Error('Could not read live /version.json: HTTP '+versionResponse.status());
  const version=await versionResponse.json();
