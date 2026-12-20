@@ -74,7 +74,12 @@ try{
  if(expectedSha&&version.sha!==expectedSha)throw new Error('Live /version.json SHA mismatch: expected '+expectedSha+' got '+version.sha);
  const mobile=await capture(390,844,'live-home-plans-390.png');
  const desktop=await capture(1440,900,'live-home-plans-1440.png');
- if(verifyCacheFallback&&rpcTransport.blocked<5)throw new Error('Expected at least five blocked public-plan RPC refreshes after the first confirmed load: '+JSON.stringify(rpcTransport));
+ if(verifyCacheFallback){
+  const successfulRpcResponses=network.responses.filter(response=>response.status>=200&&response.status<300);
+  if(!network.failures.length||!successfulRpcResponses.length||rpcTransport.requests<6)
+   throw new Error('Cold RPC failure was not followed by a successful retry and cached refreshes: '+JSON.stringify({network,rpcTransport}));
+  if(rpcTransport.blocked<5)throw new Error('Expected at least five blocked public-plan RPC refreshes after the first confirmed load: '+JSON.stringify(rpcTransport));
+ }
  const summary={status:'passed',origin,expectedSha:expectedSha||null,version,mobile,desktop,pageErrors:errors,network,rpcTransport,cacheFallbackVerified:verifyCacheFallback};
  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
  console.log('LIVE ADMIN-MANAGED PLANS PASS '+JSON.stringify(summary));
