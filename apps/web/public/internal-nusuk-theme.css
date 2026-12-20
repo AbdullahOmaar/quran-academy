@@ -197,3 +197,14 @@
 :root[data-theme="dark"] .mobile-bottom-nav a.selected,
 :root[data-theme="dark"] .mobile-bottom-nav a.selected :is(svg,span){color:#c8a070!important}
 .app-shell .admin-next-session>.compact-card-head>h2{color:var(--card-text)!important}
+
+
+/* Contrast-safe finishing details for the two Nusuk palettes. */
+:root:not([data-theme="dark"]) .app-shell .compact-focus{background:#fff!important}
+:root[data-theme="dark"] .app-shell{--gold-ink:#d0aa76!important}
+:root[data-theme="dark"] .app-shell .compact-focus .compact-card-head .plain-link{color:#d0aa76!important}
+:root[data-theme="dark"] .app-shell .achievement-icon{color:#c8a070!important}
+:root[data-theme="dark"] .app-shell .achievement-state{color:#d0aa76!important}
+:root[data-theme="dark"] .mobile-bottom-nav a.selected{color:#c8a070!important}
+:root[data-theme="dark"] .mobile-bottom-nav a.selected svg{color:#c8a070!important}
+:root[data-theme="dark"] .mobile-bottom-nav a.selected span{color:#d0aa76!important}
