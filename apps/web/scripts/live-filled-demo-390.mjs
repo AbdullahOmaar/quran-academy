@@ -530,7 +530,7 @@ async function verifyLiveHomework(role,authUserId){
    if(visibleTitle)break;
   }
  }
- if(role.key!=='admin'&&/^\\s*DEMO\\s*•/i.test(visibleTitle)){
+ if(role.key!=='admin'&&/^\s*DEMO\s*•/i.test(visibleTitle)){
   throw new Error(role.key+' homework title exposes the internal DEMO marker: '+visibleTitle);
  }
  if(role.key!=='admin'&&!visibleTitle){
