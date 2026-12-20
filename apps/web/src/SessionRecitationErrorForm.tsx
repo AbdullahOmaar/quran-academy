@@ -23,7 +23,7 @@ export default function SessionRecitationErrorForm({session,students}:{session:S
  }
  return <>
   <button className="btn secondary" type="button" onClick={()=>setSheetOpen(true)}>{ar('تسجيل خطأ تسميع','Record recitation error')}</button>
-  {sheetOpen&&createPortal(<details open className="form-disclosure" data-os223-presentation="sheet">
+  {sheetOpen&&createPortal(<details open className="form-disclosure" data-os223-presentation={students.length>1?'page':'sheet'}>
   <summary onClick={event=>{event.preventDefault();setSheetOpen(false)}}>{ar('تسجيل خطأ تسميع','Record recitation error')}</summary>
   {message&&<p role="status" className="form-hint">{message}</p>}
   <form className="assessment-sheet-form" onSubmit={submit} style={{display:'grid',gap:10}}>
