@@ -32,3 +32,4 @@
 .app-shell .mobile-bottom-nav a.selected{background:#f3e0bf;color:#70582f;font-weight:800}
 .app-shell .notification-wrap .top-icon{position:relative}
 .app-shell .notification-wrap .notification-dot{position:absolute;top:4px;right:4px;display:block;width:7px;height:7px;min-width:7px;padding:0;border:0;border-radius:50%;background:#e8cb99;box-shadow:0 0 0 2px var(--card-bg,#fff)}
+:root:not([data-theme="dark"]) .app-shell .earned>div>small{color:#52645a!important}
