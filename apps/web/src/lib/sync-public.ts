@@ -48,12 +48,10 @@ export function readCachedPublicPlansSnapshot(academyId?:string):PublicPlansCach
  const id=academyId||readConfig()?.academyId;if(!id||typeof window==='undefined')return {plans:[],savedAt:0};
  try{
   const cached=JSON.parse(window.localStorage.getItem(PUBLIC_PLANS_CACHE_PREFIX+id)||'null'),savedAt=Number(cached?.savedAt);
-  if(!Number.isFinite(savedAt)||savedAt<=0||Date.now()-savedAt>PUBLIC_PLANS_CACHE_MAX_AGE_MS||!Array.isArray(cached?.plans))return {plans:[],savedAt:0};
-  return {plans:cached.plans.filter((p:any)=>p&&typeof p.id==='string'&&typeof p.name==='string'&&Number(p.price)>0&&/^[A-Z]{3}$/.test(p.currency)&&Array.isArray(p.services)&&Array.isArray(p.features)),savedAt};
+  return savedAt>0&&Date.now()>=savedAt&&Date.now()-savedAt<=PUBLIC_PLANS_CACHE_MAX_AGE_MS&&Array.isArray(cached?.plans)?cached:{plans:[],savedAt:0};
  }catch{return {plans:[],savedAt:0}}
 }
 function writeCachedPublicPlans(academyId:string,plans:AcademyPlan[]):void{
- if(typeof window==='undefined')return;
  try{window.localStorage.setItem(PUBLIC_PLANS_CACHE_PREFIX+academyId,JSON.stringify({savedAt:Date.now(),plans}))}catch{}
 }
 async function plansRpc(c:ReturnType<typeof getClient>){
