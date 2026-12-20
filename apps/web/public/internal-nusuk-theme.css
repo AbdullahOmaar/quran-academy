@@ -217,3 +217,8 @@
 /* WCAG AA text colors for the remaining overview panels. */
 .app-shell :is(.panel,.compact-card,.overview-dashboard-card,.journal-card,.request-card,.review-item) :is(p,small,span,label){color:var(--card-muted)!important}
 .app-shell :is(.panel,.compact-card,.overview-dashboard-card,.journal-card,.request-card,.review-item) :is(.status,.rating,.positive,.badge){color:var(--teal)!important}
+
+
+/* Complete AA coverage for all containers audited by the Nusuk route matrix. */
+.app-shell :is(.panel,.compact-card,.compact-stats,.overview-dashboard-card,.chat-panel,.admin-chat-list,.overview-profile-card,.person-profile-card,.student-profile-card,.stat-card,.journal-card,.request-card,.review-item) :is(p,small,span,label){color:var(--card-muted)!important}
+.app-shell :is(.panel,.compact-card,.compact-stats,.overview-dashboard-card,.chat-panel,.admin-chat-list,.overview-profile-card,.person-profile-card,.student-profile-card,.stat-card,.journal-card,.request-card,.review-item) :is(.status,.rating,.positive,.badge){color:var(--teal)!important}
