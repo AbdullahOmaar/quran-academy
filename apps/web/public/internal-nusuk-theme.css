@@ -181,3 +181,18 @@
 
 .app-shell :is(.overview-dashboard-card,.compact-card) :is(p,small,span,label){color:var(--card-muted)!important}
 .app-shell :is(.overview-dashboard-card,.compact-card) :is(.badge,.status,.rating,.positive){color:var(--teal)!important}
+
+/* Light mode follows the original Nusuk white-and-gold surface; the featured card remains light. */
+:root:not([data-theme="dark"]) .app-shell .compact-focus{
+ background:linear-gradient(135deg,#fff 0%,#f8f5ef 100%)!important;
+ border-color:#e8dfd1!important;border-inline-start-color:#e8dfd1!important;
+ color:#252729!important
+}
+:root:not([data-theme="dark"]) .app-shell .compact-focus :is(h2,b,strong,.plain-link){color:#252729!important}
+:root:not([data-theme="dark"]) .app-shell .compact-focus .compact-card-head .plain-link{color:#74562f!important}
+:root:not([data-theme="dark"]) .app-shell .compact-focus :is(p,small,span){color:#62676b!important}
+:root:not([data-theme="dark"]) .app-shell .compact-focus .compact-focus-line span{color:#62676b!important}
+:root[data-theme="dark"] .app-shell{--gold-ink:#c8a070!important}
+:root[data-theme="dark"] .app-shell .app-topbar :is(.top-translate-toggle,.notification-wrap .top-icon){color:#c8a070!important}
+:root[data-theme="dark"] .mobile-bottom-nav a.selected,
+:root[data-theme="dark"] .mobile-bottom-nav a.selected :is(svg,span){color:#c8a070!important}
