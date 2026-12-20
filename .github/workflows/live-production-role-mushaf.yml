@@ -71,8 +71,8 @@ jobs:
           VITE_SUPABASE_DB_SCHEMA: quran_academy
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
           VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
-          VITE_ACADEMY_DEMO_MODE: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
-          VITE_ACADEMY_DEMO_ACCESS: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
+          VITE_ACADEMY_DEMO_MODE: 'false'
+          VITE_ACADEMY_DEMO_ACCESS: 'false'
       - name: Verify public plans remain visible during transient RPC failures
         id: public_plans_cache
         if: always() && steps.wait_live.outcome == 'success'
