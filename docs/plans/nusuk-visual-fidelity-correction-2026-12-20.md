@@ -185,3 +185,7 @@ The exact authenticated student evaluation route at 390px exposed four score chi
 
 ## Fourth contrast correction — empty-state descriptions (2026-12-20)
 The exact 390px student invoices empty state exposed `.empty span` using tertiary `#84948B` on white, contrast **3.19:1**. The internal workspace now uses `--card-muted` for empty-state descriptions in both themes. The rule is scoped under `.app-shell`, leaving public landing empty states unchanged; the contract test locks this behavior.
+
+
+## Fifth contrast correction — admin stat captions (2026-12-20)
+The authenticated admin 390px route exposed `.stat-card > div > span` using tertiary `#84948B` on white (contrast **3.19:1**). Added that selector to the existing scoped `--card-muted` contrast rule so the stat caption inherits the same light/dark token without altering the card surface or public landing.
