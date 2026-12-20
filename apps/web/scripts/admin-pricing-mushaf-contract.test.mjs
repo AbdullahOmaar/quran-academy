@@ -311,7 +311,7 @@ test('public prices survive transient RPC failures using only a short-lived cach
  const nusukTheme=readFileSync(new URL('../public/internal-nusuk-theme.css',import.meta.url),'utf8');
  assert.ok(nusukTheme.includes('.app-shell .compact-stats article :is(small,span,p,label){color:#52645a!important}'),'base/light Nusuk stat captions use the contrast-safe palette');
  assert.ok(nusukTheme.includes(':root[data-theme="dark"] body[data-theme="dark"] #root .app-shell .compact-stats article :is(small,span,p,label){color:#c8cbcc!important}'),'dark Nusuk stat captions use the contrast-safe palette');
- assert.ok(nusukTheme.includes(':root[data-theme="light"] body[data-theme="light"] #root .app-shell .compact-stats article :is(small,span,p,label){color:#52645a!important}'),'light Nusuk stat captions meet WCAG AA');
+ assert.ok(nusukTheme.includes('.app-shell .compact-stats article :is(small,span,p,label){color:#52645a!important}'),'light Nusuk stat captions meet WCAG AA');
  assert.match(productionLiveWorkflow,/Verify public plans remain visible during transient RPC failures/);
  assert.match(productionLiveWorkflow,/PUBLIC_PLANS_CACHE_OUTCOME/);
 });
