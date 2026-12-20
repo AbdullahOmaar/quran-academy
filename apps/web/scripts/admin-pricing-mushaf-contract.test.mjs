@@ -254,6 +254,17 @@ test('Nusuk source comparison captures original case-study assets unchanged',()=
  assert.match(capture,/michelesabty\.com\/work-nusuk/);
  assert.match(capture,/jorge-screen-02/);
  assert.match(capture,/michele-01/);
+ assert.match(capture,/apps\.apple\.com\/us\/app\/nusuk/);
+ assert.match(capture,/play\.google\.com\/store\/apps\/details\?id=com\.moh\.nusukapp/);
+ assert.match(capture,/app-store-01-home/);
+ assert.match(capture,/google-play-01/);
+ const matrix=readFileSync(new URL('live-nusuk-theme-matrix.mjs',import.meta.url),'utf8');
+ assert.match(matrix,/baselineOrigin/);
+ assert.match(matrix,/candidateOrigin/);
+ assert.match(matrix,/captureComparison/);
+ assert.match(matrix,/side-by-side\.png/);
+ assert.match(matrix,/geometry/);
+
  assert.match(capture,/nusuk-reference-contact-sheet-1440\.png/);
  assert.match(productionLiveWorkflow,/Capture original Nusuk case-study assets for direct visual comparison/);
  assert.match(productionLiveWorkflow,/outcomes\.nusuk_reference_assets === 'success'/);
