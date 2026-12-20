@@ -1,18 +1,11 @@
 import { createClient } from "npm:@supabase/supabase-js@2.95.0"
 
-const allowedOrigin = Deno.env.get("APP_ORIGIN") || "https://wirdacademy.pages.dev"
-const corsHeaders = {
-  "Access-Control-Allow-Origin": allowedOrigin,
+const configuredOrigin = Deno.env.get("APP_ORIGIN") || "https://wirdacademy.pages.dev"
+const allowedOrigins = new Set([configuredOrigin, "http://127.0.0.1:4173"])
+const baseCorsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
-}
-
-function json(body: Record<string, unknown>, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
-  })
 }
 
 /**
@@ -21,6 +14,22 @@ function json(body: Record<string, unknown>, status = 200) {
  * remains server-side and is never returned to the browser.
  */
 Deno.serve(async (request: Request) => {
+  const origin = request.headers.get("Origin")
+  const originAllowed = !origin || allowedOrigins.has(origin)
+  const corsHeaders = {
+    ...baseCorsHeaders,
+    "Access-Control-Allow-Origin": origin && originAllowed ? origin : configuredOrigin,
+  }
+  const json = (body: Record<string, unknown>, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    })
+  if (origin && !originAllowed) {
+    return request.method === "OPTIONS"
+      ? new Response("Origin not allowed.", { status: 403, headers: corsHeaders })
+      : json({ error: "Origin not allowed." }, 403)
+  }
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders })
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405)
 

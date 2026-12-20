@@ -11,6 +11,7 @@ const workflow = readFileSync(new URL('../../../.github/workflows/live-demo-proo
 const liveFilledWorkflow = readFileSync(new URL('../../../.github/workflows/live-filled-demo-390.yml', import.meta.url), 'utf8')
 const liveFilledScript = readFileSync(new URL('live-filled-demo-390.mjs', import.meta.url), 'utf8')
 const liveRealClass = readFileSync(new URL('live-real-class-390.mjs', import.meta.url), 'utf8')
+const triggerOfflineOperations = readFileSync(new URL('../../../supabase/functions/trigger-offline-operations/index.ts', import.meta.url), 'utf8')
 
 test('admin can manage publication, but unapproved zero prices never reach the public homepage', () => {
   assert.match(plans, /isActive:false/)
@@ -319,3 +320,17 @@ test('public plans cache proof seeds the browser with the actual live Supabase R
   assert.doesNotMatch(proof,/fetchLiveManagedPlans|const supabaseUrl=process\\.env/);
   assert.ok(proof.includes('rpcTransport.blocked<5'));
 });
+
+
+test('trusted offline-operation kick allows the exact PR preview origin without weakening auth or worker checks', () => {
+  assert.match(triggerOfflineOperations, /new Set\(\[configuredOrigin, "http:\/\/127\.0\.0\.1:4173"\]\)/)
+  assert.match(triggerOfflineOperations, /request\.headers\.get\("Origin"\)/)
+  assert.match(triggerOfflineOperations, /origin && !originAllowed/)
+  assert.match(triggerOfflineOperations, /"Access-Control-Allow-Origin": origin && originAllowed \? origin : configuredOrigin/)
+  assert.match(triggerOfflineOperations, /"Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type"/)
+  assert.match(triggerOfflineOperations, /request\.method === "OPTIONS"/)
+  assert.match(triggerOfflineOperations, /userClient\.auth\.getUser\(\)/)
+  assert.match(triggerOfflineOperations, /from\("academy_memberships"\)/)
+  assert.match(triggerOfflineOperations, /OS207_WORKER_SECRET/)
+  assert.doesNotMatch(triggerOfflineOperations, /"Access-Control-Allow-Origin":\s*"\*"/)
+})
