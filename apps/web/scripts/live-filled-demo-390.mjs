@@ -23,8 +23,8 @@ function requestAuthSubject(request){
 page.on('pageerror',e=>errors.push(e.message));
 const workspaceResponses=[];
 page.on('response',response=>{
- const table=new URL(response.url()).pathname.match(/^\\/rest\\/v1\\/(sessions|attendance|learning_records|recitation_assessments)$/)?.[1];
- if(!table||response.request().method()!=='GET')return;
+ const table=new URL(response.url()).pathname.split('/').at(-1);
+ if(!['sessions','attendance','learning_records','recitation_assessments'].includes(table)||response.request().method()!=='GET')return;
  const authUserId=requestAuthSubject(response.request());
  if(!authUserId)return;
  workspaceResponses.push({table,authUserId,status:response.status(),response});
