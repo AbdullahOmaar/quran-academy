@@ -222,3 +222,15 @@
 /* Complete AA coverage for all containers audited by the Nusuk route matrix. */
 .app-shell :is(.panel,.compact-card,.compact-stats,.overview-dashboard-card,.chat-panel,.admin-chat-list,.overview-profile-card,.person-profile-card,.student-profile-card,.stat-card,.journal-card,.request-card,.review-item) :is(p,small,span,label){color:var(--card-muted)!important}
 .app-shell :is(.panel,.compact-card,.compact-stats,.overview-dashboard-card,.chat-panel,.admin-chat-list,.overview-profile-card,.person-profile-card,.student-profile-card,.stat-card,.journal-card,.request-card,.review-item) :is(.status,.rating,.positive,.badge){color:var(--teal)!important}
+
+
+/* Nusuk's signature dark utility header is shared by both workspace themes. */
+.app-shell .app-topbar{
+ background:#1a1e22!important;border-bottom:1px solid #343a3e!important;
+ color:#f8f6f0!important
+}
+.app-shell .topbar-greeting{color:#f8f6f0!important}
+.app-shell .top-date{color:#c8cbcc!important}
+.app-shell .app-topbar :is(.top-translate-toggle,.notification-wrap .top-icon){color:#c8a070!important}
+.app-shell .top-avatar-button{border:1px solid #c8a070!important;background:#30363a!important}
+.app-shell .notification-wrap .notification-dot{background:#c8a070!important;box-shadow:0 0 0 2px #1a1e22!important}
