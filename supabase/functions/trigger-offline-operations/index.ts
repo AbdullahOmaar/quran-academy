@@ -114,7 +114,7 @@ Deno.serve(async (request: Request) => {
         apikey: workerApiKey,
         "x-os207-worker-secret": workerSecret,
       },
-      body: JSON.stringify({ operationIds: readyOperations.map(operation => operation.id) }),
+      body: JSON.stringify({ limit: 50 }),
     })
   } catch {
     return json({ error: "The trusted worker could not be reached; queued operations remain pending." }, 502)
