@@ -14,7 +14,7 @@ page.setDefaultNavigationTimeout(30000);
 const errors=[];
 const network={requests:[],responses:[],failures:[],consoleErrors:[]};
 const rpcTransport={requests:0,blocked:0};
-let blockPublicPlansRpc=false;
+let blockPublicPlansRpc=false,failFirstPlansRpc=process.env.VERIFY_PUBLIC_PLANS_COLD_RETRY==='true';
 page.on('pageerror',error=>errors.push(error.message));
 page.on('console',message=>{if(message.type()==='error')network.consoleErrors.push(message.text());});
 page.on('request',request=>{if(request.url().includes('/rpc/public_academy_plans')){const h=request.headers();network.requests.push({method:request.method(),url:request.url(),origin:h.origin||null,contentProfile:h['content-profile']||null,acceptProfile:h['accept-profile']||null,contentType:h['content-type']||null});}});
@@ -22,6 +22,7 @@ page.on('requestfailed',request=>{if(request.url().includes('/rpc/public_academy
 page.on('response',async response=>{if(response.url().includes('/rpc/public_academy_plans')){const h=await response.allHeaders();let body='';try{body=(await response.text()).slice(0,1200)}catch{}network.responses.push({method:response.request().method(),url:response.url(),status:response.status(),allowOrigin:h['access-control-allow-origin']||null,allowMethods:h['access-control-allow-methods']||null,allowHeaders:h['access-control-allow-headers']||null,contentType:h['content-type']||null,body});}});
 await page.route('**/rest/v1/rpc/public_academy_plans*',async route=>{
  rpcTransport.requests++;
+ if(failFirstPlansRpc){failFirstPlansRpc=false;rpcTransport.blocked++;return route.abort('failed')}
  if(blockPublicPlansRpc){rpcTransport.blocked++;return route.abort('failed')}
  return route.continue();
 });
