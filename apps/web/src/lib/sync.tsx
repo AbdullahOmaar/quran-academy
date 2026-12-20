@@ -931,9 +931,7 @@ export async function signInAcademy(email: string, password: string): Promise<Ac
   }
   activeAuthUserId = identity.authUserId
   lastAuthError = null
-  // Keep login/navigation independent from network-bound outbox delivery.
-  // SyncIndicator retries the queue after the authenticated workspace mounts.
-  void flushTypedOutbox().catch(() => undefined)
+  // SyncIndicator starts the outbox after the authenticated workspace mounts, avoiding a login-time request burst.
   return identity
 }
 
@@ -974,7 +972,7 @@ export async function restoreAcademySession(): Promise<AcademyAuthIdentity | nul
   try {
     const identity = await resolveAcademyIdentity(supabase, data.user, config)
     activeAuthUserId = identity.authUserId
-    void flushTypedOutbox()
+    // SyncIndicator owns the post-restore outbox flush after the workspace mounts.
     return identity
   } catch {
     activeAuthUserId = null
@@ -1041,11 +1039,11 @@ export async function loadAcademyFinance(people:Array<{id:string;name:string}>):
  const {client,academyId}=getFinanceContext()
  const {data:{user},error:authError}=await client.auth.getUser()
  if(authError||!user)throw new Error(localized(localized('سجّل الدخول لعرض الفواتير.','Sign in to view invoices.'),'Sign in to view invoices.'))
- const [{data:invoices,error},{data:proofs,error:proofError},{data:payments,error:paymentsError}]=await Promise.all([
+ const [{data:invoices,error},{data:proofs,error:proofError}]=await Promise.all([
   client.from('invoices').select('id,student_id,amount,currency,due_on,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(500),
-  client.from('payment_submissions').select('id,invoice_id,amount,method,reference,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(1000),
-  client.from('payments').select('invoice_id,amount,reversed_amount,currency').eq('academy_id',academyId).limit(2000)
- ])
+  client.from('payment_submissions').select('id,invoice_id,amount,method,reference,status,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(1000)
+ ]);
+ const {data:payments,error:paymentsError}=await client.from('payments').select('invoice_id,amount,reversed_amount,currency').eq('academy_id',academyId).limit(2000);
  if(error)throw new Error(error.message||localized(localized('تعذر تحميل الفواتير.','Could not load invoices.'),'Could not load invoices.'))
  if(proofError)throw new Error(proofError.message||localized(localized('تعذر تحميل إثباتات الدفع.','Could not load payment proofs.'),'Could not load payment proofs.'))
  if(paymentsError)throw new Error(paymentsError.message||localized(localized('تعذر تحميل المدفوعات المسجلة.','Could not load recorded payments.'),'Could not load recorded payments.'))
@@ -1183,15 +1181,23 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
  const supabase=getClient(config);const {data:{user},error:authError}=await supabase.auth.getUser();
  if(authError||!user)throw new Error(localized('سجّل الدخول أولًا.','Sign in first.'));
  const q=(table:string,columns:string)=>supabase.from(table).select(columns).eq('academy_id',config.academyId);
- const [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews,postponements,academy]=await Promise.all([
+ const [directory,halaqat]=await Promise.all([
   supabase.rpc('academy_visible_people',{p_academy_id:config.academyId}),
-  q('halaqat','id,name,teacher_id,capacity,is_active'),
+  q('halaqat','id,name,teacher_id,capacity,is_active')
+ ]);
+ const [enrollments,sessions]=await Promise.all([
   q('enrollments','id,student_id,halaqa_id,status,starts_on,ends_on'),
-  q('sessions','id,halaqa_id,student_id,teacher_id,title,mode,status,starts_at,ends_at,meeting_provider'),
+  q('sessions','id,halaqa_id,student_id,teacher_id,title,mode,status,starts_at,ends_at,meeting_provider')
+ ]);
+ const [attendance,learning]=await Promise.all([
   q('attendance','id,session_id,student_id,status,marked_at'),
-  q('learning_records','id,student_id,teacher_id,session_id,record_type,surah_from,ayah_from,surah_to,ayah_to,notes,homework,created_at,approval_status'),
+  q('learning_records','id,student_id,teacher_id,session_id,record_type,surah_from,ayah_from,surah_to,ayah_to,notes,homework,created_at,approval_status')
+ ]);
+ const [assessments,teacherReviews]=await Promise.all([
   q('recitation_assessments','id,learning_record_id,student_id,teacher_id,overall_score,memorization_score,tajweed_score,fluency_score,focus_score,strengths,improvement_notes,homework,created_at'),
-  q('teacher_reviews','id,teacher_id,student_id,session_id,rating,comment,is_visible,created_at'),
+  q('teacher_reviews','id,teacher_id,student_id,session_id,rating,comment,is_visible,created_at')
+ ]);
+ const [postponements,academy]=await Promise.all([
   q('postponement_requests','id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at'),
   supabase.schema('quran_academy').from('academies').select('timezone').eq('id',config.academyId).single()
  ]);
