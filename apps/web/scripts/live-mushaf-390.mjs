@@ -19,7 +19,7 @@ if (missing.length) {
     note: 'BLOCKED-OWNER: authenticated two-account same-word reload proof was not run because owner-managed LIVE_DEMO_* values are missing. This is not a failed restore or a passed live proof.'
   }, null, 2))
   console.log('OWNER BLOCKER — authenticated Quran.ws same-word reload proof not run; missing:', missing.join(', '))
-  process.exit(0)
+  process.exit(1)
 }
 const browser = await chromium.launch({ headless: true })
 const contexts = { student: await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }), teacher: await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }) }
