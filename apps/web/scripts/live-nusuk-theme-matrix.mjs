@@ -79,8 +79,8 @@ async function routesFor(page,role,siteOrigin){
   seen.add(key);return true;
  });
 }
-async function navigate(page,target){
- const u=new URL(target,origin),path=u.pathname+u.search+u.hash;
+async function navigate(page,target,siteOrigin){
+ const u=new URL(target,siteOrigin),path=u.pathname+u.search+u.hash;
  await page.evaluate(p=>{history.pushState({},'',p);dispatchEvent(new PopStateEvent('popstate',{state:null}))},path);
  await page.waitForFunction(p=>location.pathname+location.search+location.hash===p,path,{timeout:5000});
  await ready(page);
