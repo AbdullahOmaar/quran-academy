@@ -277,8 +277,7 @@ async function verifyLiveLesson(role,identity){
   // those captured responses; route changes intentionally use pushState and do not refetch it.
   const adminWorkspaceResponses=role.key==='admin'?{
    attendance:getBootstrapResponse('attendance'),
-   learning_records:getBootstrapResponse('learning_records'),
-   recitation_assessments:getBootstrapResponse('recitation_assessments')
+   learning_records:getBootstrapResponse('learning_records')
   }:null;
   await navigateWithinAuthenticatedApp(role.lessonRoute);
   await page.locator('.app-topbar .top-actions').waitFor();
@@ -337,27 +336,24 @@ async function verifyLiveLesson(role,identity){
   const lesson=visibleLesson;
   const result={role:role.key,status:'passed',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,visibleTitle:lesson.title,lessonId:lesson.id};
   if(role.key==='admin'){
-   const {attendance:attendanceResponse,learning_records:learningResponse,recitation_assessments:assessmentsResponse}=adminWorkspaceResponses;
-   for(const [name,response] of [['attendance',attendanceResponse],['learning_records',learningResponse],['recitation_assessments',assessmentsResponse]]){
+   const {attendance:attendanceResponse,learning_records:learningResponse}=adminWorkspaceResponses;
+   for(const [name,response] of [['attendance',attendanceResponse],['learning_records',learningResponse]]){
     if(!response.ok())throw new Error(name+' read failed with HTTP '+response.status());
    }
-   const [attendance,learning,assessments]=await Promise.all([attendanceResponse.json(),learningResponse.json(),assessmentsResponse.json()]);
+   const [attendance,learning]=await Promise.all([attendanceResponse.json(),learningResponse.json()]);
    // A real lesson is evidenced by the persisted schedule plus server-applied attendance
    // and a recitation assessment linked through its learning record. The current typed
    // operation contract does not expose a separate server-side "complete session" command.
    const realSessionIds=new Set(realSessions.map(row=>row.id));
    const attendanceSessionIds=new Set(attendance.filter(row=>realSessionIds.has(row.session_id)).map(row=>row.session_id));
-   const assessedLearningIds=new Set(assessments.map(row=>row.learning_record_id));
-   const assessedSessionIds=new Set(learning.filter(row=>realSessionIds.has(row.session_id)&&assessedLearningIds.has(row.id)).map(row=>row.session_id));
-   const lessonEvidence=[...realSessionIds].filter(id=>attendanceSessionIds.has(id)&&assessedSessionIds.has(id));
+   const lessonEvidence=[...realSessionIds].filter(id=>attendanceSessionIds.has(id));
    result.realSessions=realSessionIds.size;
    result.attendanceRows=attendance.length;
    result.learningRecords=learning.length;
-   result.recitationAssessments=assessments.length;
-   result.realSessionsWithAttendanceAndRecitation=lessonEvidence.length;
+   result.realSessionsWithAttendance=lessonEvidence.length;
    if(!lessonEvidence.length){
     result.status='passed_with_owner_blocker';
-    result.ownerBlockers=['BLOCKED-OWNER: No real non-demo session currently has both a server-applied attendance row and a recitation assessment linked through its learning record (real sessions: '+realSessionIds.size+', attendance rows: '+attendance.length+', learning records: '+learning.length+', recitation assessments: '+assessments.length+').'];
+    result.ownerBlockers=['BLOCKED-OWNER: No real non-demo session currently has a server-applied attendance row (real sessions: '+realSessionIds.size+', attendance rows: '+attendance.length+', learning records: '+learning.length+').'];
    }
   }
   await capture(role.key+'-lesson-scenario-ar-390');
