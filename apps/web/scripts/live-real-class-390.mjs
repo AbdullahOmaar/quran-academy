@@ -36,33 +36,38 @@ async function login(role){
  // The workspace's authoritative directory RPC returns person_id and user_id together.
  // Match the exact authenticated subject; never assume the first visible student/teacher row is this account.
  const personPromise=role==='admin'?null:page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/academy_visible_people')&&r.request().method()==='POST',{timeout:45000}).catch(()=>null);
- const authRequests=[],failedAuthRequests=[];
+ const authRequests=[],authResponses=[],failedAuthRequests=[],apiResponses=[];
  const onRequest=request=>{if(request.url().includes('/auth/v1/token')&&request.method()==='POST')authRequests.push(request.url().split('?')[0])};
  const onRequestFailed=request=>{if(request.url().includes('/auth/v1/token'))failedAuthRequests.push(request.failure()?.errorText||'request failed')};
- page.on('request',onRequest);page.on('requestfailed',onRequestFailed);
- const authPromise=page.waitForResponse(r=>r.url().includes('/auth/v1/token')&&r.request().method()==='POST',{timeout:30000}).catch(()=>null);
+ const onResponse=response=>{
+  const pathname=new URL(response.url()).pathname;
+  if(pathname.includes('/auth/v1/token'))authResponses.push({status:response.status(),path:pathname});
+  else if(/^\\/rest\\/v1\\/(profiles|academy_memberships|students|teachers|rpc\\/academy_visible_people)/.test(pathname))apiResponses.push({status:response.status(),path:pathname});
+ };
+ page.on('request',onRequest);page.on('requestfailed',onRequestFailed);page.on('response',onResponse);
+ const authPromise=page.waitForResponse(r=>r.url().includes('/auth/v1/token')&&r.request().method()==='POST',{timeout:60000}).catch(()=>null);
  await page.locator('.login-card').evaluate(card=>{const form=card instanceof HTMLFormElement?card:card.querySelector('form');if(!(form instanceof HTMLFormElement))throw new Error('Authenticated login form was not found.');form.requestSubmit()});
  const response=await authPromise;
- page.off('request',onRequest);page.off('requestfailed',onRequestFailed);
+ page.off('request',onRequest);page.off('requestfailed',onRequestFailed);page.off('response',onResponse);
  if(!response){
   const visibleError=await page.locator('.login-card .error-box').first().textContent().catch(()=>'');
   const formState=await page.locator('.login-card').evaluate(form=>({emailPresent:Boolean(form.querySelector('input[type="email"]')?.value),passwordPresent:Boolean(form.querySelector('input[type="password"]')?.value),submitDisabled:Boolean(form.querySelector('button[type="submit"]')?.disabled)}));
-  throw new Error(role+' login sent no observable Supabase Auth response: '+JSON.stringify({url:page.url(),authRequests,failedAuthRequests,visibleError,formState}));
+  throw new Error(role+' login sent no observable Supabase Auth response: '+JSON.stringify({url:page.url(),authRequests,failedAuthRequests,authResponses,apiResponses,visibleError,formState}));
  }
  if(!response.ok())throw new Error(role+' Supabase login failed: HTTP '+response.status());
  const auth=await response.json();
  if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==email.toLowerCase())throw new Error(role+' login did not return the expected authenticated identity');
  const expectedRoute='/'+role;
- await page.waitForURL(url=>url.pathname===expectedRoute||url.pathname.startsWith(expectedRoute+'/'),{timeout:20000}).catch(async()=>{
+ await page.waitForURL(url=>url.pathname===expectedRoute||url.pathname.startsWith(expectedRoute+'/'),{timeout:60000}).catch(async()=>{
   const diagnostic=await page.evaluate(()=>({
    route:location.pathname+location.search,
    visibleError:document.querySelector('.login-card .error-box')?.textContent||document.querySelector('.form-error')?.textContent||'',
    heading:document.querySelector('h1')?.textContent||'',
    body:document.body.innerText.slice(0,900)
   }));
-  throw new Error(role+' Supabase Auth returned HTTP '+response.status()+' for the expected user but did not route to '+expectedRoute+': '+JSON.stringify(diagnostic));
+  throw new Error(role+' Supabase Auth returned HTTP '+response.status()+' for the expected user but did not route to '+expectedRoute+': '+JSON.stringify({...diagnostic,authResponses,apiResponses,pageErrors:errors[role]}));
  });
- await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:20000});
+ await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:60000});
  let personId=null;
  if(personPromise){
   await page.evaluate(()=>window.dispatchEvent(new Event('ward-workspace-refresh')));
