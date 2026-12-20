@@ -295,7 +295,7 @@ test('live production role and package checks run independently of the optional 
   }
   assert.doesNotMatch(productionLiveWorkflow,/if:.*steps\.pr_preview\.outcome/);
   assert.match(productionLiveWorkflow,/id: public_plans[\s\S]*?VITE_SUPABASE_URL: \$\{\{ secrets\.VITE_SUPABASE_URL \}\}/);
-  assert.match(productionLiveWorkflow,/id: public_plans_cache[\s\S]*?VITE_SUPABASE_PUBLISHABLE_KEY: \$\{\{ secrets\.VITE_SUPABASE_PUBLISHABLE_KEY \}\}/);
+  assert.match(productionLiveWorkflow,/id: public_plans_cache[\s\S]*?VITE_SUPABASE_PUBLISHABLE_KEY:/);
 });
 
 

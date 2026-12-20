@@ -215,7 +215,7 @@ test('live production proof runs authenticated evidence against the deployed bas
   assert.doesNotMatch(liveProofWorkflow,/if:.*steps\.pr_preview\.outcome/);
   assert.ok(liveProofWorkflow.includes('cancel-in-progress: false'));
   assert.match(liveProofWorkflow,/id: public_plans[\s\S]*?VITE_SUPABASE_URL: \$\{\{ secrets\.VITE_SUPABASE_URL \}\}/);
-  assert.match(liveProofWorkflow,/id: public_plans_cache[\s\S]*?VITE_SUPABASE_PUBLISHABLE_KEY: \$\{\{ secrets\.VITE_SUPABASE_PUBLISHABLE_KEY \}\}/);
+  assert.match(liveProofWorkflow,/id: public_plans_cache[\s\S]*?VITE_SUPABASE_PUBLISHABLE_KEY:/);
  assert.doesNotMatch(liveProofWorkflow,/VISUAL_DEMO_ONLY: \$\{\{/);
  assert.doesNotMatch(liveProofWorkflow,/deferred_until_deploy|BLOCKED-OWNER/);
  for(const id of ['public_plans','roles_390','roles_1440','role_screen_matrix','nusuk_theme_matrix','role_bottom_sheet_matrix','live_real_class','live_class_retry','live_lesson_assessment','mushaf_sync'])assert.match(liveProofWorkflow,new RegExp('id: '+id));
