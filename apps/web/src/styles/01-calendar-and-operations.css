@@ -88,9 +88,9 @@ table{max-width:100%;border-collapse:collapse}
  .fb-card,.fb-edit-panel{overflow:hidden}
  .calendar-layout{overflow-x:clip}
  .chat-panel{overflow:hidden}
- .chat-messages{width:100%;max-width:100%;min-width:0}
- .chat-compose{width:100%;max-width:100%;min-width:0}
- .chat-compose input{width:100%;max-width:100%;min-width:0}
+ .chat-messages{width:100%;min-width:0}
+ .chat-compose{width:100%;min-width:0}
+ .chat-compose input{width:100%;min-width:0}
  .admin-chat-preview{margin-inline:0}
  .admin-preview-messages{width:100%;max-width:100%;min-width:0;overflow-x:hidden}
  .table-wrap,.table-responsive,.records-table-wrap{width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}
@@ -216,6 +216,7 @@ body[data-theme="dark"] .top-tool.active{background:#315d4a;border-color:#6aa58a
 .chat-workspace{padding-bottom:calc(var(--wird-bottom-nav-height,68px) + 78px)}
 .chat-workspace .chat-messages{overflow-y:auto}
 .chat-workspace .chat-compose{position:fixed;inset-inline:0;bottom:var(--wird-bottom-nav-height,68px);z-index:120;margin:0;border-top:1px solid var(--card-border);background:var(--card-bg)}
+@media(min-width:761px){.chat-workspace .chat-compose{bottom:0}}
 /* The animated dashboard is the fixed composer's containing block; remove it on chat routes. */
 body:has(.chat-workspace) .dashboard-content{animation:none!important;transform:none!important}
 /* Teacher chat has one extra contact selector above the conversation. Reduce only
