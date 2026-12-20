@@ -270,3 +270,172 @@ body[data-theme="dark"] .side-nav a{color:#b7c9bf}
  .app-topbar>div:first-of-type{min-width:0!important;flex:1 1 auto!important}
 }
 
+
+
+/* WIRD-REDESIGN-01: Nusuk-derived internal hierarchy, expressed with Wird tokens. */
+.app-shell .dashboard-content{
+  max-width:1440px;
+  padding-inline:clamp(14px,2.2vw,34px);
+}
+.app-shell .overview-compact{
+  gap:18px;
+}
+.app-shell .compact-heading{
+  align-items:flex-end;
+  gap:16px;
+}
+.app-shell .compact-heading h1{
+  color:var(--wird-workspace-text,var(--wird-text));
+  font-size:clamp(23px,2.2vw,30px);
+  line-height:1.35;
+  letter-spacing:-.025em;
+}
+.app-shell .compact-heading p{
+  max-width:58ch;
+  font-size:13px;
+  line-height:1.8;
+}
+.app-shell .compact-card,
+.app-shell .compact-stats article,
+.app-shell .overview-dashboard-card,
+.app-shell .admin-global-search{
+  background:var(--wird-workspace-surface,var(--wird-surface))!important;
+  color:var(--wird-workspace-text,var(--wird-text));
+  border:1px solid var(--wird-workspace-border,var(--wird-border));
+  border-radius:17px;
+  box-shadow:var(--card-shadow,0 5px 18px rgba(26,52,43,.045));
+}
+.app-shell .compact-card{
+  padding:18px;
+}
+.app-shell .compact-focus{
+  padding:20px 22px;
+  border-inline-start:3px solid var(--wird-workspace-accent,var(--gold));
+}
+.app-shell .compact-card-head{
+  margin-bottom:12px;
+}
+.app-shell .compact-card-head h2{
+  color:var(--wird-workspace-text,var(--wird-text));
+  font-size:15px;
+  font-weight:700;
+}
+.app-shell .compact-card p,
+.app-shell .compact-card>small,
+.app-shell .compact-row small,
+.app-shell .compact-stats small,
+.app-shell .overview-dashboard-card>span{
+  color:var(--wird-workspace-muted,var(--wird-muted));
+}
+.app-shell .compact-focus-line{
+  gap:12px 16px;
+}
+.app-shell .compact-focus-line>b{
+  color:var(--wird-workspace-text,var(--wird-text));
+  font-size:15px;
+}
+.app-shell .compact-focus-line>span{
+  color:var(--wird-workspace-muted,var(--wird-muted));
+  line-height:1.7;
+}
+.app-shell .compact-stats{
+  gap:12px;
+}
+.app-shell .compact-stats article{
+  min-height:88px;
+  padding:14px 16px;
+  gap:7px;
+}
+.app-shell .compact-stats b{
+  color:var(--wird-workspace-text,var(--wird-text));
+  font-size:25px;
+  line-height:1.2;
+}
+.app-shell .overview-dashboard-grid{
+  gap:12px;
+}
+.app-shell .overview-dashboard-card{
+  padding:16px 18px;
+}
+.app-shell .overview-dashboard-card>b{
+  color:var(--wird-workspace-text,var(--wird-text));
+  font-size:22px;
+}
+.app-shell .compact-row{
+  border-top-color:var(--wird-workspace-border,var(--wird-border));
+}
+.app-shell .teacher-today-session{
+  padding:13px 14px;
+  border:1px solid var(--wird-workspace-border,var(--wird-border));
+  border-radius:14px;
+  background:var(--wird-workspace-soft,var(--wird-soft));
+}
+.app-shell .admin-global-search{
+  padding:14px 16px;
+}
+.app-shell .admin-global-search input{
+  background:var(--wird-field,var(--wird-workspace-raised));
+  color:var(--wird-workspace-text,var(--wird-text));
+  border-color:var(--wird-workspace-border,var(--wird-border));
+}
+.app-shell .compact-links button,
+.app-shell .compact-admin-actions button{
+  border-color:var(--wird-workspace-border,var(--wird-border));
+  background:var(--wird-workspace-raised,var(--wird-raised));
+  color:var(--wird-workspace-text,var(--wird-text));
+  border-radius:12px;
+  min-height:42px;
+}
+@media(max-width:720px){
+  .app-shell .dashboard-content{
+    padding-inline:12px;
+  }
+  .app-shell .overview-compact{
+    gap:12px;
+  }
+  .app-shell .compact-heading{
+    align-items:flex-start;
+  }
+  .app-shell .compact-heading h1{
+    font-size:23px;
+  }
+  .app-shell .compact-heading p{
+    font-size:12px;
+  }
+  .app-shell .compact-card{
+    padding:14px;
+    border-radius:15px;
+  }
+  .app-shell .compact-focus{
+    padding:15px;
+  }
+  .app-shell .compact-stats{
+    gap:7px;
+  }
+  .app-shell .compact-stats article{
+    min-height:78px;
+    padding:10px 9px;
+    border-radius:13px;
+  }
+  .app-shell .compact-stats small{
+    font-size:10px;
+    line-height:1.45;
+  }
+  .app-shell .compact-stats b{
+    font-size:20px;
+  }
+  .app-shell .overview-dashboard-card{
+    padding:12px;
+    border-radius:14px;
+  }
+  .app-shell .teacher-today-session{
+    padding:11px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell .compact-card,
+  .app-shell .compact-stats article,
+  .app-shell .overview-dashboard-card{
+    transition:none;
+  }
+}
