@@ -123,3 +123,7 @@ The latest live-production log proved the real admin-managed plans request succe
 - The browser/Supabase client returned the network failure as a result object's `error`, not as a thrown exception. The existing retry predicate covered SQLSTATE 57014, HTTP 5xx, AbortError and a thrown FETCH_ERROR marker, but missed the returned transport error (status 0 / FetchError / “Failed to fetch”).
 - Extend retry classification to status-0 transport failures, FetchError and explicit fetch/network failure messages while preserving the 10-second abort, three total attempts and 500ms/1000ms backoff. Keep cached admin-managed data as fallback only after a failed refresh; never fabricate plan data.
 - Strengthen the live cold-start proof: after the deliberately aborted first RPC, require at least one real successful RPC response before allowing repeated blocked refreshes to prove cached continuity. Require the failure event, successful response and expected blocked refresh count in the artifact. Exact expected packages remain 8/40, 12/55 and 16/70 USD.
+
+
+## Public plans retry contract alignment — 2026-12-20
+- Exact `npm run check` logs found two stale contract assertions still looking for nested `r.error.code/status/name` after `plansRpc` had correctly normalized those fields into local `code/status/name` variables. Updated only the test expectations to match the normalized predicate; retry behavior and the 10s timeout / 3 attempts / 500ms-1000ms backoff are unchanged.
