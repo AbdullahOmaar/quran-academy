@@ -93,8 +93,26 @@ try {
     }
     window.Date = FutureDate
   })
-  await ledger.getByRole('button', { name: 'تسجيل خطأ جديد' }).click()
-  let errorSheet = page.locator('details.form-disclosure[data-os223-presentation="sheet"][open]').filter({ hasText: 'تسجيل خطأ جديد' }).last()
+  const errorTrigger = ledger.getByRole('button', { name: 'تسجيل خطأ جديد' })
+  await errorTrigger.waitFor({ state: 'visible' })
+  await errorTrigger.click()
+  // The portal is mounted at document.body, outside the ledger section. Resolve the
+  // newly opened disclosure globally, then validate its actual summary instead of
+  // assuming a specific portal text node is included in Playwright's hasText filter.
+  await page.waitForFunction(() => document.querySelectorAll('details.form-disclosure[open]').length > 0, null, { timeout: 12000 }).catch(async error => {
+    const diagnostic = await page.evaluate(() => ({
+      route: location.pathname + location.search,
+      openDisclosures: [...document.querySelectorAll('details.form-disclosure')].map(item => ({ open: item.open, presentation: item.getAttribute('data-os223-presentation'), summary: item.querySelector(':scope > summary')?.innerText || '' })),
+      trigger: [...document.querySelectorAll('button')].find(item => item.innerText.includes('تسجيل خطأ جديد'))?.outerHTML || null,
+      body: (document.body.innerText || '').slice(0, 1000)
+    }))
+    throw new Error('Recitation error Bottom Sheet did not open after its trigger: ' + JSON.stringify(diagnostic) + '; ' + error.message)
+  })
+  let errorSheet = page.locator('details.form-disclosure[open]').filter({ hasText: /تسجيل خطأ جديد|Record a recitation error/ }).last()
+  if (!(await errorSheet.count())) {
+    const openSheets = await page.locator('details.form-disclosure[open]').count()
+    throw new Error('A disclosure opened, but it was not the recitation error form; open disclosures=' + openSheets)
+  }
   await inspectSheet(errorSheet, 'Recitation error ledger', true)
   const errorForm = errorSheet.locator(':scope > form')
   const selects = errorForm.locator('select')
