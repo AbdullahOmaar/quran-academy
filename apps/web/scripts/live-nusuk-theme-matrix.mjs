@@ -62,7 +62,7 @@ async function inspect(page,theme,width){
   const selectors='.panel,.compact-card,.compact-stats article,.overview-dashboard-card,.chat-panel,.admin-chat-list,.overview-profile-card,.person-profile-card,.student-profile-card,.stat-card,.journal-card,.request-card,.review-item';
   const cards=[...document.querySelectorAll(selectors)].filter(visible).slice(0,30).map(el=>{
    const s=getComputedStyle(el),bg=s.backgroundColor;
-   const textBackground=node=>{let current=node;while(current&&current!==el.parentElement){const value=getComputedStyle(current).backgroundColor;if(value!=='transparent'&&!(value.startsWith('rgba')&&Number(value.match(/[\\d.]+/g)?.[3])===0))return value;current=current.parentElement}return bg};
+   const textBackground=node=>{let current=node;while(current&&current!==el.parentElement){const value=getComputedStyle(current).backgroundColor;if(value!=='transparent'&&!(value.startsWith('rgba')&&Number(value.match(/[\d.]+/g)?.[3])===0))return value;current=current.parentElement}return bg};
    const texts=[...el.querySelectorAll('h1,h2,h3,h4,b,strong,p,small,span,label,button')].filter(visible).slice(0,60).map(node=>{
     const color=getComputedStyle(node).color,background=textBackground(node);return {text:(node.textContent||'').trim().slice(0,40),color,background,contrast:ratio(color,background)};
    }).filter(x=>x.text);
