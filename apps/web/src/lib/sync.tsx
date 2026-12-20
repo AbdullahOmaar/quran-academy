@@ -971,6 +971,8 @@ export async function restoreAcademySession(): Promise<AcademyAuthIdentity | nul
   const config = readConfig()
   if (!config) return null
   const supabase = getClient(config)
+  const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+  if (sessionError || !session?.user) return null
   const { data, error } = await withTransientSupabaseRetry(() => supabase.auth.getUser())
   if (error || !data.user) return null
   try {

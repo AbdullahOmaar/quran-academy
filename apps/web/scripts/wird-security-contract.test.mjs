@@ -81,3 +81,8 @@ assert.doesNotMatch(provision, /Access-Control-Allow-Origin['"]\s*:\s*['"]\*['"]
 assert.ok(provision.includes('const allowedOrigin = Deno.env.get("APP_ORIGIN") || "https://wirdacademy.pages.dev"'), 'Provisioning defaults to the canonical production origin when APP_ORIGIN is not configured');
 
 console.log(`PASS: WIRD-033..037 security contracts; scanned ${browserFiles.length} browser-delivered source files.`);
+
+
+const restoreSessionSource = sync.slice(sync.indexOf('export async function restoreAcademySession'));
+assert.ok(restoreSessionSource.indexOf('supabase.auth.getSession()') < restoreSessionSource.indexOf('supabase.auth.getUser()'), 'Restore checks persisted session before calling getUser');
+assert.ok(restoreSessionSource.includes('if (sessionError || !session?.user) return null'), 'A missing session is a normal logged-out state, not an unhandled auth exception');
