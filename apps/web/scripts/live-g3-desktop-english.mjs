@@ -122,8 +122,7 @@ async function login(role) {
         !formState.passwordValuePresent || formState.submitDisabled) {
       throw new Error(role.key + ' login form was not ready for submission: ' + JSON.stringify(formState));
     }
-    const authResponsePromise = page.waitForResponse(response =>
-      response.url().includes('/auth/v1/token') && response.request().method() === 'POST',
+    const authResponsePromise = page.waitForResponse(response => response.url().includes('/auth/v1/token') && response.request().method() === 'POST' && response.status() === 200,
       { timeout: 20000 }
     ).catch(() => null);
     await submitButton.click();
