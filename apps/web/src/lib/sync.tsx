@@ -724,21 +724,20 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
       writeTypedOutbox(items)
     }
 
-    const userItems = items.filter(item => item.authUserId === user.id)
     if (needsWorkerKick) {
       if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
       // The browser never receives the worker secret. This authenticated Edge Function
       // checks the caller's active membership and own queued operation, then invokes
       // the secret-protected worker from the server.
       try {
-        await supabase.functions.invoke('trigger-offline-operations', { body: { clientOperationIds: userItems.map(item => item.operation.id) } })
+        await supabase.functions.invoke('trigger-offline-operations', { body: { clientOperationIds: owned.map(item => item.operation.id) } })
       } catch {
         // Keep the operation pending. A later flush retries; queue insertion is not success.
       }
       if (activeAuthUserId !== user.id) return { state: 'waiting_for_auth' as const, message: localized('تغير الحساب أثناء المزامنة؛ أوقفنا الإرسال.','The active account changed during sync. Delivery was stopped.') }
 
       const refreshedItems: PendingTypedOperation[] = []
-      for (const item of userItems) {
+      for (const item of owned) {
         const { data: latest, error: refreshError } = await supabase.from('offline_operations')
           .select('status,last_error_message,error_message,next_attempt_at,lease_expires_at')
           .eq('academy_id', config.academyId)
