@@ -642,8 +642,8 @@ export function flushTypedOutbox(): Promise<{ state: SyncState; message: string 
     const config = readConfig()
     if (!config) return { state: 'not_configured' as const, message: localized(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'),'Cloud sync is not configured.') }
     const pendingBeforeAuth = readTypedOutbox()
-    const idle = { state: 'idle' as const, message: localized('لا توجد عمليات معلقة؛ المزامنة غير مؤكدة.','No pending operations; sync is unconfirmed.') }
-    const waitingForAuth = { state: 'waiting_for_auth' as const, message: localized('سجّل الدخول للمزامنة.','Sign in to sync.') }
+    const idle = { state: 'idle' as const, message: localized('لا توجد عمليات معلقة؛ المزامنة غير مؤكدة.','No pending work; sync unconfirmed.') }
+    const waitingForAuth = { state: 'waiting_for_auth' as const, message: localized('سجّل الدخول أولًا.','Sign in first.') }
     if (!activeAuthUserId) return pendingBeforeAuth.length ? waitingForAuth : idle
     if (!pendingBeforeAuth.some(item => item.authUserId === activeAuthUserId)) return idle
 
@@ -923,7 +923,7 @@ export async function signInAcademy(email: string, password: string): Promise<Ac
   const supabase = getClient(config)
   // Password grants are stateful: never retry automatically after a timeout or canceled response.
   const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
-  if (error && isTransientSupabaseFailure(error)) throw new Error(localized('تعذر تسجيل الدخول مؤقتًا. حاول لاحقًا.','Sign-in is temporarily unavailable. Try again later.'))
+  if (error && isTransientSupabaseFailure(error)) throw new Error(localized('تعذر تسجيل الدخول مؤقتًا.','Sign-in is temporarily unavailable.'))
   if (error || !data.user) throw new Error(localized('البريد الإلكتروني أو كلمة المرور غير صحيحة.','The email or password is incorrect.'))
   let identity: AcademyAuthIdentity
   try {
