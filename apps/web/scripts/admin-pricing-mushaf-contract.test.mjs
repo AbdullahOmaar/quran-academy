@@ -153,7 +153,7 @@ test('public catalogue retries only a transient statement timeout and remains RP
  const publicSync=readFileSync(new URL('../src/lib/sync-public.ts',import.meta.url),'utf8');
  assert.match(publicSync,/async function plansRpc/);
  assert.ok(publicSync.includes("if(r.error?.code==='57014')"));
- assert.match(publicSync,/setTimeout\(resolve,350\)/);
+ assert.match(publicSync,/setTimeout\(x,350\)/);
  assert.match(publicSync,/rpc\('public_academy_plans',\{p_academy_slug:'wird-academy'\}\)/);
  assert.doesNotMatch(publicSync,/price\s*:\s*(40|55|70)/);
 });
