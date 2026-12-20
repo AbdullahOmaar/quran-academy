@@ -508,13 +508,18 @@ async function verifyLiveHomework(role,authUserId){
   throw new Error(role.key+' API returned '+visibleRows.length+' scoped homework rows but no matching card rendered after the learning loader settled: '+JSON.stringify({authUserId,returnedStudentIds:[...new Set(visibleRows.map(row=>row.student_id))],appPeople,homeworkApiResponses,visibleText:(await page.locator('body').innerText()).slice(-1800)}));
  }
  if(role.key==='student'){
-  const unsubmitted=visibleRows.find(row=>['assigned','overdue','needs_revision'].includes(row.lifecycle_status));
-  if(unsubmitted){
-   const card=page.locator('#homework-'+unsubmitted.id);
-   const submit=card.getByRole('button',{name:/تسليم الواجب|Submit assignment|إعادة التسليم|Resubmit assignment/});
-   if(!(await submit.count())||!(await submit.first().isVisible()))
-    throw new Error('Student assignment is present, but its explicit submission action is not visible.');
-   await submit.first().click();
+  // The read-only lifecycle projection can lag the joined submission object: a row may
+  // still say "assigned" while the app has already loaded a submitted/reviewed receipt.
+  // Select the actual visible UI action first; never fail merely because that projection
+  // and the hydrated card disagree about a submission that is already present.
+  let submissionTarget=null;
+  for(const row of visibleRows.filter(item=>['assigned','overdue','needs_revision'].includes(item.lifecycle_status))){
+   const card=page.locator('#homework-'+row.id);
+   const submit=card.getByRole('button',{name:/تسليم الواجب|تسليم متأخر|إعادة التسليم|Submit assignment|Submit late assignment|Resubmit assignment/});
+   if(await submit.count()&&await submit.first().isVisible()){submissionTarget={row,submit};break;}
+  }
+  if(submissionTarget){
+   await submissionTarget.submit.first().click();
    const submissionSheet=page.locator('details.form-disclosure[data-os223-presentation="sheet"][open]').filter({hasText:/تسليم الواجب|Submit assignment|إعادة تسليم الواجب|Resubmit assignment/}).last();
    await submissionSheet.waitFor({state:'visible',timeout:10000});
    const answer=submissionSheet.locator(':scope > form textarea');
@@ -522,8 +527,8 @@ async function verifyLiveHomework(role,authUserId){
     throw new Error('Student homework Bottom Sheet opened, but the real answer field is not visible.');
    await submissionSheet.locator(':scope > summary').click();
   }else{
-   const submitted=visibleRows.some(row=>['submitted','reviewed'].includes(row.lifecycle_status));
-   if(!submitted)throw new Error('Student account has no assignment with a verifiable submission state.');
+   const submitted=visibleRows.some(row=>['submitted','reviewed'].includes(row.lifecycle_status)||['submitted','reviewed'].includes(row.submission?.status));
+   if(!submitted)throw new Error('Student account has no assignment with a verifiable submission state; lifecycle='+JSON.stringify(visibleRows.map(row=>({id:row.id,status:row.lifecycle_status,submissionStatus:row.submission?.status}))));
   }
  }else if(role.key==='teacher'){
   const submittedRows=visibleRows.filter(row=>row.lifecycle_status==='submitted');
