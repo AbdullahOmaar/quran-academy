@@ -180,46 +180,46 @@ jobs:
           fs.appendFileSync(process.env.GITHUB_ENV, `LIVE_DEMO_MUSHAF_SESSION_ID=${sessionId}\n`);
           fs.appendFileSync(process.env.GITHUB_OUTPUT, `session_id=${sessionId}\n`);
           NODE
-          - name: Repeat live class proof and assert idempotent reuse without duplicate rows
-      id: live_class_retry
-      if: always() && steps.live_real_class.outcome == 'success'
-      continue-on-error: true
-      timeout-minutes: 12
-      run: |
-        node --input-type=module <<'NODE'
-        import fs from 'node:fs';
-        const path = 'artifacts/live-real-class-390/summary.json';
-        const first = JSON.parse(fs.readFileSync(path, 'utf8'));
-        fs.writeFileSync('artifacts/live-real-class-390/summary-first.json', JSON.stringify(first, null, 2) + '\n');
-        NODE
-        node scripts/live-real-class-390.mjs
-        node --input-type=module <<'NODE'
-        import fs from 'node:fs';
-        const dir = 'artifacts/live-real-class-390/';
-        const first = JSON.parse(fs.readFileSync(dir + 'summary-first.json', 'utf8'));
-        const retry = JSON.parse(fs.readFileSync(dir + 'summary.json', 'utf8'));
-        const checks = {
-          sameSession: first.sessionId === retry.sessionId,
-          reusedSession: retry.adminReusedStartableSession === true,
-          reusedAttendance: retry.teacher?.attendance?.reusedExistingAppliedReceipt === true,
-          reusedAssessment: retry.teacher?.assessment?.reusedExistingAppliedReceipt === true,
-          reusedHomework: retry.homeworkAssignment?.reusedExistingAssignment === true
-        };
-        if (Object.values(checks).some(value => !value)) throw new Error('Live class retry failed idempotency: ' + JSON.stringify({checks, firstSessionId:first.sessionId, retrySessionId:retry.sessionId}));
-        fs.writeFileSync(dir + 'idempotency-proof.json', JSON.stringify({status:'passed',sessionId:retry.sessionId,checks}, null, 2) + '\n');
-        console.log('PASS idempotent live class retry ' + JSON.stringify({sessionId:retry.sessionId,checks}));
-        NODE
-      working-directory: apps/web
-      env:
-        LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
-        VISUAL_DEMO_ONLY: 'false'
-        LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
-        LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
-        LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
-        LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-        LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
-        LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-    - name: Verify authenticated live lesson and already-applied assessment at 390px and 1440px (read-only)
+      - name: Repeat live class proof and assert idempotent reuse without duplicate rows
+        id: live_class_retry
+        if: always() && steps.live_real_class.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const path = 'artifacts/live-real-class-390/summary.json';
+          const first = JSON.parse(fs.readFileSync(path, 'utf8'));
+          fs.writeFileSync('artifacts/live-real-class-390/summary-first.json', JSON.stringify(first, null, 2) + '\n');
+          NODE
+          node scripts/live-real-class-390.mjs
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const dir = 'artifacts/live-real-class-390/';
+          const first = JSON.parse(fs.readFileSync(dir + 'summary-first.json', 'utf8'));
+          const retry = JSON.parse(fs.readFileSync(dir + 'summary.json', 'utf8'));
+          const checks = {
+            sameSession: first.sessionId === retry.sessionId,
+            reusedSession: retry.adminReusedStartableSession === true,
+            reusedAttendance: retry.teacher?.attendance?.reusedExistingAppliedReceipt === true,
+            reusedAssessment: retry.teacher?.assessment?.reusedExistingAppliedReceipt === true,
+            reusedHomework: retry.homeworkAssignment?.reusedExistingAssignment === true
+          };
+          if (Object.values(checks).some(value => !value)) throw new Error('Live class retry failed idempotency: ' + JSON.stringify({checks, firstSessionId:first.sessionId, retrySessionId:retry.sessionId}));
+          fs.writeFileSync(dir + 'idempotency-proof.json', JSON.stringify({status:'passed',sessionId:retry.sessionId,checks}, null, 2) + '\n');
+          console.log('PASS idempotent live class retry ' + JSON.stringify({sessionId:retry.sessionId,checks}));
+          NODE
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          VISUAL_DEMO_ONLY: 'false'
+          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+      - name: Verify authenticated live lesson and already-applied assessment at 390px and 1440px (read-only)
         id: live_lesson_assessment
         continue-on-error: true
         if: always() && steps.wait_live.outcome == 'success' && steps.live_class_retry.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
