@@ -186,7 +186,6 @@ body[data-theme="dark"] .top-tool.active{background:#315d4a;border-color:#6aa58a
 
 /* Root-cause layout fix: anchor the app column to the sidebar using logical
    properties so RTL/LTR direction changes cannot leave a stale physical offset. */
-.app-shell{width:100%;max-width:100%;min-width:0;overflow-x:clip}
 .sidebar{inset-block:0;inset-inline-start:0;inset-inline-end:auto}
 .app-main{width:auto;min-width:0;max-width:none;margin-inline-start:255px;margin-inline-end:0}
 .dashboard-content{width:100%;min-width:0;max-width:1500px;margin-inline:auto;box-sizing:border-box}
