@@ -93,11 +93,11 @@ try {
   await loginDemo('المعلم', 'teacher')
   await openLearning('teacher')
   const ledger = page.locator('section').filter({ has: page.getByRole('heading', { name: 'سجل أخطاء التسميع' }) }).first()
-  // Seeded errors include fixed timestamps several days ahead of runner time.
-  // Move the test clock beyond those fixtures so the newly recorded error is latest.
+  // Seeded errors include fixed timestamps up to the academy's next-week fixture.
+  // Move the test clock eight days forward so the newly recorded error is latest.
   await page.evaluate(() => {
     const NativeDate = Date
-    const offset = 5 * 24 * 60 * 60 * 1000
+    const offset = 8 * 24 * 60 * 60 * 1000
     class FutureDate extends NativeDate {
       constructor(...args) { super(...(args.length ? args : [NativeDate.now() + offset])) }
       static now() { return NativeDate.now() + offset }
