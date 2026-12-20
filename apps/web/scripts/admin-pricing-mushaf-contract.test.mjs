@@ -288,6 +288,7 @@ test('PR preview and its visual matrices still run when the pre-existing product
   assert.match(productionLiveWorkflow,/id: public_plans\n        if: always\(\) && steps\.wait_live\.outcome == 'success' && github\.event_name == 'workflow_run'/);
   assert.match(productionLiveWorkflow,/id: pr_preview\n        if: always\(\) && steps\.wait_live\.outcome == 'success' && github\.event_name == 'pull_request'/);
   assert.match(productionLiveWorkflow,/id: public_plans_cache\n        if: always\(\) && steps\.wait_live\.outcome == 'success' && \(github\.event_name == 'workflow_run' \|\| steps\.pr_preview\.outcome == 'success'\)/);
+  assert.match(productionLiveWorkflow,/preDeploy \? outcomes\.public_plans_cache === 'success' : outcomes\.public_plans === 'success' && outcomes\.public_plans_cache === 'success'/);
   for (const id of ['roles_390','roles_1440','role_screen_matrix','role_bottom_sheet_matrix']) {
     const step=productionLiveWorkflow.match(new RegExp('id: '+id+'\\n([\\s\\S]*?)(?=\\n      - name:)'))?.[1]||'';
     assert.match(step,/github\.event_name == 'workflow_run' \|\| steps\.pr_preview\.outcome == 'success'/,id+' follows the correct preview/production server');
