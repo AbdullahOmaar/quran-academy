@@ -243,3 +243,21 @@ test('Nusuk source comparison captures original case-study assets unchanged',()=
  assert.match(productionLiveWorkflow,/outcomes\.nusuk_reference_assets === 'success'/);
  assert.match(productionLiveWorkflow,/apps\/web\/artifacts\/nusuk-reference-comparison\//);
 });
+
+
+test('public prices survive transient RPC failures using only a short-lived cache of admin-managed results',()=>{
+ const publicSync=readFileSync(new URL('../src/lib/sync-public.ts',import.meta.url),'utf8');
+ const publicSite=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
+ const livePlans=readFileSync(new URL('live-public-plans-390-1440.mjs',import.meta.url),'utf8');
+ assert.match(publicSync,/PUBLIC_PLANS_CACHE_MAX_AGE_MS/);
+ assert.match(publicSync,/window\.localStorage/);
+ assert.match(publicSync,/readCachedPublicPlansSnapshot/);
+ assert.match(publicSync,/if\(cached\.length\)return cached/);
+ assert.match(publicSite,/readCachedPublicPlansSnapshot/);
+ assert.match(publicSite,/public-plans-stale-note/);
+ assert.match(publicSite,/45000/);
+ assert.match(livePlans,/VERIFY_PUBLIC_PLANS_CACHE/);
+ assert.match(livePlans,/rpcTransport\.blocked/);
+ assert.match(productionLiveWorkflow,/Verify public plans remain visible during transient RPC failures/);
+ assert.match(productionLiveWorkflow,/PUBLIC_PLANS_CACHE_OUTCOME/);
+});

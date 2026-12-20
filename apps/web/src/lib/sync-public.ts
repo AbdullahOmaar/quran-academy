@@ -41,8 +41,35 @@ export async function loadPublicHomeEvents():Promise<PublicHomeDailyEvent[]>{
 }
 
 export type AcademyPlan = {id:string;name:string;description:string;billingMode:'monthly'|'per_session';price:number;currency:string;sessionsIncluded:number|null;durationDays:number;services:string[];features:string[];isActive:boolean;isFeatured:boolean;sortOrder:number};
+const PUBLIC_PLANS_CACHE_PREFIX='wird:public-plans:v1:';
+const PUBLIC_PLANS_CACHE_MAX_AGE_MS=24*60*60*1000;
+type PublicPlansCacheSnapshot={plans:AcademyPlan[];savedAt:number};
+function isCachedPublicPlan(value:any):value is AcademyPlan{
+ return Boolean(value&&typeof value.id==='string'&&typeof value.name==='string'&&Number.isFinite(value.price)&&value.price>0&&typeof value.currency==='string'&&/^[A-Z]{3}$/.test(value.currency)&&Number.isFinite(value.durationDays)&&Array.isArray(value.services)&&Array.isArray(value.features));
+}
+export function readCachedPublicPlansSnapshot(academyId?:string):PublicPlansCacheSnapshot{
+ const id=academyId||readConfig()?.academyId;
+ if(!id||typeof window==='undefined')return {plans:[],savedAt:0};
+ const key=PUBLIC_PLANS_CACHE_PREFIX+id;
+ try{
+  const raw=window.localStorage.getItem(key);if(!raw)return {plans:[],savedAt:0};
+  const parsed=JSON.parse(raw),savedAt=Number(parsed?.savedAt);
+  if(!Number.isFinite(savedAt)||savedAt<=0||savedAt>Date.now()+60000||Date.now()-savedAt>PUBLIC_PLANS_CACHE_MAX_AGE_MS||!Array.isArray(parsed?.plans)){
+   window.localStorage.removeItem(key);return {plans:[],savedAt:0};
+  }
+  return {plans:parsed.plans.filter(isCachedPublicPlan),savedAt};
+ }catch{return {plans:[],savedAt:0}}
+}
+export function readCachedPublicPlans(academyId?:string):AcademyPlan[]{return readCachedPublicPlansSnapshot(academyId).plans}
+function writeCachedPublicPlans(academyId:string,plans:AcademyPlan[]):void{
+ if(typeof window==='undefined')return;
+ try{
+  const previous=readCachedPublicPlansSnapshot(academyId).savedAt;
+  window.localStorage.setItem(PUBLIC_PLANS_CACHE_PREFIX+academyId,JSON.stringify({savedAt:Math.max(Date.now(),previous+1),plans}));
+ }catch{}
+}
 async function plansRpc(c:ReturnType<typeof getClient>){
- const retryDelays=[350,750,1500];
+ const retryDelays=[500];
  for(let attempt=0;;attempt++){
   const result=await c.rpc('public_academy_plans',{p_academy_slug:'wird-academy'});
   if(!result.error||result.error.code!=='57014'||attempt>=retryDelays.length)return result;
@@ -52,14 +79,37 @@ async function plansRpc(c:ReturnType<typeof getClient>){
 export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
  const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));
  const client=getClient(config);
- if(!activeOnly){await waitForAcademyAuthSession();const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw new Error(localized('سجّل الدخول لإدارة الباقات.','Sign in to manage academy plans.'));}
- const {data,error}=activeOnly
-  ? await plansRpc(client)
-  : await client.from('plans').select('id,name,description,billing_mode,price,currency,sessions_included,duration_days,services,features,is_active,is_featured,sort_order').eq('academy_id',config.academyId).order('sort_order').order('created_at');
- if(error)throw new Error(error.message);
+ let data:any[]|null=null;
+ if(activeOnly){
+  let result:any;
+  try{result=await plansRpc(client)}
+  catch(error){
+   const cached=readCachedPublicPlansSnapshot(config.academyId).plans;
+   if(cached.length)return cached;
+   throw error;
+  }
+  if(result.error){
+   const cached=readCachedPublicPlansSnapshot(config.academyId).plans;
+   if(cached.length)return cached;
+   throw new Error(result.error.message);
+  }
+  data=result.data||[];
+ }else{
+  await waitForAcademyAuthSession();
+  const {data:authData,error:authError}=await client.auth.getUser();
+  if(authError||!authData.user)throw new Error(localized('سجّل الدخول لإدارة الباقات.','Sign in to manage academy plans.'));
+  const result=await client.from('plans').select('id,name,description,billing_mode,price,currency,sessions_included,duration_days,services,features,is_active,is_featured,sort_order').eq('academy_id',config.academyId).order('sort_order').order('created_at');
+  if(result.error)throw new Error(result.error.message);
+  data=result.data||[];
+ }
  const plans:AcademyPlan[]=(data||[]).map((p:any)=>({id:p.id,name:p.name,description:p.description||'',billingMode:p.billing_mode||'per_session',price:Number(p.price),currency:p.currency||'EGP',sessionsIncluded:p.sessions_included,durationDays:p.duration_days||30,services:Array.isArray(p.services)?p.services:[],features:Array.isArray(p.features)?p.features:[],isActive:p.is_active===undefined?true:Boolean(p.is_active),isFeatured:Boolean(p.is_featured),sortOrder:Number(p.sort_order||0)}));
  // A zero price is the unconfigured admin draft default, never a public promise of free service.
- return activeOnly?plans.filter(plan=>plan.price>0&&/^[A-Z]{3}$/.test(plan.currency)):plans;
+ if(activeOnly){
+  const publicPlans=plans.filter(plan=>plan.price>0&&/^[A-Z]{3}$/.test(plan.currency));
+  writeCachedPublicPlans(config.academyId,publicPlans);
+  return publicPlans;
+ }
+ return plans;
 }
 export async function saveAcademyPlan(input:Omit<AcademyPlan,'id'> & {id?:string}):Promise<void>{
  const config=readConfig();if(!config)throw new Error(localized('المزامنة السحابية غير مهيأة.','Cloud sync is not configured.'));

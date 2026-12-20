@@ -4,6 +4,7 @@ import path from 'node:path';
 
 const origin=process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev';
 const expectedSha=process.env.CF_PAGES_COMMIT_SHA||'';
+const verifyCacheFallback=process.env.VERIFY_PUBLIC_PLANS_CACHE==='true';
 const out=path.resolve('artifacts/live-public-plans');
 fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
@@ -12,14 +13,21 @@ page.setDefaultTimeout(12000);
 page.setDefaultNavigationTimeout(30000);
 const errors=[];
 const network={requests:[],responses:[],failures:[],consoleErrors:[]};
+const rpcTransport={requests:0,blocked:0};
+let blockPublicPlansRpc=false;
 page.on('pageerror',error=>errors.push(error.message));
 page.on('console',message=>{if(message.type()==='error')network.consoleErrors.push(message.text());});
 page.on('request',request=>{if(request.url().includes('/rpc/public_academy_plans')){const h=request.headers();network.requests.push({method:request.method(),url:request.url(),origin:h.origin||null,contentProfile:h['content-profile']||null,acceptProfile:h['accept-profile']||null,contentType:h['content-type']||null});}});
 page.on('requestfailed',request=>{if(request.url().includes('/rpc/public_academy_plans'))network.failures.push({method:request.method(),url:request.url(),failure:request.failure()?.errorText||'unknown'});});
 page.on('response',async response=>{if(response.url().includes('/rpc/public_academy_plans')){const h=await response.allHeaders();let body='';try{body=(await response.text()).slice(0,1200)}catch{}network.responses.push({method:response.request().method(),url:response.url(),status:response.status(),allowOrigin:h['access-control-allow-origin']||null,allowMethods:h['access-control-allow-methods']||null,allowHeaders:h['access-control-allow-headers']||null,contentType:h['content-type']||null,body});}});
+await page.route('**/rest/v1/rpc/public_academy_plans*',async route=>{
+ rpcTransport.requests++;
+ if(blockPublicPlansRpc){rpcTransport.blocked++;return route.abort('failed')}
+ return route.continue();
+});
 
 async function waitForPlans(){
- await page.waitForFunction(()=>document.querySelectorAll('.public-plan-card').length===3,null,{timeout:45000});
+ await page.waitForFunction(()=>document.querySelectorAll('.public-plan-card').length===3,null,{timeout:75000});
  const cards=await page.locator('.public-plan-card').evaluateAll(nodes=>nodes.map(node=>(node.innerText||'').replace(/\s+/g,' ').trim()));
  const all=cards.join(' | ');
  const required=[
@@ -39,9 +47,13 @@ async function capture(width,height,file){
  await page.setViewportSize({width,height});
  const repeatedLoads=[];
  for(let sample=1;sample<=3;sample++){
-  await page.goto(origin+'/?plans-proof='+sample,{waitUntil:'domcontentloaded'});
+  if(verifyCacheFallback&&(sample>1||rpcTransport.blocked>0))blockPublicPlansRpc=true;
+  await page.goto(origin+'/?plans-proof='+width+'-'+sample,{waitUntil:'domcontentloaded'});
   const cards=await waitForPlans();
-  repeatedLoads.push({sample,cards});
+  const expectFallback=verifyCacheFallback&&blockPublicPlansRpc;
+  if(expectFallback)await page.locator('.public-plans-stale-note').waitFor({state:'visible',timeout:12000});
+  const staleFallback=await page.locator('.public-plans-stale-note').isVisible().catch(()=>false);
+  repeatedLoads.push({sample,cards,staleFallback,rpcBlocked:rpcTransport.blocked});
  }
  const cards=repeatedLoads[repeatedLoads.length-1].cards;
  const metrics=await page.evaluate(()=>({
@@ -61,14 +73,15 @@ try{
  if(expectedSha&&version.sha!==expectedSha)throw new Error('Live /version.json SHA mismatch: expected '+expectedSha+' got '+version.sha);
  const mobile=await capture(390,844,'live-home-plans-390.png');
  const desktop=await capture(1440,900,'live-home-plans-1440.png');
- const summary={status:'passed',origin,expectedSha:expectedSha||null,version,mobile,desktop,pageErrors:errors};
+ if(verifyCacheFallback&&rpcTransport.blocked<5)throw new Error('Expected at least five blocked public-plan RPC refreshes after the first confirmed load: '+JSON.stringify(rpcTransport));
+ const summary={status:'passed',origin,expectedSha:expectedSha||null,version,mobile,desktop,pageErrors:errors,network,rpcTransport,cacheFallbackVerified:verifyCacheFallback};
  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
  console.log('LIVE ADMIN-MANAGED PLANS PASS '+JSON.stringify(summary));
 }catch(error){
  const bodyText=await page.locator('body').innerText().catch(()=> '');
  await page.screenshot({path:path.join(out,'live-plans-failure.png'),fullPage:true}).catch(()=>{});
- fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed',origin,expectedSha:expectedSha||null,error:error.message,pageErrors:errors,network,bodyText:bodyText.slice(0,6000)},null,2)+'\n');
- console.error('LIVE ADMIN-MANAGED PLANS FAIL '+JSON.stringify({error:error.message,network,bodyText:bodyText.slice(0,1200)}));
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed',origin,expectedSha:expectedSha||null,error:error.message,pageErrors:errors,network,rpcTransport,cacheFallbackVerified:verifyCacheFallback,bodyText:bodyText.slice(0,6000)},null,2)+'\n');
+ console.error('LIVE ADMIN-MANAGED PLANS FAIL '+JSON.stringify({error:error.message,network,rpcTransport,bodyText:bodyText.slice(0,1200)}));
  process.exitCode=1;
 }finally{
  await browser.close();

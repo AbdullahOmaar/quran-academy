@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { loadAcademyPlans, recordPublicHomeEvent, submitPublicInquiry } from './lib/sync'
+import { loadAcademyPlans, readCachedPublicPlansSnapshot, recordPublicHomeEvent, submitPublicInquiry } from './lib/sync'
 import { readLanguage } from './i18n'
 import { calculatePlacementAssessment, placementLevelLabel, placementQuestions, serializePlacementAssessment, type PlacementAnswers } from './lib/placement-assessment'
 
@@ -8,20 +8,32 @@ function uiText(ar:string,en:string){return readLanguage()==='en'?en:ar}
 function languageLocale(){return readLanguage()==='ar'?'ar-EG':'en-US'}
 
 export function PublicPlans(){
- const [plans,setPlans]=useState<Awaited<ReturnType<typeof loadAcademyPlans>>>([]);
- const [loading,setLoading]=useState(true),[unavailable,setUnavailable]=useState(false);
+ const [initialCache] = useState(()=>readCachedPublicPlansSnapshot());
+ const [plans,setPlans]=useState<Awaited<ReturnType<typeof loadAcademyPlans>>>(initialCache.plans);
+ const [loading,setLoading]=useState(initialCache.plans.length===0),[unavailable,setUnavailable]=useState(false),[stale,setStale]=useState(false);
  const [reloadToken,setReloadToken]=useState(0);
  useEffect(()=>{
   let active=true,settled=false;
-  setLoading(true);setUnavailable(false);
-  const timeout=window.setTimeout(()=>{if(active&&!settled){setLoading(false);setUnavailable(true)}},20000);
-  void loadAcademyPlans(true).then(rows=>{settled=true;if(active){setPlans(rows);setUnavailable(false)}})
-   .catch(()=>{settled=true;if(active){setPlans([]);setUnavailable(true)}})
-   .finally(()=>{if(active)setLoading(false);window.clearTimeout(timeout)});
+  const cacheAtStart=readCachedPublicPlansSnapshot(),hasCached=cacheAtStart.plans.length>0;
+  if(!hasCached)setLoading(true);
+  setUnavailable(false);
+  const timeout=window.setTimeout(()=>{if(active&&!settled&&!hasCached){setLoading(false);setUnavailable(true)}},45000);
+  void loadAcademyPlans(true).then(rows=>{
+   settled=true;
+   const refreshed=readCachedPublicPlansSnapshot();
+   if(active){setPlans(rows);setUnavailable(false);setStale(hasCached&&refreshed.savedAt<=cacheAtStart.savedAt)}
+  }).catch(()=>{
+   settled=true;
+   if(active){
+    if(hasCached){setPlans(cacheAtStart.plans);setUnavailable(false);setStale(true)}
+    else{setPlans([]);setUnavailable(true)}
+   }
+  }).finally(()=>{if(active&&!hasCached)setLoading(false);window.clearTimeout(timeout)});
   return()=>{active=false;window.clearTimeout(timeout)};
  },[reloadToken]);
  return <section className="public-plans-section"><div className="wrap"><div className="public-plans-heading"><span className="eyebrow">{uiText('مسارات تناسب رحلتك','Plans for your journey')}</span><h2>{uiText('اختر باقتك مع القرآن','Choose your Quran learning plan')}</h2><p>{uiText('الباقات والأسعار المعروضة تُدار مباشرة من الأكاديمية.','Plans and prices are managed directly by the academy.')}</p></div>
-  {loading?<div className="public-plans-empty" role="status">{uiText('جارٍ تحميل الباقات…','Loading plans…')}</div>:plans.length?<div className="public-plans-grid">{plans.map(plan=><article className={plan.isFeatured?'public-plan-card featured':'public-plan-card'} key={plan.id} onClick={()=>void recordPublicHomeEvent('plan_interaction')}><span className="public-plan-kicker">{plan.isFeatured?uiText('باقة مميزة','Featured plan'):uiText('باقة تعليمية','Learning plan')}</span><h3>{plan.name}</h3><p>{plan.description}</p><strong>{plan.price.toLocaleString(languageLocale())} {plan.currency}</strong><small>{plan.sessionsIncluded===null?uiText('حصص غير محدودة', 'Unlimited sessions'):`${plan.sessionsIncluded} ${uiText('حصة','sessions')}`} · {plan.durationDays} {uiText('يوم','days')}</small><ul>{[...plan.services,...plan.features].slice(0,6).map((item,index)=><li key={index}>{item}</li>)}</ul><a className="plain-link" href="#placement-request" onClick={event=>{event.stopPropagation();void recordPublicHomeEvent('plan_interaction')}}>{uiText('اسأل عن الباقة','Ask about this plan')}</a></article>)}</div>:<div className="public-plans-empty"><b>{unavailable?uiText('الباقات قيد التحديث','Plans are being updated'):uiText('الباقات قريبًا','Plans coming soon')}</b><p>{uiText('تواصل معنا لمعرفة المسارات المتاحة حاليًا.','Contact the academy to learn about currently available paths.')}</p>{unavailable&&<button className="btn outline" type="button" onClick={()=>{setPlans([]);setLoading(true);setUnavailable(false);setReloadToken(value=>value+1)}}>{uiText('إعادة المحاولة','Try again')}</button>}<a className="btn outline" href="#placement-request">{uiText('اطلب التواصل','Request contact')}</a></div>}
+  {stale&&<p className="public-plans-stale-note" role="status">{uiText('نعرض آخر الأسعار المؤكدة مؤقتًا؛ سنحدّثها تلقائيًا عند استقرار الاتصال.','Showing the last confirmed prices; they refresh automatically when the connection recovers.')}</p>}
+  {loading?<div className="public-plans-empty" role="status">{uiText('جارٍ تحميل الباقات…','Loading plans…')}</div>:plans.length?<div className="public-plans-grid">{plans.map(plan=><article className={plan.isFeatured?'public-plan-card featured':'public-plan-card'} key={plan.id} onClick={()=>void recordPublicHomeEvent('plan_interaction')}><span className="public-plan-kicker">{plan.isFeatured?uiText('باقة مميزة','Featured plan'):uiText('باقة تعليمية','Learning plan')}</span><h3>{plan.name}</h3><p>{plan.description}</p><strong>{plan.price.toLocaleString(languageLocale())} {plan.currency}</strong><small>{plan.sessionsIncluded===null?uiText('حصص غير محدودة', 'Unlimited sessions'):`${plan.sessionsIncluded} ${uiText('حصة','sessions')}`} · {plan.durationDays} {uiText('يوم','days')}</small><ul>{[...plan.services,...plan.features].slice(0,6).map((item,index)=><li key={index}>{item}</li>)}</ul><a className="plain-link" href="#placement-request" onClick={event=>{event.stopPropagation();void recordPublicHomeEvent('plan_interaction')}}>{uiText('اسأل عن الباقة','Ask about this plan')}</a></article>)}</div>:<div className="public-plans-empty"><b>{unavailable?uiText('الباقات قيد التحديث','Plans are being updated'):uiText('الباقات قريبًا','Plans coming soon')}</b><p>{uiText('تواصل معنا لمعرفة المسارات المتاحة حاليًا.','Contact the academy to learn about currently available paths.')}</p>{unavailable&&<button className="btn outline" type="button" onClick={()=>{setLoading(true);setUnavailable(false);setReloadToken(value=>value+1)}}>{uiText('إعادة المحاولة','Try again')}</button>}<a className="btn outline" href="#placement-request">{uiText('اطلب التواصل','Request contact')}</a></div>}
  </div></section>
 }
 export function PublicInquirySection(){
