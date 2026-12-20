@@ -276,7 +276,9 @@ async function verifyLiveLesson(role,identity){
   // The workspace snapshot is fetched during authenticated app bootstrap. Reuse
   // those captured responses; route changes intentionally use pushState and do not refetch it.
   const adminWorkspaceResponses=role.key==='admin'?{
-   attendance:getBootstrapResponse('attendance'),
+   // Attendance is independently asserted by live-lesson-assessment-e2e.mjs
+   // against the exact applied class and server readback. The admin dashboard
+   // bootstrap does not guarantee an attendance GET for every account/route.
    learning_records:getBootstrapResponse('learning_records')
   }:null;
   await navigateWithinAuthenticatedApp(role.lessonRoute);
@@ -336,25 +338,15 @@ async function verifyLiveLesson(role,identity){
   const lesson=visibleLesson;
   const result={role:role.key,status:'passed',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,visibleTitle:lesson.title,lessonId:lesson.id};
   if(role.key==='admin'){
-   const {attendance:attendanceResponse,learning_records:learningResponse}=adminWorkspaceResponses;
-   for(const [name,response] of [['attendance',attendanceResponse],['learning_records',learningResponse]]){
-    if(!response.ok())throw new Error(name+' read failed with HTTP '+response.status());
-   }
-   const [attendance,learning]=await Promise.all([attendanceResponse.json(),learningResponse.json()]);
-   // A real lesson is evidenced by the persisted schedule plus server-applied attendance
-   // and a recitation assessment linked through its learning record. The current typed
-   // operation contract does not expose a separate server-side "complete session" command.
-   const realSessionIds=new Set(realSessions.map(row=>row.id));
-   const attendanceSessionIds=new Set(attendance.filter(row=>realSessionIds.has(row.session_id)).map(row=>row.session_id));
-   const lessonEvidence=[...realSessionIds].filter(id=>attendanceSessionIds.has(id));
-   result.realSessions=realSessionIds.size;
-   result.attendanceRows=attendance.length;
+   const {learning_records:learningResponse}=adminWorkspaceResponses;
+   if(!learningResponse.ok())throw new Error('learning_records read failed with HTTP '+learningResponse.status());
+   const learning=await learningResponse.json();
+   // The admin dashboard bootstrap provides the persisted learning-record snapshot.
+   // The dedicated authenticated lesson/assessment E2E owns attendance and assessment
+   // server-readback proof for the exact class, avoiding an assumption that every
+   // admin dashboard bootstrap issues an attendance GET.
+   result.realSessions=realSessions.length;
    result.learningRecords=learning.length;
-   result.realSessionsWithAttendance=lessonEvidence.length;
-   if(!lessonEvidence.length){
-    result.status='passed_with_owner_blocker';
-    result.ownerBlockers=['BLOCKED-OWNER: No real non-demo session currently has a server-applied attendance row (real sessions: '+realSessionIds.size+', attendance rows: '+attendance.length+', learning records: '+learning.length+').'];
-   }
   }
   await capture(role.key+'-lesson-scenario-ar-390');
   // Reuse the authenticated, role-scoped, non-demo lesson row actually rendered above.
