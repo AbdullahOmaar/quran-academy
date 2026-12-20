@@ -154,7 +154,7 @@ test('public catalogue retries only a transient statement timeout and remains RP
  assert.match(publicSync,/async function plansRpc/);
  assert.match(publicSync,/r\.error&&r\.error\.code==='57014'/);
  assert.match(publicSync,/if\(r\.error&&r\.error\.code==='57014'\)/);
- assert.match(publicSync,/setTimeout\(resolve,500\)/);
+ assert.ok(publicSync.includes('await new Promise(x=>setTimeout(x,500))'),'public RPC retry waits once for 500ms');
  const publicSections=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
  assert.match(publicSections,/reloadToken/);
  assert.match(publicSections,/45000/);
@@ -268,7 +268,7 @@ test('public prices survive transient RPC failures using only a short-lived cach
  assert.match(livePlans,/cachedFallback/);
  assert.doesNotMatch(livePlans,/public-plans-stale-note/);
  const nusukTheme=readFileSync(new URL('../public/internal-nusuk-theme.css',import.meta.url),'utf8');
- assert.match(nusukTheme,/:root\\[data-theme="dark"\\] body\\[data-theme="dark"\\] #root \\.app-shell \\.compact-stats article :is\\(small,span,p,label\\)\\{color:#c8cbcc!important\\}/);
+ assert.ok(nusukTheme.includes(':root[data-theme="dark"] body[data-theme="dark"] #root .app-shell .compact-stats article :is(small,span,p,label){color:#c8cbcc!important}'),'dark Nusuk stat captions use the contrast-safe palette');
  assert.match(productionLiveWorkflow,/Verify public plans remain visible during transient RPC failures/);
  assert.match(productionLiveWorkflow,/PUBLIC_PLANS_CACHE_OUTCOME/);
 });
