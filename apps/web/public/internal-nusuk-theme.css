@@ -12,7 +12,7 @@
 :root[data-theme="dark"] .app-shell{
  --card-bg:#3c4044;--card-bg-raised:#484c50;--card-border:#555b60;
  --card-text:#f8f6f0;--card-muted:#c8cbcc;--card-soft:#2a2f33;
- --card-hover:#454a4e;--gold:#c8a070;--teal:#78a98b;--accent:#c8a070;
+ --card-hover:#454a4e;--gold:#c8a070;--teal:#8cb99a;--accent:#d0aa76;
  --ui-ink:var(--card-text);--ui-muted:var(--card-muted);
  --ui-border:var(--card-border);--ui-surface:var(--card-bg);
  --ui-soft:var(--card-soft);background:#1a1e22!important;color:var(--card-text)
