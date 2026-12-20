@@ -35,14 +35,14 @@ async function login(role){
  await page.locator('.login-card input[type="password"]').fill(password);
  // The workspace's authoritative directory RPC returns person_id and user_id together.
  // Match the exact authenticated subject; never assume the first visible student/teacher row is this account.
- const personPromise=role==='admin'?null:page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/academy_visible_people')&&r.request().method()==='POST',{timeout:45000}).catch(()=>null);
+ const personPromise=role==='admin'?null:page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/academy_visible_people')&&r.request().method()==='POST',{timeout:60000}).catch(()=>null);
  const authRequests=[],authResponses=[],failedAuthRequests=[],apiResponses=[];
  const onRequest=request=>{if(request.url().includes('/auth/v1/token')&&request.method()==='POST')authRequests.push(request.url().split('?')[0])};
  const onRequestFailed=request=>{if(request.url().includes('/auth/v1/token'))failedAuthRequests.push(request.failure()?.errorText||'request failed')};
  const onResponse=response=>{
   const pathname=new URL(response.url()).pathname;
   if(pathname.includes('/auth/v1/token'))authResponses.push({status:response.status(),path:pathname});
-  else if(/^\\/rest\\/v1\\/(profiles|academy_memberships|students|teachers|rpc\\/academy_visible_people)/.test(pathname))apiResponses.push({status:response.status(),path:pathname});
+  else if(['/rest/v1/profiles','/rest/v1/academy_memberships','/rest/v1/students','/rest/v1/teachers','/rest/v1/rpc/academy_visible_people'].some(prefix=>pathname.startsWith(prefix)))apiResponses.push({status:response.status(),path:pathname});
  };
  page.on('request',onRequest);page.on('requestfailed',onRequestFailed);page.on('response',onResponse);
  const authPromise=page.waitForResponse(r=>r.url().includes('/auth/v1/token')&&r.request().method()==='POST',{timeout:60000}).catch(()=>null);
