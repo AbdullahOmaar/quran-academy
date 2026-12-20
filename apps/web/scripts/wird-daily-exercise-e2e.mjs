@@ -40,7 +40,7 @@ async function openLearning(role) {
     history.pushState({}, '', target)
     window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
   }, '/' + role + '/learning')
-  await page.getByRole('heading', { name: /مسارات التعلّم|Learning paths/ }).waitFor({ state: 'visible' })
+  await page.getByRole('heading', { name: /المسابقات والصوتيات والواجبات والتقارير|Contests, recitations, assignments & reports/ }).waitFor({ state: 'visible' })
   await page.getByRole('heading', { name: /حلقة التعلّم|Learning loop/ }).waitFor({ state: 'visible' })
 }
 async function inspectSheet(sheet, name, requireInternalScroll = false) {
