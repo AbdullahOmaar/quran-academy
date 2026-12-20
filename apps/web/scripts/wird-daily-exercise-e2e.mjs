@@ -153,7 +153,22 @@ try {
 
   const daily = page.locator('section').filter({ has: page.getByRole('heading', { name: 'تمرين اليوم' }) }).first()
   await daily.locator('select').selectOption('s1')
-  await daily.getByText('الآية 6').waitFor({ state: 'visible' })
+  await page.waitForFunction(() => {
+    const section = [...document.querySelectorAll('section')].find(item => item.querySelector('h2')?.textContent?.trim() === 'تمرين اليوم')
+    return Boolean(section && /الآية\\s*6/.test(section.innerText))
+  }, null, { timeout: 12000 }).catch(async error => {
+    const diagnostic = await page.evaluate(() => {
+      const section = [...document.querySelectorAll('section')].find(item => item.querySelector('h2')?.textContent?.trim() === 'تمرين اليوم')
+      const saved = JSON.parse(localStorage.getItem('ward-learning-loop-v2') || '{}')
+      return {
+        dailyText: section?.innerText || null,
+        dailySelect: section?.querySelector('select')?.value || null,
+        assessments: (saved.data?.assessments || []).map(item => ({ id: item.id, studentId: item.studentId })),
+        latestErrors: (saved.data?.errors || []).slice(0, 5).map(item => ({ id: item.id, assessmentId: item.assessmentId, surahId: item.surahId, ayahNumber: item.ayahNumber, createdAt: item.createdAt, correctionPlan: item.correctionPlan }))
+      }
+    })
+    throw new Error('Daily exercise did not render the newly recorded latest error suggestion: ' + JSON.stringify(diagnostic) + '; ' + error.message)
+  })
   await daily.getByRole('button', { name: 'مراجعة التمرين واعتماده' }).click()
   let exerciseSheet = page.locator('details.form-disclosure[data-os223-presentation="sheet"][open]').filter({ hasText: 'مراجعة التمرين اليومي' }).last()
   await inspectSheet(exerciseSheet, 'Teacher daily exercise approval')
