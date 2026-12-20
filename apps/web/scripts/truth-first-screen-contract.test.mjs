@@ -6,7 +6,7 @@ import test from 'node:test';
 const read = (relative) => readFileSync(new URL(relative, import.meta.url), 'utf8');
 const app = read('../src/App.tsx')+'\n'+read('../src/lib/academy-model.ts')+'\n'+read('../src/lib/session-utils.ts')+'\n'+read('../src/PublicSiteSections.tsx');
 const sync = read('../src/lib/sync.tsx');
-const styles = readStyleSource();
+const styles = readStyleSource();\nconst nusukTheme = read('../public/internal-nusuk-theme.css');
 const notificationBadge = read('../src/lib/notification-badge.ts');
 const plansAdmin = read('../src/PlansAdmin.tsx');
 const secretPreflight = read('./live-demo-secrets-preflight.mjs');
