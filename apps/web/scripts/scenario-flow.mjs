@@ -323,7 +323,7 @@ try{
   if(badgeCount>1)throw new Error('Notification bell must render only one small unread dot');
   if(badgeCount===0&&!/^(الإشعارات|Notifications)$/.test(bellLabel))throw new Error('Without unread notifications the bell must use its neutral accessible label: '+bellLabel);
   if(badgeCount===1){
-    const expectedLabel=page.locator('html').getAttribute('lang').then(lang=>lang==='en'?/^Unread notifications:\\s*\\d+$/.test(bellLabel):/^الإشعارات غير المقروءة:\\s*[\\d٠-٩]+$/.test(bellLabel));
+    const expectedLabel=page.locator('html').getAttribute('lang').then(lang=>lang==='en'?/^Unread notifications:\s*\d+$/.test(bellLabel):/^الإشعارات غير المقروءة:\s*[\d٠-٩]+$/.test(bellLabel));
     if(!(await expectedLabel))throw new Error('Gold unread dot must be backed by a count-bearing accessible label: '+bellLabel);
   }
   const controlOrder=await header.locator('.top-actions').evaluate(el=>['.top-avatar-button','.notification-wrap','.top-translate-toggle'].map(sel=>[...el.children].indexOf(el.querySelector(sel))));
