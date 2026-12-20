@@ -91,3 +91,9 @@ The next exact build exposed one TypeScript reference left in `loadAcademyPlans(
 ## Follow-up validate diagnosis — 2026-12-20
 - The narrowed retry change brought the initial JavaScript bundle below the existing gzip cap; CI advanced to `npm run check`.
 - The next exact-head failure was `bottom-sheet-contract.test.mjs:93`: the test still searched for canonical admin plan table reads/writes in `sync-public.ts`. Those admin-only methods had already been correctly extracted into `sync-public-admin.ts`; update the contract to inspect that module. This is a stale source-path assertion, not a data/schema failure.
+
+
+## Live production package outage diagnosis — 2026-12-20
+- On PR head `2caab065`, the exact-production readiness capture showed `temporarily_unavailable` and zero plan cards at both 390px and 1440px. The dedicated live-plan step then timed out after 75 seconds. Its evidence contained exactly one `public_academy_plans` request, no response and no request-failure event; the page remained in `الباقات قيد التحديث`. This proves the request hung rather than returning a handled SQLSTATE or HTTP response.
+- Add a bounded 10-second timeout around the RPC, retry once after 500ms on a rejected/hung fetch, and retain one retry for SQLSTATE `57014`/HTTP 5xx. If both attempts fail, the existing short-lived admin-managed cache remains the fallback; no static package values are introduced.
+- Extend the Playwright live-plan proof to abort the very first RPC before any cache exists, then require the automatic retry to render all three admin-managed cards. Keep subsequent blocked-refresh checks to prove the cached cards persist. Run the proof against the production origin as well as the PR preview.
