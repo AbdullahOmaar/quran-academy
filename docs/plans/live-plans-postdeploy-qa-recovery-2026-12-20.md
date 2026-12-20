@@ -17,7 +17,7 @@ Restore a reliable post-deploy QA path for the Nusuk internal batch and harden t
    - Add this follow-up branch to the PR pre-deploy allowlist so the exact PR preview runs the full demo-only role/Bottom Sheet matrix.
    - Preserve post-deploy authenticated checks and the owner-managed credential blocker semantics.
 2. `apps/web/src/lib/sync-public.ts`
-   - Add one bounded retry for transient public plans RPC timeout (SQLSTATE 57014 / transient gateway failure) only; preserve the same RPC and admin-managed source.
+   - Add at most three bounded attempts for transient public plans RPC timeout (SQLSTATE 57014 / HTTP 500 gateway failure) only; preserve the same RPC and admin-managed source.
 3. `apps/web/src/PublicSiteSections.tsx`
    - Keep the approved homepage markup/design and dynamic cards.
    - Make the loading-to-unavailable timeout explicit and resilient while a bounded retry is in progress; never hardcode prices or hide the admin source.
