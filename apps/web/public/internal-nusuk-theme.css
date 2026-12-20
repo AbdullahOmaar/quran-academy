@@ -46,3 +46,11 @@
 
 .app-shell .journal-card :is(p,small,span,label){color:var(--card-muted)!important}
 .app-shell .journal-card :is(.status,.rating,.positive){color:var(--teal)!important}
+:root:not([data-theme="dark"]) .app-shell .journal-card :is(.journal-date,h3 small,p){color:#52645a!important}
+:root:not([data-theme="dark"]) .app-shell .journal-card .status.done{color:#35624c!important}
+:root:not([data-theme="dark"]) .app-shell .journal-card .homework{color:#426b55!important;background:#f4f7f1!important}
+:root:not([data-theme="dark"]) .app-shell .journal-card .homework b{color:#315d45!important}
+:root[data-theme="dark"] .app-shell .journal-card :is(.journal-date,h3 small,p){color:#c8cbcc!important}
+:root[data-theme="dark"] .app-shell .journal-card .status.done{background:#3b4b42!important;color:#f8f6f0!important;border-color:#607568!important}
+:root[data-theme="dark"] .app-shell .journal-card .homework{background:#2a2f33!important;color:#c8cbcc!important;border-color:#555b60!important}
+:root[data-theme="dark"] .app-shell .journal-card .homework b{color:#d0aa76!important}
