@@ -153,8 +153,11 @@ test('public catalogue retries only a transient statement timeout and remains RP
  const publicSync=readFileSync(new URL('../src/lib/sync-public.ts',import.meta.url),'utf8');
  assert.match(publicSync,/async function plansRpc/);
  assert.match(publicSync,/r\.error&&r\.error\.code==='57014'/);
- assert.match(publicSync,/if\(r\.error&&r\.error\.code==='57014'\)/);
+ assert.match(publicSync,/Promise\.race/);
+ assert.match(publicSync,/setTimeout\(\(\)=>reject\(Error\('timeout'\)\),10000\)/);
+ assert.match(publicSync,/r\.error\.status>=500/);
  assert.ok(publicSync.includes('await new Promise(x=>setTimeout(x,500))'),'public RPC retry waits once for 500ms');
+ assert.match(publicSync,/catch\{await new Promise\(x=>setTimeout\(x,500\)\);return request\(\)\}/);
  const publicSections=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
  assert.match(publicSections,/reloadToken/);
  assert.match(publicSections,/45000/);
@@ -258,8 +261,8 @@ test('public prices survive transient RPC failures using only a short-lived cach
  assert.match(adminSync,/export async function assignAcademyPlan/);
  assert.match(plansAdmin,/from '\.\/lib\/sync-public-admin'/);
  assert.match(publicSync,/if\(cached\.length\)return cached/);
- assert.match(publicSync,/if\(r\.error&&r\.error\.code==='57014'\)/);
- assert.doesNotMatch(publicSync,/Number\(\(r\.error as any\)\.status\)>=500/);
+ assert.match(publicSync,/Promise\.race/);
+ assert.match(publicSync,/r\.error\.status>=500/);
  assert.match(publicSite,/loadAcademyPlans\(true\)/);
  assert.match(publicSite,/45000/);
  assert.match(publicSite,/Plans are being updated/);
