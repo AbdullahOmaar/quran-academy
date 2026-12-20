@@ -115,7 +115,7 @@ async function inspect(page,theme,width){
   const raw=[...document.querySelectorAll('[role="alert"],.error-message,.login-error')].filter(visible).map(e=>(e.innerText||'').trim()).filter(Boolean);
   const measure=selector=>{const el=document.querySelector(selector);if(!el||!visible(el))return null;const s=getComputedStyle(el),r=el.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom,padding:s.padding,paddingInlineStart:s.paddingInlineStart,paddingInlineEnd:s.paddingInlineEnd,gap:s.gap,borderRadius:s.borderRadius,borderWidth:s.borderWidth,fontSize:s.fontSize,fontWeight:s.fontWeight,color:s.color,background:s.backgroundColor};};
   const icon=selector=>{const el=document.querySelector(selector);if(!el||!visible(el))return null;const s=getComputedStyle(el),r=el.getBoundingClientRect();return {width:r.width,height:r.height,strokeWidth:s.strokeWidth,color:s.color};};
-  const geometry={appBar:measure('.app-topbar'),avatar:measure('.top-avatar-button'),topActions:measure('.app-topbar .top-actions'),main:measure('.app-main'),content:measure('.dashboard-content'),overview:measure('.overview-compact'),heroCard:measure('.compact-focus'),regularCard:measure('.compact-card'),primaryButton:measure('.btn.primary'),bottomNav:measure('.mobile-bottom-nav'),bottomNavItem:measure('.mobile-bottom-nav a'),bottomNavIcon:icon('.mobile-bottom-nav a svg'),appBarBell:icon('.app-topbar .notification-wrap .top-icon'),appBarTranslate:icon('.app-topbar .top-translate-toggle'),sheet:measure('details.form-disclosure[open][data-os223-presentation="sheet"]'),form:measure('details.form-disclosure[open][data-os223-presentation="sheet"]>form')};
+  const geometry={appBar:measure('.app-topbar'),avatar:measure('.top-avatar-button'),topActions:measure('.app-topbar .top-actions'),main:measure('.app-main'),content:measure('.dashboard-content'),overview:measure('.overview-compact'),heroCard:measure('.compact-focus'),regularCard:measure('.compact-card:not(.compact-focus)'),primaryButton:measure('.btn.primary:not(.small),.compact-join,.compact-focus .session-control-btn'),bottomNav:measure('.mobile-bottom-nav'),bottomNavItem:measure('.mobile-bottom-nav a'),bottomNavIcon:icon('.mobile-bottom-nav a svg'),appBarBell:measure('.app-topbar .notification-wrap .top-icon'),appBarTranslate:measure('.app-topbar .top-translate-toggle'),appBarBellIcon:icon('.app-topbar .notification-wrap .top-icon svg'),appBarTranslateIcon:icon('.app-topbar .top-translate-toggle svg'),heroTitle:measure('.compact-heading h1,.dash-title h1'),cardTitle:measure('.compact-card-head h2,.panel h3'),sectionTitle:measure('.compact-heading h2,.section-title,.panel-head h3'),bodyCopy:measure('.compact-card p,.panel p'),secondaryCopy:measure('.compact-card small,.panel small'),bottomNavLabel:measure('.mobile-bottom-nav a span'),notificationDot:measure('.app-topbar .notification-wrap .notification-dot'),paginationDot:measure('.swiper-pagination-bullet,.carousel-dot,.pagination-dot'),cardIcon:measure('.achievement-icon'),sheet:measure('details.form-disclosure[open][data-os223-presentation="sheet"]'),form:measure('details.form-disclosure[open][data-os223-presentation="sheet"]>form')};
   return {theme,width,rootTheme,bodyTheme,shellBackground:shellStyle?.backgroundColor||null,geometry,
    shellColor:shellStyle?.color||null,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
    cards,topbarBackground:topbarStyle?.backgroundColor||null,topbarGreetingColor,topbarUsernameColor,
@@ -131,11 +131,12 @@ async function inspect(page,theme,width){
 async function validateMetrics(metrics,theme,viewport,role,site){
  const item={site,theme,viewport:viewport.name,role:role.key,metrics};
  if(metrics.rootTheme!==theme||metrics.bodyTheme!==theme||metrics.documentWidth>viewport.width||metrics.bodyWidth>viewport.width||metrics.alerts.some(x=>/supabase|postgres|stack trace|exception|internal server error/i.test(x)))throw new Error('Theme/responsive/raw-error check failed: '+JSON.stringify(item));
- if(metrics.shellBackground!==(theme==='dark'?'rgb(26, 30, 34)':'rgb(252, 252, 252)'))throw new Error('Nusuk shell surface mismatch: '+JSON.stringify(item));
- if(metrics.topbarBackground!=='rgb(26, 30, 34)'||metrics.topbarGreetingColor!=='rgb(248, 246, 240)'||metrics.topbarUsernameColor!=='rgb(248, 246, 240)'||metrics.topbarGreetingContrast<4.5||(viewport.width===390&&metrics.selectedNavColor&&(metrics.selectedNavContrast<4.5||metrics.selectedNavLabelContrast<4.5)))throw new Error('Nusuk app bar / selected navigation contrast mismatch: '+JSON.stringify(item));
+ const expectedShell=theme==='dark'?'rgb(26, 29, 34)':'rgb(254, 237, 205)';
+ if(metrics.shellBackground!==expectedShell)throw new Error('Nusuk shell surface mismatch: '+JSON.stringify({item,expectedShell}));
+ if(metrics.topbarBackground!=='rgb(26, 29, 34)'||metrics.topbarGreetingColor!=='rgb(248, 246, 240)'||metrics.topbarUsernameColor!=='rgb(248, 246, 240)'||metrics.topbarGreetingContrast<4.5||(viewport.width===390&&metrics.selectedNavColor&&(metrics.selectedNavContrast<4.5||metrics.selectedNavLabelContrast<4.5)))throw new Error('Nusuk app bar / selected navigation contrast mismatch: '+JSON.stringify(item));
  if(viewport.width===390&&!metrics.navVisible)throw new Error('Persistent bottom navigation missing in '+theme+' theme.');
  if(viewport.width===390&&metrics.selectedNavLabelColor&&metrics.selectedNavLabelColor!==(theme==='dark'?'rgb(208, 170, 118)':'rgb(116, 86, 47)'))throw new Error('Nusuk selected navigation label color mismatch: '+JSON.stringify(item));
- if(metrics.topTranslateColor!=='rgb(200, 160, 112)'||metrics.bellColor!=='rgb(200, 160, 112)')throw new Error('Nusuk app-bar icons must use measured gold: '+JSON.stringify(item));
+ if(metrics.topTranslateColor!=='rgb(180, 146, 100)'||metrics.bellColor!=='rgb(180, 146, 100)')throw new Error('Nusuk app-bar icons must use measured gold: '+JSON.stringify(item));
  if(theme==='dark'){
   const brightCard=metrics.cards.find(card=>card.luminance!==null&&card.luminance>.18);
   if(brightCard)throw new Error('Dark workspace contains a light/white card surface: '+JSON.stringify({item,brightCard}));
@@ -143,16 +144,49 @@ async function validateMetrics(metrics,theme,viewport,role,site){
   if(lowContrast.length)throw new Error('Dark workspace text contrast below 4.5:1: '+JSON.stringify({item,lowContrast:lowContrast.slice(0,12)}));
  }
  if(theme==='light'){
-  const darkCard=metrics.cards.find(card=>card.luminance!==null&&card.luminance<.88&&!String(card.selector).includes('app-topbar'));
+  const darkCard=metrics.cards.find(card=>card.luminance!==null&&card.luminance<.78&&!String(card.selector).includes('app-topbar'));
   if(darkCard)throw new Error('Light workspace contains an unintended dark card: '+JSON.stringify({item,darkCard}));
   const lowContrast=metrics.cards.flatMap(card=>card.texts.filter(t=>t.contrast>0&&t.contrast<4.5).map(t=>({card:card.selector,...t})));
   if(lowContrast.length)throw new Error('Light workspace text contrast below 4.5:1: '+JSON.stringify({item,lowContrast:lowContrast.slice(0,12)}));
  }
+ if(site==='candidate'&&viewport.width===390){
+  const g=metrics.geometry||{},bad=[];
+  const check=(name,actual,min,max)=>{if(actual!==null&&actual!==undefined&&(actual<min||actual>max))bad.push({name,actual,expected:min===max?min:[min,max]});};
+  const px=value=>value?Number.parseFloat(value):null;
+  check('page side padding',px(g.content?.paddingInlineStart),19.5,20.5);
+  check('card gap',px(g.overview?.gap),11.5,12.5);
+  check('hero card radius',px(g.heroCard?.borderRadius),19.5,20.5);
+  check('hero card padding',px(g.heroCard?.padding),19.5,20.5);
+  check('regular card radius',px(g.regularCard?.borderRadius),15.5,16.5);
+  check('regular card padding',px(g.regularCard?.padding),15.5,16.5);
+  check('app bar height',px(g.appBar?.height),55.5,56.5);
+  check('profile avatar width',px(g.avatar?.width),39.5,40.5);
+  check('profile avatar height',px(g.avatar?.height),39.5,40.5);
+  check('app bar action gap',px(g.topActions?.gap),15.5,16.5);
+  check('bottom bar height',px(g.bottomNav?.height),63.5,88);
+  check('bottom nav icon',px(g.bottomNavIcon?.width),23.5,24.5);
+  check('bottom nav label',px(g.bottomNavLabel?.fontSize),11.5,12.5);
+  check('bell touch target width',px(g.appBarBell?.width),43.5,44.5);
+  check('bell touch target height',px(g.appBarBell?.height),43.5,44.5);
+  check('translate touch target width',px(g.appBarTranslate?.width),43.5,44.5);
+  check('translate touch target height',px(g.appBarTranslate?.height),43.5,44.5);
+  check('primary button height',px(g.primaryButton?.height),44,48);
+  check('primary button font size',px(g.primaryButton?.fontSize),15.5,16.5);
+  check('notification dot',px(g.notificationDot?.width),7.5,8.5);
+  check('hero title font',px(g.heroTitle?.fontSize),28,32);
+  check('card title font',px(g.cardTitle?.fontSize),19.5,20.5);
+  check('section title font',px(g.sectionTitle?.fontSize),17.5,18.5);
+  check('body copy font',px(g.bodyCopy?.fontSize),15,16);
+  check('secondary copy font',px(g.secondaryCopy?.fontSize),13,14);
+  if(bad.length)throw new Error('Nusuk 390px geometry/type mismatch: '+JSON.stringify({site,role:role.key,theme,route:metrics.width,bad,geometry:g}));
+ }
 }
 async function captureComparison(baselinePath,candidatePath,filename,role,theme,routeLabel){
  const baseline=fs.readFileSync(baselinePath).toString('base64'),candidate=fs.readFileSync(candidatePath).toString('base64');
- const page=await browser.newPage({viewport:{width:820,height:900},deviceScaleFactor:1});
- await page.setContent('<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;padding:10px;background:#ece8df;color:#252729;font:12px Arial,sans-serif}.meta{display:flex;justify-content:space-between;gap:8px;padding:0 4px 8px;font-weight:700}.grid{display:grid;grid-template-columns:390px 390px;gap:10px}.pane{background:#fff;border:1px solid #d9d2c5;border-radius:8px;padding:5px}.pane img{display:block;width:100%;height:auto}.caption{padding:4px 2px;color:#5b625b;font-size:11px}</style></head><body><div class="meta"><span>'+role+' · '+theme+' · '+routeLabel+'</span><span>390px live baseline ← → candidate</span></div><main class="grid"><section class="pane"><div class="caption">PRODUCTION BASELINE</div><img src="data:image/png;base64,'+baseline+'" /></section><section class="pane"><div class="caption">PR CANDIDATE</div><img src="data:image/png;base64,'+candidate+'" /></section></main></body></html>',{waitUntil:'load'});
+ const referencePath=path.join(out,'nusuk-reference-'+theme+'-390.png');
+ const reference=fs.readFileSync(referencePath).toString('base64');
+ const page=await browser.newPage({viewport:{width:1200,height:900},deviceScaleFactor:1});
+ await page.setContent('<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;padding:10px;background:#ece8df;color:#252729;font:12px Arial,sans-serif}.meta{display:flex;justify-content:space-between;gap:8px;padding:0 4px 8px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(3,390px);gap:10px}.pane{background:#fff;border:1px solid #d9d2c5;border-radius:8px;padding:5px}.pane img{display:block;width:100%;height:auto}.caption{padding:4px 2px;color:#5b625b;font-size:11px}</style></head><body><div class="meta"><span>'+role+' · '+theme+' · '+routeLabel+'</span><span>390px Nusuk reference ← → production baseline ← → PR candidate</span></div><main class="grid"><section class="pane"><div class="caption">NUSUK REFERENCE — '+theme.toUpperCase()+'</div><img src="data:image/png;base64,'+reference+'" /></section><section class="pane"><div class="caption">PRODUCTION BASELINE</div><img src="data:image/png;base64,'+baseline+'" /></section><section class="pane"><div class="caption">PR CANDIDATE</div><img src="data:image/png;base64,'+candidate+'" /></section></main></body></html>',{waitUntil:'load'});
  await page.waitForFunction(()=>[...document.images].every(image=>image.complete&&image.naturalWidth>0));
  await page.screenshot({path:path.join(out,filename),fullPage:true});
  await page.close();
