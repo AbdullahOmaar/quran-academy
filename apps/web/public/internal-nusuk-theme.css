@@ -167,3 +167,6 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
 
 
 #root .app-shell .fb-profile-subscore small{color:#52645a!important}
+
+/* Keep the Nusuk app bar on its measured charcoal surface in both themes. */
+:root body #root .app-shell .app-topbar{background:#1a1d22!important}
