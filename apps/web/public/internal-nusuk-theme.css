@@ -1,0 +1,292 @@
+/* Nusuk reference correction — authenticated workspace only; public landing stays untouched. */
+.app-shell{
+ --card-bg:#fff;--card-bg-raised:#fff;--card-border:#e8e2d7;
+ --card-text:#1b211c;--card-muted:#59635c;--card-soft:#f6f1e7;
+ --card-hover:#f1eadb;--gold:#b9955b;--teal:#356b52;--accent:#426b55;
+ --ui-ink:var(--card-text);--ui-muted:var(--card-muted);
+ --ui-border:var(--card-border);--ui-surface:var(--card-bg);
+ --ui-soft:var(--card-soft);background:#fefbf7!important;color:var(--card-text)
+}
+.app-shell .app-main,.app-shell .dashboard-content{background:transparent!important}
+.app-shell :is(.panel,.stat-card,.journal-card,.rating-summary,.chat-panel,.admin-chat-list,.login-card,.fb-hero,.fb-card,.fb-edit-panel,.class-row,.student-row,.person-row,.review-item,.request-row,.request-card,.admin-chat-row,.admin-chat-preview,.demo-home-card,.group-card,.quick-attendance,.quick-recitation,.quick-records,.calendar-event,.notification-popover,.finance-row,.compact-card,.compact-stats article,.overview-dashboard-card,.overview-profile-card){background:var(--card-bg)!important;color:var(--card-text)!important;border-color:var(--card-border)!important}
+:root[data-theme="dark"] .app-shell{
+ --card-bg:#3c4044;--card-bg-raised:#484c50;--card-border:#555b60;
+ --card-text:#f8f6f0;--card-muted:#c8cbcc;--card-soft:#2a2f33;
+ --card-hover:#454a4e;--gold:#c8a070;--teal:#8cb99a;--accent:#d0aa76;
+ --ui-ink:var(--card-text);--ui-muted:var(--card-muted);
+ --ui-border:var(--card-border);--ui-surface:var(--card-bg);
+ --ui-soft:var(--card-soft);background:#1a1e22!important;color:var(--card-text)
+}
+:root[data-theme="dark"] .app-shell :is(.app-topbar,.sidebar,.app-main,.dashboard-content,.mobile-bottom-nav){background:#1a1e22!important;color:var(--card-text);border-color:var(--card-border)}
+:root[data-theme="dark"] .app-shell :is(.panel h1,.panel h2,.panel h3,.panel h4,.panel b,.stat-card b,.compact-card h2,.compact-stats b,.overview-dashboard-card b,.fb-card h2,.fb-card h3,.chat-head b,.side-user-details>b){color:var(--card-text)!important}
+:root[data-theme="dark"] .app-shell :is(.panel p,.panel small,.stat-card small,.compact-card p,.compact-card>small,.compact-row small,.compact-stats small,.overview-dashboard-card small,.overview-dashboard-card span,.chat-head small,.side-user-details>small){color:var(--card-muted)!important}
+:root[data-theme="dark"] .app-shell :is(.top-translate-toggle,.notification-wrap .top-icon,.mobile-bottom-nav a.selected){color:var(--gold)!important}
+:root[data-theme="dark"] .app-shell .mobile-bottom-nav{background:#1a1e22!important;border-top-color:var(--card-border)!important;box-shadow:0 -5px 22px #0006}
+:root[data-theme="dark"] .app-shell .mobile-bottom-nav a{color:#d3d7d0}
+:root[data-theme="dark"] .app-shell .mobile-bottom-nav a.selected{background:#30353a;color:var(--gold)!important}
+:root[data-theme="dark"] .app-shell .chat-messages{background:#252a2e!important}
+:root[data-theme="dark"] .app-shell .bubble{background:#3c4044;color:var(--card-text);border-color:var(--card-border)}
+:root[data-theme="dark"] .app-shell .bubble.mine{background:#344638;border-color:#536b54}
+:root[data-theme="dark"] .app-shell :is(input,select,textarea){background:var(--card-bg-raised)!important;color:var(--card-text)!important;border-color:var(--card-border)!important}
+/* Nusuk shell details: restrained sand selection and a single gold unread dot. */
+.app-shell .mobile-bottom-nav a.selected{background:#f3e0bf;color:#70582f;font-weight:800}
+.app-shell .notification-wrap .top-icon{position:relative}
+.app-shell .notification-wrap .notification-dot{position:absolute;top:4px;right:4px;display:block;width:7px;height:7px;min-width:7px;padding:0;border:0;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--card-bg,#fff)}
+:root:not([data-theme="dark"]) .app-shell .earned>div>small{color:#52645a!important}
+
+:root:not([data-theme="dark"]) .app-shell :is(.calendar-grid>b,.calendar-week-strip button small,.calendar-day-heading>span,.calendar-event-info>small){color:#52645a!important}
+:root:not([data-theme="dark"]) .app-shell .calendar-event .status{color:#42634b!important}
+
+.app-shell .calendar-week-strip button{color:var(--card-muted)!important}
+.app-shell .calendar-week-strip button :is(span,strong,b){color:var(--card-text)!important}
+.app-shell .calendar-week-strip button.picked{background:var(--card-hover)!important;color:var(--card-text)!important;border-color:var(--gold)!important}
+:root[data-theme="dark"] .app-shell :is(.calendar-grid>b,.calendar-week-strip button small,.calendar-day-heading>span,.calendar-event-info>small){color:#c4cbc4!important}
+:root[data-theme="dark"] .app-shell .calendar-event .status{background:#3b4b42!important;color:#f8f6f0!important;border-color:#607568!important}
+.app-shell .achievement-card.earned .achievement-state{color:var(--accent)!important}
+
+.app-shell .journal-card :is(p,small,span,label){color:var(--card-muted)!important}
+.app-shell .journal-card :is(.status,.rating,.positive){color:var(--teal)!important}
+:root:not([data-theme="dark"]) .app-shell .journal-card :is(.journal-date,h3 small,p){color:#52645a!important}
+:root:not([data-theme="dark"]) .app-shell .journal-card .status.done{color:#35624c!important}
+:root:not([data-theme="dark"]) .app-shell .journal-card .homework{color:#426b55!important;background:#f4f7f1!important}
+:root:not([data-theme="dark"]) .app-shell .journal-card .homework b{color:#315d45!important}
+:root[data-theme="dark"] .app-shell .journal-card :is(.journal-date,h3 small,p){color:#c8cbcc!important}
+:root[data-theme="dark"] .app-shell .journal-card .status.done{background:#3b4b42!important;color:#f8f6f0!important;border-color:#607568!important}
+:root[data-theme="dark"] .app-shell .journal-card .homework{background:#2a2f33!important;color:#c8cbcc!important;border-color:#555b60!important}
+:root[data-theme="dark"] .app-shell .journal-card .homework b{color:#d0aa76!important}
+
+
+/* Nusuk fidelity pass 02 — authenticated workspace only; public pages stay frozen. */
+:root:not([data-theme="dark"]) .app-shell{
+ --card-bg:#fff;--card-bg-raised:#fff;--card-border:#e9e6df;
+ --card-text:#252729;--card-muted:#62676b;--card-soft:#f4f2ee;
+ --card-hover:#eee7dc;--gold:#c8a070;--gold-ink:#74562f;--teal:#80613f;--accent:#80613f;
+ --ui-ink:var(--card-text);--ui-muted:var(--card-muted);
+ --ui-border:var(--card-border);--ui-surface:var(--card-bg);
+ --ui-soft:var(--card-soft);background:#fcfcfc!important;color:var(--card-text)!important
+}
+:root[data-theme="dark"] .app-shell{
+ --card-bg:#3c4044;--card-bg-raised:#484c50;--card-border:#555b60;
+ --card-text:#f8f6f0;--card-muted:#c8cbcc;--card-soft:#2a2f33;
+ --card-hover:#454a4e;--gold:#c8a070;--gold-ink:#d0aa76;--teal:#8cb99a;--accent:#d0aa76;
+ --ui-ink:var(--card-text);--ui-muted:var(--card-muted);
+ --ui-border:var(--card-border);--ui-surface:var(--card-bg);
+ --ui-soft:var(--card-soft);background:#1a1e22!important;color:var(--card-text)!important
+}
+/* Quiet, neutral surfaces replace the previous green-heavy outlined-card treatment. */
+.app-shell :is(.panel,.stat-card,.journal-card,.rating-summary,.chat-panel,.admin-chat-list,
+.login-card,.fb-hero,.fb-card,.fb-edit-panel,.class-row,.student-row,.person-row,
+.review-item,.request-row,.request-card,.admin-chat-row,.admin-chat-preview,.demo-home-card,
+.group-card,.quick-attendance,.quick-recitation,.quick-records,.calendar-event,
+.notification-popover,.finance-row,.compact-card,.compact-stats article,
+.overview-dashboard-card,.overview-profile-card){
+ border-color:var(--card-border)!important;box-shadow:none!important
+}
+.app-shell :is(.panel,.journal-card,.rating-summary,.chat-panel,.admin-chat-list,.fb-card,
+.fb-edit-panel,.compact-card,.compact-stats article,.overview-dashboard-card){
+ border-radius:14px!important
+}
+.app-shell .compact-card{padding:16px!important;background:var(--card-bg)!important}
+.app-shell .compact-card-head h2{font-size:13px!important;font-weight:650!important;letter-spacing:0!important}
+.app-shell .compact-heading{margin:0 0 12px!important}
+.app-shell .compact-heading .eyebrow,.app-shell .dash-title .eyebrow{color:var(--gold-ink)!important}
+.app-shell .compact-heading h1,.app-shell .dash-title h1{color:var(--card-text)!important;font-weight:650!important}
+.app-shell .compact-heading p{color:var(--card-muted)!important}
+/* The next class / today's classes stays first and becomes the single featured surface. */
+.app-shell .compact-focus{
+ padding:19px!important;border:1px solid #343a3e!important;border-inline-start:1px solid #343a3e!important;
+ border-radius:18px!important;background:linear-gradient(135deg,#1a1e22 0%,#30363a 100%)!important;
+ color:#f8f6f0!important;box-shadow:none!important
+}
+.app-shell .compact-focus :is(h2,b,strong,.plain-link){color:#f8f6f0!important}
+.app-shell .compact-focus .compact-card-head .plain-link{color:#d0aa76!important}
+.app-shell .compact-focus :is(p,small,span){color:#d2d4d4!important}
+.app-shell .compact-focus .compact-focus-line>b{font-size:16px!important;line-height:1.5!important}
+.app-shell .compact-focus .compact-focus-line span{color:#c8cbcc!important}
+.app-shell .compact-focus .compact-session-actions{gap:8px!important}
+.app-shell .compact-focus :is(.compact-join,.session-control-btn,.btn.primary){
+ background:#c8a070!important;border-color:#c8a070!important;color:#1a1e22!important;
+ border-radius:9px!important;font-weight:700!important
+}
+:root[data-theme="dark"] .app-shell .compact-focus{background:#3c4044!important;border-color:#555b60!important}
+:root[data-theme="dark"] .app-shell .compact-focus :is(h2,b,strong,.plain-link){color:#f8f6f0!important}
+/* Stats read as compact service tiles, not a second grid of heavy cards. */
+.app-shell .compact-stats{gap:8px!important}
+.app-shell .compact-stats article{
+ background:var(--card-soft)!important;border:1px solid var(--card-border)!important;
+ border-radius:12px!important;padding:11px 10px!important;box-shadow:none!important
+}
+.app-shell .compact-stats small{color:var(--card-muted)!important;font-size:10px!important}
+.app-shell .compact-stats b{color:var(--card-text)!important;font-size:20px!important}
+.app-shell .achievement-section{padding:17px!important}
+.app-shell .achievement-grid{gap:0!important}
+.app-shell .achievement-card{
+ background:transparent!important;border:0!important;border-bottom:1px solid var(--card-border)!important;
+ border-radius:0!important;box-shadow:none!important;padding:12px 2px!important
+}
+.app-shell .achievement-card:last-child{border-bottom:0!important}
+.app-shell .achievement-icon{
+ display:grid!important;place-items:center!important;width:34px!important;height:34px!important;
+ border:1px solid var(--gold)!important;border-radius:50%!important;background:transparent!important;color:var(--gold-ink)!important
+}
+.app-shell .achievement-state{color:var(--gold-ink)!important;font-weight:650!important}
+:root[data-theme="dark"] .app-shell .achievement-icon,
+:root[data-theme="dark"] .app-shell .achievement-state{color:#d0aa76!important}
+.app-shell .journal-card{background:var(--card-bg)!important;border:1px solid var(--card-border)!important}
+.app-shell .journal-card :is(p,small,span,label){color:var(--card-muted)!important}
+.app-shell .journal-card :is(.status,.rating,.positive){color:var(--teal)!important}
+.app-shell .teacher-today-session{border-color:var(--card-border)!important}
+.app-shell .teacher-today-session-copy>span,.app-shell .teacher-today-session-copy>small{color:var(--card-muted)!important}
+.app-shell .app-topbar{
+ background:var(--card-bg)!important;border-bottom:1px solid var(--card-border)!important;box-shadow:none!important
+}
+.app-shell .topbar-greeting{color:var(--card-text)!important;font-size:12px!important;font-weight:650!important}
+.app-shell .top-date{color:var(--card-muted)!important;font-size:10px!important}
+.app-shell .app-topbar :is(.top-translate-toggle,.notification-wrap .top-icon){color:var(--gold-ink)!important}
+:root[data-theme="dark"] .app-shell .app-topbar :is(.top-translate-toggle,.notification-wrap .top-icon){color:#d0aa76!important}
+.app-shell .notification-wrap .notification-dot{background:var(--gold)!important;box-shadow:0 0 0 2px var(--card-bg)!important}
+.app-shell .top-avatar-button{border:1px solid var(--card-border)!important;background:var(--card-soft)!important}
+/* The bottom navigation is portaled to body, so it must be styled outside .app-shell. */
+.mobile-bottom-nav{
+ background:#fcfcfc!important;border-top:1px solid #e9e6df!important;box-shadow:0 -4px 18px rgba(20,24,28,.045)!important
+}
+.mobile-bottom-nav a{background:transparent!important;color:#666b70!important;border-radius:0!important;border:0!important;box-shadow:none!important}
+.mobile-bottom-nav a svg{stroke-width:1.55!important}
+.mobile-bottom-nav a.selected{background:transparent!important;color:#74562f!important;font-weight:700!important;box-shadow:none!important}
+.mobile-bottom-nav a.selected :is(svg,span){color:#74562f!important}
+:root[data-theme="dark"] .mobile-bottom-nav{
+ background:#1a1e22!important;border-top-color:#42484d!important;box-shadow:0 -4px 18px rgba(0,0,0,.24)!important
+}
+:root[data-theme="dark"] .mobile-bottom-nav a{color:#c8cbcc!important;background:transparent!important}
+:root[data-theme="dark"] .mobile-bottom-nav a.selected,
+:root[data-theme="dark"] .mobile-bottom-nav a.selected :is(svg,span){color:#d0aa76!important}
+.app-shell .side-nav a.selected,.app-shell .side-nav a:hover{
+ background:transparent!important;border-color:transparent!important;border-inline-start:2px solid var(--gold)!important;color:var(--gold-ink)!important
+}
+:root[data-theme="dark"] #academy-drawer.sidebar{background:#3c4044!important}
+:root[data-theme="dark"] #academy-drawer .side-user,
+:root[data-theme="dark"] #academy-drawer .side-nav a.selected,
+:root[data-theme="dark"] #academy-drawer .drawer-tools>button{background:#2a2f33!important}
+.app-shell .btn.primary{
+ background:#c8a070!important;border-color:#c8a070!important;color:#1a1e22!important;border-radius:9px!important;font-weight:700!important
+}
+.app-shell .btn.outline{border-color:var(--gold)!important;color:var(--gold-ink)!important;border-radius:9px!important}
+:root[data-theme="dark"] .app-shell .btn.outline{color:#d0aa76!important}
+@media(max-width:720px){
+ .app-shell .compact-focus{padding:15px!important;border-radius:16px!important}
+ .app-shell .compact-card{padding:14px!important}
+ .app-shell .compact-stats article{padding:9px 7px!important}
+ .mobile-bottom-nav{height:68px!important}
+}
+
+.app-shell :is(.overview-dashboard-card,.compact-card) :is(p,small,span,label){color:var(--card-muted)!important}
+.app-shell :is(.overview-dashboard-card,.compact-card) :is(.badge,.status,.rating,.positive){color:var(--teal)!important}
+
+/* Light mode follows the original Nusuk white-and-gold surface; the featured card remains light. */
+:root:not([data-theme="dark"]) .app-shell .compact-focus{
+ background:linear-gradient(135deg,#fff 0%,#f8f5ef 100%)!important;
+ border-color:#e8dfd1!important;border-inline-start-color:#e8dfd1!important;
+ color:#252729!important
+}
+:root:not([data-theme="dark"]) .app-shell .compact-focus :is(h2,b,strong,.plain-link){color:#252729!important}
+:root:not([data-theme="dark"]) .app-shell .compact-focus .compact-card-head .plain-link{color:#74562f!important}
+:root:not([data-theme="dark"]) .app-shell .compact-focus :is(p,small,span){color:#62676b!important}
+:root:not([data-theme="dark"]) .app-shell .compact-focus .compact-focus-line span{color:#62676b!important}
+:root[data-theme="dark"] .app-shell{--gold-ink:#c8a070!important}
+:root[data-theme="dark"] .app-shell .app-topbar :is(.top-translate-toggle,.notification-wrap .top-icon){color:#c8a070!important}
+:root[data-theme="dark"] .mobile-bottom-nav a.selected,
+:root[data-theme="dark"] .mobile-bottom-nav a.selected :is(svg,span){color:#c8a070!important}
+.app-shell .admin-next-session>.compact-card-head>h2{color:var(--card-text)!important}
+
+
+/* Contrast-safe finishing details for the two Nusuk palettes. */
+:root:not([data-theme="dark"]) .app-shell .compact-focus{background:#fff!important}
+:root[data-theme="dark"] .app-shell{--gold-ink:#d0aa76!important}
+:root[data-theme="dark"] .app-shell .compact-focus .compact-card-head .plain-link{color:#d0aa76!important}
+:root[data-theme="dark"] .app-shell .achievement-icon{color:#c8a070!important}
+:root[data-theme="dark"] .app-shell .achievement-state{color:#d0aa76!important}
+:root[data-theme="dark"] .mobile-bottom-nav a.selected{color:#c8a070!important}
+:root[data-theme="dark"] .mobile-bottom-nav a.selected svg{color:#c8a070!important}
+:root[data-theme="dark"] .mobile-bottom-nav a.selected span{color:#d0aa76!important}
+#root .app-shell small{font-size:12px!important;line-height:1.4!important}
+.app-shell .compact-card-head{background:var(--card-bg)!important;color:var(--card-text)!important;border-color:var(--card-border)!important}
+.app-shell .compact-card-head h2{color:var(--card-text)!important}
+:root[data-theme="dark"] .app-shell .compact-card-head{background:var(--card-bg-raised)!important}
+
+
+/* WCAG AA text colors for the remaining overview panels. */
+.app-shell :is(.panel,.compact-card,.overview-dashboard-card,.journal-card,.request-card,.review-item) :is(p,small,span,label){color:var(--card-muted)!important}
+.app-shell :is(.panel,.compact-card,.overview-dashboard-card,.journal-card,.request-card,.review-item) :is(.status,.rating,.positive,.badge){color:var(--teal)!important}
+
+
+/* Complete AA coverage for all containers audited by the Nusuk route matrix. */
+.app-shell :is(.panel,.compact-card,.compact-stats,.overview-dashboard-card,.chat-panel,.admin-chat-list,.overview-profile-card,.person-profile-card,.student-profile-card,.stat-card,.journal-card,.request-card,.review-item) :is(p,small,span,label){color:var(--card-muted)!important}
+.app-shell :is(.panel,.compact-card,.compact-stats,.overview-dashboard-card,.chat-panel,.admin-chat-list,.overview-profile-card,.person-profile-card,.student-profile-card,.stat-card,.journal-card,.request-card,.review-item) :is(.status,.rating,.positive,.badge){color:var(--teal)!important}
+
+
+/* Nusuk's signature dark utility header is shared by both workspace themes. */
+.app-shell .app-topbar{
+ background:#1a1e22!important;border-bottom:1px solid #343a3e!important;
+ color:#f8f6f0!important
+}
+.app-shell .topbar-greeting{color:#f8f6f0!important}
+.app-shell .top-date{color:#c8cbcc!important}
+.app-shell .app-topbar :is(.top-translate-toggle,.notification-wrap .top-icon){color:#c8a070!important}
+.app-shell .top-avatar-button{border:1px solid #c8a070!important;background:#30363a!important}
+.app-shell .notification-wrap .notification-dot{background:#c8a070!important;box-shadow:0 0 0 2px #1a1e22!important}
+
+
+/* WCAG AA correction from the 390px axe run; internal shell only. */
+.app-shell .app-topbar .topbar-username,
+.app-shell .app-topbar .topbar-greeting{color:#f8f6f0!important}
+.app-shell .compact-focus .compact-focus-line span{color:#62676b!important}
+:root[data-theme="dark"] .app-shell .compact-focus .compact-focus-line span{color:#c8cbcc!important}
+.app-shell .compact-stats small{color:#59635c!important}
+:root[data-theme="dark"] .app-shell .compact-stats small{color:#c8cbcc!important}
+
+
+/* The portalled mobile bar inherits legacy green labels unless its own text nodes are overridden. */
+:root .mobile-bottom-nav{background:#fcfcfc!important;border-top-color:#e9e6df!important}
+:root .mobile-bottom-nav a,:root .mobile-bottom-nav a span{color:#666b70!important}
+:root .mobile-bottom-nav a.selected{color:#74562f!important}
+:root .mobile-bottom-nav a.selected svg{color:#c8a070!important}
+:root .mobile-bottom-nav a.selected span{color:#74562f!important}
+:root[data-theme="dark"] .mobile-bottom-nav{background:#1a1e22!important;border-top-color:#42484d!important}
+:root[data-theme="dark"] .mobile-bottom-nav a,:root[data-theme="dark"] .mobile-bottom-nav a span{color:#c8cbcc!important}
+:root[data-theme="dark"] .mobile-bottom-nav a.selected,:root[data-theme="dark"] .mobile-bottom-nav a.selected svg{color:#c8a070!important}
+:root[data-theme="dark"] .mobile-bottom-nav a.selected span{color:#d0aa76!important}
+
+
+/* Override legacy role-specific green username selectors on the dark Nusuk utility bar. */
+:root:not([data-theme="dark"]) .app-shell .app-topbar :is(.topbar-username,.topbar-greeting,bdi),
+:root[data-theme="dark"] .app-shell .app-topbar :is(.topbar-username,.topbar-greeting,bdi){color:#f8f6f0!important}
+
+
+/* The core design system sets body[data-theme=dark] .app-shell later; win intentionally. */
+:root[data-theme="dark"] body[data-theme="dark"] #root .app-shell{background:#1a1e22!important}
+
+
+/* Keep the compact-focus calendar link readable on its raised dark surface (WCAG AA). */
+:root[data-theme="dark"] .app-shell .compact-focus .compact-card-head{background:#30363a!important;border-color:#42484d!important}
+
+
+/* Exact 390px axe evidence: lift two muted dashboard labels above WCAG AA 4.5:1. */
+.app-shell .compact-focus .compact-focus-line > span:nth-child(2){color:#59635c!important}
+.app-shell .overview-compact > .compact-stats > article:nth-child(3) > small{color:#59635c!important}
+
+
+/* Dark Nusuk score chips must keep light text on graphite, not legacy pale green. */
+:root[data-theme="dark"] .app-shell .assessment-scores span{background:#2a2f33!important;color:#c8cbcc!important;border:1px solid #555b60!important}
+
+
+/* Exact Nusuk matrix finding: keep the compact-stat caption readable on graphite cards. */
+:root[data-theme="dark"] body[data-theme="dark"] #root .app-shell .compact-stats article>small{color:#c8cbcc!important}
+
+/* Dark Nusuk stat captions: cover nested labels as well as direct small children. */
+:root[data-theme="dark"] body[data-theme="dark"] #root .app-shell .compact-stats article :is(small,span,p,label){color:#c8cbcc!important}
+
+
+/* Final 390px axe correction: override the later shared role stylesheet with the same Nusuk muted ink. */
+:root:not([data-theme="dark"]) body #root .app-shell .compact-focus .compact-focus-line > span:nth-child(2){color:#4f5b53!important}
+:root:not([data-theme="dark"]) body #root .app-shell .overview-compact > .compact-stats > article:nth-child(3) > small{color:#4f5b53!important}
+:root:not([data-theme="dark"]) body #root .app-shell article:nth-child(3) > small:nth-child(3){color:#4f5b53!important}

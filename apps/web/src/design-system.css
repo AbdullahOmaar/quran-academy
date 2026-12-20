@@ -1183,7 +1183,7 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 
 
 /* WIRD-067 second pass: readable foregrounds for audited light-theme captions. */
-:root:not([data-theme="dark"]) .app-shell :is(
+:root:not([data-theme="dark"]) #root .app-shell :is(
   .compact-focus-line > span,
   .compact-feedback,
   .achievement-count,
@@ -1226,9 +1226,7 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 .app-topbar .topbar-username,
 .compact-heading .eyebrow,
 .compact-heading button,
-.achievement-card small,
 .achievement-state,
-.side-user-details small,
 .side-user-details .drawer-role-chip,
 .drawer-section-label,
 .drawer-setting-state,
@@ -1236,14 +1234,9 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 .calendar-view-tabs button,
 .sync-indicator,
 .teacher-assessment-alert>span,
-.teacher-assessment-alert>small,
-.overview-dashboard-card>small,
 .overview-dashboard-card>span,
-.compact-stats article>small,
 .compact-stats article>span,
-.teacher-stable-link small,
 .meeting-provider-pending,
-.admin-ops-card>small,
 .admin-ops-card button,
 .drawer-tools button span,
 .drawer-logout span{
@@ -1265,7 +1258,7 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 
 
 /* WIRD-067: sidebar identity and brand metadata must meet the same mobile readability floor. */
-.sidebar small{font-size:12px!important;line-height:1.45}
+
 
 
 

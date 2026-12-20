@@ -7,6 +7,7 @@ const read = (relative) => readFileSync(new URL(relative, import.meta.url), 'utf
 const app = read('../src/App.tsx')+'\n'+read('../src/lib/academy-model.ts')+'\n'+read('../src/lib/session-utils.ts')+'\n'+read('../src/PublicSiteSections.tsx');
 const sync = read('../src/lib/sync.tsx');
 const styles = readStyleSource();
+const nusukTheme = read('../public/internal-nusuk-theme.css');
 const notificationBadge = read('../src/lib/notification-badge.ts');
 const plansAdmin = read('../src/PlansAdmin.tsx');
 const secretPreflight = read('./live-demo-secrets-preflight.mjs');
@@ -53,7 +54,7 @@ test('notification badge uses the tested account-scoped unread counter and never
   assert.match(app, /unreadNotificationCount>0&&/);
   assert.match(notificationBadge, /if\(!syncReady\)return 0/);
   assert.match(notificationBadge, /!\(item\.readBy\|\|\[\]\)\.includes\(user\.id\)/);
-  assert.match(styles, /\.notification-dot\.has-count/);
+  assert.match(nusukTheme, /\.app-shell \.notification-wrap \.notification-dot/);
 });
 
 test('workspace loading and failures are visible, friendly and retryable', () => {

@@ -138,3 +138,9 @@ Latest exact-head run `49864120735` passed the 390px axe audit, profile/shell ge
 2. Improve the scenario geometry diagnostic to report which control pairs overlap, preserving the overlap gate.
 3. Run the scenario journey, then full build/check/axe/390px sheet and responsive suite. Confirm no remaining overlap at student/teacher/admin and no horizontal overflow.
 4. Re-run exact-head workflow checks after the final push. Do not merge until every required CI gate is green. Keep PR #203 as the only branch; PR #200 untouched.
+
+
+## Exact-head 390px axe follow-up — 2026-12-20
+- The candidate preview accessibility artifact `responsive-profile-visual-proof` showed the student/base route had three serious color-contrast nodes: `.compact-focus-line > span:nth-child(2)` at 4.46:1 (#73787b on white), plus the third `.compact-stats` caption at 4.39:1 (#65756c on #f5f3f0; reported through two selectors). Student drawer, teacher base/drawer and admin base/drawer had no axe violations; no visible text fell below 12px.
+- The rendered nodes are inside the internal app shell and use component-owned light-theme captions. The existing contrast selector group was losing to more specific internal theme rules. Increase that group's specificity with the stable `#root .app-shell` scope; retain the already-selected AA-safe #52645a foreground and leave dark mode and the public landing untouched.
+- Acceptance: rerun `accessibility-axe-390.mjs` on the exact PR preview; all student/teacher/admin base and drawer states must pass WCAG 2.1 A/AA and the 12px floor. Preserve the existing contrast test and add explicit contract coverage for both student nodes.

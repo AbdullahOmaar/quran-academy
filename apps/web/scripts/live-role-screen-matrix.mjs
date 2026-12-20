@@ -44,6 +44,7 @@ async function ready(page) {
   await page.locator('.app-shell').waitFor({ state: 'visible', timeout: 20000 });
   await page.locator('.app-topbar').waitFor({ state: 'visible', timeout: 20000 });
   await page.locator('.top-avatar-button').waitFor({ state: 'visible', timeout: 10000 });
+  await page.waitForFunction(() => {const link=document.getElementById('internal-nusuk-theme');return Boolean(link&&link.media==='all'&&link.sheet);}, null, { timeout: 15000 });
   await page.waitForFunction(() => {
     const loader = document.querySelector('.academy-loader');
     const state = document.querySelector('.workspace-state');
@@ -96,6 +97,8 @@ try {
         const route = routes[index];
         await navigateWithinAuthenticatedApp(page, route.href);
         await ready(page);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(100);
         const metrics = await page.evaluate(() => {
           const root = document.documentElement;
           const main = document.querySelector('.app-main, main, .dashboard-content');
@@ -112,8 +115,10 @@ try {
           };
         });
         const screenshot = role.key + '-' + viewport.name + '-' + String(index).padStart(2, '0') + '.png';
+        const viewportScreenshot = viewport.width === 390 ? role.key + '-' + viewport.name + '-' + String(index).padStart(2, '0') + '-viewport.png' : null;
         await page.screenshot({ path: path.join(output, screenshot), fullPage: true });
-        const item = { role: role.key, userId: auth.userId, authentication: auth.mode, route: route.href, label: route.label, viewport: viewport.name, screenshot, ...metrics };
+        if (viewportScreenshot) await page.screenshot({ path: path.join(output, viewportScreenshot), fullPage: false });
+        const item = { role: role.key, userId: auth.userId, authentication: auth.mode, route: route.href, label: route.label, viewport: viewport.name, screenshot, viewportScreenshot, ...metrics };
         evidence.push(item);
         fs.writeFileSync(path.join(output, screenshot.replace('.png', '.json')), JSON.stringify(item, null, 2) + '\n');
         console.log('LIVE ROLE SCREEN MATRIX ' + JSON.stringify(item));

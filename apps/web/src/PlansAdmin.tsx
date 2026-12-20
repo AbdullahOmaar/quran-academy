@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useState} from 'react';
 import {Check,Edit3,Plus,RefreshCw,Save,Users,Package,Clock3} from 'lucide-react';
-import {assignAcademyPlan,consumeAcademySession,loadAcademyPlans,loadAcademySubscriptions,saveAcademyPlan,type AcademyPlan} from './lib/sync';
+import {loadAcademyPlans,type AcademyPlan} from './lib/sync-public';
+import {assignAcademyPlan,consumeAcademySession,loadAcademySubscriptions,saveAcademyPlan} from './lib/sync-public-admin';
 
 type Person={id:string;name:string;role:'طالب'|'معلم';active?:boolean};
 const blank=():Omit<AcademyPlan,'id'>=>({name:'',description:'',billingMode:'per_session',price:0,currency:'EGP',sessionsIncluded:8,durationDays:30,services:[],features:[],isActive:false,isFeatured:false,sortOrder:0});

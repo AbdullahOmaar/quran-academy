@@ -26,7 +26,7 @@ assert.ok(app.includes('<div className="hero-pattern"/>') && app.includes('<div 
 assert.ok(app.includes('<div className="login-motif"><BookOpen size={76}/><span>۞</span></div>'), 'the login illustration returns to its approved pre-267 motif');
 assert.ok(app.includes('<WirdMushafMark size="loader"/>') && app.includes('function Empty('), 'the living Mushaf character remains in empty and loading states, not in the approved homepage');
 assert.ok(app.includes('<WirdMushafLoader') && app.includes("Preparing the reader"), 'workspace and reader loading use the lightweight Mushaf loader');
-assert.ok(app.includes('aria-hidden="true">👋'), 'the pre-267 app-bar greeting treatment is restored');
+assert.ok(!app.includes('aria-hidden="true">👋'), 'the Nusuk app-bar greeting stays clean and icon-free');
 assert.ok(mark.includes('<svg viewBox="0 0 120 96"') && mark.includes('fill="#104638"') && mark.includes('stroke="#c6a56b"') && mark.includes('wird-mushaf-page'), 'the identity is a self-contained SVG Mushaf, not a raster or video');
 assert.doesNotMatch(mark, /<video|https?:\/\//, 'the Mushaf identity has no video or remote asset dependency');
 assert.ok(markCss.includes('@keyframes wird-left'), 'the Mushaf page motion is intentionally subtle');

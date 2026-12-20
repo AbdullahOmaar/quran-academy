@@ -4,6 +4,9 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="theme-color" content="#174f43"/>
+<link id="internal-nusuk-theme" rel="stylesheet" href="/internal-nusuk-theme.css" media="not all"/>
+<script>const themeLink=document.getElementById('internal-nusuk-theme');let themeObserver;const enableTheme=()=>{if(/^\/(student|teacher|admin)(\/|$)/.test(location.pathname)||document.querySelector('.app-shell')){themeLink.media='all';themeObserver?.disconnect()}};themeObserver=new MutationObserver(enableTheme);themeObserver.observe(document.documentElement,{childList:true,subtree:true});enableTheme()</script>
+
 <link rel="manifest" href="/manifest.webmanifest"/>
 <meta name="description" content="وِرد أكاديمي — أكاديمية تعليم القرآن الكريم."/>
 <title>وِرد أكاديمي</title>

@@ -112,7 +112,7 @@ test('public plans stay dynamic and the admin editor uses an internally scrollin
  assert.match(plans,/isActive:draft\.isActive/);
  assert.match(plans,/checked=\{draft\.isActive\} onChange=/);
  assert.match(plans,/draft\.price<=0/);
- assert.match(publicSync,/activeOnly\?plans\.filter\(plan=>plan\.price>0/);
+ assert.match(publicSync,/const publicPlans=plans.filter\(plan=>plan\.price>0/);
 });
 
 
@@ -147,4 +147,170 @@ test('production Bottom Sheet audit must pass against the live origin before the
  assert.match(productionLiveWorkflow,/SHEETS_OUTCOME: \$\{\{ steps\.role_bottom_sheet_matrix\.outcome \}\}/);
  assert.match(productionLiveWorkflow,/bottom_sheets: process\.env\.SHEETS_OUTCOME \|\| 'not_run'/);
  assert.match(productionLiveWorkflow,/outcomes\.bottom_sheets === 'success'/);
+});
+
+test('public catalogue aborts hung RPC requests and retries transient failures at most twice',()=>{
+ const publicSync=readFileSync(new URL('../src/lib/sync-public.ts',import.meta.url),'utf8');
+ assert.match(publicSync,/async function plansRpc/);
+ assert.match(publicSync,/new AbortController\(\)/);
+ assert.match(publicSync,/setTimeout\(\(\)=>controller\.abort\(\),10000\)/);
+ assert.match(publicSync,/abortSignal\(controller\.signal\)/);
+ assert.match(publicSync,/i<3/);
+ assert.ok(publicSync.includes("code==='57014'"),'SQL cancellation codes are retried');
+ assert.ok(publicSync.includes('status>=500'),'HTTP server failures are retried');
+ assert.ok(publicSync.includes("transportFailure=status===0"),'status-0 Supabase transport errors are retried');
+ assert.ok(publicSync.includes("name==='FetchError'"),'Supabase FetchError results are retried');
+ assert.ok(publicSync.includes('failed to fetch|fetch failed|networkerror|net::err_failed'),'browser transport failure messages are recognized');
+ assert.ok(publicSync.includes("code==='FETCH_ERROR'"),'thrown fetch errors are normalized and retried');
+ assert.ok(publicSync.includes("name==='AbortError'"),'aborted requests are classified as transient');
+ assert.ok(publicSync.includes("code==='FETCH_ERROR'"),'thrown fetch errors are normalized and retried');
+ assert.match(publicSync,/setTimeout\(x,500\*\(i\+1\)\)/);
+ const publicSections=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
+ assert.match(publicSections,/reloadToken/);
+ assert.match(publicSections,/45000/);
+ assert.match(publicSections,/Try again/);
+ assert.match(publicSync,/rpc\('public_academy_plans',\{p_academy_slug:'wird-academy'\}\)/);
+ assert.doesNotMatch(publicSync,/price\s*:\s*(40|55|70)/);
+});
+
+test('live production QA workflow has one demo-only guard per role audit and allows this follow-up PR',()=>{
+ const roleSheets=productionLiveWorkflow.match(/id: role_bottom_sheet_matrix([\s\S]*?)\n      - name: Schedule a fresh authenticated class/)?.[1]||'';
+ assert.equal((roleSheets.match(/VISUAL_DEMO_ONLY:/g)||[]).length,1);
+ assert.match(productionLiveWorkflow,/fix\/live-plans-postdeploy-qa-2026-12-20/);
+ assert.match(productionLiveWorkflow,/VISUAL_DEMO_ONLY: \$\{\{ github\.event_name == 'pull_request' && 'true' \|\| 'false' \}\}/);
+});
+
+test('production QA proves admin-managed packages on exact live production at mobile and desktop',()=>{
+  const plansProof=readFileSync(new URL('live-public-plans-390-1440.mjs',import.meta.url),'utf8');
+  assert.ok(productionLiveWorkflow.includes('Verify live admin-managed package cards and capture 390px/1440px'));
+  assert.ok(productionLiveWorkflow.includes('id: public_plans'));
+  assert.ok(productionLiveWorkflow.includes("if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'workflow_run'"));
+  assert.ok(productionLiveWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}"));
+  assert.doesNotMatch(productionLiveWorkflow,/Verify candidate preview admin-managed packages with repeated loads/);
+  assert.doesNotMatch(productionLiveWorkflow,/PR_PUBLIC_PLANS_OUTCOME|pr_public_plans/);
+  assert.ok(productionLiveWorkflow.includes("public_plans: process.env.PUBLIC_PLANS_OUTCOME || 'not_run'"));
+  assert.match(productionLiveWorkflow,/authProofValid && \(preDeploy \? outcomes\.public_plans_cache === 'success' : outcomes\.public_plans === 'success' && outcomes\.public_plans_cache === 'success'\)/);
+  assert.ok(productionLiveWorkflow.includes('PUBLIC_PLANS_OUTCOME: ${{ steps.public_plans.outcome }}'));
+  assert.ok(productionLiveWorkflow.includes('apps/web/artifacts/live-public-plans/'));
+  assert.match(plansProof,/public-plan-card/);
+  assert.match(plansProof,/باقة الأساس/);
+  assert.match(plansProof,/باقة التقدم/);
+  assert.match(plansProof,/باقة الإتقان/);
+  assert.ok(plansProof.includes('live-home-plans-390.png'));
+  assert.ok(plansProof.includes('live-home-plans-1440.png'));
+  assert.match(plansProof,/version\.sha/);
+  assert.match(plansProof,/repeatedLoads/);
+  assert.match(plansProof,/sample<=3/);
+});
+
+
+test('internal workspace uses separate Nusuk-like light and dark surface systems without touching public landing',()=>{
+ const design=readFileSync(new URL('../public/internal-nusuk-theme.css',import.meta.url),'utf8');
+ const entry=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.match(design,/\.app-shell\{[\s\S]*--card-bg:#fff/);
+ assert.match(design,/:root\[data-theme="dark"\] \.app-shell\{[\s\S]*--card-bg:#3c4044/);
+ assert.match(design,/--card-text:#f8f6f0/);
+ assert.match(design,/--card-muted:#c8cbcc/);
+ assert.match(design,/--gold:#c8a070/);
+ assert.match(design,/background:#1a1e22!important/);
+ assert.match(design,/\.app-shell small\{font-size:12px!important/);
+ assert.match(design,/\.app-shell \.compact-card-head/);
+ assert.match(design,/\.app-shell :is\(\.panel,[\s\S]*\.compact-card/);
+ assert.match(design,/:root\[data-theme="dark"\] \.app-shell \.mobile-bottom-nav a\.selected/);
+ assert.doesNotMatch(design,/\.public-page.*--card-bg/);
+ assert.match(design,/Nusuk fidelity pass 02/);
+ assert.match(design,/background:linear-gradient\(135deg,#1a1e22/);
+ assert.match(design,/\.mobile-bottom-nav a\.selected\{[\s\S]*background:transparent!important/);
+ assert.match(design,/:root\[data-theme="dark"\] \.mobile-bottom-nav\{[\s\S]*background:#1a1e22!important/);
+ assert.match(entry,/href="\/internal-nusuk-theme\.css"/);
+ assert.match(entry,/media="not all"/);
+ assert.match(entry,/student\|teacher\|admin/);
+ assert.match(entry,/document\.querySelector\('\.app-shell'\)/);
+ assert.match(entry,/\.media='all'/);
+});
+
+
+test('Nusuk role visual matrix audits both themes, every role route, and readable contrast at 390/1440',()=>{
+ const matrix=readFileSync(new URL('live-nusuk-theme-matrix.mjs',import.meta.url),'utf8');
+ assert.match(matrix,/themes=\['light','dark'\]/);
+ assert.match(matrix,/width:390/);
+ assert.match(matrix,/width:1440/);
+ assert.match(matrix,/contrast<4\.5/);
+ assert.match(matrix,/brightCard/);
+ assert.match(matrix,/Dark workspace contains a light\/white card surface/);
+ assert.match(matrix,/authentication:'demo_ui_only_BLOCKED_OWNER'/);
+});
+
+
+test('Nusuk source comparison captures original case-study assets unchanged',()=>{
+ const capture=readFileSync(new URL('capture-nusuk-reference-assets.mjs',import.meta.url),'utf8');
+ assert.match(capture,/jorgerabasco\.es\/work\/nusuk/);
+ assert.match(capture,/michelesabty\.com\/work-nusuk/);
+ assert.match(capture,/jorge-screen-02/);
+ assert.match(capture,/michele-01/);
+ assert.match(capture,/nusuk-reference-contact-sheet-1440\.png/);
+ assert.match(productionLiveWorkflow,/Capture original Nusuk case-study assets for direct visual comparison/);
+ assert.match(productionLiveWorkflow,/outcomes\.nusuk_reference_assets === 'success'/);
+ assert.match(productionLiveWorkflow,/apps\/web\/artifacts\/nusuk-reference-comparison\//);
+});
+
+
+test('public prices survive transient RPC failures using only a short-lived cache of admin-managed results',()=>{
+ const publicSync=readFileSync(new URL('../src/lib/sync-public.ts',import.meta.url),'utf8');
+ const publicSite=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
+ const livePlans=readFileSync(new URL('live-public-plans-390-1440.mjs',import.meta.url),'utf8');
+ assert.match(publicSync,/PUBLIC_PLANS_CACHE_MAX_AGE_MS/);
+ assert.match(publicSync,/window\.localStorage/);
+ assert.match(publicSync,/readCachedPublicPlansSnapshot/);
+ const adminSync=readFileSync(new URL('../src/lib/sync-public-admin.ts',import.meta.url),'utf8');
+ const plansAdmin=readFileSync(new URL('../src/PlansAdmin.tsx',import.meta.url),'utf8');
+ assert.match(adminSync,/export async function saveAcademyPlan/);
+ assert.match(adminSync,/export async function assignAcademyPlan/);
+ assert.match(plansAdmin,/from '\.\/lib\/sync-public-admin'/);
+ assert.match(publicSync,/if\(cached\.length\)return cached/);
+ assert.match(publicSync,/new AbortController\(\)/);
+ assert.match(publicSync,/\.abortSignal\(controller\.signal\)/);
+ assert.match(publicSync,/for\(let i=0;i<3;i\+\+\)/);
+ assert.match(publicSync,/setTimeout\(x,500\*\(i\+1\)\)/);
+ assert.ok(publicSync.includes('status>=500'),'HTTP server failures are retried');
+ assert.match(publicSite,/loadAcademyPlans\(true\)/);
+ assert.match(publicSite,/45000/);
+ assert.match(publicSite,/Plans are being updated/);
+ assert.match(livePlans,/VERIFY_PUBLIC_PLANS_CACHE/);
+ assert.match(livePlans,/rpcTransport\.blocked/);
+ assert.match(livePlans,/cachedFallback/);
+ assert.match(livePlans,/successfulRpcResponses=network\.responses\.filter\(response=>response\.status>=200&&response\.status<300\)/);
+ assert.match(livePlans,/!network\.failures\.length\|\|!successfulRpcResponses\.length\|\|rpcTransport\.requests<6/);
+ assert.doesNotMatch(livePlans,/public-plans-stale-note/);
+ const nusukTheme=readFileSync(new URL('../public/internal-nusuk-theme.css',import.meta.url),'utf8');
+ assert.ok(nusukTheme.includes(':root[data-theme="dark"] body[data-theme="dark"] #root .app-shell .compact-stats article :is(small,span,p,label){color:#c8cbcc!important}'),'dark Nusuk stat captions use the contrast-safe palette');
+ assert.match(productionLiveWorkflow,/Verify public plans remain visible during transient RPC failures/);
+ assert.match(productionLiveWorkflow,/PUBLIC_PLANS_CACHE_OUTCOME/);
+});
+
+
+test('PR preview and its visual matrices still run when the pre-existing production plans endpoint is unhealthy',()=>{
+  assert.match(productionLiveWorkflow,/id: public_plans\n        if: always\(\) && steps\.wait_live\.outcome == 'success' && github\.event_name == 'workflow_run'/);
+  assert.match(productionLiveWorkflow,/id: pr_preview\n        if: always\(\) && steps\.wait_live\.outcome == 'success' && github\.event_name == 'pull_request'/);
+  assert.match(productionLiveWorkflow,/id: public_plans_cache\n        if: always\(\) && steps\.wait_live\.outcome == 'success' && \(github\.event_name == 'workflow_run' \|\| steps\.pr_preview\.outcome == 'success'\)/);
+  assert.match(productionLiveWorkflow,/preDeploy \? outcomes\.public_plans_cache === 'success' : outcomes\.public_plans === 'success' && outcomes\.public_plans_cache === 'success'/);
+  for (const id of ['roles_390','roles_1440','role_screen_matrix','role_bottom_sheet_matrix']) {
+    const step=productionLiveWorkflow.match(new RegExp('id: '+id+'\\n([\\s\\S]*?)(?=\\n      - name:)'))?.[1]||'';
+    assert.match(step,/github\.event_name == 'workflow_run' \|\| steps\.pr_preview\.outcome == 'success'/,id+' follows the correct preview/production server');
+  }
+  for (const id of ['nusuk_reference_assets','nusuk_theme_matrix']) {
+    const step=productionLiveWorkflow.match(new RegExp('id: '+id+'\\n([\\s\\S]*?)(?=\\n      - name:)'))?.[1]||'';
+    assert.match(step,/steps\.pr_preview\.outcome == 'success'/,id+' requires the candidate preview');
+  }
+});
+
+
+test('public plans cache proof seeds the browser with the actual live Supabase RPC response',()=>{
+  const proof=readFileSync(new URL('./live-public-plans-390-1440.mjs',import.meta.url),'utf8');
+  assert.ok(proof.includes('VITE_SUPABASE_PUBLISHABLE_KEY'));
+  assert.ok(proof.includes('/rest/v1/rpc/public_academy_plans'));
+  assert.ok(proof.includes("p_academy_slug:'wird-academy'"));
+  assert.ok(proof.includes("route.fulfill({status:liveSeed.status"));
+  assert.ok(proof.includes('rpcTransport.seeded!==1'));
+  assert.ok(proof.includes('rpcTransport.blocked<5'));
 });
