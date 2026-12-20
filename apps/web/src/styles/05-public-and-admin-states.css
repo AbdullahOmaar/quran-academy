@@ -13,7 +13,6 @@
 .landing-bottom .public-plans-heading{text-align:center}
 @media(max-width:760px){.level-assessment-section{grid-template-columns:1fr;margin:18px 14px;padding:18px}.landing-bottom .landing-points{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.landing-copy h1{font-size:clamp(2rem,10vw,3rem)!important;line-height:1.12!important}}
 
-
 /* Consistent avatar geometry across app bar, drawer, chat and profile. */
 .top-avatar,.user-avatar,.fb-avatar,.overview-profile-avatar,.chat-head .chat-contact-avatar{width:40px;height:40px;min-width:40px;aspect-ratio:1/1;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center}
 .top-avatar img,.user-avatar img,.fb-avatar img,.overview-profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
@@ -40,8 +39,6 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
 /* The LTR-specific legacy selector is more specific; explicitly keep it above the scrim too. */
 :root[dir="ltr"] #academy-drawer.sidebar.open{z-index:1301!important}
 
-
-
 /* Fixed OS-223 sheets must escape the dashboard's entrance transform. */
 .app-shell:has(details.form-disclosure[open][data-os223-presentation]) .dashboard-content{animation:none!important;transform:none!important}
 
@@ -66,7 +63,6 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
  .report-print-only th,.report-print-only td{border:1px solid #555;padding:6pt;text-align:start;color:#111!important}
  .report-print-only th{font-weight:700;background:#f0f0f0!important}
 }
-
 
 /* WIRD-030: a count badge exists only when a real unread notification exists. */
 .notification-dot.has-count{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;line-height:1;color:#fff;background:#bd4b45;box-shadow:0 0 0 2px var(--surface,#fff)}
@@ -113,11 +109,9 @@ body:has(.profile-edit-bottom-sheet){overflow:hidden;}
   .app-main{padding-bottom:calc(var(--wird-bottom-nav-height,68px) + 12px)!important}
 }
 
-
 /* WIRD-067: never dim locked achievement text through parent opacity. */
 .achievement-card.locked{opacity:1!important}
 .achievement-card.locked .achievement-icon{background:#edf2ed;color:#52645a}
-
 
 /* WIRD-063/067: stable mobile app-bar geometry — only the greeting may shrink. */
 @media(max-width:720px){
@@ -243,8 +237,6 @@ body[data-theme="dark"] .teacher-assessment-alert{background:#342f22;border-colo
 @media(max-width:360px){
 }
 
-
-
 /* Internal Hafs reader — source-gated, word-selectable lesson surface. */
 .live-mushaf-panel{display:grid;gap:12px;min-width:0;overflow:hidden}
 .live-mushaf-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}
@@ -258,4 +250,4 @@ body[data-theme="dark"] .teacher-assessment-alert{background:#342f22;border-colo
 .live-mushaf-bookmark{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:rgba(8,116,119,.09);color:var(--teal,#087477);font-size:23px}
 .live-mushaf-empty p,.live-mushaf-help{margin:0;color:var(--muted);font-size:12px;line-height:1.75}
 @media(max-width:430px){.live-mushaf-panel{padding:14px!important}.live-mushaf-header{align-items:center}.live-mushaf-words{gap:7px;padding:10px}.live-mushaf-word{min-width:40px;font-size:1.1rem}}
-.achievement-card.earned>div>small{color:#52645a!important}
+
