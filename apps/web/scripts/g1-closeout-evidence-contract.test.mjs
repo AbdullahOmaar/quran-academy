@@ -10,6 +10,7 @@ const migration = read('../../../supabase/migrations/20261214020000_os209_meetin
 const authorization = read('../../../supabase/tests/os207_operation_authorization.sql');
 const worker = read('../../../supabase/functions/process-offline-operations/index.ts');
 const workerAuthContract = read('./os207-worker-auth-contract.test.mjs');
+const liveLessonAssessment = read('./live-lesson-assessment-e2e.mjs');
 
 test('390px localization matrix keeps all 31 student, teacher and admin routes in AR/EN × light/dark', () => {
   const roleDefinition = matrix.slice(matrix.indexOf('const roles=['), matrix.indexOf('const waitReady='));
@@ -47,4 +48,19 @@ test('worker validates the secret API key and owner-managed worker secret before
   assert.match(worker, /byteLength < 32/);
   assert.match(worker, /return json\(\{ error: 'Unauthorized' \}, 401\)/);
   assert.ok(workerAuthContract.includes("assert.match(worker, /withSupabase"));
+});
+
+
+test('live admin lesson proof does not depend on optional dashboard bootstrap tables', () => {
+  const liveLessonProof = read('./live-filled-demo-390.mjs');
+  const verify = liveLessonProof.indexOf('async function verifyLiveLesson');
+  assert.ok(verify >= 0);
+  const lessonProof = liveLessonProof.slice(verify, liveLessonProof.indexOf('async function ', verify + 10));
+  assert.doesNotMatch(liveLessonProof, /workspaceResponses|getBootstrapResponse/);
+  assert.doesNotMatch(lessonProof, /learning_records|recitation_assessments/);
+  assert.match(lessonProof, /sessionsPromise/);
+  assert.match(lessonProof, /realSessions\.find\(row=>visibleText\.includes\(row\.title\)\)/);
+  assert.match(liveLessonAssessment, /readRows\('learning_records'/, 'dedicated authenticated lesson E2E owns persisted learning-record readback');
+  assert.match(liveLessonAssessment, /readRows\('recitation_assessments'/, 'dedicated authenticated lesson E2E owns persisted assessment readback');
+  assert.match(liveLessonAssessment, /serverReadback:true/);
 });
