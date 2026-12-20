@@ -30,6 +30,7 @@ async function navigateWithinAuthenticatedApp(target){
  },target);
  await page.waitForFunction(path=>window.location.pathname+window.location.search===path,target,{timeout:5000});
 }
+const visualDemoOnly=process.env.VISUAL_DEMO_ONLY==='true';
 const roles=[
  {key:'student',label:'الطالب',route:'/student',learning:'/student/learning',lessonRoute:'/student?tab=calendar'},
  {key:'teacher',label:'المعلم',route:'/teacher',learning:'/teacher/learning',lessonRoute:'/teacher?tab=calendar'},
