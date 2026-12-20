@@ -80,7 +80,11 @@ async function login(role) {
     // Wait for the mounted app and interactive controls before filling or clicking.
     await page.locator('#root > *').first().waitFor({ state: 'visible', timeout: 15000 });
     await page.locator('.login-card').waitFor({ state: 'visible', timeout: 15000 });
-    const roleLabel = role.key === 'student' ? 'الطالب' : role.key === 'teacher' ? 'المعلم' : 'الأدمن';
+    const loginLanguage = await page.locator('html').getAttribute('lang');
+    const roleLabels = loginLanguage === 'en'
+      ? { student: 'Student', teacher: 'Teacher', admin: 'Admin' }
+      : { student: 'الطالب', teacher: 'المعلم', admin: 'الأدمن' };
+    const roleLabel = roleLabels[role.key];
     const quickRoleButton = page.locator('.demo-access button').filter({ hasText: roleLabel }).first();
     if ((visualDemoOnly || !email || !password) && await quickRoleButton.isVisible().catch(() => false)) {
       await quickRoleButton.click();
