@@ -5,7 +5,7 @@
  --card-hover:#f1eadb;--gold:#b9955b;--teal:#356b52;
  --ui-ink:var(--card-text);--ui-muted:var(--card-muted);
  --ui-border:var(--card-border);--ui-surface:var(--card-bg);
- --ui-soft:var(--card-soft);background:#fefbf7;color:var(--card-text)
+ --ui-soft:var(--card-soft);background:#fefbf7!important;color:var(--card-text)
 }
 .app-shell .app-main,.app-shell .dashboard-content{background:transparent!important}
 .app-shell :is(.panel,.stat-card,.journal-card,.rating-summary,.chat-panel,.admin-chat-list,.login-card,.fb-hero,.fb-card,.fb-edit-panel,.class-row,.student-row,.person-row,.review-item,.request-row,.request-card,.admin-chat-row,.admin-chat-preview,.demo-home-card,.group-card,.quick-attendance,.quick-recitation,.quick-records,.calendar-event,.notification-popover,.finance-row,.compact-card,.compact-stats article,.overview-dashboard-card,.overview-profile-card){background:var(--card-bg)!important;color:var(--card-text)!important;border-color:var(--card-border)!important}
