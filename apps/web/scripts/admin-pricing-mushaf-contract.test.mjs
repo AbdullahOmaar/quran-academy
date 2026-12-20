@@ -338,7 +338,7 @@ test('trusted offline-operation kick allows the exact PR preview origin without 
 
 test('live Mushaf captures each authenticated role sessions snapshot during the single workspace refresh', () => {
   assert.match(liveMushaf, /const sessionsPromise = page\.waitForResponse/)
-  assert.match(liveMushaf, /requestAuthSubject\(response\.request\(\)\) === auth\.user\.id/)
+  assert.ok(liveMushaf.includes('requestAuthSubject(sessionsResponse.request()) !== auth.user.id'), 'validate the captured initial sessions response against the authenticated JWT subject')
   assert.match(liveMushaf, /const \[personResponse, sessionsResponse\] = await Promise\.all/)
   assert.match(liveMushaf, /return \{ userId: auth\.user\.id, personId: person\.person_id, sessions \}/)
   assert.match(liveMushaf, /return identity\.sessions/)
