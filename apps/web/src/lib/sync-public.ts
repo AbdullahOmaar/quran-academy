@@ -43,11 +43,10 @@ export async function loadPublicHomeEvents():Promise<PublicHomeDailyEvent[]>{
 export type AcademyPlan = {id:string;name:string;description:string;billingMode:'monthly'|'per_session';price:number;currency:string;sessionsIncluded:number|null;durationDays:number;services:string[];features:string[];isActive:boolean;isFeatured:boolean;sortOrder:number};
 const PUBLIC_PLANS_CACHE_PREFIX='wird:public-plans:v1:';
 const PUBLIC_PLANS_CACHE_MAX_AGE_MS=86400000;
-type PublicPlansCacheSnapshot={plans:AcademyPlan[];savedAt:number};
-export function readCachedPublicPlansSnapshot(academyId?:string):PublicPlansCacheSnapshot{
+export function readCachedPublicPlansSnapshot(academyId=readConfig()?.academyId){
  try{
-  const {plans,savedAt}=JSON.parse(window.localStorage.getItem(PUBLIC_PLANS_CACHE_PREFIX+(academyId||readConfig()?.academyId))||'{}');
-  return savedAt>0&&Date.now()-savedAt<=PUBLIC_PLANS_CACHE_MAX_AGE_MS&&Array.isArray(plans)?{plans,savedAt}:{plans:[],savedAt:0};
+  const cached=JSON.parse(window.localStorage.getItem(PUBLIC_PLANS_CACHE_PREFIX+academyId)||'{}');
+  return cached.savedAt>0&&Date.now()-cached.savedAt<=PUBLIC_PLANS_CACHE_MAX_AGE_MS&&Array.isArray(cached.plans)?cached:{plans:[],savedAt:0};
  }catch{return {plans:[],savedAt:0}}
 }
 function writeCachedPublicPlans(academyId:string,plans:AcademyPlan[]):void{
