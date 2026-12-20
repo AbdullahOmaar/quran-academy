@@ -127,16 +127,16 @@ jobs:
           LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'workflow_run' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Capture original Nusuk case-study assets for direct visual comparison
         id: nusuk_reference_assets
-        if: always() && steps.wait_live.outcome == 'success' && steps.pr_preview.outcome == 'success' && github.event_name == 'pull_request'
+        if: always() && steps.wait_live.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
         run: node scripts/capture-nusuk-reference-assets.mjs
         working-directory: apps/web
       - name: Compare Nusuk light/dark theme on every internal role route at 390px and 1440px
         id: nusuk_theme_matrix
-        if: always() && steps.wait_live.outcome == 'success' && steps.pr_preview.outcome == 'success' && github.event_name == 'pull_request'
+        if: always() && steps.wait_live.outcome == 'success' && (github.event_name == 'workflow_run' || steps.pr_preview.outcome == 'success')
         run: node scripts/live-nusuk-theme-matrix.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: 'true'
       - name: Audit interactive Bottom Sheets across student, teacher and admin at 390px and 1440px
         id: role_bottom_sheet_matrix
