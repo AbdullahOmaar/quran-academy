@@ -1271,34 +1271,3 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 
 /* WIRD-067 */
 :root{--muted:#435349}
-
-/* Nusuk reference correction — authenticated workspace only; public landing stays untouched. */
-.app-shell{
- --card-bg:#fff;--card-bg-raised:#fff;--card-border:#e8e2d7;
- --card-text:#1b211c;--card-muted:#59635c;--card-soft:#f6f1e7;
- --card-hover:#f1eadb;--gold:#b9955b;--teal:#356b52;
- --ui-ink:var(--card-text);--ui-muted:var(--card-muted);
- --ui-border:var(--card-border);--ui-surface:var(--card-bg);
- --ui-soft:var(--card-soft);background:#fefbf7;color:var(--card-text)
-}
-.app-shell .app-main,.app-shell .dashboard-content{background:transparent!important}
-.app-shell :is(.panel,.stat-card,.journal-card,.rating-summary,.chat-panel,.admin-chat-list,.login-card,.fb-hero,.fb-card,.fb-edit-panel,.class-row,.student-row,.person-row,.review-item,.request-row,.request-card,.admin-chat-row,.admin-chat-preview,.demo-home-card,.group-card,.quick-attendance,.quick-recitation,.quick-records,.calendar-event,.notification-popover,.finance-row,.compact-card,.compact-stats article,.overview-dashboard-card,.overview-profile-card){background:var(--card-bg)!important;color:var(--card-text)!important;border-color:var(--card-border)!important}
-:root[data-theme="dark"] .app-shell{
- --card-bg:#1f2421;--card-bg-raised:#292f2b;--card-border:#3b433d;
- --card-text:#f8f6f0;--card-muted:#c4cbc4;--card-soft:#292f2b;
- --card-hover:#333a34;--gold:#e8cb99;--teal:#78a98b;
- --ui-ink:var(--card-text);--ui-muted:var(--card-muted);
- --ui-border:var(--card-border);--ui-surface:var(--card-bg);
- --ui-soft:var(--card-soft);background:#0c0d0c!important;color:var(--card-text)
-}
-:root[data-theme="dark"] .app-shell :is(.app-topbar,.sidebar,.app-main,.dashboard-content,.mobile-bottom-nav){background:#0c0d0c!important;color:var(--card-text);border-color:var(--card-border)}
-:root[data-theme="dark"] .app-shell :is(.panel h1,.panel h2,.panel h3,.panel h4,.panel b,.stat-card b,.compact-card h2,.compact-stats b,.overview-dashboard-card b,.fb-card h2,.fb-card h3,.chat-head b,.side-user-details>b){color:var(--card-text)!important}
-:root[data-theme="dark"] .app-shell :is(.panel p,.panel small,.stat-card small,.compact-card p,.compact-card>small,.compact-row small,.compact-stats small,.overview-dashboard-card small,.overview-dashboard-card span,.chat-head small,.side-user-details>small){color:var(--card-muted)!important}
-:root[data-theme="dark"] .app-shell :is(.top-translate-toggle,.notification-wrap .top-icon,.mobile-bottom-nav a.selected){color:var(--gold)!important}
-:root[data-theme="dark"] .app-shell .mobile-bottom-nav{background:#1f2421!important;border-top-color:var(--card-border)!important;box-shadow:0 -5px 22px #0006}
-:root[data-theme="dark"] .app-shell .mobile-bottom-nav a{color:#d3d7d0}
-:root[data-theme="dark"] .app-shell .mobile-bottom-nav a.selected{background:#343027;color:var(--gold)!important}
-:root[data-theme="dark"] .app-shell .chat-messages{background:#141916!important}
-:root[data-theme="dark"] .app-shell .bubble{background:#292f2b;color:var(--card-text);border-color:var(--card-border)}
-:root[data-theme="dark"] .app-shell .bubble.mine{background:#344638;border-color:#536b54}
-:root[data-theme="dark"] .app-shell :is(input,select,textarea){background:var(--card-bg-raised)!important;color:var(--card-text)!important;border-color:var(--card-border)!important}
