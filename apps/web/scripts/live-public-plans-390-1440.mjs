@@ -11,7 +11,12 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
 page.setDefaultTimeout(12000);
 page.setDefaultNavigationTimeout(30000);
 const errors=[];
+const network={requests:[],responses:[],failures:[],consoleErrors:[]};
 page.on('pageerror',error=>errors.push(error.message));
+page.on('console',message=>{if(message.type()==='error')network.consoleErrors.push(message.text());});
+page.on('request',request=>{if(request.url().includes('/rpc/public_academy_plans')){const h=request.headers();network.requests.push({method:request.method(),url:request.url(),origin:h.origin||null,contentProfile:h['content-profile']||null,acceptProfile:h['accept-profile']||null,contentType:h['content-type']||null});}});
+page.on('requestfailed',request=>{if(request.url().includes('/rpc/public_academy_plans'))network.failures.push({method:request.method(),url:request.url(),failure:request.failure()?.errorText||'unknown'});});
+page.on('response',async response=>{if(response.url().includes('/rpc/public_academy_plans')){const h=await response.allHeaders();let body='';try{body=(await response.text()).slice(0,1200)}catch{}network.responses.push({method:response.request().method(),url:response.url(),status:response.status(),allowOrigin:h['access-control-allow-origin']||null,allowMethods:h['access-control-allow-methods']||null,allowHeaders:h['access-control-allow-headers']||null,contentType:h['content-type']||null,body});}});
 
 async function waitForPlans(){
  await page.waitForFunction(()=>document.querySelectorAll('.public-plan-card').length===3,null,{timeout:45000});
@@ -60,8 +65,10 @@ try{
  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
  console.log('LIVE ADMIN-MANAGED PLANS PASS '+JSON.stringify(summary));
 }catch(error){
- fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed',origin,expectedSha:expectedSha||null,error:error.message,pageErrors:errors},null,2)+'\n');
- console.error('LIVE ADMIN-MANAGED PLANS FAIL '+error.message);
+ const bodyText=await page.locator('body').innerText().catch(()=> '');
+ await page.screenshot({path:path.join(out,'live-plans-failure.png'),fullPage:true}).catch(()=>{});
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed',origin,expectedSha:expectedSha||null,error:error.message,pageErrors:errors,network,bodyText:bodyText.slice(0,6000)},null,2)+'\n');
+ console.error('LIVE ADMIN-MANAGED PLANS FAIL '+JSON.stringify({error:error.message,network,bodyText:bodyText.slice(0,1200)}));
  process.exitCode=1;
 }finally{
  await browser.close();
