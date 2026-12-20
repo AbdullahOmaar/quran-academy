@@ -376,7 +376,8 @@ test('live Mushaf captures each authenticated role sessions snapshot during the 
 
 test('mobile Bottom Sheets scroll internally and stay above the persistent bottom navigation',()=>{
   assert.ok(sheetStyles.includes('inset:auto 0 calc(64px + env(safe-area-inset-bottom))'),'shared Bottom Sheets sit above the persistent navigation and safe area');
- assert.match(sheetStyles,/details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\] > form\{[\s\S]*?overflow-y:auto/);
+  const sharedSheetForm=sheetStyles.slice(sheetStyles.indexOf('details.form-disclosure[open][data-os223-presentation="sheet"] > form{'));
+  assert.ok(sharedSheetForm.includes('overflow-y:auto;')&&sharedSheetForm.includes('overscroll-behavior:contain'),'shared Bottom Sheet form scrolls internally with contained overscroll');
  assert.match(sheetStyles,/\.lesson-bottom-sheet\[open\]\{[\s\S]*?bottom:calc\(64px \+ env\(safe-area-inset-bottom\)\)/);
  assert.match(sheetStyles,/\.mobile-bottom-nav\{position:fixed;z-index:1200/);
  assert.match(sheetStyles,/z-index:1199/);
