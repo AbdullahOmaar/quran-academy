@@ -250,4 +250,4 @@ body[data-theme="dark"] .teacher-assessment-alert{background:#342f22;border-colo
 .live-mushaf-bookmark{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:rgba(8,116,119,.09);color:var(--teal,#087477);font-size:23px}
 .live-mushaf-empty p,.live-mushaf-help{margin:0;color:var(--muted);font-size:12px;line-height:1.75}
 @media(max-width:430px){.live-mushaf-panel{padding:14px!important}.live-mushaf-header{align-items:center}.live-mushaf-words{gap:7px;padding:10px}.live-mushaf-word{min-width:40px;font-size:1.1rem}}
-
+.app-shell small{font-size:12px!important}
