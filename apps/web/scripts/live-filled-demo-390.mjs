@@ -510,9 +510,17 @@ async function verifyLiveHomework(role,authUserId){
  if(role.key==='student'){
   const unsubmitted=visibleRows.find(row=>['assigned','overdue','needs_revision'].includes(row.lifecycle_status));
   if(unsubmitted){
-   const answer=page.locator('textarea[placeholder*="اكتب إجابتك"], textarea[placeholder*="Write your answer"]');
+   const card=page.locator('#homework-'+unsubmitted.id);
+   const submit=card.getByRole('button',{name:/تسليم الواجب|Submit assignment|إعادة التسليم|Resubmit assignment/});
+   if(!(await submit.count())||!(await submit.first().isVisible()))
+    throw new Error('Student assignment is present, but its explicit submission action is not visible.');
+   await submit.first().click();
+   const submissionSheet=page.locator('details.form-disclosure[data-os223-presentation="sheet"][open]').filter({hasText:/تسليم الواجب|Submit assignment|إعادة تسليم الواجب|Resubmit assignment/}).last();
+   await submissionSheet.waitFor({state:'visible',timeout:10000});
+   const answer=submissionSheet.locator(':scope > form textarea');
    if(!(await answer.count())||!(await answer.first().isVisible()))
-    throw new Error('Student assignment is present, but the real homework answer field is not visible.');
+    throw new Error('Student homework Bottom Sheet opened, but the real answer field is not visible.');
+   await submissionSheet.locator(':scope > summary').click();
   }else{
    const submitted=visibleRows.some(row=>['submitted','reviewed'].includes(row.lifecycle_status));
    if(!submitted)throw new Error('Student account has no assignment with a verifiable submission state.');
@@ -520,14 +528,17 @@ async function verifyLiveHomework(role,authUserId){
  }else if(role.key==='teacher'){
   const submittedRows=visibleRows.filter(row=>row.lifecycle_status==='submitted');
   if(submittedRows.length){
-   const reviewDisclosure=page.locator('#homework-'+submittedRows[0].id+' details.form-disclosure').first();
-   if(!(await reviewDisclosure.count()))throw new Error('Teacher submitted homework card has no review disclosure.');
-   await reviewDisclosure.locator('summary').click();
-   const approve=reviewDisclosure.getByRole('button',{name:/اعتماد التسليم|Approve submission/});
-   const requestRevision=reviewDisclosure.getByRole('button',{name:/طلب تعديل|Request revision/});
+   const card=page.locator('#homework-'+submittedRows[0].id);
+   const reviewButton=card.getByRole('button',{name:/مراجعة التسليم|Review submission/});
+   if(!(await reviewButton.count())||!(await reviewButton.first().isVisible()))throw new Error('Teacher submitted homework card has no explicit review action.');
+   await reviewButton.first().click();
+   const reviewSheet=page.locator('details.form-disclosure[data-os223-presentation="sheet"][open]').filter({hasText:/مراجعة التسليم|Review submission/}).last();
+   await reviewSheet.waitFor({state:'visible',timeout:10000});
+   const approve=reviewSheet.getByRole('button',{name:/اعتماد التسليم|Approve submission/});
+   const requestRevision=reviewSheet.getByRole('button',{name:/طلب تعديل|Request revision/});
    if(!(await approve.isVisible())||!(await requestRevision.isVisible()))
-    throw new Error('Teacher review disclosure opened but approve/revision actions are not visible.');
-   await reviewDisclosure.locator('summary').click();
+    throw new Error('Teacher review Bottom Sheet opened but approve/revision actions are not visible.');
+   await reviewSheet.locator(':scope > summary').click();
   }
  }
  page.off('request',recordHomeworkRequest);
