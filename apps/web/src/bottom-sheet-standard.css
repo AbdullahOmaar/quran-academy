@@ -29,7 +29,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
     box-sizing:border-box;
   }
   details.form-disclosure[open][data-os223-presentation="sheet"]>form{
-    max-height:min(calc(80dvh - 210px),calc(100dvh - var(--wird-bottom-nav-height) - 210px));
+    max-height:min(calc(80dvh - 242px),calc(100dvh - var(--wird-bottom-nav-height) - 242px));
     padding-bottom:22px;
   }
   body:has(details.form-disclosure[open][data-os223-presentation="sheet"])::before{
@@ -96,7 +96,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
 /* Admin operations disclosures wrap their forms in a panel; keep that panel as the sheet's scroll surface. */
 details.form-disclosure[open][data-os223-presentation="sheet"]>.panel{
   position:relative;flex:0 1 auto;width:100vw!important;max-width:680px!important;min-width:0;
-  max-height:min(calc(80dvh - 210px),calc(100dvh - var(--wird-bottom-nav-height) - 210px));
+  max-height:min(calc(80dvh - 242px),calc(100dvh - var(--wird-bottom-nav-height) - 242px));
   margin:0 auto!important;padding:18px 16px max(22px,env(safe-area-inset-bottom));
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;
