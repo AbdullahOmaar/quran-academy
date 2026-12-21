@@ -59,8 +59,8 @@ assert.ok(workflow.includes('Record exact source commit for post-deploy verifica
 assert.ok(liveSheetTest.includes('navPointInfo') && liveSheetTest.includes('navRectAtScroll'), 'live scroll failures record the actual nav hit target and nav geometry after scrolling');
 assert.ok(liveSheetTest.includes('maxAllowedHeight: innerHeight * 0.8') && liveSheetTest.includes('geometry.sheetSurface.height > geometry.sheetSurface.maxAllowedHeight'), 'live 390px verification rejects a sheet taller than eighty percent of the viewport');
 assert.ok(standard.includes('--wird-bottom-nav-height'), 'the persistent navigation height is the shared sheet clearance token');
-assert.ok(/body:has\(details\.form-disclosure\[open\],\.lesson-bottom-sheet\[open\]\) \.route-transition\s*\{[\s\S]*?animation:none!important;\s*transform:none!important/.test(standard), 'open form and Mushaf sheets remove route-transition animation/transform so fixed sheets stay viewport-anchored');
-assert.ok(standard.includes('.dashboard-content:has(details.form-disclosure[open],.lesson-bottom-sheet[open])') && standard.includes('transform:none!important'), 'open form and Mushaf sheets neutralize transformed dashboard and route ancestors');
+assert.ok(/body:has\(details\.form-disclosure\[open\],\.lesson-bottom-sheet\[open\],\.chat-workspace\) \.route-transition\s*\{[\s\S]*?animation:none!important;\s*transform:none!important/.test(standard), 'open forms, Mushaf sheets and the chat workspace remove route-transition transforms so fixed surfaces stay viewport-anchored');
+assert.ok(standard.includes('.dashboard-content:has(details.form-disclosure[open],.lesson-bottom-sheet[open],.chat-workspace)') && standard.includes('transform:none!important'), 'open forms, Mushaf sheets and chat neutralize transformed dashboard ancestors');
 
 assert.ok(standard.includes('inset:0 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important'), 'shared sheet uses a full-height fixed flex container ending two pixels above persistent navigation');
 assert.ok(standard.includes('height:calc(100dvh - var(--wird-bottom-nav-height) - 2px)!important'), 'sheet flex container explicitly fills the available viewport height so its summary and scroll surface stay bottom-aligned');
@@ -120,4 +120,4 @@ const p3a12Fixture = readFileSync('scripts/p3a12-changed-390.mjs', 'utf8');
 assert.ok(p3a12Fixture.includes('Math.abs(geometry.overlay.bottom-geometry.bottomNavTop)>2') && p3a12Fixture.includes('geometry.form.bottom>geometry.bottomNavTop-2'), 'student postponement fixture measures the sheet overlay edge against the nav and requires the form to clear the nav without forcing short form content to fill the whole sheet');
 
 assert.ok(standard.includes('width:100%!important') && standard.includes('box-sizing:border-box!important'), 'mobile shared sheet and its form use the available viewport width rather than over-constrained 100vw in RTL');
-assert.ok(standard.includes('body:has(details.form-disclosure[open],.lesson-bottom-sheet[open]) .route-transition'), 'only the route ancestors of an open form or Mushaf sheet are neutralized');
+assert.ok(standard.includes('body:has(details.form-disclosure[open],.lesson-bottom-sheet[open],.chat-workspace) .route-transition'), 'only route ancestors of an open form, Mushaf sheet or chat workspace are neutralized');

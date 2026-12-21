@@ -164,3 +164,19 @@ Rerun the complete build workflow including all six role/drawer axe states at 39
 
 ### Contract-test correction on follow-up head cbe603bc
 The source color correction was applied, but the new source-contract assertion initially used a regular-expression escape that did not match the literal TSX string. The existing test correctly failed rather than silently passing. Replace only that assertion with an exact source-string inclusion check; keep the color implementation and every runtime acceptance gate unchanged. Rerun the complete validation/build/live workflow on the resulting exact head.
+
+## Tenth corrective pass — remove transformed route containing block for chat and gate sign-in on boot completion (2026-12-21, exact parent head 4cc57896)
+
+The live 390px geometry on the previous head was being compensated with a fixed `+13px` offset. Source inspection identified the actual containing-block cause: the fixed chat composer is nested under `.route-transition`, whose Nusuk entry animation applies `transform`. A transformed ancestor becomes the containing block for `position:fixed`, so the composer no longer anchors to the viewport/navigation edge. The existing chat override disabled `.dashboard-content` animation but left `.route-transition` transformed.
+
+The earlier live class proof also showed a password grant could be initiated while `.academy-loader.visible` was still covering the login route during `restoreAcademySession`. The Auth helper now waits for that explicit boot state before submitting, while retaining one password grant and the unchanged 30-second response timeout.
+
+### Narrow source corrections
+- Remove the compensating `+13px` offset; restore the semantic `bottom:var(--wird-bottom-nav-height,68px)` positioning.
+- Extend the existing form/Mushaf transformed-ancestor safeguard to `.chat-workspace`, disabling both dashboard and `.route-transition` animation/transform only on chat pages.
+- Record computed `.route-transition` transform, composer bottom, navigation height and viewport height in the live role matrix; require the route transform to be `none` and keep the exact navigation-clearance acceptance window.
+- Make the shared Auth helper wait for `.academy-loader` to become hidden before submitting; do not add retries, increase Auth timeout, or change role/data assertions.
+- Update smoke and source-contract tests to pin the root-cause correction.
+
+### Acceptance and outstanding service dependency
+Rerun validate/build/Live QA/GitGuardian on the exact new SHA. Supabase Auth 500/504 caused by `context deadline exceeded` and internal Postgres `dial tcp [::1]:5432: operation was canceled` remain external service errors; they must still fail the gate if repeated. The live Mushaf two-account proof remains unverified unless `LIVE_DEMO_MUSHAF_SESSION_ID` is supplied and the independent session test actually passes.

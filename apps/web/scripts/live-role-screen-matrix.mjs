@@ -155,12 +155,17 @@ try {
           const messages = document.querySelector('.chat-workspace .chat-messages');
           const panel = document.querySelector('.chat-workspace .chat-panel');
           const nav = document.querySelector('.mobile-bottom-nav');
+          const route = document.querySelector('.route-transition');
           const composerRect = composer?.getBoundingClientRect();
           const panelRect = panel?.getBoundingClientRect();
           const navRect = nav?.getBoundingClientRect();
           const navVisible = Boolean(nav && getComputedStyle(nav).display !== 'none' && getComputedStyle(nav).visibility !== 'hidden');
           return {
             position: composer ? getComputedStyle(composer).position : null,
+            routeTransform: route ? getComputedStyle(route).transform : null,
+            composerBottom: composer ? getComputedStyle(composer).bottom : null,
+            navHeight: navRect ? innerHeight - navRect.top : null,
+            viewportHeight: innerHeight,
             viewport: innerWidth,
             composer: composerRect ? { left: composerRect.left, right: composerRect.right, top: composerRect.top, bottom: composerRect.bottom, width: composerRect.width } : null,
             panelBottom: panelRect?.bottom ?? null,
@@ -172,7 +177,7 @@ try {
           };
         });
         const expectedClearance = chatGeometry.bottomClearance;
-        if (chatGeometry.position !== 'fixed' || chatGeometry.viewport !== viewport.width ||
+        if (chatGeometry.position !== 'fixed' || chatGeometry.routeTransform !== 'none' || chatGeometry.viewport !== viewport.width ||
             !chatGeometry.composer || chatGeometry.composer.left < -1 || chatGeometry.composer.right > viewport.width + 1 ||
             chatGeometry.messagesOverflowY !== 'auto' || expectedClearance < -1 || expectedClearance > 2 ||
             chatGeometry.panelComposerClearance < -1 ||

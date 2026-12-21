@@ -2,7 +2,17 @@
 // release-blocking evidence; never submit another password grant to make CI green.
 const AUTH_TOKEN_PATH = /\/auth\/v1\/token(?:\?|$)/;
 
+
+export async function waitForAcademyBootComplete(page, { timeoutMs = 30000 } = {}) {
+  await page.locator('.academy-loader').waitFor({ state: 'attached', timeout: 15000 });
+  await page.waitForFunction(() => {
+    const loader = document.querySelector('.academy-loader');
+    return Boolean(loader && loader.getAttribute('aria-hidden') === 'true' && !loader.classList.contains('visible'));
+  }, null, { timeout: timeoutMs });
+}
+
 export async function waitForSupabaseAuthSuccess(page, submit, { role = 'role', timeoutMs = 30000 } = {}) {
+  await waitForAcademyBootComplete(page);
   const isAuthRequest = request => request.method() === 'POST' && AUTH_TOKEN_PATH.test(request.url());
   const requestPromise = page.waitForRequest(isAuthRequest, { timeout: timeoutMs }).catch(() => null);
   let submitError = null;
