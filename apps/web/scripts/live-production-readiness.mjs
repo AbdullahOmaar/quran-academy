@@ -50,6 +50,16 @@ try {
   for (const viewport of [{ width: 390, height: 844, label: '390' }, { width: 1440, height: 1000, label: '1440' }]) {
     const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 });
     const page = await context.newPage();
+    let trackDemoIsolation = false;
+    const demoDataRequests = [];
+    page.on('request', request => {
+      if (!trackDemoIsolation) return;
+      const url = new URL(request.url());
+      if (url.hostname === 'xcgyepborwglivrmyyto.supabase.co' &&
+          (/^\/rest\/v1\//.test(url.pathname) || /^\/storage\/v1\/object\//.test(url.pathname) || /^\/functions\/v1\//.test(url.pathname))) {
+        demoDataRequests.push(url.pathname);
+      }
+    });
     page.on('pageerror', error => errors.push({ viewport: viewport.label, message: error.message }));
     for (const route of ['/', '/login']) {
       const response = await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
@@ -59,12 +69,10 @@ try {
         await page.locator('.login-card').waitFor({ state: 'visible', timeout: 15000 });
         const quick = page.locator('.demo-access');
         const quickCount = await quick.count();
-        if (process.env.VISUAL_DEMO_ONLY === 'true') {
+        if (process.env.VERIFY_LIVE_QUICK_ACCESS === 'true') {
           await quick.waitFor({ state: 'visible', timeout: 15000 });
           const quickButtons = quick.locator('button');
-          if (await quickButtons.count() !== 3) throw new Error('Explicit demo fixture login must show exactly three quick demo roles (admin, teacher, student).');
-        } else {
-          if (quickCount !== 0) throw new Error('Production /login must not expose demo-access or seeded demo identities while demo access is disabled.');
+          if (await quickButtons.count() !== 3) throw new Error('Production /login must show exactly three explicitly enabled quick-access roles (admin, teacher, student).');
         }
       }
       else {
@@ -108,24 +116,42 @@ try {
       await page.screenshot({ path: path.join(output, file), fullPage: true });
       screenshots.push({ route, viewport: viewport.width, file, metrics, planEvidence });
       if (route === '/login') {
-        const demoEnabled = process.env.VISUAL_DEMO_ONLY === 'true';
+        const verifyQuickAccess = process.env.VERIFY_LIVE_QUICK_ACCESS === 'true';
+        const observedButtons = await page.locator('.demo-access button').count();
         quickAccess.push({
           viewport: viewport.width,
-          visible: demoEnabled,
-          roleButtons: demoEnabled ? 3 : 0,
-          mode: demoEnabled ? 'explicit-demo-fixture' : 'production-disabled'
+          visible: observedButtons === 3,
+          roleButtons: observedButtons,
+          mode: verifyQuickAccess ? 'required-isolated-local-fixtures' : 'observed-baseline'
         });
-        if (viewport.width === 390 && demoEnabled) {
+        if (viewport.width === 390 && verifyQuickAccess) {
           const roles = [
             { key: 'admin', route: '/admin', label: /دخول سريع كـ الأدمن|Quick sign in as Admin/ },
             { key: 'teacher', route: '/teacher', label: /دخول سريع كـ المعلم|Quick sign in as Teacher/ },
             { key: 'student', route: '/student', label: /دخول سريع كـ الطالب|Quick sign in as Student/ }
           ];
           for (const role of roles) {
+            demoDataRequests.length = 0;
+            trackDemoIsolation = true;
             await page.getByRole('button', { name: role.label }).click();
             await page.waitForURL(url => url.pathname === role.route, { timeout: 15000 });
             await page.locator('.app-topbar .top-actions').waitFor({ state: 'visible', timeout: 15000 });
-            quickAccess.push({ viewport: 390, role: role.key, status: 'passed', route: role.route });
+            const identity = await page.evaluate(() => {
+              try { return JSON.parse(sessionStorage.getItem('ward-user') || 'null'); }
+              catch { return null; }
+            });
+            if (!identity || identity.authUserId || !String(identity.email || '').toLowerCase().endsWith('@ward.demo')) {
+              throw new Error('Quick-access ' + role.key + ' must open only an unauthenticated local fixture identity, never a real academy account.');
+            }
+            await page.waitForTimeout(800);
+            trackDemoIsolation = false;
+            if (demoDataRequests.length) {
+              throw new Error('Quick-access ' + role.key + ' attempted to read real Supabase data: ' + JSON.stringify(demoDataRequests));
+            }
+            const roleFile = 'quick-access-' + role.key + '-390.png';
+            await page.screenshot({ path: path.join(output, roleFile), fullPage: true });
+            screenshots.push({ route: role.route, viewport: 390, file: roleFile, identity: role.key, dataIsolation: 'no-supabase-data-requests' });
+            quickAccess.push({ viewport: 390, role: role.key, status: 'passed', route: role.route, identity: 'local-fixture', dataIsolation: 'passed' });
             await page.locator('.top-avatar-button').click();
             await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), '/login', { timeout: 15000 });
             await page.locator('.demo-access').waitFor({ state: 'visible', timeout: 10000 });
