@@ -29,7 +29,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
     box-sizing:border-box;
   }
   details.form-disclosure[open][data-os223-presentation="sheet"]>form{
-    max-height:min(calc(80dvh - 64px),calc(100dvh - var(--wird-bottom-nav-height) - 64px));
+    max-height:min(calc(80dvh - 80px),calc(100dvh - var(--wird-bottom-nav-height) - 80px));
     padding-bottom:22px;
   }
   body:has(details.form-disclosure[open][data-os223-presentation="sheet"])::before{
@@ -96,7 +96,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
 /* Admin operations disclosures wrap their forms in a panel; keep that panel as the sheet's scroll surface. */
 details.form-disclosure[open][data-os223-presentation="sheet"]>.panel{
   position:relative;flex:0 1 auto;width:100vw!important;max-width:680px!important;min-width:0;
-  max-height:min(calc(80dvh - 48px),calc(100dvh - var(--wird-bottom-nav-height) - 48px));
+  max-height:min(calc(80dvh - 80px),calc(100dvh - var(--wird-bottom-nav-height) - 80px));
   margin:0 auto!important;padding:18px 16px max(22px,env(safe-area-inset-bottom));
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;touch-action:pan-y;
@@ -128,5 +128,3 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>.panel>.panel{
 :where(.mobile-bottom-nav a,.top-avatar-button,.top-icon,.close-side,.theme-mode-control,.drawer-logout,button[aria-expanded]){min-width:44px;min-height:44px}
 :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--ui-focus,#087477)!important;outline-offset:2px!important}
 [dir="auto"],[data-bidi-auto]{unicode-bidi:plaintext}
-
-@media(max-width:760px){#root details.form-disclosure[open][data-os223-presentation=sheet]>:is(form,.panel){max-height:calc(80dvh - 80px)!important}}
