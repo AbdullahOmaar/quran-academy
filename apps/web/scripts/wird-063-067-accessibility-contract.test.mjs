@@ -41,7 +41,7 @@ test('WIRD-064 persistent navigation reserves safe-area space and touch targets'
   assert.match(standard,/\.app-main\{padding-bottom:calc\(var\(--wird-bottom-nav-height\) \+ 12px\)/);
   assert.match(standard,/\.mobile-bottom-nav a\{min-width:44px!important;min-height:48px!important\}/);
   assert.match(standard,/inset:0 0 calc\(var\(--wird-bottom-nav-height\) \+ 2px\) 0!important/);
-  assert.doesNotMatch(standard,/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\]\) \.mobile-bottom-nav/);
+  assert.match(standard,/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\]\) \.mobile-bottom-nav,[\s\S]*?display:grid!important/);
 });
 
 test('WIRD-065 shared theme tokens cover dark surfaces and persist the selected preference',()=>{
