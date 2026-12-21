@@ -592,7 +592,7 @@ for(const role of roles){
  await page.getByText('المنشورات',{exact:true}).waitFor();
  await capture(role.key+'-profile-social-ar-390');
  await page.locator('.top-avatar-button').click();
- await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), url => url.pathname === '/login', { timeout: 10000 });
+ await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), '/login', { timeout: 10000 });
 }
 if(errors.length)throw new Error('Live filled-demo runtime errors '+JSON.stringify(errors));
 const liveLessonPassed=lessonResults.length===roles.length&&lessonResults.every(result=>['passed','passed_with_owner_blocker','demo_mode_visual_only'].includes(result.status));
