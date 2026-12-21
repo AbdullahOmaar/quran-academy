@@ -134,3 +134,10 @@ A separate earlier test failure was an incorrect physical left-to-right assertio
 ## Accessibility follow-up from exact-head build
 
 The full 390px axe gate found one remaining real contrast miss in the student light-theme third stat caption: foreground `#657367` on owner light surface `#FFEFD1` measured 4.4:1, below WCAG AA 4.5:1. The existing `.app-shell .compact-stats small` rule is too weak to beat the component-owned color. Correct only light-theme stat captions with a higher-specificity `#root .app-shell` selector and AA-safe `#52645A`; retain the dark-theme `#C8CBCC` override, then rerun the full axe matrix and build on the new exact head.
+
+
+## WIRD-068 — teacher assessment sheet clearance correction (2026-12-21)
+
+**Root cause from exact-head CI log:** at 390×844 the teacher assessment form scroll surface measured top=400.8125px, bottom=810px while the persistent navigation began at 780px. The form itself had a 409px max-height, but the sheet header consumes approximately 80px and the sheet overlay ends at 778px; the existing 266px reserved-space subtraction left the scroll surface 32px too tall for the available sheet body. This is a real layout defect, not a test-only mismatch.
+
+**One-change plan:** adjust only the mobile .assessment-sheet-form max-height reserve in apps/web/src/bottom-sheet-standard.css from 266px to 298px. This gives the measured form body the missing 32px of clearance while retaining its internal overflow-y:auto, the overlay's bottom-nav exclusion, and the nav's visible/clickable hit area. Do not alter desktop rules or other sheets. Re-run the exact same role-bottom-sheet-matrix.mjs and full build; acceptance is teacher assessment surface bottom at least 2px above nav top at 390px, scrollHeight greater than clientHeight with overflow-y:auto, and all other role/sheet cases green.
