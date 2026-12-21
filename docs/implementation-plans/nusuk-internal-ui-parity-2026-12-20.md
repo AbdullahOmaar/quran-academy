@@ -250,3 +250,10 @@ The source-contract test correctly caught one remaining one-pixel threshold in t
 **Exact TypeScript build failure on `f4627cb5b99df3868c7a9826a852a7dd79f904e2`:** `PageTitle` requires `eyebrow`, `title`, and `desc`; removing the nonessential props to recover initial-JS budget left only `title` and correctly failed TS2739.
 
 **Correction:** render the same bilingual accessible page heading as a native `h1` inside the dedicated page section. Preserve the 100vh page minimum and the full content form; this avoids the unused eyebrow/description bytes and keeps the strict TypeScript and bundle budgets intact.
+
+
+## WIRD-084 — assert the native assessment-page heading correctly (2026-12-21)
+
+**Exact smoke-check failure on `3917f91d7b9bb650d84cda51b280495114f2d6be`:** the dense assessment page correctly renders its bilingual accessible title as a native `<h1>` to avoid the nonessential PageTitle props and stay under the initial-JS budget. The source-contract assertion still searched for the old `PageTitle title={...}` form, so it failed even though the page heading and entry action were present.
+
+**Correction:** assert the actual native `<h1>` plus the same bilingual title; keep the closed-form count, Bottom Sheet contracts for other forms, login/chat exceptions, and no-forced-sheet check intact.
