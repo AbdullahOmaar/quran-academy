@@ -41,7 +41,7 @@ for(const role of ['student','teacher','admin']){
    await page.reload({waitUntil:'domcontentloaded'});
    await page.goto(origin+(role==='student'?'/student/session/session-001':role==='admin'?'/admin/session/session-001':'/teacher/session/session-001'),{waitUntil:'domcontentloaded'});
    await page.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:10000});
-   if(role!=='admin'){
+   {
     const mushaf=page.locator('.live-mushaf-sheet');
     await mushaf.waitFor({state:'attached',timeout:10000});
     await mushaf.locator('summary').click();
@@ -63,7 +63,7 @@ for(const role of ['student','teacher','admin']){
      throw new Error(role+' Quran.ws page did not render actual Hafs page ink/text at 390px: '+JSON.stringify(mushafState));
     const mushafFile=role+'-mushaf-hafs-page-390.png';
     await page.screenshot({path:path.join(out,mushafFile),fullPage:true});
-    console.log(JSON.stringify({role,mushafFile,mushafState}));
+    console.log(JSON.stringify({role,mushafFile,mushafState,readOnlyAdmin:role==='admin'}));
     // Close the reader before testing lesson actions; its open sheet intentionally covers the lesson content.
     await mushaf.locator('summary').evaluate(element=>element.click());
     await canvas.waitFor({state:'hidden',timeout:5000});
