@@ -30,3 +30,9 @@ Keep the one existing branch and PR. No gate removal, test deletion, skip-to-gre
 
 ## Follow-up finding from first post-fix CI attempt (head 45199be6f8f779da323c961f6a91c6c64dbae285)
 The malformed Regex is fixed and its dedicated tests load/pass locally. GitHub Actions confirms the production build step succeeded. The next full npm run check then exposed a stale contract assertion in scripts/admin-pricing-mushaf-contract.test.mjs:253: it still requires the shared helper default to be maxAttempts = 3, while the already-documented bounded 5-attempt retry policy and all callers now use five attempts. This is a stale expectation, not a runtime failure. Update the contract to require the five-attempt cap and retain the explicit unit test that five consecutive 504 responses fail hard. Do not alter the retry policy or skip this contract.
+
+## Second CI follow-up — role matrix retry call sites
+Reviewing the exact live workflow entry points found that the shared helper default had been raised to five, but the authenticated role capture callers for both viewport sizes still explicitly overrode it to three:
+- scripts/live-filled-demo-390.mjs (student/teacher/admin at 390px)
+- scripts/live-g3-desktop-english.mjs (student/teacher/admin at 1440px)
+The Nusuk theme and Bottom Sheet callers already pass five. Update the two remaining role-capture callers to use five bounded attempts so the 390/1440 evidence uses the documented retry budget. Keep 30-second per-request timeout, exact HTTP 200 and authenticated identity assertions, all role captures, and hard failure on exhausted 5xx.
