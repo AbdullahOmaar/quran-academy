@@ -161,3 +161,6 @@ The badge used `--ui-muted`, which intentionally remains a subdued card-caption 
 
 ### Acceptance
 Rerun the complete build workflow including all six role/drawer axe states at 390px and the independent live-production role matrix. Do not merge until every required gate is green on the same SHA. The two-account Mushaf sync remains unproven until a real independent-session proof runs; the missing `LIVE_DEMO_MUSHAF_SESSION_ID` remains explicit debt.
+
+### Contract-test correction on follow-up head cbe603bc
+The source color correction was applied, but the new source-contract assertion initially used a regular-expression escape that did not match the literal TSX string. The existing test correctly failed rather than silently passing. Replace only that assertion with an exact source-string inclusion check; keep the color implementation and every runtime acceptance gate unchanged. Rerun the complete validation/build/live workflow on the resulting exact head.
