@@ -261,12 +261,12 @@ test('Nusuk role visual matrix audits both themes, every role route, and readabl
  assert.match(matrix,/LIVE_DEMO_\$\{role\.key\.toUpperCase\(\)\}_EMAIL/);
  assert.match(matrix,/waitForSupabaseAuthSuccess/);
  const authRetry=readFileSync(new URL('live-auth-retry.mjs',import.meta.url),'utf8');
-  assert.match(authRetry,/Observe exactly one password grant/);
-  assert.match(authRetry,/if \\(status === 200\\) return response/);
-  assert.match(authRetry,/password grant was not retried/);
-  assert.match(authRetry,/request\\.failure\\(\\)/);
-  assert.doesNotMatch(authRetry,/status >= 500 && status <= 599 && attempt < maxAttempts/);
-  assert.doesNotMatch(authRetry,/maxAttempts|isTransientNetworkFailure|retryDelayMs/);
+ assert.ok(authRetry.includes('Observe exactly one password grant'));
+ assert.ok(authRetry.includes('if (status === 200) return response;'));
+ assert.ok(authRetry.includes('password grant was not retried'));
+ assert.ok(authRetry.includes('request.failure()'));
+ assert.ok(!authRetry.includes('status >= 500 && status <= 599 && attempt < maxAttempts'));
+ assert.ok(!authRetry.includes('maxAttempts') && !authRetry.includes('isTransientNetworkFailure') && !authRetry.includes('retryDelayMs'));
  assert.match(matrix,/authUser\?\.id/);
  assert.match(matrix,/mode:'authenticated_supabase'/);
  assert.match(matrix,/authentication:'authenticated_supabase'/);
