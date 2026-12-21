@@ -69,7 +69,7 @@ test('Fast QA: certificate-only print visibility stays inside the print media ru
 
 
 test('Fast QA: seeded sessions follow runtime today and operation roles exclude guardian', () => {
-  assert.ok(app.includes("timeZone:'Africa/Cairo'") && app.includes('export const seedDate=(offset:number)=>{const p=cairoDateParts();'), 'Demo session seed dates must follow the current Cairo calendar date');
+  assert.ok(app.includes("timeZone:'Africa/Cairo'") && app.includes('export const seedDate=(offset:number)=>{const parts=new Intl.DateTimeFormat'), 'Demo session seed dates must follow the current Cairo calendar date');
   assert.ok(!/guardian|parent\\s+role|ولي\\s+الأمر/i.test(operations), 'Typed operations must not reintroduce a guardian role');
 })
 
