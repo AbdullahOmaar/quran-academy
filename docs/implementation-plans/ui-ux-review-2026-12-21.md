@@ -88,3 +88,8 @@ This follow-up branch is permitted only because PR #322 is merged and closed; it
 
 - The first candidate parity run correctly failed because the initial light-shell change moved the shell and app bar away from the measured Nusuk contract. The check was not weakened. The candidate now restores the reference's warm light shell, charcoal app bar, and gold controls while retaining the compact daily-Wird and neutral card work.
 - Code review found the UUID-suffix regular expression had double-escaped whitespace tokens. Corrected the source regex to use real whitespace matching; this is required for the visible title cleanup to work.
+
+
+## Post-deploy audit finding — admin operations summaries
+
+The post-deploy authenticated admin screenshot exposed another UUID leak outside the calendar/session-card path: the «حصص اليوم» summary and pending postponement/review summaries in AdminOperationsCenter rendered raw session title values. The session card fix alone was therefore incomplete. This follow-up applies the same safeSessionText display normalization to all three admin summary surfaces and adds a contract assertion. It does not alter the session identifiers used for navigation or data access.
