@@ -137,6 +137,24 @@ function LoginPage({onLogin,people,authConfigured,demoMode}:{onLogin:(u:User)=>v
  const navigate=useNavigate()
  const {language,t}=useAcademyLanguage()
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[error,setError]=useState(''),[quickStudentId,setQuickStudentId]=useState('s1'),[quickTeacherId,setQuickTeacherId]=useState('t1')
+ async function enterQuickAccess(role:Role){
+  const demo=demoUsers.find(item=>item.role===role);
+  if(!demo)return;
+  setError('');
+  if(authConfigured){
+   try{
+    // Never carry an authenticated academy session into a local fixture workspace.
+    await signOutAcademy();
+    const remainingSession=await restoreAcademySession();
+    if(remainingSession)throw new Error('An authenticated academy session is still active.');
+   }catch{
+    setError(uiText('تعذر فصل جلسة الحساب الحقيقي بأمان؛ لم يتم فتح حساب العرض.','Could not safely clear the real academy session; the display account was not opened.'));
+    return;
+   }
+  }
+  onLogin(demo);
+  navigate(roleHomes[role]);
+ }
  async function submit(e:FormEvent){e.preventDefault();setError('');const demo=demoUsers.find(u=>u.email===email.trim());if(authConfigured){try{const identity=await signInAcademy(email,password);const found:User={...identity};onLogin(found);navigate(roleHomes[found.role])}catch(error){setError(friendlyUiError(error,t('login.errorAuth')))}return}if(demoMode&&demo&&password==='ward123'){onLogin(demo);navigate(roleHomes[demo.role]);return}if(!demoMode){setError(t('login.errorSetup'));return}const person=people.find(p=>p.email===email.trim()&&p.active!==false);const found:User|undefined=person?{id:person.id,name:person.name,role:person.role==='طالب'?'student':'teacher',email:person.email,title:person.role}:undefined;if(!found||password!=='ward123'){setError(t('login.errorCredentials'));return}onLogin(found);navigate(roleHomes[found.role])}
  return <div className="login-page" dir={language==='ar'?'rtl':'ltr'}><PublicHeader/><div className="login-shell">
    <div className="login-decoration"><span className="eyebrow">{t('login.welcomeBack')}</span><h1>{t('login.title')}</h1><p>{t('login.description')}</p><div className="login-motif"><BookOpen size={76}/><span>۞</span></div></div>
@@ -151,10 +169,10 @@ function LoginPage({onLogin,people,authConfigured,demoMode}:{onLogin:(u:User)=>v
      <b>{uiText('دخول سريع','Quick access')}</b>
      <label className="demo-access-picker">{uiText('اختيار الطالب','Choose student')}<select value={quickStudentId} onChange={event=>setQuickStudentId(event.target.value)}>{demoUsers.map(demo=>demo.role==='student'?<option key={demo.id} value={demo.id}>{demo.name} · @{demo.username}</option>:null)}</select></label>
      <label className="demo-access-picker">{uiText('اختيار المعلم','Choose teacher')}<select value={quickTeacherId} onChange={event=>setQuickTeacherId(event.target.value)}>{demoUsers.map(demo=>demo.role==='teacher'?<option key={demo.id} value={demo.id}>{demo.name} · @{demo.username}</option>:null)}</select></label>
-     <button type="button" onClick={()=>{const demo=demoUsers.find(user=>user.role==='admin');if(!demo)return;setError('');onLogin(demo);navigate(roleHomes.admin)}} aria-label={uiText('دخول سريع كـ الأدمن','Quick sign in as Admin')}><span>{uiText('الأدمن','Admin')}</span><small>{displayAccountName(demoUsers.find(user=>user.role==='admin')!)}</small><span className="demo-access-enter">{uiText('دخول','Enter')}</span></button>
-     <button type="button" onClick={()=>{const demo=demoUsers.find(user=>user.id===quickTeacherId);if(!demo)return;setError('');onLogin(demo);navigate(roleHomes.teacher)}} aria-label={uiText('دخول سريع كـ المعلم','Quick sign in as Teacher')}><span>{uiText('المعلم','Teacher')}</span><small>{displayAccountName(demoUsers.find(user=>user.id===quickTeacherId)!)}</small><span className="demo-access-enter">{uiText('دخول','Enter')}</span></button>
-     <button type="button" onClick={()=>{const demo=demoUsers.find(user=>user.id===quickStudentId);if(!demo)return;setError('');onLogin(demo);navigate(roleHomes.student)}} aria-label={uiText('دخول سريع كـ الطالب','Quick sign in as Student')}><span>{uiText('الطالب','Student')}</span><small>{displayAccountName(demoUsers.find(user=>user.id===quickStudentId)!)}</small><span className="demo-access-enter">{uiText('دخول','Enter')}</span></button>
-     <small className="demo-password">{uiText('اختر الحساب المناسب لعرض مساحة العمل.','Choose an account to open its workspace.')}</small>
+     <button type="button" onClick={()=>void enterQuickAccess('admin')} aria-label={uiText('دخول سريع كـ الأدمن','Quick sign in as Admin')}><span>{uiText('الأدمن','Admin')}</span><small>{displayAccountName(demoUsers.find(user=>user.role==='admin')!)}</small><span className="demo-access-enter">{uiText('دخول','Enter')}</span></button>
+     <button type="button" onClick={()=>void enterQuickAccess('teacher')} aria-label={uiText('دخول سريع كـ المعلم','Quick sign in as Teacher')}><span>{uiText('المعلم','Teacher')}</span><small>{displayAccountName(demoUsers.find(user=>user.id===quickTeacherId)!)}</small><span className="demo-access-enter">{uiText('دخول','Enter')}</span></button>
+     <button type="button" onClick={()=>void enterQuickAccess('student')} aria-label={uiText('دخول سريع كـ الطالب','Quick sign in as Student')}><span>{uiText('الطالب','Student')}</span><small>{displayAccountName(demoUsers.find(user=>user.id===quickStudentId)!)}</small><span className="demo-access-enter">{uiText('دخول','Enter')}</span></button>
+     <small className="demo-password">{uiText('حسابات عرض محلية منفصلة؛ لا تعرض بيانات الأكاديمية الحقيقية.','Isolated local display accounts; academy records are not exposed.')}</small>
     </section>}
    </form>
  </div><Footer/></div>
