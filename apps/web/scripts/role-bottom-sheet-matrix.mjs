@@ -60,10 +60,17 @@ async function login(page,role){
 }
 async function logout(page){
  const avatar=page.locator('.top-avatar-button');
- // Role-route content may retain scroll on the document or an app content scroller.
- // Reset those scroll roots before asking Playwright to click the sticky app-bar control.
+ // Role-route content can leave a nested scroll container offset even when window and
+ // the known app roots report zero. Reset every ancestor scroll root of the sticky app bar.
  await page.evaluate(()=>{
   window.scrollTo({top:0,left:0,behavior:'instant'});
+  const topbar=document.querySelector('.app-topbar');
+  let ancestor=topbar?.parentElement;
+  while(ancestor){
+   if(ancestor.scrollTop!==0)ancestor.scrollTop=0;
+   if(ancestor.scrollLeft!==0)ancestor.scrollLeft=0;
+   ancestor=ancestor.parentElement;
+  }
   for(const selector of ['.app-main','.dashboard-content','.route-transition']){
    const node=document.querySelector(selector);
    if(node){node.scrollTop=0;node.scrollLeft=0;}
@@ -76,7 +83,8 @@ async function logout(page){
  if(!bounds||bounds.x<0||bounds.y<0||bounds.x+bounds.width>viewport.width||bounds.y+bounds.height>viewport.height){
   const geometry=await page.evaluate(()=>{
    const el=document.querySelector('.top-avatar-button'),r=el?.getBoundingClientRect();
-   return {scrollX,scrollY,viewport:{width:window.innerWidth,height:window.innerHeight},avatar:r?{x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height}:null,appMain:document.querySelector('.app-main')?.scrollTop,dashboard:document.querySelector('.dashboard-content')?.scrollTop};
+   const ancestors=[];let parent=el?.parentElement;while(parent){const style=getComputedStyle(parent),rect=parent.getBoundingClientRect();ancestors.push({tag:parent.tagName,id:parent.id,className:String(parent.className||'').slice(0,100),scrollTop:parent.scrollTop,scrollLeft:parent.scrollLeft,overflowY:style.overflowY,position:style.position,transform:style.transform,top:rect.top,bottom:rect.bottom});parent=parent.parentElement;}
+   return {scrollX,scrollY,viewport:{width:window.innerWidth,height:window.innerHeight},avatar:r?{x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height}:null,appMain:document.querySelector('.app-main')?.scrollTop,dashboard:document.querySelector('.dashboard-content')?.scrollTop,ancestors};
   });
   throw new Error('Topbar avatar remains outside the viewport after resetting app scroll roots: '+JSON.stringify(geometry));
  }
