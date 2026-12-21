@@ -3,31 +3,49 @@
 Date: 2026-12-21 (EET)
 Base: merge commit `5590643741bd45c2f19cd2fecf0a2b5f9d3bef1a` from PR #316
 Branch: `feat/wird-live-role-mushaf-sync-2026-12-21`
+Plan commit: `40b34df46b1ea846f5fe89064b1491624e779784`
 Scope: one consolidated batch; no parallel branches.
 
 ## Goal
 
-Verify and, where evidence identifies a defect, repair the live academy across the three quick-login roles. Preserve the existing home page and the owner-approved Nusuk-inspired internal shell. Prove admin read-only Mushaf access and the authorized teacher/student lesson workflow without inventing credentials, session IDs, data, or writes.
+Verify and, where evidence identifies a defect, repair the live academy across the three quick-login roles. Preserve the existing home page and the owner-approved Nusuk-inspired internal shell. Prove admin read-only Mushaf access and the explicitly authorized demo teacher/student lesson workflow without inventing credentials, session IDs, or data.
+
+## Baseline findings (read-only inspection)
+
+- Main is exactly `5590643741bd45c2f19cd2fecf0a2b5f9d3bef1a`; PR #316 is merged.
+- The repository already contains the shared Nusuk-style shell, profile-triggered drawer, notification and translate actions, persistent bottom navigation, shared Bottom Sheet CSS, Framer Motion, and the Quran.ws Hafs reader. Reuse these; no parallel UI framework or new design from scratch.
+- The admin Mushaf panel is `apps/web/src/LiveMushafPanel.tsx`; lesson routing and role rendering are in `apps/web/src/App.tsx`. Its reader loads same-origin `/quran/hafs/*.qvp` and word JSON assets.
+- Dynamic admin plans are in `apps/web/src/PlansAdmin.tsx`, public loading in `apps/web/src/lib/sync-public.ts`, and privileged admin writes in `apps/web/src/lib/sync-public-admin.ts`. Keep prices and plans database-backed; do not use presentation fixtures as production values.
+- Bottom Sheet layout is centralized in `apps/web/src/bottom-sheet-standard.css`; the existing 390/desktop geometry gate is `apps/web/scripts/role-bottom-sheet-matrix.mjs`.
+- Authenticated snapshot and session operations are in `apps/web/src/lib/sync.tsx`, `sync-learning.ts`, and `sync-postponements.ts`.
+- The full role/lesson evidence scripts already exist: `live-filled-demo-390.mjs`, `live-g3-desktop-english.mjs`, `live-role-screen-matrix.mjs`, `role-bottom-sheet-matrix.mjs`, `live-real-class-390.mjs`, and `live-mushaf-390.mjs`.
+- `.github/workflows/live-production-role-mushaf.yml` has an explicit PR branch allowlist. This new branch must be added there or the exact live QA workflow will not run for its PR. The workflow also relies on owner-managed demo credentials; its post-deploy sibling is `.github/workflows/live-filled-demo-390.yml`.
+- The real-class script uses authenticated admin/teacher/student sessions and idempotent readback checks for scheduling, attendance, assessment, and homework. The user has explicitly authorized this scoped demo lifecycle in the current request. Run only with the existing owner-managed demo secrets; never print or expose their values.
+- `apps/web/package.json` defines the full `npm run check` and `npm run build` gates. The check includes Quran asset integrity, security/role contracts, Mushaf persistence, Bottom Sheet geometry contracts, and visual-flow contracts.
+- The public-web reader can identify the deployed homepage but cannot execute the app's SPA or render screenshots. Direct fetch of `version.json` and `health.json` was unavailable in this environment. Thus no current live bundle or authenticated UI behavior is independently verified yet.
+- Development device `8fccca5f-1564-4815-88f3-a626e1bb9a7f` is Offline (last seen 2383h ago). No local repository or test runner is available in this session. This blocks safe source edits/push until the runner is reconnected.
+
+## Exact planned files
+
+- `apps/web/src/App.tsx` — only verified role routing, top app bar/profile drawer, login/quick-login, lesson details, or session-view defects.
+- `apps/web/src/LiveMushafPanel.tsx` — only a verified reader/open/read-only/sync defect; keep admin read-only and teacher publishing role-bound.
+- `apps/web/src/PlansAdmin.tsx`, `apps/web/src/lib/sync-public.ts`, `apps/web/src/lib/sync-public-admin.ts` — only a verified first-load/retry issue; preserve database-sourced packages and admin controls.
+- `apps/web/src/bottom-sheet-standard.css` — only a measured sheet/nav geometry defect; preserve the bottom bar's hit area.
+- `apps/web/src/lib/sync.tsx`, `apps/web/src/lib/sync-learning.ts`, `apps/web/src/lib/sync-postponements.ts` — only a proven cross-account lesson/Mushaf synchronization defect; no schema/RLS/secret changes.
+- `apps/web/scripts/role-bottom-sheet-matrix.mjs`, `live-filled-demo-390.mjs`, `live-g3-desktop-english.mjs`, `live-role-screen-matrix.mjs`, `live-real-class-390.mjs`, `live-mushaf-390.mjs`, `live-public-plans-390-1440.mjs`, `live-production-readiness.mjs`, `verify-live-bundle.mjs`, `capture-nusuk-reference-assets.mjs`, `live-nusuk-theme-matrix.mjs` — repair only evidence-backed test defects; never weaken assertions or mask failures.
+- `.github/workflows/live-production-role-mushaf.yml` — add this branch to the explicit PR live-QA allowlist; preserve every existing gate and concurrency control.
+- `apps/web/package.json` — add tests only when new regression tests are needed; never remove existing gates.
+- This plan and a final evidence report under `docs/evidence/`.
 
 ## Work sequence
 
-1. **Baseline and route inventory (read-only first).** Inspect current main/branch source, package scripts, CI workflows, auth/demo setup, route guards, app-bar/profile drawer, bottom navigation/sheet primitives, package loading, lesson detail, Mushaf reader, session attendance/evaluation/homework synchronization, and existing QA scripts. Confirm the deployed bundle and live route behavior separately from GitHub merge metadata.
-2. **Plan-to-code mapping.** Record the exact source/test files found during inventory in this plan before changing application code. Reuse existing components and libraries; no new project, duplicate URL, or from-scratch UI.
-3. **Live public checks.** Open the deployed site and test only non-authenticated routes that do not mutate data. Capture desktop and 390px screenshots only where the browser environment can actually render and save verifiable evidence.
-4. **Authenticated role checks.** Use only existing authorized demo accounts and a real owner-designated disposable lesson session. Admin Mushaf check is read-only. Do not create a class/session, alter attendance, publish a lesson, or write a Quran checkpoint unless the owner has supplied the exact `LIVE_DEMO_MUSHAF_SESSION_ID` and explicitly authorized that disposable lifecycle.
-5. **Fixes.** Address verified root causes only, in this branch. Keep strict readiness/error assertions; no timeout inflation, `continue-on-error` masking, skipped-to-green conversion, raw errors, hard-coded package prices, or weakening of RLS/role guards. Preserve dynamic admin-managed packages and the three quick-login choices.
-6. **Verification.** Run the full local required checks before pushing. Then require every mandatory CI check to pass on the exact PR head; skipped/neutral/pending is not pass. Merge only after full green, deploy, open the live URL again, verify the deployed bundle/version, and repeat the targeted browser checks.
-7. **Visual comparison.** Capture WIRD and official Nusuk reference screens at their source-provided dimensions when available. Compare side-by-side by screen/role and document differences. No parity claim without owner review/approval.
-
-## Expected inspection targets (confirm actual paths before editing)
-
-- App routing, auth/session role resolution, demo quick-login configuration.
-- Shared authenticated app shell: profile-only drawer trigger, bell, translate action, header spacing.
-- Bottom navigation, Bottom Sheet/drawer primitives, z-index, viewport/scroll behavior.
-- Public/admin package fetch/cache/loading/retry path and dynamic package data.
-- Lesson details and Quran reader integration, admin read-only checkpoint behavior.
-- Teacher/student lesson session synchronization: attendance, evaluation, homework, notes.
-- Existing Playwright/browser QA scripts, build/typecheck/test scripts, and GitHub Actions workflow definitions.
+1. Finish read-only baseline and exact-source diagnosis; inspect existing test scripts and latest live run artifacts.
+2. If a defect is proven, map its exact source and regression test to this plan before editing.
+3. Run the deployed public route checks; capture screenshots only through a working browser runner that produces verifiable artifacts.
+4. Run authorized demo roles with existing secrets. Admin Mushaf opening is read-only. The requested demo class lifecycle may create/reuse exactly one disposable class/session through the existing idempotent proof script, then verify admin scheduling, teacher attendance/assessment/homework, student visibility, and two-account Mushaf sync. Do not write a Quran checkpoint as admin.
+5. Keep strict readiness/error assertions; no timeout inflation, `continue-on-error` masking, skipped-to-green conversion, raw errors, hard-coded package prices, or weakening of RLS/role guards.
+6. Run the full local required checks before pushing. Then require every mandatory CI check to pass on the exact PR head; skipped/neutral/pending is not pass. Merge only after full green, deploy, open the live URL again, verify the deployed bundle/version, and repeat targeted browser checks.
+7. Capture WIRD and official Nusuk reference screens at source-provided dimensions when available. Compare side-by-side by screen/role and document differences. No parity claim without owner review/approval.
 
 ## Acceptance criteria
 
@@ -44,7 +62,7 @@ Verify and, where evidence identifies a defect, repair the live academy across t
 ## Safety and blockers
 
 - No paid services, browser-credit top-ups, or spending.
-- No production writes, new sessions, user/auth changes, schema changes, secrets, or RLS changes.
-- No session ID or demo credentials will be guessed. If the owner-designated disposable session ID / authorization is absent, the authenticated cross-account write workflow remains explicitly BLOCKED while read-only checks continue.
-- No source code push without a connected local runner and passing local checks. The registered development device was offline at plan creation; reconnect it before implementation or local test execution.
+- No schema/migration/RLS changes, auth-user mutations, secrets exposure, or unrelated production writes.
+- Use only the existing owner-managed demo credentials. If they are unavailable to CI, report the exact missing secret names without exposing values.
+- No source code push without a connected local runner and passing local checks. The registered development device is offline; reconnect it before implementation or local test execution.
 - Do not touch deferred PR #200. Do not open another branch while this one is active.
