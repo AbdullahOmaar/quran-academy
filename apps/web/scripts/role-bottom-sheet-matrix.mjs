@@ -98,7 +98,7 @@ for(const viewport of viewports){
      const fr=form?.getBoundingClientRect(),rr=el.getBoundingClientRect(),ur=surface?.getBoundingClientRect();
      const nav=document.querySelector('.mobile-bottom-nav'),nr=nav?.getBoundingClientRect();
      const cs=surface?getComputedStyle(surface):null,controls=form?.querySelectorAll('input:not([type="hidden"]),select,textarea,button[type="submit"]').length||0;
-     return {presentation:el.dataset.os223Presentation,expectedPresentation:controls>=7?'page':'sheet',controls,
+     return {presentation:el.dataset.os223Presentation,expectedPresentation:form?.dataset.os223ForceSheet==='true'?'sheet':controls>=7?'page':'sheet',controls,
       overlay:{left:rr.left,right:rr.right,top:rr.top,bottom:rr.bottom,width:rr.width,height:rr.height},
       summary:sr?{top:sr.top,bottom:sr.bottom,height:sr.height}:null,
       form:fr?{left:fr.left,right:fr.right,top:fr.top,bottom:fr.bottom,width:fr.width,height:fr.height}:null,
@@ -126,21 +126,27 @@ for(const viewport of viewports){
    }
   }
   if(role.key==='teacher'){
-   await navigateWithinAuthenticatedApp(page,'/teacher?tab=student-evaluations');
-   await page.getByRole('button',{name:/تقييم طالب|Assess a student/}).click();
-   const editor=page.locator('.assessment-editor-page');
-   await editor.waitFor({state:'visible',timeout:6000});
-   const metrics=await editor.evaluate(el=>{
-    const form=el.querySelector('form'),nav=document.querySelector('.mobile-bottom-nav'),nr=nav?.getBoundingClientRect(),fr=form?.getBoundingClientRect();
-    return {editor:{top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,position:getComputedStyle(el).position},form:{top:fr?.top,bottom:fr?.bottom,position:form?getComputedStyle(form).position:'missing',overflowY:form?getComputedStyle(form).overflowY:'missing'},nav:{visible:Boolean(nav&&getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden'),top:nr?.top},dialogCount:document.querySelectorAll('[role="dialog"][aria-modal="true"]').length,documentHeight:document.documentElement.scrollHeight,viewport:{width:innerWidth,height:innerHeight}};
-   });
-   if(metrics.editor.position==='fixed'||metrics.form.position==='fixed'||metrics.dialogCount)throw new Error('teacher crowded assessment editor must be a normal page, not a modal overlay: '+JSON.stringify(metrics));
-   if(viewport.width===390&&!metrics.nav.visible)throw new Error('teacher assessment page unexpectedly hides persistent bottom navigation: '+JSON.stringify(metrics));
-   const filename='teacher-assessment-page-'+viewport.name+'.png';
-   await page.screenshot({path:path.join(out,filename),fullPage:false});
-   evidence.push({role:'teacher',route:'/teacher?tab=student-evaluations',title:'تقييم طالب — صفحة كاملة',viewport:viewport.name,screenshot:filename,...metrics});
-  }
-  await logout(page);
+    await navigateWithinAuthenticatedApp(page,'/teacher?tab=student-evaluations');
+    await page.getByRole('button',{name:/تقييم طالب|Assess a student/}).click();
+    const editor=page.locator('details.form-disclosure[data-os223-presentation="sheet"]').filter({has:page.locator('summary').getByText(/تقييم طالب|Assess a student/)}).first();
+    await editor.waitFor({state:'visible',timeout:6000});
+    const metrics=await editor.evaluate(el=>{
+     const form=el.querySelector('form'),surface=form?.parentElement?.classList.contains('panel')?form.parentElement:form;
+     const nav=document.querySelector('.mobile-bottom-nav'),nr=nav?.getBoundingClientRect(),sr=surface?.getBoundingClientRect(),rr=el.getBoundingClientRect();
+     return {presentation:el.dataset.os223Presentation,explicit:form?.dataset.os223ForceSheet==='true',
+      overlay:{top:rr.top,bottom:rr.bottom,width:rr.width,height:rr.height},
+      surface:sr?{top:sr.top,bottom:sr.bottom,width:sr.width,height:sr.height,scrollHeight:surface.scrollHeight,clientHeight:surface.clientHeight,overflowY:getComputedStyle(surface).overflowY}:null,
+      nav:{visible:Boolean(nav&&getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden'),top:nr?.top,bottom:nr?.bottom},
+      viewport:{width:innerWidth,height:innerHeight}};
+    });
+    if(metrics.presentation!=='sheet'||!metrics.explicit||!metrics.surface||!['auto','scroll'].includes(metrics.surface.overflowY))throw new Error('teacher assessment must remain an explicitly requested internally scrollable Bottom Sheet: '+JSON.stringify(metrics));
+    if(viewport.width===390){const clearance=metrics.nav.top-metrics.surface.bottom;if(!metrics.nav.visible||metrics.nav.bottom>viewport.height+1||clearance<2)throw new Error('teacher assessment sheet must clear and preserve the persistent navigation: '+JSON.stringify({...metrics,clearance}));}
+    const filename='teacher-assessment-sheet-'+viewport.name+'.png';
+    await page.screenshot({path:path.join(out,filename),fullPage:false});
+    evidence.push({role:'teacher',route:'/teacher?tab=student-evaluations',title:'Teacher assessment Bottom Sheet',viewport:viewport.name,screenshot:filename,...metrics});
+    await editor.locator(':scope > summary').click();
+   }
+   await logout(page);
  }
  await context.close();
 }
