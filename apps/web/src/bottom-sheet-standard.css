@@ -68,7 +68,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   [dir="rtl"] .notification-popover{right:auto!important;left:0!important}
   [dir="ltr"] .notification-popover{left:auto!important;right:0!important}
 
-  .dashboard-content:has(details.form-disclosure[open]),
+  .dashboard-content:has(.form-disclosure[open]),
   .app-shell:has(.profile-edit-bottom-sheet) .dashboard-content{
     animation:none!important;transform:none!important;
   }
