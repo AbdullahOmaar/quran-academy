@@ -68,8 +68,6 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   [dir="rtl"] .notification-popover{right:auto!important;left:0!important}
   [dir="ltr"] .notification-popover{left:auto!important;right:0!important}
 
-  /* A transformed dashboard-content becomes the containing block for fixed form sheets.
-     Disable its route-entry transform while a sheet is open so the sheet anchors to the viewport. */
   .dashboard-content:has(details.form-disclosure[open][data-os223-presentation]),
   .app-shell:has(.profile-edit-bottom-sheet) .dashboard-content{
     animation:none!important;transform:none!important;
