@@ -93,3 +93,8 @@ This follow-up branch is permitted only because PR #322 is merged and closed; it
 ## Post-deploy audit finding — admin operations summaries
 
 The post-deploy authenticated admin screenshot exposed another UUID leak outside the calendar/session-card path: the «حصص اليوم» summary and pending postponement/review summaries in AdminOperationsCenter rendered raw session title values. The session card fix alone was therefore incomplete. This follow-up applies the same safeSessionText display normalization to all three admin summary surfaces and adds a contract assertion. It does not alter the session identifiers used for navigation or data access.
+
+
+## Nusuk theme-matrix failure — root cause and correction
+
+The authenticated live QA on PR #324 failed the exact check `Compare Nusuk light/dark theme on every internal role route at 390px and 1440px`. The diagnostic artifact `nusuk-parity-diagnostics` showed the first candidate failure at `apps/web/scripts/live-nusuk-theme-matrix.mjs:185`: `.compact-card small` measured 12px where the 390px Nusuk contract requires 13–14px. The root cause was the global `#root .app-shell small` rule forcing 12px and a 1.4 line height, conflicting with the component-specific 13px secondary-copy contract. The correction changes that global internal small-text baseline to 13px / 1.55 line height; the check itself remains unchanged. This is a real legibility fix, not a weakened assertion.
