@@ -93,3 +93,9 @@
 - The next branch-head inspection showed the phase loop no longer reloads between planned/active/completed states (correctly avoiding the seed race), but it only changed localStorage. `useStoredState` updates the in-memory React workspace through its existing `ward-local-state` custom event, not by polling localStorage in the same tab.
 - Fix: dispatch the app's documented `ward-local-state` event with the exact `ward-sessions-v1` rows after each fixture status update. This preserves the no-reload race fix and makes each phase visible to the lesson route without mutating Supabase.
 - Added a contract assertion for the event/key/value wiring.
+
+
+## Live authenticated lesson readiness follow-through
+- The local role and Nusuk matrices now treat a hidden `.workspace-state` as settled, but the authenticated class scheduler and read-only lesson verifier had the same stale `return !state` assumption. The app keeps this node mounted while hiding it after refresh.
+- Updated both live scripts to accept absent or visually hidden workspace state (`display:none`, `visibility:hidden`, or `opacity:0`) and continue to throw on `.is-error`. The 60-second refresh timeout, authenticated identity checks, RLS readbacks, worker receipt checks, and same-word sync requirements remain unchanged.
+- Extended the live role contract to cover both authenticated scripts.
