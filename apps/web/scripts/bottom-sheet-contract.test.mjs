@@ -59,7 +59,7 @@ assert.ok(workflow.includes('Record exact source commit for post-deploy verifica
 assert.ok(liveSheetTest.includes('navPointInfo') && liveSheetTest.includes('navRectAtScroll'), 'live scroll failures record the actual nav hit target and nav geometry after scrolling');
 assert.ok(liveSheetTest.includes('maxAllowedHeight: innerHeight * 0.8') && liveSheetTest.includes('geometry.sheetSurface.height > geometry.sheetSurface.maxAllowedHeight'), 'live 390px verification rejects a sheet taller than eighty percent of the viewport');
 assert.ok(standard.includes('--wird-bottom-nav-height'), 'the persistent navigation height is the shared sheet clearance token');
-assert.ok(/body:has\(details\.form-disclosure\[open\],\.lesson-bottom-sheet\[open\]\) \.route-transition\s*\{[\s\S]*?animation:none!important;transform:none!important/.test(standard), 'open form and Mushaf sheets remove route-transition animation/transform so fixed sheets stay viewport-anchored');
+assert.ok(/body:has\(details\.form-disclosure\[open\],\.lesson-bottom-sheet\[open\]\) \.route-transition\s*\{[\s\S]*?animation:none!important;\s*transform:none!important/.test(standard), 'open form and Mushaf sheets remove route-transition animation/transform so fixed sheets stay viewport-anchored');
 assert.ok(standard.includes('.dashboard-content:has(details.form-disclosure[open],.lesson-bottom-sheet[open])') && standard.includes('transform:none!important'), 'open form and Mushaf sheets neutralize transformed dashboard and route ancestors');
 
 assert.ok(standard.includes('inset:0 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important'), 'shared sheet uses a full-height fixed flex container ending two pixels above persistent navigation');
