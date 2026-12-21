@@ -191,6 +191,6 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
 
 /* Keep the academy's own hero artwork visible as a restrained surface texture. */
 .app-shell .compact-focus,.app-shell .lesson-detail-hero{position:relative;isolation:isolate;overflow:hidden}
-.app-shell .compact-focus::before,.app-shell .lesson-detail-hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:url('/og-image-v2.jpg') center 24%/cover no-repeat;opacity:.10;filter:saturate(.7) blur(.5px)}
+.app-shell .compact-focus::before,.app-shell .lesson-detail-hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:url('/og-image-v2.jpg') center 24%/cover no-repeat;opacity:.10}
 :root[data-theme="dark"] .app-shell .compact-focus::before,:root[data-theme="dark"] .app-shell .lesson-detail-hero::before{opacity:.065}
 .app-shell .compact-focus>*,.app-shell .lesson-detail-hero>*{position:relative;z-index:1}
