@@ -43,3 +43,9 @@ Working branch: fix/live-g3-spa-navigation-2026-12-21 (existing canonical PR #31
 - This was a flex-axis/cascade defect, not scrolling. The prior scroll-root theory is rejected by the evidence: window and every ancestor scrollTop were zero.
 - Added a final high-specificity Nusuk shell rule to keep .top-actions display:flex, flex-direction:row, centered, and nowrap at all viewport sizes. Added a contract test for this exact CSS rule and extended failure diagnostics to report computed flexDirection.
 - Acceptance: role-matrix must pass at 390px and 1440px with a real avatar click; preserve the strict viewport bounds, no force-click, and the avatar → notification → translate action sequence. No CI threshold or guard is weakened.
+
+
+## WIRD-067 accessibility follow-up
+- The first full 390px axe pass on the current head reported one serious `color-contrast` violation for the student overview card supporting label (`.overview-dashboard-card:nth-child(1) > span`): foreground #707c6e on #fffcf6 measured 4.27:1 against the required 4.5:1.
+- Corrected only the light-theme component-owned caption color to #52645a in the Nusuk theme stylesheet and added an exact CSS contract assertion. The WCAG threshold and axe gate remain unchanged.
+- Re-run the complete student/teacher/admin axe matrix and all downstream browser steps on the new exact SHA.
