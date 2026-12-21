@@ -160,3 +160,8 @@ The WIRD-069 CSS correction intentionally replaces the old auto-top/content-size
 **Root cause from official-reference comparison CI:** the 390px dark student route measured caption text #4F5F52 on the #2A2B2D card surface at only 2.09:1. The offending rule in public/internal-nusuk-theme.css was unscoped by theme and overrode the correct dark Nusuk token #C8CBCC. This is a real WCAG AA contrast failure; the light-theme fix had inadvertently been applied to dark mode too.
 
 **Corrective plan:** scope the student compact-stat caption override explicitly to light mode (#52645A on the warm #FFEFD1 surface) and dark mode (#C8CBCC on #2A2B2D). Add a source contract proving both theme-specific rules exist. Keep all other colors, the public landing, and dashboard geometry unchanged. Re-run full npm run check, the 390px axe audit, and the live official Nusuk light/dark comparison. Acceptance: no text contrast below 4.5:1 in either theme; preserve the already-passing light theme and dark shell.
+
+
+## WIRD-071 — fix remaining stale shared-sheet assertion (2026-12-21)
+
+CI on 8db3aba39bd1f21252aeb33e417a84694dbc017a shows both `npm run check` and build failing in the same source-contract assertion at bottom-sheet-contract.test.mjs:112. WIRD-070 updated the two earlier auto-top assertions, but a third assertion later in the file still required the obsolete auto-top/content-sized container. Replace only that stale selector expectation with the explicit viewport-top-to-nav-bottom inset already used by the stylesheet; retain the independent overflow-y:auto and overscroll-behavior:contain checks. No test is skipped or weakened.

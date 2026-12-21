@@ -109,4 +109,4 @@ assert.ok(standard.includes('z-index:1500!important'), 'notification popover lay
 
 assert.ok(css.includes('--wird-font-xs:12px') && css.includes('--ui-shadow:'), 'the existing semantic type and elevation tokens remain the runtime baseline');
 assert.ok(uiInventory.includes('Spacing') && uiInventory.includes('Radius') && uiInventory.includes('4px rhythm'), 'the documented token contract records spacing and radius scales without adding CSS bundle weight');
-assert.ok(standard.includes('inset:auto 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important') && standard.includes('overflow-y:auto') && standard.includes('overscroll-behavior:contain'), 'Bottom Sheet keeps the required 2px nav clearance and bounded internal scrolling');
+assert.ok(standard.includes('inset:0 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important') && standard.includes('overflow-y:auto') && standard.includes('overscroll-behavior:contain'), 'Bottom Sheet keeps the required 2px nav clearance and bounded internal scrolling');
