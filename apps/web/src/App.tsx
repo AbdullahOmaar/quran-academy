@@ -4,7 +4,7 @@ import { WirdMushafLoader, WirdMushafMark } from './WirdMushafMark'
 const ProfileAcademicPanel=lazy(()=>import('./components/ProfileAcademicPanel'))
 import { useStoredState } from './lib/persisted-state'
 import { academyRoleLabel, decodeChatMessage, defaultAvatarFor, defaultAvatars, demoUsers, seedDate, seedTimestamp, personReferenceMatches, roleHomes, roleNames, roleNamesEn, sessionStudentPeople, uniquePersonId, type AcademyCertificate, type AcademyGroup, type AcademyInvoice, type AcademyNotification, type AcademyPerson, type AttendanceRecord, type PostponementRequest, type Role, type SessionRecord, type TeacherAssessment, type TeacherReview, type User, type WirdEntry } from './lib/academy-model'
-import { signInAcademy, signOutAcademy, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, loadAcademyUsername, updateAcademyUsername, recordPublicHomeEvent, loadAcademyWorkspaceSnapshot, loadAcademyProfileSocial, createAcademyProfilePost, saveAcademyProfileIntroVideo, addAcademyProfilePlaylistVideo, deleteAcademyProfileVideo, createAcademyMember, enqueueAcademyOperation, waitForAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications,  sendAcademyNotification, markAcademyNotificationRead, loadAcademyProfileModeration, reviewAcademyProfileContent, reviewAcademyTeacherReview, requestAcademyPasswordReset, getAcademyRecoverySession, updateAcademyPassword, loadAcademyChatMessages, sendAcademyChatMessage, subscribeAcademyChatMessages, enqueueAcademySessionReminder, submitAcademyTeacherReview, verifyAcademySessionMeetingJoin, academyLocalDateTimeToUtc } from './lib/sync'
+import { signInAcademy, signOutAcademy, clearAcademySessionForLocalDemo, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, loadAcademyUsername, updateAcademyUsername, recordPublicHomeEvent, loadAcademyWorkspaceSnapshot, loadAcademyProfileSocial, createAcademyProfilePost, saveAcademyProfileIntroVideo, addAcademyProfilePlaylistVideo, deleteAcademyProfileVideo, createAcademyMember, enqueueAcademyOperation, waitForAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications,  sendAcademyNotification, markAcademyNotificationRead, loadAcademyProfileModeration, reviewAcademyProfileContent, reviewAcademyTeacherReview, requestAcademyPasswordReset, getAcademyRecoverySession, updateAcademyPassword, loadAcademyChatMessages, sendAcademyChatMessage, subscribeAcademyChatMessages, enqueueAcademySessionReminder, submitAcademyTeacherReview, verifyAcademySessionMeetingJoin, academyLocalDateTimeToUtc } from './lib/sync'
 import { loadAcademyTeacherAvailability, saveAcademyTeacherAvailability } from './lib/teacher-availability'
 import { subscribeWorkspaceRefresh } from './lib/workspace-refresh'
 import { createAcademyPostponementRequest, decideAcademyPostponementRequest, loadAcademyPostponements } from './lib/sync-postponements'
@@ -145,11 +145,10 @@ function LoginPage({onLogin,people,authConfigured,demoMode}:{onLogin:(u:User)=>v
   if(authConfigured){
    try{
     // Never carry an authenticated academy session into a local fixture workspace.
-    await signOutAcademy();
-    const remainingSession=await restoreAcademySession();
-    if(remainingSession)throw new Error('An authenticated academy session is still active.');
+    const cleared=await clearAcademySessionForLocalDemo();
+    if(!cleared)throw new Error('The Supabase session could not be conclusively cleared.');
    }catch{
-    setError(uiText('تعذر فصل جلسة الحساب الحقيقي بأمان؛ لم يتم فتح حساب العرض.','Could not safely clear the real academy session; the display account was not opened.'));
+    setError(uiText('تعذر التأكد من إنهاء جلسة الحساب الحقيقي؛ لم يتم فتح حساب العرض.','Could not verify that the real academy session was cleared; the display account was not opened.'));
     return;
    }
   }
