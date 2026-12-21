@@ -153,3 +153,10 @@ The full 390px axe gate found one remaining real contrast miss in the student li
 ## WIRD-070 — update Bottom Sheet contract for full-height viewport container (2026-12-21)
 
 The WIRD-069 CSS correction intentionally replaces the old auto-top/content-sized fixed details container with an explicit viewport-top-to-navigation-edge flex container. The shared sheet's visible form surface remains content-sized and bottom-aligned inside that full-height container. Update the two source-contract assertions that still required the obsolete auto-top inset; preserve the independent checks for navigation clearance, internal scrolling, full-width presentation, and the role-specific Playwright geometry gate. No product behavior is relaxed.
+
+
+## WIRD-071 — dark-theme student dashboard contrast correction (2026-12-21)
+
+**Root cause from official-reference comparison CI:** the 390px dark student route measured caption text #4F5F52 on the #2A2B2D card surface at only 2.09:1. The offending rule in public/internal-nusuk-theme.css was unscoped by theme and overrode the correct dark Nusuk token #C8CBCC. This is a real WCAG AA contrast failure; the light-theme fix had inadvertently been applied to dark mode too.
+
+**Corrective plan:** scope the student compact-stat caption override explicitly to light mode (#52645A on the warm #FFEFD1 surface) and dark mode (#C8CBCC on #2A2B2D). Add a source contract proving both theme-specific rules exist. Keep all other colors, the public landing, and dashboard geometry unchanged. Re-run full npm run check, the 390px axe audit, and the live official Nusuk light/dark comparison. Acceptance: no text contrast below 4.5:1 in either theme; preserve the already-passing light theme and dark shell.

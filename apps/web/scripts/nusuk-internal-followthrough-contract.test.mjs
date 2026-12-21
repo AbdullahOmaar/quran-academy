@@ -11,6 +11,7 @@ const socialStyles = read('../src/styles/04-social-learning-and-bottom-sheets.cs
 const main = read('../src/main.tsx');
 const plans = read('../src/PlansAdmin.tsx');
 const publicSections = read('../src/PublicSiteSections.tsx');
+const nusukTheme = read('../public/internal-nusuk-theme.css');
 
 test('student and teacher chat use a verified contact avatar or the accessible illustrated fallback', () => {
   assert.ok(app.includes('defaultAvatars, demoUsers'));
@@ -73,4 +74,9 @@ test('admin catalogue remains the only package source and no financial values ar
   assert.ok(plans.includes('loadAcademyPlans()'));
   assert.ok(plans.includes('saveAcademyPlan'));
   assert.ok(publicSections.includes('loadAcademyPlans(true)'));
+});
+
+test('student stat captions keep AA-safe foregrounds in both Nusuk themes', () => {
+  assert.ok(nusukTheme.includes(':root:not([data-theme="dark"]) #root .app-shell .student-overview .compact-stats article > small{color:#52645a!important}'), 'light student stat captions use the measured AA-safe foreground');
+  assert.ok(nusukTheme.includes(':root[data-theme="dark"] #root .app-shell .student-overview .compact-stats article > small{color:#c8cbcc!important}'), 'dark student stat captions inherit the readable Nusuk muted foreground instead of a dark green');
 });
