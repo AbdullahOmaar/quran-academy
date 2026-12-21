@@ -42,7 +42,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   }
   .profile-sheet-backdrop{inset:0 0 var(--wird-bottom-nav-height) 0!important;z-index:1299!important}
   .profile-edit-bottom-sheet,.lesson-bottom-sheet[open]{
-    z-index:1301!important;bottom:calc(var(--wird-bottom-nav-height) + 4px)!important;
+    z-index:1301!important;bottom:calc(var(--wird-bottom-nav-height) + 2px)!important;
     max-height:min(80dvh,calc(100dvh - var(--wird-bottom-nav-height) - 12px));
   }
   body:has(.lesson-bottom-sheet[open])::before{
