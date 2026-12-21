@@ -58,7 +58,11 @@ async function ensureSessionLoaded(page,role,userId,sessionId){
  if(!response.ok())throw new Error(role+' authenticated sessions refresh returned HTTP '+response.status());
  const rows=await response.json();
  if(!Array.isArray(rows)||!rows.some(row=>row.id===sessionId))throw new Error(role+' authenticated sessions readback omitted the applied class: '+JSON.stringify({sessionId,rowCount:Array.isArray(rows)?rows.length:null}));
- await page.waitForFunction(()=>!document.querySelector('.workspace-state'),null,{timeout:60000});
+ await page.waitForFunction(()=>{
+  const state=document.querySelector('.workspace-state');
+  if(state?.classList.contains('is-error'))throw new Error((state.innerText||'').slice(0,500));
+  return !state||getComputedStyle(state).display==='none'||getComputedStyle(state).visibility==='hidden'||getComputedStyle(state).opacity==='0';
+ },null,{timeout:60000});
 }
 async function captureLesson(role,session,width){
  const {page,userId}=await login(role,width);
