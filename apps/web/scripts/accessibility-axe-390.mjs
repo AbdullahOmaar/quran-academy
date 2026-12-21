@@ -15,7 +15,19 @@ const roles=[
   {key:'admin',label:'الأدمن',route:'/admin'}
 ];
 
+async function waitForVisualAnimations(page){
+  await page.evaluate(async()=>{
+    const pending=document.getAnimations({subtree:true}).filter(animation=>{
+      const iterations=animation.effect?.getTiming().iterations;
+      return animation.playState!=='finished'&&iterations!==Infinity;
+    });
+    await Promise.all(pending.map(animation=>animation.finished.catch(()=>undefined)));
+  });
+}
+
 async function audit(page,role,state){
+  // Audit the settled UI, not intermediate opacity/transform frames of route, drawer or sheet transitions.
+  await waitForVisualAnimations(page);
   const result=await page.evaluate(async()=>await window.axe.run(document,{
     runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}
   }));
