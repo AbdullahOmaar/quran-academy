@@ -16,6 +16,8 @@ test('teacher chooses a real page word, persists it, then broadcasts the same st
   assert.ok(reader.includes("setConnection('POLLING')"))
   assert.match(reader, /!\['planned', 'active'\]\.includes\(sessionStatus\)/)
   assert.match(reader, /const canTeach = role === 'teacher' && \[\s*'planned', 'active'\s*\]\.includes\(sessionStatus\)/)
+  assert.ok(reader.includes("const canNavigatePages = role === 'admin' || canTeach"))
+  assert.match(reader, /if \(role === 'admin'\) \{\s*await loadPage\(nextPage\)\s*return\s*\}/)
   assert.match(reader, /page\.hitTestView\(event\.clientX - rect\.left, event\.clientY - rect\.top/)
   assert.match(reader, /page\.wordBoundsView\(index\)/)
   assert.doesNotMatch(reader, /viewToLayout\(/)
