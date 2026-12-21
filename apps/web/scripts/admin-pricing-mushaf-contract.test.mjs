@@ -251,9 +251,11 @@ test('Nusuk role visual matrix audits both themes, every role route, and readabl
  assert.match(matrix,/LIVE_DEMO_\$\{role\.key\.toUpperCase\(\)\}_EMAIL/);
  assert.match(matrix,/waitForSupabaseAuthSuccess/);
  const authRetry=readFileSync(new URL('live-auth-retry.mjs',import.meta.url),'utf8');
- assert.match(authRetry,/if\(status===200\)return response/);
- assert.match(authRetry,/status>=500&&status<=599&&attempt<maxAttempts/);
- assert.match(authRetry,/maxAttempts=3/);
+ assert.match(authRetry,/if \(status === 200\) return response/);
+ assert.match(authRetry,/status >= 500 && status <= 599 && attempt < maxAttempts/);
+ assert.match(authRetry,/maxAttempts = 3/);
+ assert.match(authRetry,/request\.failure\(\)/);
+ assert.match(authRetry,/isTransientNetworkFailure/);
  assert.match(matrix,/authUser\?\.id/);
  assert.match(matrix,/mode:'authenticated_supabase'/);
  assert.match(matrix,/authentication:'authenticated_supabase'/);
