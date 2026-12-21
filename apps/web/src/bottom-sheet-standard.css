@@ -37,7 +37,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   body:has(.lesson-bottom-sheet[open]) .mobile-bottom-nav{
     display:grid!important;transform:none!important;opacity:1!important;pointer-events:auto!important;
   }
-  body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav{
+  body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav,body:has(.assessment-editor-page) .mobile-bottom-nav{
     display:none!important;
   }
   .profile-sheet-backdrop{inset:0 0 var(--wird-bottom-nav-height) 0!important;z-index:1299!important}
@@ -127,4 +127,4 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>.panel>.panel{
   }
 }
 
-@media(max-width:760px){body:has(details.form-disclosure[open][data-os223-presentation="page"]){overflow:auto!important}}
+

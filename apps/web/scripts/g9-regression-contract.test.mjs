@@ -32,7 +32,7 @@ test('G9: drawer identity card opens profile and dashboard values are data-backe
 test('G9: non-login forms remain disclosure-closed by default', () => {
   assert.ok(app.includes('<details className="form-disclosure"><summary>'), 'Named form disclosures must be used')
   const mountedOpenSheets = [...app.matchAll(/<details[^>]*\sopen(?:\s|>)/g)]
-  assert.ok(mountedOpenSheets.length === 0 || (mountedOpenSheets.length === 1 && app.includes('assessmentSheetOpen?<details open className="form-disclosure"><summary hidden/>')&&app.includes('assessment-editor-page')), 'Only the crowded teacher assessment page may mount open; all other forms stay closed by default')
+  assert.ok(mountedOpenSheets.length === 0 && app.includes('assessment-editor-page'), 'The crowded teacher assessment is a standalone page; all form disclosures remain closed by default')
   assert.ok(app.includes('<form className="login-card"') || app.includes('className="login-card"'), 'Login remains the explicit always-visible form')
   assert.ok(app.includes('student-chat-input') || app.includes('chat-composer') || app.includes('textarea'), 'Chat text entry remains available outside closed form disclosures')
 })

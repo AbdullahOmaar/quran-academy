@@ -128,12 +128,11 @@ for(const viewport of viewports){
   if(role.key==='teacher'){
     await navigateWithinAuthenticatedApp(page,'/teacher?tab=student-evaluations');
     await page.getByRole('button',{name:/تقييم طالب|Assess student/}).click();
-    const editor=page.locator('details.form-disclosure[data-os223-presentation="page"] .assessment-editor-page');
+    const editor=page.locator('.assessment-editor-page');
     await editor.waitFor({state:'visible',timeout:6000});
     const metrics=await editor.evaluate(el=>{
      const form=el.querySelector('form'),pageRect=el.getBoundingClientRect(),formRect=form?.getBoundingClientRect(),nav=document.querySelector('.mobile-bottom-nav'),navStyle=nav?getComputedStyle(nav):null;
-     const details=el.closest('details');
-     return {presentation:details?.dataset.os223Presentation,open:Boolean(details?.open),position:getComputedStyle(el).position,
+     return {presentation:'page',open:true,position:getComputedStyle(el).position,
       page:{top:pageRect.top,bottom:pageRect.bottom,height:pageRect.height,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight},
       form:formRect?{left:formRect.left,right:formRect.right,top:formRect.top,bottom:formRect.bottom,width:formRect.width,height:formRect.height}:null,
       nav:{visible:Boolean(nav&&navStyle.display!=='none'&&navStyle.visibility!=='hidden')},viewport:{width:innerWidth,height:innerHeight}};

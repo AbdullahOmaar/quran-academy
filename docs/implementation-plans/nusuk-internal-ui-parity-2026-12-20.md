@@ -337,3 +337,10 @@ The shared `FormPresentationPolicy` in `main.tsx` already detects the seven-cont
 **Exact CI evidence on `c1dd2b9c345fda86317dfea2179233bae2eb5b81`:** the initial JavaScript gzip bundle was 210034 bytes, 34 bytes above the 210000-byte budget, after adding a page-aware branch to the runtime modal body-lock predicate. The crowded page needs normal document scrolling; the existing body lock still treats every open disclosure as modal.
 
 **Correction:** restore the compact runtime modal predicate to its established form and apply a narrowly scoped CSS `overflow:auto!important` override only while an open disclosure is classified as `page` at mobile widths. The shared sheet body lock, Bottom Sheet focus behavior, and separate page-nav hiding remain unchanged; the runtime bundle stays within budget.
+
+
+## WIRD-097 — make the crowded teacher assessment a true standalone page
+
+**Engineering decision:** the assessment's long form should not be wrapped in an open `<details>` disclosure at all. Although the shared presentation policy could classify it as `page`, that still left the editor inside modal/focus-management machinery and added unnecessary initial-JS bytes. The owner rule is explicit: genuinely crowded forms become a new page, not an open Bottom Sheet/disclosure.
+
+**Correction:** render `.assessment-editor-page` directly as the teacher route's full-page surface, retain its 100vh minimum and the `رجوع / Back` action, and hide the persistent mobile nav only while this dedicated page is mounted. With no open disclosure, normal document scrolling and focus behavior work naturally. The role matrix audits the standalone page's non-fixed geometry, viewport height, horizontal bounds and nav replacement. G9 now requires zero mounted-open disclosures; all compact named forms remain closed by default and remain Bottom Sheets when opened.
