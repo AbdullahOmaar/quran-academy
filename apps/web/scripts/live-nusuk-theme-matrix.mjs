@@ -239,7 +239,7 @@ try{
     }
     for(const site of sites){
      await site.page.locator('.top-avatar-button').click();
-     await clickSpaAndWaitForURL(site.page, site.page.locator('#academy-drawer .drawer-logout'), url => url.pathname === '/login', { timeout: 15000 });
+     await clickSpaAndWaitForURL(site.page, site.page.locator('#academy-drawer .drawer-logout'), '/login', { timeout: 15000 });
      await site.context.close();
     }
    }
