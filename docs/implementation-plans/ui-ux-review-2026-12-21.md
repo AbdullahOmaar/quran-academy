@@ -98,3 +98,8 @@ The post-deploy authenticated admin screenshot exposed another UUID leak outside
 ## Nusuk theme-matrix failure — root cause and correction
 
 The authenticated live QA on PR #324 failed the exact check `Compare Nusuk light/dark theme on every internal role route at 390px and 1440px`. The diagnostic artifact `nusuk-parity-diagnostics` showed the first candidate failure at `apps/web/scripts/live-nusuk-theme-matrix.mjs:185`: `.compact-card small` measured 12px where the 390px Nusuk contract requires 13–14px. The root cause was the global `#root .app-shell small` rule forcing 12px and a 1.4 line height, conflicting with the component-specific 13px secondary-copy contract. The correction changes that global internal small-text baseline to 13px / 1.55 line height; the check itself remains unchanged. This is a real legibility fix, not a weakened assertion.
+
+
+## Follow-up: daily-Wird captions below the mobile readability contract
+
+The failed authenticated Nusuk theme matrix on the student light-theme 390px route reported `secondary copy font` at 12px (expected 13–14px), from `apps/web/scripts/live-nusuk-theme-matrix.mjs:186`. The root cause was the more specific daily-Wird rules in `internal-nusuk-theme.css`: the first stats caption forced 12px, the trailing caption forced 11px, and the <=520px override reduced that trailing caption to 10px. The earlier global 13px rule could not override these component-specific declarations. This follow-up sets both daily-Wird captions and the empty-state copy to 13px / 1.55 line-height at mobile widths, and adds explicit contract assertions for those exact declarations. The live matrix remains unchanged and must pass on the updated PR head before merge.
