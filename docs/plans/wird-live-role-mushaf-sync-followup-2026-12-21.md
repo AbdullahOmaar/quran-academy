@@ -5,24 +5,20 @@ Repository: AbdullahOmaar/quran-academy
 Single active branch: feat/wird-live-role-mushaf-sync-2026-12-21
 Base: main after PR #316 merge 5590643741bd45c2f19cd2fecf0a2b5f9d3bef1a
 
-## Evidence and diagnosis
+## Original drawer diagnosis and implementation
+The previous post-deploy run failed logout because the old helper depended on DOMMatrixReadOnly.m41. PR #318 replaced that with observable drawer usability: open state, visible/pointer-enabled style, in-viewport geometry, settled animations, timeout diagnostics, real pointer click, and exact same-document route assertion. Regression tests and branch workflow allowlisting were added.
 
-The post-deploy run 50766300586 reached the student desktop route screenshots, then failed at logout in apps/web/scripts/live-spa-navigation.mjs:20. The helper required DOMMatrixReadOnly(transform).m41 to be within 1px of zero. The role matrix separately establishes readiness by checking the drawer's visible viewport bounds. The failure is therefore localized to an inconsistent readiness predicate; current logs do not prove the production drawer itself is unusable.
+## New evidence from head 3ea2299dad3853afb2d3a755665f5a4bdd7e908e
+Run 50770090035 reached authenticated role screenshots but the role capture steps failed. The uploaded nusuk-theme-matrix/summary.json records the student Supabase Auth /auth/v1/token request returning HTTP 504 on all three attempts (attempts 1–3), with zero screenshot evidence and zero browser runtime errors. This is an upstream transient gateway/service failure, not evidence of bad credentials or a drawer geometry defect. The downstream route audit and Nusuk theme matrix also failed as a consequence of missing authenticated sessions. Official Nusuk reference assets were captured successfully.
+The same workflow remains active through the Bottom Sheet audit and has not yet reached its class lifecycle / two-session Mushaf proof steps. The separate build workflow remains active. No failure logs have been fabricated and no gates have been waived.
 
-## Planned implementation
-
-1. Keep the existing 15-second timeout and exact route assertion.
-2. Replace the transform-translation-only gate with observable usability:
-   - drawer exists and has .open;
-   - computed visibility is visible and pointer-events are enabled;
-   - bounding rectangle is non-empty and fully within the viewport;
-   - any Web Animations API animations affecting the drawer have finished (not running or pending).
-3. If readiness times out, capture sanitized diagnostics: class, aria-hidden, computed visibility/pointer-events/transform, bounding rectangle, viewport, and animation playState. Never log credentials, tokens, session IDs, or user data.
-4. Preserve a real pointer click and exact same-document pathname assertion.
-5. Add deterministic regression tests for fully-open drawer with non-zero transform matrix (valid if geometry is on-screen), hidden/off-screen drawer (reject), running animation (wait), and route assertion.
-6. Run npm run check and npm run build in GitHub Actions on the exact branch head. Then run the existing post-deploy role matrix; do not skip or mask downstream authenticated Mushaf/lesson checks.
-7. Merge FIFO only when all mandatory checks are green on one exact head. Verify automatic deployment and inspect the live site. Distinguish browser-runner availability from site availability; if a free authenticated browser runner is unavailable, record the exact unavailable proof and do not claim it passed.
+## Planned next change — resilience without weakening acceptance
+1. Preserve the exact HTTP 200 success requirement, exact authenticated user ID/email match, route checks, all screenshot assertions, and all downstream live proofs.
+2. Keep each Auth request timeout at 30 seconds. Expand only the bounded retry budget for transient network failures and HTTP 5xx (including 504) from 3 to 5 attempts, with capped exponential backoff and honor a valid Retry-After response header where present. Do not retry 4xx/invalid credentials, and do not treat retries or exhausted attempts as success.
+3. Record each attempt's HTTP status or network failure and sanitized Retry-After/backoff diagnostics; never log credentials, tokens, session IDs, or user data.
+4. Add deterministic unit coverage: retry 504 then accept only HTTP 200; exhaust 5 consecutive 504s as failure; fail fast on 401/403; retry network failure; honor bounded Retry-After; preserve exact auth identity assertions in callers.
+5. Keep the same single branch and PR #318. Run npm run check, npm run build, GitGuardian, and full live-production-qa on one exact head. Do not remove/skip any gates, use continue-on-error, or mark skipped work green.
+6. Merge FIFO only when all mandatory checks are green on one exact head. Verify automatic deployment and inspect the live site. Distinguish Supabase upstream availability from application readiness; if 504 persists after bounded retries, report blocked and do not claim authenticated proof.
 
 ## Safety
-
-No timeout inflation, weakened assertions, continue-on-error, skipped-as-green, secrets exposure, database/schema/RLS changes, paid services, or browser-credit top-ups. Keep one branch and preserve all other workflow gates.
+No paid services, browser credit top-ups, workflow gate weakening, credentials exposure, database/schema/RLS changes, or #200 work. No direct main writes. Keep deployment automation enabled.
