@@ -188,3 +188,8 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
 .app-shell .compact-focus,.app-shell .lesson-detail-hero{position:relative;isolation:isolate;overflow:hidden}
 .app-shell .compact-focus::before,.app-shell .lesson-detail-hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:url('/og-image-v2.jpg') center 24%/cover no-repeat;opacity:.10}
 .app-shell .compact-focus>*,.app-shell .lesson-detail-hero>*{position:relative;z-index:1}
+
+
+/* Keep the three Nusuk app-bar controls in one horizontal row at every viewport.
+   The 1440px role audit caught a later cascade leaving flex-direction:column. */
+#root .app-shell .app-topbar .top-actions{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;}
