@@ -26,7 +26,7 @@ test('student and teacher chat use a verified contact avatar or the accessible i
 test('all authenticated homework surfaces hide only the leading internal DEMO bullet', () => {
   assert.ok(app.includes("const visibleHomeworkTitle=(title:string)=>title.replace(/^\\s*DEMO\\s*•\\s*/i,'')"));
   for (const fragment of ['visibleHomeworkTitle(a.homework)','visibleHomeworkTitle(entry.h)','visibleHomeworkTitle(row.homework)','visibleHomeworkTitle(latest.homework)']) assert.ok(app.includes(fragment), 'homework display sanitization: ' + fragment);
-  const strip = title => title.replace(/^\s*DEMO\s*•\s*/i, '');
+  const strip = title => title.replace(/^\\s*DEMO\\s*•\\s*/i, '');
   assert.equal(strip('DEMO • واجب مراجعة الفاتحة'), 'واجب مراجعة الفاتحة');
   assert.equal(strip('Demo lesson'), 'Demo lesson');
 });
@@ -45,7 +45,6 @@ test('chat data, authorization, realtime, read receipts and composer behavior re
   assert.ok(chatStyles.includes('.chat-workspace .chat-compose{position:fixed'));
   assert.ok(chatStyles.includes('bottom:var(--wird-bottom-nav-height,68px)'));
   assert.ok(chatStyles.includes('@media(min-width:761px){.chat-workspace .chat-compose{bottom:0}}'));
-
 });
 
 test('remaining internal routes retain the canonical Nusuk-derived role shell', () => {
@@ -63,12 +62,11 @@ test('shared Bottom Sheets remain full-width, animated, internally scrollable an
     'overflow-y:auto',
     'overscroll-behavior:contain',
     'calc(var(--wird-bottom-nav-height) + 2px)',
-    'body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav',
-    'calc(var(--wird-bottom-nav-height) + 2px)'
+    'body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav'
   ]) assert.ok(sheets.includes(fragment), 'Bottom Sheet contract: ' + fragment);
   assert.ok(main.includes("import './bottom-sheet-standard.css'"));
   assert.ok(socialStyles.includes('translate3d(0,100%,0)'));
-  assert.ok(main.includes("details.dataset.os223Presentation=controls.length>=7?'page':'sheet'"));
+  assert.ok(main.includes("details.dataset.os223Presentation=form.dataset.os223ForceSheet||controls.length<7?'sheet':'page'"));
 });
 
 test('admin catalogue remains the only package source and no financial values are edited', () => {
