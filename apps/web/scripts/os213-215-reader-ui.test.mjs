@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 const reader = readFileSync(new URL('../src/LiveMushafPanel.tsx', import.meta.url), 'utf8')
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 const sheetStyles = readFileSync(new URL('../src/styles/04-social-learning-and-bottom-sheets.css', import.meta.url), 'utf8')
+const sheetStandard = readFileSync(new URL('../src/bottom-sheet-standard.css', import.meta.url), 'utf8')
 
 test('teacher chooses a real page word, persists it, then broadcasts the same stable Quran.ws word key', () => {
   assert.ok(reader.includes("role: 'teacher' | 'student' | 'admin'"))
@@ -56,8 +57,8 @@ test('the reader is a Nusuk-style bottom sheet that remains behind the mobile bo
   assert.match(reader, /lesson-bottom-sheet live-mushaf-sheet/)
   assert.match(reader, /افتح المصحف الداخلي/)
   assert.match(sheetStyles, /\.live-mushaf-sheet\[open\]\{z-index:1100!important/)
-  assert.match(sheetStyles, /\.dashboard-content:has\(details\.form-disclosure\[open\],\.lesson-bottom-sheet\[open\]\)[\s\S]*?transform:none!important/)
-  assert.match(sheetStyles, /body:has\(details\.form-disclosure\[open\],\.lesson-bottom-sheet\[open\]\) \.route-transition[\s\S]*?transform:none!important/)
+  assert.match(sheetStandard, /\.dashboard-content:has\(details\.form-disclosure\[open\],\.lesson-bottom-sheet\[open\]\)[\s\S]*?transform:none!important/)
+  assert.match(sheetStandard, /body:has\(details\.form-disclosure\[open\],\.lesson-bottom-sheet\[open\]\) \.route-transition[\s\S]*?transform:none!important/)
   assert.match(sheetStyles, /\.mobile-bottom-nav\{position:fixed;z-index:1200/)
   assert.match(sheetStyles, /padding-bottom:calc\(82px \+ env\(safe-area-inset-bottom\)\)/)
 })
