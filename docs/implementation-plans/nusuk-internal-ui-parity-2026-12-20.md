@@ -309,3 +309,10 @@ The shared `FormPresentationPolicy` in `main.tsx` already detects the seven-cont
 **Exact validation failure on `33b8904cc3d8b8b5e48002e61c14e33c2272b2d9`:** G9 still allowed one mounted-open details disclosure only when it was the former teacher assessment portal with `data-os223-presentation="sheet"`. The new implementation intentionally keeps one open disclosure for the crowded assessment page; the shared policy classifies its seven controls as `page`, not `sheet`.
 
 **Correction:** keep the invariant that no more than one details disclosure may mount open, and make its sole allowed exception the `assessmentSheetOpen` full-page wrapper with a hidden summary and `.assessment-editor-page`. All ordinary named forms remain closed by default.
+
+
+## WIRD-093 — match the G9 page-class check to the shared panel wrapper
+
+**Exact G9 failure on `7ba7767f2075aad67a3878a208cbe40c337cb0be`:** the updated mounted-open exception matched the new `<details>` wrapper, but its second check again required the exact `className="assessment-editor-page"` attribute. The actual wrapper is `className="panel assessment-editor-page"`; the page token is present and correct.
+
+**Correction:** assert the stable `assessment-editor-page` token without requiring it to be the only class, and update the assertion description to identify the crowded page exception.
