@@ -288,3 +288,10 @@ The shared `FormPresentationPolicy` in `main.tsx` already detects the seven-cont
 **Exact validation failure on `e88dec759a381278c85f9a3d1ff5ba6f7a0c666b`:** smoke-check's `readStyleSource()` intentionally concatenates only CSS files imported by `styles.css`; `bottom-sheet-standard.css` is loaded as a separate stylesheet, so `styles.includes('.form-disclosure[open][data-os223-presentation]')` was checking the wrong source. The actual mobile page-nav replacement rule lives in `src/bottom-sheet-standard.css`.
 
 **Correction:** read that shared stylesheet explicitly in the smoke check and assert its real `body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav` rule. Keep the application rule, hidden summary, and policy-driven crowded-page classification unchanged.
+
+
+## WIRD-090 — count only the remaining compact Bottom Sheet forms
+
+**Exact smoke-check failure on `11115af5bfe0aa5541302bb0e728ba65ff959fcd`:** the closed-by-default form count still required at least six `<details>`-wrapped forms after the dense teacher assessment was intentionally removed from the Bottom Sheet category. Five ordinary compact disclosures remain; the assessment is now audited separately as a page. The policy and all other assertions remain valid.
+
+**Correction:** set the minimum ordinary Bottom Sheet disclosure count to five, while retaining the separate dedicated assessment-page, login/chat, and navigation-policy assertions.
