@@ -122,3 +122,25 @@
 ## WIRD-068 follow-up — remove redundant mobile animation rule
 - After consolidating the form/Mushaf selectors, the CSS gzip result was 40,656 bytes, still 6 bytes above the unchanged 40,650-byte WIRD-068 limit.
 - Removed the now-redundant mobile-only `:has([open])` animation rule. The shared all-viewport form/Mushaf selector already disables both animation and transform for the exact fixed sheets that need viewport anchoring. This retains the reader/form fix and removes the broad, duplicate selector; the WIRD-068 limit remains unchanged.
+
+## Updated root-cause plan — first-visit plans and authenticated workspace latency (2026-12-21 10:42 EET)
+
+### New evidence
+- Owner desktop observation: public home and /login render; public plans initially remain on the loading label and then show the three live admin-managed packages (8/40, 12/55, 16/70 USD) within approximately 30 seconds. This supersedes any claim that plan data is absent; first-visit latency/reliability remains unproven.
+- sync-public.ts currently gives each public-plans RPC attempt a 10-second AbortController deadline, allows three attempts, and waits 500ms then 1000ms between retries. The 30-second observed delay is therefore consistent with exhausting the current bounded retry window before the successful response; do not increase the timeout blindly.
+- The CI cold-load probe recorded three aborted requests before the later cache-seeded run returned HTTP 200. The cache test proves fallback after a successful seed, not first-visit recovery.
+- loadAcademyWorkspaceSnapshot() in sync.tsx currently awaits ten independent Supabase reads serially (directory, halaqat, enrollments, sessions, attendance, learning, assessments, reviews, postponements, academy timezone) and throws on the first returned error. It has no shared bounded retry wrapper around this snapshot. Auth token requests also had transport-level no-response/504 evidence; a client-side retry can only be bounded and must not treat persistent failure as success.
+- The authenticated class/session proof writes or reuses records and then pins the resulting exact session ID. No owner-designated LIVE_DEMO_MUSHAF_SESSION_ID or disposable test-session authorization has been supplied in this pulse. Do not run any class-creation/reuse step without the exact existing authorization.
+- Current GitHub-native read/edit APIs are available, but a GitHub Contents/Tree commit would push code before the required local npm run check, build, and script syntax tests. No connected local runner is currently online. Do not use an untested direct commit merely because it is technically possible.
+
+### Revised implementation sequence (plan only; no source edits authorized yet)
+1. Public plans: retain admin-managed RPC as sole source; instrument cold-load duration and distinguish request timeout/network abort from browser navigation/cancellation or upstream transport. Revisit retry policy only after proving the cause. Preserve cache fallback and fail the cold-load test if cards never appear; no static prices and no guard weakening.
+2. Workspace reads: if local test environment becomes available, wrap each independent read in the existing bounded transient retry helper and run independent reads concurrently with Promise.all, preserving all result-error checks and the exact returned schema. Do not retry authorization/RLS/validation errors.
+3. Auth/session: observe token endpoint request/response status and timing. Keep authenticated-role evidence mandatory. No credentials, secrets, memberships, sessions, or Supabase data are modified.
+4. Bottom Sheet/navigation: obtain the exact current step-16 log excerpt before changing the helper; retain real pointer interaction, viewport bounds, internal scroll, and bottom-nav hit testing. Do not assume its failure is identical to an earlier SPA logout failure.
+5. Nusuk: keep reference capture and side-by-side 390px evidence mandatory; visual approval remains owner-controlled.
+6. Validation: local npm run check, npm run build, and syntax tests first; then one grouped push to this same PR branch and monitor all exact-head checks to terminal. No changes to .github thresholds, continue-on-error semantics, or evidence requirements.
+
+### Explicit owner-only gate
+- Authenticated disposable live class/Mushaf proof remains blocked specifically by the missing owner-designated session authorization (LIVE_DEMO_MUSHAF_SESSION_ID or explicit permission for the workflow's narrowly scoped disposable class lifecycle). No substitute ID may be invented.
+- Admin-managed public plan reads are allowed only within the already granted read-only scope for Supabase project xcgyepborwglivrmyyto; no project settings, SQL, schema, auth users, or writes.
