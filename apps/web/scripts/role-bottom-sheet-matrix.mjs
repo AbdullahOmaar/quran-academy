@@ -60,7 +60,7 @@ async function login(page,role){
 }
 async function logout(page){
  await page.locator('.top-avatar-button').click();
- await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), url => url.pathname === '/login', { timeout: 15000 });
+ await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), '/login', { timeout: 15000 });
  await page.locator('.login-card').waitFor({state:'visible',timeout:10000});
 }
 for(const viewport of viewports){
