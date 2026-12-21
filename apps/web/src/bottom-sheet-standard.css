@@ -67,9 +67,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   [dir="ltr"] .notification-popover{left:auto!important;right:0!important}
 
   .dashboard-content:has([open]),
-  body:has(details.form-disclosure[open]) .route-transition{
-    animation:none!important;transform:none!important;
-  }
+  body:has(details.form-disclosure[open]) .route-transition{animation:none!important}
 }
 @media(prefers-reduced-motion:reduce){
   details.form-disclosure[open][data-os223-presentation="sheet"],
