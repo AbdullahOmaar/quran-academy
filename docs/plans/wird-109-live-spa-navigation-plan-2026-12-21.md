@@ -41,3 +41,9 @@
 - لا تغيير أسعار/باقات/تفعيل/نشر.
 - لا تعطيل auto-deploy، لا deploy يدوي.
 - لا تعديل PR #200.
+
+
+## Implementation status — 2026-12-21
+- Shared pointer-based SPA navigation helper and focused tests are present.
+- Updated G3 desktop, authenticated mobile, full role matrix, Nusuk theme, Bottom Sheet, postponement, and live readiness scripts to use the helper for logout.
+- PR #316 is open; exact-head validation and production-role checks are still pending. No pass is inferred from an absent check.
