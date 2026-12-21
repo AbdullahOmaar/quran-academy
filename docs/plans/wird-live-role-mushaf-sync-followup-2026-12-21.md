@@ -27,3 +27,6 @@ Inspected head before repair: 0cf9cca54fb677b7ab027febad65a15b7b8c8ce5
 
 ## Safety
 Keep the one existing branch and PR. No gate removal, test deletion, skip-to-green, demo-auth substitution, or claim of live success without persisted authenticated evidence.
+
+## Follow-up finding from first post-fix CI attempt (head 45199be6f8f779da323c961f6a91c6c64dbae285)
+The malformed Regex is fixed and its dedicated tests load/pass locally. GitHub Actions confirms the production build step succeeded. The next full npm run check then exposed a stale contract assertion in scripts/admin-pricing-mushaf-contract.test.mjs:253: it still requires the shared helper default to be maxAttempts = 3, while the already-documented bounded 5-attempt retry policy and all callers now use five attempts. This is a stale expectation, not a runtime failure. Update the contract to require the five-attempt cap and retain the explicit unit test that five consecutive 504 responses fail hard. Do not alter the retry policy or skip this contract.
