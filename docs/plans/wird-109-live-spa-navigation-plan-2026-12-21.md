@@ -49,3 +49,9 @@
 - PR #316 is open; exact-head validation and production-role checks are still pending. No pass is inferred from an absent check.
 
 - Follow-up after the first visual run: `waitForURL` still waited for the document `load` lifecycle on a same-document route change. The helper now waits for the main-frame `framenavigated` event with the expected URL predicate, and the contract test guards against reintroducing `waitForURL`.
+
+
+## Additional CI diagnosis — 2026-12-21
+- The post-merge browser QA recorded Supabase Auth requests without HTTP responses; the same run's public-plans calls showed `net::ERR_FAILED` while the UI used its cached fallback. This is distinct from a 4xx credential rejection or a submit handler that emits no token request.
+- No Supabase project settings, keys, env values, schema, or data were changed. The one read-only project-status attempt was denied; no alternate linked account was tried.
+- The shared Auth test helper now observes the actual `/auth/v1/token` request, records request-level network failures, and retries only bounded transient network failures or HTTP 5xx. Persistent network failure remains a failing live check, never a pass.

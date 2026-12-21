@@ -1,28 +1,60 @@
-// Retries only explicit transient Supabase Auth 5xx responses. Missing responses,
-// 4xx responses (including rate limits and credential failures), and identity mismatches
-// remain hard failures; no authentication assertion is skipped.
-export async function waitForSupabaseAuthSuccess(page,submit,{role='role',timeoutMs=30000,maxAttempts=3}={}){
- const observed=[];
- for(let attempt=1;attempt<=maxAttempts;attempt++){
-  const responsePromise=page.waitForResponse(response=>
-   response.url().includes('/auth/v1/token')&&response.request().method()==='POST',
-   {timeout:timeoutMs}
-  ).catch(()=>null);
-  await submit();
-  const response=await responsePromise;
-  if(!response)throw new Error(role+' Supabase Auth produced no HTTP response; attempts='+JSON.stringify(observed));
-  const status=response.status();
-  observed.push({attempt,status});
-  if(status===200)return response;
-  if(status>=500&&status<=599&&attempt<maxAttempts){
-   await page.waitForFunction(()=>{
-    const button=document.querySelector('.login-card button[type="submit"]');
-    return Boolean(button&&!button.disabled);
-   },null,{timeout:15000}).catch(()=>{});
-   await page.waitForTimeout(750*attempt);
-   continue;
+// Auth token requests are observed at the request layer so network failures are
+// distinguishable from invalid credentials or a submit handler that emitted no request.
+const AUTH_TOKEN_PATH = /\/auth\/v1\/token(?:\?|$)/;
+
+function isTransientNetworkFailure(failure) {
+  return /net::ERR_(?:FAILED|TIMED_OUT|CONNECTION_RESET|CONNECTION_CLOSED|NETWORK_CHANGED|NAME_NOT_RESOLVED)/i.test(String(failure || ''));
+}
+
+async function waitUntilLoginCanRetry(page) {
+  await page.waitForFunction(() => {
+    const button = document.querySelector('.login-card button[type="submit"]');
+    return Boolean(button && !button.disabled);
+  }, null, { timeout: 15000 }).catch(() => {});
+}
+
+export async function waitForSupabaseAuthSuccess(page, submit, { role = 'role', timeoutMs = 30000, maxAttempts = 3 } = {}) {
+  const observed = [];
+  const isAuthRequest = request => request.method() === 'POST' && AUTH_TOKEN_PATH.test(request.url());
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const requestPromise = page.waitForRequest(isAuthRequest, { timeout: timeoutMs }).catch(() => null);
+    let submitError = null;
+    try {
+      await submit();
+    } catch (error) {
+      submitError = error;
+    }
+
+    const request = await requestPromise;
+    if (!request) {
+      const detail = submitError ? String(submitError.message || submitError) : 'submit completed without an Auth token request';
+      throw new Error(`${role} Supabase Auth emitted no /auth/v1/token request within ${timeoutMs}ms; ${detail}; attempts=${JSON.stringify(observed)}`);
+    }
+
+    const response = await request.response();
+    if (!response) {
+      const failure = request.failure() || 'request ended without an HTTP response';
+      observed.push({ attempt, networkFailure: failure });
+      if (attempt < maxAttempts && isTransientNetworkFailure(failure)) {
+        await waitUntilLoginCanRetry(page);
+        await page.waitForTimeout(750 * attempt);
+        continue;
+      }
+      throw new Error(`${role} Supabase Auth request failed without an HTTP response (${failure}); attempts=${JSON.stringify(observed)}`);
+    }
+
+    const status = response.status();
+    observed.push({ attempt, status });
+    if (status === 200) return response;
+    if (status >= 500 && status <= 599 && attempt < maxAttempts) {
+      await waitUntilLoginCanRetry(page);
+      await page.waitForTimeout(750 * attempt);
+      continue;
+    }
+
+    throw new Error(`${role} Supabase Auth returned HTTP ${status}; only transient network failures and HTTP 5xx responses are retried. Attempts=${JSON.stringify(observed)}`);
   }
-  throw new Error(role+' Supabase Auth returned HTTP '+status+'; only explicit 5xx responses are retried. Attempts='+JSON.stringify(observed));
- }
- throw new Error(role+' Supabase Auth exhausted bounded transient retries: '+JSON.stringify(observed));
+
+  throw new Error(`${role} Supabase Auth exhausted bounded transient retries: ${JSON.stringify(observed)}`);
 }
