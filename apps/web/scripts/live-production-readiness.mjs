@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { clickSpaAndWaitForURL } from './live-spa-navigation.mjs';
 
 const origin = (process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '');
 const expectedSha = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || '';
@@ -115,8 +116,7 @@ try {
             await page.locator('.app-topbar .top-actions').waitFor({ state: 'visible', timeout: 15000 });
             quickAccess.push({ viewport: 390, role: role.key, status: 'passed', route: role.route });
             await page.locator('.top-avatar-button').click();
-            await page.locator('#academy-drawer .drawer-logout').click();
-            await page.waitForURL(url => url.pathname === '/login', { timeout: 15000 });
+            await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), url => url.pathname === '/login', { timeout: 15000 });
             await page.locator('.demo-access').waitFor({ state: 'visible', timeout: 10000 });
           }
         }
