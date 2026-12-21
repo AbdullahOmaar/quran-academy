@@ -306,7 +306,6 @@ try{
   const header=page.locator('.app-topbar');
   await page.locator('.top-avatar-button').waitFor();
   if(await header.locator('.top-date,.topbar-greeting,.topbar-username,time').count())throw new Error('Nusuk app bar must not show date/time or greeting');
-  await header.getByText(/مرحبًا،/).waitFor();
   const translateButton=header.locator('.top-translate-toggle');
   await translateButton.waitFor();
   if((await translateButton.innerText()).trim()!==''||await header.locator('.top-actions').locator(':scope > *').count()!==3)throw new Error('Translate must be icon-only; only profile, bell and Translate belong in the action group');
