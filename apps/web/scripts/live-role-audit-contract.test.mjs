@@ -6,6 +6,7 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const desktop = read('./live-g3-desktop-english.mjs');
 const spaNavigation = read('./live-spa-navigation.mjs');
 const nusukTheme = read('./live-nusuk-theme-matrix.mjs');
+const nusukThemeCss = read('../public/internal-nusuk-theme.css');
 const postponement = read('./live-postponement-390.mjs');
 const readiness = read('./live-production-readiness.mjs');
 const liveHome = read('./live-home-390.mjs');
@@ -32,6 +33,10 @@ const syncLearning = read('../src/lib/sync-learning.ts');
 function includesAll(source, fragments, message) {
   for (const fragment of fragments) assert.ok(source.includes(fragment), message + ': ' + fragment);
 }
+
+test('Nusuk app bar controls stay horizontal at every viewport', () => {
+  includesAll(nusukThemeCss, ['#root .app-shell .app-topbar .top-actions{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;}'], 'Nusuk topbar horizontal row contract');
+});
 
 test('desktop role tour validates role-home route and drawer geometry', () => {
   includesAll(desktop, ['navContainsRoleHome:', 'expectedHomeRoute', 'waitDrawerFullyOpen()', 'drawerFullyInViewport', 'academy-drawer.sidebar.open', '.top-avatar-button'], 'desktop tour contract');
