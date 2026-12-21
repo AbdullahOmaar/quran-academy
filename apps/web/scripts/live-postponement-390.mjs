@@ -1,6 +1,7 @@
 import { chromium } from 'playwright'
 import fs from 'node:fs'
 import path from 'node:path'
+import { clickSpaAndWaitForURL } from './live-spa-navigation.mjs';
 
 const origin = process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev'
 const sessionId = process.env.LIVE_DEMO_POSTPONEMENT_SESSION_ID?.trim() || ''
@@ -65,8 +66,7 @@ if (missing.length) {
 
   async function logout() {
     await page.locator('.top-avatar-button').click()
-    await page.locator('#academy-drawer .drawer-logout').click()
-    await page.waitForURL('**/login', { timeout: 12000 })
+    await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), url => url.pathname === '/login', { timeout: 12000 })
   }
 
   try {
