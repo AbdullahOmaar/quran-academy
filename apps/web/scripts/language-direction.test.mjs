@@ -36,12 +36,13 @@ test('English LTR anchors the desktop drawer to the left and slides it in from t
   assert.ok(styles.includes(':root[dir="ltr"] .app-main{margin-right:0!important;margin-left:255px!important;'))
 })
 
-test('English app shell translates shared drawer and greeting labels', () => {
+test('English app shell translates the shared drawer while the Nusuk app bar stays icon-only', () => {
   assert.match(app, /t\('common\.mainMenu'\)/)
   assert.match(app, /t\('common\.preferences'\)/)
   assert.match(app, /className="side-user-details drawer-profile-link"/)
   assert.doesNotMatch(app, /t\('common\.profile'\)/)
-  assert.match(app, /t\('common\.welcome'\)/)
+  assert.match(app, /className="top-actions"/)
+  assert.doesNotMatch(app, /t\('common\.welcome'\)|top-date|topbar-greeting|topbar-username/)
 })
 
 

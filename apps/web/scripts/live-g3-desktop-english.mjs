@@ -2,6 +2,7 @@ import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
+import { clickSpaAndWaitForURL } from './live-spa-navigation.mjs';
 
 const visualDemoOnly = process.env.VISUAL_DEMO_ONLY === 'true';
 const origin = process.env.VISUAL_BASE_URL || process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev';
@@ -277,8 +278,7 @@ for (const role of roles) {
   }
   await page.locator('.top-avatar-button').click();
   await waitDrawerFullyOpen();
-  await page.locator('#academy-drawer .drawer-logout').click();
-  await page.waitForURL(url => url.pathname === '/login', { timeout: 15000 });
+  await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), '/login', { timeout: 15000 });
 }
 if (runtimeErrors.length) throw new Error('Live G3 desktop runtime errors: ' + JSON.stringify(runtimeErrors));
 fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify({

@@ -58,7 +58,11 @@ async function ensureSessionLoaded(page,role,userId,sessionId){
  if(!response.ok())throw new Error(role+' authenticated sessions refresh returned HTTP '+response.status());
  const rows=await response.json();
  if(!Array.isArray(rows)||!rows.some(row=>row.id===sessionId))throw new Error(role+' authenticated sessions readback omitted the applied class: '+JSON.stringify({sessionId,rowCount:Array.isArray(rows)?rows.length:null}));
- await page.waitForFunction(()=>!document.querySelector('.workspace-state'),null,{timeout:60000});
+ await page.waitForFunction(()=>{
+  const state=document.querySelector('.workspace-state');
+  if(state?.classList.contains('is-error'))throw new Error((state.innerText||'').slice(0,500));
+  return !state||getComputedStyle(state).display==='none'||getComputedStyle(state).visibility==='hidden'||getComputedStyle(state).opacity==='0';
+ },null,{timeout:60000});
 }
 async function captureLesson(role,session,width){
  const {page,userId}=await login(role,width);
@@ -79,6 +83,33 @@ async function captureLesson(role,session,width){
  if(role.key==='teacher'&&!facts.teacherControls)fail('Teacher lesson is missing recitation controls.');
  if(role.key!=='teacher'&&facts.teacherControls)fail(role.key+' sees teacher-only recitation controls.');
  if(role.key==='admin'&&!facts.adminReadOnly)fail('Admin lesson is not clearly read-only.');
+ if(role.key==='admin'&&width===390){
+  const mushaf=page.locator('.live-mushaf-sheet');
+  await mushaf.waitFor({state:'attached',timeout:15000});
+  if(!/قراءة فقط|read only/i.test(await mushaf.innerText()))fail('Admin Mushaf panel is not labelled read-only.');
+  await mushaf.locator('summary').click();
+  const canvas=mushaf.locator('canvas');
+  await canvas.waitFor({state:'visible',timeout:20000});
+  await page.waitForFunction(()=>{
+   const node=document.querySelector('.live-mushaf-sheet canvas');
+   if(!node||node.width<100||node.height<100)return false;
+   try{return JSON.parse(node.dataset.wordHitpoints||'[]').length>0}catch{return false}
+  },null,{timeout:20000});
+  const mushafState=await canvas.evaluate(node=>{
+   const ctx=node.getContext('2d');if(!ctx)return null;
+   const pixels=ctx.getImageData(0,0,node.width,node.height).data;let inkPixels=0;
+   for(let i=0;i<pixels.length;i+=4)if(pixels[i+3]>0&&(pixels[i]<245||pixels[i+1]<245||pixels[i+2]<245))inkPixels++;
+   return {pageNumber:Number(node.dataset.pageNumber),wordHitpoints:JSON.parse(node.dataset.wordHitpoints||'[]').length,inkPixels,width:node.width,height:node.height};
+  });
+  if(!mushafState||mushafState.pageNumber<1||mushafState.pageNumber>604||mushafState.wordHitpoints<1||mushafState.inkPixels<1000)
+   fail('Admin live Mushaf did not render actual Hafs page content at 390px: '+JSON.stringify(mushafState));
+  const mushafFile='admin-mushaf-open-390.png';
+  await page.screenshot({path:path.join(out,mushafFile),fullPage:false});
+  evidence.screenshots.push(mushafFile);
+  evidence.adminMushaf390={status:'passed',readOnly:true,viewport:390,...mushafState,screenshot:mushafFile};
+  await mushaf.locator('summary').evaluate(element=>element.click());
+  await canvas.waitFor({state:'hidden',timeout:5000});
+ }
  const file=role.key+'-lesson-'+width+'.png';
  await page.screenshot({path:path.join(out,file),fullPage:true});
  evidence.screenshots.push(file);

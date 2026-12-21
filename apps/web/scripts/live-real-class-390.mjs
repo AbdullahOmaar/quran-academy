@@ -87,7 +87,8 @@ async function waitForWorkspaceReady(page,role,expectLoading=false){
  await page.waitForFunction(()=>{
   const state=document.querySelector('.workspace-state');
   if(state?.classList.contains('is-error'))throw new Error((state.innerText||'').slice(0,500));
-  return !state;
+  const workspaceSettled=!state||getComputedStyle(state).display==='none'||getComputedStyle(state).visibility==='hidden'||getComputedStyle(state).opacity==='0';
+  return workspaceSettled;
  },null,{timeout:60000}).catch(error=>{throw new Error(role+' authenticated workspace did not finish refreshing: '+error.message)});
 }
 async function refreshRoleWorkspace(role,expectedIdentity,expectedSessionId){
@@ -344,7 +345,8 @@ try{
  await pages.admin.waitForFunction(()=>{
   const state=document.querySelector('.workspace-state');
   if(state?.classList.contains('is-error'))throw new Error('Authenticated admin workspace failed to load: '+(state.innerText||'').slice(0,500));
-  return !state;
+  const workspaceSettled=!state||getComputedStyle(state).display==='none'||getComputedStyle(state).visibility==='hidden'||getComputedStyle(state).opacity==='0';
+  return workspaceSettled;
  },null,{timeout:60000});
  await route(pages.admin,'/admin?tab=sessions');
  const disclosure=pages.admin.locator('details.form-disclosure').first();

@@ -13,18 +13,23 @@ const phases=[
  {key:'after',status:'completed',label:'بعد الحصة'}
 ];
 async function login(page,role){
- const email=role==='student'?'youssef@ward.demo':role==='admin'?'admin@ward.demo':'ahmed@ward.demo';
+ const label=role==='student'?'الطالب':role==='admin'?'الأدمن':'المعلم';
  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
- const emailInput=page.locator('input[type="email"]');
- if(!(await emailInput.isVisible()))await page.locator('details.form-disclosure').first().locator('summary').click();
- await emailInput.fill(email);await page.locator('input[type="password"]').fill('ward123');await page.locator('button[type="submit"]').click();
+ // Use the same visible development quick-login fixtures as the rest of the responsive suite.
+ const quick=page.locator('.demo-access button').filter({hasText:label}).first();
+ await quick.waitFor({state:'visible',timeout:15000});
+ await quick.click();
  await page.waitForURL(role==='student'?'**/student':role==='admin'?'**/admin':'**/teacher',{timeout:10000});
+ // Let the renewable demo dataset finish its first seed before writing the isolated lesson fixture.
+ // Otherwise the async first-run seed can replace ward-sessions-v1 after this script writes it.
+ await page.waitForFunction(()=>String(localStorage.getItem('ward-demo-dataset-version')||'').startsWith('2026-12-17-renewable-v2:'),null,{timeout:15000});
  await page.evaluate(()=>{
   const fixture=[{id:'session-001',title:'حفظ ومراجعة سورة البقرة',student:'يوسف محمد',studentId:'s1',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],syncSessionIds:{s1:'session-001',s3:'session-002',s5:'session-003'},teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',groupId:'group-noor',groupName:'حلقة النور',date:new Date(Date.now()+86400000).toISOString().slice(0,10),time:'19:00',duration:60,mode:'online',meetingUrl:'',status:'planned'}];
   localStorage.setItem('ward-sessions-v1',JSON.stringify(fixture));
  });
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').some(row=>row.id==='session-001'),null,{timeout:10000});
 }
 for(const role of ['student','teacher','admin']){
  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
@@ -37,11 +42,13 @@ for(const role of ['student','teacher','admin']){
     if(!target)throw new Error('session-001 fixture missing');
     target.status=status;
     localStorage.setItem('ward-sessions-v1',JSON.stringify(rows));
+    window.dispatchEvent(new CustomEvent('ward-local-state',{detail:{key:'ward-sessions-v1',value:rows}}));
    },phase);
-   await page.reload({waitUntil:'domcontentloaded'});
+   // Navigate directly after updating the fixture; an extra home-page reload lets the
+   // role bootstrap race and replace the isolated lesson row before the detail route opens.
    await page.goto(origin+(role==='student'?'/student/session/session-001':role==='admin'?'/admin/session/session-001':'/teacher/session/session-001'),{waitUntil:'domcontentloaded'});
    await page.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:10000});
-   if(role!=='admin'){
+   {
     const mushaf=page.locator('.live-mushaf-sheet');
     await mushaf.waitFor({state:'attached',timeout:10000});
     await mushaf.locator('summary').click();
@@ -52,6 +59,19 @@ for(const role of ['student','teacher','admin']){
      if(!canvas||canvas.width<100||canvas.height<100)return false;
      try{return JSON.parse(canvas.dataset.wordHitpoints||'[]').length>0}catch{return false}
     },null,{timeout:15000});
+    const readerGeometry=await page.evaluate(()=>{
+      const sheet=document.querySelector('.live-mushaf-sheet[open]');
+      const canvas=sheet?.querySelector('canvas');
+      const nav=document.querySelector('.mobile-bottom-nav');
+      if(!sheet||!canvas||!nav)return null;
+      const sheetRect=sheet.getBoundingClientRect(),canvasRect=canvas.getBoundingClientRect(),navRect=nav.getBoundingClientRect();
+      const visibleTop=Math.max(canvasRect.top,sheetRect.top,0);
+      const visibleBottom=Math.min(canvasRect.bottom,sheetRect.bottom,innerHeight,navRect.top);
+      const visibleCanvasHeight=Math.max(0,visibleBottom-visibleTop);
+      return {viewport:{width:innerWidth,height:innerHeight},sheet:{top:sheetRect.top,bottom:sheetRect.bottom},canvas:{top:canvasRect.top,bottom:canvasRect.bottom,width:canvasRect.width,height:canvasRect.height,visibleHeight:visibleCanvasHeight},nav:{top:navRect.top,bottom:navRect.bottom},navOverlap:sheetRect.bottom>navRect.top+1&&sheetRect.top<navRect.bottom};
+    });
+    if(!readerGeometry||readerGeometry.canvas.width<220||readerGeometry.canvas.visibleHeight<200||readerGeometry.navOverlap||readerGeometry.sheet.bottom>readerGeometry.nav.top+1)
+      throw new Error(role+' Mushaf sheet is not actually visible in the 390px viewport above the persistent bottom nav: '+JSON.stringify(readerGeometry));
     const mushafState=await canvas.evaluate(canvas=>{
      const context=canvas.getContext('2d');if(!context)return null;
      const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;let inkPixels=0;
@@ -62,8 +82,8 @@ for(const role of ['student','teacher','admin']){
     if(!mushafState||mushafState.pageNumber<1||mushafState.pageNumber>604||mushafState.wordHitpoints<1||mushafState.inkPixels<1000)
      throw new Error(role+' Quran.ws page did not render actual Hafs page ink/text at 390px: '+JSON.stringify(mushafState));
     const mushafFile=role+'-mushaf-hafs-page-390.png';
-    await page.screenshot({path:path.join(out,mushafFile),fullPage:true});
-    console.log(JSON.stringify({role,mushafFile,mushafState}));
+    await page.screenshot({path:path.join(out,mushafFile),fullPage:false});
+    console.log(JSON.stringify({role,mushafFile,mushafState,readOnlyAdmin:role==='admin'}));
     // Close the reader before testing lesson actions; its open sheet intentionally covers the lesson content.
     await mushaf.locator('summary').evaluate(element=>element.click());
     await canvas.waitFor({state:'hidden',timeout:5000});

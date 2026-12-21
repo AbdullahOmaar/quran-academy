@@ -42,8 +42,9 @@ test('the configured Egypt academy has a safe Cairo fallback when its timezone r
   assert.ok(!sync.includes("if(!academyTimezone)throw"))
 })
 
-test('persistent shell, notifications, profile posts, and admin attendance are explicitly academy-local', () => {
-  assert.match(app, /academyDateLabel\(new Date\(\)\.toISOString\(\),academyTimezone,language(?:,true)?\)/)
+test('the authenticated shell omits dates while notifications, profile posts, and admin attendance remain academy-local', () => {
+  assert.doesNotMatch(app, /academyDateLabel\(new Date\(\)\.toISOString\(\),academyTimezone,language/)
+  assert.doesNotMatch(app, /className="top-date"|className="topbar-greeting"/)
   assert.match(app, /academyDateTimeLabel\(n\.createdAt,academyTimezone,language\)/)
   assert.match(app, /academyDateLabel\(post\.createdAt,academyTimezone,language\)/)
   assert.match(app, /academyDateTimeLabel\(record\.markedAt,academyTimezone\|\|sessions\.find/)

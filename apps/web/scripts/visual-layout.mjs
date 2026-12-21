@@ -177,10 +177,10 @@ for (const viewport of [{name:'mobile-360',width:360,height:800},{name:'mobile-3
     await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
     await page.waitForFunction(()=>document.querySelectorAll('.mobile-bottom-nav a').length===4&&document.querySelector('.mobile-bottom-nav')?.textContent.includes('Home'));
     await page.screenshot({path:path.join(out,'admin-english-persisted-390.png'),fullPage:true});
-    const englishShell=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.mobile-bottom-nav')?.textContent||'',greeting:document.querySelector('.app-topbar b')?.innerText||''}));
+    const englishShell=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.mobile-bottom-nav')?.textContent||'',overviewHeading:document.querySelector('.admin-overview .compact-heading h1')?.innerText||''}));
     if(englishShell.lang!=='en'||englishShell.dir!=='ltr'||englishShell.bodyDir!=='ltr') failures.push('admin/english/390: root/body language direction mismatch');
     if(!englishShell.nav.includes('Home')||englishShell.nav.includes('الرئيسية')) failures.push('admin/english/390: primary navigation did not translate');
-    if(!englishShell.greeting.includes('Welcome')) failures.push('admin/english/390: greeting did not translate');
+    if(!englishShell.overviewHeading.includes('Overview')) failures.push('admin/english/390: admin overview heading did not translate');
     await page.screenshot({path:path.join(out,'admin-dashboard-english-390.png'),fullPage:true});
 
     await page.locator('.top-avatar-button').click();

@@ -2,6 +2,7 @@ import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
+import { clickSpaAndWaitForURL } from './live-spa-navigation.mjs';
 
 const origin = (process.env.VISUAL_BASE_URL || process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '');
 const output = path.resolve('artifacts/live-role-screen-matrix');
@@ -53,7 +54,9 @@ async function ready(page) {
     const loader = document.querySelector('.academy-loader');
     const state = document.querySelector('.workspace-state');
     if (state?.classList.contains('is-error')) throw new Error('Authenticated workspace failed to load: ' + (state.innerText || '').slice(0, 300));
-    return (!loader || getComputedStyle(loader).display === 'none' || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0') && !state;
+    const loaderSettled = !loader || getComputedStyle(loader).display === 'none' || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0';
+    const workspaceSettled = !state || getComputedStyle(state).display === 'none' || getComputedStyle(state).visibility === 'hidden' || getComputedStyle(state).opacity === '0';
+    return loaderSettled && workspaceSettled;
   }, null, { timeout: 60000 });
   try { await waitForReady(); } catch (error) {
     if (!/Timeout/.test(String(error?.message || error))) throw error;
@@ -272,8 +275,7 @@ try {
         // actually available without widening the directory RPC or exposing PII.
       }
       await page.locator('.top-avatar-button').click();
-      await page.locator('#academy-drawer .drawer-logout').click();
-      await page.waitForURL(url => url.pathname === '/login', { timeout: 15000 });
+      await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), '/login', { timeout: 15000 });
       await context.close();
       console.log('PASS authenticated ' + role.key + ' at ' + viewport.name + ': ' + routes.length + ' destinations.');
     }

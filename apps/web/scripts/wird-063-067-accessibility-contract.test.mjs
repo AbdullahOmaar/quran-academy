@@ -41,7 +41,7 @@ test('WIRD-064 persistent navigation reserves safe-area space and touch targets'
   assert.match(standard,/\.app-main\{padding-bottom:calc\(var\(--wird-bottom-nav-height\) \+ 12px\)/);
   assert.match(standard,/\.mobile-bottom-nav a\{min-width:44px!important;min-height:48px!important\}/);
   assert.match(standard,/inset:0 0 calc\(var\(--wird-bottom-nav-height\) \+ 2px\) 0!important/);
-  assert.match(standard,/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\]\) \.mobile-bottom-nav/);
+  assert.match(standard,/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\]\) \.mobile-bottom-nav,[\s\S]*?display:grid!important/);
 });
 
 test('WIRD-065 shared theme tokens cover dark surfaces and persist the selected preference',()=>{
@@ -67,8 +67,9 @@ test('WIRD-067 keeps typography component-owned and wires the automated axe gate
   for(const token of ['--wird-font-xs:12px','--wird-font-sm:12px','--wird-font-md:12px','--wird-font-lg:14px','--wird-font-xl:21px','--wird-font-2xl:26px'])assert.ok(design.includes(token),'missing typography token '+token);
   assert.ok(nusukTheme.includes('#root .app-shell small{font-size:12px!important;line-height:1.4!important}'),'all small text inside the authenticated shell inherits the shared 12px readability floor');
   assert.ok(axeScript.includes("return Boolean(link&&link.media==='all'&&link.sheet)"),'the axe audit waits for the route-only Nusuk stylesheet to load on every role');
+  assert.ok(axeScript.includes('document.getAnimations({subtree:true})') && axeScript.includes('animation.finished.catch(()=>undefined)') && axeScript.includes('await waitForVisualAnimations(page)'), 'the axe audit waits for finite route/drawer/sheet animations so transient opacity does not distort WCAG contrast');
   assert.doesNotMatch(axeScript,/compact-focus|captionColor|linear-gradient/,'accessibility must not depend on a role-specific dashboard card or fixed theme color');
-  for(const selector of ['.app-topbar .top-date','.app-topbar .topbar-username'])assert.ok(design.includes(selector),'missing component-owned mobile font rule '+selector);
+  for(const selector of ['.profile-username','.drawer-username'])assert.ok(design.includes(selector),'missing component-owned mobile font rule '+selector);
   const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
   assert.ok(pkg.devDependencies['axe-core']);
   assert.ok(pkg.scripts.check.includes('wird-063-067-accessibility-contract.test.mjs'));

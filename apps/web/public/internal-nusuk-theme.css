@@ -140,6 +140,9 @@ body:has(.app-shell){--wird-bottom-nav-height:calc(64px + env(safe-area-inset-bo
 :root[data-theme="dark"] body .mobile-bottom-nav a.selected{background:transparent!important;color:#b49264!important}
 :root[data-theme="dark"] body .mobile-bottom-nav a.selected svg{color:#b49264!important}
 :root[data-theme="dark"] body .mobile-bottom-nav a.selected span{color:#d0aa76!important}
+:root[data-theme="dark"] html body .mobile-bottom-nav a.selected{background:transparent!important;color:#b49264!important}
+:root[data-theme="dark"] html body .mobile-bottom-nav a.selected svg{color:#b49264!important}
+:root[data-theme="dark"] html body .mobile-bottom-nav a.selected span{color:#d0aa76!important}
 #root .app-shell .app-topbar .top-actions>.top-avatar-button{box-sizing:border-box!important;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;flex:0 0 40px!important;border-radius:50%!important}
 #root .app-shell .app-topbar .top-actions>.notification-wrap{box-sizing:border-box!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;flex:0 0 44px!important}
 #root .app-shell .app-topbar .top-actions>.notification-wrap .top-icon{box-sizing:border-box!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;flex:0 0 44px!important}
@@ -150,12 +153,6 @@ body:has(.app-shell){--wird-bottom-nav-height:calc(64px + env(safe-area-inset-bo
 :root[data-theme="dark"] #root .app-shell :is(.compact-card small,.panel small,.overview-dashboard-card small,.journal-card small,.compact-row small){font-size:13px!important;line-height:1.55!important}
 
 
-html body .mobile-bottom-nav a.selected{background:transparent!important;color:#74562f!important;font-weight:700!important}
-html body .mobile-bottom-nav a.selected svg{color:#b49264!important}
-html body .mobile-bottom-nav a.selected span{color:#74562f!important}
-:root[data-theme="dark"] html body .mobile-bottom-nav a.selected{background:transparent!important;color:#b49264!important}
-:root[data-theme="dark"] html body .mobile-bottom-nav a.selected svg{color:#b49264!important}
-:root[data-theme="dark"] html body .mobile-bottom-nav a.selected span{color:#d0aa76!important}
 #root .app-shell .panel .calendar-grid>b,
 #root .app-shell .panel .calendar-week-strip button small,
 #root .app-shell .panel .calendar-day-heading>span,
@@ -181,6 +178,26 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
 
 /* Dark Nusuk score chips must keep light text on graphite, not legacy pale green. */
 :root[data-theme="dark"] #root .app-shell .assessment-scores span{background:#2a2f33!important;color:#c8cbcc!important;border:1px solid #555b60!important}
-/* WIRD-315: student dashboard stat captions meet AA in both Nusuk themes. */
 :root:not([data-theme="dark"]) #root .app-shell .student-overview .compact-stats article > small{color:#52645a!important}
 :root[data-theme="dark"] #root .app-shell .student-overview .compact-stats article > small{color:#c8cbcc!important}
+
+@keyframes wird-route-enter{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+.app-shell .route-transition{animation:wird-route-enter .22s cubic-bezier(.2,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){.app-shell .route-transition{animation:none!important}}
+
+.app-shell .compact-focus,.app-shell .lesson-detail-hero{position:relative;isolation:isolate;overflow:hidden}
+.app-shell .compact-focus::before,.app-shell .lesson-detail-hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:url('/og-image-v2.jpg') center 24%/cover no-repeat;opacity:.10}
+.app-shell .compact-focus>*,.app-shell .lesson-detail-hero>*{position:relative;z-index:1}
+
+
+/* Keep the three Nusuk app-bar controls in one horizontal row at every viewport.
+   The 1440px role audit caught a later cascade leaving flex-direction:column. */
+#root .app-shell .app-topbar .top-actions{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;}
+
+
+/* WIRD-067: keep student/teacher dashboard card supporting labels above WCAG AA contrast in light mode. */
+:root:not([data-theme="dark"]) #root .app-shell .overview-dashboard-card > span{color:#52645a!important}
+
+/* WIRD-067 follow-up: explicit AA-safe text colors on the light Nusuk surface. */
+:root:not([data-theme="dark"]) #root .app-shell :is(.eyebrow,.compact-heading .eyebrow,.dash-title .eyebrow){color:#694923!important}
+:root:not([data-theme="dark"]) #root .app-shell .teacher-stable-link{color:#286665!important}

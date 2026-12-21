@@ -12,6 +12,7 @@ const liveFilledWorkflow = readFileSync(new URL('../../../.github/workflows/live
 const liveFilledScript = readFileSync(new URL('live-filled-demo-390.mjs', import.meta.url), 'utf8')
 const liveRealClass = readFileSync(new URL('live-real-class-390.mjs', import.meta.url), 'utf8')
 const liveMushaf = readFileSync(new URL('live-mushaf-390.mjs', import.meta.url), 'utf8')
+const liveLessonAssessment = readFileSync(new URL('live-lesson-assessment-e2e.mjs', import.meta.url), 'utf8')
 const triggerOfflineOperations = readFileSync(new URL('../../../supabase/functions/trigger-offline-operations/index.ts', import.meta.url), 'utf8')
 
 test('admin can manage publication, but unapproved zero prices never reach the public homepage', () => {
@@ -47,6 +48,15 @@ test('production proof creates a real class and requires two-account Mushaf rest
   assert.ok(workflow.includes('Capture actual production student, teacher and admin screens at 1440px'));
 })
 
+test('live admin lesson proof opens the read-only Quran Mushaf and verifies rendered Hafs content at 390px', () => {
+  assert.match(liveLessonAssessment, /role\.key==='admin'&&width===390/);
+  assert.match(liveLessonAssessment, /\.live-mushaf-sheet/);
+  assert.match(liveLessonAssessment, /قراءة فقط\|read only/);
+  assert.match(liveLessonAssessment, /wordHitpoints/);
+  assert.match(liveLessonAssessment, /inkPixels<1000/);
+  assert.match(liveLessonAssessment, /adminMushaf390=\{status:'passed',readOnly:true,viewport:390/);
+});
+
 test('admin postponement queue refreshes in the background and exposes read failures', () => {
   assert.match(app, /const refreshPostponements=useCallback/);
   assert.match(app, /setInterval\(\(\)=>void refresh\(\),10000\)/);
@@ -75,7 +85,10 @@ test('word selection is accessible, role-aware and persisted before realtime ack
   assert.match(mushaf, /await saveMushafPositionCheckpoint/)
   assert.match(mushaf, /await broadcastAcademyQuranPosition\(position\)/)
   assert.ok(mushaf.indexOf('await saveMushafPositionCheckpoint') < mushaf.indexOf('await broadcastAcademyQuranPosition(position)'))
-  assert.match(app, /<LiveMushafPanel sessionId=\{session\.id\} teacherId=\{session\.teacherId\} role=\{isTeacher\?'teacher':'student'\} sessionStatus=\{session\.status\}\/>/)
+  assert.match(app, /<LiveMushafPanel sessionId=\{session\.id\} teacherId=\{session\.teacherId\} role=\{isAdmin\?'admin':isTeacher\?'teacher':'student'\} sessionStatus=\{session\.status\}\/>/)
+  assert.doesNotMatch(app, /!isAdmin&&<Suspense/)
+  assert.match(mushaf, /if \(role === 'admin'\)[\s\S]*?setConnection\('POLLING'\)/)
+  assert.match(mushaf, /const canNavigatePages = role === 'admin' \|\| canTeach/)
 })
 
 test('live postponement proof uses owner-designated disposable session and verifies both roles', () => {
@@ -248,9 +261,11 @@ test('Nusuk role visual matrix audits both themes, every role route, and readabl
  assert.match(matrix,/LIVE_DEMO_\$\{role\.key\.toUpperCase\(\)\}_EMAIL/);
  assert.match(matrix,/waitForSupabaseAuthSuccess/);
  const authRetry=readFileSync(new URL('live-auth-retry.mjs',import.meta.url),'utf8');
- assert.match(authRetry,/if\(status===200\)return response/);
- assert.match(authRetry,/status>=500&&status<=599&&attempt<maxAttempts/);
- assert.match(authRetry,/maxAttempts=3/);
+ assert.match(authRetry,/if \(status === 200\) return response/);
+ assert.match(authRetry,/status >= 500 && status <= 599 && attempt < maxAttempts/);
+ assert.match(authRetry,/maxAttempts = 3/);
+ assert.match(authRetry,/request\.failure\(\)/);
+ assert.match(authRetry,/isTransientNetworkFailure/);
  assert.match(matrix,/authUser\?\.id/);
  assert.match(matrix,/mode:'authenticated_supabase'/);
  assert.match(matrix,/authentication:'authenticated_supabase'/);
@@ -376,10 +391,10 @@ test('live Mushaf captures each authenticated role sessions snapshot during the 
 
 
 test('mobile Bottom Sheets scroll internally and stay above the persistent bottom navigation',()=>{
-  assert.ok(sheetStyles.includes('inset:auto 0 calc(64px + env(safe-area-inset-bottom))'),'shared Bottom Sheets sit above the persistent navigation and safe area');
+  assert.ok(sheetStyles.includes('inset:auto 0 calc(var(--wird-bottom-nav-height) + 2px)'),'shared Bottom Sheets sit two pixels above the persistent navigation using the shared clearance token');
   const sharedSheetForm=sheetStyles.slice(sheetStyles.indexOf('details.form-disclosure[open][data-os223-presentation="sheet"] > form{'));
   assert.ok(sharedSheetForm.includes('overflow-y:auto;')&&sharedSheetForm.includes('overscroll-behavior:contain'),'shared Bottom Sheet form scrolls internally with contained overscroll');
- assert.match(sheetStyles,/\.lesson-bottom-sheet\[open\]\{[\s\S]*?bottom:calc\(64px \+ env\(safe-area-inset-bottom\)\)/);
+ assert.match(sheetStyles,/\.lesson-bottom-sheet\[open\]\{[\s\S]*?bottom:calc\(var\(--wird-bottom-nav-height\) \+ 2px\)/);
  assert.match(sheetStyles,/\.mobile-bottom-nav\{position:fixed;z-index:1200/);
  assert.match(sheetStyles,/z-index:1199/);
 });

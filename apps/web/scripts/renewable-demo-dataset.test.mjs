@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 const model=readFileSync('src/lib/academy-model.ts','utf8')
+const data=readFileSync('src/lib/academy-demo-data.ts','utf8')
 const app=readFileSync('src/App.tsx','utf8')
 const loop=readFileSync('src/LearningLoopPanel.tsx','utf8')
 const plans=readFileSync('src/PlansAdmin.tsx','utf8')
@@ -14,7 +15,7 @@ test('renewable role fixture has exactly one admin, two teachers and six student
 })
 test('renewable schedule is relative to Cairo and includes required session counts',()=>{
  assert.ok(model.includes("timeZone:'Africa/Cairo'"))
- const sessions=model.slice(model.indexOf('export const initialSessions:'),model.indexOf('export const seedTimestamp'))
+ const sessions=data.slice(data.indexOf('export const initialSessions:'),data.indexOf('export const initialAttendance:'))
  assert.equal((sessions.match(/status:'completed'/g)||[]).length,5)
  assert.equal((sessions.match(/date:seedDate\(1\)/g)||[]).length,2)
  assert.equal((sessions.match(/duration:60/g)||[]).length,8)
@@ -22,17 +23,17 @@ test('renewable schedule is relative to Cairo and includes required session coun
  assert.ok(sessions.includes("date:seedDate(0)")&&sessions.includes("time:'23:59'"))
 })
 test('every completed fixture session has a teacher assessment and notes',()=>{
- const sessions=model.slice(model.indexOf('export const initialSessions:'),model.indexOf('export const seedTimestamp'))
- const assessments=model.slice(model.indexOf('export const initialAssessments:'),model.indexOf('export const initialTeacherReviews'))
+ const sessions=data.slice(data.indexOf('export const initialSessions:'),data.indexOf('export const initialAttendance:'))
+ const assessments=data.slice(data.indexOf('export const initialAssessments:'),data.indexOf('export const initialTeacherReviews'))
  for(const id of ['session-today-done','session-lastweek-1','session-lastweek-2','session-lastweek-3','session-lastweek-4'])assert.ok(assessments.includes("sessionId:'"+id+"'"),'missing assessment for '+id)
  assert.equal((assessments.match(/note:'/g)||[]).length,5)
 })
 test('local demo has postponement, notifications, six chat threads and does not write hosted data',()=>{
- assert.ok(model.includes('initialPostponements')&&model.includes("status:'pending'"))
- assert.equal((model.match(/recipientId:'s[1-6]'/g)||[]).length,3)
- const chat=model.slice(model.indexOf('export function loadInitialChatThreads'),model.indexOf('export const initialGroups'))
+ assert.ok(data.includes('initialPostponements')&&data.includes("status:'pending'"))
+ assert.equal((data.match(/recipientId:'s[1-6]'/g)||[]).length,3)
+ const chat=data.slice(data.indexOf('export function loadInitialChatThreads'),data.indexOf('export const initialGroups'))
  for(let i=1;i<=6;i++)assert.ok(chat.includes('s'+i+':'),'missing chat for s'+i)
- assert.ok(app.includes('demoUser?initialPostponements:[]'))
+ assert.ok(app.includes("import('./lib/academy-demo-data')")&&data.includes('export const initialPostponements:'))
  assert.ok(app.includes('initialNotifications.filter(item=>item.recipientId===user.id)'))
  assert.ok(loop.includes('if(demo){const data=readDemoLearning()'))
  assert.ok(loop.includes("setConnection('UNAVAILABLE')"),'fixture must not claim realtime Mushaf sync')

@@ -2,6 +2,7 @@ import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
+import { clickSpaAndWaitForURL } from './live-spa-navigation.mjs';
 
 const origin=process.env.VISUAL_BASE_URL||'http://127.0.0.1:4173';
 const out=path.resolve('artifacts/role-bottom-sheet-matrix');
@@ -58,10 +59,39 @@ async function login(page,role){
  await ready(page);
 }
 async function logout(page){
- await page.locator('.top-avatar-button').click();
- await page.locator('#academy-drawer .drawer-logout').waitFor({state:'visible',timeout:8000});
- await page.locator('#academy-drawer .drawer-logout').click();
- await page.waitForFunction(()=>window.location.pathname==='/login',null,{timeout:15000});
+ const avatar=page.locator('.top-avatar-button');
+ // Role-route content can leave a nested scroll container offset even when window and
+ // the known app roots report zero. Reset every ancestor scroll root of the sticky app bar.
+ await page.evaluate(()=>{
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+  const topbar=document.querySelector('.app-topbar');
+  let ancestor=topbar?.parentElement;
+  while(ancestor){
+   if(ancestor.scrollTop!==0)ancestor.scrollTop=0;
+   if(ancestor.scrollLeft!==0)ancestor.scrollLeft=0;
+   ancestor=ancestor.parentElement;
+  }
+  for(const selector of ['.app-main','.dashboard-content','.route-transition']){
+   const node=document.querySelector(selector);
+   if(node){node.scrollTop=0;node.scrollLeft=0;}
+  }
+ });
+ await page.locator('.app-topbar').scrollIntoViewIfNeeded();
+ await avatar.scrollIntoViewIfNeeded();
+ const bounds=await avatar.boundingBox();
+ const viewport=await page.evaluate(()=>({width:window.innerWidth,height:window.innerHeight}));
+ if(!bounds||bounds.x<0||bounds.y<0||bounds.x+bounds.width>viewport.width||bounds.y+bounds.height>viewport.height){
+  const geometry=await page.evaluate(()=>{
+   const el=document.querySelector('.top-avatar-button'),r=el?.getBoundingClientRect();
+   const ancestors=[];let parent=el?.parentElement;while(parent){const style=getComputedStyle(parent),rect=parent.getBoundingClientRect();ancestors.push({tag:parent.tagName,id:parent.id,className:String(parent.className||'').slice(0,100),scrollTop:parent.scrollTop,scrollLeft:parent.scrollLeft,overflowY:style.overflowY,position:style.position,transform:style.transform,top:rect.top,bottom:rect.bottom,height:rect.height,display:style.display,alignItems:style.alignItems});parent=parent.parentElement;}
+   const actions=document.querySelector('.app-topbar .top-actions'),actionStyle=actions?getComputedStyle(actions):null;
+   const children=actions?[...actions.children].map(child=>{const style=getComputedStyle(child),rect=child.getBoundingClientRect();return {tag:child.tagName,className:String(child.className||'').slice(0,100),top:rect.top,bottom:rect.bottom,width:rect.width,height:rect.height,display:style.display,position:style.position,overflow:style.overflow,margin:style.margin,minHeight:style.minHeight,heightStyle:style.height,alignSelf:style.alignSelf};}):[];
+   return {scrollX,scrollY,viewport:{width:window.innerWidth,height:window.innerHeight},avatar:r?{x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height}:null,appMain:document.querySelector('.app-main')?.scrollTop,dashboard:document.querySelector('.dashboard-content')?.scrollTop,actions:actions&&actionStyle?{top:actions.getBoundingClientRect().top,bottom:actions.getBoundingClientRect().bottom,height:actions.getBoundingClientRect().height,alignItems:actionStyle.alignItems,flexDirection:actionStyle.flexDirection,display:actionStyle.display,children}:null,ancestors};
+  });
+  throw new Error('Topbar avatar remains outside the viewport after resetting app scroll roots: '+JSON.stringify(geometry));
+ }
+ await avatar.click();
+ await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), '/login', { timeout: 15000 });
  await page.locator('.login-card').waitFor({state:'visible',timeout:10000});
 }
 for(const viewport of viewports){

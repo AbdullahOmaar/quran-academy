@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feat/os213-215-live-mushaf-contract
+      - fix/live-role-session-refresh-2026-12-20
   pull_request:
     branches:
       - main

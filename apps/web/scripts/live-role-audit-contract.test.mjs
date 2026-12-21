@@ -4,6 +4,11 @@ import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const desktop = read('./live-g3-desktop-english.mjs');
+const spaNavigation = read('./live-spa-navigation.mjs');
+const nusukTheme = read('./live-nusuk-theme-matrix.mjs');
+const nusukThemeCss = read('../public/internal-nusuk-theme.css');
+const postponement = read('./live-postponement-390.mjs');
+const readiness = read('./live-production-readiness.mjs');
 const liveHome = read('./live-home-390.mjs');
 const workflow = read('../../../.github/workflows/live-production-role-mushaf.yml');
 const filledDemoWorkflow = read('../../../.github/workflows/live-filled-demo-390.yml');
@@ -28,6 +33,10 @@ const syncLearning = read('../src/lib/sync-learning.ts');
 function includesAll(source, fragments, message) {
   for (const fragment of fragments) assert.ok(source.includes(fragment), message + ': ' + fragment);
 }
+
+test('Nusuk app bar controls stay horizontal at every viewport', () => {
+  includesAll(nusukThemeCss, ['#root .app-shell .app-topbar .top-actions{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;}', ':root:not([data-theme="dark"]) #root .app-shell .overview-dashboard-card > span{color:#52645a!important}'], 'Nusuk shell layout and accessible dashboard caption contrast');
+});
 
 test('desktop role tour validates role-home route and drawer geometry', () => {
   includesAll(desktop, ['navContainsRoleHome:', 'expectedHomeRoute', 'waitDrawerFullyOpen()', 'drawerFullyInViewport', 'academy-drawer.sidebar.open', '.top-avatar-button'], 'desktop tour contract');
@@ -87,7 +96,11 @@ test('private learning reads wait for restored Supabase auth and live proof matc
 });
 
 test('post-deploy role, Bottom Sheet and lesson checks run independently and all required outcomes gate success', () => {
-  includesAll(matrix, ['const state = document.querySelector(\'.workspace-state\')', 'Authenticated workspace failed to load:', '&& !state'], 'role tour waits for authenticated workspace hydration before inspecting people');
+  includesAll(matrix, ["const state = document.querySelector('.workspace-state')", 'Authenticated workspace failed to load:', 'workspaceSettled', "getComputedStyle(state).display === 'none'", "getComputedStyle(state).visibility === 'hidden'"], 'role matrix accepts a hidden settled workspace state while still rejecting explicit errors');
+  includesAll(nusukTheme, ["state=document.querySelector('.workspace-state')", "throw new Error('Workspace failed:", 'workspaceSettled', "getComputedStyle(state).display==='none'", "getComputedStyle(state).visibility==='hidden'"], 'Nusuk matrix accepts a hidden settled workspace state while still rejecting explicit errors');
+  for (const source of [matrix, nusukTheme]) {
+    assert.ok(!source.includes('&& !state') && !source.includes('&&!state'), 'a hidden workspace-state node must not be mistaken for an active loader');
+  }
   includesAll(matrix, ['const restoredCard = page.locator(\'.person-profile-card\').first()', "await accountActions.waitFor({ state: 'visible', timeout: 5000 })", "details?.open && details.querySelector('.person-username-editor') && details.querySelector('.person-actions')", 'accountActions.evaluate(element => element.open)'], 'admin profile return rehydrates available account actions without requiring private email data');
   includesAll(bottomSheetMatrix, ["authenticationModes[role.key]='authenticated_supabase'", "authenticationModes[role.key]='BLOCKED-OWNER'", "response.url().includes('/auth/v1/token')", "await logout(page)"], 'live Bottom Sheet matrix separates authenticated proof from UI-only fallback');
   assert.ok(bottomSheetMatrix.includes('.demo-access button') && bottomSheetMatrix.includes('UI-only Bottom Sheet checks continue'), 'missing owner credentials must be explicit while allowing UI geometry coverage');
@@ -96,7 +109,8 @@ test('post-deploy role, Bottom Sheet and lesson checks run independently and all
   assert.ok(workflow.includes('name: Repeat live class proof and assert idempotent reuse without duplicate rows'));
   includesAll(workflow, ['id: live_class_retry', "if: always() && steps.wait_live.outcome == 'success'", "const baseline = first.status === 'passed' ? first : second", "retry.adminReusedStartableSession === true", "retry.teacher?.attendance?.reusedExistingAppliedReceipt === true", "retry.teacher?.assessment?.reusedExistingAppliedReceipt === true", "retry.homeworkAssignment?.reusedExistingAssignment === true", 'id: live_session_id', "idempotency?.status !== 'passed'", "evidence?.status !== 'passed'", "fs.appendFileSync(process.env.GITHUB_OUTPUT, `session_id=${sessionId}\\n`)", 'LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id || secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}'], 'downstream live lesson and Mushaf proofs are pinned after a complete, idempotently reused applied class and cannot be skipped');
   includesAll(liveLesson, ['const requestedSessionId=process.env.LIVE_DEMO_MUSHAF_SESSION_ID?.trim()', "if(!requestedSessionId)fail(", 'row?.id===requestedSessionId'], 'live lesson evidence is pinned to the newly scheduled class ID');
-  includesAll(liveRealClass, ['سورة الفاتحة', "startsWith('متابعة حفظ سورة ')", "includes(' — وِرد أكاديمي — ')", 'async function waitForAppliedAction', "kind==='attendance.mark'", "kind==='recitation.submit'", 'attendanceOperationId', 'recitationOperationId', 'serverReadback:true', 'reusableSession', 'reuseProbe', 'reuseProbe.serverRows', 'reuseProbe.matchingDemoRows', "pages.admin.on('request',request=>", 'Attach both role listeners before login:', "pages.teacher.on('request',request=>", "if(!(await sheet.evaluate(element=>element.open)))await sheet.locator(':scope > summary').click()", "request.url().includes('/rest/v1/')", "request.url().includes('/rest/v1/offline_operations')", "endpoint.searchParams.set('starts_at','lte.'", 'capturedScheduleOperationId=reusableSession.client_operation_id', 'nextAvailableSlot', 'delayMs>15*60*1000', 'refusing to create another future booking', 'adminAcademyTimezoneResponse', "response.url().includes('/rest/v1/academies?')", "await pages.admin.waitForFunction(()=>{", "state?.classList.contains('is-error')", 'return !state;', 'reusedExistingAppliedReceipt:true', "row.marked_by===teacherUserId", 'existingAttendance.client_operation_id', "await attendanceSheet.locator(':scope > summary').press('Enter')", 'attendance sheet is portaled above the page while open', 'Attach both role listeners before login:', "pages.teacher.on('request',request=>", "pages.admin.on('request',request=>", "const adminIdentity=await login('admin');", "const teacherIdentity=await login('teacher');", "const studentIdentity=await login('student');", "await waitForRoleSession(pages.teacher,'teacher',title);", 'maxDurationMinutes=45', 'minDurationMinutes=15', 'candidate+durationMinutes*60000>interval.start'], 'live class requires separate applied worker receipts, normalized attendance/assessment rows, reuse of an already-applied startable demo class, and a conflict-free fallback slot');
+  includesAll(liveLesson, ["const state=document.querySelector('.workspace-state')", "state?.classList.contains('is-error')", "getComputedStyle(state).display==='none'", "getComputedStyle(state).visibility==='hidden'"], 'live lesson readiness accepts a hidden settled workspace state but still rejects explicit errors');
+  includesAll(liveRealClass, ['سورة الفاتحة', "startsWith('متابعة حفظ سورة ')", "includes(' — وِرد أكاديمي — ')", 'async function waitForAppliedAction', "kind==='attendance.mark'", "kind==='recitation.submit'", 'attendanceOperationId', 'recitationOperationId', 'serverReadback:true', 'reusableSession', 'reuseProbe', 'reuseProbe.serverRows', 'reuseProbe.matchingDemoRows', "pages.admin.on('request',request=>", 'Attach both role listeners before login:', "pages.teacher.on('request',request=>", "if(!(await sheet.evaluate(element=>element.open)))await sheet.locator(':scope > summary').click()", "request.url().includes('/rest/v1/')", "request.url().includes('/rest/v1/offline_operations')", "endpoint.searchParams.set('starts_at','lte.'", 'capturedScheduleOperationId=reusableSession.client_operation_id', 'nextAvailableSlot', 'delayMs>15*60*1000', 'refusing to create another future booking', 'adminAcademyTimezoneResponse', "response.url().includes('/rest/v1/academies?')", "await pages.admin.waitForFunction(()=>{", "state?.classList.contains('is-error')", 'workspaceSettled', "getComputedStyle(state).display==='none'", "getComputedStyle(state).visibility==='hidden'", 'reusedExistingAppliedReceipt:true', "row.marked_by===teacherUserId", 'existingAttendance.client_operation_id', "await attendanceSheet.locator(':scope > summary').press('Enter')", 'attendance sheet is portaled above the page while open', 'Attach both role listeners before login:', "pages.teacher.on('request',request=>", "pages.admin.on('request',request=>", "const adminIdentity=await login('admin');", "const teacherIdentity=await login('teacher');", "const studentIdentity=await login('student');", "await waitForRoleSession(pages.teacher,'teacher',title);", 'maxDurationMinutes=45', 'minDurationMinutes=15', 'candidate+durationMinutes*60000>interval.start'], 'live class requires separate applied worker receipts, normalized attendance/assessment rows, reuse of an already-applied startable demo class, and a conflict-free fallback slot');
   const sheetsStep = workflow.split('      - name: Audit interactive Bottom Sheets')[1]?.split('      - name: Prove same Quran word sync')[0] || '';
   includesAll(sheetsStep, ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_ADMIN_EMAIL'], 'Bottom Sheet workflow role credentials');
 });
@@ -147,4 +161,14 @@ test('transient Supabase identity reads retry; password-grant sign-in is never r
   assert.ok(syncClient.includes("if (profileError || !profile?.full_name)"));
   assert.ok(syncClient.includes("if (membershipError || !membership?.id || !membership.is_active)"));
   assert.ok(syncClient.includes("if (personError || !person?.id)"));
+});
+
+test('live SPA logout uses real pointer input and explicit same-document route waiting', () => {
+  includesAll(spaNavigation, ['target.waitFor({ state: \'visible\', timeout })', 'target.boundingBox()', 'page.waitForFunction(path => window.location.pathname === path, expectedPath', 'page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)'], 'SPA navigation helper');
+  for (const [name, source] of Object.entries({ desktop, filledDemo, matrix, nusukTheme, bottomSheetMatrix, postponement, readiness })) {
+    assert.ok(source.includes('clickSpaAndWaitForURL'), name + ' must use the shared SPA logout helper');
+    assert.doesNotMatch(source, /drawer-logout['"]\)\.click\(/, name + ' must not auto-wait for a full document load on SPA logout');
+  }
+  includesAll(bottomSheetMatrix, ["window.scrollTo({top:0,left:0,behavior:'instant'})", "const topbar=document.querySelector('.app-topbar')", "while(ancestor)", "ancestor.scrollTop=0", "['.app-main','.dashboard-content','.route-transition']", "await page.locator('.app-topbar').scrollIntoViewIfNeeded()", "await avatar.scrollIntoViewIfNeeded()", "const viewport=await page.evaluate(()=>({width:window.innerWidth,height:window.innerHeight}))", "bounds.x+bounds.width>viewport.width", "bounds.y+bounds.height>viewport.height", "await avatar.click()"], 'role matrix resets every sticky topbar ancestor scroll root and reads viewport geometry before logout');
+  assert.ok(!bottomSheetMatrix.includes("bounds.x+bounds.width>innerWidth") && !bottomSheetMatrix.includes("bounds.y+bounds.height>innerHeight"), 'Node-side logout checks must not reference browser-only viewport globals');
 });

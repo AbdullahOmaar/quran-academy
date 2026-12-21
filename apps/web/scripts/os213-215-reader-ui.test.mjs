@@ -5,15 +5,22 @@ import { readFileSync } from 'node:fs'
 const reader = readFileSync(new URL('../src/LiveMushafPanel.tsx', import.meta.url), 'utf8')
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 const sheetStyles = readFileSync(new URL('../src/styles/04-social-learning-and-bottom-sheets.css', import.meta.url), 'utf8')
+const sheetLayoutStyles = readFileSync(new URL('../src/bottom-sheet-standard.css', import.meta.url), 'utf8')
+const sheetStandard = readFileSync(new URL('../src/bottom-sheet-standard.css', import.meta.url), 'utf8')
 
 test('teacher chooses a real page word, persists it, then broadcasts the same stable Quran.ws word key', () => {
-  assert.match(reader, /role: 'teacher' \\| 'student'/)
+  assert.ok(reader.includes("role: 'teacher' | 'student' | 'admin'"))
   assert.match(reader, /const wordId = `hafs:\$\{key\}`/)
   assert.match(reader, /await saveMushafPositionCheckpoint/)
   assert.match(reader, /await broadcastAcademyQuranPosition\(position\)/)
   assert.match(reader, /role !== 'teacher'/)
+  assert.match(reader, /role === 'admin'/)
+  assert.ok(reader.includes("setConnection('POLLING')"))
+  assert.ok(reader.includes('Admin preview of the saved reading position.'))
   assert.match(reader, /!\['planned', 'active'\]\.includes\(sessionStatus\)/)
   assert.match(reader, /const canTeach = role === 'teacher' && \[\s*'planned', 'active'\s*\]\.includes\(sessionStatus\)/)
+  assert.ok(reader.includes("const canNavigatePages = role === 'admin' || canTeach"))
+  assert.match(reader, /if \(role === 'admin'\) \{\s*await loadPage\(nextPage\)\s*return\s*\}/)
   assert.match(reader, /page\.hitTestView\(event\.clientX - rect\.left, event\.clientY - rect\.top/)
   assert.match(reader, /page\.wordBoundsView\(index\)/)
   assert.doesNotMatch(reader, /viewToLayout\(/)
@@ -26,12 +33,14 @@ test('teacher chooses a real page word, persists it, then broadcasts the same st
   assert.match(reader, /id="live-mushaf-keyboard-help"[^>]*aria|id="live-mushaf-keyboard-help"/)
 })
 
-test('student follows only newer teacher positions and automatically loads the shared page', () => {
+test('student follows newer teacher positions; admin reads persisted checkpoints without Realtime writes', () => {
   assert.match(reader, /position\.sequence <= latestSequenceRef\.current/)
   assert.match(reader, /position\.pageNumber !== pageNumberRef\.current/)
   assert.match(reader, /if \(role === 'student'\)/)
   assert.match(reader, /highlightWord\(position\.wordId\)/)
   assert.match(reader, /position\.isVisible === false/)
+  assert.match(reader, /if \(role === 'admin'\)[\s\S]*?setConnection\('POLLING'\)/)
+  assert.ok(reader.includes("(role !== 'student' && role !== 'admin') || !open"))
 })
 
 test('reader uses the pinned QVP engine and same-origin verified page vectors and word sidecars', () => {
@@ -49,13 +58,15 @@ test('the reader is a Nusuk-style bottom sheet that remains behind the mobile bo
   assert.match(reader, /lesson-bottom-sheet live-mushaf-sheet/)
   assert.match(reader, /افتح المصحف الداخلي/)
   assert.match(sheetStyles, /\.live-mushaf-sheet\[open\]\{z-index:1100!important/)
+  assert.match(sheetStandard, /\.dashboard-content:has\(details\.form-disclosure\[open\],\.lesson-bottom-sheet\[open\]\)[\s\S]*?transform:none!important/)
+  assert.match(sheetStandard, /body:has\(details\.form-disclosure\[open\],\.lesson-bottom-sheet\[open\]\) \.route-transition[\s\S]*?transform:none!important/)
   assert.match(sheetStyles, /\.mobile-bottom-nav\{position:fixed;z-index:1200/)
   assert.match(sheetStyles, /padding-bottom:calc\(82px \+ env\(safe-area-inset-bottom\)\)/)
 })
 
 test('lesson pages lazy-load the reader with exact session, teacher and status context', () => {
   assert.match(app, /const LiveMushafPanel = lazy\(\(\) => import\('\.\/LiveMushafPanel'\)\)/)
-  assert.match(app, /<Suspense fallback=\{<p className="form-hint">/)
-  assert.match(app, /<LiveMushafPanel sessionId=\{session\.id\} teacherId=\{session\.teacherId\} role=\{isTeacher\?'teacher':'student'\} sessionStatus=\{session\.status\}\/>/)
-  assert.match(app, /!isAdmin&&<Suspense/)
+  assert.match(app, /<Suspense fallback=\{<WirdMushafLoader/)
+  assert.ok(app.includes("role={isAdmin?'admin':isTeacher?'teacher':'student'}"))
+  assert.doesNotMatch(app, /!isAdmin&&<Suspense/)
 })
