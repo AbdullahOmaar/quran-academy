@@ -60,6 +60,7 @@ assert.ok(liveSheetTest.includes('navPointInfo') && liveSheetTest.includes('navR
 assert.ok(liveSheetTest.includes('maxAllowedHeight: innerHeight * 0.8') && liveSheetTest.includes('geometry.sheetSurface.height > geometry.sheetSurface.maxAllowedHeight'), 'live 390px verification rejects a sheet taller than eighty percent of the viewport');
 assert.ok(standard.includes('--wird-bottom-nav-height'), 'the persistent navigation height is the shared sheet clearance token');
 assert.ok(/body:has\(details\.form-disclosure\[open\]\) \.route-transition\s*\{animation:none!important\}/.test(standard), 'open disclosures remove route-transition animation so fixed sheets stay viewport-anchored');
+assert.ok(standard.includes('.dashboard-content:has(details.form-disclosure[open])') && standard.includes('transform:none!important'), 'open sheets neutralize transformed dashboard and route ancestors on desktop and mobile so fixed geometry is viewport-relative');
 
 assert.ok(standard.includes('inset:0 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important'), 'shared sheet uses a full-height fixed flex container ending two pixels above persistent navigation');
 assert.ok(standard.includes('height:calc(100dvh - var(--wird-bottom-nav-height) - 2px)!important'), 'sheet flex container explicitly fills the available viewport height so its summary and scroll surface stay bottom-aligned');
