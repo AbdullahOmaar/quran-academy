@@ -42,14 +42,15 @@ try{
  await page.waitForFunction(el=>{
   const form=el.querySelector(':scope > form'),nav=document.querySelector('.mobile-bottom-nav')
   if(!form||!nav)return false
-  return Math.abs(form.getBoundingClientRect().bottom-nav.getBoundingClientRect().top)<=2
+  const sheetBottom=el.getBoundingClientRect().bottom,navTop=nav.getBoundingClientRect().top,formBottom=form.getBoundingClientRect().bottom
+  return Math.abs(sheetBottom-navTop)<=2&&formBottom<=navTop-2
  },await sheet.elementHandle(),{timeout:5000})
  const geometry=await sheet.evaluate(node=>{
   const r=node.getBoundingClientRect(),form=node.querySelector(':scope > form'),fr=form?.getBoundingClientRect(),nav=document.querySelector('.mobile-bottom-nav')?.getBoundingClientRect()
   return {presentation:node.dataset.os223Presentation,overlay:{left:r.left,right:r.right,top:r.top,bottom:r.bottom},form:fr?{left:fr.left,right:fr.right,top:fr.top,bottom:fr.bottom,scrollHeight:form.scrollHeight,clientHeight:form.clientHeight,overflowY:getComputedStyle(form).overflowY}:null,bottomNavTop:nav?.top}
  })
  if(!geometry.form||Math.abs(geometry.form.left)>1||Math.abs(geometry.form.right-390)>1)throw new Error('Student postponement form is not full width: '+JSON.stringify(geometry))
- if(geometry.presentation==='sheet'&&(geometry.bottomNavTop===undefined||Math.abs(geometry.form.bottom-geometry.bottomNavTop)>2||geometry.form.overflowY!=='auto'))throw new Error('Student postponement Bottom Sheet is not anchored above the persistent nav with internal scroll: '+JSON.stringify(geometry))
+ if(geometry.presentation==='sheet'&&(geometry.bottomNavTop===undefined||Math.abs(geometry.overlay.bottom-geometry.bottomNavTop)>2||geometry.form.bottom>geometry.bottomNavTop-2||geometry.form.overflowY!=='auto'))throw new Error('Student postponement Bottom Sheet is not anchored above the persistent nav with internal scroll: '+JSON.stringify(geometry))
  await assert390('Student postponement form')
  await page.screenshot({path:path.join(out,'student-postponement-sheet-390px.png'),fullPage:false})
  await page.keyboard.press('Escape')

@@ -113,3 +113,6 @@ assert.ok(uiInventory.includes('Spacing') && uiInventory.includes('Radius') && u
 assert.ok(standard.includes('inset:0 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important') && standard.includes('overflow-y:auto') && standard.includes('overscroll-behavior:contain'), 'Bottom Sheet keeps the required 2px nav clearance and bounded internal scrolling');
 
 assert.ok(roleBottomSheetMatrix.includes("page.locator('.assessment-editor-page')")&&roleBottomSheetMatrix.includes("metrics.presentation!=='page'")&&roleBottomSheetMatrix.includes("metrics.position==='fixed'")&&roleBottomSheetMatrix.includes("metrics.nav.visible"), 'dense teacher assessment is audited as a dedicated non-fixed page that replaces mobile navigation, not as an ordinary Bottom Sheet');
+
+const p3a12Fixture = readFileSync('scripts/p3a12-changed-390.mjs', 'utf8');
+assert.ok(p3a12Fixture.includes('Math.abs(sheetBottom-navTop)<=2&&formBottom<=navTop-2') && p3a12Fixture.includes('Math.abs(geometry.overlay.bottom-geometry.bottomNavTop)>2') && p3a12Fixture.includes('geometry.form.bottom>geometry.bottomNavTop-2'), 'student postponement fixture measures the sheet overlay edge against the nav and requires the form to clear the nav without forcing short form content to fill the whole sheet');
