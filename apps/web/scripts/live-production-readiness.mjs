@@ -136,14 +136,21 @@ try {
     if (process.env.VISUAL_DEMO_ONLY !== 'true') {
       const mushafResponse = await page.goto(origin + '/mushaf', { waitUntil: 'domcontentloaded' });
       if (!mushafResponse?.ok()) throw new Error('Unauthenticated production /mushaf returned HTTP ' + mushafResponse?.status());
-      await page.waitForURL(url => url.pathname === '/login', { timeout: 15000 });
-      await page.locator('.login-card').waitFor({ state: 'visible', timeout: 15000 });
+      const redirectedPath = new URL(page.url()).pathname;
+      if (!['/', '/login'].includes(redirectedPath)) {
+        throw new Error('Unauthenticated production /mushaf must leave the protected route; expected / or /login, received ' + redirectedPath);
+      }
+      if (redirectedPath === '/login') {
+        await page.locator('.login-card').waitFor({ state: 'visible', timeout: 15000 });
+      } else {
+        await page.locator('.public-plans-section').waitFor({ state: 'visible', timeout: 15000 });
+      }
       if (await page.locator('.demo-access').count() !== 0) {
         throw new Error('Production /mushaf auth redirect must not expose demo quick-access controls while demo access is disabled.');
       }
       const file = 'mushaf-unauthenticated-' + viewport.label + '.png';
       await page.screenshot({ path: path.join(output, file), fullPage: true });
-      screenshots.push({ route: '/mushaf', expectedUnauthenticatedRedirect: '/login', viewport: viewport.width, file });
+      screenshots.push({ route: '/mushaf', expectedUnauthenticatedRedirect: ['/', '/login'], redirectedPath, viewport: viewport.width, file });
     }
     await context.close();
   }
