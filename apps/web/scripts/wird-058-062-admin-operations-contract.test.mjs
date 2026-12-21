@@ -19,6 +19,8 @@ test('WIRD-058 admin operations center groups today and pending decisions with d
  assert.ok(app.includes('<AdminOperationsCenter people={people} sessions={sessions}'));
  for(const key of ['todaySessions','pendingPostponements','pendingReviews','unpaid','Overdue homework','Delivery errors'])assert.ok(center.includes(key));
  for(const tab of ["onTab('sessions')","onTab('postponements')","onTab('people')","onTab('payments')"])assert.ok(center.includes(tab));
+  assert.ok(center.includes("import {safeSessionText} from './lib/session-utils'"));
+  assert.ok(center.includes('safeSessionText(s.title')&&center.includes('safeSessionText(p.sessionTitle')&&center.includes('safeSessionText(r.sessionTitle')),'admin operations summaries must never expose database UUID suffixes in visible titles');
  assert.ok(app.includes("kind:uiText('تقييم','Assessment')")&&app.includes("kind:uiText('تقييم معلم','Teacher review')"));
 });
 
