@@ -70,7 +70,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
 
   /* A transformed dashboard-content becomes the containing block for fixed form sheets.
      Disable its route-entry transform while a sheet is open so the sheet anchors to the viewport. */
-  body:has(details.form-disclosure[open][data-os223-presentation]) .dashboard-content,
+  .dashboard-content:has(details.form-disclosure[open][data-os223-presentation]),
   .app-shell:has(.profile-edit-bottom-sheet) .dashboard-content{
     animation:none!important;transform:none!important;
   }
