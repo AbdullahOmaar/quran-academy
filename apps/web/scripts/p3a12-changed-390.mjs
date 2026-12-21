@@ -36,7 +36,7 @@ try{
  const sheet=page.locator('details.form-disclosure').filter({hasText:'طلب تأجيل حصة'}).first()
  await sheet.waitFor({state:'visible'})
  await sheet.locator(':scope > summary').click()
- await page.waitForFunction(el=>el.open&&Boolean(el.dataset.os223Presentation),await sheet.elementHandle())
+ await page.waitForFunction(el=>el.open&&Boolean(el.dataset.os223Presentation),await sheet.elementHandle(),{timeout:10000})
  await page.screenshot({path:path.join(out,'student-postponement-sheet-open-390px.png'),fullPage:false})
  // Wait for the sheet-rise animation to finish, then inspect actual geometry instead of
  // hiding a positioning defect behind a timeout-only failure.
