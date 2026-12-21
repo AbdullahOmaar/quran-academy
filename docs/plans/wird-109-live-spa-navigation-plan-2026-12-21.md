@@ -87,3 +87,9 @@
 - The script wrote `ward-sessions-v1` immediately after login and reloaded while the asynchronous renewable demo-data bootstrap could still be seeding role data. The seed could replace the just-written fixture; the student timing happened to pass while teacher/admin exposed the race. The script also used credential-form login instead of the explicit three-role development quick-login controls used by the rest of the suite.
 - Fix: use the visible student/teacher/admin quick-login buttons, wait for the renewable demo dataset version marker to settle, then write the isolated `session-001` fixture and reload. Assert the fixture survives the reload before opening the lesson. This remains a local fixture-only visual check; the separate authenticated live proof still verifies the real Supabase class.
 - Added a contract test for the quick-login path and seed-before-fixture ordering.
+
+
+## Lesson phase fixture synchronization
+- The next branch-head inspection showed the phase loop no longer reloads between planned/active/completed states (correctly avoiding the seed race), but it only changed localStorage. `useStoredState` updates the in-memory React workspace through its existing `ward-local-state` custom event, not by polling localStorage in the same tab.
+- Fix: dispatch the app's documented `ward-local-state` event with the exact `ward-sessions-v1` rows after each fixture status update. This preserves the no-reload race fix and makes each phase visible to the lesson route without mutating Supabase.
+- Added a contract assertion for the event/key/value wiring.
