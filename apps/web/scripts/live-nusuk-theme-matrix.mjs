@@ -109,18 +109,14 @@ async function inspect(page,theme,width){
   const activeNavLabel=activeNav?.querySelector('span');
   const nav=document.querySelector('.mobile-bottom-nav'),navStyle=nav?getComputedStyle(nav):null;
   const topbar=document.querySelector('.app-topbar'),topbarStyle=topbar?getComputedStyle(topbar):null;
-  const topbarGreeting=document.querySelector('.app-topbar .topbar-greeting');
-  const topbarGreetingColor=topbarGreeting?getComputedStyle(topbarGreeting).color:null;
-  const topbarUsername=document.querySelector('.app-topbar .topbar-username,.app-topbar bdi');
-  const topbarUsernameColor=topbarUsername?getComputedStyle(topbarUsername).color:null;
+  const topbarHasDateTime=Boolean(topbar?.querySelector('.top-date,.topbar-greeting,.topbar-username,time'));
   const raw=[...document.querySelectorAll('[role="alert"],.error-message,.login-error')].filter(visible).map(e=>(e.innerText||'').trim()).filter(Boolean);
   const measure=selector=>{const el=document.querySelector(selector);if(!el||!visible(el))return null;const s=getComputedStyle(el),r=el.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom,padding:s.padding,paddingInlineStart:s.paddingInlineStart,paddingInlineEnd:s.paddingInlineEnd,gap:s.gap,borderRadius:s.borderRadius,borderWidth:s.borderWidth,fontSize:s.fontSize,fontWeight:s.fontWeight,color:s.color,background:s.backgroundColor};};
   const icon=selector=>{const el=document.querySelector(selector);if(!el||!visible(el))return null;const s=getComputedStyle(el),r=el.getBoundingClientRect();return {width:r.width,height:r.height,strokeWidth:s.strokeWidth,color:s.color};};
   const geometry={appBar:measure('.app-topbar'),avatar:measure('.top-avatar-button'),topActions:measure('.app-topbar .top-actions'),main:measure('.app-main'),content:measure('.dashboard-content'),overview:measure('.overview-compact'),heroCard:measure('.compact-focus'),regularCard:measure('.compact-card:not(.compact-focus)'),primaryButton:measure('.btn.primary:not(.small),.compact-join,.compact-focus .session-control-btn'),bottomNav:measure('.mobile-bottom-nav'),bottomNavItem:measure('.mobile-bottom-nav a'),bottomNavIcon:icon('.mobile-bottom-nav a svg'),appBarBell:measure('.app-topbar .notification-wrap .top-icon'),appBarTranslate:measure('.app-topbar .top-translate-toggle'),appBarBellIcon:icon('.app-topbar .notification-wrap .top-icon svg'),appBarTranslateIcon:icon('.app-topbar .top-translate-toggle svg'),heroTitle:measure('.compact-heading h1,.dash-title h1'),cardTitle:measure('.compact-card-head h2'),sectionTitle:measure('.compact-heading h2,.section-title'),bodyCopy:measure('.compact-card p,.panel p'),secondaryCopy:measure('.compact-card small,.panel small'),bottomNavLabel:measure('.mobile-bottom-nav a span'),notificationDot:measure('.app-topbar .notification-wrap .notification-dot'),paginationDot:measure('.swiper-pagination-bullet,.carousel-dot,.pagination-dot'),cardIcon:measure('.achievement-icon'),cardIconGlyph:icon('.achievement-icon svg'),sheet:measure('details.form-disclosure[open][data-os223-presentation="sheet"]'),form:measure('details.form-disclosure[open][data-os223-presentation="sheet"]>form')};
   return {theme,width,rootTheme,bodyTheme,shellBackground:shellStyle?.backgroundColor||null,geometry,
    shellColor:shellStyle?.color||null,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
-   cards,topbarBackground:topbarStyle?.backgroundColor||null,topbarGreetingColor,topbarUsernameColor,
-   topbarGreetingContrast:topbarGreetingColor&&topbarStyle?ratio(topbarGreetingColor,topbarStyle.backgroundColor):0,
+   cards,topbarBackground:topbarStyle?.backgroundColor||null,topbarHasDateTime,
    topTranslateColor:topIcon?getComputedStyle(topIcon).color:null,bellColor:bell?getComputedStyle(bell).color:null,
    selectedNavColor:activeNav?getComputedStyle(activeNav).color:null,
    selectedNavContrast:activeNav&&navStyle?ratio(getComputedStyle(activeNav).color,navStyle.backgroundColor):0,
@@ -138,7 +134,7 @@ async function validateMetrics(metrics,theme,viewport,role,site){
  if(site==='candidate'){
   const expectedShell=theme==='dark'?'rgb(26, 29, 34)':'rgb(254, 237, 205)';
   if(metrics.shellBackground!==expectedShell)throw new Error('Nusuk shell surface mismatch: '+JSON.stringify({item,expectedShell}));
-  if(metrics.topbarBackground!=='rgb(26, 29, 34)'||metrics.topbarGreetingColor!=='rgb(248, 246, 240)'||metrics.topbarUsernameColor!=='rgb(248, 246, 240)'||metrics.topbarGreetingContrast<4.5||(viewport.width===390&&metrics.selectedNavColor&&(metrics.selectedNavContrast<4.5||metrics.selectedNavLabelContrast<4.5)))throw new Error('Nusuk app bar / selected navigation contrast mismatch: '+JSON.stringify(item));
+  if(metrics.topbarBackground!=='rgb(26, 29, 34)'||metrics.topbarHasDateTime||(viewport.width===390&&metrics.selectedNavColor&&(metrics.selectedNavContrast<4.5||metrics.selectedNavLabelContrast<4.5)))throw new Error('Nusuk app bar / selected navigation contrast mismatch: '+JSON.stringify(item));
   if(viewport.width===390&&metrics.selectedNavLabelColor&&metrics.selectedNavLabelColor!==(theme==='dark'?'rgb(208, 170, 118)':'rgb(116, 86, 47)'))throw new Error('Nusuk selected navigation label color mismatch: '+JSON.stringify(item));
   if(metrics.topTranslateColor!=='rgb(180, 146, 100)'||metrics.bellColor!=='rgb(180, 146, 100)')throw new Error('Nusuk app-bar icons must use measured gold: '+JSON.stringify(item));
   if(theme==='dark'){

@@ -305,7 +305,7 @@ try{
   await page.setViewportSize({width:390,height:844});
   const header=page.locator('.app-topbar');
   await page.locator('.top-avatar-button').waitFor();
-  await header.locator('.top-date').waitFor();
+  if(await header.locator('.top-date,.topbar-greeting,.topbar-username,time').count())throw new Error('Nusuk app bar must not show date/time or greeting');
   await header.getByText(/مرحبًا،/).waitFor();
   const translateButton=header.locator('.top-translate-toggle');
   await translateButton.waitFor();

@@ -8,7 +8,7 @@ const schema = readFileSync('../../supabase/schema.sql', 'utf8');
 
 assert.match(app, /username\?:string/);
 assert.match(app, /className="profile-username"/);
-assert.match(app, /className="topbar-username"/);
+assert.doesNotMatch(app, /className="topbar-username"/);
 assert.match(app, /className="drawer-username"/);
 assert.match(app, /person-username-editor/);
 assert.match(app, /savePersonUsername/);
