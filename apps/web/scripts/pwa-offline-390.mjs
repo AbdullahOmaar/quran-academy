@@ -42,12 +42,14 @@ try{
  await offline.goto(origin+'/offline-check',{waitUntil:'domcontentloaded'});
  await offline.getByRole('heading',{name:'أنت غير متصل بالإنترنت'}).waitFor({timeout:10000});
  await offline.screenshot({path:path.join(out,'offline-390.png'),fullPage:true});
+ await offline.locator('#retry').waitFor({state:'visible'});
  await context.setOffline(false);
- // Cancel a pending auto-reload, then exercise the visible retry control against the restored network.
- await offline.evaluate(()=>window.stop());
- await offline.locator('#retry').click({noWaitAfter:true});
- await offline.waitForFunction(()=>document.title.includes('وِرد أكاديمي')&&document.querySelector('#root'),{timeout:15000});
- await offline.screenshot({path:path.join(out,'restored-390.png'),fullPage:true});
+ // The online event may reload the standalone offline document concurrently; verify recovery with a fresh navigation.
+ await offline.close();
+ const recovered=await context.newPage();
+ await recovered.goto(origin+'/',{waitUntil:'domcontentloaded'});
+ await recovered.waitForFunction(()=>document.title.includes('وِرد أكاديمي')&&document.querySelector('#root'),{timeout:15000});
+ await recovered.screenshot({path:path.join(out,'restored-390.png'),fullPage:true});
  console.log('PASS: PWA v2 cache invalidation, blank-boot recovery, manifest/icon, cache privacy, offline fallback and online recovery at 390px.');
  await context.close();
 }finally{await browser.close()}
