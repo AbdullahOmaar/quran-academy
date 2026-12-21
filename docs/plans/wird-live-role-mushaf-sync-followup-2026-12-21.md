@@ -36,3 +36,9 @@ Reviewing the exact live workflow entry points found that the shared helper defa
 - scripts/live-filled-demo-390.mjs (student/teacher/admin at 390px)
 - scripts/live-g3-desktop-english.mjs (student/teacher/admin at 1440px)
 The Nusuk theme and Bottom Sheet callers already pass five. Update the two remaining role-capture callers to use five bounded attempts so the 390/1440 evidence uses the documented retry budget. Keep 30-second per-request timeout, exact HTTP 200 and authenticated identity assertions, all role captures, and hard failure on exhausted 5xx.
+
+The same call-site audit also found three further authenticated proofs still explicitly overriding the shared helper to three attempts:
+- scripts/live-mushaf-390.mjs (two-session word synchronization)
+- scripts/live-lesson-assessment-e2e.mjs (authenticated lesson/assessment proof)
+- scripts/live-real-class-390.mjs (real class lifecycle/idempotency)
+These are part of the requested downstream evidence and must share the same five-attempt bounded policy. This is a retry-budget alignment only; status 200, authenticated user identity, applied class evidence, idempotency, and exact same-word assertions remain mandatory.
