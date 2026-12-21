@@ -155,7 +155,7 @@ for (const viewport of [{name:'mobile-360',width:360,height:800},{name:'mobile-3
     await photo.waitFor({state:'visible',timeout:8000});
     if(!(await photo.isVisible())) failures.push('admin/390: profile photo action is missing');
     const order=await Promise.all([photo,bell,language].map(x=>x.boundingBox()));
-    if(order.some(x=>!x)||!(order[0].x<order[1].x&&order[1].x<order[2].x)) failures.push('admin/390: top actions must read profile, notifications, language from left to right '+JSON.stringify(order));
+    if(order.some(x=>!x)||!(order[0].x>order[1].x&&order[1].x>order[2].x)) failures.push('admin/390: RTL top actions must read profile, notifications, language from right to left '+JSON.stringify(order));
     await page.screenshot({path:path.join(out,'admin-dashboard-390.png'),fullPage:true});
 
     await page.locator('.top-translate-toggle').click();

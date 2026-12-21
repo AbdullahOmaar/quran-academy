@@ -58,3 +58,8 @@ If the current Nusuk app does not show a directly comparable pattern, reuse an a
 - Profile photo is reused consistently in the app bar, drawer, and role profile surfaces.
 
 This document is the canonical design contract for future UI work in the Quran Academy / Wird repository.
+
+
+## Owner correction — 20 Dec 2026: internal visual parity batch
+
+For the current internal-screen parity batch, use the **measured Nusuk palette and visual identity as the primary visual reference**, including the owner-specified light and dark surface colors and measured component geometry. The previous “keep existing Wird semantic colors” note is superseded for this batch where it conflicts with the measured Nusuk palette. Keep Wird's product language, Quran content, route/data behavior, and logo/assets; do not copy Nusuk logos or proprietary artwork. No palette or geometry may be guessed: compare the current official store screenshots and record computed values before applying the measured tokens.

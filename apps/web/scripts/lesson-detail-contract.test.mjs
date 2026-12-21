@@ -92,8 +92,9 @@ test('lesson page collapses to one column on mobile',()=>{
  assert.match(styles,/@media\(max-width:700px\)\{\.lesson-detail-grid\{grid-template-columns:minmax\(0,1fr\)\}/);
 });
 
-test('recitation-error editor follows the shared compact Bottom Sheet vs crowded full-page policy',()=>{
- assert.match(recitationForm,/data-os223-presentation=\{students\.length>1\?'page':'sheet'\}/);
+test('recitation-error editor always stays in the shared Bottom Sheet, including multi-student sessions',()=>{
+ assert.match(recitationForm,/data-os223-presentation="sheet"/);
+ assert.doesNotMatch(recitationForm,/data-os223-presentation=\{students\.length>1/);
  assert.match(recitationForm,/students\.length>1&&<label/);
  assert.match(main,/details\.dataset\.os223Presentation=controls\.length>=7\?'page':'sheet'/);
 });

@@ -201,24 +201,34 @@ test('production QA proves admin-managed packages on exact live production at mo
 });
 
 
-test('internal workspace uses separate Nusuk-like light and dark surface systems without touching public landing',()=>{
+test('internal workspace uses owner-measured Nusuk light/dark surfaces and geometry without touching public landing',()=>{
  const design=readFileSync(new URL('../public/internal-nusuk-theme.css',import.meta.url),'utf8');
  const entry=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.match(design,/\.app-shell\{[\s\S]*--card-bg:#fff/);
- assert.match(design,/:root\[data-theme="dark"\] \.app-shell\{[\s\S]*--card-bg:#3c4044/);
+ assert.match(design,/:root\[data-theme="dark"\] \.app-shell\{[\s\S]*--card-bg:#23262b/);
+ assert.match(design,/--card-bg-raised:#2a2b2d/);
  assert.match(design,/--card-text:#f8f6f0/);
  assert.match(design,/--card-muted:#c8cbcc/);
- assert.match(design,/--gold:#c8a070/);
- assert.match(design,/background:#1a1e22!important/);
- assert.match(design,/\.app-shell small\{font-size:12px!important/);
- assert.match(design,/\.app-shell \.compact-card-head/);
+ assert.match(design,/--gold:#b49264/);
+ assert.match(design,/background:#1a1d22!important/);
+ assert.match(design,/background:#feedcd!important/);
+ assert.match(design,/padding:20px!important/);
+ assert.match(design,/border-radius:20px!important/);
+ assert.match(design,/height:56px!important/);
+ assert.match(design,/width:40px!important;height:40px!important/);
+  assert.ok(design.includes('height:calc(64px + env(safe-area-inset-bottom,0px))!important'),'bottom navigation reserves the safe-area inset with a zero fallback');
+ assert.match(design,/width:24px!important;height:24px!important/);
+ assert.match(design,/min-height:46px!important/);
+ assert.match(design,/font-size:16px!important/);
+ assert.match(design,/\.app-shell \.notification-wrap \.notification-dot\{/);
+ assert.match(design,/\.app-shell \.compact-focus \.compact-card-head/);
+ assert.match(design,/\.app-shell :is\(\.compact-stats article,\.stat-card\) :is\(small,span,p,label\)\{color:var\(--card-muted\)!important\}/);
  assert.match(design,/\.app-shell :is\(\.panel,[\s\S]*\.compact-card/);
- assert.match(design,/:root\[data-theme="dark"\] \.app-shell \.mobile-bottom-nav a\.selected/);
+ assert.match(design,/:root\[data-theme="dark"\] \.mobile-bottom-nav a\.selected/);
  assert.doesNotMatch(design,/\.public-page.*--card-bg/);
- assert.match(design,/Nusuk fidelity pass 02/);
- assert.match(design,/background:linear-gradient\(135deg,#1a1e22/);
+ assert.match(design,/Nusuk fidelity pass 03/);
  assert.match(design,/\.mobile-bottom-nav a\.selected\{[\s\S]*background:transparent!important/);
- assert.match(design,/:root\[data-theme="dark"\] \.mobile-bottom-nav\{[\s\S]*background:#1a1e22!important/);
+ assert.match(design,/:root\[data-theme="dark"\] \.mobile-bottom-nav\{[\s\S]*background:#1a1d22!important/);
  assert.match(entry,/href="\/internal-nusuk-theme\.css"/);
  assert.match(entry,/media="not all"/);
  assert.match(entry,/student\|teacher\|admin/);
@@ -254,6 +264,17 @@ test('Nusuk source comparison captures original case-study assets unchanged',()=
  assert.match(capture,/michelesabty\.com\/work-nusuk/);
  assert.match(capture,/jorge-screen-02/);
  assert.match(capture,/michele-01/);
+ assert.match(capture,/apps\.apple\.com\/us\/app\/nusuk/);
+ assert.match(capture,/play\.google\.com\/store\/apps\/details\?id=com\.moh\.nusukapp/);
+ assert.match(capture,/app-store-01-home/);
+ assert.match(capture,/google-play-01/);
+ const matrix=readFileSync(new URL('live-nusuk-theme-matrix.mjs',import.meta.url),'utf8');
+ assert.match(matrix,/baselineOrigin/);
+ assert.match(matrix,/candidateOrigin/);
+ assert.match(matrix,/captureComparison/);
+ assert.match(matrix,/side-by-side\.png/);
+ assert.match(matrix,/geometry/);
+
  assert.match(capture,/nusuk-reference-contact-sheet-1440\.png/);
  assert.match(productionLiveWorkflow,/Capture original Nusuk case-study assets for direct visual comparison/);
  assert.match(productionLiveWorkflow,/outcomes\.nusuk_reference_assets === 'success'/);
@@ -289,7 +310,11 @@ test('public prices survive transient RPC failures using only a short-lived cach
  assert.match(livePlans,/!network\.failures\.length\|\|!successfulRpcResponses\.length\|\|rpcTransport\.requests<6/);
  assert.doesNotMatch(livePlans,/public-plans-stale-note/);
  const nusukTheme=readFileSync(new URL('../public/internal-nusuk-theme.css',import.meta.url),'utf8');
- assert.ok(nusukTheme.includes(':root[data-theme="dark"] body[data-theme="dark"] #root .app-shell .compact-stats article :is(small,span,p,label){color:#c8cbcc!important}'),'dark Nusuk stat captions use the contrast-safe palette');
+ assert.ok(nusukTheme.includes('#root .app-shell :is(.compact-stats article,.stat-card) :is(small,span,p,label){color:var(--card-muted)!important}'),'base/light Nusuk stat captions use the contrast-safe palette');
+ assert.ok(nusukTheme.includes('.app-shell :is(.calendar-grid>b,.calendar-week-strip button small,.assessment-scores span,.empty span,.stat-card>div>span){color:var(--card-muted)!important}'),'Nusuk weekday labels, assessment chips, stat captions, and empty-state descriptions use accessible light/dark tokens');
+ assert.ok(nusukTheme.includes('.app-shell .empty span{color:var(--card-muted)!important}'),'Nusuk empty-state descriptions use accessible light/dark tokens');
+ assert.ok(nusukTheme.includes('.app-shell .empty b{color:var(--card-text)!important}'),'Nusuk empty-state headings use the primary text token');
+ assert.ok(nusukTheme.includes('.app-shell .admin-chat-row small{color:var(--card-muted)!important}'),'Nusuk admin chat preview captions use accessible light/dark tokens');
  assert.match(productionLiveWorkflow,/Verify public plans remain visible during transient RPC failures/);
  assert.match(productionLiveWorkflow,/PUBLIC_PLANS_CACHE_OUTCOME/);
 });
@@ -348,3 +373,13 @@ test('live Mushaf captures each authenticated role sessions snapshot during the 
   assert.match(liveMushaf, /offlineReconnect/)
   assert.match(liveMushaf, /authoritativeCheckpointReadback/)
 })
+
+
+test('mobile Bottom Sheets scroll internally and stay above the persistent bottom navigation',()=>{
+  assert.ok(sheetStyles.includes('inset:auto 0 calc(64px + env(safe-area-inset-bottom))'),'shared Bottom Sheets sit above the persistent navigation and safe area');
+  const sharedSheetForm=sheetStyles.slice(sheetStyles.indexOf('details.form-disclosure[open][data-os223-presentation="sheet"] > form{'));
+  assert.ok(sharedSheetForm.includes('overflow-y:auto;')&&sharedSheetForm.includes('overscroll-behavior:contain'),'shared Bottom Sheet form scrolls internally with contained overscroll');
+ assert.match(sheetStyles,/\.lesson-bottom-sheet\[open\]\{[\s\S]*?bottom:calc\(64px \+ env\(safe-area-inset-bottom\)\)/);
+ assert.match(sheetStyles,/\.mobile-bottom-nav\{position:fixed;z-index:1200/);
+ assert.match(sheetStyles,/z-index:1199/);
+});

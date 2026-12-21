@@ -3,27 +3,32 @@
 Date: 2026-12-20
 Scope: authenticated student, teacher, admin and chat screens only. The approved public landing page is excluded.
 
+## Current official product references
+- Apple App Store — Ministry of Hajj and Umrah: https://apps.apple.com/us/app/nusuk-%D9%86%D8%B3%D9%83/id6469515422
+- Google Play — Ministry of Hajj and Umra: https://play.google.com/store/apps/details?id=com.moh.nusukapp
+- Official store screenshots are captured unchanged by `apps/web/scripts/capture-nusuk-reference-assets.mjs` as `app-store-*` and `google-play-*`. These show current shipped product/brand visuals.
+
 ## Primary case studies
-- Jorge Rabasco — https://www.jorgerabasco.es/work/nusuk
-- Michele Sabty — https://www.michelesabty.com/work-nusuk
+- Jorge Rabasco — https://www.jorgerabasco.es/work/nusuk (his page identifies him as Lead Product Designer for Nusuk, 2023, and describes the experience/visual identity/design-system work).
+- Michele Sabty — https://www.michelesabty.com/work-nusuk (AKQA Experience Designer case study; includes research, journey maps, and before/after UI screens).
 
 The original embedded case-study images are captured unchanged by the PR visual workflow in `apps/web/artifacts/nusuk-reference-comparison/`. The most useful screen comparison is Michele Sabty's `michele-05.png`: it shows the original light homepage, a wireframe, an early dark UI and the final dark UX/UI screen. Use the fourth phone as the final dark-theme visual reference; use the first phone as the light/original home reference. The surrounding portfolio page chrome is not part of the app palette.
 
 ## Pixel-sampled UI reference
-Samples were taken from the embedded final-screen image, which is a downscaled/compressed case-study image; treat them as visual reference samples, not original Figma token exports.
+The Michele case-study images are downscaled/compressed portfolio exports, not original Figma token exports. Use them to understand hierarchy, tone, and interaction. The current implementation targets below are the owner's measured 390px values, not claims that every hex was extracted from the compressed case-study crop.
 
 | Use | Reference value | Evidence |
 |---|---|---|
-| Dark page / persistent nav canvas | `#1A1E22` | Flat screen and bottom-navigation area in final dark phone |
-| Dark service/card surface | `#3C4044` | Dominant neutral surface in the final dark service card |
-| Dark raised surface | `#484C50` | Lighter raised card/control surface |
+| Dark page / persistent nav canvas | `#1A1D22` | Owner's measured 390px acceptance target; the compressed Michele case-study crop sampled one channel lighter at `#1A1E22` |
+| Dark service/card surface | `#23262B` | Owner's measured 390px acceptance target |
+| Dark raised surface | `#2A2B2D` | Owner's measured 390px acceptance target |
 | Dark primary text | `#F8F6F0` | White/off-white UI copy |
 | Dark secondary text | `#C8CBCC` | Secondary labels; maintain WCAG contrast |
-| Dark gold icon/selection | `#C8A070` | Top-bar/icon and sand-gold accents |
-| Light page | `#FEFBF7` | Warm cream brand surface, very close to the sampled `#FCFCFC` light screenshot |
-| Light card | `#FFFFFF` | White card surfaces in the original light home |
-| Light primary text | `#1B211C` | Dark readable copy |
-| Light accent | `#B9955B` | Restrained gold for selected/icon details |
+| Dark gold icon/selection | `#B49264` | Owner's measured gold accent |
+| Light page / soft surface | `#FEEDCD` / `#FFEFD1` | Owner's measured cream page and soft-surface targets |
+| Light card | `#FFFFFF` | White card surfaces |
+| Light primary text | `#252729` | Dark readable copy |
+| Light accent | `#B49264` | Restrained gold for selected/icon details |
 | Sand highlight | `#F3E0BF` | Warm selected surface |
 
 The public icon-palette reference also lists `#0C0D0C`, `#FEFBF7`, `#F3E0BF`, and `#E8CB99` (https://appicongallery.com/en/icon/10966). This is an icon/brand palette, not a complete UI surface specification. In particular, do **not** use `#0C0D0C` as the entire dark application canvas: the actual final Nusuk screen sample is a lighter charcoal `#1A1E22`.
@@ -47,3 +52,12 @@ Wird baseline: `live-role-screen-matrix/student-mobile-390-00.png` in the previo
 - Every visible text sample in a card must meet 4.5:1 contrast; do not weaken the check to get a pass.
 - App bar and bottom navigation must preserve their Nusuk-style icon/selection treatment.
 - Public landing/home remains unchanged.
+
+
+## Owner measurement override — 2026-12-20
+
+The values above are the current acceptance targets supplied by the owner from the 390px reference measurements. They supersede the earlier internal implementation's use of `#3C4044` / `#484C50` dark cards and `#C8A070` gold. Those older values were sampled from a compressed portfolio case-study crop and remain historical evidence only; do not use them as the current implementation target.
+
+Required geometry at 390px: 20px page side padding, 12px card gap, 20px hero card radius/padding, 16px regular card radius/padding, 32–36px gold line icons with ~1.5px stroke, 44–48px pill primary buttons with 24px horizontal padding and 16px medium text, 40px profile avatar, 40–44px app-bar touch targets, 56px app bar, 64px bottom bar plus safe-area inset, 24px navigation icons and 12px labels. Type targets: 28–32px hero, 20px card title, 18px section, 15–16px body, 13–14px secondary. The dot indicator is 8px with gold active state.
+
+The authenticated route audit now records computed geometry and captures a three-panel 390px comparison (Michele reference crop / live production baseline / PR candidate) for each matched route in light and dark. It also captures separate 1440px route evidence. A successful comparison run must be inspected before claiming parity; a green script alone is not a match claim.

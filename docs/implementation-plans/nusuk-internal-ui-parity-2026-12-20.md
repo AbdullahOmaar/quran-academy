@@ -1,0 +1,136 @@
+# Nusuk internal UI parity — audit and implementation plan
+
+Date: 2026-12-20
+Repository: `AbdullahOmaar/quran-academy`
+Base: merge commit `aff8671117d44539cf807b5daa1682cae66ed6ed`
+Branch: `feat/nusuk-internal-ui-parity-2026-12-20`
+
+## Objective
+
+Bring every **internal** Wird screen (student, teacher, admin) into a measured, evidence-led visual and interaction match with the current Nusuk reference. Nusuk is the primary UI/UX reference, including its measured palette and visual language for this batch. Reuse the existing application shell, components, styles, and motion patterns; do not rebuild the product or introduce a new visual direction. Preserve Wird's product language, Quran content, routes, and data behavior; do not copy Nusuk logos or proprietary artwork.
+
+**Landing page is frozen**: do not edit its markup, styles, copy, assets, routing, or behavior in this batch.
+
+## Research sources and evidence
+
+### Nusuk product/reference
+- Apple App Store official listing (Ministry of Hajj and Umrah): https://apps.apple.com/us/app/nusuk-%D9%86%D8%B3%D9%83/id6469515422 — current screenshot gallery is the primary shipped-product visual reference.
+- Google Play official listing (Ministry of Hajj and Umra), includes current product screenshots: https://play.google.com/store/apps/details?id=com.moh.nusukapp — use as a second platform check for the current release, not as a substitute for the iOS screenshot dimensions.
+- AKQA case study, “Nusuk — A spiritual companion”: https://www.akqa.com/work/nusuk/a-spiritual-companion/
+  - Use the published “guiding light” concept, the end-to-end companion approach, and the visual language described in the official agency case study as context—not as permission to invent screens that are not in the references.
+- Michele Sabty, “Nusuk Mobile App” project write-up: https://www.michelesabty.com/work-nusuk
+  - The author identifies her Experience Designer role at AKQA and documents user interviews, journey mapping, personas, experience principles, and the design process. Use as a secondary process/design source.
+- Jorge Rabasco — verified project page: https://www.jorgerabasco.es/work/nusuk (also resolves at https://jorgerabasco.es/work/nusuk). The page identifies his role as Lead Product Designer on Nusuk (2023), describes UX, visual identity, design-system work, the Faith / My Journey / Nusuk Pass / Community & Services structure, and 400+ designed screens. Treat it as the designer’s own case-study account, not as a Ministry or AKQA statement. Its images are captured unchanged by the existing reference-asset workflow.
+
+### Inspection and token tooling
+- Design Token Extractor (Chrome Web Store): https://chromewebstore.google.com/detail/design-token-extractor/iibemocnockckccgcihcmjkciicfoclh
+  - Use to inventory rendered colors, spacing, typography, shadows, and contrast from reference and app pages; manually validate extracted values.
+- Tokens Studio docs: https://docs.tokens.studio/
+  - Use as a token organization/reference workflow, not a requirement to introduce a plugin dependency.
+- Style Dictionary design tokens docs: https://www.styledictionary.org/info/tokens/
+  - Use to structure platform-agnostic semantic tokens and avoid scattered hard-coded visual values.
+- Figma Dev Mode guide: https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode-in-Figma
+  - Use for inspecting layout, spacing, typography, assets, and component properties when a Figma source is available. Do not assume private Figma access.
+- Playwright computed CSS assertions: https://playwright.dev/docs/api/class-locatorassertions#locator-assertions-to-have-css
+  - Use `toHaveCSS` / `getComputedStyle` to validate actual rendered values, not just source declarations.
+
+## Owner-mandated starting measurements
+
+Treat these as the owner's mandatory starting measurements from 390px reference screenshots. Record actual reference values and actual app computed values before changing them; if a verified source screenshot disproves a starting value, document the discrepancy and use the measured source value.
+
+### Layout and components
+- 390px viewport: page side padding 20px; card gap 12px.
+- Hero card: radius 20px, padding 20px.
+- Regular card: radius 16px, padding 16px.
+- Gold line icon: 32–36px, approximately 1.5px stroke.
+- Primary button: 44–48px height, pill radius, 24px horizontal padding, 16px medium text.
+- App-bar icon: 24px; touch target 40–44px; profile image 40px circular.
+- App bar height approximately 56px; icon size 24px; inter-icon gap 16px.
+- Bottom bar: approximately 64px plus safe-area inset; 24px icon above 12px label. Active icon/label white or gold; inactive gray.
+- Pagination dots: 8px; active dot gold.
+
+### Type scale
+- Hero 28–32px.
+- Card title 20px.
+- Section title 18px.
+- Body 15–16px.
+- Secondary 13–14px.
+- Bottom navigation label 12px.
+
+### Themes
+- Dark: background `#1a1d22`; surfaces `#23262b` and `#2a2b2d`; white text; gold line icons `#b49264`.
+- Light: cream background starting references `#feedcd` / `#ffefd1`; white cards; gold headings/icons; dark text.
+- Validate all text, icons, borders, overlays, disabled states, and focus indicators in both themes. Do not assume a single token value applies to every surface.
+
+## Existing repository references to extend, not duplicate\n\n- `docs/ui-ux-reference-nusuk.md` is the canonical permanent Nusuk contract; this branch adds the 20 Dec owner correction that the measured Nusuk palette now governs internal visual parity.\n- `docs/ui-ux-inventory-wird-2026-12-20.md` is an earlier structural route/component inventory. Revalidate it against the current router and role navigation, then extend it with the complete screenshot matrix and computed-style measurements. Its prior status explicitly says it is not screenshot-derived and must not be treated as a visual match.\n- `docs/plans/nusuk-internal-roles-chat-redesign-2026-12-20.md` is an earlier plan from a different branch/base. Reuse only still-valid inspection findings; this branch and this plan are the active owner-approved work.\n\n## Scope and sequence
+
+1. **Inventory and baseline capture**
+   - Enumerate all internal routes and route variants for student, teacher, and admin from the router and role navigation.
+   - Capture the current official Nusuk App Store and Google Play screenshots as reference evidence. Preserve original assets and record their exact source URLs; do not use store artwork, marketing banners, or portfolio page chrome as UI surface samples.
+   - Capture every internal Wird route at 390px and 1440px in Arabic/RTL and English/LTR, in light and dark themes.
+   - Keep the landing page out of scope and capture it only as a no-change regression reference.
+   - Produce a route × role × viewport × language × theme inventory so no internal screen is silently omitted.
+
+2. **Measured comparison**
+   - Place 390px Wird screenshots side-by-side with the closest corresponding official Nusuk reference screenshots. Use the same route/state and crop where possible.
+   - Also compare 1440px Wird layouts against the same reference principles, without pretending the native mobile screenshots are desktop references.
+   - Record computed CSS for page padding, card spacing/radii, typography, icon dimensions/stroke, button dimensions, app bar, bottom bar, safe-area offsets, and sheet geometry.
+   - Record each mismatch with screenshot, route, theme, viewport, measured current value, target value, and severity.
+   - No “Nusuk-matched” claim without actual 390px live side-by-side evidence.
+
+3. **Token and component audit**
+   - Map existing CSS variables/tokens and shared components before edits.
+   - Consolidate only verified reusable values into semantic tokens (light/dark, surface, text, accent, border, radius, spacing, typography, elevation).
+   - Prefer existing app shell/components and adjust them once centrally. Avoid per-screen overrides where a shared component is responsible.
+   - Preserve Arabic RTL and English LTR behavior across app shell, drawer, cards, dialogs/sheets, and navigation.
+
+4. **Implementation order**
+   - Shared app bar and profile drawer.
+   - Persistent bottom navigation and safe-area layout.
+   - Typography, icons, buttons, card primitives, surfaces, and theme tokens.
+   - Role dashboards and internal route-specific components.
+   - Bottom Sheets and dedicated pages for crowded forms.
+   - Package cards and admin-controlled package presentation, without hard-coding prices or package contents.
+   - Motion and transitions only where the existing interaction model supports them.
+
+5. **Interaction and product constraints**
+   - Reuse Nusuk-like patterns and the current app's existing implementation; no from-scratch redesign.
+   - Bottom Sheets are full-width, rise from below the persistent bottom bar, never cover or disable it, and scroll internally. If a form is too crowded, use a dedicated page.
+   - Forms stay collapsed until the user explicitly opens them, except login and the chat composer.
+   - Packages and prices remain dynamically controlled by admin settings; do not bake current prices into components.
+   - Keep the development quick-entry demo access visible as directed by the owner; PR #305 was closed without merging for this reason.
+   - Do not touch deferred PR #200.
+   - Supabase access is restricted to the explicitly approved “Allow once” card-only operation on project `xcgyepborwglivrmyyto`; no URL/env/secrets/migrations/RLS changes.
+   - Features not yet released must use a designed “قريبًا” state, not raw error or broken controls.
+   - Owner explicitly excludes Boss from publishing; leave automatic deployment enabled and do not change deployment settings.
+
+6. **Verification and release**
+   - Add/adjust Playwright assertions against computed CSS for both themes and viewports.
+   - Verify all role routes at 390px and 1440px, Arabic/English, light/dark.
+   - Verify Bottom Sheet opening/closing, scroll containment, bottom-nav visibility/hit target, and dedicated-page fallback for crowded forms.
+   - Verify package display remains admin-driven and quick entry remains visible.
+   - Run the full CI suite; no skipped required steps and no unresolved review threads.
+   - Deploy through the repository's existing automatic deployment flow; verify the deployed commit and production bundle.
+   - Capture production screenshots at 390px and 1440px and attach before/after 390px comparisons for each changed internal screen.
+   - Do not declare completion until all required checks are green and the live production evidence is attached.
+
+## Out of scope / prohibited
+- No landing page changes.
+- No parallel branches; this branch remains the only active implementation branch until its PR is merged and closed.
+- No new visual design system unrelated to Nusuk.
+- No direct writes to `main`.
+- No disabling automatic deployment.
+- No Supabase changes outside the narrowly approved card-only Allow once operation.
+- No claiming Jorge Rabasco authored or designed Nusuk without verifiable evidence.
+
+
+## CI diagnosis and correction — 2026-12-20
+
+The first exact-head comparison run exposed a validation-order defect, not a proven visual mismatch: the script applied the new owner palette/geometry acceptance thresholds to the *production baseline* before it compared the candidate. The measured baseline is intentionally older (`#FCFCFC` light shell, 62px app bar, 12px side padding), so failing the baseline against the new `#FEEDCD` / 56px / 20px targets is expected and cannot judge the candidate. Keep responsive/raw-error checks on both baseline and candidate; apply the new palette, contrast, and 390px geometry acceptance gates only to the candidate. Continue to capture all three panels (official Nusuk reference, production baseline, candidate) and report baseline-to-candidate deltas without asserting baseline must already match the target.
+
+A separate earlier test failure was an incorrect physical left-to-right assertion for RTL app-bar controls. The measured positions prove the correct RTL order: profile at x=140, bell at x=80, language at x=20; the assertion now follows document direction and requires profile > bell > language in RTL. No visual change to the public landing is in scope.
+
+
+## Accessibility follow-up from exact-head build
+
+The full 390px axe gate found one remaining real contrast miss in the student light-theme third stat caption: foreground `#657367` on owner light surface `#FFEFD1` measured 4.4:1, below WCAG AA 4.5:1. The existing `.app-shell .compact-stats small` rule is too weak to beat the component-owned color. Correct only light-theme stat captions with a higher-specificity `#root .app-shell` selector and AA-safe `#52645A`; retain the dark-theme `#C8CBCC` override, then rerun the full axe matrix and build on the new exact head.

@@ -1,3 +1,5 @@
+> **Superseded implementation targets (2026-12-20):** This earlier correction note documented a compressed case-study sample of `#1A1E22` / `#3C4044` / `#484C50` / `#C8A070`. The owner has since supplied measured 390px acceptance targets for the current pass: dark canvas `#1A1D22`, surfaces `#23262B` and `#2A2B2D`, gold `#B49264`; light page `#FEEDCD` / `#FFEFD1` with white cards. Follow `docs/NUSUK-RESOURCES.md` and `docs/implementation-plans/nusuk-internal-ui-parity-2026-12-20.md` for the current source hierarchy, measurements, and acceptance checks. The earlier palette remains historical evidence only.
+
 # Nusuk visual fidelity correction — owner-directed plan
 Date: 2026-12-20
 Base: main @ 0074ac5283b3823d2945c722a4e2ae5d6270a5a3
@@ -175,3 +177,19 @@ The latest 390px axe audit found internal small labels rendered at 10px (student
 ## Strict visual CI gate — 2026-12-20
 - Review of the workflow evaluator found the six visual evidence steps (`roles_390`, `roles_1440`, `role_screen_matrix`, `nusuk_reference_assets`, `nusuk_theme_matrix`, `role_bottom_sheet_matrix`) had `continue-on-error: true`. GitHub could therefore report their step outcome as successful even when the underlying Playwright process failed, allowing the final evaluator to misclassify a failed visual run as green.
 - Removed `continue-on-error` from all six visual acceptance steps. Each still runs under its existing `always()` / correct-server condition, so diagnostics and remaining screenshot steps continue, but any visual failure now makes the job fail and blocks merge. No visual assertions were weakened; no owner-authentication, Supabase, pricing, landing-page, #305, or #200 changes.
+
+
+## Third contrast correction — assessment score chips (2026-12-20)
+The exact authenticated student evaluation route at 390px exposed four score chips with foreground `#587767` on `#F0F5EF`, contrast **4.474:1**. Corrected only the internal score-chip text to the existing theme token `--card-muted` (light `#625A50`, dark `#C8CBCC`); retained the original chip surface and did not lower the 4.5:1 threshold. The regression contract now asserts this scoped rule.
+
+
+## Fourth contrast correction — empty-state descriptions (2026-12-20)
+The exact 390px student invoices empty state exposed `.empty span` using tertiary `#84948B` on white, contrast **3.19:1**. The internal workspace now uses `--card-muted` for empty-state descriptions in both themes. The rule is scoped under `.app-shell`, leaving public landing empty states unchanged; the contract test locks this behavior.
+
+
+## Fifth contrast correction — admin stat captions (2026-12-20)
+The authenticated admin 390px route exposed `.stat-card > div > span` using tertiary `#84948B` on white (contrast **3.19:1**). Added that selector to the existing scoped `--card-muted` contrast rule so the stat caption inherits the same light/dark token without altering the card surface or public landing.
+
+
+## Sixth contrast correction — internal empty-state headings (2026-12-20)
+The authenticated admin chat empty state still exposed its heading with computed foreground `rgb(140,153,146)` on white (contrast **2.96:1**) despite the description rule. Added a shell-scoped primary-token rule for `.empty b` while keeping descriptions on `--card-muted`; both remain theme-aware and public landing is unaffected.

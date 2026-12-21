@@ -13,9 +13,8 @@ on:
       - feat/os-206-identity-accounts-permissions
       - feat/profile-account-photo-persistence
 concurrency:
-  group: wird-typescript-build-${{ github.ref }}
-  # Let one exact-head browser matrix finish; newer commits must not mask real failures.
-  # This workflow also runs on the single active learning/UI branch for exact-head validation.
+  group: wird-typescript-build-${{ github.sha }}
+  # Isolate each commit's browser matrix so a stale runner cannot block validation of a newer PR head.
   cancel-in-progress: false
 jobs:
   build:
