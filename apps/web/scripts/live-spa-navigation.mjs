@@ -1,8 +1,8 @@
 /**
- * Click an SPA control without Playwright's automatic full-document navigation wait.
- * Wait for the profile drawer's CSS transform to finish before sampling the real hit target.
+ * Click an SPA control without waiting for a full-document navigation.
+ * Same-document history.pushState does not emit framenavigated; wait for pathname instead.
  */
-export async function clickSpaAndWaitForURL(page, target, predicate, { timeout = 15000 } = {}) {
+export async function clickSpaAndWaitForURL(page, target, expectedPath, { timeout = 15000 } = {}) {
   await target.waitFor({ state: 'visible', timeout });
   await page.waitForFunction(() => {
     const drawer = document.querySelector('#academy-drawer');
@@ -17,10 +17,7 @@ export async function clickSpaAndWaitForURL(page, target, predicate, { timeout =
     throw new Error('SPA navigation control is not visible or has no hit target.');
   }
 
-  const routeChange = page.waitForEvent('framenavigated', {
-    predicate: frame => frame === page.mainFrame() && predicate(new URL(frame.url())),
-    timeout
-  });
+  const routeChange = page.waitForFunction(path => window.location.pathname === path, expectedPath, { timeout });
   await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await routeChange;
   return page.url();
