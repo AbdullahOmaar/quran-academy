@@ -165,3 +165,8 @@ The WIRD-069 CSS correction intentionally replaces the old auto-top/content-size
 ## WIRD-071 — fix remaining stale shared-sheet assertion (2026-12-21)
 
 CI on 8db3aba39bd1f21252aeb33e417a84694dbc017a shows both `npm run check` and build failing in the same source-contract assertion at bottom-sheet-contract.test.mjs:112. WIRD-070 updated the two earlier auto-top assertions, but a third assertion later in the file still required the obsolete auto-top/content-sized container. Replace only that stale selector expectation with the explicit viewport-top-to-nav-bottom inset already used by the stylesheet; retain the independent overflow-y:auto and overscroll-behavior:contain checks. No test is skipped or weakened.
+
+
+## WIRD-072 — update learning-progress sheet contract (2026-12-21)
+
+The next exact-head CI run passed the prior Bottom Sheet contract but exposed one more stale source assertion in `wird-025-027-learning-progress.test.mjs:50`. It required `position:fixed; inset:auto ...` while the verified shared CSS now explicitly anchors the sheet container from viewport top to the persistent-navigation edge. Update only that regex to the current inset; keep the z-index and overscroll assertions intact. This is a source-contract alignment, not a runtime change or a relaxed test.
