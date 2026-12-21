@@ -86,8 +86,10 @@ async function captureLesson(role,session,width){
  if(role.key==='admin'&&width===390){
   const mushaf=page.locator('.live-mushaf-sheet');
   await mushaf.waitFor({state:'attached',timeout:15000});
-  if(!/قراءة فقط|read only/i.test(await mushaf.innerText()))fail('Admin Mushaf panel is not labelled read-only.');
-  await mushaf.locator('summary').click();
+  if(!(await mushaf.evaluate(element=>element.open)))await mushaf.locator('summary').click();
+  const readOnlyHeading=mushaf.locator('.live-mushaf-header h2');
+  await readOnlyHeading.waitFor({state:'visible',timeout:10000});
+  if(!/قراءة فقط|read only/i.test(await readOnlyHeading.innerText()))fail('Admin Mushaf panel is not labelled read-only when opened.');
   const canvas=mushaf.locator('canvas');
   await canvas.waitFor({state:'visible',timeout:20000});
   await page.waitForFunction(()=>{
