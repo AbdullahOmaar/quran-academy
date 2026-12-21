@@ -24,3 +24,8 @@ Working branch: fix/live-g3-spa-navigation-2026-12-21 (existing canonical PR #31
 ## Explicit exclusions
 - No changes to public landing page, prices/packages, Supabase URL/secrets/RLS/migrations, automatic deploy, triple quick-login, deferred PR #200, or publishing/Boss workflow.
 - No Nusuk images copied. Nusuk all-screen sample remains a separate approved design batch after the urgent Mushaf issue.
+
+## Follow-up visual QA finding — Bottom Sheet viewport anchoring
+- The 390px P-3A-12 browser run exposed a real layout defect: the open sheet measured left=-20/right=370 and top=-328/bottom=450 instead of viewport x=0..390 and nav-aligned bottom. The form's internal scroll region existed, but the fixed overlay was anchored to a transformed ancestor.
+- Root cause: `.dashboard-content` has the `ward-route-enter` animation with a transform and `animation-fill-mode: both`; this creates a containing block for fixed descendants. The existing override neutralized `.route-transition` but missed its `.dashboard-content` ancestor.
+- Fix: while a form Bottom Sheet is open, disable `.dashboard-content` animation/transform so the sheet's fixed inset resolves against the viewport. Re-run the same 390px geometry assertions; do not relax the width/nav-clearance checks.
