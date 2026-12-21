@@ -307,28 +307,31 @@ try {
       const form = sheet?.querySelector(':scope > form');
       const nav = document.querySelector('.mobile-bottom-nav');
       const route = document.querySelector('.route-transition');
-      if (!form || !nav || !route) return false;
-      return getComputedStyle(route).transform === 'none' &&
-        Math.abs(form.getBoundingClientRect().bottom - nav.getBoundingClientRect().top) <= 2;
+      if (!sheet || !form || !nav || !route) return false;
+      const animationsSettled = sheet.getAnimations({subtree:true}).every(animation => animation.playState !== 'running');
+      return animationsSettled && getComputedStyle(route).transform === 'none' &&
+        form.getBoundingClientRect().bottom <= nav.getBoundingClientRect().top - 2;
     }, {}, { timeout: 6000 });
     const geometry = await sheet.evaluate(node => {
       const rect = node.getBoundingClientRect();
       const form = node.querySelector(':scope > form');
       const formRect = form.getBoundingClientRect();
+      const summaryRect = node.querySelector(':scope > summary').getBoundingClientRect();
       const nav = document.querySelector('.mobile-bottom-nav');
       const navRect = nav.getBoundingClientRect();
       const navPoint = document.elementFromPoint(navRect.left + navRect.width / 2, navRect.top + navRect.height / 2);
       const style = getComputedStyle(form);
       return {
         viewport: innerWidth,
-        overlay: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height, maxAllowedHeight: innerHeight * 0.8 },
+        overlay: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height },
+        sheetSurface: { top: summaryRect.top, bottom: formRect.bottom, height: formRect.bottom - summaryRect.top, maxAllowedHeight: innerHeight * 0.8 },
         form: { left: formRect.left, right: formRect.right, bottom: formRect.bottom, overflowY: style.overflowY, overscroll: style.overscrollBehavior, scrollHeight: form.scrollHeight, clientHeight: form.clientHeight },
         bottomNav: { top: navRect.top, bottom: navRect.bottom, visible: getComputedStyle(nav).display !== 'none' && getComputedStyle(nav).visibility !== 'hidden' },
         bottomNavReceivesHit: Boolean(navPoint && (navPoint === nav || nav.contains(navPoint)))
       };
     });
     geometry.scrollEvidence = scrollEvidence;
-    if (geometry.viewport !== 390 || Math.abs(geometry.overlay.left) > 1 || Math.abs(geometry.overlay.right - 390) > 1 || geometry.overlay.height > geometry.overlay.maxAllowedHeight + 2 || Math.abs(geometry.form.bottom - geometry.bottomNav.top) > 2 || geometry.form.overflowY !== 'auto' || geometry.form.overscroll !== 'contain' || !geometry.bottomNav.visible || !geometry.bottomNavReceivesHit || scrollEvidence.maxScrollTop <= 0 || scrollEvidence.scrollTop <= 0 || !scrollEvidence.navReceivesHitAfterScroll) {
+    if (geometry.viewport !== 390 || Math.abs(geometry.overlay.left) > 1 || Math.abs(geometry.overlay.right - 390) > 1 || geometry.sheetSurface.height > geometry.sheetSurface.maxAllowedHeight + 2 || geometry.bottomNav.top - geometry.form.bottom < 2 || geometry.form.overflowY !== 'auto' || geometry.form.overscroll !== 'contain' || !geometry.bottomNav.visible || !geometry.bottomNavReceivesHit || scrollEvidence.maxScrollTop <= 0 || scrollEvidence.scrollTop <= 0 || !scrollEvidence.navReceivesHitAfterScroll) {
       throw new Error('Live admin Bottom Sheet violates the owner 390px contract: ' + JSON.stringify(geometry));
     }
     await page.screenshot({ path: path.join(out, 'live-admin-notifications-sheet-390.png'), fullPage: false });

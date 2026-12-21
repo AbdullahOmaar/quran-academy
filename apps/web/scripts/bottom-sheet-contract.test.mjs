@@ -57,7 +57,7 @@ assert.ok(liveSheetTest.includes('process.env.LIVE_EXPECTED_COMMIT') && liveShee
 assert.ok(!liveSheetTest.includes('LIVE_EXPECTED_BUNDLE') && !liveSheetTest.includes('observedBundles.includes(expectedBundle)'), 'live verification does not compare Vite asset hashes across independent build environments');
 assert.ok(workflow.includes('Record exact source commit for post-deploy verification') && workflow.indexOf('Record exact source commit for post-deploy verification') < workflow.indexOf('Build explicit demo fixture bundle') && workflow.includes('LIVE_EXPECTED_COMMIT=$GITHUB_SHA'), 'workflow records the exact GitHub source SHA before building the demo fixture');
 assert.ok(liveSheetTest.includes('navPointInfo') && liveSheetTest.includes('navRectAtScroll'), 'live scroll failures record the actual nav hit target and nav geometry after scrolling');
-assert.ok(liveSheetTest.includes('maxAllowedHeight: innerHeight * 0.8') && liveSheetTest.includes('geometry.overlay.height > geometry.overlay.maxAllowedHeight'), 'live 390px verification rejects a sheet taller than eighty percent of the viewport');
+assert.ok(liveSheetTest.includes('maxAllowedHeight: innerHeight * 0.8') && liveSheetTest.includes('geometry.sheetSurface.height > geometry.sheetSurface.maxAllowedHeight'), 'live 390px verification rejects a sheet taller than eighty percent of the viewport');
 assert.ok(standard.includes('--wird-bottom-nav-height'), 'the persistent navigation height is the shared sheet clearance token');
 assert.ok(/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation\]\) \.route-transition\s*\{\s*transform:none!important;\s*\}/.test(standard), 'both sheet and full-page disclosures remove route transitions that would redefine their fixed viewport containing block');
 assert.ok(standard.includes('inset:0 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important'), 'shared sheet uses a full-height fixed flex container ending two pixels above persistent navigation');
@@ -66,7 +66,7 @@ assert.ok(standard.includes('calc(var(--wird-bottom-nav-height) + 2px)'), 'all m
 const bottomSheetVisual = readFileSync('scripts/bottom-sheet-visual.mjs', 'utf8');
 const roleBottomSheetMatrix = readFileSync('scripts/role-bottom-sheet-matrix.mjs', 'utf8');
 assert.ok(roleBottomSheetMatrix.includes('navClearance<2'), 'live role Bottom Sheet matrix enforces at least two pixels of clearance above persistent mobile navigation');
-assert.ok(bottomSheetVisual.includes('sheetBottom>navBox.y-1'), 'visual geometry rejects any sheet that touches or overlaps the navigation edge');
+assert.ok(bottomSheetVisual.includes('sheetBottom>navBox.y-2'), 'visual geometry rejects any sheet that touches or overlaps the navigation edge');
 assert.ok(bottomSheetVisual.includes('getBoundingClientRect().top-1'), 'profile, form and lesson sheets must clear the navigation by at least one pixel');
 assert.ok(/\.profile-edit-bottom-sheet,\.lesson-bottom-sheet\[open\]\s*\{[\s\S]*?max-height:min\(80dvh,calc\(100dvh - var\(--wird-bottom-nav-height\) - 12px\)\)/.test(standard), 'profile and lesson sheets retain shared viewport sizing above the persistent navigation');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav'), 'the mobile navigation remains visible for ordinary sheets');

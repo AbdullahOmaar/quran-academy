@@ -124,7 +124,7 @@ try{
     const form=sheet?.querySelector(':scope > form');
     const nav=document.querySelector('.mobile-bottom-nav');
     const route=document.querySelector('.route-transition');
-    return Boolean(sheet&&form&&nav&&route&&getComputedStyle(route).transform==='none'&&form.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top-1);
+    return Boolean(sheet&&form&&nav&&route&&getComputedStyle(route).transform==='none'&&el.getAnimations({subtree:true}).every(animation=>animation.playState!=='running')&&form.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top-2);
   },{},{timeout:6000});
   const adminFormGeometry=await assertSheetAboveNav(adminForm,'Admin notification form');
   const adminFormMetrics=await adminFormSheet.evaluate(el=>{
@@ -134,9 +134,9 @@ try{
     const formRect=form.getBoundingClientRect();
     const navRect=nav.getBoundingClientRect();
     const style=getComputedStyle(form);
-    const navPoint=document.elementFromPoint(navRect.left+navRect.width/2,navRect.top+navRect.height/2); return {position:getComputedStyle(el).position,formBottom:formRect.bottom,bottomNavTop:navRect.top,overflowY:style.overflowY,maxHeight:style.maxHeight,scrollHeight:form.scrollHeight,clientHeight:form.clientHeight,routeTransform:route?getComputedStyle(route).transform:'missing',navVisible:getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden',navReceivesHit:Boolean(navPoint&&(navPoint===nav||nav.contains(navPoint)))};
+    const navPoint=document.elementFromPoint(navRect.left+navRect.width/2,navRect.top+navRect.height/2); return {position:getComputedStyle(el).position,formBottom:formRect.bottom,bottomNavTop:navRect.top,clearance:navRect.top-formRect.bottom,overflowY:style.overflowY,maxHeight:style.maxHeight,scrollHeight:form.scrollHeight,clientHeight:form.clientHeight,routeTransform:route?getComputedStyle(route).transform:'missing',navVisible:getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden',navReceivesHit:Boolean(navPoint&&(navPoint===nav||nav.contains(navPoint)))};
   });
-  if(adminFormMetrics.position!=='fixed'||Math.abs(adminFormMetrics.formBottom-adminFormMetrics.bottomNavTop)>2||adminFormMetrics.overflowY!=='auto'||adminFormMetrics.routeTransform!=='none'||!adminFormMetrics.navVisible||!adminFormMetrics.navReceivesHit)throw new Error('Admin notification form is not viewport-anchored above the persistent navigation: '+JSON.stringify(adminFormMetrics));
+  if(adminFormMetrics.position!=='fixed'||adminFormMetrics.clearance<2||adminFormMetrics.overflowY!=='auto'||adminFormMetrics.routeTransform!=='none'||!adminFormMetrics.navVisible||!adminFormMetrics.navReceivesHit)throw new Error('Admin notification form is not viewport-anchored above the persistent navigation: '+JSON.stringify(adminFormMetrics));
   await page.screenshot({path:path.join(out,'admin-notification-form-sheet-390.png'),fullPage:false});
   await page.goto('http://127.0.0.1:4173/admin?tab=plans',{waitUntil:'domcontentloaded'});
   await page.locator('.app-topbar .top-actions').waitFor({state:'visible'});
