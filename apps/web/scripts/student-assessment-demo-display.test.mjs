@@ -8,7 +8,8 @@ test('unapproved DEMO-only assessments are excluded from student, teacher and le
   assert.ok(source.includes('function isUnapprovedDemoAssessment(assessment:TeacherAssessment)'));
   assert.ok(source.includes('a.studentId===user.id&&!isUnapprovedDemoAssessment(a)'));
   assert.ok(source.includes("personReferenceMatches(a.teacher,a.teacherId,user.id,'معلم',people)&&!isUnapprovedDemoAssessment(a)"));
+  assert.ok(source.includes("personReferenceMatches(record.student,record.studentId,viewedStudent.id,'طالب',people)&&!isUnapprovedDemoAssessment(record)"));
   assert.ok(source.includes('sessionIds.has(a.sessionId!)&&!isUnapprovedDemoAssessment(a)'));
-  assert.ok(source.includes('/\\bDEMO\\b/i.test(content)'));
+  assert.ok(source.includes('/\bDEMO\b/i.test(content)'));
   assert.ok(source.includes('ليس تقييمًا فعليًا'));
 });
