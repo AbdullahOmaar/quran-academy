@@ -73,3 +73,10 @@
 
 ## Contract-test correction
 - The first rerun correctly caught an over-specific source assertion: the role matrix and Nusuk matrix declare `.workspace-state` differently (spaced vs compact source formatting). Updated the contract to assert the corresponding exact form in each script while preserving the hidden-state checks and ensuring neither script uses the stale `&& !state` condition.
+
+
+## Root-cause fix — axe contrast scan during route-entry animation
+- The exact-head local axe artifact reported two teacher/base contrast nodes: `.eyebrow` at effective `#866c3e` and `.teacher-stable-link` at effective `#327b7a` against `#feedcd` (4.30:1 and 4.28:1). Their settled source colors are darker (`#74562f` theme token and inline `#176c6f`), both above AA on the same surface.
+- The route's `.dashboard-content` uses a 240ms `ward-route-enter` animation from opacity 0 to 1. The axe script audited immediately after login and stylesheet load, so it could sample the partially composited animation frame, not the settled interface. This is a test-timing defect, not a reason to alter approved colors or lower WCAG thresholds.
+- Fix: before each axe pass (base, drawer, sheet), wait for all finite Web Animations on the page to finish; ignore infinite animations so decorative loops cannot hang the audit. Keep WCAG 2.1 A/AA rules and the 12px floor unchanged.
+- Added a source-contract assertion requiring the settled-animation wait before axe execution.
