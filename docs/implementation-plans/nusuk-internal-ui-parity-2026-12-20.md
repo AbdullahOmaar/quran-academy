@@ -196,3 +196,8 @@ The next `npm run check` failure on ca0760c1ac6a883396ae3fe5f5dcba3ba83e2770 was
 **Exact build-browser fixture failure on 98291bd1cfd573bd60443da65d48b0608f188859:** the admin Bottom Sheet overlay correctly spans y=0..778 so its fixed flex container can bottom-anchor above the 780px navigation. The test incorrectly applied the 80dvh visible-sheet cap to that full-height overlay (778px > 675.2px), even though the actual form surface was 433px tall, internally scrollable, and the nav remained visible and hit-testable. The same test also accepted up to 2px of overlap through an absolute-difference check, rather than requiring a 2px clearance.
 
 **Correction:** measure the actual visible sheet stack from the summary header's top to the form's bottom and apply the 80dvh cap to that surface, not the viewport-filling overlay. Wait until the entrance animation is fully settled, then require form.bottom <= nav.top - 2. Tighten the shared admin-form visual assertion to the same 2px clearance and update the source contract. Preserve the full-height overlay, internal scroll proof, and navigation hit test.
+
+
+## WIRD-077 — align shared geometry guard with two-pixel navigation clearance (2026-12-21)
+
+The source-contract test correctly caught one remaining one-pixel threshold in the shared bottom-sheet visual helper: its generic sheetBottom guard still rejected only overlap beyond navBox.y-1. Tighten the helper itself to reject any sheet bottom below navBox.y-2, matching the owner-required physical 2px clearance already enforced by the role matrix and admin form checks. No runtime CSS change.
