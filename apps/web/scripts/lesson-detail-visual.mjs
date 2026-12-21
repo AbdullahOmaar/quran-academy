@@ -43,7 +43,8 @@ for(const role of ['student','teacher','admin']){
     target.status=status;
     localStorage.setItem('ward-sessions-v1',JSON.stringify(rows));
    },phase);
-   await page.reload({waitUntil:'domcontentloaded'});
+   // Navigate directly after updating the fixture; an extra home-page reload lets the
+   // role bootstrap race and replace the isolated lesson row before the detail route opens.
    await page.goto(origin+(role==='student'?'/student/session/session-001':role==='admin'?'/admin/session/session-001':'/teacher/session/session-001'),{waitUntil:'domcontentloaded'});
    await page.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:10000});
    {
