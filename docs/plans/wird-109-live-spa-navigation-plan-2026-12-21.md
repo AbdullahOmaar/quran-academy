@@ -105,3 +105,10 @@
 - The local lesson visual test had proved Quran.ws page ink and word hitpoints, but its screenshot used `fullPage:true`. That produced a tall page capture which can show a fixed reader below the fold and is not proof that a phone user sees it when the sheet opens.
 - Tightened the acceptance check: measure the open sheet, canvas and persistent bottom-nav rectangles in the actual 390x844 viewport; require at least 200px of visible canvas, no canvas/nav overlap, and the sheet to end above the nav. Capture `admin-mushaf-hafs-page-390.png` with `fullPage:false` so it is a valid mobile viewport screenshot.
 - This does not change the UI or weaken the test. If the current sheet geometry fails, adjust the reader presentation itself rather than accepting a full-page-only screenshot.
+
+
+## Root-cause fix — Mushaf sheet fixed to transformed route wrapper
+- The stricter 390x844 viewport proof exposed the actual mobile failure. With the Mushaf open, `.lesson-bottom-sheet` measured outside the viewport (student: top 249/bottom 924; teacher: top 933/bottom 1608; admin: top 290/bottom 965) while the persistent nav began at y=780. The full-page screenshot had hidden this because it included content below the fold.
+- Root cause: the fixed Mushaf sheet was inside `.dashboard-content`/`.route-transition`, whose `ward-route-enter` transform establishes a containing block for `position:fixed`. The previous transform reset covered form disclosures only, not `.lesson-bottom-sheet`.
+- Fix: while `.lesson-bottom-sheet[open]`, disable animation and transform on the dashboard and route-transition ancestors, exactly as for form sheets. This makes the reader sheet's existing bottom offset resolve to the viewport and keep it above the nav; no size limit or acceptance threshold is relaxed.
+- Corrected the geometry calculation to count only canvas area actually visible inside the sheet and above the bottom nav. The 390px screenshot remains viewport-only.
