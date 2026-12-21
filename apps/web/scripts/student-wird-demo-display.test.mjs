@@ -10,4 +10,5 @@ test('unapproved DEMO-only Wird entries are excluded from student and teacher cu
   assert.ok(source.includes("entry.v==='بانتظار تقييم المعلم'&&!isUnapprovedDemoWirdEntry(entry)"));
   assert.ok(source.includes('ليس تقييمًا حقيقيًا'));
   assert.ok(source.includes('training record'));
+  assert.ok(source.includes("wirdEntries.some(entry=>entry.sessionId===session.id&&personReferenceMatches(entry.student,entry.studentId,attendee.id,'طالب',people)&&!isUnapprovedDemoWirdEntry(entry))"));
 });
