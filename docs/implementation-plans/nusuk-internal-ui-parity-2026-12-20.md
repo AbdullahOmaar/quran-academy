@@ -302,3 +302,10 @@ The shared `FormPresentationPolicy` in `main.tsx` already detects the seven-cont
 **Exact smoke-check failure on `25551c9788df4f4e4965951c3bb3ed934051de83`:** the page is rendered as `<section className="panel assessment-editor-page">` so it retains the shared panel surface. The source contract searched for the narrower exact attribute `className="assessment-editor-page"`, which cannot match a multi-class wrapper.
 
 **Correction:** assert the stable `assessment-editor-page` class token itself; retain all other Bottom Sheet count, page, localization, login/chat, and stylesheet-policy assertions.
+
+
+## WIRD-092 — update the G9 open-disclosure exception for the crowded assessment page
+
+**Exact validation failure on `33b8904cc3d8b8b5e48002e61c14e33c2272b2d9`:** G9 still allowed one mounted-open details disclosure only when it was the former teacher assessment portal with `data-os223-presentation="sheet"`. The new implementation intentionally keeps one open disclosure for the crowded assessment page; the shared policy classifies its seven controls as `page`, not `sheet`.
+
+**Correction:** keep the invariant that no more than one details disclosure may mount open, and make its sole allowed exception the `assessmentSheetOpen` full-page wrapper with a hidden summary and `.assessment-editor-page`. All ordinary named forms remain closed by default.
