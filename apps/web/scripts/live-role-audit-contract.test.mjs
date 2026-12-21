@@ -96,7 +96,7 @@ test('private learning reads wait for restored Supabase auth and live proof matc
 });
 
 test('post-deploy role, Bottom Sheet and lesson checks run independently and all required outcomes gate success', () => {
-  includesAll(matrix, ['const state = document.querySelector(\\'.workspace-state\\')', 'Authenticated workspace failed to load:', 'workspaceSettled', "getComputedStyle(state).display === 'none'", "getComputedStyle(state).visibility === 'hidden'"], 'role matrix accepts a hidden settled workspace state while still rejecting explicit errors');
+  includesAll(matrix, ["const state = document.querySelector('.workspace-state')", 'Authenticated workspace failed to load:', 'workspaceSettled', "getComputedStyle(state).display === 'none'", "getComputedStyle(state).visibility === 'hidden'"], 'role matrix accepts a hidden settled workspace state while still rejecting explicit errors');
   includesAll(nusukTheme, ["state=document.querySelector('.workspace-state')", "throw new Error('Workspace failed:", 'workspaceSettled', "getComputedStyle(state).display==='none'", "getComputedStyle(state).visibility==='hidden'"], 'Nusuk matrix accepts a hidden settled workspace state while still rejecting explicit errors');
   for (const source of [matrix, nusukTheme]) {
     assert.ok(!source.includes('&& !state') && !source.includes('&&!state'), 'a hidden workspace-state node must not be mistaken for an active loader');
