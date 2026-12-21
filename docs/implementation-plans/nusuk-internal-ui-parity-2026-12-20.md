@@ -295,3 +295,10 @@ The shared `FormPresentationPolicy` in `main.tsx` already detects the seven-cont
 **Exact smoke-check failure on `11115af5bfe0aa5541302bb0e728ba65ff959fcd`:** the closed-by-default form count still required at least six `<details>`-wrapped forms after the dense teacher assessment was intentionally removed from the Bottom Sheet category. Five ordinary compact disclosures remain; the assessment is now audited separately as a page. The policy and all other assertions remain valid.
 
 **Correction:** set the minimum ordinary Bottom Sheet disclosure count to five, while retaining the separate dedicated assessment-page, login/chat, and navigation-policy assertions.
+
+
+## WIRD-091 — match the assessment page class assertion to its panel wrapper
+
+**Exact smoke-check failure on `25551c9788df4f4e4965951c3bb3ed934051de83`:** the page is rendered as `<section className="panel assessment-editor-page">` so it retains the shared panel surface. The source contract searched for the narrower exact attribute `className="assessment-editor-page"`, which cannot match a multi-class wrapper.
+
+**Correction:** assert the stable `assessment-editor-page` class token itself; retain all other Bottom Sheet count, page, localization, login/chat, and stylesheet-policy assertions.
