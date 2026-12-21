@@ -117,3 +117,8 @@
 ## WIRD-068 budget-preserving CSS consolidation
 - The first viewport fix added a duplicate ancestor-reset block and pushed initial CSS gzip to 40,680 bytes, 30 bytes over the fixed 40,650-byte WIRD-068 budget. No budget threshold was raised.
 - Consolidated form and Mushaf sheet selectors into one `:has()` selector list sharing the same animation/transform declarations, removing the duplicate rule while retaining both viewport-containing-block fixes. Updated the source contract to assert the combined selectors.
+
+
+## WIRD-068 follow-up — remove redundant mobile animation rule
+- After consolidating the form/Mushaf selectors, the CSS gzip result was 40,656 bytes, still 6 bytes above the unchanged 40,650-byte WIRD-068 limit.
+- Removed the now-redundant mobile-only `:has([open])` animation rule. The shared all-viewport form/Mushaf selector already disables both animation and transform for the exact fixed sheets that need viewport anchoring. This retains the reader/form fix and removes the broad, duplicate selector; the WIRD-068 limit remains unchanged.
