@@ -84,3 +84,27 @@ The public Supabase status page currently reports all systems operational. This 
 - `npm run check` and `npm run build` must pass on the new exact head.
 - The full visual and authenticated live role/Mushaf workflow must rerun on that same head.
 - This fixture test only passes if the newly created error is truly later than all pre-existing fixture errors and the complete error → exercise → student submission → teacher review journey succeeds.
+
+## Fifth CI follow-up — keep the daily-exercise test clock on the seeded Cairo day (head e10f83c13edeef382bdcfd96c7aac353e6ef347c)
+
+### Exact failure and root cause
+- Build run `50781228110` failed only at `wird-daily-exercise-e2e.mjs`; `npm run check`, Vite production build, and the full student/teacher/admin journey had passed before it.
+- The test's new clock logic computed the latest timestamp from the current localStorage seed, but then forced a minimum offset of 21 days + 12 hours. The demo seed itself uses `seedDate(0)` and `seedTimestamp(0,'10:06')` in the academy timezone Africa/Cairo. Advancing the browser clock past midnight Cairo caused the seed date to roll forward, so the regenerated fixture's same-day 10:06 error again became later than the test-created error at 00:42 Cairo. The app's latest-error sort is correct; the test clock moved the fixture target while trying to outrun it.
+- Exact run evidence: new error `2027-01-11T22:42:27.827Z`; later seeded row `2027-01-12T08:06:00.000Z`; the mocked browser clock was `2027-01-11T22:42:25Z`. The previous diagnostic only compared against the stale pre-advance localStorage timestamp and did not account for the fixture's date rollover.
+
+### Single repair
+- Remove the arbitrary 21-day minimum offset. Set the browser clock to the current real time unless it is earlier than the latest seeded error, in which case advance only to one minute after that latest seed timestamp. This keeps the mocked time on the same Cairo seed date and makes the newly recorded error later than the fixture's 10:06 entry without modifying production ordering or fixture data.
+- Add explicit evidence for the chosen offset and retain the strict assertion that the created error is the latest source for the selected student.
+- No production application behavior, seed fixture, UI, schema, workflow gate, retry count, or Supabase setting changes.
+
+### Completed live-workflow evidence on the same head
+- Live workflow run `50781228004` ended red. The 390/1440 role screenshots, role screen matrix, Nusuk theme matrix, Bottom Sheet matrix, public plans, and lesson/class follow-ups did not pass because Supabase Auth requests were observed but produced no response within 30 seconds; each surfaced a hard failure, not a success.
+- Supabase read-only logs for 10:35–10:50 UTC independently confirm 16 Auth `request_timeout` events with `context deadline exceeded` and HTTP 504, plus 14 Postgres `canceling statement due to statement timeout` events. The public plans RPC produced OPTIONS 200 but no POST response during the failing browser proof; browser requests were aborted only after the 75-second test deadline. This corroborates the project-local Auth/Postgres latency/connectivity failure, not bad credentials or a client-side visual mismatch.
+- The authenticated real-class run could not create/reuse the class because Auth never returned a response. Therefore the workflow correctly did not produce a session ID for the downstream Mushaf proof; the missing `LIVE_DEMO_MUSHAF_SESSION_ID` is a consequence of the failed authenticated class proof, not a session ID to guess.
+- The read-only lesson and Mushaf substeps are not counted as successful proof when authentication/session prerequisites fail. No bypass or demo account is accepted.
+
+### Acceptance
+- Re-run validate, build, GitGuardian, and full live-production QA on the next single head.
+- Build must prove the daily exercise source → assignment → student submission → teacher review flow, including correct newest-error selection.
+- Live gates must obtain real Auth HTTP 200 responses for all roles and a successful public-plans RPC; keep the gate red while upstream 504/timeout persists.
+- Only full green on one exact SHA permits FIFO merge and automatic deployment. No payment, credit top-up, weakened checks, schema/RLS edits, or direct main writes.

@@ -102,8 +102,10 @@ try {
   })
   const clockEvidence = await page.evaluate(latest => {
     const NativeDate = Date
-    const minimumOffset = 21 * 24 * 60 * 60 * 1000 + 12 * 60 * 60 * 1000
-    const offset = Math.max(minimumOffset, latest + 60 * 1000 - NativeDate.now())
+    // Keep the mocked clock on the current seeded Cairo date whenever possible.
+    // The seed fixture itself is regenerated from seedDate(0); jumping weeks ahead
+    // moves that fixture forward too, making its 10:06 Cairo entry later again.
+    const offset = Math.max(0, latest + 60 * 1000 - NativeDate.now())
     class FutureDate extends NativeDate {
       constructor(...args) { super(...(args.length ? args : [NativeDate.now() + offset])) }
       static now() { return NativeDate.now() + offset }
