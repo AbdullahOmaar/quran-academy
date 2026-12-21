@@ -58,9 +58,14 @@ try {
       if (route === '/login') {
         await page.locator('.login-card').waitFor({ state: 'visible', timeout: 15000 });
         const quick = page.locator('.demo-access');
-        await quick.waitFor({ state: 'visible', timeout: 15000 });
-        const quickButtons = quick.locator('button');
-        if (await quickButtons.count() !== 3) throw new Error('Live /login must show exactly three quick demo roles (admin, teacher, student).');
+        const quickCount = await quick.count();
+        if (process.env.VISUAL_DEMO_ONLY === 'true') {
+          await quick.waitFor({ state: 'visible', timeout: 15000 });
+          const quickButtons = quick.locator('button');
+          if (await quickButtons.count() !== 3) throw new Error('Explicit demo fixture login must show exactly three quick demo roles (admin, teacher, student).');
+        } else {
+          if (quickCount !== 0) throw new Error('Production /login must not expose demo-access or seeded demo identities while demo access is disabled.');
+        }
       }
       else {
         await page.waitForFunction(() => (document.querySelector('main')?.innerText || document.body.innerText).trim().length > 40);
@@ -103,8 +108,14 @@ try {
       await page.screenshot({ path: path.join(output, file), fullPage: true });
       screenshots.push({ route, viewport: viewport.width, file, metrics, planEvidence });
       if (route === '/login') {
-        quickAccess.push({ viewport: viewport.width, visible: true, roleButtons: 3 });
-        if (viewport.width === 390) {
+        const demoEnabled = process.env.VISUAL_DEMO_ONLY === 'true';
+        quickAccess.push({
+          viewport: viewport.width,
+          visible: demoEnabled,
+          roleButtons: demoEnabled ? 3 : 0,
+          mode: demoEnabled ? 'explicit-demo-fixture' : 'production-disabled'
+        });
+        if (viewport.width === 390 && demoEnabled) {
           const roles = [
             { key: 'admin', route: '/admin', label: /دخول سريع كـ الأدمن|Quick sign in as Admin/ },
             { key: 'teacher', route: '/teacher', label: /دخول سريع كـ المعلم|Quick sign in as Teacher/ },
