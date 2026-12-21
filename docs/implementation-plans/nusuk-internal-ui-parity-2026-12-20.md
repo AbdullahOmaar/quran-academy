@@ -170,3 +170,8 @@ CI on 8db3aba39bd1f21252aeb33e417a84694dbc017a shows both `npm run check` and bu
 ## WIRD-072 — update learning-progress sheet contract (2026-12-21)
 
 The next exact-head CI run passed the prior Bottom Sheet contract but exposed one more stale source assertion in `wird-025-027-learning-progress.test.mjs:50`. It required `position:fixed; inset:auto ...` while the verified shared CSS now explicitly anchors the sheet container from viewport top to the persistent-navigation edge. Update only that regex to the current inset; keep the z-index and overscroll assertions intact. This is a source-contract alignment, not a runtime change or a relaxed test.
+
+
+## WIRD-073 — update persistent-navigation accessibility contract (2026-12-21)
+
+The next `npm run check` failure on ca0760c1ac6a883396ae3fe5f5dcba3ba83e2770 was another obsolete source regex, in `wird-063-067-accessibility-contract.test.mjs:43`. It still asserted the old `inset:auto` container. Update it to the explicit full-height `inset:0 0 calc(nav-height + 2px) 0` container while preserving safe-area, 44/48px touch-target, and persistent-navigation assertions. Runtime remains unchanged.
