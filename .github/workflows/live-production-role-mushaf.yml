@@ -38,6 +38,7 @@ jobs:
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_DEMO_ONLY: 'false'
+          VERIFY_LIVE_QUICK_ACCESS: ${{ github.event_name == 'workflow_run' && 'true' || 'false' }}
       - name: Verify live admin-managed package cards and capture 390px/1440px
         id: public_plans
         if: always() && steps.wait_live.outcome == 'success'
