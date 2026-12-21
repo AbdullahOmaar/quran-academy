@@ -29,3 +29,10 @@ Working branch: fix/live-g3-spa-navigation-2026-12-21 (existing canonical PR #31
 - The 390px P-3A-12 browser run exposed a real layout defect: the open sheet measured left=-20/right=370 and top=-328/bottom=450 instead of viewport x=0..390 and nav-aligned bottom. The form's internal scroll region existed, but the fixed overlay was anchored to a transformed ancestor.
 - Root cause: `.dashboard-content` has the `ward-route-enter` animation with a transform and `animation-fill-mode: both`; this creates a containing block for fixed descendants. The existing override neutralized `.route-transition` but missed its `.dashboard-content` ancestor.
 - Fix: while a form Bottom Sheet is open, disable `.dashboard-content` animation/transform so the sheet's fixed inset resolves against the viewport. Re-run the same 390px geometry assertions; do not relax the width/nav-clearance checks.
+
+
+## Root-cause follow-up — desktop role-matrix logout geometry
+- The explicit ancestor-scroll reset did not resolve the repeated desktop failure at 1440x1000.
+- Current CI geometry on the same failing path: `.app-topbar` is correctly at y=0..56, but its direct `.top-actions` flex child is at y=-52.5..107.5 (160px tall), putting the 40px avatar wholly above the viewport. Every ancestor reports scrollTop=0, overflowY=visible, transform=none; window scrollY=0. This rules out the prior nested-scroll-root hypothesis.
+- Do not weaken the viewport assertion or force-click the offscreen avatar. Next diagnostic captures the top-actions direct-child rectangles and computed box styles to identify which child expands the flex row. Fix only the actual source of the 160px height, preserve the real pointer click and the Nusuk app-bar control order.
+- Required gates remain: npm build/check, 390/1440 role sheet audit, OS-213..215 reader contract, and current-head production QA. No merge until all required checks are green on one exact SHA.
