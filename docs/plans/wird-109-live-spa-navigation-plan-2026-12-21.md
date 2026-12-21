@@ -47,3 +47,5 @@
 - Shared pointer-based SPA navigation helper and focused tests are present.
 - Updated G3 desktop, authenticated mobile, full role matrix, Nusuk theme, Bottom Sheet, postponement, and live readiness scripts to use the helper for logout.
 - PR #316 is open; exact-head validation and production-role checks are still pending. No pass is inferred from an absent check.
+
+- Follow-up after the first visual run: `waitForURL` still waited for the document `load` lifecycle on a same-document route change. The helper now waits for the main-frame `framenavigated` event with the expected URL predicate, and the contract test guards against reintroducing `waitForURL`.
