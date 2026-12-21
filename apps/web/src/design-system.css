@@ -1270,8 +1270,4 @@ details.form-disclosure[open]>form{flex:0 1 auto}
   color:#5f6c61!important;
 }
 
-
-/* WIRD-067: match the rendered compact overview selector and exceed AA contrast on warm cards. */
-:root:not([data-theme="dark"]) .overview-compact > .compact-stats > article > small{
-  color:#566457!important;
-}
+.overview-compact .compact-stats small{color:#566457!important}
