@@ -88,3 +88,18 @@ This follow-up branch is permitted only because PR #322 is merged and closed; it
 
 - The first candidate parity run correctly failed because the initial light-shell change moved the shell and app bar away from the measured Nusuk contract. The check was not weakened. The candidate now restores the reference's warm light shell, charcoal app bar, and gold controls while retaining the compact daily-Wird and neutral card work.
 - Code review found the UUID-suffix regular expression had double-escaped whitespace tokens. Corrected the source regex to use real whitespace matching; this is required for the visible title cleanup to work.
+
+
+## Post-deploy audit finding — admin operations summaries
+
+The post-deploy authenticated admin screenshot exposed another UUID leak outside the calendar/session-card path: the «حصص اليوم» summary and pending postponement/review summaries in AdminOperationsCenter rendered raw session title values. The session card fix alone was therefore incomplete. This follow-up applies the same safeSessionText display normalization to all three admin summary surfaces and adds a contract assertion. It does not alter the session identifiers used for navigation or data access.
+
+
+## Nusuk theme-matrix failure — root cause and correction
+
+The authenticated live QA on PR #324 failed the exact check `Compare Nusuk light/dark theme on every internal role route at 390px and 1440px`. The diagnostic artifact `nusuk-parity-diagnostics` showed the first candidate failure at `apps/web/scripts/live-nusuk-theme-matrix.mjs:185`: `.compact-card small` measured 12px where the 390px Nusuk contract requires 13–14px. The root cause was the global `#root .app-shell small` rule forcing 12px and a 1.4 line height, conflicting with the component-specific 13px secondary-copy contract. The correction changes that global internal small-text baseline to 13px / 1.55 line height; the check itself remains unchanged. This is a real legibility fix, not a weakened assertion.
+
+
+## Follow-up: daily-Wird captions below the mobile readability contract
+
+The failed authenticated Nusuk theme matrix on the student light-theme 390px route reported `secondary copy font` at 12px (expected 13–14px), from `apps/web/scripts/live-nusuk-theme-matrix.mjs:186`. The root cause was the more specific daily-Wird rules in `internal-nusuk-theme.css`: the first stats caption forced 12px, the trailing caption forced 11px, and the <=520px override reduced that trailing caption to 10px. The earlier global 13px rule could not override these component-specific declarations. This follow-up sets both daily-Wird captions and the empty-state copy to 13px / 1.55 line-height at mobile widths, and adds explicit contract assertions for those exact declarations. The live matrix remains unchanged and must pass on the updated PR head before merge.
