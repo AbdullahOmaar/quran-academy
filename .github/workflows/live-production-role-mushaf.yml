@@ -31,10 +31,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ui_ux_only=false
-          if [ "$EVENT_NAME" = "pull_request" ] && { [ "$PR_HEAD_REF" = "review/wird-internal-ui-ux-2026-12-21" ] || [ "$PR_HEAD_REF" = "review/wird-ui-ux-rework-2026-12-21" ]; }; then
+          if [ "$EVENT_NAME" = "pull_request" ] && { [ "$PR_HEAD_REF" = "review/wird-internal-ui-ux-2026-12-21" ] || [ "$PR_HEAD_REF" = "review/wird-ui-ux-rework-2026-12-21" ] || [ "$PR_HEAD_REF" = "review/wird-admin-ops-ux-followup-2026-12-21" ]; }; then
             ui_ux_only=true
           elif [ "$EVENT_NAME" = "workflow_run" ] && [ -n "$DEPLOYED_HEAD_SHA" ]; then
-            merged_review_pr="$(gh api "/repos/$GITHUB_REPOSITORY/commits/$DEPLOYED_HEAD_SHA/pulls" --jq 'any(.[]; .head.ref == "review/wird-internal-ui-ux-2026-12-21" or .head.ref == "review/wird-ui-ux-rework-2026-12-21")')"
+            merged_review_pr="$(gh api "/repos/$GITHUB_REPOSITORY/commits/$DEPLOYED_HEAD_SHA/pulls" --jq 'any(.[]; .head.ref == "review/wird-internal-ui-ux-2026-12-21" or .head.ref == "review/wird-ui-ux-rework-2026-12-21" or .head.ref == "review/wird-admin-ops-ux-followup-2026-12-21")')"
             if [ "$merged_review_pr" = "true" ]; then
               ui_ux_only=true
             fi
