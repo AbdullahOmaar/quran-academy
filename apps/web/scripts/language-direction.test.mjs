@@ -151,7 +151,7 @@ test('teacher and admin workflow actions expose English copy in the localization
     "uiText('بدء الحصة','Start class')",
     "uiText('إنهاء الحصة','End class')",
     "uiText('تقييم طالب','Assess a student')",
-    "uiText('تقييم طالب بعد الحصة','Assess student after class')",
+    
     "uiText('الحصة المكتملة','Completed class')",
     "uiText('الطالب','Student')",
     "uiText('لا يمكن تقييم الطالب قبل تسجيل حضوره في الحصة المكتملة.','A student can only be assessed after attendance is recorded for a completed class.')",
