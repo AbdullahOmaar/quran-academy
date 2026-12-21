@@ -129,7 +129,7 @@ async function loginWithOwnerCredentials(role){
   const form=card instanceof HTMLFormElement?card:card.querySelector('form');
   if(!(form instanceof HTMLFormElement))throw new Error('Authenticated login form was not found.');
   form.requestSubmit();
- }),{role:role.key,timeoutMs:30000,maxAttempts:3});
+ }),{role:role.key,timeoutMs:30000,maxAttempts:5});
  page.off('request',onRequest);
  page.off('requestfailed',onRequestFailed);
  if(!authResponse){
