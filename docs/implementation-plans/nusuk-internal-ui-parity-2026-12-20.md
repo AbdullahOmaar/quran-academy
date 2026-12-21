@@ -222,3 +222,10 @@ The source-contract test correctly caught one remaining one-pixel threshold in t
 **Exact journey failure on `91f982ccf1ee3c1ac4b212a641cffe899cd0c4db`:** the full teacher→assessment journey reached `/teacher?tab=student-evaluations` and timed out waiting for a `تقييم طالب` entry point. Source inspection confirmed the route rendered only a generic `تقييم` button and opened a forced Bottom Sheet containing seven data-entry groups (completed class, student, overall rating, four skill scores, notes and homework). The page-level scenario already specifies the crowded-form exception: `.assessment-editor-page`, a dedicated non-fixed page, with the heading `تقييم طالب بعد الحصة`.
 
 **Correction:** keep ordinary teacher/admin forms in the shared Bottom Sheet, but move this dense post-class assessment to a dedicated scrollable page. Provide the explicit `تقييم طالب` entry action, a back-to-assessments control, and a full-page heading. After a successful save, return to the assessment history so the newly saved entry is immediately visible. Keep all existing session ownership, completed-session, attendance and required-score guards unchanged. This is the intended crowded-form exception, not a relaxation of the Bottom Sheet contract.
+
+
+## WIRD-080 — keep the crowded assessment page within the existing CSS budget (2026-12-21)
+
+**Exact validation output on `2f56e178fffc94a3a838ff1f712c6410be33954b`:** the application build itself completed, but the enforced initial CSS gzip budget was exceeded by 38 bytes (`40688` vs `40650`). The new page-only CSS rule caused the small increase; do not raise the repository's bundle budget for this one page.
+
+**Correction:** remove the page-only stylesheet addition and move the minimal full-page layout properties to the assessment page's existing JSX section as inline styles. Keep the same 100vh page geometry required by the crowded-form browser journey, and preserve the shared CSS bundle budget.
