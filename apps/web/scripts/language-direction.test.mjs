@@ -280,7 +280,7 @@ test('role route headings, descriptions, placeholders, and accessibility labels 
     "uiText('ستظهر هنا أسماء الطلاب المرتبطين بحصصك.','Students linked to your classes will appear here.')",
     "uiText('متابعة الأداء','Performance tracking')",
     "uiText('تقييم الطلاب','Student assessments')",
-    "uiText('سجّل تقييم كل طالب وملاحظات الحفظ والتجويد والواجب القادم.','Record each student’s assessment, memorization and Tajweed notes, and next assignment.')",
+    "uiText('التقييم والواجب.','Assessment and homework.')",
     "uiText('الحفظ، التجويد، التركيز، نقاط التحسن...','Memorization, Tajweed, focus, areas to improve...')",
     "uiText('المطلوب مراجعته قبل الحصة القادمة.','What should be reviewed before the next class.')",
     "uiText('لا توجد أوراد معلقة','No Wird entries awaiting review')",
