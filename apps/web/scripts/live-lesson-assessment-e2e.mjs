@@ -31,7 +31,7 @@ async function login(role,width){
  const passwordInput=page.locator('.login-card input[type="password"]');
  const submit=page.locator('.login-card button[type="submit"]');
  await emailInput.fill(email); await passwordInput.fill(password);
- const auth=await waitForSupabaseAuthSuccess(page,()=>submit.click(),{role:role.key,timeoutMs:30000,maxAttempts:3});
+ const auth=await waitForSupabaseAuthSuccess(page,()=>submit.click(),{role:role.key,timeoutMs:30000,maxAttempts:5});
  if(!auth.ok())fail(role.key+' Supabase login rejected: HTTP '+auth.status());
  const payload=await auth.json();
  if(!payload?.user?.id||String(payload.user.email||'').toLowerCase()!==email.toLowerCase())fail(role.key+' login did not return the configured authenticated account.');
@@ -86,8 +86,10 @@ async function captureLesson(role,session,width){
  if(role.key==='admin'&&width===390){
   const mushaf=page.locator('.live-mushaf-sheet');
   await mushaf.waitFor({state:'attached',timeout:15000});
-  if(!/قراءة فقط|read only/i.test(await mushaf.innerText()))fail('Admin Mushaf panel is not labelled read-only.');
-  await mushaf.locator('summary').click();
+  if(!(await mushaf.evaluate(element=>element.open)))await mushaf.locator('summary').click();
+  const readOnlyHeading=mushaf.locator('.live-mushaf-header h2');
+  await readOnlyHeading.waitFor({state:'visible',timeout:10000});
+  if(!/قراءة فقط|read only/i.test(await readOnlyHeading.innerText()))fail('Admin Mushaf panel is not labelled read-only when opened.');
   const canvas=mushaf.locator('canvas');
   await canvas.waitFor({state:'visible',timeout:20000});
   await page.waitForFunction(()=>{

@@ -66,6 +66,7 @@ test('WIRD-067 keeps typography component-owned and wires the automated axe gate
   assert.match(design,/Typography remains component-owned/,'the shared design system documents component-owned typography');
   for(const token of ['--wird-font-xs:12px','--wird-font-sm:12px','--wird-font-md:12px','--wird-font-lg:14px','--wird-font-xl:21px','--wird-font-2xl:26px'])assert.ok(design.includes(token),'missing typography token '+token);
   assert.ok(nusukTheme.includes('#root .app-shell small{font-size:12px!important;line-height:1.4!important}'),'all small text inside the authenticated shell inherits the shared 12px readability floor');
+  assert.ok(main.includes("color:'var(--card-text,#263b34)'"),'admin release badge uses the contrast-safe theme foreground in both light and dark modes');
   assert.ok(axeScript.includes("return Boolean(link&&link.media==='all'&&link.sheet)"),'the axe audit waits for the route-only Nusuk stylesheet to load on every role');
   assert.ok(axeScript.includes('document.getAnimations({subtree:true})') && axeScript.includes('animation.finished.catch(()=>undefined)') && axeScript.includes('await waitForVisualAnimations(page)'), 'the axe audit waits for finite route/drawer/sheet animations so transient opacity does not distort WCAG contrast');
   assert.doesNotMatch(axeScript,/compact-focus|captionColor|linear-gradient/,'accessibility must not depend on a role-specific dashboard card or fixed theme color');

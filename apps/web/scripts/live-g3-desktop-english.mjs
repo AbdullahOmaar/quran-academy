@@ -124,7 +124,7 @@ async function login(role) {
         !formState.passwordValuePresent || formState.submitDisabled) {
       throw new Error(role.key + ' login form was not ready for submission: ' + JSON.stringify(formState));
     }
-    const authResponse = await waitForSupabaseAuthSuccess(page,()=>submitButton.click(),{role:role.key,timeoutMs:30000,maxAttempts:3});
+    const authResponse = await waitForSupabaseAuthSuccess(page,()=>submitButton.click(),{role:role.key,timeoutMs:30000,maxAttempts:5});
     if (!authResponse) {
       const currentRoute = new URL(page.url()).pathname;
       const demoIdentity = await page.evaluate(() => { try { return JSON.parse(sessionStorage.getItem('ward-user') || 'null'); } catch { return null; } });

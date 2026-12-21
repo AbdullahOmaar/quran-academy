@@ -261,11 +261,12 @@ test('Nusuk role visual matrix audits both themes, every role route, and readabl
  assert.match(matrix,/LIVE_DEMO_\$\{role\.key\.toUpperCase\(\)\}_EMAIL/);
  assert.match(matrix,/waitForSupabaseAuthSuccess/);
  const authRetry=readFileSync(new URL('live-auth-retry.mjs',import.meta.url),'utf8');
- assert.match(authRetry,/if \(status === 200\) return response/);
- assert.match(authRetry,/status >= 500 && status <= 599 && attempt < maxAttempts/);
- assert.match(authRetry,/maxAttempts = 3/);
- assert.match(authRetry,/request\.failure\(\)/);
- assert.match(authRetry,/isTransientNetworkFailure/);
+ assert.ok(authRetry.includes('Observe exactly one password grant'));
+ assert.ok(authRetry.includes('if (status === 200) return response;'));
+ assert.ok(authRetry.includes('password grant was not retried'));
+ assert.ok(authRetry.includes('request.failure()'));
+ assert.ok(!authRetry.includes('status >= 500 && status <= 599 && attempt < maxAttempts'));
+ assert.ok(!authRetry.includes('maxAttempts') && !authRetry.includes('isTransientNetworkFailure') && !authRetry.includes('retryDelayMs'));
  assert.match(matrix,/authUser\?\.id/);
  assert.match(matrix,/mode:'authenticated_supabase'/);
  assert.match(matrix,/authentication:'authenticated_supabase'/);
@@ -375,6 +376,14 @@ test('trusted offline-operation kick allows the exact PR preview origin without 
   assert.match(triggerOfflineOperations, /OS207_WORKER_SECRET/)
   assert.doesNotMatch(triggerOfflineOperations, /"Access-Control-Allow-Origin":\s*"\*"/)
 })
+
+test('admin Mushaf live proof opens the collapsed sheet before asserting its read-only heading', () => {
+  const openSheet = liveLessonAssessment.indexOf("if(!(await mushaf.evaluate(element=>element.open)))await mushaf.locator('summary').click();");
+  const readOnlyHeading = liveLessonAssessment.indexOf("await readOnlyHeading.waitFor({state:'visible',timeout:10000});");
+  const labelAssertion = liveLessonAssessment.indexOf("if(!/قراءة فقط|read only/i.test(await readOnlyHeading.innerText()))");
+  assert.ok(openSheet >= 0 && readOnlyHeading > openSheet && labelAssertion > readOnlyHeading,
+    'read-only label must be checked on the visible sheet content, not innerText of a closed details element');
+});
 
 test('live Mushaf captures each authenticated role sessions snapshot during the single workspace refresh', () => {
   assert.match(liveMushaf, /const sessionsPromise = page\.waitForResponse/)

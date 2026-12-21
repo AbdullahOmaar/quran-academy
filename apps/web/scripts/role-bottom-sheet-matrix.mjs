@@ -42,7 +42,7 @@ async function login(page,role){
   page.on('request',request=>{if(request.url().includes('/auth/v1/token')&&request.method()==='POST')authRequests.push(request.url().split('?')[0])});
   page.on('response',response=>{if(response.url().includes('/auth/v1/token'))authResponses.push({status:response.status(),url:response.url().split('?')[0]})});
   page.on('requestfailed',request=>{if(request.url().includes('/auth/v1/token'))failedAuthRequests.push(request.failure()?.errorText||'request failed')});
-  const authResponse=await waitForSupabaseAuthSuccess(page,()=>page.locator('.login-card').evaluate(form=>form.requestSubmit()),{role:role.key,timeoutMs:30000,maxAttempts:3});
+  const authResponse=await waitForSupabaseAuthSuccess(page,()=>page.locator('.login-card').evaluate(form=>form.requestSubmit()),{role:role.key,timeoutMs:30000,maxAttempts:5});
   if(!authResponse)throw new Error(role.key+' Supabase Auth response timed out: '+JSON.stringify({authRequests,authResponses,failedAuthRequests}));
   if(authResponse.status()!==200)throw new Error(role.key+' Supabase Auth returned HTTP '+authResponse.status()+'; credentials are not logged.');
   const auth=await authResponse.json();

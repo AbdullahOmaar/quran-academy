@@ -144,3 +144,39 @@ Latest exact-head run `49864120735` passed the 390px axe audit, profile/shell ge
 - The candidate preview accessibility artifact `responsive-profile-visual-proof` showed the student/base route had three serious color-contrast nodes: `.compact-focus-line > span:nth-child(2)` at 4.46:1 (#73787b on white), plus the third `.compact-stats` caption at 4.39:1 (#65756c on #f5f3f0; reported through two selectors). Student drawer, teacher base/drawer and admin base/drawer had no axe violations; no visible text fell below 12px.
 - The rendered nodes are inside the internal app shell and use component-owned light-theme captions. The existing contrast selector group was losing to more specific internal theme rules. Increase that group's specificity with the stable `#root .app-shell` scope; retain the already-selected AA-safe #52645a foreground and leave dark mode and the public landing untouched.
 - Acceptance: rerun `accessibility-axe-390.mjs` on the exact PR preview; all student/teacher/admin base and drawer states must pass WCAG 2.1 A/AA and the 12px floor. Preserve the existing contrast test and add explicit contract coverage for both student nodes.
+
+## Seventh corrective pass — admin release badge contrast (2026-12-21, exact head 7e876349)
+
+The full 390px axe gate on exact head `7e87634907408e83d38d9372b2b8ce743f39b128` failed only at the admin/base release badge:
+- Selector: `aside[aria-label="حالة الإصدار"]`
+- Foreground/background: `#748078` on `#fffefa`
+- Measured contrast: `4.07:1`; required WCAG AA normal-text contrast: `4.5:1`.
+
+The badge used `--ui-muted`, which intentionally remains a subdued card-caption token but does not have enough contrast for this fixed 12px release-status text. This is a component-specific source issue, not a reason to relax the axe threshold.
+
+### Narrow source correction
+- Change only the release badge foreground to the existing theme-aware `--card-text` token (light: `#263b34`; dark: `#edf1e9`). This preserves dark-mode legibility and keeps the Nusuk visual system.
+- Extend the existing WIRD-067 source contract to pin the badge to that contrast-safe token.
+- No global typography/color changes, no axe exclusions, no threshold changes, no screenshot changes, no retry changes.
+
+### Acceptance
+Rerun the complete build workflow including all six role/drawer axe states at 390px and the independent live-production role matrix. Do not merge until every required gate is green on the same SHA. The two-account Mushaf sync remains unproven until a real independent-session proof runs; the missing `LIVE_DEMO_MUSHAF_SESSION_ID` remains explicit debt.
+
+### Contract-test correction on follow-up head cbe603bc
+The source color correction was applied, but the new source-contract assertion initially used a regular-expression escape that did not match the literal TSX string. The existing test correctly failed rather than silently passing. Replace only that assertion with an exact source-string inclusion check; keep the color implementation and every runtime acceptance gate unchanged. Rerun the complete validation/build/live workflow on the resulting exact head.
+
+## Tenth corrective pass — remove transformed route containing block for chat and gate sign-in on boot completion (2026-12-21, exact parent head 4cc57896)
+
+The live 390px geometry on the previous head was being compensated with a fixed `+13px` offset. Source inspection identified the actual containing-block cause: the fixed chat composer is nested under `.route-transition`, whose Nusuk entry animation applies `transform`. A transformed ancestor becomes the containing block for `position:fixed`, so the composer no longer anchors to the viewport/navigation edge. The existing chat override disabled `.dashboard-content` animation but left `.route-transition` transformed.
+
+The earlier live class proof also showed a password grant could be initiated while `.academy-loader.visible` was still covering the login route during `restoreAcademySession`. The Auth helper now waits for that explicit boot state before submitting, while retaining one password grant and the unchanged 30-second response timeout.
+
+### Narrow source corrections
+- Remove the compensating `+13px` offset; restore the semantic `bottom:var(--wird-bottom-nav-height,68px)` positioning.
+- Extend the existing form/Mushaf transformed-ancestor safeguard to `.chat-workspace`, disabling both dashboard and `.route-transition` animation/transform only on chat pages.
+- Record computed `.route-transition` transform, composer bottom, navigation height and viewport height in the live role matrix; require the route transform to be `none` and keep the exact navigation-clearance acceptance window.
+- Make the shared Auth helper wait for `.academy-loader` to become hidden before submitting; do not add retries, increase Auth timeout, or change role/data assertions.
+- Update smoke and source-contract tests to pin the root-cause correction.
+
+### Acceptance and outstanding service dependency
+Rerun validate/build/Live QA/GitGuardian on the exact new SHA. Supabase Auth 500/504 caused by `context deadline exceeded` and internal Postgres `dial tcp [::1]:5432: operation was canceled` remain external service errors; they must still fail the gate if repeated. The live Mushaf two-account proof remains unverified unless `LIVE_DEMO_MUSHAF_SESSION_ID` is supplied and the independent session test actually passes.

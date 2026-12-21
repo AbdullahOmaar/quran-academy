@@ -53,7 +53,7 @@ async function login(page,role,siteOrigin){
   const form=card instanceof HTMLFormElement?card:card.querySelector('form');
   if(!(form instanceof HTMLFormElement))throw new Error('Authenticated Nusuk login form was not found.');
   form.requestSubmit();
- }),{role:role.key,timeoutMs:30000,maxAttempts:3});
+ }),{role:role.key,timeoutMs:30000,maxAttempts:5});
  page.off('request',onRequest);
  page.off('response',onResponse);
  page.off('requestfailed',onFailed);

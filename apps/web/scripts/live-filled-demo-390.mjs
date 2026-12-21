@@ -129,7 +129,7 @@ async function loginWithOwnerCredentials(role){
   const form=card instanceof HTMLFormElement?card:card.querySelector('form');
   if(!(form instanceof HTMLFormElement))throw new Error('Authenticated login form was not found.');
   form.requestSubmit();
- }),{role:role.key,timeoutMs:30000,maxAttempts:3});
+ }),{role:role.key,timeoutMs:30000,maxAttempts:5});
  page.off('request',onRequest);
  page.off('requestfailed',onRequestFailed);
  if(!authResponse){
@@ -156,7 +156,7 @@ async function loginWithOwnerCredentials(role){
  await page.waitForFunction(()=>!!document.querySelector('.app-topbar .top-actions'),{timeout:15000});
   // Capture the authenticated dashboard only after its workspace snapshot has settled.
   await page.locator('.workspace-state').waitFor({state:'visible',timeout:15000}).catch(()=>{});
-  await page.waitForFunction(()=>{const state=document.querySelector('.workspace-state');return !state||state.classList.contains('is-error')||getComputedStyle(state).display==='none'||getComputedStyle(state).visibility==='hidden'},{timeout:60000});
+  await page.waitForFunction(()=>{const state=document.querySelector('.workspace-state');return !state||state.classList.contains('is-error')||getComputedStyle(state).display==='none'||getComputedStyle(state).visibility==='hidden'},null,{timeout:60000});
   const workspaceError=await page.locator('.workspace-state.is-error').innerText().catch(()=>'');
   if(workspaceError)throw new Error(role.key+' authenticated workspace failed before dashboard capture: '+workspaceError.replace(/\s+/g,' ').slice(0,400));
  return {id:authUser.id,demo:false,role:role.key};
