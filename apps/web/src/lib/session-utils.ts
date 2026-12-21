@@ -62,7 +62,11 @@ export function meetingStateLabel(session:SessionRecord,verification:MeetingVeri
 export function canJoinSession(session:SessionRecord,verification:MeetingVerificationState){return (session.mode==='online'||session.mode==='hybrid')&&(session.status==='planned'||session.status==='active')&&verification.verified&&verification.provider===session.meetingProvider&&Boolean(verification.joinUrl)&&isValidMeetingUrl(verification.joinUrl||'',session.meetingProvider)}
 export function sessionModeLabel(mode:SessionRecord['mode']){const labels=readLanguage()==='en'?{online:'Online',hybrid:'Hybrid',in_person:'In person'}:{online:'أونلاين',hybrid:'هجين',in_person:'حضوري'};return labels[mode]??labels.in_person}
 export function safeSessionText(value:unknown,fallback:string){
- const text=typeof value==='string'?value.trim():'';
+ const raw=typeof value==='string'?value.trim():'';
+ if(!raw)return fallback;
+ // Some imported/demo rows accidentally append the database UUID to the visible title.
+ // Keep the human title, never expose the implementation identifier in cards or calendars.
+ const text=raw.replace(/\s*[—–|·-]\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,'').trim();
  if(!text)return fallback;
  if(readLanguage()!=='en'||!/[\\u0600-\\u06FF]/u.test(text))return text;
  const english:Record<string,string>={

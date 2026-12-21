@@ -55,3 +55,36 @@ All authenticated internal screens and states for student, teacher, and admin:
 - No public landing or package values change.
 - No schema/data/secret/deployment configuration changes.
 - CI/build/deploy/live verification are separately evidenced; skipped/blocked checks are never called passed.
+
+
+## Evidence review — 2026-12-21 post-merge capture
+
+The PR #322 candidate matrix was captured at 390px and 1440px for student, teacher, and admin, in light and dark themes. It is a diagnostic comparison, not a completed redesign: PR #322 changed only this workflow and this plan document, so the PR candidate UI is expected to match the production baseline.
+
+Confirmed visual defects from the 390px side-by-side captures:
+- Student light mode: dark charcoal app bar despite light theme; yellow/beige page surface unlike the clean Nusuk light surface; oversized welcome heading; daily-Wird card uses three tall empty mini-cards with repeated empty copy.
+- Teacher light mode: session titles visibly include long UUID suffixes, creating noisy rows and forcing titles to wrap; repeated session cards dominate the viewport.
+- Admin and other role screens require the full matrix review before claiming parity; no blanket match claim is permitted.
+- The light/dark theme matrix and Bottom Sheet audit passed technically, but that means the layouts were measurable and the sheets stayed above the nav — not that the visual design was approved or matched.
+
+## Actual UI correction batch (this branch)
+
+This follow-up branch is permitted only because PR #322 is merged and closed; it is still the same owner-directed UI/UX-only task, not feature development. The first correction batch:
+- Keep the light workspace's measured warm Nusuk shell and charcoal app bar; normalize card surfaces and spacing without departing from the official reference contract.
+- Replace repeated per-track empty Wird helper copy with one concise empty state; keep three track counts compact.
+- Strip trailing database UUIDs from visible session titles while retaining the actual session IDs in data/actions.
+- Keep the landing page, plans/prices, Supabase schema/data, secrets, and live class lifecycle untouched.
+
+## Required acceptance before calling the UI review complete
+- Compare actual post-change candidate screenshots against Nusuk at 390px and 1440px, all three roles, light and dark; visually inspect the side-by-side files rather than relying only on a green script result.
+- Confirm the Nusuk light shell/app-bar measurements; confirm daily-Wird emptiness is compact; confirm no session UUID appears in student/teacher/admin visible titles.
+- Verify all shared Bottom Sheets remain scrollable and end above the persistent bottom navigation; verify the chat composer remains fixed and unobstructed.
+- Verify profile/drawer, Mushaf opening/page turn, role navigation, dynamic admin-managed packages, and triple quick sign-in.
+- Confirm no public landing changes and no raw errors for dormant features.
+- Record any failed or skipped checks explicitly. The two owner-provided session IDs remain owner-blocked by exact name and are not to be fabricated.
+
+
+## Live QA correction notes
+
+- The first candidate parity run correctly failed because the initial light-shell change moved the shell and app bar away from the measured Nusuk contract. The check was not weakened. The candidate now restores the reference's warm light shell, charcoal app bar, and gold controls while retaining the compact daily-Wird and neutral card work.
+- Code review found the UUID-suffix regular expression had double-escaped whitespace tokens. Corrected the source regex to use real whitespace matching; this is required for the visible title cleanup to work.

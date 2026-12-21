@@ -201,3 +201,54 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
 /* WIRD-067 follow-up: explicit AA-safe text colors on the light Nusuk surface. */
 :root:not([data-theme="dark"]) #root .app-shell :is(.eyebrow,.compact-heading .eyebrow,.dash-title .eyebrow){color:#694923!important}
 :root:not([data-theme="dark"]) #root .app-shell .teacher-stable-link{color:#286665!important}
+
+
+/* UI/UX rework 2026-12-21 — internal workspace light surfaces and compact dashboard rhythm.
+   Public landing styles are intentionally out of scope. */
+:root:not([data-theme="dark"]) #root .app-shell{
+  --card-bg:#fff;
+  --card-bg-raised:#f7f5f0;
+  --card-border:#e8e2d8;
+  --card-text:#252729;
+  --card-muted:#625f59;
+  --card-soft:#f7f5f0;
+  --card-hover:#f0ece4;
+  --wird-page:#feedcd;
+  --wird-surface:#fff;
+  --wird-raised:#f7f5f0;
+  --wird-muted:#625f59;
+  --wird-border:#e8e2d8;
+  --wird-soft:#f7f5f0;
+  background:#feedcd!important;
+  color:#252729!important;
+}
+:root:not([data-theme="dark"]):has(.app-shell) body{background:#feedcd!important}
+:root:not([data-theme="dark"]) #root .app-shell .app-topbar{
+  background:#1a1d22!important;
+  border-bottom:1px solid #34383d!important;
+  color:#f8f6f0!important;
+  box-shadow:none!important;
+}
+:root:not([data-theme="dark"]) #root .app-shell .app-topbar .top-avatar-button{
+  background:#2a2b2d!important;
+  border-color:#b49264!important;
+}
+:root:not([data-theme="dark"]) #root .app-shell .app-topbar :is(.top-translate-toggle,.notification-wrap .top-icon){color:#b49264!important}
+:root:not([data-theme="dark"]) #root .app-shell .notification-wrap .notification-dot{box-shadow:0 0 0 2px #fff!important}
+:root:not([data-theme="dark"]) #root .app-shell :is(.topbar-greeting,.app-topbar .topbar-username){color:#f8f6f0!important}
+:root:not([data-theme="dark"]) #root .app-shell .top-date{color:#c8cbcc!important}
+:root:not([data-theme="dark"]) #root .app-shell .notification-wrap .notification-dot{box-shadow:0 0 0 2px #1a1d22!important}
+:root:not([data-theme="dark"]) #root .app-shell .compact-heading h1,
+:root:not([data-theme="dark"]) #root .app-shell .dash-title h1{font-size:28px!important;line-height:1.25!important}
+:root:not([data-theme="dark"]) #root .app-shell .compact-card-head h2{font-size:20px!important;line-height:1.35!important}
+#root .app-shell .compact-stats.daily-wird-stats{gap:8px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#root .app-shell .daily-wird-stats article{min-width:0;padding:10px 8px!important;gap:4px!important;border-radius:12px!important;text-align:start}
+#root .app-shell .daily-wird-stats article>small:first-child{font-size:12px!important;font-weight:600!important}
+#root .app-shell .daily-wird-stats article>b{font-size:19px!important;line-height:1.1!important}
+#root .app-shell .daily-wird-stats article>small:last-child{font-size:11px!important;line-height:1.35!important;overflow-wrap:anywhere}
+#root .app-shell .daily-wird-empty{margin:10px 2px 0!important;font-size:12px!important;line-height:1.5!important;color:var(--card-muted)!important}
+@media(max-width:520px){
+  #root .app-shell .compact-heading h1,#root .app-shell .dash-title h1{font-size:28px!important}
+  #root .app-shell .daily-wird-stats article{padding:9px 7px!important}
+  #root .app-shell .daily-wird-stats article>small:last-child{font-size:10px!important}
+}
