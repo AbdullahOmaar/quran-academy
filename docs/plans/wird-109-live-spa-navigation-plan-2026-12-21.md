@@ -112,3 +112,8 @@
 - Root cause: the fixed Mushaf sheet was inside `.dashboard-content`/`.route-transition`, whose `ward-route-enter` transform establishes a containing block for `position:fixed`. The previous transform reset covered form disclosures only, not `.lesson-bottom-sheet`.
 - Fix: while `.lesson-bottom-sheet[open]`, disable animation and transform on the dashboard and route-transition ancestors, exactly as for form sheets. This makes the reader sheet's existing bottom offset resolve to the viewport and keep it above the nav; no size limit or acceptance threshold is relaxed.
 - Corrected the geometry calculation to count only canvas area actually visible inside the sheet and above the bottom nav. The 390px screenshot remains viewport-only.
+
+
+## WIRD-068 budget-preserving CSS consolidation
+- The first viewport fix added a duplicate ancestor-reset block and pushed initial CSS gzip to 40,680 bytes, 30 bytes over the fixed 40,650-byte WIRD-068 budget. No budget threshold was raised.
+- Consolidated form and Mushaf sheet selectors into one `:has()` selector list sharing the same animation/transform declarations, removing the duplicate rule while retaining both viewport-containing-block fixes. Updated the source contract to assert the combined selectors.
