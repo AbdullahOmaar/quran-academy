@@ -130,6 +130,8 @@ for(const viewport of viewports){
     await page.getByRole('button',{name:/تقييم|Assess/}).click();
     const editor=page.locator('details.form-disclosure[data-os223-presentation="sheet"]').filter({has:page.locator('summary').getByText(/تقييم|Assess/)}).first();
     await editor.waitFor({state:'visible',timeout:6000});
+    const editorHandle=await editor.elementHandle();
+    await page.waitForFunction(el=>Boolean(el?.isConnected&&el.getAnimations({subtree:true}).every(animation=>animation.playState!=='running')),editorHandle,{timeout:12000});
     const metrics=await editor.evaluate(el=>{
      const form=el.querySelector('form'),surface=form?.parentElement?.classList.contains('panel')?form.parentElement:form;
      const nav=document.querySelector('.mobile-bottom-nav'),nr=nav?.getBoundingClientRect(),sr=surface?.getBoundingClientRect(),rr=el.getBoundingClientRect();
