@@ -38,16 +38,14 @@ try{
  await sheet.locator(':scope > summary').click()
  await page.waitForFunction(el=>el.open&&Boolean(el.dataset.os223Presentation),await sheet.elementHandle())
  await page.screenshot({path:path.join(out,'student-postponement-sheet-open-390px.png'),fullPage:false})
- // Wait for the 340ms sheet-rise animation and fractional nav clearance before asserting final viewport geometry.
- await page.waitForFunction(el=>{
-  const form=el.querySelector(':scope > form'),nav=document.querySelector('.mobile-bottom-nav')
-  if(!form||!nav)return false
-  const sheetBottom=el.getBoundingClientRect().bottom,navTop=nav.getBoundingClientRect().top,formBottom=form.getBoundingClientRect().bottom
-  return Math.abs(sheetBottom-navTop)<=2&&formBottom<=navTop-2
- },await sheet.elementHandle(),{timeout:5000})
+ // Wait for the sheet-rise animation to finish, then inspect actual geometry instead of
+ // hiding a positioning defect behind a timeout-only failure.
+ await page.waitForFunction(el=>el.getAnimations().every(animation=>animation.playState!=='running'),await sheet.elementHandle(),{timeout:5000})
+ await page.waitForTimeout(100)
+ await page.screenshot({path:path.join(out,'student-postponement-sheet-settled-390px.png'),fullPage:false})
  const geometry=await sheet.evaluate(node=>{
   const r=node.getBoundingClientRect(),form=node.querySelector(':scope > form'),fr=form?.getBoundingClientRect(),nav=document.querySelector('.mobile-bottom-nav')?.getBoundingClientRect()
-  return {presentation:node.dataset.os223Presentation,overlay:{left:r.left,right:r.right,top:r.top,bottom:r.bottom},form:fr?{left:fr.left,right:fr.right,top:fr.top,bottom:fr.bottom,scrollHeight:form.scrollHeight,clientHeight:form.clientHeight,overflowY:getComputedStyle(form).overflowY}:null,bottomNavTop:nav?.top}
+  return {presentation:node.dataset.os223Presentation,overlay:{left:r.left,right:r.right,top:r.top,bottom:r.bottom,position:getComputedStyle(node).position,transform:getComputedStyle(node).transform,animation:getComputedStyle(node).animationName},form:fr?{left:fr.left,right:fr.right,top:fr.top,bottom:fr.bottom,scrollHeight:form.scrollHeight,clientHeight:form.clientHeight,overflowY:getComputedStyle(form).overflowY}:null,bottomNavTop:nav?.top,formToNavGap:fr&&nav?nav.top-fr.bottom:null}
  })
  if(!geometry.form||Math.abs(geometry.form.left)>1||Math.abs(geometry.form.right-390)>1)throw new Error('Student postponement form is not full width: '+JSON.stringify(geometry))
  if(geometry.presentation==='sheet'&&(geometry.bottomNavTop===undefined||Math.abs(geometry.overlay.bottom-geometry.bottomNavTop)>2||geometry.form.bottom>geometry.bottomNavTop-2||geometry.form.overflowY!=='auto'))throw new Error('Student postponement Bottom Sheet is not anchored above the persistent nav with internal scroll: '+JSON.stringify(geometry))
@@ -66,7 +64,7 @@ try{
  await assert390('Admin postponement queue')
  await page.screenshot({path:path.join(out,'admin-postponement-queue-390px.png'),fullPage:false})
  if(runtimeErrors.length)throw new Error('Browser runtime errors: '+runtimeErrors.join(' | '))
- fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'passed_fixture',origin,viewport:390,evidence,screenshots:['student-postponement-sheet-open-390px.png','student-postponement-sheet-390px.png','admin-postponement-queue-390px.png'],runtimeErrors,note:'Local demo role fixture only. Database persistence and authenticated two-account proof are recorded separately.'},null,2))
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'passed_fixture',origin,viewport:390,evidence,screenshots:['student-postponement-sheet-open-390px.png','student-postponement-sheet-settled-390px.png','student-postponement-sheet-390px.png','admin-postponement-queue-390px.png'],runtimeErrors,note:'Local demo role fixture only. Database persistence and authenticated two-account proof are recorded separately.'},null,2))
  console.log('P-3A-12 CHANGED-SCREEN 390px FIXTURE PASS',JSON.stringify(evidence))
 }catch(error){
  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed_fixture',origin,viewport:390,evidence,error:String(error?.message||error),runtimeErrors},null,2))
