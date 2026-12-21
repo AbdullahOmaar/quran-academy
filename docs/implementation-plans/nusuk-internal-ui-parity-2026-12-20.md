@@ -243,3 +243,10 @@ The source-contract test correctly caught one remaining one-pixel threshold in t
 **Exact CI evidence on `1deaf88c2c3e487b412d1ad4432ef35661825c88`:** the locale contract still required the former generic `تقييم / Assess` action, while the new dedicated page intentionally exposes the clearer `تقييم طالب / Assess student` action and `تقييم طالب بعد الحصة / Post-class student assessment` heading. The initial JS bundle exceeded its hard gzip budget by 16 bytes (`210016` vs `210000`).
 
 **Correction:** update the localization contract to require the new bilingual entry action and page heading. Remove the assessment page's nonessential eyebrow and descriptive sentence; retain its accessible H1 and the 100vh page minimum. This preserves the crowded-page behavior while restoring bundle-budget headroom without changing the limit.
+
+
+## WIRD-083 — use the page's native heading instead of incomplete PageTitle props (2026-12-21)
+
+**Exact TypeScript build failure on `f4627cb5b99df3868c7a9826a852a7dd79f904e2`:** `PageTitle` requires `eyebrow`, `title`, and `desc`; removing the nonessential props to recover initial-JS budget left only `title` and correctly failed TS2739.
+
+**Correction:** render the same bilingual accessible page heading as a native `h1` inside the dedicated page section. Preserve the 100vh page minimum and the full content form; this avoids the unused eyebrow/description bytes and keeps the strict TypeScript and bundle budgets intact.
