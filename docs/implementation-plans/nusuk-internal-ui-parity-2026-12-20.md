@@ -236,3 +236,10 @@ The source-contract test correctly caught one remaining one-pixel threshold in t
 **Exact CI evidence on `61c81c47dd88a32123af38d09bc9409698ec13a4`:** validation still expected the old teacher-assessment portal Bottom Sheet; the new full-page assessment correctly invalidated that stale assertion. The application build also exceeded the 210000-byte initial JavaScript gzip budget by 86 bytes (`210086`).
 
 **Correction:** update the smoke source contract to explicitly require the dedicated `.assessment-editor-page`, its post-class heading and `تقييم طالب` entry action, while retaining the minimum count of closed-by-default disclosures and Bottom Sheet style contracts for the remaining forms. Reduce page-only inline layout to `minHeight: 100vh`, which is the only geometry requirement in the journey and avoids unnecessary initial-JS bytes. Keep the bundle limits unchanged.
+
+
+## WIRD-082 — align the teacher assessment locale contract and trim initial JS headroom (2026-12-21)
+
+**Exact CI evidence on `1deaf88c2c3e487b412d1ad4432ef35661825c88`:** the locale contract still required the former generic `تقييم / Assess` action, while the new dedicated page intentionally exposes the clearer `تقييم طالب / Assess student` action and `تقييم طالب بعد الحصة / Post-class student assessment` heading. The initial JS bundle exceeded its hard gzip budget by 16 bytes (`210016` vs `210000`).
+
+**Correction:** update the localization contract to require the new bilingual entry action and page heading. Remove the assessment page's nonessential eyebrow and descriptive sentence; retain its accessible H1 and the 100vh page minimum. This preserves the crowded-page behavior while restoring bundle-budget headroom without changing the limit.
