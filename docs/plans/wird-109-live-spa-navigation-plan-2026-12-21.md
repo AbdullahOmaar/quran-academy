@@ -99,3 +99,9 @@
 - The local role and Nusuk matrices now treat a hidden `.workspace-state` as settled, but the authenticated class scheduler and read-only lesson verifier had the same stale `return !state` assumption. The app keeps this node mounted while hiding it after refresh.
 - Updated both live scripts to accept absent or visually hidden workspace state (`display:none`, `visibility:hidden`, or `opacity:0`) and continue to throw on `.is-error`. The 60-second refresh timeout, authenticated identity checks, RLS readbacks, worker receipt checks, and same-word sync requirements remain unchanged.
 - Extended the live role contract to cover both authenticated scripts.
+
+
+## Critical Mushaf proof — true 390px viewport visibility
+- The local lesson visual test had proved Quran.ws page ink and word hitpoints, but its screenshot used `fullPage:true`. That produced a tall page capture which can show a fixed reader below the fold and is not proof that a phone user sees it when the sheet opens.
+- Tightened the acceptance check: measure the open sheet, canvas and persistent bottom-nav rectangles in the actual 390x844 viewport; require at least 200px of visible canvas, no canvas/nav overlap, and the sheet to end above the nav. Capture `admin-mushaf-hafs-page-390.png` with `fullPage:false` so it is a valid mobile viewport screenshot.
+- This does not change the UI or weaken the test. If the current sheet geometry fails, adjust the reader presentation itself rather than accepting a full-page-only screenshot.
