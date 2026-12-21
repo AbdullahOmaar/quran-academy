@@ -385,7 +385,7 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
         <span aria-live="polite">{uiText('صفحة','Page')} {pageNumber} / 604</span>
         <button type="button" disabled={!canNavigatePages || pageNumber >= 604 || loadingPage} onClick={() => void turnPage(1)}>{uiText('التالية','Next')}</button>
       </nav>
-      {role !== 'teacher' && <p className="live-mushaf-current" aria-live="polite">{uiText('أنت تتابع موضع معلمك مباشرة.','You are following your teacher’s position live.')}{currentWordText ? ` ${currentWordText}` : ''}</p>}
+      {role !== 'teacher' && <p className="live-mushaf-current" aria-live="polite">{role === 'admin' ? uiText('معاينة إدارية للموضع المحفوظ.','Admin preview of the saved reading position.') : uiText('أنت تتابع موضع معلمك مباشرة.','You are following your teacher’s position live.')}{currentWordText ? ` ${currentWordText}` : ''}</p>}
       <div className="live-mushaf-canvas-stage" ref={stageRef} data-page={pageNumber} role="group" tabIndex={0} aria-label={uiText(`صفحة المصحف ${pageNumber} برواية حفص`, `Hafs Mushaf page ${pageNumber}`)} aria-describedby="live-mushaf-keyboard-help" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home End Enter Space" onKeyDown={onCanvasKeyDown}>
         <canvas ref={canvasRef} role="img" data-page-number={pageNumber} data-selected-word-id={selectedWordId} aria-label={uiText(`صفحة المصحف ${pageNumber} برواية حفص`,`Hafs Mushaf page ${pageNumber}`)} onPointerDown={onCanvasPointerDown} />
         {(!pageLoaded || loadingPage) && <div className="live-mushaf-loading" role="status">{uiText('جارٍ تحميل الصفحة…','Loading page…')}</div>}
