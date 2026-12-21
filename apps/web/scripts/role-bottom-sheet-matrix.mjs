@@ -2,7 +2,6 @@ import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
-import { clickSpaAndWaitForURL } from './live-spa-navigation.mjs';
 
 const origin=process.env.VISUAL_BASE_URL||'http://127.0.0.1:4173';
 const out=path.resolve('artifacts/role-bottom-sheet-matrix');
@@ -60,7 +59,9 @@ async function login(page,role){
 }
 async function logout(page){
  await page.locator('.top-avatar-button').click();
- await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), url => url.pathname === '/login', { timeout: 15000 });
+ await page.locator('#academy-drawer .drawer-logout').waitFor({state:'visible',timeout:8000});
+ await page.locator('#academy-drawer .drawer-logout').click();
+ await page.waitForFunction(()=>window.location.pathname==='/login',null,{timeout:15000});
  await page.locator('.login-card').waitFor({state:'visible',timeout:10000});
 }
 for(const viewport of viewports){

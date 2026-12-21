@@ -2,7 +2,6 @@ import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
-import { clickSpaAndWaitForURL } from './live-spa-navigation.mjs';
 
 const origin = (process.env.VISUAL_BASE_URL || process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '');
 const output = path.resolve('artifacts/live-role-screen-matrix');
@@ -273,7 +272,8 @@ try {
         // actually available without widening the directory RPC or exposing PII.
       }
       await page.locator('.top-avatar-button').click();
-      await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), url => url.pathname === '/login', { timeout: 15000 });
+      await page.locator('#academy-drawer .drawer-logout').click();
+      await page.waitForURL(url => url.pathname === '/login', { timeout: 15000 });
       await context.close();
       console.log('PASS authenticated ' + role.key + ' at ' + viewport.name + ': ' + routes.length + ' destinations.');
     }

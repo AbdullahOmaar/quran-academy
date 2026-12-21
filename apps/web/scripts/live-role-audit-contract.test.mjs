@@ -4,6 +4,10 @@ import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const desktop = read('./live-g3-desktop-english.mjs');
+const spaNavigation = read('./live-spa-navigation.mjs');
+const nusukTheme = read('./live-nusuk-theme-matrix.mjs');
+const postponement = read('./live-postponement-390.mjs');
+const readiness = read('./live-production-readiness.mjs');
 const liveHome = read('./live-home-390.mjs');
 const workflow = read('../../../.github/workflows/live-production-role-mushaf.yml');
 const filledDemoWorkflow = read('../../../.github/workflows/live-filled-demo-390.yml');
@@ -147,4 +151,12 @@ test('transient Supabase identity reads retry; password-grant sign-in is never r
   assert.ok(syncClient.includes("if (profileError || !profile?.full_name)"));
   assert.ok(syncClient.includes("if (membershipError || !membership?.id || !membership.is_active)"));
   assert.ok(syncClient.includes("if (personError || !person?.id)"));
+});
+
+test('live SPA logout uses real pointer input and explicit same-document route waiting', () => {
+  includesAll(spaNavigation, ['target.waitFor({ state: \'visible\', timeout })', 'target.boundingBox()', 'page.waitForURL(predicate, { timeout })', 'page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)'], 'SPA navigation helper');
+  for (const [name, source] of Object.entries({ desktop, filledDemo, matrix, nusukTheme, bottomSheetMatrix, postponement, readiness })) {
+    assert.ok(source.includes('clickSpaAndWaitForURL'), name + ' must use the shared SPA logout helper');
+    assert.doesNotMatch(source, /drawer-logout['\"]\\)\\.click\\(/, name + ' must not auto-wait for a full document load on SPA logout');
+  }
 });

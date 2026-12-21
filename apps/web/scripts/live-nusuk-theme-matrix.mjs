@@ -2,7 +2,6 @@ import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
-import { clickSpaAndWaitForURL } from './live-spa-navigation.mjs';
 
 const baselineOrigin=(process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev').replace(/\/$/,'');
 const candidateOrigin=(process.env.VISUAL_BASE_URL||baselineOrigin).replace(/\/$/,'');
@@ -243,7 +242,8 @@ try{
     }
     for(const site of sites){
      await site.page.locator('.top-avatar-button').click();
-     await clickSpaAndWaitForURL(site.page, site.page.locator('#academy-drawer .drawer-logout'), url => url.pathname === '/login', { timeout: 15000 });
+     await site.page.locator('#academy-drawer .drawer-logout').click();
+     await site.page.waitForFunction(()=>window.location.pathname==='/login',null,{timeout:15000});
      await site.context.close();
     }
    }
