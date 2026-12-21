@@ -70,15 +70,21 @@ Confirmed visual defects from the 390px side-by-side captures:
 ## Actual UI correction batch (this branch)
 
 This follow-up branch is permitted only because PR #322 is merged and closed; it is still the same owner-directed UI/UX-only task, not feature development. The first correction batch:
-- Normalize internal light-mode surfaces to clean white/neutral surfaces and make the light app bar light; preserve dark theme.
+- Keep the light workspace's measured warm Nusuk shell and charcoal app bar; normalize card surfaces and spacing without departing from the official reference contract.
 - Replace repeated per-track empty Wird helper copy with one concise empty state; keep three track counts compact.
 - Strip trailing database UUIDs from visible session titles while retaining the actual session IDs in data/actions.
 - Keep the landing page, plans/prices, Supabase schema/data, secrets, and live class lifecycle untouched.
 
 ## Required acceptance before calling the UI review complete
 - Compare actual post-change candidate screenshots against Nusuk at 390px and 1440px, all three roles, light and dark; visually inspect the side-by-side files rather than relying only on a green script result.
-- Confirm the new light app bar and neutral page surface; confirm daily-Wird emptiness is compact; confirm no session UUID appears in student/teacher/admin visible titles.
+- Confirm the Nusuk light shell/app-bar measurements; confirm daily-Wird emptiness is compact; confirm no session UUID appears in student/teacher/admin visible titles.
 - Verify all shared Bottom Sheets remain scrollable and end above the persistent bottom navigation; verify the chat composer remains fixed and unobstructed.
 - Verify profile/drawer, Mushaf opening/page turn, role navigation, dynamic admin-managed packages, and triple quick sign-in.
 - Confirm no public landing changes and no raw errors for dormant features.
 - Record any failed or skipped checks explicitly. The two owner-provided session IDs remain owner-blocked by exact name and are not to be fabricated.
+
+
+## Live QA correction notes
+
+- The first candidate parity run correctly failed because the initial light-shell change moved the shell and app bar away from the measured Nusuk contract. The check was not weakened. The candidate now restores the reference's warm light shell, charcoal app bar, and gold controls while retaining the compact daily-Wird and neutral card work.
+- Code review found the UUID-suffix regular expression had double-escaped whitespace tokens. Corrected the source regex to use real whitespace matching; this is required for the visible title cleanup to work.
