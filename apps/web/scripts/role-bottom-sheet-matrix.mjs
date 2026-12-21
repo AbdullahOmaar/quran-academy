@@ -72,10 +72,11 @@ async function logout(page){
  await page.locator('.app-topbar').scrollIntoViewIfNeeded();
  await avatar.scrollIntoViewIfNeeded();
  const bounds=await avatar.boundingBox();
- if(!bounds||bounds.x<0||bounds.y<0||bounds.x+bounds.width>innerWidth||bounds.y+bounds.height>innerHeight){
+ const viewport=await page.evaluate(()=>({width:window.innerWidth,height:window.innerHeight}));
+ if(!bounds||bounds.x<0||bounds.y<0||bounds.x+bounds.width>viewport.width||bounds.y+bounds.height>viewport.height){
   const geometry=await page.evaluate(()=>{
    const el=document.querySelector('.top-avatar-button'),r=el?.getBoundingClientRect();
-   return {scrollX,scrollY,viewport:{width:innerWidth,height:innerHeight},avatar:r?{x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height}:null,appMain:document.querySelector('.app-main')?.scrollTop,dashboard:document.querySelector('.dashboard-content')?.scrollTop};
+   return {scrollX,scrollY,viewport:{width:window.innerWidth,height:window.innerHeight},avatar:r?{x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height}:null,appMain:document.querySelector('.app-main')?.scrollTop,dashboard:document.querySelector('.dashboard-content')?.scrollTop};
   });
   throw new Error('Topbar avatar remains outside the viewport after resetting app scroll roots: '+JSON.stringify(geometry));
  }
