@@ -993,6 +993,16 @@ export async function restoreAcademySession(): Promise<AcademyAuthIdentity | nul
   }
 }
 
+export async function clearAcademySessionForLocalDemo(): Promise<boolean> {
+  const config = readConfig()
+  if (!config) return true
+  const supabase = getClient(config)
+  const { error: signOutError } = await supabase.auth.signOut()
+  if (signOutError) return false
+  const { data, error: verifyError } = await supabase.auth.getSession()
+  return !verifyError && data.session === null
+}
+
 export async function signOutAcademy(): Promise<void> {
   const config = readConfig()
   if (!config) return
