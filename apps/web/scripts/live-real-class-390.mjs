@@ -37,17 +37,26 @@ async function login(role){
  // The workspace's authoritative directory RPC returns person_id and user_id together.
  // Match the exact authenticated subject; never assume the first visible student/teacher row is this account.
  const personPromise=role==='admin'?null:page.waitForResponse(r=>r.url().includes('/rest/v1/rpc/academy_visible_people')&&r.request().method()==='POST',{timeout:60000}).catch(()=>null);
- const authRequests=[],authResponses=[],failedAuthRequests=[],apiResponses=[];
- const onRequest=request=>{if(request.url().includes('/auth/v1/token')&&request.method()==='POST')authRequests.push(request.url().split('?')[0])};
- const onRequestFailed=request=>{if(request.url().includes('/auth/v1/token'))failedAuthRequests.push(request.failure()?.errorText||'request failed')};
+ const authRequests=[],authResponses=[],failedAuthRequests=[],apiRequests=[],apiResponses=[],failedApiRequests=[];
+ const pendingApiRequests=new Map();
+ const isIdentityApi=pathname=>['/rest/v1/profiles','/rest/v1/academy_memberships','/rest/v1/students','/rest/v1/teachers','/rest/v1/rpc/academy_visible_people'].some(prefix=>pathname.startsWith(prefix));
+ const onRequest=request=>{
+  const pathname=new URL(request.url()).pathname;
+  if(pathname.includes('/auth/v1/token')&&request.method()==='POST')authRequests.push(pathname);
+  else if(isIdentityApi(pathname)){const item={method:request.method(),path:pathname};apiRequests.push(item);pendingApiRequests.set(request,item);}
+ };
+ const onRequestFailed=request=>{
+  const pathname=new URL(request.url()).pathname;
+  if(pathname.includes('/auth/v1/token'))failedAuthRequests.push(request.failure()?.errorText||'request failed');
+  else if(isIdentityApi(pathname)){failedApiRequests.push({method:request.method(),path:pathname,failure:request.failure()?.errorText||'request failed'});pendingApiRequests.delete(request);}
+ };
  const onResponse=response=>{
   const pathname=new URL(response.url()).pathname;
   if(pathname.includes('/auth/v1/token'))authResponses.push({status:response.status(),path:pathname});
-  else if(['/rest/v1/profiles','/rest/v1/academy_memberships','/rest/v1/students','/rest/v1/teachers','/rest/v1/rpc/academy_visible_people'].some(prefix=>pathname.startsWith(prefix)))apiResponses.push({status:response.status(),path:pathname});
+  else if(isIdentityApi(pathname)){apiResponses.push({status:response.status(),path:pathname});pendingApiRequests.delete(response.request());}
  };
  page.on('request',onRequest);page.on('requestfailed',onRequestFailed);page.on('response',onResponse);
  const response=await waitForSupabaseAuthSuccess(page,()=>page.locator('.login-card').evaluate(card=>{const form=card instanceof HTMLFormElement?card:card.querySelector('form');if(!(form instanceof HTMLFormElement))throw new Error('Authenticated login form was not found.');form.requestSubmit()}),{role,timeoutMs:30000,maxAttempts:5});
- page.off('request',onRequest);page.off('requestfailed',onRequestFailed);page.off('response',onResponse);
  if(!response){
   const visibleError=await page.locator('.login-card .error-box').first().textContent().catch(()=>'');
   const formState=await page.locator('.login-card').evaluate(form=>({emailPresent:Boolean(form.querySelector('input[type="email"]')?.value),passwordPresent:Boolean(form.querySelector('input[type="password"]')?.value),submitDisabled:Boolean(form.querySelector('button[type="submit"]')?.disabled)}));
@@ -64,9 +73,10 @@ async function login(role){
    heading:document.querySelector('h1')?.textContent||'',
    body:document.body.innerText.slice(0,900)
   }));
-  throw new Error(role+' Supabase Auth returned HTTP '+response.status()+' for the expected user but did not route to '+expectedRoute+': '+JSON.stringify({...diagnostic,authResponses,apiResponses,pageErrors:errors[role]}));
+  throw new Error(role+' Supabase Auth returned HTTP '+response.status()+' for the expected user but did not route to '+expectedRoute+': '+JSON.stringify({...diagnostic,authRequests,authResponses,failedAuthRequests,apiRequests,apiResponses,failedApiRequests,pendingApiRequests:[...pendingApiRequests.values()],pageErrors:errors[role]}));
  });
  await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:60000});
+ page.off('request',onRequest);page.off('requestfailed',onRequestFailed);page.off('response',onResponse);
  let personId=null;
  if(personPromise){
   await page.evaluate(()=>window.dispatchEvent(new Event('ward-workspace-refresh')));
