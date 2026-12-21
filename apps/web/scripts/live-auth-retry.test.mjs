@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
 
-function request(response, failure = null) {
+function request(response, failure = null, url = 'https://project.supabase.co/auth/v1/token?grant_type=password', method = 'POST') {
   return {
-    method: () => 'POST',
-    url: () => 'https://project.supabase.co/auth/v1/token?grant_type=password',
+    method: () => method,
+    url: () => url,
     response: async () => response,
     failure: () => failure
   };
@@ -17,12 +17,32 @@ function pageFor(responses, waits = []) {
     async waitForRequest(predicate, options) {
       assert.equal(options.timeout, 30000);
       attempt += 1;
-      return responses[attempt - 1];
+      const candidate = responses[attempt - 1];
+      assert.ok(candidate, 'expected a request candidate for each retry attempt');
+      assert.equal(predicate(candidate), true, 'only the Supabase Auth token POST may satisfy the waiter');
+      return candidate;
     },
     async waitForFunction() {},
     async waitForTimeout(ms) { waits.push(ms); }
   };
 }
+
+test('auth request matcher accepts the real token endpoint and rejects unrelated requests', async () => {
+  let predicate;
+  const page = {
+    async waitForRequest(matches) {
+      predicate = matches;
+      return request({ status: () => 200 });
+    },
+    async waitForFunction() {},
+    async waitForTimeout() {}
+  };
+  const result = await waitForSupabaseAuthSuccess(page, async () => {}, { role: 'student' });
+  assert.equal(result.status(), 200);
+  assert.equal(predicate(request({ status: () => 200 })), true);
+  assert.equal(predicate(request({ status: () => 200 }, null, 'https://project.supabase.co/rest/v1/profiles')), false);
+  assert.equal(predicate(request({ status: () => 200 }, null, 'https://project.supabase.co/auth/v1/token?grant_type=password', 'GET')), false);
+});
 
 test('auth retry captures transient network failure and retries', async () => {
   const waits = [];
@@ -69,9 +89,11 @@ test('auth helper fails clearly when submit emits no token request', async () =>
 test('auth helper does not retry credential or policy HTTP rejections', async () => {
   let attempts = 0;
   const page = {
-    async waitForRequest() {
+    async waitForRequest(predicate) {
       attempts += 1;
-      return request({ status: () => 401 });
+      const candidate = request({ status: () => 401 });
+      assert.equal(predicate(candidate), true);
+      return candidate;
     },
     async waitForFunction() { throw new Error('HTTP 401 must not retry'); },
     async waitForTimeout() { throw new Error('HTTP 401 must not retry'); }
