@@ -197,3 +197,7 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
 
 /* WIRD-067: keep student/teacher dashboard card supporting labels above WCAG AA contrast in light mode. */
 :root:not([data-theme="dark"]) #root .app-shell .overview-dashboard-card > span{color:#52645a!important}
+
+/* WIRD-067 follow-up: explicit AA-safe text colors on the light Nusuk surface. */
+:root:not([data-theme="dark"]) #root .app-shell :is(.eyebrow,.compact-heading .eyebrow,.dash-title .eyebrow){color:#694923!important}
+:root:not([data-theme="dark"]) #root .app-shell .teacher-stable-link{color:#286665!important}
