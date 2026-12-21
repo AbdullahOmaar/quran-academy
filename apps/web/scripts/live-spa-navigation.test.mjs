@@ -42,6 +42,7 @@ test('SPA route click uses real pointer input and waits for same-document URL ch
 test('SPA route click rejects a missing hit target before triggering navigation', async () => {
   const target = {
     async waitFor() {},
+    async scrollIntoViewIfNeeded() {},
     async boundingBox() { return null; }
   };
   const page = {
