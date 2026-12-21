@@ -1,24 +1,29 @@
-# Follow-up plan — repair the post-#316 SPA drawer gate
+# Follow-up plan — repair PR #318 CI and live Auth gates
 
 Date: 2026-12-21 EET
 Repository: AbdullahOmaar/quran-academy
 Single active branch: feat/wird-live-role-mushaf-sync-2026-12-21
+PR: #318
 Base: main after PR #316 merge 5590643741bd45c2f19cd2fecf0a2b5f9d3bef1a
+Inspected head before repair: 0cf9cca54fb677b7ab027febad65a15b7b8c8ce5
 
-## Original drawer diagnosis and implementation
-The previous post-deploy run failed logout because the old helper depended on DOMMatrixReadOnly.m41. PR #318 replaced that with observable drawer usability: open state, visible/pointer-enabled style, in-viewport geometry, settled animations, timeout diagnostics, real pointer click, and exact same-document route assertion. Regression tests and branch workflow allowlisting were added.
+## Confirmed diagnosis (read from GitHub Actions logs and source)
+1. Both the TypeScript build workflow's validation step and OS-213..215 validate job fail in npm run check while loading apps/web/scripts/live-auth-retry.test.mjs. Exact logged error: "SyntaxError: Invalid regular expression flags". The source line is malformed: const AUTH_TOKEN_PATH = /\\\\/auth\\\\/v1\\\\/token(?:\\\\?|$)/; JavaScript closes the regex at the slash after the escaped backslashes, then parses the remaining path as invalid flags. This is the direct CI blocker. It is not a build compilation error; the build command itself completed its Vite build before npm run check failed.
+2. Historical live run 50770090035 on the earlier 3ea2299 head recorded the student Supabase /auth/v1/token request returning HTTP 504 three times, with zero screenshot evidence. This is a real upstream gateway failure, not proof of invalid credentials. Current live role workflow must be rerun after CI is green; no claim is made that the 504 has been fixed.
+3. Current head 0cf9cca54fb677b7ab027febad65a15b7b8c8ce5 contains bounded 5-attempt retry behavior in the helper and role bottom-sheet matrix, but the malformed matcher prevents that helper test module from loading.
 
-## New evidence from head 3ea2299dad3853afb2d3a755665f5a4bdd7e908e
-Run 50770090035 reached authenticated role screenshots but the role capture steps failed. The uploaded nusuk-theme-matrix/summary.json records the student Supabase Auth /auth/v1/token request returning HTTP 504 on all three attempts (attempts 1–3), with zero screenshot evidence and zero browser runtime errors. This is an upstream transient gateway/service failure, not evidence of bad credentials or a drawer geometry defect. The downstream route audit and Nusuk theme matrix also failed as a consequence of missing authenticated sessions. Official Nusuk reference assets were captured successfully.
-The same workflow remains active through the Bottom Sheet audit and has not yet reached its class lifecycle / two-session Mushaf proof steps. The separate build workflow remains active. No failure logs have been fabricated and no gates have been waived.
+## One repair batch
+- apps/web/scripts/live-auth-retry.mjs: replace the malformed matcher with /\\/auth\\/v1\\/token(?:\\?|$)/ so real absolute Supabase Auth token URLs match.
+- apps/web/scripts/live-auth-retry.test.mjs: assert the request predicate accepts the real /auth/v1/token?grant_type=password URL and rejects unrelated endpoints; retain all existing retry, 200-only, 5x504 exhaustion, 401 fail-fast, network failure, and Retry-After assertions.
+- This plan document: preserve the diagnosis and acceptance criteria.
 
-## Planned next change — resilience without weakening acceptance
-1. Preserve the exact HTTP 200 success requirement, exact authenticated user ID/email match, route checks, all screenshot assertions, and all downstream live proofs.
-2. Keep each Auth request timeout at 30 seconds. Expand only the bounded retry budget for transient network failures and HTTP 5xx (including 504) from 3 to 5 attempts, with capped exponential backoff and honor a valid Retry-After response header where present. Do not retry 4xx/invalid credentials, and do not treat retries or exhausted attempts as success.
-3. Record each attempt's HTTP status or network failure and sanitized Retry-After/backoff diagnostics; never log credentials, tokens, session IDs, or user data.
-4. Add deterministic unit coverage: retry 504 then accept only HTTP 200; exhaust 5 consecutive 504s as failure; fail fast on 401/403; retry network failure; honor bounded Retry-After; preserve exact auth identity assertions in callers.
-5. Keep the same single branch and PR #318. Run npm run check, npm run build, GitGuardian, and full live-production-qa on one exact head. Do not remove/skip any gates, use continue-on-error, or mark skipped work green.
-6. Merge FIFO only when all mandatory checks are green on one exact head. Verify automatic deployment and inspect the live site. Distinguish Supabase upstream availability from application readiness; if 504 persists after bounded retries, report blocked and do not claim authenticated proof.
+## Acceptance gates — same exact final head
+- npm run check and npm run build pass (build is a separate gate from unit checks).
+- GitGuardian succeeds.
+- Full live-production-role-mushaf workflow passes its strict role screenshots at 390px and 1440px, authenticated role identity, Nusuk theme/reference comparison, Bottom Sheet geometry and scroll, admin-managed plans, real class lifecycle/idempotency, and two-session Mushaf synchronization. No skipped result is a pass; no continue-on-error may hide a required failure.
+- A persistent Supabase 5xx after bounded retries remains a hard failure; do not weaken auth or manufacture screenshots/evidence.
+- Only when all mandatory gates are green on one exact head: merge PR #318 FIFO, allow automatic deployment, then verify the live bundle and capture web/390 evidence. Compare official Nusuk references side by side before any design-match claim.
+- No payment, browser-credit top-up, secrets exposure, schema/RLS changes, direct main write, or work on #200.
 
 ## Safety
-No paid services, browser credit top-ups, workflow gate weakening, credentials exposure, database/schema/RLS changes, or #200 work. No direct main writes. Keep deployment automation enabled.
+Keep the one existing branch and PR. No gate removal, test deletion, skip-to-green, demo-auth substitution, or claim of live success without persisted authenticated evidence.
