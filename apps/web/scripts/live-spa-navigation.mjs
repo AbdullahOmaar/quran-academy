@@ -9,7 +9,7 @@ export async function clickSpaAndWaitForURL(page, target, predicate, { timeout =
     throw new Error('SPA navigation control is not visible or has no hit target.');
   }
 
-  const routeChange = page.waitForURL(predicate, { timeout });
+  const routeChange = page.waitForURL(predicate, { timeout, waitUntil: 'commit' });
   await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await routeChange;
   return page.url();
