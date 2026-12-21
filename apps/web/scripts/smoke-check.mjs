@@ -243,7 +243,7 @@ assert.ok(app.includes('لا يتيح حساب الطالب إنشاء أو تع
 
 
 // Teacher permissions: journal review must be assigned-student scoped, and assessments must be session-linked.
-assert.ok(app.includes("const myPendingWirdEntries=wirdEntries.filter(entry=>myStudents.some(student=>personReferenceMatches(entry.student,entry.studentId,student.id,'طالب',people))&&entry.v==='بانتظار تقييم المعلم')"),'Teacher journal review queue must contain only pending entries from assigned students.');
+assert.ok(app.includes("const myPendingWirdEntries=wirdEntries.filter(entry=>myStudents.some(student=>personReferenceMatches(entry.student,entry.studentId,student.id,'طالب',people))&&entry.v==='بانتظار تقييم المعلم'&&!isUnapprovedDemoWirdEntry(entry))"),'Teacher journal review queue must contain only real pending entries from assigned students.');
 assert.ok(app.includes("sessionId:evalSession.id,sessionTitle:evalSession.title") && app.includes("evalSession.status!=='completed'") && app.includes("a.status==='present'||a.status==='late'"),'Teacher assessments must be linked to a completed session and a student marked present or late.');
 assert.ok(app.includes("const evalParticipants=evalSession?sessionStudentPeople(evalSession,people):[]"),'Evaluation roster must include every student in the selected group session.');
 // G1-59: student visibility and journal ownership must be based on stable identity.
