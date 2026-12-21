@@ -17,7 +17,7 @@ export const DEFAULT_QURAN_RIWAYAH: QuranRiwayahCode = 'hafs'
 type Props = {
   sessionId: string
   teacherId?: string
-  role: 'teacher' | 'student'
+  role: 'teacher' | 'student' | 'admin'
   sessionStatus: string
 }
 type ReaderWordMeta = { rasm_uthmani?: string; qpc?: string; w?: number }
@@ -232,6 +232,11 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
     if (!engine) return
     let active = true
     let unsubscribe: (() => void) | undefined
+    if (role === 'admin') {
+      // Admin has read-only checkpoint access, not access to the private teacher/student Realtime channel.
+      setConnection('POLLING')
+      return () => { active = false }
+    }
     setConnection('CONNECTING')
     subscribeAcademyQuranPosition(sessionId, position => {
       if (!active || position.sequence <= latestSequenceRef.current || !validWordId(position.wordId) || (role === 'student' && position.isVisible === false)) return
@@ -258,10 +263,10 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
     return () => { active = false; unsubscribe?.() }
   }, [engine, sessionId, role, loadPage, highlightWord])
 
-  // The persisted checkpoint is also polled while the student reader is open. This covers
-  // the case where the teacher's Realtime channel fails but the student's channel appears healthy.
+  // The persisted checkpoint is polled while a read-only student or admin reader is open.
+  // Admin uses polling only because it is not a member of the private teacher/student Realtime channel.
   useEffect(() => {
-    if (role !== 'student' || !open) return
+    if ((role !== 'student' && role !== 'admin') || !open) return
     let active = true
     let running = false
     const refreshCheckpoint = async () => {
@@ -366,7 +371,7 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
       <header className="live-mushaf-header">
         <div>
           <p className="live-mushaf-kicker">وِرد · {uiText('مصحف المدينة النبوية','Madinah Mushaf')} · {uiText('رواية حفص','Hafs narration')}</p>
-          <h2>{role === 'teacher' ? uiText('اختر موضع القراءة','Select the reading position') : uiText('قراءة المعلم الآن','Teacher’s current reading')}</h2>
+          <h2>{role === 'teacher' ? uiText('اختر موضع القراءة','Select the reading position') : role === 'admin' ? uiText('معاينة المصحف — قراءة فقط','Mushaf preview — read only') : uiText('قراءة المعلم الآن','Teacher’s current reading')}</h2>
         </div>
         <span className={connected ? 'live-mushaf-connection is-connected' : 'live-mushaf-connection'}>{statusLabel}</span>
       </header>
@@ -375,13 +380,13 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
         <span aria-live="polite">{uiText('صفحة','Page')} {pageNumber} / 604</span>
         <button type="button" disabled={!canTeach || pageNumber >= 604 || loadingPage} onClick={() => void turnPage(1)}>{uiText('التالية','Next')}</button>
       </nav>
-      {role === 'student' && <p className="live-mushaf-current" aria-live="polite">{uiText('أنت تتابع موضع معلمك مباشرة.','You are following your teacher’s position live.')}{currentWordText ? ` ${currentWordText}` : ''}</p>}
+      {role !== 'teacher' && <p className="live-mushaf-current" aria-live="polite">{uiText('أنت تتابع موضع معلمك مباشرة.','You are following your teacher’s position live.')}{currentWordText ? ` ${currentWordText}` : ''}</p>}
       <div className="live-mushaf-canvas-stage" ref={stageRef} data-page={pageNumber} role="group" tabIndex={0} aria-label={uiText(`صفحة المصحف ${pageNumber} برواية حفص`, `Hafs Mushaf page ${pageNumber}`)} aria-describedby="live-mushaf-keyboard-help" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home End Enter Space" onKeyDown={onCanvasKeyDown}>
         <canvas ref={canvasRef} role="img" data-page-number={pageNumber} data-selected-word-id={selectedWordId} aria-label={uiText(`صفحة المصحف ${pageNumber} برواية حفص`,`Hafs Mushaf page ${pageNumber}`)} onPointerDown={onCanvasPointerDown} />
         {(!pageLoaded || loadingPage) && <div className="live-mushaf-loading" role="status">{uiText('جارٍ تحميل الصفحة…','Loading page…')}</div>}
       </div>
       {selectedWordId && currentWordText && <p className="live-mushaf-location" aria-live="polite">{currentWordText} · {selectedWordId.replace('hafs:', '')}</p>}
-      <p id="live-mushaf-keyboard-help" className="live-mushaf-help">{role === 'teacher' ? uiText('استخدم الأسهم للتنقل بين الكلمات، ثم Enter أو المسافة لإرسال موضع القراءة للطالب.','Use the arrow keys to move between words, then press Enter or Space to share the reading position with the student.') : uiText('استخدم الأسهم للتنقل بين الكلمات وقراءة الموضع المحدد. عرض الطالب للقراءة فقط.','Use the arrow keys to explore words and hear the selected location. Student view is read-only.')}</p>
+      <p id="live-mushaf-keyboard-help" className="live-mushaf-help">{role === 'teacher' ? uiText('استخدم الأسهم للتنقل بين الكلمات، ثم Enter أو المسافة لإرسال موضع القراءة للطالب.','Use the arrow keys to move between words, then press Enter or Space to share the reading position with the student.') : role === 'admin' ? uiText('معاينة إدارية للقراءة فقط؛ لا يمكن تغيير موضع قراءة الطالب.','Admin preview is read-only; student reading position cannot be changed.') : uiText('استخدم الأسهم للتنقل بين الكلمات وقراءة الموضع المحدد. عرض الطالب للقراءة فقط.','Use the arrow keys to explore words and hear the selected location. Student view is read-only.')}</p>
       {error && <p role="status" className="form-hint">{error}</p>}
       <p className="live-mushaf-attribution">{uiText('بيانات حفص من Quran.ws · صفحات مجمع الملك فهد لطباعة المصحف الشريف.','Hafs data from Quran.ws · page artwork by King Fahd Glorious Qur’an Printing Complex.')} · <a href="https://quran.ws/blocks/quran-engine" target="_blank" rel="noopener noreferrer">Quran.ws</a></p>
     </div>
