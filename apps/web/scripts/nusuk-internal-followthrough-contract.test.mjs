@@ -11,6 +11,7 @@ const socialStyles = read('../src/styles/04-social-learning-and-bottom-sheets.cs
 const main = read('../src/main.tsx');
 const plans = read('../src/PlansAdmin.tsx');
 const publicSections = read('../src/PublicSiteSections.tsx');
+const nusukTheme = read('../public/internal-nusuk-theme.css');
 
 test('student and teacher chat use a verified contact avatar or the accessible illustrated fallback', () => {
   assert.ok(app.includes('defaultAvatars, demoUsers'));
@@ -45,7 +46,6 @@ test('chat data, authorization, realtime, read receipts and composer behavior re
   assert.ok(chatStyles.includes('.chat-workspace .chat-compose{position:fixed'));
   assert.ok(chatStyles.includes('bottom:var(--wird-bottom-nav-height,68px)'));
   assert.ok(chatStyles.includes('@media(min-width:761px){.chat-workspace .chat-compose{bottom:0}}'));
-
 });
 
 test('remaining internal routes retain the canonical Nusuk-derived role shell', () => {
@@ -63,16 +63,20 @@ test('shared Bottom Sheets remain full-width, animated, internally scrollable an
     'overflow-y:auto',
     'overscroll-behavior:contain',
     'calc(var(--wird-bottom-nav-height) + 2px)',
-    'body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav',
-    'calc(var(--wird-bottom-nav-height) + 2px)'
+    'body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav'
   ]) assert.ok(sheets.includes(fragment), 'Bottom Sheet contract: ' + fragment);
   assert.ok(main.includes("import './bottom-sheet-standard.css'"));
   assert.ok(socialStyles.includes('translate3d(0,100%,0)'));
-  assert.ok(main.includes("details.dataset.os223Presentation=controls.length>=7?'page':'sheet'"));
+  assert.ok(main.includes("details.dataset.os223Presentation=form.dataset.os223ForceSheet||controls.length<7?'sheet':'page'"));
 });
 
 test('admin catalogue remains the only package source and no financial values are edited', () => {
   assert.ok(plans.includes('loadAcademyPlans()'));
   assert.ok(plans.includes('saveAcademyPlan'));
   assert.ok(publicSections.includes('loadAcademyPlans(true)'));
+});
+
+test('student stat captions keep AA-safe foregrounds in both Nusuk themes', () => {
+  assert.ok(nusukTheme.includes(':root:not([data-theme="dark"]) #root .app-shell .student-overview .compact-stats article > small{color:#52645a!important}'), 'light student stat captions use the measured AA-safe foreground');
+  assert.ok(nusukTheme.includes(':root[data-theme="dark"] #root .app-shell .student-overview .compact-stats article > small{color:#c8cbcc!important}'), 'dark student stat captions inherit the readable Nusuk muted foreground instead of a dark green');
 });

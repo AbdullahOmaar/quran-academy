@@ -96,7 +96,7 @@ test('recitation-error editor always stays in the shared Bottom Sheet, including
  assert.match(recitationForm,/data-os223-presentation="sheet"/);
  assert.doesNotMatch(recitationForm,/data-os223-presentation=\{students\.length>1/);
  assert.match(recitationForm,/students\.length>1&&<label/);
- assert.match(main,/details\.dataset\.os223Presentation=controls\.length>=7\?'page':'sheet'/);
+ assert.match(main,/details\.dataset\.os223Presentation=form\.dataset\.os223ForceSheet\|\|controls\.length<7\?'sheet':'page'/);
 });
 
 test('authenticated live lesson proof waits for the exact teacher and student lesson title and records diagnostics',()=>{

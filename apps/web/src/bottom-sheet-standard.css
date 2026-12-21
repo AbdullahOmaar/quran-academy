@@ -1,66 +1,55 @@
-/* Shared Bottom Sheet standard — content-sized, bounded, internally scrollable, and above persistent mobile navigation. */
+/* Shared Bottom Sheet standard. */
 :root{--wird-bottom-nav-height:0px}
 details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   max-height:min(calc(80dvh - 64px),calc(100dvh - 64px));
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
-  -webkit-overflow-scrolling:touch;touch-action:pan-y;
+  -webkit-overflow-scrolling:touch;
 }
-.profile-edit-bottom-sheet{
+.profile-edit-bottom-sheet,.lesson-bottom-sheet[open]{
   bottom:0;max-height:80dvh;overflow-x:hidden;overflow-y:auto;
   overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
 }
-.profile-sheet-backdrop{inset:0;pointer-events:auto}
-.lesson-bottom-sheet[open]{
-  bottom:0;max-height:80dvh;overflow-x:hidden;overflow-y:auto;
-  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-}
+.profile-sheet-backdrop{inset:0}
 @media(max-width:760px){
   .mobile-bottom-nav{
-    position:fixed!important;z-index:2147483000!important;height:var(--wird-bottom-nav-height);pointer-events:auto!important;isolation:isolate!important;
-    min-height:var(--wird-bottom-nav-height);box-sizing:border-box;
+    position:fixed!important;z-index:2147483000!important;pointer-events:auto!important;isolation:isolate!important;
+    box-sizing:border-box;
   }
   /* The overlay itself stops at the navigation edge; it no longer occupies the bar's hit area. */
   details.form-disclosure[open][data-os223-presentation="sheet"]{
-    position:fixed!important;inset:auto 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important;
-    height:auto!important;min-height:0!important;max-height:calc(100dvh - var(--wird-bottom-nav-height))!important;
+    position:fixed!important;inset:0 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important;
+    height:calc(100dvh - var(--wird-bottom-nav-height) - 2px)!important;min-height:0!important;max-height:calc(100dvh - var(--wird-bottom-nav-height) - 2px)!important;
     z-index:2147483001!important;transform:none!important;overflow:hidden!important;
   }
   details.form-disclosure[open][data-os223-presentation="sheet"]>summary{
     box-sizing:border-box;
   }
   details.form-disclosure[open][data-os223-presentation="sheet"]>form{
-    max-height:min(calc(80dvh - 64px),calc(100dvh - var(--wird-bottom-nav-height) - 64px));
+    max-height:min(calc(80dvh - 242px),calc(100dvh - var(--wird-bottom-nav-height) - 242px));
     padding-bottom:22px;
   }
   body:has(details.form-disclosure[open][data-os223-presentation="sheet"])::before{
     inset:0 0 var(--wird-bottom-nav-height) 0;
   }
   /* Keep the persistent navigation visible for every form sheet; long content scrolls inside. */
-  body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav{
+  body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav,
+  body:has(.profile-edit-bottom-sheet) .mobile-bottom-nav,
+  body:has(.lesson-bottom-sheet[open]) .mobile-bottom-nav{
     display:grid!important;transform:none!important;opacity:1!important;pointer-events:auto!important;
   }
-  body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav{
+  body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav,body:has(.assessment-editor-page) .mobile-bottom-nav{
     display:none!important;
   }
-  body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav.is-hidden,
-  body:has(.profile-edit-bottom-sheet) .mobile-bottom-nav.is-hidden,
-  body:has(.lesson-bottom-sheet[open]) .mobile-bottom-nav.is-hidden{
-    transform:none!important;opacity:1!important;pointer-events:auto!important;
-  }
   .profile-sheet-backdrop{inset:0 0 var(--wird-bottom-nav-height) 0!important;z-index:1299!important}
-  .profile-edit-bottom-sheet{
-    z-index:1301!important;bottom:calc(var(--wird-bottom-nav-height) + 2px)!important;
+  .profile-edit-bottom-sheet,.lesson-bottom-sheet[open]{
+    z-index:1301!important;bottom:calc(var(--wird-bottom-nav-height) + 4px)!important;
     max-height:min(80dvh,calc(100dvh - var(--wird-bottom-nav-height) - 12px));
   }
   body:has(.lesson-bottom-sheet[open])::before{
     content:"";position:fixed;inset:0 0 var(--wird-bottom-nav-height) 0;
     background:rgba(13,34,28,.42);z-index:1299;pointer-events:auto;
   }
-  .lesson-bottom-sheet[open]{
-    z-index:1301!important;bottom:calc(var(--wird-bottom-nav-height) + 2px)!important;
-    max-height:min(80dvh,calc(100dvh - var(--wird-bottom-nav-height) - 12px));
-    box-shadow:0 -12px 40px rgba(0,0,0,.16)!important;
-  }
+  .lesson-bottom-sheet[open]{box-shadow:0 -12px 40px rgba(0,0,0,.16)!important}
   body:has(.profile-edit-bottom-sheet) .mobile-bottom-nav,
   body:has(.lesson-bottom-sheet[open]) .mobile-bottom-nav{
     display:grid!important;transform:none!important;opacity:1!important;pointer-events:auto!important;
@@ -95,11 +84,11 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
 
 /* Admin operations disclosures wrap their forms in a panel; keep that panel as the sheet's scroll surface. */
 details.form-disclosure[open][data-os223-presentation="sheet"]>.panel{
-  position:relative;flex:0 1 auto;width:100vw!important;max-width:680px!important;min-width:0;
-  max-height:min(calc(80dvh - 48px),calc(100dvh - var(--wird-bottom-nav-height) - 48px));
+  box-sizing:border-box;position:relative;flex:0 1 auto;width:100vw!important;max-width:680px!important;min-width:0;
+  max-height:min(calc(80dvh - 242px),calc(100dvh - var(--wird-bottom-nav-height) - 242px));
   margin:0 auto!important;padding:18px 16px max(22px,env(safe-area-inset-bottom));
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
-  -webkit-overflow-scrolling:touch;touch-action:pan-y;
+  -webkit-overflow-scrolling:touch;
   border:1px solid var(--line,#e5e9e1);border-top:0;
   border-radius:0 0 22px 22px;background:var(--paper,#fffefa);
 }
@@ -128,3 +117,14 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>.panel>.panel{
 :where(.mobile-bottom-nav a,.top-avatar-button,.top-icon,.close-side,.theme-mode-control,.drawer-logout,button[aria-expanded]){min-width:44px;min-height:44px}
 :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--ui-focus,#087477)!important;outline-offset:2px!important}
 [dir="auto"],[data-bidi-auto]{unicode-bidi:plaintext}
+
+/* Teacher assessment has a visible sheet header before its long form.
+   Reserve that header's actual vertical space so the form scroll surface ends
+   above the persistent mobile navigation rather than overflowing the overlay. */
+@media(max-width:760px){
+  details.form-disclosure[open][data-os223-presentation="sheet"]>form.assessment-sheet-form{
+    max-height:min(calc(80dvh - 266px),calc(100dvh - var(--wird-bottom-nav-height) - 266px));
+  }
+}
+
+

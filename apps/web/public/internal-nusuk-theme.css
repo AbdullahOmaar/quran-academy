@@ -181,3 +181,6 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
 
 /* Dark Nusuk score chips must keep light text on graphite, not legacy pale green. */
 :root[data-theme="dark"] #root .app-shell .assessment-scores span{background:#2a2f33!important;color:#c8cbcc!important;border:1px solid #555b60!important}
+/* WIRD-315: student dashboard stat captions meet AA in both Nusuk themes. */
+:root:not([data-theme="dark"]) #root .app-shell .student-overview .compact-stats article > small{color:#52645a!important}
+:root[data-theme="dark"] #root .app-shell .student-overview .compact-stats article > small{color:#c8cbcc!important}

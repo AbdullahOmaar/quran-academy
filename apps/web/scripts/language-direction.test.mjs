@@ -104,7 +104,7 @@ test('student, teacher, and admin overview dashboards localize visible copy in E
     assert.ok(componentStart >= 0 && componentEnd > componentStart && app.slice(componentStart, componentEnd).includes('uiText('), component + ' must use the shared active-language translation helper')
   }
   for (const pair of [
-    ["مساحة الطالب","Student space"], ["ملخص رحلتك التعليمية.","A summary of your learning journey."],
+    ["مساحة الطالب","Student space"], ["ملخص رحلتك التعليمية.","Your learning journey."],
     ["الحصص القادمة","Upcoming classes"], ["نسبة الحضور","Attendance rate"],
     ["مساحة المعلم","Teacher space"], ["طلابك المرتبطون بحصص","Students assigned to your classes"],
     ["إدارة الأكاديمية","Academy administration"], ["نظرة عامة","Overview"],
@@ -150,8 +150,9 @@ test('teacher and admin workflow actions expose English copy in the localization
     "uiText('معتذر','Excused')",
     "uiText('بدء الحصة','Start class')",
     "uiText('إنهاء الحصة','End class')",
-    "uiText('تقييم طالب','Assess a student')",
-    "uiText('تقييم طالب بعد الحصة','Assess student after class')",
+    "uiText('تقييم طالب','Assess student')",
+    "uiText('تقييم طالب بعد الحصة','Post-class student assessment')",
+    
     "uiText('الحصة المكتملة','Completed class')",
     "uiText('الطالب','Student')",
     "uiText('لا يمكن تقييم الطالب قبل تسجيل حضوره في الحصة المكتملة.','A student can only be assessed after attendance is recorded for a completed class.')",
@@ -280,7 +281,7 @@ test('role route headings, descriptions, placeholders, and accessibility labels 
     "uiText('ستظهر هنا أسماء الطلاب المرتبطين بحصصك.','Students linked to your classes will appear here.')",
     "uiText('متابعة الأداء','Performance tracking')",
     "uiText('تقييم الطلاب','Student assessments')",
-    "uiText('سجّل تقييم كل طالب وملاحظات الحفظ والتجويد والواجب القادم.','Record each student’s assessment, memorization and Tajweed notes, and next assignment.')",
+    "uiText('التقييم والواجب.','Assessment and homework.')",
     "uiText('الحفظ، التجويد، التركيز، نقاط التحسن...','Memorization, Tajweed, focus, areas to improve...')",
     "uiText('المطلوب مراجعته قبل الحصة القادمة.','What should be reviewed before the next class.')",
     "uiText('لا توجد أوراد معلقة','No Wird entries awaiting review')",

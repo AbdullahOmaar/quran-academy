@@ -47,5 +47,5 @@ test('negative SQL contract proves student, teacher and admin scopes and private
 });
 test('learning forms use the shared compact Bottom Sheet vs crowded full-page policy',()=>{
  assert.match(loop,/planSheetOpen&&createPortal/);assert.match(loop,/errorSheetOpen&&createPortal/);assert.match(loop,/setPlanSheetOpen/);assert.match(loop,/setErrorSheetOpen/);assert.equal((loop.match(/className="assessment-sheet-form"/g)||[]).length,3,'all three learning editors remain covered by the shared form presentation policy');assert.match(loop,/data-os223-presentation=\{user\.role==='admin'\?'page':'sheet'\}/);assert.match(errorForm,/data-os223-presentation="sheet"/);
- assert.match(css,/position:fixed!important;inset:auto 0 calc\(var\(--wird-bottom-nav-height\) \+ 2px\) 0!important/);assert.match(css,/z-index:2147483001!important/);assert.match(css,/overscroll-behavior:contain/);
+ assert.match(css,/position:fixed!important;inset:0 0 calc\(var\(--wird-bottom-nav-height\) \+ 2px\) 0!important/);assert.match(css,/z-index:2147483001!important/);assert.match(css,/overscroll-behavior:contain/);
 });

@@ -106,7 +106,7 @@ test('WIRD-090 UI submits a question result through the existing inquiry contrac
  assert.match(ui,/profile-edit-bottom-sheet public-assessment-sheet/);
  assert.match(sync,/p_message:input\.message\?\?''/);
  assert.match(migration,/message text not null default '' check\(char_length\(message\)<=500\)/);
- assert.match(sheetStyles,/\.profile-edit-bottom-sheet\{[^}]*overflow-y:auto/);
+ assert.match(sheetStyles,/\.profile-edit-bottom-sheet(?:,\.lesson-bottom-sheet\[open\])?\{[^}]*overflow-y:auto/);
 });
 
 test('WIRD-089 App renders a badge only when the shared actual unread count is positive',()=>{
