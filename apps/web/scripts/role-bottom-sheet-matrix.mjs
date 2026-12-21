@@ -59,7 +59,12 @@ async function login(page,role){
  await ready(page);
 }
 async function logout(page){
- await page.locator('.top-avatar-button').click();
+ const avatar=page.locator('.top-avatar-button');
+ // Long role routes can leave the document scrolled; bring the sticky app bar back
+ // into the actual viewport before the real pointer click that opens the drawer.
+ await page.locator('.app-topbar').scrollIntoViewIfNeeded();
+ await avatar.scrollIntoViewIfNeeded();
+ await avatar.click();
  await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), '/login', { timeout: 15000 });
  await page.locator('.login-card').waitFor({state:'visible',timeout:10000});
 }
