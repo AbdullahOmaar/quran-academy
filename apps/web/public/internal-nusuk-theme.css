@@ -252,3 +252,27 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
   #root .app-shell .daily-wird-stats article{padding:9px 7px!important}
   #root .app-shell .daily-wird-stats article>small:last-child{font-size:13px!important;line-height:1.55!important}
 }
+
+
+/* 2026-12-22 internal UI review — compact existing record surfaces only.
+   Preserve all record content and interactions; no public-page or data changes. */
+#root .app-shell .journal-list{gap:9px!important}
+#root .app-shell .journal-card{padding:13px 14px!important;border-radius:14px!important}
+#root .app-shell .journal-card h3{font-size:16px!important;line-height:1.45!important;margin:6px 0!important}
+#root .app-shell .journal-card>p{font-size:14px!important;line-height:1.55!important;margin:6px 0!important}
+#root .app-shell .journal-card .homework{padding:8px 10px!important;gap:8px!important;border-radius:10px!important}
+#root .app-shell .review-item{padding:12px 14px!important;margin:0 0 8px!important;border-radius:14px!important}
+#root .app-shell .review-item>p{font-size:14px!important;line-height:1.55!important;margin:6px 0!important}
+#root .app-shell .review-item>small{display:block!important;margin-top:6px!important;line-height:1.5!important}
+#root .app-shell .assessment-scores{gap:6px!important;margin:8px 0!important}
+#root .app-shell .assessment-scores span{min-width:0!important;padding:6px 8px!important;border-radius:9px!important;font-size:12px!important;line-height:1.4!important}
+#root .app-shell .admin-two{gap:10px!important}
+#root .app-shell .admin-two>.panel{padding:14px!important}
+#root .app-shell .session-admin-row{gap:8px!important;padding:8px 0!important}
+#root .app-shell .panel-head{margin-bottom:10px!important}
+@media(max-width:520px){
+  #root .app-shell .journal-card{padding:11px 12px!important}
+  #root .app-shell .review-item{padding:10px 12px!important;margin-bottom:7px!important}
+  #root .app-shell .assessment-scores span{padding:5px 6px!important;font-size:11px!important}
+  #root .app-shell .admin-two>.panel{padding:12px!important}
+}
