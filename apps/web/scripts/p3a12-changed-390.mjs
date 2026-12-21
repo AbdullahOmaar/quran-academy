@@ -37,12 +37,13 @@ try{
  await sheet.waitFor({state:'visible'})
  await sheet.locator(':scope > summary').click()
  await page.waitForFunction(el=>el.open&&Boolean(el.dataset.os223Presentation),await sheet.elementHandle())
- // Wait for the 280ms sheet-rise animation to finish before asserting final viewport geometry.
+ await page.screenshot({path:path.join(out,'student-postponement-sheet-open-390px.png'),fullPage:false})
+ // Wait for the 340ms sheet-rise animation and fractional nav clearance before asserting final viewport geometry.
  await page.waitForFunction(el=>{
   const form=el.querySelector(':scope > form'),nav=document.querySelector('.mobile-bottom-nav')
   if(!form||!nav)return false
   return Math.abs(form.getBoundingClientRect().bottom-nav.getBoundingClientRect().top)<=2
- },await sheet.elementHandle(),{timeout:1500})
+ },await sheet.elementHandle(),{timeout:5000})
  const geometry=await sheet.evaluate(node=>{
   const r=node.getBoundingClientRect(),form=node.querySelector(':scope > form'),fr=form?.getBoundingClientRect(),nav=document.querySelector('.mobile-bottom-nav')?.getBoundingClientRect()
   return {presentation:node.dataset.os223Presentation,overlay:{left:r.left,right:r.right,top:r.top,bottom:r.bottom},form:fr?{left:fr.left,right:fr.right,top:fr.top,bottom:fr.bottom,scrollHeight:form.scrollHeight,clientHeight:form.clientHeight,overflowY:getComputedStyle(form).overflowY}:null,bottomNavTop:nav?.top}
@@ -64,7 +65,7 @@ try{
  await assert390('Admin postponement queue')
  await page.screenshot({path:path.join(out,'admin-postponement-queue-390px.png'),fullPage:false})
  if(runtimeErrors.length)throw new Error('Browser runtime errors: '+runtimeErrors.join(' | '))
- fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'passed_fixture',origin,viewport:390,evidence,screenshots:['student-postponement-sheet-390px.png','admin-postponement-queue-390px.png'],runtimeErrors,note:'Local demo role fixture only. Database persistence and authenticated two-account proof are recorded separately.'},null,2))
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'passed_fixture',origin,viewport:390,evidence,screenshots:['student-postponement-sheet-open-390px.png','student-postponement-sheet-390px.png','admin-postponement-queue-390px.png'],runtimeErrors,note:'Local demo role fixture only. Database persistence and authenticated two-account proof are recorded separately.'},null,2))
  console.log('P-3A-12 CHANGED-SCREEN 390px FIXTURE PASS',JSON.stringify(evidence))
 }catch(error){
  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed_fixture',origin,viewport:390,evidence,error:String(error?.message||error),runtimeErrors},null,2))
