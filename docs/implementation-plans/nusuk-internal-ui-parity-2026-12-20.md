@@ -330,3 +330,10 @@ The shared `FormPresentationPolicy` in `main.tsx` already detects the seven-cont
 **Exact build evidence on `45a7282df5aa0df3f3299732f5b2d9f6646a6b5b`:** the initial JavaScript gzip budget was exceeded by 18 bytes after restoring the required 100vh page minimum. The assessment page's back action used an unnecessarily long bilingual label.
 
 **Correction:** shorten the visible accessible label to `رجوع / Back`, retaining the same back-to-assessment-history behavior and the full-page 100vh geometry. Update the role matrix selector to the new accessible name. Do not change bundle budgets.
+
+
+## WIRD-096 — restore JS budget while allowing document scroll on crowded pages
+
+**Exact CI evidence on `c1dd2b9c345fda86317dfea2179233bae2eb5b81`:** the initial JavaScript gzip bundle was 210034 bytes, 34 bytes above the 210000-byte budget, after adding a page-aware branch to the runtime modal body-lock predicate. The crowded page needs normal document scrolling; the existing body lock still treats every open disclosure as modal.
+
+**Correction:** restore the compact runtime modal predicate to its established form and apply a narrowly scoped CSS `overflow:auto!important` override only while an open disclosure is classified as `page` at mobile widths. The shared sheet body lock, Bottom Sheet focus behavior, and separate page-nav hiding remain unchanged; the runtime bundle stays within budget.

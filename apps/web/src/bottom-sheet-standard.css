@@ -126,3 +126,5 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>.panel>.panel{
     max-height:min(calc(80dvh - 266px),calc(100dvh - var(--wird-bottom-nav-height) - 266px));
   }
 }
+
+@media(max-width:760px){body:has(details.form-disclosure[open][data-os223-presentation="page"]){overflow:auto!important}}
