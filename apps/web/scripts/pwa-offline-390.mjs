@@ -43,8 +43,9 @@ try{
  await offline.getByRole('heading',{name:'أنت غير متصل بالإنترنت'}).waitFor({timeout:10000});
  await offline.screenshot({path:path.join(out,'offline-390.png'),fullPage:true});
  await context.setOffline(false);
- // The offline document is a standalone fallback and has no #root until its explicit retry reloads the SPA.
- await offline.getByRole('button',{name:'حاول مرة أخرى'}).click();
+ // Cancel a pending auto-reload, then exercise the visible retry control against the restored network.
+ await offline.evaluate(()=>window.stop());
+ await offline.locator('#retry').click({noWaitAfter:true});
  await offline.waitForFunction(()=>document.title.includes('وِرد أكاديمي')&&document.querySelector('#root'),{timeout:15000});
  await offline.screenshot({path:path.join(out,'restored-390.png'),fullPage:true});
  console.log('PASS: PWA v2 cache invalidation, blank-boot recovery, manifest/icon, cache privacy, offline fallback and online recovery at 390px.');
