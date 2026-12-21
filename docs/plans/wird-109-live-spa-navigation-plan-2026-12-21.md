@@ -47,3 +47,9 @@
 - Shared pointer-based SPA navigation helper and focused tests are present.
 - Updated G3 desktop, authenticated mobile, full role matrix, Nusuk theme, Bottom Sheet, postponement, and live readiness scripts to use the helper for logout.
 - PR #316 is open; exact-head validation and production-role checks are still pending. No pass is inferred from an absent check.
+
+
+## Additional CI diagnosis — 2026-12-21
+- The first pointer helper now reaches the release scripts, but the authenticated role run records Supabase Auth requests with no HTTP response; the same run's public-plans browser calls show `net::ERR_FAILED` while the UI falls back to cached plans.
+- No Supabase project settings, keys, env values, schema, or data were changed. The one read-only project-status attempt was denied; no alternate linked account was tried.
+- The auth test helper now distinguishes (a) no token request emitted, (b) request-level network failure, and (c) an HTTP rejection. It retries only one bounded transient network/5xx failure; persistent network failure remains a failing live check, never a pass.
