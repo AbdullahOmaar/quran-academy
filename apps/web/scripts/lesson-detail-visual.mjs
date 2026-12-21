@@ -42,6 +42,7 @@ for(const role of ['student','teacher','admin']){
     if(!target)throw new Error('session-001 fixture missing');
     target.status=status;
     localStorage.setItem('ward-sessions-v1',JSON.stringify(rows));
+    window.dispatchEvent(new CustomEvent('ward-local-state',{detail:{key:'ward-sessions-v1',value:rows}}));
    },phase);
    // Navigate directly after updating the fixture; an extra home-page reload lets the
    // role bootstrap race and replace the isolated lesson row before the detail route opens.
