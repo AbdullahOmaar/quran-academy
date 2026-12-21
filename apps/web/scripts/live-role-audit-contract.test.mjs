@@ -154,7 +154,7 @@ test('transient Supabase identity reads retry; password-grant sign-in is never r
 });
 
 test('live SPA logout uses real pointer input and explicit same-document route waiting', () => {
-  includesAll(spaNavigation, ['target.waitFor({ state: \'visible\', timeout })', 'target.boundingBox()', 'page.waitForURL(predicate, { timeout })', 'page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)'], 'SPA navigation helper');
+  includesAll(spaNavigation, ['target.waitFor({ state: \'visible\', timeout })', 'target.boundingBox()', 'page.waitForURL(predicate, { timeout, waitUntil: 'commit' })', 'page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)'], 'SPA navigation helper');
   for (const [name, source] of Object.entries({ desktop, filledDemo, matrix, nusukTheme, bottomSheetMatrix, postponement, readiness })) {
     assert.ok(source.includes('clickSpaAndWaitForURL'), name + ' must use the shared SPA logout helper');
     assert.doesNotMatch(source, /drawer-logout['"]\)\.click\(/, name + ' must not auto-wait for a full document load on SPA logout');
