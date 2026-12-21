@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 const reader = readFileSync(new URL('../src/LiveMushafPanel.tsx', import.meta.url), 'utf8')
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 const sheetStyles = readFileSync(new URL('../src/styles/04-social-learning-and-bottom-sheets.css', import.meta.url), 'utf8')
+const sheetLayoutStyles = readFileSync(new URL('../src/bottom-sheet-standard.css', import.meta.url), 'utf8')
 const sheetStandard = readFileSync(new URL('../src/bottom-sheet-standard.css', import.meta.url), 'utf8')
 
 test('teacher chooses a real page word, persists it, then broadcasts the same stable Quran.ws word key', () => {
