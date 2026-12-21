@@ -175,3 +175,10 @@ The next exact-head CI run passed the prior Bottom Sheet contract but exposed on
 ## WIRD-073 — update persistent-navigation accessibility contract (2026-12-21)
 
 The next `npm run check` failure on ca0760c1ac6a883396ae3fe5f5dcba3ba83e2770 was another obsolete source regex, in `wird-063-067-accessibility-contract.test.mjs:43`. It still asserted the old `inset:auto` container. Update it to the explicit full-height `inset:0 0 calc(nav-height + 2px) 0` container while preserving safe-area, 44/48px touch-target, and persistent-navigation assertions. Runtime remains unchanged.
+
+
+## WIRD-074 — fill the fixed sheet viewport instead of shrinking to content (2026-12-21)
+
+**Exact Playwright failure on 0d5b54d5421a16c7d9db93674b0de0fd715c1518:** bottom-sheet-visual.mjs:139 measured the admin notification form at y=506.06 while the persistent nav began at y=780. The form was internally scrollable (overflow-y:auto, scrollHeight=440, clientHeight=433), the nav was visible and hit-testable, and the route transform was neutralized. The failure is the 274px bottom gap: the sheet's height:auto!important override let the fixed flex container shrink to its intrinsic content height despite the top/bottom insets.
+
+**Correction:** retain the explicit top=0 and bottom=nav-height+2px insets, but set the container height and max-height explicitly to calc(100dvh - var(--wird-bottom-nav-height) - 2px). This makes the existing display:flex; flex-direction:column; justify-content:flex-end stack occupy the full available region, keeping summary + scroll surface bottom-aligned exactly above the nav. Add a source contract for the explicit height. Preserve internal overflow, 2px clearance, visible/hit-testable navigation, and 80dvh form cap. Re-run bottom-sheet-visual and the full role matrix at 390px/1440px.
