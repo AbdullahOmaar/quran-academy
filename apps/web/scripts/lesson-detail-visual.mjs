@@ -13,18 +13,23 @@ const phases=[
  {key:'after',status:'completed',label:'بعد الحصة'}
 ];
 async function login(page,role){
- const email=role==='student'?'youssef@ward.demo':role==='admin'?'admin@ward.demo':'ahmed@ward.demo';
+ const label=role==='student'?'الطالب':role==='admin'?'الأدمن':'المعلم';
  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
- const emailInput=page.locator('input[type="email"]');
- if(!(await emailInput.isVisible()))await page.locator('details.form-disclosure').first().locator('summary').click();
- await emailInput.fill(email);await page.locator('input[type="password"]').fill('ward123');await page.locator('button[type="submit"]').click();
+ // Use the same visible development quick-login fixtures as the rest of the responsive suite.
+ const quick=page.locator('.demo-access button').filter({hasText:label}).first();
+ await quick.waitFor({state:'visible',timeout:15000});
+ await quick.click();
  await page.waitForURL(role==='student'?'**/student':role==='admin'?'**/admin':'**/teacher',{timeout:10000});
+ // Let the renewable demo dataset finish its first seed before writing the isolated lesson fixture.
+ // Otherwise the async first-run seed can replace ward-sessions-v1 after this script writes it.
+ await page.waitForFunction(()=>String(localStorage.getItem('ward-demo-dataset-version')||'').startsWith('2026-12-17-renewable-v2:'),null,{timeout:15000});
  await page.evaluate(()=>{
   const fixture=[{id:'session-001',title:'حفظ ومراجعة سورة البقرة',student:'يوسف محمد',studentId:'s1',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],syncSessionIds:{s1:'session-001',s3:'session-002',s5:'session-003'},teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',groupId:'group-noor',groupName:'حلقة النور',date:new Date(Date.now()+86400000).toISOString().slice(0,10),time:'19:00',duration:60,mode:'online',meetingUrl:'',status:'planned'}];
   localStorage.setItem('ward-sessions-v1',JSON.stringify(fixture));
  });
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').some(row=>row.id==='session-001'),null,{timeout:10000});
 }
 for(const role of ['student','teacher','admin']){
  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
