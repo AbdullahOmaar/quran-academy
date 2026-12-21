@@ -55,3 +55,10 @@
 - The post-merge browser QA recorded Supabase Auth requests without HTTP responses; the same run's public-plans calls showed `net::ERR_FAILED` while the UI used its cached fallback. This is distinct from a 4xx credential rejection or a submit handler that emits no token request.
 - No Supabase project settings, keys, env values, schema, or data were changed. The one read-only project-status attempt was denied; no alternate linked account was tried.
 - The shared Auth test helper now observes the actual `/auth/v1/token` request, records request-level network failures, and retries only bounded transient network failures or HTTP 5xx. Persistent network failure remains a failing live check, never a pass.
+
+
+## Root-cause resolution — desktop Bottom Sheet fixed containing block
+- Latest role-matrix failure on 1440x1000 was the admin “Add student or teacher” sheet. The sheet surface itself was correctly bounded at x=91..771 (680px) and internally scrollable; the enclosing fixed overlay was incorrectly x=-289..1151, while its bottom extended to 1076.
+- The route wrapper reported an identity transform matrix. The source CSS confirms .dashboard-content uses animation: ward-route-enter ... both and the keyframe ends with transform: translateY(0). Even an identity transform establishes a containing block for fixed descendants, so the sheet's inset:0/100vw were resolved against the transformed dashboard rather than the browser viewport.
+- Fix: while any form disclosure is open, disable both animation and transform on .dashboard-content and .route-transition ancestors at all viewport widths. This retains the actual fixed viewport overlay, 680px desktop content cap, internal scrolling, and the existing mobile nav clearance rules.
+- Added a source contract asserting transform neutralization. The matrix still requires the desktop overlay and scroll surface to fit within the viewport; no width/height tolerance or Bottom Sheet guard was weakened.
