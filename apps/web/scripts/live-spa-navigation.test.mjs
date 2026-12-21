@@ -19,7 +19,7 @@ test('SPA route click uses real pointer input and waits for same-document URL ch
       }
     },
     waitForURL(predicate, options) {
-      events.push(['waitForURL', options.timeout]);
+      events.push(['waitForURL', options.timeout, options.waitUntil]);
       return new Promise((resolve, reject) => {
         resolveRoute = () => predicate(current) ? resolve() : reject(new Error('unexpected route'));
       });
@@ -32,7 +32,7 @@ test('SPA route click uses real pointer input and waits for same-document URL ch
   assert.deepEqual(events, [
     ['waitFor', 'visible'],
     ['boundingBox'],
-    ['waitForURL', 15000],
+    ['waitForURL', 15000, 'commit'],
     ['mouse.click', 30, 42]
   ]);
 });
