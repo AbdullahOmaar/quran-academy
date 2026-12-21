@@ -1,6 +1,8 @@
 import { readFileSync, existsSync } from 'node:fs'
 import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
+const viteConfig=readFileSync('vite.config.ts','utf8')
+assert.ok(viteConfig.includes("loadEnv(mode, process.cwd(), 'VITE_')")&&viteConfig.includes("env.VITE_ACADEMY_DEMO_MODE === 'true' ? 'true' : 'false'")&&viteConfig.includes("env.VITE_ACADEMY_DEMO_ACCESS === 'true' ? 'true' : 'false'")&&!/const demo(?:Mode|Access)\s*=\s*'true'/.test(viteConfig),'Vite must respect per-mode environment flags and never force demo mode/access in production builds.')
 const formatters=readFileSync('src/lib/formatters.ts','utf8')
 const academyModel=readFileSync('src/lib/academy-model.ts','utf8')
 const academyDemoData=readFileSync('src/lib/academy-demo-data.ts','utf8')
