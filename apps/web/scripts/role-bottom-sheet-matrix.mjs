@@ -60,10 +60,25 @@ async function login(page,role){
 }
 async function logout(page){
  const avatar=page.locator('.top-avatar-button');
- // Long role routes can leave the document scrolled; bring the sticky app bar back
- // into the actual viewport before the real pointer click that opens the drawer.
+ // Role-route content may retain scroll on the document or an app content scroller.
+ // Reset those scroll roots before asking Playwright to click the sticky app-bar control.
+ await page.evaluate(()=>{
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+  for(const selector of ['.app-main','.dashboard-content','.route-transition']){
+   const node=document.querySelector(selector);
+   if(node){node.scrollTop=0;node.scrollLeft=0;}
+  }
+ });
  await page.locator('.app-topbar').scrollIntoViewIfNeeded();
  await avatar.scrollIntoViewIfNeeded();
+ const bounds=await avatar.boundingBox();
+ if(!bounds||bounds.x<0||bounds.y<0||bounds.x+bounds.width>innerWidth||bounds.y+bounds.height>innerHeight){
+  const geometry=await page.evaluate(()=>{
+   const el=document.querySelector('.top-avatar-button'),r=el?.getBoundingClientRect();
+   return {scrollX,scrollY,viewport:{width:innerWidth,height:innerHeight},avatar:r?{x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height}:null,appMain:document.querySelector('.app-main')?.scrollTop,dashboard:document.querySelector('.dashboard-content')?.scrollTop};
+  });
+  throw new Error('Topbar avatar remains outside the viewport after resetting app scroll roots: '+JSON.stringify(geometry));
+ }
  await avatar.click();
  await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), '/login', { timeout: 15000 });
  await page.locator('.login-card').waitFor({state:'visible',timeout:10000});
