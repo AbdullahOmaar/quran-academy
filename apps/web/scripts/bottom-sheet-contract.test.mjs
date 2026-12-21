@@ -86,7 +86,8 @@ assert.ok(css.includes('overscroll-behavior:contain'), 'sheet scroll is containe
 assert.ok(css.includes('prefers-reduced-motion:reduce'), 'reduced-motion preference is respected');
 assert.ok(plans.includes('className="plan-editor-page"') && plans.includes('className="panel plan-editor"') && (plans.split('<label').length - 1) >= 7 && !plans.includes('plan-editor-disclosure'), 'the crowded plan editor is a dedicated page rather than a Bottom Sheet');
 assert.ok(plans.includes('<form className="panel plan-editor" onSubmit='), 'plan editor keeps native form submission inside its dedicated page surface');
-assert.ok(main.includes("controls.length>=7?'page':'sheet'"), 'crowded forms use a dedicated page while compact forms remain Bottom Sheets');
+assert.ok(main.includes("form.dataset.os223ForceSheet==='true'?'sheet':controls.length>=7?'page':'sheet'"), 'explicitly designated teacher/admin forms remain Bottom Sheets while other crowded forms use a dedicated page');
+assert.ok(app.includes('data-os223-force-sheet="true"') && app.includes('assessment-sheet-form'), 'teacher assessment and admin group/class editors explicitly opt into the shared Bottom Sheet surface');
 assert.ok(main.includes('Compact forms use bounded Bottom Sheets; crowded editors become dedicated page surfaces.'), 'Compact forms use bounded Bottom Sheets; crowded editors become dedicated page surfaces.');
 assert.ok(styles.includes('details.form-disclosure[open][data-os223-presentation="page"]'), 'full-page form presentation uses the existing OS-223 surface');
 assert.ok(publicSections.includes('loadAcademyPlans(true)') && app.includes("import('./PublicSiteSections')") && app.includes('<PublicPlans'), 'public plans are loaded dynamically from active admin-managed plans in the extracted public-site module');
