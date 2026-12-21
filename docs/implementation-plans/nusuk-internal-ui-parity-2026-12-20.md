@@ -271,3 +271,8 @@ The source-contract test correctly caught one remaining one-pixel threshold in t
 **Exact role-matrix failure on `5cbd9d1b9f395c9b34b4e7c28d907b0640964902`:** the shared sheet visual check passed with 4px clearance above navigation. The role matrix then timed out searching for `details.form-disclosure[data-os223-presentation="sheet"]` around the teacher assessment, because the product flow now correctly classifies that seven-control assessment as a crowded page. This is a stale QA expectation, not a missing editor.
 
 **Correction:** render the dedicated assessment page inside the existing `data-os223-presentation="page"` disclosure policy so mobile navigation is replaced only for this crowded page. The role matrix now verifies the page is open, non-fixed, at least viewport-height, horizontally contained, and hides mobile navigation at 390px; it captures a dedicated assessment-page screenshot and returns via the page's back action. Ordinary teacher/admin forms remain subject to the Bottom Sheet checks and their 2px nav clearance.
+
+
+## WIRD-087 — let the shared form policy classify the assessment page (2026-12-21)
+
+The shared `FormPresentationPolicy` in `main.tsx` already detects the seven-control assessment form and assigns `data-os223-presentation="page"` to its parent disclosure. Avoid duplicating that state in JSX: render the open disclosure with a hidden empty summary and let the existing policy classify it. This also removes the redundant summary label/inline display style, restoring the initial JavaScript gzip budget without changing the page, nav replacement, or form behavior.
