@@ -2,15 +2,15 @@ import { readFileSync, existsSync } from 'node:fs'
 import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
 const viteConfig=readFileSync('vite.config.ts','utf8')
-assert.ok(viteConfig.includes("loadEnv(mode, process.cwd(), 'VITE_')")&&viteConfig.includes("env.VITE_ACADEMY_DEMO_MODE === 'true' ? 'true' : 'false'")&&viteConfig.includes("env.VITE_ACADEMY_DEMO_ACCESS === 'true' ? 'true' : 'false'")&&!/const demo(?:Mode|Access)\s*=\s*'true'/.test(viteConfig),'Vite must respect per-mode environment flags and never force demo mode/access in production builds.')
+assert.ok(viteConfig.includes("loadEnv(mode, process.cwd(), 'VITE_')")&&viteConfig.includes("env.VITE_ACADEMY_DEMO_MODE === 'true' ? 'true' : 'false'")&&viteConfig.includes("env.VITE_ACADEMY_DEMO_ACCESS === 'true' ? 'true' : 'false'")&&viteConfig.includes("env.VITE_ACADEMY_QUICK_ACCESS === 'true' ? 'true' : 'false'")&&!/const demo(?:Mode|Access|QuickAccess)\\s*=\\s*'true'/.test(viteConfig),'Vite must respect explicit per-mode demo and quick-access flags and never force them on production builds.')
 const formatters=readFileSync('src/lib/formatters.ts','utf8')
 const academyModel=readFileSync('src/lib/academy-model.ts','utf8')
 const academyDemoData=readFileSync('src/lib/academy-demo-data.ts','utf8')
 const roleNavigation=readFileSync('src/lib/role-navigation.ts','utf8')
 const app=readFileSync('src/App.tsx','utf8')+'\n'+academyModel+'\n'+academyDemoData+'\n'+formatters
 const liveReadiness=readFileSync('scripts/live-production-readiness.mjs','utf8')
-assert.ok(app.includes('async function enterQuickAccess') && app.includes('await signOutAcademy();') && app.includes('const remainingSession=await restoreAcademySession();') && app.includes("email.toLowerCase().endsWith('@ward.demo')"),'Quick access must clear any real academy session and open only isolated local fixture identities.')
-assert.ok(liveReadiness.includes("process.env.VERIFY_LIVE_QUICK_ACCESS === 'true'") && liveReadiness.includes("endsWith('@ward.demo')") && liveReadiness.includes('demoDataRequests.length'),'Post-deploy quick access verification must require isolated fixture roles and guard against real academy data reads.')
+assert.ok(app.includes('async function enterQuickAccess') && app.includes('await signOutAcademy();') && app.includes('const remainingSession=await restoreAcademySession();') && app.includes("endsWith('@ward.demo'"),'Quick access must clear any real academy session and open only isolated local fixture identities.')
+assert.ok(app.includes("import.meta.env.VITE_ACADEMY_QUICK_ACCESS?.trim()==='true'") && liveReadiness.includes("process.env.VERIFY_LIVE_QUICK_ACCESS === 'true'") && liveReadiness.includes("endsWith('@ward.demo')") && liveReadiness.includes('demoDataRequests.length'),'Post-deploy quick access verification must require isolated fixture roles and guard against real academy data reads.')
 const persistedState=readFileSync('src/lib/persisted-state.ts','utf8')
 const appAndSession=app+'\n'+readFileSync('src/lib/session-utils.ts','utf8')
 const learning=readFileSync('src/LearningModulesPage.tsx','utf8')
