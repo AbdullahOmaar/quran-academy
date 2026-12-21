@@ -26,6 +26,7 @@ test('lesson detail visual uses quick logins and seeds the renewable demo sessio
  assert.match(lessonDetailVisual,/startsWith\('2026-12-17-renewable-v2:'\)/);
  assert.ok(lessonDetailVisual.indexOf('ward-demo-dataset-version')<lessonDetailVisual.indexOf("localStorage.setItem('ward-sessions-v1'"),'the renewable seed must finish before the lesson fixture is written');
  assert.match(lessonDetailVisual,/row\.id==='session-001'/);
+ assert.match(lessonDetailVisual,/new CustomEvent\('ward-local-state',\{detail:\{key:'ward-sessions-v1',value:rows\}\}\)/,'the in-memory demo workspace receives the same fixture update without a reload race');
 });
 test('dedicated student and teacher lesson routes are nested under their persistent role shells',()=>{
  for (const role of ['student','teacher']) {
