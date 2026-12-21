@@ -9,6 +9,7 @@ export default defineConfig(({ mode }) => {
   // their environment explicitly opts in. Never override deployment settings.
   const demoMode = env.VITE_ACADEMY_DEMO_MODE === 'true' ? 'true' : 'false';
   const demoAccess = env.VITE_ACADEMY_DEMO_ACCESS === 'true' ? 'true' : 'false';
+  const quickAccess = env.VITE_ACADEMY_QUICK_ACCESS === 'true' ? 'true' : 'false';
 
   const sourceCommit = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || 'local';
   return {
@@ -25,6 +26,7 @@ export default defineConfig(({ mode }) => {
     define: {
       'import.meta.env.VITE_ACADEMY_DEMO_MODE': JSON.stringify(demoMode),
       'import.meta.env.VITE_ACADEMY_DEMO_ACCESS': JSON.stringify(demoAccess),
+      'import.meta.env.VITE_ACADEMY_QUICK_ACCESS': JSON.stringify(quickAccess),
     },
   };
 });

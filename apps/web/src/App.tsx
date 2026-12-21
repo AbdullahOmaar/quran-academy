@@ -4,7 +4,7 @@ import { WirdMushafLoader, WirdMushafMark } from './WirdMushafMark'
 const ProfileAcademicPanel=lazy(()=>import('./components/ProfileAcademicPanel'))
 import { useStoredState } from './lib/persisted-state'
 import { academyRoleLabel, decodeChatMessage, defaultAvatarFor, defaultAvatars, demoUsers, seedDate, seedTimestamp, personReferenceMatches, roleHomes, roleNames, roleNamesEn, sessionStudentPeople, uniquePersonId, type AcademyCertificate, type AcademyGroup, type AcademyInvoice, type AcademyNotification, type AcademyPerson, type AttendanceRecord, type PostponementRequest, type Role, type SessionRecord, type TeacherAssessment, type TeacherReview, type User, type WirdEntry } from './lib/academy-model'
-import { signInAcademy, signOutAcademy, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, loadAcademyUsername, updateAcademyUsername, recordPublicHomeEvent, loadAcademyWorkspaceSnapshot, loadAcademyProfileSocial, createAcademyProfilePost, saveAcademyProfileIntroVideo, addAcademyProfilePlaylistVideo, deleteAcademyProfileVideo, createAcademyMember, enqueueAcademyOperation, waitForAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications,  sendAcademyNotification, markAcademyNotificationRead, loadAcademyProfileModeration, reviewAcademyProfileContent, reviewAcademyTeacherReview, requestAcademyPasswordReset, getAcademyRecoverySession, updateAcademyPassword, loadAcademyChatMessages, sendAcademyChatMessage, subscribeAcademyChatMessages, enqueueAcademySessionReminder, submitAcademyTeacherReview, verifyAcademySessionMeetingJoin, academyLocalDateTimeToUtc } from './lib/sync'
+import { signInAcademy, signOutAcademy, clearAcademySessionForLocalDemo, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, loadAcademyUsername, updateAcademyUsername, recordPublicHomeEvent, loadAcademyWorkspaceSnapshot, loadAcademyProfileSocial, createAcademyProfilePost, saveAcademyProfileIntroVideo, addAcademyProfilePlaylistVideo, deleteAcademyProfileVideo, createAcademyMember, enqueueAcademyOperation, waitForAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications,  sendAcademyNotification, markAcademyNotificationRead, loadAcademyProfileModeration, reviewAcademyProfileContent, reviewAcademyTeacherReview, requestAcademyPasswordReset, getAcademyRecoverySession, updateAcademyPassword, loadAcademyChatMessages, sendAcademyChatMessage, subscribeAcademyChatMessages, enqueueAcademySessionReminder, submitAcademyTeacherReview, verifyAcademySessionMeetingJoin, academyLocalDateTimeToUtc } from './lib/sync'
 import { loadAcademyTeacherAvailability, saveAcademyTeacherAvailability } from './lib/teacher-availability'
 import { subscribeWorkspaceRefresh } from './lib/workspace-refresh'
 import { createAcademyPostponementRequest, decideAcademyPostponementRequest, loadAcademyPostponements } from './lib/sync-postponements'
@@ -137,6 +137,24 @@ function LoginPage({onLogin,people,authConfigured,demoMode}:{onLogin:(u:User)=>v
  const navigate=useNavigate()
  const {language,t}=useAcademyLanguage()
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[error,setError]=useState(''),[quickStudentId,setQuickStudentId]=useState('s1'),[quickTeacherId,setQuickTeacherId]=useState('t1')
+ async function enterQuickAccess(role:Role){
+  const demo=demoUsers.find(item=>item.role===role);
+  if(!demo)return;
+  setError('');
+  if(!demoMode){setError(uiText('الدخول السريع ظاهر، لكن حسابات العرض المحلية غير مفعّلة في هذه البيئة.','Quick access is visible, but local display accounts are disabled in this environment.'));return;}
+  if(authConfigured){
+   try{
+    // Never carry an authenticated academy session into a local fixture workspace.
+    const cleared=await clearAcademySessionForLocalDemo();
+    if(!cleared)throw new Error('The Supabase session could not be conclusively cleared.');
+   }catch{
+    setError(uiText('تعذر التأكد من إنهاء جلسة الحساب الحقيقي؛ لم يتم فتح حساب العرض.','Could not verify that the real academy session was cleared; the display account was not opened.'));
+    return;
+   }
+  }
+  onLogin(demo);
+  navigate(roleHomes[role]);
+ }
  async function submit(e:FormEvent){e.preventDefault();setError('');const demo=demoUsers.find(u=>u.email===email.trim());if(authConfigured){try{const identity=await signInAcademy(email,password);const found:User={...identity};onLogin(found);navigate(roleHomes[found.role])}catch(error){setError(friendlyUiError(error,t('login.errorAuth')))}return}if(demoMode&&demo&&password==='ward123'){onLogin(demo);navigate(roleHomes[demo.role]);return}if(!demoMode){setError(t('login.errorSetup'));return}const person=people.find(p=>p.email===email.trim()&&p.active!==false);const found:User|undefined=person?{id:person.id,name:person.name,role:person.role==='طالب'?'student':'teacher',email:person.email,title:person.role}:undefined;if(!found||password!=='ward123'){setError(t('login.errorCredentials'));return}onLogin(found);navigate(roleHomes[found.role])}
  return <div className="login-page" dir={language==='ar'?'rtl':'ltr'}><PublicHeader/><div className="login-shell">
    <div className="login-decoration"><span className="eyebrow">{t('login.welcomeBack')}</span><h1>{t('login.title')}</h1><p>{t('login.description')}</p><div className="login-motif"><BookOpen size={76}/><span>۞</span></div></div>
@@ -147,14 +165,14 @@ function LoginPage({onLogin,people,authConfigured,demoMode}:{onLogin:(u:User)=>v
     {error&&<div className="error-box"><CircleAlert size={16}/>{error}</div>}
     <Button type="submit">{t('login.submit')} <ArrowLeft size={17}/></Button>
     <div className="login-rule"><ShieldCheck size={15}/> {t('login.noSelfSignup')}</div>
-    {demoMode&&import.meta.env.VITE_ACADEMY_DEMO_ACCESS?.trim()==='true'&&<section className="demo-access" aria-label={uiText('حسابات الدخول السريع','Quick sign-in accounts')}>
+    {import.meta.env.VITE_ACADEMY_QUICK_ACCESS?.trim()==='true'&&<section className="demo-access" aria-label={uiText('حسابات الدخول السريع','Quick sign-in accounts')}>
      <b>{uiText('دخول سريع','Quick access')}</b>
      <label className="demo-access-picker">{uiText('اختيار الطالب','Choose student')}<select value={quickStudentId} onChange={event=>setQuickStudentId(event.target.value)}>{demoUsers.map(demo=>demo.role==='student'?<option key={demo.id} value={demo.id}>{demo.name} · @{demo.username}</option>:null)}</select></label>
      <label className="demo-access-picker">{uiText('اختيار المعلم','Choose teacher')}<select value={quickTeacherId} onChange={event=>setQuickTeacherId(event.target.value)}>{demoUsers.map(demo=>demo.role==='teacher'?<option key={demo.id} value={demo.id}>{demo.name} · @{demo.username}</option>:null)}</select></label>
-     <button type="button" onClick={()=>{const demo=demoUsers.find(user=>user.role==='admin');if(!demo)return;setError('');onLogin(demo);navigate(roleHomes.admin)}} aria-label={uiText('دخول سريع كـ الأدمن','Quick sign in as Admin')}><span>{uiText('الأدمن','Admin')}</span><small>{displayAccountName(demoUsers.find(user=>user.role==='admin')!)}</small><span className="demo-access-enter">{uiText('دخول','Enter')}</span></button>
-     <button type="button" onClick={()=>{const demo=demoUsers.find(user=>user.id===quickTeacherId);if(!demo)return;setError('');onLogin(demo);navigate(roleHomes.teacher)}} aria-label={uiText('دخول سريع كـ المعلم','Quick sign in as Teacher')}><span>{uiText('المعلم','Teacher')}</span><small>{displayAccountName(demoUsers.find(user=>user.id===quickTeacherId)!)}</small><span className="demo-access-enter">{uiText('دخول','Enter')}</span></button>
-     <button type="button" onClick={()=>{const demo=demoUsers.find(user=>user.id===quickStudentId);if(!demo)return;setError('');onLogin(demo);navigate(roleHomes.student)}} aria-label={uiText('دخول سريع كـ الطالب','Quick sign in as Student')}><span>{uiText('الطالب','Student')}</span><small>{displayAccountName(demoUsers.find(user=>user.id===quickStudentId)!)}</small><span className="demo-access-enter">{uiText('دخول','Enter')}</span></button>
-     <small className="demo-password">{uiText('اختر الحساب المناسب لعرض مساحة العمل.','Choose an account to open its workspace.')}</small>
+     <button type="button" onClick={()=>void enterQuickAccess('admin')} aria-label={uiText('دخول سريع كـ الأدمن','Quick sign in as Admin')}><span>{uiText('الأدمن','Admin')}</span><small>{displayAccountName(demoUsers.find(user=>user.role==='admin')!)}</small><span className="demo-access-enter">{uiText('دخول','Enter')}</span></button>
+     <button type="button" onClick={()=>void enterQuickAccess('teacher')} aria-label={uiText('دخول سريع كـ المعلم','Quick sign in as Teacher')}><span>{uiText('المعلم','Teacher')}</span><small>{displayAccountName(demoUsers.find(user=>user.id===quickTeacherId)!)}</small><span className="demo-access-enter">{uiText('دخول','Enter')}</span></button>
+     <button type="button" onClick={()=>void enterQuickAccess('student')} aria-label={uiText('دخول سريع كـ الطالب','Quick sign in as Student')}><span>{uiText('الطالب','Student')}</span><small>{displayAccountName(demoUsers.find(user=>user.id===quickStudentId)!)}</small><span className="demo-access-enter">{uiText('دخول','Enter')}</span></button>
+     <small className="demo-password">{uiText('حسابات عرض محلية منفصلة؛ لا تعرض بيانات الأكاديمية الحقيقية.','Isolated local display accounts; academy records are not exposed.')}</small>
     </section>}
    </form>
  </div><Footer/></div>

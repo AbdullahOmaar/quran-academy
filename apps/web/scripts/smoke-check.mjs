@@ -2,12 +2,16 @@ import { readFileSync, existsSync } from 'node:fs'
 import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
 const viteConfig=readFileSync('vite.config.ts','utf8')
-assert.ok(viteConfig.includes("loadEnv(mode, process.cwd(), 'VITE_')")&&viteConfig.includes("env.VITE_ACADEMY_DEMO_MODE === 'true' ? 'true' : 'false'")&&viteConfig.includes("env.VITE_ACADEMY_DEMO_ACCESS === 'true' ? 'true' : 'false'")&&!/const demo(?:Mode|Access)\s*=\s*'true'/.test(viteConfig),'Vite must respect per-mode environment flags and never force demo mode/access in production builds.')
+assert.ok(viteConfig.includes("loadEnv(mode, process.cwd(), 'VITE_')")&&viteConfig.includes("env.VITE_ACADEMY_DEMO_MODE === 'true' ? 'true' : 'false'")&&viteConfig.includes("env.VITE_ACADEMY_DEMO_ACCESS === 'true' ? 'true' : 'false'")&&viteConfig.includes("env.VITE_ACADEMY_QUICK_ACCESS === 'true' ? 'true' : 'false'")&&!/const demo(?:Mode|Access|QuickAccess)\\s*=\\s*'true'/.test(viteConfig),'Vite must respect explicit per-mode demo and quick-access flags and never force them on production builds.')
 const formatters=readFileSync('src/lib/formatters.ts','utf8')
 const academyModel=readFileSync('src/lib/academy-model.ts','utf8')
 const academyDemoData=readFileSync('src/lib/academy-demo-data.ts','utf8')
 const roleNavigation=readFileSync('src/lib/role-navigation.ts','utf8')
 const app=readFileSync('src/App.tsx','utf8')+'\n'+academyModel+'\n'+academyDemoData+'\n'+formatters
+const liveReadiness=readFileSync('scripts/live-production-readiness.mjs','utf8')
+const syncAuth=readFileSync('src/lib/sync.tsx','utf8')
+assert.ok(app.includes('async function enterQuickAccess') && app.includes('await clearAcademySessionForLocalDemo()') && syncAuth.includes('supabase.auth.signOut()') && syncAuth.includes('supabase.auth.getSession()') && app.includes("endsWith('@ward.demo'"),'Quick access must clear any real academy session and open only isolated local fixture identities.')
+assert.ok(app.includes("import.meta.env.VITE_ACADEMY_QUICK_ACCESS?.trim()==='true'") && liveReadiness.includes("process.env.VERIFY_LIVE_QUICK_ACCESS === 'true'") && liveReadiness.includes("endsWith('@ward.demo')") && liveReadiness.includes('demoDataRequests.length'),'Post-deploy quick access verification must require isolated fixture roles and guard against real academy data reads.')
 const persistedState=readFileSync('src/lib/persisted-state.ts','utf8')
 const appAndSession=app+'\n'+readFileSync('src/lib/session-utils.ts','utf8')
 const learning=readFileSync('src/LearningModulesPage.tsx','utf8')
@@ -221,7 +225,7 @@ assert.ok(sync.includes(".from('profiles')")&&sync.includes(".from('academy_memb
 assert.ok(sync.includes("membership.role === 'owner' || membership.role === 'admin'")&&sync.includes(".from(table)")&&sync.includes(".eq('membership_id', membership.id)"),'Role and stable person ID must come from trusted membership/domain rows, not client metadata.');
 const authLoginIndex=app.indexOf('if(authConfigured){try{const identity=await signInAcademy(email,password)');
 const localDemoLoginIndex=app.indexOf("if(demoMode&&demo&&password==='ward123')");
-assert.ok(!app.includes('allowDemo={demoMode}')&&app.includes("demoMode&&import.meta.env.VITE_ACADEMY_DEMO_ACCESS?.trim()==='true'&&<section className=\"demo-access\"")&&app.includes('demoUsers.map(demo=>')&&app.includes('onLogin(demo)')&&!app.includes('setEmail(u.email);setPassword(')&&authLoginIndex>=0&&localDemoLoginIndex>authLoginIndex,'Login must prefer configured Supabase Auth before allowing the local demo password fallback; explicit quick-access buttons remain separate.');
+assert.ok(!app.includes('allowDemo={demoMode}')&&app.includes("import.meta.env.VITE_ACADEMY_QUICK_ACCESS?.trim()==='true'&&<section className=\"demo-access\"")&&app.includes('demoUsers.map(demo=>')&&app.includes('onLogin(demo)')&&!app.includes('setEmail(u.email);setPassword(')&&authLoginIndex>=0&&localDemoLoginIndex>authLoginIndex,'Login must prefer configured Supabase Auth before allowing the local demo password fallback; explicit quick-access buttons remain separate.');
 assert.ok(app.includes("const authScope=demoUser?'demo':authConfigured?(user?.authUserId||user?.id||'anonymous')")&&app.includes('authConfigured&&!demoUser?')&&persistedState.includes('keyRef.current!==key')&&persistedState.includes('readStoredState(key,initialRef.current)'),'Persisted state must reload safely when the active Auth identity changes, share demo state across demo roles, and isolate real accounts.');
 assert.ok(app.includes('ward-profile-v1-${role}-${userId}')&&app.includes('userId={user.id}')&&app.includes('ward-notifications-auth-${user.authUserId||user.id}')&&app.includes('ward-people-auth-${authScope}'),'Profile, notifications and app records must be partitioned by stable account identity.');
 assert.ok(sync.includes('readOutbox().filter(item => item.storageKey.includes(`-auth-${activeAuthUserId}`))')&&sync.includes('البيانات القديمة محفوظة محليًا')&&!sync.includes("operation_type: 'ui_state_snapshot'"),'Legacy snapshots remain local to the active account; only typed domain operations are uploaded.');
