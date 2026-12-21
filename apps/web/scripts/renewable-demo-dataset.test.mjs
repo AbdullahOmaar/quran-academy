@@ -23,7 +23,7 @@ test('renewable schedule is relative to Cairo and includes required session coun
  assert.ok(sessions.includes("date:seedDate(0)")&&sessions.includes("time:'23:59'"))
 })
 test('every completed fixture session has a teacher assessment and notes',()=>{
- const sessions=data.slice(data.indexOf('export const initialSessions:'),data.indexOf('export const seedTimestamp'))
+ const sessions=data.slice(data.indexOf('export const initialSessions:'),data.indexOf('export const initialAttendance:'))
  const assessments=data.slice(data.indexOf('export const initialAssessments:'),data.indexOf('export const initialTeacherReviews'))
  for(const id of ['session-today-done','session-lastweek-1','session-lastweek-2','session-lastweek-3','session-lastweek-4'])assert.ok(assessments.includes("sessionId:'"+id+"'"),'missing assessment for '+id)
  assert.equal((assessments.match(/note:'/g)||[]).length,5)
