@@ -54,7 +54,9 @@ async function ready(page) {
     const loader = document.querySelector('.academy-loader');
     const state = document.querySelector('.workspace-state');
     if (state?.classList.contains('is-error')) throw new Error('Authenticated workspace failed to load: ' + (state.innerText || '').slice(0, 300));
-    return (!loader || getComputedStyle(loader).display === 'none' || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0') && !state;
+    const loaderSettled = !loader || getComputedStyle(loader).display === 'none' || getComputedStyle(loader).visibility === 'hidden' || getComputedStyle(loader).opacity === '0';
+    const workspaceSettled = !state || getComputedStyle(state).display === 'none' || getComputedStyle(state).visibility === 'hidden' || getComputedStyle(state).opacity === '0';
+    return loaderSettled && workspaceSettled;
   }, null, { timeout: 60000 });
   try { await waitForReady(); } catch (error) {
     if (!/Timeout/.test(String(error?.message || error))) throw error;
