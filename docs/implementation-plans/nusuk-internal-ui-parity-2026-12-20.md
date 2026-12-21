@@ -215,3 +215,10 @@ The source-contract test correctly caught one remaining one-pixel threshold in t
 **Exact CI log on `78f0d965aa27d15f21048e9419438de5cc3dd261`:** the shared Bottom Sheet visual script reached the teacher/admin sheet checks, then `page.waitForFunction` threw `ReferenceError: el is not defined` at line 122. The predicate's local DOM reference is named `sheet`; the animation-settled check accidentally referenced `el`, which is used only in the neighboring Playwright callback. This is a test-script variable-scope bug, not a runtime layout failure.
 
 **Correction:** call `sheet.getAnimations({subtree:true})` in the wait predicate. Keep the bounded wait, 2px geometry assertion, and runtime CSS clearance fix unchanged.
+
+
+## WIRD-079 — route the dense teacher assessment editor to a dedicated page (2026-12-21)
+
+**Exact journey failure on `91f982ccf1ee3c1ac4b212a641cffe899cd0c4db`:** the full teacher→assessment journey reached `/teacher?tab=student-evaluations` and timed out waiting for a `تقييم طالب` entry point. Source inspection confirmed the route rendered only a generic `تقييم` button and opened a forced Bottom Sheet containing seven data-entry groups (completed class, student, overall rating, four skill scores, notes and homework). The page-level scenario already specifies the crowded-form exception: `.assessment-editor-page`, a dedicated non-fixed page, with the heading `تقييم طالب بعد الحصة`.
+
+**Correction:** keep ordinary teacher/admin forms in the shared Bottom Sheet, but move this dense post-class assessment to a dedicated scrollable page. Provide the explicit `تقييم طالب` entry action, a back-to-assessments control, and a full-page heading. After a successful save, return to the assessment history so the newly saved entry is immediately visible. Keep all existing session ownership, completed-session, attendance and required-score guards unchanged. This is the intended crowded-form exception, not a relaxation of the Bottom Sheet contract.
