@@ -1,6 +1,6 @@
 // Observe exactly one password grant. A timeout, network failure, or HTTP error is
 // release-blocking evidence; never submit another password grant to make CI green.
-const AUTH_TOKEN_PATH = /\\/auth\\/v1\\/token(?:\\?|$)/;
+const AUTH_TOKEN_PATH = /\/auth\/v1\/token(?:\?|$)/;
 
 export async function waitForSupabaseAuthSuccess(page, submit, { role = 'role', timeoutMs = 30000 } = {}) {
   const isAuthRequest = request => request.method() === 'POST' && AUTH_TOKEN_PATH.test(request.url());
