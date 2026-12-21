@@ -66,8 +66,8 @@ assert.ok(standard.includes('calc(var(--wird-bottom-nav-height) + 2px)'), 'all m
 const bottomSheetVisual = readFileSync('scripts/bottom-sheet-visual.mjs', 'utf8');
 const roleBottomSheetMatrix = readFileSync('scripts/role-bottom-sheet-matrix.mjs', 'utf8');
 assert.ok(roleBottomSheetMatrix.includes('navClearance<2'), 'live role Bottom Sheet matrix enforces at least two pixels of clearance above persistent mobile navigation');
-assert.ok(bottomSheetVisual.includes('sheetBottom>navBox.y-2'), 'visual geometry rejects any sheet that touches or overlaps the navigation edge');
-assert.ok(bottomSheetVisual.includes('getBoundingClientRect().top-1'), 'profile, form and lesson sheets must clear the navigation by at least one pixel');
+assert.ok(bottomSheetVisual.includes('form.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top-2'), 'visual geometry requires the visible form surface to clear persistent navigation by at least two pixels after its entrance animation settles');
+assert.ok(bottomSheetVisual.includes('body.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top-1'), 'lesson sheet content clears persistent navigation by at least one pixel');
 assert.ok(/\.profile-edit-bottom-sheet,\.lesson-bottom-sheet\[open\]\s*\{[\s\S]*?max-height:min\(80dvh,calc\(100dvh - var\(--wird-bottom-nav-height\) - 12px\)\)/.test(standard), 'profile and lesson sheets retain shared viewport sizing above the persistent navigation');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav'), 'the mobile navigation remains visible for ordinary sheets');
 assert.ok(!styles.includes('body:has(.form-disclosure[open]) .mobile-bottom-nav{display:none!important}'), 'a generic open-form rule cannot hide the persistent navigation behind a Bottom Sheet');
