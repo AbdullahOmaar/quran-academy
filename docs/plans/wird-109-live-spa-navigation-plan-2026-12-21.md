@@ -62,3 +62,10 @@
 - The route wrapper reported an identity transform matrix. The source CSS confirms .dashboard-content uses animation: ward-route-enter ... both and the keyframe ends with transform: translateY(0). Even an identity transform establishes a containing block for fixed descendants, so the sheet's inset:0/100vw were resolved against the transformed dashboard rather than the browser viewport.
 - Fix: while any form disclosure is open, disable both animation and transform on .dashboard-content and .route-transition ancestors at all viewport widths. This retains the actual fixed viewport overlay, 680px desktop content cap, internal scrolling, and the existing mobile nav clearance rules.
 - Added a source contract asserting transform neutralization. The matrix still requires the desktop overlay and scroll surface to fit within the viewport; no width/height tolerance or Bottom Sheet guard was weakened.
+
+
+## Root-cause fix — authenticated role readiness and hidden workspace state
+- The current-head Nusuk comparison artifact (`nusuk-theme-matrix/summary.json`) failed before collecting any route evidence: `ready()` timed out after 60 seconds at the authenticated workspace readiness wait, called from `login()`.
+- The role-screen matrix used the same stale assumption. Both scripts required `.workspace-state` to be removed from the DOM (`&& !state`), while the production app can retain that node after settling and hide it with `display:none`, `visibility:hidden`, or `opacity:0`. The existing live-filled-demo readiness helper already handles those hidden states.
+- Fix only the readiness predicate: the loader must be hidden and workspace state must be absent or visually hidden. Explicit `.workspace-state.is-error` continues to throw; the 60-second timeout, authenticated Supabase login, role-route assertions, responsive checks, and Nusuk visual acceptance thresholds remain unchanged.
+- Added source-contract coverage for both role and Nusuk matrices to prevent a hidden settled state from being treated as an active loader.
