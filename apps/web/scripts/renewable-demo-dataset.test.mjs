@@ -14,8 +14,8 @@ test('renewable role fixture has exactly one admin, two teachers and six student
  for(const handle of ['youssef.m','maryam.a','omar.k','sara.m','khaled.s','layla.a','ahmed.hafs','nour.bayan','wird.admin'])assert.ok(users.includes('username:\''+handle+'\''),'missing clean handle '+handle)
 })
 test('renewable schedule is relative to Cairo and includes required session counts',()=>{
- assert.ok(data.includes("timeZone:'Africa/Cairo'"))
- const sessions=data.slice(data.indexOf('export const initialSessions:'),data.indexOf('export const seedTimestamp'))
+ assert.ok(model.includes("timeZone:'Africa/Cairo'"))
+ const sessions=data.slice(data.indexOf('export const initialSessions:'),data.indexOf('export const initialAttendance:'))
  assert.equal((sessions.match(/status:'completed'/g)||[]).length,5)
  assert.equal((sessions.match(/date:seedDate\(1\)/g)||[]).length,2)
  assert.equal((sessions.match(/duration:60/g)||[]).length,8)
