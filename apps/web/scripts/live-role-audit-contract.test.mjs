@@ -35,7 +35,7 @@ function includesAll(source, fragments, message) {
 }
 
 test('Nusuk app bar controls stay horizontal at every viewport', () => {
-  includesAll(nusukThemeCss, ['#root .app-shell .app-topbar .top-actions{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;}'], 'Nusuk topbar horizontal row contract');
+  includesAll(nusukThemeCss, ['#root .app-shell .app-topbar .top-actions{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;}', ':root:not([data-theme="dark"]) #root .app-shell .overview-dashboard-card > span{color:#52645a!important}'], 'Nusuk shell layout and accessible dashboard caption contrast');
 });
 
 test('desktop role tour validates role-home route and drawer geometry', () => {
