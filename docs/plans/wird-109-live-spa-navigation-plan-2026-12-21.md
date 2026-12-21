@@ -69,3 +69,7 @@
 - The role-screen matrix used the same stale assumption. Both scripts required `.workspace-state` to be removed from the DOM (`&& !state`), while the production app can retain that node after settling and hide it with `display:none`, `visibility:hidden`, or `opacity:0`. The existing live-filled-demo readiness helper already handles those hidden states.
 - Fix only the readiness predicate: the loader must be hidden and workspace state must be absent or visually hidden. Explicit `.workspace-state.is-error` continues to throw; the 60-second timeout, authenticated Supabase login, role-route assertions, responsive checks, and Nusuk visual acceptance thresholds remain unchanged.
 - Added source-contract coverage for both role and Nusuk matrices to prevent a hidden settled state from being treated as an active loader.
+
+
+## Contract-test correction
+- The first rerun correctly caught an over-specific source assertion: the role matrix and Nusuk matrix declare `.workspace-state` differently (spaced vs compact source formatting). Updated the contract to assert the corresponding exact form in each script while preserving the hidden-state checks and ensuring neither script uses the stale `&& !state` condition.
