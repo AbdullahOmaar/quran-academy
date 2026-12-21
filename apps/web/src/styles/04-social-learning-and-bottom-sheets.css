@@ -261,7 +261,6 @@ body[data-theme="dark"] .postponement-success{background:#173628;border-color:#3
 
 .live-mushaf-canvas-stage:focus-visible{outline:2px solid var(--accent,#0c716c);outline-offset:3px;border-radius:8px}
 
-@media(max-width:760px){details.form-disclosure[open][data-os223-presentation="sheet"]{bottom:calc(86px + env(safe-area-inset-bottom));height:auto}}
 
 @media(max-width:760px){
  details.form-disclosure[open][data-os223-presentation="sheet"],.lesson-bottom-sheet[open]{z-index:1199}
