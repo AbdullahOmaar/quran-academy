@@ -80,3 +80,10 @@
 - The route's `.dashboard-content` uses a 240ms `ward-route-enter` animation from opacity 0 to 1. The axe script audited immediately after login and stylesheet load, so it could sample the partially composited animation frame, not the settled interface. This is a test-timing defect, not a reason to alter approved colors or lower WCAG thresholds.
 - Fix: before each axe pass (base, drawer, sheet), wait for all finite Web Animations on the page to finish; ignore infinite animations so decorative loops cannot hang the audit. Keep WCAG 2.1 A/AA rules and the 12px floor unchanged.
 - Added a source-contract assertion requiring the settled-animation wait before axe execution.
+
+
+## Root-cause fix — local Mushaf lesson visual fixture missing for teacher/admin
+- The local lesson-detail browser step rendered the student's real Quran.ws Hafs page, but teacher and admin failed before navigation with `session-001 fixture missing`.
+- The script wrote `ward-sessions-v1` immediately after login and reloaded while the asynchronous renewable demo-data bootstrap could still be seeding role data. The seed could replace the just-written fixture; the student timing happened to pass while teacher/admin exposed the race. The script also used credential-form login instead of the explicit three-role development quick-login controls used by the rest of the suite.
+- Fix: use the visible student/teacher/admin quick-login buttons, wait for the renewable demo dataset version marker to settle, then write the isolated `session-001` fixture and reload. Assert the fixture survives the reload before opening the lesson. This remains a local fixture-only visual check; the separate authenticated live proof still verifies the real Supabase class.
+- Added a contract test for the quick-login path and seed-before-fixture ordering.
