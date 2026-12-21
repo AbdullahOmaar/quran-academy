@@ -65,8 +65,10 @@ for(const role of ['student','teacher','admin']){
       const nav=document.querySelector('.mobile-bottom-nav');
       if(!sheet||!canvas||!nav)return null;
       const sheetRect=sheet.getBoundingClientRect(),canvasRect=canvas.getBoundingClientRect(),navRect=nav.getBoundingClientRect();
-      const visibleCanvasHeight=Math.max(0,Math.min(canvasRect.bottom,innerHeight)-Math.max(canvasRect.top,0));
-      return {viewport:{width:innerWidth,height:innerHeight},sheet:{top:sheetRect.top,bottom:sheetRect.bottom},canvas:{top:canvasRect.top,bottom:canvasRect.bottom,width:canvasRect.width,height:canvasRect.height,visibleHeight:visibleCanvasHeight},nav:{top:navRect.top,bottom:navRect.bottom},navOverlap:canvasRect.bottom>navRect.top+1&&canvasRect.top<navRect.bottom};
+      const visibleTop=Math.max(canvasRect.top,sheetRect.top,0);
+      const visibleBottom=Math.min(canvasRect.bottom,sheetRect.bottom,innerHeight,navRect.top);
+      const visibleCanvasHeight=Math.max(0,visibleBottom-visibleTop);
+      return {viewport:{width:innerWidth,height:innerHeight},sheet:{top:sheetRect.top,bottom:sheetRect.bottom},canvas:{top:canvasRect.top,bottom:canvasRect.bottom,width:canvasRect.width,height:canvasRect.height,visibleHeight:visibleCanvasHeight},nav:{top:navRect.top,bottom:navRect.bottom},navOverlap:sheetRect.bottom>navRect.top+1&&sheetRect.top<navRect.bottom};
     });
     if(!readerGeometry||readerGeometry.canvas.width<220||readerGeometry.canvas.visibleHeight<200||readerGeometry.navOverlap||readerGeometry.sheet.bottom>readerGeometry.nav.top+1)
       throw new Error(role+' Mushaf sheet is not actually visible in the 390px viewport above the persistent bottom nav: '+JSON.stringify(readerGeometry));
