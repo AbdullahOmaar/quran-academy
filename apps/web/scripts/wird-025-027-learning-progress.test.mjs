@@ -22,7 +22,7 @@ test('WIRD-026 teacher records errors from the lesson page with one atomic RPC',
  const start=app.indexOf('function SessionDetailPage'),end=app.indexOf('function SessionDetailRoute',start),page=app.slice(start,end);
  assert.match(page,/SessionRecitationErrorForm session=\{session\} students=\{students\}/);
  assert.match(errorForm,/recordSessionRecitationError\(\{sessionId:session\.syncSessionIds\?\.\[studentId\]\|\|session\.id/);
- assert.match(errorForm,/sheetOpen&&createPortal/);assert.match(errorForm,/onClick=\{\(\)=>setSheetOpen\(true\)\}/);assert.match(errorForm,/data-os223-presentation=\{students\.length>1\?'page':'sheet'\}/);
+ assert.match(errorForm,/sheetOpen&&createPortal/);assert.match(errorForm,/onClick=\{\(\)=>setSheetOpen\(true\)\}/);assert.match(errorForm,/data-os223-presentation="sheet"/);
  for(const text of ['رقم السورة','رقم الآية','نوع الخطأ','ملاحظة خاصة بالمعلم'])assert.ok(errorForm.includes(text));
  assert.match(sync,/rpc\('record_session_recitation_error'/);
  assert.match(migration,/language plpgsql security invoker/);
@@ -46,6 +46,6 @@ test('negative SQL contract proves student, teacher and admin scopes and private
  assert.doesNotMatch(sql.slice(sql.indexOf('do $wird025027$'),sql.length),/^\s*(set local role authenticated|reset role);/m);
 });
 test('learning forms use the shared compact Bottom Sheet vs crowded full-page policy',()=>{
- assert.match(loop,/planSheetOpen&&createPortal/);assert.match(loop,/errorSheetOpen&&createPortal/);assert.match(loop,/setPlanSheetOpen/);assert.match(loop,/setErrorSheetOpen/);assert.equal((loop.match(/className="assessment-sheet-form"/g)||[]).length,3,'all three learning editors remain covered by the shared form presentation policy');assert.match(loop,/data-os223-presentation=\{user\.role==='admin'\?'page':'sheet'\}/);assert.match(errorForm,/data-os223-presentation=\{students\.length>1\?'page':'sheet'\}/);
+ assert.match(loop,/planSheetOpen&&createPortal/);assert.match(loop,/errorSheetOpen&&createPortal/);assert.match(loop,/setPlanSheetOpen/);assert.match(loop,/setErrorSheetOpen/);assert.equal((loop.match(/className="assessment-sheet-form"/g)||[]).length,3,'all three learning editors remain covered by the shared form presentation policy');assert.match(loop,/data-os223-presentation=\{user\.role==='admin'\?'page':'sheet'\}/);assert.match(errorForm,/data-os223-presentation="sheet"/);
  assert.match(css,/position:fixed!important;inset:auto 0 calc\(var\(--wird-bottom-nav-height\) \+ 2px\) 0!important/);assert.match(css,/z-index:2147483001!important/);assert.match(css,/overscroll-behavior:contain/);
 });
