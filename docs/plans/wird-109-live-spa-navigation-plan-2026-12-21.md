@@ -1,0 +1,43 @@
+# WIRD-109 — إصلاح تنقل اختبارات الأدوار الحية داخل SPA (2026-12-21)
+
+## Preflight / الحالة المثبتة
+- المستودع الوحيد: `AbdullahOmaar/quran-academy`.
+- main بعد دمج PR #315: `ecb3d1bc2355793109f4ee9c295b0e69df3e334a`.
+- النشر التلقائي نجح للـSHA نفسه؛ فحص bundle parity الحي سجّل HTTP 200 وملف `/assets/index-C4rm1PPf.js` مع SHA-256 متطابق بين البناء والإنتاج.
+- live 390px public proof سجّل Arabic RTL / English LTR، عرض المستند 390px، ثلاث باقات منشورة، أزرار الدخول السريع الثلاثة، وBottom Sheet إداري ينتهي عند y=778 بينما يبدأ bottom nav عند y=780، مع scroll داخلي وhit-test ناجح للـnav.
+- فحص `live-g3-desktop-english.mjs` فشل على logout بعد تصوير صفحات الطالب: Playwright انتهى بـ`TimeoutError` أثناء انتظار navigation event من زر logout في SPA؛ المكدس يشير إلى سطر click على `.drawer-logout`. بيانات الدخول كانت متاحة واجتاز secret preflight؛ لذلك هذا ليس BLOCKED-OWNER ولا دليلًا على فشل المصادقة. لم تُلتقط بعد أدلة المعلم/الأدمن في هذه الجولة.
+- `live-postponement-390.mjs` سجل BLOCKED-OWNER لغياب `LIVE_DEMO_POSTPONEMENT_SESSION_ID`. Mushaf session ID غير متوفر كذلك؛ لا نختلق أي جلسة.
+- PR #200 مستثنى. لا تغييرات Supabase أو env أو secrets أو حسابات أو بيانات أو أسعار أو عمليات مالية.
+
+## الهدف
+إصلاح تعامل Playwright مع logout الذي يغير المسار عبر `history.pushState` داخل React SPA، ثم إعادة تشغيل سلسلة الأدلة الحية بحيث تُلتقط الأدوار الثلاثة على 390px و1440px وتُشغّل فحوص Nusuk وBottom Sheets وlesson journey دون أن يعلق الاختبار على تحميل وثيقة كاملة.
+
+## خطة التنفيذ
+1. إضافة helper مشتركة `live-spa-navigation.mjs` تنفذ click حقيقيًا عبر bounding box + `page.mouse.click` (بدون auto-wait على full-document navigation)، ثم تنتظر `page.waitForURL` للمسار المتوقع وتتحقق من ظهور login card. لا تستخدم `page.evaluate` أو click اصطناعي.
+2. استبدال logout click في scripts التي تشغّلها live release workflow: `live-g3-desktop-english.mjs`, `live-filled-demo-390.mjs`, `live-role-screen-matrix.mjs`, `live-nusuk-theme-matrix.mjs`, `role-bottom-sheet-matrix.mjs`, `live-postponement-390.mjs`, `live-real-class-390.mjs`, `live-lesson-assessment-e2e.mjs`, وأي logout مماثل مثبت في ملفات نفس الـworkflow فقط.
+3. إضافة unit/contract test للـhelper وللتأكد أن سكربتات release لا تعود إلى Playwright locator.click() الذي ينتظر load على SPA logout.
+4. إضافة اسم هذا البرانش إلى allowlist في `.github/workflows/live-production-role-mushaf.yml` حتى تعمل بوابة live-production-qa على PR preview، مع إبقاء trigger ما بعد نجاح deploy على main.
+5. لا نغيّر أي سلوك دخول/صلاحيات أو بيانات؛ لا نستخدم demo visual كبديل للمصادقة. نترك فحوص owner-session IDs تسجل BLOCKED-OWNER صراحةً إذا ظلت غائبة.
+
+## الملفات المتوقعة
+- `apps/web/scripts/live-spa-navigation.mjs` (جديد)
+- `apps/web/scripts/live-spa-navigation.test.mjs` (جديد)
+- `apps/web/scripts/live-role-audit-contract.test.mjs`
+- سكربتات التحقق الحي المحددة أعلاه، فقط إذا كانت تحتوي logout عبر locator.click
+- `.github/workflows/live-production-role-mushaf.yml` (إضافة branch allowlist)
+- `apps/web/package.json` (إدخال الاختبار في `npm run check`)
+
+## الفحوص ومعايير القبول
+- `npm run check` و`npm run build` كاملان محليًا في CI قبل الدفع.
+- syntax-check لكل سكربت حي متأثر.
+- exact-head PR checks: validate, build, GitGuardian, live-production-qa كلها SUCCESS على نفس SHA.
+- live-production-qa يجب أن يلتقط student/teacher/admin في 390px و1440px، ويصدر summary يميز authenticated_supabase عن أي demo-only evidence؛ لا يُحسب skipped كنجاح.
+- فحص live production بعد الدمج: exact commit/bundle parity، HTTP 200، لقطات 390px، no overflow/runtime errors، nav hit-test تحت Bottom Sheets.
+- جلسة Mushaf وpostponement الحية تظل BLOCKED-OWNER إن لم تتوفر IDs المحددة؛ لا نخلق أو نعدّل جلسات عملاء.
+
+## خارج النطاق
+- لا تعديل UI أو تصميم من الصفر؛ نُسك يظل مرجع UI/UX.
+- لا تغييرات Supabase أو migrations أو secrets أو Cloudflare settings.
+- لا تغيير أسعار/باقات/تفعيل/نشر.
+- لا تعطيل auto-deploy، لا deploy يدوي.
+- لا تعديل PR #200.
