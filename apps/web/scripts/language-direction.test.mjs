@@ -150,7 +150,7 @@ test('teacher and admin workflow actions expose English copy in the localization
     "uiText('معتذر','Excused')",
     "uiText('بدء الحصة','Start class')",
     "uiText('إنهاء الحصة','End class')",
-    "uiText('تقييم طالب','Assess a student')",
+    "uiText('تقييم','Assess')",
     
     "uiText('الحصة المكتملة','Completed class')",
     "uiText('الطالب','Student')",
