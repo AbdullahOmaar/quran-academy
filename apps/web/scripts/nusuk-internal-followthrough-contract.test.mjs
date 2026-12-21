@@ -44,7 +44,7 @@ test('chat data, authorization, realtime, read receipts and composer behavior re
   ]) assert.ok(app.includes(fragment), 'chat data-flow contract: ' + fragment);
   assert.ok(chatStyles.includes('.chat-workspace .chat-messages{overflow-y:auto}'));
   assert.ok(chatStyles.includes('.chat-workspace .chat-compose{position:fixed'));
-  assert.ok(chatStyles.includes('bottom:var(--wird-bottom-nav-height,68px)'));
+  assert.ok(chatStyles.includes('bottom:calc(var(--wird-bottom-nav-height,68px) + 13px)'));
   assert.ok(chatStyles.includes('@media(min-width:761px){.chat-workspace .chat-compose{bottom:0}}'));
 });
 
