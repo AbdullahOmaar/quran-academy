@@ -8,6 +8,7 @@ test('SPA route click uses real pointer input and waits for same-document URL ch
   let resolveRoute;
   const target = {
     async waitFor(options) { events.push(['waitFor', options.state]); },
+    async scrollIntoViewIfNeeded() { events.push(['scrollIntoViewIfNeeded']); },
     async boundingBox() { events.push(['boundingBox']); return { x: 10, y: 20, width: 40, height: 44 }; }
   };
   const page = {
@@ -31,6 +32,7 @@ test('SPA route click uses real pointer input and waits for same-document URL ch
   assert.equal(result, 'https://wirdacademy.pages.dev/login');
   assert.deepEqual(events, [
     ['waitFor', 'visible'],
+    ['scrollIntoViewIfNeeded'],
     ['boundingBox'],
     ['waitForURL', 15000, 'commit'],
     ['mouse.click', 30, 42]
