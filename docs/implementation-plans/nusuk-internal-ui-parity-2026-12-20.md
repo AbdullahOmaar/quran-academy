@@ -201,3 +201,10 @@ The next `npm run check` failure on ca0760c1ac6a883396ae3fe5f5dcba3ba83e2770 was
 ## WIRD-077 — align shared geometry guard with two-pixel navigation clearance (2026-12-21)
 
 The source-contract test correctly caught one remaining one-pixel threshold in the shared bottom-sheet visual helper: its generic sheetBottom guard still rejected only overlap beyond navBox.y-1. Tighten the helper itself to reject any sheet bottom below navBox.y-2, matching the owner-required physical 2px clearance already enforced by the role matrix and admin form checks. No runtime CSS change.
+
+
+## WIRD-077 — protect profile and lesson sheets from fractional bottom-edge overlap (2026-12-21)
+
+**Exact Playwright geometry on PR build merge commit `89702a6188bfe31ef437b56c6aea0d611288d954`:** profile editor sheet `position:fixed`, computed `bottom:66px`, nav top `y=780`, sheet bottom `y=778.0543823242188` (the CSS transform matrix had a residual `0.0543738px`), leaving `1.9456px`, which narrowly fails the required 2px clearance. This is real fractional-layout tolerance, not a missing navigation or a sheet covering its hit area.
+
+**Correction:** increase the shared profile/lesson sheet bottom inset from navigation-height + 2px to +4px, giving a robust fractional-pixel margin while keeping the bar visible and interactive. Preserve the 2px test threshold; do not weaken assertions. Re-run the profile, lesson, teacher and admin sheet browser checks at 390px.
