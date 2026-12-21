@@ -56,6 +56,8 @@ test('the reader is a Nusuk-style bottom sheet that remains behind the mobile bo
   assert.match(reader, /lesson-bottom-sheet live-mushaf-sheet/)
   assert.match(reader, /افتح المصحف الداخلي/)
   assert.match(sheetStyles, /\.live-mushaf-sheet\[open\]\{z-index:1100!important/)
+  assert.match(sheetStyles, /\.dashboard-content:has\(\.lesson-bottom-sheet\[open\]\)[\s\S]*?transform:none!important/)
+  assert.match(sheetStyles, /body:has\(\.lesson-bottom-sheet\[open\]\) \.route-transition[\s\S]*?transform:none!important/)
   assert.match(sheetStyles, /\.mobile-bottom-nav\{position:fixed;z-index:1200/)
   assert.match(sheetStyles, /padding-bottom:calc\(82px \+ env\(safe-area-inset-bottom\)\)/)
 })
