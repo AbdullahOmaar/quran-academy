@@ -51,3 +51,20 @@ The project management API reports ACTIVE_HEALTHY, but that status does not guar
 - PgBouncer logs include server connect timeouts (15s).
 - A live read-only snapshot at 09:49 UTC showed only 9 database sessions (6 idle, 1 active, 1 extension, 1 null state) and zero deadlocks; therefore do not claim current connection-count saturation as proven.
 The public Supabase status page currently reports all systems operational. This does not negate the project-local evidence. The confirmed failure domain is the Supabase Auth-to-Postgres request path / database latency and connectivity for this project, not the app's credentials or drawer UI. The repo can implement bounded retries only; no client-side code can repair the provider's internal localhost database connectivity or statement timeouts. Do not change project compute, pooler, database settings, schema, or migrations without owner approval. If the same upstream 5xx continues after five bounded attempts, keep the QA gate red and escalate to Supabase support / owner rather than manufacture authenticated evidence.
+
+## Third CI follow-up — bound the Auth response phase (head a58a3c4298819c437876325c541b600aff3a7992)
+
+### New source finding
+- The shared helper bounded `page.waitForRequest(..., { timeout: timeoutMs })`, but then awaited `request.response()` without any deadline. If the browser observes a token POST and the upstream connection never produces response headers, the helper and the GitHub Actions step can remain pending until the entire job timeout.
+- The current live workflow run `50773953219` remained in progress at the real-class proof step while the earlier role and Nusuk checks had already failed. The active step alone does not prove this exact hang cause because its logs were not yet downloadable; the unbounded await is nevertheless a verified code defect.
+- Fresh read-only Supabase Auth logs from 09:00–10:30 UTC show repeated 504 `context deadline exceeded`, 500 `context canceled`, and explicit Auth-to-Postgres localhost `[::1]:5432` connect timeouts. Successful 200 responses also occur, so the service is intermittent rather than wholly unavailable.
+
+### One repair
+- `apps/web/scripts/live-auth-retry.mjs`: bound the `request.response()` phase with the same per-attempt timeout. If a request was observed but no response arrives, fail explicitly and do not submit another password grant while the original request may still be in flight. Keep HTTP 200 as the only success, retain the existing bounded 5xx/network retry behavior, and do not treat a timeout as success.
+- `apps/web/scripts/live-auth-retry.test.mjs`: add a regression test with a never-resolving response and a short test timeout; assert a hard, explicit failure.
+- No UI, Supabase configuration, schema, RLS, credentials, workflow gates, or retry count changes in this repair.
+
+### Acceptance after this commit
+- The same branch/PR must rerun validate, build, GitGuardian, and the full live-production workflow on the new exact SHA.
+- The live gate remains red if Auth returns 5xx or the response deadline expires. A bounded failure is diagnostic improvement, not authenticated-role success.
+- Re-run the full live proof after provider recovery; require all three authenticated roles, 390/1440 matrices, Nusuk comparison, Bottom Sheets, real class/idempotency, lesson evidence, and two-account same-word Mushaf synchronization.

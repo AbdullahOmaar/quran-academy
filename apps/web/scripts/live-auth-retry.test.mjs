@@ -115,3 +115,19 @@ test('auth retry honors bounded Retry-After header', async () => {
   assert.equal(result.status(), 200);
   assert.deepEqual(waits, [3000]);
 });
+
+test('auth helper bounds a token request whose response never arrives', async () => {
+  const pending = request(new Promise(() => {}));
+  const page = {
+    async waitForRequest(predicate) {
+      assert.equal(predicate(pending), true);
+      return pending;
+    },
+    async waitForFunction() {},
+    async waitForTimeout() {}
+  };
+  await assert.rejects(
+    waitForSupabaseAuthSuccess(page, async () => {}, { role: 'student', timeoutMs: 15, maxAttempts: 5 }),
+    /student Supabase Auth request was observed but no response arrived within 15ms/
+  );
+});

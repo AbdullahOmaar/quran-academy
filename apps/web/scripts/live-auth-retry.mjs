@@ -44,7 +44,25 @@ export async function waitForSupabaseAuthSuccess(page, submit, { role = 'role', 
       throw new Error(role + ' Supabase Auth emitted no /auth/v1/token request within ' + timeoutMs + 'ms; ' + detail + '; attempts=' + JSON.stringify(observed));
     }
 
-    const response = await request.response();
+    // Bound the response phase too: waitForRequest only bounds request creation.
+    // A request that never receives response headers must not hang the whole CI job.
+    let responseTimer;
+    let responseResult;
+    try {
+      responseResult = await Promise.race([
+        request.response().then(response => ({ response })),
+        new Promise(resolve => {
+          responseTimer = setTimeout(() => resolve({ timedOut: true }), timeoutMs);
+        })
+      ]);
+    } finally {
+      clearTimeout(responseTimer);
+    }
+    if (responseResult?.timedOut) {
+      observed.push({ attempt, responseTimeoutMs: timeoutMs, networkFailure: request.failure() || null });
+      throw new Error(role + ' Supabase Auth request was observed but no response arrived within ' + timeoutMs + 'ms; refusing to submit another password grant while the prior request may still be in flight; attempts=' + JSON.stringify(observed));
+    }
+    const response = responseResult.response;
     if (!response) {
       const failure = request.failure() || 'request ended without an HTTP response';
       observed.push({ attempt, networkFailure: failure });
