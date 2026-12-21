@@ -104,7 +104,7 @@ test('student, teacher, and admin overview dashboards localize visible copy in E
     assert.ok(componentStart >= 0 && componentEnd > componentStart && app.slice(componentStart, componentEnd).includes('uiText('), component + ' must use the shared active-language translation helper')
   }
   for (const pair of [
-    ["مساحة الطالب","Student space"], ["ملخص رحلتك التعليمية.","A summary of your learning journey."],
+    ["مساحة الطالب","Student space"], ["ملخص رحلتك التعليمية.","Your learning journey."],
     ["الحصص القادمة","Upcoming classes"], ["نسبة الحضور","Attendance rate"],
     ["مساحة المعلم","Teacher space"], ["طلابك المرتبطون بحصص","Students assigned to your classes"],
     ["إدارة الأكاديمية","Academy administration"], ["نظرة عامة","Overview"],
