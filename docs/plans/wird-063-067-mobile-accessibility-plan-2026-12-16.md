@@ -144,3 +144,20 @@ Latest exact-head run `49864120735` passed the 390px axe audit, profile/shell ge
 - The candidate preview accessibility artifact `responsive-profile-visual-proof` showed the student/base route had three serious color-contrast nodes: `.compact-focus-line > span:nth-child(2)` at 4.46:1 (#73787b on white), plus the third `.compact-stats` caption at 4.39:1 (#65756c on #f5f3f0; reported through two selectors). Student drawer, teacher base/drawer and admin base/drawer had no axe violations; no visible text fell below 12px.
 - The rendered nodes are inside the internal app shell and use component-owned light-theme captions. The existing contrast selector group was losing to more specific internal theme rules. Increase that group's specificity with the stable `#root .app-shell` scope; retain the already-selected AA-safe #52645a foreground and leave dark mode and the public landing untouched.
 - Acceptance: rerun `accessibility-axe-390.mjs` on the exact PR preview; all student/teacher/admin base and drawer states must pass WCAG 2.1 A/AA and the 12px floor. Preserve the existing contrast test and add explicit contract coverage for both student nodes.
+
+## Seventh corrective pass — admin release badge contrast (2026-12-21, exact head 7e876349)
+
+The full 390px axe gate on exact head `7e87634907408e83d38d9372b2b8ce743f39b128` failed only at the admin/base release badge:
+- Selector: `aside[aria-label="حالة الإصدار"]`
+- Foreground/background: `#748078` on `#fffefa`
+- Measured contrast: `4.07:1`; required WCAG AA normal-text contrast: `4.5:1`.
+
+The badge used `--ui-muted`, which intentionally remains a subdued card-caption token but does not have enough contrast for this fixed 12px release-status text. This is a component-specific source issue, not a reason to relax the axe threshold.
+
+### Narrow source correction
+- Change only the release badge foreground to the existing theme-aware `--card-text` token (light: `#263b34`; dark: `#edf1e9`). This preserves dark-mode legibility and keeps the Nusuk visual system.
+- Extend the existing WIRD-067 source contract to pin the badge to that contrast-safe token.
+- No global typography/color changes, no axe exclusions, no threshold changes, no screenshot changes, no retry changes.
+
+### Acceptance
+Rerun the complete build workflow including all six role/drawer axe states at 390px and the independent live-production role matrix. Do not merge until every required gate is green on the same SHA. The two-account Mushaf sync remains unproven until a real independent-session proof runs; the missing `LIVE_DEMO_MUSHAF_SESSION_ID` remains explicit debt.
