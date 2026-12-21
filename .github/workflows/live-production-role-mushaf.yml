@@ -100,7 +100,7 @@ jobs:
           VITE_ACADEMY_DEMO_ACCESS: 'false'
       - name: Verify public plans remain visible during transient RPC failures
         id: public_plans_cache
-        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true'
+        if: always() && steps.wait_live.outcome == 'success' && (steps.batch_mode.outputs.ui_ux_only != 'true' || github.event.pull_request.head.ref == 'fix/internal-record-density-nusuk-2026-12-22')
         run: node scripts/live-public-plans-390-1440.mjs
         working-directory: apps/web
         env:
@@ -380,13 +380,13 @@ jobs:
             mushaf_sync: uiUxOnly ? 'owner_blocked_missing_mushaf_session_id' : mushafOutcome,
             postponement_session: uiUxOnly ? 'owner_blocked_missing_postponement_session_id' : 'not_in_scope',
             public_plans: process.env.PUBLIC_PLANS_OUTCOME || 'not_run',
-            public_plans_cache: uiUxOnly ? 'not_run_by_owner_single_read_scope' : (process.env.PUBLIC_PLANS_CACHE_OUTCOME || 'not_run')
+            public_plans_cache: process.env.PUBLIC_PLANS_CACHE_OUTCOME === 'success' ? 'success' : (uiUxOnly ? 'not_run_by_owner_single_read_scope' : (process.env.PUBLIC_PLANS_CACHE_OUTCOME || 'not_run'))
           };
           const authProofValid = outcomes.authenticated_role_sessions === 'success';
           const uiUxRequiredPass = outcomes.roles_390 === 'success' && outcomes.roles_1440 === 'success' &&
             outcomes.role_screen_matrix === 'success' && outcomes.nusuk_theme_matrix === 'success' &&
             outcomes.nusuk_reference_assets === 'success' && outcomes.bottom_sheets === 'success' &&
-            authProofValid && outcomes.admin_pricing_edit === 'success' && outcomes.public_plans === 'success';
+            authProofValid && outcomes.admin_pricing_edit === 'success' && outcomes.public_plans === 'success' && outcomes.public_plans_cache === 'success';
           const fullRequiredPass = outcomes.roles_390 === 'success' && outcomes.roles_1440 === 'success' &&
             outcomes.role_screen_matrix === 'success' && outcomes.nusuk_theme_matrix === 'success' && outcomes.nusuk_reference_assets === 'success' && outcomes.bottom_sheets === 'success' &&
             authProofValid && outcomes.admin_pricing_edit === 'success' && outcomes.public_plans === 'success' && outcomes.public_plans_cache === 'success' &&
