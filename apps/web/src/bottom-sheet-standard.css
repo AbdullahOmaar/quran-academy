@@ -128,3 +128,17 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>.panel>.panel{
 :where(.mobile-bottom-nav a,.top-avatar-button,.top-icon,.close-side,.theme-mode-control,.drawer-logout,button[aria-expanded]){min-width:44px;min-height:44px}
 :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--ui-focus,#087477)!important;outline-offset:2px!important}
 [dir="auto"],[data-bidi-auto]{unicode-bidi:plaintext}
+
+/* WIRD-315: cap the sheet's actual scroll surface below its summary and above the persistent nav. */
+@media(max-width:760px){
+  #root .app-shell details.form-disclosure[open][data-os223-presentation="sheet"] > form,
+  #root .app-shell details.form-disclosure[open][data-os223-presentation="sheet"] > .panel{
+    box-sizing:border-box!important;
+    flex:0 1 auto!important;
+    min-height:0!important;
+    max-height:min(calc(80dvh - 80px),calc(100dvh - var(--wird-bottom-nav-height) - 150px))!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+  }
+}
