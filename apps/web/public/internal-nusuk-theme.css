@@ -193,3 +193,7 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
 /* Keep the three Nusuk app-bar controls in one horizontal row at every viewport.
    The 1440px role audit caught a later cascade leaving flex-direction:column. */
 #root .app-shell .app-topbar .top-actions{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;}
+
+
+/* WIRD-067: keep student/teacher dashboard card supporting labels above WCAG AA contrast in light mode. */
+:root:not([data-theme="dark"]) #root .app-shell .overview-dashboard-card > span{color:#52645a!important}
