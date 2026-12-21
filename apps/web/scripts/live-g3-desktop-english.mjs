@@ -278,7 +278,7 @@ for (const role of roles) {
   }
   await page.locator('.top-avatar-button').click();
   await waitDrawerFullyOpen();
-  await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), url => url.pathname === '/login', { timeout: 15000 });
+  await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), '/login', { timeout: 15000 });
 }
 if (runtimeErrors.length) throw new Error('Live G3 desktop runtime errors: ' + JSON.stringify(runtimeErrors));
 fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify({
