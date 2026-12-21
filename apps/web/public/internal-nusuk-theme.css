@@ -181,7 +181,6 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
 
 /* Dark Nusuk score chips must keep light text on graphite, not legacy pale green. */
 :root[data-theme="dark"] #root .app-shell .assessment-scores span{background:#2a2f33!important;color:#c8cbcc!important;border:1px solid #555b60!important}
-/* WIRD-315: student dashboard stat captions meet AA in both Nusuk themes. */
 :root:not([data-theme="dark"]) #root .app-shell .student-overview .compact-stats article > small{color:#52645a!important}
 :root[data-theme="dark"] #root .app-shell .student-overview .compact-stats article > small{color:#c8cbcc!important}
 
@@ -189,7 +188,6 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
 .app-shell .route-transition{animation:wird-route-enter .22s cubic-bezier(.2,.8,.2,1) both}
 @media(prefers-reduced-motion:reduce){.app-shell .route-transition{animation:none!important}}
 
-/* Keep the academy's own hero artwork visible as a restrained surface texture. */
 .app-shell .compact-focus,.app-shell .lesson-detail-hero{position:relative;isolation:isolate;overflow:hidden}
 .app-shell .compact-focus::before,.app-shell .lesson-detail-hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:url('/og-image-v2.jpg') center 24%/cover no-repeat;opacity:.10}
 .app-shell .compact-focus>*,.app-shell .lesson-detail-hero>*{position:relative;z-index:1}
