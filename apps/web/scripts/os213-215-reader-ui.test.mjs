@@ -14,6 +14,7 @@ test('teacher chooses a real page word, persists it, then broadcasts the same st
   assert.match(reader, /role !== 'teacher'/)
   assert.match(reader, /role === 'admin'/)
   assert.ok(reader.includes("setConnection('POLLING')"))
+  assert.ok(reader.includes('Admin preview of the saved reading position.'))
   assert.match(reader, /!\['planned', 'active'\]\.includes\(sessionStatus\)/)
   assert.match(reader, /const canTeach = role === 'teacher' && \[\s*'planned', 'active'\s*\]\.includes\(sessionStatus\)/)
   assert.ok(reader.includes("const canNavigatePages = role === 'admin' || canTeach"))
