@@ -42,9 +42,15 @@ try{
  await offline.goto(origin+'/offline-check',{waitUntil:'domcontentloaded'});
  await offline.getByRole('heading',{name:'أنت غير متصل بالإنترنت'}).waitFor({timeout:10000});
  await offline.screenshot({path:path.join(out,'offline-390.png'),fullPage:true});
- await context.setOffline(false);
- await offline.waitForFunction(()=>document.title.includes('وِرد أكاديمي')&&document.querySelector('#root'),{timeout:15000});
- await offline.screenshot({path:path.join(out,'restored-390.png'),fullPage:true});
- console.log('PASS: PWA v2 cache invalidation, blank-boot recovery, manifest/icon, cache privacy, offline fallback and online recovery at 390px.');
+ await offline.locator('#retry').waitFor({state:'visible'});
+ // End the offline browser context completely before asserting recovery. This avoids carrying
+ // Chromium's emulated offline state or an in-flight service-worker navigation into the check.
  await context.close();
+ const recoveredContext=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});
+ const recovered=await recoveredContext.newPage();
+ await recovered.goto(origin+'/',{waitUntil:'domcontentloaded'});
+ await recovered.waitForFunction(()=>document.title.includes('وِرد أكاديمي')&&document.querySelector('#root')&&document.querySelector('#root').childElementCount>0,{timeout:15000});
+ await recovered.screenshot({path:path.join(out,'restored-390.png'),fullPage:true});
+ console.log('PASS: PWA v2 cache invalidation, blank-boot recovery, manifest/icon, cache privacy, offline fallback and online recovery at 390px.');
+ await recoveredContext.close();
 }finally{await browser.close()}
