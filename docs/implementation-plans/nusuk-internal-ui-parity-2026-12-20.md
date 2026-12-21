@@ -208,3 +208,10 @@ The source-contract test correctly caught one remaining one-pixel threshold in t
 **Exact Playwright geometry on PR build merge commit `89702a6188bfe31ef437b56c6aea0d611288d954`:** profile editor sheet `position:fixed`, computed `bottom:66px`, nav top `y=780`, sheet bottom `y=778.0543823242188` (the CSS transform matrix had a residual `0.0543738px`), leaving `1.9456px`, which narrowly fails the required 2px clearance. This is real fractional-layout tolerance, not a missing navigation or a sheet covering its hit area.
 
 **Correction:** increase the shared profile/lesson sheet bottom inset from navigation-height + 2px to +4px, giving a robust fractional-pixel margin while keeping the bar visible and interactive. Preserve the 2px test threshold; do not weaken assertions. Re-run the profile, lesson, teacher and admin sheet browser checks at 390px.
+
+
+## WIRD-078 — correct the settled-animation predicate scope (2026-12-21)
+
+**Exact CI log on `78f0d965aa27d15f21048e9419438de5cc3dd261`:** the shared Bottom Sheet visual script reached the teacher/admin sheet checks, then `page.waitForFunction` threw `ReferenceError: el is not defined` at line 122. The predicate's local DOM reference is named `sheet`; the animation-settled check accidentally referenced `el`, which is used only in the neighboring Playwright callback. This is a test-script variable-scope bug, not a runtime layout failure.
+
+**Correction:** call `sheet.getAnimations({subtree:true})` in the wait predicate. Keep the bounded wait, 2px geometry assertion, and runtime CSS clearance fix unchanged.
