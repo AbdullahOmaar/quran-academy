@@ -159,4 +159,5 @@ test('live SPA logout uses real pointer input and explicit same-document route w
     assert.ok(source.includes('clickSpaAndWaitForURL'), name + ' must use the shared SPA logout helper');
     assert.doesNotMatch(source, /drawer-logout['"]\)\.click\(/, name + ' must not auto-wait for a full document load on SPA logout');
   }
+  includesAll(bottomSheetMatrix, ["await page.locator('.app-topbar').scrollIntoViewIfNeeded()", "await avatar.scrollIntoViewIfNeeded()", "await avatar.click()"], 'role matrix restores the app bar to the viewport before logout');
 });
