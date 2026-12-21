@@ -129,4 +129,4 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>.panel>.panel{
 :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--ui-focus,#087477)!important;outline-offset:2px!important}
 [dir="auto"],[data-bidi-auto]{unicode-bidi:plaintext}
 
-@media(max-width:760px){#root details.form-disclosure[open][data-os223-presentation=sheet]>:is(form,.panel){max-height:min(80dvh - 80px,100dvh - var(--wird-bottom-nav-height) - 150px)!important}}
+@media(max-width:760px){#root details.form-disclosure[open][data-os223-presentation=sheet]>:is(form,.panel){max-height:calc(80dvh - 80px)!important}}
