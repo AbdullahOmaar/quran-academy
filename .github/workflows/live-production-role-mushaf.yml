@@ -37,7 +37,7 @@ jobs:
         env:
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
-          VISUAL_DEMO_ONLY: 'false'
+          VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
       - name: Verify live admin-managed package cards and capture 390px/1440px
         id: public_plans
         if: always() && steps.wait_live.outcome == 'success'
@@ -94,7 +94,7 @@ jobs:
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
-          VISUAL_DEMO_ONLY: 'false'
+          VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
@@ -109,7 +109,7 @@ jobs:
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
-          VISUAL_DEMO_ONLY: 'false'
+          VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
@@ -124,7 +124,7 @@ jobs:
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
-          VISUAL_DEMO_ONLY: 'false'
+          VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
@@ -144,7 +144,7 @@ jobs:
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
-          VISUAL_DEMO_ONLY: 'false'
+          VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
@@ -168,7 +168,7 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
-          VISUAL_DEMO_ONLY: 'false'
+          VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
