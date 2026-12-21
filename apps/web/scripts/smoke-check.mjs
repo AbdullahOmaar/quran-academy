@@ -9,7 +9,7 @@ const academyDemoData=readFileSync('src/lib/academy-demo-data.ts','utf8')
 const roleNavigation=readFileSync('src/lib/role-navigation.ts','utf8')
 const app=readFileSync('src/App.tsx','utf8')+'\n'+academyModel+'\n'+academyDemoData+'\n'+formatters
 const liveReadiness=readFileSync('scripts/live-production-readiness.mjs','utf8')
-assert.ok(app.includes('async function enterQuickAccess') && app.includes('await signOutAcademy();') && app.includes('const remainingSession=await restoreAcademySession();') && app.includes("endsWith('@ward.demo'"),'Quick access must clear any real academy session and open only isolated local fixture identities.')
+assert.ok(app.includes('async function enterQuickAccess') && app.includes('await clearAcademySessionForLocalDemo()') && sync.includes('supabase.auth.signOut()') && sync.includes('supabase.auth.getSession()') && app.includes("endsWith('@ward.demo'"),'Quick access must clear any real academy session and open only isolated local fixture identities.')
 assert.ok(app.includes("import.meta.env.VITE_ACADEMY_QUICK_ACCESS?.trim()==='true'") && liveReadiness.includes("process.env.VERIFY_LIVE_QUICK_ACCESS === 'true'") && liveReadiness.includes("endsWith('@ward.demo')") && liveReadiness.includes('demoDataRequests.length'),'Post-deploy quick access verification must require isolated fixture roles and guard against real academy data reads.')
 const persistedState=readFileSync('src/lib/persisted-state.ts','utf8')
 const appAndSession=app+'\n'+readFileSync('src/lib/session-utils.ts','utf8')
