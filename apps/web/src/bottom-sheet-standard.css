@@ -121,3 +121,13 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>.panel>.panel{
 }
 
 
+
+
+/* A fixed disclosure must be viewport-anchored on desktop as well as mobile.
+   The dashboard route animation leaves a transform on its ancestor, which
+   otherwise becomes the containing block for position:fixed sheets. */
+.dashboard-content:has(details.form-disclosure[open]),
+body:has(details.form-disclosure[open]) .route-transition{
+  animation:none!important;
+  transform:none!important;
+}
