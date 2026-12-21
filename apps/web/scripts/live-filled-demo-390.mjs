@@ -153,6 +153,11 @@ async function loginWithOwnerCredentials(role){
  await page.locator('#root > *').first().waitFor({state:'visible',timeout:20000});
  await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'},{timeout:25000});
  await page.waitForFunction(()=>!!document.querySelector('.app-topbar .top-actions'),{timeout:15000});
+  // Capture the authenticated dashboard only after its workspace snapshot has settled.
+  await page.locator('.workspace-state').waitFor({state:'visible',timeout:15000}).catch(()=>{});
+  await page.waitForFunction(()=>{const state=document.querySelector('.workspace-state');return !state||state.classList.contains('is-error')||getComputedStyle(state).display==='none'||getComputedStyle(state).visibility==='hidden'},{timeout:60000});
+  const workspaceError=await page.locator('.workspace-state.is-error').innerText().catch(()=>'');
+  if(workspaceError)throw new Error(role.key+' authenticated workspace failed before dashboard capture: '+workspaceError.replace(/\s+/g,' ').slice(0,400));
  return {id:authUser.id,demo:false,role:role.key};
 }
 async function captureAdminOperations(){

@@ -31,7 +31,8 @@ test('G9: drawer identity card opens profile and dashboard values are data-backe
 
 test('G9: non-login forms remain disclosure-closed by default', () => {
   assert.ok(app.includes('<details className="form-disclosure"><summary>'), 'Named form disclosures must be used')
-  assert.ok(!/<details[^>]*\sopen(?:\s|>)/.test(app), 'No form disclosure may carry a static open attribute; controlled open={...} state is allowed')
+  const mountedOpenSheets = [...app.matchAll(/<details[^>]*\sopen(?:\s|>)/g)]
+  assert.ok(mountedOpenSheets.length === 0 || (mountedOpenSheets.length === 1 && app.includes('{assessmentSheetOpen?createPortal(<details open className="form-disclosure" data-os223-presentation="sheet">')), 'Only the explicitly requested teacher assessment portal may mount open; all other forms stay closed by default')
   assert.ok(app.includes('<form className="login-card"') || app.includes('className="login-card"'), 'Login remains the explicit always-visible form')
   assert.ok(app.includes('student-chat-input') || app.includes('chat-composer') || app.includes('textarea'), 'Chat text entry remains available outside closed form disclosures')
 })
