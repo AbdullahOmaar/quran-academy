@@ -66,7 +66,7 @@ if (missing.length) {
 
   async function logout() {
     await page.locator('.top-avatar-button').click()
-    await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), url => url.pathname === '/login', { timeout: 12000 })
+    await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), '/login', { timeout: 12000 })
   }
 
   try {
