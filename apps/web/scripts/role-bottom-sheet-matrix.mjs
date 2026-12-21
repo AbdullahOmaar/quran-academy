@@ -127,8 +127,8 @@ for(const viewport of viewports){
   }
   if(role.key==='teacher'){
     await navigateWithinAuthenticatedApp(page,'/teacher?tab=student-evaluations');
-    await page.getByRole('button',{name:/تقييم طالب|Assess a student/}).click();
-    const editor=page.locator('details.form-disclosure[data-os223-presentation="sheet"]').filter({has:page.locator('summary').getByText(/تقييم طالب|Assess a student/)}).first();
+    await page.getByRole('button',{name:/تقييم|Assess/}).click();
+    const editor=page.locator('details.form-disclosure[data-os223-presentation="sheet"]').filter({has:page.locator('summary').getByText(/تقييم|Assess/)}).first();
     await editor.waitFor({state:'visible',timeout:6000});
     const metrics=await editor.evaluate(el=>{
      const form=el.querySelector('form'),surface=form?.parentElement?.classList.contains('panel')?form.parentElement:form;
