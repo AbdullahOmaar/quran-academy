@@ -12,6 +12,7 @@ const liveFilledWorkflow = readFileSync(new URL('../../../.github/workflows/live
 const liveFilledScript = readFileSync(new URL('live-filled-demo-390.mjs', import.meta.url), 'utf8')
 const liveRealClass = readFileSync(new URL('live-real-class-390.mjs', import.meta.url), 'utf8')
 const liveMushaf = readFileSync(new URL('live-mushaf-390.mjs', import.meta.url), 'utf8')
+const liveLessonAssessment = readFileSync(new URL('live-lesson-assessment-e2e.mjs', import.meta.url), 'utf8')
 const triggerOfflineOperations = readFileSync(new URL('../../../supabase/functions/trigger-offline-operations/index.ts', import.meta.url), 'utf8')
 
 test('admin can manage publication, but unapproved zero prices never reach the public homepage', () => {
@@ -46,6 +47,15 @@ test('production proof creates a real class and requires two-account Mushaf rest
   assert.ok(workflow.includes('Verify actionable member cards and simplified role pages at 390px'));
   assert.ok(workflow.includes('Capture actual production student, teacher and admin screens at 1440px'));
 })
+
+test('live admin lesson proof opens the read-only Quran Mushaf and verifies rendered Hafs content at 390px', () => {
+  assert.match(liveLessonAssessment, /role\.key==='admin'&&width===390/);
+  assert.match(liveLessonAssessment, /\.live-mushaf-sheet/);
+  assert.match(liveLessonAssessment, /قراءة فقط\|read only/);
+  assert.match(liveLessonAssessment, /wordHitpoints/);
+  assert.match(liveLessonAssessment, /inkPixels<1000/);
+  assert.match(liveLessonAssessment, /adminMushaf390=\{status:'passed',readOnly:true,viewport:390/);
+});
 
 test('admin postponement queue refreshes in the background and exposes read failures', () => {
   assert.match(app, /const refreshPostponements=useCallback/);
