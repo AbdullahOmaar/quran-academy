@@ -541,7 +541,7 @@ function StudentPage({user,sessions,academyTimezone,assessments,teacherReviews,s
  const nextSession=getUpcomingSessions(mySessions)[0]
  const completedSessions=mySessions.filter(s=>s.status==='completed')
  const myAssessments=assessments.filter(a=>a.studentId===user.id&&!isUnapprovedDemoAssessment(a))
- const myWirdEntries=wirdEntries.filter(entry=>entry.studentId===user.id)
+ const myWirdEntries=wirdEntries.filter(entry=>entry.studentId===user.id&&!isUnapprovedDemoWirdEntry(entry))
  const myAttendance=attendance.filter(a=>a.studentId===user.id)
  const attendanceRate=myAttendance.length?Math.round(myAttendance.filter(a=>a.status==='present'||a.status==='late').length/myAttendance.length*100):0
  const myPostponements=dedupePostponementRequests(postponements.filter(r=>personReferenceMatches(r.student,r.studentId,user.id,'طالب',people)))
@@ -683,6 +683,7 @@ function CalendarView({sessions,role,academyTimezone:academyTimezoneProp}:{sessi
 }
 const visibleHomeworkTitle=(title:string)=>title.replace(/^\s*DEMO\s*•\s*/i,'');
 function isUnapprovedDemoAssessment(assessment:TeacherAssessment){const content=[assessment.note,assessment.homework].filter(Boolean).join(' ');return /\bDEMO\b/i.test(content)&&/(فقط|غير معتمد|ليس تقييمًا فعليًا|not an actual assessment|not approved)/i.test(content)}
+function isUnapprovedDemoWirdEntry(entry:WirdEntry){const content=[entry.n,entry.h].filter(Boolean).join(' ');return /\bDEMO\b/i.test(content)&&/(فقط|غير معتمد|ليس تقييمًا حقيقيًا|ليس تقييمًا فعليًا|not an actual assessment|not approved|training record)/i.test(content)}
 function assessmentResultLabel(value:string){const aliases:Record<string,{ar:string;en:string}>={revision:{ar:'مراجعة',en:'Revision'},submitted:{ar:'تم الإرسال',en:'Submitted'},pending:{ar:'بانتظار تقييم المعلم',en:'Awaiting teacher review'}};const labels:Record<string,{ar:string;en:string}>={'ممتاز':{ar:'ممتاز',en:'Excellent'},'جيد جدًا':{ar:'جيد جدًا',en:'Very good'},'جيد':{ar:'جيد',en:'Good'},'يحتاج متابعة':{ar:'يحتاج متابعة',en:'Needs follow-up'},'Excellent':{ar:'ممتاز',en:'Excellent'},'Very good':{ar:'جيد جدًا',en:'Very good'},'Good':{ar:'جيد',en:'Good'},'Needs follow-up':{ar:'يحتاج متابعة',en:'Needs follow-up'}};const entry=labels[value]||aliases[value.toLowerCase()];return entry?(readLanguage()==='en'?entry.en:entry.ar):value}
 function Journal({entries,setEntries,studentName,academyTimezone}:{entries:WirdEntry[];setEntries:Dispatch<SetStateAction<WirdEntry[]>>;studentName:string;academyTimezone?:string}){
  const [surah,setSurah]=useState('سورة الفاتحة'),[range,setRange]=useState('الآيات ١–٥'),[note,setNote]=useState('');
@@ -785,7 +786,7 @@ function TeacherQuickActions({actor,people,sessions,setSessions,setAssessments,a
  const [type,setType]=useState('تسميع حفظ'),[result,setResult]=useState('جيد جدًا'),[surah,setSurah]=useState('سورة الفاتحة'),[range,setRange]=useState('الآيات 1 – 5'),[note,setNote]=useState(''),[homework,setHomework]=useState(''),[memorization,setMemorization]=useState(''),[tajweed,setTajweed]=useState(''),[fluency,setFluency]=useState(''),[focus,setFocus]=useState('');
  useEffect(()=>{setActiveSheet(null);setAttendancePending(null);setRecitationPending(null);setAttendanceFeedback(null);setRecitationFeedback(null);setNote('');setHomework('')},[session?.id,attendeeId]);
  const savedAttendance=session&&attendee?attendance.find(a=>a.sessionId===session.id&&personReferenceMatches(a.student,a.studentId,attendee.id,'طالب',people)):undefined;
- const hasRecitation=Boolean(session&&attendee&&wirdEntries.some(entry=>entry.sessionId===session.id&&personReferenceMatches(entry.student,entry.studentId,attendee.id,'طالب',people)));
+ const hasRecitation=Boolean(session&&attendee&&wirdEntries.some(entry=>entry.sessionId===session.id&&personReferenceMatches(entry.student,entry.studentId,attendee.id,'طالب',people)&&!isUnapprovedDemoWirdEntry(entry)));
  const attendanceAllowsRecitation=savedAttendance?.status==='present'||savedAttendance?.status==='late';
  const canSaveRecitation=Boolean(session&&attendee&&session.status!=='cancelled'&&attendanceAllowsRecitation&&[memorization,tajweed,fluency,focus].every(value=>/^[1-5]$/.test(value))&&surah.trim()&&range.trim());
  useEffect(()=>{setAttendanceStatus(savedAttendance?.status||'')},[session?.id,attendeeId,savedAttendance?.status]);
@@ -896,7 +897,7 @@ function TeacherPage({user,sessions,academyTimezone,assessments,teacherReviews,s
  const myReviews=teacherReviews.filter(r=>r.isVisible!==false&&personReferenceMatches(r.teacher,r.teacherId,user.id,'معلم',people))
  const chatSessions=mySessions.filter(session=>session.status!=='cancelled')
  const myStudents=Array.from(new Map(chatSessions.flatMap(session=>sessionStudentPeople(session,people)).map(person=>[person.id,person])).values())
- const myPendingWirdEntries=wirdEntries.filter(entry=>myStudents.some(student=>personReferenceMatches(entry.student,entry.studentId,student.id,'طالب',people))&&entry.v==='بانتظار تقييم المعلم')
+ const myPendingWirdEntries=wirdEntries.filter(entry=>myStudents.some(student=>personReferenceMatches(entry.student,entry.studentId,student.id,'طالب',people))&&entry.v==='بانتظار تقييم المعلم'&&!isUnapprovedDemoWirdEntry(entry))
  const [selectedChatStudentId,setSelectedChatStudentId]=useState('s1')
  const activeChatStudent=myStudents.find(p=>p.id===selectedChatStudentId)||myStudents[0]
  const teacherChatKey=activeChatStudent?`${activeChatStudent.id}:${user.id}`:''

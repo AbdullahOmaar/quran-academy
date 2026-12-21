@@ -27,7 +27,7 @@ test('G2 student overview data is scoped to the signed-in student identity', () 
   for (const token of [
     "const mySessions=sessions.filter(s=>personReferenceMatches(s.student,s.studentId,user.id,'طالب',people)",
     "const myAssessments=assessments.filter(a=>a.studentId===user.id&&!isUnapprovedDemoAssessment(a))",
-    "const myWirdEntries=wirdEntries.filter(entry=>entry.studentId===user.id)",
+    "const myWirdEntries=wirdEntries.filter(entry=>entry.studentId===user.id&&!isUnapprovedDemoWirdEntry(entry))",
     "const myAttendance=attendance.filter(a=>a.studentId===user.id)",
   ]) assert.ok(app.includes(token), 'Student dashboard must derive metrics from own records: '+token)
 })
