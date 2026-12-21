@@ -377,6 +377,14 @@ test('trusted offline-operation kick allows the exact PR preview origin without 
   assert.doesNotMatch(triggerOfflineOperations, /"Access-Control-Allow-Origin":\s*"\*"/)
 })
 
+test('admin Mushaf live proof opens the collapsed sheet before asserting its read-only heading', () => {
+  const openSheet = liveLessonAssessment.indexOf("if(!(await mushaf.evaluate(element=>element.open)))await mushaf.locator('summary').click();");
+  const readOnlyHeading = liveLessonAssessment.indexOf("await readOnlyHeading.waitFor({state:'visible',timeout:10000});");
+  const labelAssertion = liveLessonAssessment.indexOf("if(!/قراءة فقط|read only/i.test(await readOnlyHeading.innerText()))");
+  assert.ok(openSheet >= 0 && readOnlyHeading > openSheet && labelAssertion > readOnlyHeading,
+    'read-only label must be checked on the visible sheet content, not innerText of a closed details element');
+});
+
 test('live Mushaf captures each authenticated role sessions snapshot during the single workspace refresh', () => {
   assert.match(liveMushaf, /const sessionsPromise = page\.waitForResponse/)
   assert.ok(liveMushaf.includes('requestAuthSubject(sessionsResponse.request()) !== auth.user.id'), 'validate the captured initial sessions response against the authenticated JWT subject')
