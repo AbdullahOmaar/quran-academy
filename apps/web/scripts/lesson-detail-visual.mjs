@@ -59,6 +59,17 @@ for(const role of ['student','teacher','admin']){
      if(!canvas||canvas.width<100||canvas.height<100)return false;
      try{return JSON.parse(canvas.dataset.wordHitpoints||'[]').length>0}catch{return false}
     },null,{timeout:15000});
+    const readerGeometry=await page.evaluate(()=>{
+      const sheet=document.querySelector('.live-mushaf-sheet[open]');
+      const canvas=sheet?.querySelector('canvas');
+      const nav=document.querySelector('.mobile-bottom-nav');
+      if(!sheet||!canvas||!nav)return null;
+      const sheetRect=sheet.getBoundingClientRect(),canvasRect=canvas.getBoundingClientRect(),navRect=nav.getBoundingClientRect();
+      const visibleCanvasHeight=Math.max(0,Math.min(canvasRect.bottom,innerHeight)-Math.max(canvasRect.top,0));
+      return {viewport:{width:innerWidth,height:innerHeight},sheet:{top:sheetRect.top,bottom:sheetRect.bottom},canvas:{top:canvasRect.top,bottom:canvasRect.bottom,width:canvasRect.width,height:canvasRect.height,visibleHeight:visibleCanvasHeight},nav:{top:navRect.top,bottom:navRect.bottom},navOverlap:canvasRect.bottom>navRect.top+1&&canvasRect.top<navRect.bottom};
+    });
+    if(!readerGeometry||readerGeometry.canvas.width<220||readerGeometry.canvas.visibleHeight<200||readerGeometry.navOverlap||readerGeometry.sheet.bottom>readerGeometry.nav.top+1)
+      throw new Error(role+' Mushaf sheet is not actually visible in the 390px viewport above the persistent bottom nav: '+JSON.stringify(readerGeometry));
     const mushafState=await canvas.evaluate(canvas=>{
      const context=canvas.getContext('2d');if(!context)return null;
      const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;let inkPixels=0;
@@ -69,7 +80,7 @@ for(const role of ['student','teacher','admin']){
     if(!mushafState||mushafState.pageNumber<1||mushafState.pageNumber>604||mushafState.wordHitpoints<1||mushafState.inkPixels<1000)
      throw new Error(role+' Quran.ws page did not render actual Hafs page ink/text at 390px: '+JSON.stringify(mushafState));
     const mushafFile=role+'-mushaf-hafs-page-390.png';
-    await page.screenshot({path:path.join(out,mushafFile),fullPage:true});
+    await page.screenshot({path:path.join(out,mushafFile),fullPage:false});
     console.log(JSON.stringify({role,mushafFile,mushafState,readOnlyAdmin:role==='admin'}));
     // Close the reader before testing lesson actions; its open sheet intentionally covers the lesson content.
     await mushaf.locator('summary').evaluate(element=>element.click());
