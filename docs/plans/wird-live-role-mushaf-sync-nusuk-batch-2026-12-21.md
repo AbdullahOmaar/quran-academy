@@ -66,3 +66,21 @@ Verify and, where evidence identifies a defect, repair the live academy across t
 - Use only the existing owner-managed demo credentials. If they are unavailable to CI, report the exact missing secret names without exposing values.
 - No source code push without a connected local runner and passing local checks. The registered development device is offline; reconnect it before implementation or local test execution.
 - Do not touch deferred PR #200. Do not open another branch while this one is active.
+
+
+## Post-deploy evidence on base commit 5590643741bd45c2f19cd2fecf0a2b5f9d3bef1a
+
+- Deploy trigger run `50766263651`: SUCCESS. This confirms Cloudflare accepted the deploy hook, not by itself that the app was healthy.
+- TypeScript build run `50766263680`: SUCCESS. `npm run build` and `npm run check` passed; local fixture role journeys, Bottom Sheet checks, accessibility audit, desktop/mobile shell geometry and Mushaf fixture checks all completed successfully. Artifact: `responsive-profile-visual-proof`.
+- Post-deploy `live-filled-demo-390` run `50766300586`: FAILURE. Its exact deployed-commit build passed; public homepage/admin-sheet 390 check passed; live bundle byte-parity check passed; public desktop English homepage passed.
+- Owner-managed demo credentials were present (preflight passed). The authenticated desktop role script entered the student account and captured student overview/calendar/learning/profile at 1440px. It then failed while logging out of the student account before teacher/admin roles ran.
+- Exact failure: `page.waitForFunction: Timeout 15000ms exceeded` in `clickSpaAndWaitForURL` at `apps/web/scripts/live-spa-navigation.mjs:20`, called from `apps/web/scripts/live-g3-desktop-english.mjs:281`. That call is the drawer logout navigation after the student route matrix. The drawer had passed its visible/on-screen geometry assertions in the preceding student screenshots. The helper additionally waits for `DOMMatrixReadOnly(...).m41` to settle within 1px of zero. This is the failing assertion; the available logs do not yet prove whether the app's transform or the helper's measurement is wrong. Do not loosen/remove it without adding a reliable geometry/transition diagnostic and regression test.
+- Because the desktop role workflow failed, the downstream `Live production role and Mushaf verification` run `50766918075` was SKIPPED. Therefore authenticated 390px roles, admin lesson Mushaf opening, the live class lifecycle, and two-account Quran sync have no current production proof.
+- The post-deploy public run's live bundle parity and homepage success are positive but do not replace those skipped authenticated proofs. Artifacts available from run `50766300586`: `live-bundle-parity`, `live-home-390`, `live-home-desktop-english`, and partial `g3-live-desktop-english`. The latter contains only the student route screenshots captured before the logout failure.
+- The real-class lifecycle and Mushaf two-account checks are not present in the failed workflow's executed jobs; they are in the downstream workflow that was skipped. Keep their status NOT RUN, not passed or failed.
+
+## Next exact repair hypothesis (not yet implemented)
+
+- Add a sanitized diagnostic at the helper timeout containing drawer class/aria-hidden, computed transform string and matrix translation, bounding rect, viewport, transition duration/property, and active animation states. Never log account credentials, tokens, or session identifiers.
+- Make the SPA helper's readiness criterion agree with the real user-visible requirement: drawer open and fully inside the viewport, with the transform transition settled. Keep a real pointer click on logout and the exact `/login` route assertion. Add deterministic tests for RTL/LTR, opening animation, and already-open drawer states.
+- Re-run the exact deployed live desktop role matrix. It must reach teacher and admin routes before moving to the 390px suite; no screenshot from student-only execution counts as a three-role pass.
