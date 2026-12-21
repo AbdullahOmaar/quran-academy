@@ -11,19 +11,17 @@ function request(response, failure = null, url = 'https://project.supabase.co/au
   };
 }
 
-function pageFor(responses, waits = []) {
-  let attempt = 0;
+function pageFor(candidate) {
+  let attempts = 0;
   return {
+    get attempts() { return attempts; },
     async waitForRequest(predicate, options) {
       assert.equal(options.timeout, 30000);
-      attempt += 1;
-      const candidate = responses[attempt - 1];
-      assert.ok(candidate, 'expected a request candidate for each retry attempt');
+      attempts += 1;
+      assert.ok(candidate, 'expected one Auth request candidate');
       assert.equal(predicate(candidate), true, 'only the Supabase Auth token POST may satisfy the waiter');
       return candidate;
-    },
-    async waitForFunction() {},
-    async waitForTimeout(ms) { waits.push(ms); }
+    }
   };
 }
 
@@ -33,9 +31,7 @@ test('auth request matcher accepts the real token endpoint and rejects unrelated
     async waitForRequest(matches) {
       predicate = matches;
       return request({ status: () => 200 });
-    },
-    async waitForFunction() {},
-    async waitForTimeout() {}
+    }
   };
   const result = await waitForSupabaseAuthSuccess(page, async () => {}, { role: 'student' });
   assert.equal(result.status(), 200);
@@ -44,41 +40,36 @@ test('auth request matcher accepts the real token endpoint and rejects unrelated
   assert.equal(predicate(request({ status: () => 200 }, null, 'https://project.supabase.co/auth/v1/token?grant_type=password', 'GET')), false);
 });
 
-test('auth retry captures transient network failure and retries', async () => {
-  const waits = [];
-  const page = pageFor([request(null, 'net::ERR_FAILED'), request({ status: () => 200 })], waits);
-  const result = await waitForSupabaseAuthSuccess(page, async () => {}, { role: 'teacher', maxAttempts: 2 });
-  assert.equal(result.status(), 200);
-  assert.deepEqual(waits, [1500]);
-});
-
-test('auth retries HTTP 504 and succeeds only on an exact HTTP 200', async () => {
-  const waits = [];
-  const page = pageFor([
-    request({ status: () => 504 }),
-    request({ status: () => 504 }),
-    request({ status: () => 200 })
-  ], waits);
-  const result = await waitForSupabaseAuthSuccess(page, async () => {}, { role: 'student' });
-  assert.equal(result.status(), 200);
-  assert.deepEqual(waits, [1500, 3000]);
-});
-
-test('auth helper exhausts five 504 responses as a hard failure', async () => {
-  const waits = [];
-  const page = pageFor(Array.from({ length: 5 }, () => request({ status: () => 504 })), waits);
+test('auth helper records a transient network failure without submitting another password grant', async () => {
+  const page = pageFor(request(null, 'net::ERR_FAILED'));
   await assert.rejects(
-    waitForSupabaseAuthSuccess(page, async () => {}, { role: 'admin' }),
-    /admin Supabase Auth returned HTTP 504/
+    waitForSupabaseAuthSuccess(page, async () => {}, { role: 'teacher' }),
+    /teacher Supabase Auth request failed without an HTTP response \(net::ERR_FAILED\); password grant was not retried/
   );
-  assert.deepEqual(waits, [1500, 3000, 6000, 8000]);
+  assert.equal(page.attempts, 1);
+});
+
+test('auth helper fails immediately on HTTP 504 instead of retrying into a pass', async () => {
+  const page = pageFor(request({ status: () => 504 }));
+  await assert.rejects(
+    waitForSupabaseAuthSuccess(page, async () => {}, { role: 'student' }),
+    /student Supabase Auth returned HTTP 504; password grant was not retried/
+  );
+  assert.equal(page.attempts, 1);
+});
+
+test('auth helper fails immediately on HTTP 503 even when Retry-After is present', async () => {
+  const page = pageFor(request({ status: () => 503, allHeaders: async () => ({ 'retry-after': '3' }) }));
+  await assert.rejects(
+    waitForSupabaseAuthSuccess(page, async () => {}, { role: 'teacher' }),
+    /teacher Supabase Auth returned HTTP 503; password grant was not retried/
+  );
+  assert.equal(page.attempts, 1);
 });
 
 test('auth helper fails clearly when submit emits no token request', async () => {
   const page = {
-    async waitForRequest() { throw new Error('request timeout'); },
-    async waitForFunction() {},
-    async waitForTimeout() {}
+    async waitForRequest() { throw new Error('request timeout'); }
   };
   await assert.rejects(
     waitForSupabaseAuthSuccess(page, async () => {}, { role: 'admin', timeoutMs: 50 }),
@@ -87,33 +78,12 @@ test('auth helper fails clearly when submit emits no token request', async () =>
 });
 
 test('auth helper does not retry credential or policy HTTP rejections', async () => {
-  let attempts = 0;
-  const page = {
-    async waitForRequest(predicate) {
-      attempts += 1;
-      const candidate = request({ status: () => 401 });
-      assert.equal(predicate(candidate), true);
-      return candidate;
-    },
-    async waitForFunction() { throw new Error('HTTP 401 must not retry'); },
-    async waitForTimeout() { throw new Error('HTTP 401 must not retry'); }
-  };
+  const page = pageFor(request({ status: () => 401 }));
   await assert.rejects(
     waitForSupabaseAuthSuccess(page, async () => {}, { role: 'student' }),
-    /student Supabase Auth returned HTTP 401/
+    /student Supabase Auth returned HTTP 401; password grant was not retried/
   );
-  assert.equal(attempts, 1);
-});
-
-test('auth retry honors bounded Retry-After header', async () => {
-  const waits = [];
-  const page = pageFor([
-    request({ status: () => 503, allHeaders: async () => ({ 'retry-after': '3' }) }),
-    request({ status: () => 200 })
-  ], waits);
-  const result = await waitForSupabaseAuthSuccess(page, async () => {}, { role: 'teacher', maxAttempts: 2 });
-  assert.equal(result.status(), 200);
-  assert.deepEqual(waits, [3000]);
+  assert.equal(page.attempts, 1);
 });
 
 test('auth helper bounds a token request whose response never arrives', async () => {
@@ -122,12 +92,10 @@ test('auth helper bounds a token request whose response never arrives', async ()
     async waitForRequest(predicate) {
       assert.equal(predicate(pending), true);
       return pending;
-    },
-    async waitForFunction() {},
-    async waitForTimeout() {}
+    }
   };
   await assert.rejects(
-    waitForSupabaseAuthSuccess(page, async () => {}, { role: 'student', timeoutMs: 15, maxAttempts: 5 }),
-    /student Supabase Auth request was observed but no response arrived within 15ms/
+    waitForSupabaseAuthSuccess(page, async () => {}, { role: 'student', timeoutMs: 15 }),
+    /student Supabase Auth request was observed but no response arrived within 15ms; password grant was not retried/
   );
 });
