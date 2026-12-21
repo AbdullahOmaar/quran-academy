@@ -257,3 +257,10 @@ The source-contract test correctly caught one remaining one-pixel threshold in t
 **Exact smoke-check failure on `3917f91d7b9bb650d84cda51b280495114f2d6be`:** the dense assessment page correctly renders its bilingual accessible title as a native `<h1>` to avoid the nonessential PageTitle props and stay under the initial-JS budget. The source-contract assertion still searched for the old `PageTitle title={...}` form, so it failed even though the page heading and entry action were present.
 
 **Correction:** assert the actual native `<h1>` plus the same bilingual title; keep the closed-form count, Bottom Sheet contracts for other forms, login/chat exceptions, and no-forced-sheet check intact.
+
+
+## WIRD-085 — wait for the profile-sheet entrance animation before measuring geometry (2026-12-21)
+
+**Exact Playwright evidence on `b7b94171936f049f20b1f410e75812a520ad1819`:** profile editor sheet had computed `bottom:68px` and a residual transform matrix translation of `0.714773px` at the moment `boundingBox()` ran. The test measured immediately after the navigation settled, without waiting for the sheet's own entrance animation; the apparent gap was only 1.52px during the transition. The role-specific teacher/admin checks already wait for subtree animations to finish, but the shared profile/lesson helper did not.
+
+**Correction:** make the shared helper wait until every animation in the sheet subtree has settled before measuring either sheet or navigation geometry. Keep the real 2px clearance assertion and the +4px runtime offset unchanged; do not inflate the offset or weaken the check to compensate for a mid-animation measurement.

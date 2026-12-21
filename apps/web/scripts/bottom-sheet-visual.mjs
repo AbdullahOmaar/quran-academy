@@ -26,6 +26,8 @@ const assertSheetAboveNav=async(sheet,label,header=null)=>{
     });
     throw new Error(label+': bottom navigation did not settle inside the viewport '+JSON.stringify(geometry));
   });
+  const sheetHandle=await sheet.elementHandle();
+  await page.waitForFunction(el=>Boolean(el?.isConnected&&el.getAnimations({subtree:true}).every(animation=>animation.playState!=='running')),sheetHandle,{timeout:12000});
   const navBox=await nav.boundingBox();
   const sheetBox=await sheet.boundingBox();
   const headerBox=header?await header.boundingBox():null;
