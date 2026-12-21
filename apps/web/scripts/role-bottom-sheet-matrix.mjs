@@ -143,7 +143,7 @@ for(const viewport of viewports){
     const filename='teacher-assessment-page-'+viewport.name+'.png';
     await page.screenshot({path:path.join(out,filename),fullPage:false});
     evidence.push({role:'teacher',route:'/teacher?tab=student-evaluations',title:'Teacher assessment dedicated page',viewport:viewport.name,screenshot:filename,...metrics});
-    await editor.getByRole('button',{name:/العودة للتقييمات|Back to assessments/}).click();
+    await editor.getByRole('button',{name:/رجوع|Back/}).click();
    }
   await logout(page);
  }

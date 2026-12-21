@@ -323,3 +323,10 @@ The shared `FormPresentationPolicy` in `main.tsx` already detects the seven-cont
 **Exact 390px matrix evidence on `2bdff5e7327fe613531aba42a747240423fa40f3`:** the assessment disclosure was correctly classified as `page`, open, non-fixed (`position:relative`), and its mobile navigation was hidden. However, the section height was only `678.7px` in an `844px` viewport, failing the full-page contract. The form itself was `1030px` tall and its parent overflowed because the page lacked a viewport minimum. In addition, `FormPresentationPolicy` treated every open disclosure as a modal and set `body{overflow:hidden}`, which prevents a dedicated page from using normal document scrolling.
 
 **Correction:** restore only `minHeight:100vh` on the page section, and make the shared form policy lock body scrolling only for disclosures classified as `sheet` (profile/lesson/drawer modal behavior remains unchanged). A crowded page stays non-fixed, fills the viewport, scrolls as a page, and replaces mobile navigation; compact sheets continue to scroll internally and preserve the bar.
+
+
+## WIRD-095 — trim the assessment page back-action label to preserve the JS budget
+
+**Exact build evidence on `45a7282df5aa0df3f3299732f5b2d9f6646a6b5b`:** the initial JavaScript gzip budget was exceeded by 18 bytes after restoring the required 100vh page minimum. The assessment page's back action used an unnecessarily long bilingual label.
+
+**Correction:** shorten the visible accessible label to `رجوع / Back`, retaining the same back-to-assessment-history behavior and the full-page 100vh geometry. Update the role matrix selector to the new accessible name. Do not change bundle budgets.
