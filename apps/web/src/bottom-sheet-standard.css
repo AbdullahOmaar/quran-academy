@@ -9,7 +9,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   bottom:0;max-height:80dvh;overflow-x:hidden;overflow-y:auto;
   overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
 }
-.profile-sheet-backdrop{inset:0;pointer-events:auto}
+.profile-sheet-backdrop{inset:0}
 .lesson-bottom-sheet[open]{
   bottom:0;max-height:80dvh;overflow-x:hidden;overflow-y:auto;
   overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
