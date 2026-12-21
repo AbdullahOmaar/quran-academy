@@ -264,3 +264,10 @@ The source-contract test correctly caught one remaining one-pixel threshold in t
 **Exact Playwright evidence on `b7b94171936f049f20b1f410e75812a520ad1819`:** profile editor sheet had computed `bottom:68px` and a residual transform matrix translation of `0.714773px` at the moment `boundingBox()` ran. The test measured immediately after the navigation settled, without waiting for the sheet's own entrance animation; the apparent gap was only 1.52px during the transition. The role-specific teacher/admin checks already wait for subtree animations to finish, but the shared profile/lesson helper did not.
 
 **Correction:** make the shared helper wait until every animation in the sheet subtree has settled before measuring either sheet or navigation geometry. Keep the real 2px clearance assertion and the +4px runtime offset unchanged; do not inflate the offset or weaken the check to compensate for a mid-animation measurement.
+
+
+## WIRD-086 — audit the crowded teacher assessment as a full page, not as a Bottom Sheet (2026-12-21)
+
+**Exact role-matrix failure on `5cbd9d1b9f395c9b34b4e7c28d907b0640964902`:** the shared sheet visual check passed with 4px clearance above navigation. The role matrix then timed out searching for `details.form-disclosure[data-os223-presentation="sheet"]` around the teacher assessment, because the product flow now correctly classifies that seven-control assessment as a crowded page. This is a stale QA expectation, not a missing editor.
+
+**Correction:** render the dedicated assessment page inside the existing `data-os223-presentation="page"` disclosure policy so mobile navigation is replaced only for this crowded page. The role matrix now verifies the page is open, non-fixed, at least viewport-height, horizontally contained, and hides mobile navigation at 390px; it captures a dedicated assessment-page screenshot and returns via the page's back action. Ordinary teacher/admin forms remain subject to the Bottom Sheet checks and their 2px nav clearance.

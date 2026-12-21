@@ -127,28 +127,25 @@ for(const viewport of viewports){
   }
   if(role.key==='teacher'){
     await navigateWithinAuthenticatedApp(page,'/teacher?tab=student-evaluations');
-    await page.getByRole('button',{name:/تقييم|Assess/}).click();
-    const editor=page.locator('details.form-disclosure[data-os223-presentation="sheet"]').filter({has:page.locator('summary').getByText(/تقييم|Assess/)}).first();
+    await page.getByRole('button',{name:/تقييم طالب|Assess student/}).click();
+    const editor=page.locator('details.form-disclosure[data-os223-presentation="page"] .assessment-editor-page');
     await editor.waitFor({state:'visible',timeout:6000});
-    const editorHandle=await editor.elementHandle();
-    await page.waitForFunction(el=>Boolean(el?.isConnected&&el.getAnimations({subtree:true}).every(animation=>animation.playState!=='running')),editorHandle,{timeout:12000});
     const metrics=await editor.evaluate(el=>{
-     const form=el.querySelector('form'),surface=form?.parentElement?.classList.contains('panel')?form.parentElement:form;
-     const nav=document.querySelector('.mobile-bottom-nav'),nr=nav?.getBoundingClientRect(),sr=surface?.getBoundingClientRect(),rr=el.getBoundingClientRect();
-     return {presentation:el.dataset.os223Presentation,explicit:form?.dataset.os223ForceSheet==='true',
-      overlay:{top:rr.top,bottom:rr.bottom,width:rr.width,height:rr.height},
-      surface:sr?{top:sr.top,bottom:sr.bottom,width:sr.width,height:sr.height,scrollHeight:surface.scrollHeight,clientHeight:surface.clientHeight,overflowY:getComputedStyle(surface).overflowY}:null,
-      nav:{visible:Boolean(nav&&getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden'),top:nr?.top,bottom:nr?.bottom},
-      viewport:{width:innerWidth,height:innerHeight}};
+     const form=el.querySelector('form'),pageRect=el.getBoundingClientRect(),formRect=form?.getBoundingClientRect(),nav=document.querySelector('.mobile-bottom-nav'),navStyle=nav?getComputedStyle(nav):null;
+     const details=el.closest('details');
+     return {presentation:details?.dataset.os223Presentation,open:Boolean(details?.open),position:getComputedStyle(el).position,
+      page:{top:pageRect.top,bottom:pageRect.bottom,height:pageRect.height,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight},
+      form:formRect?{left:formRect.left,right:formRect.right,top:formRect.top,bottom:formRect.bottom,width:formRect.width,height:formRect.height}:null,
+      nav:{visible:Boolean(nav&&navStyle.display!=='none'&&navStyle.visibility!=='hidden')},viewport:{width:innerWidth,height:innerHeight}};
     });
-    if(metrics.presentation!=='sheet'||!metrics.explicit||!metrics.surface||!['auto','scroll'].includes(metrics.surface.overflowY))throw new Error('teacher assessment must remain an explicitly requested internally scrollable Bottom Sheet: '+JSON.stringify(metrics));
-    if(viewport.width===390){const clearance=metrics.nav.top-metrics.surface.bottom;if(!metrics.nav.visible||metrics.nav.bottom>viewport.height+1||clearance<2)throw new Error('teacher assessment sheet must clear and preserve the persistent navigation: '+JSON.stringify({...metrics,clearance}));}
-    const filename='teacher-assessment-sheet-'+viewport.name+'.png';
+    if(metrics.presentation!=='page'||!metrics.open||metrics.position==='fixed'||!metrics.form||metrics.page.height<viewport.height-2||metrics.form.left<0||metrics.form.right>viewport.width+1)throw new Error('crowded teacher assessment must use a bounded, non-fixed full-page editor: '+JSON.stringify(metrics));
+    if(viewport.width===390&&metrics.nav.visible)throw new Error('crowded teacher assessment page must replace the mobile bottom navigation: '+JSON.stringify(metrics));
+    const filename='teacher-assessment-page-'+viewport.name+'.png';
     await page.screenshot({path:path.join(out,filename),fullPage:false});
-    evidence.push({role:'teacher',route:'/teacher?tab=student-evaluations',title:'Teacher assessment Bottom Sheet',viewport:viewport.name,screenshot:filename,...metrics});
-    await editor.locator(':scope > summary').click();
+    evidence.push({role:'teacher',route:'/teacher?tab=student-evaluations',title:'Teacher assessment dedicated page',viewport:viewport.name,screenshot:filename,...metrics});
+    await editor.getByRole('button',{name:/العودة للتقييمات|Back to assessments/}).click();
    }
-   await logout(page);
+  await logout(page);
  }
  await context.close();
 }
