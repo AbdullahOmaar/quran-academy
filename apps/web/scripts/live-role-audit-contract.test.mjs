@@ -161,6 +161,19 @@ test('transient Supabase identity reads retry; password-grant sign-in is never r
   assert.ok(syncClient.includes("if (profileError || !profile?.full_name)"));
   assert.ok(syncClient.includes("if (membershipError || !membership?.id || !membership.is_active)"));
   assert.ok(syncClient.includes("if (personError || !person?.id)"));
+  const identityStart = syncClient.indexOf('async function resolveAcademyIdentity');
+  const identityEnd = syncClient.indexOf('export function getClient', identityStart);
+  const identitySource = syncClient.slice(identityStart, identityEnd);
+  const profileRead = identitySource.indexOf('const profilePromise = withTransientSupabaseRetry');
+  const membershipRead = identitySource.indexOf('const membershipPromise = withTransientSupabaseRetry');
+  const parallelJoin = identitySource.indexOf('await Promise.all([profilePromise, membershipPromise])');
+  assert.ok(profileRead >= 0 && membershipRead > profileRead && parallelJoin > membershipRead,
+    'profile and membership reads must both start before either is awaited');
+  assert.ok(identitySource.indexOf("if (profileError || !profile?.full_name)") > parallelJoin
+    && identitySource.indexOf("if (membershipError || !membership?.id || !membership.is_active)") > parallelJoin,
+    'both profile and active membership must be validated after the parallel reads settle');
+  assert.ok(identitySource.indexOf('const { data: person, error: personError }') > identitySource.indexOf('const role ='),
+    'role-specific person lookup must still follow validated membership');
 });
 
 test('live SPA logout uses real pointer input and explicit same-document route waiting', () => {

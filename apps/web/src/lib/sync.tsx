@@ -393,20 +393,26 @@ async function withTransientSupabaseRetry(operation: () => PromiseLike<any>): Pr
 }
 
 async function resolveAcademyIdentity(supabase: any, authUser: { id: string; email?: string | null }, config: SyncConfig): Promise<AcademyAuthIdentity> {
-  const { data: profile, error: profileError } = await withTransientSupabaseRetry(() => supabase
+  // Profile and membership are independent reads for the already-authenticated
+  // subject. Start both together to avoid serial PostgREST round trips on login.
+  // Keep the same RLS-scoped queries and validate both before resolving a role.
+  const profilePromise = withTransientSupabaseRetry(() => supabase
     .from('profiles')
     .select('id,full_name')
     .eq('id', authUser.id)
     .maybeSingle())
-  if (profileError || !profile?.full_name) throw new Error(localized(localized('تعذر تحميل ملف الحساب الأكاديمي.','Could not load the academy account profile.'),'Could not load the academy account profile.'))
-
-  const { data: membership, error: membershipError } = await withTransientSupabaseRetry(() => supabase
+  const membershipPromise = withTransientSupabaseRetry(() => supabase
     .from('academy_memberships')
     .select('id,role,is_active')
     .eq('academy_id', config.academyId)
     .eq('user_id', authUser.id)
     .eq('is_active', true)
     .maybeSingle())
+  const [
+    { data: profile, error: profileError },
+    { data: membership, error: membershipError },
+  ] = await Promise.all([profilePromise, membershipPromise])
+  if (profileError || !profile?.full_name) throw new Error(localized(localized('تعذر تحميل ملف الحساب الأكاديمي.','Could not load the academy account profile.'),'Could not load the academy account profile.'))
   if (membershipError || !membership?.id || !membership.is_active) throw new Error(localized(localized('هذا الحساب غير مرتبط بعضوية نشطة في الأكاديمية.','This account is not linked to an active academy membership.'),'This account is not linked to an active academy membership.'))
 
   const role = membership.role === 'owner' || membership.role === 'admin' ? 'admin' : membership.role

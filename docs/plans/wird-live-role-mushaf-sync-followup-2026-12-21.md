@@ -108,3 +108,23 @@ The public Supabase status page currently reports all systems operational. This 
 - Build must prove the daily exercise source → assignment → student submission → teacher review flow, including correct newest-error selection.
 - Live gates must obtain real Auth HTTP 200 responses for all roles and a successful public-plans RPC; keep the gate red while upstream 504/timeout persists.
 - Only full green on one exact SHA permits FIFO merge and automatic deployment. No payment, credit top-up, weakened checks, schema/RLS edits, or direct main writes.
+
+## Sixth CI follow-up — remove serial identity-read latency after Auth success (head 91658c9418220b6a259365eb63c57f2567d34fdb)
+
+### Fresh failure evidence
+- Build run `50783792265` completed green on head `91658c9418220b6a259365eb63c57f2567d34fdb`; validate and GitGuardian were green on that same head.
+- Live run `50783792170` failed. The exact artifact `live-production-role-mushaf-91658c9418220b6a259365eb63c57f2567d34fdb` records (a) admin/student/teacher Auth requests with no response within 30 seconds, and (b) a teacher password grant returning HTTP 200 for the expected user while the SPA remained on `/login`. That run also recorded an admin browser runtime error `signal is aborted without reason`.
+- Read-only Supabase logs for 10:50–11:10 UTC show 19 Auth `request_timeout` events with `context deadline exceeded` / HTTP 504 and 5 Postgres statement-timeout cancellations. At 11:08 UTC, `pg_stat_activity` showed 4 idle ClientRead sessions, 1 active session, 1 extension session, and 1 null-state session; current connection saturation was not established.
+- The app's verified post-Auth path in `resolveAcademyIdentity` made the independent `profiles` and `academy_memberships` PostgREST reads sequentially, then fetched the role-specific `students`/`teachers` row. The teacher HTTP 200 with no SPA route change proves Auth alone is not enough: identity resolution must finish before `onLogin`/navigation. PostgreSQL statistics also show these identity queries are frequent; the two independent reads can be overlapped without changing the checks or permissions.
+
+### Single repair
+- Start the existing RLS-scoped profile and active-membership reads together with `Promise.all`; validate both returned rows exactly as before, then perform the existing role-specific person lookup only after the verified membership determines the table.
+- Keep the one bounded 350ms transient read retry unchanged. Do not retry password grants, increase timeout windows, add fallbacks, bypass membership, or accept Auth HTTP 200 as a complete login.
+- Extend the source contract test to prove both reads start before the shared await, both records remain validated, and role-specific lookup still follows validated membership.
+- No schema/RLS/migration, Supabase settings, secrets, workflow acceptance, visual checks, or demo behavior changes.
+
+### Remaining hard gates
+- The next exact head must rerun validate, build, GitGuardian and full live-production QA.
+- Live QA must show all three authenticated identities route to their actual role home, all 390/1440 role and Nusuk/Bottom Sheet audits, dynamic public pricing, admin pricing edit, a real applied class and idempotent reuse, and read-only lesson/assessment proof.
+- `LIVE_DEMO_MUSHAF_SESSION_ID` is still missing in owner-managed secrets. Two-account same-word Mushaf synchronization is explicitly **UNPROVEN / DEBT** until the real class proof emits its session ID or the owner supplies the exact valid session ID. It is not a pass and cannot be skipped.
+- Only full green on one SHA permits FIFO merge and automatic deployment. No payments, credit top-up, weakened checks, schema changes, or guessed session IDs.
