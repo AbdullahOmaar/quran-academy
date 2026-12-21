@@ -36,3 +36,10 @@ Working branch: fix/live-g3-spa-navigation-2026-12-21 (existing canonical PR #31
 - Current CI geometry on the same failing path: `.app-topbar` is correctly at y=0..56, but its direct `.top-actions` flex child is at y=-52.5..107.5 (160px tall), putting the 40px avatar wholly above the viewport. Every ancestor reports scrollTop=0, overflowY=visible, transform=none; window scrollY=0. This rules out the prior nested-scroll-root hypothesis.
 - Do not weaken the viewport assertion or force-click the offscreen avatar. Next diagnostic captures the top-actions direct-child rectangles and computed box styles to identify which child expands the flex row. Fix only the actual source of the 160px height, preserve the real pointer click and the Nusuk app-bar control order.
 - Required gates remain: npm build/check, 390/1440 role sheet audit, OS-213..215 reader contract, and current-head production QA. No merge until all required checks are green on one exact SHA.
+
+
+## Root-cause resolution — desktop app-bar flex direction
+- Reproduced on the failing admin role-matrix path at 1440x1000: the avatar was at y=-52.5..-12.5, notification at y=3.5..47.5, and translate control at y=63.5..107.5. The .top-actions container was 160px high; its computed display was flex with centered alignment, but the three controls occupied vertical positions.
+- This was a flex-axis/cascade defect, not scrolling. The prior scroll-root theory is rejected by the evidence: window and every ancestor scrollTop were zero.
+- Added a final high-specificity Nusuk shell rule to keep .top-actions display:flex, flex-direction:row, centered, and nowrap at all viewport sizes. Added a contract test for this exact CSS rule and extended failure diagnostics to report computed flexDirection.
+- Acceptance: role-matrix must pass at 390px and 1440px with a real avatar click; preserve the strict viewport bounds, no force-click, and the avatar → notification → translate action sequence. No CI threshold or guard is weakened.
