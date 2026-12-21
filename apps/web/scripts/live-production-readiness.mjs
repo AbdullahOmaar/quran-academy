@@ -116,7 +116,7 @@ try {
             await page.locator('.app-topbar .top-actions').waitFor({ state: 'visible', timeout: 15000 });
             quickAccess.push({ viewport: 390, role: role.key, status: 'passed', route: role.route });
             await page.locator('.top-avatar-button').click();
-            await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), url => url.pathname === '/login', { timeout: 15000 });
+            await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), '/login', { timeout: 15000 });
             await page.locator('.demo-access').waitFor({ state: 'visible', timeout: 10000 });
           }
         }
