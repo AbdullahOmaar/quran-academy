@@ -97,7 +97,7 @@ try {
   // Move the test clock seventeen days forward so it is later than every fixed future fixture timestamp.
   await page.evaluate(() => {
     const NativeDate = Date
-    const offset = 17 * 24 * 60 * 60 * 1000
+    const offset = 18 * 24 * 60 * 60 * 1000
     class FutureDate extends NativeDate {
       constructor(...args) { super(...(args.length ? args : [NativeDate.now() + offset])) }
       static now() { return NativeDate.now() + offset }
