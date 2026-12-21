@@ -786,7 +786,7 @@ function TeacherQuickActions({actor,people,sessions,setSessions,setAssessments,a
  const [type,setType]=useState('تسميع حفظ'),[result,setResult]=useState('جيد جدًا'),[surah,setSurah]=useState('سورة الفاتحة'),[range,setRange]=useState('الآيات 1 – 5'),[note,setNote]=useState(''),[homework,setHomework]=useState(''),[memorization,setMemorization]=useState(''),[tajweed,setTajweed]=useState(''),[fluency,setFluency]=useState(''),[focus,setFocus]=useState('');
  useEffect(()=>{setActiveSheet(null);setAttendancePending(null);setRecitationPending(null);setAttendanceFeedback(null);setRecitationFeedback(null);setNote('');setHomework('')},[session?.id,attendeeId]);
  const savedAttendance=session&&attendee?attendance.find(a=>a.sessionId===session.id&&personReferenceMatches(a.student,a.studentId,attendee.id,'طالب',people)):undefined;
- const hasRecitation=Boolean(session&&attendee&&wirdEntries.some(entry=>entry.sessionId===session.id&&personReferenceMatches(entry.student,entry.studentId,attendee.id,'طالب',people)));
+ const hasRecitation=Boolean(session&&attendee&&wirdEntries.some(entry=>entry.sessionId===session.id&&personReferenceMatches(entry.student,entry.studentId,attendee.id,'طالب',people)&&!isUnapprovedDemoWirdEntry(entry)));
  const attendanceAllowsRecitation=savedAttendance?.status==='present'||savedAttendance?.status==='late';
  const canSaveRecitation=Boolean(session&&attendee&&session.status!=='cancelled'&&attendanceAllowsRecitation&&[memorization,tajweed,fluency,focus].every(value=>/^[1-5]$/.test(value))&&surah.trim()&&range.trim());
  useEffect(()=>{setAttendanceStatus(savedAttendance?.status||'')},[session?.id,attendeeId,savedAttendance?.status]);
