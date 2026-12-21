@@ -40,11 +40,6 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav{
     display:none!important;
   }
-  body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav.is-hidden,
-  body:has(.profile-edit-bottom-sheet) .mobile-bottom-nav.is-hidden,
-  body:has(.lesson-bottom-sheet[open]) .mobile-bottom-nav.is-hidden{
-    transform:none!important;opacity:1!important;pointer-events:auto!important;
-  }
   .profile-sheet-backdrop{inset:0 0 var(--wird-bottom-nav-height) 0!important;z-index:1299!important}
   .profile-edit-bottom-sheet,.lesson-bottom-sheet[open]{
     z-index:1301!important;bottom:calc(var(--wird-bottom-nav-height) + 2px)!important;
