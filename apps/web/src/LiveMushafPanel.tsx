@@ -318,9 +318,13 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
   }, [engine])
 
   async function turnPage(direction: -1 | 1) {
-    if (role !== 'teacher' || !['planned', 'active'].includes(sessionStatus) || !['SUBSCRIBED', 'POLLING'].includes(connection)) return
     const nextPage = pageNumberRef.current + direction
     if (nextPage < 1 || nextPage > 604) return
+    if (role === 'admin') {
+      await loadPage(nextPage)
+      return
+    }
+    if (role !== 'teacher' || !['planned', 'active'].includes(sessionStatus) || !['SUBSCRIBED', 'POLLING'].includes(connection)) return
     if (await loadPage(nextPage) && pageRef.current?.nWords > 0) await chooseWord(0)
   }
 
@@ -359,6 +363,7 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
 
   const connected = connection === 'SUBSCRIBED' || connection === 'POLLING'
   const canTeach = role === 'teacher' && ['planned', 'active'].includes(sessionStatus) && connected
+  const canNavigatePages = role === 'admin' || canTeach
   const statusLabel = connection === 'SUBSCRIBED' ? uiText('متصل','Connected') : connection === 'POLLING' ? uiText('مزامنة احتياطية','Backup sync') : connection === 'CONNECTING' ? uiText('جارٍ الاتصال','Connecting') : uiText('المزامنة غير متاحة','Sync unavailable')
 
   return <details className="lesson-bottom-sheet live-mushaf-sheet" open={open} data-riwayah="hafs">
@@ -376,9 +381,9 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
         <span className={connected ? 'live-mushaf-connection is-connected' : 'live-mushaf-connection'}>{statusLabel}</span>
       </header>
       <nav className="live-mushaf-page-controls" aria-label={uiText('التنقل بين صفحات المصحف','Mushaf page navigation')}>
-        <button type="button" disabled={!canTeach || pageNumber <= 1 || loadingPage} onClick={() => void turnPage(-1)}>{uiText('السابقة','Previous')}</button>
+        <button type="button" disabled={!canNavigatePages || pageNumber <= 1 || loadingPage} onClick={() => void turnPage(-1)}>{uiText('السابقة','Previous')}</button>
         <span aria-live="polite">{uiText('صفحة','Page')} {pageNumber} / 604</span>
-        <button type="button" disabled={!canTeach || pageNumber >= 604 || loadingPage} onClick={() => void turnPage(1)}>{uiText('التالية','Next')}</button>
+        <button type="button" disabled={!canNavigatePages || pageNumber >= 604 || loadingPage} onClick={() => void turnPage(1)}>{uiText('التالية','Next')}</button>
       </nav>
       {role !== 'teacher' && <p className="live-mushaf-current" aria-live="polite">{uiText('أنت تتابع موضع معلمك مباشرة.','You are following your teacher’s position live.')}{currentWordText ? ` ${currentWordText}` : ''}</p>}
       <div className="live-mushaf-canvas-stage" ref={stageRef} data-page={pageNumber} role="group" tabIndex={0} aria-label={uiText(`صفحة المصحف ${pageNumber} برواية حفص`, `Hafs Mushaf page ${pageNumber}`)} aria-describedby="live-mushaf-keyboard-help" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home End Enter Space" onKeyDown={onCanvasKeyDown}>
