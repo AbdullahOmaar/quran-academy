@@ -34,7 +34,6 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
     inset:0 0 var(--wird-bottom-nav-height) 0;
   }
   /* Keep the persistent navigation visible for every form sheet; long content scrolls inside. */
-  body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav,
   body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav,body:has(.assessment-editor-page) .mobile-bottom-nav{
     display:none!important;
   }
@@ -68,7 +67,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
 
   .dashboard-content:has([open]),
   body:has(details.form-disclosure[open]) .route-transition{
-    transform:none!important;
+    animation:none!important;transform:none!important;
   }
 }
 @media(prefers-reduced-motion:reduce){
