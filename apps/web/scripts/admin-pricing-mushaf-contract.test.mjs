@@ -75,7 +75,10 @@ test('word selection is accessible, role-aware and persisted before realtime ack
   assert.match(mushaf, /await saveMushafPositionCheckpoint/)
   assert.match(mushaf, /await broadcastAcademyQuranPosition\(position\)/)
   assert.ok(mushaf.indexOf('await saveMushafPositionCheckpoint') < mushaf.indexOf('await broadcastAcademyQuranPosition(position)'))
-  assert.match(app, /<LiveMushafPanel sessionId=\{session\.id\} teacherId=\{session\.teacherId\} role=\{isTeacher\?'teacher':'student'\} sessionStatus=\{session\.status\}\/>/)
+  assert.match(app, /<LiveMushafPanel sessionId=\{session\.id\} teacherId=\{session\.teacherId\} role=\{isAdmin\?'admin':isTeacher\?'teacher':'student'\} sessionStatus=\{session\.status\}\/>/)
+  assert.doesNotMatch(app, /!isAdmin&&<Suspense/)
+  assert.match(mushaf, /if \(role === 'admin'\)[\s\S]*?setConnection\('POLLING'\)/)
+  assert.match(mushaf, /const canNavigatePages = role === 'admin' \|\| canTeach/)
 })
 
 test('live postponement proof uses owner-designated disposable session and verifies both roles', () => {
