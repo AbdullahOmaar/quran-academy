@@ -276,3 +276,8 @@ The source-contract test correctly caught one remaining one-pixel threshold in t
 ## WIRD-087 — let the shared form policy classify the assessment page (2026-12-21)
 
 The shared `FormPresentationPolicy` in `main.tsx` already detects the seven-control assessment form and assigns `data-os223-presentation="page"` to its parent disclosure. Avoid duplicating that state in JSX: render the open disclosure with a hidden empty summary and let the existing policy classify it. This also removes the redundant summary label/inline display style, restoring the initial JavaScript gzip budget without changing the page, nav replacement, or form behavior.
+
+
+## WIRD-088 — recover the last 11 bytes of initial JavaScript headroom
+
+**Exact CI evidence on `8732be92bde8375674cc5aabe37dee403fbbd031`:** the initial JS gzip budget was still exceeded by only 11 bytes (`210011` vs `210000`). The full-page assessment already contains a long multi-field form; the inline 100vh min-height object was redundant payload. Remove that inline style and let the page content establish its natural scroll height; the dedicated-page matrix still asserts that the resulting page fills the viewport and remains non-fixed. Do not raise the bundle limit.
