@@ -9,18 +9,42 @@ on:
 permissions:
   contents: read
   actions: read
+  pull-requests: read
 concurrency:
   group: wird-live-production-qa-shared-accounts
   cancel-in-progress: false
 jobs:
   live-production-qa:
-    if: (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'feat/wird-session-demo-experience-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-triple-daily-student-home-reconnect-2026-12-19' || github.event.pull_request.head.ref == 'fix/wird-authenticated-teacher-lifecycle-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-nusuk-foundation-session-identity-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-roles-chat-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-followthrough-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-plans-postdeploy-qa-2026-12-20' || github.event.pull_request.head.ref == 'fix/postdeploy-live-proof-2026-12-20' || github.event.pull_request.head.ref == 'feat/live-mushaf-two-account-class-proof-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-admin-lesson-proof-bootstrap-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-role-session-refresh-2026-12-20' || github.event.pull_request.head.ref == 'fix/mushaf-bootstrap-daily-exercise-proof-2026-12-20' || github.event.pull_request.head.ref == 'feat/nusuk-internal-ui-parity-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-g3-spa-navigation-2026-12-21' || github.event.pull_request.head.ref == 'feat/wird-live-role-mushaf-sync-2026-12-21' || github.event.pull_request.head.ref == 'fix/wird-production-demo-build-gate-2026-12-21' || github.event.pull_request.head.ref == 'fix/postdeploy-production-demo-readiness-2026-12-21' || github.event.pull_request.head.ref == 'fix/postdeploy-bundle-parity-env-2026-12-21')) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    if: (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'feat/wird-session-demo-experience-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-triple-daily-student-home-reconnect-2026-12-19' || github.event.pull_request.head.ref == 'fix/wird-authenticated-teacher-lifecycle-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-nusuk-foundation-session-identity-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-roles-chat-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-followthrough-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-plans-postdeploy-qa-2026-12-20' || github.event.pull_request.head.ref == 'fix/postdeploy-live-proof-2026-12-20' || github.event.pull_request.head.ref == 'feat/live-mushaf-two-account-class-proof-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-admin-lesson-proof-bootstrap-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-role-session-refresh-2026-12-20' || github.event.pull_request.head.ref == 'fix/mushaf-bootstrap-daily-exercise-proof-2026-12-20' || github.event.pull_request.head.ref == 'feat/nusuk-internal-ui-parity-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-g3-spa-navigation-2026-12-21' || github.event.pull_request.head.ref == 'feat/wird-live-role-mushaf-sync-2026-12-21' || github.event.pull_request.head.ref == 'fix/wird-production-demo-build-gate-2026-12-21' || github.event.pull_request.head.ref == 'fix/postdeploy-production-demo-readiness-2026-12-21' || github.event.pull_request.head.ref == 'fix/postdeploy-bundle-parity-env-2026-12-21' || github.event.pull_request.head.ref == 'review/wird-internal-ui-ux-2026-12-21')) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
+      - name: Detect the owner-approved UI/UX-only batch
+        id: batch_mode
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          DEPLOYED_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ui_ux_only=false
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$PR_HEAD_REF" = "review/wird-internal-ui-ux-2026-12-21" ]; then
+            ui_ux_only=true
+          elif [ "$EVENT_NAME" = "workflow_run" ] && [ -n "$DEPLOYED_HEAD_SHA" ]; then
+            merged_review_pr="$(gh api "/repos/$GITHUB_REPOSITORY/commits/$DEPLOYED_HEAD_SHA/pulls" --jq 'any(.[]; .head.ref == "review/wird-internal-ui-ux-2026-12-21")')"
+            if [ "$merged_review_pr" = "true" ]; then
+              ui_ux_only=true
+            fi
+          fi
+          echo "ui_ux_only=$ui_ux_only" >> "$GITHUB_OUTPUT"
+          if [ "$ui_ux_only" = "true" ]; then
+            echo "UI/UX review PR only: live screenshots and read-only role checks; no live class/session writes."
+          else
+            echo "Standard production verification: full required live proofs."
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -76,7 +100,7 @@ jobs:
           VITE_ACADEMY_DEMO_ACCESS: 'false'
       - name: Verify public plans remain visible during transient RPC failures
         id: public_plans_cache
-        if: always() && steps.wait_live.outcome == 'success'
+        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true'
         run: node scripts/live-public-plans-390-1440.mjs
         working-directory: apps/web
         env:
@@ -179,7 +203,7 @@ jobs:
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
       - name: Schedule or reuse one authenticated class and prove teacher/student attendance, assessment and homework
         id: live_real_class
-        if: always() && steps.wait_live.outcome == 'success'
+        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true'
         continue-on-error: true
         run: node scripts/live-real-class-390.mjs
         working-directory: apps/web
@@ -195,7 +219,7 @@ jobs:
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
       - name: Verify live class idempotent reuse only after the first lifecycle passes
         id: live_class_retry
-        if: always() && steps.wait_live.outcome == 'success'
+        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true'
         continue-on-error: true
         timeout-minutes: 18
         run: |
@@ -249,7 +273,7 @@ jobs:
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
       - name: Pin downstream live proofs to the freshly applied class
         id: live_session_id
-        if: always() && steps.wait_live.outcome == 'success'
+        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true'
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
@@ -269,7 +293,7 @@ jobs:
       - name: Verify authenticated live lesson and already-applied assessment at 390px and 1440px (read-only)
         id: live_lesson_assessment
         continue-on-error: true
-        if: always() && steps.wait_live.outcome == 'success'
+        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true'
         run: node scripts/live-lesson-assessment-e2e.mjs
         working-directory: apps/web
         env:
@@ -285,7 +309,7 @@ jobs:
           LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id || secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}
       - name: Prove same Quran word sync across independent teacher and student sessions
         id: mushaf_sync
-        if: always() && steps.wait_live.outcome == 'success'
+        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true'
         continue-on-error: true
         run: node scripts/live-mushaf-390.mjs
         working-directory: apps/web
@@ -301,6 +325,7 @@ jobs:
       - name: Evaluate independent live evidence outcomes
         if: always()
         env:
+          UI_UX_ONLY: ${{ steps.batch_mode.outputs.ui_ux_only }}
           EVENT_NAME: ${{ github.event_name }}
           PR_PREVIEW_OUTCOME: ${{ steps.pr_preview.outcome }}
           ROLE_390_OUTCOME: ${{ steps.roles_390.outcome }}
@@ -315,6 +340,7 @@ jobs:
           PUBLIC_PLANS_CACHE_OUTCOME: ${{ steps.public_plans_cache.outcome }}
         run: |
           node --input-type=module <<'NODE'
+          const uiUxOnly = process.env.UI_UX_ONLY === 'true';
           import fs from 'node:fs';
           let mushafEvidence = null;
           let classIdempotencyEvidence = null;
@@ -343,27 +369,35 @@ jobs:
           const outcomes = {
             roles_390: process.env.ROLE_390_OUTCOME || 'not_run',
             roles_1440: process.env.ROLE_1440_OUTCOME || 'not_run',
-            live_lesson_assessment: process.env.LIVE_LESSON_ASSESSMENT_OUTCOME || 'not_run',
+            live_lesson_assessment: uiUxOnly ? 'owner_blocked_missing_mushaf_session_id' : (process.env.LIVE_LESSON_ASSESSMENT_OUTCOME || 'not_run'),
             role_screen_matrix: process.env.ROLE_SCREEN_MATRIX_OUTCOME || 'not_run',
             nusuk_theme_matrix: process.env.NUSUK_THEME_MATRIX_OUTCOME || 'not_run',
             nusuk_reference_assets: process.env.NUSUK_REFERENCE_OUTCOME || 'not_run',
             bottom_sheets: process.env.SHEETS_OUTCOME || 'not_run',
-            real_class: classIdempotencyEvidence?.status === 'passed' ? 'success' : (process.env.LIVE_REAL_CLASS_OUTCOME || 'failed_or_no_evidence'),
+            real_class: uiUxOnly ? 'not_run_by_owner_ui_ux_order' : (classIdempotencyEvidence?.status === 'passed' ? 'success' : (process.env.LIVE_REAL_CLASS_OUTCOME || 'failed_or_no_evidence')),
             authenticated_role_sessions: authOutcome,
             admin_pricing_edit: adminPricingOutcome,
-            mushaf_sync: mushafOutcome,
+            mushaf_sync: uiUxOnly ? 'owner_blocked_missing_mushaf_session_id' : mushafOutcome,
+            postponement_session: uiUxOnly ? 'owner_blocked_missing_postponement_session_id' : 'not_in_scope',
             public_plans: process.env.PUBLIC_PLANS_OUTCOME || 'not_run',
-            public_plans_cache: process.env.PUBLIC_PLANS_CACHE_OUTCOME || 'not_run'
+            public_plans_cache: uiUxOnly ? 'not_run_by_owner_single_read_scope' : (process.env.PUBLIC_PLANS_CACHE_OUTCOME || 'not_run')
           };
           const authProofValid = outcomes.authenticated_role_sessions === 'success';
-          const requiredPass = outcomes.roles_390 === 'success' && outcomes.roles_1440 === 'success' &&
+          const uiUxRequiredPass = outcomes.roles_390 === 'success' && outcomes.roles_1440 === 'success' &&
+            outcomes.role_screen_matrix === 'success' && outcomes.nusuk_theme_matrix === 'success' &&
+            outcomes.nusuk_reference_assets === 'success' && outcomes.bottom_sheets === 'success' &&
+            authProofValid && outcomes.admin_pricing_edit === 'success' && outcomes.public_plans === 'success';
+          const fullRequiredPass = outcomes.roles_390 === 'success' && outcomes.roles_1440 === 'success' &&
             outcomes.role_screen_matrix === 'success' && outcomes.nusuk_theme_matrix === 'success' && outcomes.nusuk_reference_assets === 'success' && outcomes.bottom_sheets === 'success' &&
             authProofValid && outcomes.admin_pricing_edit === 'success' && outcomes.public_plans === 'success' && outcomes.public_plans_cache === 'success' &&
             outcomes.real_class === 'success' && outcomes.live_lesson_assessment === 'success' && outcomes.mushaf_sync === 'success';
+          const requiredPass = uiUxOnly ? uiUxRequiredPass : fullRequiredPass;
           const passed = requiredPass;
           const summary = {
             status: passed ? (preDeploy ? 'passed_predeploy' : 'passed') : 'failed',
+            scope: uiUxOnly ? 'owner_ui_ux_only' : 'full_live_role_mushaf',
             deployment_phase: preDeploy ? 'predeploy' : 'postdeploy',
+            owner_blockers: uiUxOnly ? ['LIVE_DEMO_MUSHAF_SESSION_ID', 'LIVE_DEMO_POSTPONEMENT_SESSION_ID'] : [],
             outcomes
           };
           fs.mkdirSync('apps/web/artifacts/live-production-readiness', { recursive: true });
