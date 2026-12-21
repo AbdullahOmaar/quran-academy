@@ -4,11 +4,11 @@ import react from '@vitejs/plugin-react';
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
 
-  // Owner-approved development phase: the public preview must expose the three
-  // seeded, local-only demo roles on /login, even if the Pages environment has
-  // stale false values. These identities never authenticate to Supabase.
-  const demoMode = 'true';
-  const demoAccess = 'true';
+  // Demo fixtures are opt-in per build environment. .env.development keeps
+  // local quick access enabled; production/preview builds stay disabled unless
+  // their environment explicitly opts in. Never override deployment settings.
+  const demoMode = env.VITE_ACADEMY_DEMO_MODE === 'true' ? 'true' : 'false';
+  const demoAccess = env.VITE_ACADEMY_DEMO_ACCESS === 'true' ? 'true' : 'false';
 
   const sourceCommit = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || 'local';
   return {
