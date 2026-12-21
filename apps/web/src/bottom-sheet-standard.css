@@ -72,7 +72,6 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
 
   /* Keep fixed disclosure sheets out of transformed/contained app ancestors in every direction. */
   body:has(details.form-disclosure[open][data-os223-presentation]) .app-shell,
-  body:has(details.form-disclosure[open][data-os223-presentation]) .app-main,
   .dashboard-content:has([open]),
   body:has(details.form-disclosure[open][data-os223-presentation]) .route-transition{
     transform:none!important;
