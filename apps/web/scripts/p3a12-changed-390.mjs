@@ -37,6 +37,7 @@ try{
  await sheet.waitFor({state:'visible'})
  await sheet.locator(':scope > summary').click()
  await page.waitForFunction(el=>el.open&&Boolean(el.dataset.os223Presentation),await sheet.elementHandle(),{timeout:10000})
+ await page.waitForFunction(()=>['.app-shell','.app-main','.dashboard-content','.route-transition'].every(selector=>{const el=document.querySelector(selector);return !el||getComputedStyle(el).transform==='none'}),null,{timeout:6000})
  await page.screenshot({path:path.join(out,'student-postponement-sheet-open-390px.png'),fullPage:false})
  // Wait for the sheet-rise animation to finish, then inspect actual geometry instead of
  // hiding a positioning defect behind a timeout-only failure.
@@ -45,7 +46,8 @@ try{
  await page.screenshot({path:path.join(out,'student-postponement-sheet-settled-390px.png'),fullPage:false})
  const geometry=await sheet.evaluate(node=>{
   const r=node.getBoundingClientRect(),form=node.querySelector(':scope > form'),fr=form?.getBoundingClientRect(),nav=document.querySelector('.mobile-bottom-nav')?.getBoundingClientRect()
-  return {presentation:node.dataset.os223Presentation,overlay:{left:r.left,right:r.right,top:r.top,bottom:r.bottom,position:getComputedStyle(node).position,transform:getComputedStyle(node).transform,animation:getComputedStyle(node).animationName},form:fr?{left:fr.left,right:fr.right,top:fr.top,bottom:fr.bottom,scrollHeight:form.scrollHeight,clientHeight:form.clientHeight,overflowY:getComputedStyle(form).overflowY}:null,bottomNavTop:nav?.top,formToNavGap:fr&&nav?nav.top-fr.bottom:null}
+  const ancestors=[];for(let el=node.parentElement;el;el=el.parentElement){const st=getComputedStyle(el),a=el.getBoundingClientRect();ancestors.push({tag:el.tagName,id:el.id,className:typeof el.className==='string'?el.className:'',left:a.left,right:a.right,width:a.width,transform:st.transform,animation:st.animationName,contain:st.contain,willChange:st.willChange,filter:st.filter,perspective:st.perspective})}
+  return {presentation:node.dataset.os223Presentation,viewport:{innerWidth,clientWidth:document.documentElement.clientWidth,bodyClientWidth:document.body.clientWidth},overlay:{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,position:getComputedStyle(node).position,transform:getComputedStyle(node).transform,animation:getComputedStyle(node).animationName},form:fr?{left:fr.left,right:fr.right,top:fr.top,bottom:fr.bottom,width:fr.width,scrollHeight:form.scrollHeight,clientHeight:form.clientHeight,overflowY:getComputedStyle(form).overflowY}:null,bottomNav:nav?{left:nav.left,right:nav.right,top:nav.top,width:nav.width}:null,bottomNavTop:nav?.top,formToNavGap:fr&&nav?nav.top-fr.bottom:null,ancestors}
  })
  if(!geometry.form||Math.abs(geometry.form.left)>1||Math.abs(geometry.form.right-390)>1)throw new Error('Student postponement form is not full width: '+JSON.stringify(geometry))
  if(geometry.presentation==='sheet'&&(geometry.bottomNavTop===undefined||Math.abs(geometry.overlay.bottom-geometry.bottomNavTop)>2||geometry.form.bottom>geometry.bottomNavTop-2||geometry.form.overflowY!=='auto'))throw new Error('Student postponement Bottom Sheet is not anchored above the persistent nav with internal scroll: '+JSON.stringify(geometry))

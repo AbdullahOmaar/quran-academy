@@ -18,6 +18,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   /* The overlay itself stops at the navigation edge; it no longer occupies the bar's hit area. */
   details.form-disclosure[open][data-os223-presentation="sheet"]{
     position:fixed!important;inset:0 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important;
+    width:100%!important;max-width:none!important;box-sizing:border-box!important;
     height:calc(100dvh - var(--wird-bottom-nav-height) - 2px)!important;min-height:0!important;max-height:calc(100dvh - var(--wird-bottom-nav-height) - 2px)!important;
     z-index:2147483001!important;transform:none!important;overflow:hidden!important;
   }
@@ -25,6 +26,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
     box-sizing:border-box;
   }
   details.form-disclosure[open][data-os223-presentation="sheet"]>form{
+    width:100%!important;max-width:none!important;box-sizing:border-box!important;
     max-height:min(calc(80dvh - 242px),calc(100dvh - var(--wird-bottom-nav-height) - 242px));
     padding-bottom:22px;
   }
@@ -68,12 +70,13 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   [dir="rtl"] .notification-popover{right:auto!important;left:0!important}
   [dir="ltr"] .notification-popover{left:auto!important;right:0!important}
 
-  .dashboard-content:has([open]){
-    transform:none!important;
-  }
-  /* Framer Motion transforms route-transition; neutralize that containing block while a shared fixed sheet is open. */
+  /* Keep fixed disclosure sheets out of transformed/contained app ancestors in every direction. */
+  body:has(details.form-disclosure[open][data-os223-presentation]) .app-shell,
+  body:has(details.form-disclosure[open][data-os223-presentation]) .app-main,
+  .dashboard-content:has([open]),
   body:has(details.form-disclosure[open][data-os223-presentation]) .route-transition{
-    transform:none!important;
+    animation:none!important;transform:none!important;filter:none!important;perspective:none!important;
+    contain:none!important;will-change:auto!important;
   }
 }
 @media(prefers-reduced-motion:reduce){
