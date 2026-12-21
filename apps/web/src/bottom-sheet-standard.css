@@ -131,3 +131,11 @@ body:has(details.form-disclosure[open]) .route-transition{
   animation:none!important;
   transform:none!important;
 }
+
+
+/* The Mushaf reader is a fixed read-only lesson sheet too. Remove the route wrapper's transform while it is open so its fixed inset/bottom resolve against the viewport, not the scrolled dashboard. */
+.dashboard-content:has(.lesson-bottom-sheet[open]),
+body:has(.lesson-bottom-sheet[open]) .route-transition{
+  animation:none!important;
+  transform:none!important;
+}
