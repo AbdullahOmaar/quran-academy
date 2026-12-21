@@ -60,7 +60,7 @@ assert.ok(liveSheetTest.includes('navPointInfo') && liveSheetTest.includes('navR
 assert.ok(liveSheetTest.includes('maxAllowedHeight: innerHeight * 0.8') && liveSheetTest.includes('geometry.sheetSurface.height > geometry.sheetSurface.maxAllowedHeight'), 'live 390px verification rejects a sheet taller than eighty percent of the viewport');
 assert.ok(standard.includes('--wird-bottom-nav-height'), 'the persistent navigation height is the shared sheet clearance token');
 assert.ok(/body:has\(details\.form-disclosure\[open\]\) \.route-transition\s*\{\s*animation:none!important;transform:none!important;\s*\}/.test(standard), 'open disclosures remove route-transition animation and transform so fixed sheets stay viewport-anchored');
-assert.doesNotMatch(standard,/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\]\) \.mobile-bottom-nav/, 'a form Bottom Sheet must keep the persistent bottom navigation visible');
+
 assert.ok(standard.includes('inset:0 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important'), 'shared sheet uses a full-height fixed flex container ending two pixels above persistent navigation');
 assert.ok(standard.includes('height:calc(100dvh - var(--wird-bottom-nav-height) - 2px)!important'), 'sheet flex container explicitly fills the available viewport height so its summary and scroll surface stay bottom-aligned');
 assert.ok(standard.includes('calc(var(--wird-bottom-nav-height) + 2px)'), 'all mobile Bottom Sheets preserve a physical clearance from the persistent navigation despite fractional browser geometry');
@@ -70,7 +70,7 @@ assert.ok(roleBottomSheetMatrix.includes('navClearance<2'), 'live role Bottom Sh
 assert.ok(bottomSheetVisual.includes('form.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top-2'), 'visual geometry requires the visible form surface to clear persistent navigation by at least two pixels after its entrance animation settles');
 assert.ok(bottomSheetVisual.includes('body.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top-1'), 'lesson sheet content clears persistent navigation by at least one pixel');
 assert.ok(/\.profile-edit-bottom-sheet,\.lesson-bottom-sheet\[open\]\s*\{[\s\S]*?max-height:min\(80dvh,calc\(100dvh - var\(--wird-bottom-nav-height\) - 12px\)\)/.test(standard), 'profile and lesson sheets retain shared viewport sizing above the persistent navigation');
-assert.ok(!standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav'), 'ordinary form sheets must not have a rule that hides the mobile navigation');
+assert.ok(/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\]\) \.mobile-bottom-nav,[\s\S]*?display:grid!important/.test(standard), 'a form Bottom Sheet explicitly keeps the persistent bottom navigation visible');
 assert.ok(!styles.includes('body:has(.form-disclosure[open]) .mobile-bottom-nav{display:none!important}'), 'a generic open-form rule cannot hide the persistent navigation behind a Bottom Sheet');
 assert.ok(standard.includes('.mobile-bottom-nav{') && standard.includes('position:fixed!important;z-index:2147483000!important') && standard.includes('pointer-events:auto!important;isolation:isolate!important'), 'persistent mobile navigation is a top interaction layer above the Bottom Sheet');
 assert.ok(styles.includes('body:has(#academy-drawer.sidebar.open) .mobile-bottom-nav{z-index:60!important'), 'the persistent nav yields pointer hits to an open drawer while staying above Bottom Sheets otherwise');
