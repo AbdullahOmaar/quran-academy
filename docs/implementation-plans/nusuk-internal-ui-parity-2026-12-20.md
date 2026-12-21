@@ -229,3 +229,10 @@ The source-contract test correctly caught one remaining one-pixel threshold in t
 **Exact validation output on `2f56e178fffc94a3a838ff1f712c6410be33954b`:** the application build itself completed, but the enforced initial CSS gzip budget was exceeded by 38 bytes (`40688` vs `40650`). The new page-only CSS rule caused the small increase; do not raise the repository's bundle budget for this one page.
 
 **Correction:** remove the page-only stylesheet addition and move the minimal full-page layout properties to the assessment page's existing JSX section as inline styles. Keep the same 100vh page geometry required by the crowded-form browser journey, and preserve the shared CSS bundle budget.
+
+
+## WIRD-081 — preserve the source contract for the crowded-form exception and bundle headroom (2026-12-21)
+
+**Exact CI evidence on `61c81c47dd88a32123af38d09bc9409698ec13a4`:** validation still expected the old teacher-assessment portal Bottom Sheet; the new full-page assessment correctly invalidated that stale assertion. The application build also exceeded the 210000-byte initial JavaScript gzip budget by 86 bytes (`210086`).
+
+**Correction:** update the smoke source contract to explicitly require the dedicated `.assessment-editor-page`, its post-class heading and `تقييم طالب` entry action, while retaining the minimum count of closed-by-default disclosures and Bottom Sheet style contracts for the remaining forms. Reduce page-only inline layout to `minHeight: 100vh`, which is the only geometry requirement in the journey and avoids unnecessary initial-JS bytes. Keep the bundle limits unchanged.
