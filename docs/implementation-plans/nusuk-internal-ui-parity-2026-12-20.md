@@ -281,3 +281,10 @@ The shared `FormPresentationPolicy` in `main.tsx` already detects the seven-cont
 ## WIRD-088 — recover the last 11 bytes of initial JavaScript headroom
 
 **Exact CI evidence on `8732be92bde8375674cc5aabe37dee403fbbd031`:** the initial JS gzip budget was still exceeded by only 11 bytes (`210011` vs `210000`). The full-page assessment already contains a long multi-field form; the inline 100vh min-height object was redundant payload. Remove that inline style and let the page content establish its natural scroll height; the dedicated-page matrix still asserts that the resulting page fills the viewport and remains non-fixed. Do not raise the bundle limit.
+
+
+## WIRD-089 — assert the page-presentation policy in its actual stylesheet source (2026-12-21)
+
+**Exact validation failure on `e88dec759a381278c85f9a3d1ff5ba6f7a0c666b`:** smoke-check's `readStyleSource()` intentionally concatenates only CSS files imported by `styles.css`; `bottom-sheet-standard.css` is loaded as a separate stylesheet, so `styles.includes('.form-disclosure[open][data-os223-presentation]')` was checking the wrong source. The actual mobile page-nav replacement rule lives in `src/bottom-sheet-standard.css`.
+
+**Correction:** read that shared stylesheet explicitly in the smoke check and assert its real `body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav` rule. Keep the application rule, hidden summary, and policy-driven crowded-page classification unchanged.
