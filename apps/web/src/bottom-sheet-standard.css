@@ -5,15 +5,11 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;
 }
-.profile-edit-bottom-sheet{
+.profile-edit-bottom-sheet,.lesson-bottom-sheet[open]{
   bottom:0;max-height:80dvh;overflow-x:hidden;overflow-y:auto;
   overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
 }
 .profile-sheet-backdrop{inset:0}
-.lesson-bottom-sheet[open]{
-  bottom:0;max-height:80dvh;overflow-x:hidden;overflow-y:auto;
-  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-}
 @media(max-width:760px){
   .mobile-bottom-nav{
     position:fixed!important;z-index:2147483000!important;pointer-events:auto!important;isolation:isolate!important;
