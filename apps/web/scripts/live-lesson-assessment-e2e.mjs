@@ -31,7 +31,7 @@ async function login(role,width){
  const passwordInput=page.locator('.login-card input[type="password"]');
  const submit=page.locator('.login-card button[type="submit"]');
  await emailInput.fill(email); await passwordInput.fill(password);
- const auth=await waitForSupabaseAuthSuccess(page,()=>submit.click(),{role:role.key,timeoutMs:30000,maxAttempts:3});
+ const auth=await waitForSupabaseAuthSuccess(page,()=>submit.click(),{role:role.key,timeoutMs:30000,maxAttempts:5});
  if(!auth.ok())fail(role.key+' Supabase login rejected: HTTP '+auth.status());
  const payload=await auth.json();
  if(!payload?.user?.id||String(payload.user.email||'').toLowerCase()!==email.toLowerCase())fail(role.key+' login did not return the configured authenticated account.');
