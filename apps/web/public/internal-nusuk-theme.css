@@ -186,7 +186,7 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
 :root[data-theme="dark"] #root .app-shell .student-overview .compact-stats article > small{color:#c8cbcc!important}
 
 @keyframes wird-route-enter{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-.app-shell .route-transition{animation:wird-route-enter .22s cubic-bezier(.2,.8,.2,1) both;transform-origin:top center}
+.app-shell .route-transition{animation:wird-route-enter .22s cubic-bezier(.2,.8,.2,1) both}
 @media(prefers-reduced-motion:reduce){.app-shell .route-transition{animation:none!important}}
 
 /* Keep the academy's own hero artwork visible as a restrained surface texture. */
