@@ -273,7 +273,7 @@ try {
         // actually available without widening the directory RPC or exposing PII.
       }
       await page.locator('.top-avatar-button').click();
-      await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), url => url.pathname === '/login', { timeout: 15000 });
+      await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), '/login', { timeout: 15000 });
       await context.close();
       console.log('PASS authenticated ' + role.key + ' at ' + viewport.name + ': ' + routes.length + ' destinations.');
     }
