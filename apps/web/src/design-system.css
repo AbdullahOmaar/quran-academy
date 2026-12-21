@@ -1266,8 +1266,6 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 :root{--muted:#435349}
 
 /* WIRD-067: keep student compact-stat captions above AA contrast on the warm light surface. */
-:root:not([data-theme="dark"]) .student-overview .compact-stats article > small{
-  color:#5f6c61!important;
-}
+#root .app-shell .student-overview .compact-stats article > small{color:#52645a!important}
 
 .compact-stats article small{color:#566457!important}
