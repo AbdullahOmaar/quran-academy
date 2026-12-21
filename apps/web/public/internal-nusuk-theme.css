@@ -185,10 +185,6 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
 :root:not([data-theme="dark"]) #root .app-shell .student-overview .compact-stats article > small{color:#52645a!important}
 :root[data-theme="dark"] #root .app-shell .student-overview .compact-stats article > small{color:#c8cbcc!important}
 
-/* WIRD Nusuk sample: internal hero uses the academy's own OG artwork at low contrast. */
-.app-shell .app-topbar{justify-content:flex-start!important}
-.app-shell .compact-focus{background-color:var(--card-bg)!important;background-image:linear-gradient(112deg,rgba(255,255,255,.94),rgba(255,248,235,.88)),url('/og-image-v2.jpg')!important;background-position:center 22%!important;background-size:cover!important;background-repeat:no-repeat!important}
-:root[data-theme="dark"] .app-shell .compact-focus{background-image:linear-gradient(112deg,rgba(35,38,43,.96),rgba(42,43,45,.91)),url('/og-image-v2.jpg')!important}
 @keyframes wird-route-enter{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 .app-shell .route-transition{animation:wird-route-enter .22s cubic-bezier(.2,.8,.2,1) both;transform-origin:top center}
 @media(prefers-reduced-motion:reduce){.app-shell .route-transition{animation:none!important}}
