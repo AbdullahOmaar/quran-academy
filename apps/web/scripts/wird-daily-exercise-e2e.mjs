@@ -93,17 +93,26 @@ try {
   await loginDemo('المعلم', 'teacher')
   await openLearning('teacher')
   const ledger = page.locator('section').filter({ has: page.getByRole('heading', { name: 'سجل أخطاء التسميع' }) }).first()
-  // Seeded errors include fixed timestamps up to the academy's next-week fixture.
-  // Move the test clock twenty days forward so it is later than every fixed future fixture timestamp, including the 08:06 seeded error.
-  await page.evaluate(() => {
+  // Seed fixtures may contain timestamps later than the wall clock. Advance the
+  // browser clock beyond the newest existing error so the newly recorded error is
+  // deterministically the latest one, without changing production sort behavior.
+  const latestSeededErrorAt = await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem('ward-learning-loop-v2') || '{}')
+    return Math.max(0, ...(saved.data?.errors || []).map(item => Date.parse(item.createdAt) || 0))
+  })
+  const clockEvidence = await page.evaluate(latest => {
     const NativeDate = Date
-    const offset = 21 * 24 * 60 * 60 * 1000 + 12 * 60 * 60 * 1000
+    const minimumOffset = 21 * 24 * 60 * 60 * 1000 + 12 * 60 * 60 * 1000
+    const offset = Math.max(minimumOffset, latest + 60 * 1000 - NativeDate.now())
     class FutureDate extends NativeDate {
       constructor(...args) { super(...(args.length ? args : [NativeDate.now() + offset])) }
       static now() { return NativeDate.now() + offset }
     }
     window.Date = FutureDate
-  })
+    return { latestSeededErrorAt: latest, mockedNow: Date.now(), offsetMs: offset }
+  }, latestSeededErrorAt)
+  if (clockEvidence.mockedNow <= latestSeededErrorAt) fail('Test clock did not advance beyond the latest seeded learning error: ' + JSON.stringify(clockEvidence))
+  record('test clock advances beyond every seeded learning error', clockEvidence)
   const errorTrigger = ledger.getByRole('button', { name: 'تسجيل خطأ جديد' })
   await errorTrigger.waitFor({ state: 'visible' })
   await errorTrigger.click()

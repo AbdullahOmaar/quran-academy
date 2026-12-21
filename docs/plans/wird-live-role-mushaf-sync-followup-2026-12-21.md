@@ -68,3 +68,19 @@ The public Supabase status page currently reports all systems operational. This 
 - The same branch/PR must rerun validate, build, GitGuardian, and the full live-production workflow on the new exact SHA.
 - The live gate remains red if Auth returns 5xx or the response deadline expires. A bounded failure is diagnostic improvement, not authenticated-role success.
 - Re-run the full live proof after provider recovery; require all three authenticated roles, 390/1440 matrices, Nusuk comparison, Bottom Sheets, real class/idempotency, lesson evidence, and two-account same-word Mushaf synchronization.
+
+## Fourth CI follow-up — deterministic learning-loop latest-error fixture (head 185dd321e34607ce45daf64ed2892122796e3f81)
+
+### Confirmed failure
+- Build workflow `50779177910` passed the production build, `npm run check`, and the full student/teacher/admin journey, but failed at `wird-daily-exercise-e2e.mjs`.
+- The test-generated error had `createdAt=2027-01-11T22:30:53.341Z`, while existing seeded errors included a later `2027-01-12T08:06:00.000Z`. The application correctly selected the later seeded error; the test's fixed +21-day-12-hour clock offset was not guaranteed to be later than all fixture timestamps.
+- The failing assertion is therefore a test-fixture clock ordering defect, not a production latest-error sorting defect.
+
+### One repair
+- `apps/web/scripts/wird-daily-exercise-e2e.mjs`: compute the maximum timestamp among existing seeded learning errors, advance the browser test clock to at least one minute after it, and persist a clock-ordering assertion/evidence before creating the new error. Keep the production latest-error ordering and all subsequent teacher approval, student submission, privacy, and teacher review assertions unchanged.
+- No production source, seed data, workflow gates, or acceptance criteria are changed.
+
+### Acceptance after this commit
+- `npm run check` and `npm run build` must pass on the new exact head.
+- The full visual and authenticated live role/Mushaf workflow must rerun on that same head.
+- This fixture test only passes if the newly created error is truly later than all pre-existing fixture errors and the complete error → exercise → student submission → teacher review journey succeeds.
