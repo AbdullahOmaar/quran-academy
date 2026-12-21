@@ -42,3 +42,12 @@ The same call-site audit also found three further authenticated proofs still exp
 - scripts/live-lesson-assessment-e2e.mjs (authenticated lesson/assessment proof)
 - scripts/live-real-class-390.mjs (real class lifecycle/idempotency)
 These are part of the requested downstream evidence and must share the same five-attempt bounded policy. This is a retry-budget alignment only; status 200, authenticated user identity, applied class evidence, idempotency, and exact same-word assertions remain mandatory.
+
+## Supabase Auth 504 investigation (read-only, project xcgyepborwglivrmyyto)
+The project management API reports ACTIVE_HEALTHY, but that status does not guarantee Auth backend health. Read-only unified logs for the last 24 hours show:
+- 529 Auth 500/504 failures grouped under request timeout / context deadline exceeded (average ~11.29s; max ~56.29s).
+- Auth logs include failures connecting the Auth service to its local Postgres endpoint on [::1]:5432 (i/o timeout / operation canceled), and transaction-start / fetch-user timeouts.
+- Postgres logs show 196 "canceling statement due to statement timeout" events in the same 24-hour window.
+- PgBouncer logs include server connect timeouts (15s).
+- A live read-only snapshot at 09:49 UTC showed only 9 database sessions (6 idle, 1 active, 1 extension, 1 null state) and zero deadlocks; therefore do not claim current connection-count saturation as proven.
+The public Supabase status page currently reports all systems operational. This does not negate the project-local evidence. The confirmed failure domain is the Supabase Auth-to-Postgres request path / database latency and connectivity for this project, not the app's credentials or drawer UI. The repo can implement bounded retries only; no client-side code can repair the provider's internal localhost database connectivity or statement timeouts. Do not change project compute, pooler, database settings, schema, or migrations without owner approval. If the same upstream 5xx continues after five bounded attempts, keep the QA gate red and escalate to Supabase support / owner rather than manufacture authenticated evidence.
