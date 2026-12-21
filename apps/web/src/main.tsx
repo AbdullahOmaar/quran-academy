@@ -64,7 +64,7 @@ function FormPresentationPolicy(){
       const drawer=document.querySelector('#academy-drawer.sidebar.open');
       const profile=document.querySelector('.profile-edit-bottom-sheet');
       const lesson=document.querySelector('.lesson-bottom-sheet[open]');
-      const hasModal=sheets.some(details=>details.open)||Boolean(drawer)||Boolean(profile)||Boolean(lesson);
+      const hasModal=sheets.some(details=>details.open&&details.dataset.os223Presentation==='sheet')||Boolean(drawer)||Boolean(profile)||Boolean(lesson);
       document.body.style.overflow=hasModal?'hidden':previousBodyOverflow;
     };
     apply();

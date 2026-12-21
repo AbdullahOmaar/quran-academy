@@ -316,3 +316,10 @@ The shared `FormPresentationPolicy` in `main.tsx` already detects the seven-cont
 **Exact G9 failure on `7ba7767f2075aad67a3878a208cbe40c337cb0be`:** the updated mounted-open exception matched the new `<details>` wrapper, but its second check again required the exact `className="assessment-editor-page"` attribute. The actual wrapper is `className="panel assessment-editor-page"`; the page token is present and correct.
 
 **Correction:** assert the stable `assessment-editor-page` token without requiring it to be the only class, and update the assertion description to identify the crowded page exception.
+
+
+## WIRD-094 — restore full-page assessment height and keep page disclosures scrollable
+
+**Exact 390px matrix evidence on `2bdff5e7327fe613531aba42a747240423fa40f3`:** the assessment disclosure was correctly classified as `page`, open, non-fixed (`position:relative`), and its mobile navigation was hidden. However, the section height was only `678.7px` in an `844px` viewport, failing the full-page contract. The form itself was `1030px` tall and its parent overflowed because the page lacked a viewport minimum. In addition, `FormPresentationPolicy` treated every open disclosure as a modal and set `body{overflow:hidden}`, which prevents a dedicated page from using normal document scrolling.
+
+**Correction:** restore only `minHeight:100vh` on the page section, and make the shared form policy lock body scrolling only for disclosures classified as `sheet` (profile/lesson/drawer modal behavior remains unchanged). A crowded page stays non-fixed, fills the viewport, scrolls as a page, and replaces mobile navigation; compact sheets continue to scroll internally and preserve the bar.
