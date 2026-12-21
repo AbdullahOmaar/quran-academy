@@ -233,7 +233,7 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
   background:#2a2b2d!important;
   border-color:#b49264!important;
 }
-:root:not([data-theme="dark"]) #root .app-shell .app-topbar :is(.top-translate-toggle,.notification-wrap .top-icon){color:#74562f!important}
+:root:not([data-theme="dark"]) #root .app-shell .app-topbar :is(.top-translate-toggle,.notification-wrap .top-icon){color:#b49264!important}
 :root:not([data-theme="dark"]) #root .app-shell .notification-wrap .notification-dot{box-shadow:0 0 0 2px #fff!important}
 :root:not([data-theme="dark"]) #root .app-shell :is(.topbar-greeting,.app-topbar .topbar-username){color:#f8f6f0!important}
 :root:not([data-theme="dark"]) #root .app-shell .top-date{color:#c8cbcc!important}
