@@ -682,7 +682,7 @@ function CalendarView({sessions,role,academyTimezone:academyTimezoneProp}:{sessi
  </div>
 }
 const visibleHomeworkTitle=(title:string)=>title.replace(/^\s*DEMO\s*•\s*/i,'');
-function isUnapprovedDemoAssessment(assessment:TeacherAssessment){const content=[assessment.note,assessment.homework].filter(Boolean).join(' ');return /\\bDEMO\\b/i.test(content)&&/(فقط|غير معتمد|ليس تقييمًا فعليًا|not an actual assessment|not approved)/i.test(content)}
+function isUnapprovedDemoAssessment(assessment:TeacherAssessment){const content=[assessment.note,assessment.homework].filter(Boolean).join(' ');return /\bDEMO\b/i.test(content)&&/(فقط|غير معتمد|ليس تقييمًا فعليًا|not an actual assessment|not approved)/i.test(content)}
 function assessmentResultLabel(value:string){const aliases:Record<string,{ar:string;en:string}>={revision:{ar:'مراجعة',en:'Revision'},submitted:{ar:'تم الإرسال',en:'Submitted'},pending:{ar:'بانتظار تقييم المعلم',en:'Awaiting teacher review'}};const labels:Record<string,{ar:string;en:string}>={'ممتاز':{ar:'ممتاز',en:'Excellent'},'جيد جدًا':{ar:'جيد جدًا',en:'Very good'},'جيد':{ar:'جيد',en:'Good'},'يحتاج متابعة':{ar:'يحتاج متابعة',en:'Needs follow-up'},'Excellent':{ar:'ممتاز',en:'Excellent'},'Very good':{ar:'جيد جدًا',en:'Very good'},'Good':{ar:'جيد',en:'Good'},'Needs follow-up':{ar:'يحتاج متابعة',en:'Needs follow-up'}};const entry=labels[value]||aliases[value.toLowerCase()];return entry?(readLanguage()==='en'?entry.en:entry.ar):value}
 function Journal({entries,setEntries,studentName,academyTimezone}:{entries:WirdEntry[];setEntries:Dispatch<SetStateAction<WirdEntry[]>>;studentName:string;academyTimezone?:string}){
  const [surah,setSurah]=useState('سورة الفاتحة'),[range,setRange]=useState('الآيات ١–٥'),[note,setNote]=useState('');
