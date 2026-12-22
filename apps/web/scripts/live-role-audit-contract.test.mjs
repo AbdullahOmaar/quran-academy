@@ -131,10 +131,6 @@ test('new production demo sessions require explicit owner opt-in and fail closed
   assert.equal(workflow.split(secret).length - 1, 2, 'both initial and retry class proofs must receive the same explicit owner opt-in gate');
 });
 
-test('workspace refresh uses the local Auth session instead of revalidating /user', () => {'), 'g')) || []).length, 2,
-    'both initial and retry class proofs must receive the same explicit owner opt-in gate');
-});
-
 test('workspace refresh uses the local Auth session instead of revalidating /user', () => {
   const snapshotStart = syncClient.indexOf('export async function loadAcademyWorkspaceSnapshot');
   const snapshotEnd = syncClient.indexOf('export type AcademyProfileSocial', snapshotStart);
