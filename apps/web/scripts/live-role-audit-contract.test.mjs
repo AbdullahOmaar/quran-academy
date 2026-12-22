@@ -134,8 +134,8 @@ test('production demo lifecycle writes require explicit owner opt-in and reject 
     assert.ok(liveRealClass.includes(gate), operation + ' must require owner approval');
     assert.ok(liveRealClass.indexOf(gate) < liveRealClass.indexOf(write), operation + ' approval must be checked before the write');
   }
-  assert.ok(liveRealClass.includes("historyEndpoint.searchParams.set('client_operation_id','not.is.null')"));
   assert.ok(liveRealClass.includes('if(historyMatches.length>1)'), 'duplicate historical demo sessions must fail closed without cleanup');
+  assert.ok(liveRealClass.includes('if(!reusableSession&&reuseProbe.historicalDemoRows>0)'), 'a non-startable historical demo session must block any new session even after owner opt-in');
   assert.doesNotMatch(liveRealClass, /method:\s*['"](?:PATCH|DELETE)['"]/,
     'the existing session row must never be patched or deleted by this proof');
   const secret = 'LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES }}';
