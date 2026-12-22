@@ -284,10 +284,11 @@ async function verifyAdminPlans(identity){
  };
  page.on('request',trackWrite);
  const pageErrorsBefore=errors.length;
- await priceInput.fill('123.45');
+ const testDraftPrice=Math.abs(editorPrice-123.45)<0.01?234.56:123.45;
+ await priceInput.fill(String(testDraftPrice));
  await page.waitForFunction(()=>document.querySelector('[data-testid="admin-plan-price-preview"]')?.textContent?.trim()!=='');
  const changedPreview=(await preview.innerText()).trim();
- if(changedPreview===initialPreview||changedPreview==='السعر غير محدد'||Math.abs(normalizePrice(changedPreview)-123.45)>0.01)
+ if(changedPreview===initialPreview||changedPreview==='السعر غير محدد'||Math.abs(normalizePrice(changedPreview)-testDraftPrice)>0.01)
   throw new Error('Draft amount change did not update the live formatted preview: '+JSON.stringify({initialPreview,changedPreview}));
  await page.screenshot({path:path.join(out,'admin-plan-preview-draft-changed-390.png'),fullPage:true});
  await currencyInput.fill('US');
@@ -312,7 +313,7 @@ async function verifyAdminPlans(identity){
   throw new Error('Unexpected Supabase REST write request during read-only draft interaction: '+JSON.stringify(writes));
  // This test never clicks Save; the editor is closed with its original draft values restored.
  await page.screenshot({path:path.join(out,'admin-plans-live-ar-390.png'),fullPage:true});
- const interactivePreview={status:'passed',initialPreview,changedPreview,invalidCurrencyPreview,restoredPreview,saveClicked:false,sheetClosedWithoutSave:true,writes:'none',writeRequests:writes,screenshots:['admin-plan-preview-draft-changed-390.png','admin-plan-preview-invalid-currency-390.png']};
+ const interactivePreview={status:'passed',initialPreview,testDraftPrice,changedPreview,invalidCurrencyPreview,restoredPreview,saveClicked:false,sheetClosedWithoutSave:true,writes:'none',writeRequests:writes,screenshots:['admin-plan-preview-draft-changed-390.png','admin-plan-preview-invalid-currency-390.png']};
  return {status:'live_admin_managed_prices',count,plans,edit:{mode:'authenticated_read_only_editor_hydration',name:before.name,price:before.price},interactivePreview,writes:'none',screenshots:['admin-plans-live-ar-390.png',...interactivePreview.screenshots]};
 }
 async function verifyLiveLesson(role,identity){
