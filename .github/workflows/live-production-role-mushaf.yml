@@ -196,6 +196,11 @@ jobs:
             apps/web/artifacts/nusuk-reference-comparison/**
           if-no-files-found: warn
           retention-days: 14
+      - name: Compare official Nusuk reference assets against live Wird at 390px
+        id: nusuk_official_live_comparison
+        if: always() && steps.wait_live.outcome == 'success' && steps.nusuk_reference_assets.outcome == 'success' && steps.nusuk_theme_matrix.outcome == 'success'
+        run: node scripts/compare-nusuk-official-live-390.mjs
+        working-directory: apps/web
       - name: Audit interactive Bottom Sheets across student, teacher and admin at 390px and 1440px
         id: role_bottom_sheet_matrix
         if: always() && steps.wait_live.outcome == 'success'
