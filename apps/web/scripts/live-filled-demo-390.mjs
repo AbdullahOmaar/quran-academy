@@ -347,6 +347,27 @@ async function verifyLiveLesson(role,identity){
   }
   const lesson=visibleLesson;
   const result={role:role.key,status:'passed',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,visibleTitle:lesson.title,lessonId:lesson.id};
+  const lessonDetailRoute='/'+role.key+'/session/'+encodeURIComponent(lesson.id);
+  await navigateWithinAuthenticatedApp(lessonDetailRoute);
+  await page.locator('.lesson-detail-hero').waitFor({state:'visible'});
+  const lessonDetailText=await page.locator('.lesson-detail-hero').innerText();
+  const renderedTitle=(await page.locator('.lesson-detail-hero h1').innerText()).trim();
+  const knownEnglishTitles={
+   'حفظ ومراجعة سورة البقرة':'Memorization and review of Surah Al-Baqarah',
+   'مراجعة جزء عمّ':'Review of Juz Amma',
+   'تصحيح التلاوة وأحكام النون الساكنة':'Quran recitation and Noon Sakinah rules',
+   'تسميع سورة الكهف':'Recitation of Surah Al-Kahf',
+   'حفظ سورة يس':'Memorization of Surah Ya-Sin',
+   'مراجعة سورة الفاتحة وأوائل البقرة':'Review of Al-Fatihah and the beginning of Al-Baqarah',
+   'تسميع جزء تبارك':'Recitation of Juz Tabarak',
+   'إتقان مخارج الحروف':'Mastering Arabic letter articulation',
+   'مراجعة وتثبيت الحفظ':'Review and reinforcement of memorization'
+  };
+  const normalizeTitle=value=>String(value||'').normalize('NFKC').replace(/[٠-٩]/g,digit=>'٠١٢٣٤٥٦٧٨٩'.indexOf(digit).toString()).replace(/\s+/g,' ').trim();
+  const expectedTitles=[lesson.title,knownEnglishTitles[lesson.title]].filter(Boolean).map(normalizeTitle);
+  if(!renderedTitle||!expectedTitles.includes(normalizeTitle(renderedTitle)))
+   throw new Error(role.key+' opened a session route, but its rendered title does not match the authenticated session row: '+JSON.stringify({sessionId:lesson.id,expected:expectedTitles,renderedTitle,hero:lessonDetailText.slice(0,600),route:page.url()}));
+
   // Read-only Mushaf open proof: use a real pointer click on the visible summary.
   // Do not select a word, navigate pages, save a checkpoint, or broadcast a position.
   if(['student','teacher','admin'].includes(role.key)){
@@ -382,29 +403,15 @@ async function verifyLiveLesson(role,identity){
    if(!navVisible)throw new Error(role.key+' Mushaf open proof hid the persistent bottom navigation.');
    await page.screenshot({path:path.join(out,role.key+'-mushaf-open-live-390.png'),fullPage:true});
    result.mushafOpen={status:'passed',interaction:'real_pointer_click',rendered,navVisible,screenshot:role.key+'-mushaf-open-live-390.png',writes:'none',wordBroadcasts:'none'};
+   // Close the reader before subsequent lesson controls; the sheet intentionally intercepts background clicks.
+   if(await mushafSheet.evaluate(element=>element.open)){
+    await mushafSummary.click();
+    await page.waitForFunction(()=>!document.querySelector('details.live-mushaf-sheet')?.open,{timeout:5000});
+   }
   }
   // Admin learning-record, attendance, and assessment persistence are asserted by the dedicated authenticated lesson E2E against the exact applied class; the admin dashboard bootstrap is not required to issue those table GETs.
   await capture(role.key+'-lesson-scenario-ar-390');
   // Reuse the authenticated, role-scoped, non-demo lesson row actually rendered above.
-  await navigateWithinAuthenticatedApp('/'+role.key+'/session/'+lesson.id);
-  await page.locator('.lesson-detail-hero').waitFor({state:'visible'});
-  const lessonDetailText=await page.locator('.lesson-detail-hero').innerText();
-  const renderedTitle=(await page.locator('.lesson-detail-hero h1').innerText()).trim();
-  const knownEnglishTitles={
-   'حفظ ومراجعة سورة البقرة':'Memorization and review of Surah Al-Baqarah',
-   'مراجعة جزء عمّ':'Review of Juz Amma',
-   'تصحيح التلاوة وأحكام النون الساكنة':'Quran recitation and Noon Sakinah rules',
-   'تسميع سورة الكهف':'Recitation of Surah Al-Kahf',
-   'حفظ سورة يس':'Memorization of Surah Ya-Sin',
-   'مراجعة سورة الفاتحة وأوائل البقرة':'Review of Al-Fatihah and the beginning of Al-Baqarah',
-   'تسميع جزء تبارك':'Recitation of Juz Tabarak',
-   'إتقان مخارج الحروف':'Mastering Arabic letter articulation',
-   'مراجعة وتثبيت الحفظ':'Review and reinforcement of memorization'
-  };
-  const normalizeTitle=value=>String(value||'').normalize('NFKC').replace(/[٠-٩]/g,digit=>'٠١٢٣٤٥٦٧٨٩'.indexOf(digit).toString()).replace(/\s+/g,' ').trim();
-  const expectedTitles=[lesson.title,knownEnglishTitles[lesson.title]].filter(Boolean).map(normalizeTitle);
-  if(!renderedTitle||!expectedTitles.includes(normalizeTitle(renderedTitle)))
-   throw new Error(role.key+' opened a session route, but its rendered title does not match the authenticated session row: '+JSON.stringify({sessionId:lesson.id,expected:expectedTitles,renderedTitle,hero:lessonDetailText.slice(0,600),route:page.url()}));
   if(role.key==='teacher'){
    const errorTrigger=page.getByRole('button',{name:/تسجيل خطأ تسميع|Record recitation error/}).first();
    // SessionRecitationErrorForm is lazy-loaded inside the lesson route; wait for its trigger instead of racing the Suspense boundary.

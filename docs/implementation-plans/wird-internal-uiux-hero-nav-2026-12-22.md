@@ -46,3 +46,12 @@ Make the academy-owned hero image already used by the internal shell visibly int
 - Authenticated lesson verification opens the Mushaf by a real pointer click and confirms the page canvas is rendered; this is separate from the owner-secret-gated two-account sync proof.
 - No price/data/auth/schema changes, no Supabase writes, no migrations, no Cloudflare manual operations.
 - Do not claim Nusuk parity: only a current native 390px Nusuk capture plus owner review can authorize that sign-off.
+
+
+## Live 390px failure diagnosis and review-only correction (2026-12-22)
+- Exact failing run: `50965601476`, head `08f71762131c7cc2cf8f74b98c386d66303d4646`.
+- The captured report showed the student and admin checks searched for `details.live-mushaf-sheet` while still on their role calendar/session-list routes. The Mushaf belongs to the lesson detail route, so the test was asserting the wrong page.
+- The teacher's reader did open and render, but the test left its Bottom Sheet open before clicking the recitation-error control. Playwright correctly reported that the Mushaf canvas and persistent bottom navigation intercepted the click.
+- Review-only correction on this same branch: navigate every selected role to its exact `/{role}/session/{id}` lesson detail route and validate the rendered lesson title before the real Mushaf pointer click; after capturing the read-only Mushaf evidence, close the sheet and wait for it to be closed before exercising any other lesson control.
+- Extend the shell contract test to enforce this sequence. No product data, authentication, routes, pricing, migrations, or deployment configuration are changed.
+- Acceptance: exact-head build and live-production QA green; all three role lesson routes expose a rendered Mushaf canvas after a real click; the teacher recitation control is clickable after the reader closes; Bottom Sheet and navigation checks remain green; no Supabase writes or word broadcasts.

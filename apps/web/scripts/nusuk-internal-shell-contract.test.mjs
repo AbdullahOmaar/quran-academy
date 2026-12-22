@@ -81,3 +81,14 @@ test('authenticated lesson verification opens the read-only Mushaf with a real p
   assert.ok(liveDemoScript.includes("result.mushafOpen={status:'passed',interaction:'real_pointer_click'"));
   assert.ok(liveDemoScript.includes("writes:'none',wordBroadcasts:'none'"), 'the proof does not mutate or broadcast reading position');
 });
+
+ 
+test('live Mushaf proof runs on lesson details and closes its sheet before later lesson controls', () => {
+  const detailNavigation = liveDemoScript.indexOf("const lessonDetailRoute='/'+role.key+'/session/'+encodeURIComponent(lesson.id)");
+  const mushafProof = liveDemoScript.indexOf('// Read-only Mushaf open proof:');
+  const closeReader = liveDemoScript.indexOf('// Close the reader before subsequent lesson controls; the sheet intentionally intercepts background clicks.');
+  const recitationAction = liveDemoScript.indexOf('await errorTrigger.click();');
+  assert.ok(detailNavigation >= 0 && detailNavigation < mushafProof, 'all three roles navigate into the selected lesson before looking for the Mushaf');
+  assert.ok(closeReader > mushafProof && closeReader < recitationAction, 'the Mushaf Bottom Sheet is closed before testing lesson controls');
+  assert.ok(liveDemoScript.includes("await page.waitForFunction(()=>!document.querySelector('details.live-mushaf-sheet')?.open"), 'the test waits until the sheet no longer intercepts pointer events');
+});
