@@ -282,7 +282,7 @@ test('Nusuk role visual matrix audits both themes, every role route, and readabl
 });
 
 
-test('Nusuk source comparison captures official store assets only',()=>{
+test('Nusuk source comparison captures official store assets and contact sheet only',()=>{
  const capture=readFileSync(new URL('capture-nusuk-reference-assets.mjs',import.meta.url),'utf8');
  assert.match(capture,/Apple App Store/);
  assert.match(capture,/Google Play/);
@@ -306,7 +306,7 @@ test('Nusuk source comparison captures official store assets only',()=>{
  assert.match(matrix,/geometry/);
 
  assert.match(capture,/nusuk-reference-contact-sheet-1440\.png/);
- assert.match(productionLiveWorkflow,/Capture original Nusuk case-study assets for direct visual comparison/);
+ assert.match(productionLiveWorkflow,/Capture official Nusuk App Store and Google Play assets for direct visual comparison/);
  assert.match(productionLiveWorkflow,/outcomes\.nusuk_reference_assets === 'success'/);
  assert.match(productionLiveWorkflow,/apps\/web\/artifacts\/nusuk-reference-comparison\//);
 });
