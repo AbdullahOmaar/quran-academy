@@ -347,6 +347,42 @@ async function verifyLiveLesson(role,identity){
   }
   const lesson=visibleLesson;
   const result={role:role.key,status:'passed',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,visibleTitle:lesson.title,lessonId:lesson.id};
+  // Read-only Mushaf open proof: use a real pointer click on the visible summary.
+  // Do not select a word, navigate pages, save a checkpoint, or broadcast a position.
+  if(['student','teacher','admin'].includes(role.key)){
+   const mushafSheet=page.locator('details.live-mushaf-sheet');
+   await mushafSheet.waitFor({state:'attached',timeout:15000});
+   const mushafSummary=mushafSheet.locator(':scope > summary');
+   await mushafSummary.waitFor({state:'visible',timeout:10000});
+   if(await mushafSheet.evaluate(element=>element.open))await mushafSummary.click();
+   await mushafSummary.click();
+   await page.waitForFunction(()=>{
+    const sheet=document.querySelector('details.live-mushaf-sheet');
+    const canvas=sheet?.querySelector('canvas');
+    let points=[];
+    try{points=JSON.parse(canvas?.dataset.wordHitpoints||'[]')}catch{}
+    return Boolean(sheet?.open&&canvas&&canvas.width>=100&&canvas.height>=100&&points.length>=2);
+   },null,{timeout:30000});
+   const mushafCanvas=mushafSheet.locator('canvas');
+   await mushafCanvas.waitFor({state:'visible',timeout:10000});
+   const rendered=await mushafCanvas.evaluate(canvas=>{
+    const context=canvas.getContext('2d');
+    const data=context?.getImageData(0,0,canvas.width,canvas.height).data;
+    let inkPixels=0;
+    if(data)for(let index=0;index<data.length;index+=4){
+     if(data[index+3]>0&&(data[index]<245||data[index+1]<245||data[index+2]<245))inkPixels++;
+    }
+    let wordHitpoints=[];
+    try{wordHitpoints=JSON.parse(canvas.dataset.wordHitpoints||'[]')}catch{}
+    return {width:canvas.width,height:canvas.height,page:Number(canvas.dataset.pageNumber||0),inkPixels,wordHitpoints:wordHitpoints.length};
+   });
+   if(rendered.width<100||rendered.height<100||rendered.inkPixels<1000||rendered.wordHitpoints<2)
+    throw new Error(role.key+' Mushaf opened but the Quran.ws page did not render readable canvas content: '+JSON.stringify(rendered));
+   const navVisible=await page.locator('.mobile-bottom-nav').evaluate(nav=>getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden').catch(()=>false);
+   if(!navVisible)throw new Error(role.key+' Mushaf open proof hid the persistent bottom navigation.');
+   await page.screenshot({path:path.join(out,role.key+'-mushaf-open-live-390.png'),fullPage:true});
+   result.mushafOpen={status:'passed',interaction:'real_pointer_click',rendered,navVisible,screenshot:role.key+'-mushaf-open-live-390.png',writes:'none',wordBroadcasts:'none'};
+  }
   // Admin learning-record, attendance, and assessment persistence are asserted by the dedicated authenticated lesson E2E against the exact applied class; the admin dashboard bootstrap is not required to issue those table GETs.
   await capture(role.key+'-lesson-scenario-ar-390');
   // Reuse the authenticated, role-scoped, non-demo lesson row actually rendered above.
