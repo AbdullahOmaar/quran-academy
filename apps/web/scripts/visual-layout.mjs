@@ -172,9 +172,8 @@ for (const viewport of [{name:'mobile-360',width:360,height:800},{name:'mobile-3
     if(order.some(x=>!x)||!(order[0].x>order[1].x&&order[1].x>order[2].x)) failures.push('admin/390: RTL top actions must read profile, notifications, language from right to left '+JSON.stringify(order));
     await page.screenshot({path:path.join(out,'admin-dashboard-390.png'),fullPage:true});
 
-    await page.locator('.top-translate-toggle').click();
-    await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
-    await page.waitForFunction(()=>document.querySelectorAll('.mobile-bottom-nav a').length===4&&document.querySelector('.mobile-bottom-nav')?.textContent.includes('Home'));
+    await setAppLanguage(page,'en','owner-regressions English switch');
+    await page.waitForFunction(()=>document.querySelectorAll('.mobile-bottom-nav a').length===4&&document.querySelector('.mobile-bottom-nav')?.textContent.includes('Home'),null,{timeout:5000});
     const englishDrawer=page.locator('#academy-drawer.sidebar');
     // Language changes close the drawer and update its direction in the same render;
     // wait for the CSS transform transition to finish before asserting its final geometry.
