@@ -156,7 +156,12 @@ for(const viewport of viewports){
    }
   }
   if(role.key==='admin'){
-    await navigateWithinAuthenticatedApp(page,'/admin?tab=plans');
+    await page.locator('.top-avatar-button').click();
+    const plansLink=page.locator('#academy-drawer .side-nav a[href="/admin?tab=plans"]');
+    await plansLink.waitFor({state:'visible',timeout:8000});
+    await plansLink.click();
+    await page.waitForURL(url=>url.pathname==='/admin'&&url.searchParams.get('tab')==='plans',{timeout:8000});
+    await ready(page);
     const plansRoot=page.locator('.plans-admin');
     await plansRoot.locator('.plan-grid .plan-card').first().waitFor({state:'visible',timeout:15000});
     if(authenticationModes.admin==='authenticated_supabase'){
