@@ -34,6 +34,7 @@ Review the authenticated student, teacher, and admin shell against the available
 ## Files
 - `apps/web/scripts/nusuk-internal-shell-contract.test.mjs` — new source-level regression contract.
 - `apps/web/package.json` — add the new contract to `check`.
+- `.github/workflows/live-production-role-mushaf.yml` — explicitly classify this branch as UI/UX-only so its production QA runs the read-only role/sheet/theme matrices and does not enter live lesson/session mutation flows.
 - This plan and final evidence report under `docs/implementation-plans/` and `docs/evidence/`.
 No runtime component or CSS file is changed unless exact-head evidence demonstrates a defect.
 
