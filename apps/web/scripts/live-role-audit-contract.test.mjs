@@ -154,7 +154,7 @@ test('production demo lifecycle writes require explicit owner opt-in and reject 
 test('live postponement proof is owner-gated and idempotent across workflow retries', () => {
   assert.ok(postponement.includes("process.env.LIVE_DEMO_ALLOW_PRODUCTION_WRITES?.trim() === 'true'"));
   assert.ok(postponement.includes("...(!productionWritesAllowed ? ['LIVE_DEMO_ALLOW_PRODUCTION_WRITES'] : [])"));
-  assert.ok(postponement.indexOf('if (missing.length)') < postponement.indexOf('await chromium.launch()'),
+  assert.ok(postponement.indexOf('if (missing.length)') < postponement.indexOf('await chromium.launch({'),
     'missing owner approval must block before a browser or production RPC is opened');
   assert.ok(postponement.includes("marker = 'LIVE-CI-POSTPONEMENT-v1'"));
   assert.ok(postponement.includes("const date = '2099-01-01'"), 'request payload must remain stable across reruns');
