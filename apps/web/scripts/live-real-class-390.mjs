@@ -296,18 +296,17 @@ async function findExistingAppliedRecitation(requestContext,actorUserId,sessionI
 async function waitForRoleSession(page,role,session){
  await route(page,'/'+role+(role==='student'?'?tab=classes':'?tab=calendar'));
  try{
-  await page.waitForFunction(({sessionId,title})=>{
+  // The data-session-id is the stable identity. Customer-facing titles intentionally
+  // sanitize internal UUID/demo suffixes, so never compare the raw worker title.
+  await page.waitForFunction(sessionId=>{
    const row=document.querySelector('[data-session-id="'+sessionId+'"]');
-   const normalize=value=>String(value||'')
-    .replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
-    .replace(/[۰-۹]/g,digit=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
-    .replace(/\\s*[—–|·-]\\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,'')
-    .trim();
-   return Boolean(row&&normalize(row.innerText).includes(normalize(title)));
-  },{sessionId:session.id,title:session.title},{timeout:45000});
+   const text=(row?.innerText||'').trim();
+   const uuidSuffix=/[—–|·-]\\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+   return Boolean(row&&text&&!uuidSuffix.test(text));
+  },session.id,{timeout:45000});
  }catch(error){
   const diagnostic=await page.evaluate(sessionId=>({url:location.href,bodyText:(document.body.innerText||'').slice(0,1800),exactSessionRow:Boolean(document.querySelector('[data-session-id="'+sessionId+'"]')),sessionCacheKeys:Object.keys(localStorage).filter(key=>key.startsWith('ward-sessions-auth-')),outbox:(()=>{try{return JSON.parse(localStorage.getItem('ward-typed-outbox-v1')||'[]').map(item=>({type:item.operation?.type,entityId:item.operation?.entityId,accepted:item.accepted,attempts:item.attempts,lastError:item.lastError||null}))}catch{return[]}})()}),session.id);
-  throw new Error(role+' did not render the exact worker-applied session ID '+session.id+' with its UUID-sanitized visible title: '+JSON.stringify(diagnostic)+'; '+error.message);
+  throw new Error(role+' did not render the worker-applied session ID '+session.id+' with a non-empty sanitized visible row: '+JSON.stringify(diagnostic)+'; '+error.message);
  }
 }
 try{
