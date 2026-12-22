@@ -238,6 +238,7 @@ jobs:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: 'false'
+          LIVE_DEMO_ALLOW_NEW_SESSION_WRITE: ${{ secrets.LIVE_DEMO_ALLOW_NEW_SESSION_WRITE }}
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
@@ -292,6 +293,7 @@ jobs:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: 'false'
+          LIVE_DEMO_ALLOW_NEW_SESSION_WRITE: ${{ secrets.LIVE_DEMO_ALLOW_NEW_SESSION_WRITE }}
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
