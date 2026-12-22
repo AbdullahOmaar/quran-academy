@@ -1,27 +1,33 @@
-# خطة إصلاح نسبة أبعاد شخصية وِرد — 2026-12-22
+# خطة دفعة إصلاح شخصية وِرد — 2026-12-22
 
-Base: `ecb371af45b95604f153b4b63ab50637fe2d18dc`
+Base: `ecb371af45b95604f153b4b63ab50637fe2d18dc` (#334 merge)
+PR: #335
 Branch: `fix/wird-mascot-pose-aspect-2026-12-22`
-Scope: إصلاح عيب P2 موثّق في مراجعة PR #334 فقط. لا ميزات جديدة ولا تغيير محتوى أو تخطيط الدور.
+Current starting head: `1588e53d3b3dab20468b9c75cf2df7cfc044ec6e`
 
 ## الهدف
-الحفاظ على نسبة أبعاد خلايا شخصيات pose sheets (1408×1760، شبكة 3×2، الخلية 469×880 تقريبًا) بدل تمديدها داخل حاويات شبه مربعة.
+إكمال عيوب مراجعة الشخصية داخل مساحات التطبيق: نسبة خلايا sprite الصحيحة، حضور واضح للشخصية في هيرو الطالب والمعلم، دمج خلفية الصورة البيج مع سطح الهيرو، وإظهار الشخصية في حالة تحميل مساحة العمل وحالة «ورد اليوم» عندما لا توجد سجلات معتمدة.
 
-## الملفات
-1. `apps/web/src/WirdMascot.css`: تصحيح أبعاد حاويات teacher/loading/empty/error/achievement لتطابق نسبة الخلية 469:880. تبقى صورة student المعتمدة المستقلة كما هي.
-2. `apps/web/scripts/wird-mascot-internal-contract.test.mjs`: إضافة عقود صريحة تمنع رجوع الحاويات sprite إلى النسبة المربعة وتتحقق من مقاسات hero/mobile.
-3. `.github/workflows/live-production-role-mushaf.yml`: إدراج اسم هذا البرانش في بوابة PR UI/UX-only وفي كشف PR المدمج؛ من غير تغيير deploy triggers أو صلاحيات أو سلوك بيانات.
-4. هذا المستند لتسجيل الخطة والنتيجة.
+## النطاق والملفات
+1. `apps/web/src/WirdMascot.css`: أحجام هيرو أكبر مع مساحة نص مضبوطة؛ أحجام تحميل/فراغ أكبر؛ نسبة 469:880 محفوظة لصور pose sheets؛ دمج matte عبر `mix-blend-mode:multiply` داخل سطح الهيرو المعزول.
+2. `apps/web/src/W.tsx`: إظهار وضع الشخصية الفارغ داخل كارت «ورد اليوم» عند صفر سجلات معتمدة.
+3. `apps/web/scripts/wird-mascot-internal-contract.test.mjs`: عقود تمنع رجوع الأحجام الصغيرة/المربعة وتثبت ظهور الشخصية في حالة صفر ورد، وتربط فحص QA بالبرانش الحالي.
+4. هذا المستند: تسجيل الخطة ومعايير القبول والنتائج بعد اكتمال الفحوص.
 
-## الفحوص
-- `npm run check` و`npm run build` عبر CI على رأس PR النهائي.
-- validate وGitGuardian وPR `live-production-qa` على نفس الرأس، بلا Skipped محسوبة نجاحًا.
-- فحص 390px و1440px للأدوار الثلاثة ولقطات نُسك وBottom Sheets من سير العمل الموجود.
-- بعد الدمج: التحقق من نشر Cloudflare التلقائي على SHA الدمج، bundle وHTTP، ثم post-deploy QA على الحي.
+## خارج النطاق
+- لا تعديل على landing أو login أو public plans.
+- لا تغيير في البيانات أو Supabase أو migrations أو الأسعار أو الصلاحيات.
+- لا تعديل على quick access أو bottom navigation أو Bottom Sheets.
+- لا لمس PR #200.
+- لا ادعاء مطابقة Nusuk قبل مقارنة 390px ومراجعة المالك.
 
-## معيار القبول
-- كل sprite container يحافظ على نسبة 469:880 ولا يتعرض لتمدد أفقي.
-- hero student (الصورة المنفصلة) لا يتغير؛ teacher/admin يحافظان على حدود الهيرو دون قص أو تمدد.
-- empty/loading/error states تظل ظاهرة وبحركة تحترم reduced-motion.
-- لا تغيير في landing/login أو quick access أو nav أو Bottom Sheets أو الباقات/الأسعار أو Supabase.
-- لا ادعاء مطابقة Nusuk؛ اعتماد المالك يظل منفصلًا.
+## الفحوص ومعيار القبول
+- فحص عقد الشخصية وحالات loading/empty ونسبة sprite.
+- `npm run check` و`npm run build` على رأس PR النهائي.
+- GitGuardian وبوابة live-production-qa على الرأس نفسه، دون اعتبار Skipped نجاحًا.
+- لقطات موثقة 390px و1440px، light/dark، لهيرو الطالب والمعلم، loading، وempty «ورد اليوم».
+- بعد الدمج: تحقق Cloudflare auto-deploy، SHA الحي، واسم bundle، ثم فحص حي وسكرينات محفوظة كملفات فعلية.
+- تقارير الأدلة تفصل بين قُرئ/اختُبر/شُوهد حيًا.
+
+## ملاحظة فنية
+صور pose sheets مسطحة raster؛ الحركة الحالية حركة للصورة الكاملة وليست تحريكًا مستقلًا للأطراف. تبقى `prefers-reduced-motion` معطلة للحركة الزخرفية.
