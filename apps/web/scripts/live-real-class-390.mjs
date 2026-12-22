@@ -19,6 +19,8 @@ for(const role of Object.keys(pages))pages[role].on('pageerror',error=>errors[ro
 for(const page of Object.values(pages)){page.setDefaultTimeout(15000);page.setDefaultNavigationTimeout(25000)}
 const evidence={origin,viewport:390,authentication:'authenticated Supabase admin, teacher and student accounts'};
 const summary=async value=>fs.writeFile(path.join(output,'summary.json'),JSON.stringify(value,null,2));
+const productionWritesAllowed=process.env.LIVE_DEMO_ALLOW_PRODUCTION_WRITES==='true';
+function requireProductionWriteApproval(operation){if(!productionWritesAllowed)throw new Error('Owner approval is required before a new production write ('+operation+'); refusing to write. Existing applied receipts remain read-only.');}
 const route=async(page,target)=>page.evaluate(path=>{history.pushState({},'',path);dispatchEvent(new PopStateEvent('popstate',{state:null}))},target);
 async function ensureLessonSheetOpen(sheet){
  const body=sheet.locator('.lesson-sheet-body');
@@ -410,6 +412,20 @@ try{
  const reusableSession=await (async()=>{
   if(!adminRestRequestContext?.url||!adminRestRequestContext?.headers?.authorization||!adminRestRequestContext?.headers?.apikey){reuseProbe.reason='admin REST auth context was not captured before the workspace loaded';return null;}
   reuseProbe.contextCaptured=true;
+  const historyEndpoint=new URL('/rest/v1/sessions',new URL(adminRestRequestContext.url).origin);
+  historyEndpoint.searchParams.set('select','id,title,status,starts_at,ends_at,student_id,teacher_id,client_operation_id');
+  historyEndpoint.searchParams.set('student_id','eq.'+studentOption);
+  historyEndpoint.searchParams.set('teacher_id','eq.'+teacherOption);
+  historyEndpoint.searchParams.set('title','ilike.*متابعة حفظ سورة*وِرد أكاديمي*');
+  historyEndpoint.searchParams.set('client_operation_id','not.is.null');
+  historyEndpoint.searchParams.set('order','starts_at.desc');
+  historyEndpoint.searchParams.set('limit','100');
+  const historyResponse=await fetch(historyEndpoint,{headers:{apikey:adminRestRequestContext.headers.apikey,authorization:adminRestRequestContext.headers.authorization,accept:'application/json','accept-profile':'quran_academy'}});
+  if(!historyResponse.ok)throw new Error('Could not read existing production demo-session history before any write: HTTP '+historyResponse.status);
+  const historyRows=await historyResponse.json();
+  const historyMatches=Array.isArray(historyRows)?historyRows.filter(row=>row.student_id===studentOption&&row.teacher_id===teacherOption&&row.client_operation_id&&String(row.title||'').startsWith('متابعة حفظ سورة ')&&String(row.title||'').includes(' — وِرد أكاديمي — ')):[];
+  reuseProbe.historicalDemoRows=historyMatches.length;
+  if(historyMatches.length>1)throw new Error('Multiple historical production demo sessions already exist for this authenticated pair; refusing any new write or cleanup: '+JSON.stringify(historyMatches.map(row=>({id:row.id,status:row.status}))));
   const endpoint=new URL('/rest/v1/sessions',new URL(adminRestRequestContext.url).origin);
   endpoint.searchParams.set('select','id,title,status,starts_at,ends_at,student_id,teacher_id,mode,client_operation_id');
   endpoint.searchParams.set('status','eq.planned');
@@ -424,7 +440,9 @@ try{
   reuseProbe.serverRows=Array.isArray(rows)?rows.length:0;
   const demoRows=Array.isArray(rows)?rows.filter(row=>String(row.title||'').startsWith('متابعة حفظ سورة ')&&String(row.title||'').includes(' — وِرد أكاديمي — ')&&row.client_operation_id):[];
   reuseProbe.matchingDemoRows=demoRows.length;
-  return demoRows.find(row=>row.student_id===studentOption&&row.teacher_id===teacherOption)||null;
+  const pairRows=demoRows.filter(row=>row.student_id===studentOption&&row.teacher_id===teacherOption);
+  if(pairRows.length>1)throw new Error('Multiple startable production demo sessions already exist for this authenticated pair; refusing any further writes: '+JSON.stringify(pairRows.map(row=>row.id)));
+  return pairRows[0]||null;
  })();
  evidence.adminReuseProbe=reuseProbe;
  if(reusableSession){
@@ -433,7 +451,7 @@ try{
   capturedScheduleOperationId=reusableSession.client_operation_id;
   evidence.adminReusedStartableSession=true;
  }else{
- if(process.env.LIVE_DEMO_ALLOW_NEW_SESSION_WRITE!=='true')throw new Error('Owner approval is required before creating any new production demo session; refusing a duplicate write. Reuse an already-startable session or set LIVE_DEMO_ALLOW_NEW_SESSION_WRITE=true explicitly.');
+ requireProductionWriteApproval('session.schedule');
  const nextAvailableSlot=await pages.admin.evaluate(key=>{
   const maxDurationMinutes=45;
   const minDurationMinutes=15;
@@ -484,6 +502,7 @@ try{
  await form.getByLabel('المدة بالدقائق').fill(String(nextAvailableSlot.durationMinutes));
  await form.getByLabel('نوع الحصة').selectOption('in_person');
  const submit=form.getByRole('button',{name:/إنشاء الحصة|Create class/});
+ requireProductionWriteApproval('session.schedule');
  await submit.click();
  // Authenticated workspaces use an auth-scoped device cache, never the demo fixture key.
  let scheduleFormDiagnostics=null;
@@ -586,6 +605,7 @@ try{
   attendanceReceipt={status:'applied',operationId:existingAttendance.client_operation_id,attendanceId:existingAttendance.id,sessionId:existingAttendance.session_id,studentId:existingAttendance.student_id,attendanceStatus:existingAttendance.status,serverReadback:true,reusedExistingAppliedReceipt:true};
  }else{
   await attendanceSheet.locator('select').selectOption('present');
+  requireProductionWriteApproval('attendance.mark');
   await attendanceSheet.locator('.quick-save-btn').click();
   const attendanceOperationId=await waitForActionOperation('attendance.mark');
   attendanceReceipt=await waitForAppliedAction(attendanceOperationId,teacherUserId,teacherRestRequestContext,'attendance.mark',created.id);
@@ -608,6 +628,7 @@ try{
   await quickRecitation.locator('label').filter({hasText:'الآيات'}).locator('input').fill('١–٥');
   await quickRecitation.locator('input[placeholder*="ملاحظة المعلم"]').fill('أداء ثابت مع تطبيق أحكام التجويد.');
   await quickRecitation.locator('input[placeholder*="الواجب القادم"]').fill(homeworkText);
+  requireProductionWriteApproval('recitation.submit');
   await quickRecitation.getByRole('button',{name:/حفظ نتيجة التسميع|Save recitation result/}).click();
   const recitationOperationId=await waitForActionOperation('recitation.submit');
   recitationReceipt=await waitForAppliedAction(recitationOperationId,teacherUserId,teacherRestRequestContext,'recitation.submit',created.id);
@@ -636,6 +657,7 @@ try{
   await homeworkForm.getByLabel('الطالب').selectOption(studentIdentity.personId);
   await homeworkForm.getByLabel('تعليمات الواجب').fill('مراجعة سورة الفاتحة، الآيات ١–٥ استعدادًا للحصة القادمة.');
   await homeworkForm.getByLabel('موعد التسليم (بتوقيت الأكاديمية)').fill(dueAtLocal);
+  requireProductionWriteApproval('homework.assign');
   await homeworkForm.getByRole('button',{name:/إسناد الواجب|Assign homework/}).click();
   savedHomeworkRow=await readHomeworkAssignment(teacherRestRequestContext,{title:homeworkTitle,studentId:studentIdentity.personId,teacherId:teacherIdentity.personId});
  }else{
