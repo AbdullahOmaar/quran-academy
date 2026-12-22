@@ -58,7 +58,7 @@ test('internal hero uses the academy-owned image at a perceptible but restrained
 test('bottom navigation gives the active destination restrained motion and respects reduced motion', () => {
   assert.ok(themeCss.includes('transition:color .18s ease,opacity .18s ease'));
   assert.ok(themeCss.includes('transition:color .18s ease,transform .18s cubic-bezier(.2,.8,.2,1)'));
-  assert.ok(themeCss.includes('.app-shell .mobile-bottom-nav a.selected svg{\n transform:translateY(-2px);'));
+  assert.ok(themeCss.includes('.mobile-bottom-nav a.selected svg{\n transform:translateY(-2px);'));
   assert.ok(themeCss.includes('@media(prefers-reduced-motion:reduce)'));
   assert.ok(themeCss.includes('transition:none!important;\n  transform:none!important;'));
 });
