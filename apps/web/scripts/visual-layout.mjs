@@ -78,6 +78,16 @@ async function login(page, role) {
   else { await page.goto(origin + '/' + role + '?tab=profile', { waitUntil: 'domcontentloaded', timeout: 15000 }); await page.locator('.fb-cover').waitFor({ state: 'visible', timeout: 8000 }); }
 }
 
+async function setAppLanguage(page,language) {
+  const current=await page.evaluate(()=>document.documentElement.lang);
+  if(current===language)return;
+  await page.locator('.top-translate-toggle').click();
+  const picker=page.locator('.language-popover');
+  await picker.waitFor({state:'visible'});
+  await picker.getByRole('button',{name:language==='en'?'English':'العربية'}).click();
+  await page.waitForFunction(expected=>document.documentElement.lang===expected&&document.documentElement.dir===(expected==='en'?'ltr':'rtl')&&document.body.dir===(expected==='en'?'ltr':'rtl'),language);
+}
+
 for (const viewport of [{name:'mobile-360',width:360,height:800},{name:'mobile-390',width:390,height:844},{name:'tablet-768',width:768,height:1024},{name:'desktop-1440',width:1440,height:1000}]) {
   for (const role of ['student','teacher','admin']) {
     const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 });
@@ -107,8 +117,7 @@ for (const viewport of [{name:'mobile-360',width:360,height:800},{name:'mobile-3
       if (viewport.width > 1050 && (Math.abs(metrics.main.left) > tolerance || Math.abs(metrics.main.right - viewport.width) > tolerance)) failures.push(role + '/' + viewport.name + ': overlay drawer must not reserve a desktop content rail');
       await page.screenshot({ path:path.join(out, role + '-' + viewport.name + '.png'), fullPage:true });
       if([360,390,768,1440].includes(viewport.width)){
-        await page.locator('.top-translate-toggle').click();
-        await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
+        await setAppLanguage(page,'en');
         await page.waitForFunction(()=>document.querySelectorAll('.mobile-bottom-nav a').length===4&&document.querySelector('.mobile-bottom-nav')?.textContent.includes('Home'));
         const english=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,bodyDir:document.body.dir,nav:document.querySelector('.mobile-bottom-nav')?.textContent||'',drawer:document.querySelector('.side-nav')?.textContent||''}));
         if(english.lang!=='en'||english.dir!=='ltr'||english.bodyDir!=='ltr') failures.push(role+'/english-390: document language and direction did not switch');
@@ -205,8 +214,7 @@ for (const viewport of [{name:'mobile-360',width:360,height:800},{name:'mobile-3
     await theme.click();
     if(await page.evaluate(()=>document.body.dataset.theme)!=='light') failures.push('admin/390: dark mode switch did not return to light');
     await page.locator('.close-side').click();
-    await page.locator('.top-translate-toggle').click();
-    await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl'&&document.body.dir==='rtl');
+    await setAppLanguage(page,'ar');
 
     await page.goto(origin+'/admin?tab=notifications',{waitUntil:'domcontentloaded'});
     const notificationDisclosure=page.locator('details.form-disclosure').filter({has:page.locator('form.admin-form')}).first();
