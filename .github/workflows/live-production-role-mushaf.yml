@@ -171,12 +171,13 @@ jobs:
         if: always() && steps.wait_live.outcome == 'success'
         run: node scripts/capture-nusuk-reference-assets.mjs
         working-directory: apps/web
-      - name: Compare Nusuk light/dark theme on every internal role route at 390px and 1440px
+      - name: Capture authenticated role/theme screenshots for official Nusuk comparison
         id: nusuk_theme_matrix
         if: always() && steps.wait_live.outcome == 'success'
         run: node scripts/live-nusuk-theme-matrix.mjs
         working-directory: apps/web
         env:
+          UI_UX_ONLY: ${{ steps.batch_mode.outputs.ui_ux_only }}
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: 'false'
@@ -199,7 +200,7 @@ jobs:
           retention-days: 14
       - name: Compare official Nusuk reference assets against live Wird at 390px
         id: nusuk_official_live_comparison
-        if: always() && steps.wait_live.outcome == 'success' && steps.nusuk_reference_assets.outcome == 'success'
+        if: always() && steps.wait_live.outcome == 'success' && steps.nusuk_reference_assets.outcome == 'success' && steps.nusuk_theme_matrix.outcome == 'success'
         run: node scripts/compare-nusuk-official-live-390.mjs
         working-directory: apps/web
         env:
