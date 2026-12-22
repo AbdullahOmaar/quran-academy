@@ -166,7 +166,7 @@ jobs:
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
-      - name: Capture original Nusuk case-study assets for direct visual comparison
+      - name: Capture official Nusuk App Store and Google Play assets for direct visual comparison
         id: nusuk_reference_assets
         if: always() && steps.wait_live.outcome == 'success'
         run: node scripts/capture-nusuk-reference-assets.mjs
