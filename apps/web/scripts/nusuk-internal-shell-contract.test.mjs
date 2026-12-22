@@ -104,3 +104,15 @@ test('desktop role shell spans the viewport because the profile drawer is an ove
   assert.doesNotMatch(designSystemCss, /margin:0 255px 0 0!important|margin-right:225px!important|margin-left:255px/);
   assert.doesNotMatch(directionCss, /:root\[dir="ltr"\]\s*\.app-main\s*\{[^}]*margin-left:255px!important/s);
 });
+
+
+test('light internal surfaces use the neutral Nusuk palette while dark mode remains charcoal', () => {
+  assert.ok(themeCss.includes('--wird-page:#fdfdfd'));
+  assert.ok(themeCss.includes('--card-bg-raised:#f7f5f0'));
+  assert.ok(themeCss.includes('--card-soft:#f7f5f0'));
+  assert.ok(themeCss.includes('background:#fdfdfd!important'));
+  assert.ok(themeCss.includes('background:#fdfdfd!important;border-top:1px solid #e8e2d8!important'));
+  assert.ok(themeCss.includes('--wird-page:#1a1d22'));
+  assert.ok(themeCss.includes('--card-bg:#23262b'));
+  assert.doesNotMatch(themeCss, /#feedcd|#ffefd1|#eadfcd/);
+});

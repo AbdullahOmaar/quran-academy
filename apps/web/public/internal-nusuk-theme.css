@@ -1,15 +1,15 @@
 /* Nusuk fidelity pass 03 — authenticated workspace only. Public landing remains untouched. */
 .app-shell{
- --card-bg:#fff;--card-bg-raised:#ffefd1;--card-border:#eadfcd;
- --card-text:#252729;--card-muted:#625a50;--card-soft:#ffefd1;--card-hover:#f7e8ce;
+ --card-bg:#fff;--card-bg-raised:#f7f5f0;--card-border:#e8e2d8;
+ --card-text:#252729;--card-muted:#625a50;--card-soft:#f7f5f0;--card-hover:#f0ece4;
  --gold:#b49264;--gold-ink:#74562f;--teal:#80613f;--accent:#b49264;
  --ui-ink:var(--card-text);--ui-muted:var(--card-muted);--ui-border:var(--card-border);
  --ui-surface:var(--card-bg);--ui-soft:var(--card-soft);
- --wird-page:#feedcd;--wird-surface:#fff;--wird-raised:#ffefd1;--wird-text:#252729;
- --wird-muted:#625a50;--wird-border:#eadfcd;--wird-soft:#ffefd1;--wird-field:#fff;
+ --wird-page:#fdfdfd;--wird-surface:#fff;--wird-raised:#f7f5f0;--wird-text:#252729;
+ --wird-muted:#625a50;--wird-border:#e8e2d8;--wird-soft:#f7f5f0;--wird-field:#fff;
  --wird-font-xs:12px;--wird-font-sm:13px;--wird-font-md:15px;--wird-font-lg:18px;
  --wird-font-xl:20px;--wird-font-2xl:30px;--wird-font-weight-medium:500;
- background:#feedcd!important;color:var(--card-text)!important
+ background:#fdfdfd!important;color:var(--card-text)!important
 }
 :root[data-theme="dark"] .app-shell{
  --card-bg:#23262b;--card-bg-raised:#2a2b2d;--card-border:#41464d;
@@ -21,7 +21,7 @@
  --wird-muted:#c8cbcc;--wird-border:#41464d;--wird-soft:#2a2b2d;--wird-field:#2a2b2d;
  background:#1a1d22!important;color:var(--card-text)!important
 }
-:root:has(.app-shell) body{background:#feedcd!important}
+:root:has(.app-shell) body{background:#fdfdfd!important}
 :root[data-theme="dark"]:has(.app-shell) body{background:#1a1d22!important}
 body:has(.app-shell){--wird-bottom-nav-height:calc(64px + env(safe-area-inset-bottom,0px))}
 .app-shell :is(.app-main,.dashboard-content){background:transparent!important;color:var(--card-text)!important}
@@ -101,7 +101,7 @@ body:has(.app-shell){--wird-bottom-nav-height:calc(64px + env(safe-area-inset-bo
 .app-shell .side-user-details>small,.app-shell .drawer-section-label{color:var(--card-muted)!important}
 .app-shell .drawer-avatar-button{background:var(--card-bg-raised)!important}
 .app-shell #academy-drawer .side-bottom{background:var(--card-bg)!important;border-color:var(--card-border)!important}
-.mobile-bottom-nav{height:calc(64px + env(safe-area-inset-bottom,0px))!important;min-height:calc(64px + env(safe-area-inset-bottom,0px))!important;padding:4px 12px env(safe-area-inset-bottom,0px)!important;box-sizing:border-box!important;background:#feedcd!important;border-top:1px solid #eadfcd!important;box-shadow:0 -4px 18px rgba(20,24,28,.06)!important}
+.mobile-bottom-nav{height:calc(64px + env(safe-area-inset-bottom,0px))!important;min-height:calc(64px + env(safe-area-inset-bottom,0px))!important;padding:4px 12px env(safe-area-inset-bottom,0px)!important;box-sizing:border-box!important;background:#fdfdfd!important;border-top:1px solid #e8e2d8!important;box-shadow:0 -4px 18px rgba(20,24,28,.06)!important}
 .mobile-bottom-nav a{height:64px!important;min-height:64px!important;display:grid!important;align-content:center!important;justify-items:center!important;gap:4px!important;padding:4px 2px!important;background:transparent!important;color:#625a50!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .mobile-bottom-nav a svg{width:24px!important;height:24px!important;stroke-width:1.5!important}
 .mobile-bottom-nav a span{font-size:12px!important;line-height:1.2!important;color:#625a50!important}
@@ -213,16 +213,16 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
   --card-muted:#625f59;
   --card-soft:#f7f5f0;
   --card-hover:#f0ece4;
-  --wird-page:#feedcd;
+  --wird-page:#fdfdfd;
   --wird-surface:#fff;
   --wird-raised:#f7f5f0;
   --wird-muted:#625f59;
   --wird-border:#e8e2d8;
   --wird-soft:#f7f5f0;
-  background:#feedcd!important;
+  background:#fdfdfd!important;
   color:#252729!important;
 }
-:root:not([data-theme="dark"]):has(.app-shell) body{background:#feedcd!important}
+:root:not([data-theme="dark"]):has(.app-shell) body{background:#fdfdfd!important}
 :root:not([data-theme="dark"]) #root .app-shell .app-topbar{
   background:#1a1d22!important;
   border-bottom:1px solid #34383d!important;
