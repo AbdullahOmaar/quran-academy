@@ -533,7 +533,7 @@ function StudentPage({user,sessions,academyTimezone,assessments,teacherReviews,s
  const setTab=(next:string)=>setSearchParams(next==='home'?{}:{tab:next})
  const [message,setMessage]=useState('')
  const [profileName]=useState(user.name)
- const mySessions=sessions.filter(s=>!isUnapprovedDemoSessionTitle(s.title)&&(personReferenceMatches(s.student,s.studentId,user.id,'طالب',people)||(s.students||[]).some((name,index)=>personReferenceMatches(name,s.studentIds?.[index],user.id,'طالب',people)))).sort((a,b)=>sessionStartEpoch(a)-sessionStartEpoch(b))
+ const mySessions=sessions.filter(s=>personReferenceMatches(s.student,s.studentId,user.id,'طالب',people)||(s.students||[]).some((name,index)=>personReferenceMatches(name,s.studentIds?.[index],user.id,'طالب',people))).filter(s=>!isUnapprovedDemoSessionTitle(s.title)).sort((a,b)=>sessionStartEpoch(a)-sessionStartEpoch(b))
  const chatTeachers=Array.from(new Map(mySessions.filter(session=>session.status!=='cancelled').map(session=>people.find(person=>person.role==='معلم'&&personReferenceMatches(session.teacher,session.teacherId,person.id,'معلم',people))).filter((person):person is AcademyPerson=>Boolean(person)).map(person=>[person.id,person])).values())
  const [selectedChatTeacherId,setSelectedChatTeacherId]=useState('')
  const chatTeacher=chatTeachers.find(person=>person.id===selectedChatTeacherId)||chatTeachers[0]
@@ -884,7 +884,7 @@ function TeacherPage({user,sessions,academyTimezone,assessments,teacherReviews,s
  const [viewedStudent,setViewedStudent]=useState<AcademyPerson|null>(null)
  const [assessmentSheetOpen,setAssessmentSheetOpen]=useState(false)
  const [teacherLinkCopied,setTeacherLinkCopied]=useState(false)
- const mySessions=sessions.filter(s=>!isUnapprovedDemoSessionTitle(s.title)&&personReferenceMatches(s.teacher,s.teacherId,user.id,'معلم',people)).sort((a,b)=>sessionStartEpoch(a)-sessionStartEpoch(b))
+ const mySessions=sessions.filter(s=>personReferenceMatches(s.teacher,s.teacherId,user.id,'معلم',people)).filter(s=>!isUnapprovedDemoSessionTitle(s.title)).sort((a,b)=>sessionStartEpoch(a)-sessionStartEpoch(b))
  const teacherTimezone=academyTimezone||mySessions.find(session=>session.academyTimezone)?.academyTimezone
  const teacherToday=(()=>{try{return teacherTimezone?academyDateKey(new Date(),teacherTimezone):''}catch{return ''}})()
  const todayTeacherSessions=mySessions.filter(session=>Boolean(teacherToday)&&session.date===teacherToday&&session.status!=='cancelled')
