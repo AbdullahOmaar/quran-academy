@@ -35,6 +35,8 @@ const internalNusukTheme=readFileSync('public/internal-nusuk-theme.css','utf8')
 const design=readFileSync('src/design-system.css','utf8')
 const entry=readFileSync('src/main.tsx','utf8')
 const releaseHealth=readFileSync('src/components/ReleaseHealth.tsx','utf8')
+const languagePicker=readFileSync('src/components/LanguagePicker.tsx','utf8')
+const internalBrand=readFileSync('src/components/InternalBrand.tsx','utf8')
 const adminChatPreview=readFileSync('src/components/AdminChatPreviewMessages.tsx','utf8')
 const adminChatStyles=readFileSync('src/styles/00-base-and-public.css','utf8')
 assert.ok(adminChatStyles.includes('@media(max-width:720px){.admin-preview-messages .empty{min-height:0;padding:6px 0;gap:4px}.admin-preview-messages .empty .wird-mascot--empty{width:40px;height:75px;margin:0 auto 2px}.admin-preview-messages .empty b{font-size:12px}.admin-preview-messages .empty span{font-size:10px;line-height:1.4}}'),'At 390px the admin chat empty-state title and description must fit above the fixed bottom navigation, not below the viewport.');
@@ -208,7 +210,7 @@ console.log('PASS: logged-out direct routes defer all protected pages, and stude
 // Centralized i18n, Nusuk-inspired theme and opt-in session reminders.
 const i18n=readFileSync('src/i18n.ts','utf8');
 assert.ok(existsSync('src/i18n.ts') && i18n.includes("export const translations") && i18n.includes("ar: {") && i18n.includes("en: {"),'All shared-shell translations must live in one central Arabic/English dictionary.');
-assert.ok(app.includes("from './i18n'") && app.includes("translate(language,key)") && app.includes("className=\"notification-popover language-popover\"") && app.includes("setLanguage('ar')") && app.includes("setLanguage('en')") && app.includes("aria-pressed={language==='ar'}") && app.includes("aria-pressed={language==='en'}"),'The app shell must use the central dictionary and expose an explicit, accessible Arabic/English language choice.');
+assert.ok(app.includes("from './i18n'") && app.includes("translate(language,key)") && languagePicker.includes("className=\"notification-popover language-popover\"") && languagePicker.includes("setLanguage('ar')") && languagePicker.includes("setLanguage('en')") && languagePicker.includes("aria-pressed={language==='ar'}") && languagePicker.includes("aria-pressed={language==='en'}"),'The app shell must use the central dictionary and expose an explicit, accessible Arabic/English language choice.');
 assert.ok(app.includes("ward-theme-v1") && app.includes("document.documentElement.dataset.theme=darkMode?'dark':'light'"),'Theme selection must persist and update the document theme.');
 assert.ok(design.includes(':root[data-theme="dark"]') && design.includes('--card-bg:#202923') && design.includes('--card-border:#35423c') && design.includes('.overview-v2'),'Dark theme and rebuilt overviews must use the unified graphite-green surface tokens.');
 assert.ok(app.includes("ward-reminders-v1") && !app.includes('Notification.requestPermission()') && !app.includes('Notification.permission') && app.includes('window.setInterval(check,30000)'),'Session reminders must be opt-in within the app, must not request operating-system notification permission, and must monitor upcoming sessions.');
