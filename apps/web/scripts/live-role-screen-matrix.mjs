@@ -81,6 +81,13 @@ async function captureOpenDrawer(page, role, viewport) {
   await page.locator('.top-avatar-button').click();
   const drawer = page.locator('#academy-drawer.sidebar.open');
   await drawer.waitFor({ state: 'visible', timeout: 10000 });
+  await page.waitForFunction(() => {
+    const element = document.querySelector('#academy-drawer.sidebar.open');
+    if (!element) return false;
+    const transform = new DOMMatrix(getComputedStyle(element).transform);
+    return Math.abs(transform.m41) < 0.5 && Math.abs(transform.m42) < 0.5;
+  }, null, { timeout: 5000 });
+  await page.waitForTimeout(300);
   const state = await page.evaluate(() => {
     const topbar = document.querySelector('.app-topbar');
     const visible = element => {
