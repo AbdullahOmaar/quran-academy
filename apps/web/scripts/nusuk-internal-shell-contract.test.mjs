@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+const app = read('../src/App.tsx');
+const shellCss = read('../src/styles/02-role-overviews-and-shell.css');
+const sheetCss = read('../src/bottom-sheet-standard.css');
+const chatCss = read('../src/styles/01-calendar-and-operations.css');
+const socialCss = read('../src/styles/04-social-learning-and-bottom-sheets.css');
+
+test('every authenticated role shares the single three-control, date-free app bar', () => {
+  const start = app.indexOf('<header className="app-topbar">');
+  const end = app.indexOf('</header>', start);
+  assert.ok(start >= 0 && end > start, 'shared app bar exists');
+  const header = app.slice(start, end);
+  const controls = [...header.matchAll(/className="(top-avatar top-avatar-button|top-icon|top-translate-toggle)"/g)].map(match => match[1]);
+  assert.deepEqual(controls, ['top-avatar top-avatar-button', 'top-icon', 'top-translate-toggle']);
+  assert.ok(!/<time\b|DateValue|sessionDateLabel|formatTime\(/.test(header), 'app-bar chrome contains no date/time display');
+  assert.ok(header.includes('notification-dot'), 'unread notification state is represented by the compact dot');
+  assert.ok(app.includes('return <div className="app-shell"'), 'authenticated role routes use the shared shell');
+});
+
+test('the profile avatar is the sole drawer entry and the drawer identity is the profile entry', () => {
+  assert.ok(app.includes('className="top-avatar top-avatar-button"') && app.includes('aria-controls="academy-drawer"'));
+  assert.ok(app.includes('onClick={()=>{setMobile(value=>!value);setNotificationsOpen(false)}}'));
+  assert.ok(app.includes('className="side-user-details drawer-profile-link" to={`${roleHomes[user.role]}?tab=profile`}'));
+  assert.ok(!app.includes('className="mobile-toggle"') && !app.includes('className="top-avatar top-avatar-button" to='));
+  assert.ok(shellCss.includes('#academy-drawer.sidebar'), 'drawer uses the shared responsive shell styling');
+});
+
+test('mobile Bottom Sheets stop above and preserve the persistent bottom navigation', () => {
+  assert.ok(sheetCss.includes('inset:0 0 calc(64px + env(safe-area-inset-bottom) + 2px) 0!important'));
+  assert.ok(sheetCss.includes('overflow-y:auto') && sheetCss.includes('overscroll-behavior:contain'));
+  assert.ok(sheetCss.includes('body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav'));
+  assert.ok(sheetCss.includes('display:grid!important;transform:none!important;opacity:1!important;pointer-events:auto!important'));
+  assert.ok(sheetCss.includes('body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav'));
+  assert.ok(!/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation="sheet"\]\) \.mobile-bottom-nav\s*\{[^}]*display:none/.test(sheetCss));
+  assert.ok(socialCss.includes('translate3d(0,100%,0)'), 'sheet entrance originates below the viewport');
+});
+
+test('student and teacher chat keep one fixed composer above nav while message history scrolls', () => {
+  assert.ok(app.includes('className="chat-workspace"') && app.includes('className="chat-compose"'));
+  assert.ok(chatCss.includes('.chat-workspace .chat-messages{overflow-y:auto}'));
+  assert.ok(chatCss.includes('.chat-workspace .chat-compose{position:fixed'));
+  assert.ok(chatCss.includes('bottom:var(--wird-bottom-nav-height,68px)'));
+  assert.ok(chatCss.includes('@media(min-width:761px){.chat-workspace .chat-compose{bottom:0}}'));
+  assert.ok(sheetCss.includes('body:has(details.form-disclosure[open],.lesson-bottom-sheet[open],.chat-workspace) .route-transition'));
+});
