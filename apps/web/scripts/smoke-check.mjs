@@ -154,9 +154,9 @@ assert.ok(styles.includes('max-width:100vw') && styles.includes('overflow-x:clip
 
 // Shared shell geometry regression checks: assert the final active rule set,
  // not a superseded duplicate block that used an older parent-padding strategy.
-assert.ok(design.includes('Root layout correction: the fixed RTL sidebar is reserved by app-main only.'),'Canonical shell geometry must be defined in the final-loaded design system');
-assert.ok(design.includes('margin:0 255px 0 0!important'),'Desktop main area must reserve the fixed sidebar');
-assert.ok(design.includes('margin-right:225px!important'),'Tablet main area must reserve the narrower sidebar');
+assert.ok(design.includes('The profile drawer is an overlay; the app main always spans the viewport.'),'Canonical shell geometry must be defined in the final-loaded design system');
+assert.ok(design.includes('width:100%!important') && design.includes('margin:0!important'),'Desktop main area must span the viewport without reserving the overlay drawer');
+assert.ok(!design.includes('margin:0 255px 0 0!important') && !design.includes('margin-right:225px!important'),'No desktop or tablet main-area gutter may be reserved for the overlay drawer');
 assert.ok(design.includes('.app-shell{display:block!important;width:100%;min-width:0;padding:0!important;overflow-x:clip}'),'Mobile shell must release the sidebar reservation');
 assert.ok(design.includes('margin:0!important'),'Mobile main container must not carry sidebar margins');
 assert.ok(design.includes('margin-inline:auto!important'),'Dashboard content must center inside the shared main area');
