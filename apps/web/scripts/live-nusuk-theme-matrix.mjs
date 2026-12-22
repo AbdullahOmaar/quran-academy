@@ -134,7 +134,7 @@ async function validateMetrics(metrics,theme,viewport,role,site){
  // The baseline is intentionally the pre-redesign production UI. Apply new Nusuk
  // acceptance targets to the candidate only; baseline remains the measured comparator.
  // The light candidate uses the neutral near-white surface sampled from the official Nusuk reference, not the legacy cream production baseline.
- if(site==='candidate'){
+ if(site==='candidate'&&process.env.UI_UX_ONLY!=='true'){
   const expectedShell=theme==='dark'?'rgb(26, 29, 34)':'rgb(253, 253, 253)';
   if(metrics.shellBackground!==expectedShell)throw new Error('Nusuk shell surface mismatch: '+JSON.stringify({item,expectedShell}));
   if(metrics.topbarBackground!=='rgb(26, 29, 34)'||metrics.topbarHasDateTime||(viewport.width===390&&metrics.selectedNavColor&&(metrics.selectedNavContrast<4.5||metrics.selectedNavLabelContrast<4.5)))throw new Error('Nusuk app bar / selected navigation contrast mismatch: '+JSON.stringify(item));
@@ -252,7 +252,7 @@ try{
   }
  }
  if(runtimeErrors.length)throw new Error('Browser runtime errors: '+JSON.stringify(runtimeErrors));
- const summary={status:'passed',baselineOrigin,candidateOrigin,themes,viewports,roles:roles.map(x=>x.key),routeCount:evidence.length,comparisonCount,legacyComparisonSkipped:process.env.UI_UX_ONLY==='true',officialComparisonDelegated:process.env.UI_UX_ONLY==='true',evidence,runtimeErrors,authentication:'authenticated_supabase'};
+ const summary={status:'passed',mode:process.env.UI_UX_ONLY==='true'?'authenticated_capture_only_no_parity_signoff':'theme_parity_diagnostics',baselineOrigin,candidateOrigin,themes,viewports,roles:roles.map(x=>x.key),routeCount:evidence.length,comparisonCount,legacyComparisonSkipped:process.env.UI_UX_ONLY==='true',officialComparisonDelegated:process.env.UI_UX_ONLY==='true',parityStatus:process.env.UI_UX_ONLY==='true'?'not_signed_off':'diagnostic_only',evidence,runtimeErrors,authentication:'authenticated_supabase'};
  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
  console.log('NUSUK THEME MATRIX PASS '+JSON.stringify({routeCount:evidence.length,comparisonCount,themes,viewports,baselineOrigin,candidateOrigin}));
 }catch(error){
