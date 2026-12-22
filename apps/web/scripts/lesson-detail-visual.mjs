@@ -23,12 +23,15 @@ async function login(page,role){
  // Let the renewable demo dataset finish its first seed before writing the isolated lesson fixture.
  // Otherwise the async first-run seed can replace ward-sessions-v1 after this script writes it.
  try{await page.waitForFunction(()=>String(localStorage.getItem('ward-demo-dataset-version')||'').startsWith('2026-12-17-renewable-v2:'),null,{timeout:15000})}catch(error){if(role==='student')throw new Error('BLOCKED-OWNER: authenticated student demo fixture is unavailable in this UI-only run; student lesson visual proof cannot be captured without an owner-managed student session');throw error}
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
+ // Apply the isolated session fixture after the role bootstrap has completed, so its
+ // first-run seed cannot overwrite the fixture during the detail-route navigation.
  await page.evaluate(()=>{
   const fixture=[{id:'session-001',title:'حفظ ومراجعة سورة البقرة',student:'يوسف محمد',studentId:'s1',students:['يوسف محمد','عمر خالد','خالد سمير'],studentIds:['s1','s3','s5'],syncSessionIds:{s1:'session-001',s3:'session-002',s5:'session-003'},teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',groupId:'group-noor',groupName:'حلقة النور',date:new Date(Date.now()+86400000).toISOString().slice(0,10),time:'19:00',duration:60,mode:'online',meetingUrl:'',status:'planned'}];
   localStorage.setItem('ward-sessions-v1',JSON.stringify(fixture));
+  window.dispatchEvent(new CustomEvent('ward-local-state',{detail:{key:'ward-sessions-v1',value:fixture}}));
  });
- await page.reload({waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>{const loader=document.querySelector('.academy-loader');return !loader||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0'});
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]').some(row=>row.id==='session-001'),null,{timeout:10000});
 }
 for(const role of ['student','teacher','admin']){
