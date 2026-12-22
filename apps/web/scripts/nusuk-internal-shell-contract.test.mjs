@@ -95,6 +95,7 @@ test('live Mushaf proof runs on lesson details and closes its sheet before later
 
 
 test('desktop role shell spans the viewport because the profile drawer is an overlay, not a reserved rail', () => {
-  const desktopShellCss = read('../src/styles/05-public-and-admin-states.css');
-  assert.ok(desktopShellCss.includes('.app-shell>.app-main{margin:0!important}'));
+  const responsiveShellCss = read('../src/styles/01-calendar-and-operations.css');
+  assert.ok(responsiveShellCss.includes('.app-main{width:100%;min-width:0;max-width:none;margin-inline:0}'));
+  assert.doesNotMatch(responsiveShellCss, /margin-inline-start:(255|225)px/);
 });
