@@ -299,7 +299,7 @@ async function verifyLiveLesson(role,identity){
   // Wait for the full refreshed workspace snapshot to commit before route assertions.
   await page.locator('.workspace-state').waitFor({state:'hidden',timeout:60000});
   const workspaceError=await page.locator('.workspace-state.is-error').innerText().catch(()=>'');
-  if(workspaceError)throw new Error('Authenticated workspace snapshot failed: '+workspaceError.replace(/\\s+/g,' ').slice(0,500));
+  if(workspaceError)throw new Error('Authenticated workspace snapshot failed: '+workspaceError.replace(/\s+/g,' ').slice(0,500));
   await navigateWithinAuthenticatedApp(role.lessonRoute);
   await page.locator('.app-topbar .top-actions').waitFor();
   await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
@@ -404,7 +404,7 @@ async function verifyLiveLesson(role,identity){
   const normalizeTitle=value=>String(value||'').normalize('NFKC').replace(/[٠-٩]/g,digit=>'٠١٢٣٤٥٦٧٨٩'.indexOf(digit).toString()).replace(/\s+/g,' ').trim();
   // The app intentionally strips a trailing database UUID from user-facing session titles.
   // Compare against that same safe display title, not the raw persisted title.
-  const displayTitle=String(lesson.title||'').replace(/\\s*[—–|·-]\\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,'').trim();
+  const displayTitle=String(lesson.title||'').replace(/\s*[—–|·-]\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,'').trim();
   const expectedTitles=[displayTitle,knownEnglishTitles[lesson.title]].filter(Boolean).map(normalizeTitle);
   if(!renderedTitle||!expectedTitles.includes(normalizeTitle(renderedTitle)))
    throw new Error(role.key+' opened a session route, but its rendered title does not match the authenticated session row: '+JSON.stringify({sessionId:lesson.id,expected:expectedTitles,renderedTitle,hero:lessonDetailText.slice(0,600),route:page.url()}));
