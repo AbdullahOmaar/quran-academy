@@ -84,6 +84,7 @@ try {
 
     // Switching language must rerender the teacher page content, not only the shell.
     await arabic.page.locator('.top-translate-toggle').click();
+    await arabic.page.getByRole('group', { name: 'اختيار اللغة' }).getByRole('button', { name: 'English', exact: true }).click();
     await arabic.page.waitForFunction(() => document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr');
     await arabic.page.locator('.class-row').filter({ hasText: 'Untitled class' }).waitFor({ state: 'visible' });
     const enText = await assertFallback(arabic.page, 'en');
