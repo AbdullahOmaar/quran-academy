@@ -267,7 +267,7 @@ console.log('PASS: recitation scoring uses existing fields and persists only aft
 
 // No cross-teacher assessment leakage in assigned-student summaries or empty review queue.
 assert.ok(app.includes("personReferenceMatches(a.student,a.studentId,p.id,'طالب',people)&&personReferenceMatches(a.teacher,a.teacherId,user.id,'معلم',people)"),'Teacher student summaries must use only assessments authored by the current teacher.');
-assert.ok(app.includes("!myPendingWirdEntries.length&&<Empty title={uiText('لا توجد أوراد معلقة','No Wird entries awaiting review')}"),'Teacher empty review state must be based on the assigned-student review queue.');
+assert.ok(app.includes("!myPendingWirdEntries.length&&<WirdEmpty title={uiText('لا توجد أوراد معلقة','No Wird entries awaiting review')}"),'Teacher empty review state must be based on the assigned-student review queue.');
 assert.ok(app.includes("{tab==='postponements'&&<><PageTitle eyebrow={uiText('طلبات التأجيل','Reschedule requests')} title={uiText('طلبات تأجيل الحصص','Class reschedule requests')}") && app.includes("myPostponements.length?myPostponements.map(request=>") && app.includes("'No reschedule requests'"),'Teacher postponements page must show a titled, localized empty state and assigned requests.');
 assert.ok(app.includes("entries.length?entries.map((x,i)=>") && app.includes("'Wird journal is empty'"),'Student journal must show a designed empty state.');
 assert.ok(app.includes("chats.length?<div className=\"admin-chat-list\"") && app.includes("'No conversations yet'"),'Admin chat must show a designed empty state.');
