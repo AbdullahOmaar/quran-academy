@@ -61,6 +61,7 @@ export function meetingStateLabel(session:SessionRecord,verification:MeetingVeri
 }
 export function canJoinSession(session:SessionRecord,verification:MeetingVerificationState){return (session.mode==='online'||session.mode==='hybrid')&&(session.status==='planned'||session.status==='active')&&verification.verified&&verification.provider===session.meetingProvider&&Boolean(verification.joinUrl)&&isValidMeetingUrl(verification.joinUrl||'',session.meetingProvider)}
 export function sessionModeLabel(mode:SessionRecord['mode']){const labels=readLanguage()==='en'?{online:'Online',hybrid:'Hybrid',in_person:'In person'}:{online:'أونلاين',hybrid:'هجين',in_person:'حضوري'};return labels[mode]??labels.in_person}
+export function isUnapprovedDemoSessionTitle(title?:string|null){const value=title||'';return /\bDEMO\b/i.test(value)&&/(جلسة عرض|لا تمثل حصة فعلية|حصة تجريبية|demo session|not a real class|practice class|training class)/i.test(value)}
 export function safeSessionText(value:unknown,fallback:string){
  const raw=typeof value==='string'?value.trim():'';
  if(!raw)return fallback;

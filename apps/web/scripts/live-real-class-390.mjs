@@ -293,12 +293,21 @@ async function findExistingAppliedRecitation(requestContext,actorUserId,sessionI
  if(record.homework!==homeworkText||assessment.homework!==homeworkText||assessment.client_operation_id!==record.client_operation_id)throw new Error('Existing applied recitation readback does not match the expected session-linked homework/operation.');
  return {status:'applied',operationId:record.client_operation_id,learningRecordId:record.id,assessmentId:assessment.id,sessionId:record.session_id,homework:homeworkText,scores:{memorization:assessment.memorization_score,tajweed:assessment.tajweed_score,fluency:assessment.fluency_score,focus:assessment.focus_score},serverReadback:true,reusedExistingAppliedReceipt:true};
 }
-async function waitForRoleSession(page,role,title){
+async function waitForRoleSession(page,role,session){
  await route(page,'/'+role+(role==='student'?'?tab=classes':'?tab=calendar'));
- try{await page.waitForFunction(expected=>{const normalize=value=>String(value||'').replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))).replace(/[۰-۹]/g,digit=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));return normalize(document.body.innerText).includes(normalize(expected))},title,{timeout:45000});}
- catch(error){
-  const diagnostic=await page.evaluate(()=>({url:location.href,bodyText:(document.body.innerText||'').slice(0,1800),sessionCacheKeys:Object.keys(localStorage).filter(key=>key.startsWith('ward-sessions-auth-')),outbox:(()=>{try{return JSON.parse(localStorage.getItem('ward-typed-outbox-v1')||'[]').map(item=>({type:item.operation?.type,entityId:item.operation?.entityId,accepted:item.accepted,attempts:item.attempts,lastError:item.lastError||null}))}catch{return[]}})()}));
-  throw new Error(role+' did not receive the admin-scheduled class after worker confirmation: '+JSON.stringify(diagnostic)+'; '+error.message);
+ try{
+  await page.waitForFunction(({sessionId,title})=>{
+   const row=document.querySelector('[data-session-id="'+sessionId+'"]');
+   const normalize=value=>String(value||'')
+    .replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+    .replace(/[۰-۹]/g,digit=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+    .replace(/\\s*[—–|·-]\\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,'')
+    .trim();
+   return Boolean(row&&normalize(row.innerText).includes(normalize(title)));
+  },{sessionId:session.id,title:session.title},{timeout:45000});
+ }catch(error){
+  const diagnostic=await page.evaluate(sessionId=>({url:location.href,bodyText:(document.body.innerText||'').slice(0,1800),exactSessionRow:Boolean(document.querySelector('[data-session-id="'+sessionId+'"]')),sessionCacheKeys:Object.keys(localStorage).filter(key=>key.startsWith('ward-sessions-auth-')),outbox:(()=>{try{return JSON.parse(localStorage.getItem('ward-typed-outbox-v1')||'[]').map(item=>({type:item.operation?.type,entityId:item.operation?.entityId,accepted:item.accepted,attempts:item.attempts,lastError:item.lastError||null}))}catch{return[]}})()}),session.id);
+  throw new Error(role+' did not render the exact worker-applied session ID '+session.id+' with its UUID-sanitized visible title: '+JSON.stringify(diagnostic)+'; '+error.message);
  }
 }
 try{
@@ -519,7 +528,7 @@ try{
  const teacherUserId=teacherIdentity.userId;
  // Admin scheduling happens in a separate authenticated context; refresh the teacher's workspace snapshot before checking the new row.
  await refreshRoleWorkspace('teacher',teacherIdentity,created.id);
- await waitForRoleSession(pages.teacher,'teacher',title);
+ await waitForRoleSession(pages.teacher,'teacher',created);
  await route(pages.teacher,'/teacher/session/'+created.id);
  try{
   await pages.teacher.waitForFunction(expected=>{const hero=document.querySelector('.lesson-detail-hero');const normalize=value=>String(value||'').replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));return Boolean(hero&&normalize(hero.innerText).includes(normalize(expected)))},title,{timeout:30000});
