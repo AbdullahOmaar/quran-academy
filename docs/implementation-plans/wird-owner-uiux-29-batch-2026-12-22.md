@@ -154,3 +154,6 @@
 ## CI scope correction — 2026-12-22
 
 The first PR event showed the live production QA job as `skipped` because this new owner-authorized branch was not yet included in the workflow allowlist. The allowlist and its `owner_ui_ux_only` detector were updated on this same branch so the next exact-head run uses the read-only UI/UX scope and does not execute class/session write scenarios. The skipped first run remains skipped; it is not a pass.
+
+
+The first exact-head build exposed a 566-byte compressed CSS budget overage from additive overrides. The follow-up reduces the CSS by reusing the existing notification surface and removes the extra shell override block; this is intended to preserve the 40,650-byte initial CSS gzip budget rather than raising it.
