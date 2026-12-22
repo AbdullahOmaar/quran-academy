@@ -160,7 +160,9 @@ if (missing.length) {
       if (!patch.ok()) throw new Error('Admin atomic rejection RPC failed: HTTP ' + patch.status())
       decisionStatus = patch.status()
       await card.getByText('مرفوض', { exact: false }).waitFor()
-    } else if (persisted.status !== 'rejected') {
+    } else if (persisted.status === 'rejected') {
+      // Stable idempotency replay: the same request was already rejected; do not write again.
+    } else {
       throw new Error('The stable demo request already has a non-rejected decision; refusing to alter it: ' + persisted.status)
     }
     const refreshedPromise = page.waitForResponse(response =>
