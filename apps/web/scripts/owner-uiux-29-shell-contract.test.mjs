@@ -34,7 +34,10 @@ test('admin drawer keeps a public-safe static status without version or diagnost
  assert.doesNotMatch(release,/version\.json|release\.version|release\.sha|Supabase|backend|unknown/)
 })
 test('notification surface stays compact and anchored instead of covering the full mobile width',()=>{
- assert.match(notifications,/createPortal\(/)\n assert.match(notifications,/getBoundingClientRect\(\)/)\n assert.match(notifications,/position:'fixed'/)\n assert.match(notifications,/window\.innerWidth-width-12/)
+ assert.match(notifications,/createPortal\(/)
+ assert.match(notifications,/getBoundingClientRect\(\)/)
+ assert.match(notifications,/position:'fixed'/)
+ assert.match(notifications,/window\.innerWidth-width-12/)
 })
 test('role-specific quick access remains available on login',()=>{
  for(const label of ['دخول سريع كـ الطالب','دخول سريع كـ المعلم','دخول سريع كـ الأدمن'])assert.ok(app.includes(label))
