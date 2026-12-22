@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs'
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const app = read('../src/App.tsx')
 const mascot = read('../src/WirdMascot.tsx')
+const empty = read('../src/WirdEmpty.tsx')
+const roleHero = read('../src/WirdRoleHero.tsx')
 const css = read('../src/WirdMascot.css')
 const workflow = read('../../../.github/workflows/live-production-role-mushaf.yml')
 
@@ -24,7 +26,9 @@ test('approved mascot appears in student and teacher internal home heroes only',
   assert.match(student, /wird-role-hero--student[\s\S]*<WirdMascot variant="student"\/>/)
   assert.match(teacher, /wird-role-hero--teacher[\s\S]*<WirdMascot variant="teacher"\/>/)
   assert.doesNotMatch(admin, /WirdMascot|wird-role-hero/)
-  assert.doesNotMatch(publicHome, /WirdMascot|wird-role-hero/)
+  assert.doesNotMatch(publicHome, /WirdMascot|wird-role-hero/) 
+  assert.ok(roleHero.includes("english?'Every Wird begins with one step'"))
+  assert.ok(roleHero.includes("english?'Your guidance makes a difference'"))
   assert.match(app, /function HomePage\(\)[\s\S]*?<section className="landing-hero">/)
 })
 
