@@ -32,7 +32,7 @@ test('admin drawer keeps a public-safe static status without version or diagnost
  assert.doesNotMatch(release,/version\.json|release\.version|release\.sha|Supabase|backend|unknown/)
 })
 test('notification surface stays compact and anchored instead of covering the full mobile width',()=>{
- assert.match(overlays,/\.app-shell \.notification-popover/)
+ assert.match(overlays,/\.notification-popover\{position:fixed!important;inset:65px 12px auto auto!important;width:min\(340px,calc\(100vw - 24px\)\)!important/)
  assert.match(shell,/\.app-topbar-brand/)
 })
 test('role-specific quick access remains available on login',()=>{
