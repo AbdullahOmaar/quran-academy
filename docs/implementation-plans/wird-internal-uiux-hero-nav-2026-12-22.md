@@ -12,13 +12,20 @@ Make the academy-owned hero image already used by the internal shell visibly int
 - `internal-nusuk-theme.css` applies `/og-image-v2.jpg` to `.compact-focus` and `.lesson-detail-hero` at opacity `0.10`; the live student screenshot shows it as a very faint watermark, not a clear image-led hero.
 - Bottom navigation has selected colors but no explicit transition for the selected icon state.
 
+## Review findings and plan update (2026-12-22)
+- Codex review found the bottom navigation is portaled to `document.body`; `.app-shell` cannot scope its motion selectors. The CSS and contract test now target `.mobile-bottom-nav` directly.
+- The PR live-production-qa job was `Skipped` because this branch was absent from the workflow's PR allowlist and UI/UX-only classification. Add the branch to all three required classification points (PR gate, UI/UX-only detection, merged-PR detection) and test that registration.
+- Exact candidate head after selector correction: `109ef1642042a55c0e0d7737d46428516884d5c4`.
+
 ## Files
 1. `apps/web/public/internal-nusuk-theme.css`
    - Raise the existing academy-owned hero image opacity modestly (target 0.18); do not add external/Nusuk assets.
    - Add short transitions to bottom-nav link/icon color and transform; animate only the selected icon subtly.
    - Keep reduced-motion behavior explicit.
 2. `apps/web/scripts/nusuk-internal-shell-contract.test.mjs`
-   - Add static contracts for the owned hero asset/visibility, active nav transition, and reduced-motion fallback.
+   - Cover the owned hero asset/visibility, active nav transition, reduced-motion fallback, and live-QA branch registration.
+3. `.github/workflows/live-production-role-mushaf.yml`
+   - Register this exact branch for the PR live-production-qa gate and classify it as read-only UI/UX-only before and after merge.
 
 ## Validation
 - `npm run check` (includes the shell contract test).
@@ -31,6 +38,6 @@ Make the academy-owned hero image already used by the internal shell visibly int
 ## Acceptance
 - Existing owned image is perceptible on hero surfaces without compromising text contrast.
 - Navigation active-state transition is subtle and disabled for reduced-motion preference.
-- All tests/build/browser checks pass on the exact PR head.
+- All tests/build/browser checks pass on the exact PR head; `live-production-qa` must run (not Skipped).
 - No price/data/auth/schema changes, no Supabase writes, no migrations, no Cloudflare manual operations.
 - Do not claim Nusuk parity: only a current native 390px Nusuk capture plus owner review can authorize that sign-off.
