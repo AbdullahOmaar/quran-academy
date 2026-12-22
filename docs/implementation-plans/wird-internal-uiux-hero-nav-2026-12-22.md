@@ -55,3 +55,43 @@ Make the academy-owned hero image already used by the internal shell visibly int
 - Review-only correction on this same branch: navigate every selected role to its exact `/{role}/session/{id}` lesson detail route and validate the rendered lesson title before the real Mushaf pointer click; after capturing the read-only Mushaf evidence, close the sheet and wait for it to be closed before exercising any other lesson control.
 - Extend the shell contract test to enforce this sequence. No product data, authentication, routes, pricing, migrations, or deployment configuration are changed.
 - Acceptance: exact-head build and live-production QA green; all three role lesson routes expose a rendered Mushaf canvas after a real click; the teacher recitation control is clickable after the reader closes; Bottom Sheet and navigation checks remain green; no Supabase writes or word broadcasts.
+
+
+## Follow-up execution plan — PR #333 cascade and 390px evidence (2026-12-22)
+
+### Goal
+Finish the existing single review branch without opening another branch: correct the desktop main-column cascade for Arabic and English, preserve the already-proven real-click Mushaf flow, and make the screenshot/geometry gates prove the actual rendered result. No new product feature, price/package edit, auth/data/schema change, or manual deploy.
+
+### Root-cause evidence before edits
+- `apps/web/src/main.tsx` imports `styles.css` and then `design-system.css`; the latter is loaded after the legacy app styles.
+- `apps/web/src/design-system.css` still applies `.app-shell>.app-main { margin:0 255px 0 0!important }` and a 225px fallback. These higher-specificity, important rules defeat the unqualified `.app-main { margin-inline:0 }` in #333.
+- `apps/web/src/styles/03-forms-and-language.css` repeats `:root[dir="ltr"] .app-main` with `margin-left:255px!important` in two desktop rules. Mobile-only zero-margin rules do not correct desktop English.
+- `apps/web/scripts/language-direction.test.mjs` still asserts the obsolete 255px LTR gutter, so the test contract encodes the defect.
+- Codex's regex finding references an older reviewed commit; the current #333 head test has a single-escaped regex and the exact-head build's `npm run check` step completed successfully. Do not reapply a stale fix.
+- Existing production evidence artifact for SHA `705320eae72cfea9bd7f88f026fbcd6399fc1761` is available and includes 390px role screenshots, Nusuk comparison screenshots, Bottom Sheet screenshots, and real-pointer-click Mushaf screenshots for student/teacher/admin.
+
+### Files and minimal changes
+1. `apps/web/src/design-system.css`
+   - Remove the reserved 255px/225px main-column gutter; make the main content occupy the viewport while the drawer remains fixed/overlay.
+   - Remove the obsolete English 255px margin override.
+2. `apps/web/src/styles/03-forms-and-language.css`
+   - Remove both duplicated desktop LTR 255px margins; retain only direction, alignment, and navigation mirroring.
+   - Keep mobile behavior, app-bar controls, and drawer transitions unchanged.
+3. `apps/web/scripts/language-direction.test.mjs`
+   - Replace the old assertion that requires a 255px gutter with assertions that Arabic and English both have zero reserved main-column margin at desktop and mobile.
+4. `apps/web/scripts/nusuk-internal-shell-contract.test.mjs`
+   - Assert the high-specificity design-system shell rule, absence of legacy desktop gutters, and 1440px/390px geometry gate.
+5. `apps/web/src/styles/01-calendar-and-operations.css`
+   - Keep the existing narrow shell rule only if it remains useful after the design-system cascade; remove contradictory/duplicated declarations rather than stacking overrides.
+6. `docs/uiux-review-closeout-312-332-2026-12-22.md`
+   - Append the new exact-head evidence, remaining differences, and screenshot paths after verification; never change the #312–#332 history without evidence.
+
+### Tests and acceptance
+- First write/update the regression assertions and verify they fail against the old 255px CSS contract.
+- Run `npm run check` and `npm run build` in the exact PR head CI.
+- Require live role QA to run (not Skipped) and inspect all role screenshots at 390px plus English desktop at 1440px.
+- At both 1440px RTL and LTR, `.app-main` left edge is 0, right edge equals viewport width, no 255px/225px blank rail, and no horizontal overflow.
+- At 390px, verify the three-control app bar (no date/time or EN pill), avatar-only drawer, four-tab bottom bar, hero imagery, compact Wird-today cards, no unexpected background, and Bottom Sheets ending above the nav with internal scrolling.
+- Preserve real pointer-click Mushaf open for student, teacher, and admin; require rendered Quran.ws/Hafs canvas and word hitpoints in the live artifact. This proves open only, not word persistence/sync.
+- Do not claim Nusuk parity. Keep the native-reference visual differences explicit and await owner review.
+- After the exact-head checks pass, merge the existing #333, let automatic deployment run, and independently verify the live build SHA/bundle and live screenshots. Do not manually deploy or disable automation.
