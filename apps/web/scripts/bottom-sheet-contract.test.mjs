@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 
 const app = readFileSync('src/App.tsx', 'utf8');
 const profileAcademic = readFileSync('src/components/ProfileAcademicPanel.tsx', 'utf8');
+const notificationPopover = readFileSync('src/components/NotificationPopover.tsx', 'utf8');
 const publicSections = readFileSync('src/PublicSiteSections.tsx', 'utf8');
 const css = readFileSync('src/design-system.css', 'utf8');
 const styles = readStyleSource();
@@ -78,7 +79,8 @@ assert.ok(styles.includes('body:has(#academy-drawer.sidebar.open) .mobile-bottom
 assert.ok(standard.includes('inset:0 0 calc(64px + env(safe-area-inset-bottom) + 2px) 0!important'), 'the full-height sheet container ends at the top edge of the persistent navigation rather than extending behind its hit area');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav'), 'only the intentionally full-page editor may hide mobile navigation');
 assert.ok(standard.includes('.profile-edit-bottom-sheet') && standard.includes('.lesson-bottom-sheet[open]'), 'profile and lesson surfaces share the same standard');
-assert.ok(standard.includes('.notification-popover') && standard.includes('top:calc(100% + 10px)!important') && standard.includes('width:min(290px,calc(100vw - 32px))!important') && standard.includes('z-index:1500!important'), 'mobile notifications are a compact bell-anchored popover, not a Bottom Sheet');
+assert.ok(notificationPopover.includes("position:'fixed'") && notificationPopover.includes('anchorRef.current?.getBoundingClientRect()') && notificationPopover.includes('createPortal('), 'notification position is computed from the bell and portaled outside transformed app ancestors');
+assert.ok(standard.includes('.notification-popover') && standard.includes('overflow-y:auto!important') && standard.includes('z-index:1500!important') && !standard.includes('position:absolute!important;top:calc(100% + 10px)!important') && !standard.includes('[dir=\"rtl\"] .notification-popover{left:auto!important;right:0!important}'), 'shared sheet CSS styles the notification surface without overriding its computed fixed geometry');
 assert.ok(standard.includes('body:has(.lesson-bottom-sheet[open])::before') && standard.includes('box-shadow:0 -12px 40px'), 'lesson backdrop stops above the bottom navigation instead of using a full-screen spread shadow');
 assert.ok(app.includes("const attendanceSheet=<details") && app.includes("const recitationSheet=<details") && app.includes("{activeSheet==='attendance'?createPortal(attendanceSheet,document.body):attendanceSheet}") && app.includes("{activeSheet==='recitation'?createPortal(recitationSheet,document.body):recitationSheet}"), 'only the active lesson sheet is portaled; inactive summaries stay in the original action panel');
 assert.ok(styles.includes('overscroll-behavior:contain') && styles.includes('-webkit-overflow-scrolling:touch'), 'sheet scroll stays inside the sheet on mobile');
