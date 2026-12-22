@@ -1,3 +1,4 @@
+/* Drawer contract follows the effective left-side closed/open transform in the current shell cascade. */
 /* Owner UI/UX order: language changes only after an explicit Arabic/English selection. */
 import { readFileSync, existsSync } from 'node:fs'
 import { readStyleSource } from './style-source.mjs'
