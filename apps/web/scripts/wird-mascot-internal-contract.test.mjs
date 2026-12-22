@@ -67,11 +67,12 @@ test('pose-sheet sprites preserve the original portrait cell ratio in every size
   assert.ok(css.includes('background-size:300% 200%'))
 })
 
-test('role heroes give the character visual weight and blend the raster matte into the hero surface', () => {
+test('role heroes preserve character colors in both light and dark themes', () => {
   assert.ok(css.includes('min-height:190px'))
   assert.ok(css.includes('.wird-role-hero .wird-mascot--student{width:176px;height:190px}'))
   assert.ok(css.includes('.wird-role-hero .wird-mascot--teacher,.wird-role-hero .wird-mascot--achievement{width:88px;height:165px}'))
-  assert.ok(css.includes('mix-blend-mode:multiply'))
+  assert.ok(css.includes('mix-blend-mode:normal'))
+  assert.ok(!css.includes('mix-blend-mode:multiply'))
   assert.ok(css.includes('min-height:158px'))
   assert.ok(css.includes('width:142px;height:154px'))
   assert.ok(nusukTheme.includes('#root .app-shell .daily-wird-empty .wird-mascot{flex:0 0 48px!important;width:48px!important;height:90px!important;margin:0!important}'))
