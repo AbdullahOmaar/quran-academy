@@ -64,7 +64,7 @@ test('homework event notifications are addressed, idempotent, private, and deep-
   assert.ok(sync.includes("row.source_path.startsWith('/')"))
   assert.ok(app.includes('notification-item-link'))
   assert.ok(app.includes('to={n.href}'))
-  assert.ok(app.includes('markNotificationRead(n.id)'))
+  assert.ok(app.includes('onMarkRead(n.id)') && app.includes('onMarkRead={id=>void markNotificationRead(id)}'))
   assert.ok(page.includes("new URLSearchParams(window.location.search).get('assignment')"))
 })
 
