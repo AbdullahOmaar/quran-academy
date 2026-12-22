@@ -114,7 +114,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>.panel>.panel{
    above the persistent mobile navigation rather than overflowing the overlay. */
 @media(max-width:760px){
   details.form-disclosure[open][data-os223-presentation="sheet"]>form.assessment-sheet-form{
-    max-height:min(calc(80dvh - 266px),calc(100dvh - var(--wird-bottom-nav-height) - 266px));
+    max-height:min(calc(80dvh - 298px),calc(100dvh - var(--wird-bottom-nav-height) - 298px));
   }
 }
 
