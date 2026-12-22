@@ -6,6 +6,8 @@ const app = read('../src/App.tsx')
 const shell = read('../src/styles/02-role-overviews-and-shell.css')
 const overlays = read('../src/styles/04-social-learning-and-bottom-sheets.css')
 const release = read('../src/components/ReleaseHealth.tsx')
+const brand = read('../src/components/InternalBrand.tsx')
+const languagePicker = read('../src/components/LanguagePicker.tsx')
 test('internal app bar carries the Wird brand and keeps the three approved controls',()=>{
  assert.match(app,/className="app-topbar"><Link to=\{roleHomes\[user\.role\]\} className="brand app-topbar-brand"/)
  assert.match(app,/className="top-avatar top-avatar-button"/)
