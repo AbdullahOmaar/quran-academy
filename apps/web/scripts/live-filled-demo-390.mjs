@@ -279,7 +279,7 @@ async function verifyAdminPlans(identity){
  const writes=[];
  const trackWrite=request=>{
   const method=request.method().toUpperCase();
-  if(/\/rest\/v1\//.test(request.url())&&!['GET','HEAD','OPTIONS'].includes(method))
+  if(new URL(request.url()).pathname==='/rest/v1/plans'&&!['GET','HEAD','OPTIONS'].includes(method))
    writes.push({method,path:new URL(request.url()).pathname});
  };
  page.on('request',trackWrite);
