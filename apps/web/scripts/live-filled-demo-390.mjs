@@ -308,6 +308,20 @@ async function verifyLiveLesson(role,identity){
   const isDemoSession=row=>{const title=String(row?.title||'');return /\bDEMO\b/i.test(title)&&/(جلسة عرض|لا تمثل حصة فعلية|حصة تجريبية|demo session|not a real class|practice class|training class)/i.test(title)};
   const demoSessions=roleScopedSessions.filter(isDemoSession);
   const realSessions=roleScopedSessions.filter(row=>row?.id&&row?.title&&!isDemoSession(row));
+  const inspectCalendarVisibility=async demoIds=>page.evaluate(ids=>{
+   const rows=[...document.querySelectorAll('.calendar-event[data-session-id]')].filter(row=>{
+    const style=getComputedStyle(row),rect=row.getBoundingClientRect();
+    return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0;
+   }).map(row=>({id:row.getAttribute('data-session-id'),title:(row.innerText||'').trim()}));
+   const demoSet=new Set(ids);
+   const visibleDemoRows=rows.filter(row=>demoSet.has(row.id));
+   return {calendarRows:rows.length,visibleDemoSessionRows:visibleDemoRows.length,visibleDemoSessionIds:visibleDemoRows.map(row=>row.id),visibleRealSessionRows:rows.filter(row=>!demoSet.has(row.id)).length,visibleSessionIds:rows.map(row=>row.id)};
+  },demoIds);
+  if(role.key==='student'||role.key==='teacher'){
+   const initialVisibility=await inspectCalendarVisibility(demoSessions.map(row=>String(row.id)));
+   if(demoSessions.length&&initialVisibility.visibleDemoSessionRows>0)
+    throw new Error(role.key+' calendar exposed unapproved demo sessions in the rendered list: '+JSON.stringify({demoSessionRows:demoSessions.length,sessionVisibility:initialVisibility}));
+  }
   if(!realSessions.length){
    const reason=demoSessions.length
     ? 'Only demo-marked sessions are assigned to this authenticated role; no real lesson can be claimed.'
@@ -316,28 +330,23 @@ async function verifyLiveLesson(role,identity){
    return {role:role.key,status:'passed_with_owner_blocker',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,demoSessionRows:demoSessions.length,ownerBlockers:['BLOCKED-OWNER: '+reason+' Owner must assign or provide one real academy session for this account before the live lesson journey can be verified.']};
   }
   if((role.key==='student'||role.key==='teacher')&&realSessions.length){
-   const startAt=realSessions[0].starts_at||realSessions[0].start_at;
-   if(startAt){
-    const day=new Intl.NumberFormat('ar-EG',{useGrouping:false}).format(Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'numeric'}).format(new Date(startAt))));
-    const dayButton=page.locator('.calendar-grid button').filter({hasText:day}).first();
-    if(await dayButton.count()){
-     await dayButton.click();
-     // Selecting a date in the month grid does not switch the calendar to day view.
-     const dayView=page.locator('.calendar-view-tabs button').filter({hasText:/يومي|Day/}).first();
-     if(await dayView.count()&&!(await dayView.evaluate(node=>node.classList.contains('active'))))await dayView.click();
-     await page.locator('.calendar-day-heading').waitFor({state:'visible',timeout:12000});
-    }
+   const targetDate=String(realSessions[0].date||'');
+   const initialDate=String(sessions[0]?.date||targetDate);
+   if(targetDate&&initialDate){
+    const [ty,tm,td]=targetDate.split('-').map(Number),[iy,im]=initialDate.split('-').map(Number);
+    const monthDelta=(ty-iy)*12+(tm-im);
+    const monthButton=page.locator('.calendar-controls button[aria-label="التالي"],.calendar-controls button[aria-label="Next"]');
+    const previousButton=page.locator('.calendar-controls button[aria-label="السابق"],.calendar-controls button[aria-label="Previous"]');
+    for(let step=0;step<Math.abs(monthDelta);step++)await (monthDelta>0?monthButton:previousButton).click();
+    const day=new Intl.NumberFormat('ar-EG',{useGrouping:false}).format(td);
+    const dayButton=page.locator('.calendar-grid button').filter({hasText:new RegExp('^'+day+'$')}).first();
+    if(await dayButton.count())await dayButton.click();
+    const dayView=page.locator('.calendar-view-tabs button').filter({hasText:/يومي|Day/}).first();
+    if(await dayView.count()&&!(await dayView.evaluate(node=>node.classList.contains('active'))))await dayView.click();
+    await page.locator('.calendar-day-heading').waitFor({state:'visible',timeout:12000});
    }
   }
-  const sessionVisibility=await page.evaluate(demoIds=>{
-   const rows=[...document.querySelectorAll('.calendar-event[data-session-id]')].filter(row=>{
-    const style=getComputedStyle(row),rect=row.getBoundingClientRect();
-    return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0;
-   }).map(row=>({id:row.getAttribute('data-session-id'),title:(row.innerText||'').trim()}));
-   const demoSet=new Set(demoIds);
-   const visibleDemoRows=rows.filter(row=>demoSet.has(row.id));
-   return {calendarRows:rows.length,visibleDemoSessionRows:visibleDemoRows.length,visibleDemoSessionIds:visibleDemoRows.map(row=>row.id),visibleRealSessionRows:rows.filter(row=>!demoSet.has(row.id)).length,visibleSessionIds:rows.map(row=>row.id)};
-  },demoSessions.map(row=>String(row.id)));
+  const sessionVisibility=await inspectCalendarVisibility(demoSessions.map(row=>String(row.id)));
   if((role.key==='student'||role.key==='teacher')){
    if(demoSessions.length&&sessionVisibility.visibleDemoSessionRows>0)
     throw new Error(role.key+' calendar exposed unapproved demo sessions in the rendered list: '+JSON.stringify({demoSessionRows:demoSessions.length,sessionVisibility}));
