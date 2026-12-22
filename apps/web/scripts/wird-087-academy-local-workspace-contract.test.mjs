@@ -5,7 +5,7 @@ import ts from 'typescript'
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const timezoneSource = read('../src/lib/timezone.ts')
-const app = read('../src/App.tsx')
+const app = read('../src/App.tsx') + '\n' + read('../src/components/NotificationPopover.tsx')
 const operations = read('../src/AdminOperationsCenter.tsx')
 const sessions = read('../src/lib/session-utils.ts')
 const sync = read('../src/lib/sync.tsx')
