@@ -1,6 +1,6 @@
-import React, { Component, useEffect, useState, type ErrorInfo, type ReactNode } from 'react'
+import React, { Component, useEffect, type ErrorInfo, type ReactNode } from 'react'
 import ReactDOM from 'react-dom/client'
-import { BrowserRouter, useLocation } from 'react-router-dom'
+import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import './styles.css'
 import './design-system.css'
@@ -195,14 +195,5 @@ function PwaRuntime(){
   return null;
 }
 
-function ReleaseHealth(){
-  const location=useLocation();
-  const [release,setRelease]=useState({version:'…',sha:'…'});
-  useEffect(()=>{let active=true;fetch('/version.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{if(active)setRelease({version:String(data.version||'unknown'),sha:String(data.sha||'unknown')})}).catch(()=>{if(active)setRelease({version:'unknown',sha:'unavailable'})});return()=>{active=false}},[]);
-  if(!location.pathname.startsWith('/admin'))return null;
-  const en=document.documentElement.lang==='en';
-  return <aside aria-label={en?'Release status':'حالة الإصدار'} style={{position:'fixed',zIndex:40,bottom:'calc(78px + env(safe-area-inset-bottom))',insetInlineStart:12,padding:'6px 9px',borderRadius:9,background:'var(--ui-surface,#fffefa)',border:'1px solid var(--ui-border,#e6e8df)',color:'var(--card-text,#263b34)',fontSize:12,direction:'ltr',maxWidth:'calc(100vw - 24px)'}}>{en?'Release':'الإصدار'} v{release.version} · {release.sha.slice(0,8)} · {en?'Static app OK':'الواجهة سليمة'}</aside>;
-}
-
 const root=document.getElementById('root')
-if(root)ReactDOM.createRoot(root).render(<React.StrictMode><AppErrorBoundary><BrowserRouter><PwaRuntime/><ReleaseHealth/><FormPresentationPolicy/><OverlayFocusPolicy/><App/></BrowserRouter></AppErrorBoundary></React.StrictMode>)
+if(root)ReactDOM.createRoot(root).render(<React.StrictMode><AppErrorBoundary><BrowserRouter><PwaRuntime/><FormPresentationPolicy/><OverlayFocusPolicy/><App/></BrowserRouter></AppErrorBoundary></React.StrictMode>)

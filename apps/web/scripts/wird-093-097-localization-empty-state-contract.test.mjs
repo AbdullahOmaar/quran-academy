@@ -6,6 +6,7 @@ const matrix = readFileSync(new URL('./localization-matrix.mjs', import.meta.url
 const allowlist = JSON.parse(readFileSync(new URL('./localization-visible-english-allowlist.json', import.meta.url), 'utf8'))
 const languageDirection = readFileSync(new URL('./language-direction.test.mjs', import.meta.url), 'utf8')
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/WirdEmpty.tsx', import.meta.url), 'utf8')
+const releaseHealth = readFileSync(new URL('../src/components/ReleaseHealth.tsx', import.meta.url), 'utf8')
 const i18n = readFileSync(new URL('../src/i18n.ts', import.meta.url), 'utf8')
 
 test('WIRD-093 extracts visible Latin-script text from Arabic routes without hiding user content', () => {
@@ -62,9 +63,8 @@ test('WIRD-096 rejects raw backend/runtime errors and requires designed Coming s
   assert.match(matrix, /feature-coming-soon/)
   assert.match(matrix, /Coming soon copy/)
   assert.match(app, /friendlyUiError/)
-  const releaseShell = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8')
-  assert.match(releaseShell, /en\?'Static app OK':'الواجهة سليمة'/)
-  assert.doesNotMatch(releaseShell, /Supabase Functions: BLOCKED-OWNER|Supabase\/الوظائف: بانتظار قرار المالك/)
+  assert.match(releaseHealth, /en\?'Static app OK':'الواجهة سليمة'/)
+  assert.doesNotMatch(releaseHealth, /Supabase Functions: BLOCKED-OWNER|Supabase\/الوظائف: بانتظار قرار المالك/)
 })
 
 test('WIRD-097 preserves the existing 390px role, theme, drawer, and shell acceptance matrix', () => {

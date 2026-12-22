@@ -29,7 +29,10 @@ const plansAdmin=readFileSync('src/PlansAdmin.tsx','utf8')
 const internalNusukTheme=readFileSync('public/internal-nusuk-theme.css','utf8')
 const design=readFileSync('src/design-system.css','utf8')
 const entry=readFileSync('src/main.tsx','utf8')
-assert.ok(entry.includes("en?'Static app OK':'الواجهة سليمة'") && !entry.includes('Supabase Functions: BLOCKED-OWNER') && !entry.includes('Supabase/الوظائف: بانتظار قرار المالك'),'Admin release badge must show public-safe app status without exposing owner-only backend blockers.')
+const releaseHealth=readFileSync('src/components/ReleaseHealth.tsx','utf8')
+const adminChatPreview=readFileSync('src/components/AdminChatPreviewMessages.tsx','utf8')
+assert.ok(releaseHealth.includes("en?'Static app OK':'الواجهة سليمة'") && !releaseHealth.includes('Supabase Functions: BLOCKED-OWNER') && !releaseHealth.includes('Supabase/الوظائف: بانتظار قرار المالك'),'Admin release badge must show public-safe app status without exposing owner-only backend blockers.')
+assert.ok(app.includes("<ReleaseHealth enabled={user.role==='admin'}/>") && releaseHealth.includes('className="drawer-release-status"') && releaseHealth.includes("position:'static'") && !releaseHealth.includes("position:'fixed'"),'Release health must render directly inside the existing admin drawer, never as a fixed overlay on page content.');
 const scenario=readFileSync('scripts/scenario-flow.mjs','utf8')
 const liveRoleMatrix=readFileSync('scripts/live-role-screen-matrix.mjs','utf8')
 const localizationMatrix=readFileSync('scripts/localization-matrix.mjs','utf8')
@@ -89,7 +92,8 @@ console.log('PASS: session start/finish, manual attendance and quick recitation 
 
 assert.ok(app.includes("ward-people-v1") && app.includes('people={people}'),'Admin-created users must be shared with login, teachers and session scheduling')
 assert.ok(app.includes("tab==='records'") && app.includes("uiText('الحضور','Attendance')+` (") && app.includes("uiText('نتائج التسميع والتقييم','Recitation and assessment results')"),'Admin must inspect shared attendance and assessment records')
-assert.ok(app.includes('selectedChatMessages.map((raw,index)') && app.includes('decodeChatMessage(raw)'),'Admin chat preview must render the selected student conversation')
+assert.ok(app.includes('<AdminChatPreviewMessages messages={selectedChatMessages}/>') && adminChatPreview.includes('decodeChatMessage(raw)'),'Admin chat preview must render the selected student conversation')
+assert.ok(adminChatPreview.includes('messages.length?messages.map((raw,index)') && adminChatPreview.includes("<WirdEmpty title={en?'No messages yet':'لا توجد رسائل بعد'} desc={en?'Start the conversation with a new message.':'ابدأ المحادثة برسالة جديدة.'}/>"),'An empty selected admin conversation must show a clear localized empty state instead of a blank preview.');
 assert.ok(app.includes("people.find(p=>p.email===email.trim()&&p.active!==false)"),'Accounts created by admin must be eligible for demo login')
 console.log('PASS: shared user roster, admin operation records, login and live chat preview are checked.')
 
@@ -165,7 +169,7 @@ assert.ok(design.includes('margin-inline:auto!important'),'Dashboard content mus
 // Desktop navigation, real controls, student-scoped chat and Cloudflare SPA fallback.
 assert.ok(app.includes('useSearchParams()') && app.includes('drawerNav.map(({key,path,drawerLabel,DrawerIcon})=><Link key={key} to={path}') && app.includes('primaryNav.map(({path,label,Icon})=><Link key={path} to={path}'),'Dashboard tabs must use client-side routing without document reloads');
 assert.ok(existsSync('public/_redirects') && readFileSync('public/_redirects','utf8').includes('/* /index.html 200'),'Cloudflare Pages must rewrite deep links and refreshes to the SPA entry');
-assert.ok(app.includes("ward-chat-threads-v1") && app.includes('selectedChatMessages.map') && app.includes('chat-contact-picker'),'Chat must persist separate student threads and let teachers/admins select them');
+assert.ok(app.includes("ward-chat-threads-v1") && app.includes('<AdminChatPreviewMessages messages={selectedChatMessages}/>') && adminChatPreview.includes('messages.map') && app.includes('chat-contact-picker'),'Chat must persist separate student threads and let teachers/admins select them');
 assert.ok(app.includes("const tabs=['overview','academic','attendance','achievements','social']")&&app.includes('ward-profile-social-v1-')&&app.includes('publishProfilePost')&&app.includes('youtubeEmbedUrl')&&!app.includes('setLiked(value=>!value)')&&!app.includes('fb-post-actions'),'Student and teacher profiles must expose account-scoped social posts, intro video and playlist without public feed actions');
 assert.ok(app.includes('aria-expanded={notificationsOpen}') && app.includes('notification-popover'),'The notification control must open a real status panel');
 assert.ok(app.includes('unreadNotificationCount>0&&<i className="notification-dot"')&&internalNusukTheme.includes('.app-shell .notification-wrap .notification-dot{'),'A gold unread dot must appear only for real unread notifications, without rendering a count badge.');
