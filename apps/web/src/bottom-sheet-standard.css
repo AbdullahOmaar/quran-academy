@@ -17,7 +17,7 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   }
   /* The overlay itself stops at the navigation edge; it no longer occupies the bar's hit area. */
   details.form-disclosure[open][data-os223-presentation="sheet"]{
-    --wird-bottom-nav-height:calc(64px + env(safe-area-inset-bottom,0px))!important;
+    --wird-bottom-nav-height:calc(64px + env(safe-area-inset-bottom))!important;
     position:fixed!important;inset:0 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important;
     width:100%!important;max-width:none!important;box-sizing:border-box!important;
     height:calc(100dvh - var(--wird-bottom-nav-height) - 2px)!important;min-height:0!important;max-height:calc(100dvh - var(--wird-bottom-nav-height) - 2px)!important;
