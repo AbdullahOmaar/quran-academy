@@ -279,18 +279,18 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
 
 
 /* Quiet, responsive navigation feedback; the selected destination gets a small lift. */
-.app-shell .mobile-bottom-nav a{
+.mobile-bottom-nav a{
  transition:color .18s ease,opacity .18s ease;
 }
-.app-shell .mobile-bottom-nav a svg{
+.mobile-bottom-nav a svg{
  transition:color .18s ease,transform .18s cubic-bezier(.2,.8,.2,1);
 }
-.app-shell .mobile-bottom-nav a.selected svg{
+.mobile-bottom-nav a.selected svg{
  transform:translateY(-2px);
 }
 @media(prefers-reduced-motion:reduce){
- .app-shell .mobile-bottom-nav a,
- .app-shell .mobile-bottom-nav a svg{
+ .mobile-bottom-nav a,
+ .mobile-bottom-nav a svg{
   transition:none!important;
   transform:none!important;
  }
