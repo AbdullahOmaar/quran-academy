@@ -10,6 +10,7 @@ const chatCss = read('../src/styles/01-calendar-and-operations.css');
 const socialCss = read('../src/styles/04-social-learning-and-bottom-sheets.css');
 const themeCss = read('../public/internal-nusuk-theme.css');
 const qaWorkflow = read('../../../.github/workflows/live-production-role-mushaf.yml');
+const liveDemoScript = read('./live-filled-demo-390.mjs');
 
 test('every authenticated role shares the single three-control, date-free app bar', () => {
   const start = app.indexOf('<header className="app-topbar">');
@@ -70,4 +71,13 @@ test('this UI/UX review branch is registered for PR and post-merge live producti
   assert.ok(qaWorkflow.includes(`head.ref == '${branch}'`), 'PR live-production-qa gate includes this branch');
   assert.ok(qaWorkflow.includes(`[ "$PR_HEAD_REF" = "${branch}" ]`), 'branch is classified as read-only UI/UX-only');
   assert.ok(qaWorkflow.includes(`.head.ref == "${branch}"`), 'merged PR is recognized by post-deploy QA');
+});
+
+
+test('authenticated lesson verification opens the read-only Mushaf with a real pointer click', () => {
+  assert.ok(liveDemoScript.includes("page.locator('details.live-mushaf-sheet')"));
+  assert.ok(liveDemoScript.includes('await mushafSummary.click()'), 'the reader is opened by a real pointer click');
+  assert.ok(liveDemoScript.includes('canvas.dataset.wordHitpoints'), 'the rendered Hafs page exposes word geometry');
+  assert.ok(liveDemoScript.includes("result.mushafOpen={status:'passed',interaction:'real_pointer_click'"));
+  assert.ok(liveDemoScript.includes("writes:'none',wordBroadcasts:'none'"), 'the proof does not mutate or broadcast reading position');
 });
