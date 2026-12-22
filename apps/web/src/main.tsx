@@ -1,6 +1,6 @@
-import React, { Component, useEffect, useState, type ErrorInfo, type ReactNode } from 'react'
+import React, { Component, useEffect, type ErrorInfo, type ReactNode } from 'react'
 import ReactDOM from 'react-dom/client'
-import { BrowserRouter, useLocation } from 'react-router-dom'
+import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import './styles.css'
 import './design-system.css'
