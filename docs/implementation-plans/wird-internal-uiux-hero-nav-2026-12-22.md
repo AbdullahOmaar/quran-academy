@@ -26,6 +26,10 @@ Make the academy-owned hero image already used by the internal shell visibly int
    - Cover the owned hero asset/visibility, active nav transition, reduced-motion fallback, and live-QA branch registration.
 3. `.github/workflows/live-production-role-mushaf.yml`
    - Register this exact branch for the PR live-production-qa gate and classify it as read-only UI/UX-only before and after merge.
+4. `apps/web/scripts/live-filled-demo-390.mjs`
+   - Add a read-only, real-pointer-click proof for opening the existing Quran.ws Mushaf on each authenticated lesson detail route; verify the opened details surface, rendered page canvas/word hitpoints, and persistent nav. Do not choose a word, write a checkpoint, or broadcast a position.
+5. `apps/web/scripts/nusuk-internal-shell-contract.test.mjs`
+   - Assert the click-based Mushaf proof remains in the existing live lesson verification script.
 
 ## Validation
 - `npm run check` (includes the shell contract test).
@@ -39,5 +43,6 @@ Make the academy-owned hero image already used by the internal shell visibly int
 - Existing owned image is perceptible on hero surfaces without compromising text contrast.
 - Navigation active-state transition is subtle and disabled for reduced-motion preference.
 - All tests/build/browser checks pass on the exact PR head; `live-production-qa` must run (not Skipped).
+- Authenticated lesson verification opens the Mushaf by a real pointer click and confirms the page canvas is rendered; this is separate from the owner-secret-gated two-account sync proof.
 - No price/data/auth/schema changes, no Supabase writes, no migrations, no Cloudflare manual operations.
 - Do not claim Nusuk parity: only a current native 390px Nusuk capture plus owner review can authorize that sign-off.
