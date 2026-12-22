@@ -257,11 +257,12 @@ async function verifyAdminPlans(identity){
   throw new Error('Admin plan editor must be a fixed internally scrollable Bottom Sheet above the persistent mobile navigation: '+JSON.stringify(sheetGeometry));
  const nameInput=editor.locator('input').first();
  const priceInput=editor.locator('input[type="number"]').first();
- const before=await page.evaluate(()=>({
-  name:document.querySelector('.plan-editor-page input')?.value||'',
-  price:document.querySelector('.plan-editor-page input[type="number"]')?.value||'',
-  currency:[...document.querySelectorAll('.plan-editor-page input')].find(input=>input.maxLength===3)?.value||''
- }));
+ const currencyInput=editor.locator('input[maxlength="3"]');
+ const before={
+  name:await nameInput.inputValue(),
+  price:await priceInput.inputValue(),
+  currency:await currencyInput.inputValue()
+ };
  const normalizeDigits=value=>String(value).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
  const normalizeName=value=>normalizeDigits(value).normalize('NFKC').replace(/\s+/g,' ').trim();
  const normalizePrice=value=>Number(normalizeDigits(value).replace(/٬/g,'').replace(/٫/g,'.').replace(/[^0-9.-]/g,''));
