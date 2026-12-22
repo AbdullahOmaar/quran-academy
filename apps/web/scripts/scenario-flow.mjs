@@ -311,9 +311,15 @@ try{
   if((await translateButton.innerText()).trim()!==''||await header.locator('.top-actions').locator(':scope > *').count()!==3)throw new Error('Translate must be icon-only; only profile, bell and Translate belong in the action group');
   if(await translateButton.getAttribute('aria-label')!=='Switch language to English')throw new Error('Arabic UI Translate control must expose an English-switch label');
   await translateButton.click();
-  if(await page.locator('html').getAttribute('lang')!=='en'||await translateButton.getAttribute('aria-label')!=='تغيير اللغة إلى العربية')throw new Error('Translate icon must switch the UI language to English');
+  const languagePicker=page.locator('.language-popover');
+  await languagePicker.waitFor({state:'visible'});
+  await languagePicker.getByRole('button',{name:'English'}).click();
+  await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr');
+  if(await translateButton.getAttribute('aria-label')!=='تغيير اللغة إلى العربية')throw new Error('Explicit English selection must update the language control label');
   await translateButton.click();
-  if(await page.locator('html').getAttribute('lang')!=='ar')throw new Error('Translate icon must switch the UI back to Arabic');
+  await languagePicker.waitFor({state:'visible'});
+  await languagePicker.getByRole('button',{name:'العربية'}).click();
+  await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl');
   const bell=header.locator('.notification-wrap .top-icon');
   await bell.waitFor();
   const notificationBadge=bell.locator('.notification-dot');
