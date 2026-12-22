@@ -20,7 +20,8 @@
 
 ## الملفات
 - apps/web/src/components/ReleaseHealth.tsx: مكوّن الشارة المستقل؛ ويُعرض داخل درج AppShell في apps/web/src/App.tsx، بأسلوب داخل التدفق لا fixed.
-- apps/web/src/App.tsx: إضافة WirdEmpty لمعاينة شات الأدمن عند خلو الرسائل، وإظهار مكوّن ReleaseHealth داخل الدرج.
+- apps/web/src/components/AdminChatPreviewMessages.tsx: عرض رسائل الشات والحالة الفارغة المترجمة؛ يُستخدم داخل apps/web/src/App.tsx.
+- apps/web/src/App.tsx: استدعاء معاينة الشات ومكوّن ReleaseHealth داخل الدرج.
 - apps/web/scripts/smoke-check.mjs: تثبيت عقد عدم تراكب الشارة ووجود الحالة الفارغة.
 
 ## التحقق والقبول
