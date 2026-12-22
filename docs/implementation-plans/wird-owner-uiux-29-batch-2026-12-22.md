@@ -149,3 +149,8 @@
 - Current authenticated chat write contract is student↔teacher only; admin send permission is not established, so item 25 cannot expand server permissions in this batch.
 - Current captured Nusuk store screenshots are not raw internal app screenshots and exist only at 390px; true 1440px internal screen comparison needs a valid source capture. No parity sign-off without it.
 - Current Desktop Commander device is offline; local command execution is unavailable in this session. CI/Actions remains the verification route; any non-run local verification must be stated.
+
+
+## CI scope correction — 2026-12-22
+
+The first PR event showed the live production QA job as `skipped` because this new owner-authorized branch was not yet included in the workflow allowlist. The allowlist and its `owner_ui_ux_only` detector were updated on this same branch so the next exact-head run uses the read-only UI/UX scope and does not execute class/session write scenarios. The skipped first run remains skipped; it is not a pass.
