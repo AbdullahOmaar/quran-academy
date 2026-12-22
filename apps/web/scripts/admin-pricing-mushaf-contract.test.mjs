@@ -435,5 +435,5 @@ test('admin plan price preview is live, safe for invalid currency, and remains i
  assert.match(adminSync,/client\.from\('plans'\)\.update\(row\)/);
  assert.match(adminSync,/client\.from\('plans'\)\.insert\(row\)/);
  const liveRoleWorkflow=readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml',import.meta.url),'utf8');
- assert.equal((liveRoleWorkflow.match(/feat\\/wird-admin-pricing-bottom-sheets-2026-12-22/g)||[]).length,3,'PR branch is included in the UI-only read-only live QA allowlists');
+ assert.equal(liveRoleWorkflow.split('feat/wird-admin-pricing-bottom-sheets-2026-12-22').length-1,3,'PR branch is included in the UI-only read-only live QA allowlists');
 });
