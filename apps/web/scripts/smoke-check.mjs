@@ -2,8 +2,8 @@ import { readFileSync, existsSync } from 'node:fs'
 import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
 const liveQaWorkflow=readFileSync('../../.github/workflows/live-production-role-mushaf.yml','utf8')
-const pr341UiUxBranch='fix/uiux-admin-chat-empty-release-badge'
-assert.ok(liveQaWorkflow.includes("github.event.pull_request.head.ref == '"+pr341UiUxBranch+"'")&&liveQaWorkflow.includes('.head.ref == "'+pr341UiUxBranch+'"'),'PR #341 must remain classified as UI/UX-only in both pull_request and workflow_run gates so its post-deploy QA cannot schedule or mutate a live class.')
+const uiUxOnlyBranches=['fix/uiux-admin-chat-empty-release-badge','fix/guard-uiux-pr341-live-qa-read-only']
+for(const branch of uiUxOnlyBranches)assert.ok(liveQaWorkflow.includes("github.event.pull_request.head.ref == '"+branch+"'")&&liveQaWorkflow.includes('.head.ref == "'+branch+'"'),'UI/UX-only branch '+branch+' must be read-only in both pull_request and workflow_run gates so its QA cannot schedule or mutate a live class.')
 const viteConfig=readFileSync('vite.config.ts','utf8')
 assert.ok(viteConfig.includes("loadEnv(mode, process.cwd(), 'VITE_')")&&viteConfig.includes("env.VITE_ACADEMY_DEMO_MODE === 'true' ? 'true' : 'false'")&&viteConfig.includes("env.VITE_ACADEMY_DEMO_ACCESS === 'true' ? 'true' : 'false'")&&viteConfig.includes("env.VITE_ACADEMY_QUICK_ACCESS === 'true' ? 'true' : 'false'")&&!/const demo(?:Mode|Access|QuickAccess)\\s*=\\s*'true'/.test(viteConfig),'Vite must respect explicit per-mode demo and quick-access flags and never force them on production builds.')
 const formatters=readFileSync('src/lib/formatters.ts','utf8')
