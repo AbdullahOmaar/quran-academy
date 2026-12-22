@@ -62,8 +62,8 @@ assert.ok(standard.includes('--wird-bottom-nav-height'), 'the persistent navigat
 assert.ok(/body:has\(details\.form-disclosure\[open\],\.lesson-bottom-sheet\[open\],\.chat-workspace\) \.route-transition\s*\{[\s\S]*?animation:none!important;\s*transform:none!important/.test(standard), 'open forms, Mushaf sheets and the chat workspace remove route-transition transforms so fixed surfaces stay viewport-anchored');
 assert.ok(standard.includes('.dashboard-content:has(details.form-disclosure[open],.lesson-bottom-sheet[open],.chat-workspace)') && standard.includes('transform:none!important'), 'open forms, Mushaf sheets and chat neutralize transformed dashboard ancestors');
 
-assert.ok(standard.includes('inset:0 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important'), 'shared sheet uses a full-height fixed flex container ending two pixels above persistent navigation');
-assert.ok(standard.includes('height:calc(100dvh - var(--wird-bottom-nav-height) - 2px)!important'), 'sheet flex container explicitly fills the available viewport height so its summary and scroll surface stay bottom-aligned');
+assert.ok(standard.includes('inset:0 0 calc(64px + env(safe-area-inset-bottom) + 2px) 0!important'), 'shared sheet uses a full-height fixed flex container ending two pixels above persistent navigation');
+assert.ok(standard.includes('height:calc(100dvh - 64px - env(safe-area-inset-bottom) - 2px)!important'), 'sheet flex container explicitly fills the available viewport height so its summary and scroll surface stay bottom-aligned');
 assert.ok(standard.includes('calc(var(--wird-bottom-nav-height) + 2px)'), 'all mobile Bottom Sheets preserve a physical clearance from the persistent navigation despite fractional browser geometry');
 const bottomSheetVisual = readFileSync('scripts/bottom-sheet-visual.mjs', 'utf8');
 const roleBottomSheetMatrix = readFileSync('scripts/role-bottom-sheet-matrix.mjs', 'utf8');
@@ -75,7 +75,7 @@ assert.ok(/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation="
 assert.ok(!styles.includes('body:has(.form-disclosure[open]) .mobile-bottom-nav{display:none!important}'), 'a generic open-form rule cannot hide the persistent navigation behind a Bottom Sheet');
 assert.ok(standard.includes('.mobile-bottom-nav{') && standard.includes('position:fixed!important;z-index:2147483000!important') && standard.includes('pointer-events:auto!important;isolation:isolate!important'), 'persistent mobile navigation is a top interaction layer above the Bottom Sheet');
 assert.ok(styles.includes('body:has(#academy-drawer.sidebar.open) .mobile-bottom-nav{z-index:60!important'), 'the persistent nav yields pointer hits to an open drawer while staying above Bottom Sheets otherwise');
-assert.ok(standard.includes('inset:0 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important'), 'the full-height sheet container ends at the top edge of the persistent navigation rather than extending behind its hit area');
+assert.ok(standard.includes('inset:0 0 calc(64px + env(safe-area-inset-bottom) + 2px) 0!important'), 'the full-height sheet container ends at the top edge of the persistent navigation rather than extending behind its hit area');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav'), 'only the intentionally full-page editor may hide mobile navigation');
 assert.ok(standard.includes('.profile-edit-bottom-sheet') && standard.includes('.lesson-bottom-sheet[open]'), 'profile and lesson surfaces share the same standard');
 assert.ok(standard.includes('.notification-popover') && standard.includes('top:calc(100% + 10px)!important') && standard.includes('width:min(290px,calc(100vw - 32px))!important') && standard.includes('z-index:1500!important'), 'mobile notifications are a compact bell-anchored popover, not a Bottom Sheet');
@@ -115,7 +115,7 @@ assert.ok(standard.includes('z-index:1500!important'), 'notification popover lay
 
 assert.ok(css.includes('--wird-font-xs:12px') && css.includes('--ui-shadow:'), 'the existing semantic type and elevation tokens remain the runtime baseline');
 assert.ok(uiInventory.includes('Spacing') && uiInventory.includes('Radius') && uiInventory.includes('4px rhythm'), 'the documented token contract records spacing and radius scales without adding CSS bundle weight');
-assert.ok(standard.includes('inset:0 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important') && standard.includes('overflow-y:auto') && standard.includes('overscroll-behavior:contain'), 'Bottom Sheet keeps the required 2px nav clearance and bounded internal scrolling');
+assert.ok(standard.includes('inset:0 0 calc(64px + env(safe-area-inset-bottom) + 2px) 0!important') && standard.includes('overflow-y:auto') && standard.includes('overscroll-behavior:contain'), 'Bottom Sheet keeps the required 2px nav clearance and bounded internal scrolling');
 
 assert.ok(roleBottomSheetMatrix.includes("details.form-disclosure")&&roleBottomSheetMatrix.includes("metrics.presentation!=='sheet'")&&roleBottomSheetMatrix.includes("metrics.nav.visible")&&roleBottomSheetMatrix.includes("scrollSurface.overflowY"), 'teacher assessment is audited as an internally scrollable Bottom Sheet that preserves mobile navigation');
 
