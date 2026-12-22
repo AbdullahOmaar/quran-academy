@@ -123,7 +123,11 @@ const visibleArabic=async()=>page.evaluate(()=>{
   const style=getComputedStyle(el);
   if(style.display==='none'||style.visibility==='hidden'||!el.getClientRects().length)continue;
   const text=(node.nodeValue||'').trim();
-  if(/[\u0600-\u06FF]/u.test(text))values.push(text.slice(0,120));
+  // Only the two exact, reviewed Wird wordmark fragments are exempt, and only inside the brand component.
+  const isScopedWirdBrand=Boolean(el.closest('.app-topbar-brand'))&&
+   ((text==='وِرد'&&arabicClassification[text]==='wird_brand_wordmark')||
+    (text==='أكاديمي'&&arabicClassification[text]==='wird_brand_descriptor'));
+  if(/[\u0600-\u06FF]/u.test(text)&&!isScopedWirdBrand)values.push(text.slice(0,120));
  }
  return [...new Set(values)].slice(0,80);
 });
