@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   live-production-qa:
-    if: (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'feat/wird-session-demo-experience-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-triple-daily-student-home-reconnect-2026-12-19' || github.event.pull_request.head.ref == 'fix/wird-authenticated-teacher-lifecycle-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-nusuk-foundation-session-identity-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-roles-chat-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-followthrough-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-plans-postdeploy-qa-2026-12-20' || github.event.pull_request.head.ref == 'fix/postdeploy-live-proof-2026-12-20' || github.event.pull_request.head.ref == 'feat/live-mushaf-two-account-class-proof-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-admin-lesson-proof-bootstrap-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-role-session-refresh-2026-12-20' || github.event.pull_request.head.ref == 'fix/mushaf-bootstrap-daily-exercise-proof-2026-12-20' || github.event.pull_request.head.ref == 'feat/nusuk-internal-ui-parity-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-g3-spa-navigation-2026-12-21' || github.event.pull_request.head.ref == 'feat/wird-live-role-mushaf-sync-2026-12-21' || github.event.pull_request.head.ref == 'fix/wird-production-demo-build-gate-2026-12-21' || github.event.pull_request.head.ref == 'fix/postdeploy-production-demo-readiness-2026-12-21' || github.event.pull_request.head.ref == 'fix/postdeploy-bundle-parity-env-2026-12-21' || github.event.pull_request.head.ref == 'review/wird-internal-ui-ux-2026-12-21' || github.event.pull_request.head.ref == 'review/wird-ui-ux-rework-2026-12-21' || github.event.pull_request.head.ref == 'review/wird-admin-ops-ux-followup-2026-12-21' || github.event.pull_request.head.ref == 'fix/hide-unapproved-assessment-demo-ui-2026-12-21' || github.event.pull_request.head.ref == 'fix/hide-unapproved-demo-wird-entries-2026-12-21' || github.event.pull_request.head.ref == 'fix/teacher-assessment-history-width-2026-12-21' || github.event.pull_request.head.ref == 'fix/internal-record-density-nusuk-2026-12-22' || github.event.pull_request.head.ref == 'fix/postdeploy-uiux-cache-qa-2026-12-22' || github.event.pull_request.head.ref == 'fix/uiux-review-sheets-session-titles-2026-12-22' || github.event.pull_request.head.ref == 'review/nusuk-uiux-internal-2026-12-22' || github.event.pull_request.head.ref == 'review/uiux-hero-navigation-2026-12-22' || github.event.pull_request.head.ref == 'feature/wird-mascot-internal-2026-12-22' || github.event.pull_request.head.ref == 'fix/wird-mascot-pose-aspect-2026-12-22')) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    if: (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'feat/wird-session-demo-experience-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-triple-daily-student-home-reconnect-2026-12-19' || github.event.pull_request.head.ref == 'fix/wird-authenticated-teacher-lifecycle-2026-12-19' || github.event.pull_request.head.ref == 'feat/wird-nusuk-foundation-session-identity-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-roles-chat-2026-12-20' || github.event.pull_request.head.ref == 'redesign/nusuk-internal-followthrough-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-plans-postdeploy-qa-2026-12-20' || github.event.pull_request.head.ref == 'fix/postdeploy-live-proof-2026-12-20' || github.event.pull_request.head.ref == 'feat/live-mushaf-two-account-class-proof-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-admin-lesson-proof-bootstrap-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-role-session-refresh-2026-12-20' || github.event.pull_request.head.ref == 'fix/mushaf-bootstrap-daily-exercise-proof-2026-12-20' || github.event.pull_request.head.ref == 'feat/nusuk-internal-ui-parity-2026-12-20' || github.event.pull_request.head.ref == 'fix/live-g3-spa-navigation-2026-12-21' || github.event.pull_request.head.ref == 'feat/wird-live-role-mushaf-sync-2026-12-21' || github.event.pull_request.head.ref == 'fix/wird-production-demo-build-gate-2026-12-21' || github.event.pull_request.head.ref == 'fix/postdeploy-production-demo-readiness-2026-12-21' || github.event.pull_request.head.ref == 'fix/postdeploy-bundle-parity-env-2026-12-21' || github.event.pull_request.head.ref == 'review/wird-internal-ui-ux-2026-12-21' || github.event.pull_request.head.ref == 'review/wird-ui-ux-rework-2026-12-21' || github.event.pull_request.head.ref == 'review/wird-admin-ops-ux-followup-2026-12-21' || github.event.pull_request.head.ref == 'fix/hide-unapproved-assessment-demo-ui-2026-12-21' || github.event.pull_request.head.ref == 'fix/hide-unapproved-demo-wird-entries-2026-12-21' || github.event.pull_request.head.ref == 'fix/teacher-assessment-history-width-2026-12-21' || github.event.pull_request.head.ref == 'fix/internal-record-density-nusuk-2026-12-22' || github.event.pull_request.head.ref == 'fix/postdeploy-uiux-cache-qa-2026-12-22' || github.event.pull_request.head.ref == 'fix/uiux-review-sheets-session-titles-2026-12-22' || github.event.pull_request.head.ref == 'review/nusuk-uiux-internal-2026-12-22' || github.event.pull_request.head.ref == 'review/uiux-hero-navigation-2026-12-22' || github.event.pull_request.head.ref == 'feature/wird-mascot-internal-2026-12-22' || github.event.pull_request.head.ref == 'fix/wird-mascot-pose-aspect-2026-12-22' || github.event.pull_request.head.ref == 'fix/wird-hero-watermark-nusuk-review-2026-12-22')) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -32,14 +32,14 @@ jobs:
         run: |
           ui_ux_only=false
           ui_ux_cache_required=false
-          if [ "$EVENT_NAME" = "pull_request" ] && { [ "$PR_HEAD_REF" = "review/wird-internal-ui-ux-2026-12-21" ] || [ "$PR_HEAD_REF" = "review/wird-ui-ux-rework-2026-12-21" ] || [ "$PR_HEAD_REF" = "review/wird-admin-ops-ux-followup-2026-12-21" ] || [ "$PR_HEAD_REF" = "fix/hide-unapproved-assessment-demo-ui-2026-12-21" ] || [ "$PR_HEAD_REF" = "fix/hide-unapproved-demo-wird-entries-2026-12-21" ] || [ "$PR_HEAD_REF" = "fix/teacher-assessment-history-width-2026-12-21" ] || [ "$PR_HEAD_REF" = "review/wird-admin-ops-ux-followup-2026-12-21" ] || [ "$PR_HEAD_REF" = "fix/internal-record-density-nusuk-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/postdeploy-uiux-cache-qa-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/uiux-review-sheets-session-titles-2026-12-22" ] || [ "$PR_HEAD_REF" = "review/nusuk-uiux-internal-2026-12-22" ] || [ "$PR_HEAD_REF" = "review/uiux-hero-navigation-2026-12-22" ] || [ "$PR_HEAD_REF" = "feature/wird-mascot-internal-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/wird-mascot-pose-aspect-2026-12-22" ]; }; then
+          if [ "$EVENT_NAME" = "pull_request" ] && { [ "$PR_HEAD_REF" = "review/wird-internal-ui-ux-2026-12-21" ] || [ "$PR_HEAD_REF" = "review/wird-ui-ux-rework-2026-12-21" ] || [ "$PR_HEAD_REF" = "review/wird-admin-ops-ux-followup-2026-12-21" ] || [ "$PR_HEAD_REF" = "fix/hide-unapproved-assessment-demo-ui-2026-12-21" ] || [ "$PR_HEAD_REF" = "fix/hide-unapproved-demo-wird-entries-2026-12-21" ] || [ "$PR_HEAD_REF" = "fix/teacher-assessment-history-width-2026-12-21" ] || [ "$PR_HEAD_REF" = "review/wird-admin-ops-ux-followup-2026-12-21" ] || [ "$PR_HEAD_REF" = "fix/internal-record-density-nusuk-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/postdeploy-uiux-cache-qa-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/uiux-review-sheets-session-titles-2026-12-22" ] || [ "$PR_HEAD_REF" = "review/nusuk-uiux-internal-2026-12-22" ] || [ "$PR_HEAD_REF" = "review/uiux-hero-navigation-2026-12-22" ] || [ "$PR_HEAD_REF" = "feature/wird-mascot-internal-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/wird-mascot-pose-aspect-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/wird-hero-watermark-nusuk-review-2026-12-22" ]; }; then
             ui_ux_only=true
             if [ "$PR_HEAD_REF" = "fix/internal-record-density-nusuk-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/postdeploy-uiux-cache-qa-2026-12-22" ]; then
               ui_ux_cache_required=true
             fi
           elif [ "$EVENT_NAME" = "workflow_run" ] && [ -n "$DEPLOYED_HEAD_SHA" ]; then
             merged_prs="$(gh api "/repos/$GITHUB_REPOSITORY/commits/$DEPLOYED_HEAD_SHA/pulls")"
-            merged_review_pr="$(printf '%s' "$merged_prs" | jq 'any(.[]; .head.ref == "review/wird-internal-ui-ux-2026-12-21" or .head.ref == "review/wird-ui-ux-rework-2026-12-21" or .head.ref == "review/wird-admin-ops-ux-followup-2026-12-21" or .head.ref == "fix/hide-unapproved-assessment-demo-ui-2026-12-21" or .head.ref == "fix/hide-unapproved-demo-wird-entries-2026-12-21" or .head.ref == "fix/teacher-assessment-history-width-2026-12-21" or .head.ref == "fix/internal-record-density-nusuk-2026-12-22" or .head.ref == "fix/postdeploy-uiux-cache-qa-2026-12-22" or .head.ref == "fix/uiux-review-sheets-session-titles-2026-12-22" or .head.ref == "review/nusuk-uiux-internal-2026-12-22" or .head.ref == "review/uiux-hero-navigation-2026-12-22" or .head.ref == "feature/wird-mascot-internal-2026-12-22" or .head.ref == "fix/wird-mascot-pose-aspect-2026-12-22")')"
+            merged_review_pr="$(printf '%s' "$merged_prs" | jq 'any(.[]; .head.ref == "review/wird-internal-ui-ux-2026-12-21" or .head.ref == "review/wird-ui-ux-rework-2026-12-21" or .head.ref == "review/wird-admin-ops-ux-followup-2026-12-21" or .head.ref == "fix/hide-unapproved-assessment-demo-ui-2026-12-21" or .head.ref == "fix/hide-unapproved-demo-wird-entries-2026-12-21" or .head.ref == "fix/teacher-assessment-history-width-2026-12-21" or .head.ref == "fix/internal-record-density-nusuk-2026-12-22" or .head.ref == "fix/postdeploy-uiux-cache-qa-2026-12-22" or .head.ref == "fix/uiux-review-sheets-session-titles-2026-12-22" or .head.ref == "review/nusuk-uiux-internal-2026-12-22" or .head.ref == "review/uiux-hero-navigation-2026-12-22" or .head.ref == "feature/wird-mascot-internal-2026-12-22" or .head.ref == "fix/wird-mascot-pose-aspect-2026-12-22" or .head.ref == "fix/wird-hero-watermark-nusuk-review-2026-12-22")')"
             if [ "$merged_review_pr" = "true" ]; then
               ui_ux_only=true
             fi
@@ -194,6 +194,22 @@ jobs:
           path: |
             apps/web/artifacts/nusuk-theme-matrix/**
             apps/web/artifacts/nusuk-reference-comparison/**
+            apps/web/artifacts/nusuk-official-live-comparison/**
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Compare official Nusuk reference assets against live Wird at 390px
+        id: nusuk_official_live_comparison
+        if: always() && steps.wait_live.outcome == 'success' && steps.nusuk_reference_assets.outcome == 'success' && steps.nusuk_theme_matrix.outcome == 'success'
+        run: node scripts/compare-nusuk-official-live-390.mjs
+        working-directory: apps/web
+        env:
+          VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+      - name: Upload official Nusuk versus live Wird comparison evidence
+        if: always() && steps.wait_live.outcome == 'success' && steps.nusuk_reference_assets.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nusuk-official-live-comparison-${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
+          path: apps/web/artifacts/nusuk-official-live-comparison/**
           if-no-files-found: warn
           retention-days: 14
       - name: Audit interactive Bottom Sheets across student, teacher and admin at 390px and 1440px
@@ -344,6 +360,7 @@ jobs:
           ROLE_SCREEN_MATRIX_OUTCOME: ${{ steps.role_screen_matrix.outcome }}
           NUSUK_THEME_MATRIX_OUTCOME: ${{ steps.nusuk_theme_matrix.outcome }}
           NUSUK_REFERENCE_OUTCOME: ${{ steps.nusuk_reference_assets.outcome }}
+          NUSUK_OFFICIAL_LIVE_COMPARISON_OUTCOME: ${{ steps.nusuk_official_live_comparison.outcome }}
           SHEETS_OUTCOME: ${{ steps.role_bottom_sheet_matrix.outcome }}
           LIVE_REAL_CLASS_OUTCOME: ${{ steps.live_class_retry.outcome }}
           PUBLIC_PLANS_OUTCOME: ${{ steps.public_plans.outcome }}
@@ -358,6 +375,7 @@ jobs:
           let role390Evidence = null;
           let roleScreenEvidence = null;
           let sheetEvidence = null;
+          let nusukOfficialLiveComparison = null;
           try {
             mushafEvidence = JSON.parse(fs.readFileSync('apps/web/artifacts/live-mushaf-390/summary.json', 'utf8'));
           } catch {}
@@ -370,6 +388,7 @@ jobs:
           // A zero exit code is not proof. Only a persisted same-word restore summary is PASS.
           try { roleScreenEvidence = JSON.parse(fs.readFileSync('apps/web/artifacts/live-role-screen-matrix/summary.json', 'utf8')); } catch {}
           try { sheetEvidence = JSON.parse(fs.readFileSync('apps/web/artifacts/role-bottom-sheet-matrix/summary.json', 'utf8')); } catch {}
+          try { nusukOfficialLiveComparison = JSON.parse(fs.readFileSync('apps/web/artifacts/nusuk-official-live-comparison/summary.json', 'utf8')); } catch {}
           const authOutcome = roleScreenEvidence?.authentication === 'authenticated_supabase' &&
             sheetEvidence?.authentication === 'authenticated_supabase'
               ? 'success' : 'failed_or_no_evidence';
@@ -384,6 +403,7 @@ jobs:
             role_screen_matrix: process.env.ROLE_SCREEN_MATRIX_OUTCOME || 'not_run',
             nusuk_theme_matrix: process.env.NUSUK_THEME_MATRIX_OUTCOME || 'not_run',
             nusuk_reference_assets: process.env.NUSUK_REFERENCE_OUTCOME || 'not_run',
+            nusuk_official_live_comparison: process.env.NUSUK_OFFICIAL_LIVE_COMPARISON_OUTCOME === 'success' && nusukOfficialLiveComparison?.status === 'passed' && Number(nusukOfficialLiveComparison?.comparisonCount) > 0 ? 'success' : 'failed_or_no_evidence',
             bottom_sheets: process.env.SHEETS_OUTCOME || 'not_run',
             real_class: uiUxOnly ? 'not_run_by_owner_ui_ux_order' : (classIdempotencyEvidence?.status === 'passed' ? 'success' : (process.env.LIVE_REAL_CLASS_OUTCOME || 'failed_or_no_evidence')),
             authenticated_role_sessions: authOutcome,
@@ -402,7 +422,7 @@ jobs:
             : outcomes.public_plans_cache === 'not_run_by_owner_single_read_scope';
           const uiUxRequiredPass = outcomes.roles_390 === 'success' && outcomes.roles_1440 === 'success' &&
             outcomes.role_screen_matrix === 'success' && outcomes.nusuk_theme_matrix === 'success' &&
-            outcomes.nusuk_reference_assets === 'success' && outcomes.bottom_sheets === 'success' &&
+            outcomes.nusuk_reference_assets === 'success' && outcomes.nusuk_official_live_comparison === 'success' && outcomes.bottom_sheets === 'success' &&
             authProofValid && outcomes.admin_pricing_edit === 'success' && outcomes.public_plans === 'success' && uiUxCacheScopeValid;
           const fullRequiredPass = outcomes.roles_390 === 'success' && outcomes.roles_1440 === 'success' &&
             outcomes.role_screen_matrix === 'success' && outcomes.nusuk_theme_matrix === 'success' && outcomes.nusuk_reference_assets === 'success' && outcomes.bottom_sheets === 'success' &&

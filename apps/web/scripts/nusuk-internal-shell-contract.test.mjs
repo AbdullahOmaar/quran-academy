@@ -52,9 +52,10 @@ test('student and teacher chat keep one fixed composer above nav while message h
 });
 
 
-test('internal hero uses the academy-owned image at a perceptible but restrained opacity', () => {
-  assert.ok(themeCss.includes("background:url('/og-image-v2.jpg') center 24%/cover no-repeat"));
-  assert.ok(themeCss.includes('opacity:.18}'), 'owned hero art remains visible without overpowering content');
+test('text-bearing internal heroes do not place the full-bleed academy watermark over live copy', () => {
+  assert.ok(themeCss.includes('.app-shell .compact-focus::before,.app-shell .lesson-detail-hero::before{content:none!important}'));
+  assert.ok(!themeCss.includes("background:url('/og-image-v2.jpg') center 24%/cover no-repeat;opacity:.18"));
+  assert.ok(themeCss.includes('.app-shell .compact-focus :is(h2,b,strong,.plain-link){color:var(--card-text)!important}'));
 });
 
 test('bottom navigation gives the active destination restrained motion and respects reduced motion', () => {
