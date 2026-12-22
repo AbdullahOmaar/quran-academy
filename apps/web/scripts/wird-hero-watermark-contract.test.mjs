@@ -19,6 +19,8 @@ test('hero copy remains in the normal readable surface above the card background
 test('live UI review produces real official Nusuk-to-Wird comparisons instead of self-comparison',()=>{
   const comparison=fs.readFileSync(path.resolve('scripts/compare-nusuk-official-live-390.mjs'),'utf8')
   assert.ok(comparison.includes("nusuk-reference-'+theme+'-390.png"))
+  assert.ok(comparison.includes("'candidate-'+role+'-'+theme+'-390-00-viewport.png'"))
   assert.ok(comparison.includes("'baseline-'+role+'-'+theme+'-390-00-viewport.png'"))
+  assert.ok(comparison.includes('fs.existsSync(previewCandidate)?previewCandidate:deployedCandidate'))
   assert.ok(comparison.includes('comparisonCount:comparisons.length'))
 })
