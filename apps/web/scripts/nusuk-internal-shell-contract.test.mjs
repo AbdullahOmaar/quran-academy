@@ -8,6 +8,7 @@ const shellCss = read('../src/styles/02-role-overviews-and-shell.css');
 const sheetCss = read('../src/bottom-sheet-standard.css');
 const chatCss = read('../src/styles/01-calendar-and-operations.css');
 const socialCss = read('../src/styles/04-social-learning-and-bottom-sheets.css');
+const themeCss = read('../public/internal-nusuk-theme.css');
 
 test('every authenticated role shares the single three-control, date-free app bar', () => {
   const start = app.indexOf('<header className="app-topbar">');
@@ -46,4 +47,18 @@ test('student and teacher chat keep one fixed composer above nav while message h
   assert.ok(chatCss.includes('bottom:var(--wird-bottom-nav-height,68px)'));
   assert.ok(chatCss.includes('@media(min-width:761px){.chat-workspace .chat-compose{bottom:0}}'));
   assert.ok(sheetCss.includes('body:has(details.form-disclosure[open],.lesson-bottom-sheet[open],.chat-workspace) .route-transition'));
+});
+
+
+test('internal hero uses the academy-owned image at a perceptible but restrained opacity', () => {
+  assert.ok(themeCss.includes("background:url('/og-image-v2.jpg') center 24%/cover no-repeat"));
+  assert.ok(themeCss.includes('opacity:.18}'), 'owned hero art remains visible without overpowering content');
+});
+
+test('bottom navigation gives the active destination restrained motion and respects reduced motion', () => {
+  assert.ok(themeCss.includes('transition:color .18s ease,opacity .18s ease'));
+  assert.ok(themeCss.includes('transition:color .18s ease,transform .18s cubic-bezier(.2,.8,.2,1)'));
+  assert.ok(themeCss.includes('.app-shell .mobile-bottom-nav a.selected svg{\n transform:translateY(-2px);'));
+  assert.ok(themeCss.includes('@media(prefers-reduced-motion:reduce)'));
+  assert.ok(themeCss.includes('transition:none!important;\n  transform:none!important;'));
 });
