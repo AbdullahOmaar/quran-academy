@@ -272,10 +272,48 @@ async function verifyAdminPlans(identity){
  if(normalizeName(before.name.split(' — ')[0])!==expectedEditorName||!before.price||!before.currency||
     !Number.isFinite(originalPrice)||!Number.isFinite(editorPrice)||Math.abs(originalPrice-editorPrice)>0.001)
   throw new Error('Admin plan editor did not hydrate the selected persisted plan after locale normalization: '+JSON.stringify({original,before,originalPrice,editorPrice}));
- // Read-only acceptance: verify the persisted public values and the editor's hydrated
- // values without submitting the form. Hosted Supabase writes remain owner-controlled.
+ // Interactive read-only proof: edit only the React draft, never submit the form.
+ const preview=editor.locator('[data-testid="admin-plan-price-preview"]');
+ await preview.waitFor({state:'visible',timeout:5000});
+ const initialPreview=(await preview.innerText()).trim();
+ const writes=[];
+ const trackWrite=request=>{
+  const method=request.method().toUpperCase();
+  if(/\\/rest\\/v1\\//.test(request.url())&&!['GET','HEAD','OPTIONS'].includes(method))
+   writes.push({method,path:new URL(request.url()).pathname});
+ };
+ page.on('request',trackWrite);
+ const pageErrorsBefore=errors.length;
+ await priceInput.fill('123.45');
+ await page.waitForFunction(()=>document.querySelector('[data-testid="admin-plan-price-preview"]')?.textContent?.trim()!=='');
+ const changedPreview=(await preview.innerText()).trim();
+ if(changedPreview===initialPreview||changedPreview==='السعر غير محدد'||Math.abs(normalizePrice(changedPreview)-123.45)>0.01)
+  throw new Error('Draft amount change did not update the live formatted preview: '+JSON.stringify({initialPreview,changedPreview}));
+ await page.screenshot({path:path.join(out,'admin-plan-preview-draft-changed-390.png'),fullPage:true});
+ await currencyInput.fill('US');
+ await page.waitForFunction(()=>document.querySelector('[data-testid="admin-plan-price-preview"]')?.textContent?.trim()==='السعر غير محدد');
+ const invalidCurrencyPreview=(await preview.innerText()).trim();
+ if(invalidCurrencyPreview!=='السعر غير محدد')
+  throw new Error('Malformed currency did not produce the safe fallback: '+invalidCurrencyPreview);
+ if(errors.length!==pageErrorsBefore)
+  throw new Error('Price preview emitted a browser page error while testing malformed currency: '+errors.slice(pageErrorsBefore).join(' | '));
+ await page.screenshot({path:path.join(out,'admin-plan-preview-invalid-currency-390.png'),fullPage:true});
+ // Restore the original unsaved draft values before closing the sheet.
+ await currencyInput.fill(before.currency);
+ await priceInput.fill(before.price);
+ await page.waitForFunction(expected=>document.querySelector('[data-testid="admin-plan-price-preview"]')?.textContent?.trim()===expected,initialPreview);
+ const restoredPreview=(await preview.innerText()).trim();
+ if(restoredPreview!==initialPreview)
+  throw new Error('Original unsaved draft preview did not restore before close: '+JSON.stringify({initialPreview,restoredPreview}));
+ await sheet.locator(':scope > summary').click();
+ await page.waitForFunction(()=>!document.querySelector('.plans-admin details.form-disclosure[data-os223-presentation="sheet"]')?.open);
+ page.off('request',trackWrite);
+ if(writes.length)
+  throw new Error('Unexpected Supabase REST write request during read-only draft interaction: '+JSON.stringify(writes));
+ // This test never clicks Save; the editor is closed with its original draft values restored.
  await page.screenshot({path:path.join(out,'admin-plans-live-ar-390.png'),fullPage:true});
- return {status:'live_admin_managed_prices',count,plans,edit:{mode:'authenticated_read_only_editor_hydration',name:before.name,price:before.price},writes:'none',screenshots:['admin-plans-live-ar-390.png']};
+ const interactivePreview={status:'passed',initialPreview,changedPreview,invalidCurrencyPreview,restoredPreview,saveClicked:false,sheetClosedWithoutSave:true,writes:'none',writeRequests:writes,screenshots:['admin-plan-preview-draft-changed-390.png','admin-plan-preview-invalid-currency-390.png']};
+ return {status:'live_admin_managed_prices',count,plans,edit:{mode:'authenticated_read_only_editor_hydration',name:before.name,price:before.price},interactivePreview,writes:'none',screenshots:['admin-plans-live-ar-390.png',...interactivePreview.screenshots]};
 }
 async function verifyLiveLesson(role,identity){
  if(identity?.demo)return {role:role.key,status:'demo_mode_visual_only',note:'The production deployment is explicitly configured for demo mode; no authenticated Quran/session API proof is claimed.'};
