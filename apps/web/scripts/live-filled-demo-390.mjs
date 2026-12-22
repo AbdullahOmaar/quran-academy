@@ -305,7 +305,7 @@ async function verifyLiveLesson(role,identity){
   await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
   // The authenticated REST response is already RLS-scoped. session.student_id and teacher_id are academy person IDs, not auth user IDs.
   const roleScopedSessions=sessions;
-  const isDemoSession=row=>{const title=String(row?.title||'');return /\\bDEMO\\b/i.test(title)&&/(جلسة عرض|لا تمثل حصة فعلية|حصة تجريبية|demo session|not a real class|practice class|training class)/i.test(title)};
+  const isDemoSession=row=>{const title=String(row?.title||'');return /\bDEMO\b/i.test(title)&&/(جلسة عرض|لا تمثل حصة فعلية|حصة تجريبية|demo session|not a real class|practice class|training class)/i.test(title)};
   const demoSessions=roleScopedSessions.filter(isDemoSession);
   const realSessions=roleScopedSessions.filter(row=>row?.id&&row?.title&&!isDemoSession(row));
   if(!realSessions.length){
