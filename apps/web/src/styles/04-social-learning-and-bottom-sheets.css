@@ -270,3 +270,10 @@ body[data-theme="dark"] .postponement-success{background:#173628;border-color:#3
  details.form-disclosure[open][data-os223-presentation="sheet"]{inset:auto 0 calc(var(--wird-bottom-nav-height) + 2px)}
  .lesson-bottom-sheet[open]{bottom:calc(var(--wird-bottom-nav-height) + 2px)}
 }
+
+/* Compact Facebook-style notification and language menus, anchored to their controls. */
+.app-shell .notification-wrap{position:relative!important}
+.app-shell .notification-popover{position:absolute!important;inset-block-start:calc(100% + 8px)!important;inset-inline-end:0!important;inset-inline-start:auto!important;width:min(340px,calc(100vw - 28px))!important;max-width:340px!important;max-height:min(430px,70dvh)!important;margin:0!important;border-radius:14px!important;overflow:auto!important;box-shadow:0 14px 38px rgba(20,25,28,.18)!important;z-index:1400!important}
+@media(max-width:640px){.app-shell .notification-popover{position:fixed!important;inset-block-start:62px!important;inset-inline-end:12px!important;inset-inline-start:auto!important;width:min(340px,calc(100vw - 24px))!important;max-width:340px!important;max-height:calc(100dvh - 78px - env(safe-area-inset-bottom))!important;border-radius:14px!important}}
+:root[data-theme="dark"] .app-shell .notification-popover{background:#23262b!important;color:#f8f6f0!important;border-color:#41464d!important}
+:root[data-theme="dark"] .app-shell .notification-popover-head,:root[data-theme="dark"] .app-shell .notification-item{border-color:#41464d!important}
