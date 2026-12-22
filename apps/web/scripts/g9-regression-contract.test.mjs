@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const app = readFileSync('src/App.tsx', 'utf8') + '\n' + readFileSync('src/lib/academy-model.ts', 'utf8')
+const plansAdmin = readFileSync('src/PlansAdmin.tsx', 'utf8')
 const styles = readFileSync('src/design-system.css', 'utf8') + '\n' + readStyleSource()
 const operations = readFileSync('src/lib/operations.d.ts', 'utf8')
 
@@ -32,7 +33,7 @@ test('G9: drawer identity card opens profile and dashboard values are data-backe
 test('G9: non-login forms remain disclosure-closed by default', () => {
   assert.ok(app.includes('<details className="form-disclosure"><summary>'), 'Named form disclosures must be used')
   const mountedOpenSheets = [...app.matchAll(/<details[^>]*\sopen(?:\s|>)/g)]
-  assert.ok(mountedOpenSheets.length === 0 && app.includes('assessment-editor-page'), 'The crowded teacher assessment is a standalone page; all form disclosures remain closed by default')
+  assert.ok(mountedOpenSheets.length === 1 && app.includes('assessment-sheet-form" data-os223-force-sheet="true"') && !app.includes('assessment-editor-page') && plansAdmin.includes('data-os223-presentation="sheet"') && plansAdmin.includes('data-os223-force-sheet="true"') && !plansAdmin.includes('plan-editor-page'), 'Teacher assessment and admin plan editing mount only as Bottom Sheets on demand; other form disclosures remain closed by default')
   assert.ok(app.includes('<form className="login-card"') || app.includes('className="login-card"'), 'Login remains the explicit always-visible form')
   assert.ok(app.includes('student-chat-input') || app.includes('chat-composer') || app.includes('textarea'), 'Chat text entry remains available outside closed form disclosures')
 })
