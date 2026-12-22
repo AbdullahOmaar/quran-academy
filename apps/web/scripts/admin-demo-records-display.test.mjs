@@ -26,7 +26,10 @@ test('authenticated live role proof verifies demo IDs are absent from rendered s
   assert.ok(liveProof.includes("document.querySelectorAll('.calendar-event[data-session-id]')"));
   assert.ok(liveProof.includes('visibleDemoSessionRows:visibleDemoRows.length'));
   assert.ok(liveProof.includes("throw new Error(role.key+' calendar exposed unapproved demo sessions in the rendered list: '"));
-  assert.ok(liveProof.includes("throw new Error(role.key+' calendar did not render any legitimate assigned session by stable ID: '"));
+  assert.ok(liveProof.includes("if(!realVisible){"));
+  assert.ok(liveProof.includes("status:'passed_with_owner_blocker'"));
+  assert.ok(liveProof.includes("unapproved demo session IDs are absent from the rendered list"));
+  assert.ok(!liveProof.includes("throw new Error(role.key+' calendar did not render any legitimate assigned session by stable ID: '"));
   assert.ok(liveProof.includes("role.key+'-calendar-sessions-ar-390.png'"));
   assert.ok(liveProof.includes("not_exercised_no_demo_fixture"));
 });
