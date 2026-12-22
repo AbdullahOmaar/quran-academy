@@ -34,6 +34,8 @@ const design=readFileSync('src/design-system.css','utf8')
 const entry=readFileSync('src/main.tsx','utf8')
 const releaseHealth=readFileSync('src/components/ReleaseHealth.tsx','utf8')
 const adminChatPreview=readFileSync('src/components/AdminChatPreviewMessages.tsx','utf8')
+const adminChatStyles=readFileSync('src/styles/00-base-and-public.css','utf8')
+assert.ok(adminChatStyles.includes('@media(max-width:720px){.admin-preview-messages .empty{min-height:0;padding:6px 0;gap:4px}.admin-preview-messages .empty .wird-mascot--empty{width:40px;height:75px;margin:0 auto 2px}.admin-preview-messages .empty b{font-size:12px}.admin-preview-messages .empty span{font-size:10px;line-height:1.4}}'),'At 390px the admin chat empty-state title and description must fit above the fixed bottom navigation, not below the viewport.');
 assert.ok(releaseHealth.includes("en?'Static app OK':'الواجهة سليمة'") && !releaseHealth.includes('Supabase Functions: BLOCKED-OWNER') && !releaseHealth.includes('Supabase/الوظائف: بانتظار قرار المالك'),'Admin release badge must show public-safe app status without exposing owner-only backend blockers.')
 assert.ok(app.includes("<ReleaseHealth enabled={user.role==='admin'}/>") && releaseHealth.includes('className="drawer-release-status"') && releaseHealth.includes("position:'static'") && !releaseHealth.includes("position:'fixed'"),'Release health must render directly inside the existing admin drawer, never as a fixed overlay on page content.');
 const scenario=readFileSync('scripts/scenario-flow.mjs','utf8')
