@@ -152,7 +152,7 @@ for(const viewport of viewports){
     await page.screenshot({path:path.join(out,filename),fullPage:false});
     evidence.push({role:role.key,route,title:candidate.title,viewport:viewport.name,screenshot:filename,...metrics});
     await summary.click();
-    await page.waitForFunction(el=>Boolean(el?.isConnected&&!el.open),sheetHandle,{timeout:4000});
+    await page.waitForFunction(title=>[...document.querySelectorAll('details.form-disclosure')].filter(el=>el.querySelector(':scope > summary')?.textContent?.trim()===title).every(el=>!el.open),candidate.title,{timeout:4000});
    }
   }
   if(role.key==='admin'){
@@ -184,8 +184,9 @@ for(const viewport of viewports){
       const filename='admin-plan-editor-sheet-'+viewport.name+'.png';
       await page.screenshot({path:path.join(out,filename),fullPage:false});
       evidence.push({role:'admin',route:'/admin?tab=plans',title:'Admin plan editor Bottom Sheet',authentication:'authenticated_supabase',viewport:viewport.name,screenshot:filename,...metrics});
+      const planSheetTitle=await planSheet.locator(':scope > summary').innerText();
       await planSheet.locator(':scope > summary').click();
-      await page.waitForFunction(el=>Boolean(el?.isConnected&&!el.open),planSheetHandle,{timeout:4000});
+      await page.waitForFunction(title=>[...document.querySelectorAll('details.form-disclosure')].filter(el=>el.querySelector(':scope > summary')?.textContent?.trim()===title).every(el=>!el.open),planSheetTitle,{timeout:4000});
     }else{
       const demoMetrics=await plansRoot.evaluate(root=>{
        const cards=[...root.querySelectorAll('.plan-card')];
