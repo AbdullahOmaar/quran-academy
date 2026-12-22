@@ -34,7 +34,7 @@ try{
    img{display:block;width:390px;height:844px;object-fit:contain;background:#f7f5f0}
    </style></head><body><header><span>${role} · ${theme} · 390px</span><span>Nusuk reference vs live Wird</span></header><main>
    <figure><figcaption>NUSUK REFERENCE — ${theme.toUpperCase()} (Michele Sabty case-study screen)</figcaption><img src="data:image/png;base64,${referenceData}"></figure>
-   <figure><figcaption>WIRD LIVE — ${role.toUpperCase()} · ${theme.toUpperCase()}</figcaption><img src="data:image/png;base64,${candidateData}"></figure>
+   <figure><figcaption>WIRD CANDIDATE — ${role.toUpperCase()} · ${theme.toUpperCase()}</figcaption><img src="data:image/png;base64,${candidateData}"></figure>
    </main></body></html>`,{waitUntil:'load'});
    await page.waitForFunction(()=>[...document.images].every(img=>img.complete&&img.naturalWidth>0));
    const file=role+'-'+theme+'-390-nusuk-vs-wird.png';
@@ -44,7 +44,7 @@ try{
   }
  }
  if(comparisons.length===0)throw new Error('No Nusuk-to-Wird comparisons were produced.');
- const summary={status:'passed',baseline:'Nusuk reference assets from docs/NUSUK-RESOURCES.md',candidateOrigin:'https://wirdacademy.pages.dev',comparisonCount:comparisons.length,roles,themes,comparisons,officialProductSources:['https://apps.apple.com/us/app/nusuk-%D9%86%D8%B3%D9%83/id6469515422','https://play.google.com/store/apps/details?id=com.moh.nusukapp']};
+ const summary={status:'passed',baseline:'Nusuk reference assets from docs/NUSUK-RESOURCES.md',candidateOrigin:process.env.VISUAL_BASE_URL||'https://wirdacademy.pages.dev',comparisonCount:comparisons.length,roles,themes,comparisons,officialProductSources:['https://apps.apple.com/us/app/nusuk-%D9%86%D8%B3%D9%83/id6469515422','https://play.google.com/store/apps/details?id=com.moh.nusukapp']};
  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
  console.log('OFFICIAL NUSUK / LIVE WIRD COMPARISON PASS '+JSON.stringify({comparisonCount:summary.comparisonCount,roles,themes}));
 }catch(error){
