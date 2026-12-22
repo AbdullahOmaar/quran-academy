@@ -401,7 +401,7 @@ try{
   await page.waitForFunction(el=>Boolean(el?.isConnected&&el.open&&el.dataset.os223Presentation==='sheet'),await evaluationEditor.elementHandle());
   const editorMetrics=await evaluationEditor.evaluate(el=>{const form=el.querySelector('form'),nav=document.querySelector('.mobile-bottom-nav'),r=form?.getBoundingClientRect(),n=nav?.getBoundingClientRect();return {presentation:el.dataset.os223Presentation,position:getComputedStyle(el).position,overflow:form?getComputedStyle(form).overflowY:'',formBottom:r?.bottom,navTop:n?.top,navVisible:Boolean(nav&&getComputedStyle(nav).display!=='none')}}); 
   if(editorMetrics.presentation!=='sheet'||editorMetrics.position!=='fixed'||!['auto','scroll'].includes(editorMetrics.overflow)||!editorMetrics.navVisible||editorMetrics.formBottom>editorMetrics.navTop-2)throw new Error('Teacher assessment must be an internally scrollable Bottom Sheet above the visible bottom navigation: '+JSON.stringify(editorMetrics));
-  await page.getByRole('heading',{name:'تقييم طالب بعد الحصة'}).waitFor();
+  await evaluationEditor.locator('summary').getByText('تقييم طالب بعد الحصة').waitFor({state:'visible'});
   if(await page.getByText('طالب غير مسند').count())throw new Error('Teacher can see a pending journal entry from a student outside their assigned roster');
   const form=page.locator('form.admin-form');
   const sessionSelect=form.getByLabel('الحصة المكتملة');
