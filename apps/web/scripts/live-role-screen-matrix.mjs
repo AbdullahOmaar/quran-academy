@@ -77,6 +77,43 @@ async function navigateWithinAuthenticatedApp(page, target) {
     path, { timeout: 5000 }
   );
 }
+async function captureOpenDrawer(page, role, viewport) {
+  await page.locator('.top-avatar-button').click();
+  const drawer = page.locator('#academy-drawer.sidebar.open');
+  await drawer.waitFor({ state: 'visible', timeout: 10000 });
+  await page.waitForFunction(() => {
+    const element = document.querySelector('#academy-drawer.sidebar.open');
+    if (!element) return false;
+    const transform = new DOMMatrix(getComputedStyle(element).transform);
+    return Math.abs(transform.m41) < 0.5 && Math.abs(transform.m42) < 0.5;
+  }, null, { timeout: 5000 });
+  await page.waitForTimeout(300);
+  const state = await page.evaluate(() => {
+    const topbar = document.querySelector('.app-topbar');
+    const visible = element => {
+      if (!element) return false;
+      const rect = element.getBoundingClientRect(), style = getComputedStyle(element);
+      return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden';
+    };
+    const release = [...document.querySelectorAll('.drawer-release-status')].filter(visible);
+    const outsideRelease = [...document.querySelectorAll('.drawer-release-status')].some(node => !node.closest('#academy-drawer'));
+    const topbarText = topbar?.innerText || '';
+    const dateTimePattern = /(?:\b\d{1,2}:\d{2}\b|[٠-٩]{1,2}:[٠-٩]{2}|\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b|[٠-٩]{1,2}[/-][٠-٩]{1,2}[/-][٠-٩]{2,4})/;
+    const visibleDateTimeNodes = [...(topbar?.querySelectorAll('time,[data-testid*="date"],[data-testid*="time"],.date,.time') || [])].filter(visible).length;
+    return { releaseCount: release.length, releasePosition: release[0] ? getComputedStyle(release[0]).position : null, releaseOutsideDrawer: outsideRelease, topbarHasDateTime: visibleDateTimeNodes > 0 || dateTimePattern.test(topbarText), topbarText: topbarText.trim() };
+  });
+  if (role.key === 'admin' && (state.releaseCount !== 1 || state.releasePosition !== 'static' || state.releaseOutsideDrawer)) throw new Error('Admin release badge must be visible once inside the open drawer and remain in normal flow: ' + JSON.stringify(state));
+  if (role.key !== 'admin' && state.releaseCount !== 0) throw new Error('Release badge must remain admin-only: ' + JSON.stringify(state));
+  if (state.topbarHasDateTime) throw new Error('App bar must not display date/time: ' + JSON.stringify(state));
+  const screenshot = 'drawer-' + role.key + '-' + viewport.name + '.png';
+  await page.screenshot({ path: path.join(output, screenshot), fullPage: false });
+  const item = { role: role.key, action: 'open-profile-navigation-drawer', viewport: viewport.name, width: viewport.width, height: viewport.height, screenshot, ...state, productionOrigin: origin, open: true };
+  evidence.push(item);
+  fs.writeFileSync(path.join(output, screenshot.replace('.png', '.json')), JSON.stringify(item, null, 2) + '\n');
+  console.log('LIVE OPEN DRAWER ' + JSON.stringify(item));
+  await page.locator('#academy-drawer .close-side').click({ force: true });
+  await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'), null, { timeout: 5000 });
+}
 async function routesFor(page, role) {
   await page.locator('.top-avatar-button').click();
   const drawer = page.locator('#academy-drawer.sidebar.open');
@@ -85,8 +122,8 @@ async function routesFor(page, role) {
     const rect = node.getBoundingClientRect(), style = getComputedStyle(node);
     return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility === 'visible';
   }).map(node => ({ href: node.href, label: (node.innerText || node.getAttribute('aria-label') || '').trim() })));
-  await page.locator('button.sidebar-scrim').click();
-  await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'));
+  await page.locator('#academy-drawer .close-side').click({ force: true });
+  await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'), null, { timeout: 5000 });
   const seen = new Set();
   return [{ href: origin + role.route, label: 'Role home' }, ...hrefs].filter(item => {
     const url = new URL(item.href, origin);
@@ -104,12 +141,27 @@ try {
       page.on('pageerror', error => runtimeErrors.push({ role: role.key, viewport: viewport.name, message: error.message }));
       const auth = await login(page, role);
       await ready(page);
+      await captureOpenDrawer(page, role, viewport);
       const routes = await routesFor(page, role);
       if (!routes.length) throw new Error(role.key + ' has no visible same-role destinations.');
       for (let index = 0; index < routes.length; index++) {
         const route = routes[index];
         await navigateWithinAuthenticatedApp(page, route.href);
         await ready(page);
+        if (role.key === 'admin' && viewport.width === 390 && new URL(route.href, origin).searchParams.get('tab') === 'chats') {
+          const empty = page.locator('.admin-preview-messages .empty');
+          await empty.waitFor({ state: 'visible', timeout: 10000 });
+          const geometry = await page.evaluate(() => {
+            const empty = document.querySelector('.admin-preview-messages .empty');
+            const nav = document.querySelector('.mobile-bottom-nav');
+            const title = empty?.querySelector('b'), description = empty?.querySelector('span');
+            const rect = empty?.getBoundingClientRect(), navRect = nav?.getBoundingClientRect();
+            const visible = node => Boolean(node && getComputedStyle(node).display !== 'none' && getComputedStyle(node).visibility !== 'hidden' && node.getBoundingClientRect().width > 0 && node.getBoundingClientRect().height > 0);
+            return { empty: rect ? { top: rect.top, bottom: rect.bottom, height: rect.height } : null, nav: navRect ? { top: navRect.top, bottom: navRect.bottom } : null, titleVisible: visible(title), descriptionVisible: visible(description) };
+          });
+          if (!geometry.nav?.top || !geometry.empty || !geometry.titleVisible || !geometry.descriptionVisible || geometry.empty.bottom > geometry.nav.top) throw new Error('Admin chat empty state must remain fully visible above the fixed 390px bottom navigation: ' + JSON.stringify(geometry));
+          console.log('PASS admin chat empty state mobile clearance ' + JSON.stringify(geometry));
+        }
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.waitForTimeout(100);
         const metrics = await page.evaluate(() => {

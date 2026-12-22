@@ -1,6 +1,9 @@
 import { readFileSync, existsSync } from 'node:fs'
 import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
+const liveQaWorkflow=readFileSync('../../.github/workflows/live-production-role-mushaf.yml','utf8')
+const uiUxOnlyBranches=['fix/uiux-admin-chat-empty-release-badge','fix/guard-uiux-pr341-live-qa-read-only']
+for(const branch of uiUxOnlyBranches)assert.ok(liveQaWorkflow.includes("github.event.pull_request.head.ref == '"+branch+"'")&&liveQaWorkflow.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]')&&liveQaWorkflow.includes('.head.ref == "'+branch+'"'),'UI/UX-only branch '+branch+' must be read-only in pull_request, PR_HEAD_REF batch_mode and workflow_run gates so its QA cannot schedule or mutate a live class.')
 const viteConfig=readFileSync('vite.config.ts','utf8')
 assert.ok(viteConfig.includes("loadEnv(mode, process.cwd(), 'VITE_')")&&viteConfig.includes("env.VITE_ACADEMY_DEMO_MODE === 'true' ? 'true' : 'false'")&&viteConfig.includes("env.VITE_ACADEMY_DEMO_ACCESS === 'true' ? 'true' : 'false'")&&viteConfig.includes("env.VITE_ACADEMY_QUICK_ACCESS === 'true' ? 'true' : 'false'")&&!/const demo(?:Mode|Access|QuickAccess)\\s*=\\s*'true'/.test(viteConfig),'Vite must respect explicit per-mode demo and quick-access flags and never force them on production builds.')
 const formatters=readFileSync('src/lib/formatters.ts','utf8')
@@ -31,10 +34,13 @@ const design=readFileSync('src/design-system.css','utf8')
 const entry=readFileSync('src/main.tsx','utf8')
 const releaseHealth=readFileSync('src/components/ReleaseHealth.tsx','utf8')
 const adminChatPreview=readFileSync('src/components/AdminChatPreviewMessages.tsx','utf8')
+const adminChatStyles=readFileSync('src/styles/00-base-and-public.css','utf8')
+assert.ok(adminChatStyles.includes('@media(max-width:720px){.admin-preview-messages .empty{min-height:0;padding:6px 0;gap:4px}.admin-preview-messages .empty .wird-mascot--empty{width:40px;height:75px;margin:0 auto 2px}.admin-preview-messages .empty b{font-size:12px}.admin-preview-messages .empty span{font-size:10px;line-height:1.4}}'),'At 390px the admin chat empty-state title and description must fit above the fixed bottom navigation, not below the viewport.');
 assert.ok(releaseHealth.includes("en?'Static app OK':'الواجهة سليمة'") && !releaseHealth.includes('Supabase Functions: BLOCKED-OWNER') && !releaseHealth.includes('Supabase/الوظائف: بانتظار قرار المالك'),'Admin release badge must show public-safe app status without exposing owner-only backend blockers.')
 assert.ok(app.includes("<ReleaseHealth enabled={user.role==='admin'}/>") && releaseHealth.includes('className="drawer-release-status"') && releaseHealth.includes("position:'static'") && !releaseHealth.includes("position:'fixed'"),'Release health must render directly inside the existing admin drawer, never as a fixed overlay on page content.');
 const scenario=readFileSync('scripts/scenario-flow.mjs','utf8')
 const liveRoleMatrix=readFileSync('scripts/live-role-screen-matrix.mjs','utf8')
+assert.ok(liveRoleMatrix.includes('new DOMMatrix(getComputedStyle(element).transform)') && liveRoleMatrix.includes('await page.waitForTimeout(300)') && liveRoleMatrix.includes("'drawer-' + role.key + '-' + viewport.name + '.png'") && (liveRoleMatrix.split("page.locator('#academy-drawer .close-side').click({ force: true })").length-1)===2 && (liveRoleMatrix.split("!document.querySelector('#academy-drawer.sidebar.open')").length-1)>=2, 'Both open-drawer evidence paths must force-click the drawer close control and verify closure before continuing.');
 const localizationMatrix=readFileSync('scripts/localization-matrix.mjs','utf8')
 assert.ok(localizationMatrix.includes('if(/[\\u0600-\\u06FF]/u.test(text))') && /[\u0600-\u06FF]/u.test('سورة') && !/[\u0600-\u06FF]/u.test('Welcome 2026'),'Localization audit must detect Arabic Unicode text without classifying ordinary English or digits.')
 assert.ok(localizationMatrix.includes("const closedDisclosure=el.closest('details:not([open])')") && localizationMatrix.includes("!el.closest('details:not([open]) summary')") && localizationMatrix.includes('[hidden],[aria-hidden="true"]'),'Localization audit must inspect visible UI only, excluding hidden disclosure content and aria-hidden nodes.')
