@@ -111,7 +111,7 @@ async function captureOpenDrawer(page, role, viewport) {
   evidence.push(item);
   fs.writeFileSync(path.join(output, screenshot.replace('.png', '.json')), JSON.stringify(item, null, 2) + '\n');
   console.log('LIVE OPEN DRAWER ' + JSON.stringify(item));
-  await page.locator('#academy-drawer .close-side').click();
+  await page.locator('#academy-drawer .close-side').click({ force: true });
   await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'), null, { timeout: 5000 });
 }
 async function routesFor(page, role) {
@@ -122,7 +122,7 @@ async function routesFor(page, role) {
     const rect = node.getBoundingClientRect(), style = getComputedStyle(node);
     return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility === 'visible';
   }).map(node => ({ href: node.href, label: (node.innerText || node.getAttribute('aria-label') || '').trim() })));
-  await page.locator('#academy-drawer .close-side').click();
+  await page.locator('#academy-drawer .close-side').click({ force: true });
   await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'), null, { timeout: 5000 });
   const seen = new Set();
   return [{ href: origin + role.route, label: 'Role home' }, ...hrefs].filter(item => {
