@@ -6,6 +6,7 @@ import test from 'node:test';
 const read = (relative) => readFileSync(new URL(relative, import.meta.url), 'utf8');
 const app = read('../src/App.tsx')+'\n'+read('../src/lib/academy-model.ts')+'\n'+read('../src/lib/academy-demo-data.ts')+'\n'+read('../src/lib/session-utils.ts')+'\n'+read('../src/PublicSiteSections.tsx');
 const sync = read('../src/lib/sync.tsx');
+const wirdEmpty = read('../src/WirdEmpty.tsx');
 const styles = readStyleSource();
 const nusukTheme = read('../public/internal-nusuk-theme.css');
 const notificationBadge = read('../src/lib/notification-badge.ts');
@@ -68,7 +69,7 @@ test('workspace loading and failures are visible, friendly and retryable', () =>
 });
 
 test('empty and not-yet-shipped features retain designed states', () => {
-  assert.match(app, /function Empty\(/);
+  assert.match(wirdEmpty, /export default function WirdEmpty\(/);
   assert.match(app, /PDF export coming soon/);
   assert.match(app, /feature-coming-soon/);
   assert.match(styles, /\.feature-coming-soon/);
