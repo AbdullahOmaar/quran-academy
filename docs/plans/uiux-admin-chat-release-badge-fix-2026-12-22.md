@@ -19,8 +19,8 @@
 - لا تعديل على PR #200 أو إعدادات Supabase أو النشر الآلي.
 
 ## الملفات
-- apps/web/src/main.tsx: نقل شارة الإصدار إلى درج #academy-drawer عبر React portal، وبأسلوب داخل التدفق لا fixed.
-- apps/web/src/App.tsx: إضافة WirdEmpty لمعاينة شات الأدمن عند خلو الرسائل.
+- apps/web/src/App.tsx: عرض شارة الإصدار مباشرة داخل درج AppShell بأسلوب داخل التدفق لا fixed.
+- apps/web/src/App.tsx: إضافة WirdEmpty لمعاينة شات الأدمن عند خلو الرسائل، واحتواء شارة الإصدار داخل الدرج.
 - apps/web/scripts/smoke-check.mjs: تثبيت عقد عدم تراكب الشارة ووجود الحالة الفارغة.
 
 ## التحقق والقبول
