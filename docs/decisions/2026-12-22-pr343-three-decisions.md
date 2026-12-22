@@ -60,3 +60,8 @@ The same head's `live-production-qa` run `51149274893` completed successfully. I
 The previous `live-production-qa` run on `1a30d11f` had been cancelled with zero jobs, so there was no job log or product-level failure to diagnose for that run. The subsequent run above completed and supplied the live evidence.
 
 This consolidated commit changes the WIRD-093 source-shape parser and records the evidence. It does not change application UI, drawer behavior, the allowlist, pricing permissions, the landing page, or production data.
+
+
+## Fourth CI diagnosis and consolidated correction — 2026-12-22
+
+On head `7c491f9bba7a6bffb8603d527b01a17dd03ebc3a`, `live-production-qa` passed (run `51151311797`), and `validate` plus GitGuardian passed. `build` (run `51151311921`) failed only at `Capture desktop English role matrix at 1440px`. The job log identifies `page.waitForFunction: Timeout 10000ms exceeded` in `setEnglish` at `g3-desktop-english.mjs:23`. Root cause: `.top-translate-toggle` is a language-picker trigger, not a direct language switch. The component `src/components/LanguagePicker.tsx` opens `.language-popover` with explicit `العربية` and `English` choices; clicking the trigger alone cannot change `documentElement.lang`, so the harness waited for a state it never selected. The correction now opens the picker and selects the exact `English` button before asserting `lang=en`, `dir=ltr`, and `body.dir=ltr`. No assertion is relaxed; the test now exercises the real product interaction. No application code, drawer behavior, brand allowlist, landing page, pricing permissions, or production data is changed.

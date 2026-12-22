@@ -19,7 +19,10 @@ const roles=[
 ];
 const waitReady=()=>page.waitForFunction(()=>{const el=document.querySelector('.academy-loader');return !el||getComputedStyle(el).visibility==='hidden'||getComputedStyle(el).opacity==='0'});
 const setEnglish=async()=>{
- if(await page.locator('html').getAttribute('lang')!=='en') await page.locator('.top-translate-toggle').click();
+ if(await page.locator('html').getAttribute('lang')!=='en'){
+  await page.locator('.top-translate-toggle').click();
+  await page.getByRole('button',{name:'English',exact:true}).click();
+ }
  await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr'&&document.body.dir==='ltr');
 };
 const assertDesktop=async(label)=>{
