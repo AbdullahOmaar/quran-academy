@@ -32,7 +32,7 @@ jobs:
         run: |
           ui_ux_only=false
           ui_ux_cache_required=false
-          if [ "$EVENT_NAME" = "pull_request" ] && { [ "$PR_HEAD_REF" = "review/wird-internal-ui-ux-2026-12-21" ] || [ "$PR_HEAD_REF" = "review/wird-ui-ux-rework-2026-12-21" ] || [ "$PR_HEAD_REF" = "review/wird-admin-ops-ux-followup-2026-12-21" ] || [ "$PR_HEAD_REF" = "fix/hide-unapproved-assessment-demo-ui-2026-12-21" ] || [ "$PR_HEAD_REF" = "fix/hide-unapproved-demo-wird-entries-2026-12-21" ] || [ "$PR_HEAD_REF" = "fix/teacher-assessment-history-width-2026-12-21" ] || [ "$PR_HEAD_REF" = "review/wird-admin-ops-ux-followup-2026-12-21" ] || [ "$PR_HEAD_REF" = "fix/internal-record-density-nusuk-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/postdeploy-uiux-cache-qa-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/uiux-review-sheets-session-titles-2026-12-22" ] || [ "$PR_HEAD_REF" = "review/nusuk-uiux-internal-2026-12-22" ] || [ "$PR_HEAD_REF" = "review/uiux-hero-navigation-2026-12-22" ] || [ "$PR_HEAD_REF" = "feature/wird-mascot-internal-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/wird-mascot-pose-aspect-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/wird-hero-watermark-nusuk-review-2026-12-22" ] || [ "$PR_HEAD_REF" = "review/live-demo-session-visibility-ux-2026-12-22" ] || [ "$PR_HEAD_REF" = "review/nusuk-official-assets-internal-uiux-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/uiux-admin-chat-empty-release-badge" ] || [ "$PR_HEAD_REF" = "fix/guard-uiux-pr341-live-qa-read-only" ] || [ "$PR_HEAD_REF" = "fix/wird-owner-uiux-29-batch-2026-12-22" ] || [ "$PR_HEAD_REF" = "feat/wird-admin-pricing-bottom-sheets-2026-12-22" ] || [ "$PR_HEAD_REF" = "test/wird-admin-pricing-preview-interaction-2026-12-23" ]; }; then
+          if [ "$EVENT_NAME" = "pull_request" ] && { [ "$PR_HEAD_REF" = "review/wird-internal-ui-ux-2026-12-21" ] || [ "$PR_HEAD_REF" = "review/wird-ui-ux-rework-2026-12-21" ] || [ "$PR_HEAD_REF" = "review/wird-admin-ops-ux-followup-2026-12-21" ] || [ "$PR_HEAD_REF" = "fix/hide-unapproved-assessment-demo-ui-2026-12-21" ] || [ "$PR_HEAD_REF" = "fix/hide-unapproved-demo-wird-entries-2026-12-21" ] || [ "$PR_HEAD_REF" = "fix/teacher-assessment-history-width-2026-12-21" ] || [ "$PR_HEAD_REF" = "review/wird-admin-ops-ux-followup-2026-12-21" ] || [ "$PR_HEAD_REF" = "fix/internal-record-density-nusuk-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/postdeploy-uiux-cache-qa-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/uiux-review-sheets-session-titles-2026-12-22" ] || [ "$PR_HEAD_REF" = "review/nusuk-uiux-internal-2026-12-22" ] || [ "$PR_HEAD_REF" = "review/uiux-hero-navigation-2026-12-22" ] || [ "$PR_HEAD_REF" = "feature/wird-mascot-internal-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/wird-mascot-pose-aspect-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/wird-hero-watermark-nusuk-review-2026-12-22" ] || [ "$PR_HEAD_REF" = "review/live-demo-session-visibility-ux-2026-12-22" ] || [ "$PR_HEAD_REF" = "review/nusuk-official-assets-internal-uiux-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/uiux-admin-chat-empty-release-badge" ] || [ "$PR_HEAD_REF" = "fix/guard-uiux-pr341-live-qa-read-only" ] || [ "$PR_HEAD_REF" = "fix/wird-owner-uiux-29-batch-2026-12-22" ] || [ "$PR_HEAD_REF" = "feat/wird-admin-pricing-bottom-sheets-2026-12-22" ] || [ "$PR_HEAD_REF" = "test/wird-admin-pricing-preview-interaction-2026-12-23" ] || [ "$PR_HEAD_REF" = "test/wird-uiux-cache-fallback-qa-2026-12-23" ]; }; then
             ui_ux_only=true
             if [ "$PR_HEAD_REF" = "fix/internal-record-density-nusuk-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/postdeploy-uiux-cache-qa-2026-12-22" ] || [ "$PR_HEAD_REF" = "test/wird-uiux-cache-fallback-qa-2026-12-23" ]; then
               ui_ux_cache_required=true
@@ -300,7 +300,7 @@ jobs:
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
       - name: Pin downstream live proofs to the freshly applied class
         id: live_session_id
-        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true'
+        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.live_class_retry.outcome == 'success'
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
@@ -320,7 +320,7 @@ jobs:
       - name: Verify authenticated live lesson and already-applied assessment at 390px and 1440px (read-only)
         id: live_lesson_assessment
         continue-on-error: true
-        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true'
+        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.live_session_id.outcome == 'success'
         run: node scripts/live-lesson-assessment-e2e.mjs
         working-directory: apps/web
         env:
@@ -336,7 +336,7 @@ jobs:
           LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id || secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}
       - name: Prove same Quran word sync across independent teacher and student sessions
         id: mushaf_sync
-        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true'
+        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.live_session_id.outcome == 'success'
         continue-on-error: true
         run: node scripts/live-mushaf-390.mjs
         working-directory: apps/web
