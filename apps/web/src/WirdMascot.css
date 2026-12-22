@@ -9,7 +9,7 @@
 .wird-role-hero-copy{min-width:0;max-width:68%;display:grid;gap:8px}
 .wird-role-hero-copy strong{font-size:clamp(15px,2.1vw,18px);line-height:1.45;color:#193d3b}
 .wird-role-hero-copy span{font-size:12px;line-height:1.6;color:#71827a}
-.wird-role-hero .wird-mascot{width:176px;height:190px;margin-block:-8px;mix-blend-mode:multiply;filter:drop-shadow(0 5px 4px #193d3b12)}
+.wird-role-hero .wird-mascot{width:176px;height:190px;margin-block:-8px;mix-blend-mode:normal;filter:drop-shadow(0 5px 4px #193d3b12)}
 .wird-role-hero .wird-mascot--student{width:176px;height:190px}
 .wird-role-hero .wird-mascot--teacher,.wird-role-hero .wird-mascot--achievement{width:88px;height:165px}
 /* Pose sheets are 3×2 grids of 469×880 cells; sprite boxes must keep that portrait ratio. */
