@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense, type ReactNode, type FormEvent, type ChangeEvent, type Dispatch, type SetStateAction } from 'react'
 import { createPortal } from 'react-dom'
 import { WirdMushafLoader, WirdMushafMark } from './WirdMushafMark'
-import { WirdMascot } from './WirdMascot'
+const WirdMascotView=lazy(()=>import('./WirdMascot').then(module=>({default:module.WirdMascot})))
+function WirdMascot({variant='empty',className=''}:{variant?:'student'|'teacher'|'loading'|'empty'|'error'|'achievement';className?:string}){return <Suspense fallback={<span className="wird-mascot" aria-hidden="true"/>}><WirdMascotView variant={variant} className={className}/></Suspense>}
 const ProfileAcademicPanel=lazy(()=>import('./components/ProfileAcademicPanel'))
 import { useStoredState } from './lib/persisted-state'
 import { academyRoleLabel, decodeChatMessage, defaultAvatarFor, defaultAvatars, demoUsers, seedDate, seedTimestamp, personReferenceMatches, roleHomes, roleNames, roleNamesEn, sessionStudentPeople, uniquePersonId, type AcademyCertificate, type AcademyGroup, type AcademyInvoice, type AcademyNotification, type AcademyPerson, type AttendanceRecord, type PostponementRequest, type Role, type SessionRecord, type TeacherAssessment, type TeacherReview, type User, type WirdEntry } from './lib/academy-model'
