@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const source=fs.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
+const sessionUtils=fs.readFileSync(new URL('../src/lib/session-utils.ts',import.meta.url),'utf8');
 
 test('unapproved demo session titles cover the explicit Arabic and English variants',()=>{
-  assert.ok(source.includes('function isUnapprovedDemoSessionTitle(title?:string|null)'));
-  assert.ok(source.includes('/\\bDEMO\\b/i.test(value)'));
-  assert.ok(source.includes('(جلسة عرض|لا تمثل حصة فعلية|حصة تجريبية|demo session|not a real class|practice class|training class)'));
+  assert.ok(sessionUtils.includes('export function isUnapprovedDemoSessionTitle(title?:string|null)'));
+  assert.ok(source.includes('isUnapprovedDemoSessionTitle(s.title)'));
+  assert.ok(sessionUtils.includes('/\\bDEMO\\b/i.test(value)'));
+  assert.ok(sessionUtils.includes('(جلسة عرض|لا تمثل حصة فعلية|حصة تجريبية|demo session|not a real class|practice class|training class)'));
 });
 
 test('student and teacher session collections exclude only unapproved demo sessions',()=>{
