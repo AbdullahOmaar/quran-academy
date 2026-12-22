@@ -8,6 +8,7 @@ const overlays = read('../src/styles/04-social-learning-and-bottom-sheets.css')
 const release = read('../src/components/ReleaseHealth.tsx')
 const brand = read('../src/components/InternalBrand.tsx')
 const languagePicker = read('../src/components/LanguagePicker.tsx')
+const theme = read('../public/internal-nusuk-theme.css')
 
 test('internal app bar carries the Wird brand and keeps the three approved controls',()=>{
  assert.match(app,/<InternalBrand to=\{roleHomes\[user\.role\]\}/)
@@ -32,7 +33,7 @@ test('admin drawer keeps a public-safe static status without version or diagnost
  assert.doesNotMatch(release,/version\.json|release\.version|release\.sha|Supabase|backend|unknown/)
 })
 test('notification surface stays compact and anchored instead of covering the full mobile width',()=>{
- assert.match(overlays,/\.notification-popover\{position:fixed!important;inset:65px 12px auto auto!important;width:min\(340px,calc\(100vw - 24px\)\)!important/)
+ assert.match(theme,/#root \.app-shell \.top-actions \.notification-wrap \.notification-popover,#root \.app-shell \.top-actions>\.language-popover\{position:fixed!important;top:64px!important;left:50%!important;right:auto!important/)
 })
 test('role-specific quick access remains available on login',()=>{
  for(const label of ['دخول سريع كـ الطالب','دخول سريع كـ المعلم','دخول سريع كـ الأدمن'])assert.ok(app.includes(label))
