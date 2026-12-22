@@ -421,3 +421,21 @@ test('mobile Bottom Sheets scroll internally and stay above the persistent botto
  assert.match(sheetStyles,/\.mobile-bottom-nav\{position:fixed;z-index:1200/);
  assert.match(sheetStyles,/z-index:1199/);
 });
+
+
+test('admin plan price preview is live, safe for invalid currency, and remains inside the shared Bottom Sheet',()=>{
+ const publicSite=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
+ const adminSync=readFileSync(new URL('../src/lib/sync-public-admin.ts',import.meta.url),'utf8');
+ assert.match(plans,/function formatDraftPlanPrice\(price:number,currency:string\)/);
+ assert.match(plans,/data-testid="admin-plan-price-preview"/);
+ assert.match(plans,/aria-live="polite"/);
+ assert.match(plans,/formatDraftPlanPrice\(draft\.price,draft\.currency\)/);
+ assert.match(plans,/if\(!Number\.isFinite\(draft\.price\)\|\|draft\.price<0\)/);
+ assert.match(plans,/data-os223-force-sheet="true"/);
+ assert.match(plans,/className="form-disclosure"/);
+ assert.match(publicSite,/plan\.price\.toLocaleString\(languageLocale\(\)\)/);
+ assert.match(adminSync,/client\.from\('plans'\)\.update\(row\)/);
+ assert.match(adminSync,/client\.from\('plans'\)\.insert\(row\)/);
+ const liveRoleWorkflow=readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml',import.meta.url),'utf8');
+ assert.equal(liveRoleWorkflow.split('feat/wird-admin-pricing-bottom-sheets-2026-12-22').length-1,3,'PR branch is included in the UI-only read-only live QA allowlists');
+});
