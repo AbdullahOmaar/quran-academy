@@ -227,6 +227,7 @@ function PasswordRecoveryPage({authConfigured}:{authConfigured:boolean}) {
  </div><Footer/></div>
 }
 
+// Owner UI/UX review: language selection is explicit and the internal brand routes to the active role home.
 function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceState,workspaceError,onRetryWorkspace}:{user:User;onLogout:()=>void;children:ReactNode;sessions:SessionRecord[];academyTimezone?:string;workspaceState:'idle'|'loading'|'ready'|'error';workspaceError:string;onRetryWorkspace:()=>void}) {
  const location=useLocation()
  const [bottomNavVisible,setBottomNavVisible]=useState(true)
