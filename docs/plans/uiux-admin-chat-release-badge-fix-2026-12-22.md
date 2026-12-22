@@ -19,8 +19,8 @@
 - لا تعديل على PR #200 أو إعدادات Supabase أو النشر الآلي.
 
 ## الملفات
-- apps/web/src/App.tsx: عرض شارة الإصدار مباشرة داخل درج AppShell بأسلوب داخل التدفق لا fixed.
-- apps/web/src/App.tsx: إضافة WirdEmpty لمعاينة شات الأدمن عند خلو الرسائل، واحتواء شارة الإصدار داخل الدرج.
+- apps/web/src/components/ReleaseHealth.tsx: مكوّن الشارة المستقل؛ ويُعرض داخل درج AppShell في apps/web/src/App.tsx، بأسلوب داخل التدفق لا fixed.
+- apps/web/src/App.tsx: إضافة WirdEmpty لمعاينة شات الأدمن عند خلو الرسائل، وإظهار مكوّن ReleaseHealth داخل الدرج.
 - apps/web/scripts/smoke-check.mjs: تثبيت عقد عدم تراكب الشارة ووجود الحالة الفارغة.
 
 ## التحقق والقبول
