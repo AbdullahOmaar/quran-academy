@@ -45,10 +45,18 @@ const waitReady=async()=>page.waitForFunction(()=>{
 const setLanguage=async(lang)=>{
  const current=await page.locator('html').getAttribute('lang');
  if(current!==lang){
-  // Public login uses its own language toggle; authenticated shells use the app-bar toggle.
-  const toggle=page.locator('.top-translate-toggle, .public-language-toggle').first();
-  await toggle.waitFor({state:'visible'});
-  await toggle.click();
+  const appToggle=page.locator('.top-translate-toggle');
+  if(await appToggle.count()&&await appToggle.isVisible()){
+   await appToggle.click();
+   const picker=page.locator('.language-popover');
+   await picker.waitFor({state:'visible'});
+   await picker.getByRole('button',{name:lang==='en'?'English':'العربية'}).click();
+  }else{
+   // Public login keeps its own immediate language toggle; the authenticated shell requires an explicit choice.
+   const publicToggle=page.locator('.public-language-toggle');
+   await publicToggle.waitFor({state:'visible'});
+   await publicToggle.click();
+  }
  }
  await page.waitForFunction(expected=>document.documentElement.lang===expected&&document.documentElement.dir===(expected==='ar'?'rtl':'ltr'),lang);
  // The last role route remains mounted while switching into the next locale. Assert
