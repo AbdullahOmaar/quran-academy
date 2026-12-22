@@ -104,7 +104,7 @@ for (const viewport of [{name:'mobile-360',width:360,height:800},{name:'mobile-3
       if (metrics.main.left < -tolerance || metrics.main.right > metrics.viewport.width + tolerance) failures.push(role + '/' + viewport.name + ': main escapes viewport');
       if (metrics.content.left < -tolerance || metrics.content.right > metrics.viewport.width + tolerance) failures.push(role + '/' + viewport.name + ': content escapes viewport');
       if (viewport.width <= 720 && Math.abs(metrics.main.left) > tolerance) failures.push(role + '/' + viewport.name + ': mobile main has horizontal offset ' + metrics.main.left);
-      if (viewport.width > 1050 && Math.abs(metrics.main.right - (viewport.width - 255)) > tolerance) failures.push(role + '/' + viewport.name + ': desktop sidebar reservation is incorrect');
+      if (viewport.width > 1050 && (Math.abs(metrics.main.left) > tolerance || Math.abs(metrics.main.right - viewport.width) > tolerance)) failures.push(role + '/' + viewport.name + ': overlay drawer must not reserve a desktop content rail');
       await page.screenshot({ path:path.join(out, role + '-' + viewport.name + '.png'), fullPage:true });
       if([360,390,768,1440].includes(viewport.width)){
         await page.locator('.top-translate-toggle').click();
