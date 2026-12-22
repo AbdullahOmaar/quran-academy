@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8')
 const adminOperations = readFileSync(new URL('../src/AdminOperationsCenter.tsx', import.meta.url), 'utf8')
 const styles = readStyleSource()
+const designSystem = readFileSync(new URL('../src/design-system.css', import.meta.url), 'utf8')
 const i18n = readFileSync(new URL('../src/i18n.ts', import.meta.url), 'utf8')
 
 test('language preference is restored and applied to the full document', () => {
@@ -33,7 +34,11 @@ test('English LTR anchors the desktop drawer to the left and slides it in from t
   assert.ok(styles.includes(':root[dir="ltr"] #academy-drawer.sidebar{'))
   assert.ok(styles.includes('left:0!important;'))
   assert.ok(styles.includes('transform:translate3d(-110%,0,0)!important;'))
-  assert.ok(styles.includes(':root[dir="ltr"] .app-main{margin-right:0!important;margin-left:255px!important;'))
+  assert.ok(designSystem.includes('.app-shell>.app-main{width:100%!important;margin:0!important;'))
+  assert.doesNotMatch(designSystem, /\.app-shell>\.app-main\s*\{[^}]*margin:\s*0\s+255px/)
+  assert.doesNotMatch(designSystem, /\.app-shell>\.app-main\{margin-right:225px!important/)
+  assert.doesNotMatch(designSystem, /@media\(min-width:1051px\)\{html\[dir="ltr"\] \.app-main\{margin-left:255px\}\}/)
+  assert.doesNotMatch(styles, /:root\[dir="ltr"\]\s*\.app-main\s*\{[^}]*margin-left:255px!important/s)
 })
 
 test('English app shell translates the shared drawer while the Nusuk app bar stays icon-only', () => {
