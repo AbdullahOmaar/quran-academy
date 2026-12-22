@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/WirdEmpty.tsx', import.meta.url), 'utf8')
 const adminOperations = readFileSync(new URL('../src/AdminOperationsCenter.tsx', import.meta.url), 'utf8')
+const emptyComponent = readFileSync(new URL('../src/WirdEmpty.tsx', import.meta.url), 'utf8')
 const styles = readStyleSource()
 const designSystem = readFileSync(new URL('../src/design-system.css', import.meta.url), 'utf8')
 const i18n = readFileSync(new URL('../src/i18n.ts', import.meta.url), 'utf8')
@@ -94,11 +95,10 @@ test('every literal Arabic Empty title and description has an English pair', () 
   assert.ok(localizedPairs.every(pair => pair.en.trim().length > 0), 'Every localized empty-state title/description must have English copy')
 })
 
-test('Empty renders copy from the active language and preserves Arabic as the source language', () => {
-  assert.match(app, /const description=desc\.trim\(\)\|\|fallback/)
-  assert.match(app, /const fallback=language==='en'\?'More details will appear here when available\.'/)
-  assert.match(app, /localizeEmptyText\(language,title\)/)
-  assert.match(app, /const description=desc\.trim\(\)\|\|fallback/)
+test('WirdEmpty renders copy from the active language and preserves Arabic as the source language', () => {
+  assert.match(emptyComponent, /desc\.trim\(\)\|\|fallback/)
+  assert.match(emptyComponent, /const fallback=language==='en'\?'More details will appear here when available\.'/)
+  assert.match(emptyComponent, /localizeEmptyText\(language,title\)/)
   assert.match(i18n, /language === 'en' \? \(emptyStateEnglish\[value\] \?\? value\) : value/)
 })
 
