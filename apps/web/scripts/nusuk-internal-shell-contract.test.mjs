@@ -92,3 +92,9 @@ test('live Mushaf proof runs on lesson details and closes its sheet before later
   assert.ok(closeReader > mushafProof && closeReader < recitationAction, 'the Mushaf Bottom Sheet is closed before testing lesson controls');
   assert.ok(liveDemoScript.includes("await page.waitForFunction(()=>!document.querySelector('details.live-mushaf-sheet')?.open"), 'the test waits until the sheet no longer intercepts pointer events');
 });
+
+
+test('desktop role shell spans the viewport because the profile drawer is an overlay, not a reserved rail', () => {
+  const desktopShellCss = read('../src/styles/05-public-and-admin-states.css');
+  assert.match(desktopShellCss, /@media\\(min-width:1001px\\)\\s*\\{[\\s\\S]*?\\.app-shell>\\.app-main\\s*\\{[\\s\\S]*?width:100%!important;[\\s\\S]*?max-width:100%!important;[\\s\\S]*?margin-inline:0!important;/);
+});
