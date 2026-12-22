@@ -168,3 +168,6 @@ A second exact-head run confirmed the drawer-placement assertion was resolved bu
 
 
 A third exact-head check found the legacy language assertion at `scripts/smoke-check.mjs:209` still required immediate `setLanguage(value=>value==='ar'?'en':'ar')`, which conflicts with the owner's explicit language picker requirement. Replaced that assertion with checks for both explicit `setLanguage('ar')` and `setLanguage('en')`, the accessible popover, and the selected-state attributes. No language behavior was reverted. Latest CI must validate this updated contract.
+
+
+The next check exposed an additional stale shell assertion at `scripts/smoke-check.mjs:252`: it looked for the legacy positive `translateX(105%)` transform even though the effective drawer CSS in the current cascade is a left-side drawer hidden with `translateX(-110%)` and opened with `translateX(0)`. Updated the assertion to verify the actual fixed left drawer closed/open transforms. This preserves the intended drawer interaction and removes a contradictory legacy check. The latest head requires a fresh complete CI run.
