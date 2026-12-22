@@ -11,8 +11,8 @@ test('unapproved demo session titles cover the explicit Arabic and English varia
 });
 
 test('student and teacher session collections exclude only unapproved demo sessions',()=>{
-  assert.ok(source.includes("sessions.filter(s=>!isUnapprovedDemoSessionTitle(s.title)&&(personReferenceMatches(s.student,s.studentId,user.id,'طالب',people)"));
-  assert.ok(source.includes("sessions.filter(s=>!isUnapprovedDemoSessionTitle(s.title)&&personReferenceMatches(s.teacher,s.teacherId,user.id,'معلم',people)"));
+  assert.ok(source.includes("sessions.filter(s=>personReferenceMatches(s.student,s.studentId,user.id,'طالب',people)||(s.students||[]).some((name,index)=>personReferenceMatches(name,s.studentIds?.[index],user.id,'طالب',people))).filter(s=>!isUnapprovedDemoSessionTitle(s.title))"));
+  assert.ok(source.includes("sessions.filter(s=>personReferenceMatches(s.teacher,s.teacherId,user.id,'معلم',people)).filter(s=>!isUnapprovedDemoSessionTitle(s.title))"));
   assert.ok(source.includes('data-session-id={s.id}'));
 });
 
