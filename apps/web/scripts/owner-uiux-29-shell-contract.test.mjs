@@ -13,7 +13,7 @@ const notifications = read('../src/components/NotificationPopover.tsx')
 
 test('internal app bar carries the Wird brand and keeps the three approved controls',()=>{
  assert.match(app,/<InternalBrand to=\{roleHomes\[user\.role\]\}/)
- assert.match(brand,/className="brand app-topbar-brand"/)
+ assert.match(brand,/className="brand app-topbar-brand"/)\n assert.match(brand,/aria-label=\{`وِرد أكاديمي \$\{label\}`\}/)
  assert.match(brand,/aria-label=\{\x60وِرد أكاديمي — \$\{label\}\x60\}/)
  assert.match(theme,/#root \.app-shell \.app-topbar \.app-topbar-brand b\{color:#f8f6f0!important\}/)
  assert.match(app,/className="top-avatar top-avatar-button"/)
