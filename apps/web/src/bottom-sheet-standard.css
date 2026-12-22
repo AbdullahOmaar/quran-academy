@@ -1,5 +1,5 @@
 /* Shared Bottom Sheet standard. */
-:root{--wird-bottom-nav-height:0px}
+:root{--wird-bottom-nav-height:0}
 details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   max-height:min(calc(80dvh - 64px),calc(100dvh - 64px));
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
