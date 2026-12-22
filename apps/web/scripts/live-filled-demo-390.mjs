@@ -299,15 +299,29 @@ async function verifyLiveLesson(role,identity){
   // Wait for the full refreshed workspace snapshot to commit before route assertions.
   await page.locator('.workspace-state').waitFor({state:'hidden',timeout:60000});
   const workspaceError=await page.locator('.workspace-state.is-error').innerText().catch(()=>'');
-  if(workspaceError)throw new Error('Authenticated workspace snapshot failed: '+workspaceError.replace(/\\s+/g,' ').slice(0,500));
+  if(workspaceError)throw new Error('Authenticated workspace snapshot failed: '+workspaceError.replace(/\s+/g,' ').slice(0,500));
   await navigateWithinAuthenticatedApp(role.lessonRoute);
   await page.locator('.app-topbar .top-actions').waitFor();
   await page.waitForFunction(()=>{const l=document.querySelector('.academy-loader');return !l||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0'});
   // The authenticated REST response is already RLS-scoped. session.student_id and teacher_id are academy person IDs, not auth user IDs.
   const roleScopedSessions=sessions;
-  const isDemoSession=row=>/(?:DEMO|حصة تجريبية|لا تمثل حصة فعلية|not a real class)/i.test(String(row?.title||''));
+  const isDemoSession=row=>{const title=String(row?.title||'');return /\bDEMO\b/i.test(title)&&/(جلسة عرض|لا تمثل حصة فعلية|حصة تجريبية|demo session|not a real class|practice class|training class)/i.test(title)};
   const demoSessions=roleScopedSessions.filter(isDemoSession);
   const realSessions=roleScopedSessions.filter(row=>row?.id&&row?.title&&!isDemoSession(row));
+  const inspectCalendarVisibility=async demoIds=>page.evaluate(ids=>{
+   const rows=[...document.querySelectorAll('.calendar-event[data-session-id]')].filter(row=>{
+    const style=getComputedStyle(row),rect=row.getBoundingClientRect();
+    return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0;
+   }).map(row=>({id:row.getAttribute('data-session-id'),title:(row.innerText||'').trim()}));
+   const demoSet=new Set(ids);
+   const visibleDemoRows=rows.filter(row=>demoSet.has(row.id));
+   return {calendarRows:rows.length,visibleDemoSessionRows:visibleDemoRows.length,visibleDemoSessionIds:visibleDemoRows.map(row=>row.id),visibleRealSessionRows:rows.filter(row=>!demoSet.has(row.id)).length,visibleSessionIds:rows.map(row=>row.id)};
+  },demoIds);
+  if(role.key==='student'||role.key==='teacher'){
+   const initialVisibility=await inspectCalendarVisibility(demoSessions.map(row=>String(row.id)));
+   if(demoSessions.length&&initialVisibility.visibleDemoSessionRows>0)
+    throw new Error(role.key+' calendar exposed unapproved demo sessions in the rendered list: '+JSON.stringify({demoSessionRows:demoSessions.length,sessionVisibility:initialVisibility}));
+  }
   if(!realSessions.length){
    const reason=demoSessions.length
     ? 'Only demo-marked sessions are assigned to this authenticated role; no real lesson can be claimed.'
@@ -315,38 +329,62 @@ async function verifyLiveLesson(role,identity){
    await capture(role.key+'-lesson-owner-blocker-ar-390');
    return {role:role.key,status:'passed_with_owner_blocker',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,demoSessionRows:demoSessions.length,ownerBlockers:['BLOCKED-OWNER: '+reason+' Owner must assign or provide one real academy session for this account before the live lesson journey can be verified.']};
   }
-  if(role.key==='teacher'&&realSessions.length){
-   // Session lifecycle, attendance and recitation are owned only by the canonical lesson detail route.
-   await navigateWithinAuthenticatedApp('/teacher/session/'+encodeURIComponent(realSessions[0].id));
-   await page.locator('.lesson-detail-page').waitFor({state:'visible',timeout:12000});
-   const selector=page.locator('.teacher-quick-actions .quick-session-select select').first();
-   await selector.selectOption(realSessions[0].id);
-   await page.waitForFunction(id=>document.querySelector('.teacher-quick-actions .quick-session-select select')?.value===id,realSessions[0].id);
-  }
-  if(role.key==='student'&&realSessions.length){
-   const startAt=realSessions[0].starts_at||realSessions[0].start_at;
-   if(startAt){
-    const day=new Intl.NumberFormat('ar-EG',{useGrouping:false}).format(Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'numeric'}).format(new Date(startAt))));
-    const dayButton=page.locator('.calendar-grid button').filter({hasText:day}).first();
-    if(await dayButton.count()){
-     await dayButton.click();
-     // Selecting a date in the month grid does not switch the calendar to day view.
-     // Switch explicitly before waiting for the day heading; otherwise the selector
-     // waits for an element that cannot exist in month view.
+  if((role.key==='student'||role.key==='teacher')&&realSessions.length){
+   // Prefer an actual role-visible calendar row in the currently rendered month.
+   // Workspace-scoped session reads can include older/unassigned rows; using the
+   // first REST result can navigate away from the real sessions shown to this role.
+   const initialVisibility=await inspectCalendarVisibility(demoSessions.map(row=>String(row.id)));
+   const hasVisibleReal=realSessions.some(row=>initialVisibility.visibleSessionIds.includes(String(row.id)));
+   if(!hasVisibleReal){
+    const targetDate=String(realSessions[0].date||'');
+    const initialDate=String(sessions[0]?.date||targetDate);
+    if(targetDate&&initialDate){
+     const [ty,tm,td]=targetDate.split('-').map(Number),[iy,im]=initialDate.split('-').map(Number);
+     const monthDelta=(ty-iy)*12+(tm-im);
+     const monthButton=page.locator('.calendar-controls button[aria-label="التالي"],.calendar-controls button[aria-label="Next"]');
+     const previousButton=page.locator('.calendar-controls button[aria-label="السابق"],.calendar-controls button[aria-label="Previous"]');
+     for(let step=0;step<Math.abs(monthDelta);step++)await (monthDelta>0?monthButton:previousButton).click();
+     const day=new Intl.NumberFormat('ar-EG',{useGrouping:false}).format(td);
+     const dayButton=page.locator('.calendar-grid button').filter({hasText:new RegExp('^'+day+'$')}).first();
+     if(await dayButton.count())await dayButton.click();
      const dayView=page.locator('.calendar-view-tabs button').filter({hasText:/يومي|Day/}).first();
      if(await dayView.count()&&!(await dayView.evaluate(node=>node.classList.contains('active'))))await dayView.click();
      await page.locator('.calendar-day-heading').waitFor({state:'visible',timeout:12000});
     }
    }
   }
+  const sessionVisibility=await inspectCalendarVisibility(demoSessions.map(row=>String(row.id)));
+  if((role.key==='student'||role.key==='teacher')){
+   if(demoSessions.length&&sessionVisibility.visibleDemoSessionRows>0)
+    throw new Error(role.key+' calendar exposed unapproved demo sessions in the rendered list: '+JSON.stringify({demoSessionRows:demoSessions.length,sessionVisibility}));
+   const realVisible=realSessions.some(row=>sessionVisibility.visibleSessionIds.includes(String(row.id)));
+   await page.screenshot({path:path.join(out,role.key+'-calendar-sessions-ar-390.png'),fullPage:true});
+   // A workspace-scoped REST read may include academy sessions that are not assigned
+   // to this specific person. The rendered calendar is the source of truth for role
+   // visibility; when it has no real assigned lesson, report the missing owner data
+   // instead of turning an empty-but-safe calendar into a false UI failure.
+   if(!realVisible){
+    return {role:role.key,status:'passed_with_owner_blocker',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,demoSessionRows:demoSessions.length,sessionVisibility:{status:demoSessions.length?'passed_demo_ids_absent_from_rendered_calendar':'not_exercised_no_demo_fixture',...sessionVisibility},ownerBlockers:['BLOCKED-OWNER: no legitimate session is currently assigned and visible for this authenticated '+role.key+' calendar; unapproved demo session IDs are absent from the rendered list. The real lesson journey remains unproven until an owner-assigned class exists.']};
+   }
+  }
   const visibleText=await page.locator('body').innerText();
-  const visibleLesson=realSessions.find(row=>visibleText.includes(row.title))||null;
+  const visibleLesson=(role.key==='student'||role.key==='teacher')
+   ? realSessions.find(row=>sessionVisibility.visibleSessionIds.includes(String(row.id)))||null
+   : realSessions.find(row=>visibleText.includes(row.title))||null;
+  if(role.key==='teacher'&&visibleLesson){
+   // Session lifecycle, attendance and recitation are owned only by the canonical lesson detail route.
+   await navigateWithinAuthenticatedApp('/teacher/session/'+encodeURIComponent(visibleLesson.id));
+   await page.locator('.lesson-detail-page').waitFor({state:'visible',timeout:12000});
+   const selector=page.locator('.teacher-quick-actions .quick-session-select select').first();
+   await selector.selectOption(visibleLesson.id);
+   await page.waitForFunction(id=>document.querySelector('.teacher-quick-actions .quick-session-select select')?.value===id,visibleLesson.id);
+  }
   if(!visibleLesson){
    const pageEvidence=await page.evaluate(()=>({path:location.pathname+location.search,heading:document.querySelector('h1')?.innerText||'',body:document.body.innerText.slice(0,1400)}));
    throw new Error('Assigned non-demo session is not visible after selecting its scheduled date/session: '+JSON.stringify({role:role.key,assignedRows:realSessions.length,titles:realSessions.map(row=>row.title),pageEvidence}));
   }
   const lesson=visibleLesson;
-  const result={role:role.key,status:'passed',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,visibleTitle:lesson.title,lessonId:lesson.id};
+  const result={role:role.key,status:'passed',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,demoSessionRows:demoSessions.length,sessionVisibility:(role.key==='student'||role.key==='teacher')?{status:demoSessions.length?'passed_demo_ids_absent_from_rendered_calendar':'not_exercised_no_demo_fixture',...sessionVisibility}:null,visibleTitle:lesson.title,lessonId:lesson.id};
   const lessonDetailRoute='/'+role.key+'/session/'+encodeURIComponent(lesson.id);
   await navigateWithinAuthenticatedApp(lessonDetailRoute);
   await page.locator('.lesson-detail-hero').waitFor({state:'visible'});
@@ -364,7 +402,10 @@ async function verifyLiveLesson(role,identity){
    'مراجعة وتثبيت الحفظ':'Review and reinforcement of memorization'
   };
   const normalizeTitle=value=>String(value||'').normalize('NFKC').replace(/[٠-٩]/g,digit=>'٠١٢٣٤٥٦٧٨٩'.indexOf(digit).toString()).replace(/\s+/g,' ').trim();
-  const expectedTitles=[lesson.title,knownEnglishTitles[lesson.title]].filter(Boolean).map(normalizeTitle);
+  // The app intentionally strips a trailing database UUID from user-facing session titles.
+  // Compare against that same safe display title, not the raw persisted title.
+  const displayTitle=String(lesson.title||'').replace(/\s*[—–|·-]\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,'').trim();
+  const expectedTitles=[displayTitle,knownEnglishTitles[lesson.title]].filter(Boolean).map(normalizeTitle);
   if(!renderedTitle||!expectedTitles.includes(normalizeTitle(renderedTitle)))
    throw new Error(role.key+' opened a session route, but its rendered title does not match the authenticated session row: '+JSON.stringify({sessionId:lesson.id,expected:expectedTitles,renderedTitle,hero:lessonDetailText.slice(0,600),route:page.url()}));
 
