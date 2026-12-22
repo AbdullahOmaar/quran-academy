@@ -246,7 +246,7 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
 #root .app-shell .daily-wird-stats article>small:first-child{font-size:13px!important;line-height:1.55!important;font-weight:600!important}
 #root .app-shell .daily-wird-stats article>b{font-size:19px!important;line-height:1.1!important}
 #root .app-shell .daily-wird-stats article>small:last-child{font-size:13px!important;line-height:1.55!important;overflow-wrap:anywhere}
-#root .app-shell .daily-wird-empty{margin:10px 2px 0!important;font-size:13px!important;line-height:1.55!important;color:var(--card-muted)!important}
+#root .app-shell .daily-wird-empty{display:flex!important;align-items:center!important;gap:12px!important;margin:10px 2px 0!important;font-size:13px!important;line-height:1.55!important;color:var(--card-muted)!important}\n#root .app-shell .daily-wird-empty .wird-mascot{flex:0 0 48px!important;width:48px!important;height:90px!important;margin:0!important}\n#root .app-shell .daily-wird-empty>span{min-width:0;flex:1 1 auto}
 @media(max-width:520px){
   #root .app-shell .compact-heading h1,#root .app-shell .dash-title h1{font-size:28px!important}
   #root .app-shell .daily-wird-stats article{padding:9px 7px!important}

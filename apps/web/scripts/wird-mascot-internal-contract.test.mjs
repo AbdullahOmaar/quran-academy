@@ -10,6 +10,7 @@ const roleHero = read('../src/WirdRoleHero.tsx')
 const dailyWird = read('../src/W.tsx')
 const css = read('../src/WirdMascot.css')
 const workflow = read('../../../.github/workflows/live-production-role-mushaf.yml')
+const nusukTheme = read('../public/internal-nusuk-theme.css')
 
 function section(source, start, end) {
   const from = source.indexOf(start)
@@ -73,6 +74,7 @@ test('role heroes give the character visual weight and blend the raster matte in
   assert.ok(css.includes('mix-blend-mode:multiply'))
   assert.ok(css.includes('min-height:158px'))
   assert.ok(css.includes('width:142px;height:154px'))
+  assert.ok(nusukTheme.includes('#root .app-shell .daily-wird-empty .wird-mascot{flex:0 0 48px!important;width:48px!important;height:90px!important;margin:0!important}'))
 })
 
 test('the zero-count Today’s Wird card shows the approved empty mascot pose', () => {
