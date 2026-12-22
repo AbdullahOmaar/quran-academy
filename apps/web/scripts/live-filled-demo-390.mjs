@@ -330,20 +330,27 @@ async function verifyLiveLesson(role,identity){
    return {role:role.key,status:'passed_with_owner_blocker',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,demoSessionRows:demoSessions.length,ownerBlockers:['BLOCKED-OWNER: '+reason+' Owner must assign or provide one real academy session for this account before the live lesson journey can be verified.']};
   }
   if((role.key==='student'||role.key==='teacher')&&realSessions.length){
-   const targetDate=String(realSessions[0].date||'');
-   const initialDate=String(sessions[0]?.date||targetDate);
-   if(targetDate&&initialDate){
-    const [ty,tm,td]=targetDate.split('-').map(Number),[iy,im]=initialDate.split('-').map(Number);
-    const monthDelta=(ty-iy)*12+(tm-im);
-    const monthButton=page.locator('.calendar-controls button[aria-label="التالي"],.calendar-controls button[aria-label="Next"]');
-    const previousButton=page.locator('.calendar-controls button[aria-label="السابق"],.calendar-controls button[aria-label="Previous"]');
-    for(let step=0;step<Math.abs(monthDelta);step++)await (monthDelta>0?monthButton:previousButton).click();
-    const day=new Intl.NumberFormat('ar-EG',{useGrouping:false}).format(td);
-    const dayButton=page.locator('.calendar-grid button').filter({hasText:new RegExp('^'+day+'$')}).first();
-    if(await dayButton.count())await dayButton.click();
-    const dayView=page.locator('.calendar-view-tabs button').filter({hasText:/يومي|Day/}).first();
-    if(await dayView.count()&&!(await dayView.evaluate(node=>node.classList.contains('active'))))await dayView.click();
-    await page.locator('.calendar-day-heading').waitFor({state:'visible',timeout:12000});
+   // Prefer an actual role-visible calendar row in the currently rendered month.
+   // Workspace-scoped session reads can include older/unassigned rows; using the
+   // first REST result can navigate away from the real sessions shown to this role.
+   const initialVisibility=await inspectCalendarVisibility(demoSessions.map(row=>String(row.id)));
+   const hasVisibleReal=realSessions.some(row=>initialVisibility.visibleSessionIds.includes(String(row.id)));
+   if(!hasVisibleReal){
+    const targetDate=String(realSessions[0].date||'');
+    const initialDate=String(sessions[0]?.date||targetDate);
+    if(targetDate&&initialDate){
+     const [ty,tm,td]=targetDate.split('-').map(Number),[iy,im]=initialDate.split('-').map(Number);
+     const monthDelta=(ty-iy)*12+(tm-im);
+     const monthButton=page.locator('.calendar-controls button[aria-label="التالي"],.calendar-controls button[aria-label="Next"]');
+     const previousButton=page.locator('.calendar-controls button[aria-label="السابق"],.calendar-controls button[aria-label="Previous"]');
+     for(let step=0;step<Math.abs(monthDelta);step++)await (monthDelta>0?monthButton:previousButton).click();
+     const day=new Intl.NumberFormat('ar-EG',{useGrouping:false}).format(td);
+     const dayButton=page.locator('.calendar-grid button').filter({hasText:new RegExp('^'+day+'$')}).first();
+     if(await dayButton.count())await dayButton.click();
+     const dayView=page.locator('.calendar-view-tabs button').filter({hasText:/يومي|Day/}).first();
+     if(await dayView.count()&&!(await dayView.evaluate(node=>node.classList.contains('active'))))await dayView.click();
+     await page.locator('.calendar-day-heading').waitFor({state:'visible',timeout:12000});
+    }
    }
   }
   const sessionVisibility=await inspectCalendarVisibility(demoSessions.map(row=>String(row.id)));
@@ -360,16 +367,18 @@ async function verifyLiveLesson(role,identity){
     return {role:role.key,status:'passed_with_owner_blocker',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,demoSessionRows:demoSessions.length,sessionVisibility:{status:demoSessions.length?'passed_demo_ids_absent_from_rendered_calendar':'not_exercised_no_demo_fixture',...sessionVisibility},ownerBlockers:['BLOCKED-OWNER: no legitimate session is currently assigned and visible for this authenticated '+role.key+' calendar; unapproved demo session IDs are absent from the rendered list. The real lesson journey remains unproven until an owner-assigned class exists.']};
    }
   }
-  if(role.key==='teacher'&&realSessions.length){
+  const visibleText=await page.locator('body').innerText();
+  const visibleLesson=(role.key==='student'||role.key==='teacher')
+   ? realSessions.find(row=>sessionVisibility.visibleSessionIds.includes(String(row.id)))||null
+   : realSessions.find(row=>visibleText.includes(row.title))||null;
+  if(role.key==='teacher'&&visibleLesson){
    // Session lifecycle, attendance and recitation are owned only by the canonical lesson detail route.
-   await navigateWithinAuthenticatedApp('/teacher/session/'+encodeURIComponent(realSessions[0].id));
+   await navigateWithinAuthenticatedApp('/teacher/session/'+encodeURIComponent(visibleLesson.id));
    await page.locator('.lesson-detail-page').waitFor({state:'visible',timeout:12000});
    const selector=page.locator('.teacher-quick-actions .quick-session-select select').first();
-   await selector.selectOption(realSessions[0].id);
-   await page.waitForFunction(id=>document.querySelector('.teacher-quick-actions .quick-session-select select')?.value===id,realSessions[0].id);
+   await selector.selectOption(visibleLesson.id);
+   await page.waitForFunction(id=>document.querySelector('.teacher-quick-actions .quick-session-select select')?.value===id,visibleLesson.id);
   }
-  const visibleText=await page.locator('body').innerText();
-  const visibleLesson=realSessions.find(row=>visibleText.includes(row.title))||null;
   if(!visibleLesson){
    const pageEvidence=await page.evaluate(()=>({path:location.pathname+location.search,heading:document.querySelector('h1')?.innerText||'',body:document.body.innerText.slice(0,1400)}));
    throw new Error('Assigned non-demo session is not visible after selecting its scheduled date/session: '+JSON.stringify({role:role.key,assignedRows:realSessions.length,titles:realSessions.map(row=>row.title),pageEvidence}));
