@@ -421,3 +421,17 @@ test('mobile Bottom Sheets scroll internally and stay above the persistent botto
  assert.match(sheetStyles,/\.mobile-bottom-nav\{position:fixed;z-index:1200/);
  assert.match(sheetStyles,/z-index:1199/);
 });
+
+
+test('admin plan price preview is live, safe for invalid currency, and remains inside the shared Bottom Sheet',()=>{
+ assert.match(plans,/function formatDraftPlanPrice\(price:number,currency:string\)/);
+ assert.match(plans,/data-testid="admin-plan-price-preview"/);
+ assert.match(plans,/aria-live="polite"/);
+ assert.match(plans,/formatDraftPlanPrice\(draft\.price,draft\.currency\)/);
+ assert.match(plans,/if\(!Number\.isFinite\(draft\.price\)\|\|draft\.price<0\)/);
+ assert.match(plans,/data-os223-force-sheet="true"/);
+ assert.match(plans,/className="form-disclosure"/);
+ assert.match(publicSite,/plan\.price\.toLocaleString\(languageLocale\(\)\)/);
+ assert.match(adminSync,/client\.from\('plans'\)\.update\(row\)/);
+ assert.match(adminSync,/client\.from\('plans'\)\.insert\(row\)/);
+});
