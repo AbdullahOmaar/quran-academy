@@ -18,18 +18,18 @@ function section(source, start, end) {
   return source.slice(from, to)
 }
 
-test('approved mascot appears in student and teacher internal home heroes only', () => {
+test('approved mascot appears in all three internal role home heroes only', () => {
   const student = section(app, 'function StudentPage(', 'function ClassRow(')
   const teacher = section(app, 'function TeacherPage(', 'function StudentRow(')
   const admin = section(app, 'function AdminPage(', 'function useAcademyInvoices(')
   const publicHome = section(app, 'function HomePage()', 'function PublicServices(')
   assert.ok(student.includes('<WirdRoleHero role="student"/>'))
   assert.ok(teacher.includes('<WirdRoleHero role="teacher"/>'))
-  assert.doesNotMatch(admin, /WirdMascot|WirdRoleHero/)
+  assert.ok(admin.includes('<WirdRoleHero role="admin"/>'))
   assert.doesNotMatch(publicHome, /WirdMascot|WirdRoleHero/)
-  assert.ok(roleHero.includes('variant={role}'))
+  assert.ok(roleHero.includes("admin?'achievement':role"))
   assert.ok(roleHero.includes("english?'Every Wird begins with one step'"))
-  assert.ok(roleHero.includes("english?'Your guidance makes a difference'"))
+  assert.ok(roleHero.includes("english?'Your guidance makes a difference'") && roleHero.includes("english?'A clear view of every learning journey'"))
 })
 
 test('loading, empty and error feedback use distinct approved poses', () => {
