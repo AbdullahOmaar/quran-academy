@@ -1064,7 +1064,7 @@ details.form-disclosure[open]>:not(summary){
   animation:academy-sheet-rise .28s cubic-bezier(.2,.75,.25,1) both;
 }
 details.form-disclosure[open]>form{flex:0 1 auto}
-@keyframes academy-sheet-rise{from{transform:translate3d(0,32px,0);opacity:.7}to{transform:translate3d(0,0,0);opacity:1}}
+@keyframes academy-sheet-rise{from{clip-path:inset(100% 0 0);opacity:.7}to{clip-path:inset(0);opacity:1}}
 @keyframes academy-sheet-backdrop-in{from{opacity:0}to{opacity:1}}
 @media(min-width:900px){
  details.form-disclosure[open]>summary,
