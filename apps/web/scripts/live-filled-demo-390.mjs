@@ -286,7 +286,10 @@ async function verifyAdminPlans(identity){
  const pageErrorsBefore=errors.length;
  const testDraftPrice=Math.abs(editorPrice-123.45)<0.01?234.56:123.45;
  await priceInput.fill(String(testDraftPrice));
- await page.waitForFunction(()=>document.querySelector('[data-testid="admin-plan-price-preview"]')?.textContent?.trim()!=='');
+ await page.waitForFunction(initial=>{
+  const current=document.querySelector('[data-testid="admin-plan-price-preview"]')?.textContent?.trim();
+  return Boolean(current&&current!==initial);
+ },initialPreview);
  const changedPreview=(await preview.innerText()).trim();
  if(changedPreview===initialPreview||changedPreview==='السعر غير محدد'||Math.abs(normalizePrice(changedPreview)-testDraftPrice)>0.01)
   throw new Error('Draft amount change did not update the live formatted preview: '+JSON.stringify({initialPreview,changedPreview}));
