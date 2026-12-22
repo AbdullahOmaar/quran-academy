@@ -17,9 +17,9 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>form{
   }
   /* The overlay itself stops at the navigation edge; it no longer occupies the bar's hit area. */
   details.form-disclosure[open][data-os223-presentation="sheet"]{
-    position:fixed!important;inset:0 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important;
+    position:fixed!important;inset:auto 0 calc(66px + env(safe-area-inset-bottom,0px)) 0!important;
     width:100%!important;max-width:none!important;box-sizing:border-box!important;
-    height:calc(100dvh - var(--wird-bottom-nav-height) - 2px)!important;min-height:0!important;max-height:calc(100dvh - var(--wird-bottom-nav-height) - 2px)!important;
+    height:auto!important;min-height:0!important;max-height:calc(100dvh - 66px - env(safe-area-inset-bottom,0px))!important;
     z-index:2147483001!important;transform:none!important;overflow:hidden!important;
   }
   details.form-disclosure[open][data-os223-presentation="sheet"]>summary{
