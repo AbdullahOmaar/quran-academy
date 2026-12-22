@@ -417,13 +417,12 @@ try{
   historyEndpoint.searchParams.set('student_id','eq.'+studentOption);
   historyEndpoint.searchParams.set('teacher_id','eq.'+teacherOption);
   historyEndpoint.searchParams.set('title','ilike.*متابعة حفظ سورة*وِرد أكاديمي*');
-  historyEndpoint.searchParams.set('client_operation_id','not.is.null');
   historyEndpoint.searchParams.set('order','starts_at.desc');
   historyEndpoint.searchParams.set('limit','100');
   const historyResponse=await fetch(historyEndpoint,{headers:{apikey:adminRestRequestContext.headers.apikey,authorization:adminRestRequestContext.headers.authorization,accept:'application/json','accept-profile':'quran_academy'}});
   if(!historyResponse.ok)throw new Error('Could not read existing production demo-session history before any write: HTTP '+historyResponse.status);
   const historyRows=await historyResponse.json();
-  const historyMatches=Array.isArray(historyRows)?historyRows.filter(row=>row.student_id===studentOption&&row.teacher_id===teacherOption&&row.client_operation_id&&String(row.title||'').startsWith('متابعة حفظ سورة ')&&String(row.title||'').includes(' — وِرد أكاديمي — ')):[];
+  const historyMatches=Array.isArray(historyRows)?historyRows.filter(row=>row.student_id===studentOption&&row.teacher_id===teacherOption&&String(row.title||'').startsWith('متابعة حفظ سورة ')&&String(row.title||'').includes(' — وِرد أكاديمي — ')):[];
   reuseProbe.historicalDemoRows=historyMatches.length;
   if(historyMatches.length>1)throw new Error('Multiple historical production demo sessions already exist for this authenticated pair; refusing any new write or cleanup: '+JSON.stringify(historyMatches.map(row=>({id:row.id,status:row.status}))));
   const endpoint=new URL('/rest/v1/sessions',new URL(adminRestRequestContext.url).origin);
@@ -444,6 +443,7 @@ try{
   if(pairRows.length>1)throw new Error('Multiple startable production demo sessions already exist for this authenticated pair; refusing any further writes: '+JSON.stringify(pairRows.map(row=>row.id)));
   return pairRows[0]||null;
  })();
+ if(!reusableSession&&reuseProbe.historicalDemoRows>0)throw new Error('A historical demo session already exists for this authenticated pair but is not startable; refusing to create a duplicate regardless of write approval. Reuse probe: '+JSON.stringify(reuseProbe));
  evidence.adminReuseProbe=reuseProbe;
  if(reusableSession){
   created={id:reusableSession.id,title:reusableSession.title,status:reusableSession.status,startsAt:reusableSession.starts_at,endsAt:reusableSession.ends_at,studentId:reusableSession.student_id,teacherId:reusableSession.teacher_id,mode:reusableSession.mode,duration:Math.round((Date.parse(reusableSession.ends_at)-Date.parse(reusableSession.starts_at))/60000)};
