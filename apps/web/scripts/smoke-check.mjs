@@ -267,7 +267,7 @@ console.log('PASS: recitation scoring uses existing fields and persists only aft
 
 // No cross-teacher assessment leakage in assigned-student summaries or empty review queue.
 assert.ok(app.includes("personReferenceMatches(a.student,a.studentId,p.id,'طالب',people)&&personReferenceMatches(a.teacher,a.teacherId,user.id,'معلم',people)"),'Teacher student summaries must use only assessments authored by the current teacher.');
-assert.ok(app.includes("!myPendingWirdEntries.length&&<Empty title={uiText('لا توجد أوراد معلقة','No Wird entries awaiting review')}"),'Teacher empty review state must be based on the assigned-student review queue.');
+assert.ok(app.includes("!myPendingWirdEntries.length&&<WirdEmpty title={uiText('لا توجد أوراد معلقة','No Wird entries awaiting review')}"),'Teacher empty review state must be based on the assigned-student review queue.');
 assert.ok(app.includes("{tab==='postponements'&&<><PageTitle eyebrow={uiText('طلبات التأجيل','Reschedule requests')} title={uiText('طلبات تأجيل الحصص','Class reschedule requests')}") && app.includes("myPostponements.length?myPostponements.map(request=>") && app.includes("'No reschedule requests'"),'Teacher postponements page must show a titled, localized empty state and assigned requests.');
 assert.ok(app.includes("entries.length?entries.map((x,i)=>") && app.includes("'Wird journal is empty'"),'Student journal must show a designed empty state.');
 assert.ok(app.includes("chats.length?<div className=\"admin-chat-list\"") && app.includes("'No conversations yet'"),'Admin chat must show a designed empty state.');
@@ -275,7 +275,7 @@ assert.ok(app.includes("setNotificationSyncError(uiText('تعذرت مزامنة
 console.log('PASS: teacher student progress and journal review empty state remain teacher-scoped.');
 assert.ok(app.includes("people.length?people.map(p=><article className=\"person-profile-card person-profile-card--interactive\"") && app.includes("'No users yet'"),'Admin users must show a designed empty state.');
 assert.ok(app.includes("groups.length?groups.map(g=><article className=\"group-card\"") && app.includes("'No groups yet'"),'Admin groups must show a designed empty state.');
-assert.ok(app.includes("<Empty title={uiText('لا يوجد مستخدمون بعد','No users yet')}") && app.includes("<Empty title={uiText('لا توجد حلقات بعد','No groups yet')}") ,'Admin empty states must use the shared accessible Empty component rather than inline placeholder text.');
+assert.ok(app.includes("<WirdEmpty title={uiText('لا يوجد مستخدمون بعد','No users yet')}") && app.includes("<WirdEmpty title={uiText('لا توجد حلقات بعد','No groups yet')}") ,'Admin empty states must use the shared accessible WirdEmpty component rather than inline placeholder text.');
 
 
 // Role navigation must expose all implemented role pages, and reminders must be stoppable.

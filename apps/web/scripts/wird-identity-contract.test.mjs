@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 const app = readFileSync('src/App.tsx', 'utf8');
 const academyModel = readFileSync('src/lib/academy-model.ts', 'utf8');
 const mark = readFileSync('src/WirdMushafMark.tsx', 'utf8');
+const mascotEmpty = readFileSync('src/WirdEmpty.tsx', 'utf8');
 const markCss = readFileSync('src/WirdMushafMark.css', 'utf8');
 const design = readFileSync('src/design-system.css', 'utf8');
 const base = readFileSync('src/styles/00-base-and-public.css', 'utf8');
@@ -24,7 +25,7 @@ assert.ok(app.includes('person.id===user.id||person.authUserId===user.id'), 'aut
 assert.ok(app.includes('<span className="brand-symbol"><BookOpen size={25}/><i/></span>'), 'the brand symbol returns to the approved pre-267 BookOpen mark');
 assert.ok(app.includes('<div className="hero-pattern"/>') && app.includes('<div className="art-glow"/>') && app.includes('<BookOpen size={105} strokeWidth={1}/>'), 'the public homepage restores its approved pre-267 Quran art and hero composition');
 assert.ok(app.includes('<div className="login-motif"><BookOpen size={76}/><span>۞</span></div>'), 'the login illustration returns to its approved pre-267 motif');
-assert.ok(app.includes('<WirdMushafMark size="loader"/>') && app.includes('function Empty('), 'the living Mushaf character remains in empty and loading states, not in the approved homepage');
+assert.ok(mascotEmpty.includes('<WirdMascot variant="empty"/>') && app.includes('<WirdMascot variant="loading"/>'), 'the approved raster Wird character is used for internal empty and loading states');
 assert.ok(app.includes('<WirdMushafLoader') && app.includes("Preparing the reader"), 'workspace and reader loading use the lightweight Mushaf loader');
 assert.ok(!app.includes('aria-hidden="true">👋'), 'the Nusuk app-bar greeting stays clean and icon-free');
 assert.ok(mark.includes('<svg viewBox="0 0 120 96"') && mark.includes('fill="#104638"') && mark.includes('stroke="#c6a56b"') && mark.includes('wird-mushaf-page'), 'the identity is a self-contained SVG Mushaf, not a raster or video');

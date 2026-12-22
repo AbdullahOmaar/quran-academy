@@ -3,8 +3,9 @@ import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8')
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/WirdEmpty.tsx', import.meta.url), 'utf8')
 const adminOperations = readFileSync(new URL('../src/AdminOperationsCenter.tsx', import.meta.url), 'utf8')
+const emptyComponent = readFileSync(new URL('../src/WirdEmpty.tsx', import.meta.url), 'utf8')
 const styles = readStyleSource()
 const designSystem = readFileSync(new URL('../src/design-system.css', import.meta.url), 'utf8')
 const i18n = readFileSync(new URL('../src/i18n.ts', import.meta.url), 'utf8')
@@ -86,7 +87,7 @@ test('Zoom and Google Meet join controls remain hidden until server verification
 test('every literal Arabic Empty title and description has an English pair', () => {
   const emptyBlock = i18n.match(/const emptyStateEnglish: Record<string, string> = \{([\s\S]*?)\n\}/)?.[1] ?? ''
   const translated = new Set([...emptyBlock.matchAll(/^\s*'((?:\\.|[^'])*)'\s*:/gm)].map(match => match[1]))
-  const emptyProps = [...app.matchAll(/<Empty\b([^>]*)\/?>/g)].map(match => match[1])
+  const emptyProps = [...app.matchAll(/<(?:Wird)?Empty\b([^>]*)\/?>/g)].map(match => match[1])
   const localizedPairs = emptyProps.flatMap(props => [...props.matchAll(/\b(?:title|desc)=\{uiText\('([^']+)','([^']+)'\)\}/g)].map(match => ({ ar: match[1], en: match[2] })))
   const legacyArabicLiterals = emptyProps.flatMap(props => [...props.matchAll(/\b(?:title|desc)="([^"]+)"/g)].map(match => match[1])).filter(value => /[\u0600-\u06ff]/.test(value))
   assert.ok(emptyProps.length > 0, 'Expected role empty-state components to be audited')
@@ -94,11 +95,10 @@ test('every literal Arabic Empty title and description has an English pair', () 
   assert.ok(localizedPairs.every(pair => pair.en.trim().length > 0), 'Every localized empty-state title/description must have English copy')
 })
 
-test('Empty renders copy from the active language and preserves Arabic as the source language', () => {
-  assert.match(app, /const description=desc\.trim\(\)\|\|fallback/)
-  assert.match(app, /const fallback=language==='en'\?'More details will appear here when available\.'/)
-  assert.match(app, /localizeEmptyText\(language,title\)/)
-  assert.match(app, /const description=desc\.trim\(\)\|\|fallback/)
+test('WirdEmpty renders copy from the active language and preserves Arabic as the source language', () => {
+  assert.match(emptyComponent, /desc\.trim\(\)\|\|fallback/)
+  assert.match(emptyComponent, /const fallback=language==='en'\?'More details will appear here when available\.'/)
+  assert.match(emptyComponent, /localizeEmptyText\(language,title\)/)
   assert.match(i18n, /language === 'en' \? \(emptyStateEnglish\[value\] \?\? value\) : value/)
 })
 

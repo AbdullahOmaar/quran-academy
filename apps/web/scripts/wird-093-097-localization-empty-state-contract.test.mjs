@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 const matrix = readFileSync(new URL('./localization-matrix.mjs', import.meta.url), 'utf8')
 const allowlist = JSON.parse(readFileSync(new URL('./localization-visible-english-allowlist.json', import.meta.url), 'utf8'))
 const languageDirection = readFileSync(new URL('./language-direction.test.mjs', import.meta.url), 'utf8')
-const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/WirdEmpty.tsx', import.meta.url), 'utf8')
 const i18n = readFileSync(new URL('../src/i18n.ts', import.meta.url), 'utf8')
 
 test('WIRD-093 extracts visible Latin-script text from Arabic routes without hiding user content', () => {
@@ -50,7 +50,7 @@ test('WIRD-094 verifies language preference after route navigation and full relo
 test('WIRD-095 empty states are named, described, accessible, and translated in both languages', () => {
   assert.match(matrix, /const visibleStateAudit=async\(\)=>page\.evaluate/)
   assert.match(matrix, /item\.role!=='status'\|\|!item\.title\|\|!item\.description/)
-  assert.match(app, /function Empty\(\{title,desc\}/)
+  assert.match(app, /function WirdEmpty\(\{title,desc\}/)
   assert.match(app, /localizeEmptyText\(language,title\)/)
   assert.match(i18n, /const emptyStateEnglish: Record<string, string>/)
   assert.match(languageDirection, /every literal Arabic Empty title and description has an English pair/)
