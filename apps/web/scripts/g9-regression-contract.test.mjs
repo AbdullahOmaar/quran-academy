@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 
 const app = readFileSync('src/App.tsx', 'utf8') + '\n' + readFileSync('src/lib/academy-model.ts', 'utf8')
 const plansAdmin = readFileSync('src/PlansAdmin.tsx', 'utf8')
+const languagePicker = readFileSync('src/components/LanguagePicker.tsx', 'utf8')
 const styles = readFileSync('src/design-system.css', 'utf8') + '\n' + readStyleSource()
 const operations = readFileSync('src/lib/operations.d.ts', 'utf8')
 
@@ -12,13 +13,13 @@ test('G9: shared app bar keeps profile, notifications, language order', () => {
   const topbar = app.slice(app.indexOf('<header className="app-topbar">'), app.indexOf('</header>', app.indexOf('<header className="app-topbar">')))
   const profile = topbar.indexOf('top-avatar-button')
   const notifications = topbar.indexOf('notification-wrap')
-  const language = topbar.indexOf('top-translate-toggle')
-  assert.ok(profile >= 0 && notifications > profile && language > notifications, 'App bar order must be profile photo, notifications, language')
+  const language = topbar.indexOf('<LanguagePicker')
+  assert.ok(profile >= 0 && notifications > profile && language > notifications && languagePicker.includes('className="top-translate-toggle"'), 'App bar order must be profile photo, notifications, language')
 })
 
 test('G9: app-bar avatar controls the drawer and it starts closed', () => {
   assert.ok(app.includes('id="academy-drawer"') && app.includes('className={mobile?\'sidebar open\':\'sidebar\'}'), 'Drawer must only open from its explicit state')
-  assert.ok(app.includes('className="top-avatar top-avatar-button"') && app.includes('aria-controls="academy-drawer"') && app.includes('setMobile(value=>!value)'), 'App-bar avatar must be the named drawer trigger')
+  assert.ok(app.includes('className="top-avatar top-avatar-button"') && app.includes('aria-controls="academy-drawer"') && app.includes('setMobile(value=>!value)') && app.includes('ward-close-language-picker'), 'App-bar avatar must be the named drawer trigger')
   assert.ok(!app.includes('screen-menu-toggle'), 'Duplicate in-content menu trigger must remain absent')
   assert.ok(styles.includes('#academy-drawer.sidebar{') && styles.includes('visibility:hidden!important') && styles.includes('#academy-drawer.sidebar.open{'), 'Closed drawer must remain hidden until opened')
 })
