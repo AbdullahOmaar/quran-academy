@@ -4,6 +4,7 @@ import fs from 'node:fs';
 
 const source=fs.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
 const sessionUtils=fs.readFileSync(new URL('../src/lib/session-utils.ts',import.meta.url),'utf8');
+const liveProof=fs.readFileSync(new URL('./live-filled-demo-390.mjs',import.meta.url),'utf8');
 
 test('unapproved demo session titles cover the explicit Arabic and English variants',()=>{
   assert.ok(sessionUtils.includes('export function isUnapprovedDemoSessionTitle(title?:string|null)'));
@@ -16,6 +17,16 @@ test('student and teacher session collections exclude only unapproved demo sessi
   assert.ok(source.includes("sessions.filter(s=>personReferenceMatches(s.student,s.studentId,user.id,'طالب',people)||(s.students||[]).some((name,index)=>personReferenceMatches(name,s.studentIds?.[index],user.id,'طالب',people))).filter(s=>!isUnapprovedDemoSessionTitle(s.title))"));
   assert.ok(source.includes("sessions.filter(s=>personReferenceMatches(s.teacher,s.teacherId,user.id,'معلم',people)).filter(s=>!isUnapprovedDemoSessionTitle(s.title))"));
   assert.ok(source.includes('data-session-id={s.id}'));
+});
+
+
+test('authenticated live role proof verifies demo IDs are absent from rendered student and teacher calendars',()=>{
+  assert.ok(liveProof.includes("document.querySelectorAll('.calendar-event[data-session-id]')"));
+  assert.ok(liveProof.includes('visibleDemoSessionRows:visibleDemoRows.length'));
+  assert.ok(liveProof.includes("throw new Error(role.key+' calendar exposed unapproved demo sessions in the rendered list: '"));
+  assert.ok(liveProof.includes("throw new Error(role.key+' calendar did not render any legitimate assigned session by stable ID: '"));
+  assert.ok(liveProof.includes("role.key+'-calendar-sessions-ar-390.png'"));
+  assert.ok(liveProof.includes("not_exercised_no_demo_fixture"));
 });
 
 test('admin shared records continue hiding explicitly unapproved demo rows',()=>{
