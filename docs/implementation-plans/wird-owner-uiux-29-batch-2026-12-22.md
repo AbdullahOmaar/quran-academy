@@ -165,3 +165,6 @@ The exact-head run for `2af5904346ebb6d13d5043a5f825a6ddd2cbe763` completed `vit
 
 
 A second exact-head run confirmed the drawer-placement assertion was resolved but exposed the next existing smoke contract at `scripts/smoke-check.mjs:39`: the safe status copy must remain `Static app OK` / `الواجهة سليمة`. The public-safe replacement had used different wording. Updated the component to retain the established safe status wording while still removing all version/SHA and backend details. Build and validation must be re-run on the resulting latest head; earlier runs are not evidence for it.
+
+
+A third exact-head check found the legacy language assertion at `scripts/smoke-check.mjs:209` still required immediate `setLanguage(value=>value==='ar'?'en':'ar')`, which conflicts with the owner's explicit language picker requirement. Replaced that assertion with checks for both explicit `setLanguage('ar')` and `setLanguage('en')`, the accessible popover, and the selected-state attributes. No language behavior was reverted. Latest CI must validate this updated contract.
