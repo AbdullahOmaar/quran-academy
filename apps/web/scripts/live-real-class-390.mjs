@@ -433,6 +433,7 @@ try{
   capturedScheduleOperationId=reusableSession.client_operation_id;
   evidence.adminReusedStartableSession=true;
  }else{
+ if(process.env.LIVE_DEMO_ALLOW_NEW_SESSION_WRITE!=='true')throw new Error('Owner approval is required before creating any new production demo session; refusing a duplicate write. Reuse an already-startable session or set LIVE_DEMO_ALLOW_NEW_SESSION_WRITE=true explicitly.');
  const nextAvailableSlot=await pages.admin.evaluate(key=>{
   const maxDurationMinutes=45;
   const minDurationMinutes=15;
