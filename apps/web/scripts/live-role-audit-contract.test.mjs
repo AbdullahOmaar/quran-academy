@@ -123,12 +123,23 @@ test('post-deploy role, Bottom Sheet and lesson checks run independently and all
 
 
 
-test('new production demo sessions require explicit owner opt-in and fail closed by default', () => {
-  const guard = "if(process.env.LIVE_DEMO_ALLOW_NEW_SESSION_WRITE!=='true')";
-  assert.ok(liveRealClass.includes(guard), 'new production class creation must be disabled unless the owner explicitly opts in');
-  assert.ok(liveRealClass.indexOf(guard) < liveRealClass.indexOf('await submit.click()'), 'the owner gate must run before the scheduling form can write');
-  const secret = 'LIVE_DEMO_ALLOW_NEW_SESSION_WRITE: ${{ secrets.LIVE_DEMO_ALLOW_NEW_SESSION_WRITE }}';
-  assert.equal(workflow.split(secret).length - 1, 2, 'both initial and retry class proofs must receive the same explicit owner opt-in gate');
+test('production demo lifecycle writes require explicit owner opt-in and reject duplicate session history', () => {
+  for (const [operation, write] of [
+    ["session.schedule", 'await submit.click()'],
+    ["attendance.mark", "await attendanceSheet.locator('.quick-save-btn').click()"],
+    ["recitation.submit", "await quickRecitation.getByRole('button',{name:/حفظ نتيجة التسميع|Save recitation result/}).click()"],
+    ["homework.assign", "await homeworkForm.getByRole('button',{name:/إسناد الواجب|Assign homework/}).click()"]
+  ]) {
+    const gate = "requireProductionWriteApproval('" + operation + "')";
+    assert.ok(liveRealClass.includes(gate), operation + ' must require owner approval');
+    assert.ok(liveRealClass.indexOf(gate) < liveRealClass.indexOf(write), operation + ' approval must be checked before the write');
+  }
+  assert.ok(liveRealClass.includes("historyEndpoint.searchParams.set('client_operation_id','not.is.null')"));
+  assert.ok(liveRealClass.includes('if(historyMatches.length>1)'), 'duplicate historical demo sessions must fail closed without cleanup');
+  const secret = 'LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES }}';
+  assert.equal(workflow.split(secret).length - 1, 2, 'initial and retry proofs must receive the same explicit owner write approval');
+  assert.ok(workflow.includes("github.event.pull_request.head.ref == 'fix/wird-production-demo-session-write-guard-2026-12-23'"), 'the safety-only PR must run in read-only UI/UX scope');
+  assert.ok(workflow.includes('.head.ref == "fix/wird-production-demo-session-write-guard-2026-12-23"'), 'post-deploy proof must preserve read-only classification after merge');
 });
 
 test('workspace refresh uses the local Auth session instead of revalidating /user', () => {
