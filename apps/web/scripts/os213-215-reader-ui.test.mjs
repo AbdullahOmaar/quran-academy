@@ -70,3 +70,11 @@ test('lesson pages lazy-load the reader with exact session, teacher and status c
   assert.ok(app.includes("role={isAdmin?'admin':isTeacher?'teacher':'student'}"))
   assert.doesNotMatch(app, /!isAdmin&&<Suspense/)
 })
+
+test('student copy never promises live teacher following while Mushaf sync is unavailable', () => {
+  assert.match(reader, /connected \? uiText\('قراءة المعلم الآن','Teacher’s live reading'\)/)
+  assert.match(reader, /connection === 'CONNECTING' \? uiText\('جارٍ الاتصال بالمعلم','Connecting to teacher'\)/)
+  assert.match(reader, /connected \? uiText\('أنت تتابع موضع معلمك مباشرة\.' ,'You are following your teacher’s position live\.'\)/)
+  assert.match(reader, /موضع قراءة المعلم غير متاح حاليًا؛ ستظهر المتابعة المباشرة عند عودة الاتصال\./)
+  assert.match(reader, /The teacher’s reading position is unavailable right now; live following will resume when the connection returns\./)
+})
