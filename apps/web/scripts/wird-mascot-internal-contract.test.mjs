@@ -51,6 +51,20 @@ test('pose sheets are local static assets and motion is reduced-motion safe', ()
   assert.ok(!mascot.includes('<video') && !mascot.includes('http://') && !mascot.includes('https://'))
 })
 
+test('pose-sheet sprites preserve the original portrait cell ratio in every size', () => {
+  // Each 1408×1760 sheet is a 3×2 grid; one cell is about 469×880.
+  for (const rule of [
+    '.wird-mascot--teacher{width:60px;height:112px;',
+    '.wird-mascot--loading{width:40px;height:75px;',
+    '.wird-mascot--empty{width:44px;height:82px;',
+    '.wird-mascot--error{width:60px;height:112px;',
+    '.wird-mascot--achievement{width:60px;height:112px;',
+    '.wird-role-hero .wird-mascot--teacher,.wird-role-hero .wird-mascot--achievement{width:56px;height:105px}',
+    '.wird-role-hero .wird-mascot--teacher,.wird-role-hero .wird-mascot--achievement{width:48px;height:90px}'
+  ]) assert.ok(css.includes(rule), 'Missing portrait-safe sprite sizing: ' + rule)
+  assert.ok(css.includes('background-size:300% 200%'))
+})
+
 test('the mascot branch is registered for pull-request and merged live production QA', () => {
   const branch = 'feature/wird-mascot-internal-2026-12-22'
   assert.ok(workflow.includes(`head.ref == '${branch}'`))
