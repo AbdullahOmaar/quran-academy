@@ -44,3 +44,8 @@ PR: #343 — `fix(wird): owner UI/UX review batch (29 items)`
 ## Follow-up CI contract correction — 2026-12-22
 
 The first remediation passed the allowlist object explicitly into Playwright's page context as the `classification` argument. The next exact-head CI run then failed at `scripts/smoke-check.mjs:49`: the static smoke assertion still searched for the former free variable spelling `arabicClassification[text]`. This was a stale source-contract assertion, not a browser/product failure. The correction updates that smoke assertion to require the explicit `page.evaluate((classification)=>...)` bridge, both exact named classifications, and the explicit `},arabicClassification)` argument. It preserves the exact scoped brand boundary and the runtime assertion; no assertion is deleted or relaxed.
+
+
+## Second smoke-check alignment — 2026-12-22
+
+After updating the first static assertion, the same `npm run check` run reached the next assertion at `scripts/smoke-check.mjs:57`, which still searched for the old `arabicClassification[text]` spelling in both exact brand-classification checks. The runtime scanner correctly uses the explicit `classification` argument. This follow-up updates only those two source-shape expectations to the new explicit parameter name while retaining both exact strings, both named classifications, and the `.app-topbar-brand` containment assertion. No runtime condition is relaxed and no allowlist entry is added.
