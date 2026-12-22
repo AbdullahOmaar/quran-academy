@@ -252,4 +252,4 @@ body[data-theme="dark"] .teacher-assessment-alert{background:#342f22;border-colo
 @media(max-width:430px){.live-mushaf-panel{padding:14px!important}.live-mushaf-header{align-items:center}.live-mushaf-words{gap:7px;padding:10px}.live-mushaf-word{min-width:40px;font-size:1.1rem}}
 .app-shell small{font-size:12px!important}
 
-@media(min-width:1001px){.app-shell .app-main{margin:0!important}}
+.app-shell>.app-main{margin:0!important}
