@@ -49,3 +49,14 @@ The first remediation passed the allowlist object explicitly into Playwright's p
 ## Second smoke-check alignment — 2026-12-22
 
 After updating the first static assertion, the same `npm run check` run reached the next assertion at `scripts/smoke-check.mjs:57`, which still searched for the old `arabicClassification[text]` spelling in both exact brand-classification checks. The runtime scanner correctly uses the explicit `classification` argument. This follow-up updates only those two source-shape expectations to the new explicit parameter name while retaining both exact strings, both named classifications, and the `.app-topbar-brand` containment assertion. No runtime condition is relaxed and no allowlist entry is added.
+
+
+## Third CI diagnosis and consolidated correction — 2026-12-22
+
+On exact head `b918489827a80ec08c98f4bc838a24241ff18180`, both `build` (run `51149274845`) and `validate` (run `51149274887`) reached the same failing test: `WIRD-093` in `wird-093-097-localization-empty-state-contract.test.mjs:31`. The test split the source on the obsolete signature `const visibleArabic=async()=>page.evaluate(()=>{`; the audit now correctly uses `page.evaluate((classification)=>{`, so `split(...)[1]` was undefined and the test threw `Cannot read properties of undefined (reading 'split')`. This is a stale static test parser, not a detected localization defect. The fix changes only the exact source delimiter and adds explicit assertions that the scanner uses `classification[text]` and receives `arabicClassification` as the serialized `page.evaluate` argument. All scanner behavior, the two named brand classifications, and the `.app-topbar-brand` boundary remain intact.
+
+The same head's `live-production-qa` run `51149274893` completed successfully. Its recorded outcomes include `roles_390=success`, `roles_1440=success`, `role_screen_matrix=success`, `bottom_sheets=success`, `nusuk_reference_assets=success`, `nusuk_official_live_comparison=success`, and `public_plans=success`. It explicitly reports `admin_pricing_edit=owner_blocked_owner_financial_scope`; live class/Mushaf and postponement proofs remain owner-blocked because required session IDs were not supplied. The comparison workflow passing is evidence only; it is not an owner parity sign-off.
+
+The previous `live-production-qa` run on `1a30d11f` had been cancelled with zero jobs, so there was no job log or product-level failure to diagnose for that run. The subsequent run above completed and supplied the live evidence.
+
+This consolidated commit changes the WIRD-093 source-shape parser and records the evidence. It does not change application UI, drawer behavior, the allowlist, pricing permissions, the landing page, or production data.
