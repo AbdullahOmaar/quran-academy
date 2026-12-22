@@ -443,6 +443,7 @@ try{
   if(pairRows.length>1)throw new Error('Multiple startable production demo sessions already exist for this authenticated pair; refusing any further writes: '+JSON.stringify(pairRows.map(row=>row.id)));
   return pairRows[0]||null;
  })();
+ if(!reuseProbe.contextCaptured)throw new Error('Could not verify historical production demo sessions; refusing to create a new session.');
  if(!reusableSession&&reuseProbe.historicalDemoRows>0)throw new Error('A historical demo session already exists for this authenticated pair but is not startable; refusing to create a duplicate regardless of write approval. Reuse probe: '+JSON.stringify(reuseProbe));
  evidence.adminReuseProbe=reuseProbe;
  if(reusableSession){
