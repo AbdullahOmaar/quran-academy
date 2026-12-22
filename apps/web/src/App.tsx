@@ -1100,6 +1100,7 @@ function addGroup(e:FormEvent){
  {tab==='home'&&<section className="overview-compact admin-overview">
  <section className="compact-card compact-focus admin-next-session"><div className="compact-card-head"><h2>{uiText('أقرب حصة','Next class')}</h2><button className="plain-link" onClick={()=>setTab('calendar')}>{uiText('التقويم','Calendar')}</button></div>{nextAdminSession?<div className="compact-focus-line" key={nextAdminSession.id}><b>{safeClassTitle(nextAdminSession.title)}</b><span>{safeSessionText(nextAdminSession.student,'—')} · {safeSessionDay(nextAdminSession.date,uiText('التاريخ غير محدد','Date not set'))} · {safeSessionTime(nextAdminSession.time,nextAdminSession.duration,uiText('الوقت غير محدد','Time not set'),uiText('المدة غير محددة','Duration not set'),uiText('دقيقة','min'))}</span></div>:<small>{uiText('لا توجد حصة جارية أو قادمة.','No current or upcoming class.')}</small>}</section>
  <header className="compact-heading"><div><span className="eyebrow">{uiText('إدارة الأكاديمية','Academy administration')}</span><h1>{uiText('نظرة عامة','Overview')}</h1><p>{uiText('ملخص سريع للأكاديمية.','A quick academy summary.')}</p></div></header>
+ <WirdRoleHero role="admin"/>
  <Button onClick={()=>setTab('people')}><Plus size={17}/>{uiText('إضافة طالب أو معلم','Add a student or teacher')}</Button>
  <section className="admin-global-search" aria-label={uiText('البحث العام في الأكاديمية','Academy global search')}>
   <label htmlFor="admin-global-search-input"><Search size={18}/>{uiText('بحث عام','Global search')}</label>
