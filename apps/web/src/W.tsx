@@ -1,6 +1,7 @@
 import { readLanguage } from './i18n'
 import { formatLocaleDigits } from './lib/formatters'
 import { getDailyWirdBuckets } from './lib/daily-wird.js'
+import { WirdMascot } from './WirdMascotSlot'
 import type { WirdEntry } from './lib/academy-model'
 
 export default function DailyWirdCard({ entries }: { entries: WirdEntry[] }) {
@@ -31,11 +32,12 @@ export default function DailyWirdCard({ entries }: { entries: WirdEntry[] }) {
       })}
     </div>
     {!hasApprovedEntries && (
-      <p className="daily-wird-empty">
-        {english
+      <div className="daily-wird-empty" role="status">
+        <WirdMascot variant="empty"/>
+        <span>{english
           ? 'Your approved Wird records will appear here after your teacher reviews them.'
-          : 'هتظهر سجلات الورد هنا بعد اعتماد المعلم لها.'}
-      </p>
+          : 'هتظهر سجلات الورد هنا بعد اعتماد المعلم لها.'}</span>
+      </div>
     )}
   </section>
 }

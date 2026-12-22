@@ -1,21 +1,24 @@
 .wird-mascot{display:inline-block;flex:0 0 auto;width:112px;height:112px;background-repeat:no-repeat;background-position:0 0;background-size:300% 200%;transform-origin:50% 82%;contain:paint}
 .wird-mascot--student{width:104px;height:128px;background-image:url('./assets/mascot/wird-mascot-approved.webp');background-size:contain;background-position:center;background-repeat:no-repeat}
-.wird-mascot--teacher{background-image:url('./assets/mascot/wird-mascot-poses-2.webp');background-position:0 0}
-.wird-mascot--loading{width:76px;height:76px;background-image:url('./assets/mascot/wird-mascot-poses-1.webp');background-position:50% 100%;animation:wird-mascot-float 1.65s ease-in-out infinite}
-.wird-mascot--empty{width:92px;height:82px;background-image:url('./assets/mascot/wird-mascot-poses-1.webp');background-position:0 100%}
-.wird-mascot--error{background-image:url('./assets/mascot/wird-mascot-poses-2.webp');background-position:0 100%}
-.wird-mascot--achievement{background-image:url('./assets/mascot/wird-mascot-poses-2.webp');background-position:50% 100%}
-.wird-role-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;min-height:116px;padding:10px 18px 8px 12px;border:1px solid #e8e2d8;border-radius:16px;background:linear-gradient(105deg,#fffefa 0%,#f7f5f0 100%);overflow:hidden}
-.wird-role-hero-copy{min-width:0;display:grid;gap:6px}
+.wird-mascot--teacher{width:60px;height:112px;background-image:url('./assets/mascot/wird-mascot-poses-2.webp');background-position:0 0}
+.wird-mascot--loading{width:64px;height:120px;background-image:url('./assets/mascot/wird-mascot-poses-1.webp');background-position:50% 100%;animation:wird-mascot-float 1.65s ease-in-out infinite}
+.wird-mascot--empty{width:64px;height:120px;background-image:url('./assets/mascot/wird-mascot-poses-1.webp');background-position:0 100%}
+.wird-mascot--error{width:60px;height:112px;background-image:url('./assets/mascot/wird-mascot-poses-2.webp');background-position:0 100%}
+.wird-mascot--achievement{width:60px;height:112px;background-image:url('./assets/mascot/wird-mascot-poses-2.webp');background-position:50% 100%}
+.wird-role-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;min-width:0;min-height:190px;padding:14px 24px 12px 18px;border:1px solid #e8e2d8;border-radius:16px;background:linear-gradient(105deg,#fffefa 0%,#f7f5f0 100%);overflow:hidden;isolation:isolate}
+.wird-role-hero-copy{min-width:0;max-width:68%;display:grid;gap:8px}
 .wird-role-hero-copy strong{font-size:clamp(15px,2.1vw,18px);line-height:1.45;color:#193d3b}
 .wird-role-hero-copy span{font-size:12px;line-height:1.6;color:#71827a}
-.wird-role-hero .wird-mascot{width:96px;height:104px;margin-block:-5px;filter:drop-shadow(0 5px 4px #193d3b12)}
-.wird-role-hero--teacher .wird-mascot{width:112px;height:104px}
+.wird-role-hero .wird-mascot{width:176px;height:190px;margin-block:-8px;mix-blend-mode:normal;filter:drop-shadow(0 5px 4px #193d3b12)}
+.wird-role-hero .wird-mascot--student{width:176px;height:190px}
+.wird-role-hero .wird-mascot--teacher,.wird-role-hero .wird-mascot--achievement{width:88px;height:165px}
+/* Pose sheets are 3×2 grids of 469×880 cells; sprite boxes must keep that portrait ratio. */
+.wird-role-hero .wird-mascot--teacher,.wird-role-hero .wird-mascot--achievement{width:88px;height:165px}
 body[data-theme="dark"] .wird-role-hero{background:linear-gradient(105deg,#202b2a,#182722);border-color:#344b42}
 body[data-theme="dark"] .wird-role-hero-copy strong{color:#e5eee8}
 body[data-theme="dark"] .wird-role-hero-copy span{color:#a7b9af}
 .empty .wird-mascot{display:block;margin:0 auto 8px}
 .workspace-state .wird-mascot{margin-inline:auto}
 @keyframes wird-mascot-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
-@media(max-width:720px){.wird-role-hero{min-height:102px;padding:8px 12px 7px 8px;border-radius:13px}.wird-role-hero .wird-mascot{width:82px;height:90px}.wird-role-hero--teacher .wird-mascot{width:96px;height:90px}.wird-role-hero-copy strong{font-size:15px}.wird-role-hero-copy span{font-size:12px}.wird-mascot--empty{width:82px;height:74px}}
+@media(max-width:720px){.wird-role-hero{min-height:158px;padding:10px 14px 9px 10px;gap:12px;border-radius:13px}.wird-role-hero-copy{max-width:64%;gap:7px}.wird-role-hero .wird-mascot,.wird-role-hero .wird-mascot--student{width:142px;height:154px}.wird-role-hero .wird-mascot--teacher,.wird-role-hero .wird-mascot--achievement{width:68px;height:128px}.wird-role-hero-copy strong{font-size:15px}.wird-role-hero-copy span{font-size:12px}.wird-mascot--loading,.wird-mascot--empty{width:56px;height:105px}}
 @media(prefers-reduced-motion:reduce){.wird-mascot{animation:none!important;transition:none!important;transform:none!important}}
