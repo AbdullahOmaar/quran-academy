@@ -376,7 +376,7 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
       <header className="live-mushaf-header">
         <div>
           <p className="live-mushaf-kicker">وِرد · {uiText('مصحف المدينة النبوية','Madinah Mushaf')} · {uiText('رواية حفص','Hafs narration')}</p>
-          <h2>{role === 'teacher' ? uiText('اختر موضع القراءة','Select the reading position') : role === 'admin' ? uiText('معاينة المصحف — قراءة فقط','Mushaf preview — read only') : uiText('قراءة المعلم الآن','Teacher’s current reading')}</h2>
+          <h2>{role === 'teacher' ? uiText('اختر موضع القراءة','Select the reading position') : role === 'admin' ? uiText('معاينة المصحف — قراءة فقط','Mushaf preview — read only') : connected ? uiText('قراءة المعلم الآن','Teacher’s live reading') : connection === 'CONNECTING' ? uiText('جارٍ الاتصال بالمعلم','Connecting to teacher') : uiText('تصفح المصحف','Browse the Mushaf')}</h2>
         </div>
         <span className={connected ? 'live-mushaf-connection is-connected' : 'live-mushaf-connection'}>{statusLabel}</span>
       </header>
@@ -385,7 +385,7 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
         <span aria-live="polite">{uiText('صفحة','Page')} {pageNumber} / 604</span>
         <button type="button" disabled={!canNavigatePages || pageNumber >= 604 || loadingPage} onClick={() => void turnPage(1)}>{uiText('التالية','Next')}</button>
       </nav>
-      {role !== 'teacher' && <p className="live-mushaf-current" aria-live="polite">{role === 'admin' ? uiText('معاينة إدارية للموضع المحفوظ.','Admin preview of the saved reading position.') : uiText('أنت تتابع موضع معلمك مباشرة.','You are following your teacher’s position live.')}{currentWordText ? ` ${currentWordText}` : ''}</p>}
+      {role !== 'teacher' && <p className="live-mushaf-current" aria-live="polite">{role === 'admin' ? uiText('معاينة إدارية للموضع المحفوظ.','Admin preview of the saved reading position.') : connected ? uiText('أنت تتابع موضع معلمك مباشرة.','You are following your teacher’s position live.') : connection === 'CONNECTING' ? uiText('جارٍ الاتصال بموضع قراءة المعلم…','Connecting to the teacher’s reading position…') : uiText('موضع قراءة المعلم غير متاح حاليًا؛ ستظهر المتابعة المباشرة عند عودة الاتصال.','The teacher’s reading position is unavailable right now; live following will resume when the connection returns.')}{currentWordText ? ` ${currentWordText}` : ''}</p>}
       <div className="live-mushaf-canvas-stage" ref={stageRef} data-page={pageNumber} role="group" tabIndex={0} aria-label={uiText(`صفحة المصحف ${pageNumber} برواية حفص`, `Hafs Mushaf page ${pageNumber}`)} aria-describedby="live-mushaf-keyboard-help" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home End Enter Space" onKeyDown={onCanvasKeyDown}>
         <canvas ref={canvasRef} role="img" data-page-number={pageNumber} data-selected-word-id={selectedWordId} aria-label={uiText(`صفحة المصحف ${pageNumber} برواية حفص`,`Hafs Mushaf page ${pageNumber}`)} onPointerDown={onCanvasPointerDown} />
         {(!pageLoaded || loadingPage) && <div className="live-mushaf-loading" role="status">{uiText('جارٍ تحميل الصفحة…','Loading page…')}</div>}
