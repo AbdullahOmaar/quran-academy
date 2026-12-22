@@ -1,3 +1,4 @@
+/* Owner UI/UX order: language changes only after an explicit Arabic/English selection. */
 import { readFileSync, existsSync } from 'node:fs'
 import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
