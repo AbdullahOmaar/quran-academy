@@ -68,7 +68,7 @@ test('bottom navigation gives the active destination restrained motion and respe
 
 
 test('this UI/UX review branch is registered for PR and post-merge live production QA', () => {
-  const branch = 'review/uiux-hero-navigation-2026-12-22';
+  const branch = 'review/nusuk-official-assets-internal-uiux-2026-12-22';
   assert.ok(qaWorkflow.includes(`head.ref == '${branch}'`), 'PR live-production-qa gate includes this branch');
   assert.ok(qaWorkflow.includes(`[ "$PR_HEAD_REF" = "${branch}" ]`), 'branch is classified as read-only UI/UX-only');
   assert.ok(qaWorkflow.includes(`.head.ref == "${branch}"`), 'merged PR is recognized by post-deploy QA');
@@ -116,4 +116,18 @@ test('light internal surfaces use the neutral Nusuk palette while dark mode rema
   assert.ok(themeCss.includes('--wird-page:#1a1d22'));
   assert.ok(themeCss.includes('--card-bg:#23262b'));
   assert.doesNotMatch(themeCss, /#feedcd|#ffefd1|#eadfcd/);
+});
+
+
+test('Nusuk comparison baseline accepts official store assets only and counts written outputs', () => {
+  const capture = read('./capture-nusuk-reference-assets.mjs');
+  const comparison = read('./compare-nusuk-official-live-390.mjs');
+  assert.match(capture, /Apple App Store/);
+  assert.match(capture, /Google Play/);
+  assert.doesNotMatch(capture, /Michele Sabty|Jorge Rabasco|michele-|jorge-/i);
+  assert.match(comparison, /official_app_store_and_google_play_assets_only/);
+  assert.match(comparison, /comparisonCount:verified\.length/);
+  assert.match(comparison, /verified\.length!==4/);
+  assert.doesNotMatch(comparison, /michele-|jorge-|case-study/i);
+  assert.match(comparison, /parityStatus:'not_signed_off'/);
 });
