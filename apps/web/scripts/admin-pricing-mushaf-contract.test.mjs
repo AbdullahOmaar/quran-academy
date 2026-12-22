@@ -282,16 +282,22 @@ test('Nusuk role visual matrix audits both themes, every role route, and readabl
 });
 
 
-test('Nusuk source comparison captures original case-study assets unchanged',()=>{
+test('Nusuk source comparison captures official store assets and contact sheet only',()=>{
  const capture=readFileSync(new URL('capture-nusuk-reference-assets.mjs',import.meta.url),'utf8');
- assert.match(capture,/jorgerabasco\.es\/work\/nusuk/);
- assert.match(capture,/michelesabty\.com\/work-nusuk/);
- assert.match(capture,/jorge-screen-02/);
- assert.match(capture,/michele-01/);
+ assert.match(capture,/Apple App Store/);
+ assert.match(capture,/Google Play/);
  assert.match(capture,/apps\.apple\.com\/us\/app\/nusuk/);
  assert.match(capture,/play\.google\.com\/store\/apps\/details\?id=com\.moh\.nusukapp/);
  assert.match(capture,/app-store-01-home/);
  assert.match(capture,/google-play-01/);
+ assert.match(capture,/sourcePolicy:'official_app_store_and_google_play_assets_only'/);
+ assert.match(capture,/sha256/);
+ assert.doesNotMatch(capture,/jorge|michele|case-study/i);
+ const comparison=readFileSync(new URL('compare-nusuk-official-live-390.mjs',import.meta.url),'utf8');
+ assert.match(comparison,/comparisonCount:verified\.length/);
+ assert.match(comparison,/verified\.length!==4/);
+ assert.match(comparison,/parityStatus:'not_signed_off'/);
+ assert.doesNotMatch(comparison,/jorge|michele|case-study/i);
  const matrix=readFileSync(new URL('live-nusuk-theme-matrix.mjs',import.meta.url),'utf8');
  assert.match(matrix,/baselineOrigin/);
  assert.match(matrix,/candidateOrigin/);
@@ -300,7 +306,7 @@ test('Nusuk source comparison captures original case-study assets unchanged',()=
  assert.match(matrix,/geometry/);
 
  assert.match(capture,/nusuk-reference-contact-sheet-1440\.png/);
- assert.match(productionLiveWorkflow,/Capture original Nusuk case-study assets for direct visual comparison/);
+ assert.match(productionLiveWorkflow,/Capture official Nusuk App Store and Google Play assets for direct visual comparison/);
  assert.match(productionLiveWorkflow,/outcomes\.nusuk_reference_assets === 'success'/);
  assert.match(productionLiveWorkflow,/apps\/web\/artifacts\/nusuk-reference-comparison\//);
 });
