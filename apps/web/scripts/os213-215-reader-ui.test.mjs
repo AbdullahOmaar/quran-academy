@@ -72,9 +72,9 @@ test('lesson pages lazy-load the reader with exact session, teacher and status c
 })
 
 test('student copy never promises live teacher following while Mushaf sync is unavailable', () => {
-  assert.match(reader, /connected \? uiText\('قراءة المعلم الآن','Teacher’s live reading'\)/)
-  assert.match(reader, /connection === 'CONNECTING' \? uiText\('جارٍ الاتصال بالمعلم','Connecting to teacher'\)/)
-  assert.match(reader, /connected \? uiText\('أنت تتابع موضع معلمك مباشرة\.' ,'You are following your teacher’s position live\.'\)/)
-  assert.match(reader, /موضع قراءة المعلم غير متاح حاليًا؛ ستظهر المتابعة المباشرة عند عودة الاتصال\./)
-  assert.match(reader, /The teacher’s reading position is unavailable right now; live following will resume when the connection returns\./)
+  assert.ok(reader.includes("connected ? uiText('قراءة المعلم الآن','Teacher’s live reading')"))
+  assert.ok(reader.includes("connection === 'CONNECTING' ? uiText('جارٍ الاتصال بالمعلم','Connecting to teacher')"))
+  assert.ok(reader.includes("connected ? uiText('أنت تتابع موضع معلمك مباشرة.','You are following your teacher’s position live.')"))
+  assert.ok(reader.includes('موضع قراءة المعلم غير متاح حاليًا؛ ستظهر المتابعة المباشرة عند عودة الاتصال.'))
+  assert.ok(reader.includes('The teacher’s reading position is unavailable right now; live following will resume when the connection returns.'))
 })
