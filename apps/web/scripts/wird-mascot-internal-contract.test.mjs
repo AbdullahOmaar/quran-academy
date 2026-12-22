@@ -86,10 +86,10 @@ test('the zero-count Today’s Wird card shows the approved empty mascot pose', 
 test('daily Wird empty-state theme selectors use real CSS line breaks', () => {
   assert.ok(!nusukTheme.includes('\\n#root .app-shell .daily-wird-empty'), 'literal backslash-n must not join CSS selectors')
   for (const rule of [
-    '\\n#root .app-shell .daily-wird-empty{display:flex!important;align-items:center!important;gap:12px!important}',
-    '\\n#root .app-shell .daily-wird-empty .wird-mascot{flex:0 0 48px!important;width:48px!important;height:90px!important;margin:0!important}',
-    '\\n#root .app-shell .daily-wird-empty>span{min-width:0;flex:1 1 auto}'
-  ]) assert.ok(nusukTheme.includes(rule.replace('\\n','\\n')), 'Missing selector on its own CSS line: ' + rule)
+    '\n#root .app-shell .daily-wird-empty{display:flex!important;align-items:center!important;gap:12px!important}',
+    '\n#root .app-shell .daily-wird-empty .wird-mascot{flex:0 0 48px!important;width:48px!important;height:90px!important;margin:0!important}',
+    '\n#root .app-shell .daily-wird-empty>span{min-width:0;flex:1 1 auto}'
+  ]) assert.ok(nusukTheme.includes(rule), 'Missing selector on its own CSS line: ' + rule)
 })
 
 test('the mascot branch is registered for pull-request and merged live production QA', () => {
