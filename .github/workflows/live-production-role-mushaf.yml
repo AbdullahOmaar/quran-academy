@@ -351,7 +351,6 @@ jobs:
       - name: Evaluate independent live evidence outcomes
         if: always()
         env:
-          UI_UX_ONLY: ${{ steps.batch_mode.outputs.ui_ux_only }}
           EVENT_NAME: ${{ github.event_name }}
           PR_PREVIEW_OUTCOME: ${{ steps.pr_preview.outcome }}
           ROLE_390_OUTCOME: ${{ steps.roles_390.outcome }}
