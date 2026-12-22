@@ -9,6 +9,7 @@ const sheetCss = read('../src/bottom-sheet-standard.css');
 const chatCss = read('../src/styles/01-calendar-and-operations.css');
 const socialCss = read('../src/styles/04-social-learning-and-bottom-sheets.css');
 const themeCss = read('../public/internal-nusuk-theme.css');
+const qaWorkflow = read('../../../.github/workflows/live-production-role-mushaf.yml');
 
 test('every authenticated role shares the single three-control, date-free app bar', () => {
   const start = app.indexOf('<header className="app-topbar">');
@@ -61,4 +62,12 @@ test('bottom navigation gives the active destination restrained motion and respe
   assert.ok(themeCss.includes('.mobile-bottom-nav a.selected svg{\n transform:translateY(-2px);'));
   assert.ok(themeCss.includes('@media(prefers-reduced-motion:reduce)'));
   assert.ok(themeCss.includes('transition:none!important;\n  transform:none!important;'));
+});
+
+
+test('this UI/UX review branch is registered for PR and post-merge live production QA', () => {
+  const branch = 'review/uiux-hero-navigation-2026-12-22';
+  assert.ok(qaWorkflow.includes(`head.ref == '${branch}'`), 'PR live-production-qa gate includes this branch');
+  assert.ok(qaWorkflow.includes(`[ "$PR_HEAD_REF" = "${branch}" ]`), 'branch is classified as read-only UI/UX-only');
+  assert.ok(qaWorkflow.includes(`.head.ref == "${branch}"`), 'merged PR is recognized by post-deploy QA');
 });
