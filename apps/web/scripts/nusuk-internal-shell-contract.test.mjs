@@ -11,6 +11,8 @@ const socialCss = read('../src/styles/04-social-learning-and-bottom-sheets.css')
 const themeCss = read('../public/internal-nusuk-theme.css');
 const qaWorkflow = read('../../../.github/workflows/live-production-role-mushaf.yml');
 const liveDemoScript = read('./live-filled-demo-390.mjs');
+const nusukThemeMatrix = read('./live-nusuk-theme-matrix.mjs');
+const officialNusukComparison = read('./compare-nusuk-official-live-390.mjs');
 
 test('every authenticated role shares the single three-control, date-free app bar', () => {
   const start = app.indexOf('<header className="app-topbar">');
@@ -130,4 +132,15 @@ test('Nusuk comparison baseline accepts official store assets only and counts wr
   assert.match(comparison, /verified\.length!==4/);
   assert.doesNotMatch(comparison, /michele-|jorge-|case-study/i);
   assert.match(comparison, /parityStatus:'not_signed_off'/);
+});
+
+
+test('UI/UX screenshot capture delegates the only four comparisons to official store assets without parity signoff', () => {
+  assert.ok(nusukThemeMatrix.includes("process.env.UI_UX_ONLY!=='true'"), 'UI/UX-only capture skips the retired synthetic-reference comparison');
+  assert.ok(nusukThemeMatrix.includes("officialComparisonDelegated:process.env.UI_UX_ONLY==='true'"));
+  assert.ok(nusukThemeMatrix.includes("parityStatus:process.env.UI_UX_ONLY==='true'?'not_signed_off'"));
+  assert.ok(officialNusukComparison.includes("sourcePolicy:'official_app_store_and_google_play_assets_only'"));
+  assert.ok(officialNusukComparison.includes('comparisonCount:verified.length'));
+  assert.ok(qaWorkflow.includes('UI_UX_ONLY: ${{ steps.batch_mode.outputs.ui_ux_only }}'));
+  assert.ok(qaWorkflow.includes("steps.nusuk_theme_matrix.outcome == 'success'"));
 });
