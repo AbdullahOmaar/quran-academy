@@ -16,7 +16,9 @@ try{
  for(const role of roles){
   for(const theme of themes){
    const reference=path.join(referenceDir,'nusuk-reference-'+theme+'-390.png');
-   const candidate=path.join(liveDir,'baseline-'+role+'-'+theme+'-390-00-viewport.png');
+   const previewCandidate=path.join(liveDir,'candidate-'+role+'-'+theme+'-390-00-viewport.png');
+   const deployedCandidate=path.join(liveDir,'baseline-'+role+'-'+theme+'-390-00-viewport.png');
+   const candidate=fs.existsSync(previewCandidate)?previewCandidate:deployedCandidate;
    for(const file of [reference,candidate]){
     if(!fs.existsSync(file))throw new Error('Required visual evidence is missing: '+path.relative(process.cwd(),file));
    }
@@ -38,7 +40,7 @@ try{
    const file=role+'-'+theme+'-390-nusuk-vs-wird.png';
    await page.screenshot({path:path.join(out,file),fullPage:true});
    await page.close();
-   comparisons.push({role,theme,viewport:{width:390,height:844},reference:{file:path.relative(process.cwd(),reference),source:'Michele Sabty Nusuk case-study screen crop; original light home / final dark UI'},candidate:{file:path.relative(process.cwd(),candidate),source:'authenticated live Wird role screen; captured on production origin with the selected theme'},comparison:file});
+   comparisons.push({role,theme,viewport:{width:390,height:844},reference:{file:path.relative(process.cwd(),reference),source:'Michele Sabty Nusuk case-study screen crop; original light home / final dark UI'},candidate:{file:path.relative(process.cwd(),candidate),source: candidate===previewCandidate ? 'authenticated PR candidate preview at 390px' : 'authenticated deployed live Wird at 390px'},comparison:file});
   }
  }
  if(comparisons.length===0)throw new Error('No Nusuk-to-Wird comparisons were produced.');
