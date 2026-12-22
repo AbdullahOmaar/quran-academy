@@ -151,6 +151,18 @@ test('production demo lifecycle writes require explicit owner opt-in and reject 
   assert.ok(workflow.includes('.head.ref == "fix/wird-production-demo-session-write-guard-2026-12-23"'), 'post-deploy proof must preserve read-only classification after merge');
 });
 
+test('live postponement proof is owner-gated and idempotent across workflow retries', () => {
+  assert.ok(postponement.includes("process.env.LIVE_DEMO_ALLOW_PRODUCTION_WRITES?.trim() === 'true'"));
+  assert.ok(postponement.includes("...(!productionWritesAllowed ? ['LIVE_DEMO_ALLOW_PRODUCTION_WRITES'] : [])"));
+  assert.ok(postponement.indexOf('if (missing.length)') < postponement.indexOf('await chromium.launch()'),
+    'missing owner approval must block before a browser or production RPC is opened');
+  assert.ok(postponement.includes("marker = 'LIVE-CI-POSTPONEMENT-v1'"));
+  assert.ok(postponement.includes("const date = '2099-01-01'"), 'request payload must remain stable across reruns');
+  assert.ok(postponement.includes('body.p_client_request_key = stableRequestKey'));
+  assert.ok(postponement.includes("persisted.status === 'rejected'"), 'an already rejected request must be read and reused, never re-created or re-decided');
+  assert.ok(filledDemoWorkflow.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES }}'));
+});
+
 test('workspace refresh uses the local Auth session instead of revalidating /user', () => {
   const snapshotStart = syncClient.indexOf('export async function loadAcademyWorkspaceSnapshot');
   const snapshotEnd = syncClient.indexOf('export type AcademyProfileSocial', snapshotStart);
