@@ -133,8 +133,9 @@ async function validateMetrics(metrics,theme,viewport,role,site){
  if(viewport.width===390&&!metrics.navVisible)throw new Error('Persistent bottom navigation missing in '+theme+' theme.');
  // The baseline is intentionally the pre-redesign production UI. Apply new Nusuk
  // acceptance targets to the candidate only; baseline remains the measured comparator.
+ // The light candidate uses the neutral near-white surface sampled from the official Nusuk reference, not the legacy cream production baseline.
  if(site==='candidate'){
-  const expectedShell=theme==='dark'?'rgb(26, 29, 34)':'rgb(254, 237, 205)';
+  const expectedShell=theme==='dark'?'rgb(26, 29, 34)':'rgb(253, 253, 253)';
   if(metrics.shellBackground!==expectedShell)throw new Error('Nusuk shell surface mismatch: '+JSON.stringify({item,expectedShell}));
   if(metrics.topbarBackground!=='rgb(26, 29, 34)'||metrics.topbarHasDateTime||(viewport.width===390&&metrics.selectedNavColor&&(metrics.selectedNavContrast<4.5||metrics.selectedNavLabelContrast<4.5)))throw new Error('Nusuk app bar / selected navigation contrast mismatch: '+JSON.stringify(item));
   if(viewport.width===390&&metrics.selectedNavLabelColor&&metrics.selectedNavLabelColor!==(theme==='dark'?'rgb(208, 170, 118)':'rgb(116, 86, 47)'))throw new Error('Nusuk selected navigation label color mismatch: '+JSON.stringify(item));
