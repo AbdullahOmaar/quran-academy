@@ -34,7 +34,7 @@ test('English LTR anchors the desktop drawer to the left and slides it in from t
   assert.ok(styles.includes(':root[dir="ltr"] #academy-drawer.sidebar{'))
   assert.ok(styles.includes('left:0!important;'))
   assert.ok(styles.includes('transform:translate3d(-110%,0,0)!important;'))
-  assert.ok(designSystem.includes('.app-shell>.app-main{width:100%!important;margin:0!important;'))
+  assert.match(designSystem, /\.app-shell>\.app-main\s*\{(?=[^}]*width:100%!important)(?=[^}]*margin:0!important)[^}]*\}/s)
   assert.doesNotMatch(designSystem, /\.app-shell>\.app-main\s*\{[^}]*margin:\s*0\s+255px/)
   assert.doesNotMatch(designSystem, /\.app-shell>\.app-main\{margin-right:225px!important/)
   assert.doesNotMatch(designSystem, /@media\(min-width:1051px\)\{html\[dir="ltr"\] \.app-main\{margin-left:255px\}\}/)
