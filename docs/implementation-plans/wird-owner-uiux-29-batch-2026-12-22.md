@@ -157,3 +157,8 @@ The first PR event showed the live production QA job as `skipped` because this n
 
 
 The first exact-head build exposed a 566-byte compressed CSS budget overage from additive overrides. The follow-up reduces the CSS by reusing the existing notification surface and removes the extra shell override block; this is intended to preserve the 40,650-byte initial CSS gzip budget rather than raising it.
+
+
+## CI diagnosis and correction — 2026-12-22 18:02 EET follow-up
+
+The exact-head run for `2af5904346ebb6d13d5043a5f825a6ddd2cbe763` completed `vite build` successfully; the initial bundle budget was within limits (JS gzip 203.42 KB / 210 KB, CSS gzip 39.68 KB / 40.65 KB). Both `npm run check` and the live validation job failed at the same `scripts/smoke-check.mjs:40` assertion: the admin drawer must render `<ReleaseHealth enabled={user.role==='admin'}/>` inside the drawer and the component must remain static (not fixed). The prior change removed the component entirely, violating the existing invariant. Correction: restore the component inside the drawer, reduce it to a public-safe “Application available / التطبيق متاح” status, and remove version, SHA, and backend diagnostic output. The focused owner shell test now asserts this exact behavior. This is a test-contract correction, not a waiver; next exact-head CI is required.
