@@ -52,3 +52,9 @@ npm run check، npm run build، CI كامل على رأس PR الحالي. ال�
 - أول خطوة فاشلة: `Audit every visible student, teacher and admin route at 390px and 1440px`؛ اللوج انتهى بـ`page.waitForFunction: Timeout 5000ms exceeded` في `captureOpenDrawer` عند السطر 115 بعد لقطة درج المعلم.
 - السبب المحدد: الإغلاق الفعلي في المسارين `captureOpenDrawer` و`routesFor` يتم عبر `#academy-drawer .close-side`، بينما التغيير السابق لمس `button.sidebar-scrim` فقط، وهو ليس عنصر الإغلاق المستخدم في هذين المسارين.
 - الإصلاح: استخدام `click({ force: true })` على زر الإغلاق نفسه في المسارين، مع الإبقاء على انتظار صريح يثبت اختفاء حالة `sidebar.open`؛ وتحديث smoke-check ليُلزم كلا المسارين بهذا السلوك. هذا تعديل في الاختبار فقط ولا يغير واجهة المنتج ولا يتجاوز فحوص المسارات.
+
+
+## تصحيح فشل التحقق المحلي على الرأس ba149966
+- بعد تعديل حارس smoke-check، فشل `npm run check` في السطر 43 من `scripts/smoke-check.mjs` بسبب قوس زائد في استدعاء `assert.ok`، قبل تنفيذ بقية الاختبارات.
+- أصلحت صياغة الاستدعاء فقط مع الإبقاء على الشرط الصارم: موضعا إغلاق الدرج يجب أن يستخدما `click({ force: true })`، ويجب أن يوجد تحققان على الأقل من اختفاء `#academy-drawer.sidebar.open`.
+- لا تغيير في واجهة المنتج أو بيانات الإنتاج؛ سيعاد CI على الرأس الجديد وحده.
