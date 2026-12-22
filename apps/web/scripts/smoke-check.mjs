@@ -12,7 +12,7 @@ const formatters=readFileSync('src/lib/formatters.ts','utf8')
 const academyModel=readFileSync('src/lib/academy-model.ts','utf8')
 const academyDemoData=readFileSync('src/lib/academy-demo-data.ts','utf8')
 const roleNavigation=readFileSync('src/lib/role-navigation.ts','utf8')
-const app=readFileSync('src/App.tsx','utf8')+'\n'+readFileSync('src/components/LanguagePicker.tsx','utf8')+'\n'+readFileSync('src/components/InternalBrand.tsx','utf8')+'\n'+academyModel+'\n'+academyDemoData+'\n'+formatters
+const app=readFileSync('src/App.tsx','utf8')+'\n'+readFileSync('src/components/LanguagePicker.tsx','utf8')+'\n'+readFileSync('src/components/InternalBrand.tsx','utf8')+'\n'+readFileSync('src/components/NotificationPopover.tsx','utf8')+'\n'+academyModel+'\n'+academyDemoData+'\n'+formatters
 const liveReadiness=readFileSync('scripts/live-production-readiness.mjs','utf8')
 const syncAuth=readFileSync('src/lib/sync.tsx','utf8')
 assert.ok(app.includes('async function enterQuickAccess') && app.includes('await clearAcademySessionForLocalDemo()') && syncAuth.includes('supabase.auth.signOut()') && syncAuth.includes('supabase.auth.getSession()') && app.includes("endsWith('@ward.demo'"),'Quick access must clear any real academy session and open only isolated local fixture identities.')
