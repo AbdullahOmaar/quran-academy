@@ -111,3 +111,11 @@ The 390px reference captures were opened side-by-side after the cascade plan was
 - The palette should align more closely with the captured Nusuk light/dark surfaces without copying Nusuk assets or replacing Wird's information architecture.
 - This is a visual correction only; no new feature, public landing change, pricing change, database change, or runtime data mutation.
 - Keep the result labeled “closer to the reference”; owner review is still required before any Nusuk parity approval.
+
+
+## Execution log — corrections now present on the review branch (2026-12-22)
+- Regression test was first observed red at `c331e56f`: it correctly rejected the absent full-width overlay-shell rule.
+- `51e29888`: removed the 255px/225px content gutter from the final-loaded design system and duplicate English LTR rules.
+- `f4365787` test run exposed the legacy smoke-check expectation that still required the old 255px rail; `999ca004` updates that assertion to the overlay contract.
+- `89523384`: aligned light-mode page/card/navigation surfaces to the neutral white palette from the captured Nusuk reference while preserving the existing charcoal dark theme and academy-owned hero image.
+- Final acceptance applies only to the newest branch head after all corresponding CI, screenshot artifacts, live deployment and live bundle verification complete. Older run results do not certify later commits.
