@@ -155,24 +155,75 @@ for(const viewport of viewports){
     await page.waitForFunction(el=>Boolean(el?.isConnected&&!el.open),sheetHandle,{timeout:4000});
    }
   }
+  if(role.key==='admin'){
+    await navigateWithinAuthenticatedApp(page,'/admin?tab=plans');
+    const plansRoot=page.locator('.plans-admin');
+    await plansRoot.locator('.plan-grid .plan-card').first().waitFor({state:'visible',timeout:15000});
+    if(authenticationModes.admin==='authenticated_supabase'){
+      const editButton=plansRoot.locator('.plan-grid .plan-card').first().getByRole('button',{name:/تعديل الباقة|Edit plan/i});
+      await editButton.waitFor({state:'visible',timeout:8000});
+      await editButton.click();
+      const planSheet=plansRoot.locator('details.form-disclosure[data-os223-presentation="sheet"][open]');
+      await planSheet.waitFor({state:'visible',timeout:8000});
+      const planSheetHandle=await planSheet.elementHandle();
+      await page.waitForFunction(el=>Boolean(el?.isConnected&&el.open&&el.dataset.os223Presentation==='sheet'),planSheetHandle,{timeout:8000});
+      await page.waitForFunction(el=>Boolean(el?.isConnected&&el.getAnimations({subtree:true}).every(animation=>animation.playState!=='running')),planSheetHandle,{timeout:8000});
+      const metrics=await planSheet.evaluate(el=>{
+       const form=el.querySelector(':scope > form.plan-editor'),fr=form?.getBoundingClientRect(),nr=document.querySelector('.mobile-bottom-nav')?.getBoundingClientRect();
+       const nav=document.querySelector('.mobile-bottom-nav'),style=form?getComputedStyle(form):null;
+       return {presentation:el.dataset.os223Presentation,open:el.open,position:getComputedStyle(el).position,
+        form:fr?{left:fr.left,right:fr.right,bottom:fr.bottom,scrollHeight:form.scrollHeight,clientHeight:form.clientHeight,overflowY:style.overflowY}:null,
+        nav:{visible:Boolean(nav&&getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden'),top:nr?.top,bottom:nr?.bottom},
+        viewport:{width:innerWidth,height:innerHeight}};
+      });
+      if(metrics.presentation!=='sheet'||!metrics.open||metrics.position!=='fixed'||!metrics.form||
+         !['auto','scroll'].includes(metrics.form.overflowY)||metrics.form.left<0||metrics.form.right>viewport.width+1)
+        throw new Error('Admin plan editor must be a fixed internally scrollable Bottom Sheet: '+JSON.stringify(metrics));
+      if(viewport.width===390&&(!metrics.nav.visible||metrics.form.bottom>metrics.nav.top-2))
+        throw new Error('Admin plan editor Bottom Sheet must preserve the visible bottom navigation: '+JSON.stringify(metrics));
+      const filename='admin-plan-editor-sheet-'+viewport.name+'.png';
+      await page.screenshot({path:path.join(out,filename),fullPage:false});
+      evidence.push({role:'admin',route:'/admin?tab=plans',title:'Admin plan editor Bottom Sheet',authentication:'authenticated_supabase',viewport:viewport.name,screenshot:filename,...metrics});
+      await planSheet.locator(':scope > summary').click();
+      await page.waitForFunction(el=>Boolean(el?.isConnected&&!el.open),planSheetHandle,{timeout:4000});
+    }else{
+      const demoMetrics=await plansRoot.evaluate(root=>{
+       const cards=[...root.querySelectorAll('.plan-card')];
+       const prices=cards.map(card=>card.querySelector('.plan-price')?.textContent?.trim()||'');
+       const editActions=cards.flatMap(card=>[...card.querySelectorAll('button')]).filter(button=>/تعديل الباقة|Edit plan/i.test(button.textContent||'')).length;
+       const createActionVisible=[...root.querySelectorAll('.plans-heading button')].some(button=>{const r=button.getBoundingClientRect(),s=getComputedStyle(button);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'});
+       return {cards:cards.length,prices,editActions,createActionVisible};
+      });
+      if(!demoMetrics.cards||demoMetrics.prices.length!==demoMetrics.cards||
+         demoMetrics.prices.some(price=>!/قيد التحديث|updating/i.test(price))||demoMetrics.editActions!==0||demoMetrics.createActionVisible)
+        throw new Error('Local demo fixture must keep admin pricing presentation-only and must not expose edit actions: '+JSON.stringify(demoMetrics));
+      const filename='admin-plan-presentation-demo-'+viewport.name+'.png';
+      await page.screenshot({path:path.join(out,filename),fullPage:false});
+      evidence.push({role:'admin',route:'/admin?tab=plans',title:'Admin plan presentation only (demo fixture; no edit proof)',authentication:'BLOCKED-OWNER',demoPresentationOnly:true,viewport:viewport.name,screenshot:filename,...demoMetrics});
+    }
+  }
   if(role.key==='teacher'){
     await navigateWithinAuthenticatedApp(page,'/teacher?tab=student-evaluations');
     await page.getByRole('button',{name:/تقييم طالب|Assess student/}).click();
-    const editor=page.locator('.assessment-editor-page');
-    await editor.waitFor({state:'visible',timeout:6000});
+    const editor=page.locator('details.form-disclosure').filter({has:page.locator('summary').getByText(/تقييم طالب بعد الحصة|Post-class student assessment/)}).first();
+    await editor.waitFor({state:'attached',timeout:6000});
+    if(!(await editor.evaluate(el=>el.open)))await editor.locator(':scope > summary').click();
+    const editorHandle=await editor.elementHandle();
+    await page.waitForFunction(el=>Boolean(el?.isConnected&&el.open&&el.dataset.os223Presentation==='sheet'),editorHandle,{timeout:8000});
+    await page.waitForFunction(el=>Boolean(el?.isConnected&&el.getAnimations({subtree:true}).every(animation=>animation.playState!=='running')),editorHandle,{timeout:8000});
     const metrics=await editor.evaluate(el=>{
-     const form=el.querySelector('form'),pageRect=el.getBoundingClientRect(),formRect=form?.getBoundingClientRect(),nav=document.querySelector('.mobile-bottom-nav'),navStyle=nav?getComputedStyle(nav):null;
-     return {presentation:'page',open:true,position:getComputedStyle(el).position,
-      page:{top:pageRect.top,bottom:pageRect.bottom,height:pageRect.height,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight},
-      form:formRect?{left:formRect.left,right:formRect.right,top:formRect.top,bottom:formRect.bottom,width:formRect.width,height:formRect.height}:null,
-      nav:{visible:Boolean(nav&&navStyle.display!=='none'&&navStyle.visibility!=='hidden')},viewport:{width:innerWidth,height:innerHeight}};
+     const form=el.querySelector(':scope > form'),r=el.getBoundingClientRect(),fr=form?.getBoundingClientRect(),nav=document.querySelector('.mobile-bottom-nav'),nr=nav?.getBoundingClientRect(),cs=form?getComputedStyle(form):null;
+     return {presentation:el.dataset.os223Presentation,open:el.open,position:getComputedStyle(el).position,
+      overlay:{top:r.top,bottom:r.bottom,width:r.width},form:fr?{left:fr.left,right:fr.right,top:fr.top,bottom:fr.bottom,width:fr.width,scrollHeight:form.scrollHeight,clientHeight:form.clientHeight,overflowY:cs.overflowY}:null,
+      scrollSurface:{overflowY:cs?.overflowY||'',scrollHeight:form?.scrollHeight||0,clientHeight:form?.clientHeight||0},
+      nav:{visible:Boolean(nav&&getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden'),top:nr?.top,bottom:nr?.bottom},viewport:{width:innerWidth,height:innerHeight}};
     });
-    if(metrics.presentation!=='page'||!metrics.open||metrics.position==='fixed'||!metrics.form||metrics.page.height<viewport.height-2||metrics.form.left<0||metrics.form.right>viewport.width+1)throw new Error('crowded teacher assessment must use a bounded, non-fixed full-page editor: '+JSON.stringify(metrics));
-    if(viewport.width===390&&metrics.nav.visible)throw new Error('crowded teacher assessment page must replace the mobile bottom navigation: '+JSON.stringify(metrics));
-    const filename='teacher-assessment-page-'+viewport.name+'.png';
+    if(metrics.presentation!=='sheet'||!metrics.open||metrics.position!=='fixed'||!metrics.form||!['auto','scroll'].includes(metrics.scrollSurface.overflowY)||metrics.form.left<0||metrics.form.right>viewport.width+1)throw new Error('teacher assessment must use a fixed internally scrollable Bottom Sheet: '+JSON.stringify(metrics));
+    if(viewport.width===390&&(!metrics.nav.visible||metrics.form.bottom>metrics.nav.top-2))throw new Error('teacher assessment Bottom Sheet must preserve the visible bottom navigation: '+JSON.stringify(metrics));
+    const filename='teacher-assessment-sheet-'+viewport.name+'.png';
     await page.screenshot({path:path.join(out,filename),fullPage:false});
-    evidence.push({role:'teacher',route:'/teacher?tab=student-evaluations',title:'Teacher assessment dedicated page',viewport:viewport.name,screenshot:filename,...metrics});
-    await editor.getByRole('button',{name:/رجوع|Back/}).click();
+    evidence.push({role:'teacher',route:'/teacher?tab=student-evaluations',title:'Teacher assessment Bottom Sheet',viewport:viewport.name,screenshot:filename,...metrics});
+    await editor.locator(':scope > summary').click();
    }
   await logout(page);
  }

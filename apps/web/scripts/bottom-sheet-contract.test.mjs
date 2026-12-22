@@ -16,7 +16,7 @@ const workflow = readFileSync('../../.github/workflows/typescript-build.yml', 'u
 const liveRoleWorkflow = readFileSync('../../.github/workflows/live-production-role-mushaf.yml', 'utf8');
 const uiInventory = readFileSync('../../docs/ui-ux-inventory-wird-2026-12-20.md', 'utf8');
 const forms = app.split('<details className="form-disclosure').length - 1;
-assert.equal(forms, 11, '11 compact form disclosures remain Bottom Sheets; crowded editors use dedicated pages');
+assert.equal(forms, 12, '12 compact form disclosures remain Bottom Sheets; only genuinely crowded workflows use dedicated pages');
 assert.ok(app.includes('teacher-availability-page') && !app.includes('teacher-availability-disclosure'), 'teacher weekly availability must stay on its dedicated page instead of a crowded sheet');
 const profileSheetContract = app.includes('profile-edit-bottom-sheet') && app.includes('<section className="profile-edit-bottom-sheet"');
 assert.ok(profileSheetContract && styles.includes('.profile-edit-bottom-sheet{animation:os223-sheet-rise') && styles.includes('.profile-sheet-backdrop{animation:os223-backdrop-in'), 'profile editor uses its own full-width CSS-animated bottom sheet');
@@ -62,8 +62,8 @@ assert.ok(standard.includes('--wird-bottom-nav-height'), 'the persistent navigat
 assert.ok(/body:has\(details\.form-disclosure\[open\],\.lesson-bottom-sheet\[open\],\.chat-workspace\) \.route-transition\s*\{[\s\S]*?animation:none!important;\s*transform:none!important/.test(standard), 'open forms, Mushaf sheets and the chat workspace remove route-transition transforms so fixed surfaces stay viewport-anchored');
 assert.ok(standard.includes('.dashboard-content:has(details.form-disclosure[open],.lesson-bottom-sheet[open],.chat-workspace)') && standard.includes('transform:none!important'), 'open forms, Mushaf sheets and chat neutralize transformed dashboard ancestors');
 
-assert.ok(standard.includes('inset:0 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important'), 'shared sheet uses a full-height fixed flex container ending two pixels above persistent navigation');
-assert.ok(standard.includes('height:calc(100dvh - var(--wird-bottom-nav-height) - 2px)!important'), 'sheet flex container explicitly fills the available viewport height so its summary and scroll surface stay bottom-aligned');
+assert.ok(standard.includes('inset:0 0 calc(64px + env(safe-area-inset-bottom) + 2px) 0!important'), 'shared sheet uses a full-height fixed flex container ending two pixels above persistent navigation');
+assert.ok(standard.includes('height:calc(100dvh - 64px - env(safe-area-inset-bottom) - 2px)!important'), 'sheet flex container explicitly fills the available viewport height so its summary and scroll surface stay bottom-aligned');
 assert.ok(standard.includes('calc(var(--wird-bottom-nav-height) + 2px)'), 'all mobile Bottom Sheets preserve a physical clearance from the persistent navigation despite fractional browser geometry');
 const bottomSheetVisual = readFileSync('scripts/bottom-sheet-visual.mjs', 'utf8');
 const roleBottomSheetMatrix = readFileSync('scripts/role-bottom-sheet-matrix.mjs', 'utf8');
@@ -75,7 +75,7 @@ assert.ok(/body:has\(details\.form-disclosure\[open\]\[data-os223-presentation="
 assert.ok(!styles.includes('body:has(.form-disclosure[open]) .mobile-bottom-nav{display:none!important}'), 'a generic open-form rule cannot hide the persistent navigation behind a Bottom Sheet');
 assert.ok(standard.includes('.mobile-bottom-nav{') && standard.includes('position:fixed!important;z-index:2147483000!important') && standard.includes('pointer-events:auto!important;isolation:isolate!important'), 'persistent mobile navigation is a top interaction layer above the Bottom Sheet');
 assert.ok(styles.includes('body:has(#academy-drawer.sidebar.open) .mobile-bottom-nav{z-index:60!important'), 'the persistent nav yields pointer hits to an open drawer while staying above Bottom Sheets otherwise');
-assert.ok(standard.includes('inset:0 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important'), 'the full-height sheet container ends at the top edge of the persistent navigation rather than extending behind its hit area');
+assert.ok(standard.includes('inset:0 0 calc(64px + env(safe-area-inset-bottom) + 2px) 0!important'), 'the full-height sheet container ends at the top edge of the persistent navigation rather than extending behind its hit area');
 assert.ok(standard.includes('body:has(details.form-disclosure[open][data-os223-presentation="page"]) .mobile-bottom-nav'), 'only the intentionally full-page editor may hide mobile navigation');
 assert.ok(standard.includes('.profile-edit-bottom-sheet') && standard.includes('.lesson-bottom-sheet[open]'), 'profile and lesson surfaces share the same standard');
 assert.ok(standard.includes('.notification-popover') && standard.includes('top:calc(100% + 10px)!important') && standard.includes('width:min(290px,calc(100vw - 32px))!important') && standard.includes('z-index:1500!important'), 'mobile notifications are a compact bell-anchored popover, not a Bottom Sheet');
@@ -87,10 +87,10 @@ assert.ok(css.includes('academy-sheet-rise'), 'sheet entrance animation exists')
 assert.ok(css.includes('env(safe-area-inset-bottom)'), 'safe-area inset is respected');
 assert.ok(css.includes('overscroll-behavior:contain'), 'sheet scroll is contained');
 assert.ok(css.includes('prefers-reduced-motion:reduce'), 'reduced-motion preference is respected');
-assert.ok(plans.includes('className="plan-editor-page"') && plans.includes('className="panel plan-editor"') && (plans.split('<label').length - 1) >= 7 && !plans.includes('plan-editor-disclosure'), 'the crowded plan editor is a dedicated page rather than a Bottom Sheet');
-assert.ok(plans.includes('<form className="panel plan-editor" onSubmit='), 'plan editor keeps native form submission inside its dedicated page surface');
+assert.ok(plans.includes('className="form-disclosure"') && plans.includes('data-os223-presentation="sheet"') && plans.includes('className="panel plan-editor"') && (plans.split('<label').length - 1) >= 7 && !plans.includes('plan-editor-page'), 'admin plan editor is a scrollable Bottom Sheet while retaining its complete dynamic form');
+assert.ok(plans.includes('<form className="panel plan-editor" data-os223-force-sheet="true" onSubmit=') && plans.includes('<summary>{draft.id?'), 'plan editor keeps native form submission inside the shared Bottom Sheet surface');
 assert.ok(main.includes("form.dataset.os223ForceSheet||controls.length<7?'sheet':'page'"), 'explicitly designated teacher/admin forms remain Bottom Sheets while other crowded forms use a dedicated page');
-assert.ok(app.includes('data-os223-force-sheet="true"') && app.includes('assessment-sheet-form'), 'teacher assessment and admin group/class editors explicitly opt into the shared Bottom Sheet surface');
+assert.ok(app.includes('data-os223-force-sheet="true"') && app.includes('assessment-sheet-form') && app.includes('data-os223-presentation="sheet"') && !app.includes('assessment-editor-page'), 'teacher assessment explicitly opts into the shared Bottom Sheet surface');
 assert.ok(main.includes('Compact forms use bounded Bottom Sheets; crowded editors become dedicated page surfaces.'), 'Compact forms use bounded Bottom Sheets; crowded editors become dedicated page surfaces.');
 assert.ok(styles.includes('details.form-disclosure[open][data-os223-presentation="page"]'), 'full-page form presentation uses the existing OS-223 surface');
 assert.ok(publicSections.includes('loadAcademyPlans(true)') && app.includes("import('./PublicSiteSections')") && app.includes('<PublicPlans'), 'public plans are loaded dynamically from active admin-managed plans in the extracted public-site module');
@@ -100,7 +100,10 @@ assert.equal((subscriptionTable.match(/onClick=\{\(\)=>void consume\(s\.studentI
 assert.doesNotMatch(subscriptionTable, /deducting===s\.studentId|void deduct\(s\.studentId\)/, 'duplicate session-deduction controls are not rendered');
 assert.doesNotMatch(plans, /e instanceof Error\?e\.message/, 'plan administration does not expose raw backend errors');
 assert.ok(liveRoleWorkflow.includes('Audit interactive Bottom Sheets across student, teacher and admin at 390px and 1440px') && liveRoleWorkflow.includes('continue-on-error: true') && liveRoleWorkflow.includes('run: node scripts/role-bottom-sheet-matrix.mjs') && liveRoleWorkflow.includes('VISUAL_BASE_URL: https://wirdacademy.pages.dev') && liveRoleWorkflow.includes('apps/web/artifacts/role-bottom-sheet-matrix/'), 'post-deploy production QA runs the interactive Bottom Sheet matrix against the real production origin, preserves later owner-blocker evidence after a test failure, and uploads screenshots');
-console.log('PASS: compact forms use bounded Bottom Sheets, crowded editors use dedicated pages, and admin-managed pricing remains data-driven.');
+assert.ok(app.includes('const safeClassTitle=') && app.includes('safeClassTitle(nextSession.title') && app.includes('safeClassTitle(s.title') && app.includes('safeClassTitle(session.title'), 'session titles shown in student, teacher and calendar surfaces are sanitized before display');
+assert.ok(app.includes('safeClassTitle(a.sessionTitle)') && app.includes('safeClassTitle(request.sessionTitle)') && app.includes('safeClassTitle(review.sessionTitle)') && app.includes('safeClassTitle(r.sessionTitle)') && app.includes('safeClassTitle(sessions.find(s=>s.id===record.sessionId)?.title'), 'persisted session titles in student assessments, teacher reviews, postponements, admin search and attendance records are sanitized before display');
+assert.ok(!standard.includes('body:has(.assessment-editor-page) .mobile-bottom-nav'), 'teacher assessment no longer hides the persistent bottom navigation');
+console.log('PASS: reviewed forms use bounded Bottom Sheets, session titles are sanitized, and admin-managed pricing remains data-driven.');
 
 assert.ok(standard.includes('top:calc(100% + 10px)!important') && standard.includes('width:min(290px,calc(100vw - 32px))!important'), 'notifications render as a compact bell-anchored popover, not a full-width sheet');
 assert.ok(standard.includes('bottom:auto!important') && standard.includes('max-height:min(68dvh'), 'notification popover opens below the bell with a bounded internal scroll region');
@@ -112,9 +115,9 @@ assert.ok(standard.includes('z-index:1500!important'), 'notification popover lay
 
 assert.ok(css.includes('--wird-font-xs:12px') && css.includes('--ui-shadow:'), 'the existing semantic type and elevation tokens remain the runtime baseline');
 assert.ok(uiInventory.includes('Spacing') && uiInventory.includes('Radius') && uiInventory.includes('4px rhythm'), 'the documented token contract records spacing and radius scales without adding CSS bundle weight');
-assert.ok(standard.includes('inset:0 0 calc(var(--wird-bottom-nav-height) + 2px) 0!important') && standard.includes('overflow-y:auto') && standard.includes('overscroll-behavior:contain'), 'Bottom Sheet keeps the required 2px nav clearance and bounded internal scrolling');
+assert.ok(standard.includes('inset:0 0 calc(64px + env(safe-area-inset-bottom) + 2px) 0!important') && standard.includes('overflow-y:auto') && standard.includes('overscroll-behavior:contain'), 'Bottom Sheet keeps the required 2px nav clearance and bounded internal scrolling');
 
-assert.ok(roleBottomSheetMatrix.includes("page.locator('.assessment-editor-page')")&&roleBottomSheetMatrix.includes("metrics.presentation!=='page'")&&roleBottomSheetMatrix.includes("metrics.position==='fixed'")&&roleBottomSheetMatrix.includes("metrics.nav.visible"), 'dense teacher assessment is audited as a dedicated non-fixed page that replaces mobile navigation, not as an ordinary Bottom Sheet');
+assert.ok(roleBottomSheetMatrix.includes("details.form-disclosure")&&roleBottomSheetMatrix.includes("metrics.presentation!=='sheet'")&&roleBottomSheetMatrix.includes("metrics.nav.visible")&&roleBottomSheetMatrix.includes("scrollSurface.overflowY"), 'teacher assessment is audited as an internally scrollable Bottom Sheet that preserves mobile navigation');
 
 const p3a12Fixture = readFileSync('scripts/p3a12-changed-390.mjs', 'utf8');
 assert.ok(p3a12Fixture.includes('Math.abs(geometry.overlay.bottom-geometry.bottomNavTop)>2') && p3a12Fixture.includes('geometry.form.bottom>geometry.bottomNavTop-2'), 'student postponement fixture measures the sheet overlay edge against the nav and requires the form to clear the nav without forcing short form content to fill the whole sheet');

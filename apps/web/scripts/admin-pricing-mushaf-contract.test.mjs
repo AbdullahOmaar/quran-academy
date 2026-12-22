@@ -124,8 +124,9 @@ test('public plans stay dynamic and the admin editor uses an internally scrollin
  assert.match(publicSync,/public_academy_plans/);
  assert.match(plans,/loadAcademyPlans\(\)/);
  assert.match(plans,/saveAcademyPlan/);
- assert.match(plans,/className=\"plan-editor-page\"/);
- assert.doesNotMatch(plans,/plan-editor-disclosure|<details[^>]*plan-editor/);
+ assert.match(plans,/className="form-disclosure"[^>]*data-os223-presentation="sheet"/);
+ assert.match(plans,/data-os223-force-sheet="true"/);
+ assert.doesNotMatch(plans,/plan-editor-page|plan-editor-disclosure/);
  assert.match(plans,/رمز ISO/);
  assert.match(plans,/set\('currency',e\.target\.value\.trim\(\)\.toUpperCase\(\)\)/);
  assert.match(plans,/style:'currency',currency:plan\.currency\|\|'EGP'/);
