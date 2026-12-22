@@ -9,6 +9,7 @@ const emptyComponent = readFileSync(new URL('../src/WirdEmpty.tsx', import.meta.
 const styles = readStyleSource()
 const designSystem = readFileSync(new URL('../src/design-system.css', import.meta.url), 'utf8')
 const i18n = readFileSync(new URL('../src/i18n.ts', import.meta.url), 'utf8')
+const languagePicker = readFileSync(new URL('../src/components/LanguagePicker.tsx', import.meta.url), 'utf8')
 
 test('language preference is restored and applied to the full document', () => {
   assert.match(app, /useState<Language>\(readLanguage\)/)
@@ -26,9 +27,14 @@ test('English direction overrides the legacy RTL shell rules without changing ap
   assert.match(app, /className="top-actions"><button className="top-avatar top-avatar-button"/)
 })
 
-test('the language control switches both ways without a route reload', () => {
-  assert.match(app, /setLanguage\(value=>value==='ar'\?'en':'ar'\)/)
-  assert.match(app, /className="top-translate-toggle"/)
+test('the language control offers explicit Arabic and English choices without a route reload', () => {
+  assert.match(app, /LanguagePicker language=\{language\} setLanguage=\{setLanguage\}/)
+  assert.match(languagePicker, /className="top-translate-toggle"/)
+  assert.match(languagePicker, /className="notification-popover language-popover"/)
+  assert.match(languagePicker, /setLanguage\('ar'\)/)
+  assert.match(languagePicker, /setLanguage\('en'\)/)
+  assert.match(languagePicker, /aria-pressed=\{language==='ar'\}/)
+  assert.match(languagePicker, /aria-pressed=\{language==='en'\}/)
 })
 
 test('English LTR anchors the desktop drawer to the left and slides it in from the left on mobile', () => {

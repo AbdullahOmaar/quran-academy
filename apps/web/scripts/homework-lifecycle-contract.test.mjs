@@ -6,7 +6,7 @@ const sync = readFileSync(new URL('../src/lib/sync.tsx', import.meta.url), 'utf8
 const page = readFileSync(new URL('../src/LearningModulesPage.tsx', import.meta.url), 'utf8')
 const liveFilled = readFileSync(new URL('live-filled-demo-390.mjs', import.meta.url), 'utf8')
 const liveClass = readFileSync(new URL('live-real-class-390.mjs', import.meta.url), 'utf8')
-const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/components/NotificationPopover.tsx', import.meta.url), 'utf8')
 const migration = readFileSync(new URL('../../../supabase/migrations/20261216010000_os217_219_homework_lifecycle.sql', import.meta.url), 'utf8')
 
 test('homework overdue and late state are server-derived in the academy timezone', () => {
@@ -64,7 +64,7 @@ test('homework event notifications are addressed, idempotent, private, and deep-
   assert.ok(sync.includes("row.source_path.startsWith('/')"))
   assert.ok(app.includes('notification-item-link'))
   assert.ok(app.includes('to={n.href}'))
-  assert.ok(app.includes('markNotificationRead(n.id)'))
+  assert.ok(app.includes('onMarkRead(n.id)') && app.includes('onMarkRead={id=>void markNotificationRead(id)}'))
   assert.ok(page.includes("new URLSearchParams(window.location.search).get('assignment')"))
 })
 

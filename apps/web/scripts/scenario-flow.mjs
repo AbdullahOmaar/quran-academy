@@ -191,19 +191,27 @@ const verifyEmptyNotifications390=async()=>{
  });
 };
 
+const selectLanguage=async target=>{
+ const expectedDir=target==='en'?'ltr':'rtl';
+ if(await page.locator('html').getAttribute('lang')===target&&await page.locator('html').getAttribute('dir')===expectedDir)return;
+ const trigger=page.locator('.top-translate-toggle');
+ await trigger.click();
+ const picker=page.locator('.language-popover');
+ await picker.waitFor({state:'visible'});
+ await picker.getByRole('button',{name:target==='en'?'English':'العربية'}).click();
+ await page.waitForFunction(({lang,dir})=>document.documentElement.lang===lang&&document.documentElement.dir===dir,{lang:target,dir:expectedDir});
+};
+
 const captureSchedulingMatrix=async(label,route,prefix)=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto(origin+route,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(l=>getComputedStyle(l).display==='none'||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0')});
+ await selectLanguage('ar');
  await page.getByText('جلسة اختبار صلاحية الجدولة').first().waitFor();
  await assert390Layout(label+' scheduling');
  await page.screenshot({path:path.join(out,prefix+'-ar-390.png'),fullPage:true});
  evidence.push('G1 scheduling '+label+' Arabic 390px screenshot');
- const language=page.locator('.top-translate-toggle');
- if(await page.locator('html').getAttribute('lang')!=='ar') await language.click();
- await page.waitForFunction(()=>document.documentElement.lang==='ar');
- await language.click();
- await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr');
+ await selectLanguage('en');
  await page.getByText('جلسة اختبار صلاحية الجدولة').first().waitFor();
  await page.screenshot({path:path.join(out,prefix+'-en-390.png'),fullPage:true});
  evidence.push('G1 scheduling '+label+' English 390px screenshot');
@@ -219,8 +227,7 @@ const captureSchedulingMatrix=async(label,route,prefix)=>{
  await page.locator('#academy-drawer .drawer-tools .theme-mode-control').click();
  await page.waitForFunction(()=>document.documentElement.dataset.theme!=='dark'&&document.body.dataset.theme!=='dark');
  await page.locator('#academy-drawer .close-side').click();
- await language.click();
- await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl');
+ await selectLanguage('ar');
  await page.setViewportSize({width:1440,height:1000});
 };
 
@@ -311,9 +318,15 @@ try{
   if((await translateButton.innerText()).trim()!==''||await header.locator('.top-actions').locator(':scope > *').count()!==3)throw new Error('Translate must be icon-only; only profile, bell and Translate belong in the action group');
   if(await translateButton.getAttribute('aria-label')!=='Switch language to English')throw new Error('Arabic UI Translate control must expose an English-switch label');
   await translateButton.click();
-  if(await page.locator('html').getAttribute('lang')!=='en'||await translateButton.getAttribute('aria-label')!=='تغيير اللغة إلى العربية')throw new Error('Translate icon must switch the UI language to English');
+  const languagePicker=page.locator('.language-popover');
+  await languagePicker.waitFor({state:'visible'});
+  await languagePicker.getByRole('button',{name:'English'}).click();
+  await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr');
+  if(await translateButton.getAttribute('aria-label')!=='تغيير اللغة إلى العربية')throw new Error('Explicit English selection must update the language control label');
   await translateButton.click();
-  if(await page.locator('html').getAttribute('lang')!=='ar')throw new Error('Translate icon must switch the UI back to Arabic');
+  await languagePicker.waitFor({state:'visible'});
+  await languagePicker.getByRole('button',{name:'العربية'}).click();
+  await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl');
   const bell=header.locator('.notification-wrap .top-icon');
   await bell.waitFor();
   const notificationBadge=bell.locator('.notification-dot');
@@ -866,8 +879,7 @@ try{
   };
   await page.setViewportSize({width:390,height:844});
   await captureUnassignedState('ar-light');
-  await page.locator('.top-translate-toggle').click();
-  await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr');
+  await selectLanguage('en');
   await captureUnassignedState('en-light');
   await page.locator('.top-avatar-button').click();
   await page.locator('#academy-drawer.sidebar.open').waitFor();
@@ -875,8 +887,7 @@ try{
   await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark'&&document.body.dataset.theme==='dark');
   await page.locator('#academy-drawer .close-side').click();
   await captureUnassignedState('en-dark');
-  await page.locator('.top-translate-toggle').click();
-  await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl');
+  await selectLanguage('ar');
   await captureUnassignedState('ar-dark');
   await page.locator('.top-avatar-button').click();
   await page.locator('#academy-drawer.sidebar.open').waitFor();
@@ -884,8 +895,7 @@ try{
   await page.waitForFunction(()=>document.documentElement.dataset.theme!=='dark'&&document.body.dataset.theme!=='dark');
   await page.locator('#academy-drawer .close-side').click();
   if(await page.locator('html').getAttribute('lang')!=='ar'){
-   await page.locator('.top-translate-toggle').click();
-   await page.waitForFunction(()=>document.documentElement.lang==='ar'&&document.documentElement.dir==='rtl');
+   await selectLanguage('ar');
   }
   await page.setViewportSize({width:1440,height:1000});
   await logout();
@@ -913,8 +923,7 @@ try{
  await verifyEmptyNotifications390();
  // G6 calendar visual gate: capture the same calendar at 390px in English and dark mode.
  await page.setViewportSize({width:390,height:844});
- await page.locator('.top-translate-toggle').click();
- await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.documentElement.dir==='ltr');
+ await selectLanguage('en');
  await page.goto(origin+'/admin?tab=calendar',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(l=>getComputedStyle(l).display==='none'||getComputedStyle(l).visibility==='hidden'||getComputedStyle(l).opacity==='0')});
  await page.locator('.calendar-layout').waitFor();

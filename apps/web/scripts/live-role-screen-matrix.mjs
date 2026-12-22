@@ -118,12 +118,37 @@ async function routesFor(page, role) {
   await page.locator('.top-avatar-button').click();
   const drawer = page.locator('#academy-drawer.sidebar.open');
   await drawer.waitFor({ state: 'visible', timeout: 10000 });
+  await page.waitForFunction(() => {
+    const panel = document.querySelector('#academy-drawer.sidebar.open');
+    if (!panel || panel.getAttribute('aria-hidden') !== 'false') return false;
+    const rect = panel.getBoundingClientRect();
+    return rect.width >= 240 && rect.left >= -1 && rect.right <= window.innerWidth + 1;
+  }, null, { timeout: 10000 });
   const hrefs = await drawer.locator('.side-nav a').evaluateAll(nodes => nodes.filter(node => {
     const rect = node.getBoundingClientRect(), style = getComputedStyle(node);
     return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility === 'visible';
   }).map(node => ({ href: node.href, label: (node.innerText || node.getAttribute('aria-label') || '').trim() })));
+  const closeButton = drawer.locator('.close-side');
+  await closeButton.waitFor({ state: 'visible', timeout: 5000 });
   await page.locator('#academy-drawer .close-side').click({ force: true });
-  await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'), null, { timeout: 5000 });
+  try {
+    await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'), null, { timeout: 10000 });
+    await page.waitForFunction(() => document.querySelector('#academy-drawer')?.getAttribute('aria-hidden') === 'true', null, { timeout: 5000 });
+  } catch (error) {
+    const state = await page.evaluate(() => {
+      const panel = document.querySelector('#academy-drawer');
+      const close = panel?.querySelector('.close-side');
+      const rect = panel?.getBoundingClientRect();
+      return {
+        className: panel?.className || null,
+        ariaHidden: panel?.getAttribute('aria-hidden') || null,
+        closeVisible: Boolean(close && getComputedStyle(close).visibility === 'visible' && getComputedStyle(close).display !== 'none'),
+        closeDisabled: close instanceof HTMLButtonElement ? close.disabled : null,
+        rect: rect ? { left: rect.left, right: rect.right, width: rect.width } : null
+      };
+    });
+    throw new Error('Role navigation drawer did not close after its close control was activated: ' + JSON.stringify(state) + '; ' + error.message);
+  }
   const seen = new Set();
   return [{ href: origin + role.route, label: 'Role home' }, ...hrefs].filter(item => {
     const url = new URL(item.href, origin);

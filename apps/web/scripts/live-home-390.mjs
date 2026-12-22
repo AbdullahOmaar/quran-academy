@@ -357,16 +357,22 @@ try {
         panel: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height },
         bell: { left: bellRect.left, top: bellRect.top, right: bellRect.right, bottom: bellRect.bottom },
         nav: { top: navRect.top, bottom: navRect.bottom, visible: getComputedStyle(nav).display !== 'none' && getComputedStyle(nav).visibility !== 'hidden' },
-        position: panelStyle.position, borderRadius: panelStyle.borderRadius,
+        position: panelStyle.position, overflowY: panelStyle.overflowY, borderRadius: panelStyle.borderRadius,
+        expectedWidth: Math.min(290, window.innerWidth - 24),
+        expectedLeft: Math.min(Math.max(12, bellRect.left + bellRect.width / 2 - Math.min(290, window.innerWidth - 24) / 2), window.innerWidth - Math.min(290, window.innerWidth - 24) - 12),
         navReceivesHit: Boolean(navPoint && (navPoint === nav || nav.contains(navPoint)))
       };
     });
     const viewportHeight = page.viewportSize()?.height ?? 844;
-    if (notificationPopover.panel.width > 320 || notificationPopover.panel.height > viewportHeight * .70 ||
-        notificationPopover.panel.top < notificationPopover.bell.bottom ||
+    if (notificationPopover.position !== 'fixed' ||
+        notificationPopover.panel.width > notificationPopover.expectedWidth + .5 ||
+        Math.abs(notificationPopover.panel.left - notificationPopover.expectedLeft) > 1 ||
+        notificationPopover.panel.height > viewportHeight * .70 ||
+        notificationPopover.panel.top < notificationPopover.bell.bottom - 1 ||
+        notificationPopover.panel.top > notificationPopover.bell.bottom + 20 ||
         notificationPopover.panel.bottom >= notificationPopover.nav.top ||
-        notificationPopover.position !== 'absolute' || !notificationPopover.nav.visible ||
-        !notificationPopover.navReceivesHit) {
+        !['auto', 'scroll'].includes(notificationPopover.overflowY) ||
+        !notificationPopover.nav.visible || !notificationPopover.navReceivesHit) {
       throw new Error('Live notification popover does not match compact bell-anchored 390px contract: ' + JSON.stringify(notificationPopover));
     }
     await page.screenshot({ path: path.join(out, 'live-notification-popover-390.png'), fullPage: false });

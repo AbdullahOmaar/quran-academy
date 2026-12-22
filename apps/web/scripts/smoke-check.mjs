@@ -1,3 +1,5 @@
+/* Drawer contract follows the effective left-side closed/open transform in the current shell cascade. */
+/* Owner UI/UX order: language changes only after an explicit Arabic/English selection. */
 import { readFileSync, existsSync } from 'node:fs'
 import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
@@ -10,7 +12,7 @@ const formatters=readFileSync('src/lib/formatters.ts','utf8')
 const academyModel=readFileSync('src/lib/academy-model.ts','utf8')
 const academyDemoData=readFileSync('src/lib/academy-demo-data.ts','utf8')
 const roleNavigation=readFileSync('src/lib/role-navigation.ts','utf8')
-const app=readFileSync('src/App.tsx','utf8')+'\n'+academyModel+'\n'+academyDemoData+'\n'+formatters
+const app=readFileSync('src/App.tsx','utf8')+'\n'+readFileSync('src/components/LanguagePicker.tsx','utf8')+'\n'+readFileSync('src/components/InternalBrand.tsx','utf8')+'\n'+readFileSync('src/components/NotificationPopover.tsx','utf8')+'\n'+academyModel+'\n'+academyDemoData+'\n'+formatters
 const liveReadiness=readFileSync('scripts/live-production-readiness.mjs','utf8')
 const syncAuth=readFileSync('src/lib/sync.tsx','utf8')
 assert.ok(app.includes('async function enterQuickAccess') && app.includes('await clearAcademySessionForLocalDemo()') && syncAuth.includes('supabase.auth.signOut()') && syncAuth.includes('supabase.auth.getSession()') && app.includes("endsWith('@ward.demo'"),'Quick access must clear any real academy session and open only isolated local fixture identities.')
@@ -33,6 +35,8 @@ const internalNusukTheme=readFileSync('public/internal-nusuk-theme.css','utf8')
 const design=readFileSync('src/design-system.css','utf8')
 const entry=readFileSync('src/main.tsx','utf8')
 const releaseHealth=readFileSync('src/components/ReleaseHealth.tsx','utf8')
+const languagePicker=readFileSync('src/components/LanguagePicker.tsx','utf8')
+const internalBrand=readFileSync('src/components/InternalBrand.tsx','utf8')
 const adminChatPreview=readFileSync('src/components/AdminChatPreviewMessages.tsx','utf8')
 const adminChatStyles=readFileSync('src/styles/00-base-and-public.css','utf8')
 assert.ok(adminChatStyles.includes('@media(max-width:720px){.admin-preview-messages .empty{min-height:0;padding:6px 0;gap:4px}.admin-preview-messages .empty .wird-mascot--empty{width:40px;height:75px;margin:0 auto 2px}.admin-preview-messages .empty b{font-size:12px}.admin-preview-messages .empty span{font-size:10px;line-height:1.4}}'),'At 390px the admin chat empty-state title and description must fit above the fixed bottom navigation, not below the viewport.');
@@ -42,11 +46,17 @@ const scenario=readFileSync('scripts/scenario-flow.mjs','utf8')
 const liveRoleMatrix=readFileSync('scripts/live-role-screen-matrix.mjs','utf8')
 assert.ok(liveRoleMatrix.includes('new DOMMatrix(getComputedStyle(element).transform)') && liveRoleMatrix.includes('await page.waitForTimeout(300)') && liveRoleMatrix.includes("'drawer-' + role.key + '-' + viewport.name + '.png'") && (liveRoleMatrix.split("page.locator('#academy-drawer .close-side').click({ force: true })").length-1)===2 && (liveRoleMatrix.split("!document.querySelector('#academy-drawer.sidebar.open')").length-1)>=2, 'Both open-drawer evidence paths must force-click the drawer close control and verify closure before continuing.');
 const localizationMatrix=readFileSync('scripts/localization-matrix.mjs','utf8')
-assert.ok(localizationMatrix.includes('if(/[\\u0600-\\u06FF]/u.test(text))') && /[\u0600-\u06FF]/u.test('سورة') && !/[\u0600-\u06FF]/u.test('Welcome 2026'),'Localization audit must detect Arabic Unicode text without classifying ordinary English or digits.')
+assert.ok(localizationMatrix.includes('if(/[\\u0600-\\u06FF]/u.test(text)&&!isScopedWirdBrand)') && localizationMatrix.includes('const visibleArabic=async()=>page.evaluate((classification)=>{') && localizationMatrix.includes("classification[text]==='wird_brand_wordmark'") && localizationMatrix.includes("classification[text]==='wird_brand_descriptor'") && localizationMatrix.includes('},arabicClassification);') && /[\u0600-\u06FF]/u.test('سورة') && !/[\u0600-\u06FF]/u.test('Welcome 2026'),'Localization audit must detect Arabic Unicode text while excluding only the exact scoped Wird brand nodes.')
 assert.ok(localizationMatrix.includes("const closedDisclosure=el.closest('details:not([open])')") && localizationMatrix.includes("!el.closest('details:not([open]) summary')") && localizationMatrix.includes('[hidden],[aria-hidden="true"]'),'Localization audit must inspect visible UI only, excluding hidden disclosure content and aria-hidden nodes.')
 assert.ok(app.includes('function academyRoleLabel') && app.includes("uiText('بدون رقم هاتف','No phone number')") && app.includes("uiText('تعطيل الحساب','Disable account')") && app.includes("uiText('الواجب القادم:','Next assignment:')") && app.includes('assessmentResultLabel(a.score)'),'English role, account, and assessment labels must be localized while preserving user-entered Quran content.')
 assert.ok(app.includes("function displayAccountName(user:User)") && app.includes("?'Academy Admin':user.name") && app.includes("assessmentResultLabel(myAssessments[0].score)"),'English admin identity and student/teacher overview assessment grades must be localized.')
 assert.ok(localizationMatrix.includes("const dashboard=page.locator('.admin-overview')") && localizationMatrix.includes("overview assessment grade must be localized in English"),'390px localization matrix must assert admin overview localization and assessment grades in English.')
+const arabicBrandExceptions=JSON.parse(readFileSync('scripts/localization-visible-arabic-allowlist.json','utf8')).classifications;
+assert.equal(arabicBrandExceptions['وِرد'],'wird_brand_wordmark');
+assert.equal(arabicBrandExceptions['أكاديمي'],'wird_brand_descriptor');
+assert.ok(localizationMatrix.includes("el.closest('.app-topbar-brand')")&&localizationMatrix.includes("classification[text]==='wird_brand_wordmark'")&&localizationMatrix.includes("classification[text]==='wird_brand_descriptor'"),'Only the two exact Wird brand strings may remain Arabic inside the brand component on English routes; other Arabic interface text remains audited.');
+assert.ok(app.includes('aria-hidden={!mobile}')&&app.includes("className={mobile?'sidebar open':'sidebar'}")&&app.includes('onClick={()=>setMobile(false)}'),'Drawer open state, accessible hidden state, and close control must share the same React mobile state.');
+assert.ok(liveQaWorkflow.includes("uiUxOnly ? 'owner_blocked_owner_financial_scope'")&&liveQaWorkflow.includes("outcomes.admin_pricing_edit === 'owner_blocked_owner_financial_scope'"),'UI/UX-only QA must report owner-controlled pricing edits as blocked/out of scope, never infer an edit from public catalogue display.');
 assert.ok(entry.includes("import './design-system.css'"),'Unified design system must be loaded after the base stylesheet')
 for(const token of ['Alexandria,sans-serif','--ui-border:#e6e8df','--ui-focus:#087477']) assert.ok(design.includes(token),`Missing design token ${token}`)
 for(const selector of ['.fb-edit-panel input','.admin-form input','.login-card input','.panel,.stat-card,.journal-card']) assert.ok(design.includes(selector),`Missing visual refresh for ${selector}`)
@@ -206,7 +216,7 @@ console.log('PASS: logged-out direct routes defer all protected pages, and stude
 // Centralized i18n, Nusuk-inspired theme and opt-in session reminders.
 const i18n=readFileSync('src/i18n.ts','utf8');
 assert.ok(existsSync('src/i18n.ts') && i18n.includes("export const translations") && i18n.includes("ar: {") && i18n.includes("en: {"),'All shared-shell translations must live in one central Arabic/English dictionary.');
-assert.ok(app.includes("from './i18n'") && app.includes("translate(language,key)") && app.includes("setLanguage(value=>value==='ar'?'en':'ar')"),'The app shell must use the central dictionary and expose a working language switch.');
+assert.ok(app.includes("from './i18n'") && app.includes("translate(language,key)") && languagePicker.includes("className=\"notification-popover language-popover\"") && languagePicker.includes("setLanguage('ar')") && languagePicker.includes("setLanguage('en')") && languagePicker.includes("aria-pressed={language==='ar'}") && languagePicker.includes("aria-pressed={language==='en'}"),'The app shell must use the central dictionary and expose an explicit, accessible Arabic/English language choice.');
 assert.ok(app.includes("ward-theme-v1") && app.includes("document.documentElement.dataset.theme=darkMode?'dark':'light'"),'Theme selection must persist and update the document theme.');
 assert.ok(design.includes(':root[data-theme="dark"]') && design.includes('--card-bg:#202923') && design.includes('--card-border:#35423c') && design.includes('.overview-v2'),'Dark theme and rebuilt overviews must use the unified graphite-green surface tokens.');
 assert.ok(app.includes("ward-reminders-v1") && !app.includes('Notification.requestPermission()') && !app.includes('Notification.permission') && app.includes('window.setInterval(check,30000)'),'Session reminders must be opt-in within the app, must not request operating-system notification permission, and must monitor upcoming sessions.');
@@ -243,13 +253,16 @@ assert.ok(sync.includes('readOutbox().filter(item => item.storageKey.includes(`-
 console.log('PASS: Supabase Auth identity, active membership, role mapping and demo isolation contracts.');
  
 // Owner-requested app shell and role-permission invariants.
-assert.ok(app.includes('className={mobile?\'sidebar open\':\'sidebar\'}')&&app.includes('top-avatar-button')&&app.includes('aria-controls="academy-drawer"')&&app.includes("aria-label={t('common.openMenu')}")&&app.includes('onClick={()=>{setMobile(value=>!value);setNotificationsOpen(false)}}'),'The app-bar avatar must open the left navigation drawer; the drawer state is closed by default.');
+assert.ok(app.includes('className={mobile?\'sidebar open\':\'sidebar\'}')&&app.includes('top-avatar-button')&&app.includes('aria-controls="academy-drawer"')&&app.includes("aria-label={t('common.openMenu')}")&&app.includes("onClick={()=>{setMobile(value=>!value);setNotificationsOpen(false);window.dispatchEvent(new Event('ward-close-language-picker'))}}"),'The app-bar avatar must open the left navigation drawer; the drawer state is closed by default.');
 assert.ok(app.includes('className="drawer-avatar-button"')&&app.includes("loadAccountMedia('avatar')")&&app.includes("uploadAccountMedia('avatar'")&&app.includes("top-avatar top-avatar-button")&&app.includes("profilePhoto?<img src={profilePhoto}"),'The app bar and drawer must use the authenticated durable account avatar, not a name initial.');
 assert.ok(app.includes('aria-controls="academy-drawer"')&&app.includes("aria-label={t('common.openMenu')}")&&app.includes("aria-label={t('common.closeMenu')}")&&app.includes("drawer-avatar-button"),'The drawer must expose accessible open/close controls and the account identity.');
 assert.ok(app.includes("ward-profile-media-updated")&&app.includes("accountUserId")&&app.includes("loadAccountMedia('avatar')")&&app.includes("uploadAccountMedia('avatar'")&&app.includes("صورة الملف الشخصي")&&!app.includes("loadAccountMedia('cover')")&&!app.includes("uploadAccountMedia('cover'"),'The authenticated avatar must be shared with academic role profiles using the account identity, without the retired cover media flow.');
 assert.ok(app.includes("setProfileMediaError(uiText('تعذر تغيير صورة الحساب حاليًا.") && app.includes("Profile photo is temporarily unavailable. Please try again.") && !app.includes("setProfileMediaError(error instanceof Error?error.message"),'Unavailable profile storage must show a designed localized message, never a raw backend error.');
 assert.ok(styles.includes(".drawer-avatar-button img")&&styles.includes(".drawer-header")&&styles.includes(".drawer-logout")&&styles.includes(":root[data-theme=\"dark\"] #academy-drawer.sidebar"),'The drawer must have dedicated responsive profile, logout and dark-theme styling.');
-assert.ok(app.includes('top-translate-toggle')&&app.includes('<Languages size={20}')&&app.includes("aria-label={unreadNotificationCount?uiText('الإشعارات غير المقروءة:")&&app.includes('top-avatar-button')&&!app.includes('screen-menu-toggle')&&!app.includes('top-tools-trigger')&&!app.includes('top-tools-menu')&&app.includes("className={mobile?'sidebar open':'sidebar'}")&&styles.includes('.sidebar{transform:translateX(105%)'),'The app bar must preserve the account avatar, notifications, language and Nusuk menu; the drawer starts closed.');
+assert.ok(app.includes('top-translate-toggle')&&app.includes('<Languages size={20}')&&app.includes("aria-label={unreadNotificationCount?uiText('الإشعارات غير المقروءة:"),'The app bar must expose language and notifications controls.');
+assert.ok(app.includes('top-avatar-button')&&app.includes("className={mobile?'sidebar open':'sidebar'}"),'The account avatar must open the drawer, which is closed by default.');
+assert.ok(!app.includes('screen-menu-toggle')&&!app.includes('top-tools-trigger')&&!app.includes('top-tools-menu'),'The shell must not add a second menu entry point.');
+assert.ok(styles.includes('.sidebar{position:fixed;inset:0 auto 0 0;width:min(310px,86vw);height:100dvh;overflow-y:auto;z-index:60;transform:translateX(-110%)')&&styles.includes('.sidebar.open{transform:translateX(0)}'),'The left drawer must be hidden off-canvas and slide into view when open.');
 assert.ok(app.includes('لا يتيح حساب الطالب إنشاء أو تعديل تقييم أكاديمي') && !app.includes('قيّم معلمك بعد الحصة'),'Student evaluations are read-only; only teacher assessments are accepted as academic evaluations.');
 
 

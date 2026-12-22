@@ -198,9 +198,9 @@ async function verifyNotifications(role){
   const nav=document.querySelector('.mobile-bottom-nav');
   if(!trigger||!wrap||!popover)return null;
   const a=trigger.getBoundingClientRect(),b=popover.getBoundingClientRect(),w=wrap.getBoundingClientRect(),n=nav?.getBoundingClientRect();
-  return {position:getComputedStyle(popover).position,top:b.top,bottom:b.bottom,left:b.left,right:b.right,width:b.width,triggerBottom:a.bottom,wrapTop:w.top,viewport:innerWidth,viewportHeight:innerHeight,navDisplay:nav?getComputedStyle(nav).display:null,navTop:n?.top};
+  const expectedWidth=Math.min(290,innerWidth-24);const expectedLeft=Math.min(Math.max(12,a.left+a.width/2-expectedWidth/2),innerWidth-expectedWidth-12);return {position:getComputedStyle(popover).position,top:b.top,bottom:b.bottom,left:b.left,right:b.right,width:b.width,triggerBottom:a.bottom,expectedLeft,expectedWidth,wrapTop:w.top,viewport:innerWidth,viewportHeight:innerHeight,navDisplay:nav?getComputedStyle(nav).display:null,navTop:n?.top};
  });
- if(!geometry||geometry.position!=='absolute'||geometry.top<geometry.triggerBottom-1||geometry.width>292||geometry.left<0||geometry.right>391||geometry.bottom>geometry.viewportHeight+1||geometry.navDisplay==='none')
+ if(!geometry||geometry.position!=='fixed'||geometry.top<geometry.triggerBottom-1||geometry.top>geometry.triggerBottom+20||Math.abs(geometry.left-geometry.expectedLeft)>1||geometry.width>290.5||geometry.left<0||geometry.right>391||geometry.bottom>geometry.viewportHeight+1||geometry.navDisplay==='none')
   throw new Error(role.key+' notification popover is not a compact anchored surface: '+JSON.stringify(geometry));
  await page.screenshot({path:path.join(out,role.key+'-notifications-ar-390.png'),fullPage:true});
  await popover.locator('button').filter({hasText:/إغلاق|Close/}).first().click().catch(async()=>{

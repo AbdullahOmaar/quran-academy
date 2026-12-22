@@ -24,6 +24,9 @@ try{
    const currentLanguage=await page.evaluate(()=>document.documentElement.lang);
    if(currentLanguage!==language){
     await page.locator('.top-translate-toggle').click();
+    const picker=page.locator('.language-popover');
+    await picker.waitFor({state:'visible'});
+    await picker.getByRole('button',{name:language==='en'?'English':'العربية'}).click();
     await page.waitForFunction(expected=>document.documentElement.lang===expected,language);
    }
    for(const theme of ['light','dark']){

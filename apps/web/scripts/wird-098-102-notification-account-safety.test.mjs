@@ -9,7 +9,7 @@ const compile=async(source)=>{
  return import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
 };
 const badge=await compile(read('../src/lib/notification-badge.ts'));
-const app=read('../src/App.tsx');
+const app=read('../src/App.tsx')+'\n'+read('../src/components/NotificationPopover.tsx');
 const sync=read('../src/lib/sync.tsx');
 const css=read('../src/design-system.css');
 
@@ -62,8 +62,8 @@ test('WIRD-100 inbox sync has a busy state, friendly failure and explicit retry 
  assert.match(app,/setNotificationSyncBusy\(true\)/);
  assert.match(app,/setNotificationSyncBusy\(false\)/);
  assert.match(app,/Notifications could not sync\. Try again\./);
- assert.match(app,/role="status">\{uiText\('جارٍ مزامنة الإشعارات/);
- assert.match(app,/role="alert"><span>\{notificationSyncError\}<\/span><button type="button" disabled=\{notificationSyncBusy\}/);
+ assert.match(app,/role="status">\{p\.labels\.syncing\}/);
+ assert.match(app,/role="alert"><span>\{p\.syncError\}<\/span><button type="button" disabled=\{p\.busy\}/);
  assert.match(app,/ward-notifications-updated/);
  assert.match(app,/countUnreadNotifications\(notifications,user,notificationSyncReady\)/);
 });
@@ -74,7 +74,7 @@ test('WIRD-101 reminder enqueue failures do not masquerade as inbox sync failure
  const reminder=app.slice(start,end);
  assert.match(reminder,/setReminderSyncError/);
  assert.doesNotMatch(reminder,/setNotificationSyncError/);
- assert.match(app,/\{reminderSyncError&&<p className="form-hint" role="alert">/);
+ assert.match(app,/\{p\.reminderError&&<p className="form-hint" role="alert">/);
 });
 
 test('WIRD-102 notification popover keeps its bounded mobile geometry and dark-mode retry feedback',()=>{

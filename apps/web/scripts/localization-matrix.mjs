@@ -45,10 +45,18 @@ const waitReady=async()=>page.waitForFunction(()=>{
 const setLanguage=async(lang)=>{
  const current=await page.locator('html').getAttribute('lang');
  if(current!==lang){
-  // Public login uses its own language toggle; authenticated shells use the app-bar toggle.
-  const toggle=page.locator('.top-translate-toggle, .public-language-toggle').first();
-  await toggle.waitFor({state:'visible'});
-  await toggle.click();
+  const appToggle=page.locator('.top-translate-toggle');
+  if(await appToggle.count()&&await appToggle.isVisible()){
+   await appToggle.click();
+   const picker=page.locator('.language-popover');
+   await picker.waitFor({state:'visible'});
+   await picker.getByRole('button',{name:lang==='en'?'English':'العربية'}).click();
+  }else{
+   // Public login keeps its own immediate language toggle; the authenticated shell requires an explicit choice.
+   const publicToggle=page.locator('.public-language-toggle');
+   await publicToggle.waitFor({state:'visible'});
+   await publicToggle.click();
+  }
  }
  await page.waitForFunction(expected=>document.documentElement.lang===expected&&document.documentElement.dir===(expected==='ar'?'rtl':'ltr'),lang);
  // The last role route remains mounted while switching into the next locale. Assert
@@ -103,7 +111,7 @@ const captureDrawer=async(role,lang,theme)=>{
  await page.screenshot({path:path.join(out,'drawer-'+role+'-'+lang+'-'+theme+'.png'),fullPage:true});
  await page.locator('.close-side').click();
 };
-const visibleArabic=async()=>page.evaluate(()=>{
+const visibleArabic=async()=>page.evaluate((classification)=>{
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  const values=[];let node;
  while((node=walker.nextNode())){
@@ -115,10 +123,14 @@ const visibleArabic=async()=>page.evaluate(()=>{
   const style=getComputedStyle(el);
   if(style.display==='none'||style.visibility==='hidden'||!el.getClientRects().length)continue;
   const text=(node.nodeValue||'').trim();
-  if(/[\u0600-\u06FF]/u.test(text))values.push(text.slice(0,120));
+  // Only the two exact, reviewed Wird wordmark fragments are exempt, and only inside the brand component.
+  const isScopedWirdBrand=Boolean(el.closest('.app-topbar-brand'))&&
+   ((text==='وِرد'&&classification[text]==='wird_brand_wordmark')||
+    (text==='أكاديمي'&&classification[text]==='wird_brand_descriptor'));
+  if(/[\u0600-\u06FF]/u.test(text)&&!isScopedWirdBrand)values.push(text.slice(0,120));
  }
  return [...new Set(values)].slice(0,80);
-});
+},arabicClassification);
 
 const visibleEnglish=async()=>page.evaluate(()=>{
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);

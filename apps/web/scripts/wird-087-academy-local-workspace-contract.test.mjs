@@ -5,7 +5,7 @@ import ts from 'typescript'
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const timezoneSource = read('../src/lib/timezone.ts')
-const app = read('../src/App.tsx')
+const app = read('../src/App.tsx') + '\n' + read('../src/components/NotificationPopover.tsx')
 const operations = read('../src/AdminOperationsCenter.tsx')
 const sessions = read('../src/lib/session-utils.ts')
 const sync = read('../src/lib/sync.tsx')
@@ -45,7 +45,8 @@ test('the configured Egypt academy has a safe Cairo fallback when its timezone r
 test('the authenticated shell omits dates while notifications, profile posts, and admin attendance remain academy-local', () => {
   assert.doesNotMatch(app, /academyDateLabel\(new Date\(\)\.toISOString\(\),academyTimezone,language/)
   assert.doesNotMatch(app, /className="top-date"|className="topbar-greeting"/)
-  assert.match(app, /academyDateTimeLabel\(n\.createdAt,academyTimezone,language\)/)
+  assert.match(app, /formatDate=\{value=>academyDateTimeLabel\(value,academyTimezone,language\)\}/)
+  assert.match(app, /p\.formatDate\(n\.createdAt\)/)
   assert.match(app, /academyDateLabel\(post\.createdAt,academyTimezone,language\)/)
   assert.match(app, /academyDateTimeLabel\(record\.markedAt,academyTimezone\|\|sessions\.find/)
   assert.equal((app.match(/academyTimezone=\{academyTimezone\|\|sessions\.find\(session=>session\.academyTimezone\)\?\.academyTimezone\} workspaceState=/g)||[]).length, 3)

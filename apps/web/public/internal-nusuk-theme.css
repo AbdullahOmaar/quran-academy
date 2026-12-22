@@ -298,3 +298,18 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
   transform:none!important;
  }
 }
+
+/* Keep popovers inside the mobile viewport in both RTL and LTR. */
+@media(max-width:640px){
+ #root .app-shell .top-actions .notification-wrap .notification-popover{position:fixed!important;top:64px!important;left:auto!important;right:auto!important;inset-inline:12px auto!important;transform:none!important;width:min(290px,calc(100vw - 24px))!important;max-width:290px!important;max-height:calc(100dvh - 80px - env(safe-area-inset-bottom))!important;box-sizing:border-box!important;margin:0!important}
+ #root .app-shell .top-actions>.language-popover{position:fixed!important;top:64px!important;left:50%!important;right:auto!important;inset-inline:auto!important;transform:translateX(-50%)!important;width:min(340px,calc(100vw - 24px))!important;max-width:340px!important;max-height:calc(100dvh - 80px - env(safe-area-inset-bottom))!important;box-sizing:border-box!important;margin:0!important}
+ #root .app-shell .top-actions .notification-wrap{position:static!important}
+}
+
+
+/* The authenticated app bar stays charcoal in both themes; keep its visible brand copy AA-readable. */
+#root .app-shell .app-topbar .app-topbar-brand b{color:#f8f6f0!important}
+#root .app-shell .app-topbar .app-topbar-brand small{color:#c8cbcc!important}
+
+:root[data-theme="dark"] #root .app-shell .app-topbar .app-topbar-brand b{color:#f8f6f0!important}
+:root[data-theme="dark"] #root .app-shell .app-topbar .app-topbar-brand small{color:#c8cbcc!important}
