@@ -424,6 +424,8 @@ test('mobile Bottom Sheets scroll internally and stay above the persistent botto
 
 
 test('admin plan price preview is live, safe for invalid currency, and remains inside the shared Bottom Sheet',()=>{
+ const publicSite=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
+ const adminSync=readFileSync(new URL('../src/lib/sync-public-admin.ts',import.meta.url),'utf8');
  assert.match(plans,/function formatDraftPlanPrice\(price:number,currency:string\)/);
  assert.match(plans,/data-testid="admin-plan-price-preview"/);
  assert.match(plans,/aria-live="polite"/);
