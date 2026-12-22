@@ -186,7 +186,7 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
 @media(prefers-reduced-motion:reduce){.app-shell .route-transition{animation:none!important}}
 
 .app-shell .compact-focus,.app-shell .lesson-detail-hero{position:relative;isolation:isolate;overflow:hidden}
-.app-shell .compact-focus::before,.app-shell .lesson-detail-hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:url('/og-image-v2.jpg') center 24%/cover no-repeat;opacity:.10}
+.app-shell .compact-focus::before,.app-shell .lesson-detail-hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:url('/og-image-v2.jpg') center 24%/cover no-repeat;opacity:.18}
 .app-shell .compact-focus>*,.app-shell .lesson-detail-hero>*{position:relative;z-index:1}
 
 
@@ -275,4 +275,23 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
   #root .app-shell .review-item{padding:10px 12px!important;margin-bottom:7px!important}
   #root .app-shell .assessment-scores span{padding:5px 6px!important;font-size:13px!important}
   #root .app-shell .admin-two>.panel{padding:12px!important}
+}
+
+
+/* Quiet, responsive navigation feedback; the selected destination gets a small lift. */
+.mobile-bottom-nav a{
+ transition:color .18s ease,opacity .18s ease;
+}
+.mobile-bottom-nav a svg{
+ transition:color .18s ease,transform .18s cubic-bezier(.2,.8,.2,1);
+}
+.mobile-bottom-nav a.selected svg{
+ transform:translateY(-2px);
+}
+@media(prefers-reduced-motion:reduce){
+ .mobile-bottom-nav a,
+ .mobile-bottom-nav a svg{
+  transition:none!important;
+  transform:none!important;
+ }
 }

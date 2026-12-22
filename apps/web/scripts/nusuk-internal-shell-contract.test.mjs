@@ -8,6 +8,9 @@ const shellCss = read('../src/styles/02-role-overviews-and-shell.css');
 const sheetCss = read('../src/bottom-sheet-standard.css');
 const chatCss = read('../src/styles/01-calendar-and-operations.css');
 const socialCss = read('../src/styles/04-social-learning-and-bottom-sheets.css');
+const themeCss = read('../public/internal-nusuk-theme.css');
+const qaWorkflow = read('../../../.github/workflows/live-production-role-mushaf.yml');
+const liveDemoScript = read('./live-filled-demo-390.mjs');
 
 test('every authenticated role shares the single three-control, date-free app bar', () => {
   const start = app.indexOf('<header className="app-topbar">');
@@ -46,4 +49,46 @@ test('student and teacher chat keep one fixed composer above nav while message h
   assert.ok(chatCss.includes('bottom:var(--wird-bottom-nav-height,68px)'));
   assert.ok(chatCss.includes('@media(min-width:761px){.chat-workspace .chat-compose{bottom:0}}'));
   assert.ok(sheetCss.includes('body:has(details.form-disclosure[open],.lesson-bottom-sheet[open],.chat-workspace) .route-transition'));
+});
+
+
+test('internal hero uses the academy-owned image at a perceptible but restrained opacity', () => {
+  assert.ok(themeCss.includes("background:url('/og-image-v2.jpg') center 24%/cover no-repeat"));
+  assert.ok(themeCss.includes('opacity:.18}'), 'owned hero art remains visible without overpowering content');
+});
+
+test('bottom navigation gives the active destination restrained motion and respects reduced motion', () => {
+  assert.ok(themeCss.includes('transition:color .18s ease,opacity .18s ease'));
+  assert.ok(themeCss.includes('transition:color .18s ease,transform .18s cubic-bezier(.2,.8,.2,1)'));
+  assert.ok(themeCss.includes('.mobile-bottom-nav a.selected svg{\n transform:translateY(-2px);'));
+  assert.ok(themeCss.includes('@media(prefers-reduced-motion:reduce)'));
+  assert.ok(themeCss.includes('transition:none!important;\n  transform:none!important;'));
+});
+
+
+test('this UI/UX review branch is registered for PR and post-merge live production QA', () => {
+  const branch = 'review/uiux-hero-navigation-2026-12-22';
+  assert.ok(qaWorkflow.includes(`head.ref == '${branch}'`), 'PR live-production-qa gate includes this branch');
+  assert.ok(qaWorkflow.includes(`[ "$PR_HEAD_REF" = "${branch}" ]`), 'branch is classified as read-only UI/UX-only');
+  assert.ok(qaWorkflow.includes(`.head.ref == "${branch}"`), 'merged PR is recognized by post-deploy QA');
+});
+
+
+test('authenticated lesson verification opens the read-only Mushaf with a real pointer click', () => {
+  assert.ok(liveDemoScript.includes("page.locator('details.live-mushaf-sheet')"));
+  assert.ok(liveDemoScript.includes('await mushafSummary.click()'), 'the reader is opened by a real pointer click');
+  assert.ok(liveDemoScript.includes('canvas.dataset.wordHitpoints'), 'the rendered Hafs page exposes word geometry');
+  assert.ok(liveDemoScript.includes("result.mushafOpen={status:'passed',interaction:'real_pointer_click'"));
+  assert.ok(liveDemoScript.includes("writes:'none',wordBroadcasts:'none'"), 'the proof does not mutate or broadcast reading position');
+});
+
+ 
+test('live Mushaf proof runs on lesson details and closes its sheet before later lesson controls', () => {
+  const detailNavigation = liveDemoScript.indexOf("const lessonDetailRoute='/'+role.key+'/session/'+encodeURIComponent(lesson.id)");
+  const mushafProof = liveDemoScript.indexOf('// Read-only Mushaf open proof:');
+  const closeReader = liveDemoScript.indexOf('// Close the reader before subsequent lesson controls; the sheet intentionally intercepts background clicks.');
+  const recitationAction = liveDemoScript.indexOf('await errorTrigger.click();');
+  assert.ok(detailNavigation >= 0 && detailNavigation < mushafProof, 'all three roles navigate into the selected lesson before looking for the Mushaf');
+  assert.ok(closeReader > mushafProof && closeReader < recitationAction, 'the Mushaf Bottom Sheet is closed before testing lesson controls');
+  assert.ok(liveDemoScript.includes("await page.waitForFunction(()=>!document.querySelector('details.live-mushaf-sheet')?.open"), 'the test waits until the sheet no longer intercepts pointer events');
 });
