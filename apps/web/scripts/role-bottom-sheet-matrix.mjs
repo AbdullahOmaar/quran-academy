@@ -156,12 +156,9 @@ for(const viewport of viewports){
    }
   }
   if(role.key==='admin'){
-    await page.locator('.top-avatar-button').click();
-    const plansLink=page.locator('#academy-drawer .side-nav a[href="/admin?tab=plans"]');
-    await plansLink.waitFor({state:'visible',timeout:8000});
-    await plansLink.click();
-    await page.waitForURL(url=>url.pathname==='/admin'&&url.searchParams.get('tab')==='plans',{timeout:8000});
-    await ready(page);
+     // Plans is an admin primary-bottom-nav destination, not a drawer item.
+     // Navigate directly to the SPA route so this audit tests the plan editor, not a nonexistent drawer link.
+     await navigateWithinAuthenticatedApp(page,'/admin?tab=plans');
     const plansRoot=page.locator('.plans-admin');
     await plansRoot.locator('.plan-grid .plan-card').first().waitFor({state:'visible',timeout:15000});
     if(authenticationModes.admin==='authenticated_supabase'){
