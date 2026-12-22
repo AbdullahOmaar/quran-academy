@@ -79,6 +79,7 @@ body:has(.app-shell){--wird-bottom-nav-height:calc(64px + env(safe-area-inset-bo
 .app-shell :is(input,select,textarea)::placeholder{color:var(--card-muted)!important}
 .app-shell :is(button,a,.btn,.side-nav a):focus-visible{outline:2px solid var(--gold)!important;outline-offset:2px!important}
 .app-shell .app-topbar{height:56px!important;min-height:56px!important;padding:0 20px!important;gap:16px!important;background:#1a1d22!important;border-bottom:1px solid #34383d!important;color:#f8f6f0!important;box-shadow:none!important;flex-wrap:nowrap!important}
+.app-shell .app-topbar .app-topbar-brand{color:#f8f6f0!important}
 .app-shell .app-topbar .top-actions{display:flex!important;align-items:center!important;gap:16px!important;flex-wrap:nowrap!important}
 .app-shell .app-topbar .top-avatar-button{width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;border:1px solid var(--gold)!important;border-radius:50%!important;background:#2a2b2d!important;overflow:hidden}
 .app-shell .app-topbar :is(.notification-wrap,.top-translate-toggle,.notification-wrap .top-icon){width:44px!important;height:44px!important;min-width:44px!important;flex:0 0 44px!important;display:grid!important;place-items:center!important}

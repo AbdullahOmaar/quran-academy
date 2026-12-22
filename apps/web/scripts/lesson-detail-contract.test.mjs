@@ -236,6 +236,9 @@ test('live production proof runs authenticated evidence against the deployed bas
   assert.ok(liveProofWorkflow.includes("if: always() && steps.wait_live.outcome == 'success'"));
   assert.ok(liveProofWorkflow.includes("LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id || secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}"));
   assert.ok(liveProofWorkflow.includes("LIVE_REAL_CLASS_OUTCOME: ${{ steps.live_class_retry.outcome }}"));
+  assert.match(liveProofWorkflow,/id: live_session_id[\s\S]*?if:.*steps\.live_real_class\.outcome == 'success'/);
+  assert.match(liveProofWorkflow,/id: live_lesson_assessment[\s\S]*?if:.*steps\.live_session_id\.outcome == 'success'/);
+  assert.match(liveProofWorkflow,/id: mushaf_sync[\s\S]*?if:.*steps\.live_session_id\.outcome == 'success'/);
   assert.doesNotMatch(liveProofWorkflow,/if:.*steps\.live_class_retry\.outcome == 'success'/);
 });
 
