@@ -202,6 +202,8 @@ jobs:
         if: always() && steps.wait_live.outcome == 'success' && steps.nusuk_reference_assets.outcome == 'success' && steps.nusuk_theme_matrix.outcome == 'success'
         run: node scripts/compare-nusuk-official-live-390.mjs
         working-directory: apps/web
+        env:
+          VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
       - name: Upload official Nusuk versus live Wird comparison evidence
         if: always() && steps.nusuk_official_live_comparison.outcome == 'success'
         uses: actions/upload-artifact@v4
