@@ -13,7 +13,7 @@ test('internal app bar carries the Wird brand and keeps the three approved contr
  assert.doesNotMatch(app,/top-date|topbar-greeting/)
 })
 test('language control opens an explicit Arabic/English choice instead of toggling on click',()=>{
- assert.match(app,/className="language-popover"/)
+ assert.match(app,/className="notification-popover language-popover"/)
  assert.match(app,/setLanguage\('ar'\)/)
  assert.match(app,/setLanguage\('en'\)/)
  assert.match(app,/aria-pressed=\{language==='ar'\}/)

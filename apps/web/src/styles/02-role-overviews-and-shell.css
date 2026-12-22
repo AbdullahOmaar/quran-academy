@@ -275,23 +275,3 @@ body[data-theme="dark"] .side-nav a{color:#b7c9bf}
 .app-shell .compact-card{padding:17px}
 .app-shell .compact-focus{padding:19px;border-inline-start:3px solid #c6a56b}
 
-/* Owner UI/UX batch 2026-12-22: compact branded internal topbar and readable identity. */
-#root .app-shell .app-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:8px 20px;background:#fdfdfd;border-bottom:1px solid #e8e2d8;color:#252729;}
-#root .app-shell .app-topbar-brand{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;color:#252729;font-size:15px;}
-#root .app-shell .app-topbar-brand .brand-symbol{width:34px;height:34px;background:#f7f5f0;border:1px solid #e8e2d8;color:#b49264;}
-#root .app-shell .app-topbar-brand small{font-size:9px;color:#6b6b68;}
-#root .app-shell .top-actions{position:relative;display:flex;align-items:center;gap:8px;}
-#root .app-shell .language-popover{position:absolute;z-index:1401;inset-block-start:calc(100% + 8px);inset-inline-end:0;display:grid;gap:5px;width:180px;padding:10px;background:var(--card-bg,#fff);color:var(--card-text,#252729);border:1px solid var(--card-border,#e8e2d8);border-radius:13px;box-shadow:0 12px 32px rgba(20,25,28,.16)}
-#root .app-shell .language-popover>b{padding:4px 7px;font-size:11px;color:var(--card-muted,#6b6b68)}
-#root .app-shell .language-popover>button{min-height:40px;padding:8px 10px;text-align:start;border:1px solid transparent;border-radius:9px;background:transparent;color:inherit;font-size:13px;cursor:pointer}
-#root .app-shell .language-popover>button[aria-pressed="true"]{background:#f3e0bf;border-color:#b49264;color:#252729;font-weight:700}
-#academy-drawer .side-user-details{gap:3px}
-#academy-drawer .side-user-details>b{font-size:13px}
-#academy-drawer .side-user-details>small{font-size:11px}
-#academy-drawer .drawer-role-chip{font-size:10px;padding:2px 6px}
-#academy-drawer .side-nav a{white-space:normal;overflow-wrap:anywhere;line-height:1.45;min-height:44px}
-:root[data-theme="dark"] #root .app-shell .app-topbar{background:#1a1d22!important;border-color:#41464d!important;color:#f8f6f0!important}
-:root[data-theme="dark"] #root .app-shell .app-topbar-brand{color:#f8f6f0!important}
-:root[data-theme="dark"] #root .app-shell .app-topbar-brand small{color:#c8cbcc!important}
-:root[data-theme="dark"] #root .app-shell .app-topbar-brand .brand-symbol{background:#23262b;border-color:#41464d;color:#b49264}
-@media(max-width:720px){#root .app-shell .app-topbar{min-height:56px;padding-inline:12px;gap:8px}#root .app-shell .app-topbar-brand{font-size:13px}#root .app-shell .app-topbar-brand .brand-symbol{width:30px;height:30px}#root .app-shell .top-actions{gap:5px}}
