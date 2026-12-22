@@ -58,3 +58,9 @@ npm run check، npm run build، CI كامل على رأس PR الحالي. ال�
 - بعد تعديل حارس smoke-check، فشل `npm run check` في السطر 43 من `scripts/smoke-check.mjs` بسبب قوس زائد في استدعاء `assert.ok`، قبل تنفيذ بقية الاختبارات.
 - أصلحت صياغة الاستدعاء فقط مع الإبقاء على الشرط الصارم: موضعا إغلاق الدرج يجب أن يستخدما `click({ force: true })`، ويجب أن يوجد تحققان على الأقل من اختفاء `#academy-drawer.sidebar.open`.
 - لا تغيير في واجهة المنتج أو بيانات الإنتاج؛ سيعاد CI على الرأس الجديد وحده.
+
+
+## تشخيص فشل اختبار نموذج الباقات في CI على الرأس b6a55ba5
+- أول فشل في `Audit student, teacher and admin form sheets at 390px and 1440px`: انتظار `#academy-drawer .side-nav a[href="/admin?tab=plans"]` انتهى بمهلة 8 ثوانٍ.
+- فحص `apps/web/src/lib/role-navigation.ts` يثبت أن `plans` عنصر تنقل أساسي `primary` يظهر في الشريط السفلي، ويُستبعد من `drawerNav`؛ لذلك رابط الدرج غير موجود أصلًا. هذا خطأ في مسار الاختبار، وليس عيبًا في واجهة المنتج.
+- الإصلاح: استخدام `navigateWithinAuthenticatedApp('/admin?tab=plans')` الموجود أصلًا في الاختبار للوصول إلى شاشة الباقات ثم اختبار Bottom Sheet. لا تغيير في بيانات الأسعار أو المنتج.
