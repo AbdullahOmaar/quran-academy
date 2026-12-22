@@ -3,7 +3,7 @@ import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8')
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/WirdEmpty.tsx', import.meta.url), 'utf8')
 const adminOperations = readFileSync(new URL('../src/AdminOperationsCenter.tsx', import.meta.url), 'utf8')
 const styles = readStyleSource()
 const designSystem = readFileSync(new URL('../src/design-system.css', import.meta.url), 'utf8')
@@ -86,7 +86,7 @@ test('Zoom and Google Meet join controls remain hidden until server verification
 test('every literal Arabic Empty title and description has an English pair', () => {
   const emptyBlock = i18n.match(/const emptyStateEnglish: Record<string, string> = \{([\s\S]*?)\n\}/)?.[1] ?? ''
   const translated = new Set([...emptyBlock.matchAll(/^\s*'((?:\\.|[^'])*)'\s*:/gm)].map(match => match[1]))
-  const emptyProps = [...app.matchAll(/<Empty\b([^>]*)\/?>/g)].map(match => match[1])
+  const emptyProps = [...app.matchAll(/<(?:Wird)?Empty\b([^>]*)\/?>/g)].map(match => match[1])
   const localizedPairs = emptyProps.flatMap(props => [...props.matchAll(/\b(?:title|desc)=\{uiText\('([^']+)','([^']+)'\)\}/g)].map(match => ({ ar: match[1], en: match[2] })))
   const legacyArabicLiterals = emptyProps.flatMap(props => [...props.matchAll(/\b(?:title|desc)="([^"]+)"/g)].map(match => match[1])).filter(value => /[\u0600-\u06ff]/.test(value))
   assert.ok(emptyProps.length > 0, 'Expected role empty-state components to be audited')
