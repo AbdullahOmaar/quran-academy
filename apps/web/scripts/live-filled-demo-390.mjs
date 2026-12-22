@@ -402,7 +402,10 @@ async function verifyLiveLesson(role,identity){
    'مراجعة وتثبيت الحفظ':'Review and reinforcement of memorization'
   };
   const normalizeTitle=value=>String(value||'').normalize('NFKC').replace(/[٠-٩]/g,digit=>'٠١٢٣٤٥٦٧٨٩'.indexOf(digit).toString()).replace(/\s+/g,' ').trim();
-  const expectedTitles=[lesson.title,knownEnglishTitles[lesson.title]].filter(Boolean).map(normalizeTitle);
+  // The app intentionally strips a trailing database UUID from user-facing session titles.
+  // Compare against that same safe display title, not the raw persisted title.
+  const displayTitle=String(lesson.title||'').replace(/\\s*[—–|·-]\\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,'').trim();
+  const expectedTitles=[displayTitle,knownEnglishTitles[lesson.title]].filter(Boolean).map(normalizeTitle);
   if(!renderedTitle||!expectedTitles.includes(normalizeTitle(renderedTitle)))
    throw new Error(role.key+' opened a session route, but its rendered title does not match the authenticated session row: '+JSON.stringify({sessionId:lesson.id,expected:expectedTitles,renderedTitle,hero:lessonDetailText.slice(0,600),route:page.url()}));
 
