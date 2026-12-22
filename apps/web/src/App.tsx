@@ -60,7 +60,6 @@ function useAcademyLanguage(){
  const [language,setLocalLanguage]=useState<Language>(readLanguage)
  const t=(key:Parameters<typeof translate>[1])=>translate(language,key)
  const setLanguage=useCallback((next:Language|((current:Language)=>Language))=>{
-  // Resolve functional updates against the persisted source of truth, not a possibly stale hook closure.
   const current=readLanguage()
   const resolved=typeof next==='function'?next(current):next
   try{localStorage.setItem('ward-language-v1',resolved)}catch{}
@@ -145,7 +144,6 @@ function LoginPage({onLogin,people,authConfigured,demoMode}:{onLogin:(u:User)=>v
   if(!demoMode){setError(uiText('الدخول السريع ظاهر، لكن حسابات العرض المحلية غير مفعّلة في هذه البيئة.','Quick access is visible, but local display accounts are disabled in this environment.'));return;}
   if(authConfigured){
    try{
-    // Never carry an authenticated academy session into a local fixture workspace.
     const cleared=await clearAcademySessionForLocalDemo();
     if(!cleared)throw new Error('The Supabase session could not be conclusively cleared.');
    }catch{
