@@ -183,7 +183,12 @@ async function login(role) {
 
 async function setEnglish() {
   if (await page.locator('html').getAttribute('lang') !== 'en') {
-    await page.locator('.top-translate-toggle').click();
+    const trigger = page.locator('.top-translate-toggle');
+    await trigger.waitFor({ state: 'visible' });
+    await trigger.click();
+    const picker = page.locator('.language-popover');
+    await picker.waitFor({ state: 'visible' });
+    await picker.getByRole('button', { name: 'English' }).click();
   }
   await page.waitForFunction(() =>
     document.documentElement.lang === 'en' &&
