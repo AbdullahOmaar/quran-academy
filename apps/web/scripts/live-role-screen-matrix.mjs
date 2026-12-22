@@ -77,6 +77,36 @@ async function navigateWithinAuthenticatedApp(page, target) {
     path, { timeout: 5000 }
   );
 }
+async function captureOpenDrawer(page, role, viewport) {
+  await page.locator('.top-avatar-button').click();
+  const drawer = page.locator('#academy-drawer.sidebar.open');
+  await drawer.waitFor({ state: 'visible', timeout: 10000 });
+  const state = await page.evaluate(() => {
+    const topbar = document.querySelector('.app-topbar');
+    const visible = element => {
+      if (!element) return false;
+      const rect = element.getBoundingClientRect(), style = getComputedStyle(element);
+      return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden';
+    };
+    const release = [...document.querySelectorAll('.drawer-release-status')].filter(visible);
+    const outsideRelease = [...document.querySelectorAll('.drawer-release-status')].some(node => !node.closest('#academy-drawer'));
+    const topbarText = topbar?.innerText || '';
+    const dateTimePattern = /(?:\b\d{1,2}:\d{2}\b|[٠-٩]{1,2}:[٠-٩]{2}|\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b|[٠-٩]{1,2}[/-][٠-٩]{1,2}[/-][٠-٩]{2,4})/;
+    const visibleDateTimeNodes = [...(topbar?.querySelectorAll('time,[data-testid*="date"],[data-testid*="time"],.date,.time') || [])].filter(visible).length;
+    return { releaseCount: release.length, releasePosition: release[0] ? getComputedStyle(release[0]).position : null, releaseOutsideDrawer: outsideRelease, topbarHasDateTime: visibleDateTimeNodes > 0 || dateTimePattern.test(topbarText), topbarText: topbarText.trim() };
+  });
+  if (role.key === 'admin' && (state.releaseCount !== 1 || state.releasePosition !== 'static' || state.releaseOutsideDrawer)) throw new Error('Admin release badge must be visible once inside the open drawer and remain in normal flow: ' + JSON.stringify(state));
+  if (role.key !== 'admin' && state.releaseCount !== 0) throw new Error('Release badge must remain admin-only: ' + JSON.stringify(state));
+  if (state.topbarHasDateTime) throw new Error('App bar must not display date/time: ' + JSON.stringify(state));
+  const screenshot = 'drawer-' + role.key + '-' + viewport.name + '.png';
+  await page.screenshot({ path: path.join(output, screenshot), fullPage: false });
+  const item = { role: role.key, action: 'open-profile-navigation-drawer', viewport: viewport.name, width: viewport.width, height: viewport.height, screenshot, ...state, productionOrigin: origin, open: true };
+  evidence.push(item);
+  fs.writeFileSync(path.join(output, screenshot.replace('.png', '.json')), JSON.stringify(item, null, 2) + '\n');
+  console.log('LIVE OPEN DRAWER ' + JSON.stringify(item));
+  await page.locator('button.sidebar-scrim').click();
+  await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'));
+}
 async function routesFor(page, role) {
   await page.locator('.top-avatar-button').click();
   const drawer = page.locator('#academy-drawer.sidebar.open');
@@ -104,6 +134,7 @@ try {
       page.on('pageerror', error => runtimeErrors.push({ role: role.key, viewport: viewport.name, message: error.message }));
       const auth = await login(page, role);
       await ready(page);
+      await captureOpenDrawer(page, role, viewport);
       const routes = await routesFor(page, role);
       if (!routes.length) throw new Error(role.key + ' has no visible same-role destinations.');
       for (let index = 0; index < routes.length; index++) {
