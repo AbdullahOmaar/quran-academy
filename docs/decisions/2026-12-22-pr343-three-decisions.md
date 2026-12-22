@@ -39,3 +39,8 @@ PR: #343 — `fix(wird): owner UI/UX review batch (29 items)`
 - إبقاء `admin_pricing_edit=owner_blocked_owner_financial_scope`.
 - لا دمج إلا بعد نجاح build وvalidate وGitGuardian وlive-production-qa على SHA واحد ثابت.
 - اللاندنج خارج النطاق، parity غير معتمد، ولا حذف بيانات إنتاجية.
+
+
+## Follow-up CI contract correction — 2026-12-22
+
+The first remediation passed the allowlist object explicitly into Playwright's page context as the `classification` argument. The next exact-head CI run then failed at `scripts/smoke-check.mjs:49`: the static smoke assertion still searched for the former free variable spelling `arabicClassification[text]`. This was a stale source-contract assertion, not a browser/product failure. The correction updates that smoke assertion to require the explicit `page.evaluate((classification)=>...)` bridge, both exact named classifications, and the explicit `},arabicClassification)` argument. It preserves the exact scoped brand boundary and the runtime assertion; no assertion is deleted or relaxed.
