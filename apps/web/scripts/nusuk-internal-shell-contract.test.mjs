@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const app = read('../src/App.tsx');
+const languagePicker = read('../src/components/LanguagePicker.tsx');
 const shellCss = read('../src/styles/02-role-overviews-and-shell.css');
 const sheetCss = read('../src/bottom-sheet-standard.css');
 const chatCss = read('../src/styles/01-calendar-and-operations.css');
@@ -19,8 +20,9 @@ test('every authenticated role shares the single three-control, date-free app ba
   const end = app.indexOf('</header>', start);
   assert.ok(start >= 0 && end > start, 'shared app bar exists');
   const header = app.slice(start, end);
-  const controls = [...header.matchAll(/className="(top-avatar top-avatar-button|top-icon|top-translate-toggle)"/g)].map(match => match[1]);
-  assert.deepEqual(controls, ['top-avatar top-avatar-button', 'top-icon', 'top-translate-toggle']);
+  const controls = [...header.matchAll(/className="(top-avatar top-avatar-button|top-icon)"/g)].map(match => match[1]);
+  assert.deepEqual(controls, ['top-avatar top-avatar-button', 'top-icon']);
+  assert.ok(header.includes('<LanguagePicker') && languagePicker.includes('className="top-translate-toggle"'), 'language remains the third and final app-bar control');
   assert.ok(!/<time\b|DateValue|sessionDateLabel|formatTime\(/.test(header), 'app-bar chrome contains no date/time display');
   assert.ok(header.includes('notification-dot'), 'unread notification state is represented by the compact dot');
   assert.ok(app.includes('return <div className="app-shell"'), 'authenticated role routes use the shared shell');
@@ -28,7 +30,7 @@ test('every authenticated role shares the single three-control, date-free app ba
 
 test('the profile avatar is the sole drawer entry and the drawer identity is the profile entry', () => {
   assert.ok(app.includes('className="top-avatar top-avatar-button"') && app.includes('aria-controls="academy-drawer"'));
-  assert.ok(app.includes('onClick={()=>{setMobile(value=>!value);setNotificationsOpen(false)}}'));
+  assert.ok(app.includes("onClick={()=>{setMobile(value=>!value);setNotificationsOpen(false);window.dispatchEvent(new Event('ward-close-language-picker'))}}"));
   assert.ok(app.includes('className="side-user-details drawer-profile-link" to={`${roleHomes[user.role]}?tab=profile`}'));
   assert.ok(!app.includes('className="mobile-toggle"') && !app.includes('className="top-avatar top-avatar-button" to='));
   assert.ok(shellCss.includes('#academy-drawer.sidebar'), 'drawer uses the shared responsive shell styling');
