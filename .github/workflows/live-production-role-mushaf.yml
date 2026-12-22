@@ -300,7 +300,7 @@ jobs:
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
       - name: Pin downstream live proofs to the freshly applied class
         id: live_session_id
-        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.live_class_retry.outcome == 'success'
+        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.live_real_class.outcome == 'success'
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
