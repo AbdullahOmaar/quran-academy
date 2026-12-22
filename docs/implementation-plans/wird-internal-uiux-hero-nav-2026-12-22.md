@@ -119,3 +119,6 @@ The 390px reference captures were opened side-by-side after the cascade plan was
 - `f4365787` test run exposed the legacy smoke-check expectation that still required the old 255px rail; `999ca004` updates that assertion to the overlay contract.
 - `89523384`: aligned light-mode page/card/navigation surfaces to the neutral white palette from the captured Nusuk reference while preserving the existing charcoal dark theme and academy-owned hero image.
 - Final acceptance applies only to the newest branch head after all corresponding CI, screenshot artifacts, live deployment and live bundle verification complete. Older run results do not certify later commits.
+
+
+- `admin-pricing-mushaf-contract.test.mjs` still encoded the superseded cream-page assertion; its light-surface contract now expects the neutral near-white reference. `docs/NUSUK-RESOURCES.md` records the dated 2026-12-22 supersession so future reviews do not restore the old cream target.
