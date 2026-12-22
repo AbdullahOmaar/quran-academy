@@ -235,7 +235,10 @@ try{
       fs.writeFileSync(path.join(out,screenshot.replace('.png','.json')),JSON.stringify(item,null,2)+'\n');
       captured[site.key]=viewportScreenshot||screenshot;
      }
-     if(viewport.width===390&&captured.baseline&&captured.candidate){
+     // The owner-approved UI/UX batch uses the separate official-store comparison
+     // script. Do not fall back to the retired synthetic nusuk-reference-*-390.png
+     // files here; keep capturing all authenticated candidate/baseline viewports.
+     if(process.env.UI_UX_ONLY!=='true'&&viewport.width===390&&captured.baseline&&captured.candidate){
       await captureComparison(path.join(out,captured.baseline),path.join(out,captured.candidate),role.key+'-'+theme+'-390-'+String(index).padStart(2,'0')+'-side-by-side.png',role.key,theme,route.label);
       comparisonCount++;
      }
@@ -249,7 +252,7 @@ try{
   }
  }
  if(runtimeErrors.length)throw new Error('Browser runtime errors: '+JSON.stringify(runtimeErrors));
- const summary={status:'passed',baselineOrigin,candidateOrigin,themes,viewports,roles:roles.map(x=>x.key),routeCount:evidence.length,comparisonCount,evidence,runtimeErrors,authentication:'authenticated_supabase'};
+ const summary={status:'passed',baselineOrigin,candidateOrigin,themes,viewports,roles:roles.map(x=>x.key),routeCount:evidence.length,comparisonCount,legacyComparisonSkipped:process.env.UI_UX_ONLY==='true',officialComparisonDelegated:process.env.UI_UX_ONLY==='true',evidence,runtimeErrors,authentication:'authenticated_supabase'};
  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
  console.log('NUSUK THEME MATRIX PASS '+JSON.stringify({routeCount:evidence.length,comparisonCount,themes,viewports,baselineOrigin,candidateOrigin}));
 }catch(error){
