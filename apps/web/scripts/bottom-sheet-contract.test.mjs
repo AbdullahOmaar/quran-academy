@@ -107,13 +107,10 @@ assert.ok(app.includes('safeClassTitle(a.sessionTitle)') && app.includes('safeCl
 assert.ok(!standard.includes('body:has(.assessment-editor-page) .mobile-bottom-nav'), 'teacher assessment no longer hides the persistent bottom navigation');
 console.log('PASS: reviewed forms use bounded Bottom Sheets, session titles are sanitized, and admin-managed pricing remains data-driven.');
 
-assert.ok(standard.includes('top:calc(100% + 10px)!important') && standard.includes('width:min(290px,calc(100vw - 32px))!important'), 'notifications render as a compact bell-anchored popover, not a full-width sheet');
-assert.ok(standard.includes('bottom:auto!important') && standard.includes('max-height:min(68dvh'), 'notification popover opens below the bell with a bounded internal scroll region');
-assert.ok(standard.includes('z-index:1500!important'), 'notification popover layers above the app without changing bottom navigation');
-
-assert.ok(standard.includes('bottom:auto!important') && standard.includes('max-height:min(68dvh'), 'notification popover opens below the bell with bounded internal scrolling');
+assert.ok(notificationPopover.includes("position:'fixed'") && notificationPopover.includes('left:position.left') && notificationPopover.includes('top:position.top') && notificationPopover.includes('width:position.width'), 'notifications render as a compact fixed popover using the bell-derived geometry, not a full-width sheet');
+assert.ok(notificationPopover.includes('Math.min(290,window.innerWidth-24)') && notificationPopover.includes('Math.max(12,rect.left+rect.width/2-width/2)'), 'notification popover width and horizontal position are clamped to the viewport around the bell');
+assert.ok(notificationPopover.includes("maxHeight:'calc(100dvh - 80px)'") && notificationPopover.includes("overflow:'auto'") && standard.includes('z-index:1500!important') && !standard.includes('position:absolute!important;top:calc(100% + 10px)!important'), 'notification popover keeps bounded internal scrolling and shared sheet CSS does not override its fixed geometry');
 assert.ok(standard.includes('z-index:2147483000!important') && standard.includes('z-index:1301!important'), 'persistent mobile navigation stays above open sheet surfaces and remains hit-testable during internal scrolling');
-assert.ok(standard.includes('z-index:1500!important'), 'notification popover layers above the app without covering the bottom navigation');
 
 assert.ok(css.includes('--wird-font-xs:12px') && css.includes('--ui-shadow:'), 'the existing semantic type and elevation tokens remain the runtime baseline');
 assert.ok(uiInventory.includes('Spacing') && uiInventory.includes('Radius') && uiInventory.includes('4px rhythm'), 'the documented token contract records spacing and radius scales without adding CSS bundle weight');
