@@ -88,7 +88,7 @@ assert.ok(css.includes('env(safe-area-inset-bottom)'), 'safe-area inset is respe
 assert.ok(css.includes('overscroll-behavior:contain'), 'sheet scroll is contained');
 assert.ok(css.includes('prefers-reduced-motion:reduce'), 'reduced-motion preference is respected');
 assert.ok(plans.includes('className="form-disclosure"') && plans.includes('data-os223-presentation="sheet"') && plans.includes('className="panel plan-editor"') && (plans.split('<label').length - 1) >= 7 && !plans.includes('plan-editor-page'), 'admin plan editor is a scrollable Bottom Sheet while retaining its complete dynamic form');
-assert.ok(plans.includes('<form className="panel plan-editor" onSubmit=') && plans.includes('<summary>{draft.id?'), 'plan editor keeps native form submission inside the shared Bottom Sheet surface');
+assert.ok(plans.includes('<form className="panel plan-editor" data-os223-force-sheet="true" onSubmit=') && plans.includes('<summary>{draft.id?'), 'plan editor keeps native form submission inside the shared Bottom Sheet surface');
 assert.ok(main.includes("form.dataset.os223ForceSheet||controls.length<7?'sheet':'page'"), 'explicitly designated teacher/admin forms remain Bottom Sheets while other crowded forms use a dedicated page');
 assert.ok(app.includes('data-os223-force-sheet="true"') && app.includes('assessment-sheet-form') && app.includes('data-os223-presentation="sheet"') && !app.includes('assessment-editor-page'), 'teacher assessment explicitly opts into the shared Bottom Sheet surface');
 assert.ok(main.includes('Compact forms use bounded Bottom Sheets; crowded editors become dedicated page surfaces.'), 'Compact forms use bounded Bottom Sheets; crowded editors become dedicated page surfaces.');
