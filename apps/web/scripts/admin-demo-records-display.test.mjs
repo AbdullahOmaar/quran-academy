@@ -21,6 +21,8 @@ test('student and teacher session collections exclude only unapproved demo sessi
 
 
 test('authenticated live role proof verifies demo IDs are absent from rendered student and teacher calendars',()=>{
+  assert.ok(liveProof.includes('/\\\\bDEMO\\\\b/i.test(title)'));
+  assert.ok(liveProof.includes('(جلسة عرض|لا تمثل حصة فعلية|حصة تجريبية|demo session|not a real class|practice class|training class)'));
   assert.ok(liveProof.includes("document.querySelectorAll('.calendar-event[data-session-id]')"));
   assert.ok(liveProof.includes('visibleDemoSessionRows:visibleDemoRows.length'));
   assert.ok(liveProof.includes("throw new Error(role.key+' calendar exposed unapproved demo sessions in the rendered list: '"));
