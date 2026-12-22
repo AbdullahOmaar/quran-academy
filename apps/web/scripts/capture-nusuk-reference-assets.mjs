@@ -32,7 +32,18 @@ try{
   await page.close();
   captured.push({...asset,file,bytes:bytes.length,type,sha256:createHash('sha256').update(bytes).digest('hex'),dimensions});
  }
- const summary={status:'passed',sourcePolicy:'official_app_store_and_google_play_assets_only',sources:['https://apps.apple.com/us/app/nusuk-%D9%86%D8%B3%D9%83/id6469515422','https://play.google.com/store/apps/details?id=com.moh.nusukapp'],captured};
+ const cards=captured.map(asset=>{
+  const bytes=fs.readFileSync(path.join(out,asset.file));
+  const data='data:'+asset.type+';base64,'+bytes.toString('base64');
+  return '<article><header><b>'+asset.sourceStore+'</b><span>'+asset.name+'</span></header><img src="'+data+'" alt="'+asset.name+'"><footer>'+asset.dimensions.width+'×'+asset.dimensions.height+' · '+asset.bytes.toLocaleString()+' bytes</footer></article>';
+ }).join('');
+ const contact=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
+ await contact.setContent('<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;padding:24px;background:#f2eee5;color:#20231f;font:14px Arial,sans-serif}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}article{min-width:0;padding:12px;background:#fff;border:1px solid #ded8cc;border-radius:12px;display:flex;flex-direction:column;gap:8px}header{display:flex;justify-content:space-between;gap:8px}header span,footer{color:#5b625b;font-size:11px}img{display:block;width:100%;height:440px;object-fit:contain;background:#f7f5f0;border-radius:8px}</style></head><body><h1>Official Nusuk App Store and Google Play assets</h1><p>Unchanged store listing assets; promotional layouts may include device frames.</p><main class="grid">'+cards+'</main></body></html>',{waitUntil:'load'});
+ await contact.waitForFunction(()=>[...document.images].every(image=>image.complete&&image.naturalWidth>0),null,{timeout:60000});
+ const contactSheet='nusuk-reference-contact-sheet-1440.png';
+ await contact.screenshot({path:path.join(out,contactSheet),fullPage:true});
+ await contact.close();
+ const summary={status:'passed',sourcePolicy:'official_app_store_and_google_play_assets_only',contactSheet,sources:['https://apps.apple.com/us/app/nusuk-%D9%86%D8%B3%D9%83/id6469515422','https://play.google.com/store/apps/details?id=com.moh.nusukapp'],captured};
  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
  console.log('NUSUK OFFICIAL STORE ASSETS CAPTURED '+JSON.stringify({count:captured.length,assets:captured.map(({name,file,sourceStore,sha256,dimensions})=>({name,file,sourceStore,sha256,dimensions}))}));
 }catch(error){
