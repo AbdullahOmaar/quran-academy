@@ -1,0 +1,36 @@
+# Wird internal UI/UX follow-up — hero imagery and navigation motion
+
+Base: `beb17b7a7eed1f366d1e1162daaea0f67911694b`
+Branch: `review/uiux-hero-navigation-2026-12-22`
+
+## Goal
+Make the academy-owned hero image already used by the internal shell visibly intentional rather than a barely visible watermark, and give the existing mobile bottom-navigation active state a restrained motion cue. Preserve the established Nusuk-inspired app bar, profile-only drawer entry, four role-specific tabs, quick access, dynamic plans, and Bottom Sheet geometry.
+
+## Current evidence / diagnosis
+- Post-merge live screenshot at 390px shows the shared app bar already contains only avatar, notification bell/dot, and translate control; no date/time or EN pill.
+- The shared shell already has a 220ms route-enter animation with a reduced-motion override.
+- `internal-nusuk-theme.css` applies `/og-image-v2.jpg` to `.compact-focus` and `.lesson-detail-hero` at opacity `0.10`; the live student screenshot shows it as a very faint watermark, not a clear image-led hero.
+- Bottom navigation has selected colors but no explicit transition for the selected icon state.
+
+## Files
+1. `apps/web/public/internal-nusuk-theme.css`
+   - Raise the existing academy-owned hero image opacity modestly (target 0.18); do not add external/Nusuk assets.
+   - Add short transitions to bottom-nav link/icon color and transform; animate only the selected icon subtly.
+   - Keep reduced-motion behavior explicit.
+2. `apps/web/scripts/nusuk-internal-shell-contract.test.mjs`
+   - Add static contracts for the owned hero asset/visibility, active nav transition, and reduced-motion fallback.
+
+## Validation
+- `npm run check` (includes the shell contract test).
+- `npm run build`.
+- Existing Playwright 390px checks: bottom sheets, persistent navigation, shell geometry, notification popover, localization matrix, and role screens.
+- Capture before/after student, teacher, admin at 390px; capture 1440px role screens.
+- Confirm no date/time or EN pill in app bar, drawer remains avatar-only/closed by default, bottom navigation remains four role tabs, no horizontal overflow, and Bottom Sheets still end above the nav with internal scrolling.
+- Confirm runtime errors are zero.
+
+## Acceptance
+- Existing owned image is perceptible on hero surfaces without compromising text contrast.
+- Navigation active-state transition is subtle and disabled for reduced-motion preference.
+- All tests/build/browser checks pass on the exact PR head.
+- No price/data/auth/schema changes, no Supabase writes, no migrations, no Cloudflare manual operations.
+- Do not claim Nusuk parity: only a current native 390px Nusuk capture plus owner review can authorize that sign-off.
