@@ -1,0 +1,41 @@
+# PR #343 — قرارات الحسم الثلاثية وإصلاح بوابة التصوير
+
+التاريخ: 2026-12-22  
+PR: #343 — `fix(wird): owner UI/UX review batch (29 items)`  
+الفرع: `fix/wird-owner-uiux-29-batch-2026-12-22`  
+الرأس المشخّص: `53565942b972a646e37d2df0c326f6fb554cf50e`
+
+النطاق: الشاشات الداخلية فقط. اللاندنج خارج النطاق. لا parity sign-off ولا حذف/كتابة بيانات إنتاجية.
+
+## القرار 1 — هوية وِرد/أكاديمي
+
+**القرار:** تظل كلمتا `وِرد` و`أكاديمي` بالعربية داخل مكوّن العلامة `.app-topbar-brand` فقط. كل نص عربي آخر ظاهر على مسارات الإنجليزية عيب ترجمة في المنتج، وليس استثناءً.
+
+الاستثناءان المسميان حرفيًا:
+- `وِرد` → `wird_brand_wordmark`
+- `أكاديمي` → `wird_brand_descriptor`
+
+الدليل: `apps/web/src/components/InternalBrand.tsx` يضع النصين في `.app-topbar-brand`. و`docs/ui-ux-reference-nusuk.md` ينص على «Reuse Nusuk's interaction and layout logic, not Nusuk's brand assets or identity» و«Keep Wird's existing brand identity». نُسك مرجع تخطيط وتفاعل، وليس هوية بديلة. ملف `localization-visible-arabic-allowlist.json` يسمي النصين ويصنفهما بالفعل؛ لن نضيف نصوصًا أخرى أو استثناءً عامًا.
+
+**سبب فشل build على الرأس السابق:** `localization-matrix.mjs` قرأ `arabicClassification` في Node ثم استخدمه داخل callback مستقل ينفذ في سياق المتصفح عبر Playwright `page.evaluate`. متغير Node لا ينتقل تلقائيًا إلى سياق الصفحة، فظهر `ReferenceError: arabicClassification is not defined` في `visibleArabic` (السطر 114). الإصلاح يمرر خريطة التصنيف كوسيط صريح لـ `page.evaluate`; شرط التحقق نفسه باقٍ كما هو.
+
+## القرار 2 — عقد drawer
+
+**التصنيف:** انحراف في عقد الاختبار/harness، لا عيب فتح/قفل منتج مثبت على الرأس المشخّص.
+
+الدليل: تنفيذ `App.tsx` يشتق الصنف `open` و`aria-hidden` من حالة `mobile` نفسها. العقد الصحيح: `#academy-drawer.sidebar.open` و`aria-hidden=false` عند الفتح؛ إزالة `open` و`aria-hidden=true` عند الإغلاق. سجل CI على الرأس المشخّص يثبت اجتياز اختبار app bar/فتح القائمة وإغلاقها، واجتياز إغلاق إشعارات الأدمن عبر Escape عند 390px. الإخفاقات السابقة جاءت من assertions/selector قديمة تتوقع transform أو عنصر إغلاق لا يطابق DOM/CSS الفعلي؛ تم تصحيح harness ليتحقق من الحالة الفعلية دون حذف أو تخفيف assertion. هذا لا يساوي اعتماد parity مع نُسك.
+
+## القرار 3 — admin_pricing_edit
+
+**الحالة:** `BLOCKED-OWNER` بسبب نطاق مالي محجوز للمالك؛ ليس نجاحًا وظيفيًا ولا فشلًا تقنيًا مثبتًا.
+
+الدليل: `.github/workflows/live-production-role-mushaf.yml` يحدد `admin_pricing_edit` إلى `owner_blocked_owner_financial_scope` في مسار `uiUxOnly`. كما أن `live-role-screen-matrix.mjs` يصرح بأن عرض التسعير demo-only ما لم يثبت حفظ إداري حي مستقل. لا تعديل أسعار، لا تجربة كتابة على الإنتاج، لا توسيع RLS/صلاحيات، ولا اعتبار ظهور الشاشة إثباتًا للحفظ. يتطلب إعادة الفتح أمر مالك ماليًا صريحًا.
+
+## قبول الإصلاح
+
+- تمرير allowlist المسماة إلى Playwright دون توسيعها.
+- بقاء رفض أي نص عربي ظاهر غير مصنف/غير مسموح خارج مكوّن العلامة.
+- إبقاء فحوص فتح/قفل الدرج كاملة.
+- إبقاء `admin_pricing_edit=owner_blocked_owner_financial_scope`.
+- لا دمج إلا بعد نجاح build وvalidate وGitGuardian وlive-production-qa على SHA واحد ثابت.
+- اللاندنج خارج النطاق، parity غير معتمد، ولا حذف بيانات إنتاجية.

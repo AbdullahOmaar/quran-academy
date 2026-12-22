@@ -111,7 +111,7 @@ const captureDrawer=async(role,lang,theme)=>{
  await page.screenshot({path:path.join(out,'drawer-'+role+'-'+lang+'-'+theme+'.png'),fullPage:true});
  await page.locator('.close-side').click();
 };
-const visibleArabic=async()=>page.evaluate(()=>{
+const visibleArabic=async()=>page.evaluate((classification)=>{
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  const values=[];let node;
  while((node=walker.nextNode())){
@@ -125,12 +125,12 @@ const visibleArabic=async()=>page.evaluate(()=>{
   const text=(node.nodeValue||'').trim();
   // Only the two exact, reviewed Wird wordmark fragments are exempt, and only inside the brand component.
   const isScopedWirdBrand=Boolean(el.closest('.app-topbar-brand'))&&
-   ((text==='وِرد'&&arabicClassification[text]==='wird_brand_wordmark')||
-    (text==='أكاديمي'&&arabicClassification[text]==='wird_brand_descriptor'));
+   ((text==='وِرد'&&classification[text]==='wird_brand_wordmark')||
+    (text==='أكاديمي'&&classification[text]==='wird_brand_descriptor'));
   if(/[\u0600-\u06FF]/u.test(text)&&!isScopedWirdBrand)values.push(text.slice(0,120));
  }
  return [...new Set(values)].slice(0,80);
-});
+},arabicClassification);
 
 const visibleEnglish=async()=>page.evaluate(()=>{
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
