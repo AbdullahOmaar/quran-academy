@@ -198,10 +198,21 @@ function PwaRuntime(){
 function ReleaseHealth(){
   const location=useLocation();
   const [release,setRelease]=useState({version:'…',sha:'…'});
+  const [drawer,setDrawer]=useState<HTMLElement|null>(null);
   useEffect(()=>{let active=true;fetch('/version.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{if(active)setRelease({version:String(data.version||'unknown'),sha:String(data.sha||'unknown')})}).catch(()=>{if(active)setRelease({version:'unknown',sha:'unavailable'})});return()=>{active=false}},[]);
-  if(!location.pathname.startsWith('/admin'))return null;
+  useEffect(()=>{
+    const existing=document.querySelector<HTMLElement>('#academy-drawer');
+    if(existing){setDrawer(existing);return}
+    const observer=new MutationObserver(()=>{
+      const target=document.querySelector<HTMLElement>('#academy-drawer');
+      if(target){setDrawer(target);observer.disconnect()}
+    });
+    observer.observe(document.body,{childList:true,subtree:true});
+    return()=>observer.disconnect();
+  },[]);
+  if(!location.pathname.startsWith('/admin')||!drawer)return null;
   const en=document.documentElement.lang==='en';
-  return <aside aria-label={en?'Release status':'حالة الإصدار'} style={{position:'fixed',zIndex:40,bottom:'calc(78px + env(safe-area-inset-bottom))',insetInlineStart:12,padding:'6px 9px',borderRadius:9,background:'var(--ui-surface,#fffefa)',border:'1px solid var(--ui-border,#e6e8df)',color:'var(--card-text,#263b34)',fontSize:12,direction:'ltr',maxWidth:'calc(100vw - 24px)'}}>{en?'Release':'الإصدار'} v{release.version} · {release.sha.slice(0,8)} · {en?'Static app OK':'الواجهة سليمة'}</aside>;
+  return ReactDOM.createPortal(<aside className="drawer-release-status" aria-label={en?'Release status':'حالة الإصدار'} style={{position:'static',display:'block',margin:'8px 12px 12px',padding:'7px 9px',borderRadius:9,background:'var(--ui-surface,#fffefa)',border:'1px solid var(--ui-border,#e6e8df)',color:'var(--card-text,#263b34)',fontSize:12,direction:'ltr',maxWidth:'calc(100% - 24px)',overflowWrap:'anywhere'}}>{en?'Release':'الإصدار'} v{release.version} · {release.sha.slice(0,8)} · {en?'Static app OK':'الواجهة سليمة'}</aside>,drawer);
 }
 
 const root=document.getElementById('root')
