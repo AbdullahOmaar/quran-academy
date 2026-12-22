@@ -17,5 +17,5 @@ body[data-theme="dark"] .wird-role-hero-copy span{color:#a7b9af}
 .empty .wird-mascot{display:block;margin:0 auto 8px}
 .workspace-state .wird-mascot{margin-inline:auto}
 @keyframes wird-mascot-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
-@media(max-width:720px){.wird-role-hero{min-height:102px;padding:8px 12px 7px 8px;border-radius:13px}.wird-role-hero .wird-mascot{width:82px;height:90px}.wird-role-hero--teacher .wird-mascot{width:96px;height:90px}.wird-role-hero-copy strong{font-size:15px}.wird-role-hero-copy span{font-size:11px}.wird-mascot--empty{width:82px;height:74px}}
+@media(max-width:720px){.wird-role-hero{min-height:102px;padding:8px 12px 7px 8px;border-radius:13px}.wird-role-hero .wird-mascot{width:82px;height:90px}.wird-role-hero--teacher .wird-mascot{width:96px;height:90px}.wird-role-hero-copy strong{font-size:15px}.wird-role-hero-copy span{font-size:12px}.wird-mascot--empty{width:82px;height:74px}}
 @media(prefers-reduced-motion:reduce){.wird-mascot{animation:none!important;transition:none!important;transform:none!important}}
