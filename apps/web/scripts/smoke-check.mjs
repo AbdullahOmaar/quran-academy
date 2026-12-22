@@ -29,8 +29,8 @@ const plansAdmin=readFileSync('src/PlansAdmin.tsx','utf8')
 const internalNusukTheme=readFileSync('public/internal-nusuk-theme.css','utf8')
 const design=readFileSync('src/design-system.css','utf8')
 const entry=readFileSync('src/main.tsx','utf8')
-assert.ok(entry.includes("en?'Static app OK':'الواجهة سليمة'") && !entry.includes('Supabase Functions: BLOCKED-OWNER') && !entry.includes('Supabase/الوظائف: بانتظار قرار المالك'),'Admin release badge must show public-safe app status without exposing owner-only backend blockers.')
-assert.ok(entry.includes("import { createPortal } from 'react-dom'") && entry.includes("createPortal(") && entry.includes("querySelector<HTMLElement>('#academy-drawer')") && entry.includes('className="drawer-release-status"') && !entry.includes("position:'fixed',zIndex:40"),'Release health must live inside the existing navigation drawer, never as a fixed overlay on admin content.');
+assert.ok(app.includes("en?'Static app OK':'الواجهة سليمة'") && !app.includes('Supabase Functions: BLOCKED-OWNER') && !app.includes('Supabase/الوظائف: بانتظار قرار المالك'),'Admin release badge must show public-safe app status without exposing owner-only backend blockers.')
+assert.ok(app.includes('function ReleaseHealth({enabled}:{enabled:boolean})') && app.includes("<ReleaseHealth enabled={user.role==='admin'}/>") && app.includes('className="drawer-release-status"') && app.includes("position:'static'") && !app.includes("position:'fixed'"),'Release health must render directly inside the existing admin drawer, never as a fixed overlay on page content.');
 const scenario=readFileSync('scripts/scenario-flow.mjs','utf8')
 const liveRoleMatrix=readFileSync('scripts/live-role-screen-matrix.mjs','utf8')
 const localizationMatrix=readFileSync('scripts/localization-matrix.mjs','utf8')
