@@ -17,10 +17,11 @@ try{
   for(const theme of themes){
    const reference=path.join(referenceDir,'nusuk-reference-'+theme+'-390.png');
    const previewCandidate=path.join(liveDir,'candidate-'+role+'-'+theme+'-390-00-viewport.png');
-   const deployedCandidate=path.join(liveDir,'baseline-'+role+'-'+theme+'-390-00-viewport.png');
-   const candidate=fs.existsSync(previewCandidate)?previewCandidate:deployedCandidate;
+   const deployedLive=path.join(liveDir,'baseline-'+role+'-'+theme+'-390-00-viewport.png');
+   const isPrPreview=Boolean(process.env.GITHUB_EVENT_NAME==='pull_request'||(process.env.VISUAL_BASE_URL||'').includes('127.0.0.1'));
+   const candidate=isPrPreview?previewCandidate:deployedLive;
    for(const file of [reference,candidate]){
-    if(!fs.existsSync(file))throw new Error('Required visual evidence is missing: '+path.relative(process.cwd(),file));
+    if(!fs.existsSync(file))throw new Error('Required '+(file===candidate?(isPrPreview?'PR candidate':'deployed live'):'official Nusuk reference')+' visual evidence is missing: '+path.relative(process.cwd(),file));
    }
    const referenceData=fs.readFileSync(reference).toString('base64');
    const candidateData=fs.readFileSync(candidate).toString('base64');
@@ -44,7 +45,7 @@ try{
   }
  }
  if(comparisons.length===0)throw new Error('No Nusuk-to-Wird comparisons were produced.');
- const summary={status:'passed',baseline:'Nusuk reference assets from docs/NUSUK-RESOURCES.md',candidateOrigin:process.env.VISUAL_BASE_URL||'https://wirdacademy.pages.dev',comparisonCount:comparisons.length,roles,themes,comparisons,officialProductSources:['https://apps.apple.com/us/app/nusuk-%D9%86%D8%B3%D9%83/id6469515422','https://play.google.com/store/apps/details?id=com.moh.nusukapp']};
+ const summary={status:'passed',baseline:'Nusuk reference assets from docs/NUSUK-RESOURCES.md',candidateOrigin:process.env.VISUAL_BASE_URL||'https://wirdacademy.pages.dev',candidateKind:isPrPreview?'PR preview':'deployed live Wird',comparisonCount:comparisons.length,roles,themes,comparisons,officialProductSources:['https://apps.apple.com/us/app/nusuk-%D9%86%D8%B3%D9%83/id6469515422','https://play.google.com/store/apps/details?id=com.moh.nusukapp']};
  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
  console.log('OFFICIAL NUSUK / LIVE WIRD COMPARISON PASS '+JSON.stringify({comparisonCount:summary.comparisonCount,roles,themes}));
 }catch(error){
