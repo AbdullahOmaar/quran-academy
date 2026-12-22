@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { readLanguage } from '../i18n'
 
-function ReleaseHealth({enabled}:{enabled:boolean}){
+export default function ReleaseHealth({enabled}:{enabled:boolean}){
  const [release,setRelease]=useState({version:'…',sha:'…'});
  useEffect(()=>{
   if(!enabled)return;
