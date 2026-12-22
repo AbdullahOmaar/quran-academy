@@ -136,8 +136,17 @@ test('production demo lifecycle writes require explicit owner opt-in and reject 
   }
   assert.ok(liveRealClass.includes("historyEndpoint.searchParams.set('client_operation_id','not.is.null')"));
   assert.ok(liveRealClass.includes('if(historyMatches.length>1)'), 'duplicate historical demo sessions must fail closed without cleanup');
+  assert.doesNotMatch(liveRealClass, /method:\s*['"](?:PATCH|DELETE)['"]/,
+    'the existing session row must never be patched or deleted by this proof');
   const secret = 'LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES }}';
-  assert.equal(workflow.split(secret).length - 1, 2, 'initial and retry proofs must receive the same explicit owner write approval');
+  assert.equal(workflow.split(secret).length - 1, 3, 'batch-mode detection, initial attempt and retry must share the same explicit owner write approval');
+  const batchStart = workflow.indexOf('id: batch_mode');
+  const batchEnd = workflow.indexOf('      - name:', batchStart);
+  const batchMode = workflow.slice(batchStart, batchEnd);
+  assert.ok(batchMode.includes(secret), 'batch-mode detector must read the same owner approval secret');
+  assert.ok(batchMode.indexOf('ui_ux_only=true') < batchMode.indexOf('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'),
+    'live QA must default to read-only before considering owner opt-in');
+  assert.ok(batchMode.includes('ui_ux_only=false'), 'only explicit owner opt-in may enable live production writes');
   assert.ok(workflow.includes("github.event.pull_request.head.ref == 'fix/wird-production-demo-session-write-guard-2026-12-23'"), 'the safety-only PR must run in read-only UI/UX scope');
   assert.ok(workflow.includes('.head.ref == "fix/wird-production-demo-session-write-guard-2026-12-23"'), 'post-deploy proof must preserve read-only classification after merge');
 });
