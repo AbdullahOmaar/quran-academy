@@ -6,6 +6,7 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const app = read('../src/App.tsx')
 const mascot = read('../src/WirdMascot.tsx')
 const css = read('../src/WirdMascot.css')
+const workflow = read('../../../.github/workflows/live-production-role-mushaf.yml')
 
 function section(source, start, end) {
   const from = source.indexOf(start)
@@ -44,6 +45,13 @@ test('pose sheets are local static assets and motion is reduced-motion safe', ()
   assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'))
   assert.ok(css.includes('animation:none!important;transition:none!important;transform:none!important'))
   assert.ok(!mascot.includes('<video') && !mascot.includes('http://') && !mascot.includes('https://'))
+})
+
+test('the mascot branch is registered for pull-request and merged live production QA', () => {
+  const branch = 'feature/wird-mascot-internal-2026-12-22'
+  assert.ok(workflow.includes(`head.ref == '${branch}'`))
+  assert.ok(workflow.includes(`[ "$PR_HEAD_REF" = "${branch}" ]`))
+  assert.ok(workflow.includes(`.head.ref == "${branch}"`))
 })
 
 test('the existing Nusk-derived bottom bar and Bottom Sheet source contracts remain unchanged', () => {
