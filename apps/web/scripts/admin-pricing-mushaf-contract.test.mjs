@@ -232,7 +232,7 @@ test('internal workspace uses owner-measured Nusuk light/dark surfaces and geome
  assert.match(design,/--card-muted:#c8cbcc/);
  assert.match(design,/--gold:#b49264/);
  assert.match(design,/background:#1a1d22!important/);
- assert.match(design,/background:#feedcd!important/);
+ assert.match(design,/background:#fdfdfd!important/);
  assert.match(design,/padding:20px!important/);
  assert.match(design,/border-radius:20px!important/);
  assert.match(design,/height:56px!important/);

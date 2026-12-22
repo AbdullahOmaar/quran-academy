@@ -137,7 +137,8 @@ try {
         console.log('LIVE ROLE SCREEN MATRIX ' + JSON.stringify(item));
         if (metrics.viewport !== viewport.width || metrics.documentWidth > viewport.width || metrics.bodyWidth > viewport.width ||
             !metrics.main || metrics.main.left < -1 || metrics.main.right > viewport.width + 1 || metrics.visibleTextLength < 20 ||
-            metrics.alerts.some(text => /supabase|postgres|stack trace|exception|internal server error/i.test(text))) {
+            metrics.alerts.some(text => /supabase|postgres|stack trace|exception|internal server error/i.test(text)) ||
+            (viewport.width >= 1001 && (Math.abs(metrics.main?.left ?? Infinity) > 1 || Math.abs((metrics.main?.right ?? -Infinity) - viewport.width) > 1))) {
           throw new Error(role.key + ' ' + route.href + ' failed responsive/content/error checks at ' + viewport.name + ': ' + JSON.stringify(metrics));
         }
         if (viewport.width === 390 && (!metrics.bottomNav?.visible || metrics.bottomNav.bottom > viewport.height + 1)) {

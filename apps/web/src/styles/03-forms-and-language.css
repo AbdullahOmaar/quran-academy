@@ -94,7 +94,7 @@ body[data-theme="dark"] .person-profile-details,body[data-theme="dark"] .student
 :root[dir="ltr"] #academy-drawer .drawer-tools,
 :root[dir="ltr"] #academy-drawer .side-bottom { direction:ltr!important; }
 :root[dir="ltr"] #academy-drawer .side-nav a { text-align:left!important; }
-:root[dir="ltr"] .app-main { margin-right:0!important; margin-left:255px!important; }
+:root[dir="ltr"] .app-main { margin:0!important; }
 :root[dir="ltr"] .app-topbar,
 :root[dir="ltr"] .app-topbar>.top-actions { direction:ltr!important; }
 :root[dir="ltr"] .app-topbar .top-actions { flex-direction:row!important; }
@@ -121,7 +121,7 @@ body[data-theme="dark"] .person-profile-details,body[data-theme="dark"] .student
 /* G1e: mirror the complete shell for English without changing the Nusuk action order. */
 :root[dir="ltr"] .app-shell{direction:ltr!important}
 :root[dir="ltr"] .sidebar{left:0!important;right:auto!important;border-left:1px solid var(--card-border,#e9e8df)!important;border-right:0!important}
-:root[dir="ltr"] .app-main{margin-right:0!important;margin-left:255px!important;direction:ltr!important}
+:root[dir="ltr"] .app-main{margin:0!important;direction:ltr!important}
 :root[dir="ltr"] .app-topbar{direction:ltr!important}
 :root[dir="ltr"] .app-topbar>div:first-of-type{text-align:left!important;align-items:flex-start!important}
 :root[dir="ltr"] .app-topbar>.top-actions{direction:ltr!important;flex-direction:row!important}

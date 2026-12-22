@@ -61,3 +61,8 @@ The values above are the current acceptance targets supplied by the owner from t
 Required geometry at 390px: 20px page side padding, 12px card gap, 20px hero card radius/padding, 16px regular card radius/padding, 32–36px gold line icons with ~1.5px stroke, 44–48px pill primary buttons with 24px horizontal padding and 16px medium text, 40px profile avatar, 40–44px app-bar touch targets, 56px app bar, 64px bottom bar plus safe-area inset, 24px navigation icons and 12px labels. Type targets: 28–32px hero, 20px card title, 18px section, 15–16px body, 13–14px secondary. The dot indicator is 8px with gold active state.
 
 The authenticated route audit now records computed geometry and captures a three-panel 390px comparison (Michele reference crop / live production baseline / PR candidate) for each matched route in light and dark. It also captures separate 1440px route evidence. A successful comparison run must be inspected before claiming parity; a green script alone is not a match claim.
+
+
+## Light-surface correction — 2026-12-22
+
+The earlier owner-measured cream target (`#FEEDCD` / `#FFEFD1`) is superseded for the current UI/UX review by the captured Nusuk light reference. The reference screenshot shows a near-white page (`#FDFDFD`), neutral raised surfaces (`#F7F5F0`), and subtle borders (`#E8E2D8`). Use these values for the authenticated internal light shell and persistent navigation. Keep the charcoal dark palette (`#1A1D22`, `#23262B`, `#2A2B2D`) and gold accent (`#B49264`) unchanged. This is a dated correction based on the current screenshot comparison; it does not claim complete Nusuk parity.

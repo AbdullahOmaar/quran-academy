@@ -55,3 +55,70 @@ Make the academy-owned hero image already used by the internal shell visibly int
 - Review-only correction on this same branch: navigate every selected role to its exact `/{role}/session/{id}` lesson detail route and validate the rendered lesson title before the real Mushaf pointer click; after capturing the read-only Mushaf evidence, close the sheet and wait for it to be closed before exercising any other lesson control.
 - Extend the shell contract test to enforce this sequence. No product data, authentication, routes, pricing, migrations, or deployment configuration are changed.
 - Acceptance: exact-head build and live-production QA green; all three role lesson routes expose a rendered Mushaf canvas after a real click; the teacher recitation control is clickable after the reader closes; Bottom Sheet and navigation checks remain green; no Supabase writes or word broadcasts.
+
+
+## Follow-up execution plan — PR #333 cascade and 390px evidence (2026-12-22)
+
+### Goal
+Finish the existing single review branch without opening another branch: correct the desktop main-column cascade for Arabic and English, preserve the already-proven real-click Mushaf flow, and make the screenshot/geometry gates prove the actual rendered result. No new product feature, price/package edit, auth/data/schema change, or manual deploy.
+
+### Root-cause evidence before edits
+- `apps/web/src/main.tsx` imports `styles.css` and then `design-system.css`; the latter is loaded after the legacy app styles.
+- `apps/web/src/design-system.css` still applies `.app-shell>.app-main { margin:0 255px 0 0!important }` and a 225px fallback. These higher-specificity, important rules defeat the unqualified `.app-main { margin-inline:0 }` in #333.
+- `apps/web/src/styles/03-forms-and-language.css` repeats `:root[dir="ltr"] .app-main` with `margin-left:255px!important` in two desktop rules. Mobile-only zero-margin rules do not correct desktop English.
+- `apps/web/scripts/language-direction.test.mjs` still asserts the obsolete 255px LTR gutter, so the test contract encodes the defect.
+- Codex's regex finding references an older reviewed commit; the current #333 head test has a single-escaped regex and the exact-head build's `npm run check` step completed successfully. Do not reapply a stale fix.
+- Existing production evidence artifact for SHA `705320eae72cfea9bd7f88f026fbcd6399fc1761` is available and includes 390px role screenshots, Nusuk comparison screenshots, Bottom Sheet screenshots, and real-pointer-click Mushaf screenshots for student/teacher/admin.
+
+### Files and minimal changes
+1. `apps/web/src/design-system.css`
+   - Remove the reserved 255px/225px main-column gutter; make the main content occupy the viewport while the drawer remains fixed/overlay.
+   - Remove the obsolete English 255px margin override.
+2. `apps/web/src/styles/03-forms-and-language.css`
+   - Remove both duplicated desktop LTR 255px margins; retain only direction, alignment, and navigation mirroring.
+   - Keep mobile behavior, app-bar controls, and drawer transitions unchanged.
+3. `apps/web/scripts/language-direction.test.mjs`
+   - Replace the old assertion that requires a 255px gutter with assertions that Arabic and English both have zero reserved main-column margin at desktop and mobile.
+4. `apps/web/scripts/nusuk-internal-shell-contract.test.mjs`
+   - Assert the high-specificity design-system shell rule, absence of legacy desktop gutters, and 1440px/390px geometry gate.
+5. `apps/web/src/styles/01-calendar-and-operations.css`
+   - Keep the existing narrow shell rule only if it remains useful after the design-system cascade; remove contradictory/duplicated declarations rather than stacking overrides.
+6. `docs/uiux-review-closeout-312-332-2026-12-22.md`
+   - Append the new exact-head evidence, remaining differences, and screenshot paths after verification; never change the #312–#332 history without evidence.
+
+### Tests and acceptance
+- First write/update the regression assertions and verify they fail against the old 255px CSS contract.
+- Run `npm run check` and `npm run build` in the exact PR head CI.
+- Require live role QA to run (not Skipped) and inspect all role screenshots at 390px plus English desktop at 1440px.
+- At both 1440px RTL and LTR, `.app-main` left edge is 0, right edge equals viewport width, no 255px/225px blank rail, and no horizontal overflow.
+- At 390px, verify the three-control app bar (no date/time or EN pill), avatar-only drawer, four-tab bottom bar, hero imagery, compact Wird-today cards, no unexpected background, and Bottom Sheets ending above the nav with internal scrolling.
+- Preserve real pointer-click Mushaf open for student, teacher, and admin; require rendered Quran.ws/Hafs canvas and word hitpoints in the live artifact. This proves open only, not word persistence/sync.
+- Do not claim Nusuk parity. Keep the native-reference visual differences explicit and await owner review.
+- After the exact-head checks pass, merge the existing #333, let automatic deployment run, and independently verify the live build SHA/bundle and live screenshots. Do not manually deploy or disable automation.
+
+
+## Visual comparison addendum — light-surface palette correction (2026-12-22)
+
+The 390px reference captures were opened side-by-side after the cascade plan was recorded. They show a concrete, non-subjective difference: the light-mode Wird page and persistent bottom bar use a saturated pale-yellow surface (`#feedcd`), while the Nusuk light reference uses a near-white page and restrained neutral surfaces. Dark mode already tracks the charcoal reference more closely.
+
+### Minimal review-only change
+- In `apps/web/public/internal-nusuk-theme.css`, change only the light-mode surface tokens and their explicit body/bottom-nav overrides: page to `#fdfdfd`, raised/soft cards to `#f7f5f0`, neutral border to `#e8e2d8`, and bottom bar to `#fdfdfd`.
+- Preserve charcoal app bar, gold accent, dark-mode palette, typography, role-specific destinations, content, and the existing academy-owned hero background image.
+- Add a regression contract proving the light page/nav no longer use `#feedcd` and that the dark palette remains unchanged.
+- Re-capture all three roles at 390px in light and dark; inspect hero, Wird-today card density, bottom bar, and unexpected backgrounds.
+
+### Acceptance / limits
+- The palette should align more closely with the captured Nusuk light/dark surfaces without copying Nusuk assets or replacing Wird's information architecture.
+- This is a visual correction only; no new feature, public landing change, pricing change, database change, or runtime data mutation.
+- Keep the result labeled “closer to the reference”; owner review is still required before any Nusuk parity approval.
+
+
+## Execution log — corrections now present on the review branch (2026-12-22)
+- Regression test was first observed red at `c331e56f`: it correctly rejected the absent full-width overlay-shell rule.
+- `51e29888`: removed the 255px/225px content gutter from the final-loaded design system and duplicate English LTR rules.
+- `f4365787` test run exposed the legacy smoke-check expectation that still required the old 255px rail; `999ca004` updates that assertion to the overlay contract.
+- `89523384`: aligned light-mode page/card/navigation surfaces to the neutral white palette from the captured Nusuk reference while preserving the existing charcoal dark theme and academy-owned hero image.
+- Final acceptance applies only to the newest branch head after all corresponding CI, screenshot artifacts, live deployment and live bundle verification complete. Older run results do not certify later commits.
+
+
+- `admin-pricing-mushaf-contract.test.mjs` still encoded the superseded cream-page assertion; its light-surface contract now expects the neutral near-white reference. `docs/NUSUK-RESOURCES.md` records the dated 2026-12-22 supersession so future reviews do not restore the old cream target.
