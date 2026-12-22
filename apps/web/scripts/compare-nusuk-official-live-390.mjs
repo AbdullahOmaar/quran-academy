@@ -11,6 +11,7 @@ fs.mkdirSync(out,{recursive:true});
 const roles=['student','teacher'];
 const themes=['light','dark'];
 const comparisons=[];
+const isPrPreview=Boolean(process.env.GITHUB_EVENT_NAME==='pull_request'||(process.env.VISUAL_BASE_URL||'').includes('127.0.0.1'));
 const browser=await chromium.launch({headless:true});
 try{
  for(const role of roles){
@@ -18,8 +19,7 @@ try{
    const reference=path.join(referenceDir,'nusuk-reference-'+theme+'-390.png');
    const previewCandidate=path.join(liveDir,'candidate-'+role+'-'+theme+'-390-00-viewport.png');
    const deployedLive=path.join(liveDir,'baseline-'+role+'-'+theme+'-390-00-viewport.png');
-   const isPrPreview=Boolean(process.env.GITHUB_EVENT_NAME==='pull_request'||(process.env.VISUAL_BASE_URL||'').includes('127.0.0.1'));
-   const candidate=isPrPreview?previewCandidate:deployedLive;
+    const candidate=isPrPreview?previewCandidate:deployedLive;
    for(const file of [reference,candidate]){
     if(!fs.existsSync(file))throw new Error('Required '+(file===candidate?(isPrPreview?'PR candidate':'deployed live'):'official Nusuk reference')+' visual evidence is missing: '+path.relative(process.cwd(),file));
    }
