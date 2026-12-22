@@ -18,11 +18,16 @@ test('hero copy remains in the normal readable surface above the card background
 
 test('live UI review produces real official Nusuk-to-Wird comparisons instead of self-comparison',()=>{
   const comparison=fs.readFileSync(path.resolve('scripts/compare-nusuk-official-live-390.mjs'),'utf8')
-  assert.ok(comparison.includes("nusuk-reference-'+theme+'-390.png"))
+  assert.ok(comparison.includes("const officialAssets={"))
+  assert.ok(comparison.includes("'student-light':'app-store-01-home'"))
+  assert.ok(comparison.includes("'teacher-dark':'google-play-01'"))
+  assert.ok(comparison.includes('official_app_store_and_google_play_assets_only'))
   assert.ok(comparison.includes("'candidate-'+role+'-'+theme+'-390-00-viewport.png'"))
   assert.ok(comparison.includes("'baseline-'+role+'-'+theme+'-390-00-viewport.png'"))
   assert.ok(comparison.includes('const candidate=isPrPreview?previewCandidate:deployedLive'))
   assert.ok(comparison.includes("'Required '+(file===candidate?(isPrPreview?'PR candidate':'deployed live')"))
   assert.ok(comparison.includes('candidateKind:isPrPreview?\'PR preview\':\'deployed live Wird\''))
-  assert.ok(comparison.includes('comparisonCount:comparisons.length'))
+  assert.ok(comparison.includes('comparisonCount:verified.length'))
+  assert.ok(comparison.includes('verified.length!==4'))
+  assert.ok(comparison.includes("parityStatus:'not_signed_off'"))
 })
