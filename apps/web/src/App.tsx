@@ -5,6 +5,7 @@ import { WirdMascot } from './WirdMascotSlot'
 import WirdRoleHero from './WirdRoleHero'
 import WirdEmpty from './WirdEmpty'
 const ProfileAcademicPanel=lazy(()=>import('./components/ProfileAcademicPanel'))
+import ReleaseHealth from './components/ReleaseHealth'
 import { useStoredState } from './lib/persisted-state'
 import { academyRoleLabel, decodeChatMessage, defaultAvatarFor, defaultAvatars, demoUsers, seedDate, seedTimestamp, personReferenceMatches, roleHomes, roleNames, roleNamesEn, sessionStudentPeople, uniquePersonId, type AcademyCertificate, type AcademyGroup, type AcademyInvoice, type AcademyNotification, type AcademyPerson, type AttendanceRecord, type PostponementRequest, type Role, type SessionRecord, type TeacherAssessment, type TeacherReview, type User, type WirdEntry } from './lib/academy-model'
 import { signInAcademy, signOutAcademy, clearAcademySessionForLocalDemo, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, loadAcademyUsername, updateAcademyUsername, recordPublicHomeEvent, loadAcademyWorkspaceSnapshot, loadAcademyProfileSocial, createAcademyProfilePost, saveAcademyProfileIntroVideo, addAcademyProfilePlaylistVideo, deleteAcademyProfileVideo, createAcademyMember, enqueueAcademyOperation, waitForAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications,  sendAcademyNotification, markAcademyNotificationRead, loadAcademyProfileModeration, reviewAcademyProfileContent, reviewAcademyTeacherReview, requestAcademyPasswordReset, getAcademyRecoverySession, updateAcademyPassword, loadAcademyChatMessages, sendAcademyChatMessage, subscribeAcademyChatMessages, enqueueAcademySessionReminder, submitAcademyTeacherReview, verifyAcademySessionMeetingJoin, academyLocalDateTimeToUtc } from './lib/sync'
@@ -224,19 +225,6 @@ function PasswordRecoveryPage({authConfigured}:{authConfigured:boolean}) {
    <Link className="plain-link" to="/login">{t('recovery.backToLogin')}</Link>
   </form>
  </div><Footer/></div>
-}
-
-function ReleaseHealth({enabled}:{enabled:boolean}){
- const [release,setRelease]=useState({version:'…',sha:'…'});
- useEffect(()=>{
-  if(!enabled)return;
-  let active=true;
-  fetch('/version.json',{cache:'no-store'}).then(response=>response.ok?response.json():Promise.reject()).then(data=>{if(active)setRelease({version:String(data.version||'unknown'),sha:String(data.sha||'unknown')})}).catch(()=>{if(active)setRelease({version:'unknown',sha:'unavailable'})});
-  return()=>{active=false};
- },[enabled]);
- if(!enabled)return null;
- const en=readLanguage()==='en';
- return <aside className="drawer-release-status" aria-label={en?'Release status':'حالة الإصدار'} style={{position:'static',display:'block',margin:'8px 0 4px',padding:'7px 9px',borderRadius:9,background:'var(--ui-surface,#fffefa)',border:'1px solid var(--ui-border,#e6e8df)',color:'var(--card-text,#263b34)',fontSize:12,direction:'ltr',maxWidth:'100%',overflowWrap:'anywhere'}}>{en?'Release':'الإصدار'} v{release.version} · {release.sha.slice(0,8)} · {en?'Static app OK':'الواجهة سليمة'}</aside>;
 }
 
 function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceState,workspaceError,onRetryWorkspace}:{user:User;onLogout:()=>void;children:ReactNode;sessions:SessionRecord[];academyTimezone?:string;workspaceState:'idle'|'loading'|'ready'|'error';workspaceError:string;onRetryWorkspace:()=>void}) {
