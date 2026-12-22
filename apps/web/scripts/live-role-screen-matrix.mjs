@@ -141,6 +141,20 @@ try {
         const route = routes[index];
         await navigateWithinAuthenticatedApp(page, route.href);
         await ready(page);
+        if (role.key === 'admin' && viewport.width === 390 && new URL(route.href, origin).searchParams.get('tab') === 'chats') {
+          const empty = page.locator('.admin-preview-messages .empty');
+          await empty.waitFor({ state: 'visible', timeout: 10000 });
+          const geometry = await page.evaluate(() => {
+            const empty = document.querySelector('.admin-preview-messages .empty');
+            const nav = document.querySelector('.mobile-bottom-nav');
+            const title = empty?.querySelector('b'), description = empty?.querySelector('span');
+            const rect = empty?.getBoundingClientRect(), navRect = nav?.getBoundingClientRect();
+            const visible = node => Boolean(node && getComputedStyle(node).display !== 'none' && getComputedStyle(node).visibility !== 'hidden' && node.getBoundingClientRect().width > 0 && node.getBoundingClientRect().height > 0);
+            return { empty: rect ? { top: rect.top, bottom: rect.bottom, height: rect.height } : null, nav: navRect ? { top: navRect.top, bottom: navRect.bottom } : null, titleVisible: visible(title), descriptionVisible: visible(description) };
+          });
+          if (!geometry.nav?.top || !geometry.empty || !geometry.titleVisible || !geometry.descriptionVisible || geometry.empty.bottom > geometry.nav.top) throw new Error('Admin chat empty state must remain fully visible above the fixed 390px bottom navigation: ' + JSON.stringify(geometry));
+          console.log('PASS admin chat empty state mobile clearance ' + JSON.stringify(geometry));
+        }
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.waitForTimeout(100);
         const metrics = await page.evaluate(() => {
