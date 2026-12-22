@@ -15,3 +15,10 @@ test('hero copy remains in the normal readable surface above the card background
   assert.ok(css.includes('.app-shell .compact-focus :is(h2,b,strong,.plain-link){color:var(--card-text)!important}'))
   assert.ok(css.includes('.app-shell .compact-focus :is(p,small,span){color:var(--card-muted)!important}'))
 })
+
+test('live UI review produces real official Nusuk-to-Wird comparisons instead of self-comparison',()=>{
+  const comparison=fs.readFileSync(path.resolve('scripts/compare-nusuk-official-live-390.mjs'),'utf8')
+  assert.ok(comparison.includes("nusuk-reference-'+theme+'-390.png"))
+  assert.ok(comparison.includes("'baseline-'+role+'-'+theme+'-390-00-viewport.png'"))
+  assert.ok(comparison.includes('comparisonCount:comparisons.length'))
+})
