@@ -130,12 +130,10 @@ async function routesFor(page, role) {
   }).map(node => ({ href: node.href, label: (node.innerText || node.getAttribute('aria-label') || '').trim() })));
   const closeButton = drawer.locator('.close-side');
   await closeButton.waitFor({ state: 'visible', timeout: 5000 });
-  await closeButton.click({ force: true });
+  await page.locator('#academy-drawer .close-side').click({ force: true });
   try {
-    await page.waitForFunction(() => {
-      const panel = document.querySelector('#academy-drawer');
-      return !panel || (!panel.classList.contains('open') && panel.getAttribute('aria-hidden') === 'true');
-    }, null, { timeout: 10000 });
+    await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'), null, { timeout: 10000 });
+    await page.waitForFunction(() => document.querySelector('#academy-drawer')?.getAttribute('aria-hidden') === 'true', null, { timeout: 5000 });
   } catch (error) {
     const state = await page.evaluate(() => {
       const panel = document.querySelector('#academy-drawer');
