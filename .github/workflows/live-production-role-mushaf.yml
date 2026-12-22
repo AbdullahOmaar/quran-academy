@@ -205,12 +205,12 @@ jobs:
         env:
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
       - name: Upload official Nusuk versus live Wird comparison evidence
-        if: always() && steps.nusuk_official_live_comparison.outcome == 'success'
+        if: always() && steps.wait_live.outcome == 'success' && steps.nusuk_reference_assets.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: nusuk-official-live-comparison-${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
           path: apps/web/artifacts/nusuk-official-live-comparison/**
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
       - name: Audit interactive Bottom Sheets across student, teacher and admin at 390px and 1440px
         id: role_bottom_sheet_matrix
