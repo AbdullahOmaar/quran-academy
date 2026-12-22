@@ -110,9 +110,6 @@ details.form-disclosure[open][data-os223-presentation="sheet"]>.panel>.panel{
 :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--ui-focus,#087477)!important;outline-offset:2px!important}
 [dir="auto"],[data-bidi-auto]{unicode-bidi:plaintext}
 
-/* Teacher assessment has a visible sheet header before its long form.
-   Reserve that header's actual vertical space so the form scroll surface ends
-   above the persistent mobile navigation rather than overflowing the overlay. */
 @media(max-width:760px){
   details.form-disclosure[open][data-os223-presentation="sheet"]>form.assessment-sheet-form{
     max-height:min(calc(80dvh - 326px),calc(100dvh - var(--wird-bottom-nav-height) - 326px));
