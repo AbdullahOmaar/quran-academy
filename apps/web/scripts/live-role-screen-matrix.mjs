@@ -111,8 +111,8 @@ async function captureOpenDrawer(page, role, viewport) {
   evidence.push(item);
   fs.writeFileSync(path.join(output, screenshot.replace('.png', '.json')), JSON.stringify(item, null, 2) + '\n');
   console.log('LIVE OPEN DRAWER ' + JSON.stringify(item));
-  await page.locator('button.sidebar-scrim').click();
-  await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'));
+  await page.locator('button.sidebar-scrim').click({ force: true });
+  await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'), null, { timeout: 5000 });
 }
 async function routesFor(page, role) {
   await page.locator('.top-avatar-button').click();
