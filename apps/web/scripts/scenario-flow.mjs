@@ -389,6 +389,8 @@ try{
   localStorage.setItem('ward-journal-v1',JSON.stringify(rows));
  });
  await page.reload({waitUntil:'domcontentloaded'});
+ // Validate the persistent bottom-navigation contract at the required mobile viewport.
+ await page.setViewportSize({width:390,height:844});
  await page.goto(origin+'/teacher?tab=student-evaluations',{waitUntil:'domcontentloaded'});
  await check('Teacher journal reviews are limited to assigned students and assessments are linked to attended completed sessions',async()=>{
   const evaluationEntry=page.getByRole('button',{name:'تقييم طالب'}).first();
@@ -412,6 +414,7 @@ try{
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-assessments-v1')||'[]').find(x=>x.note==='إتقان جيد مع متابعة مخارج الحروف.'));
   if(!saved?.sessionId||!saved?.sessionTitle||!saved?.studentId||saved.teacherId!=='t1')throw new Error('Teacher assessment must persist completed-session linkage and stable student/teacher IDs: '+JSON.stringify(saved));const baseline=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('wird-lesson-quick-baseline')||'{}'));const attendanceRows=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-attendance-v1')||'[]').filter(x=>x.sessionId==='session-today-done'&&x.student==='يوسف محمد'));const recitationRows=await page.evaluate(()=>JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').filter(x=>x.sessionId==='session-today-done'&&x.student==='يوسف محمد'));if(attendanceRows.length!==baseline.attendance||recitationRows.length!==baseline.journal)throw new Error('Quick-access lesson writes must remain unpersisted without cloud authentication: '+JSON.stringify({baseline,attendanceRows,recitationRows}));
  });
+ await page.setViewportSize({width:1440,height:1000});
  await page.evaluate(()=>{const threads=JSON.parse(localStorage.getItem('ward-chat-threads-v1')||'{}');threads.s2=['رسالة خاصة بطالب غير مسند لهذا المعلم'];localStorage.setItem('ward-chat-threads-v1',JSON.stringify(threads));const sessions=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');sessions.push({id:'cancelled-assignment-s2',teacher:'الشيخ أحمد عبد الرحمن',teacherId:'t1',student:'مريم علي',studentId:'s2',students:['مريم علي'],studentIds:['s2'],status:'cancelled',date:'2026-12-14',time:'10:00'});localStorage.setItem('ward-sessions-v1',JSON.stringify(sessions))});
  await page.reload({waitUntil:'domcontentloaded'});
  await page.goto(origin+'/teacher?tab=chat',{waitUntil:'domcontentloaded'});
