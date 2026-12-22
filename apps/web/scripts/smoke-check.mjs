@@ -30,6 +30,7 @@ const internalNusukTheme=readFileSync('public/internal-nusuk-theme.css','utf8')
 const design=readFileSync('src/design-system.css','utf8')
 const entry=readFileSync('src/main.tsx','utf8')
 assert.ok(entry.includes("en?'Static app OK':'الواجهة سليمة'") && !entry.includes('Supabase Functions: BLOCKED-OWNER') && !entry.includes('Supabase/الوظائف: بانتظار قرار المالك'),'Admin release badge must show public-safe app status without exposing owner-only backend blockers.')
+assert.ok(entry.includes("ReactDOM.createPortal(") && entry.includes("document.querySelector('#academy-drawer')") && entry.includes('className="drawer-release-status"') && !entry.includes("position:'fixed',zIndex:40"),'Release health must live inside the existing navigation drawer, never as a fixed overlay on admin content.');
 const scenario=readFileSync('scripts/scenario-flow.mjs','utf8')
 const liveRoleMatrix=readFileSync('scripts/live-role-screen-matrix.mjs','utf8')
 const localizationMatrix=readFileSync('scripts/localization-matrix.mjs','utf8')
@@ -90,6 +91,7 @@ console.log('PASS: session start/finish, manual attendance and quick recitation 
 assert.ok(app.includes("ward-people-v1") && app.includes('people={people}'),'Admin-created users must be shared with login, teachers and session scheduling')
 assert.ok(app.includes("tab==='records'") && app.includes("uiText('الحضور','Attendance')+` (") && app.includes("uiText('نتائج التسميع والتقييم','Recitation and assessment results')"),'Admin must inspect shared attendance and assessment records')
 assert.ok(app.includes('selectedChatMessages.map((raw,index)') && app.includes('decodeChatMessage(raw)'),'Admin chat preview must render the selected student conversation')
+assert.ok(app.includes('selectedChatMessages.length?selectedChatMessages.map((raw,index)') && app.includes("<WirdEmpty title={uiText('لا توجد رسائل بعد','No messages yet')} desc={uiText('ابدأ المحادثة برسالة جديدة.','Start the conversation with a new message.')}/>") ,'An empty selected admin conversation must show a clear localized empty state instead of a blank preview.');
 assert.ok(app.includes("people.find(p=>p.email===email.trim()&&p.active!==false)"),'Accounts created by admin must be eligible for demo login')
 console.log('PASS: shared user roster, admin operation records, login and live chat preview are checked.')
 
