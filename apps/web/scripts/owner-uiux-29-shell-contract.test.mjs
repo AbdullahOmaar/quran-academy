@@ -13,8 +13,8 @@ const notifications = read('../src/components/NotificationPopover.tsx')
 
 test('internal app bar carries the Wird brand and keeps the three approved controls',()=>{
  assert.match(app,/<InternalBrand to=\{roleHomes\[user\.role\]\}/)
- assert.match(brand,/className="brand app-topbar-brand"/)\n assert.match(brand,/aria-label=\{`وِرد أكاديمي \$\{label\}`\}/)
- assert.match(brand,/aria-label=\{\x60وِرد أكاديمي — \$\{label\}\x60\}/)
+ assert.match(brand,/className="brand app-topbar-brand"/)
+ assert.ok(brand.includes('aria-label={`وِرد أكاديمي ${label}`}'))
  assert.match(theme,/#root \.app-shell \.app-topbar \.app-topbar-brand b\{color:#f8f6f0!important\}/)
  assert.match(app,/className="top-avatar top-avatar-button"/)
  assert.match(app,/className="notification-wrap"/)
@@ -35,7 +35,7 @@ test('admin drawer keeps a public-safe static status without version or diagnost
  assert.match(release,/position:'static'/)
  assert.doesNotMatch(release,/version\.json|release\.version|release\.sha|Supabase|backend|unknown/)
 })
-test('notification surface stays compact and anchored instead of covering the full mobile width',()=>{
+test('notification surface is portaled and anchored to the trigger within the viewport',()=>{
  assert.match(notifications,/createPortal\(/)
  assert.match(notifications,/getBoundingClientRect\(\)/)
  assert.match(notifications,/position:'fixed'/)
