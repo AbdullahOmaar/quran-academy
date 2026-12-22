@@ -310,3 +310,6 @@ html body #root .app-shell .calendar-week-strip button small{color:#625a50!impor
 /* The authenticated app bar stays charcoal in both themes; keep its visible brand copy AA-readable. */
 #root .app-shell .app-topbar .app-topbar-brand b{color:#f8f6f0!important}
 #root .app-shell .app-topbar .app-topbar-brand small{color:#c8cbcc!important}
+
+:root[data-theme="dark"] #root .app-shell .app-topbar .app-topbar-brand b{color:#f8f6f0!important}
+:root[data-theme="dark"] #root .app-shell .app-topbar .app-topbar-brand small{color:#c8cbcc!important}
