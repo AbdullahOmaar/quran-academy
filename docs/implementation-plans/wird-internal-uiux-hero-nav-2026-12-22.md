@@ -95,3 +95,19 @@ Finish the existing single review branch without opening another branch: correct
 - Preserve real pointer-click Mushaf open for student, teacher, and admin; require rendered Quran.ws/Hafs canvas and word hitpoints in the live artifact. This proves open only, not word persistence/sync.
 - Do not claim Nusuk parity. Keep the native-reference visual differences explicit and await owner review.
 - After the exact-head checks pass, merge the existing #333, let automatic deployment run, and independently verify the live build SHA/bundle and live screenshots. Do not manually deploy or disable automation.
+
+
+## Visual comparison addendum — light-surface palette correction (2026-12-22)
+
+The 390px reference captures were opened side-by-side after the cascade plan was recorded. They show a concrete, non-subjective difference: the light-mode Wird page and persistent bottom bar use a saturated pale-yellow surface (`#feedcd`), while the Nusuk light reference uses a near-white page and restrained neutral surfaces. Dark mode already tracks the charcoal reference more closely.
+
+### Minimal review-only change
+- In `apps/web/public/internal-nusuk-theme.css`, change only the light-mode surface tokens and their explicit body/bottom-nav overrides: page to `#fdfdfd`, raised/soft cards to `#f7f5f0`, neutral border to `#e8e2d8`, and bottom bar to `#fdfdfd`.
+- Preserve charcoal app bar, gold accent, dark-mode palette, typography, role-specific destinations, content, and the existing academy-owned hero background image.
+- Add a regression contract proving the light page/nav no longer use `#feedcd` and that the dark palette remains unchanged.
+- Re-capture all three roles at 390px in light and dark; inspect hero, Wird-today card density, bottom bar, and unexpected backgrounds.
+
+### Acceptance / limits
+- The palette should align more closely with the captured Nusuk light/dark surfaces without copying Nusuk assets or replacing Wird's information architecture.
+- This is a visual correction only; no new feature, public landing change, pricing change, database change, or runtime data mutation.
+- Keep the result labeled “closer to the reference”; owner review is still required before any Nusuk parity approval.
