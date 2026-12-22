@@ -71,7 +71,8 @@ The Nusuk source is a captured screen, not a reusable design system or source fi
 Authenticated live role matrix at 1440px reported `main.left=0`, `main.right=1185`, `main.width=1185` for student, teacher and admin. This leaves 255px unused on the right, inconsistent with the overlay-only profile drawer. At 390px the main surface correctly spans 390px.
 
 Correction in this PR:
-- Add a desktop-only full-width rule for `.app-shell > .app-main` in `05-public-and-admin-states.css`, explicitly clearing inline margins.
+- Remove the obsolete `margin-inline-start:255px` desktop rail and the `225px` 1050px fallback from `01-calendar-and-operations.css`; the profile drawer is fixed/overlay and no longer needs a reserved content column.
+- Update `smoke-check.mjs` so it rejects reintroduction of either legacy offset rather than requiring them.
 - Extend `nusuk-internal-shell-contract.test.mjs` to lock the full-width desktop shell contract.
 - Extend `live-role-screen-matrix.mjs` to fail if the desktop app main does not span the 1440px viewport. This turns the previously recorded 1,185px geometry into a real regression gate.
 
