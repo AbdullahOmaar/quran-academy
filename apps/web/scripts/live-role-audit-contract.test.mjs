@@ -122,6 +122,17 @@ test('post-deploy role, Bottom Sheet and lesson checks run independently and all
 
 
 
+
+test('new production demo sessions require explicit owner opt-in and fail closed by default', () => {
+  const guard = "if(process.env.LIVE_DEMO_ALLOW_NEW_SESSION_WRITE!=='true')";
+  assert.ok(liveRealClass.includes(guard), 'new production class creation must be disabled unless the owner explicitly opts in');
+  assert.ok(liveRealClass.indexOf(guard) < liveRealClass.indexOf('await submit.click()'), 'the owner gate must run before the scheduling form can write');
+  const secret = 'LIVE_DEMO_ALLOW_NEW_SESSION_WRITE: ${{ secrets.LIVE_DEMO_ALLOW_NEW_SESSION_WRITE }}';
+  assert.equal((workflow.match(new RegExp(secret.replace(/[.*+?^${}()|[\]\\]/g, '\\
+test('workspace refresh uses the local Auth session instead of revalidating /user', () => {'), 'g')) || []).length, 2,
+    'both initial and retry class proofs must receive the same explicit owner opt-in gate');
+});
+
 test('workspace refresh uses the local Auth session instead of revalidating /user', () => {
   const snapshotStart = syncClient.indexOf('export async function loadAcademyWorkspaceSnapshot');
   const snapshotEnd = syncClient.indexOf('export type AcademyProfileSocial', snapshotStart);
