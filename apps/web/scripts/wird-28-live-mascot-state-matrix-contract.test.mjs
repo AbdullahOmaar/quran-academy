@@ -6,7 +6,7 @@ const script=readFileSync(new URL('./wird-28-live-mascot-state-matrix.mjs',impor
 
 test('WIRD-28 live mascot matrix authenticates real owner-managed roles and pins the deployed release',()=>{
  assert.match(script,/waitForSupabaseAuthSuccess/)
- assert.match(script,/LIVE_DEMO_['+].*EMAIL/)
+ assert.ok(script.includes("'LIVE_DEMO_'+role.toUpperCase()+'_EMAIL'"))
  assert.match(script,/LIVE_EXPECTED_COMMIT/)
  assert.match(script,/LIVE_EXPECTED_BUNDLE/)
  assert.match(script,/version\.json/)
