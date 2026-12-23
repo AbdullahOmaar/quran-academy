@@ -1,1 +1,20 @@
-{"id":17655366010,"node_id":"MDg6QXJ0aWZhY3QxNzY1NTM2NjAxMA==","name":"live-production-role-mushaf-b1202203b49cda1fa0e694d4bf2fcd01dbd9d212","size_in_bytes":78455336,"url":"https://api.github.com/repos/AbdullahOmaar/quran-academy/actions/artifacts/17655366010","archive_download_url":"https://api.github.com/repos/AbdullahOmaar/quran-academy/actions/artifacts/17655366010/zip","expired":false,"digest":"sha256:3b679026ece013d27a09df6e42f5b1fd881b099891e045e861887843975ac2ad","created_at":"2026-12-23T11:01:08Z","updated_at":"2026-12-23T11:01:08Z","expires_at":"2027-01-22T11:01:05Z","workflow_run":{"id":51313146256,"repository_id":1494434770,"head_repository_id":1494434770,"head_branch":"feat/wird-10-drawer-settings-matrix-2026-12-23","head_sha":"b1202203b49cda1fa0e694d4bf2fcd01dbd9d212"}}
+{
+  "id": 17655366010,
+  "node_id": "MDg6QXJ0aWZhY3QxNzY1NTM2NjAxMA==",
+  "name": "live-production-role-mushaf-b1202203b49cda1fa0e694d4bf2fcd01dbd9d212",
+  "size_in_bytes": 78455336,
+  "url": "https://api.github.com/repos/AbdullahOmaar/quran-academy/actions/artifacts/17655366010",
+  "archive_download_url": "https://api.github.com/repos/AbdullahOmaar/quran-academy/actions/artifacts/17655366010/zip",
+  "expired": false,
+  "digest": "sha256:3b679026ece013d27a09df6e42f5b1fd881b099891e045e861887843975ac2ad",
+  "created_at": "2026-12-23T11:01:08Z",
+  "updated_at": "2026-12-23T11:01:08Z",
+  "expires_at": "2027-01-22T11:01:05Z",
+  "workflow_run": {
+    "id": 51313146256,
+    "repository_id": 1494434770,
+    "head_repository_id": 1494434770,
+    "head_branch": "feat/wird-10-drawer-settings-matrix-2026-12-23",
+    "head_sha": "b1202203b49cda1fa0e694d4bf2fcd01dbd9d212"
+  }
+}

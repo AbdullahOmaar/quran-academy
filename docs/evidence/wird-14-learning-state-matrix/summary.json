@@ -1,16 +1,30 @@
 {
+  "matrixVersion": 2,
   "status": "passed",
   "classification": "local-preview-fixture-not-production-live",
   "sourceOrigin": "http://127.0.0.1:4173",
-  "captureSourceCommit": "e5ae790198c153d1a22fee1391b3ac434cac97e9",
-  "viewport": {
-    "width": 390,
-    "height": 844
-  },
+  "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+  "workflowRunId": "51354898499",
+  "viewports": [
+    {
+      "key": "390",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "key": "1440",
+      "width": 1440,
+      "height": 900
+    }
+  ],
   "roles": [
     "student",
     "teacher",
     "admin"
+  ],
+  "locales": [
+    "ar",
+    "en"
   ],
   "themes": [
     "light",
@@ -21,43 +35,1142 @@
     "empty",
     "error"
   ],
-  "combinations": 18,
-  "visualCaptures": 6,
+  "combinations": 72,
+  "visualCaptures": 24,
   "productionAuth": false,
   "supabaseRequests": false,
   "productionWrites": 0,
   "productionDeletes": 0,
-  "screenshots": [
+  "runtimeErrors": [],
+  "mutationRequests": [],
+  "results": [
     {
-      "file": "student-light-390.png",
-      "sha256": "08c60ae3f09563f638599d40998686df1e0bf0e343872a5880b82d4e64d82ed1"
+      "item": 14,
+      "role": "student",
+      "locale": "ar",
+      "direction": "rtl",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/student/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 390,
+        "documentWidth": 390,
+        "bodyWidth": 390,
+        "lang": "ar",
+        "dir": "rtl",
+        "theme": "light",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "student-ar-light-390.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
     },
     {
-      "file": "student-dark-390.png",
-      "sha256": "f742776f602910bb61e3c2e1ac9b8be2cd6c34ef89d9b5528c7b81a390da726a"
+      "item": 14,
+      "role": "student",
+      "locale": "ar",
+      "direction": "rtl",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/student/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "lang": "ar",
+        "dir": "rtl",
+        "theme": "light",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "student-ar-light-1440.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
     },
     {
-      "file": "teacher-light-390.png",
-      "sha256": "660ef788cd5e36e42773b136c37b474493d2b7c733011ad99d092f8bdf6caf24"
+      "item": 14,
+      "role": "student",
+      "locale": "ar",
+      "direction": "rtl",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/student/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 390,
+        "documentWidth": 390,
+        "bodyWidth": 390,
+        "lang": "ar",
+        "dir": "rtl",
+        "theme": "dark",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "student-ar-dark-390.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
     },
     {
-      "file": "teacher-dark-390.png",
-      "sha256": "c5cea8021ab47febdcd9072618fe521205f211a5b4883d03a395cadd9f631f6e"
+      "item": 14,
+      "role": "student",
+      "locale": "ar",
+      "direction": "rtl",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/student/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "lang": "ar",
+        "dir": "rtl",
+        "theme": "dark",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "student-ar-dark-1440.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
     },
     {
-      "file": "admin-light-390.png",
-      "sha256": "42bafb4e75c1f6d1dba269e0c330a5edf0c8d947c5ad0f035313b1d004409bca"
+      "item": 14,
+      "role": "student",
+      "locale": "en",
+      "direction": "ltr",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/student/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 390,
+        "documentWidth": 390,
+        "bodyWidth": 390,
+        "lang": "en",
+        "dir": "ltr",
+        "theme": "light",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "student-en-light-390.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
     },
     {
-      "file": "admin-dark-390.png",
-      "sha256": "5df3e3636735e73ee2952d1163450429f19ae365491214c5b3ac52bfcc8b7454"
+      "item": 14,
+      "role": "student",
+      "locale": "en",
+      "direction": "ltr",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/student/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "lang": "en",
+        "dir": "ltr",
+        "theme": "light",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "student-en-light-1440.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
+    },
+    {
+      "item": 14,
+      "role": "student",
+      "locale": "en",
+      "direction": "ltr",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/student/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 390,
+        "documentWidth": 390,
+        "bodyWidth": 390,
+        "lang": "en",
+        "dir": "ltr",
+        "theme": "dark",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "student-en-dark-390.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
+    },
+    {
+      "item": 14,
+      "role": "student",
+      "locale": "en",
+      "direction": "ltr",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/student/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "lang": "en",
+        "dir": "ltr",
+        "theme": "dark",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "student-en-dark-1440.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
+    },
+    {
+      "item": 14,
+      "role": "teacher",
+      "locale": "ar",
+      "direction": "rtl",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/teacher/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 390,
+        "documentWidth": 390,
+        "bodyWidth": 390,
+        "lang": "ar",
+        "dir": "rtl",
+        "theme": "light",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "teacher-ar-light-390.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
+    },
+    {
+      "item": 14,
+      "role": "teacher",
+      "locale": "ar",
+      "direction": "rtl",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/teacher/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "lang": "ar",
+        "dir": "rtl",
+        "theme": "light",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "teacher-ar-light-1440.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
+    },
+    {
+      "item": 14,
+      "role": "teacher",
+      "locale": "ar",
+      "direction": "rtl",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/teacher/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 390,
+        "documentWidth": 390,
+        "bodyWidth": 390,
+        "lang": "ar",
+        "dir": "rtl",
+        "theme": "dark",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "teacher-ar-dark-390.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
+    },
+    {
+      "item": 14,
+      "role": "teacher",
+      "locale": "ar",
+      "direction": "rtl",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/teacher/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "lang": "ar",
+        "dir": "rtl",
+        "theme": "dark",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "teacher-ar-dark-1440.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
+    },
+    {
+      "item": 14,
+      "role": "teacher",
+      "locale": "en",
+      "direction": "ltr",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/teacher/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 390,
+        "documentWidth": 390,
+        "bodyWidth": 390,
+        "lang": "en",
+        "dir": "ltr",
+        "theme": "light",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "teacher-en-light-390.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
+    },
+    {
+      "item": 14,
+      "role": "teacher",
+      "locale": "en",
+      "direction": "ltr",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/teacher/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "lang": "en",
+        "dir": "ltr",
+        "theme": "light",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "teacher-en-light-1440.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
+    },
+    {
+      "item": 14,
+      "role": "teacher",
+      "locale": "en",
+      "direction": "ltr",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/teacher/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 390,
+        "documentWidth": 390,
+        "bodyWidth": 390,
+        "lang": "en",
+        "dir": "ltr",
+        "theme": "dark",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "teacher-en-dark-390.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
+    },
+    {
+      "item": 14,
+      "role": "teacher",
+      "locale": "en",
+      "direction": "ltr",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/teacher/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "lang": "en",
+        "dir": "ltr",
+        "theme": "dark",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "teacher-en-dark-1440.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
+    },
+    {
+      "item": 14,
+      "role": "admin",
+      "locale": "ar",
+      "direction": "rtl",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/admin/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 390,
+        "documentWidth": 390,
+        "bodyWidth": 390,
+        "lang": "ar",
+        "dir": "rtl",
+        "theme": "light",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "admin-ar-light-390.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
+    },
+    {
+      "item": 14,
+      "role": "admin",
+      "locale": "ar",
+      "direction": "rtl",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "lang": "ar",
+        "dir": "rtl",
+        "theme": "light",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "admin-ar-light-1440.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
+    },
+    {
+      "item": 14,
+      "role": "admin",
+      "locale": "ar",
+      "direction": "rtl",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/admin/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 390,
+        "documentWidth": 390,
+        "bodyWidth": 390,
+        "lang": "ar",
+        "dir": "rtl",
+        "theme": "dark",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "admin-ar-dark-390.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
+    },
+    {
+      "item": 14,
+      "role": "admin",
+      "locale": "ar",
+      "direction": "rtl",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "lang": "ar",
+        "dir": "rtl",
+        "theme": "dark",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "admin-ar-dark-1440.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
+    },
+    {
+      "item": 14,
+      "role": "admin",
+      "locale": "en",
+      "direction": "ltr",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/admin/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 390,
+        "documentWidth": 390,
+        "bodyWidth": 390,
+        "lang": "en",
+        "dir": "ltr",
+        "theme": "light",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "admin-en-light-390.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
+    },
+    {
+      "item": 14,
+      "role": "admin",
+      "locale": "en",
+      "direction": "ltr",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "lang": "en",
+        "dir": "ltr",
+        "theme": "light",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "admin-en-light-1440.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
+    },
+    {
+      "item": 14,
+      "role": "admin",
+      "locale": "en",
+      "direction": "ltr",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/admin/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 390,
+        "documentWidth": 390,
+        "bodyWidth": 390,
+        "lang": "en",
+        "dir": "ltr",
+        "theme": "dark",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "admin-en-dark-390.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
+    },
+    {
+      "item": 14,
+      "role": "admin",
+      "locale": "en",
+      "direction": "ltr",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/admin/learning",
+      "classification": "local-preview-fixture",
+      "sourceOrigin": "http://127.0.0.1:4173",
+      "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+      "states": [
+        {
+          "key": "loading",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "empty",
+          "accessibleRole": "status"
+        },
+        {
+          "key": "error",
+          "accessibleRole": "alert"
+        }
+      ],
+      "assertions": {
+        "width": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "lang": "en",
+        "dir": "ltr",
+        "theme": "dark",
+        "fixtureLabelled": true,
+        "stateCards": 3,
+        "accessibleStates": 3,
+        "navVisible": true,
+        "fixtureClearsNav": true
+      },
+      "screenshot": "admin-en-dark-1440.png",
+      "productionAuth": false,
+      "supabaseRequests": 0,
+      "productionWrites": 0,
+      "productionDeletes": 0
     }
-  ],
-  "sourceArtifact": {
-    "id": 17643600223,
-    "name": "responsive-profile-visual-proof",
-    "createdAt": "2026-12-23T08:27:15Z",
-    "expiresAt": "2027-01-06T08:27:12Z",
-    "sha256": "297f904e204dcedf274f1001bdc889eb02586a2331fc63c3aea3bd552be08cab"
-  }
+  ]
 }
