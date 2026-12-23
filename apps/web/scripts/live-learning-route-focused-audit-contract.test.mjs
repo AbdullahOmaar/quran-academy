@@ -77,3 +77,8 @@ test('WIRD-14 live QA evidence evaluator JavaScript parses before running',()=>{
  const checked=spawnSync(process.execPath,['--check','--input-type=module'],{input:source,encoding:'utf8'});
  assert.equal(checked.status,0,'live QA evaluator syntax error: '+checked.stderr+checked.stdout);
 });
+
+test('WIRD-14 aggregate evaluator predicate closes role and viewport iterators',()=>{
+ const line=workflow.split('\\n').find(value=>value.includes('learning_route_audit:'))||'';
+ assert.ok(line.includes('item.geometry?.bodyWidth <= 1440)))) && learningRouteAudit.productionWrites === 0'),'aggregate evaluator must close the width, route, and role predicates before enforcing zero writes');
+});
