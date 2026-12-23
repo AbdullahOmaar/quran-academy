@@ -1,0 +1,224 @@
+import { createHash } from 'node:crypto'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { chromium } from 'playwright'
+import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs'
+
+const origin=(process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev').replace(/\/$/,'')
+const expectedCommit=process.env.LIVE_EXPECTED_COMMIT||''
+const expectedBundle=process.env.LIVE_EXPECTED_BUNDLE||''
+const output=path.resolve('artifacts/wird-28-live-mascot-state-matrix')
+await fs.mkdir(output,{recursive:true})
+if(!/^[0-9a-f]{40}$/i.test(expectedCommit))throw new Error('LIVE_EXPECTED_COMMIT must be the exact deployed 40-character SHA.')
+if(!expectedBundle.startsWith('/assets/'))throw new Error('LIVE_EXPECTED_BUNDLE must be the exact deployed asset path.')
+const roles=['student','teacher','admin']
+const themes=['light','dark']
+const states=['loading','empty','error']
+const readOnlyRpcPaths=new Set(['/rest/v1/rpc/academy_visible_people','/rest/v1/rpc/halaqa_learning_progress'])
+const credentials=Object.fromEntries(roles.map(role=>[role,{email:process.env['LIVE_DEMO_'+role.toUpperCase()+'_EMAIL']?.trim(),password:process.env['LIVE_DEMO_'+role.toUpperCase()+'_PASSWORD']}]))
+const missing=roles.flatMap(role=>['email','password'].filter(key=>!credentials[role][key]).map(key=>'LIVE_DEMO_'+role.toUpperCase()+'_'+key.toUpperCase()))
+if(missing.length)throw new Error('Missing owner-managed role secrets: '+missing.join(', '))
+
+async function liveFingerprint(){
+ const versionResponse=await fetch(origin+'/version.json?__wird28='+Date.now(),{cache:'no-store'})
+ if(!versionResponse.ok)throw new Error('Production version.json returned HTTP '+versionResponse.status)
+ const version=await versionResponse.json()
+ if(version.sha!==expectedCommit)throw new Error('Production version SHA mismatch: expected '+expectedCommit+', observed '+version.sha)
+ const indexResponse=await fetch(origin+'/?__wird28='+Date.now(),{cache:'no-store'})
+ if(!indexResponse.ok)throw new Error('Production index returned HTTP '+indexResponse.status)
+ const html=await indexResponse.text()
+ const bundles=[...html.matchAll(/<script\b[^>]*\bsrc=(["'])(.*?)\1/gi)].map(match=>new URL(match[2],origin).pathname).filter(item=>/\.m?js(?:[?#]|$)/i.test(item))
+ if(bundles.length!==1||bundles[0]!==expectedBundle)throw new Error('Production bundle mismatch: '+JSON.stringify(bundles))
+ const bundleResponse=await fetch(origin+expectedBundle+'?__wird28='+Date.now(),{cache:'no-store'})
+ if(!bundleResponse.ok)throw new Error('Production bundle returned HTTP '+bundleResponse.status)
+ const bundleBytes=Buffer.from(await bundleResponse.arrayBuffer())
+ return {origin,sourceCommit:version.sha,versionHttpStatus:versionResponse.status,indexHttpStatus:indexResponse.status,bundle:expectedBundle,bundleHttpStatus:bundleResponse.status,bundleSha256:createHash('sha256').update(bundleBytes).digest('hex'),checkedAt:new Date().toISOString()}
+}
+const fingerprint=await liveFingerprint()
+const browser=await chromium.launch({headless:true})
+const results=[]
+const globalErrors=[]
+const allBlockedMutations=[]
+const allReadOnlyRpcCalls=[]
+const allIntercepted=[]
+function safePath(request){try{return new URL(request.url()).pathname}catch{return ''}}
+function isSupabase(request){try{return new URL(request.url()).hostname.endsWith('.supabase.co')}catch{return false}}
+function isMutation(method){return ['POST','PATCH','PUT','DELETE'].includes(method.toUpperCase())}
+function safeErrorText(value){return String(value||'').replace(/\s+/g,' ').trim().slice(0,1200)}
+function digest(buffer){return createHash('sha256').update(buffer).digest('hex')}
+
+async function login(page,role){
+ await page.goto(origin+'/login',{waitUntil:'domcontentloaded'})
+ await page.locator('.login-card').waitFor({state:'visible',timeout:20000})
+ await page.locator('.login-card input[type="email"]').fill(credentials[role].email)
+ await page.locator('.login-card input[type="password"]').fill(credentials[role].password)
+ const response=await waitForSupabaseAuthSuccess(page,()=>page.locator('.login-card').evaluate(form=>form.requestSubmit()),{role,timeoutMs:30000})
+ const auth=await response.json()
+ if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==credentials[role].email.toLowerCase())throw new Error(role+' Auth response did not match the configured owner-managed account.')
+ await page.waitForURL(url=>url.pathname==='/'+role||url.pathname.startsWith('/'+role+'/'),{timeout:60000})
+ await page.locator('.top-avatar-button').waitFor({state:'visible',timeout:30000})
+ await page.locator('.app-topbar').waitFor({state:'visible',timeout:30000})
+ return {userId:auth.user.id,authStatus:response.status()}
+}
+async function ensureTheme(page,theme){
+ const current=await page.evaluate(()=>document.body.dataset.theme==='dark'?'dark':'light')
+ if(current===theme)return
+ await page.locator('.top-avatar-button').click()
+ await page.locator('#academy-drawer .theme-mode-control').waitFor({state:'visible'})
+ await page.locator('#academy-drawer .theme-mode-control').click()
+ await page.waitForFunction(expected=>((document.body.dataset.theme==='dark'?'dark':'light')===expected),theme)
+ await page.locator('.top-avatar-button').click()
+ await page.waitForFunction(()=>!document.querySelector('#academy-drawer')?.classList.contains('open'))
+}
+function routeHandler(page,state,ledger){
+ return async route=>{
+  const request=route.request()
+  const method=request.method().toUpperCase()
+  const pathname=safePath(request)
+  const supabase=isSupabase(request)
+  if(!supabase){await route.continue();return}
+  if(pathname==='/auth/v1/token'&&method==='POST'){await route.continue();return}
+  if(readOnlyRpcPaths.has(pathname)&&method==='POST'){
+   allReadOnlyRpcCalls.push({role:ledger.role,state,method,path:pathname})
+   ledger.readOnlyRpcCalls.push(pathname)
+   if(pathname==='/rest/v1/rpc/academy_visible_people'){
+    if(state==='loading'){
+     ledger.loadingRequestObserved=true
+     ledger.releaseObserved()
+     await ledger.releaseGate
+     await route.continue()
+     return
+    }
+    if(state==='error'){
+     ledger.injectedFault='controlled HTTP 503 for read-only academy_visible_people RPC'
+     await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({code:'QA_ONLY_503',message:'synthetic qa backend fault; must not be shown to user'})})
+     return
+    }
+    if(state==='empty'){
+     ledger.injectedResponse='empty array for read-only academy_visible_people RPC'
+     await route.fulfill({status:200,contentType:'application/json',headers:{'content-range':'0-0/0'},body:'[]'})
+     return
+    }
+   }
+   if(state==='empty'){
+    await route.fulfill({status:200,contentType:'application/json',headers:{'content-range':'0-0/0'},body:'[]'})
+    return
+   }
+   await route.continue()
+   return
+  }
+  if(method==='GET'&&pathname.startsWith('/rest/v1/')){
+   if(state==='empty'){
+    ledger.emptyReadPaths.push(pathname)
+    if(pathname.endsWith('/academies')){
+     await route.fulfill({status:200,contentType:'application/json',headers:{'content-range':'0-0/1'},body:JSON.stringify({timezone:'Africa/Cairo'})})
+    }else{
+     await route.fulfill({status:200,contentType:'application/json',headers:{'content-range':'0-0/0'},body:'[]'})
+    }
+    return
+   }
+   await route.continue()
+   return
+  }
+  if(isMutation(method)){
+   const blocked={role:ledger.role,state,method,path:pathname}
+   ledger.blockedMutations.push(blocked)
+   allBlockedMutations.push(blocked)
+   await route.abort('blockedbyclient')
+   return
+  }
+  await route.continue()
+ }
+}
+async function waitForReady(page){
+ await page.locator('.top-avatar-button').waitFor({state:'visible',timeout:30000})
+ await page.waitForFunction(()=>!document.querySelector('.workspace-state')||getComputedStyle(document.querySelector('.workspace-state')).display==='none'||getComputedStyle(document.querySelector('.workspace-state')).visibility==='hidden',{timeout:60000}).catch(async()=>{
+  const text=await page.locator('.workspace-state').innerText().catch(()=> '')
+  throw new Error('Workspace did not return to ready state: '+safeErrorText(text))
+ })
+}
+async function captureState(page,role,theme,state){
+ const ledger={role,theme,state,readOnlyRpcCalls:[],emptyReadPaths:[],blockedMutations:[],loadingRequestObserved:false,injectedFault:null,injectedResponse:null,releaseGate:null,releaseObserved:null}
+ let release
+ let observed
+ ledger.releaseGate=new Promise(resolve=>{release=resolve})
+ ledger.releaseObserved=()=>{if(observed)observed()}
+ const observedPromise=new Promise(resolve=>{observed=resolve})
+ await page.evaluate(roleKey=>{history.replaceState({},'', '/'+roleKey);dispatchEvent(new PopStateEvent('popstate',{state:null}))},role)
+ await page.route('**/*',routeHandler(page,state,ledger))
+ await page.reload({waitUntil:'domcontentloaded'})
+ await page.locator('.top-avatar-button').waitFor({state:'visible',timeout:30000})
+ if(state==='loading'){
+  await observedPromise
+  await page.locator('.workspace-state [data-wird-mascot="loading"]').waitFor({state:'visible',timeout:30000})
+ }else if(state==='error'){
+  await page.locator('.workspace-state.is-error [data-wird-mascot="error"]').waitFor({state:'visible',timeout:45000})
+ }else{
+  await waitForReady(page)
+  await page.goto(origin+'/'+role+'/learning',{waitUntil:'domcontentloaded'})
+  await page.locator('.empty [data-wird-mascot="empty"]').waitFor({state:'visible',timeout:45000})
+ }
+ const selector=state==='loading'?'.workspace-state [data-wird-mascot="loading"]':state==='error'?'.workspace-state.is-error [data-wird-mascot="error"]':'.empty [data-wird-mascot="empty"]'
+ const mascot=page.locator(selector).first()
+ const visible=await mascot.isVisible()
+ if(!visible)throw new Error(role+'/'+theme+'/'+state+' did not render the real mascot component.')
+ const label=await mascot.getAttribute('aria-label')
+ if(!label)throw new Error(role+'/'+theme+'/'+state+' mascot has no accessible aria-label.')
+ const asset=await mascot.evaluate(element=>{
+  const background=getComputedStyle(element).backgroundImage
+  const match=background.match(/url\(["']?(.*?)["']?\)/)
+  const rect=element.getBoundingClientRect()
+  return {background,asset:match?.[1]||null,width:Math.round(rect.width),height:Math.round(rect.height)}
+ })
+ if(!asset.asset||asset.width<=0||asset.height<=0)throw new Error(role+'/'+theme+'/'+state+' mascot asset or visible geometry is missing: '+JSON.stringify(asset))
+ const assetUrl=new URL(asset.asset,origin).href
+ const assetResponse=await page.request.get(assetUrl)
+ if(!assetResponse.ok())throw new Error('Mascot asset failed HTTP '+assetResponse.status()+': '+assetUrl)
+ const bodyText=await page.locator('body').innerText()
+ const forbidden=['QA_ONLY_503','synthetic qa backend fault','PGRST','SQLSTATE','PostgREST','stack trace','supabase error']
+ const leaked=forbidden.find(value=>bodyText.toLowerCase().includes(value.toLowerCase()))
+ if(leaked)throw new Error('Raw backend diagnostic leaked into '+role+'/'+theme+'/'+state+' UI: '+leaked)
+ if(state==='error'){
+  const friendly=bodyText.includes('الاتصال بالأكاديمية غير متاح الآن')||bodyText.includes('The academy connection is temporarily unavailable')
+  if(!friendly)throw new Error('Error state did not render the approved friendly connection message.')
+ }
+ const actualTheme=await page.evaluate(()=>document.body.dataset.theme==='dark'?'dark':'light')
+ if(actualTheme!==theme)throw new Error('Theme mismatch: expected '+theme+', observed '+actualTheme)
+ const buffer=await page.screenshot({fullPage:false})
+ const filename=role+'-'+theme+'-'+state+'-390.png'
+ await fs.writeFile(path.join(output,filename),buffer)
+ const result={role,theme,state,viewport:{width:390,height:844},route:new URL(page.url()).pathname,mascot:{label,asset:asset.asset,width:asset.width,height:asset.height,httpStatus:assetResponse.status()},screenshot:filename,screenshotSha256:digest(buffer),readOnlyRpcCalls:ledger.readOnlyRpcCalls,emptyReadPaths:ledger.emptyReadPaths,loadingRequestObserved:ledger.loadingRequestObserved,injectedFault:ledger.injectedFault,injectedResponse:ledger.injectedResponse,blockedMutations:ledger.blockedMutations}
+ results.push(result)
+ await fs.writeFile(path.join(output,role+'-'+theme+'-'+state+'.json'),JSON.stringify(result,null,2)+'\n')
+ if(state==='loading')release()
+ await page.unroute('**/*')
+ if(ledger.blockedMutations.length)throw new Error('A production mutation was attempted and blocked: '+JSON.stringify(ledger.blockedMutations))
+ await page.evaluate(roleKey=>{history.replaceState({},'', '/'+roleKey);dispatchEvent(new PopStateEvent('popstate',{state:null}))},role)
+ await page.reload({waitUntil:'domcontentloaded'})
+ await waitForReady(page)
+}
+try{
+ for(const role of roles){
+  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1})
+  const page=await context.newPage()
+  page.on('pageerror',error=>globalErrors.push({role,message:safeErrorText(error.message)}))
+  await login(page,role)
+  for(const theme of themes){
+   await ensureTheme(page,theme)
+   for(const state of states)await captureState(page,role,theme,state)
+  }
+  await context.close()
+ }
+ if(globalErrors.length)throw new Error('Browser page errors during evidence capture: '+JSON.stringify(globalErrors))
+ const summary={status:'passed',item:28,classification:'live-production-code-with-client-side-read-only-fault-injection; not natural backend data and not owner approval',production:fingerprint,roles,themes,states,visualCaptures:results.length,combinations:results.length,productionWrites:0,productionDeletes:0,readOnlyRpcCalls:allReadOnlyRpcCalls,blockedMutations:allBlockedMutations,pageErrors:globalErrors,results}
+ if(results.length!==18)throw new Error('Expected exactly 18 captures, got '+results.length)
+ if(allBlockedMutations.length)throw new Error('Mutation guard blocked one or more production writes.')
+ await fs.writeFile(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n')
+ await fs.writeFile(path.join(output,'provenance.json'),JSON.stringify({item:28,sourceCommit:fingerprint.sourceCommit,origin:fingerprint.origin,bundle:fingerprint.bundle,bundleSha256:fingerprint.bundleSha256,classification:summary.classification,productionWrites:0,productionDeletes:0,visualCaptures:results.length,createdAt:new Date().toISOString()},null,2)+'\n')
+ console.log('WIRD-28 LIVE MASCOT STATE MATRIX PASS '+JSON.stringify({sourceCommit:fingerprint.sourceCommit,bundle:fingerprint.bundle,visualCaptures:results.length,productionWrites:0,productionDeletes:0}))
+}catch(error){
+ await fs.writeFile(path.join(output,'failure.json'),JSON.stringify({status:'failed',sourceCommit:fingerprint.sourceCommit,origin,results,blockedMutations:allBlockedMutations,error:String(error?.stack||error)},null,2)+'\n')
+ throw error
+}finally{
+ await browser.close()
+}
