@@ -66,3 +66,13 @@ Capture the actual deployed Wird components for loading, empty and error states 
 - Evidence files are sanitized and checksummed before commit.
 - #28 remains PARTIAL if the fault-injected live application is not accepted as sufficient evidence by the owner; no automatic promotion.
 - #14 and #17 remain PARTIAL; map remains 18 proven / 8 partial / 3 blocked unless item-specific evidence changes it.
+
+
+## 8. Execution findings and corrective plan (2026-12-23)
+
+- First authenticated production run on source SHA fa0dc7a47e436788ee4c05326edf9ec511c620c3 and bundle /assets/index-BGMXyEro.js failed before the first screenshot: captureState opened a second browser page, while the application session was scoped to the authenticated login page. The archived failure.json recorded results: [] and productionWrites/productionDeletes both 0.
+- Root-cause correction: captureState now receives and reuses the already authenticated loginPage for every role/theme/state capture. It installs and removes only the scoped read-only route handler on that same page. This preserves the actual browser session and does not add credentials, alter authentication storage, or mutate production.
+- The first corrective commit also exposed a stale contract assertion that still required a new page, contradicting the corrected same-page implementation. Remove that obsolete assertion; retain the explicit assertion that no second page is created and that all 18 captures use loginPage.
+- The production workflow is integrated into the existing .github/workflows/live-production-role-mushaf.yml (not a separate workflow file). It pins the live baseline SHA/bundle, invokes the dedicated WIRD-28 script, and uploads the evidence artifact. Its existing archive job is branch-scoped and only runs after the live-production-qa job succeeds.
+- Re-run npm run check and all required workflows on the latest exact PR head. The initial failed capture and the first failed contract run remain recorded as failures; they are not retroactively reclassified. Only a new successful run on the frozen final head can satisfy acceptance.
+- Do not merge unless build, live-production-qa, validate and GitGuardian are all SUCCESS on the same exact head. Keep #28 PARTIAL until all 18 screenshots and their provenance/checksums are archived and inspected. #14/#17 remain PARTIAL; map remains 18 proven / 8 partial / 3 blocked; Nusuk remains not_signed_off.
