@@ -165,6 +165,11 @@ async function captureOpenDrawer(page, role, viewport) {
       console.log('LIVE DRAWER SETTINGS ' + JSON.stringify(item));
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'), null, { timeout: 5000 });
+      // Keep the explicit close-control contract as a second, independent close path.
+      await page.locator('.top-avatar-button').click();
+      await page.locator('#academy-drawer.sidebar.open').waitFor({ state: 'visible', timeout: 5000 });
+      await page.locator('#academy-drawer .close-side').click({ force: true });
+      await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'), null, { timeout: 5000 });
       if (page.url() !== originRoute) throw new Error(role.key + ' closing the drawer changed the current route.');
     }
   }
