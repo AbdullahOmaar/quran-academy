@@ -1,0 +1,68 @@
+# WIRD-28 — authenticated production mascot-state evidence plan
+
+Date: 2026-12-23
+Repository: AbdullahOmaar/quran-academy
+Base/main: fa0dc7a47e436788ee4c05326edf9ec511c620c3
+Branch: evidence/wird-28-live-mascot-states-2026-12-23
+Scope: item #28 only — evidence capture and contract hardening; no product UI redesign.
+
+## 1. Baseline inspection before implementation
+
+- Current owner map classifies #28 PARTIAL: mascot components and states exist, but there is no live evidence matrix across all three roles and light/dark themes.
+- Current source is already implemented: WirdMascotSlot.tsx lazy-loads WirdMascot.tsx; variants include student, teacher, loading, empty, error and achievement. WirdEmpty.tsx renders the real empty-state component; AppShell renders real loading/error workspace states.
+- Existing apps/web/scripts/wird-28-mascot-state-matrix-390.mjs is explicitly a local seeded-demo fixture. It injects a synthetic overlay into document.body and must never be relabeled as production evidence.
+- The post-#365 production deployment is exact main SHA fa0dc7a47e436788ee4c05326edf9ec511c620c3 and bundle index-BGMXyEro.js. The existing authenticated demo credentials were present in the latest post-deploy workflow, but LIVE_DEMO_MUSHAF_SESSION_ID was absent. This task does not require the Mushaf secret.
+- No 390px owner approval or Nusuk parity sign-off exists. The existing official Nusuk assets are promotional/store references, not equivalent raw in-app screens.
+
+## 2. Goal
+
+Capture the actual deployed Wird components for loading, empty and error states on authenticated student, teacher and admin sessions at 390×844, in light and dark themes: 3 roles × 3 states × 2 themes = 18 screenshots. Capture the actual app-rendered elements; do not add a fixture overlay or manufacture a parallel mascot UI.
+
+## 3. Evidence classification
+
+- Production origin and deployed bundle/SHA must be recorded before any screenshot.
+- Real role authentication uses only existing owner-managed GitHub Actions secrets (student/teacher/admin email and password). Never use localStorage/sessionStorage impersonation, quick-access demo identities, account creation, password reset or secret disclosure.
+- The app is the live production build. To make states deterministic without changing hosted data, the browser may intercept only read-only Supabase REST/RPC requests:
+  - loading: hold one workspace read request long enough to capture the real AppShell loading state;
+  - empty: return an empty response for scoped read-only queries and navigate to a route that renders the actual WirdEmpty component;
+  - error: abort or return a controlled 503 for one read-only workspace request and assert the real AppShell friendly error state.
+- Mark these captures as live-production-code with client-side read-only fault injection, not natural production-data state. Record every intercepted URL/method/status and prove no REST/RPC POST, PATCH, PUT or DELETE was issued. Auth sign-in requests are authentication, not academy-record writes.
+- If the actual app state does not render, fail the capture; never inject HTML, synthetic mascot spans, or a screenshot overlay to make the assertion pass.
+
+## 4. Safety and non-goals
+
+- productionWrites: 0; productionDeletes: 0. No Supabase mutations, account/session/lesson/schedule/package edits, migrations, RLS, env or secrets changes.
+- Do not use LIVE_DEMO_MUSHAF_SESSION_ID; no Quran sync work in this batch.
+- No landing/homepage changes, no app UI redesign, no new design system, no new mascot assets, no price/package edits.
+- Preserve the existing Nusuk-derived UI system. Reuse existing Wird components and assets only.
+- Keep all forms in the existing Bottom Sheet pattern with internal scroll and persistent bottom navigation visible; crowded forms remain pages. This task does not open or change forms.
+- Dynamic package prices remain admin-managed; no hardcoded price or package fixtures.
+- Nusuk remains not_signed_off; 390 owner approval remains pending. Screenshots are evidence for review, not approval.
+
+## 5. Implementation sequence
+
+1. Add a new Playwright script (separate from the local fixture script) for authenticated production state capture.
+2. Add a contract test proving the script authenticates through the login form, only intercepts read-only requests, records blocked mutations, asserts the real data-wird-mascot variants, rejects raw backend errors and emits source SHA/origin/provenance.
+3. Add a narrowly scoped GitHub Actions workflow for this exact PR branch. Use existing owner-managed role secrets, pin expected production source SHA/bundle, upload evidence and archive it to this same PR branch only after successful capture. Grant contents:write only to the archive step; the test/build job remains contents:read.
+4. Run build, npm run check, script syntax and GitGuardian on the exact final PR head. The live evidence workflow must complete SUCCESS; SKIPPED is not a pass.
+5. Inspect all 18 screenshots and JSON metadata. Keep #28 PARTIAL if any role/theme/state is fixture-only, not captured, has raw error text, lacks the production bundle fingerprint, or uses a synthetic overlay.
+6. Update the owner 29-item map only if the evidence meets the exact bar. Do not infer owner approval or promote Nusuk parity.
+7. Merge only after every applicable check is green on one frozen head; automatic Pages deploy must complete. Verify exact SHA and bundle parity after merge.
+
+## 6. Expected deliverables
+
+- docs/plans/wird-28-live-mascot-states-2026-12-23.md (this plan)
+- apps/web/scripts/wird-28-live-mascot-state-matrix.mjs
+- apps/web/scripts/wird-28-live-mascot-state-matrix-contract.test.mjs
+- .github/workflows/live-wird-28-mascot-state-matrix.yml
+- docs/evidence/wird-28-live-mascot-state-matrix-2026-12-23/ (18 PNGs, per-state JSON, summary, provenance, SHA256SUMS)
+- docs/evidence/wird-29-item-evidence-closeout-2026-12-23.md and owner map updated only if supported.
+
+## 7. Acceptance and truthful status
+
+- Exactly 18 screenshots (3 roles × 3 states × 2 themes), all 390×844, with real app elements and accessible mascot labels/assets.
+- Loading, empty and error variants must be observed in the rendered application; raw backend codes, stack traces and raw Supabase messages must not be visible to users.
+- Every capture records production origin, expected/observed deployed commit, bundle path/hash, authenticated role, theme, state, viewport, intercepted read-only requests, zero mutation count, screenshot hash and timestamp.
+- Evidence files are sanitized and checksummed before commit.
+- #28 remains PARTIAL if the fault-injected live application is not accepted as sufficient evidence by the owner; no automatic promotion.
+- #14 and #17 remain PARTIAL; map remains 18 proven / 8 partial / 3 blocked unless item-specific evidence changes it.
