@@ -10,6 +10,7 @@ const brand = read('../src/components/InternalBrand.tsx')
 const languagePicker = read('../src/components/LanguagePicker.tsx')
 const theme = read('../public/internal-nusuk-theme.css')
 const notifications = read('../src/components/NotificationPopover.tsx')
+const roleMatrix = read('../scripts/live-role-screen-matrix.mjs')
 
 test('internal app bar carries the Wird brand and keeps the three approved controls',()=>{
  assert.match(app,/<InternalBrand to=\{roleHomes\[user\.role\]\}/)
@@ -43,4 +44,18 @@ test('notification surface is portaled and anchored to the trigger within the vi
 })
 test('role-specific quick access remains available on login',()=>{
  for(const label of ['دخول سريع كـ الطالب','دخول سريع كـ المعلم','دخول سريع كـ الأدمن'])assert.ok(app.includes(label))
+})
+
+
+test('WIRD-10 captures Drawer settings across all roles, locales, themes and viewports without activating reminders',()=>{
+ assert.match(roleMatrix,/const roles = \['student', 'teacher', 'admin'\]/)
+ assert.match(roleMatrix,/const viewports = \[\{ name: 'mobile-390', width: 390/)
+ assert.match(roleMatrix,/\{ name: 'desktop-1440', width: 1440/)
+ assert.match(roleMatrix,/for \(const language of \['ar', 'en'\]\)/)
+ assert.match(roleMatrix,/for \(const theme of \['light', 'dark'\]\)/)
+ assert.match(roleMatrix,/reversible theme preview did not restore its baseline/)
+ assert.match(roleMatrix,/reminderActivation: 'not-exercised-no-permission-or-scheduling'/)
+ assert.match(roleMatrix,/drawer-settings-' \+ role\.key \+ '-' \+ language \+ '-' \+ theme/)
+ assert.match(roleMatrix,/await page\.keyboard\.press\('Escape'\)/)
+ assert.match(roleMatrix,/if \(page\.url\(\) !== originRoute\)/)
 })
