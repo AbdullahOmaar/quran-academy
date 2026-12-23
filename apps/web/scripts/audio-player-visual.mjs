@@ -37,9 +37,11 @@ try{
  const selectedTitle=player.locator('div').first().locator('b');
  if((await selectedTitle.textContent())?.trim()!=='Track One')throw new Error('Initial selected audio title is not Track One.');
  await player.getByRole('button',{name:'التالي'}).click();
- if((await selectedTitle.textContent())?.trim()!=='Track Two')throw new Error('Next did not select Track Two.');
+ await page.waitForFunction(()=>document.querySelector('section[aria-label="مشغل التلاوة"] b')?.textContent?.trim()==='Track Two',{timeout:5000});
+ if((await selectedTitle.textContent())?.trim()!=='Track Two')throw new Error('Next did not select Track Two after the player state settled.');
  await player.getByRole('button',{name:'السابق'}).click();
- if((await selectedTitle.textContent())?.trim()!=='Track One')throw new Error('Previous did not restore Track One.');
+ await page.waitForFunction(()=>document.querySelector('section[aria-label="مشغل التلاوة"] b')?.textContent?.trim()==='Track One',{timeout:5000});
+ if((await selectedTitle.textContent())?.trim()!=='Track One')throw new Error('Previous did not restore Track One after the player state settled.');
 
  const geometry=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
  if(geometry.viewport!==390||geometry.document>390||geometry.body>390)throw new Error('Audio player overflows mobile viewport: '+JSON.stringify(geometry));
