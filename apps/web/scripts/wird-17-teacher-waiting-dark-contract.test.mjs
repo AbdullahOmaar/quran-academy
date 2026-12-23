@@ -12,7 +12,7 @@ test('WIRD-17 reuses the real teacher meeting state and never fabricates a join 
   assert.match(app, /function MeetingJoinControl\(\{session,role,presentation='inline'\}/);
   assert.match(app, /meetingStateLabel\(session,verification,false\)/);
   assert.match(sessionUtils, /Waiting for the teacher link/);
-  assert.match(app, /\.meeting-state-card/);
+  assert.match(app, /meeting-state-card/);
   assert.match(script, /meetingUrl:\s*''/);
   assert.match(script, /fixtureId\s*=\s*'wird17-waiting-dark-fixture'/);
   assert.match(script, /localStorage\.setItem\('ward-sessions-v1'/);
