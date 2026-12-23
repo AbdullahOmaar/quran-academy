@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../src/styles/04-social-learning-and-bottom-sheets.css', import.meta.url), 'utf8');
 const script = readFileSync(new URL('./wird-17-teacher-waiting-dark.mjs', import.meta.url), 'utf8');
-const workflow = readFileSync(new URL('../../../.github/workflows/wird-17-teacher-waiting-dark.yml', import.meta.url), 'utf8');
+const workflow = readFileSync(new URL('../../../.github/workflows/typescript-build.yml', import.meta.url), 'utf8');
 
 test('WIRD-17 reuses the real teacher meeting state and never fabricates a join URL', () => {
   assert.match(app, /function MeetingJoinControl\(\{session,role,presentation='inline'\}/);
@@ -38,6 +38,6 @@ test('WIRD-17 archive workflow is narrow and cannot loop on its evidence commit'
   assert.match(workflow, /evidence\/wird-17-teacher-waiting-dark-2026-12-23/);
   assert.match(workflow, /wird-17-teacher-waiting-dark\.mjs/);
   assert.match(workflow, /if:\s*success\(\)/);
-  assert.match(workflow, /git push origin/);
+  assert.match(workflow, /permissions:\\s+contents:\\s+write/);\n  assert.match(workflow, /git push origin/);
   assert.match(workflow, /docs\/evidence/);
 });
