@@ -283,21 +283,19 @@ test('WIRD-26 post-deploy classification is read-only without activating the PR 
 });
 
 
-test('admin chat no-conversation state renders once without an empty preview panel', () => {
+test('admin chat does not render a fixed-height preview for an empty selected thread', () => {
   const chatBranch = app.split("{tab==='chats'&&")[1]?.split("\n </>}</>")[0] || '';
   includesAll(chatBranch, [
     '{chats.length?<><div className="admin-chat-list">',
-    '<div className="panel admin-chat-preview">',
+    '{selectedChatMessages.length>0&&<><div className="panel admin-chat-preview">',
     '<div className="admin-chat-note">',
-    '</div></>:<WirdEmpty title={uiText(\'لا توجد محادثات بعد\',\'No conversations yet\')}'
-  ], 'admin chat preview and moderation note are only rendered when conversations exist');
+    '</div></>}</>:<WirdEmpty title={uiText(\'لا توجد محادثات بعد\',\'No conversations yet\')}'
+  ], 'admin chat preview and moderation note render only when the selected student thread contains messages');
   includesAll(matrix, [
-    "const empty = page.locator('.dashboard-content .empty')",
-    'emptyCount: empties.length',
-    'previewPresent: Boolean(preview)',
-    'notePresent: Boolean(note)',
-    'geometry.emptyCount !== 1',
-    'geometry.previewPresent',
+    "const previewMessages = [...(preview?.querySelectorAll('.admin-preview-messages .bubble') || [])]",
+    'previewEmptyVisible: visible(previewEmpty)',
+    'geometry.chatRows > 0 && (geometry.previewEmptyVisible || (geometry.previewPresent && geometry.previewMessageCount === 0))',
+    'geometry.chatRows === 0',
     'geometry.empty.bottom > geometry.nav.top'
-  ], '390px role audit proves a single no-conversation state clears the fixed bottom navigation');
+  ], '390px role audit distinguishes no students from students with an empty selected thread and suppresses the empty preview');
 });
