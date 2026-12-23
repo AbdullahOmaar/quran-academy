@@ -253,3 +253,25 @@ test('end-scroll read-only guard permits only the stable academy directory RPC P
     "mutatingDataRequests.push({ method, path })"
   ], 'only the exact stable directory RPC may use POST without being treated as a mutation');
 });
+
+
+test('WIRD-26 records the same authenticated non-demo lesson across calendar, detail and Mushaf', () => {
+  includesAll(filledDemo, [
+    "calendarRoute:role.lessonRoute",
+    "calendarSessionId:lesson.id",
+    "lessonDetailRoute,lessonDetailSessionId:lesson.id",
+    "lessonDetailRenderedTitle=renderedTitle",
+    "lessonDetailScreenshot=role.key+'-lesson-detail-live-390.png'",
+    "result.routeTrace[1].status='passed_title_matches_calendar_row'",
+    "mushafSessionId=lesson.id",
+    "mushafScreenshot=role.key+'-mushaf-open-live-390.png'",
+    "step:'mushaf'",
+    "result.calendarSessionId!==result.lessonDetailSessionId||result.lessonDetailSessionId!==result.mushafSessionId",
+    "productionWrites:0,productionDeletes:0",
+    "mushafPositionWrites:0,wordBroadcasts:0"
+  ], 'WIRD-26 same-lesson read-only route trace');
+  assert.ok(filledDemo.indexOf("await page.locator('.lesson-detail-hero').waitFor({state:'visible'})")
+    < filledDemo.indexOf("await page.screenshot({path:path.join(out,result.lessonDetailScreenshot),fullPage:true})")
+    && filledDemo.indexOf("await page.screenshot({path:path.join(out,result.lessonDetailScreenshot),fullPage:true})")
+    < filledDemo.indexOf("// Read-only Mushaf open proof"), 'the distinct lesson detail screenshot must be captured before opening Mushaf');
+});
