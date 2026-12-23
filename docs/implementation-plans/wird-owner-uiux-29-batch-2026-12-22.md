@@ -113,35 +113,35 @@
 
 ## سجل البنود الـ29 (يُحدّث بالأدلة بعد التنفيذ)
 
-- [ ] 01 AppBar brand / controls / no date-time
-- [ ] 02 mascot independent hand/scarf/eye animation from approved assets
-- [ ] 03 anchored notification dropdown and empty state
-- [ ] 04 explicit language choice and complete spacing/translations
-- [ ] 05 bidi and localized numbers/dates/times
-- [ ] 06 compact cards and correct alignment
-- [ ] 07 Nusuk-sourced typography/color scale and source table
-- [ ] 08 complete, unclipped role drawer
-- [ ] 09 drawer identity card and direct profile route
-- [ ] 10 theme and reminder settings pattern
-- [ ] 11 avatar/camera and duplicate profile data
-- [ ] 12 profile social/video/playlist tabs
-- [ ] 13 student home hierarchy and daily Wird card geometry
-- [ ] 14 learning route states and short focused pages
-- [ ] 15 student/teacher full-screen ChatGPT-style chat
-- [ ] 16 Mushaf dark contrast, close, navigation, zoom, truthful sync
-- [ ] 17 teacher waiting state dark contrast
-- [ ] 18 teacher duplicate stats and numeric postponement badge
-- [ ] 19 teacher learning clean user copy and Mushaf entry
-- [ ] 20 session/student context consistency
-- [ ] 21 consistent Bottom Sheets and working disabled/close/cancel behavior
-- [ ] 22 schedule edit supported flow or designed coming-soon
-- [ ] 23 admin home hierarchy and floating operations control
-- [ ] 24 admin drawer no internals + users/students/teachers destinations
-- [ ] 25 admin chat composer subject to existing backend permission
-- [ ] 26 clickable admin calendar sessions → details → Mushaf
-- [ ] 27 add-account sheet geometry
-- [ ] 28 shared mascot loading/empty/error states
-- [ ] 29 accessible dark/light surfaces, borders and contrast
+- [x] 01 AppBar brand / controls / no date-time
+- [!] 02 mascot independent hand/scarf/eye animation from approved assets
+- [x] 03 anchored notification dropdown and empty state
+- [x] 04 explicit language choice and complete spacing/translations
+- [x] 05 bidi and localized numbers/dates/times
+- [~] 06 compact cards and correct alignment
+- [~] 07 Nusuk-sourced typography/color scale and source table
+- [x] 08 complete, unclipped role drawer
+- [x] 09 drawer identity card and direct profile route
+- [x] 10 theme and reminder settings pattern
+- [x] 11 avatar/camera and duplicate profile data
+- [x] 12 profile social/video/playlist tabs
+- [x] 13 student home hierarchy and daily Wird card geometry
+- [~] 14 learning route states and short focused pages
+- [x] 15 student/teacher full-screen ChatGPT-style chat
+- [!] 16 Mushaf dark contrast, close, navigation, zoom, truthful sync
+- [~] 17 teacher waiting state dark contrast
+- [~] 18 teacher duplicate stats and numeric postponement badge
+- [x] 19 teacher learning clean user copy and Mushaf entry
+- [x] 20 session/student context consistency
+- [x] 21 consistent Bottom Sheets and working disabled/close/cancel behavior
+- [x] 22 schedule edit supported flow or designed coming-soon
+- [x] 23 admin home hierarchy and floating operations control
+- [x] 24 admin drawer no internals + users/students/teachers destinations
+- [!] 25 admin chat composer subject to existing backend permission
+- [~] 26 clickable admin calendar sessions → details → Mushaf
+- [x] 27 add-account sheet geometry
+- [~] 28 shared mascot loading/empty/error states
+- [x] 29 accessible dark/light surfaces, borders and contrast
 
 ## Known blockers at plan time
 
@@ -171,3 +171,10 @@ A third exact-head check found the legacy language assertion at `scripts/smoke-c
 
 
 The next check exposed an additional stale shell assertion at `scripts/smoke-check.mjs:252`: it looked for the legacy positive `translateX(105%)` transform even though the effective drawer CSS in the current cascade is a left-side drawer hidden with `translateX(-110%)` and opened with `translateX(0)`. Updated the assertion to verify the actual fixed left drawer closed/open transforms. This preserves the intended drawer interaction and removes a contradictory legacy check. The latest head requires a fresh complete CI run.
+
+
+## إقفال الأدلة — 2026-12-23
+
+تم تحديث حالات البنود بناءً على الأدلة الحية والاختبارات على `c1dbfecbe2de8a95b751801b4b34742f203e9fbf`. السجل التفصيلي وتصنيف `قريت/اختبرت/شفت حي` وأسباب البنود الجزئية والمحجوبة في `docs/evidence/wird-29-item-evidence-closeout-2026-12-23.md`. حكم diff #343 في `docs/evidence/pr343-diff-review-2026-12-23.md`.
+
+**الحالة الحالية: 19 مثبتة / 7 جزئية / 3 محجوبة.** البنود التي أُقفلت من الجزئية بالدليل في هذه المراجعة: 10، 11، 19، 22. لا يُدّعى توقيع مطابقة نُسك.
