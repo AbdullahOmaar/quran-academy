@@ -50,7 +50,7 @@ test('WIRD-14 archival is isolated and the active branch, not WIRD-17, is live-Q
  assert.doesNotMatch(tsWorkflow,/contents:\s+write/)
  assert.doesNotMatch(tsWorkflow,/github\.head_ref/)
  assert.doesNotMatch(tsWorkflow,/git push origin/)
- assert.doesNotMatch(tsWorkflow,/^\\s+branches:/m)
+ assert.doesNotMatch(tsWorkflow,/^\s+branches:/m)
  assert.match(archiveWorkflow,/workflow_run:/)
  assert.match(archiveWorkflow,/github.event.workflow_run.conclusion == 'success'/)
  assert.match(archiveWorkflow,/contents:\s+write/)
