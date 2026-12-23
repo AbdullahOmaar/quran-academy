@@ -5,6 +5,7 @@ import path from 'node:path';
 
 const origin = (process.env.LIVE_VISUAL_BASE_URL || process.env.VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '');
 const output = path.resolve('artifacts/live-bottom-nav-end-scroll-390');
+const readOnlyPostgrestRpcPaths = new Set(['/rest/v1/rpc/academy_visible_people']);
 fs.mkdirSync(output, { recursive: true });
 const roles = ['student', 'teacher', 'admin'].map(key => ({
   key,
@@ -33,12 +34,17 @@ try {
     page.setDefaultTimeout(20000);
     const runtimeErrors = [];
     const mutatingDataRequests = [];
+    const readOnlyPostgrestRequests = [];
     page.on('pageerror', error => runtimeErrors.push(error.message));
     page.on('request', request => {
       const method = request.method().toUpperCase();
-      const url = request.url();
-      if (url.includes('/rest/v1/') && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
-        mutatingDataRequests.push({ method, path: new URL(url).pathname });
+      const path = new URL(request.url()).pathname;
+      // PostgREST RPCs use POST even for SQL STABLE SELECT functions. Allow only this exact read-only directory RPC.
+      const isReadOnlyPostgrestRpc = method === 'POST' && readOnlyPostgrestRpcPaths.has(path);
+      if (isReadOnlyPostgrestRpc) {
+        readOnlyPostgrestRequests.push({ method, path });
+      } else if (path.startsWith('/rest/v1/') && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+        mutatingDataRequests.push({ method, path });
       }
     });
     try {
@@ -150,6 +156,7 @@ try {
         screenshot,
         geometry,
         mutatingDataRequests,
+        readOnlyPostgrestRequests,
         runtimeErrors
       };
       results.push(result);
@@ -168,6 +175,7 @@ try {
     expectedViewport: { width: 390, height: 844 },
     scope: 'authenticated_read_only',
     roles: results,
+    readOnlyPostgrestRequests: results.flatMap(result => result.readOnlyPostgrestRequests.map(request => ({ role: result.role, ...request }))),
     failures
   };
   fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
