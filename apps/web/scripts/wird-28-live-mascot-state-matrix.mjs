@@ -88,7 +88,8 @@ function routeHandler(page,state,ledger){
      ledger.releaseObserved()
      try{
       await ledger.releaseGate
-      await route.continue()
+      ledger.injectedResponse='controlled empty response after capturing the real loading state; read-only RPC only'
+      await route.fulfill({status:200,contentType:'application/json',headers:{'content-range':'0-0/0'},body:'[]'})
      }catch(error){
       ledger.routeContinuationError=safeErrorText(error?.message||error)
      }finally{
