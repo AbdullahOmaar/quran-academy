@@ -1,0 +1,47 @@
+{
+  "item": 14,
+  "role": "student",
+  "locale": "ar",
+  "direction": "rtl",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "route": "/student/learning",
+  "classification": "local-preview-fixture",
+  "sourceOrigin": "http://127.0.0.1:4173",
+  "sourceCommit": "0698b24228a05e6af90afada1c98481ad02bf1a0",
+  "states": [
+    {
+      "key": "loading",
+      "accessibleRole": "status"
+    },
+    {
+      "key": "empty",
+      "accessibleRole": "status"
+    },
+    {
+      "key": "error",
+      "accessibleRole": "alert"
+    }
+  ],
+  "assertions": {
+    "width": 1440,
+    "documentWidth": 1440,
+    "bodyWidth": 1440,
+    "lang": "ar",
+    "dir": "rtl",
+    "theme": "light",
+    "fixtureLabelled": true,
+    "stateCards": 3,
+    "accessibleStates": 3,
+    "navVisible": true,
+    "fixtureClearsNav": true
+  },
+  "screenshot": "student-ar-light-1440.png",
+  "productionAuth": false,
+  "supabaseRequests": 0,
+  "productionWrites": 0,
+  "productionDeletes": 0
+}
