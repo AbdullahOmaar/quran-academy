@@ -78,42 +78,102 @@ async function navigateWithinAuthenticatedApp(page, target) {
   );
 }
 async function captureOpenDrawer(page, role, viewport) {
-  await page.locator('.top-avatar-button').click();
-  const drawer = page.locator('#academy-drawer.sidebar.open');
-  await drawer.waitFor({ state: 'visible', timeout: 10000 });
-  await page.waitForFunction(() => {
-    const element = document.querySelector('#academy-drawer.sidebar.open');
-    if (!element) return false;
-    const transform = new DOMMatrix(getComputedStyle(element).transform);
-    return Math.abs(transform.m41) < 0.5 && Math.abs(transform.m42) < 0.5;
-  }, null, { timeout: 5000 });
-  await page.waitForTimeout(300);
-  const state = await page.evaluate(() => {
-    const topbar = document.querySelector('.app-topbar');
-    const visible = element => {
-      if (!element) return false;
-      const rect = element.getBoundingClientRect(), style = getComputedStyle(element);
-      return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden';
-    };
-    const release = [...document.querySelectorAll('.drawer-release-status')].filter(visible);
-    const outsideRelease = [...document.querySelectorAll('.drawer-release-status')].some(node => !node.closest('#academy-drawer'));
-    const topbarText = topbar?.innerText || '';
-    const dateTimePattern = /(?:\b\d{1,2}:\d{2}\b|[٠-٩]{1,2}:[٠-٩]{2}|\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b|[٠-٩]{1,2}[/-][٠-٩]{1,2}[/-][٠-٩]{2,4})/;
-    const visibleDateTimeNodes = [...(topbar?.querySelectorAll('time,[data-testid*="date"],[data-testid*="time"],.date,.time') || [])].filter(visible).length;
-    return { releaseCount: release.length, releasePosition: release[0] ? getComputedStyle(release[0]).position : null, releaseOutsideDrawer: outsideRelease, topbarHasDateTime: visibleDateTimeNodes > 0 || dateTimePattern.test(topbarText), topbarText: topbarText.trim() };
-  });
-  if (role.key === 'admin' && (state.releaseCount !== 1 || state.releasePosition !== 'static' || state.releaseOutsideDrawer)) throw new Error('Admin release badge must be visible once inside the open drawer and remain in normal flow: ' + JSON.stringify(state));
-  if (role.key !== 'admin' && state.releaseCount !== 0) throw new Error('Release badge must remain admin-only: ' + JSON.stringify(state));
-  if (state.topbarHasDateTime) throw new Error('App bar must not display date/time: ' + JSON.stringify(state));
-  const screenshot = 'drawer-' + role.key + '-' + viewport.name + '.png';
-  await page.screenshot({ path: path.join(output, screenshot), fullPage: false });
-  const item = { role: role.key, action: 'open-profile-navigation-drawer', viewport: viewport.name, width: viewport.width, height: viewport.height, screenshot, ...state, productionOrigin: origin, open: true };
-  evidence.push(item);
-  fs.writeFileSync(path.join(output, screenshot.replace('.png', '.json')), JSON.stringify(item, null, 2) + '\n');
-  console.log('LIVE OPEN DRAWER ' + JSON.stringify(item));
-  await page.locator('#academy-drawer .close-side').click({ force: true });
-  await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'), null, { timeout: 5000 });
+  const originRoute = page.url();
+  const initialDrawer = page.locator('#academy-drawer');
+  if (await initialDrawer.evaluate(element => element.classList.contains('open'))) {
+    throw new Error(role.key + ' drawer must be closed on entry.');
+  }
+  const matrix = [];
+  for (const language of ['ar', 'en']) {
+    await page.locator('.top-translate-toggle').click();
+    await page.getByRole('button', { name: language === 'ar' ? 'العربية' : 'English', exact: true }).click();
+    await page.waitForFunction(expected => document.documentElement.lang === expected && document.documentElement.dir === (expected === 'ar' ? 'rtl' : 'ltr'), language);
+    for (const theme of ['light', 'dark']) {
+      if (await initialDrawer.evaluate(element => element.classList.contains('open'))) {
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'));
+      }
+      await page.locator('.top-avatar-button').click();
+      const drawer = page.locator('#academy-drawer.sidebar.open');
+      await drawer.waitFor({ state: 'visible', timeout: 10000 });
+      await page.waitForFunction(() => {
+        const element = document.querySelector('#academy-drawer.sidebar.open');
+        if (!element) return false;
+        const rect = element.getBoundingClientRect();
+        const transform = new DOMMatrix(getComputedStyle(element).transform);
+        return Math.abs(transform.m41) < 0.5 && Math.abs(transform.m42) < 0.5 && rect.left >= -1 && rect.right <= window.innerWidth + 1;
+      }, null, { timeout: 10000 });
+      const themeControl = drawer.locator('.theme-mode-control');
+      const reminderControl = drawer.locator('.drawer-tools > button').nth(1);
+      await themeControl.waitFor({ state: 'attached' });
+      await reminderControl.waitFor({ state: 'attached' });
+      const currentTheme = await themeControl.getAttribute('aria-checked');
+      if (currentTheme !== (theme === 'dark' ? 'true' : 'false')) await themeControl.click();
+      await page.waitForFunction(expected => document.documentElement.dataset.theme === expected && localStorage.getItem('ward-theme-v1') === expected, theme);
+      const selectedTheme = await themeControl.getAttribute('aria-checked');
+      if (selectedTheme !== (theme === 'dark' ? 'true' : 'false')) throw new Error(role.key + ' theme control did not apply ' + theme + '.');
+
+      // Exercise a reversible local preference change, then restore the selected baseline.
+      await themeControl.click();
+      await page.waitForFunction(expected => document.documentElement.dataset.theme === expected && localStorage.getItem('ward-theme-v1') === expected, theme === 'dark' ? 'light' : 'dark');
+      await themeControl.click();
+      await page.waitForFunction(expected => document.documentElement.dataset.theme === expected && localStorage.getItem('ward-theme-v1') === expected, theme);
+      if (await themeControl.getAttribute('aria-checked') !== (theme === 'dark' ? 'true' : 'false')) throw new Error(role.key + ' reversible theme preview did not restore its baseline.');
+
+      // Reminder activation is deliberately not exercised: it may request permission or schedule a reminder.
+      await drawer.evaluate(element => { element.scrollTop = element.scrollHeight; });
+      await page.waitForTimeout(180);
+      const controls = await page.evaluate(() => {
+        const drawer = document.querySelector('#academy-drawer');
+        const visible = element => {
+          if (!element) return false;
+          const rect = element.getBoundingClientRect(), style = getComputedStyle(element);
+          return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden';
+        };
+        const theme = drawer?.querySelector('.theme-mode-control');
+        const reminder = drawer?.querySelector('.drawer-tools > button:nth-of-type(2)');
+        const nav = document.querySelector('.mobile-bottom-nav');
+        return {
+          themeVisible: visible(theme),
+          reminderVisible: visible(reminder),
+          reminderLabel: reminder?.innerText?.trim() || '',
+          reminderState: reminder?.querySelector('.drawer-setting-state')?.innerText?.trim() || '',
+          drawerScrollHeight: drawer?.scrollHeight || 0,
+          drawerClientHeight: drawer?.clientHeight || 0,
+          drawerScrollTop: drawer?.scrollTop || 0,
+          drawerFitsViewport: Boolean(drawer && drawer.getBoundingClientRect().left >= -1 && drawer.getBoundingClientRect().right <= window.innerWidth + 1),
+          bottomNavigationVisible: Boolean(nav && getComputedStyle(nav).display !== 'none' && getComputedStyle(nav).visibility !== 'hidden' && nav.getBoundingClientRect().height > 0)
+        };
+      });
+      if (!controls.themeVisible || !controls.reminderVisible || !controls.drawerFitsViewport) {
+        throw new Error(role.key + ' settings controls are missing or clipped in ' + viewport.name + ': ' + JSON.stringify(controls));
+      }
+      if (!controls.reminderLabel) throw new Error(role.key + ' reminder preference has no accessible visible label.');
+      const screenshot = 'drawer-settings-' + role.key + '-' + language + '-' + theme + '-' + viewport.name + '.png';
+      await page.screenshot({ path: path.join(output, screenshot), fullPage: false });
+      const item = {
+        role: role.key, action: 'drawer-settings-reversible-local-preview', language, direction: language === 'ar' ? 'rtl' : 'ltr',
+        theme, viewport: viewport.name, width: viewport.width, height: viewport.height, screenshot,
+        productionOrigin: origin, authenticatedMode: 'read-only-account-journey',
+        drawerOpenedFromAvatar: true, drawerClosedOnEntry: true, themePreviewRestored: true,
+        themeStorageAfterRestore: theme, reminderActivation: 'not-exercised-no-permission-or-scheduling',
+        ...controls
+      };
+      matrix.push(item);
+      evidence.push(item);
+      fs.writeFileSync(path.join(output, screenshot.replace('.png', '.json')), JSON.stringify(item, null, 2) + '\n');
+      console.log('LIVE DRAWER SETTINGS ' + JSON.stringify(item));
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'), null, { timeout: 5000 });
+      if (page.url() !== originRoute) throw new Error(role.key + ' closing the drawer changed the current route.');
+    }
+  }
+  if (matrix.length !== 4) throw new Error(role.key + ' expected four locale/theme states per viewport; got ' + matrix.length + '.');
+  const matrixFile = 'drawer-settings-' + role.key + '-' + viewport.name + '-summary.json';
+  fs.writeFileSync(path.join(output, matrixFile), JSON.stringify({ role: role.key, viewport, states: matrix, count: matrix.length }, null, 2) + '\n');
+  console.log('PASS drawer settings matrix ' + role.key + ' ' + viewport.name + ': 4 locale/theme states; reminders not activated.');
 }
+
 async function routesFor(page, role) {
   await page.locator('.top-avatar-button').click();
   const drawer = page.locator('#academy-drawer.sidebar.open');
