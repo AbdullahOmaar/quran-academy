@@ -8,6 +8,7 @@ const page=read('../src/LearningModulesPage.tsx');
 const loop=read('../src/LearningLoopPanel.tsx');
 const workflow=read('../../../.github/workflows/live-production-role-mushaf.yml');
 const directoryMigration=read('../../../supabase/migrations/20261220104500_os211_directory_query_plan.sql');
+const learningProgressMigration=read('../../../supabase/migrations/20261217130000_wird_025_027_learning_progress.sql');
 
 test('WIRD-14 live audit is authenticated, role-complete and viewport-complete',()=>{
  for(const role of ['student','teacher','admin'])assert.ok(audit.includes("'" + role + "'"),'missing role '+role);
@@ -26,8 +27,16 @@ test('WIRD-14 live audit is read-only and permits exactly one stable directory R
  const body=directoryMigration.slice(start,end);
  assert.match(body,/language sql stable security definer/i);
  for(const mutation of ['insert into ','update ','delete from ','merge into '])assert.ok(!body.toLowerCase().includes(mutation),'read-only RPC contains mutation '+mutation);
- assert.ok(audit.includes("new Set(['/rest/v1/rpc/academy_visible_people'])"));
+ assert.ok(audit.includes("new Set(['/rest/v1/rpc/academy_visible_people','/rest/v1/rpc/halaqa_learning_progress'])"));
  assert.ok(audit.includes("method==='POST'&&readOnlyRpcPaths.has(pathname)"));
+ const progressStart=learningProgressMigration.indexOf('create or replace function quran_academy.halaqa_learning_progress()');
+ const progressEnd=learningProgressMigration.indexOf('$;',progressStart);
+ assert.ok(progressStart>=0&&progressEnd>progressStart,'halaqa_learning_progress SQL definition must exist');
+ const progressBody=learningProgressMigration.slice(progressStart,progressEnd);
+ assert.match(progressBody,/language sql stable security invoker/i);
+ for(const mutation of ['insert into ','update ','delete from ','merge into '])assert.ok(!progressBody.toLowerCase().includes(mutation),'halaqa_learning_progress RPC contains mutation '+mutation);
+ assert.match(progressBody,/private\.can_read_student\(h\.academy_id,e\.student_id\)/,'learning progress RPC must retain student/teacher/admin scoped reads');
+ assert.ok(audit.includes("'/rest/v1/rpc/halaqa_learning_progress'"),'only the exact learning summary RPC may be added to the read-only allowlist');
  assert.ok(audit.includes("pathname.startsWith('/rest/v1/')&&!['GET','HEAD','OPTIONS'].includes(method)"));
  assert.ok(audit.includes('if(mutatingDataRequests.length)'));
  assert.ok(audit.includes('productionWrites:0,productionDeletes:0'));
