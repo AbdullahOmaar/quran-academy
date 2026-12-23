@@ -65,6 +65,8 @@ async function inspect(page, width, height, locale) {
   }
   const state = page.locator('.meeting-state-card .meeting-hidden-state');
   await state.waitFor({ state: 'visible', timeout: 8000 });
+  await state.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(120);
   const expected = locale === 'en' ? 'Waiting for the teacher link' : 'بانتظار رابط المعلم';
   const actual = (await state.innerText()).trim();
   if (!actual.includes(expected)) failures.push(locale + ' ' + width + ': expected waiting copy, got ' + actual);
