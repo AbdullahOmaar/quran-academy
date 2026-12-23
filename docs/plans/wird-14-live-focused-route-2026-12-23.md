@@ -61,3 +61,11 @@ The prior WIRD-14 evidence from PR #358 is already merged and archived:
 - Product runtime/UI changes, new Supabase records, deletes, migrations, RLS, secrets, environment variables.
 - Any production write or mutation, including class/session, learning plan, assignment, assessment, report, audio-progress or attachment operations.
 - Any manual deployment or modification to automatic deployment settings.
+
+
+## Follow-up diagnosis — evaluator syntax failure (2026-12-23)
+
+- The exact-head run `51321156858` confirms the focused learning-route audit itself passed: six authenticated role × viewport captures (student/teacher/admin at 390px and 1440px), no mutating PostgREST requests, no runtime errors, `productionWrites:0`, and `productionDeletes:0`. The exact read-only POST allowlist includes only `academy_visible_people` and `halaqa_learning_progress`; no production writes were attempted.
+- The aggregate `Evaluate independent live evidence outcomes` step failed before evaluating any outcomes because its inline Node module had an unmatched closing parenthesis in the `learning_route_audit` predicate. The Node log reports `SyntaxError: missing ) after argument list` at the following `nusuk_theme_matrix` property.
+- Corrective scope: add the missing closing parenthesis in that single predicate, and extend the existing source-contract test to guard the predicate's balanced closure. No application runtime/UI, auth, database, workflow permissions, deployment configuration, or production data is changed.
+- Keep all owner-approved UI/UX-only exclusions and lifecycle `SKIPPED` states intact. Nusuk parity remains `not_signed_off` pending owner comparison/sign-off at 390px.
