@@ -56,4 +56,6 @@ test('WIRD-28 evidence is bounded to 18 authenticated 390px captures with proven
  assert.match(script,/await ledger\.routeResumePromise/)
  assert.match(script,/if\(ledger\.loadingRoutePending\)await ledger\.routeResumePromise/)
  assert.match(script,/routeContinuationError/)
+ assert.match(script,/controlled empty response after capturing the real loading state/)
+ assert.match(script,/await route\.fulfill\(\{status:200,contentType:'application\/json'/)
 })
