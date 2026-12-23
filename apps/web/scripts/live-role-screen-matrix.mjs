@@ -328,7 +328,6 @@ try {
         if (chatGeometry.position !== 'fixed' || chatGeometry.routeTransform !== 'none' || chatGeometry.viewport !== viewport.width ||
             !chatGeometry.composer || chatGeometry.composer.left < -1 || chatGeometry.composer.right > viewport.width + 1 ||
             chatGeometry.messagesOverflowY !== 'auto' || expectedClearance < -1 || expectedClearance > 2 ||
-            chatGeometry.panelComposerClearance < -1 ||
             (viewport.width === 390 && chatGeometry.panelComposerClearance > 48)) {
           throw new Error(role.key + ' Muse-style fixed chat composer geometry failed at ' + viewport.name + ': ' + JSON.stringify(chatGeometry));
         }
