@@ -60,7 +60,7 @@ async function prepare(page, width, height) {
 async function inspect(page, width, height, locale) {
   if (locale === 'en') {
     await page.locator('.top-translate-toggle').click();
-    await page.getByRole('group', { name: 'اختيار اللغة' }).getByRole('button', { name: 'English', exact: true }).click();
+    await page.locator('.language-popover').getByRole('button', { name: 'English', exact: true }).click();
     await page.waitForFunction(() => document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr');
   }
   const state = page.locator('.meeting-state-card .meeting-hidden-state');
