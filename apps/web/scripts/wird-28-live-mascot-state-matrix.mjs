@@ -84,9 +84,17 @@ function routeHandler(page,state,ledger){
    if(pathname==='/rest/v1/rpc/academy_visible_people'){
     if(state==='loading'){
      ledger.loadingRequestObserved=true
+     ledger.loadingRoutePending=true
      ledger.releaseObserved()
-     await ledger.releaseGate
-     await route.continue()
+     try{
+      await ledger.releaseGate
+      await route.continue()
+     }catch(error){
+      ledger.routeContinuationError=safeErrorText(error?.message||error)
+     }finally{
+      ledger.loadingRoutePending=false
+      ledger.resolveRouteResume()
+     }
      return
     }
     if(state==='error'){
@@ -139,11 +147,12 @@ async function waitForReady(page){
 }
 async function captureState(context,role,theme,state){
  const page=await context.newPage()
- const ledger={role,theme,state,readOnlyRpcCalls:[],emptyReadPaths:[],blockedMutations:[],loadingRequestObserved:false,injectedFault:null,injectedResponse:null,releaseGate:null,releaseObserved:null}
+ const ledger={role,theme,state,readOnlyRpcCalls:[],emptyReadPaths:[],blockedMutations:[],loadingRequestObserved:false,injectedFault:null,injectedResponse:null,releaseGate:null,releaseObserved:null,routeResumePromise:null,resolveRouteResume:null,loadingRoutePending:false,routeContinuationError:null}
  let release
  let observed
  ledger.releaseGate=new Promise(resolve=>{release=resolve})
  ledger.releaseObserved=()=>{if(observed)observed()}
+ ledger.routeResumePromise=new Promise(resolve=>{ledger.resolveRouteResume=resolve})
  const observedPromise=new Promise(resolve=>{observed=resolve})
  page.on('pageerror',error=>globalErrors.push({role,theme,state,message:safeErrorText(error.message)}))
  await page.route('**/*',routeHandler(page,state,ledger))
@@ -191,10 +200,15 @@ async function captureState(context,role,theme,state){
   const result={role,theme,state,viewport:{width:390,height:844},route:new URL(page.url()).pathname,mascot:{label,asset:asset.asset,width:asset.width,height:asset.height,httpStatus:assetResponse.status()},screenshot:filename,screenshotSha256:digest(buffer),readOnlyRpcCalls:ledger.readOnlyRpcCalls,emptyReadPaths:ledger.emptyReadPaths,loadingRequestObserved:ledger.loadingRequestObserved,injectedFault:ledger.injectedFault,injectedResponse:ledger.injectedResponse,blockedMutations:ledger.blockedMutations}
   results.push(result)
   await fs.writeFile(path.join(output,role+'-'+theme+'-'+state+'.json'),JSON.stringify(result,null,2)+'\n')
-  if(state==='loading')release()
+  if(state==='loading'){
+   release()
+   await ledger.routeResumePromise
+   if(ledger.routeContinuationError)throw new Error('The held read-only loading request could not resume cleanly: '+ledger.routeContinuationError)
+  }
   if(ledger.blockedMutations.length)throw new Error('A production mutation was attempted and blocked: '+JSON.stringify(ledger.blockedMutations))
  }finally{
   release?.()
+  if(ledger.loadingRoutePending)await ledger.routeResumePromise
   await page.unroute('**/*').catch(()=>{})
   await page.close()
  }
