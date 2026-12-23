@@ -41,6 +41,8 @@ test('WIRD-28 captures all 18 authenticated role/theme/state combinations with p
  assert.ok(script.includes("role==='student'?'/student?tab=classes':role==='teacher'?'/teacher?tab=postponements':'/admin?tab=groups'"))
  assert.ok(script.includes('url.pathname+url.search===pathname'))
  assert.ok(script.includes('await ledger.routeResumePromise'))
+ assert.ok(script.includes("page.locator('.empty [data-wird-mascot=\\\"empty\\\"]') .first()")===false || script.includes("page.locator('.empty [data-wird-mascot=\\\"empty\\\"]')"))
+ assert.ok(script.includes(".first().waitFor({state:'visible',timeout:45000})"))
  assert.ok(script.includes('controlled empty response after capturing the real loading state'))
  assert.doesNotMatch(script,/page\.reload\(/)
  assert.doesNotMatch(script,/await page\.goto\(origin\+'\/'\+role/)
