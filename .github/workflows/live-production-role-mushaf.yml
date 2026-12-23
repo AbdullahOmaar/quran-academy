@@ -554,7 +554,7 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          node -e 'const fs=require("fs");const p="docs/evidence/wird-28-live-mascot-state-matrix-2026-12-23/provenance.json";const d=JSON.parse(fs.readFileSync(p,"utf8"));d.workflowRunId=process.env.WORKFLOW_RUN_ID;d.workflowRunAttempt=process.env.WORKFLOW_RUN_ATTEMPT;d.prHeadSha=process.env.PR_HEAD_SHA;fs.writeFileSync(p,JSON.stringify(d,null,2)+"\\n")'
+          node -e 'const fs=require("fs");const p="docs/evidence/wird-28-live-mascot-state-matrix-2026-12-23/provenance.json";const d=JSON.parse(fs.readFileSync(p,"utf8"));d.workflowRunId=process.env.WORKFLOW_RUN_ID;d.workflowRunAttempt=process.env.WORKFLOW_RUN_ATTEMPT;d.prHeadSha=process.env.PR_HEAD_SHA;fs.writeFileSync(p,JSON.stringify(d,null,2))'
           node apps/web/scripts/sanitize-evidence-json.mjs docs/evidence/wird-28-live-mascot-state-matrix-2026-12-23
           find docs/evidence/wird-28-live-mascot-state-matrix-2026-12-23 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > docs/evidence/wird-28-live-mascot-state-matrix-2026-12-23/SHA256SUMS
           sha256sum -c docs/evidence/wird-28-live-mascot-state-matrix-2026-12-23/SHA256SUMS
