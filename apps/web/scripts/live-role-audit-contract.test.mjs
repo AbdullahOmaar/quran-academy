@@ -31,7 +31,7 @@ const learningPage = read('../src/LearningModulesPage.tsx');
 const syncClient = read('../src/lib/sync.tsx');
 const syncLearning = read('../src/lib/sync-learning.ts');
 const bottomNavEndScroll = read('./live-bottom-nav-end-scroll-390.mjs');
-const visibleDirectoryMigration = read('../../supabase/migrations/20261220104500_os211_directory_query_plan.sql');
+const visibleDirectoryMigration = read('../../../supabase/migrations/20261220104500_os211_directory_query_plan.sql');
 
 function includesAll(source, fragments, message) {
   for (const fragment of fragments) assert.ok(source.includes(fragment), message + ': ' + fragment);
