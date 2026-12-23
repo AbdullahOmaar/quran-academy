@@ -132,7 +132,7 @@ function routeHandler(page,state,ledger){
 }
 async function waitForReady(page){
  await page.locator('.top-avatar-button').waitFor({state:'visible',timeout:30000})
- await page.waitForFunction(()=>!document.querySelector('.workspace-state')||getComputedStyle(document.querySelector('.workspace-state')).display==='none'||getComputedStyle(document.querySelector('.workspace-state')).visibility==='hidden',{timeout:60000}).catch(async()=>{
+ await page.waitForFunction(()=>!document.querySelector('.workspace-state')||getComputedStyle(document.querySelector('.workspace-state')).display==='none'||getComputedStyle(document.querySelector('.workspace-state')).visibility==='hidden',null,{timeout:60000}).catch(async()=>{
   const text=await page.locator('.workspace-state').innerText().catch(()=> '')
   throw new Error('Workspace did not return to ready state: '+safeErrorText(text))
  })
