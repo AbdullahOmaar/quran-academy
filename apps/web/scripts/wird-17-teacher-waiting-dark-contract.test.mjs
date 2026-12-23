@@ -39,7 +39,7 @@ test('WIRD-17 evidence covers Arabic and English dark state at 390 and 1440 with
 test('WIRD-17 is already committed and the general CI job is read-only', () => {
   const lines = workflow.split('\n');
   assert.ok(lines.some((line, index) => line === '  build:' && lines[index + 1] === '    runs-on: ubuntu-24.04'));
-  assert.match(workflow, /build:\s*runs-on:[\s\S]*?permissions:\s+contents:\s+read/);
+  assert.ok(lines.some((line, index) => line === '    permissions:' && lines[index + 1] === '      contents: read'));
   assert.doesNotMatch(workflow, /Archive WIRD-17 teacher waiting dark evidence on the same branch/);
   assert.doesNotMatch(workflow, /github\.head_ref == 'evidence\/wird-17-teacher-waiting-dark-2026-12-23'/);
   assert.doesNotMatch(workflow, /git push origin/);
