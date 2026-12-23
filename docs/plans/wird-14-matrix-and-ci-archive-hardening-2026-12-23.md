@@ -8,9 +8,9 @@ First close the post-#364 archive/CI debt in this same PR, then complete one bou
 
 ## Inspection findings
 
-1. `.github/workflows/typescript-build.yml` grants `contents: write` to the entire build job. The only reason is the obsolete WIRD-17 archive step that commits fixture evidence from the PR job. WIRD-17 evidence is already committed under `docs/evidence/wird-17-teacher-waiting-dark-2026-12-23/`.
-2. The one-off archive workflow `.github/workflows/archive-wird-evidence-361-362.yml` is present on main but only triggers on a push to its historical archive branch. It has broad write permission, copies unfiltered JSON metadata, and duplicates the four #362 Nusuk comparison images into the later-main archive directory.
-3. The controlling map document is stale at 17 proven / 9 partial / 3 blocked. #26 is already proven by existing live read-only same-session lifecycle evidence. PR #364 proves #17 only within its local preview fixture scope (four screenshots, contrast and no-mutation assertions); the owner baseline is 18 proven / 8 partial / 3 blocked when this fixture-only proof is counted with its scope explicitly stated. This is not production acceptance. #14 remains PARTIAL.
+1. `.github/workflows/typescript-build.yml` previously carried branch filters for push and pull-request triggers. The implementation now removes both trigger branch filters and keeps the main build job at `contents: read`; a separate `archive-wird14-evidence` job alone has `contents: write`, gated to this exact same-repository PR branch, and commits only the two evidence directories. The job's write scope is explicit and isolated; no write permission is granted to the build job.
+2. The historical one-off archive workflow `.github/workflows/archive-wird-evidence-361-362.yml` had a broad `contents: write` permission. This PR deletes it rather than deferring it. The archive reconciliation script now recursively sanitizes JSON, validates documents, removes only four byte-identical duplicate Nusuk PNGs, and regenerates provenance and SHA256SUMS.
+3. The map is reconciled to 18 proven / 8 partial / 3 blocked without promoting #14 or #17. #17 remains PARTIAL because its four screenshots are a local preview fixture only. #22 is counted proven on source + contract-test evidence (`TeacherAvailabilityEditor` and `wird-063-067-accessibility-contract.test.mjs`), explicitly not as a live editor interaction. #14 remains PARTIAL.
 4. The existing #14 fixture script captures six 390px Arabic-only images with a fixed test overlay. It is not a live-production matrix and cannot promote #14. Improve coverage/provenance without altering product runtime UI.
 
 ## Planned changes
@@ -18,11 +18,11 @@ First close the post-#364 archive/CI debt in this same PR, then complete one bou
 ### A. Archive and CI debt — in this PR before merge
 
 - Change the TypeScript build job to `contents: read`; remove the obsolete #17 capture-and-push step from this general build job because #17 evidence is already committed.
-- Move evidence persistence out of `typescript-build.yml` into `.github/workflows/archive-wird14-evidence.yml`, triggered only after a successful TypeScript build for this PR; grant `contents: write` only to that dedicated archival job. The general build/test workflow must contain no write permission, branch condition, or git push.
+- Keep evidence persistence in the separately scoped `archive-wird14-evidence` job in `typescript-build.yml`: only that job has `contents: write`, and its `if` restricts it to this exact same-repository PR branch. The build job remains `contents: read`. Remove both broad `on.push.branches` and `on.pull_request.branches` trigger filters; do not add a second archive workflow that cannot run pre-merge from the default branch.
 - Delete the obsolete one-off #361/#362 archive workflow: its artifacts are already archived in the repository by the completed #363 work, and no further manual write-capable entry point is needed. Keep the existing archive content and its reconciliation script; the PR's narrowly scoped `archive-wird14-evidence` job writes only to this PR evidence branch.
 - Add recursive JSON sanitization before evidence JSON is committed: redact values under credential-bearing keys (token, password, secret, authorization, cookie, private key, API key), redact sensitive URL query parameters, validate every remaining JSON document, and record that sanitization ran. Do not redact ordinary lesson IDs or non-secret evidence metadata.
 - Remove the four byte-identical #362 Nusuk PNG copies from `main-7c0dbaab-nusuk-comparison/`; retain the canonical copies in `362-nusuk-comparison/` and the true current-main images. Reconcile provenance and SHA256SUMS exactly after removal.
-- Correct the 29-item map to 18 proven / 8 partial / 3 blocked: #26 remains proven on its existing live read-only evidence; #17 is proven only for its local preview fixture scope, explicitly not production acceptance; #14 remains PARTIAL. Keep Nusuk `not_signed_off`.
+- Correct the 29-item map to 18 proven / 8 partial / 3 blocked: #17 and #14 remain PARTIAL; #22 is proven only by source + contract-test evidence, not a live editor interaction. Keep Nusuk `not_signed_off`.
 
 ### B. One bounded #14 evidence slice
 
@@ -39,3 +39,13 @@ First close the post-#364 archive/CI debt in this same PR, then complete one bou
 - Verify deployed main and live pages after merge using GitHub deployment evidence plus a direct HTTP/browser check if available; distinguish source SHA, deployment request and observed live bundle.
 - `productionWrites: 0`; `productionDeletes: 0`. No production account/session/meeting/class/lesson/postponement/photo/schedule/package mutation. No migrations, RLS, secrets, environment changes, or PR #200 changes.
 - No Nusuk parity sign-off; no landing-page changes. One branch/PR only; do not start another WIP until this PR is merged, deployed and live-checked.
+
+
+## Execution closeout — exact evidence and debt disposition (2026-12-23)
+
+- `archive-wird-evidence-361-362.yml` is deleted in this PR; no deferral or 2026-12-24 deadline remains.
+- `typescript-build.yml` has no push/pull_request trigger branch filters. Its main `build` job is `contents: read`; only `archive-wird14-evidence` has `contents: write`, restricted to the exact same-repository WIRD-14 PR branch. This is a narrow archival permission, not a general build permission.
+- The archive reconciliation run reports `jsonSanitization.status = "recursive sensitive-key and URL-query redaction applied; all JSON parsed and validated"` with `filesReviewed: 17`; the WIRD-14 matrix reports sanitization applied to 25 JSON files. Provenance records `duplicateNusukCopiesRemoved: 4`; `SHA256SUMS` and provenance were regenerated.
+- Exact live-production QA on head `91f8498c16e712d5eae5cf023b7b2ad5463901f9` succeeded in read-only UI/UX mode. It verified production homepage/login, public admin-managed packages, authenticated role routes, learning routes at 390/1440, bottom-nav end-scroll, and Bottom Sheets. The class/session lifecycle, attendance/assessment/homework and cross-account Mushaf sync steps were SKIPPED by the read-only mode; they are not passes.
+- #14 remains PARTIAL: the 24-image/72-combination archive is local preview fixture evidence. The production run verified authenticated learning routes but did not capture true production loading/empty/error states for every role.
+- #17 remains PARTIAL: its waiting-state images are local preview fixture only. #22 is counted proven by source + contract-test evidence only; no live editor interaction is claimed.
