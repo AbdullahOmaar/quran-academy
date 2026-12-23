@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   archive:
-    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_branch == 'evidence/wird-14-matrix-and-ci-archive-hardening-2026-12-23' && github.event.workflow_run.conclusion == 'success'
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'evidence/wird-14-matrix-and-ci-archive-hardening-2026-12-23' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     permissions:
       actions: read
