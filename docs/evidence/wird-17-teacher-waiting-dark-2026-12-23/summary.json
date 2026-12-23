@@ -1,0 +1,176 @@
+{
+  "status": "passed",
+  "sourceOrigin": "http://127.0.0.1:4173",
+  "sourceClassification": "local-preview-fixture",
+  "role": "teacher",
+  "sessionFixtureId": "wird17-waiting-dark-fixture",
+  "productionWrites": 0,
+  "productionDeletes": 0,
+  "records": [
+    {
+      "role": "teacher",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/teacher/session/wird17-waiting-dark-fixture",
+      "source": "local-preview-fixture",
+      "expectedWaitingText": "بانتظار رابط المعلم",
+      "documentWidth": 390,
+      "direction": "rtl",
+      "language": "ar",
+      "title": "حصة حالة انتظار رابط المعلم",
+      "stateText": "بانتظار رابط المعلم",
+      "stateBackground": "rgb(42, 43, 45)",
+      "stateForeground": "rgb(248, 246, 240)",
+      "cardBackground": "rgb(35, 38, 43)",
+      "stateBox": {
+        "x": 37,
+        "y": 347.046875,
+        "width": 316,
+        "height": 150,
+        "bottom": 497.046875
+      },
+      "nav": {
+        "display": "grid",
+        "top": 780,
+        "bottom": 844
+      },
+      "joinAnchors": [],
+      "verified": "false",
+      "rawError": false,
+      "fixturePresent": true,
+      "contrastRatio": 13.112873976869555,
+      "backgroundLuminance": 0.024094560597445035,
+      "screenshot": "teacher-waiting-dark-ar-390.png",
+      "runtimeErrors": [],
+      "mutationRequests": []
+    },
+    {
+      "role": "teacher",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/teacher/session/wird17-waiting-dark-fixture",
+      "source": "local-preview-fixture",
+      "expectedWaitingText": "Waiting for the teacher link",
+      "documentWidth": 390,
+      "direction": "ltr",
+      "language": "en",
+      "title": "حصة حالة انتظار رابط المعلم",
+      "stateText": "Waiting for the teacher link",
+      "stateBackground": "rgb(42, 43, 45)",
+      "stateForeground": "rgb(248, 246, 240)",
+      "cardBackground": "rgb(35, 38, 43)",
+      "stateBox": {
+        "x": 37,
+        "y": 340.2528076171875,
+        "width": 316,
+        "height": 150,
+        "bottom": 490.2528076171875
+      },
+      "nav": {
+        "display": "grid",
+        "top": 780,
+        "bottom": 844
+      },
+      "joinAnchors": [],
+      "verified": "false",
+      "rawError": false,
+      "fixturePresent": true,
+      "contrastRatio": 13.112873976869555,
+      "backgroundLuminance": 0.024094560597445035,
+      "screenshot": "teacher-waiting-dark-en-390.png",
+      "runtimeErrors": [],
+      "mutationRequests": []
+    },
+    {
+      "role": "teacher",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/teacher/session/wird17-waiting-dark-fixture",
+      "source": "local-preview-fixture",
+      "expectedWaitingText": "بانتظار رابط المعلم",
+      "documentWidth": 1440,
+      "direction": "rtl",
+      "language": "ar",
+      "title": "حصة حالة انتظار رابط المعلم",
+      "stateText": "بانتظار رابط المعلم",
+      "stateBackground": "rgb(42, 43, 45)",
+      "stateForeground": "rgb(248, 246, 240)",
+      "cardBackground": "rgb(35, 38, 43)",
+      "stateBox": {
+        "x": 181,
+        "y": 374.875,
+        "width": 511,
+        "height": 150,
+        "bottom": 524.875
+      },
+      "nav": {
+        "display": "none",
+        "top": 0,
+        "bottom": 0
+      },
+      "joinAnchors": [],
+      "verified": "false",
+      "rawError": false,
+      "fixturePresent": true,
+      "contrastRatio": 13.112873976869555,
+      "backgroundLuminance": 0.024094560597445035,
+      "screenshot": "teacher-waiting-dark-ar-1440.png",
+      "runtimeErrors": [],
+      "mutationRequests": []
+    },
+    {
+      "role": "teacher",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/teacher/session/wird17-waiting-dark-fixture",
+      "source": "local-preview-fixture",
+      "expectedWaitingText": "Waiting for the teacher link",
+      "documentWidth": 1440,
+      "direction": "ltr",
+      "language": "en",
+      "title": "حصة حالة انتظار رابط المعلم",
+      "stateText": "Waiting for the teacher link",
+      "stateBackground": "rgb(42, 43, 45)",
+      "stateForeground": "rgb(248, 246, 240)",
+      "cardBackground": "rgb(35, 38, 43)",
+      "stateBox": {
+        "x": 748,
+        "y": 371.0810546875,
+        "width": 511,
+        "height": 150,
+        "bottom": 521.0810546875
+      },
+      "nav": {
+        "display": "none",
+        "top": 0,
+        "bottom": 0
+      },
+      "joinAnchors": [],
+      "verified": "false",
+      "rawError": false,
+      "fixturePresent": true,
+      "contrastRatio": 13.112873976869555,
+      "backgroundLuminance": 0.024094560597445035,
+      "screenshot": "teacher-waiting-dark-en-1440.png",
+      "runtimeErrors": [],
+      "mutationRequests": []
+    }
+  ],
+  "failures": []
+}

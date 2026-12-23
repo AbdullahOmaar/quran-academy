@@ -1,0 +1,29 @@
+{
+  "item": 17,
+  "title": "Teacher waiting state in dark theme",
+  "sourceSha": "635ae25022c8d91c3dba9140e3692aa8a14f8c64",
+  "workflowRunId": "51339058180",
+  "workflowRunAttempt": "1",
+  "branch": "evidence/wird-17-teacher-waiting-dark-2026-12-23",
+  "sourceClassification": "local-preview-fixture",
+  "sourceOrigin": "http://127.0.0.1:4173",
+  "role": "teacher",
+  "theme": "dark",
+  "locales": [
+    "ar",
+    "en"
+  ],
+  "viewports": [
+    "390x844",
+    "1440x900"
+  ],
+  "productionWrites": 0,
+  "productionDeletes": 0,
+  "screenshotHashes": {
+    "summary.json": "9ab8a548c394c93e44e99abcfe3941b8697e72dc5cc064e2c099afbfd1b0b9ca",
+    "teacher-waiting-dark-ar-1440.png": "00f1d51df4b8eb3d8b569b7e2042d59dbe135101e2fd3acdc57437a3c7b4fef3",
+    "teacher-waiting-dark-ar-390.png": "ccc0522834459edfd3c444a778cac982ed5952349dc1feb56f2f359fe4e7b239",
+    "teacher-waiting-dark-en-1440.png": "eb5f59ebec6b6622bba8e1d90fd36af05080592806895b86d4735df4b4aa8427",
+    "teacher-waiting-dark-en-390.png": "12c7103d3a52d2512d0bee3770efbee0047cc644ded341e3b851d3811fdf8cb4"
+  }
+}\n
