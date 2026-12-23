@@ -30,6 +30,8 @@ const authRetry = read('./live-auth-retry.mjs');
 const learningPage = read('../src/LearningModulesPage.tsx');
 const syncClient = read('../src/lib/sync.tsx');
 const syncLearning = read('../src/lib/sync-learning.ts');
+const bottomNavEndScroll = read('./live-bottom-nav-end-scroll-390.mjs');
+const visibleDirectoryMigration = read('../../../supabase/migrations/20261220104500_os211_directory_query_plan.sql');
 
 function includesAll(source, fragments, message) {
   for (const fragment of fragments) assert.ok(source.includes(fragment), message + ': ' + fragment);
@@ -231,4 +233,23 @@ test('live SPA logout uses real pointer input and explicit same-document route w
   }
   includesAll(bottomSheetMatrix, ["window.scrollTo({top:0,left:0,behavior:'instant'})", "const topbar=document.querySelector('.app-topbar')", "while(ancestor)", "ancestor.scrollTop=0", "['.app-main','.dashboard-content','.route-transition']", "await page.locator('.app-topbar').scrollIntoViewIfNeeded()", "await avatar.scrollIntoViewIfNeeded()", "const viewport=await page.evaluate(()=>({width:window.innerWidth,height:window.innerHeight}))", "bounds.x+bounds.width>viewport.width", "bounds.y+bounds.height>viewport.height", "await avatar.click()"], 'role matrix resets every sticky topbar ancestor scroll root and reads viewport geometry before logout');
   assert.ok(!bottomSheetMatrix.includes("bounds.x+bounds.width>innerWidth") && !bottomSheetMatrix.includes("bounds.y+bounds.height>innerHeight"), 'Node-side logout checks must not reference browser-only viewport globals');
+});
+
+
+test('end-scroll read-only guard permits only the stable academy directory RPC POST', () => {
+  const functionStart = visibleDirectoryMigration.indexOf('create function quran_academy.academy_visible_people');
+  const functionEnd = visibleDirectoryMigration.indexOf('$$;', functionStart);
+  assert.ok(functionStart >= 0 && functionEnd > functionStart, 'the academy-visible-people function definition must be present');
+  const functionBody = visibleDirectoryMigration.slice(functionStart, functionEnd);
+  assert.match(functionBody, /language sql stable security definer/i, 'the directory RPC must remain a stable SQL function');
+  for (const mutation of ['insert into ', 'update ', 'delete from ', 'merge into ']) {
+    assert.ok(!functionBody.toLowerCase().includes(mutation), 'the read-only directory RPC must not mutate application data: ' + mutation);
+  }
+  includesAll(bottomNavEndScroll, [
+    "const readOnlyPostgrestRpcPaths = new Set(['/rest/v1/rpc/academy_visible_people'])",
+    "method === 'POST' && readOnlyPostgrestRpcPaths.has(path)",
+    "readOnlyPostgrestRequests.push({ method, path })",
+    "path.startsWith('/rest/v1/') && !['GET', 'HEAD', 'OPTIONS'].includes(method)",
+    "mutatingDataRequests.push({ method, path })"
+  ], 'only the exact stable directory RPC may use POST without being treated as a mutation');
 });
