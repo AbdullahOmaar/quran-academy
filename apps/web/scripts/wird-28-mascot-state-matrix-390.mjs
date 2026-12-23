@@ -2,7 +2,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { chromium } from 'playwright'
 
-const origin=(process.env.LIVE_VISUAL_BASE_URL||'http://127.0.0.1:4173').replace(/\\/$/,'')
+const origin=(process.env.LIVE_VISUAL_BASE_URL||'http://127.0.0.1:4173').replace(/\/$/,'')
 const output=path.resolve('artifacts/wird-28-mascot-state-matrix')
 await fs.mkdir(output,{recursive:true})
 const browser=await chromium.launch({headless:true})
@@ -91,7 +91,7 @@ async function installFixture(role,theme){
  await page.locator('#wird-28-mascot-fixture [data-wird-mascot]').first().waitFor({state:'visible'})
  const details=await page.locator('#wird-28-mascot-fixture [data-wird-mascot]').evaluateAll(elements=>elements.map(element=>{
   const style=getComputedStyle(element)
-  const match=style.backgroundImage.match(/url\\(["']?(.*?)["']?\\)/)
+  const match=style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)
   const rect=element.getBoundingClientRect()
   return {variant:element.dataset.wirdMascot,label:element.getAttribute('aria-label'),backgroundImage:style.backgroundImage,asset:match?.[1]||null,width:Math.round(rect.width),height:Math.round(rect.height)}
  }))
