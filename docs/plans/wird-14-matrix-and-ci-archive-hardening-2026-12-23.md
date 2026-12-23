@@ -44,8 +44,15 @@ First close the post-#364 archive/CI debt in this same PR, then complete one bou
 ## Execution closeout — exact evidence and debt disposition (2026-12-23)
 
 - `archive-wird-evidence-361-362.yml` is deleted in this PR; no deferral or 2026-12-24 deadline remains.
-- `typescript-build.yml` has no push/pull_request trigger branch filters. Its `build` job is `contents: read`; only the separate `archive-wird14-evidence` job has `contents: write`, restricted by `needs: build`, exact branch and same-repository checks.
+- `typescript-build.yml` has no push/pull_request trigger branch filters. Its `build` job is `contents: read`; only the separate `archive-wird14-evidence` job has `contents: write`, restricted by `needs: build`, exact branch and same-repository checks. The duplicate WIRD-14 branch allowlist clauses in the live-production QA workflow (PR gate, shell gate and merged-PR jq gate) were removed; the exact active branch remains once in each required gate. No WIRD-17 branch entry remains.
 - The archive reconciliation run reports `jsonSanitization.status = "recursive sensitive-key and URL-query redaction applied; all JSON parsed and validated"` with `filesReviewed: 17`; the WIRD-14 matrix reports sanitization applied to 25 JSON files. Provenance records `duplicateNusukCopiesRemoved: 4`; `SHA256SUMS` and provenance were regenerated.
-- Exact live-production QA on head `91f8498c16e712d5eae5cf023b7b2ad5463901f9` succeeded in read-only UI/UX mode. It verified production homepage/login, public admin-managed packages, authenticated role routes, learning routes at 390/1440, bottom-nav end-scroll, and Bottom Sheets. The class/session lifecycle, attendance/assessment/homework and cross-account Mushaf sync steps were SKIPPED by the read-only mode; they are not passes.
+- Exact live-production QA on head `e7605a7a905151f2686c7157666603f1d5bd9baa` succeeded pre-deploy in read-only UI/UX mode (run `51363886104`, artifact `17675609098`). It verified production homepage/login, public admin-managed packages, authenticated role routes, learning routes at 390/1440, bottom-nav end-scroll, official Nusuk reference assets/comparison, and Bottom Sheets. The class/session lifecycle, attendance/assessment/homework and cross-account Mushaf sync steps were SKIPPED by the read-only mode; admin pricing edit was owner-blocked, and public-plan cache retry was out of scope. These are not passes.
 - #14 remains PARTIAL: the 24-image/72-combination archive is local preview fixture evidence. The production run verified authenticated learning routes but did not capture true production loading/empty/error states for every role.
 - #17 remains PARTIAL: its waiting-state images are local preview fixture only. #22 is counted proven by source + contract-test evidence only; no live editor interaction is claimed.
+
+
+## Latest branch-guard cleanup
+
+- Removed the duplicated exact WIRD-14 PR branch term from the live-production QA workflow's PR condition, shell execution gate and merged-PR lookup. Each gate retains one valid exact branch reference; this is cleanup of a dead duplicate, not removal of the active allowlist.
+- No old WIRD-17 branch allowlist entry remains in the live-production QA workflow.
+- Re-run all exact-head checks after this workflow-only commit and the documentation closeout; do not use the earlier `e7605a7a` green checks as proof for the new head.
