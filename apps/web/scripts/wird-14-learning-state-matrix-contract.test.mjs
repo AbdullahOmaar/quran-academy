@@ -20,22 +20,25 @@ test('WIRD-14 real page exposes loading, retryable partial error and section emp
  assert.ok(loop.includes('setProblem('))
 })
 
-test('WIRD-14 visual fixture covers three roles, both themes and all three states at 390px',()=>{
+test('WIRD-14 matrix covers roles × locale × theme × 390/1440 and all three states',()=>{
  for(const role of ['student','teacher','admin'])assert.ok(script.includes("key:'"+role+"'"))
+ for(const locale of ['ar','en'])assert.ok(script.includes("'"+locale+"'"))
  for(const theme of ['light','dark'])assert.ok(script.includes("'"+theme+"'"))
  for(const state of ['loading','empty','error'])assert.ok(script.includes("key:'"+state+"'"))
+ assert.ok(script.includes("width:390,height:844"))
+ assert.ok(script.includes("width:1440,height:900"))
+ assert.ok(script.includes('matrixVersion:2'))
  assert.ok(script.includes('combinations:results.length*3'))
- assert.ok(script.includes('visualCaptures:results.length'))
- assert.ok(script.includes('390,height:844'))
  assert.ok(script.includes('sourceOrigin:origin'))
- assert.ok(script.includes('commit'))
+ assert.ok(script.includes('local-preview-fixture'))
 })
 
 test('WIRD-14 fixture is local-only and cannot write or delete production data',()=>{
  assert.ok(script.includes('http://127.0.0.1:4173'))
  assert.ok(script.includes('local-preview-fixture-not-production-live'))
  assert.ok(script.includes('productionAuth:false'))
- assert.ok(script.includes('supabaseRequests:false'))
+ assert.ok(script.includes('productionWrites:0'))
+ assert.ok(script.includes('productionDeletes:0'))
  assert.doesNotMatch(script,/\.insert\(|\.update\(|\.delete\(|\.upsert\(/)
  assert.doesNotMatch(script,/LIVE_DEMO_ALLOW_PRODUCTION_WRITES/)
 })
