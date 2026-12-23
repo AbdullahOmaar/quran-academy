@@ -36,11 +36,11 @@ test('WIRD-17 evidence covers Arabic and English dark state at 390 and 1440 with
   assert.match(css, /background:var\(--card-bg-raised/);
 });
 
-test('WIRD-17 archive runs only on its PR branch and does not loop on evidence commits', () => {
-  assert.match(workflow, /permissions:\s+contents:\s+write/);
-  assert.match(workflow, /Archive WIRD-17 teacher waiting dark evidence on the same branch/);
-  assert.match(workflow, /github\.head_ref == 'evidence\/wird-17-teacher-waiting-dark-2026-12-23'/);
-  assert.match(workflow, /if:\s*success\(\)/);
-  assert.match(workflow, /git push origin/);
-  assert.match(workflow, /docs\/evidence/);
+test('WIRD-17 is already committed and the general CI job is read-only', () => {
+  assert.match(workflow, /build:\s+\n\s+runs-on:/);
+  assert.match(workflow, /build:\s+\n\s+runs-on:[\s\S]*?permissions:\s+\n\s+contents:\s+read/);
+  assert.doesNotMatch(workflow, /Archive WIRD-17 teacher waiting dark evidence on the same branch/);
+  assert.doesNotMatch(workflow, /github\.head_ref == 'evidence\/wird-17-teacher-waiting-dark-2026-12-23'/);
+  assert.doesNotMatch(workflow, /git push origin/);
+  assert.match(workflow, /Capture WIRD-14 learning loading\/empty\/error matrix at 390px/);
 });

@@ -102,7 +102,7 @@ jobs:
           LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
           WIRD14_EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Upload WIRD-14 matrix for repository archival
-        if: always()
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: wird14-learning-matrix
