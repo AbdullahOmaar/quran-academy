@@ -67,11 +67,11 @@ test('WIRD-14 audit is required by the live QA evaluator and uploaded as evidenc
 });
 
 test('WIRD-14 live QA evidence evaluator JavaScript parses before running',()=>{
- const marker="node --input-type=module <<'NODE'\\n";
+ const marker="node --input-type=module <<'NODE'\n";
  const start=workflow.indexOf(marker);
  assert.ok(start>=0,'live QA evaluator heredoc must exist');
  const sourceStart=start+marker.length;
- const end=workflow.indexOf('\\n          NODE',sourceStart);
+ const end=workflow.indexOf('\n          NODE',sourceStart);
  assert.ok(end>sourceStart,'live QA evaluator heredoc must be closed');
  const source=workflow.slice(sourceStart,end).replace(/^ {10}/gm,'');
  const checked=spawnSync(process.execPath,['--check','--input-type=module'],{input:source,encoding:'utf8'});
@@ -79,6 +79,6 @@ test('WIRD-14 live QA evidence evaluator JavaScript parses before running',()=>{
 });
 
 test('WIRD-14 aggregate evaluator predicate closes role and viewport iterators',()=>{
- const line=workflow.split('\\n').find(value=>value.includes('learning_route_audit:'))||'';
+ const line=workflow.split('\n').find(value=>value.includes('learning_route_audit:'))||'';
  assert.ok(line.includes('item.geometry?.bodyWidth <= 1440)))) && learningRouteAudit.productionWrites === 0'),'aggregate evaluator must close the width, route, and role predicates before enforcing zero writes');
 });
