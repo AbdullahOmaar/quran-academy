@@ -40,7 +40,7 @@
       "height": 844,
       "bytes": 88465,
       "sha256": "b013dfdf5cc299b86ea563ce8ec39dad6ee0f567e89e73715cb48678e7ac1cbe",
-      "archiveStatus": "artifact_only_not_committed_to_repo"
+      "archiveStatus": "committed_to_git_readback_sha256_verified"
     },
     {
       "role": "student",
@@ -50,7 +50,7 @@
       "height": 844,
       "bytes": 81203,
       "sha256": "09e088a72712a25baa3ac4ff5a4545de5bdfec8b0a0c98cee021273f960ff049",
-      "archiveStatus": "artifact_only_not_committed_to_repo"
+      "archiveStatus": "committed_to_git_readback_sha256_verified"
     },
     {
       "role": "teacher",
@@ -60,7 +60,7 @@
       "height": 844,
       "bytes": 84553,
       "sha256": "f93edda5933e26840462767271e8eb6b53de2e0c881a1df5b4b607e606680c82",
-      "archiveStatus": "artifact_only_not_committed_to_repo"
+      "archiveStatus": "committed_to_git_readback_sha256_verified"
     },
     {
       "role": "teacher",
@@ -70,7 +70,7 @@
       "height": 844,
       "bytes": 73359,
       "sha256": "67b78c081096f338c3a6db28a454794b7f85a2caffb785476e221406ca6a9043",
-      "archiveStatus": "artifact_only_not_committed_to_repo"
+      "archiveStatus": "committed_to_git_readback_sha256_verified"
     },
     {
       "role": "admin",
@@ -80,7 +80,7 @@
       "height": 844,
       "bytes": 81822,
       "sha256": "90d4370b042df36d4a3fad08a72a07b600c1640b7f1afb71b99b8fee9a201ff9",
-      "archiveStatus": "artifact_only_not_committed_to_repo"
+      "archiveStatus": "committed_to_git_readback_sha256_verified"
     },
     {
       "role": "admin",
@@ -90,7 +90,7 @@
       "height": 844,
       "bytes": 71362,
       "sha256": "3f300f223eb11f032537ec44aee940039369abaf31f8322a15e6d528b2812d4c",
-      "archiveStatus": "artifact_only_not_committed_to_repo"
+      "archiveStatus": "committed_to_git_readback_sha256_verified"
     }
   ],
   "nusukComparisons": [
@@ -152,7 +152,15 @@
     ],
     "newPartialClosures": 0
   },
-  "permanentBinaryCopyInRepository": false,
-  "binaryCopyBlocker": "The artifacts were downloaded and inspected, but the available session tools did not provide a path to transfer the container PNG bytes into GitHub repository blobs. This manifest records source paths, sizes, hashes, and retention deadlines; it is not a substitute for the original binary images.",
-  "deadlineMissed": false
+  "permanentBinaryCopyInRepository": true,
+  "binaryCopyBlocker": null,
+  "deadlineMissed": false,
+  "binaryReadbackVerification": {
+    "commit": "f93fc95f438fb2a33e346937258bd4b5a9de5334",
+    "verifiedAt": "2026-12-23T06:47:00+02:00",
+    "method": "GitHub Contents API readback; base64 line wrapping removed before byte decoding; SHA-256 and byte count recomputed from returned bytes",
+    "verifiedCount": 6,
+    "totalCount": 6,
+    "result": "all_six_match_manifest"
+  }
 }
