@@ -281,3 +281,23 @@ test('WIRD-26 post-deploy classification is read-only without activating the PR 
   assert.ok(!prTrigger.includes('evidence/wird-26-calendar-lesson-mushaf-trace-390-2026-12-23'), 'WIRD-26 must not be added to the opt-in PR live-production-qa trigger');
   assert.ok(workflow.includes('.head.ref == "evidence/wird-26-calendar-lesson-mushaf-trace-390-2026-12-23"'), 'post-merge verification must classify WIRD-26 as UI/UX-only even when the production-write opt-in secret is enabled');
 });
+
+
+test('admin chat no-conversation state renders once without an empty preview panel', () => {
+  const chatBranch = app.split("{tab==='chats'&&")[1]?.split("\n </>}</>")[0] || '';
+  includesAll(chatBranch, [
+    '{chats.length?<><div className="admin-chat-list">',
+    '<div className="panel admin-chat-preview">',
+    '<div className="admin-chat-note">',
+    '</div></>:<WirdEmpty title={uiText(\'لا توجد محادثات بعد\',\'No conversations yet\')}'
+  ], 'admin chat preview and moderation note are only rendered when conversations exist');
+  includesAll(matrix, [
+    "const empty = page.locator('.dashboard-content .empty')",
+    'emptyCount: empties.length',
+    'previewPresent: Boolean(preview)',
+    'notePresent: Boolean(note)',
+    'geometry.emptyCount !== 1',
+    'geometry.previewPresent',
+    'geometry.empty.bottom > geometry.nav.top'
+  ], '390px role audit proves a single no-conversation state clears the fixed bottom navigation');
+});
