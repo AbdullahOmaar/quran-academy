@@ -1,0 +1,120 @@
+{
+  "status": "passed",
+  "baseline": "official Apple App Store / Google Play Nusuk assets only",
+  "sourcePolicy": "official_app_store_and_google_play_assets_only",
+  "candidateOrigin": "http://127.0.0.1:4173",
+  "candidateKind": "PR preview",
+  "comparisonCount": 4,
+  "roles": [
+    "student",
+    "teacher"
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "comparisons": [
+    {
+      "role": "student",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "reference": {
+        "file": "artifacts/nusuk-reference-comparison/app-store-01-home.webp",
+        "sourceStore": "Apple App Store",
+        "sourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/8d/e3/48/8de348b7-501e-778d-1d79-79d6887431e9/Status_U003d01_U002c_RTL_U003dOff.png/600x1300bb.webp",
+        "assetKind": "official_store_promo_or_listing_screenshot",
+        "sha256": "bae9eb4a9bd503fd34430ecf3d32f6b6ba081c05da2e90d0613486603a498171",
+        "dimensions": {
+          "width": 600,
+          "height": 1299
+        }
+      },
+      "candidate": {
+        "file": "artifacts/nusuk-theme-matrix/candidate-student-light-390-00-viewport.png",
+        "source": "PR preview at 390px"
+      },
+      "comparison": "student-light-390-official-nusuk-vs-wird.png",
+      "comparisonBytes": 332000
+    },
+    {
+      "role": "student",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "reference": {
+        "file": "artifacts/nusuk-reference-comparison/app-store-03-journey.webp",
+        "sourceStore": "Apple App Store",
+        "sourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/da/ad/6f/daad6f37-fce2-2b72-ff11-e352bf39ab05/Status_U003d03_U002c_RTL_U003dOff.png/600x1300bb.webp",
+        "assetKind": "official_store_promo_or_listing_screenshot",
+        "sha256": "e6c0fe65a827096a4d1be3a8ba7f0695a553ae60a31a210bbb1badac914beefc",
+        "dimensions": {
+          "width": 600,
+          "height": 1299
+        }
+      },
+      "candidate": {
+        "file": "artifacts/nusuk-theme-matrix/candidate-student-dark-390-00-viewport.png",
+        "source": "PR preview at 390px"
+      },
+      "comparison": "student-dark-390-official-nusuk-vs-wird.png",
+      "comparisonBytes": 310838
+    },
+    {
+      "role": "teacher",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "reference": {
+        "file": "artifacts/nusuk-reference-comparison/app-store-02-services.webp",
+        "sourceStore": "Apple App Store",
+        "sourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/28/12/1e/28121e8e-dcfa-f0b1-88d9-5e04adb21682/Status_U003d02_U002c_RTL_U003dOff.png/600x1300bb.webp",
+        "assetKind": "official_store_promo_or_listing_screenshot",
+        "sha256": "333c25df84fe484cc94ac46381720dcb4d3561ffceb3cc8284f68d3bbcdccb06",
+        "dimensions": {
+          "width": 600,
+          "height": 1299
+        }
+      },
+      "candidate": {
+        "file": "artifacts/nusuk-theme-matrix/candidate-teacher-light-390-00-viewport.png",
+        "source": "PR preview at 390px"
+      },
+      "comparison": "teacher-light-390-official-nusuk-vs-wird.png",
+      "comparisonBytes": 313943
+    },
+    {
+      "role": "teacher",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "reference": {
+        "file": "artifacts/nusuk-reference-comparison/google-play-01.webp",
+        "sourceStore": "Google Play",
+        "sourceUrl": "https://play-lh.googleusercontent.com/C_7Hm_1TVZU-STWcpQvdDW7uLmGPqFBKq1JEuoui2bJRmI-bof-JG8qzTNtnWQU1G2Hu-e5BJxdR7JXNf3DD=w1052-h592-rw",
+        "assetKind": "official_store_promo_or_listing_screenshot",
+        "sha256": "3fb855cdb00b4d1e20e6003f160bcca87fe7d4c24bc2535678031dd462319905",
+        "dimensions": {
+          "width": 273,
+          "height": 592
+        }
+      },
+      "candidate": {
+        "file": "artifacts/nusuk-theme-matrix/candidate-teacher-dark-390-00-viewport.png",
+        "source": "PR preview at 390px"
+      },
+      "comparison": "teacher-dark-390-official-nusuk-vs-wird.png",
+      "comparisonBytes": 252394
+    }
+  ],
+  "parityStatus": "not_signed_off",
+  "reviewNote": "Official store screenshots are promotional/listing assets and may include device frames or presentation layouts. These are directional UI/UX references, not raw 390px captures and not pixel-parity evidence. Owner and BOSS review required."
+}
