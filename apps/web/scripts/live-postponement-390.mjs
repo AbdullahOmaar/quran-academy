@@ -1,15 +1,24 @@
 import { chromium } from 'playwright'
 import fs from 'node:fs'
 import path from 'node:path'
+import { createHash } from 'node:crypto'
 import { clickSpaAndWaitForURL } from './live-spa-navigation.mjs';
 
 const origin = process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev'
 const sessionId = process.env.LIVE_DEMO_POSTPONEMENT_SESSION_ID?.trim() || ''
+const productionWritesAllowed = process.env.LIVE_DEMO_ALLOW_PRODUCTION_WRITES?.trim() === 'true'
+function deterministicRequestKey(value) {
+  const digest = createHash('sha256').update('wird-live-postponement-v1:' + value).digest('hex').slice(0,32)
+  const variant = ((parseInt(digest[16],16) & 0x3) | 0x8).toString(16)
+  return digest.slice(0,8)+'-'+digest.slice(8,12)+'-5'+digest.slice(13,16)+'-'+variant+digest.slice(17,20)+'-'+digest.slice(20,32)
+}
+const stableRequestKey = sessionId ? deterministicRequestKey(sessionId) : ''
 const credentials = {
   student: { email: process.env.LIVE_DEMO_STUDENT_EMAIL?.trim(), password: process.env.LIVE_DEMO_STUDENT_PASSWORD },
   admin: { email: process.env.LIVE_DEMO_ADMIN_EMAIL?.trim(), password: process.env.LIVE_DEMO_ADMIN_PASSWORD },
 }
 const missing = [
+  ...(!productionWritesAllowed ? ['LIVE_DEMO_ALLOW_PRODUCTION_WRITES'] : []),
   ...(!credentials.student.email ? ['LIVE_DEMO_STUDENT_EMAIL'] : []),
   ...(!credentials.student.password ? ['LIVE_DEMO_STUDENT_PASSWORD'] : []),
   ...(!credentials.admin.email ? ['LIVE_DEMO_ADMIN_EMAIL'] : []),
@@ -28,7 +37,7 @@ if (missing.length) {
     missing,
     origin,
     viewport: 390,
-    reason: 'A real role-to-role request writes to the academy database. No production/customer session is guessed or mutated; provide the designated disposable demo session and demo credentials.',
+    reason: 'A real role-to-role request writes to the academy database. Production writes are disabled unless the owner explicitly opts in; no production/customer session is guessed, changed, or deleted.',
   })
   console.log('BLOCKED-OWNER — live postponement proof requires: ' + missing.join(', '))
 } else {
@@ -70,6 +79,12 @@ if (missing.length) {
   }
 
   try {
+    await page.route('**/rest/v1/rpc/create_postponement_request', async route => {
+      const body = route.request().postDataJSON()
+      if (!body || typeof body !== 'object') throw new Error('Postponement RPC body was not JSON.')
+      body.p_client_request_key = stableRequestKey
+      await route.continue({ postData: JSON.stringify(body) })
+    })
     await login('student')
     const sessionsResponsePromise = page.waitForResponse(response =>
       response.url().includes('/rest/v1/sessions') && response.request().method() === 'GET',
@@ -88,11 +103,9 @@ if (missing.length) {
     const form = disclosure.locator('form.admin-form')
     await form.waitFor({ state: 'visible' })
     await form.locator('select').first().selectOption(sessionId)
-    const proposed = new Date()
-    proposed.setDate(proposed.getDate() + 365)
-    const date = proposed.getFullYear() + '-' + String(proposed.getMonth() + 1).padStart(2, '0') + '-' + String(proposed.getDate()).padStart(2, '0')
+    const date = '2099-01-01'
     const time = '22:45'
-    marker = 'LIVE-CI-POSTPONEMENT-' + Date.now()
+    marker = 'LIVE-CI-POSTPONEMENT-v1'
     await form.locator('input[type="date"]').fill(date)
     await form.locator('input[type="time"]').fill(time)
     await form.locator('textarea').fill(marker + ' — request-to-admin delivery verification')
@@ -131,21 +144,27 @@ if (missing.length) {
     if (!queueResponse.ok()) throw new Error('Admin postponement queue read failed: HTTP ' + queueResponse.status())
     const rows = await queueResponse.json()
     const persisted = Array.isArray(rows) ? rows.find(row => row.id === requestId && row.reason?.includes(marker)) : null
-    if (!persisted || persisted.status !== 'pending') {
-      throw new Error('Admin role could not read the student pending request from the academy database.')
+    if (!persisted) throw new Error('Admin role could not read the idempotent student request from the academy database.')
+    let decisionStatus = null
+    if (persisted.status === 'pending') {
+      const card = page.locator('.request-card').filter({ hasText: marker })
+      await card.waitFor({ state: 'visible' })
+      await page.screenshot({ path: path.join(out, 'admin-postponement-pending-390px.png'), fullPage: false })
+      const patchPromise = page.waitForResponse(response =>
+        response.url().includes('/rest/v1/rpc/decide_postponement_request') &&
+        response.request().method() === 'POST',
+        { timeout: 20000 }
+      )
+      await card.getByRole('button', { name: 'رفض', exact: true }).click()
+      const patch = await patchPromise
+      if (!patch.ok()) throw new Error('Admin atomic rejection RPC failed: HTTP ' + patch.status())
+      decisionStatus = patch.status()
+      await card.getByText('مرفوض', { exact: false }).waitFor()
+    } else if (persisted.status === 'rejected') {
+      // Stable idempotency replay: the same request was already rejected; do not write again.
+    } else {
+      throw new Error('The stable demo request already has a non-rejected decision; refusing to alter it: ' + persisted.status)
     }
-    const card = page.locator('.request-card').filter({ hasText: marker })
-    await card.waitFor({ state: 'visible' })
-    await page.screenshot({ path: path.join(out, 'admin-postponement-pending-390px.png'), fullPage: false })
-    const patchPromise = page.waitForResponse(response =>
-      response.url().includes('/rest/v1/rpc/decide_postponement_request') &&
-      response.request().method() === 'POST',
-      { timeout: 20000 }
-    )
-    await card.getByRole('button', { name: 'رفض', exact: true }).click()
-    const patch = await patchPromise
-    if (!patch.ok()) throw new Error('Admin atomic rejection RPC failed: HTTP ' + patch.status())
-    await card.getByText('مرفوض', { exact: false }).waitFor()
     const refreshedPromise = page.waitForResponse(response =>
       response.url().includes('/rest/v1/postponement_requests') &&
       response.request().method() === 'GET',
@@ -166,7 +185,8 @@ if (missing.length) {
       viewport: 390,
       studentRequest: { status: createResponse.status(), requestId, sessionId, proposedDate: date, proposedTime: time, replayedIdempotencyKeyReturnsSameRequest: duplicateId === requestId },
       adminQueue: { status: queueResponse.status(), visibleInDatabase: true, pendingBeforeDecision: persisted.status },
-      adminDecision: { status: patch.status(), decision: finalRow.status, persistedAfterReload: true, atomicRpc: true },
+      adminDecision: { status: decisionStatus, decision: finalRow.status, persistedAfterReload: true, atomicRpc: decisionStatus !== null, reusedPreviouslyRejectedRequest: persisted.status === 'rejected', newlyRejected: persisted.status === 'pending' },
+      idempotency: { stableRequestKey, replayedIdempotencyKeyReturnsSameRequest: duplicateId === requestId },
       screenshots: ['student-postponement-sheet-390px.png','admin-postponement-pending-390px.png','admin-postponement-rejected-after-reload-390px.png'],
       scheduleMutation: 'none — request was rejected to keep the designated demo session unchanged',
       runtimeErrors,

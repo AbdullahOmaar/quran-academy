@@ -122,6 +122,48 @@ test('post-deploy role, Bottom Sheet and lesson checks run independently and all
 
 
 
+
+test('production demo lifecycle writes require explicit owner opt-in and reject duplicate session history', () => {
+  for (const [operation, write] of [
+    ["session.schedule", 'await submit.click()'],
+    ["attendance.mark", "await attendanceSheet.locator('.quick-save-btn').click()"],
+    ["recitation.submit", "await quickRecitation.getByRole('button',{name:/حفظ نتيجة التسميع|Save recitation result/}).click()"],
+    ["homework.assign", "await homeworkForm.getByRole('button',{name:/إسناد الواجب|Assign homework/}).click()"]
+  ]) {
+    const gate = "requireProductionWriteApproval('" + operation + "')";
+    assert.ok(liveRealClass.includes(gate), operation + ' must require owner approval');
+    assert.ok(liveRealClass.indexOf(gate) < liveRealClass.indexOf(write), operation + ' approval must be checked before the write');
+  }
+  assert.ok(liveRealClass.includes('if(historyMatches.length>1)'), 'duplicate historical demo sessions must fail closed without cleanup');
+  assert.ok(liveRealClass.includes('if(!reuseProbe.contextCaptured)'), 'failure to read session history must block any new schedule');
+  assert.ok(liveRealClass.includes('if(!reusableSession&&reuseProbe.historicalDemoRows>0)'), 'a non-startable historical demo session must block any new session even after owner opt-in');
+  assert.doesNotMatch(liveRealClass, /method:\s*['"](?:PATCH|DELETE)['"]/,
+    'the existing session row must never be patched or deleted by this proof');
+  const secret = 'LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES }}';
+  assert.equal(workflow.split(secret).length - 1, 3, 'batch-mode detection, initial attempt and retry must share the same explicit owner write approval');
+  const batchStart = workflow.indexOf('id: batch_mode');
+  const batchEnd = workflow.indexOf('      - name:', batchStart);
+  const batchMode = workflow.slice(batchStart, batchEnd);
+  assert.ok(batchMode.includes(secret), 'batch-mode detector must read the same owner approval secret');
+  assert.ok(batchMode.indexOf('ui_ux_only=true') < batchMode.indexOf('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'),
+    'live QA must default to read-only before considering owner opt-in');
+  assert.ok(batchMode.includes('ui_ux_only=false'), 'only explicit owner opt-in may enable live production writes');
+  assert.ok(workflow.includes("github.event.pull_request.head.ref == 'fix/wird-production-demo-session-write-guard-2026-12-23'"), 'the safety-only PR must run in read-only UI/UX scope');
+  assert.ok(workflow.includes('.head.ref == "fix/wird-production-demo-session-write-guard-2026-12-23"'), 'post-deploy proof must preserve read-only classification after merge');
+});
+
+test('live postponement proof is owner-gated and idempotent across workflow retries', () => {
+  assert.ok(postponement.includes("process.env.LIVE_DEMO_ALLOW_PRODUCTION_WRITES?.trim() === 'true'"));
+  assert.ok(postponement.includes("...(!productionWritesAllowed ? ['LIVE_DEMO_ALLOW_PRODUCTION_WRITES'] : [])"));
+  assert.ok(postponement.indexOf('if (missing.length)') < postponement.indexOf('await chromium.launch({'),
+    'missing owner approval must block before a browser or production RPC is opened');
+  assert.ok(postponement.includes("marker = 'LIVE-CI-POSTPONEMENT-v1'"));
+  assert.ok(postponement.includes("const date = '2099-01-01'"), 'request payload must remain stable across reruns');
+  assert.ok(postponement.includes('body.p_client_request_key = stableRequestKey'));
+  assert.ok(postponement.includes("persisted.status === 'rejected'"), 'an already rejected request must be read and reused, never re-created or re-decided');
+  assert.ok(filledDemoWorkflow.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES }}'));
+});
+
 test('workspace refresh uses the local Auth session instead of revalidating /user', () => {
   const snapshotStart = syncClient.indexOf('export async function loadAcademyWorkspaceSnapshot');
   const snapshotEnd = syncClient.indexOf('export type AcademyProfileSocial', snapshotStart);

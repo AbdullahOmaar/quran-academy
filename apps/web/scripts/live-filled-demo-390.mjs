@@ -188,9 +188,21 @@ async function captureAdminOperations(){
 async function verifyNotifications(role){
  const trigger=page.locator('.notification-wrap > button.top-icon');
  await trigger.waitFor({state:'visible'});
+ // Font substitution can move the RTL topbar controls after the first paint.
+ // Wait for final font metrics before opening, then let the popover's anchor observer settle.
+ await page.evaluate(()=>document.fonts?.ready);
  await trigger.click();
  const popover=page.locator('.notification-popover');
  await popover.waitFor({state:'visible',timeout:5000});
+ await page.waitForFunction(()=>{
+  const trigger=document.querySelector('.notification-wrap > button.top-icon');
+  const popover=document.querySelector('.notification-popover');
+  if(!trigger||!popover)return false;
+  const a=trigger.getBoundingClientRect(),b=popover.getBoundingClientRect();
+  const width=Math.min(290,innerWidth-24);
+  const left=Math.min(Math.max(12,a.left+a.width/2-width/2),innerWidth-width-12);
+  return Math.abs(b.left-left)<=1&&Math.abs(b.width-width)<=.5;
+ },null,{timeout:5000});
  const geometry=await page.evaluate(()=>{
   const trigger=document.querySelector('.notification-wrap > button.top-icon');
   const wrap=document.querySelector('.notification-wrap');
