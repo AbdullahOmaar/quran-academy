@@ -103,6 +103,7 @@ async function captureOpenDrawer(page, role, viewport) {
         const transform = new DOMMatrix(getComputedStyle(element).transform);
         return Math.abs(transform.m41) < 0.5 && Math.abs(transform.m42) < 0.5 && rect.left >= -1 && rect.right <= window.innerWidth + 1;
       }, null, { timeout: 10000 });
+      await page.waitForTimeout(300);
       const themeControl = drawer.locator('.theme-mode-control');
       const reminderControl = drawer.locator('.drawer-tools > button').nth(1);
       await themeControl.waitFor({ state: 'attached' });
@@ -151,6 +152,10 @@ async function captureOpenDrawer(page, role, viewport) {
       if (!controls.reminderLabel) throw new Error(role.key + ' reminder preference has no accessible visible label.');
       const screenshot = 'drawer-settings-' + role.key + '-' + language + '-' + theme + '-' + viewport.name + '.png';
       await page.screenshot({ path: path.join(output, screenshot), fullPage: false });
+      if (language === 'ar' && theme === 'light') {
+        const legacyScreenshot = 'drawer-' + role.key + '-' + viewport.name + '.png';
+        await page.screenshot({ path: path.join(output, legacyScreenshot), fullPage: false });
+      }
       const item = {
         role: role.key, action: 'drawer-settings-reversible-local-preview', language, direction: language === 'ar' ? 'rtl' : 'ltr',
         theme, viewport: viewport.name, width: viewport.width, height: viewport.height, screenshot,
