@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 const audit=read('./live-learning-route-focused-audit.mjs');
@@ -20,7 +21,7 @@ test('WIRD-14 live audit is authenticated, role-complete and viewport-complete',
  assert.ok(audit.includes('bundle,bundleHttpStatus:asset.status'),'deployed bundle and HTTP status must be recorded');
 });
 
-test('WIRD-14 live audit is read-only and permits exactly one stable directory RPC POST',()=>{
+test('WIRD-14 live audit is read-only and permits only source-verified summary RPC POSTs',()=>{
  const start=directoryMigration.indexOf('create function quran_academy.academy_visible_people');
  const end=directoryMigration.indexOf('$$;',start);
  assert.ok(start>=0&&end>start,'academy_visible_people SQL definition must exist');
@@ -63,4 +64,16 @@ test('WIRD-14 audit is required by the live QA evaluator and uploaded as evidenc
  assert.ok(workflow.includes("wird-14-live-learning-route-audit/summary.json"));
  assert.ok(workflow.includes("outcomes.learning_route_audit === 'success'"));
  assert.ok(workflow.includes('apps/web/artifacts/wird-14-live-learning-route-audit/'));
+});
+
+test('WIRD-14 live QA evidence evaluator JavaScript parses before running',()=>{
+ const marker="node --input-type=module <<'NODE'\\n";
+ const start=workflow.indexOf(marker);
+ assert.ok(start>=0,'live QA evaluator heredoc must exist');
+ const sourceStart=start+marker.length;
+ const end=workflow.indexOf('\\n          NODE',sourceStart);
+ assert.ok(end>sourceStart,'live QA evaluator heredoc must be closed');
+ const source=workflow.slice(sourceStart,end).replace(/^ {10}/gm,'');
+ const checked=spawnSync(process.execPath,['--check','--input-type=module'],{input:source,encoding:'utf8'});
+ assert.equal(checked.status,0,'live QA evaluator syntax error: '+checked.stderr+checked.stdout);
 });
