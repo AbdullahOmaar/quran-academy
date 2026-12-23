@@ -32,7 +32,7 @@ async function openLearning(role){
  await page.getByRole('button',{name:role.label}).click()
  await page.waitForURL(url=>url.pathname===role.path,{timeout:15000})
  await page.goto(origin+role.path+'/learning',{waitUntil:'domcontentloaded'})
- await page.getByRole('heading',{name:/مسارات التعلّم|Learning paths/}).waitFor({state:'visible'})
+ await page.getByRole('heading',{name:/المسابقات والصوتيات والواجبات والتقارير|Contests, recitations, assignments & reports/}).waitFor({state:'visible'})
  const cards=page.locator('.learning-module-card')
  if(await cards.count()<4)throw new Error(role.key+' learning route did not render the four existing learning sections.')
 }
