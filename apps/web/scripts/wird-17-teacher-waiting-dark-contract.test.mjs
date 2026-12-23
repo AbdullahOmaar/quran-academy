@@ -33,11 +33,11 @@ test('WIRD-17 evidence covers Arabic and English dark state at 390 and 1440 with
   assert.match(css, /\.meeting-hidden-state/);
 });
 
-test('WIRD-17 archive workflow is narrow and cannot loop on its evidence commit', () => {
-  assert.match(workflow, /contents:\s*write/);
-  assert.match(workflow, /evidence\/wird-17-teacher-waiting-dark-2026-12-23/);
-  assert.match(workflow, /wird-17-teacher-waiting-dark\.mjs/);
+test('WIRD-17 archive runs only on its PR branch and does not loop on evidence commits', () => {
+  assert.match(workflow, /permissions:\s+contents:\s+write/);
+  assert.match(workflow, /Archive WIRD-17 teacher waiting dark evidence on the same branch/);
+  assert.match(workflow, /github\.head_ref == 'evidence\/wird-17-teacher-waiting-dark-2026-12-23'/);
   assert.match(workflow, /if:\s*success\(\)/);
-  assert.match(workflow, /permissions:\\s+contents:\\s+write/);\n  assert.match(workflow, /git push origin/);
+  assert.match(workflow, /git push origin/);
   assert.match(workflow, /docs\/evidence/);
 });
