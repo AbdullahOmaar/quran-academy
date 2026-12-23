@@ -242,7 +242,9 @@ test('end-scroll read-only guard permits only the stable academy directory RPC P
   assert.ok(functionStart >= 0 && functionEnd > functionStart, 'the academy-visible-people function definition must be present');
   const functionBody = visibleDirectoryMigration.slice(functionStart, functionEnd);
   assert.match(functionBody, /language sql stable security definer/i, 'the directory RPC must remain a stable SQL function');
-  assert.doesNotMatch(functionBody, /\\b(?:insert\\s+into|update\\s+[\\w.]+\\s+set|delete\\s+from|merge\\s+into)\\b/i, 'the read-only directory RPC must not mutate application data');
+  for (const mutation of ['insert into ', 'update ', 'delete from ', 'merge into ']) {
+    assert.ok(!functionBody.toLowerCase().includes(mutation), 'the read-only directory RPC must not mutate application data: ' + mutation);
+  }
   includesAll(bottomNavEndScroll, [
     "const readOnlyPostgrestRpcPaths = new Set(['/rest/v1/rpc/academy_visible_people'])",
     "method === 'POST' && readOnlyPostgrestRpcPaths.has(path)",
