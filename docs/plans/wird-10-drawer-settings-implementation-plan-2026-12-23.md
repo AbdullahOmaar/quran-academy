@@ -48,3 +48,13 @@
 - Keep bottom navigation visible above/alongside overlays; forms remain bottom sheets from the bottom, with a full page only if content is genuinely too dense.
 - No raw errors. Unavailable capabilities have an intentional “قريبًا / Coming soon” state.
 - Merge only after required checks pass on the exact head; then verify deployment, live commit/bundle, home/login, and authenticated role matrix where credentials are available.
+
+## Implementation update (after read-only source inspection)
+
+- Confirmed the theme and reminder controls are shared in the existing role shell; no production UI rewrite is justified. Item #10's missing proof is the settings interaction/role matrix, not a separate admin settings component.
+- Extended `live-role-screen-matrix.mjs` to exercise 3 roles × 2 locales × 2 themes at both 390px and 1440px. It verifies drawer closed-on-entry, avatar-only opening, drawer bounds, theme preview and restoration, reminder control visibility without activation, Escape close, and unchanged route.
+- Screenshots and JSON are emitted as `drawer-settings-<role>-<locale>-<theme>-<viewport>` under the existing `artifacts/live-role-screen-matrix` output.
+- Added a regression contract to the existing owner UI/UX test suite.
+- Added this branch to the read-only UI/UX path in the live verification workflow. This is intentional: the workflow must not enable its production-write branch even if the owner write secret is enabled.
+- No `App.tsx`, Supabase, schema, RLS, migration, pricing, environment, or secret changes are planned unless subsequent evidence reveals a real product defect.
+- Evidence remains pending until the workflow executes on the exact PR head. Reminder activation is explicitly not tested; the control is inspected without permission prompts or scheduling.
