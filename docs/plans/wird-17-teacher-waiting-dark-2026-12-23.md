@@ -79,3 +79,8 @@ To remove the skipped gate without violating the owner guardrails:
 6. If any step or script in UI/UX-only mode attempts a mutating production request, stop and fail the run; do not weaken assertions or bypass the guard.
 
 Acceptance remains: exact final PR head must have a successful TypeScript build, validation, GitGuardian, and successful read-only live-production QA. `SKIPPED` and `action_required` are not passes. The local WIRD-17 fixture remains preview-only and is not promoted to production acceptance. `productionWrites: 0` and `productionDeletes: 0` remain hard constraints.
+
+
+## 7. Post-merge read-only mode guard (added before merge)
+
+The workflow also has a `workflow_run` path that classifies merged PRs by querying their source branch names. Add this exact branch to that `merged_review_pr` allowlist as well as the PR-time allowlists. Otherwise a post-merge run could fall back to full production mode when `LIVE_DEMO_ALLOW_PRODUCTION_WRITES=true`, which would violate this PR's zero-write constraint. The merged-PR classifier must therefore keep `ui_ux_only=true` after merge, so post-deploy verification can check deployed SHA/bundle, public plans, authenticated read-only role/learning routes, Bottom Sheets, bottom-nav clearance and visual comparison only. Production class/session lifecycle, assessment, Mushaf sync, postponement and financial edits remain out of scope and must not run. If the post-merge run cannot be classified read-only, do not merge this PR.
