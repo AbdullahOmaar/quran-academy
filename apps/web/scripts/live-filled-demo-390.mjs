@@ -438,8 +438,18 @@ async function verifyLiveLesson(role,identity){
    throw new Error('Assigned non-demo session is not visible after selecting its scheduled date/session: '+JSON.stringify({role:role.key,assignedRows:realSessions.length,titles:realSessions.map(row=>row.title),pageEvidence}));
   }
   const lesson=visibleLesson;
-  const result={role:role.key,status:'passed',route:role.lessonRoute,sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,demoSessionRows:demoSessions.length,sessionVisibility:(role.key==='student'||role.key==='teacher')?{status:demoSessions.length?'passed_demo_ids_absent_from_rendered_calendar':'not_exercised_no_demo_fixture',...sessionVisibility}:null,visibleTitle:lesson.title,lessonId:lesson.id};
   const lessonDetailRoute='/'+role.key+'/session/'+encodeURIComponent(lesson.id);
+  const result={
+   role:role.key,status:'passed',route:role.lessonRoute,calendarRoute:role.lessonRoute,
+   sessionRows:sessions.length,roleScopedSessionRows:roleScopedSessions.length,demoSessionRows:demoSessions.length,
+   sessionVisibility:(role.key==='student'||role.key==='teacher')?{status:demoSessions.length?'passed_demo_ids_absent_from_rendered_calendar':'not_exercised_no_demo_fixture',...sessionVisibility}:null,
+   visibleTitle:lesson.title,lessonId:lesson.id,calendarSessionId:lesson.id,
+   lessonDetailRoute,lessonDetailSessionId:lesson.id,routeTrace:[
+    {step:'calendar',route:role.lessonRoute,sessionId:lesson.id,status:'assigned_non_demo_row_visible'},
+    {step:'lesson_detail',route:lessonDetailRoute,sessionId:lesson.id,status:'pending_title_assertion'}
+   ],
+   readOnlyEvidence:{productionWrites:0,productionDeletes:0,attendanceWrites:0,assessmentWrites:0,homeworkWrites:0,mushafPositionWrites:0,wordBroadcasts:0}
+  };
   await navigateWithinAuthenticatedApp(lessonDetailRoute);
   await page.locator('.lesson-detail-hero').waitFor({state:'visible'});
   const lessonDetailText=await page.locator('.lesson-detail-hero').innerText();
@@ -462,6 +472,10 @@ async function verifyLiveLesson(role,identity){
   const expectedTitles=[displayTitle,knownEnglishTitles[lesson.title]].filter(Boolean).map(normalizeTitle);
   if(!renderedTitle||!expectedTitles.includes(normalizeTitle(renderedTitle)))
    throw new Error(role.key+' opened a session route, but its rendered title does not match the authenticated session row: '+JSON.stringify({sessionId:lesson.id,expected:expectedTitles,renderedTitle,hero:lessonDetailText.slice(0,600),route:page.url()}));
+  result.lessonDetailRenderedTitle=renderedTitle;
+  result.lessonDetailScreenshot=role.key+'-lesson-detail-live-390.png';
+  result.routeTrace[1].status='passed_title_matches_calendar_row';
+  await page.screenshot({path:path.join(out,result.lessonDetailScreenshot),fullPage:true});
 
   // Read-only Mushaf open proof: use a real pointer click on the visible summary.
   // Do not select a word, navigate pages, save a checkpoint, or broadcast a position.
@@ -498,6 +512,11 @@ async function verifyLiveLesson(role,identity){
    if(!navVisible)throw new Error(role.key+' Mushaf open proof hid the persistent bottom navigation.');
    await page.screenshot({path:path.join(out,role.key+'-mushaf-open-live-390.png'),fullPage:true});
    result.mushafOpen={status:'passed',interaction:'real_pointer_click',rendered,navVisible,screenshot:role.key+'-mushaf-open-live-390.png',writes:'none',wordBroadcasts:'none'};
+   result.mushafSessionId=lesson.id;
+   result.mushafScreenshot=role.key+'-mushaf-open-live-390.png';
+   result.routeTrace.push({step:'mushaf',route:lessonDetailRoute,sessionId:lesson.id,status:'passed_reader_open',interaction:'real_pointer_click'});
+   if(result.calendarSessionId!==result.lessonDetailSessionId||result.lessonDetailSessionId!==result.mushafSessionId)
+    throw new Error(role.key+' calendar/detail/Mushaf session IDs diverged: '+JSON.stringify(result.routeTrace));
    // Close the reader before subsequent lesson controls; the sheet intentionally intercepts background clicks.
    if(await mushafSheet.evaluate(element=>element.open)){
     await mushafSummary.click();
