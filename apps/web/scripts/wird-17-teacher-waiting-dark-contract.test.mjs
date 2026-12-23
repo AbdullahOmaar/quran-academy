@@ -32,6 +32,8 @@ test('WIRD-17 evidence covers Arabic and English dark state at 390 and 1440 with
   assert.match(script, /productionWrites:\s*0/);
   assert.match(script, /productionDeletes:\s*0/);
   assert.match(css, /\.meeting-hidden-state/);
+  assert.match(css, /body\[data-theme="dark"\] \.meeting-state-card \.meeting-hidden-state/);
+  assert.match(css, /background:var\(--card-bg-raised/);
 });
 
 test('WIRD-17 archive runs only on its PR branch and does not loop on evidence commits', () => {
