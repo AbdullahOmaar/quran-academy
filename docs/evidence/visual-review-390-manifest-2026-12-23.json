@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-23",
+  "repository": "AbdullahOmaar/quran-academy",
+  "mainSha": "3dd3ba9d3aa6e571b12505de6b014ea201ff9966",
+  "sourceRun": {
+    "id": 51222370133,
+    "name": "Live production role and Mushaf verification",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "c1dbfecbe2de8a95b751801b4b34742f203e9fbf",
+    "origin": "https://wirdacademy.pages.dev"
+  },
+  "artifacts": [
+    {
+      "id": 17617760228,
+      "name": "live-production-role-mushaf-c1dbfecbe2de8a95b751801b4b34742f203e9fbf",
+      "expiresAt": "2027-01-22T01:58:53Z",
+      "expired": false
+    },
+    {
+      "id": 17615818471,
+      "name": "nusuk-official-live-comparison-c1dbfecbe2de8a95b751801b4b34742f203e9fbf",
+      "expiresAt": "2027-01-06T01:58:18Z",
+      "expired": false
+    },
+    {
+      "id": 17617365661,
+      "name": "nusuk-parity-diagnostics-c1dbfecbe2de8a95b751801b4b34742f203e9fbf",
+      "expiresAt": "2027-01-06T01:58:14Z",
+      "expired": false
+    }
+  ],
+  "roleHomeScreenshots": [
+    {
+      "role": "student",
+      "theme": "light",
+      "artifactMember": "nusuk-theme-matrix/baseline-student-light-390-00-viewport.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 88465,
+      "sha256": "b013dfdf5cc299b86ea563ce8ec39dad6ee0f567e89e73715cb48678e7ac1cbe",
+      "archiveStatus": "artifact_only_not_committed_to_repo"
+    },
+    {
+      "role": "student",
+      "theme": "dark",
+      "artifactMember": "nusuk-theme-matrix/baseline-student-dark-390-00-viewport.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 81203,
+      "sha256": "09e088a72712a25baa3ac4ff5a4545de5bdfec8b0a0c98cee021273f960ff049",
+      "archiveStatus": "artifact_only_not_committed_to_repo"
+    },
+    {
+      "role": "teacher",
+      "theme": "light",
+      "artifactMember": "nusuk-theme-matrix/baseline-teacher-light-390-00-viewport.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 84553,
+      "sha256": "f93edda5933e26840462767271e8eb6b53de2e0c881a1df5b4b607e606680c82",
+      "archiveStatus": "artifact_only_not_committed_to_repo"
+    },
+    {
+      "role": "teacher",
+      "theme": "dark",
+      "artifactMember": "nusuk-theme-matrix/baseline-teacher-dark-390-00-viewport.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 73359,
+      "sha256": "67b78c081096f338c3a6db28a454794b7f85a2caffb785476e221406ca6a9043",
+      "archiveStatus": "artifact_only_not_committed_to_repo"
+    },
+    {
+      "role": "admin",
+      "theme": "light",
+      "artifactMember": "nusuk-theme-matrix/baseline-admin-light-390-00-viewport.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 81822,
+      "sha256": "90d4370b042df36d4a3fad08a72a07b600c1640b7f1afb71b99b8fee9a201ff9",
+      "archiveStatus": "artifact_only_not_committed_to_repo"
+    },
+    {
+      "role": "admin",
+      "theme": "dark",
+      "artifactMember": "nusuk-theme-matrix/baseline-admin-dark-390-00-viewport.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 71362,
+      "sha256": "3f300f223eb11f032537ec44aee940039369abaf31f8322a15e6d528b2812d4c",
+      "archiveStatus": "artifact_only_not_committed_to_repo"
+    }
+  ],
+  "nusukComparisons": [
+    {
+      "role": "student",
+      "theme": "light",
+      "artifactMember": "student-light-390-official-nusuk-vs-wird.png",
+      "bytes": 332181,
+      "sha256": "ba3736bef2d206bbda8ffcf6e3b44c832c1f20ff2e47d88bec0962572f737664"
+    },
+    {
+      "role": "student",
+      "theme": "dark",
+      "artifactMember": "student-dark-390-official-nusuk-vs-wird.png",
+      "bytes": 311372,
+      "sha256": "2624aa04b6c9b1251638192b46ad14414516bd45d201057bd907c90c94997ca8"
+    },
+    {
+      "role": "teacher",
+      "theme": "light",
+      "artifactMember": "teacher-light-390-official-nusuk-vs-wird.png",
+      "bytes": 314351,
+      "sha256": "01fe4dcc79e207c37db3a2641787a8e3554ce4a536782c2c4b19b5399d990a8c"
+    },
+    {
+      "role": "teacher",
+      "theme": "dark",
+      "artifactMember": "teacher-dark-390-official-nusuk-vs-wird.png",
+      "bytes": 252453,
+      "sha256": "a0039b77f32f47c25420111720f29891e796524f9efa1d568fa134d952e8da0a"
+    }
+  ],
+  "comparison": {
+    "status": "passed",
+    "comparisonCount": 4,
+    "parityStatus": "not_signed_off",
+    "sourcePolicy": "official_app_store_and_google_play_assets_only"
+  },
+  "map": {
+    "confirmed": 16,
+    "partial": 10,
+    "blocked": 3,
+    "partialItems": [
+      6,
+      7,
+      10,
+      11,
+      14,
+      17,
+      18,
+      22,
+      26,
+      28
+    ],
+    "blockedItems": [
+      2,
+      16,
+      25
+    ],
+    "newPartialClosures": 0
+  },
+  "permanentBinaryCopyInRepository": false,
+  "binaryCopyBlocker": "The artifacts were downloaded and inspected, but the available session tools did not provide a path to transfer the container PNG bytes into GitHub repository blobs. This manifest records source paths, sizes, hashes, and retention deadlines; it is not a substitute for the original binary images.",
+  "deadlineMissed": false
+}
