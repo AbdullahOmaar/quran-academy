@@ -47,12 +47,13 @@ test('WIRD-14 fixture is local-only and cannot write or delete production data',
 })
 
 test('WIRD-14 archival is isolated and the active branch, not WIRD-17, is live-QA allowlisted',()=>{
- assert.doesNotMatch(tsWorkflow,/contents:\\s+write/)
- assert.doesNotMatch(tsWorkflow,/github\\.head_ref/)
+ assert.doesNotMatch(tsWorkflow,/contents:\s+write/)
+ assert.doesNotMatch(tsWorkflow,/github\.head_ref/)
  assert.doesNotMatch(tsWorkflow,/git push origin/)
+ assert.doesNotMatch(tsWorkflow,/^\\s+branches:/m)
  assert.match(archiveWorkflow,/workflow_run:/)
  assert.match(archiveWorkflow,/github.event.workflow_run.conclusion == 'success'/)
- assert.match(archiveWorkflow,/contents:\\s+write/)
+ assert.match(archiveWorkflow,/contents:\s+write/)
  assert.ok(liveQaWorkflow.includes('evidence/wird-14-matrix-and-ci-archive-hardening-2026-12-23'))
  assert.ok(!liveQaWorkflow.includes('evidence/wird-17-teacher-waiting-dark-2026-12-23'))
 })
