@@ -21,6 +21,8 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -215,5 +217,59 @@ jobs:
             apps/web/artifacts/pwa-offline-390/
             apps/web/artifacts/learning-report-timezone/
             apps/web/artifacts/asset-optimization-report.json
+            apps/web/artifacts/wird-17-teacher-waiting-dark/
           if-no-files-found: warn
           retention-days: 14
+      - name: Archive WIRD-17 teacher waiting dark evidence on the same branch
+        if: success() && github.event_name == 'pull_request' && github.head_ref == 'evidence/wird-17-teacher-waiting-dark-2026-12-23' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          BRANCH: ${{ github.head_ref }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          DEST="docs/evidence/wird-17-teacher-waiting-dark-2026-12-23"
+          if [ -d "$DEST" ]; then
+            echo "WIRD-17 evidence already committed; no duplicate archive."
+            exit 0
+          fi
+          git fetch origin "$BRANCH"
+          git checkout -B "$BRANCH" "origin/$BRANCH"
+          mkdir -p "$DEST"
+          cp apps/web/artifacts/wird-17-teacher-waiting-dark/*.png "$DEST/"
+          cp apps/web/artifacts/wird-17-teacher-waiting-dark/summary.json "$DEST/"
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+          import { createHash } from 'node:crypto';
+          import path from 'node:path';
+          const dir = 'docs/evidence/wird-17-teacher-waiting-dark-2026-12-23';
+          const summary = JSON.parse(readFileSync(path.join(dir, 'summary.json'), 'utf8'));
+          const files = readdirSync(dir).filter(name => name.endsWith('.png') || name === 'summary.json').sort();
+          const hashes = Object.fromEntries(files.map(name => [name, createHash('sha256').update(readFileSync(path.join(dir, name))).digest('hex')]));
+          const provenance = {
+            item: 17,
+            title: 'Teacher waiting state in dark theme',
+            sourceSha: process.env.SOURCE_SHA,
+            workflowRunId: process.env.RUN_ID,
+            workflowRunAttempt: process.env.RUN_ATTEMPT,
+            branch: process.env.BRANCH,
+            sourceClassification: 'local-preview-fixture',
+            sourceOrigin: summary.sourceOrigin,
+            role: 'teacher',
+            theme: 'dark',
+            locales: ['ar', 'en'],
+            viewports: ['390x844', '1440x900'],
+            productionWrites: 0,
+            productionDeletes: 0,
+            screenshotHashes: hashes
+          };
+          writeFileSync(path.join(dir, 'provenance.json'), JSON.stringify(provenance, null, 2) + '\\n');
+          NODE
+          (cd "$DEST" && sha256sum *.png summary.json provenance.json > SHA256SUMS)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DEST/"
+          git commit -m "docs(evidence): archive WIRD-17 teacher dark waiting state"
+          git push origin "$BRANCH"
+
