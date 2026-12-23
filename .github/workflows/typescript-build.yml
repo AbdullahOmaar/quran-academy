@@ -88,6 +88,11 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
+      - name: Capture WIRD-28 mascot loading/empty/error matrix at 390px
+        run: node scripts/wird-28-mascot-state-matrix-390.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
       - name: Capture P-3A-12 changed student/admin postponement screens at 390px
         run: node scripts/p3a12-changed-390.mjs
         working-directory: apps/web
@@ -185,6 +190,7 @@ jobs:
             apps/web/artifacts/persistent-shell/
             apps/web/artifacts/academy-scenario/
             apps/web/artifacts/wird-091/
+            apps/web/artifacts/wird-28-mascot-state-matrix/
             apps/web/artifacts/wird-102-notifications/
             apps/web/artifacts/teacher-calendar/
             apps/web/artifacts/live-390/
