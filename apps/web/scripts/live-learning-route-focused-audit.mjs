@@ -6,7 +6,7 @@ import path from 'node:path';
 const origin=(process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev').replace(/\/$/,'');
 const expectedSha=process.env.CF_PAGES_COMMIT_SHA?.trim()||'';
 const output=path.resolve('artifacts/wird-14-live-learning-route-audit');
-const readOnlyRpcPaths=new Set(['/rest/v1/rpc/academy_visible_people']);
+const readOnlyRpcPaths=new Set(['/rest/v1/rpc/academy_visible_people','/rest/v1/rpc/halaqa_learning_progress']);
 const roles=['student','teacher','admin'].map(key=>({
  key,
  route:'/'+key,
