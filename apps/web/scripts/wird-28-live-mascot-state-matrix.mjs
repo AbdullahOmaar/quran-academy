@@ -146,60 +146,70 @@ async function waitForReady(page){
   throw new Error('Workspace did not return to ready state: '+safeErrorText(text))
  })
 }
-async function captureState(page,role,theme,state){
- const ledger={role,theme,state,readOnlyRpcCalls:[],emptyReadPaths:[],blockedMutations:[],loadingRequestObserved:false,injectedFault:null,injectedResponse:null,releaseGate:null,releaseObserved:null,routeResumePromise:null,resolveRouteResume:null,loadingRoutePending:false,routeContinuationError:null}
+async function captureState(role,state){
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1})
+ const page=await context.newPage()
+ const ledger={role,state,readOnlyRpcCalls:[],emptyReadPaths:[],blockedMutations:[],loadingRequestObserved:false,injectedFault:null,injectedResponse:null,releaseGate:null,releaseObserved:null,routeResumePromise:null,resolveRouteResume:null,loadingRoutePending:false,routeContinuationError:null}
  let release
  let observed
  ledger.releaseGate=new Promise(resolve=>{release=resolve})
  ledger.releaseObserved=()=>{if(observed)observed()}
  ledger.routeResumePromise=new Promise(resolve=>{ledger.resolveRouteResume=resolve})
  const observedPromise=new Promise(resolve=>{observed=resolve})
- page.on('pageerror',error=>globalErrors.push({role,theme,state,message:safeErrorText(error.message)}))
+ page.on('pageerror',error=>globalErrors.push({role,state,message:safeErrorText(error.message)}))
  await page.route('**/*',routeHandler(page,state,ledger))
  try{
-  await page.goto(origin+'/'+role,{waitUntil:'domcontentloaded'})
-  await page.locator('.top-avatar-button').waitFor({state:'visible',timeout:30000})
+  // Register the read-only capture before the real login redirect so the first authenticated workspace request is observed without a document reload.
+  await login(page,role)
   if(state==='loading'){
    await observedPromise
    await page.locator('.workspace-state [data-wird-mascot="loading"]').waitFor({state:'visible',timeout:30000})
   }else if(state==='error'){
    await page.locator('.workspace-state.is-error [data-wird-mascot="error"]').waitFor({state:'visible',timeout:45000})
   }else{
-   await page.goto(origin+'/'+role+'/learning',{waitUntil:'domcontentloaded'})
+   await page.locator('.top-avatar-button').click()
+   await page.locator('#academy-drawer.sidebar.open').waitFor({state:'visible'})
+   await page.locator('#academy-drawer .side-nav a[href="/'+role+'/learning"]').click()
    await page.locator('.empty [data-wird-mascot="empty"]').waitFor({state:'visible',timeout:45000})
   }
   const selector=state==='loading'?'.workspace-state [data-wird-mascot="loading"]':state==='error'?'.workspace-state.is-error [data-wird-mascot="error"]':'.empty [data-wird-mascot="empty"]'
   const mascot=page.locator(selector).first()
   const visible=await mascot.isVisible()
-  if(!visible)throw new Error(role+'/'+theme+'/'+state+' did not render the real mascot component.')
+  if(!visible)throw new Error(role+'/'+state+' did not render the real mascot component.')
   const label=await mascot.getAttribute('aria-label')
-  if(!label)throw new Error(role+'/'+theme+'/'+state+' mascot has no accessible aria-label.')
+  if(!label)throw new Error(role+'/'+state+' mascot has no accessible aria-label.')
   const asset=await mascot.evaluate(element=>{
    const background=getComputedStyle(element).backgroundImage
-   const match=background.match(/url\(["']?(.*?)["']?\)/)
+   const match=background.match(/url\\(["']?(.*?)["']?\\)/)
    const rect=element.getBoundingClientRect()
    return {background,asset:match?.[1]||null,width:Math.round(rect.width),height:Math.round(rect.height)}
   })
-  if(!asset.asset||asset.width<=0||asset.height<=0)throw new Error(role+'/'+theme+'/'+state+' mascot asset or visible geometry is missing: '+JSON.stringify(asset))
+  if(!asset.asset||asset.width<=0||asset.height<=0)throw new Error(role+'/'+state+' mascot asset or visible geometry is missing: '+JSON.stringify(asset))
   const assetUrl=new URL(asset.asset,origin).href
   const assetResponse=await page.request.get(assetUrl)
   if(!assetResponse.ok())throw new Error('Mascot asset failed HTTP '+assetResponse.status()+': '+assetUrl)
   const bodyText=await page.locator('body').innerText()
   const forbidden=['QA_ONLY_503','synthetic qa backend fault','PGRST','SQLSTATE','PostgREST','stack trace','supabase error']
   const leaked=forbidden.find(value=>bodyText.toLowerCase().includes(value.toLowerCase()))
-  if(leaked)throw new Error('Raw backend diagnostic leaked into '+role+'/'+theme+'/'+state+' UI: '+leaked)
+  if(leaked)throw new Error('Raw backend diagnostic leaked into '+role+'/'+state+' UI: '+leaked)
   if(state==='error'){
    const friendly=bodyText.includes('الاتصال بالأكاديمية غير متاح الآن')||bodyText.includes('The academy connection is temporarily unavailable')
    if(!friendly)throw new Error('Error state did not render the approved friendly connection message.')
   }
   const actualTheme=await page.evaluate(()=>document.body.dataset.theme==='dark'?'dark':'light')
-  if(actualTheme!==theme)throw new Error('Theme mismatch: expected '+theme+', observed '+actualTheme)
-  const buffer=await page.screenshot({fullPage:false})
-  const filename=role+'-'+theme+'-'+state+'-390.png'
-  await fs.writeFile(path.join(output,filename),buffer)
-  const result={role,theme,state,viewport:{width:390,height:844},route:new URL(page.url()).pathname,mascot:{label,asset:asset.asset,width:asset.width,height:asset.height,httpStatus:assetResponse.status()},screenshot:filename,screenshotSha256:digest(buffer),readOnlyRpcCalls:ledger.readOnlyRpcCalls,emptyReadPaths:ledger.emptyReadPaths,loadingRequestObserved:ledger.loadingRequestObserved,injectedFault:ledger.injectedFault,injectedResponse:ledger.injectedResponse,blockedMutations:ledger.blockedMutations}
-  results.push(result)
-  await fs.writeFile(path.join(output,role+'-'+theme+'-'+state+'.json'),JSON.stringify(result,null,2)+'\n')
+  if(actualTheme!=='light')throw new Error('Expected the initial owner-approved light theme, observed '+actualTheme)
+  for(const theme of themes){
+   if(theme==='dark')await ensureTheme(page,'dark')
+   else await ensureTheme(page,'light')
+   const themed=await page.evaluate(()=>document.body.dataset.theme==='dark'?'dark':'light')
+   if(themed!==theme)throw new Error('Theme mismatch: expected '+theme+', observed '+themed)
+   const buffer=await page.screenshot({fullPage:false})
+   const filename=role+'-'+theme+'-'+state+'-390.png'
+   await fs.writeFile(path.join(output,filename),buffer)
+   const result={role,theme,state,viewport:{width:390,height:844},route:new URL(page.url()).pathname,mascot:{label,asset:asset.asset,width:asset.width,height:asset.height,httpStatus:assetResponse.status()},screenshot:filename,screenshotSha256:digest(buffer),readOnlyRpcCalls:ledger.readOnlyRpcCalls,emptyReadPaths:ledger.emptyReadPaths,loadingRequestObserved:ledger.loadingRequestObserved,injectedFault:ledger.injectedFault,injectedResponse:ledger.injectedResponse,blockedMutations:ledger.blockedMutations}
+   results.push(result)
+   await fs.writeFile(path.join(output,role+'-'+theme+'-'+state+'.json'),JSON.stringify(result,null,2)+'\\n')
+  }
   if(state==='loading'){
    release()
    await ledger.routeResumePromise
@@ -210,18 +220,12 @@ async function captureState(page,role,theme,state){
   release?.()
   if(ledger.loadingRoutePending)await ledger.routeResumePromise
   await page.unroute('**/*').catch(()=>{})
+  await context.close()
  }
 }
 try{
  for(const role of roles){
-  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1})
-  const loginPage=await context.newPage()
-  await login(loginPage,role)
-  for(const theme of themes){
-   await ensureTheme(loginPage,theme)
-   for(const state of states)await captureState(loginPage,role,theme,state)
-  }
-  await context.close()
+  for(const state of states)await captureState(role,state)
  }
  if(globalErrors.length)throw new Error('Browser page errors during evidence capture: '+JSON.stringify(globalErrors))
  const summary={status:'passed',item:28,classification:'live-production-code-with-client-side-read-only-fault-injection; not natural backend data and not owner approval',production:fingerprint,roles,themes,states,visualCaptures:results.length,combinations:results.length,productionWrites:0,productionDeletes:0,readOnlyRpcCalls:allReadOnlyRpcCalls,blockedMutations:allBlockedMutations,pageErrors:globalErrors,results}
