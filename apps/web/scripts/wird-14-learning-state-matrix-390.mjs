@@ -57,6 +57,7 @@ async function installFixture(role,theme){
   for(const state of states){
    const card=document.createElement('article')
    card.className='learning-module-card'
+   card.dataset.state=state.key
    card.style.cssText='min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:9px 6px;border:1px solid var(--line,#e5e0d7);border-radius:12px;background:var(--surface,var(--paper,#fffefa));'
    const title=document.createElement('b')
    title.textContent=state.label
@@ -113,7 +114,7 @@ async function installFixture(role,theme){
  const visible=await page.locator('#wird-14-learning-fixture [role="status"],#wird-14-learning-fixture [role="alert"]').count()
  if(visible!==3)throw new Error('Each learning state must expose a status/alert role; got '+visible)
  for(const state of states){
-  const card=page.locator('#wird-14-learning-fixture article').filter({hasText:state.label})
+  const card=page.locator('#wird-14-learning-fixture article[data-state="'+state.key+'"]')
   if(await card.count()!==1)throw new Error('Missing '+state.key+' state card.')
   if(state.key==='error'&&await card.getByRole('button',{name:'إعادة المحاولة'}).count()!==1)throw new Error('Error state must expose a retry affordance.')
  }
