@@ -275,3 +275,9 @@ test('WIRD-26 records the same authenticated non-demo lesson across calendar, de
     && filledDemo.indexOf("await page.screenshot({path:path.join(out,result.lessonDetailScreenshot),fullPage:true})")
     < filledDemo.indexOf("// Read-only Mushaf open proof"), 'the distinct lesson detail screenshot must be captured before opening Mushaf');
 });
+
+test('WIRD-26 post-deploy classification is read-only without activating the PR live-production-qa gate', () => {
+  const prTrigger = workflow.slice(workflow.indexOf('  pull_request:'), workflow.indexOf('    runs-on:'));
+  assert.ok(!prTrigger.includes('evidence/wird-26-calendar-lesson-mushaf-trace-390-2026-12-23'), 'WIRD-26 must not be added to the opt-in PR live-production-qa trigger');
+  assert.ok(workflow.includes('.head.ref == "evidence/wird-26-calendar-lesson-mushaf-trace-390-2026-12-23"'), 'post-merge verification must classify WIRD-26 as UI/UX-only even when the production-write opt-in secret is enabled');
+});
