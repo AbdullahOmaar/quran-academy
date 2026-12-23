@@ -178,7 +178,7 @@ async function captureState(page,role,state,theme){
   }else if(state==='error'){
    await page.locator('.workspace-state.is-error [data-wird-mascot="error"]').waitFor({state:'visible',timeout:45000})
   }else{
-   await page.locator('.empty [data-wird-mascot="empty"]').waitFor({state:'visible',timeout:45000})
+   await page.locator('.empty [data-wird-mascot="empty"]').first().waitFor({state:'visible',timeout:45000})
   }
   const selector=state==='loading'?'.workspace-state [data-wird-mascot="loading"]':state==='error'?'.workspace-state.is-error [data-wird-mascot="error"]':'.empty [data-wird-mascot="empty"]'
   const mascot=page.locator(selector).first()
