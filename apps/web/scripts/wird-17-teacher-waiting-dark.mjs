@@ -53,9 +53,9 @@ async function prepare(page, width, height) {
   await page.locator('.top-avatar-button').click();
   await page.locator('#academy-drawer .theme-mode-control').waitFor({ state: 'visible' });
   if (await page.locator('body').getAttribute('data-theme') !== 'dark') await page.locator('#academy-drawer .theme-mode-control').click();
-  await page.locator('body[data-theme="dark"]').waitFor({ timeout: 5000 });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark' && document.body.dataset.theme === 'dark', null, { timeout: 5000 });
   await page.locator('#academy-drawer .close-side').click();
-  await page.locator('#academy-drawer').waitFor({ state: 'hidden', timeout: 5000 });
+  await page.waitForFunction(() => !document.querySelector('#academy-drawer')?.classList.contains('open'), null, { timeout: 5000 });
 }
 async function inspect(page, width, height, locale) {
   if (locale === 'en') {
