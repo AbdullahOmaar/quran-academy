@@ -71,6 +71,7 @@ body[data-theme="dark"] .feature-coming-soon{background:#263b32;border-color:#40
 .lesson-detail-card dd{margin:0;font-size:12px;font-weight:700;text-align:end}
 .meeting-hidden-state{min-height:150px;display:grid;align-content:center;justify-items:center;gap:10px;padding:20px;text-align:center;border:1px dashed var(--card-border,#cbd9ce);border-radius:13px;background:var(--surface-soft,#f4f7f2);color:var(--accent,#477b68)}
 .meeting-hidden-state b{font-size:13px;line-height:1.7}
+body[data-theme="dark"] .meeting-state-card .meeting-hidden-state,:root[data-theme="dark"] .meeting-state-card .meeting-hidden-state{background:var(--card-bg-raised,#1d2a3a)!important;color:var(--card-text,#edf2f7)!important;border-color:var(--card-border,#35423c)!important}
 .meeting-hidden-state p{max-width:34rem;margin:0;color:var(--muted,#7b8a80);font-size:11px;line-height:1.8}
 .student-homework-state{display:grid;gap:8px;padding:14px;border-radius:12px;background:var(--surface-soft,#f4f7f2)}
 .student-homework-state p{margin:0;line-height:1.8}
