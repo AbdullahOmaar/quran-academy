@@ -1,0 +1,682 @@
+{
+  "status": "passed",
+  "scope": "authenticated_read_only_learning_routes",
+  "origin": "https://wirdacademy.pages.dev",
+  "deployment": {
+    "origin": "https://wirdacademy.pages.dev",
+    "homeHttpStatus": 200,
+    "versionHttpStatus": 200,
+    "deployedSha": "7c0dbaabdc1d8533ccdecfd96174cd40d14889ee",
+    "bundle": "/assets/index-BLr8Frdb.js",
+    "bundleHttpStatus": 200
+  },
+  "roles": [
+    "student",
+    "teacher",
+    "admin"
+  ],
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844
+    },
+    {
+      "width": 1440,
+      "height": 1000
+    }
+  ],
+  "captures": 6,
+  "results": [
+    {
+      "role": "student",
+      "userId": "381a972f-85e5-4c6b-b8d4-7a2971e254d5",
+      "route": "/student/learning",
+      "origin": "https://wirdacademy.pages.dev",
+      "viewport": {
+        "name": "mobile-390",
+        "width": 390,
+        "height": 844
+      },
+      "authentication": "authenticated_supabase",
+      "deployment": {
+        "origin": "https://wirdacademy.pages.dev",
+        "homeHttpStatus": 200,
+        "versionHttpStatus": 200,
+        "deployedSha": "7c0dbaabdc1d8533ccdecfd96174cd40d14889ee",
+        "bundle": "/assets/index-BLr8Frdb.js",
+        "bundleHttpStatus": 200
+      },
+      "heading": "المسابقات والصوتيات والواجبات والتقارير",
+      "stateInventory": {
+        "textLength": 22813,
+        "sectionCount": 4,
+        "loadingVisible": false,
+        "alerts": [],
+        "statuses": [
+          "موضع المعلم الحالي: السورة — · الآية —"
+        ],
+        "emptyMessages": [
+          "لم يعتمد المعلم تمرينًا جديدًا بعد. سيظهر هنا بعد إسناده.",
+          "لا توجد خطة مسجلة بعد.",
+          "لا توجد أخطاء مسجلة في نطاق حسابك.",
+          "المسار المتاح الآن: مراجعة المعلم اليدوية والتقييم الحالي. لا يُرفع صوت الطالب إلى أي مزود، ولا توجد درجة تلقائية."
+        ]
+      },
+      "disclosureEvidence": {
+        "count": 4,
+        "records": [
+          {
+            "title": "مسابقات وتحديات الحفظ\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          },
+          {
+            "title": "مكتبة الصوتيات والتلاوات\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          },
+          {
+            "title": "الواجبات ومواعيد التسليم\n−",
+            "initialExpanded": true,
+            "toggledExpanded": false,
+            "restored": true
+          },
+          {
+            "title": "التقارير الدورية\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          }
+        ]
+      },
+      "geometry": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "document": {
+          "width": 390,
+          "height": 15415
+        },
+        "scrollY": 14571,
+        "maxScrollY": 14571,
+        "atDocumentEnd": true,
+        "bottomNav": {
+          "visible": true,
+          "top": 780,
+          "bottom": 844,
+          "position": "fixed"
+        },
+        "lastInFlowContent": {
+          "tag": "h2",
+          "className": "",
+          "text": "التقارير الدورية",
+          "top": 710.125,
+          "bottom": 740.71875
+        },
+        "clearancePx": 39.28
+      },
+      "screenshot": "student-mobile-390.png",
+      "mutatingDataRequests": [],
+      "readOnlyPostgrestRequests": [
+        {
+          "method": "POST",
+          "path": "/rest/v1/rpc/academy_visible_people"
+        },
+        {
+          "method": "POST",
+          "path": "/rest/v1/rpc/halaqa_learning_progress"
+        }
+      ],
+      "runtimeErrors": [],
+      "classification": "live-production-read-only"
+    },
+    {
+      "role": "teacher",
+      "userId": "94be6c13-dc47-4f2f-93fb-6950a2d893fe",
+      "route": "/teacher/learning",
+      "origin": "https://wirdacademy.pages.dev",
+      "viewport": {
+        "name": "mobile-390",
+        "width": 390,
+        "height": 844
+      },
+      "authentication": "authenticated_supabase",
+      "deployment": {
+        "origin": "https://wirdacademy.pages.dev",
+        "homeHttpStatus": 200,
+        "versionHttpStatus": 200,
+        "deployedSha": "7c0dbaabdc1d8533ccdecfd96174cd40d14889ee",
+        "bundle": "/assets/index-BLr8Frdb.js",
+        "bundleHttpStatus": 200
+      },
+      "heading": "المسابقات والصوتيات والواجبات والتقارير",
+      "stateInventory": {
+        "textLength": 23188,
+        "sectionCount": 4,
+        "loadingVisible": false,
+        "alerts": [],
+        "statuses": [],
+        "emptyMessages": [
+          "لا توجد خطة مسجلة بعد.",
+          "لا توجد أخطاء مسجلة في نطاق حسابك.",
+          "المسار المتاح الآن: مراجعة المعلم اليدوية والتقييم الحالي. لا يُرفع صوت الطالب إلى أي مزود، ولا توجد درجة تلقائية."
+        ]
+      },
+      "disclosureEvidence": {
+        "count": 4,
+        "records": [
+          {
+            "title": "مسابقات وتحديات الحفظ\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          },
+          {
+            "title": "مكتبة الصوتيات والتلاوات\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          },
+          {
+            "title": "الواجبات ومواعيد التسليم\n−",
+            "initialExpanded": true,
+            "toggledExpanded": false,
+            "restored": true
+          },
+          {
+            "title": "التقارير الدورية\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          }
+        ]
+      },
+      "geometry": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "document": {
+          "width": 390,
+          "height": 13802
+        },
+        "scrollY": 12958,
+        "maxScrollY": 12958,
+        "atDocumentEnd": true,
+        "bottomNav": {
+          "visible": true,
+          "top": 780,
+          "bottom": 844,
+          "position": "fixed"
+        },
+        "lastInFlowContent": {
+          "tag": "h2",
+          "className": "",
+          "text": "التقارير الدورية",
+          "top": 709.25,
+          "bottom": 739.84375
+        },
+        "clearancePx": 40.16
+      },
+      "screenshot": "teacher-mobile-390.png",
+      "mutatingDataRequests": [],
+      "readOnlyPostgrestRequests": [
+        {
+          "method": "POST",
+          "path": "/rest/v1/rpc/academy_visible_people"
+        },
+        {
+          "method": "POST",
+          "path": "/rest/v1/rpc/halaqa_learning_progress"
+        }
+      ],
+      "runtimeErrors": [],
+      "classification": "live-production-read-only"
+    },
+    {
+      "role": "admin",
+      "userId": "dfa77de7-2969-42e0-a24b-17349534108f",
+      "route": "/admin/learning",
+      "origin": "https://wirdacademy.pages.dev",
+      "viewport": {
+        "name": "mobile-390",
+        "width": 390,
+        "height": 844
+      },
+      "authentication": "authenticated_supabase",
+      "deployment": {
+        "origin": "https://wirdacademy.pages.dev",
+        "homeHttpStatus": 200,
+        "versionHttpStatus": 200,
+        "deployedSha": "7c0dbaabdc1d8533ccdecfd96174cd40d14889ee",
+        "bundle": "/assets/index-BLr8Frdb.js",
+        "bundleHttpStatus": 200
+      },
+      "heading": "المسابقات والصوتيات والواجبات والتقارير",
+      "stateInventory": {
+        "textLength": 11675,
+        "sectionCount": 4,
+        "loadingVisible": false,
+        "alerts": [],
+        "statuses": [],
+        "emptyMessages": [
+          "لا توجد خطة مسجلة بعد.",
+          "لا توجد أخطاء مسجلة في نطاق حسابك.",
+          "المسار المتاح الآن: مراجعة المعلم اليدوية والتقييم الحالي. لا يُرفع صوت الطالب إلى أي مزود، ولا توجد درجة تلقائية."
+        ]
+      },
+      "disclosureEvidence": {
+        "count": 4,
+        "records": [
+          {
+            "title": "مسابقات وتحديات الحفظ\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          },
+          {
+            "title": "مكتبة الصوتيات والتلاوات\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          },
+          {
+            "title": "الواجبات ومواعيد التسليم\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          },
+          {
+            "title": "التقارير الدورية\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          }
+        ]
+      },
+      "geometry": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "document": {
+          "width": 390,
+          "height": 3187
+        },
+        "scrollY": 2343,
+        "maxScrollY": 2343,
+        "atDocumentEnd": true,
+        "bottomNav": {
+          "visible": true,
+          "top": 780,
+          "bottom": 844,
+          "position": "fixed"
+        },
+        "lastInFlowContent": {
+          "tag": "h2",
+          "className": "",
+          "text": "التقارير الدورية",
+          "top": 709.65625,
+          "bottom": 740.25
+        },
+        "clearancePx": 39.75
+      },
+      "screenshot": "admin-mobile-390.png",
+      "mutatingDataRequests": [],
+      "readOnlyPostgrestRequests": [
+        {
+          "method": "POST",
+          "path": "/rest/v1/rpc/academy_visible_people"
+        },
+        {
+          "method": "POST",
+          "path": "/rest/v1/rpc/halaqa_learning_progress"
+        }
+      ],
+      "runtimeErrors": [],
+      "classification": "live-production-read-only"
+    },
+    {
+      "role": "student",
+      "userId": "381a972f-85e5-4c6b-b8d4-7a2971e254d5",
+      "route": "/student/learning",
+      "origin": "https://wirdacademy.pages.dev",
+      "viewport": {
+        "name": "desktop-1440",
+        "width": 1440,
+        "height": 1000
+      },
+      "authentication": "authenticated_supabase",
+      "deployment": {
+        "origin": "https://wirdacademy.pages.dev",
+        "homeHttpStatus": 200,
+        "versionHttpStatus": 200,
+        "deployedSha": "7c0dbaabdc1d8533ccdecfd96174cd40d14889ee",
+        "bundle": "/assets/index-BLr8Frdb.js",
+        "bundleHttpStatus": 200
+      },
+      "heading": "المسابقات والصوتيات والواجبات والتقارير",
+      "stateInventory": {
+        "textLength": 22811,
+        "sectionCount": 4,
+        "loadingVisible": false,
+        "alerts": [],
+        "statuses": [
+          "موضع المعلم الحالي: السورة — · الآية —"
+        ],
+        "emptyMessages": [
+          "لم يعتمد المعلم تمرينًا جديدًا بعد. سيظهر هنا بعد إسناده.",
+          "لا توجد خطة مسجلة بعد.",
+          "لا توجد أخطاء مسجلة في نطاق حسابك.",
+          "المسار المتاح الآن: مراجعة المعلم اليدوية والتقييم الحالي. لا يُرفع صوت الطالب إلى أي مزود، ولا توجد درجة تلقائية."
+        ]
+      },
+      "disclosureEvidence": {
+        "count": 4,
+        "records": [
+          {
+            "title": "مسابقات وتحديات الحفظ\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          },
+          {
+            "title": "مكتبة الصوتيات والتلاوات\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          },
+          {
+            "title": "الواجبات ومواعيد التسليم\n−",
+            "initialExpanded": true,
+            "toggledExpanded": false,
+            "restored": true
+          },
+          {
+            "title": "التقارير الدورية\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          }
+        ]
+      },
+      "geometry": {
+        "viewportWidth": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "main": {
+          "left": 0,
+          "right": 1440,
+          "width": 1440
+        }
+      },
+      "screenshot": "student-desktop-1440.png",
+      "mutatingDataRequests": [],
+      "readOnlyPostgrestRequests": [
+        {
+          "method": "POST",
+          "path": "/rest/v1/rpc/academy_visible_people"
+        },
+        {
+          "method": "POST",
+          "path": "/rest/v1/rpc/halaqa_learning_progress"
+        }
+      ],
+      "runtimeErrors": [],
+      "classification": "live-production-read-only"
+    },
+    {
+      "role": "teacher",
+      "userId": "94be6c13-dc47-4f2f-93fb-6950a2d893fe",
+      "route": "/teacher/learning",
+      "origin": "https://wirdacademy.pages.dev",
+      "viewport": {
+        "name": "desktop-1440",
+        "width": 1440,
+        "height": 1000
+      },
+      "authentication": "authenticated_supabase",
+      "deployment": {
+        "origin": "https://wirdacademy.pages.dev",
+        "homeHttpStatus": 200,
+        "versionHttpStatus": 200,
+        "deployedSha": "7c0dbaabdc1d8533ccdecfd96174cd40d14889ee",
+        "bundle": "/assets/index-BLr8Frdb.js",
+        "bundleHttpStatus": 200
+      },
+      "heading": "المسابقات والصوتيات والواجبات والتقارير",
+      "stateInventory": {
+        "textLength": 23188,
+        "sectionCount": 4,
+        "loadingVisible": false,
+        "alerts": [],
+        "statuses": [],
+        "emptyMessages": [
+          "لا توجد خطة مسجلة بعد.",
+          "لا توجد أخطاء مسجلة في نطاق حسابك.",
+          "المسار المتاح الآن: مراجعة المعلم اليدوية والتقييم الحالي. لا يُرفع صوت الطالب إلى أي مزود، ولا توجد درجة تلقائية."
+        ]
+      },
+      "disclosureEvidence": {
+        "count": 4,
+        "records": [
+          {
+            "title": "مسابقات وتحديات الحفظ\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          },
+          {
+            "title": "مكتبة الصوتيات والتلاوات\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          },
+          {
+            "title": "الواجبات ومواعيد التسليم\n−",
+            "initialExpanded": true,
+            "toggledExpanded": false,
+            "restored": true
+          },
+          {
+            "title": "التقارير الدورية\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          }
+        ]
+      },
+      "geometry": {
+        "viewportWidth": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "main": {
+          "left": 0,
+          "right": 1440,
+          "width": 1440
+        }
+      },
+      "screenshot": "teacher-desktop-1440.png",
+      "mutatingDataRequests": [],
+      "readOnlyPostgrestRequests": [
+        {
+          "method": "POST",
+          "path": "/rest/v1/rpc/academy_visible_people"
+        },
+        {
+          "method": "POST",
+          "path": "/rest/v1/rpc/halaqa_learning_progress"
+        }
+      ],
+      "runtimeErrors": [],
+      "classification": "live-production-read-only"
+    },
+    {
+      "role": "admin",
+      "userId": "dfa77de7-2969-42e0-a24b-17349534108f",
+      "route": "/admin/learning",
+      "origin": "https://wirdacademy.pages.dev",
+      "viewport": {
+        "name": "desktop-1440",
+        "width": 1440,
+        "height": 1000
+      },
+      "authentication": "authenticated_supabase",
+      "deployment": {
+        "origin": "https://wirdacademy.pages.dev",
+        "homeHttpStatus": 200,
+        "versionHttpStatus": 200,
+        "deployedSha": "7c0dbaabdc1d8533ccdecfd96174cd40d14889ee",
+        "bundle": "/assets/index-BLr8Frdb.js",
+        "bundleHttpStatus": 200
+      },
+      "heading": "المسابقات والصوتيات والواجبات والتقارير",
+      "stateInventory": {
+        "textLength": 11675,
+        "sectionCount": 4,
+        "loadingVisible": false,
+        "alerts": [],
+        "statuses": [],
+        "emptyMessages": [
+          "لا توجد خطة مسجلة بعد.",
+          "لا توجد أخطاء مسجلة في نطاق حسابك.",
+          "المسار المتاح الآن: مراجعة المعلم اليدوية والتقييم الحالي. لا يُرفع صوت الطالب إلى أي مزود، ولا توجد درجة تلقائية."
+        ]
+      },
+      "disclosureEvidence": {
+        "count": 4,
+        "records": [
+          {
+            "title": "مسابقات وتحديات الحفظ\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          },
+          {
+            "title": "مكتبة الصوتيات والتلاوات\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          },
+          {
+            "title": "الواجبات ومواعيد التسليم\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          },
+          {
+            "title": "التقارير الدورية\n+",
+            "initialExpanded": false,
+            "toggledExpanded": true,
+            "restored": false
+          }
+        ]
+      },
+      "geometry": {
+        "viewportWidth": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "main": {
+          "left": 0,
+          "right": 1440,
+          "width": 1440
+        }
+      },
+      "screenshot": "admin-desktop-1440.png",
+      "mutatingDataRequests": [],
+      "readOnlyPostgrestRequests": [
+        {
+          "method": "POST",
+          "path": "/rest/v1/rpc/academy_visible_people"
+        },
+        {
+          "method": "POST",
+          "path": "/rest/v1/rpc/halaqa_learning_progress"
+        }
+      ],
+      "runtimeErrors": [],
+      "classification": "live-production-read-only"
+    }
+  ],
+  "failures": [],
+  "readOnlyPostgrestRequests": [
+    {
+      "role": "student",
+      "viewport": "mobile-390",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "student",
+      "viewport": "mobile-390",
+      "method": "POST",
+      "path": "/rest/v1/rpc/halaqa_learning_progress"
+    },
+    {
+      "role": "teacher",
+      "viewport": "mobile-390",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "teacher",
+      "viewport": "mobile-390",
+      "method": "POST",
+      "path": "/rest/v1/rpc/halaqa_learning_progress"
+    },
+    {
+      "role": "admin",
+      "viewport": "mobile-390",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "admin",
+      "viewport": "mobile-390",
+      "method": "POST",
+      "path": "/rest/v1/rpc/halaqa_learning_progress"
+    },
+    {
+      "role": "student",
+      "viewport": "desktop-1440",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "student",
+      "viewport": "desktop-1440",
+      "method": "POST",
+      "path": "/rest/v1/rpc/halaqa_learning_progress"
+    },
+    {
+      "role": "teacher",
+      "viewport": "desktop-1440",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "teacher",
+      "viewport": "desktop-1440",
+      "method": "POST",
+      "path": "/rest/v1/rpc/halaqa_learning_progress"
+    },
+    {
+      "role": "admin",
+      "viewport": "desktop-1440",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "admin",
+      "viewport": "desktop-1440",
+      "method": "POST",
+      "path": "/rest/v1/rpc/halaqa_learning_progress"
+    }
+  ],
+  "productionWrites": 0,
+  "productionDeletes": 0,
+  "classification": "live-production-read-only"
+}
