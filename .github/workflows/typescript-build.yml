@@ -85,6 +85,12 @@ jobs:
           cat /tmp/wird-preview.log
           exit 1
         working-directory: apps/web
+      - name: Capture WIRD-17 teacher waiting state in dark theme
+        if: github.event_name == 'pull_request' && github.head_ref == 'evidence/wird-17-teacher-waiting-dark-2026-12-23'
+        run: node scripts/wird-17-teacher-waiting-dark.mjs
+        working-directory: apps/web
+        env:
+          WIRD_PREVIEW_URL: http://127.0.0.1:4173
       - name: Verify student, teacher and admin quick access at 390px
         run: node scripts/wird-091-quick-access-390.mjs
         working-directory: apps/web
