@@ -180,7 +180,7 @@ async function captureState(role,state){
   if(!label)throw new Error(role+'/'+state+' mascot has no accessible aria-label.')
   const asset=await mascot.evaluate(element=>{
    const background=getComputedStyle(element).backgroundImage
-   const match=background.match(/url\\(["']?(.*?)["']?\\)/)
+   const match=background.match(/url\(["']?(.*?)["']?\)/)
    const rect=element.getBoundingClientRect()
    return {background,asset:match?.[1]||null,width:Math.round(rect.width),height:Math.round(rect.height)}
   })
@@ -208,7 +208,7 @@ async function captureState(role,state){
    await fs.writeFile(path.join(output,filename),buffer)
    const result={role,theme,state,viewport:{width:390,height:844},route:new URL(page.url()).pathname,mascot:{label,asset:asset.asset,width:asset.width,height:asset.height,httpStatus:assetResponse.status()},screenshot:filename,screenshotSha256:digest(buffer),readOnlyRpcCalls:ledger.readOnlyRpcCalls,emptyReadPaths:ledger.emptyReadPaths,loadingRequestObserved:ledger.loadingRequestObserved,injectedFault:ledger.injectedFault,injectedResponse:ledger.injectedResponse,blockedMutations:ledger.blockedMutations}
    results.push(result)
-   await fs.writeFile(path.join(output,role+'-'+theme+'-'+state+'.json'),JSON.stringify(result,null,2)+'\\n')
+   await fs.writeFile(path.join(output,role+'-'+theme+'-'+state+'.json'),JSON.stringify(result,null,2)+'\n')
   }
   if(state==='loading'){
    release()
