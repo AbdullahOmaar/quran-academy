@@ -79,6 +79,6 @@ test('WIRD-14 live QA evidence evaluator JavaScript parses before running',()=>{
 });
 
 test('WIRD-14 aggregate evaluator predicate closes role and viewport iterators',()=>{
- const line=workflow.split('\n').find(value=>value.includes('learning_route_audit:'))||'';
+ const line=workflow.match(/^\s*learning_route_audit:.*$/m)?.[0]||'';
  assert.ok(line.includes('item.geometry?.bodyWidth <= 1440)))) && learningRouteAudit.productionWrites === 0'),'aggregate evaluator must close the width, route, and role predicates before enforcing zero writes');
 });
