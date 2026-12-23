@@ -168,7 +168,7 @@ async function captureState(page,role,state,theme){
  await page.route('**/*',routeHandler(page,state,ledger))
  try{
   if(state==='empty'){
-   const emptyRoute=role==='student'?'/student?tab=classes':role==='teacher'?'/teacher?tab=postponements':'/admin?tab=chats'
+   const emptyRoute=role==='student'?'/student?tab=classes':role==='teacher'?'/teacher?tab=postponements':'/admin?tab=groups'
    await spaNavigate(page,emptyRoute)
   }else await spaNavigate(page,'/'+role)
   await refreshWorkspace(page)
