@@ -145,7 +145,7 @@ async function installFixture(role,locale,theme,viewport){
  },{role:role.key,locale,theme,viewport,states})
  const result=await page.evaluate(({locale,theme,viewport})=>{
   const fixture=document.querySelector('#wird-14-learning-fixture')
-  const nav=document.querySelector('.bottom-nav,.app-bottom-nav,[data-testid="bottom-nav"]')
+  const nav=document.querySelector('.mobile-bottom-nav')
   const fr=fixture.getBoundingClientRect(),nr=nav?.getBoundingClientRect()
   return {
    width:innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
