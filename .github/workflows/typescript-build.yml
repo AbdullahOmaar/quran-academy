@@ -98,7 +98,7 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
-          WIRD14_EXPECTED_COMMIT: ${{ github.sha }}
+          WIRD14_EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Capture P-3A-12 changed student/admin postponement screens at 390px
         run: node scripts/p3a12-changed-390.mjs
         working-directory: apps/web
