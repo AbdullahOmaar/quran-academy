@@ -36,11 +36,11 @@ Prove the existing teacher “waiting for teacher link” state is readable and 
    - Add the contract test to the existing `npm run check`.
 4. `.github/workflows/typescript-build.yml`
    - Run the fixture after local preview and upload the resulting evidence.
-5. `.github/workflows/wird-17-teacher-waiting-dark.yml`
-   - Narrow `push` trigger to this one branch and only the plan/script/test/package/workflow paths.
-   - Use only `contents: write`; no Supabase or Cloudflare secrets.
-   - Run the local capture, generate `provenance.json` and `SHA256SUMS`, and commit PNG/JSON evidence under `docs/evidence/wird-17-teacher-waiting-dark-2026-12-23/`.
-   - Evidence commit paths are excluded from the trigger to prevent a loop. The PR is opened only after this archive workflow finishes, so PR CI runs on the final evidence-containing head.
+5. `.github/workflows/typescript-build.yml`
+   - Extend the existing main-defined PR build workflow with one WIRD-17 capture step and one narrowly gated archive step for this exact PR branch.
+   - Grant only job-level `contents: write`; no Supabase or Cloudflare secrets.
+   - Capture runs against the local demo preview; on success the workflow checks out the exact PR branch, writes `provenance.json` and `SHA256SUMS`, and commits PNG/JSON evidence under `docs/evidence/wird-17-teacher-waiting-dark-2026-12-23/`.
+   - Archive is gated by the exact branch and same-repository PR, and skips if the evidence directory already exists. It does not trigger a new run with `GITHUB_TOKEN`; a follow-up connector commit will cause exact-head PR CI to validate the final evidence-containing head.
 6. `docs/evidence/wird-17-teacher-waiting-dark-2026-12-23.md`
    - Record the exact SHA, fixture classification, contrast results, screenshots, CI, deployment and limitations.
 7. Update the controlling 29-item map only after the evidence exists. Keep #17 PARTIAL unless its acceptance requirement is actually met; do not promote based on local fixture alone.
