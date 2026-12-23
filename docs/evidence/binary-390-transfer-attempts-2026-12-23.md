@@ -44,3 +44,39 @@ No channel produced a successful Git binary write. No GitHub-readback SHA-256 ve
 - Nusuk comparison remains `not_signed_off`.
 - Evidence map remains 16 confirmed / 10 partial / 3 blocked. No partial item is promoted without separate qualifying evidence.
 - No product development or UI implementation was performed.
+
+
+## Readback addendum — 2026-12-23 06:47 EET
+
+The binary transfer was subsequently completed by commit
+`f93fc95f438fb2a33e346937258bd4b5a9de5334` on this same PR branch. The six
+PNG paths listed below now exist in Git. Each file was fetched back from
+GitHub using the Contents API (base64 response decoded after removing API
+line wrapping), and SHA-256 plus byte length were recomputed from the returned
+bytes. All six readbacks match the manifest exactly:
+
+| Role | Theme | Git path suffix | Readback bytes | Readback SHA-256 | Result |
+|---|---|---|---:|---|---|
+| admin | dark | `baseline-admin-dark-390-00-viewport.png` | 71362 | `3f300f223eb11f032537ec44aee940039369abaf31f8322a15e6d528b2812d4c` | MATCH |
+| admin | light | `baseline-admin-light-390-00-viewport.png` | 81822 | `90d4370b042df36d4a3fad08a72a07b600c1640b7f1afb71b99b8fee9a201ff9` | MATCH |
+| student | dark | `baseline-student-dark-390-00-viewport.png` | 81203 | `09e088a72712a25baa3ac4ff5a4545de5bdfec8b0a0c98cee021273f960ff049` | MATCH |
+| student | light | `baseline-student-light-390-00-viewport.png` | 88465 | `b013dfdf5cc299b86ea563ce8ec39dad6ee0f567e89e73715cb48678e7ac1cbe` | MATCH |
+| teacher | dark | `baseline-teacher-dark-390-00-viewport.png` | 73359 | `67b78c081096f338c3a6db28a454794b7f85a2caffb785476e221406ca6a9043` | MATCH |
+| teacher | light | `baseline-teacher-light-390-00-viewport.png` | 84553 | `f93edda5933e26840462767271e8eb6b53de2e0c881a1df5b4b607e606680c82` | MATCH |
+
+**Binary preservation debt: CLOSED by Git commit + GitHub readback (6/6).**
+The failed/blocked channel history above is retained as historical record; it
+describes the state before the owner-provided approved raw-byte route was used.
+No failed attempt was deleted or rewritten. This addendum supersedes only the
+old current-state statements that said the six PNGs were still absent from Git.
+
+This readback proves repository byte preservation only. It does not sign off
+Nusuk parity and does not close any of the ten partial evidence-map items.
+Map remains 16 confirmed / 10 partial / 3 blocked; `parityStatus=not_signed_off`.
+
+At the time this addendum was written, CI for commit
+`f93fc95f438fb2a33e346937258bd4b5a9de5334` was not yet fully complete:
+TypeScript build was in progress, OS-213..215 Live Mushaf had succeeded, and
+Live production role and Mushaf verification was skipped. Skipped is not
+passed. PR #352 therefore remains Draft pending checks on the final updated
+head; no merge, deploy, or live-production claim is made here.
