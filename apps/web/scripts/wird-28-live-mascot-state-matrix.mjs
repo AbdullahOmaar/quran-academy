@@ -146,8 +146,7 @@ async function waitForReady(page){
   throw new Error('Workspace did not return to ready state: '+safeErrorText(text))
  })
 }
-async function captureState(context,role,theme,state){
- const page=await context.newPage()
+async function captureState(page,role,theme,state){
  const ledger={role,theme,state,readOnlyRpcCalls:[],emptyReadPaths:[],blockedMutations:[],loadingRequestObserved:false,injectedFault:null,injectedResponse:null,releaseGate:null,releaseObserved:null,routeResumePromise:null,resolveRouteResume:null,loadingRoutePending:false,routeContinuationError:null}
  let release
  let observed
@@ -211,7 +210,6 @@ async function captureState(context,role,theme,state){
   release?.()
   if(ledger.loadingRoutePending)await ledger.routeResumePromise
   await page.unroute('**/*').catch(()=>{})
-  await page.close()
  }
 }
 try{
@@ -221,7 +219,7 @@ try{
   await login(loginPage,role)
   for(const theme of themes){
    await ensureTheme(loginPage,theme)
-   for(const state of states)await captureState(context,role,theme,state)
+   for(const state of states)await captureState(loginPage,role,theme,state)
   }
   await context.close()
  }
