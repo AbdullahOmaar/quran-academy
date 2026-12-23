@@ -3,7 +3,7 @@ import path from 'node:path'
 import { chromium } from 'playwright'
 
 const origin=(process.env.LIVE_VISUAL_BASE_URL||'http://127.0.0.1:4173').replace(/\/$/,'')
-const commit=process.env.WIRD14_EXPECTED_COMMIT||process.env.GITHUB_SHA||'unknown'
+const commit=process.env.WIRD14_EXPECTED_COMMIT||process.env.GITHUB_HEAD_SHA||process.env.GITHUB_SHA||'unknown'
 const output=path.resolve('artifacts/wird-14-learning-state-matrix')
 await fs.mkdir(output,{recursive:true})
 const browser=await chromium.launch({headless:true})
