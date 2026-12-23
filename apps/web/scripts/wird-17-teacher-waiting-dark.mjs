@@ -61,11 +61,14 @@ async function inspect(page, width, height, locale) {
   if (locale === 'en') {
     await page.locator('.top-translate-toggle').click();
     await page.locator('.language-popover').getByRole('button', { name: 'English', exact: true }).click();
-    await page.waitForFunction(() => document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr');
+    await page.waitForFunction(() => localStorage.getItem('ward-language-v1') === 'en' && document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.locator('.lesson-detail-hero').waitFor({ state: 'visible', timeout: 15000 });
+    await page.waitForFunction(() => document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr' && document.body.dataset.theme === 'dark');
   }
   const state = page.locator('.meeting-state-card .meeting-hidden-state');
   await state.waitFor({ state: 'visible', timeout: 8000 });
-  await state.scrollIntoViewIfNeeded();
+  await state.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await page.waitForTimeout(120);
   const expected = locale === 'en' ? 'Waiting for the teacher link' : 'بانتظار رابط المعلم';
   const actual = (await state.innerText()).trim();
