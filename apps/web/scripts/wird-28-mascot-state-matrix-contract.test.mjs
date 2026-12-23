@@ -27,7 +27,7 @@ test('WIRD-28 matrix verifies reduced-motion and emits six 390px captures',()=>{
  assert.ok(script.includes("page.emulateMedia({reducedMotion:'reduce'})"))
  assert.ok(script.includes("reducedAnimation!=='none'"))
  assert.ok(script.includes("page.emulateMedia({reducedMotion:'no-preference'})"))
- assert.ok(script.includes("'-390.png'")||script.includes("+'-390.png'"))
+ assert.ok(script.includes("role.key+'-'+theme+'-390.png'"))
  assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'))
  assert.ok(script.includes('summary.json'))
 })
