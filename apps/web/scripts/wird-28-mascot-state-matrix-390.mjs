@@ -35,6 +35,7 @@ async function openRole(role){
 }
 
 async function closeRole(){
+ await page.evaluate(()=>document.getElementById('wird-28-mascot-fixture')?.remove())
  await page.locator('.top-avatar-button').click()
  await page.locator('#academy-drawer .drawer-logout').click()
  await page.waitForURL(url=>url.pathname==='/login')
