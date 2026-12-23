@@ -1,0 +1,141 @@
+name: Archive Wird evidence 361-362
+on:
+  push:
+    branches:
+      - evidence/archive-361-362-ci-2026-12-23
+    paths:
+      - .github/workflows/archive-wird-evidence-361-362.yml
+permissions:
+  contents: write
+concurrency:
+  group: wird-evidence-archive-361-362
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/evidence/archive-361-362-ci-2026-12-23'
+    runs-on: ubuntu-latest
+    env:
+      REPO: ${{ github.repository }}
+      RUN362: "51323526880"
+      A361: "17655366010"
+      A362: "17659384512"
+      NUSUK: "17659547551"
+      DIAG: "17660695159"
+      RUNCURRENT: "51327824433"
+      ACURRENT: "17660264832"
+      CURRENTNUSUK: "17660324615"
+      CURRENTDIAG: "17660119932"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - name: Locate #361 Drawer artifact and originating run
+        id: locate361
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          page=1
+          found=""
+          while [ "$page" -le 20 ]; do
+            response="$(gh api "/repos/$REPO/actions/artifacts?per_page=100&page=$page")"
+            match="$(jq -c --argjson id "$A361" '.artifacts[] | select(.id==$id)' <<<"$response" | head -n1 || true)"
+            if [ -n "$match" ]; then found="$match"; break; fi
+            count="$(jq '.artifacts | length' <<<"$response")"
+            [ "$count" -lt 100 ] && break
+            page=$((page+1))
+          done
+          test -n "$found" || { echo "Could not locate #361 artifact $A361"; exit 1; }
+          echo "run_id=$(jq -r '.workflow_run.id' <<<"$found")" >> "$GITHUB_OUTPUT"
+          echo "$found" > /tmp/artifact-361-metadata.json
+      - name: Download exact source artifacts by immutable IDs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/wird-archive/{361,362-learning,362-nusuk,362-diagnostics,main-live,main-nusuk,main-diagnostics}
+          for pair in "361:$A361" "362-learning:$A362" "362-nusuk:$NUSUK" "362-diagnostics:$DIAG" "main-live:$ACURRENT" "main-nusuk:$CURRENTNUSUK" "main-diagnostics:$CURRENTDIAG"; do
+            dir="${pair%%:*}"; id="${pair##*:}"
+            gh api -H "Accept: application/vnd.github+json" "/repos/$REPO/actions/artifacts/$id/zip" > "/tmp/wird-archive/$dir.zip"
+            unzip -q "/tmp/wird-archive/$dir.zip" -d "/tmp/wird-archive/$dir"
+          done
+          for f in /tmp/wird-archive/*.zip; do test -s "$f"; done
+      - name: Archive original 390px evidence, provenance and checksums
+        run: |
+          set -euo pipefail
+          dest=docs/evidence/archive-361-362-2026-12-23
+          mkdir -p "$dest/361-drawer-preview-fixture" "$dest/362-learning-live" "$dest/362-nusuk-comparison" "$dest/362-nusuk-diagnostics" "$dest/main-7c0dbaab-learning-live" "$dest/main-7c0dbaab-nusuk-comparison" "$dest/main-7c0dbaab-nusuk-diagnostics"
+          copy_pair() {
+            root="$1"; source="$2"; out="$3"
+            png="$root/$source"
+            test -f "$png" || { echo "Missing image $png"; exit 1; }
+            json="${png%.png}.json"
+            test -f "$json" || { echo "Missing matching JSON for $png"; exit 1; }
+            cp "$png" "$dest/$out.png"
+            cp "$json" "$dest/$out.json"
+          }
+          copy_pair /tmp/wird-archive/361/live-role-screen-matrix drawer-settings-student-ar-light-mobile-390.png 361-drawer-preview-fixture/361-drawer-student-ar-light-390
+          copy_pair /tmp/wird-archive/361/live-role-screen-matrix drawer-settings-student-ar-dark-mobile-390.png 361-drawer-preview-fixture/361-drawer-student-ar-dark-390
+          for role in student teacher admin; do
+            copy_pair /tmp/wird-archive/362-learning/wird-14-live-learning-route-audit "${role}-mobile-390.png" "362-learning-live/362-learning-${role}-390"
+          done
+          for image in student-dark-390-official-nusuk-vs-wird.png student-light-390-official-nusuk-vs-wird.png teacher-dark-390-official-nusuk-vs-wird.png teacher-light-390-official-nusuk-vs-wird.png; do
+            test -f "/tmp/wird-archive/362-nusuk/$image"
+            cp "/tmp/wird-archive/362-nusuk/$image" "$dest/362-nusuk-comparison/$image"
+            cp "/tmp/wird-archive/362-nusuk/$image" "$dest/main-7c0dbaab-nusuk-comparison/362-$image"
+            test -f "/tmp/wird-archive/main-nusuk/$image"
+            cp "/tmp/wird-archive/main-nusuk/$image" "$dest/main-7c0dbaab-nusuk-comparison/$image"
+          done
+          cp /tmp/wird-archive/362-nusuk/summary.json "$dest/362-nusuk-comparison/summary.json"
+          cp /tmp/wird-archive/362-diagnostics/nusuk-theme-matrix/summary.json "$dest/362-nusuk-diagnostics/theme-matrix-summary.json"
+          cp /tmp/wird-archive/362-diagnostics/nusuk-reference-comparison/summary.json "$dest/362-nusuk-diagnostics/reference-comparison-summary.json"
+          cp /tmp/wird-archive/main-nusuk/summary.json "$dest/main-7c0dbaab-nusuk-comparison/summary.json"
+          cp /tmp/wird-archive/main-diagnostics/nusuk-theme-matrix/summary.json "$dest/main-7c0dbaab-nusuk-diagnostics/theme-matrix-summary.json"
+          cp /tmp/wird-archive/main-diagnostics/nusuk-reference-comparison/summary.json "$dest/main-7c0dbaab-nusuk-diagnostics/reference-comparison-summary.json"
+          for role in student teacher admin; do
+            copy_pair /tmp/wird-archive/main-live/wird-14-live-learning-route-audit "${role}-mobile-390.png" "main-7c0dbaab-learning-live/main-7c0dbaab-learning-${role}-390"
+          done
+          cp /tmp/wird-archive/main-live/wird-14-live-learning-route-audit/summary.json "$dest/main-7c0dbaab-learning-live/summary.json"
+          cp /tmp/artifact-361-metadata.json "$dest/361-artifact-metadata.json"
+          python3 - <<'PY'
+          import hashlib, json, pathlib, subprocess
+          d=pathlib.Path("docs/evidence/archive-361-362-2026-12-23")
+          sha=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          p={
+            "archive_created_utc": subprocess.check_output(["date","-u","+%Y-%m-%dT%H:%M:%SZ"],text=True).strip(),
+            "runs":{"362_learning":"51323526880","current_main_live":"51327824433","361_drawer":json.loads((d/"361-artifact-metadata.json").read_text())["workflow_run"]["id"]},
+            "artifact_ids":{"361_drawer_preview_fixture":"17655366010","362_learning":"17659384512","362_nusuk_comparison":"17659547551","362_nusuk_diagnostics":"17660695159","current_main_live_learning":"17660264832","current_main_nusuk_comparison":"17660324615","current_main_nusuk_diagnostics":"17660119932"},
+            "source_artifact_zip_sha256":{f"artifact-{i}.zip":sha(pathlib.Path(f"/tmp/wird-archive/{n}.zip")) for n,i in [("361","17655366010"),("362-learning","17659384512"),("362-nusuk","17659547551"),("362-diagnostics","17660695159"),("main-live","17660264832"),("main-nusuk","17660324615"),("main-diagnostics","17660119932")]},
+            "classification":{
+              "361_drawer_images":"local preview/fixture; not production evidence",
+              "362_learning_images":"live production authenticated read-only captures; see matching JSON for origin, deployed SHA and role",
+              "362_nusuk_comparison":"official reference comparison captures; not parity sign-off",
+              "362_nusuk_diagnostics":"diagnostic summaries; not parity sign-off",
+              "current_main_learning_images":"live production authenticated read-only captures on expected and deployed SHA 7c0dbaabdc1d8533ccdecfd96174cd40d14889ee; bundle index-BLr8Frdb.js",
+              "current_main_nusuk_comparison":"official reference comparison captures from main run 51327824433; not parity sign-off",
+              "current_main_nusuk_diagnostics":"diagnostic summaries from main run 51327824433; not parity sign-off"
+            },
+            "files":{}
+          }
+          for f in sorted(d.rglob("*")):
+            if f.is_file() and f.name not in {"provenance.json","SHA256SUMS"}:
+              p["files"][str(f.relative_to(d))]=sha(f)
+          (d/"provenance.json").write_text(json.dumps(p,ensure_ascii=False,indent=2)+"\n")
+          entries=[]
+          for f in sorted(d.rglob("*")):
+            if f.is_file() and f.name!="SHA256SUMS":
+              entries.append(f"{sha(f)}  {f.relative_to(d)}\n")
+          (d/"SHA256SUMS").write_text("".join(entries))
+          PY
+      - name: Commit archive to this branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/evidence/archive-361-362-2026-12-23
+          git diff --cached --quiet && { echo "No archive changes to commit"; exit 1; }
+          git commit -m "docs: archive verified Wird evidence for PRs 361 and 362"
+          git push origin "HEAD:${{ github.ref_name }}"

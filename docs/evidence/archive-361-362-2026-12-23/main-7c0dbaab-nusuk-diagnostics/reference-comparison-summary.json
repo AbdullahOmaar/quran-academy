@@ -1,0 +1,89 @@
+{
+  "status": "passed",
+  "sourcePolicy": "official_app_store_and_google_play_assets_only",
+  "contactSheet": "nusuk-reference-contact-sheet-1440.png",
+  "sources": [
+    "https://apps.apple.com/us/app/nusuk-%D9%86%D8%B3%D9%83/id6469515422",
+    "https://play.google.com/store/apps/details?id=com.moh.nusukapp"
+  ],
+  "captured": [
+    {
+      "sourceStore": "Apple App Store",
+      "name": "app-store-01-home",
+      "url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/8d/e3/48/8de348b7-501e-778d-1d79-79d6887431e9/Status_U003d01_U002c_RTL_U003dOff.png/600x1300bb.webp",
+      "file": "app-store-01-home.webp",
+      "bytes": 37724,
+      "type": "image/webp",
+      "sha256": "04ca0633c9235b0ddd170992ebb474ac61b812190f11938449b11cf0530489bc",
+      "dimensions": {
+        "width": 600,
+        "height": 1299
+      }
+    },
+    {
+      "sourceStore": "Apple App Store",
+      "name": "app-store-02-services",
+      "url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/28/12/1e/28121e8e-dcfa-f0b1-88d9-5e04adb21682/Status_U003d02_U002c_RTL_U003dOff.png/600x1300bb.webp",
+      "file": "app-store-02-services.webp",
+      "bytes": 32978,
+      "type": "image/webp",
+      "sha256": "96cd8e74341a6179f824cabd2c9944af01afc0991caeb1a924324b049a06e13e",
+      "dimensions": {
+        "width": 600,
+        "height": 1299
+      }
+    },
+    {
+      "sourceStore": "Apple App Store",
+      "name": "app-store-03-journey",
+      "url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/da/ad/6f/daad6f37-fce2-2b72-ff11-e352bf39ab05/Status_U003d03_U002c_RTL_U003dOff.png/600x1300bb.webp",
+      "file": "app-store-03-journey.webp",
+      "bytes": 57708,
+      "type": "image/webp",
+      "sha256": "7ca2fe418336eaf2701d31eebdba47f4a47a0573519f1d361efcd4b7e60e029d",
+      "dimensions": {
+        "width": 600,
+        "height": 1299
+      }
+    },
+    {
+      "sourceStore": "Google Play",
+      "name": "google-play-01",
+      "url": "https://play-lh.googleusercontent.com/C_7Hm_1TVZU-STWcpQvdDW7uLmGPqFBKq1JEuoui2bJRmI-bof-JG8qzTNtnWQU1G2Hu-e5BJxdR7JXNf3DD=w1052-h592-rw",
+      "file": "google-play-01.webp",
+      "bytes": 100538,
+      "type": "image/webp",
+      "sha256": "3fb855cdb00b4d1e20e6003f160bcca87fe7d4c24bc2535678031dd462319905",
+      "dimensions": {
+        "width": 273,
+        "height": 592
+      }
+    },
+    {
+      "sourceStore": "Google Play",
+      "name": "google-play-02",
+      "url": "https://play-lh.googleusercontent.com/kmjCsOfKslutpneAxjlehWp63y_TBqz_tMMkKwMg5ZQniJJFM0hFnV9I2rJWzTfHDh0W5BcL8Os46kd4STDvLho=w1052-h592-rw",
+      "file": "google-play-02.webp",
+      "bytes": 87572,
+      "type": "image/webp",
+      "sha256": "95f08347824ebf11dc52077f8af2aa7630cff5d6fdaa665d6bd7e40394c13f6c",
+      "dimensions": {
+        "width": 333,
+        "height": 592
+      }
+    },
+    {
+      "sourceStore": "Google Play",
+      "name": "google-play-03",
+      "url": "https://play-lh.googleusercontent.com/_beSl-_HavI71nMikGJaYroQLu8ph3TtVu-RlplHVzwzh6HolUpfiTbQmWSBEUDNfFFTWYA_OAD-bOgDkCsB=w1052-h592-rw",
+      "file": "google-play-03.webp",
+      "bytes": 89210,
+      "type": "image/webp",
+      "sha256": "11cca465b8915105eb5868e717187d9d276b190092537a6839aa0c08fe7abf6c",
+      "dimensions": {
+        "width": 333,
+        "height": 592
+      }
+    }
+  ]
+}
