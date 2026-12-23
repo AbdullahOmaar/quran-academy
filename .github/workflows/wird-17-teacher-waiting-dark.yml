@@ -30,9 +30,13 @@ jobs:
       - name: Install app dependencies
         working-directory: apps/web
         run: npm install
-      - name: Build production bundle
+      - name: Build isolated local demo fixture bundle
         working-directory: apps/web
         run: npm run build
+        env:
+          VITE_ACADEMY_DEMO_MODE: 'true'
+          VITE_ACADEMY_DEMO_ACCESS: 'true'
+          VITE_ACADEMY_QUICK_ACCESS: 'true'
       - name: Run repository contract checks
         working-directory: apps/web
         run: npm run check
