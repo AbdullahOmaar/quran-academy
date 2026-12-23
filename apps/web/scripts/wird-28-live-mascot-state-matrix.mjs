@@ -151,7 +151,7 @@ async function spaNavigate(page,pathname){
   window.history.pushState({},'',path)
   window.dispatchEvent(new PopStateEvent('popstate',{state:{}}))
  },pathname)
- await page.waitForURL(url=>url.pathname===pathname,{timeout:15000})
+ await page.waitForURL(url=>url.pathname+url.search===pathname,{timeout:15000})
 }
 async function refreshWorkspace(page){
  await page.evaluate(()=>window.dispatchEvent(new Event('ward-workspace-refresh')))
@@ -167,8 +167,10 @@ async function captureState(page,role,state,theme){
  page.on('pageerror',error=>globalErrors.push({role,state,message:safeErrorText(error.message)}))
  await page.route('**/*',routeHandler(page,state,ledger))
  try{
-  if(state==='empty')await spaNavigate(page,'/'+role+'/learning')
-  else await spaNavigate(page,'/'+role)
+  if(state==='empty'){
+   const emptyRoute=role==='student'?'/student?tab=classes':role==='teacher'?'/teacher?tab=postponements':'/admin?tab=chats'
+   await spaNavigate(page,emptyRoute)
+  }else await spaNavigate(page,'/'+role)
   await refreshWorkspace(page)
   if(state==='loading'){
    await observedPromise
