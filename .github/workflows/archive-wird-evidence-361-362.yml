@@ -1,21 +1,26 @@
 name: Archive Wird evidence 361-362
 on:
-  push:
-    branches:
-      - evidence/archive-361-362-ci-2026-12-23
-    paths:
-      - .github/workflows/archive-wird-evidence-361-362.yml
+  workflow_dispatch:
+    inputs:
+      target_branch:
+        description: Existing evidence/* branch to receive the archive (never main)
+        required: true
+        default: evidence/archive-361-362-ci-2026-12-23
+        type: string
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: wird-evidence-archive-361-362
   cancel-in-progress: false
 jobs:
   archive:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/evidence/archive-361-362-ci-2026-12-23'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       REPO: ${{ github.repository }}
+      TARGET_BRANCH: ${{ inputs.target_branch }}
       RUN362: "51323526880"
       A361: "17655366010"
       A362: "17659384512"
@@ -28,8 +33,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ inputs.target_branch }}
           fetch-depth: 0
+      - name: Validate target evidence branch
+        run: |
+          set -euo pipefail
+          [[ "$TARGET_BRANCH" =~ ^evidence/[A-Za-z0-9._/-]+$ ]] || { echo "Refusing non-evidence target branch"; exit 1; }
+          test "$TARGET_BRANCH" != "evidence/"
       - name: Locate #361 Drawer artifact and originating run
         id: locate361
         env:
@@ -98,37 +108,9 @@ jobs:
           done
           cp /tmp/wird-archive/main-live/wird-14-live-learning-route-audit/summary.json "$dest/main-7c0dbaab-learning-live/summary.json"
           cp /tmp/artifact-361-metadata.json "$dest/361-artifact-metadata.json"
-          python3 - <<'PY'
-          import hashlib, json, pathlib, subprocess
-          d=pathlib.Path("docs/evidence/archive-361-362-2026-12-23")
-          sha=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
-          p={
-            "archive_created_utc": subprocess.check_output(["date","-u","+%Y-%m-%dT%H:%M:%SZ"],text=True).strip(),
-            "runs":{"362_learning":"51323526880","current_main_live":"51327824433","361_drawer":json.loads((d/"361-artifact-metadata.json").read_text())["workflow_run"]["id"]},
-            "artifact_ids":{"361_drawer_preview_fixture":"17655366010","362_learning":"17659384512","362_nusuk_comparison":"17659547551","362_nusuk_diagnostics":"17660695159","current_main_live_learning":"17660264832","current_main_nusuk_comparison":"17660324615","current_main_nusuk_diagnostics":"17660119932"},
-            "source_artifact_zip_sha256":{f"artifact-{i}.zip":sha(pathlib.Path(f"/tmp/wird-archive/{n}.zip")) for n,i in [("361","17655366010"),("362-learning","17659384512"),("362-nusuk","17659547551"),("362-diagnostics","17660695159"),("main-live","17660264832"),("main-nusuk","17660324615"),("main-diagnostics","17660119932")]},
-            "classification":{
-              "361_drawer_images":"local preview/fixture; not production evidence",
-              "362_learning_images":"live production authenticated read-only captures; see matching JSON for origin, deployed SHA and role",
-              "362_nusuk_comparison":"official reference comparison captures; not parity sign-off",
-              "362_nusuk_diagnostics":"diagnostic summaries; not parity sign-off",
-              "current_main_learning_images":"live production authenticated read-only captures on expected and deployed SHA 7c0dbaabdc1d8533ccdecfd96174cd40d14889ee; bundle index-BLr8Frdb.js",
-              "current_main_nusuk_comparison":"official reference comparison captures from main run 51327824433; not parity sign-off",
-              "current_main_nusuk_diagnostics":"diagnostic summaries from main run 51327824433; not parity sign-off"
-            },
-            "files":{}
-          }
-          for f in sorted(d.rglob("*")):
-            if f.is_file() and f.name not in {"provenance.json","SHA256SUMS"}:
-              p["files"][str(f.relative_to(d))]=sha(f)
-          (d/"provenance.json").write_text(json.dumps(p,ensure_ascii=False,indent=2)+"\n")
-          entries=[]
-          for f in sorted(d.rglob("*")):
-            if f.is_file() and f.name!="SHA256SUMS":
-              entries.append(f"{sha(f)}  {f.relative_to(d)}\n")
-          (d/"SHA256SUMS").write_text("".join(entries))
-          PY
-      - name: Commit archive to this branch
+      - name: Sanitize archived JSON, remove duplicate Nusuk copies and reconcile hashes
+        run: node apps/web/scripts/archive-wird-evidence.mjs --archive-only
+      - name: Commit archive to the selected evidence branch
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -136,6 +118,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/evidence/archive-361-362-2026-12-23
-          git diff --cached --quiet && { echo "No archive changes to commit"; exit 1; }
+          git diff --cached --quiet && { echo "Archive already current; no-op"; exit 0; }
           git commit -m "docs: archive verified Wird evidence for PRs 361 and 362"
-          git push origin "HEAD:${{ github.ref_name }}"
+          git push origin "HEAD:$TARGET_BRANCH"
