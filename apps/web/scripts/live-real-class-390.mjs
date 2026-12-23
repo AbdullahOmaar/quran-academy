@@ -3,6 +3,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { normalizeVisibleSessionTitle, visibleSessionTitle } from './live-real-class-title.mjs';
 
 const origin=(process.env.VISUAL_BASE_URL || process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev').replace(/\/$/,'');
 const output=path.resolve('artifacts/live-real-class-390');
@@ -303,7 +304,7 @@ async function waitForRoleSession(page,role,session){
   await page.waitForFunction(sessionId=>{
    const row=document.querySelector('[data-session-id="'+sessionId+'"]');
    const text=(row?.innerText||'').trim();
-   const uuidSuffix=/[—–|·-]\\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+   const uuidSuffix=/[—–|·-]\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
    return Boolean(row&&text&&!uuidSuffix.test(text));
   },session.id,{timeout:45000});
  }catch(error){
@@ -551,7 +552,8 @@ try{
  await waitForRoleSession(pages.teacher,'teacher',created);
  await route(pages.teacher,'/teacher/session/'+created.id);
  try{
-  await pages.teacher.waitForFunction(expected=>{const hero=document.querySelector('.lesson-detail-hero');const normalize=value=>String(value||'').replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));return Boolean(hero&&normalize(hero.innerText).includes(normalize(expected)))},title,{timeout:30000});
+  const expectedVisibleTitle=normalizeVisibleSessionTitle(visibleSessionTitle(title));
+  await pages.teacher.waitForFunction(expected=>{const hero=document.querySelector('.lesson-detail-hero');const normalize=value=>String(value||'').replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))).replace(/[۰-۹]/g,digit=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))).replace(/\s+/g,' ').trim();return Boolean(hero&&normalize(hero.innerText).includes(expected))},expectedVisibleTitle,{timeout:30000});
  }catch(error){
   const diagnostic=await pages.teacher.evaluate(()=>({url:location.href,language:localStorage.getItem('ward-language-v1')||'ar',hero:document.querySelector('.lesson-detail-hero')?.innerText||'',bodyText:(document.body.innerText||'').slice(0,1600)}));
   throw new Error('Teacher cannot open the admin-scheduled class: '+JSON.stringify(diagnostic)+'; '+error.message);
@@ -684,7 +686,8 @@ try{
  evidence.studentHomeworkRlsReadback={id:studentHomeworkRow.id,title:studentHomeworkRow.title,sessionId:created.id,studentId:studentHomeworkRow.student_id,teacherId:studentHomeworkRow.teacher_id,serverReadback:true};
  await route(pages.student,'/student/session/'+created.id);
  try{
-  await pages.student.waitForFunction(expected=>{const hero=document.querySelector('.lesson-detail-hero');const normalize=value=>String(value||'').replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));return Boolean(hero&&normalize(hero.innerText).includes(normalize(expected)))},title,{timeout:30000});
+  const expectedVisibleTitle=normalizeVisibleSessionTitle(visibleSessionTitle(title));
+  await pages.student.waitForFunction(expected=>{const hero=document.querySelector('.lesson-detail-hero');const normalize=value=>String(value||'').replace(/[٠-٩]/g,digit=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))).replace(/[۰-۹]/g,digit=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))).replace(/\s+/g,' ').trim();return Boolean(hero&&normalize(hero.innerText).includes(expected))},expectedVisibleTitle,{timeout:30000});
  }catch(error){
   const diagnostic=await pages.student.evaluate(()=>({url:location.href,language:localStorage.getItem('ward-language-v1')||'ar',hero:document.querySelector('.lesson-detail-hero')?.innerText||'',bodyText:(document.body.innerText||'').slice(0,1600)}));
   throw new Error('Student cannot open the admin-scheduled class: '+JSON.stringify(diagnostic)+'; '+error.message);
