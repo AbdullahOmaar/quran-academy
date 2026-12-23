@@ -63,3 +63,19 @@ Prove the existing teacher “waiting for teacher link” state is readable and 
 - After merge, verify Cloudflare deployment SHA and public live homepage/login. This documentation/fixture-only work does not prove a production waiting-state record exists; keep #17 partial if that remains unverified.
 - Nusuk remains `not_signed_off` until owner approval of a like-for-like 390px comparison.
 - Keep the controlling map at **18 proven / 8 partial / 3 blocked** unless item-specific committed evidence justifies a change.
+
+
+## 6. Safe read-only live QA gate for this PR (added before workflow change)
+
+Inspection found that `.github/workflows/live-production-role-mushaf.yml` deliberately excludes this branch from its PR allowlist, so GitHub reports `live-production-qa: SKIPPED`. The full workflow mode is not acceptable for this item because it schedules/reuses a real production class/session and performs attendance/assessment/homework lifecycle checks.
+
+To remove the skipped gate without violating the owner guardrails:
+
+1. Add this exact branch to the workflow's PR allowlist and its existing explicit UI/UX-only batch allowlist.
+2. That classifier must force `ui_ux_only=true` for this exact branch even if `LIVE_DEMO_ALLOW_PRODUCTION_WRITES` is enabled.
+3. Run only the existing UI/UX-only path: authenticated role screenshots, read-only learning-route audit, Bottom Sheet and bottom-navigation geometry, public package visibility, and official Nusuk visual comparison.
+4. Do not execute the full-mode live class/session lifecycle, lesson assessment writes, Mushaf live-session sync, admin financial edits, or cache-retry scope outside the owner's existing allowlist.
+5. The workflow's explicit UI/UX-only acceptance predicate permits the documented out-of-scope items as owner-blocked/N/A; those are not relabeled as passes.
+6. If any step or script in UI/UX-only mode attempts a mutating production request, stop and fail the run; do not weaken assertions or bypass the guard.
+
+Acceptance remains: exact final PR head must have a successful TypeScript build, validation, GitGuardian, and successful read-only live-production QA. `SKIPPED` and `action_required` are not passes. The local WIRD-17 fixture remains preview-only and is not promoted to production acceptance. `productionWrites: 0` and `productionDeletes: 0` remain hard constraints.
