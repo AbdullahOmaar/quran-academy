@@ -5,6 +5,9 @@ import { readFileSync } from 'node:fs'
 const page=readFileSync(new URL('../src/LearningModulesPage.tsx',import.meta.url),'utf8')
 const loop=readFileSync(new URL('../src/LearningLoopPanel.tsx',import.meta.url),'utf8')
 const script=readFileSync(new URL('./wird-14-learning-state-matrix-390.mjs',import.meta.url),'utf8')
+const tsWorkflow=readFileSync(new URL('../../../.github/workflows/typescript-build.yml',import.meta.url),'utf8')
+const archiveWorkflow=readFileSync(new URL('../../../.github/workflows/archive-wird14-evidence.yml',import.meta.url),'utf8')
+const liveQaWorkflow=readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml',import.meta.url),'utf8')
 
 test('WIRD-14 keeps learning sources independent and preserves successful sections',()=>{
  assert.match(page,/Promise\.allSettled\(\[loadLearningContests\(\),loadLearningContestEntries\(\),loadLearningAudio\(\),loadLearningHomework\(\),loadLearningReports\(\),loadLearningAudioCatalogOptions\(\)\] as const\)/)
@@ -41,4 +44,15 @@ test('WIRD-14 fixture is local-only and cannot write or delete production data',
  assert.ok(script.includes('productionDeletes:0'))
  assert.doesNotMatch(script,/\.insert\(|\.update\(|\.delete\(|\.upsert\(/)
  assert.doesNotMatch(script,/LIVE_DEMO_ALLOW_PRODUCTION_WRITES/)
+})
+
+test('WIRD-14 archival is isolated and the active branch, not WIRD-17, is live-QA allowlisted',()=>{
+ assert.doesNotMatch(tsWorkflow,/contents:\\s+write/)
+ assert.doesNotMatch(tsWorkflow,/github\\.head_ref/)
+ assert.doesNotMatch(tsWorkflow,/git push origin/)
+ assert.match(archiveWorkflow,/workflow_run:/)
+ assert.match(archiveWorkflow,/github.event.workflow_run.conclusion == 'success'/)
+ assert.match(archiveWorkflow,/contents:\\s+write/)
+ assert.ok(liveQaWorkflow.includes('evidence/wird-14-matrix-and-ci-archive-hardening-2026-12-23'))
+ assert.ok(!liveQaWorkflow.includes('evidence/wird-17-teacher-waiting-dark-2026-12-23'))
 })

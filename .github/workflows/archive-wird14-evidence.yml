@@ -1,0 +1,44 @@
+name: Archive Wird-14 evidence
+on:
+  workflow_run:
+    workflows: ["TypeScript build"]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: wird-14-evidence-archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_branch == 'evidence/wird-14-matrix-and-ci-archive-hardening-2026-12-23' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_branch }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: wird14-learning-matrix
+          path: apps/web/artifacts/wird-14-learning-state-matrix
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Sanitize, de-duplicate and archive evidence with verified checksums
+        env:
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: node apps/web/scripts/archive-wird-evidence.mjs
+      - name: Commit evidence archive to this PR branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/evidence/archive-361-362-2026-12-23 docs/evidence/wird-14-learning-state-matrix
+          git diff --cached --quiet && { echo "Evidence archive already current"; exit 0; }
+          git commit -m "docs(evidence): sanitize archive and preserve WIRD-14 matrix"
+          git push origin "HEAD:${{ github.event.workflow_run.head_branch }}"
