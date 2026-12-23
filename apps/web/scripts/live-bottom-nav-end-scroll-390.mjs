@@ -105,7 +105,12 @@ try {
             !['fixed', 'sticky', 'absolute'].includes(style.position) &&
             !element.closest('.mobile-bottom-nav');
         };
-        const content = main ? [...main.querySelectorAll('*')].filter(visible).map(element => {
+        // Measure terminal visible content, not a parent layout box whose bottom includes nav clearance padding.
+        const content = main ? [...main.querySelectorAll('*')].filter(element =>
+          element.childElementCount === 0 &&
+          (element.innerText || element.textContent || '').trim().length > 0 &&
+          visible(element)
+        ).map(element => {
           const rect = element.getBoundingClientRect();
           return { tag: element.tagName.toLowerCase(), className: typeof element.className === 'string' ? element.className.slice(0, 100) : '', text: (element.innerText || element.textContent || '').trim().slice(0, 80), top: rect.top, bottom: rect.bottom };
         }).filter(item => item.bottom > 0).sort((a, b) => b.bottom - a.bottom)[0] : null;
