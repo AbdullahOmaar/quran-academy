@@ -1,0 +1,173 @@
+import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const origin = (process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '');
+const output = path.resolve('artifacts/live-bottom-nav-end-scroll-390');
+fs.mkdirSync(output, { recursive: true });
+const roles = ['student', 'teacher', 'admin'].map(key => ({
+  key,
+  route: '/' + key,
+  email: process.env['LIVE_DEMO_' + key.toUpperCase() + '_EMAIL']?.trim(),
+  password: process.env['LIVE_DEMO_' + key.toUpperCase() + '_PASSWORD']
+}));
+const missing = roles.flatMap(role => [
+  !role.email && 'LIVE_DEMO_' + role.key.toUpperCase() + '_EMAIL',
+  !role.password && 'LIVE_DEMO_' + role.key.toUpperCase() + '_PASSWORD'
+].filter(Boolean));
+if (missing.length) throw new Error('Authenticated end-scroll proof requires existing role credentials: ' + missing.join(', '));
+
+const browser = await chromium.launch({ headless: true });
+const results = [];
+const failures = [];
+try {
+  for (const role of roles) {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      isMobile: true,
+      hasTouch: true
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(20000);
+    const runtimeErrors = [];
+    const mutatingDataRequests = [];
+    page.on('pageerror', error => runtimeErrors.push(error.message));
+    page.on('request', request => {
+      const method = request.method().toUpperCase();
+      const url = request.url();
+      if (url.includes('/rest/v1/') && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+        mutatingDataRequests.push({ method, path: new URL(url).pathname });
+      }
+    });
+    try {
+      await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
+      await page.locator('.login-card').waitFor({ state: 'visible' });
+      await page.locator('.login-card input[type="email"]').fill(role.email);
+      await page.locator('.login-card input[type="password"]').fill(role.password);
+      const response = await waitForSupabaseAuthSuccess(
+        page,
+        () => page.locator('.login-card').evaluate(form => form.requestSubmit()),
+        { role: role.key, timeoutMs: 30000, maxAttempts: 5 }
+      );
+      if (!response || response.status() !== 200) {
+        throw new Error(role.key + ' authentication did not return HTTP 200');
+      }
+      const auth = await response.json();
+      if (!auth?.user?.id || String(auth.user.email || '').toLowerCase() !== role.email.toLowerCase()) {
+        throw new Error(role.key + ' authenticated identity mismatch');
+      }
+      await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 60000 });
+      await page.locator('.app-shell').waitFor({ state: 'visible' });
+      await page.locator('.app-main').waitFor({ state: 'visible' });
+      await page.waitForFunction(() => {
+        const link = document.getElementById('internal-nusuk-theme');
+        const loader = document.querySelector('.academy-loader');
+        const state = document.querySelector('.workspace-state');
+        const settled = node => !node || getComputedStyle(node).display === 'none' ||
+          getComputedStyle(node).visibility === 'hidden' || getComputedStyle(node).opacity === '0';
+        return Boolean(link && link.media === 'all' && link.sheet) && settled(loader) && settled(state);
+      }, null, { timeout: 60000 });
+      await page.evaluate(async () => {
+        await document.fonts?.ready;
+        await Promise.all([...document.images].map(image => image.complete ? Promise.resolve() :
+          new Promise(resolve => { image.addEventListener('load', resolve, { once: true }); image.addEventListener('error', resolve, { once: true }); })));
+      });
+      await page.waitForTimeout(250);
+
+      const before = await page.evaluate(() => ({
+        viewportWidth: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        bodyWidth: document.body.scrollWidth,
+        documentHeight: document.documentElement.scrollHeight,
+        viewportHeight: window.innerHeight
+      }));
+      if (before.documentWidth > 390 || before.bodyWidth > 390) {
+        throw new Error(role.key + ' horizontal overflow at 390px: ' + JSON.stringify(before));
+      }
+
+      await page.evaluate(() => {
+        const root = document.scrollingElement || document.documentElement;
+        root.scrollTo({ top: root.scrollHeight, behavior: 'instant' });
+      });
+      await page.waitForTimeout(250);
+      const geometry = await page.evaluate(() => {
+        const root = document.scrollingElement || document.documentElement;
+        const main = document.querySelector('.app-main');
+        const nav = document.querySelector('.mobile-bottom-nav');
+        const navRect = nav?.getBoundingClientRect();
+        const visible = element => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return rect.width > 0 && rect.height > 0 && style.display !== 'none' &&
+            style.visibility !== 'hidden' && Number(style.opacity || 1) > 0.01 &&
+            !['fixed', 'sticky', 'absolute'].includes(style.position) &&
+            !element.closest('.mobile-bottom-nav');
+        };
+        const content = main ? [...main.querySelectorAll('*')].filter(visible).map(element => {
+          const rect = element.getBoundingClientRect();
+          return { tag: element.tagName.toLowerCase(), className: typeof element.className === 'string' ? element.className.slice(0, 100) : '', text: (element.innerText || element.textContent || '').trim().slice(0, 80), top: rect.top, bottom: rect.bottom };
+        }).filter(item => item.bottom > 0).sort((a, b) => b.bottom - a.bottom)[0] : null;
+        const maxScrollY = Math.max(0, root.scrollHeight - window.innerHeight);
+        return {
+          viewport: { width: window.innerWidth, height: window.innerHeight },
+          document: { width: root.scrollWidth, height: root.scrollHeight },
+          scrollY: window.scrollY,
+          maxScrollY,
+          atDocumentEnd: Math.abs(window.scrollY - maxScrollY) <= 2,
+          bottomNav: navRect ? { visible: navRect.width > 0 && navRect.height > 0, top: navRect.top, bottom: navRect.bottom, height: navRect.height, position: getComputedStyle(nav).position } : null,
+          lastInFlowContent: content,
+          clearancePx: navRect && content ? Number((navRect.top - content.bottom).toFixed(2)) : null
+        };
+      });
+      if (!geometry.atDocumentEnd) throw new Error(role.key + ' did not reach document end: ' + JSON.stringify(geometry));
+      if (!geometry.bottomNav?.visible || geometry.bottomNav.position !== 'fixed') {
+        throw new Error(role.key + ' fixed bottom navigation missing: ' + JSON.stringify(geometry.bottomNav));
+      }
+      if (!geometry.lastInFlowContent || geometry.clearancePx < 0) {
+        throw new Error(role.key + ' final in-flow content is hidden behind bottom navigation: ' + JSON.stringify(geometry));
+      }
+      if (mutatingDataRequests.length) {
+        throw new Error(role.key + ' attempted production data writes during read-only proof: ' + JSON.stringify(mutatingDataRequests));
+      }
+      if (runtimeErrors.length) throw new Error(role.key + ' runtime errors: ' + JSON.stringify(runtimeErrors));
+
+      const screenshot = role.key + '-390-end-of-scroll.png';
+      await page.screenshot({ path: path.join(output, screenshot), fullPage: false });
+      const result = {
+        role: role.key,
+        status: 'passed',
+        origin,
+        authenticated: true,
+        userId: auth.user.id,
+        viewport: '390x844',
+        screenshot,
+        geometry,
+        mutatingDataRequests,
+        runtimeErrors
+      };
+      results.push(result);
+      fs.writeFileSync(path.join(output, role.key + '-390-end-of-scroll.json'), JSON.stringify(result, null, 2) + '\n');
+      console.log('PASS bottom-nav end-scroll ' + JSON.stringify(result));
+    } catch (error) {
+      failures.push(role.key + ': ' + error.message);
+      console.error('FAIL bottom-nav end-scroll ' + role.key + ': ' + error.message);
+    } finally {
+      await context.close();
+    }
+  }
+  const summary = {
+    status: failures.length === 0 && results.length === 3 ? 'passed' : 'failed',
+    origin,
+    expectedViewport: { width: 390, height: 844 },
+    scope: 'authenticated_read_only',
+    roles: results,
+    failures
+  };
+  fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
+  if (summary.status !== 'passed') throw new Error('Bottom navigation end-scroll proof failed: ' + failures.join(' | '));
+  console.log('PASS all three authenticated roles retain final content above the fixed bottom navigation at 390px.');
+} finally {
+  await browser.close();
+}
