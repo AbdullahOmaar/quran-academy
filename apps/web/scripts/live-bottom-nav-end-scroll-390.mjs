@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const origin = (process.env.VISUAL_BASE_URL || process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '');
+const origin = (process.env.LIVE_VISUAL_BASE_URL || process.env.VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '');
 const output = path.resolve('artifacts/live-bottom-nav-end-scroll-390');
 fs.mkdirSync(output, { recursive: true });
 const roles = ['student', 'teacher', 'admin'].map(key => ({
