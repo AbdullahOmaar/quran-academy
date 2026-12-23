@@ -49,4 +49,7 @@ test('WIRD-28 evidence is bounded to 18 authenticated 390px captures with proven
  assert.match(script,/results\.length!==18/)
  assert.match(script,/screenshotSha256/)
  assert.match(script,/provenance\.json/)
+ assert.match(script,/const page=await context\.newPage\(\)/)
+ assert.match(script,/await page\.goto\(origin\+'\/'\+role/)
+ assert.doesNotMatch(script,/page\.reload\(/,'capture must preserve the authenticated Supabase SPA session')
 })
