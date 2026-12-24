@@ -96,9 +96,9 @@ jobs:
         if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.wird22_readonly == 'true'
         run: node --check scripts/teacher-availability-live-readonly.mjs
         working-directory: apps/web
-      - name: Verify WIRD-22 teacher availability and account linkage without saving
+      - name: Verify WIRD-22 teacher availability and account linkage without saving (post-deploy only)
         id: wird22_availability
-        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.wird22_readonly == 'true'
+        if: false # Pull requests verify the candidate preview below; workflow_run verifies production after deploy.
         run: node scripts/teacher-availability-live-readonly.mjs
         working-directory: apps/web
         env:
@@ -209,6 +209,7 @@ jobs:
           exit 1
         working-directory: apps/web
         env:
+          CF_PAGES_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           VITE_ACADEMY_ID: 26262452-5822-4fa4-b469-52c9d857b3a5
           VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co
           VITE_SUPABASE_DB_SCHEMA: quran_academy
@@ -216,6 +217,26 @@ jobs:
           VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
           VITE_ACADEMY_DEMO_MODE: 'false'
           VITE_ACADEMY_DEMO_ACCESS: 'false'
+      - name: Verify WIRD-22 against candidate PR preview without saving
+        id: wird22_candidate_preview
+        if: always() && steps.pr_preview.outcome == 'success' && github.event_name == 'pull_request' && steps.batch_mode.outputs.wird22_readonly == 'true'
+        run: node scripts/teacher-availability-live-readonly.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
+          CF_PAGES_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_ACADEMY_ID: 26262452-5822-4fa4-b469-52c9d857b3a5
+          LIVE_DEMO_DB_SCHEMA: quran_academy
+      - name: Upload WIRD-22 candidate preview evidence
+        if: always() && steps.wird22_candidate_preview.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wird22-candidate-preview-${{ github.event.pull_request.head.sha }}
+          path: apps/web/artifacts/wird-22-teacher-availability-readonly/**
+          if-no-files-found: error
+          retention-days: 30
       - name: Verify public plans remain visible during transient RPC failures
         id: public_plans_cache
         if: always() && steps.wait_live.outcome == 'success' && (steps.batch_mode.outputs.ui_ux_only != 'true' || steps.batch_mode.outputs.ui_ux_cache_required == 'true')
