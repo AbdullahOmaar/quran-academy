@@ -393,7 +393,7 @@ test('WIRD-22 SDK stage diagnostics cover every read-only boundary and are persi
  assert.match(teacherAvailability,/status: 'failed'/);
  assert.match(availabilityProof,/sdkStages:\[\]/);
  assert.match(availabilityProof,/wird22:teacher-availability-stage/);
- assert.match(availabilityProof,/evidence\.sdkStages\.push/);
+ assert.match(availabilityProof,/window\.addEventListener\('wird22:teacher-availability-stage'/);\n assert.match(availabilityProof,/window\.__wird22TeacherAvailabilityStages\.push/);\n assert.match(availabilityProof,/evidence\.sdkStages=await page\.evaluate/);
 });
 
 const availabilityProof=readFileSync(new URL('./teacher-availability-live-readonly.mjs',import.meta.url),'utf8');

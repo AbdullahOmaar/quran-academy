@@ -22,11 +22,11 @@ const context=await browser.newContext({viewport:{width:390,height:844},deviceSc
 const page=await context.newPage();
 page.setDefaultTimeout(15000);
 page.setDefaultNavigationTimeout(30000);
-page.on('wird22:teacher-availability-stage',event=>{
- const detail=event.detail||{};
- if(['sdk-session','auth-get-user','membership-read','teacher-profile-read','availability-read'].includes(detail.stage)){
-  evidence.sdkStages.push({stage:detail.stage,status:detail.status,at:detail.at,durationMs:detail.durationMs??null,error:detail.error??null});
- }
+await page.addInitScript(()=>{
+ window.__wird22TeacherAvailabilityStages=[];
+ window.addEventListener('wird22:teacher-availability-stage',event=>{
+  window.__wird22TeacherAvailabilityStages.push(event.detail||{});
+ });
 });
 const availabilityReads=[];
 page.on('response',response=>{
@@ -295,7 +295,7 @@ try{
   evidence.writeCount=evidence.writeRequests.length;
   if(evidence.writeCount)throw new Error('WIRD-22 owner-blocked path observed a production availability write request.');
   if(evidence.pageErrors.length)throw new Error('WIRD-22 observed browser runtime errors: '+JSON.stringify(evidence.pageErrors));
-  fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(evidence,null,2));
+  evidence.sdkStages=await page.evaluate(()=>window.__wird22TeacherAvailabilityStages||[]).catch(()=>evidence.sdkStages);\n  fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(evidence,null,2));
   console.log(JSON.stringify({status:evidence.status,origin:evidence.origin,deployedSha:evidence.deployedSha,bundle:evidence.bundle,authenticatedIdentityMatched:evidence.authenticatedIdentityMatched,teacherRouteAuthorized:evidence.teacherRouteAuthorized,viewports:evidence.viewports.map(v=>({label:v.label,loginRedirect:v.loginRedirect,comingSoonVisible:v.comingSoonVisible,teacherRouteAuthorized:v.teacherRouteAuthorized})),ownerBlocker:evidence.ownerBlocker,writeCount:evidence.writeCount}));
  }else{
   await exerciseViewport(1440,1000,'1440');
