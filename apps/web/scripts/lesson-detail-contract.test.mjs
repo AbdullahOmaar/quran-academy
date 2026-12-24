@@ -138,6 +138,8 @@ test('WIRD-22 live teacher availability proof is authenticated, interactive and 
  assert.match(availabilityProof,/writeRequests\.length/);
  assert.match(availabilityProof,/writeCount=0/);
  assert.match(liveProofWorkflow,/wird22_readonly=true/);
+ assert.match(liveProofWorkflow,/push:\\s*branches:\\s*- evidence\\/wird-22-availability-class-title-2026-12-24/);
+ assert.match(liveProofWorkflow,/github\\.event_name == 'push' && github\\.ref == 'refs\\/heads\\/evidence\\/wird-22-availability-class-title-2026-12-24'/);
  assert.match(liveProofWorkflow,/steps\.batch_mode\.outputs\.wird22_readonly == 'true'/);
  assert.match(liveProofWorkflow,/teacher-availability-live-readonly\.mjs/);
  assert.match(liveProofWorkflow,/\[\s*\"\$PR_HEAD_REF\" != \"evidence\/wird-22-availability-class-title-2026-12-24\"\s*\]/);
