@@ -386,7 +386,8 @@ test('WIRD-22 teacher availability proof is authenticated and strictly read-only
  assert.match(availabilityProof,/owner_blocked_missing_linked_teacher_account/);
  assert.match(availabilityProof,/Coming soon with a connected account/);
  assert.match(availabilityProof,/\.teacher-availability-coming-soon/);
- assert.match(availabilityProof,/if\(!\['GET', 'HEAD', 'OPTIONS'\]\.includes\(request\.method\(\)\.toUpperCase\(\)\)\)/);
+ assert.ok(availabilityProof.includes("!['GET','HEAD','OPTIONS'].includes(request.method().toUpperCase())"));
+ assert.ok(availabilityProof.includes('evidence.writeRequests.push'));
  assert.ok(!availabilityProof.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
  assert.ok(!availabilityProof.includes("await page.locator('button[type=submit]').click"));
 });
