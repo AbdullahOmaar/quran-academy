@@ -373,6 +373,14 @@ test('teacher calendar is navigation-only and session actions have one canonical
 });
 
 
+const teacherAvailability=readFileSync(new URL('../src/lib/teacher-availability.ts',import.meta.url),'utf8');
+test('teacher availability waits for the restored Supabase SDK session before private reads',()=>{
+ assert.match(teacherAvailability,/import \{ getClient, readConfig, localized, waitForAcademyAuthSession \} from '\.\/sync'/);
+ const context=teacherAvailability.slice(teacherAvailability.indexOf('async function getTeacherAvailabilityContext'),teacherAvailability.indexOf('export async function loadAcademyTeacherAvailability'));
+ assert.ok(context.indexOf('await waitForAcademyAuthSession()')>=0,'availability context must wait for SDK session restoration');
+ assert.ok(context.indexOf('await waitForAcademyAuthSession()')<context.indexOf('supabase.auth.getUser()'),'session restoration must precede getUser and the private table reads');
+});
+
 const availabilityProof=readFileSync(new URL('./teacher-availability-live-readonly.mjs',import.meta.url),'utf8');
 const wird17Proof=readFileSync(new URL('./wird-17-live-quick-access-capture.mjs',import.meta.url),'utf8');
 test('WIRD-22 teacher availability proof is authenticated and strictly read-only',()=>{
