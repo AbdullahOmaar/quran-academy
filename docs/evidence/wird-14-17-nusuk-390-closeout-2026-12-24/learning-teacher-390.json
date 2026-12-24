@@ -1,0 +1,109 @@
+{
+  "role": "teacher",
+  "route": "/teacher/learning",
+  "origin": "https://wirdacademy.pages.dev",
+  "viewport": {
+    "name": "mobile-390",
+    "width": 390,
+    "height": 844
+  },
+  "authentication": "authenticated_supabase",
+  "deployment": {
+    "origin": "https://wirdacademy.pages.dev",
+    "homeHttpStatus": 200,
+    "versionHttpStatus": 200,
+    "deployedSha": "b61213ed9c0c6cfcefb8aaad3da5419584a7627b",
+    "bundle": "/assets/index-BGMXyEro.js",
+    "bundleHttpStatus": 200
+  },
+  "heading": "المسابقات والصوتيات والواجبات والتقارير",
+  "stateInventory": {
+    "textLength": 23190,
+    "sectionCount": 4,
+    "loadingVisible": false,
+    "alerts": [],
+    "statuses": [],
+    "emptyMessages": [
+      "لا توجد خطة مسجلة بعد.",
+      "لا توجد أخطاء مسجلة في نطاق حسابك.",
+      "المسار المتاح الآن: مراجعة المعلم اليدوية والتقييم الحالي. لا يُرفع صوت الطالب إلى أي مزود، ولا توجد درجة تلقائية."
+    ]
+  },
+  "disclosureEvidence": {
+    "count": 4,
+    "records": [
+      {
+        "title": "مسابقات وتحديات الحفظ\n+",
+        "initialExpanded": false,
+        "toggledExpanded": true,
+        "restored": false
+      },
+      {
+        "title": "مكتبة الصوتيات والتلاوات\n+",
+        "initialExpanded": false,
+        "toggledExpanded": true,
+        "restored": false
+      },
+      {
+        "title": "الواجبات ومواعيد التسليم\n−",
+        "initialExpanded": true,
+        "toggledExpanded": false,
+        "restored": true
+      },
+      {
+        "title": "التقارير الدورية\n+",
+        "initialExpanded": false,
+        "toggledExpanded": true,
+        "restored": false
+      }
+    ]
+  },
+  "geometry": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "document": {
+      "width": 390,
+      "height": 13802
+    },
+    "scrollY": 12958,
+    "maxScrollY": 12958,
+    "atDocumentEnd": true,
+    "bottomNav": {
+      "visible": true,
+      "top": 780,
+      "bottom": 844,
+      "position": "fixed"
+    },
+    "lastInFlowContent": {
+      "tag": "h2",
+      "className": "",
+      "text": "التقارير الدورية",
+      "top": 709.25,
+      "bottom": 739.84375
+    },
+    "clearancePx": 40.16
+  },
+  "screenshot": "teacher-mobile-390.png",
+  "mutatingDataRequests": [],
+  "readOnlyPostgrestRequests": [
+    {
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "method": "POST",
+      "path": "/rest/v1/rpc/halaqa_learning_progress"
+    }
+  ],
+  "runtimeErrors": [],
+  "classification": "live-production-read-only",
+  "archivedScreenshot": "learning-teacher-390.png",
+  "archivedImage": {
+    "file": "learning-teacher-390.png",
+    "width": 390,
+    "height": 844,
+    "sha256": "e352cb0f14a57a3660dc439ea9bfff7bd155e53d50929cdc64cb1fce0511bd81"
+  }
+}

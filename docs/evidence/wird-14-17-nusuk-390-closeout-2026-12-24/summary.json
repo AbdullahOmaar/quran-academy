@@ -1,0 +1,178 @@
+{
+  "status": "archived_live_read_only_evidence",
+  "origin": "https://wirdacademy.pages.dev",
+  "deployedSha": "b61213ed9c0c6cfcefb8aaad3da5419584a7627b",
+  "bundle": "/assets/index-BGMXyEro.js",
+  "workflowRun": "unknown",
+  "sourceArtifact": "unknown",
+  "sourceArtifactName": "live-production-role-mushaf-artifact",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "learning": [
+    {
+      "role": "student",
+      "route": "/student/learning",
+      "file": "learning-student-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "1d17a5e31f51b0ae2c2c9cddff8d2212b39f8368685658625bcf478046e12d00",
+      "authentication": "authenticated_supabase",
+      "classification": "live-production-read-only",
+      "mutatingDataRequests": [],
+      "runtimeErrors": [],
+      "loadingVisible": false,
+      "emptyMessages": [
+        "لم يعتمد المعلم تمرينًا جديدًا بعد. سيظهر هنا بعد إسناده.",
+        "لا توجد خطة مسجلة بعد.",
+        "لا توجد أخطاء مسجلة في نطاق حسابك.",
+        "المسار المتاح الآن: مراجعة المعلم اليدوية والتقييم الحالي. لا يُرفع صوت الطالب إلى أي مزود، ولا توجد درجة تلقائية."
+      ]
+    },
+    {
+      "role": "teacher",
+      "route": "/teacher/learning",
+      "file": "learning-teacher-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "e352cb0f14a57a3660dc439ea9bfff7bd155e53d50929cdc64cb1fce0511bd81",
+      "authentication": "authenticated_supabase",
+      "classification": "live-production-read-only",
+      "mutatingDataRequests": [],
+      "runtimeErrors": [],
+      "loadingVisible": false,
+      "emptyMessages": [
+        "لا توجد خطة مسجلة بعد.",
+        "لا توجد أخطاء مسجلة في نطاق حسابك.",
+        "المسار المتاح الآن: مراجعة المعلم اليدوية والتقييم الحالي. لا يُرفع صوت الطالب إلى أي مزود، ولا توجد درجة تلقائية."
+      ]
+    },
+    {
+      "role": "admin",
+      "route": "/admin/learning",
+      "file": "learning-admin-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "4ca02b42e185e757189f6afd92392dcc26f4e6667bdfb81137601d79b10501cf",
+      "authentication": "authenticated_supabase",
+      "classification": "live-production-read-only",
+      "mutatingDataRequests": [],
+      "runtimeErrors": [],
+      "loadingVisible": false,
+      "emptyMessages": [
+        "لا توجد خطة مسجلة بعد.",
+        "لا توجد أخطاء مسجلة في نطاق حسابك.",
+        "المسار المتاح الآن: مراجعة المعلم اليدوية والتقييم الحالي. لا يُرفع صوت الطالب إلى أي مزود، ولا توجد درجة تلقائية."
+      ]
+    }
+  ],
+  "learningStateLimits": {
+    "loadedRoute": "observed live",
+    "emptyContent": "observed in route content",
+    "loading": "not captured; loadingVisible=false",
+    "error": "not captured; no production fault injection"
+  },
+  "teacherWaiting": {
+    "status": "BLOCKED-OWNER",
+    "origin": "https://wirdacademy.pages.dev",
+    "deployedSha": "b61213ed9c0c6cfcefb8aaad3da5419584a7627b",
+    "route": "/teacher?tab=calendar",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "authentication": "authenticated_supabase_teacher",
+    "sessionRows": 50,
+    "roleScopedSessionRows": 50,
+    "demoSessionRows": 5,
+    "calendarRows": 0,
+    "visibleRealSessionRows": 0,
+    "visibleDemoSessionRows": 0,
+    "visibleSessionIds": [],
+    "ownerBlockers": [
+      "BLOCKED-OWNER: no legitimate session is currently assigned and visible for this authenticated teacher calendar; unapproved demo session IDs are absent from the rendered list. The real lesson journey remains unproven until an owner-assigned class exists."
+    ],
+    "screenshot": {
+      "file": "teacher-calendar-no-visible-session-390.png",
+      "width": 390,
+      "height": 8424,
+      "sha256": "a920d3f1ca9fbf225045e0a6c7b563c9cfbd896ea2e7af0701f40b12e6f472fb"
+    },
+    "safety": "No session creation, meeting URL, production write or delete was attempted."
+  },
+  "internalScreens": [
+    {
+      "screen": "home",
+      "source": "live-filled-demo-390/student-dashboard-ar-390.png",
+      "file": "internal-home-live-390.png",
+      "width": 390,
+      "height": 1511,
+      "sha256": "87d334f97fc457a22b04a00d7a27cbd7ba332e1a35a1fbc43aca067264cfec5e",
+      "classification": "live-production-capture"
+    },
+    {
+      "screen": "profile",
+      "source": "live-filled-demo-390/student-profile-social-ar-390.png",
+      "file": "internal-profile-live-390.png",
+      "width": 390,
+      "height": 1846,
+      "sha256": "949a6297ba43781ea344c8246c473099f4b9828ccdf2de62fba78f2a761db85c",
+      "classification": "live-production-capture"
+    },
+    {
+      "screen": "chat",
+      "source": "live-role-screen-matrix/student-chat-fixed-composer-mobile-390.png",
+      "file": "internal-chat-live-390.png",
+      "width": 390,
+      "height": 965,
+      "sha256": "bed0f92b19ec4fe24251b2fe753335b431f1d8754b865268876a114d37101586",
+      "classification": "live-production-capture"
+    },
+    {
+      "screen": "learning",
+      "source": "wird-14-live-learning-route-audit/student-mobile-390.png",
+      "file": "learning-student-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "1d17a5e31f51b0ae2c2c9cddff8d2212b39f8368685658625bcf478046e12d00",
+      "route": "/student/learning",
+      "classification": "live-production-read-only"
+    }
+  ],
+  "nusuk": {
+    "parityStatus": "not_signed_off",
+    "sourceDocuments": [
+      "docs/ui-ux-reference-nusuk.md",
+      "docs/NUSUK-RESOURCES.md"
+    ],
+    "availableReference": "apps/web/artifacts/nusuk-reference-comparison/michele-05.png",
+    "referenceType": "compressed case-study export, not raw internal 390px capture or original Figma export",
+    "storeAssets": "Official App Store/Google Play captures are promotional/listing material, not like-for-like internal UI.",
+    "comparisons": [
+      {
+        "screen": "internal home/dashboard",
+        "classification": "BLOCKED",
+        "reason": "No equivalent raw internal Nusuk home/dashboard capture."
+      },
+      {
+        "screen": "learning",
+        "classification": "BLOCKED",
+        "reason": "No equivalent raw internal Nusuk learning route capture."
+      },
+      {
+        "screen": "profile",
+        "classification": "BLOCKED",
+        "reason": "No equivalent raw internal Nusuk profile capture."
+      },
+      {
+        "screen": "chat",
+        "classification": "BLOCKED",
+        "reason": "No equivalent raw internal Nusuk chat capture."
+      }
+    ],
+    "ownerSignoff": "Required before parityStatus can change."
+  },
+  "productionWrites": 0,
+  "productionDeletes": 0
+}
