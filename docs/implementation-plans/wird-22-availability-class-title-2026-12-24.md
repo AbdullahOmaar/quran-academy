@@ -32,6 +32,7 @@
    - summary يذكر origin وcommit المتوقع والنتيجة وwriteCount=0 فقط.
 3. `apps/web/scripts/lesson-detail-contract.test.mjs` — تأكيد helper العنوان ودمجه في waiter واختبارات UUID suffix/ordinary suffix/Arabic digits. لا تشغيل لمسار إنشاء الحصة.
 4. `.github/workflows/live-production-role-mushaf.yml` — إضافة الفرع إلى PR allowlist وتصنيف UI/UX-only وتصنيف post-merge، وتشغيل اختبار #22 على الإنتاج للقراءة فقط ورفع artifact. لا إضافة write opt-in ولا تفعيل lifecycle jobs.
+   - أُضيف تشغيل push محدود لهذا الفرع فقط حتى يُفحص الرأس النهائي نفسه عند تحديثه عبر GitHub Contents API؛ يستخدم SHA الإنتاج الحالي `cca5b4ee8aa84454a085e05c8714e7e3d60b5a87` كمرجع read-only، مع بقاء التصنيف UI/UX-only وعدم تفعيل أي lifecycle writes.
 5. `docs/evidence/wird-22-availability-class-title-2026-12-24.md` — سجل النتيجة بعد اكتمال الرن.
 6. `docs/evidence/owner-visual-delivery-and-29-map-2026-12-23.md` — تحديث بند #22 والأعداد فقط إذا اجتاز الدليل الحي معيار القبول. إذا لم يجتز، يبقى PARTIAL ولا تُغيّر الأعداد.
 
