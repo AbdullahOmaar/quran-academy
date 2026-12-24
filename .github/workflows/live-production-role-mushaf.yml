@@ -547,6 +547,16 @@ jobs:
         with:
           name: live-production-role-mushaf-${{ github.event.pull_request.head.sha }}
           path: /tmp/wird-live-source
+      - name: Resolve exact source artifact metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: live-production-role-mushaf-${{ github.event.pull_request.head.sha }}
+        run: |
+          artifact_id="$(gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq ".artifacts[] | select(.name == \"$ARTIFACT_NAME\") | .id" | head -n 1)"
+          test -n "$artifact_id"
+          echo "SOURCE_RUN_ID=$GITHUB_RUN_ID" >> "$GITHUB_ENV"
+          echo "SOURCE_ARTIFACT_ID=$artifact_id" >> "$GITHUB_ENV"
+          echo "SOURCE_ARTIFACT_NAME=$ARTIFACT_NAME" >> "$GITHUB_ENV"
       - name: Archive authenticated live 390 evidence and Nusuk comparison
         run: python3 apps/web/scripts/archive-wird14-17-live-evidence.py
       - name: Commit evidence archive to the single PR branch
