@@ -11,6 +11,8 @@ const migrationTest=readFileSync(new URL('../../../supabase/tests/os209_meeting_
 const schemaWorkflow=readFileSync(new URL('../../../.github/workflows/database-schema.yml',import.meta.url),'utf8');
 const recitationForm=readFileSync(new URL('../src/SessionRecitationErrorForm.tsx',import.meta.url),'utf8');
 const liveClassProof=readFileSync(new URL('./live-real-class-390.mjs',import.meta.url),'utf8');
+const liveClassTitle=readFileSync(new URL('./live-real-class-title.mjs',import.meta.url),'utf8');
+const liveClassTitleTests=readFileSync(new URL('./live-real-class-title.test.mjs',import.meta.url),'utf8');
 const liveLessonAssessmentProof=readFileSync(new URL('./live-lesson-assessment-e2e.mjs',import.meta.url),'utf8');
 const publicSite=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
 const liveHomeProof=readFileSync(new URL('./live-home-390.mjs',import.meta.url),'utf8');
@@ -116,6 +118,15 @@ test('authenticated live lesson proof waits for the exact teacher and student le
  assert.match(liveClassProof,/waitForFunction\(expected=>\{const hero=document\.querySelector\('\.lesson-detail-hero'\)/);
  assert.match(liveClassProof,/Teacher cannot open the admin-scheduled class:/);
  assert.match(liveClassProof,/Student cannot open the admin-scheduled class:/);
+});
+test('live class title proof compares the customer-visible title while retaining stable session identity',()=>{
+ assert.match(liveClassProof,/import \{ normalizeVisibleSessionTitle, visibleSessionTitle \} from '\.\/live-real-class-title\.mjs'/);
+ assert.equal((liveClassProof.match(/normalizeVisibleSessionTitle\(visibleSessionTitle\(title\)\)/g)||[]).length,2,'teacher and student detail assertions both normalize the customer-visible title');
+ assert.match(liveClassProof,/async function waitForRoleSession\(page,role,session\)[\s\S]*?document\.querySelector\('\[data-session-id=/);
+ assert.match(liveClassTitle,/const UUID_SUFFIX=.*\$\/i/);
+ assert.match(liveClassTitleTests,/removes only a trailing internal UUID suffix/);
+ assert.match(liveClassTitleTests,/preserves ordinary title suffixes that are not UUIDs/);
+ assert.match(liveClassTitleTests,/normalizes Arabic and Persian digits/);
 });
 test('live WIRD-026 verification waits for its lazy trigger and accepts the approved sheet or crowded-page presentation',()=>{
  assert.match(liveFilledProof,/errorTrigger\.waitFor\(\{state:'visible',timeout:15000\}\)/);
