@@ -1,0 +1,52 @@
+name: Manual WIRD evidence archive replay
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Exact completed read-only live QA run ID containing the evidence artifact
+        required: true
+        type: string
+      source_artifact_name:
+        description: Exact artifact name from that run
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  archive-noop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Resolve and download the exact source artifact
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_ARTIFACT_NAME: ${{ inputs.source_artifact_name }}
+        run: |
+          set -euo pipefail
+          test -n "$SOURCE_RUN_ID"
+          test -n "$SOURCE_ARTIFACT_NAME"
+          artifact_id="$(gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/artifacts" --jq "[.artifacts[] | select(.name == \"$SOURCE_ARTIFACT_NAME\")] | if length == 1 then .[0].id else error(\"expected exactly one artifact matching the exact name\") end")"
+          test -n "$artifact_id"
+          gh run download "$SOURCE_RUN_ID" -n "$SOURCE_ARTIFACT_NAME" -D /tmp/wird-live-source
+          {
+            echo "source_run_id=$SOURCE_RUN_ID"
+            echo "source_artifact_id=$artifact_id"
+            echo "source_artifact_name=$SOURCE_ARTIFACT_NAME"
+          } >> "$GITHUB_OUTPUT"
+      - name: Run idempotent archive (existing verified archive is a successful no-op)
+        env:
+          SOURCE_RUN_ID: ${{ steps.source.outputs.source_run_id }}
+          SOURCE_ARTIFACT_ID: ${{ steps.source.outputs.source_artifact_id }}
+          SOURCE_ARTIFACT_NAME: ${{ steps.source.outputs.source_artifact_name }}
+        run: |
+          set -euo pipefail
+          test -n "$SOURCE_RUN_ID"
+          test -n "$SOURCE_ARTIFACT_ID"
+          test -n "$SOURCE_ARTIFACT_NAME"
+          python3 apps/web/scripts/archive-wird14-17-live-evidence.py
