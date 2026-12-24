@@ -15,7 +15,7 @@
     "httpStatus": 200
   },
   "screenshot": "teacher-light-error-390.png",
-  "screenshotSha256": "0150f2446886f5256bebda5c07b8e5373314bbe118c2199186f24bf23d459657",
+  "screenshotSha256": "cefc06fcd539d7a227bea0b82edf020daa0f27db7fb8de8ea0de359e7297e7a8",
   "readOnlyRpcCalls": [
     "/rest/v1/rpc/academy_visible_people"
   ],

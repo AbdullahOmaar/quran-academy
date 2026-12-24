@@ -15,7 +15,7 @@
     "httpStatus": 200
   },
   "screenshot": "admin-dark-empty-390.png",
-  "screenshotSha256": "1aef3684138816f4130082979b40384d96d90e2cf673f701422b00962eec40e1",
+  "screenshotSha256": "6c6a9bca22be798e882264660d9424bec00389eb45be5cc3396e0ed0f530ef39",
   "readOnlyRpcCalls": [
     "/rest/v1/rpc/academy_visible_people"
   ],

@@ -15,7 +15,7 @@
     "httpStatus": 200
   },
   "screenshot": "teacher-dark-empty-390.png",
-  "screenshotSha256": "2d3f220ace7a66494f0c579ad3474aadbea19a8be38c91a2e412d74fafd1a284",
+  "screenshotSha256": "e12942c386efdc1177086e4b369a5909b12c62c404a69c94e59d48479bce5e7c",
   "readOnlyRpcCalls": [
     "/rest/v1/rpc/academy_visible_people"
   ],

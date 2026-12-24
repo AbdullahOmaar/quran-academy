@@ -10,7 +10,7 @@
     "bundle": "/assets/index-BGMXyEro.js",
     "bundleHttpStatus": 200,
     "bundleSha256": "7a35f0f01c003bb62975165716f90f5ece0c1b1494a1c6387d3c0fb03cfae08e",
-    "checkedAt": "2026-12-24T09:31:35.750Z"
+    "checkedAt": "2026-12-24T09:44:15.200Z"
   },
   "roles": [
     "student",
@@ -155,12 +155,12 @@
       "mascot": {
         "label": "شخصية وِرد تفكر أثناء التحميل",
         "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
-        "width": 58,
+        "width": 57,
         "height": 106,
         "httpStatus": 200
       },
       "screenshot": "student-light-loading-390.png",
-      "screenshotSha256": "dcae902851ef226559781877f45bfe4b9a7d7436b43b85b0ff596d9a0cf93d42",
+      "screenshotSha256": "7edc0ee5c9c7121278643e27b3faa008ebd7b8e5768bfa6e39babae9eace57a1",
       "readOnlyRpcCalls": [
         "/rest/v1/rpc/academy_visible_people"
       ],
@@ -187,7 +187,7 @@
         "httpStatus": 200
       },
       "screenshot": "student-light-empty-390.png",
-      "screenshotSha256": "d765a1c6b3ceee5e1c5f00c90a5c16f4c9ac2d2e87262aefd7c8240a6ceaf382",
+      "screenshotSha256": "83a958963eb2d76291f56337e7704accf39a1d924241fc44de116ac2a90f28a8",
       "readOnlyRpcCalls": [
         "/rest/v1/rpc/academy_visible_people"
       ],
@@ -224,7 +224,7 @@
         "httpStatus": 200
       },
       "screenshot": "student-light-error-390.png",
-      "screenshotSha256": "b330adf3eb7ea5d2c8b3daa3a502c7d69268286da9f10dbc2c9a04c4137cd317",
+      "screenshotSha256": "2edb65db224864136f45807903d5808ba191c7ab9ea95eccecf25b45c9734e46",
       "readOnlyRpcCalls": [
         "/rest/v1/rpc/academy_visible_people"
       ],
@@ -251,7 +251,7 @@
         "httpStatus": 200
       },
       "screenshot": "student-dark-loading-390.png",
-      "screenshotSha256": "af51a9928a879d9436b26b49fe90f928d5bb0041ce07ccacf48173f342a1904d",
+      "screenshotSha256": "347d73563f5dac1fc0057ce73a7076d39e1b4dbc9574c98cb5f09b9aa5b83097",
       "readOnlyRpcCalls": [
         "/rest/v1/rpc/academy_visible_people"
       ],
@@ -278,7 +278,7 @@
         "httpStatus": 200
       },
       "screenshot": "student-dark-empty-390.png",
-      "screenshotSha256": "075481e170736def497b94651e11d71373b1f167df86e0733f53fbce777cc2e6",
+      "screenshotSha256": "59ea4998bfa20bcba0aea45e943e2c70bce73f114c41ab333528d3fbaaee5167",
       "readOnlyRpcCalls": [
         "/rest/v1/rpc/academy_visible_people"
       ],
@@ -315,7 +315,7 @@
         "httpStatus": 200
       },
       "screenshot": "student-dark-error-390.png",
-      "screenshotSha256": "b6e4a8e9fba1fff7b2ff4a20cad2ecc9209ce9802c873c6823c7e5a25c8fbdea",
+      "screenshotSha256": "8b505228b1c9d5fc56df7709f767f791a0998a386924b0021f6820422d10f276",
       "readOnlyRpcCalls": [
         "/rest/v1/rpc/academy_visible_people"
       ],
@@ -337,12 +337,12 @@
       "mascot": {
         "label": "شخصية وِرد تفكر أثناء التحميل",
         "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
-        "width": 58,
+        "width": 57,
         "height": 106,
         "httpStatus": 200
       },
       "screenshot": "teacher-light-loading-390.png",
-      "screenshotSha256": "3909702e14a9e2c1979e7952fa1063d3b9456cdc6ca5fadc5d096136cd255221",
+      "screenshotSha256": "8d2523512fb83693f207870a22e0a7bc0dbe094474692f295fe1b21a434aad63",
       "readOnlyRpcCalls": [
         "/rest/v1/rpc/academy_visible_people"
       ],
@@ -369,7 +369,7 @@
         "httpStatus": 200
       },
       "screenshot": "teacher-light-empty-390.png",
-      "screenshotSha256": "f183e4fc484d8712cb0a2c940725d9806ce84a95720b09c6b03c9c8b8edb0b3a",
+      "screenshotSha256": "b91276c5088f4981e4eb885ed40f7f9797115dfb626630b03aff0e816e33d615",
       "readOnlyRpcCalls": [
         "/rest/v1/rpc/academy_visible_people"
       ],
@@ -406,7 +406,7 @@
         "httpStatus": 200
       },
       "screenshot": "teacher-light-error-390.png",
-      "screenshotSha256": "0150f2446886f5256bebda5c07b8e5373314bbe118c2199186f24bf23d459657",
+      "screenshotSha256": "cefc06fcd539d7a227bea0b82edf020daa0f27db7fb8de8ea0de359e7297e7a8",
       "readOnlyRpcCalls": [
         "/rest/v1/rpc/academy_visible_people"
       ],
@@ -433,7 +433,7 @@
         "httpStatus": 200
       },
       "screenshot": "teacher-dark-loading-390.png",
-      "screenshotSha256": "9aa652b0ca5c79519fbea87307eed818c549c7135304760d45eb1cc85da29679",
+      "screenshotSha256": "48793a7226dcabca470de680efb776feef23dccd7bcdffd9998ad2827149500f",
       "readOnlyRpcCalls": [
         "/rest/v1/rpc/academy_visible_people"
       ],
@@ -460,7 +460,7 @@
         "httpStatus": 200
       },
       "screenshot": "teacher-dark-empty-390.png",
-      "screenshotSha256": "2d3f220ace7a66494f0c579ad3474aadbea19a8be38c91a2e412d74fafd1a284",
+      "screenshotSha256": "e12942c386efdc1177086e4b369a5909b12c62c404a69c94e59d48479bce5e7c",
       "readOnlyRpcCalls": [
         "/rest/v1/rpc/academy_visible_people"
       ],
@@ -497,7 +497,7 @@
         "httpStatus": 200
       },
       "screenshot": "teacher-dark-error-390.png",
-      "screenshotSha256": "032ba398f4f91f562c7ecb1f426c3efbcf0e4c3186b91a626c023d5b0f72b1b0",
+      "screenshotSha256": "b9b48fb589d384f431566a4142d4c613366f8cbb08379ff908e748226bdd6e93",
       "readOnlyRpcCalls": [
         "/rest/v1/rpc/academy_visible_people"
       ],
@@ -520,11 +520,11 @@
         "label": "شخصية وِرد تفكر أثناء التحميل",
         "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
         "width": 57,
-        "height": 106,
+        "height": 105,
         "httpStatus": 200
       },
       "screenshot": "admin-light-loading-390.png",
-      "screenshotSha256": "b67776243ad0bfd8b94dbbe56f35a77f6d5878e4e424e1c625b18b8706961ac8",
+      "screenshotSha256": "26411c9278892fcd6cd026a2cd257b933427a7cf81bdd9c5e20672f4986f96e2",
       "readOnlyRpcCalls": [
         "/rest/v1/rpc/academy_visible_people"
       ],
@@ -551,7 +551,7 @@
         "httpStatus": 200
       },
       "screenshot": "admin-light-empty-390.png",
-      "screenshotSha256": "4aff184cbf4929618ca68be6ffc1ae16da5cc7f7581de9480991829d17374c00",
+      "screenshotSha256": "4e845a28c2da7073094301c42eaa0d51cc8807230a0c3e7e0bdada5555210e2a",
       "readOnlyRpcCalls": [
         "/rest/v1/rpc/academy_visible_people"
       ],
@@ -589,7 +589,7 @@
         "httpStatus": 200
       },
       "screenshot": "admin-light-error-390.png",
-      "screenshotSha256": "426c9e8837070a2c9dd8992bef56c35d2124086194755c7216520e58460495fd",
+      "screenshotSha256": "dca4c21bf5f5dd821b075bb523b6ba99c2d693643d1723f4f72ead53382fe08c",
       "readOnlyRpcCalls": [
         "/rest/v1/rpc/academy_visible_people"
       ],
@@ -616,7 +616,7 @@
         "httpStatus": 200
       },
       "screenshot": "admin-dark-loading-390.png",
-      "screenshotSha256": "3e55e3ce56a24d00823e291b7e41fb8f00ee9bb14b7f5405d53af55131009e50",
+      "screenshotSha256": "38e3307dfa05dbb326ea34a7115be3288e259913e5715035f20cf127eece6ccc",
       "readOnlyRpcCalls": [
         "/rest/v1/rpc/academy_visible_people"
       ],
@@ -643,7 +643,7 @@
         "httpStatus": 200
       },
       "screenshot": "admin-dark-empty-390.png",
-      "screenshotSha256": "1aef3684138816f4130082979b40384d96d90e2cf673f701422b00962eec40e1",
+      "screenshotSha256": "6c6a9bca22be798e882264660d9424bec00389eb45be5cc3396e0ed0f530ef39",
       "readOnlyRpcCalls": [
         "/rest/v1/rpc/academy_visible_people"
       ],

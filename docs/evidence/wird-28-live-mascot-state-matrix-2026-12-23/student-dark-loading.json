@@ -15,7 +15,7 @@
     "httpStatus": 200
   },
   "screenshot": "student-dark-loading-390.png",
-  "screenshotSha256": "af51a9928a879d9436b26b49fe90f928d5bb0041ce07ccacf48173f342a1904d",
+  "screenshotSha256": "347d73563f5dac1fc0057ce73a7076d39e1b4dbc9574c98cb5f09b9aa5b83097",
   "readOnlyRpcCalls": [
     "/rest/v1/rpc/academy_visible_people"
   ],

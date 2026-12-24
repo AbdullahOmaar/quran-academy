@@ -15,7 +15,7 @@
     "httpStatus": 200
   },
   "screenshot": "teacher-dark-error-390.png",
-  "screenshotSha256": "032ba398f4f91f562c7ecb1f426c3efbcf0e4c3186b91a626c023d5b0f72b1b0",
+  "screenshotSha256": "b9b48fb589d384f431566a4142d4c613366f8cbb08379ff908e748226bdd6e93",
   "readOnlyRpcCalls": [
     "/rest/v1/rpc/academy_visible_people"
   ],

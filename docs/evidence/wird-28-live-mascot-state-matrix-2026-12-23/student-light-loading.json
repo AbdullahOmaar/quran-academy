@@ -10,12 +10,12 @@
   "mascot": {
     "label": "شخصية وِرد تفكر أثناء التحميل",
     "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
-    "width": 58,
+    "width": 57,
     "height": 106,
     "httpStatus": 200
   },
   "screenshot": "student-light-loading-390.png",
-  "screenshotSha256": "dcae902851ef226559781877f45bfe4b9a7d7436b43b85b0ff596d9a0cf93d42",
+  "screenshotSha256": "7edc0ee5c9c7121278643e27b3faa008ebd7b8e5768bfa6e39babae9eace57a1",
   "readOnlyRpcCalls": [
     "/rest/v1/rpc/academy_visible_people"
   ],

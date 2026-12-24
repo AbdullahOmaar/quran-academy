@@ -15,7 +15,7 @@
     "httpStatus": 200
   },
   "screenshot": "student-light-error-390.png",
-  "screenshotSha256": "b330adf3eb7ea5d2c8b3daa3a502c7d69268286da9f10dbc2c9a04c4137cd317",
+  "screenshotSha256": "2edb65db224864136f45807903d5808ba191c7ab9ea95eccecf25b45c9734e46",
   "readOnlyRpcCalls": [
     "/rest/v1/rpc/academy_visible_people"
   ],

@@ -15,7 +15,7 @@
     "httpStatus": 200
   },
   "screenshot": "student-light-empty-390.png",
-  "screenshotSha256": "d765a1c6b3ceee5e1c5f00c90a5c16f4c9ac2d2e87262aefd7c8240a6ceaf382",
+  "screenshotSha256": "83a958963eb2d76291f56337e7704accf39a1d924241fc44de116ac2a90f28a8",
   "readOnlyRpcCalls": [
     "/rest/v1/rpc/academy_visible_people"
   ],

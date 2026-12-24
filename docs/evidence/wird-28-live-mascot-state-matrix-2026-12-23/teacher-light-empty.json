@@ -15,7 +15,7 @@
     "httpStatus": 200
   },
   "screenshot": "teacher-light-empty-390.png",
-  "screenshotSha256": "f183e4fc484d8712cb0a2c940725d9806ce84a95720b09c6b03c9c8b8edb0b3a",
+  "screenshotSha256": "b91276c5088f4981e4eb885ed40f7f9797115dfb626630b03aff0e816e33d615",
   "readOnlyRpcCalls": [
     "/rest/v1/rpc/academy_visible_people"
   ],
