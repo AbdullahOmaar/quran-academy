@@ -148,7 +148,7 @@ async function captureOpenDrawer(page, role, viewport) {
           uploadAttempted: false, productionWrites: 0, productionDeletes: 0
         };
         evidence.push(avatarEvidence);
-        fs.writeFileSync(path.join(output, avatarScreenshot.replace('.png', '.json')), JSON.stringify(avatarEvidence, null, 2) + '\\n');
+        fs.writeFileSync(path.join(output, avatarScreenshot.replace('.png', '.json')), JSON.stringify(avatarEvidence, null, 2) + '\n');
         console.log('LIVE AVATAR PICKER CANCEL ' + JSON.stringify(avatarEvidence));
       }
       const themeControl = drawer.locator('.theme-mode-control');
