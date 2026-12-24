@@ -387,7 +387,7 @@ test('WIRD-22 teacher availability proof is authenticated and strictly read-only
  assert.match(availabilityProof,/authSessionPersistence/);
 
  assert.match(availabilityProof,/CF_PAGES_COMMIT_SHA/);
- assert.match(availabilityProof,/\/rest\/v1\/teacher_availability/);
+ assert.match(availabilityProof,/pathname\.endsWith\('\/teacher_availability'\)/);
  assert.match(availabilityProof,/localDraftChanged:true/);
  assert.match(availabilityProof,/routeRemountRestoredBaseline:true/);
  assert.match(availabilityProof,/waitForAvailability\(\{requireFreshRead:false\}\)/);
