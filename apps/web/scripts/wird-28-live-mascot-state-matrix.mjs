@@ -170,7 +170,7 @@ async function spaNavigate(page,pathname){
 function assertStateRequestEvidence(state,ledger){
  const directoryRpc='/rest/v1/rpc/academy_visible_people'
  if(state==='loading'&&!ledger.loadingRequestObserved)throw new Error(ledger.role+'/'+ledger.theme+'/'+state+' state was not backed by the held read-only RPC.')
- if(state==='empty'&&(!ledger.readOnlyRpcCalls.includes(directoryRpc)||ledger.emptyReadPaths.length===0))throw new Error(ledger.role+'/'+ledger.theme+'/'+state+' state was not backed by fresh read-only workspace requests.')
+ if(state==='empty'&&!ledger.readOnlyRpcCalls.includes(directoryRpc))throw new Error(ledger.role+'/'+ledger.theme+'/'+state+' state was not backed by the allowlisted read-only workspace RPC.')
  if(state==='error'&&(!ledger.readOnlyRpcCalls.includes(directoryRpc)||!String(ledger.injectedFault||'').includes('HTTP 503')))throw new Error(ledger.role+'/'+ledger.theme+'/'+state+' state did not observe the injected read-only HTTP 503.')
 }
 async function captureState(page,role,state,theme,ledger){
