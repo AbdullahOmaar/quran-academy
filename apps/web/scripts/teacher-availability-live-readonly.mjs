@@ -13,7 +13,7 @@ fs.mkdirSync(output,{recursive:true});
 if(!/^[0-9a-f]{40}$/i.test(expectedSha))throw new Error('WIRD-22 requires the exact expected production commit SHA.');
 if(!email||!password)throw new Error('WIRD-22 requires the existing owner-managed teacher login secrets; values are never printed.');
 
-const evidence={origin,expectedSha,authenticatedRole:'teacher',viewports:[],writeRequests:[],pageErrors:[],status:'running'};
+const evidence={origin,expectedSha,authenticatedRole:'teacher',navigationPath:'teacher home -> full schedule -> manage weekly availability',viewports:[],writeRequests:[],pageErrors:[],status:'running'};
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});
 const page=await context.newPage();
@@ -95,9 +95,14 @@ async function inspectGeometry(width){
 }
 async function exerciseViewport(width,height,label){
  await page.setViewportSize({width,height});
+ const response=await page.goto(origin+'/teacher',{waitUntil:'domcontentloaded'});
+ if(!response?.ok())throw new Error('Live teacher home route returned HTTP '+response?.status());
+ await page.locator('.teacher-today-card .compact-card-head button').waitFor({state:'visible',timeout:30000});
+ await page.locator('.teacher-today-card .compact-card-head button').click();
+ await page.locator('.teacher-availability-link').waitFor({state:'visible',timeout:30000});
+ await page.locator('.teacher-availability-link').click();
+ await page.waitForFunction(()=>new URL(location.href).searchParams.get('tab')==='availability',null,{timeout:10000});
  const beforeReadCount=availabilityReads.length;
- const response=await page.goto(origin+'/teacher?tab=availability',{waitUntil:'domcontentloaded'});
- if(!response?.ok())throw new Error('Live teacher availability route returned HTTP '+response?.status());
  const availabilityState=await waitForAvailability();
  if(availabilityState.ownerBlocked){
   const geometry=await inspectComingSoonGeometry(width);
@@ -196,7 +201,16 @@ try{
 }catch(error){
  evidence.status='failed_or_blocked';
  evidence.error=String(error?.message||error);
+ evidence.diagnostics=await page.evaluate(()=>({
+  href:location.href,title:document.title,
+  availabilityPageCount:document.querySelectorAll('.teacher-availability-page').length,
+  comingSoonCount:document.querySelectorAll('.teacher-availability-coming-soon').length,
+  availabilityLinkCount:document.querySelectorAll('.teacher-availability-link').length,
+  teacherTodayCardCount:document.querySelectorAll('.teacher-today-card').length,
+  headingTexts:Array.from(document.querySelectorAll('h1,h2')).map(node=>(node.innerText||'').trim()).filter(Boolean).slice(0,8)
+ })).catch(()=>null);
  evidence.writeCount=evidence.writeRequests.length;
+ await page.screenshot({path:path.join(output,'failure-state.png'),fullPage:false}).catch(()=>{});
  fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(evidence,null,2));
  throw error;
 }finally{
