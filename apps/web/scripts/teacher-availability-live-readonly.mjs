@@ -236,14 +236,23 @@ try{
  const auth=await authResponse.json();
  if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==email.toLowerCase())throw new Error('Authenticated identity did not match the configured teacher test account.');
  evidence.authenticatedIdentityMatched=true;
- await page.waitForURL(url=>url.pathname==='/teacher'||url.pathname.startsWith('/teacher/'),{timeout:60000});
- await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:20000});
+ evidence.linkageVerification=await verifyTeacherAccountLinkage(authResponse,auth);
+ let postAuthRouteAvailable=false;
+ try{
+  await page.waitForURL(url=>url.pathname==='/teacher'||url.pathname.startsWith('/teacher/'),{timeout:60000});
+  await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:20000});
+  postAuthRouteAvailable=true;
+ }catch(routeError){
+  const loginVisible=await page.locator('.login-card').isVisible().catch(()=>false);
+  if(!loginVisible||evidence.linkageVerification.status==='linked_teacher_account_verified')throw routeError;
+  evidence.postAuthRouteRedirectedToLogin=true;
+ }
  evidence.authSessionPersistence=await page.evaluate(expectedUserId=>{
   const keys=Object.keys(localStorage).filter(key=>key.startsWith('sb-')&&key.endsWith('-auth-token'));
   const sessions=keys.map(key=>{try{return JSON.parse(localStorage.getItem(key)||'{}')}catch{return {}}});
   return {storageKeyCount:keys.length,accessTokenPresent:sessions.some(session=>Boolean(session.access_token)),userMatches:sessions.some(session=>session.user?.id===expectedUserId)};
  },auth.user.id);
- evidence.linkageVerification=await verifyTeacherAccountLinkage(authResponse,auth);
+ evidence.postAuthRouteAvailable=postAuthRouteAvailable;
 
  const firstViewport=await exerciseViewport(390,844,'390');
  if(firstViewport?.ownerBlocked){
