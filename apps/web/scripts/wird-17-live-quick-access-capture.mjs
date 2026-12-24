@@ -24,7 +24,7 @@ await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
 await page.evaluate(() => localStorage.setItem('ward-theme-v1', 'dark'));
 await page.reload({ waitUntil: 'domcontentloaded' });
 await page.locator('.login-card').waitFor({ state: 'visible', timeout: 20000 });
-await page.locator('.demo-access button').filter({ hasText: 'المعلم' }).first().click();
+await page.locator('button[aria-label*="دخول سريع كـ المعلم"],button[aria-label*="Quick sign in as Teacher"]').first().click();
 await page.waitForURL(url => url.pathname === '/teacher' || url.pathname.startsWith('/teacher/'), { timeout: 60000 });
 await page.locator('.app-shell').waitFor({ state: 'visible', timeout: 20000 });
 await page.evaluate(() => {
