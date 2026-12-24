@@ -15,6 +15,8 @@ const roles=['student','teacher','admin']
 const themes=['light','dark']
 const states=['loading','empty','error']
 const readOnlyRpcPaths=new Set(['/rest/v1/rpc/academy_visible_people','/rest/v1/rpc/halaqa_learning_progress'])
+const emptyWorkspaceReadTables=new Set(['academies','halaqat','enrollments','sessions','attendance','learning_records','recitation_assessments','teacher_reviews','postponement_requests'])
+const identityReadTables=new Set(['profiles','academy_memberships','students','teachers'])
 const credentials=Object.fromEntries(roles.map(role=>[role,{email:process.env['LIVE_DEMO_'+role.toUpperCase()+'_EMAIL']?.trim(),password:process.env['LIVE_DEMO_'+role.toUpperCase()+'_PASSWORD']}]))
 const missing=roles.flatMap(role=>['email','password'].filter(key=>!credentials[role][key]).map(key=>'LIVE_DEMO_'+role.toUpperCase()+'_'+key.toUpperCase()))
 if(missing.length)throw new Error('Missing owner-managed role secrets: '+missing.join(', '))
@@ -117,9 +119,10 @@ function routeHandler(page,state,ledger){
    return
   }
   if(method==='GET'&&pathname.startsWith('/rest/v1/')){
-   if(state==='empty'){
+   const table=pathname.slice('/rest/v1/'.length).split('/')[0]
+   if(state==='empty'&&emptyWorkspaceReadTables.has(table)){
     ledger.emptyReadPaths.push(pathname)
-    if(pathname.endsWith('/academies')){
+    if(table==='academies'){
      await route.fulfill({status:200,contentType:'application/json',headers:{'content-range':'0-0/1'},body:JSON.stringify({timezone:'Africa/Cairo'})})
     }else{
      await route.fulfill({status:200,contentType:'application/json',headers:{'content-range':'0-0/0'},body:'[]'})
