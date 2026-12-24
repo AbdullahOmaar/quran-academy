@@ -16,12 +16,18 @@ if(!/^[0-9a-f]{40}$/i.test(expectedSha))throw new Error('WIRD-22 requires the ex
 if(!email||!password)throw new Error('WIRD-22 requires the existing owner-managed teacher login secrets; values are never printed.');
 if(!/^[0-9a-f-]{36}$/i.test(academyId))throw new Error('WIRD-22 requires the configured academy UUID for read-only membership verification.');
 
-const evidence={origin,expectedSha,authenticatedRole:'teacher_test_login',authenticatedIdentityMatched:false,teacherRouteAuthorized:false,navigationPath:'teacher login -> teacher home -> full schedule -> manage weekly availability',viewports:[],writeRequests:[],pageErrors:[],linkageReads:[],linkageVerification:null,authSessionPersistence:null,supabaseAvailabilityRequests:[],supabaseAvailabilityResponses:[],status:'running'};
+const evidence={origin,expectedSha,authenticatedRole:'teacher_test_login',authenticatedIdentityMatched:false,teacherRouteAuthorized:false,navigationPath:'teacher login -> teacher home -> full schedule -> manage weekly availability',viewports:[],writeRequests:[],pageErrors:[],linkageReads:[],linkageVerification:null,authSessionPersistence:null,supabaseAvailabilityRequests:[],supabaseAvailabilityResponses:[],sdkStages:[],status:'running'};
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});
 const page=await context.newPage();
 page.setDefaultTimeout(15000);
 page.setDefaultNavigationTimeout(30000);
+page.on('wird22:teacher-availability-stage',event=>{
+ const detail=event.detail||{};
+ if(['sdk-session','auth-get-user','membership-read','teacher-profile-read','availability-read'].includes(detail.stage)){
+  evidence.sdkStages.push({stage:detail.stage,status:detail.status,at:detail.at,durationMs:detail.durationMs??null,error:detail.error??null});
+ }
+});
 const availabilityReads=[];
 page.on('response',response=>{
  let url;try{url=new URL(response.url())}catch{return}

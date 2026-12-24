@@ -384,6 +384,18 @@ test('teacher availability waits for the restored Supabase SDK session before pr
  assert.ok(context.indexOf('await waitForAcademyAuthSession()')<context.indexOf('supabase.auth.getUser()'),'session restoration must precede getUser and the private table reads');
 });
 
+test('WIRD-22 SDK stage diagnostics cover every read-only boundary and are persisted in the artifact',()=>{
+ const stages=['sdk-session','auth-get-user','membership-read','teacher-profile-read','availability-read'];
+ for(const stage of stages) assert.ok(teacherAvailability.includes("'"+stage+"'"),'missing SDK diagnostic stage '+stage);
+ assert.match(teacherAvailability,/wird22:teacher-availability-stage/);
+ assert.match(teacherAvailability,/status: 'started'/);
+ assert.match(teacherAvailability,/status: 'succeeded'/);
+ assert.match(teacherAvailability,/status: 'failed'/);
+ assert.match(availabilityProof,/sdkStages:\[\]/);
+ assert.match(availabilityProof,/wird22:teacher-availability-stage/);
+ assert.match(availabilityProof,/evidence\.sdkStages\.push/);
+});
+
 const availabilityProof=readFileSync(new URL('./teacher-availability-live-readonly.mjs',import.meta.url),'utf8');
 const wird17Proof=readFileSync(new URL('./wird-17-live-quick-access-capture.mjs',import.meta.url),'utf8');
 test('WIRD-22 teacher availability proof is authenticated and strictly read-only',()=>{
