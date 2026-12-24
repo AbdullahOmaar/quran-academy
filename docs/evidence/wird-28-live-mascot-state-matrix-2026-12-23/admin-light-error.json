@@ -1,0 +1,27 @@
+{
+  "role": "admin",
+  "theme": "light",
+  "state": "error",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "route": "/admin",
+  "mascot": {
+    "label": "شخصية وِرد تنبّه إلى تعذّر إتمام الخطوة",
+    "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-2-C2ybG-zT.webp",
+    "width": 60,
+    "height": 112,
+    "httpStatus": 200
+  },
+  "screenshot": "admin-light-error-390.png",
+  "screenshotSha256": "426c9e8837070a2c9dd8992bef56c35d2124086194755c7216520e58460495fd",
+  "readOnlyRpcCalls": [
+    "/rest/v1/rpc/academy_visible_people"
+  ],
+  "emptyReadPaths": [],
+  "loadingRequestObserved": false,
+  "injectedFault": "controlled HTTP 503 for read-only academy_visible_people RPC",
+  "injectedResponse": null,
+  "blockedMutations": []
+}

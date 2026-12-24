@@ -1,0 +1,27 @@
+{
+  "role": "teacher",
+  "theme": "dark",
+  "state": "loading",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "route": "/teacher",
+  "mascot": {
+    "label": "شخصية وِرد تفكر أثناء التحميل",
+    "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
+    "width": 58,
+    "height": 106,
+    "httpStatus": 200
+  },
+  "screenshot": "teacher-dark-loading-390.png",
+  "screenshotSha256": "9aa652b0ca5c79519fbea87307eed818c549c7135304760d45eb1cc85da29679",
+  "readOnlyRpcCalls": [
+    "/rest/v1/rpc/academy_visible_people"
+  ],
+  "emptyReadPaths": [],
+  "loadingRequestObserved": true,
+  "injectedFault": null,
+  "injectedResponse": null,
+  "blockedMutations": []
+}

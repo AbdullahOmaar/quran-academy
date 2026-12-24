@@ -1,0 +1,27 @@
+{
+  "role": "admin",
+  "theme": "dark",
+  "state": "loading",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "route": "/admin",
+  "mascot": {
+    "label": "شخصية وِرد تفكر أثناء التحميل",
+    "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
+    "width": 57,
+    "height": 105,
+    "httpStatus": 200
+  },
+  "screenshot": "admin-dark-loading-390.png",
+  "screenshotSha256": "3e55e3ce56a24d00823e291b7e41fb8f00ee9bb14b7f5405d53af55131009e50",
+  "readOnlyRpcCalls": [
+    "/rest/v1/rpc/academy_visible_people"
+  ],
+  "emptyReadPaths": [],
+  "loadingRequestObserved": true,
+  "injectedFault": null,
+  "injectedResponse": null,
+  "blockedMutations": []
+}

@@ -1,0 +1,37 @@
+{
+  "role": "student",
+  "theme": "dark",
+  "state": "empty",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "route": "/student",
+  "mascot": {
+    "label": "شخصية وِرد تستريح حتى يظهر المحتوى",
+    "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
+    "width": 56,
+    "height": 105,
+    "httpStatus": 200
+  },
+  "screenshot": "student-dark-empty-390.png",
+  "screenshotSha256": "075481e170736def497b94651e11d71373b1f167df86e0733f53fbce777cc2e6",
+  "readOnlyRpcCalls": [
+    "/rest/v1/rpc/academy_visible_people"
+  ],
+  "emptyReadPaths": [
+    "/rest/v1/halaqat",
+    "/rest/v1/enrollments",
+    "/rest/v1/sessions",
+    "/rest/v1/attendance",
+    "/rest/v1/learning_records",
+    "/rest/v1/recitation_assessments",
+    "/rest/v1/teacher_reviews",
+    "/rest/v1/postponement_requests",
+    "/rest/v1/academies"
+  ],
+  "loadingRequestObserved": false,
+  "injectedFault": null,
+  "injectedResponse": "empty array for read-only academy_visible_people RPC",
+  "blockedMutations": []
+}
