@@ -126,3 +126,18 @@ Artifact المقارنة: `17615818471`، run `51222370133`. مصدر وِرد 
 - الأسعار والباقات تظل ديناميكية من الأدمن.
 - PR #200 لم يُلمس.
 - لا يبدأ تطوير UI/UX قبل اعتماد المالك لمراجعة نُسك.
+
+
+
+## ملحق قراءة ما بعد #372 — 2026-12-24
+
+- PR #372 مدمج على `4c2cde60b0c6695a8adde42f0c655b39beeeb7d7` ونشر Cloudflare Pages production `7b14eafd-12a1-4843-be5c-24d6a5b30a48` نجح بكل المراحل.
+- TypeScript build `51635337733` وlive-filled-demo `51635374922` وpostdeploy live-production-qa `51636006433` انتهت SUCCESS.
+- WIRD-28: أضيفت 36 لقطة على 390/1440؛ loading/error client-side read-only fault injection، لذلك #28 PARTIAL.
+- Bottom Sheets: نجاح أدوار الطالب/المعلم/الأدمن عند 390/1440؛ شريط التنقل يبقى ظاهرًا والتمرير داخلي.
+- Public plans: قراءة الباقات نجحت؛ تحرير الأسعار `owner_blocked_owner_financial_scope` ولم يتغير أي سعر/باقة/اشتراك.
+- #18: تأجيل الحصة `BLOCKED-OWNER` قبل التفاعل لأن `LIVE_DEMO_ALLOW_PRODUCTION_WRITES` و`LIVE_DEMO_POSTPONEMENT_SESSION_ID` غير موجودين؛ لا سجل غير صفري مثبت، ولا كتابة.
+- #14/#17/#28 تبقى PARTIAL؛ مزامنة المصحف بين حسابين محجوبة بغياب `LIVE_DEMO_MUSHAF_SESSION_ID`.
+- نُسك يبقى `not_signed_off` لأن المرجع صور متجر رسمية وليس raw in-app captures.
+- الخريطة لا تتغير: **18 مثبتة / 8 جزئية / 3 محجوبة**. #10/#11/#18 تظل جزئية؛ لا تغيير لـ#22 أو #200.
+- القراءة التفصيلية والأرتيفاكتات: [post-372-readback-2026-12-24.md](post-372-readback-2026-12-24.md).
