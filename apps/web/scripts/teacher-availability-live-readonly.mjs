@@ -178,7 +178,7 @@ try{
   await page.screenshot({path:path.join(output,'availability-1440-coming-soon-owner-blocked.png'),fullPage:false});
   evidence.viewports.push({label:'1440',width:1440,height:1000,editorVisible:false,comingSoonVisible:true,comingSoonText:'Coming soon with a connected account',availabilityGetCount:availabilityReads.length,geometry});
   evidence.status='owner_blocked_missing_linked_teacher_account';
-  evidence.ownerBlocker='The authenticated LIVE_DEMO_TEACHER account renders the existing connected-account coming-soon state; an owner-provided teacher account linked to an active academy teacher profile is required for the read-only editor interaction.';
+  evidence.ownerBlocker='The authenticated LIVE_DEMO_TEACHER account renders the existing 'Coming soon with a connected account' gate; the owner must provide a teacher account connected to the academy auth identity/profile before the read-only editor interaction can be proven.';
   evidence.writeCount=evidence.writeRequests.length;
   if(evidence.writeCount)throw new Error('WIRD-22 owner-blocked path observed a production availability write request.');
   if(evidence.pageErrors.length)throw new Error('WIRD-22 observed browser runtime errors: '+JSON.stringify(evidence.pageErrors));
