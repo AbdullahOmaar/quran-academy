@@ -88,7 +88,8 @@ async function exerciseViewport(width,height,label){
  if(await timeInputs.count()!==2)throw new Error('Temporary local availability window did not expose start/end time controls.');
  await timeInputs.nth(1).fill('17:15');
  const edited=await readSlots();
- if(edited.length!==baseline.length+1||edited.at(-1)?.end!=='17:15')throw new Error('Temporary local edit was not reflected in the UI draft: '+JSON.stringify({baselineCount:baseline.length,editedCount:edited.length}));
+ const temporaryEnd=await timeInputs.nth(1).inputValue();
+ if(edited.length!==baseline.length+1||temporaryEnd!=='17:15')throw new Error('Temporary local edit was not reflected in the UI draft: '+JSON.stringify({baselineCount:baseline.length,editedCount:edited.length,temporaryEnd}));
  const editedFingerprint=fingerprint(edited);
  if(editedFingerprint===baselineFingerprint)throw new Error('Temporary local edit did not differ from the persisted baseline.');
  const beforeReloadGeometry=await inspectGeometry(width);
