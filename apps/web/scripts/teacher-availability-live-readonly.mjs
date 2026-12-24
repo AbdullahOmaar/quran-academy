@@ -8,12 +8,15 @@ const origin=(process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev')
 const expectedSha=(process.env.CF_PAGES_COMMIT_SHA||'').trim();
 const email=(process.env.LIVE_DEMO_TEACHER_EMAIL||'').trim();
 const password=process.env.LIVE_DEMO_TEACHER_PASSWORD||'';
+const academyId=(process.env.LIVE_DEMO_ACADEMY_ID||'').trim();
+const schema=(process.env.LIVE_DEMO_DB_SCHEMA||'quran_academy').trim();
 const output=path.resolve('artifacts/wird-22-teacher-availability-readonly');
 fs.mkdirSync(output,{recursive:true});
 if(!/^[0-9a-f]{40}$/i.test(expectedSha))throw new Error('WIRD-22 requires the exact expected production commit SHA.');
 if(!email||!password)throw new Error('WIRD-22 requires the existing owner-managed teacher login secrets; values are never printed.');
+if(!/^[0-9a-f-]{36}$/i.test(academyId))throw new Error('WIRD-22 requires the configured academy UUID for read-only membership verification.');
 
-const evidence={origin,expectedSha,authenticatedRole:'teacher_test_login',authenticatedIdentityMatched:false,teacherRouteAuthorized:false,navigationPath:'teacher login -> teacher home -> full schedule -> manage weekly availability',viewports:[],writeRequests:[],pageErrors:[],status:'running'};
+const evidence={origin,expectedSha,authenticatedRole:'teacher_test_login',authenticatedIdentityMatched:false,teacherRouteAuthorized:false,navigationPath:'teacher login -> teacher home -> full schedule -> manage weekly availability',viewports:[],writeRequests:[],pageErrors:[],linkageReads:[],linkageVerification:null,authSessionPersistence:null,status:'running'};
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});
 const page=await context.newPage();
@@ -35,12 +38,45 @@ page.on('request',request=>{
 page.on('pageerror',error=>evidence.pageErrors.push(String(error.message||error)));
 
 function fingerprint(value){return createHash('sha256').update(JSON.stringify(value)).digest('hex')}
+async function readLinkageRows(supabaseOrigin,apiKey,accessToken,table,columns,filters){
+ const url=new URL('/rest/v1/'+table,supabaseOrigin);
+ url.searchParams.set('select',columns);
+ for(const [key,value] of Object.entries(filters))url.searchParams.set(key,'eq.'+String(value));
+ const response=await fetch(url,{method:'GET',headers:{apikey:apiKey,Authorization:'Bearer '+accessToken,Accept:'application/json','Accept-Profile':schema}});
+ const rows=await response.json().catch(()=>null);
+ evidence.linkageReads.push({table,method:'GET',status:response.status,rowCount:Array.isArray(rows)?rows.length:null});
+ if(!response.ok||!Array.isArray(rows))throw new Error('WIRD-22 read-only '+table+' query failed with HTTP '+response.status+'.');
+ return rows;
+}
+async function verifyTeacherAccountLinkage(authResponse,auth){
+ const headers=await authResponse.request().allHeaders();
+ const apiKey=headers.apikey||headers['Apikey'];
+ if(!apiKey||!auth?.access_token||!auth?.user?.id)throw new Error('WIRD-22 could not obtain the authenticated read-only query context.');
+ const supabaseOrigin=new URL(authResponse.url()).origin;
+ const [profiles,memberships]=await Promise.all([
+  readLinkageRows(supabaseOrigin,apiKey,auth.access_token,'profiles','id,full_name',{id:auth.user.id}),
+  readLinkageRows(supabaseOrigin,apiKey,auth.access_token,'academy_memberships','id,role,is_active',{academy_id:academyId,user_id:auth.user.id})
+ ]);
+ const profilePresent=profiles.length===1&&Boolean(String(profiles[0]?.full_name||'').trim());
+ const active=memberships.filter(row=>row.is_active===true);
+ let result={profilePresent,membershipRows:memberships.length,activeMembershipRows:active.length,membershipRole:active.length===1?active[0].role:null,teacherProfileRows:0,teacherProfilePresent:false};
+ if(!profilePresent)return {...result,status:'missing_profile'};
+ if(active.length===0)return {...result,status:memberships.length?'inactive_membership':'missing_active_membership'};
+ if(active.length>1)return {...result,status:'multiple_active_memberships'};
+ if(active[0].role!=='teacher')return {...result,status:'membership_role_mismatch'};
+ const teachers=await readLinkageRows(supabaseOrigin,apiKey,auth.access_token,'teachers','id',{academy_id:academyId,membership_id:active[0].id});
+ result={...result,teacherProfileRows:teachers.length,teacherProfilePresent:teachers.length===1};
+ if(teachers.length===0)return {...result,status:'missing_teacher_profile'};
+ if(teachers.length>1)return {...result,status:'multiple_teacher_profiles'};
+ return {...result,status:'linked_teacher_account_verified'};
+}
 async function waitForAvailability(){
  const surface=page.locator('.teacher-availability-page, .teacher-availability-coming-soon').first();
  await surface.waitFor({state:'visible',timeout:30000});
  const comingSoon=page.locator('.teacher-availability-coming-soon');
  if(await comingSoon.isVisible().catch(()=>false)){
-  return {ownerBlocked:true,text:(await comingSoon.innerText()).trim()};
+  if(evidence.linkageVerification?.status==='linked_teacher_account_verified')throw new Error('WIRD-22 active teacher membership and teacher profile are present, but the availability editor still renders Coming soon.');
+  return {ownerBlocked:true,kind:'coming_soon',reason:'The authenticated identity has no complete active teacher membership/profile: '+(evidence.linkageVerification?.status||'unverified')};
  }
  await page.waitForFunction(()=>{
   const root=document.querySelector('.teacher-availability-page');
@@ -115,7 +151,8 @@ async function exerciseViewport(width,height,label){
  const routePath=new URL(page.url()).pathname;
  const loginVisible=await page.locator('.login-card').isVisible().catch(()=>false);
  if(routePath==='/login'&&loginVisible){
-  const reason='The configured teacher test identity authenticated successfully, but opening /teacher redirected back to /login; the identity is not linked to an active authorized teacher profile.';
+  if(evidence.linkageVerification?.status==='linked_teacher_account_verified')throw new Error('WIRD-22 active teacher membership and teacher profile are present, but /teacher redirected to /login after reload.');
+  const reason='Auth accepted the configured test identity, but the read-only academy linkage check returned '+(evidence.linkageVerification?.status||'unverified')+'; /teacher redirected back to /login.';
   const geometry=await inspectLoginRedirectGeometry(width);
   await page.screenshot({path:path.join(output,'availability-'+label+'-login-redirect-owner-blocked.png'),fullPage:false});
   evidence.viewports.push({label,width,height,teacherRouteAuthorized:false,loginRedirect:true,loginCardVisible:true,reason,geometry});
@@ -201,6 +238,12 @@ try{
  evidence.authenticatedIdentityMatched=true;
  await page.waitForURL(url=>url.pathname==='/teacher'||url.pathname.startsWith('/teacher/'),{timeout:60000});
  await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:20000});
+ evidence.authSessionPersistence=await page.evaluate(expectedUserId=>{
+  const keys=Object.keys(localStorage).filter(key=>key.startsWith('sb-')&&key.endsWith('-auth-token'));
+  const sessions=keys.map(key=>{try{return JSON.parse(localStorage.getItem(key)||'{}')}catch{return {}}});
+  return {storageKeyCount:keys.length,accessTokenPresent:sessions.some(session=>Boolean(session.access_token)),userMatches:sessions.some(session=>session.user?.id===expectedUserId)};
+ },auth.user.id);
+ evidence.linkageVerification=await verifyTeacherAccountLinkage(authResponse,auth);
 
  const firstViewport=await exerciseViewport(390,844,'390');
  if(firstViewport?.ownerBlocked){
