@@ -46,9 +46,9 @@ test('WIRD-14 fixture is local-only and cannot write or delete production data',
 })
 
 test('WIRD-14 archive automation is removed and WIRD-28 remains live-QA allowlisted',()=>{
- assert.doesNotMatch(tsWorkflow,/archive-wird14-evidence|contents:\\s*write|git push origin/)
- assert.doesNotMatch(tsWorkflow,/evidence\\/wird-14-matrix-and-ci-archive-hardening-2026-12-23/)
- assert.doesNotMatch(liveQaWorkflow,/evidence\\/wird-14-matrix-and-ci-archive-hardening-2026-12-23/)
+ assert.doesNotMatch(tsWorkflow,/archive-wird14-evidence|contents:\s*write|git push origin/)
+ assert.doesNotMatch(tsWorkflow,/evidence\/wird-14-matrix-and-ci-archive-hardening-2026-12-23/)
+ assert.doesNotMatch(liveQaWorkflow,/evidence\/wird-14-matrix-and-ci-archive-hardening-2026-12-23/)
  assert.ok(liveQaWorkflow.includes('evidence/wird-28-live-mascot-states-2026-12-23'))
  assert.doesNotMatch(liveQaWorkflow,/archive-wird14-evidence/)
 })
