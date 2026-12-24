@@ -41,7 +41,7 @@ const rows = await page.locator('.calendar-event[data-session-id]').evaluateAll(
     return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
   })
   .map(element => ({ id: element.getAttribute('data-session-id'), text: (element.innerText || '').trim() })));
-const realRows = rows.filter(row => !/(^|\\b)DEMO(\\b|$)|جلسة عرض|حصة تجريبية/i.test(row.text));
+const realRows = rows.filter(row => !/(^|\b)DEMO(\b|$)|جلسة عرض|حصة تجريبية/i.test(row.text));
 
 await page.screenshot({ path: path.join(output, 'teacher-calendar-390.png'), fullPage: true });
 
