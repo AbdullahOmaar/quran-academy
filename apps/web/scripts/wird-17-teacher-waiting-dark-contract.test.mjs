@@ -37,8 +37,8 @@ test('WIRD-17 evidence covers Arabic and English dark state at 390 and 1440 with
 });
 
 test('WIRD-17 is committed and the general build workflow has no repository writer',()=>{
- assert.match(workflow,/build:\\n\\s*runs-on: ubuntu-24.04/)
- assert.match(workflow,/build:[\\s\\S]*?permissions:\\n\\s+contents:\\s+read/)
- assert.doesNotMatch(workflow,/contents:\\s+write|github\\.head_ref|git push origin|archive-wird14-evidence/)
- assert.match(workflow,/Capture WIRD-14 learning loading\\/empty\\/error matrix at 390px/)
+ assert.match(workflow,/build:\n\s*runs-on: ubuntu-24.04/)
+ assert.match(workflow,/build:[\s\S]*?permissions:\n\s+contents:\s+read/)
+ assert.doesNotMatch(workflow,/contents:\s+write|github\.head_ref|git push origin|archive-wird14-evidence/)
+ assert.match(workflow,/Capture WIRD-14 learning loading\/empty\/error matrix at 390px/)
 })
