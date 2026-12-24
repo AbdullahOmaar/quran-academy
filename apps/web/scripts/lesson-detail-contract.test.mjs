@@ -424,6 +424,16 @@ test('WIRD-22 teacher availability proof is authenticated and strictly read-only
  assert.match(availabilityProof,/\.teacher-availability-coming-soon/);
  assert.match(availabilityProof,/!\['GET','HEAD','OPTIONS'\]\.includes\(method\)/);
  assert.ok(availabilityProof.includes('evidence.writeRequests.push'));
+ const previewBuildIndex=liveProofWorkflow.indexOf('name: Build PR preview for candidate live role proofs');
+ const candidateWird22Index=liveProofWorkflow.indexOf('name: Verify WIRD-22 against candidate PR preview without saving');
+ const postDeployWird22Index=liveProofWorkflow.indexOf('name: Capture WIRD-22 read-only teacher availability after production deployment');
+ assert.ok(previewBuildIndex>=0&&candidateWird22Index>previewBuildIndex,'pre-merge WIRD-22 must run after the PR preview is built');
+ assert.ok(postDeployWird22Index>candidateWird22Index,'the production WIRD-22 check remains a separate post-deploy proof');
+ const candidateWird22=liveProofWorkflow.slice(candidateWird22Index,postDeployWird22Index);
+ assert.match(candidateWird22,/LIVE_VISUAL_BASE_URL: http:\/\/127\.0\.0\.1:4173/);
+ assert.match(candidateWird22,/CF_PAGES_COMMIT_SHA: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/);
+ assert.match(candidateWird22,/LIVE_DEMO_TEACHER_EMAIL/);
+ assert.match(candidateWird22,/teacher-availability-live-readonly\.mjs/);
  assert.ok(!availabilityProof.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
  assert.ok(!availabilityProof.includes("await page.locator('button[type=submit]').click"));
 });
