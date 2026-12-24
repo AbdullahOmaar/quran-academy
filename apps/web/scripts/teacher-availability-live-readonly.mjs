@@ -304,6 +304,7 @@ try{
   if(evidence.pageErrors.length)throw new Error('WIRD-22 observed browser runtime errors: '+JSON.stringify(evidence.pageErrors));
   evidence.writeCount=0;
   evidence.status='passed_live_read_only';
+  evidence.sdkStages=await page.evaluate(()=>window.__wird22TeacherAvailabilityStages||[]).catch(()=>evidence.sdkStages);
   fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(evidence,null,2));
   console.log(JSON.stringify({status:evidence.status,origin:evidence.origin,deployedSha:evidence.deployedSha,bundle:evidence.bundle,viewports:evidence.viewports.map(v=>({label:v.label,baselineWindowCount:v.baselineWindowCount,localDraftChanged:v.localDraftChanged,routeRemountRestoredBaseline:v.routeRemountRestoredBaseline})),writeCount:evidence.writeCount,pageErrors:evidence.pageErrors.length}));
  }
