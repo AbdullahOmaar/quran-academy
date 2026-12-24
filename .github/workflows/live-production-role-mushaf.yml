@@ -132,7 +132,8 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Capture WIRD-28 authenticated live mascot states after production deployment
-        if: github.event_name == 'workflow_run' && steps.batch_mode.outputs.wird28_postdeploy == 'true' && steps.wait_live.outcome == 'success'
+        id: wird28_postdeploy_matrix
+        if: always() && github.event_name == 'workflow_run' && steps.batch_mode.outputs.wird28_postdeploy == 'true' && steps.wait_live.outcome == 'success'
         run: node scripts/wird-28-live-mascot-state-matrix.mjs
         working-directory: apps/web
         env:
@@ -146,7 +147,7 @@ jobs:
           LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
       - name: Upload post-deploy WIRD-28 mascot matrix
-        if: always() && github.event_name == 'workflow_run' && steps.batch_mode.outputs.wird28_postdeploy == 'true'
+        if: always() && github.event_name == 'workflow_run' && steps.wird28_postdeploy_matrix.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: wird28-live-mascot-postdeploy-${{ github.event.workflow_run.head_sha }}
@@ -154,7 +155,8 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Capture WIRD-28 authenticated live mascot states at 390px and 1440px
-        if: github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'evidence/wird-28-live-mascot-states-2026-12-23' || github.event.pull_request.head.ref == 'evidence/wird-14-17-28-nusuk-390-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-28-390-1440-pricing-sheets-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-22-28-readonly-closeout-2026-12-24')
+        id: wird28_live_matrix
+        if: always() && steps.wird28_live_matrix.outcome != 'skipped' && github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'evidence/wird-28-live-mascot-states-2026-12-23' || github.event.pull_request.head.ref == 'evidence/wird-14-17-28-nusuk-390-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-28-390-1440-pricing-sheets-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-22-28-readonly-closeout-2026-12-24')
         run: node scripts/wird-28-live-mascot-state-matrix.mjs
         working-directory: apps/web
         env:
