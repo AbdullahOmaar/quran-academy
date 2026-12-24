@@ -376,6 +376,15 @@ test('teacher calendar is navigation-only and session actions have one canonical
 const availabilityProof=readFileSync(new URL('./teacher-availability-live-readonly.mjs',import.meta.url),'utf8');
 test('WIRD-22 teacher availability proof is authenticated and strictly read-only',()=>{
  assert.match(availabilityProof,/LIVE_DEMO_TEACHER_EMAIL/);
+ assert.match(availabilityProof,/LIVE_DEMO_ACADEMY_ID/);
+ assert.match(availabilityProof,/academy_memberships/);
+ assert.match(availabilityProof,/profiles/);
+ assert.match(availabilityProof,/teachers/);
+ assert.match(availabilityProof,/Accept-Profile/);
+ assert.match(availabilityProof,/method:'GET'/);
+ assert.match(availabilityProof,/linked_teacher_account_verified/);
+ assert.match(availabilityProof,/authSessionPersistence/);
+
  assert.match(availabilityProof,/CF_PAGES_COMMIT_SHA/);
  assert.match(availabilityProof,/\/rest\/v1\/teacher_availability/);
  assert.match(availabilityProof,/localDraftChanged:true/);
