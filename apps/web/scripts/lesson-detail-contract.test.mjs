@@ -226,7 +226,10 @@ test('live production proof runs authenticated evidence against the deployed bas
   assert.ok(liveProofWorkflow.includes('LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev'));
   assert.ok(liveProofWorkflow.includes('VISUAL_BASE_URL: https://wirdacademy.pages.dev'));
   assert.doesNotMatch(liveProofWorkflow,/LIVE_VISUAL_BASE_URL: \$\{\{/);
-  assert.doesNotMatch(liveProofWorkflow,/if:.*steps\.pr_preview\.outcome/);
+  const productionReadinessStart=liveProofWorkflow.indexOf('name: Wait for exact production commit and bundle, capture home and login');
+  const productionReadinessEnd=liveProofWorkflow.indexOf('name: Syntax-check WIRD-22 read-only teacher availability probe');
+  const productionReadiness=liveProofWorkflow.slice(productionReadinessStart,productionReadinessEnd);
+  assert.doesNotMatch(productionReadiness,/steps\.pr_preview\.outcome/,'the production baseline gate must not depend on the later PR preview');
   assert.ok(liveProofWorkflow.includes('cancel-in-progress: false'));
   assert.ok(liveProofWorkflow.includes('VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co'));
   assert.match(liveProofWorkflow,/id: public_plans_cache[\s\S]*?VITE_SUPABASE_PUBLISHABLE_KEY:/);
@@ -428,7 +431,11 @@ test('WIRD-22 teacher availability proof is authenticated and strictly read-only
  const candidateWird22Index=liveProofWorkflow.indexOf('name: Verify WIRD-22 against candidate PR preview without saving');
  const postDeployWird22Index=liveProofWorkflow.indexOf('name: Capture WIRD-22 read-only teacher availability after production deployment');
  assert.ok(previewBuildIndex>=0&&candidateWird22Index>previewBuildIndex,'pre-merge WIRD-22 must run after the PR preview is built');
- assert.ok(postDeployWird22Index>candidateWird22Index,'the production WIRD-22 check remains a separate post-deploy proof');
+ const postDeployWird22End=liveProofWorkflow.indexOf('name: Upload post-deploy WIRD-22 read-only teacher availability evidence',postDeployWird22Index);
+ const postDeployWird22=liveProofWorkflow.slice(postDeployWird22Index,postDeployWird22End);
+ assert.ok(postDeployWird22Index>=0&&postDeployWird22End>postDeployWird22Index,'the production WIRD-22 check remains a separate post-deploy proof');
+ assert.match(postDeployWird22,/github\.event_name == 'workflow_run'/);
+ assert.match(postDeployWird22,/CF_PAGES_COMMIT_SHA: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
  const candidateWird22=liveProofWorkflow.slice(candidateWird22Index,postDeployWird22Index);
  assert.match(candidateWird22,/LIVE_VISUAL_BASE_URL: http:\/\/127\.0\.0\.1:4173/);
  assert.match(candidateWird22,/CF_PAGES_COMMIT_SHA: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/);
