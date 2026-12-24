@@ -3,6 +3,14 @@ import hashlib, json, os, shutil, struct
 from pathlib import Path
 ROOT=Path.cwd(); SOURCE=Path("/tmp/wird-live-source")
 DEST=ROOT/"docs/evidence/wird-14-17-nusuk-390-closeout-2026-12-24"; DEST.mkdir(parents=True,exist_ok=True)
+existing_summary=DEST/"summary.json"
+if existing_summary.is_file():
+ try:
+  existing=json.loads(existing_summary.read_text(encoding="utf-8"))
+  if existing.get("sourceArtifactName") and existing.get("sourceArtifact"):
+   print("Evidence archive already exists with source provenance; preserving first verified capture set.")
+   raise SystemExit(0)
+ except json.JSONDecodeError: pass
 LIVE_SHA="b61213ed9c0c6cfcefb8aaad3da5419584a7627b"; ORIGIN="https://wirdacademy.pages.dev"
 SOURCE_RUN_ID=os.environ.get("SOURCE_RUN_ID","unknown")
 SOURCE_ARTIFACT_ID=os.environ.get("SOURCE_ARTIFACT_ID","unknown")
