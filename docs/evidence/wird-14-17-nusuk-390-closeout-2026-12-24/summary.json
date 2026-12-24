@@ -3,9 +3,9 @@
   "origin": "https://wirdacademy.pages.dev",
   "deployedSha": "b61213ed9c0c6cfcefb8aaad3da5419584a7627b",
   "bundle": "/assets/index-BGMXyEro.js",
-  "workflowRun": "unknown",
-  "sourceArtifact": "unknown",
-  "sourceArtifactName": "live-production-role-mushaf-artifact",
+  "workflowRun": 51566816151,
+  "sourceArtifact": 17760023711,
+  "sourceArtifactName": "live-production-role-mushaf-2202c4822b012df530cdb4554bbdd9eb44d29d7d",
   "viewport": {
     "width": 390,
     "height": 844
