@@ -13,6 +13,7 @@ const recitationForm=readFileSync(new URL('../src/SessionRecitationErrorForm.tsx
 const liveClassProof=readFileSync(new URL('./live-real-class-390.mjs',import.meta.url),'utf8');
 const liveClassTitle=readFileSync(new URL('./live-real-class-title.mjs',import.meta.url),'utf8');
 const liveClassTitleTests=readFileSync(new URL('./live-real-class-title.test.mjs',import.meta.url),'utf8');
+const availabilityProof=readFileSync(new URL('./teacher-availability-live-readonly.mjs',import.meta.url),'utf8');
 const liveLessonAssessmentProof=readFileSync(new URL('./live-lesson-assessment-e2e.mjs',import.meta.url),'utf8');
 const publicSite=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
 const liveHomeProof=readFileSync(new URL('./live-home-390.mjs',import.meta.url),'utf8');
@@ -127,6 +128,19 @@ test('live class title proof compares the customer-visible title while retaining
  assert.match(liveClassTitleTests,/removes only a trailing internal UUID suffix/);
  assert.match(liveClassTitleTests,/preserves ordinary title suffixes that are not UUIDs/);
  assert.match(liveClassTitleTests,/normalizes Arabic and Persian digits/);
+});
+test('WIRD-22 live teacher availability proof is authenticated, interactive and read-only',()=>{
+ assert.match(availabilityProof,/LIVE_DEMO_TEACHER_EMAIL/);
+ assert.match(availabilityProof,/\/rest\/v1\/teacher_availability/);
+ assert.match(availabilityProof,/localDraftChanged:true/);
+ assert.match(availabilityProof,/reloadRestoredBaseline:true/);
+ assert.match(availabilityProof,/await page\.reload/);
+ assert.match(availabilityProof,/writeRequests\.length/);
+ assert.match(availabilityProof,/writeCount=0/);
+ assert.match(liveProofWorkflow,/wird22_readonly=true/);
+ assert.match(liveProofWorkflow,/steps\.batch_mode\.outputs\.wird22_readonly == 'true'/);
+ assert.match(liveProofWorkflow,/teacher-availability-live-readonly\.mjs/);
+ assert.match(liveProofWorkflow,/\[\s*\"\$PR_HEAD_REF\" != \"evidence\/wird-22-availability-class-title-2026-12-24\"\s*\]/);
 });
 test('live WIRD-026 verification waits for its lazy trigger and accepts the approved sheet or crowded-page presentation',()=>{
  assert.match(liveFilledProof,/errorTrigger\.waitFor\(\{state:'visible',timeout:15000\}\)/);
