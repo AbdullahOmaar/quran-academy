@@ -111,6 +111,7 @@ async function exerciseViewport(width,height,label){
  await page.setViewportSize({width,height});
  const response=await page.goto(origin+'/teacher',{waitUntil:'domcontentloaded'});
  if(!response?.ok())throw new Error('Live teacher home route returned HTTP '+response?.status());
+ await page.waitForFunction(()=>location.pathname==='/login'||Boolean(document.querySelector('.teacher-today-card .compact-card-head button')),null,{timeout:30000});
  const routePath=new URL(page.url()).pathname;
  const loginVisible=await page.locator('.login-card').isVisible().catch(()=>false);
  if(routePath==='/login'&&loginVisible){
