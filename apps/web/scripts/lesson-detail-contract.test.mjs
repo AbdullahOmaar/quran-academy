@@ -380,8 +380,8 @@ const teacherAvailability=readFileSync(new URL('../src/lib/teacher-availability.
 test('teacher availability waits for the restored Supabase SDK session before private reads',()=>{
  assert.match(teacherAvailability,/import \{ getClient, readConfig, localized, waitForAcademyAuthSession \} from '\.\/sync'/);
  const context=teacherAvailability.slice(teacherAvailability.indexOf('async function getTeacherAvailabilityContext'),teacherAvailability.indexOf('export async function loadAcademyTeacherAvailability'));
- assert.ok(context.indexOf('await waitForAcademyAuthSession()')>=0,'availability context must wait for SDK session restoration');
- assert.ok(context.indexOf('await waitForAcademyAuthSession()')<context.indexOf('supabase.auth.getUser()'),'session restoration must precede getUser and the private table reads');
+ assert.ok(context.includes("await traceTeacherAvailabilityStage('sdk-session', () => waitForAcademyAuthSession())"),'availability context must trace and await SDK session restoration');
+ assert.ok(context.indexOf("await traceTeacherAvailabilityStage('sdk-session'")<context.indexOf("traceTeacherAvailabilityStage('auth-get-user'"),'session restoration must precede getUser and the private table reads');
 });
 
 test('WIRD-22 SDK stage diagnostics cover every read-only boundary and are persisted in the artifact',()=>{
