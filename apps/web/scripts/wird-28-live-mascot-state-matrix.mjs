@@ -146,15 +146,6 @@ async function waitForReady(page){
   throw new Error('Workspace did not return to ready state: '+safeErrorText(text))
  })
 }
-async function spaNavigate(page,pathname){
- await page.evaluate(path=>{
-  window.history.pushState({},'',path)
-  window.dispatchEvent(new PopStateEvent('popstate',{state:{}}))
- },pathname)
- await page.waitForURL(url=>url.pathname+url.search===pathname,{timeout:15000})
-}
-// Mirrors subscribeWorkspaceRefresh's 2,500ms throttle in src/lib/workspace-refresh.ts.
-const WORKSPACE_REFRESH_THROTTLE_MS=2500
 function createLedger(role,state,theme){
  let release
  let observed
