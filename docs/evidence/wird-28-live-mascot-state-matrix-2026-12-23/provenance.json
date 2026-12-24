@@ -1,0 +1,15 @@
+{
+  "item": 28,
+  "sourceCommit": "fa0dc7a47e436788ee4c05326edf9ec511c620c3",
+  "origin": "https://wirdacademy.pages.dev",
+  "bundle": "/assets/index-BGMXyEro.js",
+  "bundleSha256": "7a35f0f01c003bb62975165716f90f5ece0c1b1494a1c6387d3c0fb03cfae08e",
+  "classification": "live-production-code-with-client-side-read-only-fault-injection; not natural backend data and not owner approval",
+  "productionWrites": 0,
+  "productionDeletes": 0,
+  "visualCaptures": 18,
+  "createdAt": "2026-12-24T09:45:48.198Z",
+  "workflowRunId": "51558149811",
+  "workflowRunAttempt": "1",
+  "prHeadSha": "4e4e24b59c3ddaf32cfae9dec3ae87a1cb1d368d"
+}

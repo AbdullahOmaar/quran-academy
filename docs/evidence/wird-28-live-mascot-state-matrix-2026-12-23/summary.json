@@ -1,0 +1,695 @@
+{
+  "status": "passed",
+  "item": 28,
+  "classification": "live-production-code-with-client-side-read-only-fault-injection; not natural backend data and not owner approval",
+  "production": {
+    "origin": "https://wirdacademy.pages.dev",
+    "sourceCommit": "fa0dc7a47e436788ee4c05326edf9ec511c620c3",
+    "versionHttpStatus": 200,
+    "indexHttpStatus": 200,
+    "bundle": "/assets/index-BGMXyEro.js",
+    "bundleHttpStatus": 200,
+    "bundleSha256": "7a35f0f01c003bb62975165716f90f5ece0c1b1494a1c6387d3c0fb03cfae08e",
+    "checkedAt": "2026-12-24T09:44:15.200Z"
+  },
+  "roles": [
+    "student",
+    "teacher",
+    "admin"
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "states": [
+    "loading",
+    "empty",
+    "error"
+  ],
+  "visualCaptures": 18,
+  "combinations": 18,
+  "productionWrites": 0,
+  "productionDeletes": 0,
+  "readOnlyRpcCalls": [
+    {
+      "role": "student",
+      "state": "loading",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "student",
+      "state": "empty",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "student",
+      "state": "error",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "student",
+      "state": "loading",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "student",
+      "state": "empty",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "student",
+      "state": "error",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "teacher",
+      "state": "loading",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "teacher",
+      "state": "empty",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "teacher",
+      "state": "error",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "teacher",
+      "state": "loading",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "teacher",
+      "state": "empty",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "teacher",
+      "state": "error",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "admin",
+      "state": "loading",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "admin",
+      "state": "empty",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "admin",
+      "state": "error",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "admin",
+      "state": "loading",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "admin",
+      "state": "empty",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    },
+    {
+      "role": "admin",
+      "state": "error",
+      "method": "POST",
+      "path": "/rest/v1/rpc/academy_visible_people"
+    }
+  ],
+  "blockedMutations": [],
+  "pageErrors": [],
+  "results": [
+    {
+      "role": "student",
+      "theme": "light",
+      "state": "loading",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/student",
+      "mascot": {
+        "label": "شخصية وِرد تفكر أثناء التحميل",
+        "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
+        "width": 57,
+        "height": 106,
+        "httpStatus": 200
+      },
+      "screenshot": "student-light-loading-390.png",
+      "screenshotSha256": "7edc0ee5c9c7121278643e27b3faa008ebd7b8e5768bfa6e39babae9eace57a1",
+      "readOnlyRpcCalls": [
+        "/rest/v1/rpc/academy_visible_people"
+      ],
+      "emptyReadPaths": [],
+      "loadingRequestObserved": true,
+      "injectedFault": null,
+      "injectedResponse": null,
+      "blockedMutations": []
+    },
+    {
+      "role": "student",
+      "theme": "light",
+      "state": "empty",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/student",
+      "mascot": {
+        "label": "شخصية وِرد تستريح حتى يظهر المحتوى",
+        "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
+        "width": 56,
+        "height": 105,
+        "httpStatus": 200
+      },
+      "screenshot": "student-light-empty-390.png",
+      "screenshotSha256": "83a958963eb2d76291f56337e7704accf39a1d924241fc44de116ac2a90f28a8",
+      "readOnlyRpcCalls": [
+        "/rest/v1/rpc/academy_visible_people"
+      ],
+      "emptyReadPaths": [
+        "/rest/v1/halaqat",
+        "/rest/v1/enrollments",
+        "/rest/v1/sessions",
+        "/rest/v1/attendance",
+        "/rest/v1/learning_records",
+        "/rest/v1/recitation_assessments",
+        "/rest/v1/teacher_reviews",
+        "/rest/v1/postponement_requests",
+        "/rest/v1/academies"
+      ],
+      "loadingRequestObserved": false,
+      "injectedFault": null,
+      "injectedResponse": "empty array for read-only academy_visible_people RPC",
+      "blockedMutations": []
+    },
+    {
+      "role": "student",
+      "theme": "light",
+      "state": "error",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/student",
+      "mascot": {
+        "label": "شخصية وِرد تنبّه إلى تعذّر إتمام الخطوة",
+        "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-2-C2ybG-zT.webp",
+        "width": 60,
+        "height": 112,
+        "httpStatus": 200
+      },
+      "screenshot": "student-light-error-390.png",
+      "screenshotSha256": "2edb65db224864136f45807903d5808ba191c7ab9ea95eccecf25b45c9734e46",
+      "readOnlyRpcCalls": [
+        "/rest/v1/rpc/academy_visible_people"
+      ],
+      "emptyReadPaths": [],
+      "loadingRequestObserved": false,
+      "injectedFault": "controlled HTTP 503 for read-only academy_visible_people RPC",
+      "injectedResponse": null,
+      "blockedMutations": []
+    },
+    {
+      "role": "student",
+      "theme": "dark",
+      "state": "loading",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/student",
+      "mascot": {
+        "label": "شخصية وِرد تفكر أثناء التحميل",
+        "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
+        "width": 58,
+        "height": 106,
+        "httpStatus": 200
+      },
+      "screenshot": "student-dark-loading-390.png",
+      "screenshotSha256": "347d73563f5dac1fc0057ce73a7076d39e1b4dbc9574c98cb5f09b9aa5b83097",
+      "readOnlyRpcCalls": [
+        "/rest/v1/rpc/academy_visible_people"
+      ],
+      "emptyReadPaths": [],
+      "loadingRequestObserved": true,
+      "injectedFault": null,
+      "injectedResponse": null,
+      "blockedMutations": []
+    },
+    {
+      "role": "student",
+      "theme": "dark",
+      "state": "empty",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/student",
+      "mascot": {
+        "label": "شخصية وِرد تستريح حتى يظهر المحتوى",
+        "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
+        "width": 56,
+        "height": 105,
+        "httpStatus": 200
+      },
+      "screenshot": "student-dark-empty-390.png",
+      "screenshotSha256": "59ea4998bfa20bcba0aea45e943e2c70bce73f114c41ab333528d3fbaaee5167",
+      "readOnlyRpcCalls": [
+        "/rest/v1/rpc/academy_visible_people"
+      ],
+      "emptyReadPaths": [
+        "/rest/v1/halaqat",
+        "/rest/v1/enrollments",
+        "/rest/v1/sessions",
+        "/rest/v1/attendance",
+        "/rest/v1/learning_records",
+        "/rest/v1/recitation_assessments",
+        "/rest/v1/teacher_reviews",
+        "/rest/v1/postponement_requests",
+        "/rest/v1/academies"
+      ],
+      "loadingRequestObserved": false,
+      "injectedFault": null,
+      "injectedResponse": "empty array for read-only academy_visible_people RPC",
+      "blockedMutations": []
+    },
+    {
+      "role": "student",
+      "theme": "dark",
+      "state": "error",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/student",
+      "mascot": {
+        "label": "شخصية وِرد تنبّه إلى تعذّر إتمام الخطوة",
+        "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-2-C2ybG-zT.webp",
+        "width": 60,
+        "height": 112,
+        "httpStatus": 200
+      },
+      "screenshot": "student-dark-error-390.png",
+      "screenshotSha256": "8b505228b1c9d5fc56df7709f767f791a0998a386924b0021f6820422d10f276",
+      "readOnlyRpcCalls": [
+        "/rest/v1/rpc/academy_visible_people"
+      ],
+      "emptyReadPaths": [],
+      "loadingRequestObserved": false,
+      "injectedFault": "controlled HTTP 503 for read-only academy_visible_people RPC",
+      "injectedResponse": null,
+      "blockedMutations": []
+    },
+    {
+      "role": "teacher",
+      "theme": "light",
+      "state": "loading",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/teacher",
+      "mascot": {
+        "label": "شخصية وِرد تفكر أثناء التحميل",
+        "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
+        "width": 57,
+        "height": 106,
+        "httpStatus": 200
+      },
+      "screenshot": "teacher-light-loading-390.png",
+      "screenshotSha256": "8d2523512fb83693f207870a22e0a7bc0dbe094474692f295fe1b21a434aad63",
+      "readOnlyRpcCalls": [
+        "/rest/v1/rpc/academy_visible_people"
+      ],
+      "emptyReadPaths": [],
+      "loadingRequestObserved": true,
+      "injectedFault": null,
+      "injectedResponse": null,
+      "blockedMutations": []
+    },
+    {
+      "role": "teacher",
+      "theme": "light",
+      "state": "empty",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/teacher",
+      "mascot": {
+        "label": "شخصية وِرد تستريح حتى يظهر المحتوى",
+        "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
+        "width": 56,
+        "height": 105,
+        "httpStatus": 200
+      },
+      "screenshot": "teacher-light-empty-390.png",
+      "screenshotSha256": "b91276c5088f4981e4eb885ed40f7f9797115dfb626630b03aff0e816e33d615",
+      "readOnlyRpcCalls": [
+        "/rest/v1/rpc/academy_visible_people"
+      ],
+      "emptyReadPaths": [
+        "/rest/v1/halaqat",
+        "/rest/v1/enrollments",
+        "/rest/v1/sessions",
+        "/rest/v1/attendance",
+        "/rest/v1/learning_records",
+        "/rest/v1/recitation_assessments",
+        "/rest/v1/teacher_reviews",
+        "/rest/v1/postponement_requests",
+        "/rest/v1/academies"
+      ],
+      "loadingRequestObserved": false,
+      "injectedFault": null,
+      "injectedResponse": "empty array for read-only academy_visible_people RPC",
+      "blockedMutations": []
+    },
+    {
+      "role": "teacher",
+      "theme": "light",
+      "state": "error",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/teacher",
+      "mascot": {
+        "label": "شخصية وِرد تنبّه إلى تعذّر إتمام الخطوة",
+        "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-2-C2ybG-zT.webp",
+        "width": 60,
+        "height": 112,
+        "httpStatus": 200
+      },
+      "screenshot": "teacher-light-error-390.png",
+      "screenshotSha256": "cefc06fcd539d7a227bea0b82edf020daa0f27db7fb8de8ea0de359e7297e7a8",
+      "readOnlyRpcCalls": [
+        "/rest/v1/rpc/academy_visible_people"
+      ],
+      "emptyReadPaths": [],
+      "loadingRequestObserved": false,
+      "injectedFault": "controlled HTTP 503 for read-only academy_visible_people RPC",
+      "injectedResponse": null,
+      "blockedMutations": []
+    },
+    {
+      "role": "teacher",
+      "theme": "dark",
+      "state": "loading",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/teacher",
+      "mascot": {
+        "label": "شخصية وِرد تفكر أثناء التحميل",
+        "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
+        "width": 58,
+        "height": 106,
+        "httpStatus": 200
+      },
+      "screenshot": "teacher-dark-loading-390.png",
+      "screenshotSha256": "48793a7226dcabca470de680efb776feef23dccd7bcdffd9998ad2827149500f",
+      "readOnlyRpcCalls": [
+        "/rest/v1/rpc/academy_visible_people"
+      ],
+      "emptyReadPaths": [],
+      "loadingRequestObserved": true,
+      "injectedFault": null,
+      "injectedResponse": null,
+      "blockedMutations": []
+    },
+    {
+      "role": "teacher",
+      "theme": "dark",
+      "state": "empty",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/teacher",
+      "mascot": {
+        "label": "شخصية وِرد تستريح حتى يظهر المحتوى",
+        "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
+        "width": 56,
+        "height": 105,
+        "httpStatus": 200
+      },
+      "screenshot": "teacher-dark-empty-390.png",
+      "screenshotSha256": "e12942c386efdc1177086e4b369a5909b12c62c404a69c94e59d48479bce5e7c",
+      "readOnlyRpcCalls": [
+        "/rest/v1/rpc/academy_visible_people"
+      ],
+      "emptyReadPaths": [
+        "/rest/v1/halaqat",
+        "/rest/v1/enrollments",
+        "/rest/v1/sessions",
+        "/rest/v1/attendance",
+        "/rest/v1/learning_records",
+        "/rest/v1/recitation_assessments",
+        "/rest/v1/teacher_reviews",
+        "/rest/v1/postponement_requests",
+        "/rest/v1/academies"
+      ],
+      "loadingRequestObserved": false,
+      "injectedFault": null,
+      "injectedResponse": "empty array for read-only academy_visible_people RPC",
+      "blockedMutations": []
+    },
+    {
+      "role": "teacher",
+      "theme": "dark",
+      "state": "error",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/teacher",
+      "mascot": {
+        "label": "شخصية وِرد تنبّه إلى تعذّر إتمام الخطوة",
+        "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-2-C2ybG-zT.webp",
+        "width": 60,
+        "height": 112,
+        "httpStatus": 200
+      },
+      "screenshot": "teacher-dark-error-390.png",
+      "screenshotSha256": "b9b48fb589d384f431566a4142d4c613366f8cbb08379ff908e748226bdd6e93",
+      "readOnlyRpcCalls": [
+        "/rest/v1/rpc/academy_visible_people"
+      ],
+      "emptyReadPaths": [],
+      "loadingRequestObserved": false,
+      "injectedFault": "controlled HTTP 503 for read-only academy_visible_people RPC",
+      "injectedResponse": null,
+      "blockedMutations": []
+    },
+    {
+      "role": "admin",
+      "theme": "light",
+      "state": "loading",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/admin",
+      "mascot": {
+        "label": "شخصية وِرد تفكر أثناء التحميل",
+        "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
+        "width": 57,
+        "height": 105,
+        "httpStatus": 200
+      },
+      "screenshot": "admin-light-loading-390.png",
+      "screenshotSha256": "26411c9278892fcd6cd026a2cd257b933427a7cf81bdd9c5e20672f4986f96e2",
+      "readOnlyRpcCalls": [
+        "/rest/v1/rpc/academy_visible_people"
+      ],
+      "emptyReadPaths": [],
+      "loadingRequestObserved": true,
+      "injectedFault": null,
+      "injectedResponse": null,
+      "blockedMutations": []
+    },
+    {
+      "role": "admin",
+      "theme": "light",
+      "state": "empty",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/admin",
+      "mascot": {
+        "label": "شخصية وِرد تستريح حتى يظهر المحتوى",
+        "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
+        "width": 56,
+        "height": 105,
+        "httpStatus": 200
+      },
+      "screenshot": "admin-light-empty-390.png",
+      "screenshotSha256": "4e845a28c2da7073094301c42eaa0d51cc8807230a0c3e7e0bdada5555210e2a",
+      "readOnlyRpcCalls": [
+        "/rest/v1/rpc/academy_visible_people"
+      ],
+      "emptyReadPaths": [
+        "/rest/v1/postponement_requests",
+        "/rest/v1/halaqat",
+        "/rest/v1/enrollments",
+        "/rest/v1/sessions",
+        "/rest/v1/attendance",
+        "/rest/v1/learning_records",
+        "/rest/v1/recitation_assessments",
+        "/rest/v1/teacher_reviews",
+        "/rest/v1/postponement_requests",
+        "/rest/v1/academies"
+      ],
+      "loadingRequestObserved": false,
+      "injectedFault": null,
+      "injectedResponse": "empty array for read-only academy_visible_people RPC",
+      "blockedMutations": []
+    },
+    {
+      "role": "admin",
+      "theme": "light",
+      "state": "error",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/admin",
+      "mascot": {
+        "label": "شخصية وِرد تنبّه إلى تعذّر إتمام الخطوة",
+        "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-2-C2ybG-zT.webp",
+        "width": 60,
+        "height": 112,
+        "httpStatus": 200
+      },
+      "screenshot": "admin-light-error-390.png",
+      "screenshotSha256": "dca4c21bf5f5dd821b075bb523b6ba99c2d693643d1723f4f72ead53382fe08c",
+      "readOnlyRpcCalls": [
+        "/rest/v1/rpc/academy_visible_people"
+      ],
+      "emptyReadPaths": [],
+      "loadingRequestObserved": false,
+      "injectedFault": "controlled HTTP 503 for read-only academy_visible_people RPC",
+      "injectedResponse": null,
+      "blockedMutations": []
+    },
+    {
+      "role": "admin",
+      "theme": "dark",
+      "state": "loading",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/admin",
+      "mascot": {
+        "label": "شخصية وِرد تفكر أثناء التحميل",
+        "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
+        "width": 57,
+        "height": 105,
+        "httpStatus": 200
+      },
+      "screenshot": "admin-dark-loading-390.png",
+      "screenshotSha256": "38e3307dfa05dbb326ea34a7115be3288e259913e5715035f20cf127eece6ccc",
+      "readOnlyRpcCalls": [
+        "/rest/v1/rpc/academy_visible_people"
+      ],
+      "emptyReadPaths": [],
+      "loadingRequestObserved": true,
+      "injectedFault": null,
+      "injectedResponse": null,
+      "blockedMutations": []
+    },
+    {
+      "role": "admin",
+      "theme": "dark",
+      "state": "empty",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/admin",
+      "mascot": {
+        "label": "شخصية وِرد تستريح حتى يظهر المحتوى",
+        "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-1-DZgc1MjP.webp",
+        "width": 56,
+        "height": 105,
+        "httpStatus": 200
+      },
+      "screenshot": "admin-dark-empty-390.png",
+      "screenshotSha256": "6c6a9bca22be798e882264660d9424bec00389eb45be5cc3396e0ed0f530ef39",
+      "readOnlyRpcCalls": [
+        "/rest/v1/rpc/academy_visible_people"
+      ],
+      "emptyReadPaths": [
+        "/rest/v1/postponement_requests",
+        "/rest/v1/halaqat",
+        "/rest/v1/enrollments",
+        "/rest/v1/sessions",
+        "/rest/v1/attendance",
+        "/rest/v1/learning_records",
+        "/rest/v1/recitation_assessments",
+        "/rest/v1/teacher_reviews",
+        "/rest/v1/postponement_requests",
+        "/rest/v1/academies"
+      ],
+      "loadingRequestObserved": false,
+      "injectedFault": null,
+      "injectedResponse": "empty array for read-only academy_visible_people RPC",
+      "blockedMutations": []
+    },
+    {
+      "role": "admin",
+      "theme": "dark",
+      "state": "error",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/admin",
+      "mascot": {
+        "label": "شخصية وِرد تنبّه إلى تعذّر إتمام الخطوة",
+        "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-2-C2ybG-zT.webp",
+        "width": 60,
+        "height": 112,
+        "httpStatus": 200
+      },
+      "screenshot": "admin-dark-error-390.png",
+      "screenshotSha256": "2a5bcb7aacbdb0a051403cc776366c662b7cd44433191d3427badd9994700feb",
+      "readOnlyRpcCalls": [
+        "/rest/v1/rpc/academy_visible_people"
+      ],
+      "emptyReadPaths": [],
+      "loadingRequestObserved": false,
+      "injectedFault": "controlled HTTP 503 for read-only academy_visible_people RPC",
+      "injectedResponse": null,
+      "blockedMutations": []
+    }
+  ]
+}

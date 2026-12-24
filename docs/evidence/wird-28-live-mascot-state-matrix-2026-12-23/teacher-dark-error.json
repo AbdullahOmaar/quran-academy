@@ -1,0 +1,27 @@
+{
+  "role": "teacher",
+  "theme": "dark",
+  "state": "error",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "route": "/teacher",
+  "mascot": {
+    "label": "شخصية وِرد تنبّه إلى تعذّر إتمام الخطوة",
+    "asset": "https://wirdacademy.pages.dev/assets/wird-mascot-poses-2-C2ybG-zT.webp",
+    "width": 60,
+    "height": 112,
+    "httpStatus": 200
+  },
+  "screenshot": "teacher-dark-error-390.png",
+  "screenshotSha256": "b9b48fb589d384f431566a4142d4c613366f8cbb08379ff908e748226bdd6e93",
+  "readOnlyRpcCalls": [
+    "/rest/v1/rpc/academy_visible_people"
+  ],
+  "emptyReadPaths": [],
+  "loadingRequestObserved": false,
+  "injectedFault": "controlled HTTP 503 for read-only academy_visible_people RPC",
+  "injectedResponse": null,
+  "blockedMutations": []
+}

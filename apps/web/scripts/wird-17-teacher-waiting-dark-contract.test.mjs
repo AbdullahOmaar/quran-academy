@@ -36,18 +36,9 @@ test('WIRD-17 evidence covers Arabic and English dark state at 390 and 1440 with
   assert.match(css, /background:var\(--card-bg-raised/);
 });
 
-test('WIRD-17 is already committed and typescript-build has no repository write or branch-gated archive', () => {
-  const buildJob = workflow.split('\n  archive-wird14-evidence:')[0];
-  const archiveJob = workflow.split('\n  archive-wird14-evidence:')[1] || '';
-  assert.match(buildJob, /build:\n\s+runs-on: ubuntu-24.04/);
-  assert.match(buildJob, /build:[\s\S]*?permissions:\n\s+contents:\s+read/);
-  assert.doesNotMatch(buildJob, /contents:\s+write/);
-  assert.doesNotMatch(buildJob, /github\.head_ref/);
-  assert.doesNotMatch(buildJob, /git push origin/);
-  assert.match(archiveJob, /github\.head_ref == 'evidence\/wird-14-matrix-and-ci-archive-hardening-2026-12-23'/);
-  assert.match(archiveJob, /contents:\s+write/);
-  assert.match(archiveJob, /git push origin/);
-  assert.doesNotMatch(archiveJob, /wird-17-teacher-waiting-dark/);
-  assert.doesNotMatch(workflow, /Archive WIRD-17 teacher waiting dark evidence on the same branch/);
-  assert.match(workflow, /Capture WIRD-14 learning loading\/empty\/error matrix at 390px/);
-});
+test('WIRD-17 is committed and the general build workflow has no repository writer',()=>{
+ assert.match(workflow,/build:\n\s*runs-on: ubuntu-24.04/)
+ assert.match(workflow,/build:[\s\S]*?permissions:\n\s+contents:\s+read/)
+ assert.doesNotMatch(workflow,/contents:\s+write|github\.head_ref|git push origin|archive-wird14-evidence/)
+ assert.match(workflow,/Capture WIRD-14 learning loading\/empty\/error matrix at 390px/)
+})
