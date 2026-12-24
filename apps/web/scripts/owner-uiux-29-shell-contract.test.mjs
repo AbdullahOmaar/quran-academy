@@ -59,3 +59,16 @@ test('WIRD-10 captures Drawer settings across all roles, locales, themes and vie
  assert.match(roleMatrix,/await page\.keyboard\.press\('Escape'\)/)
  assert.match(roleMatrix,/if \(page\.url\(\) !== originRoute\)/)
 })
+
+test('WIRD-11 live avatar picker can be opened and cancelled with no selected file or mutation request',()=>{
+ assert.match(roleMatrix,/drawer-avatar-button/);
+ assert.match(roleMatrix,/drawer-photo-input/);
+ assert.match(roleMatrix,/page\.waitForEvent\('filechooser'/);
+ assert.match(roleMatrix,/await chooser\.setFiles\(\[\]\)/);
+ assert.match(roleMatrix,/selection: 'cancelled-empty'/);
+ assert.match(roleMatrix,/selectedFiles: 0/);
+ assert.match(roleMatrix,/uploadAttempted: false/);
+ assert.match(roleMatrix,/productionWrites: 0, productionDeletes: 0/);
+ assert.match(roleMatrix,/if \(!\['GET', 'HEAD', 'OPTIONS'\]\.includes\(request\.method\(\)\.toUpperCase\(\)\)\)/);
+ assert.match(roleMatrix,/LIVE AVATAR PICKER CANCEL/);
+});
