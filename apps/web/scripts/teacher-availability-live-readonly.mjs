@@ -13,7 +13,7 @@ fs.mkdirSync(output,{recursive:true});
 if(!/^[0-9a-f]{40}$/i.test(expectedSha))throw new Error('WIRD-22 requires the exact expected production commit SHA.');
 if(!email||!password)throw new Error('WIRD-22 requires the existing owner-managed teacher login secrets; values are never printed.');
 
-const evidence={origin,expectedSha,authenticatedRole:'teacher',navigationPath:'teacher home -> full schedule -> manage weekly availability',viewports:[],writeRequests:[],pageErrors:[],status:'running'};
+const evidence={origin,expectedSha,authenticatedRole:'teacher_test_login',authenticatedIdentityMatched:false,teacherRouteAuthorized:false,navigationPath:'teacher login -> teacher home -> full schedule -> manage weekly availability',viewports:[],writeRequests:[],pageErrors:[],status:'running'};
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});
 const page=await context.newPage();
@@ -73,6 +73,20 @@ async function inspectComingSoonGeometry(width){
  if(width===390&&!metrics.navVisible)throw new Error('Persistent bottom navigation must remain visible at 390px: '+JSON.stringify(metrics));
  return metrics;
 }
+async function inspectLoginRedirectGeometry(width){
+ const metrics=await page.evaluate(()=>{
+  const login=document.querySelector('.login-card');
+  const style=login?getComputedStyle(login):null;
+  return {
+   viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
+   loginCardVisible:Boolean(login&&style?.display!=='none'&&style?.visibility!=='hidden'),
+   loginHeading:(document.querySelector('.login-card h1,h1')?.innerText||'').trim()
+  };
+ });
+ if(metrics.viewport!==width||metrics.documentWidth>width||metrics.bodyWidth>width)throw new Error('WIRD-22 login redirect state horizontal overflow: '+JSON.stringify(metrics));
+ if(!metrics.loginCardVisible)throw new Error('Expected the login gate after opening the teacher route: '+JSON.stringify(metrics));
+ return metrics;
+}
 async function inspectGeometry(width){
  const metrics=await page.evaluate(()=>{
   const nav=document.querySelector('.mobile-bottom-nav');
@@ -97,7 +111,17 @@ async function exerciseViewport(width,height,label){
  await page.setViewportSize({width,height});
  const response=await page.goto(origin+'/teacher',{waitUntil:'domcontentloaded'});
  if(!response?.ok())throw new Error('Live teacher home route returned HTTP '+response?.status());
+ const routePath=new URL(page.url()).pathname;
+ const loginVisible=await page.locator('.login-card').isVisible().catch(()=>false);
+ if(routePath==='/login'&&loginVisible){
+  const reason='The configured teacher test identity authenticated successfully, but opening /teacher redirected back to /login; the identity is not linked to an active authorized teacher profile.';
+  const geometry=await inspectLoginRedirectGeometry(width);
+  await page.screenshot({path:path.join(output,'availability-'+label+'-login-redirect-owner-blocked.png'),fullPage:false});
+  evidence.viewports.push({label,width,height,teacherRouteAuthorized:false,loginRedirect:true,loginCardVisible:true,reason,geometry});
+  return {ownerBlocked:true,kind:'login_redirect',reason};
+ }
  await page.locator('.teacher-today-card .compact-card-head button').waitFor({state:'visible',timeout:30000});
+ evidence.teacherRouteAuthorized=true;
  await page.locator('.teacher-today-card .compact-card-head button').click();
  await page.locator('.teacher-availability-link').waitFor({state:'visible',timeout:30000});
  await page.locator('.teacher-availability-link').click();
@@ -108,7 +132,7 @@ async function exerciseViewport(width,height,label){
   const geometry=await inspectComingSoonGeometry(width);
   await page.screenshot({path:path.join(output,'availability-'+label+'-coming-soon-owner-blocked.png'),fullPage:false});
   evidence.viewports.push({label,width,height,editorVisible:false,comingSoonVisible:true,comingSoonText:availabilityState.text,availabilityGetCount:availabilityReads.length,geometry});
-  return 'owner_blocked';
+  return {ownerBlocked:true,kind:'coming_soon',reason:availabilityState.text};
  }
  if(availabilityReads.length<=beforeReadCount)throw new Error('WIRD-22 did not issue a fresh authenticated availability GET at '+label+'.');
  const baseline=await readSlots();
@@ -173,22 +197,32 @@ try{
  if(authResponse.status()!==200)throw new Error('Teacher Supabase Auth did not return HTTP 200.');
  const auth=await authResponse.json();
  if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==email.toLowerCase())throw new Error('Authenticated identity did not match the configured teacher test account.');
+ evidence.authenticatedIdentityMatched=true;
  await page.waitForURL(url=>url.pathname==='/teacher'||url.pathname.startsWith('/teacher/'),{timeout:60000});
  await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:20000});
 
  const firstViewport=await exerciseViewport(390,844,'390');
- if(firstViewport==='owner_blocked'){
+ if(firstViewport?.ownerBlocked){
   await page.setViewportSize({width:1440,height:1000});
-  const geometry=await inspectComingSoonGeometry(1440);
-  await page.screenshot({path:path.join(output,'availability-1440-coming-soon-owner-blocked.png'),fullPage:false});
-  evidence.viewports.push({label:'1440',width:1440,height:1000,editorVisible:false,comingSoonVisible:true,comingSoonText:'Coming soon with a connected account',availabilityGetCount:availabilityReads.length,geometry});
+  if(firstViewport.kind==='login_redirect'){
+   const response=await page.goto(origin+'/teacher',{waitUntil:'domcontentloaded'});
+   if(!response?.ok())throw new Error('Live teacher route at 1440px returned HTTP '+response?.status());
+   await page.locator('.login-card').waitFor({state:'visible',timeout:15000});
+   const geometry=await inspectLoginRedirectGeometry(1440);
+   await page.screenshot({path:path.join(output,'availability-1440-login-redirect-owner-blocked.png'),fullPage:false});
+   evidence.viewports.push({label:'1440',width:1440,height:1000,teacherRouteAuthorized:false,loginRedirect:true,loginCardVisible:true,reason:firstViewport.reason,geometry});
+  }else{
+   const geometry=await inspectComingSoonGeometry(1440);
+   await page.screenshot({path:path.join(output,'availability-1440-coming-soon-owner-blocked.png'),fullPage:false});
+   evidence.viewports.push({label:'1440',width:1440,height:1000,editorVisible:false,comingSoonVisible:true,comingSoonText:firstViewport.reason,availabilityGetCount:availabilityReads.length,geometry});
+  }
   evidence.status='owner_blocked_missing_linked_teacher_account';
-  evidence.ownerBlocker="The authenticated LIVE_DEMO_TEACHER account renders the existing 'Coming soon with a connected account' gate; the owner must provide a teacher account connected to the academy auth identity/profile before the read-only editor interaction can be proven.";
+  evidence.ownerBlocker=firstViewport.reason;
   evidence.writeCount=evidence.writeRequests.length;
   if(evidence.writeCount)throw new Error('WIRD-22 owner-blocked path observed a production availability write request.');
   if(evidence.pageErrors.length)throw new Error('WIRD-22 observed browser runtime errors: '+JSON.stringify(evidence.pageErrors));
   fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(evidence,null,2));
-  console.log(JSON.stringify({status:evidence.status,origin:evidence.origin,deployedSha:evidence.deployedSha,bundle:evidence.bundle,viewports:evidence.viewports.map(v=>({label:v.label,comingSoonVisible:v.comingSoonVisible,editorVisible:v.editorVisible})),ownerBlocker:evidence.ownerBlocker,writeCount:evidence.writeCount}));
+  console.log(JSON.stringify({status:evidence.status,origin:evidence.origin,deployedSha:evidence.deployedSha,bundle:evidence.bundle,authenticatedIdentityMatched:evidence.authenticatedIdentityMatched,teacherRouteAuthorized:evidence.teacherRouteAuthorized,viewports:evidence.viewports.map(v=>({label:v.label,loginRedirect:v.loginRedirect,comingSoonVisible:v.comingSoonVisible,teacherRouteAuthorized:v.teacherRouteAuthorized})),ownerBlocker:evidence.ownerBlocker,writeCount:evidence.writeCount}));
  }else{
   await exerciseViewport(1440,1000,'1440');
   if(evidence.writeRequests.length)throw new Error('WIRD-22 read-only proof observed a production availability write request: '+JSON.stringify(evidence.writeRequests));
