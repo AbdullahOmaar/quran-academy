@@ -157,7 +157,7 @@ async function exerciseViewport(width,height,label){
  const routePath=new URL(page.url()).pathname;
  const loginVisible=await page.locator('.login-card').isVisible().catch(()=>false);
  if(routePath==='/login'&&loginVisible){
-  if(evidence.linkageVerification?.status==='linked_teacher_account_verified')throw new Error('WIRD-22 active teacher membership and teacher profile are present, but /teacher redirected to /login after reload.');
+  if(evidence.linkageVerification?.status==='linked_teacher_account_verified')throw new Error('WIRD-22 active teacher membership and teacher profile are present, but /teacher redirected to /login during authenticated SPA navigation.');
   const reason='Auth accepted the configured test identity, but the read-only academy linkage check returned '+(evidence.linkageVerification?.status||'unverified')+'; /teacher redirected back to /login.';
   const geometry=await inspectLoginRedirectGeometry(width);
   await page.screenshot({path:path.join(output,'availability-'+label+'-login-redirect-owner-blocked.png'),fullPage:false});
@@ -194,7 +194,7 @@ async function exerciseViewport(width,height,label){
  if(edited.length!==baseline.length+1||temporaryEnd!=='17:15')throw new Error('Temporary local edit was not reflected in the UI draft: '+JSON.stringify({baselineCount:baseline.length,editedCount:edited.length,temporaryEnd}));
  const editedFingerprint=fingerprint(edited);
  if(editedFingerprint===baselineFingerprint)throw new Error('Temporary local edit did not differ from the persisted baseline.');
- const beforeReloadGeometry=await inspectGeometry(width);
+ const beforeRemountGeometry=await inspectGeometry(width);
  await page.screenshot({path:path.join(output,'availability-'+label+'-temporary-local-edit.png'),fullPage:false});
 
  const readCountBeforeRemount=availabilityReads.length;
@@ -292,7 +292,7 @@ try{
   evidence.writeCount=0;
   evidence.status='passed_live_read_only';
   fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(evidence,null,2));
-  console.log(JSON.stringify({status:evidence.status,origin:evidence.origin,deployedSha:evidence.deployedSha,bundle:evidence.bundle,viewports:evidence.viewports.map(v=>({label:v.label,baselineWindowCount:v.baselineWindowCount,localDraftChanged:v.localDraftChanged,reloadRestoredBaseline:v.reloadRestoredBaseline})),writeCount:evidence.writeCount,pageErrors:evidence.pageErrors.length}));
+  console.log(JSON.stringify({status:evidence.status,origin:evidence.origin,deployedSha:evidence.deployedSha,bundle:evidence.bundle,viewports:evidence.viewports.map(v=>({label:v.label,baselineWindowCount:v.baselineWindowCount,localDraftChanged:v.localDraftChanged,routeRemountRestoredBaseline:v.routeRemountRestoredBaseline})),writeCount:evidence.writeCount,pageErrors:evidence.pageErrors.length}));
  }
 }catch(error){
  evidence.status='failed_or_blocked';
