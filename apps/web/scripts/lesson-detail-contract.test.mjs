@@ -419,6 +419,9 @@ test('WIRD-17 quick-access capture is read-only and keeps the missing real sessi
  assert.match(wird17Proof,/waitingStateObservedInDemoOnly: waitingStateVisible/);
  assert.match(wird17Proof,/owner-assigned planned\/upcoming teacher session is required/);
  assert.match(wird17Proof,/productionWrites: mutatingRequests\.length/);
+ assert.match(wird17Proof,/pathname === '\/rest\/v1\/rpc\/academy_visible_people'/);
+ assert.match(wird17Proof,/readOnlyRpcCalls/);
+
  assert.match(wird17Proof,/!\['GET', 'HEAD', 'OPTIONS'\]\.includes\(method\)/);
  assert.match(wird17Proof,/no session or meeting URL was created/);
  assert.match(wird17Proof,/detailUrl\.pathname\.replace/);
