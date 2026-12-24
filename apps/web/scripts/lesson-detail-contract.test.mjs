@@ -418,5 +418,9 @@ test('WIRD-17 quick-access capture is read-only and keeps the missing real sessi
  assert.match(wird17Proof,/productionWrites: mutatingRequests\.length/);
  assert.match(wird17Proof,/!\['GET', 'HEAD', 'OPTIONS'\]\.includes\(method\)/);
  assert.match(wird17Proof,/no session or meeting URL was created/);
+ assert.match(wird17Proof,/detailUrl\.pathname\.replace/);
+ assert.match(wird17Proof,/visibleSessionIdsRedacted: true/);
+ assert.doesNotMatch(wird17Proof,/visibleSessionIds: rows\.map/);
+
  assert.doesNotMatch(wird17Proof,/LIVE_DEMO_ALLOW_PRODUCTION_WRITES/);
 });
