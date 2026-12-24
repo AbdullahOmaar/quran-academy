@@ -295,7 +295,8 @@ try{
   evidence.writeCount=evidence.writeRequests.length;
   if(evidence.writeCount)throw new Error('WIRD-22 owner-blocked path observed a production availability write request.');
   if(evidence.pageErrors.length)throw new Error('WIRD-22 observed browser runtime errors: '+JSON.stringify(evidence.pageErrors));
-  evidence.sdkStages=await page.evaluate(()=>window.__wird22TeacherAvailabilityStages||[]).catch(()=>evidence.sdkStages);\n  fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(evidence,null,2));
+  evidence.sdkStages=await page.evaluate(()=>window.__wird22TeacherAvailabilityStages||[]).catch(()=>evidence.sdkStages);
+  fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(evidence,null,2));
   console.log(JSON.stringify({status:evidence.status,origin:evidence.origin,deployedSha:evidence.deployedSha,bundle:evidence.bundle,authenticatedIdentityMatched:evidence.authenticatedIdentityMatched,teacherRouteAuthorized:evidence.teacherRouteAuthorized,viewports:evidence.viewports.map(v=>({label:v.label,loginRedirect:v.loginRedirect,comingSoonVisible:v.comingSoonVisible,teacherRouteAuthorized:v.teacherRouteAuthorized})),ownerBlocker:evidence.ownerBlocker,writeCount:evidence.writeCount}));
  }else{
   await exerciseViewport(1440,1000,'1440');
@@ -318,6 +319,7 @@ try{
   headingTexts:Array.from(document.querySelectorAll('h1,h2')).map(node=>(node.innerText||'').trim()).filter(Boolean).slice(0,8)
  })).catch(()=>null);
  evidence.writeCount=evidence.writeRequests.length;
+ evidence.sdkStages=await page.evaluate(()=>window.__wird22TeacherAvailabilityStages||[]).catch(()=>evidence.sdkStages);
  await page.screenshot({path:path.join(output,'failure-state.png'),fullPage:false}).catch(()=>{});
  fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(evidence,null,2));
  throw error;
