@@ -34,3 +34,8 @@
 - لا نعد SKIPPED نجاحًا، ولا نرقي #10/#11/#18 من مجرد صور أو local fixtures.
 - بعد الدمج: تحقق Cloudflare Pages من SHA الدمج، ثم build وlive-filled-demo وlive-production-qa postdeploy، والتحقق الحي من home/login والباندل وسكرينات 390/1440.
 - تحديث خريطة الـ29 بالأدلة التي تم التحقق منها فقط؛ لا تغيير الأسعار ولا كتابة إنتاجية.
+
+## تصحيح تصنيف بيئة الالتقاط
+- في حدث PR، متغير `VISUAL_BASE_URL` يوجّه مصفوفة `live-role-screen-matrix.mjs` إلى PR preview المحلي `http://127.0.0.1:4173`. لذلك لقطات PR تُصنف **Preview** حتى مع مصادقة حسابات الاختبار؛ لا تُسمى Live Production.
+- بعد الدمج، حدث `workflow_run` على main يوجّه نفس السكربت إلى `https://wirdacademy.pages.dev`. هذا هو الدليل الحي الحاسم للـavatar picker وDrawer settings.
+- لا ترقية لأي بند من دليل Preview؛ postdeploy artifact فقط يثبت ما يراه الإنتاج.
