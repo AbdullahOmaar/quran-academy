@@ -25,7 +25,7 @@
 1. `docs/implementation-plans/wird-22-availability-class-title-2026-12-24.md` — هذه الخطة، تُكتب قبل التنفيذ.
 2. `apps/web/scripts/teacher-availability-live-readonly.mjs` — Playwright حي على `https://wirdacademy.pages.dev`:
    - تسجيل دخول بحساب المعلم المعتمد من أسرار LIVE_DEMO دون طباعة بيانات الاعتماد.
-   - فتح `/teacher?tab=availability` عند 390px؛ انتظار أحد سطحَي المحرر أو `teacher-availability-coming-soon`. إذا ظهر المحرر، ننتظر GET الموثق لجدول `teacher_availability` ثم نكرر عند 1440px. إذا ظهرت حالة coming-soon، نلتقطها بالمقاسين ونصنفها owner blocker بدل timeout/نجاح زائف.
+   - فتح صفحة المعلم ثم اتباع مسار الواجهة الحقيقي: «الجدول الكامل» ثم «إدارة التوافر الأسبوعي»؛ بعدها انتظار أحد سطحَي المحرر أو `teacher-availability-coming-soon`. إذا ظهر المحرر، ننتظر GET الموثق لجدول `teacher_availability` ثم نكرر عند 1440px. فشل المسار يحفظ URL وعناوين الصفحة وعدّادات العناصر ولقطة تشخيصية. إذا ظهرت حالة coming-soon، نلتقطها بالمقاسين ونصنفها owner blocker بدل timeout/نجاح زائف.
    - حفظ baseline fingerprint وعدد الفترات فقط؛ لا نطبع الأوقات أو بيانات شخصية.
    - تعديل قيمة محلية في عنصر وقت أو إضافة فترة مؤقتة إن كان الجدول فارغًا، دون submit.
    - التقاط حالة قبل/بعد التعديل، ثم إعادة تحميل الصفحة وإثبات عودة القيم إلى baseline.
