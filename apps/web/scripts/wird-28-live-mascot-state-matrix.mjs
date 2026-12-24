@@ -14,6 +14,7 @@ if(!expectedBundle.startsWith('/assets/'))throw new Error('LIVE_EXPECTED_BUNDLE 
 const roles=['student','teacher','admin']
 const themes=['light','dark']
 const states=['loading','empty','error']
+const viewports=[{key:'390',width:390,height:844},{key:'1440',width:1440,height:900}]
 const readOnlyRpcPaths=new Set(['/rest/v1/rpc/academy_visible_people','/rest/v1/rpc/halaqa_learning_progress'])
 const emptyWorkspaceReadTables=new Set(['academies','halaqat','enrollments','sessions','attendance','learning_records','recitation_assessments','teacher_reviews','postponement_requests'])
 const identityReadTables=new Set(['profiles','academy_memberships','students','teachers'])
@@ -173,7 +174,7 @@ function assertStateRequestEvidence(state,ledger){
  if(state==='empty'&&!ledger.readOnlyRpcCalls.includes(directoryRpc))throw new Error(ledger.role+'/'+ledger.theme+'/'+state+' state was not backed by the allowlisted read-only workspace RPC.')
  if(state==='error'&&(!ledger.readOnlyRpcCalls.includes(directoryRpc)||!String(ledger.injectedFault||'').includes('HTTP 503')))throw new Error(ledger.role+'/'+ledger.theme+'/'+state+' state did not observe the injected read-only HTTP 503.')
 }
-async function captureState(page,role,state,theme,ledger){
+async function captureState(page,role,state,theme,viewport,ledger){
  page.on('pageerror',error=>globalErrors.push({role,state,message:safeErrorText(error.message)}))
  try{
   if(state==='empty'){
@@ -216,11 +217,11 @@ async function captureState(page,role,state,theme,ledger){
   const actualTheme=await page.evaluate(()=>document.body.dataset.theme==='dark'?'dark':'light')
   if(actualTheme!==theme)throw new Error('Theme mismatch: expected '+theme+', observed '+actualTheme)
   const buffer=await page.screenshot({fullPage:false})
-  const filename=role+'-'+theme+'-'+state+'-390.png'
+  const filename=role+'-'+theme+'-'+state+'-'+viewport.key+'.png'
   await fs.writeFile(path.join(output,filename),buffer)
-  const result={role,theme,state,viewport:{width:390,height:844},route:new URL(page.url()).pathname,mascot:{label,asset:asset.asset,width:asset.width,height:asset.height,httpStatus:assetResponse.status()},screenshot:filename,screenshotSha256:digest(buffer),readOnlyRpcCalls:ledger.readOnlyRpcCalls,emptyReadPaths:ledger.emptyReadPaths,loadingRequestObserved:ledger.loadingRequestObserved,injectedFault:ledger.injectedFault,injectedResponse:ledger.injectedResponse,blockedMutations:ledger.blockedMutations}
+  const result={role,theme,state,viewport:{width:viewport.width,height:viewport.height},route:new URL(page.url()).pathname,mascot:{label,asset:asset.asset,width:asset.width,height:asset.height,httpStatus:assetResponse.status()},screenshot:filename,screenshotSha256:digest(buffer),readOnlyRpcCalls:ledger.readOnlyRpcCalls,emptyReadPaths:ledger.emptyReadPaths,loadingRequestObserved:ledger.loadingRequestObserved,injectedFault:ledger.injectedFault,injectedResponse:ledger.injectedResponse,blockedMutations:ledger.blockedMutations}
   results.push(result)
-  await fs.writeFile(path.join(output,role+'-'+theme+'-'+state+'.json'),JSON.stringify(result,null,2)+'\n')
+  await fs.writeFile(path.join(output,role+'-'+theme+'-'+state+'-'+viewport.key+'.json'),JSON.stringify(result,null,2)+'\n')
   if(state==='loading'){
    ledger.release()
    await ledger.routeResumePromise
@@ -236,31 +237,33 @@ try{
  for(const role of roles){
   for(const theme of themes){
    for(const state of states){
-    const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1})
-    await context.addInitScript(value=>localStorage.setItem('ward-theme-v1',value),theme)
-    const page=await context.newPage()
-    const ledger=createLedger(role,state,theme)
-    try{
-     await page.route('**/*',routeHandler(page,state,ledger))
-     await login(page,role)
-     await ensureTheme(page,theme)
-     await captureState(page,role,state,theme,ledger)
-    }finally{
-     ledger.release?.()
-     if(ledger.loadingRoutePending)await ledger.routeResumePromise
-     await context.close()
+    for(const viewport of viewports){
+     const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1})
+     await context.addInitScript(value=>localStorage.setItem('ward-theme-v1',value),theme)
+     const page=await context.newPage()
+     const ledger=createLedger(role,state,theme)
+     try{
+      await page.route('**/*',routeHandler(page,state,ledger))
+      await login(page,role)
+      await ensureTheme(page,theme)
+      await captureState(page,role,state,theme,viewport,ledger)
+     }finally{
+      ledger.release?.()
+      if(ledger.loadingRoutePending)await ledger.routeResumePromise
+      await context.close()
+     }
     }
    }
   }
  }
  if(globalErrors.length)throw new Error('Browser page errors during evidence capture: '+JSON.stringify(globalErrors))
- const summary={status:'passed',item:28,classification:'live-production-code-with-client-side-read-only-fault-injection; not natural backend data and not owner approval',production:fingerprint,roles,themes,states,visualCaptures:results.length,combinations:results.length,productionWrites:0,productionDeletes:0,readOnlyRpcCalls:allReadOnlyRpcCalls,blockedMutations:allBlockedMutations,pageErrors:globalErrors,results}
- if(results.length!==18)throw new Error('Expected exactly 18 captures, got '+results.length)
+ const summary={status:'passed',item:28,classification:'live-production-code-with-client-side-read-only-fault-injection; not natural backend data and not owner approval',production:fingerprint,roles,themes,states,viewports,visualCaptures:results.length,combinations:results.length,productionWrites:0,productionDeletes:0,readOnlyRpcCalls:allReadOnlyRpcCalls,blockedMutations:allBlockedMutations,pageErrors:globalErrors,results}
+ if(results.length!==36)throw new Error('Expected exactly 36 captures, got '+results.length)
  if(allBlockedMutations.length)throw new Error('Mutation guard blocked one or more production writes.')
  const checksumManifest=results.map(result=>result.screenshotSha256+'  '+result.screenshot).join('\n')+'\n'
  await fs.writeFile(path.join(output,'SHA256SUMS'),checksumManifest)
  await fs.writeFile(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n')
- await fs.writeFile(path.join(output,'provenance.json'),JSON.stringify({item:28,sourceCommit:fingerprint.sourceCommit,origin:fingerprint.origin,bundle:fingerprint.bundle,bundleSha256:fingerprint.bundleSha256,classification:summary.classification,productionWrites:0,productionDeletes:0,visualCaptures:results.length,createdAt:new Date().toISOString()},null,2)+'\n')
+ await fs.writeFile(path.join(output,'provenance.json'),JSON.stringify({item:28,sourceCommit:fingerprint.sourceCommit,origin:fingerprint.origin,bundle:fingerprint.bundle,bundleSha256:fingerprint.bundleSha256,classification:summary.classification,productionWrites:0,productionDeletes:0,visualCaptures:results.length,viewports,createdAt:new Date().toISOString()},null,2)+'\n')
  console.log('WIRD-28 LIVE MASCOT STATE MATRIX PASS '+JSON.stringify({sourceCommit:fingerprint.sourceCommit,bundle:fingerprint.bundle,visualCaptures:results.length,productionWrites:0,productionDeletes:0}))
 }catch(error){
  await fs.writeFile(path.join(output,'failure.json'),JSON.stringify({status:'failed',sourceCommit:fingerprint.sourceCommit,origin,results,blockedMutations:allBlockedMutations,error:String(error?.stack||error)},null,2)+'\n')

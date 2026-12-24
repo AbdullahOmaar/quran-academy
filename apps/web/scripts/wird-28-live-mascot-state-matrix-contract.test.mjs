@@ -47,10 +47,10 @@ test('WIRD-28 prevents raw backend diagnostics from appearing in customer UI',()
  for(const marker of ['QA_ONLY_503','friendly connection message','Raw backend diagnostic leaked','PGRST','SQLSTATE','PostgREST','stack trace','supabase error'])assert.ok(script.includes(marker))
 })
 
-test('WIRD-28 captures all 18 authenticated role/theme/state combinations with provenance',()=>{
- for(const marker of ["const roles=['student','teacher','admin']","const themes=['light','dark']","const states=['loading','empty','error']",'width:390,height:844','results.length!==18','screenshotSha256','provenance.json','SHA256SUMS'])assert.ok(script.includes(marker))
+test('WIRD-28 captures all 36 authenticated role/theme/state/viewport combinations with provenance',()=>{
+ for(const marker of ["const roles=['student','teacher','admin']","const themes=['light','dark']","const states=['loading','empty','error']","const viewports=[{key:'390',width:390,height:844},{key:'1440',width:1440,height:900}]",'results.length!==36','viewport.width','viewport.height','viewport.key','screenshotSha256','provenance.json','SHA256SUMS'])assert.ok(script.includes(marker))
  assert.ok(script.includes('function createLedger(role,state,theme)'))
- assert.ok(script.includes('async function captureState(page,role,state,theme,ledger)'))
+ assert.ok(script.includes('async function captureState(page,role,state,theme,viewport,ledger)'))
  assert.ok(script.includes("await context.addInitScript(value=>localStorage.setItem('ward-theme-v1',value),theme)"))
  assert.ok(script.includes('await page.route(\'**/*\',routeHandler(page,state,ledger))'))
  assert.ok(script.includes('await login(page,role)'))
