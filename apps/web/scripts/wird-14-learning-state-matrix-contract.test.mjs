@@ -45,19 +45,10 @@ test('WIRD-14 fixture is local-only and cannot write or delete production data',
  assert.doesNotMatch(script,/LIVE_DEMO_ALLOW_PRODUCTION_WRITES/)
 })
 
-test('WIRD-14 archival is isolated and the active branch, not WIRD-17, is live-QA allowlisted',()=>{
- const buildJob=tsWorkflow.split('  archive-wird14-evidence:')[0]
- const archiveJob=tsWorkflow.split('  archive-wird14-evidence:')[1]||''
- assert.ok(archiveJob.length>0,'Missing isolated WIRD-14 archive job')
- assert.doesNotMatch(buildJob,/contents:\s+write/)
- assert.doesNotMatch(buildJob,/github\.head_ref/)
- assert.doesNotMatch(buildJob,/git push origin/)
- assert.doesNotMatch(tsWorkflow,/^\s+branches:/m)
- assert.match(archiveJob,/needs: build/)
- assert.match(archiveJob,/github\.head_ref == 'evidence\/wird-14-matrix-and-ci-archive-hardening-2026-12-23'/)
- assert.match(archiveJob,/github\.event\.pull_request\.head\.repo\.full_name == github\.repository/)
- assert.match(archiveJob,/contents:\s+write/)
- assert.match(archiveJob,/git push origin/)
- assert.ok(liveQaWorkflow.includes('evidence/wird-14-matrix-and-ci-archive-hardening-2026-12-23'))
- assert.ok(!liveQaWorkflow.includes('evidence/wird-17-teacher-waiting-dark-2026-12-23'))
+test('WIRD-14 archive automation is removed and WIRD-28 remains live-QA allowlisted',()=>{
+ assert.doesNotMatch(tsWorkflow,/archive-wird14-evidence|contents:\\s*write|git push origin/)
+ assert.doesNotMatch(tsWorkflow,/evidence\\/wird-14-matrix-and-ci-archive-hardening-2026-12-23/)
+ assert.doesNotMatch(liveQaWorkflow,/evidence\\/wird-14-matrix-and-ci-archive-hardening-2026-12-23/)
+ assert.ok(liveQaWorkflow.includes('evidence/wird-28-live-mascot-states-2026-12-23'))
+ assert.doesNotMatch(liveQaWorkflow,/archive-wird14-evidence/)
 })
