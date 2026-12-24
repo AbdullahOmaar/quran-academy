@@ -388,6 +388,7 @@ test('WIRD-22 SDK stage diagnostics cover every read-only boundary and are persi
  const stages=['sdk-session','auth-get-user','membership-read','teacher-profile-read','availability-read'];
  for(const stage of stages) assert.ok(teacherAvailability.includes("'"+stage+"'"),'missing SDK diagnostic stage '+stage);
  assert.ok(teacherAvailability.includes('wird22:teacher-availability-stage'));
+ assert.ok(teacherAvailability.includes('result.data.id !== expectedTeacherId'),'teacher profile identity validation must be inside the traced stage');
  assert.ok(teacherAvailability.includes("status: 'started'"));
  assert.ok(teacherAvailability.includes("status: 'succeeded'"));
  assert.ok(teacherAvailability.includes("status: 'failed'"));
