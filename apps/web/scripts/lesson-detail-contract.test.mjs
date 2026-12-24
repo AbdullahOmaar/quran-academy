@@ -384,6 +384,11 @@ test('WIRD-22 teacher availability proof is authenticated and strictly read-only
  assert.match(availabilityProof,/writeRequests\.length/);
  assert.match(availabilityProof,/writeCount=0/);
  assert.match(availabilityProof,/owner_blocked_missing_linked_teacher_account/);
+ assert.match(availabilityProof,/authenticatedIdentityMatched:true/);
+ assert.match(availabilityProof,/teacherRouteAuthorized:false/);
+ assert.match(availabilityProof,/loginRedirect:true/);
+ assert.match(availabilityProof,/new URL\(page\.url\(\)\)\.pathname===['"]\/login['"]/);
+ assert.match(availabilityProof,/not linked to an active authorized teacher profile/);
  assert.match(availabilityProof,/Coming soon with a connected account/);
  assert.match(availabilityProof,/\.teacher-availability-coming-soon/);
  assert.ok(availabilityProof.includes("!['GET','HEAD','OPTIONS'].includes(request.method().toUpperCase())"));
@@ -391,3 +396,4 @@ test('WIRD-22 teacher availability proof is authenticated and strictly read-only
  assert.ok(!availabilityProof.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
  assert.ok(!availabilityProof.includes("await page.locator('button[type=submit]').click"));
 });
+
