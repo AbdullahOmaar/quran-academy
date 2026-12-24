@@ -69,7 +69,7 @@ test('WIRD-28 state evidence comes from the first authenticated load in a fresh 
  assert.ok(script.includes('await page.route(\'**/*\',routeHandler(page,state,ledger))'))
  assert.ok(script.includes('await login(page,role)'))
  assert.ok(script.includes("ledger.readOnlyRpcCalls.includes(directoryRpc)"))
- assert.ok(script.includes("ledger.emptyReadPaths.length===0"))
+ assert.ok(script.includes("state==='empty'&&!ledger.readOnlyRpcCalls.includes(directoryRpc)"))
  assert.ok(script.includes("String(ledger.injectedFault||'').includes('HTTP 503')"))
  assert.ok(script.includes('assertStateRequestEvidence(state,{...ledger,theme})'))
  assert.ok(script.includes("results.map(result=>result.screenshotSha256+'  '+result.screenshot)"))
