@@ -142,6 +142,10 @@ test('WIRD-22 live teacher availability proof is authenticated, interactive and 
  assert.ok(availabilityProof.includes('.teacher-availability-coming-soon'));
  assert.ok(availabilityProof.includes('owner_blocked_missing_linked_teacher_account'));
  assert.ok(availabilityProof.includes('Coming soon with a connected account'));
+ assert.ok(availabilityProof.includes('.teacher-today-card .compact-card-head button'));
+ assert.ok(availabilityProof.includes('.teacher-availability-link'));
+ assert.ok(availabilityProof.includes('navigationPath'));
+ assert.ok(availabilityProof.includes('headingTexts'));
  assert.match(liveProofWorkflow,/wird22_readonly=true/);
  assert.ok(liveProofWorkflow.includes("github.event.pull_request.head.ref == 'evidence/wird-22-availability-class-title-2026-12-24'"));
  assert.ok(!liveProofWorkflow.includes("github.event_name == 'push' && github.ref == 'refs/heads/evidence/wird-22-availability-class-title-2026-12-24'"));
