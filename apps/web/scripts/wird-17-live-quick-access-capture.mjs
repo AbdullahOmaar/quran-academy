@@ -10,13 +10,19 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
 const runtimeErrors = [];
 const mutatingRequests = [];
+const readOnlyRpcCalls = [];
 
 page.on('pageerror', error => runtimeErrors.push(String(error?.message || error)));
 page.on('request', request => {
   const url = request.url();
+  const pathname = new URL(url).pathname;
   const method = request.method().toUpperCase();
+  if (method === 'POST' && pathname === '/rest/v1/rpc/academy_visible_people') {
+    readOnlyRpcCalls.push({ method, path: pathname });
+    return;
+  }
   if (url.includes('/rest/v1/') && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
-    mutatingRequests.push({ method, path: new URL(url).pathname });
+    mutatingRequests.push({ method, path: pathname });
   }
 });
 
@@ -92,6 +98,7 @@ const summary = {
   ownerBlockers: [
     'BLOCKED-OWNER: quick-access demo rows are visual-only and visibleRealSessionRows is 0. A real owner-assigned planned/upcoming teacher session is required to prove WIRD-17; no session or meeting URL was created.'
   ],
+  readOnlyRpcCalls,
   productionWrites: mutatingRequests.length,
   productionDeletes: 0,
   mutatingRequests,
