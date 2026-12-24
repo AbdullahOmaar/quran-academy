@@ -398,7 +398,8 @@ test('WIRD-22 teacher availability proof is authenticated and strictly read-only
  assert.match(availabilityProof,/loginRedirect:true/);
  assert.ok(availabilityProof.includes("const routePath=new URL(page.url()).pathname"));
  assert.ok(availabilityProof.includes("if(routePath==='/login'&&loginVisible)"));
- assert.match(availabilityProof,/not linked to an active authorized teacher profile/);
+ assert.match(availabilityProof,/no complete active teacher membership\/profile/);
+ assert.match(availabilityProof,/postAuthRouteRedirectedToLogin/);
  assert.match(availabilityProof,/\.teacher-availability-coming-soon/);
  assert.ok(availabilityProof.includes("!['GET','HEAD','OPTIONS'].includes(request.method().toUpperCase())"));
  assert.ok(availabilityProof.includes('evidence.writeRequests.push'));
