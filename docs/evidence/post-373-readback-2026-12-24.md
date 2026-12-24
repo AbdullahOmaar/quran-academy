@@ -84,6 +84,6 @@
 - لم تُنشأ/تُعدّل حصة أو جلسة أو طلب تأجيل، ولم تُكتب attendance/evaluation/homework.
 - لم تُنفذ مزامنة المصحف بين حسابين.
 - لم يُفعّل أي production write opt-in ولم تُقرأ قيم أسرار.
-- فحص WIRD-22 الحي: قيد التنفيذ ضمن هذه الدفعة؛ لا نتيجة قبل الأرتيفاكت.
+- WIRD-22 read-only linkage: run `51659422447` / artifact `17798531375` أثبت GET 200 للـ`profiles` (صف واحد و`full_name` موجود)، و`academy_memberships` (عضوية واحدة نشطة بدور `teacher`)، و`teachers` (صف واحد مرتبط)، كما أثبت وجود جلسة Supabase في localStorage ومطابقة المستخدم؛ `writeCount=0` و`pageErrors=0`. فشل نفس التشغيل فقط لأن الفاحص نفذ full-page reload إلى `/teacher` فعاد `/login` رغم اكتمال الربط. تم تعديل الفاحص لاستخدام SPA navigation وroute-remount بدل reload؛ نتيجة المحرر الحي 390/1440 ما زالت تنتظر الأرتيفاكت الجديد.
 - لم يُعتمد أي تغيير بصري أو parity مع نُسك.
 - #200 لم يُلمس.
