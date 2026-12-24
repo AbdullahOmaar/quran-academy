@@ -384,10 +384,11 @@ test('WIRD-22 teacher availability proof is authenticated and strictly read-only
  assert.match(availabilityProof,/writeRequests\.length/);
  assert.match(availabilityProof,/writeCount=0/);
  assert.match(availabilityProof,/owner_blocked_missing_linked_teacher_account/);
- assert.match(availabilityProof,/authenticatedIdentityMatched:true/);
+ assert.ok(availabilityProof.includes('evidence.authenticatedIdentityMatched=true'));
  assert.match(availabilityProof,/teacherRouteAuthorized:false/);
  assert.match(availabilityProof,/loginRedirect:true/);
- assert.match(availabilityProof,/new URL\(page\.url\(\)\)\.pathname===['"]\/login['"]/);
+ assert.ok(availabilityProof.includes("const routePath=new URL(page.url()).pathname"));
+ assert.ok(availabilityProof.includes("if(routePath==='/login'&&loginVisible)"));
  assert.match(availabilityProof,/not linked to an active authorized teacher profile/);
  assert.match(availabilityProof,/Coming soon with a connected account/);
  assert.match(availabilityProof,/\.teacher-availability-coming-soon/);
