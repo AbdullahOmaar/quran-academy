@@ -151,11 +151,14 @@ Artifact المقارنة: `17615818471`، run `51222370133`. مصدر وِرد 
 - #11: ست حالات فتح/إلغاء file picker (3 أدوار × 390/1440)، دون ملف أو upload أو production mutation. يبقى PARTIAL لغياب upload/save/reload.
 - #18: لا `LIVE_DEMO_POSTPONEMENT_SESSION_ID` ولا write opt-in؛ لا سجل غير صفري مصرح به مثبت. يبقى PARTIAL / BLOCKED-OWNER.
 - #14: ستة مسارات تعلم مصادق عليها نجحت (3 أدوار × 390/1440)، لكن حالات loading/empty/error الكاملة غير مثبتة. يبقى PARTIAL.
-- #17: خطوة live waiting متخطاة؛ لا حصة حقيقية معيّنة ظاهرة في تقويم المعلم. يبقى PARTIAL / BLOCKED-OWNER.
-- #28: خطوة post-deploy matrix متخطاة؛ دليل #372 السابق 36 لقطة لكنه يستخدم client-side fault injection للحالات غير الطبيعية. يبقى PARTIAL.
-- WIRD-22: عقد المصدر موجود؛ فحص ربط حساب المعلم/ملف التوافر الحي read-only جارٍ في الدفعة التالية. لا يُدّعى live pass قبل أرتيفاكت exact SHA.
+- #17: التشغيل السابق تخطّى quick-access capture لعدم إدراج الفرع في شرطه. أُدرج الفرع الآن لتشغيل التقاط demo-only قراءة فقط، مع تصنيف `BLOCKED-OWNER` لأن `visibleRealSessionRows=0`؛ لا حصة أو رابط اجتماع يُنشأ. يبقى PARTIAL حتى يقدّم المالك جلسة حقيقية معيّنة.
+- #28: run `51658843106` / artifact `17798605537` التقط 36 صورة (3 أدوار × ثيمين × 3 حالات × 390/1440)، مع `productionWrites=0` و`productionDeletes=0` وبدون page errors. استدعاءات `academy_visible_people` POST هي RPC قراءة فقط، وحالات error تستخدم fault injection مضبوطًا؛ لا يثبت ذلك حالات backend طبيعية. يبقى PARTIAL.
+- WIRD-22: الربط النشط مخوّل ومثبت بـGETs على الجداول الثلاثة في artifact `17798531375`؛ فشل المسار كان من full-page reload/session-restore race، لا من غياب الربط. الفاحص الحالي يستخدم SPA navigation وroute-remount، ولا يُرقّى دليل محرر التوافر قبل أرتيفاكت 390/1440 ناجح.
 - مقارنة نُسك الحالية run `51649490949` / artifact `17793128917`: أربع مقارنات 390 اتجاهية من أصول متجر رسمية، لا raw in-app screens؛ `parityStatus=not_signed_off`.
 - القراءة التفصيلية والخريطة المسماة: [post-373-readback-2026-12-24.md](post-373-readback-2026-12-24.md).
 - الحصيلة لا تتغير: **18 مثبتة / 8 جزئية / 3 محجوبة**؛ #200 لم يُلمس.
+
+- **WIRD-22 — الربط النشط مثبت:** run `51659422447` / artifact `17798531375` يثبت `profiles` صفًا واحدًا، و`academy_memberships` صفًا نشطًا بدور `teacher`، و`teachers` صفًا واحدًا؛ الجلسة المحلية موجودة والمستخدم مطابق. `writeCount=0` و`pageErrors=0`. إعادة تحميل المستند كانت تعيد `/login` بسبب race في استعادة الجلسة؛ فاحص WIRD-22 استُبدل فيه full reload بـSPA navigation وroute-remount. الربط لم يعد مانع مالك؛ إثبات واجهة التوافر الحي ما زال ينتظر التشغيل المصحح.
+
 
 - **WIRD-22 — مانع ربط حساب المعلم:** run `51656466163` / artifact `17796942320` أثبت Auth HTTP 200 وهوية حساب الاختبار، لكن فتح `/teacher` أعاد التوجيه إلى `/login`؛ لا وصول إلى بطاقة المعلم أو محرر التوافر، مع `writeCount=0` و`pageErrors=0`. النسخة الأولى من الفاحص لم تصنف redirect التفويض كمانع مالك؛ عُدّل الفاحص لانتظار نتيجة التوجيه وتصنيفها `owner_blocked_missing_linked_teacher_account`، ويعاد تشغيله.
