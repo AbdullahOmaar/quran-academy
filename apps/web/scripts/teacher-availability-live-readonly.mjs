@@ -120,7 +120,7 @@ try{
  const version=await versionResponse.json();
  if(version.sha!==expectedSha)throw new Error('WIRD-22 live origin is not on the expected commit: '+JSON.stringify({expectedSha,observedSha:version.sha||null}));
  const html=await homeResponse.text();
- const entry=html.match(/<script\\b[^>]*\\bsrc=(["'])(.*?)\\1/i)?.[2];
+ const entry=html.match(/<script\b[^>]*\bsrc=(["'])(.*?)\1/i)?.[2];
  if(!entry)throw new Error('Could not identify the production entry bundle.');
  const bundle=new URL(entry,origin).pathname;
  const bundleResponse=await fetch(new URL(bundle,origin),{method:'HEAD',cache:'no-store'});
