@@ -388,7 +388,11 @@ test('WIRD-22 SDK stage diagnostics cover every read-only boundary and are persi
  const stages=['sdk-session','auth-get-user','membership-read','teacher-profile-read','availability-read'];
  for(const stage of stages) assert.ok(teacherAvailability.includes("'"+stage+"'"),'missing SDK diagnostic stage '+stage);
  assert.ok(teacherAvailability.includes('wird22:teacher-availability-stage'));
- assert.ok(teacherAvailability.includes('result.data.id !== expectedTeacherId'),'teacher profile identity validation must be inside the traced stage');
+ assert.ok(!teacherAvailability.includes('expectedTeacherId'),'availability profile resolution must not depend on the legacy UI person ID');
+ assert.match(teacherAvailability,/\.eq\('membership_id', membership\.id\)/,'teacher profile must be resolved from the authenticated active teacher membership');
+ assert.match(teacherAvailability,/\.eq\('academy_id', config\.academyId\)/,'teacher profile lookup remains academy-scoped');
+ assert.match(teacherAvailability,/export async function loadAcademyTeacherAvailability\(\)/,'availability reads must resolve the canonical teacher ID from membership');
+ assert.match(teacherAvailability,/export async function saveAcademyTeacherAvailability\(input:/,'availability writes must use the same canonical identity source');
  assert.ok(teacherAvailability.includes("status: 'started'"));
  assert.ok(teacherAvailability.includes("status: 'succeeded'"));
  assert.ok(teacherAvailability.includes("status: 'failed'"));

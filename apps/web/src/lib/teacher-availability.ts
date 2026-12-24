@@ -23,7 +23,7 @@ async function traceTeacherAvailabilityStage(stage: TeacherAvailabilityDiagnosti
   }
 }
 
-async function getTeacherAvailabilityContext(expectedTeacherId: string) {
+async function getTeacherAvailabilityContext() {
   const config = readConfig()
   if (!config) throw new Error(localized('إعدادات التوافر غير متاحة حاليًا.','Availability settings are not configured.'))
   const supabase = getClient(config)
@@ -51,14 +51,14 @@ async function getTeacherAvailabilityContext(expectedTeacherId: string) {
       .eq('academy_id', config.academyId)
       .eq('membership_id', membership.id)
       .maybeSingle()
-    if (result.error || !result.data?.id || result.data.id !== expectedTeacherId) throw new Error(localized('تعذر التحقق من ملف المعلم الحالي.','Could not verify the current teacher profile.'))
+    if (result.error || !result.data?.id) throw new Error(localized('تعذر التحقق من ملف المعلم الحالي.','Could not verify the current teacher profile.'))
     return result
   })
   return { supabase, academyId: config.academyId, teacherId: teacher.id, timezone: teacher.timezone || 'Africa/Cairo' }
 }
 
-export async function loadAcademyTeacherAvailability(expectedTeacherId: string): Promise<{ slots: AcademyTeacherAvailabilitySlot[]; timezone: string }> {
-  const context = await getTeacherAvailabilityContext(expectedTeacherId)
+export async function loadAcademyTeacherAvailability(): Promise<{ slots: AcademyTeacherAvailabilitySlot[]; timezone: string }> {
+  const context = await getTeacherAvailabilityContext()
   const { data } = await traceTeacherAvailabilityStage('availability-read', async () => {
     const result = await context.supabase.from('teacher_availability')
       .select('id,weekday,starts_local,ends_local,is_active')
@@ -82,8 +82,8 @@ export async function loadAcademyTeacherAvailability(expectedTeacherId: string):
   }
 }
 
-export async function saveAcademyTeacherAvailability(expectedTeacherId: string, input: Array<{ weekday: number; startsLocal: string; endsLocal: string }>): Promise<AcademyTeacherAvailabilitySlot[]> {
-  const context = await getTeacherAvailabilityContext(expectedTeacherId)
+export async function saveAcademyTeacherAvailability(input: Array<{ weekday: number; startsLocal: string; endsLocal: string }>): Promise<AcademyTeacherAvailabilitySlot[]> {
+  const context = await getTeacherAvailabilityContext()
   const normalized = input.map(slot => ({
     weekday: Number(slot.weekday),
     startsLocal: slot.startsLocal.trim().slice(0, 5),
@@ -137,5 +137,5 @@ export async function saveAcademyTeacherAvailability(expectedTeacherId: string, 
       .in('id', staleIds)
     if (error) throw new Error(localized('تم حفظ الفترات الجديدة لكن تعذر حذف الفترات القديمة؛ أعد تحميل الجدول للمراجعة.','New windows were saved, but old windows could not be removed. Reload the schedule to review it.'))
   }
-  return (await loadAcademyTeacherAvailability(expectedTeacherId)).slots
+  return (await loadAcademyTeacherAvailability()).slots
 }
