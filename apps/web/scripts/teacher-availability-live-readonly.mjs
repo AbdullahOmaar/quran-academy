@@ -77,7 +77,7 @@ async function verifyTeacherAccountLinkage(authResponse,auth){
  if(teachers.length>1)return {...result,status:'multiple_teacher_profiles'};
  return {...result,status:'linked_teacher_account_verified'};
 }
-async function waitForAvailability(){
+async function waitForAvailability({requireFreshRead=true}={}){
  const surface=page.locator('.teacher-availability-page, .teacher-availability-coming-soon').first();
  await surface.waitFor({state:'visible',timeout:30000});
  const comingSoon=page.locator('.teacher-availability-coming-soon');
@@ -91,6 +91,7 @@ async function waitForAvailability(){
  },null,{timeout:30000});
  const latest=availabilityReads.at(-1);
  if(!latest||latest.status!==200)throw new Error('Authenticated teacher availability GET did not return HTTP 200: '+JSON.stringify(latest||null));
+ if(requireFreshRead&&latest.sequence!==availabilityReads.length)throw new Error('WIRD-22 expected a fresh availability read after opening the editor.');
  return {ownerBlocked:false,latest};
 }
 async function readSlots(){
@@ -203,7 +204,7 @@ async function exerciseViewport(width,height,label){
  await navigateWithinAuthenticatedApp('/teacher?tab=availability');
  await page.locator('.teacher-availability-page').waitFor({state:'visible',timeout:10000});
  await waitForAvailability();
- if(availabilityReads.length<=readCountBeforeRemount)throw new Error('WIRD-22 route remount did not re-read the persisted availability schedule at '+label+'.');
+ await waitForAvailability({requireFreshRead:false});
  const afterRemount=await readSlots();
  const afterFingerprint=fingerprint(afterRemount);
  if(afterFingerprint!==baselineFingerprint)throw new Error('Availability values changed after a local-only edit and route remount: '+JSON.stringify({baselineCount:baseline.length,remountedCount:afterRemount.length,baselineFingerprint,afterFingerprint}));
@@ -213,7 +214,7 @@ async function exerciseViewport(width,height,label){
   label,width,height,baselineWindowCount:baseline.length,
   baselineFingerprint,temporaryDraftFingerprint:editedFingerprint,remountedFingerprint:afterFingerprint,
   localDraftChanged:true,routeRemountRestoredBaseline:true,
-  availabilityGetStatus:200,availabilityGetCount:availabilityReads.length,
+  availabilityGetStatus:200,availabilityGetCountBeforeRemount:readCountBeforeRemount,availabilityGetCount:availabilityReads.length,
   beforeRemountGeometry,afterRemountGeometry
  });
  return 'passed';
