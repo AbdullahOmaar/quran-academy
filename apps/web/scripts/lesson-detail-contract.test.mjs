@@ -139,6 +139,9 @@ test('WIRD-22 live teacher availability proof is authenticated, interactive and 
  assert.match(availabilityProof,/writeCount=0/);
  assert.ok(availabilityProof.includes("fs.writeFileSync(path.join(output,'summary.json'"));
  assert.ok(!availabilityProof.includes('await fs.writeFile('));
+ assert.ok(availabilityProof.includes('.teacher-availability-coming-soon'));
+ assert.ok(availabilityProof.includes('owner_blocked_missing_linked_teacher_account'));
+ assert.ok(availabilityProof.includes('Coming soon with a connected account'));
  assert.match(liveProofWorkflow,/wird22_readonly=true/);
  assert.ok(liveProofWorkflow.includes('push:\n    branches:\n      - evidence/wird-22-availability-class-title-2026-12-24'));
  assert.ok(liveProofWorkflow.includes("github.event_name == 'push' && github.ref == 'refs/heads/evidence/wird-22-availability-class-title-2026-12-24'"));
