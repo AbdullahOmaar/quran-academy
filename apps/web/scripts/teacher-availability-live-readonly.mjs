@@ -1,0 +1,159 @@
+import { waitForSupabaseAuthSuccess } from './live-auth-retry.mjs';
+import { chromium } from 'playwright';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const origin=(process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev').replace(/\/$/,'');
+const expectedSha=(process.env.CF_PAGES_COMMIT_SHA||'').trim();
+const email=(process.env.LIVE_DEMO_TEACHER_EMAIL||'').trim();
+const password=process.env.LIVE_DEMO_TEACHER_PASSWORD||'';
+const output=path.resolve('artifacts/wird-22-teacher-availability-readonly');
+fs.mkdirSync(output,{recursive:true});
+if(!/^[0-9a-f]{40}$/i.test(expectedSha))throw new Error('WIRD-22 requires the exact expected production commit SHA.');
+if(!email||!password)throw new Error('WIRD-22 requires the existing owner-managed teacher login secrets; values are never printed.');
+
+const evidence={origin,expectedSha,authenticatedRole:'teacher',viewports:[],writeRequests:[],pageErrors:[],status:'running'};
+const browser=await chromium.launch({headless:true});
+const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});
+const page=await context.newPage();
+page.setDefaultTimeout(15000);
+page.setDefaultNavigationTimeout(30000);
+const availabilityReads=[];
+page.on('response',response=>{
+ let url;try{url=new URL(response.url())}catch{return}
+ if(url.hostname==='xcgyepborwglivrmyyto.supabase.co'&&url.pathname==='/rest/v1/teacher_availability'&&response.request().method()==='GET'){
+  availabilityReads.push({status:response.status(),at:Date.now()});
+ }
+});
+page.on('request',request=>{
+ let url;try{url=new URL(request.url())}catch{return}
+ if(url.hostname==='xcgyepborwglivrmyyto.supabase.co'&&url.pathname==='/rest/v1/teacher_availability'&&!['GET','HEAD','OPTIONS'].includes(request.method().toUpperCase())){
+  evidence.writeRequests.push({method:request.method().toUpperCase(),path:url.pathname});
+ }
+});
+page.on('pageerror',error=>evidence.pageErrors.push(String(error.message||error)));
+
+function fingerprint(value){return createHash('sha256').update(JSON.stringify(value)).digest('hex')}
+async function waitForAvailability(){
+ await page.locator('.teacher-availability-page').waitFor({state:'visible',timeout:30000});
+ await page.waitForFunction(()=>{
+  const root=document.querySelector('.teacher-availability-page');
+  return Boolean(root&&!/جارٍ تحميل الجدول|Loading schedule/i.test(root.innerText||''));
+ },null,{timeout:30000});
+ const latest=availabilityReads.at(-1);
+ if(!latest||latest.status!==200)throw new Error('Authenticated teacher availability GET did not return HTTP 200: '+JSON.stringify(latest||null));
+}
+async function readSlots(){
+ return page.locator('.teacher-availability-window').evaluateAll(rows=>rows.map(row=>{
+  const inputs=[...row.querySelectorAll('input[type="time"]')];
+  return {start:inputs[0]?.value||'',end:inputs[1]?.value||''};
+ }));
+}
+async function inspectGeometry(width){
+ const metrics=await page.evaluate(()=>{
+  const nav=document.querySelector('.mobile-bottom-nav');
+  const navRect=nav?.getBoundingClientRect();
+  const navStyle=nav?getComputedStyle(nav):null;
+  const page=document.querySelector('.teacher-availability-page');
+  const rect=page?.getBoundingClientRect();
+  return {
+   viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
+   dedicatedPage:Boolean(page),insideBottomSheet:Boolean(page?.closest('details.form-disclosure')),
+   pageBounds:rect?{left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom}:null,
+   navVisible:Boolean(nav&&navStyle?.display!=='none'&&navStyle?.visibility!=='hidden'&&Number(navStyle?.opacity||1)>.01),
+   navBounds:navRect?{top:navRect.top,bottom:navRect.bottom}:null
+  };
+ });
+ if(metrics.viewport!==width||metrics.documentWidth>width||metrics.bodyWidth>width)throw new Error('WIRD-22 horizontal overflow: '+JSON.stringify(metrics));
+ if(!metrics.dedicatedPage||metrics.insideBottomSheet)throw new Error('Weekly availability must remain its intentionally dedicated page, not a squeezed sheet: '+JSON.stringify(metrics));
+ if(width===390&&!metrics.navVisible)throw new Error('Persistent bottom navigation must remain visible on the 390px availability page: '+JSON.stringify(metrics));
+ return metrics;
+}
+async function exerciseViewport(width,height,label){
+ await page.setViewportSize({width,height});
+ const beforeReadCount=availabilityReads.length;
+ const response=await page.goto(origin+'/teacher?tab=availability',{waitUntil:'domcontentloaded'});
+ if(!response?.ok())throw new Error('Live teacher availability route returned HTTP '+response?.status());
+ await waitForAvailability();
+ if(availabilityReads.length<=beforeReadCount)throw new Error('WIRD-22 did not issue a fresh authenticated availability GET at '+label+'.');
+ const baseline=await readSlots();
+ const baselineFingerprint=fingerprint(baseline);
+ const addButtons=page.locator('.teacher-availability-day .availability-add');
+ if(await addButtons.count()!==7)throw new Error('Expected seven existing weekday add controls; no product UI was changed.');
+ await addButtons.first().click();
+ const temporaryWindow=page.locator('.teacher-availability-window').last();
+ await temporaryWindow.waitFor({state:'visible',timeout:5000});
+ const timeInputs=temporaryWindow.locator('input[type="time"]');
+ if(await timeInputs.count()!==2)throw new Error('Temporary local availability window did not expose start/end time controls.');
+ await timeInputs.nth(1).fill('17:15');
+ const edited=await readSlots();
+ if(edited.length!==baseline.length+1||edited.at(-1)?.end!=='17:15')throw new Error('Temporary local edit was not reflected in the UI draft: '+JSON.stringify({baselineCount:baseline.length,editedCount:edited.length}));
+ const editedFingerprint=fingerprint(edited);
+ if(editedFingerprint===baselineFingerprint)throw new Error('Temporary local edit did not differ from the persisted baseline.');
+ const beforeReloadGeometry=await inspectGeometry(width);
+ await page.screenshot({path:path.join(output,'availability-'+label+'-temporary-local-edit.png'),fullPage:false});
+
+ const readCountBeforeReload=availabilityReads.length;
+ await page.reload({waitUntil:'domcontentloaded'});
+ await waitForAvailability();
+ if(availabilityReads.length<=readCountBeforeReload)throw new Error('WIRD-22 reload did not re-read the persisted availability schedule at '+label+'.');
+ const afterReload=await readSlots();
+ const afterFingerprint=fingerprint(afterReload);
+ if(afterFingerprint!==baselineFingerprint)throw new Error('Availability values changed after a local-only edit and reload: '+JSON.stringify({baselineCount:baseline.length,reloadedCount:afterReload.length,baselineFingerprint,afterFingerprint}));
+ const afterReloadGeometry=await inspectGeometry(width);
+ await page.screenshot({path:path.join(output,'availability-'+label+'-reloaded-baseline.png'),fullPage:false});
+ evidence.viewports.push({
+  label,width,height,baselineWindowCount:baseline.length,
+  baselineFingerprint,temporaryDraftFingerprint:editedFingerprint,reloadedFingerprint:afterFingerprint,
+  localDraftChanged:true,reloadRestoredBaseline:true,
+  availabilityGetStatus:200,availabilityGetCount:availabilityReads.length,
+  beforeReloadGeometry,afterReloadGeometry
+ });
+}
+try{
+ const [homeResponse,versionResponse]=await Promise.all([
+  fetch(origin+'/?wird22='+Date.now(),{cache:'no-store'}),
+  fetch(origin+'/version.json?wird22='+Date.now(),{cache:'no-store'})
+ ]);
+ if(!homeResponse.ok||!versionResponse.ok)throw new Error('Production home/version must return HTTP 200: '+JSON.stringify({home:homeResponse.status,version:versionResponse.status}));
+ const version=await versionResponse.json();
+ if(version.sha!==expectedSha)throw new Error('WIRD-22 live origin is not on the expected commit: '+JSON.stringify({expectedSha,observedSha:version.sha||null}));
+ const html=await homeResponse.text();
+ const entry=html.match(/<script\\b[^>]*\\bsrc=(["'])(.*?)\\1/i)?.[2];
+ if(!entry)throw new Error('Could not identify the production entry bundle.');
+ const bundle=new URL(entry,origin).pathname;
+ const bundleResponse=await fetch(new URL(bundle,origin),{method:'HEAD',cache:'no-store'});
+ if(!bundleResponse.ok)throw new Error('Production entry bundle is not reachable: '+bundle+' HTTP '+bundleResponse.status);
+ evidence.deployedSha=version.sha;
+ evidence.bundle=bundle;
+ evidence.bundleHttpStatus=bundleResponse.status;
+
+ await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
+ await page.locator('.login-card').waitFor({state:'visible',timeout:20000});
+ await page.locator('.login-card input[type="email"]').fill(email);
+ await page.locator('.login-card input[type="password"]').fill(password);
+ const authResponse=await waitForSupabaseAuthSuccess(page,()=>page.locator('.login-card').evaluate(form=>form.requestSubmit()),{role:'teacher',timeoutMs:30000});
+ if(authResponse.status()!==200)throw new Error('Teacher Supabase Auth did not return HTTP 200.');
+ const auth=await authResponse.json();
+ if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==email.toLowerCase())throw new Error('Authenticated identity did not match the configured teacher test account.');
+ await page.waitForURL(url=>url.pathname==='/teacher'||url.pathname.startsWith('/teacher/'),{timeout:60000});
+ await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:20000});
+
+ await exerciseViewport(390,844,'390');
+ await exerciseViewport(1440,1000,'1440');
+ if(evidence.writeRequests.length)throw new Error('WIRD-22 read-only proof observed a production availability write request: '+JSON.stringify(evidence.writeRequests));
+ if(evidence.pageErrors.length)throw new Error('WIRD-22 observed browser runtime errors: '+JSON.stringify(evidence.pageErrors));
+ evidence.writeCount=0;
+ evidence.status='passed_live_read_only';
+ await fs.writeFile(path.join(output,'summary.json'),JSON.stringify(evidence,null,2));
+ console.log(JSON.stringify({status:evidence.status,origin:evidence.origin,deployedSha:evidence.deployedSha,bundle:evidence.bundle,viewports:evidence.viewports.map(v=>({label:v.label,baselineWindowCount:v.baselineWindowCount,localDraftChanged:v.localDraftChanged,reloadRestoredBaseline:v.reloadRestoredBaseline})),writeCount:evidence.writeCount,pageErrors:evidence.pageErrors.length}));
+}catch(error){
+ evidence.status='failed_or_blocked';
+ evidence.error=String(error?.message||error);
+ evidence.writeCount=evidence.writeRequests.length;
+ await fs.writeFile(path.join(output,'summary.json'),JSON.stringify(evidence,null,2));
+ throw error;
+}finally{
+ await browser.close();
+}
