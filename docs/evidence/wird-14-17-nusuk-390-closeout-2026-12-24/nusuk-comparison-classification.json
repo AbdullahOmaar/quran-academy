@@ -1,0 +1,33 @@
+{
+  "parityStatus": "not_signed_off",
+  "sourceDocuments": [
+    "docs/ui-ux-reference-nusuk.md",
+    "docs/NUSUK-RESOURCES.md"
+  ],
+  "availableReference": "apps/web/artifacts/nusuk-reference-comparison/michele-05.png",
+  "referenceType": "compressed case-study export, not raw internal 390px capture or original Figma export",
+  "storeAssets": "Official App Store/Google Play captures are promotional/listing material, not like-for-like internal UI.",
+  "comparisons": [
+    {
+      "screen": "internal home/dashboard",
+      "classification": "BLOCKED",
+      "reason": "No equivalent raw internal Nusuk home/dashboard capture."
+    },
+    {
+      "screen": "learning",
+      "classification": "BLOCKED",
+      "reason": "No equivalent raw internal Nusuk learning route capture."
+    },
+    {
+      "screen": "profile",
+      "classification": "BLOCKED",
+      "reason": "No equivalent raw internal Nusuk profile capture."
+    },
+    {
+      "screen": "chat",
+      "classification": "BLOCKED",
+      "reason": "No equivalent raw internal Nusuk chat capture."
+    }
+  ],
+  "ownerSignoff": "Required before parityStatus can change."
+}

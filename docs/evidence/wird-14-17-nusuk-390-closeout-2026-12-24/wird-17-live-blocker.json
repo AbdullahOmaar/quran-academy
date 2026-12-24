@@ -1,0 +1,28 @@
+{
+  "status": "BLOCKED-OWNER",
+  "origin": "https://wirdacademy.pages.dev",
+  "deployedSha": "b61213ed9c0c6cfcefb8aaad3da5419584a7627b",
+  "route": "/teacher?tab=calendar",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "authentication": "authenticated_supabase_teacher",
+  "sessionRows": 50,
+  "roleScopedSessionRows": 50,
+  "demoSessionRows": 5,
+  "calendarRows": 0,
+  "visibleRealSessionRows": 0,
+  "visibleDemoSessionRows": 0,
+  "visibleSessionIds": [],
+  "ownerBlockers": [
+    "BLOCKED-OWNER: no legitimate session is currently assigned and visible for this authenticated teacher calendar; unapproved demo session IDs are absent from the rendered list. The real lesson journey remains unproven until an owner-assigned class exists."
+  ],
+  "screenshot": {
+    "file": "teacher-calendar-no-visible-session-390.png",
+    "width": 390,
+    "height": 8424,
+    "sha256": "a920d3f1ca9fbf225045e0a6c7b563c9cfbd896ea2e7af0701f40b12e6f472fb"
+  },
+  "safety": "No session creation, meeting URL, production write or delete was attempted."
+}

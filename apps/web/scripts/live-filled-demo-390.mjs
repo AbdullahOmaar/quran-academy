@@ -5,7 +5,7 @@ import path from 'node:path';
 import { clickSpaAndWaitForURL } from './live-spa-navigation.mjs';
 
 const origin=process.env.VISUAL_BASE_URL || process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev';
-const out=path.resolve('artifacts/live-filled-demo-390');
+const out=path.resolve(process.env.LIVE_FILLED_DEMO_OUTPUT_DIR || 'artifacts/live-filled-demo-390');
 fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});
@@ -474,6 +474,13 @@ async function verifyLiveLesson(role,identity){
    throw new Error(role.key+' opened a session route, but its rendered title does not match the authenticated session row: '+JSON.stringify({sessionId:lesson.id,expected:expectedTitles,renderedTitle,hero:lessonDetailText.slice(0,600),route:page.url()}));
   result.lessonDetailRenderedTitle=renderedTitle;
   result.lessonDetailScreenshot=role.key+'-lesson-detail-live-390.png';
+  if(role.key==='teacher'){
+   const meetingStateText=await page.locator('.meeting-hidden-state').first().innerText().catch(()=> '');
+   const waitingCopy=['بانتظار رابط المعلم','Waiting for the teacher link'].find(label=>meetingStateText.includes(label));
+   result.waitingStateVisible=Boolean(waitingCopy);
+   result.waitingStateText=waitingCopy||null;
+   result.waitingStateScreenshot=result.waitingStateVisible?result.lessonDetailScreenshot:null;
+  }
   result.routeTrace[1].status='passed_title_matches_calendar_row';
   await page.screenshot({path:path.join(out,result.lessonDetailScreenshot),fullPage:true});
 
