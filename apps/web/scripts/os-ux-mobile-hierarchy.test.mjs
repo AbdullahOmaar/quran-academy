@@ -55,7 +55,8 @@ test('teacher home leads with real today sessions and missing-assessment alert',
 test('weekly availability is a dedicated page and assessment entry is a bounded sheet', () => {
   const teacher = section(app, 'function TeacherPage(', 'function StudentRow(')
   assert.ok(teacher.includes("tab==='availability'"))
-  assert.ok(teacher.includes('<TeacherAvailabilityEditor teacherId={user.id}'))
+  assert.ok(teacher.includes('<TeacherAvailabilityEditor enabled={Boolean(user.authUserId)&&isAcademyAuthConfigured()}/>'))
+  assert.doesNotMatch(teacher, /TeacherAvailabilityEditor teacherId=\\{user\\.id\\}/, 'availability identity must come from authenticated membership, not the legacy UI person ID')
   assert.ok(teacher.includes('assessment-sheet-form'))
   assert.ok(main.includes("details.dataset.os223Presentation=form.dataset.os223ForceSheet||controls.length<7?'sheet':'page'"),
     'Compact assessment forms use the shared Bottom Sheet policy; crowded editors become dedicated pages')
