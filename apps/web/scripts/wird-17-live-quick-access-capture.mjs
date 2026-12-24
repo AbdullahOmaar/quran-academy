@@ -70,7 +70,7 @@ if (candidateRows.length) {
 }
 
 const summary = {
-  status: waitingStateVisible ? 'waiting_state_observed' : 'BLOCKED-OWNER',
+  status: 'BLOCKED-OWNER',
   origin,
   route: '/teacher?tab=calendar',
   viewport: { width: 390, height: 844 },
@@ -81,13 +81,15 @@ const summary = {
   visibleRealSessionRows: 0,
   visibleDemoSessionRows: rows.length,
   plannedOrUpcomingCandidateRows: candidateRows.length,
-  visibleSessionIds: rows.map(row => row.id),
+  visibleSessionIdsRedacted: true,
   detailRoute,
   waitingStateVisible,
+  waitingStateObservedInDemoOnly: waitingStateVisible,
   waitingStateText,
   waitingStateScreenshot,
-  ownerBlockers: waitingStateVisible ? [] : [
-    'BLOCKED-OWNER: live production quick-access teacher calendar exposed no planned/upcoming session with the teacher-link waiting state (completed demo rows are not evidence of that state). A real owner-assigned planned session is required; no session or meeting URL was created.'
+  detailRouteObserved: Boolean(detailRoute),
+  ownerBlockers: [
+    'BLOCKED-OWNER: quick-access demo rows are visual-only and visibleRealSessionRows is 0. A real owner-assigned planned/upcoming teacher session is required to prove WIRD-17; no session or meeting URL was created.'
   ],
   productionWrites: mutatingRequests.length,
   productionDeletes: 0,
