@@ -54,6 +54,7 @@ test('WIRD-28 captures all 18 authenticated role/theme/state combinations with p
  assert.ok(script.includes("await context.addInitScript(value=>localStorage.setItem('ward-theme-v1',value),theme)"))
  assert.ok(script.includes('await page.route(\'**/*\',routeHandler(page,state,ledger))'))
  assert.ok(script.includes('await login(page,role)'))
+ assert.ok(script.includes("if(state==='empty'){\n   await waitForReady(page)\n   const emptyRoute="))
  assert.ok(script.includes('await ledger.observedPromise'))
  assert.ok(script.includes('await ledger.routeResumePromise'))
  assert.ok(script.includes("role==='student'?'/student?tab=classes':role==='teacher'?'/teacher?tab=postponements':'/admin?tab=groups'"))
