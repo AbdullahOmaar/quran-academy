@@ -391,6 +391,8 @@ test('WIRD-22 teacher availability proof is authenticated and strictly read-only
  assert.match(availabilityProof,/localDraftChanged:true/);
  assert.match(availabilityProof,/routeRemountRestoredBaseline:true/);
  assert.match(availabilityProof,/waitForAvailability\(\{requireFreshRead:false\}\)/);
+ assert.ok(availabilityProof.indexOf('const beforeReadCount=availabilityReads.length;') < availabilityProof.indexOf("await page.locator('.teacher-availability-link').click()"));
+
 
  assert.match(availabilityProof,/navigateWithinAuthenticatedApp/);
  assert.doesNotMatch(availabilityProof,/page\.reload\(/);
