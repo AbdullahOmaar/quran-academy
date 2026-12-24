@@ -31,7 +31,7 @@ jobs:
           set -euo pipefail
           test -n "$SOURCE_RUN_ID"
           test -n "$SOURCE_ARTIFACT_NAME"
-          artifact_id="$(gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/artifacts" --jq "[.artifacts[] | select(.name == \"$SOURCE_ARTIFACT_NAME\")] | if length == 1 then .[0].id else error(\"expected exactly one artifact matching the exact name\") end")"
+          artifact_id="$(gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name == env.SOURCE_ARTIFACT_NAME)] | if length == 1 then .[0].id else error("expected exactly one artifact matching the exact name") end')"
           test -n "$artifact_id"
           gh run download "$SOURCE_RUN_ID" -n "$SOURCE_ARTIFACT_NAME" -D /tmp/wird-live-source
           {
