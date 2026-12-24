@@ -49,7 +49,7 @@ for role in ("student","teacher","admin"):
  write_json(f"learning-{role}-390.json",cap)
  learning_roles.append({"role":role,"route":cap["route"],**img,"authentication":cap.get("authentication"),"classification":cap.get("classification"),"mutatingDataRequests":cap.get("mutatingDataRequests"),"runtimeErrors":cap.get("runtimeErrors"),"loadingVisible":cap.get("stateInventory",{}).get("loadingVisible"),"emptyMessages":cap.get("stateInventory",{}).get("emptyMessages",[])})
 filled=read_json("live-filled-demo-390-production/summary.json")
-if filled.get("origin")!=ORIGIN or filled.get("visualDemoOnly") is not True: raise SystemExit("Teacher quick-access capture is not bound to live production read-only mode")
+if filled.get("origin")!=ORIGIN or not filled.get("roleAuthenticationEvidence") or any(item.get("mode")!="demo_mode_visual_only" for item in filled.get("roleAuthenticationEvidence",[])): raise SystemExit("Home/profile captures are not bound to live production quick-access demo mode")
 teacher=read_json("wird-17-live-quick-access/summary.json")
 if teacher.get("origin")!=ORIGIN or teacher.get("visualDemoOnly") is not True or teacher.get("theme")!="dark": raise SystemExit("WIRD-17 quick-access capture is not live production dark-mode demo-only evidence")
 if teacher.get("productionWrites")!=0 or teacher.get("productionDeletes")!=0 or teacher.get("mutatingRequests") or teacher.get("runtimeErrors"): raise SystemExit("WIRD-17 quick-access capture recorded a production mutation/runtime error")
