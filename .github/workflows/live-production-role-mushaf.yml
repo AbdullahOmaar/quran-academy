@@ -578,21 +578,50 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.ref }}
-      - name: Download exact live evidence, with #366 artifact fallback
+      - name: Confirm this run still matches the current PR head
+        id: current_source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          current_head="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/$BRANCH" --jq '.object.sha')"
+          if [[ "$current_head" == "$EXPECTED_HEAD" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping stale archive run: expected $EXPECTED_HEAD, current branch is $current_head"
+          fi
+      - name: Download exact live evidence from this run only
+        if: steps.current_source.outputs.current == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           CURRENT_ARTIFACT_NAME: live-production-role-mushaf-${{ github.event.pull_request.head.sha }}
         run: |
-          if gh run download "$GITHUB_RUN_ID" -n "$CURRENT_ARTIFACT_NAME" -D /tmp/wird-live-source; then
-            source_run_id="$GITHUB_RUN_ID"
-            source_artifact_name="$CURRENT_ARTIFACT_NAME"
-            source_artifact_id="$(gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$source_run_id/artifacts" --jq ".artifacts[] | select(.name == \"$source_artifact_name\") | .id" | head -n 1)"
+          gh run download "$GITHUB_RUN_ID" -n "$CURRENT_ARTIFACT_NAME" -D /tmp/wird-live-source
+          source_run_id="$GITHUB_RUN_ID"
+          source_artifact_name="$CURRENT_ARTIFACT_NAME"
+          source_artifact_id="$(gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$source_run_id/artifacts" --jq ".artifacts[] | select(.name == \"$source_artifact_name\") | .id" | head -n 1)"
+          test -n "$source_artifact_id"
+          echo "SOURCE_RUN_ID=$source_run_id" >> "$GITHUB_ENV"
+          echo "SOURCE_ARTIFACT_ID=$source_artifact_id" >> "$GITHUB_ENV"
+          echo "SOURCE_ARTIFACT_NAME=$source_artifact_name" >> "$GITHUB_ENV"
+      - name: Archive live 390 evidence and Nusuk comparison
+        if: steps.current_source.outputs.current == 'true'
+        run: python3 apps/web/scripts/archive-wird14-17-live-evidence.py
+      - name: Commit evidence archive to the single PR branch
+        if: steps.current_source.outputs.current == 'true'
+        env:
+          BRANCH: evidence/wird-14-17-nusuk-390-closeout-2026-12-24
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/evidence/wird-14-17-nusuk-390-closeout-2026-12-24/
+          if git diff --cached --quiet; then
+            echo "Evidence archive already matches this exact source; no commit needed."
           else
-            rm -rf /tmp/wird-live-source
-            gh run download 51563423918 -n "live-production-role-mushaf-b61213ed9c0c6cfcefb8aaad3da5419584a7627b" -D /tmp/wird-live-source
-            source_run_id="51563423918"
-            source_artifact_name="live-production-role-mushaf-b61213ed9c0c6cfcefb8aaad3da5419584a7627b"
-            source_artifact_id="17759193833"
+            git commit -m "docs: archive live WIRD-14/17 and Nusuk evidence"
+            git push origin "HEAD:$BRANCH"
           fi
           test -n "$source_artifact_id"
           echo "SOURCE_RUN_ID=$source_run_id" >> "$GITHUB_ENV"
