@@ -391,6 +391,9 @@ test('WIRD-22 teacher availability proof is authenticated and strictly read-only
  assert.match(availabilityProof,/localDraftChanged:true/);
  assert.match(availabilityProof,/routeRemountRestoredBaseline:true/);
  assert.match(availabilityProof,/navigateWithinAuthenticatedApp/);
+ assert.doesNotMatch(availabilityProof,/page\.reload\(/);
+ assert.doesNotMatch(availabilityProof,/page\.goto\(origin\+'\/teacher'/);
+
  assert.match(availabilityProof,/writeRequests\.length/);
  assert.match(availabilityProof,/writeCount=0/);
  assert.match(availabilityProof,/owner_blocked_missing_linked_teacher_account/);
