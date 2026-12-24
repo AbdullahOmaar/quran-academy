@@ -414,7 +414,7 @@ test('WIRD-22 teacher availability proof is authenticated and strictly read-only
  assert.match(availabilityProof,/no complete active teacher membership\/profile/);
  assert.match(availabilityProof,/postAuthRouteRedirectedToLogin/);
  assert.match(availabilityProof,/\.teacher-availability-coming-soon/);
- assert.ok(availabilityProof.includes("!['GET','HEAD','OPTIONS'].includes(request.method().toUpperCase())"));
+ assert.match(availabilityProof,/!\['GET','HEAD','OPTIONS'\]\.includes\(method\)/);
  assert.ok(availabilityProof.includes('evidence.writeRequests.push'));
  assert.ok(!availabilityProof.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
  assert.ok(!availabilityProof.includes("await page.locator('button[type=submit]').click"));
