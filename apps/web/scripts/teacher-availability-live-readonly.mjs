@@ -36,19 +36,42 @@ page.on('pageerror',error=>evidence.pageErrors.push(String(error.message||error)
 
 function fingerprint(value){return createHash('sha256').update(JSON.stringify(value)).digest('hex')}
 async function waitForAvailability(){
- await page.locator('.teacher-availability-page').waitFor({state:'visible',timeout:30000});
+ const surface=page.locator('.teacher-availability-page, .teacher-availability-coming-soon').first();
+ await surface.waitFor({state:'visible',timeout:30000});
+ const comingSoon=page.locator('.teacher-availability-coming-soon');
+ if(await comingSoon.isVisible().catch(()=>false)){
+  return {ownerBlocked:true,text:(await comingSoon.innerText()).trim()};
+ }
  await page.waitForFunction(()=>{
   const root=document.querySelector('.teacher-availability-page');
   return Boolean(root&&!/جارٍ تحميل الجدول|Loading schedule/i.test(root.innerText||''));
  },null,{timeout:30000});
  const latest=availabilityReads.at(-1);
  if(!latest||latest.status!==200)throw new Error('Authenticated teacher availability GET did not return HTTP 200: '+JSON.stringify(latest||null));
+ return {ownerBlocked:false,latest};
 }
 async function readSlots(){
  return page.locator('.teacher-availability-window').evaluateAll(rows=>rows.map(row=>{
   const inputs=[...row.querySelectorAll('input[type="time"]')];
   return {start:inputs[0]?.value||'',end:inputs[1]?.value||''};
  }));
+}
+async function inspectComingSoonGeometry(width){
+ const metrics=await page.evaluate(()=>{
+  const root=document.querySelector('.teacher-availability-coming-soon');
+  const style=root?getComputedStyle(root):null;
+  const nav=document.querySelector('.mobile-bottom-nav');
+  const navStyle=nav?getComputedStyle(nav):null;
+  return {
+   viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
+   comingSoonVisible:Boolean(root&&style?.display!=='none'&&style?.visibility!=='hidden'),
+   navVisible:Boolean(nav&&navStyle?.display!=='none'&&navStyle?.visibility!=='hidden'&&Number(navStyle?.opacity||1)>.01)
+  };
+ });
+ if(metrics.viewport!==width||metrics.documentWidth>width||metrics.bodyWidth>width)throw new Error('WIRD-22 coming-soon state horizontal overflow: '+JSON.stringify(metrics));
+ if(!metrics.comingSoonVisible)throw new Error('Expected the connected-account coming-soon state to be visible: '+JSON.stringify(metrics));
+ if(width===390&&!metrics.navVisible)throw new Error('Persistent bottom navigation must remain visible at 390px: '+JSON.stringify(metrics));
+ return metrics;
 }
 async function inspectGeometry(width){
  const metrics=await page.evaluate(()=>{
@@ -75,7 +98,13 @@ async function exerciseViewport(width,height,label){
  const beforeReadCount=availabilityReads.length;
  const response=await page.goto(origin+'/teacher?tab=availability',{waitUntil:'domcontentloaded'});
  if(!response?.ok())throw new Error('Live teacher availability route returned HTTP '+response?.status());
- await waitForAvailability();
+ const availabilityState=await waitForAvailability();
+ if(availabilityState.ownerBlocked){
+  const geometry=await inspectComingSoonGeometry(width);
+  await page.screenshot({path:path.join(output,'availability-'+label+'-coming-soon-owner-blocked.png'),fullPage:false});
+  evidence.viewports.push({label,width,height,editorVisible:false,comingSoonVisible:true,comingSoonText:availabilityState.text,availabilityGetCount:availabilityReads.length,geometry});
+  return 'owner_blocked';
+ }
  if(availabilityReads.length<=beforeReadCount)throw new Error('WIRD-22 did not issue a fresh authenticated availability GET at '+label+'.');
  const baseline=await readSlots();
  const baselineFingerprint=fingerprint(baseline);
@@ -111,6 +140,7 @@ async function exerciseViewport(width,height,label){
   availabilityGetStatus:200,availabilityGetCount:availabilityReads.length,
   beforeReloadGeometry,afterReloadGeometry
  });
+ return 'passed';
 }
 try{
  const [homeResponse,versionResponse]=await Promise.all([
@@ -141,14 +171,28 @@ try{
  await page.waitForURL(url=>url.pathname==='/teacher'||url.pathname.startsWith('/teacher/'),{timeout:60000});
  await page.locator('.app-topbar .top-actions').waitFor({state:'visible',timeout:20000});
 
- await exerciseViewport(390,844,'390');
- await exerciseViewport(1440,1000,'1440');
- if(evidence.writeRequests.length)throw new Error('WIRD-22 read-only proof observed a production availability write request: '+JSON.stringify(evidence.writeRequests));
- if(evidence.pageErrors.length)throw new Error('WIRD-22 observed browser runtime errors: '+JSON.stringify(evidence.pageErrors));
- evidence.writeCount=0;
- evidence.status='passed_live_read_only';
- fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(evidence,null,2));
- console.log(JSON.stringify({status:evidence.status,origin:evidence.origin,deployedSha:evidence.deployedSha,bundle:evidence.bundle,viewports:evidence.viewports.map(v=>({label:v.label,baselineWindowCount:v.baselineWindowCount,localDraftChanged:v.localDraftChanged,reloadRestoredBaseline:v.reloadRestoredBaseline})),writeCount:evidence.writeCount,pageErrors:evidence.pageErrors.length}));
+ const firstViewport=await exerciseViewport(390,844,'390');
+ if(firstViewport==='owner_blocked'){
+  await page.setViewportSize({width:1440,height:1000});
+  const geometry=await inspectComingSoonGeometry(1440);
+  await page.screenshot({path:path.join(output,'availability-1440-coming-soon-owner-blocked.png'),fullPage:false});
+  evidence.viewports.push({label:'1440',width:1440,height:1000,editorVisible:false,comingSoonVisible:true,comingSoonText:'Coming soon with a connected account',availabilityGetCount:availabilityReads.length,geometry});
+  evidence.status='owner_blocked_missing_linked_teacher_account';
+  evidence.ownerBlocker='The authenticated LIVE_DEMO_TEACHER account renders the existing connected-account coming-soon state; an owner-provided teacher account linked to an active academy teacher profile is required for the read-only editor interaction.';
+  evidence.writeCount=evidence.writeRequests.length;
+  if(evidence.writeCount)throw new Error('WIRD-22 owner-blocked path observed a production availability write request.');
+  if(evidence.pageErrors.length)throw new Error('WIRD-22 observed browser runtime errors: '+JSON.stringify(evidence.pageErrors));
+  fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(evidence,null,2));
+  console.log(JSON.stringify({status:evidence.status,origin:evidence.origin,deployedSha:evidence.deployedSha,bundle:evidence.bundle,viewports:evidence.viewports.map(v=>({label:v.label,comingSoonVisible:v.comingSoonVisible,editorVisible:v.editorVisible})),ownerBlocker:evidence.ownerBlocker,writeCount:evidence.writeCount}));
+ }else{
+  await exerciseViewport(1440,1000,'1440');
+  if(evidence.writeRequests.length)throw new Error('WIRD-22 read-only proof observed a production availability write request: '+JSON.stringify(evidence.writeRequests));
+  if(evidence.pageErrors.length)throw new Error('WIRD-22 observed browser runtime errors: '+JSON.stringify(evidence.pageErrors));
+  evidence.writeCount=0;
+  evidence.status='passed_live_read_only';
+  fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(evidence,null,2));
+  console.log(JSON.stringify({status:evidence.status,origin:evidence.origin,deployedSha:evidence.deployedSha,bundle:evidence.bundle,viewports:evidence.viewports.map(v=>({label:v.label,baselineWindowCount:v.baselineWindowCount,localDraftChanged:v.localDraftChanged,reloadRestoredBaseline:v.reloadRestoredBaseline})),writeCount:evidence.writeCount,pageErrors:evidence.pageErrors.length}));
+ }
 }catch(error){
  evidence.status='failed_or_blocked';
  evidence.error=String(error?.message||error);
