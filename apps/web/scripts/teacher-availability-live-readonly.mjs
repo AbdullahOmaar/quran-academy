@@ -267,8 +267,8 @@ try{
  if(firstViewport?.ownerBlocked){
   await page.setViewportSize({width:1440,height:1000});
   if(firstViewport.kind==='login_redirect'){
-   const response=await page.goto(origin+'/teacher',{waitUntil:'domcontentloaded'});
-   if(!response?.ok())throw new Error('Live teacher route at 1440px returned HTTP '+response?.status());
+   await navigateWithinAuthenticatedApp('/teacher');
+   await page.waitForFunction(()=>location.pathname==='/login'&&Boolean(document.querySelector('.login-card')),null,{timeout:30000});
    await page.locator('.login-card').waitFor({state:'visible',timeout:15000});
    const geometry=await inspectLoginRedirectGeometry(1440);
    await page.screenshot({path:path.join(output,'availability-1440-login-redirect-owner-blocked.png'),fullPage:false});
