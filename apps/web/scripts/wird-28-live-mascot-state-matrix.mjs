@@ -177,6 +177,7 @@ async function captureState(page,role,state,theme,ledger){
  page.on('pageerror',error=>globalErrors.push({role,state,message:safeErrorText(error.message)}))
  try{
   if(state==='empty'){
+   await waitForReady(page)
    const emptyRoute=role==='student'?'/student?tab=classes':role==='teacher'?'/teacher?tab=postponements':'/admin?tab=groups'
    await spaNavigate(page,emptyRoute)
   }
