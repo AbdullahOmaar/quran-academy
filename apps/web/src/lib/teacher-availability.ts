@@ -10,7 +10,7 @@ export type AcademyTeacherAvailabilitySlot = {
 
 type TeacherAvailabilityDiagnosticStage = 'sdk-session' | 'auth-get-user' | 'membership-read' | 'teacher-profile-read' | 'availability-read'
 
-async function traceTeacherAvailabilityStage<T>(stage: TeacherAvailabilityDiagnosticStage, operation: () => Promise<T>): Promise<T> {
+async function traceTeacherAvailabilityStage<T>(stage: TeacherAvailabilityDiagnosticStage, operation: () => PromiseLike<T>): Promise<T> {
   const startedAt = Date.now()
   window.dispatchEvent(new CustomEvent('wird22:teacher-availability-stage', { detail: { stage, status: 'started', at: startedAt } }))
   try {
