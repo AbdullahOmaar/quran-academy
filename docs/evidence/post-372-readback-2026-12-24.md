@@ -20,7 +20,7 @@
 - WIRD-14: تدقيق مسارات التعلم الحية نجح؛ مصفوفة الحالات الإضافية local-preview fixture، لذلك يظل PARTIAL.
 - WIRD-17: لا جلسة حقيقية معيّنة؛ يظل PARTIAL / BLOCKED-OWNER.
 - Bottom Sheets: فحص الأدوار الثلاثة عند 390 و1440 نجح؛ الشريط السفلي يبقى ظاهرًا والتمرير داخل الشيت.
-- Public plans: الباقات العامة قُرئت بنجاح من إعدادات الأدمن/RPC. `admin_pricing_edit=owner_blocked_owner_financial_scope`: لم يتم حفظ أو تعديل سعر، باقة أو اشتراك.
+- Public plans: الباقات الثلاث قُرئت بنجاح من RPC `public_academy_plans` (HTTP 200): 8 حصص = 40 USD، 12 = 55 USD، 16 = 70 USD. هذه قراءة للقيم الديناميكية الحالية من إعدادات الأدمن وليست أسعارًا ثابتة في الواجهة. `admin_pricing_edit=owner_blocked_owner_financial_scope`: لم يتم حفظ أو تعديل سعر، باقة أو اشتراك.
 - #18 postponement: live-filled-demo سجل `BLOCKED-OWNER` قبل أي تفاعل/كتابة، لأن `LIVE_DEMO_ALLOW_PRODUCTION_WRITES` و`LIVE_DEMO_POSTPONEMENT_SESSION_ID` فارغان. لا يوجد إثبات سجل قائم غير صفري، ولا تُنشأ بيانات لهذا الغرض.
 - Quran.ws Mushaf sync: `LIVE_DEMO_MUSHAF_SESSION_ID` مفقود؛ المزامنة بين حسابين لم تُنفذ.
 - Nusuk: الأصول الرسمية من المتجر فقط؛ ليست raw in-app captures. `parityStatus=not_signed_off`.
