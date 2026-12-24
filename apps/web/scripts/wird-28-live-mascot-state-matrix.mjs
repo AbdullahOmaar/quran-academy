@@ -155,9 +155,23 @@ async function spaNavigate(page,pathname){
 }
 // Mirrors subscribeWorkspaceRefresh's 2,500ms throttle in src/lib/workspace-refresh.ts.
 const WORKSPACE_REFRESH_THROTTLE_MS=2500
-async function refreshWorkspace(page){
- await page.waitForTimeout(WORKSPACE_REFRESH_THROTTLE_MS+200)
- await page.evaluate(()=>window.dispatchEvent(new Event('ward-workspace-refresh')))
+function createLedger(role,state,theme){
+ let release
+ let observed
+ const ledger={role,state,theme,readOnlyRpcCalls:[],emptyReadPaths:[],blockedMutations:[],loadingRequestObserved:false,injectedFault:null,injectedResponse:null,releaseGate:null,releaseObserved:null,routeResumePromise:null,resolveRouteResume:null,loadingRoutePending:false,routeContinuationError:null,release:null,observedPromise:null}
+ ledger.releaseGate=new Promise(resolve=>{release=resolve})
+ ledger.release=()=>release?.()
+ ledger.releaseObserved=()=>{if(observed)observed()}
+ ledger.routeResumePromise=new Promise(resolve=>{ledger.resolveRouteResume=resolve})
+ ledger.observedPromise=new Promise(resolve=>{observed=resolve})
+ return ledger
+}
+async function spaNavigate(page,pathname){
+ await page.evaluate(path=>{
+  window.history.pushState({},'',path)
+  window.dispatchEvent(new PopStateEvent('popstate',{state:{}}))
+ },pathname)
+ await page.waitForURL(url=>url.pathname+url.search===pathname,{timeout:15000})
 }
 function assertStateRequestEvidence(state,ledger){
  const directoryRpc='/rest/v1/rpc/academy_visible_people'
@@ -165,24 +179,15 @@ function assertStateRequestEvidence(state,ledger){
  if(state==='empty'&&(!ledger.readOnlyRpcCalls.includes(directoryRpc)||ledger.emptyReadPaths.length===0))throw new Error(ledger.role+'/'+ledger.theme+'/'+state+' state was not backed by fresh read-only workspace requests.')
  if(state==='error'&&(!ledger.readOnlyRpcCalls.includes(directoryRpc)||!String(ledger.injectedFault||'').includes('HTTP 503')))throw new Error(ledger.role+'/'+ledger.theme+'/'+state+' state did not observe the injected read-only HTTP 503.')
 }
-async function captureState(page,role,state,theme){
- const ledger={role,state,readOnlyRpcCalls:[],emptyReadPaths:[],blockedMutations:[],loadingRequestObserved:false,injectedFault:null,injectedResponse:null,releaseGate:null,releaseObserved:null,routeResumePromise:null,resolveRouteResume:null,loadingRoutePending:false,routeContinuationError:null}
- let release
- let observed
- ledger.releaseGate=new Promise(resolve=>{release=resolve})
- ledger.releaseObserved=()=>{if(observed)observed()}
- ledger.routeResumePromise=new Promise(resolve=>{ledger.resolveRouteResume=resolve})
- const observedPromise=new Promise(resolve=>{observed=resolve})
+async function captureState(page,role,state,theme,ledger){
  page.on('pageerror',error=>globalErrors.push({role,state,message:safeErrorText(error.message)}))
- await page.route('**/*',routeHandler(page,state,ledger))
  try{
   if(state==='empty'){
    const emptyRoute=role==='student'?'/student?tab=classes':role==='teacher'?'/teacher?tab=postponements':'/admin?tab=groups'
    await spaNavigate(page,emptyRoute)
-  }else await spaNavigate(page,'/'+role)
-  await refreshWorkspace(page)
+  }
   if(state==='loading'){
-   await observedPromise
+   await ledger.observedPromise
    await page.locator('.workspace-state [data-wird-mascot="loading"]').waitFor({state:'visible',timeout:30000})
   }else if(state==='error'){
    await page.locator('.workspace-state.is-error [data-wird-mascot="error"]').waitFor({state:'visible',timeout:45000})
@@ -222,38 +227,43 @@ async function captureState(page,role,state,theme){
   results.push(result)
   await fs.writeFile(path.join(output,role+'-'+theme+'-'+state+'.json'),JSON.stringify(result,null,2)+'\n')
   if(state==='loading'){
-   release()
+   ledger.release()
    await ledger.routeResumePromise
    if(ledger.routeContinuationError)throw new Error('The held read-only loading request could not resume cleanly: '+ledger.routeContinuationError)
   }
   if(ledger.blockedMutations.length)throw new Error('A production mutation was attempted and blocked: '+JSON.stringify(ledger.blockedMutations))
  }finally{
-  release?.()
+  ledger.release?.()
   if(ledger.loadingRoutePending)await ledger.routeResumePromise
-  await page.unroute('**/*').catch(()=>{})
-  await spaNavigate(page,'/'+role)
-  await refreshWorkspace(page)
-  await waitForReady(page)
  }
 }
 try{
  for(const role of roles){
-  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1})
-  const page=await context.newPage()
-  try{
-   await login(page,role)
-   for(const theme of themes){
-    await ensureTheme(page,theme)
-    for(const state of states)await captureState(page,role,state,theme)
+  for(const theme of themes){
+   for(const state of states){
+    const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1})
+    await context.addInitScript(value=>localStorage.setItem('ward-theme-v1',value),theme)
+    const page=await context.newPage()
+    const ledger=createLedger(role,state,theme)
+    try{
+     await page.route('**/*',routeHandler(page,state,ledger))
+     await login(page,role)
+     await ensureTheme(page,theme)
+     await captureState(page,role,state,theme,ledger)
+    }finally{
+     ledger.release?.()
+     if(ledger.loadingRoutePending)await ledger.routeResumePromise
+     await context.close()
+    }
    }
-  }finally{
-   await context.close()
   }
  }
  if(globalErrors.length)throw new Error('Browser page errors during evidence capture: '+JSON.stringify(globalErrors))
  const summary={status:'passed',item:28,classification:'live-production-code-with-client-side-read-only-fault-injection; not natural backend data and not owner approval',production:fingerprint,roles,themes,states,visualCaptures:results.length,combinations:results.length,productionWrites:0,productionDeletes:0,readOnlyRpcCalls:allReadOnlyRpcCalls,blockedMutations:allBlockedMutations,pageErrors:globalErrors,results}
  if(results.length!==18)throw new Error('Expected exactly 18 captures, got '+results.length)
  if(allBlockedMutations.length)throw new Error('Mutation guard blocked one or more production writes.')
+ const checksumManifest=results.map(result=>result.screenshotSha256+'  '+result.screenshot).join('\n')+'\n'
+ await fs.writeFile(path.join(output,'SHA256SUMS'),checksumManifest)
  await fs.writeFile(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n')
  await fs.writeFile(path.join(output,'provenance.json'),JSON.stringify({item:28,sourceCommit:fingerprint.sourceCommit,origin:fingerprint.origin,bundle:fingerprint.bundle,bundleSha256:fingerprint.bundleSha256,classification:summary.classification,productionWrites:0,productionDeletes:0,visualCaptures:results.length,createdAt:new Date().toISOString()},null,2)+'\n')
  console.log('WIRD-28 LIVE MASCOT STATE MATRIX PASS '+JSON.stringify({sourceCommit:fingerprint.sourceCommit,bundle:fingerprint.bundle,visualCaptures:results.length,productionWrites:0,productionDeletes:0}))
