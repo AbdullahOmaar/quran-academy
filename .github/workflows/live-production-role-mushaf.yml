@@ -34,6 +34,7 @@ jobs:
           ui_ux_only=true
           ui_ux_cache_required=false
           wird22_readonly=false
+          wird28_postdeploy=false
           if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ] && [ "$PR_HEAD_REF" != "docs/evidence-390-visual-preservation-2026-12-23" ] && [ "$PR_HEAD_REF" != "docs/evidence-29-partials-nusuk-390-2026-12-23" ] && [ "$PR_HEAD_REF" != "evidence/wird-28-live-mascot-states-2026-12-23" ] && [ "$PR_HEAD_REF" != "evidence/wird-14-17-nusuk-390-closeout-2026-12-24" ] && [ "$PR_HEAD_REF" != "fix/wird-evidence-archive-step-outputs-2026-12-24" ] && [ "$PR_HEAD_REF" != "evidence/wird-14-17-28-nusuk-390-2026-12-24" ] && [ "$PR_HEAD_REF" != "evidence/wird-28-390-1440-pricing-sheets-2026-12-24" ] && [ "$PR_HEAD_REF" != "evidence/wird-10-11-18-readonly-followthrough-2026-12-24" ] && [ "$PR_HEAD_REF" != "evidence/wird-14-17-22-28-readonly-closeout-2026-12-24" ]; then
             ui_ux_only=false
           fi
@@ -49,6 +50,16 @@ jobs:
             if [ "$merged_review_pr" = "true" ]; then
               ui_ux_only=true
             fi
+            merged_wird22_pr="$(printf '%s' "$merged_prs" | jq 'any(.[]; .head.ref == "evidence/wird-14-17-22-28-readonly-closeout-2026-12-24")')"
+            if [ "$merged_wird22_pr" = "true" ]; then
+              ui_ux_only=true
+              wird22_readonly=true
+            fi
+            merged_wird28_pr="$(printf '%s' "$merged_prs" | jq 'any(.[]; .head.ref == "evidence/wird-14-17-22-28-readonly-closeout-2026-12-24")')"
+            if [ "$merged_wird28_pr" = "true" ]; then
+              ui_ux_only=true
+              wird28_postdeploy=true
+            fi
             merged_cache_pr="$(printf '%s' "$merged_prs" | jq 'any(.[]; .head.ref == "fix/internal-record-density-nusuk-2026-12-22" or .head.ref == "fix/postdeploy-uiux-cache-qa-2026-12-22" or .head.ref == "test/wird-uiux-cache-fallback-qa-2026-12-23")')
             if [ "$merged_cache_pr" = "true" ]; then
               ui_ux_cache_required=true
@@ -57,6 +68,7 @@ jobs:
           echo "ui_ux_only=$ui_ux_only" >> "$GITHUB_OUTPUT"
           echo "ui_ux_cache_required=$ui_ux_cache_required" >> "$GITHUB_OUTPUT"
           echo "wird22_readonly=$wird22_readonly" >> "$GITHUB_OUTPUT"
+          echo "wird28_postdeploy=$wird28_postdeploy" >> "$GITHUB_OUTPUT"
           if [ "$ui_ux_only" = "true" ]; then
             echo "UI/UX review PR only: live screenshots and read-only role checks; no live class/session writes."
           else
@@ -91,7 +103,7 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
-          CF_PAGES_COMMIT_SHA: ${{ github.event.pull_request.base.sha }}
+          CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
       - name: Upload WIRD-22 read-only teacher availability evidence
@@ -100,6 +112,45 @@ jobs:
         with:
           name: wird22-teacher-availability-readonly-${{ github.event.pull_request.head.sha }}
           path: apps/web/artifacts/wird-22-teacher-availability-readonly/**
+          if-no-files-found: error
+          retention-days: 30
+      - name: Capture WIRD-22 read-only teacher availability after production deployment
+        if: github.event_name == 'workflow_run' && steps.batch_mode.outputs.wird22_readonly == 'true' && steps.wait_live.outcome == 'success'
+        run: node scripts/teacher-availability-live-readonly.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+      - name: Upload post-deploy WIRD-22 read-only teacher availability evidence
+        if: always() && github.event_name == 'workflow_run' && steps.batch_mode.outputs.wird22_readonly == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wird22-teacher-availability-postdeploy-${{ github.event.workflow_run.head_sha }}
+          path: apps/web/artifacts/wird-22-teacher-availability-readonly/**
+          if-no-files-found: error
+          retention-days: 30
+      - name: Capture WIRD-28 authenticated live mascot states after production deployment
+        if: github.event_name == 'workflow_run' && steps.batch_mode.outputs.wird28_postdeploy == 'true' && steps.wait_live.outcome == 'success'
+        run: node scripts/wird-28-live-mascot-state-matrix.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_EXPECTED_COMMIT: ${{ github.event.workflow_run.head_sha }}
+          LIVE_EXPECTED_BUNDLE: /assets/index-BGMXyEro.js
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+      - name: Upload post-deploy WIRD-28 mascot matrix
+        if: always() && github.event_name == 'workflow_run' && steps.batch_mode.outputs.wird28_postdeploy == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wird28-live-mascot-postdeploy-${{ github.event.workflow_run.head_sha }}
+          path: apps/web/artifacts/wird-28-live-mascot-state-matrix/**
           if-no-files-found: error
           retention-days: 30
       - name: Capture WIRD-28 authenticated live mascot states at 390px and 1440px
