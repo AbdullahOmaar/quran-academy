@@ -82,7 +82,7 @@ async function exerciseViewport(width,height,label){
  const addButtons=page.locator('.teacher-availability-day .availability-add');
  if(await addButtons.count()!==7)throw new Error('Expected seven existing weekday add controls; no product UI was changed.');
  await addButtons.first().click();
- const temporaryWindow=page.locator('.teacher-availability-window').last();
+ const temporaryWindow=page.locator('.teacher-availability-day').first().locator('.teacher-availability-window').last();
  await temporaryWindow.waitFor({state:'visible',timeout:5000});
  const timeInputs=temporaryWindow.locator('input[type="time"]');
  if(await timeInputs.count()!==2)throw new Error('Temporary local availability window did not expose start/end time controls.');
