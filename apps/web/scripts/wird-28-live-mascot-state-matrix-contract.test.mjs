@@ -49,6 +49,15 @@ test('WIRD-28 captures all 18 authenticated role/theme/state combinations with p
 })
 
 
+test('WIRD-28 refreshes only after the workspace throttle and requires real read evidence per state',()=>{
+ assert.ok(script.includes('const WORKSPACE_REFRESH_THROTTLE_MS=2500'))
+ assert.ok(script.includes('await page.waitForTimeout(WORKSPACE_REFRESH_THROTTLE_MS+200)'))
+ assert.ok(script.includes('function assertStateRequestEvidence(state,ledger)'))
+ assert.ok(script.includes("ledger.readOnlyRpcCalls.includes(directoryRpc)"))
+ assert.ok(script.includes("ledger.emptyReadPaths.length===0"))
+ assert.ok(script.includes("String(ledger.injectedFault||'').includes('HTTP 503')"))
+ assert.ok(script.includes('assertStateRequestEvidence(state,{...ledger,theme})'))
+})
 test('WIRD-28 injects a realistic 503 message that exercises the approved connection fallback',()=>{
  assert.ok(script.includes("message:'Service Unavailable (503)'"))
  assert.ok(script.includes("code:'QA_ONLY_503'"))

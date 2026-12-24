@@ -153,8 +153,17 @@ async function spaNavigate(page,pathname){
  },pathname)
  await page.waitForURL(url=>url.pathname+url.search===pathname,{timeout:15000})
 }
+// Mirrors subscribeWorkspaceRefresh's 2,500ms throttle in src/lib/workspace-refresh.ts.
+const WORKSPACE_REFRESH_THROTTLE_MS=2500
 async function refreshWorkspace(page){
+ await page.waitForTimeout(WORKSPACE_REFRESH_THROTTLE_MS+200)
  await page.evaluate(()=>window.dispatchEvent(new Event('ward-workspace-refresh')))
+}
+function assertStateRequestEvidence(state,ledger){
+ const directoryRpc='/rest/v1/rpc/academy_visible_people'
+ if(state==='loading'&&!ledger.loadingRequestObserved)throw new Error(ledger.role+'/'+ledger.theme+'/'+state+' state was not backed by the held read-only RPC.')
+ if(state==='empty'&&(!ledger.readOnlyRpcCalls.includes(directoryRpc)||ledger.emptyReadPaths.length===0))throw new Error(ledger.role+'/'+ledger.theme+'/'+state+' state was not backed by fresh read-only workspace requests.')
+ if(state==='error'&&(!ledger.readOnlyRpcCalls.includes(directoryRpc)||!String(ledger.injectedFault||'').includes('HTTP 503')))throw new Error(ledger.role+'/'+ledger.theme+'/'+state+' state did not observe the injected read-only HTTP 503.')
 }
 async function captureState(page,role,state,theme){
  const ledger={role,state,readOnlyRpcCalls:[],emptyReadPaths:[],blockedMutations:[],loadingRequestObserved:false,injectedFault:null,injectedResponse:null,releaseGate:null,releaseObserved:null,routeResumePromise:null,resolveRouteResume:null,loadingRoutePending:false,routeContinuationError:null}
@@ -180,6 +189,7 @@ async function captureState(page,role,state,theme){
   }else{
    await page.locator('.empty [data-wird-mascot="empty"]').first().waitFor({state:'visible',timeout:45000})
   }
+  assertStateRequestEvidence(state,{...ledger,theme})
   const selector=state==='loading'?'.workspace-state [data-wird-mascot="loading"]':state==='error'?'.workspace-state.is-error [data-wird-mascot="error"]':'.empty [data-wird-mascot="empty"]'
   const mascot=page.locator(selector).first()
   if(!await mascot.isVisible())throw new Error(role+'/'+theme+'/'+state+' did not render the real mascot component.')
