@@ -533,7 +533,7 @@ jobs:
           const passed = requiredPass;
           const summaryOwnerBlockers = uiUxOnly ? ['LIVE_DEMO_MUSHAF_SESSION_ID', 'LIVE_DEMO_POSTPONEMENT_SESSION_ID', ...(outcomes.live_production_teacher_waiting === 'owner_blocked_missing_real_assigned_session' ? ['WIRD-17: owner-assigned real teacher session required; no production session or meeting URL created'] : [])] : [];
           const summary = {
-            status: passed ? (preDeploy ? (summaryOwnerBlockers.length ? 'passed_predeploy_with_owner_blockers' : 'passed_predeploy') : (summaryOwnerBlockers.length ? 'passed_with_owner_blockers' : 'passed')) : 'failed',
+            status: passed ? (preDeploy ? (summaryOwnerBlockers.length ? 'passed_predeploy_with_external_dependencies' : 'passed_predeploy') : (summaryOwnerBlockers.length ? 'passed_with_external_dependencies' : 'passed')) : 'failed',
             scope: uiUxOnly ? 'owner_ui_ux_only' : 'full_live_role_mushaf',
             deployment_phase: preDeploy ? 'predeploy' : 'postdeploy',
             owner_blockers: summaryOwnerBlockers,
