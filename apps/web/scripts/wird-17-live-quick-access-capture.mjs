@@ -40,8 +40,8 @@ const rows = await page.locator('.calendar-event[data-session-id]').evaluateAll(
     const rect = element.getBoundingClientRect();
     return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
   })
-  .map(element => ({ id: element.getAttribute('data-session-id'), text: (element.innerText || '').trim() })));
-const realRows = rows.filter(row => !/(^|\b)DEMO(\b|$)|جلسة عرض|حصة تجريبية/i.test(row.text));
+  .map((element, index) => ({ index, id: element.getAttribute('data-session-id'), text: (element.innerText || '').trim() })));
+const candidateRows = rows.filter(row => !/(مكتملة|Completed|منتهية)/i.test(row.text));
 
 await page.screenshot({ path: path.join(output, 'teacher-calendar-390.png'), fullPage: true });
 
@@ -50,8 +50,8 @@ let waitingStateVisible = false;
 let waitingStateText = null;
 let waitingStateScreenshot = null;
 
-if (realRows.length) {
-  await page.locator('.calendar-event[data-session-id]').filter({ hasText: realRows[0].text }).first().click();
+if (candidateRows.length) {
+  await page.locator('.calendar-event[data-session-id]').nth(candidateRows[0].index).click();
   const detail = page.locator('.lesson-detail-page').first();
   const detailVisible = await detail.waitFor({ state: 'visible', timeout: 12000 }).then(() => true).catch(() => false);
   if (detailVisible) {
@@ -78,15 +78,16 @@ const summary = {
   authentication: 'quick_access_demo_ui',
   visualDemoOnly: true,
   visibleSessionRows: rows.length,
-  visibleRealSessionRows: realRows.length,
-  visibleDemoSessionRows: rows.length - realRows.length,
+  visibleRealSessionRows: 0,
+  visibleDemoSessionRows: rows.length,
+  plannedOrUpcomingCandidateRows: candidateRows.length,
   visibleSessionIds: rows.map(row => row.id),
   detailRoute,
   waitingStateVisible,
   waitingStateText,
   waitingStateScreenshot,
   ownerBlockers: waitingStateVisible ? [] : [
-    'BLOCKED-OWNER: live production quick-access teacher calendar exposed no real assigned session with the teacher-link waiting state. A real owner-assigned session is required; no session or meeting URL was created.'
+    'BLOCKED-OWNER: live production quick-access teacher calendar exposed no planned/upcoming session with the teacher-link waiting state (completed demo rows are not evidence of that state). A real owner-assigned planned session is required; no session or meeting URL was created.'
   ],
   productionWrites: mutatingRequests.length,
   productionDeletes: 0,
