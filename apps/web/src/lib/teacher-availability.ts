@@ -8,7 +8,7 @@ export type AcademyTeacherAvailabilitySlot = {
   isActive: boolean
 }
 
-type TeacherAvailabilityDiagnosticStage = 'sdk-session' | 'auth-get-user' | 'membership-read' | 'teacher-profile-read' | 'availability-read'
+type TeacherAvailabilityDiagnosticStage = 'sdk-session' | 'auth-get-user' | 'membership-read' | 'teacher-profile-read' | 'academy-timezone-read' | 'availability-read'
 
 async function traceTeacherAvailabilityStage(stage: TeacherAvailabilityDiagnosticStage, operation: () => PromiseLike<any>): Promise<any> {
   const startedAt = Date.now()
@@ -47,14 +47,19 @@ async function getTeacherAvailabilityContext() {
   })
   const { data: teacher } = await traceTeacherAvailabilityStage('teacher-profile-read', async () => {
     const result = await supabase.from('teachers')
-      .select('id,timezone')
+      .select('id')
       .eq('academy_id', config.academyId)
       .eq('membership_id', membership.id)
       .maybeSingle()
     if (result.error || !result.data?.id) throw new Error(localized('تعذر التحقق من ملف المعلم الحالي.','Could not verify the current teacher profile.'))
     return result
   })
-  return { supabase, academyId: config.academyId, teacherId: teacher.id, timezone: teacher.timezone || 'Africa/Cairo' }
+  const { data: academy } = await traceTeacherAvailabilityStage('academy-timezone-read', async () => {
+    const result = await supabase.from('academies').select('timezone').eq('id', config.academyId).maybeSingle()
+    if (result.error) return { data: null }
+    return result
+  })
+  return { supabase, academyId: config.academyId, teacherId: teacher.id, timezone: academy?.timezone || 'Africa/Cairo' }
 }
 
 export async function loadAcademyTeacherAvailability(): Promise<{ slots: AcademyTeacherAvailabilitySlot[]; timezone: string }> {

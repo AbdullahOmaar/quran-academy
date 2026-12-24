@@ -390,6 +390,9 @@ test('WIRD-22 SDK stage diagnostics cover every read-only boundary and are persi
  assert.ok(teacherAvailability.includes('wird22:teacher-availability-stage'));
  assert.ok(!teacherAvailability.includes('expectedTeacherId'),'availability profile resolution must not depend on the legacy UI person ID');
  assert.match(teacherAvailability,/\.eq\('membership_id', membership\.id\)/,'teacher profile must be resolved from the authenticated active teacher membership');
+ assert.match(teacherAvailability,/\.select\('id'\)/,'teacher identity lookup must not depend on the optional teachers.timezone column');
+ assert.match(teacherAvailability,/from\('academies'\)\.select\('timezone'\)/,'availability timezone must fall back to the academy timezone, then Africa/Cairo');
+ assert.ok(teacherAvailability.includes("'academy-timezone-read'"));
  assert.match(teacherAvailability,/\.eq\('academy_id', config\.academyId\)/,'teacher profile lookup remains academy-scoped');
  assert.match(teacherAvailability,/export async function loadAcademyTeacherAvailability\(\)/,'availability reads must resolve the canonical teacher ID from membership');
  assert.match(teacherAvailability,/export async function saveAcademyTeacherAvailability\(input:/,'availability writes must use the same canonical identity source');

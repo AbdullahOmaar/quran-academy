@@ -68,7 +68,7 @@
 | 19 | تقويم المعلم إلى الحصة وفتح المصحف | مثبت | تفاعل حي على الحصة نفسها دون كتابة. |
 | 20 | سياق الحصة للطالب والمعلم | مثبت | قراءة سياق الحصة؛ لا ادعاء اكتمال دورة التقييم. |
 | 21 | Bottom Sheets للأدوار الثلاثة | مثبت | 390/1440، سكرول داخلي وشريط تنقل ظاهر. |
-| 22 | محرر توافر المعلم | مثبت بعقد المصدر فقط | اختبارات المصدر تثبت العقد؛ التفاعل الحي يتوقف على ارتباط حساب المعلم. |
+| 22 | محرر توافر المعلم | جزئي | حساب المعلم والعضوية والصف مثبتة بقراءات GET مستقلة؛ التطبيق يفشل قبل GET التوافر، والإصلاح يحتاج إعادة إثبات حي. |
 | 23 | مركز عمليات الأدمن | مثبت | بطاقات ومسارات الأدمن. |
 | 24 | Drawer الأدمن ووجهات التشغيل | مثبت | لقطات الإنتاج. |
 | 25 | صلاحية إرسال رسائل الأدمن | محجوب | لا عقد صلاحيات معتمد للإرسال. |
@@ -77,7 +77,7 @@
 | 28 | حالات الشخصية loading/empty/error | جزئي | 36 لقطة fault-injected؛ لا حالات backend طبيعية لكل دور. |
 | 29 | إمكانية الوصول/axe | مثبت | axe ولقطات الثيمات/الأدوار ضمن النطاق المثبت. |
 
-**الحصيلة:** 18 مثبتة (#01، #03، #04، #05، #08، #09، #12، #13، #15، #19، #20، #21، #22 بعقد المصدر، #23، #24، #26، #27، #29)؛ 8 جزئية (#06، #07، #10، #11، #14، #17، #18، #28)؛ 3 محجوبة (#02، #16، #25).
+**الحصيلة:** 17 مثبتة (#01، #03، #04، #05، #08، #09، #12، #13، #15، #19، #20، #21، #23، #24، #26، #27، #29)؛ 9 جزئية (#06، #07، #10، #11، #14، #17، #18، #22، #28)؛ 3 محجوبة (#02، #16، #25).
 
 ## ما لم يتم / ما لم يُفحص
 - لم يُجر أي upload أو حفظ صورة أو تفعيل reminder أو حفظ تفضيل.
@@ -87,3 +87,9 @@
 - WIRD-22 read-only linkage: run `51659422447` / artifact `17798531375` أثبت GET 200 للـ`profiles` (صف واحد و`full_name` موجود)، و`academy_memberships` (عضوية واحدة نشطة بدور `teacher`)، و`teachers` (صف واحد مرتبط)، كما أثبت وجود جلسة Supabase في localStorage ومطابقة المستخدم؛ `writeCount=0` و`pageErrors=0`. فشل نفس التشغيل فقط لأن الفاحص نفذ full-page reload إلى `/teacher` فعاد `/login` رغم اكتمال الربط. تم تعديل الفاحص لاستخدام SPA navigation وroute-remount بدل reload؛ نتيجة المحرر الحي 390/1440 ما زالت تنتظر الأرتيفاكت الجديد.
 - لم يُعتمد أي تغيير بصري أو parity مع نُسك.
 - #200 لم يُلمس.
+
+
+## WIRD-22 exact-head follow-up — 2026-12-25
+- Candidate preview run `51682476761`, step 19, failed on `085db6094e83caf67fd6558ef8823118b87dc3ec`: auth, membership and teacher row GETs succeeded; `teacher-profile-read` failed before any `teacher_availability` request; zero writes and zero page errors.
+- The candidate application projected `teachers.id,timezone`, while the independent linkage probe selected only `teachers.id`. The app now resolves identity using `id` only and reads timezone from the academy row with `Africa/Cairo` fallback. This avoids making identity resolution depend on the optional teacher timezone column.
+- #22 remains PARTIAL until the exact-head CI preview proves an authenticated availability GET, local-only draft, route-remount baseline, and zero write requests.

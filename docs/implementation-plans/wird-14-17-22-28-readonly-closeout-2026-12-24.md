@@ -43,3 +43,10 @@
 - **السبب:** `App.tsx` كان يمرر `user.id` (معرّف الشخص القديم) إلى محرر التوافر؛ بينما استعلام `teachers` يحل `teachers.id` من `academy_memberships.id`. المقارنة الإضافية بين المعرفين كانت ترفض الحساب الصحيح.
 - **الإصلاح:** إزالة تمرير/اشتراط `expectedTeacherId` بالكامل. المصدر الوحيد لهوية المعلم هو صف `teachers` المرتبط بعضوية المعلم النشطة للمستخدم المصادق عليه داخل الأكاديمية الحالية. تبقى حدود `academy_id` و`membership_id` واستعلام `teacher_availability` وقيود عدم الكتابة في فاحص WIRD-22 كما هي.
 - **الاختبارات:** عقود تمنع عودة اعتماد legacy ID وتثبت استمرار ربط صف المعلم بعضوية الجلسة والأكاديمية. القبول الحي لم يتغير: GET فعلي، تعديل محلي فقط، reload baseline، وصفر write requests.
+
+
+## WIRD-22 teacher-profile read compatibility correction — 2026-12-25
+- The exact-head candidate preview authenticated the configured teacher and independently verified one active membership plus one matching `teachers` row via GET, but the application SDK failed in `teacher-profile-read` before requesting `teacher_availability`.
+- The independent probe selected only `teachers.id`; the application selected `id,timezone`. The optional `teachers.timezone` column is introduced by a later migration, so the application must not make teacher identity resolution depend on that optional column being available in the live PostgREST schema.
+- Source correction: resolve the canonical teacher row using `select('id')` only, then read `academies.timezone` as the scheduling timezone, falling back to `Africa/Cairo` if the optional academy timezone read is unavailable. No schema/RLS/RPC changes and no production writes.
+- Acceptance remains strict: authenticated `teacher_availability` GET, local-only edit, route-remount restores persisted baseline, zero write requests. If the availability table itself is absent or inaccessible, WIRD-22 remains PARTIAL/BLOCKED; no schema deployment is authorized by this change.
