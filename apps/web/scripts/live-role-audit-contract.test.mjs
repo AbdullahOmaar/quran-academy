@@ -56,7 +56,9 @@ test('live production checks require exact commit and fail-closed authenticated 
   assert.ok([workflow, filledDemoWorkflow, manualDemoWorkflow].every(source => source.includes(`group: ${sharedAccountConcurrency}`)), 'all browser workflows using shared demo identities must serialize globally');
   assert.ok(!osMushafWorkflow.includes('concurrency:'), 'static OS Mushaf build and contract checks must not occupy the shared live-account lock');
   assert.ok(workflow.includes('cancel-in-progress: false'), 'never cancel an in-flight shared-account write');
-  assert.doesNotMatch(workflow,/if:.*steps\.pr_preview\.outcome/);
+  const productionReadinessStart=workflow.indexOf('name: Wait for exact production commit and bundle, capture home and login');
+  const productionReadinessEnd=workflow.indexOf('name: Syntax-check WIRD-22 read-only teacher availability probe');
+  assert.doesNotMatch(workflow.slice(productionReadinessStart,productionReadinessEnd),/steps\.pr_preview\.outcome/,'production baseline readiness must not depend on a later PR preview');
   includesAll(workflow, ['apps/web/artifacts/live-mushaf-390/summary.json', 'apps/web/artifacts/live-production-readiness', "mushafEvidence?.status === 'passed'", 'failed_or_no_evidence', 'adminPricingOutcome', 'requiredPass'], 'Mushaf evidence contract');
   assert.ok(!workflow.includes('optionalEvidenceValid') && !workflow.includes('BLOCKED-OWNER') && !workflow.includes('deferred_until_deploy'), 'all live evidence must be mandatory and fully proven');
   assert.ok(!workflow.includes('process.env.MUSHAF_OUTCOME'));
