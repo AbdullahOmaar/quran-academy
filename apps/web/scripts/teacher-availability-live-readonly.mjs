@@ -16,7 +16,7 @@ if(!/^[0-9a-f]{40}$/i.test(expectedSha))throw new Error('WIRD-22 requires the ex
 if(!email||!password)throw new Error('WIRD-22 requires the existing owner-managed teacher login secrets; values are never printed.');
 if(!/^[0-9a-f-]{36}$/i.test(academyId))throw new Error('WIRD-22 requires the configured academy UUID for read-only membership verification.');
 
-const evidence={origin,expectedSha,authenticatedRole:'teacher_test_login',authenticatedIdentityMatched:false,teacherRouteAuthorized:false,navigationPath:'teacher login -> teacher home -> full schedule -> manage weekly availability',viewports:[],writeRequests:[],pageErrors:[],linkageReads:[],linkageVerification:null,authSessionPersistence:null,status:'running'};
+const evidence={origin,expectedSha,authenticatedRole:'teacher_test_login',authenticatedIdentityMatched:false,teacherRouteAuthorized:false,navigationPath:'teacher login -> teacher home -> full schedule -> manage weekly availability',viewports:[],writeRequests:[],pageErrors:[],linkageReads:[],linkageVerification:null,authSessionPersistence:null,supabaseAvailabilityRequests:[],supabaseAvailabilityResponses:[],status:'running'};
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});
 const page=await context.newPage();
@@ -25,14 +25,17 @@ page.setDefaultNavigationTimeout(30000);
 const availabilityReads=[];
 page.on('response',response=>{
  let url;try{url=new URL(response.url())}catch{return}
- if(url.hostname==='xcgyepborwglivrmyyto.supabase.co'&&url.pathname==='/rest/v1/teacher_availability'&&response.request().method()==='GET'){
-  availabilityReads.push({status:response.status(),at:Date.now()});
+ if(url.hostname.endsWith('supabase.co')&&url.pathname.endsWith('/teacher_availability')){
+  evidence.supabaseAvailabilityResponses.push({method:response.request().method(),path:url.pathname,status:response.status()});
+  if(response.request().method()==='GET')availabilityReads.push({status:response.status(),at:Date.now()});
  }
 });
 page.on('request',request=>{
  let url;try{url=new URL(request.url())}catch{return}
- if(url.hostname==='xcgyepborwglivrmyyto.supabase.co'&&url.pathname==='/rest/v1/teacher_availability'&&!['GET','HEAD','OPTIONS'].includes(request.method().toUpperCase())){
-  evidence.writeRequests.push({method:request.method().toUpperCase(),path:url.pathname});
+ if(url.hostname.endsWith('supabase.co')&&url.pathname.endsWith('/teacher_availability')){
+  const method=request.method().toUpperCase();
+  evidence.supabaseAvailabilityRequests.push({method,path:url.pathname});
+  if(!['GET','HEAD','OPTIONS'].includes(method))evidence.writeRequests.push({method,path:url.pathname});
  }
 });
 page.on('pageerror',error=>evidence.pageErrors.push(String(error.message||error)));
@@ -85,13 +88,15 @@ async function waitForAvailability({requireFreshRead=true,afterCount=0}={}){
   if(evidence.linkageVerification?.status==='linked_teacher_account_verified')throw new Error('WIRD-22 active teacher membership and teacher profile are present, but the availability editor still renders Coming soon.');
   return {ownerBlocked:true,kind:'coming_soon',reason:'The authenticated identity has no complete active teacher membership/profile: '+(evidence.linkageVerification?.status||'unverified')};
  }
- await page.waitForFunction(()=>{
-  const root=document.querySelector('.teacher-availability-page');
-  return Boolean(root&&!/جارٍ تحميل الجدول|Loading schedule/i.test(root.innerText||''));
- },null,{timeout:30000});
+ if(requireFreshRead&&availabilityReads.length<=afterCount){
+  const response=await page.waitForResponse(candidate=>{
+   try{const url=new URL(candidate.url());return url.hostname.endsWith('supabase.co')&&url.pathname.endsWith('/teacher_availability')&&candidate.request().method()==='GET'}catch{return false}
+  },{timeout:30000});
+  if(availabilityReads.length<=afterCount)availabilityReads.push({status:response.status(),at:Date.now()});
+ }
+ await page.locator('.teacher-availability-days').waitFor({state:'visible',timeout:30000});
  const latest=availabilityReads.at(-1);
- if(!latest||latest.status!==200)throw new Error('Authenticated teacher availability GET did not return HTTP 200: '+JSON.stringify(latest||null));
- if(requireFreshRead&&availabilityReads.length<=afterCount)throw new Error('WIRD-22 expected a fresh availability read after opening the editor.');
+ if(!latest||latest.status!==200)throw new Error('Authenticated teacher availability GET did not return HTTP 200: '+JSON.stringify({latest:latest||null,requests:evidence.supabaseAvailabilityRequests,responses:evidence.supabaseAvailabilityResponses}));
  return {ownerBlocked:false,latest};
 }
 async function readSlots(){
