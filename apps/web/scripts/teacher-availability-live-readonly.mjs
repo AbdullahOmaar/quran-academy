@@ -169,9 +169,9 @@ async function exerciseViewport(width,height,label){
  evidence.teacherRouteAuthorized=true;
  await page.locator('.teacher-today-card .compact-card-head button').click();
  await page.locator('.teacher-availability-link').waitFor({state:'visible',timeout:30000});
+ const beforeReadCount=availabilityReads.length;
  await page.locator('.teacher-availability-link').click();
  await page.waitForFunction(()=>new URL(location.href).searchParams.get('tab')==='availability',null,{timeout:10000});
- const beforeReadCount=availabilityReads.length;
  const availabilityState=await waitForAvailability({afterCount:beforeReadCount});
  if(availabilityState.ownerBlocked){
   const geometry=await inspectComingSoonGeometry(width);
