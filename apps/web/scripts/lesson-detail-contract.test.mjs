@@ -371,3 +371,22 @@ test('teacher calendar is navigation-only and session actions have one canonical
  assert.doesNotMatch(calendar,/TeacherQuickActions|quick-start-btn|setSessions\(rows=>rows\.map/);
  assert.equal((app.match(/<TeacherQuickActions actor=\{user\}/g)||[]).length,1);
 });
+
+
+const availabilityProof=readFileSync(new URL('./teacher-availability-live-readonly.mjs',import.meta.url),'utf8');
+test('WIRD-22 teacher availability proof is authenticated and strictly read-only',()=>{
+ assert.match(availabilityProof,/LIVE_DEMO_TEACHER_EMAIL/);
+ assert.match(availabilityProof,/CF_PAGES_COMMIT_SHA/);
+ assert.match(availabilityProof,/\/rest\/v1\/teacher_availability/);
+ assert.match(availabilityProof,/localDraftChanged:true/);
+ assert.match(availabilityProof,/reloadRestoredBaseline:true/);
+ assert.match(availabilityProof,/await page\.reload/);
+ assert.match(availabilityProof,/writeRequests\.length/);
+ assert.match(availabilityProof,/writeCount=0/);
+ assert.match(availabilityProof,/owner_blocked_missing_linked_teacher_account/);
+ assert.match(availabilityProof,/Coming soon with a connected account/);
+ assert.match(availabilityProof,/\.teacher-availability-coming-soon/);
+ assert.match(availabilityProof,/if\(!\['GET', 'HEAD', 'OPTIONS'\]\.includes\(request\.method\(\)\.toUpperCase\(\)\)\)/);
+ assert.ok(!availabilityProof.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
+ assert.ok(!availabilityProof.includes("await page.locator('button[type=submit]').click"));
+});
