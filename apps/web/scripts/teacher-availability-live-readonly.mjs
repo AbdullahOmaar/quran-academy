@@ -147,13 +147,13 @@ try{
  if(evidence.pageErrors.length)throw new Error('WIRD-22 observed browser runtime errors: '+JSON.stringify(evidence.pageErrors));
  evidence.writeCount=0;
  evidence.status='passed_live_read_only';
- await fs.writeFile(path.join(output,'summary.json'),JSON.stringify(evidence,null,2));
+ fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(evidence,null,2));
  console.log(JSON.stringify({status:evidence.status,origin:evidence.origin,deployedSha:evidence.deployedSha,bundle:evidence.bundle,viewports:evidence.viewports.map(v=>({label:v.label,baselineWindowCount:v.baselineWindowCount,localDraftChanged:v.localDraftChanged,reloadRestoredBaseline:v.reloadRestoredBaseline})),writeCount:evidence.writeCount,pageErrors:evidence.pageErrors.length}));
 }catch(error){
  evidence.status='failed_or_blocked';
  evidence.error=String(error?.message||error);
  evidence.writeCount=evidence.writeRequests.length;
- await fs.writeFile(path.join(output,'summary.json'),JSON.stringify(evidence,null,2));
+ fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(evidence,null,2));
  throw error;
 }finally{
  await browser.close();
