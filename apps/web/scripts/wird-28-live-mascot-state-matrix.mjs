@@ -100,7 +100,7 @@ function routeHandler(page,state,ledger){
     }
     if(state==='error'){
      ledger.injectedFault='controlled HTTP 503 for read-only academy_visible_people RPC'
-     await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({code:'QA_ONLY_503',message:'synthetic qa backend fault; must not be shown to user'})})
+     await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({code:'QA_ONLY_503',message:'Service Unavailable (503)',details:'synthetic qa backend fault; must not be shown to user'})})
      return
     }
     if(state==='empty'){
