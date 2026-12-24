@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const script=readFileSync(new URL('./wird-28-live-mascot-state-matrix.mjs',import.meta.url),'utf8')
+const sessionUtils=readFileSync(new URL('../src/lib/session-utils.ts',import.meta.url),'utf8')
 
 test('WIRD-28 authenticates owner-managed roles and pins the exact deployed release',()=>{
  assert.ok(script.includes('waitForSupabaseAuthSuccess'))
@@ -45,4 +46,13 @@ test('WIRD-28 captures all 18 authenticated role/theme/state combinations with p
  assert.ok(script.includes('controlled empty response after capturing the real loading state'))
  assert.doesNotMatch(script,/page\.reload\(/)
  assert.doesNotMatch(script,/await page\.goto\(origin\+'\/'\+role/)
+})
+
+
+test('WIRD-28 injects a realistic 503 message that exercises the approved connection fallback',()=>{
+ assert.ok(script.includes("message:'Service Unavailable (503)'"))
+ assert.ok(script.includes("code:'QA_ONLY_503'"))
+ assert.ok(script.includes("details:'synthetic qa backend fault; must not be shown to user'"))
+ assert.ok(sessionUtils.includes('/network|fetch|timeout|502|503|504|connection/i'))
+ assert.ok(script.includes('Error state did not render the approved friendly connection message.'))
 })
