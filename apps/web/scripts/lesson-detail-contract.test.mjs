@@ -390,6 +390,8 @@ test('WIRD-22 teacher availability proof is authenticated and strictly read-only
  assert.match(availabilityProof,/\/rest\/v1\/teacher_availability/);
  assert.match(availabilityProof,/localDraftChanged:true/);
  assert.match(availabilityProof,/routeRemountRestoredBaseline:true/);
+ assert.match(availabilityProof,/waitForAvailability\(\{requireFreshRead:false\}\)/);
+
  assert.match(availabilityProof,/navigateWithinAuthenticatedApp/);
  assert.doesNotMatch(availabilityProof,/page\.reload\(/);
  assert.doesNotMatch(availabilityProof,/page\.goto\(origin\+'\/teacher'/);
