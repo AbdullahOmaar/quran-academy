@@ -276,7 +276,7 @@ jobs:
           LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
       - name: Capture live production quick-access demo states at 390px (read-only)
         id: live_production_demo_390
-        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only == 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'evidence/wird-14-17-nusuk-390-closeout-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-28-nusuk-390-2026-12-24')
+        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only == 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'evidence/wird-14-17-nusuk-390-closeout-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-28-nusuk-390-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-22-28-readonly-closeout-2026-12-24')
         run: node scripts/live-filled-demo-390.mjs
         working-directory: apps/web
         env:
@@ -285,7 +285,7 @@ jobs:
           LIVE_FILLED_DEMO_OUTPUT_DIR: artifacts/live-filled-demo-390-production
       - name: Capture live production quick-access chat and drawer at 390px (read-only)
         id: live_production_chat_390
-        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only == 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'evidence/wird-14-17-nusuk-390-closeout-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-28-nusuk-390-2026-12-24')
+        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only == 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'evidence/wird-14-17-nusuk-390-closeout-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-28-nusuk-390-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-22-28-readonly-closeout-2026-12-24')
         run: node scripts/live-role-screen-matrix.mjs
         working-directory: apps/web
         env:
@@ -294,7 +294,7 @@ jobs:
           LIVE_ROLE_SCREEN_OUTPUT_DIR: artifacts/live-role-screen-matrix-production
       - name: Capture WIRD-17 live teacher waiting state via quick access (read-only)
         id: live_production_teacher_waiting
-        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only == 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'evidence/wird-14-17-nusuk-390-closeout-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-28-nusuk-390-2026-12-24')
+        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only == 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'evidence/wird-14-17-nusuk-390-closeout-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-28-nusuk-390-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-22-28-readonly-closeout-2026-12-24')
         run: node scripts/wird-17-live-quick-access-capture.mjs
         working-directory: apps/web
         env:
@@ -526,7 +526,7 @@ jobs:
           LIVE_PRODUCTION_DEMO_390_OUTCOME: ${{ steps.live_production_demo_390.outcome }}
           LIVE_PRODUCTION_CHAT_390_OUTCOME: ${{ steps.live_production_chat_390.outcome }}
           LIVE_PRODUCTION_TEACHER_WAITING_OUTCOME: ${{ steps.live_production_teacher_waiting.outcome }}
-          PRODUCTION_QUICK_ACCESS_CAPTURE_REQUIRED: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'evidence/wird-14-17-nusuk-390-closeout-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-28-nusuk-390-2026-12-24') && 'true' || 'false' }}
+          PRODUCTION_QUICK_ACCESS_CAPTURE_REQUIRED: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'evidence/wird-14-17-nusuk-390-closeout-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-28-nusuk-390-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-22-28-readonly-closeout-2026-12-24') && 'true' || 'false' }}
           NUSUK_THEME_MATRIX_OUTCOME: ${{ steps.nusuk_theme_matrix.outcome }}
           UI_UX_ONLY: ${{ steps.batch_mode.outputs.ui_ux_only }}
           NUSUK_REFERENCE_OUTCOME: ${{ steps.nusuk_reference_assets.outcome }}
