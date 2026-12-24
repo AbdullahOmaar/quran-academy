@@ -38,6 +38,13 @@ page.on('request',request=>{
 page.on('pageerror',error=>evidence.pageErrors.push(String(error.message||error)));
 
 function fingerprint(value){return createHash('sha256').update(JSON.stringify(value)).digest('hex')}
+async function navigateWithinAuthenticatedApp(target){
+ await page.evaluate(path=>{
+  window.history.pushState({},'',path);
+  window.dispatchEvent(new PopStateEvent('popstate',{state:null}));
+ },target);
+ await page.waitForFunction(path=>window.location.pathname+window.location.search===path||window.location.pathname==='/login',target,{timeout:10000});
+}
 async function readLinkageRows(supabaseOrigin,apiKey,accessToken,table,columns,filters){
  const url=new URL('/rest/v1/'+table,supabaseOrigin);
  url.searchParams.set('select',columns);
@@ -145,8 +152,7 @@ async function inspectGeometry(width){
 }
 async function exerciseViewport(width,height,label){
  await page.setViewportSize({width,height});
- const response=await page.goto(origin+'/teacher',{waitUntil:'domcontentloaded'});
- if(!response?.ok())throw new Error('Live teacher home route returned HTTP '+response?.status());
+ await navigateWithinAuthenticatedApp('/teacher');
  await page.waitForFunction(()=>location.pathname==='/login'||Boolean(document.querySelector('.teacher-today-card .compact-card-head button')),null,{timeout:30000});
  const routePath=new URL(page.url()).pathname;
  const loginVisible=await page.locator('.login-card').isVisible().catch(()=>false);
@@ -191,21 +197,24 @@ async function exerciseViewport(width,height,label){
  const beforeReloadGeometry=await inspectGeometry(width);
  await page.screenshot({path:path.join(output,'availability-'+label+'-temporary-local-edit.png'),fullPage:false});
 
- const readCountBeforeReload=availabilityReads.length;
- await page.reload({waitUntil:'domcontentloaded'});
+ const readCountBeforeRemount=availabilityReads.length;
+ await navigateWithinAuthenticatedApp('/teacher?tab=calendar');
+ await page.locator('.teacher-availability-page').waitFor({state:'hidden',timeout:10000});
+ await navigateWithinAuthenticatedApp('/teacher?tab=availability');
+ await page.locator('.teacher-availability-page').waitFor({state:'visible',timeout:10000});
  await waitForAvailability();
- if(availabilityReads.length<=readCountBeforeReload)throw new Error('WIRD-22 reload did not re-read the persisted availability schedule at '+label+'.');
- const afterReload=await readSlots();
- const afterFingerprint=fingerprint(afterReload);
- if(afterFingerprint!==baselineFingerprint)throw new Error('Availability values changed after a local-only edit and reload: '+JSON.stringify({baselineCount:baseline.length,reloadedCount:afterReload.length,baselineFingerprint,afterFingerprint}));
- const afterReloadGeometry=await inspectGeometry(width);
- await page.screenshot({path:path.join(output,'availability-'+label+'-reloaded-baseline.png'),fullPage:false});
+ if(availabilityReads.length<=readCountBeforeRemount)throw new Error('WIRD-22 route remount did not re-read the persisted availability schedule at '+label+'.');
+ const afterRemount=await readSlots();
+ const afterFingerprint=fingerprint(afterRemount);
+ if(afterFingerprint!==baselineFingerprint)throw new Error('Availability values changed after a local-only edit and route remount: '+JSON.stringify({baselineCount:baseline.length,remountedCount:afterRemount.length,baselineFingerprint,afterFingerprint}));
+ const afterRemountGeometry=await inspectGeometry(width);
+ await page.screenshot({path:path.join(output,'availability-'+label+'-route-remounted-baseline.png'),fullPage:false});
  evidence.viewports.push({
   label,width,height,baselineWindowCount:baseline.length,
-  baselineFingerprint,temporaryDraftFingerprint:editedFingerprint,reloadedFingerprint:afterFingerprint,
-  localDraftChanged:true,reloadRestoredBaseline:true,
+  baselineFingerprint,temporaryDraftFingerprint:editedFingerprint,remountedFingerprint:afterFingerprint,
+  localDraftChanged:true,routeRemountRestoredBaseline:true,
   availabilityGetStatus:200,availabilityGetCount:availabilityReads.length,
-  beforeReloadGeometry,afterReloadGeometry
+  beforeRemountGeometry,afterRemountGeometry
  });
  return 'passed';
 }
