@@ -1,6 +1,6 @@
 # Nusuk 390px side-by-side evidence
 
-The Wird column contains authenticated live production captures at 390px. The Nusuk column uses official store promo/listing images already referenced by the project; these are explicitly not raw internal Nusuk screens. The compressed Michele Sabty case-study export is described in docs/NUSUK-RESOURCES.md, but the image itself is not a tracked file in the current repository tree and is not an original Figma export. No promo or case-study asset is used to claim parity.
+The Wird column contains live production captures at 390px: home/profile/chat through quick-access demo UI (VISUAL_DEMO_ONLY), and learning through authenticated Supabase read-only capture. The Nusuk column uses official store promo/listing images already referenced by the project; these are explicitly not raw internal Nusuk screens. The compressed Michele Sabty case-study export is described in docs/NUSUK-RESOURCES.md, but the image itself is not a tracked file in the current repository tree and is not an original Figma export. No promo or case-study asset is used to claim parity.
 
 | Wird internal screen (live 390) | Available official Nusuk store material (promo only) | Classification |
 |---|---|---|

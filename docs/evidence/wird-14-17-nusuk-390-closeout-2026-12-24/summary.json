@@ -3,9 +3,9 @@
   "origin": "https://wirdacademy.pages.dev",
   "deployedSha": "b61213ed9c0c6cfcefb8aaad3da5419584a7627b",
   "bundle": "/assets/index-BGMXyEro.js",
-  "workflowRun": 51566816151,
-  "sourceArtifact": 17760023711,
-  "sourceArtifactName": "live-production-role-mushaf-2202c4822b012df530cdb4554bbdd9eb44d29d7d",
+  "workflowRun": "51576747644",
+  "sourceArtifact": "17766210540",
+  "sourceArtifactName": "live-production-role-mushaf-aa5d28657a91751acbc80243c44ac132d78d8234",
   "viewport": {
     "width": 390,
     "height": 844
@@ -82,52 +82,61 @@
       "width": 390,
       "height": 844
     },
-    "authentication": "authenticated_supabase_teacher",
-    "sessionRows": 50,
-    "roleScopedSessionRows": 50,
-    "demoSessionRows": 5,
-    "calendarRows": 0,
+    "theme": "dark",
+    "authentication": "quick_access_demo_ui",
+    "visualDemoOnly": true,
+    "visibleSessionRows": 2,
     "visibleRealSessionRows": 0,
-    "visibleDemoSessionRows": 0,
-    "visibleSessionIds": [],
+    "visibleDemoSessionRows": 2,
+    "visibleSessionIds": [
+      "session-today-done",
+      "session-today-near"
+    ],
+    "detailRoute": null,
+    "waitingStateVisible": false,
+    "waitingStateText": null,
     "ownerBlockers": [
-      "BLOCKED-OWNER: no legitimate session is currently assigned and visible for this authenticated teacher calendar; unapproved demo session IDs are absent from the rendered list. The real lesson journey remains unproven until an owner-assigned class exists."
+      "BLOCKED-OWNER: live production quick-access teacher calendar exposed no planned/upcoming session with the teacher-link waiting state (completed demo rows are not evidence of that state). A real owner-assigned planned session is required; no session or meeting URL was created."
     ],
     "screenshot": {
-      "file": "teacher-calendar-no-visible-session-390.png",
+      "file": "teacher-calendar-quick-access-live-390.png",
       "width": 390,
-      "height": 8424,
-      "sha256": "a920d3f1ca9fbf225045e0a6c7b563c9cfbd896ea2e7af0701f40b12e6f472fb"
+      "height": 1802,
+      "sha256": "9447edf65e497201003d87b087bf65576863c000900c081ba797c2148bb94c2b"
     },
-    "safety": "No session creation, meeting URL, production write or delete was attempted."
+    "waitingStateScreenshot": null,
+    "productionWrites": 0,
+    "productionDeletes": 0,
+    "captureSource": "wird-17-live-quick-access",
+    "safety": "Quick-access demo UI only; no production session, class, meeting URL, write or delete was created or changed."
   },
   "internalScreens": [
     {
       "screen": "home",
-      "source": "live-filled-demo-390/student-dashboard-ar-390.png",
+      "source": "live-filled-demo-390-production/student-dashboard-ar-390.png",
       "file": "internal-home-live-390.png",
       "width": 390,
-      "height": 1511,
-      "sha256": "87d334f97fc457a22b04a00d7a27cbd7ba332e1a35a1fbc43aca067264cfec5e",
-      "classification": "live-production-capture"
+      "height": 1443,
+      "sha256": "d52c25a2579a0b3f4b148153c5e2912ddeab590ef7d3a7c6b100f719e1e7a796",
+      "classification": "live-production-capture-quick-access-demo"
     },
     {
       "screen": "profile",
-      "source": "live-filled-demo-390/student-profile-social-ar-390.png",
+      "source": "live-filled-demo-390-production/student-profile-social-ar-390.png",
       "file": "internal-profile-live-390.png",
       "width": 390,
-      "height": 1846,
-      "sha256": "949a6297ba43781ea344c8246c473099f4b9828ccdf2de62fba78f2a761db85c",
-      "classification": "live-production-capture"
+      "height": 1889,
+      "sha256": "a4d50f3a33426c6bc568e6cdfc0aed8ae1ebc42e562ba76af7ca3b25b9c681a6",
+      "classification": "live-production-capture-quick-access-demo"
     },
     {
       "screen": "chat",
-      "source": "live-role-screen-matrix/student-chat-fixed-composer-mobile-390.png",
+      "source": "live-role-screen-matrix-production/student-chat-fixed-composer-mobile-390.png",
       "file": "internal-chat-live-390.png",
       "width": 390,
       "height": 965,
-      "sha256": "bed0f92b19ec4fe24251b2fe753335b431f1d8754b865268876a114d37101586",
-      "classification": "live-production-capture"
+      "sha256": "1e8b7e674d54e34216d85821ae344dceef9617d18e803925994a40d3915e6b86",
+      "classification": "live-production-capture-quick-access-demo"
     },
     {
       "screen": "learning",
@@ -173,6 +182,8 @@
     ],
     "ownerSignoff": "Required before parityStatus can change."
   },
+  "productionDemoCapture": true,
+  "productionTeacherWaitingCapture": true,
   "productionWrites": 0,
   "productionDeletes": 0
 }
