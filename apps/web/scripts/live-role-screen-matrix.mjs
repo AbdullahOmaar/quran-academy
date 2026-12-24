@@ -104,6 +104,53 @@ async function captureOpenDrawer(page, role, viewport) {
         return Math.abs(transform.m41) < 0.5 && Math.abs(transform.m42) < 0.5 && rect.left >= -1 && rect.right <= window.innerWidth + 1;
       }, null, { timeout: 10000 });
       await page.waitForTimeout(300);
+      // WIRD-11: inspect the live avatar/photo affordance and open/cancel the native
+      // chooser without selecting a file. No storage upload or profile mutation is allowed.
+      if (language === 'ar' && theme === 'light') {
+        const photoButton = drawer.locator('.drawer-avatar-button');
+        const photoInput = drawer.locator('.drawer-photo-input');
+        await photoButton.waitFor({ state: 'visible' });
+        const accept = await photoInput.getAttribute('accept');
+        if (accept !== 'image/*') throw new Error(role.key + ' drawer photo picker accept contract changed: ' + String(accept));
+        const mutations = [];
+        const onRequest = request => {
+          if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method().toUpperCase())) {
+            mutations.push({ method: request.method(), url: new URL(request.url()).pathname });
+          }
+        };
+        page.on('request', onRequest);
+        try {
+          const chooserPromise = page.waitForEvent('filechooser', { timeout: 5000 });
+          await photoButton.click();
+          const chooser = await chooserPromise;
+          await chooser.setFiles([]);
+          await page.waitForTimeout(150);
+        } finally {
+          page.off('request', onRequest);
+        }
+        const picker = await photoInput.evaluate(element => ({
+          selectedFiles: element.files?.length || 0,
+          value: element.value || '',
+          accept: element.accept,
+          hidden: element.hidden
+        }));
+        if (picker.selectedFiles !== 0 || picker.value !== '' || mutations.length) {
+          throw new Error(role.key + ' avatar picker cancel was not read-only: ' + JSON.stringify({ picker, mutations }));
+        }
+        const avatarScreenshot = 'drawer-avatar-picker-cancel-' + role.key + '-' + viewport.name + '.png';
+        await page.screenshot({ path: path.join(output, avatarScreenshot), fullPage: false });
+        const avatarEvidence = {
+          role: role.key, action: 'open-native-avatar-picker-and-cancel-empty',
+          viewport: viewport.name, width: viewport.width, height: viewport.height,
+          productionOrigin: origin, authenticatedMode: 'read-only-account-journey',
+          drawerOpenedFromAvatar: true, pickerOpened: true, selection: 'cancelled-empty',
+          selectedFiles: 0, uploadRequests: mutations, screenshot: avatarScreenshot,
+          uploadAttempted: false, productionWrites: 0, productionDeletes: 0
+        };
+        evidence.push(avatarEvidence);
+        fs.writeFileSync(path.join(output, avatarScreenshot.replace('.png', '.json')), JSON.stringify(avatarEvidence, null, 2) + '\\n');
+        console.log('LIVE AVATAR PICKER CANCEL ' + JSON.stringify(avatarEvidence));
+      }
       const themeControl = drawer.locator('.theme-mode-control');
       const reminderControl = drawer.locator('.drawer-tools > button').nth(1);
       await themeControl.waitFor({ state: 'attached' });
