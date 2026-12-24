@@ -5,7 +5,7 @@ import path from 'node:path';
 import { clickSpaAndWaitForURL } from './live-spa-navigation.mjs';
 
 const origin = (process.env.VISUAL_BASE_URL || process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '');
-const output = path.resolve('artifacts/live-role-screen-matrix');
+const output = path.resolve(process.env.LIVE_ROLE_SCREEN_OUTPUT_DIR || 'artifacts/live-role-screen-matrix');
 fs.mkdirSync(output, { recursive: true });
 const visualDemoOnly = process.env.VISUAL_DEMO_ONLY === 'true';
 const roles = ['student', 'teacher', 'admin'].map(key => ({

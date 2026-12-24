@@ -7,7 +7,7 @@ existing_summary=DEST/"summary.json"
 if existing_summary.is_file():
  try:
   existing=json.loads(existing_summary.read_text(encoding="utf-8"))
-  if existing.get("sourceArtifactName") and existing.get("sourceArtifact"):
+  if existing.get("productionDemoCapture") is True and existing.get("sourceArtifactName") and existing.get("sourceArtifact"):
    print("Evidence archive already exists with source provenance; preserving first verified capture set.")
    raise SystemExit(0)
  except json.JSONDecodeError: pass
@@ -48,15 +48,23 @@ for role in ("student","teacher","admin"):
  img=copy_image(rel,f"learning-{role}-390.png"); cap["archivedScreenshot"]=img["file"]; cap["archivedImage"]=img
  write_json(f"learning-{role}-390.json",cap)
  learning_roles.append({"role":role,"route":cap["route"],**img,"authentication":cap.get("authentication"),"classification":cap.get("classification"),"mutatingDataRequests":cap.get("mutatingDataRequests"),"runtimeErrors":cap.get("runtimeErrors"),"loadingVisible":cap.get("stateInventory",{}).get("loadingVisible"),"emptyMessages":cap.get("stateInventory",{}).get("emptyMessages",[])})
-filled=read_json("live-filled-demo-390/summary.json")
+filled=read_json("live-filled-demo-390-production/summary.json")
+if filled.get("origin")!=ORIGIN or filled.get("visualDemoOnly") is not True: raise SystemExit("Teacher quick-access capture is not bound to live production read-only mode")
 teacher=next((x for x in filled.get("lessonEvidence",[]) if x.get("role")=="teacher"),None)
 if not teacher or teacher.get("sessionVisibility",{}).get("visibleRealSessionRows")!=0: raise SystemExit("Teacher blocker no longer matches zero visible real sessions")
-teacher_img=copy_image("live-filled-demo-390/teacher-calendar-sessions-ar-390.png","teacher-calendar-no-visible-session-390.png")
-blocker={"status":"BLOCKED-OWNER","origin":ORIGIN,"deployedSha":LIVE_SHA,"route":teacher.get("route"),"viewport":{"width":390,"height":844},"authentication":"authenticated_supabase_teacher","sessionRows":teacher.get("sessionRows"),"roleScopedSessionRows":teacher.get("roleScopedSessionRows"),"demoSessionRows":teacher.get("demoSessionRows"),"calendarRows":teacher.get("sessionVisibility",{}).get("calendarRows"),"visibleRealSessionRows":teacher.get("sessionVisibility",{}).get("visibleRealSessionRows"),"visibleDemoSessionRows":teacher.get("sessionVisibility",{}).get("visibleDemoSessionRows"),"visibleSessionIds":teacher.get("sessionVisibility",{}).get("visibleSessionIds"),"ownerBlockers":teacher.get("ownerBlockers"),"screenshot":teacher_img,"safety":"No session creation, meeting URL, production write or delete was attempted."}
+teacher_source="live-filled-demo-390-production/teacher-calendar-sessions-ar-390.png"
+if not (SOURCE/teacher_source).is_file(): teacher_source="live-filled-demo-390-production/teacher-lesson-owner-blocker-ar-390.png"
+teacher_img=copy_image(teacher_source,"teacher-calendar-no-visible-session-390.png")
+session_visibility=teacher.get("sessionVisibility") or {}
+waiting_state_visible=bool(teacher.get("waitingStateVisible"))
+detail_img=None
+if waiting_state_visible and teacher.get("waitingStateScreenshot"):
+ detail_img=copy_image("live-filled-demo-390-production/"+teacher["waitingStateScreenshot"],"teacher-waiting-link-state-390.png")
+blocker={"status":"OBSERVED-QUICK-ACCESS-DEMO" if waiting_state_visible else "BLOCKED-OWNER","origin":ORIGIN,"deployedSha":LIVE_SHA,"route":teacher.get("route"),"viewport":{"width":390,"height":844},"authentication":"quick_access_demo_ui","visualDemoOnly":True,"lessonStatus":teacher.get("status"),"sessionRows":teacher.get("sessionRows"),"roleScopedSessionRows":teacher.get("roleScopedSessionRows"),"demoSessionRows":teacher.get("demoSessionRows"),"sessionVisibility":session_visibility,"waitingStateVisible":waiting_state_visible,"waitingStateText":teacher.get("waitingStateText"),"ownerBlockers":teacher.get("ownerBlockers") or ([] if waiting_state_visible else ["BLOCKED-OWNER: live quick-access teacher mode did not expose a real assigned session or the teacher-link waiting state. Reaching it requires an owner-assigned real session; no session or meeting URL can be created under read-only scope."]),"calendarScreenshot":teacher_img,"waitingStateScreenshot":detail_img,"safety":"VISUAL_DEMO_ONLY=true; no production session, class, meeting URL, write or delete was created or changed."}
 write_json("wird-17-live-blocker.json",blocker)
 internal=[]
-for label,src,dest in [("home","live-filled-demo-390/student-dashboard-ar-390.png","internal-home-live-390.png"),("profile","live-filled-demo-390/student-profile-social-ar-390.png","internal-profile-live-390.png"),("chat","live-role-screen-matrix/student-chat-fixed-composer-mobile-390.png","internal-chat-live-390.png")]:
- img=copy_image(src,dest); internal.append({"screen":label,"source":src,**img,"classification":"live-production-capture"})
+for label,src,dest in [("home","live-filled-demo-390-production/student-dashboard-ar-390.png","internal-home-live-390.png"),("profile","live-filled-demo-390-production/student-profile-social-ar-390.png","internal-profile-live-390.png"),("chat","live-role-screen-matrix-production/student-chat-fixed-composer-mobile-390.png","internal-chat-live-390.png")]:
+ img=copy_image(src,dest); internal.append({"screen":label,"source":src,**img,"classification":"live-production-capture-quick-access-demo"})
 student=next(x for x in learning_roles if x["role"]=="student")
 internal.append({"screen":"learning","source":"wird-14-live-learning-route-audit/student-mobile-390.png",**{k:student[k] for k in ("file","width","height","sha256")},"route":student["route"],"classification":"live-production-read-only"})
 nusuk={"parityStatus":"not_signed_off","sourceDocuments":["docs/ui-ux-reference-nusuk.md","docs/NUSUK-RESOURCES.md"],"availableReference":"apps/web/artifacts/nusuk-reference-comparison/michele-05.png","referenceType":"compressed case-study export, not raw internal 390px capture or original Figma export","storeAssets":"Official App Store/Google Play captures are promotional/listing material, not like-for-like internal UI.","comparisons":[{"screen":"internal home/dashboard","classification":"BLOCKED","reason":"No equivalent raw internal Nusuk home/dashboard capture."},{"screen":"learning","classification":"BLOCKED","reason":"No equivalent raw internal Nusuk learning route capture."},{"screen":"profile","classification":"BLOCKED","reason":"No equivalent raw internal Nusuk profile capture."},{"screen":"chat","classification":"BLOCKED","reason":"No equivalent raw internal Nusuk chat capture."}],"ownerSignoff":"Required before parityStatus can change."}
@@ -74,7 +82,7 @@ The Wird column contains authenticated live production captures at 390px. The Nu
 
 Nusuk remains not_signed_off until like-for-like raw references and owner review are available.
 """,encoding="utf-8")
-summary={"status":"archived_live_read_only_evidence","origin":ORIGIN,"deployedSha":LIVE_SHA,"bundle":"/assets/index-BGMXyEro.js","workflowRun":SOURCE_RUN_ID,"sourceArtifact":SOURCE_ARTIFACT_ID,"sourceArtifactName":SOURCE_ARTIFACT_NAME,"viewport":{"width":390,"height":844},"learning":learning_roles,"learningStateLimits":{"loadedRoute":"observed live","emptyContent":"observed in route content","loading":"not captured; loadingVisible=false","error":"not captured; no production fault injection"},"teacherWaiting":blocker,"internalScreens":internal,"nusuk":nusuk,"productionWrites":0,"productionDeletes":0}
+summary={"status":"archived_live_read_only_evidence","origin":ORIGIN,"deployedSha":LIVE_SHA,"bundle":"/assets/index-BGMXyEro.js","workflowRun":SOURCE_RUN_ID,"sourceArtifact":SOURCE_ARTIFACT_ID,"sourceArtifactName":SOURCE_ARTIFACT_NAME,"viewport":{"width":390,"height":844},"learning":learning_roles,"learningStateLimits":{"loadedRoute":"observed live","emptyContent":"observed in route content","loading":"not captured; loadingVisible=false","error":"not captured; no production fault injection"},"teacherWaiting":blocker,"internalScreens":internal,"nusuk":nusuk,"productionDemoCapture":True,"productionWrites":0,"productionDeletes":0}
 write_json("summary.json",summary)
 (DEST/"provenance.md").write_text(f"""# Evidence provenance — 2026-12-24
 
@@ -83,11 +91,11 @@ write_json("summary.json",summary)
 - Bundle: /assets/index-BGMXyEro.js (HTTP 200)
 - Source workflow run: 51563423918
 - Source artifact: 17759193833 (main-live-role-mushaf.zip)
-- Screenshots are from authenticated Supabase demo sessions on live production, not local preview.
+- Learning screenshots are authenticated Supabase read-only live production captures. Home/profile/chat and teacher calendar screenshots are live production quick-access demo UI captures with VISUAL_DEMO_ONLY=true; they are not claimed as authenticated Supabase sessions.
 - Learning routes: student /student/learning, teacher /teacher/learning, admin /admin/learning; all 390×844.
 - Each learning record has no mutating data requests and no runtime errors. Read-only RPC requests are recorded in per-role JSON.
 - Learning state limits: current empty-content messages are observed; loadingVisible=false; no production error was injected or captured.
-- Teacher waiting test: authenticated teacher route /teacher?tab=calendar; 50 source rows (5 demo), zero rendered calendar rows, zero visible real sessions, zero visible demo sessions. No waiting-state detail route was reachable.
+- Teacher waiting test: live production quick-access demo route /teacher?tab=calendar. The exact observed session visibility and waitingStateVisible result are recorded in wird-17-live-blocker.json. No session or meeting URL was created; if the waiting state is absent, the blocker is an owner-assigned real session.
 - No production session, class, meeting URL, write or delete was created or changed.
 - Nusuk references: docs/ui-ux-reference-nusuk.md and docs/NUSUK-RESOURCES.md; available Michele Sabty image is a compressed case-study export, while store assets are promotional/listing captures. No raw internal 390px Nusuk screens are available.
 - #14 remains PARTIAL; #17 remains PARTIAL/BLOCKED-OWNER; #28 remains PARTIAL pending owner acceptance. Nusuk not_signed_off.
