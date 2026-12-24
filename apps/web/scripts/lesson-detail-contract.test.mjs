@@ -374,6 +374,7 @@ test('teacher calendar is navigation-only and session actions have one canonical
 
 
 const availabilityProof=readFileSync(new URL('./teacher-availability-live-readonly.mjs',import.meta.url),'utf8');
+const wird17Proof=readFileSync(new URL('./wird-17-live-quick-access-capture.mjs',import.meta.url),'utf8');
 test('WIRD-22 teacher availability proof is authenticated and strictly read-only',()=>{
  assert.match(availabilityProof,/LIVE_DEMO_TEACHER_EMAIL/);
  assert.match(availabilityProof,/LIVE_DEMO_ACADEMY_ID/);
@@ -407,3 +408,15 @@ test('WIRD-22 teacher availability proof is authenticated and strictly read-only
  assert.ok(!availabilityProof.includes("await page.locator('button[type=submit]').click"));
 });
 
+
+test('WIRD-17 quick-access capture is read-only and keeps the missing real session as BLOCKED-OWNER',()=>{
+ assert.match(wird17Proof,/status: 'BLOCKED-OWNER'/);
+ assert.match(wird17Proof,/visibleRealSessionRows: 0/);
+ assert.match(wird17Proof,/visibleDemoSessionRows: rows\.length/);
+ assert.match(wird17Proof,/waitingStateObservedInDemoOnly: waitingStateVisible/);
+ assert.match(wird17Proof,/owner-assigned planned\/upcoming teacher session is required/);
+ assert.match(wird17Proof,/productionWrites: mutatingRequests\.length/);
+ assert.match(wird17Proof,/!\['GET', 'HEAD', 'OPTIONS'\]\.includes\(method\)/);
+ assert.match(wird17Proof,/no session or meeting URL was created/);
+ assert.doesNotMatch(wird17Proof,/LIVE_DEMO_ALLOW_PRODUCTION_WRITES/);
+});
