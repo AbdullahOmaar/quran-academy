@@ -97,7 +97,8 @@ test('student receives the administration response on a postponement request',()
 
 test('teacher weekly availability is persisted through authenticated RLS-scoped rows',()=>{
   assert.match(availability,/async function getTeacherAvailabilityContext\(expectedTeacherId: string\)/);
-  assert.match(availability,/result\.data\.role !== 'teacher'/);\n  assert.match(availability,/result\.data\.id !== expectedTeacherId/);
+  assert.match(availability,/result\.data\.role !== 'teacher'/);
+  assert.match(availability,/result\.data\.id !== expectedTeacherId/);
   assert.match(availability,/from\('teacher_availability'\)/);
   assert.ok(availability.includes('/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(slot.startsLocal)'),'time input validation accepts real HH:mm values in the availability persistence module');
   assert.match(availability,/upsert\(rows, \{ onConflict: 'academy_id,teacher_id,weekday,starts_local,ends_local' \}\)/);
