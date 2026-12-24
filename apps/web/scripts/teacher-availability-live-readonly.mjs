@@ -77,7 +77,7 @@ async function verifyTeacherAccountLinkage(authResponse,auth){
  if(teachers.length>1)return {...result,status:'multiple_teacher_profiles'};
  return {...result,status:'linked_teacher_account_verified'};
 }
-async function waitForAvailability({requireFreshRead=true}={}){
+async function waitForAvailability({requireFreshRead=true,afterCount=0}={}){
  const surface=page.locator('.teacher-availability-page, .teacher-availability-coming-soon').first();
  await surface.waitFor({state:'visible',timeout:30000});
  const comingSoon=page.locator('.teacher-availability-coming-soon');
@@ -91,7 +91,7 @@ async function waitForAvailability({requireFreshRead=true}={}){
  },null,{timeout:30000});
  const latest=availabilityReads.at(-1);
  if(!latest||latest.status!==200)throw new Error('Authenticated teacher availability GET did not return HTTP 200: '+JSON.stringify(latest||null));
- if(requireFreshRead&&latest.sequence!==availabilityReads.length)throw new Error('WIRD-22 expected a fresh availability read after opening the editor.');
+ if(requireFreshRead&&availabilityReads.length<=afterCount)throw new Error('WIRD-22 expected a fresh availability read after opening the editor.');
  return {ownerBlocked:false,latest};
 }
 async function readSlots(){
@@ -172,7 +172,7 @@ async function exerciseViewport(width,height,label){
  await page.locator('.teacher-availability-link').click();
  await page.waitForFunction(()=>new URL(location.href).searchParams.get('tab')==='availability',null,{timeout:10000});
  const beforeReadCount=availabilityReads.length;
- const availabilityState=await waitForAvailability();
+ const availabilityState=await waitForAvailability({afterCount:beforeReadCount});
  if(availabilityState.ownerBlocked){
   const geometry=await inspectComingSoonGeometry(width);
   await page.screenshot({path:path.join(output,'availability-'+label+'-coming-soon-owner-blocked.png'),fullPage:false});
