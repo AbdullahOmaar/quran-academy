@@ -27,6 +27,22 @@ test('WIRD-28 limits fault injection to read-only reads and blocks mutations',()
  for(const marker of ['academy_visible_people','halaqa_learning_progress','readOnlyRpcPaths',"method==='GET'",'isMutation(method)',"route.abort('blockedbyclient')",'productionWrites:0','productionDeletes:0','blockedMutations'])assert.ok(script.includes(marker))
 })
 
+
+test('WIRD-28 empty-state fixture never stubs authenticated identity reads',()=>{
+ for(const table of ['profiles','academy_memberships','students','teachers'])assert.ok(script.includes("'"+table+"'"))
+ assert.ok(script.includes("const table=pathname.slice('/rest/v1/'.length).split('/')[0]"))
+ assert.ok(script.includes("state==='empty'&&emptyWorkspaceReadTables.has(table)"))
+ assert.doesNotMatch(script,/if\(state==='empty'\)\{\s*ledger\.emptyReadPaths\.push\(pathname\)/)
+ assert.ok(script.includes("await route.continue()"))
+})
+test('WIRD-28 keeps Supabase auth lifecycle and all other non-allowlisted mutations blocked',()=>{
+ assert.ok(script.includes("pathname==='/auth/v1/token'&&method==='POST'"))
+ assert.ok(script.includes("if(isMutation(method))"))
+ assert.ok(script.includes("ledger.blockedMutations.push(blocked)"))
+ assert.ok(script.includes("await route.abort('blockedbyclient')"))
+ assert.doesNotMatch(script,/auth\/v1\/logout.*route\.continue/)
+})
+
 test('WIRD-28 prevents raw backend diagnostics from appearing in customer UI',()=>{
  for(const marker of ['QA_ONLY_503','friendly connection message','Raw backend diagnostic leaked','PGRST','SQLSTATE','PostgREST','stack trace','supabase error'])assert.ok(script.includes(marker))
 })
