@@ -55,7 +55,8 @@ if (candidateRows.length) {
   const detail = page.locator('.lesson-detail-page').first();
   const detailVisible = await detail.waitFor({ state: 'visible', timeout: 12000 }).then(() => true).catch(() => false);
   if (detailVisible) {
-    detailRoute = new URL(page.url()).pathname + new URL(page.url()).search;
+    const detailUrl = new URL(page.url());
+    detailRoute = detailUrl.pathname.replace(/(\\/teacher\\/session\\/)[^/]+/, '$1[redacted]') + detailUrl.search;
     const state = page.locator('.meeting-hidden-state').first();
     if (await state.isVisible().catch(() => false)) {
       waitingStateText = (await state.innerText()).trim();
