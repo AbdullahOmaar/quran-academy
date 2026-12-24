@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-import hashlib, json, shutil, struct
+import hashlib, json, os, shutil, struct
 from pathlib import Path
 ROOT=Path.cwd(); SOURCE=Path("/tmp/wird-live-source")
 DEST=ROOT/"docs/evidence/wird-14-17-nusuk-390-closeout-2026-12-24"; DEST.mkdir(parents=True,exist_ok=True)
 LIVE_SHA="b61213ed9c0c6cfcefb8aaad3da5419584a7627b"; ORIGIN="https://wirdacademy.pages.dev"
+SOURCE_RUN_ID=os.environ.get("SOURCE_RUN_ID","unknown")
+SOURCE_ARTIFACT_ID=os.environ.get("SOURCE_ARTIFACT_ID","unknown")
+SOURCE_ARTIFACT_NAME=os.environ.get("SOURCE_ARTIFACT_NAME","live-production-role-mushaf-artifact")
 def read_json(rel): return json.loads((SOURCE/rel).read_text(encoding="utf-8"))
 def sanitize(v):
  if isinstance(v,dict):
@@ -63,7 +66,7 @@ The Wird column contains authenticated live production captures at 390px. The Nu
 
 Nusuk remains not_signed_off until like-for-like raw references and owner review are available.
 """,encoding="utf-8")
-summary={"status":"archived_live_read_only_evidence","origin":ORIGIN,"deployedSha":LIVE_SHA,"bundle":"/assets/index-BGMXyEro.js","workflowRun":51563423918,"sourceArtifact":17759193833,"viewport":{"width":390,"height":844},"learning":learning_roles,"learningStateLimits":{"loadedRoute":"observed live","emptyContent":"observed in route content","loading":"not captured; loadingVisible=false","error":"not captured; no production fault injection"},"teacherWaiting":blocker,"internalScreens":internal,"nusuk":nusuk,"productionWrites":0,"productionDeletes":0}
+summary={"status":"archived_live_read_only_evidence","origin":ORIGIN,"deployedSha":LIVE_SHA,"bundle":"/assets/index-BGMXyEro.js","workflowRun":SOURCE_RUN_ID,"sourceArtifact":SOURCE_ARTIFACT_ID,"sourceArtifactName":SOURCE_ARTIFACT_NAME,"viewport":{"width":390,"height":844},"learning":learning_roles,"learningStateLimits":{"loadedRoute":"observed live","emptyContent":"observed in route content","loading":"not captured; loadingVisible=false","error":"not captured; no production fault injection"},"teacherWaiting":blocker,"internalScreens":internal,"nusuk":nusuk,"productionWrites":0,"productionDeletes":0}
 write_json("summary.json",summary)
 (DEST/"provenance.md").write_text(f"""# Evidence provenance — 2026-12-24
 
