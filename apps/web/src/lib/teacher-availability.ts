@@ -1,4 +1,4 @@
-import { getClient, readConfig, localized } from './sync'
+import { getClient, readConfig, localized, waitForAcademyAuthSession } from './sync'
 
 export type AcademyTeacherAvailabilitySlot = {
   id: string
@@ -12,6 +12,9 @@ async function getTeacherAvailabilityContext(expectedTeacherId: string) {
   const config = readConfig()
   if (!config) throw new Error(localized('إعدادات التوافر غير متاحة حاليًا.','Availability settings are not configured.'))
   const supabase = getClient(config)
+  // The teacher editor can mount while the persisted Supabase session is still restoring.
+  // Resolve the SDK session before any private PostgREST reads, matching sync-learning.ts.
+  await waitForAcademyAuthSession()
   const { data: { user }, error: authError } = await supabase.auth.getUser()
   if (authError || !user) throw new Error(localized('سجّل الدخول بحساب المعلم لإدارة أوقات التوافر.','Sign in with your teacher account to manage availability.'))
   const { data: membership, error: membershipError } = await supabase.from('academy_memberships')
