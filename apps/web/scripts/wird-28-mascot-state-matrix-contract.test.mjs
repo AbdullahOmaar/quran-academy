@@ -18,7 +18,7 @@ test('WIRD-28 matrix covers three roles, both themes and all three states',()=>{
 test('WIRD-28 matrix validates the real mascot assets, labels and visible geometry',()=>{
  assert.ok(script.includes('getComputedStyle(element)'))
  assert.ok(script.includes('backgroundImage'))
- assert.ok(script.includes("sourceMascot.querySelector('.wird-mascot-layered')"))
+ assert.ok(script.includes("sourceMascot?.querySelector('.wird-mascot-layered')"))
  assert.ok(script.includes('images[0]?.getAttribute(\'href\')'))
  assert.ok(script.includes('item.layerCount!==8||item.animatedLayers!==7'))
  assert.ok(script.includes('page.request.get'))
