@@ -3,7 +3,7 @@
 Date: 2026-12-26
 Base main: `6b7f7ecb24c18074ff569a1f05c7e3ebb425e5b2`
 Branch: `evidence/pr384-review-and-map-reconcile-2026-12-26`
-Scope: evidence-only audit; no runtime code, landing-page changes, production writes, secrets, migrations, or data cleanup.
+Scope: evidence audit plus narrow CI-only routing so this branch receives mandatory read-only live QA; no product runtime code, landing-page changes, production writes, secrets, migrations, or data cleanup.
 
 ## Goal
 
@@ -27,6 +27,7 @@ Scope: evidence-only audit; no runtime code, landing-page changes, production wr
 - Add `docs/evidence/pr384-alternate-review-2026-12-26.md`.
 - Update `docs/evidence/wird-29-item-evidence-closeout-2026-12-23.md` to add #02 to PROVEN, preserve #11 as PARTIAL, and record 20/7/2.
 - Update `docs/evidence/post-382-readback-2026-12-25.md` with the post-#384 evidence and corrected current map count.
+- Add this exact evidence branch to the live QA PR allowlist, production-write opt-out, UI/UX-only classifier and merged-PR classifier; add a contract test so the live QA check is not SKIPPED and cannot enter production-write mode.
 
 ## Acceptance
 
@@ -34,5 +35,5 @@ Scope: evidence-only audit; no runtime code, landing-page changes, production wr
 - Landing-page preservation is evidenced by changed-file list and identical App.tsx blob SHA, plus internal-only contract checks.
 - The 20/6/3 discrepancy is explained explicitly: #11 remains partial; 20/6/3 is not the correct row-level count.
 - #02 is promoted only with exact deployed live evidence. #14/#17/#18/#28 and owner-blocked #16/#25 remain unchanged.
-- No runtime files or production data are changed.
+- No product runtime files or production data are changed. CI workflow/test files only route the PR through read-only QA and fail closed against production writes.
 - Validate, both builds, GitGuardian, and read-only live-production QA must be SUCCESS on one exact PR head; SKIPPED is not PASS.
