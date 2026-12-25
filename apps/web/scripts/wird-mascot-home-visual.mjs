@@ -9,6 +9,17 @@ const output = path.resolve('artifacts/wird-mascot-home-visual')
 fs.mkdirSync(output, { recursive: true })
 const browser = await chromium.launch({ headless: true })
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 })
+const blockedPublicEvents=[]
+await page.route('**/*',async route=>{
+  const request=route.request()
+  const url=new URL(request.url())
+  if(url.pathname.endsWith('/rest/v1/rpc/record_public_home_event')){
+    blockedPublicEvents.push({method:request.method(),pathname:url.pathname})
+    await route.fulfill({status:200,contentType:'application/json',body:'null'})
+    return
+  }
+  await route.continue()
+})
 const errors = []
 page.on('pageerror', error => errors.push(error.message))
 
@@ -99,7 +110,7 @@ try {
     evidence.push({ width, initial, motionBefore, motionAfter, movedParts, blinkScale, reducedMotionAnimations:reduced })
   }
   if (errors.length) throw new Error('Browser runtime errors: ' + JSON.stringify(errors))
-  fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify({ status:'passed', origin, release, evidence, runtimeErrors:errors }, null, 2) + '\n')
+  fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify({ status:'passed', origin, release, productionWrites:0, blockedPublicEvents, evidence, runtimeErrors:errors }, null, 2) + '\n')
   console.log('WIRD MASCOT HOME VISUAL PASS ' + JSON.stringify({ release, widths:evidence.map(item=>item.width), movedParts:evidence.map(item=>item.movedParts) }))
 } catch (error) {
   fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify({ status:'failed', origin, expectedCommit, expectedBundle, runtimeErrors:errors, error:String(error?.stack || error) }, null, 2) + '\n')
