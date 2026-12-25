@@ -58,3 +58,12 @@ Connected Linear and Notion searches for `P-3A-12` did not identify a canonical 
 
 ## Product constraints preserved
 Official Nusuk remains the ready UI/UX reference; no redesign from zero. Forms remain Bottom Sheets below the bottom bar with internal scrolling and visible/pressable navigation. Prices remain dynamic from admin-managed records; no price edit/save. Dormant features keep “قريبًا” instead of raw technical errors. Landing untouched; #200 untouched.
+
+
+## Post-#380 correction — 2026-12-25
+
+- PR #380 merged as `8c081c6a5f5fef0231ea14f59a982351cfea5107`; post-deploy role/Mushaf run `51828579440` succeeded on the exact merge SHA.
+- The exact post-deploy WIRD-22 proof now exists (artifact `17865645564`): authenticated teacher linkage, four natural `teacher_availability` GET 200 responses, local draft/remount baseline at 390/1440, zero writes/errors. This closes the prior missing post-deploy proof and promotes #22 to PROVEN.
+- WIRD-14 remains PARTIAL (six authenticated route captures, natural empty messages, no natural loading/error evidence). WIRD-28 remains PARTIAL (36 captures, but empty/error use client-side read-only fault injection).
+- Updated map: **20 proven / 6 partial / 3 blocked**; #17/#18 remain owner-blocked within PARTIAL; Nusuk `not_signed_off`.
+- Full artifact IDs, hashes, release screenshots, package evidence, Bottom Sheet evidence, and no-write boundaries are recorded in `docs/evidence/post-380-readback-2026-12-25.md`.

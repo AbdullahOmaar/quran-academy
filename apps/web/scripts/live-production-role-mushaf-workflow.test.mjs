@@ -33,7 +33,7 @@ test('WIRD-28 uses the exact bundle from the live readiness summary in both capt
   assert.ok(workflow.includes('steps.live_bundle.outputs.bundle'))
   assert.equal(
     (workflow.match(/LIVE_EXPECTED_BUNDLE: \$\{\{ steps\.live_bundle\.outputs\.bundle \}\}/g) || []).length,
-    2
+    3
   )
   assert.doesNotMatch(workflow, /LIVE_EXPECTED_BUNDLE: \/assets\/index-BGMXyEro\.js/)
 })
@@ -80,6 +80,7 @@ test('post-#379 batch routes read-only WIRD-22 and WIRD-28 proofs after the exac
   assert.ok(exactShaGuardIndex>=0&&lines[exactShaGuardIndex+1].includes('wird22_readonly')&&lines[exactShaGuardIndex+1].includes('wird28_postdeploy'),'merged proof guard must fail closed if either proof flag is absent');
   assert.ok(workflow.includes("steps.batch_mode.outputs.wird22_readonly == 'true'"));
   assert.ok(workflow.includes("steps.batch_mode.outputs.wird28_postdeploy == 'true'"));
+  assert.ok(workflow.includes('Natural WIRD-14/WIRD-28 post-deploy audit was not enabled for this merged batch'));
   assert.ok(workflow.includes('node scripts/teacher-availability-live-readonly.mjs'));
   assert.ok(workflow.includes('node scripts/wird-28-live-mascot-state-matrix.mjs'));
   assert.ok(workflow.includes('node scripts/live-learning-route-focused-audit.mjs'));
@@ -88,4 +89,30 @@ test('post-#379 batch routes read-only WIRD-22 and WIRD-28 proofs after the exac
   assert.ok(!lines[matrixIndex+1].includes(branch),'do not run the fault-injected matrix as natural evidence on the PR event');
   const quickAccessGate=lines.find(line=>line.includes('PRODUCTION_QUICK_ACCESS_CAPTURE_REQUIRED:'));
   assert.ok(quickAccessGate&&!quickAccessGate.includes(branch),'do not require WIRD-17 quick-access proof without an assigned real session');
+});
+
+
+test('natural WIRD-14/WIRD-28 observations run against the exact PR base and merge deploy without injection',()=>{
+  const branch='qa/wird-14-28-natural-live-state-audit-2026-12-25';
+  const lines=workflow.split(String.fromCharCode(10));
+  const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+  const writeGuard=lines.find(line=>line.includes('if [ \"$LIVE_DEMO_ALLOW_PRODUCTION_WRITES\" = \"true\" ]'));
+  const prClassifier=lines.find(line=>line.includes('if [ \"$EVENT_NAME\" = \"pull_request\" ] && {'));
+  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
+  const mergedProofCase=lines.findIndex((line,index)=>line.includes('case \"$merged_pr_head_ref\" in')&&lines.slice(index,index+8).some(candidate=>candidate.includes(branch))&&lines.slice(index,index+8).some(candidate=>candidate.includes('wird14_28_natural=true')));
+  assert.ok(trigger?.includes(branch));
+  assert.ok(writeGuard?.includes('[ \"$PR_HEAD_REF\" != \"'+branch+'\" ]'));
+  assert.ok(prClassifier?.includes('[ \"$PR_HEAD_REF\" = \"'+branch+'\" ]'));
+  assert.ok(mergedClassifier?.includes('.head.ref == \"'+branch+'\"'));
+  assert.ok(mergedProofCase>=0);
+  assert.ok(lines.slice(mergedProofCase,mergedProofCase+8).some(line=>line.includes('wird22_readonly=true')));
+  assert.ok(lines.slice(mergedProofCase,mergedProofCase+8).some(line=>line.includes('wird28_postdeploy=true')));
+  const auditIndex=lines.findIndex(line=>line.includes('id: wird14_28_natural_state_audit'));
+  assert.ok(auditIndex>=0&&lines[auditIndex+1].includes("steps.batch_mode.outputs.wird14_28_natural == 'true'"));
+  assert.ok(lines.slice(auditIndex,auditIndex+24).some(line=>line.includes('LIVE_EXPECTED_BUNDLE')));
+  assert.ok(lines.slice(auditIndex,auditIndex+24).some(line=>line.includes('github.event.pull_request.base.sha')));
+  assert.ok(lines.some(line=>line.includes('WIRD14_28_NATURAL_REQUIRED')));
+  assert.ok(lines.some(line=>line.includes('naturalAuditValid')));
+  assert.ok(workflow.includes('not_observed'));
+  assert.ok(workflow.includes('not_observed'));
 });
