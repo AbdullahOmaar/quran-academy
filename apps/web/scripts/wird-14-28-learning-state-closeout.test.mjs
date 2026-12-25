@@ -1,0 +1,31 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+const page=readFileSync(new URL('../src/LearningModulesPage.tsx',import.meta.url),'utf8')
+const mascotCss=readFileSync(new URL('../src/WirdMascot.css',import.meta.url),'utf8')
+const empty=readFileSync(new URL('../src/WirdEmpty.tsx',import.meta.url),'utf8')
+
+test('learning loading and error states use approved mascot variants and accessible semantics',()=>{
+ assert.ok(page.includes('<WirdMascot variant="loading"/>'))
+ assert.ok(page.includes('<WirdMascot variant="error"/>'))
+ assert.ok(page.includes('role="status"'))
+ assert.ok(page.includes('role="alert"'))
+ assert.ok(page.includes("onClick={()=>void refresh()}"))
+ assert.ok(page.includes("تعذّر تحميل بعض بيانات مسارات التعلّم"))
+})
+
+test('every learning-path empty branch reuses shared WirdEmpty',()=>{
+ assert.equal((page.match(/<WirdEmpty\s/g)||[]).length,5)
+ assert.ok(empty.includes('<WirdMascot variant="empty"/>'))
+ assert.ok(empty.includes('role="status"'))
+})
+
+test('learning state presentation stays compact and responsive in both themes',()=>{
+ for(const marker of ['.learning-state-loading','.learning-state-error','var(--line)','var(--paper,#fffefa)','@media(max-width:720px)'])assert.ok(mascotCss.includes(marker))
+})
+
+test('existing learning forms remain Bottom Sheets and save paths stay unchanged',()=>{
+ for(const marker of ['data-os223-presentation="sheet"','createPortal(','assessment-sheet-form','setAssignmentSheetOpen','setSubmissionSheetId','setReviewSheetId'])assert.ok(page.includes(marker))
+ for(const marker of ['saveLearningHomework','submitLearningHomework','reviewLearningHomework'])assert.ok(page.includes(marker))
+})

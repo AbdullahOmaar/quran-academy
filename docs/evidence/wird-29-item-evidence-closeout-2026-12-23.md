@@ -152,3 +152,12 @@
 - #17: **PARTIAL / BLOCKED-OWNER** (no real assigned student/teacher session); #18/P-3A-12: **PARTIAL / BLOCKED-OWNER** (no designated postponement session/write authorization). #02/#16/#25 remain BLOCKED.
 - Only #22 changed classification. Total: **20 proven / 6 partial / 3 blocked**. Nusuk remains `not_signed_off`.
 - See `docs/evidence/post-380-readback-2026-12-25.md` for full release and artifact manifest.
+
+## Post-#381 exact merge evidence — 2026-12-25
+
+- Exact merge/deploy SHA: `0f2a4d9ebcffd1872ad575f6f7381ffe99f933c5`; Cloudflare production deployment `a16563f5-a3f8-4cde-932c-69955358ef9e` reports the same source SHA and `deploy: success`.
+- PR #381 exact-head validate, build ×2, GitGuardian and live-production-qa all completed SUCCESS. Main post-merge build `51836349597` completed SUCCESS (46/46 steps).
+- Live PR QA run `51834047838`: home/login, admin-managed 40/55/70 USD plans at 390/1440, and role Bottom Sheets at 390/1440 all SUCCESS.
+- Natural audit artifact `17868145249`: authenticated student/teacher/admin × 390/1440, 12 PNGs, natural loading/empty observed, error `not_observed`, zero production writes/deletes, blocked mutations, request failures, runtime errors and raw backend leaks. It pinned exact pre-merge production SHA `8c081c6a5f5fef0231ea14f59a982351cfea5107`; #381 was audit/workflow/docs-only, so the deployed frontend bundle remains `index-OdVIUiqZ.js`.
+- No classification changed: **20 proven / 6 partial / 3 blocked**. WIRD-14 and WIRD-28 remain PARTIAL because the learning route's own loading/long-page proof and natural backend error / complete mascot matrix were not established. WIRD-22 remains PROVEN. WIRD-17 and WIRD-18/P-3A-12 remain PARTIAL/BLOCKED-OWNER. Nusuk remains `not_signed_off`.
+- Full closeout: `docs/evidence/post-381-readback-2026-12-25.md`.

@@ -116,3 +116,23 @@ test('natural WIRD-14/WIRD-28 observations run against the exact PR base and mer
   assert.ok(workflow.includes('not_observed'));
   assert.ok(workflow.includes('not_observed'));
 });
+
+
+test('PR #382 is explicitly routed to the read-only natural WIRD-14/28 audit',()=>{
+  const branch='qa/wird-14-28-route-and-mascot-matrix-2026-12-25';
+  const lines=workflow.split(String.fromCharCode(10));
+  const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
+  const naturalCase=lines.findIndex((line,index)=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(index,index+8).some(candidate=>candidate.includes(branch))&&lines.slice(index,index+8).some(candidate=>candidate.includes('wird14_28_natural=true')));
+  assert.ok(trigger?.includes(branch));
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'));
+  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'));
+  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'));
+  assert.ok(naturalCase>=0);
+  assert.ok(lines.slice(naturalCase,naturalCase+8).some(line=>line.includes('wird22_readonly=true')));
+  assert.ok(lines.slice(naturalCase,naturalCase+8).some(line=>line.includes('wird28_postdeploy=true')));
+  assert.ok(lines.slice(naturalCase,naturalCase+8).some(line=>line.includes('wird14_28_natural=true')));
+  assert.ok(workflow.includes('Natural WIRD-14/WIRD-28 post-deploy audit was not enabled for this merged batch'));
+});

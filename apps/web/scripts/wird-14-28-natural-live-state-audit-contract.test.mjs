@@ -18,6 +18,12 @@ test('natural state evidence uses real responses and never manufactures a state'
  assert.doesNotMatch(script,/route\.fulfill|route\.fetch|setContent\(|innerHTML\s*=|local-preview-fixture|QA_ONLY_503|synthetic backend fault|page\.reload\(/)
 })
 
+test('natural audit captures learning-route loading and settled states separately from dashboard states',()=>{
+ for(const marker of ['learningRouteStates','learningLoadingObserved','learningLoadingScreenshot','learningSettledScreenshot','learningRouteObservedStates','learningRouteNotObservedStates','.learning-state-loading [data-wird-mascot=\"loading\"]'])assert.ok(script.includes(marker))
+ assert.ok(script.includes("await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:900"))
+ assert.ok(script.includes("await page.waitForFunction(()=>!document.querySelector('.learning-state-loading')"))
+})
+
 test('natural live audit permits only exact read-only RPCs and blocks every other Supabase write',()=>{
  for(const marker of ["'/rest/v1/rpc/academy_visible_people'","'/rest/v1/rpc/halaqa_learning_progress'",'readOnlyRpcPaths','supabaseOrigin',"'**/*'","'/auth/v1/token'",'authTokenRequests','isMutation','blockedMutations',"route.abort('blockedbyclient')",'productionWrites:0','productionDeletes:0'])assert.ok(script.includes(marker))
 })
