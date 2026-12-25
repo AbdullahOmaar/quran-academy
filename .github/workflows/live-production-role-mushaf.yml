@@ -82,6 +82,12 @@ jobs:
             else
               echo "postdeploy_merge_pr=unresolved; no GitHub merge-commit title was found"
             fi
+            if printf '%s' "$merge_commit_message" | grep -Fq "evidence/wird-14-17-22-28-readonly-closeout-2026-12-24" || printf '%s' "$merge_commit_message" | grep -Fq "fix/wird-postdeploy-readonly-2026-12-25"; then
+              if [ "$wird22_readonly" != "true" ] || [ "$wird28_postdeploy" != "true" ]; then
+                echo "::error::Expected WIRD-22/WIRD-28 post-deploy proofs were not enabled for this merged batch"
+                exit 1
+              fi
+            fi
             merged_cache_pr="$(printf '%s' "$merged_prs" | jq 'any(.[]; .head.ref == "fix/internal-record-density-nusuk-2026-12-22" or .head.ref == "fix/postdeploy-uiux-cache-qa-2026-12-22" or .head.ref == "test/wird-uiux-cache-fallback-qa-2026-12-23")')
             if [ "$merged_cache_pr" = "true" ]; then
               ui_ux_cache_required=true
