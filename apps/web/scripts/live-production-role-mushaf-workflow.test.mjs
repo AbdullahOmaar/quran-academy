@@ -13,16 +13,27 @@ test('post-deploy classification resolves the exact merged PR from the deployed 
     '.merge_commit_sha',
     '.head.ref',
     '.merged',
+    '[ "$merged_pr_merged" = "true" ]',
+    '[ "$merged_pr_merge_sha" = "$DEPLOYED_HEAD_SHA" ]',
+    'wird22_readonly=true',
+    'wird28_postdeploy=true',
+    'ui_ux_only=true'
+  ]) {
+    assert.ok(workflow.includes(marker), `missing workflow contract: ${marker}`)
+  }
+  assert.ok((workflow.match(new RegExp(followUpBranch.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\    '.merged',
     'wird22_readonly=true',
     'wird28_postdeploy=true',
     followUpBranch
   ]) {
     assert.ok(workflow.includes(marker), `missing workflow contract: ${marker}`)
   }
+})'), 'g')) || []).length >= 5)
 })
 
 test('WIRD-28 uses the exact bundle from the live readiness summary in both capture paths', () => {
   assert.ok(workflow.includes('artifacts/live-production-readiness/summary.json'))
+  assert.ok(workflow.includes('expectedSha'))
   assert.ok(workflow.includes('deployedSha'))
   assert.ok(workflow.includes('steps.live_bundle.outputs.bundle'))
   assert.equal(
