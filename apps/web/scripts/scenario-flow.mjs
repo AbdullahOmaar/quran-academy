@@ -2,9 +2,20 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 const origin=process.env.VISUAL_BASE_URL||'http://127.0.0.1:4173';
+const originUrl=new URL(origin);
+if(!['127.0.0.1','localhost','::1'].includes(originUrl.hostname))throw new Error('Scenario flow is local-demo-only; refusing non-local origin '+originUrl.origin);
 const out=path.resolve('artifacts/academy-scenario');fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:1440,height:1000}});
+const blockedRemoteMutations=[];
+await context.route('**/*',async route=>{
+ const request=route.request(),url=new URL(request.url()),method=request.method().toUpperCase();
+ if(/\.supabase\.co$/.test(url.hostname)&&!['GET','HEAD','OPTIONS'].includes(method)){
+  blockedRemoteMutations.push({method,host:url.hostname,path:url.pathname});
+  await route.abort();return;
+ }
+ await route.continue();
+});
 const page=await context.newPage();const runtimeErrors=[];page.on('pageerror',error=>runtimeErrors.push(error.message));page.setDefaultTimeout(8000);page.setDefaultNavigationTimeout(12000);const evidence=[];
 console.log('SCENARIO START',{origin,timeoutMs:8000,navigationTimeoutMs:12000});
 const check=async(name,fn)=>{console.log('CHECK START',name);await fn();evidence.push(name);console.log('PASS',name)};
@@ -229,6 +240,13 @@ const captureSchedulingMatrix=async(label,route,prefix)=>{
  await page.locator('#academy-drawer .close-side').click();
  await selectLanguage('ar');
  await page.setViewportSize({width:1440,height:1000});
+ await page.waitForFunction(()=>[...document.querySelectorAll('.academy-loader')].every(loader=>{const style=getComputedStyle(loader);return style.display==='none'||style.visibility==='hidden'||style.opacity==='0'}));
+ const desktop=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,heading:document.querySelector('h1,h2')?.textContent?.trim()||'',bottomNavVisible:!!document.querySelector('.mobile-bottom-nav')&&getComputedStyle(document.querySelector('.mobile-bottom-nav')).display!=='none',openForms:document.querySelectorAll('details.form-disclosure[open],.lesson-bottom-sheet[open]').length}));
+ if(desktop.viewport!==1440||desktop.document>1440||desktop.body>1440||desktop.openForms!==0)throw new Error(label+' 1440px demo schedule route failed its read-only desktop shell check: '+JSON.stringify(desktop));
+ await page.getByText('جلسة اختبار صلاحية الجدولة').first().waitFor();
+ await page.screenshot({path:path.join(out,prefix+'-ar-1440.png'),fullPage:true});
+ await page.screenshot({path:path.join(out,prefix+'-ar-1440-viewport.png'),fullPage:false});
+ evidence.push('G1 scheduling '+label+' Arabic 1440px full-page and viewport screenshots '+JSON.stringify(desktop));
 };
 
 const logout=async()=>{await page.setViewportSize({width:390,height:844});await page.evaluate(()=>document.querySelectorAll('details.form-disclosure[open],.lesson-bottom-sheet[open]').forEach(el=>{el.removeAttribute('open')}));await page.waitForFunction(()=>!document.querySelector('details.form-disclosure[open],.lesson-bottom-sheet[open]'));await page.locator('.top-avatar-button').click();await page.locator('#academy-drawer.sidebar.open').waitFor();await page.getByRole('button',{name:/تسجيل الخروج/}).click({timeout:10000});await page.waitForFunction(()=>document.querySelector('.login-card')||document.querySelector('main h2')?.textContent?.includes('حصل خطأ أثناء تحميل الصفحة'),{timeout:10000});if(!(await page.locator('.login-card').isVisible().catch(()=>false))){const renderError=await page.locator('main details').evaluate(el=>{el.open=true;return el.querySelector('pre')?.textContent||''}).catch(()=> '');throw new Error('Logout did not render the login page; route='+new URL(page.url()).pathname+'; renderError='+renderError)}await page.waitForFunction(()=>!document.querySelector('.app-topbar')&&!document.querySelector('.mobile-bottom-nav'),{timeout:10000})};
@@ -944,4 +962,4 @@ try{
  evidence.push('Password recovery email-request screen renders at 390px without exposing account existence.');
  if(runtimeErrors.length)throw new Error('Runtime errors during role journey: '+runtimeErrors.join(' | '));
 }catch(error){evidence.push('FAILED: '+error.message);console.error('SCENARIO FAILED',error.stack||error);await page.screenshot({path:path.join(out,'failure.png'),fullPage:true,timeout:5000}).catch(()=>{});throw error}
-finally{fs.writeFileSync(path.join(out,'scenario-results.json'),JSON.stringify({evidence},null,2));await browser.close()}
+finally{fs.writeFileSync(path.join(out,'scenario-results.json'),JSON.stringify({origin:originUrl.origin,fixtureMode:'local-browser-storage-only',productionWrites:0,blockedRemoteMutations,evidence},null,2));await browser.close()}
