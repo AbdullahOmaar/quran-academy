@@ -187,3 +187,25 @@ test('PR #383 local demo batch is routed to read-only live QA and post-deploy na
   const mergedNaturalCase=lines.findIndex((line,index)=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(index,index+10).some(candidate=>candidate.includes(branch))&&lines.slice(index,index+10).some(candidate=>candidate.includes('wird14_28_natural=true')));
   assert.ok(mergedNaturalCase>=0);
 });
+
+test('owner mascot home batch is UI-only and captures exact candidate and deployed hero at 390/1440',()=>{
+  const branch='feat/wird-mascot-home-layered-motion-2026-12-25';
+  const lines=workflow.split(String.fromCharCode(10));
+  const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
+  assert.ok(trigger?.includes(branch),'live QA must run for this exact PR branch');
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'mascot batch must remain excluded from production-write opt-in');
+  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR candidate must be UI/UX-only');
+  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy must resolve the exact merged PR');
+  assert.ok(lines.some(line=>line.includes('if [ "$PR_HEAD_REF" = "'+branch+'" ]; then wird_mascot_home=true; fi')));
+  assert.ok(lines.some(line=>line.includes('if [ "$merged_pr_head_ref" = "'+branch+'" ]; then wird_mascot_home=true; fi')));
+  assert.ok(workflow.includes('echo "wird_mascot_home=$wird_mascot_home" >> "$GITHUB_OUTPUT"'));
+  const capture=lines.findIndex(line=>line.includes('id: wird_mascot_home_visual'));
+  assert.ok(capture>=0,'must capture the mascot home visual');
+  assert.ok(lines[capture+1].includes("steps.batch_mode.outputs.wird_mascot_home == 'true'"));
+  assert.ok(lines.slice(capture,capture+12).some(line=>line.includes('scripts/wird-mascot-home-visual.mjs')));
+  assert.ok(lines.slice(capture,capture+16).some(line=>line.includes('EXPECTED_LIVE_COMMIT')));
+  assert.ok(lines.slice(capture,capture+20).some(line=>line.includes('artifacts/wird-mascot-home-visual/**')));
+});
