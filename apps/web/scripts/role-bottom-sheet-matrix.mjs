@@ -156,11 +156,39 @@ for(const viewport of viewports){
    }
   }
   if(role.key==='admin'){
-     // Plans is an admin primary-bottom-nav destination, not a drawer item.
-     // Navigate directly to the SPA route so this audit tests the plan editor, not a nonexistent drawer link.
-     await navigateWithinAuthenticatedApp(page,'/admin?tab=plans');
-    const plansRoot=page.locator('.plans-admin');
-    await plansRoot.locator('.plan-grid .plan-card').first().waitFor({state:'visible',timeout:15000});
+     // The plans route is lazy-loaded and depends on an authenticated admin workspace.
+     // A full same-origin navigation makes the query-param route the initial router state at
+     // both viewport widths instead of relying on a late history/popstate transition.
+     await page.goto(new URL('/admin?tab=plans',origin).toString(),{waitUntil:'domcontentloaded'});
+     await page.waitForFunction(()=>location.pathname==='/admin'||location.pathname==='/login',null,{timeout:15000});
+     if(new URL(page.url()).pathname!=='/admin')throw new Error('Admin session was not restored for the read-only plans audit; redirected to '+page.url());
+     await page.waitForFunction(()=>new URLSearchParams(location.search).get('tab')==='plans',null,{timeout:5000});
+     await ready(page);
+     const plansRoot=page.locator('.plans-admin');
+     await plansRoot.waitFor({state:'visible',timeout:15000});
+     await page.waitForFunction(()=>{
+      const root=document.querySelector('.plans-admin');
+      if(!root)return false;
+      const grid=root.querySelector('.plan-grid');
+      const card=grid?.querySelector('.plan-card');
+      const error=root.querySelector('.form-error,[role="alert"]');
+      const empty=grid&&[...grid.querySelectorAll('p')].some(p=>!p.textContent?.includes('جارٍ تحميل الباقات'));
+      return Boolean(card||error||empty);
+     },null,{timeout:20000}).catch(async error=>{
+      const diagnostic=await page.evaluate(()=>{const root=document.querySelector('.plans-admin'),grid=root?.querySelector('.plan-grid');return {
+       url:location.href,viewport:{width:innerWidth,height:innerHeight},authenticatedRole:location.pathname,
+       heading:root?.querySelector('h1')?.textContent?.trim()||null,rootVisible:Boolean(root&&root.getBoundingClientRect().width),
+       cardCount:grid?.querySelectorAll('.plan-card').length??0,gridText:grid?.innerText?.slice(0,1200)||null,
+       loading:Boolean(grid&&[...grid.querySelectorAll('p')].some(p=>p.textContent?.includes('جارٍ تحميل الباقات'))),
+       alerts:[...(root?.querySelectorAll('.form-error,[role="alert"]')||[])].map(node=>node.textContent?.trim()),
+       runtimeText:document.querySelector('main')?.innerText?.slice(0,1800)||null
+      }});
+      fs.writeFileSync(path.join(out,'admin-plan-route-readiness-'+viewport.name+'.json'),JSON.stringify(diagnostic,null,2)+'\\n');
+      await page.screenshot({path:path.join(out,'admin-plan-route-readiness-'+viewport.name+'.png'),fullPage:false});
+      throw new Error('Admin plans route did not reach a terminal data state at '+viewport.name+': '+JSON.stringify(diagnostic)+'; '+error.message);
+     });
+     const planRouteDiagnostic=await plansRoot.evaluate(root=>({cardCount:root.querySelectorAll('.plan-grid .plan-card').length,gridText:root.querySelector('.plan-grid')?.innerText?.slice(0,1000)||'',alerts:[...root.querySelectorAll('.form-error,[role="alert"]')].map(node=>node.textContent?.trim())}));
+     if(planRouteDiagnostic.cardCount<1)throw new Error('Admin plans route reached a terminal state without any admin-managed plan card: '+JSON.stringify(planRouteDiagnostic));
     if(authenticationModes.admin==='authenticated_supabase'){
       const editButton=plansRoot.locator('.plan-grid .plan-card').first().getByRole('button',{name:/تعديل الباقة|Edit plan/i});
       await editButton.waitFor({state:'visible',timeout:8000});
