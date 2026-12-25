@@ -8,6 +8,7 @@ const scarfTail = 'M430 1000 C395 1060 355 1150 320 1230 L270 1350 L350 1400 L42
 const scarfFront = 'M410 965 C500 1010 585 1040 690 1045 C810 1050 915 1010 1000 955 L1030 1080 C930 1170 820 1200 700 1200 C580 1200 480 1160 400 1110 Z'
 const eyes = 'M510 735 C565 690 625 675 700 680 C775 675 850 690 905 735 L900 915 C850 960 775 980 700 975 C625 980 560 960 510 915 Z'
 const pages = 'M455 1320 C570 1360 850 1360 985 1315 L1000 1450 C850 1510 570 1510 445 1450 Z'
+const cover = 'M420 500 C390 500 370 530 380 590 L430 1210 C438 1290 475 1350 540 1365 L870 1365 C935 1350 972 1290 980 1210 L950 590 C960 530 940 500 900 500 Z'
 
 export type WirdMascotLayeredVariant = 'home' | 'student' | 'teacher' | 'loading' | 'empty' | 'achievement'
 
@@ -22,9 +23,20 @@ export default function WirdMascotLayered({variant='home'}:{variant?:WirdMascotL
           <path d="M485 925 C520 885 540 870 570 875 L570 1000 L470 1010 Z" fill="black"/>
           <path d="M930 1120 L1010 1120 L980 1240 L900 1215 Z" fill="black"/>
         </mask>
+        <mask id="wird-mascot-cover" maskUnits="userSpaceOnUse" x="0" y="0" width="1408" height="1760">
+          <rect width="1408" height="1760" fill="black"/>
+          <path d={cover} fill="white"/>
+          <path d={wavingArm} fill="black"/>
+          <path d={pencilArm} fill="black"/>
+          <path d={scarfTail} fill="black"/>
+          <path d={scarfFront} fill="black"/>
+          <path d={eyes} fill="black"/>
+          <path d={pages} fill="black"/>
+        </mask>
         <mask id="wird-mascot-body" maskUnits="userSpaceOnUse" x="0" y="0" width="1408" height="1760">
           <rect width="1408" height="1760" fill="black"/>
           <path d={silhouette} fill="white"/>
+          <path d={cover} fill="black"/>
           <path d={wavingArm} fill="black"/>
           <path d={pencilArm} fill="black"/>
           <path d={scarfTail} fill="black"/>
@@ -40,6 +52,7 @@ export default function WirdMascotLayered({variant='home'}:{variant?:WirdMascotL
         <clipPath id="wird-mascot-pages-clip"><path d={pages}/></clipPath>
       </defs>
       <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask="url(#wird-mascot-body)" className="wird-mascot-layer wird-mascot-layer--body"/>
+      <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask="url(#wird-mascot-cover)" className="wird-mascot-layer wird-mascot-layer--cover"/>
       <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask="url(#wird-mascot-silhouette)" clipPath="url(#wird-mascot-wave-clip)" className="wird-mascot-layer wird-mascot-layer--wave"/>
       <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask="url(#wird-mascot-silhouette)" clipPath="url(#wird-mascot-pencil-clip)" className="wird-mascot-layer wird-mascot-layer--pencil"/>
       <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask="url(#wird-mascot-silhouette)" clipPath="url(#wird-mascot-scarf-tail-clip)" className="wird-mascot-layer wird-mascot-layer--scarf-tail"/>
