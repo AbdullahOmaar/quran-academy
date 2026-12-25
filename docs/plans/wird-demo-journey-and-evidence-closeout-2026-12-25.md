@@ -24,7 +24,7 @@ Deliver a deterministic, end-to-end **fixture-only** admin → teacher → stude
 - Natural artifact `17871520509`: 24 screenshots; student/teacher/admin × 390/1440; natural loading and empty observed on the learning route, error not observed; zero production writes/deletes, blocked mutations, runtime errors, raw backend leaks or request failures. The learning-route loading mascot was visible; the empty-state mascot was not visible in those captures. Therefore WIRD-14 and WIRD-28 stay PARTIAL.
 - WIRD-22 remains PROVEN from #380's exact authenticated linked-account read-only evidence. The new post-#382 dedicated WIRD-22 probe was skipped, so this PR will not claim a new WIRD-22 proof.
 - Live production QA deliberately skipped the class creation/reuse, attendance/evaluation/homework writes and independent Mushaf sync steps. Those are not failures of the local demo; they remain unproven live flows. This batch must prove only local fixture behavior and explicitly preserve BLOCKED-OWNER for real session lifecycle / P-3A-12 where owner-controlled identifiers or approvals are absent.
-- Current map baseline: **20 proven / 6 partial / 3 blocked**. Nusuk `not_signed_off`. WIRD-14, WIRD-28, WIRD-17, WIRD-18/P-3A-12 remain partial; #02/#16/#25 remain blocked.
+- Current row-level map baseline: **19 proven / 7 partial / 3 blocked**. The post-#381 aggregate 20/6/3 does not reconcile with #11's explicit #373/#374 PARTIAL evidence (picker cancellation is not upload/save/reload); this batch keeps #11 PARTIAL until completed proof exists. #22 remains PROVEN from #380; #26 remains PROVEN from the same-session trace. Nusuk `not_signed_off`. #06/#07/#11/#14/#17/#18/#28 remain partial; #02/#16/#25 remain blocked.
 
 ## Execution and validation
 
