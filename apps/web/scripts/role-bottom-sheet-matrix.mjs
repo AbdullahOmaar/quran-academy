@@ -277,7 +277,11 @@ for(const viewport of viewports){
 await browser.close();
 if(runtimeErrors.length)throw new Error('Bottom Sheet role matrix runtime errors: '+JSON.stringify(runtimeErrors));
 const authBlocked=Object.values(authenticationModes).some(mode=>mode==='BLOCKED-OWNER');
-const summary={status:'passed',authentication:authBlocked?'BLOCKED-OWNER':'authenticated_supabase',authenticationModes,origin,roles:roles.map(r=>r.key),viewports,evidenceCount:evidence.length,evidence,runtimeErrors,
- constraints:{mobileNavigation:'must remain visible below every sheet; only crowded full-page forms may replace it',desktop:'sheet width is bounded and content scrolls internally',prices:'not changed; remain admin-managed'}};
+const planEditorEvidence=evidence.filter(item=>item.title==='Admin plan editor Bottom Sheet');
+const planEditorProof=authenticationModes.admin==='authenticated_supabase'&&planEditorEvidence.length===viewports.length
+ ? {status:'passed',viewports:planEditorEvidence.map(item=>item.viewport),saveAction:'not invoked'}
+ : {status:'BLOCKED-OWNER',viewports:planEditorEvidence.map(item=>item.viewport),reason:'An authenticated admin editor session and its real editable plan cards were not available; demo presentation is not edit-sheet proof.'};
+const summary={status:authBlocked?'passed_with_owner_blockers':'passed',authentication:authBlocked?'BLOCKED-OWNER':'authenticated_supabase',authenticationModes,origin,roles:roles.map(r=>r.key),viewports,evidenceCount:evidence.length,evidence,planEditorProof,runtimeErrors,
+ constraints:{mobileNavigation:'must remain visible below every sheet; only crowded full-page forms may replace it',desktop:'sheet width is bounded and content scrolls internally',prices:'not changed; remain admin-managed',planEditor:'opened read-only; save action never invoked'}};
 fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
-console.log((authBlocked?'UI PASS / AUTH BLOCKED-OWNER':'PASS authenticated role Bottom Sheet matrix'),JSON.stringify({evidenceCount:evidence.length,authenticationModes,runtimeErrors:0,viewports:viewports.map(v=>v.name)}));
+console.log((authBlocked?'UI PASS / OWNER BLOCKED':'PASS authenticated role Bottom Sheet matrix'),JSON.stringify({evidenceCount:evidence.length,authenticationModes,planEditorProof,runtimeErrors:0,viewports:viewports.map(v=>v.name)}));
