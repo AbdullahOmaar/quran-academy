@@ -30,7 +30,7 @@ test('teacher attendance and recitation quick access never claims unauthenticate
 
 test('individual assessment and homework forms remain explicit role-scoped Bottom Sheets',()=>{
  assert.ok(scenario.includes("تقييم طالب بعد الحصة"))
- assert.ok(scenario.includes("data-os223-presentation==='sheet'"))
+ assert.ok(scenario.includes("dataset.os223Presentation==='sheet'"))
  assert.ok(scenario.includes("await page.locator('.lesson-bottom-sheet').first().waitFor()"))
  assert.ok(scenario.includes("createPortal("))
  assert.ok(scenario.includes("submitHomework"))
