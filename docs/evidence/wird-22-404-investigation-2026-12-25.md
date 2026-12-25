@@ -43,3 +43,46 @@ The earlier 18 proven / 8 partial / 3 blocked count included #22 as proven from 
 ## Safety and disposition
 
 No production writes, deletes, uploads, migrations, schema/RLS/RPC changes, or secret changes were performed. PR #200 was not touched. PR #374 must remain unmerged until the owner confirms the correct target project, applies/exposes the existing schema as appropriate, and a new exact-head live run proves authenticated GET 200 plus local-only draft/reload baseline and zero writes.
+
+
+## ملحق ما بعد #374 وإصلاح بوابة ما بعد النشر — 2026-12-25
+
+### الحكم الحالي
+
+- #374 مدمج على `c7b96e723963dfcd6c4b6334e8a5765d63802ee8`؛ Cloudflare Pages نشر نفس SHA. `/` و`/login` و`/version.json` نجحت، والباندل الحي `/assets/index-OdVIUiqZ.js` أعاد HTTP 200.
+- تشغيل post-deploy الأول `51778594028` وإعادته `51780126350` انتهيا SUCCESS، لكن خطوتي WIRD-22 وWIRD-28 بعد النشر كانتا SKIPPED؛ لا تُحسبان نجاحًا.
+- اللوج النهائي لتصنيف الدفعة في `51780126350` أظهر `ui_ux_only=true` مع `wird22_readonly=false` و`wird28_postdeploy=false`. لذلك كان نجاح الـworkflow مضللًا بالنسبة لهذين الإثباتين، لا إثباتًا لغيابهما أو نجاحهما.
+- PR #375 هو إصلاح بوابة التحقق فقط؛ لا يغيّر Runtime المنتج أو قاعدة البيانات. بعد دمجه، يجب أن يعمل post-deploy workflow على SHA النشر ويثبت WIRD-22/WIRD-28 قبل أي ترقية للخريطة.
+
+### قاعدة البيانات وWIRD-22
+
+- محاولة metadata واحدة فقط عبر Supabase للمشروع `xcgyepborwglivrmyyto` رُفضت برسالة `You do not have permission to perform this action`. لم تُكرر المحاولة ولم يُعاد تطبيق أي migration.
+- مصدر المخطط في الريبو يعرّف `quran_academy.teacher_availability` جدولًا مستقلًا، و`quran_academy.session_series` جدولًا مستقلًا آخر. `local_start_time` هو حقل توقيت السلسلة؛ لا يعرّف هذا المخطط عمودين باسم `session_series` و`timing` داخل `teacher_availability`.
+- حقول التوافر التي يقرأها التطبيق هي `id, weekday, starts_local, ends_local, is_active`. migration المصدر: `supabase/migrations/20261216030000_wird_043_045_teacher_availability_and_atomic_conflicts.sql`.
+- Artifact المرشح من PR #375: `17847088008`، run `51781462572`. الحساب المصادق هو المعلم المرتبط؛ طلبات GET إلى `teacher_availability` أعادت HTTP 200 أربع مرات على 390/1440؛ تغيير المسودة محلي فقط، وroute-remount أعاد baseline fingerprint نفسه؛ `writeRequests=[]` و`writeCount=0`.
+- هذا إثبات Candidate Preview للواجهة مع Supabase الحي، وليس إثبات الواجهة المنشورة بعد الدمج. يظل #22 PARTIAL حتى نجاح post-deploy على الباندل المنشور.
+
+### WIRD-28 وباقي مصفوفة الأدوار
+
+- Artifact WIRD-28 المرشح: `17847616057`، من run `51781462572`. يحتوي 36 capture عند 390×844 و1440×900، على الباندل الحي `/assets/index-OdVIUiqZ.js` وبصمة SHA-256 `427f6fb200315ae9e3857bdeba92970ff335b705ff886f0659ef1dff626040da`; `productionWrites=0` و`productionDeletes=0`.
+- التصنيف في provenance هو client-side read-only fault injection؛ لا يثبت حالات backend طبيعية أو اعتماد المالك. يظل #28 PARTIAL.
+- Artifact مصفوفة الأدوار: `17847709304`. الأدوار 390/1440، route audit، وBottom Sheets (16 دليلًا) نجحت. تدقيق المسارات نجح، لكن لا يثبت وحده كل حالات loading/empty/error الطبيعية؛ #14 PARTIAL.
+- التقاط WIRD-17 quick-access نجح كالتقاط، لكن outcome النهائي `owner_blocked` لأن جلسة معلم حقيقية معيّنة غير متاحة؛ لم تُنشأ حصة أو رابط اجتماع. يظل #17 PARTIAL / BLOCKED-OWNER.
+- مقارنة أصول نُسك: artifact `17848206785`، `parityStatus=not_signed_off`. الأصول صور متجر رسمية وليست raw in-app captures؛ لا Pixel parity ولا اعتماد مالك.
+- جلسات المصحف/التأجيل الحقيقية ودورة حياة الحصة بقيت SKIPPED أو BLOCKED-OWNER؛ لم تحدث كتابة إنتاجية أو تغيير أسعار أو تنظيف بيانات.
+
+### خريطة الـ29 — الحالة الحالية بعد الأدلة الجديدة
+
+**17 مثبتة / 9 جزئية / 3 محجوبة. لا تغيير في العدد.**
+
+- #14 PARTIAL: route audit المصادق نجح، لكن مصفوفة حالات الإنتاج الطبيعية الكاملة غير مثبتة.
+- #17 PARTIAL: quick-access capture موجود، لكن لا توجد جلسة معلم حقيقية معيّنة معتمدة من المالك.
+- #22 PARTIAL: Candidate Preview أثبت GET 200 والربط وlocal draft/remount دون كتابة؛ post-deploy production proof ما زال مطلوبًا.
+- #28 PARTIAL: 36 capture موثقة، لكن حالات الخطأ/التحميل تعتمد fault injection.
+- Nusuk `not_signed_off`. #200 مؤجل ولم يُلمس.
+
+### بوابة ما بعد النشر التي أُصلحت في #375
+
+- تصنيف PR من merge commit title، ثم التحقق من `merged=true` و`merge_commit_sha` المطابق و`head.ref` المتوقع؛ target branch لا يمر إذا لم تُفعّل بوابتا WIRD-22/WIRD-28.
+- استخراج Bundle من `artifacts/live-production-readiness/summary.json` مع مطابقة `expectedSha` و`deployedSha`، واستخدام نفس المسار الدقيق في WIRD-28 candidate وpost-deploy.
+- فحوص PR #375 على الرأس `c5713a80d53f16f61aaff42b369664382e049afd`: validate، build×2، GitGuardian، وlive-production-qa كلها SUCCESS. تشغيل PR هو Candidate Preview؛ خطوات post-deploy داخله SKIPPED عمدًا. لا يُعد ذلك إغلاقًا للـpost-deploy.
