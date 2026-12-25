@@ -20,7 +20,7 @@ function section(source, start, end) {
   return source.slice(from, to)
 }
 
-test('approved mascot appears in all three internal role home heroes only', () => {
+test('approved mascot appears in the public hero and all three internal role home heroes', () => {
   const student = section(app, 'function StudentPage(', 'function ClassRow(')
   const teacher = section(app, 'function TeacherPage(', 'function StudentRow(')
   const admin = section(app, 'function AdminPage(', 'function useAcademyInvoices(')
@@ -28,7 +28,8 @@ test('approved mascot appears in all three internal role home heroes only', () =
   assert.ok(student.includes('<WirdRoleHero role="student"/>'))
   assert.ok(teacher.includes('<WirdRoleHero role="teacher"/>'))
   assert.ok(admin.includes('<WirdRoleHero role="admin"/>'))
-  assert.doesNotMatch(publicHome, /WirdMascot|WirdRoleHero/)
+  assert.ok(publicHome.includes('<WirdMascotLayered/>'), 'the transparent layered character is present in the existing public home hero')
+  assert.doesNotMatch(publicHome, /<WirdMascot variant=|<WirdRoleHero/)
   assert.ok(roleHero.includes("admin?'achievement':role"))
   assert.ok(roleHero.includes("english?'Every Wird begins with one step'"))
   assert.ok(roleHero.includes("english?'Your guidance makes a difference'") && roleHero.includes("english?'A clear view of every learning journey'"))
@@ -111,4 +112,25 @@ test('the existing Nusk-derived bottom bar and Bottom Sheet source contracts rem
   assert.ok(app.includes('دخول سريع كـ الطالب'))
   assert.ok(app.includes('دخول سريع كـ المعلم'))
   assert.ok(app.includes('دخول سريع كـ الأدمن'))
+})
+
+test('public hero mascot uses independent source-image layers without a backing box', () => {
+  const layered = read('../src/WirdMascotLayered.tsx')
+  const layeredCss = read('../src/WirdMascotLayered.css')
+  const appHome = section(app, 'function HomePage()', 'function PublicServices(')
+  assert.ok(layered.includes("'./assets/mascot/wird-mascot-approved.webp'"))
+  assert.ok(layered.includes('viewBox="0 0 1408 1760"'))
+  for (const part of ['body','wave','pencil','scarf-tail','scarf-front','eyes','pages']) {
+    assert.ok(layered.includes('wird-mascot-layer--' + part), 'Missing independently addressable artwork layer: ' + part)
+  }
+  for (const animation of ['wird-mascot-wave','wird-mascot-pencil','wird-mascot-scarf-tail','wird-mascot-scarf-front','wird-mascot-blink','wird-mascot-pages']) {
+    assert.ok(layeredCss.includes('@keyframes ' + animation), 'Missing independent motion: ' + animation)
+  }
+  assert.ok(layered.includes('clipPath=') && layered.includes('mask='), 'Part layers must be masked cut-outs of the approved source image')
+  assert.ok(layeredCss.includes('@media(prefers-reduced-motion:reduce)'))
+  assert.ok(layeredCss.includes('animation:none!important'))
+  assert.ok(layeredCss.includes('pointer-events:none'))
+  assert.ok(!layeredCss.includes('background:') && !layeredCss.includes('background-color:') && !layeredCss.includes('border-radius:'))
+  assert.ok(appHome.includes('<div className="landing-art">') && appHome.includes('<WirdMascotLayered/>') && appHome.includes('<div className="art-frame">'))
+  assert.ok(appHome.indexOf('<div className="art-frame">') < appHome.indexOf('<WirdMascotLayered/>') && appHome.indexOf('<WirdMascotLayered/>') < appHome.indexOf('<div className="art-note">'))
 })
