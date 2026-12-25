@@ -1,5 +1,5 @@
 import { readLanguage } from './i18n'
-import { WirdMascotLayered } from './WirdMascotLayeredSlot'
+import WirdMascotLayered from './WirdMascotLayered'
 import './WirdMascot.css'
 
 export type WirdMascotVariant = 'student' | 'teacher' | 'loading' | 'empty' | 'error' | 'achievement'
