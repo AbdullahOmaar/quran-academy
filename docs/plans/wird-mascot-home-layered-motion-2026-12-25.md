@@ -27,7 +27,8 @@ Scope: one owner-approved mascot batch, one PR, one writer.
 ## Files expected to change
 
 - `apps/web/src/App.tsx` — render the mascot in the existing `HomePage` hero without changing its content structure.
-- `apps/web/src/WirdMascot.tsx` / `WirdMascot.css` or a small dedicated layered-mascot component and stylesheet — accessible layered rendering, per-part motion and reduced-motion fallback.
+- `apps/web/src/WirdMascot.tsx` / `WirdMascot.css` — route existing internal hero/loading/empty variants through the layered source component with localized accessible labels; preserve the static error fallback.
+- `apps/web/scripts/wird-28-live-mascot-state-matrix.mjs` and `.github/workflows/live-production-role-mushaf.yml` — verify role heroes plus loading/empty/error at 390px and 1440px on candidate preview and exact deployed release.
 - `apps/web/src/assets/mascot/` — transparent part layers derived from the approved original; document source hash and extraction process in `INTEGRATION.md`.
 - `apps/web/src/styles/00-base-and-public.css` — narrowly scoped positioning only; no landing background/structure redesign.
 - focused mascot/identity/visual contract tests and the existing live production workflow for exact 390/1440 captures.
@@ -40,7 +41,7 @@ Scope: one owner-approved mascot batch, one PR, one writer.
 - Public home hero remains the same layout, dimensions, background, text and CTA apart from the transparent mascot.
 - Internal loading/empty/error and role hero states remain correct; Arabic RTL/English LTR and light/dark continue to work.
 - `prefers-reduced-motion` disables all decorative movement.
-- Capture and inspect 390px and 1440px screenshots; no overlap, clipping, layout shift, or contrast/accessibility regression.
+- Capture and inspect public home plus internal role heroes/loading/empty/error at 390px and 1440px; no overlap, clipping, layout shift, or contrast/accessibility regression. The WIRD-28 matrix must produce 48 captures (12 role heroes plus 36 state captures) and prove six independent motions with reduced-motion disabled.
 - All required PR checks SUCCESS on one exact final head; no SKIPPED accepted as a pass.
 - After merge, verify Cloudflare deployment source SHA equals merge SHA; verify live home/login and exact JS bundle; inspect live 390px/1440px captures.
 - No production writes, cleanup, schema changes, secrets, pricing changes, or manual Cloudflare deploy. PR #200 remains untouched.
