@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const workflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8')
+const mascotMatrix = readFileSync(new URL('./wird-28-live-mascot-state-matrix.mjs', import.meta.url), 'utf8')
 const followUpBranch = 'fix/wird-postdeploy-squash-pr-resolution-2026-12-25'
 
 test('post-deploy classification resolves the exact merged PR from the deployed merge commit', () => {
@@ -213,5 +214,5 @@ test('owner mascot home batch is UI-only and captures exact candidate and deploy
   assert.ok(workflow.includes("steps.batch_mode.outputs.wird28_postdeploy == 'true' || steps.batch_mode.outputs.wird_mascot_home == 'true'"),'post-deploy WIRD-28 matrix must run for the mascot batch');
   assert.ok(workflow.includes('LIVE_EXPECTED_BUNDLE: ${{ steps.pr_preview.outputs.bundle }}'),'candidate mascot matrix must verify the preview bundle');
   assert.ok(workflow.includes("appendFileSync(process.env.GITHUB_OUTPUT, 'bundle=' + bundle + '\\n')"),'candidate preview must publish its exact bundle path');
-  assert.ok(workflow.includes('results.length!==48'),'WIRD-28 must capture 12 internal heroes in addition to 36 loading/empty/error states');
+  assert.ok(mascotMatrix.includes('results.length!==48'),'WIRD-28 must capture 12 internal heroes in addition to 36 loading/empty/error states');
 });
