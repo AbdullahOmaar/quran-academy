@@ -1,0 +1,80 @@
+# Post-merge evidence ledger — PR #382 and historical closeout #378–#382 (2026-12-25)
+
+## PR #382 — merged and verified
+
+- PR #382 title: render approved mascots on learning route states.
+- Exact PR head: `0c0af92d2e5833aa514909041dcd103326b43c1e`.
+- Required checks on that exact head: validate SUCCESS; build ×2 SUCCESS; live-production-qa SUCCESS; GitGuardian SUCCESS. The first live QA attempt `51839571541` was SKIPPED because this branch was missing from the explicit live-production workflow allowlist. The omission was fixed on the same branch without weakening any acceptance condition; the subsequent live QA run `51839780041` completed SUCCESS.
+- Squash merge and main: `1da09015a559cecd4eb1f17ef7ce53eef58793aa`.
+- Deploy run `51842237055`: SUCCESS.
+- Post-merge TypeScript build `51842237118`: SUCCESS, 46/46 steps. The explicit full local fixture journey `Run full student-teacher-admin journey` passed, along with 390px/1440px responsive checks and Bottom Sheet checks.
+- Live filled-demo run `51842261146`: SUCCESS.
+- Post-deploy live-production QA `51842693671`: SUCCESS, 48/48 steps, exact merge SHA and bundle pinned.
+- Direct live read: `https://wirdacademy.pages.dev/` and `/login` both HTTP 200; deployed bundle `/assets/index-t87lujj5.js`. Live admin-managed package cards 40/55/70 USD at 390/1440 passed. No price was edited or saved.
+- Main is exactly `1da09015a559cecd4eb1f17ef7ce53eef58793aa`.
+
+## Post-#382 live evidence
+
+### Natural WIRD-14/WIRD-28 audit
+
+Artifact `17871520509` (`wird14-28-natural-live-state-audit-1da09015a559cecd4eb1f17ef7ce53eef58793aa`):
+- Exact deployment: expected SHA = deployed SHA = `1da09015a559cecd4eb1f17ef7ce53eef58793aa`.
+- Exact bundle `/assets/index-t87lujj5.js`, HTTP 200; bundle SHA-256 `4934f7ce8a0328c98a0225be198cb73b32ea7e0f1cddd93fd03526b1e469ccf1`.
+- Six authenticated captures: student/teacher/admin × 390×844 and 1440×1000; 24 PNG visual captures plus JSON and SHA256SUMS.
+- Natural learning-route loading and empty states were observed. Natural backend error state was `not_observed`.
+- Learning-route loading mascot was observed for all six role/viewport captures. The audit did **not** observe an empty mascot in the settled learning route; the visible empty messages remained. This mismatch is not silently promoted.
+- `productionWrites=0`, `productionDeletes=0`, `blockedMutations=[]`, `runtimeErrors=[]`, `rawBackendLeaks=[]`, `failures=[]`.
+- Classification: natural live observation; no response interception or state injection.
+
+### WIRD-28 mascot matrix
+
+Artifact `17871390357` (`wird28-live-mascot-postdeploy-1da09015a559cecd4eb1f17ef7ce53eef58793aa`) uploaded successfully from the exact post-deploy run. The separate follow-up capture step labelled 390/1440 was SKIPPED; it is not counted as a pass. The natural audit above is the source for loading/empty/error disposition.
+
+### WIRD-22
+
+Artifact `17869968118` is the exact post-deploy read-only teacher-availability capture and upload. The additional account-linkage probe step was SKIPPED in this run. WIRD-22 remains PROVEN solely on #380's earlier exact post-deploy authenticated evidence (artifact `17865645564`), not on this skipped substep.
+
+### Live role / Bottom Sheet / Nusuk evidence
+
+- Run `51842693671`: authenticated student/teacher/admin visuals at 390 and 1440 SUCCESS; all visible role routes audit SUCCESS; learning routes at 390/1440 SUCCESS; Bottom Sheet matrix across all roles at 390/1440 SUCCESS; 390px end-scroll clearance SUCCESS.
+- Admin-managed plans 40/55/70 USD at 390/1440 SUCCESS; no Save or price change.
+- Nusuk official assets and comparison artifacts `17870469484` and `17871581122` uploaded. They are official App Store/Google Play promotional/listing assets, not raw internal Nusuk screenshots. `parityStatus=not_signed_off`; no parity sign-off is claimed.
+- Live quick-access demo/chat and WIRD-17 waiting-state captures were SKIPPED. The live class scheduling/reuse, attendance/evaluation/homework writes, and independent two-account Mushaf sync steps were also SKIPPED by the no-production-write/no-real-session scope. They are not counted as successful live journeys.
+
+## Local demo journey (separate from production)
+
+The post-merge TypeScript build ran `apps/web/scripts/scenario-flow.mjs` against its local browser fixture and passed. The scenario exercises quick access for admin/teacher/student, admin scheduling, teacher/student roster visibility, lesson details, attendance/recitation guardrails, individual assessment form, homework-related UI, and local fixture records. It deliberately refuses to claim unauthenticated attendance/recitation saves; local fixture state is not production data and is not an authenticated real-session proof.
+
+The next PR adds explicit 1440px scheduling screenshots for admin, teacher and student, a hard local-origin guard, and an interceptor that blocks any attempted non-read-only Supabase request. It records `fixtureMode=local-browser-storage-only` and `productionWrites=0` in `scenario-results.json`. Focused contract tests pass 5/5 and Node syntax check passes. Full browser scenario remains a required CI acceptance check on the next PR head.
+
+## 29-item map — no promotion
+
+Current total remains **20 PROVEN / 6 PARTIAL / 3 BLOCKED**.
+
+- WIRD-22: **PROVEN** from #380 exact authenticated post-deploy GET 200/linkage/draft-remount evidence. No persisted availability was created.
+- WIRD-14: **PARTIAL**. Natural loading and empty were observed on the learning route across all three roles and both viewports; natural error was not observed. The audit's settled screenshots also do not show the empty mascot; route-state rendering still needs a truthful empty/error proof.
+- WIRD-28: **PARTIAL**. Approved loading mascot was visible in the natural learning-route capture; empty mascot was not observed and natural error was not observed. No promotion based on the skipped secondary capture.
+- WIRD-17: **PARTIAL / BLOCKED-OWNER** for a real assigned teacher/student session. No real session was created.
+- WIRD-18 / P-3A-12: **PARTIAL / BLOCKED-OWNER**. No designated postponement session ID or production-write authorization; no production write was attempted. No canonical external P-3A-12 Ous record was found in prior searches; this repository evidence is the durable record until the owner identifies the canonical record.
+- #02, #16, #25 remain **BLOCKED**.
+- The remaining previously partial items are unchanged; no other item was promoted.
+- Nusuk remains `not_signed_off`.
+
+## Historical PR ledger
+
+| PR | Exact PR head | Merge SHA | What changed / evidence |
+|---:|---|---|---|
+| #378 | `7dd8809276c71bb782c7045c96eab64d05d6091d` | `f26c9b19d4747c7840a17f6c598de8f654bc0883` | WIRD-10 PROVEN; 19/7/3 map. Exact-head build ×2, validate, GitGuardian, live QA and OS-213..215 all SUCCESS. Old head `18dbbda6` failed a workflow contract assertion about the read-only teacher-waiting capture condition; live QA itself succeeded. |
+| #379 | `b13a7e7d352a51515113870af1d690c8355e8332` | `8b9bfdd054c272bb3e486fbe48c28bcd4c94288a` | Stabilized admin plan Bottom Sheet route at 1440. Earlier `34a6ecaf` had an admin auth-session loss after full reload; route transition was repaired to preserve the session. Later `47a54588` failed because Quick Access was required by the evaluator but the three out-of-scope capture steps were skipped; the branch was removed from that required allowlist without weakening the evaluator. Final five required checks all SUCCESS; post-merge deploy/build/filled-demo/role QA all SUCCESS. |
+| #380 | `6c9021253e1e0cc18e0dbd35a57563d0eb8a4e44` | `8c081c6a5f5fef0231ea14f59a982351cfea5107` | Exact post-deploy authenticated `teacher_availability` GET 200/linkage and local draft/remount baseline proved WIRD-22; only map promotion, 19/7/3 → 20/6/3. WIRD-14/#28 remain partial. |
+| #381 | `79fe87018683b76238737ec9e0c087275aa98207` | `0f2a4d9ebcffd1872ad575f6f7381ffe99f933c5` | Natural state audit. First head `83355da` had a truncated workflow upload and a full reload that lost the authenticated session; same-branch correction restored the complete workflow and captured the natural initial load without reloading/injecting. Exact-head checks and deployment succeeded. |
+| #382 | `0c0af92d2e5833aa514909041dcd103326b43c1e` | `1da09015a559cecd4eb1f17ef7ce53eef58793aa` | Approved mascots in learning loading/error/empty components; the first live QA run skipped because the branch was missing from the explicit workflow allowlist. Same-branch routing correction made the required live QA run pass; all five PR checks then succeeded. |
+
+## Safety and product constraints
+
+- No production writes/deletes, migrations/schema changes, real session creation, attendance/evaluation/homework production writes, account changes, price edits, or cleanup.
+- No production-write opt-in. No live class lifecycle or Mushaf two-account sync was claimed.
+- Nusuk remains the ready-made UI/UX reference, not a from-zero redesign.
+- Existing forms remain Bottom Sheets from below the persistent bottom bar with internal scrolling; crowded flows remain pages.
+- Dynamic admin prices remain 40/55/70 USD from admin-managed data.
+- Landing page and deferred PR #200 were untouched.
