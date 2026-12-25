@@ -9,9 +9,12 @@ const scarfFront = 'M410 965 C500 1010 585 1040 690 1045 C810 1050 915 1010 1000
 const eyes = 'M510 735 C565 690 625 675 700 680 C775 675 850 690 905 735 L900 915 C850 960 775 980 700 975 C625 980 560 960 510 915 Z'
 const pages = 'M455 1320 C570 1360 850 1360 985 1315 L1000 1450 C850 1510 570 1510 445 1450 Z'
 
-export default function WirdMascotLayered(){
-  return <div className="wird-mascot-layered" aria-hidden="true">
-    <svg viewBox="0 0 1408 1760" aria-hidden="true" focusable="false">
+export type WirdMascotLayeredVariant = 'home' | 'student' | 'teacher' | 'loading' | 'empty' | 'achievement'
+
+export default function WirdMascotLayered({variant='home'}:{variant?:WirdMascotLayeredVariant}){
+  const home=variant==='home'
+  return <span className={'wird-mascot-layered wird-mascot-layered--'+variant} aria-hidden="true" data-wird-layered-mascot={variant}>
+    <svg viewBox={home?'0 0 1408 1760':'180 430 940 1170'} aria-hidden="true" focusable="false">
       <defs>
         <mask id="wird-mascot-silhouette" maskUnits="userSpaceOnUse" x="0" y="0" width="1408" height="1760">
           <rect width="1408" height="1760" fill="black"/>
@@ -44,5 +47,5 @@ export default function WirdMascotLayered(){
       <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask="url(#wird-mascot-silhouette)" clipPath="url(#wird-mascot-eyes-clip)" className="wird-mascot-layer wird-mascot-layer--eyes"/>
       <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask="url(#wird-mascot-silhouette)" clipPath="url(#wird-mascot-pages-clip)" className="wird-mascot-layer wird-mascot-layer--pages"/>
     </svg>
-  </div>
+  </span>
 }
