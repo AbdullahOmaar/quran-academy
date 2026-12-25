@@ -21,6 +21,7 @@ test('normalizes Arabic and Persian digits and repeated whitespace',()=>{
 test('teacher and student class-screen assertions use the customer-visible title, not the raw UUID-bearing title',()=>{
  const expectedTitle='const expectedVisibleTitle=normalizeVisibleSessionTitle(visibleSessionTitle(title));';
  assert.equal(liveClassProof.split(expectedTitle).length-1,2,'both authenticated role call-sites must derive the same sanitized visible title');
- assert.equal((liveClassProof.match(/\\},expectedVisibleTitle,\\{timeout:30000\\}\\);/g)||[]).length,2,'both lesson-hero waits must compare against the sanitized title');
- assert.doesNotMatch(liveClassProof,/waitForFunction\\([\\s\\S]{0,1200}?\\},title,\\{timeout:30000\\}\\);/,'no lesson-hero assertion may compare the raw internal UUID suffix');
+ const sanitizedWait='},expectedVisibleTitle,{timeout:30000});';
+ assert.equal(liveClassProof.split(sanitizedWait).length-1,2,'both lesson-hero waits must compare against the sanitized title');
+ assert.equal(liveClassProof.split('},title,{timeout:30000});').length-1,0,'no lesson-hero assertion may compare the raw internal UUID suffix');
 });
