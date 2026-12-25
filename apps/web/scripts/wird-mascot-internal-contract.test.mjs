@@ -125,7 +125,7 @@ test('internal role heroes, loading and empty states use independently animated 
   assert.ok(mascot.includes("variant==='error'?null:<WirdMascotLayered variant={variant}/>"))
   assert.ok(layered.includes('viewBox="154 430 992 1240"'))
   for(const variant of ['student','teacher','loading','empty','achievement']) assert.ok(layered.includes("'"+variant+"'"), 'Missing internal layered variant '+variant)
-  assert.ok(layeredCss.includes('.wird-mascot-layered{position:relative;display:block;left:auto;bottom:auto;width:100%;height:100%}'),'the mascot must use its existing internal wrapper, not absolute public-hero positioning')
+  assert.ok(layeredCss.includes('.wird-mascot-layered{position:relative;display:block;left:auto;bottom:auto;width:100%;height:100%;aspect-ratio:auto'),'the mascot must use its existing internal wrapper, not absolute public-hero positioning')
   assert.ok(liveMatrix.includes('captureRoleHero(page,role,theme,viewport)'))
   assert.ok(liveMatrix.includes('asset.layerCount!==8||asset.animatedLayers!==7'))
   assert.ok(liveMatrix.includes('details.layerCount!==8||details.animatedLayers!==7'),'role-hero gate must use the same eight-layer count as loading/empty')
