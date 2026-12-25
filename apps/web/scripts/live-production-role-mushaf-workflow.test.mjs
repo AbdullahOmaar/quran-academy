@@ -33,7 +33,7 @@ test('WIRD-28 uses the exact bundle from the live readiness summary in both capt
   assert.ok(workflow.includes('steps.live_bundle.outputs.bundle'))
   assert.equal(
     (workflow.match(/LIVE_EXPECTED_BUNDLE: \$\{\{ steps\.live_bundle\.outputs\.bundle \}\}/g) || []).length,
-    3
+    4
   )
   assert.doesNotMatch(workflow, /LIVE_EXPECTED_BUNDLE: \/assets\/index-BGMXyEro\.js/)
 })
