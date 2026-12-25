@@ -156,6 +156,7 @@ for(const viewport of viewports){
    }
   }
   if(role.key==='admin'){
+     let plansRoot;
      if(authenticationModes.admin==='authenticated_supabase'){
       // Keep the authenticated SPA session intact. A hard page reload on the
       // PR preview redirects this account to /login, so change only the router location.
@@ -171,7 +172,7 @@ for(const viewport of viewports){
         mainText:document.querySelector('main')?.innerText?.slice(0,1800)||null
        }});
        const record={reason,authentication:authenticationModes.admin,...diagnostic};
-       fs.writeFileSync(path.join(out,'admin-plan-route-readiness-'+viewport.name+'.json'),JSON.stringify(record,null,2)+'\\n');
+       fs.writeFileSync(path.join(out,'admin-plan-route-readiness-'+viewport.name+'.json'),JSON.stringify(record,null,2)+'\n');
        await page.screenshot({path:path.join(out,'admin-plan-route-readiness-'+viewport.name+'.png'),fullPage:false});
        throw new Error('Admin plans route did not reach a verified state at '+viewport.name+': '+JSON.stringify(record));
       };
@@ -183,7 +184,7 @@ for(const viewport of viewports){
       if(new URL(page.url()).pathname!=='/admin')await routeDiagnostic('authenticated SPA route redirected to login');
       await page.waitForFunction(()=>new URLSearchParams(location.search).get('tab')==='plans',null,{timeout:8000}).catch(()=>routeDiagnostic('admin plans query parameter did not settle'));
       await ready(page);
-      const plansRoot=page.locator('.plans-admin');
+      plansRoot=page.locator('.plans-admin');
       await plansRoot.waitFor({state:'visible',timeout:20000}).catch(()=>routeDiagnostic('admin plans lazy route root did not become visible'));
       await page.waitForFunction(()=>{
        const root=document.querySelector('.plans-admin');
@@ -202,6 +203,8 @@ for(const viewport of viewports){
      }else{
       // A demo session proves presentation only; never claim it proves the edit form.
       await navigateWithinAuthenticatedApp(page,'/admin?tab=plans');
+      plansRoot=page.locator('.plans-admin');
+      await plansRoot.waitFor({state:'visible',timeout:15000});
      }
      if(authenticationModes.admin==='authenticated_supabase'){
       const editButton=plansRoot.locator('.plan-grid .plan-card').first().getByRole('button',{name:/تعديل الباقة|Edit plan/i});
