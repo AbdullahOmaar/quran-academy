@@ -1,0 +1,42 @@
+# Plan — local demo lifecycle and #378–#382 evidence closeout (2026-12-25)
+
+## Goal
+
+Deliver an end-to-end, deterministic **local demo** journey for admin scheduling, teacher class handling, student class visibility, attendance and individual evaluation at both 390×844 and 1440×1000. The journey must use only isolated browser fixtures/local storage and must never create a real Supabase session, write production data, change prices, or migrate schema. In the same PR, close the evidence ledger for #378–#382 and append the exact post-#382 natural-state findings to the 29-item map without promoting any item beyond its evidence.
+
+## Files in scope
+
+1. `apps/web/scripts/scenario-flow.mjs` — extend the existing fixture-only role journey and capture desktop as well as mobile evidence; keep all current quick-access/session write guards.
+2. `apps/web/scripts/scenario-flow-contract.test.mjs` (new) — guard fixture isolation, role coverage, viewport coverage, screenshot evidence, and absence of production-write credentials/RPC paths.
+3. `apps/web/package.json` — register the new contract in the existing `check` gate.
+4. `docs/evidence/post-382-readback-2026-12-25.md` (new) — exact closeout for #378–#382, post-merge build/deploy/live QA, artifact IDs, map outcome, and skipped owner-only flows.
+5. `docs/evidence/wird-29-item-evidence-closeout-2026-12-23.md` — append only the new #382 facts and reaffirm current item-by-item classifications.
+6. `docs/evidence/P-3A-12-postponement-evidence-2026-12-25.md` if the canonical record exists; otherwise add a link and exact owner-blocked status in the new closeout without fabricating a new record.
+
+## Pre-change inspection findings
+
+- #382 is merged and closed at `1da09015a559cecd4eb1f17ef7ce53eef58793aa`; its source branch is no longer listed remotely.
+- Main TypeScript build `51842237118`: SUCCESS, 46/46 steps. The explicit `Run full student-teacher-admin journey` step passed; the run uses `scenario-flow.mjs`.
+- Deploy `51842237055`: SUCCESS. Live filled demo `51842261146`: SUCCESS.
+- Post-deploy live QA `51842693671`: SUCCESS, 48/48 steps. It pinned the exact deployed SHA and bundle `/assets/index-t87lujj5.js`; home/login, authenticated student/teacher/admin captures at 390 and 1440, role route audit, learning routes, role Bottom Sheets, admin-managed 40/55/70 USD plan cards, WIRD-28 mascot capture, and natural WIRD-14/WIRD-28 audit succeeded.
+- Natural artifact `17871520509`: 24 screenshots; student/teacher/admin × 390/1440; natural loading and empty observed on the learning route, error not observed; zero production writes/deletes, blocked mutations, runtime errors, raw backend leaks or request failures. The learning-route loading mascot was visible; the empty-state mascot was not visible in those captures. Therefore WIRD-14 and WIRD-28 stay PARTIAL.
+- WIRD-22 remains PROVEN from #380's exact authenticated linked-account read-only evidence. The new post-#382 dedicated WIRD-22 probe was skipped, so this PR will not claim a new WIRD-22 proof.
+- Live production QA deliberately skipped the class creation/reuse, attendance/evaluation/homework writes and independent Mushaf sync steps. Those are not failures of the local demo; they remain unproven live flows. This batch must prove only local fixture behavior and explicitly preserve BLOCKED-OWNER for real session lifecycle / P-3A-12 where owner-controlled identifiers or approvals are absent.
+- Current map baseline: **20 proven / 6 partial / 3 blocked**. Nusuk `not_signed_off`. WIRD-14, WIRD-28, WIRD-17, WIRD-18/P-3A-12 remain partial; #02/#16/#25 remain blocked.
+
+## Execution and validation
+
+1. Extend the existing scenario flow minimally; do not create a new application, fixture service, or parallel demo system. Reuse existing UI and seeded local demo data.
+2. Run focused contract tests and the full `npm run check` locally before pushing. Run the exact TypeScript build locally.
+3. Run the full fixture scenario at 390 and 1440 with screenshot/JSON evidence; verify the session, attendance, evaluation and homework records are only local fixture state. Keep the explicit quick-access guard that refuses to claim authenticated attendance/recitation saves.
+4. Run PR CI on the final immutable head: validate, build ×2, GitGuardian, live-production-qa. No merge on SKIPPED or pending required checks.
+5. After merge: verify deploy source SHA equals merge SHA; wait for build and live-filled-demo; run live-production QA on the exact deployed SHA; open live home/login and confirm the current bundle, dynamic admin prices and quick-access availability; archive 390/1440 screenshots.
+6. Update map counts only if a natural, exact-SHA live observation justifies promotion. Keep Nusuk `not_signed_off`.
+
+## Safety and non-goals
+
+- No production writes/deletes, no migration/schema edits, no price edits, no real class/session creation, no attendance/evaluation/homework writes to Supabase, no account changes, and no data cleanup.
+- No production write opt-in. Only the narrowly authorized read-only Supabase card path on project `xcgyepborwglivrmyyto` may be considered if strictly required; this batch should not need it.
+- Nusuk remains the ready-made UI/UX reference; no redesign from scratch. Existing forms remain Bottom Sheets from below the persistent bottom bar, internally scrollable, with crowded flows as pages.
+- Landing page and deferred PR #200 remain untouched.
+- A skipped live owner-controlled lifecycle is recorded as BLOCKED-OWNER, never as a successful demo.
