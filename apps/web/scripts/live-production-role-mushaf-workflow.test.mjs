@@ -48,7 +48,7 @@ test('the follow-up remains UI/UX-only and keeps live class/session writes gated
 test('WIRD-10/14/17 evidence closeout is forced UI/UX-only and never enters production-write mode',()=>{
  const batchBranch='evidence/wird-10-14-28-natural-readonly-closeout-2026-12-25';
  assert.ok(workflow.includes(batchBranch));
- const lines=workflow.split('\\n');
+ const lines=workflow.split('\n');
  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+batchBranch+'" ]'),'branch must be excluded from production-write opt-in');
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
