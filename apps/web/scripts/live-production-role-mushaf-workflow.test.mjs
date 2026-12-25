@@ -56,7 +56,9 @@ test('WIRD-10/14/17 evidence closeout is forced UI/UX-only and never enters prod
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
  assert.ok(mergedClassifier?.includes('.head.ref == "'+batchBranch+'"'),'post-deploy workflow_run must retain UI/UX-only classification');
  const waitingStep=lines.findIndex(line=>line.includes('Capture WIRD-17 live teacher waiting state via quick access (read-only)'));
- assert.ok(waitingStep>=0&&lines[waitingStep+2].includes(batchBranch),'teacher waiting capture is read-only and records the owner blocker');
+ const waitingGate=waitingStep>=0?lines[waitingStep+2]:'';
+ const evaluator=lines.find(line=>line.includes('owner_blocked_missing_real_assigned_session'));
+ assert.ok(waitingStep>=0&&waitingGate.includes("steps.batch_mode.outputs.wird_quick_access == 'true'")&&evaluator,'teacher waiting capture is read-only, gated by the explicit batch flag, and records the owner blocker');
  assert.ok(!lines.some(line=>line.includes('wird28_live_matrix')&&line.includes(batchBranch)),'do not run fault-injected WIRD-28 matrix as natural evidence');
 });
 
@@ -135,4 +137,53 @@ test('PR #382 is explicitly routed to the read-only natural WIRD-14/28 audit',()
   assert.ok(lines.slice(naturalCase,naturalCase+8).some(line=>line.includes('wird28_postdeploy=true')));
   assert.ok(lines.slice(naturalCase,naturalCase+8).some(line=>line.includes('wird14_28_natural=true')));
   assert.ok(workflow.includes('Natural WIRD-14/WIRD-28 post-deploy audit was not enabled for this merged batch'));
+});
+
+
+test('demo journey closeout runs read-only live quick-access captures before and after merge',()=>{
+ const branch='qa/wird-demo-journey-and-evidence-closeout-2026-12-25';
+ const lines=workflow.split(String.fromCharCode(10));
+ const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+ const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
+ assert.ok(trigger?.includes(branch),'PR workflow must trigger for the role journey branch');
+ assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must remain excluded from production-write opt-in');
+ assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR candidate must remain UI/UX-only');
+ assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must classify the exact merged branch');
+ assert.ok(workflow.includes('wird_quick_access=false'));
+ assert.ok(workflow.includes('if [ "$PR_HEAD_REF" = "'+branch+'" ]; then wird_quick_access=true; fi'));
+ assert.ok(workflow.includes('if [ "$merged_pr_head_ref" = "'+branch+'" ]; then wird_quick_access=true; fi'));
+ assert.ok(workflow.includes('echo "wird_quick_access=$wird_quick_access" >> "$GITHUB_OUTPUT"'));
+ for(const id of ['live_production_demo_390','live_production_chat_390','live_production_teacher_waiting']){
+  const index=lines.findIndex(line=>line.includes('id: '+id));
+  assert.ok(index>=0,'missing live quick-access step '+id);
+  assert.ok(lines[index+1].includes("steps.batch_mode.outputs.wird_quick_access == 'true'"),id+' must run only for the explicit read-only batch flag');
+ }
+ const quickGate=lines.find(line=>line.includes('PRODUCTION_QUICK_ACCESS_CAPTURE_REQUIRED:'));
+ assert.ok(quickGate?.includes("steps.batch_mode.outputs.wird_quick_access == 'true'"));
+ const mergedProofIndex=lines.findIndex((line,index)=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(index,index+8).some(candidate=>candidate.includes(branch))&&lines.slice(index,index+8).some(candidate=>candidate.includes('wird28_postdeploy=true')));
+ assert.ok(mergedProofIndex>=0,'merged branch must enable the read-only post-deploy proof batch');
+ assert.ok(lines.slice(mergedProofIndex,mergedProofIndex+8).some(line=>line.includes('wird22_readonly=true')));
+ assert.ok(lines.slice(mergedProofIndex,mergedProofIndex+8).some(line=>line.includes('wird28_postdeploy=true')));
+ const exactGuardIndex=lines.findIndex((line,index)=>line.includes('if [ "$merged_pr_head_ref" =')&&line.includes(branch)&&lines[index+1]?.includes('wird22_readonly')&&lines[index+1]?.includes('wird28_postdeploy'));
+ assert.ok(exactGuardIndex>=0,'exact merge SHA guard must include this branch and fail closed on missing WIRD-22/WIRD-28 flags');
+ assert.ok(workflow.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
+});
+
+test('PR #383 local demo batch is routed to read-only live QA and post-deploy natural audit',()=>{
+  const branch='qa/wird-demo-journey-and-evidence-closeout-2026-12-25';
+  const lines=workflow.split(String.fromCharCode(10));
+  const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
+  assert.ok(trigger?.includes(branch));
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'));
+  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'));
+  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'));
+  assert.ok(lines.some(line=>line.includes('if [ "$PR_HEAD_REF" = "'+branch+'" ]; then wird_quick_access=true; fi')));
+  assert.ok(lines.some(line=>line.includes('if [ "$merged_pr_head_ref" = "'+branch+'" ]; then wird_quick_access=true; fi')));
+  const mergedNaturalCase=lines.findIndex((line,index)=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(index,index+10).some(candidate=>candidate.includes(branch))&&lines.slice(index,index+10).some(candidate=>candidate.includes('wird14_28_natural=true')));
+  assert.ok(mergedNaturalCase>=0);
 });
