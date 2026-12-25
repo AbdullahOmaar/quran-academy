@@ -594,7 +594,7 @@ jobs:
           LIVE_PRODUCTION_DEMO_390_OUTCOME: ${{ steps.live_production_demo_390.outcome }}
           LIVE_PRODUCTION_CHAT_390_OUTCOME: ${{ steps.live_production_chat_390.outcome }}
           LIVE_PRODUCTION_TEACHER_WAITING_OUTCOME: ${{ steps.live_production_teacher_waiting.outcome }}
-          PRODUCTION_QUICK_ACCESS_CAPTURE_REQUIRED: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'evidence/wird-14-17-nusuk-390-closeout-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-28-nusuk-390-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-22-28-readonly-closeout-2026-12-24' || github.event.pull_request.head.ref == 'fix/wird-postdeploy-readonly-2026-12-25' || github.event.pull_request.head.ref == 'evidence/wird-10-14-28-natural-readonly-closeout-2026-12-25' || github.event.pull_request.head.ref == 'fix/wird-bottom-sheet-admin-desktop-qa-2026-12-25') && 'true' || 'false' }}
+          PRODUCTION_QUICK_ACCESS_CAPTURE_REQUIRED: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'evidence/wird-14-17-nusuk-390-closeout-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-28-nusuk-390-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-22-28-readonly-closeout-2026-12-24' || github.event.pull_request.head.ref == 'fix/wird-postdeploy-readonly-2026-12-25' || github.event.pull_request.head.ref == 'evidence/wird-10-14-28-natural-readonly-closeout-2026-12-25') && 'true' || 'false' }}
           NUSUK_THEME_MATRIX_OUTCOME: ${{ steps.nusuk_theme_matrix.outcome }}
           UI_UX_ONLY: ${{ steps.batch_mode.outputs.ui_ux_only }}
           NUSUK_REFERENCE_OUTCOME: ${{ steps.nusuk_reference_assets.outcome }}
