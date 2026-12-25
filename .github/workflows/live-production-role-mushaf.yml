@@ -63,7 +63,7 @@ jobs:
             # The commit-to-pull-requests association can be empty for merge commits in workflow_run.
             # Resolve the PR number from GitHub's merge commit title, then verify the exact PR record.
             merge_commit_message="$(git show -s --format=%B "$DEPLOYED_HEAD_SHA")"
-            merged_pr_number="$(printf '%s\\n' "$merge_commit_message" | sed -nE 's/^Merge pull request #([0-9]+) from .*/\\1/p' | head -n 1)"
+            merged_pr_number="$(printf '%s\n' "$merge_commit_message" | sed -nE 's/^Merge pull request #([0-9]+) from .*/\1/p' | head -n 1)"
             if [ -n "$merged_pr_number" ]; then
               merged_pr_record="$(gh api "/repos/$GITHUB_REPOSITORY/pulls/$merged_pr_number")"
               merged_pr_head_ref="$(printf '%s' "$merged_pr_record" | jq -r '.head.ref // empty')"
@@ -127,10 +127,10 @@ jobs:
             throw new Error(`Live readiness SHA mismatch: expected ${expectedSha}, expectedSha=${summary.expectedSha}, deployedSha=${summary.deployedSha}`)
           }
           const bundle = summary.bundle
-          if (typeof bundle !== 'string' || !/^\\/assets\\/[^/]+\\.js$/.test(bundle)) {
+          if (typeof bundle !== 'string' || !/^\/assets\/[^/]+\.js$/.test(bundle)) {
             throw new Error(`Live readiness bundle path is invalid: ${bundle}`)
           }
-          appendFileSync(process.env.GITHUB_OUTPUT, `bundle=${bundle}\\n`)
+          appendFileSync(process.env.GITHUB_OUTPUT, `bundle=${bundle}\n`)
           console.log(`Resolved exact deployed bundle ${bundle} for ${expectedSha}`)
           NODE
         working-directory: apps/web
