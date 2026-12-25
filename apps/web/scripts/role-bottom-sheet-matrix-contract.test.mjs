@@ -4,8 +4,10 @@ import fs from 'node:fs';
 
 const source=fs.readFileSync(new URL('./role-bottom-sheet-matrix.mjs',import.meta.url),'utf8');
 
-test('admin plan editor Bottom Sheet audit starts from a full authenticated desktop/mobile route load',()=>{
- assert.match(source,/page\.goto\(new URL\('\/admin\?tab=plans',origin\)\.toString\(\),\{waitUntil:'domcontentloaded'\}\)/);
+test('admin plan editor Bottom Sheet audit preserves the authenticated SPA session at both viewport widths',()=>{
+ assert.match(source,/window\.history\.pushState\(\{\},'',nextPath\)/);
+ assert.match(source,/window\.dispatchEvent\(new PopStateEvent\('popstate'/);
+ assert.doesNotMatch(source,/page\.goto\(new URL\('\/admin\?tab=plans'/);
  assert.match(source,/new URLSearchParams\(location\.search\)\.get\('tab'\)==='plans'/);
  assert.match(source,/await ready\(page\)/);
 });
@@ -13,6 +15,7 @@ test('admin plan editor Bottom Sheet audit starts from a full authenticated desk
 test('admin plan route failure captures route and DOM diagnostics instead of hiding missing data',()=>{
  assert.match(source,/admin-plan-route-readiness-/);
  assert.match(source,/cardCount:grid\?\.querySelectorAll\('\.plan-card'\)\.length\?\?0/);
+ assert.match(source,/routeDiagnostic\('authenticated SPA route redirected to login'\)/);
  assert.match(source,/planRouteDiagnostic\.cardCount<1/);
 });
 
