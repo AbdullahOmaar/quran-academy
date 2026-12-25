@@ -86,3 +86,44 @@ No production writes, deletes, uploads, migrations, schema/RLS/RPC changes, or s
 - تصنيف PR من merge commit title، ثم التحقق من `merged=true` و`merge_commit_sha` المطابق و`head.ref` المتوقع؛ target branch لا يمر إذا لم تُفعّل بوابتا WIRD-22/WIRD-28.
 - استخراج Bundle من `artifacts/live-production-readiness/summary.json` مع مطابقة `expectedSha` و`deployedSha`، واستخدام نفس المسار الدقيق في WIRD-28 candidate وpost-deploy.
 - فحوص PR #375 على الرأس `c5713a80d53f16f61aaff42b369664382e049afd`: validate، build×2، GitGuardian، وlive-production-qa كلها SUCCESS. تشغيل PR هو Candidate Preview؛ خطوات post-deploy داخله SKIPPED عمدًا. لا يُعد ذلك إغلاقًا للـpost-deploy.
+
+
+---
+
+## النتيجة النهائية بعد #376 — 2026-12-25
+
+### بوابة ما بعد النشر
+
+- PR #375 دُمج أولًا على `94ac3b77fa8bb0261fbd3f8baf0e40529be72cbb`، لكن post-deploy run `51793966765` فشل قبل captures: commit-to-PR association endpoint أعاد 404، وعنوان squash المخصص لم يحمل صيغة `Merge pull request #N`.
+- PR #376 أصلح التصنيف بالبحث في closed PR records ومطابقة `merge_commit_sha == DEPLOYED_HEAD_SHA` مع `merged_at` و`head.ref`، مع fail-closed guard. PR #376 دُمج على `6c330d3429ffc4796021e1ee8165f8178d25a976` بعد نجاح validate وbuild×2 وGitGuardian وlive-production-qa على رأسه.
+- Deploy `51796878410` وLive filled demo `51796908505` وpost-deploy role/mushaf `51797261916` انتهت SUCCESS على SHA الدمج نفسه. تم التحقق من فرع #376: المرجع اختفى بعد الدمج.
+
+### WIRD-22 — PROVEN
+
+Artifact `17852503878` من post-deploy run `51797261916`:
+- `origin=https://wirdacademy.pages.dev`، `expectedSha=deployedSha=6c330d3429ffc4796021e1ee8165f8178d25a976`.
+- bundle `/assets/index-OdVIUiqZ.js` وHTTP 200.
+- teacher auth identity matched وteacher route authorized؛ profile/membership/teacher linkage verified.
+- `teacher_availability` GET HTTP 200 أربع مرات: مرتان عند 390×844 ومرتان عند 1440×1000.
+- temporary local draft changed، route-remount restored exact baseline fingerprint في المقاسين.
+- `writeRequests=[]` و`writeCount=0` و`pageErrors=[]`.
+- لذلك #22 ينتقل من PARTIAL إلى PROVEN، وتصبح الخريطة **18 مثبتة / 8 جزئية / 3 محجوبة**.
+
+### WIRD-28 — PARTIAL
+
+Artifact `17853178722`:
+- 36 visual captures: student/teacher/admin × light/dark × loading/empty/error × 390×844/1440×900.
+- exact deployed SHA and bundle matched؛ bundle HTTP 200؛ `productionWrites=0` و`productionDeletes=0` و`pageErrors=[]`.
+- التصنيف الصريح: `live-production-code-with-client-side-read-only-fault-injection; not natural backend data and not owner approval`. يظل #28 PARTIAL.
+
+### مصفوفة الأدوار ونُسك
+
+- Artifact `17853697422`: roles 390/1440، role-screen matrix، authenticated route audit، learning route audit، Bottom Sheets وbottom-nav end-scroll كلها SUCCESS.
+- owner blockers: `LIVE_DEMO_MUSHAF_SESSION_ID` و`LIVE_DEMO_POSTPONEMENT_SESSION_ID`. لم تُنفذ دورة class/attendance/assessment/homework أو two-account Mushaf sync.
+- Artifact مقارنة نُسك `17853765990`: أربع مقارنات بمواد متجر رسمية فقط؛ `parityStatus=not_signed_off`. لا Pixel parity ولا اعتماد مالك.
+- الأسعار بقيت ديناميكية كما هي؛ أي تحرير أسعار/باقة قرار مالك فقط.
+
+### الحالة المعتمدة
+
+**18 مثبتة / 8 جزئية / 3 محجوبة.** #22 PROVEN؛ #14/#17/#28 PARTIAL؛ #02/#16/#25 BLOCKED؛ Nusuk `not_signed_off`. #200 مؤجل ولم يُلمس. لا production writes/deletes، لا migrations، ولا cleanup.
+
