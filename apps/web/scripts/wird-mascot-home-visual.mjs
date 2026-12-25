@@ -86,7 +86,7 @@ try {
     })
     await page.waitForTimeout(40)
     const blinkScale = await page.locator('.wird-mascot-layer--eyes').evaluate(node => {
-      const match = getComputedStyle(node).transform.match(/matrix\\(([^)]+)\\)/)
+      const match = getComputedStyle(node).transform.match(/matrix\(([^)]+)\)/)
       return match ? Number(match[1].split(',')[3]) : 1
     })
     if (!Number.isFinite(blinkScale) || blinkScale > .5) throw new Error('Eye layer did not visibly close during its blink keyframe: ' + blinkScale)
