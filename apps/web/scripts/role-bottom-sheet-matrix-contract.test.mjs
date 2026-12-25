@@ -35,10 +35,11 @@ test('demo-only admin plan presentation cannot be reported as editor proof',()=>
 
 test('UI/UX Bottom Sheet PR does not require out-of-scope Quick Access captures',()=>{
  const workflow=fs.readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml',import.meta.url),'utf8');
- const requiredLine=workflow.split('\\n').find(line=>line.includes('PRODUCTION_QUICK_ACCESS_CAPTURE_REQUIRED:'));
+ const lines=workflow.split(/\r?\n/);
+ const requiredLine=lines.find(line=>line.includes('PRODUCTION_QUICK_ACCESS_CAPTURE_REQUIRED:'));
  assert.ok(requiredLine,'Quick Access required gate must remain explicit');
- assert.doesNotMatch(requiredLine,/fix\\/wird-bottom-sheet-admin-desktop-qa-2026-12-25/);
- const captureSteps=workflow.split('\\n').filter(line=>line.includes("steps.batch_mode.outputs.ui_ux_only == 'true'") && line.includes('github.event.pull_request.head.ref =='));
+ assert.equal(requiredLine.includes('fix/wird-bottom-sheet-admin-desktop-qa-2026-12-25'),false);
+ const captureSteps=lines.filter(line=>line.includes("steps.batch_mode.outputs.ui_ux_only == 'true'") && line.includes('github.event.pull_request.head.ref =='));
  assert.ok(captureSteps.length>=3,'three scoped capture steps must remain');
  assert.ok(captureSteps.every(line=>!line.includes('fix/wird-bottom-sheet-admin-desktop-qa-2026-12-25')));
  assert.match(workflow,/PRODUCTION_QUICK_ACCESS_CAPTURE_REQUIRED === 'true'/);
