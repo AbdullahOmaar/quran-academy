@@ -29,6 +29,7 @@ Scope: one owner-approved mascot batch, one PR, one writer.
 - `apps/web/src/App.tsx` — render the mascot in the existing `HomePage` hero without changing its content structure.
 - `apps/web/src/WirdMascot.tsx` / `WirdMascot.css` — route existing internal hero/loading/empty variants through the layered source component with localized accessible labels; preserve the static error fallback.
 - `apps/web/scripts/wird-28-live-mascot-state-matrix.mjs` and `.github/workflows/live-production-role-mushaf.yml` — verify role heroes plus loading/empty/error at 390px and 1440px on candidate preview and exact deployed release.
+- `apps/web/scripts/wird-28-mascot-state-matrix-390.mjs` and `wird-14-28-natural-live-state-audit.mjs` — use the actual rendered layered SVG source in the local 390px fixture and retain the layered asset/layer-count evidence in natural live audits; verify reduced motion disables every animated part.
 - `apps/web/src/assets/mascot/` — transparent part layers derived from the approved original; document source hash and extraction process in `INTEGRATION.md`.
 - `apps/web/src/styles/00-base-and-public.css` — narrowly scoped positioning only; no landing background/structure redesign.
 - focused mascot/identity/visual contract tests and the existing live production workflow for exact 390/1440 captures.
