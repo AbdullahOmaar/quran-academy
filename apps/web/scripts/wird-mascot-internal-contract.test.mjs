@@ -126,7 +126,7 @@ test('public hero mascot uses independent source-image layers without a backing 
   assert.ok(layered.includes('C540 1665 590 1670 620 1645') && layered.includes('L840 1660 L650 1660'),'the silhouette must retain the full approved feet')
   assert.ok(layered.includes('M520 785 C550 745 625 740 680 780') && !layered.includes('L900 915 C850 960'),'the blink mask must isolate the eyes, not the full face')
   assert.ok(layered.includes('aria-hidden="true"') && !layered.includes('role="img"'), 'the decorative mascot must not announce an untranslated accessible name')
-  assert.ok(layered.includes("viewBox={home?'0 0 1408 1760':'180 430 940 1170'}"))
+  assert.ok(layered.includes("viewBox={home?'0 0 1408 1760':'154 430 992 1240'}"))
   for (const part of ['body','cover','wave','pencil','scarf-tail','scarf-front','eyes','pages']) {
     assert.ok(layered.includes('wird-mascot-layer--' + part), 'Missing independently addressable artwork layer: ' + part)
   }
