@@ -122,6 +122,7 @@ test('public hero mascot uses independent source-image layers without a backing 
   const layeredCss = read('../src/WirdMascotLayered.css')
   const appHome = section(app, 'function HomePage()', 'function PublicServices(')
   assert.ok(layered.includes("'./assets/mascot/wird-mascot-approved.webp'"))
+  assert.ok(layered.includes("import { useId } from 'react'") && layered.includes("const id=useId().replace(/:/g,'')"),'each mascot instance must scope its SVG mask and clipPath ids')
   assert.ok(layered.includes('aria-hidden="true"') && !layered.includes('role="img"'), 'the decorative mascot must not announce an untranslated accessible name')
   assert.ok(layered.includes('viewBox="0 0 1408 1760"'))
   for (const part of ['body','cover','wave','pencil','scarf-tail','scarf-front','eyes','pages']) {
