@@ -34,7 +34,7 @@ jobs:
           ui_ux_only=true
           ui_ux_cache_required=false
           wird_quick_access=false
-          wird_mascot_home=false
+          wird_mascot_internal=false
           wird22_readonly=false
           wird28_postdeploy=false
           wird14_28_natural=false
@@ -46,7 +46,7 @@ jobs:
             if [ "$PR_HEAD_REF" = "evidence/wird-14-17-22-28-readonly-closeout-2026-12-24" ] || [ "$PR_HEAD_REF" = "fix/wird-postdeploy-readonly-2026-12-25" ] || [ "$PR_HEAD_REF" = "fix/wird-postdeploy-squash-pr-resolution-2026-12-25" ] || [ "$PR_HEAD_REF" = "evidence/wird-14-22-28-post379-readonly-2026-12-25" ] || [ "$PR_HEAD_REF" = "qa/wird-14-28-natural-live-state-audit-2026-12-25" ] || [ "$PR_HEAD_REF" = "qa/wird-14-28-route-and-mascot-matrix-2026-12-25" ]; then wird22_readonly=true; fi
             if [ "$PR_HEAD_REF" = "qa/wird-14-28-natural-live-state-audit-2026-12-25" ] || [ "$PR_HEAD_REF" = "qa/wird-14-28-route-and-mascot-matrix-2026-12-25" ]; then wird14_28_natural=true; fi
             if [ "$PR_HEAD_REF" = "qa/wird-demo-journey-and-evidence-closeout-2026-12-25" ]; then wird_quick_access=true; fi
-            if [ "$PR_HEAD_REF" = "feat/wird-mascot-home-layered-motion-2026-12-25" ]; then wird_mascot_home=true; fi
+            if [ "$PR_HEAD_REF" = "feat/wird-mascot-home-layered-motion-2026-12-25" ]; then wird_mascot_internal=true; fi
             if [ "$PR_HEAD_REF" = "fix/internal-record-density-nusuk-2026-12-22" ] || [ "$PR_HEAD_REF" = "fix/postdeploy-uiux-cache-qa-2026-12-22" ] || [ "$PR_HEAD_REF" = "test/wird-uiux-cache-fallback-qa-2026-12-23" ]; then
               ui_ux_cache_required=true
             fi
@@ -102,7 +102,7 @@ jobs:
             fi
           fi
           if [ "$merged_pr_head_ref" = "qa/wird-demo-journey-and-evidence-closeout-2026-12-25" ]; then wird_quick_access=true; fi
-          if [ "$merged_pr_head_ref" = "feat/wird-mascot-home-layered-motion-2026-12-25" ]; then wird_mascot_home=true; fi
+          if [ "$merged_pr_head_ref" = "feat/wird-mascot-home-layered-motion-2026-12-25" ]; then wird_mascot_internal=true; fi
           echo "Resolved live QA batch: ui_ux_only=$ui_ux_only, wird22_readonly=$wird22_readonly, wird28_postdeploy=$wird28_postdeploy, wird_quick_access=$wird_quick_access"
           echo "ui_ux_only=$ui_ux_only" >> "$GITHUB_OUTPUT"
           echo "ui_ux_cache_required=$ui_ux_cache_required" >> "$GITHUB_OUTPUT"
@@ -110,7 +110,7 @@ jobs:
           echo "wird28_postdeploy=$wird28_postdeploy" >> "$GITHUB_OUTPUT"
           echo "wird14_28_natural=$wird14_28_natural" >> "$GITHUB_OUTPUT"
           echo "wird_quick_access=$wird_quick_access" >> "$GITHUB_OUTPUT"
-          echo "wird_mascot_home=$wird_mascot_home" >> "$GITHUB_OUTPUT"
+          echo "wird_mascot_internal=$wird_mascot_internal" >> "$GITHUB_OUTPUT"
           if [ "$ui_ux_only" = "true" ]; then
             echo "UI/UX review PR only: live screenshots and read-only role checks; no live class/session writes."
           else
@@ -201,7 +201,7 @@ jobs:
           retention-days: 30
       - name: Capture WIRD-28 authenticated live mascot states after production deployment
         id: wird28_postdeploy_matrix
-        if: always() && github.event_name == 'workflow_run' && (steps.batch_mode.outputs.wird28_postdeploy == 'true' || steps.batch_mode.outputs.wird_mascot_home == 'true') && steps.wait_live.outcome == 'success'
+        if: always() && github.event_name == 'workflow_run' && (steps.batch_mode.outputs.wird28_postdeploy == 'true' || steps.batch_mode.outputs.wird_mascot_internal == 'true') && steps.wait_live.outcome == 'success'
         run: node scripts/wird-28-live-mascot-state-matrix.mjs
         working-directory: apps/web
         env:
@@ -289,26 +289,9 @@ jobs:
           VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
           VITE_ACADEMY_DEMO_MODE: 'false'
           VITE_ACADEMY_DEMO_ACCESS: 'false'
-      - name: Capture layered mascot in the existing home hero at 390px and 1440px
-        id: wird_mascot_home_visual
-        if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.wird_mascot_home == 'true' && (github.event_name != 'pull_request' || steps.pr_preview.outcome == 'success')
-        run: node scripts/wird-mascot-home-visual.mjs
-        working-directory: apps/web
-        env:
-          VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
-          EXPECTED_LIVE_COMMIT: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
-          LIVE_EXPECTED_BUNDLE: ${{ steps.live_bundle.outputs.bundle }}
-      - name: Upload layered mascot home visual evidence
-        if: always() && steps.wird_mascot_home_visual.outcome != 'skipped'
-        uses: actions/upload-artifact@v4
-        with:
-          name: wird-mascot-home-visual-${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
-          path: apps/web/artifacts/wird-mascot-home-visual/**
-          if-no-files-found: error
-          retention-days: 30
       - name: Capture layered internal role heroes, loading and empty states at 390px and 1440px
         id: wird28_mascot_candidate
-        if: always() && github.event_name == 'pull_request' && steps.wait_live.outcome == 'success' && steps.pr_preview.outcome == 'success' && steps.batch_mode.outputs.wird_mascot_home == 'true'
+        if: always() && github.event_name == 'pull_request' && steps.wait_live.outcome == 'success' && steps.pr_preview.outcome == 'success' && steps.batch_mode.outputs.wird_mascot_internal == 'true'
         run: node scripts/wird-28-live-mascot-state-matrix.mjs
         working-directory: apps/web
         env:
