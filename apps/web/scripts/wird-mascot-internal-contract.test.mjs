@@ -32,6 +32,8 @@ test('approved mascot appears only in the three authenticated internal role hero
   assert.ok(teacher.includes('<WirdRoleHero role="teacher"/>'))
   assert.ok(admin.includes('<WirdRoleHero role="admin"/>'))
   assert.doesNotMatch(publicHome, /WirdMascotLayered|WirdMascot variant=/, 'public landing hero remains unchanged')
+  assert.doesNotMatch(layered, /'home'|home\?/, 'the layered mascot has no public-home mode')
+  assert.doesNotMatch(layeredCss, /landing-art|landing-hero/, 'mascot CSS has no public landing selectors')
   assert.doesNotMatch(app.slice(0, app.indexOf('type ProfileSocialPost')), /WirdMascotLayered/, 'the public shell does not import the internal mascot')
   assert.ok(roleHero.includes("admin?'achievement':role"))
   assert.ok(roleHero.includes("english?'Every Wird begins with one step'"))
