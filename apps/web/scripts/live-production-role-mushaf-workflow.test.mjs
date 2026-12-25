@@ -162,7 +162,12 @@ test('demo journey closeout runs read-only live quick-access captures before and
  }
  const quickGate=lines.find(line=>line.includes('PRODUCTION_QUICK_ACCESS_CAPTURE_REQUIRED:'));
  assert.ok(quickGate?.includes("steps.batch_mode.outputs.wird_quick_access == 'true'"));
- assert.ok(lines.some(line=>line.includes('wird22_readonly=true')&&line.includes(branch))===false,'branch classification must not be encoded in an unrelated one-line output');
+ const mergedProofIndex=lines.findIndex((line,index)=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(index,index+8).some(candidate=>candidate.includes(branch))&&lines.slice(index,index+8).some(candidate=>candidate.includes('wird28_postdeploy=true')));
+ assert.ok(mergedProofIndex>=0,'merged branch must enable the read-only post-deploy proof batch');
+ assert.ok(lines.slice(mergedProofIndex,mergedProofIndex+8).some(line=>line.includes('wird22_readonly=true')));
+ assert.ok(lines.slice(mergedProofIndex,mergedProofIndex+8).some(line=>line.includes('wird28_postdeploy=true')));
+ const exactGuard=lines.find(line=>line.includes('if [ "$merged_pr_head_ref" =')&&line.includes(branch));
+ assert.ok(exactGuard?.includes('wird22_readonly')&&exactGuard.includes('wird28_postdeploy'),'exact merge SHA guard must fail closed for this branch');
  assert.ok(workflow.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
 });
 
