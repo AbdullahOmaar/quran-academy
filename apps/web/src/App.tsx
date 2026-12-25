@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, lazy, Suspense, type ReactNod
 import { createPortal } from 'react-dom'
 import { WirdMushafLoader, WirdMushafMark } from './WirdMushafMark'
 import { WirdMascot } from './WirdMascotSlot'
+import WirdMascotLayered from './WirdMascotLayered'
 import WirdRoleHero from './WirdRoleHero'
 import WirdEmpty from './WirdEmpty'
 const ProfileAcademicPanel=lazy(()=>import('./components/ProfileAcademicPanel'))
@@ -111,27 +112,37 @@ function PublicHeader(){const {language,setLanguage}=useAcademyLanguage();const 
 function Footer(){const {t}=useAcademyLanguage();return <footer className="footer"><div className="wrap foot-inner"><Brand/><p>{t('public.footer')}</p><span>© 2026 وِرد أكاديمي</span></div></footer>}
 
 
-function HomePage(){const {language,t}=useAcademyLanguage();useEffect(()=>{void recordPublicHomeEvent('home_view')},[]);return <div className="public-page" dir={language==='ar'?'rtl':'ltr'}><PublicHeader/><main>
-  <section className="landing-hero">
+function HomePage(){
+ const {language,t}=useAcademyLanguage()
+ useEffect(()=>{void recordPublicHomeEvent('home_view')},[])
+ return <div className="public-page" dir={language==='ar'?'rtl':'ltr'}>
+  <PublicHeader/>
+  <main>
+   <section className="landing-hero">
     <div className="hero-pattern"/>
     <div className="wrap landing-grid">
-      <div className="landing-copy"><span className="eyebrow">{t('public.homeEyebrow')}</span>
-        <h1>{language==='ar'?<>رحلتك مع القرآن<br/><em>تبدأ بوِرد</em></>:<>{'Your Quran journey'}<br/><em>{'starts with Wird'}</em></>}</h1>
-        <p>{t('public.homeDescription')}</p>
-        <Link className="btn primary hero-cta" to="/login" onClick={()=>void recordPublicHomeEvent('login_cta')}>{t('public.enterAcademy')} <ArrowLeft size={18}/></Link>
-        <div className="landing-assurance"><ShieldCheck size={17}/><span>{t('public.trust')}</span></div>
-      </div>
-      <div className="landing-art">
-        <div className="art-frame"><div className="art-glow"/><div className="quran-stand"><BookOpen size={105} strokeWidth={1}/></div><div className="art-verse">وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</div><span className="art-deco deco-a">۞</span><span className="art-deco deco-b">✧</span></div>
-        <div className="art-note"><span><BookMarked size={21}/></span><div><b>{t('public.artTitle')}</b><small>{t('public.artSubtitle')}</small></div></div>
-      </div>
+     <div className="landing-copy">
+      <span className="eyebrow">{t('public.homeEyebrow')}</span>
+      <h1>{language==='ar'?<>رحلتك مع القرآن<br/><em>تبدأ بوِرد</em></>:<>{'Your Quran journey'}<br/><em>{'starts with Wird'}</em></>}</h1>
+      <p>{t('public.homeDescription')}</p>
+      <Link className="btn primary hero-cta" to="/login" onClick={()=>void recordPublicHomeEvent('login_cta')}>{t('public.enterAcademy')} <ArrowLeft size={18}/></Link>
+      <div className="landing-assurance"><ShieldCheck size={17}/><span>{t('public.trust')}</span></div>
+     </div>
+     <div className="landing-art">
+      <div className="art-frame"><div className="art-glow"/><div className="quran-stand"><BookOpen size={105} strokeWidth={1}/></div><div className="art-verse">وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</div><span className="art-deco deco-a">۞</span><span className="art-deco deco-b">✧</span></div>
+      <WirdMascotLayered/>
+      <div className="art-note"><span><BookMarked size={21}/></span><div><b>{t('public.artTitle')}</b><small>{t('public.artSubtitle')}</small></div></div>
+     </div>
     </div>
-  </section>
-  <PublicServices/>
-  <PublicPlans/>
-  <PublicInquirySection/>
-  <PublicFaq/>
-</main><Footer/></div>}
+   </section>
+   <PublicServices/>
+   <PublicPlans/>
+   <PublicInquirySection/>
+   <PublicFaq/>
+  </main>
+  <Footer/>
+ </div>
+}
 
 function PublicServices(){return <section className="landing-bottom public-services-section"><div className="wrap"><div className="public-plans-heading"><span className="eyebrow">{uiText('خدمات الأكاديمية','Academy services')}</span><h2>{uiText('أربع خدمات لمسارات تعلّم واضحة','Four services for clear learning paths')}</h2></div><div className="landing-points public-service-grid">
  <article><span><BookOpen/></span><b>{uiText('تحفيظ القرآن الكريم','Quran memorization')}</b><small>{uiText('حفظ ومراجعة وتثبيت الورد خطوة بخطوة.','Memorization, revision and steady progress.')}</small></article>
