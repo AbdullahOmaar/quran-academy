@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import mascotArtwork from './assets/mascot/wird-mascot-approved.webp'
 import './WirdMascotLayered.css'
 
@@ -14,16 +15,17 @@ export type WirdMascotLayeredVariant = 'home' | 'student' | 'teacher' | 'loading
 
 export default function WirdMascotLayered({variant='home'}:{variant?:WirdMascotLayeredVariant}){
   const home=variant==='home'
+  const id=useId().replace(/:/g,'')
   return <span className={'wird-mascot-layered wird-mascot-layered--'+variant} aria-hidden="true" data-wird-layered-mascot={variant}>
     <svg viewBox={home?'0 0 1408 1760':'180 430 940 1170'} aria-hidden="true" focusable="false">
       <defs>
-        <mask id="wird-mascot-silhouette" maskUnits="userSpaceOnUse" x="0" y="0" width="1408" height="1760">
+        <mask id={id+'-silhouette'} maskUnits="userSpaceOnUse" x="0" y="0" width="1408" height="1760">
           <rect width="1408" height="1760" fill="black"/>
           <path d={silhouette} fill="white"/>
           <path d="M485 925 C520 885 540 870 570 875 L570 1000 L470 1010 Z" fill="black"/>
           <path d="M930 1120 L1010 1120 L980 1240 L900 1215 Z" fill="black"/>
         </mask>
-        <mask id="wird-mascot-cover" maskUnits="userSpaceOnUse" x="0" y="0" width="1408" height="1760">
+        <mask id={id+'-cover'} maskUnits="userSpaceOnUse" x="0" y="0" width="1408" height="1760">
           <rect width="1408" height="1760" fill="black"/>
           <path d={cover} fill="white"/>
           <path d={wavingArm} fill="black"/>
@@ -33,7 +35,7 @@ export default function WirdMascotLayered({variant='home'}:{variant?:WirdMascotL
           <path d={eyes} fill="black"/>
           <path d={pages} fill="black"/>
         </mask>
-        <mask id="wird-mascot-body" maskUnits="userSpaceOnUse" x="0" y="0" width="1408" height="1760">
+        <mask id={id+'-body'} maskUnits="userSpaceOnUse" x="0" y="0" width="1408" height="1760">
           <rect width="1408" height="1760" fill="black"/>
           <path d={silhouette} fill="white"/>
           <path d={cover} fill="black"/>
@@ -44,21 +46,21 @@ export default function WirdMascotLayered({variant='home'}:{variant?:WirdMascotL
           <path d={eyes} fill="black"/>
           <path d={pages} fill="black"/>
         </mask>
-        <clipPath id="wird-mascot-wave-clip"><path d={wavingArm}/></clipPath>
-        <clipPath id="wird-mascot-pencil-clip"><path d={pencilArm}/></clipPath>
-        <clipPath id="wird-mascot-scarf-tail-clip"><path d={scarfTail}/></clipPath>
-        <clipPath id="wird-mascot-scarf-front-clip"><path d={scarfFront}/></clipPath>
-        <clipPath id="wird-mascot-eyes-clip"><path d={eyes}/></clipPath>
-        <clipPath id="wird-mascot-pages-clip"><path d={pages}/></clipPath>
+        <clipPath id={id+'-wave-clip'}><path d={wavingArm}/></clipPath>
+        <clipPath id={id+'-pencil-clip'}><path d={pencilArm}/></clipPath>
+        <clipPath id={id+'-scarf-tail-clip'}><path d={scarfTail}/></clipPath>
+        <clipPath id={id+'-scarf-front-clip'}><path d={scarfFront}/></clipPath>
+        <clipPath id={id+'-eyes-clip'}><path d={eyes}/></clipPath>
+        <clipPath id={id+'-pages-clip'}><path d={pages}/></clipPath>
       </defs>
-      <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask="url(#wird-mascot-body)" className="wird-mascot-layer wird-mascot-layer--body"/>
-      <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask="url(#wird-mascot-cover)" className="wird-mascot-layer wird-mascot-layer--cover"/>
-      <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask="url(#wird-mascot-silhouette)" clipPath="url(#wird-mascot-wave-clip)" className="wird-mascot-layer wird-mascot-layer--wave"/>
-      <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask="url(#wird-mascot-silhouette)" clipPath="url(#wird-mascot-pencil-clip)" className="wird-mascot-layer wird-mascot-layer--pencil"/>
-      <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask="url(#wird-mascot-silhouette)" clipPath="url(#wird-mascot-scarf-tail-clip)" className="wird-mascot-layer wird-mascot-layer--scarf-tail"/>
-      <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask="url(#wird-mascot-silhouette)" clipPath="url(#wird-mascot-scarf-front-clip)" className="wird-mascot-layer wird-mascot-layer--scarf-front"/>
-      <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask="url(#wird-mascot-silhouette)" clipPath="url(#wird-mascot-eyes-clip)" className="wird-mascot-layer wird-mascot-layer--eyes"/>
-      <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask="url(#wird-mascot-silhouette)" clipPath="url(#wird-mascot-pages-clip)" className="wird-mascot-layer wird-mascot-layer--pages"/>
+      <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask={'url(#'+id+'-body)'} className="wird-mascot-layer wird-mascot-layer--body"/>
+      <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask={'url(#'+id+'-cover)'} className="wird-mascot-layer wird-mascot-layer--cover"/>
+      <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask={'url(#'+id+'-silhouette)'} clipPath={'url(#'+id+'-wave-clip)'} className="wird-mascot-layer wird-mascot-layer--wave"/>
+      <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask={'url(#'+id+'-silhouette)'} clipPath={'url(#'+id+'-pencil-clip)'} className="wird-mascot-layer wird-mascot-layer--pencil"/>
+      <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask={'url(#'+id+'-silhouette)'} clipPath={'url(#'+id+'-scarf-tail-clip)'} className="wird-mascot-layer wird-mascot-layer--scarf-tail"/>
+      <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask={'url(#'+id+'-silhouette)'} clipPath={'url(#'+id+'-scarf-front-clip)'} className="wird-mascot-layer wird-mascot-layer--scarf-front"/>
+      <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask={'url(#'+id+'-silhouette)'} clipPath={'url(#'+id+'-eyes-clip)'} className="wird-mascot-layer wird-mascot-layer--eyes"/>
+      <image href={mascotArtwork} width="1408" height="1760" preserveAspectRatio="none" mask={'url(#'+id+'-silhouette)'} clipPath={'url(#'+id+'-pages-clip)'} className="wird-mascot-layer wird-mascot-layer--pages"/>
     </svg>
   </span>
 }
