@@ -59,6 +59,7 @@ async function installFixture(role,theme){
     const layered=mascot.querySelector('.wird-mascot-layered')
     if(!layered)throw new Error('Layered source is missing for '+variant)
     layered.className='wird-mascot-layered wird-mascot-layered--'+variant
+    layered.dataset.wirdLayeredMascot=variant
     const prefix='wird28-fixture-'+role+'-'+theme+'-'+variant+'-'+cloneIndex++
     const nodes=[mascot,...mascot.querySelectorAll('*')]
     const ids=new Map()
