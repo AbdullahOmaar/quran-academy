@@ -63,7 +63,7 @@ test('WIRD-10/14/17 evidence closeout is forced UI/UX-only and never enters prod
 
 test('post-#379 batch routes read-only WIRD-22 and WIRD-28 proofs after the exact merge deploy',()=>{
   const branch='evidence/wird-14-22-28-post379-readonly-2026-12-25';
-  const lines=workflow.split('\\n');
+  const lines=workflow.split(String.fromCharCode(10));
   const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
   const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
   const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
