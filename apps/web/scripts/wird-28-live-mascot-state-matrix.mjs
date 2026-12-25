@@ -190,19 +190,31 @@ async function captureRoleHero(page,role,theme,viewport){
  const assetResponse=await page.request.get(new URL(details.asset,origin).href)
  if(!assetResponse.ok())throw new Error('Role hero mascot source returned HTTP '+assetResponse.status())
  await page.waitForTimeout(950)
- const after=await layered.evaluate(element=>Object.fromEntries(['wave','pencil','scarf-tail','scarf-front','eyes','pages'].map(part=>[part,getComputedStyle(element.querySelector('.wird-mascot-layer--'+part)).transform])))
+ const after=await layered.evaluate(element=>Object.fromEntries(['cover','wave','pencil','scarf-tail','scarf-front','eyes','pages'].map(part=>[part,getComputedStyle(element.querySelector('.wird-mascot-layer--'+part)).transform])))
  const movedParts=Object.keys(after).filter(part=>after[part]!==details.before[part])
- if(movedParts.length<4)throw new Error(role+' role hero parts did not move independently: '+JSON.stringify({before:details.before,after,movedParts}))
+ if(movedParts.length<4||!movedParts.includes('cover'))throw new Error(role+' role hero cover and parts did not move independently: '+JSON.stringify({before:details.before,after,movedParts}))
  const filename=role+'-'+theme+'-hero-'+viewport.key+'.png'
  const buffer=await page.screenshot({fullPage:false})
  await fs.writeFile(path.join(output,filename),buffer)
+ const eyeLayer=layered.locator('.wird-mascot-layer--eyes')
+ await eyeLayer.evaluate(node=>{
+  const animation=node.getAnimations().find(item=>item.animationName==='wird-mascot-blink')
+  if(!animation)throw new Error('Role hero eye layer has no independent blink animation.')
+  animation.currentTime=Number(animation.effect?.getTiming().duration)*.95
+ })
+ await page.waitForTimeout(40)
+ const blinkScale=await eyeLayer.evaluate(node=>{
+  const match=getComputedStyle(node).transform.match(/matrix\\(([^)]+)\\)/)
+  return match?Number(match[1].split(',')[3]):1
+ })
+ if(!Number.isFinite(blinkScale)||blinkScale>.5)throw new Error(role+' role hero eyes did not visibly close during blink: '+blinkScale)
  const reduced=await page.emulateMedia({reducedMotion:'reduce'}).then(async()=>{
   await page.waitForTimeout(80)
   return layered.locator('image').evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).animationName))
  })
  await page.emulateMedia({reducedMotion:'no-preference'})
  if(reduced.some(name=>name!=='none'))throw new Error(role+' role hero ignored prefers-reduced-motion: '+JSON.stringify(reduced))
- const result={role,theme,state:'role-hero',viewport:{width:viewport.width,height:viewport.height},route:new URL(page.url()).pathname,mascot:{label,...details,assetHttpStatus:assetResponse.status(),movedParts,reducedMotionAnimations:reduced},screenshot:filename,screenshotSha256:digest(buffer)}
+ const result={role,theme,state:'role-hero',viewport:{width:viewport.width,height:viewport.height},route:new URL(page.url()).pathname,mascot:{label,...details,assetHttpStatus:assetResponse.status(),movedParts,blinkScale,reducedMotionAnimations:reduced},screenshot:filename,screenshotSha256:digest(buffer)}
  results.push(result)
  await fs.writeFile(path.join(output,role+'-'+theme+'-hero-'+viewport.key+'.json'),JSON.stringify(result,null,2)+'\n')
 }
