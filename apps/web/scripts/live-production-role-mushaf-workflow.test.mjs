@@ -43,3 +43,20 @@ test('the follow-up remains UI/UX-only and keeps live class/session writes gated
   assert.ok(workflow.includes('UI/UX review PR only: live screenshots and read-only role checks; no live class/session writes.'))
   assert.ok(workflow.includes("github.event_name == 'workflow_run'"))
 })
+
+
+test('WIRD-10/14/17 evidence closeout is forced UI/UX-only and never enters production-write mode',()=>{
+ const batchBranch='evidence/wird-10-14-28-natural-readonly-closeout-2026-12-25';
+ assert.ok(workflow.includes(batchBranch));
+ const lines=workflow.split('\\n');
+ const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+batchBranch+'" ]'),'branch must be excluded from production-write opt-in');
+ const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+ assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+batchBranch+'" ]'),'PR event must be classified UI/UX-only');
+ const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
+ assert.ok(mergedClassifier?.includes('.head.ref == "'+batchBranch+'"'),'post-deploy workflow_run must retain UI/UX-only classification');
+ const waitingCapture=lines.find(line=>line.includes("id: live_production_teacher_waiting"));
+ const waitingCondition=lines[lines.indexOf(waitingCapture)+1];
+ assert.ok(waitingCondition.includes(batchBranch),'teacher waiting capture is read-only and records the owner blocker');
+ assert.ok(!lines.some(line=>line.includes('wird28_live_matrix')&&line.includes(batchBranch)),'do not run fault-injected WIRD-28 matrix as natural evidence');
+});
