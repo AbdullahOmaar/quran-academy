@@ -243,7 +243,7 @@ async function captureState(page,role,state,theme,viewport,ledger){
    return {background,asset:match?.[1]||null,width:Math.round(rect.width),height:Math.round(rect.height),layerCount:0,animatedLayers:0}
   })
   if(!asset.asset||asset.width<=0||asset.height<=0)throw new Error(role+'/'+state+' mascot asset or visible geometry is missing: '+JSON.stringify(asset))
-  if(['loading','empty'].includes(state)&&(asset.layerCount!==8||asset.animatedLayers!==7))throw new Error(role+'/'+state+' must use the seven approved SVG source layers and six independent motions: '+JSON.stringify(asset))
+  if(['loading','empty'].includes(state)&&(asset.layerCount!==8||asset.animatedLayers!==7))throw new Error(role+'/'+state+' must use the eight approved SVG source layers and seven independent motions: '+JSON.stringify(asset))
   const assetUrl=new URL(asset.asset,origin).href
   const assetResponse=await page.request.get(assetUrl)
   if(!assetResponse.ok())throw new Error('Mascot asset failed HTTP '+assetResponse.status()+': '+assetUrl)
