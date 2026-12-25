@@ -39,10 +39,10 @@
 - Test input: deployed merge commit message, deployed SHA, verified PR metadata, and live-readiness summary.
 - Expected behavior: only the exact merged PR and exact deployed SHA enable WIRD-22/WIRD-28; the exact bundle path comes from the readiness summary.
 
-- [ ] Write tests for matching and mismatching PR number, branch, merge SHA, and merged state.
-- [ ] Write tests for missing/mismatched bundle summaries and valid `/assets/*.js` bundle paths.
-- [ ] Add the contract test to the existing `check` command.
-- [ ] Run the focused test and record the expected RED result against the current workflow contract.
+- [x] Write tests for matching and mismatching PR number, branch, merge SHA, and merged state.
+- [x] Write tests for missing/mismatched bundle summaries and valid `/assets/*.js` bundle paths.
+- [x] Add the contract test to the existing `check` command.
+- [x] Run the focused test and record the expected RED result against the current workflow contract; the first CI run failed on the missing merge resolver and stale bundle wiring, then the final head passed.
 
 ### Task 2: Repair workflow merge classification and exact bundle propagation
 
@@ -53,30 +53,30 @@
 - Consume: `DEPLOYED_HEAD_SHA`, `git show -s --format=%B`, and the PR record returned by `gh api /repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER`.
 - Produce: explicit `ui_ux_only`, `wird22_readonly`, and `wird28_postdeploy` outputs plus `live_bundle.outputs.bundle`.
 
-- [ ] Parse the PR number from the deployed merge commit message.
-- [ ] Fetch that PR and require `merged=true`, `merge_commit_sha == DEPLOYED_HEAD_SHA`, and the expected head ref before enabling WIRD-22/WIRD-28.
-- [ ] Log only non-secret identifiers and final mode flags for diagnostics.
-- [ ] Add the follow-up branch to the intended UI/UX-only and WIRD-22/WIRD-28 allowlists.
-- [ ] After the exact-live readiness step, validate `artifacts/live-production-readiness/summary.json` and expose its `bundle` as a step output only when its `deployedSha` matches the expected SHA.
-- [ ] Use the dynamic bundle output in both WIRD-28 candidate and post-deploy steps; remove the stale hardcoded bundle.
-- [ ] Run the focused contract test and verify GREEN.
+- [x] Parse the PR number from the deployed merge commit message.
+- [x] Fetch that PR and require `merged=true`, `merge_commit_sha == DEPLOYED_HEAD_SHA`, and the expected head ref before enabling WIRD-22/WIRD-28.
+- [x] Log only non-secret identifiers and final mode flags for diagnostics.
+- [x] Add the follow-up branch to the intended UI/UX-only and WIRD-22/WIRD-28 allowlists.
+- [x] After the exact-live readiness step, validate `artifacts/live-production-readiness/summary.json` and expose its `bundle` as a step output only when both SHA fields match the expected SHA.
+- [x] Use the dynamic bundle output in both WIRD-28 candidate and post-deploy steps; remove the stale hardcoded bundle.
+- [x] Run the focused contract test and verify GREEN.
 
 ### Task 3: Evidence reconciliation
 
 **Files:**
 - Modify: `docs/evidence/wird-22-404-investigation-2026-12-25.md`
 
-- [ ] Append the post-deploy WIRD-22 result only if it reports authenticated linked teacher, GET 200, local-only edit/remount baseline, and zero writes.
-- [ ] Append WIRD-28 provenance only if all 36 captures use the exact deployed SHA/bundle and record zero writes/deletes.
-- [ ] Promote #22 from PARTIAL only if its post-deploy proof meets the complete acceptance criteria; otherwise preserve 17/9/3.
-- [ ] Keep #14/#17/#28 partial and Nusuk `not_signed_off` wherever their remaining proof gaps persist.
+- [x] Append candidate-preview WIRD-22 evidence with GET 200, linked teacher, local-only draft/remount baseline, and zero writes. Post-deploy WIRD-22 evidence remains pending until #375 is merged and deployed.
+- [x] Append WIRD-28 candidate provenance: 36 captures, exact current production SHA/bundle, zero writes/deletes; classification remains client-side fault injection.
+- [ ] Promote #22 from PARTIAL only if its post-deploy proof meets the complete acceptance criteria; otherwise preserve 17/9/3. Current map remains 17/9/3.
+- [x] Keep #14/#17/#28 partial and Nusuk `not_signed_off` while their remaining proof gaps persist.
 
 ### Task 4: Full verification and integration
 
-- [ ] Run `npm run check` and `npm run build`.
-- [ ] Wait for validate, both builds, GitGuardian, and live-production-qa to finish on the same PR head; skipped required checks are not passed.
+- [x] Run `npm run check` and `npm run build` on final PR head.
+- [x] Wait for validate, both builds, GitGuardian, and live-production-qa to finish on the same PR head; all five required check-runs passed.
 - [ ] Merge only the fully green exact head.
-- [ ] Verify Cloudflare's exact SHA, home/login, and bundle HTTP 200.
-- [ ] Wait for post-deploy WIRD-22/WIRD-28 artifacts and reconcile the 29-item map from those artifacts only.
+- [ ] Verify Cloudflare's exact SHA, home/login, and bundle HTTP 200 after #375.
+- [ ] Wait for post-deploy WIRD-22/WIRD-28 artifacts and reconcile the 29-item map from those artifacts only; update the map in a follow-up docs-only PR if the counts change.
 - [ ] Confirm the branch is deleted after verified merge.
 
