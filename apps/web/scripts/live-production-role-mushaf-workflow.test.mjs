@@ -59,3 +59,33 @@ test('WIRD-10/14/17 evidence closeout is forced UI/UX-only and never enters prod
  assert.ok(waitingStep>=0&&lines[waitingStep+2].includes(batchBranch),'teacher waiting capture is read-only and records the owner blocker');
  assert.ok(!lines.some(line=>line.includes('wird28_live_matrix')&&line.includes(batchBranch)),'do not run fault-injected WIRD-28 matrix as natural evidence');
 });
+
+
+test('post-#379 batch routes read-only WIRD-22 and WIRD-28 proofs after the exact merge deploy',()=>{
+  const branch='evidence/wird-14-22-28-post379-readonly-2026-12-25';
+  const lines=workflow.split(String.fromCharCode(10));
+  const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
+  const mergedProofCaseIndex=lines.findIndex((line,index)=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(index,index+8).some(candidate=>candidate.includes(branch))&&lines.slice(index,index+8).some(candidate=>candidate.includes('wird28_postdeploy=true')));
+  const exactShaGuardIndex=lines.findIndex(line=>line.includes('if [ "$merged_pr_head_ref" =')&&line.includes(branch));
+  assert.ok(trigger?.includes(branch),'PR workflow must trigger for this exact branch');
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must remain excluded from production-write opt-in');
+  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR candidate must be UI/UX-only');
+  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy merged-PR resolver must classify this exact branch');
+  assert.ok(mergedProofCaseIndex>=0,'merged branch must have a dedicated post-deploy classification case');
+  assert.ok(lines.slice(mergedProofCaseIndex,mergedProofCaseIndex+8).some(line=>line.includes('wird22_readonly=true')),'merged branch must enable WIRD-22');
+  assert.ok(lines.slice(mergedProofCaseIndex,mergedProofCaseIndex+8).some(line=>line.includes('wird28_postdeploy=true')),'merged branch must enable WIRD-28');
+  assert.ok(exactShaGuardIndex>=0&&lines[exactShaGuardIndex+1].includes('wird22_readonly')&&lines[exactShaGuardIndex+1].includes('wird28_postdeploy'),'merged proof guard must fail closed if either proof flag is absent');
+  assert.ok(workflow.includes("steps.batch_mode.outputs.wird22_readonly == 'true'"));
+  assert.ok(workflow.includes("steps.batch_mode.outputs.wird28_postdeploy == 'true'"));
+  assert.ok(workflow.includes('node scripts/teacher-availability-live-readonly.mjs'));
+  assert.ok(workflow.includes('node scripts/wird-28-live-mascot-state-matrix.mjs'));
+  assert.ok(workflow.includes('node scripts/live-learning-route-focused-audit.mjs'));
+  const matrixIndex=lines.findIndex(line=>line.includes('id: wird28_live_matrix'));
+  assert.ok(matrixIndex>=0,'WIRD-28 candidate matrix step must remain explicit');
+  assert.ok(!lines[matrixIndex+1].includes(branch),'do not run the fault-injected matrix as natural evidence on the PR event');
+  const quickAccessGate=lines.find(line=>line.includes('PRODUCTION_QUICK_ACCESS_CAPTURE_REQUIRED:'));
+  assert.ok(quickAccessGate&&!quickAccessGate.includes(branch),'do not require WIRD-17 quick-access proof without an assigned real session');
+});

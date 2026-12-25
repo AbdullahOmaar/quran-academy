@@ -125,3 +125,18 @@
 - #17: لقطات quick-access الخاصة به لم تُشغّل في هذا PR بسبب نطاق UI/UX-only، والجلسة الحقيقية المعيّنة ما زالت غير متاحة؛ يظل PARTIAL / owner-blocked.
 - ملخص live-production-qa في run [51628191809](https://github.com/AbdullahOmaar/quran-academy/actions/runs/51628191809): `passed_predeploy_with_external_dependencies`, scope `owner_ui_ux_only`; Bottom Sheets وpublic plans وroute audit نجحت. دورة الحصة/التقييم/الواجب ومزامنة المصحف وتأجيل الحصة لم تُشغّل بأمر القراءة فقط ومعرّفات المالك الغائبة.
 - لا تغييرات إنتاجية أو حسابات أو جلسات. الخريطة تبقى **18 مثبتة / 8 جزئية / 3 محجوبة**؛ #14/#17/#28 لم تُرقَّ، ونُسك لم يُوقّع.
+
+
+## Post-#379 readback — 2026-12-25
+
+- Exact merge SHA: `8b9bfdd054c272bb3e486fbe48c28bcd4c94288a`; merge tree matches the all-green PR head tree `77d65d37f18fe27715c0ebcf82aac6b2f937f477`.
+- Post-merge deploy `51821506832`, build `51821506808`, live-filled-demo `51821530521`, and post-deploy role QA `51821928888` all completed SUCCESS on the exact merge SHA.
+- Artifact `17862178448` proves exact deployed SHA/bundle `/assets/index-OdVIUiqZ.js` HTTP 200, home/login screenshots at 390/1440, package cards 40/55/70 USD, and the role Bottom Sheet matrix. Artifact `17862890615` contains authenticated role captures and a no-save admin plan preview (`writeRequests=[]`).
+- Deployment ordering review found no actual acceptance gap: PR exact-head checks were green before merge and merge tree equals PR tree; deploy completed before live-filled-demo, and post-deploy QA followed live-filled-demo while pinning the exact deployed SHA/bundle. Main push build completed 12 seconds after post-deploy QA, but the same tree had already passed the required PR build and was rebuilt/verified by the post-deploy workflow. No slower extra deploy gate is warranted.
+- WIRD-14 fresh route audit passed six authenticated role/viewport captures, zero writes/deletes and zero runtime errors, but did not show a natural loading state or error state for every role; keep PARTIAL.
+- WIRD-22 dedicated post-deploy capture was SKIPPED in #379 because the branch was not included in merged-batch routing. Treat current WIRD-22 revalidation as PARTIAL pending a fresh exact-SHA read-only proof; the #376 proof remains historical on its own deployed SHA.
+- WIRD-28 dedicated post-deploy matrix was SKIPPED; prior 36-state evidence uses client-side read-only fault injection for empty/error and is not natural backend-state proof. Keep PARTIAL.
+- WIRD-17 remains PARTIAL/BLOCKED-OWNER because no legitimate assigned student/teacher session is visible. No session was created.
+- P-3A-12 artifact `17862506626` is BLOCKED-OWNER (missing production-write opt-in and designated postponement session ID); no write was attempted.
+- Screenshot SHA256 manifest, exact run IDs, #377 closeout, and #376/#378 historical failure diagnoses are recorded in `docs/evidence/post-379-readback-2026-12-25.md`.
+- Historical map total remains 19 proven / 7 partial / 3 blocked as of #377; this #379 run makes no new map promotion. Current WIRD-22 workstream revalidation is PARTIAL because the dedicated capture did not run. Nusuk remains `not_signed_off`; #200 untouched.
