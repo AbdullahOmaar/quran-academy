@@ -56,8 +56,9 @@ test('WIRD-10/14/17 evidence closeout is forced UI/UX-only and never enters prod
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
  assert.ok(mergedClassifier?.includes('.head.ref == "'+batchBranch+'"'),'post-deploy workflow_run must retain UI/UX-only classification');
  const waitingStep=lines.findIndex(line=>line.includes('Capture WIRD-17 live teacher waiting state via quick access (read-only)'));
- const quickAccessClassifier=lines.find(line=>line.includes('if [ "$PR_HEAD_REF" = "'+batchBranch+'" ]; then wird_quick_access=true; fi'));
- assert.ok(waitingStep>=0&&lines[waitingStep+2].includes("steps.batch_mode.outputs.wird_quick_access == 'true'")&&quickAccessClassifier,'teacher waiting capture is read-only and records the owner blocker');
+ const waitingGate=waitingStep>=0?lines[waitingStep+2]:'';
+ const evaluator=lines.find(line=>line.includes('owner_blocked_missing_real_assigned_session'));
+ assert.ok(waitingStep>=0&&waitingGate.includes("steps.batch_mode.outputs.wird_quick_access == 'true'")&&evaluator,'teacher waiting capture is read-only, gated by the explicit batch flag, and records the owner blocker');
  assert.ok(!lines.some(line=>line.includes('wird28_live_matrix')&&line.includes(batchBranch)),'do not run fault-injected WIRD-28 matrix as natural evidence');
 });
 
