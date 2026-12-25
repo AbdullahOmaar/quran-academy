@@ -7,13 +7,11 @@ const followUpBranch = 'fix/wird-postdeploy-readonly-2026-12-25'
 
 test('post-deploy classification resolves the exact merged PR from the deployed merge commit', () => {
   for (const marker of [
-    'git show -s --format=%B "$DEPLOYED_HEAD_SHA"',
-    'Merge pull request #([0-9]+) from',
-    '/pulls/$merged_pr_number',
-    '.merge_commit_sha',
+    '/pulls?state=closed&sort=updated&direction=desc&per_page=100',
+    '.merge_commit_sha == $deployed_sha',
+    '.merged_at != null',
+    'merged_target_pr=',
     '.head.ref',
-    '.merged',
-    '[ "$merged_pr_merged" = "true" ]',
     '[ "$merged_pr_merge_sha" = "$DEPLOYED_HEAD_SHA" ]',
     'wird22_readonly=true',
     'wird28_postdeploy=true',
@@ -23,6 +21,9 @@ test('post-deploy classification resolves the exact merged PR from the deployed 
     assert.ok(workflow.includes(marker), 'missing workflow contract: ' + marker)
   }
   assert.ok(workflow.split(followUpBranch).length - 1 >= 5)
+  assert.ok(workflow.includes('jq -c --arg deployed_sha "$DEPLOYED_HEAD_SHA"'))
+  assert.doesNotMatch(workflow, /commits\/\$DEPLOYED_HEAD_SHA\/pulls/)
+  assert.doesNotMatch(workflow, /Merge pull request #\(\[0-9\]\+\) from/)
 })
 
 test('WIRD-28 uses the exact bundle from the live readiness summary in both capture paths', () => {
