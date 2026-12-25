@@ -156,12 +156,57 @@ for(const viewport of viewports){
    }
   }
   if(role.key==='admin'){
-     // Plans is an admin primary-bottom-nav destination, not a drawer item.
-     // Navigate directly to the SPA route so this audit tests the plan editor, not a nonexistent drawer link.
-     await navigateWithinAuthenticatedApp(page,'/admin?tab=plans');
-    const plansRoot=page.locator('.plans-admin');
-    await plansRoot.locator('.plan-grid .plan-card').first().waitFor({state:'visible',timeout:15000});
-    if(authenticationModes.admin==='authenticated_supabase'){
+     let plansRoot;
+     if(authenticationModes.admin==='authenticated_supabase'){
+      // Keep the authenticated SPA session intact. A hard page reload on the
+      // PR preview redirects this account to /login, so change only the router location.
+      const routeDiagnostic=async reason=>{
+       const diagnostic=await page.evaluate(()=>{const root=document.querySelector('.plans-admin'),grid=root?.querySelector('.plan-grid');return {
+        url:location.href,viewport:{width:innerWidth,height:innerHeight},
+        route:location.pathname+location.search,rootVisible:Boolean(root&&root.getBoundingClientRect().width),
+        heading:root?.querySelector('h1')?.textContent?.trim()||null,
+        cardCount:grid?.querySelectorAll('.plan-card').length??0,
+        gridText:grid?.innerText?.slice(0,1200)||null,
+        loading:Boolean(grid&&[...grid.querySelectorAll('p')].some(p=>p.textContent?.includes('جارٍ تحميل الباقات'))),
+        alerts:[...(root?.querySelectorAll('.form-error,[role="alert"]')||[])].map(node=>node.textContent?.trim()),
+        mainText:document.querySelector('main')?.innerText?.slice(0,1800)||null
+       }});
+       const record={reason,authentication:authenticationModes.admin,...diagnostic};
+       fs.writeFileSync(path.join(out,'admin-plan-route-readiness-'+viewport.name+'.json'),JSON.stringify(record,null,2)+'\n');
+       await page.screenshot({path:path.join(out,'admin-plan-route-readiness-'+viewport.name+'.png'),fullPage:false});
+       throw new Error('Admin plans route did not reach a verified state at '+viewport.name+': '+JSON.stringify(record));
+      };
+      await page.evaluate(nextPath=>{
+       window.history.pushState({},'',nextPath);
+       window.dispatchEvent(new PopStateEvent('popstate',{state:null}));
+      },'/admin?tab=plans');
+      await page.waitForFunction(()=>location.pathname==='/admin'||location.pathname==='/login',null,{timeout:10000});
+      if(new URL(page.url()).pathname!=='/admin')await routeDiagnostic('authenticated SPA route redirected to login');
+      await page.waitForFunction(()=>new URLSearchParams(location.search).get('tab')==='plans',null,{timeout:8000}).catch(()=>routeDiagnostic('admin plans query parameter did not settle'));
+      await ready(page);
+      plansRoot=page.locator('.plans-admin');
+      await plansRoot.waitFor({state:'visible',timeout:20000}).catch(()=>routeDiagnostic('admin plans lazy route root did not become visible'));
+      await page.waitForFunction(()=>{
+       const root=document.querySelector('.plans-admin');
+       if(!root)return false;
+       const grid=root.querySelector('.plan-grid');
+       const card=grid?.querySelector('.plan-card');
+       const terminalMessage=root.querySelector('.form-error,[role="alert"],.empty-state');
+       const empty=grid&&[...grid.querySelectorAll('p')].some(p=>!p.textContent?.includes('جارٍ تحميل الباقات'));
+       return Boolean(card||terminalMessage||empty);
+      },null,{timeout:25000}).catch(()=>routeDiagnostic('admin plans data remained loading without a card, empty state, or error'));
+      const planRouteDiagnostic=await plansRoot.evaluate(root=>({cardCount:root.querySelectorAll('.plan-grid .plan-card').length,gridText:root.querySelector('.plan-grid')?.innerText?.slice(0,1000)||'',alerts:[...root.querySelectorAll('.form-error,[role="alert"]')].map(node=>node.textContent?.trim())}));
+      if(planRouteDiagnostic.cardCount<1)await routeDiagnostic('admin plans reached a terminal state without an admin-managed card: '+JSON.stringify(planRouteDiagnostic));
+      const routeScreenshot='admin-plans-route-'+viewport.name+'.png';
+      await page.screenshot({path:path.join(out,routeScreenshot),fullPage:false});
+      evidence.push({role:'admin',route:'/admin?tab=plans',title:'Admin-managed plans route',authentication:'authenticated_supabase',viewport:viewport.name,screenshot:routeScreenshot,...planRouteDiagnostic});
+     }else{
+      // A demo session proves presentation only; never claim it proves the edit form.
+      await navigateWithinAuthenticatedApp(page,'/admin?tab=plans');
+      plansRoot=page.locator('.plans-admin');
+      await plansRoot.waitFor({state:'visible',timeout:15000});
+     }
+     if(authenticationModes.admin==='authenticated_supabase'){
       const editButton=plansRoot.locator('.plan-grid .plan-card').first().getByRole('button',{name:/تعديل الباقة|Edit plan/i});
       await editButton.waitFor({state:'visible',timeout:8000});
       await editButton.click();
@@ -235,7 +280,11 @@ for(const viewport of viewports){
 await browser.close();
 if(runtimeErrors.length)throw new Error('Bottom Sheet role matrix runtime errors: '+JSON.stringify(runtimeErrors));
 const authBlocked=Object.values(authenticationModes).some(mode=>mode==='BLOCKED-OWNER');
-const summary={status:'passed',authentication:authBlocked?'BLOCKED-OWNER':'authenticated_supabase',authenticationModes,origin,roles:roles.map(r=>r.key),viewports,evidenceCount:evidence.length,evidence,runtimeErrors,
- constraints:{mobileNavigation:'must remain visible below every sheet; only crowded full-page forms may replace it',desktop:'sheet width is bounded and content scrolls internally',prices:'not changed; remain admin-managed'}};
+const planEditorEvidence=evidence.filter(item=>item.title==='Admin plan editor Bottom Sheet');
+const planEditorProof=authenticationModes.admin==='authenticated_supabase'&&planEditorEvidence.length===viewports.length
+ ? {status:'passed',viewports:planEditorEvidence.map(item=>item.viewport),saveAction:'not invoked'}
+ : {status:'BLOCKED-OWNER',viewports:planEditorEvidence.map(item=>item.viewport),reason:'An authenticated admin editor session and its real editable plan cards were not available; demo presentation is not edit-sheet proof.'};
+const summary={status:authBlocked?'passed_with_owner_blockers':'passed',authentication:authBlocked?'BLOCKED-OWNER':'authenticated_supabase',authenticationModes,origin,roles:roles.map(r=>r.key),viewports,evidenceCount:evidence.length,evidence,planEditorProof,runtimeErrors,
+ constraints:{mobileNavigation:'must remain visible below every sheet; only crowded full-page forms may replace it',desktop:'sheet width is bounded and content scrolls internally',prices:'not changed; remain admin-managed',planEditor:'opened read-only; save action never invoked'}};
 fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
-console.log((authBlocked?'UI PASS / AUTH BLOCKED-OWNER':'PASS authenticated role Bottom Sheet matrix'),JSON.stringify({evidenceCount:evidence.length,authenticationModes,runtimeErrors:0,viewports:viewports.map(v=>v.name)}));
+console.log((authBlocked?'UI PASS / OWNER BLOCKED':'PASS authenticated role Bottom Sheet matrix'),JSON.stringify({evidenceCount:evidence.length,authenticationModes,planEditorProof,runtimeErrors:0,viewports:viewports.map(v=>v.name)}));
