@@ -1,48 +1,44 @@
-# Owner batch: home-hero mascot and independent layered motion
+# Owner batch: internal Wird mascot independent motion
 
-Date: 2026-12-25
+Date: 2026-12-26 update to owner decision effective 2026-12-25 22:55 EET
 Base: `9d7fbaba2e0dc4229ccfa2a3aedf0baa2cbc836a` (PR #383 merge)
 Branch: `feat/wird-mascot-home-layered-motion-2026-12-25`
-Scope: one owner-approved mascot batch, one PR, one writer.
+PR: #384 — internal authenticated application only.
 
-## Inspection findings
+## Controlling owner decision
 
-- The public `HomePage` hero is `.landing-hero > .landing-grid`; its two-column layout, copy, art frame, gradient background, and CTA are existing approved structure. The mascot is not currently rendered in this hero.
-- Existing authenticated role heroes use `WirdRoleHero` and `WirdMascot`; the approved runtime artwork is flattened raster. `INTEGRATION.md` explicitly records that no independently exported arm/scarf/eye/pencil layers were supplied and current motion is whole-image float only.
-- The current hero image assets live under `apps/web/src/assets/mascot/`; inspect the approved original and existing pose sheets before deriving any transparent part layers. Do not use substitute artwork or invent colors/shapes.
-- Existing `WirdMascot` internal loading/empty/error states and Nusuk role shell must remain intact. This batch adds independent movement to the approved character only; it does not redesign those surfaces.
-- Explicit owner instruction in this batch authorizes a mascot overlay in the public home hero only. Keep all other landing content, background, dimensions, copy, CTA, login, pricing, and public brand unchanged.
+At 2026-12-25 22:55 EET, the owner stated: «متغيرش حاجه في اللاندنج بيج سيب التصميم حلو».
+This supersedes the earlier instruction in this work batch that had included a public home-hero mascot overlay. No later owner authorization to touch the public landing page is present in the available record.
 
-## Design and implementation plan
+Therefore PR #384 must not change the public home/landing page in any way. `apps/web/src/App.tsx` has been restored byte-for-byte from `main` at the time of the correction. The public home visual test/workflow step has been removed. The internal mascot component no longer exposes a public-home variant or public positioning styles.
 
-1. Inspect the approved full character and pose sheets at source resolution. Record file dimensions and SHA-256 before editing.
-2. Derive actual transparent layers from the approved artwork, preserving exact silhouette, proportions, linework, and palette. Required independently animated parts: arms/hands, scarf/ribbon, eyes/facial details, Quran cover/pages, and any small accent/features present in the source. Keep a static assembled fallback.
-3. If a required part cannot be isolated cleanly from the supplied source, do not fake motion by moving the complete character or inventing geometry. Document the exact extraction method and source pixels; use carefully masked cut-outs with overlap/underpaint so seams do not appear.
-4. Add the layered character to the existing public home hero as a transparent foreground element with no card, square, panel, or new background. Preserve the existing hero grid and background; position responsively without covering copy or CTA.
-5. Implement short, independent CSS transforms/keyframes for the actual separated parts, coordinated as one calm reading/welcome gesture. Respect `prefers-reduced-motion`; keep a static fallback for unsupported/reduced motion.
-6. Keep current internal role hero, loading, empty, error and achievement usage working; apply the layered character only where it can reuse the approved art without changing layout or behavior.
-7. Add focused source-contract and rendering tests for exact hero placement, no new backing box/background, distinct layer elements/keyframes, responsive fit, accessibility, reduced motion, and unchanged public hero structure.
-8. Extend the existing live visual workflow to capture the home hero at 390px and 1440px, plus internal loading/empty/hero at 390px. Keep production QA read-only.
+## Inspection and implementation
 
-## Files expected to change
+- Existing authenticated student, teacher and admin role heroes use `WirdRoleHero` and `WirdMascot`; loading and empty states already use the same wrapper.
+- Approved artwork: `apps/web/src/assets/mascot/wird-mascot-approved.webp`, 1408 × 1760 px, Git blob `4a376955177da3f31b26e9e6801a1a56879cd10c`.
+- The approved source is flattened. The internal SVG derives transparent source-pixel masks/cut-outs for body, Quran cover, pages, waving arm, pencil arm, scarf tail/front and eyes; no substitute artwork is introduced.
+- Body stays still while seven distinct parts animate independently. Unique SVG IDs prevent collisions; the eye mask isolates the eyes and the silhouette preserves the full feet.
+- Internal student/teacher/admin role heroes and loading/empty/achievement states use the layered component. The approved static error pose remains unchanged.
+- No square/card/backing box is introduced. The SVG stays transparent and is positioned by the existing internal mascot wrapper.
+- `prefers-reduced-motion: reduce` disables every animated layer.
+- Accessible labels follow Arabic/English locale.
 
-- `apps/web/src/App.tsx` — render the mascot in the existing `HomePage` hero without changing its content structure.
-- `apps/web/src/WirdMascot.tsx` / `WirdMascot.css` — route existing internal hero/loading/empty variants through the layered source component with localized accessible labels; preserve the static error fallback.
-- `apps/web/scripts/wird-28-live-mascot-state-matrix.mjs` and `.github/workflows/live-production-role-mushaf.yml` — verify role heroes plus loading/empty/error at 390px and 1440px on candidate preview and exact deployed release.
-- `apps/web/scripts/wird-28-mascot-state-matrix-390.mjs` and `wird-14-28-natural-live-state-audit.mjs` — use the actual rendered layered SVG source in the local 390px fixture and retain the layered asset/layer-count evidence in natural live audits; verify reduced motion disables every animated part.
-- `apps/web/src/assets/mascot/` — transparent part layers derived from the approved original; document source hash and extraction process in `INTEGRATION.md`.
-- `apps/web/src/styles/00-base-and-public.css` — narrowly scoped positioning only; no landing background/structure redesign.
-- focused mascot/identity/visual contract tests and the existing live production workflow for exact 390/1440 captures.
-- this plan, with exact head, test outcomes, deploy SHA, live bundle and screenshot artifact paths.
+## Scope and files
+
+- Public landing page: no changes; no mascot, layout, background, artwork, copy, CTA, or public analytics changes. `apps/web/src/App.tsx` is restored from `main`.
+- Internal implementation: `WirdMascot.tsx`, `WirdMascotLayered.tsx`, `WirdMascotLayered.css`, `WirdMascot.css`.
+- Internal state evidence: `wird-28-live-mascot-state-matrix.mjs`, `wird-28-mascot-state-matrix-390.mjs`, `wird-14-28-natural-live-state-audit.mjs`.
+- Contracts: internal-only scope, exact eight-layer/seven-motion proof, reduced-motion and 390/1440 capture coverage.
+- Workflow: candidate preview and post-deploy live verification capture authenticated internal role heroes and loading/empty/error states only. No public landing capture is scheduled.
 
 ## Acceptance gates
 
-- Approved source art preserved exactly; independent part layers have visible non-zero movement independent of the body.
-- No full-image-only animation as a substitute; no fabricated layer art; no opaque/square backing shape.
-- Public home hero remains the same layout, dimensions, background, text and CTA apart from the transparent mascot.
-- Internal loading/empty/error and role hero states remain correct; Arabic RTL/English LTR and light/dark continue to work.
-- `prefers-reduced-motion` disables all decorative movement.
-- Capture and inspect public home plus internal role heroes/loading/empty/error at 390px and 1440px; no overlap, clipping, layout shift, or contrast/accessibility regression. The WIRD-28 matrix must produce 48 captures (12 role heroes plus 36 state captures) and prove six independent motions with reduced-motion disabled.
-- All required PR checks SUCCESS on one exact final head; no SKIPPED accepted as a pass.
-- After merge, verify Cloudflare deployment source SHA equals merge SHA; verify live home/login and exact JS bundle; inspect live 390px/1440px captures.
-- No production writes, cleanup, schema changes, secrets, pricing changes, or manual Cloudflare deploy. PR #200 remains untouched.
+1. The public landing page source remains byte-for-byte equal to the base `main` version for `apps/web/src/App.tsx`; no landing-only component, CSS, test or workflow remains.
+2. Student, teacher and admin authenticated role heroes use the layered mascot; internal loading and empty states use the same source; error stays static.
+3. Exactly eight source layers are present, seven independently animated; cover motion and visible eye blink are proven; body remains still.
+4. `prefers-reduced-motion` disables every animated part.
+5. Candidate and exact deployed-release evidence cover 12 internal role heroes plus 36 loading/empty/error combinations across 390px and 1440px (48 captures total), with no overlap/clipping/layout shift.
+6. Production verification is strictly read-only: zero writes and zero deletes.
+7. All required checks must be SUCCESS on one exact final head: validate, build ×2, GitGuardian and live-production QA. SKIPPED is not PASS.
+8. Only after exact-head green checks and review may PR #384 merge. Then verify Cloudflare Pages deployed the merge SHA, live readiness/bundle, home/login HTTP 200 (without changing the landing page), and internal 390/1440 evidence. Delete the branch only after merge and deployment verification.
+9. PR #200 remains untouched. No production data cleanup, migrations, secrets, manual deployment or unrelated work.
