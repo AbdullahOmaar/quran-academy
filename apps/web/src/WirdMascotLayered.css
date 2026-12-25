@@ -1,5 +1,6 @@
 .wird-mascot-layered{position:absolute;z-index:2;left:-18px;bottom:-8px;width:clamp(158px,19vw,238px);aspect-ratio:4/5;pointer-events:none}
 .wird-mascot-layered svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 11px rgba(47,39,25,.12))}
+.wird-mascot-layered--student,.wird-mascot-layered--teacher,.wird-mascot-layered--loading,.wird-mascot-layered--empty,.wird-mascot-layered--achievement{position:relative;display:block;left:auto;bottom:auto;width:100%;height:100%;aspect-ratio:auto;pointer-events:none}
 .wird-mascot-layered .wird-mascot-layer{mix-blend-mode:multiply;transform-box:fill-box}
 .wird-mascot-layer--wave{transform-origin:31% 53%;animation:wird-mascot-wave 3.6s ease-in-out infinite}
 .wird-mascot-layer--pencil{transform-origin:73% 57%;animation:wird-mascot-pencil 4.2s ease-in-out infinite}
