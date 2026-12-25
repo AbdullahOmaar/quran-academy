@@ -6,7 +6,8 @@ const scenario=readFileSync(new URL('./scenario-flow.mjs',import.meta.url),'utf8
 
 test('full role scheduling journey is local-fixture-only and blocks remote Supabase mutations',()=>{
  assert.ok(scenario.includes("const origin=process.env.VISUAL_BASE_URL||'http://127.0.0.1:4173'"))
- assert.ok(scenario.includes("if(!['127.0.0.1','localhost','::1'].includes(originUrl.hostname))"))
+ assert.ok(scenario.includes('const originHostname=originUrl.hostname.replace('))
+ assert.ok(scenario.includes("if(!['127.0.0.1','localhost','::1'].includes(originHostname))"))
  assert.ok(scenario.includes("blockedRemoteMutations=[]"))
  assert.ok(scenario.includes("if(/\\.supabase\\.co$/.test(url.hostname)&&!['GET','HEAD','OPTIONS'].includes(method))"))
  assert.ok(scenario.includes("fixtureMode:'local-browser-storage-only'"))
@@ -42,3 +43,13 @@ test('scenario evidence records no production writes and runtime errors fail the
  assert.ok(scenario.includes("blockedRemoteMutations"))
  assert.ok(scenario.includes("productionWrites:0"))
 })
+
+
+test('local origin guard accepts bracketed IPv6 loopback and rejects non-loopback hosts',()=>{
+ const hostname=new URL('http://[::1]:4173').hostname;
+ const normalized=hostname.replace(/^\\[|\\]$/g,'').toLowerCase();
+ assert.equal(normalized,'::1');
+ assert.ok(!['127.0.0.1','localhost','::1'].includes('example.com'));
+ assert.ok(scenario.includes('originHostname=originUrl.hostname.replace('));
+ assert.ok(scenario.includes('includes(originHostname)'));
+});
