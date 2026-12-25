@@ -201,7 +201,7 @@ jobs:
           retention-days: 30
       - name: Capture WIRD-28 authenticated live mascot states after production deployment
         id: wird28_postdeploy_matrix
-        if: always() && github.event_name == 'workflow_run' && steps.batch_mode.outputs.wird28_postdeploy == 'true' && steps.wait_live.outcome == 'success'
+        if: always() && github.event_name == 'workflow_run' && (steps.batch_mode.outputs.wird28_postdeploy == 'true' || steps.batch_mode.outputs.wird_mascot_home == 'true') && steps.wait_live.outcome == 'success'
         run: node scripts/wird-28-live-mascot-state-matrix.mjs
         working-directory: apps/web
         env:
@@ -261,6 +261,14 @@ jobs:
         if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'pull_request'
         run: |
           npm run build
+          node --input-type=module <<'NODE'
+          import { readFileSync, appendFileSync } from 'node:fs'
+          const html = readFileSync('dist/index.html', 'utf8')
+          const match = html.match(/<script\\b[^>]*\\bsrc=(["'])(.*?)\\1/i)
+          if (!match) throw new Error('Candidate preview index.html has no JavaScript bundle.')
+          const bundle = new URL(match[2], 'http://127.0.0.1:4173').pathname
+          appendFileSync(process.env.GITHUB_OUTPUT, 'bundle=' + bundle + '\\n')
+          NODE
           npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/wird-pr-preview.log 2>&1 &
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
@@ -296,6 +304,29 @@ jobs:
         with:
           name: wird-mascot-home-visual-${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
           path: apps/web/artifacts/wird-mascot-home-visual/**
+          if-no-files-found: error
+          retention-days: 30
+      - name: Capture layered internal role heroes, loading and empty states at 390px and 1440px
+        id: wird28_mascot_candidate
+        if: always() && github.event_name == 'pull_request' && steps.wait_live.outcome == 'success' && steps.pr_preview.outcome == 'success' && steps.batch_mode.outputs.wird_mascot_home == 'true'
+        run: node scripts/wird-28-live-mascot-state-matrix.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
+          LIVE_EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha }}
+          LIVE_EXPECTED_BUNDLE: ${{ steps.pr_preview.outputs.bundle }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+      - name: Upload layered internal mascot candidate evidence
+        if: always() && steps.wird28_mascot_candidate.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wird28-layered-mascot-candidate-${{ github.event.pull_request.head.sha }}
+          path: apps/web/artifacts/wird-28-live-mascot-state-matrix/**
           if-no-files-found: error
           retention-days: 30
       - name: Verify WIRD-22 against candidate PR preview without saving
