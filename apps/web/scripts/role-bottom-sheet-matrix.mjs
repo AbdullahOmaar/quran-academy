@@ -183,7 +183,7 @@ for(const viewport of viewports){
        alerts:[...(root?.querySelectorAll('.form-error,[role="alert"]')||[])].map(node=>node.textContent?.trim()),
        runtimeText:document.querySelector('main')?.innerText?.slice(0,1800)||null
       }});
-      fs.writeFileSync(path.join(out,'admin-plan-route-readiness-'+viewport.name+'.json'),JSON.stringify(diagnostic,null,2)+'\\n');
+      fs.writeFileSync(path.join(out,'admin-plan-route-readiness-'+viewport.name+'.json'),JSON.stringify(diagnostic,null,2)+'\n');
       await page.screenshot({path:path.join(out,'admin-plan-route-readiness-'+viewport.name+'.png'),fullPage:false});
       throw new Error('Admin plans route did not reach a terminal data state at '+viewport.name+': '+JSON.stringify(diagnostic)+'; '+error.message);
      });
