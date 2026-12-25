@@ -174,6 +174,38 @@ function assertStateRequestEvidence(state,ledger){
  if(state==='empty'&&!ledger.readOnlyRpcCalls.includes(directoryRpc))throw new Error(ledger.role+'/'+ledger.theme+'/'+state+' state was not backed by the allowlisted read-only workspace RPC.')
  if(state==='error'&&(!ledger.readOnlyRpcCalls.includes(directoryRpc)||!String(ledger.injectedFault||'').includes('HTTP 503')))throw new Error(ledger.role+'/'+ledger.theme+'/'+state+' state did not observe the injected read-only HTTP 503.')
 }
+async function captureRoleHero(page,role,theme,viewport){
+ const layered=page.locator('.wird-role-hero .wird-mascot-layered')
+ await layered.waitFor({state:'visible',timeout:30000})
+ const wrapper=page.locator('.wird-role-hero [data-wird-mascot]').first()
+ const label=await wrapper.getAttribute('aria-label')
+ if(!label)throw new Error(role+' role hero mascot has no localized accessible label.')
+ const details=await layered.evaluate(element=>{
+  const images=[...element.querySelectorAll('image')]
+  const rect=element.getBoundingClientRect()
+  const animations=images.map(node=>getComputedStyle(node).animationName)
+  return {asset:images[0]?.getAttribute('href')||images[0]?.getAttribute('xlink:href')||null,layerCount:images.length,animatedLayers:animations.filter(name=>name!=='none').length,width:Math.round(rect.width),height:Math.round(rect.height),before:Object.fromEntries(['wave','pencil','scarf-tail','scarf-front','eyes','pages'].map(part=>[part,getComputedStyle(element.querySelector('.wird-mascot-layer--'+part)).transform]))}
+ })
+ if(!details.asset||details.layerCount!==7||details.animatedLayers!==6||details.width<=0||details.height<=0)throw new Error(role+' role hero is missing independently animated approved source layers: '+JSON.stringify(details))
+ const assetResponse=await page.request.get(new URL(details.asset,origin).href)
+ if(!assetResponse.ok())throw new Error('Role hero mascot source returned HTTP '+assetResponse.status())
+ await page.waitForTimeout(950)
+ const after=await layered.evaluate(element=>Object.fromEntries(['wave','pencil','scarf-tail','scarf-front','eyes','pages'].map(part=>[part,getComputedStyle(element.querySelector('.wird-mascot-layer--'+part)).transform])))
+ const movedParts=Object.keys(after).filter(part=>after[part]!==details.before[part])
+ if(movedParts.length<4)throw new Error(role+' role hero parts did not move independently: '+JSON.stringify({before:details.before,after,movedParts}))
+ const filename=role+'-'+theme+'-hero-'+viewport.key+'.png'
+ const buffer=await page.screenshot({fullPage:false})
+ await fs.writeFile(path.join(output,filename),buffer)
+ const reduced=await page.emulateMedia({reducedMotion:'reduce'}).then(async()=>{
+  await page.waitForTimeout(80)
+  return layered.locator('image').evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).animationName))
+ })
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ if(reduced.some(name=>name!=='none'))throw new Error(role+' role hero ignored prefers-reduced-motion: '+JSON.stringify(reduced))
+ const result={role,theme,state:'role-hero',viewport:{width:viewport.width,height:viewport.height},route:new URL(page.url()).pathname,mascot:{label,...details,assetHttpStatus:assetResponse.status(),movedParts,reducedMotionAnimations:reduced},screenshot:filename,screenshotSha256:digest(buffer)}
+ results.push(result)
+ await fs.writeFile(path.join(output,role+'-'+theme+'-hero-'+viewport.key+'.json'),JSON.stringify(result,null,2)+'\n')
+}
 async function captureState(page,role,state,theme,viewport,ledger){
  page.on('pageerror',error=>globalErrors.push({role,state,message:safeErrorText(error.message)}))
  try{
@@ -197,12 +229,21 @@ async function captureState(page,role,state,theme,viewport,ledger){
   const label=await mascot.getAttribute('aria-label')
   if(!label)throw new Error(role+'/'+state+' mascot has no accessible aria-label.')
   const asset=await mascot.evaluate(element=>{
+   const layered=element.querySelector('.wird-mascot-layered')
+   const target=layered||element
+   const rect=target.getBoundingClientRect()
+   if(layered){
+    const images=[...layered.querySelectorAll('image')]
+    const source=images[0]?.getAttribute('href')||images[0]?.getAttribute('xlink:href')||null
+    const animations=images.map(node=>getComputedStyle(node).animationName)
+    return {background:'approved artwork split into independently animated SVG masks',asset:source,width:Math.round(rect.width),height:Math.round(rect.height),layerCount:images.length,animatedLayers:animations.filter(name=>name!=='none').length}
+   }
    const background=getComputedStyle(element).backgroundImage
    const match=background.match(/url\(["']?(.*?)["']?\)/)
-   const rect=element.getBoundingClientRect()
-   return {background,asset:match?.[1]||null,width:Math.round(rect.width),height:Math.round(rect.height)}
+   return {background,asset:match?.[1]||null,width:Math.round(rect.width),height:Math.round(rect.height),layerCount:0,animatedLayers:0}
   })
   if(!asset.asset||asset.width<=0||asset.height<=0)throw new Error(role+'/'+state+' mascot asset or visible geometry is missing: '+JSON.stringify(asset))
+  if(['loading','empty'].includes(state)&&(asset.layerCount!==7||asset.animatedLayers!==6))throw new Error(role+'/'+state+' must use the seven approved SVG source layers and six independent motions: '+JSON.stringify(asset))
   const assetUrl=new URL(asset.asset,origin).href
   const assetResponse=await page.request.get(assetUrl)
   if(!assetResponse.ok())throw new Error('Mascot asset failed HTTP '+assetResponse.status()+': '+assetUrl)
@@ -246,6 +287,7 @@ try{
       await page.route('**/*',routeHandler(page,state,ledger))
       await login(page,role)
       await ensureTheme(page,theme)
+      if(state==='loading')await captureRoleHero(page,role,theme,viewport)
       await captureState(page,role,state,theme,viewport,ledger)
      }finally{
       ledger.release?.()
@@ -257,8 +299,8 @@ try{
   }
  }
  if(globalErrors.length)throw new Error('Browser page errors during evidence capture: '+JSON.stringify(globalErrors))
- const summary={status:'passed',item:28,classification:'live-production-code-with-client-side-read-only-fault-injection; not natural backend data and not owner approval',production:fingerprint,roles,themes,states,viewports,visualCaptures:results.length,combinations:results.length,productionWrites:0,productionDeletes:0,readOnlyRpcCalls:allReadOnlyRpcCalls,blockedMutations:allBlockedMutations,pageErrors:globalErrors,results}
- if(results.length!==36)throw new Error('Expected exactly 36 captures, got '+results.length)
+ const summary={status:'passed',item:28,classification:'live-production-code-with-client-side-read-only-fault-injection; not natural backend data and not owner approval',production:fingerprint,roles,themes,states:['role-hero',...states],viewports,visualCaptures:results.length,combinations:results.length,productionWrites:0,productionDeletes:0,readOnlyRpcCalls:allReadOnlyRpcCalls,blockedMutations:allBlockedMutations,pageErrors:globalErrors,results}
+ if(results.length!==48)throw new Error('Expected exactly 48 captures including 12 role heroes, got '+results.length)
  if(allBlockedMutations.length)throw new Error('Mutation guard blocked one or more production writes.')
  const checksumManifest=results.map(result=>result.screenshotSha256+'  '+result.screenshot).join('\n')+'\n'
  await fs.writeFile(path.join(output,'SHA256SUMS'),checksumManifest)
