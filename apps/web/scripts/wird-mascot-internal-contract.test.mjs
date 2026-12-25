@@ -12,7 +12,6 @@ const css = read('../src/WirdMascot.css')
 const layered = read('../src/WirdMascotLayered.tsx')
 const layeredCss = read('../src/WirdMascotLayered.css')
 const liveMatrix = read('./wird-28-live-mascot-state-matrix.mjs')
-const homeMatrix = read('./wird-mascot-home-visual.mjs')
 const workflow = read('../../../.github/workflows/live-production-role-mushaf.yml')
 const nusukTheme = read('../public/internal-nusuk-theme.css')
 
@@ -24,7 +23,7 @@ function section(source, start, end) {
   return source.slice(from, to)
 }
 
-test('approved mascot appears in the public hero and all three internal role home heroes', () => {
+test('approved mascot appears only in the three authenticated internal role heroes', () => {
   const student = section(app, 'function StudentPage(', 'function ClassRow(')
   const teacher = section(app, 'function TeacherPage(', 'function StudentRow(')
   const admin = section(app, 'function AdminPage(', 'function useAcademyInvoices(')
@@ -32,8 +31,8 @@ test('approved mascot appears in the public hero and all three internal role hom
   assert.ok(student.includes('<WirdRoleHero role="student"/>'))
   assert.ok(teacher.includes('<WirdRoleHero role="teacher"/>'))
   assert.ok(admin.includes('<WirdRoleHero role="admin"/>'))
-  assert.ok(publicHome.includes('<WirdMascotLayered/>'), 'the transparent layered character is present in the existing public home hero')
-  assert.doesNotMatch(publicHome, /<WirdMascot variant=|<WirdRoleHero/)
+  assert.doesNotMatch(publicHome, /WirdMascotLayered|WirdMascot variant=/, 'public landing hero remains unchanged')
+  assert.doesNotMatch(app.slice(0, app.indexOf('type ProfileSocialPost')), /WirdMascotLayered/, 'the public shell does not import the internal mascot')
   assert.ok(roleHero.includes("admin?'achievement':role"))
   assert.ok(roleHero.includes("english?'Every Wird begins with one step'"))
   assert.ok(roleHero.includes("english?'Your guidance makes a difference'") && roleHero.includes("english?'A clear view of every learning journey'"))
@@ -118,42 +117,16 @@ test('the existing Nusk-derived bottom bar and Bottom Sheet source contracts rem
   assert.ok(app.includes('دخول سريع كـ الأدمن'))
 })
 
-test('public hero mascot uses independent source-image layers without a backing box', () => {
-  const layered = read('../src/WirdMascotLayered.tsx')
-  const layeredCss = read('../src/WirdMascotLayered.css')
-  const appHome = section(app, 'function HomePage()', 'function PublicServices(')
-  assert.ok(layered.includes("'./assets/mascot/wird-mascot-approved.webp'"))
-  assert.ok(layered.includes("import { useId } from 'react'") && layered.includes("const id=useId().replace(/:/g,'')"),'each mascot instance must scope its SVG mask and clipPath ids')
-  assert.ok(layered.includes('C540 1665 590 1670 620 1645') && layered.includes('L840 1660 L650 1660'),'the silhouette must retain the full approved feet')
-  assert.ok(layered.includes('M520 785 C550 745 625 740 680 780') && !layered.includes('L900 915 C850 960'),'the blink mask must isolate the eyes, not the full face')
-  assert.ok(layered.includes('aria-hidden="true"') && !layered.includes('role="img"'), 'the decorative mascot must not announce an untranslated accessible name')
-  assert.ok(layered.includes("viewBox={home?'0 0 1408 1760':'154 430 992 1240'}"))
-  for (const part of ['body','cover','wave','pencil','scarf-tail','scarf-front','eyes','pages']) {
-    assert.ok(layered.includes('wird-mascot-layer--' + part), 'Missing independently addressable artwork layer: ' + part)
-  }
-  for (const animation of ['wird-mascot-cover','wird-mascot-wave','wird-mascot-pencil','wird-mascot-scarf-tail','wird-mascot-scarf-front','wird-mascot-blink','wird-mascot-pages']) {
-    assert.ok(layeredCss.includes('@keyframes ' + animation), 'Missing independent motion: ' + animation)
-  }
-  assert.ok(layered.includes('clipPath=') && layered.includes('mask='), 'Part layers must be masked cut-outs of the approved source image')
-  assert.ok(layeredCss.includes('@media(prefers-reduced-motion:reduce)'))
-  assert.ok(layeredCss.includes('animation:none!important'))
-  assert.ok(layeredCss.includes('pointer-events:none'))
-  assert.ok(!layeredCss.includes('background:') && !layeredCss.includes('background-color:') && !layeredCss.includes('border-radius:'))
-  assert.ok(appHome.includes('<div className="landing-art">') && appHome.includes('<WirdMascotLayered/>') && appHome.includes('<div className="art-frame">'))
-  assert.ok(appHome.indexOf('<div className="art-frame">') < appHome.indexOf('<WirdMascotLayered/>') && appHome.indexOf('<WirdMascotLayered/>') < appHome.indexOf('<div className="art-note">'))
-})
 
 test('internal role heroes, loading and empty states use independently animated source layers',()=>{
   assert.ok(mascot.includes("import { readLanguage } from './i18n'"),'internal mascot accessible labels must follow the selected locale')
   assert.ok(mascot.includes("variant==='error'?null:<WirdMascotLayered variant={variant}/>"))
-  assert.ok(layered.includes("home?'0 0 1408 1760':'154 430 992 1240'"))
+  assert.ok(layered.includes('viewBox="154 430 992 1240"'))
   for(const variant of ['student','teacher','loading','empty','achievement']) assert.ok(layered.includes("'"+variant+"'"), 'Missing internal layered variant '+variant)
   assert.ok(layeredCss.includes('.wird-mascot-layered--student,.wird-mascot-layered--teacher,.wird-mascot-layered--loading,.wird-mascot-layered--empty,.wird-mascot-layered--achievement'))
   assert.ok(liveMatrix.includes('captureRoleHero(page,role,theme,viewport)'))
   assert.ok(liveMatrix.includes('asset.layerCount!==8||asset.animatedLayers!==7'))
   assert.ok(liveMatrix.includes('details.layerCount!==8||details.animatedLayers!==7'),'role-hero gate must use the same eight-layer count as loading/empty')
   assert.ok(liveMatrix.includes('results.length!==48'))
-  assert.ok(homeMatrix.includes("movedParts.includes('cover')") && homeMatrix.includes("animationName === 'wird-mascot-blink'") && homeMatrix.includes('blinkScale > .5'),'home visual gate must prove cover motion and a visible blink')
-  assert.ok(homeMatrix.includes('record_public_home_event') && homeMatrix.includes('blockedPublicEvents') && homeMatrix.includes('productionWrites:0'),'home visual QA must block public analytics writes during live capture')
   assert.ok(liveMatrix.includes("movedParts.includes('cover')") && liveMatrix.includes("animationName==='wird-mascot-blink'") && liveMatrix.includes('blinkScale>.5'),'internal role hero gate must prove cover motion and a visible blink')
 })
