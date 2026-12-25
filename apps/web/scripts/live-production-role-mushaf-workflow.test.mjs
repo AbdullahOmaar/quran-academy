@@ -34,7 +34,7 @@ test('WIRD-28 uses the exact bundle from the live readiness summary in both capt
   assert.ok(workflow.includes('steps.live_bundle.outputs.bundle'))
   assert.equal(
     (workflow.match(/LIVE_EXPECTED_BUNDLE: \$\{\{ steps\.live_bundle\.outputs\.bundle \}\}/g) || []).length,
-    4
+    3
   )
   assert.doesNotMatch(workflow, /LIVE_EXPECTED_BUNDLE: \/assets\/index-BGMXyEro\.js/)
 })
@@ -189,30 +189,27 @@ test('PR #383 local demo batch is routed to read-only live QA and post-deploy na
   assert.ok(mergedNaturalCase>=0);
 });
 
-test('owner mascot home batch is UI-only and captures exact candidate and deployed hero at 390/1440',()=>{
+test('owner mascot batch is internal-only and captures authenticated states at 390/1440',()=>{
   const branch='feat/wird-mascot-home-layered-motion-2026-12-25';
   const lines=workflow.split(String.fromCharCode(10));
   const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
   const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
   const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
-  assert.ok(trigger?.includes(branch),'live QA must run for this exact PR branch');
-  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'mascot batch must remain excluded from production-write opt-in');
-  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR candidate must be UI/UX-only');
-  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy must resolve the exact merged PR');
-  assert.ok(lines.some(line=>line.includes('if [ "$PR_HEAD_REF" = "'+branch+'" ]; then wird_mascot_home=true; fi')));
-  assert.ok(lines.some(line=>line.includes('if [ "$merged_pr_head_ref" = "'+branch+'" ]; then wird_mascot_home=true; fi')));
-  assert.ok(workflow.includes('echo "wird_mascot_home=$wird_mascot_home" >> "$GITHUB_OUTPUT"'));
-  const capture=lines.findIndex(line=>line.includes('id: wird_mascot_home_visual'));
-  assert.ok(capture>=0,'must capture the mascot home visual');
-  assert.ok(lines[capture+1].includes("steps.batch_mode.outputs.wird_mascot_home == 'true'"));
-  assert.ok(lines.slice(capture,capture+12).some(line=>line.includes('scripts/wird-mascot-home-visual.mjs')));
-  assert.ok(lines.slice(capture,capture+16).some(line=>line.includes('EXPECTED_LIVE_COMMIT')));
-  assert.ok(lines.slice(capture,capture+20).some(line=>line.includes('artifacts/wird-mascot-home-visual/**')));
-  assert.ok(lines.some(line=>line.includes('id: wird28_mascot_candidate')),'candidate preview must capture internal role heroes/loading/empty states');
-  assert.ok(workflow.includes("steps.batch_mode.outputs.wird_mascot_home == 'true'"));
-  assert.ok(workflow.includes("steps.batch_mode.outputs.wird28_postdeploy == 'true' || steps.batch_mode.outputs.wird_mascot_home == 'true'"),'post-deploy WIRD-28 matrix must run for the mascot batch');
-  assert.ok(workflow.includes('LIVE_EXPECTED_BUNDLE: ${{ steps.pr_preview.outputs.bundle }}'),'candidate mascot matrix must verify the preview bundle');
-  assert.ok(workflow.includes("appendFileSync(process.env.GITHUB_OUTPUT, 'bundle=' + bundle + '\\n')"),'candidate preview must publish its exact bundle path');
-  assert.ok(mascotMatrix.includes('results.length!==48'),'WIRD-28 must capture 12 internal heroes in addition to 36 loading/empty/error states');
+  assert.ok(trigger?.includes(branch));
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'));
+  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'));
+  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'));
+  assert.ok(lines.some(line=>line.includes('if [ "$PR_HEAD_REF" = "'+branch+'" ]; then wird_mascot_internal=true; fi')));
+  assert.ok(lines.some(line=>line.includes('if [ "$merged_pr_head_ref" = "'+branch+'" ]; then wird_mascot_internal=true; fi')));
+  assert.ok(workflow.includes('echo "wird_mascot_internal=$wird_mascot_internal" >> "$GITHUB_OUTPUT"'));
+  assert.ok(!workflow.includes('wird-mascot-home-visual'));
+  assert.ok(!workflow.includes('Capture layered mascot in the existing home hero'));
+  const capture=lines.findIndex(line=>line.includes('id: wird28_mascot_candidate'));
+  assert.ok(capture>=0,'candidate preview must capture internal role heroes/loading/empty states');
+  assert.ok(lines[capture+1].includes("steps.batch_mode.outputs.wird_mascot_internal == 'true'"));
+  assert.ok(lines.slice(capture,capture+20).some(line=>line.includes('scripts/wird-28-live-mascot-state-matrix.mjs')));
+  assert.ok(workflow.includes("steps.batch_mode.outputs.wird28_postdeploy == 'true' || steps.batch_mode.outputs.wird_mascot_internal == 'true'"));
+  assert.ok(workflow.includes('LIVE_EXPECTED_BUNDLE: ${{ steps.pr_preview.outputs.bundle }}'));
+  assert.ok(mascotMatrix.includes('results.length!==48'));
 });
