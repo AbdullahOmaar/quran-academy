@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback, lazy, Suspense, type ReactNod
 import { createPortal } from 'react-dom'
 import { WirdMushafLoader, WirdMushafMark } from './WirdMushafMark'
 import { WirdMascot } from './WirdMascotSlot'
-import WirdMascotLayered from './WirdMascotLayered'
+
 import WirdRoleHero from './WirdRoleHero'
 import WirdEmpty from './WirdEmpty'
 const ProfileAcademicPanel=lazy(()=>import('./components/ProfileAcademicPanel'))
@@ -51,6 +51,8 @@ const roleNavigationIcons:Record<RoleNavigationIcon,typeof LayoutDashboard>={
  placement:ClipboardCheck,homeMetrics:FileDown,groups:Users,sessions:CalendarClock,records:ClipboardList,
  notifications:BellRing,reports:FileDown
 }
+
+const WirdMascotLayered = lazy(() => import('./WirdMascotLayered'))
 
 type ProfileSocialPost={id:string;body:string;createdAt:string;isPublished?:boolean}
 type ProfileSocialVideo={id:string;title:string;url:string;isPublished?:boolean}
@@ -130,7 +132,7 @@ function HomePage(){
      </div>
      <div className="landing-art">
       <div className="art-frame"><div className="art-glow"/><div className="quran-stand"><BookOpen size={105} strokeWidth={1}/></div><div className="art-verse">وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</div><span className="art-deco deco-a">۞</span><span className="art-deco deco-b">✧</span></div>
-      <WirdMascotLayered/>
+      <Suspense fallback={null}><WirdMascotLayered/></Suspense>
       <div className="art-note"><span><BookMarked size={21}/></span><div><b>{t('public.artTitle')}</b><small>{t('public.artSubtitle')}</small></div></div>
      </div>
     </div>
