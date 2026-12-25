@@ -17,7 +17,8 @@ test('post-deploy classification resolves the exact merged PR from the deployed 
     '[ "$merged_pr_merge_sha" = "$DEPLOYED_HEAD_SHA" ]',
     'wird22_readonly=true',
     'wird28_postdeploy=true',
-    'ui_ux_only=true'
+    'ui_ux_only=true',
+    'Expected WIRD-22/WIRD-28 post-deploy proofs were not enabled for this merged batch'
   ]) {
     assert.ok(workflow.includes(marker), 'missing workflow contract: ' + marker)
   }
