@@ -96,17 +96,20 @@ test('student receives the administration response on a postponement request',()
 
 
 test('teacher weekly availability is persisted through authenticated RLS-scoped rows',()=>{
-  assert.match(availability,/async function getTeacherAvailabilityContext\(expectedTeacherId: string\)/);
-  assert.match(availability,/membership\.role !== 'teacher'/);
+  assert.match(availability,/async function getTeacherAvailabilityContext\(\)/);
+  assert.match(availability,/result\.data\.role !== 'teacher'/);
+  assert.doesNotMatch(availability,/expectedTeacherId/,'legacy user.id must not be compared with the membership-resolved teachers.id');
+  assert.match(availability,/\.eq\('membership_id', membership\.id\)/);
   assert.match(availability,/from\('teacher_availability'\)/);
   assert.ok(availability.includes('/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(slot.startsLocal)'),'time input validation accepts real HH:mm values in the availability persistence module');
   assert.match(availability,/upsert\(rows, \{ onConflict: 'academy_id,teacher_id,weekday,starts_local,ends_local' \}\)/);
   assert.match(availability,/availability windows overlap|overlap on the same day/i);
   assert.match(availability,/Add at least one availability window/);
-  assert.ok(app.includes('function TeacherAvailabilityEditor({teacherId,enabled}:{teacherId:string;enabled:boolean})'));
-  assert.ok(app.includes('<TeacherAvailabilityEditor teacherId={user.id} enabled={Boolean(user.authUserId)&&isAcademyAuthConfigured()}/>'));
+  assert.ok(app.includes('function TeacherAvailabilityEditor({enabled}:{enabled:boolean})'));
+  assert.ok(app.includes('<TeacherAvailabilityEditor enabled={Boolean(user.authUserId)&&isAcademyAuthConfigured()}/>'));
+  assert.doesNotMatch(app,/TeacherAvailabilityEditor teacherId=\{user\.id\}/,'legacy UI person ID must not be passed into availability identity resolution');
   assert.ok(app.includes('teacher-availability-page')&&app.includes("tab==='availability'")&&!app.includes('teacher-availability-disclosure'),'crowded weekly availability uses its dedicated page instead of a Bottom Sheet');
-  assert.ok(app.includes('loadAcademyTeacherAvailability(teacherId)')&&app.includes('saveAcademyTeacherAvailability(teacherId,slots)'));
+  assert.ok(app.includes('loadAcademyTeacherAvailability()')&&app.includes('saveAcademyTeacherAvailability(slots)'));
 });
 
 

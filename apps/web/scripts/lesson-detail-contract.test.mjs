@@ -226,7 +226,10 @@ test('live production proof runs authenticated evidence against the deployed bas
   assert.ok(liveProofWorkflow.includes('LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev'));
   assert.ok(liveProofWorkflow.includes('VISUAL_BASE_URL: https://wirdacademy.pages.dev'));
   assert.doesNotMatch(liveProofWorkflow,/LIVE_VISUAL_BASE_URL: \$\{\{/);
-  assert.doesNotMatch(liveProofWorkflow,/if:.*steps\.pr_preview\.outcome/);
+  const productionReadinessStart=liveProofWorkflow.indexOf('name: Wait for exact production commit and bundle, capture home and login');
+  const productionReadinessEnd=liveProofWorkflow.indexOf('name: Syntax-check WIRD-22 read-only teacher availability probe');
+  const productionReadiness=liveProofWorkflow.slice(productionReadinessStart,productionReadinessEnd);
+  assert.doesNotMatch(productionReadiness,/steps\.pr_preview\.outcome/,'the production baseline gate must not depend on the later PR preview');
   assert.ok(liveProofWorkflow.includes('cancel-in-progress: false'));
   assert.ok(liveProofWorkflow.includes('VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co'));
   assert.match(liveProofWorkflow,/id: public_plans_cache[\s\S]*?VITE_SUPABASE_PUBLISHABLE_KEY:/);
@@ -370,4 +373,116 @@ test('teacher calendar is navigation-only and session actions have one canonical
  assert.match(calendar,/to=\{\`\/teacher\/session\/\$\{s\.id\}\`\}/);
  assert.doesNotMatch(calendar,/TeacherQuickActions|quick-start-btn|setSessions\(rows=>rows\.map/);
  assert.equal((app.match(/<TeacherQuickActions actor=\{user\}/g)||[]).length,1);
+});
+
+
+const teacherAvailability=readFileSync(new URL('../src/lib/teacher-availability.ts',import.meta.url),'utf8');
+test('teacher availability waits for the restored Supabase SDK session before private reads',()=>{
+ assert.match(teacherAvailability,/import \{ getClient, readConfig, localized, waitForAcademyAuthSession \} from '\.\/sync'/);
+ const context=teacherAvailability.slice(teacherAvailability.indexOf('async function getTeacherAvailabilityContext'),teacherAvailability.indexOf('export async function loadAcademyTeacherAvailability'));
+ assert.ok(context.includes("await traceTeacherAvailabilityStage('sdk-session', () => waitForAcademyAuthSession())"),'availability context must trace and await SDK session restoration');
+ assert.ok(context.indexOf("await traceTeacherAvailabilityStage('sdk-session'")<context.indexOf("traceTeacherAvailabilityStage('auth-get-user'"),'session restoration must precede getUser and the private table reads');
+});
+
+test('WIRD-22 SDK stage diagnostics cover every read-only boundary and are persisted in the artifact',()=>{
+ const stages=['sdk-session','auth-get-user','membership-read','teacher-profile-read','availability-read'];
+ for(const stage of stages) assert.ok(teacherAvailability.includes("'"+stage+"'"),'missing SDK diagnostic stage '+stage);
+ assert.ok(teacherAvailability.includes('wird22:teacher-availability-stage'));
+ assert.ok(!teacherAvailability.includes('expectedTeacherId'),'availability profile resolution must not depend on the legacy UI person ID');
+ assert.match(teacherAvailability,/\.eq\('membership_id', membership\.id\)/,'teacher profile must be resolved from the authenticated active teacher membership');
+ assert.match(teacherAvailability,/\.select\('id'\)/,'teacher identity lookup must not depend on the optional teachers.timezone column');
+ assert.match(teacherAvailability,/from\('academies'\)\.select\('timezone'\)/,'availability timezone must fall back to the academy timezone, then Africa/Cairo');
+ assert.ok(teacherAvailability.includes("'academy-timezone-read'"));
+ assert.match(teacherAvailability,/\.eq\('academy_id', config\.academyId\)/,'teacher profile lookup remains academy-scoped');
+ assert.match(teacherAvailability,/export async function loadAcademyTeacherAvailability\(\)/,'availability reads must resolve the canonical teacher ID from membership');
+ assert.match(teacherAvailability,/export async function saveAcademyTeacherAvailability\(input:/,'availability writes must use the same canonical identity source');
+ assert.ok(teacherAvailability.includes("status: 'started'"));
+ assert.ok(teacherAvailability.includes("status: 'succeeded'"));
+ assert.ok(teacherAvailability.includes("status: 'failed'"));
+ assert.ok(availabilityProof.includes('sdkStages:[]'));
+ assert.ok(availabilityProof.includes("window.addEventListener('wird22:teacher-availability-stage'"));
+ assert.ok(availabilityProof.includes('window.__wird22TeacherAvailabilityStages.push'));
+ assert.ok(availabilityProof.includes('evidence.sdkStages=await page.evaluate'));
+});
+
+const availabilityProof=readFileSync(new URL('./teacher-availability-live-readonly.mjs',import.meta.url),'utf8');
+const wird17Proof=readFileSync(new URL('./wird-17-live-quick-access-capture.mjs',import.meta.url),'utf8');
+test('WIRD-22 teacher availability proof is authenticated and strictly read-only',()=>{
+ assert.match(availabilityProof,/LIVE_DEMO_TEACHER_EMAIL/);
+ assert.match(availabilityProof,/LIVE_DEMO_ACADEMY_ID/);
+ assert.match(availabilityProof,/academy_memberships/);
+ assert.match(availabilityProof,/profiles/);
+ assert.match(availabilityProof,/teachers/);
+ assert.match(availabilityProof,/Accept-Profile/);
+ assert.match(availabilityProof,/method:'GET'/);
+ assert.match(availabilityProof,/linked_teacher_account_verified/);
+ assert.match(availabilityProof,/authSessionPersistence/);
+
+ assert.match(availabilityProof,/CF_PAGES_COMMIT_SHA/);
+ assert.match(availabilityProof,/pathname\.endsWith\('\/teacher_availability'\)/);
+ assert.match(availabilityProof,/localDraftChanged:true/);
+ assert.match(availabilityProof,/routeRemountRestoredBaseline:true/);
+ assert.match(availabilityProof,/waitForAvailability\(\{requireFreshRead:false\}\)/);
+ assert.match(availabilityProof,/page\.waitForResponse/);
+ assert.match(availabilityProof,/supabaseAvailabilityRequests/);
+ assert.match(availabilityProof,/supabaseAvailabilityResponses/);
+ assert.match(availabilityProof,/pathname\.endsWith\('\/teacher_availability'\)/);
+
+ assert.ok(availabilityProof.indexOf('const beforeReadCount=availabilityReads.length;') < availabilityProof.indexOf("await page.locator('.teacher-availability-link').click()"));
+
+
+ assert.match(availabilityProof,/navigateWithinAuthenticatedApp/);
+ assert.doesNotMatch(availabilityProof,/page\.reload\(/);
+ assert.doesNotMatch(availabilityProof,/page\.goto\(origin\+'\/teacher'/);
+
+ assert.match(availabilityProof,/writeRequests\.length/);
+ assert.match(availabilityProof,/writeCount=0/);
+ assert.match(availabilityProof,/owner_blocked_missing_linked_teacher_account/);
+ assert.ok(availabilityProof.includes('evidence.authenticatedIdentityMatched=true'));
+ assert.match(availabilityProof,/teacherRouteAuthorized:false/);
+ assert.match(availabilityProof,/loginRedirect:true/);
+ assert.ok(availabilityProof.includes("const routePath=new URL(page.url()).pathname"));
+ assert.ok(availabilityProof.includes("if(routePath==='/login'&&loginVisible)"));
+ assert.match(availabilityProof,/no complete active teacher membership\/profile/);
+ assert.match(availabilityProof,/postAuthRouteRedirectedToLogin/);
+ assert.match(availabilityProof,/\.teacher-availability-coming-soon/);
+ assert.match(availabilityProof,/!\['GET','HEAD','OPTIONS'\]\.includes\(method\)/);
+ assert.ok(availabilityProof.includes('evidence.writeRequests.push'));
+ const previewBuildIndex=liveProofWorkflow.indexOf('name: Build PR preview for candidate live role proofs');
+ const candidateWird22Index=liveProofWorkflow.indexOf('name: Verify WIRD-22 against candidate PR preview without saving');
+ const postDeployWird22Index=liveProofWorkflow.indexOf('name: Capture WIRD-22 read-only teacher availability after production deployment');
+ assert.ok(previewBuildIndex>=0&&candidateWird22Index>previewBuildIndex,'pre-merge WIRD-22 must run after the PR preview is built');
+ const postDeployWird22End=liveProofWorkflow.indexOf('name: Upload post-deploy WIRD-22 read-only teacher availability evidence',postDeployWird22Index);
+ const postDeployWird22=liveProofWorkflow.slice(postDeployWird22Index,postDeployWird22End);
+ assert.ok(postDeployWird22Index>=0&&postDeployWird22End>postDeployWird22Index,'the production WIRD-22 check remains a separate post-deploy proof');
+ assert.match(postDeployWird22,/github\.event_name == 'workflow_run'/);
+ assert.match(postDeployWird22,/CF_PAGES_COMMIT_SHA: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
+ const candidateWird22End=liveProofWorkflow.indexOf('name: Upload WIRD-22 candidate preview evidence',candidateWird22Index);
+ const candidateWird22=liveProofWorkflow.slice(candidateWird22Index,candidateWird22End);
+ assert.match(candidateWird22,/LIVE_VISUAL_BASE_URL: http:\/\/127\.0\.0\.1:4173/);
+ assert.match(candidateWird22,/CF_PAGES_COMMIT_SHA: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/);
+ assert.match(candidateWird22,/LIVE_DEMO_TEACHER_EMAIL/);
+ assert.match(candidateWird22,/teacher-availability-live-readonly\.mjs/);
+ assert.ok(!availabilityProof.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
+ assert.ok(!availabilityProof.includes("await page.locator('button[type=submit]').click"));
+});
+
+
+test('WIRD-17 quick-access capture is read-only and keeps the missing real session as BLOCKED-OWNER',()=>{
+ assert.match(wird17Proof,/status: 'BLOCKED-OWNER'/);
+ assert.match(wird17Proof,/visibleRealSessionRows: 0/);
+ assert.match(wird17Proof,/visibleDemoSessionRows: rows\.length/);
+ assert.match(wird17Proof,/waitingStateObservedInDemoOnly: waitingStateVisible/);
+ assert.match(wird17Proof,/owner-assigned planned\/upcoming teacher session is required/);
+ assert.match(wird17Proof,/productionWrites: mutatingRequests\.length/);
+ assert.match(wird17Proof,/pathname === '\/rest\/v1\/rpc\/academy_visible_people'/);
+ assert.match(wird17Proof,/readOnlyRpcCalls/);
+
+ assert.match(wird17Proof,/!\['GET', 'HEAD', 'OPTIONS'\]\.includes\(method\)/);
+ assert.match(wird17Proof,/no session or meeting URL was created/);
+ assert.match(wird17Proof,/detailUrl\.pathname\.replace/);
+ assert.match(wird17Proof,/visibleSessionIdsRedacted: true/);
+ assert.doesNotMatch(wird17Proof,/visibleSessionIds: rows\.map/);
+
+ assert.doesNotMatch(wird17Proof,/LIVE_DEMO_ALLOW_PRODUCTION_WRITES/);
 });

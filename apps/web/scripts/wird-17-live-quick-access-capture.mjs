@@ -10,13 +10,19 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
 const runtimeErrors = [];
 const mutatingRequests = [];
+const readOnlyRpcCalls = [];
 
 page.on('pageerror', error => runtimeErrors.push(String(error?.message || error)));
 page.on('request', request => {
   const url = request.url();
+  const pathname = new URL(url).pathname;
   const method = request.method().toUpperCase();
+  if (method === 'POST' && pathname === '/rest/v1/rpc/academy_visible_people') {
+    readOnlyRpcCalls.push({ method, path: pathname });
+    return;
+  }
   if (url.includes('/rest/v1/') && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
-    mutatingRequests.push({ method, path: new URL(url).pathname });
+    mutatingRequests.push({ method, path: pathname });
   }
 });
 
@@ -55,7 +61,8 @@ if (candidateRows.length) {
   const detail = page.locator('.lesson-detail-page').first();
   const detailVisible = await detail.waitFor({ state: 'visible', timeout: 12000 }).then(() => true).catch(() => false);
   if (detailVisible) {
-    detailRoute = new URL(page.url()).pathname + new URL(page.url()).search;
+    const detailUrl = new URL(page.url());
+    detailRoute = detailUrl.pathname.replace(/(\/teacher\/session\/)[^/]+/, '$1[redacted]');
     const state = page.locator('.meeting-hidden-state').first();
     if (await state.isVisible().catch(() => false)) {
       waitingStateText = (await state.innerText()).trim();
@@ -70,7 +77,7 @@ if (candidateRows.length) {
 }
 
 const summary = {
-  status: waitingStateVisible ? 'waiting_state_observed' : 'BLOCKED-OWNER',
+  status: 'BLOCKED-OWNER',
   origin,
   route: '/teacher?tab=calendar',
   viewport: { width: 390, height: 844 },
@@ -81,14 +88,17 @@ const summary = {
   visibleRealSessionRows: 0,
   visibleDemoSessionRows: rows.length,
   plannedOrUpcomingCandidateRows: candidateRows.length,
-  visibleSessionIds: rows.map(row => row.id),
+  visibleSessionIdsRedacted: true,
   detailRoute,
   waitingStateVisible,
+  waitingStateObservedInDemoOnly: waitingStateVisible,
   waitingStateText,
   waitingStateScreenshot,
-  ownerBlockers: waitingStateVisible ? [] : [
-    'BLOCKED-OWNER: live production quick-access teacher calendar exposed no planned/upcoming session with the teacher-link waiting state (completed demo rows are not evidence of that state). A real owner-assigned planned session is required; no session or meeting URL was created.'
+  detailRouteObserved: Boolean(detailRoute),
+  ownerBlockers: [
+    'BLOCKED-OWNER: quick-access demo rows are visual-only and visibleRealSessionRows is 0. A real owner-assigned planned/upcoming teacher session is required to prove WIRD-17; no session or meeting URL was created.'
   ],
+  readOnlyRpcCalls,
   productionWrites: mutatingRequests.length,
   productionDeletes: 0,
   mutatingRequests,

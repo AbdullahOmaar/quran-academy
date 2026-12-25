@@ -358,8 +358,8 @@ test('live production role and package checks run independently of the optional 
   for (const id of ['roles_390','roles_1440','role_screen_matrix','role_bottom_sheet_matrix','nusuk_reference_assets','nusuk_theme_matrix','live_real_class']) {
     const step=productionLiveWorkflow.match(new RegExp('id: '+id+'\\n([\\s\\S]*?)(?=\\n      - name:)'))?.[1]||'';
     assert.match(step,/if: always\(\) && steps\.wait_live\.outcome == 'success'/,id+' must inspect the deployed production origin regardless of preview status');
+    assert.doesNotMatch(step,/steps\.pr_preview\.outcome/,id+' production proof must not depend on the PR preview');
   }
-  assert.doesNotMatch(productionLiveWorkflow,/if:.*steps\.pr_preview\.outcome/);
   assert.ok(productionLiveWorkflow.includes('VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co'));
   assert.match(productionLiveWorkflow,/id: public_plans_cache[\s\S]*?VITE_SUPABASE_PUBLISHABLE_KEY:/);
 });

@@ -1,4 +1,4 @@
-import { getClient, readConfig, localized } from './sync'
+import { getClient, readConfig, localized, waitForAcademyAuthSession } from './sync'
 
 export type AcademyTeacherAvailabilitySlot = {
   id: string
@@ -8,38 +8,73 @@ export type AcademyTeacherAvailabilitySlot = {
   isActive: boolean
 }
 
-async function getTeacherAvailabilityContext(expectedTeacherId: string) {
+type TeacherAvailabilityDiagnosticStage = 'sdk-session' | 'auth-get-user' | 'membership-read' | 'teacher-profile-read' | 'academy-timezone-read' | 'availability-read'
+
+async function traceTeacherAvailabilityStage(stage: TeacherAvailabilityDiagnosticStage, operation: () => PromiseLike<any>): Promise<any> {
+  const startedAt = Date.now()
+  window.dispatchEvent(new CustomEvent('wird22:teacher-availability-stage', { detail: { stage, status: 'started', at: startedAt } }))
+  try {
+    const result = await operation()
+    window.dispatchEvent(new CustomEvent('wird22:teacher-availability-stage', { detail: { stage, status: 'succeeded', at: Date.now(), durationMs: Date.now() - startedAt } }))
+    return result
+  } catch (error) {
+    window.dispatchEvent(new CustomEvent('wird22:teacher-availability-stage', { detail: { stage, status: 'failed', at: Date.now(), durationMs: Date.now() - startedAt, error: error instanceof Error ? error.message : String(error) } }))
+    throw error
+  }
+}
+
+async function getTeacherAvailabilityContext() {
   const config = readConfig()
   if (!config) throw new Error(localized('إعدادات التوافر غير متاحة حاليًا.','Availability settings are not configured.'))
   const supabase = getClient(config)
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
-  if (authError || !user) throw new Error(localized('سجّل الدخول بحساب المعلم لإدارة أوقات التوافر.','Sign in with your teacher account to manage availability.'))
-  const { data: membership, error: membershipError } = await supabase.from('academy_memberships')
-    .select('id,role,is_active')
-    .eq('academy_id', config.academyId)
-    .eq('user_id', user.id)
-    .eq('is_active', true)
-    .maybeSingle()
-  if (membershipError || !membership?.id || membership.role !== 'teacher') throw new Error(localized('لا توجد عضوية معلم نشطة لهذا الحساب.','No active teacher membership was found for this account.'))
-  const { data: teacher, error: teacherError } = await supabase.from('teachers')
-    .select('id,timezone')
-    .eq('academy_id', config.academyId)
-    .eq('membership_id', membership.id)
-    .maybeSingle()
-  if (teacherError || !teacher?.id || teacher.id !== expectedTeacherId) throw new Error(localized('تعذر التحقق من ملف المعلم الحالي.','Could not verify the current teacher profile.'))
-  return { supabase, academyId: config.academyId, teacherId: teacher.id, timezone: teacher.timezone || 'Africa/Cairo' }
+  // The teacher editor can mount while the persisted Supabase session is still restoring.
+  // Resolve the SDK session before any private PostgREST reads, matching sync-learning.ts.
+  await traceTeacherAvailabilityStage('sdk-session', () => waitForAcademyAuthSession())
+  const { data: { user } } = await traceTeacherAvailabilityStage('auth-get-user', async () => {
+    const result = await supabase.auth.getUser()
+    if (result.error || !result.data?.user) throw new Error(localized('سجّل الدخول بحساب المعلم لإدارة أوقات التوافر.','Sign in with your teacher account to manage availability.'))
+    return result
+  })
+  const { data: membership } = await traceTeacherAvailabilityStage('membership-read', async () => {
+    const result = await supabase.from('academy_memberships')
+      .select('id,role,is_active')
+      .eq('academy_id', config.academyId)
+      .eq('user_id', user.id)
+      .eq('is_active', true)
+      .maybeSingle()
+    if (result.error || !result.data?.id || result.data.role !== 'teacher') throw new Error(localized('لا توجد عضوية معلم نشطة لهذا الحساب.','No active teacher membership was found for this account.'))
+    return result
+  })
+  const { data: teacher } = await traceTeacherAvailabilityStage('teacher-profile-read', async () => {
+    const result = await supabase.from('teachers')
+      .select('id')
+      .eq('academy_id', config.academyId)
+      .eq('membership_id', membership.id)
+      .maybeSingle()
+    if (result.error || !result.data?.id) throw new Error(localized('تعذر التحقق من ملف المعلم الحالي.','Could not verify the current teacher profile.'))
+    return result
+  })
+  const { data: academy } = await traceTeacherAvailabilityStage('academy-timezone-read', async () => {
+    const result = await supabase.from('academies').select('timezone').eq('id', config.academyId).maybeSingle()
+    if (result.error) return { data: null }
+    return result
+  })
+  return { supabase, academyId: config.academyId, teacherId: teacher.id, timezone: academy?.timezone || 'Africa/Cairo' }
 }
 
-export async function loadAcademyTeacherAvailability(expectedTeacherId: string): Promise<{ slots: AcademyTeacherAvailabilitySlot[]; timezone: string }> {
-  const context = await getTeacherAvailabilityContext(expectedTeacherId)
-  const { data, error } = await context.supabase.from('teacher_availability')
-    .select('id,weekday,starts_local,ends_local,is_active')
-    .eq('academy_id', context.academyId)
-    .eq('teacher_id', context.teacherId)
-    .eq('is_active', true)
-    .order('weekday', { ascending: true })
-    .order('starts_local', { ascending: true })
-  if (error) throw new Error(localized('تعذر تحميل جدول التوافر. حاول مرة أخرى.','Could not load the availability schedule. Please try again.'))
+export async function loadAcademyTeacherAvailability(): Promise<{ slots: AcademyTeacherAvailabilitySlot[]; timezone: string }> {
+  const context = await getTeacherAvailabilityContext()
+  const { data } = await traceTeacherAvailabilityStage('availability-read', async () => {
+    const result = await context.supabase.from('teacher_availability')
+      .select('id,weekday,starts_local,ends_local,is_active')
+      .eq('academy_id', context.academyId)
+      .eq('teacher_id', context.teacherId)
+      .eq('is_active', true)
+      .order('weekday', { ascending: true })
+      .order('starts_local', { ascending: true })
+    if (result.error) throw new Error(localized('تعذر تحميل جدول التوافر. حاول مرة أخرى.','Could not load the availability schedule. Please try again.'))
+    return result
+  })
   return {
     timezone: context.timezone,
     slots: (data || []).map((row: any) => ({
@@ -52,8 +87,8 @@ export async function loadAcademyTeacherAvailability(expectedTeacherId: string):
   }
 }
 
-export async function saveAcademyTeacherAvailability(expectedTeacherId: string, input: Array<{ weekday: number; startsLocal: string; endsLocal: string }>): Promise<AcademyTeacherAvailabilitySlot[]> {
-  const context = await getTeacherAvailabilityContext(expectedTeacherId)
+export async function saveAcademyTeacherAvailability(input: Array<{ weekday: number; startsLocal: string; endsLocal: string }>): Promise<AcademyTeacherAvailabilitySlot[]> {
+  const context = await getTeacherAvailabilityContext()
   const normalized = input.map(slot => ({
     weekday: Number(slot.weekday),
     startsLocal: slot.startsLocal.trim().slice(0, 5),
@@ -107,5 +142,5 @@ export async function saveAcademyTeacherAvailability(expectedTeacherId: string, 
       .in('id', staleIds)
     if (error) throw new Error(localized('تم حفظ الفترات الجديدة لكن تعذر حذف الفترات القديمة؛ أعد تحميل الجدول للمراجعة.','New windows were saved, but old windows could not be removed. Reload the schedule to review it.'))
   }
-  return (await loadAcademyTeacherAvailability(expectedTeacherId)).slots
+  return (await loadAcademyTeacherAvailability()).slots
 }
