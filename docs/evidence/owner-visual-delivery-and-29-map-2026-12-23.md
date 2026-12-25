@@ -162,3 +162,38 @@ Artifact المقارنة: `17615818471`، run `51222370133`. مصدر وِرد 
 
 
 - **WIRD-22 — مانع ربط حساب المعلم:** run `51656466163` / artifact `17796942320` أثبت Auth HTTP 200 وهوية حساب الاختبار، لكن فتح `/teacher` أعاد التوجيه إلى `/login`؛ لا وصول إلى بطاقة المعلم أو محرر التوافر، مع `writeCount=0` و`pageErrors=0`. النسخة الأولى من الفاحص لم تصنف redirect التفويض كمانع مالك؛ عُدّل الفاحص لانتظار نتيجة التوجيه وتصنيفها `owner_blocked_missing_linked_teacher_account`، ويعاد تشغيله.
+
+
+---
+
+## الحالة الحاكمة بعد #376 — 2026-12-25
+
+هذا الملحق أحدث من كل أعداد الخريطة والقراءات السابقة في الملف، ويعتمد على artifacts post-deploy على SHA الإنتاج المطابق.
+
+### خريطة الـ29
+
+**18 مثبتة / 8 جزئية / 3 محجوبة.**
+
+- **#22 PROVEN:** Artifact post-deploy رقم `17852503878` من run `51797261916` يثبت أن SHA المتوقع والمنشور هو `6c330d3429ffc4796021e1ee8165f8178d25a976`، والباندل `/assets/index-OdVIUiqZ.js` HTTP 200. حساب المعلم المصادق مرتبط وroute مخوّل؛ GET `teacher_availability` رجع 200 أربع مرات عند 390×844 و1440×1000؛ تعديل المسودة محلي فقط، وroute-remount أعاد baseline fingerprint نفسه؛ `writeRequests=[]` و`writeCount=0` ولا أخطاء صفحة. هذا يحقق قبول WIRD-22 الموثق.
+- **#28 PARTIAL:** Artifact `17853178722` من نفس run يحتوي 36 لقطة حية (3 أدوار × ثيمين × 3 حالات × 390/1440)، مع تطابق SHA والباندل و`productionWrites=0` و`productionDeletes=0` وبدون page errors. provenance يصرّح أن empty/error تستخدم client-side read-only fault injection؛ ليست حالات backend طبيعية ولا اعتماد مالك، لذلك لا ترقية.
+- **#14 PARTIAL:** route audit والمصفوفة المصادقة نجحت، لكن اكتمال حالات backend الطبيعية لكل loading/empty/error لم يثبت.
+- **#17 PARTIAL / BLOCKED-OWNER:** quick-access teacher waiting capture متخطٍ؛ لا توجد جلسة حقيقية معيّنة معتمدة للمعلم. لا إنشاء حصة أو رابط اجتماع.
+- **#02/#16/#25 تبقى محجوبة** كما هي؛ لا دليل جديد يغيّرها.
+- بقية العناصر تحافظ على تصنيفاتها السابقة؛ لم تتم ترقية أي بند آخر.
+
+### دليل النشر والأدوار
+
+- PR #376 merged على `6c330d3429ffc4796021e1ee8165f8178d25a976`؛ branch حُذف تلقائيًا بعد الدمج.
+- Deploy run `51796878410` SUCCESS على SHA الدمج نفسه.
+- Live filled demo run `51796908505` SUCCESS؛ تحقق الهوم واللوج إن والباندل والباقات الحية. لقطات الهوم/اللوج إن موجودة عند 390، والهــوم الإنجليزي عند 1440.
+- Post-deploy role/mushaf run `51797261916` SUCCESS، outcome `passed_with_external_dependencies`.
+- Artifact الأدوار `17853697422`: roles 390/1440، route audit، learning route audit، Bottom Sheets، end-scroll وauthenticated role sessions SUCCESS.
+- Artifact Nusuk `17853765990`: أربع مقارنات اتجاهية من مواد متجر Apple/Google الرسمية، `parityStatus=not_signed_off`. لا raw in-app parity ولا اعتماد مالك.
+
+### ما لم يُنفذ / قيود المالك
+
+- `LIVE_DEMO_MUSHAF_SESSION_ID` و`LIVE_DEMO_POSTPONEMENT_SESSION_ID` ما زالا blocker؛ دورة الحصة/الحضور/التقييم/الواجب ومزامنة المصحف بين حسابين لم تُنفذ في هذه الدفعة.
+- تحرير الأسعار محجوب بنطاق مالي للمالك؛ لا تعديل على أي باقة أو سعر.
+- لا كتابة/حذف/تنظيف بيانات إنتاج، لا migrations، لا تغييرات secrets أو schema/RLS، ولا جلسات جديدة.
+- PR #200 مؤجل ولم يُلمس.
+
