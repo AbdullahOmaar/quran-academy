@@ -31,10 +31,10 @@ test('teacher attendance and recitation quick access never claims unauthenticate
 test('individual assessment and homework forms remain explicit role-scoped Bottom Sheets',()=>{
  assert.ok(scenario.includes("تقييم طالب بعد الحصة"))
  assert.ok(scenario.includes("dataset.os223Presentation==='sheet'"))
+ assert.ok(scenario.includes(".assessment-grid"))
+ assert.ok(scenario.includes("quick-save-btn"))
+ assert.ok(scenario.includes("homework"))
  assert.ok(scenario.includes("await page.locator('.lesson-bottom-sheet').first().waitFor()"))
- assert.ok(scenario.includes("createPortal("))
- assert.ok(scenario.includes("submitHomework"))
- assert.ok(scenario.includes("reviewHomework"))
 })
 
 test('scenario evidence records no production writes and runtime errors fail the run',()=>{
