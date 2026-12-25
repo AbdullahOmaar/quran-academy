@@ -58,7 +58,15 @@ async function login(page,role,cdp){
 function observeVisibleState(page){
  return page.evaluate(()=>{
   const visible=node=>{if(!node)return false;const r=node.getBoundingClientRect(),s=getComputedStyle(node);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity||1)>.01}
-  const mascotNodes=[...document.querySelectorAll('[data-wird-mascot]')].filter(visible).map(node=>({state:node.getAttribute('data-wird-mascot'),label:node.getAttribute('aria-label')||'',asset:getComputedStyle(node).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]||null,rect:(()=>{const r=node.getBoundingClientRect();return {width:Math.round(r.width),height:Math.round(r.height)}})()}))
+  const mascotNodes=[...document.querySelectorAll('[data-wird-mascot]')].filter(visible).map(node=>{
+   const layered=node.querySelector('.wird-mascot-layered')
+   const images=layered?[...layered.querySelectorAll('image')]:[]
+   const background=getComputedStyle(node).backgroundImage
+   const asset=images[0]?.getAttribute('href')||images[0]?.getAttribute('xlink:href')||background.match(/url\(["']?(.*?)["']?\)/)?.[1]||null
+   const rect=(layered||node).getBoundingClientRect()
+   const animations=images.map(image=>getComputedStyle(image).animationName)
+   return {state:node.getAttribute('data-wird-mascot'),label:node.getAttribute('aria-label')||'',asset,layerCount:images.length,animatedLayers:animations.filter(name=>name!=='none').length,rect:{width:Math.round(rect.width),height:Math.round(rect.height)}}
+  })
   const visibleAlerts=[...document.querySelectorAll('[role="alert"],.form-error,.error-message,.workspace-state.is-error')].filter(visible).map(node=>(node.innerText||'').trim()).filter(Boolean)
   const emptyMessages=[...document.querySelectorAll('.app-main p,.app-main small,.app-main span,.app-main .empty')].filter(visible).map(node=>(node.innerText||'').trim()).filter(value=>/لا توجد|لم توجد|لم .* بعد|No .* yet|No .* available|No .* in this list/i.test(value)).slice(0,40)
   const workspace=document.querySelector('.workspace-state')

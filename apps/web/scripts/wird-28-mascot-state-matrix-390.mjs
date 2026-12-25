@@ -45,6 +45,39 @@ async function installFixture(role,theme){
  await page.evaluate(({role,theme})=>{
   document.getElementById('wird-28-mascot-fixture')?.remove()
   document.body.dataset.theme=theme
+  const sourceMascot=document.querySelector('.wird-role-hero .wird-mascot')
+  if(!sourceMascot?.querySelector('.wird-mascot-layered'))throw new Error('Actual role hero must provide the approved layered mascot source.')
+  let cloneIndex=0
+  const cloneMascot=(variant,label)=>{
+   let mascot
+   if(variant==='error'){
+    mascot=document.createElement('span')
+    mascot.className='wird-mascot wird-mascot--error'
+   }else{
+    mascot=sourceMascot.cloneNode(true)
+    mascot.className='wird-mascot wird-mascot--'+variant
+    const layered=mascot.querySelector('.wird-mascot-layered')
+    if(!layered)throw new Error('Layered source is missing for '+variant)
+    layered.className='wird-mascot-layered wird-mascot-layered--'+variant
+    layered.dataset.wirdLayeredMascot=variant
+    const prefix='wird28-fixture-'+role+'-'+theme+'-'+variant+'-'+cloneIndex++
+    const nodes=[mascot,...mascot.querySelectorAll('*')]
+    const ids=new Map()
+    for(const node of nodes){
+     if(node.id){const original=node.id;const unique=prefix+'-'+original;ids.set(original,unique);node.id=unique}
+    }
+    for(const node of nodes){
+     for(const attribute of ['mask','clip-path']){
+      if(!node.hasAttribute(attribute))continue
+      node.setAttribute(attribute,node.getAttribute(attribute).replace(/url\(#([^)]+)\)/g,(_,id)=>'url(#'+(ids.get(id)||id)+')'))
+     }
+    }
+   }
+   mascot.setAttribute('role','img')
+   mascot.setAttribute('aria-label',label)
+   mascot.dataset.wirdMascot=variant
+   return mascot
+  }
   const fixture=document.createElement('section')
   fixture.id='wird-28-mascot-fixture'
   fixture.dir='rtl'
@@ -62,12 +95,9 @@ async function installFixture(role,theme){
   const copyDesc=document.createElement('span')
   copyDesc.textContent='اختبار بصري محلي غير متصل ببيانات الأكاديمية.'
   copy.append(copyTitle,copyDesc)
-  const heroMascot=document.createElement('span')
   const heroVariant=role==='admin'?'achievement':role
-  heroMascot.className='wird-mascot wird-mascot--'+heroVariant
-  heroMascot.setAttribute('role','img')
-  heroMascot.setAttribute('aria-label',role==='student'?'شخصية وِرد ترحّب بالطالب':role==='teacher'?'شخصية وِرد ترشد المعلم':'شخصية وِرد تحتفل بالإنجاز')
-  heroMascot.dataset.wirdMascot=heroVariant
+  const heroLabel=role==='student'?'شخصية وِرد ترحّب بالطالب':role==='teacher'?'شخصية وِرد ترشد المعلم':'شخصية وِرد تحتفل بالإنجاز'
+  const heroMascot=cloneMascot(heroVariant,heroLabel)
   hero.append(copy,heroMascot)
   fixture.append(hero)
   const grid=document.createElement('div')
@@ -76,11 +106,7 @@ async function installFixture(role,theme){
   for(const [variant,label,aria] of items){
    const card=document.createElement('article')
    card.style.cssText='min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 3px;border:1px solid '+(theme==='dark'?'#40584f':'#e5e0d7')+';border-radius:10px;background:'+(theme==='dark'?'#202f2b':'#f8f6f1')
-   const mascot=document.createElement('span')
-   mascot.className='wird-mascot wird-mascot--'+variant
-   mascot.setAttribute('role','img')
-   mascot.setAttribute('aria-label',aria)
-   mascot.dataset.wirdMascot=variant
+   const mascot=cloneMascot(variant,aria)
    const caption=document.createElement('b')
    caption.textContent=label
    card.append(mascot,caption)
@@ -92,15 +118,23 @@ async function installFixture(role,theme){
  await page.locator('#wird-28-mascot-fixture [data-wird-mascot]').first().waitFor({state:'visible'})
  const details=await page.locator('#wird-28-mascot-fixture [data-wird-mascot]').evaluateAll(elements=>elements.map(element=>{
   const style=getComputedStyle(element)
+  const layered=element.querySelector('.wird-mascot-layered')
+  const images=layered?[...layered.querySelectorAll('image')]:[]
   const match=style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)
-  const rect=element.getBoundingClientRect()
-  return {variant:element.dataset.wirdMascot,label:element.getAttribute('aria-label'),backgroundImage:style.backgroundImage,asset:match?.[1]||null,width:Math.round(rect.width),height:Math.round(rect.height)}
+  const rect=(layered||element).getBoundingClientRect()
+  const animations=images.map(node=>getComputedStyle(node).animationName)
+  return {variant:element.dataset.wirdMascot,label:element.getAttribute('aria-label'),backgroundImage:style.backgroundImage,asset:images[0]?.getAttribute('href')||images[0]?.getAttribute('xlink:href')||match?.[1]||null,width:Math.round(rect.width),height:Math.round(rect.height),layerCount:images.length,animatedLayers:animations.filter(name=>name!=='none').length}
  }))
  if(details.length!==4)throw new Error('Expected one role pose and three state poses; got '+details.length)
  for(const item of details){
-  if(!item.asset||item.backgroundImage==='none')throw new Error('Mascot asset missing for '+item.variant+': '+JSON.stringify(item))
+  if(!item.asset)throw new Error('Mascot asset missing for '+item.variant+': '+JSON.stringify(item))
   if(item.width<=0||item.height<=0)throw new Error('Mascot has no visible geometry: '+JSON.stringify(item))
   if(!item.label)throw new Error('Mascot pose is missing an accessible label: '+item.variant)
+  if(item.variant==='error'){
+   if(item.backgroundImage==='none'||item.layerCount!==0)throw new Error('Approved static error pose must remain available: '+JSON.stringify(item))
+  }else if(item.layerCount!==8||item.animatedLayers!==7||item.backgroundImage!=='none'){
+   throw new Error('Layered mascot must use eight source layers and seven independent motions without a backing image: '+JSON.stringify(item))
+  }
   const response=await page.request.get(new URL(item.asset,page.url()).href)
   if(!response.ok())throw new Error('Mascot asset request failed ('+response.status()+'): '+item.asset)
   assetChecks.set(item.asset,{status:response.status(),contentType:response.headers()['content-type']||null})
@@ -114,15 +148,16 @@ async function installFixture(role,theme){
   if(item.label!==state.aria)throw new Error('Unexpected accessible label for '+state.key+': '+item.label)
  }
  await page.emulateMedia({reducedMotion:'no-preference'})
- const normalAnimation=await page.locator('[data-wird-mascot="loading"]').first().evaluate(element=>getComputedStyle(element).animationName)
- if(normalAnimation!=='wird-mascot-float')throw new Error('Loading pose should use the restrained float animation; got '+normalAnimation)
+ const normalAnimation=await page.locator('[data-wird-mascot="loading"] .wird-mascot-layer--wave').first().evaluate(element=>getComputedStyle(element).animationName)
+ const normalCoverAnimation=await page.locator('[data-wird-mascot="loading"] .wird-mascot-layer--cover').first().evaluate(element=>getComputedStyle(element).animationName)
+ if(normalAnimation!=='wird-mascot-wave'||normalCoverAnimation!=='wird-mascot-cover')throw new Error('Loading pose must animate independent wave and cover layers: '+JSON.stringify({normalAnimation,normalCoverAnimation}))
  await page.emulateMedia({reducedMotion:'reduce'})
- const reducedAnimation=await page.locator('[data-wird-mascot="loading"]').first().evaluate(element=>getComputedStyle(element).animationName)
- if(reducedAnimation!=='none')throw new Error('Reduced-motion must disable mascot animation; got '+reducedAnimation)
+ const reducedAnimations=await page.locator('[data-wird-mascot="loading"] .wird-mascot-layered image').evaluateAll(nodes=>nodes.map(element=>getComputedStyle(element).animationName))
+ if(reducedAnimations.some(name=>name!=='none'))throw new Error('Reduced-motion must disable all mascot part animations; got '+JSON.stringify(reducedAnimations))
  await page.emulateMedia({reducedMotion:'no-preference'})
  const screenshot=role.key+'-'+theme+'-390.png'
  await page.screenshot({path:path.join(output,screenshot),fullPage:false})
- results.push({role:role.key,theme,viewport:390,states:stateLabels.map(item=>({variant:item.variant,label:item.label,width:item.width,height:item.height,asset:item.asset})),hero:details.find(item=>item.variant===(role.key==='admin'?'achievement':role.key)),reducedMotion:{normal:normalAnimation,reduced:reducedAnimation},screenshot})
+ results.push({role:role.key,theme,viewport:390,states:stateLabels.map(item=>({variant:item.variant,label:item.label,width:item.width,height:item.height,asset:item.asset})),hero:details.find(item=>item.variant===(role.key==='admin'?'achievement':role.key)),reducedMotion:{normal:normalAnimation,cover:normalCoverAnimation,reduced:reducedAnimations},screenshot})
 }
 
 try{
