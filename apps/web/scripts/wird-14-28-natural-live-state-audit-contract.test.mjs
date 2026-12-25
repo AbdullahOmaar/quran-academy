@@ -14,8 +14,8 @@ test('natural live audit authenticates only the three existing owner-managed rol
 })
 
 test('natural state evidence uses real responses and never manufactures a state',()=>{
- for(const marker of ['Network.emulateNetworkConditions','natural_live_observation','not_observed','data-wird-mascot','loadingMascotObserved','requestfailed','response.status()'])assert.ok(script.includes(marker))
- assert.doesNotMatch(script,/route\.fulfill|route\.fetch|setContent\(|innerHTML\s*=|local-preview-fixture|QA_ONLY_503|synthetic backend fault/)
+ for(const marker of ['Network.emulateNetworkConditions','natural_live_observation','not_observed','data-wird-mascot','loadingMascotObserved','requestfailed','response.status()','async function login(page,role,cdp)'])assert.ok(script.includes(marker))
+ assert.doesNotMatch(script,/route\.fulfill|route\.fetch|setContent\(|innerHTML\s*=|local-preview-fixture|QA_ONLY_503|synthetic backend fault|page\.reload\(/)
 })
 
 test('natural live audit permits only exact read-only RPCs and blocks every other Supabase write',()=>{

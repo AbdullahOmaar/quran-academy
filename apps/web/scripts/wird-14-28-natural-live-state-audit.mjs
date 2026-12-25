@@ -41,17 +41,17 @@ async function verifyDeployment(){
  return {origin,expectedSha:expectedCommit,deployedSha:version.sha,versionHttpStatus:versionResponse.status,indexHttpStatus:indexResponse.status,bundle:expectedBundle,bundleHttpStatus:bundleResponse.status,bundleSha256:digest(bundleBytes),checkedAt:new Date().toISOString()}
 }
 
-async function login(page,role){
+async function login(page,role,cdp){
  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'})
  await page.locator('.login-card').waitFor({state:'visible',timeout:20000})
  await page.locator('.login-card input[type="email"]').fill(credentials[role].email)
  await page.locator('.login-card input[type="password"]').fill(credentials[role].password)
+ await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:900,downloadThroughput:96*1024,uploadThroughput:48*1024,connectionType:'cellular3g'})
  const response=await waitForSupabaseAuthSuccess(page,()=>page.locator('.login-card').evaluate(form=>form.requestSubmit()),{role,timeoutMs:30000,maxAttempts:5})
  if(!response||response.status()!==200)throw new Error(role+' Supabase Auth did not return HTTP 200.')
  const auth=await response.json()
  if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==credentials[role].email.toLowerCase())throw new Error(role+' authenticated identity mismatch.')
  await page.waitForURL(url=>url.pathname==='/'+role||url.pathname.startsWith('/'+role+'/'),{timeout:60000})
- await page.locator('.app-shell').waitFor({state:'visible',timeout:30000})
  return {userId:auth.user.id,authentication:'authenticated_supabase'}
 }
 
@@ -96,19 +96,21 @@ async function inspect(role,viewport,deployment,browser){
   if(isMutation(method)||!['GET','HEAD','OPTIONS'].includes(method)){const blocked={role,viewport:viewport.key,method,path:pathName};blockedMutations.push(blocked);await route.abort('blockedbyclient');return}
  })
  try{
-  const auth=await login(page,role)
   const cdp=await context.newCDPSession(page)
   await cdp.send('Network.enable')
   await cdp.send('Network.setCacheDisabled',{cacheDisabled:true})
-  await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:900,downloadThroughput:96*1024,uploadThroughput:48*1024,connectionType:'cellular3g'})
-  await page.reload({waitUntil:'domcontentloaded',timeout:30000})
-  const loadingObserved=await page.waitForFunction(()=>{
+  const auth=await login(page,role,cdp)
+  const loadingObserved=await page.waitForFunction(role=>{
+   const isRoleRoute=location.pathname==='/'+role||location.pathname.startsWith('/'+role+'/')
+   if(!isRoleRoute)return false
    const visible=node=>{if(!node)return false;const r=node.getBoundingClientRect(),s=getComputedStyle(node);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity||1)>.01}
    return visible(document.querySelector('[data-wird-mascot="loading"]'))||visible(document.querySelector('.academy-loader'))
-  },null,{timeout:12000}).then(()=>true).catch(()=>false)
+  },role,{timeout:12000}).then(()=>true).catch(()=>false)
   const bootState=await observeVisibleState(page)
-  const loadingMascotObserved=bootState.mascots.some(item=>item.state==='loading')
-  const loadingScreenshot=loadingObserved?role+'-'+viewport.key+'-natural-loading.png':null
+  const isRoleRoute=bootState.route==='/'+role||bootState.route.startsWith('/'+role+'/')
+  const loadingMascotObserved=isRoleRoute&&bootState.mascots.some(item=>item.state==='loading')
+  const loadingUiObserved=isRoleRoute&&loadingObserved
+  const loadingScreenshot=loadingUiObserved?role+'-'+viewport.key+'-natural-loading.png':null
   if(loadingScreenshot)await page.screenshot({path:path.join(output,loadingScreenshot),fullPage:false})
   await page.locator('.app-shell').waitFor({state:'visible',timeout:30000})
   await page.waitForFunction(()=>{
@@ -136,7 +138,7 @@ async function inspect(role,viewport,deployment,browser){
   const finalScreenshot=role+'-'+viewport.key+'-natural-settled.png'
   await page.screenshot({path:path.join(output,finalScreenshot),fullPage:false})
   const allStateText=dashboardState.bodyText+' '+learningState.bodyText
-  const result={role,userId:auth.userId,authentication:auth.authentication,viewport,origin,deployment:{deployedSha:deployment.deployedSha,bundle:deployment.bundle,bundleSha256:deployment.bundleSha256},classification:'natural_live_observation_no_response_interception',routes:{dashboard:'/'+role,learning:learningRoute},naturalStates:{loading:{observed:loadingMascotObserved,loadingUiObserved:loadingObserved,academyLoaderObserved:bootState.academyLoaderVisible,mascot:bootState.mascots.find(item=>item.state==='loading')||null},empty:{observed:Boolean(emptyObserved),mascotObserved:dashboardState.emptyMascotVisible||learningState.emptyMascotVisible,visibleMessages:[...dashboardState.emptyMessages,...learningState.emptyMessages]},error:{observed:Boolean(errorObserved),uiVisible:dashboardState.errorMascotVisible||learningState.errorMascotVisible||dashboardState.alerts.length>0||learningState.alerts.length>0,backedByNaturalBackendFailure:naturalErrorResponse,alerts:[...dashboardState.alerts,...learningState.alerts]}},bootState:{loadingVisible:bootState.loadingVisible,workspaceStateVisible:bootState.workspaceStateVisible,mascots:bootState.mascots},dashboardState:{loadingVisible:dashboardState.loadingVisible,emptyMascotVisible:dashboardState.emptyMascotVisible,errorMascotVisible:dashboardState.errorMascotVisible,emptyMessages:dashboardState.emptyMessages,alerts:dashboardState.alerts,mascots:dashboardState.mascots},geometry,learningState:{loadingVisible:learningState.loadingVisible,emptyMascotVisible:learningState.emptyMascotVisible,errorMascotVisible:learningState.errorMascotVisible,emptyMessages:learningState.emptyMessages,alerts:learningState.alerts,mascots:learningState.mascots,sectionCount:await page.locator('.learning-module-card').count()},responses,requestFailures,blockedMutations,requestLog,authTokenRequests,runtimeErrors,rawBackendLeaks,productionWrites:0,productionDeletes:0,screenshots:{loading:loadingScreenshot,settled:finalScreenshot},bodyTextLength:allStateText.length}
+  const result={role,userId:auth.userId,authentication:auth.authentication,viewport,origin,deployment:{deployedSha:deployment.deployedSha,bundle:deployment.bundle,bundleSha256:deployment.bundleSha256},classification:'natural_live_observation_no_response_interception',routes:{dashboard:'/'+role,learning:learningRoute},naturalStates:{loading:{observed:loadingMascotObserved,loadingUiObserved,academyLoaderObserved:isRoleRoute&&bootState.academyLoaderVisible,mascot:bootState.mascots.find(item=>item.state==='loading')||null},empty:{observed:Boolean(emptyObserved),mascotObserved:dashboardState.emptyMascotVisible||learningState.emptyMascotVisible,visibleMessages:[...dashboardState.emptyMessages,...learningState.emptyMessages]},error:{observed:Boolean(errorObserved),uiVisible:dashboardState.errorMascotVisible||learningState.errorMascotVisible||dashboardState.alerts.length>0||learningState.alerts.length>0,backedByNaturalBackendFailure:naturalErrorResponse,alerts:[...dashboardState.alerts,...learningState.alerts]}},bootState:{loadingVisible:bootState.loadingVisible,workspaceStateVisible:bootState.workspaceStateVisible,mascots:bootState.mascots},dashboardState:{loadingVisible:dashboardState.loadingVisible,emptyMascotVisible:dashboardState.emptyMascotVisible,errorMascotVisible:dashboardState.errorMascotVisible,emptyMessages:dashboardState.emptyMessages,alerts:dashboardState.alerts,mascots:dashboardState.mascots},geometry,learningState:{loadingVisible:learningState.loadingVisible,emptyMascotVisible:learningState.emptyMascotVisible,errorMascotVisible:learningState.errorMascotVisible,emptyMessages:learningState.emptyMessages,alerts:learningState.alerts,mascots:learningState.mascots,sectionCount:await page.locator('.learning-module-card').count()},responses,requestFailures,blockedMutations,requestLog,authTokenRequests,runtimeErrors,rawBackendLeaks,productionWrites:0,productionDeletes:0,screenshots:{loading:loadingScreenshot,settled:finalScreenshot},bodyTextLength:allStateText.length}
   result.screenshotSha256={settled:digest(await fs.readFile(path.join(output,finalScreenshot))),...(loadingScreenshot?{loading:digest(await fs.readFile(path.join(output,loadingScreenshot)))}:{})}
   await fs.writeFile(path.join(output,role+'-'+viewport.key+'.json'),JSON.stringify(result,null,2)+'\n')
   if(result.learningState.sectionCount===0)throw new Error(role+' learning route lost all learning sections.')
