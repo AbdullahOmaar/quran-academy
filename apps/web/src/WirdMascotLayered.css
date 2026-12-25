@@ -1,6 +1,5 @@
-.wird-mascot-layered{position:absolute;z-index:2;left:-18px;bottom:-8px;width:clamp(158px,19vw,238px);aspect-ratio:4/5;pointer-events:none}
+.wird-mascot-layered{position:relative;display:block;left:auto;bottom:auto;width:100%;height:100%;aspect-ratio:auto;pointer-events:none}
 .wird-mascot-layered svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 11px rgba(47,39,25,.12))}
-.wird-mascot-layered--student,.wird-mascot-layered--teacher,.wird-mascot-layered--loading,.wird-mascot-layered--empty,.wird-mascot-layered--achievement{position:relative;display:block;left:auto;bottom:auto;width:100%;height:100%;aspect-ratio:auto;pointer-events:none}
 .wird-mascot-layered .wird-mascot-layer{mix-blend-mode:multiply;transform-box:fill-box}
 .wird-mascot-layer--cover{transform-origin:50% 52%;animation:wird-mascot-cover 5.2s ease-in-out infinite}
 .wird-mascot-layer--wave{transform-origin:31% 53%;animation:wird-mascot-wave 3.6s ease-in-out infinite}
@@ -16,8 +15,5 @@
 @keyframes wird-mascot-scarf-front{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(2px) rotate(-.7deg)}}
 @keyframes wird-mascot-blink{0%,91%,100%{transform:scaleY(1)}94%,97%{transform:scaleY(.12)}}
 @keyframes wird-mascot-pages{0%,100%{transform:rotate(0)}50%{transform:rotate(.8deg)}}
-.landing-art .wird-mascot-layered{left:-12px;bottom:-5px}
-.landing-art .art-note{z-index:3}
-@media(max-width:1050px){.landing-art .wird-mascot-layered{left:-10px;width:clamp(150px,22vw,210px)}}
-@media(max-width:720px){.landing-art .wird-mascot-layered{left:-4px;bottom:-2px;width:clamp(128px,39vw,176px)}}
 @media(prefers-reduced-motion:reduce){.wird-mascot-layered .wird-mascot-layer{animation:none!important;transition:none!important;transform:none!important}}
+
