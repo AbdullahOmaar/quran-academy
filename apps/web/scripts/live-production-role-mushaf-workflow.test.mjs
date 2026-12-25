@@ -19,16 +19,9 @@ test('post-deploy classification resolves the exact merged PR from the deployed 
     'wird28_postdeploy=true',
     'ui_ux_only=true'
   ]) {
-    assert.ok(workflow.includes(marker), `missing workflow contract: ${marker}`)
+    assert.ok(workflow.includes(marker), 'missing workflow contract: ' + marker)
   }
-  assert.ok((workflow.match(new RegExp(followUpBranch.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\    '.merged',
-    'wird22_readonly=true',
-    'wird28_postdeploy=true',
-    followUpBranch
-  ]) {
-    assert.ok(workflow.includes(marker), `missing workflow contract: ${marker}`)
-  }
-})'), 'g')) || []).length >= 5)
+  assert.ok(workflow.split(followUpBranch).length - 1 >= 5)
 })
 
 test('WIRD-28 uses the exact bundle from the live readiness summary in both capture paths', () => {
