@@ -2,12 +2,14 @@
 .wird-mascot-layered svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 11px rgba(47,39,25,.12))}
 .wird-mascot-layered--student,.wird-mascot-layered--teacher,.wird-mascot-layered--loading,.wird-mascot-layered--empty,.wird-mascot-layered--achievement{position:relative;display:block;left:auto;bottom:auto;width:100%;height:100%;aspect-ratio:auto;pointer-events:none}
 .wird-mascot-layered .wird-mascot-layer{mix-blend-mode:multiply;transform-box:fill-box}
+.wird-mascot-layer--cover{transform-origin:50% 52%;animation:wird-mascot-cover 5.2s ease-in-out infinite}
 .wird-mascot-layer--wave{transform-origin:31% 53%;animation:wird-mascot-wave 3.6s ease-in-out infinite}
 .wird-mascot-layer--pencil{transform-origin:73% 57%;animation:wird-mascot-pencil 4.2s ease-in-out infinite}
 .wird-mascot-layer--scarf-tail{transform-origin:31% 69%;animation:wird-mascot-scarf-tail 3.8s ease-in-out infinite}
 .wird-mascot-layer--scarf-front{transform-origin:51% 62%;animation:wird-mascot-scarf-front 4.8s ease-in-out infinite}
 .wird-mascot-layer--eyes{transform-origin:50% 48%;animation:wird-mascot-blink 5.4s ease-in-out infinite}
 .wird-mascot-layer--pages{transform-origin:52% 81%;animation:wird-mascot-pages 4.6s ease-in-out infinite}
+@keyframes wird-mascot-cover{0%,100%{transform:rotate(0)}50%{transform:rotate(.6deg)}}
 @keyframes wird-mascot-wave{0%,100%{transform:rotate(0)}45%{transform:rotate(-7deg)}65%{transform:rotate(2deg)}}
 @keyframes wird-mascot-pencil{0%,100%{transform:rotate(0)}50%{transform:rotate(3deg)}}
 @keyframes wird-mascot-scarf-tail{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg)}}
