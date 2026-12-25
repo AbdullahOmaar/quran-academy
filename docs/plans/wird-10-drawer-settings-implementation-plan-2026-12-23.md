@@ -58,3 +58,17 @@
 - Added this branch to the read-only UI/UX path in the live verification workflow. This is intentional: the workflow must not enable its production-write branch even if the owner write secret is enabled.
 - No `App.tsx`, Supabase, schema, RLS, migration, pricing, environment, or secret changes are planned unless subsequent evidence reveals a real product defect.
 - Evidence remains pending until the workflow executes on the exact PR head. Reminder activation is explicitly not tested; the control is inspected without permission prompts or scheduling.
+
+
+## Post-deploy verification — 2026-12-25
+
+Exact production source: `4b085e7e854a583e7476b33259ab602f99b1c827`.
+
+- Run `51802546737` completed SUCCESS on the exact deployed SHA; artifact `17855700800` was downloaded and inspected.
+- `live-role-screen-matrix/summary.json`: `status=passed`, authenticated role coverage for student/teacher/admin at 390×844 and 1440×1000, 94 total evidence entries, `runtimeErrors=[]`.
+- Six `drawer-settings-<role>-<viewport>-summary.json` files each contain four states (Arabic/English × light/dark), for **24 actual screenshots and 24 per-screen JSON records**. Each state records drawer closed on entry, avatar-open, reversible theme preview restored to its baseline localStorage value, reminder visible but not activated, Escape and explicit close paths, and unchanged route. The admin role is included in both viewports. PNG dimensions were independently checked: 390×844 or 1440×1000.
+- No reminder permission prompt, reminder scheduling, file selection, upload or profile mutation. Theme preview is local browser state only; no production data mutation.
+- Therefore item **#10 is PROVEN** and may be promoted in the canonical 29-item map.
+- WIRD-14 route audit also passed six authenticated routes with zero writes/deletes, and all three 390px learning routes reached the real document end with final content above the fixed navigation. It remains PARTIAL because the full natural backend loading/empty/error matrix is not proven.
+- WIRD-17 remains BLOCKED-OWNER pending a real assigned session. WIRD-28 remains PARTIAL because its error/empty captures use client-side read-only fault injection.
+- P-3A-12 UI artifact `17855458473` is explicitly `passed_fixture` from `http://127.0.0.1:4173`; live persistence step was fail-closed as BLOCKED-OWNER due missing write opt-in and session ID. No production write was attempted.
