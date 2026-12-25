@@ -184,7 +184,7 @@ async function captureRoleHero(page,role,theme,viewport){
   const images=[...element.querySelectorAll('image')]
   const rect=element.getBoundingClientRect()
   const animations=images.map(node=>getComputedStyle(node).animationName)
-  return {asset:images[0]?.getAttribute('href')||images[0]?.getAttribute('xlink:href')||null,layerCount:images.length,animatedLayers:animations.filter(name=>name!=='none').length,width:Math.round(rect.width),height:Math.round(rect.height),before:Object.fromEntries(['wave','pencil','scarf-tail','scarf-front','eyes','pages'].map(part=>[part,getComputedStyle(element.querySelector('.wird-mascot-layer--'+part)).transform]))}
+  return {asset:images[0]?.getAttribute('href')||images[0]?.getAttribute('xlink:href')||null,layerCount:images.length,animatedLayers:animations.filter(name=>name!=='none').length,width:Math.round(rect.width),height:Math.round(rect.height),before:Object.fromEntries(['cover','wave','pencil','scarf-tail','scarf-front','eyes','pages'].map(part=>[part,getComputedStyle(element.querySelector('.wird-mascot-layer--'+part)).transform]))}
  })
  if(!details.asset||details.layerCount!==7||details.animatedLayers!==6||details.width<=0||details.height<=0)throw new Error(role+' role hero is missing independently animated approved source layers: '+JSON.stringify(details))
  const assetResponse=await page.request.get(new URL(details.asset,origin).href)
@@ -243,7 +243,7 @@ async function captureState(page,role,state,theme,viewport,ledger){
    return {background,asset:match?.[1]||null,width:Math.round(rect.width),height:Math.round(rect.height),layerCount:0,animatedLayers:0}
   })
   if(!asset.asset||asset.width<=0||asset.height<=0)throw new Error(role+'/'+state+' mascot asset or visible geometry is missing: '+JSON.stringify(asset))
-  if(['loading','empty'].includes(state)&&(asset.layerCount!==7||asset.animatedLayers!==6))throw new Error(role+'/'+state+' must use the seven approved SVG source layers and six independent motions: '+JSON.stringify(asset))
+  if(['loading','empty'].includes(state)&&(asset.layerCount!==8||asset.animatedLayers!==7))throw new Error(role+'/'+state+' must use the seven approved SVG source layers and six independent motions: '+JSON.stringify(asset))
   const assetUrl=new URL(asset.asset,origin).href
   const assetResponse=await page.request.get(assetUrl)
   if(!assetResponse.ok())throw new Error('Mascot asset failed HTTP '+assetResponse.status()+': '+assetUrl)
