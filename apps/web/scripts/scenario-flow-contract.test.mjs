@@ -47,7 +47,7 @@ test('scenario evidence records no production writes and runtime errors fail the
 
 test('local origin guard accepts bracketed IPv6 loopback and rejects non-loopback hosts',()=>{
  const hostname=new URL('http://[::1]:4173').hostname;
- const normalized=hostname.replace(/^\\[|\\]$/g,'').toLowerCase();
+ const normalized=hostname.replace(/^\[|\]$/g,'').toLowerCase();
  assert.equal(normalized,'::1');
  assert.ok(!['127.0.0.1','localhost','::1'].includes('example.com'));
  assert.ok(scenario.includes('originHostname=originUrl.hostname.replace('));
