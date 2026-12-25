@@ -72,3 +72,16 @@ test('WIRD-11 live avatar picker can be opened and cancelled with no selected fi
  assert.match(roleMatrix,/if \(!\['GET', 'HEAD', 'OPTIONS'\]\.includes\(request\.method\(\)\.toUpperCase\(\)\)\)/);
  assert.match(roleMatrix,/LIVE AVATAR PICKER CANCEL/);
 });
+
+
+test('WIRD-10 post-deploy settings matrix is complete and reversible for every role',()=>{
+ for(const role of ['student','teacher','admin'])assert.ok(roleMatrix.includes("'" + role + "'"),'missing role '+role);
+ assert.match(roleMatrix,/matrix\.length !== 4/,'each role and viewport must have all four locale/theme states');
+ assert.match(roleMatrix,/drawerClosedOnEntry: true/);
+ assert.match(roleMatrix,/themePreviewRestored: true/);
+ assert.match(roleMatrix,/themeStorageAfterRestore: theme/);
+ assert.match(roleMatrix,/reminderActivation: 'not-exercised-no-permission-or-scheduling'/);
+ assert.match(roleMatrix,/await page\.keyboard\.press\('Escape'\)/);
+ assert.match(roleMatrix,/\.close-side/);
+ assert.match(roleMatrix,/if \(page\.url\(\) !== originRoute\)/);
+});
