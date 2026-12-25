@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 const origin=process.env.VISUAL_BASE_URL||'http://127.0.0.1:4173';
 const originUrl=new URL(origin);
-const originHostname=originUrl.hostname.replace(/^\\[|\\]$/g,'').toLowerCase();
+const originHostname=originUrl.hostname.replace(/^\[|\]$/g,'').toLowerCase();
 if(!['127.0.0.1','localhost','::1'].includes(originHostname))throw new Error('Scenario flow is local-demo-only; refusing non-local origin '+originUrl.origin);
 const out=path.resolve('artifacts/academy-scenario');fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
