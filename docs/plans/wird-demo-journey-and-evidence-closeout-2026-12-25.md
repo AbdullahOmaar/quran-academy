@@ -8,7 +8,7 @@ Deliver a deterministic, end-to-end **fixture-only** admin → teacher → stude
 
 1. `apps/web/scripts/scenario-flow.mjs` — extend the existing fixture-only role journey and capture desktop as well as mobile evidence; keep all current quick-access/session write guards.
 2. `apps/web/scripts/scenario-flow-contract.test.mjs` (existing) — retain and extend guards for fixture isolation, role coverage, viewport coverage, screenshot evidence, and absence of production-write credentials/RPC paths.
-3. `apps/web/package.json` — already runs the scenario-flow contract in the existing `check` gate; no package-script change is needed.
+3. `apps/web/package.json` — register the existing scenario-flow contract in the repository `check` gate so the new safety/viewport assertions run in full validation.
 4. `.github/workflows/live-production-role-mushaf.yml` — explicitly route this branch through read-only live Quick Access captures on PR and exact post-deploy runs; keep `ui_ux_only` and production-write opt-out fail-closed.
 5. `apps/web/scripts/live-production-role-mushaf-workflow.test.mjs` — contract-test the new branch routing and quick-access requirement.
 6. `docs/evidence/post-382-readback-2026-12-25.md` (new) — exact closeout for #378–#382, post-merge build/deploy/live QA, artifact IDs, map outcome, and skipped owner-only flows.
@@ -28,7 +28,8 @@ Deliver a deterministic, end-to-end **fixture-only** admin → teacher → stude
 
 ## Execution and validation
 
-- Initial PR #383 was opened as Draft; its first live-production-qa check was SKIPPED because draft PR events do not run the live job. Marking the PR ready does not replay that event. The branch is already explicitly routed in the workflow as read-only/UI-UX-only, excluded from production-write opt-in, and enabled for the natural WIRD-14/28 post-deploy audit. A same-branch follow-up commit adds a workflow routing contract and triggers a fresh exact-head CI event; SKIPPED will not be counted as SUCCESS.
+- Initial PR #383 was opened as Draft; its first live-production-qa check was SKIPPED because draft PR events do not run the live job. Marking the PR ready does not replay that event. A same-branch follow-up commit adds an explicit read-only Quick Access output and contract, and routes the branch through exact PR/post-deploy capture conditions; SKIPPED will not be counted as SUCCESS.
+- The repository is not mounted in the current execution environment and outbound GitHub DNS is unavailable, so a local checkout/full local `npm run check` and build could not be run here. Focused tests were previously run on an earlier branch head; final acceptance must come from the full required GitHub checks on the final immutable PR head. This limitation is recorded, not represented as a local pass.
 
 1. Extend the existing scenario flow minimally; do not create a new application, fixture service, or parallel demo system. Reuse existing UI and seeded local demo data.
 2. Run focused contract tests and the full `npm run check` locally before pushing. Run the exact TypeScript build locally.
