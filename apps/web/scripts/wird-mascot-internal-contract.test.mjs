@@ -154,5 +154,6 @@ test('internal role heroes, loading and empty states use independently animated 
   assert.ok(liveMatrix.includes('details.layerCount!==8||details.animatedLayers!==7'),'role-hero gate must use the same eight-layer count as loading/empty')
   assert.ok(liveMatrix.includes('results.length!==48'))
   assert.ok(homeMatrix.includes("movedParts.includes('cover')") && homeMatrix.includes("animationName === 'wird-mascot-blink'") && homeMatrix.includes('blinkScale > .5'),'home visual gate must prove cover motion and a visible blink')
+  assert.ok(homeMatrix.includes('record_public_home_event') && homeMatrix.includes('blockedPublicEvents') && homeMatrix.includes('productionWrites:0'),'home visual QA must block public analytics writes during live capture')
   assert.ok(liveMatrix.includes("movedParts.includes('cover')") && liveMatrix.includes("animationName==='wird-mascot-blink'") && liveMatrix.includes('blinkScale>.5'),'internal role hero gate must prove cover motion and a visible blink')
 })
