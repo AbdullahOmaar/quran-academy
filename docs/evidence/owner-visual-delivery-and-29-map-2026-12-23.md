@@ -197,3 +197,24 @@ Artifact المقارنة: `17615818471`، run `51222370133`. مصدر وِرد 
 - لا كتابة/حذف/تنظيف بيانات إنتاج، لا migrations، لا تغييرات secrets أو schema/RLS، ولا جلسات جديدة.
 - PR #200 مؤجل ولم يُلمس.
 
+
+
+---
+
+## تحديث خريطة الـ29 بعد #377 — دليل ما بعد النشر (2026-12-25)
+
+**19 مثبتة / 7 جزئية / 3 محجوبة.** التغيير الوحيد في العدّاد هو ترقية #10 بعد فحص artifact حي كامل على SHA `4b085e7e854a583e7476b33259ab602f99b1c827`.
+
+- **#10 PROVEN:** Post-deploy run `51802546737`, artifact `17855700800`, folder `live-role-screen-matrix`: 24 لقطة و24 JSON لمصفوفة Drawer/Settings الحية (3 أدوار × لغتين × ثيمين × 390/1440)، إضافة إلى 6 ملفات تلخيص (كل دور × viewport). كل حالة تبدأ والدرج مغلق، ويفتح من avatar، ويختبر معاينة الثيم محليًا ثم يستعيد قيمة localStorage الأصلية، ويغلق بـEscape وبزر الإغلاق دون تغيير route. جميع الحالات تسجل `themePreviewRestored=true` و`reminderActivation=not-exercised-no-permission-or-scheduling`; أخطاء التشغيل صفر. لم يُضغط التذكير ولم تُطلب صلاحية أو جدولة. admin مشمول بنفس الاختبار؛ لا نفترض تكافؤًا غير موجود، بل نثبت عناصره الفعلية.
+- **#14 PARTIAL:** نفس run/artifact يثبت 6 مسارات تعلم مصادق عليها (3 أدوار × 390/1440)، 6 screenshots، accordion open/close، نهاية الصفحة، zero writes/deletes، و390px clearance غير سالب. لكنه لا يثبت مصفوفة backend طبيعية مكتملة loading/empty/error؛ لذلك لا ترقية.
+- **#17 PARTIAL / BLOCKED-OWNER:** لا حصة حقيقية معيّنة للطالب أو المعلم؛ waiting-state الخاص غير قابل للإثبات. لم تُنشأ جلسة أو وصلة اجتماع.
+- **#18 / P-3A-12 BLOCKED-OWNER:** Artifact `17855458473` يحتوي `p3a12-390` بأربع لقطات Student/Admin على 390×844، لكن summary يصرّح `passed_fixture` و`origin=http://127.0.0.1:4173`. Live step في run `51802156402` انتهى `BLOCKED-OWNER` لغياب `LIVE_DEMO_ALLOW_PRODUCTION_WRITES` و`LIVE_DEMO_POSTPONEMENT_SESSION_ID`. لا كتابة/قرار تأجيل إنتاجي. لا يوجد canonical Ous P-3A-12 record في نتائج Notion/Linear؛ لم يتم تعديل سجل آخر بديلًا عنه.
+- **#28 PARTIAL:** لا capture طبيعي جديد؛ الدليل السابق 36 حالة يستخدم client-side fault injection للـempty/error، فلا يثبت backend states الطبيعية.
+- **#06/#07/#11 تبقى PARTIAL**؛ #02/#16/#25 تبقى BLOCKED. #200 لم يُلمس. Nusuk `not_signed_off`.
+
+### المراجع الدقيقة
+- Build main `51802129091` SUCCESS؛ deploy `51802129113` SUCCESS؛ live filled-demo `51802156402` SUCCESS؛ post-deploy role QA `51802546737` SUCCESS.
+- Live 390 home/login/pricing artifact `17854323452`; live desktop role matrix `17854931903`; public desktop home `17854911996`.
+- WIRD-14 live route evidence and Drawer/Settings proof are in `17855700800`; Nusuk official-store comparison remains directional only (`parityStatus=not_signed_off`).
+
+لا production writes/deletes، لا migration/schema/RLS/secrets، لا تعديل أسعار أو إنشاء جلسات أو cleanup.
