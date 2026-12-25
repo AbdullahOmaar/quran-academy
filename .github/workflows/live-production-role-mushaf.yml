@@ -264,10 +264,10 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFileSync, appendFileSync } from 'node:fs'
           const html = readFileSync('dist/index.html', 'utf8')
-          const match = html.match(/<script\\b[^>]*\\bsrc=(["'])(.*?)\\1/i)
+          const match = html.match(/<script\b[^>]*\bsrc=(["'])(.*?)\1/i)
           if (!match) throw new Error('Candidate preview index.html has no JavaScript bundle.')
           const bundle = new URL(match[2], 'http://127.0.0.1:4173').pathname
-          appendFileSync(process.env.GITHUB_OUTPUT, 'bundle=' + bundle + '\\n')
+          appendFileSync(process.env.GITHUB_OUTPUT, 'bundle=' + bundle + '\n')
           NODE
           npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/wird-pr-preview.log 2>&1 &
           for attempt in $(seq 1 30); do
