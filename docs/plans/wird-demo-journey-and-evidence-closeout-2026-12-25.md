@@ -26,6 +26,8 @@ Deliver an end-to-end, deterministic **local demo** journey for admin scheduling
 
 ## Execution and validation
 
+- Initial PR #383 was opened as Draft; its first live-production-qa check was SKIPPED because draft PR events do not run the live job. Marking the PR ready does not replay that event. The branch is already explicitly routed in the workflow as read-only/UI-UX-only, excluded from production-write opt-in, and enabled for the natural WIRD-14/28 post-deploy audit. A same-branch follow-up commit adds a workflow routing contract and triggers a fresh exact-head CI event; SKIPPED will not be counted as SUCCESS.
+
 1. Extend the existing scenario flow minimally; do not create a new application, fixture service, or parallel demo system. Reuse existing UI and seeded local demo data.
 2. Run focused contract tests and the full `npm run check` locally before pushing. Run the exact TypeScript build locally.
 3. Run the full fixture scenario at 390 and 1440 with screenshot/JSON evidence; verify the session, attendance, evaluation and homework records are only local fixture state. Keep the explicit quick-access guard that refuses to claim authenticated attendance/recitation saves.
