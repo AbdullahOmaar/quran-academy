@@ -41,7 +41,7 @@ try {
     await mascot.waitFor({ state: 'visible', timeout: 20000 })
     await page.waitForFunction(() => {
       const layers = [...document.querySelectorAll('.wird-mascot-layered image')]
-      return layers.length >= 7 && layers.every(layer => getComputedStyle(layer).display !== 'none')
+      return layers.length >= 8 && layers.every(layer => getComputedStyle(layer).display !== 'none')
     }, null, { timeout: 15000 })
     const initial = await page.evaluate(() => {
       const hero = document.querySelector('.landing-hero')
@@ -71,7 +71,7 @@ try {
     if (initial.mascot.right >= initial.copy.left && initial.mascot.left <= initial.copy.right && initial.mascot.bottom >= initial.copy.top && initial.mascot.top <= initial.copy.bottom) {
       throw new Error('Mascot overlaps the hero copy at ' + width + 'px.')
     }
-    const motionBefore = Object.fromEntries(['wave','pencil','scarf-tail','scarf-front','eyes','pages'].map(part => [part, initial.layers.find(layer => layer.name?.includes('--' + part))?.transform || 'missing']))
+    const motionBefore = Object.fromEntries(['cover','wave','pencil','scarf-tail','scarf-front','eyes','pages'].map(part => [part, initial.layers.find(layer => layer.name?.includes('--' + part))?.transform || 'missing']))
     await page.waitForTimeout(1150)
     const motionAfter = await page.evaluate(() => Object.fromEntries(['wave','pencil','scarf-tail','scarf-front','eyes','pages'].map(part => {
       const layer = document.querySelector('.wird-mascot-layer--' + part)
