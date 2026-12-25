@@ -38,3 +38,26 @@ Make the post-deploy Bottom Sheet audit deterministic at both viewport widths, s
 - WIRD-17 and WIRD-18 remain PARTIAL / BLOCKED-OWNER until owner-managed real session/authorization inputs exist.
 - Nusuk remains `not_signed_off`; official store assets are contextual only, not raw in-app parity evidence.
 - Existing design contract remains: Nusuk is the ready UI/UX reference; forms open as Bottom Sheets from below the persistent mobile navigation (or as a page only when crowded); package prices remain dynamically admin-managed; unavailable features show a designed “قريبًا” state, never a raw error.
+
+## CI failure diagnosis and repair — 2026-12-25
+
+The first full candidate run on `34a6ecafde55bfcb1f022f302bfb09d4c4fa1d6a` completed build ×2, validate, and GitGuardian successfully, but live-production-qa failed at the Bottom Sheet matrix.
+
+Exact error:
+`Admin session was not restored for the read-only plans audit; redirected to http://127.0.0.1:4173/login`
+
+The workflow log confirms all six LIVE_DEMO account secrets were injected (values redacted). The failure was caused by the new hard `page.goto('/admin?tab=plans')` reload resetting the already-authenticated PR-preview SPA session. This was a test-harness regression, not a production application failure.
+
+Repair on the same PR branch:
+- Replace hard navigation with same-document React Router history/popstate navigation to preserve the Supabase-authenticated admin session.
+- Wait separately for the exact plans query, lazy route root, and terminal plan data state.
+- On redirect, lazy-route timeout, or absent cards, write viewport-specific JSON and screenshot diagnostics before failing.
+- Verify the admin-managed plan card, open the editor Bottom Sheet at 390/1440, inspect fixed positioning/internal scroll/navigation clearance, and close without saving.
+- Demo-only plan presentation is explicitly `BLOCKED-OWNER` for editor proof; the summary no longer calls a blocked admin/editor result simply `passed`.
+- Focused contract tests now cover SPA session preservation, failure diagnostics, no-save behavior, and explicit owner-blocked classification.
+
+Evidence boundary:
+- The 34a6 build artifact `responsive-profile-visual-proof` includes 16 Bottom Sheet observations at 390/1440 but all three role authentication modes are `BLOCKED-OWNER`; the plan route is presentation-only (2 demo cards, no edit actions). It is not authenticated editor proof.
+- The 34a6 live artifact `live-production-role-mushaf` confirms authenticated role screenshots at both widths, authenticated learning-route audit, live package cards (40/55/70 USD), and official Nusuk comparison (`not_signed_off`). Its Bottom Sheet audit failed on the hard-reload regression above.
+- The natural evidence for WIRD-14 and WIRD-28 remains insufficient for promotion. Keep both PARTIAL; fault-injected loading/empty/error screenshots do not establish natural backend states.
+- 29-map classification remains **19 PROVEN / 7 PARTIAL / 3 BLOCKED**. Nusuk remains `not_signed_off`. No item is promoted by this PR until new exact-head evidence independently satisfies its full criterion.
