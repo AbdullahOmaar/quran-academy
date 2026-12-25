@@ -213,3 +213,17 @@ test('owner mascot batch is internal-only and captures authenticated states at 3
   assert.ok(workflow.includes('LIVE_EXPECTED_BUNDLE: ${{ steps.pr_preview.outputs.bundle }}'));
   assert.ok(mascotMatrix.includes('results.length!==48'));
 });
+
+ 
+test('PR #385 review/evidence batch is strictly UI/UX-only and keeps production writes disabled',()=>{
+  const branch='evidence/pr384-review-and-map-reconcile-2026-12-26';
+  const lines=workflow.split(String.fromCharCode(10));
+  const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
+  assert.ok(trigger?.includes(branch),'PR workflow must trigger the read-only live QA for this evidence branch');
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must be excluded from production-write opt-in');
+  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR event must be classified UI/UX-only');
+  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy workflow_run must retain UI/UX-only classification');
+});
