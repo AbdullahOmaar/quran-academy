@@ -78,3 +78,13 @@ Current total remains **20 PROVEN / 6 PARTIAL / 3 BLOCKED**.
 - Existing forms remain Bottom Sheets from below the persistent bottom bar with internal scrolling; crowded flows remain pages.
 - Dynamic admin prices remain 40/55/70 USD from admin-managed data.
 - Landing page and deferred PR #200 were untouched.
+
+
+## PR #383 continuation — live Quick Access routing and map reconciliation (2026-12-25)
+
+- PR #383 remains the single active work PR on branch `qa/wird-demo-journey-and-evidence-closeout-2026-12-25`; #200 remains the deferred owner PR. No second work branch was opened.
+- The #382 post-deploy run skipped `live_production_demo_390`, `live_production_chat_390`, and `live_production_teacher_waiting`. The branch was not in the explicit Quick Access allowlist, and those steps were PR-only.
+- PR #383 now adds this exact branch to the read-only UI/UX classifier and exact merged-PR resolver, introduces `wird_quick_access`, and routes the three Quick Access captures on both the PR event and exact post-deploy workflow run. The branch remains explicitly excluded from the production-write opt-in; the scripts use the existing visual-demo/read-only mode. These are workflow changes under test, not yet claimed as passing until all checks finish on the final PR head.
+- Quick Access is a demo UI fixture, not an authenticated Supabase identity. The separate authenticated role matrix remains the proof for real configured student/teacher/admin accounts at 390/1440. Real class lifecycle writes, assigned teacher waiting sessions and two-account Mushaf sync remain owner-blocked and will not be created.
+- Row-level map reconciliation: the #381 aggregate 20/6/3 did not reconcile with the #373/#374 evidence that kept #11 PARTIAL (picker cancellation is not upload/save/reload), and #378–#382 add no completed avatar upload proof. The current item-level ledger therefore keeps #11 PARTIAL and records **19 PROVEN / 7 PARTIAL / 3 BLOCKED**. #22 remains PROVEN from #380; #26 remains PROVEN from the connected same-session calendar → lesson → Mushaf trace.
+- The canonical row-level update is in `docs/evidence/wird-29-item-evidence-closeout-2026-12-23.md`; the full historical release ledger above remains unchanged.
