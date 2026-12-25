@@ -73,19 +73,30 @@ try {
     }
     const motionBefore = Object.fromEntries(['cover','wave','pencil','scarf-tail','scarf-front','eyes','pages'].map(part => [part, initial.layers.find(layer => layer.name?.includes('--' + part))?.transform || 'missing']))
     await page.waitForTimeout(1150)
-    const motionAfter = await page.evaluate(() => Object.fromEntries(['wave','pencil','scarf-tail','scarf-front','eyes','pages'].map(part => {
+    const motionAfter = await page.evaluate(() => Object.fromEntries(['cover','wave','pencil','scarf-tail','scarf-front','eyes','pages'].map(part => {
       const layer = document.querySelector('.wird-mascot-layer--' + part)
       return [part, layer ? getComputedStyle(layer).transform : 'missing']
     })))
     const movedParts = Object.keys(motionAfter).filter(part => motionAfter[part] !== motionBefore[part] && motionAfter[part] !== 'missing')
-    if (movedParts.length < 3) throw new Error('Independent part animations did not produce separate visible transforms at ' + width + 'px: ' + JSON.stringify({ motionBefore,motionAfter }))
+    if (movedParts.length < 4 || !movedParts.includes('cover')) throw new Error('Cover and independent part animations did not produce separate visible transforms at ' + width + 'px: ' + JSON.stringify({ motionBefore,motionAfter }))
+    await page.locator('.wird-mascot-layer--eyes').evaluate(node => {
+      const animation = node.getAnimations().find(item => item.animationName === 'wird-mascot-blink')
+      if (!animation) throw new Error('Eye layer has no independent blink animation.')
+      animation.currentTime = Number(animation.effect?.getTiming().duration) * .95
+    })
+    await page.waitForTimeout(40)
+    const blinkScale = await page.locator('.wird-mascot-layer--eyes').evaluate(node => {
+      const match = getComputedStyle(node).transform.match(/matrix\\(([^)]+)\\)/)
+      return match ? Number(match[1].split(',')[3]) : 1
+    })
+    if (!Number.isFinite(blinkScale) || blinkScale > .5) throw new Error('Eye layer did not visibly close during its blink keyframe: ' + blinkScale)
     await page.screenshot({ path:path.join(output, 'home-' + width + '.png'), fullPage:true })
     await page.emulateMedia({ reducedMotion:'reduce' })
     await page.waitForTimeout(100)
     const reduced = await page.locator('.wird-mascot-layered image').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).animationName))
     if (reduced.some(name => name !== 'none')) throw new Error('Reduced-motion preference did not disable all mascot part animations: ' + JSON.stringify(reduced))
     await page.emulateMedia({ reducedMotion:'no-preference' })
-    evidence.push({ width, initial, motionBefore, motionAfter, movedParts, reducedMotionAnimations:reduced })
+    evidence.push({ width, initial, motionBefore, motionAfter, movedParts, blinkScale, reducedMotionAnimations:reduced })
   }
   if (errors.length) throw new Error('Browser runtime errors: ' + JSON.stringify(errors))
   fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify({ status:'passed', origin, release, evidence, runtimeErrors:errors }, null, 2) + '\n')
