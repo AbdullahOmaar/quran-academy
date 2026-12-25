@@ -90,7 +90,7 @@ jobs:
                 exit 1
               fi
             fi
-            if { [ "$merged_pr_head_ref" = "qa/wird-14-28-natural-live-state-audit-2026-12-25" ] || [ "$merged_pr_head_ref" = "qa/wird-14-28-route-and-mascot-matrix-2026-12-25" ]; } && [ "$wird14_28_natural" != "true" ]; then
+            if { [ "$merged_pr_head_ref" = "qa/wird-14-28-natural-live-state-audit-2026-12-25" ] || [ "$merged_pr_head_ref" = "qa/wird-14-28-route-and-mascot-matrix-2026-12-25" ] || [ "$merged_pr_head_ref" = "qa/wird-demo-journey-and-evidence-closeout-2026-12-25" ]; } && [ "$wird14_28_natural" != "true" ]; then
               echo "::error::Natural WIRD-14/WIRD-28 post-deploy audit was not enabled for this merged batch"
               exit 1
             fi
