@@ -58,7 +58,7 @@ test('pose sheets are local static assets and motion is reduced-motion safe', ()
 })
 
 test('mascot wrappers preserve the approved portrait proportions in compact and role-hero sizes', () => {
-  // The layered source uses a 940×1170 tight viewBox; the static error fallback remains a portrait sprite.
+  // The layered source uses a 992×1240 tight viewBox; the static error fallback remains a portrait sprite.
   for (const rule of [
     '.wird-mascot--teacher{width:88px;height:110px;',
     '.wird-mascot--loading{width:64px;height:80px;',
@@ -145,7 +145,7 @@ test('public hero mascot uses independent source-image layers without a backing 
 test('internal role heroes, loading and empty states use independently animated source layers',()=>{
   assert.ok(mascot.includes("import { readLanguage } from './i18n'"),'internal mascot accessible labels must follow the selected locale')
   assert.ok(mascot.includes("variant==='error'?null:<WirdMascotLayered variant={variant}/>"))
-  assert.ok(layered.includes("home?'0 0 1408 1760':'180 430 940 1170'"))
+  assert.ok(layered.includes("home?'0 0 1408 1760':'154 430 992 1240'"))
   for(const variant of ['student','teacher','loading','empty','achievement']) assert.ok(layered.includes("'"+variant+"'"), 'Missing internal layered variant '+variant)
   assert.ok(layeredCss.includes('.wird-mascot-layered--student,.wird-mascot-layered--teacher,.wird-mascot-layered--loading,.wird-mascot-layered--empty,.wird-mascot-layered--achievement'))
   assert.ok(liveMatrix.includes('captureRoleHero(page,role,theme,viewport)'))
