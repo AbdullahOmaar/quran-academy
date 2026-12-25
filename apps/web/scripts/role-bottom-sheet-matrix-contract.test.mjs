@@ -24,3 +24,10 @@ test('admin plan editor audit opens the form without submitting or saving it',()
  assert.match(source,/admin-plan-editor-sheet-/);
  assert.doesNotMatch(source,/planSheet\.locator\([^\n]*حفظ الباقة[^\n]*\)\.click\(/);
 });
+
+test('demo-only admin plan presentation cannot be reported as editor proof',()=>{
+ assert.match(source,/planEditorProof/);
+ assert.match(source,/status:'BLOCKED-OWNER'/);
+ assert.match(source,/status:authBlocked\?'passed_with_owner_blockers':'passed'/);
+ assert.match(source,/saveAction:'not invoked'/);
+});
