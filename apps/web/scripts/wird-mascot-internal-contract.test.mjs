@@ -124,10 +124,10 @@ test('public hero mascot uses independent source-image layers without a backing 
   assert.ok(layered.includes("'./assets/mascot/wird-mascot-approved.webp'"))
   assert.ok(layered.includes('aria-hidden="true"') && !layered.includes('role="img"'), 'the decorative mascot must not announce an untranslated accessible name')
   assert.ok(layered.includes('viewBox="0 0 1408 1760"'))
-  for (const part of ['body','wave','pencil','scarf-tail','scarf-front','eyes','pages']) {
+  for (const part of ['body','cover','wave','pencil','scarf-tail','scarf-front','eyes','pages']) {
     assert.ok(layered.includes('wird-mascot-layer--' + part), 'Missing independently addressable artwork layer: ' + part)
   }
-  for (const animation of ['wird-mascot-wave','wird-mascot-pencil','wird-mascot-scarf-tail','wird-mascot-scarf-front','wird-mascot-blink','wird-mascot-pages']) {
+  for (const animation of ['wird-mascot-cover','wird-mascot-wave','wird-mascot-pencil','wird-mascot-scarf-tail','wird-mascot-scarf-front','wird-mascot-blink','wird-mascot-pages']) {
     assert.ok(layeredCss.includes('@keyframes ' + animation), 'Missing independent motion: ' + animation)
   }
   assert.ok(layered.includes('clipPath=') && layered.includes('mask='), 'Part layers must be masked cut-outs of the approved source image')
@@ -146,6 +146,6 @@ test('internal role heroes, loading and empty states use independently animated 
   for(const variant of ['student','teacher','loading','empty','achievement']) assert.ok(layered.includes("'"+variant+"'"), 'Missing internal layered variant '+variant)
   assert.ok(layeredCss.includes('.wird-mascot-layered--student,.wird-mascot-layered--teacher,.wird-mascot-layered--loading,.wird-mascot-layered--empty,.wird-mascot-layered--achievement'))
   assert.ok(liveMatrix.includes('captureRoleHero(page,role,theme,viewport)'))
-  assert.ok(liveMatrix.includes('asset.layerCount!==7||asset.animatedLayers!==6'))
+  assert.ok(liveMatrix.includes('asset.layerCount!==8||asset.animatedLayers!==7'))
   assert.ok(liveMatrix.includes('results.length!==48'))
 })
