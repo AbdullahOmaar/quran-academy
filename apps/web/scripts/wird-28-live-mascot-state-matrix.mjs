@@ -204,7 +204,7 @@ async function captureRoleHero(page,role,theme,viewport){
  })
  await page.waitForTimeout(40)
  const blinkScale=await eyeLayer.evaluate(node=>{
-  const match=getComputedStyle(node).transform.match(/matrix\\(([^)]+)\\)/)
+  const match=getComputedStyle(node).transform.match(/matrix\(([^)]+)\)/)
   return match?Number(match[1].split(',')[3]):1
  })
  if(!Number.isFinite(blinkScale)||blinkScale>.5)throw new Error(role+' role hero eyes did not visibly close during blink: '+blinkScale)
