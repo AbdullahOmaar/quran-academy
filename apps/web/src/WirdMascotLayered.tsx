@@ -10,7 +10,7 @@ const eyes = 'M510 735 C565 690 625 675 700 680 C775 675 850 690 905 735 L900 91
 const pages = 'M455 1320 C570 1360 850 1360 985 1315 L1000 1450 C850 1510 570 1510 445 1450 Z'
 
 export default function WirdMascotLayered(){
-  return <div className="wird-mascot-layered" role="img" aria-label="شخصية وِرد ترحّب بك في رحلتك مع القرآن">
+  return <div className="wird-mascot-layered" aria-hidden="true">
     <svg viewBox="0 0 1408 1760" aria-hidden="true" focusable="false">
       <defs>
         <mask id="wird-mascot-silhouette" maskUnits="userSpaceOnUse" x="0" y="0" width="1408" height="1760">
