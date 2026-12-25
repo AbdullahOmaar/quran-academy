@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const workflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8')
-const followUpBranch = 'fix/wird-postdeploy-readonly-2026-12-25'
+const followUpBranch = 'fix/wird-postdeploy-squash-pr-resolution-2026-12-25'
 
 test('post-deploy classification resolves the exact merged PR from the deployed merge commit', () => {
   for (const marker of [
