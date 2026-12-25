@@ -140,3 +140,15 @@
 - P-3A-12 artifact `17862506626` is BLOCKED-OWNER (missing production-write opt-in and designated postponement session ID); no write was attempted.
 - Screenshot SHA256 manifest, exact run IDs, #377 closeout, and #376/#378 historical failure diagnoses are recorded in `docs/evidence/post-379-readback-2026-12-25.md`.
 - Historical map total remains 19 proven / 7 partial / 3 blocked as of #377; this #379 run makes no new map promotion. Current WIRD-22 workstream revalidation is PARTIAL because the dedicated capture did not run. Nusuk remains `not_signed_off`; #200 untouched.
+
+
+## Post-#380 exact merge evidence — 2026-12-25
+
+- Exact merge/deploy SHA: `8c081c6a5f5fef0231ea14f59a982351cfea5107`.
+- Post-deploy run `51828579440`, deploy `51828129695`, live-filled-demo `51828152465`, and TypeScript build `51828129581`: all completed SUCCESS on the exact merge SHA.
+- #22: **PROVEN** after artifact `17865645564` proved authenticated linked teacher identity, four natural `teacher_availability` GET HTTP 200 reads, local-only draft/remount baseline at 390/1440, and zero writes/errors. Baseline availability row count was zero; no persisted availability was created.
+- #14: **PARTIAL** — six authenticated learning route captures, natural empty messages, no runtime errors/writes; natural loading/error not established.
+- #28: **PARTIAL** — 36 live-code captures at 390/1440, but empty/error are client-side injected responses and are not natural backend evidence.
+- #17: **PARTIAL / BLOCKED-OWNER** (no real assigned student/teacher session); #18/P-3A-12: **PARTIAL / BLOCKED-OWNER** (no designated postponement session/write authorization). #02/#16/#25 remain BLOCKED.
+- Only #22 changed classification. Total: **20 proven / 6 partial / 3 blocked**. Nusuk remains `not_signed_off`.
+- See `docs/evidence/post-380-readback-2026-12-25.md` for full release and artifact manifest.
