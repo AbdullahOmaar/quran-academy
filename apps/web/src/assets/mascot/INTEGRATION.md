@@ -1,9 +1,19 @@
 # Wird mascot integration
 
-The runtime uses the owner-approved character image and two pose sheets copied byte-for-byte from `assets/wird-mascot-2026-12-22`.
+The approved artwork remains the single source of truth:
+- `wird-mascot-approved.webp` — source image, 1408 × 1760 px; Git blob SHA `4a376955177da3f31b26e9e6801a1a56879cd10c`.
+- `wird-mascot-poses-1.webp` — sleeping empty state and thinking/loading pose.
+- `wird-mascot-poses-2.webp` — teacher guidance, error and achievement poses.
 
-- `wird-mascot-approved.webp`: student welcome hero.
-- `wird-mascot-poses-1.webp`: sleeping empty state and thinking/loading pose.
-- `wird-mascot-poses-2.webp`: teacher guidance, error and achievement poses.
+## Independent motion layers
 
-The artwork files are flattened raster images. No separate arm, scarf, eye or pencil layers were supplied. Loading therefore uses a restrained whole-image float/tilt with a pose-sheet frame, not independent limb animation. `prefers-reduced-motion: reduce` disables the movement. The full reference sheet remains in the source asset branch and is intentionally excluded from the production bundle.
+The original artwork is a flattened raster image; no independent source exports for arm, scarf, eyes, pencil or pages were supplied. The home-hero component therefore derives each transparent part from the exact approved image pixels at runtime using SVG `clipPath` and `mask` definitions. It does not redraw, recolor, regenerate, or substitute any character geometry.
+
+- The base image mask hides the regions that are independently animated.
+- Separate clipped copies expose the waving arm, pencil arm, scarf tail, scarf front, eyes and page edge.
+- CSS transform origins are set per SVG layer so each part moves around its natural join; the body stays still.
+- The cut-outs overlap the hidden base by a few pixels to prevent seams at the joints.
+- The source's warm background is clipped to the character silhouette; the copies use multiply blending so no opaque rectangle or card is introduced over the existing hero.
+- `prefers-reduced-motion: reduce` disables all decorative movement; the static assembled source remains visible.
+
+The internal role hero, loading, empty, error and achievement variants continue to use the existing pose sheets. The public home addition is a transparent overlay inside the existing hero art column; it does not replace the art frame, copy, background, CTA, services, plans or login composition.
