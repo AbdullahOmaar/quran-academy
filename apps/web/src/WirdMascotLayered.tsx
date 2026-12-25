@@ -11,13 +11,12 @@ const eyes = 'M520 785 C550 745 625 740 680 780 C692 820 680 865 650 885 C610 90
 const pages = 'M455 1245 C570 1280 850 1280 985 1240 L1000 1395 C850 1450 570 1450 445 1395 Z'
 const cover = 'M420 500 C390 500 370 530 380 590 L425 1100 C435 1185 475 1250 540 1270 L870 1270 C935 1250 975 1185 985 1100 L950 590 C960 530 940 500 900 500 Z'
 
-export type WirdMascotLayeredVariant = 'home' | 'student' | 'teacher' | 'loading' | 'empty' | 'achievement'
+export type WirdMascotLayeredVariant = 'student' | 'teacher' | 'loading' | 'empty' | 'achievement'
 
-export default function WirdMascotLayered({variant='home'}:{variant?:WirdMascotLayeredVariant}){
-  const home=variant==='home'
+export default function WirdMascotLayered({variant}:{variant:WirdMascotLayeredVariant}){
   const id=useId().replace(/:/g,'')
   return <span className={'wird-mascot-layered wird-mascot-layered--'+variant} aria-hidden="true" data-wird-layered-mascot={variant}>
-    <svg viewBox={home?'0 0 1408 1760':'154 430 992 1240'} aria-hidden="true" focusable="false">
+    <svg viewBox="154 430 992 1240" aria-hidden="true" focusable="false">
       <defs>
         <mask id={id+'-silhouette'} maskUnits="userSpaceOnUse" x="0" y="0" width="1408" height="1760">
           <rect width="1408" height="1760" fill="black"/>
