@@ -161,3 +161,16 @@
 - Natural audit artifact `17868145249`: authenticated student/teacher/admin × 390/1440, 12 PNGs, natural loading/empty observed, error `not_observed`, zero production writes/deletes, blocked mutations, request failures, runtime errors and raw backend leaks. It pinned exact pre-merge production SHA `8c081c6a5f5fef0231ea14f59a982351cfea5107`; #381 was audit/workflow/docs-only, so the deployed frontend bundle remains `index-OdVIUiqZ.js`.
 - No classification changed: **20 proven / 6 partial / 3 blocked**. WIRD-14 and WIRD-28 remain PARTIAL because the learning route's own loading/long-page proof and natural backend error / complete mascot matrix were not established. WIRD-22 remains PROVEN. WIRD-17 and WIRD-18/P-3A-12 remain PARTIAL/BLOCKED-OWNER. Nusuk remains `not_signed_off`.
 - Full closeout: `docs/evidence/post-381-readback-2026-12-25.md`.
+
+## Post-#382 exact merge evidence — 2026-12-25
+
+- PR #382 merged and deployed at exact SHA `1da09015a559cecd4eb1f17ef7ce53eef58793aa`; deploy `51842237055`, post-merge build `51842237118`, live-filled-demo `51842261146`, and post-deploy live-production QA `51842693671` all SUCCESS. Post-deploy QA completed 48/48 steps; intentionally skipped owner-controlled live session lifecycle steps remain skipped, not successful.
+- Exact production bundle: `/assets/index-t87lujj5.js`, HTTP 200. Home and login HTTP 200. Admin-managed plans 40/55/70 USD at 390/1440; Bottom Sheet and role-route audits at 390/1440 passed.
+- Natural audit artifact `17871520509`: 6 authenticated captures (student/teacher/admin × 390/1440), 24 PNG captures with JSON/SHA256SUMS, exact merge SHA and bundle pinned. Natural learning-route loading and empty observed; natural error `not_observed`. Zero production writes/deletes, blocked mutations, runtime errors, raw backend leaks or failures.
+- Important visual discrepancy: the loading mascot was detected in the learning-route loading state, but the empty mascot was not detected in the settled learning-route screenshots. The source component includes the approved empty mascot, but the live evidence does not prove its visibility in these empty states. WIRD-28 remains PARTIAL.
+- WIRD-14 remains PARTIAL: natural loading/empty now observed on the learning route for all three roles and both viewports; natural error not observed, and full state closure is not established.
+- WIRD-22 remains PROVEN from #380's exact authenticated post-deploy teacher availability proof. The additional #382 account-linkage probe was skipped and is not used as proof.
+- WIRD-17 remains PARTIAL/BLOCKED-OWNER (no real assigned teacher/student session). WIRD-18/P-3A-12 remains PARTIAL/BLOCKED-OWNER (no designated postponement session ID or write authorization). No real class, attendance, evaluation, homework, postponement, or two-account Mushaf writes were performed.
+- Map total remains **20 PROVEN / 6 PARTIAL / 3 BLOCKED**. #02/#16/#25 remain BLOCKED. Nusuk remains `not_signed_off`; the official store comparison is directional only and not raw in-app parity evidence.
+- Full ledger: `docs/evidence/post-382-readback-2026-12-25.md`.
+- No production writes/deletes, migrations, price edits, real sessions, cleanup, landing changes, or PR #200 changes.
