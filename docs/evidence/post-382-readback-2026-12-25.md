@@ -97,3 +97,14 @@ Current row-level total is **19 PROVEN / 7 PARTIAL / 3 BLOCKED**; the reconcilia
 - PR #383 adds a dedicated `wird_quick_access` output to the read-only live QA batch classifier. This exact branch is now included in the PR and merged-PR classifiers and remains excluded from production-write opt-in.
 - The three existing Quick Access steps (demo role states, chat/drawer, teacher waiting) now run on PR and exact post-deploy workflow runs only when the explicit output is true. They use visual-demo/read-only scripts; the demo Quick Access session is not authenticated Supabase identity.
 - This routing change is not yet claimed as passing until the final PR #383 head completes validate, build ×2, GitGuardian and live-production-qa. Any real assigned-session lifecycle and two-account Mushaf proof remains owner-blocked and will not be created.
+
+
+## PR #384 post-merge audit — 2026-12-26
+
+- PR #384 merged at `6b7f7ecb24c18074ff569a1f05c7e3ebb425e5b2`; deploy `51857990599` SUCCESS; post-merge build `51857990644` SUCCESS; post-deploy role/Mushaf workflow `51858388430` SUCCESS.
+- WIRD-28 artifact `17876183339` proves 48 authenticated live captures against `https://wirdacademy.pages.dev`, exact deployed SHA/bundle, 390/1440, three roles, light/dark, 12 hero + 12 loading + 12 empty + 12 error; 8 layers/7 independent motions, eye blink, reduced-motion, zero writes/deletes/errors. Loading/empty/error use read-only client-side fault injection; not natural backend state.
+- #02 promoted from BLOCKED to PROVEN because the approved flattened artwork now has eight independent SVG masks and seven separately animated source-derived parts, verified live. No substitute artwork used.
+- #11 remains PARTIAL; file picker cancel is not upload/save/reload. Thus the old 20/6/3 aggregate was incorrect. Row-level pre-#384 count was 19/7/3; current post-#384 count is **20/7/2**. #14/#28 remain PARTIAL because natural backend errors/empty states are not proven; #17/#18 remain owner-gated; #16/#25 remain blocked.
+- Codex usage limit was reached at `2026-12-25T21:42:52Z`, with no Codex review on final head `cd6dd498...`. A post-merge alternate source review found no blocking defects; it is documented as assistant review, not external human approval: `docs/evidence/pr384-alternate-review-2026-12-26.md`.
+- Landing gate 22:55 EET was honored: App.tsx blob is identical between base `9d7fbaba...` and merged main (`955eae7a...`); no landing source file in the PR changed-file list; public home screenshots show no mascot. Nusuk remains `not_signed_off`.
+- The source branch ref returns 404 (deleted). PR #200 untouched; production writes/deletes 0.
