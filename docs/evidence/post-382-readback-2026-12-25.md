@@ -43,13 +43,13 @@ Artifact `17869968118` is the exact post-deploy read-only teacher-availability c
 
 ## Local demo journey (separate from production)
 
-The post-merge TypeScript build ran `apps/web/scripts/scenario-flow.mjs` against its local browser fixture and passed. The scenario exercises quick access for admin/teacher/student, admin scheduling, teacher/student roster visibility, lesson details, attendance/recitation guardrails, individual assessment form, homework-related UI, and local fixture records. It deliberately refuses to claim unauthenticated attendance/recitation saves; local fixture state is not production data and is not an authenticated real-session proof.
+The post-merge TypeScript build `51842237118` ran `apps/web/scripts/scenario-flow.mjs` against its local browser fixture and passed the existing full admin/teacher/student journey. It exercises local Quick Access, admin scheduling, teacher/student roster visibility, lesson details, attendance/recitation guardrails, individual assessment form, homework-related UI, and fixture-only records. It deliberately refuses to claim unauthenticated attendance/recitation saves; local fixture state is not production data and is not an authenticated real-session proof.
 
-The next PR adds explicit 1440px scheduling screenshots for admin, teacher and student, a hard local-origin guard, and an interceptor that blocks any attempted non-read-only Supabase request. It records `fixtureMode=local-browser-storage-only` and `productionWrites=0` in `scenario-results.json`. Focused contract tests pass 5/5 and Node syntax check passes. Full browser scenario remains a required CI acceptance check on the next PR head.
+PR #383 extends that journey with 1440px full-page and viewport scheduling captures for all three roles, a hard local-origin guard, and an interceptor that blocks attempted non-read-only Supabase requests. The JSON records `fixtureMode=local-browser-storage-only` and `productionWrites=0`. Focused contract tests passed 5/5 on the earlier branch head; the final-head full validate/build/live QA remains pending until all required checks complete.
 
 ## 29-item map — no promotion
 
-Current total remains **20 PROVEN / 6 PARTIAL / 3 BLOCKED**.
+Current row-level total is **19 PROVEN / 7 PARTIAL / 3 BLOCKED**; the reconciliation below explains the one-item discrepancy with the post-#381 aggregate.
 
 - WIRD-22: **PROVEN** from #380 exact authenticated post-deploy GET 200/linkage/draft-remount evidence. No persisted availability was created.
 - WIRD-14: **PARTIAL**. Natural loading and empty were observed on the learning route across all three roles and both viewports; natural error was not observed. The audit's settled screenshots also do not show the empty mascot; route-state rendering still needs a truthful empty/error proof.
@@ -57,7 +57,9 @@ Current total remains **20 PROVEN / 6 PARTIAL / 3 BLOCKED**.
 - WIRD-17: **PARTIAL / BLOCKED-OWNER** for a real assigned teacher/student session. No real session was created.
 - WIRD-18 / P-3A-12: **PARTIAL / BLOCKED-OWNER**. No designated postponement session ID or production-write authorization; no production write was attempted. No canonical external P-3A-12 Ous record was found in prior searches; this repository evidence is the durable record until the owner identifies the canonical record.
 - #02, #16, #25 remain **BLOCKED**.
-- The remaining previously partial items are unchanged; no other item was promoted.
+- The row-level partial set is #06/#07/#11/#14/#17/#18/#28. #11 stays PARTIAL because #373/#374 record only avatar/file-picker open/cancel evidence, not upload/save/reload; #378–#382 add no such proof.
+- #22 remains PROVEN from #380; #26 remains PROVEN from the connected same-session calendar → lesson detail → Mushaf trace.
+- The post-#381 aggregate 20/6/3 does not reconcile with the explicit #11 PARTIAL evidence. This closeout keeps the item-level evidence conservative and records 19/7/3 rather than silently promoting #11.
 - Nusuk remains `not_signed_off`.
 
 ## Historical PR ledger
@@ -88,3 +90,10 @@ Current total remains **20 PROVEN / 6 PARTIAL / 3 BLOCKED**.
 - Quick Access is a demo UI fixture, not an authenticated Supabase identity. The separate authenticated role matrix remains the proof for real configured student/teacher/admin accounts at 390/1440. Real class lifecycle writes, assigned teacher waiting sessions and two-account Mushaf sync remain owner-blocked and will not be created.
 - Row-level map reconciliation: the #381 aggregate 20/6/3 did not reconcile with the #373/#374 evidence that kept #11 PARTIAL (picker cancellation is not upload/save/reload), and #378–#382 add no completed avatar upload proof. The current item-level ledger therefore keeps #11 PARTIAL and records **19 PROVEN / 7 PARTIAL / 3 BLOCKED**. #22 remains PROVEN from #380; #26 remains PROVEN from the connected same-session calendar → lesson → Mushaf trace.
 - The canonical row-level update is in `docs/evidence/wird-29-item-evidence-closeout-2026-12-23.md`; the full historical release ledger above remains unchanged.
+
+
+## PR #383 live Quick Access follow-through
+
+- PR #383 adds a dedicated `wird_quick_access` output to the read-only live QA batch classifier. This exact branch is now included in the PR and merged-PR classifiers and remains excluded from production-write opt-in.
+- The three existing Quick Access steps (demo role states, chat/drawer, teacher waiting) now run on PR and exact post-deploy workflow runs only when the explicit output is true. They use visual-demo/read-only scripts; the demo Quick Access session is not authenticated Supabase identity.
+- This routing change is not yet claimed as passing until the final PR #383 head completes validate, build ×2, GitGuardian and live-production-qa. Any real assigned-session lifecycle and two-account Mushaf proof remains owner-blocked and will not be created.
