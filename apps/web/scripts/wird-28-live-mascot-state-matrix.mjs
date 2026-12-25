@@ -186,7 +186,7 @@ async function captureRoleHero(page,role,theme,viewport){
   const animations=images.map(node=>getComputedStyle(node).animationName)
   return {asset:images[0]?.getAttribute('href')||images[0]?.getAttribute('xlink:href')||null,layerCount:images.length,animatedLayers:animations.filter(name=>name!=='none').length,width:Math.round(rect.width),height:Math.round(rect.height),before:Object.fromEntries(['cover','wave','pencil','scarf-tail','scarf-front','eyes','pages'].map(part=>[part,getComputedStyle(element.querySelector('.wird-mascot-layer--'+part)).transform]))}
  })
- if(!details.asset||details.layerCount!==7||details.animatedLayers!==6||details.width<=0||details.height<=0)throw new Error(role+' role hero is missing independently animated approved source layers: '+JSON.stringify(details))
+ if(!details.asset||details.layerCount!==8||details.animatedLayers!==7||details.width<=0||details.height<=0)throw new Error(role+' role hero is missing independently animated approved source layers: '+JSON.stringify(details))
  const assetResponse=await page.request.get(new URL(details.asset,origin).href)
  if(!assetResponse.ok())throw new Error('Role hero mascot source returned HTTP '+assetResponse.status())
  await page.waitForTimeout(950)
