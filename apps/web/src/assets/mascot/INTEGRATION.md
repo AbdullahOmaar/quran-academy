@@ -10,7 +10,7 @@ The approved artwork remains the single source of truth:
 The original artwork is a flattened raster image; no independent source exports for arm, scarf, eyes, pencil or pages were supplied. The home-hero component therefore derives each transparent part from the exact approved image pixels at runtime using SVG `clipPath` and `mask` definitions. It does not redraw, recolor, regenerate, or substitute any character geometry.
 
 - The base image mask hides the regions that are independently animated.
-- Separate clipped copies expose the waving arm, pencil arm, scarf tail, scarf front, eyes and page edge.
+- Separate masked copies expose the Quran cover, waving arm, pencil arm, scarf tail, scarf front, eyes and page edge.
 - CSS transform origins are set per SVG layer so each part moves around its natural join; the body stays still.
 - The cut-outs overlap the hidden base by a few pixels to prevent seams at the joints.
 - The source's warm background is clipped to the character silhouette; the copies use multiply blending so no opaque rectangle or card is introduced over the existing hero.
