@@ -121,7 +121,7 @@ test('authenticated live lesson proof requires exact visible H1 titles for teach
  const start=app.indexOf('function SessionDetailPage');
  const end=app.indexOf('function SessionDetailRoute',start);
  const page=app.slice(start,end);
- assert.match(page,/<h1>\{safeSessionText\(session\.title,uiText\('الحصة','Class'\)\)\}<\\/h1>/);
+ assert.ok(page.includes("<h1>{safeSessionText(session.title,uiText('الحصة','Class'))}</h1>"),'all roles must render the sanitized customer-visible title');
 });
 test('live WIRD-026 verification waits for its lazy trigger and accepts the approved sheet or crowded-page presentation',()=>{
  assert.match(liveFilledProof,/errorTrigger\.waitFor\(\{state:'visible',timeout:15000\}\)/);
