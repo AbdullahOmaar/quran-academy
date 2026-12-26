@@ -409,3 +409,24 @@ test('post-#407 WIRD-10/14/28 evidence batch is read-only before and after merge
  assert.ok(workflow.includes('node scripts/wird-14-28-natural-live-state-audit.mjs'));
  assert.ok(workflow.includes('node scripts/wird-28-live-mascot-state-matrix.mjs'));
 });
+
+
+test('WIRD-11 profile evidence branch stays read-only and uses authenticated role matrix',()=>{
+ const branch='qa/wird-11-profile-readonly-proof-2026-12-27';
+ const lines=workflow.split(String.fromCharCode(10));
+ const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+ const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='));
+ assert.ok(trigger?.includes(branch),'candidate must trigger live role QA');
+ assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'production-write opt-in must remain excluded');
+ assert.ok(prClassifier?.includes('.head.ref == "'+branch+'"'),'PR must be recognized as a read-only UI/UX review');
+ assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must identify exact merged PR');
+ assert.ok(lines.some(line=>line.includes(branch)&&line.includes('ui_ux_only=true')),'candidate must remain UI/UX-only');
+ assert.ok(workflow.includes('node scripts/live-role-screen-matrix.mjs'),'authenticated role screen matrix must execute');
+ assert.ok(workflow.includes('node scripts/live-filled-demo-390.mjs'),'profile/social live filled demo evidence must execute');
+ assert.ok(workflow.includes('open-native-avatar-picker-and-cancel-empty'),'avatar picker proof must cancel without selecting a file');
+ assert.ok(workflow.includes('uploadAttempted: false'));
+ assert.ok(workflow.includes('productionWrites: 0'));
+ assert.ok(workflow.includes('productionDeletes: 0'));
+});
