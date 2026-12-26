@@ -64,3 +64,12 @@ test('390px lesson visual suite asserts the planned student prep card and role i
   assert.match(visual, /student lesson prep card leaked into another role/)
   assert.match(visual, /planned-only lesson prep card leaked into a non-planned session/)
 })
+
+test('live production QA includes this branch and explicitly keeps it UI-only/read-only', async () => {
+  const workflow = await read('../../../.github/workflows/live-production-role-mushaf.yml')
+  const branch = 'feat/student-lesson-readiness-2026-12-26'
+  assert.ok(workflow.includes("github.event.pull_request.head.ref == '" + branch + "'"))
+  assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'))
+  assert.match(workflow, /ui_ux_only=true/)
+  assert.match(workflow, /steps\.batch_mode\.outputs\.ui_ux_only != 'true'/)
+})
