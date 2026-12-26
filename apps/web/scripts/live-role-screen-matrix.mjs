@@ -253,7 +253,7 @@ async function captureOpenDrawer(page, role, viewport) {
   console.log('PASS drawer settings matrix ' + role.key + ' ' + viewport.name + ': 4 locale/theme states; reminders not activated.');
 }
 
-async function routesFor(page, role) {
+async function routesFor(page, role, viewport) {
   await page.locator('.top-avatar-button').click();
   const drawer = page.locator('#academy-drawer.sidebar.open');
   await drawer.waitFor({ state: 'visible', timeout: 10000 });
@@ -303,7 +303,7 @@ try {
       const auth = await login(page, role);
       await ready(page);
       await captureOpenDrawer(page, role, viewport);
-      const routes = await routesFor(page, role);
+      const routes = await routesFor(page, role, viewport);
       if (!routes.length) throw new Error(role.key + ' has no visible same-role destinations.');
       for (let index = 0; index < routes.length; index++) {
         const route = routes[index];
