@@ -54,3 +54,12 @@ When the academy timezone is unavailable and no upcoming session is assigned, st
 - Dynamic package pricing remains admin-managed; no hardcoded or saved prices.
 - The 29-item evidence map remains **20 proven / 7 partial / 2 blocked** unless independent exact evidence satisfies an item. #06/#11 and owner-managed real-session gates do not block this independent UI correction.
 - PR #200 remains untouched.
+
+## Implementation update — 2026-12-26
+
+- Added the role-aware waiting state to the no-selected-date early return for student/teacher while preserving the explicit no-device-timezone warning.
+- Added the student calendar to the 390px/1440px read-only audit alongside the teacher calendar.
+- Every captured schedule screen now writes its JSON state immediately after the screenshot and before assertions, preserving diagnostics on failure.
+- Extended the WIRD-17 contract to protect the early-return behavior and the PR-preview audit wiring.
+- The schedule audit now runs against the local PR preview before merge (while still pinning production `version.json` and bundle to the base SHA), and again against the exact deployed production SHA after merge.
+- The new branch is explicitly UI/UX-only and excluded from production-write activation; no production writes were performed.
