@@ -153,7 +153,8 @@ test('persistent role shell verifies drawer close by button, real scrim pointer,
   assert.ok(persistentShell.includes("stage = 'close drawer with close button'"));
   assert.ok(persistentShell.includes("stage = 'close drawer with real scrim pointer'"));
   assert.ok(persistentShell.includes("stage = 'close drawer with Escape'"));
-  assert.ok(persistentShell.includes("await page.locator('.sidebar-scrim').click({ position: scrimPoint })"), 'scrim coverage must use a real pointer click outside the drawer');
+  assert.ok(persistentShell.includes('document.elementFromPoint(x, y)'), 'scrim target must be found by browser hit-testing');
+  assert.ok(persistentShell.includes('await page.mouse.click(scrimPoint.x, scrimPoint.y)'), 'scrim coverage must use a real pointer click on an exposed scrim pixel');
   assert.ok(persistentShell.includes("drawer?.getAttribute('aria-hidden') === String(!open)"));
   assert.ok(persistentShell.includes("trigger?.getAttribute('aria-expanded') === String(open)"));
   assert.ok(persistentShell.includes("throw new Error(transition + ' did not settle: ' + JSON.stringify(actual)"));
