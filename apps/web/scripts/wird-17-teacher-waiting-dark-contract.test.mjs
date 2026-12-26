@@ -99,4 +99,6 @@ test('WIRD-17/18 post-deploy audit pins the exact release and remains read-only'
   assert.match(liveWorkflow, /role_bottom_sheet_matrix[\s\S]*?node scripts\/role-bottom-sheet-matrix\.mjs/);
   assert.match(liveWorkflow, /role_screen_matrix[\s\S]*?node scripts\/live-role-screen-matrix\.mjs/);
   assert.match(liveWorkflow, /PR_HEAD_REF\" != \"feat\/wird-17-18-schedule-readiness-2026-12-26\"/);
+  assert.match(liveWorkflow, /fix\/wird-calendar-timezone-waiting-state-2026-12-26/);
+  assert.match(liveWorkflow, /merged_pr_head_ref[\s\S]*?fix\/wird-calendar-timezone-waiting-state-2026-12-26[\s\S]*?wird17_18_readonly=true/);
 });
