@@ -241,7 +241,7 @@ async function verifyAdminPlans(identity){
  })));
  if(identity?.demo||demoNote){
   await page.screenshot({path:path.join(out,'admin-plans-demo-mode-390.png'),fullPage:true});
-  return {status:'demo_mode_presentation_only',count,plans,note:'Presentation-only prices are not accepted as admin-managed pricing proof.'};
+  return {status:'demo_mode_presentation_only',count,plans,note:'Designed Coming soon state; no placeholder plans or prices are accepted as admin-managed pricing proof.'};
  }
  if(!count)throw new Error('Admin pricing has no persisted plan to round-trip through the authenticated editor.');
  if(plans.some(plan=>!plan.name||!plan.price||/قيد التحديث|updating/i.test(plan.price)))
