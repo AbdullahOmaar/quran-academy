@@ -50,7 +50,7 @@ assert.ok(profileAcademicComponent.includes("import '../styles/profile-records.c
 assert.ok(liveRoleMatrix.includes('teacher-member-profile-') && liveRoleMatrix.includes('admin-member-profile-') && liveRoleMatrix.includes('student-card-to-real-profile') && liveRoleMatrix.includes('member-card-to-real-profile'), 'post-deploy live screenshots verify direct teacher and admin profile navigation at both viewport sizes');
 assert.ok(publicSections.includes('loadAcademyPlans(true)'), 'the public homepage reads active plans from the dynamic public catalogue, not a hard-coded price list');
 assert.ok(publicSync.includes("rpc('public_academy_plans'") && publicSync.includes('plan.price>0') && publicSync.includes('/^[A-Z]{3}$/'), 'public plans use the academy RPC and reject unpriced or invalid-currency draft rows');
-assert.ok(plans.includes('price:0') && plans.includes("demo?'قيد التحديث'") && plans.includes('لا يمكن نشر باقة بسعر صفر'), 'zero-price admin drafts and demo presentation rows are not represented as published free plans');
+assert.ok(plans.includes('price:0') && plans.includes('setPlans([])') && plans.includes('feature-coming-soon') && !plans.includes('presentationPlans') && plans.includes('لا يمكن نشر باقة بسعر صفر'), 'zero-price drafts remain unpublished, demo uses a designed Coming soon state, and no placeholder plans masquerade as free plans');
 assert.doesNotMatch(publicSections, /(?:price|USD)\s*[:=]\s*(?:0|80|150|220)\b/, 'public plan presentation contains no hard-coded anomalous price values');
 console.log('PASS: Wird identity, independent reduced-motion-safe parts, direct real profiles, Nusuk shell and dynamic admin-managed pricing contracts.');
 
