@@ -46,3 +46,13 @@ Scope: proof-only lesson-screen title integrity; no product runtime changes.
 - Dormant features retain designed `قريبًا` states.
 - Public landing is untouched; mascot remains inside authenticated app only with its existing articulated motion.
 - PR #200 remains deferred and untouched.
+
+## Implementation update — 2026-12-26
+
+- Plan-first commit: `9d3c5e604b62e77eea8574a05a1aea756a170637`.
+- Replaced both teacher/student lesson-title substring checks with exact normalized comparison against `.lesson-detail-hero h1`.
+- Both checks explicitly reject a trailing internal UUID; failure diagnostics now include the actual visible H1.
+- Extended pure Node source-contract tests to require the strict H1 assertions and the shared `safeSessionText` renderer.
+- No application runtime source, styles, schema, workflow, landing page, mascot mount, pricing, or data changed.
+- The production-writing `live-real-class-390.mjs` journey was not executed. No live-production-qa run is requested for this proof-only branch.
+- Pending: exact-head `npm run check`, TypeScript build(s), Validate, and GitGuardian CI; then review check-run dispositions before any merge.
