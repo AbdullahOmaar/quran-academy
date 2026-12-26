@@ -4,8 +4,15 @@ import type { LearningAssessment, LearningAssessmentError, LearningPlanDay, Stud
 export type StudentLearningInsights = {
   streak: number
   today: { planned: number; completed: number; unit: string; hasPlan: boolean }
-  month: { completedDays: number; completedAmount: number; assessments: number; averageScore: number | null; errors: number }
-  focus: Array<{ key: string; category: string; surahId: number | null; ayahNumber: number | null; occurrences: number; repeats: number }>
+  month: { monthKey: string; hasActivity: boolean; completedDays: number; completedAmount: number; assessments: number; averageScore: number | null; errors: number }
+  focus: Array<{
+    key: string
+    category: string
+    occurrences: number
+    repeats: number
+    correctionPlan: string | null
+    passages: Array<{ surahId: number | null; ayahNumber: number | null; occurrences: number; repeats: number }>
+  }>
   juz: Array<{ number: number; assessed: false; label: 'not_assessed' }>
 }
 
@@ -50,22 +57,55 @@ export function deriveStudentLearningInsights(input: {
   const monthPrefix = todayKey.slice(0, 7)
   const monthDays = days.filter(day => day.planDate.startsWith(monthPrefix))
   const monthAssessments = assessments.filter(item => { try { return academyDateKey(new Date(item.createdAt), input.academyTimezone).startsWith(monthPrefix) } catch { return false } })
+  const monthErrors = errors.filter(item => { try { return academyDateKey(new Date(item.createdAt), input.academyTimezone).startsWith(monthPrefix) } catch { return false } })
   const scored = monthAssessments.filter(item => typeof item.overallScore === 'number' && Number.isFinite(item.overallScore))
-  const grouped = new Map<string, StudentLearningInsights['focus'][number]>()
+
+  const grouped = new Map<string, {
+    key: string
+    category: string
+    occurrences: number
+    repeats: number
+    correctionPlan: string | null
+    latestCorrectionAt: number
+    passages: Map<string, { surahId: number | null; ayahNumber: number | null; occurrences: number; repeats: number }>
+  }>()
   for (const error of errors) {
-    const key = [error.category, error.surahId ?? 'unknown', error.ayahNumber ?? 'unknown'].join(':')
+    const key = error.category || 'other'
     const row = grouped.get(key) ?? {
-      key, category: error.category, surahId: error.surahId, ayahNumber: error.ayahNumber,
-      occurrences: 0, repeats: 0,
+      key, category: key, occurrences: 0, repeats: 0, correctionPlan: null, latestCorrectionAt: -Infinity,
+      passages: new Map(),
     }
+    const repeats = Math.max(1, Number(error.repeatCount) || 1)
     row.occurrences += 1
-    row.repeats += Math.max(1, Number(error.repeatCount) || 1)
+    row.repeats += repeats
+    const correctionPlan = typeof error.correctionPlan === 'string' ? error.correctionPlan.trim() : ''
+    const createdAt = Date.parse(error.createdAt)
+    if (correctionPlan && Number.isFinite(createdAt) && createdAt >= row.latestCorrectionAt) {
+      row.correctionPlan = correctionPlan
+      row.latestCorrectionAt = createdAt
+    }
+    const passageKey = [error.surahId ?? 'unknown', error.ayahNumber ?? 'unknown'].join(':')
+    const passage = row.passages.get(passageKey) ?? { surahId: error.surahId, ayahNumber: error.ayahNumber, occurrences: 0, repeats: 0 }
+    passage.occurrences += 1
+    passage.repeats += repeats
+    row.passages.set(passageKey, passage)
     grouped.set(key, row)
   }
   const focus = [...grouped.values()]
     .filter(item => item.occurrences > 1 || item.repeats > item.occurrences)
-    .sort((a, b) => b.repeats - a.repeats || b.occurrences - a.occurrences)
-    .slice(0, 5)
+    .sort((a, b) => b.repeats - a.repeats || b.occurrences - a.occurrences || a.category.localeCompare(b.category))
+    .slice(0, 2)
+    .map(item => ({
+      key: item.key,
+      category: item.category,
+      occurrences: item.occurrences,
+      repeats: item.repeats,
+      correctionPlan: item.correctionPlan,
+      passages: [...item.passages.values()]
+        .sort((a, b) => b.repeats - a.repeats || b.occurrences - a.occurrences)
+        .slice(0, 2),
+    }))
+
   return {
     streak,
     today: {
@@ -75,11 +115,13 @@ export function deriveStudentLearningInsights(input: {
       hasPlan: todayUnitRows.length > 0,
     },
     month: {
+      monthKey: monthPrefix,
+      hasActivity: monthDays.length > 0 || monthAssessments.length > 0 || monthErrors.length > 0,
       completedDays: monthDays.filter(completedDay).length,
       completedAmount: monthDays.filter(sameUnit).reduce((sum, day) => sum + day.completedAmount, 0),
       assessments: monthAssessments.length,
       averageScore: scored.length ? scored.reduce((sum, item) => sum + (item.overallScore as number), 0) / scored.length : null,
-      errors: errors.filter(item => { try { return academyDateKey(new Date(item.createdAt), input.academyTimezone).startsWith(monthPrefix) } catch { return false } }).length,
+      errors: monthErrors.length,
     },
     focus,
     // The repository does not currently ship a verified ayah-to-juz mapping.
