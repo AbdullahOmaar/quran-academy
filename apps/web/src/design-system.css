@@ -23,6 +23,7 @@ body{color:var(--ui-ink)}
 button,input,select,textarea{font-family:Alexandria,sans-serif}
 input,select,textarea{accent-color:var(--teal)}
 /* Consistent field labels and comfortable input sizing */
+.recitation-note-field{display:grid;gap:9px;margin-bottom:16px}
 .login-card label,.admin-form label,.form-panel label,.fb-edit-panel label,.assessment-grid label,.quick-fields label,.recitation-note-field{
   gap:9px;margin-bottom:16px;color:#526b60;font-size:var(--wird-font-sm);font-weight:600;line-height:1.7
 }
