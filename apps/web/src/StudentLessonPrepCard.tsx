@@ -7,6 +7,7 @@ import { readLanguage } from './i18n'
 import { loadLearningAssessments, loadLearningAssessmentErrors, isAcademyAuthConfigured, type LearningHomework } from './lib/sync'
 import { loadLearningHomework } from './lib/sync-learning'
 import { deriveStudentRecurringFocus, type StudentLearningInsights } from './lib/student-learning-insights'
+import { homeworkLifecycleState, latestStudentVisibleFeedback, selectStudentLessonHomework } from './lib/homework-inbox.mjs'
 
 type Props = {
   studentId: string
@@ -38,10 +39,7 @@ export default function StudentLessonPrepCard({ studentId, session }: Props) {
       loadLearningAssessmentErrors(studentId),
     ]).then(([homeworkRows, assessments, errors]) => {
       if (!active) return
-      const ownHomework = homeworkRows
-        .filter(item => item.studentId === studentId && !['completed', 'cancelled', 'reviewed'].includes(item.status))
-        .sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt))[0] || null
-      setHomework(ownHomework)
+      setHomework(selectStudentLessonHomework(homeworkRows, studentId))
       setFocus(deriveStudentRecurringFocus({ studentId, assessments, errors }))
       setDataState('ready')
     }).catch(() => {
@@ -53,6 +51,15 @@ export default function StudentLessonPrepCard({ studentId, session }: Props) {
     })
     return () => { active = false }
   }, [studentId])
+  const homeworkState = homework ? homeworkLifecycleState(homework) : ''
+  const homeworkReviewFeedback = homework ? latestStudentVisibleFeedback(homework) : ''
+  const homeworkStateLabel = (state: string) => ({
+    assigned: ar('مُسنَد', 'Assigned'),
+    overdue: ar('متأخر', 'Overdue'),
+    submitted: ar('بانتظار مراجعة المعلم', 'Waiting for teacher review'),
+    needs_revision: ar('مطلوب تعديل', 'Revision requested'),
+    reviewed: ar('تمت المراجعة', 'Reviewed'),
+  } as Record<string, string>)[state] || ar('حالة غير متاحة', 'Status unavailable')
   const category = (value: string) => ({
     forgetting: ar('نسيان', 'Forgetting'),
     tajweed: ar('تجويد', 'Tajweed'),
@@ -80,7 +87,7 @@ export default function StudentLessonPrepCard({ studentId, session }: Props) {
         : dataState === 'unavailable'
           ? <p style={muted} role="status">{ar('الواجبات قريبًا؛ تعذر تحميلها الآن.', 'Homework details are coming soon; they are unavailable right now.')}</p>
           : homework
-            ? <><strong>{homework.title}</strong>{homework.instructions && <p style={{ margin: 0, lineHeight: 1.8 }}>{homework.instructions}</p>}<small style={muted}>{ar('موعد التسليم: ', 'Due: ')}{academyDateTimeLabel(homework.dueAt, homework.academyTimezone, readLanguage())}</small></>
+            ? <><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}><strong>{homework.title}</strong><span className="status">{homeworkStateLabel(homeworkState)}</span></div>{homework.instructions && <p style={{ margin: 0, lineHeight: 1.8 }}>{homework.instructions}</p>}<small style={muted}>{ar('موعد التسليم: ', 'Due: ')}{academyDateTimeLabel(homework.dueAt, homework.academyTimezone, readLanguage())}</small>{homeworkReviewFeedback && <div style={{ display: 'grid', gap: 4, padding: 10, borderRadius: 10, background: 'var(--surface-soft,#f5f7f3)' }}><b>{ar('آخر ملاحظة من المعلم', 'Latest teacher feedback')}</b><p style={{ margin: 0, lineHeight: 1.8 }}>{homeworkReviewFeedback}</p></div>}<Link to={`/student/learning?assignment=${encodeURIComponent(homework.id)}`} className="session-control-btn">{ar('افتح الواجب المحدد', 'Open this assignment')}</Link></>
             : <p style={muted}>{ar('لا يوجد واجب قادم مسجل حتى الآن.', 'No upcoming homework has been assigned yet.')}</p>}
     </div>
     <div style={{ display: 'grid', gap: 8 }}>
