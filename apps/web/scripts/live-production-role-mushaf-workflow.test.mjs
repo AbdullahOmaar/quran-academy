@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 
 const workflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8')
 const mascotMatrix = readFileSync(new URL('./wird-28-live-mascot-state-matrix.mjs', import.meta.url), 'utf8')
+const avatarMatrix = readFileSync(new URL('./live-role-screen-matrix.mjs', import.meta.url), 'utf8')
 const followUpBranch = 'fix/wird-postdeploy-squash-pr-resolution-2026-12-25'
 
 test('post-deploy classification resolves the exact merged PR from the deployed merge commit', () => {
