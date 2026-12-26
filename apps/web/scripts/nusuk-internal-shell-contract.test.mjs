@@ -14,6 +14,7 @@ const qaWorkflow = read('../../../.github/workflows/live-production-role-mushaf.
 const liveDemoScript = read('./live-filled-demo-390.mjs');
 const nusukThemeMatrix = read('./live-nusuk-theme-matrix.mjs');
 const officialNusukComparison = read('./compare-nusuk-official-live-390.mjs');
+const persistentShell = read('./persistent-shell-navigation.mjs');
 
 test('every authenticated role shares the single three-control, date-free app bar', () => {
   const start = app.indexOf('<header className="app-topbar">');
@@ -145,4 +146,15 @@ test('UI/UX screenshot capture delegates the only four comparisons to official s
   assert.ok(officialNusukComparison.includes('comparisonCount:verified.length'));
   assert.ok(qaWorkflow.includes('UI_UX_ONLY: ${{ steps.batch_mode.outputs.ui_ux_only }}'));
   assert.ok(qaWorkflow.includes("steps.nusuk_theme_matrix.outcome == 'success'"));
+});
+
+
+test('persistent role shell verifies drawer close by button, real scrim pointer, and Escape with exact diagnostics', () => {
+  assert.ok(persistentShell.includes("stage = 'close drawer with close button'"));
+  assert.ok(persistentShell.includes("stage = 'close drawer with real scrim pointer'"));
+  assert.ok(persistentShell.includes("stage = 'close drawer with Escape'"));
+  assert.ok(persistentShell.includes("await page.locator('.sidebar-scrim').click({ position: scrimPoint })"), 'scrim coverage must use a real pointer click outside the drawer');
+  assert.ok(persistentShell.includes("drawer?.getAttribute('aria-hidden') === String(!open)"));
+  assert.ok(persistentShell.includes("trigger?.getAttribute('aria-expanded') === String(open)"));
+  assert.ok(persistentShell.includes("throw new Error(transition + ' did not settle: ' + JSON.stringify(actual)"));
 });
