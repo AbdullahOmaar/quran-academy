@@ -42,3 +42,40 @@ test('WIRD-17 is committed and the general build workflow has no repository writ
  assert.doesNotMatch(workflow,/contents:\s+write|github\.head_ref|git push origin|archive-wird14-evidence/)
  assert.match(workflow,/Capture WIRD-14 learning loading\/empty\/error matrix at 390px/)
 })
+
+test('WIRD-17/18 use explicit role-aware waiting states without inventing sessions or meeting links', () => {
+  const start = app.indexOf('function ScheduleWaitingState(');
+  const end = app.indexOf('function CalendarView(', start);
+  assert.ok(start >= 0 && end > start, 'ScheduleWaitingState must exist before CalendarView');
+  const waiting = app.slice(start, end);
+  assert.match(waiting, /teacher-next-class/);
+  assert.match(waiting, /student-next-class/);
+  assert.match(waiting, /student-classes/);
+  assert.match(waiting, /teacher-calendar/);
+  assert.match(waiting, /student-postponement/);
+  assert.match(waiting, /data-schedule-waiting-state/);
+  assert.doesNotMatch(waiting, /MeetingJoinControl|session-join-link|href=/);
+  assert.match(app, /ScheduleWaitingState role="teacher" context="next-class"/);
+  assert.match(app, /ScheduleWaitingState role="student" context="next-class"/);
+  assert.match(app, /ScheduleWaitingState role="student" context="classes"/);
+  assert.match(app, /ScheduleWaitingState role="student" context="postponement"/);
+});
+
+test('calendar distinguishes no upcoming assigned sessions from an empty selected date', () => {
+  const start = app.indexOf('function CalendarView(');
+  const end = app.indexOf('\\nfunction Journal(', start);
+  const calendar = app.slice(start, end);
+  assert.match(calendar, /const upcomingSessions=getUpcomingSessions\(sessions\)/);
+  assert.match(calendar, /const hasUpcomingSessions=upcomingSessions\.length>0/);
+  assert.match(calendar, /layout==='calendar'&&\(role==='teacher'\|\|role==='student'\)&&!hasUpcomingSessions&&<ScheduleWaitingState/);
+  assert.match(calendar, /لا توجد حصص في هذا اليوم/);
+  assert.match(calendar, /No classes on this day/);
+});
+
+test('WIRD-18 keeps postponement unavailable until a real planned class exists', () => {
+  assert.match(app, /getUpcomingSessions\(mySessions\)\.some\(s=>s\.status==='planned'\)\?<details className="form-disclosure"/);
+  assert.match(app, /ScheduleWaitingState role="student" context="postponement"/);
+  assert.match(app, /onSubmit=\{submitPostponement\}/);
+  assert.match(app, /يوجد بالفعل طلب تأجيل معلق لهذه الحصة/);
+  assert.match(app, /hasScheduleConflict\(sessions/);
+});
