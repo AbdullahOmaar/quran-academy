@@ -371,7 +371,7 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
   const statusLabel = connection === 'SUBSCRIBED' ? uiText('متصل','Connected') : connection === 'POLLING' ? uiText('مزامنة احتياطية','Backup sync') : connection === 'CONNECTING' ? uiText('جارٍ الاتصال','Connecting') : uiText('المزامنة غير متاحة','Sync unavailable')
 
   return <>
-    {role === 'student' && sessionStatus === 'planned' && user && <StudentLessonPrepCard studentId={user.id} authenticated={Boolean(user.authUserId)} assessments={assessments}/ >}
+    {role === 'student' && sessionStatus === 'planned' && user && <StudentLessonPrepCard studentId={user.id} authenticated={Boolean(user.authUserId)} assessments={assessments}/>}
     <details className="lesson-bottom-sheet live-mushaf-sheet" open={open} data-riwayah="hafs">
     <summary onClick={event => { event.preventDefault(); setOpen(value => !value) }}>
       <span className="live-mushaf-sheet-icon" aria-hidden="true">۞</span>
