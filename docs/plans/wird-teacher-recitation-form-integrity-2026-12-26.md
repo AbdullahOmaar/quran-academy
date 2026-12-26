@@ -13,7 +13,7 @@ Inspected:
 
 ### Verified defects in current source
 
-1. Recitation draft initializes with sample passage values (`سورة الفاتحة` and `الآيات 1 – 5`) instead of blank values.
+1. Recitation draft initializes with sample passage values (`سورة الفاتحة` and `الآيات 1 – 5`) and a preselected result (`جيد جدًا`) instead of requiring the teacher to choose the passage and result.
 2. The teacher-note field is labelled optional in the UI and `canSaveRecitation` does not require a non-empty note, contrary to the approved OS-225 contract.
 3. On `session.id` or `attendeeId` change, the reset effect clears note/homework and pending feedback but leaves passage, type/result, and the four score drafts intact. This can carry an unsaved assessment into another student's form.
 
@@ -22,7 +22,7 @@ These are source-level gaps; no production writes or production data changes are
 ## Planned scope (one branch / one PR)
 
 - Keep the existing `TeacherQuickActions` and its current `lesson-bottom-sheet`; do not create a new lesson page or replace the UI.
-- Initialize surah and verse range as empty strings. No invented sample passage.
+- Initialize surah and verse range as empty strings and require an explicit result selection; no invented sample passage or preselected assessment result.
 - Make the teacher note required in both languages: accessible visible label, required input semantics, and a trimmed non-empty value in `canSaveRecitation`. Keep next homework optional.
 - On session/student target change, clear every unsaved recitation draft field (type, result, surah, range, note, homework, memorization, tajweed, fluency, focus), pending state and feedback. Keep the saved attendance status re-derived from the selected student's saved record.
 - Preserve server-acknowledgement/idempotency behavior. Do not create local success, do not bypass `checkRecitationReceipt`, and do not change canonical operation payload or database schema.
