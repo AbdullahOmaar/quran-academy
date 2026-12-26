@@ -29,9 +29,10 @@ export function selectLatestAssignedHomework(assessments) {
       return (Number.isFinite(right) ? right : 0) - (Number.isFinite(left) ? left : 0);
     })[0];
   const homework = typeof latest?.homework === 'string' ? latest.homework.trim() : '';
-  if (!latest || !homework) return null;
+  const assessmentId = String(latest?.id || '');
+  if (!latest || !assessmentId || !homework) return null;
   return {
-    assessmentId: String(latest.id || ''),
+    assessmentId,
     homework,
     date: latest.date,
     sessionTitle: typeof latest.sessionTitle === 'string' ? latest.sessionTitle.trim() : '',
@@ -42,19 +43,32 @@ export function reviewStorageKey(studentId) {
   return 'wird-student-daily-reviewed-v1:' + String(studentId || '');
 }
 
-export function normalizeReviewDays(days) {
-  return [...new Set((Array.isArray(days) ? days : []).filter(validDay))].sort();
+export function normalizeReviewDays(records) {
+  const normalized = new Map();
+  for (const record of Array.isArray(records) ? records : []) {
+    const day = typeof record === 'string' ? record : record?.day;
+    const assessmentId = typeof record === 'object' && record ? String(record.assessmentId || '') : '';
+    if (!validDay(day)) continue;
+    const key = day + ':' + assessmentId;
+    normalized.set(key, { day, assessmentId });
+  }
+  return [...normalized.values()].sort((a, b) => a.day.localeCompare(b.day) || a.assessmentId.localeCompare(b.assessmentId));
 }
 
-export function addReviewDay(days, todayKey) {
-  if (!validDay(todayKey)) return normalizeReviewDays(days);
-  return normalizeReviewDays([...(Array.isArray(days) ? days : []), todayKey]);
+export function addReviewDay(records, todayKey, assessmentId) {
+  if (!validDay(todayKey) || !assessmentId) return normalizeReviewDays(records);
+  return normalizeReviewDays([...(Array.isArray(records) ? records : []), { day: todayKey, assessmentId }]);
 }
 
-/** Count explicit review acknowledgements, not app opens or plan creation. */
-export function getReviewStreak(days, todayKey) {
+export function hasReviewedAssessmentToday(records, todayKey, assessmentId) {
+  return Boolean(validDay(todayKey) && assessmentId &&
+    normalizeReviewDays(records).some(record => record.day === todayKey && record.assessmentId === assessmentId));
+}
+
+/** Count unique explicit review days, not app opens or plan creation. */
+export function getReviewStreak(records, todayKey) {
   if (!validDay(todayKey)) return 0;
-  const reviewed = new Set(normalizeReviewDays(days));
+  const reviewed = new Set(normalizeReviewDays(records).map(record => record.day));
   let cursor = reviewed.has(todayKey) ? todayKey : shiftDay(todayKey, -1);
   let streak = 0;
   while (reviewed.has(cursor)) {
