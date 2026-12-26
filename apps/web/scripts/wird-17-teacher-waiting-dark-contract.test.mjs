@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const scheduleWaitingState = readFileSync(new URL('../src/ScheduleWaitingState.tsx', import.meta.url), 'utf8');
 const sessionUtils = readFileSync(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../src/styles/04-social-learning-and-bottom-sheets.css', import.meta.url), 'utf8');
 const script = readFileSync(new URL('./wird-17-teacher-waiting-dark.mjs', import.meta.url), 'utf8');
@@ -44,10 +45,8 @@ test('WIRD-17 is committed and the general build workflow has no repository writ
 })
 
 test('WIRD-17/18 use explicit role-aware waiting states without inventing sessions or meeting links', () => {
-  const start = app.indexOf('function ScheduleWaitingState(');
-  const end = app.indexOf('function CalendarView(', start);
-  assert.ok(start >= 0 && end > start, 'ScheduleWaitingState must exist before CalendarView');
-  const waiting = app.slice(start, end);
+  const waiting = scheduleWaitingState;
+  assert.match(app, /const ScheduleWaitingState=lazy\(\(\)=>import\('\.\/ScheduleWaitingState'\)\)/);
   assert.match(waiting, /teacher-next-class/);
   assert.match(waiting, /student-next-class/);
   assert.match(waiting, /student-classes/);
