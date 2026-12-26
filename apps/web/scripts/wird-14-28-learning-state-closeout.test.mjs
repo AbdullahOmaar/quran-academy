@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 const page=readFileSync(new URL('../src/LearningModulesPage.tsx',import.meta.url),'utf8')
 const mascotCss=readFileSync(new URL('../src/WirdMascot.css',import.meta.url),'utf8')
 const empty=readFileSync(new URL('../src/WirdEmpty.tsx',import.meta.url),'utf8')
+const loop=readFileSync(new URL('../src/LearningLoopPanel.tsx',import.meta.url),'utf8')
 
 test('learning loading and error states use approved mascot variants and accessible semantics',()=>{
  assert.ok(page.includes('<WirdMascot variant="loading"/>'))
@@ -28,4 +29,12 @@ test('learning state presentation stays compact and responsive in both themes',(
 test('existing learning forms remain Bottom Sheets and save paths stay unchanged',()=>{
  for(const marker of ['data-os223-presentation="sheet"','createPortal(','assessment-sheet-form','setAssignmentSheetOpen','setSubmissionSheetId','setReviewSheetId'])assert.ok(page.includes(marker))
  for(const marker of ['saveLearningHomework','submitLearningHomework','reviewLearningHomework'])assert.ok(page.includes(marker))
+})
+
+test('learning loop empty states reuse the approved mascot and error recovery is accessible',()=>{
+ assert.equal((loop.match(/<WirdEmpty\\s/g)||[]).length,7)
+ assert.ok(loop.includes('<WirdMascot variant="error"/>'))
+ assert.ok(loop.includes('role="alert"'))
+ assert.ok(loop.includes('learning-state-error'))
+ assert.ok(loop.includes("onClick={()=>void refresh()}"))
 })

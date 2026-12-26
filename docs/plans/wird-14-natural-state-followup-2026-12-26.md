@@ -36,3 +36,19 @@ Scope: inspect existing state rendering and capture natural production states us
 - Existing forms retain their Bottom Sheets below the persistent bottom navigation; crowded forms remain pages.
 - `SKIPPED`, `OWNER_BLOCKED`, and `NOT_OBSERVED` are not PASS.
 - WIRD-14/#14 and WIRD-28/#28 are promoted only if exact deployed evidence satisfies their natural-state acceptance criteria; otherwise retain PARTIAL with the exact missing observation.
+
+## Implementation adjustment after exact pre-merge production evidence — 2026-12-26
+
+The first natural audit completed successfully against production SHA `57b88181d2015a93fb432ad52754f81c71bba72b`, bundle `/assets/index-BKbtH8mn.js`, run `51881718886`, artifact `17885864927`.
+
+- Six authenticated role/viewport captures: student/teacher/admin × 390/1440; 24 screenshots; classification `natural_live_observation_no_response_interception`.
+- Natural loading and empty messages were observed; natural error was not observed on dashboard or learning route (`error=not_observed`).
+- Learning-route loading mascot was visible in all six captures, but its naturally empty sections rendered plain text without the empty mascot. Source inspection traced those branches to `LearningLoopPanel.tsx`, which had plain paragraphs for empty plans, recitation errors, progress and lessons, plus a plain-text problem state without retry.
+- Production writes/deletes: 0/0; blocked mutations: 0; runtime errors: 0; raw backend leaks: 0; audit failures: 0.
+
+### Corrective implementation in this same PR
+
+1. Reuse `WirdEmpty` for all seven naturally empty learning-loop branches (daily practice, plan, recitation errors, progress and sessions) so the approved mascot appears consistently.
+2. Render learning-loop load failures with the existing approved error mascot, accessible `role=alert`, safe localized text and a retry action.
+3. Add regression assertions for the shared empty-state count, error semantics and retry. Existing Bottom Sheet markup and save handlers remain unchanged.
+4. Preserve #14/#28 as PARTIAL unless a genuine natural backend error is later observed; client fixtures and injected failures do not qualify.
