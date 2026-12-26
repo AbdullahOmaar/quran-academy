@@ -1334,7 +1334,7 @@ export type LearningPlanDay = {
  id:string; planId:string; planDate:string; plannedAmount:number; completedAmount:number;
  status:'planned'|'completed'|'rescheduled'|'skipped'; rescheduledTo:string|null; learnerNote:string|null; sessionId:string|null; assessmentId:string|null;
 };
-export type LearningAssessment = {id:string;studentId:string;teacherId:string;createdAt:string;overallScore:number|null};
+export type LearningAssessment = {id:string;studentId:string;teacherId:string;createdAt:string;overallScore:number|null;memorizationScore:number|null;riwayahCode:string|null;surahFrom:number|null;ayahFrom:number|null;surahTo:number|null;ayahTo:number|null;approvalStatus:string|null};
 export type HalaqaLearningProgress={halaqaId:string;halaqaName:string;studentId:string;attendanceTotal:number;attendancePresent:number;assessmentCount:number;plannedWirdDays:number;completedWirdDays:number;errorCount:number};
 export type LearningAssessmentError = {
  id:string;assessmentId:string;surahId:number|null;ayahNumber:number|null;category:string;
@@ -1386,10 +1386,22 @@ export async function saveLearningPlanDay(input:{planId:string;planDate:string;p
 }
 export async function loadLearningAssessments(studentId?:string):Promise<LearningAssessment[]>{
  const {client,academyId}=getLearningContext();let query=client.from('recitation_assessments')
-  .select('id,student_id,teacher_id,created_at,overall_score').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(200);
+  .select('id,student_id,teacher_id,created_at,overall_score,memorization_score,learning_records!inner(riwayah_code,surah_from,ayah_from,surah_to,ayah_to,approval_status)')
+  .eq('academy_id',academyId).order('created_at',{ascending:false}).limit(200);
  if(studentId)query=query.eq('student_id',studentId);
  const {data,error}=await query;if(error)throw new Error(error.message);
- return (data||[]).map((r:any)=>({id:r.id,studentId:r.student_id,teacherId:r.teacher_id,createdAt:r.created_at,overallScore:r.overall_score===null?null:Number(r.overall_score)}));
+ return (data||[]).map((r:any)=>{
+  const record=Array.isArray(r.learning_records)?r.learning_records[0]:r.learning_records;
+  return {id:r.id,studentId:r.student_id,teacherId:r.teacher_id,createdAt:r.created_at,
+   overallScore:r.overall_score===null?null:Number(r.overall_score),
+   memorizationScore:r.memorization_score===null||r.memorization_score===undefined?null:Number(r.memorization_score),
+   riwayahCode:record?.riwayah_code??null,
+   surahFrom:record?.surah_from===null||record?.surah_from===undefined?null:Number(record.surah_from),
+   ayahFrom:record?.ayah_from===null||record?.ayah_from===undefined?null:Number(record.ayah_from),
+   surahTo:record?.surah_to===null||record?.surah_to===undefined?null:Number(record.surah_to),
+   ayahTo:record?.ayah_to===null||record?.ayah_to===undefined?null:Number(record.ayah_to),
+   approvalStatus:record?.approval_status??null};
+ });
 }
 export async function loadLearningAssessmentErrors(studentId?:string):Promise<LearningAssessmentError[]>{
  const {client,academyId}=getLearningContext();
