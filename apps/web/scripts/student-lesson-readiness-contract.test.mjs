@@ -55,6 +55,15 @@ test('lesson readiness has designed empty states and never exposes raw backend m
   assert.doesNotMatch(card, /cause\.message|error\.message|privateNote|private_note/)
 })
 
+test('390px visual suite checks readiness on its real student learning route, not the session detail route', async () => {
+  const visual = await read('./lesson-detail-visual.mjs')
+  assert.match(visual, /if\(facts\.hasPrepCard\)failures\.push\(role\+.*not session details/)
+  assert.match(visual, /origin\+'\/student\/learning'/)
+  assert.match(visual, /student learning page: completed lesson was incorrectly shown as upcoming/)
+  assert.match(visual, /student learning page: planned lesson readiness card\/link\/geometry invalid/)
+  assert.match(visual, /a\[href\]\\\)\?\.getAttribute\('href'\)/)
+})
+
 test('live production QA includes this branch and explicitly keeps it UI-only/read-only', async () => {
   const workflow = await read('../../../.github/workflows/live-production-role-mushaf.yml')
   const branch = 'feat/student-lesson-readiness-2026-12-26'
