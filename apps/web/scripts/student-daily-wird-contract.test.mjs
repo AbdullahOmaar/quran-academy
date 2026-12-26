@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import {
-  addReviewDay, getReviewStreak, normalizeReviewDays, reviewStorageKey,
+  addReviewDay, getReviewStreak, hasReviewedAssessmentToday, normalizeReviewDays, reviewStorageKey,
   selectLatestAssignedHomework,
 } from '../src/lib/student-daily-wird.js'
 
@@ -25,9 +25,11 @@ test('unapproved demo assessments are never shown as a student assignment', () =
 test('opening the app earns no review credit; only explicit review days advance the streak', () => {
   const initial = ['2026-12-23', '2026-12-24']
   assert.equal(getReviewStreak(initial, '2026-12-25'), 2)
-  const marked = addReviewDay(initial, '2026-12-25')
+  const marked = addReviewDay(initial.map(day => ({ day, assessmentId: 'a1' })), '2026-12-25', 'a1')
   assert.equal(getReviewStreak(marked, '2026-12-25'), 3)
-  assert.deepEqual(addReviewDay(marked, '2026-12-25'), marked)
+  assert.equal(hasReviewedAssessmentToday(marked, '2026-12-25', 'a1'), true)
+  assert.equal(hasReviewedAssessmentToday(marked, '2026-12-25', 'a2'), false)
+  assert.deepEqual(addReviewDay(marked, '2026-12-25', 'a1'), marked)
 })
 
 test('streak tolerates a not-yet-reviewed today but resets after a missed academy-local day', () => {
@@ -37,7 +39,7 @@ test('streak tolerates a not-yet-reviewed today but resets after a missed academ
 })
 
 test('review history is normalized and scoped by student identity', () => {
-  assert.deepEqual(normalizeReviewDays(['2026-12-25', 'bad', '2026-12-25', '2026-12-24']), ['2026-12-24', '2026-12-25'])
+  assert.deepEqual(normalizeReviewDays(['2026-12-25', 'bad', '2026-12-25', '2026-12-24']).map(row => row.day), ['2026-12-24', '2026-12-25'])
   assert.notEqual(reviewStorageKey('student-a'), reviewStorageKey('student-b'))
 })
 
