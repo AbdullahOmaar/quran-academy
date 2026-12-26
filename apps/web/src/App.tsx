@@ -24,7 +24,6 @@ const LiveMushafPanel = lazy(() => import('./LiveMushafPanel'))
 const W=lazy(()=>import('./W'))
 const LearningModulesPage = lazy(() => import('./LearningModulesPage'))
 const SessionRecitationErrorForm = lazy(() => import('./SessionRecitationErrorForm'))
-const StudentLessonPrepCard = lazy(() => import('./StudentLessonPrepCard'))
 const PlansAdmin = lazy(() => import('./PlansAdmin'))
 const PlacementRequestsAdmin = lazy(() => import('./PlacementRequestsAdmin'))
 const HomeFunnelAdmin = lazy(() => import('./HomeFunnelAdmin'))
@@ -1284,8 +1283,7 @@ function SessionDetailPage({user,session,setSessions,assessments,setAssessments,
   <div className="lesson-detail-page nusuk-sample">
    <Link className="lesson-back-link" to={isAdmin?'/admin?tab=sessions':isTeacher?'/teacher?tab=calendar':'/student?tab=classes'}><ArrowLeft size={16}/>{uiText('العودة للحصص','Back to classes')}</Link>
    <header className="lesson-detail-hero"><span className="eyebrow">{isAdmin?uiText('مساحة الإدارة','Administration workspace'):isTeacher?uiText('مساحة المعلم','Teacher workspace'):uiText('مساحة الطالب','Student workspace')}</span><h1>{safeSessionText(session.title,uiText('الحصة','Class'))}</h1><p>{sessionDateLabel(session.date)} · {formatTime(session.time)} · {formatLocaleDigits(session.duration)} {uiText('دقيقة','min')}</p><span className={`status ${session.status==='completed'?'done':session.status==='active'?'pending':''}`}>{sessionStatusLabel(session.status)}</span></header>
-   {!isTeacher&&!isAdmin&&session.status==='planned'&&<StudentLessonPrepCard studentId={user.id} authenticated={Boolean(user.authUserId)} assessments={assessments}/>}
-   <Suspense fallback={<WirdMushafLoader label={uiText('جارٍ تجهيز المصحف…','Preparing the reader…')} compact/>}><LiveMushafPanel sessionId={session.id} teacherId={session.teacherId} role={isAdmin?'admin':isTeacher?'teacher':'student'} sessionStatus={session.status}/></Suspense>
+   <Suspense fallback={<WirdMushafLoader label={uiText('جارٍ تجهيز المصحف…','Preparing the reader…')} compact/>}><LiveMushafPanel sessionId={session.id} teacherId={session.teacherId} role={isAdmin?'admin':isTeacher?'teacher':'student'} sessionStatus={session.status} studentPrep={!isTeacher&&!isAdmin&&session.status==='planned'?{studentId:user.id,authenticated:Boolean(user.authUserId),assessments}:undefined}/></Suspense>
    <section className="lesson-detail-grid"><article className="lesson-detail-card" style={{borderRadius:18}}><h2>{uiText('تفاصيل الحصة','Class details')}</h2><dl><div><dt>{uiText('المعلم','Teacher')}</dt><dd>{session.teacher}</dd></div><div><dt>{uiText('الطلاب','Students')}</dt><dd>{students.map(p=>p.name).join('، ')||session.student}</dd></div><div><dt>{uiText('نوع الحصة','Format')}</dt><dd>{sessionModeLabel(session.mode)}</dd></div><div><dt>{uiText('المدة','Duration')}</dt><dd>{formatLocaleDigits(session.duration)} {uiText('دقيقة','min')}</dd></div></dl></article>
     <article className="lesson-detail-card meeting-state-card"><h2>{uiText('حالة الاجتماع','Meeting status')}</h2><MeetingJoinControl session={session} role={user.role} presentation="card"/></article>
    </section>
