@@ -257,3 +257,19 @@ test('PR #389 evidence closeout is routed through read-only live QA before and a
  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must classify the exact merged branch');
  assert.ok(mergedUiUxCase>=0,'merged branch must remain UI/UX-only after exact merge SHA resolution');
 });
+
+
+test('post-#389 persistent-shell QA repair is routed read-only before and after merge',()=>{
+ const branch='fix/wird-post389-persistent-shell-qa-2026-12-26';
+ const lines=workflow.split(String.fromCharCode(10));
+ const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+ const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
+ const mergedUiUxCase=lines.findIndex((line,index)=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(index,index+8).some(candidate=>candidate.includes(branch))&&lines.slice(index,index+8).some(candidate=>candidate.includes('ui_ux_only=true')));
+ assert.ok(trigger?.includes(branch),'PR workflow must trigger the exact read-only QA batch');
+ assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must be excluded from production-write opt-in');
+ assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR event must classify this branch as UI/UX-only');
+ assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must identify the exact merged branch');
+ assert.ok(mergedUiUxCase>=0,'merged branch must remain UI/UX-only after exact merge SHA resolution');
+});

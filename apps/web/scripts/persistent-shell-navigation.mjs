@@ -91,22 +91,74 @@ async function verifyRole(role) {
     if (navigation.primary.some(path => navigation.drawer.includes(path)))
       failures.push(role + ': a primary destination is duplicated in the drawer');
 
-    stage = 'verify drawer close interactions';
     const avatarButton = page.locator('.top-avatar-button');
+    const waitForDrawerState = async (expectedOpen, transition) => {
+      await page.waitForFunction(({ open }) => {
+        const drawer = document.querySelector('#academy-drawer');
+        const trigger = document.querySelector('.top-avatar-button');
+        return Boolean(drawer?.classList.contains('open')) === open &&
+          drawer?.getAttribute('aria-hidden') === String(!open) &&
+          trigger?.getAttribute('aria-expanded') === String(open);
+      }, { open: expectedOpen }, { timeout: 8000 }).catch(async error => {
+        const actual = await page.evaluate(() => ({
+          openClass: document.querySelector('#academy-drawer')?.classList.contains('open') ?? false,
+          ariaHidden: document.querySelector('#academy-drawer')?.getAttribute('aria-hidden'),
+          ariaExpanded: document.querySelector('.top-avatar-button')?.getAttribute('aria-expanded')
+        }));
+        throw new Error(transition + ' did not settle: ' + JSON.stringify(actual) + '; ' + error.message);
+      });
+    };
+
+    stage = 'open drawer with avatar';
     await avatarButton.click();
-    await page.waitForFunction(() => document.querySelector('#academy-drawer')?.classList.contains('open'));
-    if (await avatarButton.getAttribute('aria-expanded') !== 'true')
-      failures.push(role + ': avatar does not expose expanded drawer state');
+    await waitForDrawerState(true, role + ': avatar open');
+
+    stage = 'close drawer with close button';
     await page.locator('#academy-drawer .close-side').click();
-    await page.waitForFunction(() => !document.querySelector('#academy-drawer')?.classList.contains('open'));
+    await waitForDrawerState(false, role + ': close button');
+
+    stage = 'reopen drawer before scrim test';
     await avatarButton.click();
-    await page.waitForFunction(() => document.querySelector('#academy-drawer')?.classList.contains('open'));
-    await page.locator('.sidebar-scrim').evaluate(el => el.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-    await page.waitForFunction(() => !document.querySelector('#academy-drawer')?.classList.contains('open'));
+    await waitForDrawerState(true, role + ': avatar reopen');
+
+    stage = 'close drawer with real scrim pointer';
+    const scrimPoint = await page.locator('.sidebar-scrim').evaluate(scrim => {
+      const drawer = document.querySelector('#academy-drawer');
+      const candidates = [];
+      const y = Math.floor(innerHeight / 2);
+      // Find a viewport coordinate whose actual hit target is the scrim.
+      // The drawer intentionally layers above the full-screen scrim.
+      for (let x = 2; x < innerWidth - 2; x += 2) {
+        const hit = document.elementFromPoint(x, y);
+        if (hit === scrim || scrim.contains(hit)) {
+          candidates.push({ x, y, hit: hit?.tagName + (hit?.className ? '.' + String(hit.className).replace(/\\s+/g, '.') : '') });
+        }
+      }
+      if (!candidates.length) {
+        const rect = drawer.getBoundingClientRect();
+        throw new Error('no exposed scrim hit target at viewport midpoint; drawer=' +
+          JSON.stringify({ left: rect.left, right: rect.right, width: rect.width }) +
+          '; scrim=' + JSON.stringify(scrim.getBoundingClientRect().toJSON()));
+      }
+      // Prefer the exposed point furthest from the drawer edge.
+      const drawerRect = drawer.getBoundingClientRect();
+      candidates.sort((a, b) => {
+        const da = Math.min(Math.abs(a.x - drawerRect.left), Math.abs(a.x - drawerRect.right));
+        const db = Math.min(Math.abs(b.x - drawerRect.left), Math.abs(b.x - drawerRect.right));
+        return db - da;
+      });
+      return candidates[0];
+    });
+    await page.mouse.click(scrimPoint.x, scrimPoint.y);
+    await waitForDrawerState(false, role + ': scrim pointer');
+
+    stage = 'reopen drawer before Escape test';
     await avatarButton.click();
-    await page.waitForFunction(() => document.querySelector('#academy-drawer')?.classList.contains('open'));
+    await waitForDrawerState(true, role + ': avatar reopen for Escape');
+
+    stage = 'close drawer with Escape';
     await page.keyboard.press('Escape');
-    await page.waitForFunction(() => !document.querySelector('#academy-drawer')?.classList.contains('open'));
+    await waitForDrawerState(false, role + ': Escape');
 
     await page.evaluate(() => { window.scrollTo(0, 320); window.dispatchEvent(new Event('scroll')); });
     await page.waitForFunction(() => window.scrollY >= 300);
