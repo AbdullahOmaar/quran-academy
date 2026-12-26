@@ -9,7 +9,7 @@ test('readiness card appears only for the owning student on their planned lesson
   const panel = await read('../src/StudentLearningInsightsPanel.tsx')
   const loop = await read('../src/LearningLoopPanel.tsx')
   assert.match(app, /user\.role==='student'&&session\.status==='planned'&&mine/)
-  assert.match(app, /studentOwnsPlannedLesson&&<StudentLessonPrepCard/)
+  assert.match(app, /studentOwnsPlannedLesson&&<Suspense[\\s\\S]*?<StudentLessonPrepCard/)
   assert.match(app, /loadLearningHomework\(user\.id\)/)
   assert.doesNotMatch(panel, /StudentLessonPrepCard/)
   assert.doesNotMatch(loop, /StudentLessonPrepCard/)
