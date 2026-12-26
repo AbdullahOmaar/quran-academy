@@ -234,24 +234,25 @@ jobs:
           path: apps/web/artifacts/wird-28-live-mascot-state-matrix/**
           if-no-files-found: error
           retention-days: 30
-      - name: Audit WIRD-17/18 schedule readiness after production deployment (read-only)
+      - name: Audit WIRD-17/18 schedule readiness (read-only)
         id: wird17_18_schedule_readiness
-        if: github.event_name == 'workflow_run' && steps.batch_mode.outputs.wird17_18_readonly == 'true' && steps.wait_live.outcome == 'success'
+        if: steps.batch_mode.outputs.wird17_18_readonly == 'true' && ((github.event_name == 'workflow_run' && steps.wait_live.outcome == 'success') || (github.event_name == 'pull_request' && steps.pr_preview.outcome == 'success'))
         run: node scripts/wird-17-18-schedule-readiness-live.mjs
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
-          LIVE_EXPECTED_COMMIT: ${{ github.event.workflow_run.head_sha }}
+          VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
+          LIVE_EXPECTED_COMMIT: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           LIVE_EXPECTED_BUNDLE: ${{ steps.live_bundle.outputs.bundle }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-      - name: Upload post-deploy WIRD-17/18 schedule readiness evidence
-        if: always() && github.event_name == 'workflow_run' && steps.wird17_18_schedule_readiness.outcome != 'skipped'
+      - name: Upload WIRD-17/18 schedule readiness evidence
+        if: always() && steps.wird17_18_schedule_readiness.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
-          name: wird17-18-schedule-readiness-postdeploy-${{ github.event.workflow_run.head_sha }}
+          name: wird17-18-schedule-readiness-${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
           path: apps/web/artifacts/wird-17-18-schedule-readiness/**
           if-no-files-found: error
           retention-days: 30
