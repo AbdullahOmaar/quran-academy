@@ -9,11 +9,10 @@ test('student lesson prep is rendered only on an assigned planned student lesson
   const reader = await read('../src/LiveMushafPanel.tsx')
   const page = app.slice(app.indexOf('function SessionDetailPage'), app.indexOf('function SessionDetailRoute'))
   assert.match(page, /if\(!mine\)return <WirdEmpty/)
-  assert.match(page, /studentPrep=!isTeacher&&!isAdmin&&session\.status==='planned'/)
-  assert.match(page, /studentId:user\.id,authenticated:Boolean\(user\.authUserId\),assessments/)
-  assert.match(reader, /studentPrep && <StudentLessonPrepCard \{\.\.\.studentPrep\}\/>/)
+  assert.match(page, /<LiveMushafPanel[^>]+user=\{user\} assessments=\{assessments\}/)
+  assert.match(reader, /role === 'student' && sessionStatus === 'planned' && user/)
+  assert.match(reader, /StudentLessonPrepCard studentId=\{user\.id\} authenticated=\{Boolean\(user\.authUserId\)\} assessments=\{assessments\}/)
 })
-
 test('lesson prep reuses the daily-Wird homework selector and the shared top-two focus derivation', async () => {
   const card = await read('../src/StudentLessonPrepCard.tsx')
   const daily = await read('../src/lib/student-daily-wird.js')
