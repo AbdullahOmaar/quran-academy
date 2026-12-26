@@ -14,12 +14,15 @@ Record the exact #388 post-deploy evidence in the canonical 29-item map and pres
 
 ## Files
 - Create: this plan.
-- Modify: `docs/evidence/wird-29-item-evidence-closeout-2026-12-23.md` only.
+- Modify: `docs/evidence/wird-29-item-evidence-closeout-2026-12-23.md`.
+- Modify: `.github/workflows/live-production-role-mushaf.yml` to route this exact docs/evidence PR through the existing read-only live QA path; do not change assertions or write permissions.
+- Modify: `apps/web/scripts/live-production-role-mushaf-workflow.test.mjs` to contract-test the exact branch allowlist and post-merge UI/UX-only classification.
 
 ## Checks
 - Verify PR #388 merged SHA and branch absence.
 - Verify run `51893444616` completed SUCCESS and inspect each relevant step.
 - Verify run `51893407976` completed or explicitly record any still-running/failing steps; never treat pending as success.
+- Add the workflow routing contract first and confirm CI fails on the missing branch route; then add the exact branch to the PR trigger, production-write opt-out, PR UI/UX classifier, and exact-merge UI/UX classifier without changing any live assertion.
 - Run exact-head CI required by repository policy on this branch.
 - Confirm no app/runtime files, production data, prices, secrets, schema, or #200 are touched.
 
@@ -29,3 +32,4 @@ Record the exact #388 post-deploy evidence in the canonical 29-item map and pres
 - Totals remain 20 PROVEN / 7 PARTIAL / 2 BLOCKED; `parityStatus=not_signed_off`.
 - #06/#07 remain explicitly owner-blocked; no speculative UI changes are made.
 - No production writes/deletes and no unrelated branch/PR operations.
+- The PR live QA runs only the existing read-only UI/UX checks; no class/session lifecycle or writes.
