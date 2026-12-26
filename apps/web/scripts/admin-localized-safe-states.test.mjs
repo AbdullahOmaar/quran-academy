@@ -26,9 +26,9 @@ test('admin plans remain canonical and dynamically priced, without demo prices',
  assert.match(plans,/if\(demo\)\{setPlans\(\[\]\);setSubs\(\[\]\)/,'demo mode must not render invented plan records');
  assert.match(plans,/data-os223-presentation="sheet"/,'the existing plan editor Bottom Sheet contract must remain');
  assert.match(plans,/data-os223-force-sheet="true"/,'the plan editor must remain a forced Bottom Sheet');
- assert.match(plans,/formatPlanPrice\\(plan\\.price,plan\\.currency\\|\\|'EGP'\\)/,'published prices must come from canonical plan records');
- assert.match(plans,/formatPlanPrice\\(p\\.price,p\\.currency\\|\\|'EGP'\\)/,'student assignment options must use the same guarded canonical price formatter');
- assert.match(plans,/status==='expired'\\?tx\\('منتهية','Expired'\\)/,'expired subscription states must be explicit rather than mislabeled as pending');
+ assert.ok(plans.includes("formatPlanPrice(plan.price,plan.currency||'EGP')"),'published prices must come from canonical plan records');
+ assert.ok(plans.includes("formatPlanPrice(p.price,p.currency||'EGP')"),'student assignment options must use the same guarded canonical price formatter');
+ assert.ok(plans.includes("status==='expired'?tx('منتهية','Expired')"),'expired subscription states must be explicit rather than mislabeled as pending');
 });
 
 test('dormant/demo admin surfaces show a designed Coming soon state',()=>{
