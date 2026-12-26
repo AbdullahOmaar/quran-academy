@@ -67,7 +67,7 @@ export default function StudentLessonPrepCard({ studentId, authenticated, assess
     return () => { active = false }
   }, [studentId, authenticated, retryKey])
 
-  return <section className="lesson-detail-card" aria-labelledby="student-lesson-prep-title" style={{display:'grid',gap:13,minWidth:0}}>
+  return <section className="lesson-detail-card student-lesson-prep-card" aria-labelledby="student-lesson-prep-title" style={{display:'grid',gap:13,minWidth:0}}>
     <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}>
       <div>
         <span className="eyebrow">{tr('قبل الحصة القادمة', 'Before your next lesson')}</span>
