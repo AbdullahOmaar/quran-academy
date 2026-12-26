@@ -37,6 +37,9 @@ export function deriveStudentLearningInsights(input: {
   const assessmentIds = new Set(assessments.map(item => item.id))
   const errors = input.errors.filter(item => assessmentIds.has(item.assessmentId))
   const todayRows = days.filter(day => day.planDate === todayKey)
+  const displayUnit = (todayRows[0] && studentPlans.find(plan => plan.id === todayRows[0].planId)?.dailyTargetUnit) || studentPlans[0]?.dailyTargetUnit || 'ayah'
+  const sameUnit = (day: LearningPlanDay) => studentPlans.find(plan => plan.id === day.planId)?.dailyTargetUnit === displayUnit
+  const todayUnitRows = todayRows.filter(sameUnit)
   const completedDates = new Set(days.filter(completedDay).map(day => day.planDate))
   let cursor = completedDates.has(todayKey) ? todayKey : shiftDate(todayKey, -1)
   let streak = 0
@@ -66,14 +69,14 @@ export function deriveStudentLearningInsights(input: {
   return {
     streak,
     today: {
-      planned: todayRows.reduce((sum, day) => sum + day.plannedAmount, 0),
-      completed: todayRows.reduce((sum, day) => sum + day.completedAmount, 0),
-      unit: todayRows[0]?.planId ? studentPlans.find(plan => plan.id === todayRows[0].planId)?.dailyTargetUnit ?? 'ayah' : 'ayah',
-      hasPlan: todayRows.length > 0,
+      planned: todayUnitRows.reduce((sum, day) => sum + day.plannedAmount, 0),
+      completed: todayUnitRows.reduce((sum, day) => sum + day.completedAmount, 0),
+      unit: displayUnit,
+      hasPlan: todayUnitRows.length > 0,
     },
     month: {
       completedDays: monthDays.filter(completedDay).length,
-      completedAmount: monthDays.reduce((sum, day) => sum + day.completedAmount, 0),
+      completedAmount: monthDays.filter(sameUnit).reduce((sum, day) => sum + day.completedAmount, 0),
       assessments: monthAssessments.length,
       averageScore: scored.length ? scored.reduce((sum, item) => sum + (item.overallScore as number), 0) / scored.length : null,
       errors: errors.filter(item => { try { return academyDateKey(new Date(item.createdAt), input.academyTimezone).startsWith(monthPrefix) } catch { return false } }).length,
