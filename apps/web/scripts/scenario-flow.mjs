@@ -411,7 +411,7 @@ try{
   await ready.click();
   await page.getByText('الحصة جارية الآن').waitFor();
  });
- await check('Quick recitation stays disabled until all required assessment inputs are complete',async()=>{const button=page.locator('.quick-recitation .quick-save-btn');if(!(await button.isDisabled()))throw new Error('Quick recitation must remain disabled before attendance is recorded.');});
+ await check('Quick recitation stays disabled until all required assessment inputs are complete',async()=>{const button=page.locator('.quick-recitation .quick-save-btn');if(!(await button.isDisabled()))throw new Error('Quick recitation must remain disabled until all required passage, result, score and note fields are complete.');});
  await check('Recitation sheet requires explicit result, passage and note and resets drafts on student switch',async()=>{
   const sheet=page.locator('.lesson-bottom-sheet').filter({hasText:'تسجيل نتيجة التسميع'});
   await sheet.locator('summary').click();
