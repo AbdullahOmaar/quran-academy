@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useLanguage } from './i18n'
 import { academyDateKey } from './lib/timezone'
 import { deriveStudentLearningInsights } from './lib/student-learning-insights'
+import StudentMonthlyRecapCard from './StudentMonthlyRecapCard'
 import type { LearningAssessment, LearningAssessmentError, LearningPlanDay, StudentLearningPlan } from './lib/sync'
 
 type Props = {
@@ -42,8 +43,15 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
       <div style={metric}><small style={muted}>{ar('التقييمات هذا الشهر','Assessments this month')}</small><strong>{insights.month.assessments}</strong><small style={muted}>{insights.month.averageScore === null ? ar('لا يوجد متوسط تقييم بعد','No scored assessments yet') : ar('متوسط الدرجات','Average score') + ': ' + insights.month.averageScore.toFixed(1)}</small></div>
     </div>
     <div style={{ display: 'grid', gap: 7 }}>
-      <h4 style={{ margin: 0 }}>{ar('ركّز على','Focus on')}</h4>
-      {insights.focus.length ? insights.focus.map(item => <div key={item.key} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, borderTop: '1px solid var(--line)', paddingTop: 8, flexWrap: 'wrap' }}><span>{category(item.category)} · {item.surahId ? ar('سورة','Surah') + ' ' + item.surahId : ar('موضع غير محدد','Unspecified passage')}{item.ayahNumber ? ' · ' + ar('آية','Ayah') + ' ' + item.ayahNumber : ''}</span><small style={muted}>{item.occurrences} {ar('سجل','records')} · {item.repeats} {ar('تكرار','repetitions')}</small></div>) : <p style={muted}>{ar('لا توجد أخطاء متكررة مسجلة حتى الآن.','No recurring errors have been recorded yet.')}</p>}
+      <h4 style={{ margin: 0 }}>{ar('محورا المراجعة المقترحان','Your two recurring review focuses')}</h4>
+      {insights.focus.length ? insights.focus.map(item => <article key={item.key} style={{ display: 'grid', gap: 7, borderTop: '1px solid var(--line)', paddingTop: 10 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'baseline' }}>
+          <b>{category(item.category)}</b>
+          <small style={muted}>{item.occurrences} {ar('سجل','records')} · {item.repeats} {ar('تكرار','repetitions')}</small>
+        </div>
+        {item.passages.length > 0 && <small style={muted}>{ar('مواضع للمراجعة: ','Passages to review: ')}{item.passages.map(passage => (passage.surahId ? ar('سورة ','Surah ') + passage.surahId : ar('موضع غير محدد','Unspecified passage')) + (passage.ayahNumber ? ' · ' + ar('آية ','Ayah ') + passage.ayahNumber : '')).join('، ')}</small>}
+        {item.correctionPlan && <p style={{ margin: 0, lineHeight: 1.6 }}>{ar('خطة التصحيح من المعلم: ','Teacher correction guidance: ')}{item.correctionPlan}</p>}
+      </article>) : <p style={muted}>{ar('لا توجد أخطاء متكررة مسجلة حتى الآن. ستظهر هنا أولويتان فقط عندما تدعمهما تقييماتك.','No recurring errors are recorded yet. Up to two priorities will appear when your assessments support them.')}</p>}
     </div>
     <div style={{ display: 'grid', gap: 7 }}>
       <h4 style={{ margin: 0 }}>{ar('خريطة الحفظ · 30 جزءًا','Memorization map · 30 juz')}</h4>
@@ -52,6 +60,11 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
         {insights.juz.map(item => <div key={item.number} title={ar('لم يُقيّم','Not assessed')} style={{ border: '1px solid var(--line)', borderRadius: 8, padding: '7px 2px', textAlign: 'center', minWidth: 0 }}><strong style={{ display: 'block', fontSize: 13 }}>{item.number}</strong><small style={{ ...muted, fontSize: 10 }}>{ar('غير مُقيّم','N/A')}</small></div>)}
       </div>
     </div>
-    <p style={muted}>{ar('ملخص الشهر: ','Monthly summary: ')+insights.month.completedAmount+' '+unit+' '+ar('منجز، ','completed, ')+insights.month.errors+' '+ar('أخطاء مسجلة.','recorded errors.')}</p>
+    <div style={{ display: 'grid', gap: 8 }}>
+      <h4 style={{ margin: 0 }}>{ar('شهرك في وِرد','Your month with Wird')}</h4>
+      {insights.month.hasActivity
+        ? <StudentMonthlyRecapCard monthKey={insights.month.monthKey} completedDays={insights.month.completedDays} completedAmount={insights.month.completedAmount} unit={unit} assessments={insights.month.assessments} averageScore={insights.month.averageScore}/>
+        : <p style={muted}>{ar('لا توجد سجلات كافية لهذا الشهر لإنشاء ملخص صادق بعد.','There are not enough saved records this month to create an accurate recap yet.')}</p>}
+    </div>
   </section>
 }
