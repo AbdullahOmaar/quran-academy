@@ -32,9 +32,12 @@ test('existing learning forms remain Bottom Sheets and save paths stay unchanged
 })
 
 test('learning loop empty states reuse the approved mascot and error recovery is accessible',()=>{
- assert.equal((loop.match(/<WirdEmpty\\s/g)||[]).length,7)
+ assert.equal(loop.split('<WirdEmpty ').length-1,7)
  assert.ok(loop.includes('<WirdMascot variant="error"/>'))
  assert.ok(loop.includes('role="alert"'))
  assert.ok(loop.includes('learning-state-error'))
- assert.ok(loop.includes("onClick={()=>void refresh()}"))
+ assert.ok(loop.includes("setReloadKey(value=>value+1)"))
+ assert.ok(loop.includes('},[selectedPlan,demo,reloadKey])'))
+ assert.ok(loop.includes('},[selectedSession,demo,reloadKey])'))
+ assert.ok(loop.includes('},[selectedAssignment,demo,reloadKey])'))
 })

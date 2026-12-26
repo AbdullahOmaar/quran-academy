@@ -52,3 +52,7 @@ The first natural audit completed successfully against production SHA `57b88181d
 2. Render learning-loop load failures with the existing approved error mascot, accessible `role=alert`, safe localized text and a retry action.
 3. Add regression assertions for the shared empty-state count, error semantics and retry. Existing Bottom Sheet markup and save handlers remain unchanged.
 4. Preserve #14/#28 as PARTIAL unless a genuine natural backend error is later observed; client fixtures and injected failures do not qualify.
+
+### Exact-head test correction
+
+The first implementation head `f90f7b4554215da516d6172c096a0f8e315da69a` exposed a regression-test matcher escaping error: the test searched for a literal backslash-`s` rather than whitespace, so it counted zero `WirdEmpty` nodes although the source contained seven. The live-production QA itself succeeded on that head. The matcher now uses a literal split count, and the retry action increments `reloadKey` so failed plan, session/checkpoint and attachment reads are retried as well as the main learning refresh.
