@@ -3,7 +3,7 @@ import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/WirdEmpty.tsx', import.meta.url), 'utf8')
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/ScheduleWaitingState.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/WirdEmpty.tsx', import.meta.url), 'utf8')
 const adminOperations = readFileSync(new URL('../src/AdminOperationsCenter.tsx', import.meta.url), 'utf8')
 const emptyComponent = readFileSync(new URL('../src/WirdEmpty.tsx', import.meta.url), 'utf8')
 const styles = readStyleSource()
@@ -264,14 +264,14 @@ test('role route headings, descriptions, placeholders, and accessibility labels 
     "uiText('الحصص القادمة والسابقة المسجلة على حسابك.','Your upcoming and previous scheduled classes.')",
     "uiText('الحصص القادمة','Upcoming classes')",
     "uiText('لا توجد حصص قادمة','No upcoming classes')",
-    "uiText('تواصل مع إدارة الأكاديمية عند الحاجة.','Contact the academy team if you need help.')",
+    "text('ستظهر الحصة القادمة هنا بعد إسنادها إلى حسابك. وتظل الحصص السابقة ظاهرة في قسمها أدناه.','Your next class will appear here once assigned to your account. Previous classes remain listed below.')",
     "uiText('الحصص السابقة','Previous classes')",
     "uiText('لا توجد حصص سابقة','No previous classes')",
     "uiText('ستظهر الحصص بعد إتمامها.','Completed classes will appear here.')",
     "uiText('طلب تأجيل حصة','Request a class postponement')",
     "uiText('اكتب سبب طلب التأجيل.','Explain why you are requesting a postponement.')",
-    "uiText('لا توجد حصة قابلة للتأجيل','No class can be postponed')",
-    "uiText('يمكنك طلب تأجيل الحصص المجدولة فقط.','You can only request postponement for scheduled classes.')",
+    "text('لا توجد حصة قابلة للتأجيل','No class available to postpone')",
+    "text('يظهر نموذج التأجيل فقط لحصة حقيقية مجدولة. ستتمكن من إرسال الطلب بعد إسناد حصة بحالة مجدولة إلى حسابك.','The postponement form is available only for a real scheduled class. You can request a change once a planned class is assigned to your account.')",
     "uiText('متابعة مستواك','Track your progress')",
     "uiText('التقييمات','Assessments')",
     "uiText('هنا تظهر تقييمات معلمك المسجلة بعد الحصص؛ لا يتيح حساب الطالب إنشاء أو تعديل تقييم أكاديمي.','Your teacher’s assessments appear here after classes. Student accounts cannot create or edit academic assessments.')",
