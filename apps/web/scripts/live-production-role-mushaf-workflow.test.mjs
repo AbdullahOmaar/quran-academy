@@ -227,3 +227,17 @@ test('PR #385 review/evidence batch is strictly UI/UX-only and keeps production 
   assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR event must be classified UI/UX-only');
   assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy workflow_run must retain UI/UX-only classification');
 });
+
+
+test('WIRD-11 avatar picker PR is routed through read-only live QA and excluded from production writes',()=>{
+ const branch='fix/wird-11-avatar-picker-guard-2026-12-26';
+ const lines=workflow.split(String.fromCharCode(10));
+ const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+ const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
+ assert.ok(trigger?.includes(branch),'PR workflow must trigger read-only live QA for WIRD-11');
+ assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'WIRD-11 must stay excluded from production-write opt-in');
+ assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR event must classify WIRD-11 as UI/UX-only');
+ assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must classify the exact merged WIRD-11 branch');
+});
