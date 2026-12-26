@@ -265,3 +265,21 @@ The post-#381 readback carries an aggregate of 20/6/3, but its item-level notes 
 - لا تغيير في الحصيلة: **20 مثبتة / 7 جزئية / 2 محجوبة**. لا ترقية لأي بند.
 - لا كتابات أو حذف إنتاجية، ولا جلسات أو أسعار أو أسرار أو migrations أو RLS/schema أو cleanup. اللاندنج لم تُلمس؛ حركة الماسكوت داخل التطبيق فقط. PR #200 لم يُلمس.
 - التفاصيل والروابط والأرتيفاكتات: `docs/evidence/post-393-readback-2026-12-26.md`.
+
+
+## ملحق ما بعد PR #394 — 2026-12-26 (دون تغيير التصنيف)
+
+- PR #394 دُمج عند `95b3dff531b8e79f160d9165207bcd30e05197cf`. Cloudflare Pages deployment `ee8c7a02-e230-4673-977d-270507388f55` نجح بمراحل build/deploy على SHA نفسه.
+- Post-merge build `51926374605` وdeploy `51926374760` وlive-filled-demo `51926400385` وpost-deploy live-production QA `51926802490` كلها SUCCESS. نتيجة QA التفصيلية `passed_with_external_dependencies`.
+- الباندل الحي `/assets/index-CMAM8f74.js` HTTP 200، وexpected/deployed SHA متطابقان؛ الهوم والـLogin عند 390/1440 نجحا على `https://wirdacademy.pages.dev`.
+- مصفوفة الأدوار المصادقة: 94 route/viewport captures للطالب والمعلم والأدمن عند 390/1440، بلا runtime errors. تدقيق مسارات التعلم الستة (3 أدوار × مقاسين) نجح بلا production writes/deletes.
+- نهاية السكرول عند 390: الطالب 44.75px، المعلم 49.25px، الأدمن 15.63px خلوصًا فوق شريط التنقل الثابت.
+- Bottom Sheets: 18 دليلًا، سياق مصادقة للأدوار الثلاثة عند 390/1440، دون runtime errors؛ النماذج المصورة تشمل teacher assessment ونماذج الأدمن. لا ندعي تصوير نموذج طالب مستقل. plan-editor save لم يُستدعَ.
+- الباقات الديناميكية قُرئت من مصدر الأدمن عند 390/1440: 8/$40 و12/$55 و16/$70 USD؛ تكرار التحميل وcache fallback نجحا. لا حفظ أو تغيير سعر.
+- تدقيق #14/#28 الطبيعي: 6 captures مصادقة و24 visual captures؛ loading وempty مرصودان، error الطبيعي غير مرصود؛ writes/deletes=0/0. لذلك يظلان PARTIAL.
+- WIRD-17 quick access سجّل BLOCKED-OWNER: صفوف العرض demo-only ولا توجد جلسة حقيقية معيّنة؛ لم تُنشأ جلسة أو وصلة اجتماع. #16/#18 ظلا محجوبين بسبب معرفات المالك؛ لا مزامنة كلمتين ولا دورة تأجيل.
+- مقارنة نُسك أربع صور اتجاهية من أصول المتجر الرسمية للطالب/المعلم light/dark عند 390px، وليست raw in-app screens؛ `parityStatus=not_signed_off`.
+- #06 و#11 يظلان PARTIAL مع owner blockers: raw Nusuk 390 screenshot وبيئة اختبار غير إنتاجية قابلة للكتابة. #07/#14/#17/#18/#28 جزئية؛ #16/#25 محجوبان.
+- الحصيلة الصفّية لا تتغير: **20 مثبتة / 7 جزئية / 2 محجوبة**. لا ترقية لأي بند.
+- Production writes/deletes=0/0؛ لا أسعار أو جلسات أو ملفات شخصية أو بيانات إنتاجية تغيّرت. اللاندنج لم تُلمس، وPR #200 لم يُلمس.
+- التفاصيل: `docs/evidence/post-394-readback-2026-12-26.md`.
