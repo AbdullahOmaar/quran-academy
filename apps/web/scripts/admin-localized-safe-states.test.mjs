@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
+const plans=read('../src/PlansAdmin.tsx');
+const requests=read('../src/PlacementRequestsAdmin.tsx');
+const funnel=read('../src/HomeFunnelAdmin.tsx');
+
+test('admin plan, placement and analytics screens resolve copy from the active app language',()=>{
+ for(const [name,source] of [['PlansAdmin',plans],['PlacementRequestsAdmin',requests],['HomeFunnelAdmin',funnel]]){
+  assert.match(source,/const tx=\(ar:string,en:string\)=>document\.documentElement\.lang==='en'\?en:ar/,name+' must use the active app language');
+ }
+ assert.match(plans,/new Intl\.NumberFormat\(locale\(\)/,'plan prices must use the active locale');
+ assert.match(requests,/toLocaleString\(document\.documentElement\.lang==='en'\?'en-US':'ar-EG'\)/,'request dates must use the active locale');
+});
+
+test('admin plans remain canonical and dynamically priced, without demo prices',()=>{
+ assert.match(plans,/loadAcademyPlans\(\)/);
+ assert.match(plans,/saveAcademyPlan\(/);
+ assert.match(plans,/loadAcademySubscriptions\(/);
+ assert.doesNotMatch(plans,/presentationPlans/,'demo-only placeholder plans must not masquerade as canonical records');
+ assert.match(plans,/if\(demo\)\{setPlans\(\[\]\);setSubs\(\[\]\)/,'demo mode must not render invented plan records');
+ assert.match(plans,/data-os223-presentation="sheet"/,'the existing plan editor Bottom Sheet contract must remain');
+ assert.match(plans,/data-os223-force-sheet="true"/,'the plan editor must remain a forced Bottom Sheet');
+ assert.match(plans,/new Intl\.NumberFormat\(locale\(\),\{style:'currency',currency:plan\.currency\|\|'EGP'\}\)\.format\(plan\.price\)/,'published prices must come from canonical plan records');
+});
+
+test('dormant/demo admin surfaces show a designed Coming soon state',()=>{
+ assert.match(plans,/className="feature-coming-soon"/);
+ assert.match(requests,/className="feature-coming-soon"/);
+ assert.match(funnel,/className="feature-coming-soon"/);
+ assert.match(funnel,/!enabled\?/,'analytics must remain disabled unless explicitly enabled');
+ assert.match(funnel,/No events will be collected until the owner approves activation/,'disabled analytics must clearly preserve the owner gate');
+});
+
+test('backend errors are replaced with safe user-facing copy',()=>{
+ for(const [name,source] of [['PlansAdmin',plans],['PlacementRequestsAdmin',requests],['HomeFunnelAdmin',funnel]]){
+  assert.doesNotMatch(source,/error\.message|String\(error\)|JSON\.stringify\(error\)|\{error\.message\}/,name+' must not expose raw backend errors');
+ }
+ assert.match(plans,/Could not load plans and subscriptions\. Please try again\./);
+ assert.match(requests,/Placement requests are currently unavailable\. Please try again\./);
+ assert.match(funnel,/Aggregated analytics are currently unavailable\./);
+});
+
+test('the plan editor is read-only in demo mode and does not invent a price',()=>{
+ assert.match(plans,/disabled=\{demo\|\|busy\|\|!draft\.name\.trim\(\)\}/);
+ assert.match(plans,/Plan management coming soon/);
+ assert.match(plans,/Price unavailable/);
+});
