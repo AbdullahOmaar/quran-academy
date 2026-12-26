@@ -4,16 +4,16 @@ import {loadPublicHomeEvents,type PublicHomeDailyEvent} from './lib/sync-public-
 import WirdEmpty from './WirdEmpty';
 
 const tx=(ar:string,en:string)=>document.documentElement.lang==='en'?en:ar;
-const labels:Record<PublicHomeDailyEvent['eventKey'],string>={
- home_view:tx('زيارات الصفحة الرئيسية','Homepage visits'),
- login_cta:tx('ضغط دخول الأكاديمية','Academy sign-in clicks'),
- placement_start:tx('بدء تحديد المستوى','Placement started'),
- placement_submit:tx('إرسال طلب تحديد المستوى','Placement request submitted'),
- contact_submit:tx('طلبات التواصل','Contact requests'),
- faq_open:tx('فتح الأسئلة الشائعة','FAQ opened'),
- plan_interaction:tx('التفاعل مع الباقات','Plan interactions')
-};
 export default function HomeFunnelAdmin(){
+ const labels:Record<PublicHomeDailyEvent['eventKey'],string>={
+  home_view:tx('زيارات الصفحة الرئيسية','Homepage visits'),
+  login_cta:tx('ضغط دخول الأكاديمية','Academy sign-in clicks'),
+  placement_start:tx('بدء تحديد المستوى','Placement started'),
+  placement_submit:tx('إرسال طلب تحديد المستوى','Placement request submitted'),
+  contact_submit:tx('طلبات التواصل','Contact requests'),
+  faq_open:tx('فتح الأسئلة الشائعة','FAQ opened'),
+  plan_interaction:tx('التفاعل مع الباقات','Plan interactions')
+ };
  const [rows,setRows]=useState<PublicHomeDailyEvent[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState('');
  const enabled=import.meta.env.VITE_PUBLIC_HOME_ANALYTICS_ENABLED==='true';
  useEffect(()=>{let active=true;if(!enabled){setLoading(false);return}void loadPublicHomeEvents().then(value=>{if(active)setRows(value)}).catch(()=>{if(active)setError(tx('تعذّر تحميل القياس التجميعي حاليًا.','Aggregated analytics are currently unavailable.'))}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[enabled]);
