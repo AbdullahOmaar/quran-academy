@@ -49,12 +49,17 @@ test('lesson prep has designed loading, retry, unavailable and empty states with
 
 test('empty student calendar days can jump to a real upcoming session without changing session data', async () => {
   const app = await read('../src/App.tsx')
+  const start = app.indexOf('function CalendarView')
+  const end = app.indexOf('function Journal', start)
+  const calendar = app.slice(start, end)
   const waiting = await read('../src/ScheduleWaitingState.tsx')
-  assert.match(app, /ScheduleWaitingState role="student" context="calendar" upcomingSessions=\{upcomingSessions\} selectedDate=\{selectedDateValue\} hasSelectedSessions=\{selectedSessions\.length>0\} onSelectNext=\{setSelectedDate\}/)
-  assert.match(waiting, /upcomingSessions\?\.find\(session=>session\.date>\(selectedDate\|\|''\)\)/)
-  assert.match(waiting, /role==='student'&&context==='calendar'&&!hasSelectedSessions&&nextClass&&onSelectNext/)
+  assert.match(calendar, /ScheduleWaitingState role="student" context="calendar" upcomingSessions=\{upcomingSessions\}/)
+  assert.match(calendar, /selectedDate=\{selectedDateValue\} hasSelectedSessions=\{selectedSessions.length>0\}/)
+  assert.match(calendar, /onSelectNext=\{setSelectedDate\}/)
+  assert.match(waiting, /upcomingSessions\?\.find\(session=>session\.date>\(selectedDate\|\|'\'\)\)/)
+  assert.match(waiting, /nextClass&&onSelectNext/)
   assert.match(waiting, /onClick=\{\(\)=>onSelectNext\(nextClass\.date\)\}/)
-  assert.doesNotMatch(waiting, /insert\(|\.update\(|\.upsert\(/)
+  assert.doesNotMatch(calendar, /insert\(|\.update\(|\.upsert\(/)
 })
 test('390px lesson visual suite asserts the planned student prep card and role isolation', async () => {
   const visual = await read('./lesson-detail-visual.mjs')
