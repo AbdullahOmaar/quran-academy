@@ -54,5 +54,6 @@ Scope: proof-only lesson-screen title integrity; no product runtime changes.
 - Both checks explicitly reject a trailing internal UUID; failure diagnostics now include the actual visible H1.
 - Extended pure Node source-contract tests to require the strict H1 assertions and the shared `safeSessionText` renderer.
 - No application runtime source, styles, schema, workflow, landing page, mascot mount, pricing, or data changed.
-- The production-writing `live-real-class-390.mjs` journey was not executed. No live-production-qa run is requested for this proof-only branch.
-- Pending: exact-head `npm run check`, TypeScript build(s), Validate, and GitGuardian CI; then review check-run dispositions before any merge.
+- The production-writing `live-real-class-390.mjs` journey is not executed. This branch is explicitly allowlisted for the workflow's `owner_ui_ux_only` mode: read-only production screenshots and role checks only; real-class lifecycle, Mushaf session mutation, postponement writes, admin pricing edits, and production data writes/deletes remain out of scope.
+- Read-only live QA is enabled for this exact branch in the workflow allowlist. The `owner_ui_ux_only` mode explicitly avoids live class/session writes and owner-controlled financial edits.
+- CI must complete on the updated exact head: `npm run check`, TypeScript build(s), Validate, GitGuardian, and read-only live-production-qa; a skipped live QA is not accepted as a green gate.
