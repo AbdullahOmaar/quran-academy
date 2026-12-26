@@ -28,11 +28,10 @@
 - Provide a link to the existing Learning page. No new form, submission, local persistence, or database record is added.
 - If the account is not authenticated or data is unavailable, show a designed “قريبًا” / safe unavailable state; never expose raw backend errors. If no homework or recurring focus exists, show an honest empty state.
 
-### B. Calendar empty-day recovery
+### B. Calendar discrepancy — explicitly deferred
 
-- When the student selects a day with no class while a future class exists, show a concise next-class shortcut with its date/time and a “عرض الحصة القادمة” action that selects that session's actual date.
-- Keep teacher/admin calendar behavior unchanged. Do not alter session ownership, session filtering, academy-timezone mapping, UTC conversion, event source, or stored data.
-- The shortcut is a navigation aid only; it must not claim that an unverified production session exists. It is rendered only from the already loaded, student-scoped `mySessions`.
+- No calendar/session filtering or display changes in this PR. The 27 Dec 10:00 EET profile/calendar discrepancy remains unverified as a production data fact because the single permitted read-only Supabase query was denied and its one-time allowance is consumed.
+- Keep #403's existing next-upcoming default selection unchanged. Reopen this only with a new owner-approved read-only evidence path; do not retry the denied query or modify production session data.
 
 ## 3. Design and safety constraints
 
@@ -49,8 +48,7 @@
 
 - Extract a small pure `deriveStudentFocus` helper from the existing insights derivation so the lesson prep card reuses identical top-two ranking and student-assessment scoping.
 - Add `StudentLessonPrepCard.tsx` for the planned student lesson page; reuse `selectLatestAssignedHomework` and `loadLearningAssessmentErrors(user.id)`.
-- Add the next-class shortcut to the student-only empty selected-day calendar state.
 - Add contract tests for latest-homework semantics, student isolation, private-note exclusion, top-two ranking parity, no raw error rendering, and calendar shortcut conditions.
-- Add browser assertions for the student planned-session page and empty-day calendar shortcut at 390px and 1440px.
+- Add browser assertions for the student planned-session page at 390px; the existing role-route audit covers 1440px.
 - Merge only when validate, both builds, GitGuardian and read-only live-production QA are SUCCESS on the exact latest PR head. Skipped checks are not passes.
 - After merge, verify Cloudflare deployment SHA and live bundle/version evidence, home/login, and authenticated student schedule/session routes at 390px and 1440px. Delete the merged branch only after closure.
