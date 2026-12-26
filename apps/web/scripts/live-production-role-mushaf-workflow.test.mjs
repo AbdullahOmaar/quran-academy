@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 const workflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8')
 const mascotMatrix = readFileSync(new URL('./wird-28-live-mascot-state-matrix.mjs', import.meta.url), 'utf8')
 const avatarMatrix = readFileSync(new URL('./live-role-screen-matrix.mjs', import.meta.url), 'utf8')
+const avatarMatrix = readFileSync(new URL('./live-role-screen-matrix.mjs', import.meta.url), 'utf8')
 const followUpBranch = 'fix/wird-postdeploy-squash-pr-resolution-2026-12-25'
 
 test('post-deploy classification resolves the exact merged PR from the deployed merge commit', () => {
@@ -427,8 +428,10 @@ test('WIRD-11 profile evidence branch stays read-only and uses authenticated rol
  assert.ok(classifierIndex>=0&&lines[classifierIndex].includes(branch)&&lines[classifierIndex+1]?.includes('ui_ux_only=true'),'candidate must remain UI/UX-only');
  assert.ok(workflow.includes('node scripts/live-role-screen-matrix.mjs'),'authenticated role screen matrix must execute');
  assert.ok(workflow.includes('node scripts/live-filled-demo-390.mjs'),'profile/social live filled demo evidence must execute');
- assert.ok(workflow.includes('open-native-avatar-picker-and-cancel-empty'),'avatar picker proof must cancel without selecting a file');
- assert.ok(workflow.includes('uploadAttempted: false'));
- assert.ok(workflow.includes('productionWrites: 0'));
- assert.ok(workflow.includes('productionDeletes: 0'));
+ assert.ok(avatarMatrix.includes("action: 'open-native-avatar-picker-and-cancel-empty'"),'authenticated role matrix must open and cancel the native avatar picker');
+ assert.ok(avatarMatrix.includes('uploadAttempted: false'));
+ assert.ok(avatarMatrix.includes('productionWrites: 0'));
+ assert.ok(avatarMatrix.includes('productionDeletes: 0'));
+ assert.ok(avatarMatrix.includes("selection: 'cancelled-empty'"));
+ assert.ok(avatarMatrix.includes("image/jpeg,image/png,image/webp,image/avif"));
 });
