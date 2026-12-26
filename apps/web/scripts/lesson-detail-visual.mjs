@@ -164,6 +164,14 @@ for(const role of ['student','teacher','admin']){
    await page.goto(origin+'/student/learning',{waitUntil:'domcontentloaded'});
    const prep=page.locator('.student-lesson-prep-card');
    await prep.waitFor({state:'visible',timeout:10000});
+   await page.evaluate(()=>{
+    const saved=JSON.parse(localStorage.getItem('ward-learning-loop-v2')||'{}');
+    if(!saved.data)throw new Error('student learning demo fixture is unavailable');
+    saved.data.sessionOptions=[{id:'session-001',studentId:'s1',teacherId:'t1',title:'حفظ ومراجعة سورة البقرة',startsAt:new Date(Date.now()+86400000).toISOString(),status:'completed'}];
+    localStorage.setItem('ward-learning-loop-v2',JSON.stringify(saved));
+   });
+   await page.reload({waitUntil:'domcontentloaded'});
+   await prep.waitFor({state:'visible',timeout:10000});
    const emptyFacts=await prep.evaluate(element=>({text:element.innerText,href:element.querySelector('a[href]')?.getAttribute('href')||'',width:document.documentElement.scrollWidth,viewport:innerWidth,raw:/PGRST|permission denied|undefined|TypeError:|ReferenceError:/i.test(element.innerText)}));
    if(!/لا توجد حصة قادمة مسجلة حاليًا|No upcoming class is currently scheduled/.test(emptyFacts.text))
     failures.push('student learning page: completed lesson was incorrectly shown as upcoming: '+JSON.stringify(emptyFacts));
@@ -172,12 +180,10 @@ for(const role of ['student','teacher','admin']){
    const emptyFile='student-learning-readiness-empty-390.png';
    await page.screenshot({path:path.join(out,emptyFile),fullPage:true});
    await page.evaluate(()=>{
-    const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');
-    const target=rows.find(row=>row.id==='session-001');
-    if(!target)throw new Error('session-001 fixture missing before readiness check');
-    target.status='planned';
-    localStorage.setItem('ward-sessions-v1',JSON.stringify(rows));
-    window.dispatchEvent(new CustomEvent('ward-local-state',{detail:{key:'ward-sessions-v1',value:rows}}));
+    const saved=JSON.parse(localStorage.getItem('ward-learning-loop-v2')||'{}');
+    if(!saved.data)throw new Error('student learning demo fixture is unavailable before readiness check');
+    saved.data.sessionOptions=[{id:'session-001',studentId:'s1',teacherId:'t1',title:'حفظ ومراجعة سورة البقرة',startsAt:new Date(Date.now()+86400000).toISOString(),status:'planned'}];
+    localStorage.setItem('ward-learning-loop-v2',JSON.stringify(saved));
    });
    await page.reload({waitUntil:'domcontentloaded'});
    await prep.waitFor({state:'visible',timeout:10000});
