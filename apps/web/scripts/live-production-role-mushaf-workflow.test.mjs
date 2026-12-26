@@ -382,3 +382,30 @@ test('student homework follow-through runs read-only live QA before and after de
  assert.ok(uiUxCase && lines[uiUxCase.index+1].includes('"'+branch+'"') && lines[uiUxCase.index+2].includes('ui_ux_only=true'),'merged batch must remain UI/UX-only');
  assert.ok(workflow.includes("steps.batch_mode.outputs.ui_ux_only != 'true'"));
 });
+
+
+test('post-#407 WIRD-10/14/28 evidence batch is read-only before and after merge',()=>{
+ const branch='qa/wird-10-14-28-post407-readonly-batch-2026-12-27';
+ const lines=workflow.split(String.fromCharCode(10));
+ const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+ const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
+ assert.ok(trigger?.includes(branch),'candidate must trigger the established read-only QA workflow');
+ assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must remain excluded from production-write opt-in');
+ assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR candidate must be classified UI/UX-only');
+ assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must identify this exact merged PR');
+ assert.ok(lines.some(line=>line.includes(branch)&&line.includes('wird14_28_natural=true')&&line.includes('PR_HEAD_REF')),'natural WIRD-14/28 audit must run on PR candidate');
+ const mergedCases=lines.map((line,index)=>({line,index})).filter(item=>item.line.includes('case "$merged_pr_head_ref" in'));
+ const uiUxCase=mergedCases.find(item=>lines.slice(item.index,item.index+4).some(value=>value.includes('ui_ux_only=true')));
+ const proofCase=mergedCases.find(item=>lines.slice(item.index,item.index+8).some(value=>value.includes('wird28_postdeploy=true')));
+ assert.ok(uiUxCase&&lines.slice(uiUxCase.index,uiUxCase.index+5).some(value=>value.includes('"'+branch+'"')),'merged branch remains UI/UX-only');
+ assert.ok(proofCase&&lines.slice(proofCase.index,proofCase.index+8).some(value=>value.includes('"'+branch+'"')),'exact merged branch enables post-deploy WIRD-28 capture');
+ assert.ok(lines.some(line=>line.includes(branch)&&line.includes('wird14_28_natural=true')&&line.includes('merged_pr_head_ref')),'post-deploy natural-state audit must be enabled');
+ assert.ok(lines.some(line=>line.includes('[ "$merged_pr_head_ref" = "'+branch+'" ]; } && [ "$wird14_28_natural" != "true" ]')),'post-deploy natural-state guard must fail closed');
+ assert.ok(workflow.includes("steps.batch_mode.outputs.wird14_28_natural == 'true'"));
+ assert.ok(workflow.includes("steps.batch_mode.outputs.wird28_postdeploy == 'true'"));
+ assert.ok(workflow.includes('node scripts/live-learning-route-focused-audit.mjs'));
+ assert.ok(workflow.includes('node scripts/wird-14-28-natural-live-state-audit.mjs'));
+ assert.ok(workflow.includes('node scripts/wird-28-live-mascot-state-matrix.mjs'));
+});
