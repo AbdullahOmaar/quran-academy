@@ -6,10 +6,12 @@ const read = path => readFile(new URL(path, import.meta.url), 'utf8')
 
 test('student lesson prep is rendered only on an assigned planned student lesson', async () => {
   const app = await read('../src/App.tsx')
+  const reader = await read('../src/LiveMushafPanel.tsx')
   const page = app.slice(app.indexOf('function SessionDetailPage'), app.indexOf('function SessionDetailRoute'))
-  assert.match(page, /!isTeacher&&!isAdmin&&session\.status==='planned'/)
-  assert.match(page, /StudentLessonPrepCard studentId=\{user\.id\} authenticated=\{Boolean\(user\.authUserId\)\} assessments=\{assessments\}/)
   assert.match(page, /if\(!mine\)return <WirdEmpty/)
+  assert.match(page, /studentPrep=!isTeacher&&!isAdmin&&session\.status==='planned'/)
+  assert.match(page, /studentId:user\.id,authenticated:Boolean\(user\.authUserId\),assessments/)
+  assert.match(reader, /studentPrep && <StudentLessonPrepCard \{\.\.\.studentPrep\}\/>/)
 })
 
 test('lesson prep reuses the daily-Wird homework selector and the shared top-two focus derivation', async () => {
