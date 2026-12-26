@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { BookOpen, RefreshCw } from 'lucide-react'
 import { useLanguage } from './i18n'
 import { loadLearningAssessmentErrors, type LearningAssessmentError } from './lib/sync'
-import { deriveStudentFocus } from './lib/student-learning-insights'
 import { selectLatestAssignedHomework } from './lib/student-daily-wird.js'
 import type { TeacherAssessment } from './lib/academy-model'
 
@@ -26,6 +25,27 @@ const unapprovedDemo = (assessment: TeacherAssessment) => {
   const content = [assessment.note, assessment.homework].filter(Boolean).join(' ')
   return /\bDEMO\b/i.test(content) &&
     /(فقط|غير معتمد|ليس تقييمًا فعليًا|not an actual assessment|not approved)/i.test(content)
+}
+
+function deriveStudentFocus(studentId: string, assessments: Array<Pick<TeacherAssessment, 'id' | 'studentId'>>, errors: LearningAssessmentError[]) {
+  const assessmentIds = new Set(assessments.filter(item => item.studentId === studentId).map(item => item.id))
+  const grouped = new Map<string, { key: string; category: string; occurrences: number; repeats: number; correctionPlan: string | null; latestCorrectionAt: number; passages: Map<string, { surahId: number | null; ayahNumber: number | null; occurrences: number; repeats: number }> }>()
+  for (const error of errors.filter(item => assessmentIds.has(item.assessmentId))) {
+    const key = error.category || 'other'
+    const row = grouped.get(key) ?? { key, category: key, occurrences: 0, repeats: 0, correctionPlan: null, latestCorrectionAt: -Infinity, passages: new Map() }
+    const repeats = Math.max(1, Number(error.repeatCount) || 1)
+    row.occurrences += 1; row.repeats += repeats
+    const correctionPlan = typeof error.correctionPlan === 'string' ? error.correctionPlan.trim() : ''
+    const createdAt = Date.parse(error.createdAt)
+    if (correctionPlan && Number.isFinite(createdAt) && createdAt >= row.latestCorrectionAt) { row.correctionPlan = correctionPlan; row.latestCorrectionAt = createdAt }
+    const passageKey = [error.surahId ?? 'unknown', error.ayahNumber ?? 'unknown'].join(':')
+    const passage = row.passages.get(passageKey) ?? { surahId: error.surahId, ayahNumber: error.ayahNumber, occurrences: 0, repeats: 0 }
+    passage.occurrences += 1; passage.repeats += repeats; row.passages.set(passageKey, passage); grouped.set(key, row)
+  }
+  return [...grouped.values()].filter(item => item.occurrences > 1 || item.repeats > item.occurrences)
+    .sort((a, b) => b.repeats - a.repeats || b.occurrences - a.occurrences || a.category.localeCompare(b.category)).slice(0, 2)
+    .map(item => ({ key: item.key, category: item.category, occurrences: item.occurrences, repeats: item.repeats, correctionPlan: item.correctionPlan,
+      passages: [...item.passages.values()].sort((a, b) => b.repeats - a.repeats || b.occurrences - a.occurrences).slice(0, 2) }))
 }
 
 export default function StudentLessonPrepCard({ studentId, authenticated, assessments }: Props) {
