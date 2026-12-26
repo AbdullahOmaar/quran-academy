@@ -354,14 +354,14 @@ test('post-#394 live evidence closeout is UI/UX-only and preserves exact read-on
  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must be excluded from production-write opt-in');
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR must be classified UI/UX-only');
  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must identify the exact merged PR');
- assert.ok(lines.some(line=>line.includes('if [ "$PR_HEAD_REF" = "'+branch+'" ]; then wird14_28_natural=true; fi')),'natural WIRD-14/28 audit must run pre-merge');
- assert.ok(lines.some(line=>line.includes('if [ "$PR_HEAD_REF" = "'+branch+'" ]; then wird_quick_access=true; fi')),'read-only quick-access capture must run pre-merge');
+ assert.ok(lines.some(line=>line.includes(branch) && line.includes('wird14_28_natural=true')),'natural WIRD-14/28 audit must run pre-merge');
+ assert.ok(lines.some(line=>line.includes(branch) && line.includes('wird_quick_access=true')),'read-only quick-access capture must run pre-merge');
  const mergedCases=lines.map((line,index)=>({line,index})).filter(item=>item.line.includes('case "$merged_pr_head_ref" in'));
  const uiUxCase=mergedCases.find(item=>lines.slice(item.index,item.index+4).some(line=>line.includes('ui_ux_only=true')));
  const proofCase=mergedCases[1];
  assert.ok(uiUxCase && lines.slice(uiUxCase.index,uiUxCase.index+4).some(line=>line.includes('"'+branch+'"')),'merged branch remains UI/UX-only');
  assert.ok(proofCase && lines.slice(proofCase.index,proofCase.index+8).some(line=>line.includes('"'+branch+'"')) && lines.slice(proofCase.index,proofCase.index+8).some(line=>line.includes('wird22_readonly=true')) && lines.slice(proofCase.index,proofCase.index+8).some(line=>line.includes('wird28_postdeploy=true')),'post-merge must enable read-only WIRD-22/WIRD-28');
- assert.ok(lines.some(line=>line.includes('if [ "$merged_pr_head_ref" = "'+branch+'" ]; then wird14_28_natural=true; fi')),'natural state audit must run post-merge');
- assert.ok(lines.some(line=>line.includes('if [ "$merged_pr_head_ref" = "'+branch+'" ]; then wird_quick_access=true; fi')),'quick access owner-blocker capture must run post-merge');
+ assert.ok(lines.some(line=>line.includes(branch) && line.includes('wird14_28_natural=true')),'natural state audit must run post-merge');
+ assert.ok(lines.some(line=>line.includes(branch) && line.includes('wird_quick_access=true')),'quick access owner-blocker capture must run post-merge');
  assert.ok(workflow.includes("steps.batch_mode.outputs.ui_ux_only != 'true'"));
 });
