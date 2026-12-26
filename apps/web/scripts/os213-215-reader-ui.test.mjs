@@ -67,7 +67,11 @@ test('the reader is a Nusuk-style bottom sheet that remains behind the mobile bo
 test('lesson pages lazy-load the reader with exact session, teacher and status context', () => {
   assert.match(app, /const LiveMushafPanel = lazy\(\(\) => import\('\.\/LiveMushafPanel'\)\)/)
   assert.match(app, /<Suspense fallback=\{<WirdMushafLoader/)
-  assert.ok(app.includes("role={isAdmin?'admin':isTeacher?'teacher':'student'}"))
+  assert.ok(app.includes('<LiveMushafPanel user={user} session={session}/>'))
+  assert.match(reader, /type Props = \{ user: User; session: SessionRecord \}/)
+  assert.match(reader, /const \{ id: sessionId, teacherId, status: sessionStatus \} = session/)
+  assert.match(reader, /const \{ id: studentId, role \} = user/)
+  assert.match(reader, /role === 'student' && sessionStatus === 'planned'/)
   assert.doesNotMatch(app, /!isAdmin&&<Suspense/)
 })
 

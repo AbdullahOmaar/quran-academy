@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { CanvasRenderer, DEFAULTS, LAYER, QvpEngine, T, rgba, wasmUrl } from '@quran.ws/engine'
 import { useLanguage } from './i18n'
-import type { SessionRecord } from './lib/academy-model'
+import type { SessionRecord, User } from './lib/academy-model'
 import { getMushafKeyboardTarget } from './lib/mushaf-keyboard-navigation.mjs'
 import { readLocalMushafPosition, restoreMushafPosition, writeLocalMushafPosition } from './lib/mushaf-position-persistence.mjs'
 import {
@@ -15,14 +15,7 @@ import {
 
 export type QuranRiwayahCode = 'hafs'
 export const DEFAULT_QURAN_RIWAYAH: QuranRiwayahCode = 'hafs'
-type Props = {
-  sessionId: string
-  teacherId?: string
-  role: 'teacher' | 'student' | 'admin'
-  sessionStatus: string
-  studentId: string
-  session: Pick<SessionRecord, 'title' | 'date' | 'time'>
-}
+type Props = { user: User; session: SessionRecord }
 type ReaderWordMeta = { rasm_uthmani?: string; qpc?: string; w?: number }
 const uiText = (arabic: string, english: string) => document.documentElement.lang === 'en' ? english : arabic
 const pageFile = (page: number) => String(page).padStart(3, '0')
@@ -32,7 +25,9 @@ const validWordId = (wordId: string) => /^hafs:(?:[1-9]|[1-9]\d|10\d|11[0-4]):[1
 /** Quran.ws QVP reader. The build downloads and verifies the immutable Hafs data archive; the browser reads only same-origin assets. */
 const StudentLessonPrepCard = lazy(() => import('./StudentLessonPrepCard'))
 
-export default function LiveMushafPanel({ sessionId, teacherId, role, sessionStatus, studentId, session }: Props) {
+export default function LiveMushafPanel({ user, session }: Props) {
+  const { id: sessionId, teacherId, status: sessionStatus } = session
+  const { id: studentId, role } = user
   useLanguage()
   const [open, setOpen] = useState(false)
   const [engine, setEngine] = useState<any>(null)
