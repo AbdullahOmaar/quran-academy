@@ -15,7 +15,7 @@ test('student lesson prep is rendered only on an assigned planned student lesson
 test('lesson prep reuses the daily-Wird homework selector and the shared top-two focus derivation', async () => {
   const card = await read('../src/StudentLessonPrepCard.tsx')
   const daily = await read('../src/lib/student-daily-wird.js')
-  const focus = await read('../src/lib/student-focus.ts')
+  const focus = await read('../src/lib/student-learning-insights.ts')
   assert.match(card, /selectLatestAssignedHomework\(studentAssessments\)/)
   assert.match(daily, /Select the newest real assessment, then use only its homework/)
   assert.match(card, /deriveStudentFocus\(studentId/)
