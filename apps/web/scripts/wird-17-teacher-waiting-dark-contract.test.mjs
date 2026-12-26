@@ -63,7 +63,7 @@ test('WIRD-17/18 use explicit role-aware waiting states without inventing sessio
 
 test('calendar distinguishes no upcoming assigned sessions from an empty selected date', () => {
   const start = app.indexOf('function CalendarView(');
-  const end = app.indexOf('\\nfunction Journal(', start);
+  const end = app.indexOf('\nfunction Journal(', start);
   const calendar = app.slice(start, end);
   assert.match(calendar, /const upcomingSessions=getUpcomingSessions\(sessions\)/);
   assert.match(calendar, /const hasUpcomingSessions=upcomingSessions\.length>0/);
