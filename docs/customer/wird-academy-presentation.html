@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123d32">
+<meta name="description" content="وِرد أكاديمي — عرض تعريفي لخدمات تعليم القرآن واللغة العربية">
+<title>وِرد أكاديمي | عرض تعريفي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.css">
+<style>
+:root{--forest:#123d32;--forest-2:#1e5a47;--forest-3:#2f725c;--cream:#f4efe2;--paper:#fffdf7;--ink:#1c3028;--muted:#718078;--line:#e4e0d4;--gold:#b58a4c;--gold-soft:#e8d9b8;--mushaf:#79533c;--rose:#a85f50;--mint:#e6eee7;--shadow:0 28px 70px rgba(18,61,50,.12)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
+.reveal{font-family:inherit;color:var(--ink);font-size:16px}
+.reveal .slides{ text-align:right }
+.reveal .slides section{height:100%;padding:42px 58px;display:flex!important;flex-direction:column;justify-content:center;overflow:hidden;background:var(--paper);border-radius:2px}
+.reveal .slides section.cover{background:var(--forest);color:var(--cream)}
+.reveal h1,.reveal h2,.reveal h3,.reveal p{font-family:inherit;text-transform:none;letter-spacing:0;margin:0}
+.reveal h1{font-family:"Amiri",serif;font-size:clamp(54px,6.2vw,90px);line-height:1.15;font-weight:700;color:var(--cream)}
+.reveal h2{font-size:clamp(32px,3.3vw,48px);line-height:1.28;font-weight:700;color:var(--forest);margin-bottom:22px}
+.reveal h3{font-size:21px;line-height:1.35;font-weight:700;color:var(--forest);margin-bottom:9px}
+.reveal p{font-size:17px;line-height:1.7;color:var(--muted)}
+.reveal strong{color:var(--forest)}
+.reveal .slides section.cover p{color:#e3e9df}
+.reveal .slides section.cover h2{color:var(--cream)}
+.reveal .slides section:not(.cover):before{content:"";position:absolute;top:0;right:0;left:0;height:7px;background:linear-gradient(90deg,var(--gold) 0 14%,var(--forest) 14% 100%)}
+.reveal .controls{color:var(--forest)}
+.reveal .progress{height:4px;color:var(--gold)}
+.reveal .slide-number{font-family:inherit;right:auto;left:18px;bottom:15px;background:transparent;color:var(--muted);font-size:12px}
+.reveal .backgrounds{background:var(--cream)}
+.reveal .slides section{box-shadow:var(--shadow)}
+.kicker{display:flex;align-items:center;gap:10px;color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.02em;margin-bottom:15px}
+.kicker:before{content:"";width:24px;height:1px;background:currentColor}
+.deck-foot{position:absolute;bottom:22px;right:58px;left:58px;display:flex;justify-content:space-between;align-items:center;color:#9aa39b;font-size:11px;border-top:1px solid var(--line);padding-top:10px}
+.cover .deck-foot{border-color:#426557;color:#c5d2c8}
+.cover .kicker{color:#d7bd85}
+.brand-mark{width:76px;height:76px;border:1px solid rgba(220,195,140,.7);border-radius:50%;display:grid;place-items:center;color:#e6d2a5;font:700 34px "Amiri",serif;position:relative}
+.brand-mark:after{content:"";position:absolute;inset:7px;border:1px solid rgba(220,195,140,.32);border-radius:50%}
+.cover-grid{display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:30px;height:100%}
+.cover-copy{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.cover-copy .subtitle{font-size:21px;line-height:1.8;max-width:520px;color:#dce5dc}
+.cover-meta{display:flex;align-items:center;gap:13px;margin-top:14px;color:#c2d0c5;font-size:12px}
+.cover-meta span+span{border-right:1px solid #5b766a;padding-right:13px}
+.cover-art{position:relative;min-height:490px;display:grid;place-items:center}
+.cover-orbit{position:absolute;width:390px;height:390px;border:1px solid rgba(220,195,140,.26);border-radius:50%;box-shadow:0 0 0 28px rgba(255,255,255,.018),0 0 0 68px rgba(255,255,255,.014)}
+.cover-orbit:before,.cover-orbit:after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(220,195,140,.18)}
+.cover-orbit:before{inset:38px}.cover-orbit:after{inset:82px}
+.mushaf-card{position:absolute;z-index:2;width:245px;height:320px;border-radius:18px;background:linear-gradient(145deg,#8a6145,#62412e);box-shadow:0 30px 55px #071e18aa;transform:rotate(-8deg);display:flex;align-items:center;justify-content:center;border:1px solid #c9a36a}
+.mushaf-card:before{content:"";position:absolute;inset:13px;border:1px solid #d6b77e;border-radius:11px}
+.mushaf-card:after{content:"";position:absolute;inset:22px;border:1px solid #c59b62;border-radius:8px}
+.mushaf-card .mushaf-inner{position:relative;z-index:1;text-align:center;color:#f4e4bd}
+.mushaf-inner .ornament{font-size:35px;line-height:1.2}
+.mushaf-inner b{display:block;font:700 35px "Amiri",serif;margin:12px 0 4px}
+.mushaf-inner small{font-size:11px;letter-spacing:.12em}
+.floating-note{position:absolute;z-index:3;left:8px;bottom:48px;background:#fffdf7;color:var(--forest);padding:15px 18px;border-radius:12px;box-shadow:var(--shadow);display:flex;align-items:center;gap:11px;font-size:13px}
+.floating-note i{color:var(--gold)}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+.stat{background:var(--cream);border:1px solid var(--line);padding:19px 21px;border-radius:13px;display:flex;align-items:center;gap:14px}
+.stat .stat-num{font:700 40px "Amiri",serif;color:var(--forest);line-height:1}
+.stat .stat-label{font-size:13px;color:var(--muted);line-height:1.5}
+.flow-line{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px;position:relative}
+.flow-step{position:relative;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:20px 17px;min-height:155px}
+.flow-step .step-no{font:700 28px "Amiri",serif;color:var(--gold);display:block;margin-bottom:13px}
+.flow-step p{font-size:14px}
+.flow-step:not(:last-child):after{content:"";position:absolute;top:35px;left:-13px;width:14px;height:1px;background:var(--gold)}
+.program-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:16px}
+.program-card{border:1px solid var(--line);border-radius:15px;padding:20px 17px;background:#fff;min-height:220px;display:flex;flex-direction:column;justify-content:space-between}
+.program-icon{width:46px;height:46px;border-radius:13px;background:var(--mint);color:var(--forest);display:grid;place-items:center;margin-bottom:22px}
+.program-card:nth-child(2) .program-icon{background:#f2e9d7;color:var(--mushaf)}
+.program-card:nth-child(3) .program-icon{background:#f1e7df;color:var(--mushaf)}
+.program-card:nth-child(4) .program-icon{background:#e8edf0;color:#536d7a}
+.program-card p{font-size:13px}
+.journey{display:grid;grid-template-columns:.9fr 1.1fr;gap:35px;align-items:center}
+.journey-list{display:flex;flex-direction:column;gap:13px}
+.journey-item{display:grid;grid-template-columns:42px 1fr;gap:14px;align-items:start;padding:15px 17px;border-radius:13px;background:var(--cream);border:1px solid var(--line)}
+.journey-item .n{width:38px;height:38px;border-radius:12px;background:var(--forest);color:white;display:grid;place-items:center;font:700 19px "Amiri",serif}
+.journey-item p{font-size:13px}
+.note-box{padding:14px 17px;background:#f5eee0;border-right:3px solid var(--gold);border-radius:10px;color:#705b3b;font-size:13px;line-height:1.7;margin-top:14px}
+.phone-stage{position:relative;display:flex;justify-content:center;align-items:center;gap:20px;min-height:440px}
+.phone{width:190px;height:380px;border-radius:29px;background:#172a23;padding:7px;box-shadow:0 22px 45px #1c302822;position:relative;transform:rotate(-3deg)}
+.phone.secondary{width:170px;height:340px;transform:rotate(4deg) translateY(35px);background:#d9d4c7}
+.phone-screen{height:100%;border-radius:23px;background:#fbfaf5;overflow:hidden;padding:15px 12px;position:relative}
+.phone-notch{height:14px;width:62px;border-radius:0 0 10px 10px;background:#172a23;position:absolute;top:7px;left:50%;transform:translateX(-50%);z-index:2}
+.app-top{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--forest);font-weight:700;margin:12px 0 15px}
+.app-greeting{background:var(--forest);color:#fff;border-radius:13px;padding:13px 11px;margin-bottom:12px}
+.app-greeting small{display:block;color:#cbd8cc;font-size:8px;margin-bottom:5px}
+.app-greeting b{font-size:14px}
+.app-chip-row{display:flex;gap:5px;margin:10px 0}
+.app-chip{background:#e9eee6;border-radius:20px;padding:5px 7px;font-size:7px;color:var(--forest)}
+.app-mini-card{background:white;border:1px solid #e7e3d9;border-radius:10px;padding:10px;margin:8px 0}
+.app-mini-card strong{display:block;font-size:9px;color:var(--forest);margin-bottom:4px}
+.app-mini-card span{font-size:7px;color:#7d8980}
+.app-progress{height:6px;border-radius:9px;background:#e5e9df;margin-top:8px;overflow:hidden}
+.app-progress i{display:block;width:64%;height:100%;background:var(--gold);border-radius:9px}
+.phone-caption{position:absolute;bottom:4px;font-size:11px;color:var(--muted);text-align:center}
+.role-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.role-card{border:1px solid var(--line);border-radius:14px;padding:19px;background:var(--cream)}
+.role-card .role-icon{width:42px;height:42px;border-radius:12px;background:#fff;color:var(--forest);display:grid;place-items:center;margin-bottom:15px}
+.role-card p{font-size:13px}
+.feature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.feature{display:flex;gap:14px;align-items:flex-start;background:var(--cream);padding:17px;border-radius:13px;border:1px solid var(--line)}
+.feature .feature-icon{flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#fff;color:var(--forest);display:grid;place-items:center}
+.feature p{font-size:13px}
+.split-layout{display:grid;grid-template-columns:1fr 1fr;gap:25px;align-items:center}
+.mock-dashboard{background:#f6f3ea;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.mock-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;color:var(--forest);font-size:12px;font-weight:700}
+.mock-package{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:9px;display:flex;justify-content:space-between;align-items:center}
+.mock-package b{font-size:13px;color:var(--forest)}
+.mock-package small{font-size:10px;color:var(--muted);display:block;margin-top:4px}
+.mock-price{font:700 20px "Amiri",serif;color:var(--mushaf)}
+.mock-price em{font:400 10px "IBM Plex Sans Arabic",sans-serif;color:var(--muted);font-style:normal}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:30px;font-size:11px;font-weight:700}
+.pill.ok{background:#e4eee5;color:#285c45}.pill.wait{background:#f5ead7;color:#82612f}.pill.future{background:#f1e8e4;color:#895346}
+.status-list{display:flex;flex-direction:column;gap:12px}
+.status-row{display:flex;gap:13px;align-items:flex-start;padding:15px 16px;background:var(--cream);border:1px solid var(--line);border-radius:13px}
+.status-row .status-icon{width:36px;height:36px;flex:0 0 36px;border-radius:11px;background:#fff;display:grid;place-items:center;color:var(--forest)}
+.status-row p{font-size:12px}
+.roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:18px}
+.roadmap-col{border-radius:15px;padding:18px;background:var(--cream);border:1px solid var(--line);min-height:250px}
+.roadmap-col h3{display:flex;align-items:center;gap:8px;font-size:17px;margin-bottom:15px}
+.roadmap-col ul{padding:0 17px 0 0;margin:0}
+.roadmap-col li{font-size:13px;line-height:1.8;color:var(--muted);margin:7px 0}
+.roadmap-col.current{border-top:4px solid var(--forest)}
+.roadmap-col.progressing{border-top:4px solid var(--gold)}
+.roadmap-col.verify{border-top:4px solid var(--rose)}
+.closing-grid{display:grid;grid-template-columns:1fr .8fr;gap:30px;align-items:center}
+.closing-seal{width:280px;height:280px;border:1px solid #a98a54;border-radius:50%;display:grid;place-items:center;margin:auto;position:relative}
+.closing-seal:before,.closing-seal:after{content:"";position:absolute;border:1px solid #6d8a78;border-radius:50%}
+.closing-seal:before{inset:18px}.closing-seal:after{inset:42px}
+.closing-seal span{font:700 62px "Amiri",serif;color:#e2c993;z-index:1}
+.url-line{display:inline-flex;align-items:center;gap:9px;margin-top:22px;padding:12px 17px;border:1px solid #547467;border-radius:10px;color:#f1e7d0;font-size:14px}
+.muted-note{font-size:11px!important;color:#aebfb2!important;margin-top:15px;max-width:640px}
+@media(max-width:900px){
+ .reveal .slides section{padding:30px 28px}
+ .cover-grid,.journey,.split-layout,.closing-grid{grid-template-columns:1fr}
+ .cover-art{min-height:290px;transform:scale(.78);margin-top:-30px}
+ .program-grid{grid-template-columns:repeat(2,1fr)}
+ .flow-line{grid-template-columns:repeat(2,1fr)}
+ .role-cards{grid-template-columns:1fr}
+ .phone-stage{min-height:330px;transform:scale(.82)}
+ .deck-foot{right:28px;left:28px}
+ .reveal h2{font-size:32px}
+}
+@media(max-width:560px){
+ .reveal .slides section{padding:28px 20px}
+ .reveal p{font-size:14px}
+ .program-grid,.feature-grid,.roadmap,.stat-row{grid-template-columns:1fr 1fr}
+ .flow-line{grid-template-columns:1fr 1fr}
+ .cover-art{min-height:240px;transform:scale(.62);margin:-45px 0}
+ .phone-stage{transform:scale(.68);margin:-50px -55px}
+ .deck-foot{right:20px;left:20px}
+ .reveal h2{font-size:27px}
+ .reveal h3{font-size:17px}
+ .roadmap-col{min-height:0}
+}
+@media print{
+ @page{size:13.333in 7.5in;margin:0}
+ html,body{background:#fff!important}
+ .reveal{width:100%!important;height:auto!important;overflow:visible!important}
+ .reveal .slides{position:static!important;width:100%!important;height:auto!important;transform:none!important}
+ .reveal .slides section{position:relative!important;display:flex!important;width:13.333in!important;height:7.5in!important;min-height:7.5in!important;max-height:7.5in!important;padding:42px 58px!important;page-break-after:always!important;break-after:page!important;box-shadow:none!important;transform:none!important;opacity:1!important;visibility:visible!important}
+ .reveal .controls,.reveal .progress,.reveal .slide-number{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section class="cover">
+ <div class="cover-grid">
+  <div class="cover-copy">
+   <div class="brand-mark">وِرد</div>
+   <div class="kicker">منصة تعليم القرآن واللغة العربية</div>
+   <h1>وِرد أكاديمي</h1>
+   <p class="subtitle">رحلة تعلّم أقرب، متابعة أوضح، وإدارة تجمع تفاصيل الأكاديمية في مكان واحد.</p>
+   <div class="cover-meta"><span>عرض تعريفي</span><span>16 ديسمبر 2026</span><span>نسخة للعملاء</span></div>
+  </div>
+  <div class="cover-art">
+   <div class="cover-orbit"></div>
+   <div class="mushaf-card"><div class="mushaf-inner"><div class="ornament">۞</div><b>وِرد</b><small>للقرآن واللغة العربية</small><div class="ornament" style="margin-top:16px">۞</div></div></div>
+   <div class="floating-note"><i data-lucide="book-open-check"></i><span>رحلة الطالب… من البداية إلى التقدّم</span></div>
+  </div>
+ </div>
+ <div class="deck-foot"><span>وِرد أكاديمي</span><span>تعليم • متابعة • تنظيم</span></div>
+</section>
+
+<section>
+ <div class="kicker">الفكرة في لمحة</div>
+ <h2>كل تفاصيل الرحلة التعليمية… في مساحة واحدة</h2>
+ <p style="max-width:760px">من أول استفسار عن البرنامج، إلى تنظيم الحصص ومتابعة الطالب؛ وِرد يجمع أطراف العملية التعليمية في تجربة مترابطة.</p>
+ <div class="stat-row">
+  <div class="stat"><div class="stat-num">٤</div><div class="stat-label">مسارات تعليمية<br>تخدم احتياجات مختلفة</div></div>
+  <div class="stat"><div class="stat-num">٣</div><div class="stat-label">أدوار رئيسية<br>طالب ومعلم وإدارة</div></div>
+  <div class="stat"><div class="stat-num">١</div><div class="stat-label">مساحة موحّدة<br>للتعلم وإدارة الأكاديمية</div></div>
+ </div>
+ <div class="flow-line">
+  <div class="flow-step"><span class="step-no">01</span><h3>تعرّف</h3><p>استكشف البرامج والخدمات.</p></div>
+  <div class="flow-step"><span class="step-no">02</span><h3>ابدأ</h3><p>قدّم طلبك وحدد احتياجك.</p></div>
+  <div class="flow-step"><span class="step-no">03</span><h3>تعلّم</h3><p>تابع حصصك مع المعلم.</p></div>
+  <div class="flow-step"><span class="step-no">04</span><h3>تقدّم</h3><p>راجع الإنجاز والخطوات التالية.</p></div>
+ </div>
+ <div class="deck-foot"><span>وِرد أكاديمي</span><span>الفكرة</span></div>
+</section>
+
+<section>
+ <div class="kicker">البرامج التعليمية</div>
+ <h2>أربعة مسارات… وهدف واحد: تعلّم متقن</h2>
+ <div class="program-grid">
+  <article class="program-card"><div><div class="program-icon"><i data-lucide="book-open"></i></div><h3>تحفيظ القرآن الكريم</h3><p>خطة حفظ ومراجعة ومتابعة للتقدم مع المعلم.</p></div><span class="pill ok">مسار تعليمي</span></article>
+  <article class="program-card"><div><div class="program-icon"><i data-lucide="audio-lines"></i></div><h3>التجويد والمخارج</h3><p>فهم الأحكام ومخارج الحروف والتطبيق العملي.</p></div><span class="pill ok">مسار تعليمي</span></article>
+  <article class="program-card"><div><div class="program-icon"><i data-lucide="languages"></i></div><h3>نور البيان</h3><p>تأسيس القراءة العربية والتهيئة للتلاوة الصحيحة.</p></div><span class="pill ok">مسار تعليمي</span></article>
+  <article class="program-card"><div><div class="program-icon"><i data-lucide="globe-2"></i></div><h3>العربية لغير الناطقين</h3><p>تعلّم تدريجي وفق مستوى المتعلم واحتياجه.</p></div><span class="pill ok">مسار تعليمي</span></article>
+ </div>
+ <div class="note-box">تفاصيل المناهج والمستويات والمخرجات تعتمدها الأكاديمية؛ عرض المسارات لا يعني اكتمال كل أداة رقمية مرتبطة بها.</div>
+ <div class="deck-foot"><span>وِرد أكاديمي</span><span>البرامج</span></div>
+</section>
+
+<section>
+ <div class="kicker">رحلة الطالب</div>
+ <div class="journey">
+  <div>
+   <h2>بداية واضحة… وخطوات مفهومة</h2>
+   <p>تبدأ الرحلة بالتعرّف على الخدمة، ثم مراجعة احتياج الطالب وتجهيزه للانضمام.</p>
+   <div class="note-box">طلب تحديد المستوى يرسل احتياج المتعلم للمراجعة؛ وليس نتيجة اختبار آلي نهائي.</div>
+  </div>
+  <div class="journey-list">
+   <div class="journey-item"><span class="n">١</span><div><h3>استكشف</h3><p>تعرّف على الأكاديمية والبرامج المنشورة.</p></div></div>
+   <div class="journey-item"><span class="n">٢</span><div><h3>أرسل طلبك</h3><p>اختر المسار واطلب تحديد المستوى عند الحاجة.</p></div></div>
+   <div class="journey-item"><span class="n">٣</span><div><h3>راجع التفاصيل</h3><p>تتواصل الإدارة لمراجعة الطلب والباقة المناسبة.</p></div></div>
+   <div class="journey-item"><span class="n">٤</span><div><h3>ابدأ التعلّم</h3><p>يُفعّل الحساب وتظهر تفاصيل الجدول بحسب الصلاحيات.</p></div></div>
+  </div>
+ </div>
+ <div class="deck-foot"><span>وِرد أكاديمي</span><span>رحلة الطالب</span></div>
+</section>
+
+<section>
+ <div class="kicker">تجربة الاستخدام</div>
+ <h2>واجهة تناسب كل دور</h2>
+ <div class="split-layout">
+  <div class="role-cards">
+   <div class="role-card"><div class="role-icon"><i data-lucide="graduation-cap"></i></div><h3>الطالب</h3><p>ملفه وجدوله والحصص والتكليفات والتقدم المتاح له.</p></div>
+   <div class="role-card"><div class="role-icon"><i data-lucide="presentation"></i></div><h3>المعلم</h3><p>الطلاب المسندون إليه والحصص والتقييمات والواجبات.</p></div>
+   <div class="role-card"><div class="role-icon"><i data-lucide="settings-2"></i></div><h3>الإدارة</h3><p>الطلبات والباقات والاشتراكات وإدارة الأكاديمية.</p></div>
+   <div class="note-box" style="grid-column:1/-1">الهواتف المعروضة هنا تصوّر توضيحي لفكرة الشاشات، وليست لقطات من حساب حي.</div>
+  </div>
+  <div class="phone-stage">
+   <div class="phone secondary"><div class="phone-screen">
+    <div class="app-top"><span>وِرد • المعلم</span><i data-lucide="bell" style="width:12px"></i></div>
+    <div class="app-greeting"><small>أهلاً أستاذنا</small><b>حصص اليوم</b></div>
+    <div class="app-mini-card"><strong>حلقة المراجعة</strong><span>٤ طلاب • ٥:٠٠ مساءً</span></div>
+    <div class="app-mini-card"><strong>جلسة التجويد</strong><span>طالبان • ٦:٣٠ مساءً</span></div>
+    <div class="app-mini-card"><strong>متابعة التقييم</strong><span>ملاحظات الطلاب</span></div>
+   </div><div class="phone-notch"></div></div>
+   <div class="phone"><div class="phone-screen">
+    <div class="app-top"><span>وِرد أكاديمي</span><i data-lucide="menu" style="width:12px"></i></div>
+    <div class="app-greeting"><small>مرحباً بك</small><b>رحلتك مع القرآن</b></div>
+    <div class="app-chip-row"><span class="app-chip">جدولي</span><span class="app-chip">خطتي</span><span class="app-chip">واجباتي</span></div>
+    <div class="app-mini-card"><strong>الحصة القادمة</strong><span>مع المعلم • اليوم</span></div>
+    <div class="app-mini-card"><strong>خطة الحفظ</strong><span>متابعة الحفظ والمراجعة</span><div class="app-progress"><i></i></div></div>
+    <div class="app-mini-card"><strong>آخر تقييم</strong><span>ملاحظات المعلم</span></div>
+   </div><div class="phone-notch"></div></div>
+   <div class="phone-caption">تصوّر توضيحي لشاشات الطالب والمعلم</div>
+  </div>
+ </div>
+ <div class="deck-foot"><span>وِرد أكاديمي</span><span>الأدوار والشاشات</span></div>
+</section>
+
+<section>
+ <div class="kicker">التشغيل اليومي</div>
+ <h2>الحصة… من الجدول إلى المتابعة</h2>
+ <div class="feature-grid">
+  <div class="feature"><div class="feature-icon"><i data-lucide="calendar-days"></i></div><div><h3>الجدول والتقويم</h3><p>عرض الحصص وتنظيم مواعيد الطالب والمعلم، مع أساسات لتوافر المعلمين ومنع تعارض المواعيد.</p></div></div>
+  <div class="feature"><div class="feature-icon"><i data-lucide="video"></i></div><div><h3>رابط الاجتماع</h3><p>إتاحة الانضمام مرتبطة بالحساب والحصة والوقت، وفق شروط الوصول.</p></div></div>
+  <div class="feature"><div class="feature-icon"><i data-lucide="calendar-clock"></i></div><div><h3>طلبات التأجيل</h3><p>إرسال الطلب للمراجعة والتأكيد؛ ولا يتغير الموعد تلقائياً بمجرد الإرسال.</p></div></div>
+  <div class="feature"><div class="feature-icon"><i data-lucide="clipboard-check"></i></div><div><h3>التقييمات</h3><p>متابعة التقييم والأخطاء وملاحظات المعلم الخاصة بالطالب.</p></div></div>
+ </div>
+ <div class="note-box">حفظ إعداد الاجتماع لا يثبت نجاح الانضمام. لا نعدّ الاجتماع مجرّباً إلا بعد اختباره فعلياً بحساب الطالب والمعلم.</div>
+ <div class="deck-foot"><span>وِرد أكاديمي</span><span>إدارة الحصة</span></div>
+</section>
+
+<section>
+ <div class="kicker">التعلّم والمتابعة</div>
+ <h2>مسار يساعد الطالب على الاستمرار</h2>
+ <div class="split-layout">
+  <div class="feature-grid" style="grid-template-columns:1fr">
+   <div class="feature"><div class="feature-icon"><i data-lucide="book-marked"></i></div><div><h3>خطة الحفظ والمراجعة</h3><p>أساسات لخطة يومية وسجل إنجاز ومراجعة.</p></div></div>
+   <div class="feature"><div class="feature-icon"><i data-lucide="notebook-pen"></i></div><div><h3>الواجبات</h3><p>إسناد وتسليم ومراجعة، مع أساسات للمرفقات الخاصة.</p></div></div>
+   <div class="feature"><div class="feature-icon"><i data-lucide="message-square-text"></i></div><div><h3>سجل الملاحظات</h3><p>متابعة التقييم والأخطاء وملاحظات المعلم.</p></div></div>
+  </div>
+  <div class="mock-dashboard">
+   <div class="mock-head"><span>رحلة التعلّم</span><span class="pill ok">تصوّر توضيحي</span></div>
+   <div class="mock-package"><div><b>الحفظ الجديد</b><small>متابعة ما تم حفظه مع المعلم</small></div><i data-lucide="book-open" style="color:var(--forest)"></i></div>
+   <div class="mock-package"><div><b>المراجعة</b><small>العودة إلى المحفوظ السابق</small></div><i data-lucide="repeat" style="color:var(--forest)"></i></div>
+   <div class="mock-package"><div><b>الواجب</b><small>تسليم ومراجعة التكليف</small></div><i data-lucide="file-check" style="color:var(--forest)"></i></div>
+   <div class="note-box">المصحف الذي يتيح اختيار كل كلمة يحتاج إلى مصدر معتمد ومرخّص واستكمال التجربة بالكامل. لا نعرضه كميزة مكتملة.</div>
+  </div>
+ </div>
+ <div class="deck-foot"><span>وِرد أكاديمي</span><span>متابعة التعلّم</span></div>
+</section>
+
+<section>
+ <div class="kicker">المتابعة الأكاديمية</div>
+ <h2>من التكليف إلى الخطوة التالية</h2>
+ <p style="max-width:760px">تجربة متابعة تربط ما يطلبه المعلم بما يقدمه الطالب، ثم بالملاحظة التي تساعده على التحسن.</p>
+ <div class="flow-line" style="margin-top:30px">
+  <div class="flow-step"><span class="step-no"><i data-lucide="clipboard-list"></i></span><h3>تكليف</h3><p>المعلم يحدد المطلوب للطالب.</p></div>
+  <div class="flow-step"><span class="step-no"><i data-lucide="send"></i></span><h3>تسليم</h3><p>الطالب يرسل ما أنجزه وفق المتاح.</p></div>
+  <div class="flow-step"><span class="step-no"><i data-lucide="message-circle"></i></span><h3>مراجعة</h3><p>المعلم يضيف التقييم والملاحظات.</p></div>
+  <div class="flow-step"><span class="step-no"><i data-lucide="route"></i></span><h3>استمرار</h3><p>تتحدد الخطوة التالية في رحلة التعلم.</p></div>
+ </div>
+ <div class="mock-dashboard" style="margin-top:24px;max-width:780px;align-self:center;width:100%">
+  <div class="mock-head"><span>بطاقة متابعة الطالب</span><span class="pill wait">تصوّر توضيحي</span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+   <div class="mock-package"><div><b>التكليف</b><small>مراجعة محفوظ سابق</small></div><i data-lucide="book-open-check" style="color:var(--forest)"></i></div>
+   <div class="mock-package"><div><b>ملاحظة المعلم</b><small>تظهر وفق صلاحية الحساب</small></div><i data-lucide="message-square" style="color:var(--forest)"></i></div>
+  </div>
+ </div>
+ <div class="note-box">هذه الشاشة تصور توضيحي لتجربة المتابعة، وليست إثباتاً بأن جميع خطوات التسليم والمراجعة تعمل على كل حساب فعلي.</div>
+ <div class="deck-foot"><span>وِرد أكاديمي</span><span>المتابعة الأكاديمية</span></div>
+</section>
+
+<section>
+ <div class="kicker">إدارة الأكاديمية</div>
+ <div class="split-layout">
+  <div>
+   <h2>الباقات مرنة… والأسعار بيد الإدارة</h2>
+   <p>تُنشأ الباقات وتُحدّث وفق سياسة الأكاديمية، من غير تثبيت أسعار داخل العرض.</p>
+   <div class="status-list" style="margin-top:18px">
+    <div class="status-row"><div class="status-icon"><i data-lucide="sliders-horizontal"></i></div><div><h3>تكوين الباقة</h3><p>الخدمات وعدد الحصص والمدة ونوع الاشتراك.</p></div></div>
+    <div class="status-row"><div class="status-icon"><i data-lucide="badge-percent"></i></div><div><h3>تحديث السعر</h3><p>تعديل السعر والمميزات وظهور الباقة من الإدارة.</p></div></div>
+    <div class="status-row"><div class="status-icon"><i data-lucide="users"></i></div><div><h3>ربط الطالب</h3><p>إسناد الباقة ومتابعة الرصيد والاشتراك.</p></div></div>
+   </div>
+  </div>
+  <div class="mock-dashboard">
+   <div class="mock-head"><span>إدارة الباقات</span><span class="pill ok">تصوّر توضيحي</span></div>
+   <div class="mock-package"><div><b>باقة الحصص</b><small>عدد الحصص • المدة • الخدمات</small></div><span class="mock-price">يحدده<br><em>مسؤول الأكاديمية</em></span></div>
+   <div class="mock-package"><div><b>اشتراك شهري</b><small>تجديد • مميزات • متابعة</small></div><span class="mock-price">يحدده<br><em>مسؤول الأكاديمية</em></span></div>
+   <div class="mock-package"><div><b>حالة الباقة</b><small>ظهور وتفعيل وإيقاف</small></div><span class="pill ok">إدارة مرنة</span></div>
+   <div class="note-box">الأسعار وعدد الحصص والمدة قيم متغيرة يحددها مسؤول الأكاديمية؛ لا توجد أسعار ثابتة في هذا العرض.</div>
+  </div>
+ </div>
+ <div class="deck-foot"><span>وِرد أكاديمي</span><span>الباقات والإدارة</span></div>
+</section>
+
+<section>
+ <div class="kicker">المساحة الأكاديمية</div>
+ <h2>ملف الطالب والتواصل داخل مجتمع التعلّم</h2>
+ <div class="split-layout">
+  <div class="feature-grid" style="grid-template-columns:1fr">
+   <div class="feature"><div class="feature-icon"><i data-lucide="contact-round"></i></div><div><h3>الملف الشخصي</h3><p>مساحة للبيانات الأكاديمية ومحتوى الملف.</p></div></div>
+   <div class="feature"><div class="feature-icon"><i data-lucide="users-round"></i></div><div><h3>مجتمع الأكاديمية</h3><p>منشورات وفيديو تعريفي وقوائم فيديو في نطاق أعضاء الأكاديمية، وليس شبكة عامة.</p></div></div>
+   <div class="feature"><div class="feature-icon"><i data-lucide="messages-square"></i></div><div><h3>التواصل والإشعارات</h3><p>يجب التأكد من توافر الشات والإشعارات الفعلية على الحساب الحي قبل تقديمها كخدمة مكتملة.</p></div></div>
+  </div>
+  <div class="mock-dashboard">
+   <div class="mock-head"><span>ملف المتعلم</span><span class="pill wait">تصوّر توضيحي</span></div>
+   <div style="display:flex;align-items:center;gap:13px;padding:12px;background:#fff;border-radius:12px"><div style="width:48px;height:48px;border-radius:50%;background:#e4eadf;display:grid;place-items:center;color:var(--forest)"><i data-lucide="user-round"></i></div><div><b style="font-size:14px;color:var(--forest)">ملف الطالب</b><p style="font-size:11px">المسار • المستوى • بيانات التعلّم</p></div></div>
+   <div class="mock-package"><div><b>المحتوى الأكاديمي</b><small>الملف والإنجازات</small></div><i data-lucide="folder-open" style="color:var(--forest)"></i></div>
+   <div class="mock-package"><div><b>التواصل</b><small>بحسب ما يتاح على الحساب الفعلي</small></div><i data-lucide="messages-square" style="color:var(--forest)"></i></div>
+   <div class="note-box">البيانات التي تظهر على جهاز العرض وحده لا تثبت حفظها ومزامنتها بين الأجهزة أو حماية حسابات الطلاب.</div>
+  </div>
+ </div>
+ <div class="deck-foot"><span>وِرد أكاديمي</span><span>الملف والتواصل</span></div>
+</section>
+
+<section>
+ <div class="kicker">الثقة والحوكمة</div>
+ <h2>الوضوح في الجاهزية جزء من جودة الخدمة</h2>
+ <div class="roadmap">
+  <div class="roadmap-col current"><h3><i data-lucide="check-circle-2"></i> أساسات موجودة</h3><ul><li>الموقع والطلبات المنشورة.</li><li>إدارة الباقات والأدوار.</li><li>أساسات الحصص والجدولة.</li><li>ضوابط أولية لتحديد ما يمكن لكل مستخدم رؤيته.</li></ul></div>
+  <div class="roadmap-col progressing"><h3><i data-lucide="clock-3"></i> قيد الاستكمال</h3><ul><li>مسار الفواتير اليدوية وإثبات التحويل ومراجعة الإدارة.</li><li>استكمال بعض تفاصيل خطة التعلّم وسجل الأخطاء والواجبات.</li><li>استكمال تجربة المرفقات والمتابعة.</li></ul></div>
+  <div class="roadmap-col verify"><h3><i data-lucide="shield-alert"></i> يحتاج اختباراً أو اعتماداً</h3><ul><li>التأكد من حماية بيانات كل طالب بحسابات مستقلة.</li><li>تجربة الاجتماع الفعلي بحساب الطالب والمعلم.</li><li>اعتماد مصدر المصحف واستكمال القراءة كلمة بكلمة.</li><li>التحقق من الدفع الإلكتروني والشهادات والشات والإشعارات.</li></ul></div>
+ </div>
+ <div class="note-box">وجود أساس تقني أو شاشة ظاهرة لا يعني أن الرحلة مكتملة على حساب حقيقي. ما لم يُختبر فعلياً يظل موضحاً هنا باعتباره قيد التحقق أو الاستكمال.</div>
+ <div class="deck-foot"><span>وِرد أكاديمي</span><span>الجاهزية والشفافية</span></div>
+</section>
+
+<section class="cover">
+ <div class="closing-grid">
+  <div>
+   <div class="kicker">الخطوة التالية</div>
+   <h2>نبدأ من احتياج الطالب</h2>
+   <p style="font-size:22px;line-height:1.8;max-width:610px">نحدد المسار والمستوى، نضبط الباقة من الإدارة، ثم نتابع رحلة التعلّم خطوة بخطوة.</p>
+   <div class="url-line"><i data-lucide="globe-2"></i> wirdacademy.pages.dev</div>
+   <p class="muted-note">هذا عرض تعريفي مبني على مراجعة المعلومات والمواد المتاحة حتى 16 ديسمبر 2026. يجب التحقق من كل رحلة على الحساب الفعلي قبل التعاقد أو التفعيل.</p>
+  </div>
+  <div class="closing-seal"><span>وِرد</span></div>
+ </div>
+ <div class="deck-foot"><span>وِرد أكاديمي</span><span>تعليم يترك أثراً</span></div>
+</section>
+
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://unpkg.com/lucide@1.93.0/dist/umd/lucide.js"></script>
+<script>
+(function(){
+ const start=()=>{
+  if(window.lucide&&window.lucide.createIcons)window.lucide.createIcons();
+  if(!window.Reveal)return;
+  Reveal.initialize({
+   hash:true,rtl:true,center:true,controls:true,progress:true,slideNumber:"c/t",
+   keyboard:true,touch:true,overview:true,transition:"fade",transitionSpeed:"slow",
+   backgroundTransition:"fade",width:1280,height:720,margin:0.035,
+   plugins:[]
+  });
+  Reveal.on("ready",animateSlide);
+  Reveal.on("slidechanged",animateSlide);
+  function animateSlide(){
+   const slide=Reveal.getCurrentSlide();
+   if(!slide)return;
+   const targets=slide.querySelectorAll(".kicker,h1,h2,.stat,.flow-step,.program-card,.journey-item,.feature,.role-card,.phone,.mock-dashboard,.roadmap-col,.note-box");
+   if(window.gsap){
+    gsap.killTweensOf(targets);
+    gsap.fromTo(targets,{y:16,opacity:0},{y:0,opacity:1,duration:.55,stagger:.045,ease:"power2.out",clearProps:"transform"});
+   }
+  }
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+})();
+</script>
+</body>
+</html>
