@@ -77,7 +77,7 @@ test('calendar distinguishes no upcoming assigned sessions from an empty selecte
 });
 
 test('WIRD-18 keeps postponement unavailable until a real planned class exists', () => {
-  assert.match(app, /getUpcomingSessions\(mySessions\)\.some\(s=>s\.status==='planned'\)\?<details className="form-disclosure"/);
+  assert.match(app, /upcomingStudentSessions\.some\(s=>s\.status==='planned'\)\?<details className="form-disclosure"/);
   assert.match(app, /ScheduleWaitingState role="student" context="postponement"/);
   assert.match(app, /onSubmit=\{submitPostponement\}/);
   assert.match(app, /يوجد بالفعل طلب تأجيل معلق لهذه الحصة/);
