@@ -6,6 +6,9 @@ const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 const plans=read('../src/PlansAdmin.tsx');
 const requests=read('../src/PlacementRequestsAdmin.tsx');
 const funnel=read('../src/HomeFunnelAdmin.tsx');
+const bottomSheetVisual=read('./bottom-sheet-visual.mjs');
+const liveFilledDemo=read('./live-filled-demo-390.mjs');
+const roleBottomSheet=read('./role-bottom-sheet-matrix.mjs');
 
 test('admin plan, placement and analytics screens resolve copy from the active app language',()=>{
  for(const [name,source] of [['PlansAdmin',plans],['PlacementRequestsAdmin',requests],['HomeFunnelAdmin',funnel]]){
@@ -32,6 +35,11 @@ test('dormant/demo admin surfaces show a designed Coming soon state',()=>{
  assert.match(funnel,/className="feature-coming-soon"/);
  assert.match(funnel,/!enabled\?/,'analytics must remain disabled unless explicitly enabled');
  assert.match(funnel,/No events will be collected until the owner approves activation/,'disabled analytics must clearly preserve the owner gate');
+ assert.match(bottomSheetVisual,/plan-coming-soon/,'390px Bottom Sheet visual audit must expect the designed demo state');
+ assert.match(bottomSheetVisual,/comingSoonVisible/);
+ assert.match(liveFilledDemo,/Demo mode does not show real plans or prices/);
+ assert.match(roleBottomSheet,/plan-coming-soon/,'role matrix must not expect invented demo plan cards');
+ assert.match(roleBottomSheet,/comingSoonVisible/);
 });
 
 test('backend errors are replaced with safe user-facing copy',()=>{
