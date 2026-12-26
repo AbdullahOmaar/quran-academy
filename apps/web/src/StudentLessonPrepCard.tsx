@@ -1,128 +1,82 @@
-import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BookOpen, RefreshCw } from 'lucide-react'
-import { useLanguage } from './i18n'
-import { loadLearningAssessmentErrors, type LearningAssessmentError } from './lib/sync'
-import { selectLatestAssignedHomework } from './lib/student-daily-wird.js'
-import type { TeacherAssessment } from './lib/academy-model'
+import { academyDateTimeLabel } from './lib/timezone'
+import { readLanguage } from './i18n'
+import type { LearningHomework, LearningSessionSummary } from './lib/sync'
 
+type FocusItem = {
+  key: string
+  category: string
+  occurrences: number
+  repeats: number
+  correctionPlan: string | null
+  passages: Array<{ surahId: number | null; ayahNumber: number | null; occurrences: number; repeats: number }>
+}
 type Props = {
-  studentId: string
-  authenticated: boolean
-  assessments: TeacherAssessment[]
+  nextSession: LearningSessionSummary | null
+  homework: LearningHomework | null
+  focus: FocusItem[]
+  academyTimezone: string
 }
 
-const labels: Record<string, { ar: string; en: string }> = {
-  forgetting: { ar: 'نسيان', en: 'Forgetting' },
-  tajweed: { ar: 'تجويد', en: 'Tajweed' },
-  articulation: { ar: 'مخرج', en: 'Articulation' },
-  pause: { ar: 'وقف وابتداء', en: 'Stopping' },
-  other: { ar: 'أخرى', en: 'Other' },
+const ar = (arabic: string, english: string) => readLanguage() === 'en' ? english : arabic
+const card: React.CSSProperties = {
+  border: '1px solid var(--line)', borderRadius: 16, padding: 16,
+  background: 'var(--paper,#fffefa)', display: 'grid', gap: 12, minWidth: 0,
 }
-const digits = (value: number, english: boolean) =>
-  new Intl.NumberFormat(english ? 'en-US' : 'ar-EG', { maximumFractionDigits: 0 }).format(value)
-const unapprovedDemo = (assessment: TeacherAssessment) => {
-  const content = [assessment.note, assessment.homework].filter(Boolean).join(' ')
-  return /\bDEMO\b/i.test(content) &&
-    /(فقط|غير معتمد|ليس تقييمًا فعليًا|not an actual assessment|not approved)/i.test(content)
+const inset: React.CSSProperties = {
+  display: 'grid', gap: 6, minWidth: 0, padding: 12,
+  border: '1px solid var(--line)', borderRadius: 12, background: 'var(--surface-soft,#f5f7f3)',
 }
+const muted: React.CSSProperties = { color: 'var(--muted)', fontSize: 12, margin: 0, lineHeight: 1.7 }
 
-function deriveStudentFocus(studentId: string, assessments: Array<Pick<TeacherAssessment, 'id' | 'studentId'>>, errors: LearningAssessmentError[]) {
-  const assessmentIds = new Set(assessments.filter(item => item.studentId === studentId).map(item => item.id))
-  const grouped = new Map<string, { key: string; category: string; occurrences: number; repeats: number; correctionPlan: string | null; latestCorrectionAt: number; passages: Map<string, { surahId: number | null; ayahNumber: number | null; occurrences: number; repeats: number }> }>()
-  for (const error of errors.filter(item => assessmentIds.has(item.assessmentId))) {
-    const key = error.category || 'other'
-    const row = grouped.get(key) ?? { key, category: key, occurrences: 0, repeats: 0, correctionPlan: null, latestCorrectionAt: -Infinity, passages: new Map() }
-    const repeats = Math.max(1, Number(error.repeatCount) || 1)
-    row.occurrences += 1; row.repeats += repeats
-    const correctionPlan = typeof error.correctionPlan === 'string' ? error.correctionPlan.trim() : ''
-    const createdAt = Date.parse(error.createdAt)
-    if (correctionPlan && Number.isFinite(createdAt) && createdAt >= row.latestCorrectionAt) { row.correctionPlan = correctionPlan; row.latestCorrectionAt = createdAt }
-    const passageKey = [error.surahId ?? 'unknown', error.ayahNumber ?? 'unknown'].join(':')
-    const passage = row.passages.get(passageKey) ?? { surahId: error.surahId, ayahNumber: error.ayahNumber, occurrences: 0, repeats: 0 }
-    passage.occurrences += 1; passage.repeats += repeats; row.passages.set(passageKey, passage); grouped.set(key, row)
-  }
-  return [...grouped.values()].filter(item => item.occurrences > 1 || item.repeats > item.occurrences)
-    .sort((a, b) => b.repeats - a.repeats || b.occurrences - a.occurrences || a.category.localeCompare(b.category)).slice(0, 2)
-    .map(item => ({ key: item.key, category: item.category, occurrences: item.occurrences, repeats: item.repeats, correctionPlan: item.correctionPlan,
-      passages: [...item.passages.values()].sort((a, b) => b.repeats - a.repeats || b.occurrences - a.occurrences).slice(0, 2) }))
-}
+export default function StudentLessonPrepCard({ nextSession, homework, focus, academyTimezone }: Props) {
+  const category = (value: string) => ({
+    forgetting: ar('نسيان', 'Forgetting'),
+    tajweed: ar('تجويد', 'Tajweed'),
+    articulation: ar('مخرج', 'Articulation'),
+    pause: ar('وقف وابتداء', 'Stopping'),
+    other: ar('أخرى', 'Other'),
+  } as Record<string, string>)[value] || ar('أخرى', 'Other')
+  const dateLabel = (value: string) => academyDateTimeLabel(new Date(value), academyTimezone, readLanguage())
 
-export default function StudentLessonPrepCard({ studentId, authenticated, assessments }: Props) {
-  const english = useLanguage() === 'en'
-  const [errors, setErrors] = useState<LearningAssessmentError[]>([])
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'unavailable'>(authenticated ? 'loading' : 'unavailable')
-  const [retryKey, setRetryKey] = useState(0)
-  const tr = (ar: string, en: string) => english ? en : ar
-  const studentAssessments = useMemo(
-    () => assessments.filter(item => item.studentId === studentId && !unapprovedDemo(item)),
-    [assessments, studentId],
-  )
-  const homework = useMemo(() => selectLatestAssignedHomework(studentAssessments), [studentAssessments])
-  const focus = useMemo(
-    () => deriveStudentFocus(studentId, studentAssessments.map(item => ({ id: item.id, studentId: item.studentId || '' })), errors),
-    [studentId, studentAssessments, errors],
-  )
-
-  useEffect(() => {
-    if (!authenticated || !studentId) {
-      setErrors([])
-      setStatus('unavailable')
-      return
-    }
-    let active = true
-    setStatus('loading')
-    loadLearningAssessmentErrors(studentId)
-      .then(rows => {
-        if (!active) return
-        setErrors(rows)
-        setStatus('ready')
-      })
-      .catch(() => {
-        if (active) {
-          setErrors([])
-          setStatus('error')
-        }
-      })
-    return () => { active = false }
-  }, [studentId, authenticated, retryKey])
-
-  return <section className="lesson-detail-card student-lesson-prep-card" aria-labelledby="student-lesson-prep-title" style={{display:'grid',gap:13,minWidth:0}}>
-    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}>
-      <div>
-        <span className="eyebrow">{tr('قبل الحصة القادمة', 'Before your next lesson')}</span>
-        <h2 id="student-lesson-prep-title" style={{margin:'4px 0 0',fontSize:17,lineHeight:1.4}}>{tr('استعد لحصتك', 'Get ready for your lesson')}</h2>
+  return <section style={card} aria-label={ar('استعد لحصتك القادمة', 'Prepare for your next lesson')}>
+    <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+      <div style={{ display: 'grid', gap: 3 }}>
+        <small style={muted}>{ar('قبل الحصة القادمة', 'Before your next lesson')}</small>
+        <h3 style={{ margin: 0, fontSize: 17 }}>{ar('استعد لحصتك', 'Get ready for your lesson')}</h3>
       </div>
-      <BookOpen size={21} aria-hidden="true" style={{flex:'0 0 auto',color:'var(--accent,#0c716c)'}}/>
+      <Link to="/student?tab=calendar" className="session-control-btn">{ar('افتح التقويم', 'Open calendar')}</Link>
+    </header>
+
+    <div style={inset}>
+      <b>{ar('الحصة القادمة', 'Next class')}</b>
+      {nextSession
+        ? <><strong>{nextSession.title}</strong><small style={muted}>{dateLabel(nextSession.startsAt)}</small></>
+        : <p style={muted}>{ar('لا توجد حصة قادمة مسجلة حاليًا.', 'No upcoming class is currently scheduled.')}</p>}
     </div>
-    {homework ? <div style={{display:'grid',gap:7,minWidth:0,padding:12,border:'1px solid var(--line,#dfe7e1)',borderRadius:12,background:'var(--surface-soft,#f5f7f3)'}}>
-      <b>{tr('واجب آخر تقييم', 'Latest teacher assignment')}</b>
-      <p style={{margin:0,lineHeight:1.8,overflowWrap:'anywhere'}}>{homework.homework}</p>
-      {homework.sessionTitle && <small style={{color:'var(--muted,#748078)',fontSize:11,lineHeight:1.7}}>{homework.sessionTitle}</small>}
-    </div> : <p className="form-hint">{tr('لا يوجد واجب جديد مسجل في آخر تقييم.', 'No new homework is recorded in the latest assessment.')}</p>}
-    <div style={{display:'grid',gap:9,minWidth:0}}>
-      <b>{tr('نقطتان للمراجعة', 'Two things to review')}</b>
-      {status === 'loading' && <p className="form-hint" role="status">{tr('جارٍ تجهيز نقاط المراجعة…', 'Preparing your review focus…')}</p>}
-      {status === 'unavailable' && <p className="form-hint" role="status">{tr('متابعة نقاط المراجعة ستتوفر قريبًا لهذا الحساب.', 'Review focus will be available soon for this account.')}</p>}
-      {status === 'error' && <div role="status" style={{display:'grid',gap:8,justifyItems:'start'}}>
-        <p className="form-hint">{tr('نقاط المراجعة غير متاحة الآن. لم يتغير أي سجل.', 'Review focus is unavailable right now. No records were changed.')}</p>
-        <button type="button" className="btn outline small" onClick={() => setRetryKey(value => value + 1)}><RefreshCw size={14}/>{tr('إعادة المحاولة', 'Retry')}</button>
-      </div>}
-      {status === 'ready' && focus.length > 0 && <div style={{display:'grid',gap:8,minWidth:0}}>
-        {focus.map((item, index) => <article key={item.key} style={{display:'grid',gap:7,minWidth:0,padding:12,border:'1px solid var(--line,#dfe7e1)',borderRadius:12,background:'var(--surface-soft,#f5f7f3)'}}>
-          <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}>
-            <b>{digits(index + 1, english)}. {labels[item.category]?.[english ? 'en' : 'ar'] || tr('أخرى', 'Other')}</b>
-            <small>{digits(item.occurrences, english)} {tr('مواضع مسجلة', 'recorded entries')} · {digits(item.repeats, english)} {tr('مرات تكرار', 'repetitions')}</small>
-          </div>
-          {item.correctionPlan && <p style={{margin:0,lineHeight:1.8,overflowWrap:'anywhere'}}>{item.correctionPlan}</p>}
-          {item.passages.length > 0 && <small style={{color:'var(--muted,#748078)',fontSize:11,lineHeight:1.7}}>{item.passages.filter(passage => passage.surahId !== null && passage.ayahNumber !== null).map(passage =>
-            tr('سورة ', 'Surah ') + digits(passage.surahId as number, english) + ' · ' +
-            tr('آية ', 'Ayah ') + digits(passage.ayahNumber as number, english)
-          ).join('، ')}</small>}
-        </article>)}
-      </div>}
-      {status === 'ready' && focus.length === 0 && <p className="form-hint">{tr('لا توجد أخطاء متكررة مسجلة تحتاج تركيزًا إضافيًا حتى الآن.', 'No recurring issues have been recorded for extra focus yet.')}</p>}
+
+    <div style={inset}>
+      <b>{ar('الواجب المطلوب', 'Assigned homework')}</b>
+      {homework
+        ? <><strong>{homework.title}</strong>{homework.instructions && <p style={{ margin: 0, lineHeight: 1.8 }}>{homework.instructions}</p>}<small style={muted}>{ar('موعد التسليم: ', 'Due: ')}{dateLabel(homework.dueAt)}</small></>
+        : <p style={muted}>{ar('لا يوجد واجب قادم مسجل حتى الآن.', 'No upcoming homework has been assigned yet.')}</p>}
     </div>
-    <Link className="session-control-btn" to="/student/learning">{tr('افتح خطة التعلّم', 'Open learning plan')}</Link>
+
+    <div style={{ display: 'grid', gap: 8 }}>
+      <b>{ar('نقطتان للمراجعة', 'Two things to review')}</b>
+      {focus.length
+        ? focus.map((item, index) => <article key={item.key} style={{ display: 'grid', gap: 6, paddingTop: 8, borderTop: '1px solid var(--line)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+              <strong>{index + 1}. {category(item.category)}</strong>
+              <small style={muted}>{item.occurrences} {ar('مواضع', 'entries')} · {item.repeats} {ar('تكرارات', 'repetitions')}</small>
+            </div>
+            {item.passages.length > 0 && <small style={muted}>{ar('مواضع للمراجعة: ', 'Passages to review: ')}{item.passages.map(passage =>
+              (passage.surahId ? ar('سورة ', 'Surah ') + passage.surahId : ar('موضع غير محدد', 'Unspecified passage')) +
+              (passage.ayahNumber ? ' · ' + ar('آية ', 'Ayah ') + passage.ayahNumber : '')
+            ).join('، ')}</small>}
+            {item.correctionPlan && <p style={{ margin: 0, lineHeight: 1.8 }}>{item.correctionPlan}</p>}
+          </article>)
+        : <p style={muted}>{ar('لا توجد أخطاء متكررة مسجلة حتى الآن.', 'No recurring errors have been recorded yet.')}</p>}
+    </div>
   </section>
 }
