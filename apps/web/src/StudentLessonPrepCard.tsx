@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { academyDateTimeLabel } from './lib/timezone'
+import { formatTime } from './lib/formatters'
+import type { SessionRecord } from './lib/academy-model'
 import { readLanguage } from './i18n'
 import { loadLearningAssessments, loadLearningAssessmentErrors, isAcademyAuthConfigured, type LearningHomework } from './lib/sync'
 import { loadLearningHomework } from './lib/sync-learning'
@@ -8,9 +10,7 @@ import { deriveStudentRecurringFocus, type StudentLearningInsights } from './lib
 
 type Props = {
   studentId: string
-  sessionTitle: string
-  sessionDate: string
-  sessionTime: string
+  session: Pick<SessionRecord, 'title' | 'date' | 'time'>
 }
 type FocusItem = StudentLearningInsights['focus'][number]
 const ar = (arabic: string, english: string) => readLanguage() === 'en' ? english : arabic
@@ -18,7 +18,8 @@ const card: React.CSSProperties = { border: '1px solid var(--line)', borderRadiu
 const inset: React.CSSProperties = { display: 'grid', gap: 6, minWidth: 0, padding: 12, border: '1px solid var(--line)', borderRadius: 12, background: 'var(--surface-soft,#f5f7f3)' }
 const muted: React.CSSProperties = { color: 'var(--muted)', fontSize: 12, margin: 0, lineHeight: 1.7 }
 
-export default function StudentLessonPrepCard({ studentId, sessionTitle, sessionDate, sessionTime }: Props) {
+export default function StudentLessonPrepCard({ studentId, session }: Props) {
+  const sessionDate = new Date(session.date + 'T12:00:00').toLocaleDateString(readLanguage() === 'en' ? 'en-US' : 'ar-EG', { day: 'numeric', month: 'long' })
   const [homework, setHomework] = useState<LearningHomework | null>(null)
   const [focus, setFocus] = useState<FocusItem[]>([])
   const [dataState, setDataState] = useState<'loading' | 'ready' | 'unavailable'>('loading')
@@ -69,8 +70,8 @@ export default function StudentLessonPrepCard({ studentId, sessionTitle, session
     </header>
     <div style={inset}>
       <b>{ar('موعد الحصة', 'Lesson time')}</b>
-      <strong>{sessionTitle}</strong>
-      <small style={muted}>{sessionDate} · {sessionTime}</small>
+      <strong>{session.title}</strong>
+      <small style={muted}>{sessionDate} · {formatTime(session.time)}</small>
     </div>
     <div style={inset}>
       <b>{ar('الواجب المطلوب', 'Assigned homework')}</b>
