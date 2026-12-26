@@ -40,3 +40,12 @@ Branch: `fix/wird-post389-persistent-shell-qa-2026-12-26`
 - Keep 20 PROVEN / 7 PARTIAL / 2 BLOCKED; #14/#28 PARTIAL; Nusuk `not_signed_off`.
 - #06 and #11 remain named owner blockers; continue all independent work.
 - PR #200 remains untouched.
+
+
+## Root-cause update after first repair attempt
+
+- On head `b5cbf09e52c77a4a62ff7f970b2c322468ade3f1`, the close-button transition passed, but the scrim transition failed in Playwright's actual pointer hit-testing. The browser log explicitly reports that `#academy-drawer` / `nav.side-nav` intercepts pointer events over `.sidebar-scrim`.
+- The previous geometry-only offset was insufficient because the scrim is layered behind the drawer and the computed coordinate could still land under the drawer.
+- Corrective approach on the same branch: scan real viewport pixels with `document.elementFromPoint`, select only a coordinate whose hit target is the scrim itself or its descendant, then use `page.mouse.click(x, y)`. If no exposed scrim pixel exists, fail with measured drawer/scrim geometry rather than force-clicking or weakening the test.
+- Added a contract assertion requiring browser hit-testing and a real mouse click on the exposed point.
+- The earlier assumption that the scrim pointer repair was complete is superseded by this measured root cause.
