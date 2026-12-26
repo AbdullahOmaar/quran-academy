@@ -77,6 +77,19 @@ async function navigateWithinAuthenticatedApp(page, target) {
     path, { timeout: 5000 }
   );
 }
+async function waitForDrawerSettled(page, role, viewport) {
+  await page.waitForFunction(() => {
+    const drawer = document.querySelector('#academy-drawer.sidebar.open');
+    if (!drawer) return false;
+    const rect = drawer.getBoundingClientRect();
+    const transform = new DOMMatrix(getComputedStyle(drawer).transform);
+    const activeTransitions = drawer.getAnimations().filter(animation => animation.playState !== 'finished');
+    return Math.abs(transform.m41) < 0.5 && Math.abs(transform.m42) < 0.5 &&
+      rect.left >= -1 && rect.right <= window.innerWidth + 1 && activeTransitions.length === 0;
+  }, null, { timeout: 10000 }).catch(error => {
+    throw new Error(role.key + ' drawer did not finish its 240ms transform before interaction at ' + viewport.name + ': ' + error.message);
+  });
+}
 async function captureOpenDrawer(page, role, viewport) {
   const originRoute = page.url();
   const initialDrawer = page.locator('#academy-drawer');
@@ -96,13 +109,7 @@ async function captureOpenDrawer(page, role, viewport) {
       await page.locator('.top-avatar-button').click();
       const drawer = page.locator('#academy-drawer.sidebar.open');
       await drawer.waitFor({ state: 'visible', timeout: 10000 });
-      await page.waitForFunction(() => {
-        const element = document.querySelector('#academy-drawer.sidebar.open');
-        if (!element) return false;
-        const rect = element.getBoundingClientRect();
-        const transform = new DOMMatrix(getComputedStyle(element).transform);
-        return Math.abs(transform.m41) < 0.5 && Math.abs(transform.m42) < 0.5 && rect.left >= -1 && rect.right <= window.innerWidth + 1;
-      }, null, { timeout: 10000 });
+      await waitForDrawerSettled(page, role, viewport);
       await page.waitForTimeout(300);
       // WIRD-11: inspect the live avatar/photo affordance and open/cancel the native
       // chooser without selecting a file. No storage upload or profile mutation is allowed.
@@ -221,6 +228,7 @@ async function captureOpenDrawer(page, role, viewport) {
       // Keep the explicit close-control contract as a second, independent close path.
       await page.locator('.top-avatar-button').click();
       await page.locator('#academy-drawer.sidebar.open').waitFor({ state: 'visible', timeout: 5000 });
+      await waitForDrawerSettled(page, role, viewport);
       await page.locator('#academy-drawer .close-side').click({ force: true });
       await page.waitForFunction(() => {
         const drawer = document.querySelector('#academy-drawer');
@@ -249,12 +257,9 @@ async function routesFor(page, role) {
   await page.locator('.top-avatar-button').click();
   const drawer = page.locator('#academy-drawer.sidebar.open');
   await drawer.waitFor({ state: 'visible', timeout: 10000 });
-  await page.waitForFunction(() => {
-    const panel = document.querySelector('#academy-drawer.sidebar.open');
-    if (!panel || panel.getAttribute('aria-hidden') !== 'false') return false;
-    const rect = panel.getBoundingClientRect();
-    return rect.width >= 240 && rect.left >= -1 && rect.right <= window.innerWidth + 1;
-  }, null, { timeout: 10000 });
+  await waitForDrawerSettled(page, role, { name: 'route-enumeration-' + viewport.name });
+  await page.waitForFunction(() => document.querySelector('#academy-drawer.sidebar.open')?.getAttribute('aria-hidden') === 'false' &&
+    document.querySelector('#academy-drawer.sidebar.open')?.getBoundingClientRect().width >= 240, null, { timeout: 10000 });
   const hrefs = await drawer.locator('.side-nav a').evaluateAll(nodes => nodes.filter(node => {
     const rect = node.getBoundingClientRect(), style = getComputedStyle(node);
     return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility === 'visible';
