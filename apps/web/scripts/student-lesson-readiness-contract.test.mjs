@@ -54,6 +54,8 @@ test('empty student calendar days can jump to a real upcoming session without ch
   assert.match(calendar, /upcomingSessions\.find\(session=>session\.date>=selectedDateValue\)/)
   assert.match(calendar, /setSelectedDate\(nextVisibleUpcomingSession\.date\)/)
   assert.match(calendar, /showNextClassShortcut&&nextVisibleUpcomingSession/)
+  assert.match(calendar, /ScheduleWaitingState role="student" context="calendar" nextClass=/)
+  assert.match(await read('../src/ScheduleWaitingState.tsx'), /nextClass&&onSelectNext/)
   assert.doesNotMatch(calendar, /insert\(|\.update\(|\.upsert\(/)
 })
 
