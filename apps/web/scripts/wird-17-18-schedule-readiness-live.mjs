@@ -95,12 +95,13 @@ async function capture(page, role, viewport, name, route) {
       waitingHasLink: [...document.querySelectorAll('[data-schedule-waiting-state] a')].some(visible)
     };
   });
+  const result = { role, viewport: viewport.key, width: viewport.width, route, screenshot, ...state };
+  captures.push(result);
+  await fs.writeFile(path.join(output, screenshot.replace(/\\.png$/, '.json')), JSON.stringify(result, null, 2) + '\\n');
   if (state.rawBackendLeak) throw new Error(role + ' ' + name + ' exposed raw backend text.');
   if (state.documentWidth > viewport.width || state.bodyWidth > viewport.width) throw new Error(role + ' ' + name + ' overflowed ' + viewport.width + 'px.');
   if (state.waitingHasLink) throw new Error(role + ' ' + name + ' exposed a link from a schedule waiting state.');
   if (viewport.width === 390 && !state.bottomNavVisible) throw new Error(role + ' ' + name + ' hid the fixed bottom navigation.');
-  const result = { role, viewport: viewport.key, width: viewport.width, route, screenshot, ...state };
-  captures.push(result);
   return result;
 }
 
@@ -133,6 +134,9 @@ try {
         const classes = await capture(page, role, viewport, 'classes', '/student?tab=classes');
         if (!hasUpcoming && !classes.waiting.some(item => item.context === 'classes' && item.role === 'student')) throw new Error('Student classes page did not explain the unassigned schedule.');
         if (!hasUpcoming && (!classes.waiting.some(item => item.context === 'postponement' && item.role === 'student') || classes.postponementForms > 0)) throw new Error('Student postponement form appeared without a planned class.');
+        const calendar = await capture(page, role, viewport, 'calendar', '/student?tab=calendar');
+        if (!hasUpcoming && !calendar.waiting.some(item => item.context === 'calendar' && item.role === 'student')) throw new Error('Student calendar did not explain the missing assignment.');
+        if (hasUpcoming && calendar.waiting.some(item => item.context === 'calendar' && item.role === 'student')) throw new Error('Student with an upcoming class received the calendar empty state.');
       } else {
         const home = await capture(page, role, viewport, 'home', '/teacher');
         const hasUpcoming = home.teacherTodayRows > 0 || home.nextClassCards > 0;
