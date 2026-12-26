@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { BookOpen, RefreshCw } from 'lucide-react'
 import { useLanguage } from './i18n'
 import { loadLearningAssessmentErrors, type LearningAssessmentError } from './lib/sync'
-import { deriveStudentFocus } from './lib/student-focus'
+import { deriveStudentFocus } from './lib/student-learning-insights'
 import { selectLatestAssignedHomework } from './lib/student-daily-wird.js'
 import type { TeacherAssessment } from './lib/academy-model'
 
