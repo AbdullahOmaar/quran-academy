@@ -277,16 +277,4 @@ body[data-theme="dark"] .side-nav a{color:#b7c9bf}
 
 
 
-/* Student home: latest assessment task and quiet, explicit review completion. */
-.daily-wird-task{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line,#e5e9e5);border-bottom:1px solid var(--line,#e5e9e5);min-width:0}
-.daily-wird-task-copy{display:grid;gap:5px;min-width:0}
-.daily-wird-task-copy>small,.daily-wird-streak,.daily-wird-local-note,.daily-wird-approved-empty{font-size:11px;color:var(--muted,#748078)}
-.daily-wird-task-copy>p{margin:0;color:var(--text,var(--deep,#193d3b));font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
-.daily-wird-task-action{display:grid;justify-items:end;gap:6px;min-width:0}
-.daily-wird-review-button{border:1px solid var(--primary,#4c765c);border-radius:10px;padding:9px 12px;background:var(--primary,#4c765c);color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
-.daily-wird-review-button:disabled{background:var(--surface,#fff);color:var(--muted,#748078);border-color:var(--line,#e5e9e5);cursor:default}
-.daily-wird-storage-error{grid-column:1/-1;margin:0;color:var(--danger,#b42318);font-size:12px}
-.daily-wird-local-note{display:block;margin-top:8px}
-.daily-wird-approved-empty{display:block;margin-top:8px}
-body[data-theme="dark"] .daily-wird-review-button:disabled{background:#1a302a;border-color:#344b42;color:#9aafa5}
-@media(max-width:390px){.daily-wird-task{grid-template-columns:minmax(0,1fr);gap:9px}.daily-wird-task-action{display:flex;align-items:center;justify-content:space-between}.daily-wird-task-copy>p{font-size:13px}}
+.daily-wird-task{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;border-block:1px solid var(--line)}.daily-wird-task-copy{flex:1 1 180px;min-width:0}.daily-wird-task-copy p{margin:4px 0;overflow-wrap:anywhere}.daily-wird-task-action{display:flex;gap:8px;align-items:center}.daily-wird-review-button{border:1px solid var(--primary);border-radius:10px;padding:9px 12px;background:var(--primary);color:#fff;font:inherit}.daily-wird-review-button:disabled{opacity:.65}
