@@ -16,7 +16,7 @@ type Props = {
   academyTimezone?: string
 }
 
-function readReviewDays(studentId: string): string[] {
+function readReviewDays(studentId: string): unknown[] {
   if (!studentId || typeof window === 'undefined') return []
   try {
     const value = window.localStorage.getItem(reviewStorageKey(studentId))
@@ -35,7 +35,7 @@ export default function DailyWirdCard({ entries, assessments = [], studentId = '
   const todayKey = useMemo(() => {
     try { return academyDateKey(new Date(), timezone) } catch { return '' }
   }, [timezone])
-  const [reviewDays, setReviewDays] = useState<string[]>(() => readReviewDays(studentId))
+  const [reviewDays, setReviewDays] = useState<unknown[]>(() => readReviewDays(studentId))
   const [storageError, setStorageError] = useState(false)
 
   useEffect(() => {
