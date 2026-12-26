@@ -5,6 +5,7 @@ import test from 'node:test';
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 const app=read('../src/App.tsx');
 const sync=read('../src/lib/sync.tsx');
+const liveRoleAudit=read('./live-role-screen-matrix.mjs');
 
 const avatarEffectStart=app.indexOf('// Clear the previous account\'s private image immediately');
 const avatarEffectEnd=app.indexOf('},[user.authUserId,user.email])',avatarEffectStart);
@@ -119,4 +120,11 @@ test('WIRD-11 UI and storage helper enforce the same four image MIME types and 3
  }
  assert.match(app,/file\.size<=0\|\|file\.size>3\*1024\*1024/);
  assert.match(sync,/file\.size <= 0 \|\| file\.size > 3 \* 1024 \* 1024/);
+});
+
+test('WIRD-11 authenticated live route audit matches the supported picker MIME allowlist',()=>{
+ const expected = 'image/jpeg,image/png,image/webp,image/avif';
+ assert.ok(liveRoleAudit.includes(`const expectedAccept = '${expected}'`));
+ assert.ok(liveRoleAudit.includes('if (accept !== expectedAccept)'));
+ assert.ok(!liveRoleAudit.includes("accept !== 'image/*'"));
 });

@@ -111,7 +111,8 @@ async function captureOpenDrawer(page, role, viewport) {
         const photoInput = drawer.locator('.drawer-photo-input');
         await photoButton.waitFor({ state: 'visible' });
         const accept = await photoInput.getAttribute('accept');
-        if (accept !== 'image/*') throw new Error(role.key + ' drawer photo picker accept contract changed: ' + String(accept));
+        const expectedAccept = 'image/jpeg,image/png,image/webp,image/avif';
+        if (accept !== expectedAccept) throw new Error(role.key + ' drawer photo picker accept contract changed: ' + String(accept) + '; expected ' + expectedAccept);
         const mutations = [];
         const onRequest = request => {
           if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method().toUpperCase())) {
