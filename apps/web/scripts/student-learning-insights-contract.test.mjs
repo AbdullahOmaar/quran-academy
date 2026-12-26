@@ -59,10 +59,7 @@ test('monthly recap image is generated locally and only on explicit user actions
 
 test('student panel shows top-two guidance and shares only the current month aggregates', async () => {
   const source = await read('../src/StudentLearningInsightsPanel.tsx')
-  const prepCard = await read('../src/StudentLessonPrepCard.tsx')
-  assert.match(source, /focus=\{insights\.focus\}/)
-  assert.match(prepCard, /focus\.map/)
-  assert.match(prepCard, /item\.correctionPlan/)
+  assert.doesNotMatch(source, /StudentLessonPrepCard|focus=\{insights\.focus\}/)
   assert.match(source, /insights\.month\.hasActivity/)
   assert.match(source, /<StudentMonthlyRecapCard monthKey=\{insights\.month\.monthKey\}/)
 })
