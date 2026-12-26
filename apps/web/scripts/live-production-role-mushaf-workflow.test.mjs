@@ -420,7 +420,7 @@ test('WIRD-11 profile evidence branch stays read-only and uses authenticated rol
  const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='));
  assert.ok(trigger?.includes(branch),'candidate must trigger live role QA');
  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'production-write opt-in must remain excluded');
- assert.ok(prClassifier?.includes('.head.ref == "'+branch+'"'),'PR must be recognized as a read-only UI/UX review');
+ assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR must be recognized as a read-only UI/UX review');
  assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must identify exact merged PR');
  assert.ok(lines.some(line=>line.includes(branch)&&line.includes('ui_ux_only=true')),'candidate must remain UI/UX-only');
  assert.ok(workflow.includes('node scripts/live-role-screen-matrix.mjs'),'authenticated role screen matrix must execute');
