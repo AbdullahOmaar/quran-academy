@@ -231,7 +231,7 @@ async function verifyAdminPlans(identity){
  });
  await root.locator('.plan-grid').waitFor({state:'visible'});
  await page.waitForFunction(()=>{const grid=document.querySelector('.plans-admin .plan-grid');return Boolean(grid&&!grid.innerText.includes('جارٍ تحميل'))});
- const demoNote=await root.getByText(/الأسعار قيد التحديث|prices are being updated/i).count();
+ const demoNote=await root.getByText(/وضع العرض لا يعرض باقات أو أسعارًا فعلية|Demo mode does not show real plans or prices/i).count();
  const cards=root.locator('.plan-card');
  const count=await cards.count();
  const plans=await cards.evaluateAll(nodes=>nodes.map(node=>({
