@@ -4,7 +4,7 @@ import { formatLocaleDigits } from './lib/formatters'
 import { getDailyWirdBuckets } from './lib/daily-wird.js'
 import { academyDateKey, DEFAULT_ACADEMY_TIMEZONE } from './lib/timezone'
 import {
-  addReviewDay, getReviewStreak, reviewStorageKey, selectLatestAssignedHomework,
+  addReviewDay, getReviewStreak, hasReviewedAssessmentToday, reviewStorageKey, selectLatestAssignedHomework,
 } from './lib/student-daily-wird.js'
 import { WirdMascot } from './WirdMascotSlot'
 import type { WirdEntry, TeacherAssessment } from './lib/academy-model'
@@ -21,7 +21,7 @@ function readReviewDays(studentId: string): string[] {
   try {
     const value = window.localStorage.getItem(reviewStorageKey(studentId))
     const parsed = value ? JSON.parse(value) : []
-    return Array.isArray(parsed) ? parsed.filter((day): day is string => typeof day === 'string') : []
+    return Array.isArray(parsed) ? parsed : []
   } catch {
     return []
   }
@@ -43,12 +43,12 @@ export default function DailyWirdCard({ entries, assessments = [], studentId = '
     setStorageError(false)
   }, [studentId])
 
-  const reviewedToday = Boolean(todayKey && reviewDays.includes(todayKey))
+  const reviewedToday = hasReviewedAssessmentToday(reviewDays, todayKey, task?.assessmentId)
   const streak = getReviewStreak(reviewDays, todayKey)
 
   function markReviewed() {
     if (!studentId || !todayKey || reviewedToday || !task) return
-    const next = addReviewDay(reviewDays, todayKey)
+    const next = addReviewDay(reviewDays, todayKey, task.assessmentId)
     try {
       window.localStorage.setItem(reviewStorageKey(studentId), JSON.stringify(next))
       setReviewDays(next)
