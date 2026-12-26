@@ -53,3 +53,9 @@ Record the exact post-#394 Cloudflare deployment and read-only live evidence in 
 - #07 needs owner-approved source tokens; #14/#28 lack a naturally observed backend error; #16 needs the owner-designated Mushaf session/two-account proof; #17 needs a real assigned teacher session; #18 needs the owner-designated postponement session; #25 remains an owner authorization decision.
 - Keep the canonical 29-item total unchanged unless an exact acceptance criterion is met by suitable evidence.
 - PR #200 is deferred and must not be changed, merged, or closed.
+
+
+## Codex review triage added during failure repair
+
+- Added `docs/evidence/codex-review-triage-393-394-2026-12-26.md` before merge. Both PR discussions contain a failed Codex review summary and an explicit usage-limit comment, but no actionable inline finding, file, line, or proposed correction. Both are rejected as actionable code findings (operational review failures), and neither is treated as Codex approval. CI/GitGuardian remain separate required gates.
+- The #395 check failure was traced to four overly specific assertions that required standalone shell `if` statements. The workflow uses grouped OR conditions containing the exact branch and the intended read-only flags. The test now asserts branch+flag presence without requiring a shell formatting shape; workflow logic and safety gates are unchanged.
