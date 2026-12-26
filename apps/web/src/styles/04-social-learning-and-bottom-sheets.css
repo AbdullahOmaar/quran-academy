@@ -272,3 +272,4 @@ body[data-theme="dark"] .postponement-success{background:#173628;border-color:#3
  .lesson-bottom-sheet[open]{bottom:calc(var(--wird-bottom-nav-height) + 2px)}
 }
 
+

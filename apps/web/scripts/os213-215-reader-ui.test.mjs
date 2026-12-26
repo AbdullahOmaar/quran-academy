@@ -9,7 +9,11 @@ const sheetLayoutStyles = readFileSync(new URL('../src/bottom-sheet-standard.css
 const sheetStandard = readFileSync(new URL('../src/bottom-sheet-standard.css', import.meta.url), 'utf8')
 
 test('teacher chooses a real page word, persists it, then broadcasts the same stable Quran.ws word key', () => {
-  assert.ok(reader.includes("role: 'teacher' | 'student' | 'admin'"))
+  assert.match(reader, /import type \{ SessionRecord, User \} from '\.\/lib\/academy-model'/)
+  assert.match(reader, /const \{ id: studentId, role \} = user/)
+  assert.match(reader, /role === 'teacher'/)
+  assert.match(reader, /role === 'admin'/)
+  assert.match(reader, /role === 'student'/)
   assert.match(reader, /const wordId = `hafs:\$\{key\}`/)
   assert.match(reader, /await saveMushafPositionCheckpoint/)
   assert.match(reader, /await broadcastAcademyQuranPosition\(position\)/)
@@ -67,7 +71,11 @@ test('the reader is a Nusuk-style bottom sheet that remains behind the mobile bo
 test('lesson pages lazy-load the reader with exact session, teacher and status context', () => {
   assert.match(app, /const LiveMushafPanel = lazy\(\(\) => import\('\.\/LiveMushafPanel'\)\)/)
   assert.match(app, /<Suspense fallback=\{<WirdMushafLoader/)
-  assert.ok(app.includes("role={isAdmin?'admin':isTeacher?'teacher':'student'}"))
+  assert.ok(app.includes('<LiveMushafPanel user={user} session={session}/>'))
+  assert.match(reader, /type Props = \{ user: User; session: SessionRecord \}/)
+  assert.match(reader, /const \{ id: sessionId, teacherId, status: sessionStatus \} = session/)
+  assert.match(reader, /const \{ id: studentId, role \} = user/)
+  assert.match(reader, /role === 'student' && sessionStatus === 'planned'/)
   assert.doesNotMatch(app, /!isAdmin&&<Suspense/)
 })
 

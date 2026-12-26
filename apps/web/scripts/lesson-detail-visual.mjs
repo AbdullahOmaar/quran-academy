@@ -101,10 +101,20 @@ for(const role of ['student','teacher','admin']){
     hasHiddenState:Boolean(document.querySelector('.meeting-hidden-state')),
     hasRoleControls:Boolean(document.querySelector('.teacher-quick-actions')),
     hasAdminReadOnly:[...document.querySelectorAll('.meeting-hidden-state')].some(el=>el.textContent.includes('متابعة حالة الاجتماع فقط')||el.textContent.includes('Meeting status only')),
-    hasAdminAssessmentSection:document.body.innerText.includes('سجل الحضور والتقييمات')||document.body.innerText.includes('Attendance and assessment records')
+    hasAdminAssessmentSection:document.body.innerText.includes('سجل الحضور والتقييمات')||document.body.innerText.includes('Attendance and assessment records'),
+    hasPrepCard:Boolean(document.querySelector('.student-lesson-prep-card')),
+    hasPrepLink:Boolean(document.querySelector('.student-lesson-prep-card a[href="/student/learning"]')),
+    prepText:document.querySelector('.student-lesson-prep-card')?.innerText||'',
+    prepRawError:/PGRST|permission denied|undefined|TypeError:|ReferenceError:/i.test(document.querySelector('.student-lesson-prep-card')?.innerText||'')
    }));
    if(facts.width>facts.viewport+2)failures.push(role+' '+phase.key+': horizontal overflow '+facts.width);
    if(!facts.title.trim())failures.push(role+' '+phase.key+': missing lesson title');
+   const shouldShowPrep=role==='student'&&phase.status==='planned';
+   if(shouldShowPrep&&!facts.hasPrepCard)failures.push('student planned lesson: readiness card missing from session detail');
+   if(shouldShowPrep&&!facts.hasPrepLink)failures.push('student planned lesson: learning link missing');
+   if(!shouldShowPrep&&facts.hasPrepCard)failures.push(role+' '+phase.key+': readiness card leaked outside the owning student planned lesson');
+   if(facts.hasPrepCard&&facts.prepRawError)failures.push(role+' '+phase.key+': raw backend error exposed in readiness card');
+   if(shouldShowPrep&&!/استعد لحصتك|Get ready for your lesson/.test(facts.prepText))failures.push('student planned lesson: contextual preparation heading missing');
    if(facts.hasMeetingUrl)failures.push(role+' '+phase.key+': meeting URL leaked into an anchor');
    if(!facts.hasHiddenState)failures.push(role+' '+phase.key+': meeting hidden state missing');
    if(phase.status==='active'&&!facts.status.includes('جارية'))failures.push(role+' '+phase.key+': active state missing');
@@ -154,6 +164,33 @@ for(const role of ['student','teacher','admin']){
    }else if(role!=='teacher'&&await page.getByRole('button',{name:/تسجيل خطأ تسميع|Record recitation error/}).count())
     throw new Error(role+' received teacher-only recitation-error entry controls.');
    console.log(JSON.stringify({role,phase:phase.key,...facts,file}));
+  }
+  if(role==='student'){
+   await page.goto(origin+'/student/learning',{waitUntil:'domcontentloaded'});
+   if(await page.locator('.student-lesson-prep-card').count())
+    failures.push('student learning page: contextual readiness card must not be duplicated outside lesson details');
+   await page.evaluate(()=>{
+    const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');
+    const target=rows.find(session=>session.id==='session-001');
+    if(!target)throw new Error('session-001 fixture missing before desktop readiness check');
+    target.status='planned';
+    localStorage.setItem('ward-sessions-v1',JSON.stringify(rows));
+    window.dispatchEvent(new CustomEvent('ward-local-state',{detail:{key:'ward-sessions-v1',value:rows}}));
+   });
+   await page.setViewportSize({width:1440,height:1000});
+   await page.goto(origin+'/student/session/session-001',{waitUntil:'domcontentloaded'});
+   await page.locator('.lesson-detail-hero').waitFor({state:'visible',timeout:10000});
+   const desktopPrep=page.locator('.student-lesson-prep-card');
+   await desktopPrep.waitFor({state:'visible',timeout:10000});
+   const desktopFacts=await desktopPrep.evaluate(element=>({text:element.innerText,href:element.querySelector('a[href]')?.getAttribute('href')||'',width:document.documentElement.scrollWidth,viewport:innerWidth,rect:(()=>{const r=element.getBoundingClientRect();return {left:r.left,right:r.right}})(),raw:/PGRST|permission denied|undefined|TypeError:|ReferenceError:/i.test(element.innerText)}));
+   if(desktopFacts.href!=='/student/learning'||desktopFacts.width>desktopFacts.viewport+2||desktopFacts.rect.left<0||desktopFacts.rect.right>desktopFacts.viewport+1||desktopFacts.raw||!/استعد لحصتك|Get ready for your lesson/.test(desktopFacts.text))
+    failures.push('student 1440px lesson readiness link/geometry/safe-state invalid: '+JSON.stringify(desktopFacts));
+   const desktopFile='student-lesson-prep-1440.png';
+   await page.screenshot({path:path.join(out,desktopFile),fullPage:true});
+   await page.goto(origin+'/student/learning',{waitUntil:'domcontentloaded'});
+   if(await page.locator('.student-lesson-prep-card').count())
+    failures.push('student learning page: contextual readiness card duplicated at 1440px');
+   console.log(JSON.stringify({role,desktopReadiness:{...desktopFacts,desktopFile}}));
   }
  }catch(e){if(String(e.message||e).startsWith('BLOCKED-OWNER:'))console.warn(String(e.message||e));else failures.push(role+': '+e.message)}finally{await page.close()}
 }

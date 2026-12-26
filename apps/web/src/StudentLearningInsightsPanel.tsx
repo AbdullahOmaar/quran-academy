@@ -35,7 +35,6 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
   if (!insights) return <section style={panel} role="status"><h3 style={{ margin: 0 }}>{ar('ملخص رحلتك','Your learning summary')}</h3><p style={muted}>{ar('جارٍ انتظار توقيت الأكاديمية لعرض الورد وسلسلة الإنجاز بأمان.','Waiting for the academy timezone before showing your Wird and streak.')}</p></section>
   const unit = ({ ayah: ar('آية','ayahs'), page: ar('صفحة','pages'), juz: ar('جزء','juz'), minute: ar('دقيقة','minutes') } as Record<string,string>)[insights.today.unit] || ar('وحدة','units')
   const numberLabel = (value: number) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-US' : 'ar-EG', { maximumFractionDigits: 1 }).format(value)
-  const category = (value: string) => ({ forgetting: ar('نسيان','Forgetting'), tajweed: ar('تجويد','Tajweed'), articulation: ar('مخرج','Articulation'), pause: ar('وقف','Stopping'), other: ar('أخرى','Other') } as Record<string,string>)[value] || ar('أخرى','Other')
   return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}>
     <h3 style={{ margin: 0, fontSize: 17 }}>{ar('رحلتك مع الورد','Your Wird journey')}</h3>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(132px,1fr))', gap: 8 }}>
@@ -43,17 +42,6 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
       <div style={metric}><small style={muted}>{ar('سلسلة الإنجاز','Completion streak')}</small><strong>{insights.streak} {ar('يوم','days')}</strong><small style={muted}>{ar('أيام متتالية مكتملة من السجل','Consecutive fully completed days')}</small></div>
       <div style={metric}><small style={muted}>{ar('أيام مكتملة هذا الشهر','Completed days this month')}</small><strong>{insights.month.completedDays}</strong><small style={muted}>{ar('من سجلات الخطة المحفوظة','From persisted plan records')}</small></div>
       <div style={metric}><small style={muted}>{ar('التقييمات هذا الشهر','Assessments this month')}</small><strong>{insights.month.assessments}</strong><small style={muted}>{insights.month.averageScore === null ? ar('لا يوجد متوسط تقييم بعد','No scored assessments yet') : ar('متوسط الدرجات','Average score') + ': ' + insights.month.averageScore.toFixed(1)}</small></div>
-    </div>
-    <div style={{ display: 'grid', gap: 7 }}>
-      <h4 style={{ margin: 0 }}>{ar('محورا المراجعة المقترحان','Your two recurring review focuses')}</h4>
-      {insights.focus.length ? insights.focus.map(item => <article key={item.key} style={{ display: 'grid', gap: 7, borderTop: '1px solid var(--line)', paddingTop: 10 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'baseline' }}>
-          <b>{category(item.category)}</b>
-          <small style={muted}>{item.occurrences} {ar('سجل','records')} · {item.repeats} {ar('تكرار','repetitions')}</small>
-        </div>
-        {item.passages.length > 0 && <small style={muted}>{ar('مواضع للمراجعة: ','Passages to review: ')}{item.passages.map(passage => (passage.surahId ? ar('سورة ','Surah ') + passage.surahId : ar('موضع غير محدد','Unspecified passage')) + (passage.ayahNumber ? ' · ' + ar('آية ','Ayah ') + passage.ayahNumber : '')).join('، ')}</small>}
-        {item.correctionPlan && <p style={{ margin: 0, lineHeight: 1.6 }}>{ar('خطة التصحيح من المعلم: ','Teacher correction guidance: ')}{item.correctionPlan}</p>}
-      </article>) : <p style={muted}>{ar('لا توجد أخطاء متكررة مسجلة حتى الآن. ستظهر هنا أولويتان فقط عندما تدعمهما تقييماتك.','No recurring errors are recorded yet. Up to two priorities will appear when your assessments support them.')}</p>}
     </div>
     <div style={{ display: 'grid', gap: 7 }}>
       <h4 style={{ margin: 0 }}>{ar('خريطة الحفظ · 30 جزءًا','Memorization map · 30 juz')}</h4>

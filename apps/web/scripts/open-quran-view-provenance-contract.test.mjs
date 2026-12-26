@@ -50,7 +50,8 @@ test('teacher/student transport is private, authenticated, session-scoped and ro
   assert.match(migration, /wird_quran_mushaf_channel_read/)
   assert.match(migration, /wird_quran_mushaf_channel_teacher_publish/)
   assert.match(migration, /private\.quran_mushaf_topic_access/)
-  assert.match(app, /teacherId=\{session\.teacherId\}/)
+  assert.match(app, /<LiveMushafPanel user=\{user\} session=\{session\}\/>/)
+  assert.match(reader, /const \{ id: sessionId, teacherId, status: sessionStatus \} = session/)
 })
 
 test('the Quran.ws engine maps actual sidecar words to stable page-local word keys', () => {

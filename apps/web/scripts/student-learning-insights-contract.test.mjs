@@ -27,7 +27,8 @@ test('monthly assessment and error summaries use the academy timezone and expose
 
 test('repeated-error focus is student-scoped, grouped by teacher category, and limited to two', async () => {
   const source = await read('../src/lib/student-learning-insights.ts')
-  assert.match(source, /input\.errors\.filter\(item => assessmentIds\.has\(item\.assessmentId\)\)/)
+  assert.match(source, /assessments\.filter\(item => item\.studentId === studentId\)/)
+  assert.match(source, /errors\.filter\(item => assessmentIds\.has\(item\.assessmentId\)\)/)
   assert.match(source, /const key = error\.category \|\| 'other'/)
   assert.match(source, /\.slice\(0, 2\)/)
   assert.match(source, /correctionPlan/)
@@ -58,8 +59,7 @@ test('monthly recap image is generated locally and only on explicit user actions
 
 test('student panel shows top-two guidance and shares only the current month aggregates', async () => {
   const source = await read('../src/StudentLearningInsightsPanel.tsx')
-  assert.match(source, /insights\.focus\.map/)
-  assert.match(source, /item\.correctionPlan/)
+  assert.doesNotMatch(source, /StudentLessonPrepCard|focus=\{insights\.focus\}/)
   assert.match(source, /insights\.month\.hasActivity/)
   assert.match(source, /<StudentMonthlyRecapCard monthKey=\{insights\.month\.monthKey\}/)
 })
