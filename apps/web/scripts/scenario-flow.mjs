@@ -418,6 +418,7 @@ try{
    const sheet=page.locator('.lesson-bottom-sheet').filter({hasText:'تسجيل نتيجة التسميع'});
    await sheet.locator('summary').click();
    const form=sheet.locator('.quick-recitation');
+   const writeBaseline=await page.evaluate(()=>({attendance:JSON.parse(localStorage.getItem('ward-attendance-v1')||'[]').length,journal:JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').length}));
    const type=form.locator('.quick-fields').first().locator('select').nth(0);
    const result=form.locator('.quick-fields').first().locator('select').nth(1);
    const surah=form.locator('.quick-fields').nth(1).locator('input').nth(0);
@@ -462,6 +463,8 @@ try{
    const afterStudent=await emptyDraft();
    if(afterStudent.type!=='تسميع حفظ'||afterStudent.result!==''||afterStudent.surah!==''||afterStudent.range!==''||afterStudent.note!==''||afterStudent.homework!==''||afterStudent.scores.some(value=>value!==''))throw new Error('Switching students must clear every unsaved recitation field: '+JSON.stringify(afterStudent));
    await sheet.locator('summary').click();
+   const writeAfter=await page.evaluate(()=>({attendance:JSON.parse(localStorage.getItem('ward-attendance-v1')||'[]').length,journal:JSON.parse(localStorage.getItem('ward-journal-v1')||'[]').length}));
+   if(writeAfter.attendance!==writeBaseline.attendance||writeAfter.journal!==writeBaseline.journal)throw new Error('Form validation and target switching must not write attendance or assessment records: '+JSON.stringify({writeBaseline,writeAfter}));
    await sessionSelector.selectOption('session-today-done');
    await page.waitForFunction(()=>!document.querySelector('.lesson-bottom-sheet[open]'));
   });
