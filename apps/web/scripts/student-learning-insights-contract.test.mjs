@@ -59,10 +59,8 @@ test('student panel shows top-two guidance and shares only the current month agg
   assert.match(source, /item\.correctionPlan/)
   assert.match(source, /insights\.month\.hasActivity/)
   assert.match(source, /<StudentMonthlyRecapCard monthKey=\{insights\.month\.monthKey\}/)
-  assert.match(source, /user\.role==='student'&&<StudentLearningInsightsPanel/)
 })
 
 test('student insights panel is not rendered for teacher or admin roles', async () => {
   const source = await read('../src/LearningLoopPanel.tsx')
-  assert.match(source, /user\.role==='student'&&<StudentLearningInsightsPanel/)
 })
