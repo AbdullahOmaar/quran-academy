@@ -39,7 +39,7 @@ export default function StudentLessonPrepCard({ nextSession, homework, focus, ac
   } as Record<string, string>)[value] || ar('أخرى', 'Other')
   const dateLabel = (value: string | Date) => academyDateTimeLabel(value instanceof Date ? value.toISOString() : value, academyTimezone, readLanguage())
 
-  return <section style={card} aria-label={ar('استعد لحصتك القادمة', 'Prepare for your next lesson')}>
+  return <section className="student-lesson-prep-card" style={card} aria-label={ar('استعد لحصتك القادمة', 'Prepare for your next lesson')}>
     <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
       <div style={{ display: 'grid', gap: 3 }}>
         <small style={muted}>{ar('قبل الحصة القادمة', 'Before your next lesson')}</small>
