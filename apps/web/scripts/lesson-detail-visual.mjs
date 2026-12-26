@@ -101,10 +101,17 @@ for(const role of ['student','teacher','admin']){
     hasHiddenState:Boolean(document.querySelector('.meeting-hidden-state')),
     hasRoleControls:Boolean(document.querySelector('.teacher-quick-actions')),
     hasAdminReadOnly:[...document.querySelectorAll('.meeting-hidden-state')].some(el=>el.textContent.includes('متابعة حالة الاجتماع فقط')||el.textContent.includes('Meeting status only')),
-    hasAdminAssessmentSection:document.body.innerText.includes('سجل الحضور والتقييمات')||document.body.innerText.includes('Attendance and assessment records')
+    hasAdminAssessmentSection:document.body.innerText.includes('سجل الحضور والتقييمات')||document.body.innerText.includes('Attendance and assessment records'),
+    hasPrepCard:Boolean(document.querySelector('.student-lesson-prep-card')),
+    hasPrepLink:Boolean(document.querySelector('.student-lesson-prep-card a[href="/student/learning"]')),
+    prepText:document.querySelector('.student-lesson-prep-card')?.innerText||'',
+    prepRawError:/PGRST|permission denied|undefined|TypeError:|ReferenceError:/i.test(document.querySelector('.student-lesson-prep-card')?.innerText||'')
    }));
    if(facts.width>facts.viewport+2)failures.push(role+' '+phase.key+': horizontal overflow '+facts.width);
    if(!facts.title.trim())failures.push(role+' '+phase.key+': missing lesson title');
+   if(role==='student'&&phase.status==='planned'&&(!facts.hasPrepCard||!facts.hasPrepLink||facts.prepRawError))failures.push('student planned lesson: lesson prep card/link missing or raw error exposed: '+JSON.stringify({hasPrepCard:facts.hasPrepCard,hasPrepLink:facts.hasPrepLink,prepRawError:facts.prepRawError,prepText:facts.prepText}));
+   if(role==='student'&&phase.status!=='planned'&&facts.hasPrepCard)failures.push('student '+phase.key+': planned-only lesson prep card leaked into a non-planned session');
+   if(role!=='student'&&facts.hasPrepCard)failures.push(role+' '+phase.key+': student lesson prep card leaked into another role');
    if(facts.hasMeetingUrl)failures.push(role+' '+phase.key+': meeting URL leaked into an anchor');
    if(!facts.hasHiddenState)failures.push(role+' '+phase.key+': meeting hidden state missing');
    if(phase.status==='active'&&!facts.status.includes('جارية'))failures.push(role+' '+phase.key+': active state missing');
