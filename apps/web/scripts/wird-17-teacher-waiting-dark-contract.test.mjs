@@ -8,6 +8,8 @@ const sessionUtils = readFileSync(new URL('../src/lib/session-utils.ts', import.
 const css = readFileSync(new URL('../src/styles/04-social-learning-and-bottom-sheets.css', import.meta.url), 'utf8');
 const script = readFileSync(new URL('./wird-17-teacher-waiting-dark.mjs', import.meta.url), 'utf8');
 const workflow = readFileSync(new URL('../../../.github/workflows/typescript-build.yml', import.meta.url), 'utf8');
+const liveWorkflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8');
+const scheduleAudit = readFileSync(new URL('./wird-17-18-schedule-readiness-live.mjs', import.meta.url), 'utf8');
 
 test('WIRD-17 reuses the real teacher meeting state and never fabricates a join URL', () => {
   assert.match(app, /function MeetingJoinControl\(\{session,role,presentation='inline'\}/);
@@ -77,4 +79,19 @@ test('WIRD-18 keeps postponement unavailable until a real planned class exists',
   assert.match(app, /onSubmit=\{submitPostponement\}/);
   assert.match(app, /يوجد بالفعل طلب تأجيل معلق لهذه الحصة/);
   assert.match(app, /hasScheduleConflict\(sessions/);
+});
+
+test('WIRD-17/18 post-deploy audit pins the exact release and remains read-only', () => {
+  assert.match(scheduleAudit, /const roles = \['student', 'teacher'\]/);
+  assert.match(scheduleAudit, /key: '390', width: 390, height: 844/);
+  assert.match(scheduleAudit, /key: '1440', width: 1440, height: 1000/);
+  assert.match(scheduleAudit, /version\.sha !== expectedCommit/);
+  assert.match(scheduleAudit, /bundles\[0\] !== expectedBundle/);
+  assert.match(scheduleAudit, /blockedMutations\.length/);
+  assert.match(scheduleAudit, /productionWrites: 0/);
+  assert.match(scheduleAudit, /productionDeletes: 0/);
+  assert.match(liveWorkflow, /id: wird17_18_schedule_readiness[\s\S]*?node scripts\/wird-17-18-schedule-readiness-live\.mjs/);
+  assert.match(liveWorkflow, /role_bottom_sheet_matrix[\s\S]*?node scripts\/role-bottom-sheet-matrix\.mjs/);
+  assert.match(liveWorkflow, /role_screen_matrix[\s\S]*?node scripts\/live-role-screen-matrix\.mjs/);
+  assert.match(liveWorkflow, /PR_HEAD_REF\" != \"feat\/wird-17-18-schedule-readiness-2026-12-26\"/);
 });
