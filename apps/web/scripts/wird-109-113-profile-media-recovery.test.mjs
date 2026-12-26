@@ -93,8 +93,8 @@ test('WIRD-111 upload never returns a display URL before the profile path is per
 
 
 test('WIRD-11 avatar picker offers only the MIME formats accepted by private storage',()=>{
- assert.match(app,/type="file" accept="image\\/jpeg,image\\/png,image\\/webp,image\\/avif" hidden onChange=\{saveProfilePhoto\}/);
- assert.doesNotMatch(app,/type="file" accept="image\\/\*" hidden onChange=\{saveProfilePhoto\}/);
+ assert.ok(app.includes('type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onChange={saveProfilePhoto}'));
+ assert.ok(!app.includes('type="file" accept="image/*" hidden onChange={saveProfilePhoto}'));
 });
 
 test('WIRD-11 cancellation and invalid files never invoke the upload helper',()=>{
