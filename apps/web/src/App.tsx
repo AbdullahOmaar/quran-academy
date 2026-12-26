@@ -674,8 +674,15 @@ function CalendarView({sessions,role,academyTimezone:academyTimezoneProp}:{sessi
  const formatCalendarSessionDate=(value:string)=>formatCalendarDate(new Date(value+'T12:00:00'),{day:'numeric',month:'short',year:'numeric'});
  const academyTimezone=academyTimezoneProp||sessions.find(s=>s.academyTimezone)?.academyTimezone;
  const today=academyTodayKey(academyTimezone);
+ const nextStudentSession=role==='student'?getUpcomingSessions(sessions)[0]:undefined;
  const [selectedDate,setSelectedDate]=useState(today||sessions[0]?.date||'');
- useEffect(()=>{if(!selectedDate){if(today)setSelectedDate(today);else if(sessions[0]?.date)setSelectedDate(sessions[0].date)}},[today,sessions,selectedDate]);
+ useEffect(()=>{
+  if(role==='student'&&nextStudentSession&&selectedDate===today&&!sessions.some(session=>session.date===selectedDate)){
+   setSelectedDate(nextStudentSession.date);
+  }else if(!selectedDate){
+   if(today)setSelectedDate(today);else if(sessions[0]?.date)setSelectedDate(sessions[0].date);
+  }
+ },[role,nextStudentSession?.id,nextStudentSession?.date,today,sessions,selectedDate]);
  const [layout,setLayout]=useState<'calendar'|'list'>('calendar');
  const [view,setView]=useState<'day'|'week'|'month'>('month');
  const selectedDateValue=selectedDate||sessions[0]?.date||'';
