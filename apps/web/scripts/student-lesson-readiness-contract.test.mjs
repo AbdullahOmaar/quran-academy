@@ -56,3 +56,11 @@ test('empty student calendar days can jump to a real upcoming session without ch
   assert.match(calendar, /showNextClassShortcut&&nextVisibleUpcomingSession/)
   assert.doesNotMatch(calendar, /insert\(|\.update\(|\.upsert\(/)
 })
+
+test('390px lesson visual suite asserts the planned student prep card and role isolation', async () => {
+  const visual = await read('./lesson-detail-visual.mjs')
+  assert.match(visual, /hasPrepCard:Boolean\(document\.querySelector\('\.student-lesson-prep-card'\)\)/)
+  assert.match(visual, /student planned lesson: lesson prep card\/link missing or raw error exposed/)
+  assert.match(visual, /student lesson prep card leaked into another role/)
+  assert.match(visual, /planned-only lesson prep card leaked into a non-planned session/)
+})
