@@ -66,7 +66,7 @@ test('live production checks require exact commit and fail-closed authenticated 
 test('pricing and Bottom Sheet constraints remain intact', () => {
   includesAll(app, ["if(!adminTimezone)"], 'admin cannot schedule against an unloaded academy timezone');
   includesAll(publicSite, ['loadAcademyPlans(true)'], 'public dynamic pricing');
-  includesAll(plans, ['loadAcademyPlans()', 'saveAcademyPlan', 'if(demo)return', 'قيد التحديث', 'تعذر حفظ الباقة حاليًا'], 'admin pricing');
+  includesAll(plans, ['loadAcademyPlans()', 'saveAcademyPlan', 'if(demo)return', 'Plan management coming soon', 'feature-coming-soon', 'تعذر حفظ الباقة حاليًا', 'new Intl.NumberFormat(locale()'], 'admin pricing');
   includesAll(app, ["function isLocalDemoUser(user:User|null|undefined):boolean", "!user.authUserId", "<PlansAdmin people={people} demo={isLocalDemoUser(user)}/>"] , 'only local fixture identities use presentation-only plan mode');
   assert.ok(!app.includes("<PlansAdmin people={people} demo={user.email.endsWith('@ward.demo')}/>") , 'authenticated Supabase demo accounts must retain real admin plan editing');
   includesAll(bottomSheet, ['overflow-y:auto', 'overscroll-behavior:contain', 'calc(var(--wird-bottom-nav-height) + 2px)', 'body:has(details.form-disclosure[open][data-os223-presentation="sheet"]) .mobile-bottom-nav', 'z-index:2147483000!important'], 'Bottom Sheet contract');
