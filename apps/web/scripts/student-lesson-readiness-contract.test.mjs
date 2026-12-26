@@ -61,7 +61,8 @@ test('390px visual suite checks readiness on its real student learning route, no
   assert.match(visual, /origin\+'\/student\/learning'/)
   assert.match(visual, /student learning page: completed lesson was incorrectly shown as upcoming/)
   assert.match(visual, /student learning page: planned lesson readiness card\/link\/geometry invalid/)
-  assert.match(visual, /a\[href\]\\\)\?\.getAttribute\('href'\)/)
+  assert.match(visual, /getAttribute\('href'\)/)
+  assert.match(visual, /\/student\?tab=calendar/)
 })
 
 test('live production QA includes this branch and explicitly keeps it UI-only/read-only', async () => {
