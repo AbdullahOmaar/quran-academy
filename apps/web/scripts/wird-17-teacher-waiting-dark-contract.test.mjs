@@ -59,6 +59,9 @@ test('WIRD-17/18 use explicit role-aware waiting states without inventing sessio
   assert.match(app, /ScheduleWaitingState role="teacher" context="next-class"/);
   assert.match(app, /ScheduleWaitingState role="student" context="next-class"/);
   assert.match(app, /ScheduleWaitingState role="student" context="classes"/);
+  assert.match(app, /const upcomingStudentSessions=getUpcomingSessions\(mySessions\)/);
+  assert.match(app, /!upcomingStudentSessions\.length&&<ScheduleWaitingState role="student" context="classes"\/>/);
+  assert.doesNotMatch(app, /!mySessions\.some\(s=>s\.status==='planned'\|\|s\.status==='active'\)/);
   assert.match(app, /ScheduleWaitingState role="student" context="postponement"/);
 });
 
