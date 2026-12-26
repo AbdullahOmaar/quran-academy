@@ -129,8 +129,8 @@ test('public plans stay dynamic and the admin editor uses an internally scrollin
  assert.doesNotMatch(plans,/plan-editor-page|plan-editor-disclosure/);
  assert.match(plans,/رمز ISO/);
  assert.match(plans,/set\('currency',e\.target\.value\.trim\(\)\.toUpperCase\(\)\)/);
- assert.match(plans,/style:'currency',currency:plan\.currency\|\|'EGP'/);
- assert.match(plans,/style:'currency',currency:p\.currency\|\|'EGP'/);
+ assert.ok(plans.includes("formatPlanPrice(plan.price,plan.currency||'EGP')"));
+ assert.ok(plans.includes("formatPlanPrice(p.price,p.currency||'EGP')"));
  assert.doesNotMatch(plans,/plan\.price\.toLocaleString\('ar-EG'\)\} ج\.م/);
  assert.match(plans,/isActive:draft\.isActive/);
  assert.match(plans,/checked=\{draft\.isActive\} onChange=/);
