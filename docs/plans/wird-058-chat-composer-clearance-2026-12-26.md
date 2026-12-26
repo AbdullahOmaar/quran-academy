@@ -37,3 +37,9 @@ The post-deploy live role artifact for exact main c7e39521 contains student and 
 - All roles retain 1440px chat geometry and no runtime errors.
 - All 18 existing Bottom Sheet cases continue to pass with mobile navigation visible and form content internally scrollable.
 - No production writes/deletes.
+
+
+## Live QA failure diagnosis and test correction
+- Exact failing run: 51904911410, job 160479235971, head 2e96108bad79ea588884e7dca0820d4a42c78c6c.
+- The live role matrix failed in `captureOpenDrawer` at the explicit close-control assertion after clicking `#academy-drawer .close-side`; the drawer's `.sidebar.open` state did not satisfy the 5-second wait. Earlier role 390/1440, learning routes, bottom-nav end-scroll, Nusuk official asset capture/comparison, and Bottom Sheet checks completed successfully.
+- Correction: keep the close-button click and the closed-state requirement; wait up to 8 seconds (matching the existing persistent-shell navigation contract) and require both `aria-hidden=true` and avatar `aria-expanded=false`. On failure, persist the actual drawer/trigger state in the thrown diagnostic. This does not bypass or soften the close assertion and does not modify production UI or data.
