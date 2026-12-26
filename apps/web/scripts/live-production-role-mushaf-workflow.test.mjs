@@ -365,3 +365,20 @@ test('post-#394 live evidence closeout is UI/UX-only and preserves exact read-on
  assert.ok(lines.some(line=>line.includes(branch) && line.includes('wird_quick_access=true')),'quick access owner-blocker capture must run post-merge');
  assert.ok(workflow.includes("steps.batch_mode.outputs.ui_ux_only != 'true'"));
 });
+
+test('student homework follow-through runs read-only live QA before and after deployment', () => {
+ const branch='feat/student-homework-followthrough-2026-12-27';
+ const lines=workflow.split(String.fromCharCode(10));
+ const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+ const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='));
+ assert.ok(trigger?.includes(branch),'exact PR branch must trigger live QA');
+ assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'production writes must remain excluded');
+ assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR must be classified UI/UX-only');
+ assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must identify the merged PR');
+ const cases=lines.map((line,index)=>({line,index})).filter(item=>item.line.includes('case "$merged_pr_head_ref" in'));
+ const uiUxCase=cases[0];
+ assert.ok(uiUxCase && lines[uiUxCase.index+1].includes('"'+branch+'"') && lines[uiUxCase.index+2].includes('ui_ux_only=true'),'merged batch must remain UI/UX-only');
+ assert.ok(workflow.includes("steps.batch_mode.outputs.ui_ux_only != 'true'"));
+});

@@ -25,8 +25,11 @@ test('homework is queried for the current student and filtered again before disp
   const loader = await read('../src/lib/sync-learning.ts')
   const card = await read('../src/StudentLessonPrepCard.tsx')
   assert.match(card, /loadLearningHomework\(studentId\)/)
-  assert.match(card, /item\.studentId === studentId/)
-  assert.match(card, /!\['completed', 'cancelled', 'reviewed'\]\.includes\(item\.status\)/)
+  const inbox = await read('../src/lib/homework-inbox.mjs')
+  assert.match(card, /selectStudentLessonHomework\(homeworkRows, studentId\)/)
+  assert.match(inbox, /item\?\.studentId === studentId/)
+  assert.match(inbox, /needs_revision: 0, overdue: 1, assigned: 2, submitted: 3/)
+  assert.match(inbox, /\.filter\(item => homeworkLifecycleState\(item\) === 'reviewed'\)/)
   assert.match(loader, /export async function loadLearningHomework\(studentId\?:string\)/)
   assert.match(loader, /studentId\?assignmentsQuery\.eq\('student_id',studentId\)/)
   assert.match(loader, /await waitForAcademyAuthSession\(\)/)
@@ -35,6 +38,9 @@ test('homework is queried for the current student and filtered again before disp
   assert.match(card, /homework\.title/)
   assert.match(card, /homework\.instructions/)
   assert.match(card, /موعد التسليم/)
+  assert.match(card, /latestStudentVisibleFeedback\(homework\)/)
+  assert.match(card, /\/student\/learning\?assignment=/)
+  assert.match(card, /homeworkStateLabel\(homeworkState\)/)
 })
 
 test('review priorities reuse the evidence-ranked top two and current student assessment boundary', async () => {

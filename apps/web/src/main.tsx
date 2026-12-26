@@ -16,7 +16,7 @@ class AppErrorBoundary extends Component<{children:ReactNode},{error:Error|null}
       <section style={{width:'min(560px,100%)',padding:28,border:'1px solid #e5e8e1',borderRadius:18,background:'#fff',textAlign:'center',boxShadow:'0 16px 48px #172b2414'}}>
         <h1 style={{margin:'0 0 12px'}}>وِرد أكاديمي</h1>
         <h2 style={{fontSize:20}}>حصل خطأ أثناء تحميل الصفحة</h2>
-        <p style={{lineHeight:1.8,color:'#66736c'}}>لم تختفِ الصفحة بصمت. أعد تحميلها، وإذا استمرت المشكلة أرسل تفاصيل الخطأ للدعم.</p>
+        <p style={{lineHeight:1.8,color:'#66736c'}}>أعد تحميل الصفحة، وإذا استمرت المشكلة تواصل مع الدعم.</p>
         <details style={{textAlign:'right',margin:'18px 0',fontSize:12,color:'#8a4c37'}}><summary>تفاصيل تقنية</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{this.state.error.message}</pre></details>
         <button onClick={()=>window.location.reload()} style={{border:0,borderRadius:10,padding:'12px 24px',background:'#174f43',color:'#fff',fontSize:15,cursor:'pointer'}}>إعادة تحميل الصفحة</button>
       </section>

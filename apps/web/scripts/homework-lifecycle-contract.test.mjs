@@ -8,6 +8,7 @@ const liveFilled = readFileSync(new URL('live-filled-demo-390.mjs', import.meta.
 const liveClass = readFileSync(new URL('live-real-class-390.mjs', import.meta.url), 'utf8')
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/components/NotificationPopover.tsx', import.meta.url), 'utf8')
 const migration = readFileSync(new URL('../../../supabase/migrations/20261216010000_os217_219_homework_lifecycle.sql', import.meta.url), 'utf8')
+const inbox = readFileSync(new URL('../src/lib/homework-inbox.mjs', import.meta.url), 'utf8')
 
 test('homework overdue and late state are server-derived in the academy timezone', () => {
   assert.ok(sync.includes("from('homework_assignments_with_state')"))
@@ -75,4 +76,14 @@ test('administrator has read-only homework access; no parent or external notific
   assert.ok(!migration.toLowerCase().includes('send email'))
   assert.ok(!migration.toLowerCase().includes('push notification'))
   assert.ok(!migration.includes('guardian'))
+})
+
+test('teacher queue prioritizes submitted work and summary counts only the role-scoped queue', () => {
+  assert.ok(page.includes('const mine=useMemo(()=>homework.filter(h=>user.role===\'admin\'||(user.role===\'teacher\'?h.teacherId===user.id:h.studentId===user.id)),[homework,user])'))
+  assert.ok(page.includes('sortTeacherHomework(mine)'))
+  assert.ok(page.includes('summarizeTeacherHomework(teacherQueue)'))
+  assert.ok(page.includes('displayedHomework.map(item=>'))
+  assert.ok(page.includes('homework-status-summary'))
+  assert.ok(inbox.includes("const priority = { submitted: 0, needs_revision: 1, overdue: 2, assigned: 3, reviewed: 4 }"))
+  assert.ok(inbox.includes("const summary = { assigned: 0, overdue: 0, submitted: 0, needs_revision: 0, reviewed: 0 }"))
 })
