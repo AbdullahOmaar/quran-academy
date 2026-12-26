@@ -9,7 +9,11 @@ const sheetLayoutStyles = readFileSync(new URL('../src/bottom-sheet-standard.css
 const sheetStandard = readFileSync(new URL('../src/bottom-sheet-standard.css', import.meta.url), 'utf8')
 
 test('teacher chooses a real page word, persists it, then broadcasts the same stable Quran.ws word key', () => {
-  assert.ok(reader.includes("role: 'teacher' | 'student' | 'admin'"))
+  assert.match(reader, /import type \{ SessionRecord, User \} from '\.\/lib\/academy-model'/)
+  assert.match(reader, /const \{ id: studentId, role \} = user/)
+  assert.match(reader, /role === 'teacher'/)
+  assert.match(reader, /role === 'admin'/)
+  assert.match(reader, /role === 'student'/)
   assert.match(reader, /const wordId = `hafs:\$\{key\}`/)
   assert.match(reader, /await saveMushafPositionCheckpoint/)
   assert.match(reader, /await broadcastAcademyQuranPosition\(position\)/)
