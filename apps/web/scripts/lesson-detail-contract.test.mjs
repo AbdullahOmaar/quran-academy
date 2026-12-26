@@ -209,6 +209,21 @@ test('lesson target changes clear pending feedback and quick access remains thre
  assert.match(scenario,/\['الطالب','المعلم','الأدمن'\]/);
 });
 
+test('recitation requires an explicit result, passage and teacher note and clears every draft on target change',()=>{
+ const start=app.indexOf('function TeacherQuickActions(');
+ const end=app.indexOf('function TeacherPage(',start);
+ const actions=app.slice(start,end);
+ assert.ok(actions.includes("[result,setResult]=useState(''),[surah,setSurah]=useState(''),[range,setRange]=useState('')"),'result and passage must start blank rather than inventing a sample assessment');
+ assert.ok(actions.includes("&&result.trim()&&surah.trim()&&range.trim()&&note.trim()&&"),'saving requires an explicit result, passage and non-empty teacher note');
+ assert.ok(actions.includes("setType('تسميع حفظ');setResult('');setSurah('');setRange('');setNote('');setHomework('');setMemorization('');setTajweed('');setFluency('');setFocus('')"),'changing session/student must clear every unsaved recitation field');
+ assert.ok(actions.includes("ملاحظة المعلم (مطلوبة)"));
+ assert.ok(actions.includes("Teacher note (required)"));
+ assert.ok(actions.includes("placeholder={uiText('الواجب القادم (اختياري)','Next homework (optional)')}"),'homework remains optional');
+ assert.doesNotMatch(actions,/useState\('سورة الفاتحة'\)|useState\('الآيات 1 – 5'\)|useState\('جيد جدًا'\)/,'no sample passage or preselected result may be saved accidentally');
+ const scenario=readFileSync(new URL('./scenario-flow.mjs',import.meta.url),'utf8');
+ assert.match(scenario,/Recitation sheet requires explicit result, passage and note and resets drafts on student switch/);
+});
+
 test('live class scheduling reports form validation and auth state instead of a silent storage timeout',()=>{
  assert.match(liveClassProof,/form-error/);
  assert.match(liveClassProof,/Admin scheduling form rejected/);
