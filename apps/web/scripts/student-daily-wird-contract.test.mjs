@@ -46,7 +46,7 @@ test('review history is normalized and scoped by student identity', () => {
 test('home card is wired to student assessments and local-only explicit acknowledgement', async () => {
   const app = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8')
   const card = await readFile(new URL('../src/W.tsx', import.meta.url), 'utf8')
-  assert.match(app, /<W entries=\{myWirdEntries\} assessments=\{myAssessments\} studentId=\{user\.id\}/)
+  assert.match(app, /<W key=\{user\.id\} entries=\{myWirdEntries\} assessments=\{myAssessments\} studentId=\{user\.id\}/)
   assert.match(card, /selectLatestAssignedHomework/)
   assert.match(card, /localStorage\.setItem/)
   assert.match(card, /onClick=\{markReviewed\}/)
