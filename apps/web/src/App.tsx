@@ -62,7 +62,6 @@ function uiText(ar:string,en:string){return readLanguage()==='en'?en:ar}
 const safeClassTitle=(t?:string)=>safeSessionText(t,uiText('حصة بدون عنوان','Untitled class'));
 function displayAccountName(user:User){return readLanguage()==='en'&&user.role==='admin'&&user.name==='مدير الأكاديمية'?'Academy Admin':user.name}
 
-// A seeded local identity is display-only demo context; cloud authorization still requires Supabase auth.
 function isLocalDemoUser(user:User|null|undefined):boolean{return Boolean(user&&!user.authUserId&&typeof user.email==='string'&&user.email.toLowerCase().endsWith('@ward.demo' )&&['student','teacher','admin'].includes(user.role))}
 
 function useAcademyLanguage(){
@@ -594,7 +593,7 @@ function StudentPage({user,sessions,academyTimezone,assessments,teacherReviews,s
  <header className="compact-heading"><div><span className="eyebrow">{uiText('مساحة الطالب','Student space')}</span><h1>{uiText('أهلًا','Welcome')} {user.name.split(' ')[0]}</h1><p>{uiText('ملخص رحلتك التعليمية.','Your learning journey.')}</p></div></header>
  <WirdRoleHero role="student"/>
  <section className="compact-card compact-focus"><div className="compact-card-head"><h2>{uiText('الحصة القادمة','Next class')}</h2><button className="plain-link" onClick={()=>setTab('calendar')}>{uiText('التقويم','Calendar')}</button></div>{nextSession?<div className="compact-focus-line"><b>{safeClassTitle(nextSession.title)}</b><span>{sessionDateLabel(nextSession.date)} · {formatTime(nextSession.time)}</span><SessionCountdown session={nextSession}/><div className="compact-session-actions"><Link className="compact-join" to={`/student/session/${nextSession.id}`}>{uiText('تفاصيل الحصة','Class details')}</Link><MeetingJoinControl session={nextSession} role="student"/></div></div>:<ScheduleWaitingState role="student" context="next-class"/>}{myAssessments[0]&&<p className="compact-feedback"><b>{uiText('آخر تقييم:','Latest assessment:')}</b> {assessmentResultLabel(myAssessments[0].score)} · {myAssessments[0].note}</p>}</section>
- <W entries={myWirdEntries}/>
+ <W key={user.id} entries={myWirdEntries} assessments={myAssessments} studentId={user.id} academyTimezone={academyTimezone}/>
  <div className="compact-stats"><article><small>{uiText('الحصص القادمة','Upcoming classes')}</small><b>{formatLocaleDigits(upcomingStudentSessions.length)}</b></article><article><small>{uiText('الحضور','Attendance')}</small><b><NumericValue>{formatLocaleDigits(attendanceRate)}٪</NumericValue></b></article><article><small>{uiText('الأوراد','Wird entries')}</small><b>{formatLocaleDigits(myWirdEntries.length)}</b></article></div>
  <div className="overview-dashboard-grid"><article className="overview-dashboard-card"><small>{uiText('الحصص المكتملة','Completed classes')}</small><b>{formatLocaleDigits(completedSessions.length)}</b><span>{uiText('من','of')} {formatLocaleDigits(mySessions.length)} {uiText('حصة مسجلة','registered classes')}</span></article><article className="overview-dashboard-card"><small>{uiText('التقييمات','Assessments')}</small><b>{formatLocaleDigits(myAssessments.length)}</b><span>{myAssessments[0]?uiText('آخر تقييم: ','Latest assessment: ')+assessmentResultLabel(myAssessments[0].score):uiText('لم يسجل تقييم بعد','No assessment recorded yet')}</span></article></div>
  <section className="compact-card achievement-section" aria-labelledby="student-achievements-title"><div className="compact-card-head"><h2 id="student-achievements-title">{uiText('إنجازاتك وشاراتك','Your achievements and badges')}</h2><span className="achievement-count">{formatLocaleDigits(achievements.filter(item=>item.earned).length)} / {formatLocaleDigits(achievements.length)}</span></div><div className="achievement-grid">{achievements.map(item=><article key={item.id} className={`achievement-card ${item.earned?'earned':'locked'}`} aria-label={item.title+' · '+(item.earned?uiText('مكتسب','Earned'):uiText('لم يكتسب بعد','Not earned yet'))}><span className="achievement-icon"><Award size={18}/></span><div><b>{item.title}</b><small>{item.detail}</small></div><span className="achievement-state">{item.earned?uiText('مكتسبة','Earned'):uiText('مستمرة','In progress')}</span></article>)}</div></section>
@@ -675,7 +674,7 @@ function CalendarView({sessions,role,academyTimezone:academyTimezoneProp}:{sessi
  const academyTimezone=academyTimezoneProp||sessions.find(s=>s.academyTimezone)?.academyTimezone;
  const today=academyTodayKey(academyTimezone);
  const [selectedDate,setSelectedDate]=useState(today||sessions[0]?.date||'');
- useEffect(()=>{if(!selectedDate){if(today)setSelectedDate(today);else if(sessions[0]?.date)setSelectedDate(sessions[0].date)}},[today,sessions,selectedDate]);
+ useEffect(()=>{if(!selectedDate){if(today)setSelectedDate(today);else if(sessions[0]?.date)setSelectedDate(sessions[0].date)}},[today,sessions,selectedDate])
  const [layout,setLayout]=useState<'calendar'|'list'>('calendar');
  const [view,setView]=useState<'day'|'week'|'month'>('month');
  const selectedDateValue=selectedDate||sessions[0]?.date||'';
