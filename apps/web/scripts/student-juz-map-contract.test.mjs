@@ -90,7 +90,7 @@ test('runtime mapper rejects malformed and reversed passages before mapping', as
 
 test('student assessment query carries linked approval, riwayah and passage range under existing student scope', async () => {
   const sync = await read('../src/lib/sync.tsx')
-  const progress = await read('../supabase/migrations/20261217130000_wird_025_027_learning_progress.sql')
+  const progress = await read('../../supabase/migrations/20261217130000_wird_025_027_learning_progress.sql')
   assert.match(sync, /memorization_score,learning_records!inner\(riwayah_code,surah_from,ayah_from,surah_to,ayah_to,approval_status\)/)
   assert.match(sync, /if\(studentId\)query=query\.eq\('student_id',studentId\)/)
   assert.match(sync, /approvalStatus:record\?\.approval_status/)
