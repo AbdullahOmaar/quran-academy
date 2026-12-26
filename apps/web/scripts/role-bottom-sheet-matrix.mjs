@@ -237,17 +237,16 @@ for(const viewport of viewports){
     }else{
       const demoMetrics=await plansRoot.evaluate(root=>{
        const cards=[...root.querySelectorAll('.plan-card')];
-       const prices=cards.map(card=>card.querySelector('.plan-price')?.textContent?.trim()||'');
-       const editActions=cards.flatMap(card=>[...card.querySelectorAll('button')]).filter(button=>/تعديل الباقة|Edit plan/i.test(button.textContent||'')).length;
+       const comingSoon=root.querySelector('.plan-coming-soon .feature-coming-soon')?.textContent?.trim()||'';
+       const editActions=[...root.querySelectorAll('button')].filter(button=>/تعديل الباقة|Edit plan/i.test(button.textContent||'')).length;
        const createActionVisible=[...root.querySelectorAll('.plans-heading button')].some(button=>{const r=button.getBoundingClientRect(),s=getComputedStyle(button);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'});
-       return {cards:cards.length,prices,editActions,createActionVisible};
+       return {cards:cards.length,comingSoon,comingSoonVisible:Boolean(comingSoon),editActions,createActionVisible};
       });
-      if(!demoMetrics.cards||demoMetrics.prices.length!==demoMetrics.cards||
-         demoMetrics.prices.some(price=>!/قيد التحديث|updating/i.test(price))||demoMetrics.editActions!==0||demoMetrics.createActionVisible)
-        throw new Error('Local demo fixture must keep admin pricing presentation-only and must not expose edit actions: '+JSON.stringify(demoMetrics));
-      const filename='admin-plan-presentation-demo-'+viewport.name+'.png';
+      if(demoMetrics.cards!==0||!demoMetrics.comingSoonVisible||!/(قريبًا|Coming soon)/i.test(demoMetrics.comingSoon)||demoMetrics.editActions!==0||demoMetrics.createActionVisible)
+        throw new Error('Local demo fixture must show the designed Coming soon state without placeholder plan prices or edit actions: '+JSON.stringify(demoMetrics));
+      const filename='admin-plan-coming-soon-'+viewport.name+'.png';
       await page.screenshot({path:path.join(out,filename),fullPage:false});
-      evidence.push({role:'admin',route:'/admin?tab=plans',title:'Admin plan presentation only (demo fixture; no edit proof)',authentication:'BLOCKED-OWNER',demoPresentationOnly:true,viewport:viewport.name,screenshot:filename,...demoMetrics});
+      evidence.push({role:'admin',route:'/admin?tab=plans',title:'Admin plan Coming soon state (demo fixture; no edit proof)',authentication:'BLOCKED-OWNER',demoPresentationOnly:true,viewport:viewport.name,screenshot:filename,...demoMetrics});
     }
   }
   if(role.key==='teacher'){

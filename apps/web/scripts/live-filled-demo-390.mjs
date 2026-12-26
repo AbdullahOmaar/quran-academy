@@ -231,7 +231,7 @@ async function verifyAdminPlans(identity){
  });
  await root.locator('.plan-grid').waitFor({state:'visible'});
  await page.waitForFunction(()=>{const grid=document.querySelector('.plans-admin .plan-grid');return Boolean(grid&&!grid.innerText.includes('جارٍ تحميل'))});
- const demoNote=await root.getByText(/الأسعار قيد التحديث|prices are being updated/i).count();
+ const demoNote=await root.getByText(/وضع العرض لا يعرض باقات أو أسعارًا فعلية|Demo mode does not show real plans or prices/i).count();
  const cards=root.locator('.plan-card');
  const count=await cards.count();
  const plans=await cards.evaluateAll(nodes=>nodes.map(node=>({
@@ -241,7 +241,7 @@ async function verifyAdminPlans(identity){
  })));
  if(identity?.demo||demoNote){
   await page.screenshot({path:path.join(out,'admin-plans-demo-mode-390.png'),fullPage:true});
-  return {status:'demo_mode_presentation_only',count,plans,note:'Presentation-only prices are not accepted as admin-managed pricing proof.'};
+  return {status:'demo_mode_presentation_only',count,plans,note:'Designed Coming soon state; no placeholder plans or prices are accepted as admin-managed pricing proof.'};
  }
  if(!count)throw new Error('Admin pricing has no persisted plan to round-trip through the authenticated editor.');
  if(plans.some(plan=>!plan.name||!plan.price||/قيد التحديث|updating/i.test(plan.price)))

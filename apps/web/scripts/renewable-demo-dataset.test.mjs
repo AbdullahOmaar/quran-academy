@@ -39,8 +39,10 @@ test('local demo has postponement, notifications, six chat threads and does not 
  assert.ok(loop.includes("setConnection('UNAVAILABLE')"),'fixture must not claim realtime Mushaf sync')
 })
 test('demo package names/descriptions do not invent or publish prices',()=>{
- assert.ok(plans.includes('presentationPlans'))
- assert.ok(plans.includes("demo?'قيد التحديث'"))
+ assert.ok(!plans.includes('presentationPlans'))
+ assert.ok(plans.includes('setPlans([])'))
+ assert.ok(plans.includes('Plan management coming soon'))
+ assert.ok(plans.includes('feature-coming-soon'))
  assert.ok(plans.includes('if(demo)return'))
  assert.ok(app.includes('function isLocalDemoUser(user:User|null|undefined):boolean'))
  assert.ok(app.includes('!user.authUserId'))

@@ -53,7 +53,9 @@ test('funnel metrics are aggregate-only and disabled unless owner enables them',
  assert.match(migration,/public_home_daily_events/);
  assert.match(migration,/event_count bigint/);
  assert.doesNotMatch(migration,/visitor_id|session_id|ip_address|user_agent/i);
- assert.match(funnel,/القياس متوقف افتراضيًا/);
+ assert.match(funnel,/القياس قريبًا/);
+ assert.match(funnel,/Coming soon/);
+ assert.match(funnel,/No events will be collected until the owner approves activation/);
  assert.match(app,/recordPublicHomeEvent\('home_view'\)/);
 });
 
@@ -72,7 +74,7 @@ test('demo-only role sessions never masquerade as authenticated inquiry or repor
  assert.match(app,/<PlacementRequestsAdmin demoSession=\{isLocalDemoUser\(user\)\}\/?>/);
  assert.match(inquiries,/function PlacementRequestsAdmin\(\{demoSession\}:\{demoSession:boolean\}\)/);
  assert.match(inquiries,/if\(demoSession\)\{setRows\(\[\]\);setError\(''\);setLoading\(false\);return\}/);
- assert.match(inquiries,/طلبات التواصل الحقيقية تظهر عند الدخول بحساب إدارة موثّق/);
+ assert.match(inquiries,/Real requests appear after signing in with a verified admin account/);
  assert.match(app,/function AdminReports\([^]*demoSession:boolean\}\)/);
  assert.match(app,/const cloudMode=isAcademyAuthConfigured\(\)&&!demoSession/);
  assert.match(app,/<AdminReports[^>]+demoSession=\{isLocalDemoUser\(user\)\}/);
@@ -80,11 +82,12 @@ test('demo-only role sessions never masquerade as authenticated inquiry or repor
 });
 
 test('admin inquiry failure never masquerades as a successfully empty request list',()=>{
- assert.match(inquiries,/catch\{setError\('تعذّر تحميل طلبات التواصل وتحديد المستوى حاليًا\. حاول مجددًا\.'\)\}/);
+ assert.match(inquiries,/catch\{setError\(tx\(/);
+ assert.match(inquiries,/Placement requests are currently unavailable\. Please try again\./);
  assert.match(inquiries,/error\?<div className="panel public-inquiry-load-error">/);
- assert.match(inquiries,/\/div>:loading\?<p role="status">جارٍ تحميل الطلبات…<\/p>:rows\.length===0\?/);
+ assert.match(inquiries,/\/div>:loading\?<p role="status">\{tx\('جارٍ تحميل الطلبات…','Loading requests…'\)\}<\/p>:rows\.length===0\?/);
  assert.match(inquiries,/<p className="form-error" role="alert">\{error\}<\/p>/);
- assert.match(inquiries,/إعادة المحاولة/);
+ assert.match(inquiries,/Try again/);
  assert.match(inquiries,/onClick=\{\(\)=>void refresh\(\)\}/);
  assert.doesNotMatch(inquiries,/!error&&rows\.length===0/);
 });
