@@ -13,8 +13,7 @@ type Props = MonthlyRecap
 
 const ar = (arabic: string, english: string) => document.documentElement.lang === 'en' ? english : arabic
 const numberLabel = (value: number) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-US' : 'ar-EG', { maximumFractionDigits: 1 }).format(value)
-const xmlEntities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }
-const xml = (value: string) => value.replace(/[&<>"']/g, char => xmlEntities[char] || char)
+const xml = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;')
 
 function monthLabel(monthKey: string): string {
   const date = new Date(monthKey + '-01T12:00:00.000Z')
