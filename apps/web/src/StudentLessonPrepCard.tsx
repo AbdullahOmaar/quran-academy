@@ -67,35 +67,35 @@ export default function StudentLessonPrepCard({ studentId, authenticated, assess
     return () => { active = false }
   }, [studentId, authenticated, retryKey])
 
-  return <section className="lesson-detail-card student-lesson-prep-card" aria-labelledby="student-lesson-prep-title">
-    <div className="student-lesson-prep-heading">
+  return <section className="lesson-detail-card" aria-labelledby="student-lesson-prep-title" style={{display:'grid',gap:13,minWidth:0}}>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}>
       <div>
         <span className="eyebrow">{tr('قبل الحصة القادمة', 'Before your next lesson')}</span>
-        <h2 id="student-lesson-prep-title">{tr('استعد لحصتك', 'Get ready for your lesson')}</h2>
+        <h2 id="student-lesson-prep-title" style={{margin:'4px 0 0',fontSize:17,lineHeight:1.4}}>{tr('استعد لحصتك', 'Get ready for your lesson')}</h2>
       </div>
-      <BookOpen size={21} aria-hidden="true"/>
+      <BookOpen size={21} aria-hidden="true" style={{flex:'0 0 auto',color:'var(--accent,#0c716c)'}}/>
     </div>
-    {homework ? <div className="student-lesson-prep-homework">
+    {homework ? <div style={{display:'grid',gap:7,minWidth:0,padding:12,border:'1px solid var(--line,#dfe7e1)',borderRadius:12,background:'var(--surface-soft,#f5f7f3)'}}>
       <b>{tr('واجب آخر تقييم', 'Latest teacher assignment')}</b>
-      <p>{homework.homework}</p>
-      {homework.sessionTitle && <small>{homework.sessionTitle}</small>}
+      <p style={{margin:0,lineHeight:1.8,overflowWrap:'anywhere'}}>{homework.homework}</p>
+      {homework.sessionTitle && <small style={{color:'var(--muted,#748078)',fontSize:11,lineHeight:1.7}}>{homework.sessionTitle}</small>}
     </div> : <p className="form-hint">{tr('لا يوجد واجب جديد مسجل في آخر تقييم.', 'No new homework is recorded in the latest assessment.')}</p>}
-    <div className="student-lesson-prep-focus">
+    <div style={{display:'grid',gap:9,minWidth:0}}>
       <b>{tr('نقطتان للمراجعة', 'Two things to review')}</b>
       {status === 'loading' && <p className="form-hint" role="status">{tr('جارٍ تجهيز نقاط المراجعة…', 'Preparing your review focus…')}</p>}
       {status === 'unavailable' && <p className="form-hint" role="status">{tr('متابعة نقاط المراجعة ستتوفر قريبًا لهذا الحساب.', 'Review focus will be available soon for this account.')}</p>}
-      {status === 'error' && <div className="student-lesson-prep-unavailable" role="status">
+      {status === 'error' && <div role="status" style={{display:'grid',gap:8,justifyItems:'start'}}>
         <p className="form-hint">{tr('نقاط المراجعة غير متاحة الآن. لم يتغير أي سجل.', 'Review focus is unavailable right now. No records were changed.')}</p>
         <button type="button" className="btn outline small" onClick={() => setRetryKey(value => value + 1)}><RefreshCw size={14}/>{tr('إعادة المحاولة', 'Retry')}</button>
       </div>}
-      {status === 'ready' && focus.length > 0 && <div className="student-lesson-prep-focus-list">
-        {focus.map((item, index) => <article key={item.key}>
-          <div className="student-lesson-prep-focus-title">
+      {status === 'ready' && focus.length > 0 && <div style={{display:'grid',gap:8,minWidth:0}}>
+        {focus.map((item, index) => <article key={item.key} style={{display:'grid',gap:7,minWidth:0,padding:12,border:'1px solid var(--line,#dfe7e1)',borderRadius:12,background:'var(--surface-soft,#f5f7f3)'}}>
+          <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}>
             <b>{digits(index + 1, english)}. {labels[item.category]?.[english ? 'en' : 'ar'] || tr('أخرى', 'Other')}</b>
             <small>{digits(item.occurrences, english)} {tr('مواضع مسجلة', 'recorded entries')} · {digits(item.repeats, english)} {tr('مرات تكرار', 'repetitions')}</small>
           </div>
-          {item.correctionPlan && <p>{item.correctionPlan}</p>}
-          {item.passages.length > 0 && <small>{item.passages.filter(passage => passage.surahId !== null && passage.ayahNumber !== null).map(passage =>
+          {item.correctionPlan && <p style={{margin:0,lineHeight:1.8,overflowWrap:'anywhere'}}>{item.correctionPlan}</p>}
+          {item.passages.length > 0 && <small style={{color:'var(--muted,#748078)',fontSize:11,lineHeight:1.7}}>{item.passages.filter(passage => passage.surahId !== null && passage.ayahNumber !== null).map(passage =>
             tr('سورة ', 'Surah ') + digits(passage.surahId as number, english) + ' · ' +
             tr('آية ', 'Ayah ') + digits(passage.ayahNumber as number, english)
           ).join('، ')}</small>}
@@ -103,6 +103,6 @@ export default function StudentLessonPrepCard({ studentId, authenticated, assess
       </div>}
       {status === 'ready' && focus.length === 0 && <p className="form-hint">{tr('لا توجد أخطاء متكررة مسجلة تحتاج تركيزًا إضافيًا حتى الآن.', 'No recurring issues have been recorded for extra focus yet.')}</p>}
     </div>
-    <Link className="session-control-btn student-lesson-prep-link" to="/student/learning">{tr('افتح خطة التعلّم', 'Open learning plan')}</Link>
+    <Link className="session-control-btn" to="/student/learning">{tr('افتح خطة التعلّم', 'Open learning plan')}</Link>
   </section>
 }
