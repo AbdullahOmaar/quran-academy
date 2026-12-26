@@ -1,3 +1,4 @@
+import { academyDateKey } from './timezone'
 import type { LearningAssessment, LearningAssessmentError, LearningPlanDay, StudentLearningPlan } from './sync'
 
 export type StudentLearningInsights = {
@@ -26,6 +27,7 @@ export function deriveStudentLearningInsights(input: {
   days: LearningPlanDay[]
   assessments: LearningAssessment[]
   errors: LearningAssessmentError[]
+  academyTimezone: string
 }): StudentLearningInsights {
   const { studentId, todayKey } = input
   const studentPlans = input.plans.filter(plan => plan.studentId === studentId)
@@ -44,7 +46,7 @@ export function deriveStudentLearningInsights(input: {
   }
   const monthPrefix = todayKey.slice(0, 7)
   const monthDays = days.filter(day => day.planDate.startsWith(monthPrefix))
-  const monthAssessments = assessments.filter(item => item.createdAt.slice(0, 7) === monthPrefix)
+  const monthAssessments = assessments.filter(item => { try { return academyDateKey(new Date(item.createdAt), input.academyTimezone).startsWith(monthPrefix) } catch { return false } })
   const scored = monthAssessments.filter(item => typeof item.overallScore === 'number' && Number.isFinite(item.overallScore))
   const grouped = new Map<string, StudentLearningInsights['focus'][number]>()
   for (const error of errors) {
@@ -74,7 +76,7 @@ export function deriveStudentLearningInsights(input: {
       completedAmount: monthDays.reduce((sum, day) => sum + day.completedAmount, 0),
       assessments: monthAssessments.length,
       averageScore: scored.length ? scored.reduce((sum, item) => sum + (item.overallScore as number), 0) / scored.length : null,
-      errors: errors.filter(item => item.createdAt.slice(0, 7) === monthPrefix).length,
+      errors: errors.filter(item => { try { return academyDateKey(new Date(item.createdAt), input.academyTimezone).startsWith(monthPrefix) } catch { return false } }).length,
     },
     focus,
     // The repository does not currently ship a verified ayah-to-juz mapping.
