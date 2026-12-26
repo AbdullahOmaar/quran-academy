@@ -90,3 +90,33 @@ test('WIRD-111 upload never returns a display URL before the profile path is per
  assert.match(upload,/if \(profileError\) throw new Error/);
  assert.match(upload,/if \(signedError \|\| !data\?\.signedUrl\) throw new Error/);
 });
+
+
+test('WIRD-11 avatar picker offers only the MIME formats accepted by private storage',()=>{
+ assert.match(app,/type="file" accept="image\\/jpeg,image\\/png,image\\/webp,image\\/avif" hidden onChange=\{saveProfilePhoto\}/);
+ assert.doesNotMatch(app,/type="file" accept="image\\/\*" hidden onChange=\{saveProfilePhoto\}/);
+});
+
+test('WIRD-11 cancellation and invalid files never invoke the upload helper',()=>{
+ const start=app.indexOf(' async function saveProfilePhoto(event:ChangeEvent<HTMLInputElement>){');
+ const end=app.indexOf('\n }',start);
+ const handler=app.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ const clear=handler.indexOf("event.currentTarget.value=''");
+ const cancel=handler.indexOf('if(!file)return');
+ const mimeGuard=handler.indexOf("!supportedTypes.includes(file.type)");
+ const sizeGuard=handler.indexOf('file.size<=0||file.size>3*1024*1024');
+ const upload=handler.indexOf("uploadAccountMedia('avatar',file)");
+ assert.ok(clear>=0&&cancel>clear&&mimeGuard>cancel&&sizeGuard>mimeGuard&&upload>sizeGuard);
+ assert.match(handler,/if\(!supportedTypes\.includes\(file\.type\)\)[\s\S]*?return/);
+ assert.match(handler,/if\(file\.size<=0\|\|file\.size>3\*1024\*1024\)[\s\S]*?return/);
+});
+
+test('WIRD-11 UI and storage helper enforce the same four image MIME types and 3 MiB ceiling',()=>{
+ for(const mime of ['image/jpeg','image/png','image/webp','image/avif']){
+  assert.ok(app.includes(mime),`Picker handler must accept ${mime}`);
+  assert.ok(sync.includes(mime),`Storage helper must accept ${mime}`);
+ }
+ assert.match(app,/file\.size<=0\|\|file\.size>3\*1024\*1024/);
+ assert.match(sync,/file\.size <= 0 \|\| file\.size > 3 \* 1024 \* 1024/);
+});
