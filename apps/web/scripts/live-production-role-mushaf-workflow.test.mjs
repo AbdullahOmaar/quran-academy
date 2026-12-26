@@ -294,3 +294,26 @@ test('post-#391 natural role-state batch is read-only and requires exact post-de
  assert.ok(lines.some(line=>line.includes('if [ "$merged_pr_head_ref" = "'+branch+'" ]; then wird_quick_access=true; fi')),'teacher waiting owner-blocker capture must run after merge');
  assert.ok(workflow.includes('Natural WIRD-14/WIRD-28 post-deploy audit was not enabled for this merged batch'));
 });
+
+
+test('post-#392 evidence closeout remains UI/UX-only before and after merge',()=>{
+ const branch='docs/post392-evidence-closeout-2026-12-26';
+ const lines=workflow.split(String.fromCharCode(10));
+ const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+ const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
+ assert.ok(trigger?.includes(branch),'PR workflow must trigger the exact evidence batch');
+ assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must be excluded from production-write opt-in');
+ assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR event must classify this branch UI/UX-only');
+ assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must classify the exact merged branch');
+ assert.ok(lines.some(line=>line.includes('if [ "$PR_HEAD_REF" = "'+branch+'" ]; then wird14_28_natural=true; fi')));
+ assert.ok(lines.some(line=>line.includes('if [ "$PR_HEAD_REF" = "'+branch+'" ]; then wird_quick_access=true; fi')));
+ const mergedProof=lines.findIndex((line,index)=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(index,index+8).some(candidate=>candidate.includes(branch))&&lines.slice(index,index+8).some(candidate=>candidate.includes('wird28_postdeploy=true')));
+ assert.ok(mergedProof>=0,'post-merge must enable read-only WIRD-22/WIRD-28 evidence');
+ assert.ok(lines.slice(mergedProof,mergedProof+8).some(line=>line.includes('wird22_readonly=true')));
+ assert.ok(lines.slice(mergedProof,mergedProof+8).some(line=>line.includes('wird28_postdeploy=true')));
+ assert.ok(lines.some(line=>line.includes('if [ "$merged_pr_head_ref" = "'+branch+'" ]; then wird14_28_natural=true; fi')));
+ assert.ok(lines.some(line=>line.includes('if [ "$merged_pr_head_ref" = "'+branch+'" ]; then wird_quick_access=true; fi')));
+ assert.ok(workflow.includes("steps.batch_mode.outputs.ui_ux_only != 'true'"));
+});
