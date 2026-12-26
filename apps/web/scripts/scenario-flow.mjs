@@ -414,6 +414,13 @@ try{
  });
  await check('Quick recitation stays disabled until all required assessment inputs are complete',async()=>{const button=page.locator('.quick-recitation .quick-save-btn');if(!(await button.isDisabled()))throw new Error('Quick recitation must remain disabled until all required passage, result, score and note fields are complete.');});
   await check('Recitation sheet requires explicit result, passage and note and resets drafts on student switch',async()=>{
+   await page.evaluate(()=>{
+    const rows=JSON.parse(localStorage.getItem('ward-attendance-v1')||'[]');
+    for(const [studentId,student] of [['s3','عمر خالد'],['s1','يوسف محمد']]){
+     if(!rows.some(row=>row.sessionId==='session-today-near'&&row.studentId===studentId))rows.push({id:'fixture-att-'+studentId,sessionId:'session-today-near',student,studentId,status:'present',markedAt:new Date().toISOString()});
+    }
+    localStorage.setItem('ward-attendance-v1',JSON.stringify(rows));
+   });
    await page.goto(origin+'/teacher/session/session-today-near',{waitUntil:'domcontentloaded'});
    await page.locator('.teacher-quick-actions').waitFor();
    const sheet=page.locator('.lesson-bottom-sheet').filter({hasText:'تسجيل نتيجة التسميع'});
