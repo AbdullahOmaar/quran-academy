@@ -142,16 +142,17 @@ try{
   await page.screenshot({path:path.join(out,'admin-notification-form-sheet-390.png'),fullPage:false});
   await page.goto('http://127.0.0.1:4173/admin?tab=plans',{waitUntil:'domcontentloaded'});
   await page.locator('.app-topbar .top-actions').waitFor({state:'visible'});
-  const planCards=page.locator('.plan-card');
-  await planCards.first().waitFor({state:'visible'});
+  const comingSoonState=page.locator('.plans-admin .plan-coming-soon');
+  await comingSoonState.waitFor({state:'visible'});
   const planPageMetrics=await page.locator('.plans-admin').evaluate(el=>{
     const nav=document.querySelector('.mobile-bottom-nav');
     const cards=[...el.querySelectorAll('.plan-card')];
+    const comingSoon=el.querySelector('.plan-coming-soon .feature-coming-soon')?.textContent?.trim()||'';
     const create=[...el.querySelectorAll('button')].find(button=>/باقة جديدة|New plan/.test(button.textContent||''));
-    return {cards:cards.length,prices:cards.map(card=>card.querySelector('.plan-price')?.textContent?.trim()||''),createActionVisible:Boolean(create),bottomNavDisplay:nav?getComputedStyle(nav).display:'missing'};
+    return {cards:cards.length,comingSoon,comingSoonVisible:Boolean(comingSoon),createActionVisible:Boolean(create),bottomNavDisplay:nav?getComputedStyle(nav).display:'missing'};
   });
-  if(planPageMetrics.cards!==2||planPageMetrics.prices.some(price=>price!=='قيد التحديث')||planPageMetrics.createActionVisible||planPageMetrics.bottomNavDisplay==='none')throw new Error('Demo package cards must remain read-only with deferred pricing and no create/publish action: '+JSON.stringify(planPageMetrics));
-  await page.screenshot({path:path.join(out,'admin-plan-cards-390.png'),fullPage:false});
+  if(planPageMetrics.cards!==0||!planPageMetrics.comingSoonVisible||!/(قريبًا|Coming soon)/i.test(planPageMetrics.comingSoon)||planPageMetrics.createActionVisible||planPageMetrics.bottomNavDisplay==='none')throw new Error('Demo package state must be a designed Coming soon state with no placeholder prices or create/publish action: '+JSON.stringify(planPageMetrics));
+  await page.screenshot({path:path.join(out,'admin-plan-coming-soon-390.png'),fullPage:false});
 
   if(errors.length)throw new Error('Bottom Sheet runtime errors: '+JSON.stringify(errors));
   const evidence={viewport:{width:390,height:844},profileGeometry,formGeometry,lessonGeometry,notificationGeometry,notificationMetrics,adminFormGeometry,adminFormMetrics,planPageMetrics,formScroll:overflow,bottomNavigationVisible:true,errors};
