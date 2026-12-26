@@ -18,7 +18,7 @@ export default function PlansAdmin({people,demo=false}:{people:Person[];demo?:bo
  const [plans,setPlans]=useState<AcademyPlan[]>([]),[subs,setSubs]=useState<Awaited<ReturnType<typeof loadAcademySubscriptions>>>([]);
  const [draft,setDraft]=useState<Omit<AcademyPlan,'id'>&{id?:string}>(blank()),[editing,setEditing]=useState(false),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState('');
  const [studentId,setStudentId]=useState(''),[planId,setPlanId]=useState('');
- const refresh=async()=>{setLoading(true);setError('');if(demo){setPlans([]);setSubs([]);setLoading(false);return}try{const [p,s]=await Promise.all([loadAcademyPlans(),loadAcademySubscriptions()]);setPlans(p);setSubs(s)}catch{setError('تعذر تحميل الباقات والاشتراكات حاليًا. حاول مجددًا.')}finally{setLoading(false)}};
+ const refresh=async()=>{setLoading(true);setError('');if(demo){setPlans([]);setSubs([]);setLoading(false);return}try{const [p,s]=await Promise.all([loadAcademyPlans(),loadAcademySubscriptions()]);setPlans(p);setSubs(s)}catch{setError(tx('تعذر تحميل الباقات والاشتراكات حاليًا. حاول مجددًا.','Could not load plans and subscriptions. Please try again.'))}finally{setLoading(false)}};
  useEffect(()=>{void refresh()},[demo]);
  const students=useMemo(()=>people.filter(p=>p.role==='طالب'&&p.active!==false),[people]);
  const set=(key:keyof typeof draft,value:any)=>setDraft(old=>({...old,[key]:value}));
