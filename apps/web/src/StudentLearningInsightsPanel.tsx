@@ -44,7 +44,6 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
   if (!insights) return <section style={panel} role="status"><h3 style={{ margin: 0 }}>{ar('ملخص رحلتك','Your learning summary')}</h3><p style={muted}>{ar('جارٍ انتظار توقيت الأكاديمية لعرض الورد وسلسلة الإنجاز بأمان.','Waiting for the academy timezone before showing your Wird and streak.')}</p></section>
   const unit = ({ ayah: ar('آية','ayahs'), page: ar('صفحة','pages'), juz: ar('جزء','juz'), minute: ar('دقيقة','minutes') } as Record<string,string>)[insights.today.unit] || ar('وحدة','units')
   const numberLabel = (value: number) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-US' : 'ar-EG', { maximumFractionDigits: 1 }).format(value)
-  const category = (value: string) => ({ forgetting: ar('نسيان','Forgetting'), tajweed: ar('تجويد','Tajweed'), articulation: ar('مخرج','Articulation'), pause: ar('وقف','Stopping'), other: ar('أخرى','Other') } as Record<string,string>)[value] || ar('أخرى','Other')
   return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}>
     <h3 style={{ margin: 0, fontSize: 17 }}>{ar('رحلتك مع الورد','Your Wird journey')}</h3>
     <StudentLessonPrepCard nextSession={nextSession} homework={nextHomework} focus={insights.focus} academyTimezone={academyTimezone!}/>
