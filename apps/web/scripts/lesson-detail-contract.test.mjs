@@ -200,7 +200,7 @@ test('lesson target changes clear pending feedback and quick access remains thre
  const start=app.indexOf('function TeacherQuickActions(');
  const end=app.indexOf('function TeacherPage(',start);
  const actions=app.slice(start,end);
- assert.match(actions,/setAttendancePending\(null\);setRecitationPending\(null\);setAttendanceFeedback\(null\);setRecitationFeedback\(null\)/);
+ for(const reset of ['setAttendancePending(null)','setRecitationPending(null)','setAttendanceFeedback(null)','setRecitationFeedback(null)'])assert.ok(actions.includes(reset),'target change must clear '+reset);
  assert.match(actions,/setAttendancePending\(pending\)/);
  assert.match(actions,/const canSaveRecitation=Boolean\(/);
  assert.match(actions,/سجّل الدخول بحساب أكاديمي حقيقي/);
@@ -261,8 +261,12 @@ test('live production proof runs authenticated evidence against the deployed bas
 });
 
 test('live lesson assessment reads the applied same-session scores without a second write',()=>{
- assert.equal((app.match(/useState\('سورة الفاتحة'\)/g)||[]).length,2);
- assert.doesNotMatch(app,/useState\('سورة البقرة'\)/);
+ const recitationStart=app.indexOf('function TeacherQuickActions(');
+ const recitationEnd=app.indexOf('function TeacherPage(',recitationStart);
+ const recitationActions=app.slice(recitationStart,recitationEnd);
+ assert.match(recitationActions,/\[surah,setSurah\]=useState\(''\),\[range,setRange\]=useState\(''\)/,'teacher passage fields must start blank');
+ assert.match(recitationActions,/setResult\(''\)/,'teacher result must start unselected');
+ assert.doesNotMatch(recitationActions,/useState\('سورة الفاتحة'\)|useState\('الآيات 1 – 5'\)|useState\('جيد جدًا'\)/,'teacher recitation must not carry sample values');
  assert.match(liveLessonAssessmentProof,/classProofPath/);
  assert.match(liveLessonAssessmentProof,/assessment\.sessionId!==session\.id/);
  assert.match(liveLessonAssessmentProof,/assessment\.operationId/);
