@@ -109,9 +109,7 @@ for(const role of ['student','teacher','admin']){
    }));
    if(facts.width>facts.viewport+2)failures.push(role+' '+phase.key+': horizontal overflow '+facts.width);
    if(!facts.title.trim())failures.push(role+' '+phase.key+': missing lesson title');
-   if(role==='student'&&phase.status==='planned'&&(!facts.hasPrepCard||!facts.hasPrepLink||facts.prepRawError))failures.push('student planned lesson: lesson prep card/link missing or raw error exposed: '+JSON.stringify({hasPrepCard:facts.hasPrepCard,hasPrepLink:facts.hasPrepLink,prepRawError:facts.prepRawError,prepText:facts.prepText}));
-   if(role==='student'&&phase.status!=='planned'&&facts.hasPrepCard)failures.push('student '+phase.key+': planned-only lesson prep card leaked into a non-planned session');
-   if(role!=='student'&&facts.hasPrepCard)failures.push(role+' '+phase.key+': student lesson prep card leaked into another role');
+   if(facts.hasPrepCard)failures.push(role+' '+phase.key+': student readiness card must stay on the student learning page, not session details');
    if(facts.hasMeetingUrl)failures.push(role+' '+phase.key+': meeting URL leaked into an anchor');
    if(!facts.hasHiddenState)failures.push(role+' '+phase.key+': meeting hidden state missing');
    if(phase.status==='active'&&!facts.status.includes('جارية'))failures.push(role+' '+phase.key+': active state missing');
@@ -161,6 +159,35 @@ for(const role of ['student','teacher','admin']){
    }else if(role!=='teacher'&&await page.getByRole('button',{name:/تسجيل خطأ تسميع|Record recitation error/}).count())
     throw new Error(role+' received teacher-only recitation-error entry controls.');
    console.log(JSON.stringify({role,phase:phase.key,...facts,file}));
+  }
+  if(role==='student'){
+   await page.goto(origin+'/student/learning',{waitUntil:'domcontentloaded'});
+   const prep=page.locator('.student-lesson-prep-card');
+   await prep.waitFor({state:'visible',timeout:10000});
+   const emptyFacts=await prep.evaluate(element=>({text:element.innerText,href:element.querySelector('a[href]')?.getAttribute('href')||'',width:document.documentElement.scrollWidth,viewport:innerWidth,raw:/PGRST|permission denied|undefined|TypeError:|ReferenceError:/i.test(element.innerText)}));
+   if(!/لا توجد حصة قادمة مسجلة حاليًا|No upcoming class is currently scheduled/.test(emptyFacts.text))
+    failures.push('student learning page: completed lesson was incorrectly shown as upcoming: '+JSON.stringify(emptyFacts));
+   if(emptyFacts.href!=='/student?tab=calendar'||emptyFacts.width>emptyFacts.viewport+2||emptyFacts.raw)
+    failures.push('student learning page: readiness empty state/link/geometry invalid: '+JSON.stringify(emptyFacts));
+   const emptyFile='student-learning-readiness-empty-390.png';
+   await page.screenshot({path:path.join(out,emptyFile),fullPage:true});
+   await page.evaluate(()=>{
+    const rows=JSON.parse(localStorage.getItem('ward-sessions-v1')||'[]');
+    const target=rows.find(row=>row.id==='session-001');
+    if(!target)throw new Error('session-001 fixture missing before readiness check');
+    target.status='planned';
+    localStorage.setItem('ward-sessions-v1',JSON.stringify(rows));
+    window.dispatchEvent(new CustomEvent('ward-local-state',{detail:{key:'ward-sessions-v1',value:rows}}));
+   });
+   await page.reload({waitUntil:'domcontentloaded'});
+   await prep.waitFor({state:'visible',timeout:10000});
+   await page.waitForFunction(()=>document.querySelector('.student-lesson-prep-card')?.innerText.includes('حفظ ومراجعة سورة البقرة'),null,{timeout:10000});
+   const plannedFacts=await prep.evaluate(element=>({text:element.innerText,href:element.querySelector('a[href]')?.getAttribute('href')||'',width:document.documentElement.scrollWidth,viewport:innerWidth,raw:/PGRST|permission denied|undefined|TypeError:|ReferenceError:/i.test(element.innerText)}));
+   if(plannedFacts.href!=='/student?tab=calendar'||plannedFacts.width>plannedFacts.viewport+2||plannedFacts.raw)
+    failures.push('student learning page: planned lesson readiness card/link/geometry invalid: '+JSON.stringify(plannedFacts));
+   const plannedFile='student-learning-readiness-planned-390.png';
+   await page.screenshot({path:path.join(out,plannedFile),fullPage:true});
+   console.log(JSON.stringify({role,learningReadiness:{emptyFacts,plannedFacts,emptyFile,plannedFile}}));
   }
  }catch(e){if(String(e.message||e).startsWith('BLOCKED-OWNER:'))console.warn(String(e.message||e));else failures.push(role+': '+e.message)}finally{await page.close()}
 }
