@@ -112,10 +112,16 @@ test('recitation-error editor always stays in the shared Bottom Sheet, including
  assert.match(main,/details\.dataset\.os223Presentation=form\.dataset\.os223ForceSheet\|\|controls\.length<7\?'sheet':'page'/);
 });
 
-test('authenticated live lesson proof waits for the exact teacher and student lesson title and records diagnostics',()=>{
- assert.match(liveClassProof,/waitForFunction\(expected=>\{const hero=document\.querySelector\('\.lesson-detail-hero'\)/);
+test('authenticated live lesson proof requires exact visible H1 titles for teacher and student',()=>{
+ assert.equal(liveClassProof.split("const heading=document.querySelector('.lesson-detail-hero h1');").length-1,2);
+ assert.equal(liveClassProof.split('normalize(raw)===expected&&!leaksInternalUuid').length-1,2);
+ assert.doesNotMatch(liveClassProof,/normalize\(hero\.innerText\)\.includes\(expected\)/);
  assert.match(liveClassProof,/Teacher cannot open the admin-scheduled class:/);
  assert.match(liveClassProof,/Student cannot open the admin-scheduled class:/);
+ const start=app.indexOf('function SessionDetailPage');
+ const end=app.indexOf('function SessionDetailRoute',start);
+ const page=app.slice(start,end);
+ assert.ok(page.includes("<h1>{safeSessionText(session.title,uiText('الحصة','Class'))}</h1>"),'all roles must render the sanitized customer-visible title');
 });
 test('live WIRD-026 verification waits for its lazy trigger and accepts the approved sheet or crowded-page presentation',()=>{
  assert.match(liveFilledProof,/errorTrigger\.waitFor\(\{state:'visible',timeout:15000\}\)/);

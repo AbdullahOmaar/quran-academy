@@ -18,10 +18,12 @@ test('normalizes Arabic and Persian digits and repeated whitespace',()=>{
  assert.equal(normalizeVisibleSessionTitle('حصة ١٢   —   مراجعة ۱۲'),'حصة 12 — مراجعة 12');
 });
 
-test('teacher and student class-screen assertions use the customer-visible title, not the raw UUID-bearing title',()=>{
+test('teacher and student lesson headings require exact customer-visible title equality and reject UUID leakage',()=>{
  const expectedTitle='const expectedVisibleTitle=normalizeVisibleSessionTitle(visibleSessionTitle(title));';
  assert.equal(liveClassProof.split(expectedTitle).length-1,2,'both authenticated role call-sites must derive the same sanitized visible title');
- const sanitizedWait='},expectedVisibleTitle,{timeout:30000});';
- assert.equal(liveClassProof.split(sanitizedWait).length-1,2,'both lesson-hero waits must compare against the sanitized title');
- assert.equal(liveClassProof.split('},title,{timeout:30000});').length-1,0,'no lesson-hero assertion may compare the raw internal UUID suffix');
+ const exactHeading='const heading=document.querySelector(\'.lesson-detail-hero h1\');';
+ assert.equal(liveClassProof.split(exactHeading).length-1,2,'both role call-sites must assert the actual customer-visible H1');
+ assert.equal(liveClassProof.split('normalize(raw)===expected&&!leaksInternalUuid').length-1,2,'both H1 assertions require exact equality and reject an internal UUID suffix');
+ assert.equal(liveClassProof.split('normalize(hero.innerText).includes(expected)').length-1,0,'broad hero-text substring matching is not an acceptable title assertion');
+ assert.equal(liveClassProof.split('},title,{timeout:30000});').length-1,0,'no lesson-hero assertion may compare the raw internal UUID-bearing title');
 });
