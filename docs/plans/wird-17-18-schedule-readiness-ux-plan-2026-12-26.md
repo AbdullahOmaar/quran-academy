@@ -46,8 +46,8 @@ The post-deploy read-only audit passed on the pinned production release, but WIR
 2. Inspect the existing teacher home, teacher calendar, student home/classes, and student postponement states; identify the smallest reusable role-aware empty-state component.
 3. Implement the localized product UI without changing persistence or schedule logic.
 4. Add focused source-contract tests for role-specific copy, no-session/no-meeting-link behavior, and the existing postponement eligibility guard.
-5. Add read-only Playwright coverage at 390×844 and 1440×1000 for student and teacher routes in Arabic/English and light/dark; assert no horizontal overflow, no raw backend text, no meeting link without a real assigned session, and zero mutating requests.
-6. Exercise the existing Bottom Sheet contract only with local/demo fixtures; never submit the form against production.
+5. Add a focused post-deploy read-only Playwright audit for student and teacher schedule readiness at 390×844 and 1440×1000, pinned to the exact deployed SHA and bundle; assert no horizontal overflow, no raw backend text, no fabricated meeting link, and zero mutating requests.
+6. Retain the existing authenticated three-role 390/1440 route matrix and the student/teacher/admin Bottom Sheet matrix as mandatory CI gates; those matrices continue to cover the admin role and sheet interactions without production submissions. Preserve the existing Arabic/English and light/dark comparison workflow; do not downgrade its coverage.
 7. Run all required CI checks on one final head. Fix any failure at its root on this branch; do not weaken assertions or use retries/allowlists.
 8. Open one PR only after the implementation and tests are complete. Merge only when validate, both builds, live-production-qa, and GitGuardian are SUCCESS on the same exact head SHA. After merge, verify automatic Cloudflare deployment and post-deploy live evidence.
 
