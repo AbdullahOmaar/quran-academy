@@ -13,7 +13,8 @@ type Props = MonthlyRecap
 
 const ar = (arabic: string, english: string) => document.documentElement.lang === 'en' ? english : arabic
 const numberLabel = (value: number) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-US' : 'ar-EG', { maximumFractionDigits: 1 }).format(value)
-const xml = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[char] || char)
+const xmlEntities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }
+const xml = (value: string) => value.replace(/[&<>"']/g, char => xmlEntities[char] || char)
 
 function monthLabel(monthKey: string): string {
   const date = new Date(monthKey + '-01T12:00:00.000Z')
@@ -28,7 +29,7 @@ function paletteFrom(element: HTMLElement | null) {
     paper: style.backgroundColor || '#fffefa',
     deep: style.color || '#193d3b',
     line: style.borderColor || '#d8d5cb',
-    muted: '#68736e',
+    muted: style.getPropertyValue('--muted').trim() || '#68736e',
   }
 }
 
