@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useLanguage } from './i18n'
 import { academyDateKey } from './lib/timezone'
 import { deriveStudentLearningInsights } from './lib/student-learning-insights'
@@ -20,6 +20,7 @@ const muted: React.CSSProperties = { color: 'var(--muted)', fontSize: 12, margin
 
 export default function StudentLearningInsightsPanel({ studentId, plans, days, assessments, errors, academyTimezone }: Props) {
   useLanguage()
+  const [selectedJuz, setSelectedJuz] = useState<number | null>(null)
   const insights = useMemo(() => {
     if (!academyTimezone) return null
     try {
@@ -33,6 +34,7 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
   }, [studentId, plans, days, assessments, errors, academyTimezone])
   if (!insights) return <section style={panel} role="status"><h3 style={{ margin: 0 }}>{ar('ملخص رحلتك','Your learning summary')}</h3><p style={muted}>{ar('جارٍ انتظار توقيت الأكاديمية لعرض الورد وسلسلة الإنجاز بأمان.','Waiting for the academy timezone before showing your Wird and streak.')}</p></section>
   const unit = ({ ayah: ar('آية','ayahs'), page: ar('صفحة','pages'), juz: ar('جزء','juz'), minute: ar('دقيقة','minutes') } as Record<string,string>)[insights.today.unit] || ar('وحدة','units')
+  const numberLabel = (value: number) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-US' : 'ar-EG', { maximumFractionDigits: 1 }).format(value)
   const category = (value: string) => ({ forgetting: ar('نسيان','Forgetting'), tajweed: ar('تجويد','Tajweed'), articulation: ar('مخرج','Articulation'), pause: ar('وقف','Stopping'), other: ar('أخرى','Other') } as Record<string,string>)[value] || ar('أخرى','Other')
   return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}>
     <h3 style={{ margin: 0, fontSize: 17 }}>{ar('رحلتك مع الورد','Your Wird journey')}</h3>
@@ -55,10 +57,39 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
     </div>
     <div style={{ display: 'grid', gap: 7 }}>
       <h4 style={{ margin: 0 }}>{ar('خريطة الحفظ · 30 جزءًا','Memorization map · 30 juz')}</h4>
-      <p style={muted}>{ar('قوة الحفظ لا تُعرض قبل توفر ربط موثوق بين الآيات والأجزاء وتقييمات معتمدة. كل الأجزاء أدناه غير مُقيّمة حاليًا.','Retention strength is withheld until trusted ayah-to-juz mapping and approved assessments are available. All juz below are currently unassessed.')}</p>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6,minmax(0,1fr))', gap: 6 }}>
-        {insights.juz.map(item => <div key={item.number} title={ar('لم يُقيّم','Not assessed')} style={{ border: '1px solid var(--line)', borderRadius: 8, padding: '7px 2px', textAlign: 'center', minWidth: 0 }}><strong style={{ display: 'block', fontSize: 13 }}>{item.number}</strong><small style={{ ...muted, fontSize: 10 }}>{ar('غير مُقيّم','N/A')}</small></div>)}
+      <p style={muted}>{ar('التغطية ومتوسط الحفظ محسوبان من تقييمات المعلم المعتمدة فقط. افتح أي جزء لمعرفة التفاصيل.','Coverage and memorization average use approved teacher assessments only. Open a juz for details.')}</p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,minmax(0,1fr))', gap: 7 }}>
+        {insights.juz.map(item => <button key={item.number} type="button" onClick={() => setSelectedJuz(item.number)} aria-haspopup="dialog" aria-label={ar('تفاصيل الجزء ','Juz details ') + item.number} style={{ border: '1px solid var(--line)', borderRadius: 10, padding: '9px 4px', textAlign: 'center', minWidth: 0, background: 'var(--card-bg,var(--paper,#fffefa))', color: 'inherit', display: 'grid', gap: 5, cursor: 'pointer' }}>
+          <strong style={{ display: 'block', fontSize: 14 }}>{item.number}</strong>
+          {item.assessed ? <><b style={{ fontSize: 12 }}>{numberLabel(item.coveragePercent)}%</b><small style={{ ...muted, fontSize: 10 }}>{ar('تغطية تقييم','assessed')}</small><span aria-hidden="true" style={{ height: 4, borderRadius: 9, background: 'var(--line)', overflow: 'hidden' }}><span style={{ display: 'block', height: '100%', width: item.coveragePercent + '%', background: 'var(--ui-accent,#b48b3c)' }}/></span></> : <small style={{ ...muted, fontSize: 10 }}>{ar('غير مُقيّم','Not assessed')}</small>}
+        </button>)}
       </div>
+      {selectedJuz !== null && (
+      <details className="form-disclosure" data-os223-presentation="sheet" open onToggle={event => { if (!event.currentTarget.open) setSelectedJuz(null) }} role="dialog" aria-modal="true" aria-label={ar('تفاصيل تقييم الجزء','Juz assessment details')}>
+        <summary>{ar('تفاصيل الجزء ','Juz details ') + selectedJuz}</summary>
+        <div className="panel" style={{ display: 'grid', gap: 12, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <strong>{ar('الجزء ','Juz ') + selectedJuz}</strong>
+            <button type="button" className="btn outline small" onClick={() => setSelectedJuz(null)}>{ar('إغلاق','Close')}</button>
+          </div>
+          {(() => {
+            const item = insights.juz.find(juz => juz.number === selectedJuz)
+            if (!item) return null
+            return <>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 }}>
+                <div style={metric}><small style={muted}>{ar('تغطية التقييم','Assessment coverage')}</small><strong>{item.assessed ? numberLabel(item.coveragePercent) + '%' : ar('غير مُقيّم','Not assessed')}</strong><small style={muted}>{numberLabel(item.assessedVerseCount)} / {numberLabel(item.verseCount)} {ar('آية','verses')}</small></div>
+                <div style={metric}><small style={muted}>{ar('متوسط درجة الحفظ','Average memorization score')}</small><strong>{item.averageMemorizationScore === null ? '—' : numberLabel(item.averageMemorizationScore) + ' / 5'}</strong><small style={muted}>{numberLabel(item.assessmentCount)} {ar('تقييم معتمد','approved assessments')}</small></div>
+              </div>
+              <div style={{ display: 'grid', gap: 6 }}>
+                <b>{ar('نطاق الجزء','Juz verse ranges')}</b>
+                {item.ranges.map(range => <small key={range.surahId} style={muted}>{ar('سورة رقم ','Surah ')}{range.surahId} · {ar('الآيات ','ayahs ')}{range.firstAyah}–{range.lastAyah}</small>)}
+              </div>
+              <p style={muted}>{ar('المصدر: تقييمات حفظ معتمدة من المعلم، مع إزالة تكرار الآيات المتداخلة. لا تُحتسب السجلات المعلقة أو المرفوضة أو غير المطابقة للرواية المدعومة.','Source: teacher-approved memorization assessments, with overlapping verses counted once. Pending, rejected, or unsupported-riwayah records are excluded.')}</p>
+            </>
+          })()}
+        </div>
+      </details>
+       )}
     </div>
     <div style={{ display: 'grid', gap: 8 }}>
       <h4 style={{ margin: 0 }}>{ar('شهرك في وِرد','Your month with Wird')}</h4>
