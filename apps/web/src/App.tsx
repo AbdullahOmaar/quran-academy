@@ -14,7 +14,6 @@ import NotificationPopover from './components/NotificationPopover'
 import { useStoredState } from './lib/persisted-state'
 import type { StudentLearningInsights } from './lib/student-learning-insights'
 import type { LearningHomework } from './lib/sync'
-import { loadLearningHomework } from './lib/sync-learning'
 import { academyRoleLabel, decodeChatMessage, defaultAvatarFor, defaultAvatars, demoUsers, seedDate, seedTimestamp, personReferenceMatches, roleHomes, roleNames, roleNamesEn, sessionStudentPeople, uniquePersonId, type AcademyCertificate, type AcademyGroup, type AcademyInvoice, type AcademyNotification, type AcademyPerson, type AttendanceRecord, type PostponementRequest, type Role, type SessionRecord, type TeacherAssessment, type TeacherReview, type User, type WirdEntry } from './lib/academy-model'
 import { signInAcademy, signOutAcademy, clearAcademySessionForLocalDemo, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, loadAcademyUsername, updateAcademyUsername, recordPublicHomeEvent, loadAcademyWorkspaceSnapshot, loadLearningAssessments, loadLearningAssessmentErrors, loadAcademyProfileSocial, createAcademyProfilePost, saveAcademyProfileIntroVideo, addAcademyProfilePlaylistVideo, deleteAcademyProfileVideo, createAcademyMember, enqueueAcademyOperation, waitForAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications,  sendAcademyNotification, markAcademyNotificationRead, loadAcademyProfileModeration, reviewAcademyProfileContent, reviewAcademyTeacherReview, requestAcademyPasswordReset, getAcademyRecoverySession, updateAcademyPassword, loadAcademyChatMessages, sendAcademyChatMessage, subscribeAcademyChatMessages, enqueueAcademySessionReminder, submitAcademyTeacherReview, verifyAcademySessionMeetingJoin, academyLocalDateTimeToUtc } from './lib/sync'
 import { loadAcademyTeacherAvailability, saveAcademyTeacherAvailability } from './lib/teacher-availability'
@@ -1291,7 +1290,7 @@ function SessionDetailPage({user,session,setSessions,assessments,setAssessments,
    return()=>{active=false};
   }
   setPrepDataState('loading');
-  Promise.all([loadLearningHomework(user.id),loadLearningAssessments(user.id),loadLearningAssessmentErrors(user.id),import('./lib/student-learning-insights')]).then(([homeworkRows,learningAssessments,learningErrors,insights])=>{
+  Promise.all([import('./lib/sync-learning').then(module=>module.loadLearningHomework(user.id)),loadLearningAssessments(user.id),loadLearningAssessmentErrors(user.id),import('./lib/student-learning-insights')]).then(([homeworkRows,learningAssessments,learningErrors,insights])=>{
    if(!active)return;
    const ownHomework=homeworkRows
     .filter(item=>item.studentId===user.id&&!['completed','cancelled','reviewed'].includes(item.status))
