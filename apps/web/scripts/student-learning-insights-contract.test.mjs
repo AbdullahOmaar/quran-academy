@@ -35,13 +35,16 @@ test('repeated-error focus is student-scoped, grouped by teacher category, and l
   assert.doesNotMatch(source, /privateNote/)
 })
 
-test('30-juz map fails closed when trusted ayah-to-juz metadata is absent', async () => {
+test('30-juz map uses only approved Hafs memorization assessments and fails closed otherwise', async () => {
   const source = await read('../src/lib/student-learning-insights.ts')
-  assert.match(source, /Array\.from\(\{ length: 30 \}/)
-  assert.match(source, /assessed: false/)
-  assert.match(source, /does not currently ship a verified ayah-to-juz mapping/)
+  assert.match(source, /assessment\.approvalStatus !== 'approved'/)
+  assert.match(source, /assessment\.riwayahCode !== 'hafs'/)
+  assert.match(source, /assessment\.memorizationScore/)
+  assert.match(source, /mapPassageToJuz/)
+  assert.match(source, /evidence\.verses\.add\(key\)/)
+  assert.match(source, /averageMemorizationScore/)
+  assert.match(source, /assessment\.memorizationScore < 1 \|\| assessment\.memorizationScore > 5/)
 })
-
 test('monthly recap image is generated locally and only on explicit user actions', async () => {
   const source = await read('../src/StudentMonthlyRecapCard.tsx')
   assert.match(source, /canvas\.toBlob/)
