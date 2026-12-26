@@ -4,54 +4,55 @@ import { readFile } from 'node:fs/promises'
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8')
 
-test('student lesson prep is rendered only on an assigned planned student lesson', async () => {
-  const app = await read('../src/App.tsx')
-  const reader = await read('../src/LiveMushafPanel.tsx')
-  const page = app.slice(app.indexOf('function SessionDetailPage'), app.indexOf('function SessionDetailRoute'))
-  assert.match(page, /if\(!mine\)return <WirdEmpty/)
-  assert.match(page, /<LiveMushafPanel[^>]+user=\{user\} assessments=\{assessments\}/)
-  assert.match(reader, /role === 'student' && sessionStatus === 'planned' && user/)
-  assert.match(reader, /StudentLessonPrepCard studentId=\{user\.id\} authenticated=\{Boolean\(user\.authUserId\)\} assessments=\{assessments\}/)
+test('lesson readiness is exposed only in the authenticated student learning loop', async () => {
+  const loop = await read('../src/LearningLoopPanel.tsx')
+  const panel = await read('../src/StudentLearningInsightsPanel.tsx')
+  assert.match(loop, /user\.role==='student'&&<StudentLearningInsightsPanel studentId=\{user\.id\}/)
+  assert.match(loop, /sessionOptions=\{sessionOptions\}/)
+  assert.doesNotMatch(loop, /user\.role==='teacher'&&<StudentLearningInsightsPanel|user\.role==='admin'&&<StudentLearningInsightsPanel/)
+  assert.match(panel, /sessionOptions[\s\S]*?item\.studentId === studentId && item\.status === 'planned' && Date\.parse\(item\.startsAt\) > Date\.now\(\)/)
+  assert.match(panel, /\.sort\(\(a, b\) => Date\.parse\(a\.startsAt\) - Date\.parse\(b\.startsAt\)\)\[0\]/)
 })
-test('lesson prep reuses the daily-Wird homework selector and the shared top-two focus derivation', async () => {
+
+test('lesson readiness selects the next outstanding student homework without substituting unrelated records', async () => {
+  const panel = await read('../src/StudentLearningInsightsPanel.tsx')
+  assert.match(panel, /item\.studentId === studentId && !\['completed', 'cancelled', 'reviewed'\]\.includes\(item\.status\)/)
+  assert.match(panel, /\.sort\(\(a, b\) => Date\.parse\(a\.dueAt\) - Date\.parse\(b\.dueAt\)\)\[0\]/)
   const card = await read('../src/StudentLessonPrepCard.tsx')
-  const daily = await read('../src/lib/student-daily-wird.js')
-  const focus = await read('../src/lib/student-learning-insights.ts')
-  assert.match(card, /selectLatestAssignedHomework\(studentAssessments\)/)
-  assert.match(daily, /Select the newest real assessment, then use only its homework/)
-  assert.match(card, /deriveStudentFocus\(studentId/)
-  assert.match(focus, /\.slice\(0, 2\)/)
+  assert.match(card, /homework\.title/)
+  assert.match(card, /homework\.instructions/)
+  assert.match(card, /موعد التسليم/)
+})
+
+test('recurring focus is student-scoped, evidence-based, and limited to the top two categories', async () => {
+  const helper = await read('../src/lib/student-learning-insights.ts')
+  const card = await read('../src/StudentLessonPrepCard.tsx')
+  assert.match(helper, /input\.assessments\.filter\(item => item\.studentId === studentId\)/)
+  assert.match(helper, /input\.errors\.filter\(item => assessmentIds\.has\(item\.assessmentId\)\)/)
+  assert.match(helper, /\.filter\(item => item\.occurrences > 1 \|\| item\.repeats > item\.occurrences\)/)
+  assert.match(helper, /\.slice\(0, 2\)/)
+  assert.match(helper, /correctionPlan/)
+  assert.match(card, /focus\.map/)
   assert.match(card, /item\.correctionPlan/)
 })
 
-test('lesson prep reads only the authenticated student error scope and never exposes private teacher notes', async () => {
-  const card = await read('../src/StudentLessonPrepCard.tsx')
+test('student error query uses authenticated student scope and excludes private teacher notes', async () => {
   const sync = await read('../src/lib/sync.tsx')
-  assert.match(card, /loadLearningAssessmentErrors\(studentId\)/)
-  assert.match(card, /item\.studentId === studentId/)
-  assert.match(sync, /\.eq\('recitation_assessments\.student_id',studentId\)/)
-  assert.match(sync, /correction_plan,student_feedback,created_at/)
-  assert.doesNotMatch(sync.slice(sync.indexOf('export async function loadLearningAssessmentErrors'), sync.indexOf('export async function createLearningAssessmentError')), /private_note|privateNote/)
-  assert.doesNotMatch(card, /privateNote|private_note|error\.message/)
+  const loader = sync.slice(sync.indexOf('export async function loadLearningAssessmentErrors'), sync.indexOf('export async function createLearningAssessmentError'))
+  assert.match(loader, /await waitForAcademyAuthSession\(\)/)
+  assert.match(loader, /client\.auth\.getUser\(\)/)
+  assert.match(loader, /\.eq\('recitation_assessments\.student_id',studentId\)/)
+  assert.match(loader, /correction_plan,student_feedback,created_at/)
+  assert.doesNotMatch(loader, /private_note|privateNote/)
 })
 
-test('lesson prep has designed loading, retry, unavailable and empty states without raw backend messages', async () => {
+test('lesson readiness has designed empty states and never exposes raw backend messages', async () => {
   const card = await read('../src/StudentLessonPrepCard.tsx')
-  assert.match(card, /status === 'loading'/)
-  assert.match(card, /status === 'error'/)
-  assert.match(card, /status === 'unavailable'/)
-  assert.match(card, /setRetryKey\(value => value \+ 1\)/)
-  assert.match(card, /status === 'ready' && focus\.length === 0/)
-  assert.match(card, /قريبًا/)
-  assert.doesNotMatch(card, /cause\.message|error\.message|friendlyUiError/)
-})
-
-test('390px lesson visual suite asserts the planned student prep card and role isolation', async () => {
-  const visual = await read('./lesson-detail-visual.mjs')
-  assert.match(visual, /hasPrepCard:Boolean\(document\.querySelector\('\.student-lesson-prep-card'\)\)/)
-  assert.match(visual, /student planned lesson: lesson prep card\/link missing or raw error exposed/)
-  assert.match(visual, /student lesson prep card leaked into another role/)
-  assert.match(visual, /planned-only lesson prep card leaked into a non-planned session/)
+  assert.match(card, /لا توجد حصة قادمة مسجلة حاليًا/)
+  assert.match(card, /لا يوجد واجب قادم مسجل حتى الآن/)
+  assert.match(card, /لا توجد أخطاء متكررة مسجلة حتى الآن/)
+  assert.match(card, /className="student-lesson-prep-card"/)
+  assert.doesNotMatch(card, /cause\.message|error\.message|privateNote|private_note/)
 })
 
 test('live production QA includes this branch and explicitly keeps it UI-only/read-only', async () => {
