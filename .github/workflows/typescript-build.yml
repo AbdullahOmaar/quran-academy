@@ -124,7 +124,7 @@ jobs:
       - name: Verify academy-local workspace dates across all roles at 390px and admin at 1440px
         run: node scripts/academy-local-workspace-390.mjs
         working-directory: apps/web
-      - name: Run axe-core WCAG 2.1 A/AA and 12px text audit for all roles at 390px
+      - name: Run axe-core WCAG 2.1 A/AA and 12px text audit for all roles at 390px and 1440px
         run: node scripts/accessibility-axe-390.mjs
         working-directory: apps/web
       - name: Capture responsive profile screenshots and assert shell geometry
@@ -214,7 +214,7 @@ jobs:
             apps/web/artifacts/audio-player/
             apps/web/artifacts/bottom-sheets/
             apps/web/artifacts/role-bottom-sheet-matrix/
-            apps/web/artifacts/accessibility-axe-390/
+            apps/web/artifacts/accessibility-axe-matrix/
             apps/web/artifacts/pwa-offline-390/
             apps/web/artifacts/learning-report-timezone/
             apps/web/artifacts/asset-optimization-report.json
