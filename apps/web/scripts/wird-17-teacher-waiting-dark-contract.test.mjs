@@ -3,10 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const scheduleWaitingState = readFileSync(new URL('../src/ScheduleWaitingState.tsx', import.meta.url), 'utf8');
 const sessionUtils = readFileSync(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../src/styles/04-social-learning-and-bottom-sheets.css', import.meta.url), 'utf8');
 const script = readFileSync(new URL('./wird-17-teacher-waiting-dark.mjs', import.meta.url), 'utf8');
 const workflow = readFileSync(new URL('../../../.github/workflows/typescript-build.yml', import.meta.url), 'utf8');
+const liveWorkflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8');
+const scheduleAudit = readFileSync(new URL('./wird-17-18-schedule-readiness-live.mjs', import.meta.url), 'utf8');
 
 test('WIRD-17 reuses the real teacher meeting state and never fabricates a join URL', () => {
   assert.match(app, /function MeetingJoinControl\(\{session,role,presentation='inline'\}/);
@@ -42,3 +45,56 @@ test('WIRD-17 is committed and the general build workflow has no repository writ
  assert.doesNotMatch(workflow,/contents:\s+write|github\.head_ref|git push origin|archive-wird14-evidence/)
  assert.match(workflow,/Capture WIRD-14 learning loading\/empty\/error matrix at 390px/)
 })
+
+test('WIRD-17/18 use explicit role-aware waiting states without inventing sessions or meeting links', () => {
+  const waiting = scheduleWaitingState;
+  assert.match(app, /const ScheduleWaitingState=lazy\(\(\)=>import\('\.\/ScheduleWaitingState'\)\)/);
+  assert.match(waiting, /teacher-next-class/);
+  assert.match(waiting, /student-next-class/);
+  assert.match(waiting, /student-classes/);
+  assert.match(waiting, /teacher-calendar/);
+  assert.match(waiting, /student-postponement/);
+  assert.match(waiting, /data-schedule-waiting-state/);
+  assert.doesNotMatch(waiting, /MeetingJoinControl|session-join-link|href=/);
+  assert.match(app, /ScheduleWaitingState role="teacher" context="next-class"/);
+  assert.match(app, /ScheduleWaitingState role="student" context="next-class"/);
+  assert.match(app, /ScheduleWaitingState role="student" context="classes"/);
+  assert.match(app, /const upcomingStudentSessions=getUpcomingSessions\(mySessions\)/);
+  assert.match(app, /!upcomingStudentSessions\.length&&<ScheduleWaitingState role="student" context="classes"\/>/);
+  assert.doesNotMatch(app, /!mySessions\.some\(s=>s\.status==='planned'\|\|s\.status==='active'\)/);
+  assert.match(app, /ScheduleWaitingState role="student" context="postponement"/);
+});
+
+test('calendar distinguishes no upcoming assigned sessions from an empty selected date', () => {
+  const start = app.indexOf('function CalendarView(');
+  const end = app.indexOf('\nfunction Journal(', start);
+  const calendar = app.slice(start, end);
+  assert.match(calendar, /const upcomingSessions=getUpcomingSessions\(sessions\)/);
+  assert.match(calendar, /const hasUpcomingSessions=upcomingSessions\.length>0/);
+  assert.match(calendar, /layout==='calendar'&&\(role==='teacher'\|\|role==='student'\)&&!hasUpcomingSessions&&<ScheduleWaitingState/);
+  assert.match(calendar, /لا توجد حصص في هذا اليوم/);
+  assert.match(calendar, /No classes on this day/);
+});
+
+test('WIRD-18 keeps postponement unavailable until a real planned class exists', () => {
+  assert.match(app, /upcomingStudentSessions\.some\(s=>s\.status==='planned'\)\?<details className="form-disclosure"/);
+  assert.match(app, /ScheduleWaitingState role="student" context="postponement"/);
+  assert.match(app, /onSubmit=\{submitPostponement\}/);
+  assert.match(app, /يوجد بالفعل طلب تأجيل معلق لهذه الحصة/);
+  assert.match(app, /hasScheduleConflict\(sessions/);
+});
+
+test('WIRD-17/18 post-deploy audit pins the exact release and remains read-only', () => {
+  assert.match(scheduleAudit, /const roles = \['student', 'teacher'\]/);
+  assert.match(scheduleAudit, /key: '390', width: 390, height: 844/);
+  assert.match(scheduleAudit, /key: '1440', width: 1440, height: 1000/);
+  assert.match(scheduleAudit, /version\.sha !== expectedCommit/);
+  assert.match(scheduleAudit, /bundles\[0\] !== expectedBundle/);
+  assert.match(scheduleAudit, /blockedMutations\.length/);
+  assert.match(scheduleAudit, /productionWrites: 0/);
+  assert.match(scheduleAudit, /productionDeletes: 0/);
+  assert.match(liveWorkflow, /id: wird17_18_schedule_readiness[\s\S]*?node scripts\/wird-17-18-schedule-readiness-live\.mjs/);
+  assert.match(liveWorkflow, /role_bottom_sheet_matrix[\s\S]*?node scripts\/role-bottom-sheet-matrix\.mjs/);
+  assert.match(liveWorkflow, /role_screen_matrix[\s\S]*?node scripts\/live-role-screen-matrix\.mjs/);
+  assert.match(liveWorkflow, /PR_HEAD_REF\" != \"feat\/wird-17-18-schedule-readiness-2026-12-26\"/);
+});
