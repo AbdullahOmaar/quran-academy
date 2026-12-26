@@ -1,24 +1,58 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { academyDateTimeLabel } from './lib/timezone'
 import { readLanguage } from './i18n'
-import type { LearningHomework } from './lib/sync'
-import type { StudentLearningInsights } from './lib/student-learning-insights'
+import { loadLearningAssessments, loadLearningAssessmentErrors, isAcademyAuthConfigured, type LearningHomework } from './lib/sync'
+import { loadLearningHomework } from './lib/sync-learning'
+import { deriveStudentRecurringFocus, type StudentLearningInsights } from './lib/student-learning-insights'
 
-type FocusItem = StudentLearningInsights['focus'][number]
 type Props = {
+  studentId: string
+  authenticated: boolean
   sessionTitle: string
   sessionDate: string
   sessionTime: string
-  homework: LearningHomework | null
-  focus: FocusItem[]
-  dataState: 'loading' | 'ready' | 'unavailable'
 }
+type FocusItem = StudentLearningInsights['focus'][number]
 const ar = (arabic: string, english: string) => readLanguage() === 'en' ? english : arabic
 const card: React.CSSProperties = { border: '1px solid var(--line)', borderRadius: 16, padding: 16, background: 'var(--paper,#fffefa)', display: 'grid', gap: 12, minWidth: 0 }
 const inset: React.CSSProperties = { display: 'grid', gap: 6, minWidth: 0, padding: 12, border: '1px solid var(--line)', borderRadius: 12, background: 'var(--surface-soft,#f5f7f3)' }
 const muted: React.CSSProperties = { color: 'var(--muted)', fontSize: 12, margin: 0, lineHeight: 1.7 }
 
-export default function StudentLessonPrepCard({ sessionTitle, sessionDate, sessionTime, homework, focus, dataState }: Props) {
+export default function StudentLessonPrepCard({ studentId, authenticated, sessionTitle, sessionDate, sessionTime }: Props) {
+  const [homework, setHomework] = useState<LearningHomework | null>(null)
+  const [focus, setFocus] = useState<FocusItem[]>([])
+  const [dataState, setDataState] = useState<'loading' | 'ready' | 'unavailable'>(authenticated ? 'loading' : 'unavailable')
+  useEffect(() => {
+    let active = true
+    if (!authenticated || !studentId || !isAcademyAuthConfigured()) {
+      setHomework(null)
+      setFocus([])
+      setDataState('unavailable')
+      return () => { active = false }
+    }
+    setDataState('loading')
+    Promise.all([
+      loadLearningHomework(studentId),
+      loadLearningAssessments(studentId),
+      loadLearningAssessmentErrors(studentId),
+    ]).then(([homeworkRows, assessments, errors]) => {
+      if (!active) return
+      const ownHomework = homeworkRows
+        .filter(item => item.studentId === studentId && !['completed', 'cancelled', 'reviewed'].includes(item.status))
+        .sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt))[0] || null
+      setHomework(ownHomework)
+      setFocus(deriveStudentRecurringFocus({ studentId, assessments, errors }))
+      setDataState('ready')
+    }).catch(() => {
+      if (active) {
+        setHomework(null)
+        setFocus([])
+        setDataState('unavailable')
+      }
+    })
+    return () => { active = false }
+  }, [studentId, authenticated])
   const category = (value: string) => ({
     forgetting: ar('نسيان', 'Forgetting'),
     tajweed: ar('تجويد', 'Tajweed'),
