@@ -26,8 +26,9 @@ test('monthly assessment and error summaries use the academy timezone and expose
 })
 
 test('repeated-error focus is student-scoped, grouped by teacher category, and limited to two', async () => {
-  const source = await read('../src/lib/student-learning-insights.ts')
-  assert.match(source, /input\.errors\.filter\(item => assessmentIds\.has\(item\.assessmentId\)\)/)
+  const source = await read('../src/lib/student-focus.ts')
+  assert.match(source, /assessments\.filter\(item => item\.studentId === studentId\)/)
+  assert.match(source, /errors\.filter\(item => assessmentIds\.has\(item\.assessmentId\)\)/)
   assert.match(source, /const key = error\.category \|\| 'other'/)
   assert.match(source, /\.slice\(0, 2\)/)
   assert.match(source, /correctionPlan/)
