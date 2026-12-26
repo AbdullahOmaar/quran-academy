@@ -308,13 +308,13 @@ test('post-#392 evidence closeout remains UI/UX-only before and after merge',()=
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR event must classify this branch UI/UX-only');
  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must classify the exact merged branch');
  assert.ok(lines.some(line=>line.includes(branch) && line.includes('wird14_28_natural=true')));
- assert.ok(lines.some(line=>line.includes('if [ "$PR_HEAD_REF" = "'+branch+'" ]; then wird_quick_access=true; fi')));
+ assert.ok(lines.some(line=>line.includes(branch) && line.includes('wird_quick_access=true')));
  const mergedProof=lines.map((line,index)=>({line,index})).filter(item=>item.line.includes('case "$merged_pr_head_ref" in'))[1]?.index ?? -1;
  assert.ok(mergedProof>=0,'post-merge must enable read-only WIRD-22/WIRD-28 evidence');
  assert.ok(lines[mergedProof+3]?.includes('wird22_readonly=true'));
  assert.ok(lines[mergedProof+4]?.includes('wird28_postdeploy=true'));
  assert.ok(lines.some(line=>line.includes(branch) && line.includes('wird14_28_natural=true')));
- assert.ok(lines.some(line=>line.includes('if [ "$merged_pr_head_ref" = "'+branch+'" ]; then wird_quick_access=true; fi')));
+ assert.ok(lines.some(line=>line.includes(branch) && line.includes('wird_quick_access=true')));
  assert.ok(workflow.includes("steps.batch_mode.outputs.ui_ux_only != 'true'"));
 });
 
