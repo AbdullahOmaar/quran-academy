@@ -124,17 +124,32 @@ async function verifyRole(role) {
     stage = 'close drawer with real scrim pointer';
     const scrimPoint = await page.locator('.sidebar-scrim').evaluate(scrim => {
       const drawer = document.querySelector('#academy-drawer');
-      const scrimRect = scrim.getBoundingClientRect();
+      const candidates = [];
+      const y = Math.floor(innerHeight / 2);
+      // Find a viewport coordinate whose actual hit target is the scrim.
+      // The drawer intentionally layers above the full-screen scrim.
+      for (let x = 2; x < innerWidth - 2; x += 2) {
+        const hit = document.elementFromPoint(x, y);
+        if (hit === scrim || scrim.contains(hit)) {
+          candidates.push({ x, y, hit: hit?.tagName + (hit?.className ? '.' + String(hit.className).replace(/\\s+/g, '.') : '') });
+        }
+      }
+      if (!candidates.length) {
+        const rect = drawer.getBoundingClientRect();
+        throw new Error('no exposed scrim hit target at viewport midpoint; drawer=' +
+          JSON.stringify({ left: rect.left, right: rect.right, width: rect.width }) +
+          '; scrim=' + JSON.stringify(scrim.getBoundingClientRect().toJSON()));
+      }
+      // Prefer the exposed point furthest from the drawer edge.
       const drawerRect = drawer.getBoundingClientRect();
-      const x = drawerRect.left > innerWidth / 2
-        ? drawerRect.left - scrimRect.left - 3
-        : drawerRect.right - scrimRect.left + 3;
-      return {
-        x: Math.max(1, Math.min(scrimRect.width - 1, x)),
-        y: Math.max(1, Math.min(scrimRect.height - 1, innerHeight / 2))
-      };
+      candidates.sort((a, b) => {
+        const da = Math.min(Math.abs(a.x - drawerRect.left), Math.abs(a.x - drawerRect.right));
+        const db = Math.min(Math.abs(b.x - drawerRect.left), Math.abs(b.x - drawerRect.right));
+        return db - da;
+      });
+      return candidates[0];
     });
-    await page.locator('.sidebar-scrim').click({ position: scrimPoint });
+    await page.mouse.click(scrimPoint.x, scrimPoint.y);
     await waitForDrawerState(false, role + ': scrim pointer');
 
     stage = 'reopen drawer before Escape test';
