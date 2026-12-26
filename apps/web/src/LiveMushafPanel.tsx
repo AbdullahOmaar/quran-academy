@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CanvasRenderer, DEFAULTS, LAYER, QvpEngine, T, rgba, wasmUrl } from '@quran.ws/engine'
 import { useLanguage } from './i18n'
-import StudentLessonPrepCard from './StudentLessonPrepCard'
-import type { TeacherAssessment, User } from './lib/academy-model'
 import { getMushafKeyboardTarget } from './lib/mushaf-keyboard-navigation.mjs'
 import { readLocalMushafPosition, restoreMushafPosition, writeLocalMushafPosition } from './lib/mushaf-position-persistence.mjs'
 import {
@@ -21,8 +19,6 @@ type Props = {
   teacherId?: string
   role: 'teacher' | 'student' | 'admin'
   sessionStatus: string
-  user?: User
-  assessments?: TeacherAssessment[]
 }
 type ReaderWordMeta = { rasm_uthmani?: string; qpc?: string; w?: number }
 const uiText = (arabic: string, english: string) => document.documentElement.lang === 'en' ? english : arabic
@@ -31,7 +27,7 @@ const wordKeyFromId = (wordId: string) => wordId.startsWith('hafs:') ? wordId.sl
 const validWordId = (wordId: string) => /^hafs:(?:[1-9]|[1-9]\d|10\d|11[0-4]):[1-9]\d{0,2}:[1-9]\d{0,2}$/.test(wordId)
 
 /** Quran.ws QVP reader. The build downloads and verifies the immutable Hafs data archive; the browser reads only same-origin assets. */
-export default function LiveMushafPanel({ sessionId, teacherId, role, sessionStatus, user, assessments = [] }: Props) {
+export default function LiveMushafPanel({ sessionId, teacherId, role, sessionStatus }: Props) {
   useLanguage()
   const [open, setOpen] = useState(false)
   const [engine, setEngine] = useState<any>(null)
@@ -370,9 +366,7 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
   const canNavigatePages = role === 'admin' || canTeach
   const statusLabel = connection === 'SUBSCRIBED' ? uiText('متصل','Connected') : connection === 'POLLING' ? uiText('مزامنة احتياطية','Backup sync') : connection === 'CONNECTING' ? uiText('جارٍ الاتصال','Connecting') : uiText('المزامنة غير متاحة','Sync unavailable')
 
-  return <>
-    {role === 'student' && sessionStatus === 'planned' && user && <StudentLessonPrepCard studentId={user.id} authenticated={Boolean(user.authUserId)} assessments={assessments}/>}
-    <details className="lesson-bottom-sheet live-mushaf-sheet" open={open} data-riwayah="hafs">
+  return <details className="lesson-bottom-sheet live-mushaf-sheet" open={open} data-riwayah="hafs">
     <summary onClick={event => { event.preventDefault(); setOpen(value => !value) }}>
       <span className="live-mushaf-sheet-icon" aria-hidden="true">۞</span>
       {uiText('افتح المصحف الداخلي','Open internal Mushaf')}
@@ -402,5 +396,4 @@ export default function LiveMushafPanel({ sessionId, teacherId, role, sessionSta
       <p className="live-mushaf-attribution">{uiText('بيانات حفص من Quran.ws · صفحات مجمع الملك فهد لطباعة المصحف الشريف.','Hafs data from Quran.ws · page artwork by King Fahd Glorious Qur’an Printing Complex.')} · <a href="https://quran.ws/blocks/quran-engine" target="_blank" rel="noopener noreferrer">Quran.ws</a></p>
     </div>
   </details>
-  </>
 }
