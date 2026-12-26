@@ -12,8 +12,7 @@ import LanguagePicker from './components/LanguagePicker'
 import InternalBrand from './components/InternalBrand'
 import NotificationPopover from './components/NotificationPopover'
 import { useStoredState } from './lib/persisted-state'
-import StudentLessonPrepCard from './StudentLessonPrepCard'
-import { deriveStudentRecurringFocus } from './lib/student-learning-insights'
+import type { StudentLearningInsights } from './lib/student-learning-insights'
 import type { LearningHomework } from './lib/sync'
 import { loadLearningHomework } from './lib/sync-learning'
 import { academyRoleLabel, decodeChatMessage, defaultAvatarFor, defaultAvatars, demoUsers, seedDate, seedTimestamp, personReferenceMatches, roleHomes, roleNames, roleNamesEn, sessionStudentPeople, uniquePersonId, type AcademyCertificate, type AcademyGroup, type AcademyInvoice, type AcademyNotification, type AcademyPerson, type AttendanceRecord, type PostponementRequest, type Role, type SessionRecord, type TeacherAssessment, type TeacherReview, type User, type WirdEntry } from './lib/academy-model'
@@ -27,6 +26,7 @@ import { isValidMeetingUrl, meetingProviderName, academyDateTimeEpoch, sessionSt
 const LiveMushafPanel = lazy(() => import('./LiveMushafPanel'))
 const W=lazy(()=>import('./W'))
 const LearningModulesPage = lazy(() => import('./LearningModulesPage'))
+const StudentLessonPrepCard = lazy(() => import('./StudentLessonPrepCard'))
 const SessionRecitationErrorForm = lazy(() => import('./SessionRecitationErrorForm'))
 const PlansAdmin = lazy(() => import('./PlansAdmin'))
 const PlacementRequestsAdmin = lazy(() => import('./PlacementRequestsAdmin'))
@@ -1282,7 +1282,7 @@ function SessionDetailPage({user,session,setSessions,assessments,setAssessments,
  const latest=relatedAssessments[0];
  const studentOwnsPlannedLesson=user.role==='student'&&session.status==='planned'&&mine;
  const [prepHomework,setPrepHomework]=useState<LearningHomework|null>(null);
- const [prepFocus,setPrepFocus]=useState<ReturnType<typeof deriveStudentRecurringFocus>>([]);
+ const [prepFocus,setPrepFocus]=useState<StudentLearningInsights['focus']>([]);
  const [prepDataState,setPrepDataState]=useState<'loading'|'ready'|'unavailable'>('loading');
  useEffect(()=>{
   let active=true;
@@ -1291,13 +1291,13 @@ function SessionDetailPage({user,session,setSessions,assessments,setAssessments,
    return()=>{active=false};
   }
   setPrepDataState('loading');
-  Promise.all([loadLearningHomework(user.id),loadLearningAssessments(user.id),loadLearningAssessmentErrors(user.id)]).then(([homeworkRows,learningAssessments,learningErrors])=>{
+  Promise.all([loadLearningHomework(user.id),loadLearningAssessments(user.id),loadLearningAssessmentErrors(user.id),import('./lib/student-learning-insights')]).then(([homeworkRows,learningAssessments,learningErrors,insights])=>{
    if(!active)return;
    const ownHomework=homeworkRows
     .filter(item=>item.studentId===user.id&&!['completed','cancelled','reviewed'].includes(item.status))
     .sort((a,b)=>Date.parse(a.dueAt)-Date.parse(b.dueAt))[0]||null;
    setPrepHomework(ownHomework);
-   setPrepFocus(deriveStudentRecurringFocus({studentId:user.id,assessments:learningAssessments,errors:learningErrors}));
+   setPrepFocus(insights.deriveStudentRecurringFocus({studentId:user.id,assessments:learningAssessments,errors:learningErrors}));
    setPrepDataState('ready');
   }).catch(()=>{
    if(active){setPrepHomework(null);setPrepFocus([]);setPrepDataState('unavailable');}
@@ -1309,7 +1309,7 @@ function SessionDetailPage({user,session,setSessions,assessments,setAssessments,
   <div className="lesson-detail-page nusuk-sample">
    <Link className="lesson-back-link" to={isAdmin?'/admin?tab=sessions':isTeacher?'/teacher?tab=calendar':'/student?tab=classes'}><ArrowLeft size={16}/>{uiText('العودة للحصص','Back to classes')}</Link>
    <header className="lesson-detail-hero"><span className="eyebrow">{isAdmin?uiText('مساحة الإدارة','Administration workspace'):isTeacher?uiText('مساحة المعلم','Teacher workspace'):uiText('مساحة الطالب','Student workspace')}</span><h1>{safeSessionText(session.title,uiText('الحصة','Class'))}</h1><p>{sessionDateLabel(session.date)} · {formatTime(session.time)} · {formatLocaleDigits(session.duration)} {uiText('دقيقة','min')}</p><span className={`status ${session.status==='completed'?'done':session.status==='active'?'pending':''}`}>{sessionStatusLabel(session.status)}</span></header>
-   {studentOwnsPlannedLesson&&<StudentLessonPrepCard sessionTitle={safeSessionText(session.title,uiText('الحصة','Class'))} sessionDate={sessionDateLabel(session.date)} sessionTime={formatTime(session.time)} homework={prepHomework} focus={prepFocus} dataState={prepDataState}/>}
+   {studentOwnsPlannedLesson&&<Suspense fallback={<p className="form-hint">{uiText('جارٍ تجهيز بطاقة الاستعداد…','Preparing lesson readiness…')}</p>}><StudentLessonPrepCard sessionTitle={safeSessionText(session.title,uiText('الحصة','Class'))} sessionDate={sessionDateLabel(session.date)} sessionTime={formatTime(session.time)} homework={prepHomework} focus={prepFocus} dataState={prepDataState}/></Suspense>}
    <Suspense fallback={<WirdMushafLoader label={uiText('جارٍ تجهيز المصحف…','Preparing the reader…')} compact/>}><LiveMushafPanel sessionId={session.id} teacherId={session.teacherId} role={isAdmin?'admin':isTeacher?'teacher':'student'} sessionStatus={session.status}/></Suspense>
    <section className="lesson-detail-grid"><article className="lesson-detail-card" style={{borderRadius:18}}><h2>{uiText('تفاصيل الحصة','Class details')}</h2><dl><div><dt>{uiText('المعلم','Teacher')}</dt><dd>{session.teacher}</dd></div><div><dt>{uiText('الطلاب','Students')}</dt><dd>{students.map(p=>p.name).join('، ')||session.student}</dd></div><div><dt>{uiText('نوع الحصة','Format')}</dt><dd>{sessionModeLabel(session.mode)}</dd></div><div><dt>{uiText('المدة','Duration')}</dt><dd>{formatLocaleDigits(session.duration)} {uiText('دقيقة','min')}</dd></div></dl></article>
     <article className="lesson-detail-card meeting-state-card"><h2>{uiText('حالة الاجتماع','Meeting status')}</h2><MeetingJoinControl session={session} role={user.role} presentation="card"/></article>
