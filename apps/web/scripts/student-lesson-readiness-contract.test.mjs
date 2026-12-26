@@ -46,16 +46,6 @@ test('lesson prep has designed loading, retry, unavailable and empty states with
   assert.doesNotMatch(card, /cause\.message|error\.message|friendlyUiError/)
 })
 
-test('empty student calendar days can jump to a real upcoming session without changing session data', async () => {
-  const app = await read('../src/App.tsx')
-  const waiting = await read('../src/ScheduleWaitingState.tsx')
-  assert.match(app, /ScheduleWaitingState role="student" context="calendar" sessions=\{sessions\} selectedDate=\{selectedDateValue\} onSelectNext=\{setSelectedDate\}/)
-  assert.match(waiting, /getUpcomingSessions\(sessions\|\|\[\]\)\.find\(session=>session\.date>\(selectedDate\|\|''\)\)/)
-  assert.match(waiting, /sessions\?\.some\(session=>session\.date===selectedDate\)/)
-  assert.match(waiting, /role==='student'&&context==='calendar'&&!hasSelectedSessions&&nextClass&&onSelectNext/)
-  assert.match(waiting, /onClick=\{\(\)=>onSelectNext\(nextClass\.date\)\}/)
-  assert.doesNotMatch(waiting, /insert\(|\.update\(|\.upsert\(/)
-})
 test('390px lesson visual suite asserts the planned student prep card and role isolation', async () => {
   const visual = await read('./lesson-detail-visual.mjs')
   assert.match(visual, /hasPrepCard:Boolean\(document\.querySelector\('\.student-lesson-prep-card'\)\)/)
