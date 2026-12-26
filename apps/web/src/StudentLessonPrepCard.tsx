@@ -8,7 +8,6 @@ import { deriveStudentRecurringFocus, type StudentLearningInsights } from './lib
 
 type Props = {
   studentId: string
-  authenticated: boolean
   sessionTitle: string
   sessionDate: string
   sessionTime: string
@@ -19,13 +18,13 @@ const card: React.CSSProperties = { border: '1px solid var(--line)', borderRadiu
 const inset: React.CSSProperties = { display: 'grid', gap: 6, minWidth: 0, padding: 12, border: '1px solid var(--line)', borderRadius: 12, background: 'var(--surface-soft,#f5f7f3)' }
 const muted: React.CSSProperties = { color: 'var(--muted)', fontSize: 12, margin: 0, lineHeight: 1.7 }
 
-export default function StudentLessonPrepCard({ studentId, authenticated, sessionTitle, sessionDate, sessionTime }: Props) {
+export default function StudentLessonPrepCard({ studentId, sessionTitle, sessionDate, sessionTime }: Props) {
   const [homework, setHomework] = useState<LearningHomework | null>(null)
   const [focus, setFocus] = useState<FocusItem[]>([])
-  const [dataState, setDataState] = useState<'loading' | 'ready' | 'unavailable'>(authenticated ? 'loading' : 'unavailable')
+  const [dataState, setDataState] = useState<'loading' | 'ready' | 'unavailable'>('loading')
   useEffect(() => {
     let active = true
-    if (!authenticated || !studentId || !isAcademyAuthConfigured()) {
+    if (!studentId || !isAcademyAuthConfigured()) {
       setHomework(null)
       setFocus([])
       setDataState('unavailable')
@@ -52,7 +51,7 @@ export default function StudentLessonPrepCard({ studentId, authenticated, sessio
       }
     })
     return () => { active = false }
-  }, [studentId, authenticated])
+  }, [studentId])
   const category = (value: string) => ({
     forgetting: ar('نسيان', 'Forgetting'),
     tajweed: ar('تجويد', 'Tajweed'),
