@@ -38,9 +38,10 @@ export function buildStudentMonthlySummarySvg(input: StudentMonthlySummaryImageI
   const month = escapeXml(input.monthLabel)
   const direction = english ? 'ltr' : 'rtl'
   const anchor = english ? 'start' : 'end'
-  const x = english ? 100 : 980
-  const metric = (y: number, label: string, value: string, sub: string) =>
-    `<g><rect x="${english ? 100 : 570}" y="${y}" width="410" height="190" rx="26" fill="#fffdf8" stroke="#e4dfd2" stroke-width="2"/><text x="${x}" y="${y + 52}" text-anchor="${anchor}" font-size="27" fill="#66766c">${escapeXml(label)}</text><text x="${x}" y="${y + 112}" text-anchor="${anchor}" font-size="48" font-weight="700" fill="#183d35">${escapeXml(value)}</text><text x="${x}" y="${y + 154}" text-anchor="${anchor}" font-size="20" fill="#718078">${escapeXml(sub)}</text></g>`
+  const metric = (x: number, y: number, label: string, value: string, sub: string) => {
+    const textX = english ? x + 30 : x + 380
+    return `<g><rect x="${x}" y="${y}" width="410" height="190" rx="26" fill="#fffdf8" stroke="#e4dfd2" stroke-width="2"/><text x="${textX}" y="${y + 52}" text-anchor="${anchor}" font-size="27" fill="#66766c">${escapeXml(label)}</text><text x="${textX}" y="${y + 112}" text-anchor="${anchor}" font-size="48" font-weight="700" fill="#183d35">${escapeXml(value)}</text><text x="${textX}" y="${y + 154}" text-anchor="${anchor}" font-size="20" fill="#718078">${escapeXml(sub)}</text></g>`
+  }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" direction="${direction}">
   <rect width="1080" height="1350" fill="#f4f1e8"/>
   <rect x="34" y="34" width="1012" height="1282" rx="42" fill="#173d35"/>
@@ -51,13 +52,13 @@ export function buildStudentMonthlySummarySvg(input: StudentMonthlySummaryImageI
   <text x="540" y="292" text-anchor="middle" font-family="Noto Naskh Arabic, Amiri, sans-serif" font-size="58" font-weight="700" fill="#fffdf8">${escapeXml(title)}</text>
   <text x="540" y="352" text-anchor="middle" font-family="Noto Naskh Arabic, Amiri, sans-serif" font-size="25" fill="#d9e2d9">${escapeXml(subtitle)}</text>
   <text x="540" y="426" text-anchor="middle" font-family="Noto Naskh Arabic, Amiri, sans-serif" font-size="31" font-weight="700" fill="#e2c58e">${month}</text>
-  ${metric(500, days, amount(input.completedDays), english ? 'From your saved plan days' : 'من أيام خطتك المحفوظة')}
-  ${metric(500, assessments, amount(input.assessments), english ? 'Saved teacher assessments' : 'تقييمات المعلم المحفوظة')}
-  ${metric(720, average, avg, english ? 'Only when a score exists' : 'عند توفر درجة مسجلة فقط')}
-  ${metric(720, errors, amount(input.errors), english ? 'Recorded recitation errors' : 'أخطاء تسميع مسجلة')}
+  ${metric(100, 500, days, amount(input.completedDays), english ? 'From your saved plan days' : 'من أيام خطتك المحفوظة')}
+  ${metric(570, 500, assessments, amount(input.assessments), english ? 'Saved teacher assessments' : 'تقييمات المعلم المحفوظة')}
+  ${metric(100, 720, average, avg, english ? 'Only when a score exists' : 'عند توفر درجة مسجلة فقط')}
+  ${metric(570, 720, errors, amount(input.errors), english ? 'Recorded recitation errors' : 'أخطاء تسميع مسجلة')}
   <rect x="100" y="950" width="880" height="190" rx="26" fill="#204b41" stroke="#4b7163" stroke-width="2"/>
   <text x="540" y="1010" text-anchor="middle" font-family="Noto Naskh Arabic, Amiri, sans-serif" font-size="25" fill="#d9e2d9">${english ? 'Completed amount' : 'المقدار المنجز'}</text>
-  <text x="540" y="1080" text-anchor="middle" font-family="Noto Naskh Arabic, Amiri, sans-serif" font-size="30" font-weight="700" fill="#fffdf8">${escapeXml(completed)}</text>
+  <text x="540" y="1080" text-anchor="middle" font-family="Noto Naskh Arabic, Amiri, sans-serif" font-size="25" font-weight="700" fill="#fffdf8">${escapeXml(completed)}</text>
   <text x="540" y="1228" text-anchor="middle" font-family="Noto Naskh Arabic, Amiri, sans-serif" font-size="20" fill="#d9e2d9">${english ? 'Your progress, based on saved records' : 'تقدمك كما تسجله بياناتك المحفوظة'}</text>
   </svg>`
 }
