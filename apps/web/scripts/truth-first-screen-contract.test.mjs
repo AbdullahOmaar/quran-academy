@@ -27,7 +27,8 @@ test('student, teacher, admin and calendar share the same live upcoming-session 
   assert.match(app, /session\.status!==\'planned\'/);
   assert.match(app, /session\.status!=='planned'&&session\.status!=='active'/, 'active sessions remain visible to assigned learners until the session ends');
   assert.match(app, /return end>now&&\(session\.status==='planned'\|\|start<=now\)/);
-  assert.match(app, /const nextSession=getUpcomingSessions\(mySessions\)\[0\]/);
+  assert.match(app, /const upcomingStudentSessions=getUpcomingSessions\(mySessions\)/);
+  assert.match(app, /const nextSession=upcomingStudentSessions\[0\]/);
   assert.match(app, /const nextTeacherSession=getUpcomingSessions\(mySessions\)\[0\]/);
   assert.match(app, /const upcomingAdminSessions=getUpcomingSessions\(sessions\)/);
   assert.match(app, /const upcomingSessions=getUpcomingSessions\(sessions\)/);
