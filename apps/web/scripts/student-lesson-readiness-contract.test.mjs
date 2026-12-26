@@ -53,7 +53,7 @@ test('empty student calendar days can jump to a real upcoming session without ch
   const end = app.indexOf('function Journal', start)
   const calendar = app.slice(start, end)
   assert.match(calendar, /role==='student'&&!selectedSessions\.length&&nextVisibleUpcomingSession/)
-  assert.match(calendar, /upcomingSessions\.find\(session=>session\.date>=selectedDateValue\)/)
+  assert.match(calendar, /upcomingSessions\.find\(session=>session\.date>selectedDateValue\)/)
   assert.match(calendar, /setSelectedDate\(nextVisibleUpcomingSession\.date\)/)
   assert.match(calendar, /nextVisibleUpcomingSession&&<Suspense/)
   assert.match(calendar, /ScheduleWaitingState role="student" context="calendar" nextClass=/)
