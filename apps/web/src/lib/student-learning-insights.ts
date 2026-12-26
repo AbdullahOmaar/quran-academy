@@ -1,4 +1,5 @@
 import { academyDateKey } from './timezone'
+import { mapPassageToJuz, QURAN_FOUNDATION_DEFAULT_JUZS } from './quran-juz-map'
 import type { LearningAssessment, LearningAssessmentError, LearningPlanDay, StudentLearningPlan } from './sync'
 
 export type StudentLearningInsights = {
@@ -13,7 +14,7 @@ export type StudentLearningInsights = {
     correctionPlan: string | null
     passages: Array<{ surahId: number | null; ayahNumber: number | null; occurrences: number; repeats: number }>
   }>
-  juz: Array<{ number: number; assessed: false; label: 'not_assessed' }>
+  juz: Array<{ number: number; verseCount: number; assessedVerseCount: number; coveragePercent: number; assessmentCount: number; averageMemorizationScore: number | null; assessed: boolean; label: 'not_assessed' | 'assessed'; ranges: Array<{ surahId: number; firstAyah: number; lastAyah: number }> }>
 }
 
 function shiftDate(date: string, offset: number): string {
@@ -106,6 +107,46 @@ export function deriveStudentLearningInsights(input: {
         .slice(0, 2),
     }))
 
+  const juzEvidence = new Map<number, { verses: Set<string>; assessmentIds: Set<string>; scores: number[] }>(
+    QURAN_FOUNDATION_DEFAULT_JUZS.map(juz => [juz.juzNumber, { verses: new Set<string>(), assessmentIds: new Set<string>(), scores: [] }]),
+  )
+  for (const assessment of assessments) {
+    if (assessment.approvalStatus !== 'approved' || assessment.riwayahCode !== 'hafs' ||
+        typeof assessment.memorizationScore !== 'number' || !Number.isFinite(assessment.memorizationScore) ||
+        assessment.memorizationScore < 1 || assessment.memorizationScore > 5 ||
+        assessment.surahFrom === null || assessment.ayahFrom === null ||
+        assessment.surahTo === null || assessment.ayahTo === null) continue
+    const mapped = mapPassageToJuz({
+      surahFrom: assessment.surahFrom, ayahFrom: assessment.ayahFrom,
+      surahTo: assessment.surahTo, ayahTo: assessment.ayahTo,
+    })
+    for (const item of mapped) {
+      const evidence = juzEvidence.get(item.juzNumber)
+      if (!evidence) continue
+      item.verseKeys.forEach(key => evidence.verses.add(key))
+      if (!evidence.assessmentIds.has(assessment.id)) {
+        evidence.assessmentIds.add(assessment.id)
+        evidence.scores.push(assessment.memorizationScore)
+      }
+    }
+  }
+  const juz = QURAN_FOUNDATION_DEFAULT_JUZS.map(definition => {
+    const evidence = juzEvidence.get(definition.juzNumber)!
+    const assessedVerseCount = evidence.verses.size
+    const assessed = assessedVerseCount > 0 && evidence.scores.length > 0
+    return {
+      number: definition.juzNumber,
+      verseCount: definition.verseCount,
+      assessedVerseCount,
+      coveragePercent: assessed ? Math.round((assessedVerseCount / definition.verseCount) * 1000) / 10 : 0,
+      assessmentCount: evidence.assessmentIds.size,
+      averageMemorizationScore: assessed ? evidence.scores.reduce((sum, score) => sum + score, 0) / evidence.scores.length : null,
+      assessed,
+      label: assessed ? 'assessed' as const : 'not_assessed' as const,
+      ranges: definition.ranges.map(([surahId, firstAyah, lastAyah]) => ({ surahId, firstAyah, lastAyah })),
+    }
+  })
+
   return {
     streak,
     today: {
@@ -124,8 +165,6 @@ export function deriveStudentLearningInsights(input: {
       errors: monthErrors.length,
     },
     focus,
-    // The repository does not currently ship a verified ayah-to-juz mapping.
-    // Keep all 30 positions explicitly unassessed rather than inventing strength.
-    juz: Array.from({ length: 30 }, (_, index) => ({ number: index + 1, assessed: false as const, label: 'not_assessed' as const })),
+    juz,
   }
 }
