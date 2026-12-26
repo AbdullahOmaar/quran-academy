@@ -283,3 +283,18 @@ The post-#381 readback carries an aggregate of 20/6/3, but its item-level notes 
 - الحصيلة الصفّية لا تتغير: **20 مثبتة / 7 جزئية / 2 محجوبة**. لا ترقية لأي بند.
 - Production writes/deletes=0/0؛ لا أسعار أو جلسات أو ملفات شخصية أو بيانات إنتاجية تغيّرت. اللاندنج لم تُلمس، وPR #200 لم يُلمس.
 - التفاصيل: `docs/evidence/post-394-readback-2026-12-26.md`.
+
+
+
+## ملحق ما بعد PR #399 — 2026-12-26 (دون تغيير التصنيف)
+
+- PR #399 دُمج على `42cd67837a41941d9009cd011f3b0cdb542fdfba`. تشغيل ما بعد الدمج [51958419929](https://github.com/AbdullahOmaar/quran-academy/actions/runs/51958419929)، المحاولة الثانية، انتهى SUCCESS.
+- `live-production-readiness/summary.json`: expectedSha=deployedSha=`42cd67837a41941d9009cd011f3b0cdb542fdfba`؛ `/version.json` HTTP 200؛ الباندل `/assets/index-DT1GgEIn.js` HTTP 200؛ التقطت Home وLogin عند 390 و1440.
+- مصفوفة الأدوار المصادقة: 94 route/viewport record للطالب والمعلم والأدمن عند 390/1440، SUCCESS، بلا runtime errors. تدقيق مسارات التعلم الستة نجح.
+- Bottom Sheets: 18 سجل دليل مصادق للأدوار الثلاثة وسعري 390/1440؛ الشيت فوق شريط التنقل الظاهر والتمرير داخلي. اللقطات تشمل تقييم المعلم ونماذج الأدمن؛ لا ندعي تصوير نموذج طالب مستقل.
+- نهاية السكرول عند 390 نجحت للأدوار الثلاثة؛ خلوص المحتوى: الطالب 45.16px، المعلم 48.66px، الأدمن 15.63px.
+- الباقات العامة قُرئت من مصدر الأدمن عند 390/1440: 8/$40 و12/$55 و16/$70 USD، مع نجاح إعادة التحميل والـcached fallback؛ لم يُحفظ أي تعديل سعر.
+- أرتيفاكت الدور/المصحف [17917260753](https://github.com/AbdullahOmaar/quran-academy/actions/runs/51958419929/artifacts/17917260753)، 583 ملفًا، SHA-256: `b2950c4a3181f7dbc7d9e6806f443d89b2baa3b6a21e16f38ed5b98be6bdf98e`. أرتيفاكت مقارنة نُسك [17917275558](https://github.com/AbdullahOmaar/quran-academy/actions/runs/51958419929/artifacts/17917275558)، أربع مقارنات اتجاهية للطالب/المعلم light/dark عند 390 من أصول المتجر الرسمية، وليست لقطات داخلية خام.
+- نتيجة التشغيل `passed_with_external_dependencies` وبنطاق `owner_ui_ux_only`: مزامنة المصحف بين حسابين محجوبة لغياب `LIVE_DEMO_MUSHAF_SESSION_ID`، ودورة التأجيل محجوبة لغياب `LIVE_DEMO_POSTPONEMENT_SESSION_ID`. إنشاء/إعادة استخدام حصة حقيقية ودورة الحضور/التقييم/الواجب لم تُنفذ؛ SKIPPED ليست PASS. تعديل سعر الأدمن محجوب بقرار المالك.
+- لا يثبت هذا التشغيل معيارًا جديدًا لأي بند جزئي أو محجوب؛ الحصيلة تظل **20 مثبتة / 7 جزئية / 2 محجوبة**. الجزئية: #06,#07,#11,#14,#17,#18,#28. المحجوبة: #16,#25. `parityStatus=not_signed_off`.
+- لا كتابة أو حذف إنتاجي، ولا إنشاء جلسات أو تغيير أسعار أو cleanup. #200 لم يُلمس.
