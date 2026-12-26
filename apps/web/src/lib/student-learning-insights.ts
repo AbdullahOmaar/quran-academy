@@ -27,40 +27,16 @@ function completedDay(day: LearningPlanDay): boolean {
   return day.status === 'completed' && day.plannedAmount > 0 && day.completedAmount >= day.plannedAmount
 }
 
-/** Derive student-facing progress only from persisted, student-scoped records. */
-export function deriveStudentLearningInsights(input: {
+/** Reuse the same evidence-ranked top-two priorities on a student's planned lesson. */
+export function deriveStudentRecurringFocus(input: {
   studentId: string
-  todayKey: string
-  plans: StudentLearningPlan[]
-  days: LearningPlanDay[]
   assessments: LearningAssessment[]
   errors: LearningAssessmentError[]
-  academyTimezone: string
-}): StudentLearningInsights {
-  const { studentId, todayKey } = input
-  const studentPlans = input.plans.filter(plan => plan.studentId === studentId)
-  const planIds = new Set(studentPlans.map(plan => plan.id))
-  const days = input.days.filter(day => planIds.has(day.planId))
+}): StudentLearningInsights['focus'] {
+  const { studentId } = input
   const assessments = input.assessments.filter(item => item.studentId === studentId)
   const assessmentIds = new Set(assessments.map(item => item.id))
   const errors = input.errors.filter(item => assessmentIds.has(item.assessmentId))
-  const todayRows = days.filter(day => day.planDate === todayKey)
-  const displayUnit = (todayRows[0] && studentPlans.find(plan => plan.id === todayRows[0].planId)?.dailyTargetUnit) || studentPlans[0]?.dailyTargetUnit || 'ayah'
-  const sameUnit = (day: LearningPlanDay) => studentPlans.find(plan => plan.id === day.planId)?.dailyTargetUnit === displayUnit
-  const todayUnitRows = todayRows.filter(sameUnit)
-  const completedDates = new Set(days.filter(completedDay).map(day => day.planDate))
-  let cursor = completedDates.has(todayKey) ? todayKey : shiftDate(todayKey, -1)
-  let streak = 0
-  while (completedDates.has(cursor)) {
-    streak += 1
-    cursor = shiftDate(cursor, -1)
-  }
-  const monthPrefix = todayKey.slice(0, 7)
-  const monthDays = days.filter(day => day.planDate.startsWith(monthPrefix))
-  const monthAssessments = assessments.filter(item => { try { return academyDateKey(new Date(item.createdAt), input.academyTimezone).startsWith(monthPrefix) } catch { return false } })
-  const monthErrors = errors.filter(item => { try { return academyDateKey(new Date(item.createdAt), input.academyTimezone).startsWith(monthPrefix) } catch { return false } })
-  const scored = monthAssessments.filter(item => typeof item.overallScore === 'number' && Number.isFinite(item.overallScore))
-
   const grouped = new Map<string, {
     key: string
     category: string
@@ -106,6 +82,44 @@ export function deriveStudentLearningInsights(input: {
         .sort((a, b) => b.repeats - a.repeats || b.occurrences - a.occurrences)
         .slice(0, 2),
     }))
+  return focus
+}
+
+/** Derive student-facing progress only from persisted, student-scoped records. */
+export function deriveStudentLearningInsights(input: {
+  studentId: string
+  todayKey: string
+  plans: StudentLearningPlan[]
+  days: LearningPlanDay[]
+  assessments: LearningAssessment[]
+  errors: LearningAssessmentError[]
+  academyTimezone: string
+}): StudentLearningInsights {
+  const { studentId, todayKey } = input
+  const studentPlans = input.plans.filter(plan => plan.studentId === studentId)
+  const planIds = new Set(studentPlans.map(plan => plan.id))
+  const days = input.days.filter(day => planIds.has(day.planId))
+  const assessments = input.assessments.filter(item => item.studentId === studentId)
+  const assessmentIds = new Set(assessments.map(item => item.id))
+  const errors = input.errors.filter(item => assessmentIds.has(item.assessmentId))
+  const todayRows = days.filter(day => day.planDate === todayKey)
+  const displayUnit = (todayRows[0] && studentPlans.find(plan => plan.id === todayRows[0].planId)?.dailyTargetUnit) || studentPlans[0]?.dailyTargetUnit || 'ayah'
+  const sameUnit = (day: LearningPlanDay) => studentPlans.find(plan => plan.id === day.planId)?.dailyTargetUnit === displayUnit
+  const todayUnitRows = todayRows.filter(sameUnit)
+  const completedDates = new Set(days.filter(completedDay).map(day => day.planDate))
+  let cursor = completedDates.has(todayKey) ? todayKey : shiftDate(todayKey, -1)
+  let streak = 0
+  while (completedDates.has(cursor)) {
+    streak += 1
+    cursor = shiftDate(cursor, -1)
+  }
+  const monthPrefix = todayKey.slice(0, 7)
+  const monthDays = days.filter(day => day.planDate.startsWith(monthPrefix))
+  const monthAssessments = assessments.filter(item => { try { return academyDateKey(new Date(item.createdAt), input.academyTimezone).startsWith(monthPrefix) } catch { return false } })
+  const monthErrors = errors.filter(item => { try { return academyDateKey(new Date(item.createdAt), input.academyTimezone).startsWith(monthPrefix) } catch { return false } })
+  const scored = monthAssessments.filter(item => typeof item.overallScore === 'number' && Number.isFinite(item.overallScore))
+
+  const focus = deriveStudentRecurringFocus({ studentId, assessments, errors })
 
   const juzEvidence = new Map<number, { verses: Set<string>; assessmentIds: Set<string>; scores: number[] }>(
     QURAN_FOUNDATION_DEFAULT_JUZS.map(juz => [juz.juzNumber, { verses: new Set<string>(), assessmentIds: new Set<string>(), scores: [] }]),

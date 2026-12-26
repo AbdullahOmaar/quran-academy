@@ -3,8 +3,7 @@ import { useLanguage } from './i18n'
 import { academyDateKey } from './lib/timezone'
 import { deriveStudentLearningInsights } from './lib/student-learning-insights'
 import StudentMonthlyRecapCard from './StudentMonthlyRecapCard'
-import StudentLessonPrepCard from './StudentLessonPrepCard'
-import type { LearningAssessment, LearningAssessmentError, LearningHomework, LearningPlanDay, LearningSessionSummary, StudentLearningPlan } from './lib/sync'
+import type { LearningAssessment, LearningAssessmentError, LearningPlanDay, StudentLearningPlan } from './lib/sync'
 
 type Props = {
   studentId: string
@@ -12,8 +11,6 @@ type Props = {
   days: LearningPlanDay[]
   assessments: LearningAssessment[]
   errors: LearningAssessmentError[]
-  homework: LearningHomework[]
-  sessionOptions: LearningSessionSummary[]
   academyTimezone?: string
 }
 const ar = (arabic: string, english: string) => document.documentElement.lang === 'en' ? english : arabic
@@ -21,15 +18,9 @@ const panel: React.CSSProperties = { border: '1px solid var(--line)', borderRadi
 const metric: React.CSSProperties = { border: '1px solid var(--line)', borderRadius: 12, padding: 12, minWidth: 0, display: 'grid', gap: 4 }
 const muted: React.CSSProperties = { color: 'var(--muted)', fontSize: 12, margin: 0 }
 
-export default function StudentLearningInsightsPanel({ studentId, plans, days, assessments, errors, homework, sessionOptions, academyTimezone }: Props) {
+export default function StudentLearningInsightsPanel({ studentId, plans, days, assessments, errors, academyTimezone }: Props) {
   useLanguage()
   const [selectedJuz, setSelectedJuz] = useState<number | null>(null)
-  const nextSession = useMemo(() => sessionOptions
-    .filter(item => item.studentId === studentId && item.status === 'planned' && Date.parse(item.startsAt) > Date.now())
-    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0] || null, [sessionOptions, studentId])
-  const nextHomework = useMemo(() => homework
-    .filter(item => item.studentId === studentId && !['completed', 'cancelled', 'reviewed'].includes(item.status))
-    .sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt))[0] || null, [homework, studentId])
   const insights = useMemo(() => {
     if (!academyTimezone) return null
     try {
@@ -46,7 +37,6 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
   const numberLabel = (value: number) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-US' : 'ar-EG', { maximumFractionDigits: 1 }).format(value)
   return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}>
     <h3 style={{ margin: 0, fontSize: 17 }}>{ar('رحلتك مع الورد','Your Wird journey')}</h3>
-    <StudentLessonPrepCard nextSession={nextSession} homework={nextHomework} focus={insights.focus} academyTimezone={academyTimezone!}/>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(132px,1fr))', gap: 8 }}>
       <div style={metric}><small style={muted}>{ar('ورد النهاردة','Today’s Wird')}</small><strong>{insights.today.hasPlan ? insights.today.completed + ' / ' + insights.today.planned + ' ' + unit : ar('لا توجد خطة لليوم','No plan for today')}</strong><small style={muted}>{insights.today.hasPlan ? ar('إنجاز مسجل من الخطة','Recorded completion from your plan') : ar('لم يُسجّل ورد اليوم','No daily Wird recorded')}</small></div>
       <div style={metric}><small style={muted}>{ar('سلسلة الإنجاز','Completion streak')}</small><strong>{insights.streak} {ar('يوم','days')}</strong><small style={muted}>{ar('أيام متتالية مكتملة من السجل','Consecutive fully completed days')}</small></div>

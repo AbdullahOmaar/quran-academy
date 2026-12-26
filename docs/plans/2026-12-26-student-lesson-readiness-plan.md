@@ -21,11 +21,11 @@
 
 ### A. “استعد لحصتك” on the student's planned lesson detail
 
-- On a student-owned planned session detail page only, add a compact prep card before the lesson's existing content.
-- Show the latest teacher-assigned homework using the exact selector already used by the daily-Wird card. Never fall back to older homework if the newest assessment has none.
+- On a student-owned planned session detail page only, add a compact prep card immediately below the lesson header and before the existing reader/details.
+- Show the earliest-due outstanding teacher-assigned homework from the existing RLS-scoped homework lifecycle view. Query by the current student ID and filter by the same ID again before display; never fall back to another student's assignment.
 - Load the student's existing assessment errors through the current read-only, RLS-scoped loader; derive the top two recurring categories with the same helper/ranking as the student insights panel.
 - Show only the latest student-visible correction plan and up to two passages per category. Never read or render private teacher notes, never use AI/audio analysis, and never include another student's records.
-- Provide a link to the existing Learning page. No new form, submission, local persistence, or database record is added.
+- Provide a link to the existing `/student/learning` route. The general Learning page does not duplicate the card. No new form, submission, local persistence, or database record is added.
 - If the account is not authenticated or data is unavailable, show a designed “قريبًا” / safe unavailable state; never expose raw backend errors. If no homework or recurring focus exists, show an honest empty state.
 
 ### B. Calendar discrepancy — explicitly deferred
@@ -46,9 +46,9 @@
 
 ## 4. Implementation and verification
 
-- Extract a small pure `deriveStudentFocus` helper from the existing insights derivation so the lesson prep card reuses identical top-two ranking and student-assessment scoping.
-- Add `StudentLessonPrepCard.tsx` for the planned student lesson page; reuse `selectLatestAssignedHomework` and `loadLearningAssessmentErrors(user.id)`.
+- Extract `deriveStudentRecurringFocus` from the existing insights derivation so the lesson prep card reuses identical top-two ranking and student-assessment scoping.
+- Render `StudentLessonPrepCard.tsx` from `SessionDetailPage` only when `user.role === 'student'`, the session is `planned`, and the existing `mine` ownership check passes. Load homework with `loadLearningHomework(user.id)`, plus `loadLearningAssessments(user.id)` and `loadLearningAssessmentErrors(user.id)`; keep all calls read-only.
 - Add contract tests for latest-homework semantics, student isolation, private-note exclusion, top-two ranking parity, no raw error rendering, and calendar shortcut conditions.
-- Add browser assertions for the student planned-session page at 390px; the existing role-route audit covers 1440px.
+- Add browser assertions for student planned-session detail at both 390px and 1440px, verify no card on active/completed sessions or teacher/admin routes, and verify no duplicate card on the general Learning page.
 - Merge only when validate, both builds, GitGuardian and read-only live-production QA are SUCCESS on the exact latest PR head. Skipped checks are not passes.
 - After merge, verify Cloudflare deployment SHA and live bundle/version evidence, home/login, and authenticated student schedule/session routes at 390px and 1440px. Delete the merged branch only after closure.
