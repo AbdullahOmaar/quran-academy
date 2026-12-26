@@ -1,11 +1,15 @@
 import WirdEmpty from './WirdEmpty'
 import { readLanguage } from './i18n'
+import { formatTime } from './lib/formatters'
+import { safeSessionText } from './lib/session-utils'
+import type { SessionRecord } from './lib/academy-model'
 
-type Props={role:'student'|'teacher';context:'next-class'|'classes'|'calendar'|'postponement';nextClass?:{dateKey:string;title:string;date:string;time:string};onSelectNext?:(date:string)=>void}
+type Props={role:'student'|'teacher';context:'next-class'|'classes'|'calendar'|'postponement';upcomingSessions?:SessionRecord[];selectedDate?:string;hasSelectedSessions?:boolean;onSelectNext?:(date:string)=>void}
 const text=(ar:string,en:string)=>readLanguage()==='en'?en:ar
 
-export default function ScheduleWaitingState({role,context,nextClass,onSelectNext}:Props){
- if(role==='student'&&context==='calendar'&&nextClass&&onSelectNext)return <section className="panel" aria-label={text('الحصة القادمة','Next class')} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap',margin:0}}><div style={{display:'grid',gap:4,minWidth:0}}><b>{text('الحصة القادمة','Next class')} · {nextClass.title}</b><small>{nextClass.date} · {nextClass.time}</small></div><button type="button" className="calendar-today-btn" onClick={()=>onSelectNext(nextClass.dateKey)}>{text('عرض الحصة القادمة','Show next class')}</button></section>
+export default function ScheduleWaitingState({role,context,upcomingSessions,selectedDate,hasSelectedSessions,onSelectNext}:Props){
+ const nextClass=upcomingSessions?.find(session=>session.date>(selectedDate||''));
+ if(role==='student'&&context==='calendar'&&!hasSelectedSessions&&nextClass&&onSelectNext)return <section className="panel" aria-label={text('الحصة القادمة','Next class')} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap',margin:0}}><div style={{display:'grid',gap:4,minWidth:0}}><b>{text('الحصة القادمة','Next class')} · {safeSessionText(nextClass.title,text('حصة بدون عنوان','Untitled class'))}</b><small>{new Date(nextClass.date+'T12:00:00').toLocaleDateString(readLanguage()==='en'?'en-US':'ar-EG',{day:'numeric',month:'long'})} · {formatTime(nextClass.time)}</small></div><button type="button" className="calendar-today-btn" onClick={()=>onSelectNext(nextClass.date)}>{text('عرض الحصة القادمة','Show next class')}</button></section>
  const copy={
   'teacher-next-class':[text('بانتظار إسناد الحصة القادمة','Waiting for your next assigned class'),text('ستظهر الحصة هنا عندما تسندها إدارة الأكاديمية. لا يظهر رابط اجتماع قبل وجود حصة حقيقية معتمدة.','Your next class will appear here when the academy assigns it. A meeting link is shown only for a real confirmed class.')],
   'student-next-class':[text('بانتظار تحديد الحصة القادمة','Waiting for your next scheduled class'),text('ستظهر تفاصيل الحصة هنا بعد أن تسجلها إدارة الأكاديمية على حسابك.','Your next class details will appear here once the academy schedules it for your account.')],
