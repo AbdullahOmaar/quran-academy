@@ -4,6 +4,7 @@ import { WirdMushafLoader, WirdMushafMark } from './WirdMushafMark'
 import { WirdMascot } from './WirdMascotSlot'
 import WirdRoleHero from './WirdRoleHero'
 import WirdEmpty from './WirdEmpty'
+const ScheduleWaitingState=lazy(()=>import('./ScheduleWaitingState'))
 const ProfileAcademicPanel=lazy(()=>import('./components/ProfileAcademicPanel'))
 import AdminChatPreviewMessages from './components/AdminChatPreviewMessages'
 import ReleaseHealth from './components/ReleaseHealth'
@@ -661,19 +662,6 @@ function MeetingJoinControl({session,role,presentation='inline'}:{session:Sessio
  const statusText=presentation==='card'?<b>{label}</b>:<span className="meeting-status-label">{label}</span>;
  const body=session.mode==='in_person'?statusText:role==='admin'?statusText:allowed?<><span className="meeting-provider-chip">{meetingProviderName(verification.provider||session.meetingProvider||undefined)}</span><a className="session-join-link" href={verification.joinUrl||undefined} target="_blank" rel="noopener noreferrer" aria-label={meetingJoinLabel()}>{meetingJoinLabel()} <Video size={14}/></a>{presentation==='card'&&<span className="meeting-status-label">{uiText('تم التحقق من إتاحة الاجتماع.','Meeting availability verified.')}</span>}</>:showCountdown?<><Clock3 size={18}/><b>{uiText('رابط الاجتماع لم يُفتح بعد','Meeting link is not available yet')}</b><span className="meeting-link-preview" aria-hidden="true">••••••••</span><span className="meeting-status-label">{uiText('يُتاح خلال','Opens in')} · <bdi dir="ltr">{countdown}</bdi></span></>:statusText;
  return presentation==='card'?<div className="meeting-hidden-state" aria-live="polite" data-server-verified={allowed?'true':'false'}>{body}</div>:body;
-}
-function ScheduleWaitingState({role,context}:{role:'student'|'teacher';context:'next-class'|'classes'|'calendar'|'postponement'}){
- const copy={
-  'teacher-next-class':{title:uiText('بانتظار إسناد الحصة القادمة','Waiting for your next assigned class'),desc:uiText('ستظهر الحصة هنا عندما تسندها إدارة الأكاديمية. لا يظهر رابط اجتماع قبل وجود حصة حقيقية معتمدة.','Your next class will appear here when the academy assigns it. A meeting link is shown only for a real confirmed class.')},
-  'student-next-class':{title:uiText('بانتظار تحديد الحصة القادمة','Waiting for your next scheduled class'),desc:uiText('ستظهر تفاصيل الحصة هنا بعد أن تسجلها إدارة الأكاديمية على حسابك.','Your next class details will appear here once the academy schedules it for your account.')},
-  'student-classes':{title:uiText('لا توجد حصص قادمة','No upcoming classes'),desc:uiText('ستظهر الحصة القادمة هنا بعد إسنادها إلى حسابك. وتظل الحصص السابقة ظاهرة في قسمها أدناه.','Your next class will appear here once assigned to your account. Previous classes remain listed below.')},
-  'teacher-calendar':{title:uiText('لا توجد حصص قادمة مسندة','No upcoming classes assigned'),desc:uiText('سيظهر موعدك التالي هنا بمجرد أن تسند الأكاديمية حصة لك. لن يظهر رابط اجتماع قبل اعتماد الحصة.','Your next class will appear here once the academy assigns it. No meeting link appears before the class is confirmed.')},
-  'student-calendar':{title:uiText('لا توجد حصص قادمة','No upcoming classes'),desc:uiText('ستظهر المواعيد هنا عندما تسجل الأكاديمية حصة جديدة على حسابك.','Scheduled classes will appear here once the academy adds one to your account.')},
-  'student-postponement':{title:uiText('لا توجد حصة قابلة للتأجيل','No class available to postpone'),desc:uiText('يظهر نموذج التأجيل فقط لحصة حقيقية مجدولة. ستتمكن من إرسال الطلب بعد إسناد حصة بحالة مجدولة إلى حسابك.','The postponement form is available only for a real scheduled class. You can request a change once a planned class is assigned to your account.')}
- } as const;
- const key=context==='next-class'?(role==='teacher'?'teacher-next-class':'student-next-class'):role==='teacher'?'teacher-calendar':context==='classes'?'student-classes':context==='postponement'?'student-postponement':'student-calendar';
- const content=copy[key];
- return <div className={`schedule-waiting-state schedule-waiting-state--${role}`} data-schedule-waiting-state={context} data-schedule-waiting-role={role}><WirdEmpty title={content.title} desc={content.desc}/></div>;
 }
 function CalendarView({sessions,role,academyTimezone:academyTimezoneProp}:{sessions:SessionRecord[];role?:User['role'];academyTimezone?:string}){
  const language=readLanguage();
