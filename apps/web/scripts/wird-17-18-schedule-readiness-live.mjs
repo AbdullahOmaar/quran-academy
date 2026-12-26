@@ -97,7 +97,7 @@ async function capture(page, role, viewport, name, route) {
   });
   const result = { role, viewport: viewport.key, width: viewport.width, route, screenshot, ...state };
   captures.push(result);
-  await fs.writeFile(path.join(output, screenshot.replace(/\\.png$/, '.json')), JSON.stringify(result, null, 2) + '\\n');
+  await fs.writeFile(path.join(output, screenshot.replace(/\.png$/, '.json')), JSON.stringify(result, null, 2) + '\n');
   if (state.rawBackendLeak) throw new Error(role + ' ' + name + ' exposed raw backend text.');
   if (state.documentWidth > viewport.width || state.bodyWidth > viewport.width) throw new Error(role + ' ' + name + ' overflowed ' + viewport.width + 'px.');
   if (state.waitingHasLink) throw new Error(role + ' ' + name + ' exposed a link from a schedule waiting state.');
