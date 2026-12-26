@@ -72,6 +72,8 @@ test('calendar distinguishes no upcoming assigned sessions from an empty selecte
   assert.match(calendar, /const upcomingSessions=getUpcomingSessions\(sessions\)/);
   assert.match(calendar, /const hasUpcomingSessions=upcomingSessions\.length>0/);
   assert.match(calendar, /layout==='calendar'&&\(role==='teacher'\|\|role==='student'\)&&!hasUpcomingSessions&&<ScheduleWaitingState/);
+  assert.match(calendar, /if\(!selectedDateValue\)return <div className="calendar-layout">\{!hasUpcomingSessions&&\(role==='teacher'\|\|role==='student'\)&&<ScheduleWaitingState role=\{role\} context="calendar"\/>\}/, 'the no-timezone early return must retain the student/teacher waiting state');
+  assert.match(calendar, /لن نستخدم توقيت جهازك لعرض التقويم/);
   assert.match(calendar, /لا توجد حصص في هذا اليوم/);
   assert.match(calendar, /No classes on this day/);
 });
@@ -97,4 +99,8 @@ test('WIRD-17/18 post-deploy audit pins the exact release and remains read-only'
   assert.match(liveWorkflow, /role_bottom_sheet_matrix[\s\S]*?node scripts\/role-bottom-sheet-matrix\.mjs/);
   assert.match(liveWorkflow, /role_screen_matrix[\s\S]*?node scripts\/live-role-screen-matrix\.mjs/);
   assert.match(liveWorkflow, /PR_HEAD_REF\" != \"feat\/wird-17-18-schedule-readiness-2026-12-26\"/);
+  assert.match(liveWorkflow, /fix\/wird-calendar-timezone-waiting-state-2026-12-26/);
+  assert.match(liveWorkflow, /merged_pr_head_ref[\s\S]*?fix\/wird-calendar-timezone-waiting-state-2026-12-26[\s\S]*?wird17_18_readonly=true/);
+  assert.match(liveWorkflow, /github\.event_name == 'pull_request' && steps\.pr_preview\.outcome == 'success'/, 'schedule readiness must be tested against the PR preview before merge');
+  assert.match(liveWorkflow, /VISUAL_BASE_URL: \$\{\{ github\.event_name == 'pull_request' && 'http:\/\/127\.0\.0\.1:4173'/);
 });
