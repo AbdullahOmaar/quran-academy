@@ -62,7 +62,6 @@ function uiText(ar:string,en:string){return readLanguage()==='en'?en:ar}
 const safeClassTitle=(t?:string)=>safeSessionText(t,uiText('حصة بدون عنوان','Untitled class'));
 function displayAccountName(user:User){return readLanguage()==='en'&&user.role==='admin'&&user.name==='مدير الأكاديمية'?'Academy Admin':user.name}
 
-// A seeded local identity is display-only demo context; cloud authorization still requires Supabase auth.
 function isLocalDemoUser(user:User|null|undefined):boolean{return Boolean(user&&!user.authUserId&&typeof user.email==='string'&&user.email.toLowerCase().endsWith('@ward.demo' )&&['student','teacher','admin'].includes(user.role))}
 
 function useAcademyLanguage(){
