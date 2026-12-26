@@ -29,8 +29,7 @@ const unapprovedDemo = (assessment: TeacherAssessment) => {
 }
 
 export default function StudentLessonPrepCard({ studentId, authenticated, assessments }: Props) {
-  const { language } = useLanguage()
-  const english = language === 'en'
+  const english = useLanguage() === 'en'
   const [errors, setErrors] = useState<LearningAssessmentError[]>([])
   const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'unavailable'>(authenticated ? 'loading' : 'unavailable')
   const [retryKey, setRetryKey] = useState(0)
@@ -96,9 +95,9 @@ export default function StudentLessonPrepCard({ studentId, authenticated, assess
             <small>{digits(item.occurrences, english)} {tr('مواضع مسجلة', 'recorded entries')} · {digits(item.repeats, english)} {tr('مرات تكرار', 'repetitions')}</small>
           </div>
           {item.correctionPlan && <p>{item.correctionPlan}</p>}
-          {item.passages.length > 0 && <small>{item.passages.map(passage =>
-            tr('سورة ', 'Surah ') + digits(passage.surahId ?? 0, english) + ' · ' +
-            tr('آية ', 'Ayah ') + digits(passage.ayahNumber ?? 0, english)
+          {item.passages.length > 0 && <small>{item.passages.filter(passage => passage.surahId !== null && passage.ayahNumber !== null).map(passage =>
+            tr('سورة ', 'Surah ') + digits(passage.surahId as number, english) + ' · ' +
+            tr('آية ', 'Ayah ') + digits(passage.ayahNumber as number, english)
           ).join('، ')}</small>}
         </article>)}
       </div>}
