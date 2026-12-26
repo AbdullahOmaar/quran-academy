@@ -422,7 +422,8 @@ test('WIRD-11 profile evidence branch stays read-only and uses authenticated rol
  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'production-write opt-in must remain excluded');
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR must be recognized as a read-only UI/UX review');
  assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must identify exact merged PR');
- assert.ok(lines.some(line=>line.includes(branch)&&line.includes('ui_ux_only=true')),'candidate must remain UI/UX-only');
+ const classifierIndex=lines.findIndex(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+ assert.ok(classifierIndex>=0&&lines[classifierIndex].includes(branch)&&lines[classifierIndex+1]?.includes('ui_ux_only=true'),'candidate must remain UI/UX-only');
  assert.ok(workflow.includes('node scripts/live-role-screen-matrix.mjs'),'authenticated role screen matrix must execute');
  assert.ok(workflow.includes('node scripts/live-filled-demo-390.mjs'),'profile/social live filled demo evidence must execute');
  assert.ok(workflow.includes('open-native-avatar-picker-and-cancel-empty'),'avatar picker proof must cancel without selecting a file');
