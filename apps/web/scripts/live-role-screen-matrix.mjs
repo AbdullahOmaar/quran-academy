@@ -222,7 +222,20 @@ async function captureOpenDrawer(page, role, viewport) {
       await page.locator('.top-avatar-button').click();
       await page.locator('#academy-drawer.sidebar.open').waitFor({ state: 'visible', timeout: 5000 });
       await page.locator('#academy-drawer .close-side').click({ force: true });
-      await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'), null, { timeout: 5000 });
+      await page.waitForFunction(() => {
+        const drawer = document.querySelector('#academy-drawer');
+        const trigger = document.querySelector('.top-avatar-button');
+        return !document.querySelector('#academy-drawer.sidebar.open') &&
+          drawer?.getAttribute('aria-hidden') === 'true' &&
+          trigger?.getAttribute('aria-expanded') === 'false';
+      }, null, { timeout: 8000 }).catch(async error => {
+        const actual = await page.evaluate(() => ({
+          openClass: document.querySelector('#academy-drawer')?.classList.contains('open') ?? false,
+          ariaHidden: document.querySelector('#academy-drawer')?.getAttribute('aria-hidden'),
+          ariaExpanded: document.querySelector('.top-avatar-button')?.getAttribute('aria-expanded')
+        }));
+        throw new Error(role.key + ' explicit drawer close did not settle: ' + JSON.stringify(actual) + '; ' + error.message);
+      });
       if (page.url() !== originRoute) throw new Error(role.key + ' closing the drawer changed the current route.');
     }
   }
