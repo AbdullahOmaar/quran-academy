@@ -192,3 +192,15 @@ The post-#381 readback carries an aggregate of 20/6/3, but its item-level notes 
 - الحالي BLOCKED: #16,#25.
 - landing gate 22:55 محفوظة: App.tsx blob مطابق لنسخة base قبل #384، ولا يوجد ضمن changed files. `parityStatus=not_signed_off`.
 - Codex وصل لسقف المراجعة عند `2026-12-25T21:42:52Z`؛ المراجعة البديلة اليدوية بعد الدمج موثقة في `docs/evidence/pr384-alternate-review-2026-12-26.md`، وهي ليست مراجعة بشرية خارجية ولا موافقة مسبقة بأثر رجعي.
+
+
+## ملحق PR #388 — تدقيق الحالات الطبيعية لـ#14/#28 (2026-12-26)
+
+- فحص ما قبل الدمج على الإنتاج SHA `57b88181d2015a93fb432ad52754f81c71bba72b`، الباندل `/assets/index-BKbtH8mn.js`، run `51881718886`، artifact `17885864927`، digest `24bbd0147e010357c4d61044bcd5a3c24fba9022a657541aaed680411837e6c6`.
+- 6 captures مصادق عليها (student/teacher/admin × 390/1440)، و24 لقطة. التصنيف `natural_live_observation_no_response_interception`.
+- التحميل والرسائل الفارغة ظهرا طبيعيًا؛ الخطأ الطبيعي لم يظهر (`error=not_observed`) على لوحة الدور أو مسار التعلم.
+- شخصية التحميل ظهرت في مسار التعلم في الحالات الست. رسائل الفراغ ظهرت، لكن شخصية الفراغ لم تظهر في مسار التعلم في الحالات الست؛ السبب في `LearningLoopPanel.tsx` هو استخدام فقرات نصية مباشرة في الفروع الفارغة. PR #388 يستبدلها بـ`WirdEmpty` ويضيف شخصية الخطأ مع `role=alert` وإعادة المحاولة.
+- writes/deletes = 0/0، blockedMutations = 0، runtimeErrors = 0، rawBackendLeaks = 0، audit failures = 0.
+- #14 و#28 يظلان **PARTIAL** حتى ظهور خطأ backend طبيعي؛ لا يُستخدم حقن العميل أو fixture بديلًا عن ذلك.
+- الحصيلة لا تتغير: **20 PROVEN / 7 PARTIAL / 2 BLOCKED**. `parityStatus=not_signed_off`.
+- لا تغيير للـlanding، ولا إنشاء جلسات أو تعديل بيانات، ولا تغيير أسعار أو schema/RLS/secrets. #200 untouched.
