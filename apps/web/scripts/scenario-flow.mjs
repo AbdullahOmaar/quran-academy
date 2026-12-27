@@ -271,16 +271,16 @@ try{
  await page.screenshot({path:path.join(out,'01-home-after-loader.png'),fullPage:true});
 
  await loginDemo('المعلم');
- await check('Teacher demo login and compact overview with drawer closed and no session forms',async()=>{
+ await check('Teacher demo login and unified overview with drawer closed and no session forms',async()=>{
   await page.getByText('ملخص الحصص ومتابعة الطلاب.').waitFor();
-  const teacherPending=await page.locator('.teacher-overview .compact-stats article:nth-child(3) b').textContent();
+  const teacherPending=await page.locator('.teacher-overview .teacher-metrics-grid article:nth-child(5) b').textContent();
   if(teacherPending?.trim()!=='٠')throw new Error('Teacher pending postponements zero must render as plain Arabic zero ٠, received: '+teacherPending);
-  const teacherPendingNode=page.locator('.teacher-overview .compact-stats article:nth-child(3) b');
+  const teacherPendingNode=page.locator('.teacher-overview .teacher-metrics-grid article:nth-child(5) b');
   if(await teacherPendingNode.getAttribute('class')!=='pending-count')throw new Error('Teacher zero must not use a special zero badge class');
   if(await page.locator('#academy-drawer.sidebar.open').count())throw new Error('Drawer must be closed by default');
   if(await page.locator('.teacher-quick-actions,.lesson-bottom-sheet,.quick-recitation').count())throw new Error('Attendance and recitation forms must not render on the overview');
-  const order=await page.locator('.teacher-overview').evaluate(root=>['.compact-focus','.compact-stats'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
-  if(order.some(index=>index<0)||!(order[0]<order[1])||await page.locator('.teacher-overview .compact-links').count())throw new Error('Teacher overview must show next class before stats and no duplicate shortcut destinations: '+JSON.stringify(order));
+  const order=await page.locator('.teacher-overview').evaluate(root=>['.compact-focus','.teacher-metrics-grid'].map(selector=>[...root.children].indexOf(root.querySelector(selector))));
+  if(order.some(index=>index<0)||!(order[0]<order[1])||await page.locator('.teacher-overview .compact-links').count())throw new Error('Teacher overview must show next class before unified metrics and no duplicate shortcut destinations: '+JSON.stringify(order));
  });
  await page.screenshot({path:path.join(out,'02-teacher-overview-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
