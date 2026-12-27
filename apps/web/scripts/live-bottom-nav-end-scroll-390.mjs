@@ -44,7 +44,12 @@ try {
       const isReadOnlyPostgrestRpc = method === 'POST' && readOnlyPostgrestRpcPaths.has(path);
       if (isReadOnlyPostgrestRpc) {
         readOnlyPostgrestRequests.push({ method, path });
-      } else if (path.startsWith('/rest/v1/') && !['GET', 'HEAD', 'OPTIONS'].includes(method)      await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
+      } else if (path.startsWith('/rest/v1/') && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+        mutatingDataRequests.push({ method, path });
+      }
+    });
+    try {
+      await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
       await page.locator('.login-card').waitFor({ state: 'visible' });
       let loginIdentity;
       if (!visualDemoOnly && role.email && role.password) {
@@ -70,7 +75,6 @@ try {
         await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 60000 });
         loginIdentity = { userId: null, mode: 'demo_ui_only_BLOCKED_OWNER' };
       }
- === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 60000 });
       await page.locator('.app-shell').waitFor({ state: 'visible' });
       await page.locator('.app-main').waitFor({ state: 'visible' });
       await page.waitForFunction(() => {
