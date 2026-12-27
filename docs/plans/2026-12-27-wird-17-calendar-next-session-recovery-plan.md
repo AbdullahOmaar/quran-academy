@@ -4,8 +4,8 @@ Date: 2026-12-28
 Repository: `AbdullahOmaar/quran-academy`
 Main and production SHA: `16560060f0479c01f36a6fa3a179eca299727524`
 Existing branch (reuse; no new branch): `fix/wird-17-calendar-next-session-recovery-2026-12-27`
-Current branch head at plan refresh: `78bb5b43c2a3a23fa6deab43864fac94837dbbd0`
-Branch comparison: 86 commits ahead / 0 behind current main; 13 changed paths; one existing active work branch reused (no new branch).
+Current branch head at plan refresh: `8483aa7327c93da6c9924f4fc662a9362b596e39`
+Branch comparison: 88 commits ahead / 0 behind current main; 13 changed paths; one existing active work branch reused (no new branch).
 
 ## Preflight and written decision
 
@@ -128,3 +128,8 @@ For student and teacher calendars, when the selected date has no class but an ac
 - The current WIRD-17 contract exposed a real post-deploy classification gap: PR #436 merged from `fix/wird-14-learning-insights-source-truth-2026-12-27` (merge SHA `cab7b80cccf632c4e297c6a041aeed7057f23971`), but the exact-`merge_commit_sha` `merged_uiux_review_pr` resolver and post-deploy `case "$merged_pr_head_ref"` list contain only the later #437 branch `fix/wird-14-independent-sources-safe-live-readiness-2026-12-27`, not #436's actual head ref.
 - The focused test correctly fails on that missing branch. Add the exact #436 head ref to both the jq allowlist predicate and the first post-deploy UI/UX-only case. Preserve #437 and WIRD-17 entries; do not weaken the assertion or broaden the match by PR title/commit message.
 - This is a safety-critical classification repair: #436 must remain UI/UX-only on post-merge runs, with no accidental production Auth/session lifecycle. Re-run exact-head checks and the post-deploy allowlist contract before Ready/merge.
+
+## Exact-head WIRD-17 contract correction (2026-12-28)
+
+- On head `8483aa7327c93da6c9924f4fc662a9362b596e39`, the initial bundle gate passed at JS gzip 205.01 KB / 210 KB and CSS gzip 39.67 KB / 40.65 KB. The focused WIRD-17 test then failed its Nusuk-skip assertion because the test split the workflow slice on the literal two-character sequence `\\n` instead of actual newline characters, so it never found the `if:` line.
+- Correct the test to split on actual newline `'\\n'` (one escaped newline in JavaScript source). Keep the workflow's exact WIRD-17 condition and skip behavior unchanged. This is a test parsing defect, not a reason to change the Nusuk matrix or claim sign-off.
