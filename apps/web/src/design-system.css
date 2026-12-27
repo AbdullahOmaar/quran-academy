@@ -110,6 +110,7 @@ input[type="checkbox"],input[type="radio"]{width:16px;height:16px;min-height:16p
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
 
+
 /* Academy-wide field language: every route, every form, every input */
 :root{
   --field-bg:#fffefa;--field-border:#dfe7dc;--field-border-hover:#b9cec0;
@@ -258,7 +259,6 @@ body{font-size:14px;line-height:1.8}
 .calendar-list-row>.calendar-event{padding-inline:2px}
 .calendar-toolbar{margin-bottom:14px}
 .calendar-view-tabs button{font-size:11px;line-height:1.5;padding:9px 13px}
-
 .calendar-layout{min-width:0}.calendar-layout>.panel{min-width:0}
 .chat-panel{display:flex;flex-direction:column;min-width:0;max-width:100%;border-radius:16px}
 .chat-head{min-width:0;padding:15px 18px;background:#fffefa}
@@ -322,6 +322,7 @@ body{font-size:14px;line-height:1.8}
  .calendar-view-tabs button{padding-inline:7px}.chat-messages{padding:10px}
 }
 @media(prefers-reduced-motion:reduce){.calendar-grid button,.chat-panel,.bubble{transition:none!important}}
+
 
 /* The profile drawer is an overlay; the app main always spans the viewport. */
 .app-shell{
@@ -443,6 +444,7 @@ body{font-size:14px;line-height:1.8}
 .loader-track{background:rgba(23,75,69,.15)}
 .loader-track i{background:#c6a56b}
 
+
 /* Wird signature loader — transparent page-through treatment */
 .academy-loader{position:fixed!important;inset:0!important;z-index:9999!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;padding:24px;box-sizing:border-box;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#174b45;opacity:0;visibility:hidden;pointer-events:none!important;transition:opacity .24s ease,visibility .24s ease}
 .academy-loader.visible{opacity:1;visibility:visible}
@@ -469,6 +471,7 @@ body{font-size:14px;line-height:1.8}
 @media(max-width:480px){.loader-signature{width:94px;height:94px}.loader-emblem{width:57px;height:57px}.loader-wordmark b{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.loader-orbit,.loader-emblem,.loader-spark,.loader-progress i{animation:none!important}.loader-progress i{width:100%}.academy-loader{transition:none!important}}
 
+
 /* Desktop interaction and accessibility polish */
 .notification-wrap{position:relative;display:flex;align-items:center}
 .notification-popover{position:absolute;top:calc(100% + 12px);right:0;z-index:80;width:min(290px,calc(100vw - 32px));padding:16px;border:1px solid #e4e9df;border-radius:14px;background:#fffefa;box-shadow:0 16px 42px rgba(25,55,43,.14);color:#31584a;text-align:right}
@@ -494,6 +497,7 @@ body[data-theme="dark"] .notification-sync-error{background:#302820!important;co
 .fb-comment-form button:disabled{opacity:.5;cursor:not-allowed}
 .fb-user-comment{margin:8px 0 0;padding:9px 12px;border-radius:10px;background:#f4f7f2;color:#47675c;font-size:12px;line-height:1.8}
 @media(max-width:720px){.notification-popover{right:auto;left:0}}
+
 
 .chat-contact-picker{display:flex;align-items:center;gap:10px;width:min(360px,100%);margin:0 0 12px;color:#45675a;font-size:12px;font-weight:700}
 .chat-contact-picker select{min-width:0;flex:1;padding:10px 12px;border:1px solid #e1e8df;border-radius:10px;background:#fffefa;color:#31584a;font:500 12px Alexandria,sans-serif}
@@ -525,6 +529,7 @@ body[data-theme="dark"] .notification-sync-error{background:#302820!important;co
  font-size:13px;
  line-height:1.7;
 }
+
 
 /* Loading state: show the academy logo only. */
 .academy-loader{
@@ -558,6 +563,7 @@ body[data-theme="dark"] .notification-sync-error{background:#302820!important;co
   .loader-emblem{animation:none!important}
 }
 
+
 /* Compact dashboard header: keep secondary controls inside one tidy menu. */
 .top-actions{display:flex;align-items:center;gap:10px;min-width:0}
 .top-tools-menu{position:relative;display:flex;align-items:center}
@@ -584,6 +590,7 @@ body[data-theme="dark"] .top-menu-item>span,body[data-theme="dark"] .top-menu-it
  .app-topbar{gap:6px;padding-inline:9px}
  .top-actions{gap:5px}
 }
+
 
 /* Permanent card system + refreshed dark theme (Dec 2026).
    One token source controls every shared card in light and dark modes. */
@@ -752,6 +759,7 @@ body[data-theme="dark"] .footer{background:#0c131d!important}
 @media(prefers-reduced-motion:reduce){
   :where(.panel,.stat-card,.journal-card,.fb-card,.fb-edit-panel,.review-item,.request-card,.demo-home-card){transition:none!important}
 }
+
 
 /* Compact surface system v2 — replace stacked padding and mixed dark surfaces. */
 :root,body[data-theme="light"]{
@@ -995,6 +1003,7 @@ html[dir="ltr"] .side-nav a,html[dir="ltr"] .quick-actions button{text-align:lef
 .dashboard-content input,.dashboard-content select,.dashboard-content textarea{box-sizing:border-box;max-width:100%;min-width:0}
 .dashboard-content label{min-width:0}
 
+
 /* The certificate is the only printable surface; never print dashboard chrome. */
 @media print{
   @page{size:A4 landscape;margin:12mm}
@@ -1008,6 +1017,7 @@ html[dir="ltr"] .side-nav a,html[dir="ltr"] .quick-actions button{text-align:lef
 .fb-academic-panel{min-height:220px}
 .fb-academic-highlight{display:flex;align-items:center;gap:12px;padding:14px;margin-top:16px;border:1px solid var(--field-border);border-radius:14px;background:var(--field-bg)}
 .fb-academic-highlight>div{display:grid;gap:4px}.fb-academic-highlight small{color:var(--muted,#73857b);font-size:11px}
+
 
 /* Full-width mobile-first bottom sheets for every form disclosure.
    The disclosure summary remains the close/toggle control; the form owns scrolling. */
@@ -1063,6 +1073,7 @@ details.form-disclosure[open]>form{flex:0 1 auto}
  details.form-disclosure[open]::before,details.form-disclosure[open]>:not(summary){animation:none!important}
 }
 
+
 /* OS-226: compact, legible Instagram-style account handles. */
 .profile-username,.topbar-username,.drawer-username{font-family:ui-sans-serif,system-ui,sans-serif;font-size:.82em;font-weight:650;letter-spacing:.01em;color:var(--ui-muted,#68716b);direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .fb-name-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -1075,12 +1086,14 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 .person-username-editor input{min-width:0;flex:1;direction:ltr;text-align:left}
 .person-username-editor button{white-space:nowrap}
 
+
 /* OS-227: package catalogue and owner admin workspace */
 .plans-admin{display:grid;gap:20px}.plans-heading,.plan-card-top,.plan-actions,.plan-assign-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.plans-heading h1{margin:5px 0}.plans-heading p{color:var(--ui-muted,#68716b);margin:0}.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px}.plan-card{padding:18px;display:grid;gap:12px}.plan-icon{width:40px;height:40px;border-radius:12px;background:var(--ui-surface-soft,#f4f6f0);display:grid;place-items:center}.plan-status{font-size:.78rem;border-radius:20px;padding:4px 9px;background:#f2e9e7;color:#9b5144}.plan-status.active{background:#e8f3e9;color:#39734b}.plan-card h2{margin:0}.plan-card p{margin:0;color:var(--ui-muted,#68716b);min-height:1.5em}.plan-price{font-size:1.5rem}.plan-facts{display:flex;flex-wrap:wrap;gap:12px;color:var(--ui-muted,#68716b);font-size:.84rem}.plan-facts span{display:flex;align-items:center;gap:5px}.plan-card ul{padding-inline-start:20px;margin:0;display:grid;gap:6px;list-style:none}.plan-card li{display:flex;gap:7px;align-items:center}.plan-editor,.plan-assign,.plan-subscriptions{padding:18px}.plan-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.plan-form-grid label,.plan-assign-row label{display:grid;gap:6px;font-weight:600}.plan-form-grid input,.plan-form-grid textarea,.plan-form-grid select,.plan-assign-row select{width:100%;min-width:0}.plan-wide{grid-column:1/-1}.plan-check{display:flex!important;align-items:center;gap:8px}.plan-assign-row{align-items:end;flex-wrap:wrap}.plan-assign-row label{flex:1;min-width:180px}.table-scroll{overflow:auto}.plan-subscriptions table{width:100%;border-collapse:collapse}.plan-subscriptions th,.plan-subscriptions td{text-align:start;padding:10px;border-bottom:1px solid var(--ui-border,#e6e8df)}
 @media(max-width:640px){.plans-heading{align-items:flex-start;flex-direction:column}.plan-form-grid{grid-template-columns:1fr}.plan-wide{grid-column:auto}.plan-assign-row{align-items:stretch;flex-direction:column}}
 
 /* Public active package catalogue */
 .public-plans-section{padding:clamp(34px,6vw,72px) 0;background:linear-gradient(180deg,var(--ui-soft,#f4f6f0),var(--ui-surface,#fffefa));border-block:1px solid var(--ui-border,#e6e8df)}.public-plans-heading{max-width:650px;margin:0 auto 24px;text-align:center}.public-plans-heading h2{margin:8px 0;font-size:clamp(22px,3vw,32px);color:var(--ui-ink,#193d3b)}.public-plans-heading p{color:var(--ui-muted,#71827a)}.public-plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.public-plan-card{display:grid;gap:10px;padding:20px;border:1px solid var(--ui-border,#e6e8df);border-radius:18px;background:var(--ui-surface,#fffefa);box-shadow:var(--ui-shadow,0 8px 24px rgba(29,61,51,.055))}.public-plan-card.featured{border-color:#c6a96c;box-shadow:0 10px 30px rgba(143,112,49,.12)}.public-plan-kicker{font-size:10px;font-weight:800;color:var(--ui-muted,#71827a)}.public-plan-card h3{margin:0;font-size:18px;color:var(--ui-ink,#193d3b)}.public-plan-card p{margin:0;color:var(--ui-muted,#71827a);font-size:12px;line-height:1.8}.public-plan-card strong{font-size:23px;color:var(--brand,#087477)}.public-plan-card>small{font-size:11px;color:var(--ui-muted,#71827a)}.public-plan-card ul{display:grid;gap:5px;margin:0;padding-inline-start:18px;font-size:11px;line-height:1.7}
+
 
 /* WIRD-038..042: public home services, inquiries and factual FAQ. */
 .public-service-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:22px 0}
@@ -1167,6 +1180,7 @@ details.form-disclosure[open]>form{flex:0 1 auto}
 .mobile-bottom-nav a,.mobile-bottom-nav a span{font-size:12px!important;line-height:1.4!important;color:#52645b!important}
 .mobile-bottom-nav a.selected,.mobile-bottom-nav a:focus-visible{color:#174f43!important}
 
+
 /* WIRD-067 second pass: readable foregrounds for audited light-theme captions. */
 :root:not([data-theme="dark"]) #root .app-shell :is(
   .compact-focus-line > span,
@@ -1188,6 +1202,7 @@ details.form-disclosure[open]>form{flex:0 1 auto}
   color:#765b2b!important;
 }
 
+
 /* WIRD-067: exact component-owned contrast corrections from the final axe nodes. */
 :root:not([data-theme="dark"]) .profile-username{
   color:#52645a!important;
@@ -1197,11 +1212,13 @@ details.form-disclosure[open]>form{flex:0 1 auto}
   color:var(--wird-muted,#a7b4c3)!important;
 }
 
+
 /* WIRD-067: final light-theme text nodes identified by the 390px axe run. */
 :root:not([data-theme="dark"]) .achievement-card small,
 :root:not([data-theme="dark"]) .topbar-username{
   color:#52645a!important;
 }
+
 
 /* WIRD-067: component-owned 12px minimum for visible mobile metadata and supporting copy. */
 .app-topbar .top-date,
@@ -1225,6 +1242,7 @@ details.form-disclosure[open]>form{flex:0 1 auto}
   font-size:12px!important;
 }
 
+
 /* WIRD-067: exact 390px nodes from the role audit — navigation labels, drawer role, and admin state copy. */
 .compact-card-head > button,
 .mobile-bottom-nav a,
@@ -1237,7 +1255,11 @@ details.form-disclosure[open]>form{flex:0 1 auto}
   line-height:1.45;
 }
 
+
 /* WIRD-067: sidebar identity and brand metadata must meet the same mobile readability floor. */
+
+
+
 
 /* WIRD-067 */
 :root{--muted:#435349}
