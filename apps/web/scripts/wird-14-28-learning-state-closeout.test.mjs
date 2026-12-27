@@ -43,8 +43,8 @@ test('learning loop empty states reuse the approved mascot and error recovery is
 })
 
 test('lazy mascot fallback reserves the approved variant footprint without impersonating a rendered mascot', async()=>{
- const slot=await readFile(new URL('../src/WirdMascotSlot.tsx',import.meta.url),'utf8')
- const slotCss=await readFile(new URL('../src/WirdMascotSlot.css',import.meta.url),'utf8')
+ const slot=readFileSync(new URL('../src/WirdMascotSlot.tsx',import.meta.url),'utf8')
+ const slotCss=readFileSync(new URL('../src/WirdMascotSlot.css',import.meta.url),'utf8')
  assert.ok(slot.includes('data-wird-mascot-slot-fallback={variant}'))
  assert.ok(slot.includes('aria-hidden="true"'))
  assert.doesNotMatch(slot,/data-wird-mascot=\{variant\}/)
