@@ -198,6 +198,10 @@ test('live production QA authenticates every role audit and allows this follow-u
   const roleSheets=productionLiveWorkflow.match(/id: role_bottom_sheet_matrix([\s\S]*?)\n\s+- name: Schedule or reuse one authenticated class/)?.[1]||'';
   const rolePreviewMode = roleSheets.split('\n').find(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes('github.event.pull_request.head.ref'));
   assert.ok(rolePreviewMode?.includes("head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && rolePreviewMode.includes("head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && rolePreviewMode.includes("&& 'true' || 'false'"), 'both read-only candidate previews use explicit demo-only visuals while production remains non-demo');
+  for (const name of ['VITE_ACADEMY_DEMO_MODE', 'VITE_ACADEMY_DEMO_ACCESS', 'VITE_ACADEMY_QUICK_ACCESS']) {
+    const previewOnlyFlag = name + ": ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' || github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27') && 'true' || 'false' }}";
+    assert.ok(productionLiveWorkflow.includes(previewOnlyFlag), name + ' must enable local fixtures only in the two candidate PR previews');
+  }
   assert.match(productionLiveWorkflow,/fix\/live-plans-postdeploy-qa-2026-12-20/);
   assert.doesNotMatch(roleSheets,/VISUAL_DEMO_ONLY: \$\{\{ secrets\./);
   const liveStudentCredential = productionLiveWorkflow.split('\n').find(line => line.includes('LIVE_DEMO_STUDENT_EMAIL:') && line.includes('secrets.LIVE_DEMO_STUDENT_EMAIL'));
