@@ -28,7 +28,7 @@ For student and teacher calendars, when the selected date has no class but an ac
 1. `apps/web/src/App.tsx`
    - Use the already role-scoped `getUpcomingSessions(sessions)` list.
    - Derive `listSessions` from the existing role-scoped upcoming-session list, then use `listSessions[0]` as the next real session after the selected date.
-   - Show the recovery action only for student/teacher when that next session exists. Admin keeps the ordinary empty-day state.
+   - Reuse the already lazy-loaded `ScheduleWaitingState` for the empty-day branch. It receives `listSessions[0]`; it renders the recovery action only for student/teacher and retains the ordinary empty-day state for admin/undefined roles.
    - Never synthesize a session, title, time, meeting URL, or status; never mutate or create a session.
    - Use the academy-scoped upcoming-session list; the recovery action displays the saved academy-local `YYYY-MM-DD` key verbatim, without reparsing it or deriving it from the device clock. The existing calendar date-label formatter remains unchanged.
 2. `apps/web/src/design-system.css`
@@ -49,7 +49,8 @@ For student and teacher calendars, when the selected date has no class but an ac
 
 - Historical intermediate heads exceeded the existing WIRD-068 budgets by 192 JS gzip bytes and 99 CSS gzip bytes. The implementation was reduced to reuse the existing lazy `ScheduleWaitingState` and existing `plain-link` styling; no budget was raised and no CSS override remains.
 - Latest observed run on `5d7ddce32ca4995484ee126cf8ebfdd83b39e34c` passed the bundle budget (JS gzip 205.07 KB / 210 KB; CSS gzip 39.67 KB / 40.65 KB) but `npm run check` failed at `truth-first-screen-contract.test.mjs`: its assertion expects a standalone `const listSessions=upcomingSessions.filter`, while the source currently groups that declaration with other bindings.
-- Root fix: split `listSessions` into its own declaration, derive the recovery candidate from `listSessions[0]`, and explicitly gate the action to student/teacher. Update the focused WIRD-17 contract to assert that selected-date provenance and role restriction. Do not loosen unrelated assertions or increase bundle budgets.
+- The first repair split `listSessions` into its own declaration and derived the candidate from `listSessions[0]`, but added 35 gzip bytes over the unchanged JS budget (210,035 vs 210,000). CSS remains within budget.
+- Final repair: keep the filtered list as the sole source, pass its first element into the already lazy-loaded `ScheduleWaitingState`, and move the admin/undefined-role empty-state guard into that component. This removes extra conditional and fallback markup from the initial `App.tsx` bundle. Update focused tests to assert selected-date provenance and the component's role guard. Do not loosen unrelated assertions or increase bundle budgets.
 
 ## Latest exact-head correction (2026-12-27 23:18 UTC)
 
