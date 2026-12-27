@@ -79,7 +79,7 @@ export default function LearningModulesPage({user,people,assignedStudentIds,demo
     if(audioResult.status==='fulfilled')setAudio(audioResult.value);else failures.push('audio');
     if(homeworkResult.status==='fulfilled')setHomework(homeworkResult.value);else failures.push('homework');
     if(reportResult.status==='fulfilled')setReports(reportResult.value);else failures.push('reports');
-    if(optionsResult.status==='fulfilled')setAudioOptions(optionsResult.value);
+    if(optionsResult.status==='fulfilled')setAudioOptions(optionsResult.value);else failures.push('audio catalog options');
     if(failures.length)setError(ar('تعذّر تحميل بعض بيانات مسارات التعلّم. البيانات المتاحة ظاهرة؛ أعد المحاولة لتحديث الباقي.','Some learning-path data could not be loaded. Available data is shown; retry to refresh the rest.'));
    }
   }catch{setError(ar('تعذّر تحميل مسارات التعلّم حاليًا. البيانات المحفوظة على هذا الجهاز لم تُستخدم كبديل. حاول مرة أخرى.','Learning paths are currently unavailable. Device-local data was not used as a substitute. Please try again.'))}
