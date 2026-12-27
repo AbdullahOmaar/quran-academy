@@ -66,7 +66,7 @@ test('the exact PR is read-only UI/UX classified for both PR and post-deploy run
   assert.ok(nusukNotRequired?.includes(branch), 'the PR may skip raw Nusuk live comparison without claiming sign-off')
   const nusukMatrixStart = workflow.indexOf('id: nusuk_theme_matrix')
   const nusukMatrixEnd = workflow.indexOf('      - name: Upload Nusuk parity diagnostics', nusukMatrixStart)
-  const nusukMatrixCondition = workflow.slice(nusukMatrixStart, nusukMatrixEnd).split('\\n').find(line => line.trim().startsWith('if:'))
+  const nusukMatrixCondition = workflow.slice(nusukMatrixStart, nusukMatrixEnd).split('\n').find(line => line.trim().startsWith('if:'))
   assert.ok(nusukMatrixCondition?.includes(branch), 'authenticated Nusuk theme capture must be skipped for this no-production-auth PR')
   const visualModeLines = lines.filter(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes('github.event_name == \'pull_request\''))
   assert.ok(visualModeLines.length > 0 && visualModeLines.every(line => line.includes(branch)), 'visual-only mode must be enabled for this PR branch')
