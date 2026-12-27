@@ -36,7 +36,7 @@ test('WIRD-28 uses the exact bundle from the live readiness summary in both capt
   assert.ok(workflow.includes('steps.live_bundle.outputs.bundle'))
   assert.equal(
     (workflow.match(/LIVE_EXPECTED_BUNDLE: \$\{\{ steps\.live_bundle\.outputs\.bundle \}\}/g) || []).length,
-    4
+    5
   )
   assert.doesNotMatch(workflow, /LIVE_EXPECTED_BUNDLE: \/assets\/index-BGMXyEro\.js/)
 })
@@ -440,7 +440,7 @@ test('post-#409 WIRD-17/18 schedule-readiness evidence batch stays read-only bef
  const branch='qa/wird-17-18-post409-live-readiness-2026-12-27';
  const lines=workflow.split(String.fromCharCode(10));
  const previewIndex=lines.findIndex(line=>line.includes('- name: Build PR preview for candidate live role proofs'));
- const readinessIndex=lines.findIndex(line=>line.includes('- name: Audit WIRD-17/18 schedule readiness (read-only)'));
+ const readinessIndex=lines.findIndex(line=>line.includes('- name: Audit WIRD-17/18 schedule readiness on candidate PR preview (read-only)'));
  assert.ok(previewIndex>=0&&readinessIndex>=0&&previewIndex<readinessIndex,'candidate preview must be built before the schedule-readiness audit references its outcome');
  const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
