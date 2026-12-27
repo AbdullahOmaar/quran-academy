@@ -434,7 +434,6 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
   const timer=window.setInterval(check,30000)
   return()=>{active=false;window.clearInterval(timer)}
  },[remindersEnabled,sessions,user.id,user.name,user.role,language,authNotifications])
- function enableReminders(){setRemindersEnabled(true)}
  function toggleReminders(){setRemindersEnabled(value=>!value)}
   const visibleNotifications=filterNotificationsForAccount(notifications,user).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))
  const unreadNotificationCount=countUnreadNotifications(notifications,user,notificationSyncReady)
