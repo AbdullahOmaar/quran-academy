@@ -37,7 +37,7 @@ Scope: one user-facing learning-route resilience batch covering WIRD-14 retry co
 ## CI root-cause correction
 
 - First exact-head builds failed only at the existing WIRD-068 bundle budget: initial CSS gzip was 40,831 bytes against the fixed 40,650-byte limit (181 bytes over). TypeScript and Vite transformation/rendering completed.
-- The first fallback stylesheet was removed; dimensions now use inline responsive geometry so the initial CSS budget remains unchanged. The budget itself is not modified.
+- The first fallback stylesheet was removed; dimensions use inline responsive geometry so the initial CSS budget remains unchanged. The follow-up push build then measured initial JavaScript gzip at 210,141 bytes against the fixed 210,000-byte budget (141 bytes over), so the fallback sizing implementation was compacted without changing the budget.
 
 ## Validation and acceptance
 
