@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useLanguage } from './i18n'
 import { academyDateKey, academyDateTimeLabel, addAcademyCalendarDays } from './lib/timezone'
@@ -15,7 +15,7 @@ import { seedDate, seedTimestamp } from './lib/academy-model'
 import WirdEmpty from './WirdEmpty'
 import { WirdMascot } from './WirdMascotSlot'
 import StudentLearningInsightsPanel from './StudentLearningInsightsPanel'
-import { resolveStudentInsightsLoadState } from './lib/learning-load-state.mjs'
+import { resolveStudentInsightsLoadState, resolveStudentInsightsSourceAvailability } from './lib/learning-load-state.mjs'
 
 type Role='student'|'teacher'|'admin'
 type Person={id:string;name:string;role:'طالب'|'معلم';active?:boolean}
@@ -67,17 +67,21 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
  const [errorSurah,setErrorSurah]=useState(''),[errorAyah,setErrorAyah]=useState(''),[errorKind,setErrorKind]=useState<'forgetting'|'tajweed'|'articulation'|'pause'|'other'>('forgetting')
  const [repeatCount,setRepeatCount]=useState('1'),[correction,setCorrection]=useState(''),[studentFeedback,setStudentFeedback]=useState(''),[privateNote,setPrivateNote]=useState('')
  const [completed,setCompleted]=useState<Record<string,string>>({}),[reschedule,setReschedule]=useState<Record<string,string>>({}),[dayLinks,setDayLinks]=useState<Record<string,{sessionId:string;assessmentId:string}>>({})
- const [file,setFile]=useState<File|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[problem,setProblem]=useState(''),[reloadKey,setReloadKey]=useState(0),[learningInsightsLoadState,setLearningInsightsLoadState]=useState<'loading'|'ready'|'partial'|'unavailable'>('loading'),[learningInsightsHasLoaded,setLearningInsightsHasLoaded]=useState(false),[learningInsightsRefreshing,setLearningInsightsRefreshing]=useState(false)
+ const [file,setFile]=useState<File|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[problem,setProblem]=useState(''),[reloadKey,setReloadKey]=useState(0),[learningInsightsLoadState,setLearningInsightsLoadState]=useState<'loading'|'ready'|'partial'|'unavailable'>('loading'),[learningInsightsHasLoaded,setLearningInsightsHasLoaded]=useState(false),[learningInsightsRefreshing,setLearningInsightsRefreshing]=useState(false),[learningInsightsSources,setLearningInsightsSources]=useState({plans:false,assessments:false,errors:false}),[planDaysLoadState,setPlanDaysLoadState]=useState<'loading'|'ready'|'unavailable'>('loading')
+ const loadedLearningIdentity=useRef('')
  const students=useMemo(()=>people.filter(p=>p.role==='طالب'&&p.active!==false&&(user.role!=='teacher'||assignedStudentIds.includes(p.id))),[people,user.role,assignedStudentIds])
  const teachers=useMemo(()=>people.filter(p=>p.role==='معلم'&&p.active!==false),[people])
  const visibleHomework=useMemo(()=>homework.filter(item=>user.role==='admin'||(user.role==='teacher'?assignedStudentIds.includes(item.studentId):item.studentId===user.id)),[homework,user,assignedStudentIds])
  const selectedHomework=visibleHomework.find(item=>item.id===selectedAssignment)||null
  async function refresh(){
-  if(!learningInsightsHasLoaded)setLearningInsightsLoadState('loading')
+  const identity=\`\${demo?'demo':'live'}:\${user.id}\`
+  const identityChanged=loadedLearningIdentity.current!==identity
+  if(identityChanged){loadedLearningIdentity.current=identity;setLearningInsightsHasLoaded(false);setPlans([]);setDays([]);setAssessments([]);setErrors([]);setSelectedPlan('');setLearningInsightsSources({plans:false,assessments:false,errors:false});setPlanDaysLoadState('loading')}
+  if(identityChanged||!learningInsightsHasLoaded)setLearningInsightsLoadState('loading')
   setLearningInsightsRefreshing(true)
   setProblem('')
   try{
-   if(demo){const data=readDemoLearning();const allowedIds=user.role==='student'?[user.id]:user.role==='teacher'?assignedStudentIds:null;const visiblePlans=data.plans.filter((item:StudentLearningPlan)=>!allowedIds||allowedIds.includes(item.studentId));const visiblePlanIds=new Set(visiblePlans.map((item:StudentLearningPlan)=>item.id));setPlans(visiblePlans);setDays(data.days.filter((item:LearningPlanDay)=>visiblePlanIds.has(item.planId)));setAssessments(data.assessments.filter((item:LearningAssessment)=>!allowedIds||allowedIds.includes(item.studentId)));setErrors(data.errors.filter((item:LearningAssessmentError)=>{const assessment=data.assessments.find((row:LearningAssessment)=>row.id===item.assessmentId);return !allowedIds||Boolean(assessment&&allowedIds.includes(assessment.studentId))}));setSessions(data.sessions.filter((item:LearningSessionSummary)=>!allowedIds||allowedIds.includes(item.studentId)));setSessionOptions(data.sessionOptions.filter((item:LearningSessionSummary)=>!allowedIds||allowedIds.includes(item.studentId)));setProgress(data.progress.filter((item:HalaqaLearningProgress)=>!allowedIds||allowedIds.includes(item.studentId)));if(!selectedSession&&data.sessions[0])setSelectedSession(data.sessions[0].id);if(!selectedPlan&&visiblePlans[0])setSelectedPlan(visiblePlans[0].id);if(!selectedAssessment&&data.assessments[0])setSelectedAssessment(data.assessments[0].id);if(!studentId&&students[0])setStudentId(students[0].id);if(!teacherId&&teachers[0])setTeacherId(teachers[0].id);setAcademyDefault({amount:5,unit:'ayah'});setDefaultAmount('5');setDefaultUnit('ayah');setLearningInsightsLoadState('ready');setLearningInsightsHasLoaded(true);setLearningInsightsRefreshing(false);return}
+   if(demo){const data=readDemoLearning();const allowedIds=user.role==='student'?[user.id]:user.role==='teacher'?assignedStudentIds:null;const visiblePlans=data.plans.filter((item:StudentLearningPlan)=>!allowedIds||allowedIds.includes(item.studentId));const visiblePlanIds=new Set(visiblePlans.map((item:StudentLearningPlan)=>item.id));setPlans(visiblePlans);setDays(data.days.filter((item:LearningPlanDay)=>visiblePlanIds.has(item.planId)));setAssessments(data.assessments.filter((item:LearningAssessment)=>!allowedIds||allowedIds.includes(item.studentId)));setErrors(data.errors.filter((item:LearningAssessmentError)=>{const assessment=data.assessments.find((row:LearningAssessment)=>row.id===item.assessmentId);return !allowedIds||Boolean(assessment&&allowedIds.includes(assessment.studentId))}));setSessions(data.sessions.filter((item:LearningSessionSummary)=>!allowedIds||allowedIds.includes(item.studentId)));setSessionOptions(data.sessionOptions.filter((item:LearningSessionSummary)=>!allowedIds||allowedIds.includes(item.studentId)));setProgress(data.progress.filter((item:HalaqaLearningProgress)=>!allowedIds||allowedIds.includes(item.studentId)));if(!selectedSession&&data.sessions[0])setSelectedSession(data.sessions[0].id);if(!selectedPlan&&visiblePlans[0])setSelectedPlan(visiblePlans[0].id);if(!selectedAssessment&&data.assessments[0])setSelectedAssessment(data.assessments[0].id);if(!studentId&&students[0])setStudentId(students[0].id);if(!teacherId&&teachers[0])setTeacherId(teachers[0].id);setAcademyDefault({amount:5,unit:'ayah'});setDefaultAmount('5');setDefaultUnit('ayah');setLearningInsightsSources({plans:true,assessments:true,errors:true});setPlanDaysLoadState('ready');setLearningInsightsLoadState('ready');setLearningInsightsHasLoaded(true);setLearningInsightsRefreshing(false);return}
    const results=await Promise.allSettled([
     loadStudentLearningPlans(user.role==='student'?user.id:undefined),
     loadLearningAssessments(user.role==='student'?user.id:undefined),
@@ -88,11 +92,12 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
    ] as const)
    const failures:string[]=[]
    setLearningInsightsLoadState(resolveStudentInsightsLoadState(results))
+   setLearningInsightsSources(resolveStudentInsightsSourceAvailability(results))
    const [plansResult,assessmentsResult,errorsResult,sessionsResult,optionsResult,progressResult]=results
    if(plansResult.status==='fulfilled'){
     const p=plansResult.value;setPlans(p)
-    if(!selectedPlan&&p[0])setSelectedPlan(p[0].id)
-   }else failures.push(ar('خطة الحفظ والمراجعة','memorization plan'))
+    if(identityChanged||!selectedPlan||!p.some(item=>item.id===selectedPlan))setSelectedPlan(p[0]?.id||'')
+   }else{setPlans([]);setSelectedPlan('');failures.push(ar('خطة الحفظ والمراجعة','memorization plan'))}
    if(assessmentsResult.status==='fulfilled')setAssessments(assessmentsResult.value)
    else failures.push(ar('التقييمات','assessments'))
    if(errorsResult.status==='fulfilled')setErrors(errorsResult.value)
@@ -115,12 +120,19 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
     ? ar('تعذر تحميل بعض البيانات: '+failures.join('، ')+'. تظل الأقسام التي تم تحميلها متاحة؛ أعد المحاولة لتحديث الباقي.','Some learning data could not be loaded: '+failures.join(', ')+'. Successfully loaded sections remain available; retry to refresh the rest.')
     : '')
    setLearningInsightsHasLoaded(true)
-  }catch{setLearningInsightsLoadState('unavailable');setLearningInsightsHasLoaded(true);setProblem(ar('تعذر تحميل مسارات التعلّم حاليًا. حاول لاحقًا.','Learning plans are temporarily unavailable. Please try again later.'))}
+  }catch{setLearningInsightsSources({plans:false,assessments:false,errors:false});setPlanDaysLoadState('unavailable');setLearningInsightsLoadState('unavailable');setLearningInsightsHasLoaded(true);setProblem(ar('تعذر تحميل مسارات التعلّم حاليًا. حاول لاحقًا.','Learning plans are temporarily unavailable. Please try again later.'))}
   finally{setLearningInsightsRefreshing(false)}
  }
  useEffect(()=>{void refresh()},[user.id,demo])
  useEffect(()=>{if(academyTimezone&&!startDateTouched)setStartsOn(academyDateKey(new Date(),academyTimezone))},[academyTimezone,startDateTouched])
- useEffect(()=>{if(!selectedPlan){setDays([]);return}if(demo){setDays(readDemoLearning().days.filter((day:LearningPlanDay)=>day.planId===selectedPlan));return}loadLearningPlanDays(selectedPlan).then(setDays).catch(()=>setProblem(ar('تعذر تحميل خطة الأسبوع.','Could not load this week’s plan.')))},[selectedPlan,demo,reloadKey])
+ useEffect(()=>{
+  let active=true
+  if(!selectedPlan){setDays([]);setPlanDaysLoadState('ready');return()=>{active=false}}
+  setDays([]);setPlanDaysLoadState('loading')
+  if(demo){setDays(readDemoLearning().days.filter((day:LearningPlanDay)=>day.planId===selectedPlan));setPlanDaysLoadState('ready');return()=>{active=false}}
+  loadLearningPlanDays(selectedPlan).then(rows=>{if(active){setDays(rows);setPlanDaysLoadState('ready')}}).catch(()=>{if(active){setDays([]);setPlanDaysLoadState('unavailable');setProblem(ar('تعذر تحميل أيام خطة الحفظ. لن نعرضها كإنجاز صفري؛ أعد المحاولة.','Plan days are unavailable. We will not show them as zero progress; please retry.'))}})
+  return()=>{active=false}
+ },[selectedPlan,demo,reloadKey])
  useEffect(()=>{
   if(demo){setCheckpoint(null);setLivePosition(null);setCheckpointLoaded(true);setConnection('UNAVAILABLE');return}
   if(!selectedSession){setCheckpoint(null);setLivePosition(null);setCheckpointLoaded(false);return}
@@ -212,7 +224,7 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
  async function saveDefault(e:FormEvent){e.preventDefault();await run(async()=>{const value=defaultAmount.trim()===''?null:Number(defaultAmount);await saveAcademyDailyGoalDefault(value,value===null?null:defaultUnit);setAcademyDefault({amount:value,unit:value===null?null:defaultUnit})})}
  return <div style={{display:'grid',gap:14,minWidth:0}}>
   <header><h2 style={{fontSize:20,margin:0}}>{ar('حلقة التعلّم','Learning loop')}</h2><p style={{color:'var(--muted)',margin:'5px 0 0'}}>{ar('خطة واضحة، أخطاء قابلة للتصحيح، وواجبات محفوظة بأمان.','A clear plan, actionable recitation feedback and safely stored homework.')}</p></header>
-  {user.role==='student'&&<StudentLearningInsightsPanel studentId={user.id} plans={plans} days={days} assessments={assessments} errors={errors} academyTimezone={academyTimezone} loadState={learningInsightsLoadState} refreshing={learningInsightsRefreshing} onRetry={() => {setReloadKey(value=>value+1);void refresh()}}/>}
+  {user.role==='student'&&<StudentLearningInsightsPanel studentId={user.id} plans={plans} days={days} assessments={assessments} errors={errors} academyTimezone={academyTimezone} loadState={learningInsightsLoadState} sourceAvailability={learningInsightsSources} daysLoadState={planDaysLoadState} refreshing={learningInsightsRefreshing} onRetry={() => {setReloadKey(value=>value+1);void refresh()}}/>}
   {problem&&<div role="alert" className="form-error learning-state-error"><WirdMascot variant="error"/><span>{problem}</span><button type="button" style={secondary} disabled={busy} onClick={()=>{setReloadKey(value=>value+1);void refresh()}}>{ar('إعادة المحاولة','Try again')}</button></div>}{notice&&<p role="status" className="quick-success">{notice}</p>}
   <Section title={ar('تمرين اليوم','Daily practice')}>
    {user.role==='student'&&existingDailyExercise?<article style={{display:'grid',gap:7}}><b>{existingDailyExercise.title}</b>{existingDailyExercise.instructions&&<p style={{margin:0}}>{existingDailyExercise.instructions}</p>}<span className="status">{existingDailyExercise.status==='reviewed'?ar('اعتمده المعلم','Teacher approved'):existingDailyExercise.status==='needs_revision'?ar('مطلوب تعديل','Revision requested'):existingDailyExercise.status==='submitted'?ar('تم التسليم','Submitted'):ar('بانتظار إنجازك','Awaiting your practice')}</span><a className="plain-link" href={'#homework-'+existingDailyExercise.id}>{ar('افتح التمرين وسجّل إنجازك','Open the exercise and submit your work')}</a></article>:user.role==='student'?<WirdEmpty title={ar('لا يوجد تمرين اليوم بعد.','No daily practice yet.')} desc={ar('سيظهر التمرين هنا بعد اعتماده وإسناده من المعلم.','A practice task will appear here once your teacher approves and assigns it.')}/>:user.role==='teacher'?<>{exerciseSource?<p style={{margin:0,color:'var(--muted)'}}>{ar('اقتراح مبني على أحدث خطأ مسجل للطالب؛ راجعه وعدّل نصه قبل إسناده.','Suggested from the learner latest recorded recitation error. Review and edit it before assigning.')}</p>:<WirdEmpty title={ar('لا يوجد اقتراح تمرين جاهز الآن.','No practice suggestion yet.')} desc={ar('سجّل التقييم والخطأ أولًا ليظهر اقتراح محدد.','Record an assessment and recitation error to prepare a focused suggestion.')}/>}<Label title={ar('الطالب','Student')}><select style={field} value={exerciseStudentId||exerciseTargetId} onChange={e=>setExerciseStudentId(e.target.value)}><option value="">{ar('اختر الطالب','Choose a student')}</option>{students.map(person=><option key={person.id} value={person.id}>{person.name}</option>)}</select></Label>{exerciseSource&&<><b>{ar('الموضع المقترح','Suggested passage')}: {ar('السورة','Surah')} {exerciseSource.surahId} · {ar('الآية','Ayah')} {exerciseSource.ayahNumber}</b><small>{ar('عدد مرات التكرار','Recorded repetitions')}: {exerciseSource.repeatCount}</small><button type="button" style={secondary} disabled={busy} onClick={openExerciseApproval}>{ar('مراجعة التمرين واعتماده','Review & approve exercise')}</button></>}{exerciseSheetOpen&&createPortal(<details open className="form-disclosure" data-os223-presentation="sheet" onToggle={event=>{if(!event.currentTarget.open)setExerciseSheetOpen(false)}}><summary>{ar('مراجعة التمرين اليومي','Review daily practice')}</summary><form className="assessment-sheet-form" onSubmit={approveDailyExercise} style={{display:'grid',gap:9}}><Label title={ar('عنوان التمرين','Exercise title')}><input style={field} value={exerciseTitle} onChange={e=>setExerciseTitle(e.target.value)} required maxLength={160}/></Label><Label title={ar('تعليمات التمرين','Practice instructions')}><textarea style={field} rows={3} value={exerciseInstructions} onChange={e=>setExerciseInstructions(e.target.value)} required/></Label><Label title={ar('موعد التسليم (بتوقيت الأكاديمية)','Due date (academy timezone)')}><input style={field} type="datetime-local" value={exerciseDue} onChange={e=>setExerciseDue(e.target.value)} required/></Label><button style={primary} disabled={busy||!exerciseStudentId||!exerciseDue}>{ar('اعتماد وإسناد التمرين','Approve & assign practice')}</button></form></details>,document.body)}</>:<WirdEmpty title={ar('لا توجد اقتراحات تمارين بعد.','No practice suggestions yet.')} desc={ar('ستظهر الاقتراحات بعد توفر تقييمات وأخطاء مسجلة.','Suggestions will appear once assessments and recitation errors are available.')}/>}
