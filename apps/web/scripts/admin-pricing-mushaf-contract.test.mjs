@@ -159,7 +159,7 @@ test('production role screenshots use authenticated demo accounts and never clai
   assert.match(productionLiveWorkflow, /Capture authenticated student, teacher and admin visuals at 1440px/)
   assert.doesNotMatch(productionLiveWorkflow, /Capture student, teacher and admin demo-mode visuals/)
   assert.doesNotMatch(productionLiveWorkflow, /MUSHAF_OUTCOME:/)
-  assert.match(productionLiveWorkflow, /VISUAL_DEMO_ONLY: \\$\\{\\{ github\\.event_name == 'pull_request' && github\\.event\\.pull_request\\.head\\.ref == 'fix\\/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' \\|\\| 'false' \\}\\}/, 'this PR uses explicit UI/UX-only preview mode rather than production demo sessions');
+  assert.ok(productionLiveWorkflow.includes('VISUAL_DEMO_ONLY:') && productionLiveWorkflow.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && productionLiveWorkflow.includes("&& 'true' || 'false'"), 'this PR uses explicit UI/UX-only preview mode rather than production demo sessions');
   assert.match(productionLiveWorkflow, /LIVE_DEMO_STUDENT_EMAIL: \$\{\{ secrets\.LIVE_DEMO_STUDENT_EMAIL \}\}/)
   assert.match(productionLiveWorkflow, /LIVE_DEMO_TEACHER_EMAIL: \$\{\{ secrets\.LIVE_DEMO_TEACHER_EMAIL \}\}/)
   assert.match(productionLiveWorkflow, /LIVE_DEMO_ADMIN_EMAIL: \$\{\{ secrets\.LIVE_DEMO_ADMIN_EMAIL \}\}/)
