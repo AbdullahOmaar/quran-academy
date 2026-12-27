@@ -133,7 +133,7 @@ test('teacher home shows each operational metric once in one responsive dashboar
     "uiText('طلبات التأجيل المعلقة','Pending postponement requests')"
   ]) assert.equal(home.split(label).length - 1, 1, 'Teacher metric must appear exactly once: ' + label);
   assert.match(home, /getUpcomingSessions\(mySessions\)\.length/);
-  assert.match(home, /dedupePostponementRequests\(postponements\.filter/);
+  assert.match(teacher, /const myPostponements=dedupePostponementRequests\(postponements\.filter/);
   assert.match(styles, /teacher-metrics-grid\{grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
   assert.match(styles, /teacher-metrics-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(styles, /teacher-metrics-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
