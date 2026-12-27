@@ -13,8 +13,10 @@ const calendar = app.slice(calendarStart, calendarEnd)
 
 test('an empty selected date offers the next real upcoming session from the existing scoped list', () => {
   assert.match(calendar, /const upcomingSessions=getUpcomingSessions\(sessions\)/)
-  assert.match(calendar, /:hasUpcomingSessions\?<ScheduleWaitingState/)
-  assert.match(calendar, /nextSession=\{upcomingSessions\[0\]\}/)
+  assert.match(calendar, /const listSessions=upcomingSessions\.filter\(s=>s\.date>=selectedDateValue\)/)
+  assert.match(calendar, /const nextSession=listSessions\[0\]/)
+  assert.match(calendar, /:nextSession&&\(role==='teacher'\|\|role==='student'\)\?<ScheduleWaitingState/)
+  assert.match(calendar, /nextSession=\{nextSession\}/)
   assert.match(calendar, /onSelect=\{setSelectedDate\}/)
   assert.match(calendar, /listSessions\.length\?listSessions\.map/)
   assert.match(calendar, /key===selectedDateValue\?renderEvents\(\[\]\)/)
@@ -22,6 +24,8 @@ test('an empty selected date offers the next real upcoming session from the exis
 
 test('the calendar recovery is limited to the student and teacher routes and never fabricates a session', () => {
   assert.equal((app.match(/<CalendarView sessions=\{mySessions\} role=\{user\.role\}/g)||[]).length, 2)
+  assert.match(calendar, /nextSession&&\(role==='teacher'\|\|role==='student'\)/)
+  assert.doesNotMatch(calendar, /role as 'student'\|'teacher'/, 'admin must not be cast into the learner recovery state')
   assert.match(calendar, /getUpcomingSessions\(sessions\)/)
   assert.doesNotMatch(calendar, /createAcademySession|saveAcademySession|insert\(|update\(|delete\(/)
   assert.doesNotMatch(calendar, /https:\/\/.*meet|zoom\.us/)
