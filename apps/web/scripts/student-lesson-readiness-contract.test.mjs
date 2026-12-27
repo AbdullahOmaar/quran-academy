@@ -84,6 +84,22 @@ test('unavailable readiness data uses a designed coming-soon state with no raw b
   assert.doesNotMatch(card, /cause\.message|error\.message|privateNote|private_note/)
 })
 
+test('lesson preparation loads homework and review focus independently and retries unavailable sections', async () => {
+  const card = await read('../src/StudentLessonPrepCard.tsx')
+  const workflow = await read('../../../.github/workflows/live-production-role-mushaf.yml')
+  assert.match(card, /Promise\.allSettled\(\[/)
+  assert.match(card, /homeworkResult\.status === 'fulfilled'/)
+  assert.match(card, /assessmentsResult\.status === 'fulfilled' && errorsResult\.status === 'fulfilled'/)
+  assert.match(card, /setHomeworkDataState\('unavailable'\)/)
+  assert.match(card, /setFocusDataState\('unavailable'\)/)
+  assert.match(card, /homeworkDataState === 'unavailable'/)
+  assert.match(card, /focusDataState === 'unavailable'/)
+  assert.equal((card.match(/setReloadToken\(value => value \+ 1\)/g) || []).length, 2)
+  assert.match(card, /\[studentId, reloadToken\]/)
+  assert.match(workflow, /feat\/student-lesson-prep-resilient-load-2026-12-27/)
+  assert.match(workflow, /feat\/student-lesson-prep-resilient-load-2026-12-27/)
+})
+
 test('390px and 1440px browser checks require the card on planned student detail and no duplicate learning-page card', async () => {
   const visual = await read('./lesson-detail-visual.mjs')
   assert.match(visual, /student planned lesson: readiness card missing from session detail/)
