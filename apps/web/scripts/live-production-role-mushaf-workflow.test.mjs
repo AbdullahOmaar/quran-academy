@@ -439,6 +439,9 @@ test('WIRD-11 profile evidence branch stays read-only and uses authenticated rol
 test('post-#409 WIRD-17/18 schedule-readiness evidence batch stays read-only before and after merge',()=>{
  const branch='qa/wird-17-18-post409-live-readiness-2026-12-27';
  const lines=workflow.split(String.fromCharCode(10));
+ const previewIndex=lines.findIndex(line=>line.includes('- name: Build PR preview for candidate live role proofs'));
+ const readinessIndex=lines.findIndex(line=>line.includes('- name: Audit WIRD-17/18 schedule readiness (read-only)'));
+ assert.ok(previewIndex>=0&&readinessIndex>=0&&previewIndex<readinessIndex,'candidate preview must be built before the schedule-readiness audit references its outcome');
  const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
