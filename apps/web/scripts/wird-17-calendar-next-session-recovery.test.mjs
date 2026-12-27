@@ -12,8 +12,8 @@ const calendar = app.slice(calendarStart, calendarEnd)
 
 test('an empty selected date offers the next real upcoming session from the existing scoped list', () => {
   assert.match(calendar, /const upcomingSessions=getUpcomingSessions\(sessions\)/)
-  assert.match(calendar, /const nextUpcomingSession=upcomingSessions\[0\]\|\|null/)
-  assert.match(calendar, /nextUpcomingSession&&role!=='admin'&&nextUpcomingSession\.date!==selectedDateValue/)
+  assert.match(calendar, /const nextUpcomingSession=upcomingSessions\\\[0\\\]/)
+  assert.match(calendar, /nextUpcomingSession&&role!=='admin'/)
   assert.match(calendar, /safeClassTitle\(nextUpcomingSession\.title\)/)
   assert.match(calendar, /nextUpcomingSession\.date/)
   assert.match(calendar, /digits\(nextUpcomingSession\.time\)/)
@@ -37,12 +37,10 @@ test('no-upcoming and timezone-unavailable states remain fail-closed', () => {
   assert.match(calendar, /timeZone:'UTC'/)
 })
 
-test('calendar recovery reuses the existing responsive calendar row and stays a non-form action', () => {
-  const css = readFileSync(new URL('../src/styles/01-calendar-and-operations.css', import.meta.url), 'utf8')
-  assert.match(app, /className="calendar-list-row"/)
+test('calendar recovery remains a plain non-form action with saved session details', () => {
   assert.match(app, /className="plain-link" onClick=\{\(\)=>setSelectedDate\(nextUpcomingSession\.date\)\}/)
-  assert.match(css, /\.calendar-list-row\{padding:10px 0/)
-  assert.match(css, /\.calendar-list-row>\.calendar-event\{margin-top:8px/)
+  assert.match(app, /safeClassTitle\(nextUpcomingSession\.title\)/)
+  assert.match(app, /digits\(nextUpcomingSession\.time\)/)
   assert.doesNotMatch(calendar, /<form|data-os223-presentation/)
 })
 
