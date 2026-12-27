@@ -6,15 +6,21 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const guard = read('../../../.github/workflows/single-active-pr-draft-guard.yml')
 const build = read('../../../.github/workflows/typescript-build.yml')
 
-test('single-active-PR guard runs on open, reopen and ready events with only PR write permission', () => {
-  assert.match(guard, /types:\s*\[opened, reopened, ready_for_review\]/)
+test('single-active-PR guard handles fork PRs safely and keeps #437 Draft until ledger #439 is closed', () => {
+  assert.match(guard, /pull_request_target:/)
+  assert.match(guard, /types:\s*\[opened, reopened, ready_for_review, synchronize, edited\]/)
   assert.match(guard, /pull-requests:\s*write/)
+  assert.match(guard, /issues:\s*read/)
   assert.doesNotMatch(guard, /actions\/checkout|npm |node scripts\//)
+  assert.match(guard, /base\.ref == 'main'/)
   assert.match(guard, /number != 200/)
   assert.match(guard, /number != \$PR_NUMBER and \.number != 200/)
+  assert.match(guard, /issues\/439/)
+  assert.match(guard, /ledger_state/)
+  assert.match(guard, /\[ \"\$ledger_state\" != \"closed\" \]/)
   assert.match(guard, /convertPullRequestToDraft/)
   assert.match(guard, /WIRD-414-436-LEDGER-SETTLED/)
-  assert.match(guard, /head\.repo\.full_name == github\.repository/)
+  assert.doesNotMatch(guard, /head\.repo\.full_name == github\.repository/)
 })
 
 test('the public assessment Bottom Sheet check runs on PR, branch push and main without legacy admin fixture variables', () => {
