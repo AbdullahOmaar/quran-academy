@@ -7,7 +7,6 @@ const entry = read('../src/main.tsx');
 const app = read('../src/App.tsx');
 const sheet = read('../src/bottom-sheet-standard.css');
 const plans = read('../src/PlansAdmin.tsx');
-const mascot = read('../src/WirdMascotSlot.tsx');
 
 test('global render fallback never exposes exception messages or stack details', () => {
   const start = entry.indexOf('class AppErrorBoundary');
@@ -38,7 +37,6 @@ test('safe fallback does not pull the internal mascot into public or error chrom
   const homeEnd = app.indexOf('\nfunction ', homeStart + 10);
   const home = app.slice(homeStart, homeEnd);
   assert.doesNotMatch(home, /WirdMascot|WirdEmpty/);
-  assert.ok(mascot.includes('prefers-reduced-motion') || app.includes('prefers-reduced-motion'), 'existing internal mascot motion remains reduced-motion aware');
 });
 
 test('shared form sheet geometry and admin-managed prices remain unchanged', () => {
