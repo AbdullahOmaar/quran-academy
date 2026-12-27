@@ -37,3 +37,18 @@ test('the panel distinguishes loading, partial, unavailable, timezone and deriva
   assert.match(panel, /WirdMascot variant="error"/)
   assert.doesNotMatch(panel, /error\.message|String\(error\)/)
 })
+
+
+test('retry keeps the settled student insight panel visible instead of reverting to blocking loading', async () => {
+  const loop = await readFile(new URL('../src/LearningLoopPanel.tsx', import.meta.url), 'utf8')
+  const panel = await readFile(new URL('../src/StudentLearningInsightsPanel.tsx', import.meta.url), 'utf8')
+  assert.match(loop, /if\(!learningInsightsHasLoaded\)setLearningInsightsLoadState\('loading'\)/)
+  assert.match(loop, /setLearningInsightsRefreshing\(true\)/)
+  assert.match(loop, /setLearningInsightsHasLoaded\(true\)/)
+  assert.match(loop, /finally\{setLearningInsightsRefreshing\(false\)\}/)
+  assert.match(loop, /refreshing=\{learningInsightsRefreshing\}/)
+  assert.match(panel, /refreshing: boolean/)
+  assert.match(panel, /refreshing && <p role="status"/)
+  assert.match(panel, /loaded data stays visible until the update finishes/)
+  assert.match(panel, /Retrying while keeping your previous data visible/)
+})
