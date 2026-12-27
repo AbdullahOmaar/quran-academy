@@ -4,8 +4,8 @@ Date: 2026-12-28
 Repository: `AbdullahOmaar/quran-academy`
 Main and production SHA: `16560060f0479c01f36a6fa3a179eca299727524`
 Existing branch (reuse; no new branch): `fix/wird-17-calendar-next-session-recovery-2026-12-27`
-Current branch head at plan refresh: `a94d2391461daa1df36321a5a7e14a22f5a804d9`
-Branch comparison: 16 commits ahead / 0 behind current main; one existing branch only.
+Current branch head at plan refresh: `5d7ddce32ca4995484ee126cf8ebfdd83b39e34c`
+Branch comparison: 50 commits ahead / 0 behind current main; 9 changed paths; one existing active work branch only.
 
 ## Preflight and written decision
 
@@ -27,7 +27,8 @@ For student and teacher calendars, when the selected date has no class but an ac
 
 1. `apps/web/src/App.tsx`
    - Use the already role-scoped `getUpcomingSessions(sessions)` list.
-   - Show the nearest real upcoming session only for student/teacher and only when it differs from the selected date.
+   - Derive `listSessions` from the existing role-scoped upcoming-session list, then use `listSessions[0]` as the next real session after the selected date.
+   - Show the recovery action only for student/teacher when that next session exists. Admin keeps the ordinary empty-day state.
    - Never synthesize a session, title, time, meeting URL, or status; never mutate or create a session.
    - Use the academy-scoped upcoming-session list; the recovery action displays the saved academy-local `YYYY-MM-DD` key verbatim, without reparsing it or deriving it from the device clock. The existing calendar date-label formatter remains unchanged.
 2. `apps/web/src/design-system.css`
@@ -44,16 +45,15 @@ For student and teacher calendars, when the selected date has no class but an ac
    - Preserve the full 414–437 audit and exact production proof as a committed artifact.
 7. This plan.
 
-## CI diagnosis and current fix
+## CI diagnosis and current repair
 
-- The first integrated branch builds failed at the existing WIRD-068 bundle gate, not at TypeScript or the WIRD-17 contract:
-  - initial JavaScript gzip: 210,192 bytes vs 210,000 budget (192 over);
-  - initial CSS gzip: 40,749 bytes vs 40,650 budget (99 over).
-- Do not raise or weaken the bundle budgets. The WIRD-17 recovery helper was reduced to reuse the existing compact schedule layout, and its six new CSS rules were removed (831 source bytes removed). The focused test was updated to assert the shared style contract. Exact-head build and full check must now complete successfully before PR readiness.
+- Historical intermediate heads exceeded the existing WIRD-068 budgets by 192 JS gzip bytes and 99 CSS gzip bytes. The implementation was reduced to reuse the existing lazy `ScheduleWaitingState` and existing `plain-link` styling; no budget was raised and no CSS override remains.
+- Latest observed run on `5d7ddce32ca4995484ee126cf8ebfdd83b39e34c` passed the bundle budget (JS gzip 205.07 KB / 210 KB; CSS gzip 39.67 KB / 40.65 KB) but `npm run check` failed at `truth-first-screen-contract.test.mjs`: its assertion expects a standalone `const listSessions=upcomingSessions.filter`, while the source currently groups that declaration with other bindings.
+- Root fix: split `listSessions` into its own declaration, derive the recovery candidate from `listSessions[0]`, and explicitly gate the action to student/teacher. Update the focused WIRD-17 contract to assert that selected-date provenance and role restriction. Do not loosen unrelated assertions or increase bundle budgets.
 
 ## Validation and acceptance
 
-- Inspect the final diff against current main and confirm only the nine intended paths are changed.
+- Inspect the final diff against current main and confirm only the nine already-intended paths are changed; no new CSS or helper component is required.
 - Run focused WIRD-17 test and the full `npm run check` plus build.
 - Require validate, GitGuardian, both independent TypeScript builds, and `live-production-qa` to finish SUCCESS on the exact same final PR head. A cancelled, skipped, pending, or stale-head result is not success.
 - Confirm the live-QA run is `UI_UX_ONLY=true`, preview-only, and has no production demo credentials/write opt-in; class/session creation, attendance, assessment, homework, Mushaf sync, postponement and all other owner-controlled writes remain excluded.
