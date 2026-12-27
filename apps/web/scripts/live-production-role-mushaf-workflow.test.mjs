@@ -579,6 +579,7 @@ test('student learning insight recovery batch runs read-only live QA without dem
   assert.doesNotMatch(lines.filter(line=>line.includes('wird14_28_natural=true')).join('\n'),new RegExp(branch),'do not require natural backend error or demo credentials for this product batch');
   const evaluator = workflow.slice(workflow.indexOf('const nusukComparisonNotRequired ='), workflow.indexOf('const fullRequiredPass ='));
   assert.ok(evaluator.includes("PR_HEAD_REF === 'fix/wird-14-learning-insights-source-truth-2026-12-27'"));
+  assert.ok(evaluator.includes("'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'"),'the independent-source readiness branch must use the same explicit read-only Nusuk comparison boundary');
   assert.ok(evaluator.includes("NUSUK_THEME_MATRIX_OUTCOME === 'skipped' && process.env.NUSUK_OFFICIAL_LIVE_COMPARISON_OUTCOME === 'skipped'"));
   assert.ok(evaluator.includes("'not_required_pr_does_not_run_live_theme_matrix'"));
   assert.ok(evaluator.includes("!quickAccessRequired ? 'not_required_no_quick_access_scope'"));
