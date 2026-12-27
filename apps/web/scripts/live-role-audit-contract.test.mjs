@@ -373,3 +373,15 @@ test('post-deploy public verification never logs in or injects a demo session', 
   assert.ok(workflow.includes("CANDIDATE_PREVIEW_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || '' }}"));
 
 })
+
+
+test('candidate preview evidence labels every route and Bottom Sheet capture with its real authentication mode', () => {
+  assert.ok(matrix.includes("const summaryEvidence = evidence.map(item => ({ ...item, authentication: item.authentication || (authBlocked ? 'demo_ui_only_BLOCKED_OWNER' : 'authenticated_supabase') }))"),
+    'every role-route artifact entry must carry explicit demo-only or authenticated provenance');
+  assert.ok(bottomSheetMatrix.includes("const summaryEvidence=evidence.map(item=>({...item,authentication:item.authentication||(authBlocked?'demo_ui_only_BLOCKED_OWNER':'authenticated_supabase')}))"),
+    'every Bottom Sheet artifact entry must carry explicit demo-only or authenticated provenance');
+  assert.ok(workflow.includes("roleScreenEvidence.evidence.every(item => item.authentication === 'demo_ui_only_BLOCKED_OWNER' && item.screenshot)"),
+    'the evaluator continues to require explicit per-capture provenance rather than inferring it from missing fields');
+  assert.ok(workflow.includes("sheetEvidence.evidence.every(item => item.screenshot && ['BLOCKED-OWNER','demo_ui_only_BLOCKED_OWNER'].includes(item.authentication))"),
+    'the Bottom Sheet evaluator continues to reject evidence without explicit owner-blocked/demo authentication');
+});
