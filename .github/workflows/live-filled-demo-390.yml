@@ -1,5 +1,5 @@
-name: Live filled demo 390px verification
-# Missing owner-managed credentials are an explicit evidence blocker, not a failed deployment.
+name: Live public read-only readiness 390/1440
+# Post-deploy checks are public GET/visual verification only; authenticated production flows remain owner-blocked.
 on:
   workflow_run:
     workflows: ["Deploy wirdacademy"]
