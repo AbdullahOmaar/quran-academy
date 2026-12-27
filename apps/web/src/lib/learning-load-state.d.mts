@@ -15,3 +15,15 @@ export type StudentInsightsSourceAvailability = {
 export function resolveStudentInsightsSourceAvailability(
   results: readonly PromiseSettledResult<unknown>[],
 ): StudentInsightsSourceAvailability
+
+export type StudentInsightsSectionAvailability = {
+  daily: boolean
+  juz: boolean
+  focus: boolean
+  monthly: boolean
+}
+
+export function resolveStudentInsightsSectionAvailability(
+  sources: StudentInsightsSourceAvailability,
+  daysLoadState: 'loading' | 'ready' | 'unavailable',
+): StudentInsightsSectionAvailability
