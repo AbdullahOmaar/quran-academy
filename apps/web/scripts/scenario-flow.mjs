@@ -176,9 +176,15 @@ const verifyCalendarModes390=async(label,route)=>{
   await periods.getByRole('button',{name:/شهري|Month/}).click();
   const grid=calendar.locator('.calendar-grid');
   await grid.waitFor({state:'visible'});
-  const firstDate=grid.locator('button').first();
-  await firstDate.click();
-  if(!(await firstDate.getAttribute('class')||'').includes('picked'))throw new Error(label+' month date selection did not update the selected day');
+  const targetDate=grid.locator('button:not(.picked)').first();
+  const targetLabel=(await targetDate.innerText()).trim();
+  await targetDate.click();
+  await page.waitForFunction(expected=>{
+   const picked=[...document.querySelectorAll('.calendar-grid button.picked')];
+   return picked.length===1&&picked[0].innerText.trim()===expected;
+  },targetLabel,{timeout:5000});
+  const pickedLabel=(await grid.locator('button.picked').innerText()).trim();
+  if(pickedLabel!==targetLabel)throw new Error(label+' month date selection mismatch: expected '+targetLabel+', received '+pickedLabel);
   await periods.getByRole('button',{name:/يومي|Day/}).click();
   await calendar.locator('.calendar-day-heading').waitFor({state:'visible'});
   const layouts=calendar.locator('.calendar-view-tabs').first();

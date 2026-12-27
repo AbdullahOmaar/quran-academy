@@ -72,12 +72,15 @@ test('calendar distinguishes no upcoming assigned sessions from an empty selecte
   const end = app.indexOf('\nfunction Journal(', start);
   const calendar = app.slice(start, end);
   assert.match(calendar, /const upcomingSessions=getUpcomingSessions\(sessions\)/);
-  assert.match(calendar, /const hasUpcomingSessions=upcomingSessions\.length>0/);
+  assert.match(calendar, /const upcomingSessions=getUpcomingSessions\(sessions\),hasUpcomingSessions=!!upcomingSessions\.length/);
   assert.match(calendar, /layout==='calendar'&&\(role==='teacher'\|\|role==='student'\)&&!hasUpcomingSessions&&<ScheduleWaitingState/);
   assert.match(calendar, /if\(!selectedDateValue\)return <div className="calendar-layout">\{!hasUpcomingSessions&&\(role==='teacher'\|\|role==='student'\)&&<ScheduleWaitingState role=\{role\} context="calendar"\/>\}/, 'the no-timezone early return must retain the student/teacher waiting state');
   assert.match(calendar, /لن نستخدم توقيت جهازك لعرض التقويم/);
-  assert.match(calendar, /لا توجد حصص في هذا اليوم/);
-  assert.match(calendar, /No classes on this day/);
+  assert.match(calendar, /uiText\('لا توجد حصص','No classes'\)/, 'an empty selected day uses the existing localized empty-day copy');
+  assert.match(scheduleWaitingState, /if\(role!=='teacher'&&role!=='student'\)return <WirdEmpty/, 'admin and undefined roles retain the ordinary empty state');
+  assert.match(scheduleWaitingState, /nextSession\?text\('لا توجد حصص في هذا اليوم','No classes on this day'\)/, 'an empty selected date is distinct from no upcoming assigned sessions');
+  assert.match(scheduleWaitingState, /'student-calendar':\[text\('لا توجد حصص قادمة','No upcoming classes'\)/, 'no upcoming student sessions retain the waiting state copy');
+  assert.match(calendar, /renderEvents\(selectedSessions\)/, 'the selected date renders only its actual saved sessions');
 });
 
 test('WIRD-18 keeps postponement unavailable until a real planned class exists', () => {

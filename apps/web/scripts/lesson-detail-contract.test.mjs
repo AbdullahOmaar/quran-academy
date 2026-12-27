@@ -255,7 +255,8 @@ test('live production proof runs authenticated evidence against the deployed bas
   assert.ok(liveProofWorkflow.includes('cancel-in-progress: false'));
   assert.ok(liveProofWorkflow.includes('VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co'));
   assert.match(liveProofWorkflow,/id: public_plans_cache[\s\S]*?VITE_SUPABASE_PUBLISHABLE_KEY:/);
-  assert.ok(productionReadiness.includes("VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}"),'the PR readiness check must use the explicit UI/UX-only visual mode');
+  const visualDemoLine=productionReadiness.split('\n').find(line=>line.includes('VISUAL_DEMO_ONLY:'));
+  assert.ok(visualDemoLine?.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && visualDemoLine.includes("github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && visualDemoLine.includes("&& 'true' || 'false'"),'both read-only PR batches must use explicit UI/UX-only visual mode');
   assert.doesNotMatch(productionReadiness,/LIVE_DEMO_ALLOW_PRODUCTION_WRITES:/,'the public readiness step must not opt into production writes');
  assert.doesNotMatch(productionReadiness,/deferred_until_deploy|BLOCKED-OWNER/);
  for(const id of ['public_plans','roles_390','roles_1440','role_screen_matrix','nusuk_theme_matrix','role_bottom_sheet_matrix','live_real_class','live_class_retry','live_lesson_assessment','mushaf_sync'])assert.match(liveProofWorkflow,new RegExp('id: '+id));
