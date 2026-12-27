@@ -111,7 +111,7 @@ test('WIRD-17/18 post-deploy audit pins the exact release and remains read-only'
 
 
 test('post-409 WIRD-17/18 schedule audit branch is consistently read-only and post-deploy routed', () => {
-  const branch = 'qa/wird-17-18-post409-schedule-readiness-2026-12-27';
+  const branch = 'qa/wird-14-28-natural-post410-live-audit-2026-12-27';
   const lines = liveWorkflow.split(String.fromCharCode(10));
   const trigger = lines.find(line => line.startsWith('    if: (github.event_name'));
   const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
@@ -133,4 +133,16 @@ test('post-409 WIRD-17/18 schedule audit branch is consistently read-only and po
   assert.match(scheduleAudit, /key: '1440', width: 1440, height: 1000/);
   assert.match(scheduleAudit, /productionWrites: 0/);
   assert.match(scheduleAudit, /productionDeletes: 0/);
+});
+
+
+test('post-410 WIRD-14/28 natural-state batch is routed read-only before and after deployment', () => {
+  const branch = 'qa/wird-14-28-natural-post410-live-audit-2026-12-27';
+  const naturalSelectors = liveWorkflow.split(String.fromCharCode(10)).filter(line => line.includes('wird14_28_natural=true'));
+  assert.ok(naturalSelectors.some(line => line.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]')), 'PR must enable the natural WIRD-14/28 audit');
+  assert.ok(naturalSelectors.some(line => line.includes('[ "$merged_pr_head_ref" = "' + branch + '" ]')), 'post-deploy resolver must enable the natural WIRD-14/28 audit');
+  assert.ok(liveWorkflow.includes('id: wird14_28_natural_state_audit'));
+  assert.ok(liveWorkflow.includes('node scripts/wird-14-28-natural-live-state-audit.mjs'));
+  assert.ok(liveWorkflow.includes('LIVE_EXPECTED_COMMIT: ${{ github.event_name == \'pull_request\' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}'));
+  assert.ok(liveWorkflow.includes('if [ "$PR_HEAD_REF" != "' + branch + '" ]') === false, 'the branch must not be granted production-write opt-in');
 });
