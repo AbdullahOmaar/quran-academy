@@ -259,6 +259,12 @@ body{font-size:14px;line-height:1.8}
 .calendar-list-row>.calendar-event{padding-inline:2px}
 .calendar-toolbar{margin-bottom:14px}
 .calendar-view-tabs button{font-size:11px;line-height:1.5;padding:9px 13px}
+.calendar-empty-recovery{display:grid;gap:10px;min-width:0}
+.calendar-next-session{display:grid;gap:6px;padding:12px;border:1px solid var(--card-border,var(--line));border-radius:12px;background:var(--card-soft,var(--paper,#fffefa));min-width:0}
+.calendar-next-session>small{font-size:12px;line-height:1.7;color:var(--muted)}
+.calendar-next-session>b{font-size:13px;line-height:1.7;overflow-wrap:anywhere;color:var(--deep,#193d3b)}
+.calendar-next-session-action{justify-self:start;min-height:36px;padding:8px 12px;border:1px solid var(--card-border,var(--line));border-radius:9px;background:var(--card-soft,var(--paper,#fffefa));color:var(--deep,#193d3b);font:600 12px Alexandria,sans-serif;cursor:pointer}
+.calendar-next-session-action:focus-visible{outline:2px solid var(--teal,#087477);outline-offset:2px}
 .calendar-layout{min-width:0}.calendar-layout>.panel{min-width:0}
 .chat-panel{display:flex;flex-direction:column;min-width:0;max-width:100%;border-radius:16px}
 .chat-head{min-width:0;padding:15px 18px;background:#fffefa}
