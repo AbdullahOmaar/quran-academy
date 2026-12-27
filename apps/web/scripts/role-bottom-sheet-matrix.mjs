@@ -144,9 +144,10 @@ for(const viewport of viewports){
       if(surface)surface.scrollTop=priorSurfaceScrollTop;
      const cs=surface?getComputedStyle(surface):null,controls=form?.querySelectorAll('input:not([type="hidden"]),select,textarea,button[type="submit"]').length||0;
      return {presentation:el.dataset.os223Presentation,expectedPresentation:form?.dataset.os223ForceSheet==='true'?'sheet':controls>=7?'page':'sheet',controls,
-      overlay:{left:rr.left,right:rr.right,top:rr.top,bottom:rr.bottom,width:rr.width,height:rr.height,maxAllowedHeight:innerHeight*0.8},
+      overlay:{left:rr.left,right:rr.right,top:rr.top,bottom:rr.bottom,width:rr.width,height:rr.height},
       summary:sr?{top:sr.top,bottom:sr.bottom,height:sr.height}:null,
       form:fr?{left:fr.left,right:fr.right,top:fr.top,bottom:fr.bottom,width:fr.width,height:fr.height}:null,
+      sheetPanel:sr&&ur?{top:sr.top,bottom:ur.bottom,height:ur.bottom-sr.top,maxAllowedHeight:innerHeight*0.8}:null,
       scrollSurface:ur?{left:ur.left,right:ur.right,top:ur.top,bottom:ur.bottom,width:ur.width,height:ur.height,scrollHeight:surface.scrollHeight,clientHeight:surface.clientHeight,overflowY:cs.overflowY,maxHeight:cs.maxHeight}:null,
       nav:nr?{visible:getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden',top:nr.top,bottom:nr.bottom}:null,
        navRectAtScroll,navPointInfo,
@@ -154,7 +155,7 @@ for(const viewport of viewports){
     });
     if(metrics.presentation!==metrics.expectedPresentation)throw new Error(role.key+' '+route+' '+candidate.title+' presentation mismatch: '+JSON.stringify(metrics));
     if(metrics.presentation==='sheet'){
-      if(viewport.width===390&&metrics.overlay.height>metrics.overlay.maxAllowedHeight)throw new Error(role.key+' '+route+' '+candidate.title+' Bottom Sheet exceeds 80% of viewport height: '+JSON.stringify(metrics));
+      if(viewport.width===390&&(!metrics.sheetPanel||metrics.sheetPanel.height>metrics.sheetPanel.maxAllowedHeight))throw new Error(role.key+' '+route+' '+candidate.title+' Bottom Sheet content exceeds 80% of viewport height: '+JSON.stringify(metrics));
      if(!metrics.scrollSurface||!['auto','scroll'].includes(metrics.scrollSurface.overflowY))throw new Error(role.key+' '+route+' '+candidate.title+' is not internally scrollable: '+JSON.stringify(metrics));
      if(viewport.width===390){
       const navClearance=metrics.nav.top-metrics.scrollSurface.bottom; if(!metrics.nav?.visible||metrics.nav.bottom>viewport.height+1||navClearance<2)throw new Error(role.key+' '+route+' '+candidate.title+' must preserve at least 2px above persistent bottom navigation: '+JSON.stringify({...metrics,navClearance}));
