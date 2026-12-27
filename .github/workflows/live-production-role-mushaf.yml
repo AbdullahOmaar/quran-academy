@@ -184,7 +184,7 @@ jobs:
         run: node scripts/teacher-availability-live-readonly.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
@@ -203,7 +203,7 @@ jobs:
         run: node scripts/teacher-availability-live-readonly.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
           LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
@@ -223,7 +223,7 @@ jobs:
         run: node scripts/wird-28-live-mascot-state-matrix.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_EXPECTED_COMMIT: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           LIVE_EXPECTED_BUNDLE: ${{ steps.live_bundle.outputs.bundle }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
@@ -246,7 +246,7 @@ jobs:
         run: node scripts/wird-17-18-schedule-readiness-live.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_EXPECTED_COMMIT: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           LIVE_EXPECTED_BUNDLE: ${{ steps.live_bundle.outputs.bundle }}
@@ -268,7 +268,7 @@ jobs:
         run: node scripts/wird-28-live-mascot-state-matrix.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_EXPECTED_COMMIT: ${{ github.event.pull_request.base.sha }}
           LIVE_EXPECTED_BUNDLE: ${{ steps.live_bundle.outputs.bundle }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
@@ -291,7 +291,7 @@ jobs:
         run: node scripts/live-public-plans-390-1440.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co
           VITE_SUPABASE_DB_SCHEMA: quran_academy
@@ -335,7 +335,7 @@ jobs:
         run: node scripts/wird-17-18-schedule-readiness-live.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: http://127.0.0.1:4173
           LIVE_EXPECTED_COMMIT: ${{ github.event.pull_request.base.sha }}
           LIVE_EXPECTED_BUNDLE: ${{ steps.live_bundle.outputs.bundle }}
@@ -413,7 +413,7 @@ jobs:
         run: node scripts/live-filled-demo-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: 'false'
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
@@ -428,7 +428,7 @@ jobs:
         run: node scripts/live-g3-desktop-english.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: 'false'
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
@@ -443,7 +443,7 @@ jobs:
         run: node scripts/live-role-screen-matrix.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: 'false'
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
@@ -458,7 +458,7 @@ jobs:
         run: node scripts/live-filled-demo-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: 'true'
           LIVE_FILLED_DEMO_OUTPUT_DIR: artifacts/live-filled-demo-390-production
       - name: Capture live production quick-access chat and drawer at 390px (read-only)
@@ -467,7 +467,7 @@ jobs:
         run: node scripts/live-role-screen-matrix.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: 'true'
           LIVE_ROLE_SCREEN_OUTPUT_DIR: artifacts/live-role-screen-matrix-production
       - name: Capture WIRD-17 live teacher waiting state via quick access (read-only)
@@ -476,14 +476,14 @@ jobs:
         run: node scripts/wird-17-live-quick-access-capture.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
       - name: Audit authenticated learning routes at 390px and 1440px (read-only)
         id: learning_route_audit
         if: always() && steps.wait_live.outcome == 'success'
         run: node scripts/live-learning-route-focused-audit.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
@@ -497,7 +497,7 @@ jobs:
         run: node scripts/wird-14-28-natural-live-state-audit.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_EXPECTED_COMMIT: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           LIVE_EXPECTED_BUNDLE: ${{ steps.live_bundle.outputs.bundle }}
           VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co
@@ -521,7 +521,7 @@ jobs:
         run: node scripts/live-bottom-nav-end-scroll-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
           LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
@@ -542,7 +542,7 @@ jobs:
         working-directory: apps/web
         env:
           UI_UX_ONLY: ${{ steps.batch_mode.outputs.ui_ux_only }}
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: 'false'
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
@@ -583,7 +583,7 @@ jobs:
         run: node scripts/role-bottom-sheet-matrix.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: 'false'
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
@@ -599,7 +599,7 @@ jobs:
         run: node scripts/live-real-class-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: 'false'
           LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES }}
@@ -654,7 +654,7 @@ jobs:
           NODE
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: 'false'
           LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES }}
@@ -690,7 +690,7 @@ jobs:
         run: node scripts/live-lesson-assessment-e2e.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: 'false'
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
@@ -707,7 +707,7 @@ jobs:
         run: node scripts/live-mushaf-390.mjs
         working-directory: apps/web
         env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: 'false'
           LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
