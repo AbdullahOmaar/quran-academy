@@ -76,8 +76,8 @@ test('calendar distinguishes no upcoming assigned sessions from an empty selecte
   assert.match(calendar, /layout==='calendar'&&\(role==='teacher'\|\|role==='student'\)&&!hasUpcomingSessions&&<ScheduleWaitingState/);
   assert.match(calendar, /if\(!selectedDateValue\)return <div className="calendar-layout">\{!hasUpcomingSessions&&\(role==='teacher'\|\|role==='student'\)&&<ScheduleWaitingState role=\{role\} context="calendar"\/>\}/, 'the no-timezone early return must retain the student/teacher waiting state');
   assert.match(calendar, /لن نستخدم توقيت جهازك لعرض التقويم/);
-  assert.match(calendar, /لا توجد حصص في هذا اليوم/);
-  assert.match(calendar, /No classes on this day/);
+  assert.match(calendar, /uiText\('لا توجد حصص','No classes'\)/, 'an empty selected day uses the existing localized empty-day copy');
+  assert.match(calendar, /renderEvents\(selectedSessions\)/, 'the selected date renders only its actual saved sessions');
 });
 
 test('WIRD-18 keeps postponement unavailable until a real planned class exists', () => {
