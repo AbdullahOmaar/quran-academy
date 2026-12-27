@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 const workflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8')
 const mascotMatrix = readFileSync(new URL('./wird-28-live-mascot-state-matrix.mjs', import.meta.url), 'utf8')
 const avatarMatrix = readFileSync(new URL('./live-role-screen-matrix.mjs', import.meta.url), 'utf8')
+const scheduleReadiness = readFileSync(new URL('./wird-17-18-schedule-readiness-live.mjs', import.meta.url), 'utf8')
 const followUpBranch = 'fix/wird-postdeploy-squash-pr-resolution-2026-12-25'
 
 test('post-deploy classification resolves the exact merged PR from the deployed merge commit', () => {
@@ -433,4 +434,36 @@ test('WIRD-11 profile evidence branch stays read-only and uses authenticated rol
  assert.ok(avatarMatrix.includes('productionDeletes: 0'));
  assert.ok(avatarMatrix.includes("selection: 'cancelled-empty'"));
  assert.ok(avatarMatrix.includes("image/jpeg,image/png,image/webp,image/avif"));
+});
+
+test('post-#409 WIRD-17/18 schedule-readiness evidence batch stays read-only before and after merge',()=>{
+ const branch='qa/wird-17-18-post409-live-readiness-2026-12-27';
+ const lines=workflow.split(String.fromCharCode(10));
+ const previewIndex=lines.findIndex(line=>line.includes('- name: Build PR preview for candidate live role proofs'));
+ const readinessIndex=lines.findIndex(line=>line.includes('- name: Audit WIRD-17/18 schedule readiness (read-only)'));
+ assert.ok(previewIndex>=0&&readinessIndex>=0&&previewIndex<readinessIndex,'candidate preview must be built before the schedule-readiness audit references its outcome');
+ const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+ const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='));
+ assert.ok(trigger?.includes(branch),'candidate must trigger live role QA');
+ assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'candidate must remain excluded from production-write opt-in');
+ assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'candidate must be classified UI/UX-only');
+ assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must identify the exact merged PR');
+ const prFlag=lines.find(line=>line.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]')&&line.includes('wird17_18_readonly=true'));
+ const mergedFlag=lines.find(line=>line.includes('[ "$merged_pr_head_ref" = "'+branch+'" ]')&&line.includes('wird17_18_readonly=true'));
+ assert.ok(prFlag,'PR preview must enable the WIRD-17/18 read-only audit');
+ assert.ok(mergedFlag,'exact merged PR must enable the post-deploy WIRD-17/18 audit');
+ const mergedCases=lines.map((line,index)=>({line,index})).filter(item=>item.line.includes('case "$merged_pr_head_ref" in'));
+ const uiUxCase=mergedCases.find(item=>lines.slice(item.index,item.index+4).some(value=>value.includes('ui_ux_only=true')));
+ assert.ok(uiUxCase&&lines.slice(uiUxCase.index,uiUxCase.index+3).some(value=>value.includes('"'+branch+'"')),'merged candidate must remain UI/UX-only');
+ assert.ok(workflow.includes("steps.batch_mode.outputs.wird17_18_readonly == 'true'"),'read-only readiness step must remain gated by batch classification');
+ assert.ok(workflow.includes('node scripts/wird-17-18-schedule-readiness-live.mjs'),'existing exact-SHA readiness audit must run');
+ assert.ok(workflow.includes('wird17-18-schedule-readiness-'),'readiness evidence must be uploaded');
+ assert.ok(scheduleReadiness.includes("const viewports = [{ key: '390', width: 390, height: 844 }, { key: '1440', width: 1440, height: 1000 }];"));
+ assert.ok(scheduleReadiness.includes('waitingHasLink'),'waiting states must be checked for fabricated links');
+ assert.ok(scheduleReadiness.includes('productionWrites: 0'));
+ assert.ok(scheduleReadiness.includes('productionDeletes: 0'));
+ assert.ok(scheduleReadiness.includes('blockedMutations.length'),'mutating requests must fail closed');
+ assert.ok(scheduleReadiness.includes('postponementForms > 0'),'student postponement must remain unavailable without an eligible class');
 });
