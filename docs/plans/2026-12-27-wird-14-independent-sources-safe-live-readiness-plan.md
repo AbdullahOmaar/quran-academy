@@ -54,3 +54,12 @@ Scope: one combined product-correctness and CI-safety batch. No production write
 - Existing Bottom Sheet geometry remains unchanged: sheet opens above the fixed bottom navigation, scrolls internally, and crowded flows stay dedicated pages.
 - Nusuk remains the UI/UX reference and `parityStatus=not_signed_off`; no new design system or replacement artwork is invented.
 - #06/#07/#11 remain owner-blocked; #16/#25 remain blocked; #17/#18 remain owner-dependent. #200 is untouched.
+
+## No-production-login CI proof path
+
+- The production post-deploy workflow is public-only: it fetches `/version.json`, home, login and public plans, captures 390/1440 screenshots, verifies the deployed bundle, and never clicks quick access or submits a login form.
+- The required PR `live-production-qa` still runs in full on the candidate preview. This branch's preview build enables local quick-access fixtures only; `LIVE_DEMO_*` credentials, session IDs and production-write opt-in are blank for this branch. Authenticated production browser origins are not used.
+- Candidate-preview role, learning-route, Bottom Sheet and bottom-navigation scripts report `demo_ui_only_BLOCKED_OWNER` / `BLOCKED-OWNER` honestly. The evaluator retains the strict authenticated proof for normal batches and adds a separate exact-head preview visual proof for this explicitly no-production-login UI-only branch. That path requires all three roles, both viewports, all six learning-route captures, Bottom Sheet geometry, bottom-nav clearance, no runtime errors, no mutating requests, and zero production writes/deletes. It does not convert a skipped auth proof into a pass.
+- The Nusuk authenticated theme matrix remains not-required for this UI-only branch; official reference assets and candidate preview comparison evidence remain separate, and Nusuk parity remains `not_signed_off`.
+- Added the TypeScript declaration `apps/web/src/lib/learning-load-state.d.mts` for the new pure availability resolver; the first exact-head build exposed this declaration requirement, which was corrected without weakening the type check.
+
