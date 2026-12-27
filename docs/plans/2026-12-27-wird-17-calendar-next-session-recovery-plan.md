@@ -91,6 +91,9 @@ For student and teacher calendars, when the selected date has no class but an ac
 - After the calendar contract passed, `live-role-audit-contract.test.mjs:364` found one more stale assertion: candidate preview Vite flags `VITE_ACADEMY_DEMO_MODE` / `VITE_ACADEMY_DEMO_ACCESS` still expected only #436. The current workflow deliberately enables these local-only fixture flags for both #436 and WIRD-17, while production URLs and all `LIVE_DEMO_*` credentials remain isolated/blank. The candidate-preview quick-access flag is likewise now explicitly scoped to those local candidate builds only.
 - Commit `fe98dbec5eb3ecf21cb2a59ae68725d46c2bf901` updates the contract to assert both branch refs for the three local fixture flags. It does not add production credentials, session IDs, or write opt-in. The earlier run's exact failure was test assertion `demo mode is enabled only in the isolated candidate preview` at line 364; 20 preceding tests passed.
 
+
+- On exact head `1bac3215a158569894de5fd2c0da42a02a2902f1`, the WIRD-17 contract then exposed two outdated empty-day copy assertions: it expected the former longer Arabic/English wording, while the actual calendar intentionally uses the existing localized `uiText('لا توجد حصص','No classes')` copy. The selected-date branch still renders `renderEvents(selectedSessions)`, and the recovery action still uses the next real saved session. Commit `a3b5124970ddcd0e6b99893548f35d143d1fa49f` updates the test to assert the existing localized copy and that the selected date renders only actual saved sessions.
+
 ## Validation and acceptance
 
 - Inspect the final diff against current main and confirm only the ten reviewed paths are changed; no new CSS or helper component is required.
