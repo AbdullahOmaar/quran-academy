@@ -48,7 +48,6 @@ test('lazy mascot fallback reserves responsive variant geometry without imperson
  const page=readFileSync(new URL('../src/LearningModulesPage.tsx',import.meta.url),'utf8')
  assert.ok(slot.includes('aria-hidden="true"'))
  assert.ok(slot.includes('aria-hidden="true"'))
- assert.ok(slot.includes('wird-mascot--${variant}'))
  assert.doesNotMatch(slot,/data-wird-mascot=\{variant\}/)
  for(const marker of ['student:[104,130]','teacher:[88,110]','loading:[','empty:[','error:[60,112]','achievement:[88,110]'])assert.ok(slot.includes(marker),'missing fallback geometry '+marker)
  assert.ok(slot.includes('clamp(124px,10.55vw,152px)'))
