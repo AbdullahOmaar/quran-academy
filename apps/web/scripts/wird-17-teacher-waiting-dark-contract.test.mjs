@@ -91,8 +91,8 @@ test('WIRD-17/18 post-deploy audit pins the exact release and remains read-only'
   assert.match(scheduleAudit, /const roles = \['student', 'teacher'\]/);
   assert.match(scheduleAudit, /key: '390', width: 390, height: 844/);
   assert.match(scheduleAudit, /key: '1440', width: 1440, height: 1000/);
-  assert.match(scheduleAudit, /version\.sha !== expectedCommit/);
-  assert.match(scheduleAudit, /bundles\[0\] !== expectedBundle/);
+  assert.match(scheduleAudit, /version\.sha!==expectedCommit/);
+  assert.match(scheduleAudit, /bundles\[0\]!==expectedBundle/);
   assert.match(scheduleAudit, /blockedMutations\.length/);
   assert.match(scheduleAudit, /productionWrites: 0/);
   assert.match(scheduleAudit, /productionDeletes: 0/);
