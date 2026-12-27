@@ -8,9 +8,9 @@ Branch: `fix/wird-18-teacher-dashboard-stats-dedup-2026-12-27`
 ## Preflight and root cause
 
 - `main` is pinned to the #422 merge commit above; the only open PR is owner-deferred #200, which remains untouched.
-- The teacher home currently renders student count and pending postponement count in both `.compact-stats` and `.overview-dashboard-grid`.
-- Upcoming classes appears only in the compact strip, while completed classes and assessments appear only in the dashboard grid.
-- This is a real UI duplication/information-architecture defect in the existing teacher home, independent of owner-provided Nusuk raw screenshots, approved tokens, or a writable non-production media environment.
+- The teacher home rendered student count and pending postponement count in both `.compact-stats` and `.overview-dashboard-grid`.
+- Upcoming classes appeared only in the compact strip, while completed classes and assessments appeared only in the dashboard grid.
+- Initial CI showed `live-production-qa=SKIPPED`: the branch was missing from the workflow's explicit PR branch allowlist. This is a workflow-routing defect, not a product test failure. The plan now includes a narrow routing correction so this UI-only PR receives the existing read-only QA rather than skipping it.
 
 ## Goal
 
@@ -29,9 +29,13 @@ Preserve each existing source expression and filtering rule. Remove the duplicat
    - Remove the teacher-home `.compact-stats` strip.
    - Add the existing upcoming-session count as a dashboard card.
    - Keep all five metric source expressions unchanged.
-2. `apps/web/scripts/truth-first-screen-contract.test.mjs`
-   - Add a teacher-home regression asserting the five metrics each occur once in the teacher dashboard, the compact duplicate strip is absent there, and the existing deduplicated postponement source remains authoritative.
-3. This plan file records scope and acceptance; no evidence/readout PR or evidence-only artifacts.
+2. `apps/web/src/styles/03-forms-and-language.css`
+   - Reuse the existing dashboard card styles and set the teacher grid to 5 columns at wide widths, 3 at tablet widths, and 2 on phones.
+3. `apps/web/scripts/truth-first-screen-contract.test.mjs`
+   - Add a teacher-home regression asserting the five metrics each occur once, the compact duplicate strip is absent, existing data sources remain authoritative, and the responsive breakpoints are retained.
+4. `.github/workflows/live-production-role-mushaf.yml`
+   - Add only this branch to the existing live-production QA PR allowlist and explicit UI/UX-only allowlists. Do not change assertions, job steps, or owner-controlled write gates. This keeps the required QA enabled and the run read-only even if a production-write opt-in secret exists.
+5. This plan file records scope; no evidence/readout PR or evidence-only artifacts.
 
 ## Validation and acceptance
 
@@ -39,7 +43,7 @@ Preserve each existing source expression and filtering rule. Remove the duplicat
 - Full `npm run check` and `npm run build`.
 - All five required PR checks must be SUCCESS on the exact final head: validate, GitGuardian, build #1, build #2, live-production-qa. SKIPPED is not success.
 - After merge, verify exact main SHA, branch deletion, Cloudflare production deploy, live `/version.json`, home and login, and read-only role/viewport QA.
-- Acceptance: five unique teacher metrics, no changed data sources or calculations, responsive existing 4/2-column dashboard behavior, no production writes/deletes.
+- Acceptance: five unique teacher metrics, no changed data sources or calculations, 5/3/2 responsive grid, no production writes/deletes.
 
 ## Guardrails
 
