@@ -101,6 +101,49 @@ test('WIRD-17/18 post-deploy audit pins the exact release and remains read-only'
   assert.match(liveWorkflow, /PR_HEAD_REF\" != \"feat\/wird-17-18-schedule-readiness-2026-12-26\"/);
   assert.match(liveWorkflow, /fix\/wird-calendar-timezone-waiting-state-2026-12-26/);
   assert.match(liveWorkflow, /merged_pr_head_ref[\s\S]*?fix\/wird-calendar-timezone-waiting-state-2026-12-26[\s\S]*?wird17_18_readonly=true/);
-  assert.match(liveWorkflow, /github\.event_name == 'pull_request' && steps\.pr_preview\.outcome == 'success'/, 'schedule readiness must be tested against the PR preview before merge');
+  const previewBuildIndex = liveWorkflow.indexOf('id: pr_preview');
+  const previewAuditIndex = liveWorkflow.indexOf('id: wird17_18_preview_schedule_readiness');
+  assert.ok(previewBuildIndex >= 0 && previewAuditIndex > previewBuildIndex, 'candidate schedule audit must run after the preview is ready');
+  assert.match(liveWorkflow, /id: wird17_18_preview_schedule_readiness[\s\S]*?github\.event_name == 'pull_request'[\s\S]*?node scripts\/wird-17-18-schedule-readiness-live\.mjs/);
+  assert.match(liveWorkflow, /id: wird17_18_schedule_readiness[\s\S]*?github\.event_name == 'workflow_run'/);
   assert.match(liveWorkflow, /VISUAL_BASE_URL: \$\{\{ github\.event_name == 'pull_request' && 'http:\/\/127\.0\.0\.1:4173'/);
+});
+
+
+test('post-409 WIRD-17/18 schedule audit branch is consistently read-only and post-deploy routed', () => {
+  const branch = 'qa/wird-14-28-natural-post410-live-audit-2026-12-27';
+  const lines = liveWorkflow.split(String.fromCharCode(10));
+  const trigger = lines.find(line => line.startsWith('    if: (github.event_name'));
+  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const prClassifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+  const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
+  const batchMode = lines.find(line => line.includes('wird17_18_readonly=true'));
+  const postDeployMode = lines.find(line => line.includes('merged_pr_head_ref') && line.includes('wird17_18_readonly=true'));
+  assert.ok(trigger?.includes(branch), 'branch must trigger the live role QA workflow');
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'branch must remain excluded from production-write opt-in');
+  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'PR must be classified UI/UX-only');
+  assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'post-deploy resolver must identify the exact merged PR');
+  assert.ok(batchMode?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'PR must select WIRD-17/18 read-only audit mode');
+  assert.ok(postDeployMode?.includes('[ "$merged_pr_head_ref" = "' + branch + '" ]'), 'post-deploy must select WIRD-17/18 read-only audit mode');
+  assert.ok(liveWorkflow.includes('id: wird17_18_schedule_readiness'));
+  assert.ok(liveWorkflow.includes('id: wird17_18_preview_schedule_readiness'));
+  assert.ok(liveWorkflow.includes('Upload candidate WIRD-17/18 schedule readiness evidence'));
+  assert.ok(liveWorkflow.includes('node scripts/wird-17-18-schedule-readiness-live.mjs'));
+  assert.match(scheduleAudit, /key: '390', width: 390, height: 844/);
+  assert.match(scheduleAudit, /key: '1440', width: 1440, height: 1000/);
+  assert.match(scheduleAudit, /productionWrites: 0/);
+  assert.match(scheduleAudit, /productionDeletes: 0/);
+});
+
+
+test('post-410 WIRD-14/28 natural-state batch is routed read-only before and after deployment', () => {
+  const branch = 'qa/wird-14-28-natural-post410-live-audit-2026-12-27';
+  const naturalSelectors = liveWorkflow.split(String.fromCharCode(10)).filter(line => line.includes('wird14_28_natural=true'));
+  assert.ok(naturalSelectors.some(line => line.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]')), 'PR must enable the natural WIRD-14/28 audit');
+  assert.ok(naturalSelectors.some(line => line.includes('[ "$merged_pr_head_ref" = "' + branch + '" ]')), 'post-deploy resolver must enable the natural WIRD-14/28 audit');
+  assert.ok(liveWorkflow.includes('id: wird14_28_natural_state_audit'));
+  assert.ok(liveWorkflow.includes('node scripts/wird-14-28-natural-live-state-audit.mjs'));
+  assert.ok(liveWorkflow.includes('LIVE_EXPECTED_COMMIT: ${{ github.event_name == \'pull_request\' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}'));
+  const writeGuard = liveWorkflow.split(String.fromCharCode(10)).find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'branch must stay excluded from production-write opt-in');
 });
