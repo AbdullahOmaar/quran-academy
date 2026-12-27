@@ -69,7 +69,7 @@ test('post-418 natural audit is read-only on the PR baseline and exact post-depl
  const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='))
  const prNatural=lines.find(line=>line.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]')&&line.includes('wird14_28_natural=true'))
  const postNatural=lines.find(line=>line.includes('[ "$merged_pr_head_ref" = "'+branch+'" ]')&&line.includes('wird14_28_natural=true'))
- const requiredGate=lines.find(line=>line.includes('[ "$merged_pr_head_ref" = "'+branch+'" ]')&&line.includes('Natural WIRD-14/WIRD-28 post-deploy audit was not enabled'))
+ const requiredGate=lines.find(line=>line.includes('if [ "$merged_pr_head_ref" = "'+branch+'" ] && [ "$wird14_28_natural" != "true" ]')&&line.includes('Natural WIRD-14/WIRD-28 post-deploy audit was not enabled for the post-#418 batch'))
  assert.ok(trigger?.includes(branch),'exact branch must trigger the existing live workflow')
  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'exact branch must stay excluded from production writes')
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'exact branch must use the scoped read-only PR classifier')
