@@ -323,7 +323,7 @@ test('post-deploy public verification never logs in or injects a demo session', 
     "page.goto(origin + route",
     "page.screenshot({ path: path.join(output, file), fullPage: true })"
   ], 'post-deploy readiness reads version/home/login at both viewports without authenticating');
-  assert.doesNotMatch(readiness, /\.click\\(\\)|sessionStorage|LIVE_DEMO_/,
+  assert.doesNotMatch(readiness, /\.click\(\)|sessionStorage|LIVE_DEMO_/,
     'public readiness must not click login or use demo sessions');
   assert.ok(filledDemoWorkflow.includes('node scripts/live-production-readiness.mjs'));
   assert.ok(filledDemoWorkflow.includes('CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}'));
@@ -339,7 +339,7 @@ test('post-deploy public verification never logs in or injects a demo session', 
     'the branch cannot opt into production writes');
   assert.ok(workflow.includes(`VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}`),
     'role visuals use local candidate-preview demo fixtures only');
-  assert.equal((workflow.match(/LIVE_VISUAL_BASE_URL: https:\/\/wirdacademy\\.pages\\.dev/g) || []).length, 2,
+  assert.equal((workflow.match(/LIVE_VISUAL_BASE_URL: https:\/\/wirdacademy\.pages\.dev/g) || []).length, 2,
     'only public readiness and public plans may use the production origin; authenticated browser journeys stay on preview');
   assert.ok(workflow.includes(`github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'`) && workflow.includes('nusuk_theme_matrix'),
     'Nusuk authenticated theme comparison is excluded for this no-demo-session batch');
