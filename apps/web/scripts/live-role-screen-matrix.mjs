@@ -160,20 +160,22 @@ async function captureOpenDrawer(page, role, viewport) {
         console.log('LIVE AVATAR PICKER CANCEL ' + JSON.stringify(avatarEvidence));
       }
       const themeControl = drawer.locator('.theme-mode-control');
+      const accountThemeKey = await page.evaluate(() => Object.keys(localStorage).find(key => key.startsWith('ward-account-v2:') && key.endsWith(':theme')) || null);
+      if (!accountThemeKey) throw new Error(role.key + ' account-scoped theme preference key was not initialized.');
       const reminderControl = drawer.locator('.drawer-tools > button').nth(1);
       await themeControl.waitFor({ state: 'attached' });
       await reminderControl.waitFor({ state: 'attached' });
       const currentTheme = await themeControl.getAttribute('aria-checked');
       if (currentTheme !== (theme === 'dark' ? 'true' : 'false')) await themeControl.click();
-      await page.waitForFunction(expected => document.documentElement.dataset.theme === expected && localStorage.getItem('ward-theme-v1') === expected, theme);
+      await page.waitForFunction(expected => document.documentElement.dataset.theme === expected && localStorage.getItem(Object.keys(localStorage).find(key => key.startsWith('ward-account-v2:') && key.endsWith(':theme')) || '') === expected, theme);
       const selectedTheme = await themeControl.getAttribute('aria-checked');
       if (selectedTheme !== (theme === 'dark' ? 'true' : 'false')) throw new Error(role.key + ' theme control did not apply ' + theme + '.');
 
       // Exercise a reversible local preference change, then restore the selected baseline.
       await themeControl.click();
-      await page.waitForFunction(expected => document.documentElement.dataset.theme === expected && localStorage.getItem('ward-theme-v1') === expected, theme === 'dark' ? 'light' : 'dark');
+      await page.waitForFunction(expected => document.documentElement.dataset.theme === expected && localStorage.getItem(Object.keys(localStorage).find(key => key.startsWith('ward-account-v2:') && key.endsWith(':theme')) || '') === expected, theme === 'dark' ? 'light' : 'dark');
       await themeControl.click();
-      await page.waitForFunction(expected => document.documentElement.dataset.theme === expected && localStorage.getItem('ward-theme-v1') === expected, theme);
+      await page.waitForFunction(expected => document.documentElement.dataset.theme === expected && localStorage.getItem(Object.keys(localStorage).find(key => key.startsWith('ward-account-v2:') && key.endsWith(':theme')) || '') === expected, theme);
       if (await themeControl.getAttribute('aria-checked') !== (theme === 'dark' ? 'true' : 'false')) throw new Error(role.key + ' reversible theme preview did not restore its baseline.');
 
       // Reminder activation is deliberately not exercised: it may request permission or schedule a reminder.
