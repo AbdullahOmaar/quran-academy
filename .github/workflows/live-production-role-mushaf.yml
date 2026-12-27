@@ -330,7 +330,7 @@ jobs:
           VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
           VITE_ACADEMY_DEMO_MODE: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' || github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27') && 'true' || 'false' }}
           VITE_ACADEMY_DEMO_ACCESS: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' || github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27') && 'true' || 'false' }}
-          VITE_ACADEMY_QUICK_ACCESS: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}
+          VITE_ACADEMY_QUICK_ACCESS: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' || github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27') && 'true' || 'false' }}
       - name: Audit WIRD-17/18 schedule readiness on candidate PR preview (read-only)
         id: wird17_18_preview_schedule_readiness
         if: always() && github.event_name == 'pull_request' && steps.batch_mode.outputs.wird17_18_readonly == 'true' && steps.pr_preview.outcome == 'success'
