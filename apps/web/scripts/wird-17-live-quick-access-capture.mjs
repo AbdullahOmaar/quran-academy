@@ -27,12 +27,19 @@ page.on('request', request => {
 });
 
 await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
-await page.evaluate(() => localStorage.setItem('ward-theme-v1', 'dark'));
-await page.reload({ waitUntil: 'domcontentloaded' });
 await page.locator('.login-card').waitFor({ state: 'visible', timeout: 20000 });
 await page.locator('button[aria-label*="دخول سريع كـ المعلم"],button[aria-label*="Quick sign in as Teacher"]').first().click();
 await page.waitForURL(url => url.pathname === '/teacher' || url.pathname.startsWith('/teacher/'), { timeout: 60000 });
 await page.locator('.app-shell').waitFor({ state: 'visible', timeout: 20000 });
+await page.locator('.top-avatar-button').click();
+const drawer = page.locator('#academy-drawer.sidebar.open');
+await drawer.waitFor({ state: 'visible', timeout: 10000 });
+const themeControl = drawer.locator('.theme-mode-control');
+await themeControl.waitFor({ state: 'attached', timeout: 10000 });
+if (await themeControl.getAttribute('aria-checked') !== 'true') await themeControl.click();
+await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark', null, { timeout: 15000 });
+await page.keyboard.press('Escape');
+await page.waitForFunction(() => !document.querySelector('#academy-drawer.sidebar.open'));
 await page.evaluate(() => {
   history.pushState({}, '', '/teacher?tab=calendar');
   window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
