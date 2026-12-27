@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
-const action = readFileSync(new URL('../src/CalendarNextSessionAction.tsx', import.meta.url), 'utf8')
+const waiting = readFileSync(new URL('../src/ScheduleWaitingState.tsx', import.meta.url), 'utf8')
 const workflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8')
 const branch = 'fix/wird-17-calendar-next-session-recovery-2026-12-27'
 
@@ -13,15 +13,11 @@ const calendar = app.slice(calendarStart, calendarEnd)
 
 test('an empty selected date offers the next real upcoming session from the existing scoped list', () => {
   assert.match(calendar, /const upcomingSessions=getUpcomingSessions\(sessions\)/)
-  assert.match(calendar, /const next=upcomingSessions\[0\]/)
-  assert.match(calendar, /:next\?<Suspense fallback=\{null\}><CalendarNextSessionAction/)
-  assert.match(calendar, /title=\{safeClassTitle\(next\.title\)\}/)
-  assert.match(calendar, /date=\{next\.date\}/)
-  assert.match(calendar, /time=\{digits\(next\.time\)\}/)
+  assert.match(calendar, /:hasUpcomingSessions\?<ScheduleWaitingState/)
+  assert.match(calendar, /nextSession=\{upcomingSessions\[0\]\}/)
   assert.match(calendar, /onSelect=\{setSelectedDate\}/)
   assert.match(calendar, /listSessions\.length\?listSessions\.map/)
   assert.match(calendar, /key===selectedDateValue\?renderEvents\(\[\]\)/)
-  assert.match(app, /const CalendarNextSessionAction=lazy\(\(\)=>import\('\.\/CalendarNextSessionAction'\)\)/)
 })
 
 test('the calendar recovery is limited to the student and teacher routes and never fabricates a session', () => {
@@ -37,11 +33,15 @@ test('no-upcoming and timezone-unavailable states remain fail-closed', () => {
   assert.match(calendar, /Academy timezone is unavailable; the device timezone will not be used for the calendar/)
 })
 
-test('the lazy recovery action reuses the existing plain-link style and is not a form', () => {
-  assert.match(action, /className="plain-link"/)
-  assert.match(action, /onClick=\{\(\)=>onSelect\(date\)\}/)
-  assert.match(action, /\{title\} \{date\} \{time\}/)
-  assert.doesNotMatch(action, /<form|data-os223-presentation/)
+test('the existing lazy waiting state renders a safe title, saved date and time with a non-form action', () => {
+  assert.match(waiting, /nextSession\?:SessionRecord/)
+  assert.match(waiting, /onSelect\?:\(date:string\)=>void/)
+  assert.match(waiting, /safeSessionText\(nextSession\.title/)
+  assert.match(waiting, /nextSession\.date/)
+  assert.match(waiting, /formatTime\(nextSession\.time\)/)
+  assert.match(waiting, /className="plain-link"/)
+  assert.match(waiting, /onClick=\{\(\)=>onSelect\(nextSession\.date\)\}/)
+  assert.doesNotMatch(waiting, /<form|data-os223-presentation/)
 })
 
 test('the exact PR is read-only UI/UX classified for both PR and post-deploy runs', () => {
