@@ -9,6 +9,7 @@ test('learning modules settle independent sources and keep successful sections a
   assert.match(page, /contestResult\.status==='fulfilled'/)
   assert.match(page, /homeworkResult\.status==='fulfilled'/)
   assert.match(page, /optionsResult\.status==='fulfilled'/)
+  assert.match(page, /optionsResult\.status==='fulfilled'\)setAudioOptions\(optionsResult\.value\);else failures\.push\('audio catalog options'\)/)
   assert.match(page, /تعذّر تحميل بعض بيانات مسارات التعلّم/)
   assert.match(page, /onClick=\{\(\)=>void refresh\(\)\}/)
 })
