@@ -100,7 +100,7 @@ test('word selection is accessible, role-aware and persisted before realtime ack
   assert.match(mushaf, /const canNavigatePages = role === 'admin' \|\| canTeach/)
 })
 
-test('live postponement proof uses owner-designated disposable session and verifies both roles', () => {
+test('live postponement proof remains owner-blocked without production session writes', () => {
   assert.match(livePostponement, /LIVE_DEMO_POSTPONEMENT_SESSION_ID/)
   assert.match(livePostponement, /LIVE-CI-POSTPONEMENT-/)
   assert.match(livePostponement, /request\(\)\.method\(\) === 'POST'/)
@@ -111,8 +111,8 @@ test('live postponement proof uses owner-designated disposable session and verif
   assert.match(livePostponement, /status:'BLOCKED-OWNER'/)
   assert.match(livePostponement, /persistedAfterReload: true/)
   assert.match(livePostponement, /scheduleMutation: 'none/)
-  assert.match(liveFilledWorkflow, /Verify live student-to-admin atomic postponement, idempotency and reload at 390px/)
-  assert.match(liveFilledWorkflow, /LIVE_DEMO_POSTPONEMENT_SESSION_ID: \$\{\{ secrets\.LIVE_DEMO_POSTPONEMENT_SESSION_ID \}\}/)
+  assert.match(liveFilledWorkflow, /Record authenticated production evidence as owner-blocked without logging in/);
+  assert.doesNotMatch(liveFilledWorkflow, /LIVE_DEMO_POSTPONEMENT_SESSION_ID|Verify live student-to-admin atomic postponement/, 'public post-deploy proof must not schedule or reuse a production demo session');
 })
 
 test('public plans stay dynamic and the admin editor uses an internally scrolling Bottom Sheet',()=>{
