@@ -43,17 +43,27 @@ export default function StudentLessonPrepCard({ studentId, session }: Props) {
       loadLearningAssessmentErrors(studentId),
     ]).then(([homeworkResult, assessmentsResult, errorsResult]) => {
       if (!active) return
-      if (homeworkResult.status === 'fulfilled') {
-        setHomework(selectStudentLessonHomework(homeworkResult.value, studentId))
-        setHomeworkDataState('ready')
-      } else {
+      try {
+        if (homeworkResult.status === 'fulfilled') {
+          setHomework(selectStudentLessonHomework(homeworkResult.value, studentId))
+          setHomeworkDataState('ready')
+        } else {
+          setHomework(null)
+          setHomeworkDataState('unavailable')
+        }
+      } catch {
         setHomework(null)
         setHomeworkDataState('unavailable')
       }
-      if (assessmentsResult.status === 'fulfilled' && errorsResult.status === 'fulfilled') {
-        setFocus(deriveStudentRecurringFocus({ studentId, assessments: assessmentsResult.value, errors: errorsResult.value }))
-        setFocusDataState('ready')
-      } else {
+      try {
+        if (assessmentsResult.status === 'fulfilled' && errorsResult.status === 'fulfilled') {
+          setFocus(deriveStudentRecurringFocus({ studentId, assessments: assessmentsResult.value, errors: errorsResult.value }))
+          setFocusDataState('ready')
+        } else {
+          setFocus([])
+          setFocusDataState('unavailable')
+        }
+      } catch {
         setFocus([])
         setFocusDataState('unavailable')
       }
