@@ -91,8 +91,8 @@ test('WIRD-17/18 post-deploy audit pins the exact release and remains read-only'
   assert.match(scheduleAudit, /const roles = \['student', 'teacher'\]/);
   assert.match(scheduleAudit, /key: '390', width: 390, height: 844/);
   assert.match(scheduleAudit, /key: '1440', width: 1440, height: 1000/);
-  assert.match(scheduleAudit, /version\.sha!==expectedCommit/);
-  assert.match(scheduleAudit, /bundles\[0\]!==expectedBundle/);
+  assert.match(scheduleAudit, /version\.sha !== expectedCommit/);
+  assert.match(scheduleAudit, /bundles\[0\] !== expectedBundle/);
   assert.match(scheduleAudit, /blockedMutations\.length/);
   assert.match(scheduleAudit, /productionWrites: 0/);
   assert.match(scheduleAudit, /productionDeletes: 0/);
@@ -187,8 +187,8 @@ test('post-413 WIRD-14/28 natural-state audit is routed read-only before and aft
   assert.ok(naturalSelectors.some(line => line.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]')), 'PR must run the natural WIRD-14/28 audit');
   assert.ok(naturalSelectors.some(line => line.includes('[ "$merged_pr_head_ref" = "' + branch + '" ]')), 'post-deploy must run the natural WIRD-14/28 audit');
   assert.match(liveWorkflow, /node scripts\/wird-14-28-natural-live-state-audit\.mjs/);
-  assert.match(naturalAudit, /version\.sha !== expectedCommit/);
-  assert.match(naturalAudit, /bundles\[0\] !== expectedBundle/);
+  assert.match(naturalAudit, /version\.sha!==expectedCommit/);
+  assert.match(naturalAudit, /bundles\[0\]!==expectedBundle/);
   assert.match(naturalAudit, /classification:'natural_live_observation_no_response_interception'/);
   assert.match(naturalAudit, /blockedMutations\.length/);
   assert.match(naturalAudit, /productionWrites:0/);
