@@ -208,8 +208,14 @@ try{
      const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
      const page=await context.newPage();page.setDefaultTimeout(15000);
      page.on('pageerror',e=>runtimeErrors.push({site:site.key,theme,role:role.key,viewport:viewport.name,message:e.message}));
-     if(site.key==='baseline')await context.addInitScript(value=>{try{localStorage.setItem('ward-theme-v1',value)}catch{}},theme);
      const auth=await login(page,role,site.origin);
+     if(site.key==='baseline'){
+      const accountThemeKey='ward-account-v2:'+encodeURIComponent(auth.userId)+':theme';
+      await page.evaluate(({key,value})=>localStorage.setItem(key,value),{key:accountThemeKey,value:theme});
+      await page.reload({waitUntil:'domcontentloaded'});
+      await page.locator('.app-shell').waitFor({state:'visible',timeout:15000});
+      await page.waitForFunction(({expected,key})=>document.documentElement.dataset.theme===expected&&localStorage.getItem(key)===expected,{expected:theme,key:accountThemeKey},{timeout:15000});
+     }
      if(site.key==='candidate'){
       const accountThemeKey='ward-account-v2:'+encodeURIComponent(auth.userId)+':theme';
       await page.locator('.top-avatar-button').click();
