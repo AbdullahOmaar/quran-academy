@@ -31,13 +31,15 @@ Preserve each existing source expression and filtering rule. Remove the duplicat
    - Keep all five metric source expressions unchanged.
 2. `apps/web/src/styles/03-forms-and-language.css`
    - Reuse the existing dashboard card styles and set the teacher grid to 5 columns at wide widths, 3 at tablet widths, and 2 on phones.
-3. `apps/web/scripts/truth-first-screen-contract.test.mjs`
+3. `apps/web/scripts/smoke-check.mjs`
+   - Update the existing teacher-home ordering invariant to target the unified metrics grid instead of the removed compact strip, retaining the requirement that the next-class panel precedes metrics and no duplicate shortcut destinations exist.
+4. `apps/web/scripts/truth-first-screen-contract.test.mjs`
    - Add a teacher-home regression asserting the five metrics each occur once, the compact duplicate strip is absent, existing data sources remain authoritative, and the responsive breakpoints are retained.
-4. `apps/web/scripts/wird-17-teacher-waiting-dark-contract.test.mjs`
+5. `apps/web/scripts/wird-17-teacher-waiting-dark-contract.test.mjs`
    - Protect the exact branch routing and UI/UX-only classification so live QA runs without enabling production writes.
-5. `.github/workflows/live-production-role-mushaf.yml`
+6. `.github/workflows/live-production-role-mushaf.yml`
    - Add only this branch to the existing live-production QA PR allowlist and explicit UI/UX-only allowlists. Do not change assertions, job steps, or owner-controlled write gates. This keeps the required QA enabled and the run read-only even if a production-write opt-in secret exists.
-6. This plan file records scope; no evidence/readout PR or evidence-only artifacts.
+7. This plan file records scope; no evidence/readout PR or evidence-only artifacts.
 
 ## Validation and acceptance
 
