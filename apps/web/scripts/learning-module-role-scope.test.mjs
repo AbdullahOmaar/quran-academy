@@ -16,7 +16,7 @@ test('Learning contest entries are role-scoped and review actions are staff-only
   assert.match(page, /visibleEntries\.map\(entry=>\{/)
   assert.match(page, /reviewAllowed=\(user\.role==='admin'\|\|user\.role==='teacher'\)&&contest\?\.status==='published'/)
   assert.match(page, /className="contest-entry-row"/)
-  assert.match(page, /reviewAllowed&&<details className="form-disclosure"><summary>/)
+  assert.match(page, /reviewAllowed&&<details className="form-disclosure" data-os223-presentation="sheet"><summary>/)
   assert.match(page, /className="contest-entry-heading"/)
   assert.match(page, /className="contest-empty-state"/)
   assert.match(page, /user\.role!=='student'&&entry\.teacherNote/)

@@ -26,6 +26,7 @@ Scope: make every existing Learning Modules disclosure use the established OS-22
 ## Files
 
 - `apps/web/src/LearningModulesPage.tsx`
+- `apps/web/scripts/smoke-check.mjs`
 - `apps/web/scripts/learning-module-role-scope.test.mjs`
 - `apps/web/scripts/role-bottom-sheet-matrix.mjs`
 - `apps/web/scripts/role-bottom-sheet-matrix-contract.test.mjs`
