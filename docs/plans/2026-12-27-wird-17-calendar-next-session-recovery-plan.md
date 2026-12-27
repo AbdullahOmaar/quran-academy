@@ -4,8 +4,8 @@ Date: 2026-12-28
 Repository: `AbdullahOmaar/quran-academy`
 Main and production SHA: `16560060f0479c01f36a6fa3a179eca299727524`
 Existing branch (reuse; no new branch): `fix/wird-17-calendar-next-session-recovery-2026-12-27`
-Current branch head at plan refresh: `8483aa7327c93da6c9924f4fc662a9362b596e39`
-Branch comparison: 88 commits ahead / 0 behind current main; 13 changed paths; one existing active work branch reused (no new branch).
+Current branch head at plan refresh: `270ff2663661ea4db38085c9a157825da72ecf13`
+Branch comparison: 93 commits ahead / 0 behind current main; 14 changed paths; one existing active work branch reused (no new branch).
 
 ## Preflight and written decision
 
@@ -140,3 +140,9 @@ For student and teacher calendars, when the selected date has no class but an ac
 
 - On head `8483aa7327c93da6c9924f4fc662a9362b596e39`, the initial bundle gate passed at JS gzip 205.01 KB / 210 KB and CSS gzip 39.67 KB / 40.65 KB. The focused WIRD-17 test then failed its Nusuk-skip assertion because the test split the workflow slice on the literal two-character sequence `\\n` instead of actual newline characters, so it never found the `if:` line.
 - Correct the test to split on actual newline `'\\n'` (one escaped newline in JavaScript source). Keep the workflow's exact WIRD-17 condition and skip behavior unchanged. This is a test parsing defect, not a reason to change the Nusuk matrix or claim sign-off.
+
+## Exact-head full-journey assertion repair (2026-12-28)
+
+- The exact-head build workflow `52188997959` passed `npm run build` and `npm run check` but failed the full Playwright journey at `apps/web/scripts/scenario-flow.mjs:181`: after clicking the first month-day button, the script immediately read its `class` and expected `picked` without waiting for React's state commit.
+- Inspection confirmed the month-grid button and `onClick={() => setSelectedDate(...)}` are byte-for-byte identical to main; the WIRD-17 code only changes the empty-day fallback. The test uses an immediate attribute read after a state-changing click, which is race-prone.
+- Repair the scenario to choose an unpicked day, click it, and wait (bounded timeout) for that same button to acquire `picked`. Keep the assertion that the selected day changes; do not replace it with a sleep, skip, or weakened check. Include a diagnostic on timeout. This is test synchronization, not a product behavior relaxation.
