@@ -87,6 +87,10 @@ For student and teacher calendars, when the selected date has no class but an ac
 
 - After the focused-audit contract was corrected, the next check reached `wird-17-teacher-waiting-dark-contract.test.mjs:75` and found an obsolete source-shape assertion: it expected `const hasUpcomingSessions=upcomingSessions.length>0`, while the current implementation derives it in the same declaration as `upcomingSessions` (`const upcomingSessions=...,hasUpcomingSessions=!!upcomingSessions.length`). The runtime logic and selected-date filtering are unchanged. Commit `d7b193ef585a1123042f15e196072260648bcb7f` updates the contract to assert the actual combined declaration, not to remove the state assertion.
 
+
+- After the calendar contract passed, `live-role-audit-contract.test.mjs:364` found one more stale assertion: candidate preview Vite flags `VITE_ACADEMY_DEMO_MODE` / `VITE_ACADEMY_DEMO_ACCESS` still expected only #436. The current workflow deliberately enables these local-only fixture flags for both #436 and WIRD-17, while production URLs and all `LIVE_DEMO_*` credentials remain isolated/blank. The candidate-preview quick-access flag is likewise now explicitly scoped to those local candidate builds only.
+- Commit `fe98dbec5eb3ecf21cb2a59ae68725d46c2bf901` updates the contract to assert both branch refs for the three local fixture flags. It does not add production credentials, session IDs, or write opt-in. The earlier run's exact failure was test assertion `demo mode is enabled only in the isolated candidate preview` at line 364; 20 preceding tests passed.
+
 ## Validation and acceptance
 
 - Inspect the final diff against current main and confirm only the ten reviewed paths are changed; no new CSS or helper component is required.
