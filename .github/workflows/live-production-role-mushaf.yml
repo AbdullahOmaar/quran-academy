@@ -87,6 +87,7 @@ jobs:
                 esac
                 if [ "$merged_pr_head_ref" = "qa/wird-14-17-18-28-post414-readonly-audit-2026-12-27" ]; then wird14_28_natural=true; wird17_18_readonly=true; fi
                 if [ "$merged_pr_head_ref" = "qa/wird-14-28-natural-post418-live-audit-2026-12-27" ]; then wird14_28_natural=true; fi
+                if [ "$merged_pr_head_ref" = "fix/wird-post418-postdeploy-natural-audit-selector-2026-12-27" ]; then wird14_28_natural=true; fi
                 case "$merged_pr_head_ref" in
                   "fix/internal-record-density-nusuk-2026-12-22"|"fix/postdeploy-uiux-cache-qa-2026-12-22"|"test/wird-uiux-cache-fallback-qa-2026-12-23")
                     ui_ux_cache_required=true
@@ -111,6 +112,7 @@ jobs:
               exit 1
             fi
             if [ "$merged_pr_head_ref" = "qa/wird-14-28-natural-post418-live-audit-2026-12-27" ] && [ "$wird14_28_natural" != "true" ]; then echo "::error::Natural WIRD-14/WIRD-28 post-deploy audit was not enabled for the post-#418 batch"; exit 1; fi
+            if [ "$merged_pr_head_ref" = "fix/wird-post418-postdeploy-natural-audit-selector-2026-12-27" ] && [ "$wird14_28_natural" != "true" ]; then echo "::error::Natural WIRD-14/WIRD-28 post-deploy audit was not enabled for the post-#420 selector-repair batch"; exit 1; fi
             merged_cache_pr="$(printf '%s' "$merged_prs" | jq 'any(.[]; .head.ref == "fix/internal-record-density-nusuk-2026-12-22" or .head.ref == "fix/postdeploy-uiux-cache-qa-2026-12-22" or .head.ref == "test/wird-uiux-cache-fallback-qa-2026-12-23")')"
             if [ "$merged_cache_pr" = "true" ]; then
               ui_ux_cache_required=true
