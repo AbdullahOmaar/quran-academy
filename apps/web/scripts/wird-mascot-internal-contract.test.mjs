@@ -73,6 +73,14 @@ test('mascot wrappers preserve the approved portrait proportions in compact and 
   assert.ok(css.includes('background-size:300% 200%'))
 })
 
+test('approved empty mascot remains visible and keeps original colors on light and dark surfaces', () => {
+  assert.ok(empty.includes('<WirdMascot variant="empty"/>'))
+  assert.ok(css.includes('.empty .wird-mascot--empty{isolation:isolate;mix-blend-mode:normal;visibility:visible;opacity:1}'))
+  assert.ok(css.includes('.empty .wird-mascot--empty .wird-mascot-layered,.empty .wird-mascot--empty .wird-mascot-layered svg{display:block;visibility:visible;opacity:1}'))
+  assert.ok(css.includes('.empty .wird-mascot--empty .wird-mascot-layered .wird-mascot-layer{mix-blend-mode:normal}'))
+  assert.ok(layeredCss.includes('@media(prefers-reduced-motion:reduce)'))
+})
+
 test('role heroes preserve character colors in both light and dark themes', () => {
   assert.ok(css.includes('min-height:190px'))
   assert.ok(css.includes('.wird-role-hero .wird-mascot--student{width:152px;height:190px}'))
