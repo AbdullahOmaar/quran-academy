@@ -32,6 +32,10 @@ Scope: make every existing Learning Modules disclosure use the established OS-22
 - `apps/web/scripts/role-bottom-sheet-matrix-contract.test.mjs`
 - This plan file.
 
+## Existing live QA gate
+
+- Add this application-fix branch to the existing `live-production-role-mushaf.yml` PR allowlist only. This enables the already-existing `live-production-qa` job in its read-only UI/UX mode; it creates no new workflow, QA layer, artifact family, or evidence ledger and does not enable production writes.
+
 ## Validation and acceptance
 
 - Focused learning role-scope and Bottom Sheet matrix contract tests.
