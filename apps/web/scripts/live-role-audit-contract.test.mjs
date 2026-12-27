@@ -314,6 +314,7 @@ test('admin chat does not render a fixed-height preview for an empty selected th
 
 
 test('post-deploy public verification never logs in or injects a demo session', () => {
+  const lines = workflow.split('\n')
   assert.doesNotMatch(liveHome, /sessionStorage|localStorage|page\.goto\(origin \+ role\.route|quickButtons\.click\(|button\.click\(\)/,
     'public live-home verification must never create a session or navigate through a role login');
   includesAll(liveHome, [
