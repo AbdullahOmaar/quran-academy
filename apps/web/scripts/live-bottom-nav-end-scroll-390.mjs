@@ -5,6 +5,7 @@ import path from 'node:path';
 
 const origin = (process.env.LIVE_VISUAL_BASE_URL || process.env.VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '');
 const output = path.resolve('artifacts/live-bottom-nav-end-scroll-390');
+const visualDemoOnly = process.env.VISUAL_DEMO_ONLY === 'true';
 const readOnlyPostgrestRpcPaths = new Set(['/rest/v1/rpc/academy_visible_people']);
 fs.mkdirSync(output, { recursive: true });
 const roles = ['student', 'teacher', 'admin'].map(key => ({
@@ -17,7 +18,7 @@ const missing = roles.flatMap(role => [
   !role.email && 'LIVE_DEMO_' + role.key.toUpperCase() + '_EMAIL',
   !role.password && 'LIVE_DEMO_' + role.key.toUpperCase() + '_PASSWORD'
 ].filter(Boolean));
-if (missing.length) throw new Error('Authenticated end-scroll proof requires existing role credentials: ' + missing.join(', '));
+if (!visualDemoOnly && missing.length) throw new Error('Authenticated end-scroll proof requires existing role credentials: ' + missing.join(', '));
 
 const browser = await chromium.launch({ headless: true });
 const results = [];
@@ -43,28 +44,33 @@ try {
       const isReadOnlyPostgrestRpc = method === 'POST' && readOnlyPostgrestRpcPaths.has(path);
       if (isReadOnlyPostgrestRpc) {
         readOnlyPostgrestRequests.push({ method, path });
-      } else if (path.startsWith('/rest/v1/') && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
-        mutatingDataRequests.push({ method, path });
-      }
-    });
-    try {
-      await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
+      } else if (path.startsWith('/rest/v1/') && !['GET', 'HEAD', 'OPTIONS'].includes(method)      await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
       await page.locator('.login-card').waitFor({ state: 'visible' });
-      await page.locator('.login-card input[type="email"]').fill(role.email);
-      await page.locator('.login-card input[type="password"]').fill(role.password);
-      const response = await waitForSupabaseAuthSuccess(
-        page,
-        () => page.locator('.login-card').evaluate(form => form.requestSubmit()),
-        { role: role.key, timeoutMs: 30000, maxAttempts: 5 }
-      );
-      if (!response || response.status() !== 200) {
-        throw new Error(role.key + ' authentication did not return HTTP 200');
+      let loginIdentity;
+      if (!visualDemoOnly && role.email && role.password) {
+        await page.locator('.login-card input[type="email"]').fill(role.email);
+        await page.locator('.login-card input[type="password"]').fill(role.password);
+        const response = await waitForSupabaseAuthSuccess(
+          page,
+          () => page.locator('.login-card').evaluate(form => form.requestSubmit()),
+          { role: role.key, timeoutMs: 30000, maxAttempts: 5 }
+        );
+        if (!response || response.status() !== 200) {
+          throw new Error(role.key + ' authentication did not return HTTP 200');
+        }
+        const auth = await response.json();
+        if (!auth?.user?.id || String(auth.user.email || '').toLowerCase() !== role.email.toLowerCase()) {
+          throw new Error(role.key + ' authenticated identity mismatch');
+        }
+        await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 60000 });
+        loginIdentity = { userId: auth.user.id, mode: 'authenticated_supabase' };
+      } else {
+        const label = role.key === 'student' ? 'الطالب' : role.key === 'teacher' ? 'المعلم' : 'الأدمن';
+        await page.locator('.demo-access button').filter({ hasText: label }).first().click();
+        await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 60000 });
+        loginIdentity = { userId: null, mode: 'demo_ui_only_BLOCKED_OWNER' };
       }
-      const auth = await response.json();
-      if (!auth?.user?.id || String(auth.user.email || '').toLowerCase() !== role.email.toLowerCase()) {
-        throw new Error(role.key + ' authenticated identity mismatch');
-      }
-      await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 60000 });
+ === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 60000 });
       await page.locator('.app-shell').waitFor({ state: 'visible' });
       await page.locator('.app-main').waitFor({ state: 'visible' });
       await page.waitForFunction(() => {
@@ -150,8 +156,9 @@ try {
         role: role.key,
         status: 'passed',
         origin,
-        authenticated: true,
-        userId: auth.user.id,
+        authenticated: loginIdentity.mode === 'authenticated_supabase',
+        authentication: loginIdentity.mode,
+        userId: loginIdentity.userId,
         viewport: '390x844',
         screenshot,
         geometry,
@@ -173,14 +180,15 @@ try {
     status: failures.length === 0 && results.length === 3 ? 'passed' : 'failed',
     origin,
     expectedViewport: { width: 390, height: 844 },
-    scope: 'authenticated_read_only',
+    scope: visualDemoOnly ? 'candidate_preview_ui_only' : 'authenticated_read_only',
+    authenticatedRoleSessions: visualDemoOnly ? 'BLOCKED-OWNER' : 'authenticated_supabase',
     roles: results,
     readOnlyPostgrestRequests: results.flatMap(result => result.readOnlyPostgrestRequests.map(request => ({ role: result.role, ...request }))),
     failures
   };
   fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
   if (summary.status !== 'passed') throw new Error('Bottom navigation end-scroll proof failed: ' + failures.join(' | '));
-  console.log('PASS all three authenticated roles retain final content above the fixed bottom navigation at 390px.');
+  console.log('PASS all three role views retain final content above the fixed bottom navigation at 390px; auth=' + (visualDemoOnly ? 'BLOCKED-OWNER preview fixture' : 'authenticated read-only') + '.');
 } finally {
   await browser.close();
 }
