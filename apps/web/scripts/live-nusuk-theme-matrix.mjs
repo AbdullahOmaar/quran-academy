@@ -73,7 +73,7 @@ async function routesFor(page,role,siteOrigin){
   const r=node.getBoundingClientRect(),s=getComputedStyle(node);
   return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility==='visible';
  }).map(node=>({href:node.href,label:(node.innerText||'').trim()})));
- await page.locator('button.sidebar-scrim').click();
+ await page.keyboard.press('Escape');
  await page.waitForFunction(()=>!document.querySelector('#academy-drawer.sidebar.open'));
  const seen=new Set();
  return [{href:siteOrigin+role.route,label:'Role home'},...hrefs].filter(item=>{
@@ -206,10 +206,24 @@ try{
     const sites=[];
     for(const site of origins){
      const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
-     await context.addInitScript(value=>{try{localStorage.setItem('ward-theme-v1',value)}catch{}},theme);
      const page=await context.newPage();page.setDefaultTimeout(15000);
      page.on('pageerror',e=>runtimeErrors.push({site:site.key,theme,role:role.key,viewport:viewport.name,message:e.message}));
+     if(site.key==='baseline')await context.addInitScript(value=>{try{localStorage.setItem('ward-theme-v1',value)}catch{}},theme);
      const auth=await login(page,role,site.origin);
+     if(site.key==='candidate'){
+      const accountThemeKey='ward-account-v2:'+encodeURIComponent(auth.userId)+':theme';
+      await page.locator('.top-avatar-button').click();
+      const drawer=page.locator('#academy-drawer.sidebar.open');
+      await drawer.waitFor({state:'visible',timeout:10000});
+      const themeControl=drawer.locator('.theme-mode-control');
+      await themeControl.waitFor({state:'attached',timeout:10000});
+      const currentTheme=await themeControl.getAttribute('aria-checked');
+      if(currentTheme!==(theme==='dark'?'true':'false'))await themeControl.click();
+      await page.waitForFunction(({expected,key})=>document.documentElement.dataset.theme===expected&&localStorage.getItem(key)===expected,{expected:theme,key:accountThemeKey},{timeout:15000});
+      if(await themeControl.getAttribute('aria-checked')!==(theme==='dark'?'true':'false'))throw new Error(role.key+' account-scoped theme control did not apply '+theme+'.');
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(()=>!document.querySelector('#academy-drawer.sidebar.open'));
+     }
      const routes=await routesFor(page,role,site.origin);
      sites.push({...site,context,page,auth,routes});
     }

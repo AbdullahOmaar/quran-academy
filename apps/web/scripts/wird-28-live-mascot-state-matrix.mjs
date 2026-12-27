@@ -292,7 +292,6 @@ try{
    for(const state of states){
     for(const viewport of viewports){
      const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1})
-     await context.addInitScript(value=>localStorage.setItem('ward-theme-v1',value),theme)
      const page=await context.newPage()
      const ledger=createLedger(role,state,theme)
      try{
