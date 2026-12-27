@@ -15,7 +15,8 @@ test('WIRD-14 live audit is authenticated, role-complete and viewport-complete',
  for(const role of ['student','teacher','admin'])assert.ok(audit.includes("'" + role + "'"),'missing role '+role);
  for(const viewport of ["name:'mobile-390',width:390,height:844","name:'desktop-1440',width:1440,height:1000"])assert.ok(audit.includes(viewport),'missing viewport '+viewport);
  assert.ok(audit.includes("const target=role.route+'/learning'"),'audit must visit each focused learning route');
- assert.ok(audit.includes("classification:'live-production-read-only'"),'evidence must be classified as live production read-only');
+ assert.ok(audit.includes("classification:visualDemoOnly?'candidate-preview-ui-only':'live-production-read-only'"),'evidence must distinguish candidate preview from live production read-only');
+ assert.ok(audit.includes("authentication:loginIdentity.mode"),'evidence must record the actual authentication mode');
  assert.ok(audit.includes("authentication:'authenticated_supabase'"),'screenshots must be tied to authenticated QA accounts');
  assert.ok(audit.includes('deployedSha:version.sha'),'deployment SHA must be recorded');
  assert.ok(audit.includes('bundle,bundleHttpStatus:asset.status'),'deployed bundle and HTTP status must be recorded');
