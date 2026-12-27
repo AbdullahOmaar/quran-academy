@@ -211,10 +211,17 @@ try{
      const auth=await login(page,role,site.origin);
      if(site.key==='baseline'){
       const accountThemeKey='ward-account-v2:'+encodeURIComponent(auth.userId)+':theme';
-      await page.evaluate(({key,value})=>localStorage.setItem(key,value),{key:accountThemeKey,value:theme});
-      await page.reload({waitUntil:'domcontentloaded'});
-      await page.locator('.app-shell').waitFor({state:'visible',timeout:15000});
+      await page.locator('.top-avatar-button').click();
+      const drawer=page.locator('#academy-drawer.sidebar.open');
+      await drawer.waitFor({state:'visible',timeout:10000});
+      const themeControl=drawer.locator('.theme-mode-control');
+      await themeControl.waitFor({state:'attached',timeout:10000});
+      const currentTheme=await themeControl.getAttribute('aria-checked');
+      if(currentTheme!==(theme==='dark'?'true':'false'))await themeControl.click();
       await page.waitForFunction(({expected,key})=>document.documentElement.dataset.theme===expected&&localStorage.getItem(key)===expected,{expected:theme,key:accountThemeKey},{timeout:15000});
+      if(await themeControl.getAttribute('aria-checked')!==(theme==='dark'?'true':'false'))throw new Error(role.key+' baseline account-scoped theme control did not apply '+theme+'.');
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(()=>!document.querySelector('#academy-drawer.sidebar.open'));
      }
      if(site.key==='candidate'){
       const accountThemeKey='ward-account-v2:'+encodeURIComponent(auth.userId)+':theme';
