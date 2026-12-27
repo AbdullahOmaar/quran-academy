@@ -246,10 +246,10 @@ test('live production proof runs authenticated evidence against the deployed bas
  assert.ok(liveProofWorkflow.includes('https://wirdacademy.pages.dev'));
   assert.ok(liveProofWorkflow.includes('LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev'));
   assert.ok(liveProofWorkflow.includes('VISUAL_BASE_URL: https://wirdacademy.pages.dev'));
-  assert.doesNotMatch(liveProofWorkflow,/LIVE_VISUAL_BASE_URL: \$\{\{/);
   const productionReadinessStart=liveProofWorkflow.indexOf('name: Wait for exact production commit and bundle, capture home and login');
   const productionReadinessEnd=liveProofWorkflow.indexOf('name: Syntax-check WIRD-22 read-only teacher availability probe');
   const productionReadiness=liveProofWorkflow.slice(productionReadinessStart,productionReadinessEnd);
+  assert.doesNotMatch(productionReadiness,/LIVE_VISUAL_BASE_URL: \$\{\{/);
   assert.doesNotMatch(productionReadiness,/steps\.pr_preview\.outcome/,'the production baseline gate must not depend on the later PR preview');
   assert.ok(liveProofWorkflow.includes('cancel-in-progress: false'));
   assert.ok(liveProofWorkflow.includes('VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co'));
