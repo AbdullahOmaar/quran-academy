@@ -94,6 +94,9 @@ For student and teacher calendars, when the selected date has no class but an ac
 
 - On exact head `1bac3215a158569894de5fd2c0da42a02a2902f1`, the WIRD-17 contract then exposed two outdated empty-day copy assertions: it expected the former longer Arabic/English wording, while the actual calendar intentionally uses the existing localized `uiText('لا توجد حصص','No classes')` copy. The selected-date branch still renders `renderEvents(selectedSessions)`, and the recovery action still uses the next real saved session. Commit `a3b5124970ddcd0e6b99893548f35d143d1fa49f` updates the test to assert the existing localized copy and that the selected date renders only actual saved sessions.
 
+
+- Exact-head log diagnosis for the failing validation on `8483aa7327c93da6c9924f4fc662a9362b596e39`: build passed; four of five WIRD-17 focused tests passed. The fifth test failed at its own parser, not workflow behavior: `workflow.slice(...).split('\\\\n')` split on a literal backslash+n instead of actual newline characters, so it could not locate the existing `if:` line for `nusuk_theme_matrix`. The workflow already excludes WIRD-17 and #436 from authenticated Nusuk capture. Commit `ac55c4d4445aab32e01345fbbc2acd3f1996d2ae` changes only the test parser to split on actual lines; it does not change the workflow condition, authenticated Nusuk requirements for other PRs, or any production credentials.
+
 ## Validation and acceptance
 
 - Inspect the final diff against current main and confirm only the ten reviewed paths are changed; no new CSS or helper component is required.
