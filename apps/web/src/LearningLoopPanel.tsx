@@ -74,7 +74,7 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
  const visibleHomework=useMemo(()=>homework.filter(item=>user.role==='admin'||(user.role==='teacher'?assignedStudentIds.includes(item.studentId):item.studentId===user.id)),[homework,user,assignedStudentIds])
  const selectedHomework=visibleHomework.find(item=>item.id===selectedAssignment)||null
  async function refresh(){
-  const identity=\`\${demo?'demo':'live'}:\${user.id}\`
+  const identity=`${demo?'demo':'live'}:${user.id}`
   const identityChanged=loadedLearningIdentity.current!==identity
   if(identityChanged){loadedLearningIdentity.current=identity;setLearningInsightsHasLoaded(false);setPlans([]);setDays([]);setAssessments([]);setErrors([]);setSelectedPlan('');setLearningInsightsSources({plans:false,assessments:false,errors:false});setPlanDaysLoadState('loading')}
   if(identityChanged||!learningInsightsHasLoaded)setLearningInsightsLoadState('loading')
