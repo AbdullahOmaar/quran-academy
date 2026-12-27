@@ -31,3 +31,16 @@ export function resolveStudentInsightsLoadState(results) {
   if (failures === 3) return 'unavailable'
   return failures > 0 ? 'partial' : 'ready'
 }
+/**
+ * Report which independent sources are safe to use for each student insight.
+ * Missing results fail closed so absent data is never rendered as zero progress.
+ * @param {readonly PromiseSettledResult<unknown>[]} results
+ * @returns {{plans:boolean,assessments:boolean,errors:boolean}}
+ */
+export function resolveStudentInsightsSourceAvailability(results) {
+  return {
+    plans: results[0]?.status === 'fulfilled',
+    assessments: results[1]?.status === 'fulfilled',
+    errors: results[2]?.status === 'fulfilled',
+  }
+}
