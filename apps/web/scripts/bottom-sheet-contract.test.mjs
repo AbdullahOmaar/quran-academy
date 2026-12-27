@@ -58,6 +58,7 @@ assert.ok(liveSheetTest.includes("const assessment = page.locator('.public-asses
 assert.ok(liveSheetTest.includes('process.env.LIVE_EXPECTED_COMMIT') && liveSheetTest.includes('commit === expectedLiveCommit') && liveSheetTest.includes('version?.sha === expectedLiveCommit') && liveSheetTest.includes('if (asset.ok)'), 'live deployment verification requires the exact source commit embedded in HTML and version.json plus a successfully served referenced JS asset');
 assert.ok(!liveSheetTest.includes('LIVE_EXPECTED_BUNDLE') && !liveSheetTest.includes('observedBundles.includes(expectedBundle)'), 'live verification does not compare Vite asset hashes across independent build environments');
 assert.ok(workflow.includes('Record exact source commit for post-deploy verification') && workflow.indexOf('Record exact source commit for post-deploy verification') < workflow.indexOf('Build explicit demo fixture bundle') && workflow.includes('LIVE_EXPECTED_COMMIT=$GITHUB_SHA'), 'workflow records the exact GitHub source SHA before building the demo fixture');
+const roleBottomSheetMatrix = readFileSync('scripts/role-bottom-sheet-matrix.mjs', 'utf8');
 assert.ok(roleBottomSheetMatrix.includes('navPointInfo') && roleBottomSheetMatrix.includes('navRectAtScroll') && roleBottomSheetMatrix.includes('insideNav'), 'live role Bottom Sheet failures record the navigation hit target and geometry after the sheet scrolls');
 assert.ok(liveSheetTest.includes('maxAllowedHeight: innerHeight * 0.8') && liveSheetTest.includes('geometry.sheetSurface.height > geometry.sheetSurface.maxAllowedHeight'), 'live 390px verification rejects a sheet taller than eighty percent of the viewport');
 assert.ok(standard.includes('--wird-bottom-nav-height'), 'the persistent navigation height is the shared sheet clearance token');
@@ -68,7 +69,6 @@ assert.ok(standard.includes('inset:0 0 calc(64px + env(safe-area-inset-bottom) +
 assert.ok(standard.includes('height:calc(100dvh - 64px - env(safe-area-inset-bottom) - 2px)!important'), 'sheet flex container explicitly fills the available viewport height so its summary and scroll surface stay bottom-aligned');
 assert.ok(standard.includes('calc(var(--wird-bottom-nav-height) + 2px)'), 'all mobile Bottom Sheets preserve a physical clearance from the persistent navigation despite fractional browser geometry');
 const bottomSheetVisual = readFileSync('scripts/bottom-sheet-visual.mjs', 'utf8');
-const roleBottomSheetMatrix = readFileSync('scripts/role-bottom-sheet-matrix.mjs', 'utf8');
 assert.ok(roleBottomSheetMatrix.includes('navClearance<2'), 'live role Bottom Sheet matrix enforces at least two pixels of clearance above persistent mobile navigation');
 assert.ok(bottomSheetVisual.includes('form.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top-2'), 'visual geometry requires the visible form surface to clear persistent navigation by at least two pixels after its entrance animation settles');
 assert.ok(bottomSheetVisual.includes('body.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top-1'), 'lesson sheet content clears persistent navigation by at least one pixel');
