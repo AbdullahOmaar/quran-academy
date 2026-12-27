@@ -4,6 +4,7 @@ import { academyDateKey } from './lib/timezone'
 import { deriveStudentLearningInsights } from './lib/student-learning-insights'
 import StudentMonthlyRecapCard from './StudentMonthlyRecapCard'
 import WirdEmpty from './WirdEmpty'
+import { WirdMascot } from './WirdMascotSlot'
 import type { LearningAssessment, LearningAssessmentError, LearningPlanDay, StudentLearningPlan } from './lib/sync'
 
 type Props = {
@@ -13,31 +14,54 @@ type Props = {
   assessments: LearningAssessment[]
   errors: LearningAssessmentError[]
   academyTimezone?: string
+  loadState: 'loading' | 'ready' | 'partial' | 'unavailable'
+  onRetry: () => void
 }
 const ar = (arabic: string, english: string) => document.documentElement.lang === 'en' ? english : arabic
 const panel: React.CSSProperties = { border: '1px solid var(--line)', borderRadius: 16, padding: 16, background: 'var(--paper,#fffefa)', display: 'grid', gap: 12, minWidth: 0 }
 const metric: React.CSSProperties = { border: '1px solid var(--line)', borderRadius: 12, padding: 12, minWidth: 0, display: 'grid', gap: 4 }
 const muted: React.CSSProperties = { color: 'var(--muted)', fontSize: 12, margin: 0 }
 
-export default function StudentLearningInsightsPanel({ studentId, plans, days, assessments, errors, academyTimezone }: Props) {
+export default function StudentLearningInsightsPanel({ studentId, plans, days, assessments, errors, academyTimezone, loadState, onRetry }: Props) {
   useLanguage()
   const [selectedJuz, setSelectedJuz] = useState<number | null>(null)
-  const insights = useMemo(() => {
-    if (!academyTimezone) return null
+  const insightResult = useMemo(() => {
+    if (!academyTimezone) return { insights: null, derivationFailed: false }
     try {
-      return deriveStudentLearningInsights({
-        studentId, plans, days, assessments, errors, academyTimezone,
-        todayKey: academyDateKey(new Date(), academyTimezone),
-      })
+      return {
+        insights: deriveStudentLearningInsights({
+          studentId, plans, days, assessments, errors, academyTimezone,
+          todayKey: academyDateKey(new Date(), academyTimezone),
+        }),
+        derivationFailed: false,
+      }
     } catch {
-      return null
+      return { insights: null, derivationFailed: true }
     }
   }, [studentId, plans, days, assessments, errors, academyTimezone])
-  if (!insights) return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}><h3 style={{ margin: 0 }}>{ar('ملخص رحلتك','Your learning summary')}</h3><WirdEmpty title={ar('بانتظار توقيت الأكاديمية','Waiting for academy time')} desc={ar('سيظهر وردك وسلسلة إنجازك بعد توافر توقيت الأكاديمية المعتمد.','Your Wird and streak will appear when the academy timezone is available.')} /></section>
+  const insights = insightResult.insights
+  if (loadState === 'loading') return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}>
+    <h3 style={{ margin: 0 }}>{ar('ملخص رحلتك','Your learning summary')}</h3>
+    <div style={{ display: 'grid', justifyItems: 'center', gap: 8, padding: 12 }}>
+      <WirdMascot variant="loading" />
+      <p role="status" style={muted}>{ar('جارٍ تحميل سجلات رحلتك…','Loading your learning records…')}</p>
+    </div>
+  </section>
+  if (loadState === 'unavailable' || insightResult.derivationFailed) return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}>
+    <h3 style={{ margin: 0 }}>{ar('ملخص رحلتك','Your learning summary')}</h3>
+    <div style={{ display: 'grid', justifyItems: 'center', gap: 8, padding: 12 }}>
+      <WirdMascot variant="error" />
+      <p role="alert" style={muted}>{ar('تعذر تحميل ملخص التعلّم الآن. لم تتغير سجلاتك؛ حاول مرة أخرى.','Your learning summary is unavailable right now. Your records were not changed; please try again.')}</p>
+      <button type="button" className="plain-link" onClick={onRetry}>{ar('إعادة المحاولة','Try again')}</button>
+    </div>
+  </section>
+  if (!academyTimezone) return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}><h3 style={{ margin: 0 }}>{ar('ملخص رحلتك','Your learning summary')}</h3><WirdEmpty title={ar('بانتظار توقيت الأكاديمية','Waiting for academy time')} desc={ar('سيظهر وردك وسلسلة إنجازك بعد توافر توقيت الأكاديمية المعتمد.','Your Wird and streak will appear when the academy timezone is available.')} /></section>
+  if (!insights) return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}><h3 style={{ margin: 0 }}>{ar('ملخص رحلتك','Your learning summary')}</h3><WirdMascot variant="error"/><p role="alert" style={muted}>{ar('تعذر تجهيز ملخص التعلّم الآن. حاول مرة أخرى.','The learning summary could not be prepared. Please try again.')}</p><button type="button" className="plain-link" onClick={onRetry}>{ar('إعادة المحاولة','Try again')}</button></section>
   const unit = ({ ayah: ar('آية','ayahs'), page: ar('صفحة','pages'), juz: ar('جزء','juz'), minute: ar('دقيقة','minutes') } as Record<string,string>)[insights.today.unit] || ar('وحدة','units')
   const numberLabel = (value: number) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-US' : 'ar-EG', { maximumFractionDigits: 1 }).format(value)
   return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}>
     <h3 style={{ margin: 0, fontSize: 17 }}>{ar('رحلتك مع الورد','Your Wird journey')}</h3>
+    {loadState === 'partial' && <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: 10, border: '1px solid var(--line)', borderRadius: 10 }}><WirdMascot variant="error" /><span style={muted}>{ar('بعض سجلات التعلّم لم تكتمل؛ الأرقام المعروضة جزئية وقد تتغير بعد التحديث.','Some learning records did not load. The figures shown are partial and may change after refresh.')}</span><button type="button" className="plain-link" onClick={onRetry}>{ar('إعادة المحاولة','Retry')}</button></div>}
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(132px,1fr))', gap: 8 }}>
       <div style={metric}><small style={muted}>{ar('ورد النهاردة','Today’s Wird')}</small><strong>{insights.today.hasPlan ? insights.today.completed + ' / ' + insights.today.planned + ' ' + unit : ar('لا توجد خطة لليوم','No plan for today')}</strong><small style={muted}>{insights.today.hasPlan ? ar('إنجاز مسجل من الخطة','Recorded completion from your plan') : ar('لم يُسجّل ورد اليوم','No daily Wird recorded')}</small></div>
       <div style={metric}><small style={muted}>{ar('سلسلة الإنجاز','Completion streak')}</small><strong>{insights.streak} {ar('يوم','days')}</strong><small style={muted}>{ar('أيام متتالية مكتملة من السجل','Consecutive fully completed days')}</small></div>

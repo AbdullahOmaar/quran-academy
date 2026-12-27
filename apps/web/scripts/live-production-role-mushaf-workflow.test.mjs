@@ -560,3 +560,21 @@ test('WIRD-28 empty-mascot fix is eligible for read-only live QA and excluded fr
   assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'the exact PR branch must remain excluded from production writes');
   assert.ok(classifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'the PR must run in UI/UX-only read-only mode');
 });
+
+
+test('student learning insight recovery batch runs read-only live QA without demo-session dependencies',()=>{
+  const branch='feat/wird-14-learning-insights-load-truth-2026-12-27';
+  const lines=workflow.split(String.fromCharCode(10));
+  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
+  const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+  const mergedUiuxCase=lines.findIndex(line=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(lines.indexOf(line),lines.indexOf(line)+8).some(candidate=>candidate.includes('"'+branch+'"')));
+  assert.ok(trigger?.includes("github.event.pull_request.head.ref == '"+branch+"'"),'the exact PR branch must trigger the live-production-qa job');
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must be excluded from production-write opt-in');
+  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR must be classified UI/UX-only and read-only');
+  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must classify the exact merged PR');
+  assert.ok(mergedUiuxCase>=0);
+  assert.ok(lines.slice(mergedUiuxCase,mergedUiuxCase+8).some(line=>line.includes('ui_ux_only=true')),'post-deploy branch must remain UI/UX-only');
+  assert.doesNotMatch(lines.filter(line=>line.includes('wird14_28_natural=true')).join('\n'),new RegExp(branch),'do not require natural backend error or demo credentials for this product batch');
+});
