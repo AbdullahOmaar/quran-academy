@@ -80,6 +80,10 @@ For student and teacher calendars, when the selected date has no class but an ac
 - The same exact-head workflow inspection confirms the live lifecycle steps for creating/reusing a class, retrying lifecycle, and Mushaf word sync are gated by `steps.batch_mode.outputs.ui_ux_only != 'true'`; WIRD-17 resolves to `ui_ux_only=true`. `LIVE_DEMO_*` credentials are blank for WIRD-17. These production write/session steps therefore remain skipped.
 - The latest `live-production-qa` run for `bc321fb` was still executing while the full-check failure was diagnosed; its evidence is stale as soon as the test fix is pushed. Require the newly triggered exact-head run to complete; do not reuse prior-head results.
 
+
+- The next full-check run after that correction progressed beyond the pricing/Mushaf contract and found one further stale literal in `live-learning-route-focused-audit-contract.test.mjs:23`: it expected the `VISUAL_DEMO_ONLY` expression to name only #436. Commit `2960f728c682bb08807b06f4f4d6ebda5122483b` updates the contract to require both #436 and WIRD-17 in the same explicit preview-only expression; it does not weaken the authenticated/live evidence requirements.
+- The exact-head CI run for `2960f728c682bb08807b06f4f4d6ebda5122483b` is now running. No check result from an older head is carried forward.
+
 ## Validation and acceptance
 
 - Inspect the final diff against current main and confirm only the ten reviewed paths are changed; no new CSS or helper component is required.
