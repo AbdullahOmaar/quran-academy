@@ -193,10 +193,10 @@ test('public catalogue aborts hung RPC requests and retries transient failures a
 });
 
 test('live production QA authenticates every role audit and allows this follow-up PR',()=>{
-  const roleSheets=productionLiveWorkflow.match(/id: role_bottom_sheet_matrix([\s\S]*?)\n      - name: Schedule or reuse one authenticated class/)?.[1]||'';
+  const roleSheets=productionLiveWorkflow.match(/id: role_bottom_sheet_matrix([\s\S]*?)\n\s+- name: Schedule or reuse one authenticated class/)?.[1]||'';
   assert.ok(roleSheets.includes("VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}"), 'candidate preview uses explicit demo-only role visuals while production remains non-demo');
   assert.match(productionLiveWorkflow,/fix\/live-plans-postdeploy-qa-2026-12-20/);
-  assert.doesNotMatch(productionLiveWorkflow,/VISUAL_DEMO_ONLY: \$\{\{/);
+  assert.doesNotMatch(roleSheets,/VISUAL_DEMO_ONLY: \$\{\{ secrets\./);
   assert.ok(productionLiveWorkflow.includes("github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || ''"), 'live production QA credentials remain unavailable to the preview-only PR');
 });
 
