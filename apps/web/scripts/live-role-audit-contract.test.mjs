@@ -325,8 +325,10 @@ test('post-deploy public verification never logs in or injects a demo session', 
     "page.goto(origin + route",
     "page.screenshot({ path: path.join(output, file), fullPage: true })"
   ], 'post-deploy readiness reads version/home/login at both viewports without authenticating');
-  assert.doesNotMatch(readiness, /\.click\(\)|sessionStorage|LIVE_DEMO_/,
-    'public readiness must not click login or use demo sessions');
+  assert.ok(readiness.includes("process.env.VERIFY_LIVE_QUICK_ACCESS === 'true'"),
+    'the optional role walkthrough is explicitly gated in the reusable readiness script');
+  assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"),
+    'post-deploy public readiness cannot activate quick access or authenticated screenshots');
   assert.ok(filledDemoWorkflow.includes('node scripts/live-production-readiness.mjs'));
   assert.ok(filledDemoWorkflow.includes('CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}'));
   assert.ok(!workflow.includes('workflow_run:'), 'authenticated role/Mushaf QA must not be triggered against production after deploy');
