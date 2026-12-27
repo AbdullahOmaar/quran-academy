@@ -193,6 +193,6 @@ body[data-theme="dark"] .admin-chat-row .chat-contact-avatar{background:#29463d;
 @media(max-width:640px){.fb-cover.academic-profile-banner{height:auto;min-height:88px;padding:16px}.academic-profile-banner b{font-size:16px}.admin-global-search{padding:12px}}
 
 /* Teacher home: one five-metric summary, collapsing cleanly at tablet and phone widths. */
-.teacher-overview .teacher-metrics-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
-@media(max-width:900px){.teacher-overview .teacher-metrics-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.teacher-metrics-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:900px){.teacher-metrics-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.teacher-overview .teacher-metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
