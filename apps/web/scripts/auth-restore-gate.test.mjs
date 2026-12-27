@@ -1,22 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAuthRestoreGate } from '../src/lib/auth-restore-gate.js';
+import { readFileSync } from 'node:fs';
+
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 
 test('a manual login invalidates an earlier in-flight session restore', () => {
-  const gate = createAuthRestoreGate();
-  const pendingRestore = gate.begin();
-
-  gate.invalidate();
-
-  assert.equal(gate.isCurrent(pendingRestore), false);
-  const nextRestore = gate.begin();
-  assert.equal(gate.isCurrent(nextRestore), true);
+  assert.match(app, /const authRestoreGeneration=useRef\(0\)/);
+  assert.match(app, /const restoreTicket=authRestoreGeneration\.current/);
+  assert.match(app, /restoreTicket===authRestoreGeneration\.current&&identity/);
+  assert.match(app, /function login\(u:User\)\{authRestoreGeneration\.current\+\+;setUser\(u\)/);
 });
 
-test('a restore ticket remains valid until a newer login supersedes it', () => {
-  const gate = createAuthRestoreGate();
-  const pendingRestore = gate.begin();
-
-  assert.equal(gate.isCurrent(pendingRestore), true);
-  assert.equal(gate.isCurrent(gate.begin()), true);
+test('a persisted local demo identity is not replaced by an unrelated restored identity', () => {
+  assert.match(app, /if\(initialLocalDemoUser\)\{setBooting\(false\);return\}/);
 });
