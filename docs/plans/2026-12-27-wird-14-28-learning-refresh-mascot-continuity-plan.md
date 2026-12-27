@@ -27,11 +27,17 @@ Scope: one user-facing learning-route resilience batch covering WIRD-14 retry co
 
 - `apps/web/src/LearningModulesPage.tsx`: add settled/refreshing state; initial-only blocking load; preserve the prior alert during retry; show localized nonblocking refresh status; clear/replace notices only after results settle.
 - `apps/web/src/WirdMascotSlot.tsx`: render a variant-aware fallback placeholder with dimensions matching the approved mascot variants.
-- `apps/web/src/WirdMascot.css`: style only the fallback footprint; no new mascot artwork, motion, palette, or design system.
+- `apps/web/src/WirdRoleHero.tsx` and `apps/web/src/LearningModulesPage.tsx`: identify the existing hero/loading/error contexts so the fallback can reserve their dimensions before the lazy stylesheet is available.
+- Fallback geometry is inline and responsive (`clamp`) to avoid adding initial CSS bytes; no separate stylesheet, new artwork, motion, palette, or design system.
 - `apps/web/scripts/learning-modules-resilient-load.test.mjs`: cover initial-only blocking loading, retry continuity, preservation of the prior alert/data, all six independent source failures, and no raw exception leakage.
-- `apps/web/scripts/wird-14-28-learning-state-closeout.test.mjs`: cover variant-specific lazy fallback dimensions and ensure it is not reported as a rendered mascot.
+- `apps/web/scripts/wird-14-28-learning-state-closeout.test.mjs`: cover variant-specific responsive lazy fallback dimensions and ensure it is not reported as a rendered mascot.
 - `.github/workflows/live-production-role-mushaf.yml`: route this exact product branch through the existing read-only PR and post-deploy UI/UX checks; explicitly keep it excluded from production-write mode. Do not add a new workflow or evidence-only PR.
 - This plan, updated with exact implementation and validation results.
+
+## CI root-cause correction
+
+- First exact-head builds failed only at the existing WIRD-068 bundle budget: initial CSS gzip was 40,831 bytes against the fixed 40,650-byte limit (181 bytes over). TypeScript and Vite transformation/rendering completed.
+- The first fallback stylesheet was removed; dimensions now use inline responsive geometry so the initial CSS budget remains unchanged. The budget itself is not modified.
 
 ## Validation and acceptance
 
