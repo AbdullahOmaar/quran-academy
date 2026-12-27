@@ -25,11 +25,12 @@ test('WIRD-10 student, teacher and admin retain the shared accessible Nusuk-alig
  assert.match(app,/aria-label=\{t\('theme\.dark'\)\}/)
 })
 
-test('WIRD-10 live Nusuk theme matrix seeds authenticated account-scoped candidate preference',()=>{
+test('WIRD-10 live Nusuk theme matrix changes theme through authenticated account drawer',()=>{
  const matrix=readFileSync(new URL('./live-nusuk-theme-matrix.mjs',import.meta.url),'utf8')
- assert.ok(matrix.includes("site.key==='candidate'?'ward-account-v2:'+encodeURIComponent(auth.userId)+':theme':'ward-theme-v1'"))
- assert.ok(matrix.includes('localStorage.setItem(key,value)'))
- assert.ok(matrix.includes('await page.reload({waitUntil:\'domcontentloaded\'})'))
+ assert.ok(matrix.includes("'ward-account-v2:'+encodeURIComponent(auth.userId)+':theme'"))
+ assert.ok(matrix.includes("drawer.locator('.theme-mode-control')"))
+ assert.ok(matrix.includes('localStorage.getItem(key)===expected'))
+ assert.doesNotMatch(matrix,/page\.reload\(/)
 })
 
 test('WIRD-10 preferences remain browser-local and safely default when storage is unavailable',()=>{
