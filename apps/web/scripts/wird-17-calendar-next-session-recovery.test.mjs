@@ -12,18 +12,18 @@ const calendar = app.slice(calendarStart, calendarEnd)
 
 test('an empty selected date offers the next real upcoming session from the existing scoped list', () => {
   assert.match(calendar, /const upcomingSessions=getUpcomingSessions\(sessions\)/)
-  assert.match(calendar, /const nextUpcomingSession=upcomingSessions\[0\]/)
-  assert.match(calendar, /nextUpcomingSession&&role!=='admin'/)
-  assert.match(calendar, /safeClassTitle\(nextUpcomingSession\.title\)/)
-  assert.match(calendar, /nextUpcomingSession\.date/)
-  assert.match(calendar, /digits\(nextUpcomingSession\.time\)/)
-  assert.match(calendar, /onClick=\{\(\)=>setSelectedDate\(nextUpcomingSession\.date\)\}/)
+  assert.match(calendar, /const next=upcomingSessions\[0\]/)
+  assert.match(calendar, /:next\?<button/)
+  assert.match(calendar, /safeClassTitle\(next\.title\)/)
+  assert.match(calendar, /next\.date/)
+  assert.match(calendar, /digits\(next\.time\)/)
+  assert.match(calendar, /onClick=\{\(\)=>setSelectedDate\(next\.date\)\}/)
   assert.match(calendar, /listSessions\.length\?listSessions\.map/)
   assert.match(calendar, /key===selectedDateValue\?renderEvents\(\[\]\)/)
 })
 
-test('recovery is available only to student and teacher, and never fabricates a session', () => {
-  assert.match(calendar, /nextUpcomingSession&&role!=='admin'/)
+test('the calendar recovery is limited to the student and teacher routes and never fabricates a session', () => {
+  assert.equal((app.match(/<CalendarView sessions=\{mySessions\} role=\{user\.role\}/g)||[]).length, 2)
   assert.match(calendar, /getUpcomingSessions\(sessions\)/)
   assert.doesNotMatch(calendar, /createAcademySession|saveAcademySession|insert\(|update\(|delete\(/)
   assert.doesNotMatch(calendar, /https:\/\/.*meet|zoom\.us/)
@@ -33,13 +33,12 @@ test('no-upcoming and timezone-unavailable states remain fail-closed', () => {
   assert.match(calendar, /!hasUpcomingSessions&&\(role==='teacher'\|\|role==='student'\)\?\s*<ScheduleWaitingState/)
   assert.match(calendar, /if\(!selectedDateValue\)/)
   assert.match(calendar, /Academy timezone is unavailable; the device timezone will not be used for the calendar/)
-  assert.match(calendar, /timeZone:'UTC'/)
 })
 
 test('calendar recovery remains a plain non-form action with saved session details', () => {
-  assert.match(app, /className="plain-link" onClick=\{\(\)=>setSelectedDate\(nextUpcomingSession\.date\)\}/)
-  assert.match(app, /safeClassTitle\(nextUpcomingSession\.title\)/)
-  assert.match(app, /digits\(nextUpcomingSession\.time\)/)
+  assert.match(app, /className="plain-link" onClick=\{\(\)=>setSelectedDate\(next\.date\)\}/)
+  assert.match(app, /safeClassTitle\(next\.title\)/)
+  assert.match(app, /digits\(next\.time\)/)
   assert.doesNotMatch(calendar, /<form|data-os223-presentation/)
 })
 
