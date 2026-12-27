@@ -306,7 +306,7 @@ assert.ok(app.includes("<WirdEmpty title={uiText('لا يوجد مستخدمون
 
 // Role navigation must expose all implemented role pages, and reminders must be stoppable.
 for(const route of ["/student?tab=payments","/student?tab=certificates","/teacher?tab=student-evaluations","/teacher?tab=postponements","/admin?tab=groups","/admin?tab=calendar","/admin?tab=notifications","/admin?tab=reports","/admin?tab=payments","/admin?tab=certificates"]) assert.ok(roleNavigation.includes(route),'Missing role navigation entry: '+route);
-assert.ok(app.includes("function toggleReminders(){if(remindersEnabled){setRemindersEnabled(false);try{localStorage.setItem('ward-reminders-v1','disabled')}catch{};return}void enableReminders()}") && app.includes('onClick={toggleReminders}'),'Reminder toggle must persist the disabled state and stop the interval.');
+assert.ok(/function toggleReminders\(\)\{setRemindersEnabled\(value=>\{const next=!value;try\{localStorage\.setItem\(\x60\$\{preferenceStorageKey\}:reminders\x60,next\?'enabled':'disabled'\)\}catch\{\};return next\}\)\}/.test(app) && app.includes('onClick={toggleReminders}') && app.includes('},[remindersEnabled,sessions,user.id,user.name,user.role,language,authNotifications])'),'Reminder toggle must persist the disabled state per account and stop its interval.');
 console.log('PASS: all implemented role pages are reachable from the drawer and reminder stop is functional.');
 
 
