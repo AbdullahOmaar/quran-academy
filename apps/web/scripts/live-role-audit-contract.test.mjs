@@ -10,6 +10,8 @@ const nusukThemeCss = read('../public/internal-nusuk-theme.css');
 const postponement = read('./live-postponement-390.mjs');
 const readiness = read('./live-production-readiness.mjs');
 const liveHome = read('./live-home-390.mjs');
+const learningRoute = read('./live-learning-route-focused-audit.mjs');
+const bottomNav = read('./live-bottom-nav-end-scroll-390.mjs');
 const workflow = read('../../../.github/workflows/live-production-role-mushaf.yml');
 const filledDemoWorkflow = read('../../../.github/workflows/live-filled-demo-390.yml');
 const osMushafWorkflow = read('../../../.github/workflows/os213-215-live-mushaf.yml');
@@ -329,6 +331,11 @@ test('post-deploy public verification never logs in or injects a demo session', 
   assert.ok(filledDemoWorkflow.includes('CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}'));
   assert.ok(!workflow.includes('workflow_run:'), 'authenticated role/Mushaf QA must not be triggered against production after deploy');
   assert.ok(workflow.includes('pull_request:'), 'the full required live-production-qa candidate-preview gate remains active for pull requests');
+  assert.ok(learningRoute.includes("VISUAL_DEMO_ONLY"), 'learning-route audit supports preview-only role fixtures');
+  assert.ok(learningRoute.includes("demo_ui_only_BLOCKED_OWNER"), 'preview route audit does not claim authenticated production sessions');
+  assert.ok(bottomNav.includes("VISUAL_DEMO_ONLY"), 'bottom-nav audit supports preview-only role fixtures');
+  assert.ok(bottomNav.includes("demo_ui_only_BLOCKED_OWNER"), 'bottom-nav proof labels preview fixtures as owner-blocked authentication');
+
   assert.ok(workflow.includes('[ "$PR_HEAD_REF" != "fix/wird-14-independent-sources-safe-live-readiness-2026-12-27" ]'),
     'the owner write opt-in cannot switch this branch out of read-only UI/UX mode');
   assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "fix/wird-14-independent-sources-safe-live-readiness-2026-12-27" ]'),
