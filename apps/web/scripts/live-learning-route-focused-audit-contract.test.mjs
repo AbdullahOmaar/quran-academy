@@ -51,7 +51,9 @@ test('WIRD-14 audit only toggles existing disclosures and never submits learning
  assert.ok(page.includes('Promise.allSettled('),'real learning page must retain independent source resilience');
  assert.ok(page.includes('تعذّر تحميل بعض بيانات مسارات التعلّم'),'real page must retain partial-load error copy');
  assert.ok(page.includes('onClick={()=>void refresh()}'),'real page must retain retry affordance');
- assert.ok(loop.includes('Promise.allSettled(['),'learning loop source loading must settle independently so one failed source cannot hide successful sections');
+ assert.ok(loop.includes('const results=await Promise.allSettled(['),'learning loop source loading must settle independently so one failed source cannot hide successful sections');
+ assert.ok(loop.includes("plansResult.status==='fulfilled'" )&&loop.includes("assessmentsResult.status==='fulfilled'" )&&loop.includes("errorsResult.status==='fulfilled'" ),'successful learning sources must update independently');
+ assert.ok(loop.includes('Successfully loaded sections remain available'),'partial learning failures must preserve already loaded sections');
 });
 
 test('WIRD-14 audit is required by the live QA evaluator and uploaded as evidence',()=>{
