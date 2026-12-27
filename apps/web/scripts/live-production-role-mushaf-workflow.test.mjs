@@ -610,7 +610,7 @@ test('WIRD-14 independent-source readiness batch remains UI/UX-only after its ex
   const lines = workflow.split(String.fromCharCode(10));
   const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
   const caseStart = lines.findIndex(line => line.includes('case "$merged_pr_head_ref" in'));
-  const caseBlock = lines.slice(caseStart, caseStart + 8).join('\n');
+  const caseBlock = lines.slice(caseStart, caseStart + 4).join('\n');
   const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
   assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'exact merge SHA must resolve this PR as UI/UX-only');
   assert.ok(caseBlock.includes('"' + branch + '"') && caseBlock.includes('ui_ux_only=true'), 'post-deploy mode must remain UI/UX-only');
