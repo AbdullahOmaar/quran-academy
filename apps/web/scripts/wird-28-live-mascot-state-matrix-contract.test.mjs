@@ -51,7 +51,7 @@ test('WIRD-28 captures 48 authenticated role-hero and state combinations with pr
  for(const marker of ["const roles=['student','teacher','admin']","const themes=['light','dark']","const states=['loading','empty','error']","const viewports=[{key:'390',width:390,height:844},{key:'1440',width:1440,height:900}]",'results.length!==48',"states:['role-hero',...states]",'captureRoleHero(page,role,theme,viewport)','details.layerCount!==8||details.animatedLayers!==7','asset.layerCount!==8||asset.animatedLayers!==7',"movedParts.includes('cover')","animationName==='wird-mascot-blink'",'blinkScale>.5','viewport.width','viewport.height','viewport.key','screenshotSha256','provenance.json','SHA256SUMS'])assert.ok(script.includes(marker))
  assert.ok(script.includes('function createLedger(role,state,theme)'))
  assert.ok(script.includes('async function captureState(page,role,state,theme,viewport,ledger)'))
- assert.ok(script.includes("await context.addInitScript(value=>localStorage.setItem('ward-theme-v1',value),theme)"))
+ assert.ok(!script.includes('ward-theme-v1')&&script.includes('async function ensureTheme(page,theme)'))
  assert.ok(script.includes('await page.route(\'**/*\',routeHandler(page,state,ledger))'))
  assert.ok(script.includes('await login(page,role)'))
  assert.ok(script.includes("if(state==='empty'){\n   await waitForReady(page)\n   const emptyRoute="))
@@ -66,7 +66,7 @@ test('WIRD-28 captures 48 authenticated role-hero and state combinations with pr
 
 test('WIRD-28 state evidence comes from the first authenticated load in a fresh isolated context',()=>{
  assert.ok(script.includes('function createLedger(role,state,theme)'))
- assert.ok(script.includes("await context.addInitScript(value=>localStorage.setItem('ward-theme-v1',value),theme)"))
+ assert.ok(!script.includes('ward-theme-v1')&&script.includes('async function ensureTheme(page,theme)'))
  assert.ok(script.includes('await page.route(\'**/*\',routeHandler(page,state,ledger))'))
  assert.ok(script.includes('await login(page,role)'))
  assert.ok(script.includes("ledger.readOnlyRpcCalls.includes(directoryRpc)"))
