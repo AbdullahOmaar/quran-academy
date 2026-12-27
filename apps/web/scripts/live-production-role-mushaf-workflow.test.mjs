@@ -482,5 +482,5 @@ test('learning catalog resilience PR is routed through read-only live QA before 
   assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'the PR must be classified as UI/UX-only');
   assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'the exact merged PR must resolve as UI/UX-only after deploy');
   assert.ok(mergedCase >= 0 && lines[mergedCase + 1].includes('"' + branch + '"'), 'post-deploy merge classification must include this branch');
-  assert.ok(lines[mergedCase + 1].includes('ui_ux_only=true'), 'post-deploy classification must remain read-only');
+  assert.ok(lines[mergedCase + 2].includes('ui_ux_only=true'), 'post-deploy classification must remain read-only');
 });
