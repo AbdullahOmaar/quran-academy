@@ -56,6 +56,13 @@ jobs:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
           VERIFY_LIVE_QUICK_ACCESS: 'false'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-public-readiness-390-1440
+          path: apps/web/artifacts/live-production-readiness/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Compare live production bundle with the exact deployed commit
         run: node scripts/verify-live-bundle.mjs
         working-directory: apps/web
