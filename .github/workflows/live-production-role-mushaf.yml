@@ -310,7 +310,7 @@ jobs:
           const bundle = new URL(match[2], 'http://127.0.0.1:4173').pathname
           appendFileSync(process.env.GITHUB_OUTPUT, 'bundle=' + bundle + '\n')
           NODE
-          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/wird-pr-preview.log 2>&1 &
+          nohup npm run preview -- --host 127.0.0.1 --port 4173 --strictPort </dev/null > /tmp/wird-pr-preview.log 2>&1 &
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
               echo "PR preview ready at http://127.0.0.1:4173"
