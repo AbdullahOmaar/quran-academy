@@ -41,9 +41,9 @@ test('teacher home leads with real today sessions and missing-assessment alert',
   const teacher = section(app, 'function TeacherPage(', 'function StudentRow(')
   const today = teacher.indexOf('teacher-today-card')
   const alert = teacher.indexOf('teacher-assessment-alert', today)
-  const metrics = teacher.indexOf('compact-stats', alert)
+  const metrics = teacher.indexOf('teacher-metrics-grid', alert)
   assert.ok(today >= 0 && alert > today && metrics > alert,
-    'Teacher home must show today, missing assessments, then compact metrics')
+    'Teacher home must show today, missing assessments, then unified metrics')
   assert.ok(teacher.includes("teacherToday=(()=>{try{return teacherTimezone?academyDateKey(new Date(),teacherTimezone):''}catch{return ''}})()") && teacher.includes('todayTeacherSessions=mySessions.filter(session=>Boolean(teacherToday)&&session.date===teacherToday'))
   assert.ok(teacher.slice(today, alert).includes('MeetingJoinControl'))
   const availabilityPage = teacher.indexOf("tab==='availability'")

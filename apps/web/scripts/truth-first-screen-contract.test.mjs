@@ -47,6 +47,7 @@ test('meeting states use understandable schedule and link copy', () => {
 
 test('pending postponement requests are deduplicated before display and persistence', () => {
   assert.match(app, /function dedupePostponementRequests/);
+
   assert.match(app, /const myPostponements=dedupePostponementRequests/);
   assert.match(app, /const uniquePostponements=dedupePostponementRequests/);
   assert.match(app, /setPostponements\(rows=>dedupePostponementRequests/);
@@ -112,4 +113,31 @@ test('demo upcoming classes use the academy default timezone and sixty minutes',
   assert.match(groups, /duration:60/);
   assert.match(sessions, /academyTimezone:'Africa\/Cairo'/);
   assert.equal([...sessions.matchAll(/duration:45/g)].length, 1, 'only the completed historical sample keeps its 45-minute duration');
+});
+
+test('teacher home shows each operational metric once in one responsive dashboard grid', () => {
+  const teacherStart = app.indexOf('function TeacherPage(');
+  const teacherEnd = app.indexOf('\nfunction AdminPage(', teacherStart);
+  assert.ok(teacherStart >= 0 && teacherEnd > teacherStart, 'teacher page source boundaries must be present');
+  const teacher = app.slice(teacherStart, teacherEnd);
+  const homeStart = teacher.indexOf("{tab==='home'&&");
+  const homeEnd = teacher.indexOf("}{tab==='profile'", homeStart);
+  assert.ok(homeStart >= 0 && homeEnd > homeStart, 'teacher home source must be isolated');
+  const home = teacher.slice(homeStart, homeEnd);
+  assert.doesNotMatch(home, /className="compact-stats"/, 'teacher home must not repeat compact metrics');
+  assert.match(home, /overview-dashboard-grid teacher-metrics-grid/);
+  for (const label of [
+    "uiText('طلابك المرتبطون بحصص','Students assigned to your classes')",
+    "uiText('الحصص القادمة','Upcoming classes')",
+    "uiText('الحصص المكتملة','Completed classes')",
+    "uiText('التقييمات المسجلة','Recorded assessments')",
+    "uiText('طلبات التأجيل المعلقة','Pending postponement requests')"
+  ]) assert.equal(home.split(label).length - 1, 1, 'Teacher metric must appear exactly once: ' + label);
+  assert.match(home, /getUpcomingSessions\(mySessions\)\.length/);
+  assert.match(teacher, /const myPostponements=dedupePostponementRequests/);
+  assert.match(styles, /teacher-metrics-grid\{grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  assert.match(styles, /teacher-metrics-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(styles, /teacher-metrics-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(styles, /teacher-metrics-grid \.pending-count\{[^}]*font-family:"Noto Naskh Arabic",Amiri,serif!important/);
+  assert.doesNotMatch(home, /pending-zero-visual|pending-zero-text/, 'teacher pending zero stays plain, accessible text without a decorative badge');
 });
