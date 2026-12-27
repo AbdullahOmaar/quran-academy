@@ -51,8 +51,8 @@ test('WIRD-065 shared theme tokens cover dark surfaces and persist the selected 
   assert.match(design,/:root\[data-theme="dark"\]\{[\s\S]*?--wird-page:#111a26/);
   assert.match(design,/--wird-text:#edf2f7/);
   assert.match(design,/--wird-border:#304052/);
-  assert.match(app,/localStorage\.getItem\('ward-theme-v1'\)/);
-  assert.match(app,/localStorage\.setItem\('ward-theme-v1',next\?'dark':'light'\)/);
+  assert.match(app,/localStorage\.getItem\(`\$\{preferenceStorageKey\}:theme`\)/);
+  assert.match(app,/localStorage\.setItem\(`\$\{preferenceStorageKey\}:theme`,darkMode\?'dark':'light'\)/);
 });
 
 test('WIRD-066 free-form input direction and English duration format are explicit',()=>{
