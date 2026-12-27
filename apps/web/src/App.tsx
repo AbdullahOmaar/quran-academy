@@ -308,29 +308,22 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
  const preferenceAccountIdentity = user.authUserId ? `auth:${user.authUserId}` : user.id ? `academy:${user.id}` : `email:${user.email.trim().toLowerCase()}`
  const themePreferenceKey = accountPreferenceKey(preferenceAccountIdentity,'theme')
  const remindersPreferenceKey = accountPreferenceKey(preferenceAccountIdentity,'reminders')
- const [preferenceState,setPreferenceState]=useState(()=>({
-  identity:preferenceAccountIdentity,
-  darkMode:readAccountPreference(themePreferenceKey,'light')==='dark',
-  remindersEnabled:readAccountPreference(remindersPreferenceKey,'disabled')==='enabled'
- }))
- const activePreferenceState = preferenceState.identity===preferenceAccountIdentity ? preferenceState : {
-  identity:preferenceAccountIdentity,
+ const [accountPreferences,setAccountPreferences]=useState<Record<string,{darkMode:boolean;remindersEnabled:boolean}>>({})
+ const currentPreferences=accountPreferences[preferenceAccountIdentity]??{
   darkMode:readAccountPreference(themePreferenceKey,'light')==='dark',
   remindersEnabled:readAccountPreference(remindersPreferenceKey,'disabled')==='enabled'
  }
- const darkMode=activePreferenceState.darkMode
- const remindersEnabled=activePreferenceState.remindersEnabled
- const setDarkMode=(nextValue:boolean|((current:boolean)=>boolean))=>{
-  setPreferenceState(current=>{
-   const source=current.identity===preferenceAccountIdentity?current:activePreferenceState
-   return {...source,identity:preferenceAccountIdentity,darkMode:typeof nextValue==='function'?nextValue(source.darkMode):nextValue}
-  })
+ const darkMode=currentPreferences.darkMode
+ const remindersEnabled=currentPreferences.remindersEnabled
+ const setDarkMode=(next:boolean|((current:boolean)=>boolean))=>{
+  const value=typeof next==='function'?next(darkMode):next
+  writeAccountPreference(themePreferenceKey,value?'dark':'light')
+  setAccountPreferences(current=>({...current,[preferenceAccountIdentity]:{...currentPreferences,darkMode:value}}))
  }
- const setRemindersEnabled=(nextValue:boolean|((current:boolean)=>boolean))=>{
-  setPreferenceState(current=>{
-   const source=current.identity===preferenceAccountIdentity?current:activePreferenceState
-   return {...source,identity:preferenceAccountIdentity,remindersEnabled:typeof nextValue==='function'?nextValue(source.remindersEnabled):nextValue}
-  })
+ const setRemindersEnabled=(next:boolean|((current:boolean)=>boolean))=>{
+  const value=typeof next==='function'?next(remindersEnabled):next
+  writeAccountPreference(remindersPreferenceKey,value?'enabled':'disabled')
+  setAccountPreferences(current=>({...current,[preferenceAccountIdentity]:{...currentPreferences,remindersEnabled:value}}))
  }
  const reminderClaims=useRef(new Set<string>())
  const [profilePhoto,setProfilePhoto]=useState(()=>defaultAvatarFor(user.email))
