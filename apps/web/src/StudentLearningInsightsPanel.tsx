@@ -15,6 +15,8 @@ type Props = {
   errors: LearningAssessmentError[]
   academyTimezone?: string
   loadState: 'loading' | 'ready' | 'partial' | 'unavailable'
+  sourceAvailability: { plans: boolean; assessments: boolean; errors: boolean }
+  daysLoadState: 'loading' | 'ready' | 'unavailable'
   refreshing: boolean
   onRetry: () => void
 }
@@ -23,7 +25,7 @@ const panel: React.CSSProperties = { border: '1px solid var(--line)', borderRadi
 const metric: React.CSSProperties = { border: '1px solid var(--line)', borderRadius: 12, padding: 12, minWidth: 0, display: 'grid', gap: 4 }
 const muted: React.CSSProperties = { color: 'var(--muted)', fontSize: 12, margin: 0 }
 
-export default function StudentLearningInsightsPanel({ studentId, plans, days, assessments, errors, academyTimezone, loadState, refreshing, onRetry }: Props) {
+export default function StudentLearningInsightsPanel({ studentId, plans, days, assessments, errors, academyTimezone, loadState, sourceAvailability, daysLoadState, refreshing, onRetry }: Props) {
   useLanguage()
   const [selectedJuz, setSelectedJuz] = useState<number | null>(null)
   const insightResult = useMemo(() => {
@@ -61,16 +63,27 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
   if (!insights) return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}><h3 style={{ margin: 0 }}>{ar('ملخص رحلتك','Your learning summary')}</h3><WirdMascot variant="error"/><p role="alert" style={muted}>{ar('تعذر تجهيز ملخص التعلّم الآن. حاول مرة أخرى.','The learning summary could not be prepared. Please try again.')}</p><button type="button" className="plain-link" onClick={onRetry}>{ar('إعادة المحاولة','Try again')}</button></section>
   const unit = ({ ayah: ar('آية','ayahs'), page: ar('صفحة','pages'), juz: ar('جزء','juz'), minute: ar('دقيقة','minutes') } as Record<string,string>)[insights.today.unit] || ar('وحدة','units')
   const numberLabel = (value: number) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-US' : 'ar-EG', { maximumFractionDigits: 1 }).format(value)
+  const dailyAvailable = sourceAvailability.plans && daysLoadState === 'ready'
+  const assessmentsAvailable = sourceAvailability.assessments
+  const juzAvailable = sourceAvailability.plans && assessmentsAvailable
+  const focusAvailable = assessmentsAvailable && sourceAvailability.errors
+  const monthlyAvailable = dailyAvailable && assessmentsAvailable
+  const sourceState = (message: string, loading = false) => <div role={loading ? 'status' : 'alert'} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: 12, border: '1px solid var(--line)', borderRadius: 12 }}><WirdMascot variant={loading ? 'loading' : 'error'} /><span style={muted}>{message}</span>{!loading && <button type="button" className="plain-link" onClick={onRetry}>{ar('إعادة المحاولة','Try again')}</button>}</div>
   return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}>
     <h3 style={{ margin: 0, fontSize: 17 }}>{ar('رحلتك مع الورد','Your Wird journey')}</h3>
     {refreshing && <p role="status" style={muted}>{ar('جارٍ تحديث السجلات؛ تظل البيانات المحمّلة ظاهرة حتى يكتمل التحديث.','Refreshing records; loaded data stays visible until the update finishes.')}</p>}
     {loadState === 'partial' && <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: 10, border: '1px solid var(--line)', borderRadius: 10 }}><WirdMascot variant="error" /><span style={muted}>{ar('بعض سجلات التعلّم لم تكتمل؛ الأرقام المعروضة جزئية وقد تتغير بعد التحديث.','Some learning records did not load. The figures shown are partial and may change after refresh.')}</span><button type="button" className="plain-link" onClick={onRetry}>{ar('إعادة المحاولة','Retry')}</button></div>}
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(132px,1fr))', gap: 8 }}>
-      <div style={metric}><small style={muted}>{ar('ورد النهاردة','Today’s Wird')}</small><strong>{insights.today.hasPlan ? insights.today.completed + ' / ' + insights.today.planned + ' ' + unit : ar('لا توجد خطة لليوم','No plan for today')}</strong><small style={muted}>{insights.today.hasPlan ? ar('إنجاز مسجل من الخطة','Recorded completion from your plan') : ar('لم يُسجّل ورد اليوم','No daily Wird recorded')}</small></div>
-      <div style={metric}><small style={muted}>{ar('سلسلة الإنجاز','Completion streak')}</small><strong>{insights.streak} {ar('يوم','days')}</strong><small style={muted}>{ar('أيام متتالية مكتملة من السجل','Consecutive fully completed days')}</small></div>
-      <div style={metric}><small style={muted}>{ar('أيام مكتملة هذا الشهر','Completed days this month')}</small><strong>{insights.month.completedDays}</strong><small style={muted}>{ar('من سجلات الخطة المحفوظة','From persisted plan records')}</small></div>
-      <div style={metric}><small style={muted}>{ar('التقييمات هذا الشهر','Assessments this month')}</small><strong>{insights.month.assessments}</strong><small style={muted}>{insights.month.averageScore === null ? ar('لا يوجد متوسط تقييم بعد','No scored assessments yet') : ar('متوسط الدرجات','Average score') + ': ' + insights.month.averageScore.toFixed(1)}</small></div>
+      {dailyAvailable ? <>
+        <div style={metric}><small style={muted}>{ar('ورد النهاردة','Today’s Wird')}</small><strong>{insights.today.hasPlan ? insights.today.completed + ' / ' + insights.today.planned + ' ' + unit : ar('لا توجد خطة لليوم','No plan for today')}</strong><small style={muted}>{insights.today.hasPlan ? ar('إنجاز مسجل من الخطة','Recorded completion from your plan') : ar('لم يُسجّل ورد اليوم','No daily Wird recorded')}</small></div>
+        <div style={metric}><small style={muted}>{ar('سلسلة الإنجاز','Completion streak')}</small><strong>{insights.streak} {ar('يوم','days')}</strong><small style={muted}>{ar('أيام متتالية مكتملة من السجل','Consecutive fully completed days')}</small></div>
+        <div style={metric}><small style={muted}>{ar('أيام مكتملة هذا الشهر','Completed days this month')}</small><strong>{insights.month.completedDays}</strong><small style={muted}>{ar('من سجلات الخطة المحفوظة','From persisted plan records')}</small></div>
+      </> : sourceState(daysLoadState === 'loading' ? ar('جارٍ تحميل أيام الخطة؛ لن نعرضها كإنجاز صفري.','Loading plan days; they will not be shown as zero progress.') : ar('تعذر تحميل أيام الخطة. لم نحتسب الورد أو سلسلة الإنجاز كصفر.','Plan days are unavailable. Daily progress and streak are not counted as zero.'), daysLoadState === 'loading')}
+      {assessmentsAvailable
+        ? <div style={metric}><small style={muted}>{ar('التقييمات هذا الشهر','Assessments this month')}</small><strong>{insights.month.assessments}</strong><small style={muted}>{insights.month.averageScore === null ? ar('لا يوجد متوسط تقييم بعد','No scored assessments yet') : ar('متوسط الدرجات','Average score') + ': ' + insights.month.averageScore.toFixed(1)}</small></div>
+        : sourceState(ar('بيانات التقييمات غير متاحة حاليًا؛ لن نعرضها كأنها صفر.','Assessment records are unavailable; they are not shown as zero.'))}
     </div>
+    {juzAvailable ? (
     <div style={{ display: 'grid', gap: 7 }}>
       <h4 style={{ margin: 0 }}>{ar('خريطة الحفظ · 30 جزءًا','Memorization map · 30 juz')}</h4>
       <p style={muted}>{ar('التغطية ومتوسط الحفظ محسوبان من تقييمات المعلم المعتمدة فقط. افتح أي جزء لمعرفة التفاصيل.','Coverage and memorization average use approved teacher assessments only. Open a juz for details.')}</p>
@@ -107,6 +120,13 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
       </details>
        )}
     </div>
+    ) : (
+      <div style={{ display: 'grid', gap: 7 }}>
+        <h4 style={{ margin: 0 }}>{ar('خريطة الحفظ · 30 جزءًا','Memorization map · 30 juz')}</h4>
+        {sourceState(ar('خريطة الحفظ تنتظر بيانات الخطة والتقييمات؛ لن نعرض تغطية غير مؤكدة.','The memorization map is waiting for plan and assessment records; unverified coverage is hidden.'))}
+      </div>
+    )}
+    {focusAvailable ? (
     <div style={{ display: 'grid', gap: 8 }}>
       <h4 style={{ margin: 0 }}>{ar('نقاط تركيزك','Your focus points')}</h4>
       <p style={muted}>{ar('أكثر مواضع التلاوة تكرارًا في تقييماتك، مع توجيه المعلم للمراجعة.','The most repeated recitation patterns in your assessments, with your teacher’s review guidance.')}</p>
@@ -150,11 +170,24 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
           </div>
         : <WirdEmpty title={ar('لا توجد نقاط تركيز بعد','No focus points yet')} desc={ar('ستظهر هنا المواضع التي يتكرر رصدها في تقييمات معلمك، مع توجيه المراجعة عند توفره.','Repeated passages from your teacher’s assessments and review guidance will appear here when established.')} />}
     </div>
+    ) : (
+      <div style={{ display: 'grid', gap: 8 }}>
+        <h4 style={{ margin: 0 }}>{ar('نقاط تركيزك','Your focus points')}</h4>
+        {sourceState(ar('نقاط التركيز تنتظر تحميل التقييمات وسجل الأخطاء؛ لن نعرض قائمة فارغة مضللة.','Focus points are waiting for assessment and recitation-error records; an empty list is not shown as a confirmed result.'))}
+      </div>
+    )}
+    {monthlyAvailable ? (
     <div style={{ display: 'grid', gap: 8 }}>
       <h4 style={{ margin: 0 }}>{ar('شهرك في وِرد','Your month with Wird')}</h4>
       {insights.month.hasActivity
         ? <StudentMonthlyRecapCard monthKey={insights.month.monthKey} completedDays={insights.month.completedDays} completedAmount={insights.month.completedAmount} unit={unit} assessments={insights.month.assessments} averageScore={insights.month.averageScore}/>
         : <WirdEmpty title={ar('ملخص الشهر لم يكتمل بعد','Your monthly recap is not ready yet')} desc={ar('سيظهر الملخص عندما تتوفر سجلات ورد أو تقييمات كافية لهذا الشهر.','Your recap will appear when enough Wird or assessment records are available for this month.')} />}
     </div>
+    ) : (
+      <div style={{ display: 'grid', gap: 8 }}>
+        <h4 style={{ margin: 0 }}>{ar('شهرك في وِرد','Your month with Wird')}</h4>
+        {sourceState(ar('ملخص الشهر غير مكتمل حتى تتوفر سجلات الورد والتقييمات معًا.','The monthly recap is incomplete until both Wird and assessment records are available.'))}
+      </div>
+    )}
   </section>
 }
