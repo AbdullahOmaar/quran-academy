@@ -195,3 +195,32 @@ test('post-413 WIRD-14/28 natural-state audit is routed read-only before and aft
   assert.match(naturalAudit, /productionDeletes:0/);
   assert.doesNotMatch(naturalAudit, /route\.fulfill|route\.fetch/);
 });
+
+
+test('post-414 WIRD-14/17/18/28 batch runs both exact-SHA audits read-only before and after deployment', () => {
+  const branch = 'qa/wird-14-17-18-28-post414-readonly-audit-2026-12-27';
+  const lines = liveWorkflow.split(String.fromCharCode(10));
+  const trigger = lines.find(line => line.startsWith('    if: (github.event_name'));
+  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const prClassifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+  const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
+  const prNatural = lines.find(line => line.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]') && line.includes('wird14_28_natural=true'));
+  const prSchedule = lines.find(line => line.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]') && line.includes('wird17_18_readonly=true'));
+  const postDeployModes = lines.find(line => line.includes('[ "$merged_pr_head_ref" = "' + branch + '" ]') && line.includes('wird14_28_natural=true') && line.includes('wird17_18_readonly=true'));
+  const requiredNaturalGate = lines.find(line => line.includes('[ "$merged_pr_head_ref" = "' + branch + '" ]') && line.includes('wird14_28_natural" != "true"'));
+  assert.ok(trigger?.includes(branch), 'branch must trigger live QA');
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'branch must be excluded from production-write opt-in');
+  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'branch must be UI/UX-only');
+  assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'post-deploy resolver must find the exact merged PR');
+  assert.ok(prNatural, 'PR must enable natural WIRD-14/28 audit');
+  assert.ok(prSchedule, 'PR must enable WIRD-17/18 read-only schedule audit');
+  assert.ok(postDeployModes, 'post-deploy must enable both audits for this exact branch');
+  assert.ok(requiredNaturalGate, 'post-deploy natural audit must be required, not optional');
+  assert.match(liveWorkflow, /WIRD17_18_READINESS_REQUIRED/);
+  assert.match(liveWorkflow, /WIRD17_18_READINESS_OUTCOME/);
+  assert.match(liveWorkflow, /scheduleReadinessValid/);
+  assert.match(liveWorkflow, /wird17_18_schedule_readiness: scheduleReadinessValid/);
+  assert.match(scheduleAudit, /scope: 'authenticated_read_only_schedule_readiness'/);
+  assert.match(scheduleAudit, /productionWrites: 0/);
+  assert.match(scheduleAudit, /productionDeletes: 0/);
+});
