@@ -65,8 +65,12 @@ test('student panel renders evidence-ranked recurring focus with correction plan
   assert.match(source, /categoryLabels: Record<string, string>/)
   assert.match(source, /tajweed: ar\('تجويد','Tajweed'\)/)
   assert.match(source, /No repeated patterns have been established/)
+  assert.match(source, /import WirdEmpty from '\.\/WirdEmpty'/)
+  assert.match(source, /<WirdEmpty title=\{ar\('لا توجد نقاط تركيز بعد','No focus points yet'\)\}/)
+  assert.match(source, /<WirdEmpty title=\{ar\('بانتظار توقيت الأكاديمية','Waiting for academy time'\)\}/)
   assert.match(source, /insights\.month\.hasActivity/)
   assert.match(source, /<StudentMonthlyRecapCard monthKey=\{insights\.month\.monthKey\}/)
+  assert.match(source, /<WirdEmpty title=\{ar\('ملخص الشهر لم يكتمل بعد','Your monthly recap is not ready yet'\)\}/)
 })
 
 test('student insights panel is not rendered for teacher or admin roles', async () => {
