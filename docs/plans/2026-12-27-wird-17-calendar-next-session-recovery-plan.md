@@ -4,8 +4,8 @@ Date: 2026-12-28
 Repository: `AbdullahOmaar/quran-academy`
 Main and production SHA: `16560060f0479c01f36a6fa3a179eca299727524`
 Existing branch (reuse; no new branch): `fix/wird-17-calendar-next-session-recovery-2026-12-27`
-Current branch head at plan refresh: `607162b1fbd334e3c3f4cccbd42505b834176824`
-Branch comparison: 70 commits ahead / 0 behind current main; 10 changed paths; one existing active work branch reused (no new branch).
+Current branch head at plan refresh: `388ffd1ba8452092dcb739f3199b312c51bd455d`
+Branch comparison: 84 commits ahead / 0 behind current main; 13 changed paths; one existing active work branch reused (no new branch).
 
 ## Preflight and written decision
 
@@ -117,3 +117,8 @@ For student and teacher calendars, when the selected date has no class but an ac
 - The WIRD-17 branch must receive those two `VITE_ACADEMY_DEMO_*` UI flags only when `github.event_name == 'pull_request'` and the head ref is exactly WIRD-17. The preview identity remains `demo_ui_only_BLOCKED_OWNER` with no Supabase user ID; every `LIVE_DEMO_*` credential, write approval and session ID remains blank/unavailable. The flags must not affect push/post-deploy/production builds.
 - Keep the authenticated Nusuk matrix and owner-controlled production session lifecycle skipped for this branch. The preview role matrix remains candidate-only evidence, not Nusuk parity sign-off or authenticated production proof.
 - Update `admin-pricing-mushaf-contract.test.mjs` and the focused WIRD-17/role audit contracts to assert both preview flags are pull-request-only for this branch and that all live credentials remain blank. Do not weaken the full authenticated path for other branches.
+
+## Latest exact-head test repair (2026-12-28)
+
+- The `1bac3215a158569894de5fd2c0da42a02a2902f1` build passed the unchanged bundle budget (JS gzip 205.01 KB / 210 KB; CSS gzip 39.67 KB / 40.65 KB) and the workflow/secret contract tests.
+- One legacy assertion in `wird-17-teacher-waiting-dark-contract.test.mjs` still searched for the empty-selected-date copy inside `App.tsx`. The copy and role guard now intentionally live in the already lazy-loaded `ScheduleWaitingState.tsx` to keep the initial bundle below budget. Update that contract to assert the Arabic/English empty-date copy, no-upcoming copy, and admin/undefined-role guard in `ScheduleWaitingState`, while retaining App assertions for selected-date filtering and the component call. No product behavior or CI gate is weakened.
