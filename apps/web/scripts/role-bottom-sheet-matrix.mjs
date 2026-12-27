@@ -137,17 +137,25 @@ for(const viewport of viewports){
      const sr=el.querySelector(':scope > summary')?.getBoundingClientRect();
      const fr=form?.getBoundingClientRect(),rr=el.getBoundingClientRect(),ur=surface?.getBoundingClientRect();
      const nav=document.querySelector('.mobile-bottom-nav'),nr=nav?.getBoundingClientRect();
+      const priorSurfaceScrollTop=surface?.scrollTop??0;
+      if(surface)surface.scrollTop=surface.scrollHeight;
+      const navRectAtScroll=(()=>{const rect=nav?.getBoundingClientRect();return rect?{top:rect.top,bottom:rect.bottom}:null;})();
+      const navPointInfo=(()=>{if(!nav||!nr)return null;const x=Math.min(innerWidth-1,Math.max(0,nr.left+nr.width/2)),y=Math.min(innerHeight-1,Math.max(0,nr.top+Math.min(12,nr.height/2)));const hit=document.elementFromPoint(x,y);return {x,y,hitTag:hit?.tagName||null,hitClass:String(hit?.className||'').slice(0,120),insideNav:Boolean(hit&&nav.contains(hit))};})();
+      if(surface)surface.scrollTop=priorSurfaceScrollTop;
      const cs=surface?getComputedStyle(surface):null,controls=form?.querySelectorAll('input:not([type="hidden"]),select,textarea,button[type="submit"]').length||0;
      return {presentation:el.dataset.os223Presentation,expectedPresentation:form?.dataset.os223ForceSheet==='true'?'sheet':controls>=7?'page':'sheet',controls,
       overlay:{left:rr.left,right:rr.right,top:rr.top,bottom:rr.bottom,width:rr.width,height:rr.height},
       summary:sr?{top:sr.top,bottom:sr.bottom,height:sr.height}:null,
       form:fr?{left:fr.left,right:fr.right,top:fr.top,bottom:fr.bottom,width:fr.width,height:fr.height}:null,
+      sheetPanel:sr&&ur?{top:sr.top,bottom:ur.bottom,height:ur.bottom-sr.top,maxAllowedHeight:innerHeight*0.8}:null,
       scrollSurface:ur?{left:ur.left,right:ur.right,top:ur.top,bottom:ur.bottom,width:ur.width,height:ur.height,scrollHeight:surface.scrollHeight,clientHeight:surface.clientHeight,overflowY:cs.overflowY,maxHeight:cs.maxHeight}:null,
       nav:nr?{visible:getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden',top:nr.top,bottom:nr.bottom}:null,
+       navRectAtScroll,navPointInfo,
       routeTransform:getComputedStyle(el.closest('.route-transition')||document.body).transform,viewport:{width:innerWidth,height:innerHeight}};
     });
     if(metrics.presentation!==metrics.expectedPresentation)throw new Error(role.key+' '+route+' '+candidate.title+' presentation mismatch: '+JSON.stringify(metrics));
     if(metrics.presentation==='sheet'){
+      if(viewport.width===390&&(!metrics.sheetPanel||metrics.sheetPanel.height>metrics.sheetPanel.maxAllowedHeight))throw new Error(role.key+' '+route+' '+candidate.title+' Bottom Sheet content exceeds 80% of viewport height: '+JSON.stringify(metrics));
      if(!metrics.scrollSurface||!['auto','scroll'].includes(metrics.scrollSurface.overflowY))throw new Error(role.key+' '+route+' '+candidate.title+' is not internally scrollable: '+JSON.stringify(metrics));
      if(viewport.width===390){
       const navClearance=metrics.nav.top-metrics.scrollSurface.bottom; if(!metrics.nav?.visible||metrics.nav.bottom>viewport.height+1||navClearance<2)throw new Error(role.key+' '+route+' '+candidate.title+' must preserve at least 2px above persistent bottom navigation: '+JSON.stringify({...metrics,navClearance}));
@@ -293,7 +301,8 @@ const planEditorEvidence=evidence.filter(item=>item.title==='Admin plan editor B
 const planEditorProof=authenticationModes.admin==='authenticated_supabase'&&planEditorEvidence.length===viewports.length
  ? {status:'passed',viewports:planEditorEvidence.map(item=>item.viewport),saveAction:'not invoked'}
  : {status:'BLOCKED-OWNER',viewports:planEditorEvidence.map(item=>item.viewport),reason:'An authenticated admin editor session and its real editable plan cards were not available; demo presentation is not edit-sheet proof.'};
-const summary={status:authBlocked?'passed_with_owner_blockers':'passed',authentication:authBlocked?'BLOCKED-OWNER':'authenticated_supabase',authenticationModes,origin,roles:roles.map(r=>r.key),viewports,evidenceCount:evidence.length,evidence,planEditorProof,runtimeErrors,
+const summaryEvidence=evidence.map(item=>({...item,authentication:item.authentication||(authBlocked?'demo_ui_only_BLOCKED_OWNER':'authenticated_supabase')}));
+const summary={status:authBlocked?'passed_with_owner_blockers':'passed',authentication:authBlocked?'BLOCKED-OWNER':'authenticated_supabase',authenticationModes,origin,roles:roles.map(r=>r.key),viewports,evidenceCount:summaryEvidence.length,evidence:summaryEvidence,planEditorProof,runtimeErrors,
  constraints:{mobileNavigation:'must remain visible below every sheet; only crowded full-page forms may replace it',desktop:'sheet width is bounded and content scrolls internally',prices:'not changed; remain admin-managed',planEditor:'opened read-only; save action never invoked'}};
 fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
 console.log((authBlocked?'UI PASS / OWNER BLOCKED':'PASS authenticated role Bottom Sheet matrix'),JSON.stringify({evidenceCount:evidence.length,authenticationModes,planEditorProof,runtimeErrors:0,viewports:viewports.map(v=>v.name)}));

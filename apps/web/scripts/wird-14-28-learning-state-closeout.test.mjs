@@ -65,7 +65,7 @@ test('lazy mascot fallback reserves responsive variant geometry without imperson
 
 test('student insights hide source-dependent metrics instead of presenting unavailable data as zero',()=>{
  const panel=readFileSync(new URL('../src/StudentLearningInsightsPanel.tsx',import.meta.url),'utf8')
- for(const marker of ['const dailyAvailable = sourceAvailability.plans && daysLoadState === \'ready\'','const juzAvailable = sourceAvailability.plans && assessmentsAvailable','const focusAvailable = assessmentsAvailable && sourceAvailability.errors','const monthlyAvailable = dailyAvailable && assessmentsAvailable','not shown as zero','unverified coverage is hidden'])assert.ok(panel.includes(marker), 'missing source truth guard: '+marker)
+ for(const marker of ['resolveStudentInsightsSectionAvailability(sourceAvailability, daysLoadState)','const dailyAvailable = sectionAvailability.daily','const juzAvailable = sectionAvailability.juz','const focusAvailable = sectionAvailability.focus','const monthlyAvailable = sectionAvailability.monthly','not shown as zero','unverified coverage is hidden'])assert.ok(panel.includes(marker), 'missing source truth guard: '+marker)
  assert.ok(panel.includes('data-os223-presentation="sheet"'))
  assert.ok(panel.includes('onClick={onRetry}'))
 })

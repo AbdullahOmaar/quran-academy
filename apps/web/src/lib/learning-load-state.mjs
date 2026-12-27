@@ -44,3 +44,21 @@ export function resolveStudentInsightsSourceAvailability(results) {
     errors: results[2]?.status === 'fulfilled',
   }
 }
+
+/**
+ * Resolve each student-insight section from only the sources it consumes.
+ * Juz coverage is derived from approved assessments, not daily plans.
+ * @param {{plans:boolean,assessments:boolean,errors:boolean}} sources
+ * @param {'loading'|'ready'|'unavailable'} daysLoadState
+ * @returns {{daily:boolean,juz:boolean,focus:boolean,monthly:boolean}}
+ */
+export function resolveStudentInsightsSectionAvailability(sources, daysLoadState) {
+  const daily = sources?.plans === true && daysLoadState === 'ready'
+  const assessments = sources?.assessments === true
+  return {
+    daily,
+    juz: assessments,
+    focus: assessments && sources?.errors === true,
+    monthly: daily && assessments,
+  }
+}
