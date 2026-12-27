@@ -24,14 +24,16 @@ Reconcile the existing canonical 29-item ledger and post-#412 readback with the 
 1. Add this plan as the first branch commit.
 2. Add one concise post-#416 readback containing exact PR/merge SHA, five PR checks, deploy/live run IDs, artifact IDs, exact live SHA/bundle, 390/1440 Home/Login evidence, Bottom Sheet behavior, dynamic admin plan values, authenticated learning-route read-only results, and explicit owner-gated outcomes.
 3. Append a dated reconciliation to the existing canonical 29-item ledger. Keep 20/7/2 unchanged and retain #14/#28 PARTIAL because natural backend error remains not observed.
-4. Explicitly keep Nusuk `not_signed_off`: current official store assets are directional references only; #06 raw in-app reference and #07 owner-approved tokens remain owner blockers.
-5. Record that short forms remain Bottom Sheets above the persistent bottom navigation with internal scrolling, while crowded forms remain pages; preserve the live pass evidence without changing implementation.
-6. Record public plans as admin-managed and read-only: 8/$40, 12/$55, 16/$70 USD. No edit/save was performed.
-7. Record the mascot/landing boundary conservatively: the inspected public Home captures show no animated mascot; no landing code changed. Do not claim a new live animation proof beyond existing app-internal implementation evidence.
+4. Route this exact documentation branch through the existing read-only live-production QA workflow: PR trigger, production-write opt-out guard, UI/UX-only classifier, merged-PR resolver, and post-deploy UI/UX-only classification.
+5. Extend the existing workflow contract test to assert the exact branch is triggered, read-only, and resolvable after merge.
+6. Explicitly keep Nusuk `not_signed_off`: current official store assets are directional references only; #06 raw in-app reference and #07 owner-approved tokens remain owner blockers.
+7. Record that short forms remain Bottom Sheets above the persistent bottom navigation with internal scrolling, while crowded forms remain pages; preserve the live pass evidence without changing implementation.
+8. Record public plans as admin-managed and read-only: 8/$40, 12/$55, 16/$70 USD. No edit/save was performed.
+9. Record the mascot/landing boundary conservatively: the inspected public Home captures show no animated mascot; no landing code changed. Do not claim a new live animation proof beyond existing app-internal implementation evidence.
 
 ## Acceptance and safety
 
-- Documentation-only diff; no app source, tests, workflow, deployment config, landing page, assets, database, schema/RLS, secrets, or pricing changes.
+- Documentation, read-only workflow routing, and its workflow contract test only; no product app source, landing page, assets, database, schema/RLS, secrets, or pricing changes.
 - No production writes/deletes, account/session changes, new sessions, cleanup, or mutation.
 - No invented natural backend errors; no local fixture result is relabeled as production evidence.
 - Preserve `parityStatus=not_signed_off` and 20/7/2 exactly.
