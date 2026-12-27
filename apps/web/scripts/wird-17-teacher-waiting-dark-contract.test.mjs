@@ -144,5 +144,6 @@ test('post-410 WIRD-14/28 natural-state batch is routed read-only before and aft
   assert.ok(liveWorkflow.includes('id: wird14_28_natural_state_audit'));
   assert.ok(liveWorkflow.includes('node scripts/wird-14-28-natural-live-state-audit.mjs'));
   assert.ok(liveWorkflow.includes('LIVE_EXPECTED_COMMIT: ${{ github.event_name == \'pull_request\' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}'));
-  assert.ok(liveWorkflow.includes('if [ "$PR_HEAD_REF" != "' + branch + '" ]') === false, 'the branch must not be granted production-write opt-in');
+  const writeGuard = liveWorkflow.split(String.fromCharCode(10)).find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'branch must stay excluded from production-write opt-in');
 });
