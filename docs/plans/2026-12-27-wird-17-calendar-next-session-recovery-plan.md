@@ -4,8 +4,8 @@ Date: 2026-12-28
 Repository: `AbdullahOmaar/quran-academy`
 Main and production SHA: `16560060f0479c01f36a6fa3a179eca299727524`
 Existing branch (reuse; no new branch): `fix/wird-17-calendar-next-session-recovery-2026-12-27`
-Current branch head at plan refresh: `5d7ddce32ca4995484ee126cf8ebfdd83b39e34c`
-Branch comparison: 50 commits ahead / 0 behind current main; 9 changed paths; one existing active work branch only.
+Current branch head at plan refresh: `b852af33e5b73aaed0d3ced73173fb33fd27a0e0`
+Branch comparison: 51 commits ahead / 0 behind current main; 9 changed paths; one existing active work branch only.
 
 ## Preflight and written decision
 
@@ -50,6 +50,12 @@ For student and teacher calendars, when the selected date has no class but an ac
 - Historical intermediate heads exceeded the existing WIRD-068 budgets by 192 JS gzip bytes and 99 CSS gzip bytes. The implementation was reduced to reuse the existing lazy `ScheduleWaitingState` and existing `plain-link` styling; no budget was raised and no CSS override remains.
 - Latest observed run on `5d7ddce32ca4995484ee126cf8ebfdd83b39e34c` passed the bundle budget (JS gzip 205.07 KB / 210 KB; CSS gzip 39.67 KB / 40.65 KB) but `npm run check` failed at `truth-first-screen-contract.test.mjs`: its assertion expects a standalone `const listSessions=upcomingSessions.filter`, while the source currently groups that declaration with other bindings.
 - Root fix: split `listSessions` into its own declaration, derive the recovery candidate from `listSessions[0]`, and explicitly gate the action to student/teacher. Update the focused WIRD-17 contract to assert that selected-date provenance and role restriction. Do not loosen unrelated assertions or increase bundle budgets.
+
+## Latest exact-head correction (2026-12-27 23:18 UTC)
+
+- The preceding `5d7ddce32ca4995484ee126cf8ebfdd83b39e34c` push build failed in `truth-first-screen-contract.test.mjs` because the source declared `listSessions` in a grouped const statement and the contract expects a standalone declaration. This is a brittle declaration-shape mismatch, not a product/runtime failure.
+- Commit `b852af33e5b73aaed0d3ced73173fb33fd27a0e0` fixes the source shape without relaxing the contract: `upcomingSessions` / `hasUpcomingSessions` stay grouped, `listSessions` is declared separately, and `nextSession` is derived from `listSessions[0]` after filtering against the selected date.
+- The focused WIRD-17 contract already asserts this selected-date provenance and student/teacher-only display. The exact-head build is pending at plan refresh; no PASS is claimed until terminal SUCCESS and the complete PR check set runs on the final head.
 
 ## Validation and acceptance
 
