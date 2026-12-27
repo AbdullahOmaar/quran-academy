@@ -73,7 +73,7 @@ async function routesFor(page,role,siteOrigin){
   const r=node.getBoundingClientRect(),s=getComputedStyle(node);
   return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility==='visible';
  }).map(node=>({href:node.href,label:(node.innerText||'').trim()})));
- await page.locator('button.sidebar-scrim').click();
+ await page.keyboard.press('Escape');
  await page.waitForFunction(()=>!document.querySelector('#academy-drawer.sidebar.open'));
  const seen=new Set();
  return [{href:siteOrigin+role.route,label:'Role home'},...hrefs].filter(item=>{
@@ -220,7 +220,7 @@ try{
       if(currentTheme!==(theme==='dark'?'true':'false'))await themeControl.click();
       await page.waitForFunction(({expected,key})=>document.documentElement.dataset.theme===expected&&localStorage.getItem(key)===expected,{expected:theme,key:accountThemeKey},{timeout:15000});
       if(await themeControl.getAttribute('aria-checked')!==(theme==='dark'?'true':'false'))throw new Error(role.key+' account-scoped theme control did not apply '+theme+'.');
-      await page.locator('button.sidebar-scrim').click();
+      await page.keyboard.press('Escape');
       await page.waitForFunction(()=>!document.querySelector('#academy-drawer.sidebar.open'));
      }
      const routes=await routesFor(page,role,site.origin);
