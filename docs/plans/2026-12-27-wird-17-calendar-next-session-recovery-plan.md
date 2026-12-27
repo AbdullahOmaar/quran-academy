@@ -29,11 +29,11 @@ For student and teacher calendars, when the selected date has no class but an ac
    - Use the already role-scoped `getUpcomingSessions(sessions)` list.
    - Show the nearest real upcoming session only for student/teacher and only when it differs from the selected date.
    - Never synthesize a session, title, time, meeting URL, or status; never mutate or create a session.
-   - Format saved date-only values in UTC to avoid local device timezone shifts.
+   - Use the academy-scoped upcoming-session list; the recovery action displays the saved academy-local `YYYY-MM-DD` key verbatim, without reparsing it or deriving it from the device clock. The existing calendar date-label formatter remains unchanged.
 2. `apps/web/src/design-system.css`
    - Reuse existing `compact-focus-line` and `plain-link` styles. Avoid new CSS when the shared responsive styles suffice.
 3. `apps/web/scripts/wird-17-calendar-next-session-recovery.test.mjs`
-   - Cover role gating, source provenance, selected-date action, no mutation, no fabricated meeting link, academy-timezone fail-closed behavior, and shared style usage.
+   - Cover student/teacher route scope, source provenance, selected-date action, saved title/date/time, no mutation, no fabricated meeting link, and academy-timezone fail-closed behavior.
 4. `.github/workflows/live-production-role-mushaf.yml`
    - Keep this exact branch in the required PR live-QA trigger, preview-only classification, production-write exclusion, and merged post-deploy resolver/case.
    - Keep all `LIVE_DEMO_*` credentials and write opt-in blank for this branch. The workflow may still contain session-ID expressions inside steps explicitly gated off by `ui_ux_only`; those steps must be skipped and no session ID may be read/created/reused.
