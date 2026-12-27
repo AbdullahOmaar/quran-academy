@@ -38,6 +38,13 @@ One product branch and one PR. #200 remains deferred and untouched.
 - `apps/web/scripts/student-learning-insights-load-state.test.mjs`: source/contract tests for lifecycle, no misleading zeros, safe copy, retry, and no raw diagnostics.
 - This plan: record implementation, focused tests, exact-head CI and live results.
 
+## Implementation update
+
+- Added `resolveStudentInsightsLoadState` for the three critical read-only sources and wired loading/ready/partial/unavailable state through the existing parent loader.
+- Student panel now shows the internal loading mascot before reads settle, safe retryable unavailable state on read/derivation failure, a partial-data warning when only some critical sources fail, and a distinct academy-timezone waiting state.
+- Added focused helper/contract tests to `npm run check`.
+- The first PR live-production-qa attempt was SKIPPED because the new branch was absent from the existing UI/UX-only selector. The same branch now has explicit PR/post-deploy read-only classification and production-write opt-out; no natural-error or demo-session audit was enabled.
+
 ## Acceptance and verification
 
 - Before reads settle, the student panel shows a designed loading mascot/state and does not show “0”, “no plan”, or “not assessed” as settled values.
