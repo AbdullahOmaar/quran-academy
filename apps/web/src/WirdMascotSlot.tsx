@@ -6,8 +6,8 @@ export type WirdMascotVariant='student'|'teacher'|'loading'|'empty'|'error'|'ach
 
 export function WirdMascot({variant='empty',className=''}:{variant?:WirdMascotVariant;className?:string}){
  const hero=className.includes('wird-role-hero-mascot')
- const size=hero?(variant==='student'?['clamp(124px,10.55vw,152px)','clamp(155px,13.2vw,190px)']:['clamp(84px,7.22vw,104px)','clamp(105px,9.03vw,130px)']):className.includes('learning-state-loading-mascot')?['clamp(38px,3vw,44px)','clamp(48px,3.82vw,55px)']:className.includes('learning-state-error-mascot')?['clamp(36px,2.78vw,40px)','clamp(67px,5.21vw,75px)']:({student:[104,130],teacher:[88,110],loading:['clamp(56px,4.45vw,64px)','clamp(70px,5.56vw,80px)'],empty:['clamp(56px,4.45vw,64px)','clamp(70px,5.56vw,80px)'],error:[60,112],achievement:[88,110]} as const)[variant]
- return <Suspense fallback={<div style={{flexShrink:0,visibility:'hidden',width:size[0],height:size[1],marginBlock:hero?-8:undefined}} aria-hidden="true"/>}>
+ const size=hero?(variant==='student'?'clamp(124px,10.55vw,152px)':'clamp(84px,7.22vw,104px)'):className.includes('learning-state-loading-mascot')?'clamp(38px,3vw,44px)':className.includes('learning-state-error-mascot')?'clamp(36px,2.78vw,40px)':({student:104,teacher:88,loading:64,empty:64,error:60,achievement:88} as const)[variant]
+ return <Suspense fallback={<div style={{flexShrink:0,visibility:'hidden',width:size,aspectRatio:variant==='error'?60/112:4/5,marginBlock:hero?-8:undefined}} aria-hidden="true"/>}>
   <Character variant={variant} className={className}/>
  </Suspense>
 }
