@@ -85,8 +85,22 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
       {insights.focus.length
         ? <div style={{ display: 'grid', gap: 8 }}>
             {insights.focus.map((item, index) => {
-              const category = item.category.replace(/[_-]+/g, ' ').trim()
-              const label = category ? category.charAt(0).toLocaleUpperCase() + category.slice(1) : ar('أخرى','Other')
+              const category = item.category.trim().toLocaleLowerCase().replace(/[_-]+/g, ' ')
+              const categoryLabels: Record<string, string> = {
+                tajweed: ar('تجويد','Tajweed'),
+                makhraj: ar('مخرج الحرف','Articulation point'),
+                articulation: ar('مخرج الحرف','Articulation point'),
+                madd: ar('مد','Madd'),
+                ghunnah: ar('غنة','Ghunnah'),
+                waqf: ar('وقف وابتداء','Stopping and starting'),
+                pronunciation: ar('نطق','Pronunciation'),
+                memorization: ar('حفظ','Memorization'),
+                fluency: ar('طلاقة','Fluency'),
+                other: ar('أخرى','Other'),
+              }
+              const label = categoryLabels[category] || (document.documentElement.lang === 'en'
+                ? category ? category.charAt(0).toLocaleUpperCase() + category.slice(1) : 'Other'
+                : 'أخرى')
               return <article key={item.key} style={{ ...metric, gap: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                   <strong>{ar('نقطة مراجعة ','Review focus ') + (index + 1) + ': ' + label}</strong>
