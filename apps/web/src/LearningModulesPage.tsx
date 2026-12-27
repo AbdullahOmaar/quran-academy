@@ -7,6 +7,7 @@ import LearningLoopPanel from './LearningLoopPanel'
 import { sortTeacherHomework, summarizeTeacherHomework } from './lib/homework-inbox.mjs'
 import WirdEmpty from './WirdEmpty'
 import { WirdMascot } from './WirdMascotSlot'
+import { collectLearningLoadFailures } from './lib/learning-load-state.mjs'
 import {
   academyLocalDateTimeToUtc, generateLearningReport, joinLearningContest, loadLearningAudio, loadLearningAudioCatalogOptions, loadLearningContestEntries,
   loadLearningContests, loadLearningHomework, loadLearningReports, reviewLearningContestEntry,
@@ -73,13 +74,13 @@ export default function LearningModulesPage({user,people,assignedStudentIds,demo
     await waitForAcademyAuthSession()
     const results=await Promise.allSettled([loadLearningContests(),loadLearningContestEntries(),loadLearningAudio(),loadLearningHomework(),loadLearningReports(),loadLearningAudioCatalogOptions()] as const);
     const [contestResult,entryResult,audioResult,homeworkResult,reportResult,optionsResult]=results;
-    const failures:string[]=[];
-    if(contestResult.status==='fulfilled')setContests(contestResult.value);else failures.push('contests');
-    if(entryResult.status==='fulfilled')setEntries(entryResult.value);else failures.push('entries');
-    if(audioResult.status==='fulfilled')setAudio(audioResult.value);else failures.push('audio');
-    if(homeworkResult.status==='fulfilled')setHomework(homeworkResult.value);else failures.push('homework');
-    if(reportResult.status==='fulfilled')setReports(reportResult.value);else failures.push('reports');
-    if(optionsResult.status==='fulfilled')setAudioOptions(optionsResult.value);else failures.push('audio catalog options');
+    const failures=collectLearningLoadFailures(results);
+    if(contestResult.status==='fulfilled')setContests(contestResult.value);
+    if(entryResult.status==='fulfilled')setEntries(entryResult.value);
+    if(audioResult.status==='fulfilled')setAudio(audioResult.value);
+    if(homeworkResult.status==='fulfilled')setHomework(homeworkResult.value);
+    if(reportResult.status==='fulfilled')setReports(reportResult.value);
+    if(optionsResult.status==='fulfilled')setAudioOptions(optionsResult.value);
     if(failures.length)setError(ar('تعذّر تحميل بعض بيانات مسارات التعلّم. البيانات المتاحة ظاهرة؛ أعد المحاولة لتحديث الباقي.','Some learning-path data could not be loaded. Available data is shown; retry to refresh the rest.'));
    }
   }catch{setError(ar('تعذّر تحميل مسارات التعلّم حاليًا. البيانات المحفوظة على هذا الجهاز لم تُستخدم كبديل. حاول مرة أخرى.','Learning paths are currently unavailable. Device-local data was not used as a substitute. Please try again.'))}
