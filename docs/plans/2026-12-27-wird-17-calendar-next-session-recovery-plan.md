@@ -53,7 +53,7 @@ For student and teacher calendars, when the selected date has no class but an ac
 
 ## Validation and acceptance
 
-- Inspect the final diff against current main and confirm only the seven intended paths are changed.
+- Inspect the final diff against current main and confirm only the eight intended paths are changed.
 - Run focused WIRD-17 test and the full `npm run check` plus build.
 - Require validate, GitGuardian, both independent TypeScript builds, and `live-production-qa` to finish SUCCESS on the exact same final PR head. A cancelled, skipped, pending, or stale-head result is not success.
 - Confirm the live-QA run is `UI_UX_ONLY=true`, preview-only, and has no production demo credentials/write opt-in; class/session creation, attendance, assessment, homework, Mushaf sync, postponement and all other owner-controlled writes remain excluded.
