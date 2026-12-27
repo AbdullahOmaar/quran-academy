@@ -536,3 +536,15 @@ test('post-#420 selector-repair merge requires the natural WIRD-14/WIRD-28 post-
   assert.ok(lines.some(line => line.includes('merged_uiux_review_pr=') && line.includes('.head.ref == "' + branch + '"')), 'the selector-repair merge remains in the UI/UX-only resolver');
   assert.ok(lines.some(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true"') && line.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]')), 'the selector-repair branch remains excluded from production writes');
 });
+
+
+test('post-#420 resolver fix runs pre-merge QA read-only on its exact branch', () => {
+  const branch = 'fix/wird-post420-natural-postdeploy-resolution-2026-12-27';
+  const lines = workflow.split(String.fromCharCode(10));
+  const trigger = lines.find(line => line.startsWith('    if: (github.event_name'));
+  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true"'));
+  const classifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+  assert.ok(trigger?.includes(branch), 'the exact resolver-fix branch must trigger live-production-qa');
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'the resolver-fix branch must stay excluded from production writes');
+  assert.ok(classifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'the resolver-fix PR must be classified UI/UX-only and read-only');
+});
