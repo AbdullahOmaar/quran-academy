@@ -16,7 +16,7 @@ test('Learning contest entries are role-scoped and review actions are staff-only
   assert.match(page, /visibleEntries\.map\(entry=>\{/)
   assert.match(page, /reviewAllowed=\(user\.role==='admin'\|\|user\.role==='teacher'\)&&contest\?\.status==='published'/)
   assert.match(page, /className="contest-entry-row"/)
-  assert.match(page, /reviewAllowed&&<details className="form-disclosure"><summary>/)
+  assert.match(page, /reviewAllowed&&<details className="form-disclosure" data-os223-presentation="sheet"><summary>/)
   assert.match(page, /className="contest-entry-heading"/)
   assert.match(page, /className="contest-empty-state"/)
   assert.match(page, /user\.role!=='student'&&entry\.teacherNote/)
@@ -54,7 +54,7 @@ test('Contest and homework reviews use closed-by-default sheets instead of brows
   assert.match(page, /visibleEntries\.map\(entry=>\{/)
   assert.match(page, /reviewAllowed=\(user\.role==='admin'\|\|user\.role==='teacher'\)&&contest\?\.status==='published'/)
   assert.match(page, /className="contest-entry-row"/)
-  assert.match(page, /reviewAllowed&&<details className="form-disclosure"><summary>/)
+  assert.match(page, /reviewAllowed&&<details className="form-disclosure" data-os223-presentation="sheet"><summary>/)
   assert.match(page, /name="score" min="0" max="100"/)
   assert.ok(page.includes('reviewSheetId===item.id&&createPortal'))
   assert.ok(page.includes('data-os223-presentation="sheet"'))
@@ -78,4 +78,15 @@ test('OS-224 review RPC allows only academy admins or assigned teachers after co
   assert.ok(contestLifecycleMigration.includes("revoke select, insert, update, delete on quran_academy.memorization_contest_entries from public, anon, authenticated"))
   assert.ok(contestLifecycleMigration.includes("grant execute on function quran_academy.review_memorization_contest_entry(uuid,numeric,text) to authenticated"))
   assert.match(page, /if\(\(user\.role!=='teacher'&&user\.role!=='admin'\)/)
+})
+
+
+test('Every Learning Modules disclosure uses the existing OS-223 sheet or page presentation', () => {
+  const disclosures = [...page.matchAll(/<details[^>]*className="form-disclosure"[^>]*>/g)].map(([tag]) => tag)
+  assert.ok(disclosures.length >= 10, 'all Learning Modules form and action disclosures remain present')
+  assert.ok(disclosures.every(tag => /data-os223-presentation="(?:sheet|page)"/.test(tag)), 'no Learning Modules disclosure may fall back to an inline form')
+  assert.match(page, /<details className="form-disclosure" data-os223-presentation="page"><summary>\{ar\('إضافة تلاوة','Add recitation'\)\}/, 'the crowded nine-control audio editor uses the full-page presentation')
+  assert.match(page, /<details className="form-disclosure" data-os223-presentation="sheet"><summary>\{ar\('إنشاء مسابقة','Create contest'\)\}/, 'contest creation uses the standard Bottom Sheet')
+  assert.match(page, /<details className="form-disclosure" data-os223-presentation="sheet"><summary>\{ar\('إنشاء تقرير دوري','Generate periodic report'\)\}/, 'report creation uses the standard Bottom Sheet')
+  assert.match(page, /Complete contest'\)\}<\/summary><div className="panel"><p>/, 'contest completion confirmation reuses the standard scrollable sheet panel')
 })

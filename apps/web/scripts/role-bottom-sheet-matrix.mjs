@@ -102,6 +102,16 @@ for(const viewport of viewports){
   await login(page,role);
   for(const route of role.routes){
    await navigateWithinAuthenticatedApp(page,route);
+   if(route.endsWith('/learning')){
+    await page.locator('.learning-module-card').first().waitFor({state:'visible',timeout:15000});
+    await page.waitForFunction(()=>!document.querySelector('.learning-state-loading'),null,{timeout:20000});
+    const learningCards=page.locator('.learning-module-card');
+    for(let index=0;index<await learningCards.count();index++){
+     const collapsed=learningCards.nth(index).locator(':scope > button[aria-expanded="false"]');
+     if(await collapsed.count())await collapsed.click();
+    }
+    await page.waitForFunction(()=>[...document.querySelectorAll('.learning-module-card')].every(card=>card.querySelector(':scope > button')?.getAttribute('aria-expanded')==='true'),null,{timeout:5000});
+   }
    const candidates=await page.locator('details.form-disclosure').evaluateAll(nodes=>nodes.map((node,index)=>{
     const form=node.querySelector(':scope > form,:scope > .panel form');
     const summary=node.querySelector(':scope > summary');
