@@ -1,10 +1,13 @@
 import WirdEmpty from './WirdEmpty'
 import { readLanguage } from './i18n'
+import { formatTime } from './lib/formatters'
+import type { SessionRecord } from './lib/academy-model'
+import { safeSessionText } from './lib/session-utils'
 
-type Props={role:'student'|'teacher';context:'next-class'|'classes'|'calendar'|'postponement'}
+type Props={role:'student'|'teacher';context:'next-class'|'classes'|'calendar'|'postponement';nextSession?:SessionRecord;onSelect?:(date:string)=>void}
 const text=(ar:string,en:string)=>readLanguage()==='en'?en:ar
 
-export default function ScheduleWaitingState({role,context}:Props){
+export default function ScheduleWaitingState({role,context,nextSession,onSelect}:Props){
  const copy={
   'teacher-next-class':[text('بانتظار إسناد الحصة القادمة','Waiting for your next assigned class'),text('ستظهر الحصة هنا عندما تسندها إدارة الأكاديمية. لا يظهر رابط اجتماع قبل وجود حصة حقيقية معتمدة.','Your next class will appear here when the academy assigns it. A meeting link is shown only for a real confirmed class.')],
   'student-next-class':[text('بانتظار تحديد الحصة القادمة','Waiting for your next scheduled class'),text('ستظهر تفاصيل الحصة هنا بعد أن تسجلها إدارة الأكاديمية على حسابك.','Your next class details will appear here once the academy schedules it for your account.')],
@@ -15,5 +18,5 @@ export default function ScheduleWaitingState({role,context}:Props){
  } as const
  const key=context==='next-class'?(role==='teacher'?'teacher-next-class':'student-next-class'):role==='teacher'?'teacher-calendar':context==='classes'?'student-classes':context==='postponement'?'student-postponement':'student-calendar'
  const [title,desc]=copy[key]
- return <div className={'schedule-waiting-state schedule-waiting-state--'+role} data-schedule-waiting-state={context} data-schedule-waiting-role={role}><WirdEmpty title={title} desc={desc}/></div>
+ return <div className={'schedule-waiting-state schedule-waiting-state--'+role} data-schedule-waiting-state={context} data-schedule-waiting-role={role}><WirdEmpty title={nextSession?text('لا توجد حصص في هذا اليوم','No classes on this day'):title} desc={nextSession?text('يمكنك الانتقال إلى أقرب حصة قادمة.','Select the next scheduled class to view its date and time.'):desc}/>{nextSession&&onSelect&&<button type="button" className="plain-link" onClick={()=>onSelect(nextSession.date)}>{safeSessionText(nextSession.title,text('حصة بدون عنوان','Untitled class'))} {nextSession.date} {formatTime(nextSession.time)}</button>}</div>
 }
