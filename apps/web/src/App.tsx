@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense, type ReactNode, type FormEvent, type ChangeEvent, type Dispatch, type SetStateAction } from 'react'
 import { createPortal } from 'react-dom'
+import { createAuthRestoreGate } from './lib/auth-restore-gate.js'
 import { WirdMushafLoader, WirdMushafMark } from './WirdMushafMark'
 import { WirdMascot } from './WirdMascotSlot'
 import WirdRoleHero from './WirdRoleHero'
@@ -1303,9 +1304,11 @@ export default function App(){
  const demoMode=isAcademyDemoMode();
  const [booting,setBooting]=useState(true);
  const [user,setUser]=useState<User|null>(()=>{if(!demoMode)return null;try{return JSON.parse(sessionStorage.getItem('ward-user')||'null')}catch{return null}});
+ const [authRestoreGate]=useState(()=>createAuthRestoreGate());
+ const initialLocalDemoUser=useRef(Boolean(demoMode&&isLocalDemoUser(user))).current;
  const demoUser=Boolean(demoMode&&isLocalDemoUser(user));
  const authScope=demoUser?'demo':authConfigured?(user?.authUserId||user?.id||'anonymous'):demoMode?'demo':'unconfigured';
- useEffect(()=>{if(!authConfigured){const timer=window.setTimeout(()=>setBooting(false),420);return ()=>window.clearTimeout(timer)}let active=true;void restoreAcademySession().then(identity=>{if(active&&identity)setUser({...identity})}).finally(()=>{if(active)setBooting(false)});return ()=>{active=false}},[authConfigured])
+ useEffect(()=>{if(!authConfigured){const timer=window.setTimeout(()=>setBooting(false),420);return ()=>window.clearTimeout(timer)}if(initialLocalDemoUser){setBooting(false);return}let active=true;const restoreTicket=authRestoreGate.begin();void restoreAcademySession().then(identity=>{if(active&&authRestoreGate.isCurrent(restoreTicket)&&identity)setUser({...identity})}).finally(()=>{if(active)setBooting(false)});return ()=>{active=false}},[authConfigured,authRestoreGate,initialLocalDemoUser])
  useEffect(()=>{if(!authConfigured||!user?.authUserId)return;let active=true;const refresh=()=>{void loadAcademyUsername().then(username=>{if(active)setUser(current=>current?{...current,username}:current)}).catch(error=>console.warn('[Wird username] profile load failed',error))};refresh();window.addEventListener('ward-username-updated',refresh);return()=>{active=false;window.removeEventListener('ward-username-updated',refresh)}},[authConfigured,user?.authUserId])
  const [people,setPeople]=useStoredState<AcademyPerson[]>(authConfigured&&!demoUser?`ward-people-auth-${authScope}`:'ward-people-v1',[])
  useEffect(()=>{if(!authConfigured||!user||user.role==='admin')return;setPeople(rows=>rows.some(person=>person.id===user.id||person.authUserId===user.id)?rows:[...rows,{id:user.id,authUserId:user.id,name:user.name,role:user.role==='student'?'طالب':'معلم',email:user.email,active:true}])},[authConfigured,user,setPeople])
@@ -1341,7 +1344,7 @@ export default function App(){
   setInvoices(rows=>{const next=migrate(rows);return next.some((row,i)=>row.studentId!==rows[i].studentId)?next:rows});
   setCertificates(rows=>{const next=migrate(rows);return next.some((row,i)=>row.studentId!==rows[i].studentId)?next:rows});
  },[people,sessions,groups,assessments,postponements,attendance,wirdEntries,invoices,certificates,setSessions,setGroups,setAssessments,setPostponements,setAttendance,setWirdEntries,setInvoices,setCertificates]);
- function login(u:User){setUser(u);if(demoMode&&!u.authUserId)sessionStorage.setItem('ward-user',JSON.stringify(u))}
+ function login(u:User){authRestoreGate.invalidate();setUser(u);if(demoMode&&!u.authUserId)sessionStorage.setItem('ward-user',JSON.stringify(u))}
  async function logout(){const hadAuthUser=Boolean(user?.authUserId);sessionStorage.removeItem('ward-user');if(authConfigured&&hadAuthUser){try{await signOutAcademy()}catch{}}window.location.assign('/login')}
  return <><Suspense fallback={<AcademyLoader visible={true}/> }><Routes><Route path="/" element={<HomePage/>}/><Route path="/login" element={<LoginPage onLogin={login} people={people} authConfigured={authConfigured} demoMode={demoMode}/>}/><Route path="/reset-password" element={<PasswordRecoveryPage authConfigured={authConfigured}/>}/>
  <Route path="/student" element={<RoleRoute key={user?.id||'anonymous'} user={user} role="student" render={authenticatedUser=><AppShell user={authenticatedUser} onLogout={logout} sessions={sessions} academyTimezone={academyTimezone||sessions.find(session=>session.academyTimezone)?.academyTimezone} workspaceState={workspaceLoadState} workspaceError={workspaceLoadError} onRetryWorkspace={()=>setWorkspaceReloadKey(value=>value+1)}><Outlet context={authenticatedUser}/></AppShell>}/>}>
