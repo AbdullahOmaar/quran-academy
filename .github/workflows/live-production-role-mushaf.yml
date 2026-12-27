@@ -148,7 +148,8 @@ jobs:
         run: node scripts/live-production-readiness.mjs
         working-directory: apps/web
         env:
-          CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
+          CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
+          VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}
           VERIFY_LIVE_QUICK_ACCESS: ${{ github.event_name == 'workflow_run' && 'true' || 'false' }}
@@ -478,7 +479,7 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
-      - name: Audit authenticated learning routes at 390px and 1440px (read-only)
+      - name: Audit student learning routes in candidate preview at 390px and 1440px (no live auth)
         id: learning_route_audit
         if: always() && steps.wait_live.outcome == 'success'
         run: node scripts/live-learning-route-focused-audit.mjs
@@ -516,7 +517,7 @@ jobs:
           path: apps/web/artifacts/wird-14-28-natural-live-state-audit/**
           if-no-files-found: warn
           retention-days: 30
-      - name: Prove authenticated 390px end-scroll clearance above bottom navigation
+      - name: Prove 390px bottom-nav end-scroll clearance in candidate preview (no live auth)
         id: bottom_nav_end_scroll
         if: always() && steps.wait_live.outcome == 'success'
         run: node scripts/live-bottom-nav-end-scroll-390.mjs
