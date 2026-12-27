@@ -313,3 +313,16 @@ The post-#381 readback carries an aggregate of 20/6/3, but its item-level notes 
 - الحصيلة الصفّية ثابتة: 20 مثبتة / 7 جزئية / 2 محجوبة. #06/#07/#11 owner-gated؛ #14/#17/#18/#28 جزئية؛ #16/#25 محجوبة. لا ترقية لأي بند.
 - الأرتيفاكتات روابط GitHub Actions مؤقتة وليست Git blobs دائمة؛ تم تسجيل IDs/digests في docs/evidence/post-412-readback-2026-12-27.md مع توضيح مدد الاحتفاظ.
 - لا كتابات/حذف إنتاجية أو جلسات أو أسعار أو تغييرات schema/RLS/secrets أو cleanup. اللاندنج لم تُلمس، و#200 المؤجل لم يُلمس.
+
+## ملحق ما بعد PR #416 — 2026-12-27 (تثبيت 20/7/2 دون ترقية)
+
+- PR #416 دُمج بعد SUCCESS للفحوص الخمسة على الرأس الدقيق `27b70613224073a851dc82808f03b538d8a3a336`: validate، GitGuardian، build×2، live-production-qa. merge/main/deployed SHA هو `19976a2dfd1f34b7aed9b90301cab386626305bf`.
+- ديبلوي Cloudflare وpost-deploy live-filled-demo وlive-production role/Mushaf كلها SUCCESS؛ أرتيفاكت [17953973255](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52055474907/artifacts/17953973255) يثبت expectedSha=deployedSha، `/version.json` وbundle HTTP 200، Home/Login عند 390/1440، ومصفوفة الأدوار المصادقة عند المقاسين بلا runtime errors.
+- Home/Login PNGs عند 390 و1440 فُحصت بصريًا. لا overflow أفقي ولا raw backend error. الهوم العامة تعرض رسمة كتاب ثابتة ولا تعرض الماسكوت المتحرك؛ لم تتغير ملفات الهوم العامة.
+- Bottom Sheets: PASS في مصفوفة الأدوار؛ عند 390 يبقى bottom navigation ظاهرًا والتمرير داخل الشيت. النماذج المزدحمة تبقى صفحات مستقلة.
+- الباقات المدارة من الأدمن قُرئت حيًا عند 390/1440: 8/$40، 12/$55، 16/$70 USD. محرر الأدمن جرى تحميل قيمه ومعاينة مسودة محلية دون save؛ writeRequests=[]، ولا تغيير سعر/باقة/اشتراك.
+- تدقيق مسارات التعلم الحي: ست لقطات مصادقة (student/teacher/admin × 390/1440)، لا أخطاء runtime ولا طلبات mutation؛ loading لم يكن ظاهرًا أثناء الالتقاط، وحالات empty الطبيعية ظهرت. Natural backend error لم يُرصد. مصفوفة error المحلية fixture لا تُحسب خطأ إنتاجيًا طبيعيًا؛ لا injection ولا response interception في الإنتاج.
+- مقارنة نُسك [17954074664](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52055474907/artifacts/17954074664) أربع صور اتجاهية (student/teacher × light/dark) من مواد Apple App Store/Google Play الرسمية فقط. ليست raw in-app screenshots؛ لذلك `parityStatus=not_signed_off`. #06/#07 يظلان owner-gated، ولا تُخترع tokens أو كثافة بطاقات.
+- #11 يظل PARTIAL بانتظار بيئة اختبار غير إنتاجية قابلة للكتابة. #14/#28 يظلان PARTIAL لأن الخطأ الخلفي الطبيعي غير مرصود؛ لا تُرقّى الحالة بسبب fixture محلي. #17/#18 يظلان PARTIAL دون جلسات مالك حقيقية وإذن صريح. #16/#25 يظلان BLOCKED.
+- **الحصيلة ثابتة: 20 مثبتة / 7 جزئية / 2 محجوبة.** لا ترقية لأي بند. لا production writes/deletes، لا جلسات جديدة، لا تغييرات أسعار أو schema/RLS/secrets، ولا cleanup. #200 المؤجل لم يُلمس.
+- تفاصيل SHA والـruns والحدود في `docs/evidence/post-416-readback-2026-12-27.md`.
