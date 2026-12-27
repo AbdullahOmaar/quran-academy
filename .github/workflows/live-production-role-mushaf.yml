@@ -48,7 +48,8 @@ jobs:
             if [ "$PR_HEAD_REF" = "qa/wird-14-28-natural-live-state-audit-2026-12-25" ] || [ "$PR_HEAD_REF" = "qa/wird-14-28-route-and-mascot-matrix-2026-12-25" ]; then wird14_28_natural=true; fi
             if [ "$PR_HEAD_REF" = "qa/wird-natural-states-role-matrix-2026-12-26" ]; then wird14_28_natural=true; fi
             if [ "$PR_HEAD_REF" = "docs/post392-evidence-closeout-2026-12-26" ] || [ "$PR_HEAD_REF" = "docs/post393-live-evidence-closeout-2026-12-26" ] || [ "$PR_HEAD_REF" = "docs/post394-live-evidence-closeout-2026-12-26" ] || [ "$PR_HEAD_REF" = "qa/wird-10-14-28-post407-readonly-batch-2026-12-27" ] || [ "$PR_HEAD_REF" = "qa/wird-14-28-natural-post410-live-audit-2026-12-27" ] || [ "$PR_HEAD_REF" = "qa/wird-14-28-natural-post413-live-audit-2026-12-27" ] || [ "$PR_HEAD_REF" = "qa/wird-14-17-18-28-post414-readonly-audit-2026-12-27" ] || [ "$PR_HEAD_REF" = "qa/wird-14-28-natural-post418-live-audit-2026-12-27" ]; then wird14_28_natural=true; fi
-            if [ "$PR_HEAD_REF" = "qa/wird-demo-journey-and-evidence-closeout-2026-12-25" ] || [ "$PR_HEAD_REF" = "fix/wird-10-quick-role-session-restore-guard-2026-12-27" ]; then wird_quick_access=true; fi
+            if [ "$PR_HEAD_REF" = "qa/wird-demo-journey-and-evidence-closeout-2026-12-25" ]; then wird_quick_access=true; fi
+            if [ "$PR_HEAD_REF" = "fix/wird-10-quick-role-session-restore-guard-2026-12-27" ]; then wird_quick_access=true; fi
             if [ "$PR_HEAD_REF" = "qa/wird-natural-states-role-matrix-2026-12-26" ]; then wird_quick_access=true; fi
             if [ "$PR_HEAD_REF" = "docs/post392-evidence-closeout-2026-12-26" ] || [ "$PR_HEAD_REF" = "docs/post393-live-evidence-closeout-2026-12-26" ] || [ "$PR_HEAD_REF" = "docs/post394-live-evidence-closeout-2026-12-26" ]; then wird_quick_access=true; fi
             if [ "$PR_HEAD_REF" = "feat/wird-mascot-home-layered-motion-2026-12-25" ]; then wird_mascot_internal=true; fi
