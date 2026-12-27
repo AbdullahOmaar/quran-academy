@@ -348,6 +348,10 @@ test('post-deploy public verification never logs in or injects a demo session', 
     'the branch cannot opt into production writes');
   assert.ok(workflow.includes("VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}"),
     'role visuals use local candidate-preview demo fixtures only');
+  assert.ok(workflow.includes("VITE_ACADEMY_DEMO_MODE: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}"),
+    'demo mode is enabled only in the isolated candidate preview');
+  assert.ok(workflow.includes("VITE_ACADEMY_DEMO_ACCESS: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}"),
+    'quick access fixtures are not enabled on production');
   assert.equal((workflow.match(/LIVE_VISUAL_BASE_URL: https:\/\/wirdacademy\.pages\.dev/g) || []).length, 2,
     'only public readiness and public plans may use the production origin; authenticated browser journeys stay on preview');
   assert.ok(workflow.includes(`github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'`) && workflow.includes('nusuk_theme_matrix'),
