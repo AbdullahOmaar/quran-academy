@@ -137,6 +137,8 @@ for(const viewport of viewports){
      const sr=el.querySelector(':scope > summary')?.getBoundingClientRect();
      const fr=form?.getBoundingClientRect(),rr=el.getBoundingClientRect(),ur=surface?.getBoundingClientRect();
      const nav=document.querySelector('.mobile-bottom-nav'),nr=nav?.getBoundingClientRect();
+      const navRectAtScroll=(()=>{if(!surface||!nav)return null;const prior=surface.scrollTop;surface.scrollTop=surface.scrollHeight;const rect=nav.getBoundingClientRect();const value={top:rect.top,bottom:rect.bottom};surface.scrollTop=prior;return value;})();
+      const navPointInfo=(()=>{if(!nav||!nr)return null;const x=Math.min(innerWidth-1,Math.max(0,nr.left+nr.width/2)),y=Math.min(innerHeight-1,Math.max(0,nr.top+Math.min(12,nr.height/2)));const hit=document.elementFromPoint(x,y);return {x,y,hitTag:hit?.tagName||null,hitClass:String(hit?.className||'').slice(0,120),insideNav:Boolean(hit&&nav.contains(hit))};})();
      const cs=surface?getComputedStyle(surface):null,controls=form?.querySelectorAll('input:not([type="hidden"]),select,textarea,button[type="submit"]').length||0;
      return {presentation:el.dataset.os223Presentation,expectedPresentation:form?.dataset.os223ForceSheet==='true'?'sheet':controls>=7?'page':'sheet',controls,
       overlay:{left:rr.left,right:rr.right,top:rr.top,bottom:rr.bottom,width:rr.width,height:rr.height},
@@ -144,6 +146,7 @@ for(const viewport of viewports){
       form:fr?{left:fr.left,right:fr.right,top:fr.top,bottom:fr.bottom,width:fr.width,height:fr.height}:null,
       scrollSurface:ur?{left:ur.left,right:ur.right,top:ur.top,bottom:ur.bottom,width:ur.width,height:ur.height,scrollHeight:surface.scrollHeight,clientHeight:surface.clientHeight,overflowY:cs.overflowY,maxHeight:cs.maxHeight}:null,
       nav:nr?{visible:getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden',top:nr.top,bottom:nr.bottom}:null,
+       navRectAtScroll,navPointInfo,
       routeTransform:getComputedStyle(el.closest('.route-transition')||document.body).transform,viewport:{width:innerWidth,height:innerHeight}};
     });
     if(metrics.presentation!==metrics.expectedPresentation)throw new Error(role.key+' '+route+' '+candidate.title+' presentation mismatch: '+JSON.stringify(metrics));
