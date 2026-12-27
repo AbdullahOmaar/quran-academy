@@ -526,3 +526,13 @@ test('post-#419 selector repair runs read-only live QA on its exact branch', () 
   assert.ok(classifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'selector-fix PR must be UI/UX-only and read-only');
   assert.ok(resolver?.includes('.head.ref == "' + branch + '"'), 'merged selector-fix PR must be resolved as UI/UX-only after deploy');
 });
+
+
+test('post-#420 selector-repair merge requires the natural WIRD-14/WIRD-28 post-deploy audit', () => {
+  const branch = 'fix/wird-post418-postdeploy-natural-audit-selector-2026-12-27';
+  const lines = workflow.split(String.fromCharCode(10));
+  assert.ok(lines.some(line => line.trim() === 'if [ "$merged_pr_head_ref" = "' + branch + '" ]; then wird14_28_natural=true; fi'), 'the selector-repair merge must enable the existing natural audit');
+  assert.ok(lines.some(line => line.includes('post-#420 selector-repair batch') && line.includes('[ "$wird14_28_natural" != "true" ]')), 'the post-#420 natural audit must fail closed when not enabled');
+  assert.ok(lines.some(line => line.includes('merged_uiux_review_pr=') && line.includes('.head.ref == "' + branch + '"')), 'the selector-repair merge remains in the UI/UX-only resolver');
+  assert.ok(lines.some(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true"') && line.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]')), 'the selector-repair branch remains excluded from production writes');
+});
