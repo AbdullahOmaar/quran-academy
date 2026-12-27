@@ -3,6 +3,7 @@ import { useLanguage } from './i18n'
 import { academyDateKey } from './lib/timezone'
 import { deriveStudentLearningInsights } from './lib/student-learning-insights'
 import StudentMonthlyRecapCard from './StudentMonthlyRecapCard'
+import WirdEmpty from './WirdEmpty'
 import type { LearningAssessment, LearningAssessmentError, LearningPlanDay, StudentLearningPlan } from './lib/sync'
 
 type Props = {
@@ -32,7 +33,7 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
       return null
     }
   }, [studentId, plans, days, assessments, errors, academyTimezone])
-  if (!insights) return <section style={panel} role="status"><h3 style={{ margin: 0 }}>{ar('ملخص رحلتك','Your learning summary')}</h3><p style={muted}>{ar('جارٍ انتظار توقيت الأكاديمية لعرض الورد وسلسلة الإنجاز بأمان.','Waiting for the academy timezone before showing your Wird and streak.')}</p></section>
+  if (!insights) return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}><h3 style={{ margin: 0 }}>{ar('ملخص رحلتك','Your learning summary')}</h3><WirdEmpty title={ar('بانتظار توقيت الأكاديمية','Waiting for academy time')} desc={ar('سيظهر وردك وسلسلة إنجازك بعد توافر توقيت الأكاديمية المعتمد.','Your Wird and streak will appear when the academy timezone is available.')} /></section>
   const unit = ({ ayah: ar('آية','ayahs'), page: ar('صفحة','pages'), juz: ar('جزء','juz'), minute: ar('دقيقة','minutes') } as Record<string,string>)[insights.today.unit] || ar('وحدة','units')
   const numberLabel = (value: number) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-US' : 'ar-EG', { maximumFractionDigits: 1 }).format(value)
   return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}>
@@ -120,15 +121,13 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
               </article>
             })}
           </div>
-        : <p style={{ ...muted, border: '1px dashed var(--line)', borderRadius: 12, padding: 12 }}>
-            {ar('لا توجد أخطاء متكررة مثبتة في تقييماتك حتى الآن. ستظهر هنا نقاط التركيز عندما يرصد المعلم تكرارًا يستحق المراجعة.','No repeated patterns have been established in your assessments yet. Focus points will appear when your teacher records a pattern worth reviewing.')}
-          </p>}
+        : <WirdEmpty title={ar('لا توجد نقاط تركيز بعد','No focus points yet')} desc={ar('ستظهر هنا المواضع التي يتكرر رصدها في تقييمات معلمك، مع توجيه المراجعة عند توفره.','Repeated passages from your teacher’s assessments and review guidance will appear here when established.')} />}
     </div>
     <div style={{ display: 'grid', gap: 8 }}>
       <h4 style={{ margin: 0 }}>{ar('شهرك في وِرد','Your month with Wird')}</h4>
       {insights.month.hasActivity
         ? <StudentMonthlyRecapCard monthKey={insights.month.monthKey} completedDays={insights.month.completedDays} completedAmount={insights.month.completedAmount} unit={unit} assessments={insights.month.assessments} averageScore={insights.month.averageScore}/>
-        : <p style={muted}>{ar('لا توجد سجلات كافية لهذا الشهر لإنشاء ملخص صادق بعد.','There are not enough saved records this month to create an accurate recap yet.')}</p>}
+        : <WirdEmpty title={ar('ملخص الشهر لم يكتمل بعد','Your monthly recap is not ready yet')} desc={ar('سيظهر الملخص عندما تتوفر سجلات ورد أو تقييمات كافية لهذا الشهر.','Your recap will appear when enough Wird or assessment records are available for this month.')} />}
     </div>
   </section>
 }

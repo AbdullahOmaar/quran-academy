@@ -75,13 +75,41 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
   setProblem('')
   try{
    if(demo){const data=readDemoLearning();const allowedIds=user.role==='student'?[user.id]:user.role==='teacher'?assignedStudentIds:null;const visiblePlans=data.plans.filter((item:StudentLearningPlan)=>!allowedIds||allowedIds.includes(item.studentId));const visiblePlanIds=new Set(visiblePlans.map((item:StudentLearningPlan)=>item.id));setPlans(visiblePlans);setDays(data.days.filter((item:LearningPlanDay)=>visiblePlanIds.has(item.planId)));setAssessments(data.assessments.filter((item:LearningAssessment)=>!allowedIds||allowedIds.includes(item.studentId)));setErrors(data.errors.filter((item:LearningAssessmentError)=>{const assessment=data.assessments.find((row:LearningAssessment)=>row.id===item.assessmentId);return !allowedIds||Boolean(assessment&&allowedIds.includes(assessment.studentId))}));setSessions(data.sessions.filter((item:LearningSessionSummary)=>!allowedIds||allowedIds.includes(item.studentId)));setSessionOptions(data.sessionOptions.filter((item:LearningSessionSummary)=>!allowedIds||allowedIds.includes(item.studentId)));setProgress(data.progress.filter((item:HalaqaLearningProgress)=>!allowedIds||allowedIds.includes(item.studentId)));if(!selectedSession&&data.sessions[0])setSelectedSession(data.sessions[0].id);if(!selectedPlan&&visiblePlans[0])setSelectedPlan(visiblePlans[0].id);if(!selectedAssessment&&data.assessments[0])setSelectedAssessment(data.assessments[0].id);if(!studentId&&students[0])setStudentId(students[0].id);if(!teacherId&&teachers[0])setTeacherId(teachers[0].id);setAcademyDefault({amount:5,unit:'ayah'});setDefaultAmount('5');setDefaultUnit('ayah');return}
-   const [p,a,e,sessionRows,optionRows,progressRows]=await Promise.all([loadStudentLearningPlans(user.role==='student'?user.id:undefined),loadLearningAssessments(user.role==='student'?user.id:undefined),loadLearningAssessmentErrors(user.role==='student'?user.id:undefined),loadLearningSessions(),loadLearningSessionOptions(),loadHalaqaLearningProgress()])
-   setPlans(p);setAssessments(a);setErrors(e);setSessions(sessionRows);setSessionOptions(optionRows);setProgress(progressRows)
-   if(!selectedSession&&sessionRows[0])setSelectedSession(sessionRows[0].id)
-   if(user.role==='admin'){const d=await loadAcademyDailyGoalDefault();setAcademyDefault(d);setDefaultAmount(d.amount===null?'':String(d.amount));setDefaultUnit(d.unit||'ayah');if(!amount&&d.amount!==null)setAmount(String(d.amount))}
-   if(!selectedPlan&&p[0])setSelectedPlan(p[0].id)
+   const results=await Promise.allSettled([
+    loadStudentLearningPlans(user.role==='student'?user.id:undefined),
+    loadLearningAssessments(user.role==='student'?user.id:undefined),
+    loadLearningAssessmentErrors(user.role==='student'?user.id:undefined),
+    loadLearningSessions(),
+    loadLearningSessionOptions(),
+    loadHalaqaLearningProgress(),
+   ] as const)
+   const failures:string[]=[]
+   const [plansResult,assessmentsResult,errorsResult,sessionsResult,optionsResult,progressResult]=results
+   if(plansResult.status==='fulfilled'){
+    const p=plansResult.value;setPlans(p)
+    if(!selectedPlan&&p[0])setSelectedPlan(p[0].id)
+   }else failures.push(ar('خطة الحفظ والمراجعة','memorization plan'))
+   if(assessmentsResult.status==='fulfilled')setAssessments(assessmentsResult.value)
+   else failures.push(ar('التقييمات','assessments'))
+   if(errorsResult.status==='fulfilled')setErrors(errorsResult.value)
+   else failures.push(ar('سجل أخطاء التسميع','recitation error log'))
+   if(sessionsResult.status==='fulfilled'){
+    const rows=sessionsResult.value;setSessions(rows)
+    if(!selectedSession&&rows[0])setSelectedSession(rows[0].id)
+   }else failures.push(ar('الحصص','lessons'))
+   if(optionsResult.status==='fulfilled')setSessionOptions(optionsResult.value)
+   else failures.push(ar('خيارات الحصص','lesson options'))
+   if(progressResult.status==='fulfilled')setProgress(progressResult.value)
+   else failures.push(ar('إنجاز الحلقة','halaqa progress'))
+   if(user.role==='admin'){
+    try{const d=await loadAcademyDailyGoalDefault();setAcademyDefault(d);setDefaultAmount(d.amount===null?'':String(d.amount));setDefaultUnit(d.unit||'ayah');if(!amount&&d.amount!==null)setAmount(String(d.amount))}
+    catch{failures.push(ar('إعداد الورد الافتراضي','default daily Wird setting'))}
+   }
    if(!studentId&&students[0])setStudentId(students[0].id)
    if(!teacherId&&teachers[0])setTeacherId(teachers[0].id)
+   setProblem(failures.length
+    ? ar('تعذر تحميل بعض البيانات: '+failures.join('، ')+'. تظل الأقسام التي تم تحميلها متاحة؛ أعد المحاولة لتحديث الباقي.','Some learning data could not be loaded: '+failures.join(', ')+'. Successfully loaded sections remain available; retry to refresh the rest.')
+    : '')
   }catch{setProblem(ar('تعذر تحميل مسارات التعلّم حاليًا. حاول لاحقًا.','Learning plans are temporarily unavailable. Please try again later.'))}
  }
  useEffect(()=>{void refresh()},[user.id,demo])

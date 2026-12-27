@@ -12,6 +12,9 @@ assert.ok(panel.includes('saveAcademyDailyGoalDefault') && panel.includes('defau
 assert.ok(panel.includes('dailyTargetAmount') && panel.includes('plannedAmount') && panel.includes('completedAmount'), 'plans track planned and actual progress separately');
 assert.ok(panel.includes("status:'rescheduled'") || panel.includes("'rescheduled'"), 'late work can be rescheduled without punitive status styling');
 assert.ok(panel.includes('createLearningAssessmentError') && panel.includes('studentFeedback') && panel.includes('privateNote'), 'recitation errors have learner-safe feedback and separate private teacher notes');
+assert.ok(panel.includes('Promise.allSettled(['), 'independent learning sources settle without one rejection hiding successful sections');
+assert.ok(panel.includes("plansResult.status==='fulfilled'" ) && panel.includes("assessmentsResult.status==='fulfilled'" ) && panel.includes("errorsResult.status==='fulfilled'" ), 'each independent learning dataset updates only when its own request succeeds');
+assert.ok(panel.includes('Successfully loaded sections remain available') && panel.includes('تظل الأقسام التي تم تحميلها متاحة'), 'partial failures preserve loaded data and offer safe retry copy');
 assert.ok(schema.includes('assessment_error_private_notes') && schema.includes('wird_error_private_notes_staff_read'), 'private teacher notes have staff-only RLS');
 assert.ok(schema.includes('word_reference is null'), 'word-level error references remain disabled pending approved corpus');
 assert.ok(panel.includes('broadcastAcademyQuranPosition') && panel.includes('loadMushafPositionCheckpoint') && panel.includes('saveMushafPositionCheckpoint'), 'coordinate position sync supports persistence and reconnect recovery');
