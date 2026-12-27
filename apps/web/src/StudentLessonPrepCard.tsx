@@ -23,34 +23,53 @@ export default function StudentLessonPrepCard({ studentId, session }: Props) {
   const sessionDate = new Date(session.date + 'T12:00:00').toLocaleDateString(readLanguage() === 'en' ? 'en-US' : 'ar-EG', { day: 'numeric', month: 'long' })
   const [homework, setHomework] = useState<LearningHomework | null>(null)
   const [focus, setFocus] = useState<FocusItem[]>([])
-  const [dataState, setDataState] = useState<'loading' | 'ready' | 'unavailable'>('loading')
+  const [homeworkDataState, setHomeworkDataState] = useState<'loading' | 'ready' | 'unavailable'>('loading')
+  const [focusDataState, setFocusDataState] = useState<'loading' | 'ready' | 'unavailable'>('loading')
+  const [reloadToken, setReloadToken] = useState(0)
   useEffect(() => {
     let active = true
     if (!studentId || !isAcademyAuthConfigured()) {
       setHomework(null)
       setFocus([])
-      setDataState('unavailable')
+      setHomeworkDataState('unavailable')
+      setFocusDataState('unavailable')
       return () => { active = false }
     }
-    setDataState('loading')
-    Promise.all([
+    setHomeworkDataState('loading')
+    setFocusDataState('loading')
+    Promise.allSettled([
       loadLearningHomework(studentId),
       loadLearningAssessments(studentId),
       loadLearningAssessmentErrors(studentId),
-    ]).then(([homeworkRows, assessments, errors]) => {
+    ]).then(([homeworkResult, assessmentsResult, errorsResult]) => {
       if (!active) return
-      setHomework(selectStudentLessonHomework(homeworkRows, studentId))
-      setFocus(deriveStudentRecurringFocus({ studentId, assessments, errors }))
-      setDataState('ready')
-    }).catch(() => {
-      if (active) {
+      try {
+        if (homeworkResult.status === 'fulfilled') {
+          setHomework(selectStudentLessonHomework(homeworkResult.value, studentId))
+          setHomeworkDataState('ready')
+        } else {
+          setHomework(null)
+          setHomeworkDataState('unavailable')
+        }
+      } catch {
         setHomework(null)
+        setHomeworkDataState('unavailable')
+      }
+      try {
+        if (assessmentsResult.status === 'fulfilled' && errorsResult.status === 'fulfilled') {
+          setFocus(deriveStudentRecurringFocus({ studentId, assessments: assessmentsResult.value, errors: errorsResult.value }))
+          setFocusDataState('ready')
+        } else {
+          setFocus([])
+          setFocusDataState('unavailable')
+        }
+      } catch {
         setFocus([])
-        setDataState('unavailable')
+        setFocusDataState('unavailable')
       }
     })
     return () => { active = false }
-  }, [studentId])
+  }, [studentId, reloadToken])
   const homeworkState = homework ? homeworkLifecycleState(homework) : ''
   const homeworkReviewFeedback = homework ? latestStudentVisibleFeedback(homework) : ''
   const homeworkStateLabel = (state: string) => ({
@@ -82,20 +101,20 @@ export default function StudentLessonPrepCard({ studentId, session }: Props) {
     </div>
     <div style={inset}>
       <b>{ar('الواجب المطلوب', 'Assigned homework')}</b>
-      {dataState === 'loading'
+      {homeworkDataState === 'loading'
         ? <p style={muted} role="status">{ar('جارٍ تحميل الواجب المسجل لك…', 'Loading your assigned homework…')}</p>
-        : dataState === 'unavailable'
-          ? <p style={muted} role="status">{ar('الواجبات قريبًا؛ تعذر تحميلها الآن.', 'Homework details are coming soon; they are unavailable right now.')}</p>
+        : homeworkDataState === 'unavailable'
+          ? <div style={{ display: 'grid', gap: 8 }}><p style={muted} role="status">{ar('الواجبات قريبًا؛ تعذر تحميلها الآن.', 'Homework details are coming soon; they are unavailable right now.')}</p><button type="button" className="plain-link" onClick={() => setReloadToken(value => value + 1)}>{ar('إعادة المحاولة','Retry')}</button></div>
           : homework
             ? <><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}><strong>{homework.title}</strong><span className="status">{homeworkStateLabel(homeworkState)}</span></div>{homework.instructions && <p style={{ margin: 0, lineHeight: 1.8 }}>{homework.instructions}</p>}<small style={muted}>{ar('موعد التسليم: ', 'Due: ')}{academyDateTimeLabel(homework.dueAt, homework.academyTimezone, readLanguage())}</small>{homeworkReviewFeedback && <div style={{ display: 'grid', gap: 4, padding: 10, borderRadius: 10, background: 'var(--surface-soft,#f5f7f3)' }}><b>{ar('آخر ملاحظة من المعلم', 'Latest teacher feedback')}</b><p style={{ margin: 0, lineHeight: 1.8 }}>{homeworkReviewFeedback}</p></div>}<Link to={`/student/learning?assignment=${encodeURIComponent(homework.id)}`} className="session-control-btn">{ar('افتح الواجب المحدد', 'Open this assignment')}</Link></>
             : <p style={muted}>{ar('لا يوجد واجب قادم مسجل حتى الآن.', 'No upcoming homework has been assigned yet.')}</p>}
     </div>
     <div style={{ display: 'grid', gap: 8 }}>
       <b>{ar('نقطتان للمراجعة', 'Two things to review')}</b>
-      {dataState === 'loading'
+      {focusDataState === 'loading'
         ? <p style={muted} role="status">{ar('جارٍ تجهيز نقاط المراجعة من تقييمات معلمك…', 'Loading review priorities from your teacher assessments…')}</p>
-        : dataState === 'unavailable'
-          ? <p style={muted} role="status">{ar('نقاط المراجعة قريبًا؛ تعذر تحميلها الآن.', 'Review priorities are coming soon; they are unavailable right now.')}</p>
+        : focusDataState === 'unavailable'
+          ? <div style={{ display: 'grid', gap: 8 }}><p style={muted} role="status">{ar('نقاط المراجعة قريبًا؛ تعذر تحميلها الآن.', 'Review priorities are coming soon; they are unavailable right now.')}</p><button type="button" className="plain-link" onClick={() => setReloadToken(value => value + 1)}>{ar('إعادة المحاولة','Retry')}</button></div>
           : focus.length
             ? focus.map((item, index) => <article key={item.key} style={{ display: 'grid', gap: 6, paddingTop: 8, borderTop: '1px solid var(--line)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
