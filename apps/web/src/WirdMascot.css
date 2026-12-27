@@ -18,6 +18,9 @@ body[data-theme="dark"] .wird-role-hero{background:linear-gradient(105deg,#202b2
 body[data-theme="dark"] .wird-role-hero-copy strong{color:#e5eee8}
 body[data-theme="dark"] .wird-role-hero-copy span{color:#a7b9af}
 .empty .wird-mascot{display:block;margin:0 auto 8px}
+.empty .wird-mascot--empty{isolation:isolate;mix-blend-mode:normal;visibility:visible;opacity:1}
+.empty .wird-mascot--empty .wird-mascot-layered,.empty .wird-mascot--empty .wird-mascot-layered svg{display:block;visibility:visible;opacity:1}
+.empty .wird-mascot--empty .wird-mascot-layered .wird-mascot-layer{mix-blend-mode:normal}
 .workspace-state .wird-mascot{margin-inline:auto}
 .learning-state-loading,.learning-state-error{display:flex;align-items:center;gap:12px;min-width:0}
 .learning-state-loading{padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--paper,#fffefa)}
