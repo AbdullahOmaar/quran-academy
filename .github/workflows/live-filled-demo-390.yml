@@ -42,13 +42,20 @@ jobs:
           VITE_ACADEMY_DEMO_MODE: 'true'
           VITE_ACADEMY_DEMO_ACCESS: 'true'
           VITE_ACADEMY_QUICK_ACCESS: 'true'
-      - name: Verify deployed public homepage and admin Bottom Sheet at 390px
+      - name: Verify deployed public homepage, public assessment Bottom Sheet and login at 390px
         run: node scripts/live-home-390.mjs
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           LIVE_EXPECTED_COMMIT: ${{ github.event.workflow_run.head_sha }}
-          LIVE_VERIFY_ADMIN_SHEET: 'true'
+          LIVE_VERIFY_PUBLIC_ASSESSMENT_SHEET: 'true'
+      - name: Verify exact deployed version.json, public home and login at 390px and 1440px
+        run: node scripts/live-production-readiness.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
+          VERIFY_LIVE_QUICK_ACCESS: 'false'
       - name: Compare live production bundle with the exact deployed commit
         run: node scripts/verify-live-bundle.mjs
         working-directory: apps/web
@@ -60,123 +67,28 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
-      - name: Check owner-managed demo secret availability without exposing values
-        id: demo-secrets
-        run: node scripts/live-demo-secrets-preflight.mjs
-        working-directory: apps/web
-        env:
-          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
-      - name: Verify authenticated G3 desktop English student, teacher and admin role matrix
-        if: steps.demo-secrets.outputs.available == 'true'
-        run: node scripts/live-g3-desktop-english.mjs
-        working-directory: apps/web
-        env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
-          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
-      - name: Record authenticated G3 desktop owner-secret blocker
-        if: steps.demo-secrets.outputs.available != 'true'
+      - name: Record authenticated production evidence as owner-blocked without logging in
         run: |
-          mkdir -p apps/web/artifacts/g3-live-desktop-english
-          cat > apps/web/artifacts/g3-live-desktop-english/summary.json <<'JSON'
-          {
-            "status": "blocked_missing_owner_managed_credentials",
-            "origin": "https://wirdacademy.pages.dev",
-            "viewport": 1440,
-            "requiredSecrets": [
-              "LIVE_DEMO_STUDENT_EMAIL",
-              "LIVE_DEMO_STUDENT_PASSWORD",
-              "LIVE_DEMO_TEACHER_EMAIL",
-              "LIVE_DEMO_TEACHER_PASSWORD",
-              "LIVE_DEMO_ADMIN_EMAIL",
-              "LIVE_DEMO_ADMIN_PASSWORD"
-            ],
-            "note": "The public desktop homepage is verified separately. Authenticated role routes were not opened because owner-managed credentials are unavailable; no demo/localStorage login or account mutation was attempted."
-          }
-          JSON
-      - name: Verify authenticated student, teacher and admin demo at 390px
-        if: steps.demo-secrets.outputs.available == 'true'
-        run: node scripts/live-filled-demo-390.mjs
-        working-directory: apps/web
-        env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
-          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
-      - name: Check student/teacher owner-managed Mushaf credentials
-        id: mushaf-secrets
-        run: node scripts/live-mushaf-secrets-preflight.mjs
-        working-directory: apps/web
-        env:
-          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}
-      - name: Verify live Quran.ws Hafs page and teacher-to-student word sync at 390px
-        if: steps.mushaf-secrets.outputs.available == 'true'
-        run: node scripts/live-mushaf-390.mjs
-        working-directory: apps/web
-        env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
-          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}
-      - name: Record authenticated Quran.ws Mushaf owner-secret blocker
-        if: steps.mushaf-secrets.outputs.available != 'true'
-        run: |
-          mkdir -p apps/web/artifacts/live-mushaf-390
+          mkdir -p apps/web/artifacts/live-filled-demo-390 apps/web/artifacts/live-mushaf-390 apps/web/artifacts/live-postponement-390 apps/web/artifacts/g3-live-desktop-english
           node --input-type=module <<'NODE'
           import fs from 'node:fs'
-          const required = ['LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD', 'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD', 'LIVE_DEMO_MUSHAF_SESSION_ID']
-          const missing = required.filter(name => !process.env[name]?.trim())
-          if (!missing.length) throw new Error('Mushaf preflight reported missing credentials, but all required values appear present.')
           const proof = {
-            status: 'blocked_missing_owner_managed_credentials',
+            status: 'not_run_owner_policy_no_production_authentication',
             origin: 'https://wirdacademy.pages.dev',
-            viewport: 390,
-            required,
-            missing,
-            persistedAfterReload: false,
-            evidence: 'not_available_without_owner_managed_credentials',
-            note: 'Authenticated Quran.ws teacher/student screenshots and same-word server restore were not run. No demo/localStorage login, account creation, or account mutation was attempted.'
+            authenticatedRoleMatrix: 'BLOCKED-OWNER',
+            adminBottomSheet: 'BLOCKED-OWNER',
+            mushafTwoAccountSync: 'BLOCKED-OWNER',
+            postponementLifecycle: 'BLOCKED-OWNER',
+            productionWrites: 0,
+            productionDeletes: 0,
+            demoSessionsCreated: 0,
+            note: 'Post-deploy checks are public read-only only. No login, quick-access click, session injection, demo credentials, session IDs, account mutation, or production write was attempted.'
           }
-          fs.writeFileSync('apps/web/artifacts/live-mushaf-390/summary.json', JSON.stringify(proof, null, 2))
-          console.log('OWNER BLOCKER — authenticated Quran.ws proof unavailable; missing owner-managed secrets: ' + missing.join(', '))
+          for (const dir of ['live-filled-demo-390', 'live-mushaf-390', 'live-postponement-390', 'g3-live-desktop-english']) {
+            fs.writeFileSync('apps/web/artifacts/' + dir + '/summary.json', JSON.stringify({ ...proof, artifact: dir }, null, 2) + '\n')
+          }
+          console.log('OWNER BLOCKERS recorded; production authentication and mutation paths were not run.')
           NODE
-        env:
-          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_MUSHAF_SESSION_ID: ${{ secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}
-      - name: Verify live student-to-admin atomic postponement, idempotency and reload at 390px
-        if: always()
-        env:
-          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
-          LIVE_DEMO_STUDENT_EMAIL: ${{ secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ secrets.LIVE_DEMO_ADMIN_PASSWORD }}
-          LIVE_DEMO_POSTPONEMENT_SESSION_ID: ${{ secrets.LIVE_DEMO_POSTPONEMENT_SESSION_ID }}
-          LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES }}
-        run: node scripts/live-postponement-390.mjs
-        working-directory: apps/web
       - uses: actions/upload-artifact@v4
         if: always()
         with:
