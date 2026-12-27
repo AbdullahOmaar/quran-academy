@@ -53,11 +53,19 @@ For student and teacher calendars, when the selected date has no class but an ac
 - On `26d9c210`, initial JS gzip was 210,035 bytes vs 210,000. The next repair moved the empty-day role guard and fallback into the already lazy-loaded `ScheduleWaitingState`. At `a88c58ea`, the build passed the bundle gate at JS gzip 205.01 KB / 210 KB and CSS gzip 39.67 KB / 40.65 KB.
 - The same `a88c58ea` check then found two failures in `live-role-audit-contract.test.mjs`: its literal environment strings still described only the prior WIRD-14 branch, while the workflow correctly adds WIRD-17 to the exclusion conditions. One assertion counted the old owner-write secret string (0 vs expected 3); another could not find the old exact credential expression. The root fix is to update the contract literals to include both branch exclusions and assert WIRD-17's own preview-only/no-secret/no-write mode. Keep the owner-write gate and every secret blank for this branch; do not weaken the guard.
 
-## Latest exact-head correction (2026-12-27 23:18 UTC)
+## Latest exact-head corrections (2026-12-28)
 
-- The preceding `5d7ddce32ca4995484ee126cf8ebfdd83b39e34c` push build failed in `truth-first-screen-contract.test.mjs` because the source declared `listSessions` in a grouped const statement and the contract expects a standalone declaration. This is a brittle declaration-shape mismatch, not a product/runtime failure.
-- Commit `b852af33e5b73aaed0d3ced73173fb33fd27a0e0` fixes the source shape without relaxing the contract: `upcomingSessions` / `hasUpcomingSessions` stay grouped, `listSessions` is declared separately, and `nextSession` is derived from `listSessions[0]` after filtering against the selected date.
-- The focused WIRD-17 contract already asserts this selected-date provenance and student/teacher-only display. The exact-head build is pending at plan refresh; no PASS is claimed until terminal SUCCESS and the complete PR check set runs on the final head.
+- `5d7ddce32ca4995484ee126cf8ebfdd83b39e34c` and `7b324caba1aacb749212d6e6b3ffe4bbf060e34b` exposed two independent CI issues:
+  - WIRD-068 build budget: initial JS gzip was 210,035 bytes against the unchanged 210,000-byte limit (+35 bytes). Do not raise the limit.
+  - `live-role-audit-contract.test.mjs` still expected exact secret expressions for the previous #436 branch only; WIRD-17 correctly adds a second branch exclusion, so two contract assertions reported 0 matches instead of the expected 3 / true.
+- The 7b324 PR live-QA log confirms the preview server did not start because its nested build failed the same 35-byte budget. Downstream preview routes then reported `ECONNREFUSED 127.0.0.1:4173` as a consequence, not as an independent route/runtime defect.
+- The same run exposed a workflow gap: the authenticated Nusuk theme matrix was not skipped for WIRD-17, then correctly stopped with `BLOCKED-OWNER` because no production demo credentials were supplied. No login or session creation occurred. Official Nusuk store assets were captured; no raw internal comparison or sign-off is claimed.
+- Commits `1122e4cace6851fe135533d800a318c331167e81` / `98dbf08bdbb9038fe37f4d5071ffaa6ef7427389` / `a88c58ea19f52dd1647180daeea9fcd6fd0c1a30` moved the recovery action into the already lazy-loaded `ScheduleWaitingState` and put the admin/undefined-role guard inside the component. The a88c build log reports `jsGzipKB:205.01` with the existing 210,000-byte limit and no WIRD-068 failure.
+- Commit `6a0b663c813eb33df4eb92f4139cc57093456b90` updates the CI contract to assert that both #436 and WIRD-17 have blank credentials and production-write opt-in; it preserves the exact count of three guarded write paths.
+- Commit `cb64e72a75b3f7f52c06d649b9e6bc7c4ba1a877` skips the authenticated Nusuk theme matrix for this read-only WIRD-17 PR. Official reference assets remain available; Nusuk stays `not_signed_off`.
+- Commit `5707eedd44056ceeef072a8a2120d0137920f240` adds a focused assertion that the authenticated Nusuk matrix is skipped for this exact branch.
+- The single-active-PR guard run `52187363277` ended `startup_failure` with no jobs created; the next synchronize run also ended the same way. This does not prove the guard converted a PR to Draft. Keep #438 as a process blocker; do not create a synthetic second PR.
+- Latest reviewed source head before this plan refresh: `5707eedd44056ceeef072a8a2120d0137920f240`. The final exact-head check set must still finish SUCCESS, including `live-production-qa`; no PASS is claimed while any check is pending, failed, skipped or on an older SHA.
 
 ## Validation and acceptance
 
