@@ -57,7 +57,7 @@ test('monthly recap image is generated locally and only on explicit user actions
   assert.doesNotMatch(source, /useEffect|supabase|fetch\(/i)
 })
 
-test('student panel shows top-two guidance and shares only the current month aggregates', async () => {
+test('student panel renders evidence-ranked recurring focus with correction plans and an honest empty state', async () => {
   const source = await read('../src/StudentLearningInsightsPanel.tsx')
   assert.doesNotMatch(source, /StudentLessonPrepCard|focus=\{insights\.focus\}/)
   assert.match(source, /insights\.month\.hasActivity/)
