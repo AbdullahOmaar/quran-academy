@@ -500,3 +500,15 @@ test('post-#416 29-item evidence reconciliation is routed through read-only live
   assert.ok(mergedCase >= 0 && lines[mergedCase + 1].includes('"' + branch + '"'), 'post-deploy merge classification must include this branch');
   assert.ok(lines[mergedCase + 2].includes('ui_ux_only=true'), 'post-deploy classification must remain read-only');
 });
+
+
+test('post-#419 natural audit selector is standalone and does not opt into unrelated post-deploy proofs', () => {
+  const branch = 'qa/wird-14-28-natural-post418-live-audit-2026-12-27';
+  const lines = workflow.split(String.fromCharCode(10));
+  const selector = lines.find(line => line.trim() === 'if [ "$merged_pr_head_ref" = "' + branch + '" ]; then wird14_28_natural=true; fi');
+  const groupedCase = lines.find(line => line.includes('case "$merged_pr_head_ref" in'));
+  assert.ok(selector, 'the exact merged #419 branch must have a standalone natural-audit selector');
+  assert.ok(groupedCase, 'the existing merged-PR case must remain present');
+  assert.ok(!selector.includes('wird22_readonly=true') && !selector.includes('wird28_postdeploy=true'), 'the #419 selector must not enable unrelated WIRD-22/WIRD-28 proofs');
+  assert.ok(lines.some(line => line.includes('Natural WIRD-14/WIRD-28 post-deploy audit was not enabled for the post-#418 batch')), 'the exact-branch fail-closed gate must remain');
+});
