@@ -84,3 +84,8 @@ The item-by-item file/diff ledger is recorded in `docs/evidence/pr-414-436-diff-
 - The single-active-PR guard is covered by a contract test and ignores #200. #437 can only leave Draft after the ledger marker is present; any other PR opened while one active PR exists is converted to Draft.
 - `live-production-qa` remains required and successful. Owner-blocked authenticated production sessions and Nusuk authenticated comparison remain explicitly not-run / not-required for this no-production-login UI-only scope; they are not reported as passes or Nusuk sign-off.
 - No production write, delete, login, demo-session injection, pricing change, landing-page edit, deployment pause or #200 action.
+
+
+## Post-merge allowlist correction discovered during final audit
+
+A second pass over the exact resolver found that this branch was present in the PR trigger, production-write opt-out, PR UI/UX classifier and preview-only evaluator, but was missing from both post-deploy selectors: `merged_uiux_review_pr` and the `case "$merged_pr_head_ref" in` UI/UX-only branch. Without both entries, the workflow-run path could lose the UI/UX-only classification after the Cloudflare deployment. The follow-up commit adds the exact branch to both selectors and adds a regression test asserting that post-deploy remains UI/UX-only and does not enable WIRD-22/WIRD-28/quick-access lifecycle proofs. This is a required correction before merge.

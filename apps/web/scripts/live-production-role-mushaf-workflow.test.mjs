@@ -603,3 +603,17 @@ test('WIRD-14/28 refresh continuity is routed through read-only PR and exact pos
  const matrixLines=lines.filter(line=>line.includes('wird28_live_matrix')||line.includes('wird28_postdeploy_matrix'));
  assert.ok(!matrixLines.some(line=>line.includes(branch)),'do not misclassify fixture-injected mascot states as natural live evidence');
 });
+
+
+test('WIRD-14 independent-source readiness batch remains UI/UX-only after its exact merge', () => {
+  const branch = 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27';
+  const lines = workflow.split(String.fromCharCode(10));
+  const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
+  const caseStart = lines.findIndex(line => line.includes('case "$merged_pr_head_ref" in'));
+  const caseBlock = lines.slice(caseStart, caseStart + 8).join('\n');
+  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'exact merge SHA must resolve this PR as UI/UX-only');
+  assert.ok(caseBlock.includes('"' + branch + '"') && caseBlock.includes('ui_ux_only=true'), 'post-deploy mode must remain UI/UX-only');
+  assert.doesNotMatch(caseBlock, /wird22_readonly=true|wird28_postdeploy=true|wird_quick_access=true/, 'do not enable unrelated lifecycle or owner-only proofs');
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'PR mode must stay excluded from production-write opt-in');
+});
