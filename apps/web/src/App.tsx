@@ -36,7 +36,6 @@ import { dateKey, formatLocaleDigits, formatIntlNumber, formatPendingCount, form
 import { academyDateKey, academyDateLabel, academyDateTimeLabel } from './lib/timezone'
 import { countUnreadNotifications, filterNotificationsForAccount } from './lib/notification-badge'
 import { roleNavigation, resolveRoleNavigationLabel, type RoleNavigationIcon, type RoleNavigationItem } from './lib/role-navigation'
-import { accountPreferenceKey, readAccountPreference, writeAccountPreference } from './lib/account-preferences'
 
 
 import {
@@ -305,20 +304,9 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
   return()=>{active=false;window.removeEventListener('ward-notifications-updated',listener)}
  },[authNotifications,user.authUserId,user.id])
  const {language,setLanguage,t}=useAcademyLanguage()
- const preferenceAccountIdentity=user.authUserId?`auth:${user.authUserId}`:user.id?`academy:${user.id}`:`email:${user.email.trim().toLowerCase()}`
- const themePreferenceKey=accountPreferenceKey(preferenceAccountIdentity,'theme')
- const remindersPreferenceKey=accountPreferenceKey(preferenceAccountIdentity,'reminders')
- const [accountPreferences,setAccountPreferences]=useState<Record<string,[boolean,boolean]>>({})
- const currentPreferences=accountPreferences[preferenceAccountIdentity]??[readAccountPreference(themePreferenceKey,'light')==='dark',readAccountPreference(remindersPreferenceKey,'disabled')==='enabled']
- const darkMode=currentPreferences[0],remindersEnabled=currentPreferences[1]
- const setPreference=(index:0|1,next:boolean|((current:boolean)=>boolean))=>{
-  const value=typeof next==='function'?next(currentPreferences[index]):next
-  const values:[boolean,boolean]=index===0?[value,currentPreferences[1]]:[currentPreferences[0],value]
-  writeAccountPreference(index===0?themePreferenceKey:remindersPreferenceKey,index===0?(value?'dark':'light'):(value?'enabled':'disabled'))
-  setAccountPreferences(current=>({...current,[preferenceAccountIdentity]:values}))
- }
- const setDarkMode=(next:boolean|((current:boolean)=>boolean))=>setPreference(0,next)
- const setRemindersEnabled=(next:boolean|((current:boolean)=>boolean))=>setPreference(1,next)
+ const preferenceStorageKey=`ward-account-v2:${encodeURIComponent(user.authUserId||user.id||user.email.trim().toLowerCase())}`
+ const [darkMode,setDarkMode]=useState(()=>{try{return localStorage.getItem(`${preferenceStorageKey}:theme`)==='dark'}catch{return false}})
+ const [remindersEnabled,setRemindersEnabled]=useState(()=>{try{return localStorage.getItem(`${preferenceStorageKey}:reminders`)==='enabled'}catch{return false}})
  const reminderClaims=useRef(new Set<string>())
  const [profilePhoto,setProfilePhoto]=useState(()=>defaultAvatarFor(user.email))
  const [profileMediaError,setProfileMediaError]=useState('')
@@ -387,7 +375,7 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
    window.dispatchEvent(new CustomEvent('ward-profile-media-updated',{detail:{userId:user.authUserId,kind:'avatar',url}}))
   }catch{setProfileMediaError(uiText('تعذر تغيير صورة الحساب حاليًا. حاول مرة أخرى.','Could not update the profile photo. Please try again.'))}
  }
- useEffect(()=>{document.documentElement.dataset.theme=darkMode?'dark':'light';document.body.dataset.theme=darkMode?'dark':'light'},[darkMode,preferenceAccountIdentity])
+ useEffect(()=>{document.documentElement.dataset.theme=darkMode?'dark':'light';document.body.dataset.theme=darkMode?'dark':'light';try{localStorage.setItem(`${preferenceStorageKey}:theme`,darkMode?'dark':'light')}catch{}},[darkMode,preferenceStorageKey])
  useEffect(()=>{normalizeArabicDigitsInTree(document.body);const observer=new MutationObserver(()=>normalizeArabicDigitsInTree(document.body));const refresh=()=>normalizeArabicDigitsInTree(document.body);observer.observe(document.body,{subtree:true,childList:true,characterData:true});window.addEventListener('ward-language-updated',refresh);return ()=>{observer.disconnect();window.removeEventListener('ward-language-updated',refresh)}},[])
  useEffect(()=>{
   if(!remindersEnabled)return
@@ -416,7 +404,7 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
   const timer=window.setInterval(check,30000)
   return()=>{active=false;window.clearInterval(timer)}
  },[remindersEnabled,sessions,user.id,user.name,user.role,language,authNotifications])
- function toggleReminders(){setRemindersEnabled(value=>!value)}
+ function toggleReminders(){setRemindersEnabled(value=>{const next=!value;try{localStorage.setItem(`${preferenceStorageKey}:reminders`,next?'enabled':'disabled')}catch{};return next})}
   const visibleNotifications=filterNotificationsForAccount(notifications,user).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))
  const unreadNotificationCount=countUnreadNotifications(notifications,user,notificationSyncReady)
 
