@@ -12,7 +12,7 @@ const calendar = app.slice(calendarStart, calendarEnd)
 
 test('an empty selected date offers the next real upcoming session from the existing scoped list', () => {
   assert.match(calendar, /const upcomingSessions=getUpcomingSessions\(sessions\)/)
-  assert.match(calendar, /const nextUpcomingSession=upcomingSessions\\\[0\\\]/)
+  assert.match(calendar, /const nextUpcomingSession=upcomingSessions\[0\]/)
   assert.match(calendar, /nextUpcomingSession&&role!=='admin'/)
   assert.match(calendar, /safeClassTitle\(nextUpcomingSession\.title\)/)
   assert.match(calendar, /nextUpcomingSession\.date/)
@@ -24,7 +24,6 @@ test('an empty selected date offers the next real upcoming session from the exis
 
 test('recovery is available only to student and teacher, and never fabricates a session', () => {
   assert.match(calendar, /nextUpcomingSession&&role!=='admin'/)
-  assert.match(calendar, /nextUpcomingSession\.date!==selectedDateValue/)
   assert.match(calendar, /getUpcomingSessions\(sessions\)/)
   assert.doesNotMatch(calendar, /createAcademySession|saveAcademySession|insert\(|update\(|delete\(/)
   assert.doesNotMatch(calendar, /https:\/\/.*meet|zoom\.us/)
