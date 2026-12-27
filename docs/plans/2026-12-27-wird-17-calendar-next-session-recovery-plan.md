@@ -97,6 +97,10 @@ For student and teacher calendars, when the selected date has no class but an ac
 
 - Exact-head log diagnosis for the failing validation on `8483aa7327c93da6c9924f4fc662a9362b596e39`: build passed; four of five WIRD-17 focused tests passed. The fifth test failed at its own parser, not workflow behavior: `workflow.slice(...).split('\\\\n')` split on a literal backslash+n instead of actual newline characters, so it could not locate the existing `if:` line for `nusuk_theme_matrix`. The workflow already excludes WIRD-17 and #436 from authenticated Nusuk capture. Commit `ac55c4d4445aab32e01345fbbc2acd3f1996d2ae` changes only the test parser to split on actual lines; it does not change the workflow condition, authenticated Nusuk requirements for other PRs, or any production credentials.
 
+
+- Exact-head run `52188997959` on `b10a5fe8c4b402648311df691633470bde6db89b` passed TypeScript build, `npm run check`, and the WIRD-17 focused tests, then failed the browser scenario at `scenario-flow.mjs:181`: after clicking the first month-grid button, the script immediately read its class before waiting for React's selected-day render. The scenario did not log a DOM or runtime error; the specific failure was the immediate selected-class assertion. The rest of the 390px Bottom Sheet, 390px homepage, Mushaf, profile, axe and public assessment checks passed.
+- Commit `edeb85753d4613eb357f2383364b0b965421f00d` strengthens the browser assertion: it deliberately selects a day that is not currently picked, waits up to five seconds for exactly one picked day matching the clicked label, and then asserts the exact selection. This does not bypass the calendar interaction or accept a stale selection; it makes the asynchronous UI state observable. If the next exact-head run still times out, treat it as a real calendar interaction defect and fix App.tsx rather than altering the assertion.
+
 ## Validation and acceptance
 
 - Inspect the final diff against current main and confirm only the ten reviewed paths are changed; no new CSS or helper component is required.
