@@ -578,7 +578,8 @@ test('student learning insight recovery batch runs read-only live QA without dem
   assert.ok(lines.slice(mergedUiuxCase,mergedUiuxCase+8).some(line=>line.includes('ui_ux_only=true')),'post-deploy branch must remain UI/UX-only');
   assert.doesNotMatch(lines.filter(line=>line.includes('wird14_28_natural=true')).join('\n'),new RegExp(branch),'do not require natural backend error or demo credentials for this product batch');
   const evaluator = workflow.slice(workflow.indexOf('const nusukComparisonNotRequired ='), workflow.indexOf('const fullRequiredPass ='));
-  assert.ok(evaluator.includes("PR_HEAD_REF === 'fix/wird-14-learning-insights-source-truth-2026-12-27'"));
+  assert.ok(evaluator.includes("'fix/wird-14-learning-insights-source-truth-2026-12-27'"),'the prior source-truth branch must remain in the explicit read-only comparison boundary');
+  assert.ok(evaluator.includes("'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'"),'the independent-source readiness branch must use the same explicit read-only Nusuk comparison boundary');
   assert.ok(evaluator.includes("NUSUK_THEME_MATRIX_OUTCOME === 'skipped' && process.env.NUSUK_OFFICIAL_LIVE_COMPARISON_OUTCOME === 'skipped'"));
   assert.ok(evaluator.includes("'not_required_pr_does_not_run_live_theme_matrix'"));
   assert.ok(evaluator.includes("!quickAccessRequired ? 'not_required_no_quick_access_scope'"));
@@ -601,4 +602,18 @@ test('WIRD-14/28 refresh continuity is routed through read-only PR and exact pos
  assert.ok(mergedUiUxCase>=0,'post-deploy must enable the existing UI/UX-only verification path');
  const matrixLines=lines.filter(line=>line.includes('wird28_live_matrix')||line.includes('wird28_postdeploy_matrix'));
  assert.ok(!matrixLines.some(line=>line.includes(branch)),'do not misclassify fixture-injected mascot states as natural live evidence');
+});
+
+
+test('WIRD-14 independent-source readiness batch remains UI/UX-only after its exact merge', () => {
+  const branch = 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27';
+  const lines = workflow.split(String.fromCharCode(10));
+  const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
+  const caseStart = lines.findIndex(line => line.includes('case "$merged_pr_head_ref" in'));
+  const caseBlock = lines.slice(caseStart, caseStart + 4).join('\n');
+  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'exact merge SHA must resolve this PR as UI/UX-only');
+  assert.ok(caseBlock.includes('"' + branch + '"') && caseBlock.includes('ui_ux_only=true'), 'post-deploy mode must remain UI/UX-only');
+  assert.doesNotMatch(caseBlock, /wird22_readonly=true|wird28_postdeploy=true|wird_quick_access=true/, 'do not enable unrelated lifecycle or owner-only proofs');
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'PR mode must stay excluded from production-write opt-in');
 });

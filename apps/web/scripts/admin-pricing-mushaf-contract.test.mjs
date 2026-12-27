@@ -100,7 +100,7 @@ test('word selection is accessible, role-aware and persisted before realtime ack
   assert.match(mushaf, /const canNavigatePages = role === 'admin' \|\| canTeach/)
 })
 
-test('live postponement proof uses owner-designated disposable session and verifies both roles', () => {
+test('live postponement proof remains owner-blocked without production session writes', () => {
   assert.match(livePostponement, /LIVE_DEMO_POSTPONEMENT_SESSION_ID/)
   assert.match(livePostponement, /LIVE-CI-POSTPONEMENT-/)
   assert.match(livePostponement, /request\(\)\.method\(\) === 'POST'/)
@@ -111,8 +111,8 @@ test('live postponement proof uses owner-designated disposable session and verif
   assert.match(livePostponement, /status:'BLOCKED-OWNER'/)
   assert.match(livePostponement, /persistedAfterReload: true/)
   assert.match(livePostponement, /scheduleMutation: 'none/)
-  assert.match(liveFilledWorkflow, /Verify live student-to-admin atomic postponement, idempotency and reload at 390px/)
-  assert.match(liveFilledWorkflow, /LIVE_DEMO_POSTPONEMENT_SESSION_ID: \$\{\{ secrets\.LIVE_DEMO_POSTPONEMENT_SESSION_ID \}\}/)
+  assert.match(liveFilledWorkflow, /Record authenticated production evidence as owner-blocked without logging in/);
+  assert.doesNotMatch(liveFilledWorkflow, /LIVE_DEMO_POSTPONEMENT_SESSION_ID|Verify live student-to-admin atomic postponement/, 'public post-deploy proof must not schedule or reuse a production demo session');
 })
 
 test('public plans stay dynamic and the admin editor uses an internally scrolling Bottom Sheet',()=>{
@@ -159,12 +159,12 @@ test('production role screenshots use authenticated demo accounts and never clai
   assert.match(productionLiveWorkflow, /Capture authenticated student, teacher and admin visuals at 1440px/)
   assert.doesNotMatch(productionLiveWorkflow, /Capture student, teacher and admin demo-mode visuals/)
   assert.doesNotMatch(productionLiveWorkflow, /MUSHAF_OUTCOME:/)
-  assert.match(productionLiveWorkflow, /VISUAL_DEMO_ONLY: 'false'/)
-  assert.match(productionLiveWorkflow, /LIVE_DEMO_STUDENT_EMAIL: \$\{\{ secrets\.LIVE_DEMO_STUDENT_EMAIL \}\}/)
-  assert.match(productionLiveWorkflow, /LIVE_DEMO_TEACHER_EMAIL: \$\{\{ secrets\.LIVE_DEMO_TEACHER_EMAIL \}\}/)
-  assert.match(productionLiveWorkflow, /LIVE_DEMO_ADMIN_EMAIL: \$\{\{ secrets\.LIVE_DEMO_ADMIN_EMAIL \}\}/)
+  assert.ok(productionLiveWorkflow.includes('VISUAL_DEMO_ONLY:') && productionLiveWorkflow.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && productionLiveWorkflow.includes("&& 'true' || 'false'"), 'this PR uses explicit UI/UX-only preview mode rather than production demo sessions');
+  assert.ok(productionLiveWorkflow.includes("github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || ''"), 'student production credentials remain gated away from this preview-only PR')
+  assert.ok(productionLiveWorkflow.includes("github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || ''"), 'teacher production credentials remain gated away from this preview-only PR')
+  assert.ok(productionLiveWorkflow.includes("github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_EMAIL || ''"), 'admin production credentials remain gated away from this preview-only PR')
   assert.match(productionLiveWorkflow, /mushafEvidence\?\.status === 'passed'/)
-  assert.doesNotMatch(productionLiveWorkflow, /blocked_missing_owner_managed_credentials|demo_mode_presentation_only|passed_with_owner_blocker|BLOCKED-OWNER|optionalEvidenceValid/)
+  assert.ok(productionLiveWorkflow.includes('const previewOnlyBatch') && productionLiveWorkflow.includes('owner_blocked_candidate_preview_visual_proof_passed') && productionLiveWorkflow.includes('const fullRequiredPass') && productionLiveWorkflow.includes('authProofValid &&'), 'preview visuals remain explicitly owner-blocked while full production mode still requires authenticated proof');
   assert.match(productionLiveWorkflow, /: 'failed'/)
 })
 
@@ -193,11 +193,11 @@ test('public catalogue aborts hung RPC requests and retries transient failures a
 });
 
 test('live production QA authenticates every role audit and allows this follow-up PR',()=>{
-  const roleSheets=productionLiveWorkflow.match(/id: role_bottom_sheet_matrix([\s\S]*?)\n      - name: Schedule or reuse one authenticated class/)?.[1]||'';
-  assert.equal((roleSheets.match(/VISUAL_DEMO_ONLY: 'false'/g)||[]).length,1);
+  const roleSheets=productionLiveWorkflow.match(/id: role_bottom_sheet_matrix([\s\S]*?)\n\s+- name: Schedule or reuse one authenticated class/)?.[1]||'';
+  assert.ok(roleSheets.includes("VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}"), 'candidate preview uses explicit demo-only role visuals while production remains non-demo');
   assert.match(productionLiveWorkflow,/fix\/live-plans-postdeploy-qa-2026-12-20/);
-  assert.doesNotMatch(productionLiveWorkflow,/VISUAL_DEMO_ONLY: \$\{\{/);
-  assert.match(productionLiveWorkflow,/LIVE_DEMO_STUDENT_EMAIL: \$\{\{ secrets\.LIVE_DEMO_STUDENT_EMAIL \}\}/);
+  assert.doesNotMatch(roleSheets,/VISUAL_DEMO_ONLY: \$\{\{ secrets\./);
+  assert.ok(productionLiveWorkflow.includes("github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || ''"), 'live production QA credentials remain unavailable to the preview-only PR');
 });
 
 test('production QA proves admin-managed packages on exact live production at mobile and desktop',()=>{

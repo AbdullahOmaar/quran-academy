@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useLanguage } from './i18n'
 import { academyDateKey } from './lib/timezone'
+import { resolveStudentInsightsSectionAvailability } from './lib/learning-load-state.mjs'
 import { deriveStudentLearningInsights } from './lib/student-learning-insights'
 import StudentMonthlyRecapCard from './StudentMonthlyRecapCard'
 import WirdEmpty from './WirdEmpty'
@@ -63,11 +64,12 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
   if (!insights) return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}><h3 style={{ margin: 0 }}>{ar('ملخص رحلتك','Your learning summary')}</h3><WirdMascot variant="error"/><p role="alert" style={muted}>{ar('تعذر تجهيز ملخص التعلّم الآن. حاول مرة أخرى.','The learning summary could not be prepared. Please try again.')}</p><button type="button" className="plain-link" onClick={onRetry}>{ar('إعادة المحاولة','Try again')}</button></section>
   const unit = ({ ayah: ar('آية','ayahs'), page: ar('صفحة','pages'), juz: ar('جزء','juz'), minute: ar('دقيقة','minutes') } as Record<string,string>)[insights.today.unit] || ar('وحدة','units')
   const numberLabel = (value: number) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-US' : 'ar-EG', { maximumFractionDigits: 1 }).format(value)
-  const dailyAvailable = sourceAvailability.plans && daysLoadState === 'ready'
   const assessmentsAvailable = sourceAvailability.assessments
-  const juzAvailable = sourceAvailability.plans && assessmentsAvailable
-  const focusAvailable = assessmentsAvailable && sourceAvailability.errors
-  const monthlyAvailable = dailyAvailable && assessmentsAvailable
+  const sectionAvailability = resolveStudentInsightsSectionAvailability(sourceAvailability, daysLoadState)
+  const dailyAvailable = sectionAvailability.daily
+  const juzAvailable = sectionAvailability.juz
+  const focusAvailable = sectionAvailability.focus
+  const monthlyAvailable = sectionAvailability.monthly
   const sourceState = (message: string, loading = false) => <div role={loading ? 'status' : 'alert'} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: 12, border: '1px solid var(--line)', borderRadius: 12 }}><WirdMascot variant={loading ? 'loading' : 'error'} /><span style={muted}>{message}</span>{!loading && <button type="button" className="plain-link" onClick={onRetry}>{ar('إعادة المحاولة','Try again')}</button>}</div>
   return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}>
     <h3 style={{ margin: 0, fontSize: 17 }}>{ar('رحلتك مع الورد','Your Wird journey')}</h3>
@@ -123,7 +125,7 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
     ) : (
       <div style={{ display: 'grid', gap: 7 }}>
         <h4 style={{ margin: 0 }}>{ar('خريطة الحفظ · 30 جزءًا','Memorization map · 30 juz')}</h4>
-        {sourceState(ar('خريطة الحفظ تنتظر بيانات الخطة والتقييمات؛ لن نعرض تغطية غير مؤكدة.','The memorization map is waiting for plan and assessment records; unverified coverage is hidden.'))}
+        {sourceState(ar('خريطة الحفظ تنتظر بيانات التقييمات المعتمدة؛ لن نعرض تغطية غير مؤكدة.','The memorization map is waiting for approved assessment records; unverified coverage is hidden.'))}
       </div>
     )}
     {focusAvailable ? (

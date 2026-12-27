@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { resolveStudentInsightsLoadState, resolveStudentInsightsSourceAvailability } from '../src/lib/learning-load-state.mjs'
+import { resolveStudentInsightsLoadState, resolveStudentInsightsSourceAvailability, resolveStudentInsightsSectionAvailability } from '../src/lib/learning-load-state.mjs'
 
 const fulfilled = value => ({ status: 'fulfilled', value })
 const rejected = reason => ({ status: 'rejected', reason })
@@ -72,10 +72,10 @@ test('source availability is tracked independently and missing results fail clos
 test('each insight section is guarded by the sources it actually depends on', async () => {
   const panel = await readFile(new URL('../src/StudentLearningInsightsPanel.tsx', import.meta.url), 'utf8')
   const loop = await readFile(new URL('../src/LearningLoopPanel.tsx', import.meta.url), 'utf8')
-  assert.match(panel, /const dailyAvailable = sourceAvailability\.plans && daysLoadState === 'ready'/)
-  assert.match(panel, /const juzAvailable = sourceAvailability\.plans && assessmentsAvailable/)
-  assert.match(panel, /const focusAvailable = assessmentsAvailable && sourceAvailability\.errors/)
-  assert.match(panel, /const monthlyAvailable = dailyAvailable && assessmentsAvailable/)
+  assert.match(panel, /resolveStudentInsightsSectionAvailability\(sourceAvailability, daysLoadState\)/)
+  assert.match(panel, /const juzAvailable = sectionAvailability\.juz/)
+  assert.match(panel, /const focusAvailable = sectionAvailability\.focus/)
+  assert.match(panel, /const monthlyAvailable = sectionAvailability\.monthly/)
   assert.match(panel, /لن نعرضها كإنجاز صفري/)
   assert.match(panel, /not shown as zero/)
   assert.match(panel, /unverified coverage is hidden/)
@@ -84,4 +84,31 @@ test('each insight section is guarded by the sources it actually depends on', as
   assert.match(loop, /if\(active\)\{setPlanDaysLoadState\('unavailable'\)/)
   assert.match(loop, /sourceAvailability=\{learningInsightsSources\}/)
   assert.match(loop, /daysLoadState=\{planDaysLoadState\}/)
+})
+
+
+test('each insight section stays available when its own source succeeds, independent of unrelated failures', () => {
+  for (const plans of [false, true]) {
+    for (const assessments of [false, true]) {
+      for (const errors of [false, true]) {
+        for (const daysLoadState of ['loading', 'ready', 'unavailable']) {
+          const actual = resolveStudentInsightsSectionAvailability({ plans, assessments, errors }, daysLoadState)
+          const daily = plans && daysLoadState === 'ready'
+          assert.deepEqual(actual, {
+            daily,
+            juz: assessments,
+            focus: assessments && errors,
+            monthly: daily && assessments,
+          }, JSON.stringify({ plans, assessments, errors, daysLoadState }))
+        }
+      }
+    }
+  }
+})
+
+test('assessment-backed juz coverage remains available when plans fail, without fabricating daily or monthly progress', () => {
+  assert.deepEqual(
+    resolveStudentInsightsSectionAvailability({ plans: false, assessments: true, errors: true }, 'unavailable'),
+    { daily: false, juz: true, focus: true, monthly: false },
+  )
 })

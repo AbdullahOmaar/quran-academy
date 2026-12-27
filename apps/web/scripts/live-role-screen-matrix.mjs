@@ -527,7 +527,8 @@ try {
     }
   }
   if (runtimeErrors.length) throw new Error('Browser runtime errors: ' + JSON.stringify(runtimeErrors));
-  const summary = { status: 'passed', authentication: authBlocked ? 'BLOCKED-OWNER' : 'authenticated_supabase', missingOwnerSecrets: missing, origin, viewports, roles: roles.map(role => role.key), routeCount: evidence.length, evidence, runtimeErrors, constraints: { adminPricing: 'demo-mode presentation only unless live admin-managed persistence is separately proven', mushafTwoAccountSync: 'BLOCKED-OWNER; not part of this matrix', bottomSheets: 'covered by dedicated bottom-sheet visual and contract tests' } };
+  const summaryEvidence = evidence.map(item => ({ ...item, authentication: item.authentication || (authBlocked ? 'demo_ui_only_BLOCKED_OWNER' : 'authenticated_supabase') }));
+  const summary = { status: 'passed', authentication: authBlocked ? 'BLOCKED-OWNER' : 'authenticated_supabase', missingOwnerSecrets: missing, origin, viewports, roles: roles.map(role => role.key), routeCount: summaryEvidence.length, evidence: summaryEvidence, runtimeErrors, constraints: { adminPricing: 'demo-mode presentation only unless live admin-managed persistence is separately proven', mushafTwoAccountSync: 'BLOCKED-OWNER; not part of this matrix', bottomSheets: 'covered by dedicated bottom-sheet visual and contract tests' } };
   fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
   console.log((authBlocked ? 'UI PASS / AUTH BLOCKED-OWNER: ' : 'PASS authenticated live role matrix: ') + evidence.length + ' route/viewport captures.');
 } catch (error) {

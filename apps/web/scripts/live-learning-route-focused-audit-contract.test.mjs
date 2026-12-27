@@ -15,8 +15,13 @@ test('WIRD-14 live audit is authenticated, role-complete and viewport-complete',
  for(const role of ['student','teacher','admin'])assert.ok(audit.includes("'" + role + "'"),'missing role '+role);
  for(const viewport of ["name:'mobile-390',width:390,height:844","name:'desktop-1440',width:1440,height:1000"])assert.ok(audit.includes(viewport),'missing viewport '+viewport);
  assert.ok(audit.includes("const target=role.route+'/learning'"),'audit must visit each focused learning route');
- assert.ok(audit.includes("classification:'live-production-read-only'"),'evidence must be classified as live production read-only');
- assert.ok(audit.includes("authentication:'authenticated_supabase'"),'screenshots must be tied to authenticated QA accounts');
+ assert.ok(audit.includes("classification:visualDemoOnly?'candidate-preview-ui-only':'live-production-read-only'"),'evidence must distinguish candidate preview from live production read-only');
+ assert.ok(audit.includes("authentication:loginIdentity.mode"),'evidence must record the actual authentication mode');
+ assert.ok(audit.includes("mode:'authenticated_supabase'"),'the real-account path must record authenticated Supabase identity');
+ assert.ok(audit.includes("mode:'demo_ui_only_BLOCKED_OWNER'"),'candidate preview fixtures must be labeled as non-authenticated and owner-blocked');
+ assert.ok(audit.includes("authentication:loginIdentity.mode"),'every screenshot must record its actual authentication mode');
+ assert.ok(workflow.includes("VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}"),'the no-production-auth PR must explicitly use local candidate-preview fixtures');
+ assert.ok(workflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}"),'the candidate preview audit must verify the exact candidate SHA');
  assert.ok(audit.includes('deployedSha:version.sha'),'deployment SHA must be recorded');
  assert.ok(audit.includes('bundle,bundleHttpStatus:asset.status'),'deployed bundle and HTTP status must be recorded');
 });

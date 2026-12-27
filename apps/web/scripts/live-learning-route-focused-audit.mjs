@@ -5,6 +5,7 @@ import path from 'node:path';
 
 const origin=(process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev').replace(/\/$/,'');
 const expectedSha=process.env.CF_PAGES_COMMIT_SHA?.trim()||'';
+const visualDemoOnly=process.env.VISUAL_DEMO_ONLY==='true';
 const output=path.resolve('artifacts/wird-14-live-learning-route-audit');
 const readOnlyRpcPaths=new Set(['/rest/v1/rpc/academy_visible_people','/rest/v1/rpc/halaqa_learning_progress']);
 const roles=['student','teacher','admin'].map(key=>({
@@ -17,7 +18,7 @@ const missing=roles.flatMap(role=>[
  !role.email&&'LIVE_DEMO_'+role.key.toUpperCase()+'_EMAIL',
  !role.password&&'LIVE_DEMO_'+role.key.toUpperCase()+'_PASSWORD'
 ].filter(Boolean));
-if(missing.length)throw new Error('WIRD-14 live audit requires existing owner-managed role credentials: '+missing.join(', '));
+if(!visualDemoOnly&&missing.length)throw new Error('WIRD-14 live audit requires existing owner-managed role credentials: '+missing.join(', '));
 fs.mkdirSync(output,{recursive:true});
 
 async function verifyDeployment(){
@@ -39,14 +40,20 @@ async function verifyDeployment(){
 async function login(page,role){
  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
  await page.locator('.login-card').waitFor({state:'visible',timeout:20000});
- await page.locator('.login-card input[type="email"]').fill(role.email);
- await page.locator('.login-card input[type="password"]').fill(role.password);
- const response=await waitForSupabaseAuthSuccess(page,()=>page.locator('.login-card').evaluate(form=>form.requestSubmit()),{role:role.key,timeoutMs:30000,maxAttempts:5});
- if(!response||response.status()!==200)throw new Error(role.key+' Supabase Auth did not return HTTP 200.');
- const auth=await response.json();
- if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==role.email.toLowerCase())throw new Error(role.key+' authenticated identity mismatch.');
+ if(!visualDemoOnly&&role.email&&role.password){
+  await page.locator('.login-card input[type="email"]').fill(role.email);
+  await page.locator('.login-card input[type="password"]').fill(role.password);
+  const response=await waitForSupabaseAuthSuccess(page,()=>page.locator('.login-card').evaluate(form=>form.requestSubmit()),{role:role.key,timeoutMs:30000,maxAttempts:5});
+  if(!response||response.status()!==200)throw new Error(role.key+' Supabase Auth did not return HTTP 200.');
+  const auth=await response.json();
+  if(!auth?.user?.id||String(auth.user.email||'').toLowerCase()!==role.email.toLowerCase())throw new Error(role.key+' authenticated identity mismatch.');
+  await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:60000});
+  return {userId:auth.user.id,mode:'authenticated_supabase'};
+ }
+ const label=role.key==='student'?'الطالب':role.key==='teacher'?'المعلم':'الأدمن';
+ await page.locator('.demo-access button').filter({hasText:label}).first().click();
  await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:60000});
- return {userId:auth.user.id};
+ return {userId:null,mode:'demo_ui_only_BLOCKED_OWNER'};
 }
 
 async function ready(page){
@@ -146,7 +153,7 @@ async function inspectRoute(page,role,viewport,auth,deployment){
  if(runtimeErrors.length)throw new Error(role.key+' learning route runtime errors: '+JSON.stringify(runtimeErrors));
  const filename=role.key+'-'+viewport.name+'.png';
  await page.screenshot({path:path.join(output,filename),fullPage:viewport.width>390});
- const result={role:role.key,userId:loginIdentity.userId,route:role.route+'/learning',origin,viewport,authentication:'authenticated_supabase',deployment,heading,stateInventory,disclosureEvidence,geometry,screenshot:filename,mutatingDataRequests,readOnlyPostgrestRequests,runtimeErrors,classification:'live-production-read-only'};
+ const result={role:role.key,userId:loginIdentity.userId,route:role.route+'/learning',origin,viewport,authentication:loginIdentity.mode,classification:visualDemoOnly?'candidate-preview-ui-only':'live-production-read-only',deployment,heading,stateInventory,disclosureEvidence,geometry,screenshot:filename,mutatingDataRequests,readOnlyPostgrestRequests,runtimeErrors};
  fs.writeFileSync(path.join(output,role.key+'-'+viewport.name+'.json'),JSON.stringify(result,null,2)+'\n');
  return result;
 }
@@ -166,10 +173,10 @@ try{
    finally{await context.close()}
   }
  }
- const summary={status:failures.length===0&&results.length===6?'passed':'failed',scope:'authenticated_read_only_learning_routes',origin,deployment,roles:roles.map(role=>role.key),viewports:[{width:390,height:844},{width:1440,height:1000}],captures:results.length,results,failures,readOnlyPostgrestRequests:results.flatMap(result=>result.readOnlyPostgrestRequests.map(item=>({role:result.role,viewport:result.viewport.name,...item}))),productionWrites:0,productionDeletes:0,classification:'live-production-read-only'};
+ const summary={status:failures.length===0&&results.length===6?'passed':'failed',scope:visualDemoOnly?'candidate_preview_ui_only':'authenticated_read_only_learning_routes',authenticatedRoleSessions:visualDemoOnly?'BLOCKED-OWNER':'authenticated_supabase',origin,deployment,roles:roles.map(role=>role.key),viewports:[{width:390,height:844},{width:1440,height:1000}],captures:results.length,results,failures,readOnlyPostgrestRequests:results.flatMap(result=>result.readOnlyPostgrestRequests.map(item=>({role:result.role,viewport:result.viewport.name,...item}))),productionWrites:0,productionDeletes:0,classification:visualDemoOnly?'candidate-preview-ui-only':'live-production-read-only'};
  fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');
  if(summary.status!=='passed')throw new Error('WIRD-14 live learning route audit failed: '+JSON.stringify(failures));
- console.log('PASS WIRD-14 all three authenticated learning routes at 390px and 1440px; productionWrites=0.');
+ console.log('PASS WIRD-14 learning route layout at 390px and 1440px; auth='+(visualDemoOnly?'BLOCKED-OWNER preview fixture':'authenticated read-only')+'; productionWrites=0.');
 }catch(error){
  if(!fs.existsSync(path.join(output,'summary.json')))fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify({status:'failed',origin,results,failures,error:String(error?.stack||error),productionWrites:0,productionDeletes:0},null,2)+'\n');
  throw error;
