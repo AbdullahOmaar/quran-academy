@@ -41,3 +41,13 @@ test('learning loop empty states reuse the approved mascot and error recovery is
  assert.ok(loop.includes('},[selectedSession,demo,reloadKey])'))
  assert.ok(loop.includes('},[selectedAssignment,demo,reloadKey])'))
 })
+
+test('lazy mascot fallback reserves the approved variant footprint without impersonating a rendered mascot', async()=>{
+ const slot=await readFile(new URL('../src/WirdMascotSlot.tsx',import.meta.url),'utf8')
+ const slotCss=await readFile(new URL('../src/WirdMascotSlot.css',import.meta.url),'utf8')
+ assert.ok(slot.includes('data-wird-mascot-slot-fallback={variant}'))
+ assert.ok(slot.includes('aria-hidden="true"'))
+ assert.doesNotMatch(slot,/data-wird-mascot=\{variant\}/)
+ for(const variant of ['student','teacher','loading','empty','error','achievement'])assert.ok(slotCss.includes('wird-mascot-slot-fallback--'+variant),'missing fallback geometry for '+variant)
+ for(const marker of ['width:104px;height:130px','width:88px;height:110px','width:64px;height:80px','width:60px;height:112px','width:44px;height:55px','width:40px;height:75px','@media(max-width:720px)'])assert.ok(slotCss.includes(marker),'missing geometry '+marker)
+})
