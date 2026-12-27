@@ -29,6 +29,7 @@ Preserve each existing source expression and filtering rule. Remove the duplicat
    - Remove the teacher-home `.compact-stats` strip.
    - Add the existing upcoming-session count as a dashboard card.
    - Keep all five metric source expressions unchanged.
+   - Preserve the accessible pending count via `formatPendingCount(count)` as plain Arabic-Indic text, without the former zero illustration.
 2. `apps/web/src/styles/03-forms-and-language.css`
    - Reuse the existing dashboard card styles and set the teacher grid to 5 columns at wide widths, 3 at tablet widths, and 2 on phones.
 3. `apps/web/scripts/smoke-check.mjs`
