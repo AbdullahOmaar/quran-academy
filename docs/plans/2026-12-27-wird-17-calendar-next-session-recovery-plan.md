@@ -4,8 +4,8 @@ Date: 2026-12-28
 Repository: `AbdullahOmaar/quran-academy`
 Main and production SHA: `16560060f0479c01f36a6fa3a179eca299727524`
 Existing branch (reuse; no new branch): `fix/wird-17-calendar-next-session-recovery-2026-12-27`
-Current branch head at plan refresh: `388ffd1ba8452092dcb739f3199b312c51bd455d`
-Branch comparison: 84 commits ahead / 0 behind current main; 13 changed paths; one existing active work branch reused (no new branch).
+Current branch head at plan refresh: `78bb5b43c2a3a23fa6deab43864fac94837dbbd0`
+Branch comparison: 86 commits ahead / 0 behind current main; 13 changed paths; one existing active work branch reused (no new branch).
 
 ## Preflight and written decision
 
@@ -122,3 +122,9 @@ For student and teacher calendars, when the selected date has no class but an ac
 
 - The `1bac3215a158569894de5fd2c0da42a02a2902f1` build passed the unchanged bundle budget (JS gzip 205.01 KB / 210 KB; CSS gzip 39.67 KB / 40.65 KB) and the workflow/secret contract tests.
 - One legacy assertion in `wird-17-teacher-waiting-dark-contract.test.mjs` still searched for the empty-selected-date copy inside `App.tsx`. The copy and role guard now intentionally live in the already lazy-loaded `ScheduleWaitingState.tsx` to keep the initial bundle below budget. Update that contract to assert the Arabic/English empty-date copy, no-upcoming copy, and admin/undefined-role guard in `ScheduleWaitingState`, while retaining App assertions for selected-date filtering and the component call. No product behavior or CI gate is weakened.
+
+## Exact-SHA post-deploy allowlist repair (2026-12-28)
+
+- The current WIRD-17 contract exposed a real post-deploy classification gap: PR #436 merged from `fix/wird-14-learning-insights-source-truth-2026-12-27` (merge SHA `cab7b80cccf632c4e297c6a041aeed7057f23971`), but the exact-`merge_commit_sha` `merged_uiux_review_pr` resolver and post-deploy `case "$merged_pr_head_ref"` list contain only the later #437 branch `fix/wird-14-independent-sources-safe-live-readiness-2026-12-27`, not #436's actual head ref.
+- The focused test correctly fails on that missing branch. Add the exact #436 head ref to both the jq allowlist predicate and the first post-deploy UI/UX-only case. Preserve #437 and WIRD-17 entries; do not weaken the assertion or broaden the match by PR title/commit message.
+- This is a safety-critical classification repair: #436 must remain UI/UX-only on post-merge runs, with no accidental production Auth/session lifecycle. Re-run exact-head checks and the post-deploy allowlist contract before Ready/merge.
