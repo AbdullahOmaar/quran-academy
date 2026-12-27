@@ -165,7 +165,10 @@ test('live postponement proof is owner-gated and idempotent across workflow retr
   assert.ok(postponement.includes("const date = '2099-01-01'"), 'request payload must remain stable across reruns');
   assert.ok(postponement.includes('body.p_client_request_key = stableRequestKey'));
   assert.ok(postponement.includes("persisted.status === 'rejected'"), 'an already rejected request must be read and reused, never re-created or re-decided');
-  assert.ok(filledDemoWorkflow.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES }}'));
+  assert.doesNotMatch(filledDemoWorkflow, /LIVE_DEMO_|live-filled-demo-390\\.mjs|live-mushaf-390\\.mjs|live-postponement-390\\.mjs|LIVE_DEMO_ALLOW_PRODUCTION_WRITES/,
+    'post-deploy public verification must not receive demo credentials, session IDs or production-write opt-in');
+  assert.ok(filledDemoWorkflow.includes('not_run_owner_policy_no_production_authentication'),
+    'authenticated production evidence must be explicitly owner-blocked, not simulated');
 });
 
 test('workspace refresh uses the local Auth session instead of revalidating /user', () => {
@@ -301,3 +304,29 @@ test('admin chat does not render a fixed-height preview for an empty selected th
     'geometry.empty.bottom > geometry.nav.top'
   ], '390px role audit distinguishes no students from students with an empty selected thread and suppresses the empty preview');
 });
+
+
+test('post-deploy public verification never logs in or injects a demo session', () => {
+  assert.doesNotMatch(liveHome, /sessionStorage|localStorage|page\\.goto\\(origin \\+ role\\.route|quickButtons\\.click\\(|button\\.click\\(\\)/,
+    'public live-home verification must never create a session or navigate through a role login');
+  includesAll(liveHome, [
+    'LIVE_VERIFY_PUBLIC_ASSESSMENT_SHEET',
+    'versionSha: version.sha',
+    "status: quickCount === 0 ? 'not_exposed_in_production' : 'visible_not_interacted'",
+    "interaction: 'none'",
+    'saveDisabled'
+  ], 'public live-home proof checks exact version, login and the non-submitting public sheet only');
+  includesAll(readiness, [
+    "fetch(origin + '/version.json?live-qa=' + Date.now()",
+    'version?.sha === expectedSha',
+    "for (const route of ['/', '/login'])",
+    "page.goto(origin + route",
+    "page.screenshot({ path: path.join(output, file), fullPage: true })"
+  ], 'post-deploy readiness reads version/home/login at both viewports without authenticating');
+  assert.doesNotMatch(readiness, /\.click\\(\\)|sessionStorage|LIVE_DEMO_/,
+    'public readiness must not click login or use demo sessions');
+  assert.ok(filledDemoWorkflow.includes('node scripts/live-production-readiness.mjs'));
+  assert.ok(filledDemoWorkflow.includes('CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}'));
+  assert.ok(!workflow.includes('workflow_run:'), 'authenticated role/Mushaf QA must not be triggered against production after deploy');
+  assert.ok(workflow.includes('pull_request:'), 'the full required live-production-qa candidate-preview gate remains active for pull requests');
+})
