@@ -36,6 +36,7 @@ import { dateKey, formatLocaleDigits, formatIntlNumber, formatPendingCount, form
 import { academyDateKey, academyDateLabel, academyDateTimeLabel } from './lib/timezone'
 import { countUnreadNotifications, filterNotificationsForAccount } from './lib/notification-badge'
 import { roleNavigation, resolveRoleNavigationLabel, type RoleNavigationIcon, type RoleNavigationItem } from './lib/role-navigation'
+import { accountPreferenceKey, readAccountPreference, writeAccountPreference } from './lib/account-preferences'
 
 
 import {
@@ -304,8 +305,33 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
   return()=>{active=false;window.removeEventListener('ward-notifications-updated',listener)}
  },[authNotifications,user.authUserId,user.id])
  const {language,setLanguage,t}=useAcademyLanguage()
- const [darkMode,setDarkMode]=useState(()=>{try{return localStorage.getItem('ward-theme-v1')==='dark'}catch{return false}})
- const [remindersEnabled,setRemindersEnabled]=useState(()=>{try{return localStorage.getItem('ward-reminders-v1')==='enabled'}catch{return false}})
+ const preferenceAccountIdentity = user.authUserId ? `auth:${user.authUserId}` : user.id ? `academy:${user.id}` : `email:${user.email.trim().toLowerCase()}`
+ const themePreferenceKey = accountPreferenceKey(preferenceAccountIdentity,'theme')
+ const remindersPreferenceKey = accountPreferenceKey(preferenceAccountIdentity,'reminders')
+ const [preferenceState,setPreferenceState]=useState(()=>({
+  identity:preferenceAccountIdentity,
+  darkMode:readAccountPreference(themePreferenceKey,'light')==='dark',
+  remindersEnabled:readAccountPreference(remindersPreferenceKey,'disabled')==='enabled'
+ }))
+ const activePreferenceState = preferenceState.identity===preferenceAccountIdentity ? preferenceState : {
+  identity:preferenceAccountIdentity,
+  darkMode:readAccountPreference(themePreferenceKey,'light')==='dark',
+  remindersEnabled:readAccountPreference(remindersPreferenceKey,'disabled')==='enabled'
+ }
+ const darkMode=activePreferenceState.darkMode
+ const remindersEnabled=activePreferenceState.remindersEnabled
+ const setDarkMode=(nextValue:boolean|((current:boolean)=>boolean))=>{
+  setPreferenceState(current=>{
+   const source=current.identity===preferenceAccountIdentity?current:activePreferenceState
+   return {...source,identity:preferenceAccountIdentity,darkMode:typeof nextValue==='function'?nextValue(source.darkMode):nextValue}
+  })
+ }
+ const setRemindersEnabled=(nextValue:boolean|((current:boolean)=>boolean))=>{
+  setPreferenceState(current=>{
+   const source=current.identity===preferenceAccountIdentity?current:activePreferenceState
+   return {...source,identity:preferenceAccountIdentity,remindersEnabled:typeof nextValue==='function'?nextValue(source.remindersEnabled):nextValue}
+  })
+ }
  const reminderClaims=useRef(new Set<string>())
  const [profilePhoto,setProfilePhoto]=useState(()=>defaultAvatarFor(user.email))
  const [profileMediaError,setProfileMediaError]=useState('')
@@ -374,7 +400,12 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
    window.dispatchEvent(new CustomEvent('ward-profile-media-updated',{detail:{userId:user.authUserId,kind:'avatar',url}}))
   }catch{setProfileMediaError(uiText('تعذر تغيير صورة الحساب حاليًا. حاول مرة أخرى.','Could not update the profile photo. Please try again.'))}
  }
- useEffect(()=>{document.documentElement.dataset.theme=darkMode?'dark':'light';document.body.dataset.theme=darkMode?'dark':'light';try{localStorage.setItem('ward-theme-v1',darkMode?'dark':'light')}catch{}},[darkMode])
+ useEffect(()=>{document.documentElement.dataset.theme=darkMode?'dark':'light';document.body.dataset.theme=darkMode?'dark':'light'},[darkMode,preferenceAccountIdentity])
+ useEffect(()=>{
+  if(preferenceState.identity!==preferenceAccountIdentity)return
+  writeAccountPreference(themePreferenceKey,preferenceState.darkMode?'dark':'light')
+  writeAccountPreference(remindersPreferenceKey,preferenceState.remindersEnabled?'enabled':'disabled')
+ },[preferenceAccountIdentity,themePreferenceKey,remindersPreferenceKey,preferenceState])
  useEffect(()=>{normalizeArabicDigitsInTree(document.body);const observer=new MutationObserver(()=>normalizeArabicDigitsInTree(document.body));const refresh=()=>normalizeArabicDigitsInTree(document.body);observer.observe(document.body,{subtree:true,childList:true,characterData:true});window.addEventListener('ward-language-updated',refresh);return ()=>{observer.disconnect();window.removeEventListener('ward-language-updated',refresh)}},[])
  useEffect(()=>{
   if(!remindersEnabled)return
@@ -403,11 +434,8 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
   const timer=window.setInterval(check,30000)
   return()=>{active=false;window.clearInterval(timer)}
  },[remindersEnabled,sessions,user.id,user.name,user.role,language,authNotifications])
- function enableReminders(){
-  setRemindersEnabled(true)
-  try{localStorage.setItem('ward-reminders-v1','enabled')}catch{}
- }
- function toggleReminders(){if(remindersEnabled){setRemindersEnabled(false);try{localStorage.setItem('ward-reminders-v1','disabled')}catch{};return}void enableReminders()}
+ function enableReminders(){setRemindersEnabled(true)}
+ function toggleReminders(){setRemindersEnabled(value=>!value)}
   const visibleNotifications=filterNotificationsForAccount(notifications,user).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))
  const unreadNotificationCount=countUnreadNotifications(notifications,user,notificationSyncReady)
 
@@ -437,7 +465,7 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
  }))
  const drawerNav=navItems.filter(item=>!item.primary)
  const primaryNav=navItems.flatMap(item=>item.primary?[{path:item.path,order:item.primary.order,label:item.primary.label,Icon:item.primary.Icon}]:[]).sort((a,b)=>a.order-b.order)
- return <div className="app-shell" dir={language==='ar'?'rtl':'ltr'}><aside id="academy-drawer" className={mobile?'sidebar open':'sidebar'} aria-hidden={!mobile} aria-modal={mobile?'true':undefined} role="dialog" aria-label={t('common.mainMenu')} tabIndex={-1}><div className="drawer-header"><div className="side-brand"><Brand/></div><button className="close-side" type="button" onClick={()=>setMobile(false)} aria-label={t('common.closeMenu')}><X/></button></div><div className="side-user"><button type="button" className="drawer-avatar-button" onClick={()=>profilePhotoInput.current?.click()} aria-label={t('common.addOrChangePhoto')}>{profilePhoto?<img src={profilePhoto} alt={uiText('صورة الملف الشخصي','Profile photo')}/>:<UserRound size={25}/>}<span className="drawer-avatar-camera"><Camera size={12}/></span></button><Link className="side-user-details drawer-profile-link" to={`${roleHomes[user.role]}?tab=profile`} onClick={()=>setMobile(false)}><b>{displayAccountName(user)}</b>{user.username&&<small className="drawer-username" dir="ltr">@{user.username}</small>}<small>{user.email}</small><span className="drawer-role-chip">{language==='en'?roleNamesEn[user.role]:roleNames[user.role]}</span></Link><input ref={profilePhotoInput} className="drawer-photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onChange={saveProfilePhoto}/></div>{profileMediaError&&<small className="drawer-photo-error" role="alert">{profileMediaError}</small>}<div className="drawer-section-label">{t('common.mainMenu')}</div><nav className="side-nav" aria-label={t('common.mainMenu')}>{drawerNav.map(({key,path,drawerLabel,DrawerIcon})=><Link key={key} to={path} onClick={()=>setMobile(false)} className={(location.pathname+location.search===path?'selected':'')}><DrawerIcon size={18}/>{drawerLabel}</Link>)}<div className="drawer-tools"><div className="drawer-section-label">{t('common.preferences')}</div><button type="button" className="theme-mode-control" role="switch" aria-checked={darkMode} aria-label={t('theme.dark')} title={t('common.theme')} onClick={()=>setDarkMode(value=>{const next=!value;try{localStorage.setItem('ward-theme-v1',next?'dark':'light')}catch{};document.documentElement.dataset.theme=next?'dark':'light';document.body.dataset.theme=next?'dark':'light';return next})}>{darkMode?<Sun size={18}/>:<Moon size={18}/>}<span>{darkMode?t('theme.light'):t('theme.dark')}</span><span className={`theme-switch ${darkMode?'is-on':''}`} aria-hidden="true"><i/></span></button><button type="button" onClick={toggleReminders}><BellRing size={18}/><span>{remindersEnabled?t('common.remindersOff'):t('common.remindersOn')}</span><span className={`drawer-setting-state ${remindersEnabled?'enabled':''}`}>{remindersEnabled?t('common.enabled'):t('common.disabled')}</span></button><div className="drawer-sync"><SyncIndicator/></div></div></nav><ReleaseHealth enabled={user.role==='admin'}/><div className="side-bottom"><button type="button" className="drawer-logout" onClick={onLogout}><LogOut size={18}/><span>{t('common.logout')}</span></button></div></aside>
+ return <div className="app-shell" dir={language==='ar'?'rtl':'ltr'}><aside id="academy-drawer" className={mobile?'sidebar open':'sidebar'} aria-hidden={!mobile} aria-modal={mobile?'true':undefined} role="dialog" aria-label={t('common.mainMenu')} tabIndex={-1}><div className="drawer-header"><div className="side-brand"><Brand/></div><button className="close-side" type="button" onClick={()=>setMobile(false)} aria-label={t('common.closeMenu')}><X/></button></div><div className="side-user"><button type="button" className="drawer-avatar-button" onClick={()=>profilePhotoInput.current?.click()} aria-label={t('common.addOrChangePhoto')}>{profilePhoto?<img src={profilePhoto} alt={uiText('صورة الملف الشخصي','Profile photo')}/>:<UserRound size={25}/>}<span className="drawer-avatar-camera"><Camera size={12}/></span></button><Link className="side-user-details drawer-profile-link" to={`${roleHomes[user.role]}?tab=profile`} onClick={()=>setMobile(false)}><b>{displayAccountName(user)}</b>{user.username&&<small className="drawer-username" dir="ltr">@{user.username}</small>}<small>{user.email}</small><span className="drawer-role-chip">{language==='en'?roleNamesEn[user.role]:roleNames[user.role]}</span></Link><input ref={profilePhotoInput} className="drawer-photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onChange={saveProfilePhoto}/></div>{profileMediaError&&<small className="drawer-photo-error" role="alert">{profileMediaError}</small>}<div className="drawer-section-label">{t('common.mainMenu')}</div><nav className="side-nav" aria-label={t('common.mainMenu')}>{drawerNav.map(({key,path,drawerLabel,DrawerIcon})=><Link key={key} to={path} onClick={()=>setMobile(false)} className={(location.pathname+location.search===path?'selected':'')}><DrawerIcon size={18}/>{drawerLabel}</Link>)}<div className="drawer-tools"><div className="drawer-section-label">{t('common.preferences')}</div><button type="button" className="theme-mode-control" role="switch" aria-checked={darkMode} aria-label={t('theme.dark')} title={t('common.theme')} onClick={()=>setDarkMode(value=>!value)}>{darkMode?<Sun size={18}/>:<Moon size={18}/>}<span>{darkMode?t('theme.light'):t('theme.dark')}</span><span className={`theme-switch ${darkMode?'is-on':''}`} aria-hidden="true"><i/></span></button><button type="button" onClick={toggleReminders}><BellRing size={18}/><span>{remindersEnabled?t('common.remindersOff'):t('common.remindersOn')}</span><span className={`drawer-setting-state ${remindersEnabled?'enabled':''}`}>{remindersEnabled?t('common.enabled'):t('common.disabled')}</span></button><div className="drawer-sync"><SyncIndicator/></div></div></nav><ReleaseHealth enabled={user.role==='admin'}/><div className="side-bottom"><button type="button" className="drawer-logout" onClick={onLogout}><LogOut size={18}/><span>{t('common.logout')}</span></button></div></aside>
  <div className="app-main"><header className="app-topbar"><InternalBrand to={roleHomes[user.role]} label={uiText('الرئيسية','Home')}/><div className="top-actions"><button className="top-avatar top-avatar-button" type="button" aria-label={t('common.openMenu')} title={t('common.openMenu')} aria-controls="academy-drawer" aria-expanded={mobile} onClick={()=>{setMobile(value=>!value);setNotificationsOpen(false);window.dispatchEvent(new Event('ward-close-language-picker'))}}>{profilePhoto?<img src={profilePhoto} alt=""/>:<UserRound size={19}/>}</button><div className="notification-wrap"><button ref={notificationButtonRef} className="top-icon" type="button" aria-label={unreadNotificationCount?uiText('الإشعارات غير المقروءة: '+formatLocaleDigits(unreadNotificationCount),'Unread notifications: '+unreadNotificationCount):uiText('الإشعارات','Notifications')} aria-expanded={notificationsOpen} aria-controls="academy-notifications" onClick={()=>{setNotificationsOpen(value=>!value);window.dispatchEvent(new Event('ward-close-language-picker'))}}><Bell size={19} strokeWidth={1.7}/>{unreadNotificationCount>0&&<i className="notification-dot" aria-hidden="true"/>}</button><NotificationPopover open={notificationsOpen} anchorRef={notificationButtonRef} notifications={visibleNotifications} userId={user.id} busy={notificationSyncBusy} syncError={notificationSyncError} readError={notificationReadError} readRetryId={notificationReadRetryId} reminderError={reminderSyncError} labels={{title:t('common.notifications'),close:t('common.close'),markRead:t('common.markRead'),empty:t('common.noNotifications'),syncing:uiText('جارٍ مزامنة الإشعارات…','Syncing notifications…'),retry:uiText('إعادة المحاولة','Retry'),retryRead:uiText('إعادة محاولة القراءة','Retry read')}} formatDate={value=>academyDateTimeLabel(value,academyTimezone,language)} onClose={()=>setNotificationsOpen(false)} onRetrySync={()=>window.dispatchEvent(new Event('ward-notifications-updated'))} onRetryRead={()=>{if(notificationReadRetryId)void markNotificationRead(notificationReadRetryId)}} onMarkRead={id=>void markNotificationRead(id)}/></div><LanguagePicker language={language} setLanguage={setLanguage}/></div></header><main className="dashboard-content">{workspaceState==='loading'&&<div className="workspace-state"><WirdMascot variant="loading"/><span>{uiText('جارٍ تحميل بيانات الأكاديمية','Preparing your academy')}</span></div>}{workspaceState==='error'&&<div className="workspace-state is-error" role="alert"><WirdMascot variant="error"/><div><b>{uiText('تعذر تحميل بيانات الأكاديمية','Could not load academy data')}</b><p>{workspaceError}</p></div><button type="button" onClick={onRetryWorkspace}>{uiText('إعادة المحاولة','Try again')}</button></div>}<div className="route-transition" key={location.pathname}>{children}</div></main>{createPortal(<nav className={bottomNavVisible?"mobile-bottom-nav":"mobile-bottom-nav is-hidden"} aria-hidden={!bottomNavVisible} aria-label={uiText('التنقل الرئيسي','Primary navigation')}>{primaryNav.map(({path,label,Icon})=><Link key={path} to={path} tabIndex={bottomNavVisible?0:-1} aria-current={location.pathname+location.search===path?'page':undefined} className={location.pathname+location.search===path?'selected':''}><Icon size={19}/><span>{label}</span></Link>)}</nav>,document.body)}</div>
  {mobile&&<button className="sidebar-scrim" onClick={()=>setMobile(false)} aria-label={uiText('إغلاق القائمة','Close menu')}/>}</div>
 }
