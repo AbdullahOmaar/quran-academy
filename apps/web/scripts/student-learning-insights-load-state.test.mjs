@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { resolveStudentInsightsLoadState } from '../src/lib/learning-load-state.mjs'
+import { resolveStudentInsightsLoadState, resolveStudentInsightsSourceAvailability } from '../src/lib/learning-load-state.mjs'
 
 const fulfilled = value => ({ status: 'fulfilled', value })
 const rejected = reason => ({ status: 'rejected', reason })
@@ -51,4 +51,37 @@ test('retry keeps the settled student insight panel visible instead of reverting
   assert.match(panel, /refreshing && <p role="status"/)
   assert.match(panel, /loaded data stays visible until the update finishes/)
   assert.match(panel, /Retrying while keeping your previous data visible/)
+})
+
+
+test('source availability is tracked independently and missing results fail closed', () => {
+  assert.deepEqual(
+    resolveStudentInsightsSourceAvailability([fulfilled([]), rejected(new Error('private')), fulfilled([])]),
+    { plans: true, assessments: false, errors: true },
+  )
+  assert.deepEqual(
+    resolveStudentInsightsSourceAvailability([rejected(new Error('private')), fulfilled([]), rejected(new Error('private'))]),
+    { plans: false, assessments: true, errors: false },
+  )
+  assert.deepEqual(
+    resolveStudentInsightsSourceAvailability([fulfilled([])]),
+    { plans: true, assessments: false, errors: false },
+  )
+})
+
+test('each insight section is guarded by the sources it actually depends on', async () => {
+  const panel = await readFile(new URL('../src/StudentLearningInsightsPanel.tsx', import.meta.url), 'utf8')
+  const loop = await readFile(new URL('../src/LearningLoopPanel.tsx', import.meta.url), 'utf8')
+  assert.match(panel, /const dailyAvailable = sourceAvailability\.plans && daysLoadState === 'ready'/)
+  assert.match(panel, /const juzAvailable = sourceAvailability\.plans && assessmentsAvailable/)
+  assert.match(panel, /const focusAvailable = assessmentsAvailable && sourceAvailability\.errors/)
+  assert.match(panel, /const monthlyAvailable = dailyAvailable && assessmentsAvailable/)
+  assert.match(panel, /لن نعرضها كإنجاز صفري/)
+  assert.match(panel, /not shown as zero/)
+  assert.match(panel, /unverified coverage is hidden/)
+  assert.match(loop, /loadedPlanDaysFor=useRef\(''\)/)
+  assert.match(loop, /if\(active\)\{setDays\(rows\);loadedPlanDaysFor\.current=selectionKey;setPlanDaysLoadState\('ready'\)\}/)
+  assert.match(loop, /if\(active\)\{setPlanDaysLoadState\('unavailable'\)/)
+  assert.match(loop, /sourceAvailability=\{learningInsightsSources\}/)
+  assert.match(loop, /daysLoadState=\{planDaysLoadState\}/)
 })
