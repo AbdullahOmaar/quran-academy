@@ -54,7 +54,7 @@ test('Contest and homework reviews use closed-by-default sheets instead of brows
   assert.match(page, /visibleEntries\.map\(entry=>\{/)
   assert.match(page, /reviewAllowed=\(user\.role==='admin'\|\|user\.role==='teacher'\)&&contest\?\.status==='published'/)
   assert.match(page, /className="contest-entry-row"/)
-  assert.match(page, /reviewAllowed&&<details className="form-disclosure"><summary>/)
+  assert.match(page, /reviewAllowed&&<details className="form-disclosure" data-os223-presentation="sheet"><summary>/)
   assert.match(page, /name="score" min="0" max="100"/)
   assert.ok(page.includes('reviewSheetId===item.id&&createPortal'))
   assert.ok(page.includes('data-os223-presentation="sheet"'))
