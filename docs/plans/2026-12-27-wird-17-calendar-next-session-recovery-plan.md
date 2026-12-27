@@ -65,11 +65,11 @@ For student and teacher calendars, when the selected date has no class but an ac
 - Commit `cb64e72a75b3f7f52c06d649b9e6bc7c4ba1a877` skips the authenticated Nusuk theme matrix for this read-only WIRD-17 PR. Official reference assets remain available; Nusuk stays `not_signed_off`.
 - Commit `5707eedd44056ceeef072a8a2120d0137920f240` adds a focused assertion that the authenticated Nusuk matrix is skipped for this exact branch.
 - The single-active-PR guard run `52187363277` ended `startup_failure` with no jobs created; the next synchronize run also ended the same way. This does not prove the guard converted a PR to Draft. Keep #438 as a process blocker; do not create a synthetic second PR.
-- Latest reviewed source head before this plan refresh: `5707eedd44056ceeef072a8a2120d0137920f240`. The final exact-head check set must still finish SUCCESS, including `live-production-qa`; no PASS is claimed while any check is pending, failed, skipped or on an older SHA.
+- Latest reviewed source head before this plan refresh: `5707eedd44056ceeef072a8a2120d0137920f240`; the 10-file comparison includes the explicit read-only workflow-contract update. The final exact-head check set must still finish SUCCESS, including `live-production-qa`; no PASS is claimed while any check is pending, failed, skipped or on an older SHA.
 
 ## Validation and acceptance
 
-- Inspect the final diff against current main and confirm only the nine already-intended paths are changed; no new CSS or helper component is required.
+- Inspect the final diff against current main and confirm only the ten reviewed paths are changed; no new CSS or helper component is required.
 - Run focused WIRD-17 test and the full `npm run check` plus build.
 - Require validate, GitGuardian, both independent TypeScript builds, and `live-production-qa` to finish SUCCESS on the exact same final PR head. A cancelled, skipped, pending, or stale-head result is not success.
 - Confirm the live-QA run is `UI_UX_ONLY=true`, preview-only, and has no production demo credentials/write opt-in; class/session creation, attendance, assessment, homework, Mushaf sync, postponement and all other owner-controlled writes remain excluded.
