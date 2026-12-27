@@ -394,11 +394,6 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
   }catch{setProfileMediaError(uiText('تعذر تغيير صورة الحساب حاليًا. حاول مرة أخرى.','Could not update the profile photo. Please try again.'))}
  }
  useEffect(()=>{document.documentElement.dataset.theme=darkMode?'dark':'light';document.body.dataset.theme=darkMode?'dark':'light'},[darkMode,preferenceAccountIdentity])
- useEffect(()=>{
-  if(preferenceState.identity!==preferenceAccountIdentity)return
-  writeAccountPreference(themePreferenceKey,preferenceState.darkMode?'dark':'light')
-  writeAccountPreference(remindersPreferenceKey,preferenceState.remindersEnabled?'enabled':'disabled')
- },[preferenceAccountIdentity,themePreferenceKey,remindersPreferenceKey,preferenceState])
  useEffect(()=>{normalizeArabicDigitsInTree(document.body);const observer=new MutationObserver(()=>normalizeArabicDigitsInTree(document.body));const refresh=()=>normalizeArabicDigitsInTree(document.body);observer.observe(document.body,{subtree:true,childList:true,characterData:true});window.addEventListener('ward-language-updated',refresh);return ()=>{observer.disconnect();window.removeEventListener('ward-language-updated',refresh)}},[])
  useEffect(()=>{
   if(!remindersEnabled)return
