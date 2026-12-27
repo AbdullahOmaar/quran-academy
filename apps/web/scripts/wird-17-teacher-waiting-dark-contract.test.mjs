@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
@@ -223,4 +224,23 @@ test('post-414 WIRD-14/17/18/28 batch runs both exact-SHA audits read-only befor
   assert.match(scheduleAudit, /scope: 'authenticated_read_only_schedule_readiness'/);
   assert.match(scheduleAudit, /productionWrites: 0/);
   assert.match(scheduleAudit, /productionDeletes: 0/);
+});
+
+
+test('post-414 live evidence outcome evaluator is valid JavaScript before Actions executes it', () => {
+  const stepStart = liveWorkflow.indexOf('name: Evaluate independent live evidence outcomes');
+  assert.ok(stepStart >= 0, 'live evidence evaluator step must exist');
+  const evaluatorStep = liveWorkflow.slice(stepStart);
+  const marker = "node --input-type=module <<'NODE'";
+  const sourceStart = evaluatorStep.indexOf(marker);
+  assert.ok(sourceStart >= 0, 'live evidence evaluator heredoc must exist');
+  const bodyStart = sourceStart + marker.length;
+  const bodyEnd = evaluatorStep.indexOf('\\n          NODE', bodyStart);
+  assert.ok(bodyEnd > bodyStart, 'live evidence evaluator heredoc must terminate');
+  const source = evaluatorStep.slice(bodyStart, bodyEnd);
+  const checked = spawnSync(process.execPath, ['--check', '--input-type=module'], {
+    input: source,
+    encoding: 'utf8'
+  });
+  assert.equal(checked.status, 0, checked.stderr || checked.stdout || 'inline evaluator syntax check failed');
 });
