@@ -1,14 +1,1 @@
-export function createAuthRestoreGate() {
-  let generation = 0;
-  return {
-    begin() {
-      return generation;
-    },
-    invalidate() {
-      generation += 1;
-    },
-    isCurrent(ticket) {
-      return ticket === generation;
-    }
-  };
-}
+export const createAuthRestoreGate=()=>{let generation=0;return{begin:()=>generation,invalidate:()=>generation++,isCurrent:ticket=>ticket===generation}};
