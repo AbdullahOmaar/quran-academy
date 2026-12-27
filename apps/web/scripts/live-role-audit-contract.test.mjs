@@ -337,6 +337,10 @@ test('post-deploy public verification never logs in or injects a demo session', 
   assert.ok(learningRoute.includes("demo_ui_only_BLOCKED_OWNER"), 'preview route audit does not claim authenticated production sessions');
   assert.ok(bottomNav.includes("VISUAL_DEMO_ONLY"), 'bottom-nav audit supports preview-only role fixtures');
   assert.ok(bottomNav.includes("demo_ui_only_BLOCKED_OWNER"), 'bottom-nav proof labels preview fixtures as owner-blocked authentication');
+  assert.ok(workflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}"),
+    'preview route audit verifies the candidate SHA, not the deployed base SHA');
+  assert.ok(workflow.includes("name: Audit student learning routes in candidate preview at 390px and 1440px (no live auth)"));
+  assert.ok(workflow.includes("name: Prove 390px bottom-nav end-scroll clearance in candidate preview (no live auth)");
 
   assert.ok(workflow.includes('[ "$PR_HEAD_REF" != "fix/wird-14-independent-sources-safe-live-readiness-2026-12-27" ]'),
     'the owner write opt-in cannot switch this branch out of read-only UI/UX mode');
