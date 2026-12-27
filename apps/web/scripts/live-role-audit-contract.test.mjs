@@ -62,7 +62,8 @@ test('live production checks require exact commit and fail-closed authenticated 
   const productionReadinessEnd=workflow.indexOf('name: Syntax-check WIRD-22 read-only teacher availability probe');
   assert.doesNotMatch(workflow.slice(productionReadinessStart,productionReadinessEnd),/steps\.pr_preview\.outcome/,'production baseline readiness must not depend on a later PR preview');
   includesAll(workflow, ['apps/web/artifacts/live-mushaf-390/summary.json', 'apps/web/artifacts/live-production-readiness', "mushafEvidence?.status === 'passed'", 'failed_or_no_evidence', 'adminPricingOutcome', 'requiredPass'], 'Mushaf evidence contract');
-  assert.ok(!workflow.includes('optionalEvidenceValid') && !workflow.includes('BLOCKED-OWNER') && !workflow.includes('deferred_until_deploy'), 'all live evidence must be mandatory and fully proven');
+  assert.ok(!workflow.includes('optionalEvidenceValid') && !workflow.includes('deferred_until_deploy'), 'production evidence cannot be optional or deferred');
+  assert.ok(workflow.includes('const previewOnlyBatch') && workflow.includes("roleScreenEvidence?.authentication === 'BLOCKED-OWNER'"), 'owner-blocked candidate preview evidence remains explicitly separate from mandatory production evidence');
   assert.ok(!workflow.includes('process.env.MUSHAF_OUTCOME'));
 });
 test('pricing and Bottom Sheet constraints remain intact', () => {
