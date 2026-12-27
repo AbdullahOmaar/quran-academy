@@ -84,6 +84,9 @@ For student and teacher calendars, when the selected date has no class but an ac
 - The next full-check run after that correction progressed beyond the pricing/Mushaf contract and found one further stale literal in `live-learning-route-focused-audit-contract.test.mjs:23`: it expected the `VISUAL_DEMO_ONLY` expression to name only #436. Commit `2960f728c682bb08807b06f4f4d6ebda5122483b` updates the contract to require both #436 and WIRD-17 in the same explicit preview-only expression; it does not weaken the authenticated/live evidence requirements.
 - The exact-head CI run for `2960f728c682bb08807b06f4f4d6ebda5122483b` is now running. No check result from an older head is carried forward.
 
+
+- After the focused-audit contract was corrected, the next check reached `wird-17-teacher-waiting-dark-contract.test.mjs:75` and found an obsolete source-shape assertion: it expected `const hasUpcomingSessions=upcomingSessions.length>0`, while the current implementation derives it in the same declaration as `upcomingSessions` (`const upcomingSessions=...,hasUpcomingSessions=!!upcomingSessions.length`). The runtime logic and selected-date filtering are unchanged. Commit `d7b193ef585a1123042f15e196072260648bcb7f` updates the contract to assert the actual combined declaration, not to remove the state assertion.
+
 ## Validation and acceptance
 
 - Inspect the final diff against current main and confirm only the ten reviewed paths are changed; no new CSS or helper component is required.
