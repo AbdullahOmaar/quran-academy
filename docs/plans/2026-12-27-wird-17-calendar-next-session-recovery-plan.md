@@ -4,8 +4,8 @@ Date: 2026-12-28
 Repository: `AbdullahOmaar/quran-academy`
 Main and production SHA: `16560060f0479c01f36a6fa3a179eca299727524`
 Existing branch (reuse; no new branch): `fix/wird-17-calendar-next-session-recovery-2026-12-27`
-Current branch head at plan refresh: `a88c58ea19f52dd1647180daeea9fcd6fd0c1a30`
-Branch comparison: 61 commits ahead / 0 behind current main; 10 changed paths; one existing active work branch reused (no new branch).
+Current branch head at plan refresh: `be8d1501611180d06af4c2cbb4f7bfaa52fd5677`
+Branch comparison: 65 commits ahead / 0 behind current main; 10 changed paths; one existing active work branch reused (no new branch).
 
 ## Preflight and written decision
 
@@ -51,7 +51,8 @@ For student and teacher calendars, when the selected date has no class but an ac
 - Historical intermediate heads exceeded the existing WIRD-068 budgets by 192 JS gzip bytes and 99 CSS gzip bytes. The implementation reuses the existing lazy `ScheduleWaitingState` and `plain-link`; no budget was raised and no CSS override remains.
 - On `26d9c210`, the truth-first screen contract failed because it expected a standalone `const listSessions=...`; splitting the declaration fixed that contract.
 - On `26d9c210`, initial JS gzip was 210,035 bytes vs 210,000. The next repair moved the empty-day role guard and fallback into the already lazy-loaded `ScheduleWaitingState`. At `a88c58ea`, the build passed the bundle gate at JS gzip 205.01 KB / 210 KB and CSS gzip 39.67 KB / 40.65 KB.
-- The same `a88c58ea` check then found two failures in `live-role-audit-contract.test.mjs`: its literal environment strings still described only the prior WIRD-14 branch, while the workflow correctly adds WIRD-17 to the exclusion conditions. One assertion counted the old owner-write secret string (0 vs expected 3); another could not find the old exact credential expression. The root fix is to update the contract literals to include both branch exclusions and assert WIRD-17's own preview-only/no-secret/no-write mode. Keep the owner-write gate and every secret blank for this branch; do not weaken the guard.
+- The same `a88c58ea` check found two stale WIRD-14-only literal assertions in `live-role-audit-contract.test.mjs`. The contract was updated to assert both WIRD-14 and WIRD-17 secret exclusions, preview mode, and the Nusuk authenticated-matrix skip; no guard was weakened.
+- On exact PR head `be8d1501`, build and bundle budget passed (JS gzip 204.88–205.01 KB / 210 KB; CSS 39.67 KB / 40.65 KB). The remaining check failure is a test-scope `ReferenceError: lines is not defined` at `live-role-audit-contract.test.mjs:354`, because the updated test reads workflow lines without declaring them in that test block. Root fix: declare `const lines = workflow.split('\\n')` within the test. Keep all WIRD-17 secret blanking, owner-write guards, and authenticated Nusuk skip intact.
 
 ## Latest exact-head corrections (2026-12-28)
 
