@@ -467,3 +467,20 @@ test('post-#409 WIRD-17/18 schedule-readiness evidence batch stays read-only bef
  assert.ok(scheduleReadiness.includes('blockedMutations.length'),'mutating requests must fail closed');
  assert.ok(scheduleReadiness.includes('postponementForms > 0'),'student postponement must remain unavailable without an eligible class');
 });
+
+
+test('learning catalog resilience PR is routed through read-only live QA before and after merge', () => {
+  const branch = 'qa/wird-14-28-learning-catalog-resilience-2026-12-27';
+  const lines = workflow.split(String.fromCharCode(10));
+  const trigger = lines.find(line => line.startsWith('    if: (github.event_name'));
+  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const prClassifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+  const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
+  const mergedCase = lines.findIndex(line => line.includes('case "$merged_pr_head_ref" in'));
+  assert.ok(trigger?.includes(branch), 'the exact branch must trigger live-production-qa');
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'the branch must remain excluded from production-write opt-in');
+  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'the PR must be classified as UI/UX-only');
+  assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'the exact merged PR must resolve as UI/UX-only after deploy');
+  assert.ok(mergedCase >= 0 && lines[mergedCase + 1].includes('"' + branch + '"'), 'post-deploy merge classification must include this branch');
+  assert.ok(lines[mergedCase + 1].includes('ui_ux_only=true'), 'post-deploy classification must remain read-only');
+});
