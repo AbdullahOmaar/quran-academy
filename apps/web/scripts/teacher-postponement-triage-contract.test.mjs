@@ -6,7 +6,7 @@ const component=readFileSync(new URL('../src/TeacherPostponementTriage.tsx',impo
 const workflow=readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml',import.meta.url),'utf8')
 
 test('teacher postponement inbox exposes accessible search, clear action and explicit no-match state',()=>{
- assert.match(component,/filterAndPrioritizePostponements\(visible,'all',query\)/)
+ assert.match(component,/filterAndPrioritizePostponements\(statusFiltered,'all',query\)/)
  assert.match(component,/aria-label=\{tx\('البحث في طلبات التأجيل','Search postponement requests'\)\}/)
  assert.match(component,/onClick=\{\(\)=>setQuery\(''\)\}/)
  assert.match(component,/لا توجد طلبات تطابق البحث الحالي/)
