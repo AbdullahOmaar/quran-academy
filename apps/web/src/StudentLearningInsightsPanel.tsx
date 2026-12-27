@@ -80,6 +80,51 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
        )}
     </div>
     <div style={{ display: 'grid', gap: 8 }}>
+      <h4 style={{ margin: 0 }}>{ar('نقاط تركيزك','Your focus points')}</h4>
+      <p style={muted}>{ar('أكثر مواضع التلاوة تكرارًا في تقييماتك، مع توجيه المعلم للمراجعة.','The most repeated recitation patterns in your assessments, with your teacher’s review guidance.')}</p>
+      {insights.focus.length
+        ? <div style={{ display: 'grid', gap: 8 }}>
+            {insights.focus.map((item, index) => {
+              const category = item.category.trim().toLocaleLowerCase().replace(/[_-]+/g, ' ')
+              const categoryLabels: Record<string, string> = {
+                tajweed: ar('تجويد','Tajweed'),
+                makhraj: ar('مخرج الحرف','Articulation point'),
+                articulation: ar('مخرج الحرف','Articulation point'),
+                madd: ar('مد','Madd'),
+                ghunnah: ar('غنة','Ghunnah'),
+                waqf: ar('وقف وابتداء','Stopping and starting'),
+                pronunciation: ar('نطق','Pronunciation'),
+                memorization: ar('حفظ','Memorization'),
+                fluency: ar('طلاقة','Fluency'),
+                other: ar('أخرى','Other'),
+              }
+              const label = categoryLabels[category] || (document.documentElement.lang === 'en'
+                ? category ? category.charAt(0).toLocaleUpperCase() + category.slice(1) : 'Other'
+                : 'أخرى')
+              return <article key={item.key} style={{ ...metric, gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                  <strong>{ar('نقطة مراجعة ','Review focus ') + (index + 1) + ': ' + label}</strong>
+                  <small style={muted}>{numberLabel(item.repeats)} {ar('مرات تكرار مسجلة','recorded repeats')}</small>
+                </div>
+                {item.correctionPlan
+                  ? <p style={{ margin: 0, lineHeight: 1.7 }}>{item.correctionPlan}</p>
+                  : <p style={muted}>{ar('لم يضف المعلم توجيهًا مكتوبًا لهذه النقطة بعد.','Your teacher has not added written guidance for this focus yet.')}</p>}
+                {item.passages.length > 0 && <div style={{ display: 'grid', gap: 5 }}>
+                  <small style={muted}>{ar('مواضع وردت في التقييمات','Passages noted in assessments')}</small>
+                  {item.passages.map((passage, passageIndex) => <small key={passageIndex} style={muted}>
+                    {passage.surahId === null ? ar('السورة غير محددة','Surah not specified') : ar('سورة رقم ','Surah ') + numberLabel(passage.surahId)}
+                    {passage.ayahNumber === null ? '' : ' · ' + ar('آية ','Ayah ') + numberLabel(passage.ayahNumber)}
+                    {' · ' + numberLabel(passage.repeats) + ' ' + ar('تكرار','repeats')}
+                  </small>)}
+                </div>}
+              </article>
+            })}
+          </div>
+        : <p style={{ ...muted, border: '1px dashed var(--line)', borderRadius: 12, padding: 12 }}>
+            {ar('لا توجد أخطاء متكررة مثبتة في تقييماتك حتى الآن. ستظهر هنا نقاط التركيز عندما يرصد المعلم تكرارًا يستحق المراجعة.','No repeated patterns have been established in your assessments yet. Focus points will appear when your teacher records a pattern worth reviewing.')}
+          </p>}
+    </div>
+    <div style={{ display: 'grid', gap: 8 }}>
       <h4 style={{ margin: 0 }}>{ar('شهرك في وِرد','Your month with Wird')}</h4>
       {insights.month.hasActivity
         ? <StudentMonthlyRecapCard monthKey={insights.month.monthKey} completedDays={insights.month.completedDays} completedAmount={insights.month.completedAmount} unit={unit} assessments={insights.month.assessments} averageScore={insights.month.averageScore}/>
