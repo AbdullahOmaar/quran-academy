@@ -19,6 +19,7 @@ test('an empty selected date offers the next real upcoming session from the exis
   assert.match(calendar, /onClick=\{\(\)=>setSelectedDate\(nextUpcomingSession\.date\)\}/)
   assert.match(calendar, /renderNextUpcomingRecovery\(/)
   assert.match(calendar, /listSessions\.length\?listSessions\.map/)
+  assert.match(calendar, /key===selectedDateValue\?renderNextUpcomingRecovery/)
 })
 
 test('recovery is available only to student and teacher, and never fabricates a session', () => {
@@ -30,7 +31,7 @@ test('recovery is available only to student and teacher, and never fabricates a 
 })
 
 test('no-upcoming and timezone-unavailable states remain fail-closed', () => {
-  assert.match(calendar, /!hasUpcomingSessions&&\(role==='teacher'\|\|role==='student'\)\?\<ScheduleWaitingState/)
+  assert.match(calendar, /!hasUpcomingSessions&&\(role==='teacher'\|\|role==='student'\)\?\s*<ScheduleWaitingState/)
   assert.match(calendar, /if\(!selectedDateValue\)/)
   assert.match(calendar, /Academy timezone is unavailable; the device timezone will not be used for the calendar/)
   assert.match(calendar, /timeZone:'UTC'/)
