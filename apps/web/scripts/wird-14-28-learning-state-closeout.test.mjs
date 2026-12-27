@@ -37,7 +37,9 @@ test('learning loop empty states reuse the approved mascot and error recovery is
  assert.ok(loop.includes('role="alert"'))
  assert.ok(loop.includes('learning-state-error'))
  assert.ok(loop.includes("setReloadKey(value=>value+1)"))
- assert.ok(loop.includes('},[selectedPlan,demo,reloadKey])'))
+ assert.ok(loop.includes('},[selectedPlan,demo,reloadKey,user.id])'))
+ assert.ok(loop.includes('loadedPlanDaysFor=useRef(\'\')'))
+ assert.ok(loop.includes('if(active){setPlanDaysLoadState(\'unavailable\')'))
  assert.ok(loop.includes('},[selectedSession,demo,reloadKey])'))
  assert.ok(loop.includes('},[selectedAssignment,demo,reloadKey])'))
 })
@@ -58,4 +60,12 @@ test('lazy mascot fallback reserves responsive variant geometry without imperson
  assert.ok(hero.includes('className="wird-role-hero-mascot"'))
  assert.ok(page.includes('className="learning-state-loading-mascot"'))
  assert.ok(page.includes('className="learning-state-error-mascot"'))
+})
+
+
+test('student insights hide source-dependent metrics instead of presenting unavailable data as zero',()=>{
+ const panel=readFileSync(new URL('../src/StudentLearningInsightsPanel.tsx',import.meta.url),'utf8')
+ for(const marker of ['const dailyAvailable = sourceAvailability.plans && daysLoadState === \'ready\'','const juzAvailable = sourceAvailability.plans && assessmentsAvailable','const focusAvailable = assessmentsAvailable && sourceAvailability.errors','const monthlyAvailable = dailyAvailable && assessmentsAvailable','not shown as zero','unverified coverage is hidden'])assert.ok(panel.includes(marker), 'missing source truth guard: '+marker)
+ assert.ok(panel.includes('data-os223-presentation="sheet"'))
+ assert.ok(panel.includes('onClick={onRetry}'))
 })
