@@ -10,6 +10,7 @@ const script = readFileSync(new URL('./wird-17-teacher-waiting-dark.mjs', import
 const workflow = readFileSync(new URL('../../../.github/workflows/typescript-build.yml', import.meta.url), 'utf8');
 const liveWorkflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8');
 const scheduleAudit = readFileSync(new URL('./wird-17-18-schedule-readiness-live.mjs', import.meta.url), 'utf8');
+const naturalAudit = readFileSync(new URL('./wird-14-28-natural-live-state-audit.mjs', import.meta.url), 'utf8');
 
 test('WIRD-17 reuses the real teacher meeting state and never fabricates a join URL', () => {
   assert.match(app, /function MeetingJoinControl\(\{session,role,presentation='inline'\}/);
@@ -168,4 +169,29 @@ test('post-412 29-item evidence reconciliation stays read-only and receives sche
   assert.ok(liveWorkflow.includes('id: wird17_18_schedule_readiness'));
   assert.match(scheduleAudit, /productionWrites: 0/);
   assert.match(scheduleAudit, /productionDeletes: 0/);
+});
+
+
+test('post-413 WIRD-14/28 natural-state audit is routed read-only before and after deployment', () => {
+  const branch = 'qa/wird-14-28-natural-post413-live-audit-2026-12-27';
+  const lines = liveWorkflow.split(String.fromCharCode(10));
+  const trigger = lines.find(line => line.startsWith('    if: (github.event_name'));
+  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const prClassifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+  const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
+  const naturalSelectors = lines.filter(line => line.includes('wird14_28_natural=true'));
+  assert.ok(trigger?.includes(branch), 'branch must trigger live production QA');
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'branch must remain excluded from production-write opt-in');
+  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'branch must be classified UI/UX-only');
+  assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'post-deploy resolver must identify the exact merged branch');
+  assert.ok(naturalSelectors.some(line => line.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]')), 'PR must run the natural WIRD-14/28 audit');
+  assert.ok(naturalSelectors.some(line => line.includes('[ "$merged_pr_head_ref" = "' + branch + '" ]')), 'post-deploy must run the natural WIRD-14/28 audit');
+  assert.match(liveWorkflow, /node scripts\/wird-14-28-natural-live-state-audit\.mjs/);
+  assert.match(naturalAudit, /version\.sha!==expectedCommit/);
+  assert.match(naturalAudit, /bundles\[0\]!==expectedBundle/);
+  assert.match(naturalAudit, /classification:'natural_live_observation_no_response_interception'/);
+  assert.match(naturalAudit, /blockedMutations\.length/);
+  assert.match(naturalAudit, /productionWrites:0/);
+  assert.match(naturalAudit, /productionDeletes:0/);
+  assert.doesNotMatch(naturalAudit, /route\.fulfill|route\.fetch/);
 });
