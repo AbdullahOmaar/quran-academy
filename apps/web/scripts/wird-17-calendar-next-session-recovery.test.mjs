@@ -1,0 +1,62 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+const workflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8')
+const branch = 'fix/wird-17-calendar-next-session-recovery-2026-12-27'
+
+const calendarStart = app.indexOf('function CalendarView(')
+const calendarEnd = app.indexOf('\nconst visibleHomeworkTitle=', calendarStart)
+const calendar = app.slice(calendarStart, calendarEnd)
+
+test('an empty selected date offers the next real upcoming session from the existing scoped list', () => {
+  assert.match(calendar, /const upcomingSessions=getUpcomingSessions\(sessions\)/)
+  assert.match(calendar, /const nextUpcomingSession=upcomingSessions\[0\]\|\|null/)
+  assert.match(calendar, /safeClassTitle\(nextUpcomingSession\.title\)/)
+  assert.match(calendar, /formatCalendarSessionDate\(nextUpcomingSession\.date\)/)
+  assert.match(calendar, /digits\(nextUpcomingSession\.time\)/)
+  assert.match(calendar, /onClick=\{\(\)=>setSelectedDate\(nextUpcomingSession\.date\)\}/)
+  assert.match(calendar, /renderNextUpcomingRecovery\(/)
+  assert.match(calendar, /listSessions\.length\?listSessions\.map/)
+})
+
+test('recovery is available only to student and teacher, and never fabricates a session', () => {
+  assert.match(calendar, /\(role==='student'\|\|role==='teacher'\)&&Boolean\(nextUpcomingSession\)/)
+  assert.match(calendar, /nextUpcomingSession\?\.date!==selectedDateValue/)
+  assert.match(calendar, /getUpcomingSessions\(sessions\)/)
+  assert.doesNotMatch(calendar, /createAcademySession|saveAcademySession|insert\(|update\(|delete\(/)
+  assert.doesNotMatch(calendar, /https:\/\/.*meet|zoom\.us/)
+})
+
+test('no-upcoming and timezone-unavailable states remain fail-closed', () => {
+  assert.match(calendar, /!hasUpcomingSessions&&\(role==='teacher'\|\|role==='student'\)\?\<ScheduleWaitingState/)
+  assert.match(calendar, /if\(!selectedDateValue\)/)
+  assert.match(calendar, /Academy timezone is unavailable; the device timezone will not be used for the calendar/)
+  assert.match(calendar, /timeZone:'UTC'/)
+})
+
+test('calendar recovery remains a non-form action with responsive, theme-aware styles', () => {
+  const css = readFileSync(new URL('../src/design-system.css', import.meta.url), 'utf8')
+  assert.match(app, /calendar-next-session-action/)
+  assert.match(css, /\.calendar-next-session\{[^}]*min-width:0/)
+  assert.match(css, /\.calendar-next-session>b\{[^}]*overflow-wrap:anywhere/)
+  assert.match(css, /\.calendar-next-session-action:focus-visible/)
+  assert.doesNotMatch(calendar, /<form|data-os223-presentation/)
+})
+
+test('the exact PR is read-only UI/UX classified for both PR and post-deploy runs', () => {
+  const lines = workflow.split('\n')
+  const trigger = lines.find(line => line.startsWith('    if: (github.event_name'))
+  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'))
+  const prClassifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'))
+  const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='))
+  const mergedCaseIndex = lines.findIndex((line, index) => line.includes('case "$merged_pr_head_ref" in') && lines.slice(index, index + 8).some(candidate => candidate.includes(branch)) && lines.slice(index, index + 8).some(candidate => candidate.includes('ui_ux_only=true')))
+  assert.ok(trigger?.includes(branch), 'the exact branch must trigger required live QA')
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'production-write opt-in must exclude this branch')
+  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'PR event must classify this branch UI/UX-only')
+  assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'post-deploy resolver must identify this exact merged PR')
+  assert.ok(mergedCaseIndex >= 0, 'post-deploy case must preserve UI/UX-only classification')
+  assert.ok(!workflow.includes('if [ "$PR_HEAD_REF" = "' + branch + '" ]; then wird17_18_readonly=true; fi'))
+  assert.ok(!workflow.includes('if [ "$merged_pr_head_ref" = "' + branch + '" ]; then wird17_18_readonly=true; fi'))
+})
