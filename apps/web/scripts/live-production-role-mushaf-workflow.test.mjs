@@ -512,3 +512,17 @@ test('post-#419 natural audit selector is standalone and does not opt into unrel
   assert.ok(!selector.includes('wird22_readonly=true') && !selector.includes('wird28_postdeploy=true'), 'the #419 selector must not enable unrelated WIRD-22/WIRD-28 proofs');
   assert.ok(lines.some(line => line.includes('Natural WIRD-14/WIRD-28 post-deploy audit was not enabled for the post-#418 batch')), 'the exact-branch fail-closed gate must remain');
 });
+
+
+test('post-#419 selector repair runs read-only live QA on its exact branch', () => {
+  const branch = 'fix/wird-post418-postdeploy-natural-audit-selector-2026-12-27';
+  const lines = workflow.split(String.fromCharCode(10));
+  const trigger = lines.find(line => line.startsWith('    if: (github.event_name'));
+  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const classifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+  const resolver = lines.find(line => line.includes('merged_uiux_review_pr='));
+  assert.ok(trigger?.includes(branch), 'exact selector-fix branch must trigger live-production-qa');
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'selector-fix branch must stay excluded from production writes');
+  assert.ok(classifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'selector-fix PR must be UI/UX-only and read-only');
+  assert.ok(resolver?.includes('.head.ref == "' + branch + '"'), 'merged selector-fix PR must be resolved as UI/UX-only after deploy');
+});
