@@ -63,3 +63,24 @@ Scope: one combined product-correctness and CI-safety batch. No production write
 - The Nusuk authenticated theme matrix remains not-required for this UI-only branch; official reference assets and candidate preview comparison evidence remain separate, and Nusuk parity remains `not_signed_off`.
 - Added the TypeScript declaration `apps/web/src/lib/learning-load-state.d.mts` for the new pure availability resolver; the first exact-head build exposed this declaration requirement, which was corrected without weakening the type check.
 
+
+
+## Follow-up plan — close historical PR debt, CI omissions and single-active-PR control
+
+Inspection at head `e0a6cceb6f218c47803e855732674480e3f08204` found three remaining process gaps before #437 can be considered ready:
+
+1. Both TypeScript build runs on `bca65923289950f633c888dcc21715ab56b936d4` failed at the same local scenario assertion: the unassigned journal fixture was reseeded away before the admin assertion. The current branch fix pins the renewable local demo dataset version to the Cairo date in Playwright's pre-document init script. Acceptance is a successful full scenario on the exact new head in both build runs; the previous failures remain recorded, not erased.
+2. The TypeScript workflow still called `live-home-390.mjs` with obsolete `LIVE_VERIFY_ADMIN_SHEET` / `LIVE_SHEET_FIXTURE_ONLY` inputs. The script now verifies the public assessment sheet using `LIVE_VERIFY_PUBLIC_ASSESSMENT_SHEET`, and the old step was skipped on push-to-feature-branch runs. Replace it with the current public assessment check on PR and all branch pushes, using local preview for non-main and the deployed site only on main. This keeps the check read-only and removes an unnecessary skipped step.
+3. No repository workflow enforced the owner's one-active-PR rule. Add an event-driven Draft guard on `opened`, `reopened`, and `ready_for_review`: if another open PR exists (excluding #200 and the current PR), convert the current PR to Draft through GitHub GraphQL. Also keep #437 Draft if its body lacks the explicit ledger-settlement marker. The workflow must not checkout or execute PR source code and must use only the minimum `pull-requests: write` token permission.
+
+## Historical ledger and judgment
+
+The item-by-item file/diff ledger is recorded in `docs/evidence/pr-414-436-diff-ledger-2026-12-28.md`. It records every merged PR, the changed-file set and diff size, the functional judgment, and the specific #425 / workflow-allowlist decisions. No historical PR is reopened or modified.
+
+## Acceptance
+
+- Both exact-head TypeScript build runs finish successfully; the full student/teacher/admin scenario passes after the local fixture fix.
+- The public assessment Bottom Sheet check runs (not skipped) on PR preview, feature-branch push preview, and main production. It proves four questions, internal scrolling and disabled submit; it performs no write.
+- The single-active-PR guard is covered by a contract test and ignores #200. #437 can only leave Draft after the ledger marker is present; any other PR opened while one active PR exists is converted to Draft.
+- `live-production-qa` remains required and successful. Owner-blocked authenticated production sessions and Nusuk authenticated comparison remain explicitly not-run / not-required for this no-production-login UI-only scope; they are not reported as passes or Nusuk sign-off.
+- No production write, delete, login, demo-session injection, pricing change, landing-page edit, deployment pause or #200 action.
