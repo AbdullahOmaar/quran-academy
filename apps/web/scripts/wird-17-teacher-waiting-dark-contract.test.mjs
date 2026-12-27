@@ -119,7 +119,7 @@ test('post-409 WIRD-17/18 schedule audit branch is consistently read-only and po
   const prClassifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
   const batchMode = lines.find(line => line.includes('wird17_18_readonly=true'));
-  const postDeployMode = lines.find(line => line.includes('merged_pr_head_ref') && line.includes('wird17_18_readonly=true'));
+  const postDeployMode = lines.find(line => line.includes('[ "$merged_pr_head_ref" = "' + branch + '" ]') && line.includes('wird17_18_readonly=true'));
   assert.ok(trigger?.includes(branch), 'branch must trigger the live role QA workflow');
   assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'branch must remain excluded from production-write opt-in');
   assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'PR must be classified UI/UX-only');
@@ -158,7 +158,7 @@ test('post-412 29-item evidence reconciliation stays read-only and receives sche
   const prClassifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
   const batchMode = lines.find(line => line.includes('wird17_18_readonly=true'));
-  const postDeployMode = lines.find(line => line.includes('merged_pr_head_ref') && line.includes('wird17_18_readonly=true'));
+  const postDeployMode = lines.find(line => line.includes('[ "$merged_pr_head_ref" = "' + branch + '" ]') && line.includes('wird17_18_readonly=true'));
   assert.ok(trigger?.includes(branch), 'branch must trigger live production QA');
   assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'branch must remain excluded from production-write opt-in');
   assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'branch must be classified UI/UX-only');
