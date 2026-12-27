@@ -785,7 +785,7 @@ jobs:
             scheduleReadinessEvidence?.deployment?.deployedSha === process.env.EXPECTED_DEPLOYED_SHA &&
             scheduleReadinessEvidence?.deployment?.bundle === process.env.EXPECTED_DEPLOYED_BUNDLE &&
             Array.isArray(scheduleReadinessEvidence?.captures) && scheduleReadinessEvidence.captures.length === 10 &&
-            ['student','teacher'].every(role => [390,1440].every(width => scheduleReadinessEvidence.captures.some(item => item.role === role && item.width === width && item.screenshot && item.rawBackendLeak === false && item.waitingHasLink === false && item.documentWidth <= width && item.bodyWidth <= width && (width !== 390 || item.bottomNavVisible === true))) &&
+            ['student','teacher'].every(role => [390,1440].every(width => scheduleReadinessEvidence.captures.some(item => item.role === role && item.width === width && item.screenshot && item.rawBackendLeak === false && item.waitingHasLink === false && item.documentWidth <= width && item.bodyWidth <= width && (width !== 390 || item.bottomNavVisible === true)))) &&
             scheduleReadinessEvidence.productionWrites === 0 && scheduleReadinessEvidence.productionDeletes === 0 &&
             scheduleReadinessEvidence.blockedMutations?.length === 0 && scheduleReadinessEvidence.runtimeErrors?.length === 0
           );
