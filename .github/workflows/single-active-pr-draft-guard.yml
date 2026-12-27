@@ -1,12 +1,13 @@
 name: Enforce one active PR and keep unsettled #437 Draft
 on:
-  pull_request:
-    types: [opened, reopened, ready_for_review]
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, synchronize, edited]
 permissions:
   pull-requests: write
+  issues: read
 jobs:
   keep-single-active-pr:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.number != 200
+    if: github.event.pull_request.base.ref == 'main' && github.event.pull_request.number != 200
     runs-on: ubuntu-latest
     steps:
       - name: Convert a concurrent or unsettled PR to Draft
@@ -19,8 +20,9 @@ jobs:
           set -euo pipefail
           body="$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER" --jq '.body // ""')"
           other_open="$(gh api "repos/$REPOSITORY/pulls?state=open&per_page=100" --jq "[.[] | select(.number != $PR_NUMBER and .number != 200)] | length")"
+          ledger_state="$(gh api "repos/$REPOSITORY/issues/439" --jq '.state')"
           unsettled_437=false
-          if [ "$PR_NUMBER" = "437" ] && ! printf '%s' "$body" | grep -Fq "$LEDGER_MARKER"; then
+          if [ "$PR_NUMBER" = "437" ] && { [ "$ledger_state" != "closed" ] || ! printf '%s' "$body" | grep -Fq "$LEDGER_MARKER"; }; then
             unsettled_437=true
           fi
           if [ "$other_open" -gt 0 ] || [ "$unsettled_437" = "true" ]; then
@@ -30,10 +32,10 @@ jobs:
               gh api graphql \
                 -f query='mutation($pullRequestId: ID!) { convertPullRequestToDraft(input: {pullRequestId: $pullRequestId}) { pullRequest { isDraft } } }' \
                 -F pullRequestId="$node_id"
-              echo "PR #$PR_NUMBER converted to Draft; another active PR exists or #437 ledger is unsettled."
+              echo "PR #$PR_NUMBER converted to Draft; another open PR exists or #437 ledger #439 is unsettled."
             else
               echo "PR #$PR_NUMBER is already Draft."
             fi
           else
-            echo "Single-active-PR guard passed; #200 is excluded and no unsettled #437 condition applies."
+            echo "Single-active-PR guard passed; #200 is excluded and #437 ledger #439 is settled."
           fi
