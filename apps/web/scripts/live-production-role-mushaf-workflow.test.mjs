@@ -548,3 +548,15 @@ test('post-#420 resolver fix runs pre-merge QA read-only on its exact branch', (
   assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'the resolver-fix branch must stay excluded from production writes');
   assert.ok(classifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'the resolver-fix PR must be classified UI/UX-only and read-only');
 });
+
+
+test('WIRD-28 empty-mascot fix is eligible for read-only live QA and excluded from production writes', () => {
+  const branch = 'fix/wird-28-empty-mascot-visibility-2026-12-27';
+  const lines = workflow.split(String.fromCharCode(10));
+  const trigger = lines.find(line => line.startsWith('    if: (github.event_name'));
+  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true"'));
+  const classifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+  assert.ok(trigger?.includes(branch), 'the exact PR branch must trigger live-production-qa');
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'the exact PR branch must remain excluded from production writes');
+  assert.ok(classifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'the PR must run in UI/UX-only read-only mode');
+});
