@@ -34,7 +34,10 @@ async function verifyDeployment(){
  const asset=await fetch(new URL(bundle,origin),{method:'HEAD',cache:'no-store'});
  if(!asset.ok)throw new Error('Deployed entry bundle is not reachable: '+bundle+' HTTP '+asset.status);
  if(expectedSha&&version.sha!==expectedSha)throw new Error('Live deployment SHA mismatch: '+JSON.stringify({expectedSha,observed:version.sha}));
- return {origin,homeHttpStatus:htmlResponse.status,versionHttpStatus:versionResponse.stasync function login(page,role){
+ return {origin,homeHttpStatus:htmlResponse.status,versionHttpStatus:versionResponse.status,deployedSha:version.sha||null,bundle,bundleHttpStatus:asset.status};
+}
+
+async function login(page,role){
  await page.goto(origin+'/login',{waitUntil:'domcontentloaded'});
  await page.locator('.login-card').waitFor({state:'visible',timeout:20000});
  if(!visualDemoOnly&&role.email&&role.password){
@@ -51,8 +54,6 @@ async function verifyDeployment(){
  await page.locator('.demo-access button').filter({hasText:label}).first().click();
  await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:60000});
  return {userId:null,mode:'demo_ui_only_BLOCKED_OWNER'};
-}startsWith(role.route+'/'),{timeout:60000});
- return {userId:auth.user.id};
 }
 
 async function ready(page){
