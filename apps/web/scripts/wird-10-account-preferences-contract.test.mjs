@@ -25,6 +25,12 @@ test('WIRD-10 student, teacher and admin retain the shared accessible Nusuk-alig
  assert.match(app,/aria-label=\{t\('theme\.dark'\)\}/)
 })
 
+test('WIRD-10 live role matrix reads the authenticated account-scoped theme key',()=>{
+ const matrix=readFileSync(new URL('./live-role-screen-matrix.mjs',import.meta.url),'utf8')
+ assert.match(matrix,/key\.startsWith\('ward-account-v2:'\).*key\.endsWith\(':theme'\)/)
+ assert.doesNotMatch(matrix,/ward-theme-v1/)
+})
+
 test('WIRD-10 preferences remain browser-local and safely default when storage is unavailable',()=>{
  assert.match(app,/useState\(\(\)=>\{try\{return localStorage\.getItem\(\x60\$\{preferenceStorageKey\}:theme\x60\)==='dark'\}catch\{return false\}\}\)/)
  assert.match(app,/useState\(\(\)=>\{try\{return localStorage\.getItem\(\x60\$\{preferenceStorageKey\}:reminders\x60\)==='enabled'\}catch\{return false\}\}\)/)
