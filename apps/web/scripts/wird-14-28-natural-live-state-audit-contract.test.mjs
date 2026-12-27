@@ -58,3 +58,28 @@ test('post-414 natural audit is required on the PR baseline and exact post-deplo
  assert.match(script,/productionWrites:0/)
  assert.match(script,/productionDeletes:0/)
 })
+
+
+test('post-418 natural audit is read-only on the PR baseline and exact post-deploy merge SHA',()=>{
+ const branch='qa/wird-14-28-natural-post418-live-audit-2026-12-27'
+ const lines=workflow.split(String.fromCharCode(10))
+ const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'))
+ const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'))
+ const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'))
+ const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='))
+ const prNatural=lines.find(line=>line.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]')&&line.includes('wird14_28_natural=true'))
+ const postNatural=lines.find(line=>line.includes('[ "$merged_pr_head_ref" = "'+branch+'" ]')&&line.includes('wird14_28_natural=true'))
+ const requiredGate=lines.find(line=>line.includes('[ "$merged_pr_head_ref" = "'+branch+'" ]')&&line.includes('Natural WIRD-14/WIRD-28 post-deploy audit was not enabled'))
+ assert.ok(trigger?.includes(branch),'exact branch must trigger the existing live workflow')
+ assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'exact branch must stay excluded from production writes')
+ assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'exact branch must use the scoped read-only PR classifier')
+ assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'),'exact merged PR must resolve from its merge SHA')
+ assert.ok(prNatural,'PR natural-state audit must be selected for this exact branch')
+ assert.ok(postNatural,'post-deploy natural-state audit must be selected for this exact merged branch')
+ assert.ok(requiredGate,'post-deploy must fail closed if the natural audit is not enabled')
+ assert.ok(workflow.includes('WIRD14_28_NATURAL_REQUIRED'))
+ assert.ok(workflow.includes('naturalAuditValid'))
+ assert.match(script,/classification:'natural_live_observation_no_response_interception'/)
+ assert.match(script,/productionWrites:0/)
+ assert.match(script,/productionDeletes:0/)
+})
