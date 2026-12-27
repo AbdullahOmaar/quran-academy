@@ -138,4 +138,6 @@ test('teacher home shows each operational metric once in one responsive dashboar
   assert.match(styles, /teacher-metrics-grid\{grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
   assert.match(styles, /teacher-metrics-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(styles, /teacher-metrics-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(styles, /teacher-metrics-grid \.pending-count\{[^}]*font-family:"Noto Naskh Arabic",Amiri,serif!important/);
+  assert.doesNotMatch(home, /pending-zero-visual|pending-zero-text/, 'teacher pending zero stays plain, accessible text without a decorative badge');
 });
