@@ -153,7 +153,7 @@ async function inspectRoute(page,role,viewport,auth,deployment){
  if(runtimeErrors.length)throw new Error(role.key+' learning route runtime errors: '+JSON.stringify(runtimeErrors));
  const filename=role.key+'-'+viewport.name+'.png';
  await page.screenshot({path:path.join(output,filename),fullPage:viewport.width>390});
- const result={role:role.key,userId:loginIdentity.userId,route:role.route+'/learning',origin,viewport,authentication:loginIdentity.mode,classification:visualDemoOnly?'candidate-preview-ui-only':'live-production-read-only',deployment,heading,stateInventory,disclosureEvidence,geometry,screenshot:filename,mutatingDataRequests,readOnlyPostgrestRequests,runtimeErrors,classification:'live-production-read-only'};
+ const result={role:role.key,userId:loginIdentity.userId,route:role.route+'/learning',origin,viewport,authentication:loginIdentity.mode,classification:visualDemoOnly?'candidate-preview-ui-only':'live-production-read-only',deployment,heading,stateInventory,disclosureEvidence,geometry,screenshot:filename,mutatingDataRequests,readOnlyPostgrestRequests,runtimeErrors};
  fs.writeFileSync(path.join(output,role.key+'-'+viewport.name+'.json'),JSON.stringify(result,null,2)+'\n');
  return result;
 }
@@ -173,7 +173,7 @@ try{
    finally{await context.close()}
   }
  }
- const summary={status:failures.length===0&&results.length===6?'passed':'failed',scope:'authenticated_read_only_learning_routes',origin,deployment,roles:roles.map(role=>role.key),viewports:[{width:390,height:844},{width:1440,height:1000}],captures:results.length,results,failures,readOnlyPostgrestRequests:results.flatMap(result=>result.readOnlyPostgrestRequests.map(item=>({role:result.role,viewport:result.viewport.name,...item}))),productionWrites:0,productionDeletes:0,classification:'live-production-read-only'};
+ const summary={status:failures.length===0&&results.length===6?'passed':'failed',scope:visualDemoOnly?'candidate_preview_ui_only':'authenticated_read_only_learning_routes',authenticatedRoleSessions:visualDemoOnly?'BLOCKED-OWNER':'authenticated_supabase',origin,deployment,roles:roles.map(role=>role.key),viewports:[{width:390,height:844},{width:1440,height:1000}],captures:results.length,results,failures,readOnlyPostgrestRequests:results.flatMap(result=>result.readOnlyPostgrestRequests.map(item=>({role:result.role,viewport:result.viewport.name,...item}))),productionWrites:0,productionDeletes:0,classification:visualDemoOnly?'candidate-preview-ui-only':'live-production-read-only'};
  fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');
  if(summary.status!=='passed')throw new Error('WIRD-14 live learning route audit failed: '+JSON.stringify(failures));
  console.log('PASS WIRD-14 learning route layout at 390px and 1440px; auth='+(visualDemoOnly?'BLOCKED-OWNER preview fixture':'authenticated read-only')+'; productionWrites=0.');
