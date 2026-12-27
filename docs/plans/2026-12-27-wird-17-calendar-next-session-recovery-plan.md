@@ -68,6 +68,18 @@ For student and teacher calendars, when the selected date has no class but an ac
 - The single-active-PR guard run `52187363277` ended `startup_failure` with no jobs created; the next synchronize run also ended the same way. This does not prove the guard converted a PR to Draft. Keep #438 as a process blocker; do not create a synthetic second PR.
 - Latest reviewed source head before this plan refresh: `5707eedd44056ceeef072a8a2120d0137920f240`; the 10-file comparison includes the explicit read-only workflow-contract update. The final exact-head check set must still finish SUCCESS, including `live-production-qa`; no PASS is claimed while any check is pending, failed, skipped or on an older SHA.
 
+
+## Latest CI root-cause correction (2026-12-28)
+
+- Exact head `bc321fb8080377ada29129ae0c32b693c04eaa07`: TypeScript build and existing WIRD-068 bundle budget succeeded; JS/CSS remained within the unchanged thresholds.
+- The full `npm run check` stopped in `admin-pricing-mushaf-contract.test.mjs` with exactly two stale assertions:
+  - line 163 expected student/teacher/admin credential expressions to exclude only the #436 branch;
+  - line 197 expected `VISUAL_DEMO_ONLY` to name only #436.
+  - Both assertions failed because the actual workflow correctly excludes both #436 and WIRD-17 from production demo credentials and explicitly marks both as UI/UX-only preview batches. This is a stale contract, not a secret leak or an auth/runtime failure.
+- Commit `e4399192aea57ef3805878b21fa07ade388497bb` updates those assertions to require both branch exclusions for all three roles, blank credential fallback, and explicit preview mode for both branches. No security guard or test gate was removed.
+- The same exact-head workflow inspection confirms the live lifecycle steps for creating/reusing a class, retrying lifecycle, and Mushaf word sync are gated by `steps.batch_mode.outputs.ui_ux_only != 'true'`; WIRD-17 resolves to `ui_ux_only=true`. `LIVE_DEMO_*` credentials are blank for WIRD-17. These production write/session steps therefore remain skipped.
+- The latest `live-production-qa` run for `bc321fb` was still executing while the full-check failure was diagnosed; its evidence is stale as soon as the test fix is pushed. Require the newly triggered exact-head run to complete; do not reuse prior-head results.
+
 ## Validation and acceptance
 
 - Inspect the final diff against current main and confirm only the ten reviewed paths are changed; no new CSS or helper component is required.
