@@ -4,8 +4,8 @@ Date: 2026-12-28
 Repository: `AbdullahOmaar/quran-academy`
 Main and production SHA: `16560060f0479c01f36a6fa3a179eca299727524`
 Existing branch (reuse; no new branch): `fix/wird-17-calendar-next-session-recovery-2026-12-27`
-Current branch head at plan refresh: `b852af33e5b73aaed0d3ced73173fb33fd27a0e0`
-Branch comparison: 0 commits behind current main; 9 changed paths; one existing active work branch reused (no new branch).
+Current branch head at plan refresh: `a88c58ea19f52dd1647180daeea9fcd6fd0c1a30`
+Branch comparison: 61 commits ahead / 0 behind current main; 10 changed paths; one existing active work branch reused (no new branch).
 
 ## Preflight and written decision
 
@@ -31,10 +31,11 @@ For student and teacher calendars, when the selected date has no class but an ac
    - Reuse the already lazy-loaded `ScheduleWaitingState` for the empty-day branch. It receives `listSessions[0]`; it renders the recovery action only for student/teacher and retains the ordinary empty-day state for admin/undefined roles.
    - Never synthesize a session, title, time, meeting URL, or status; never mutate or create a session.
    - Use the academy-scoped upcoming-session list; the recovery action displays the saved academy-local `YYYY-MM-DD` key verbatim, without reparsing it or deriving it from the device clock. The existing calendar date-label formatter remains unchanged.
-2. `apps/web/src/design-system.css`
-   - Reuse existing `compact-focus-line` and `plain-link` styles. Avoid new CSS when the shared responsive styles suffice.
-3. `apps/web/scripts/wird-17-calendar-next-session-recovery.test.mjs` and `apps/web/scripts/language-direction.test.mjs` plus `apps/web/scripts/lesson-detail-contract.test.mjs`
-   - Cover student/teacher route scope, source provenance, selected-date action, saved title/date/time, no mutation, no fabricated meeting link, academy-timezone fail-closed behavior, and the moved waiting-state translations.
+2. `apps/web/src/ScheduleWaitingState.tsx`
+   - Reuse the already lazy-loaded waiting-state component; keep admin/undefined roles on the ordinary `WirdEmpty` state and render the recovery action only for student/teacher.
+   - Preserve safe localized title, saved date/time, and a non-form `plain-link` action.
+3. `apps/web/scripts/wird-17-calendar-next-session-recovery.test.mjs`, `apps/web/scripts/live-role-audit-contract.test.mjs`, `apps/web/scripts/language-direction.test.mjs`, and `apps/web/scripts/lesson-detail-contract.test.mjs`
+   - Cover student/teacher route scope, selected-date provenance, safe title/date/time, no mutation, no fabricated meeting link, academy-timezone fail-closed behavior, and all branch-specific secret isolation assertions.
 4. `.github/workflows/live-production-role-mushaf.yml`
    - Keep this exact branch in the required PR live-QA trigger, preview-only classification, production-write exclusion, and merged post-deploy resolver/case.
    - Keep all `LIVE_DEMO_*` credentials and write opt-in blank for this branch. The workflow may still contain session-ID expressions inside steps explicitly gated off by `ui_ux_only`; those steps must be skipped and no session ID may be read/created/reused.
@@ -47,10 +48,10 @@ For student and teacher calendars, when the selected date has no class but an ac
 
 ## CI diagnosis and current repair
 
-- Historical intermediate heads exceeded the existing WIRD-068 budgets by 192 JS gzip bytes and 99 CSS gzip bytes. The implementation was reduced to reuse the existing lazy `ScheduleWaitingState` and existing `plain-link` styling; no budget was raised and no CSS override remains.
-- Latest observed run on `5d7ddce32ca4995484ee126cf8ebfdd83b39e34c` passed the bundle budget (JS gzip 205.07 KB / 210 KB; CSS gzip 39.67 KB / 40.65 KB) but `npm run check` failed at `truth-first-screen-contract.test.mjs`: its assertion expects a standalone `const listSessions=upcomingSessions.filter`, while the source currently groups that declaration with other bindings.
-- The first repair split `listSessions` into its own declaration and derived the candidate from `listSessions[0]`, but added 35 gzip bytes over the unchanged JS budget (210,035 vs 210,000). CSS remains within budget.
-- Final repair: keep the filtered list as the sole source, pass its first element into the already lazy-loaded `ScheduleWaitingState`, and move the admin/undefined-role empty-state guard into that component. This removes extra conditional and fallback markup from the initial `App.tsx` bundle. Update focused tests to assert selected-date provenance and the component's role guard. Do not loosen unrelated assertions or increase bundle budgets.
+- Historical intermediate heads exceeded the existing WIRD-068 budgets by 192 JS gzip bytes and 99 CSS gzip bytes. The implementation reuses the existing lazy `ScheduleWaitingState` and `plain-link`; no budget was raised and no CSS override remains.
+- On `26d9c210`, the truth-first screen contract failed because it expected a standalone `const listSessions=...`; splitting the declaration fixed that contract.
+- On `26d9c210`, initial JS gzip was 210,035 bytes vs 210,000. The next repair moved the empty-day role guard and fallback into the already lazy-loaded `ScheduleWaitingState`. At `a88c58ea`, the build passed the bundle gate at JS gzip 205.01 KB / 210 KB and CSS gzip 39.67 KB / 40.65 KB.
+- The same `a88c58ea` check then found two failures in `live-role-audit-contract.test.mjs`: its literal environment strings still described only the prior WIRD-14 branch, while the workflow correctly adds WIRD-17 to the exclusion conditions. One assertion counted the old owner-write secret string (0 vs expected 3); another could not find the old exact credential expression. The root fix is to update the contract literals to include both branch exclusions and assert WIRD-17's own preview-only/no-secret/no-write mode. Keep the owner-write gate and every secret blank for this branch; do not weaken the guard.
 
 ## Latest exact-head correction (2026-12-27 23:18 UTC)
 
