@@ -333,11 +333,11 @@ test('post-deploy public verification never logs in or injects a demo session', 
     'the owner write opt-in cannot switch this branch out of read-only UI/UX mode');
   assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "fix/wird-14-independent-sources-safe-live-readiness-2026-12-27" ]'),
     'the candidate preview is explicitly classified as UI/UX-only');
-  assert.ok(workflow.includes(`LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}`),
+  assert.ok(workflow.includes("LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}"),
     'the branch receives no demo credentials or session variables');
-  assert.ok(workflow.includes(`LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES || '' }}`),
+  assert.ok(workflow.includes("LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES || '' }}"),
     'the branch cannot opt into production writes');
-  assert.ok(workflow.includes(`VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}`),
+  assert.ok(workflow.includes("VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}"),
     'role visuals use local candidate-preview demo fixtures only');
   assert.equal((workflow.match(/LIVE_VISUAL_BASE_URL: https:\/\/wirdacademy\.pages\.dev/g) || []).length, 2,
     'only public readiness and public plans may use the production origin; authenticated browser journeys stay on preview');
