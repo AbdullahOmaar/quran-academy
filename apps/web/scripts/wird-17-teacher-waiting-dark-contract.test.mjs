@@ -121,7 +121,8 @@ test('post-409 WIRD-17/18 schedule audit branch is consistently read-only and po
   assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'post-deploy resolver must identify the exact merged PR');
   assert.ok(batchMode?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'PR must select WIRD-17/18 read-only audit mode');
   assert.ok(postDeployMode?.includes('[ "$merged_pr_head_ref" = "' + branch + '" ]'), 'post-deploy must select WIRD-17/18 read-only audit mode');
-  assert.match(liveWorkflow, /id: wird17_18_schedule_readiness[\\s\\S]*?node scripts\\/wird-17-18-schedule-readiness-live\\.mjs/);
+  assert.ok(liveWorkflow.includes('id: wird17_18_schedule_readiness'));
+  assert.ok(liveWorkflow.includes('node scripts/wird-17-18-schedule-readiness-live.mjs'));
   assert.match(scheduleAudit, /key: '390', width: 390, height: 844/);
   assert.match(scheduleAudit, /key: '1440', width: 1440, height: 1000/);
   assert.match(scheduleAudit, /productionWrites: 0/);
