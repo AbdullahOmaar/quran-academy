@@ -206,10 +206,14 @@ try{
     const sites=[];
     for(const site of origins){
      const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
-     await context.addInitScript(value=>{try{localStorage.setItem('ward-theme-v1',value)}catch{}},theme);
      const page=await context.newPage();page.setDefaultTimeout(15000);
      page.on('pageerror',e=>runtimeErrors.push({site:site.key,theme,role:role.key,viewport:viewport.name,message:e.message}));
      const auth=await login(page,role,site.origin);
+     const accountThemeKey=site.key==='candidate'?'ward-account-v2:'+encodeURIComponent(auth.userId)+':theme':'ward-theme-v1';
+     await page.evaluate(({key,value})=>localStorage.setItem(key,value),{key:accountThemeKey,value:theme});
+     await page.reload({waitUntil:'domcontentloaded'});
+     await page.waitForURL(url=>url.pathname===role.route||url.pathname.startsWith(role.route+'/'),{timeout:60000});
+     await ready(page);
      const routes=await routesFor(page,role,site.origin);
      sites.push({...site,context,page,auth,routes});
     }
