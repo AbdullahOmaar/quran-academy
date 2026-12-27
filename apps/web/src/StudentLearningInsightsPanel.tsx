@@ -47,7 +47,7 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
       <p role="status" style={muted}>{ar('جارٍ تحميل سجلات رحلتك…','Loading your learning records…')}</p>
     </div>
   </section>
-  if (loadState === 'unavailable' || insightResult.derivationFailed || !insights) return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}>
+  if (loadState === 'unavailable' || insightResult.derivationFailed) return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}>
     <h3 style={{ margin: 0 }}>{ar('ملخص رحلتك','Your learning summary')}</h3>
     <div style={{ display: 'grid', justifyItems: 'center', gap: 8, padding: 12 }}>
       <WirdMascot variant="error" />
@@ -56,6 +56,7 @@ export default function StudentLearningInsightsPanel({ studentId, plans, days, a
     </div>
   </section>
   if (!academyTimezone) return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}><h3 style={{ margin: 0 }}>{ar('ملخص رحلتك','Your learning summary')}</h3><WirdEmpty title={ar('بانتظار توقيت الأكاديمية','Waiting for academy time')} desc={ar('سيظهر وردك وسلسلة إنجازك بعد توافر توقيت الأكاديمية المعتمد.','Your Wird and streak will appear when the academy timezone is available.')} /></section>
+  if (!insights) return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}><h3 style={{ margin: 0 }}>{ar('ملخص رحلتك','Your learning summary')}</h3><WirdMascot variant="error"/><p role="alert" style={muted}>{ar('تعذر تجهيز ملخص التعلّم الآن. حاول مرة أخرى.','The learning summary could not be prepared. Please try again.')}</p><button type="button" className="plain-link" onClick={onRetry}>{ar('إعادة المحاولة','Try again')}</button></section>
   const unit = ({ ayah: ar('آية','ayahs'), page: ar('صفحة','pages'), juz: ar('جزء','juz'), minute: ar('دقيقة','minutes') } as Record<string,string>)[insights.today.unit] || ar('وحدة','units')
   const numberLabel = (value: number) => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-US' : 'ar-EG', { maximumFractionDigits: 1 }).format(value)
   return <section style={panel} aria-label={ar('ملخص رحلة الطالب','Student learning insights')}>
