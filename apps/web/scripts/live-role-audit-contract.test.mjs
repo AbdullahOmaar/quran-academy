@@ -361,10 +361,14 @@ test('post-deploy public verification never logs in or injects a demo session', 
   const visualModeLine = lines.find(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes("github.event_name == 'pull_request'"));
   assert.ok(visualModeLine?.includes("head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && visualModeLine.includes("head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && visualModeLine.includes("&& 'true' || 'false'"),
     'both read-only batches use local candidate-preview demo fixtures only');
-  assert.ok(workflow.includes("VITE_ACADEMY_DEMO_MODE: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}"),
-    'demo mode is enabled only in the isolated candidate preview');
-  assert.ok(workflow.includes("VITE_ACADEMY_DEMO_ACCESS: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}"),
-    'quick access fixtures are not enabled on production');
+  for (const key of ['VITE_ACADEMY_DEMO_MODE:', 'VITE_ACADEMY_DEMO_ACCESS:']) {
+    const fixtureLine = lines.find(line => line.includes(key) && line.includes('github.event.pull_request.head.ref'));
+    assert.ok(fixtureLine?.includes("head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && fixtureLine.includes("head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && fixtureLine.includes("&& 'true' || 'false'"),
+      `${key} is enabled only in the isolated candidate previews and never in production`);
+  }
+  const quickAccessLine = lines.find(line => line.includes('VITE_ACADEMY_QUICK_ACCESS:') && line.includes('github.event.pull_request.head.ref'));
+  assert.ok(quickAccessLine?.includes("head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && quickAccessLine.includes("head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && quickAccessLine.includes("&& 'true' || 'false'"),
+    'quick access fixtures are enabled only in isolated candidate previews and not on production');
   assert.equal((workflow.match(/LIVE_VISUAL_BASE_URL: https:\/\/wirdacademy\.pages\.dev/g) || []).length, 3,
     'only public readiness, deployed public plans and its read-only cache proof may use production; authenticated browser journeys stay on preview');
   const publicPlansStep = workflow.slice(workflow.indexOf('id: public_plans'), workflow.indexOf('      - name:', workflow.indexOf('id: public_plans')));
