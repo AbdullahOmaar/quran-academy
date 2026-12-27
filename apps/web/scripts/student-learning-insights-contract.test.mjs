@@ -62,6 +62,8 @@ test('student panel renders evidence-ranked recurring focus with correction plan
   assert.match(source, /insights\.focus\.map/)
   assert.match(source, /item\.correctionPlan/)
   assert.match(source, /item\.passages\.map/)
+  assert.match(source, /categoryLabels: Record<string, string>/)
+  assert.match(source, /tajweed: ar\('تجويد','Tajweed'\)/)
   assert.match(source, /No repeated patterns have been established/)
   assert.match(source, /insights\.month\.hasActivity/)
   assert.match(source, /<StudentMonthlyRecapCard monthKey=\{insights\.month\.monthKey\}/)
