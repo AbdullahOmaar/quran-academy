@@ -298,3 +298,18 @@ The post-#381 readback carries an aggregate of 20/6/3, but its item-level notes 
 - نتيجة التشغيل `passed_with_external_dependencies` وبنطاق `owner_ui_ux_only`: مزامنة المصحف بين حسابين محجوبة لغياب `LIVE_DEMO_MUSHAF_SESSION_ID`، ودورة التأجيل محجوبة لغياب `LIVE_DEMO_POSTPONEMENT_SESSION_ID`. إنشاء/إعادة استخدام حصة حقيقية ودورة الحضور/التقييم/الواجب لم تُنفذ؛ SKIPPED ليست PASS. تعديل سعر الأدمن محجوب بقرار المالك.
 - لا يثبت هذا التشغيل معيارًا جديدًا لأي بند جزئي أو محجوب؛ الحصيلة تظل **20 مثبتة / 7 جزئية / 2 محجوبة**. الجزئية: #06,#07,#11,#14,#17,#18,#28. المحجوبة: #16,#25. `parityStatus=not_signed_off`.
 - لا كتابة أو حذف إنتاجي، ولا إنشاء جلسات أو تغيير أسعار أو cleanup. #200 لم يُلمس.
+
+
+## ملحق ما بعد PR #412 — 2026-12-27 (دون تغيير التصنيف)
+
+- PR #412 دُمج: PR head e32d8f989b593eed05a8f2db0702308bc69b9220، وmerge/main/deployed SHA هو 1a29ede4423299f9e01fb5c468f9312341e6668f.
+- فحوص PR الخمسة على الرأس نفسه كلها SUCCESS: validate، GitGuardian، build×2، وlive-production-qa. تشغيل ما بعد النشر [52037973693](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52037973693) انتهى SUCCESS على SHA الدمج.
+- live-production-readiness/summary.json في artifact [17947427249](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52037973693/artifacts/17947427249): expectedSha=deployedSha=1a29ede4423299f9e01fb5c468f9312341e6668f، و/version.json وindex والباندل HTTP 200؛ الباندل /assets/index-C3EThIAR.js. Home/Login، role matrix للطالب/المعلم/الأدمن عند 390/1440، مسارات التعلم، Bottom Sheets، ونهاية السكرول 390 نجحت؛ runtimeErrors=[].
+- artifact [17947103288](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52037973693/artifacts/17947103288)، digest sha256:d42fe07e93243aa5198152b193cb01c0a24159f761e1c9080229a8c28edc64e4: 12 سجل JSON/PNG للطالب (home/classes/postponement/calendar) والمعلم (home/calendar) عند 390×844 و1440×1000. لا توجد حصة قادمة مسندة؛ waiting states واضحة، ولا رابط اجتماع أو نموذج تأجيل مختلق، ولا raw backend leak أو overflow؛ writes/deletes=0/0.
+- WIRD-14/28 natural artifact [17946860764](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52034974055/artifacts/17946860764)، digest sha256:155f96a725631b42eb170606ad1022708756b5512d810890e327c9b8ca51f60c: ستة سجلات مصادقة (3 أدوار × 390/1440) على live SHA السابق 751790d4220beb3cebf69c5573f228fcedb5db7f؛ loading وempty طبيعيان مرصودان، وnatural backend error=not_observed. لا response interception ولا writes/deletes أو runtime/raw leaks. post-deploy outcome لهذا النطاق صنّف natural audit not_required؛ لا نعد SKIPPED دليلًا.
+- #17/#18: تدقيق readiness الحي نجح، لكنه أثبت حالة الانتظار الفارغة فقط؛ لا توجد جلسة معلم حقيقية معيّنة ولا جلسة تأجيل مالك معتمدة. دورة الحصة/الحضور/التقييم/الواجب ومزامنة كلمة المصحف لم تُنفذ؛ real_class=not_run_by_owner_ui_ux_order، وMushaf/postponement ظلا owner-blocked. لا ترقية.
+- #411 أُغلقت دون دمج، والفرع لم يعد موجودًا. توجيه workflow واختبارات انتظار المعلم نُقلا إلى main تحت معرف الفرع canonical لـ#412، والخطة الأصلية محفوظة في docs/plans/2026-12-27-wird-17-18-post409-readonly-plan.md. فرع #412 أيضًا غير موجود بعد الدمج.
+- أصول المقارنة الرسمية لنُسك ليست لقطات داخلية خامًا؛ parityStatus=not_signed_off.
+- الحصيلة الصفّية ثابتة: 20 مثبتة / 7 جزئية / 2 محجوبة. #06/#07/#11 owner-gated؛ #14/#17/#18/#28 جزئية؛ #16/#25 محجوبة. لا ترقية لأي بند.
+- الأرتيفاكتات روابط GitHub Actions مؤقتة وليست Git blobs دائمة؛ تم تسجيل IDs/digests في docs/evidence/post-412-readback-2026-12-27.md مع توضيح مدد الاحتفاظ.
+- لا كتابات/حذف إنتاجية أو جلسات أو أسعار أو تغييرات schema/RLS/secrets أو cleanup. اللاندنج لم تُلمس، و#200 المؤجل لم يُلمس.

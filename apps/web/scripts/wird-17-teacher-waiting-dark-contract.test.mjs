@@ -147,3 +147,25 @@ test('post-410 WIRD-14/28 natural-state batch is routed read-only before and aft
   const writeGuard = liveWorkflow.split(String.fromCharCode(10)).find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
   assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'branch must stay excluded from production-write opt-in');
 });
+
+
+test('post-412 29-item evidence reconciliation stays read-only and receives schedule readiness QA', () => {
+  const branch = 'docs/wird-29-post412-evidence-reconcile-2026-12-27';
+  const lines = liveWorkflow.split(String.fromCharCode(10));
+  const trigger = lines.find(line => line.startsWith('    if: (github.event_name'));
+  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const prClassifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+  const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
+  const batchMode = lines.find(line => line.includes('wird17_18_readonly=true'));
+  const postDeployMode = lines.find(line => line.includes('merged_pr_head_ref') && line.includes('wird17_18_readonly=true'));
+  assert.ok(trigger?.includes(branch), 'branch must trigger live production QA');
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'branch must remain excluded from production-write opt-in');
+  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'branch must be classified UI/UX-only');
+  assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'post-deploy resolver must identify the exact merged branch');
+  assert.ok(batchMode?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'PR must select WIRD-17/18 read-only audit mode');
+  assert.ok(postDeployMode?.includes('[ "$merged_pr_head_ref" = "' + branch + '" ]'), 'post-deploy must select WIRD-17/18 read-only audit mode');
+  assert.ok(liveWorkflow.includes('id: wird17_18_preview_schedule_readiness'));
+  assert.ok(liveWorkflow.includes('id: wird17_18_schedule_readiness'));
+  assert.match(scheduleAudit, /productionWrites: 0/);
+  assert.match(scheduleAudit, /productionDeletes: 0/);
+});
