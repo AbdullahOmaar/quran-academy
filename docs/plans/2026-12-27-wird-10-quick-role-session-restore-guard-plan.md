@@ -47,3 +47,11 @@ Make a user-initiated login authoritative over any older in-flight session resto
 - Post-deploy 390px live verification must reach student, teacher, and admin shells; capture each role screenshot and fail with actionable diagnostics if any role does not render.
 - After merge, verify Cloudflare Pages deployment and the live `version.json`/build SHA, home, login, and role routes read-only.
 - No merge while a required check is pending, skipped, or failing.
+
+
+## CI follow-up diagnosis (2026-12-27)
+
+- The first exact-head live-production-qa run reached all authenticated role, route, Bottom Sheet, and bottom-navigation checks successfully; the required build, validate, and GitGuardian checks were green.
+- Two independent test-harness issues remained: the quick-access WIRD-17 read-only capture still seeded the retired global `ward-theme-v1` key instead of using the account-scoped theme control introduced by #434; the Nusuk diagnostic matrix also seeded that retired key on the production baseline, then incorrectly failed its baseline dark-theme assertion. The latter is explicitly non-required for this UI-only scope, but the failing step still makes the job red.
+- The WIRD-17 capture correctly observed only visual demo rows and zero real assigned teacher sessions. This is an owner dependency, not a product failure; no production session or meeting URL may be fabricated. Preserve the explicit `BLOCKED-OWNER` evidence and zero-write assertions. The UI-only acceptance already recognizes this exact external dependency when the capture itself exits cleanly.
+- Follow-up changes will use the real account-scoped preference through the UI (not the retired global key), keep the owner-blocked WIRD-17 classification explicit, and avoid running the non-required full theme matrix for this narrow quick-role guard PR. Do not relax any required UI-only acceptance criteria or convert missing real-session proof into a pass.
