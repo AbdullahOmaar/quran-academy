@@ -8,7 +8,15 @@ fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
 const errors = [];
-page.on('pageerror', error => errors.push(error.message));
+const redactDiagnostic = value => String(value || '').replace(/Bearer\\s+\\S+/gi, 'Bearer [redacted]').replace(/eyJ[a-zA-Z0-9_-]{24,}/g, '[redacted-token]');
+page.on('pageerror', error => errors.push('pageerror: ' + redactDiagnostic(error.message)));
+page.on('console', message => {
+  if (message.type() === 'error') errors.push('console: ' + redactDiagnostic(message.text()));
+});
+page.on('requestfailed', request => {
+  const url = new URL(request.url());
+  if (url.origin === new URL(origin).origin) errors.push('requestfailed: ' + url.pathname + ' ' + redactDiagnostic(request.failure()?.errorText));
+});
 
 const expectedLiveCommit = process.env.LIVE_EXPECTED_COMMIT || (process.env.LIVE_SHEET_FIXTURE_ONLY === 'true' ? process.env.GITHUB_SHA || '' : '');
 async function waitForExactDeployment() {
@@ -179,14 +187,41 @@ try {
       { key: 'admin', label: 'الأدمن', route: '/admin' }
     ];
     for (const role of roles) {
+      errors.length = 0;
       await page.evaluate(() => sessionStorage.clear());
       await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
       const button = page.locator('.demo-access button').filter({ hasText: role.label }).first();
       await button.waitFor({ state: 'visible' });
       await button.click();
-      await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 12000 });
-      await page.locator('.app-topbar').waitFor({ state: 'visible' });
-      await page.locator('.top-avatar-button').waitFor({ state: 'visible' });
+      try {
+        await page.waitForURL(url => url.pathname === role.route || url.pathname.startsWith(role.route + '/'), { timeout: 12000 });
+        await page.locator('.app-topbar').waitFor({ state: 'visible', timeout: 30000 });
+        await page.locator('.top-avatar-button').waitFor({ state: 'visible', timeout: 10000 });
+      } catch (error) {
+        const diagnostic = await page.evaluate(() => {
+          const visible = node => {
+            if (!node) return false;
+            const rect = node.getBoundingClientRect(), style = getComputedStyle(node);
+            return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity || 1) > .01;
+          };
+          const topbar = document.querySelector('.app-topbar');
+          const loader = document.querySelector('.academy-loader');
+          return {
+            href: location.href,
+            title: document.title,
+            topbarCount: document.querySelectorAll('.app-topbar').length,
+            topbarVisible: visible(topbar),
+            appShellCount: document.querySelectorAll('.app-shell').length,
+            loaderVisible: visible(loader),
+            alerts: [...document.querySelectorAll('[role="alert"]')].filter(visible).map(node => (node.innerText || node.textContent || '').slice(0, 300)).slice(0, 8),
+            bodyText: (document.body?.innerText || '').slice(0, 1800)
+          };
+        });
+        await page.screenshot({ path: path.join(out, 'quick-access-' + role.key + '-failure-390.png'), fullPage: true }).catch(() => {});
+        throw new Error('Quick demo ' + role.key + ' shell did not render: ' + JSON.stringify({
+          diagnostic, recentErrors: errors.slice(-20), cause: redactDiagnostic(error.message)
+        }));
+      }
       const routeMetrics = await page.evaluate(() => ({
         width: innerWidth, documentWidth: document.documentElement.scrollWidth,
         bodyWidth: document.body.scrollWidth, route: location.pathname
