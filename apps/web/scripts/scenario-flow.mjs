@@ -8,6 +8,18 @@ if(!['127.0.0.1','localhost','::1'].includes(originHostname))throw new Error('Sc
 const out=path.resolve('artifacts/academy-scenario');fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:1440,height:1000}});
+// The renewable local demo dataset is versioned by the Cairo calendar day.
+// A long role journey can cross midnight; keep the fixture version current
+// before each local document boots so the app does not reseed and erase
+// scenario rows that were deliberately isolated in localStorage.
+await context.addInitScript(() => {
+ const localHosts=['127.0.0.1','localhost','::1'];
+ if(!localHosts.includes(location.hostname.toLowerCase())||location.port!=='4173')return;
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const value=(type)=>parts.find(part=>part.type===type)?.value||'01';
+ const day=value('year')+'-'+value('month')+'-'+value('day');
+ localStorage.setItem('ward-demo-dataset-version','2026-12-17-renewable-v2:'+day);
+});
 const blockedRemoteMutations=[];
 await context.route('**/*',async route=>{
  const request=route.request(),url=new URL(request.url()),method=request.method().toUpperCase();
