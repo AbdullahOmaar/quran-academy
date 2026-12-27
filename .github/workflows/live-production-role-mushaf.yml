@@ -24,7 +24,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
           DEPLOYED_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-          LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES }}
+          LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES || '' }}
           GH_TOKEN: ${{ github.token }}
         run: |
           ui_ux_only=true
@@ -186,8 +186,8 @@ jobs:
         env:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
           LIVE_DEMO_ACADEMY_ID: 26262452-5822-4fa4-b469-52c9d857b3a5
           LIVE_DEMO_DB_SCHEMA: quran_academy
       - name: Upload WIRD-22 read-only teacher availability evidence
@@ -205,8 +205,8 @@ jobs:
         env:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
           LIVE_DEMO_ACADEMY_ID: 26262452-5822-4fa4-b469-52c9d857b3a5
           LIVE_DEMO_DB_SCHEMA: quran_academy
       - name: Upload post-deploy WIRD-22 read-only teacher availability evidence
@@ -226,12 +226,12 @@ jobs:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_EXPECTED_COMMIT: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           LIVE_EXPECTED_BUNDLE: ${{ steps.live_bundle.outputs.bundle }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_EMAIL || '' }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Upload post-deploy WIRD-28 mascot matrix
         if: always() && github.event_name == 'workflow_run' && steps.wird28_postdeploy_matrix.outcome != 'skipped'
         uses: actions/upload-artifact@v4
@@ -250,10 +250,10 @@ jobs:
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_EXPECTED_COMMIT: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           LIVE_EXPECTED_BUNDLE: ${{ steps.live_bundle.outputs.bundle }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
       - name: Upload WIRD-17/18 schedule readiness evidence
         if: always() && steps.wird17_18_schedule_readiness.outcome != 'skipped'
         uses: actions/upload-artifact@v4
@@ -271,12 +271,12 @@ jobs:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           LIVE_EXPECTED_COMMIT: ${{ github.event.pull_request.base.sha }}
           LIVE_EXPECTED_BUNDLE: ${{ steps.live_bundle.outputs.bundle }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_EMAIL || '' }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Upload WIRD-28 authenticated live mascot evidence
         if: always() && steps.wird28_live_matrix.outcome != 'skipped' && github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'evidence/wird-28-live-mascot-states-2026-12-23' || github.event.pull_request.head.ref == 'evidence/wird-14-17-28-nusuk-390-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-28-390-1440-pricing-sheets-2026-12-24' || github.event.pull_request.head.ref == 'evidence/wird-14-17-22-28-readonly-closeout-2026-12-24' || github.event.pull_request.head.ref == 'fix/wird-postdeploy-readonly-2026-12-25')
         uses: actions/upload-artifact@v4
@@ -339,10 +339,10 @@ jobs:
           VISUAL_BASE_URL: http://127.0.0.1:4173
           LIVE_EXPECTED_COMMIT: ${{ github.event.pull_request.base.sha }}
           LIVE_EXPECTED_BUNDLE: ${{ steps.live_bundle.outputs.bundle }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
       - name: Upload candidate WIRD-17/18 schedule readiness evidence
         if: always() && steps.wird17_18_preview_schedule_readiness.outcome != 'skipped'
         uses: actions/upload-artifact@v4
@@ -360,12 +360,12 @@ jobs:
           LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
           LIVE_EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha }}
           LIVE_EXPECTED_BUNDLE: ${{ steps.pr_preview.outputs.bundle }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_EMAIL || '' }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Upload layered internal mascot candidate evidence
         if: always() && steps.wird28_mascot_candidate.outcome != 'skipped'
         uses: actions/upload-artifact@v4
@@ -382,8 +382,8 @@ jobs:
         env:
           LIVE_VISUAL_BASE_URL: http://127.0.0.1:4173
           CF_PAGES_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
           LIVE_DEMO_ACADEMY_ID: 26262452-5822-4fa4-b469-52c9d857b3a5
           LIVE_DEMO_DB_SCHEMA: quran_academy
       - name: Upload WIRD-22 candidate preview evidence
@@ -416,12 +416,12 @@ jobs:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_EMAIL || '' }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Capture authenticated student, teacher and admin visuals at 1440px
         id: roles_1440
         if: always() && steps.wait_live.outcome == 'success'
@@ -431,12 +431,12 @@ jobs:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_EMAIL || '' }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Audit every visible student, teacher and admin route at 390px and 1440px
         id: role_screen_matrix
         if: always() && steps.wait_live.outcome == 'success'
@@ -446,12 +446,12 @@ jobs:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_EMAIL || '' }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Capture live production quick-access demo states at 390px (read-only)
         id: live_production_demo_390
         if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.wird_quick_access == 'true'
@@ -485,12 +485,12 @@ jobs:
         env:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_EMAIL || '' }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Capture natural authenticated WIRD-14/WIRD-28 states on the pinned live release
         id: wird14_28_natural_state_audit
         if: always() && steps.batch_mode.outputs.wird14_28_natural == 'true' && steps.wait_live.outcome == 'success'
@@ -501,12 +501,12 @@ jobs:
           LIVE_EXPECTED_COMMIT: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           LIVE_EXPECTED_BUNDLE: ${{ steps.live_bundle.outputs.bundle }}
           VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co
-          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_EMAIL || '' }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Upload natural WIRD-14/WIRD-28 state evidence
         if: always() && steps.wird14_28_natural_state_audit.outcome != 'skipped'
         uses: actions/upload-artifact@v4
@@ -523,12 +523,12 @@ jobs:
         env:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_EMAIL || '' }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Capture official Nusuk App Store and Google Play assets for direct visual comparison
         id: nusuk_reference_assets
         if: always() && steps.wait_live.outcome == 'success'
@@ -545,12 +545,12 @@ jobs:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_EMAIL || '' }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Upload Nusuk parity diagnostics and 390px comparisons even on failure
         if: always() && steps.wait_live.outcome == 'success'
         uses: actions/upload-artifact@v4
@@ -586,12 +586,12 @@ jobs:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_EMAIL || '' }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
       - name: Schedule or reuse one authenticated class and prove teacher/student attendance, assessment and homework
         id: live_real_class
         if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true'
@@ -602,13 +602,13 @@ jobs:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}
-          LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+          LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES || '' }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_EMAIL || '' }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
       - name: Verify live class idempotent reuse only after the first lifecycle passes
         id: live_class_retry
         if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true'
@@ -657,13 +657,13 @@ jobs:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}
-          LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_PASSWORD }}
+          LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES || '' }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_EMAIL || '' }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
       - name: Pin downstream live proofs to the freshly applied class
         id: live_session_id
         if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.live_real_class.outcome == 'success'
@@ -693,12 +693,12 @@ jobs:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
-          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_EMAIL }}
-          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_ADMIN_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
+          LIVE_DEMO_ADMIN_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_EMAIL || '' }}
+          LIVE_DEMO_ADMIN_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_PASSWORD || '' }}
           LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id || secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}
       - name: Prove same Quran word sync across independent teacher and student sessions
         id: mushaf_sync
@@ -710,10 +710,10 @@ jobs:
           LIVE_VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
           VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}
-          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_EMAIL }}
-          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_STUDENT_PASSWORD }}
-          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_EMAIL }}
-          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && '' || secrets.LIVE_DEMO_TEACHER_PASSWORD }}
+          LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}
+          LIVE_DEMO_STUDENT_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_PASSWORD || '' }}
+          LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
+          LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
           LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id || secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}
       - name: Evaluate independent live evidence outcomes
         if: always()
