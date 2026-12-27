@@ -33,9 +33,11 @@ Preserve each existing source expression and filtering rule. Remove the duplicat
    - Reuse the existing dashboard card styles and set the teacher grid to 5 columns at wide widths, 3 at tablet widths, and 2 on phones.
 3. `apps/web/scripts/truth-first-screen-contract.test.mjs`
    - Add a teacher-home regression asserting the five metrics each occur once, the compact duplicate strip is absent, existing data sources remain authoritative, and the responsive breakpoints are retained.
-4. `.github/workflows/live-production-role-mushaf.yml`
+4. `apps/web/scripts/wird-17-teacher-waiting-dark-contract.test.mjs`
+   - Protect the exact branch routing and UI/UX-only classification so live QA runs without enabling production writes.
+5. `.github/workflows/live-production-role-mushaf.yml`
    - Add only this branch to the existing live-production QA PR allowlist and explicit UI/UX-only allowlists. Do not change assertions, job steps, or owner-controlled write gates. This keeps the required QA enabled and the run read-only even if a production-write opt-in secret exists.
-5. This plan file records scope; no evidence/readout PR or evidence-only artifacts.
+6. This plan file records scope; no evidence/readout PR or evidence-only artifacts.
 
 ## Validation and acceptance
 
