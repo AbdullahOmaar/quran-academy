@@ -26,6 +26,8 @@ For student and teacher calendars, when the selected date has no class but an ac
    - `.github/workflows/live-production-role-mushaf.yml`: retain all current main security/read-only selectors and add the exact WIRD-17 PR trigger, write opt-out, UI-only PR classifier, and merged post-deploy resolver/case.
    - `apps/web/package.json`: retain current main test list and include `wird-17-calendar-next-session-recovery.test.mjs`.
    - Keep WIRD-17's App, CSS, focused test and plan changes; do not overwrite current main files with stale branch snapshots.
+3. Make the PR live-QA route explicitly preview-visual-only for this exact branch: include it in `previewOnlyBatch`, set `VISUAL_DEMO_ONLY=true`, and mark the exact branch as not requiring the Nusuk live comparison when those comparison steps are intentionally skipped. Blank every `LIVE_DEMO_*` credential/write secret for this branch. Keep session-creation, lesson, Mushaf-sync and postponement steps excluded by the existing `ui_ux_only` gate; no `LIVE_DEMO_MUSHAF_SESSION_ID` or postponement session is created, injected, or reused.
+4. Extend the WIRD-17 workflow contract test to prove exact branch routing, preview-only proof classification, secret blanking, and that owner-controlled session workflows remain out of scope.
 3. Preserve the actual academy-timezone contract; no device-timezone fallback, invented date/session, meeting URL, or status change.
 4. Keep the recovery action student/teacher-only and non-mutating. No new form is introduced; Bottom Sheet implementation remains untouched.
 5. Use existing Wird/Nusuk UI components and tokens. Do not redesign from scratch.
