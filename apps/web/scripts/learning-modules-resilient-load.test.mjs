@@ -49,3 +49,20 @@ test('homework titles hide only the internal leading DEMO bullet', () => {
   assert.equal(strip('واجب مراجعة الفاتحة'), 'واجب مراجعة الفاتحة')
   assert.equal(strip('Demo lesson'), 'Demo lesson')
 })
+
+test('the first learning read is blocking, while later retries preserve data and show a nonblocking status', () => {
+  assert.match(page, /\[hasLoaded,setHasLoaded\]=useState\(false\)/)
+  assert.match(page, /\[refreshing,setRefreshing\]=useState\(false\)/)
+  assert.match(page, /if\(identityChanged\)\{/)
+  assert.match(page, /else if\(!hasLoaded\)setLoading\(true\)/)
+  assert.match(page, /else setRefreshing\(true\)/)
+  assert.match(page, /loadedIdentity\.current=identity;setLoading\(false\);setHasLoaded\(true\);setRefreshing\(false\)/)
+  assert.match(page, /refreshing&&<p role="status" className="learning-state-refreshing"/)
+  assert.match(page, /disabled=\{loading\|\|refreshing\}/)
+  assert.match(page, /جارٍ تحديث مسارات التعلّم/)
+})
+
+test('changing the active account clears previous learning data before loading the new identity', () => {
+  assert.match(page, /const identity=`\$\{demo \? 'demo' : 'live'\}:\$\{user\.id\}`/)
+  for (const reset of ['setContests([])', 'setEntries([])', 'setAudio([])', 'setHomework([])', 'setReports([])']) assert.ok(page.includes(reset), 'missing identity reset '+reset)
+})
