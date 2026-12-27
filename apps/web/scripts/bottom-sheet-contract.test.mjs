@@ -3,6 +3,7 @@ import { readStyleSource } from './style-source.mjs';
 import assert from 'node:assert/strict';
 
 const app = readFileSync('src/App.tsx', 'utf8');
+const teacherPostponementTriage = readFileSync('src/TeacherPostponementTriage.tsx', 'utf8');
 const profileAcademic = readFileSync('src/components/ProfileAcademicPanel.tsx', 'utf8');
 const notificationPopover = readFileSync('src/components/NotificationPopover.tsx', 'utf8');
 const publicSections = readFileSync('src/PublicSiteSections.tsx', 'utf8');
@@ -103,7 +104,7 @@ assert.doesNotMatch(subscriptionTable, /deducting===s\.studentId|void deduct\(s\
 assert.doesNotMatch(plans, /e instanceof Error\?e\.message/, 'plan administration does not expose raw backend errors');
 assert.ok(liveRoleWorkflow.includes('Audit interactive Bottom Sheets across student, teacher and admin at 390px and 1440px') && liveRoleWorkflow.includes('continue-on-error: true') && liveRoleWorkflow.includes('run: node scripts/role-bottom-sheet-matrix.mjs') && liveRoleWorkflow.includes('VISUAL_BASE_URL: https://wirdacademy.pages.dev') && liveRoleWorkflow.includes('apps/web/artifacts/role-bottom-sheet-matrix/'), 'post-deploy production QA runs the interactive Bottom Sheet matrix against the real production origin, preserves later owner-blocker evidence after a test failure, and uploads screenshots');
 assert.ok(app.includes('const safeClassTitle=') && app.includes('safeClassTitle(nextSession.title') && app.includes('safeClassTitle(s.title') && app.includes('safeClassTitle(session.title'), 'session titles shown in student, teacher and calendar surfaces are sanitized before display');
-assert.ok(app.includes('safeClassTitle(a.sessionTitle)') && app.includes('safeClassTitle(request.sessionTitle)') && app.includes('safeClassTitle(review.sessionTitle)') && app.includes('safeClassTitle(r.sessionTitle)') && app.includes('safeClassTitle(sessions.find(s=>s.id===record.sessionId)?.title'), 'persisted session titles in student assessments, teacher reviews, postponements, admin search and attendance records are sanitized before display');
+assert.ok(app.includes('safeClassTitle(a.sessionTitle)') && teacherPostponementTriage.includes('safeSessionText(request.sessionTitle') && app.includes('safeClassTitle(review.sessionTitle)') && app.includes('safeClassTitle(r.sessionTitle)') && app.includes('safeClassTitle(sessions.find(s=>s.id===record.sessionId)?.title'), 'persisted session titles in student assessments, teacher reviews, postponements, admin search and attendance records are sanitized before display');
 assert.ok(!standard.includes('body:has(.assessment-editor-page) .mobile-bottom-nav'), 'teacher assessment no longer hides the persistent bottom navigation');
 console.log('PASS: reviewed forms use bounded Bottom Sheets, session titles are sanitized, and admin-managed pricing remains data-driven.');
 
