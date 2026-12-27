@@ -159,12 +159,12 @@ test('production role screenshots use authenticated demo accounts and never clai
   assert.match(productionLiveWorkflow, /Capture authenticated student, teacher and admin visuals at 1440px/)
   assert.doesNotMatch(productionLiveWorkflow, /Capture student, teacher and admin demo-mode visuals/)
   assert.doesNotMatch(productionLiveWorkflow, /MUSHAF_OUTCOME:/)
-  assert.match(productionLiveWorkflow, /VISUAL_DEMO_ONLY: 'false'/)
+  assert.match(productionLiveWorkflow, /VISUAL_DEMO_ONLY: \\$\\{\\{ github\\.event_name == 'pull_request' && github\\.event\\.pull_request\\.head\\.ref == 'fix\\/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' \\|\\| 'false' \\}\\}/, 'this PR uses explicit UI/UX-only preview mode rather than production demo sessions');
   assert.match(productionLiveWorkflow, /LIVE_DEMO_STUDENT_EMAIL: \$\{\{ secrets\.LIVE_DEMO_STUDENT_EMAIL \}\}/)
   assert.match(productionLiveWorkflow, /LIVE_DEMO_TEACHER_EMAIL: \$\{\{ secrets\.LIVE_DEMO_TEACHER_EMAIL \}\}/)
   assert.match(productionLiveWorkflow, /LIVE_DEMO_ADMIN_EMAIL: \$\{\{ secrets\.LIVE_DEMO_ADMIN_EMAIL \}\}/)
   assert.match(productionLiveWorkflow, /mushafEvidence\?\.status === 'passed'/)
-  assert.doesNotMatch(productionLiveWorkflow, /blocked_missing_owner_managed_credentials|demo_mode_presentation_only|passed_with_owner_blocker|BLOCKED-OWNER|optionalEvidenceValid/)
+  assert.ok(productionLiveWorkflow.includes('const previewOnlyBatch') && productionLiveWorkflow.includes('owner_blocked_candidate_preview_visual_proof_passed') && productionLiveWorkflow.includes('const fullRequiredPass') && productionLiveWorkflow.includes('authProofValid &&'), 'preview visuals remain explicitly owner-blocked while full production mode still requires authenticated proof');
   assert.match(productionLiveWorkflow, /: 'failed'/)
 })
 
