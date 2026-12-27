@@ -39,10 +39,10 @@ test('no-upcoming and timezone-unavailable states remain fail-closed', () => {
 
 test('calendar recovery remains a non-form action with responsive, theme-aware styles', () => {
   const css = readFileSync(new URL('../src/design-system.css', import.meta.url), 'utf8')
-  assert.match(app, /calendar-next-session-action/)
-  assert.match(css, /\.calendar-next-session\{[^}]*min-width:0/)
-  assert.match(css, /\.calendar-next-session>b\{[^}]*overflow-wrap:anywhere/)
-  assert.match(css, /\.calendar-next-session-action:focus-visible/)
+  assert.match(app, /className="compact-focus-line" aria-label=\{uiText\('الحصة القادمة','Next class'\)\}/)
+  assert.match(app, /className="plain-link" onClick=\{\(\)=>setSelectedDate\(session\.date\)\}/)
+  assert.match(css, /\.compact-focus-line\{[^}]*flex-wrap:wrap/)
+  assert.match(css, /\.compact-focus-line>\*/)
   assert.doesNotMatch(calendar, /<form|data-os223-presentation/)
 })
 
