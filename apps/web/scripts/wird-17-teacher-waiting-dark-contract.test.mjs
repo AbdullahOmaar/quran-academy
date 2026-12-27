@@ -72,7 +72,7 @@ test('calendar distinguishes no upcoming assigned sessions from an empty selecte
   const end = app.indexOf('\nfunction Journal(', start);
   const calendar = app.slice(start, end);
   assert.match(calendar, /const upcomingSessions=getUpcomingSessions\(sessions\)/);
-  assert.match(calendar, /const hasUpcomingSessions=upcomingSessions\.length>0/);
+  assert.match(calendar, /const upcomingSessions=getUpcomingSessions\(sessions\),hasUpcomingSessions=!!upcomingSessions\.length/);
   assert.match(calendar, /layout==='calendar'&&\(role==='teacher'\|\|role==='student'\)&&!hasUpcomingSessions&&<ScheduleWaitingState/);
   assert.match(calendar, /if\(!selectedDateValue\)return <div className="calendar-layout">\{!hasUpcomingSessions&&\(role==='teacher'\|\|role==='student'\)&&<ScheduleWaitingState role=\{role\} context="calendar"\/>\}/, 'the no-timezone early return must retain the student/teacher waiting state');
   assert.match(calendar, /لن نستخدم توقيت جهازك لعرض التقويم/);
