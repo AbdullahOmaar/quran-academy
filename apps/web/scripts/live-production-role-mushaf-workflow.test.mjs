@@ -568,7 +568,7 @@ test('student learning insight recovery batch runs read-only live QA without dem
   const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
   const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
-  const mergedUiuxCase=lines.findIndex(line=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(line?0:0).length>0);
+  const mergedUiuxCase=lines.findIndex((line,index)=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(index,index+8).some(candidate=>candidate.includes('"'+branch+'"'))&&lines.slice(index,index+8).some(candidate=>candidate.includes('ui_ux_only=true')));
   assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must be excluded from production-write opt-in');
   assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR must be classified UI/UX-only and read-only');
   assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must classify the exact merged PR');
