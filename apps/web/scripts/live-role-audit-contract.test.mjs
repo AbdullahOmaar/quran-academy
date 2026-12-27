@@ -146,7 +146,8 @@ test('production demo lifecycle writes require explicit owner opt-in and reject 
   assert.ok(liveRealClass.includes('if(!reusableSession&&reuseProbe.historicalDemoRows>0)'), 'a non-startable historical demo session must block any new session even after owner opt-in');
   assert.doesNotMatch(liveRealClass, /method:\s*['"](?:PATCH|DELETE)['"]/,
     'the existing session row must never be patched or deleted by this proof');
-  const secret = 'LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES }}';
+  const secret = "LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES || '' }}";
+  assert.equal(workflow.split(secret).length - 1, 3, 'batch-mode detection, initial attempt and retry retain owner approval for eligible branches while this PR is explicitly read-only');
   assert.equal(workflow.split(secret).length - 1, 3, 'batch-mode detection, initial attempt and retry must share the same explicit owner write approval');
   const batchStart = workflow.indexOf('id: batch_mode');
   const batchEnd = workflow.indexOf('      - name:', batchStart);
