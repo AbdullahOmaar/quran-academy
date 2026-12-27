@@ -101,7 +101,7 @@ jobs:
                 exit 1
               fi
             fi
-            if { [ "$merged_pr_head_ref" = "qa/wird-14-28-natural-live-state-audit-2026-12-25" ] || [ "$merged_pr_head_ref" = "qa/wird-14-28-route-and-mascot-matrix-2026-12-25" ] || [ "$merged_pr_head_ref" = "qa/wird-demo-journey-and-evidence-closeout-2026-12-25" ] || [ "$merged_pr_head_ref" = "qa/wird-natural-states-role-matrix-2026-12-26" ] || [ "$merged_pr_head_ref" = "docs/post392-evidence-closeout-2026-12-26" ] || [ "$merged_pr_head_ref" = "docs/post393-live-evidence-closeout-2026-12-26" ] || [ "$merged_pr_head_ref" = "docs/post394-live-evidence-closeout-2026-12-26" ] || [ "$merged_pr_head_ref" = "qa/wird-10-14-28-post407-readonly-batch-2026-12-27" ] || [ "$merged_pr_head_ref" = "qa/wird-14-28-natural-post418-live-audit-2026-12-27" ]; } && [ "$wird14_28_natural" != "true" ]; then
+            if { [ "$merged_pr_head_ref" = "qa/wird-14-28-natural-live-state-audit-2026-12-25" ] || [ "$merged_pr_head_ref" = "qa/wird-14-28-route-and-mascot-matrix-2026-12-25" ] || [ "$merged_pr_head_ref" = "qa/wird-demo-journey-and-evidence-closeout-2026-12-25" ] || [ "$merged_pr_head_ref" = "qa/wird-natural-states-role-matrix-2026-12-26" ] || [ "$merged_pr_head_ref" = "docs/post392-evidence-closeout-2026-12-26" ] || [ "$merged_pr_head_ref" = "docs/post393-live-evidence-closeout-2026-12-26" ] || [ "$merged_pr_head_ref" = "docs/post394-live-evidence-closeout-2026-12-26" ] || [ "$merged_pr_head_ref" = "qa/wird-10-14-28-post407-readonly-batch-2026-12-27" ]; } && [ "$wird14_28_natural" != "true" ]; then
               echo "::error::Natural WIRD-14/WIRD-28 post-deploy audit was not enabled for this merged batch"
               exit 1
             fi
@@ -109,6 +109,7 @@ jobs:
               echo "::error::Natural WIRD-14/WIRD-28 post-deploy audit was not enabled for the post-#414 read-only batch"
               exit 1
             fi
+            if [ "$merged_pr_head_ref" = "qa/wird-14-28-natural-post418-live-audit-2026-12-27" ] && [ "$wird14_28_natural" != "true" ]; then echo "::error::Natural WIRD-14/WIRD-28 post-deploy audit was not enabled for the post-#418 batch"; exit 1; fi
             merged_cache_pr="$(printf '%s' "$merged_prs" | jq 'any(.[]; .head.ref == "fix/internal-record-density-nusuk-2026-12-22" or .head.ref == "fix/postdeploy-uiux-cache-qa-2026-12-22" or .head.ref == "test/wird-uiux-cache-fallback-qa-2026-12-23")')"
             if [ "$merged_cache_pr" = "true" ]; then
               ui_ux_cache_required=true
