@@ -160,9 +160,9 @@ test('production role screenshots use authenticated demo accounts and never clai
   assert.doesNotMatch(productionLiveWorkflow, /Capture student, teacher and admin demo-mode visuals/)
   assert.doesNotMatch(productionLiveWorkflow, /MUSHAF_OUTCOME:/)
   assert.ok(productionLiveWorkflow.includes('VISUAL_DEMO_ONLY:') && productionLiveWorkflow.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && productionLiveWorkflow.includes("&& 'true' || 'false'"), 'this PR uses explicit UI/UX-only preview mode rather than production demo sessions');
-  assert.match(productionLiveWorkflow, /LIVE_DEMO_STUDENT_EMAIL: \$\{\{ secrets\.LIVE_DEMO_STUDENT_EMAIL \}\}/)
-  assert.match(productionLiveWorkflow, /LIVE_DEMO_TEACHER_EMAIL: \$\{\{ secrets\.LIVE_DEMO_TEACHER_EMAIL \}\}/)
-  assert.match(productionLiveWorkflow, /LIVE_DEMO_ADMIN_EMAIL: \$\{\{ secrets\.LIVE_DEMO_ADMIN_EMAIL \}\}/)
+  assert.ok(productionLiveWorkflow.includes("github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || ''"), 'student production credentials remain gated away from this preview-only PR')
+  assert.ok(productionLiveWorkflow.includes("github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_TEACHER_EMAIL || ''"), 'teacher production credentials remain gated away from this preview-only PR')
+  assert.ok(productionLiveWorkflow.includes("github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ADMIN_EMAIL || ''"), 'admin production credentials remain gated away from this preview-only PR')
   assert.match(productionLiveWorkflow, /mushafEvidence\?\.status === 'passed'/)
   assert.ok(productionLiveWorkflow.includes('const previewOnlyBatch') && productionLiveWorkflow.includes('owner_blocked_candidate_preview_visual_proof_passed') && productionLiveWorkflow.includes('const fullRequiredPass') && productionLiveWorkflow.includes('authProofValid &&'), 'preview visuals remain explicitly owner-blocked while full production mode still requires authenticated proof');
   assert.match(productionLiveWorkflow, /: 'failed'/)
