@@ -28,6 +28,7 @@ test('WIRD-10 student, teacher and admin retain the shared accessible Nusuk-alig
 test('WIRD-10 live Nusuk theme matrix changes theme through authenticated account drawer',()=>{
  const matrix=readFileSync(new URL('./live-nusuk-theme-matrix.mjs',import.meta.url),'utf8')
  assert.ok(matrix.includes("'ward-account-v2:'+encodeURIComponent(auth.userId)+':theme'"))
+ assert.ok(matrix.includes("if(site.key==='baseline')await context.addInitScript(value=>{try{localStorage.setItem('ward-theme-v1',value)}catch{}},theme)"))
  assert.ok(matrix.includes("drawer.locator('.theme-mode-control')"))
  assert.ok(matrix.includes('localStorage.getItem(key)===expected'))
  assert.doesNotMatch(matrix,/page\.reload\(/)
