@@ -235,7 +235,8 @@ test('post-414 live evidence outcome evaluator is valid JavaScript before Action
   const sourceStart = evaluatorStep.indexOf(marker);
   assert.ok(sourceStart >= 0, 'live evidence evaluator heredoc must exist');
   const bodyStart = sourceStart + marker.length;
-  const bodyEnd = evaluatorStep.indexOf('\n          NODE', bodyStart);
+  const terminator = /\\n[ \\t]*NODE(?:\\n|$)/m.exec(evaluatorStep.slice(bodyStart));
+  const bodyEnd = terminator ? bodyStart + terminator.index : -1;
   assert.ok(bodyEnd > bodyStart, 'live evidence evaluator heredoc must terminate');
   const source = evaluatorStep.slice(bodyStart, bodyEnd);
   const checked = spawnSync(process.execPath, ['--check', '--input-type=module'], {
