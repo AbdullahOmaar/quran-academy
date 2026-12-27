@@ -146,13 +146,16 @@ test('production demo lifecycle writes require explicit owner opt-in and reject 
   assert.ok(liveRealClass.includes('if(!reusableSession&&reuseProbe.historicalDemoRows>0)'), 'a non-startable historical demo session must block any new session even after owner opt-in');
   assert.doesNotMatch(liveRealClass, /method:\s*['"](?:PATCH|DELETE)['"]/,
     'the existing session row must never be patched or deleted by this proof');
-  const secret = "LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES || '' }}";
-  assert.equal(workflow.split(secret).length - 1, 3, 'batch-mode detection, initial attempt and retry retain owner approval for eligible branches while this PR is explicitly read-only');
-  assert.equal(workflow.split(secret).length - 1, 3, 'batch-mode detection, initial attempt and retry must share the same explicit owner write approval');
+  const writeApprovalLines = workflow.split('\n').filter(line => line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:') && line.includes('secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
+  assert.equal(writeApprovalLines.length, 3, 'batch-mode detection, initial attempt and retry retain owner approval for eligible branches');
+  assert.ok(writeApprovalLines.every(line => line.includes("head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && line.includes("head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'")),
+    'all write-approval paths blank the secret for both read-only batches');
   const batchStart = workflow.indexOf('id: batch_mode');
   const batchEnd = workflow.indexOf('      - name:', batchStart);
   const batchMode = workflow.slice(batchStart, batchEnd);
-  assert.ok(batchMode.includes(secret), 'batch-mode detector must read the same owner approval secret');
+  const batchWriteApproval = batchMode.split('\n').find(line => line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:') && line.includes('secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
+  assert.ok(batchWriteApproval?.includes("head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && batchWriteApproval.includes("head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'"),
+    'batch-mode detector must apply the same owner approval exclusions');
   assert.ok(batchMode.indexOf('ui_ux_only=true') < batchMode.indexOf('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'),
     'live QA must default to read-only before considering owner opt-in');
   assert.ok(batchMode.includes('ui_ux_only=false'), 'only explicit owner opt-in may enable live production writes');
@@ -348,12 +351,15 @@ test('post-deploy public verification never logs in or injects a demo session', 
     'the owner write opt-in cannot switch this branch out of read-only UI/UX mode');
   assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "fix/wird-14-independent-sources-safe-live-readiness-2026-12-27" ]'),
     'the candidate preview is explicitly classified as UI/UX-only');
-  assert.ok(workflow.includes("LIVE_DEMO_STUDENT_EMAIL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || '' }}"),
-    'the branch receives no demo credentials or session variables');
-  assert.ok(workflow.includes("LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES || '' }}"),
-    'the branch cannot opt into production writes');
-  assert.ok(workflow.includes("VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}"),
-    'role visuals use local candidate-preview demo fixtures only');
+  const studentCredentialLine = lines.find(line => line.includes('LIVE_DEMO_STUDENT_EMAIL:') && line.includes('secrets.LIVE_DEMO_STUDENT_EMAIL'));
+  assert.ok(studentCredentialLine?.includes("head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && studentCredentialLine.includes("head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'"),
+    'both read-only batches receive no demo credentials or session variables');
+  const writeApprovalLine = lines.find(line => line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:') && line.includes('secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
+  assert.ok(writeApprovalLine?.includes("head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && writeApprovalLine.includes("head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'"),
+    'neither read-only batch can opt into production writes');
+  const visualModeLine = lines.find(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes("github.event_name == 'pull_request'"));
+  assert.ok(visualModeLine?.includes("head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && visualModeLine.includes("head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && visualModeLine.includes("&& 'true' || 'false'"),
+    'both read-only batches use local candidate-preview demo fixtures only');
   assert.ok(workflow.includes("VITE_ACADEMY_DEMO_MODE: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}"),
     'demo mode is enabled only in the isolated candidate preview');
   assert.ok(workflow.includes("VITE_ACADEMY_DEMO_ACCESS: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && 'true' || 'false' }}"),
