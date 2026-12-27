@@ -234,6 +234,39 @@ jobs:
           path: apps/web/artifacts/wird-28-live-mascot-state-matrix/**
           if-no-files-found: error
           retention-days: 30
+      - name: Build PR preview for candidate live role proofs
+        id: pr_preview
+        if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'pull_request'
+        run: |
+          npm run build
+          node --input-type=module <<'NODE'
+          import { readFileSync, appendFileSync } from 'node:fs'
+          const html = readFileSync('dist/index.html', 'utf8')
+          const match = html.match(/<script\b[^>]*\bsrc=(["'])(.*?)\1/i)
+          if (!match) throw new Error('Candidate preview index.html has no JavaScript bundle.')
+          const bundle = new URL(match[2], 'http://127.0.0.1:4173').pathname
+          appendFileSync(process.env.GITHUB_OUTPUT, 'bundle=' + bundle + '\n')
+          NODE
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/wird-pr-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              echo "PR preview ready at http://127.0.0.1:4173"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/wird-pr-preview.log
+          exit 1
+        working-directory: apps/web
+        env:
+          CF_PAGES_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          VITE_ACADEMY_ID: 26262452-5822-4fa4-b469-52c9d857b3a5
+          VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co
+          VITE_SUPABASE_DB_SCHEMA: quran_academy
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
+          VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
+          VITE_ACADEMY_DEMO_MODE: 'false'
+          VITE_ACADEMY_DEMO_ACCESS: 'false'
       - name: Audit WIRD-17/18 schedule readiness (read-only)
         id: wird17_18_schedule_readiness
         if: steps.batch_mode.outputs.wird17_18_readonly == 'true' && ((github.event_name == 'workflow_run' && steps.wait_live.outcome == 'success') || (github.event_name == 'pull_request' && steps.pr_preview.outcome == 'success'))
@@ -290,39 +323,6 @@ jobs:
           VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co
           VITE_SUPABASE_DB_SCHEMA: quran_academy
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
-      - name: Build PR preview for candidate live role proofs
-        id: pr_preview
-        if: always() && steps.wait_live.outcome == 'success' && github.event_name == 'pull_request'
-        run: |
-          npm run build
-          node --input-type=module <<'NODE'
-          import { readFileSync, appendFileSync } from 'node:fs'
-          const html = readFileSync('dist/index.html', 'utf8')
-          const match = html.match(/<script\b[^>]*\bsrc=(["'])(.*?)\1/i)
-          if (!match) throw new Error('Candidate preview index.html has no JavaScript bundle.')
-          const bundle = new URL(match[2], 'http://127.0.0.1:4173').pathname
-          appendFileSync(process.env.GITHUB_OUTPUT, 'bundle=' + bundle + '\n')
-          NODE
-          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/wird-pr-preview.log 2>&1 &
-          for attempt in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
-              echo "PR preview ready at http://127.0.0.1:4173"
-              exit 0
-            fi
-            sleep 2
-          done
-          cat /tmp/wird-pr-preview.log
-          exit 1
-        working-directory: apps/web
-        env:
-          CF_PAGES_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
-          VITE_ACADEMY_ID: 26262452-5822-4fa4-b469-52c9d857b3a5
-          VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co
-          VITE_SUPABASE_DB_SCHEMA: quran_academy
-          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
-          VITE_SUPABASE_ANON_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
-          VITE_ACADEMY_DEMO_MODE: 'false'
-          VITE_ACADEMY_DEMO_ACCESS: 'false'
       - name: Capture layered internal role heroes, loading and empty states at 390px and 1440px
         id: wird28_mascot_candidate
         if: always() && github.event_name == 'pull_request' && steps.wait_live.outcome == 'success' && steps.pr_preview.outcome == 'success' && steps.batch_mode.outputs.wird_mascot_internal == 'true'
