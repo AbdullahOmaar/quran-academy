@@ -58,6 +58,8 @@ test('the exact PR is read-only UI/UX classified for both PR and post-deploy run
   assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'PR event must classify this branch UI/UX-only')
   assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'post-deploy resolver must identify this exact merged PR')
   assert.ok(mergedCaseIndex >= 0, 'post-deploy case must preserve UI/UX-only classification')
+  assert.ok(mergedResolver?.includes('.head.ref == "fix/wird-14-learning-insights-source-truth-2026-12-27"'), 'the previous #436 merge must remain UI/UX-only in the exact-SHA resolver')
+  assert.ok(lines.slice(mergedCaseIndex, mergedCaseIndex + 8).some(candidate => candidate.includes('fix/wird-14-learning-insights-source-truth-2026-12-27')), 'the previous #436 merge must remain excluded from production-write mode')
   assert.ok(!workflow.includes('if [ "$PR_HEAD_REF" = "' + branch + '" ]; then wird17_18_readonly=true; fi'))
   assert.ok(!workflow.includes('if [ "$merged_pr_head_ref" = "' + branch + '" ]; then wird17_18_readonly=true; fi'))
 })
