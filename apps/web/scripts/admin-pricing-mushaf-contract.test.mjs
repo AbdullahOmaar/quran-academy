@@ -197,7 +197,7 @@ test('live production QA authenticates every role audit and allows this follow-u
   assert.equal((roleSheets.match(/VISUAL_DEMO_ONLY: 'false'/g)||[]).length,1);
   assert.match(productionLiveWorkflow,/fix\/live-plans-postdeploy-qa-2026-12-20/);
   assert.doesNotMatch(productionLiveWorkflow,/VISUAL_DEMO_ONLY: \$\{\{/);
-  assert.match(productionLiveWorkflow,/LIVE_DEMO_STUDENT_EMAIL: \$\{\{ secrets\.LIVE_DEMO_STUDENT_EMAIL \}\}/);
+  assert.ok(productionLiveWorkflow.includes("github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && secrets.LIVE_DEMO_STUDENT_EMAIL || ''"), 'live production QA credentials remain unavailable to the preview-only PR');
 });
 
 test('production QA proves admin-managed packages on exact live production at mobile and desktop',()=>{
