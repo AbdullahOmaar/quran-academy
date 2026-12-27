@@ -44,3 +44,13 @@ test('UI/UX Bottom Sheet PR does not require out-of-scope Quick Access captures'
  assert.ok(captureSteps.every(line=>!line.includes('fix/wird-bottom-sheet-admin-desktop-qa-2026-12-25')));
  assert.match(workflow,/PRODUCTION_QUICK_ACCESS_CAPTURE_REQUIRED === 'true'/);
 });
+
+
+test('learning module cards are expanded before the existing matrix scans their form surfaces',()=>{
+ assert.match(source,/if\(route\.endsWith\('\/learning'\)\)\{/);
+ assert.match(source,/\.learning-module-card/);
+ assert.match(source,/\.learning-state-loading/);
+ assert.match(source,/aria-expanded="false"/);
+ assert.match(source,/await collapsed\.click\(\)/);
+ assert.match(source,/const candidates=await page\.locator\('details\.form-disclosure'\)/);
+});
