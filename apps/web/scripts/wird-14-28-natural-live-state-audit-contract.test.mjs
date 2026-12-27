@@ -35,3 +35,26 @@ test('natural live audit covers every role at 390 and 1440 and archives SHA-256 
 test('post-deploy workflow runs and uploads the natural-state evidence as a required safe audit',()=>{
  for(const marker of ['wird14_28_natural=true','wird14_28_natural_state_audit','wird14-28-natural-live-state-audit','WIRD14_28_NATURAL_STATE_AUDIT_OUTCOME','WIRD14_28_NATURAL_REQUIRED','natural-live-state-audit'])assert.ok(workflow.includes(marker))
 })
+
+
+test('post-414 natural audit is required on the PR baseline and exact post-deploy merge SHA',()=>{
+ const branch='qa/wird-14-17-18-28-post414-readonly-audit-2026-12-27'
+ const lines=workflow.split(String.fromCharCode(10))
+ const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'))
+ const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'))
+ const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'))
+ const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='))
+ const naturalSelectors=lines.filter(line=>line.includes('wird14_28_natural=true'))
+ assert.ok(trigger?.includes(branch))
+ assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'))
+ assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'))
+ assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'))
+ assert.ok(naturalSelectors.some(line=>line.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]')))
+ assert.ok(naturalSelectors.some(line=>line.includes('[ "$merged_pr_head_ref" = "'+branch+'" ]')))
+ assert.ok(workflow.includes('WIRD14_28_NATURAL_REQUIRED'))
+ assert.ok(workflow.includes('naturalAuditValid'))
+ assert.ok(workflow.includes('scheduleReadinessValid'))
+ assert.match(script,/classification:'natural_live_observation_no_response_interception'/)
+ assert.match(script,/productionWrites:0/)
+ assert.match(script,/productionDeletes:0/)
+})

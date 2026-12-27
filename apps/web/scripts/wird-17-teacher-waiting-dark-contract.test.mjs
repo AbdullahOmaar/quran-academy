@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
@@ -119,7 +120,7 @@ test('post-409 WIRD-17/18 schedule audit branch is consistently read-only and po
   const prClassifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
   const batchMode = lines.find(line => line.includes('wird17_18_readonly=true'));
-  const postDeployMode = lines.find(line => line.includes('merged_pr_head_ref') && line.includes('wird17_18_readonly=true'));
+  const postDeployMode = lines.find(line => line.includes('[ "$merged_pr_head_ref" = "' + branch + '" ]') && line.includes('wird17_18_readonly=true'));
   assert.ok(trigger?.includes(branch), 'branch must trigger the live role QA workflow');
   assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'branch must remain excluded from production-write opt-in');
   assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'PR must be classified UI/UX-only');
@@ -158,7 +159,7 @@ test('post-412 29-item evidence reconciliation stays read-only and receives sche
   const prClassifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
   const batchMode = lines.find(line => line.includes('wird17_18_readonly=true'));
-  const postDeployMode = lines.find(line => line.includes('merged_pr_head_ref') && line.includes('wird17_18_readonly=true'));
+  const postDeployMode = lines.find(line => line.includes('[ "$merged_pr_head_ref" = "' + branch + '" ]') && line.includes('wird17_18_readonly=true'));
   assert.ok(trigger?.includes(branch), 'branch must trigger live production QA');
   assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'branch must remain excluded from production-write opt-in');
   assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'branch must be classified UI/UX-only');
@@ -194,4 +195,53 @@ test('post-413 WIRD-14/28 natural-state audit is routed read-only before and aft
   assert.match(naturalAudit, /productionWrites:0/);
   assert.match(naturalAudit, /productionDeletes:0/);
   assert.doesNotMatch(naturalAudit, /route\.fulfill|route\.fetch/);
+});
+
+
+test('post-414 WIRD-14/17/18/28 batch runs both exact-SHA audits read-only before and after deployment', () => {
+  const branch = 'qa/wird-14-17-18-28-post414-readonly-audit-2026-12-27';
+  const lines = liveWorkflow.split(String.fromCharCode(10));
+  const trigger = lines.find(line => line.startsWith('    if: (github.event_name'));
+  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const prClassifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+  const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
+  const prNatural = lines.find(line => line.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]') && line.includes('wird14_28_natural=true'));
+  const prSchedule = lines.find(line => line.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]') && line.includes('wird17_18_readonly=true'));
+  const postDeployModes = lines.find(line => line.includes('[ "$merged_pr_head_ref" = "' + branch + '" ]') && line.includes('wird14_28_natural=true') && line.includes('wird17_18_readonly=true'));
+  const requiredNaturalGate = lines.find(line => line.includes('[ "$merged_pr_head_ref" = "' + branch + '" ]') && line.includes('wird14_28_natural" != "true"'));
+  assert.ok(trigger?.includes(branch), 'branch must trigger live QA');
+  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'branch must be excluded from production-write opt-in');
+  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'branch must be UI/UX-only');
+  assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'post-deploy resolver must find the exact merged PR');
+  assert.ok(prNatural, 'PR must enable natural WIRD-14/28 audit');
+  assert.ok(prSchedule, 'PR must enable WIRD-17/18 read-only schedule audit');
+  assert.ok(postDeployModes, 'post-deploy must enable both audits for this exact branch');
+  assert.ok(requiredNaturalGate, 'post-deploy natural audit must be required, not optional');
+  assert.match(liveWorkflow, /WIRD17_18_READINESS_REQUIRED/);
+  assert.match(liveWorkflow, /WIRD17_18_READINESS_OUTCOME/);
+  assert.match(liveWorkflow, /scheduleReadinessValid/);
+  assert.match(liveWorkflow, /wird17_18_schedule_readiness: scheduleReadinessValid/);
+  assert.match(scheduleAudit, /scope: 'authenticated_read_only_schedule_readiness'/);
+  assert.match(scheduleAudit, /productionWrites: 0/);
+  assert.match(scheduleAudit, /productionDeletes: 0/);
+});
+
+
+test('post-414 live evidence outcome evaluator is valid JavaScript before Actions executes it', () => {
+  const stepStart = liveWorkflow.indexOf('name: Evaluate independent live evidence outcomes');
+  assert.ok(stepStart >= 0, 'live evidence evaluator step must exist');
+  const evaluatorStep = liveWorkflow.slice(stepStart);
+  const marker = "node --input-type=module <<'NODE'";
+  const sourceStart = evaluatorStep.indexOf(marker);
+  assert.ok(sourceStart >= 0, 'live evidence evaluator heredoc must exist');
+  const bodyStart = sourceStart + marker.length;
+  const terminator = /\n[ \t]*NODE(?:\n|$)/m.exec(evaluatorStep.slice(bodyStart));
+  const bodyEnd = terminator ? bodyStart + terminator.index : -1;
+  assert.ok(bodyEnd > bodyStart, 'live evidence evaluator heredoc must terminate');
+  const source = evaluatorStep.slice(bodyStart, bodyEnd);
+  const checked = spawnSync(process.execPath, ['--check', '--input-type=module'], {
+    input: source,
+    encoding: 'utf8'
+  });
+  assert.equal(checked.status, 0, checked.stderr || checked.stdout || 'inline evaluator syntax check failed');
 });
