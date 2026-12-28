@@ -1,24 +1,22 @@
-const identity = value => typeof value === 'string' ? value.trim().toLowerCase() : ''
-const timestamp = value => typeof value === 'string' ? Date.parse(value) : Number.NaN
+const key = value => typeof value === 'string' ? value.trim().toLowerCase() : ''
+const time = value => typeof value === 'string' ? Date.parse(value) : Number.NaN
 
 /** @param {readonly import('./academy-model').PostponementRequest[]} rows */
 export function dedupePostponementRequests(rows) {
-  const ids = new Set()
-  const pending = new Set()
+  const ids = new Set(), pending = new Set()
   return [...rows].sort((a, b) => {
-    const left = timestamp(a.createdAt), right = timestamp(b.createdAt)
-    return Number.isFinite(left) ? Number.isFinite(right) ? right - left : -1 : Number.isFinite(right) ? 1 : 0
+    const left = time(a.createdAt), right = time(b.createdAt)
+    return Number.isNaN(left) ? Number.isNaN(right) ? 0 : 1 : Number.isNaN(right) ? -1 : right - left
   }).filter(row => {
-    const id = identity(row.id)
+    const id = key(row.id)
     if (id && ids.has(id)) return false
     if (id) ids.add(id)
     if (row.status !== 'pending') return true
-    const session = identity(row.sessionId), studentId = identity(row.studentId), studentName = identity(row.student)
-    const student = studentId ? 'id:' + studentId : studentName ? 'name:' + studentName : ''
+    const session = key(row.sessionId), student = key(row.studentId) || key(row.student)
     if (!session || !student) return true
-    const key = session + ':' + student
-    if (pending.has(key)) return false
-    pending.add(key)
+    const pair = session + ':' + student
+    if (pending.has(pair)) return false
+    pending.add(pair)
     return true
   })
 }
