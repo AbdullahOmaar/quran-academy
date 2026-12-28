@@ -22,6 +22,7 @@ const appAndSession=app+'\n'+readFileSync('src/lib/session-utils.ts','utf8')
 const learning=readFileSync('src/LearningModulesPage.tsx','utf8')
 const learningScope=readFileSync('src/lib/learning-scope.mjs','utf8')
 const sync=readFileSync('src/lib/sync.tsx','utf8')
+const profileMediaValidation=readFileSync('src/lib/profile-media-validation.mjs','utf8')
 const syncLearning=readFileSync('src/lib/sync-learning.ts','utf8')
 const syncServices=sync+'\\n'+syncLearning
 const schema=readFileSync('../../supabase/schema.sql','utf8')
@@ -461,7 +462,7 @@ assert.ok(sync.includes("role: 'student' | 'teacher' | 'admin'")&&!sync.includes
 // OS profile media: private per-user Storage object path, persisted profile references, and no browser-local avatar source.
 assert.ok(sync.includes("uploadAccountMedia")&&sync.includes("loadAccountMedia"),'Profile media must use authenticated Supabase Storage helpers.');
 assert.ok(sync.includes(".from('profile-media')")&&sync.includes("createSignedUrl")&&sync.includes("auth.getUser()"),'Profile media must be private and loaded through an authenticated signed URL.');
-assert.ok(sync.includes("avatar_path")&&sync.includes("cover_path")&&sync.includes("3 * 1024 * 1024"),'Profile media must persist avatar and cover object paths and enforce a size bound.');
+assert.ok(sync.includes("avatar_path")&&sync.includes("cover_path")&&profileMediaValidation.includes("3 * 1024 * 1024"),'Profile media must persist avatar and cover object paths and enforce a size bound.');
 assert.ok(app.includes("ward-profile-media-updated")&&app.includes("uploadAccountMedia('avatar'")&&app.includes("detail?.userId!==accountUserId||detail.kind!=='avatar'")&&app.includes("setProfilePhoto(detail.url)")&&app.includes("detail.kind==='avatar')setAdminProfilePhoto(detail.url)")&&!app.includes("uploadAccountMedia('cover'"),'Uploaded avatar must propagate from profile to the app shell and admin profile views without the retired cover editor.');
 assert.ok(schema.includes("cover_path text")&&schema.includes("profile-media"),'Database schema must include profile cover path and private media bucket policy setup.');
 assert.ok(scenario.includes("Original pre-PR2 app bar structure is restored")&&scenario.includes("appbar-teacher-390px.png")&&liveRoleMatrix.includes("['student', 'teacher', 'admin']")&&liveRoleMatrix.includes("name: 'mobile-390'")&&liveRoleMatrix.includes(".top-avatar-button")&&app.includes('drawer-profile-link')&&app.includes('roleHomes[user.role]'),'Teacher scenario captures the original-header sample; the live role matrix covers all three roles at 390px, and the avatar drawer links to the active role profile.');
