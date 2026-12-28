@@ -52,7 +52,7 @@ test('the exact PR is read-only UI/UX classified for both PR and post-deploy run
   const prClassifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'))
   const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='))
   const mergedCaseIndex = lines.findIndex((line, index) => line.includes('case "$merged_pr_head_ref" in') && lines.slice(index, index + 8).some(candidate => candidate.includes(branch)) && lines.slice(index, index + 8).some(candidate => candidate.includes('ui_ux_only=true')))
-  assert.ok(trigger?.includes(branch), 'the exact branch must trigger required live QA')
+  assert.ok(trigger?.includes("github.event_name == 'pull_request'") && trigger.includes("github.event.pull_request.base.ref == 'main'") && !trigger.includes(branch), 'every PR targeting main triggers required live QA without a branch allowlist')
   assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'production-write opt-in must exclude this branch')
   assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'PR event must classify this branch UI/UX-only')
   assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'post-deploy resolver must identify this exact merged PR')
