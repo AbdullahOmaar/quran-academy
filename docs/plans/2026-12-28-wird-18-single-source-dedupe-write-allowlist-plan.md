@@ -22,7 +22,7 @@ Scope: one consolidated owner-independent code/security batch. This is not a liv
 ### A. One dedupe implementation
 
 - Keep `apps/web/src/lib/postponement-dedupe.mjs` as the canonical runtime implementation.
-- Preserve deterministic newest-first ordering for valid timestamps; malformed timestamps sort after valid timestamps and keep stable relative order.
+- Preserve input order in the dedupe helper. The workspace read boundary orders the database snapshot newest-first, while the existing teacher triage prioritizer independently sorts pending oldest-first and reviewed newest-first with malformed timestamps last and stable ties. Keep those responsibilities separate.
 - Remove repeated non-empty request IDs only; retain blank/missing IDs independently.
 - For pending rows, dedupe only when both session and student identity are complete. Prefer student ID; otherwise use normalized student name. Keep blank/missing identities independent.
 - Namespace request-ID and session/student keys to prevent cross-domain collisions.
@@ -64,10 +64,14 @@ Scope: one consolidated owner-independent code/security batch. This is not a liv
 - Obtain Boss's independent exact-head PASS before Ready or merge. Any new commit after PASS voids it.
 - After merge verify mergeCommit/main/deployed `version.json`, delete the merged branch only after merge/deploy verification, then perform read-only live Home/Login checks at 390/1440.
 
+## Dedupe responsibility boundary
+
+- The shipped workspace query already orders postponement rows newest-first; `filterAndPrioritizePostponements` separately owns teacher inbox status ordering and malformed-timestamp placement. The canonical dedupe helper therefore preserves input order and only removes duplicate IDs/complete pending identity pairs. This retains the shipped runtime behavior while eliminating the second algorithm.
+
 ## Bundle-budget diagnosis
 
 - The first build on the initial batch head measured `210133` gzip bytes against the unchanged `210000` cap, a 133-byte overage. The failure came from moving the previously inline shipped dedupe into a larger canonical helper and a forwarding wrapper; no other UI or bundle-budget file changed.
-- Keep the canonical helper compact and use a direct typed re-export from `session-utils.ts`, removing the wrapper. Re-run the normal build and inspect its exact byte result; never raise the cap or weaken the check.
+- Keep the canonical helper compact and use a direct typed re-export from `session-utils.ts`, removing the wrapper. Dedupe preserves incoming order; the database query and teacher triage prioritizer remain the sole ordering owners. Re-run the normal build and inspect its exact byte result; never raise the cap or weaken the check.
 
 ## Guardrails
 
