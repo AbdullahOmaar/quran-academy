@@ -632,6 +632,10 @@ test('every main-targeting PR runs live-production-qa while an unapproved branch
     concurrency.includes("'wird-live-production-qa-readonly-regression'") &&
     concurrency.includes("'wird-live-production-qa-shared-accounts'"),
     'the two approved read-only regression PRs use an isolated QA concurrency group, without changing shared-account serialization for other branches');
+  const cancelPolicy = workflow.split(String.fromCharCode(10)).find(line => line.trimStart().startsWith('cancel-in-progress:')) || '';
+  assert.ok(cancelPolicy.includes("github.event.pull_request.head.ref == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'") &&
+    cancelPolicy.includes("github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'"),
+    'a newer head supersedes stale QA runs only for the two isolated read-only regression PRs');
 
   const writeEnv = workflow.split(String.fromCharCode(10)).find(line =>
     line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:')) || '';
