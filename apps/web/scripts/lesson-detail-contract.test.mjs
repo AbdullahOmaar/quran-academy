@@ -261,9 +261,9 @@ test('live production proof runs authenticated evidence against the deployed bas
  assert.doesNotMatch(productionReadiness,/deferred_until_deploy|BLOCKED-OWNER/);
  for(const id of ['public_plans','roles_390','roles_1440','role_screen_matrix','nusuk_theme_matrix','role_bottom_sheet_matrix','live_real_class','live_class_retry','live_lesson_assessment','mushaf_sync'])assert.match(liveProofWorkflow,new RegExp('id: '+id));
   assert.ok(liveProofWorkflow.includes("if: always() && steps.wait_live.outcome == 'success'"));
-  assert.match(liveProofWorkflow,/id: live_session_id[\\s\\S]*?if:.*steps\\.batch_mode\\.outputs\\.ui_ux_only != 'true'/,'read-only batches never create a downstream production Mushaf session ID');
-  assert.match(liveProofWorkflow,/id: live_lesson_assessment[\\s\\S]*?if:.*steps\\.batch_mode\\.outputs\\.ui_ux_only != 'true'/,'read-only batches never run authenticated lesson writes');
-  assert.match(liveProofWorkflow,/id: mushaf_sync[\\s\\S]*?if:.*steps\\.batch_mode\\.outputs\\.ui_ux_only != 'true'/,'read-only batches never run production Mushaf sync');
+  assert.match(liveProofWorkflow,/id: live_session_id[\s\S]*?if:.*steps\.batch_mode\.outputs\.ui_ux_only != 'true'/,'read-only batches never create a downstream production Mushaf session ID');
+  assert.match(liveProofWorkflow,/id: live_lesson_assessment[\s\S]*?if:.*steps\.batch_mode\.outputs\.ui_ux_only != 'true'/,'read-only batches never run authenticated lesson writes');
+  assert.match(liveProofWorkflow,/id: mushaf_sync[\s\S]*?if:.*steps\.batch_mode\.outputs\.ui_ux_only != 'true'/,'read-only batches never run production Mushaf sync');
   assert.ok(liveProofWorkflow.includes("github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'"),'the regression PR is explicitly excluded from write-capable credentials');
   assert.ok(liveProofWorkflow.includes("github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28' && 'true' || 'false'"),'the regression PR cannot opt into production writes');
   assert.ok(liveProofWorkflow.includes("LIVE_REAL_CLASS_OUTCOME: ${{ steps.live_class_retry.outcome }}"));
