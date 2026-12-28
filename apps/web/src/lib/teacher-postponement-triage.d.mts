@@ -5,7 +5,3 @@ export function filterAndPrioritizePostponements(
   status?: 'all' | 'pending' | 'approved' | 'rejected',
   query?: string,
 ): PostponementRequest[]
-
-export function dedupePostponementRequests(
-  requests: readonly PostponementRequest[],
-): PostponementRequest[]
