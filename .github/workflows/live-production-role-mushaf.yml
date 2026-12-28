@@ -10,7 +10,7 @@ permissions:
   actions: read
   pull-requests: read
 concurrency:
-  group: wird-live-production-qa-shared-accounts
+  group: ${{ github.event_name == 'push' && github.ref_name == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28' && 'wird-live-production-qa-bootstrap-readonly' || 'wird-live-production-qa-shared-accounts' }}
   cancel-in-progress: false
 jobs:
   live-production-qa:
