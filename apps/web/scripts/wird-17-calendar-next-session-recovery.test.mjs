@@ -127,10 +127,16 @@ test('waiting states never expose forms, links, backend diagnostics, or fabricat
 
 
 test('workflow-only audit and security PRs receive baseline and candidate-preview QA without auth', () => {
+  const lines = workflow.split('\\n')
   const securityBranch = 'test/wird-14-28-auth-gate-negative-2026-12-28'
-  assert.ok(workflow.includes("github.event.pull_request.head.ref == 'docs/pr-414-442-final-audit-2026-12-28'") ||
-    workflow.includes("'docs/pr-414-442-final-audit-2026-12-28', '" + securityBranch + "'].includes(process.env.PR_HEAD_REF)"),
-    'the audit and security-only PRs are explicitly recognized by the read-only workflow-only evaluator')
+  const provenanceBranch = 'fix/wird-14-28-natural-error-provenance-2026-12-28'
+  const evaluator = lines.find(line => line.includes('const workflowOnlyBatch =')) || ''
+  const evaluatorBranches = lines.find(line => line.includes('].includes(process.env.PR_HEAD_REF)')) || ''
+  assert.ok(evaluator.includes("process.env.WORKFLOW_ONLY_BATCH === 'true'") &&
+    evaluatorBranches.includes("'docs/pr-414-442-final-audit-2026-12-28'") &&
+    evaluatorBranches.includes(securityBranch) &&
+    evaluatorBranches.includes(provenanceBranch),
+    'the outcome evaluator recognizes the exact audit, security-only and provenance branches')
   assert.ok(workflow.includes("steps.batch_mode.outputs.workflow_only_batch != 'true'"),
     'workflow-only batches are excluded from authenticated and lifecycle steps')
 })

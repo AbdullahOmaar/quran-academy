@@ -119,7 +119,7 @@ test('post-deploy role, Bottom Sheet and lesson checks run independently and all
   includesAll(workflow, ["id: wait_live", "if: always() && steps.wait_live.outcome == 'success'", 'LIVE_LESSON_ASSESSMENT_OUTCOME', 'LIVE_REAL_CLASS_OUTCOME', "outcomes.real_class === 'success'", "outcomes.live_lesson_assessment === 'success'", "outcomes.mushaf_sync === 'success'", "outcomes.role_screen_matrix === 'success'", "outcomes.bottom_sheets === 'success'", "outcomes.authenticated_role_sessions === 'success'"], 'strict independent live outcomes gate');
   assert.ok(workflow.indexOf('Schedule or reuse one authenticated class') < workflow.indexOf('Verify live class idempotent reuse only after the first lifecycle passes') && workflow.indexOf('Verify live class idempotent reuse only after the first lifecycle passes') < workflow.indexOf('Verify authenticated live lesson and already-applied assessment') && workflow.indexOf('Verify authenticated live lesson and already-applied assessment') < workflow.indexOf('Prove same Quran word sync'), 'read-only lesson assessment and Mushaf checks must consume the same authenticated class');
   assert.ok(workflow.includes('name: Verify live class idempotent reuse only after the first lifecycle passes'));
-  includesAll(workflow, ['id: live_class_retry', "if: always() && steps.wait_live.outcome == 'success'", "first.status !== 'passed'", 'refusing to retry or replace its failure', "const second = JSON.parse(fs.readFileSync(dir + 'summary.json', 'utf8'))", "repeatPassed: second.status === 'passed'", "second.adminReusedStartableSession === true", "second.teacher?.attendance?.reusedExistingAppliedReceipt === true", "second.teacher?.assessment?.reusedExistingAppliedReceipt === true", "second.homeworkAssignment?.reusedExistingAssignment === true", 'id: live_session_id', "idempotency?.status !== 'passed'", "evidence?.status !== 'passed'", "fs.appendFileSync(process.env.GITHUB_OUTPUT, `session_id=${sessionId}\\n`)", "ui_ux_only=true", "if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.batch_mode.outputs.workflow_only_batch != 'true' && steps.live_real_class.outcome == 'success'", "if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.batch_mode.outputs.workflow_only_batch != 'true' && steps.live_session_id.outcome == 'success'", "github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28' && github.event.pull_request.head.ref != 'chore/live-production-qa-any-main-pr-readonly-2026-12-28' && github.event.pull_request.head.ref != 'docs/wird-414-442-audit-and-map-readback-2026-12-28' && 'true' || 'false'"], 'downstream live lesson and Mushaf proofs require a successful first class, then prove idempotent reuse without replacing a failed baseline');
+  includesAll(workflow, ['id: live_class_retry', "if: always() && steps.wait_live.outcome == 'success'", "first.status !== 'passed'", 'refusing to retry or replace its failure', "const second = JSON.parse(fs.readFileSync(dir + 'summary.json', 'utf8'))", "repeatPassed: second.status === 'passed'", "second.adminReusedStartableSession === true", "second.teacher?.attendance?.reusedExistingAppliedReceipt === true", "second.teacher?.assessment?.reusedExistingAppliedReceipt === true", "second.homeworkAssignment?.reusedExistingAssignment === true", 'id: live_session_id', "idempotency?.status !== 'passed'", "evidence?.status !== 'passed'", "fs.appendFileSync(process.env.GITHUB_OUTPUT, `session_id=${sessionId}\\n`)", "ui_ux_only=true", "if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.batch_mode.outputs.workflow_only_batch != 'true' && steps.live_real_class.outcome == 'success'", "if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.batch_mode.outputs.workflow_only_batch != 'true' && steps.live_session_id.outcome == 'success'", "github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28' && github.event.pull_request.head.ref != 'fix/wird-14-28-natural-error-provenance-2026-12-28' && github.event.pull_request.head.ref != 'chore/live-production-qa-any-main-pr-readonly-2026-12-28' && github.event.pull_request.head.ref != 'docs/wird-414-442-audit-and-map-readback-2026-12-28' && 'true' || 'false'"], 'downstream live lesson and Mushaf proofs require a successful first class, then prove idempotent reuse without replacing a failed baseline');
   assert.ok(!workflow.includes('const baseline = first.status ===') && !workflow.includes('First live-class retry attempt recorded') && !workflow.includes('Second live-class retry attempt recorded'), 'failed class proof must not be retried into a pass');
   includesAll(authRetry, ['Observe exactly one password grant', 'password grant was not retried', 'const status = response.status()', 'if (status === 200) return response'], 'Supabase Auth proof is fail-fast');
   includesAll(authRetry, ['export async function waitForAcademyBootComplete', "page.locator('.academy-loader').waitFor({ state: 'attached'", "await waitForAcademyBootComplete(page);", "loader.getAttribute('aria-hidden') === 'true'", "!loader.classList.contains('visible')"], 'Supabase password grant waits for App session restoration before submission');
@@ -407,10 +407,11 @@ test('post-deploy public verification never logs in or injects a demo session', 
 
   const workflowOnlySelector = lines.find(line => line.includes('workflow_only_batch=true')) || '';
   const securityOnlyBranch = 'test/wird-14-28-auth-gate-negative-2026-12-28';
+  const provenanceBranch = 'fix/wird-14-28-natural-error-provenance-2026-12-28';
   assert.ok(workflowOnlySelector.includes('docs/pr-414-442-final-audit-2026-12-28') &&
-    workflowOnlySelector.includes(securityOnlyBranch) &&
-    workflow.includes("'docs/pr-414-442-final-audit-2026-12-28', '" + securityOnlyBranch + "'].includes(process.env.PR_HEAD_REF)"),
-    'audit and security-only PRs are explicitly workflow-only in both batch selection and final evaluation');
+    workflowOnlySelector.includes(securityOnlyBranch) && workflowOnlySelector.includes(provenanceBranch) &&
+    workflow.includes("'docs/pr-414-442-final-audit-2026-12-28', '" + securityOnlyBranch + "', '" + provenanceBranch + "'].includes(process.env.PR_HEAD_REF)"),
+    'audit, security-only and evidence-instrumentation PRs are explicitly workflow-only in both batch selection and final evaluation');
   const nusukAuthStep = workflow.split('      - name: Capture authenticated role/theme screenshots for official Nusuk comparison')[1]?.split('      - name: Upload Nusuk parity diagnostics')[0] || '';
   const nusukCompareStep = workflow.split('      - name: Compare official Nusuk reference assets against live Wird at 390px')[1]?.split('      - name: Upload official Nusuk versus live Wird comparison evidence')[0] || '';
   assert.ok(nusukAuthStep.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") &&
@@ -502,7 +503,9 @@ test('unlisted branches receive no LIVE_DEMO credentials and cannot reach authen
 
   const workflowOnlySelector = lines.find(line => line.includes('workflow_only_batch=true')) || '';
   assert.ok(workflowOnlySelector.includes(branch), 'this security-only PR is explicitly routed to the minimal read-only workflow lane');
-  assert.ok(workflow.includes("'" + branch + "'].includes(process.env.PR_HEAD_REF)"),
+  const outcomeEvaluatorLine = lines.find(line => line.includes('const workflowOnlyBatch =')) || '';
+  const workflowOnlyArrayLine = lines.find(line => line.includes('].includes(process.env.PR_HEAD_REF)') && line.includes(branch)) || '';
+  assert.ok(outcomeEvaluatorLine && workflowOnlyArrayLine.includes(branch),
     'the outcome evaluator uses the same exact workflow-only branch classification');
   for (const key of ['VITE_ACADEMY_DEMO_MODE:', 'VITE_ACADEMY_DEMO_ACCESS:', 'VITE_ACADEMY_QUICK_ACCESS:']) {
     const fixtureLine = lines.find(line => line.includes(key) && line.includes('github.event.pull_request.head.ref')) || '';
@@ -510,3 +513,23 @@ test('unlisted branches receive no LIVE_DEMO credentials and cannot reach authen
   }
   assert.ok(!workflow.includes(unknownBranch), 'the arbitrary negative fixture is not whitelisted in the workflow');
 });
+
+
+test('natural error provenance instrumentation stays in the no-demo workflow-only lane',()=>{
+ const branch='fix/wird-14-28-natural-error-provenance-2026-12-28'
+ const lines=workflow.split('\n')
+ const workflowOnlySelector=lines.find(line=>line.includes('workflow_only_batch=true'))||''
+ assert.ok(workflowOnlySelector.includes(branch))
+ assert.ok(workflow.includes("'" + branch + "'].includes(process.env.PR_HEAD_REF)"))
+ const authApprovalLine=lines.find(line=>line.includes('[ "$PR_HEAD_REF" = "$WIRD_AUTH_READS_APPROVED_BRANCH" ]'))||''
+ assert.ok(authApprovalLine.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'this branch must never receive authenticated LIVE_DEMO credentials even if owner approval variables match')
+ const evaluatorStep=workflow.split('      - name: Evaluate independent live evidence outcomes')[1]?.split('      - name:')[0]||''
+ assert.ok(evaluatorStep.includes("steps.batch_mode.outputs.live_auth_approved == 'true' || steps.batch_mode.outputs.workflow_only_batch == 'true'"),'workflow-only public checks must be evaluated without authenticated credentials')
+ for(const key of ['VITE_ACADEMY_DEMO_MODE:','VITE_ACADEMY_DEMO_ACCESS:','VITE_ACADEMY_QUICK_ACCESS:']){
+  const line=lines.find(item=>item.includes(key)&&item.includes('github.event.pull_request.head.ref'))||''
+  assert.ok(!line.includes(branch),key+' must remain disabled for the evidence-only branch')
+ }
+ const writeGates=lines.filter(line=>line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:')||line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'))
+ assert.equal(writeGates.length,4)
+ assert.ok(writeGates.every(line=>line.includes(branch)))
+})
