@@ -44,3 +44,10 @@ Separate backend HTTP failure evidence from browser transport failures so only a
 - No LIVE_DEMO variables, production login, session creation, writes/deletes, data cleanup, migrations, schema/RLS/secrets, price changes, or owner-only actions.
 - Nusuk remains the ready UI/UX reference; existing Bottom Sheet geometry/scroll behavior, admin-managed dynamic pricing, static public landing, internal-only mascot motion, and designed dormant states remain unchanged.
 - Do not claim natural error evidence or promote #14/#28 from this instrumentation-only change.
+
+
+## Execution note — first CI attempt
+
+- The first CI attempt on the initial PR head failed in the newly added focused test because its import incorrectly pointed to a sibling file in `scripts/`; the helper correctly lives under `src/lib/`.
+- The exact failure was `ERR_MODULE_NOT_FOUND` for `apps/web/scripts/natural-live-error-evidence.mjs`; the focused suite had not executed. Existing tests preceding it passed.
+- Corrected the test import to `../src/lib/natural-live-error-evidence.mjs`. This is a test-path correction only; no assertion was weakened and no gate was skipped. The corrected final head must rerun all required checks from the beginning.
