@@ -1209,7 +1209,7 @@ export async function loadAcademyWorkspaceSnapshot():Promise<AcademyWorkspaceSna
  const learning=await q('learning_records','id,student_id,teacher_id,session_id,record_type,surah_from,ayah_from,surah_to,ayah_to,notes,homework,created_at,approval_status');
  const assessments=await q('recitation_assessments','id,learning_record_id,student_id,teacher_id,overall_score,memorization_score,tajweed_score,fluency_score,focus_score,strengths,improvement_notes,homework,created_at');
  const teacherReviews=await q('teacher_reviews','id,teacher_id,student_id,session_id,rating,comment,is_visible,created_at');
- const postponements=await q('postponement_requests','id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at');
+ const postponements=await q('postponement_requests','id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at').order('created_at',{ascending:false});
  const academy=await supabase.schema('quran_academy').from('academies').select('timezone').eq('id',config.academyId).single();
  for(const result of [directory,halaqat,enrollments,sessions,attendance,learning,assessments,teacherReviews,postponements,academy])if(result.error)throw new Error(result.error.message);
  const academyTimezone=String(academy.data?.timezone||'').trim()||DEFAULT_ACADEMY_TIMEZONE;
