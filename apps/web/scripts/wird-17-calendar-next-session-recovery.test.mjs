@@ -106,7 +106,7 @@ test('waiting states never expose forms, links, backend diagnostics, or fabricat
 test('the exact regression PR receives required preview QA without demo credentials or session IDs', () => {
   const branch = 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'
   const lines = workflow.split('\n')
-  const job = lines.find(line => line.startsWith('    if: (github.event_name'))
+  const job = lines.find(line => line.startsWith('    if: github.event_name'))
   const classifier = lines.find(line => line.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'))
   const previewMode = lines.find(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes(branch))
   const credentialLines = lines.filter(line => line.includes('LIVE_DEMO_') && line.includes('secrets.') && line.includes('pull_request') && !line.includes('LIVE_DEMO_MUSHAF_SESSION_ID'))
@@ -114,7 +114,9 @@ test('the exact regression PR receives required preview QA without demo credenti
   assert.ok(classifier, 'the PR must remain in the UI/UX-only lane')
   assert.ok(previewMode, 'visual checks must use the candidate preview fixture')
   assert.ok(credentialLines.length > 0 && credentialLines.every(line => line.includes("head.ref != '" + branch + "'")), 'no demo credential secret may be passed to this PR')
-  assert.ok(workflow.includes("head.ref == '" + branch + "' ? '' : (steps.live_session_id.outputs.session_id || secrets.LIVE_DEMO_MUSHAF_SESSION_ID)"), 'no Mushaf session ID may be passed to this PR')
+  const liveSessionStep = lines.findIndex(line => line.includes('id: live_session_id'))
+  assert.ok(liveSessionStep >= 0 && lines[liveSessionStep + 1]?.includes("steps.batch_mode.outputs.ui_ux_only != 'true'"), 'the authenticated session handoff must not run in the read-only UI/UX lane')
+  assert.ok(!lines.some(line => line.trimStart().startsWith('LIVE_DEMO_MUSHAF_SESSION_ID:')), 'no Mushaf session ID environment variable may be passed to this PR')
   assert.ok(!lines.some(line => line.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]; then wird17_18_readonly=true')), 'owner-authenticated schedule audit must not be enabled without owner sessions')
   assert.ok(workflow.includes("const previewOnlyBatch = uiUxOnly && process.env.EVENT_NAME === 'pull_request' && [ 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27', 'fix/wird-17-calendar-next-session-recovery-2026-12-27', '" + branch + "' ].includes(process.env.PR_HEAD_REF)"), 'the QA evaluator must accept only the explicit preview-only evidence lane')
   assert.ok(workflow.includes("process.env.PR_HEAD_REF === '" + branch + "'") || workflow.includes("'" + branch + "'].includes(process.env.PR_HEAD_REF)"), 'Nusuk comparison skip must be explicitly classified as not required')
