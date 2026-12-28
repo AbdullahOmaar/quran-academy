@@ -89,3 +89,20 @@ test('post-418 natural audit is read-only on the PR baseline and exact post-depl
  assert.match(script,/productionWrites:0/)
  assert.match(script,/productionDeletes:0/)
 })
+
+
+test('controlled WIRD-28 faults never masquerade as natural WIRD-14/28 evidence',()=>{
+ const mascotMatrix=readFileSync(new URL('./wird-28-live-mascot-state-matrix.mjs',import.meta.url),'utf8')
+ const map=readFileSync(new URL('../../../docs/evidence/wird-29-item-evidence-closeout-2026-12-23.md',import.meta.url),'utf8')
+ assert.match(mascotMatrix,/classification:'live-production-code-with-client-side-read-only-fault-injection; not natural backend data and not owner approval'/)
+ assert.match(mascotMatrix,/ledger\.injectedFault='controlled HTTP 503 for read-only academy_visible_people RPC'/)
+ assert.match(mascotMatrix,/synthetic qa backend fault; must not be shown to user/)
+ assert.match(mascotMatrix,/productionWrites:0,productionDeletes:0/)
+ assert.match(script,/classification:'natural_live_observation_no_response_interception'/)
+ assert.doesNotMatch(script,/route\.fulfill|route\.fetch|QA_ONLY_503|synthetic qa backend fault/)
+ assert.match(map,/20 مثبتة/)
+ assert.match(map,/7 جزئية/)
+ assert.match(map,/2 محجوبة/)
+ assert.match(map,/#14 remains PARTIAL|#14.*PARTIAL|14.*جزئي/i)
+ assert.match(map,/#28 remains PARTIAL|#28.*PARTIAL|28.*جزئي/i)
+})
