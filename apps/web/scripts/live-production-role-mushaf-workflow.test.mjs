@@ -636,6 +636,7 @@ test('every main-targeting PR runs live-production-qa while an unapproved branch
     "secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES == 'true'"
   ]) assert.ok(writeEnv.includes(required), 'production writes require exact owner approval: ' + required);
   assert.ok(workflow.includes('ui_ux_only=true'), 'the workflow starts in read-only mode');
+  assert.ok(writeEnv.includes("github.event.pull_request.head.ref != 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'"), 'the bootstrap PR is excluded from production writes even if approval inputs are accidentally set');
 
   const unknownBranch = 'qa/unlisted-negative-branch';
   const writeApproved = ({ branch, approvedBranch, approvalReference, secret }) =>
