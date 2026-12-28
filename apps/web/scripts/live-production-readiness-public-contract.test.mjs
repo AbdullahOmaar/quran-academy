@@ -32,6 +32,11 @@ test('public Home has no internal mascot or raw backend/runtime error and dynami
 
 test('the public readiness artifact explicitly records no authentication and zero production writes/deletes', () => {
   assert.ok(script.includes("authentication: 'none'"))
-  assert.ok(script.includes('productionWrites: 0'))
-  assert.ok(script.includes('productionDeletes: 0'))
+  assert.ok(script.includes('const productionMutations = []'))
+  assert.ok(script.includes('!\u005b\u0027GET\u0027, \u0027HEAD\u0027, \u0027OPTIONS\u0027\u005d.includes(request.method())'))
+  assert.ok(script.includes('if (productionMutations.length) throw new Error'))
+  assert.ok(script.includes('productionWrites: productionMutations.filter'))
+  assert.ok(script.includes('productionDeletes: productionMutations.filter'))
+  assert.ok(script.includes('supabaseMutations: productionMutations'))
+  assert.ok(workflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"), 'public quick-access inspection must never activate a role or sign in')
 })
