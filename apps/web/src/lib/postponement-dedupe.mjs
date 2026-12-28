@@ -1,18 +1,14 @@
 export function dedupePostponementRequests(rows) {
- const seen = new Set()
- return [...rows].sort((a,b) => {
-  const x = Date.parse(typeof a.createdAt === 'string' ? a.createdAt : '')
-  const y = Date.parse(typeof b.createdAt === 'string' ? b.createdAt : '')
-  return (Number.isNaN(x) ? 1 : 0) - (Number.isNaN(y) ? 1 : 0) || y - x
- }).filter(row => {
-  if (row.id && seen.has(row.id)) return false
-  if (row.id) seen.add(row.id)
-  const student = row.studentId?.trim() || row.student?.trim().toLowerCase()
-  const session = row.sessionId?.trim()
-  if (row.status === 'pending' && session && student) {
-   const key = session + ':' + student
-   if (seen.has(key)) return false
-   seen.add(key)
+ const ids = new Set(), pending = new Set()
+ return rows.slice().sort((a,b) => {
+  const x = Date.parse(a.createdAt?.trim?.() || ''), y = Date.parse(b.createdAt?.trim?.() || '')
+  return isNaN(x)-isNaN(y) || y-x
+ }).filter(r => {
+  const id = r.id?.trim()
+  if (id) { if (ids.has(id)) return false; ids.add(id) }
+  if (r.status === 'pending') {
+   const s = r.sessionId?.trim(), u = r.studentId?.trim() || r.student?.trim().toLowerCase()
+   if (s && u) { const k = s+':'+u; if (pending.has(k)) return false; pending.add(k) }
   }
   return true
  })
