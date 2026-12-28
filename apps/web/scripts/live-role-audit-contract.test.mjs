@@ -148,14 +148,14 @@ test('production demo lifecycle writes require explicit owner opt-in and reject 
     'the existing session row must never be patched or deleted by this proof');
   const writeApprovalLines = workflow.split('\n').filter(line => line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:') && line.includes('secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
   assert.equal(writeApprovalLines.length, 3, 'batch-mode detection, initial attempt and retry retain owner approval for eligible branches');
-  assert.ok(writeApprovalLines.every(line => line.includes("head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && line.includes("head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'")),
-    'all write-approval paths blank the secret for both read-only batches');
+  assert.ok(writeApprovalLines.every(line => line.includes("(github.event.pull_request.head.ref || github.ref_name) != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && line.includes("(github.event.pull_request.head.ref || github.ref_name) != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && line.includes("(github.event.pull_request.head.ref || github.ref_name) != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'")),
+    'all write-approval paths blank secrets for the prior read-only batches and this regression PR');
   const batchStart = workflow.indexOf('id: batch_mode');
   const batchEnd = workflow.indexOf('      - name:', batchStart);
   const batchMode = workflow.slice(batchStart, batchEnd);
   const batchWriteApproval = batchMode.split('\n').find(line => line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:') && line.includes('secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
-  assert.ok(batchWriteApproval?.includes("head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && batchWriteApproval.includes("head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'"),
-    'batch-mode detector must apply the same owner approval exclusions');
+  assert.ok(batchWriteApproval?.includes("(github.event.pull_request.head.ref || github.ref_name) != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && batchWriteApproval.includes("(github.event.pull_request.head.ref || github.ref_name) != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && batchWriteApproval.includes("(github.event.pull_request.head.ref || github.ref_name) != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'"),
+    'batch-mode detector must apply the same branch-specific read-only exclusions');
   assert.ok(batchMode.indexOf('ui_ux_only=true') < batchMode.indexOf('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'),
     'live QA must default to read-only before considering owner opt-in');
   assert.ok(batchMode.includes('ui_ux_only=false'), 'only explicit owner opt-in may enable live production writes');
@@ -343,8 +343,8 @@ test('post-deploy public verification never logs in or injects a demo session', 
   assert.ok(learningRoute.includes("demo_ui_only_BLOCKED_OWNER"), 'preview route audit does not claim authenticated production sessions');
   assert.ok(bottomNav.includes("VISUAL_DEMO_ONLY"), 'bottom-nav audit supports preview-only role fixtures');
   assert.ok(bottomNav.includes("demo_ui_only_BLOCKED_OWNER"), 'bottom-nav proof labels preview fixtures as owner-blocked authentication');
-  assert.ok(workflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}"),
-    'preview route audit verifies the candidate SHA, not the deployed base SHA');
+  assert.match(workflow,/CF_PAGES_COMMIT_SHA: \\$\\{\\{ github\\.event_name == 'pull_request' && \\(github\\.event\\.pull_request\\.head\\.sha \\|\\| github\\.sha\\) \\|\\| \\(github\\.event\\.workflow_run\\.head_sha \\|\\| github\\.sha\\) \\}\\}/,
+    'preview route audit verifies the candidate SHA, with a fail-closed event SHA fallback');
   assert.ok(workflow.includes("name: Audit student learning routes in candidate preview at 390px and 1440px (no live auth)"));
   assert.ok(workflow.includes("name: Prove 390px bottom-nav end-scroll clearance in candidate preview (no live auth)"));
 
