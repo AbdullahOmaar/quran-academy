@@ -1,18 +1,18 @@
 # PR body change-claim guard — post-#459 follow-up
 
-## Root-cause finding
-The repeated #459 `startup_failure` runs (including 52352194217 and 52355442998) had no created jobs and no downloadable job logs. The workflow file `.github/workflows/pr-body-change-claim.yml` was introduced by PR #459 itself. GitHub Actions does not execute a newly introduced pull_request_target workflow for the PR that first adds it; the workflow becomes registered on the base/default branch only after that PR is merged. GitHub's workflow metadata now reports this workflow as active, with creation after the failed #459 runs. This is a bootstrap/registration ordering issue, not evidence of a token-permission failure or a failing validator.
+## Startup failure investigation
+Runs 52352194217, 52355442998, 52355683769, and 52356676902 all ended `startup_failure` before any job was created. The jobs endpoint returned `total_count: 0`; the logs endpoint returned 404 because no job log exists. The workflow metadata is `active`, and run 52356676902 is explicitly associated with PR #460 targeting main. This rules out the earlier bootstrap-only explanation: registration on main was necessary but not sufficient.
 
-The root-cause resolution is operational: #459 merged at `db36a9c7585026a1902e4cdb3bca77656a867ebf`, making the workflow part of `main`. This follow-up PR is the first subsequent PR that can exercise it from the trusted base branch. The guard remains read-only (`contents: read`, `pull-requests: read`), checks out only the base SHA, and now runs executable contract tests before inspecting the live PR body and file patches.
+The available GitHub evidence does not expose a runner/service diagnostic for these no-job startup failures, so an internal GitHub Actions cause cannot honestly be named from the logs (there are no logs). To remove the special `pull_request_target` execution path rather than guess at hidden permissions, the guard now uses ordinary `pull_request` with only `contents: read` and `pull-requests: read`. It checks out only the trusted base SHA, never checks out or executes PR code, and does not receive write permissions or deployment secrets. The same-repository PR event is sufficient to read the event body and changed-file list. The next run on this PR is the required empirical confirmation; if it still has no jobs, record a GitHub Actions platform/runner startup blocker for the repository owner rather than claiming a code fix.
 
-## Regression evidence added
-- Missing change marker fails the validator process (exit 1).
-- False `comments-docs-only` claim against executable workflow diff fails (exit 1).
-- Truthful docs-only marker passes (exit 0).
-- Existing duplicate-marker, unsafe-path, missing-files, and claim/diff mismatch checks remain.
-- Preview eligibility tests exercise the actual shell `case` policy extracted from the production workflow: all nine approved lowercase prefixes pass; lookalike prefixes and case variants fail.
-- Production write tests prove every preview prefix and its uppercase/case variants remain denied even when exact allowlist, approval reference, and opt-in are supplied.
-- Fork/base/event guards remain required before the credential-bearing job; the preflight job has no permissions.
+## Regression coverage
+- The validator process rejects a body with no change marker (exit 1).
+- A false `comments-docs-only` claim against executable workflow diff fails (exit 1).
+- A truthful docs-only claim passes (exit 0).
+- Duplicate markers, unsafe paths, missing files, and class mismatches remain fail-closed.
+- The actual shell preview namespace case statement is tested: the nine exact lower-case prefixes pass; lookalike prefixes, case variants, and incomplete roots fail.
+- Production-write tests deny every preview prefix and uppercase variants even when exact allowlist, approval reference, and opt-in are supplied.
+- The contract tests run in the TypeScript build and in the PR body guard.
 
-## Boundaries and evidence status
-No production write/delete, no `LIVE_DEMO_*`, no landing-page or #200 changes. The evidence map remains **20 proven / 7 partial / 2 blocked**; Nusuk remains `not_signed_off`. Any owner-gated workflow checks that report `SKIPPED` remain skipped, not passed. This document records the guard repair and regression coverage only; it does not claim authenticated role, Mushaf, Bottom Sheet, or Nusuk parity evidence.
+## Evidence boundaries
+No production write/delete and no `LIVE_DEMO_*`. No landing-page or #200 changes. Evidence map remains **20 proven / 7 partial / 2 blocked**; Nusuk remains `not_signed_off`. Owner-gated `SKIPPED` checks remain skipped, not passed. This change does not claim authenticated roles, Mushaf, Bottom Sheet, or Nusuk parity proof.
