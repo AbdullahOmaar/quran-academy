@@ -767,7 +767,7 @@ jobs:
           const quickAccessRequired = process.env.PRODUCTION_QUICK_ACCESS_CAPTURE_REQUIRED === 'true';
           const workflowOnlyBatch = process.env.WORKFLOW_ONLY_BATCH === 'true' &&
             process.env.EVENT_NAME === 'pull_request' &&
-            ['chore/live-production-qa-any-main-pr-readonly-2026-12-28', 'docs/pr-414-442-final-audit-2026-12-28', 'test/wird-14-28-auth-gate-negative-2026-12-28', 'fix/wird-14-28-natural-error-provenance-2026-12-28', 'docs/wird-29-post448-live-reconcile-2026-12-28'].includes(process.env.PR_HEAD_REF);
+            ['chore/live-production-qa-any-main-pr-readonly-2026-12-28', 'docs/pr-414-442-final-audit-2026-12-28', 'test/wird-14-28-auth-gate-negative-2026-12-28', 'docs/wird-29-post448-live-reconcile-2026-12-28', 'fix/wird-14-28-natural-error-provenance-2026-12-28'].includes(process.env.PR_HEAD_REF);
           const workflowOnlyRequiredPass = workflowOnlyBatch &&
             process.env.UI_UX_ONLY === 'true' &&
             process.env.PRODUCTION_WRITE_OPT_IN === 'false' &&
