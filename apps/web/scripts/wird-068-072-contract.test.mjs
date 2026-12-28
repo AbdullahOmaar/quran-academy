@@ -6,16 +6,16 @@ import {readStyleSource} from './style-source.mjs';
 const read=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8');
 const app=read('../src/App.tsx')+'\n'+read('../src/lib/academy-model.ts');
 test('PWA manifest and install assets are present and branded',()=>{const manifest=JSON.parse(read('../public/manifest.webmanifest'));assert.equal(manifest.start_url,'/');assert.equal(manifest.display,'standalone');assert.ok(manifest.icons.some(icon=>icon.src==='/pwa-icon.svg'));assert.match(read('../public/pwa-icon.svg'),/viewBox="0 0 512 512"/)});
-test('service worker cache identity is tied to the exact release and old release caches are invalidated',()=>{
- const sw=read('../public/sw.js'),main=read('../src/main.tsx'),pwa=read('./pwa-offline-390.mjs');
+test('service worker cache identity is embedded in build bytes and old release caches are invalidated',()=>{
+ const sw=read('../public/sw.js'),main=read('../src/main.tsx'),vite=read('../vite.config.ts'),pwa=read('./pwa-offline-390.mjs');
  for(const p of ['/auth/','/rest/','/storage/','/functions/','/realtime/','/graphql/'])assert.ok(sw.includes(p));
  assert.ok(sw.includes("request.method!=='GET'")&&sw.includes("request.mode==='navigate'"));
  assert.ok(sw.includes("SHELL.includes(url.pathname)")&&sw.includes("url.pathname.startsWith('/assets/')"));
- assert.ok(sw.includes("searchParams.get('release')")&&sw.includes("CACHE_PREFIX='wird-shell-'+RELEASE"));
+ assert.ok(sw.includes("const BUILD_RELEASE='__WIRD_RELEASE__'")&&sw.includes("CACHE_PREFIX='wird-shell-'+RELEASE"));
  assert.ok(sw.includes("key.startsWith('wird-')")&&sw.includes('offline.html'));
- assert.ok(main.includes('meta[name="wird-build-commit"]')&&main.includes("updateViaCache:'none'"));
- assert.ok(main.includes("register(`/sw.js?release=${encodeURIComponent(release)}`"));
- assert.ok(pwa.includes('previous-release-shell')&&pwa.includes('upgradedKeys')&&pwa.includes('shellCache'));
+ assert.ok(main.includes("register('/sw.js'")&&main.includes("updateViaCache:'none'"));
+ assert.ok(vite.includes('writeBundle(outputOptions)')&&vite.includes('worker.replace(placeholder'));
+ assert.ok(pwa.includes('sw-next.js')&&pwa.includes('builtWorker.replace(currentReleaseLine')&&pwa.includes('upgradedKeys'));
 });
 test('offline state is explicit and makes no offline-write/sync promise',()=>{const offline=read('../public/offline.html');assert.match(offline,/لا يتم حفظ أو مزامنة أي كتابة دون اتصال/);assert.match(offline,/Offline writing and sync are not supported/)});
 test('release artifact is generated from deployment commit metadata',()=>{const script=read('./write-release.mjs');assert.match(script,/CF_PAGES_COMMIT_SHA/);assert.match(script,/GITHUB_SHA/);assert.match(script,/version\.json/)});
