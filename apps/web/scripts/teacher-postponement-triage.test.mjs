@@ -70,14 +70,14 @@ test('malformed postponement timestamps sort last without reversing stable ties'
 
 test('pending deduplication requires a known session and student identity',()=>{
  const rows=[
-  request({id:'same-person-old',sessionId:'session-1',studentId:'student-1',createdAt:'2026-12-20T10:00:00.000Z'}),
   request({id:'same-person-new',sessionId:'session-1',studentId:'student-1',createdAt:'2026-12-21T10:00:00.000Z'}),
+  request({id:'same-person-old',sessionId:'session-1',studentId:'student-1',createdAt:'2026-12-20T10:00:00.000Z'}),
   request({id:'blank-student-a',sessionId:'session-2',student:'',studentId:'',createdAt:'2026-12-21T09:00:00.000Z'}),
   request({id:'blank-student-b',sessionId:'session-2',student:'   ',studentId:'',createdAt:'2026-12-20T09:00:00.000Z'}),
   request({id:'missing-session-a',sessionId:'',studentId:'student-2'}),
   request({id:'missing-session-b',sessionId:'',studentId:'student-2'}),
-  request({id:'name-older',sessionId:'session-3',student:'مريم علي',studentId:'',createdAt:'2026-12-20T08:00:00.000Z'}),
   request({id:'name-newer',sessionId:'session-3',student:' مريم علي ',studentId:'',createdAt:'2026-12-21T08:00:00.000Z'}),
+  request({id:'name-older',sessionId:'session-3',student:'مريم علي',studentId:'',createdAt:'2026-12-20T08:00:00.000Z'}),
   request({id:'other-session',sessionId:'session-4',studentId:'student-1'})
  ]
  const before=JSON.stringify(rows)
