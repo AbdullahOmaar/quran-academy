@@ -30,3 +30,10 @@ No changes to the landing page, shared sheet CSS, workflow assertions, workflow 
 - The new PR body must contain exactly one truthful marker: `<!-- WIRD-PR-CHANGE-CLAIM: executable -->`.
 - All five required checks must be terminal SUCCESS on one unchanged exact PR head. The new PR body-change-claim guard must also run and pass; do not infer activation from file presence alone.
 - Keep PR Draft/Open and stop for Boss independent review. No Ready transition or self-merge.
+
+
+## Execution note — existing candidate-preview fixture mismatch
+
+The first PR #458 live-production-qa run verified the deployed base SHA and captured Home/Login at 390px and 1440px, but two unrelated candidate-preview visual steps failed before reaching their routes. Their logs show the scripts waited for .demo-access buttons while the candidate preview had VITE_ACADEMY_QUICK_ACCESS=false and VITE_ACADEMY_DEMO_MODE=false. The scripts are explicitly VISUAL_DEMO_ONLY=true; no production login or write was attempted.
+
+The app's existing quick-access path uses isolated local display accounts and only sets in-memory app role state; it does not call Supabase sign-in. The exact branch is now added only to the existing candidate-preview VITE_ACADEMY_DEMO_MODE and VITE_ACADEMY_QUICK_ACCESS expressions. No VITE_ACADEMY_DEMO_ACCESS, LIVE_DEMO_* credentials, production write allowlist, secrets, or production environment is enabled. A contract test asserts these exact boundaries. This restores the existing visual role fixtures rather than skipping or weakening the role checks.
