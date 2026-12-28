@@ -492,7 +492,7 @@ test('unlisted branches receive no LIVE_DEMO credentials and cannot reach authen
     compareStep.includes("steps.nusuk_theme_matrix.outcome == 'success'"));
   assert.doesNotMatch(publicAssetsStep, /LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD)/,
     'public reference-asset capture is separate and receives no role credentials');
-  assert.equal(authApproved && !true, false, 'unapproved branch cannot enter the authenticated comparison path');
+  const workflowOnlyBatch = (lines.find(line => line.includes('workflow_only_batch=true')) || '').includes(branch);\n  const nusukComparisonAllowed = authApproved && !workflowOnlyBatch;\n  assert.equal(nusukComparisonAllowed, false, 'unapproved workflow-only branch cannot enter the authenticated comparison path');
 
   const workflowOnlySelector = lines.find(line => line.includes('workflow_only_batch=true')) || '';
   assert.ok(workflowOnlySelector.includes(branch), 'this security-only PR is explicitly routed to the minimal read-only workflow lane');
