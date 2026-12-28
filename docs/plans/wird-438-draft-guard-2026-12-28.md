@@ -7,7 +7,7 @@ Implementation branch: `fix/wird-438-owner-draft-clearance-gate-2026-12-28`
 ## Inspection findings
 
 - The existing `.github/workflows/single-active-pr-draft-guard.yml` only converts a PR when another non-#200 PR is already open, or when the special #437/#439 condition applies. A lone non-draft PR can therefore pass, contrary to #438's acceptance.
-- The workflow uses `pull_request_target` and no checkout; prior runs `52212412576` and `52212938407` ended `startup_failure` with zero jobs. Those runs do not prove the workflow logic succeeded or failed.
+- The previous guard used `pull_request_target` and no checkout; runs `52212412576`, `52212938407`, `52229699882`, `52229815515`, and `52229955649` ended `startup_failure` with zero jobs. The logs provide no job-level cause, so they do not prove the workflow logic succeeded or failed. The replacement uses `workflow_run` on the trusted `TypeScript build` lifecycle, with no checkout and no execution of PR code.
 - The static contract `apps/web/scripts/single-active-pr-draft-guard.test.mjs` checks fork-safety but does not assert the required default-deny clearance gate or the current single-PR case.
 - The existing `wird-14-28-learning-state-closeout.test.mjs` is already in `npm run check` and covers learning loading/error/empty states, retry, Bottom Sheet preservation, and source-dependent student insight visibility. It is complete as a static contract; no duplicate test will be manufactured.
 - Remaining map evidence boundaries are retained: #06/#07 need genuine internal Nusuk references and owner review; #11 needs an approved non-production writable media target; #14/#28 need a naturally occurring backend error; #17/#18 need a designated real session and postponement request; #16 needs an authorized real session identity; #25 needs an owner permission decision. No fixture, synthetic error, demo credential, production write, or unsupported promotion will be used.
@@ -19,10 +19,10 @@ Make the #438 Draft guard default-deny for every main-targeting PR except #200 u
 ## Files
 
 1. `.github/workflows/single-active-pr-draft-guard.yml`
-   - On relevant PR lifecycle events, exclude #200.
+   - On the trusted `TypeScript build` workflow's `requested` and `completed` events for a main-targeting PR, exclude #200. This runs from the default-branch workflow definition and avoids the repeated zero-job `pull_request_target` startup failures.
    - Require an exact clearance marker in a PR authored by the repository owner, tied to completed audit #443, hardening #445, and live SHA `5f534fea6c49d01716521bce03418b2d692140a9`.
    - Otherwise convert any non-draft PR to Draft, even when it is the only open PR; any second open PR also forces Draft.
-   - Keep no checkout, no dependency installation, no production access, and least-privilege `pull-requests: write` / `issues: read`.
+   - Serialize events per PR without cancellation; keep no checkout, no dependency installation, no production access, and only `pull-requests: write` permission.
 2. `apps/web/scripts/single-active-pr-draft-guard.test.mjs`
    - Assert default-deny for a lone PR, #200 exclusion, owner-only clearance, exact marker, idempotence, single-active-PR rule, and no checkout or untrusted script execution.
 3. `docs/evidence/wird-438-draft-guard-acceptance-2026-12-28.md`
@@ -49,3 +49,7 @@ Make the #438 Draft guard default-deny for every main-targeting PR except #200 u
 The first exact-head build pair on head `3480afaa717ebf22941b32c56f6ef9a7fc953221` reached `npm run check` and both failed at the new Draft-guard contract assertion. The captured Node assertion showed the regex treated shell-variable `$` characters as regex end anchors, so the assertion failed even though the workflow contained the intended shell condition. This was a test-only contract defect; it did not reach or execute the workflow step and did not indicate an application build or production failure.
 
 The same-branch correction escapes literal shell-variable dollars in every affected regex. The workflow itself was additionally hardened to fetch current PR metadata/body via `gh api`, rather than interpolating untrusted PR body text into workflow environment variables. Re-run both builds and the full required check set on the new exact head; no assertion or safety gate is weakened.
+
+## Trigger reliability correction
+
+Repeated `pull_request_target` runs ended `startup_failure` before any job was created, including after the original implementation and on the new branch. There were no job logs to attribute this to the shell or the workflow logic. Rather than treating these as passes or repeatedly rerunning them, the trigger was moved to `workflow_run` for the trusted `TypeScript build` workflow, on both `requested` and `completed`. The guard therefore runs from the default-branch workflow definition, receives the associated PR metadata, and still performs only GitHub API reads plus the narrowly scoped Draft conversion. It does not checkout or execute PR code. The event contract is now explicitly covered by the focused test.
