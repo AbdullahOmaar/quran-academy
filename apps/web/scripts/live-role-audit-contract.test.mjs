@@ -365,7 +365,7 @@ test('post-deploy public verification never logs in or injects a demo session', 
   assert.equal(isProductionWriteAllowed({ eventName: 'pull_request', branch: 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27', allowlistedBranches: '', approvalReference: '', optInSecret: 'true' }), false,
     'the owner opt-in secret alone cannot bypass the exact production-write allowlist for a UI/UX-only branch');
   assert.ok(workflow.includes('if [ "$EVENT_NAME" = "pull_request" ] && [ "$LOCAL_PREVIEW_ALLOWED" = "true" ]; then') && workflow.includes('Every approved local-preview namespace is read-only.'), 'the candidate preview is explicitly classified as UI/UX-only by the shared preflight');
-    'the candidate preview is explicitly classified as UI/UX-only');
+
   const credentialLines = lines.filter(line => /^\s+LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/.test(line));
   assert.ok(credentialLines.length >= 6 && credentialLines.every(line => line.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") && /secrets\.LIVE_DEMO_/.test(line)),
     'every PR demo credential is withheld unless the exact owner-approved auth gate is true');
