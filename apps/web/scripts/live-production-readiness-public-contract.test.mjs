@@ -80,6 +80,8 @@ test('public price RPC failure and empty catalogues fail closed while repeated s
   assert.ok(priceProof.includes('const cards=await waitForPlans()'), 'successful loads must retain the current live admin-managed prices');
   assert.ok(priceProof.includes('const state=await waitForUnavailable()'), 'RPC failure and empty catalogue must render the designed unavailable state');
   assert.ok(priceProof.includes("kind==='rpc_failure'") && priceProof.includes("kind==='empty_catalogue'"), 'both failure and empty-source scenarios are explicitly exercised');
+  assert.ok(workflow.includes("VERIFY_PUBLIC_PLANS_EMPTY_SOURCE: 'true'"), 'empty-catalogue proof must run against the candidate preview, not deployed main');
+  assert.ok(priceProof.includes("process.env.VERIFY_PUBLIC_PLANS_EMPTY_SOURCE==='true'"), 'empty-source test is gated to candidate preview builds');
   assert.ok(priceProof.includes('staleCachedPrices=[80,150,240]') && priceProof.includes('staleCachedSarPrices=[25,45,80]') && priceProof.includes('staleCachedPricesNotRendered:true'), 'the negative assertion rejects the anomalous stale USD and SAR price snapshots');
   for (const viewport of ['capture(375,812', 'capture(390,844', 'capture(1440,900']) assert.ok(priceProof.includes(viewport), 'required viewport proof missing: ' + viewport);
   assert.ok(priceProof.includes('new Set(planFingerprints).size!==1'), 'the same admin catalogue must be returned at all three widths');
