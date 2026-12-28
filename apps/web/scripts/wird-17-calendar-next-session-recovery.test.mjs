@@ -85,8 +85,8 @@ test('the exact PR is read-only UI/UX classified for both PR and post-deploy run
 
 
 test('waiting states never expose forms, links, backend diagnostics, or fabricated sessions', async () => {
-  const waiting = await readFile(new URL('../src/ScheduleWaitingState.tsx', import.meta.url), 'utf8')
-  const utils = await readFile(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8')
+  const waiting = readFileSync(new URL('../src/ScheduleWaitingState.tsx', import.meta.url), 'utf8')
+  const utils = readFileSync(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8')
   assert.match(waiting, /if\(role!=='teacher'&&role!=='student'\)/)
   assert.match(waiting, /context==='postponement'\?'student-postponement'/)
   assert.match(waiting, /The postponement form is available only for a real scheduled class/)
