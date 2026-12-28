@@ -181,8 +181,10 @@ test('live postponement proof is owner-gated and idempotent across workflow retr
     'post-deploy public verification must not activate production mutation/demo scripts');
   assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'true'"),
     'only the unauthenticated local quick-access fixtures are allowed in the public evidence run');
-  assert.ok(filledDemoWorkflow.includes("realProductionAuthentication: \\'none\\'"),
-    'real authenticated production evidence must remain owner-blocked, not simulated');
+  assert.match(filledDemoWorkflow, /realProductionAuthentication:\\s*'none'/,
+    'real authenticated production evidence must remain unauthenticated');
+  assert.match(filledDemoWorkflow, /authenticatedRoleMatrix:\\s*'BLOCKED-OWNER'/,
+    'real authenticated role evidence must remain owner-blocked, not simulated');
 });
 
 test('workspace refresh uses the local Auth session instead of revalidating /user', () => {
