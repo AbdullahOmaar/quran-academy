@@ -773,7 +773,7 @@ jobs:
             process.env.LIVE_READINESS_OUTCOME === 'success' &&
             process.env.PR_PREVIEW_OUTCOME === 'success' &&
             process.env.PUBLIC_PLANS_OUTCOME === 'success' &&
-            process.env.PUBLIC_PLANS_CACHE_OUTCOME !== 'success' &&
+            process.env.PUBLIC_PLANS_CACHE_OUTCOME === 'not_run_by_owner_single_read_scope' &&
             process.env.WIRD14_28_NATURAL_REQUIRED === 'false' &&
             process.env.WIRD17_18_READINESS_REQUIRED === 'false';
           // This exact read-only PR skips live theme authentication; its dependent comparison is N/A, never PASS.
