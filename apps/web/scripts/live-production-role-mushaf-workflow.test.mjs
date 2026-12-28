@@ -800,3 +800,39 @@ test('the #454 retrospective evidence PR uses the workflow-only lane without rol
     line.includes("steps.batch_mode.outputs.live_auth_approved == 'true'")),
     'the retrospective PR must not receive LIVE_DEMO credentials');
 });
+
+
+test('workflow-only classification requires the exact owner marker and a workflow/evidence-only changed-file set', async () => {
+  const { isWorkflowOnlyPr, WORKFLOW_ONLY_MARKER } = await import('./workflow-only-pr-classifier.mjs');
+  const accepted = {
+    eventName: 'pull_request',
+    authorLogin: 'AbdullahOmaar',
+    repositoryOwner: 'AbdullahOmaar',
+    authorAssociation: 'OWNER',
+    body: 'PR scope\\n' + WORKFLOW_ONLY_MARKER + '\\nEvidence follows',
+    changedFiles: [
+      '.github/workflows/live-production-role-mushaf.yml',
+      'apps/web/scripts/live-production-role-mushaf-workflow.test.mjs',
+      'docs/evidence/workflow-only.md'
+    ]
+  };
+  assert.equal(WORKFLOW_ONLY_MARKER, '<!-- WIRD-WORKFLOW-ONLY: v1 -->');
+  assert.equal(isWorkflowOnlyPr(accepted), true, 'exact owner-marked workflow/evidence-only PR is eligible');
+  assert.equal(isWorkflowOnlyPr({ ...accepted, body: 'missing marker' }), false, 'missing marker denies');
+  assert.equal(isWorkflowOnlyPr({ ...accepted, authorLogin: 'contributor' }), false, 'non-owner author denies');
+  assert.equal(isWorkflowOnlyPr({ ...accepted, authorAssociation: 'MEMBER' }), false, 'non-OWNER association denies');
+  assert.equal(isWorkflowOnlyPr({ ...accepted, changedFiles: [] }), false, 'missing changed-file evidence denies');
+  assert.equal(isWorkflowOnlyPr({ ...accepted, changedFiles: ['apps/web/src/App.tsx'] }), false, 'application/UI source change denies');
+  assert.equal(isWorkflowOnlyPr({ ...accepted, changedFiles: ['apps/web/public/hero.svg'] }), false, 'public asset change denies');
+  assert.equal(isWorkflowOnlyPr({ ...accepted, changedFiles: ['supabase/migrations/001.sql'] }), false, 'migration change denies');
+  assert.equal(isWorkflowOnlyPr({ ...accepted, changedFiles: ['docs/evidence.md'] }), false, 'a docs-only PR without a workflow file is not workflow-only');
+  assert.equal(isWorkflowOnlyPr({ ...accepted, eventName: 'push' }), false, 'non-PR event denies');
+});
+
+
+test('workflow-only shell and outcome evaluator delegate to the same classifier rather than branch-name lists', () => {
+  assert.ok(workflow.includes('workflow-only-pr-classifier.mjs'), 'shell bootstrap must invoke the shared classifier');
+  assert.ok(workflow.includes('isWorkflowOnlyPr'), 'JavaScript outcome evaluator must import the same classifier');
+  assert.doesNotMatch(workflow, /workflow_only_batch=true[^\\n]*PR_HEAD_REF[^\\n]*\\|\\|/);
+  assert.ok(workflow.includes('WORKFLOW_ONLY_CONTEXT_B64'), 'both phases must receive the same serialized PR context');
+});
