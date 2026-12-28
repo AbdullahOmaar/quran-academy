@@ -113,4 +113,8 @@ test('the exact regression PR receives required preview QA without demo credenti
   assert.ok(credentialLines.length > 0 && credentialLines.every(line => line.includes("head.ref != '" + branch + "'")), 'no demo credential secret may be passed to this PR')
   assert.ok(workflow.includes("head.ref == '" + branch + "' ? '' : (steps.live_session_id.outputs.session_id || secrets.LIVE_DEMO_MUSHAF_SESSION_ID)"), 'no Mushaf session ID may be passed to this PR')
   assert.ok(!lines.some(line => line.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]; then wird17_18_readonly=true')), 'owner-authenticated schedule audit must not be enabled without owner sessions')
+  assert.ok(workflow.includes("const previewOnlyBatch = uiUxOnly && process.env.EVENT_NAME === 'pull_request' && [ 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27', 'fix/wird-17-calendar-next-session-recovery-2026-12-27', '" + branch + "' ].includes(process.env.PR_HEAD_REF)"), 'the QA evaluator must accept only the explicit preview-only evidence lane')
+  assert.ok(workflow.includes("process.env.PR_HEAD_REF === '" + branch + "'") || workflow.includes("'" + branch + "'].includes(process.env.PR_HEAD_REF)"), 'Nusuk comparison skip must be explicitly classified as not required')
+  const nusukStep = lines.findIndex(line => line.includes('id: nusuk_theme_matrix'))
+  assert.ok(lines.slice(nusukStep, nusukStep + 3).some(line => line.includes("github.event.pull_request.head.ref == '" + branch + "'")), 'Nusuk live auth must be skipped for this credential-free preview PR')
 })
