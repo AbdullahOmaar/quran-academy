@@ -118,7 +118,7 @@ async function capture(width,height,file){
  await page.setViewportSize({width,height});
  const repeatedLoads=[];
  for(let sample=1;sample<=3;sample++){
-  if(verifyStaleCache&&(sample>1||rpcTransport.blocked>0))blockPublicPlansRpc=true;
+  if(verifyStaleCache&&sample>1)blockPublicPlansRpc=true;
   await page.goto(origin+'/?plans-proof='+width+'-'+sample,{waitUntil:'domcontentloaded'});
   let state;
   if(verifyStaleCache&&blockPublicPlansRpc){
