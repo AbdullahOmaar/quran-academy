@@ -1,5 +1,5 @@
 name: Live public read-only readiness 390/1440
-# Post-deploy checks use public read-only routes plus isolated local quick-access fixtures; real authenticated production flows remain owner-blocked.
+# Post-deploy checks use public read-only routes only; quick-access activation and authenticated role routes remain owner-blocked.
 on:
   workflow_run:
     workflows: ["Deploy wirdacademy"]
@@ -40,7 +40,7 @@ jobs:
           # Mirror the explicit Cloudflare production build flags for exact asset parity.
           # This only reproduces the production build locally; it does not change Pages settings.
           VITE_ACADEMY_DEMO_MODE: 'true'
-          VITE_ACADEMY_DEMO_ACCESS: 'true'
+          VITE_ACADEMY_DEMO_ACCESS: 'false'
           VITE_ACADEMY_QUICK_ACCESS: 'true'
       - name: Verify deployed public homepage, public assessment Bottom Sheet and login at 390px
         run: node scripts/live-home-390.mjs
