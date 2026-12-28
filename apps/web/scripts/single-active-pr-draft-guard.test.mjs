@@ -5,22 +5,50 @@ import { readFileSync } from 'node:fs'
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const guard = read('../../../.github/workflows/single-active-pr-draft-guard.yml')
 const build = read('../../../.github/workflows/typescript-build.yml')
+const clearance = '<!-- WIRD-EVIDENCE-DEBT-CLEARED: audit=#443; hardening=#445; live=5f534fea6c49d01716521bce03418b2d692140a9 -->'
 
-test('single-active-PR guard handles fork PRs safely and keeps #437 Draft until ledger #439 is closed', () => {
+test('Draft guard runs for main PR lifecycle events and leaves deferred #200 untouched', () => {
   assert.match(guard, /pull_request_target:/)
   assert.match(guard, /types:\s*\[opened, reopened, ready_for_review, synchronize, edited\]/)
   assert.match(guard, /pull-requests:\s*write/)
   assert.match(guard, /issues:\s*read/)
-  assert.doesNotMatch(guard, /actions\/checkout|npm |node scripts\//)
   assert.match(guard, /base\.ref == 'main'/)
   assert.match(guard, /number != 200/)
-  assert.match(guard, /number != \$PR_NUMBER and \.number != 200/)
-  assert.match(guard, /issues\/439/)
-  assert.match(guard, /ledger_state/)
-  assert.match(guard, /\[ \"\$ledger_state\" != \"closed\" \]/)
+  assert.doesNotMatch(guard, /actions\/checkout|npm |node scripts\//)
+  assert.doesNotMatch(guard, /contents:\s*write|secrets:\s*write|deployments:\s*write/)
+})
+
+test('a lone non-draft PR remains default-deny without the exact owner clearance marker', () => {
+  assert.match(guard, /PR_DRAFT:/)
+  assert.match(guard, /PR_BODY:/)
+  assert.match(guard, /PR_AUTHOR_LOGIN:/)
+  assert.match(guard, /PR_AUTHOR_ASSOCIATION:/)
+  assert.match(guard, /\[ "$PR_AUTHOR_LOGIN" = "$REPOSITORY_OWNER" \]/)
+  assert.match(guard, /\[ "$PR_AUTHOR_ASSOCIATION" = "OWNER" \]/)
+  assert.match(guard, /grep -Fq "$CLEARANCE_MARKER"/)
+  assert.ok(guard.includes(clearance), 'clearance is tied to the completed audit, hardening PR and live SHA')
+  assert.match(guard, /if \[ "$owner_clearance" != "true" \] \|\| \[ "$other_open" -gt 0 \]/)
+  assert.match(guard, /if \[ "$must_be_draft" = "true" \] && \[ "$PR_DRAFT" != "true" \]/)
   assert.match(guard, /convertPullRequestToDraft/)
-  assert.match(guard, /WIRD-414-436-LEDGER-SETTLED/)
-  assert.doesNotMatch(guard, /head\.repo\.full_name == github\.repository/)
+  assert.match(guard, /already Draft; no mutation needed/)
+  assert.doesNotMatch(guard, /other_open.*-gt 0.*unsettled_437/)
+  assert.doesNotMatch(guard, /issues\/439|WIRD-414-436-LEDGER-SETTLED/)
+})
+
+test('owner clearance cannot bypass the one-active-PR rule and only the owner-authored PR can carry it', () => {
+  assert.match(guard, /PR_AUTHOR_LOGIN: \$\{\{ github\.event\.pull_request\.user\.login \}\}/)
+  assert.match(guard, /PR_AUTHOR_ASSOCIATION: \$\{\{ github\.event\.pull_request\.author_association \}\}/)
+  assert.match(guard, /REPOSITORY_OWNER: \$\{\{ github\.repository_owner \}\}/)
+  assert.match(guard, /\.number != \$PR_NUMBER and \.number != 200/)
+  assert.match(guard, /Owner clearance verified for PR/)
+  assert.match(guard, /another active PR exists/)
+})
+
+test('the guard does not execute PR code or use production/demo credentials', () => {
+  assert.doesNotMatch(guard, /actions\/checkout|npm |pnpm |node scripts\//)
+  assert.doesNotMatch(guard, /LIVE_DEMO_|SUPABASE_|CLOUDFLARE_API_TOKEN|wrangler deploy/)
+  assert.match(guard, /GH_TOKEN: \$\{\{ github\.token \}\}/)
+  assert.match(guard, /gh api graphql/)
 })
 
 test('the public assessment Bottom Sheet check runs on PR, branch push and main without legacy admin fixture variables', () => {
