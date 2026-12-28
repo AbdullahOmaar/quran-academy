@@ -680,34 +680,34 @@ test('every main-targeting PR runs live-production-qa while an unapproved branch
 
 test('unapproved branches fail closed before any LIVE_DEMO or authenticated Nusuk comparison step', () => {
   const lines = workflow.split(String.fromCharCode(10));
-  assert.ok(workflow.includes('LIVE_AUTH_APPROVED_BRANCH: ${{ vars.LIVE_DEMO_READONLY_APPROVED_BRANCH }}'));
-  assert.ok(workflow.includes('LIVE_AUTH_APPROVAL_REFERENCE: ${{ vars.LIVE_DEMO_READONLY_APPROVAL_REFERENCE }}'));
-  assert.ok(workflow.includes('live_auth_eligible=false'));
-  assert.ok(workflow.includes('[ "$RAW_EVENT_NAME" = "pull_request" ]'));
-  assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "$LIVE_AUTH_APPROVED_BRANCH" ]'));
-  assert.ok(workflow.includes('echo "live_auth_eligible=$live_auth_eligible" >> "$GITHUB_OUTPUT"'));
+  assert.ok(workflow.includes('WIRD_AUTH_READS_APPROVED_BRANCH: ${{ vars.WIRD_AUTH_READS_APPROVED_BRANCH }}'));
+  assert.ok(workflow.includes('WIRD_AUTH_READS_APPROVAL_REFERENCE: ${{ vars.WIRD_AUTH_READS_APPROVAL_REFERENCE }}'));
+  assert.ok(workflow.includes('WIRD_AUTH_READS_APPROVAL_TOKEN: ${{ secrets.WIRD_AUTH_READS_APPROVAL_TOKEN }}'));
+  assert.ok(workflow.includes('live_auth_approved=false'));
+  assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "$WIRD_AUTH_READS_APPROVED_BRANCH" ]'));
   const credentialLines = lines.filter(line => /LIVE_DEMO_(STUDENT|TEACHER|ADMIN)_(EMAIL|PASSWORD):/.test(line) && line.includes('secrets.'));
   assert.ok(credentialLines.length > 0);
-  assert.ok(credentialLines.every(line => line.includes('vars.LIVE_DEMO_READONLY_APPROVED_BRANCH') && line.includes('vars.LIVE_DEMO_READONLY_APPROVAL_REFERENCE')),
-    'role credentials require exact owner-approved read-only branch and reference');
+  assert.ok(credentialLines.every(line => line.includes('vars.WIRD_AUTH_READS_APPROVED_BRANCH') &&
+    line.includes('vars.WIRD_AUTH_READS_APPROVAL_REFERENCE') &&
+    line.includes("steps.batch_mode.outputs.live_auth_approved == 'true'")),
+    'role credentials require exact owner-approved read-only branch, reference and token');
   const stepStarts = lines.map((line,index)=>({line,index})).filter(x=>x.line.startsWith('      - name:'));
-  const guardedSensitive = stepStarts.filter((entry,i)=>{
+  const sensitive = stepStarts.filter((entry,i)=>{
     const end=stepStarts[i+1]?.index ?? lines.length;
-    const block=lines.slice(entry.index,end);
-    return block.some(line=>/LIVE_DEMO_(STUDENT|TEACHER|ADMIN)_(EMAIL|PASSWORD)|LIVE_DEMO_MUSHAF_SESSION_ID/.test(line));
+    return lines.slice(entry.index,end).some(line=>/LIVE_DEMO_(STUDENT|TEACHER|ADMIN)_(EMAIL|PASSWORD)|LIVE_DEMO_MUSHAF_SESSION_ID/.test(line));
   });
-  assert.ok(guardedSensitive.length > 0);
-  for (const entry of guardedSensitive) {
+  assert.ok(sensitive.length > 0);
+  for (const entry of sensitive) {
     const end=stepStarts.find(x=>x.index>entry.index)?.index ?? lines.length;
     const block=lines.slice(entry.index,end);
-    assert.ok(block.some(line=>line.includes("steps.batch_mode.outputs.live_auth_eligible == 'true'")),
+    assert.ok(block.some(line=>line.includes("steps.batch_mode.outputs.live_auth_approved == 'true'")),
       'sensitive step must be skipped unless exact read-only approval is present: '+entry.line.trim());
   }
   const nusukIndex=lines.findIndex(line=>line.includes('id: nusuk_theme_matrix'));
   assert.ok(nusukIndex>0);
-  assert.ok(lines[nusukIndex+1].includes("steps.batch_mode.outputs.live_auth_eligible == 'true'"),
+  assert.ok(lines[nusukIndex+1].includes("steps.batch_mode.outputs.live_auth_approved == 'true'"),
     'authenticated Nusuk comparison must require explicit owner approval');
-  const unknown = { branch: 'qa/unlisted-negative-branch', approvedBranch: '', approvalReference: '' };
-  const eligible = x => Boolean(x.approvedBranch && x.branch === x.approvedBranch && x.approvalReference);
+  const unknown = { branch: 'qa/unlisted-negative-branch', approvedBranch: '', approvalReference: '', approvalToken: '' };
+  const eligible = x => Boolean(x.approvedBranch && x.branch === x.approvedBranch && x.approvalReference && x.approvalToken === 'true');
   assert.equal(eligible(unknown), false);
 });
