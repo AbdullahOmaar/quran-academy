@@ -541,7 +541,7 @@ jobs:
       - name: Capture authenticated role/theme screenshots for official Nusuk comparison
         id: nusuk_theme_matrix
         # This learning-insights batch must not authenticate against production; Nusuk remains a reference only.
-        if: always() && steps.wait_live.outcome == 'success' && !(github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'fix/wird-14-learning-insights-source-truth-2026-12-27' || github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' || github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'))
+        if: always() && steps.wait_live.outcome == 'success' && !(github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'fix/wird-14-learning-insights-source-truth-2026-12-27' || github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' || github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27' || github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'))
         run: node scripts/live-nusuk-theme-matrix.mjs
         working-directory: apps/web
         env:
@@ -757,7 +757,7 @@ jobs:
           const uiUxOnly = process.env.UI_UX_ONLY === 'true';
           const quickAccessRequired = process.env.PRODUCTION_QUICK_ACCESS_CAPTURE_REQUIRED === 'true';
           // This exact read-only PR skips live theme authentication; its dependent comparison is N/A, never PASS.
-          const nusukComparisonNotRequired = uiUxOnly && process.env.EVENT_NAME === 'pull_request' && ['fix/wird-14-learning-insights-source-truth-2026-12-27', 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27', 'fix/wird-17-calendar-next-session-recovery-2026-12-27'].includes(process.env.PR_HEAD_REF) && process.env.NUSUK_THEME_MATRIX_OUTCOME === 'skipped' && process.env.NUSUK_OFFICIAL_LIVE_COMPARISON_OUTCOME === 'skipped';
+          const nusukComparisonNotRequired = uiUxOnly && process.env.EVENT_NAME === 'pull_request' && ['fix/wird-14-learning-insights-source-truth-2026-12-27', 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27', 'fix/wird-17-calendar-next-session-recovery-2026-12-27', 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'].includes(process.env.PR_HEAD_REF) && process.env.NUSUK_THEME_MATRIX_OUTCOME === 'skipped' && process.env.NUSUK_OFFICIAL_LIVE_COMPARISON_OUTCOME === 'skipped';
           import fs from 'node:fs';
           let mushafEvidence = null;
           let classIdempotencyEvidence = null;
@@ -813,7 +813,7 @@ jobs:
             naturalStateAudit.blockedMutations?.length === 0 && naturalStateAudit.runtimeErrors?.length === 0 && naturalStateAudit.rawBackendLeaks?.length === 0 &&
             Array.isArray(naturalStateAudit.stateDisposition) && ['loading','empty','error'].every(state => naturalStateAudit.stateDisposition.some(item => item.state === state && ['observed','not_observed'].includes(item.classification)))
           );
-          const previewOnlyBatch = uiUxOnly && process.env.EVENT_NAME === 'pull_request' && [ 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27', 'fix/wird-17-calendar-next-session-recovery-2026-12-27' ].includes(process.env.PR_HEAD_REF);
+          const previewOnlyBatch = uiUxOnly && process.env.EVENT_NAME === 'pull_request' && [ 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27', 'fix/wird-17-calendar-next-session-recovery-2026-12-27', 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28' ].includes(process.env.PR_HEAD_REF);
           const previewOrigin = process.env.CANDIDATE_PREVIEW_URL || '';
           const previewRoleProofValid = roleScreenEvidence?.status === 'passed' &&
             roleScreenEvidence?.authentication === 'BLOCKED-OWNER' &&
