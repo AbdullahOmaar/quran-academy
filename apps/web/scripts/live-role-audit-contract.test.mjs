@@ -56,11 +56,11 @@ test('live production checks require exact commit and fail-closed authenticated 
   assert.ok(filledDemoWorkflow.includes('LIVE_EXPECTED_COMMIT: ${{ github.event.workflow_run.head_sha }}'));
   const sharedAccountConcurrency = 'wird-live-production-qa-shared-accounts';
   assert.ok([filledDemoWorkflow, manualDemoWorkflow].every(source => source.includes(`group: ${sharedAccountConcurrency}`)), 'authenticated post-deploy workflows using shared demo identities must serialize globally');
-  assert.ok(workflow.includes(`'${sharedAccountConcurrency}'`) && workflow.includes("'wird-live-production-qa-readonly-regression'"),
-    'live QA preserves the shared-account lock for ordinary runs and uses a separate group for the two read-only regression PRs');
-  assert.ok(workflow.includes("cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28' || github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28') }}") &&
+  assert.ok(workflow.includes(`group: ${sharedAccountConcurrency}`),
+    'live QA preserves one global lock for ordinary and read-only runs using shared accounts');
+  assert.ok(workflow.includes('cancel-in-progress: false') &&
     filledDemoWorkflow.includes('cancel-in-progress: false') && manualDemoWorkflow.includes('cancel-in-progress: false'),
-    'only the read-only regression PRs supersede stale QA; authenticated shared-account workflows never cancel an in-flight write');
+    'live QA and authenticated shared-account workflows never cancel an in-flight journey');
   assert.ok(!osMushafWorkflow.includes('concurrency:'), 'static OS Mushaf build and contract checks must not occupy the shared live-account lock');
   const productionReadinessStart=workflow.indexOf('name: Wait for exact production commit and bundle, capture home and login');
   const productionReadinessEnd=workflow.indexOf('name: Syntax-check WIRD-22 read-only teacher availability probe');
