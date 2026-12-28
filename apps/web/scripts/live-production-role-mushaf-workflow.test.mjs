@@ -633,11 +633,8 @@ test('every main-targeting PR runs live-production-qa while an unapproved branch
   assert.doesNotMatch(triggerLine.split('#')[0], /head\.ref\s*==/,
     'the trigger must not depend on a head-branch allowlist');
   const concurrency = workflow.split(String.fromCharCode(10)).find(line => line.trimStart().startsWith('group:')) || '';
-  assert.ok(concurrency.includes("github.event.pull_request.head.ref == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'") &&
-    concurrency.includes("github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") &&
-    concurrency.includes("'wird-live-production-qa-readonly-regression'") &&
-    concurrency.includes("'wird-live-production-qa-shared-accounts'"),
-    'the two approved read-only regression PRs use an isolated QA concurrency group, without changing shared-account serialization for other branches');
+  assert.equal(concurrency.trim(), 'group: wird-live-production-qa-shared-accounts',
+    'all live QA runs must serialize while using shared owner-managed accounts');
   assert.ok(workflow.includes('WORKFLOW_ONLY_BATCH: ${{ steps.batch_mode.outputs.workflow_only_batch }}') &&
     workflow.includes('LIVE_READINESS_OUTCOME: ${{ steps.wait_live.outcome }}') &&
     workflow.includes('PRODUCTION_WRITE_OPT_IN: ${{ steps.batch_mode.outputs.production_write_opt_in }}') &&
@@ -656,9 +653,8 @@ test('every main-targeting PR runs live-production-qa while an unapproved branch
     line.includes("github.event.pull_request.head.ref != 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'")),
     'workflow-only bootstrap PR must not receive any LIVE_DEMO role credentials');
   const cancelPolicy = workflow.split(String.fromCharCode(10)).find(line => line.trimStart().startsWith('cancel-in-progress:')) || '';
-  assert.ok(cancelPolicy.includes("github.event.pull_request.head.ref == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'") &&
-    cancelPolicy.includes("github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'"),
-    'a newer head supersedes stale QA runs only for the two isolated read-only regression PRs');
+  assert.equal(cancelPolicy.trim(), 'cancel-in-progress: false',
+    'shared-account QA runs must not be cancelled while a role/browser journey is in progress');
 
   const writeEnv = workflow.split(String.fromCharCode(10)).find(line =>
     line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:')) || '';
