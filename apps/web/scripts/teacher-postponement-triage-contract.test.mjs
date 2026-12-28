@@ -14,6 +14,8 @@ test('teacher postponement inbox exposes accessible search, clear action and exp
 })
 
 test('the feature branch uses the existing read-only live role matrix without enabling owner write/session modes',()=>{
- assert.match(workflow,/feat\/wird-18-teacher-postponement-search-2026-12-27/)
+ const trigger=workflow.split('\\n').find(line=>line.startsWith('    if:'));
+ assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'")&&!trigger.includes('head.ref'),'the feature PR uses the generic main-targeting read-only live QA trigger');
+ assert.match(workflow,/ui_ux_only=true/)
  assert.match(workflow,/Audit every visible student, teacher and admin route at 390px and 1440px/)
 })
