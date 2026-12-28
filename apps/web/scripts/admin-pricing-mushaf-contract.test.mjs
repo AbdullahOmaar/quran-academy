@@ -199,8 +199,16 @@ test('live production QA authenticates every role audit and allows this follow-u
   const rolePreviewMode = roleSheets.split('\n').find(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes('github.event.pull_request.head.ref'));
   assert.ok(rolePreviewMode?.includes("head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && rolePreviewMode.includes("head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && rolePreviewMode.includes("&& 'true' || 'false'"), 'both read-only candidate previews use explicit demo-only visuals while production remains non-demo');
   for (const name of ['VITE_ACADEMY_DEMO_MODE', 'VITE_ACADEMY_DEMO_ACCESS', 'VITE_ACADEMY_QUICK_ACCESS']) {
-    const previewOnlyFlag = name + ": ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' || github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27') && 'true' || 'false' }}";
-    assert.ok(productionLiveWorkflow.includes(previewOnlyFlag), name + ' must enable local fixtures only in the two candidate PR previews');
+    const previewFlag = productionLiveWorkflow.split(String.fromCharCode(10)).find(line => line.trimStart().startsWith(name + ':')) || '';
+    for (const candidate of [
+      'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27',
+      'fix/wird-17-calendar-next-session-recovery-2026-12-27',
+      'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'
+    ]) assert.ok(previewFlag.includes(candidate), name + ' is restricted to the approved local candidate preview: ' + candidate);
+    assert.ok(previewFlag.includes("github.event_name == 'pull_request'") && previewFlag.includes("'true' || 'false'"),
+      name + ' is false outside an explicitly recognized candidate pull-request preview');
+    assert.ok(!previewFlag.includes('chore/live-production-qa-any-main-pr-readonly-2026-12-28'),
+      name + ' is never enabled for the workflow-only PR');
   }
   assert.match(productionLiveWorkflow,/fix\/live-plans-postdeploy-qa-2026-12-20/);
   assert.doesNotMatch(roleSheets,/VISUAL_DEMO_ONLY: \$\{\{ secrets\./);
@@ -362,7 +370,11 @@ test('public prices survive transient RPC failures using only a short-lived cach
 
 test('live production role and package checks run independently of the optional PR preview',()=>{
   assert.match(productionLiveWorkflow,/id: public_plans\n        if: always\(\) && steps\.wait_live\.outcome == 'success'/);
-  assert.match(productionLiveWorkflow,/id: pr_preview\n        if: always\(\) && steps\.wait_live\.outcome == 'success' && github\.event_name == 'pull_request'/);
+  const previewStep = productionLiveWorkflow.match(/id: pr_preview\\n([\\s\\S]*?)(?=\\n      - name:)/)?.[1] || '';
+  assert.ok(previewStep.includes("if: always() && steps.wait_live.outcome == 'success'") &&
+    previewStep.includes("github.event_name == 'pull_request'") && previewStep.includes("github.event_name == 'push'") &&
+    previewStep.includes("github.ref_name == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'"),
+    'the optional preview is limited to PRs or the exact #441 push run; deployed production checks remain independent');
   assert.match(productionLiveWorkflow,/id: public_plans_cache\n        if: always\(\) && steps\.wait_live\.outcome == 'success'/);
   assert.match(productionLiveWorkflow,/outcomes\.public_plans === 'success' && outcomes\.public_plans_cache === 'success'/);
   for (const id of ['roles_390','roles_1440','role_screen_matrix','role_bottom_sheet_matrix','nusuk_reference_assets','nusuk_theme_matrix','live_real_class']) {
@@ -447,5 +459,5 @@ test('admin plan price preview is live, safe for invalid currency, and remains i
  assert.match(adminSync,/client\.from\('plans'\)\.update\(row\)/);
  assert.match(adminSync,/client\.from\('plans'\)\.insert\(row\)/);
  const liveRoleWorkflow=readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml',import.meta.url),'utf8');
- assert.equal(liveRoleWorkflow.split('feat/wird-admin-pricing-bottom-sheets-2026-12-22').length-1,3,'PR branch is included in the UI-only read-only live QA allowlists');
+ assert.equal(liveRoleWorkflow.split('feat/wird-admin-pricing-bottom-sheets-2026-12-22').length-1,2,'legacy UI-only preview branch remains in the two batch-classification allowlists; generic PR triggering no longer needs a branch allowlist');
 });
