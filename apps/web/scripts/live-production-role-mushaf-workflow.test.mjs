@@ -740,7 +740,7 @@ test('WIRD-18 PR #452 remains read-only and cannot opt into production writes',(
  assert.ok(writeEnvs.length>=3&&writeEnvs.every(line=>line.includes("github.event.pull_request.head.ref != '"+branch+"'")),'all production-write environment paths must explicitly exclude #452');
  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'the runtime production-write guard must exclude #452');
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'#452 must be classified as UI/UX-only');
- assert.ok(lines.some(line=>line.includes('if [ "$PR_HEAD_REF" = "'+branch+'" ]')&&line.includes('wird17_18_readonly=true')),'#452 must use only the read-only WIRD-17/18 readiness probe');
+ assert.ok(lines.some(line=>line.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]')&&line.includes('wird17_18_readonly=true')),'#452 must use only the read-only WIRD-17/18 readiness probe');
  assert.ok(scheduleGate.includes("steps.batch_mode.outputs.ui_ux_only != 'true'"),'the real-class lifecycle writer must remain gated off for #452');
  assert.ok(workflow.includes('UI/UX review PR only: live screenshots and read-only role checks; no live class/session writes.'));
 });
