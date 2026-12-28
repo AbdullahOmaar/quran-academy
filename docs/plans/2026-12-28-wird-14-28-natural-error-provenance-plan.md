@@ -1,0 +1,45 @@
+# Plan — WIRD-14/28 natural backend-error provenance
+
+Date: 2026-12-28
+Base SHA: `826895b4458b826869197eed20f93364caeaf924`
+Branch: `fix/wird-14-28-natural-error-provenance-2026-12-28`
+
+## Inspection findings
+
+- `wird-14-28-natural-live-state-audit.mjs` currently computes `naturalErrorResponse` from either an HTTP response with status >= 400 or any failed request whose path begins with `/rest/v1/`.
+- A browser-level request failure (for example DNS, TLS, connection reset, or client network interruption) is not an HTTP response from the backend. Counting it as a backend response can overstate natural backend-error evidence for #14/#28.
+- The audit already records HTTP responses and request failures separately, restricts Supabase mutations, and preserves `productionWrites=0` / `productionDeletes=0`.
+- Existing evidence still shows #14/#28 PARTIAL: natural backend error was not observed. This change only makes future classification more exact; it cannot promote either map row.
+- #17/#18 remain PARTIAL pending real owner-designated sessions/requests. #06/#07/#11 and #438/#439 remain bounded owner inputs. #16/#25 remain BLOCKED. #200 remains deferred and untouched.
+
+## Goal
+
+Separate backend HTTP failure evidence from browser transport failures so only an actual failed HTTP response from a permitted read operation can support the natural-backend-failure flag.
+
+## Files and changes
+
+1. Add `apps/web/src/lib/natural-live-error-evidence.mjs`:
+   - Accept captured REST responses, request failures, and the exact read-only RPC allowlist.
+   - Count HTTP responses with status >= 400 only for GET reads or POSTs to the exact approved read-only RPC paths.
+   - Preserve transport failures as a separate diagnostic list; never count them as backend HTTP failures.
+   - Ignore disallowed POST/PUT/PATCH/DELETE evidence for backend-read classification.
+2. Add `apps/web/src/lib/natural-live-error-evidence.d.mts` if needed by TypeScript/JS declaration checks.
+3. Update `apps/web/scripts/wird-14-28-natural-live-state-audit.mjs` to use the helper and archive both evidence classes separately.
+4. Add `apps/web/scripts/natural-live-error-evidence.test.mjs` covering HTTP 4xx/5xx, successful responses, network failures, exact approved RPC POSTs, and disallowed write methods.
+5. Extend `apps/web/scripts/wird-14-28-natural-live-state-audit-contract.test.mjs` to require the separated fields and forbid the old transport-as-backend shortcut.
+6. Keep the canonical 29-item ledger unchanged at 20 PROVEN / 7 PARTIAL / 2 BLOCKED; do not record natural backend error as observed.
+
+## Validation and acceptance
+
+- Run focused Node tests for the helper and natural-live audit contract.
+- Run the full `npm run check` and configured build paths through CI.
+- Required PR checks must all finish SUCCESS on the same final head: validate, GitGuardian Security Checks, live-production-qa, build #1, build #2. SKIPPED is not PASS.
+- Document a PASS verdict against the exact final head before merging.
+- After merge, verify the exact merge SHA on main, delete the merged branch only after verifying the merge, allow Cloudflare's automatic deployment, verify `/version.json`, and inspect live 390/1440 evidence.
+
+## Guardrails
+
+- One branch / one PR; #200 untouched; no direct main pushes.
+- No LIVE_DEMO variables, production login, session creation, writes/deletes, data cleanup, migrations, schema/RLS/secrets, price changes, or owner-only actions.
+- Nusuk remains the ready UI/UX reference; existing Bottom Sheet geometry/scroll behavior, admin-managed dynamic pricing, static public landing, internal-only mascot motion, and designed dormant states remain unchanged.
+- Do not claim natural error evidence or promote #14/#28 from this instrumentation-only change.
