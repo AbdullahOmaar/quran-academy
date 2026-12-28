@@ -1,2 +1,1 @@
-const c=v=>v?.trim()
-export function dedupePostponementRequests(rows){const z=new Set;return rows.filter(r=>{const i=c(r.id),s=c(r.sessionId),u=c(r.studentId)||c(r.student).toLowerCase(),a=i&&'i'+i,b=r.status==='pending'&&s&&u&&'p'+s+'\0'+u;return !(a&&z.has(a)||b&&z.has(b))&&(!a||z.add(a))&&(!b||z.add(b))})}
+export function dedupePostponementRequests(rows){const v=new Set;return rows.filter(r=>{const i=r.id?.trim(),s=r.sessionId?.trim(),u=r.studentId?.trim()||r.student?.trim().toLowerCase(),a=i&&'i'+i,b=r.status==='pending'&&s&&u&&'p'+s+'\0'+u;return !(a&&v.has(a)||b&&v.has(b))&&(!a||v.add(a))&&(!b||v.add(b))})}
