@@ -51,9 +51,9 @@ test('every unapproved PR is fail-closed before authenticated LIVE_DEMO QA', () 
   const qaJobHeader = workflow.slice(qaJobStart, qaJobEnd)
   assert.ok(qaJobHeader.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'") && !qaJobHeader.includes('head.ref'), 'all main-targeting PRs trigger required live QA')
 
-  assert.match(workflow, /WIRD_AUTH_READS_APPROVED_BRANCH: \\$\\{\\{ vars\\.WIRD_AUTH_READS_APPROVED_BRANCH \\}\\}/)
-  assert.match(workflow, /WIRD_AUTH_READS_APPROVAL_REFERENCE: \\$\\{\\{ vars\\.WIRD_AUTH_READS_APPROVAL_REFERENCE \\}\\}/)
-  assert.match(workflow, /WIRD_AUTH_READS_APPROVAL_TOKEN: \\$\\{\\{ secrets\\.WIRD_AUTH_READS_APPROVAL_TOKEN \\}\\}/)
+  assert.ok(workflow.includes('WIRD_AUTH_READS_APPROVED_BRANCH: ${{ vars.WIRD_AUTH_READS_APPROVED_BRANCH }}'))
+  assert.ok(workflow.includes('WIRD_AUTH_READS_APPROVAL_REFERENCE: ${{ vars.WIRD_AUTH_READS_APPROVAL_REFERENCE }}'))
+  assert.ok(workflow.includes('WIRD_AUTH_READS_APPROVAL_TOKEN: ${{ secrets.WIRD_AUTH_READS_APPROVAL_TOKEN }}'))
   assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "$WIRD_AUTH_READS_APPROVED_BRANCH" ]') &&
     workflow.includes('[ -n "$WIRD_AUTH_READS_APPROVAL_REFERENCE" ]') &&
     workflow.includes('[ "$WIRD_AUTH_READS_APPROVAL_TOKEN" = "true" ]'),
