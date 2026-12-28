@@ -46,12 +46,14 @@ test('the existing lazy waiting state renders a safe title, saved date and time 
 
 test('the exact PR is read-only UI/UX classified for both PR and post-deploy runs', () => {
   const lines = workflow.split('\n')
-  const trigger = lines.find(line => line.startsWith('    if: (github.event_name'))
+  const qaJobStart = workflow.indexOf('live-production-qa:');
+  const qaJobEnd = workflow.indexOf('\n    runs-on:', qaJobStart);
+  const qaJobHeader = workflow.slice(qaJobStart, qaJobEnd)
   const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'))
   const prClassifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'))
   const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='))
   const mergedCaseIndex = lines.findIndex((line, index) => line.includes('case "$merged_pr_head_ref" in') && lines.slice(index, index + 8).some(candidate => candidate.includes(branch)) && lines.slice(index, index + 8).some(candidate => candidate.includes('ui_ux_only=true')))
-  assert.ok(trigger?.includes(branch), 'the exact branch must trigger required live QA')
+  assert.ok(qaJobHeader.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'") && !qaJobHeader.includes('head.ref =='), 'all main-targeting PRs trigger required live QA')
   assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'production-write opt-in must exclude this branch')
   assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'PR event must classify this branch UI/UX-only')
   assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'post-deploy resolver must identify this exact merged PR')

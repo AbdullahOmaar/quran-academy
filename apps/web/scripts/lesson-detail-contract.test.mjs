@@ -240,7 +240,7 @@ test('live class scheduling reports form validation and auth state instead of a 
 test('live production proof runs authenticated evidence against the deployed base before and after merge',()=>{
  assert.match(liveProofWorkflow,/pull_request:/);
  assert.match(liveProofWorkflow,/github\.event\.pull_request\.base\.sha/);
-  assert.ok(liveProofWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}"),'the public readiness probe must verify the deployed base SHA, not the un-deployed PR head');
+  assert.ok(liveProofWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || steps.main_sha.outputs.sha || github.event.workflow_run.head_sha }}"),'the public readiness probe must verify the deployed base SHA, not the un-deployed PR head');
  assert.match(liveProofWorkflow,/ref: \$\{\{ github\.event_name == 'pull_request'/);
  assert.match(liveProofWorkflow,/name: Build PR preview for candidate live role proofs/);
  assert.ok(liveProofWorkflow.includes('npm run preview -- --host 127.0.0.1 --port 4173 --strictPort'));
@@ -252,7 +252,10 @@ test('live production proof runs authenticated evidence against the deployed bas
   const productionReadiness=liveProofWorkflow.slice(productionReadinessStart,productionReadinessEnd);
   assert.doesNotMatch(productionReadiness,/LIVE_VISUAL_BASE_URL: \$\{\{/);
   assert.doesNotMatch(productionReadiness,/steps\.pr_preview\.outcome/,'the production baseline gate must not depend on the later PR preview');
-  assert.ok(liveProofWorkflow.includes('cancel-in-progress: false'));
+  assert.ok(liveProofWorkflow.includes("cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28' || github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28') }}") &&
+    liveProofWorkflow.includes("'wird-live-production-qa-readonly-regression'") &&
+    liveProofWorkflow.includes("'wird-live-production-qa-shared-accounts'"),
+    'shared-account workflows never cancel one another; only the two read-only regression PRs supersede stale QA runs in their isolated serialized group');
   assert.ok(liveProofWorkflow.includes('VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co'));
   assert.match(liveProofWorkflow,/id: public_plans_cache[\s\S]*?VITE_SUPABASE_PUBLISHABLE_KEY:/);
   const visualDemoLine=productionReadiness.split('\n').find(line=>line.includes('VISUAL_DEMO_ONLY:'));
@@ -261,7 +264,11 @@ test('live production proof runs authenticated evidence against the deployed bas
  assert.doesNotMatch(productionReadiness,/deferred_until_deploy|BLOCKED-OWNER/);
  for(const id of ['public_plans','roles_390','roles_1440','role_screen_matrix','nusuk_theme_matrix','role_bottom_sheet_matrix','live_real_class','live_class_retry','live_lesson_assessment','mushaf_sync'])assert.match(liveProofWorkflow,new RegExp('id: '+id));
   assert.ok(liveProofWorkflow.includes("if: always() && steps.wait_live.outcome == 'success'"));
-  assert.ok(liveProofWorkflow.includes("LIVE_DEMO_MUSHAF_SESSION_ID: ${{ steps.live_session_id.outputs.session_id || secrets.LIVE_DEMO_MUSHAF_SESSION_ID }}"));
+  assert.match(liveProofWorkflow,/id: live_session_id[\s\S]*?if:.*steps\.batch_mode\.outputs\.ui_ux_only != 'true'/,'read-only batches never create a downstream production Mushaf session ID');
+  assert.match(liveProofWorkflow,/id: live_lesson_assessment[\s\S]*?if:.*steps\.batch_mode\.outputs\.ui_ux_only != 'true'/,'read-only batches never run authenticated lesson writes');
+  assert.match(liveProofWorkflow,/id: mushaf_sync[\s\S]*?if:.*steps\.batch_mode\.outputs\.ui_ux_only != 'true'/,'read-only batches never run production Mushaf sync');
+  assert.ok(liveProofWorkflow.includes("github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'"),'the regression PR is explicitly excluded from write-capable credentials');
+  assert.ok(liveProofWorkflow.includes("github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28' && github.event.pull_request.head.ref != 'chore/live-production-qa-any-main-pr-readonly-2026-12-28' && 'true' || 'false'"),'both read-only regression PRs are explicitly excluded from production-write opt-in');
   assert.ok(liveProofWorkflow.includes("LIVE_REAL_CLASS_OUTCOME: ${{ steps.live_class_retry.outcome }}"));
   assert.match(liveProofWorkflow,/id: live_session_id[\s\S]*?if:.*steps\.live_real_class\.outcome == 'success'/);
   assert.match(liveProofWorkflow,/id: live_lesson_assessment[\s\S]*?if:.*steps\.live_session_id\.outcome == 'success'/);
@@ -488,7 +495,7 @@ test('WIRD-22 teacher availability proof is authenticated and strictly read-only
  const candidateWird22End=liveProofWorkflow.indexOf('name: Upload WIRD-22 candidate preview evidence',candidateWird22Index);
  const candidateWird22=liveProofWorkflow.slice(candidateWird22Index,candidateWird22End);
  assert.match(candidateWird22,/LIVE_VISUAL_BASE_URL: http:\/\/127\.0\.0\.1:4173/);
- assert.match(candidateWird22,/CF_PAGES_COMMIT_SHA: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/);
+  assert.match(candidateWird22,/CF_PAGES_COMMIT_SHA: \$\{\{ \(github\.event\.pull_request\.head\.sha \|\| github\.sha\) \}\}/);
  assert.match(candidateWird22,/LIVE_DEMO_TEACHER_EMAIL/);
  assert.match(candidateWird22,/teacher-availability-live-readonly\.mjs/);
  assert.ok(!availabilityProof.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
