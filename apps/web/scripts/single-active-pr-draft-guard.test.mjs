@@ -108,7 +108,7 @@ test('the post-449 audit branch enables only local quick-access demo capture, no
   const detectorStart = liveQa.indexOf('name: Detect the owner-approved UI/UX-only batch')
   const detectorEnd = liveQa.indexOf('name: Wait for exact production commit and bundle, capture home and login', detectorStart)
   const detector = liveQa.slice(detectorStart, detectorEnd)
-  assert.ok(detector.includes('if [ "$PR_HEAD_REF" = "qa/wird-post449-guard-live-readback-2026-12-28" ]; then wird_quick_access=true; fi'))
+  assert.ok(detector.includes('if [ "$EVENT_NAME" = "pull_request" ] && [ "$PR_HEAD_REF" = "qa/wird-post449-guard-live-readback-2026-12-28" ]; then wird_quick_access=true; fi'))
   const quickStart = liveQa.indexOf('name: Capture live production quick-access demo states at 390px')
   const quickEnd = liveQa.indexOf('name: Capture WIRD-17 live teacher waiting state via quick access', quickStart)
   const quickSteps = liveQa.slice(quickStart, quickEnd)
