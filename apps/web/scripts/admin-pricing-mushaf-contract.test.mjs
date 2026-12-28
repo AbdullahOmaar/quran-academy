@@ -211,7 +211,12 @@ test('live production QA authenticates every role audit and allows this follow-u
       !previewFlag.includes("(github.event.pull_request.head.ref || github.ref_name) == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'"),
       name + ' remains disabled for workflow-only PRs even though the workflow file is available to the push-preview context');
   }
-  assert.match(productionLiveWorkflow,/fix\/live-plans-postdeploy-qa-2026-12-20/);
+  const liveQaJobStart = productionLiveWorkflow.indexOf('live-production-qa:');
+  const liveQaJobEnd = productionLiveWorkflow.indexOf('\n    runs-on:', liveQaJobStart);
+  const liveQaJobHeader = productionLiveWorkflow.slice(liveQaJobStart, liveQaJobEnd);
+  assert.ok(liveQaJobHeader.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'") &&
+    !liveQaJobHeader.includes('head.ref =='),
+    'the live QA job trigger is generic for main-targeting PRs, not a legacy branch allowlist');
   assert.doesNotMatch(roleSheets,/VISUAL_DEMO_ONLY: \$\{\{ secrets\./);
   const liveStudentCredential = productionLiveWorkflow.split('\n').find(line => line.includes('LIVE_DEMO_STUDENT_EMAIL:') && line.includes('secrets.LIVE_DEMO_STUDENT_EMAIL'));
   assert.ok(liveStudentCredential?.includes("head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && liveStudentCredential.includes("head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && liveStudentCredential.endsWith("|| '' }}"), 'live production QA credentials remain unavailable to both read-only PRs');
@@ -377,7 +382,9 @@ test('live production role and package checks run independently of the optional 
   const sessionPinStep = productionLiveWorkflow.slice(sessionPinStart, sessionPinEnd);
   assert.ok(sessionPinStep.includes("if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.live_real_class.outcome == 'success'"),
     'a Mushaf session ID is created only after the deployed baseline and non-UI real-class lifecycle pass');
-  const previewStep = productionLiveWorkflow.match(/id: pr_preview\\n([\\s\\S]*?)(?=\\n      - name:)/)?.[1] || '';
+  const previewStepStart = productionLiveWorkflow.indexOf('id: pr_preview');
+  const previewStepEnd = productionLiveWorkflow.indexOf('\n      - name:', previewStepStart);
+  const previewStep = productionLiveWorkflow.slice(previewStepStart, previewStepEnd);
   assert.ok(previewStep.includes("if: always() && steps.wait_live.outcome == 'success'") &&
     previewStep.includes("github.event_name == 'pull_request'"),
     'the optional preview is limited to main-targeting PRs after the deployed production baseline passes');
