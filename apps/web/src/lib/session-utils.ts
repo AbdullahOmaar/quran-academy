@@ -33,20 +33,8 @@ export function academyTodayKey(timezone?:string){
  if(!timezone)return '';
  try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=(type:string)=>parts.find(item=>item.type===type)?.value||'';const value=part('year')+'-'+part('month')+'-'+part('day');return /^\d{4}-\d{2}-\d{2}$/.test(value)?value:''}catch{return ''}
 }
-export function dedupePostponementRequests(rows:PostponementRequest[]){
- const seen=new Set<string>()
- return [...rows].sort((a,b)=>{
-  const x=Date.parse(a.createdAt||''),y=Date.parse(b.createdAt||'')
-  return (isNaN(x)?1:0)-(isNaN(y)?1:0)||y-x
- }).filter(r=>{
-  if(r.id&&seen.has(r.id))return false
-  if(r.id)seen.add(r.id)
-  const student=r.studentId?.trim()||r.student.trim().toLowerCase()
-  const key=r.status==='pending'&&r.sessionId.trim()&&student&&r.sessionId.trim()+':'+student
-  if(key){if(seen.has(key))return false;seen.add(key)}
-  return true
- })
-}
+export { dedupePostponementRequests } from './postponement-dedupe.mjs'
+
 export function friendlyUiError(error:unknown,fallback:string){
  const message=error instanceof Error?error.message:String(error||'');
  if(/network|fetch|timeout|502|503|504|connection/i.test(message))return uiText('الاتصال بالأكاديمية غير متاح الآن. تحقق من الاتصال ثم أعد المحاولة.','The academy connection is temporarily unavailable. Check your connection and try again.');
