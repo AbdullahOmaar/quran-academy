@@ -240,7 +240,7 @@ test('live class scheduling reports form validation and auth state instead of a 
 test('live production proof runs authenticated evidence against the deployed base before and after merge',()=>{
  assert.match(liveProofWorkflow,/pull_request:/);
  assert.match(liveProofWorkflow,/github\.event\.pull_request\.base\.sha/);
-  assert.ok(liveProofWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}"),'the public readiness probe must verify the deployed base SHA, not the un-deployed PR head');
+  assert.ok(liveProofWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || steps.main_sha.outputs.sha || github.event.workflow_run.head_sha }}"),'the public readiness probe must verify the deployed base SHA, not the un-deployed PR head');
  assert.match(liveProofWorkflow,/ref: \$\{\{ github\.event_name == 'pull_request'/);
  assert.match(liveProofWorkflow,/name: Build PR preview for candidate live role proofs/);
  assert.ok(liveProofWorkflow.includes('npm run preview -- --host 127.0.0.1 --port 4173 --strictPort'));
