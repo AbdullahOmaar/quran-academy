@@ -398,10 +398,15 @@ test('post-deploy public verification never logs in or injects a demo session', 
   const workflowOnlySelector = lines.find(line => line.includes('workflow_only_batch=true')) || '';
   const securityOnlyBranch = 'test/wird-14-28-auth-gate-negative-2026-12-28';
   const provenanceBranch = 'fix/wird-14-28-natural-error-provenance-2026-12-28';
+  const finalWorkflowOnlyList = workflow.split('\n').find(line => line.includes("].includes(process.env.PR_HEAD_REF)")) || '';
   assert.ok(workflowOnlySelector.includes('docs/pr-414-442-final-audit-2026-12-28') &&
     workflowOnlySelector.includes(securityOnlyBranch) && workflowOnlySelector.includes(provenanceBranch) &&
-    workflow.includes("'docs/pr-414-442-final-audit-2026-12-28', '" + securityOnlyBranch + "', '" + provenanceBranch + "'].includes(process.env.PR_HEAD_REF)"),
-    'audit, security-only and evidence-instrumentation PRs are explicitly workflow-only in both batch selection and final evaluation');
+    workflowOnlySelector.includes('fix/wird-18-single-source-dedupe-write-allowlist-2026-12-28') &&
+    finalWorkflowOnlyList.includes("'docs/pr-414-442-final-audit-2026-12-28'") &&
+    finalWorkflowOnlyList.includes("'" + securityOnlyBranch + "'") &&
+    finalWorkflowOnlyList.includes("'" + provenanceBranch + "'") &&
+    finalWorkflowOnlyList.includes("'fix/wird-18-single-source-dedupe-write-allowlist-2026-12-28'"),
+    'audit, security-only, evidence-instrumentation and this dedupe/allowlist PR are explicitly workflow-only in both batch selection and final evaluation');
   const nusukAuthStep = workflow.split('      - name: Capture authenticated role/theme screenshots for official Nusuk comparison')[1]?.split('      - name: Upload Nusuk parity diagnostics')[0] || '';
   const nusukCompareStep = workflow.split('      - name: Compare official Nusuk reference assets against live Wird at 390px')[1]?.split('      - name: Upload official Nusuk versus live Wird comparison evidence')[0] || '';
   assert.ok(nusukAuthStep.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") &&
