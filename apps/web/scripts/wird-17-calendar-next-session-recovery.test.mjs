@@ -45,9 +45,9 @@ test('the existing lazy waiting state renders a safe title, saved date and time 
 })
 
 test('every unapproved PR is fail-closed before authenticated LIVE_DEMO QA', () => {
-  const lines = workflow.split('\\n')
+  const lines = workflow.split('\n')
   const qaJobStart = workflow.indexOf('live-production-qa:')
-  const qaJobEnd = workflow.indexOf('\\n    runs-on:', qaJobStart)
+  const qaJobEnd = workflow.indexOf('\n    runs-on:', qaJobStart)
   const qaJobHeader = workflow.slice(qaJobStart, qaJobEnd)
   assert.ok(qaJobHeader.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'") && !qaJobHeader.includes('head.ref'), 'all main-targeting PRs trigger required live QA')
 
