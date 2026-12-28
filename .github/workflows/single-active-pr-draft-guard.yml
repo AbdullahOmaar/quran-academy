@@ -1,13 +1,16 @@
 name: Enforce one active PR and owner-controlled evidence clearance
 on:
-  pull_request_target:
-    types: [opened, reopened, ready_for_review, synchronize, edited]
+  workflow_run:
+    workflows: ["TypeScript build"]
+    types: [requested, completed]
 permissions:
   pull-requests: write
-  issues: read
+concurrency:
+  group: wird-pr-draft-guard-${{ github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.id }}
+  cancel-in-progress: false
 jobs:
   keep-single-active-pr:
-    if: github.event.pull_request.base.ref == 'main' && github.event.pull_request.number != 200
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.pull_requests[0].base.ref == 'main' && github.event.workflow_run.pull_requests[0].number != 200
     runs-on: ubuntu-latest
     steps:
       - name: Keep unapproved or concurrent PRs in Draft
@@ -15,7 +18,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           REPOSITORY_OWNER: ${{ github.repository_owner }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
           CLEARANCE_MARKER: '<!-- WIRD-EVIDENCE-DEBT-CLEARED: audit=#443; hardening=#445; live=5f534fea6c49d01716521bce03418b2d692140a9 -->'
         run: |
           set -euo pipefail
@@ -39,7 +42,8 @@ jobs:
 
           # #200 is excluded at the job level. Any other open PR blocks a
           # second active PR, regardless of whether it carries clearance.
-          other_open="$(gh api "repos/$REPOSITORY/pulls?state=open&per_page=100"             --jq "[.[] | select(.number != $PR_NUMBER and .number != 200)] | length")"
+          other_open="$(gh api "repos/$REPOSITORY/pulls?state=open&per_page=100" \
+            --jq "[.[] | select(.number != $PR_NUMBER and .number != 200)] | length")"
 
           must_be_draft=false
           if [ "$owner_clearance" != "true" ] || [ "$other_open" -gt 0 ]; then
@@ -48,7 +52,9 @@ jobs:
 
           if [ "$must_be_draft" = "true" ] && [ "$pr_draft" != "true" ]; then
             node_id="$(gh api "$pr_api" --jq '.node_id')"
-            gh api graphql               -f query='mutation($pullRequestId: ID!) { convertPullRequestToDraft(input: {pullRequestId: $pullRequestId}) { pullRequest { isDraft } } }'               -F pullRequestId="$node_id"
+            gh api graphql \
+              -f query='mutation($pullRequestId: ID!) { convertPullRequestToDraft(input: {pullRequestId: $pullRequestId}) { pullRequest { isDraft } } }' \
+              -F pullRequestId="$node_id"
             echo "PR #$PR_NUMBER converted to Draft; owner clearance is absent or another active PR exists."
           elif [ "$must_be_draft" = "true" ]; then
             echo "PR #$PR_NUMBER is already Draft; no mutation needed."
