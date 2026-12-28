@@ -258,7 +258,7 @@ test('live production proof runs authenticated evidence against the deployed bas
   assert.ok(liveProofWorkflow.includes('VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co'));
   assert.match(liveProofWorkflow,/id: public_plans_cache[\s\S]*?VITE_SUPABASE_PUBLISHABLE_KEY:/);
   const visualDemoLine=productionReadiness.split('\n').find(line=>line.includes('VISUAL_DEMO_ONLY:'));
-  assert.ok(visualDemoLine?.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && visualDemoLine.includes("github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && visualDemoLine.includes("github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && visualDemoLine.includes("&& 'true' || 'false'"),'all credential-free candidate PRs use explicit UI/UX-only visual mode');
+  assert.ok(visualDemoLine?.includes("steps.batch_mode.outputs.live_auth_approved != 'true'") && visualDemoLine.includes("&& 'true' || 'false'"),'every PR without exact owner auth approval uses UI/UX-only visual mode');
   assert.doesNotMatch(productionReadiness,/LIVE_DEMO_ALLOW_PRODUCTION_WRITES:/,'the public readiness step must not opt into production writes');
  assert.doesNotMatch(productionReadiness,/deferred_until_deploy|BLOCKED-OWNER/);
  for(const id of ['public_plans','roles_390','roles_1440','role_screen_matrix','nusuk_theme_matrix','role_bottom_sheet_matrix','live_real_class','live_class_retry','live_lesson_assessment','mushaf_sync'])assert.match(liveProofWorkflow,new RegExp('id: '+id));
@@ -267,7 +267,9 @@ test('live production proof runs authenticated evidence against the deployed bas
   assert.match(liveProofWorkflow,/id: live_lesson_assessment[\s\S]*?if:.*steps\.batch_mode\.outputs\.ui_ux_only != 'true'/,'read-only batches never run authenticated lesson writes');
   assert.match(liveProofWorkflow,/id: mushaf_sync[\s\S]*?if:.*steps\.batch_mode\.outputs\.ui_ux_only != 'true'/,'read-only batches never run production Mushaf sync');
   assert.ok(liveProofWorkflow.includes("github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'"),'the regression PR is explicitly excluded from write-capable credentials');
-  assert.ok(liveProofWorkflow.includes("github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28' && github.event.pull_request.head.ref != 'chore/live-production-qa-any-main-pr-readonly-2026-12-28' && 'true' || 'false'"),'both read-only regression PRs are explicitly excluded from production-write opt-in');
+  const writeOptIn = liveProofWorkflow.split('\n').find(line => line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:') && line.includes('secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
+  assert.ok(writeOptIn?.includes("github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && writeOptIn.includes("github.event.pull_request.head.ref != 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'"),'both read-only regression PRs are explicitly excluded from production-write opt-in');
+  assert.ok(liveProofWorkflow.includes("steps.batch_mode.outputs.live_auth_approved == 'true' && secrets.LIVE_DEMO_STUDENT_EMAIL || ''") && liveProofWorkflow.includes('WIRD_AUTH_READS_APPROVED_BRANCH'),'demo credentials require a separate exact owner-approved read-only auth gate');
   assert.ok(liveProofWorkflow.includes("LIVE_REAL_CLASS_OUTCOME: ${{ steps.live_class_retry.outcome }}"));
   assert.match(liveProofWorkflow,/id: live_session_id[\s\S]*?if:.*steps\.live_real_class\.outcome == 'success'/);
   assert.match(liveProofWorkflow,/id: live_lesson_assessment[\s\S]*?if:.*steps\.live_session_id\.outcome == 'success'/);
