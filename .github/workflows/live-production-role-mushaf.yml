@@ -103,7 +103,6 @@ jobs:
           # denies all preview prefixes, even if owner variables accidentally include one.
           if [ "$EVENT_NAME" = "pull_request" ] && [ "$LOCAL_PREVIEW_ALLOWED" = "true" ]; then
             ui_ux_only=true
-          fi
           # EVIDENCE ROUTING: these exact selectors enable distinct proof suites, not
             # permissions. Keep each selector explicit; never infer proof scope from the
             # workflow-only marker or from the broad UI/UX read-only classification.
