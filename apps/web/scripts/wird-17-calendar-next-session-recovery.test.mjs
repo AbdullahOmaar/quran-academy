@@ -96,7 +96,7 @@ test('waiting states never expose forms, links, backend diagnostics, or fabricat
   assert.match(utils, /export function safeSessionText/)
   assert.match(app, /upcomingStudentSessions\.some\(s=>s\.status==='planned'\)\?<details className="form-disclosure"/)
   assert.match(app, /getUpcomingSessions\(sessions\)/)
-  assert.doesNotMatch(app, /createAcademySession|saveAcademySession|insert\(|update\(|delete\(/)
+  assert.doesNotMatch(calendar, /createAcademySession|saveAcademySession|insert\(|update\(|delete\(/)
 })
 
 
