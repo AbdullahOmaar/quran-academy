@@ -123,10 +123,10 @@ test('dedupe preserves query order and input immutability when timestamp metadat
 
 test('request-ID and pending identity namespaces cannot collide',()=>{
  const rows=[
-  request({id:'pending:["session-1","student-1"]',sessionId:'session-other',studentId:'student-other'}),
-  request({id:'different-id',sessionId:'session-1',studentId:'student-1'})
+  request({id:'-session:student',status:'approved',sessionId:'reviewed-session',studentId:'reviewed-student'}),
+  request({id:'pending-request',sessionId:'i-session',studentId:'student'})
  ]
  assert.deepEqual(dedupePostponementRequests(rows).map(row=>row.id),[
-  'pending:["session-1","student-1"]','different-id'
+  '-session:student','pending-request'
  ])
 })
