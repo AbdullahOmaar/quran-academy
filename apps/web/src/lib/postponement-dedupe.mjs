@@ -1,1 +1,1 @@
-export default rows=>{const seen={};return rows.filter(r=>{const id=r.id.trim(),s=r.sessionId.trim(),u=r.studentId?.trim()||r.student.trim().toLowerCase(),k=r.status[0]==='p'&&s&&u&&'p'+s+':'+u;return !(seen['i'+id]||k&&seen[k])&&(!id||(seen['i'+id]=1))&&(!k||(seen[k]=1))})}
+export default rows=>{const seen={};return rows.filter(r=>{const id=r.id.trim(),s=r.sessionId.trim(),u=r.studentId?.trim()||r.student.trim().toLowerCase(),k=r.status[0]==='p'&&s&&u&&'p'+s+':'+u;return seen['i'+id]||seen[k]?false:(seen['i'+id]=id,seen[k]=k,true)})}
