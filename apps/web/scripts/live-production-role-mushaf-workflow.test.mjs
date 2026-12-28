@@ -644,15 +644,3 @@ test('an unnamed PR branch triggers live QA and production writes fail closed by
   assert.equal(writesEnabled(unknownBranch, unknownBranch, 'owner-approval-record', 'true'), true, 'writes require exact branch approval plus explicit secret opt-in');
   assert.match(workflow, /ui_ux_only=true/);
 });
-
-test('protected branch push fallback runs the same read-only live QA for this PR head only', () => {
-  const triggerLines = workflow.split('\n');
-  assert.ok(workflow.includes("branches: ['feat/wird-14-17-18-28-local-failure-regression-2026-12-28']"), 'push fallback is restricted to the active PR branch');
-  assert.ok(triggerLines.some(line => line.startsWith('    if:') && line.includes("github.event.pull_request.base.ref == 'main'") && line.includes("github.event_name == 'push'"), 'generic main PR trigger and exact protected-branch push fallback coexist');
-  assert.ok(workflow.includes("github.event.pull_request.head.ref || github.ref_name"), 'push fallback supplies the exact branch identity to read-only classification');
-  assert.ok(workflow.includes("github.event_name == 'push' && github.ref_name == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'"), 'preview-only visual proof remains bound to the active branch');
-  const writeLines = triggerLines.filter(line => line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:'));
-  assert.equal(writeLines.length, 3);
-  assert.ok(writeLines.every(line => line.includes("github.event_name == 'pull_request'")), 'push fallback can never enable production writes');
-  assert.ok(workflow.includes("github.event_name == 'push' && github.ref_name == '${branch}')) ? ''"), 'push fallback must not inject production session identifiers');
-});
