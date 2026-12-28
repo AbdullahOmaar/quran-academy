@@ -33,10 +33,12 @@ export function academyTodayKey(timezone?:string){
  try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=(type:string)=>parts.find(item=>item.type===type)?.value||'';const value=part('year')+'-'+part('month')+'-'+part('day');return /^\d{4}-\d{2}-\d{2}$/.test(value)?value:''}catch{return ''}
 }
 export function dedupePostponementRequests<T extends {id:string;sessionId:string;student:string;studentId?:string;status:string;createdAt:string}>(rows:T[]):T[]{
- const ids=new Set<string>(),pairs=new Set<string>()
+ const seen=Object.create(null)
  return rows.slice().sort((a,b)=>{const x=Date.parse(a.createdAt),y=Date.parse(b.createdAt);return +isNaN(x)-+isNaN(y)||y-x}).filter(r=>{
   const id=r.id.trim(),s=r.sessionId.trim(),u=r.studentId?.trim()||r.student.trim().toLowerCase(),k=r.status==='pending'&&s&&u&&s+':'+u
-  return !(id&&ids.has(id)||k&&pairs.has(k))&&(!id||ids.add(id))&&(!k||pairs.add(k))
+  if(id&&seen['i'+id]||k&&seen['p'+k])return false
+  if(id)seen['i'+id]=1;if(k)seen['p'+k]=1
+  return true
  })
 }
 
