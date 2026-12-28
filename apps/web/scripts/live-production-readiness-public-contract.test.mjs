@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs'
 
 const script = readFileSync(new URL('./live-production-readiness.mjs', import.meta.url), 'utf8')
 const workflow = readFileSync(new URL('../../../.github/workflows/live-filled-demo-390.yml', import.meta.url), 'utf8')
+const publicSync = readFileSync(new URL('../src/lib/sync-public.ts', import.meta.url), 'utf8')
+const priceProof = readFileSync(new URL('./live-public-plans-390-1440.mjs', import.meta.url), 'utf8')
 
 test('post-deploy public verification pins the exact release and checks Home/Login at 390px and 1440px', () => {
   for (const marker of ["['/', '/login']", 'width: 390', 'width: 1440', 'CF_PAGES_COMMIT_SHA', '/version.json', 'deployedSha: deployed.deployedSha']) {
@@ -54,6 +56,20 @@ test('the public readiness artifact explicitly records no authentication and zer
   assert.ok(workflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"), 'public verification never activates a quick-access or demo session')
 })
 
+
+test('public price RPC failure fails closed and cannot reuse a stale browser price snapshot', () => {
+  const activeLoader = publicSync.slice(publicSync.indexOf('export async function loadAcademyPlans'), publicSync.indexOf('export async function loadAcademyPlans') + 3000);
+  assert.ok(activeLoader.includes('const result=await plansRpc(client)'), 'public monetary rows must use the current read-only catalogue RPC');
+  assert.ok(activeLoader.includes('if(result.error)throw new Error(result.error.message)'), 'RPC failure must propagate into the designed unavailable UI');
+  assert.ok(activeLoader.includes('data=result.data||[]'), 'successful public results alone supply public price rows');
+  assert.doesNotMatch(activeLoader, /localStorage|wird:public-plans|savedAt|cachedPlans|staleCache/, 'the public loader must not read or restore stale local price snapshots');
+  assert.ok(priceProof.includes('localStorage.setItem(\'wird:public-plans:v1:\'+id'), 'negative proof seeds deliberately stale prices only in the browser-local test fixture');
+  assert.ok(priceProof.includes('if(verifyStaleCache&&sample>1)blockPublicPlansRpc=true'), 'one bounded cold retry is proved before subsequent RPC outage samples');
+  assert.ok(priceProof.includes('state=await waitForPlans()') || priceProof.includes('const cards=await waitForPlans()'), 'a successful retry must retain the live admin-managed prices');
+  assert.ok(priceProof.includes('state=await waitForUnavailable()'), 'repeated RPC failure must render the designed unavailable state');
+  assert.ok(priceProof.includes('staleCachedPrices=[80,150,240]') && priceProof.includes('staleCachedPricesNotRendered:true'), 'the negative assertion explicitly rejects the anomalous stale prices');
+  assert.ok(priceProof.includes('productionWrites:0,productionDeletes:0,productionMutations:mutations'), 'the test records zero production writes and deletes');
+});
 
 test('production Home verifies the approved Arabic hero phrase at both live viewport widths', () => {
   assert.ok(script.includes('رحلتك مع القرآن تبدأ بوِرد'), 'live Home must assert the exact approved Arabic hero text');
