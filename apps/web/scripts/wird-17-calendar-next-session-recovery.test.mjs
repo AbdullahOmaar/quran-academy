@@ -126,10 +126,11 @@ test('waiting states never expose forms, links, backend diagnostics, or fabricat
 })
 
 
-test('workflow-only audit PR receives baseline and candidate-preview QA without auth', () => {
+test('workflow-only audit and security PRs receive baseline and candidate-preview QA without auth', () => {
+  const securityBranch = 'test/wird-14-28-auth-gate-negative-2026-12-28'
   assert.ok(workflow.includes("github.event.pull_request.head.ref == 'docs/pr-414-442-final-audit-2026-12-28'") ||
-    workflow.includes("'docs/pr-414-442-final-audit-2026-12-28'].includes(process.env.PR_HEAD_REF)"),
-    'the primary audit PR is explicitly recognized by the read-only workflow-only evaluator')
+    workflow.includes("'docs/pr-414-442-final-audit-2026-12-28', '" + securityBranch + "'].includes(process.env.PR_HEAD_REF)"),
+    'the audit and security-only PRs are explicitly recognized by the read-only workflow-only evaluator')
   assert.ok(workflow.includes("steps.batch_mode.outputs.workflow_only_batch != 'true'"),
     'workflow-only batches are excluded from authenticated and lifecycle steps')
 })
