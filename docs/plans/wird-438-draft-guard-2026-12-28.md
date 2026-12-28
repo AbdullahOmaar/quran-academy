@@ -67,3 +67,8 @@ The logs show \`VISUAL_DEMO_ONLY=true\`, no owner-approved auth credentials, and
 2. Add a focused contract assertion to \`apps/web/scripts/single-active-pr-draft-guard.test.mjs\` that the #446 branch is included in both preview-only allowlists and that no \`LIVE_DEMO_*\` credentials are introduced for it.
 3. Re-run \`npm run check\`, validate, both independent builds, GitGuardian, and live-production-qa on the new exact branch head. Inspect every failure from its logs; do not weaken assertions or count skipped auth evidence as PASS.
 4. Keep PR #446 Draft until all five required checks are SUCCESS on one exact head with a documented scoped PASS. No credentials, Supabase writes, demo sessions in production, schema/RLS/secrets, landing/pricing/mascot changes, or #200 changes.
+
+ 
+### Contract-test correction on intermediate head `362de3c3ab0c5fffca91971f0706263951efc382`
+
+The first test implementation for the preview allowlist split the workflow block using the literal two-character sequence `\\n` instead of splitting on newline characters. The assertion therefore could not find the `VITE_ACADEMY_DEMO_MODE` line and failed at test line 80. This was a test-harness string-escaping defect, separate from the workflow configuration mismatch. The same-branch test correction now uses `split('\\n')` in JavaScript source (newline delimiter), and direct source inspection confirms both branch-scoped env lines contain the exact PR-only condition. The latest branch head must be revalidated from scratch; the failed intermediate head is not eligible for merge.
