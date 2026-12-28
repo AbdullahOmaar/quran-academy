@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { isProductionWriteAllowed } from './production-write-allowlist.mjs'
+import { spawnSync } from 'node:child_process'
+import { isProductionWriteAllowed, LOCAL_PREVIEW_BRANCH_PREFIXES } from './production-write-allowlist.mjs'
 import './live-qa-classifier-audit.test.mjs'
 import './pr-body-change-claim.test.mjs'
 
@@ -667,7 +668,7 @@ test('every main-targeting PR runs live-production-qa while an unapproved branch
   assert.ok(workflow.includes('ui_ux_only=true'), 'the workflow starts in read-only mode');
   const unknownBranch = 'qa/unlisted-negative-branch';
   assert.equal(isProductionWriteAllowed({ eventName: 'pull_request', branch: unknownBranch, allowlistedBranches: '', approvalReference: '', optInSecret: '' }), false, 'an unlisted branch cannot enable writes');
-  assert.equal(isProductionWriteAllowed({ eventName: 'pull_request', branch: 'fix/owner-approved', allowlistedBranches: 'fix/owner-approved', approvalReference: 'OWNER-123', optInSecret: 'true' }), true, 'a positively allowlisted exact branch is accepted');
+  assert.equal(isProductionWriteAllowed({ eventName: 'pull_request', branch: 'ops-write/owner-approved', allowlistedBranches: 'ops-write/owner-approved', approvalReference: 'OWNER-123', optInSecret: 'true' }), true, 'a positively allowlisted exact branch is accepted');
   assert.equal(triggerLine.includes("github.event.pull_request.base.ref == 'main'"), true,
     'an unlisted branch targeting main still enters QA');
   assert.equal(isProductionWriteAllowed({ eventName: 'pull_request', branch: unknownBranch, allowlistedBranches: 'fix/owner-approved', approvalReference: 'OWNER-123', optInSecret: 'true' }), false,
@@ -714,35 +715,48 @@ test('unapproved branches fail closed before any LIVE_DEMO or authenticated Nusu
 });
 
 
-test('OS-223 PR candidate preview exposes isolated local display-only roles without production credentials',()=>{
- const branch='fix/os223-learning-loop-default-sheet-2026-12-28';
- const start=workflow.indexOf('name: Build PR preview for candidate live role proofs');
- const end=workflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview',start);
- const preview=workflow.slice(start,end);
- for(const key of ['VITE_ACADEMY_DEMO_MODE:','VITE_ACADEMY_QUICK_ACCESS:']){
-  const line=preview.split(String.fromCharCode(10)).find(value=>value.trimStart().startsWith(key));
-  assert.ok(line?.includes(branch),key+' is enabled only for this exact local candidate preview branch');
-  assert.ok(line.includes("github.event_name == 'pull_request'"));
- }
- const demoAccess=preview.split(String.fromCharCode(10)).find(value=>value.trimStart().startsWith('VITE_ACADEMY_DEMO_ACCESS:'))||'';
- assert.ok(!demoAccess.includes(branch),'the separate demo-access flag remains disabled; local preview uses only the existing demo-mode and quick-access fixture flags');
- assert.doesNotMatch(preview,/LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/);
- const writeEnv=workflow.split(String.fromCharCode(10)).filter(line=>/PRODUCTION_WRITE_(?:ALLOWED_BRANCHES|APPROVAL_REFERENCE|OPT_IN_SECRET):/.test(line)).join(String.fromCharCode(10));
- assert.ok(!writeEnv.includes(branch),'the preview branch is not pre-authorized for production writes');
-});
- 
-test('WIRD-11 PR candidate preview exposes local display-only role access without live demo credentials',()=>{
- const start=workflow.indexOf('name: Build PR preview for candidate live role proofs');
- const end=workflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview',start);
- const preview=workflow.slice(start,end);
- for(const key of ['VITE_ACADEMY_DEMO_MODE:','VITE_ACADEMY_QUICK_ACCESS:']){
-  const line=preview.split('\n').find(value=>value.trimStart().startsWith(key));
-  assert.ok(line?.includes('fix/wird-11-shared-profile-media-validation-2026-12-28'),key+' must allow only this PR preview branch');
-  assert.ok(line.includes("github.event_name == 'pull_request'"));
- }
- assert.doesNotMatch(preview,/LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/);
-});
+test('candidate preview uses the shared same-repository prefix gate and keeps demo-access locked', () => {
+  const start = workflow.indexOf('name: Build PR preview for candidate live role proofs')
+  const end = workflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview', start)
+  const preview = workflow.slice(start, end)
+  for (const key of ['VITE_ACADEMY_DEMO_MODE:', 'VITE_ACADEMY_QUICK_ACCESS:']) {
+    const line = preview.split(String.fromCharCode(10)).find(value => value.trimStart().startsWith(key)) || ''
+    assert.ok(line.includes("needs.preview-eligibility.outputs.local_preview == 'true'"), key + ' is enabled only after the common preflight')
+  }
+  const demoAccess = preview.split(String.fromCharCode(10)).find(value => value.trimStart().startsWith('VITE_ACADEMY_DEMO_ACCESS:')) || ''
+  assert.ok(demoAccess.includes("VITE_ACADEMY_DEMO_ACCESS: 'false'"), 'demo-access is explicitly false for every local preview')
+  assert.doesNotMatch(preview, /LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/)
+  const writeEnv = workflow.split(String.fromCharCode(10)).filter(line => /PRODUCTION_WRITE_(?:ALLOWED_BRANCHES|APPROVAL_REFERENCE|OPT_IN_SECRET):/.test(line)).join(String.fromCharCode(10))
+  assert.doesNotMatch(writeEnv, /qa\\/wird-preview-prefix-guard/, 'this preview branch is not added to the production write allowlist')
+})
 
+test('preview eligibility executes fail-closed before the credential-bearing live QA job', () => {
+  const start = workflow.indexOf('  preview-eligibility:')
+  const end = workflow.indexOf('  live-production-qa:', start)
+  assert.ok(start >= 0 && end > start, 'preflight is declared before live-production-qa')
+  const job = workflow.slice(start, end)
+  assert.ok(job.includes('permissions: {}'), 'preflight has no token permissions')
+  assert.doesNotMatch(job, /uses:|secrets\\.|GH_TOKEN|actions\\/checkout/, 'preflight does not checkout or access credentials')
+  assert.ok(workflow.includes('needs: preview-eligibility'), 'live QA cannot start unless preflight succeeds')
+  const lines = job.split(String.fromCharCode(10))
+  const runAt = lines.findIndex(line => line.trim() === 'run: |')
+  assert.ok(runAt >= 0, 'preflight contains an executable policy')
+  const script = lines.slice(runAt + 1).map(line => line.startsWith('          ') ? line.slice(10) : line.trimEnd()).join(String.fromCharCode(10))
+  const caseLine = script.split(String.fromCharCode(10)).find(line => line.trim().startsWith('qa/*|')) || ''
+  for (const prefix of LOCAL_PREVIEW_BRANCH_PREFIXES) assert.ok(caseLine.includes(prefix + '*'), 'preflight omits approved prefix ' + prefix)
+  assert.equal(caseLine.split('|').length, LOCAL_PREVIEW_BRANCH_PREFIXES.length, 'workflow and write-deny prefix sets stay aligned')
+  const run = (patch = {}) => spawnSync('bash', ['-c', script], { encoding: 'utf8', env: {
+    ...process.env, EVENT_NAME: 'pull_request', BASE_REF: 'main',
+    HEAD_REPOSITORY: 'AbdullahOmaar/quran-academy', BASE_REPOSITORY: 'AbdullahOmaar/quran-academy',
+    HEAD_REF: 'qa/example', GITHUB_OUTPUT: '/dev/null', ...patch
+  }})
+  assert.equal(run().status, 0, 'same-repository qa/ PR is eligible')
+  assert.equal(run({ HEAD_REF: 'fix/example' }).status, 0, 'same-repository fix/ PR is eligible')
+  assert.notEqual(run({ HEAD_REPOSITORY: 'attacker/quran-academy' }).status, 0, 'fork PR is rejected')
+  assert.notEqual(run({ HEAD_REF: 'release/example' }).status, 0, 'unapproved prefix is rejected')
+  assert.notEqual(run({ BASE_REF: 'develop' }).status, 0, 'non-main base is rejected')
+  assert.notEqual(run({ EVENT_NAME: 'push' }).status, 0, 'non-PR event is rejected')
+})
 
 test('WIRD-18 PR #452 remains read-only and cannot opt into production writes',()=>{
  const branch='fix/wird-18-postponement-identity-order-2026-12-28';
@@ -768,9 +782,10 @@ test('WIRD-18 PR #452 remains read-only and cannot opt into production writes',(
  const previewEnd=workflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview',previewStart);
  const preview=workflow.slice(previewStart,previewEnd);
  for(const key of ['VITE_ACADEMY_DEMO_MODE:','VITE_ACADEMY_QUICK_ACCESS:']){
-  const line=preview.split(String.fromCharCode(10)).find(value=>value.trimStart().startsWith(key));
-  assert.ok(line?.includes(branch),key+' must enable only the local candidate preview for #452');
+  const line=preview.split(String.fromCharCode(10)).find(value=>value.trimStart().startsWith(key))||'';
+  assert.ok(line.includes("needs.preview-eligibility.outputs.local_preview == 'true'"),key+' is enabled only after prefix preflight');
  }
+ assert.ok(preview.includes("VITE_ACADEMY_DEMO_ACCESS: 'false'"));
  assert.doesNotMatch(preview,/LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/,'local preview access must not receive live credentials');
  assert.ok(workflow.includes('UI/UX review PR only: live screenshots and read-only role checks; no live class/session writes.'));
 });
@@ -794,10 +809,14 @@ test('next dedupe/write-allowlist batch stays read-only without a workflow-only 
  assert.ok(!writeEnv.includes(branch),'the branch is not pre-authorized by the positive write allowlist');
  assert.equal(isProductionWriteAllowed({eventName:'pull_request',branch,allowlistedBranches:'',approvalReference:'',optInSecret:''}),false);
  assert.ok(workflow.includes("PRODUCTION_WRITE_OPT_IN: ${{ steps.batch_mode.outputs.production_write_opt_in }}"));
- for(const key of ['VITE_ACADEMY_DEMO_MODE:','VITE_ACADEMY_DEMO_ACCESS:','VITE_ACADEMY_QUICK_ACCESS:']){
-  const fixtureLine=lines.find(line=>line.includes(key)&&line.includes('github.event.pull_request.head.ref'))||'';
-  assert.ok(!fixtureLine.includes(branch),key+' must not enable local role login for this public-only verification PR');
+ const previewStart=workflow.indexOf('name: Build PR preview for candidate live role proofs');
+ const previewEnd=workflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview',previewStart);
+ const preview=workflow.slice(previewStart,previewEnd);
+ for(const key of ['VITE_ACADEMY_DEMO_MODE:','VITE_ACADEMY_QUICK_ACCESS:']){
+  const fixtureLine=preview.split(String.fromCharCode(10)).find(line=>line.trimStart().startsWith(key))||'';
+  assert.ok(fixtureLine.includes("needs.preview-eligibility.outputs.local_preview == 'true'"));
  }
+ assert.ok(preview.includes("VITE_ACADEMY_DEMO_ACCESS: 'false'"));
 });
 
 

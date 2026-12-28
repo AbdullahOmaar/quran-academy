@@ -1,22 +1,22 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { isProductionWriteAllowed } from './production-write-allowlist.mjs'
+import { isProductionWriteAllowed, LOCAL_PREVIEW_BRANCH_PREFIXES } from './production-write-allowlist.mjs'
 import { readFileSync } from 'node:fs'
 
 const workflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8')
 
 const approval = {
   eventName: 'pull_request',
-  branch: 'fix/owner-approved-maintenance',
-  allowlistedBranches: 'fix/owner-approved-maintenance',
+  branch: 'ops-write/owner-approved-maintenance',
+  allowlistedBranches: 'ops-write/owner-approved-maintenance',
   approvalReference: 'OWNER-CHANGE-123',
   optInSecret: 'true'
 }
 
 test('production write gate allows only the exact owner-allowlisted PR head', () => {
   assert.equal(isProductionWriteAllowed(approval), true)
-  assert.equal(isProductionWriteAllowed({ ...approval, branch: 'fix/owner-approved-maintenance-extra' }), false)
-  assert.equal(isProductionWriteAllowed({ ...approval, branch: 'fix/other-branch' }), false)
+  assert.equal(isProductionWriteAllowed({ ...approval, branch: 'ops-write/owner-approved-maintenance-extra' }), false)
+  assert.equal(isProductionWriteAllowed({ ...approval, branch: 'ops-write/other-branch' }), false)
 })
 
 test('production write gate rejects every non-PR event even when the branch is allowlisted', () => {
@@ -28,7 +28,7 @@ test('production write gate rejects every non-PR event even when the branch is a
 test('production write gate fails closed when any owner-controlled approval input is missing', () => {
   for (const patch of [
     { allowlistedBranches: '' },
-    { allowlistedBranches: 'fix/other-branch' },
+    { allowlistedBranches: 'ops-write/other-branch' },
     { approvalReference: '' },
     { approvalReference: '   ' },
     { optInSecret: '' },
@@ -42,10 +42,10 @@ test('production write gate fails closed when any owner-controlled approval inpu
 })
 
 test('production write allowlist parses comma and newline entries but never prefixes', () => {
-  const allowlistedBranches = 'fix/first, fix/second\nfix/third'
-  assert.equal(isProductionWriteAllowed({ ...approval, branch: 'fix/second', allowlistedBranches }), true)
-  assert.equal(isProductionWriteAllowed({ ...approval, branch: 'fix/sec', allowlistedBranches }), false)
-  assert.equal(isProductionWriteAllowed({ ...approval, branch: 'fix/second/child', allowlistedBranches }), false)
+  const allowlistedBranches = 'ops-write/first, ops-write/second\nops-write/third'
+  assert.equal(isProductionWriteAllowed({ ...approval, branch: 'ops-write/second', allowlistedBranches }), true)
+  assert.equal(isProductionWriteAllowed({ ...approval, branch: 'ops-write/sec', allowlistedBranches }), false)
+  assert.equal(isProductionWriteAllowed({ ...approval, branch: 'ops-write/second/child', allowlistedBranches }), false)
 })
 
 test('workflow has no branch-denylist override after the positive production write allowlist decision', () => {
@@ -58,4 +58,13 @@ test('workflow has no branch-denylist override after the positive production wri
 test('workflow passes the actual GitHub event to the write gate without push-to-PR remapping', () => {
   assert.match(workflow, /PRODUCTION_WRITE_EVENT_NAME: \$\{\{ github\.event_name \}\}/)
   assert.match(workflow, /eventName: process\.env\.PRODUCTION_WRITE_EVENT_NAME/)
+})
+
+
+test('every local preview prefix is denied production writes despite exact owner approval', () => {
+  for (const prefix of LOCAL_PREVIEW_BRANCH_PREFIXES) {
+    const branch = prefix + 'owner-approved-preview'
+    assert.equal(isProductionWriteAllowed({ ...approval, branch, allowlistedBranches: branch }), false,
+      'preview branches remain read-only even with exact allowlist, approval reference and opt-in: ' + prefix)
+  }
 })
