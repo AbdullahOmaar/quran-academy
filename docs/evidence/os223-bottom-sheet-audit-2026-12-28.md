@@ -39,3 +39,20 @@ Persistent login/recovery pages and the chat composer are not overlay-form candi
 - No assertion, permission, workflow, allowlist, or required check was weakened; no new CI workflow was introduced; no bundle budget was changed (210000 bytes remains the cap).
 - No `LIVE_DEMO_*`, production auth/session creation, production writes/deletes, Supabase mutations, pricing edits, landing-page changes, or #200 activity.
 - Evidence map remains 20 proven / 7 partial / 2 blocked; Nusuk remains `not_signed_off`. This audit does not promote either status.
+
+
+## Superseding source correction — baseline 553cf200 (2026-12-28)
+
+The earlier inventory above is superseded where it describes the group/class/plan editors as compliant sheets. Re-inspection at `553cf200b51f833825eb69d3eee6a94fee8b9189` found three dense-form overrides that bypass the shared control-count policy:
+
+| File / surface | Prior behavior | Corrected policy |
+|---|---|---|
+| `apps/web/src/App.tsx` — Create group | `data-os223-presentation="sheet"` plus `data-os223-force-sheet="true"` | Remove both overrides; shared policy classifies the dense form as a page |
+| `apps/web/src/App.tsx` — Create class | `data-os223-presentation="sheet"` plus `data-os223-force-sheet="true"` | Remove both overrides; shared policy classifies the dense form as a page |
+| `apps/web/src/PlansAdmin.tsx` — plan editor | Forced sheet despite its multi-field editor | Remove force-sheet; retain the editor disclosure as `plan-editor-page` and let the shared policy choose page |
+
+Short form sheets remain unchanged: closed by default, opened from below the persistent bottom bar, internally scrollable, with the navigation visible and hit-testable. The crowded full-page presentation may hide the mobile bar while active. The admin plan editor continues to use the authenticated admin save path and canonical plan records; no static prices are introduced.
+
+CI coverage is extended to 375×812 in the axe and role matrices and to the focused Bottom Sheet visual run, in addition to existing 390×844 and desktop coverage. This source correction does not itself assert CI success; exact-head CI is the acceptance gate. No production login, writes, deletes, or `LIVE_DEMO_*` activation is permitted.
+
+Evidence map remains 20 PROVEN / 7 PARTIAL / 2 BLOCKED. Nusuk parity remains `not_signed_off`.
