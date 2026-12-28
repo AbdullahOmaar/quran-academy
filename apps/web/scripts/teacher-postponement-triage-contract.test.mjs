@@ -20,8 +20,6 @@ test('the feature branch uses the existing read-only live role matrix without en
  assert.match(workflow,/Audit every visible student, teacher and admin route at 390px and 1440px/)
 })
 
-const component=readFileSync(new URL('../src/TeacherPostponementTriage.tsx',import.meta.url),'utf8')
-
 test('WIRD-18 teacher postponement triage remains display-only and exposes no decision or write action',()=>{
  assert.match(component,/filterAndPrioritizePostponements/)
  assert.doesNotMatch(component,/decideAcademyPostponementRequest|createAcademyPostponementRequest|\.rpc\(|\.insert\(|\.update\(|\.delete\(/)
