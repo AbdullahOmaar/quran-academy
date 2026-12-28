@@ -51,3 +51,10 @@ Separate backend HTTP failure evidence from browser transport failures so only a
 - The first CI attempt on the initial PR head failed in the newly added focused test because its import incorrectly pointed to a sibling file in `scripts/`; the helper correctly lives under `src/lib/`.
 - The exact failure was `ERR_MODULE_NOT_FOUND` for `apps/web/scripts/natural-live-error-evidence.mjs`; the focused suite had not executed. Existing tests preceding it passed.
 - Corrected the test import to `../src/lib/natural-live-error-evidence.mjs`. This is a test-path correction only; no assertion was weakened and no gate was skipped. The corrected final head must rerun all required checks from the beginning.
+
+
+## Execution note — write-gate contract update
+
+- The next full `npm run check` reached the existing live-role workflow contract and failed because it asserted an exact sequence of the previous read-only branch exclusions.
+- The workflow now explicitly adds this branch to the production-write deny list, so the exact-sequence assertion needed to include the new branch. Updated that expected sequence without removing or weakening the existing branch checks.
+- The focused evidence helper suite and audit-contract tests were already passed earlier in the same run before this downstream contract failure; the final head must rerun the full check and all five required gates.
