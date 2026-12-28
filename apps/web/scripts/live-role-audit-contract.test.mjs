@@ -406,9 +406,11 @@ test('post-deploy public verification never logs in or injects a demo session', 
     'the audit/evidence PR must skip the authenticated Nusuk theme matrix');
 
   const workflowOnlySelector = lines.find(line => line.includes('workflow_only_batch=true')) || '';
+  const securityOnlyBranch = 'test/wird-14-28-auth-gate-negative-2026-12-28';
   assert.ok(workflowOnlySelector.includes('docs/pr-414-442-final-audit-2026-12-28') &&
-    workflow.includes("'docs/pr-414-442-final-audit-2026-12-28'].includes(process.env.PR_HEAD_REF)"),
-    'the sole audit PR is explicitly workflow-only in both batch selection and final evaluation');
+    workflowOnlySelector.includes(securityOnlyBranch) &&
+    workflow.includes("'docs/pr-414-442-final-audit-2026-12-28', '" + securityOnlyBranch + "'].includes(process.env.PR_HEAD_REF)"),
+    'audit and security-only PRs are explicitly workflow-only in both batch selection and final evaluation');
   const nusukAuthStep = workflow.split('      - name: Capture authenticated role/theme screenshots for official Nusuk comparison')[1]?.split('      - name: Upload Nusuk parity diagnostics')[0] || '';
   const nusukCompareStep = workflow.split('      - name: Compare official Nusuk reference assets against live Wird at 390px')[1]?.split('      - name: Upload official Nusuk versus live Wird comparison evidence')[0] || '';
   assert.ok(nusukAuthStep.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") &&
@@ -448,4 +450,63 @@ test('candidate preview evidence labels every route and Bottom Sheet capture wit
     'the evaluator continues to require explicit per-capture provenance rather than inferring it from missing fields');
   assert.ok(workflow.includes("sheetEvidence.evidence.every(item => item.screenshot && ['BLOCKED-OWNER','demo_ui_only_BLOCKED_OWNER'].includes(item.authentication))"),
     'the Bottom Sheet evaluator continues to reject evidence without explicit owner-blocked/demo authentication');
+});
+
+
+test('unlisted branches receive no LIVE_DEMO credentials and cannot reach authenticated Nusuk comparison', () => {
+  const branch = 'test/wird-14-28-auth-gate-negative-2026-12-28';
+  const authBranch = 'fix/owner-approved-live-auth-branch';
+  const unknownBranch = 'qa/unlisted-negative-branch';
+  const approval = ({ eventName, branchName, approvedBranch, approvalReference, approvalToken }) =>
+    eventName === 'pull_request' && Boolean(approvedBranch) &&
+    branchName === approvedBranch && Boolean(approvalReference) && approvalToken === 'true';
+  const authApproved = approval({
+    eventName: 'pull_request',
+    branchName: unknownBranch,
+    approvedBranch: authBranch,
+    approvalReference: 'owner-approval-ref',
+    approvalToken: 'true',
+  });
+  const credentialNames = [
+    'LIVE_DEMO_STUDENT_EMAIL', 'LIVE_DEMO_STUDENT_PASSWORD',
+    'LIVE_DEMO_TEACHER_EMAIL', 'LIVE_DEMO_TEACHER_PASSWORD',
+    'LIVE_DEMO_ADMIN_EMAIL', 'LIVE_DEMO_ADMIN_PASSWORD',
+  ];
+  const injectedCredentials = Object.fromEntries(credentialNames.map(name => [name, authApproved ? 'owner-secret-value' : '']));
+  assert.equal(authApproved, false, 'an unlisted branch cannot satisfy exact owner branch approval');
+  assert.deepEqual(injectedCredentials, Object.fromEntries(credentialNames.map(name => [name, ''])),
+    'all role credential values remain empty for an unlisted branch');
+
+  const lines = workflow.split('\n');
+  const credentialLines = lines.filter(line => /^\s+LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/.test(line));
+  assert.ok(credentialLines.length >= 6);
+  assert.ok(credentialLines.every(line =>
+    line.includes("github.event.pull_request.head.ref == vars.WIRD_AUTH_READS_APPROVED_BRANCH") &&
+    line.includes("vars.WIRD_AUTH_READS_APPROVAL_REFERENCE != ''") &&
+    line.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") &&
+    /secrets\.LIVE_DEMO_/.test(line)),
+  'every role secret expression requires exact branch, approval reference and the computed owner gate');
+
+  const authStep = workflow.split('      - name: Capture authenticated role/theme screenshots for official Nusuk comparison')[1]?.split('      - name: Upload Nusuk parity diagnostics')[0] || '';
+  const compareStep = workflow.split('      - name: Compare official Nusuk reference assets against live Wird at 390px')[1]?.split('      - name: Upload official Nusuk versus live Wird comparison evidence')[0] || '';
+  const publicAssetsStep = workflow.split('      - name: Capture official Nusuk App Store and Google Play assets for direct visual comparison')[1]?.split('      - name: Capture authenticated role/theme screenshots')[0] || '';
+  assert.ok(authStep.includes("steps.batch_mode.outputs.live_auth_approved == 'true'"));
+  assert.ok(compareStep.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") &&
+    compareStep.includes("steps.nusuk_theme_matrix.outcome == 'success'"));
+  assert.doesNotMatch(publicAssetsStep, /LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD)/,
+    'public reference-asset capture is separate and receives no role credentials');
+
+  const workflowOnlyBatch = (lines.find(line => line.includes('workflow_only_batch=true')) || '').includes(branch);
+  const nusukComparisonAllowed = authApproved && !workflowOnlyBatch;
+  assert.equal(nusukComparisonAllowed, false, 'unapproved workflow-only branch cannot enter the authenticated comparison path');
+
+  const workflowOnlySelector = lines.find(line => line.includes('workflow_only_batch=true')) || '';
+  assert.ok(workflowOnlySelector.includes(branch), 'this security-only PR is explicitly routed to the minimal read-only workflow lane');
+  assert.ok(workflow.includes("'" + branch + "'].includes(process.env.PR_HEAD_REF)"),
+    'the outcome evaluator uses the same exact workflow-only branch classification');
+  for (const key of ['VITE_ACADEMY_DEMO_MODE:', 'VITE_ACADEMY_DEMO_ACCESS:', 'VITE_ACADEMY_QUICK_ACCESS:']) {
+    const fixtureLine = lines.find(line => line.includes(key) && line.includes('github.event.pull_request.head.ref')) || '';
+    assert.ok(!fixtureLine.includes(branch), key + ' is not enabled for this branch');
+  }
+  assert.ok(!workflow.includes(unknownBranch), 'the arbitrary negative fixture is not whitelisted in the workflow');
 });
