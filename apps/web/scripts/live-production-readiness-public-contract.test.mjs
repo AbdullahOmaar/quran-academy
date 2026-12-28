@@ -16,7 +16,7 @@ test('post-deploy login verifies the three role buttons at both viewports withou
   assert.ok(script.includes('visibility-only-no-auth-no-clicks'))
   assert.ok(script.includes('observedButtons !== 3'))
   assert.ok(script.includes('quickLabels'))
-  assert.doesNotMatch(script, /\\.demo-access|if \\(verifyQuickAccess\\)|sessionStorage\\.setItem|\.click\\(/)
+  assert.doesNotMatch(script, /\.demo-access|if \(verifyQuickAccess\)|sessionStorage\.setItem|\.click\(/)
   assert.ok(workflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"))
   assert.ok(workflow.includes("VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'true'"))
   assert.ok(workflow.includes("VERIFY_LIVE_PUBLIC_PLAN_PRICES: 'true'"))
