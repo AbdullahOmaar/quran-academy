@@ -1,4 +1,6 @@
-const CACHE_PREFIX='wird-shell-v2';
+const requestedRelease=new URL(self.location.href).searchParams.get('release')||'local';
+const RELEASE=/^[a-f0-9]{7,40}$/i.test(requestedRelease)?requestedRelease:'local';
+const CACHE_PREFIX='wird-shell-'+RELEASE;
 const SHELL_CACHE=CACHE_PREFIX+'-shell';
 const ASSET_CACHE=CACHE_PREFIX+'-assets';
 const SHELL=['/','/index.html','/offline.html','/manifest.webmanifest','/pwa-icon.svg'];
