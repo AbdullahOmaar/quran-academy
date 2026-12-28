@@ -725,7 +725,7 @@ jobs:
           LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && vars.WIRD_AUTH_READS_APPROVED_BRANCH != '' && github.event.pull_request.head.ref == vars.WIRD_AUTH_READS_APPROVED_BRANCH && vars.WIRD_AUTH_READS_APPROVAL_REFERENCE != '' && steps.batch_mode.outputs.live_auth_approved == 'true' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
           LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && vars.WIRD_AUTH_READS_APPROVED_BRANCH != '' && github.event.pull_request.head.ref == vars.WIRD_AUTH_READS_APPROVED_BRANCH && vars.WIRD_AUTH_READS_APPROVAL_REFERENCE != '' && steps.batch_mode.outputs.live_auth_approved == 'true' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
       - name: Evaluate independent live evidence outcomes
-        if: always() && steps.batch_mode.outputs.live_auth_approved == 'true'
+        if: always() && (steps.batch_mode.outputs.live_auth_approved == 'true' || steps.batch_mode.outputs.workflow_only_batch == 'true')
         env:
           EVENT_NAME: ${{ github.event_name == 'push' && 'pull_request' || github.event_name }}
           LIVE_AUTH_APPROVED: ${{ steps.batch_mode.outputs.live_auth_approved }}
