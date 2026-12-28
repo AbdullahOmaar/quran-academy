@@ -1,5 +1,5 @@
-const requestedRelease=new URL(self.location.href).searchParams.get('release')||'local';
-const RELEASE=/^[a-f0-9]{7,40}$/i.test(requestedRelease)?requestedRelease:'local';
+const BUILD_RELEASE='__WIRD_RELEASE__';
+const RELEASE=/^[a-f0-9]{7,40}$/i.test(BUILD_RELEASE)?BUILD_RELEASE:'local';
 const CACHE_PREFIX='wird-shell-'+RELEASE;
 const SHELL_CACHE=CACHE_PREFIX+'-shell';
 const ASSET_CACHE=CACHE_PREFIX+'-assets';
