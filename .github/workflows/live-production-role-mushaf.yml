@@ -179,7 +179,7 @@ jobs:
           NODE
         working-directory: apps/web
         env:
-          EXPECTED_DEPLOYED_SHA: ${{ github.event_name == 'push' && github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
+          EXPECTED_DEPLOYED_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha || github.sha }}
           EXPECTED_DEPLOYED_BUNDLE: ${{ steps.live_bundle.outputs.bundle }}
       - name: Syntax-check WIRD-22 read-only teacher availability probe
         if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.wird22_readonly == 'true'
