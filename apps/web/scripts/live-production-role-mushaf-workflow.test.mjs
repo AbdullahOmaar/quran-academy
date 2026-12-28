@@ -7,6 +7,7 @@ import './live-qa-classifier-audit.test.mjs'
 import './pr-body-change-claim.test.mjs'
 
 const workflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8')
+const buildWorkflow = readFileSync(new URL('../../../.github/workflows/typescript-build.yml', import.meta.url), 'utf8')
 const mascotMatrix = readFileSync(new URL('./wird-28-live-mascot-state-matrix.mjs', import.meta.url), 'utf8')
 const avatarMatrix = readFileSync(new URL('./live-role-screen-matrix.mjs', import.meta.url), 'utf8')
 const scheduleReadiness = readFileSync(new URL('./wird-17-18-schedule-readiness-live.mjs', import.meta.url), 'utf8')
@@ -46,6 +47,16 @@ test('pull-request production baseline does not require candidate-only quick-acc
   const candidateStart = workflow.indexOf('id: candidate_public_readiness', previewStart);
   const candidate = workflow.slice(candidateStart, workflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview', candidateStart));
   assert.ok(candidate.includes("VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'true'"), 'the actual candidate bundle must still prove all three buttons at both widths');
+});
+
+test('local quick-access fixture build keeps demo-access disabled and Auth unconfigured', () => {
+  const fixtureStart = buildWorkflow.indexOf('Build explicit demo fixture bundle for browser journeys');
+  const fixtureEnd = buildWorkflow.indexOf('Install Playwright for local visual verification', fixtureStart);
+  const fixture = buildWorkflow.slice(fixtureStart, fixtureEnd);
+  assert.ok(fixtureStart >= 0 && fixtureEnd > fixtureStart);
+  assert.ok(fixture.includes("VITE_ACADEMY_QUICK_ACCESS: 'true'"));
+  assert.ok(fixture.includes("VITE_ACADEMY_DEMO_ACCESS: 'false'"));
+  assert.doesNotMatch(fixture, /LIVE_DEMO_/);
 });
 
 test('candidate preview proves public Home/Login, three role buttons and stale-price fail-closed at both widths without demo access', () => {
