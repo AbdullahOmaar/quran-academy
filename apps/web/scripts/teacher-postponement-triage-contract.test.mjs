@@ -28,10 +28,9 @@ test('WIRD-18 teacher postponement triage remains display-only and exposes no de
 const sessionUtils=readFileSync(new URL('../src/lib/session-utils.ts',import.meta.url),'utf8')
 const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8')
 
-test('the shipped postponement path delegates to the same tested canonical dedupe implementation',()=>{
- assert.match(sessionUtils,/export \{ dedupePostponementRequests \} from '\.\/postponement-dedupe\.mjs'/)
- assert.doesNotMatch(sessionUtils,/export function dedupePostponementRequests/)
- assert.doesNotMatch(sessionUtils,/const ids=new Set\(\),pairs=new Set\(\)/)
+test('App and direct utility tests share the single shipped postponement dedupe implementation',()=>{
+ assert.match(sessionUtils,/export function dedupePostponementRequests/)
+ assert.doesNotMatch(sessionUtils,/postponement-dedupe\.mjs/)
  assert.match(app,/dedupePostponementRequests\(postponements\.filter\(r=>personReferenceMatches/)
  assert.match(app,/import \{[^}]*dedupePostponementRequests[^}]*\} from '\.\/lib\/session-utils'/s)
 })

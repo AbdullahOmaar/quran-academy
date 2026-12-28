@@ -66,3 +66,10 @@ Status: inspection and plan committed before implementation.
 - Add only this PR branch to those two local preview allowlists. The preview step is PR-local; assert that it receives no `LIVE_DEMO_STUDENT/TEACHER/ADMIN_EMAIL/PASSWORD` credentials. Keep `live_auth_approved=false`, `ui_ux_only=true`, and all production-write gates closed.
 - The earlier read-only live run confirmed `live_auth_approved=false`; the authenticated class lifecycle step was skipped. No production class/session was created or reused and no production write occurred.
 - Re-run the exact-head candidate 390/1440 checks after the fixture correction; do not treat the earlier failed preview as passing evidence.
+
+
+## Single-source implementation adjustment
+
+- The canonical `dedupePostponementRequests` implementation now lives directly in `session-utils.ts`, the shipped API used by App. Focused tests compile and execute that exact module implementation; the separate `.mjs` helper and declaration were removed so no second implementation or forwarding layer remains.
+- The implementation uses separate ID and pending-pair sets, preserves input order/immutability, and only deduplicates pending rows when both session and student identity are present. The allowlist contract tests now assert exact-match fail-closed authorization rather than the retired branch denylist.
+- No production write, demo credential, schema change, roadmap promotion, or #200 action is in scope.

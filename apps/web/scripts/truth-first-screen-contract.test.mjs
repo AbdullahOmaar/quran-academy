@@ -46,7 +46,7 @@ test('meeting states use understandable schedule and link copy', () => {
 });
 
 test('pending postponement requests are deduplicated before display and persistence', () => {
-  assert.match(app, /export \{ dedupePostponementRequests \} from '\.\/postponement-dedupe\.mjs'/);
+  assert.match(app, /export function dedupePostponementRequests/);
 
   assert.match(app, /const myPostponements=dedupePostponementRequests/);
   assert.match(app, /const uniquePostponements=dedupePostponementRequests/);
