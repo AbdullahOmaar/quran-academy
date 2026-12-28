@@ -252,7 +252,10 @@ test('post-414 live evidence outcome evaluator is valid JavaScript before Action
 
 test('WIRD-18 teacher metrics UI fix runs live QA in the read-only UI/UX-only lane', () => {
   const branch = 'fix/wird-18-teacher-dashboard-stats-dedup-2026-12-27';
-  assert.ok(liveWorkflow.includes("github.event.pull_request.head.ref == '" + branch + "'"), 'live-production-qa must run for the PR branch');
+  const qaJobStart = liveWorkflow.indexOf('live-production-qa:');
+  const qaJobEnd = liveWorkflow.indexOf('\n    runs-on:', qaJobStart);
+  const qaJobHeader = liveWorkflow.slice(qaJobStart, qaJobEnd);
+  assert.ok(qaJobHeader.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'") && !qaJobHeader.includes('head.ref =='), 'all main-targeting PRs receive live-production-qa through the generic trigger');
   assert.ok(liveWorkflow.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'production-write opt-in must not move this branch out of UI/UX-only mode');
   assert.ok(liveWorkflow.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'the workflow must explicitly classify this PR as read-only UI/UX-only');
 });
