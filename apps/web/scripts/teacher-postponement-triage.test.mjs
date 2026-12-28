@@ -1,7 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { filterAndPrioritizePostponements } from '../src/lib/teacher-postponement-triage.mjs'
 import { dedupePostponementRequests } from '../src/lib/postponement-dedupe.mjs'
+
+const workspaceSync=readFileSync(new URL('../src/lib/sync.tsx',import.meta.url),'utf8')
 
 const request=(overrides={})=>({
  id:'r1',sessionId:'s1',student:'أحمد محمد',sessionTitle:'حفظ سورة البقرة',
@@ -92,4 +95,8 @@ test('deduplication drops repeated non-empty request IDs but keeps independent i
   request({id:' ',sessionId:'session-c',student:'',studentId:'',createdAt:'invalid'})
  ]
  assert.deepEqual(dedupePostponementRequests(rows).map(row=>row.id),['same-id','',' '])
+})
+
+test('workspace snapshot orders postponements newest-first before display deduplication',()=>{
+ assert.ok(workspaceSync.includes("const postponements=await q('postponement_requests','id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at').order('created_at',{ascending:false});"))
 })
