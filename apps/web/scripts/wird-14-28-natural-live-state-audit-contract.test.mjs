@@ -45,7 +45,7 @@ test('post-414 natural audit is required on the PR baseline and exact post-deplo
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'))
  const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='))
  const naturalSelectors=lines.filter(line=>line.includes('wird14_28_natural=true'))
- assert.ok(trigger?.includes(branch))
+ assert.ok(trigger?.includes("github.event_name == 'pull_request'") && trigger.includes("github.event.pull_request.base.ref == 'main'") && !trigger.includes(branch), 'all main PRs trigger live QA without a branch allowlist');
  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'))
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'))
  assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'))
@@ -72,7 +72,7 @@ test('post-418 natural audit is read-only on the PR baseline and exact post-depl
  const groupedCaseIndex=lines.findIndex(line=>line.includes('case "$merged_pr_head_ref" in'))
  const postNatural=postNaturalIndex>groupedCaseIndex
  const requiredGate=lines.find(line=>line.includes('if [ "$merged_pr_head_ref" = "'+branch+'" ] && [ "$wird14_28_natural" != "true" ]')&&line.includes('Natural WIRD-14/WIRD-28 post-deploy audit was not enabled for the post-#418 batch'))
- assert.ok(trigger?.includes(branch),'exact branch must trigger the existing live workflow')
+ assert.ok(trigger?.includes("github.event_name == 'pull_request'") && trigger.includes("github.event.pull_request.base.ref == 'main'") && !trigger.includes(branch), 'all main PRs trigger live QA without a branch allowlist');
  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'exact branch must stay excluded from production writes')
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'exact branch must use the scoped read-only PR classifier')
  assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'),'exact merged PR must resolve from its merge SHA')
