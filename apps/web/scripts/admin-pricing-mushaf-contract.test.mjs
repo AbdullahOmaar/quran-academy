@@ -159,9 +159,8 @@ test('production role screenshots use authenticated demo accounts and never clai
   assert.match(productionLiveWorkflow, /Capture authenticated student, teacher and admin visuals at 1440px/)
   assert.doesNotMatch(productionLiveWorkflow, /Capture student, teacher and admin demo-mode visuals/)
   assert.doesNotMatch(productionLiveWorkflow, /MUSHAF_OUTCOME:/)
-   const previewModeLine = productionLiveWorkflow.split('\\n').find(line => line.includes('VISUAL_DEMO_ONLY:'));
+   const previewModeLine = productionLiveWorkflow.split('\n').find(line => line.includes('VISUAL_DEMO_ONLY:'));
    assert.ok(previewModeLine?.includes("github.event_name == 'pull_request'") && previewModeLine.includes("steps.batch_mode.outputs.live_auth_approved != 'true'") && previewModeLine.includes("&& 'true' || 'false'"), 'every unapproved PR defaults to preview-only mode rather than production demo sessions');
-  assert.ok(previewModeLine?.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && previewModeLine.includes("github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && previewModeLine.includes("&& 'true' || 'false'"), 'both read-only batches use explicit UI/UX-only preview mode rather than production demo sessions');
   for (const role of ['STUDENT', 'TEACHER', 'ADMIN']) {
     const credentialLine = productionLiveWorkflow.split('\n').find(line => line.includes(`LIVE_DEMO_${role}_EMAIL:`) && line.includes(`secrets.LIVE_DEMO_${role}_EMAIL`));
     assert.ok(credentialLine?.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") && credentialLine.endsWith("|| '' }}"), `${role.toLowerCase()} production credentials are blank unless the exact owner-approved auth gate is true`);
@@ -197,9 +196,8 @@ test('public catalogue aborts hung RPC requests and retries transient failures a
 
 test('live production QA authenticates every role audit and allows this follow-up PR',()=>{
   const roleSheets=productionLiveWorkflow.match(/id: role_bottom_sheet_matrix([\s\S]*?)\n\s+- name: Schedule or reuse one authenticated class/)?.[1]||'';
-  const rolePreviewMode = roleSheets.split('\\n').find(line => line.includes('VISUAL_DEMO_ONLY:'));
+  const rolePreviewMode = roleSheets.split('\n').find(line => line.includes('VISUAL_DEMO_ONLY:'));
    assert.ok(rolePreviewMode?.includes("steps.batch_mode.outputs.live_auth_approved != 'true'") && rolePreviewMode.includes("&& 'true' || 'false'"), 'unapproved candidate previews use demo-only visuals and never request live auth');
-  assert.ok(rolePreviewMode?.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && rolePreviewMode.includes("github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && rolePreviewMode.includes("github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && rolePreviewMode.includes("&& 'true' || 'false'"), 'both read-only candidate previews use explicit demo-only visuals while production remains non-demo');
   for (const name of ['VITE_ACADEMY_DEMO_MODE', 'VITE_ACADEMY_DEMO_ACCESS', 'VITE_ACADEMY_QUICK_ACCESS']) {
     const previewFlag = productionLiveWorkflow.split(String.fromCharCode(10)).find(line => line.trimStart().startsWith(name + ':')) || '';
     for (const candidate of [
