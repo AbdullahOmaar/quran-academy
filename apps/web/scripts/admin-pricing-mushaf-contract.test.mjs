@@ -147,6 +147,16 @@ test('public plans stay dynamic and the dense admin editor uses a dedicated full
 });
 
 
+test('live public Home proof repeats the same admin catalogue and rejects contaminated local price seeds at all required widths',()=>{
+ const proof=readFileSync(new URL('live-public-plans-390-1440.mjs',import.meta.url),'utf8');
+ assert.match(proof,/for\(let sample=1;sample<=3;sample\+\+\)/);
+ for(const width of ['375,812','390,844','1440,900'])assert.ok(proof.includes('capture('+width),'the live proof must exercise viewport '+width);
+ assert.ok(proof.includes("wird:public-plans:v1:")&&proof.includes('staleCachedPrices')&&proof.includes('staleCachedSarPrices'),'the proof contaminates browser-local USD and SAR snapshots');
+ assert.ok(proof.includes("heroText!=='رحلتك مع القرآن تبدأ بوِرد'"),'every repeated load and unavailable state pins the approved hero');
+ assert.ok(proof.includes("kind==='empty_catalogue'")&&proof.includes("kind==='rpc_failure'"),'both empty catalogue and failed RPC states are exercised');
+ assert.ok(proof.includes('new Set(planFingerprints).size!==1'),'the catalogue must remain identical across widths');
+});
+
 test('anonymous visitors can execute only the public active-plans RPC, not read the plans table',()=>{
  const migration=readFileSync(new URL('../../../supabase/migrations/20261218013804_public_academy_plans_anon_schema_access.sql',import.meta.url),'utf8');
  const schema=readFileSync(new URL('../../../supabase/schema.sql',import.meta.url),'utf8');
