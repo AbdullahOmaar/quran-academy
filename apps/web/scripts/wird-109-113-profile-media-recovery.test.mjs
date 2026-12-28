@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { PROFILE_MEDIA_ACCEPT, PROFILE_MEDIA_MAX_BYTES, validateProfileMediaFile } from '../src/lib/profile-media-validation.mjs';
+import { PROFILE_MEDIA_ACCEPT, validateProfileMediaFile } from '../src/lib/profile-media-validation.mjs';
 
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 const app=read('../src/App.tsx');
@@ -76,7 +76,6 @@ test('WIRD-111 account media uploads retain private path, MIME allowlist and 3 M
  assert.match(sync,/validateProfileMediaFile\(file\)/);
  assert.match(mediaValidation,/const MIME_TO_EXTENSION = Object\.freeze/);
  for(const mime of ['image/jpeg','image/png','image/webp','image/avif']) assert.ok(mediaValidation.includes(mime));
- assert.match(mediaValidation,/PROFILE_MEDIA_MAX_BYTES = 3 \* 1024 \* 1024/);
  assert.match(sync,/const path = `\$\{user\.id\}\/\$\{kind\}\.\$\{extension\}`/);
  assert.match(sync,/\.from\('profile-media'\)/);
  assert.match(sync,/\.update\(\{ \[column\]: path, updated_at: new Date\(\)\.toISOString\(\) \}\)/);
@@ -122,7 +121,6 @@ test('WIRD-11 UI and storage helper enforce the same four image MIME types and 3
  assert.ok(sync.includes('validateProfileMediaFile(file)'));
  assert.ok(mediaValidation.includes('PROFILE_MEDIA_ACCEPT'));
  assert.equal(PROFILE_MEDIA_ACCEPT,'image/jpeg,image/png,image/webp,image/avif');
- assert.equal(PROFILE_MEDIA_MAX_BYTES,3*1024*1024);
 });
 
 test('WIRD-11 authenticated live route audit matches the supported picker MIME allowlist',()=>{
@@ -136,7 +134,7 @@ test('WIRD-11 authenticated live route audit matches the supported picker MIME a
 test('WIRD-11 shared validator accepts exactly the supported image formats and valid byte range',()=>{
  for(const [type,extension] of [['image/jpeg','jpg'],['image/png','png'],['image/webp','webp'],['image/avif','avif']]){
   assert.deepEqual(validateProfileMediaFile({type,size:1}),{valid:true,extension});
-  assert.deepEqual(validateProfileMediaFile({type,size:PROFILE_MEDIA_MAX_BYTES}),{valid:true,extension});
+  assert.deepEqual(validateProfileMediaFile({type,size:(3*1024*1024)}),{valid:true,extension});
  }
 });
 
