@@ -41,3 +41,8 @@ export function dedupePostponementRows(rows) {
     return true
   }).map(({ row }) => row)
 }
+
+/** @param {unknown} value */
+export function isValidTimeOnly(value) {
+  return typeof value === 'string' && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(value)
+}

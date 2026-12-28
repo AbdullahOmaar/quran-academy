@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { isValidDateOnly, dedupePostponementRows } from '../src/lib/schedule-metadata.mjs'
+import { isValidDateOnly, isValidTimeOnly, dedupePostponementRows } from '../src/lib/schedule-metadata.mjs'
+const sessionUtils = readFileSync(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8')
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 const waiting = readFileSync(new URL('../src/ScheduleWaitingState.tsx', import.meta.url), 'utf8')
@@ -153,6 +154,7 @@ test('date-only rendering rejects impossible Gregorian dates and accepts leap da
  assert.equal(isValidDateOnly('2024-02-29'),true)
  assert.equal(isValidDateOnly('2026-12-28'),true)
  assert.equal(isValidDateOnly('28-12-2026'),false)
+ assert.match(sessionUtils,/safeSessionDay\(date:unknown,fallback:string\)\{return typeof date==='string'&&isValidDateOnly\(date\)\?sessionDateLabel\(date\):fallback\}/)
 })
 
 test('postponement dedupe sorts valid timestamps newest-first and keeps invalid timestamps stable at the end',()=>{
@@ -183,3 +185,5 @@ test('missing postponement identity fields never collapse unrelated pending rows
  ]
  assert.equal(dedupePostponementRows(rows).length,3)
 })
+
+test('time-only metadata accepts strict 24-hour HH:mm values and rejects impossible times',()=>{assert.equal(isValidTimeOnly('09:30'),true);assert.equal(isValidTimeOnly('23:59'),true);for(const value of ['24:00','09:60','9:30','09:3',''])assert.equal(isValidTimeOnly(value),false)})

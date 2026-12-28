@@ -1,12 +1,11 @@
 import { readLanguage } from '../i18n'
 import { formatTime } from './formatters'
 import { academyLocalDateTimeToUtc } from './timezone'
-import { isValidDateOnly, dedupePostponementRows } from './schedule-metadata.mjs'
+import { isValidDateOnly, isValidTimeOnly, dedupePostponementRows } from './schedule-metadata.mjs'
 
 type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;startsAt?:string;endsAt?:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}
 type PostponementRequest = {id:string;sessionId:string;student:string;studentId?:string;sessionTitle:string;originalDate:string;originalTime:string;proposedDate:string;proposedTime:string;reason:string;status:'pending'|'approved'|'rejected';reviewNote:string;createdAt:string}
 const uiText=(ar:string,en:string)=>readLanguage()==='en'?en:ar
-function isValidDateOnly(value:string){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const parsed=new Date(value+'T00:00:00.000Z');return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===value}
 function sessionDateLabel(date:string){if(!isValidDateOnly(date))return uiText('تاريخ غير متاح','Date unavailable');return new Date(date+'T12:00:00Z').toLocaleDateString(readLanguage()==='en'?'en-US':'ar-EG',{day:'numeric',month:'long',timeZone:'UTC'})}
 
 export const weekDays=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
