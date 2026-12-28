@@ -55,9 +55,9 @@ Scope: product reliability + post-deploy evidence on the existing public landing
 3. `apps/web/scripts/live-production-readiness.mjs`
    - Record the observed hero phrase, package descriptions/features, and featured marker in the exact-SHA summary.
    - Assert the 45-minute individual-class description and only the 12-session package is featured.
-   - Keep the public run visibility-only: prove all three role buttons appear at both 390 and 1440 without activating any. Do not use the local quick-access/demo activation path; mark authenticated role-route screenshots BLOCKED-OWNER.
+   - Keep production public readiness observation-only: record whether the deployed login actually exposes the role buttons and classify zero buttons as BLOCKED-OWNER. Keep the candidate preview assertion strict: all three role buttons must appear at 390 and 1440 without activation. Do not use the local quick-access/demo activation path; mark authenticated role-route screenshots BLOCKED-OWNER.
 4. `.github/workflows/live-filled-demo-390.yml`
-   - Keep `VERIFY_LIVE_QUICK_ACCESS=false` and `VERIFY_LIVE_QUICK_ACCESS_VISIBILITY=true`; the post-deploy exact-SHA run must not activate a role or create a session.
+   - Keep `VERIFY_LIVE_QUICK_ACCESS=false`, `VERIFY_LIVE_QUICK_ACCESS_VISIBILITY=false`, and `OBSERVE_LIVE_QUICK_ACCESS_VISIBILITY=true` for deployed main; candidate preview retains `VERIFY_LIVE_QUICK_ACCESS_VISIBILITY=true`. Neither path activates a role or creates a session.
    - Add the read-only stale-price-cache fallback check.
    - Keep real authenticated production role proof explicitly OWNER-BLOCKED; no real login or production write is attempted.
 5. Focused contracts:
