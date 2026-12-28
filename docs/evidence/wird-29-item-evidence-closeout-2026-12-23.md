@@ -344,3 +344,14 @@ The post-#381 readback carries an aggregate of 20/6/3, but its item-level notes 
 - لا ترقية للحالات. الحصيلة تظل **20 مثبتة / 7 جزئية / 2 محجوبة**. #06/#07/#11 كما هي، و#200 لم يُفتح أو يُعدّل.
 - التصنيفات: «قريت» لمراجعة المصدر؛ «اختبرت» لاختبارات Node المحلية على الوعود المرفوضة والعقود؛ «شفت حي» لا يُضاف لهذه البنود بهذه الدفعة.
 - لا جلسات ديمو أو متغيرات `LIVE_DEMO_*` جديدة، ولا كتابة/حذف إنتاجي، ولا تغييرات أسعار أو schema/RLS أو أسرار أو landing.
+
+## ملحق ما بعد PR #448 — 2026-12-28 (دون تغيير التصنيف)
+
+- PR #448 دُمج بعد حكم Boss المستقل **PASS** على الرأس الدقيق 4f76fd9742eac2ecf670c8bc1731c816e8bd8126 (تعليق المراجعة المستقلة 8143115552). كوميت الدمج على main هو 87b9b0364883f47c69bdf04e3532923e9a21eee1؛ تم التحقق من إغلاق PR ووجود كوميت الدمج، وأعاد مرجع الفرع المحذوف 404 بعد الدمج.
+- Cloudflare Pages deploy run [52249845267](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52249845267) انتهى SUCCESS على SHA الدمج. Post-deploy public read-only readiness run [52249877939](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52249877939) انتهى SUCCESS؛ artifact [18032395430](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52249877939/artifacts/18032395430)، digest sha256:641243ac4b596382119b392c2e95bea60c1feb13fffd46277985e51563f8370c.
+- ملخص الإنتاج الحي يثبت expectedSha=deployedSha=87b9b0364883f47c69bdf04e3532923e9a21eee1، و/version.json والباندل /assets/index-KEwFWkPL.js ناجحان (HTTP 200). Home وLogin التُقطا وفُحصا عند 390 و1440؛ عرض document/body يساوي عرض viewport في الحالات الأربع، وruntimeErrors=[].
+- الباقات الحية المدارة من الأدمن ظلت 8/$40 و12/$55 و16/$70 USD. لم يُحفظ أو يُغيّر سعر. لقطات/ملخص الدور في هذا التشغيل لا تمثل جلسات أدوار مصادقة؛ التحقق سجّلها owner-blocked دون تسجيل دخول. quick-access الظاهر في الملخص هو baseline UI visibility فقط، وليس إثبات جلسة أو مصادقة.
+- **#11 يظل PARTIAL:** PR #448 أثبت validator مشتركًا وحدود MIME/الحجم ورسائل الرفض، لكنه لم ينفذ upload/save/reload؛ ما زالت بيئة الاختبار غير الإنتاجية القابلة للكتابة مطلوبة. #06/#07 يظلان بانتظار أصول نُسك الداخلية/مصدر tokens المعتمد.
+- #14/#28 يظلان PARTIAL لعدم رصد backend error طبيعي؛ الاختبارات الاصطناعية لا تُحسب رصدًا حيًا. #17/#18 يظلان PARTIAL لعدم وجود جلسة حقيقية معيّنة/طلب تأجيل معتمد. لا تُرقّى أي حالة.
+- الحصيلة ثابتة: **20 مثبتة / 7 جزئية / 2 محجوبة**؛ #16/#25 محجوبان، وparityStatus=not_signed_off. #200 المؤجل لم يُلمس.
+- نطاق هذا التحقق قراءة عامة فقط: لا تسجيل دخول، لا جلسات ديمو LIVE_DEMO_*, ولا كتابة/حذف إنتاجي أو تغيير أسعار أو schema/RLS أو أسرار أو landing.
