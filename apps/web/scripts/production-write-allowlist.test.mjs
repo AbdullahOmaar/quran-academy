@@ -48,7 +48,7 @@ test('production write allowlist parses comma and newline entries but never pref
   assert.equal(isProductionWriteAllowed({ ...approval, branch: 'fix/second/child', allowlistedBranches }), false)
 })
 
-test('workflow passes the actual GitHub event to the write gate without push-to-PR remapping', () => {
+test('workflow has no branch-denylist override after the positive production write allowlist decision', () => {\n  assert.match(workflow, /if \\[ \\"\\$production_write_opt_in\\" = \\"true\\" \\]; then/ )\n  assert.doesNotMatch(workflow, /production_write_opt_in[^\\n]*PR_HEAD_REF[^\\n]*!=/)\n})\n\ntest('workflow passes the actual GitHub event to the write gate without push-to-PR remapping', () => {
   assert.match(workflow, /PRODUCTION_WRITE_EVENT_NAME: \$\{\{ github\.event_name \}\}/)
   assert.match(workflow, /eventName: process\.env\.PRODUCTION_WRITE_EVENT_NAME/)
 })
