@@ -72,7 +72,7 @@ async function installLivePlansRoute(){
 async function waitForPlans(){
  await page.waitForFunction(()=>document.querySelectorAll('.public-plan-card').length===3,null,{timeout:75000});
  const cards=await page.locator('.public-plan-card').evaluateAll(nodes=>nodes.map(node=>({
-  text:(node.innerText||'').replace(/\\s+/g,' ').trim(),
+  text:(node.innerText||'').replace(/\s+/g,' ').trim(),
   name:node.querySelector('h3')?.textContent?.trim()||'',
   description:node.querySelector('p')?.textContent?.trim()||'',
   price:node.querySelector('strong')?.textContent?.trim()||'',
@@ -81,9 +81,9 @@ async function waitForPlans(){
   features:[...node.querySelectorAll('ul li')].map(item=>item.textContent?.trim()||'')
  })));
  const required=[
-  {name:'باقة الأساس',sessions:/8\\s*حصة|٨\\s*حصة/,price:/40|٤٠/,featured:false},
-  {name:'باقة التقدم',sessions:/12\\s*حصة|١٢\\s*حصة/,price:/55|٥٥/,featured:true},
-  {name:'باقة الإتقان',sessions:/16\\s*حصة|١٦\\s*حصة/,price:/70|٧٠/,featured:false}
+  {name:'باقة الأساس',sessions:/8\s*حصة|٨\s*حصة/,price:/40|٤٠/,featured:false},
+  {name:'باقة التقدم',sessions:/12\s*حصة|١٢\s*حصة/,price:/55|٥٥/,featured:true},
+  {name:'باقة الإتقان',sessions:/16\s*حصة|١٦\s*حصة/,price:/70|٧٠/,featured:false}
  ];
  for(const item of required){
   const card=cards.find(value=>value.name.includes(item.name));
@@ -102,10 +102,10 @@ async function waitForUnavailable(){
   return text.includes('الباقات قيد التحديث')||text.includes('Plans are being updated');
  },null,{timeout:45000});
  const section=page.locator('.public-plans-section');
- const text=(await section.innerText()).replace(/\\s+/g,' ').trim();
+ const text=(await section.innerText()).replace(/\s+/g,' ').trim();
  const retryVisible=await section.getByRole('button',{name:/إعادة المحاولة|Try again/}).isVisible();
  if(!retryVisible)throw new Error('The designed unavailable state must retain its retry action: '+text);
- if(/(?:80|150|240)\\s*USD/.test(text))throw new Error('A stale 80/150/240 USD price leaked into the unavailable state: '+text);
+ if(/(?:80|150|240)\s*USD/.test(text))throw new Error('A stale 80/150/240 USD price leaked into the unavailable state: '+text);
  return {state:'temporarily_unavailable',message:text,retryVisible,cards:0,staleCachedPricesNotRendered:true};
 }
 async function primeLivePlans(){
@@ -165,12 +165,12 @@ try{
   liveSeed:{...primed},stalePriceCacheFixture:verifyStaleCache?{seededPrices:staleCachedPrices,behavior:'rejected; designed unavailable state shown',localStorageOnly:true}:null,
   productionWrites:0,productionDeletes:0,productionMutations:mutations
  };
- fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\\n');
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
  console.log('LIVE ADMIN-MANAGED PRICE FRESHNESS PASS '+JSON.stringify(summary));
 }catch(error){
  const bodyText=await page.locator('body').innerText().catch(()=> '');
  await page.screenshot({path:path.join(out,'live-plans-failure.png'),fullPage:true}).catch(()=>{});
- fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed',origin,expectedSha:expectedSha||null,error:error.message,pageErrors:errors,network,rpcTransport,stalePriceCacheFixture:verifyStaleCache?{seededPrices:staleCachedPrices}:null,productionWrites:0,productionDeletes:0,productionMutations:mutations,bodyText:bodyText.slice(0,6000)},null,2)+'\\n');
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed',origin,expectedSha:expectedSha||null,error:error.message,pageErrors:errors,network,rpcTransport,stalePriceCacheFixture:verifyStaleCache?{seededPrices:staleCachedPrices}:null,productionWrites:0,productionDeletes:0,productionMutations:mutations,bodyText:bodyText.slice(0,6000)},null,2)+'\n');
  console.error('LIVE ADMIN-MANAGED PRICE FRESHNESS FAIL '+JSON.stringify({error:error.message,network,rpcTransport,mutations,bodyText:bodyText.slice(0,1200)}));
  process.exitCode=1;
 }finally{
