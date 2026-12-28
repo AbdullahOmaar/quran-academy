@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+const sessionUtils = readFileSync(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8')
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 const waiting = readFileSync(new URL('../src/ScheduleWaitingState.tsx', import.meta.url), 'utf8')
@@ -139,4 +140,23 @@ test('workflow-only audit and security PRs receive baseline and candidate-previe
     'the outcome evaluator recognizes the exact audit, security-only and provenance branches')
   assert.ok(workflow.includes("steps.batch_mode.outputs.workflow_only_batch != 'true'"),
     'workflow-only batches are excluded from authenticated and lifecycle steps')
+})
+
+test('date-only rendering rejects impossible Gregorian dates and accepts leap days only in leap years',()=>{
+ const valid=value=>{try{return new Date(value+'T12:00:00Z').toISOString().slice(0,10)===value}catch{return false}}
+ assert.equal(valid('2026-02-30'),false)
+ assert.equal(valid('2026-13-01'),false)
+ assert.equal(valid('2025-02-29'),false)
+ assert.equal(valid('2024-02-29'),true)
+ assert.equal(valid('2026-12-28'),true)
+ assert.equal(valid('28-12-2026'),false)
+ assert.ok(sessionUtils.includes("new Date(date as string).toISOString().slice(0,10)===date"))
+ assert.ok(sessionUtils.includes('safeSessionDay(date:unknown,fallback:string)'))
+})
+
+test('time-only metadata retains strict 24-hour HH:mm validation and a safe fallback',()=>{
+ const strictTime=/^([01]\d|2[0-3]):[0-5]\d$/
+ for(const value of ['09:30','23:59'])assert.equal(strictTime.test(value),true)
+ for(const value of ['24:00','09:60','9:30','09:3',''])assert.equal(strictTime.test(value),false)
+ assert.ok(sessionUtils.includes("typeof time==='string'&&")&&sessionUtils.includes('formatTime(time):missingTime'))
 })

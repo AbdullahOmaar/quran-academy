@@ -19,3 +19,8 @@ test('the feature branch uses the existing read-only live role matrix without en
  assert.ok(workflow.includes('vars.LIVE_DEMO_WRITE_APPROVED_BRANCH')&&workflow.includes("secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES == 'true'"),'production writes require an explicit owner-approved branch and opt-in secret')
  assert.match(workflow,/Audit every visible student, teacher and admin route at 390px and 1440px/)
 })
+
+test('WIRD-18 teacher postponement triage remains display-only and exposes no decision or write action',()=>{
+ assert.match(component,/filterAndPrioritizePostponements/)
+ assert.doesNotMatch(component,/decideAcademyPostponementRequest|createAcademyPostponementRequest|\.rpc\(|\.insert\(|\.update\(|\.delete\(/)
+})

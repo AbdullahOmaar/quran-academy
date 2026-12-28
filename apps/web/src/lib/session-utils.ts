@@ -86,7 +86,7 @@ export function safeSessionText(value:unknown,fallback:string){
  return english[text]||text;
 }
 export function safeSessionTime(time:unknown,duration:unknown,missingTime:string,missingDuration:string,minuteLabel:string){const safeTime=typeof time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time)?formatTime(time):missingTime;const safeDuration=typeof duration==='number'&&Number.isFinite(duration)&&duration>0?duration+' '+minuteLabel:missingDuration;return safeTime+' · '+safeDuration}
-export function safeSessionDay(date:unknown,fallback:string){return typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)?sessionDateLabel(date):fallback}
+export function safeSessionDay(date:unknown,fallback:string){try{return new Date(date as string).toISOString().slice(0,10)===date?sessionDateLabel(date as string):fallback}catch{return fallback}}
 
 
 export function canStartSession(session:SessionRecord,now=Date.now()){if(session.status!=='planned')return false;const start=sessionStartEpoch(session);return Number.isFinite(start)&&now>=start-15*60*1000&&now<=sessionEndEpoch(session)}
