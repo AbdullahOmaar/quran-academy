@@ -54,8 +54,6 @@ try {
   for (const viewport of [{ width: 390, height: 844, label: '390' }, { width: 1440, height: 1000, label: '1440' }]) {
     const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 });
     const page = await context.newPage();
-    let trackDemoIsolation = false;
-    const demoDataRequests = [];
     page.on('request', request => {
       const url = new URL(request.url());
       const readOnlyPlansRpc = url.hostname === 'xcgyepborwglivrmyyto.supabase.co' &&
@@ -65,14 +63,6 @@ try {
       } else if (url.hostname === 'xcgyepborwglivrmyyto.supabase.co' &&
           !['GET', 'HEAD', 'OPTIONS'].includes(request.method())) {
         productionMutations.push({ method: request.method(), path: url.pathname });
-      }
-    });
-    page.on('request', request => {
-      if (!trackDemoIsolation) return;
-      const url = new URL(request.url());
-      if (url.hostname === 'xcgyepborwglivrmyyto.supabase.co' &&
-          (/^\/rest\/v1\//.test(url.pathname) || /^\/storage\/v1\/object\//.test(url.pathname) || /^\/functions\/v1\//.test(url.pathname))) {
-        demoDataRequests.push(url.pathname);
       }
     });
     page.on('pageerror', error => errors.push({ viewport: viewport.label, message: error.message }));
