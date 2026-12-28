@@ -757,19 +757,20 @@ test('WIRD-18 PR #452 remains read-only and cannot opt into production writes',(
 });
 
 
-test('next dedupe/write-allowlist batch runs workflow-only, unauthenticated and without production writes',()=>{
+test('next dedupe/write-allowlist batch stays read-only without a workflow-only branch-name exception',()=>{
  const branch='fix/wird-18-single-source-dedupe-write-allowlist-2026-12-28';
  const lines=workflow.split(String.fromCharCode(10));
  const uiUxIndex=lines.findIndex(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {')&&line.includes(branch));
  const uiUxClassifier=uiUxIndex>=0?lines.slice(uiUxIndex,uiUxIndex+3).join(String.fromCharCode(10)):'';
- const workflowOnlySelector=lines.find(line=>line.includes('workflow_only_batch=true')&&line.includes(branch))||'';
- const outcomeArray=lines.find(line=>line.includes("].includes(process.env.PR_HEAD_REF)")&&line.includes(branch))||'';
+ const workflowOnlyStart=workflow.indexOf('workflow_only_batch=false');
+ const workflowOnlyEnd=workflow.indexOf('echo "production_write_opt_in=',workflowOnlyStart);
+ const workflowOnlyBlock=workflow.slice(workflowOnlyStart,workflowOnlyEnd);
  const authGate=lines.find(line=>line.includes('WIRD_AUTH_READS_APPROVAL_TOKEN')&&line.includes('if [ "$EVENT_NAME" = "pull_request" ]'))||'';
  const writeEnv=lines.filter(line=>/PRODUCTION_WRITE_(?:ALLOWED_BRANCHES|APPROVAL_REFERENCE|OPT_IN_SECRET):/.test(line)).join(String.fromCharCode(10));
- assert.ok(uiUxClassifier.includes(branch)&&uiUxClassifier.includes('ui_ux_only=true'),'the PR is classified as UI/UX-only');
- assert.ok(workflowOnlySelector.includes(branch),'the PR enters the minimal workflow-only QA lane');
- assert.ok(outcomeArray.includes(branch),'the outcome evaluator recognizes the exact workflow-only branch');
- assert.ok(authGate.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'this PR is explicitly excluded from authenticated LIVE_DEMO credentials');
+ assert.ok(uiUxClassifier.includes(branch)&&uiUxClassifier.includes('ui_ux_only=true'),'the historical PR remains UI/UX-only');
+ assert.ok(workflowOnlyBlock.includes('workflow-only-pr-classifier.mjs'),'workflow-only eligibility uses the shared positive classifier');
+ assert.doesNotMatch(workflowOnlyBlock,/PR_HEAD_REF/,'workflow-only eligibility does not depend on a branch-name list');
+ assert.ok(authGate.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'this PR remains excluded from authenticated LIVE_DEMO credentials');
  for(const required of ['vars.PRODUCTION_WRITE_ALLOWED_BRANCHES','vars.PRODUCTION_WRITE_APPROVAL_REFERENCE','secrets.PRODUCTION_WRITE_OPT_IN_SECRET'])assert.ok(writeEnv.includes(required),'owner-managed positive write gate input missing: '+required);
  assert.ok(!writeEnv.includes(branch),'the branch is not pre-authorized by the positive write allowlist');
  assert.equal(isProductionWriteAllowed({eventName:'pull_request',branch,allowlistedBranches:'',approvalReference:'',optInSecret:''}),false);
@@ -805,7 +806,7 @@ test('workflow-only classification requires the exact owner marker and a workflo
     authorLogin: 'AbdullahOmaar',
     repositoryOwner: 'AbdullahOmaar',
     authorAssociation: 'OWNER',
-    body: 'PR scope\\n' + WORKFLOW_ONLY_MARKER + '\\nEvidence follows',
+    body: ['PR scope', WORKFLOW_ONLY_MARKER, 'Evidence follows'].join(String.fromCharCode(10)),
     changedFiles: [
       '.github/workflows/live-production-role-mushaf.yml',
       'apps/web/scripts/live-production-role-mushaf-workflow.test.mjs',
@@ -826,9 +827,16 @@ test('workflow-only classification requires the exact owner marker and a workflo
 });
 
 
-test('workflow-only shell and outcome evaluator delegate to the same classifier rather than branch-name lists', () => {
-  assert.ok(workflow.includes('workflow-only-pr-classifier.mjs'), 'shell bootstrap must invoke the shared classifier');
-  assert.ok(workflow.includes('isWorkflowOnlyPr'), 'JavaScript outcome evaluator must import the same classifier');
-  assert.doesNotMatch(workflow, /workflow_only_batch=true[^\\n]*PR_HEAD_REF[^\\n]*\\|\\|/);
-  assert.ok(workflow.includes('WORKFLOW_ONLY_CONTEXT_B64'), 'both phases must receive the same serialized PR context');
+test('workflow-only shell and outcome evaluator delegate to the same classifier and context', () => {
+  const shellStart = workflow.indexOf('workflow_only_batch=false');
+  const shellEnd = workflow.indexOf('echo "production_write_opt_in=', shellStart);
+  const shellBlock = workflow.slice(shellStart, shellEnd);
+  const evaluatorStart = workflow.indexOf('const sharedWorkflowOnlyDecision');
+  const evaluatorEnd = workflow.indexOf('const workflowOnlyRequiredPass', evaluatorStart);
+  const evaluatorBlock = workflow.slice(evaluatorStart, evaluatorEnd);
+  assert.ok(shellBlock.includes('node apps/web/scripts/workflow-only-pr-classifier.mjs'), 'shell bootstrap must invoke the shared classifier');
+  assert.ok(evaluatorBlock.includes('isWorkflowOnlyPr(workflowOnlyContext)'), 'JavaScript evaluator must call the same classifier');
+  assert.ok(shellBlock.includes('WIRD_WORKFLOW_ONLY_CONTEXT_B64') && workflow.includes('WORKFLOW_ONLY_CONTEXT_B64'), 'shell and evaluator must receive the same serialized PR context');
+  assert.ok(evaluatorBlock.includes('WORKFLOW_ONLY_BATCH'), 'evaluator must compare its decision with the shell decision');
+  assert.doesNotMatch(shellBlock, /PR_HEAD_REF/, 'workflow-only eligibility must not use a branch-name list');
 });
