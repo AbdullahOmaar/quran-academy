@@ -11,7 +11,7 @@ const followUpBranch = 'fix/wird-postdeploy-squash-pr-resolution-2026-12-25'
 const assertGenericLiveQaTrigger = trigger => {
   assert.ok(trigger?.includes("github.event_name == 'pull_request'"), 'live QA must run for pull requests');
   assert.ok(trigger.includes("github.event.pull_request.base.ref == 'main'"), 'live QA must target main PRs');
-  assert.doesNotMatch(trigger, /head\\.ref\\s*==/, 'the trigger must not depend on a branch-name allowlist');
+  assert.doesNotMatch(trigger, /head\.ref\s*==/, 'the trigger must not depend on a branch-name allowlist');
 };
 
 test('post-deploy classification resolves the exact merged PR from the deployed merge commit', () => {
@@ -648,7 +648,7 @@ test('an unnamed PR branch triggers live QA and production writes fail closed by
 test('live-production-qa runs only for PRs targeting main and keeps the candidate read-only', () => {
   const trigger = workflow.split(String.fromCharCode(10)).find(line => line.startsWith('    if:'));
   assert.ok(trigger?.includes("github.event_name == 'pull_request'") && trigger.includes("github.event.pull_request.base.ref == 'main'"), 'all PRs targeting main enter live QA');
-  assert.doesNotMatch(trigger, /head\\.ref\\s*==/, 'no PR branch allowlist is permitted');
+  assert.doesNotMatch(trigger, /head\.ref\s*==/, 'no PR branch allowlist is permitted');
   assert.doesNotMatch(workflow.split(String.fromCharCode(10)).slice(0, 8).join(String.fromCharCode(10)), /push:/, 'live QA is not dispatched by branch pushes');
   assert.ok(workflow.includes("LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ github.event_name == 'pull_request' && vars.LIVE_DEMO_WRITE_APPROVED_BRANCH"), 'production writes require an exact PR branch approval and explicit secret opt-in');
   const sessionLines = workflow.split(String.fromCharCode(10)).filter(line => line.includes('LIVE_DEMO_MUSHAF_SESSION_ID:'));
