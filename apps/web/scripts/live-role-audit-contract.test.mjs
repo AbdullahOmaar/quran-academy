@@ -511,3 +511,19 @@ test('unlisted branches receive no LIVE_DEMO credentials and cannot reach authen
   }
   assert.ok(!workflow.includes(unknownBranch), 'the arbitrary negative fixture is not whitelisted in the workflow');
 });
+
+
+test('natural error provenance instrumentation stays in the no-demo workflow-only lane',()=>{
+ const branch='fix/wird-14-28-natural-error-provenance-2026-12-28'
+ const lines=workflow.split('\n')
+ const workflowOnlySelector=lines.find(line=>line.includes('workflow_only_batch=true'))||''
+ assert.ok(workflowOnlySelector.includes(branch))
+ assert.ok(workflow.includes("'" + branch + "'].includes(process.env.PR_HEAD_REF)"))
+ for(const key of ['VITE_ACADEMY_DEMO_MODE:','VITE_ACADEMY_DEMO_ACCESS:','VITE_ACADEMY_QUICK_ACCESS:']){
+  const line=lines.find(item=>item.includes(key)&&item.includes('github.event.pull_request.head.ref'))||''
+  assert.ok(!line.includes(branch),key+' must remain disabled for the evidence-only branch')
+ }
+ const writeGates=lines.filter(line=>line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:')||line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'))
+ assert.equal(writeGates.length,4)
+ assert.ok(writeGates.every(line=>line.includes(branch)))
+})
