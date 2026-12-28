@@ -35,13 +35,16 @@ The live runner reported the heading text node as `رحلتك مع القرآن�
 
 No remaining selector above is safely interchangeable with the workflow-only classifier. The only safe generic lane is the workflow/evidence-only lane already introduced in #455. This batch therefore does **not** delete, broaden, merge, or infer any of the remaining exact branch selectors.
 
-The workflow receives comments documenting the distinction between:
+The workflow documents the distinction between:
 1. the broad read-only safety mode,
 2. narrow proof-scope routing, and
 3. independent authentication and production-write permissions.
 
-A regression test locks the classifier's negative cases, exact branch comparisons, exact deployed-merge-SHA guard, independent auth/write gates, and the rule that workflow-only eligibility cannot activate unrelated proof selectors. No workflow decision or permission behavior is changed by the comments.
+The first QA attempt exposed a bootstrap issue: PR metadata was fetched a second time through the CLI, and the workflow-only classifier remained fail-closed when that lookup did not complete. The candidate role-only scripts then ran without demo fixture controls and timed out waiting for controls that were correctly absent. No login or mutation was attempted. The correction now takes author, repository owner, association, and PR body directly from the trusted GitHub event payload; it fetches only changed file paths through the PR files API. API/JSON failures remain explicit denials with a diagnostic reason.
 
+No demo-access flags or `LIVE_DEMO_*` values are enabled to work around the failure. Once classified, the workflow-only lane skips role-only visual proofs that require a demo fixture, while still requiring live deployment readiness, the candidate preview build, public plan reads, and the independent outcome evaluator. Skipped role proof is not reported as PASS.
+
+Regression tests lock the classifier's negative cases, exact branch comparisons, exact deployed-merge-SHA guard, independent auth/write gates, event-payload bootstrap, fail-closed changed-file lookup, and the rule that workflow-only eligibility cannot activate unrelated proof selectors.
 ## Explicit non-actions and remaining project state
 
 - No `LIVE_DEMO_*` credentials or session IDs were used.
