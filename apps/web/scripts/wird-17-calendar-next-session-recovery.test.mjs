@@ -73,7 +73,7 @@ test('every unapproved PR is fail-closed before authenticated LIVE_DEMO QA', () 
   const authSteps = stepStarts.map((start, index) => {
     const end = stepStarts[index + 1] ?? lines.length
     return lines.slice(start, end)
-  }).filter(block => block.some(line => /^\\s+LIVE_DEMO_[A-Z0-9_]+:/.test(line)))
+  }).filter(block => block.some(line => line.trimStart().startsWith('LIVE_DEMO_') && line.includes(':')))
     .filter(block => !block[0].includes('Detect the owner-approved UI/UX-only batch'))
   assert.ok(authSteps.length > 0 && authSteps.every(block => {
     const condition = block.find(line => line.trim().startsWith('if:')) || ''
