@@ -656,7 +656,7 @@ test('every main-targeting PR runs live-production-qa while an unapproved branch
   assert.equal(cancelPolicy.trim(), 'cancel-in-progress: false',
     'shared-account QA runs must not be cancelled while a role/browser journey is in progress');
 
-  const writeEnv = workflow.split(String.fromCharCode(10)).find(line => line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:')) || '';
+  const writeEnv = workflow.split(String.fromCharCode(10)).filter(line => /PRODUCTION_WRITE_(?:ALLOWED_BRANCHES|APPROVAL_REFERENCE|OPT_IN_SECRET):/.test(line)).join('\n');
   for (const required of ['vars.PRODUCTION_WRITE_ALLOWED_BRANCHES','vars.PRODUCTION_WRITE_APPROVAL_REFERENCE','secrets.PRODUCTION_WRITE_OPT_IN_SECRET']) {
     assert.ok(writeEnv.includes(required), 'production writes require the exact owner-managed allowlist: ' + required);
   }
@@ -760,7 +760,7 @@ test('WIRD-18 PR #452 remains read-only and cannot opt into production writes',(
 test('next dedupe/write-allowlist batch runs workflow-only, unauthenticated and without production writes',()=>{
  const branch='fix/wird-18-single-source-dedupe-write-allowlist-2026-12-28';
  const lines=workflow.split(String.fromCharCode(10));
- const uiUxClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {')&&line.includes('ui_ux_only=true'));
+ const uiUxClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {')&&line.includes(branch)&&line.includes('ui_ux_only=true'))||'';
  const workflowOnlySelector=lines.find(line=>line.includes('workflow_only_batch=true'))||'';
  const outcomeArray=lines.find(line=>line.includes("].includes(process.env.PR_HEAD_REF)")&&line.includes(branch))||'';
  const authGate=lines.find(line=>line.includes('WIRD_AUTH_READS_APPROVAL_TOKEN')&&line.includes('if [ "$EVENT_NAME" = "pull_request" ]'))||'';
