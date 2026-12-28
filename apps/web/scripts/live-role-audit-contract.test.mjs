@@ -175,15 +175,15 @@ test('live postponement proof is owner-gated and idempotent across workflow retr
   assert.ok(postponement.includes("const date = '2099-01-01'"), 'request payload must remain stable across reruns');
   assert.ok(postponement.includes('body.p_client_request_key = stableRequestKey'));
   assert.ok(postponement.includes("persisted.status === 'rejected'"), 'an already rejected request must be read and reused, never re-created or re-decided');
-  assert.doesNotMatch(filledDemoWorkflow, /(?:^|\\n)\\s+LIVE_DEMO_[A-Z0-9_]+\\s*:/,
+  assert.doesNotMatch(filledDemoWorkflow, /(?:^|\n)\s+LIVE_DEMO_[A-Z0-9_]+\s*:/,
     'post-deploy public verification must not receive LIVE_DEMO credential or session environment variables');
-  assert.doesNotMatch(filledDemoWorkflow, /LIVE_DEMO_ALLOW_PRODUCTION_WRITES|live-filled-demo-390\\.mjs|live-mushaf-390\\.mjs|live-postponement-390\\.mjs/,
+  assert.doesNotMatch(filledDemoWorkflow, /LIVE_DEMO_ALLOW_PRODUCTION_WRITES|live-filled-demo-390\.mjs|live-mushaf-390\.mjs|live-postponement-390\.mjs/,
     'post-deploy public verification must not activate production mutation/demo scripts');
   assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'true'"),
     'only the unauthenticated local quick-access fixtures are allowed in the public evidence run');
-  assert.match(filledDemoWorkflow, /realProductionAuthentication:\\s*'none'/,
+  assert.ok(filledDemoWorkflow.includes("realProductionAuthentication: 'none'"),
     'real authenticated production evidence must remain unauthenticated');
-  assert.match(filledDemoWorkflow, /authenticatedRoleMatrix:\\s*'BLOCKED-OWNER'/,
+  assert.ok(filledDemoWorkflow.includes("authenticatedRoleMatrix: 'BLOCKED-OWNER'"),
     'real authenticated role evidence must remain owner-blocked, not simulated');
 });
 
