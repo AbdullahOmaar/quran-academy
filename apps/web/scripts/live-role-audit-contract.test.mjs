@@ -179,12 +179,16 @@ test('live postponement proof is owner-gated and idempotent across workflow retr
     'post-deploy public verification must not receive LIVE_DEMO credential or session environment variables');
   assert.doesNotMatch(filledDemoWorkflow, /LIVE_DEMO_ALLOW_PRODUCTION_WRITES|live-filled-demo-390\.mjs|live-mushaf-390\.mjs|live-postponement-390\.mjs/,
     'post-deploy public verification must not activate production mutation/demo scripts');
-  assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'true'"),
-    'only the unauthenticated local quick-access fixtures are allowed in the public evidence run');
+  assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"),
+    'post-deploy evidence must never activate a demo/quick-access session');
+  assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'true'"),
+    'post-deploy evidence may inspect role-button visibility without activation');
   assert.ok(filledDemoWorkflow.includes("realProductionAuthentication: 'none'"),
     'real authenticated production evidence must remain unauthenticated');
   assert.ok(filledDemoWorkflow.includes("authenticatedRoleMatrix: 'BLOCKED-OWNER'"),
     'real authenticated role evidence must remain owner-blocked, not simulated');
+  assert.ok(filledDemoWorkflow.includes("roleRouteScreenshots: 'BLOCKED-OWNER'"),
+    'role route screenshots cannot be claimed without approved non-production identities');
 });
 
 test('workspace refresh uses the local Auth session instead of revalidating /user', () => {
