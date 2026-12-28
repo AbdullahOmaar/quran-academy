@@ -393,10 +393,10 @@ test('post-deploy public verification never logs in or injects a demo session', 
     'the deployed public-plan proof must not target the candidate preview before its server starts');
   assert.ok(workflow.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") && workflow.includes('const nusukComparisonNotRequired = uiUxOnly') && workflow.includes("process.env.LIVE_AUTH_APPROVED !== 'true'"),
     'Nusuk authenticated theme comparison is N/A for UI-only PRs without explicit owner auth approval');
-  assert.ok(workflow.includes("docs/wird-414-442-audit-and-map-readback-2026-12-28") && workflow.includes('const previewOnlyBatch = uiUxOnly'),
-    'the audit/evidence PR is classified as preview-only in the final outcome evaluator');
-  assert.ok(workflow.includes("github.event.pull_request.head.ref == 'docs/wird-414-442-audit-and-map-readback-2026-12-28'") && workflow.includes('const previewOnlyBatch = uiUxOnly'),
-    'the audit/evidence PR is classified as preview-only and skips the authenticated Nusuk theme matrix by default');
+  assert.ok(workflow.includes('docs/*') && workflow.includes('const previewOnlyBatch = uiUxOnly'),
+    'the approved docs namespace is covered by the shared preview preflight and remains preview-only in the final outcome evaluator');
+  assert.ok(workflow.includes('needs: preview-eligibility') && workflow.includes('const previewOnlyBatch = uiUxOnly'),
+    'every approved same-repository docs PR is preview-gated and skips authenticated Nusuk theme comparison unless separately owner-approved');
 
   const classifierStart = workflow.indexOf('workflow_only_batch=false');
   const classifierEnd = workflow.indexOf('echo "production_write_opt_in=', classifierStart);
