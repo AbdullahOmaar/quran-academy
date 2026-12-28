@@ -142,6 +142,6 @@ test('WIRD-11 shared validator rejects unsupported MIME, empty files and sizes a
  assert.deepEqual(validateProfileMediaFile({type:'image/gif',size:100}),{valid:false,reason:'unsupported_type'});
  assert.deepEqual(validateProfileMediaFile({type:'application/pdf',size:100}),{valid:false,reason:'unsupported_type'});
  assert.deepEqual(validateProfileMediaFile({type:'image/jpeg',size:0}),{valid:false,reason:'invalid_size'});
- assert.deepEqual(validateProfileMediaFile({type:'image/jpeg',size:PROFILE_MEDIA_MAX_BYTES+1}),{valid:false,reason:'invalid_size'});
+ assert.deepEqual(validateProfileMediaFile({type:'image/jpeg',size:(3*1024*1024)+1}),{valid:false,reason:'invalid_size'});
  assert.deepEqual(validateProfileMediaFile({type:'image/jpeg',size:Number.NaN}),{valid:false,reason:'invalid_size'});
 });
