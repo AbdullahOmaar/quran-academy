@@ -14,17 +14,6 @@ export async function recordPublicHomeEvent(eventKey:'home_view'|'login_cta'|'pl
  if(error)throw new Error(error.message);
 }
 export type AcademyPlan = {id:string;name:string;description:string;billingMode:'monthly'|'per_session';price:number;currency:string;sessionsIncluded:number|null;durationDays:number;services:string[];features:string[];isActive:boolean;isFeatured:boolean;sortOrder:number};
-const PUBLIC_PLANS_CACHE_PREFIX='wird:public-plans:v1:';
-const PUBLIC_PLANS_CACHE_MAX_AGE_MS=86400000;
-export function readCachedPublicPlansSnapshot(academyId=readConfig()?.academyId){
- try{
-  const cached=JSON.parse(window.localStorage.getItem(PUBLIC_PLANS_CACHE_PREFIX+academyId)||'{}');
-  return cached.savedAt>0&&Date.now()-cached.savedAt<=PUBLIC_PLANS_CACHE_MAX_AGE_MS&&Array.isArray(cached.plans)?cached:{plans:[],savedAt:0};
- }catch{return {plans:[],savedAt:0}}
-}
-function writeCachedPublicPlans(academyId:string,plans:AcademyPlan[]):void{
- try{window.localStorage.setItem(PUBLIC_PLANS_CACHE_PREFIX+academyId,JSON.stringify({savedAt:Date.now(),plans}))}catch{}
-}
 async function plansRpc(c:ReturnType<typeof getClient>){
  let r:any;
  for(let i=0;i<3;i++){
@@ -42,9 +31,10 @@ export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
  const client=getClient(config);
  let data:any[]|null=null;
  if(activeOnly){
-  const cached=readCachedPublicPlansSnapshot(config.academyId).plans;
-  let result:any;
-  try{result=await plansRpc(client);if(result.error)throw new Error(result.error.message)}catch(error){if(cached.length)return cached;throw error}
+  // Monetary data must always come from the current admin-managed source.
+  // On RPC failure, fail closed so an old browser snapshot can never show a stale price.
+  const result=await plansRpc(client);
+  if(result.error)throw new Error(result.error.message);
   data=result.data||[];
  }else{
   await waitForAcademyAuthSession();
@@ -58,7 +48,6 @@ export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
  // A zero price is the unconfigured admin draft default, never a public promise of free service.
  if(activeOnly){
   const publicPlans=plans.filter(plan=>plan.price>0&&/^[A-Z]{3}$/.test(plan.currency));
-  writeCachedPublicPlans(config.academyId,publicPlans);
   return publicPlans;
  }
  return plans;
