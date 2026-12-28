@@ -18,6 +18,8 @@ test('post-deploy login verifies the three role buttons at both viewports withou
   assert.ok(script.includes('quickLabels'))
   assert.ok(!script.includes('.demo-access') && !script.includes('if (verifyQuickAccess)') && !script.includes('sessionStorage.setItem') && !script.includes('.click('))
   assert.ok(workflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"))
+  assert.ok(workflow.includes("VITE_ACADEMY_DEMO_ACCESS: 'false'"))
+  assert.ok(!workflow.includes("VITE_ACADEMY_DEMO_ACCESS: 'true'"))
   assert.ok(workflow.includes("VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'true'"))
   assert.ok(workflow.includes("VERIFY_LIVE_PUBLIC_PLAN_PRICES: 'true'"))
   assert.doesNotMatch(workflow,/LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/)
