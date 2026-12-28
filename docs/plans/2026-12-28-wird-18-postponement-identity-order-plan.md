@@ -58,3 +58,11 @@ Status: inspection and plan committed before implementation.
 - The authenticated workspace snapshot's postponement query did not request a database order, while the dedicated postponement loader already orders by `created_at DESC`. Move the ordering guarantee to the workspace read boundary with `.order('created_at',{ascending:false})`; new requests are prepended and the demo seed contains one row.
 - Keep the runtime dedupe pass focused on duplicate request IDs and complete pending session/student identity pairs, preserving the already newest-first input order. The standalone pure helper continues to sort valid timestamps newest-first and malformed timestamps last, with the negative tests covering malformed ordering, incomplete identity, duplicate IDs and immutability.
 - This is a data-boundary correction, not a skipped test or weakened check. Re-run all five required gates on the new exact head; the fixed 210,000-byte budget remains authoritative.
+
+
+## Candidate-preview QA fixture correction
+
+- The first read-only candidate-preview run failed because this branch was not in the local `VITE_ACADEMY_DEMO_MODE` / `VITE_ACADEMY_QUICK_ACCESS` allowlists. The 390/1440 route probes could not find local `.demo-access button` controls; this was a preview-fixture setup failure, not evidence of a production route failure.
+- Add only this PR branch to those two local preview allowlists. The preview step is PR-local; assert that it receives no `LIVE_DEMO_STUDENT/TEACHER/ADMIN_EMAIL/PASSWORD` credentials. Keep `live_auth_approved=false`, `ui_ux_only=true`, and all production-write gates closed.
+- The earlier read-only live run confirmed `live_auth_approved=false`; the authenticated class lifecycle step was skipped. No production class/session was created or reused and no production write occurred.
+- Re-run the exact-head candidate 390/1440 checks after the fixture correction; do not treat the earlier failed preview as passing evidence.
