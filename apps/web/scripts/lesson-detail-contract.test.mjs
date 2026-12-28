@@ -488,7 +488,7 @@ test('WIRD-22 teacher availability proof is authenticated and strictly read-only
  const candidateWird22End=liveProofWorkflow.indexOf('name: Upload WIRD-22 candidate preview evidence',candidateWird22Index);
  const candidateWird22=liveProofWorkflow.slice(candidateWird22Index,candidateWird22End);
  assert.match(candidateWird22,/LIVE_VISUAL_BASE_URL: http:\/\/127\.0\.0\.1:4173/);
-  assert.match(candidateWird22,/CF_PAGES_COMMIT_SHA: \\$\\{\\{ \\(github\\.event\\.pull_request\\.head\\.sha \\|\\| github\\.sha\\) \\}\\}/);
+  assert.match(candidateWird22,/CF_PAGES_COMMIT_SHA: \$\{\{ \(github\.event\.pull_request\.head\.sha \|\| github\.sha\) \}\}/);
  assert.match(candidateWird22,/LIVE_DEMO_TEACHER_EMAIL/);
  assert.match(candidateWird22,/teacher-availability-live-readonly\.mjs/);
  assert.ok(!availabilityProof.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
