@@ -66,7 +66,7 @@ try{
  assert.ok(cacheState.urls.some(url=>url.endsWith('/index.html')));
  assert.ok(!cacheState.keys.some(key=>key.startsWith('wird-shell-')&&key!==shellCache&&key!==assetCache),'no prior release cache may survive activation');
  const cached=await page.evaluate(async()=>{const result=[];for(const key of await caches.keys()){const cache=await caches.open(key);for(const request of await cache.keys())result.push(request.url)}return result});
- assert.ok(cached.every(url=>!/(\\/auth\\/|\\/rest\\/|\\/storage\\/|\\/functions\\/|\\/realtime\\/|\\/graphql\\/)/.test(url)));
+ assert.ok(cached.every(url=>!['/auth/','/rest/','/storage/','/functions/','/realtime/','/graphql/'].some(prefix=>new URL(url).pathname.includes(prefix))));
  await page.screenshot({path:path.join(out,'online-390.png'),fullPage:true});
  await context.setOffline(true);
  await page.evaluate(async(name)=>{const cache=await caches.open(name);await cache.delete('/index.html')},shellCache);
