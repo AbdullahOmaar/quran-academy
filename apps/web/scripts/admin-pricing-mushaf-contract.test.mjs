@@ -199,11 +199,24 @@ test('live production QA authenticates every role audit and allows this follow-u
   const rolePreviewMode = roleSheets.split('\n').find(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes('github.event.pull_request.head.ref'));
   assert.ok(rolePreviewMode?.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && rolePreviewMode.includes("github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && rolePreviewMode.includes("github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && rolePreviewMode.includes("&& 'true' || 'false'"), 'both read-only candidate previews use explicit demo-only visuals while production remains non-demo');
   for (const name of ['VITE_ACADEMY_DEMO_MODE', 'VITE_ACADEMY_DEMO_ACCESS', 'VITE_ACADEMY_QUICK_ACCESS']) {
-        const previewOnlyFlag = name + ": ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' || github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27' || github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28') && 'true' || 'false' }}";
-    assert.ok(productionLiveWorkflow.includes(previewOnlyFlag), name + ' must enable local fixtures only in the two candidate PR previews');
+    const previewFlag = productionLiveWorkflow.split(String.fromCharCode(10)).find(line => line.trimStart().startsWith(name + ':')) || '';
+    for (const candidate of [
+      'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27',
+      'fix/wird-17-calendar-next-session-recovery-2026-12-27',
+      'feat/wird-14-17-18-28-local-failure-regression-2026-12-28',
+    ]) assert.ok(previewFlag.includes(candidate), name + ' is restricted to the approved local candidate preview: ' + candidate);
+    assert.ok(previewFlag.includes("github.event_name == 'pull_request'") && previewFlag.includes("'true' || 'false'"),
+      name + ' is false outside an explicitly recognized candidate pull-request preview');
+    assert.ok(previewFlag.includes("github.ref_name == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'") &&
+      !previewFlag.includes("(github.event.pull_request.head.ref || github.ref_name) == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'"),
+      name + ' remains disabled for workflow-only PRs even though the workflow file is available to the push-preview context');
   }
-  const liveQaTrigger = productionLiveWorkflow.split('\n').find(line => line.startsWith('    if:'));
-  assert.ok(liveQaTrigger?.includes("github.event.pull_request.base.ref == 'main'") && !liveQaTrigger.includes('head.ref'), 'all PRs targeting main must trigger live QA without a branch allowlist');
+  const liveQaJobStart = productionLiveWorkflow.indexOf('live-production-qa:');
+  const liveQaJobEnd = productionLiveWorkflow.indexOf('\n    runs-on:', liveQaJobStart);
+  const liveQaJobHeader = productionLiveWorkflow.slice(liveQaJobStart, liveQaJobEnd);
+  assert.ok(liveQaJobHeader.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'") &&
+    !liveQaJobHeader.includes('head.ref =='),
+    'the live QA job trigger is generic for main-targeting PRs, not a legacy branch allowlist');
   assert.doesNotMatch(roleSheets,/VISUAL_DEMO_ONLY: \$\{\{ secrets\./);
   const liveStudentCredential = productionLiveWorkflow.split('\n').find(line => line.includes('LIVE_DEMO_STUDENT_EMAIL:') && line.includes('secrets.LIVE_DEMO_STUDENT_EMAIL'));
   assert.ok(liveStudentCredential?.includes("head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && liveStudentCredential.includes("head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && liveStudentCredential.includes("head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && liveStudentCredential.endsWith("|| '' }}"), 'live production QA credentials remain unavailable to both read-only PRs');
@@ -214,7 +227,7 @@ test('production QA proves admin-managed packages on exact live production at mo
   assert.ok(productionLiveWorkflow.includes('Verify live admin-managed package cards and capture 390px/1440px'));
   assert.ok(productionLiveWorkflow.includes('id: public_plans'));
    assert.ok(productionLiveWorkflow.includes("if: always() && steps.wait_live.outcome == 'success'"));
-  assert.ok(productionLiveWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}"));
+  assert.ok(productionLiveWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || steps.main_sha.outputs.sha || github.event.workflow_run.head_sha }}"));
   assert.doesNotMatch(productionLiveWorkflow,/Verify candidate preview admin-managed packages with repeated loads/);
   assert.doesNotMatch(productionLiveWorkflow,/PR_PUBLIC_PLANS_OUTCOME|pr_public_plans/);
   assert.ok(productionLiveWorkflow.includes("public_plans: process.env.PUBLIC_PLANS_OUTCOME || 'not_run'"));
@@ -363,7 +376,25 @@ test('public prices survive transient RPC failures using only a short-lived cach
 
 test('live production role and package checks run independently of the optional PR preview',()=>{
   assert.match(productionLiveWorkflow,/id: public_plans\n        if: always\(\) && steps\.wait_live\.outcome == 'success'/);
-  assert.match(productionLiveWorkflow,/id: pr_preview\n        if: always\(\) && steps\.wait_live\.outcome == 'success' && github\.event_name == 'pull_request'/);
+  assert.doesNotMatch(productionLiveWorkflow,/LIVE_DEMO_MUSHAF_SESSION_ID:/,'downstream steps consume only the gated live_session_id output; UI-only PRs never receive a session-ID fallback');
+  const sessionPinStart = productionLiveWorkflow.indexOf('id: live_session_id');
+  const sessionPinEnd = productionLiveWorkflow.indexOf('run: |', sessionPinStart);
+  const sessionPinStep = productionLiveWorkflow.slice(sessionPinStart, sessionPinEnd);
+  assert.ok(sessionPinStep.includes("if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.live_real_class.outcome == 'success'"),
+    'a Mushaf session ID is created only after the deployed baseline and non-UI real-class lifecycle pass');
+  const previewStepStart = productionLiveWorkflow.indexOf('id: pr_preview');
+  const previewStepEnd = productionLiveWorkflow.indexOf('\n      - name:', previewStepStart);
+  const previewStep = productionLiveWorkflow.slice(previewStepStart, previewStepEnd);
+  assert.ok(previewStep.includes("if: always() && steps.wait_live.outcome == 'success'") &&
+    previewStep.includes("github.event_name == 'pull_request'"),
+    'the optional preview is limited to main-targeting PRs after the deployed production baseline passes');
+  assert.doesNotMatch(productionLiveWorkflow,/^  push:/m,'the bootstrap workflow runs only in the pull_request context with the exact deployed base SHA');
+  assert.ok(productionLiveWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || steps.main_sha.outputs.sha || github.event.workflow_run.head_sha }}"),
+    'the production readiness gate pins the deployed base SHA for a main-targeting PR, with the main SHA fallback for non-PR events');
+  assert.ok(productionLiveWorkflow.includes("'wird-live-production-qa-shared-accounts'") &&
+    productionLiveWorkflow.includes("'wird-live-production-qa-readonly-regression'") &&
+    productionLiveWorkflow.includes("cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28' || github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28') }}"),
+    'only the two explicit read-only regression PRs supersede stale QA runs; all other PRs retain shared-account serialization');
   assert.match(productionLiveWorkflow,/id: public_plans_cache\n        if: always\(\) && steps\.wait_live\.outcome == 'success'/);
   assert.match(productionLiveWorkflow,/outcomes\.public_plans === 'success' && outcomes\.public_plans_cache === 'success'/);
   for (const id of ['roles_390','roles_1440','role_screen_matrix','role_bottom_sheet_matrix','nusuk_reference_assets','nusuk_theme_matrix','live_real_class']) {
@@ -448,7 +479,5 @@ test('admin plan price preview is live, safe for invalid currency, and remains i
  assert.match(adminSync,/client\.from\('plans'\)\.update\(row\)/);
  assert.match(adminSync,/client\.from\('plans'\)\.insert\(row\)/);
  const liveRoleWorkflow=readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml',import.meta.url),'utf8');
- const liveQaTrigger=liveRoleWorkflow.split('\n').find(line=>line.startsWith('    if:'));
- assert.ok(liveQaTrigger?.includes("github.event.pull_request.base.ref == 'main'")&&!liveQaTrigger.includes('head.ref'),'the admin pricing PR must use the generic main-targeting live QA trigger');
- assert.ok(liveRoleWorkflow.split('\n').some(line=>line.includes('[ "$PR_HEAD_REF" = "feat/wird-admin-pricing-bottom-sheets-2026-12-22" ]')),'the historical admin pricing PR remains classified read-only independently of the generic trigger');
+ assert.equal(liveRoleWorkflow.split('feat/wird-admin-pricing-bottom-sheets-2026-12-22').length-1,2,'legacy UI-only preview branch remains in the two batch-classification allowlists; generic PR triggering no longer needs a branch allowlist');
 });

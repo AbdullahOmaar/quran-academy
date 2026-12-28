@@ -64,8 +64,10 @@ test('WIRD-14 audit only toggles existing disclosures and never submits learning
 
 test('WIRD-14 audit is required by the live QA evaluator and uploaded as evidence',()=>{
  const branch='evidence/wird-14-live-focused-route-2026-12-23';
- const trigger=workflow.split(String.fromCharCode(10)).find(line=>line.startsWith('    if: (github.event_name'));
- assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'")&&!trigger.includes('head.ref'),'every PR targeting main must enter live QA without a branch allowlist');
+ const qaJobStart=workflow.indexOf('live-production-qa:');
+ const qaJobEnd=workflow.indexOf('\n    runs-on:',qaJobStart);
+ const qaJobHeader=workflow.slice(qaJobStart,qaJobEnd);
+ assert.ok(qaJobHeader.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'")&&!qaJobHeader.includes('head.ref =='),'all main-targeting PRs receive live QA through the generic trigger');
  assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR must remain UI/UX-only');
  assert.ok(workflow.includes('.head.ref == "'+branch+'"'),'post-merge run must remain UI/UX-only');
  assert.ok(workflow.includes('id: learning_route_audit'));
