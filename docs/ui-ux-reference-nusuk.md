@@ -72,3 +72,12 @@ Nusuk remains the ready, primary UI/UX reference. Reuse its applicable hierarchy
 Responsive regression coverage includes 375×812, 390×844, and 1440px. Compact forms continue to open as Bottom Sheets from below the persistent bottom navigation; the bar remains visible and hit-testable, and form content scrolls inside the sheet. Dense editors (group creation, class creation, and admin plan editing) use the dedicated full-page presentation rather than forcing a crowded sheet. These are layout acceptance rules, not permission to alter the public landing page.
 
 Admin plan data and public prices remain dynamic and sourced from admin-managed records. Do not add hardcoded package or price fallbacks.
+
+
+## Post-#462 public verification and internal review gate — 28 Dec 2026
+
+- The public deployment at `779d7b82dd7584525bcd01d984a7e4edc8df9303` was verified at 390px and 1440px for Home/Login, dynamic public plans, quick-access visibility, no horizontal overflow, and zero public runtime errors.
+- This public evidence does not assess the authenticated student/teacher/admin app shell and does not compare any internal screen with the original Nusuk app.
+- The authenticated 390px Nusuk comparison remains pending: the registered capture workstation was Offline and no owner-approved authenticated test session was available. Do not infer a pass or claim zero visual defects from public landing screenshots or CI visual-only fixtures.
+- `parityStatus=not_signed_off` remains until original authenticated internal 390px screenshots, direct side-by-side comparison against current original Nusuk screens, Boss review, and owner approval are complete.
+- The existing responsive/form-density rules remain unchanged: compact forms use contained Bottom Sheets above persistent navigation; crowded editors use dedicated pages; the public landing remains untouched; admin-managed prices remain dynamic.
