@@ -79,3 +79,12 @@ Separate backend HTTP failure evidence from browser transport failures so only a
 - The first attempted assertion refactor still searched for the evaluator declaration and the `includes(process.env.PR_HEAD_REF)` expression on one line, while the workflow intentionally splits the boolean declaration and allowlist array across adjacent lines.
 - The next CI run reproduced only this assertion failure; all earlier test suites in that run passed. Corrected the contract to assert the declaration line and exact allowlist-array line independently. No CI condition or runtime gate changed.
 - This is the second iteration of the same test assertion repair, now grounded in the actual two-line workflow structure. The new head `fcba53d91507f36ded7523ead2334d15ee918594` requires a full fresh five-check cycle.
+
+
+## Execution note — latest full CI failure and corrective test repair
+
+- On head `8414fe5007b77b5983ac5be28d49ddd020312fe8`, the required `validate` and first `build` both failed in the pre-existing calendar workflow-only contract test. The focused natural-error suite passed all 4 tests, including the explicit negative case where `net::ERR_CONNECTION_RESET` produces no backend HTTP response evidence and remains only in `transportFailures`.
+- Root cause: the calendar test still expected the audit and security branch names to be adjacent in the evaluator array. The live workflow correctly includes additional workflow-only branches, so the test's exact-substring assumption was stale.
+- Corrected only the test contract to inspect the evaluator declaration and the separate allowlist array line, requiring the audit, security-only, and provenance branch identifiers to be present. No workflow selector, auth condition, write gate, required check, or assertion about protected behavior was weakened.
+- The corrective commit is `0c73a8128de4a3ca75254255f83b0e148017f0da`; this creates a new head and invalidates every earlier CI result for merge purposes. All five required checks must run again on the new exact head.
+- The explicit negative contract remains: transport interruption alone must yield `hasBackendFailure=false`, an empty `backendErrorResponses`, and a populated `transportFailures`; only an actual HTTP response with failing status on an approved read may count.
