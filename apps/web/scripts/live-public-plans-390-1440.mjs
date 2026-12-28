@@ -128,7 +128,7 @@ async function capture(width,height,file){
  for(let sample=1;sample<=3;sample++){
   blockPublicPlansRpc=false;
   await page.goto(origin+'/?plans-proof='+width+'-'+sample,{waitUntil:'domcontentloaded'});
-  heroText=(await page.locator('.landing-copy h1').innerText()).replace(/\\s+/g,' ').trim();
+  heroText=(await page.locator('.landing-copy h1').innerText()).replace(/\s+/g,' ').trim();
   if(heroText!=='رحلتك مع القرآن تبدأ بوِرد')throw new Error('Public Arabic hero changed at '+width+'px/sample '+sample+': '+heroText);
   const cards=await waitForPlans();
   const fingerprint=JSON.stringify(cards.map(card=>({name:card.name,price:card.price,details:card.details,featured:card.featured})));
@@ -158,7 +158,7 @@ async function captureUnavailable(width,height,kind,file){
  else if(kind==='empty_catalogue')emptyPublicPlansNext=true;
  else throw new Error('Unknown unavailable proof mode: '+kind);
  await page.goto(origin+'/?plans-unavailable='+kind+'-'+width,{waitUntil:'domcontentloaded'});
- const heroText=(await page.locator('.landing-copy h1').innerText()).replace(/\\s+/g,' ').trim();
+ const heroText=(await page.locator('.landing-copy h1').innerText()).replace(/\s+/g,' ').trim();
  if(heroText!=='رحلتك مع القرآن تبدأ بوِرد')throw new Error('Public Arabic hero changed in '+kind+' state at '+width+'px: '+heroText);
  const state=await waitForUnavailable();
  const metrics=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,planCards:document.querySelectorAll('.public-plan-card').length}));
