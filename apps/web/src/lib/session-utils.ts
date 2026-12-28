@@ -33,7 +33,7 @@ export function academyTodayKey(timezone?:string){
  try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=(type:string)=>parts.find(item=>item.type===type)?.value||'';const value=part('year')+'-'+part('month')+'-'+part('day');return /^\d{4}-\d{2}-\d{2}$/.test(value)?value:''}catch{return ''}
 }
 import { dedupePostponementRequests as dedupePostponements } from './postponement-dedupe.mjs'
-export function dedupePostponementRequests(rows: Parameters<typeof dedupePostponements>[0]) { return dedupePostponements(rows) }
+export function dedupePostponementRequests<T extends Parameters<typeof dedupePostponements>[0][number]>(rows: T[]): T[] { return dedupePostponements(rows) }
 
 export function friendlyUiError(error:unknown,fallback:string){
  const message=error instanceof Error?error.message:String(error||'');
