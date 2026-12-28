@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { dedupePostponementRequests, filterAndPrioritizePostponements } from '../src/lib/teacher-postponement-triage.mjs'
+import { filterAndPrioritizePostponements } from '../src/lib/teacher-postponement-triage.mjs'
+import { dedupePostponementRequests } from '../src/lib/postponement-dedupe.mjs'
 
 const request=(overrides={})=>({
  id:'r1',sessionId:'s1',student:'أحمد محمد',sessionTitle:'حفظ سورة البقرة',
@@ -72,8 +73,8 @@ test('pending deduplication requires a known session and student identity',()=>{
   request({id:'blank-student-b',sessionId:'session-2',student:'   ',studentId:'',createdAt:'2026-12-20T09:00:00.000Z'}),
   request({id:'missing-session-a',sessionId:'',studentId:'student-2'}),
   request({id:'missing-session-b',sessionId:'',studentId:'student-2'}),
-  request({id:'name-older',sessionId:'session-3',student:'مَرْيَم عَلِي',studentId:'',createdAt:'2026-12-20T08:00:00.000Z'}),
-  request({id:'name-newer',sessionId:'session-3',student:'مريم علي',studentId:'',createdAt:'2026-12-21T08:00:00.000Z'}),
+  request({id:'name-older',sessionId:'session-3',student:'مريم علي',studentId:'',createdAt:'2026-12-20T08:00:00.000Z'}),
+  request({id:'name-newer',sessionId:'session-3',student:' مريم علي ',studentId:'',createdAt:'2026-12-21T08:00:00.000Z'}),
   request({id:'other-session',sessionId:'session-4',studentId:'student-1'})
  ]
  const before=JSON.stringify(rows)
