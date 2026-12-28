@@ -38,6 +38,9 @@ jobs:
         working-directory: apps/web
       - run: npm run check
         working-directory: apps/web
+      - name: Test PR body, preview eligibility and production-write guards
+        run: node --test scripts/pr-body-change-claim.test.mjs scripts/preview-eligibility-contract.test.mjs scripts/production-write-allowlist.test.mjs
+        working-directory: apps/web
       - name: Test WIRD evidence archive idempotency and Actions output handoff
         run: python3 -m unittest scripts.test_archive_wird14_17_live_evidence -v
         working-directory: apps/web
