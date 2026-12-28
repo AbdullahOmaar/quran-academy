@@ -5,6 +5,8 @@ import path from 'node:path';
 const origin=process.env.LIVE_VISUAL_BASE_URL||'https://wirdacademy.pages.dev';
 const expectedSha=process.env.CF_PAGES_COMMIT_SHA||'';
 const verifyStaleCache=process.env.VERIFY_PUBLIC_PLANS_CACHE==='true';
+const verifyEmptyCatalogue=process.env.VERIFY_PUBLIC_PLANS_EMPTY_SOURCE==='true';
+if(verifyEmptyCatalogue&&!verifyStaleCache)throw new Error('Empty-catalogue proof requires the stale-cache candidate proof mode.');
 const out=path.resolve('artifacts/live-public-plans');
 const academyId=process.env.VITE_ACADEMY_ID||'26262452-5822-4fa4-b469-52c9d857b3a5';
 const staleCachedPrices=[80,150,240];
@@ -184,6 +186,8 @@ try{
   unavailable.push(await captureUnavailable(375,812,'rpc_failure','live-home-plans-rpc-failure-375.png'));
   unavailable.push(await captureUnavailable(390,844,'rpc_failure','live-home-plans-rpc-failure-390.png'));
   unavailable.push(await captureUnavailable(1440,900,'rpc_failure','live-home-plans-rpc-failure-1440.png'));
+ }
+ if(verifyEmptyCatalogue){
   unavailable.push(await captureUnavailable(390,844,'empty_catalogue','live-home-plans-empty-catalogue-390.png'));
   if(!emptyPublicPlansDelivered||rpcTransport.empty!==1)throw new Error('An empty public catalogue response was not exercised exactly once: '+JSON.stringify(rpcTransport));
  }
@@ -196,7 +200,7 @@ try{
  if(mutations.length)throw new Error('The public plan freshness audit attempted a production mutation: '+JSON.stringify(mutations));
  if(errors.length)throw new Error('Public plan freshness audit had runtime errors: '+JSON.stringify(errors));
  const summary={
-  status:'passed',origin,expectedSha:expectedSha||null,version,mobile375,mobile,desktop,unavailable,pageErrors:errors,network,rpcTransport,
+  status:'passed',origin,expectedSha:expectedSha||null,version,mobile375,mobile,desktop,unavailable,emptyCatalogueProof:verifyEmptyCatalogue?{delivered:emptyPublicPlansDelivered,emptyResponses:rpcTransport.empty}:null,pageErrors:errors,network,rpcTransport,
   liveSeed:{...primed},stalePriceCacheFixture:verifyStaleCache?{seededUsdPrices:staleCachedPrices,seededSarPrices:staleCachedSarPrices,behavior:'ignored by public loader; RPC failure/empty catalogue render designed unavailable state',localStorageOnly:true}:null,
   productionWrites:0,productionDeletes:0,productionMutations:mutations
  };
