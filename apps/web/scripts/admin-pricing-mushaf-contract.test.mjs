@@ -111,7 +111,7 @@ test('live postponement proof remains owner-blocked without production session w
   assert.match(livePostponement, /status:'BLOCKED-OWNER'/)
   assert.match(livePostponement, /persistedAfterReload: true/)
   assert.match(livePostponement, /scheduleMutation: 'none/)
-  assert.match(liveFilledWorkflow, /Record authenticated production evidence as owner-blocked without logging in/);
+  assert.match(liveFilledWorkflow, /Record real authenticated production flows as owner-blocked; retain isolated local-fixture proof/);
   assert.doesNotMatch(liveFilledWorkflow, /LIVE_DEMO_POSTPONEMENT_SESSION_ID|Verify live student-to-admin atomic postponement/, 'public post-deploy proof must not schedule or reuse a production demo session');
 })
 
@@ -368,7 +368,7 @@ test('public prices fail closed on transient RPC failures instead of rendering s
  assert.ok(nusukTheme.includes('.app-shell .empty span{color:var(--card-muted)!important}'),'Nusuk empty-state descriptions use accessible light/dark tokens');
  assert.ok(nusukTheme.includes('.app-shell .empty b{color:var(--card-text)!important}'),'Nusuk empty-state headings use the primary text token');
  assert.ok(nusukTheme.includes('.app-shell .admin-chat-row small{color:var(--card-muted)!important}'),'Nusuk admin chat preview captions use accessible light/dark tokens');
- assert.match(productionLiveWorkflow,/Verify stale public price cache is rejected when transient RPC failures occur/);
+ assert.match(liveFilledWorkflow,/Verify stale public price cache is rejected when transient RPC failures occur/);
  assert.match(productionLiveWorkflow,/PUBLIC_PLANS_CACHE_OUTCOME/);
 });
 
