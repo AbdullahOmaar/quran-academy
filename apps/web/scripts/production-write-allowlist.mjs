@@ -10,7 +10,7 @@ function parseAllowlist(value) {
  * case-insensitive so a case-only namespace variant cannot escape the denylist.
  */
 export const LOCAL_PREVIEW_BRANCH_PREFIXES = Object.freeze([
-  'qa/', 'fix/', 'feat/', 'feature/', 'test/', 'evidence/', 'review/', 'docs/', 'chore/'
+  'qa/', 'fix/', 'feat/', 'feature/', 'test/', 'evidence/', 'review/', 'docs/', 'chore/', 'audit/'
 ])
 
 /**
