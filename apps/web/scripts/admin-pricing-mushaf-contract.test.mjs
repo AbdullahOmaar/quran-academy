@@ -382,6 +382,8 @@ test('live production role and package checks run independently of the optional 
     'the bootstrap push resolves the deployed main SHA rather than treating its un-deployed head as production');
   assert.ok(productionLiveWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || steps.main_sha.outputs.sha || github.event.workflow_run.head_sha }}"),
     'the production readiness gate pins the deployed main SHA during the bootstrap push');
+  assert.ok(productionLiveWorkflow.includes("group: ${{ github.event_name == 'push' && github.ref_name == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28' && 'wird-live-production-qa-bootstrap-readonly' || 'wird-live-production-qa-shared-accounts' }}"),
+    'credential-free bootstrap QA uses an isolated read-only concurrency group');
   assert.match(productionLiveWorkflow,/id: public_plans_cache\n        if: always\(\) && steps\.wait_live\.outcome == 'success'/);
   assert.match(productionLiveWorkflow,/outcomes\.public_plans === 'success' && outcomes\.public_plans_cache === 'success'/);
   for (const id of ['roles_390','roles_1440','role_screen_matrix','role_bottom_sheet_matrix','nusuk_reference_assets','nusuk_theme_matrix','live_real_class']) {
