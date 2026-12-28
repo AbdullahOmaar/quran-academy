@@ -6,15 +6,13 @@ export function dedupePostponementRows(rows) {
  const ids=new Set(),pending=new Set()
  return [...rows].sort((a,b)=>{
   const x=Date.parse(a.createdAt),y=Date.parse(b.createdAt)
-  return (Number.isFinite(y)?y:-Infinity)-(Number.isFinite(x)?x:-Infinity)
+  return Number.isFinite(y)?Number.isFinite(x)?y-x:-1:Number.isFinite(x)?1:0
  }).filter(row=>{
-  const id=row.id?.trim()||''
+  const id=row.id?.trim()
   if(id&&ids.has(id))return false
   if(id)ids.add(id)
-  if(row.status!=='pending')return true
-  const session=row.sessionId?.trim()||'',student=(row.studentId||row.student||'').trim().toLowerCase()
-  if(!session||!student)return true
-  const key=session+'\0'+student
+  if(row.status!=='pending'||!row.sessionId?.trim()||!(row.studentId?.trim()||row.student?.trim()))return true
+  const key=row.sessionId+':'+(row.studentId?.trim()||row.student.trim().toLowerCase())
   if(pending.has(key))return false
   pending.add(key);return true
  })
