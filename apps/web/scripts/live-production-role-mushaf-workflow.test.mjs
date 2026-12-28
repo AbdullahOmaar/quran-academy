@@ -75,7 +75,7 @@ test('WIRD-10/14/17 evidence closeout is forced UI/UX-only and never enters prod
 test('post-#379 batch routes read-only WIRD-22 and WIRD-28 proofs after the exact merge deploy',()=>{
   const branch='evidence/wird-14-22-28-post379-readonly-2026-12-25';
   const lines=workflow.split(String.fromCharCode(10));
-  const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
   const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
   const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -106,7 +106,7 @@ test('post-#379 batch routes read-only WIRD-22 and WIRD-28 proofs after the exac
 test('natural WIRD-14/WIRD-28 observations run against the exact PR base and merge deploy without injection',()=>{
   const branch='qa/wird-14-28-natural-live-state-audit-2026-12-25';
   const lines=workflow.split(String.fromCharCode(10));
-  const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
   const writeGuard=lines.find(line=>line.includes('if [ \"$LIVE_DEMO_ALLOW_PRODUCTION_WRITES\" = \"true\" ]'));
   const prClassifier=lines.find(line=>line.includes('if [ \"$EVENT_NAME\" = \"pull_request\" ] && {'));
   const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -132,7 +132,7 @@ test('natural WIRD-14/WIRD-28 observations run against the exact PR base and mer
 test('PR #382 is explicitly routed to the read-only natural WIRD-14/28 audit',()=>{
   const branch='qa/wird-14-28-route-and-mascot-matrix-2026-12-25';
   const lines=workflow.split(String.fromCharCode(10));
-  const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
   const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
   const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -152,7 +152,7 @@ test('PR #382 is explicitly routed to the read-only natural WIRD-14/28 audit',()
 test('demo journey closeout runs read-only live quick-access captures before and after merge',()=>{
  const branch='qa/wird-demo-journey-and-evidence-closeout-2026-12-25';
  const lines=workflow.split(String.fromCharCode(10));
- const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -183,7 +183,7 @@ test('demo journey closeout runs read-only live quick-access captures before and
 test('PR #383 local demo batch is routed to read-only live QA and post-deploy natural audit',()=>{
   const branch='qa/wird-demo-journey-and-evidence-closeout-2026-12-25';
   const lines=workflow.split(String.fromCharCode(10));
-  const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
   const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
   const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -200,7 +200,7 @@ test('PR #383 local demo batch is routed to read-only live QA and post-deploy na
 test('owner mascot batch is internal-only and captures authenticated states at 390/1440',()=>{
   const branch='feat/wird-mascot-home-layered-motion-2026-12-25';
   const lines=workflow.split(String.fromCharCode(10));
-  const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
   const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
   const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -226,7 +226,7 @@ test('owner mascot batch is internal-only and captures authenticated states at 3
 test('PR #385 review/evidence batch is strictly UI/UX-only and keeps production writes disabled',()=>{
   const branch='evidence/pr384-review-and-map-reconcile-2026-12-26';
   const lines=workflow.split(String.fromCharCode(10));
-  const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
   const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
   const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -240,7 +240,7 @@ test('PR #385 review/evidence batch is strictly UI/UX-only and keeps production 
 test('WIRD-11 avatar picker PR is routed through read-only live QA and excluded from production writes',()=>{
  const branch='fix/wird-11-avatar-picker-guard-2026-12-26';
  const lines=workflow.split(String.fromCharCode(10));
- const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -254,7 +254,7 @@ test('WIRD-11 avatar picker PR is routed through read-only live QA and excluded 
 test('PR #389 evidence closeout is routed through read-only live QA before and after merge',()=>{
  const branch='docs/wird-nusuk-bottom-sheet-evidence-closeout-2026-12-26';
  const lines=workflow.split(String.fromCharCode(10));
- const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -270,7 +270,7 @@ test('PR #389 evidence closeout is routed through read-only live QA before and a
 test('post-#389 persistent-shell QA repair is routed read-only before and after merge',()=>{
  const branch='fix/wird-post389-persistent-shell-qa-2026-12-26';
  const lines=workflow.split(String.fromCharCode(10));
- const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -286,7 +286,7 @@ test('post-#389 persistent-shell QA repair is routed read-only before and after 
 test('post-#391 natural role-state batch is read-only and requires exact post-deploy proofs',()=>{
  const branch='qa/wird-natural-states-role-matrix-2026-12-26';
  const lines=workflow.split(String.fromCharCode(10));
- const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -307,7 +307,7 @@ test('post-#391 natural role-state batch is read-only and requires exact post-de
 test('post-#392 evidence closeout remains UI/UX-only before and after merge',()=>{
  const branch='docs/post392-evidence-closeout-2026-12-26';
  const lines=workflow.split(String.fromCharCode(10));
- const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -330,7 +330,7 @@ test('post-#392 evidence closeout remains UI/UX-only before and after merge',()=
 test('post-#393 live evidence closeout is read-only and preserves natural role proofs',()=>{
  const branch='docs/post393-live-evidence-closeout-2026-12-26';
  const lines=workflow.split(String.fromCharCode(10));
- const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -354,7 +354,7 @@ test('post-#393 live evidence closeout is read-only and preserves natural role p
 test('post-#394 live evidence closeout is UI/UX-only and preserves exact read-only post-deploy proofs',()=> {
  const branch='docs/post394-live-evidence-closeout-2026-12-26';
  const lines=workflow.split(String.fromCharCode(10));
- const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -377,7 +377,7 @@ test('post-#394 live evidence closeout is UI/UX-only and preserves exact read-on
 test('student homework follow-through runs read-only live QA before and after deployment', () => {
  const branch='feat/student-homework-followthrough-2026-12-27';
  const lines=workflow.split(String.fromCharCode(10));
- const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -395,7 +395,7 @@ test('student homework follow-through runs read-only live QA before and after de
 test('post-#407 WIRD-10/14/28 evidence batch is read-only before and after merge',()=>{
  const branch='qa/wird-10-14-28-post407-readonly-batch-2026-12-27';
  const lines=workflow.split(String.fromCharCode(10));
- const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -422,7 +422,7 @@ test('post-#407 WIRD-10/14/28 evidence batch is read-only before and after merge
 test('WIRD-11 profile evidence branch stays read-only and uses authenticated role matrix',()=>{
  const branch='qa/wird-11-profile-readonly-proof-2026-12-27';
  const lines=workflow.split(String.fromCharCode(10));
- const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -448,7 +448,7 @@ test('post-#409 WIRD-17/18 schedule-readiness evidence batch stays read-only bef
  const previewIndex=lines.findIndex(line=>line.includes('- name: Build PR preview for candidate live role proofs'));
  const readinessIndex=lines.findIndex(line=>line.includes('- name: Audit WIRD-17/18 schedule readiness on candidate PR preview (read-only)'));
  assert.ok(previewIndex>=0&&readinessIndex>=0&&previewIndex<readinessIndex,'candidate preview must be built before the schedule-readiness audit references its outcome');
- const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -478,7 +478,7 @@ test('post-#409 WIRD-17/18 schedule-readiness evidence batch stays read-only bef
 test('learning catalog resilience PR is routed through read-only live QA before and after merge', () => {
   const branch = 'qa/wird-14-28-learning-catalog-resilience-2026-12-27';
   const lines = workflow.split(String.fromCharCode(10));
-  const trigger = lines.find(line => line.startsWith('    if: (github.event_name'));
+  const trigger = lines.find(line => line.startsWith('    if: github.event_name == \'pull_request\''));
   const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
   const prClassifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
@@ -494,7 +494,7 @@ test('learning catalog resilience PR is routed through read-only live QA before 
 test('post-#416 29-item evidence reconciliation is routed through read-only live QA', () => {
   const branch = 'docs/wird-29-post416-live-reconciliation-2026-12-27';
   const lines = workflow.split(String.fromCharCode(10));
-  const trigger = lines.find(line => line.startsWith('    if: (github.event_name'));
+  const trigger = lines.find(line => line.startsWith('    if: github.event_name == \'pull_request\''));
   const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
   const prClassifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
@@ -523,7 +523,7 @@ test('post-#419 natural audit selector is standalone and does not opt into unrel
 test('post-#419 selector repair runs read-only live QA on its exact branch', () => {
   const branch = 'fix/wird-post418-postdeploy-natural-audit-selector-2026-12-27';
   const lines = workflow.split(String.fromCharCode(10));
-  const trigger = lines.find(line => line.startsWith('    if: (github.event_name'));
+  const trigger = lines.find(line => line.startsWith('    if: github.event_name == \'pull_request\''));
   const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
   const classifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const resolver = lines.find(line => line.includes('merged_uiux_review_pr='));
@@ -547,7 +547,7 @@ test('post-#420 selector-repair merge requires the natural WIRD-14/WIRD-28 post-
 test('post-#420 resolver fix runs pre-merge QA read-only on its exact branch', () => {
   const branch = 'fix/wird-post420-natural-postdeploy-resolution-2026-12-27';
   const lines = workflow.split(String.fromCharCode(10));
-  const trigger = lines.find(line => line.startsWith('    if: (github.event_name'));
+  const trigger = lines.find(line => line.startsWith('    if: github.event_name == \'pull_request\''));
   const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true"'));
   const classifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   assertGenericLiveQaTrigger(trigger);
@@ -559,7 +559,7 @@ test('post-#420 resolver fix runs pre-merge QA read-only on its exact branch', (
 test('WIRD-28 empty-mascot fix is eligible for read-only live QA and excluded from production writes', () => {
   const branch = 'fix/wird-28-empty-mascot-visibility-2026-12-27';
   const lines = workflow.split(String.fromCharCode(10));
-  const trigger = lines.find(line => line.startsWith('    if: (github.event_name'));
+  const trigger = lines.find(line => line.startsWith('    if: github.event_name == \'pull_request\''));
   const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true"'));
   const classifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   assertGenericLiveQaTrigger(trigger);
@@ -574,7 +574,7 @@ test('student learning insight recovery batch runs read-only live QA without dem
   const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
   const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
-  const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
   const mergedUiuxCase=lines.findIndex(line=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(lines.indexOf(line),lines.indexOf(line)+8).some(candidate=>candidate.includes('"'+branch+'"')));
   assertGenericLiveQaTrigger(trigger);
   assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must be excluded from production-write opt-in');
@@ -596,7 +596,7 @@ test('student learning insight recovery batch runs read-only live QA without dem
 test('WIRD-14/28 refresh continuity is routed through read-only PR and exact post-deploy UI/UX checks',()=>{
  const branch='feat/wird-14-28-learning-refresh-mascot-continuity-2026-12-27';
  const lines=workflow.split(String.fromCharCode(10));
- const trigger=lines.find(line=>line.startsWith('    if: (github.event_name'));
+ const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -626,7 +626,7 @@ test('WIRD-14 independent-source readiness batch remains UI/UX-only after its ex
 
  
 test('an unnamed PR branch triggers live QA and production writes fail closed by default', () => {
-  const trigger = workflow.split('\n').find(line => line.startsWith('    if: (github.event_name'));
+  const trigger = workflow.split('\n').find(line => line.startsWith('    if: github.event_name == \'pull_request\''));
   assertGenericLiveQaTrigger(trigger);
   const unknownBranch = 'test/new-unlisted-branch-2099-01-01';
   const shouldRun = (eventName, baseRef) => eventName === 'pull_request' && baseRef === 'main';
@@ -659,7 +659,7 @@ test('live-production-qa runs only for PRs targeting main and keeps the candidat
 
 test('every main-targeting PR runs live-production-qa while an unapproved branch remains read-only', () => {
   const triggerLine = workflow.split(String.fromCharCode(10)).find(line =>
-    line.trimStart().startsWith("if: (github.event_name == 'pull_request'")) || '';
+    line.trimStart().startsWith("if: github.event_name == 'pull_request'")) || '';
   assert.ok(triggerLine.includes("github.event.pull_request.base.ref == 'main'"),
     'every PR targeting main triggers live QA');
   assert.doesNotMatch(triggerLine.split('#')[0], /head\.ref\s*==/,
