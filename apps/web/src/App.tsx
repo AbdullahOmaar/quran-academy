@@ -14,6 +14,7 @@ import NotificationPopover from './components/NotificationPopover'
 import { useStoredState } from './lib/persisted-state'
 import { academyRoleLabel, decodeChatMessage, defaultAvatarFor, defaultAvatars, demoUsers, seedDate, seedTimestamp, personReferenceMatches, roleHomes, roleNames, roleNamesEn, sessionStudentPeople, uniquePersonId, type AcademyCertificate, type AcademyGroup, type AcademyInvoice, type AcademyNotification, type AcademyPerson, type AttendanceRecord, type PostponementRequest, type Role, type SessionRecord, type TeacherAssessment, type TeacherReview, type User, type WirdEntry } from './lib/academy-model'
 import { signInAcademy, signOutAcademy, clearAcademySessionForLocalDemo, SyncIndicator, isAcademyAuthConfigured, isAcademyDemoMode, restoreAcademySession, loadAcademyUsername, updateAcademyUsername, recordPublicHomeEvent, loadAcademyWorkspaceSnapshot, loadAcademyProfileSocial, createAcademyProfilePost, saveAcademyProfileIntroVideo, addAcademyProfilePlaylistVideo, deleteAcademyProfileVideo, createAcademyMember, enqueueAcademyOperation, waitForAcademyOperation, loadAccountMedia, uploadAccountMedia, loadAcademyFinance, createAcademyInvoice, submitAcademyPaymentProof, reviewAcademyPaymentProof, loadAcademyReports, loadAcademyNotifications,  sendAcademyNotification, markAcademyNotificationRead, loadAcademyProfileModeration, reviewAcademyProfileContent, reviewAcademyTeacherReview, requestAcademyPasswordReset, getAcademyRecoverySession, updateAcademyPassword, loadAcademyChatMessages, sendAcademyChatMessage, subscribeAcademyChatMessages, enqueueAcademySessionReminder, submitAcademyTeacherReview, verifyAcademySessionMeetingJoin, academyLocalDateTimeToUtc } from './lib/sync'
+import { validateProfileMediaFile } from './lib/profile-media-validation.mjs'
 import { loadAcademyTeacherAvailability, saveAcademyTeacherAvailability } from './lib/teacher-availability'
 import { subscribeWorkspaceRefresh } from './lib/workspace-refresh'
 import { createAcademyPostponementRequest, decideAcademyPostponementRequest, loadAcademyPostponements } from './lib/sync-postponements'
@@ -360,13 +361,11 @@ function AppShell({user,onLogout,children,sessions,academyTimezone,workspaceStat
   event.currentTarget.value=''
   if(!file)return
   setProfileMediaError('')
-  const supportedTypes=['image/jpeg','image/png','image/webp','image/avif']
-  if(!supportedTypes.includes(file.type)){
-   setProfileMediaError(uiText('الصيغ المدعومة: JPG أو PNG أو WEBP أو AVIF.','Supported formats: JPG, PNG, WEBP, and AVIF.'))
-   return
-  }
-  if(file.size<=0||file.size>3*1024*1024){
-   setProfileMediaError(uiText('حجم الصورة يجب ألا يتجاوز 3 ميجابايت.','The image must not exceed 3 MB.'))
+  const validation=validateProfileMediaFile(file)
+  if(!validation.valid){
+   setProfileMediaError(validation.reason==='unsupported_type'
+    ?uiText('الصيغ المدعومة: JPG أو PNG أو WEBP أو AVIF.','Supported formats: JPG, PNG, WEBP, and AVIF.')
+    :uiText('حجم الصورة يجب ألا يتجاوز 3 ميجابايت.','The image must not exceed 3 MB.'))
    return
   }
   try{
