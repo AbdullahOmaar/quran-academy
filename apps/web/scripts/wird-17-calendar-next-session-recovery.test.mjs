@@ -98,3 +98,19 @@ test('waiting states never expose forms, links, backend diagnostics, or fabricat
   assert.match(app, /getUpcomingSessions\(sessions\)/)
   assert.doesNotMatch(app, /createAcademySession|saveAcademySession|insert\(|update\(|delete\(/)
 })
+
+
+test('the exact regression PR receives required preview QA without demo credentials or session IDs', () => {
+  const branch = 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'
+  const lines = workflow.split('\n')
+  const job = lines.find(line => line.startsWith('    if: (github.event_name'))
+  const classifier = lines.find(line => line.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'))
+  const previewMode = lines.find(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes(branch))
+  const credentialLines = lines.filter(line => line.includes('LIVE_DEMO_') && line.includes('secrets.') && line.includes('pull_request'))
+  assert.ok(job?.includes("github.event.pull_request.head.ref == '" + branch + "'"), 'live-production-qa must run, not be skipped')
+  assert.ok(classifier, 'the PR must remain in the UI/UX-only lane')
+  assert.ok(previewMode, 'visual checks must use the candidate preview fixture')
+  assert.ok(credentialLines.length > 0 && credentialLines.every(line => line.includes("head.ref != '" + branch + "'")), 'no demo credential secret may be passed to this PR')
+  assert.ok(workflow.includes("head.ref == '" + branch + "' ? '' : (steps.live_session_id.outputs.session_id || secrets.LIVE_DEMO_MUSHAF_SESSION_ID)"), 'no Mushaf session ID may be passed to this PR')
+  assert.ok(!lines.some(line => line.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]; then wird17_18_readonly=true')), 'owner-authenticated schedule audit must not be enabled without owner sessions')
+})
