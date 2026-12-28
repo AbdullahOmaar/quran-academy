@@ -202,7 +202,8 @@ test('live production QA authenticates every role audit and allows this follow-u
     const previewOnlyFlag = name + ": ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' || github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27' || github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28') && 'true' || 'false' }}";
     assert.ok(productionLiveWorkflow.includes(previewOnlyFlag), name + ' must enable local fixtures only in the two candidate PR previews');
   }
-  assert.match(productionLiveWorkflow,/fix\/live-plans-postdeploy-qa-2026-12-20/);
+  const liveQaTrigger = productionLiveWorkflow.split('\\n').find(line => line.startsWith('    if:'));
+  assert.ok(liveQaTrigger?.includes("github.event.pull_request.base.ref == 'main'") && !liveQaTrigger.includes('head.ref'), 'all PRs targeting main must trigger live QA without a branch allowlist');
   assert.doesNotMatch(roleSheets,/VISUAL_DEMO_ONLY: \$\{\{ secrets\./);
   const liveStudentCredential = productionLiveWorkflow.split('\n').find(line => line.includes('LIVE_DEMO_STUDENT_EMAIL:') && line.includes('secrets.LIVE_DEMO_STUDENT_EMAIL'));
   assert.ok(liveStudentCredential?.includes("head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && liveStudentCredential.includes("head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && liveStudentCredential.includes("head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && liveStudentCredential.endsWith("|| '' }}"), 'live production QA credentials remain unavailable to both read-only PRs');
@@ -447,5 +448,7 @@ test('admin plan price preview is live, safe for invalid currency, and remains i
  assert.match(adminSync,/client\.from\('plans'\)\.update\(row\)/);
  assert.match(adminSync,/client\.from\('plans'\)\.insert\(row\)/);
  const liveRoleWorkflow=readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml',import.meta.url),'utf8');
- assert.equal(liveRoleWorkflow.split('feat/wird-admin-pricing-bottom-sheets-2026-12-22').length-1,3,'PR branch is included in the UI-only read-only live QA allowlists');
+ const liveQaTrigger=liveRoleWorkflow.split('\\n').find(line=>line.startsWith('    if:'));
+ assert.ok(liveQaTrigger?.includes("github.event.pull_request.base.ref == 'main'")&&!liveQaTrigger.includes('head.ref'),'the admin pricing PR must use the generic main-targeting live QA trigger');
+ assert.ok(liveRoleWorkflow.split('\\n').some(line=>line.includes('[ "$PR_HEAD_REF" = "feat/wird-admin-pricing-bottom-sheets-2026-12-22" ]')),'the historical admin pricing PR remains classified read-only independently of the generic trigger');
 });
