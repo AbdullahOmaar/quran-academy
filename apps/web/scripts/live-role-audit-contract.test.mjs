@@ -355,7 +355,7 @@ test('post-deploy public verification never logs in or injects a demo session', 
     'production writes remain false by default and require exact branch, approval reference and explicit secret');
   const unknownBranch = 'qa/unlisted-negative-branch';
   const qaRunsForUnknownBranch = workflow.includes("if: (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main')");
-  const writeEnv = workflow.split('\\n').find(line => line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:')) || '';
+  const writeEnv = workflow.split(String.fromCharCode(10)).find(line => line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:')) || '';
   const writeApproved = ({ branch, approvedBranch, approvalReference, secret }) =>
     Boolean(approvedBranch && branch === approvedBranch && approvalReference && secret === 'true');
   const writesForUnknownBranch = writeApproved({ branch: unknownBranch, approvedBranch: '', approvalReference: '', secret: '' });
