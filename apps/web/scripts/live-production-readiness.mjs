@@ -5,6 +5,7 @@ import { clickSpaAndWaitForURL } from './live-spa-navigation.mjs';
 
 const origin = (process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev').replace(/\/$/, '');
 const expectedSha = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || '';
+const approvedHeroPhrase = 'رحلتك مع القرآن تبدأ بوِرد';
 if (!/^[0-9a-f]{40}$/i.test(expectedSha)) throw new Error('Expected an exact 40-character production commit SHA.');
 const output = path.resolve('artifacts/live-production-readiness');
 fs.mkdirSync(output, { recursive: true });
@@ -91,6 +92,10 @@ try {
       }
       else {
         await page.waitForFunction(() => (document.querySelector('main')?.innerText || document.body.innerText).trim().length > 40);
+        const heroText = (await page.getByRole('heading', { level: 1 }).first().innerText()).replace(/\s+/g, ' ').trim();
+        if (!heroText.includes(approvedHeroPhrase)) {
+          throw new Error('Public Home hero did not match the approved Arabic phrase: ' + JSON.stringify({ heroText, approvedHeroPhrase }));
+        }
         await page.locator('.public-plans-section').waitFor({ state: 'visible', timeout: 15000 });
         await page.waitForFunction(() => {
           const section = document.querySelector('.public-plans-section');

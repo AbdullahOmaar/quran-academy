@@ -23,6 +23,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name == 'push' && 'pull_request' || github.event_name }}
           PR_HEAD_REF: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number || '' }}
           DEPLOYED_HEAD_SHA: ${{ github.event_name == 'push' && github.sha || github.event.workflow_run.head_sha }}
           # Authenticated read-only QA is opt-in per exact owner-approved branch; all other PRs receive no demo credentials.
           WIRD_AUTH_READS_APPROVED_BRANCH: ${{ vars.WIRD_AUTH_READS_APPROVED_BRANCH }}
@@ -143,8 +144,23 @@ jobs:
           if [ "$EVENT_NAME" = "pull_request" ] && [ "$PR_HEAD_REF" = "qa/wird-post449-guard-live-readback-2026-12-28" ]; then wird_quick_access=true; fi
           echo "Resolved live QA batch: ui_ux_only=$ui_ux_only, wird22_readonly=$wird22_readonly, wird28_postdeploy=$wird28_postdeploy, wird_quick_access=$wird_quick_access"
           workflow_only_batch=false
-          if [ "$EVENT_NAME" = "pull_request" ] && { [ "$PR_HEAD_REF" = "chore/live-production-qa-any-main-pr-readonly-2026-12-28" ] || [ "$PR_HEAD_REF" = "docs/pr-414-442-final-audit-2026-12-28" ] || [ "$PR_HEAD_REF" = "test/wird-14-28-auth-gate-negative-2026-12-28" ] || [ "$PR_HEAD_REF" = "fix/wird-14-28-natural-error-provenance-2026-12-28" ] || [ "$PR_HEAD_REF" = "docs/wird-29-post448-live-reconcile-2026-12-28" ] || [ "$PR_HEAD_REF" = "fix/wird-18-single-source-dedupe-write-allowlist-2026-12-28" ] || [ "$PR_HEAD_REF" = "docs/wird-446-452-hero-retrospective-2026-12-28" ]; }; then workflow_only_batch=true; fi
+          workflow_only_context_b64=''
+          workflow_only_reason='not_pull_request'
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "${PR_NUMBER:-}" ]; then
+            if pr_json="$(gh api "/repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" 2>/dev/null)" && files_pages="$(gh api --paginate --slurp "/repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" 2>/dev/null)"; then
+              if files_json="$(printf '%s' "$files_pages" | jq -ce '[.[][] | .filename]')"; then
+                if context_json="$(jq -cn --argjson pr "$pr_json" --argjson files "$files_json" '{eventName:"pull_request",authorLogin:($pr.user.login // ""),repositoryOwner:($pr.base.repo.owner.login // ""),authorAssociation:($pr.author_association // ""),body:($pr.body // ""),changedFiles:$files}')"; then
+                  workflow_only_context_b64="$(printf '%s' "$context_json" | base64 -w0)"
+                  classifier_output="$(WIRD_WORKFLOW_ONLY_CONTEXT_B64="$workflow_only_context_b64" node apps/web/scripts/workflow-only-pr-classifier.mjs)"
+                  workflow_only_batch="$(printf '%s' "$classifier_output" | jq -r '.eligible == true')"
+                  workflow_only_reason="$(printf '%s' "$classifier_output" | jq -r '.reason // "invalid_classifier_result"')"
+                fi
+              fi
+            fi
+          fi
           echo "workflow_only_batch=$workflow_only_batch" >> "$GITHUB_OUTPUT"
+          echo "workflow_only_context_b64=$workflow_only_context_b64" >> "$GITHUB_OUTPUT"
+          echo "workflow_only_reason=$workflow_only_reason" >> "$GITHUB_OUTPUT"
           echo "production_write_opt_in=$production_write_opt_in" >> "$GITHUB_OUTPUT"
           echo "live_auth_approved=$live_auth_approved" >> "$GITHUB_OUTPUT"
           echo "ui_ux_only=$ui_ux_only" >> "$GITHUB_OUTPUT"
@@ -742,6 +758,7 @@ jobs:
           PR_PREVIEW_OUTCOME: ${{ steps.pr_preview.outcome }}
           LIVE_READINESS_OUTCOME: ${{ steps.wait_live.outcome }}
           WORKFLOW_ONLY_BATCH: ${{ steps.batch_mode.outputs.workflow_only_batch }}
+          WORKFLOW_ONLY_CONTEXT_B64: ${{ steps.batch_mode.outputs.workflow_only_context_b64 }}
           PRODUCTION_WRITE_OPT_IN: ${{ steps.batch_mode.outputs.production_write_opt_in }}
           ROLE_390_OUTCOME: ${{ steps.roles_390.outcome }}
           ROLE_1440_OUTCOME: ${{ steps.roles_1440.outcome }}
@@ -775,9 +792,16 @@ jobs:
           node --input-type=module <<'NODE'
           const uiUxOnly = process.env.UI_UX_ONLY === 'true';
           const quickAccessRequired = process.env.PRODUCTION_QUICK_ACCESS_CAPTURE_REQUIRED === 'true';
-          const workflowOnlyBatch = process.env.WORKFLOW_ONLY_BATCH === 'true' &&
-            process.env.EVENT_NAME === 'pull_request' &&
-            ['chore/live-production-qa-any-main-pr-readonly-2026-12-28', 'docs/wird-29-post448-live-reconcile-2026-12-28', 'docs/pr-414-442-final-audit-2026-12-28', 'test/wird-14-28-auth-gate-negative-2026-12-28', 'fix/wird-14-28-natural-error-provenance-2026-12-28', 'fix/wird-18-single-source-dedupe-write-allowlist-2026-12-28', 'docs/wird-446-452-hero-retrospective-2026-12-28'].includes(process.env.PR_HEAD_REF);
+          import { isWorkflowOnlyPr } from './apps/web/scripts/workflow-only-pr-classifier.mjs';
+          const workflowOnlyContext = (() => {
+            try { return JSON.parse(Buffer.from(process.env.WORKFLOW_ONLY_CONTEXT_B64 || '', 'base64').toString('utf8')); }
+            catch { return null; }
+          })();
+          const sharedWorkflowOnlyDecision = isWorkflowOnlyPr(workflowOnlyContext);
+          if ((process.env.WORKFLOW_ONLY_BATCH === 'true') !== sharedWorkflowOnlyDecision) {
+            throw new Error('Shell and JavaScript workflow-only classifiers disagree for the same exact PR context.');
+          }
+          const workflowOnlyBatch = sharedWorkflowOnlyDecision;
           const workflowOnlyRequiredPass = workflowOnlyBatch &&
             process.env.UI_UX_ONLY === 'true' &&
             process.env.PRODUCTION_WRITE_OPT_IN === 'false' &&
