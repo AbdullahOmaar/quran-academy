@@ -378,7 +378,7 @@ test('live production role and package checks run independently of the optional 
     previewStep.includes("github.event_name == 'push'") &&
     previewStep.includes("github.ref_name == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'"),
     'the optional preview is limited to main-targeting PRs and the exact workflow-only bootstrap push');
-  assert.match(productionLiveWorkflow,/id: main_sha[\\s\\S]*?gh api "repos\/\$\{GITHUB_REPOSITORY\}\/commits\/main"/,
+  assert.match(productionLiveWorkflow,/id: main_sha[\s\S]*?gh api "repos\/\$\{GITHUB_REPOSITORY\}\/commits\/main"/,
     'the bootstrap push resolves the deployed main SHA rather than treating its un-deployed head as production');
   assert.ok(productionLiveWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || steps.main_sha.outputs.sha || github.event.workflow_run.head_sha }}"),
     'the production readiness gate pins the deployed main SHA during the bootstrap push');
