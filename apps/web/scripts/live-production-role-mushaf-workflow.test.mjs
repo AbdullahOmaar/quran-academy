@@ -714,3 +714,17 @@ test('unapproved branches fail closed before any LIVE_DEMO or authenticated Nusu
   const eligible = x => Boolean(x.approvedBranch && x.branch === x.approvedBranch && x.approvalReference && x.approvalToken === 'true');
   assert.equal(eligible(unknown), false);
 });
+
+
+test('WIRD-11 PR candidate preview exposes local display-only role access without live demo credentials',()=>{
+ const workflow=read('../../../.github/workflows/live-production-role-mushaf.yml');
+ const start=workflow.indexOf('name: Build PR preview for candidate live role proofs');
+ const end=workflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview',start);
+ const preview=workflow.slice(start,end);
+ for(const key of ['VITE_ACADEMY_DEMO_MODE:','VITE_ACADEMY_QUICK_ACCESS:']){
+  const line=preview.split('\\n').find(value=>value.trimStart().startsWith(key));
+  assert.ok(line?.includes('fix/wird-11-shared-profile-media-validation-2026-12-28'),key+' must allow only this PR preview branch');
+  assert.ok(line.includes("github.event_name == 'pull_request'"));
+ }
+ assert.doesNotMatch(preview,/LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/);
+});
