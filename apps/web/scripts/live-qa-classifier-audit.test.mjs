@@ -16,7 +16,7 @@ test('workflow-only classification is owner-marked, positive, and path constrain
     changedFiles: [
       '.github/workflows/live-production-role-mushaf.yml',
       'apps/web/scripts/live-production-role-mushaf-workflow.test.mjs',
-      'docs/evidence/live-qa-classifier-audit.md'
+      'docs/evidence/live-qa-classifier-audit-post455-2026-12-28.md'
     ]
   }
   assert.equal(classifyWorkflowOnlyPr(accepted).eligible, true)
