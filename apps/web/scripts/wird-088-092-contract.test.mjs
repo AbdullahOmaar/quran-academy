@@ -15,6 +15,7 @@ const sessions=await compile(sessionSource,[
  ["import { readLanguage } from '../i18n'","const readLanguage=()=>'en'"],
  ["import { formatTime } from './formatters'","const formatTime=value=>value"],
  ["import { academyLocalDateTimeToUtc } from './timezone'","const academyLocalDateTimeToUtc=value=>new Date(value+':00Z').toISOString()"],
+ ["export { dedupePostponementRequests } from './postponement-dedupe.mjs'","const dedupePostponementRequests=()=>[]"],
 
 ]);
 const timezone=await compile(read('../src/lib/timezone.ts'),[
