@@ -48,3 +48,5 @@ Status: inspection and plan committed before implementation.
 
 - The first push-build failed at the unchanged WIRD-068 initial JavaScript gzip budget: 210,405 bytes against the existing 210,000-byte cap. The regression came from importing the combined triage module into the initial application bundle, which also pulled its lazy inbox-search implementation forward.
 - Do not raise the budget or weaken its check. Split deduplication into a small dedicated pure module so the teacher inbox ordering/search helper stays lazy-loaded; keep the typed forwarding export and focused tests. Re-run the normal checks on the amended head and inspect the exact logs again if any check remains red.
+
+- The first isolated-helper attempt still measured 210,160 gzip bytes, 160 above the unchanged cap. The helper was further reduced to a stable copy-sort/filter implementation with guarded `Date.parse`; invalid values remain last and stable, and incomplete identity remains non-deduplicating. The bundle budget remains exactly 210,000 bytes.
