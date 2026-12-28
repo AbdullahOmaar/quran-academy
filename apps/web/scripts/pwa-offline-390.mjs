@@ -8,12 +8,12 @@ const browser=await chromium.launch({headless:true});
 try{
  const swSource=fs.readFileSync(new URL('../public/sw.js',import.meta.url),'utf8');
  const mainSource=fs.readFileSync(new URL('../src/main.tsx',import.meta.url),'utf8');
- assert.match(swSource,/searchParams\\.get\\('release'\\)/,'the cache namespace must be derived from the exact service-worker release URL');
- assert.match(swSource,/CACHE_PREFIX='wird-shell-'\\+RELEASE/,'each deployed build must receive an isolated shell/assets cache namespace');
- assert.match(swSource,/key\\.startsWith\\('wird-'\\)/,'service-worker activation must remove all prior Wird release caches');
- assert.match(mainSource,/meta\\[name="wird-build-commit"\\]/,'the app must read the build SHA injected into index.html');
- assert.match(mainSource,/register\\(\\`\\/sw\\.js\\?release=\\$\\{encodeURIComponent\\(release\\)\\}\\`/,'the service worker URL must change with the exact build SHA');
- assert.match(mainSource,/updateViaCache:'none'/,'service-worker script updates must bypass the browser HTTP cache');
+ assert.ok(swSource.includes("searchParams.get('release')"),'the cache namespace must be derived from the exact service-worker release URL');
+ assert.ok(swSource.includes("CACHE_PREFIX='wird-shell-'+RELEASE"),'each deployed build must receive an isolated shell/assets cache namespace');
+ assert.ok(swSource.includes("key.startsWith('wird-')"),'service-worker activation must remove all prior Wird release caches');
+ assert.ok(mainSource.includes('meta[name="wird-build-commit"]'),'the app must read the build SHA injected into index.html');
+ assert.ok(mainSource.includes("register(`/sw.js?release=${encodeURIComponent(release)}`"),'the service worker URL must change with the exact build SHA');
+ assert.ok(mainSource.includes("updateViaCache:'none'"),'service-worker script updates must bypass the browser HTTP cache');
 
  // Simulate the failure mode reported by visitors: the HTML loads but the app JavaScript does not.
  const brokenContext=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
