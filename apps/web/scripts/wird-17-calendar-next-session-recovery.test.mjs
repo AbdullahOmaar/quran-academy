@@ -127,19 +127,20 @@ test('waiting states never expose forms, links, backend diagnostics, or fabricat
 })
 
 
-test('workflow-only audit and security PRs receive baseline and candidate-preview QA without auth', () => {
-  const lines = workflow.split('\\n')
-  const securityBranch = 'test/wird-14-28-auth-gate-negative-2026-12-28'
-  const provenanceBranch = 'fix/wird-14-28-natural-error-provenance-2026-12-28'
-  const evaluator = lines.find(line => line.includes('const workflowOnlyBatch =')) || ''
-  const evaluatorBranches = lines.find(line => line.includes('].includes(process.env.PR_HEAD_REF)')) || ''
-  assert.ok(evaluator.includes("process.env.WORKFLOW_ONLY_BATCH === 'true'") &&
-    evaluatorBranches.includes("'docs/pr-414-442-final-audit-2026-12-28'") &&
-    evaluatorBranches.includes(securityBranch) &&
-    evaluatorBranches.includes(provenanceBranch),
-    'the outcome evaluator recognizes the exact audit, security-only and provenance branches')
+test('workflow-only audit and security PRs use the shared fail-closed classifier without auth', () => {
+  const shellStart = workflow.indexOf('workflow_only_batch=false');
+  const shellEnd = workflow.indexOf('echo "production_write_opt_in=', shellStart);
+  const shell = workflow.slice(shellStart, shellEnd);
+  const evaluatorStart = workflow.indexOf('const sharedWorkflowOnlyDecision');
+  const evaluatorEnd = workflow.indexOf('const workflowOnlyRequiredPass', evaluatorStart);
+  const evaluator = workflow.slice(evaluatorStart, evaluatorEnd);
+  assert.ok(shell.includes('workflow-only-pr-classifier.mjs') &&
+    evaluator.includes('isWorkflowOnlyPr(workflowOnlyContext)') &&
+    workflow.includes('WORKFLOW_ONLY_CONTEXT_B64'),
+    'audit, security-only and provenance PRs are evaluated by the shared exact-context classifier');
+  assert.doesNotMatch(shell, /PR_HEAD_REF/, 'workflow-only classification has no branch-name allowlist');
   assert.ok(workflow.includes("steps.batch_mode.outputs.workflow_only_batch != 'true'"),
-    'workflow-only batches are excluded from authenticated and lifecycle steps')
+    'workflow-only batches are excluded from authenticated and lifecycle steps');
 })
 
 test('date-only rendering rejects impossible Gregorian dates and accepts leap days only in leap years',()=>{
