@@ -727,3 +727,19 @@ test('WIRD-11 PR candidate preview exposes local display-only role access withou
  }
  assert.doesNotMatch(preview,/LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/);
 });
+
+
+test('WIRD-18 PR #452 remains read-only and cannot opt into production writes',()=>{
+ const branch='fix/wird-18-postponement-identity-order-2026-12-28';
+ const lines=workflow.split(String.fromCharCode(10));
+ const writeEnvs=lines.filter(line=>line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:'));
+ const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+ const scheduleWrite=lines.find(line=>line.includes('Schedule or reuse one authenticated class and prove teacher/student attendance'));
+ assert.ok(writeEnvs.length>=3&&writeEnvs.every(line=>line.includes("github.event.pull_request.head.ref != '"+branch+"'")),'all production-write environment paths must explicitly exclude #452');
+ assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'the runtime production-write guard must exclude #452');
+ assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'#452 must be classified as UI/UX-only');
+ assert.ok(lines.some(line=>line.includes('if [ "$PR_HEAD_REF" = "'+branch+'" ]')&&line.includes('wird17_18_readonly=true')),'#452 must use only the read-only WIRD-17/18 readiness probe');
+ assert.ok(scheduleWrite?.includes("steps.batch_mode.outputs.ui_ux_only != 'true'"),'the real-class lifecycle writer must remain gated off for #452');
+ assert.ok(workflow.includes('UI/UX review PR only: live screenshots and read-only role checks; no live class/session writes.'));
+});
