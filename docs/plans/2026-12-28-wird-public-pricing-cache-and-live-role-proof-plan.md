@@ -28,10 +28,11 @@ Scope: product reliability + post-deploy evidence on the existing public landing
 ### Exact live release evidence already available
 - Current `main` and deployed `/version.json`: `99af6e913214be2eb7806f6513ba1dd497698e6f`.
 - Cloudflare Deploy run `52361693021`: SUCCESS.
-- Post-deploy live public readiness run `52361734067`: SUCCESS on the same exact SHA.
-- Bundle: `/assets/index-Cku53TQb.js`, HTTP 200.
-- CI artifacts include Home/Login captures at 390 and 1440, with three quick-access role buttons visible at both widths. The exact run logged prices 40/55/70, zero runtime errors, zero raw backend errors, zero public mascots, zero Supabase mutations, zero production writes and deletes.
-- Existing script has an optional local fixture activation path, but this batch explicitly prohibits `demo-access`; the path is not enabled or used. The post-deploy workflow inspects only the three accessible role-button labels at both widths, with no click or session creation. Real role-route screenshots remain owner-blocked.
+- Exact-head PR live QA run `52367966415`: SUCCESS on candidate SHA `70e8ecdedf8c70db5553a15196fcd1269428081c`. It verified the deployed main release `99af6e913214be2eb7806f6513ba1dd497698e6f` and separately built/read the candidate preview at the exact PR SHA.
+- Deployed main bundle: `/assets/index-Cku53TQb.js`, HTTP 200. Candidate preview bundle: `/assets/index-DQbzco76.js`, HTTP 200.
+- Deployed main Home/Login captures exist at 390 and 1440. The live main hero and prices are correct (40/55/70; only 12-session plan featured), with zero runtime errors, zero raw backend errors, zero public mascots, zero Supabase mutations, zero production writes and deletes. **Important live blocker:** the deployed main login rendered zero quick-access role buttons at both widths (`visible=false, roleButtons=0`).
+- Candidate preview captures Home/Login at 390 and 1440 and proves the three role buttons (admin/teacher/student) are visible at both widths with `VERIFY_LIVE_QUICK_ACCESS_VISIBILITY=true`, no clicks, no auth/session, and zero production writes. This proves the candidate UI, not production enablement.
+- Production quick-access visibility is therefore **BLOCKED-OWNER**: production currently exposes no role buttons, and enabling the production quick-access flag would require an owner-approved production configuration/deployment change, which this batch is not authorized to make. Authenticated role-route screenshots also remain BLOCKED-OWNER because no approved non-production authenticated identities were supplied. No `LIVE_DEMO_*` credentials or live `demo-access` activation were used.
 
 ### WIRD-14 / WIRD-28 boundary
 - The natural audit `wird-14-28-natural-live-state-audit.mjs` requires existing authenticated student/teacher/admin credentials supplied through `LIVE_DEMO_*`, plus exact deployed SHA/bundle. User explicitly prohibits using `LIVE_DEMO_*` and `demo-access` in this batch.
@@ -73,7 +74,7 @@ Scope: product reliability + post-deploy evidence on the existing public landing
 - Post-merge exact-SHA workflow must prove:
   - Arabic Home hero and live prices at 390/1440.
   - Home and `/login` screenshots at 390/1440.
-  - Three quick-access role buttons visible at 390/1440; no activation. Authenticated role-route screenshots remain BLOCKED-OWNER until an approved non-production identity environment exists.
+  - Candidate preview: three quick-access role buttons visible at 390/1440, no activation. Deployed main: record actual visibility; current exact run found zero role buttons at both widths. Do not enable production quick access without owner approval. Authenticated role-route screenshots remain BLOCKED-OWNER until an approved non-production identity environment exists.
   - 45-minute individual class descriptions and featured 12-session plan.
   - stale 80/150/240 local cache is not shown when the RPC fails; designed unavailable state appears.
   - no raw errors, no public mascot, zero production writes/deletes.
@@ -84,5 +85,5 @@ Scope: product reliability + post-deploy evidence on the existing public landing
 ## Explicit exclusions
 
 - No new CI-only PR or standalone gate PR.
-- No use or activation of `LIVE_DEMO_*`, `demo-access`, or production authentication; no production writes.
+- No `LIVE_DEMO_*` credentials, no live/production `demo-access` activation or production authentication; no production writes. Existing local-only quick-access fixture smoke remains isolated from production and has `VITE_ACADEMY_DEMO_ACCESS=false`.
 - No controlled/injected backend error counted as natural WIRD-14/28 evidence.
