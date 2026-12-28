@@ -95,7 +95,7 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
-      - name: Record real authenticated production flows as owner-blocked; retain isolated local-fixture proof
+      - name: Record real authenticated production flows as owner-blocked; no role activation
         run: |
           mkdir -p apps/web/artifacts/live-filled-demo-390 apps/web/artifacts/live-mushaf-390 apps/web/artifacts/live-postponement-390 apps/web/artifacts/g3-live-desktop-english
           node --input-type=module <<'NODE'
