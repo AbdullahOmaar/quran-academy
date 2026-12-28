@@ -150,7 +150,7 @@ test('date-only rendering rejects impossible Gregorian dates and accepts leap da
  assert.equal(valid('2024-02-29'),true)
  assert.equal(valid('2026-12-28'),true)
  assert.equal(valid('28-12-2026'),false)
- assert.ok(sessionUtils.includes("new Date(date).toISOString().slice(0,10)===date"))
+ assert.ok(sessionUtils.includes("new Date(date as string).toISOString().slice(0,10)===date"))
  assert.ok(sessionUtils.includes('safeSessionDay(date:unknown,fallback:string)')&&sessionUtils.includes('isValidDateOnly(date)'))
 })
 
