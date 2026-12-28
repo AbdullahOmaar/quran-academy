@@ -118,11 +118,11 @@ test('workspace snapshot orders postponements newest-first before display dedupl
 
 test('dedupe preserves incoming order and immutability for malformed timestamp metadata',()=>{
  const rows=[
-  request({id:'numeric-invalid',createdAt:42}),
-  request({id:'valid-new',createdAt:'2026-12-27T10:00:00.000Z'}),
-  request({id:'null-invalid',createdAt:null}),
-  request({id:'string-invalid',createdAt:'not-a-date'}),
-  request({id:'valid-old',createdAt:'2026-12-20T10:00:00.000Z'})
+  request({id:'numeric-invalid',sessionId:'invalid-a',createdAt:42}),
+  request({id:'valid-new',sessionId:'valid-new',createdAt:'2026-12-27T10:00:00.000Z'}),
+  request({id:'null-invalid',sessionId:'invalid-b',createdAt:null}),
+  request({id:'string-invalid',sessionId:'invalid-c',createdAt:'not-a-date'}),
+  request({id:'valid-old',sessionId:'valid-old',createdAt:'2026-12-20T10:00:00.000Z'})
  ]
  const before=JSON.stringify(rows)
  assert.deepEqual(dedupePostponementRequests(rows).map(row=>row.id),[

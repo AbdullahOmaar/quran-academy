@@ -1,9 +1,11 @@
 import { readLanguage } from '../i18n'
 import { formatTime } from './formatters'
 import { academyLocalDateTimeToUtc } from './timezone'
-export function dedupePostponementRequests<T extends {id:string;sessionId:string;student:string;studentId?:string;status:'pending'|'approved'|'rejected'}>(rows:T[]):T[]{
+export function dedupePostponementRequests<T extends {id:string;sessionId:string;student:string;studentId?:string;status:'pending'|'approved'|'rejected';createdAt?:string|null}>(rows:T[]):T[]{
+ const valid=rows.every(r=>typeof r.createdAt==='string'&&Number.isFinite(Date.parse(r.createdAt)))
+ const ordered=valid?[...rows].sort((a,b)=>Date.parse(b.createdAt!)-Date.parse(a.createdAt!)):rows
  const seen=new Set
- return rows.filter(r=>{const id=r.id.trim(),session=r.sessionId.trim(),student=r.studentId?.trim()||r.student.trim().toLowerCase(),pair=r.status[0]==='p'&&session&&student&&session+'\0'+student;return !(id&&seen.has(id)||pair&&seen.has(pair))&&seen.add(id).add(pair)})
+ return ordered.filter(r=>{const id=r.id.trim(),session=r.sessionId.trim(),student=r.studentId?.trim()||r.student.trim().toLowerCase(),pair=r.status==='pending'&&session&&student?session+'\\0'+student:'';if(id&&seen.has(id)||pair&&seen.has(pair))return false;if(id)seen.add(id);if(pair)seen.add(pair);return true})
 }
 
 type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;startsAt?:string;endsAt?:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}
