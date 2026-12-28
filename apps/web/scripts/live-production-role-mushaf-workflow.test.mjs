@@ -584,8 +584,7 @@ test('student learning insight recovery batch runs read-only live QA without dem
   assert.ok(lines.slice(mergedUiuxCase,mergedUiuxCase+8).some(line=>line.includes('ui_ux_only=true')),'post-deploy branch must remain UI/UX-only');
   assert.doesNotMatch(lines.filter(line=>line.includes('wird14_28_natural=true')).join('\n'),new RegExp(branch),'do not require natural backend error or demo credentials for this product batch');
   const evaluator = workflow.slice(workflow.indexOf('const nusukComparisonNotRequired ='), workflow.indexOf('const fullRequiredPass ='));
-  assert.ok(evaluator.includes("'fix/wird-14-learning-insights-source-truth-2026-12-27'"),'the prior source-truth branch must remain in the explicit read-only comparison boundary');
-  assert.ok(evaluator.includes("'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'"),'the independent-source readiness branch must use the same explicit read-only Nusuk comparison boundary');
+  assert.ok(evaluator.includes("process.env.LIVE_AUTH_APPROVED !== 'true'") && evaluator.includes("const previewOnlyBatch = uiUxOnly"),'all UI/UX-only PRs without exact owner approval use the read-only preview comparison boundary');
   assert.ok(evaluator.includes("NUSUK_THEME_MATRIX_OUTCOME === 'skipped' && process.env.NUSUK_OFFICIAL_LIVE_COMPARISON_OUTCOME === 'skipped'"));
   assert.ok(evaluator.includes("'not_required_pr_does_not_run_live_theme_matrix'"));
   assert.ok(evaluator.includes("!quickAccessRequired ? 'not_required_no_quick_access_scope'"));
@@ -650,8 +649,8 @@ test('every main-targeting PR runs live-production-qa while an unapproved branch
   const credentialLines = workflow.split(String.fromCharCode(10)).filter(line =>
     /LIVE_DEMO_(STUDENT|TEACHER|ADMIN)_(EMAIL|PASSWORD):/.test(line) && line.includes('secrets.'));
   assert.ok(credentialLines.length > 0 && credentialLines.every(line =>
-    line.includes("github.event.pull_request.head.ref != 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'")),
-    'workflow-only bootstrap PR must not receive any LIVE_DEMO role credentials');
+    line.includes("steps.batch_mode.outputs.live_auth_approved == 'true'")) && workflow.includes('live_auth_approved=false'),
+    'workflow-only bootstrap and every unapproved PR must receive no LIVE_DEMO role credentials by default');
   const cancelPolicy = workflow.split(String.fromCharCode(10)).find(line => line.trimStart().startsWith('cancel-in-progress:')) || '';
   assert.equal(cancelPolicy.trim(), 'cancel-in-progress: false',
     'shared-account QA runs must not be cancelled while a role/browser journey is in progress');
