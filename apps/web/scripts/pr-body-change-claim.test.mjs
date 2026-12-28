@@ -86,7 +86,7 @@ test('the executable guard script rejects a missing marker and false claim, and 
     writeFileSync(filesPath, JSON.stringify([[docsFile]]))
     const invalid = run('PR summary without a change marker')
     assert.equal(invalid.status, 1, invalid.stderr + invalid.stdout)
-    assert.match(invalid.stderr, /change_claim_marker_missing/)
+    assert.match(invalid.stdout, /FAIL claim=unknown actual=unknown reason=change_claim_marker_missing/)
     const valid = run('Docs-only maintenance\n' + commentClaim)
     assert.equal(valid.status, 0, valid.stderr + valid.stdout)
     assert.match(valid.stdout, /PASS claim=comments-docs-only actual=comments-docs-only/)
