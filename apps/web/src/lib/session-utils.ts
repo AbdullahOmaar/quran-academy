@@ -5,7 +5,7 @@ import { academyLocalDateTimeToUtc } from './timezone'
 type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;startsAt?:string;endsAt?:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}
 type PostponementRequest = {id:string;sessionId:string;student:string;studentId?:string;sessionTitle:string;originalDate:string;originalTime:string;proposedDate:string;proposedTime:string;reason:string;status:'pending'|'approved'|'rejected';reviewNote:string;createdAt:string}
 const uiText=(ar:string,en:string)=>readLanguage()==='en'?en:ar
-function isValidDateOnly(value:string){try{return new Date(value+'T12:00:00Z').toISOString().slice(0,10)===value}catch{return false}}
+function isValidDateOnly(value:string){try{return new Date(value+'T12:00:00Z').toISOString().startsWith(value)}catch{return false}}
 
 function sessionDateLabel(date:string){return new Date(date+'T12:00:00Z').toLocaleDateString(readLanguage()==='en'?'en-US':'ar-EG',{day:'numeric',month:'long',timeZone:'UTC'})}
 
