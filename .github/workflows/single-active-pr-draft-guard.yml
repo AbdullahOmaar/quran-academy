@@ -1,4 +1,4 @@
-name: Enforce one active PR and keep unsettled #437 Draft
+name: Enforce one active PR and owner-controlled evidence clearance
 on:
   pull_request_target:
     types: [opened, reopened, ready_for_review, synchronize, edited]
@@ -10,32 +10,44 @@ jobs:
     if: github.event.pull_request.base.ref == 'main' && github.event.pull_request.number != 200
     runs-on: ubuntu-latest
     steps:
-      - name: Convert a concurrent or unsettled PR to Draft
+      - name: Keep unapproved or concurrent PRs in Draft
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          LEDGER_MARKER: '<!-- WIRD-414-436-LEDGER-SETTLED -->'
+          PR_AUTHOR_LOGIN: ${{ github.event.pull_request.user.login }}
+          PR_AUTHOR_ASSOCIATION: ${{ github.event.pull_request.author_association }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_DRAFT: ${{ github.event.pull_request.draft }}
+          CLEARANCE_MARKER: '<!-- WIRD-EVIDENCE-DEBT-CLEARED: audit=#443; hardening=#445; live=5f534fea6c49d01716521bce03418b2d692140a9 -->'
         run: |
           set -euo pipefail
-          body="$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER" --jq '.body // ""')"
-          other_open="$(gh api "repos/$REPOSITORY/pulls?state=open&per_page=100" --jq "[.[] | select(.number != $PR_NUMBER and .number != 200)] | length")"
-          ledger_state="$(gh api "repos/$REPOSITORY/issues/439" --jq '.state')"
-          unsettled_437=false
-          if [ "$PR_NUMBER" = "437" ] && { [ "$ledger_state" != "closed" ] || ! printf '%s' "$body" | grep -Fq "$LEDGER_MARKER"; }; then
-            unsettled_437=true
+
+          # The PR author must be the repository owner, and the body must carry
+          # the exact owner clearance tied to the completed audit and live SHA.
+          owner_clearance=false
+          if [ "$PR_AUTHOR_LOGIN" = "$REPOSITORY_OWNER" ] &&
+             [ "$PR_AUTHOR_ASSOCIATION" = "OWNER" ] &&
+             printf '%s' "$PR_BODY" | grep -Fq "$CLEARANCE_MARKER"; then
+            owner_clearance=true
           fi
-          if [ "$other_open" -gt 0 ] || [ "$unsettled_437" = "true" ]; then
-            is_draft="$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER" --jq '.draft')"
-            if [ "$is_draft" != "true" ]; then
-              node_id="$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER" --jq '.node_id')"
-              gh api graphql \
-                -f query='mutation($pullRequestId: ID!) { convertPullRequestToDraft(input: {pullRequestId: $pullRequestId}) { pullRequest { isDraft } } }' \
-                -F pullRequestId="$node_id"
-              echo "PR #$PR_NUMBER converted to Draft; another open PR exists or #437 ledger #439 is unsettled."
-            else
-              echo "PR #$PR_NUMBER is already Draft."
-            fi
+
+          # #200 is excluded at the job level. Any other open PR blocks a
+          # second active PR, regardless of whether it carries clearance.
+          other_open="$(gh api "repos/$REPOSITORY/pulls?state=open&per_page=100"             --jq "[.[] | select(.number != $PR_NUMBER and .number != 200)] | length")"
+
+          must_be_draft=false
+          if [ "$owner_clearance" != "true" ] || [ "$other_open" -gt 0 ]; then
+            must_be_draft=true
+          fi
+
+          if [ "$must_be_draft" = "true" ] && [ "$PR_DRAFT" != "true" ]; then
+            node_id="$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER" --jq '.node_id')"
+            gh api graphql               -f query='mutation($pullRequestId: ID!) { convertPullRequestToDraft(input: {pullRequestId: $pullRequestId}) { pullRequest { isDraft } } }'               -F pullRequestId="$node_id"
+            echo "PR #$PR_NUMBER converted to Draft; owner clearance is absent or another active PR exists."
+          elif [ "$must_be_draft" = "true" ]; then
+            echo "PR #$PR_NUMBER is already Draft; no mutation needed."
           else
-            echo "Single-active-PR guard passed; #200 is excluded and #437 ledger #439 is settled."
+            echo "Owner clearance verified for PR #$PR_NUMBER; no other active PR exists."
           fi
