@@ -39,6 +39,27 @@ test('post-deploy classification resolves the exact merged PR from the deployed 
   assert.doesNotMatch(workflow, /Merge pull request #\(\[0-9\]\+\) from/)
 })
 
+test('candidate preview proves public Home/Login, three role buttons and stale-price fail-closed at both widths without demo access', () => {
+  const previewStart = workflow.indexOf('id: pr_preview');
+  const candidateStart = workflow.indexOf('id: candidate_public_readiness', previewStart);
+  const candidateEnd = workflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview', candidateStart);
+  assert.ok(previewStart >= 0 && candidateStart > previewStart && candidateEnd > candidateStart, 'candidate public evidence must run only after the PR preview is ready');
+  const candidate = workflow.slice(candidateStart, candidateEnd);
+  for (const marker of [
+    'scripts/live-production-readiness.mjs',
+    'VERIFY_LIVE_QUICK_ACCESS: \'false\'',
+    'VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: \'true\'',
+    'VERIFY_LIVE_PUBLIC_PLAN_PRICES: \'true\'',
+    'scripts/live-public-plans-390-1440.mjs',
+    'VERIFY_PUBLIC_PLANS_CACHE: \'true\'',
+    'VERIFY_PUBLIC_PLANS_COLD_RETRY: \'true\'',
+    'candidate-public-readiness-390-1440',
+    'candidate-public-price-freshness-390-1440'
+  ]) assert.ok(candidate.includes(marker), 'candidate preview must include ' + marker);
+  assert.doesNotMatch(candidate, /LIVE_DEMO_|demo-access|\\.click\\(/, 'candidate public evidence must not authenticate or activate demo access');
+  assert.ok(workflow.includes("VITE_ACADEMY_DEMO_ACCESS: 'false'"), 'candidate preview build must keep demo access disabled');
+});
+
 test('WIRD-28 uses the exact bundle from the live readiness summary in both capture paths', () => {
   assert.ok(workflow.includes('artifacts/live-production-readiness/summary.json'))
   assert.ok(workflow.includes('expectedSha'))
