@@ -27,8 +27,8 @@ Scope: one consolidated owner-independent code/security batch. This is not a liv
 - For pending rows, dedupe only when both session and student identity are complete. Prefer student ID; otherwise use normalized student name. Keep blank/missing identities independent.
 - Namespace request-ID and session/student keys to prevent cross-domain collisions.
 - Never mutate the source array or rows.
-- Make `session-utils.ts` a thin typed import/delegation boundary to the canonical helper, with no second algorithm body.
-- Make the focused test import the same helper used by the shipped path; add a source contract proving `App.tsx` uses the session-utils export and the wrapper delegates to that helper.
+- Make `session-utils.ts` directly re-export the canonical helper; its `.d.mts` declaration preserves the generic typed API without a wrapper or second algorithm body.
+- Make the focused test import the same helper used by the shipped path; add a source contract proving `App.tsx` uses the session-utils re-export from that helper.
 
 ### B. One fail-closed write allowlist
 
@@ -37,6 +37,7 @@ Scope: one consolidated owner-independent code/security batch. This is not a liv
 - The workflow invokes the evaluator once in batch-mode detection, emits only the boolean `production_write_opt_in`, and passes that boolean downstream. The new settings are unset by default, so production writes remain disabled until owner configuration.
 - Remove the duplicated production-write branch denylist. Preserve the separate UI/UX-only and post-merge classifiers.
 - Update every workflow contract that previously asserted branch-specific write-denylist strings to assert the shared positive allowlist behavior instead.
+- Keep this exact PR branch explicitly excluded from authenticated read-only `LIVE_DEMO_*` credential injection and route it through the minimal workflow-only QA lane.
 - Keep this branch read-only; do not provide role credentials, session IDs, `LIVE_DEMO_*` values, or owner approval.
 
 ## Files expected
@@ -50,6 +51,7 @@ Scope: one consolidated owner-independent code/security batch. This is not a liv
 - `apps/web/scripts/production-write-allowlist.test.mjs` (new)
 - `apps/web/scripts/live-production-readiness.mjs` (public-only Home/Login checks at 390/1440: dynamic 8/12/16 prices, quick-access visibility without clicks, no public mascot/raw errors/auth)
 - `apps/web/scripts/live-production-readiness-public-contract.test.mjs` (new)
+- The public readiness audit records all non-read Supabase methods as forbidden mutations. The only allowed POST is the separately recorded `public_academy_plans` RPC, whose migration declares the SQL function `STABLE` and whose body is SELECT-only.
 - `.github/workflows/live-production-role-mushaf.yml`
 - Existing contract tests that currently bind the write gate to branch denylist strings, including `live-role-audit-contract.test.mjs`, `live-production-role-mushaf-workflow.test.mjs`, `wird-17-teacher-waiting-dark-contract.test.mjs`, `wird-14-28-natural-live-state-audit-contract.test.mjs`, `student-lesson-readiness-contract.test.mjs`, `single-active-pr-draft-guard.test.mjs`, `live-learning-route-focused-audit-contract.test.mjs`, `nusuk-internal-shell-contract.test.mjs`, and any additional exact hits found during inspection.
 
@@ -61,6 +63,11 @@ Scope: one consolidated owner-independent code/security batch. This is not a liv
 - Candidate visual evidence and production baseline must be reported separately.
 - Obtain Boss's independent exact-head PASS before Ready or merge. Any new commit after PASS voids it.
 - After merge verify mergeCommit/main/deployed `version.json`, delete the merged branch only after merge/deploy verification, then perform read-only live Home/Login checks at 390/1440.
+
+## Bundle-budget diagnosis
+
+- The first build on the initial batch head measured `210133` gzip bytes against the unchanged `210000` cap, a 133-byte overage. The failure came from moving the previously inline shipped dedupe into a larger canonical helper and a forwarding wrapper; no other UI or bundle-budget file changed.
+- Keep the canonical helper compact and use a direct typed re-export from `session-utils.ts`, removing the wrapper. Re-run the normal build and inspect its exact byte result; never raise the cap or weaken the check.
 
 ## Guardrails
 
