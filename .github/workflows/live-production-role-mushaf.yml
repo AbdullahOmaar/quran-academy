@@ -143,7 +143,7 @@ jobs:
           if [ "$EVENT_NAME" = "pull_request" ] && [ "$PR_HEAD_REF" = "qa/wird-post449-guard-live-readback-2026-12-28" ]; then wird_quick_access=true; fi
           echo "Resolved live QA batch: ui_ux_only=$ui_ux_only, wird22_readonly=$wird22_readonly, wird28_postdeploy=$wird28_postdeploy, wird_quick_access=$wird_quick_access"
           workflow_only_batch=false
-          if [ "$EVENT_NAME" = "pull_request" ] && { [ "$PR_HEAD_REF" = "chore/live-production-qa-any-main-pr-readonly-2026-12-28" ] || [ "$PR_HEAD_REF" = "docs/pr-414-442-final-audit-2026-12-28" ] || [ "$PR_HEAD_REF" = "test/wird-14-28-auth-gate-negative-2026-12-28" ] || [ "$PR_HEAD_REF" = "fix/wird-14-28-natural-error-provenance-2026-12-28" ] || [ "$PR_HEAD_REF" = "docs/wird-29-post448-live-reconcile-2026-12-28" ] || [ "$PR_HEAD_REF" = "fix/wird-18-single-source-dedupe-write-allowlist-2026-12-28" ]; }; then workflow_only_batch=true; fi
+          if [ "$EVENT_NAME" = "pull_request" ] && { [ "$PR_HEAD_REF" = "chore/live-production-qa-any-main-pr-readonly-2026-12-28" ] || [ "$PR_HEAD_REF" = "docs/pr-414-442-final-audit-2026-12-28" ] || [ "$PR_HEAD_REF" = "test/wird-14-28-auth-gate-negative-2026-12-28" ] || [ "$PR_HEAD_REF" = "fix/wird-14-28-natural-error-provenance-2026-12-28" ] || [ "$PR_HEAD_REF" = "docs/wird-29-post448-live-reconcile-2026-12-28" ] || [ "$PR_HEAD_REF" = "fix/wird-18-single-source-dedupe-write-allowlist-2026-12-28" ] || [ "$PR_HEAD_REF" = "docs/wird-446-452-hero-retrospective-2026-12-28" ]; }; then workflow_only_batch=true; fi
           echo "workflow_only_batch=$workflow_only_batch" >> "$GITHUB_OUTPUT"
           echo "production_write_opt_in=$production_write_opt_in" >> "$GITHUB_OUTPUT"
           echo "live_auth_approved=$live_auth_approved" >> "$GITHUB_OUTPUT"

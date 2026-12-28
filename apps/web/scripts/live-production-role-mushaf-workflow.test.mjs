@@ -779,3 +779,21 @@ test('next dedupe/write-allowlist batch runs workflow-only, unauthenticated and 
   assert.ok(!fixtureLine.includes(branch),key+' must not enable local role login for this public-only verification PR');
  }
 });
+
+
+test('the #454 retrospective evidence PR uses the workflow-only lane without role credentials', () => {
+  const branch = 'docs/wird-446-452-hero-retrospective-2026-12-28';
+  const workflowOnlyLine = workflow.split(String.fromCharCode(10)).find(line => line.includes('workflow_only_batch=true')) || '';
+  assert.ok(workflowOnlyLine.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'),
+    'the documentation-only retrospective must not run candidate role journeys that require local demo access');
+  assert.ok(workflow.includes("steps.batch_mode.outputs.workflow_only_batch != 'true'"),
+    'workflow-only classification must gate unrelated candidate/authenticated role audits');
+  assert.ok(workflow.includes('const workflowOnlyRequiredPass = workflowOnlyBatch') &&
+    workflow.includes('workflowOnlyBatch ? workflowOnlyRequiredPass'),
+    'workflow-only QA still requires generic exact live readiness, candidate preview and public-plan read-only proof');
+  const credentialLines = workflow.split(String.fromCharCode(10)).filter(line =>
+    /LIVE_DEMO_(STUDENT|TEACHER|ADMIN)_(EMAIL|PASSWORD):/.test(line) && line.includes('secrets.'));
+  assert.ok(credentialLines.length > 0 && credentialLines.every(line =>
+    line.includes("steps.batch_mode.outputs.live_auth_approved == 'true'")),
+    'the retrospective PR must not receive LIVE_DEMO credentials');
+});
