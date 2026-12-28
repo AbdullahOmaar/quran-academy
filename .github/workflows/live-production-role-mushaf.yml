@@ -151,7 +151,7 @@ jobs:
         run: node scripts/live-production-readiness.mjs
         working-directory: apps/web
         env:
-          CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'push' && steps.main_sha.outputs.sha || github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha || steps.main_sha.outputs.sha }}
+          CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           VISUAL_DEMO_ONLY: ${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_name == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28')) && ((github.event.pull_request.head.ref || github.ref_name) == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' || (github.event.pull_request.head.ref || github.ref_name) == 'fix/wird-17-calendar-next-session-recovery-2026-12-27' || (github.event.pull_request.head.ref || github.ref_name) == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28') && 'true' || 'false' }}
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VERIFY_LIVE_QUICK_ACCESS: ${{ github.event_name == 'workflow_run' && 'true' || 'false' }}
@@ -208,7 +208,7 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: ${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_name == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28')) && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}
-          CF_PAGES_COMMIT_SHA: ${{ (github.event.workflow_run.head_sha || github.sha) }}
+          CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
           LIVE_DEMO_TEACHER_EMAIL: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref || github.ref_name) != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && (github.event.pull_request.head.ref || github.ref_name) != 'fix/wird-17-calendar-next-session-recovery-2026-12-27' && (github.event.pull_request.head.ref || github.ref_name) != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28' && secrets.LIVE_DEMO_TEACHER_EMAIL || '' }}
           LIVE_DEMO_TEACHER_PASSWORD: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref || github.ref_name) != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && (github.event.pull_request.head.ref || github.ref_name) != 'fix/wird-17-calendar-next-session-recovery-2026-12-27' && (github.event.pull_request.head.ref || github.ref_name) != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28' && secrets.LIVE_DEMO_TEACHER_PASSWORD || '' }}
           LIVE_DEMO_ACADEMY_ID: 26262452-5822-4fa4-b469-52c9d857b3a5
