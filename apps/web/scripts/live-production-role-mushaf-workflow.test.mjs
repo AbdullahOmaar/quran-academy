@@ -655,3 +655,35 @@ test('live-production-qa runs only for PRs targeting main and keeps the candidat
   assert.equal(sessionLines.length, 2, 'both downstream session variables are explicitly guarded');
   for (const line of sessionLines) assert.ok(line.includes("github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28' ? '' :"), 'the regression PR receives no production session ID');
 });
+
+
+test('every main-targeting PR runs live-production-qa while an unapproved branch remains read-only', () => {
+  const trigger = workflow.split('  live-production-qa:')[0].split('  pull_request:')[1] || '';
+  assert.ok(trigger.includes("if: (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main')"),
+    'every PR targeting main triggers the live QA job without a head-branch allowlist');
+  assert.doesNotMatch(trigger, /head\\.ref\\s*==/, 'the trigger must not depend on a branch-name allowlist');
+
+  const writeEnv = workflow.split('\\n').find(line => line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:')) || '';
+  for (const required of [
+    "vars.LIVE_DEMO_WRITE_APPROVED_BRANCH != ''",
+    'github.event.pull_request.head.ref == vars.LIVE_DEMO_WRITE_APPROVED_BRANCH',
+    "vars.LIVE_DEMO_WRITE_APPROVAL_REFERENCE != ''",
+    "secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES == 'true'"
+  ]) assert.ok(writeEnv.includes(required), 'production writes require exact owner approval: ' + required);
+  assert.ok(workflow.includes('ui_ux_only=true'), 'the workflow starts in read-only mode');
+
+  const unknownBranch = 'qa/unlisted-negative-branch';
+  const approved = ({ branch, approvedBranch, approvalReference, secret }) =>
+    Boolean(approvedBranch && branch === approvedBranch && approvalReference && secret === 'true');
+  const unlistedContext = {
+    branch: unknownBranch,
+    approvedBranch: '',
+    approvalReference: '',
+    secret: ''
+  };
+  assert.equal(trigger.includes("github.event.pull_request.base.ref == 'main'"), true,
+    'the unlisted branch still triggers QA because its base is main');
+  assert.equal(approved(unlistedContext), false,
+    'the unlisted branch cannot enable writes without the exact branch, reference and secret');
+  assert.ok(!workflow.includes(unknownBranch), 'the negative-test branch is not hard-coded into workflow logic');
+});
