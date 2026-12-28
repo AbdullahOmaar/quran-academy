@@ -682,7 +682,9 @@ test('unapproved branches fail closed before any LIVE_DEMO or authenticated Nusu
   const lines = workflow.split(String.fromCharCode(10));
   assert.ok(workflow.includes('WIRD_AUTH_READS_APPROVED_BRANCH: ${{ vars.WIRD_AUTH_READS_APPROVED_BRANCH }}'));
   assert.ok(workflow.includes('WIRD_AUTH_READS_APPROVAL_REFERENCE: ${{ vars.WIRD_AUTH_READS_APPROVAL_REFERENCE }}'));
-  assert.ok(workflow.includes('WIRD_AUTH_READS_APPROVAL_TOKEN: ${{ secrets.WIRD_AUTH_READS_APPROVAL_TOKEN }}'));
+  const approvalTokenEnv = workflow.split(String.fromCharCode(10)).find(line => line.includes('WIRD_AUTH_READS_APPROVAL_TOKEN:')) || '';
+  assert.ok(approvalTokenEnv.includes("github.event.pull_request.head.ref == vars.WIRD_AUTH_READS_APPROVED_BRANCH") && approvalTokenEnv.includes("secrets.WIRD_AUTH_READS_APPROVAL_TOKEN == 'true'") && approvalTokenEnv.includes("&& 'true' || ''"),
+    'the approval secret itself must be withheld from every unapproved PR');
   assert.ok(workflow.includes('live_auth_approved=false'));
   assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "$WIRD_AUTH_READS_APPROVED_BRANCH" ]'));
   const credentialLines = lines.filter(line => /LIVE_DEMO_(STUDENT|TEACHER|ADMIN)_(EMAIL|PASSWORD):/.test(line) && line.includes('secrets.'));
