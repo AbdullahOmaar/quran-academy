@@ -658,12 +658,15 @@ test('live-production-qa runs only for PRs targeting main and keeps the candidat
 
 
 test('every main-targeting PR runs live-production-qa while an unapproved branch remains read-only', () => {
-  const trigger = workflow.split('  live-production-qa:')[0].split('  pull_request:')[1] || '';
-  assert.ok(trigger.includes("if: (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main')"),
-    'every PR targeting main triggers the live QA job without a head-branch allowlist');
-  assert.doesNotMatch(trigger, /head\\.ref\\s*==/, 'the trigger must not depend on a branch-name allowlist');
+  const triggerLine = workflow.split(String.fromCharCode(10)).find(line =>
+    line.trimStart().startsWith("if: (github.event_name == 'pull_request'")) || '';
+  assert.ok(triggerLine.includes("github.event.pull_request.base.ref == 'main'"),
+    'every PR targeting main triggers live QA');
+  assert.doesNotMatch(triggerLine, /head\.ref\s*==/,
+    'the trigger must not depend on a head-branch allowlist');
 
-  const writeEnv = workflow.split('\\n').find(line => line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:')) || '';
+  const writeEnv = workflow.split(String.fromCharCode(10)).find(line =>
+    line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:')) || '';
   for (const required of [
     "vars.LIVE_DEMO_WRITE_APPROVED_BRANCH != ''",
     'github.event.pull_request.head.ref == vars.LIVE_DEMO_WRITE_APPROVED_BRANCH',
@@ -673,17 +676,12 @@ test('every main-targeting PR runs live-production-qa while an unapproved branch
   assert.ok(workflow.includes('ui_ux_only=true'), 'the workflow starts in read-only mode');
 
   const unknownBranch = 'qa/unlisted-negative-branch';
-  const approved = ({ branch, approvedBranch, approvalReference, secret }) =>
+  const writeApproved = ({ branch, approvedBranch, approvalReference, secret }) =>
     Boolean(approvedBranch && branch === approvedBranch && approvalReference && secret === 'true');
-  const unlistedContext = {
-    branch: unknownBranch,
-    approvedBranch: '',
-    approvalReference: '',
-    secret: ''
-  };
-  assert.equal(trigger.includes("github.event.pull_request.base.ref == 'main'"), true,
-    'the unlisted branch still triggers QA because its base is main');
-  assert.equal(approved(unlistedContext), false,
-    'the unlisted branch cannot enable writes without the exact branch, reference and secret');
-  assert.ok(!workflow.includes(unknownBranch), 'the negative-test branch is not hard-coded into workflow logic');
+  const unlisted = { branch: unknownBranch, approvedBranch: '', approvalReference: '', secret: '' };
+  assert.equal(triggerLine.includes("github.event.pull_request.base.ref == 'main'"), true,
+    'an unlisted branch targeting main still enters QA');
+  assert.equal(writeApproved(unlisted), false,
+    'an unlisted branch cannot write without matching branch, approval reference and secret');
+  assert.ok(!workflow.includes(unknownBranch), 'the negative fixture is not hard-coded in workflow logic');
 });
