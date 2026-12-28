@@ -74,7 +74,8 @@ test('bottom navigation gives the active destination restrained motion and respe
 
 test('this UI/UX review branch is registered for PR and post-merge live production QA', () => {
   const branch = 'review/nusuk-official-assets-internal-uiux-2026-12-22';
-  assert.ok(qaWorkflow.includes(`head.ref == '${branch}'`), 'PR live-production-qa gate includes this branch');
+  const trigger = qaWorkflow.split(String.fromCharCode(10)).find(line => line.startsWith('    if: (github.event_name'));
+  assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'") && !trigger.includes('head.ref'), 'every PR targeting main enters live-production-qa without a branch allowlist');
   assert.ok(qaWorkflow.includes(`[ "$PR_HEAD_REF" = "${branch}" ]`), 'branch is classified as read-only UI/UX-only');
   assert.ok(qaWorkflow.includes(`.head.ref == "${branch}"`), 'merged PR is recognized by post-deploy QA');
 });
