@@ -154,6 +154,7 @@ test('date-only rendering rejects impossible Gregorian dates and accepts leap da
  assert.equal(isValidDateOnly('2024-02-29'),true)
  assert.equal(isValidDateOnly('2026-12-28'),true)
  assert.equal(isValidDateOnly('28-12-2026'),false)
+ assert.match(sessionUtils,/safeSessionTime\\(time:unknown,duration:unknown,missingTime:string,missingDuration:string,minuteLabel:string\\)\\{const safeTime=isValidTimeOnly\\(time\\)\\?formatTime\\(time as string\\):missingTime;/)
  assert.match(sessionUtils,/safeSessionDay\(date:unknown,fallback:string\)\{return typeof date==='string'&&isValidDateOnly\(date\)\?sessionDateLabel\(date\):fallback\}/)
 })
 
