@@ -295,7 +295,7 @@ for(const viewport of viewports){
 await browser.close();
 if(runtimeErrors.length)throw new Error('Bottom Sheet role matrix runtime errors: '+JSON.stringify(runtimeErrors));
 const authBlocked=Object.values(authenticationModes).some(mode=>mode==='BLOCKED-OWNER');
-const planEditorEvidence=evidence.filter(item=>item.title==='Admin plan editor Bottom Sheet');
+const planEditorEvidence=evidence.filter(item=>item.title==='Admin plan editor full page');
 const planEditorProof=authenticationModes.admin==='authenticated_supabase'&&planEditorEvidence.length===viewports.length
  ? {status:'passed',viewports:planEditorEvidence.map(item=>item.viewport),saveAction:'not invoked'}
  : {status:'BLOCKED-OWNER',viewports:planEditorEvidence.map(item=>item.viewport),reason:'An authenticated admin editor session and its real editable plan cards were not available; demo presentation is not edit-sheet proof.'};
