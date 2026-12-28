@@ -39,7 +39,7 @@ test('similar prefixes, case variants, and incomplete namespace roots are reject
 
 test('the eligibility job rejects forks, wrong bases, and wrong events before credential-bearing work', () => {
   assert.match(workflow, /branches:\s*\[main\]/)
-  assert.match(workflow, /if github\.event_name == 'pull_request' && github\.event\.pull_request\.base\.ref == 'main'/)
+  assert.match(workflow, /if:\s*github\.event_name == 'pull_request' && github\.event\.pull_request\.base\.ref == 'main'/)
   assert.match(workflow, /HEAD_REPOSITORY != \"\$BASE_REPOSITORY\"/)
   assert.match(workflow, /EVENT_NAME\" != \"pull_request\" \|\| \"\$BASE_REF\" != \"main\"/)
   assert.match(workflow, /permissions:\s*\{\}/)
