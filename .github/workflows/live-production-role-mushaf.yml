@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   live-production-qa:
-    if: ((github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_name == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28')) && github.event.pull_request.base.ref == 'main') || (github.event_name == 'push' && github.ref_name == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28')
+    if: (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main') || (github.event_name == 'push' && github.ref_name == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
