@@ -80,6 +80,7 @@ try {
       const response = await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
       if (!response?.ok()) throw new Error(route + ' returned HTTP ' + response?.status());
       await page.locator('#root > *').first().waitFor({ state: 'visible', timeout: 20000 });
+      let heroText = null;
       if (route === '/login') {
         await page.locator('.login-card').waitFor({ state: 'visible', timeout: 15000 });
         const quick = page.locator('.demo-access');
@@ -92,7 +93,7 @@ try {
       }
       else {
         await page.waitForFunction(() => (document.querySelector('main')?.innerText || document.body.innerText).trim().length > 40);
-        const heroText = (await page.getByRole('heading', { level: 1 }).first().innerText()).replace(/\s+/g, ' ').trim();
+        heroText = (await page.getByRole('heading', { level: 1 }).first().innerText()).replace(/\s+/g, ' ').trim();
         if (!heroText.includes(approvedHeroPhrase)) {
           throw new Error('Public Home hero did not match the approved Arabic phrase: ' + JSON.stringify({ heroText, approvedHeroPhrase }));
         }
@@ -109,7 +110,7 @@ try {
       if (rawErrorMatch) throw new Error(route + ' exposed a raw backend/runtime error at ' + viewport.label + 'px: ' + rawErrorMatch[0]);
       const mascotCount = route === '/' ? await page.locator('[data-wird-mascot]').count() : null;
       if (route === '/' && mascotCount !== 0) throw new Error('Public homepage must not render the internal Wird mascot: ' + mascotCount);
-      publicChecks.push({ route, viewport: viewport.width, rawBackendError: false, publicMascotCount: mascotCount });
+      publicChecks.push({ route, viewport: viewport.width, rawBackendError: false, publicMascotCount: mascotCount, heroText });
 
       const planEvidence = route === '/' ? await page.locator('.public-plans-section').evaluate(section => {
         const cards = Array.from(section.querySelectorAll('.public-plan-card'));
@@ -119,21 +120,27 @@ try {
           count: cards.length,
           plans: cards.map(card => ({
             name: card.querySelector('h3')?.textContent?.trim() || '',
+            description: card.querySelector('p')?.textContent?.trim() || '',
             price: card.querySelector('strong')?.textContent?.trim() || '',
-            details: card.querySelector('small')?.textContent?.trim() || ''
+            details: card.querySelector('small')?.textContent?.trim() || '',
+            featured: card.classList.contains('featured'),
+            features: Array.from(card.querySelectorAll('ul li')).map(item => item.textContent?.trim() || '')
           }))
         };
       }) : null;
-      if (planEvidence?.count && planEvidence.plans.some(plan => !plan.name || !plan.price || !plan.details)) {
-        throw new Error('Public plan card is missing its live admin-managed price or details: ' + JSON.stringify(planEvidence));
+      if (planEvidence?.count && planEvidence.plans.some(plan => !plan.name || !plan.price || !plan.details || !plan.description || !plan.features.length)) {
+        throw new Error('Public plan card is missing its live admin-managed price, class description or features: ' + JSON.stringify(planEvidence));
       }      if (route === '/' && process.env.VERIFY_LIVE_PUBLIC_PLAN_PRICES === 'true') {
         const toDigits = value => String(value || '').replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
         const amount = value => Number((toDigits(value).match(/\d+(?:[.,]\d+)?/) || [])[0]?.replace(',', '.') || NaN);
         const sessions = value => Number((toDigits(value).match(/\d+/) || [])[0] || NaN);
-        const observed = planEvidence.plans.map(plan => ({ sessions: sessions(plan.details), price: amount(plan.price) })).sort((a, b) => a.sessions - b.sessions);
-        const expected = [{ sessions: 8, price: 40 }, { sessions: 12, price: 55 }, { sessions: 16, price: 70 }];
+        const observed = planEvidence.plans.map(plan => ({ sessions: sessions(plan.details), price: amount(plan.price), featured: plan.featured })).sort((a, b) => a.sessions - b.sessions);
+        const expected = [{ sessions: 8, price: 40, featured: false }, { sessions: 12, price: 55, featured: true }, { sessions: 16, price: 70, featured: false }];
         if (planEvidence.count !== 3 || JSON.stringify(observed) !== JSON.stringify(expected)) {
-          throw new Error('Public plans must reflect the current admin-managed 8/12/16-session prices 40/55/70: ' + JSON.stringify({ planEvidence, observed, expected }));
+          throw new Error('Public plans must reflect the current admin-managed 8/12/16-session prices 40/55/70 with only the 12-session plan featured: ' + JSON.stringify({ planEvidence, observed, expected }));
+        }
+        if (planEvidence.plans.some(plan => !plan.description.includes('فردية') || !plan.description.includes('45 دقيقة') || !plan.features.some(feature => feature.includes('45 دقيقة')))) {
+          throw new Error('Every public plan must identify an individual 45-minute class: ' + JSON.stringify(planEvidence));
         }
       }
       const metrics = await page.evaluate(() => ({
@@ -179,7 +186,7 @@ try {
           roleLabels: quickLabels,
           mode: verifyQuickAccess ? 'required-isolated-local-fixtures' : verifyQuickAccessVisibility ? 'visibility-only-no-auth-no-clicks' : 'observed-baseline'
         });
-        if (viewport.width === 390 && verifyQuickAccess) {
+        if (verifyQuickAccess) {
           const roles = [
             { key: 'admin', route: '/admin', label: /دخول سريع كـ الأدمن|Quick sign in as Admin/ },
             { key: 'teacher', route: '/teacher', label: /دخول سريع كـ المعلم|Quick sign in as Teacher/ },
@@ -203,10 +210,10 @@ try {
             if (demoDataRequests.length) {
               throw new Error('Quick-access ' + role.key + ' attempted to read real Supabase data: ' + JSON.stringify(demoDataRequests));
             }
-            const roleFile = 'quick-access-' + role.key + '-390.png';
+            const roleFile = 'quick-access-' + role.key + '-' + viewport.label + '.png';
             await page.screenshot({ path: path.join(output, roleFile), fullPage: true });
-            screenshots.push({ route: role.route, viewport: 390, file: roleFile, identity: role.key, dataIsolation: 'no-supabase-data-requests' });
-            quickAccess.push({ viewport: 390, role: role.key, status: 'passed', route: role.route, identity: 'local-fixture', dataIsolation: 'passed' });
+            screenshots.push({ route: role.route, viewport: viewport.width, file: roleFile, identity: role.key, dataIsolation: 'no-supabase-data-requests' });
+            quickAccess.push({ viewport: viewport.width, role: role.key, status: 'passed', route: role.route, identity: 'local-fixture', dataIsolation: 'passed' });
             await page.locator('.top-avatar-button').click();
             await clickSpaAndWaitForURL(page, page.locator('#academy-drawer .drawer-logout'), '/login', { timeout: 15000 });
             await page.locator('.demo-access').waitFor({ state: 'visible', timeout: 10000 });
