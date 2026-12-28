@@ -113,7 +113,8 @@ test('390px and 1440px browser checks require the card on planned student detail
 test('live production QA keeps this branch UI-only and excludes production writes', async () => {
   const workflow = await read('../../../.github/workflows/live-production-role-mushaf.yml')
   const branch = 'feat/student-lesson-readiness-2026-12-26'
-  assert.ok(workflow.includes("github.event.pull_request.head.ref == '" + branch + "'"))
+  const trigger = workflow.split('\\n').find(line => line.startsWith('    if: (github.event_name'))
+  assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'") && !trigger.includes(branch), 'every main PR runs live QA without a branch-name allowlist')
   assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'))
   assert.match(workflow, /ui_ux_only=true/)
   assert.match(workflow, /steps\.batch_mode\.outputs\.ui_ux_only != 'true'/)
