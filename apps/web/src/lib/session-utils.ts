@@ -1,6 +1,7 @@
 import { readLanguage } from '../i18n'
 import { formatTime } from './formatters'
 import { academyLocalDateTimeToUtc } from './timezone'
+import { isValidDateOnly, dedupePostponementRows } from './schedule-metadata.mjs'
 
 type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;startsAt?:string;endsAt?:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}
 type PostponementRequest = {id:string;sessionId:string;student:string;studentId?:string;sessionTitle:string;originalDate:string;originalTime:string;proposedDate:string;proposedTime:string;reason:string;status:'pending'|'approved'|'rejected';reviewNote:string;createdAt:string}
@@ -34,32 +35,7 @@ export function academyTodayKey(timezone?:string){
  if(!timezone)return '';
  try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=(type:string)=>parts.find(item=>item.type===type)?.value||'';const value=part('year')+'-'+part('month')+'-'+part('day');return /^\d{4}-\d{2}-\d{2}$/.test(value)?value:''}catch{return ''}
 }
-export function dedupePostponementRequests(rows:PostponementRequest[]){
- const seenIds=new Set<string>(),seenPending=new Set<string>();
- return rows.map((row,index)=>({row,index,createdAt:Date.parse(row.createdAt)}))
-  .sort((a,b)=>{
-   const aValid=Number.isFinite(a.createdAt),bValid=Number.isFinite(b.createdAt);
-   if(aValid&&bValid)return b.createdAt-a.createdAt||a.index-b.index;
-   if(aValid!==bValid)return aValid?-1:1;
-   return a.index-b.index;
-  })
-  .filter(({row})=>{
-   const requestId=typeof row.id==='string'?row.id.trim():'';
-   if(requestId&&seenIds.has(requestId))return false;
-   if(requestId)seenIds.add(requestId);
-   if(row.status!=='pending')return true;
-   const sessionId=typeof row.sessionId==='string'?row.sessionId.trim():'';
-   const studentId=typeof row.studentId==='string'?row.studentId.trim():'';
-   const studentName=typeof row.student==='string'?row.student.trim().toLocaleLowerCase():'';
-   const studentKey=studentId||studentName;
-   if(!sessionId||!studentKey)return true;
-   const key=JSON.stringify([sessionId,studentKey]);
-   if(seenPending.has(key))return false;
-   seenPending.add(key);
-   return true;
-  })
-  .map(({row})=>row);
-}
+export function dedupePostponementRequests(rows:PostponementRequest[]){return dedupePostponementRows(rows)}
 export function friendlyUiError(error:unknown,fallback:string){
  const message=error instanceof Error?error.message:String(error||'');
  if(/network|fetch|timeout|502|503|504|connection/i.test(message))return uiText('الاتصال بالأكاديمية غير متاح الآن. تحقق من الاتصال ثم أعد المحاولة.','The academy connection is temporarily unavailable. Check your connection and try again.');

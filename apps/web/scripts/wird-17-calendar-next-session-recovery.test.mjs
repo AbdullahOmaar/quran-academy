@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { safeSessionDay, dedupePostponementRequests } from '../src/lib/session-utils.ts'
+import { isValidDateOnly, dedupePostponementRows } from '../src/lib/schedule-metadata.mjs'
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 const waiting = readFileSync(new URL('../src/ScheduleWaitingState.tsx', import.meta.url), 'utf8')
@@ -147,13 +147,12 @@ const postponement=(overrides={})=>({
 })
 
 test('date-only rendering rejects impossible Gregorian dates and accepts leap days only in leap years',()=>{
- const fallback='تاريخ غير متاح'
- assert.equal(safeSessionDay('2026-02-30',fallback),fallback)
- assert.equal(safeSessionDay('2026-13-01',fallback),fallback)
- assert.equal(safeSessionDay('2025-02-29',fallback),fallback)
- assert.notEqual(safeSessionDay('2024-02-29',fallback),fallback)
- assert.notEqual(safeSessionDay('2026-12-28',fallback),fallback)
- assert.equal(safeSessionDay('28-12-2026',fallback),fallback)
+ assert.equal(isValidDateOnly('2026-02-30'),false)
+ assert.equal(isValidDateOnly('2026-13-01'),false)
+ assert.equal(isValidDateOnly('2025-02-29'),false)
+ assert.equal(isValidDateOnly('2024-02-29'),true)
+ assert.equal(isValidDateOnly('2026-12-28'),true)
+ assert.equal(isValidDateOnly('28-12-2026'),false)
 })
 
 test('postponement dedupe sorts valid timestamps newest-first and keeps invalid timestamps stable at the end',()=>{
@@ -163,7 +162,7 @@ test('postponement dedupe sorts valid timestamps newest-first and keeps invalid 
   postponement({id:'newer',createdAt:'2026-12-22T10:00:00.000Z',status:'approved'}),
   postponement({id:'invalid-b',createdAt:''})
  ]
- assert.deepEqual(dedupePostponementRequests(rows).map(row=>row.id),['newer','older','invalid-a','invalid-b'])
+ assert.deepEqual(dedupePostponementRows(rows).map(row=>row.id),['newer','older','invalid-a','invalid-b'])
 })
 
 test('postponement dedupe removes repeated request IDs and repeated pending session/student keys',()=>{
@@ -173,7 +172,7 @@ test('postponement dedupe removes repeated request IDs and repeated pending sess
   postponement({id:'duplicate-key',createdAt:'2026-12-19T10:00:00.000Z'}),
   postponement({id:'reviewed',status:'approved',createdAt:'2026-12-18T10:00:00.000Z'})
  ]
- assert.deepEqual(dedupePostponementRequests(rows).map(row=>row.id),['same-id','reviewed'])
+ assert.deepEqual(dedupePostponementRows(rows).map(row=>row.id),['same-id','reviewed'])
 })
 
 test('missing postponement identity fields never collapse unrelated pending rows',()=>{
@@ -182,5 +181,5 @@ test('missing postponement identity fields never collapse unrelated pending rows
   postponement({id:'',sessionId:'',studentId:'',student:'',createdAt:'2026-12-21T10:00:00.000Z'}),
   postponement({id:'distinct',sessionId:'session-2',studentId:'student-2',createdAt:'2026-12-20T10:00:00.000Z'})
  ]
- assert.equal(dedupePostponementRequests(rows).length,3)
+ assert.equal(dedupePostponementRows(rows).length,3)
 })
