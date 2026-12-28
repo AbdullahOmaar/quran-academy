@@ -25,6 +25,10 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
 
+      - name: Run guard and policy contract tests
+        working-directory: apps/web
+        run: node --test scripts/pr-body-change-claim.test.mjs scripts/preview-eligibility-contract.test.mjs scripts/production-write-allowlist.test.mjs
+
       - name: Compare the declared change class with exact PR file patches
         env:
           GH_TOKEN: ${{ github.token }}
