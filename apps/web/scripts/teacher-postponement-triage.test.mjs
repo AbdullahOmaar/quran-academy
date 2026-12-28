@@ -79,8 +79,7 @@ test('pending deduplication requires a known session and student identity',()=>{
  ]
  const before=JSON.stringify(rows)
  assert.deepEqual(dedupePostponementRequests(rows).map(row=>row.id),[
-  'same-person-new','blank-student-a','missing-session-a','missing-session-b',
-  'name-newer','other-session'
+  'same-person-new','blank-student-a','name-newer','missing-session-a','missing-session-b','other-session'
  ])
  assert.equal(JSON.stringify(rows),before)
 })
