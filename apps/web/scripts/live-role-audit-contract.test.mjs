@@ -316,7 +316,7 @@ test('admin chat does not render a fixed-height preview for an empty selected th
 });
 
 
-test('post-deploy public verification never logs in or injects a demo session', () => {
+test('post-deploy public verification keeps local quick-access fixtures isolated from real authentication and production data', () => {
   const lines = workflow.split('\n')
   assert.doesNotMatch(liveHome, /sessionStorage|localStorage|page\.goto\(origin \+ role\.route|quickButtons\.click\(|button\.click\(\)/,
     'public live-home verification must never create a session or navigate through a role login');
@@ -336,8 +336,13 @@ test('post-deploy public verification never logs in or injects a demo session', 
   ], 'post-deploy readiness reads version/home/login at both viewports without authenticating');
   assert.ok(readiness.includes("process.env.VERIFY_LIVE_QUICK_ACCESS === 'true'"),
     'the optional role walkthrough is explicitly gated in the reusable readiness script');
-  assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"),
-    'post-deploy public readiness cannot activate quick access or authenticated screenshots');
+  assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'true'"),
+    'post-deploy public readiness captures only the explicitly isolated local quick-access fixtures');
+  for (const marker of ["endsWith('@ward.demo')", 'identity.authUserId', 'demoDataRequests.length', 'no-supabase-data-requests']) {
+    assert.ok(readiness.includes(marker), 'local quick-access proof must enforce ' + marker);
+  }
+  assert.ok(filledDemoWorkflow.includes('localFixtureSupabaseDataRequests: 0'));
+  assert.ok(filledDemoWorkflow.includes('realProductionAuthentication: \'none\''));
   assert.ok(filledDemoWorkflow.includes('node scripts/live-production-readiness.mjs'));
   assert.ok(filledDemoWorkflow.includes('CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}'));
   assert.ok(!workflow.includes('workflow_run:'), 'authenticated role/Mushaf QA must not be triggered against production after deploy');
