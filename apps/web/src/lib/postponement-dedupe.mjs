@@ -7,7 +7,7 @@ export function dedupePostponementRequests(rows) {
     return Number.isNaN(x) ? Number.isNaN(y) ? 0 : 1 : Number.isNaN(y) ? -1 : y - x
   }).filter(r => {
     if (r.id && ids.has(r.id)) return false
-    ids.add(r.id)
+    if (r.id) ids.add(r.id)
     if (r.status !== 'pending') return true
     const student = r.studentId?.trim() || r.student.trim().toLowerCase()
     const key = r.sessionId.trim() && student ? r.sessionId.trim() + ':' + student : ''
