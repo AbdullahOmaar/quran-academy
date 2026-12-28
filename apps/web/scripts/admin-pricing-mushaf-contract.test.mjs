@@ -207,6 +207,8 @@ test('live production QA authenticates every role audit and allows this follow-u
     ]) assert.ok(previewFlag.includes(candidate), name + ' is restricted to the approved local candidate preview: ' + candidate);
     assert.ok(previewFlag.includes("github.event_name == 'pull_request'") && previewFlag.includes("'true' || 'false'"),
       name + ' is false outside an explicitly recognized candidate pull-request preview');
+    assert.ok(!previewFlag.includes('chore/live-production-qa-any-main-pr-readonly-2026-12-28'),
+      name + ' stays disabled for the workflow-only bootstrap PR');
   }
   assert.match(productionLiveWorkflow,/fix\/live-plans-postdeploy-qa-2026-12-20/);
   assert.doesNotMatch(roleSheets,/VISUAL_DEMO_ONLY: \$\{\{ secrets\./);
@@ -372,9 +374,14 @@ test('live production role and package checks run independently of the optional 
   assert.match(productionLiveWorkflow,/id: live_session_id\\n        if: always\\(\\) && steps\\.wait_live\\.outcome == 'success' && steps\\.batch_mode\\.outputs\\.ui_ux_only != 'true'/,'a Mushaf session ID is created only after the non-UI real-class lifecycle passes');
   const previewStep = productionLiveWorkflow.match(/id: pr_preview\\n([\\s\\S]*?)(?=\\n      - name:)/)?.[1] || '';
   assert.ok(previewStep.includes("if: always() && steps.wait_live.outcome == 'success'") &&
-    previewStep.includes("github.event_name == 'pull_request'"),
-    'the optional preview is limited to the PR event after the deployed production baseline passes');
-  assert.doesNotMatch(productionLiveWorkflow,/^  push:/m,'the bootstrap workflow must not launch a duplicate push-mode production QA run');
+    previewStep.includes("github.event_name == 'pull_request'") &&
+    previewStep.includes("github.event_name == 'push'") &&
+    previewStep.includes("github.ref_name == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'"),
+    'the optional preview is limited to main-targeting PRs and the exact workflow-only bootstrap push');
+  assert.match(productionLiveWorkflow,/id: main_sha[\\s\\S]*?gh api "repos\/\$\{GITHUB_REPOSITORY\}\/commits\/main"/,
+    'the bootstrap push resolves the deployed main SHA rather than treating its un-deployed head as production');
+  assert.ok(productionLiveWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || steps.main_sha.outputs.sha || github.event.workflow_run.head_sha }}"),
+    'the production readiness gate pins the deployed main SHA during the bootstrap push');
   assert.match(productionLiveWorkflow,/id: public_plans_cache\n        if: always\(\) && steps\.wait_live\.outcome == 'success'/);
   assert.match(productionLiveWorkflow,/outcomes\.public_plans === 'success' && outcomes\.public_plans_cache === 'success'/);
   for (const id of ['roles_390','roles_1440','role_screen_matrix','role_bottom_sheet_matrix','nusuk_reference_assets','nusuk_theme_matrix','live_real_class']) {
