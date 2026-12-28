@@ -5,7 +5,9 @@ import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
 const liveQaWorkflow=readFileSync('../../.github/workflows/live-production-role-mushaf.yml','utf8')
 const uiUxOnlyBranches=['fix/uiux-admin-chat-empty-release-badge','fix/guard-uiux-pr341-live-qa-read-only','fix/uiux-safe-runtime-fallback-2026-12-27']
-for(const branch of uiUxOnlyBranches)assert.ok(liveQaWorkflow.includes("github.event.pull_request.base.ref == 'main'")&&!/if: \\(github\\.event_name == 'pull_request' && \\([^\\n]*head\\.ref/.test(liveQaWorkflow)&&liveQaWorkflow.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]')&&liveQaWorkflow.includes('.head.ref == "'+branch+'"'),'UI/UX-only branch '+branch+' must use the generic main-PR trigger while remaining read-only in PR_HEAD_REF batch_mode and workflow_run gates.')
+const prTriggerLine=liveQaWorkflow.split('\\n').find(line=>line.startsWith('    if:'));
+assert.ok(prTriggerLine?.includes("github.event.pull_request.base.ref == 'main'")&&!prTriggerLine.includes('head.ref'),'live QA must run on every PR targeting main without a branch-name allowlist');
+for(const branch of uiUxOnlyBranches)assert.ok(liveQaWorkflow.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]')&&liveQaWorkflow.includes('.head.ref == "'+branch+'"'),'UI/UX-only branch '+branch+' must remain read-only in PR_HEAD_REF batch_mode and workflow_run gates.')
 const viteConfig=readFileSync('vite.config.ts','utf8')
 assert.ok(viteConfig.includes("loadEnv(mode, process.cwd(), 'VITE_')")&&viteConfig.includes("env.VITE_ACADEMY_DEMO_MODE === 'true' ? 'true' : 'false'")&&viteConfig.includes("env.VITE_ACADEMY_DEMO_ACCESS === 'true' ? 'true' : 'false'")&&viteConfig.includes("env.VITE_ACADEMY_QUICK_ACCESS === 'true' ? 'true' : 'false'")&&!/const demo(?:Mode|Access|QuickAccess)\\s*=\\s*'true'/.test(viteConfig),'Vite must respect explicit per-mode demo and quick-access flags and never force them on production builds.')
 const formatters=readFileSync('src/lib/formatters.ts','utf8')
