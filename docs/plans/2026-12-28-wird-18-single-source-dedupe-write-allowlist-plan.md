@@ -9,7 +9,7 @@ Scope: one consolidated owner-independent code/security batch. This is not a liv
 
 - PR #452 completed the malformed-timestamp and identity safeguards for WIRD-18, but Boss's exact-head PASS recorded two separate non-blocking debts for the next plan.
 - The tested `src/lib/postponement-dedupe.mjs` and the shipped duplicate algorithm in `src/lib/session-utils.ts` are separate implementations. The production App imports the session-utils function, while the focused tests import the helper. This leaves a drift risk and means tests do not directly execute the canonical implementation used by the shipped path.
-- The production-write workflow has a positive owner-selected exact-branch approval condition, but it is followed by a growing list of branch-name denylist exclusions duplicated across multiple workflow expressions. Replace that with one explicit fail-closed allowlist evaluator and a single workflow output; retain the exact branch, approval-reference, and secret requirements.
+- The production-write workflow has a growing branch-name denylist duplicated across workflow expressions. Replace it with a pure exact-match positive allowlist evaluator using owner-managed `PRODUCTION_WRITE_ALLOWED_BRANCHES`, `PRODUCTION_WRITE_APPROVAL_REFERENCE`, and `PRODUCTION_WRITE_OPT_IN_SECRET`; all are unset by default.
 - This batch is owner-independent: it changes code and CI policy only. It does not require real postponement records, sessions, owner assets, or a writable environment.
 
 ## Separate non-blocking debts from Boss PASS
@@ -32,10 +32,10 @@ Scope: one consolidated owner-independent code/security batch. This is not a liv
 
 ### B. One fail-closed write allowlist
 
-- Add a small pure evaluator `apps/web/scripts/production-write-allowlist.mjs` and a direct test suite.
-- The evaluator returns true only for: `eventName === 'pull_request'`, a non-empty exact match between PR head and owner-approved branch, a non-empty approval reference, and an exact `true` opt-in token. Every missing, mismatched, unlisted, push, or workflow-run case returns false.
-- The live workflow invokes this evaluator once in the batch-mode detection step, publishes only a boolean output, and passes that output to later steps.
-- Remove the duplicated branch denylist only from the production-write predicate. Preserve the separate UI/UX-only and post-merge classifiers; do not weaken or delete their routing protections.
+- Add a pure evaluator `apps/web/scripts/production-write-allowlist.mjs` and direct positive/negative tests.
+- The evaluator returns true only for a PR event whose exact head appears in the comma/newline-separated owner-managed `PRODUCTION_WRITE_ALLOWED_BRANCHES`, with a non-empty `PRODUCTION_WRITE_APPROVAL_REFERENCE` and exact `PRODUCTION_WRITE_OPT_IN_SECRET === 'true'`. Missing, mismatched, unlisted, push, workflow-run, prefix, and wildcard cases return false.
+- The workflow invokes the evaluator once in batch-mode detection, emits only the boolean `production_write_opt_in`, and passes that boolean downstream. The new settings are unset by default, so production writes remain disabled until owner configuration.
+- Remove the duplicated production-write branch denylist. Preserve the separate UI/UX-only and post-merge classifiers.
 - Update every workflow contract that previously asserted branch-specific write-denylist strings to assert the shared positive allowlist behavior instead.
 - Keep this branch read-only; do not provide role credentials, session IDs, `LIVE_DEMO_*` values, or owner approval.
 
@@ -48,12 +48,14 @@ Scope: one consolidated owner-independent code/security batch. This is not a liv
 - `apps/web/scripts/teacher-postponement-triage-contract.test.mjs`
 - `apps/web/scripts/production-write-allowlist.mjs` (new)
 - `apps/web/scripts/production-write-allowlist.test.mjs` (new)
+- `apps/web/scripts/live-production-readiness.mjs` (public-only Home/Login checks at 390/1440: dynamic 8/12/16 prices, quick-access visibility without clicks, no public mascot/raw errors/auth)
+- `apps/web/scripts/live-production-readiness-public-contract.test.mjs` (new)
 - `.github/workflows/live-production-role-mushaf.yml`
 - Existing contract tests that currently bind the write gate to branch denylist strings, including `live-role-audit-contract.test.mjs`, `live-production-role-mushaf-workflow.test.mjs`, `wird-17-teacher-waiting-dark-contract.test.mjs`, `wird-14-28-natural-live-state-audit-contract.test.mjs`, `student-lesson-readiness-contract.test.mjs`, `single-active-pr-draft-guard.test.mjs`, `live-learning-route-focused-audit-contract.test.mjs`, `nusuk-internal-shell-contract.test.mjs`, and any additional exact hits found during inspection.
 
 ## Validation and acceptance
 
-- Run focused dedupe tests and production-write allowlist tests first.
+- Run focused dedupe tests, production-write allowlist tests, and the public-only post-deploy readiness contract first.
 - Run the full `npm run check` and `npm run build`; preserve the fixed initial JS gzip cap of 210000 bytes exactly.
 - On one final exact PR head require terminal SUCCESS for validate, GitGuardian Security Checks, live-production-qa, PR build and push build. SKIPPED is not PASS.
 - Candidate visual evidence and production baseline must be reported separately.
