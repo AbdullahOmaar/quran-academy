@@ -24,6 +24,10 @@ jobs:
           EVENT_NAME: ${{ github.event_name == 'push' && 'pull_request' || github.event_name }}
           PR_HEAD_REF: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref_name }}
           PR_NUMBER: ${{ github.event.pull_request.number || '' }}
+          PR_AUTHOR_LOGIN: ${{ github.event.pull_request.user.login || '' }}
+          PR_REPOSITORY_OWNER: ${{ github.event.pull_request.base.repo.owner.login || '' }}
+          PR_AUTHOR_ASSOCIATION: ${{ github.event.pull_request.author_association || '' }}
+          PR_BODY: ${{ github.event.pull_request.body || '' }}
           DEPLOYED_HEAD_SHA: ${{ github.event_name == 'push' && github.sha || github.event.workflow_run.head_sha }}
           # Authenticated read-only QA is opt-in per exact owner-approved branch; all other PRs receive no demo credentials.
           WIRD_AUTH_READS_APPROVED_BRANCH: ${{ vars.WIRD_AUTH_READS_APPROVED_BRANCH }}
@@ -155,17 +159,26 @@ jobs:
           workflow_only_context_b64=''
           workflow_only_reason='not_pull_request'
           if [ "$EVENT_NAME" = "pull_request" ] && [ -n "${PR_NUMBER:-}" ]; then
-            if pr_json="$(gh api "/repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" 2>/dev/null)" && files_pages="$(gh api --paginate --slurp "/repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" 2>/dev/null)"; then
+            workflow_only_reason='pull_request_metadata_unavailable'
+            if files_pages="$(gh api --paginate --slurp "/repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" 2>&1)"; then
               if files_json="$(printf '%s' "$files_pages" | jq -ce '[.[][] | .filename]')"; then
-                if context_json="$(jq -cn --argjson pr "$pr_json" --argjson files "$files_json" '{eventName:"pull_request",authorLogin:($pr.user.login // ""),repositoryOwner:($pr.base.repo.owner.login // ""),authorAssociation:($pr.author_association // ""),body:($pr.body // ""),changedFiles:$files}')"; then
+                if context_json="$(jq -cn --arg author "$PR_AUTHOR_LOGIN" --arg owner "$PR_REPOSITORY_OWNER" --arg association "$PR_AUTHOR_ASSOCIATION" --arg body "$PR_BODY" --argjson files "$files_json" '{eventName:"pull_request",authorLogin:$author,repositoryOwner:$owner,authorAssociation:$association,body:$body,changedFiles:$files}')"; then
                   workflow_only_context_b64="$(printf '%s' "$context_json" | base64 -w0)"
                   classifier_output="$(WIRD_WORKFLOW_ONLY_CONTEXT_B64="$workflow_only_context_b64" node apps/web/scripts/workflow-only-pr-classifier.mjs)"
                   workflow_only_batch="$(printf '%s' "$classifier_output" | jq -r '.eligible == true')"
                   workflow_only_reason="$(printf '%s' "$classifier_output" | jq -r '.reason // "invalid_classifier_result"')"
+                else
+                  workflow_only_reason='pull_request_context_invalid'
                 fi
+              else
+                workflow_only_reason='changed_files_invalid'
               fi
+            else
+              workflow_only_reason='changed_files_unavailable'
+              echo "::warning::Workflow-only classifier denied: could not read changed PR files; fail-closed."
             fi
           fi
+          echo "Workflow-only classifier decision: eligible=$workflow_only_batch reason=$workflow_only_reason"
           echo "workflow_only_batch=$workflow_only_batch" >> "$GITHUB_OUTPUT"
           echo "workflow_only_context_b64=$workflow_only_context_b64" >> "$GITHUB_OUTPUT"
           echo "workflow_only_reason=$workflow_only_reason" >> "$GITHUB_OUTPUT"
