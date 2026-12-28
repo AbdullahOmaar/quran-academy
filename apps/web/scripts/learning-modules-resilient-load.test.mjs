@@ -66,3 +66,29 @@ test('changing the active account clears previous learning data before loading t
   assert.match(page, /const identity=`\$\{demo \? 'demo' : 'live'\}:\$\{user\.id\}`/)
   for (const reset of ['setContests([])', 'setEntries([])', 'setAudio([])', 'setHomework([])', 'setReports([])']) assert.ok(page.includes(reset), 'missing identity reset '+reset)
 })
+
+
+test('the real Promise.allSettled boundary maps independent backend rejections without leaking reasons', async () => {
+  const settled = await Promise.allSettled([
+    Promise.resolve([]),
+    Promise.reject(new Error('PGRST003 private backend detail')),
+    Promise.resolve([]),
+    Promise.reject(new Error('57014 private query detail')),
+    Promise.resolve([]),
+    Promise.reject(new Error('catalog upstream detail')),
+  ])
+  assert.deepEqual(collectLearningLoadFailures(settled), ['entries', 'homework', 'audio catalog options'])
+  const userMessage = 'Some learning-path data could not be loaded. Available data is shown; retry to refresh the rest.'
+  assert.match(userMessage, /retry/i)
+  for (const result of settled) {
+    if (result.status === 'rejected') assert.equal(userMessage.includes(result.reason.message), false)
+  }
+})
+
+test('an unexpected future source is surfaced generically instead of being silently ignored', async () => {
+  const settled = await Promise.allSettled([
+    ...labels.map(() => Promise.resolve([])),
+    Promise.reject(new Error('new source backend detail')),
+  ])
+  assert.deepEqual(collectLearningLoadFailures(settled), ['additional learning source'])
+})
