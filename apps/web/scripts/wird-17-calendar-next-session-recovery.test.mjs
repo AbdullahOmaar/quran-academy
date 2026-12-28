@@ -143,7 +143,7 @@ test('workflow-only audit and security PRs receive baseline and candidate-previe
 })
 
 test('date-only rendering rejects impossible Gregorian dates and accepts leap days only in leap years',()=>{
- const valid=value=>{if(value.length!==10||value[4]!=='-'||value[7]!=='-')return false;const date=new Date(value+'T12:00:00Z');return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value}
+ const valid=value=>{try{return new Date(value+'T12:00:00Z').toISOString().slice(0,10)===value}catch{return false}}
  assert.equal(valid('2026-02-30'),false)
  assert.equal(valid('2026-13-01'),false)
  assert.equal(valid('2025-02-29'),false)
