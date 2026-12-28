@@ -705,7 +705,8 @@ test('unapproved branches fail closed before any LIVE_DEMO or authenticated Nusu
   }
   const nusukIndex=lines.findIndex(line=>line.includes('id: nusuk_theme_matrix'));
   assert.ok(nusukIndex>0);
-  assert.ok(lines[nusukIndex+1].includes("steps.batch_mode.outputs.live_auth_approved == 'true'"),
+  const nusukGate=lines.slice(nusukIndex+1,nusukIndex+5).find(line=>line.trimStart().startsWith('if:'));
+  assert.ok(nusukGate?.includes("steps.batch_mode.outputs.live_auth_approved == 'true'"),
     'authenticated Nusuk comparison must require explicit owner approval');
   const unknown = { branch: 'qa/unlisted-negative-branch', approvedBranch: '', approvalReference: '', approvalToken: '' };
   const eligible = x => Boolean(x.approvedBranch && x.branch === x.approvedBranch && x.approvalReference && x.approvalToken === 'true');
