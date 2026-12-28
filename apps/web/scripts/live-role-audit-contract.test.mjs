@@ -334,14 +334,14 @@ test('post-deploy public verification is role-button visibility-only and never a
     'quickLabels',
     'authStorage.local.length || authStorage.session.length'
   ], 'public login verifies all three role labels without creating or activating a session');
-  assert.doesNotMatch(readiness, /demo-access|identity\\.authUserId|demoDataRequests|\\.click\\(/,
+  assert.doesNotMatch(readiness, /demo-access|identity\.authUserId|demoDataRequests|\.click\(/,
     'the public readiness script must not use demo-access, inject identity, or activate a role');
   assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"));
   assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'true'"));
   assert.ok(filledDemoWorkflow.includes("quickAccessButtonClicks: 0"));
   assert.ok(filledDemoWorkflow.includes("roleRouteScreenshots: 'BLOCKED-OWNER'"));
   assert.ok(filledDemoWorkflow.includes("realProductionAuthentication: 'none'"));
-  assert.doesNotMatch(filledDemoWorkflow, /(?:^|\\n)\\s+LIVE_DEMO_[A-Z0-9_]+\\s*:/,
+  assert.doesNotMatch(filledDemoWorkflow, /(?:^|\n)\s+LIVE_DEMO_[A-Z0-9_]+\s*:/,
     'the post-deploy public workflow receives no LIVE_DEMO credential or session variables');
 });
 
