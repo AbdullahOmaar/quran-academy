@@ -115,5 +115,5 @@ test('the post-449 audit branch enables only local quick-access demo capture, no
   assert.ok(quickSteps.includes("VISUAL_DEMO_ONLY: 'true'"))
   assert.ok(quickSteps.includes('http://127.0.0.1:4173'))
   assert.doesNotMatch(quickSteps, /LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/)
-  assert.doesNotMatch(detector, /WIRD_AUTH_READS_APPROVED_BRANCH.*qa\\/wird-post449-live-readback/)
+  assert.equal((detector.match(/qa\/wird-post449-guard-live-readback-2026-12-28/g) || []).length, 1)
 })
