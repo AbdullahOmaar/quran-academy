@@ -92,7 +92,7 @@ try {
       }
       else {
         await page.waitForFunction(() => (document.querySelector('main')?.innerText || document.body.innerText).trim().length > 40);
-        const heroText = (await page.getByRole('heading', { level: 1 }).first().innerText()).replace(/\\s+/g, ' ').trim();
+        const heroText = (await page.getByRole('heading', { level: 1 }).first().innerText()).replace(/\s+/g, ' ').trim();
         if (!heroText.includes(approvedHeroPhrase)) {
           throw new Error('Public Home hero did not match the approved Arabic phrase: ' + JSON.stringify({ heroText, approvedHeroPhrase }));
         }
