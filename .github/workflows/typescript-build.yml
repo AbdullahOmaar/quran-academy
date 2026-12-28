@@ -142,9 +142,11 @@ jobs:
         env:
           BOTTOM_SHEET_VIEWPORT_WIDTH: 375
           BOTTOM_SHEET_VIEWPORT_HEIGHT: 812
-      - name: Audit student, teacher and admin form sheets at 390px and 1440px
+      - name: Audit student, teacher and admin form sheets at 375px, 390px and 1440px
         run: node scripts/role-bottom-sheet-matrix.mjs
         working-directory: apps/web
+        env:
+          VISUAL_DEMO_ONLY: true
       - name: Verify persistent role shell and directional mobile navigation at 390px
         run: node scripts/persistent-shell-navigation.mjs
         working-directory: apps/web
