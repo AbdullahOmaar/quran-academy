@@ -97,6 +97,11 @@ test('deduplication drops repeated non-empty request IDs but keeps independent i
  assert.deepEqual(dedupePostponementRequests(rows).map(row=>row.id),['same-id','',' '])
 })
 
+test('dedupe safely handles request IDs that resemble object prototype keys',()=>{
+ const rows=[request({id:'constructor',status:'approved'}),request({id:'toString',status:'approved'}),request({id:'__proto__',status:'approved'})]
+ assert.deepEqual(dedupePostponementRequests(rows).map(row=>row.id),['constructor','toString','__proto__'])
+})
+
 test('workspace snapshot orders postponements newest-first before display deduplication',()=>{
  assert.ok(workspaceSync.includes("const postponements=await q('postponement_requests','id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at').order('created_at',{ascending:false});"))
 })
