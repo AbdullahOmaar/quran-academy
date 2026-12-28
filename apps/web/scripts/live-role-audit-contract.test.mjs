@@ -519,6 +519,8 @@ test('natural error provenance instrumentation stays in the no-demo workflow-onl
  const workflowOnlySelector=lines.find(line=>line.includes('workflow_only_batch=true'))||''
  assert.ok(workflowOnlySelector.includes(branch))
  assert.ok(workflow.includes("'" + branch + "'].includes(process.env.PR_HEAD_REF)"))
+ const evaluatorStep=workflow.split('      - name: Evaluate independent live evidence outcomes')[1]?.split('      - name:')[0]||''
+ assert.ok(evaluatorStep.includes("steps.batch_mode.outputs.live_auth_approved == 'true' || steps.batch_mode.outputs.workflow_only_batch == 'true'"),'workflow-only public checks must be evaluated without authenticated credentials')
  for(const key of ['VITE_ACADEMY_DEMO_MODE:','VITE_ACADEMY_DEMO_ACCESS:','VITE_ACADEMY_QUICK_ACCESS:']){
   const line=lines.find(item=>item.includes(key)&&item.includes('github.event.pull_request.head.ref'))||''
   assert.ok(!line.includes(branch),key+' must remain disabled for the evidence-only branch')
