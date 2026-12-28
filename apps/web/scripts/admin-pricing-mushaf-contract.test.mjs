@@ -384,8 +384,8 @@ test('live production role and package checks run independently of the optional 
   const previewStepEnd = productionLiveWorkflow.indexOf('\n      - name:', previewStepStart);
   const previewStep = productionLiveWorkflow.slice(previewStepStart, previewStepEnd);
   assert.ok(previewStep.includes("if: always() && steps.wait_live.outcome == 'success'") &&
-    previewStep.includes("github.event_name == 'pull_request'"),
-    'the optional preview is limited to main-targeting PRs after the deployed production baseline passes');
+    previewStep.includes("needs.preview-eligibility.outputs.local_preview == 'true'"),
+    'the optional preview requires a successful deployed baseline and the same-repository main-PR namespace preflight');
   assert.doesNotMatch(productionLiveWorkflow,/^  push:/m,'the bootstrap workflow runs only in the pull_request context with the exact deployed base SHA');
   assert.ok(productionLiveWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || steps.main_sha.outputs.sha || github.event.workflow_run.head_sha }}"),
     'the production readiness gate pins the deployed base SHA for a main-targeting PR, with the main SHA fallback for non-PR events');
