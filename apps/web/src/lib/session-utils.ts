@@ -78,7 +78,7 @@ export function safeSessionText(value:unknown,fallback:string){
  };
  return english[text]||text;
 }
-export function safeSessionTime(time:unknown,duration:unknown,missingTime:string,missingDuration:string,minuteLabel:string){const safeTime=typeof time==='string'&&/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)?formatTime(time):missingTime;const safeDuration=typeof duration==='number'&&Number.isFinite(duration)&&duration>0?duration+' '+minuteLabel:missingDuration;return safeTime+' · '+safeDuration}
+export function safeSessionTime(time:unknown,duration:unknown,missingTime:string,missingDuration:string,minuteLabel:string){const safeTime=typeof time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time)?formatTime(time):missingTime;const safeDuration=typeof duration==='number'&&Number.isFinite(duration)&&duration>0?duration+' '+minuteLabel:missingDuration;return safeTime+' · '+safeDuration}
 export function safeSessionDay(date:unknown,fallback:string){return typeof date==='string'&&isValidDateOnly(date)?sessionDateLabel(date):fallback}
 
 

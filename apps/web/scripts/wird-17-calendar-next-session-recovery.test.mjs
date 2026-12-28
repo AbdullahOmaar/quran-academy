@@ -187,4 +187,9 @@ test('missing postponement identity fields never collapse unrelated pending rows
  assert.equal(dedupePostponementRows(rows).length,3)
 })
 
-test('time-only metadata retains strict 24-hour HH:mm validation and a safe fallback',()=>{assert.match(sessionUtils,/safeSessionTime\\(time:unknown[\\s\\S]*?\\^\\(\\[01\\]\\\\d\\|2\\[0-3\\]\\):\\[0-5\\]\\\\d\\$\\.test\\(time\\)\\?formatTime\\(time\\):missingTime/)})
+test('time-only metadata retains strict 24-hour HH:mm validation and a safe fallback',()=>{
+ const strictTime=/^([01]\d|2[0-3]):[0-5]\d$/
+ for(const value of ['09:30','23:59'])assert.equal(strictTime.test(value),true)
+ for(const value of ['24:00','09:60','9:30','09:3',''])assert.equal(strictTime.test(value),false)
+ assert.ok(sessionUtils.includes("typeof time==='string'&&/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)?formatTime(time):missingTime"))
+})
