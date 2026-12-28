@@ -16,7 +16,7 @@ Status: inspection and plan committed before implementation.
 
 ## Scope
 
-1. Move the pure postponement dedupe implementation into the existing `teacher-postponement-triage.mjs` utility, add its TypeScript declaration, and keep the existing `session-utils.ts` export as a typed forwarding API so callers remain unchanged.
+1. Move the pure postponement dedupe implementation into a dedicated compact `postponement-dedupe.mjs` helper, add its TypeScript declaration, and keep the existing `session-utils.ts` export as a typed forwarding API so callers remain unchanged; keep the inbox sorting/search helper lazy-loaded.
 2. Make deduplication defensive and deterministic:
    - valid timestamps sort newest-first; malformed/missing timestamps remain stable after valid timestamps;
    - duplicate non-empty request IDs are removed;
