@@ -45,9 +45,13 @@ try{
  const waitForRelease=async(next)=>page.evaluate(async(release)=>{
   const registration=await navigator.serviceWorker.register('/sw.js?release='+release,{scope:'/',updateViaCache:'none'});
   await new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>reject(new Error('service worker release did not activate: '+release)),15000);
-   const check=()=>{if(registration.active?.scriptURL.includes(release)&&navigator.serviceWorker.controller?.scriptURL.includes(release)){clearTimeout(timer);resolve()}};
-   registration.addEventListener('updatefound',()=>registration.installing?.addEventListener('statechange',check));
+   let timer;
+   const cleanup=()=>{if(timer)clearTimeout(timer);registration.removeEventListener('updatefound',watch);navigator.serviceWorker.removeEventListener('controllerchange',check)};
+   const check=()=>{if(registration.active?.scriptURL.includes(release)&&navigator.serviceWorker.controller?.scriptURL.includes(release)){cleanup();resolve()}};
+   const watch=()=>registration.installing?.addEventListener('statechange',check);
+   timer=setTimeout(()=>{cleanup();reject(new Error('service worker release did not activate: '+release))},15000);
+   registration.addEventListener('updatefound',watch);
+   watch();
    navigator.serviceWorker.addEventListener('controllerchange',check);
    check();
   });
