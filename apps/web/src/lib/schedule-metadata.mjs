@@ -6,7 +6,7 @@ export function dedupePostponementRows(rows) {
  const seen=new Set()
  return [...rows].sort((a,b)=>{
   const x=Date.parse(a.createdAt),y=Date.parse(b.createdAt)
-  return Number.isFinite(y)?Number.isFinite(x)?y-x:-1:Number.isFinite(x)?1:0
+  return Number.isFinite(x)?Number.isFinite(y)?y-x:-1:Number.isFinite(y)?1:0
  }).filter(row=>{
   const id=row.id?.trim(),session=row.sessionId?.trim(),student=(row.studentId||row.student||'').trim().toLowerCase()
   const keys=[id&&'i'+id,row.status==='pending'&&session&&student&&'p'+session+':'+student].filter(Boolean)

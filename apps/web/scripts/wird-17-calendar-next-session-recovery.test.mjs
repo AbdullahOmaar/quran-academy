@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { isValidDateOnly, dedupePostponementRows } from '../src/lib/schedule-metadata.mjs'
+import { dedupePostponementRows } from '../src/lib/schedule-metadata.mjs'
 const sessionUtils = readFileSync(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8')
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
