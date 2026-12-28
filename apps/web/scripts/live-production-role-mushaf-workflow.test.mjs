@@ -7,6 +7,7 @@ import './live-qa-classifier-audit.test.mjs'
 import './pr-body-change-claim.test.mjs'
 
 const workflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8')
+const buildWorkflow = readFileSync(new URL('../../../.github/workflows/typescript-build.yml', import.meta.url), 'utf8')
 const mascotMatrix = readFileSync(new URL('./wird-28-live-mascot-state-matrix.mjs', import.meta.url), 'utf8')
 const avatarMatrix = readFileSync(new URL('./live-role-screen-matrix.mjs', import.meta.url), 'utf8')
 const scheduleReadiness = readFileSync(new URL('./wird-17-18-schedule-readiness-live.mjs', import.meta.url), 'utf8')
@@ -38,6 +39,46 @@ test('post-deploy classification resolves the exact merged PR from the deployed 
   assert.doesNotMatch(workflow, /commits\/\$DEPLOYED_HEAD_SHA\/pulls/)
   assert.doesNotMatch(workflow, /Merge pull request #\(\[0-9\]\+\) from/)
 })
+
+test('pull-request production baseline does not require candidate-only quick-access controls before preview build', () => {
+  const liveBaseline = workflow.slice(workflow.indexOf('id: wait_live'), workflow.indexOf('name: Resolve exact deployed bundle path for WIRD-28'));
+  assert.ok(liveBaseline.includes("VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'false'") && liveBaseline.includes("OBSERVE_LIVE_QUICK_ACCESS_VISIBILITY: 'true'"), 'the deployed production baseline observes the real role-button state without requiring candidate-only controls');
+  const previewStart = workflow.indexOf('id: pr_preview');
+  const candidateStart = workflow.indexOf('id: candidate_public_readiness', previewStart);
+  const candidate = workflow.slice(candidateStart, workflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview', candidateStart));
+  assert.ok(candidate.includes("VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'true'"), 'the actual candidate bundle must still prove all three buttons at both widths');
+});
+
+test('local quick-access fixture build keeps demo-access disabled and Auth unconfigured', () => {
+  const fixtureStart = buildWorkflow.indexOf('Build explicit demo fixture bundle for browser journeys');
+  const fixtureEnd = buildWorkflow.indexOf('Install Playwright for local visual verification', fixtureStart);
+  const fixture = buildWorkflow.slice(fixtureStart, fixtureEnd);
+  assert.ok(fixtureStart >= 0 && fixtureEnd > fixtureStart);
+  assert.ok(fixture.includes("VITE_ACADEMY_QUICK_ACCESS: 'true'"));
+  assert.ok(fixture.includes("VITE_ACADEMY_DEMO_ACCESS: 'false'"));
+  assert.doesNotMatch(fixture, /LIVE_DEMO_/);
+});
+
+test('candidate preview proves public Home/Login, three role buttons and stale-price fail-closed at both widths without demo access', () => {
+  const previewStart = workflow.indexOf('id: pr_preview');
+  const candidateStart = workflow.indexOf('id: candidate_public_readiness', previewStart);
+  const candidateEnd = workflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview', candidateStart);
+  assert.ok(previewStart >= 0 && candidateStart > previewStart && candidateEnd > candidateStart, 'candidate public evidence must run only after the PR preview is ready');
+  const candidate = workflow.slice(candidateStart, candidateEnd);
+  for (const marker of [
+    'scripts/live-production-readiness.mjs',
+    'VERIFY_LIVE_QUICK_ACCESS: \'false\'',
+    'VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: \'true\'',
+    'VERIFY_LIVE_PUBLIC_PLAN_PRICES: \'true\'',
+    'scripts/live-public-plans-390-1440.mjs',
+    'VERIFY_PUBLIC_PLANS_CACHE: \'true\'',
+    'VERIFY_PUBLIC_PLANS_COLD_RETRY: \'true\'',
+    'candidate-public-readiness-390-1440',
+    'candidate-public-price-freshness-390-1440'
+  ]) assert.ok(candidate.includes(marker), 'candidate preview must include ' + marker);
+  assert.ok(!candidate.includes('LIVE_DEMO_') && !candidate.includes('demo-access') && !candidate.includes('.click('), 'candidate public evidence must not authenticate or activate demo access');
+  assert.ok(workflow.includes("VITE_ACADEMY_DEMO_ACCESS: 'false'"), 'candidate preview build must keep demo access disabled');
+});
 
 test('WIRD-28 uses the exact bundle from the live readiness summary in both capture paths', () => {
   assert.ok(workflow.includes('artifacts/live-production-readiness/summary.json'))

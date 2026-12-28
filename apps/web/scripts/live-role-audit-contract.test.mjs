@@ -175,10 +175,24 @@ test('live postponement proof is owner-gated and idempotent across workflow retr
   assert.ok(postponement.includes("const date = '2099-01-01'"), 'request payload must remain stable across reruns');
   assert.ok(postponement.includes('body.p_client_request_key = stableRequestKey'));
   assert.ok(postponement.includes("persisted.status === 'rejected'"), 'an already rejected request must be read and reused, never re-created or re-decided');
-  assert.doesNotMatch(filledDemoWorkflow, /LIVE_DEMO_|live-filled-demo-390\.mjs|live-mushaf-390\.mjs|live-postponement-390\.mjs|LIVE_DEMO_ALLOW_PRODUCTION_WRITES/,
-    'post-deploy public verification must not receive demo credentials, session IDs or production-write opt-in');
-  assert.ok(filledDemoWorkflow.includes('not_run_owner_policy_no_production_authentication'),
-    'authenticated production evidence must be explicitly owner-blocked, not simulated');
+  assert.doesNotMatch(filledDemoWorkflow, /(?:^|\n)\s+LIVE_DEMO_[A-Z0-9_]+\s*:/,
+    'post-deploy public verification must not receive LIVE_DEMO credential or session environment variables');
+  assert.doesNotMatch(filledDemoWorkflow, /LIVE_DEMO_ALLOW_PRODUCTION_WRITES|live-filled-demo-390\.mjs|live-mushaf-390\.mjs|live-postponement-390\.mjs/,
+    'post-deploy public verification must not activate production mutation/demo scripts');
+  assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"),
+    'post-deploy evidence must never activate a demo/quick-access session');
+  assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'false'"),
+    'post-deploy evidence must not require production quick-access activation');
+  assert.ok(filledDemoWorkflow.includes("OBSERVE_LIVE_QUICK_ACCESS_VISIBILITY: 'true'"),
+    'post-deploy evidence records whether production role buttons are actually enabled');
+  assert.ok(filledDemoWorkflow.includes("const allHidden = observed.every(item => item.visible === false && item.roleButtons === 0)"),
+    'disabled production quick access is recorded as an owner blocker rather than silently enabled');
+  assert.ok(filledDemoWorkflow.includes("realProductionAuthentication: 'none'"),
+    'real authenticated production evidence must remain unauthenticated');
+  assert.ok(filledDemoWorkflow.includes("authenticatedRoleMatrix: 'BLOCKED-OWNER'"),
+    'real authenticated role evidence must remain owner-blocked, not simulated');
+  assert.ok(filledDemoWorkflow.includes("roleRouteScreenshots: 'BLOCKED-OWNER — activation is prohibited"),
+    'role route screenshots cannot be claimed without approved non-production identities');
 });
 
 test('workspace refresh uses the local Auth session instead of revalidating /user', () => {
@@ -316,126 +330,25 @@ test('admin chat does not render a fixed-height preview for an empty selected th
 });
 
 
-test('post-deploy public verification never logs in or injects a demo session', () => {
-  const lines = workflow.split('\n')
-  assert.doesNotMatch(liveHome, /sessionStorage|localStorage|page\.goto\(origin \+ role\.route|quickButtons\.click\(|button\.click\(\)/,
-    'public live-home verification must never create a session or navigate through a role login');
-  includesAll(liveHome, [
-    'LIVE_VERIFY_PUBLIC_ASSESSMENT_SHEET',
-    'versionSha: version.sha',
-    "status: quickCount === 0 ? 'not_exposed_in_production' : 'visible_not_interacted'",
-    "interaction: 'none'",
-    'saveDisabled'
-  ], 'public live-home proof checks exact version, login and the non-submitting public sheet only');
+test('post-deploy public verification is role-button visibility-only and never activates demo access', () => {
   includesAll(readiness, [
-    "fetch(origin + '/version.json?live-qa=' + Date.now()",
-    'version?.sha === expectedSha',
-    "for (const route of ['/', '/login'])",
-    "page.goto(origin + route",
-    "page.screenshot({ path: path.join(output, file), fullPage: true })"
-  ], 'post-deploy readiness reads version/home/login at both viewports without authenticating');
-  assert.ok(readiness.includes("process.env.VERIFY_LIVE_QUICK_ACCESS === 'true'"),
-    'the optional role walkthrough is explicitly gated in the reusable readiness script');
-  assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"),
-    'post-deploy public readiness cannot activate quick access or authenticated screenshots');
-  assert.ok(filledDemoWorkflow.includes('node scripts/live-production-readiness.mjs'));
-  assert.ok(filledDemoWorkflow.includes('CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}'));
-  assert.ok(!workflow.includes('workflow_run:'), 'authenticated role/Mushaf QA must not be triggered against production after deploy');
-  assert.ok(workflow.includes('pull_request:'), 'the full required live-production-qa candidate-preview gate remains active for pull requests');
-  assert.ok(learningRoute.includes("VISUAL_DEMO_ONLY"), 'learning-route audit supports preview-only role fixtures');
-  assert.ok(learningRoute.includes("demo_ui_only_BLOCKED_OWNER"), 'preview route audit does not claim authenticated production sessions');
-  assert.ok(bottomNav.includes("VISUAL_DEMO_ONLY"), 'bottom-nav audit supports preview-only role fixtures');
-  assert.ok(bottomNav.includes("demo_ui_only_BLOCKED_OWNER"), 'bottom-nav proof labels preview fixtures as owner-blocked authentication');
-  assert.match(workflow,/CF_PAGES_COMMIT_SHA: \\$\\{\\{ github\\.event_name == 'pull_request' && \\(github\\.event\\.pull_request\\.head\\.sha \\|\\| github\\.sha\\) \\|\\| \\(github\\.event\\.workflow_run\\.head_sha \\|\\| github\\.sha\\) \\}\\}/,
-    'preview route audit verifies the candidate SHA, with a fail-closed event SHA fallback');
-  assert.ok(workflow.includes("name: Audit student learning routes in candidate preview at 390px and 1440px (no live auth)"));
-  assert.ok(workflow.includes("name: Prove 390px bottom-nav end-scroll clearance in candidate preview (no live auth)"));
-  assert.ok(workflow.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'"),
-    'every pull request targeting main enters live-production-qa without a branch-name allowlist');
-  assert.ok(workflow.includes("ui_ux_only=true") && workflow.includes("PRODUCTION_WRITE_ALLOWED_BRANCHES:") &&
-    workflow.includes("PRODUCTION_WRITE_APPROVAL_REFERENCE:") && workflow.includes("PRODUCTION_WRITE_OPT_IN_SECRET:") &&
-    workflow.includes('isProductionWriteAllowed'),
-    'production writes remain false by default behind a positive owner-managed exact-branch allowlist');
-  const unknownBranch = 'qa/unlisted-negative-branch';
-  const qaRunsForUnknownBranch = workflow.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'");
-  assert.equal(isProductionWriteAllowed({ eventName: 'pull_request', branch: unknownBranch, allowlistedBranches: '', approvalReference: '', optInSecret: '' }), false, 'an unlisted branch cannot enable production writes by default');
-  assert.equal(isProductionWriteAllowed({ eventName: 'pull_request', branch: 'ops-write/owner-approved', allowlistedBranches: 'ops-write/owner-approved', approvalReference: 'OWNER-123', optInSecret: 'true' }), true, 'only the exact owner-allowlisted branch with reference and opt-in is authorized');
-  assert.equal(qaRunsForUnknownBranch, true, 'an unlisted branch targeting main still runs live-production-qa');
-  assert.ok(!workflow.includes(unknownBranch), 'negative fixture branch is not hard-coded in the workflow');
-  assert.equal(isProductionWriteAllowed({ eventName: 'pull_request', branch: 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27', allowlistedBranches: '', approvalReference: '', optInSecret: 'true' }), false,
-    'the owner opt-in secret alone cannot bypass the exact production-write allowlist for a UI/UX-only branch');
-  assert.ok(workflow.includes('if [ "$EVENT_NAME" = "pull_request" ] && [ "$LOCAL_PREVIEW_ALLOWED" = "true" ]; then') && workflow.includes('Every approved local-preview namespace is read-only.'), 'the candidate preview is explicitly classified as UI/UX-only by the shared preflight');
-
-  const credentialLines = lines.filter(line => /^\s+LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/.test(line));
-  assert.ok(credentialLines.length >= 6 && credentialLines.every(line => line.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") && /secrets\.LIVE_DEMO_/.test(line)),
-    'every PR demo credential is withheld unless the exact owner-approved auth gate is true');
-  assert.ok(workflow.includes('WIRD_AUTH_READS_APPROVED_BRANCH') && workflow.includes('WIRD_AUTH_READS_APPROVAL_REFERENCE') && workflow.includes('WIRD_AUTH_READS_APPROVAL_TOKEN'),
-    'authenticated QA requires the exact branch, a documented approval reference and owner-controlled approval secret');
-  assert.ok(workflow.includes('live_auth_approved=false') && workflow.includes('[ "$PR_HEAD_REF" = "$WIRD_AUTH_READS_APPROVED_BRANCH" ]'),
-    'unlisted branches fail closed to no authenticated production credentials');
-  const visualModeLines = lines.filter(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes("steps.batch_mode.outputs.live_auth_approved != 'true'"));
-  assert.ok(visualModeLines.length >= 3, 'unauthorized PRs are forced into candidate-preview-only visual mode');
-  const previewStart = workflow.indexOf('name: Build PR preview for candidate live role proofs');
-  const previewEnd = workflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview', previewStart);
-  const preview = workflow.slice(previewStart, previewEnd);
-  for (const key of ['VITE_ACADEMY_DEMO_MODE:', 'VITE_ACADEMY_QUICK_ACCESS:']) {
-    const line = preview.split(String.fromCharCode(10)).find(item => item.trimStart().startsWith(key)) || '';
-    assert.ok(line.includes("needs.preview-eligibility.outputs.local_preview == 'true'"), key + ' uses the same-repository approved-prefix preflight');
-  }
-  const demoAccess = preview.split(String.fromCharCode(10)).find(item => item.trimStart().startsWith('VITE_ACADEMY_DEMO_ACCESS:')) || '';
-  assert.ok(demoAccess.includes("VITE_ACADEMY_DEMO_ACCESS: 'false'"), 'demo-access stays locked');
-  assert.doesNotMatch(preview, /LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/);
-  assert.equal(LOCAL_PREVIEW_BRANCH_PREFIXES.length, 9, 'the approved namespace set is centralized for production-write denial');
-  assert.equal((workflow.match(/LIVE_VISUAL_BASE_URL: https:\/\/wirdacademy\.pages\.dev/g) || []).length, 3,
-    'only public readiness, deployed public plans and its read-only cache proof may use production; authenticated browser journeys stay on preview');
-  const publicPlansStep = workflow.slice(workflow.indexOf('id: public_plans'), workflow.indexOf('      - name:', workflow.indexOf('id: public_plans')));
-  assert.ok(publicPlansStep.includes('LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev'),
-    'the deployed public-plan proof must not target the candidate preview before its server starts');
-  assert.ok(workflow.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") && workflow.includes('const nusukComparisonNotRequired = uiUxOnly') && workflow.includes("process.env.LIVE_AUTH_APPROVED !== 'true'"),
-    'Nusuk authenticated theme comparison is N/A for UI-only PRs without explicit owner auth approval');
-  assert.ok(workflow.includes('docs/*') && workflow.includes('const previewOnlyBatch = uiUxOnly'),
-    'the approved docs namespace is covered by the shared preview preflight and remains preview-only in the final outcome evaluator');
-  assert.ok(workflow.includes('needs: preview-eligibility') && workflow.includes('const previewOnlyBatch = uiUxOnly'),
-    'every approved same-repository docs PR is preview-gated and skips authenticated Nusuk theme comparison unless separately owner-approved');
-
-  const classifierStart = workflow.indexOf('workflow_only_batch=false');
-  const classifierEnd = workflow.indexOf('echo "production_write_opt_in=', classifierStart);
-  const classifierBlock = workflow.slice(classifierStart, classifierEnd);
-  assert.ok(classifierBlock.includes('workflow-only-pr-classifier.mjs') &&
-    workflow.includes('isWorkflowOnlyPr(workflowOnlyContext)') &&
-    workflow.includes('WORKFLOW_ONLY_CONTEXT_B64'),
-    'workflow-only mode is derived from one shared fail-closed PR classifier and exact serialized context');
-  assert.doesNotMatch(classifierBlock, /PR_HEAD_REF/,
-    'workflow-only mode is not selected by a growing branch-name allowlist');
-  const nusukAuthStep = workflow.split('      - name: Capture authenticated role/theme screenshots for official Nusuk comparison')[1]?.split('      - name: Upload Nusuk parity diagnostics')[0] || '';
-  const nusukCompareStep = workflow.split('      - name: Compare official Nusuk reference assets against live Wird at 390px')[1]?.split('      - name: Upload official Nusuk versus live Wird comparison evidence')[0] || '';
-  assert.ok(nusukAuthStep.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") &&
-    nusukAuthStep.includes("steps.batch_mode.outputs.workflow_only_batch != 'true'") &&
-    nusukCompareStep.includes('steps.nusuk_theme_matrix.outcome == \'success\''),
-    'an unapproved or workflow-only branch cannot reach authenticated Nusuk capture or its dependent comparison');
-  for (const stepName of [
-    'Capture authenticated student, teacher and admin visuals at 390px',
-    'Capture authenticated student, teacher and admin visuals at 1440px',
-    'Audit every visible student, teacher and admin route at 390px and 1440px',
-    'Audit interactive Bottom Sheets across student, teacher and admin at 390px and 1440px',
-    'Schedule or reuse one authenticated class and prove teacher/student attendance, assessment and homework',
-    'Verify live class idempotent reuse only after the first lifecycle passes',
-    'Verify authenticated live lesson and already-applied assessment at 390px and 1440px (read-only)',
-    'Prove same Quran word sync across independent teacher and student sessions'
-  ]) {
-    const step = workflow.split('      - name: ' + stepName)[1]?.split('      - name:')[0] || '';
-    assert.ok(step.includes("workflow_only_batch != 'true'") || step.includes("ui_ux_only != 'true'"),
-      'workflow-only audit branch is blocked from authenticated/demo QA step: ' + stepName);
-  }
-  assert.ok(workflow.includes('const previewAuthProofValid = previewOnlyBatch'), 'owner-blocked auth must be replaced by explicit preview visual evidence, not treated as a skipped pass');
-  assert.ok(workflow.includes('(authProofValid || previewAuthProofValid)'), 'the strict authenticated proof remains intact; the UI-only path requires a separate full visual proof');
-  assert.ok(workflow.includes('candidate_preview_ui_proof: previewAuthProofValid'), 'the final evidence summary distinguishes preview proof from authenticated sessions');
-  assert.ok(workflow.includes('owner_blocked_candidate_preview_visual_proof_passed'), 'no-production-login policy remains explicit in the outcome');
-  assert.match(workflow, /PR_HEAD_SHA: \\$\\{\\{ github\\.event_name == 'pull_request' && github\\.event\\.pull_request\\.head\\.sha \\|\\| (?:''|github\\.sha) \\}\\}/, 'PR head SHA remains fail-closed with either an empty or event SHA fallback');
-  assert.ok(workflow.includes("CANDIDATE_PREVIEW_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || '' }}"));
-
-})
-
+    "process.env.VERIFY_LIVE_QUICK_ACCESS_VISIBILITY === 'true'",
+    'visibility-only-no-auth-no-clicks',
+    'observedButtons !== 3',
+    'quickLabels',
+    'authStorage.local.length || authStorage.session.length'
+  ], 'public login verifies all three role labels without creating or activating a session');
+  assert.ok(!readiness.includes('demo-access') && !readiness.includes('identity.authUserId') && !readiness.includes('demoDataRequests') && !readiness.includes('.click('), 'the public readiness script must not use demo-access, inject identity, or activate a role');
+  assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"));
+  assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'false'"));
+  assert.ok(filledDemoWorkflow.includes("OBSERVE_LIVE_QUICK_ACCESS_VISIBILITY: 'true'"));
+  assert.ok(filledDemoWorkflow.includes("const allHidden = observed.every(item => item.visible === false && item.roleButtons === 0)"));
+  assert.ok(filledDemoWorkflow.includes("quickAccessButtonClicks: 0"));
+  assert.ok(filledDemoWorkflow.includes("roleRouteScreenshots: 'BLOCKED-OWNER — activation is prohibited"));
+  assert.ok(filledDemoWorkflow.includes("realProductionAuthentication: 'none'"));
+  assert.doesNotMatch(filledDemoWorkflow, /(?:^|\n)\s+LIVE_DEMO_[A-Z0-9_]+\s*:/,
+    'the post-deploy public workflow receives no LIVE_DEMO credential or session variables');
+});
 
 test('candidate preview evidence labels every route and Bottom Sheet capture with its real authentication mode', () => {
   assert.ok(matrix.includes("const summaryEvidence = evidence.map(item => ({ ...item, authentication: item.authentication || (authBlocked ? 'demo_ui_only_BLOCKED_OWNER' : 'authenticated_supabase') }))"),

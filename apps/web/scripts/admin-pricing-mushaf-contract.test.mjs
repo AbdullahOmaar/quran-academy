@@ -26,10 +26,10 @@ test('admin can manage publication, but unapproved zero prices never reach the p
   assert.match(plans, /loadAcademyPlans/)
 })
 
-test('post-deploy exact bundle parity build mirrors all explicit production demo flags', () => {
+test('post-deploy exact bundle parity build keeps quick-access visibility but disables demo access', () => {
   const parityBuild = liveFilledWorkflow.match(/- name: Build the exact deployed commit for bundle parity([\s\S]*?)(?=\n      - name:)/)?.[1] || ''
   assert.match(parityBuild, /VITE_ACADEMY_DEMO_MODE:\s*'true'/)
-  assert.match(parityBuild, /VITE_ACADEMY_DEMO_ACCESS:\s*'true'/)
+  assert.match(parityBuild, /VITE_ACADEMY_DEMO_ACCESS:\s*'false'/)
   assert.match(parityBuild, /VITE_ACADEMY_QUICK_ACCESS:\s*'true'/)
 })
 
@@ -111,7 +111,7 @@ test('live postponement proof remains owner-blocked without production session w
   assert.match(livePostponement, /status:'BLOCKED-OWNER'/)
   assert.match(livePostponement, /persistedAfterReload: true/)
   assert.match(livePostponement, /scheduleMutation: 'none/)
-  assert.match(liveFilledWorkflow, /Record authenticated production evidence as owner-blocked without logging in/);
+  assert.match(liveFilledWorkflow, /Record real authenticated production flows as owner-blocked; no role activation/);
   assert.doesNotMatch(liveFilledWorkflow, /LIVE_DEMO_POSTPONEMENT_SESSION_ID|Verify live student-to-admin atomic postponement/, 'public post-deploy proof must not schedule or reuse a production demo session');
 })
 
@@ -334,19 +334,16 @@ test('Nusuk source comparison captures official store assets and contact sheet o
 });
 
 
-test('public prices survive transient RPC failures using only a short-lived cache of admin-managed results',()=>{
+test('public prices fail closed on transient RPC failures instead of rendering stale browser cache',()=>{
  const publicSync=readFileSync(new URL('../src/lib/sync-public.ts',import.meta.url),'utf8');
  const publicSite=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
  const livePlans=readFileSync(new URL('live-public-plans-390-1440.mjs',import.meta.url),'utf8');
- assert.match(publicSync,/PUBLIC_PLANS_CACHE_MAX_AGE_MS/);
- assert.match(publicSync,/window\.localStorage/);
- assert.match(publicSync,/readCachedPublicPlansSnapshot/);
+ assert.doesNotMatch(publicSync,/PUBLIC_PLANS_CACHE_PREFIX|PUBLIC_PLANS_CACHE_MAX_AGE_MS|readCachedPublicPlansSnapshot|writeCachedPublicPlans|window\.localStorage|if\(cached\.length\)return cached/);
  const adminSync=readFileSync(new URL('../src/lib/sync-public-admin.ts',import.meta.url),'utf8');
  const plansAdmin=readFileSync(new URL('../src/PlansAdmin.tsx',import.meta.url),'utf8');
  assert.match(adminSync,/export async function saveAcademyPlan/);
  assert.match(adminSync,/export async function assignAcademyPlan/);
  assert.match(plansAdmin,/from '\.\/lib\/sync-public-admin'/);
- assert.match(publicSync,/if\(cached\.length\)return cached/);
  assert.match(publicSync,/new AbortController\(\)/);
  assert.match(publicSync,/\.abortSignal\(controller\.signal\)/);
  assert.match(publicSync,/for\(let i=0;i<3;i\+\+\)/);
@@ -357,7 +354,11 @@ test('public prices survive transient RPC failures using only a short-lived cach
  assert.match(publicSite,/Plans are being updated/);
  assert.match(livePlans,/VERIFY_PUBLIC_PLANS_CACHE/);
  assert.match(livePlans,/rpcTransport\.blocked/);
- assert.match(livePlans,/cachedFallback/);
+ assert.match(livePlans,/staleCachedPrices/);
+ assert.match(livePlans,/stalePriceCacheFixture/);
+ assert.match(livePlans,/waitForUnavailable/);
+ assert.match(livePlans,/staleCachedPricesNotRendered/);
+ assert.match(livePlans,/productionWrites:0/);
  assert.match(livePlans,/successfulRpcResponses=network\.responses\.filter\(response=>response\.status>=200&&response\.status<300\)/);
  assert.match(livePlans,/!network\.failures\.length\|\|!successfulRpcResponses\.length\|\|rpcTransport\.requests<6/);
  assert.doesNotMatch(livePlans,/public-plans-stale-note/);
@@ -367,7 +368,7 @@ test('public prices survive transient RPC failures using only a short-lived cach
  assert.ok(nusukTheme.includes('.app-shell .empty span{color:var(--card-muted)!important}'),'Nusuk empty-state descriptions use accessible light/dark tokens');
  assert.ok(nusukTheme.includes('.app-shell .empty b{color:var(--card-text)!important}'),'Nusuk empty-state headings use the primary text token');
  assert.ok(nusukTheme.includes('.app-shell .admin-chat-row small{color:var(--card-muted)!important}'),'Nusuk admin chat preview captions use accessible light/dark tokens');
- assert.match(productionLiveWorkflow,/Verify public plans remain visible during transient RPC failures/);
+ assert.match(liveFilledWorkflow,/Verify stale public price cache is rejected when transient RPC failures occur/);
  assert.match(productionLiveWorkflow,/PUBLIC_PLANS_CACHE_OUTCOME/);
 });
 
